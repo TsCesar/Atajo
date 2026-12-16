@@ -1,0 +1,151 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseRoutes } from '../../src/api/routing.ts';
+import { NavEngine, Simulator } from '../../src/nav/engine.ts';
+import { announce, fmtDist, fmtDur, laneAdvice, now, sayDist, sayRef, sentence, withArticle } from '../../src/nav/phrases.ts';
+import { hazardsOnRoute } from '../../src/nav/hazards.ts';
+import { Line, offset } from '../../src/util/geo.ts';
+import type { Fix, Hazard, Lane, Maneuver } from '../../src/types.ts';
+import { real } from './valhalla.fixture.ts';
+
+const route = () => parseRoutes(real, 'car', 'valhalla')[0];
+const T0 = 1_800_000_000_000;
+
+/** Recorre la ruta entera y devuelve lo que ha pasado. */
+function drive(opts: { noise?: number; mutate?: (f: Fix, d: number) => Fix | null; hazards?: Hazard[] } = {}) {
+  const r = route(), said: string[] = [], chimes: string[] = [];
+  let off = 0, arrived = 0, maxErr = 0, t = T0;
+  const e = new NavEngine(r, {
+    hazards: opts.hazards ? hazardsOnRoute(r, opts.hazards) : [],
+    say: (u) => {
+      if (u.text) said.push(u.text);
+      if (u.chime) chimes.push(u.chime);
+    },
+    onOffRoute: () => off++,
+    onArrive: () => arrived++,
+  });
+  const sim = new Simulator(r), states = [];
+  for (let i = 0; i < 3000; i++) {
+    const f = sim.step(1, t, opts.noise ?? 0);
+    if (!f) break;
+    const g = opts.mutate ? opts.mutate(f, sim.d) : f;
+    const s = g ? e.update(g) : e.tick(t);
+    maxErr = Math.max(maxErr, Math.abs(s.d - sim.d));
+    states.push(s);
+    t += 1000;
+    if (s.status === 'arrived') break;
+  }
+  return { r, e, said, chimes, off, arrived, maxErr, states };
+}
+
+test('un viaje limpio llega, no se sale y anuncia cada giro una vez en el momento', () => {
+  const x = drive();
+  assert.equal(x.off, 0);
+  assert.equal(x.arrived, 1);
+  assert.ok(x.maxErr < 2, `error ${x.maxErr}`);
+  const acts = x.said.filter((s) => /^(Gira|En la rotonda|Mantente|Al final)/.test(s));
+  assert.equal(acts.length, new Set(acts.map((s, i) => s + i)).size);
+  assert.ok(x.said.some((s) => /^En .*gira a la derecha por la Gran Vía/.test(s)), x.said.join('\n'));
+  assert.ok(x.said.some((s) => /rotonda, toma la primera salida/.test(s)), x.said.join('\n'));
+  assert.equal(x.said.at(-1), 'Has llegado a tu destino, está a la izquierda.');
+  assert.ok(x.states.every((s, i, a) => !i || s.d >= a[i - 1].d - 3));
+});
+
+test('el ruido del GPS no provoca desvíos falsos', () => {
+  for (let i = 0; i < 5; i++) {
+    const x = drive({ noise: 14 });
+    assert.equal(x.off, 0);
+    assert.equal(x.arrived, 1);
+    assert.ok(x.maxErr < 45, `error ${x.maxErr}`);
+  }
+});
+
+test('salirse de la ruta se detecta en pocos segundos', () => {
+  let since = 0, at = -1;
+  const x = drive({
+    mutate: (f, d) => {
+      if (d < 1600) return f;
+      since++;
+      const p = offset([f.lng, f.lat], 90, Math.min(400, since * 9));
+      return { ...f, lng: p[0], lat: p[1], brg: 90 };
+    },
+  });
+  x.states.forEach((s, i) => {
+    if (at < 0 && s.status === 'off') at = i;
+  });
+  const start = x.states.findIndex((s) => s.d >= 1595);
+  assert.equal(x.off, 1);
+  assert.ok(at - start <= 9, `tarda ${at - start} s`);
+});
+
+test('en un túnel sin GPS la posición sigue avanzando', () => {
+  const x = drive({ mutate: (f, d) => (d > 2100 && d < 2400 ? null : f) });
+  const inside = x.states.filter((s) => s.estimated);
+  assert.ok(inside.length > 5);
+  assert.ok(x.maxErr < 90, `error ${x.maxErr}`);
+  assert.equal(x.off, 0);
+  assert.equal(x.arrived, 1);
+});
+
+test('radares: se avisa el de la ruta, no el de una calle que cruza ni el del sentido contrario', () => {
+  const r = route();
+  const at = (d: number, side = 0) => offset(r.line.at(d).p, r.line.at(d).brg + 90, side);
+  const hz: Hazard[] = [
+    { id: 'a', kind: 'radar', at: at(3000, 8), label: '', src: 'osm', limit: 50 },
+    { id: 'a2', kind: 'radar', at: at(3060, 12), label: '', src: 'dgt' },
+    { id: 'lejos', kind: 'radar', at: at(2000, 140), label: '', src: 'osm' },
+    { id: 'tramo', kind: 'tramo', at: at(3700), to: at(4400), label: '', src: 'dgt', limit: 50 },
+    { id: 'tramo-vuelta', kind: 'tramo', at: at(4700), to: at(4500), label: '', src: 'dgt' },
+    { id: 'corte-otra', kind: 'closed', at: at(2500, 4), label: 'x', road: 'M-30', src: 'dgt' },
+  ];
+  r.roads.forEach((x) => (x.refs = ['A-5']));
+  const on = hazardsOnRoute(r, hz);
+  assert.deepEqual(on.map((x) => x.h.id), ['a', 'tramo']);
+  const x = drive({ hazards: hz.slice(0, 5) });
+  assert.equal(x.said.filter((s) => /^Radar a/.test(s)).length, 1, x.said.join('\n'));
+  assert.match(x.said.find((s) => /^Radar a/.test(s))!, /Límite, 50/);
+  const zone = x.states.filter((s) => s.zone);
+  assert.ok(zone.length > 20 && Math.abs(zone.at(-1)!.zone!.avg - 45) < 12, `media ${zone.at(-1)?.zone?.avg}`);
+});
+
+test('sentido de los kilómetros: solo cuentan las incidencias de mi calzada', () => {
+  const line = new Line(Array.from({ length: 60 }, (_, i) => offset([-3.7, 40.4], 45, i * 200)));
+  const r = { ...route(), line, roads: [{ d: 0, refs: ['A-2'], motorway: true }] };
+  const refs = [10, 14, 18, 20].map((km) => ({ road: 'A-2', km, at: line.at((km - 10) * 1000).p }));
+  const mk = (id: string, km: number, dir: 'up' | 'down' | 'both'): Hazard => ({ id, kind: 'accident', at: offset(line.at((km - 10) * 1000).p, 135, 10), label: '', road: 'A-2', km, dir, src: 'dgt' });
+  const on = hazardsOnRoute(r, [mk('mio', 15, 'up'), mk('contrario', 16, 'down'), mk('ambos', 17, 'both')], refs);
+  assert.deepEqual(on.map((x) => x.h.id), ['mio', 'ambos']);
+});
+
+test('frases en español', () => {
+  const m = (o: Partial<Maneuver>): Maneuver => ({ d: 0, type: 'turn', refs: [], motorway: false, ...o });
+  assert.equal(withArticle('Calle de Alcalá'), 'la calle de Alcalá');
+  assert.equal(withArticle('Gran Vía'), 'la Gran Vía');
+  assert.equal(withArticle('Paseo del Prado'), 'el paseo del Prado');
+  assert.equal(withArticle('A-7'), 'la A-7');
+  assert.equal(withArticle('Carrer de Balmes'), 'el carrer de Balmes');
+  assert.equal(sayRef('AP-7'), 'A P 7');
+  assert.equal(sentence(m({ type: 'offramp', exitRef: '23', refs: ['A-1'], dest: 'Burgos, Irún' })), 'toma la salida 23 hacia Burgos y Irún'.replace('y Irún', 'e Irún'));
+  assert.equal(sentence(m({ type: 'merge', refs: ['M-30'], motorway: true })), 'incorpórate a la M 30');
+  assert.equal(sentence(m({ type: 'roundabout', exit: 3, name: 'Avenida de América' })), 'en la rotonda, toma la tercera salida por la avenida de América');
+  assert.equal(announce(m({ mod: 'left', name: 'Calle Mayor' }), 312), 'En 300 metros, gira a la izquierda por la calle Mayor.');
+  assert.equal(now(m({ type: 'endofroad', mod: 'right' })), 'Al final de la calle, gira a la derecha.');
+  assert.equal(now(m({ mod: 'right' }), m({ mod: 'left' })), 'Gira a la derecha, y después gira a la izquierda.');
+  assert.equal(now(m({ mod: 'uturn' })), 'Cambia de sentido.');
+  assert.equal(sayDist(1480), 'un kilómetro y medio');
+  assert.equal(sayDist(2600), '2 kilómetros y medio');
+  assert.equal(sayDist(12400), '12 kilómetros');
+  assert.equal(fmtDist(1240), '1,2 km');
+  assert.equal(fmtDist(986), '1 km');
+  assert.equal(fmtDist(43), '40 m');
+  assert.equal(fmtDur(3 * 3600 + 290), '3 h 5 min');
+});
+
+test('consejo de carril solo cuando hace falta', () => {
+  const l = (s: string): Lane[] => s.split('').map((c) => ({ dirs: ['straight'], ok: c === '*', best: c === '*' }));
+  assert.equal(laneAdvice(l('--*')), 'colócate en el carril derecho');
+  assert.equal(laneAdvice(l('**-')), 'colócate en los dos carriles de la izquierda');
+  assert.equal(laneAdvice(l('-*-')), 'colócate en el carril central');
+  assert.equal(laneAdvice(l('***')), '');
+  assert.equal(laneAdvice(l('*-*')), '');
+});

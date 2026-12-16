@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Atajo</string>
+    <string name="channel">Navegación</string>
+    <string name="channel_desc">Próxima maniobra y hora de llegada mientras navegas</string>
+    <string name="end">Terminar</string>
+    <string name="no_webview">Atajo necesita «Android System WebView». Instálalo o actualízalo en Play Store y vuelve a abrir la app.</string>
+    <string name="no_dictation">Tu móvil no tiene dictado por voz.</string>
+    <string name="sc_home">Ir a casa</string>
+    <string name="sc_work">Ir al trabajo</string>
+    <string name="sc_fuel">Gasolineras</string>
+</resources>

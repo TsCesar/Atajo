@@ -1,0 +1,149 @@
+package app.atajo;
+
+import android.content.Context;
+import android.os.Build;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.util.Log;
+import android.webkit.JavascriptInterface;
+
+/**
+ * Lo que la página puede pedirle al teléfono (ver web/src/native/bridge.ts).
+ * Estos métodos llegan en un hilo propio del WebView: todo lo que toca la pantalla se pasa al principal.
+ */
+final class Bridge {
+    private final MainActivity a;
+    private final Http http;
+    private final Locator loc;
+    private final Voice voice;
+
+    Bridge(MainActivity a, Http http, Locator loc, Voice voice) {
+        this.a = a;
+        this.http = http;
+        this.loc = loc;
+        this.voice = voice;
+    }
+
+    private void ui(Runnable r) {
+        a.runOnUiThread(r);
+    }
+
+    @JavascriptInterface
+    public String info() {
+        try {
+            return a.info();
+        } catch (Exception e) {
+            Log.w(MainActivity.TAG, e);
+            return "{}";
+        }
+    }
+
+    @JavascriptInterface
+    public void ready() {
+        ui(new Runnable() { @Override public void run() { a.onPageReady(); } });
+    }
+
+    @JavascriptInterface
+    public void requestLocation() {
+        ui(new Runnable() { @Override public void run() { a.requestLocation(); } });
+    }
+
+    @JavascriptInterface
+    public void location(final String mode) {
+        ui(new Runnable() { @Override public void run() { loc.mode("nav".equals(mode)); } });
+    }
+
+    @JavascriptInterface
+    public void compass(final boolean on) {
+        ui(new Runnable() { @Override public void run() { a.wantCompass(on); } });
+    }
+
+    @JavascriptInterface
+    public void speak(final String text, final boolean flush, final String chime) {
+        ui(new Runnable() { @Override public void run() { voice.speak(text, flush, chime); } });
+    }
+
+    @JavascriptInterface
+    public void hush() {
+        ui(new Runnable() { @Override public void run() { voice.hush(); } });
+    }
+
+    @JavascriptInterface
+    public String voices() {
+        return voice.list();
+    }
+
+    @JavascriptInterface
+    public void setVoice(final String name, final float rate) {
+        ui(new Runnable() { @Override public void run() { voice.choose(name, rate); } });
+    }
+
+    @JavascriptInterface
+    public void navStart(final String json) {
+        ui(new Runnable() { @Override public void run() { a.setNavigating(true); if (loc.granted()) NavService.start(a, json); } });
+    }
+
+    @JavascriptInterface
+    public void navUpdate(final String json) {
+        ui(new Runnable() { @Override public void run() { NavService.update(a, json); } });
+    }
+
+    @JavascriptInterface
+    public void navStop() {
+        ui(new Runnable() { @Override public void run() { a.setNavigating(false); NavService.stop(a); } });
+    }
+
+    @JavascriptInterface
+    public void screenOn(final boolean on) {
+        ui(new Runnable() { @Override public void run() { a.screenOn(on); } });
+    }
+
+    @JavascriptInterface
+    public void bars(final boolean darkIcons) {
+        ui(new Runnable() { @Override public void run() { a.bars(darkIcons); } });
+    }
+
+    @JavascriptInterface
+    public void http(int id, String method, String url, String headers, String body, int timeout) {
+        http.request(id, method, url, headers, body, timeout);
+    }
+
+    @JavascriptInterface
+    public void httpCancel(int id) {
+        http.cancel(id);
+    }
+
+    @JavascriptInterface
+    public void share(final String title, final String text) {
+        ui(new Runnable() { @Override public void run() { a.share(title, text); } });
+    }
+
+    @JavascriptInterface
+    public void dial(final String num) {
+        ui(new Runnable() { @Override public void run() { a.dial(num); } });
+    }
+
+    @JavascriptInterface
+    public void open(final String url) {
+        ui(new Runnable() { @Override public void run() { a.openUrl(url); } });
+    }
+
+    @JavascriptInterface
+    public void dictate(final String prompt) {
+        ui(new Runnable() { @Override public void run() { a.dictate(prompt); } });
+    }
+
+    @JavascriptInterface
+    @SuppressWarnings("deprecation")
+    public void vibrate(int ms) {
+        Vibrator v = (Vibrator) a.getSystemService(Context.VIBRATOR_SERVICE);
+        if (v == null || !v.hasVibrator()) return;
+        if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+        else v.vibrate(ms);
+    }
+
+    @JavascriptInterface
+    public void background() {
+        ui(new Runnable() { @Override public void run() { a.moveTaskToBack(true); } });
+    }
+}

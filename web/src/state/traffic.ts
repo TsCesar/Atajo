@@ -1,0 +1,86 @@
+import { computed, signal } from '@preact/signals';
+import type { Camera, Hazard, Route } from '../types.ts';
+import { cameras as fetchCameras, dgtRadars, incidents as fetchIncidents, osmRadars } from '../api/feeds.ts';
+import { inSpain } from '../api/spain.ts';
+import { cellsOf } from '../util/cells.ts';
+import { dist, type LngLat } from '../util/geo.ts';
+import { hazardsOnRoute, type KmRef, type RouteHazard } from '../nav/hazards.ts';
+import { settings } from './settings.ts';
+import { reports } from './reports.ts';
+
+export const incidentList = signal<Hazard[]>([]);
+export const radarList = signal<Hazard[]>([]);
+export const cameraList = signal<Camera[]>([]);
+/** hora de la última lectura de incidencias; 0 = todavía ninguna */
+export const incidentsAt = signal(0);
+export const trafficError = signal(false);
+
+const cells = new Set<string>();
+const osm = new Map<string, Hazard>();
+let dgt: Hazard[] = [];
+
+function mergeRadars() {
+  // Los de OpenStreetMap que ya están en la lista de la DGT sobran
+  const grid = new Map<string, Hazard[]>();
+  const k = (p: LngLat) => `${Math.round(p[0] * 200)}:${Math.round(p[1] * 200)}`;
+  for (const r of dgt) grid.set(k(r.at), [...(grid.get(k(r.at)) ?? []), r]);
+  const extra = [...osm.values()].filter((o) => {
+    const [x, y] = k(o.at).split(':').map(Number);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const r of grid.get(`${x + i}:${y + j}`) ?? []) if (dist(r.at, o.at) < 180) return false;
+    return true;
+  });
+  radarList.value = [...dgt, ...extra];
+}
+
+let loading: Promise<void> | null = null;
+
+/** Radares, cámaras e incidencias de la zona. Se puede llamar a menudo: casi todo sale de la copia local. */
+export function loadTraffic(around: LngLat[], maxAge?: number): Promise<void> {
+  const spain = around.some(inSpain);
+  const todo: Promise<unknown>[] = [];
+  if (spain) {
+    if (!dgt.length) todo.push(dgtRadars().then((l) => { dgt = l; mergeRadars(); }).catch(() => {}));
+    if (!cameraList.value.length) todo.push(fetchCameras().then((l) => { cameraList.value = l; }).catch(() => {}));
+    loading ??= fetchIncidents(maxAge)
+      .then((r) => {
+        trafficError.value = !r.ok;
+        if (r.ok) {
+          incidentList.value = r.list;
+          incidentsAt.value = r.t;
+        }
+      })
+      .catch(() => void (trafficError.value = true))
+      .finally(() => (loading = null));
+    todo.push(loading);
+  }
+  const fresh = cellsOf(around).filter((c) => !cells.has(c.join()));
+  if (fresh.length) {
+    fresh.forEach((c) => cells.add(c.join()));
+    todo.push(osmRadars(fresh).then((l) => { for (const r of l) osm.set(r.id, r); mergeRadars(); }));
+  }
+  return Promise.all(todo).then(() => {});
+}
+
+const kmRefs = computed<KmRef[]>(() => [
+  ...cameraList.value.flatMap((c) => (c.km !== undefined ? [{ road: c.road, km: c.km, at: c.at }] : [])),
+  ...radarList.value.flatMap((r) => (r.road && r.km !== undefined ? [{ road: r.road, km: r.km, at: r.at }] : [])),
+]);
+
+/** Lo que hay sobre una ruta. Una obra de meses en el arcén no interesa a quien va a pie. */
+export function onRoute(route: Route): RouteHazard[] {
+  const motor = route.mode === 'car' || route.mode === 'moto';
+  const list: Hazard[] = [...reports.value];
+  if (motor) list.push(...radarList.value);
+  list.push(...incidentList.value.filter((h) => motor || h.kind === 'closed'));
+  const box = 0.02;
+  let w = 180, s = 90, e = -180, n = -90;
+  for (const [x, y] of route.line.coords) {
+    w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y);
+  }
+  const near = list.filter((h) => h.at[0] > w - box && h.at[0] < e + box && h.at[1] > s - box && h.at[1] < n + box);
+  return hazardsOnRoute(route, near, kmRefs.value);
+}
+
+/** De los avisos de la ruta, los que se cantan según los ajustes. */
+export const audible = (l: RouteHazard[]) =>
+  l.filter(({ h }) => (h.kind === 'radar' || h.kind === 'tramo' ? settings.value.alertRadars : settings.value.alertIncidents));

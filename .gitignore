@@ -1,0 +1,32 @@
+# Dependencies and build outputs
+node_modules/
+web/dist/
+android/build/
+android/app/build/
+android/.gradle/
+# The original packaged web assets are intentionally tracked in this repository.
+
+# Android signing credentials — keep outside Git
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.key
+keystore.properties
+local.properties
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+secrets.properties
+
+# Local server state
+server/avisos.json
+server/avisos.json.tmp
+
+# Editor / OS files
+.idea/
+.DS_Store
+Thumbs.db
+*.iml

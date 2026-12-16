@@ -1,0 +1,156 @@
+import type { Line, LngLat } from './util/geo.ts';
+
+export type Mode = 'car' | 'moto' | 'bike' | 'foot';
+
+/** Posición recibida del GPS. */
+export interface Fix {
+  lng: number;
+  lat: number;
+  /** precisión horizontal en metros */
+  acc: number;
+  /** m/s, o null si el receptor no la da */
+  speed: number | null;
+  /** grados, o null si está parado o no se conoce */
+  brg: number | null;
+  t: number;
+}
+
+export interface Place {
+  id: string;
+  name: string;
+  /** qué es: "Restaurante", "Calle", "Municipio"… */
+  kind?: string;
+  /** icono de la categoría */
+  icon?: string;
+  address?: string;
+  at: LngLat;
+  tags?: Record<string, string>;
+  osm?: string;
+  fuel?: FuelStation;
+}
+
+export type Modifier =
+  | 'uturn' | 'sharp right' | 'right' | 'slight right' | 'straight' | 'slight left' | 'left' | 'sharp left';
+
+export type ManeuverType =
+  | 'depart' | 'turn' | 'continue' | 'merge' | 'onramp' | 'offramp' | 'fork' | 'endofroad'
+  | 'roundabout' | 'exitroundabout' | 'ferry' | 'waypoint' | 'arrive';
+
+export interface Lane {
+  dirs: string[];
+  /** sirve para seguir la ruta */
+  ok: boolean;
+  /** de los que sirven, el recomendado */
+  best: boolean;
+  /** flecha que hay que seguir dentro del carril */
+  use?: string;
+}
+
+export interface Maneuver {
+  /** metros desde el inicio de la ruta */
+  d: number;
+  type: ManeuverType;
+  mod?: Modifier;
+  /** número de salida de la rotonda */
+  exit?: number;
+  /** ángulo de salida respecto a la entrada (0 = recto, 90 = derecha) */
+  angle?: number;
+  /** calle o carretera que se toma */
+  name?: string;
+  refs: string[];
+  /** destinos que indica el cartel */
+  dest?: string;
+  /** número de salida de autovía */
+  exitRef?: string;
+  lanes?: Lane[];
+  /** la vía a la que se entra es autovía o autopista */
+  motorway: boolean;
+  /** se circula por la izquierda: la rotonda gira al revés */
+  leftHand?: boolean;
+  /** parada intermedia a la que corresponde (type 'waypoint') */
+  stop?: number;
+}
+
+export interface RoadSpan {
+  d: number;
+  name?: string;
+  refs: string[];
+  motorway: boolean;
+}
+
+export interface Route {
+  id: string;
+  mode: Mode;
+  line: Line;
+  /** metros */
+  distance: number;
+  /** segundos, sin tráfico en directo salvo que `live` sea true */
+  duration: number;
+  live: boolean;
+  /** retraso por tráfico en segundos, solo si `live` */
+  delay: number;
+  steps: Maneuver[];
+  roads: RoadSpan[];
+  /** límite de velocidad por tramo en km/h; 0 = desconocido */
+  limits: Int16Array;
+  /** segundos acumulados en cada vértice */
+  times: Float64Array;
+  laneHints: { d: number; lanes: Lane[] }[];
+  tunnels: [number, number][];
+  tolls: [number, number][];
+  ferry: boolean;
+  motorwayShare: number;
+  /** metros de cada parada; la última es el destino */
+  stops: number[];
+  summary: string;
+  source: 'valhalla' | 'osrm';
+  tag?: string;
+  /** cortes de carretera que esta ruta esquiva */
+  avoids?: string;
+}
+
+export type HazardKind =
+  | 'radar' | 'tramo' | 'police' | 'accident' | 'jam' | 'stopped' | 'works' | 'closed' | 'lane' | 'object'
+  | 'weather' | 'animal' | 'event' | 'other';
+
+/** Todo lo que se avisa en carretera: radares, incidencias de la DGT y avisos de conductores. */
+export interface Hazard {
+  id: string;
+  kind: HazardKind;
+  at: LngLat;
+  /** final, si es un tramo */
+  to?: LngLat;
+  label: string;
+  detail?: string;
+  road?: string;
+  /** punto kilométrico */
+  km?: number;
+  kmTo?: number;
+  /** sentido respecto a los kilómetros */
+  dir?: 'up' | 'down' | 'both';
+  limit?: number;
+  since?: number;
+  src: 'dgt' | 'sct' | 'osm' | 'user' | 'shared';
+  mine?: boolean;
+  votes?: number;
+}
+
+export interface FuelStation {
+  id: string;
+  name: string;
+  at: LngLat;
+  address: string;
+  town: string;
+  hours: string;
+  prices: Partial<Record<FuelType, number>>;
+}
+
+export type FuelType = 'g95' | 'g98' | 'diesel' | 'dieselplus' | 'glp';
+
+export interface Camera {
+  id: string;
+  at: LngLat;
+  road: string;
+  km?: number;
+  img: string;
+}

@@ -1,0 +1,186 @@
+package app.atajo;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.Icon;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.PowerManager;
+import android.util.Base64;
+import android.util.Log;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/**
+ * Mantiene viva la navegación con la pantalla apagada o en otra app: notificación con la próxima
+ * maniobra, procesador despierto y un pulso por segundo para la página, que en segundo plano
+ * tiene los temporizadores frenados.
+ */
+public class NavService extends Service {
+    private static final int ID = 7;
+    private static final String CHANNEL = "nav";
+    private static final String END = "app.atajo.END";
+
+    private static boolean running;
+    private static String title = "";
+    private static String text = "";
+    private static String brief = "";
+    private static Bitmap arrow;
+
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private PowerManager.WakeLock lock;
+    private final Runnable beat = new Runnable() {
+        @Override
+        public void run() {
+            MainActivity.emit("tick", "null");
+            h.postDelayed(this, 1000);
+        }
+    };
+
+    static void start(Context c, String json) {
+        arrow = null;
+        read(json);
+        try {
+            Intent i = new Intent(c, NavService.class);
+            if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
+            else c.startService(i);
+        } catch (RuntimeException e) { // el sistema no deja arrancar servicios en este momento
+            Log.w(MainActivity.TAG, e);
+        }
+    }
+
+    static void update(Context c, String json) {
+        read(json);
+        refresh(c);
+    }
+
+    static void refresh(Context c) {
+        if (!running) return;
+        NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
+        try {
+            nm.notify(ID, build(c));
+        } catch (RuntimeException e) {
+            Log.w(MainActivity.TAG, e);
+        }
+    }
+
+    static void stop(Context c) {
+        c.stopService(new Intent(c, NavService.class));
+    }
+
+    private static void read(String json) {
+        try {
+            JSONObject o = new JSONObject(json);
+            title = o.optString("title");
+            text = o.optString("text");
+            brief = o.optString("brief");
+            String png = o.optString("png");
+            if (png.length() > 0) {
+                byte[] b = Base64.decode(png, Base64.DEFAULT);
+                arrow = BitmapFactory.decodeByteArray(b, 0, b.length);
+            }
+        } catch (JSONException e) {
+            Log.w(MainActivity.TAG, e);
+        } catch (IllegalArgumentException e) {
+            Log.w(MainActivity.TAG, e);
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private static Notification build(Context c) {
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        Intent open = new Intent(c, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        Intent end = new Intent(c, NavService.class).setAction(END);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL) : new Notification.Builder(c);
+        b.setSmallIcon(R.drawable.ic_nav)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(text))
+                .setColor(c.getColor(R.color.road))
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setShowWhen(false)
+                .setCategory(Notification.CATEGORY_NAVIGATION)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setContentIntent(PendingIntent.getActivity(c, 0, open, flags))
+                .addAction(new Notification.Action.Builder((Icon) null, c.getString(R.string.end), PendingIntent.getService(c, 1, end, flags)).build());
+        if (arrow != null) b.setLargeIcon(arrow);
+        if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+        if (Build.VERSION.SDK_INT >= 36) {
+            // Android 16: aviso destacado, con la distancia a la maniobra en la barra de estado
+            b.getExtras().putBoolean("android.requestPromotedOngoing", true);
+            if (brief.length() > 0) b.setShortCriticalText(brief);
+        }
+        return b.build();
+    }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, getString(R.string.channel), NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription(getString(R.string.channel_desc));
+            ch.setShowBadge(false);
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(ch);
+        }
+    }
+
+    @Override
+    public int onStartCommand(Intent i, int flags, int startId) {
+        if (i != null && END.equals(i.getAction())) {
+            MainActivity.emit("endtrip", "null");
+            if (!MainActivity.alive()) stopSelf();
+            return START_NOT_STICKY;
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= 29) startForeground(ID, build(this), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+            else startForeground(ID, build(this));
+        } catch (RuntimeException e) { // permiso de ubicación retirado justo ahora
+            Log.w(MainActivity.TAG, e);
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        running = true;
+        if (lock == null) {
+            lock = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Atajo:nav");
+            lock.setReferenceCounted(false);
+            lock.acquire(12 * 3600 * 1000L);
+            h.postDelayed(beat, 1000);
+        }
+        return START_NOT_STICKY;
+    }
+
+    /** Si se cierra la app desde recientes, la ruta termina. */
+    @Override
+    public void onTaskRemoved(Intent root) {
+        stopSelf();
+    }
+
+    @Override
+    public void onDestroy() {
+        running = false;
+        h.removeCallbacks(beat);
+        if (lock != null && lock.isHeld()) lock.release();
+        lock = null;
+        // Por si una actualización llegó justo después de parar
+        ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(ID);
+        super.onDestroy();
+    }
+
+    @Override
+    public IBinder onBind(Intent i) {
+        return null;
+    }
+}

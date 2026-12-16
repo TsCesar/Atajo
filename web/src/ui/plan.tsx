@@ -1,0 +1,170 @@
+import { useSignal } from '@preact/signals';
+import { useEffect } from 'preact/hooks';
+import { weather, type Weather } from '../api/extras.ts';
+import { stationsIn } from '../api/fuel.ts';
+import { provinceAt } from '../api/spain.ts';
+import { fmtClock, fmtDist, fmtDur, heading } from '../nav/phrases.ts';
+import { back, choose, compute, editPlan, go, plan, push } from '../state/app.ts';
+import { set, settings } from '../state/settings.ts';
+import type { Maneuver, Mode, Route } from '../types.ts';
+import { Btn, Icon, landscape, Row, Shield, Sheet, Spinner, type IconName } from './kit.tsx';
+import { maneuverSvg } from './maneuver.ts';
+
+export const MODES: { v: Mode; label: string; n: IconName }[] = [
+  { v: 'car', label: 'Coche', n: 'car' }, { v: 'moto', label: 'Moto', n: 'motorcycle' }, { v: 'bike', label: 'Bici', n: 'bicycle' }, { v: 'foot', label: 'A pie', n: 'person-simple-walk' },
+];
+
+/** Origen, paradas y destino. */
+function Stops() {
+  const p = plan.value;
+  const drop = (i: number) => editPlan({ stops: p.stops.filter((_, k) => k !== i) });
+  return (
+    <div class="stops">
+      <Btn n="arrow-left" label="Volver" hideLabel kind="plain" onClick={back} />
+      <div class="stops-list">
+        <button type="button" class="stop" onClick={() => push({ id: 'search', for: 'from' })}><i class="s-from" /><span>{p.from?.name ?? 'Mi ubicación'}</span></button>
+        {p.stops.map((s, i) => (
+          <div class="stop" key={s.id + i}>
+            <i class={i === p.stops.length - 1 ? 's-to' : 's-mid'} />
+            <span>{s.name}</span>
+            {p.stops.length > 1 && <button type="button" class="stop-x" aria-label={`Quitar ${s.name}`} onClick={() => drop(i)}><Icon n="x" s={16} /></button>}
+          </div>
+        ))}
+      </div>
+      <div class="stops-acts">
+        {p.stops.length < 8 && <Btn n="plus" label="Añadir parada" hideLabel kind="plain" onClick={() => push({ id: 'search', for: 'stop' })} />}
+        {p.stops.length === 1 && p.from && <Btn n="arrows-down-up" label="Invertir" hideLabel kind="plain" onClick={() => editPlan({ from: p.stops[0], stops: [p.from!] })} />}
+      </div>
+    </div>
+  );
+}
+
+const count = (r: Route) => {
+  const h = plan.value.hazards[r.id];
+  if (!h) return null;
+  const radars = h.filter((x) => x.h.kind === 'radar' || x.h.kind === 'tramo').length;
+  const closed = h.find((x) => x.h.kind === 'closed');
+  const jams = h.filter((x) => ['accident', 'jam', 'stopped', 'object', 'weather', 'police'].includes(x.h.kind)).length;
+  const works = h.filter((x) => x.h.kind === 'works' || x.h.kind === 'lane').length;
+  return { radars, closed, jams, works };
+};
+
+function RouteCard({ r, on, onClick }: { r: Route; on: boolean; onClick: () => void }) {
+  const c = count(r), motor = r.mode === 'car' || r.mode === 'moto';
+  const cost = useSignal<number | null>(null);
+  const prov = provinceAt(r.line.coords[0])?.id;
+  useEffect(() => {
+    if (!motor || !prov || !settings.value.consumption) return;
+    stationsIn(prov).then((l) => {
+      const p = l.flatMap((s) => s.prices[settings.value.fuel] ?? []).sort((a, b) => a - b);
+      if (p.length) cost.value = (r.distance / 1e5) * settings.value.consumption * p[Math.floor(p.length / 2)];
+    }).catch(() => {});
+  }, [r.id]);
+  return (
+    <button type="button" class={`route-card ${on ? 'on' : ''}`} aria-pressed={on} onClick={onClick}>
+      <span class="rc-time">{fmtDur(r.duration)}</span>
+      <span class="rc-eta">Llegas a las {fmtClock(Date.now() + r.duration * 1000)}</span>
+      <span class="rc-dist">{fmtDist(r.distance)}</span>
+      <span class="rc-by">{r.avoids ? `Esquiva el corte de ${r.avoids}` : r.summary ? `Por ${r.summary}` : r.tag}</span>
+      <span class="rc-tags">
+        {r.tag && <em class="good">{r.tag}</em>}
+        {r.live && r.delay > 60 && <em class="bad">{fmtDur(r.delay)} de atasco</em>}
+        {c?.closed && <em class="bad">Corte en {c.closed.h.road ?? 'la ruta'}</em>}
+        {r.tolls.length > 0 && <em>Con peaje</em>}
+        {r.ferry && <em>Con ferry</em>}
+        {!!c?.radars && <em>{c.radars} {c.radars === 1 ? 'radar' : 'radares'}</em>}
+        {!!c?.jams && <em class="warn">{c.jams} {c.jams === 1 ? 'incidencia' : 'incidencias'}</em>}
+        {!!c?.works && <em>{c.works} {c.works === 1 ? 'obra' : 'obras'}</em>}
+        {cost.value !== null && <em>{cost.value.toFixed(2).replace('.', ',')} € de combustible</em>}
+      </span>
+    </button>
+  );
+}
+
+const AVOID: [keyof typeof settings.value.avoid, string][] = [['tolls', 'Peajes'], ['motorways', 'Autovías'], ['ferries', 'Ferris'], ['unpaved', 'Caminos de tierra']];
+
+export function Planner() {
+  const p = plan.value, r = p.routes[p.sel], s = settings.value;
+  const wx = useSignal<Weather | null>(null), more = useSignal(false);
+  const dest = p.stops[p.stops.length - 1];
+  useEffect(() => {
+    wx.value = null;
+    if (r && dest) weather(dest.at, Date.now() + r.duration * 1000).then((w) => (wx.value = w)).catch(() => {});
+  }, [r?.id]);
+  const motor = p.mode === 'car' || p.mode === 'moto';
+  return (
+    <>
+      <div class={`plan-top ${landscape() ? 'side' : ''}`}><Stops /></div>
+      <Sheet
+        id="plan"
+        above={24 + 44 * (p.stops.length + 1)}
+        start={1}
+        half={0.5}
+        head={
+          <div class="modes" role="tablist">
+            {MODES.map((m) => (
+              <button type="button" role="tab" key={m.v} aria-selected={p.mode === m.v} class={p.mode === m.v ? 'on' : ''} onClick={() => p.mode !== m.v && editPlan({ mode: m.v })}>
+                <Icon n={m.n} s={24} />
+                <span>{m.label}</span>
+              </button>
+            ))}
+          </div>
+        }
+      >
+        {p.loading && <Spinner label="Calculando la ruta" />}
+        {p.error && (
+          <div class="fail">
+            <p>{p.error}</p>
+            <Btn n="arrows-clockwise" label="Volver a intentarlo" onClick={compute} />
+          </div>
+        )}
+        {p.routes.map((x, i) => <RouteCard key={x.id} r={x} on={i === p.sel} onClick={() => choose(i)} />)}
+        {r && (
+          <>
+            <div class="start">
+              {p.from ? <Btn n="play" label="Ver el recorrido" kind="main" onClick={() => go(true)} /> : <Btn n="navigation-arrow" label="Iniciar" kind="main" onClick={() => go()} />}
+              {!p.from && <Btn n="play" label="Simular" onClick={() => go(true)} />}
+            </div>
+            {wx.value && <p class={`wx ${wx.value.bad ? 'bad' : ''}`}><Icon n={wx.value.icon as IconName} s={20} />A tu llegada: {wx.value.temp}°, {wx.value.text.toLowerCase()}</p>}
+            {motor && !r.live && <p class="note">Los tiempos no incluyen atascos. Para verlos en directo, añade una clave de TomTom en Ajustes.</p>}
+          </>
+        )}
+        {motor && (
+          <>
+            <h3 class="sec">Evitar</h3>
+            <div class="avoid">
+              {AVOID.map(([k, label]) => (
+                <button type="button" key={k} class={`pill ${s.avoid[k] ? 'on' : ''}`} aria-pressed={s.avoid[k]} onClick={() => { set({ avoid: { ...s.avoid, [k]: !s.avoid[k] } }); compute(); }}>
+                  {s.avoid[k] && <Icon n="check" s={16} />}{label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        {r && (
+          <>
+            <button type="button" class="sec fold" aria-expanded={more.value} onClick={() => (more.value = !more.value)}>Indicaciones paso a paso<Icon n={more.value ? 'caret-up' : 'caret-down'} s={18} /></button>
+            {more.value && <Steps r={r} />}
+          </>
+        )}
+      </Sheet>
+    </>
+  );
+}
+
+export function Steps({ r, from = 0 }: { r: Route; from?: number }) {
+  const l = r.steps.filter((m) => m.type !== 'exitroundabout' && m.d >= from);
+  return (
+    <div class="steps">
+      {l.map((m: Maneuver, i) => (
+        <Row
+          key={m.d + m.type}
+          lead={<i class="step-ic" dangerouslySetInnerHTML={{ __html: maneuverSvg(m) }} />}
+          title={<>{m.type === 'depart' ? 'Salida' : m.type === 'arrive' ? 'Llegada a tu destino' : heading(m)}</>}
+          sub={<>{m.refs.slice(0, 2).map((x) => <Shield key={x} r={x} motorway={m.motorway} />)} {m.dest ?? m.name}</>}
+          end={l[i + 1] ? fmtDist(l[i + 1].d - m.d) : ''}
+        />
+      ))}
+    </div>
+  );
+}

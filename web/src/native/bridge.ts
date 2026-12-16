@@ -1,0 +1,56 @@
+/**
+ * Puente con la parte nativa de Android (ver android/app/src/main/java/app/atajo/Bridge.java).
+ * En un navegador normal `host` es null y cada función tiene su alternativa web, así que la
+ * app entera se puede desarrollar y probar en Chrome.
+ */
+export interface NativeHost {
+  info(): string;
+  ready(): void;
+  requestLocation(): void;
+  location(mode: string): void;
+  compass(on: boolean): void;
+  speak(text: string, flush: boolean, chime: string): void;
+  hush(): void;
+  voices(): string;
+  setVoice(name: string, rate: number): void;
+  navStart(json: string): void;
+  navUpdate(json: string): void;
+  navStop(): void;
+  screenOn(on: boolean): void;
+  bars(darkIcons: boolean): void;
+  http(id: number, method: string, url: string, headers: string, body: string | null, timeout: number): void;
+  httpCancel(id: number): void;
+  share(title: string, text: string): void;
+  dial(num: string): void;
+  open(url: string): void;
+  dictate(prompt: string): void;
+  vibrate(ms: number): void;
+  background(): void;
+}
+
+type Win = { AtajoNative?: NativeHost; __atajo?: (ev: string, data: unknown) => void };
+const win = (typeof window === 'undefined' ? {} : window) as unknown as Win;
+
+export const host: NativeHost | null = win.AtajoNative ?? null;
+
+type Handler = (data: any) => void;
+const handlers = new Map<string, Set<Handler>>();
+
+export function on(ev: string, fn: Handler): () => void {
+  let s = handlers.get(ev);
+  if (!s) handlers.set(ev, (s = new Set()));
+  s.add(fn);
+  return () => s!.delete(fn);
+}
+
+export function emit(ev: string, data: unknown) {
+  for (const fn of handlers.get(ev) ?? []) {
+    try {
+      fn(data);
+    } catch (e) {
+      console.error('[nativo]', ev, e);
+    }
+  }
+}
+
+win.__atajo = emit;

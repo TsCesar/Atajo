@@ -1,0 +1,199 @@
+import { addProtocol } from 'maplibre-gl';
+import { getJson, HttpError, request } from '../api/http.ts';
+import { host } from '../native/bridge.ts';
+import type { BBox, LngLat } from '../util/geo.ts';
+import { kvGet, kvSet, tx, type TileRow } from './db.ts';
+
+/**
+ * Teselas del mapa con copia local. Todo lo que se ve queda guardado, así que un sitio por el que
+ * ya se ha pasado se ve sin cobertura; las zonas descargadas a mano no caducan.
+ */
+const HOST = 'https://tiles.openfreemap.org';
+const DAY = 864e5;
+const KEEP = 9000; // teselas sueltas: unos 250 MB
+
+let template = '';
+let resolving: Promise<string> | null = null;
+
+/** OpenFreeMap publica el mapa cada semana con una URL distinta. */
+async function tileUrl(): Promise<string> {
+  if (template) return template;
+  return (resolving ??= (async () => {
+    const saved = await kvGet<string>('ofm:url');
+    if (saved && Date.now() - saved.t < 3 * DAY) return (template = saved.v);
+    try {
+      return await resolve();
+    } catch (e) {
+      if (saved) return (template = saved.v);
+      throw e;
+    } finally {
+      resolving = null;
+    }
+  })());
+}
+
+async function resolve(): Promise<string> {
+  const j = await getJson(`${HOST}/planet`, { timeout: 12000 });
+  kvSet('ofm:url', j.tiles[0]);
+  return (template = j.tiles[0]);
+}
+
+let checked = 0;
+/** Un 404 suele ser que la versión de la semana pasada ya no está. Dice si hay otra nueva. */
+async function newer(): Promise<boolean> {
+  if (Date.now() - checked < 10 * 60e3) return false;
+  checked = Date.now();
+  const old = template;
+  return (await resolve().catch(() => old)) !== old;
+}
+
+const read = (k: string) => tx<TileRow | undefined>('tiles', 'readonly', (s) => s.get(k)).catch(() => undefined);
+const EMPTY = new ArrayBuffer(0);
+
+async function download(k: string, pin: 0 | 1, signal?: AbortSignal): Promise<ArrayBuffer> {
+  const [z, x, y] = k.split('/');
+  const used = await tileUrl();
+  const url = used.replace('{z}', z).replace('{x}', x).replace('{y}', y);
+  // El servidor permite CORS: se pide directamente, sin pasar por la parte nativa
+  let r: Response;
+  try {
+    r = await fetch(url, { signal });
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') throw e;
+    if (!host || !navigator.onLine) throw new HttpError('offline');
+    r = await request(url, { signal });
+  }
+  if (r.status === 404) {
+    if (used !== template || (await newer())) return download(k, pin, signal);
+    return EMPTY; // sin guardar: puede ser un fallo pasajero
+  }
+  if (!r.ok) throw new HttpError('http', r.status);
+  const b = r.status === 204 ? EMPTY : await r.arrayBuffer();
+  tx('tiles', 'readwrite', (s) => s.put({ k, b, t: Date.now(), p: pin } satisfies TileRow)).catch(() => {});
+  if (++fresh % 400 === 0) prune();
+  return b;
+}
+let fresh = 0;
+
+async function prune() {
+  const n = await tx<number>('tiles', 'readonly', (s) => s.index('age').count(IDBKeyRange.bound([0, 0], [0, Infinity]))).catch(() => 0);
+  let extra = n - KEEP;
+  if (extra <= 0) return;
+  extra += 800;
+  await tx('tiles', 'readwrite', (s) => {
+    s.index('age').openKeyCursor(IDBKeyRange.bound([0, 0], [0, Infinity])).onsuccess = (e) => {
+      const c = (e.target as IDBRequest<IDBCursor | null>).result;
+      if (!c || extra-- <= 0) return;
+      s.delete(c.primaryKey);
+      c.continue();
+    };
+  }).catch(() => {});
+}
+
+export function installProtocols() {
+  addProtocol('ofm', async (q, ctl) => {
+    const k = q.url.slice(6);
+    const old = await read(k);
+    if (old && Date.now() - old.t < 21 * DAY) return { data: old.b };
+    try {
+      return { data: await download(k, old?.p ?? 0, ctl.signal) };
+    } catch (e) {
+      if (old) return { data: old.b };
+      throw e;
+    }
+  });
+
+  // Rótulos: los caracteres latinos van dentro de la app; el resto se pide y se guarda
+  addProtocol('glyphs', async (q) => {
+    const [stack, range] = q.url.slice(9).split('/');
+    const font = stack.split(',')[0];
+    if (/^(0|256|8192|8448)-/.test(range)) return { data: await (await fetch(`glyphs/${font}/${range}.pbf`)).arrayBuffer() };
+    const key = `glyph:${range}`, old = await kvGet<ArrayBuffer>(key);
+    if (old) return { data: old.v };
+    const r = await fetch(`${HOST}/fonts/Noto Sans Regular/${range}.pbf`);
+    if (!r.ok) throw new HttpError('http', r.status);
+    const b = await r.arrayBuffer();
+    kvSet(key, b);
+    return { data: b };
+  });
+
+  // Ortofoto, relieve y tráfico: por la parte nativa, porque no todos permiten CORS
+  addProtocol('net', async (q, ctl) => ({ data: await (await request('https://' + q.url.slice(6), { signal: ctl.signal, timeout: 20000 })).arrayBuffer() }));
+}
+
+// --- zonas y rutas sin conexión --------------------------------------------------------------------
+
+export interface Region {
+  id: string;
+  name: string;
+  box: BBox;
+  tiles: number;
+  bytes: number;
+  t: number;
+}
+
+const tx1 = (lng: number, z: number) => Math.floor(((lng + 180) / 360) * 2 ** z);
+const ty1 = (lat: number, z: number) => {
+  const s = Math.sin((lat * Math.PI) / 180);
+  return Math.floor((0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 2 ** z);
+};
+
+export function tilesIn(b: BBox): string[] {
+  const out: string[] = [];
+  for (let z = 4; z <= 14; z++)
+    for (let x = tx1(b[0], z); x <= tx1(b[2], z); x++) for (let y = ty1(b[3], z); y <= ty1(b[1], z); y++) out.push(`${z}/${x}/${y}`);
+  return out;
+}
+
+/** Teselas a lo largo de una ruta: la propia calle y un poco a los lados. */
+export function tilesAlong(coords: LngLat[]): string[] {
+  const out = new Set<string>();
+  for (const [lng, lat] of coords)
+    for (const z of [14, 13, 12, 10, 8]) {
+      const x = ((lng + 180) / 360) * 2 ** z, s = Math.sin((lat * Math.PI) / 180), y = (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 2 ** z;
+      for (const dx of [-0.35, 0.35]) for (const dy of [-0.35, 0.35]) out.add(`${z}/${Math.floor(x + dx)}/${Math.floor(y + dy)}`);
+    }
+  return [...out];
+}
+
+/** Descarga una lista de teselas. `pin` las protege de la limpieza automática. */
+export async function fetchTiles(list: string[], pin: 0 | 1, onProgress?: (done: number, bytes: number) => void, signal?: AbortSignal): Promise<{ ok: number; failed: number; bytes: number }> {
+  let i = 0, ok = 0, failed = 0, bytes = 0, row = 0;
+  const run = async () => {
+    while (i < list.length && !signal?.aborted && row < 12) {
+      const k = list[i++];
+      try {
+        const old = await read(k);
+        if (old && Date.now() - old.t < 21 * DAY) {
+          if (pin && !old.p) await tx('tiles', 'readwrite', (s) => s.put({ ...old, p: 1 }));
+          bytes += old.b.byteLength;
+        } else bytes += (await download(k, pin, signal)).byteLength;
+        ok++;
+        row = 0;
+      } catch {
+        failed++;
+        row++; // muchos fallos seguidos = no hay red: se deja
+      }
+      onProgress?.(ok + failed, bytes);
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, run));
+  return { ok, failed: failed + (list.length - i), bytes };
+}
+
+export const regions = async () => (await kvGet<Region[]>('regions'))?.v ?? [];
+
+export async function saveRegion(r: Region) {
+  await kvSet('regions', [...(await regions()).filter((x) => x.id !== r.id), r]);
+}
+
+export async function deleteRegion(id: string) {
+  const all = await regions(), gone = all.find((r) => r.id === id), rest = all.filter((r) => r.id !== id);
+  await kvSet('regions', rest);
+  if (!gone) return;
+  const keep = new Set(rest.flatMap((r) => tilesIn(r.box)));
+  const drop = tilesIn(gone.box).filter((k) => !keep.has(k));
+  await tx('tiles', 'readwrite', (s) => {
+    for (const k of drop) s.delete(k);
+  });
+}

@@ -1,0 +1,403 @@
+import { batch, signal } from '@preact/signals';
+import { fetchRoutes } from '../api/routing.ts';
+import { roadAt, withTraffic, type RoadHere } from '../api/live.ts';
+import { host, on } from '../native/bridge.ts';
+import { leadDistance } from '../nav/hazards.ts';
+import { NavEngine, Simulator, type NavState } from '../nav/engine.ts';
+import { fmtClock, fmtDist, fmtDur, heading, sayDist, target } from '../nav/phrases.ts';
+import { hazardPhrase } from '../nav/sayings.ts';
+import { maneuverPng } from '../ui/maneuver.ts';
+import type { Fix, Hazard, Place, Route } from '../types.ts';
+import { view } from '../map/view.ts';
+import { fetchTiles, tilesAlong } from '../offline/tiles.ts';
+import { angDiff, bearing, dist, simplify, type LngLat } from '../util/geo.ts';
+import { fix, locationMode, muted, onFix, pushFix, useCompass } from './location.ts';
+import { save, settings } from './settings.ts';
+import { hush, say } from './speaker.ts';
+import { audible, incidentList, loadTraffic, onRoute, radarList } from './traffic.ts';
+import { reports, syncReports, vote } from './reports.ts';
+
+export interface Session {
+  route: Route;
+  /** paradas pendientes; la última es el destino */
+  stops: Place[];
+  sim: boolean;
+}
+
+/** Pregunta que se puede responder de un toque en marcha. */
+export interface Prompt {
+  id: string;
+  title: string;
+  detail?: string;
+  hazard?: Hazard;
+  yes: string;
+  no: string;
+  onYes(): void;
+  onNo?(): void;
+  until: number;
+}
+
+export const session = signal<Session | null>(null);
+export const nav = signal<NavState | null>(null);
+export const rerouting = signal(false);
+export const prompt = signal<Prompt | null>(null);
+export const arrived = signal<{ place: Place; sim: boolean } | null>(null);
+/** Conducción sin destino. */
+export const free = signal<{ road: RoadHere | null; alert: { h: Hazard; d: number } | null } | null>(null);
+
+let engine: NavEngine | null = null;
+let sim: Simulator | null = null;
+let simTimer = 0;
+export const simSpeed = signal(1);
+let stopFix: (() => void) | null = null;
+let clock = 0;
+let lastRefresh = 0;
+let passed = new Set<string>();
+let knownClosures = new Set<string>();
+let retryAt = 0;
+
+function makeEngine(route: Route): NavEngine {
+  const e = new NavEngine(route, {
+    tolerance: settings.value.tolerance,
+    say,
+    onOffRoute: (f) => reroute(f),
+    onArrive: () => finish(),
+    onStop: () => {
+      const s = session.value;
+      if (s && s.stops.length > 1) session.value = { ...s, stops: s.stops.slice(1) };
+    },
+  });
+  e.setHazards(audible(onRoute(route)));
+  return e;
+}
+
+export function start(route: Route, stops: Place[], simulate = false) {
+  stop(false);
+  arrived.value = null;
+  engine = makeEngine(route);
+  knownClosures = new Set(onRoute(route).filter((x) => x.h.kind === 'closed').map((x) => x.h.id));
+  passed = new Set();
+  batch(() => {
+    session.value = { route, stops, sim: simulate };
+    prompt.value = null;
+    rerouting.value = false;
+    free.value = null;
+  });
+  stopFix = onFix(onPosition);
+  muted.real = simulate;
+  locationMode(simulate ? 'browse' : 'nav');
+  useCompass(route.mode === 'foot');
+  host?.screenOn(true);
+  host?.navStart(JSON.stringify({ title: 'Navegando', text: stops[stops.length - 1]?.name ?? '' }));
+  say({ text: engine.intro(), prio: 1 });
+
+  const f = fix.value;
+  const c = route.line.coords[0];
+  const first: Fix = simulate || !f ? { lng: c[0], lat: c[1], acc: 5, speed: 0, brg: route.line.segBearing(0), t: Date.now() } : { ...f, t: Date.now() };
+  if (simulate) {
+    sim = new Simulator(route);
+    simLoop(first.t);
+  }
+  publish(engine.update(first));
+  view.set({ driving: true });
+  view.cursor(route.mode === 'foot' ? 'arrow' : settings.value.cursor);
+  view.fix(first);
+  view.startFollow();
+  clock = window.setInterval(tick, 1000);
+  lastRefresh = Date.now();
+  // Se guarda el mapa del camino por si se pierde la cobertura
+  if (!simulate) fetchTiles(tilesAlong(simplify(route.line.coords, 250)).slice(0, 1600), 0).catch(() => {});
+}
+
+function simLoop(t: number) {
+  clearInterval(simTimer);
+  let now = t;
+  simTimer = window.setInterval(() => {
+    if (!sim) return;
+    view.rate = simSpeed.value;
+    now = Math.max(now + 1000, Date.now());
+    let f: Fix | null = null;
+    for (let i = 0; i < simSpeed.value; i++) f = sim.step(1, now) ?? f;
+    if (f) pushFix({ ...f, t: now }, true);
+    else {
+      const r = session.value?.route;
+      const end = r?.line.coords[r.line.coords.length - 1];
+      if (end) pushFix({ lng: end[0], lat: end[1], acc: 4, speed: 0, brg: null, t: now }, true);
+    }
+  }, 1000);
+}
+
+function onPosition(f: Fix) {
+  if (!engine) return;
+  publish(engine.update(f));
+}
+
+function tick() {
+  if (!engine || !session.value) return;
+  const now = Date.now();
+  if (!sim) publish(engine.tick(now));
+  if (nav.value?.status === 'off' && !rerouting.value && now > retryAt && fix.value) reroute(fix.value);
+  if (prompt.value && now > prompt.value.until) prompt.value = null;
+  if (now - lastRefresh > 5 * 60e3) refresh();
+  else shareIn(nav.value?.at);
+}
+
+let lastSync = 0;
+/** Con servidor propio, los avisos de los demás se piden cada minuto. */
+function shareIn(at?: LngLat) {
+  const now = Date.now();
+  if (!at || !settings.value.server || now - lastSync < 60e3) return;
+  lastSync = now;
+  const [x, y] = at;
+  syncReports([x - 0.4, y - 0.3, x + 0.4, y + 0.3]).then(placeHazards);
+}
+// Con la pantalla apagada el navegador frena los temporizadores: el pulso lo da el servicio nativo
+on('tick', tick);
+
+function publish(s: NavState) {
+  const before = nav.value, ses = session.value;
+  if (!ses) return;
+  nav.value = s;
+  view.update(s, ses.route);
+  notify(s, before);
+  remember(ses);
+  askIfStill(s);
+}
+
+const TRIP = 'viaje';
+let savedStops: Place[] | null = null;
+let savedAt = 0;
+
+/** Apunta a dónde íbamos, por si el teléfono cierra la app a medio camino. */
+function remember(ses: Session) {
+  const now = Date.now();
+  if (ses.sim || (ses.stops === savedStops && now - savedAt < 30000)) return;
+  savedStops = ses.stops;
+  savedAt = now;
+  try {
+    localStorage.setItem(TRIP, JSON.stringify({ t: now, mode: ses.route.mode, stops: ses.stops.map(({ id, name, kind, icon, address, at }) => ({ id, name, kind, icon, address, at })) }));
+  } catch { /* sin espacio */ }
+}
+
+function forget() {
+  savedStops = null;
+  localStorage.removeItem(TRIP);
+}
+
+/** Ruta que se quedó a medias hace menos de dos horas. */
+export function unfinished(): { mode: Route['mode']; stops: Place[] } | null {
+  try {
+    const x = JSON.parse(localStorage.getItem(TRIP) ?? 'null');
+    localStorage.removeItem(TRIP);
+    return x?.stops?.length && Date.now() - x.t < 2 * 3600e3 ? x : null;
+  } catch {
+    return null;
+  }
+}
+
+let lastNote = '';
+let lastPng = '';
+function notify(s: NavState, before: NavState | null) {
+  if (!host || !session.value) return;
+  const m = s.next, t = m ? target(m) : {};
+  const title = rerouting.value ? 'Recalculando la ruta' : m ? `${fmtDist(s.toNext)}  ${t.hacia ?? t.por ?? heading(m)}` : 'Navegando';
+  const text = `${m ? heading(m) + '. ' : ''}Llegada ${fmtClock(s.eta)}, quedan ${fmtDist(s.remaining)} y ${fmtDur(s.left)}`;
+  const key = title + text;
+  if (key === lastNote) return;
+  lastNote = key;
+  const png = m && (!before || before.nextIndex !== s.nextIndex || !lastPng) ? (lastPng = maneuverPng(m)) : '';
+  host.navUpdate(JSON.stringify({ title, text, png, brief: m ? fmtDist(s.toNext) : '' }));
+}
+
+/** Al pasar por un aviso de otro conductor se pregunta si sigue ahí. */
+function askIfStill(s: NavState) {
+  for (const x of onRouteCache) {
+    if (!x.h.id.startsWith('rep:') || x.h.mine || passed.has(x.h.id) || x.d > s.d - 30 || x.d < s.d - 400) continue;
+    passed.add(x.h.id);
+    const h = x.h;
+    prompt.value = {
+      id: h.id, title: `${h.label}: ¿sigue ahí?`, hazard: h, yes: 'Sí', no: 'Ya no', until: Date.now() + 9000,
+      onYes: () => vote(h.id, true),
+      onNo: () => vote(h.id, false),
+    };
+    return;
+  }
+}
+let onRouteCache: ReturnType<typeof onRoute> = [];
+
+/** Vuelve a colocar los avisos sobre la ruta y mira si ha aparecido un corte por delante. */
+export function placeHazards() {
+  const ses = session.value;
+  if (!engine || !ses) return;
+  onRouteCache = onRoute(ses.route);
+  engine.setHazards(audible(onRouteCache));
+  const d = engine.distance;
+  const cut = onRouteCache.find((x) => x.h.kind === 'closed' && x.d > d + 800 && !knownClosures.has(x.h.id));
+  if (!cut) return;
+  knownClosures.add(cut.h.id);
+  const left = cut.d - d;
+  say({ text: `Atención: ${cut.h.label.toLowerCase()} a ${sayDist(left)}. ¿Quieres esquivarlo?`, prio: 1, chime: 'alert' });
+  prompt.value = {
+    id: cut.h.id, title: `${cut.h.label} a ${fmtDist(left)}`, detail: [cut.h.road, cut.h.detail].filter(Boolean).join(', '), hazard: cut.h,
+    yes: 'Esquivarlo', no: 'Seguir', until: Date.now() + 25000,
+    onYes: () => fix.value && reroute(fix.value, [cut.h.at, ...(cut.h.to ? [cut.h.to] : [])]),
+  };
+}
+
+async function refresh() {
+  lastRefresh = Date.now();
+  const s = nav.value, ses = session.value;
+  if (!s || !ses) return;
+  const ahead = ses.route.line.at(Math.min(ses.route.line.length, s.d + 30000)).p;
+  await loadTraffic([s.at, ahead], 4 * 60e3);
+  const [x, y] = s.at;
+  await syncReports([x - 0.4, y - 0.3, x + 0.4, y + 0.3]);
+  placeHazards();
+}
+
+/** Nueva ruta desde donde estamos, respetando las paradas que faltan y el sentido de la marcha. */
+export async function reroute(f: Fix, exclude: LngLat[] = []) {
+  const ses = session.value;
+  if (!ses || rerouting.value) return;
+  rerouting.value = true;
+  retryAt = Date.now() + 8000;
+  try {
+    const closures = exclude.length ? exclude : [];
+    const [r] = await fetchRoutes({
+      stops: [[f.lng, f.lat], ...ses.stops.map((p) => p.at)],
+      mode: ses.route.mode,
+      avoid: settings.value.avoid,
+      brg: f.speed && f.speed > 2 ? f.brg : null,
+      exclude: closures,
+    });
+    if (session.value !== ses && session.value?.stops !== ses.stops) return;
+    const route = settings.value.trafficKey ? await withTraffic(r, settings.value.trafficKey).catch(() => r) : r;
+    engine = makeEngine(route);
+    session.value = { ...ses, route };
+    if (sim) {
+      sim = new Simulator(route);
+      muted.real = true;
+    }
+    onRouteCache = onRoute(route);
+    publish(engine.update({ ...(fix.value ?? f), t: Date.now() }));
+    loadTraffic(simplify(route.line.coords, 2000)).then(placeHazards);
+  } catch {
+    retryAt = Date.now() + 12000;
+  } finally {
+    rerouting.value = false;
+  }
+}
+
+/** Añade una parada antes del destino y recalcula. */
+export async function addStop(p: Place) {
+  const s = session.value, f = fix.value;
+  if (!s || !f) return;
+  session.value = { ...s, stops: [p, ...s.stops] };
+  view.showStops([p, ...s.stops].map((x, i, a) => ({ at: x.at, icon: i === a.length - 1 ? 'flag-checkered' : 'marker' })));
+  await reroute(f);
+}
+
+function finish() {
+  const s = session.value;
+  if (!s) return;
+  const place = s.stops[s.stops.length - 1];
+  const motor = s.route.mode === 'car' || s.route.mode === 'moto';
+  if (motor && !s.sim && settings.value.rememberParking && fix.value) save({ parked: { at: [fix.value.lng, fix.value.lat], t: Date.now() } });
+  setTimeout(() => {
+    if (session.value !== s && session.value?.route !== s.route) return;
+    stop(false);
+    arrived.value = { place, sim: s.sim };
+  }, 2500);
+}
+
+export function stop(quiet = true) {
+  if (quiet) hush();
+  stopFix?.();
+  stopFix = null;
+  clearInterval(clock);
+  clearInterval(simTimer);
+  sim = null;
+  simSpeed.value = view.rate = 1;
+  muted.real = false;
+  engine = null;
+  lastNote = lastPng = '';
+  const had = session.value || free.value;
+  if (session.value) forget();
+  batch(() => {
+    session.value = null;
+    nav.value = null;
+    prompt.value = null;
+    free.value = null;
+  });
+  if (!had) return;
+  view.update(null, null);
+  view.showRoutes([], 0);
+  view.set({ driving: false });
+  view.cursor('dot');
+  view.setFollow('center');
+  host?.screenOn(false);
+  host?.navStop();
+  locationMode('browse');
+  useCompass(true);
+}
+
+// --- conducir sin destino ----------------------------------------------------------------------------
+
+let roadT = 0;
+let roadP: LngLat | null = null;
+const cried = new Map<string, number>();
+
+export function startFree() {
+  stop(false);
+  free.value = { road: null, alert: null };
+  stopFix = onFix(onFree);
+  locationMode('nav');
+  host?.screenOn(true);
+  host?.navStart(JSON.stringify({ title: 'Modo conducción', text: 'Avisos de radares y tráfico activados' }));
+  view.set({ driving: true });
+  view.cursor(settings.value.cursor);
+  view.startFollow();
+  if (fix.value) onFree(fix.value);
+  clock = window.setInterval(() => {
+    if (free.value && fix.value) shareIn([fix.value.lng, fix.value.lat]);
+    if (free.value && fix.value && Date.now() - lastRefresh > 5 * 60e3) {
+      lastRefresh = Date.now();
+      loadTraffic([[fix.value.lng, fix.value.lat]], 4 * 60e3);
+    }
+  }, 5000);
+}
+
+let overT = 0;
+function onFree(f: Fix) {
+  const cur = free.value;
+  if (!cur) return;
+  const at: LngLat = [f.lng, f.lat], v = f.speed ?? 0, now = Date.now();
+  if (now - roadT > 12000 && v > 4 && f.brg !== null && (!roadP || dist(roadP, at) > 90)) {
+    roadT = now;
+    roadP = at;
+    roadAt(at, f.brg).then((r) => free.value && (free.value = { ...free.value, road: r })).catch(() => {});
+  }
+  let best: { h: Hazard; d: number } | null = null;
+  if (v > 5 && f.brg !== null) {
+    const s = settings.value;
+    const pool = [...(s.alertRadars ? radarList.value : []), ...(s.alertIncidents ? incidentList.value : []), ...reports.value];
+    for (const h of pool) {
+      if (Math.abs(h.at[1] - at[1]) > 0.02 || Math.abs(h.at[0] - at[0]) > 0.026) continue;
+      const d = dist(at, h.at);
+      if (d > leadDistance(h.kind, v) || d < 25 || Math.abs(angDiff(f.brg, bearing(at, h.at))) > (d > 300 ? 14 : 24)) continue;
+      if (!best || d < best.d) best = { h, d };
+    }
+    if (best && now - (cried.get(best.h.id) ?? 0) > 10 * 60e3) {
+      cried.set(best.h.id, now);
+      say({ text: hazardPhrase(best.h, best.d, cur.road?.limit ?? 0), prio: 1, chime: 'alert' });
+    }
+    const lim = cur.road?.limit ?? 0;
+    if (lim && v * 3.6 > lim + s.tolerance) {
+      if (now - overT > 60000) {
+        overT = now;
+        say({ text: '', prio: 0, chime: 'speed' });
+      }
+    }
+  }
+  free.value = { ...free.value!, alert: best };
+}

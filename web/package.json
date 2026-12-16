@@ -1,0 +1,29 @@
+{
+  "name": "atajo-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --dev",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types test/unit/*.test.ts"
+  },
+  "dependencies": {
+    "@preact/signals": "^2.12.0",
+    "maplibre-gl": "^6.22.0",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/overpass": "^5.3.1",
+    "@fontsource/overpass": "^5.3.1",
+    "@mapbox/maki": "^8.2.0",
+    "@phosphor-icons/core": "^2.1.1",
+    "@types/node": "^26.6.12",
+    "es-atlas": "^0.6.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0",
+    "topojson-client": "^3.1.0",
+    "typescript": "^7.0.2"
+  }
+}

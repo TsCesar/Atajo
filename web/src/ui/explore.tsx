@@ -1,0 +1,155 @@
+import { useSignal } from '@preact/signals';
+import { useEffect } from 'preact/hooks';
+import { CATEGORIES } from '../api/overpass.ts';
+import { weather, type Weather } from '../api/extras.ts';
+import { view, type Follow } from '../map/view.ts';
+import { fmtDist } from '../nav/phrases.ts';
+import { directions, drive, me, openCategory, openPlace, parkedPlace, push, screen, sheet } from '../state/app.ts';
+import { fix, locStatus, requestLocation } from '../state/location.ts';
+import { save, saved, settings } from '../state/settings.ts';
+import { free, session } from '../state/nav.ts';
+import { incidentsAt, trafficError } from '../state/traffic.ts';
+import { dist } from '../util/geo.ts';
+import { Btn, Fab, Icon, PlaceIcon, Row, Sheet } from './kit.tsx';
+import type { Place } from '../types.ts';
+
+const ago = (p: Place) => {
+  const m = me();
+  return m ? fmtDist(dist(m, p.at)) : undefined;
+};
+
+/** Pantalla principal: buscar, sitios guardados y recientes. */
+export function Explore() {
+  const s = saved.value;
+  const go = (p: Place | null, kind: 'home' | 'work') => (p ? directions(p) : push({ id: 'search', for: kind }));
+  return (
+    <>
+      <Sheet
+        id="explore"
+        head={
+          <>
+            <div class="find">
+              <button type="button" class="find-box" onClick={() => push({ id: 'search', for: 'go' })}>
+                <Icon n="magnifying-glass" s={22} />
+                <span>¿A dónde vamos?</span>
+              </button>
+              <Btn n="gear-six" label="Ajustes" hideLabel onClick={() => push({ id: 'settings' })} />
+            </div>
+            <div class="quick">
+              {s.parked && <button type="button" class="pill" onClick={() => openPlace(parkedPlace()!)}><PlaceIcon n="car" s={18} />Tu coche</button>}
+              <button type="button" class="pill" onClick={() => go(s.home, 'home')}><Icon n="house" s={19} />{s.home ? 'Casa' : 'Añadir casa'}</button>
+              <button type="button" class="pill" onClick={() => go(s.work, 'work')}><Icon n="briefcase" s={19} />{s.work ? 'Trabajo' : 'Añadir trabajo'}</button>
+              <button type="button" class="pill" onClick={drive}><Icon n="car-profile" s={19} />Conducir sin destino</button>
+              {s.favs.slice(0, 8).map((f) => (
+                <button type="button" class="pill" key={f.id} onClick={() => openPlace(f)}><Icon n="star" s={18} />{f.name}</button>
+              ))}
+            </div>
+          </>
+        }
+      >
+        <div class="cats">
+          {CATEGORIES.slice(0, 8).map((c) => (
+            <button type="button" key={c.id} onClick={() => openCategory(c)}>
+              <i><PlaceIcon n={c.icon} s={20} /></i>
+              {c.label}
+            </button>
+          ))}
+        </div>
+        {s.parked && (
+          <Row
+            lead={<i class="dot blue"><PlaceIcon n="parking" /></i>}
+            title="Tu coche"
+            sub={`Aparcado ${new Date(s.parked.t).toLocaleDateString('es-ES', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}`}
+            end={<Btn n="x" label="Olvidar el aparcamiento" hideLabel kind="plain" onClick={(e) => { e.stopPropagation(); save({ parked: null }); }} />}
+            onClick={() => openPlace(parkedPlace()!)}
+          />
+        )}
+        {s.recents.length > 0 && <h3 class="sec">Recientes</h3>}
+        {s.recents.slice(0, 12).map((p) => (
+          <Row key={p.id} lead={<i class="dot"><Icon n="clock-counter-clockwise" s={18} /></i>} title={p.name} sub={p.address || p.kind} end={ago(p)} onClick={() => openPlace(p)} />
+        ))}
+        {!s.recents.length && <p class="hint">Aquí aparecerán los sitios a los que vayas. También puedes mantener el dedo sobre el mapa para elegir un punto exacto.</p>}
+        <Row lead={<i class="dot"><Icon n="download-simple" s={18} /></i>} title="Mapas sin conexión" sub="Descarga una zona antes de viajar" onClick={() => push({ id: 'offline' })} />
+      </Sheet>
+    </>
+  );
+}
+
+/** Controles que flotan sobre el mapa. */
+export function MapControls() {
+  const f = useSignal<Follow>('none'), rot = useSignal(0);
+  useEffect(() => {
+    f.value = view.follow;
+    view.onFollow = (x) => (f.value = x);
+    const upd = () => (rot.value = Math.round(view.map.getBearing()));
+    view.map.on('rotate', upd);
+    return () => void view.map.off('rotate', upd);
+  }, []);
+  const inNav = !!session.value || (!!free.value && screen.value.id === 'explore');
+  const locate = () => {
+    if (locStatus.value !== 'ok' || !fix.value) return requestLocation();
+    if (inNav) return view.startFollow();
+    view.setFollow(f.value === 'center' ? 'heading' : 'center');
+  };
+  if (['search', 'settings', 'offline', 'about', 'licenses'].includes(screen.value.id)) return null;
+  if (inNav) return f.value === 'nav' ? null : (
+    <button type="button" class="recenter" onClick={locate}><Icon n="navigation-arrow" s={22} />Centrar</button>
+  );
+  return (
+    <div class="fabs">
+      {Math.abs(rot.value) > 2 && (
+        <button type="button" class="fab north" aria-label="Orientar al norte" onClick={() => view.map.easeTo({ bearing: 0, pitch: 0 })}>
+          <svg viewBox="0 0 32 32" width="30" height="30" style={{ transform: `rotate(${-rot.value}deg)` }}><path d="M16 3 22 16H10Z" fill="#C8102E" /><path d="M16 29 10 16h12Z" fill="currentColor" opacity=".45" /></svg>
+        </button>
+      )}
+      <Fab n="stack" label="Capas del mapa" onClick={() => (sheet.value = { id: 'layers' })} />
+      <button type="button" class={`fab ${f.value === 'center' || f.value === 'heading' ? 'on' : ''}`} aria-label="Mi ubicación" onClick={locate}>
+        <Icon n={f.value === 'heading' ? 'navigation-arrow' : 'gps-fix'} s={25} />
+      </button>
+    </div>
+  );
+}
+
+/** De quién es el mapa que se está viendo. Lo piden las licencias de los datos. */
+export function Credit() {
+  const id = screen.value.id, { satellite, trafficKey } = settings.value;
+  if (session.value || free.value || !['explore', 'place', 'results', 'plan'].includes(id)) return null;
+  return (
+    <button type="button" class={`credit ${satellite ? 'sat' : ''}`} onClick={() => push({ id: 'about' })}>
+      © OpenStreetMap{satellite ? ', IGN, EOX' : ', OpenMapTiles'}{trafficKey ? ', TomTom' : ''}
+    </button>
+  );
+}
+
+/** Temperatura y estado del tráfico, arriba a la izquierda. */
+export function TopChips() {
+  const w = useSignal<Weather | null>(null);
+  const f = fix.value, k = f ? `${f.lng.toFixed(1)},${f.lat.toFixed(1)}` : '';
+  useEffect(() => {
+    if (!f) return;
+    weather([f.lng, f.lat]).then((x) => (w.value = x)).catch(() => {});
+  }, [k]);
+  if (screen.value.id !== 'explore' || session.value || free.value) return null;
+  return (
+    <div class="chips-top">
+      {w.value && <span class="chip-w" aria-label={`${w.value.temp} grados, ${w.value.text}`}><Icon n={w.value.icon as any} s={20} />{w.value.temp}°</span>}
+      {trafficError.value && !incidentsAt.value && <span class="chip-w warn">Sin datos de tráfico</span>}
+    </div>
+  );
+}
+
+/** Aviso cuando falta el permiso o el GPS está apagado. */
+export function LocationCard() {
+  const s = locStatus.value;
+  if (!['idle', 'denied', 'off'].includes(s) || screen.value.id !== 'explore') return null;
+  return (
+    <div class="card-loc" role="status">
+      <i class="dot pink"><Icon n="navigation-arrow" s={20} /></i>
+      <div>
+        <b>{s === 'off' ? 'La ubicación del móvil está apagada' : 'Activa la ubicación para guiarte'}</b>
+        <p>{s === 'off' ? 'Enciéndela y verás dónde estás en el mapa.' : 'Solo se usa en tu teléfono para situarte y calcular rutas.'}</p>
+        <Btn label={s === 'off' ? 'Encender' : 'Permitir ubicación'} kind="main" onClick={requestLocation} />
+      </div>
+    </div>
+  );
+}

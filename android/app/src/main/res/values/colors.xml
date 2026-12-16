@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="land">#EEF0EB</color>
+    <color name="road">#C4006B</color>
+</resources>

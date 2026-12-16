@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="casa" android:enabled="true" android:icon="@drawable/sc_home" android:shortcutShortLabel="@string/sc_home" android:shortcutLongLabel="@string/sc_home">
+        <intent android:action="android.intent.action.VIEW" android:data="atajo:casa" android:targetPackage="app.atajo" android:targetClass="app.atajo.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="trabajo" android:enabled="true" android:icon="@drawable/sc_work" android:shortcutShortLabel="@string/sc_work" android:shortcutLongLabel="@string/sc_work">
+        <intent android:action="android.intent.action.VIEW" android:data="atajo:trabajo" android:targetPackage="app.atajo" android:targetClass="app.atajo.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="gasolineras" android:enabled="true" android:icon="@drawable/sc_fuel" android:shortcutShortLabel="@string/sc_fuel" android:shortcutLongLabel="@string/sc_fuel">
+        <intent android:action="android.intent.action.VIEW" android:data="atajo:gasolineras" android:targetPackage="app.atajo" android:targetClass="app.atajo.MainActivity" />
+    </shortcut>
+</shortcuts>
