@@ -1,100 +1,98 @@
 <div align="center">
-  <img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="112" alt="Atajo icon" />
+  <img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="104" height="104" alt="Atajo" />
   <h1>Atajo</h1>
-  <p><strong>Navegación GPS para Android, diseñada para España.</strong></p>
-  <p>Mapas abiertos · Rutas multimodales · Navegación por voz</p>
+  <p><strong>Navegación GPS para Android diseñada para España</strong><br />
+  GPS navigation for Android, built for Spain</p>
   <p>
-    <img alt="Version 1.0" src="https://img.shields.io/badge/version-1.0-2563eb" />
-    <img alt="Android 7+" src="https://img.shields.io/badge/Android-7%2B-3DDC84?logo=android&logoColor=white" />
-    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" />
+    <img alt="v1.0.0 pre-release" src="https://img.shields.io/badge/v1.0.0-pre--release-B45309" />
+    <img alt="Android 7+" src="https://img.shields.io/badge/Android-7%2B-3DDC84?logo=android&amp;logoColor=white" />
+    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&amp;logoColor=white" />
     <img alt="Java" src="https://img.shields.io/badge/Java-native-B07219" />
-    <img alt="Preact" src="https://img.shields.io/badge/Preact-673AB8?logo=preact&logoColor=white" />
-    <img alt="Node.js" src="https://img.shields.io/badge/Node.js-optional-339933?logo=nodedotjs&logoColor=white" />
+    <img alt="Preact" src="https://img.shields.io/badge/Preact-673AB8?logo=preact&amp;logoColor=white" />
+    <img alt="MapLibre GL JS" src="https://img.shields.io/badge/MapLibre-GL_JS-1E4D66" />
+    <img alt="Node.js optional" src="https://img.shields.io/badge/Node.js-optional-339933?logo=nodedotjs&amp;logoColor=white" />
   </p>
-  <p><a href="#descarga-e-instalación">Descargar APK</a> · <a href="#arquitectura">Arquitectura</a> · <a href="#desarrollo-local">Desarrollo</a> · <a href="#english-summary">English</a></p>
+  <p><strong><a href="https://github.com/TsCesar/Atajo/raw/refs/tags/v1.0.0/Atajo-1.0.apk">Descargar APK · Download APK</a></strong> &nbsp;·&nbsp; <a href="#instalación">Instalación</a> &nbsp;·&nbsp; <a href="#arquitectura">Arquitectura</a> &nbsp;·&nbsp; <a href="#desarrollo-local">Desarrollo</a> &nbsp;·&nbsp; <a href="#english">English</a></p>
 </div>
 
-> **Estado del proyecto:** versión inicial 1.0. El APK está disponible para evaluación. La instalación, la navegación real y la compatibilidad con dispositivos físicos todavía requieren validación. No se presenta como una versión de producción.
+> [!IMPORTANT]
+> **Versión preliminar para evaluación.** Quedan pendientes la instalación en dispositivos físicos, las pruebas en carretera, la validación completa de los servicios externos y la auditoría de seguridad.
+>
+> **Evaluation build.** Physical Android devices, real-world navigation and external integrations still need validation. A security audit is pending.
 
-## Sobre el proyecto
-
-Atajo es una aplicación híbrida de navegación GPS que combina una interfaz web escrita en TypeScript con una capa nativa de Android en Java. Está orientada a la circulación en España, con señalización adaptada, cartografía abierta y servicios de información vial.
-
-El proyecto separa la interfaz, el motor de navegación, las integraciones de datos y el acceso a funciones nativas. La aplicación también puede ejecutarse en un navegador para desarrollo y simulación.
+Atajo permite buscar una dirección, comparar rutas y ensayar el trayecto con indicaciones de voz antes de salir. Integra señalización española, incidencias de la DGT y precios de combustible en un mapa interactivo.
 
 ## Funcionalidades
 
-| Área | Funciones implementadas en el proyecto |
+| Área | Qué incluye la versión 1.0 |
 | --- | --- |
-| Navegación | Rutas alternativas, paradas, modos coche, moto, bicicleta y a pie, instrucciones por voz y simulación de rutas. |
-| Cartografía | MapLibre GL, edificios 3D, vista satélite, relieve y descarga de mapas para uso sin conexión. |
-| Seguridad vial | Información de radares, límites de velocidad, incidencias y avisos durante la navegación. |
-| Búsqueda y lugares | Búsqueda de direcciones, puntos de interés, favoritos, aparcamiento y gasolineras con precios. |
-| Integración Android | Ubicación en segundo plano, notificación de navegación, ventana flotante y enlaces `geo:`. |
-| Tráfico en directo | Integración opcional con TomTom, que requiere una clave propia. |
-| Comunidad | Avisos locales y posibilidad de compartirlos mediante un servidor Node.js opcional. |
+| Planificación | Rutas en coche, moto, bicicleta y a pie. Alternativas cuando están disponibles, paradas intermedias y simulación. |
+| Navegación | Voz, indicaciones de carril, señalización española, recálculo al desviarse y avisos de exceso de velocidad. |
+| Mapa | Cartografía vectorial, edificios en 3D, relieve, vista de satélite y descarga de zonas. |
+| Carretera | Radares fijos y de tramo, incidencias de la DGT y del Servei Català de Trànsit, y tráfico en directo opcional con TomTom. |
+| Lugares | Calles, establecimientos, favoritos, ubicación del vehículo aparcado y gasolineras con precios. |
+| Android | Servicio de navegación con notificación, enlaces `geo:` y ventana flotante en dispositivos compatibles a partir de Android 8.0. |
+| Comunidad | Avisos locales o compartidos entre dispositivos que utilicen el mismo servidor. |
 
-Estas funcionalidades están descritas a partir del código y la documentación del proyecto; su presencia no implica que todas hayan sido validadas en condiciones reales.
+**Sin cobertura.** Mientras tengas red, encuadra la zona en el mapa y descárgala desde **Mapas sin conexión**. La descarga guarda la cartografía vectorial. Para buscar direcciones en línea, calcular o recalcular rutas y actualizar el tráfico y las incidencias necesitas conexión.
 
-## Descarga e instalación
+## Instalación
 
-**[Descargar Atajo 1.0 para Android (APK)](https://github.com/TsCesar/Atajo/raw/refs/heads/main/Atajo-1.0.apk)**
+**[Descargar Atajo-1.0.apk](https://github.com/TsCesar/Atajo/raw/refs/tags/v1.0.0/Atajo-1.0.apk)** · [Código de v1.0.0](https://github.com/TsCesar/Atajo/tree/v1.0.0) · [Pruebas y próximos pasos](#pruebas-y-hoja-de-ruta)
 
-- Identificador de aplicación: `app.atajo`.
-- Versión: `1.0` (`versionCode = 1`).
-- Compatibilidad mínima declarada: Android 7.0 (API 24).
-- El APK se distribuye firmado; la clave privada de firma no forma parte del repositorio.
+El APK firmado requiere Android 7.0 o posterior (API 24) y Android System WebView. Declara `app.atajo`, versión `1.0` y `versionCode` 1. La compatibilidad mínima declarada está pendiente de validación en móviles reales.
 
-Descarga el archivo, ábrelo en Android y, si el sistema lo solicita, autoriza la instalación desde esa fuente. Comprueba los avisos de seguridad del dispositivo antes de continuar. Empieza por el modo Simular o una prueba controlada. La señalización y las normas de circulación tienen prioridad sobre la información de la aplicación.
+1. Descarga el APK y compara su huella SHA-256 con la publicada aquí. Si difiere, interrumpe la instalación.
+2. Ábrelo en Android. Si el sistema lo solicita, revisa el aviso y autoriza únicamente la fuente que estés usando.
+3. Para probar el recorrido sin desplazarte, busca un destino y selecciona **Simular** desde **Mi ubicación**. Si has elegido otro origen, pulsa **Ver el recorrido**.
 
-Huella SHA-256 del APK original:
+**SHA-256 · Atajo-1.0.apk**
 
 ```text
 532c628bf1cbe43ea061fbcc4eb636c639e8236e55ec222aadcbf592ed9b652b
 ```
 
-En Windows puedes comprobarla con `Get-FileHash .\Atajo-1.0.apk -Algorithm SHA256`.
+En PowerShell usa `Get-FileHash .\Atajo-1.0.apk -Algorithm SHA256`. En Linux usa `sha256sum Atajo-1.0.apk`.
+
+### Servicios opcionales
+
+En **Ajustes → Servicios opcionales** hay dos campos independientes.
+
+- **Clave de TomTom.** Introduce tu propia [clave de desarrollador](https://developer.tomtom.com/) para la capa de tráfico y las estimaciones de tiempo en coche y moto. Se guarda en el almacenamiento local de la aplicación.
+- **Servidor de avisos.** Indica la URL base HTTPS de tu [servidor Node.js](#servidor-de-avisos). Si se deja en blanco, los avisos que crees se quedan en el dispositivo.
+
+Las consultas a proveedores externos pueden incluir búsquedas, coordenadas y puntos del itinerario. La cobertura de los avisos varía según la zona y la fuente. Respeta siempre la señalización de la vía.
 
 ## Arquitectura
 
+Una **WebView** carga la interfaz Preact empaquetada con la aplicación. El motor de navegación en TypeScript procesa posiciones GPS o simuladas. Cuando detecta un desvío, la aplicación solicita una ruta nueva. El servidor Node.js se ocupa únicamente de los avisos compartidos.
+
 ```mermaid
 flowchart TD
-    UI["Interfaz · Preact + TypeScript"] --> NAV["Motor de navegación"]
-    UI --> MAP["Mapa · MapLibre GL"]
-    UI --> API["Integraciones de datos"]
-    UI --> OFF["Almacenamiento y mapas offline"]
-    UI <--> BR["Puente web / Android"]
-    BR <--> NATIVE["Java · Android WebView"]
-    NATIVE --> SYS["GPS · voz · notificaciones"]
-    API --> EXT["Servicios cartográficos y de tráfico"]
-    API --> SERVER["Servidor opcional · Node.js"]
+    A["Android · Java"] <-->|"GPS y voz"| B["Puente WebView"]
+    B <--> C["Preact · TypeScript"]
+    C --> D["MapLibre GL JS"]
+    D <--> E["Teselas en IndexedDB"]
+    C <--> F["Motor de navegación"]
+    C <--> G["Servicios de datos"]
+    G <--> H["Rutas, búsqueda y tráfico"]
+    G <--> I["Avisos · Node.js opcional"]
 ```
 
-```text
-Atajo/
-├── android/                 Capa nativa Android
-│   ├── app/src/main/java/   GPS, voz, puente y servicio de navegación
-│   ├── app/src/main/assets/ Recursos web empaquetados
-│   └── tools/               Herramienta de ensamblado y firma del APK
-├── web/                     Aplicación web en TypeScript
-│   ├── src/api/             Servicios externos
-│   ├── src/map/             Renderizado y estilos del mapa
-│   ├── src/nav/             Motor de navegación
-│   ├── src/native/          Contrato del puente nativo
-│   ├── src/offline/         Almacenamiento y mapas sin conexión
-│   ├── src/state/           Estado de la aplicación
-│   ├── src/ui/              Interfaz
-│   └── test/                Pruebas unitarias
-├── server/                  Servicio opcional de avisos compartidos
-├── Atajo-1.0.apk             APK original
-└── README.md
-```
-
-El contrato del puente nativo está en [`web/src/native/bridge.ts`](web/src/native/bridge.ts) y [`Bridge.java`](android/app/src/main/java/app/atajo/Bridge.java). En el navegador, las funciones disponen de alternativas web cuando están implementadas.
+| Código | Responsabilidad |
+| --- | --- |
+| [`android/app/src/main/java`](android/app/src/main/java/app/atajo) · [`assets/www`](android/app/src/main/assets/www) | Android, localización, voz, notificaciones y recursos web empaquetados. |
+| [`bridge.ts`](web/src/native/bridge.ts) ↔ [`Bridge.java`](android/app/src/main/java/app/atajo/Bridge.java) | Contrato entre la interfaz web y las funciones nativas. |
+| [`web/src/ui`](web/src/ui) · [`state`](web/src/state) | Componentes Preact y gestión del estado con Signals. |
+| [`web/src/nav`](web/src/nav) · [`api/routing.ts`](web/src/api/routing.ts) | Progreso, maniobras, simulación y adaptación de respuestas de Valhalla y OSRM. |
+| [`web/src/map`](web/src/map) · [`offline`](web/src/offline) | Renderizado del mapa y almacenamiento de teselas por zona. |
+| [`web/src/api`](web/src/api) · [`server`](server) | Integraciones externas y API opcional de avisos con votación y caducidad. |
 
 ## Desarrollo local
 
-Requisitos: Git, Node.js (22 o posterior con soporte para ejecución de TypeScript de las pruebas), npm y, para Android, JDK y Android SDK con plataforma 36. Utiliza las versiones compatibles con las dependencias del proyecto.
+### Interfaz web
+
+Usa Git, npm y Node.js 24 para reproducir el entorno de las pruebas unitarias. El [proyecto web](web/package.json) usa esbuild para empaquetar la interfaz y TypeScript para comprobar los tipos.
 
 ```bash
 git clone https://github.com/TsCesar/Atajo.git
@@ -103,7 +101,7 @@ npm ci
 npm run dev
 ```
 
-Abre <http://localhost:8080>.
+Abre <http://localhost:8080>. En otra terminal, desde `Atajo/web`, ejecuta las comprobaciones y genera `web/dist/`.
 
 ```bash
 npm run typecheck
@@ -113,87 +111,87 @@ npm run build
 
 ### Compilación Android
 
-Primero compila la aplicación web:
+El [módulo Android](android/app/build.gradle.kts) copia `web/dist/` a `app/src/main/assets/www/` antes de compilar. Genera primero la web. Trabaja en una copia local porque la compilación puede modificar los recursos empaquetados que están bajo control de versiones.
+
+- **Entorno Gradle.** JDK 17, Android SDK 36, [Android Gradle Plugin 8.13.0](https://developer.android.com/build/releases/agp-8-13-0-release-notes) y Gradle 8.13. El proyecto declara `compileSdk 36` y `targetSdk 35`.
+- **Depuración.** Desde `Atajo/android`, con el SDK configurado y Gradle instalado, ejecuta `gradle :app:assembleDebug`. El repositorio incluye `gradle-wrapper.properties`, pero faltan los lanzadores y el JAR del wrapper. La compilación con Gradle y Android Studio sigue pendiente de validación.
+- **Firma local.** El procedimiento alternativo [`android/build.sh`](android/build.sh) usa Bash, Android Build Tools, Java, Python 3 y `cryptography`. Desde la raíz se ejecuta con `bash android/build.sh`. Requiere `ANDROID_HOME` o `ANDROID_SDK_ROOT`, un almacén PKCS#12 propio y `android/keystore.properties` local. El script regenera recursos y escribe en `android/build/`.
+
+Mantén el material de firma y las credenciales fuera de Git. Una compilación local firmada con otra clave no sirve como actualización directa del APK distribuido.
+
+### Servidor de avisos
+
+En `Atajo/server` se puede probar y ejecutar el servicio con Node.js, sin instalar dependencias. El segundo comando usa por defecto el puerto `8787` y el archivo `avisos.json`, configurables mediante `PORT` y `DATA`.
 
 ```bash
-cd web
-npm ci
-npm run build
-```
-
-Abre `android/` con Android Studio. El proyecto declara AGP 8.13.0 y Gradle 8.13, `compileSdk 36` y `targetSdk 35`. El ZIP original no contiene los ejecutables ni el JAR del Gradle Wrapper; Android Studio o una instalación local compatible de Gradle son necesarios para configurar esta vía. El APK distribuido se creó con el script alternativo, no con Gradle; la compilación con Android Studio está pendiente de validación.
-
-Para una compilación local de desarrollo, utiliza una clave de depuración propia. No necesitas la clave privada original para trabajar en el código. Una compilación firmada con otra clave no puede instalarse como actualización directa del APK original.
-
-El procedimiento alternativo original para generar el APK firmado requiere una terminal Bash, SDK Android con build-tools, Java, Python y `cryptography`, así como un almacén PKCS#12 y su configuración local:
-
-```bash
-export ANDROID_HOME=~/Android/Sdk
-python3 -m pip install cryptography
-bash android/build.sh
-```
-
-El script espera `android/keystore.properties`. Su configuración y el almacén de firma deben proporcionarse localmente; no se incluyen en el repositorio. La clave original se conserva fuera de Git para futuras actualizaciones oficiales. No publiques credenciales ni claves de API.
-
-### Servidor de avisos (opcional)
-
-```bash
-cd server
 node --test
+node server.mjs
 ```
 
-En una terminal Bash, para iniciar el servicio:
+Para compartir avisos, configura HTTPS delante del servicio. Introduce en la aplicación la URL base, sin añadir `/reports`. Revisa la autenticación, el control de abuso y la privacidad de las coordenadas antes de exponerlo a Internet.
 
-```bash
-PORT=8787 DATA=avisos.json node server.mjs
-```
+## Datos y atribuciones
 
-Para compartir avisos entre dispositivos, configura un endpoint HTTPS propio y su URL en Ajustes. Por ejemplo, con Caddy instalado y un dominio correctamente configurado:
-
-```bash
-caddy reverse-proxy --from avisos.example.com --to :8787
-```
-
-Revisa autenticación, abuso, privacidad y disponibilidad antes de desplegar públicamente el servidor. Sin servidor configurado, los avisos permanecen en el dispositivo.
-
-## Servicios y atribuciones
-
-| Servicio | Uso |
+| Uso | Fuentes e integraciones |
 | --- | --- |
-| OpenStreetMap / OpenFreeMap / OpenMapTiles | Datos y teselas vectoriales |
-| Valhalla (FOSSGIS) / OSRM | Cálculo de rutas |
-| Photon / CartoCiudad / Nominatim | Búsqueda de direcciones |
-| Overpass | Puntos de interés |
-| DGT / Servei Català de Trànsit | Información vial, radares e incidencias |
-| Geoportal de Gasolineras | Precios de carburantes |
-| PNOA (IGN) / Sentinel-2 cloudless (EOX) | Imágenes aéreas y satélite |
-| Open-Meteo | Meteorología |
-| TomTom (opcional) | Tráfico en directo mediante clave propia |
+| Mapa y relieve | [© colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), © OpenMapTiles, OpenFreeMap y Mapzen Terrain Tiles. |
+| Ortofotografía y satélite | PNOA © Instituto Geográfico Nacional y [Sentinel-2 cloudless](https://s2maps.eu/) by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017). [Capa de 2016, CC BY 4.0](https://cloudless.eox.at/documentation/faq). |
+| Rutas y lugares | Valhalla y OSRM (FOSSGIS), Photon, CartoCiudad (IGN), Nominatim, Overpass y Wikipedia. |
+| Información vial | DGT y Servei Català de Trànsit (DATEX II), OpenStreetMap y TomTom para tráfico opcional. |
+| Precios y meteorología | Geoportal de Gasolineras del Gobierno de España y [Open-Meteo](https://open-meteo.com/en/terms). |
 
-© colaboradores de OpenStreetMap (ODbL); esquema © OpenMapTiles. Consulta los avisos y licencias incluidos en [`web/public/licencias.txt`](web/public/licencias.txt). El README original identifica la capa EOX de 2016 como CC BY 4.0 y Open-Meteo como servicio gratuito para uso no comercial. Es necesario verificar las condiciones vigentes, atribuciones, límites de uso y permisos de redistribución antes de una explotación comercial o un despliegue a gran escala.
+La aplicación reúne las fuentes en **Ajustes → De dónde salen los datos**. Los [avisos de terceros](web/public/licencias.txt) incluyen MapLibre GL JS, Preact, Signals, los iconos Phosphor y Maki, la tipografía Overpass y es-atlas. También se incluyen en los [recursos de Android](android/app/src/main/assets/www/licencias.txt).
 
-## Estado y hoja de ruta
+Antes de una distribución comercial, revisa los límites, la atribución y las condiciones de uso y redistribución de cada proveedor. La API gratuita de Open-Meteo se limita a usos no comerciales.
 
-- [x] Proyecto web, capa nativa Android y servidor opcional.
-- [x] APK inicial 1.0.
-- [ ] Validación de instalación, GPS, voz y navegación en móviles Android reales.
-- [ ] Validación de buscadores, puntos cercanos, carburantes y tráfico con clave real.
-- [ ] Revisión de seguridad, privacidad y licencias de servicios externos.
-- [ ] Preparar una versión estable para distribución.
-- [ ] Desarrollar una versión para iOS.
+## Pruebas y hoja de ruta
 
-No se incluye transporte público ni integración con Android Auto en esta versión. Los mapas sin conexión no implican que todos los servicios de rutas y búsqueda funcionen offline. Los servicios externos pueden cambiar o quedar indisponibles.
+En [`610e966`](https://github.com/TsCesar/Atajo/commit/610e96664e9c6828e5fbf7c0233ada0025222d1e), con Node.js 24.24.0, pasaron las **27 pruebas web** y las **6 del servidor**. La [suite web](web/test/unit) cubre, entre otros casos, recorridos simulados, desvíos, indicaciones de carril y lectura de datos DATEX II. Las [pruebas del servidor](server/server.test.mjs) cubren la caducidad de avisos, votos, validación y persistencia local.
+
+La versión 1.0 carece de transporte público, iOS, Apple CarPlay y Android Auto. Los siguientes objetivos están pendientes y no tienen fecha de lanzamiento.
+
+- [ ] Validar instalación, GPS, voz, recálculo y navegación en carretera en dispositivos Android físicos.
+- [ ] Ampliar las pruebas automatizadas y verificar los servicios externos con datos en directo.
+- [ ] Auditar seguridad, privacidad y condiciones de terceros.
+- [ ] Optimizar el rendimiento y mejorar la navegación y la información de tráfico.
+- [ ] Desarrollar una versión para iOS en este repositorio.
+- [ ] Incorporar compatibilidad con Apple CarPlay y Android Auto.
+- [ ] Preparar la publicación en Google Play y App Store.
 
 ## Mantenimiento y derechos
 
-Repositorio: [TsCesar/Atajo](https://github.com/TsCesar/Atajo).
+**César Méndez Castro** · [@TsCesar](https://github.com/TsCesar) · [Repositorio](https://github.com/TsCesar/Atajo)
 
-El código propio se publica para consulta y presentación técnica, sin licencia abierta general concedida por este README. Los componentes de terceros mantienen sus respectivas licencias. La publicación del repositorio no acredita por sí sola la autoría ni el registro de propiedad intelectual. Atajo no está afiliado a otros navegadores comerciales.
+El código propio de Atajo se publica para consulta y presentación técnica. Este README no concede una licencia de código abierto. Los componentes, datos y marcas de terceros conservan sus licencias y derechos respectivos. Atajo es un proyecto independiente, sin afiliación con otros navegadores comerciales.
 
 ---
 
-## English summary
+## English
 
-**Atajo** is an Android GPS navigation project designed for Spain, built with TypeScript, Preact, MapLibre GL and a native Java bridge. It includes multimodal routing, voice guidance, road alerts, offline map storage and an optional Node.js reporting server. Live traffic requires a separate TomTom API key.
+**Atajo** is an Android GPS navigation app for Spain. Search for an address or business, compare routes by car, motorcycle, bicycle or on foot, add stops and preview turns with Spanish voice guidance. The app includes lane guidance, rerouting, speed warnings, fixed and average-speed camera alerts, DGT and Catalan traffic incidents, fuel prices and parked-car location.
 
-Version 1.0 is an initial evaluation build. Physical Android device testing and several live service checks are still pending. iOS support is planned, not implemented. See the architecture and local development sections above for setup instructions. Third-party licenses and service terms continue to apply.
+### Install and evaluate
+
+1. [Download Atajo-1.0.apk](https://github.com/TsCesar/Atajo/raw/refs/tags/v1.0.0/Atajo-1.0.apk) and compare its [SHA-256 checksum](#instalación) before opening it. The signed build declares `app.atajo`, version `1.0` (code 1), Android 7.0+ (API 24) and uses Android System WebView.
+2. Open the APK on Android and review any prompt to allow installation from that source. Picture-in-picture requires a compatible device running Android 8.0 or later.
+3. Choose a destination and tap **Simular** to preview a route from your current location. Use **Ver el recorrido** when you select a different starting point.
+
+**Offline maps** store vector tiles for downloaded areas. Online address search, route calculation, rerouting, traffic and fresh incident data require connectivity. Coverage varies by provider. Always follow road signs.
+
+Under **Ajustes → Servicios opcionales**, enter your own TomTom key for live traffic and traffic-aware car or motorcycle estimates. For shared reports, enter the HTTPS base URL of your Node.js server. Leaving this field empty keeps your reports on the device. External services may receive search terms, coordinates or route points.
+
+### Architecture and development
+
+The [Android WebView bridge](android/app/src/main/java/app/atajo/Bridge.java) connects location, speech and notifications to a Preact interface. A [TypeScript engine](web/src/nav/engine.ts) processes real or simulated positions. Valhalla provides routes, with OSRM as a fallback. MapLibre GL JS renders the map and IndexedDB stores tiles. The optional [Node.js service](server/server.mjs) handles shared reports, votes and expiry.
+
+- **Web** — From `web/`, run `npm ci` and `npm run dev`. Use `npm run typecheck`, `npm test` and `npm run build` to check types, run tests and build web assets.
+- **Android** — Build the web assets first. The [Gradle setup](#compilación-android) requires JDK 17, Android SDK 36 and a local Gradle 8.13 installation. The wrapper is incomplete and this build path still needs validation.
+- **Reports** — From `server/`, run `node --test`, then `node server.mjs`. The defaults are port `8787` and `avisos.json`. Configure HTTPS and review access controls before deployment.
+
+### Validation and roadmap
+
+At [`610e966`](https://github.com/TsCesar/Atajo/commit/610e96664e9c6828e5fbf7c0233ada0025222d1e), all 27 web tests and 6 server tests passed on Node.js 24.24.0. These include simulated routes and local server tests. Physical device testing, on-road evaluation, full live-service validation and a security audit remain pending.
+
+Future work includes more automated tests, performance improvements, better navigation and traffic data, iOS, Apple CarPlay, Android Auto and distribution through Google Play and the App Store. Version 1.0 does not include public transit.
+
+**Rights and credits.** This README grants no open-source license for Atajo’s own code. [Third-party notices](web/public/licencias.txt) and [data provider terms](#datos-y-atribuciones) apply separately. Review commercial use and redistribution terms before deployment.
