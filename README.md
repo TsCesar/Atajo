@@ -4,7 +4,7 @@
   <p><strong>Navegación GPS para Android diseñada para España</strong><br />
   GPS navigation for Android, built for Spain</p>
   <p>
-    <img alt="v1.0.0 pre-release" src="https://img.shields.io/badge/v1.0.0-pre--release-B45309" />
+    <a href="https://github.com/TsCesar/Atajo/releases/tag/v1.0.0"><img alt="v1.0.0 pre-release" src="https://img.shields.io/badge/v1.0.0-pre--release-B45309" /></a>
     <img alt="Android 7+" src="https://img.shields.io/badge/Android-7%2B-3DDC84?logo=android&amp;logoColor=white" />
     <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&amp;logoColor=white" />
     <img alt="Java" src="https://img.shields.io/badge/Java-native-B07219" />
@@ -38,7 +38,7 @@ Atajo permite buscar una dirección, comparar rutas y ensayar el trayecto con in
 
 ## Instalación
 
-**[Descargar Atajo-1.0.apk](https://github.com/TsCesar/Atajo/releases/download/v1.0.0/Atajo-1.0.apk)** · [Código de v1.0.0](https://github.com/TsCesar/Atajo/tree/v1.0.0) · [Pruebas y próximos pasos](#pruebas-y-hoja-de-ruta)
+**[Descargar Atajo-1.0.apk](https://github.com/TsCesar/Atajo/releases/download/v1.0.0/Atajo-1.0.apk)** · [Notas de la versión](https://github.com/TsCesar/Atajo/releases/tag/v1.0.0) · [Código de v1.0.0](https://github.com/TsCesar/Atajo/tree/v1.0.0) · [Pruebas y próximos pasos](#pruebas-y-hoja-de-ruta)
 
 El APK firmado requiere Android 7.0 o posterior (API 24) y Android System WebView. Declara `app.atajo`, versión `1.0` y `versionCode` 1. La compatibilidad mínima declarada está pendiente de validación en móviles reales.
 
@@ -171,6 +171,8 @@ El código propio de Atajo se publica para consulta y presentación técnica. Es
 **Atajo** is an Android GPS navigation app for Spain. Search for an address or business, compare routes by car, motorcycle, bicycle or on foot, add stops and preview turns with Spanish voice guidance. The app includes lane guidance, rerouting, speed warnings, fixed and average-speed camera alerts, DGT and Catalan traffic incidents, fuel prices and parked-car location.
 
 ### Install and evaluate
+
+See the [v1.0.0 release notes](https://github.com/TsCesar/Atajo/releases/tag/v1.0.0) for the signed APK, testing status and known limitations.
 
 1. [Download Atajo-1.0.apk](https://github.com/TsCesar/Atajo/releases/download/v1.0.0/Atajo-1.0.apk) and compare its [SHA-256 checksum](#instalación) before opening it. The signed build declares `app.atajo`, version `1.0` (code 1), Android 7.0+ (API 24) and uses Android System WebView.
 2. Open the APK on Android and review any prompt to allow installation from that source. Picture-in-picture requires a compatible device running Android 8.0 or later.
