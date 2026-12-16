@@ -12,7 +12,7 @@
     <img alt="MapLibre GL JS" src="https://img.shields.io/badge/MapLibre-GL_JS-1E4D66" />
     <img alt="Node.js optional" src="https://img.shields.io/badge/Node.js-optional-339933?logo=nodedotjs&amp;logoColor=white" />
   </p>
-  <p><strong><a href="https://github.com/TsCesar/Atajo/raw/refs/tags/v1.0.0/Atajo-1.0.apk">Descargar APK · Download APK</a></strong> &nbsp;·&nbsp; <a href="#instalación">Instalación</a> &nbsp;·&nbsp; <a href="#arquitectura">Arquitectura</a> &nbsp;·&nbsp; <a href="#desarrollo-local">Desarrollo</a> &nbsp;·&nbsp; <a href="#english">English</a></p>
+  <p><strong><a href="https://github.com/TsCesar/Atajo/releases/download/v1.0.0/Atajo-1.0.apk">Descargar APK · Download APK</a></strong> &nbsp;·&nbsp; <a href="#instalación">Instalación</a> &nbsp;·&nbsp; <a href="#arquitectura">Arquitectura</a> &nbsp;·&nbsp; <a href="#desarrollo-local">Desarrollo</a> &nbsp;·&nbsp; <a href="#english">English</a></p>
 </div>
 
 > [!IMPORTANT]
@@ -38,7 +38,7 @@ Atajo permite buscar una dirección, comparar rutas y ensayar el trayecto con in
 
 ## Instalación
 
-**[Descargar Atajo-1.0.apk](https://github.com/TsCesar/Atajo/raw/refs/tags/v1.0.0/Atajo-1.0.apk)** · [Código de v1.0.0](https://github.com/TsCesar/Atajo/tree/v1.0.0) · [Pruebas y próximos pasos](#pruebas-y-hoja-de-ruta)
+**[Descargar Atajo-1.0.apk](https://github.com/TsCesar/Atajo/releases/download/v1.0.0/Atajo-1.0.apk)** · [Código de v1.0.0](https://github.com/TsCesar/Atajo/tree/v1.0.0) · [Pruebas y próximos pasos](#pruebas-y-hoja-de-ruta)
 
 El APK firmado requiere Android 7.0 o posterior (API 24) y Android System WebView. Declara `app.atajo`, versión `1.0` y `versionCode` 1. La compatibilidad mínima declarada está pendiente de validación en móviles reales.
 
@@ -172,7 +172,7 @@ El código propio de Atajo se publica para consulta y presentación técnica. Es
 
 ### Install and evaluate
 
-1. [Download Atajo-1.0.apk](https://github.com/TsCesar/Atajo/raw/refs/tags/v1.0.0/Atajo-1.0.apk) and compare its [SHA-256 checksum](#instalación) before opening it. The signed build declares `app.atajo`, version `1.0` (code 1), Android 7.0+ (API 24) and uses Android System WebView.
+1. [Download Atajo-1.0.apk](https://github.com/TsCesar/Atajo/releases/download/v1.0.0/Atajo-1.0.apk) and compare its [SHA-256 checksum](#instalación) before opening it. The signed build declares `app.atajo`, version `1.0` (code 1), Android 7.0+ (API 24) and uses Android System WebView.
 2. Open the APK on Android and review any prompt to allow installation from that source. Picture-in-picture requires a compatible device running Android 8.0 or later.
 3. Choose a destination and tap **Simular** to preview a route from your current location. Use **Ver el recorrido** when you select a different starting point.
 
