@@ -452,3 +452,24 @@ button.stop-pin { pointer-events: auto; }
 :root[data-contrast='alto'][data-theme='dark'] { --line: #9aa6ad; --panel-2: #323b42; --panel-3: #46515a; }
 :root[data-contrast='alto'] .btn, :root[data-contrast='alto'] .pill, :root[data-contrast='alto'] .choice { box-shadow: inset 0 0 0 1.5px var(--line); }
 :root[data-contrast='alto'] :focus-visible { outline: 3px solid var(--road-ink); outline-offset: 2px; }
+
+/* --- mapas sin conexión: descargas y regiones --- */
+.dl-card, .zone-detail { margin: 8px 12px; padding: 12px 14px; border-radius: 16px; background: var(--panel-2); }
+.dl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: calc(15px * var(--ts, 1)); }
+.dl-head b { font-weight: 700; }
+.dl-card progress { width: 100%; height: 8px; margin: 8px 0 4px; accent-color: var(--road); }
+.dl-meta { font-size: calc(13px * var(--ts, 1)); color: var(--ink-2); }
+.dl-error { margin: 6px 12px; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--bad); font-size: calc(13px * var(--ts, 1)); }
+.dl-card .dl-error { margin: 6px 0 0; }
+.dl-acts, .parts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.zone-detail h4 { margin: 12px 0 2px; font-size: calc(14px * var(--ts, 1)); }
+.zone-detail .fine { padding: 4px 0; }
+.space { padding: 6px 16px 0; }
+.space .fine { padding: 4px 0; }
+.space-bar { height: 8px; border-radius: 4px; background: var(--panel-3); overflow: hidden; }
+.space-bar i { display: block; height: 100%; background: var(--road); border-radius: 4px; min-width: 4px; }
+.search-field { display: flex; align-items: center; gap: 8px; margin: 6px 12px; padding: 0 12px; min-height: 48px; border-radius: 14px; background: var(--panel-2); color: var(--ink-2); }
+.search-field input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; color: var(--ink); outline: none; }
+.search-field:focus-within { box-shadow: 0 0 0 2px var(--road); }
+.bar { position: relative; }
+.offline-route { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--panel); color: var(--warn); font-size: calc(12px * var(--ts, 1)); font-weight: 700; box-shadow: var(--shade); white-space: nowrap; }

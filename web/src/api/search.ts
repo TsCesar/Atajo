@@ -4,6 +4,14 @@ import { getJson, HttpError, isAbort } from './http.ts';
 import { describe, kindOf } from './kinds.ts';
 import { provinceAt } from './spain.ts';
 import { title } from './fuel.ts';
+import { conn } from '../state/net.ts';
+
+/** Búsqueda en las regiones descargadas (offline/regions.ts) */
+interface OfflineSearch { search(q: string, near: LngLat | null): Promise<Place[]>; reverse(at: LngLat): Promise<Place | null> }
+let offline: OfflineSearch | null = null;
+export const setOfflineSearch = (o: OfflineSearch | null) => {
+  offline = o;
+};
 
 export const plain = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const uniq = (a: (string | undefined)[]) => a.filter((x, i): x is string => !!x && a.indexOf(x) === i);
@@ -136,6 +144,23 @@ export async function search(q: string, near: LngLat | null, signal?: AbortSigna
   const key = text.toLowerCase() + (near ? near.map((x) => x.toFixed(1)).join() : '');
   const hit = memo.get(key);
   if (hit) return hit;
+  if (conn.value === 'offline' && offline) return offline.search(text, near).catch(() => []);
+  try {
+    const out = await searchOnline(text, near, signal);
+    if (out.length || !offline) {
+      if (out.length) memo.set(key, out);
+      return out;
+    }
+  } catch (e) {
+    if (isAbort(e) || !offline) throw e;
+    const local = await offline.search(text, near).catch(() => []);
+    if (local.length) return local;
+    throw e;
+  }
+  return offline.search(text, near).catch(() => []);
+}
+
+async function searchOnline(text: string, near: LngLat | null, signal?: AbortSignal): Promise<Place[]> {
 
   const bias = near ? `&lat=${near[1].toFixed(3)}&lon=${near[0].toFixed(3)}&location_bias_scale=0.3` : '';
   const asks: Promise<Place[]>[] = [getJson(`${PHOTON}/api/?q=${encodeURIComponent(text)}&limit=10${bias}`, { signal, timeout: 7000 }).then(fromPhoton)];
@@ -158,13 +183,12 @@ export async function search(q: string, near: LngLat | null, signal?: AbortSigna
       if (failed) throw failed.reason;
     }
   }
-  const out = rank(text, lists, near);
-  if (out.length) memo.set(key, out);
-  return out;
+  return rank(text, lists, near);
 }
 
 /** Qué hay en un punto del mapa. */
 export async function reverse(at: LngLat, signal?: AbortSignal): Promise<Place | null> {
+  if (conn.value === 'offline' && offline) return offline.reverse(at).catch(() => null);
   const q = `lat=${at[1].toFixed(6)}&lon=${at[0].toFixed(6)}`;
   // Photon primero; Nominatim (1 petición por segundo para toda la app) solo si Photon no sabe
   for (const ask of [
@@ -177,7 +201,7 @@ export async function reverse(at: LngLat, signal?: AbortSignal): Promise<Place |
     } catch (e) {
       if (isAbort(e)) throw e;
     }
-  return null;
+  return offline ? offline.reverse(at).catch(() => null) : null;
 }
 
 export { describe };

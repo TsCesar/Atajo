@@ -2,13 +2,10 @@ import { useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { FUELS } from '../api/fuel.ts';
 import { host } from '../native/bridge.ts';
-import { view } from '../map/view.ts';
 import { fmtDist } from '../nav/phrases.ts';
-import { deleteRegion, fetchTiles, regions, saveRegion, tilesIn, type Region } from '../offline/tiles.ts';
 import { back, me, push, say, sheet } from '../state/app.ts';
 import { removeReport } from '../state/reports.ts';
 import { set, settings } from '../state/settings.ts';
-import { netInfo } from '../state/net.ts';
 import { gfx, graphics } from '../state/graphics.ts';
 import { PROFILES } from '../map/quality.ts';
 import { STOP_CATS, freqGap, type Frequency } from '../nav/smartstops.ts';
@@ -215,59 +212,6 @@ export function Licenses() {
   return <Page title="Licencias"><pre class="lic">{t.value}</pre></Page>;
 }
 
-const mb = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(0)} MB` : `${Math.max(1, Math.round(b / 1e3))} kB`);
-
-export function Offline() {
-  const list = useSignal<Region[]>([]), run = useSignal<{ done: number; all: number; bytes: number; name: string } | null>(null), ctl = useRef<AbortController | null>(null);
-  const space = useSignal<{ used: number; quota: number } | null>(null);
-  const load = () => regions().then((r) => (list.value = r));
-  useEffect(() => {
-    void load();
-    navigator.storage?.estimate?.().then((e) => (space.value = { used: e.usage ?? 0, quota: e.quota ?? 0 })).catch(() => {});
-  }, []);
-  const box = view.box, tiles = tilesIn(box), n = tiles.length, big = n > 3000;
-  /** Descarga (o actualiza) una zona. Con datos móviles se pregunta antes. */
-  const grab = async (r: { name: string; box: typeof box; id?: string }, anyway = false) => {
-    const net = netInfo.value;
-    if (!anyway && (net.metered || net.type === 'cell')) return say('Estás con datos móviles: la descarga puede ocupar decenas de MB', 'Descargar igualmente', () => void grab(r, true), 9000);
-    const list2 = tilesIn(r.box), c = (ctl.current = new AbortController());
-    run.value = { done: 0, all: list2.length, bytes: 0, name: r.name };
-    const res = await fetchTiles(list2, 1, (done, bytes) => (run.value = { done, all: list2.length, bytes, name: r.name }), c.signal);
-    run.value = null;
-    if (c.signal.aborted) return say('Descarga cancelada: lo descargado se conserva');
-    if (res.failed > list2.length * 0.02) return say(`Faltan ${res.failed} de ${list2.length} partes del mapa. Vuelve a intentarlo con conexión: lo que ya está no se repite.`);
-    await saveRegion({ id: r.id ?? String(Date.now()), name: r.name, box: r.box, tiles: list2.length, bytes: res.bytes, t: Date.now() });
-    say(r.id ? `${r.name}: completa y al día` : `${r.name}: descargada`);
-    void load();
-    navigator.storage?.estimate?.().then((e) => (space.value = { used: e.usage ?? 0, quota: e.quota ?? 0 })).catch(() => {});
-  };
-  return (
-    <Page title="Mapas sin conexión">
-      <p class="hint">Se guarda la parte del mapa que estabas viendo. Además, el mapa de cada ruta se guarda solo al empezar a navegar, por si te quedas sin cobertura.</p>
-      <p class="fine">Sin conexión funcionan el mapa guardado, la ruta en curso con sus indicaciones y lo último que se supo del tráfico (marcado como antiguo). Buscar, calcular rutas nuevas y recalcular necesitan conexión.</p>
-      {space.value && space.value.quota > 0 && <p class="fine">Espacio de Atajo en el teléfono: {mb(space.value.used)} usados de {mb(space.value.quota)} disponibles.</p>}
-      {run.value ? (
-        <div class="field col">
-          <span>{run.value.name}: {Math.round((run.value.done / Math.max(1, run.value.all)) * 100)} % ({mb(run.value.bytes)})</span>
-          <progress max={run.value.all} value={run.value.done} />
-          <Btn label="Cancelar" onClick={() => ctl.current?.abort()} />
-        </div>
-      ) : (
-        <div class="field col">
-          <span>{big ? 'La zona es demasiado grande: acerca el mapa y vuelve a entrar aquí.' : `Ocupará unos ${mb(n * 26000)}.`}</span>
-          <div class="inline"><input id="zona" type="text" placeholder="Nombre de la zona" maxLength={40} /><Btn n="download-simple" label="Descargar" kind="main" disabled={big} onClick={() => void grab({ name: document.querySelector<HTMLInputElement>('#zona')?.value.trim() || 'Zona guardada', box })} /></div>
-        </div>
-      )}
-      {list.value.length > 0 && <h3 class="sec">Zonas guardadas</h3>}
-      {list.value.map((r) => (
-        <Row key={r.id} lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={r.name} sub={`${mb(r.bytes)}, del ${new Date(r.t).toLocaleDateString('es-ES')}${Date.now() - r.t > 21 * 864e5 ? ' · conviene actualizarla' : ''}`} end={<>
-          <Btn n="arrows-clockwise" label={`Comprobar y actualizar ${r.name}`} hideLabel kind="plain" disabled={!!run.value} onClick={(e) => { e.stopPropagation(); void grab(r); }} />
-          <Btn n="trash" label={`Borrar ${r.name}`} hideLabel kind="plain" onClick={(e) => { e.stopPropagation(); deleteRegion(r.id).then(load); }} />
-        </>} onClick={() => { back(); view.bounds(r.box); }} />
-      ))}
-    </Page>
-  );
-}
 
 const FREQS: { v: Frequency; name: string; about?: string }[] = [
   { v: 'off', name: 'Nunca' },

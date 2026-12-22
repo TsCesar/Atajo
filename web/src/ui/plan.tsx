@@ -67,6 +67,7 @@ function RouteCard({ r, on, onClick }: { r: Route; on: boolean; onClick: () => v
       <span class="rc-dist">{fmtDist(r.distance)}</span>
       <span class="rc-by">{r.avoids ? `Esquiva el corte de ${r.avoids}` : r.summary ? `Por ${r.summary}` : r.tag}</span>
       <span class="rc-tags">
+        {r.source === 'offline' && <em class="warn">Sin conexión</em>}
         {r.tag && <em class="good">{r.tag}</em>}
         {r.live && r.delay > 60 && <em class="bad">{fmtDur(r.delay)} de atasco</em>}
         {c?.closed && <em class="bad">Corte en {c.closed.h.road ?? 'la ruta'}</em>}
@@ -126,7 +127,8 @@ export function Planner() {
               {!p.from && <Btn n="play" label="Simular" onClick={() => go(true)} />}
             </div>
             {wx.value && <p class={`wx ${wx.value.bad ? 'bad' : ''}`}><Icon n={wx.value.icon as IconName} s={20} />A tu llegada: {wx.value.temp}°, {wx.value.text.toLowerCase()}</p>}
-            {motor && !r.live && <p class="note">Los tiempos no incluyen atascos. Para verlos en directo, añade una clave de TomTom en Ajustes.</p>}
+            {r.source === 'offline' && <p class="note">Ruta calculada en el teléfono con la región descargada: sin tráfico ni cortes recientes. Al volver la conexión se pone al día.</p>}
+            {motor && !r.live && r.source !== 'offline' && <p class="note">Los tiempos no incluyen atascos. Para verlos en directo, añade una clave de TomTom en Ajustes.</p>}
           </>
         )}
         {motor && (

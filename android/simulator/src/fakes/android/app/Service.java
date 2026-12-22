@@ -9,7 +9,8 @@ public abstract class Service extends ContextWrapper {
         Sys.needMain("startForeground"); if (id == 0 || n == null) throw new IllegalArgumentException();
         if (Build.VERSION.SDK_INT >= 28 && !Sys.granted.contains("android.permission.FOREGROUND_SERVICE")) throw new SecurityException("FOREGROUND_SERVICE");
         if (Build.VERSION.SDK_INT >= 34 && type == 8 && !(Sys.granted.contains("android.permission.ACCESS_FINE_LOCATION") || Sys.granted.contains("android.permission.ACCESS_COARSE_LOCATION"))) throw new SecurityException("FGS type location requires permissions");
-        if (Build.VERSION.SDK_INT >= 34 && type != 8) throw new RuntimeException("MissingForegroundServiceTypeException");
+        if (Build.VERSION.SDK_INT >= 34 && type == 1 && !Sys.granted.contains("android.permission.FOREGROUND_SERVICE_DATA_SYNC")) throw new SecurityException("FGS type dataSync requires FOREGROUND_SERVICE_DATA_SYNC");
+        if (Build.VERSION.SDK_INT >= 34 && type != 8 && type != 1) throw new RuntimeException("MissingForegroundServiceTypeException");
         fg = true; NotificationManager.show(n); Sys.log("servicio en primer plano tipo " + type); }
     public final void stopSelf() { halt(getClass()); }
     public static ComponentName launch(Context c, final Intent i, final boolean mustFg) {

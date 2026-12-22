@@ -1,0 +1,177 @@
+import { useSignal } from '@preact/signals';
+import { useEffect } from 'preact/hooks';
+import { host } from '../native/bridge.ts';
+import { view } from '../map/view.ts';
+import { chunk, loadCatalog, planParts, searchZones, spainZones, tileCount, tilesOf, TILE_BYTES, zonesAt, type BBox, type CatalogEntry, type Zone } from '../offline/catalog.ts';
+import { installed, refreshRegions, unload, type RegionManifest } from '../offline/regions.ts';
+import { deleteRegion, regions as tileZones, tilesAlong, type Region } from '../offline/tiles.ts';
+import { back, me, plan, say } from '../state/app.ts';
+import { cancelPackage, cancelTiles, lastError, pausePackage, pauseTiles, pkgJobs, resumeTiles, startPackage, startTiles, tileJob, type PkgJob, type TileJob } from '../state/downloads.ts';
+import { session } from '../state/nav.ts';
+import { set, settings } from '../state/settings.ts';
+import { Btn, Icon, Row, Toggle } from './kit.tsx';
+import { Page } from './panels.tsx';
+
+const mb = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1).replace('.', ',')} GB` : b >= 1e6 ? `${Math.round(b / 1e6)} MB` : `${Math.max(1, Math.round(b / 1e3))} kB`);
+const speedOf = (b: number) => (b >= 1e6 ? `${(b / 1e6).toFixed(1).replace('.', ',')} MB/s` : `${Math.round(b / 1e3)} kB/s`);
+const etaOf = (s: number) => (s < 0 ? '' : s < 60 ? 'menos de un minuto' : s < 3600 ? `unos ${Math.round(s / 60)} min` : `unas ${Math.round(s / 360) / 10} h`.replace('.', ','));
+const STATE: Record<string, string> = {
+  queued: 'En cola', downloading: 'Descargando', paused: 'En pausa', waiting: 'Esperando a una red wifi', verifying: 'Comprobando que está completa',
+  done: 'Completa', error: 'Error', cancelled: 'Cancelada', capped: 'Parte completa hasta el tope de 50 MB',
+};
+const fmtDate = (s?: string | null) => (s ? new Date(s).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : 'fecha desconocida');
+
+function Progress({ name, state, done, total, speed, eta, bytes, error, actions }: { name: string; state: string; done: number; total: number; speed: number; eta: number; bytes?: number; error?: string; actions: preact.ComponentChildren }) {
+  const pct = total > 0 ? Math.min(100, Math.floor((done / total) * 100)) : 0;
+  return (
+    <div class="dl-card" role="group" aria-label={`Descarga de ${name}`}>
+      <div class="dl-head"><b>{name}</b><span>{pct} %</span></div>
+      <progress max={100} value={pct} aria-label={`${pct} por ciento`} />
+      <p class="dl-meta">
+        {STATE[state] ?? state}
+        {state === 'downloading' && speed > 0 && ` · ${speedOf(speed)}`}
+        {state === 'downloading' && eta >= 0 && ` · quedan ${etaOf(eta)}`}
+        {bytes !== undefined ? ` · ${mb(bytes)}` : total > 1000 ? ` · ${mb(done)} de ${mb(total)}` : ''}
+      </p>
+      {error && <p class="dl-error">{error}</p>}
+      <div class="dl-acts">{actions}</div>
+    </div>
+  );
+}
+
+function PkgRow({ j }: { j: PkgJob }) {
+  const active = j.state === 'downloading' || j.state === 'queued' || j.state === 'waiting' || j.state === 'verifying';
+  return (
+    <Progress name={j.name} state={j.state} done={j.done} total={j.total} speed={j.speed} eta={j.eta} error={j.error || undefined} actions={<>
+      {active ? <Btn n="pause" label="Pausar" onClick={() => pausePackage(j.id)} /> : <Btn n="play" label="Reanudar" kind="main" onClick={() => host?.download?.(JSON.stringify({ id: j.id, wifiOnly: settings.value.offlineWifiOnly }))} />}
+      <Btn n="x" label="Cancelar" onClick={() => cancelPackage(j.id)} />
+    </>} />
+  );
+}
+
+function TileRow({ j }: { j: TileJob }) {
+  return (
+    <Progress name={j.parts > 1 ? `Mapa de ${j.name} · parte ${j.part} de ${j.parts}` : `Mapa de ${j.name}`} state={j.state} done={j.done} total={j.total} speed={j.speed} eta={j.eta} bytes={j.bytes} error={j.error} actions={<>
+      {j.state === 'downloading' && <Btn n="pause" label="Pausar" onClick={pauseTiles} />}
+      {(j.state === 'paused' || j.state === 'error' || j.state === 'capped') && <Btn n="play" label={j.state === 'capped' ? 'Seguir con lo que falta' : 'Reanudar'} kind="main" onClick={resumeTiles} />}
+      {j.state !== 'done' ? <Btn n="x" label="Cancelar" onClick={cancelTiles} /> : <Btn n="check" label="Hecho" onClick={cancelTiles} />}
+    </>} />
+  );
+}
+
+/** Lo que se puede descargar de una zona: paquete con rutas (si lo hay) y el mapa por partes. */
+function ZoneDetail({ z, pkg, onClose }: { z: { name: string; box: BBox | null; tiles?: string[]; kind: string }; pkg?: CatalogEntry; onClose: () => void }) {
+  const parts = z.tiles ? chunk(z.tiles).map((list) => ({ box: null as BBox | null, list })) : planParts(z.box!).map((box) => ({ box, list: tilesOf(box) }));
+  const total = z.tiles ? z.tiles.length : tileCount(z.box!);
+  const busy = tileJob.value && tileJob.value.state !== 'done';
+  const pkgSize = pkg ? Object.values(pkg.files).reduce((s, f) => s + f.size, 0) : 0;
+  const have = pkg && installed.value.find((r) => r.id === pkg.id);
+  return (
+    <div class="zone-detail">
+      <div class="dl-head"><b>{z.name}</b><Btn n="x" label="Cerrar" hideLabel kind="plain" onClick={onClose} /></div>
+      <h4>Rutas y búsqueda sin conexión</h4>
+      {pkg ? (
+        <>
+          <p class="fine">Paquete «{pkg.name}», datos de OpenStreetMap del {fmtDate(pkg.version)}: {mb(pkgSize)}. Calcula rutas nuevas, recalcula y busca direcciones y sitios sin internet.</p>
+          {have && have.version === pkg.version ? <p class="fine"><Icon n="check" s={16} /> Ya está descargada y al día.</p> : (
+            <Btn n="download-simple" label={have ? 'Actualizar la región' : `Descargar la región (${mb(pkgSize)})`} kind="main" onClick={() => { const why = startPackage(pkg); if (why) say(why); }} />
+          )}
+        </>
+      ) : <p class="fine">Todavía no hay un paquete publicado para esta zona. Sin conexión verás el mapa y seguirás la ruta que ya tengas, pero no se podrán calcular rutas nuevas. Cómo se publican: docs/regiones.md.</p>}
+      <h4>Solo el mapa</h4>
+      <p class="fine">{total.toLocaleString('es-ES')} teselas (unos {mb(total * TILE_BYTES)}). {parts.length > 1 ? `OpenFreeMap admite descargas de hasta 3.000 teselas y 50 MB: va en ${parts.length} partes que empiezas tú.` : 'Cabe en una sola descarga.'}</p>
+      <div class="parts">
+        {parts.map((p, i) => (
+          <Btn key={i} n="download-simple" label={parts.length > 1 ? `Parte ${i + 1} de ${parts.length}` : 'Descargar el mapa'} disabled={!!busy} onClick={() => void startTiles({ key: `${z.kind}:${z.name}:${i}`, name: z.name, part: i + 1, parts: parts.length, box: p.box, list: p.list })} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function Offline() {
+  const zones = useSignal<Zone[]>([]), q = useSignal(''), catalog = useSignal<CatalogEntry[]>([]), catalogNote = useSignal('');
+  const maps = useSignal<Region[]>([]), space = useSignal<{ free: number; total: number; regions: number } | null>(null);
+  const pick = useSignal<{ name: string; box: BBox | null; tiles?: string[]; kind: string; pkg?: CatalogEntry } | null>(null);
+  const confirm = useSignal('');
+  const loadSpace = () => {
+    if (host?.storage) try { space.value = JSON.parse(host.storage()); } catch { /* nada */ }
+    else navigator.storage?.estimate?.().then((e) => (space.value = { free: (e.quota ?? 0) - (e.usage ?? 0), total: e.quota ?? 0, regions: e.usage ?? 0 })).catch(() => {});
+  };
+  useEffect(() => {
+    void refreshRegions();
+    tileZones().then((r) => (maps.value = r));
+    spainZones().then((z) => (zones.value = z)).catch(() => {});
+    loadCatalog().then((c) => {
+      catalog.value = c.entries;
+      catalogNote.value = c.cached ? 'Catálogo guardado (sin conexión)' : c.failed && !c.entries.length ? 'No se ha podido leer el catálogo de regiones' : '';
+    });
+    loadSpace();
+  }, [installed.value.length, tileJob.value?.state]);
+
+  const here = me();
+  const local = here ? zonesAt(zones.value, here) : [];
+  const route = session.value?.route ?? plan.value.routes[plan.value.sel];
+  const hits = q.value.trim().length >= 2 ? searchZones(zones.value, q.value) : [];
+  const pkgHits = q.value.trim().length >= 2 ? catalog.value.filter((e) => e.name.toLowerCase().includes(q.value.trim().toLowerCase())) : catalog.value;
+  const pkgFor = (box: BBox) => catalog.value.filter((e) => e.bbox[0] <= box[0] && e.bbox[1] <= box[1] && e.bbox[2] >= box[2] && e.bbox[3] >= box[3]).sort((a, b) => (a.bbox[2] - a.bbox[0]) - (b.bbox[2] - b.bbox[0]))[0];
+  const del = async (r: RegionManifest) => {
+    if (confirm.value !== r.id) { confirm.value = r.id; return; }
+    confirm.value = '';
+    unload(r.id);
+    if (host?.regionDelete?.(r.id)) say(`${r.name}: borrada`);
+    void refreshRegions();
+    loadSpace();
+  };
+  const update = (r: RegionManifest) => catalog.value.find((e) => e.id === r.id && (e.version ?? '') > (r.version ?? ''));
+
+  return (
+    <Page title="Mapas sin conexión">
+      {space.value && space.value.total > 0 && (
+        <div class="space" aria-label="Espacio de almacenamiento">
+          <div class="space-bar"><i style={{ width: `${Math.min(100, (space.value.regions / Math.max(1, space.value.total)) * 100)}%` }} /></div>
+          <p class="fine">Mapas: {mb(space.value.regions)} · Libre en el teléfono: {mb(space.value.free)}</p>
+        </div>
+      )}
+      {lastError.value && <p class="dl-error">{lastError.value}</p>}
+      {(pkgJobs.value.length > 0 || tileJob.value) && <h3 class="sec">Descargas</h3>}
+      {pkgJobs.value.map((j) => <PkgRow key={j.id} j={j} />)}
+      {tileJob.value && <TileRow j={tileJob.value} />}
+
+      <h3 class="sec">Descargado</h3>
+      {!installed.value.length && !maps.value.length && <p class="empty">Todavía no has descargado nada.</p>}
+      {installed.value.map((r) => (
+        <Row key={r.id} lead={<i class="dot"><Icon n="path" s={18} /></i>} title={r.name}
+          sub={`Rutas, búsqueda${r.files['map.pmtiles'] ? ' y mapa' : ''} sin conexión · ${r.disk ? mb(r.disk) : ''} · datos del ${fmtDate(r.version)}${update(r) ? ' · hay una versión nueva' : ''}`}
+          end={<>
+            {update(r) && <Btn n="arrows-clockwise" label={`Actualizar ${r.name}`} hideLabel kind="plain" onClick={() => { const why = startPackage(update(r)!); if (why) say(why); }} />}
+            <Btn n="trash" label={confirm.value === r.id ? `Confirmar: borrar ${r.name}` : `Borrar ${r.name}`} hideLabel={confirm.value !== r.id} kind={confirm.value === r.id ? 'main' : 'plain'} onClick={() => void del(r)} />
+          </>}
+          onClick={() => { back(); view.bounds(r.bbox); }} />
+      ))}
+      {maps.value.map((r) => (
+        <Row key={r.id} lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={r.name} sub={`Solo mapa · ${mb(r.bytes)}, del ${new Date(r.t).toLocaleDateString('es-ES')}${Date.now() - r.t > 21 * 864e5 ? ' · conviene actualizarlo' : ''}`}
+          end={<Btn n="trash" label={`Borrar ${r.name}`} hideLabel kind="plain" onClick={() => deleteRegion(r.id).then(() => tileZones()).then((l) => (maps.value = l))} />}
+          onClick={() => { back(); view.bounds(r.box); }} />
+      ))}
+
+      <h3 class="sec">Añadir</h3>
+      {pick.value ? <ZoneDetail z={pick.value} pkg={pick.value.pkg} onClose={() => (pick.value = null)} /> : (
+        <>
+          <label class="search-field">
+            <Icon n="magnifying-glass" s={20} />
+            <input type="search" placeholder="Comunidad, provincia, municipio o región" value={q.value} onInput={(e) => (q.value = e.currentTarget.value)} aria-label="Buscar una zona para descargar" />
+          </label>
+          {!q.value && local.map((z) => <Row key={z.id} lead={<i class="dot"><Icon n="gps-fix" s={18} /></i>} title={`Donde estás: ${z.name}`} sub={z.kind} onClick={() => (pick.value = { name: z.name, box: z.box, kind: z.kind, pkg: pkgFor(z.box) })} />)}
+          {!q.value && route && <Row lead={<i class="dot"><Icon n="road-horizon" s={18} /></i>} title="El corredor de tu ruta" sub="El mapa a lo largo del recorrido planificado" onClick={() => (pick.value = { name: 'Corredor de la ruta', box: null, tiles: tilesAlong(route.line.coords), kind: 'Corredor' })} />}
+          {!q.value && <Row lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title="Lo que se ve en el mapa" sub="Acerca o aleja el mapa antes de entrar" onClick={() => (pick.value = { name: 'Zona del mapa', box: view.box as BBox, kind: 'Zona' })} />}
+          {pkgHits.map((e) => <Row key={e.id} lead={<i class="dot"><Icon n="path" s={18} /></i>} title={e.name} sub={`Región con rutas y búsqueda · ${mb(Object.values(e.files).reduce((s, f) => s + f.size, 0))}`} onClick={() => (pick.value = { name: e.name, box: e.bbox, kind: 'Región', pkg: e })} />)}
+          {hits.map((z) => <Row key={z.id} lead={<i class="dot"><Icon n="map-pin" s={18} /></i>} title={z.name} sub={z.parent ? `${z.kind} · ${z.parent}` : z.kind} onClick={() => (pick.value = { name: z.name, box: z.box, kind: z.kind, pkg: pkgFor(z.box) })} />)}
+          {catalogNote.value && <p class="fine">{catalogNote.value}</p>}
+        </>
+      )}
+      <Toggle on={settings.value.offlineWifiOnly} label="Descargar solo con wifi" sub="Con datos móviles, las descargas esperan sin gastar" onChange={(v) => set({ offlineWifiOnly: v })} />
+      <p class="fine">Sin conexión funcionan el mapa descargado, la ruta en curso con sus indicaciones y lo último que se supo del tráfico. Con una región descargada, además, se calculan y recalculan rutas y se busca. Datos © colaboradores de OpenStreetMap (ODbL); mapa de OpenFreeMap.</p>
+    </Page>
+  );
+}

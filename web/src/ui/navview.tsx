@@ -119,6 +119,7 @@ export function NavView() {
             <span>{fmtDist(s.remaining)}</span>
             <Icon n="caret-up" s={20} />
           </button>
+          {session.value?.route.source === 'offline' && <span class="offline-route" role="status"><Icon n="wifi-slash" s={14} />Ruta sin conexión · sin tráfico</span>}
         </div>
       </div>
     </div>

@@ -8,6 +8,8 @@ import { route } from '../data/router.mjs';
 import { ANDROID, SIM } from '../paths.mjs';
 const K = SIM, APP = ANDROID;
 const only = process.argv[3] ? new RegExp(process.argv[3]) : /./, SDKS = (process.argv[2] ?? '24,26,29,30,31,33,35,36').split(',').map(Number);
+import fs from 'node:fs';
+import { REGION_DIR, region } from './world.mjs';
 const b = await browser(); let fails = 0, port = 18100;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function phone(sdk, o = {}) {
@@ -15,7 +17,16 @@ async function phone(sdk, o = {}) {
   const seen = [];
   const proxy = http.createServer(async (q, r) => {
     if (q.url === '/') return r.writeHead(200, { 'content-type': 'text/html' }).end('<link rel=icon href=data:,>');
-    const [, host, ...rest] = q.url.split('/'), url = `https://${host}/${rest.join('/')}`; let body = ''; for await (const c of q) body += c; seen.push({ url, ua: q.headers['user-agent'], method: q.method, body });
+    const [, host, ...rest] = q.url.split('/'), url = `https://${host}/${rest.join('/')}`; let body = ''; for await (const c of q) body += c; seen.push({ url, ua: q.headers['user-agent'], method: q.method, body, range: q.headers.range });
+    // Paquetes de región: se sirven por rangos y despacio, para poder pausar a mitad
+    if (host === 'regiones.test') {
+      const f = `${REGION_DIR}/${rest[rest.length - 1]}`;
+      if (!fs.existsSync(f)) return r.writeHead(404).end();
+      const all = fs.readFileSync(f), m = /^bytes=(\d+)-$/.exec(q.headers.range ?? ''), from = m ? +m[1] : 0;
+      r.writeHead(m ? 206 : 200, { 'content-type': 'application/octet-stream', 'content-length': all.length - from, ...(m ? { 'content-range': `bytes ${from}-${all.length - 1}/${all.length}` } : {}) });
+      for (let i = from; i < all.length && !r.destroyed; i += 32768) { r.write(all.subarray(i, Math.min(all.length, i + 32768))); await wait(o.slow ?? 25); }
+      return r.end();
+    }
     const x = await pp.evaluate(async ([url, method, body]) => { try { const r = await fetch(url, { method, body: body || undefined, headers: body ? { 'content-type': 'application/x-www-form-urlencoded' } : {} }), a = new Uint8Array(await r.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode(...a.subarray(i, i + 8192)); return { s: r.status, b: btoa(s), t: r.headers.get('content-type') }; } catch { return null; } }, [url, q.method, body]);
     if (!x) return r.destroy(); r.writeHead(x.s, { 'content-type': x.t ?? 'application/octet-stream' }); r.end(Buffer.from(x.b, 'base64'));
   });
@@ -25,7 +36,7 @@ async function phone(sdk, o = {}) {
   const j = spawn('java', [`-Dsdk=${sdk}`, `-Dassets=${APP}/app/src/main/assets`, `-Dstrings=${APP}/app/src/main/res/values/strings.xml`, ...(o.props ?? []), '-cp', `${K}/fakesout:${K}/harnessout:${APP}/build/classes:${K}/mock${jar}.jar`, 'Harness', P, proxy.address().port], { env });
   const err = []; j.stderr.on('data', (d) => err.push(String(d))); await new Promise((ok, no) => { j.stdout.on('data', (d) => /listo/.test(d) && ok()); j.on('exit', () => no(new Error('java: ' + err.join('')))); });
   const sys = async (cmd, p = {}) => { const r = await fetch(`http://127.0.0.1:${P}/__sys/${cmd}?${new URLSearchParams(p)}`); const t = await r.text(); if (!r.ok) throw new Error(`${cmd}: ${t}`); return JSON.parse(t); };
-  const c = await b.newContext({ viewport: { width: 393, height: 830 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'es-ES', timezoneId: 'Europe/Madrid' }); await world(c);
+  const c = await b.newContext({ viewport: { width: 393, height: 830 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'es-ES', timezoneId: 'Europe/Madrid' }); await world(c, { localRegions: false });
   await c.addInitScript(() => {
     window.AtajoNative = new Proxy({}, { get: (_, n) => (typeof n !== 'string' ? undefined : (...a) => { const x = new XMLHttpRequest(); x.open('POST', '/__call/' + n, false); x.send(JSON.stringify(a.map((v) => (v === undefined ? '__undefined__' : v)))); if (x.status !== 200) throw new Error(`${n}: ${x.responseText}`); return JSON.parse(x.responseText) ?? undefined; }) });
     (async () => { for (;;) { try { const l = await (await fetch('/__js')).json(); for (const s of l) { const m = /^window\.__atajo&&__atajo\('(\w+)',([\s\S]*)\)$/.exec(s); if (!m) throw new Error('JS inesperado: ' + s); const d = JSON.parse(m[2]); (window.__ev ??= []).push([m[1], d]); window.__atajo?.(m[1], d); } } catch { await new Promise((r) => setTimeout(r, 200)); } } })();
@@ -145,5 +156,41 @@ await test('voces, dictado, teclado y llamadas', (s) => [24, 29, 35].includes(s)
   await x.sys('back'); await p.click('.find-box'); await p.click('[aria-label="Buscar por voz"]'); await wait(150); assert.ok((await x.sys('state')).log.some((l) => /RECOGNIZE_SPEECH/.test(l))); await x.sys('speech', { text: 'calle de "pelayo"' }); await wait(500); assert.equal(await p.inputValue('input[type=search]'), 'calle de "pelayo"');
   s = await x.sys('insets', { t: 83, b: 50, ime: 800 }); assert.ok(s.log.includes('relleno 800'), s.log.join('|'));
 });
+await test('regiones: descarga reanudable, solo con wifi, comprobación SHA-256, servir a la página y borrar', (s) => [24, 35].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box');
+  const files = ['routing.bin.gz', 'search.json.gz'].map((name) => ({ url: `https://regiones.test/${region.id}/${name}`, name, size: region.files[name].size, sha256: region.files[name].sha256 }));
+  const job = (extra = {}) => JSON.stringify({ id: region.id, name: region.name, manifest: region, files, wifiOnly: true, ...extra });
+  const last = () => p.evaluate(() => (window.__ev ?? []).filter((e) => e[0] === 'download').map((e) => e[1]).at(-1));
+  const waitState = async (st, ms = 20000) => { for (let t = Date.now(); Date.now() - t < ms; await wait(100)) { const l = await last(); if (l && (typeof st === 'function' ? st(l) : l.state === st)) return l; } assert.fail(`no llega a ${st}: ${JSON.stringify(await last())}`); };
+  await p.evaluate((j) => AtajoNative.download(j), job());
+  await waitState((l) => l.state === 'downloading' && l.done > 100000);
+  await p.evaluate((id) => AtajoNative.downloadPause(id), region.id);
+  const paused = await waitState('paused'); await wait(400);
+  assert.equal(JSON.parse(await p.evaluate(() => AtajoNative.downloads()))[0].done, paused.done, 'sigue descargando en pausa');
+  // Con datos móviles y «solo wifi», espera; al volver la wifi sigue donde estaba (con Range)
+  await x.sys('net', { on: 1, wifi: 0, metered: 1 });
+  await p.evaluate((j) => AtajoNative.download(j), job());
+  await waitState('waiting');
+  await x.sys('net', { on: 1, wifi: 1, metered: 0 });
+  await waitState('done', 40000);
+  assert.ok(x.seen.some((q) => q.url.includes('regiones.test') && /^bytes=[1-9]/.test(q.range ?? '')), 'no ha reanudado con Range');
+  assert.ok(x.seen.filter((q) => q.url.includes('regiones.test')).every((q) => /^Atajo\//.test(q.ua ?? '')), 'falta el agente de usuario de Atajo');
+  const list = JSON.parse(await p.evaluate(() => AtajoNative.regions()));
+  assert.equal(list.length, 1); assert.equal(list[0].id, region.id); assert.ok(list[0].disk > 1e6);
+  // La página lee el grafo ya descomprimido y region.json por rangos
+  const got = await p.evaluate(async (id) => { const a = await fetch(`regiones/${id}/routing.bin`); const b = await fetch(`regiones/${id}/region.json`, { headers: { Range: 'bytes=0-9' } }); return [a.status, (await a.arrayBuffer()).byteLength, b.status, (await b.text()).length]; }, region.id);
+  assert.deepEqual(got, [200, region.files['routing.bin.gz'].raw, 206, 10]);
+  assert.equal((await p.evaluate(() => fetch('regiones/..%2F..%2Fx/routing.bin').then((r) => r.status))), 404);
+  // Un fichero que no coincide con su SHA-256 no se instala
+  await p.evaluate((j) => AtajoNative.download(j), JSON.stringify({ id: 'mala', name: 'Mala', manifest: { ...region, id: 'mala' }, files: [{ ...files[1], sha256: '0'.repeat(64) }] }));
+  const bad = await waitState((l) => l.id === 'mala' && l.state === 'error', 30000);
+  assert.match(bad.error, /comprobación de integridad/);
+  assert.equal(JSON.parse(await p.evaluate(() => AtajoNative.regions())).length, 1, 'ha instalado una región dañada');
+  await p.evaluate(() => AtajoNative.downloadCancel('mala'));
+  assert.equal(await p.evaluate((id) => AtajoNative.regionDelete(id), region.id), true);
+  assert.equal(JSON.parse(await p.evaluate(() => AtajoNative.regions())).length, 0);
+  assert.ok(JSON.parse(await p.evaluate(() => AtajoNative.storage())).free > 0);
+  await x.sys('stop'); await x.sys('destroy');
+}, { slow: 30 });
 await test('sin motor de voz sigue funcionando', (s) => s === 35, async (x) => { await x.open(); await x.p.waitForSelector('.find-box'); await wait(300); await x.p.evaluate(() => AtajoNative.speak('hola', false, 'alert')); await wait(1300); const s = await x.sys('state'); assert.ok(s.log.includes('suena 1')); assert.equal(s.ducked, false); }, { props: ['-Dnotts=1'] });
 await b.close(); console.log(fails ? `${fails} fallos` : 'todo bien'); process.exit(fails ? 1 : 0);

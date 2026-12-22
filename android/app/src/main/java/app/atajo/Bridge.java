@@ -157,6 +157,50 @@ final class Bridge {
         ui(new Runnable() { @Override public void run() { a.openFile(); } });
     }
 
+    // --- regiones sin conexión ---------------------------------------------------------------------
+
+    @JavascriptInterface
+    public String regions() {
+        return Regions.list(a);
+    }
+
+    @JavascriptInterface
+    public boolean regionDelete(String id) {
+        boolean ok = Regions.delete(a, id);
+        if (ok) MainActivity.emit("regions", "null");
+        return ok;
+    }
+
+    @JavascriptInterface
+    public String storage() {
+        return Regions.storage(a);
+    }
+
+    @JavascriptInterface
+    public void download(String json) {
+        try {
+            Downloads.get(a).start(json);
+        } catch (Exception e) {
+            Log.w(MainActivity.TAG, e);
+            MainActivity.emit("download", org.json.JSONObject.quote("error:" + e.getMessage()));
+        }
+    }
+
+    @JavascriptInterface
+    public void downloadPause(String id) {
+        Downloads.get(a).pause(id);
+    }
+
+    @JavascriptInterface
+    public void downloadCancel(String id) {
+        Downloads.get(a).cancel(id);
+    }
+
+    @JavascriptInterface
+    public String downloads() {
+        return Downloads.get(a).list();
+    }
+
     @JavascriptInterface
     public void background() {
         ui(new Runnable() { @Override public void run() { a.moveTaskToBack(true); } });

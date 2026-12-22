@@ -32,6 +32,18 @@ export interface NativeHost {
   saveFile?(name: string, mime: string, text: string): void;
   /** abre un fichero que elige el usuario (2.0); responde con el evento 'opened' */
   openFile?(): void;
+  /** regiones sin conexión instaladas (RC1): JSON con sus region.json y `disk` (bytes) */
+  regions?(): string;
+  /** borra una región instalada; avisa con el evento 'regions' */
+  regionDelete?(id: string): boolean;
+  /** espacio de almacenamiento: JSON {free, total, regions} en bytes */
+  storage?(): string;
+  /** descarga (o reanuda) una región: JSON {id, name, manifest, files: [{url, name, size, sha256}], wifiOnly} */
+  download?(json: string): void;
+  downloadPause?(id: string): void;
+  downloadCancel?(id: string): void;
+  /** descargas en curso: JSON [{id, name, state, done, total, speed, eta, error}]; cambios con el evento 'download' */
+  downloads?(): string;
 }
 
 type Win = { AtajoNative?: NativeHost; __atajo?: (ev: string, data: unknown) => void };

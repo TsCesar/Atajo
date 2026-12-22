@@ -45,6 +45,8 @@ export interface Settings {
   stopsMaxDetour: number;
   /** decir las propuestas en voz alta (con la voz en «Todo») */
   stopsVoice: boolean;
+  /** descargas de mapas solo con wifi (o red no medida) */
+  offlineWifiOnly: boolean;
 }
 
 const DEFAULTS: Settings = {
@@ -52,7 +54,7 @@ const DEFAULTS: Settings = {
   avoid: { tolls: false, motorways: false, ferries: false, unpaved: true },
   satellite: false, relief: false, buildings3d: true, graphics: 'auto', showIncidents: true, showRadars: true, showCameras: false,
   alertRadars: true, alertIncidents: true, tolerance: 5, fuel: 'g95', consumption: 6.5, cursor: 'arrow', rememberParking: true, trafficKey: '', server: '',
-  etaLearn: false, stopsFreq: defaultPrefs().freq, stopsCats: defaultPrefs().cats, stopsLearn: true, stopsMaxDetour: 0, stopsVoice: true,
+  etaLearn: false, stopsFreq: defaultPrefs().freq, stopsCats: defaultPrefs().cats, stopsLearn: true, stopsMaxDetour: 0, stopsVoice: true, offlineWifiOnly: true,
 };
 
 export interface Saved {

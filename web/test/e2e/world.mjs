@@ -1,5 +1,6 @@
 // Mundo de pruebas: todos los servicios externos simulados y un Android de mentira.
 import fs from 'node:fs';
+import zlib from 'node:zlib';
 import { load, route } from '../data/router.mjs';
 import * as feeds from '../unit/feeds.mjs';
 import { mockTiles, DATA } from '../harness/serve.mjs';
@@ -23,12 +24,29 @@ export function incidentsXml(extra = []) {
 const JPG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=', 'base64');
 const json = (r, j) => r.fulfill({ json: j, headers: { 'access-control-allow-origin': '*' } });
 export const calls = [];
+/** Región sin conexión de prueba (test/data/region.py): manifiesto y entrada del catálogo. */
+export const REGION_DIR = DATA + '/region';
+export const region = fs.existsSync(REGION_DIR + '/region.json') ? JSON.parse(fs.readFileSync(REGION_DIR + '/region.json')) : null;
+export const catalogEntry = region && { id: region.id, name: region.name, kind: region.kind, version: region.version ?? '2026-12-01', bbox: region.bbox, base: `https://regiones.test/${region.id}/`, files: region.files, manifest: region };
+
 export async function world(ctx, o = {}) {
   await mockTiles(ctx);
+  // Los ficheros de las regiones descargadas los sirve el propio teléfono: funcionan sin conexión.
+  // En el Android simulado los sirve MainActivity de verdad (o.localRegions === false)
+  if (o.localRegions !== false) await ctx.route('**/regiones/*/*', (r) => {
+    const m = /\/regiones\/([^/]+)\/([^/?]+)/.exec(new URL(r.request().url()).pathname);
+    if (!m || !region || m[1] !== region.id) return r.fulfill({ status: 404 });
+    const f = `${REGION_DIR}/${m[2]}`;
+    if (fs.existsSync(f)) return r.fulfill({ body: fs.readFileSync(f) });
+    if (fs.existsSync(f + '.gz')) return r.fulfill({ body: zlib.gunzipSync(fs.readFileSync(f + '.gz')) });
+    return r.fulfill({ status: 404 });
+  });
   const on = (u, f) => ctx.route(u, async (r) => { const url = new URL(r.request().url()); calls.push(url.host + url.pathname); if (o.offline?.()) return r.abort('internetdisconnected'); try { await f(r, url); } catch (e) { console.log('MOCK', url.href.slice(0, 120), e.message); await r.abort(); } });
   await on('https://valhalla1.openstreetmap.de/route**', (r, u) => { const j = route(g, JSON.parse(u.searchParams.get('json'))); return j.code === 'Ok' ? json(r, j) : r.fulfill({ status: 400, json: j }); });
   await on('https://valhalla1.openstreetmap.de/locate**', (r, u) => { const q = JSON.parse(u.searchParams.get('json')).locations[0], e = nearEdge([q.lon, q.lat]); return json(r, [{ edges: e ? [{ distance: 5, heading: q.heading, edge_info: { names: [e.w.ref, e.w.name].filter(Boolean), speed_limit: e.ms || 0 } }] : [] }]); });
   await on('https://routing.openstreetmap.de/**', (r) => r.abort());
+  await on('https://github.com/TsCesar/Atajo/releases/download/**', (r) => r.fulfill({ status: 404, body: 'Not Found' }));
+  await on('https://raw.githubusercontent.com/TsCesar/Atajo/**', (r) => json(r, { v: 1, regions: catalogEntry ? [catalogEntry] : [] }));
   await on('https://photon.komoot.io/**', (r, u) => {
     if (u.pathname.startsWith('/reverse')) return r.abort();
     const q = plain(u.searchParams.get('q')), w = q.split(/\s+/).filter((x) => x.length > 1), at = [+u.searchParams.get('lon') || -3.7, +u.searchParams.get('lat') || 40.4], ok = (n) => w.every((x) => plain(n).includes(x));
@@ -85,5 +103,41 @@ export async function fakeAndroid(page, o = {}) {
       httpCancel(id) { ctl.get(id)?.abort(); }, share(t, x) { log.shared = x; }, dial(n) { log.calls.push('dial:' + n); }, open(u) { log.calls.push('open:' + u); }, dictate() {}, vibrate() {}, background() { log.calls.push('background'); },
     };
     if (o.store) for (const k in o.store) localStorage.setItem(k, JSON.stringify(o.store[k]));
+    // Regiones sin conexión y descargas (Regions.java y Downloads.java), simuladas
+    if (o.regions) {
+      const R = (window.__regions = (o.regions.installed ?? []).map((r) => ({ ...r })));
+      const jobs = new Map(), strip = ({ manifest, timer, ...x }) => x, emit = (j) => window.__atajo('download', strip(j));
+      const tick = (j) => {
+        clearInterval(j.timer);
+        j.timer = setInterval(() => {
+          if (j.state !== 'downloading') return clearInterval(j.timer);
+          j.done = Math.min(j.total, j.done + j.total * (o.regions.step ?? 0.05));
+          j.speed = 2500000;
+          j.eta = Math.round((j.total - j.done) / j.speed);
+          emit(j);
+          if (j.done < j.total) return;
+          clearInterval(j.timer);
+          j.state = 'verifying';
+          emit(j);
+          setTimeout(() => { j.state = 'done'; R.push({ ...j.manifest, disk: j.total }); jobs.delete(j.id); emit(j); window.__atajo('regions', null); }, 150);
+        }, 120);
+      };
+      Object.assign(window.AtajoNative, {
+        regions: () => JSON.stringify(R),
+        regionDelete(id) { const i = R.findIndex((r) => r.id === id); if (i < 0) return false; R.splice(i, 1); setTimeout(() => window.__atajo('regions', null)); return true; },
+        storage: () => JSON.stringify({ free: 8e9, total: 32e9, regions: R.reduce((s, r) => s + (r.disk || 0), 0) }),
+        download(json) {
+          const q = JSON.parse(json);
+          let j = jobs.get(q.id);
+          if (!j) { j = { id: q.id, name: q.name, state: 'queued', done: 0, total: q.files.reduce((s, f) => s + f.size, 0), speed: 0, eta: -1, error: '', wifiOnly: !!q.wifiOnly, manifest: q.manifest }; jobs.set(q.id, j); log.calls.push('download:' + q.id); }
+          j.state = 'downloading';
+          emit(j);
+          tick(j);
+        },
+        downloadPause(id) { const j = jobs.get(id); if (j) { j.state = 'paused'; j.speed = 0; emit(j); } },
+        downloadCancel(id) { const j = jobs.get(id); if (j) { clearInterval(j.timer); j.state = 'cancelled'; jobs.delete(id); emit(j); } },
+        downloads: () => JSON.stringify([...jobs.values()].map(strip)),
+      });
+    }
   }, o);
 }

@@ -1,0 +1,48 @@
+{
+ "format": 1,
+ "id": "mini",
+ "name": "Región de prueba mínima",
+ "kind": "prueba",
+ "version": "2026-12-01",
+ "built": "2026-12-22",
+ "bbox": [
+  -3.701,
+  40.41,
+  -3.695,
+  40.415
+ ],
+ "modes": [
+  "car",
+  "moto",
+  "bike",
+  "foot"
+ ],
+ "counts": {
+  "nodes": 24,
+  "edges": 69,
+  "ways": 20,
+  "bans": 4,
+  "viaWay": 1,
+  "restrictionsNotRoutable": 0,
+  "restrictionsMalformed": 0,
+  "restrictionsUnresolved": 0,
+  "streets": 10,
+  "addresses": 1,
+  "pois": 2,
+  "places": 1
+ },
+ "files": {
+  "routing.bin.gz": {
+   "size": 1378,
+   "raw": 4274,
+   "sha256": "f000c66205a5c8aebc4d0105260329de75e75c480ec5abb525fd817e88bcd27c"
+  },
+  "search.json.gz": {
+   "size": 316,
+   "raw": 657,
+   "sha256": "63cda2653bf2d430d89e080d0a7a9c647264c44c494d1007837b24bf743ec9fb"
+  }
+ },
+ "attribution": "© colaboradores de OpenStreetMap (ODbL)",
+ "source": "tmp1awgsmnf.osm"
+}

@@ -2,6 +2,8 @@
 <resources>
     <string name="app_name">Atajo</string>
     <string name="channel">Navegación</string>
+    <string name="channel_dl">Descargas de mapas</string>
+    <string name="downloading">Descargando %1$s</string>
     <string name="channel_desc">Próxima maniobra y hora de llegada mientras navegas</string>
     <string name="end">Terminar</string>
     <string name="no_webview">Atajo necesita «Android System WebView». Instálalo o actualízalo en Play Store y vuelve a abrir la app.</string>

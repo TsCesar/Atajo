@@ -18,7 +18,9 @@ import { saved, settings } from './state/settings.ts';
 import { ArrivedCard, FreeView, NavMenu, NavView, ReportSheet } from './ui/navview.tsx';
 import { Credit, Explore, LocationCard, MapControls, TopChips } from './ui/explore.tsx';
 import { Icon, landscape, safe } from './ui/kit.tsx';
-import { About, CameraSheet, HazardSheet, LayersSheet, Licenses, Offline, Settings } from './ui/panels.tsx';
+import { About, CameraSheet, HazardSheet, LayersSheet, Licenses, Settings } from './ui/panels.tsx';
+import { Offline } from './ui/regions.tsx';
+import './state/downloads.ts';
 import { PlaceSheet, Results } from './ui/place.tsx';
 import { Planner } from './ui/plan.tsx';
 import { SearchScreen } from './ui/search.tsx';
@@ -27,6 +29,7 @@ import { AllCategories, Privacy, UsagePage } from './ui/data.tsx';
 import { parseLink, type LinkAction, type Target } from './api/links.ts';
 import { conn } from './state/net.ts';
 import './state/eta.ts';
+import './offline/regions.ts';
 import './state/smartstops.ts';
 
 function Toast() {

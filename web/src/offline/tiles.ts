@@ -156,29 +156,37 @@ export function tilesAlong(coords: LngLat[]): string[] {
   return [...out];
 }
 
-/** Descarga una lista de teselas. `pin` las protege de la limpieza automática. */
-export async function fetchTiles(list: string[], pin: 0 | 1, onProgress?: (done: number, bytes: number) => void, signal?: AbortSignal): Promise<{ ok: number; failed: number; bytes: number }> {
-  let i = 0, ok = 0, failed = 0, bytes = 0, row = 0;
+/**
+ * Descarga una lista de teselas. `pin` las protege de la limpieza automática.
+ * Condiciones de OpenFreeMap para descargas sin conexión: 4 peticiones a la vez como mucho y 50 MB
+ * por descarga (`maxBytes`); al llegar al tope se para y `capped` lo indica.
+ */
+export async function fetchTiles(list: string[], pin: 0 | 1, onProgress?: (done: number, bytes: number, fresh: number) => void, signal?: AbortSignal, maxBytes = Infinity): Promise<{ ok: number; failed: number; bytes: number; fresh: number; capped: boolean }> {
+  let i = 0, ok = 0, failed = 0, bytes = 0, row = 0, fresh = 0;
   const run = async () => {
-    while (i < list.length && !signal?.aborted && row < 12) {
+    while (i < list.length && !signal?.aborted && row < 12 && fresh < maxBytes) {
       const k = list[i++];
       try {
         const old = await read(k);
         if (old && Date.now() - old.t < 21 * DAY) {
           if (pin && !old.p) await tx('tiles', 'readwrite', (s) => s.put({ ...old, p: 1 }));
           bytes += old.b.byteLength;
-        } else bytes += (await download(k, pin, signal)).byteLength;
+        } else {
+          const n = (await download(k, pin, signal)).byteLength;
+          bytes += n;
+          fresh += n;
+        }
         ok++;
         row = 0;
       } catch {
         failed++;
         row++; // muchos fallos seguidos = no hay red: se deja
       }
-      onProgress?.(ok + failed, bytes);
+      onProgress?.(ok + failed, bytes, fresh);
     }
   };
-  await Promise.all(Array.from({ length: 6 }, run));
-  return { ok, failed: failed + (list.length - i), bytes };
+  await Promise.all(Array.from({ length: 4 }, run));
+  return { ok, failed: failed + (list.length - i), bytes, fresh, capped: fresh >= maxBytes && i < list.length };
 }
 
 export const regions = async () => (await kvGet<Region[]>('regions'))?.v ?? [];

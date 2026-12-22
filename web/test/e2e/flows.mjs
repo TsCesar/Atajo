@@ -2,7 +2,7 @@ import fs from 'node:fs';
 // Recorridos completos con comprobaciones, sobre la app ya compilada.
 import assert from 'node:assert/strict';
 import { browser, serve } from '../harness/serve.mjs';
-import { calls, fakeAndroid, g, world } from './world.mjs';
+import { calls, catalogEntry, fakeAndroid, g, region, world } from './world.mjs';
 import { route } from '../data/router.mjs';
 const only = process.argv[2] ? new RegExp(process.argv[2]) : /./;
 const s = await serve(process.env.ATAJO_DIST ?? process.cwd() + '/dist'), b = await browser();
@@ -279,6 +279,89 @@ await test('paradas inteligentes: frecuencia a medida en una lista que cabe en e
   await p.click(`${g} >> text=A medida`); await p.selectOption(`${g} select`, '90'); await p.waitForSelector(`${g} >> text=Cada 90 minutos como mucho`);
   assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('ajustes')).stopsFreq), 90);
   await p.click(`${g} >> text=Nunca`); await p.waitForTimeout(200); assert.equal(await p.locator('text=Áreas de descanso y de servicio').count(), 0, 'con «Nunca» sobran los tipos de sitio'); return p;
+});
+// --- Atajo Hybrid: rutas, búsqueda y descargas sin conexión -------------------------------------------
+const net = (p, on) => p.evaluate((on) => window.__atajo('net', on ? { online: true, validated: true, type: 'wifi' } : { online: false, type: 'none' }), on);
+await test('sin conexión: busca, calcula la ruta y navega con la región descargada', async () => {
+  assert.ok(region, 'faltan los datos de prueba de la región (test/data/region.py)');
+  let off = false;
+  const p = await open({ world: { offline: () => off }, regions: { installed: [region] } });
+  off = true; await net(p, false); await p.waitForSelector('text=Sin conexión: uso lo descargado');
+  const before = calls.length;
+  await p.click('.find-box'); await p.fill('input[type=search]', 'museo del ferrocarril'); await p.waitForSelector('.search .row');
+  assert.match(await p.textContent('.search .row >> nth=0'), /Museo del Ferrocarril/);
+  await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(300);
+  await plan(p, Z);
+  assert.match(await p.textContent('.route-card >> nth=0'), /Sin conexión/);
+  assert.match(await p.textContent('.plan-sheet, .sheet'), /calculada en el teléfono/);
+  assert.equal(calls.slice(before).filter((x) => /valhalla|routing\.openstreetmap|photon|nominatim/.test(x)).length, 0, 'ha preguntado a un servidor sin conexión');
+  await p.click('text=Simular'); await p.waitForSelector('.sign'); await p.waitForTimeout(1500);
+  assert.ok((await log(p)).said.length > 0, 'sin voz');
+  return p;
+});
+await test('se va y vuelve la conexión tres veces en plena ruta: sigue guiando, recalcula sin red y se pone al día', async () => {
+  let off = false;
+  const p = await open({ world: { offline: () => off }, regions: { installed: [region] } });
+  await plan(p, [-3.62, 40.4522]); await p.click('text=Iniciar'); await p.waitForSelector('.sign');
+  const good = path(A, [-3.62, 40.4522]);
+  await drive(p, good.slice(0, 10), { every: 25 });
+  let at = good[9];
+  for (let k = 0; k < 3; k++) {
+    off = true; await net(p, false);
+    await p.waitForSelector('text=si te desvías, recalculo con la región descargada');
+    const n0 = calls.filter((x) => /valhalla1.*route/.test(x)).length;
+    // Se sale de la ruta sin conexión: recalcula en el teléfono
+    const wrong = path(at, k % 2 ? [-3.70, 40.44] : [-3.73, 40.43]);
+    await drive(p, wrong.slice(0, 24), { every: 60 });
+    await p.waitForTimeout(1200);
+    assert.equal(calls.filter((x) => /valhalla1.*route/.test(x)).length, n0, 'ha llamado al servidor de rutas sin conexión');
+    assert.equal(await p.locator('.sign .busy').count(), 0, 'se ha quedado recalculando');
+    await p.waitForSelector('.offline-route', { timeout: 8000 }); // la ruta nueva es la calculada en el teléfono
+    at = wrong[23];
+    off = false; await net(p, true);
+    await p.waitForSelector('text=Conexión recuperada: ruta puesta al día', { timeout: 15000 });
+    await p.waitForSelector('.offline-route', { state: 'detached' });
+  }
+  const l = await log(p);
+  assert.equal(l.nav.filter((x) => x === 'start').length, 1, 'la navegación se ha reiniciado');
+  assert.ok(await p.locator('.sign-top b').count(), 'sin indicación');
+  return p;
+});
+await test('mapas sin conexión: busca zonas, divide el mapa en partes y descarga la región con pausa', async () => {
+  const p = await open({ regions: { installed: [], step: 0.04 } });
+  await p.evaluate(() => [...document.querySelectorAll('.sheet-body .row')].find((r) => r.textContent.includes('Mapas sin conexión'))?.click());
+  await p.waitForSelector('text=Todavía no has descargado nada.');
+  await p.fill('input[aria-label="Buscar una zona para descargar"]', 'madrid');
+  await p.waitForSelector('text=Comunidad de Madrid');
+  await p.click('.page-body .row:has-text("Comunidad de Madrid")');
+  const detail = await p.textContent('.zone-detail');
+  assert.match(detail, /va en \d+ partes que empiezas tú/, detail);
+  assert.match(detail, /Todavía no hay un paquete publicado/);
+  await p.click('[aria-label=Cerrar]');
+  await p.fill('input[aria-label="Buscar una zona para descargar"]', 'prueba');
+  await p.click(`.page-body .row:has-text("${catalogEntry.name}")`);
+  await p.click('text=Descargar la región');
+  await p.waitForSelector('.dl-card');
+  await p.waitForFunction(() => /[1-9]\d? %/.test(document.querySelector('.dl-card .dl-head span')?.textContent ?? ''));
+  await p.click('.dl-card >> text=Pausar'); await p.waitForSelector('.dl-card >> text=En pausa');
+  const paused = await p.textContent('.dl-card .dl-head span'); await p.waitForTimeout(500);
+  assert.equal(await p.textContent('.dl-card .dl-head span'), paused, 'sigue avanzando en pausa');
+  await p.click('.dl-card >> text=Reanudar');
+  await p.waitForSelector(`.page-body .row:has-text("${catalogEntry.name}") >> text=/Rutas, búsqueda/`, { timeout: 15000 });
+  assert.equal(await p.locator('.dl-card').count(), 0, 'la descarga terminada sigue en la lista');
+  return p;
+});
+await test('mapa por partes: respeta 4 peticiones a la vez y descarga la parte elegida', async () => {
+  const p = await open({ regions: { installed: [] } });
+  let live = 0, peak = 0, n = 0;
+  await p.context().route('https://tiles.openfreemap.org/planet/test/**', async (r) => { live++; peak = Math.max(peak, live); n++; await new Promise((ok) => setTimeout(ok, 15)); live--; await r.fallback(); });
+  await p.evaluate(() => [...document.querySelectorAll('.sheet-body .row')].find((r) => r.textContent.includes('Mapas sin conexión'))?.click());
+  await p.waitForSelector('text=Lo que se ve en el mapa'); await p.click('text=Lo que se ve en el mapa');
+  await p.click('.zone-detail .parts button >> nth=0');
+  await p.waitForSelector('.dl-card >> text=Completa', { timeout: 30000 });
+  assert.ok(n > 10, `${n} teselas pedidas`);
+  assert.ok(peak <= 4, `${peak} peticiones a la vez`);
+  return p;
 });
 await test('sin WebGL 2 en la GPU lo explica en vez de quedarse en blanco', async () => {
   const c = await b.newContext({ viewport: { width: 393, height: 830 }, locale: 'es-ES' }); await world(c); const p = await c.newPage(); p.errs = [];

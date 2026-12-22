@@ -109,7 +109,8 @@ export interface Route {
   /** metros de cada parada; la última es el destino */
   stops: number[];
   summary: string;
-  source: 'valhalla' | 'osrm';
+  /** offline: calculada en el teléfono con una región descargada (sin tráfico) */
+  source: 'valhalla' | 'osrm' | 'offline';
   tag?: string;
   /** cortes de carretera que esta ruta esquiva */
   avoids?: string;

@@ -1,6 +1,7 @@
 import { Line, angDiff, decodePolyline, dist, type LngLat } from '../util/geo.ts';
 import type { Lane, Maneuver, ManeuverType, Mode, Modifier, RoadSpan, Route } from '../types.ts';
 import { getJson, HttpError, isAbort } from './http.ts';
+import { conn } from '../state/net.ts';
 
 export interface Avoid {
   tolls: boolean;
@@ -77,7 +78,31 @@ export function osrmUrl(r: RouteRequest): string {
 }
 
 /** Pide la ruta a Valhalla y, si no responde, al OSRM de la comunidad OpenStreetMap. */
+/** Motor sin conexión (offline/regions.ts): devuelve una respuesta en formato OSRM o null si no hay región. */
+type OfflineRouter = (r: RouteRequest) => Promise<unknown | null>;
+let offlineRouter: OfflineRouter | null = null;
+export const setOfflineRouting = (f: OfflineRouter | null) => {
+  offlineRouter = f;
+};
+
+async function offlineRoutes(r: RouteRequest): Promise<Route[] | null> {
+  if (!offlineRouter) return null;
+  const j = await offlineRouter(r);
+  return j ? parseRoutes(j, r.mode, 'offline') : null;
+}
+
 export async function fetchRoutes(r: RouteRequest): Promise<Route[]> {
+  // Sin conexión: directamente con la región descargada, sin esperar a que fallen los servidores
+  if (conn.value === 'offline' && offlineRouter) {
+    let routes: Route[] | null = null;
+    try {
+      routes = await offlineRoutes(r);
+    } catch (e) {
+      throw new RouteError(e instanceof Error ? e.message : String(e));
+    }
+    if (routes?.length) return routes;
+    throw new RouteError('Sin conexión, y esta ruta no está en ninguna región descargada. Descárgala en «Mapas sin conexión» para calcular rutas sin internet.');
+  }
   let first: unknown;
   try {
     const j = await getJson(valhallaUrl(r), { signal: r.signal, timeout: 20000 });
@@ -94,6 +119,11 @@ export async function fetchRoutes(r: RouteRequest): Promise<Route[]> {
   } catch (e) {
     if (isAbort(e)) throw e;
     first ??= e;
+  }
+  // Los dos servidores han fallado (o no hay red de verdad): la región descargada, si cubre la ruta
+  if (!r.signal?.aborted) {
+    const routes = await offlineRoutes(r).catch(() => null);
+    if (routes?.length) return routes;
   }
   throw new RouteError(explain(first));
 }

@@ -26,7 +26,19 @@ export const FEATURES: Feature[] = [
   { id: 'offline-maps', name: 'Mapas sin conexión', tier: 'free', on: true, rollout: 100 },
   { id: 'graphics-profiles', name: 'Perfiles gráficos', tier: 'free', on: true, rollout: 100 },
   { id: 'trip-stats', name: 'Estadísticas de viaje', tier: 'premium', on: true, rollout: 100 },
+  { id: 'offline-routing', name: 'Rutas y búsqueda sin conexión', tier: 'free', on: true, rollout: 100 },
+  { id: 'explore-multiday', name: 'Itinerarios de varios días', tier: 'premium', on: true, rollout: 100 },
+  { id: 'smart-stops-fuel', name: 'Gasolineras por ahorro en la ruta', tier: 'free', on: true, rollout: 100 },
 ];
+
+/**
+ * Límites por plan (propuesta futura, no aprobada). Mientras dure el lanzamiento gratuito no se aplica
+ * ninguno: `limit()` devuelve Infinity.
+ */
+export const LIMITS: Record<string, Record<Tier, number>> = {
+  'offline.regions': { free: 1, premium: 50, business: Infinity },
+  'eta.history.days': { free: 30, premium: 365, business: 365 },
+};
 
 /** Mientras sea true, todo lo de pago está incluido para todos. Cambiarlo exige autorización expresa. */
 export const LAUNCH_FREE = true;
@@ -49,6 +61,21 @@ export function bucket(store: Pick<Storage, 'getItem' | 'setItem'> | null = type
   } catch {
     return 0;
   }
+}
+
+/** Plan efectivo: durante el lanzamiento, todo incluido. */
+export function tierOf(o: { launchFree?: boolean; ent?: Entitlements | null; now?: number } = {}): Tier | 'launch' {
+  if (o.launchFree ?? LAUNCH_FREE) return 'launch';
+  const e = o.ent;
+  if (!e || (o.now ?? Date.now()) > e.until) return 'free';
+  return e.tiers.includes('business') ? 'business' : e.tiers.includes('premium') ? 'premium' : 'free';
+}
+
+/** Cuánto se permite de algo (regiones descargadas, días de historial…). */
+export function limit(id: string, o: { launchFree?: boolean; ent?: Entitlements | null; now?: number } = {}): number {
+  const t = tierOf(o);
+  if (t === 'launch') return Infinity;
+  return LIMITS[id]?.[t] ?? Infinity;
 }
 
 /**

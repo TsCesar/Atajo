@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.PictureInPictureParams;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -96,6 +97,33 @@ public class MainActivity extends Activity {
     }
 
     /** Envía un aviso a la página. Se puede llamar desde cualquier hilo. */
+    /** Las descargas siguen en su hilo aunque se cierre la ventana; la ventana actual recibe los avisos. */
+    private void listenDownloads() {
+        final Context app = getApplicationContext() != null ? getApplicationContext() : this;
+        Downloads.get(this).setListener(new Downloads.Listener() {
+            @Override
+            public void onJob(String json) {
+                emit("download", json);
+            }
+
+            @Override
+            public void onRegions() {
+                emit("regions", "null");
+            }
+
+            @Override
+            public void onActive(final boolean active, final String title, final int percent) {
+                new Handler(Looper.getMainLooper()).post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (active) DownloadService.show(app, title, percent);
+                        else DownloadService.hide(app);
+                    }
+                });
+            }
+        });
+    }
+
     static void emit(final String event, final String json) {
         final MainActivity a = current;
         if (a == null) return;
@@ -122,6 +150,7 @@ public class MainActivity extends Activity {
         net = new NetWatch(this);
         net.start();
         power = new PowerWatch(this, new Handler(Looper.getMainLooper()));
+        listenDownloads();
         listenInsets();
         if (!createWeb()) return;
         if (state == null) link(getIntent()); // al restaurar la app no se repite el enlace
@@ -195,7 +224,10 @@ public class MainActivity extends Activity {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
             Uri u = r.getUrl();
-            return HOST.equals(u.getHost()) ? local(u.getPath()) : null;
+            if (!HOST.equals(u.getHost())) return null;
+            String path = u.getPath();
+            if (path != null && path.startsWith("/regiones/")) return Regions.serve(MainActivity.this, path, r.getRequestHeaders());
+            return local(path);
         }
 
         @Override

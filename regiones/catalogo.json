@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "updated": "2026-12-22",
+ "regions": [
+  {
+   "id": "andorra-prueba",
+   "name": "Andorra (prueba, datos de 2013)",
+   "kind": "prueba",
+   "version": "2013-05-28",
+   "bbox": [
+    1.40887,
+    42.41714,
+    1.81648,
+    42.69427
+   ],
+   "base": "https://raw.githubusercontent.com/TsCesar/Atajo/develop/v2.0/regiones/andorra-prueba/",
+   "files": {
+    "routing.bin.gz": {
+     "size": 388076,
+     "sha256": "5ab9a4513ef8e865f7b5a369ae508c9a493850905fda9569a519a4f1a468a9ff"
+    },
+    "search.json.gz": {
+     "size": 10151,
+     "sha256": "8bd1c9f467150867b54acef659486935374e668a9aa6c0f5884e31c3f1fa0e34"
+    }
+   },
+   "manifest": {
+    "format": 1,
+    "id": "andorra-prueba",
+    "name": "Andorra (prueba, datos de 2013)",
+    "kind": "prueba",
+    "version": "2013-05-28",
+    "built": "2026-12-22",
+    "bbox": [
+     1.40887,
+     42.41714,
+     1.81648,
+     42.69427
+    ],
+    "modes": [
+     "car",
+     "moto",
+     "bike",
+     "foot"
+    ],
+    "counts": {
+     "nodes": 2342,
+     "edges": 5424,
+     "ways": 1600,
+     "bans": 0,
+     "viaWay": 0,
+     "restrictionsNotRoutable": 0,
+     "restrictionsMalformed": 0,
+     "restrictionsUnresolved": 0,
+     "streets": 247,
+     "addresses": 3,
+     "pois": 242,
+     "places": 67
+    },
+    "files": {
+     "routing.bin.gz": {
+      "size": 388076,
+      "raw": 831289,
+      "sha256": "5ab9a4513ef8e865f7b5a369ae508c9a493850905fda9569a519a4f1a468a9ff"
+     },
+     "search.json.gz": {
+      "size": 10151,
+      "raw": 27844,
+      "sha256": "8bd1c9f467150867b54acef659486935374e668a9aa6c0f5884e31c3f1fa0e34"
+     }
+    },
+    "attribution": "© colaboradores de OpenStreetMap (ODbL)",
+    "source": "andorra.osm.pbf"
+   }
+  }
+ ]
+}

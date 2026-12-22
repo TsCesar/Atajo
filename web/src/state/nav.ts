@@ -6,6 +6,7 @@ import { leadDistance } from '../nav/hazards.ts';
 import { NavEngine, Simulator, type NavState } from '../nav/engine.ts';
 import { insertIndex } from '../nav/smartstops.ts';
 import { onOffline, onReconnect } from './net.ts';
+import { regionFor } from '../offline/regions.ts';
 import { fmtClock, fmtDist, fmtDur, heading, sayDist, target } from '../nav/phrases.ts';
 import { hazardPhrase } from '../nav/sayings.ts';
 import { maneuverPng } from '../ui/maneuver.ts';
@@ -304,13 +305,34 @@ function applyRoute(route: Route, ses: Session) {
 
 // Sin conexión se sigue con la ruta en memoria y los mapas guardados; al volver, se pone todo al día
 onReconnect.add(() => {
-  if (!session.value) return;
+  const ses = session.value;
+  if (!ses) return;
   void refresh();
   if (nav.value?.status === 'off' && !rerouting.value && fix.value) void reroute(fix.value);
+  else if (ses.route.source === 'offline' && fix.value && !rerouting.value) void upgradeOnline(ses, fix.value);
 });
 onOffline.add(() => {
-  if (session.value) toastSay('Sin conexión: sigo con la ruta y los mapas guardados');
+  const ses = session.value;
+  if (!ses) return;
+  const covered = regionFor([ses.route.line.coords[0], ...ses.stops.map((p) => p.at)]);
+  toastSay(covered ? 'Sin conexión: sigo con la ruta; si te desvías, recalculo con la región descargada' : 'Sin conexión: sigo con la ruta y los mapas guardados');
 });
+
+/** Al volver la conexión, una ruta calculada sin ella se cambia por una en línea (con tráfico si lo hay). */
+async function upgradeOnline(ses: Session, f: Fix) {
+  try {
+    const [r] = await fetchRoutes({
+      stops: [[f.lng, f.lat], ...ses.stops.map((p) => p.at)],
+      mode: ses.route.mode,
+      avoid: settings.value.avoid,
+      brg: f.speed && f.speed > 2 ? f.brg : null,
+    });
+    if (r.source === 'offline' || session.value !== ses || rerouting.value) return;
+    const route = settings.value.trafficKey ? await withTraffic(r, settings.value.trafficKey).catch(() => r) : r;
+    applyRoute(route, ses);
+    toastSay('Conexión recuperada: ruta puesta al día');
+  } catch { /* se sigue con la ruta sin conexión */ }
+}
 
 async function refresh() {
   lastRefresh = Date.now();
