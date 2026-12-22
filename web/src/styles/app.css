@@ -482,3 +482,27 @@ button.stop-pin { pointer-events: auto; }
 .tips { margin: 0 12px; padding-left: 22px; line-height: 1.45; }
 .tips li { margin: 4px 0; }
 .dl-acts.pad { padding: 4px 12px; }
+
+/* --- gráficos (llegada según tus viajes) --- */
+.viz { margin: 4px 12px 10px; }
+.viz svg { display: block; width: 100%; height: auto; overflow: visible; }
+.viz text { font: 500 13px/1 system-ui, sans-serif; fill: var(--ink); }
+.viz .viz-label { fill: var(--ink-2); font-size: 12.5px; }
+.viz .viz-note { fill: var(--ink-2); font-style: italic; }
+.viz .viz-val { font-weight: 700; }
+.viz-axis { stroke: var(--line); stroke-width: 1.5; }
+.viz-grid { stroke: var(--line); stroke-width: 2; }
+.viz-slow { fill: #ec4647; }
+.viz-fast { fill: #257de0; }
+.viz figcaption, .viz-legend { color: var(--ink-2); font-size: 12.5px; margin-top: 4px; }
+.viz-legend { display: flex; gap: 14px; flex-wrap: wrap; margin: 0 0 6px; }
+.viz-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.viz-legend i { display: inline-block; width: 11px; height: 11px; }
+.viz-m.base { fill: #257de0; background: #257de0; }
+.viz-m.mine { fill: #f47230; background: #f47230; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.viz-m.real { fill: #00b894; background: #00b894; border-radius: 50%; stroke: var(--panel); stroke-width: 2; }
+i.viz-m.real { stroke: none; }
+[data-theme='dark'] .viz-slow { fill: #eb6263; }
+[data-theme='dark'] .viz-fast, [data-theme='dark'] .viz-m.base { fill: #338ced; background: #338ced; }
+[data-theme='dark'] .viz-m.mine { fill: #e76624; background: #e76624; }
+[data-theme='dark'] .viz-m.real { fill: #00a888; background: #00a888; }

@@ -86,6 +86,11 @@ export class TripLog {
 
   /** Segundos seguidos casi parado (semáforo, atasco… o una parada larga). */
   private still = 0;
+  /** paradas largas (más de 2 minutos) y su duración total, que no cuentan para aprender */
+  longStops = 0;
+  longStopS = 0;
+  /** metros recorridos sobre la ruta */
+  meters = 0;
 
   sample(d: number, t: number, onRoute = true) {
     const p = this.last;
@@ -110,7 +115,12 @@ export class TripLog {
     }
     // Semáforos y atascos de hasta 2 minutos cuentan; paradas más largas (repostar, comer) no
     const wait = this.still <= 120 ? this.still : 0;
+    if (this.still > 120) {
+      this.longStops++;
+      this.longStopS += this.still;
+    }
     this.still = 0;
+    this.meters += dd;
     this.last = { d, t };
     const pred = timeAt(this.route, d) - timeAt(this.route, p.d);
     if (pred <= 0) return;
@@ -122,6 +132,78 @@ export class TripLog {
     c.legal += dd / (road.limit / 3.6);
     this.moving += dt + wait;
   }
+}
+
+/** Lo observado en el viaje por tipo de vía (todas las franjas juntas): segundos previstos y reales. */
+export function tripByKind(trip: TripLog): Partial<Record<RoadKind, { pred: number; real: number; legal: number }>> {
+  const out: Partial<Record<RoadKind, { pred: number; real: number; legal: number }>> = {};
+  for (const [k, c] of Object.entries(trip.cells)) {
+    const kind = k.split('|')[1] as RoadKind, o = (out[kind] ??= { pred: 0, real: 0, legal: 0 });
+    o.pred += c.pred;
+    o.real += c.real;
+    o.legal += c.legal;
+  }
+  return out;
+}
+
+/** Peso (en segundos previstos) de lo aprendido frente a lo que se ve en el viaje en curso. */
+export const PRIOR_S = 900;
+
+/**
+ * Llegada dinámica: lo que falta, tramo a tramo, con un factor que mezcla lo aprendido (o 1, lo del
+ * servidor) con cómo va este viaje en ese tipo de vía. Cuanto más se ha conducido en un tipo de vía,
+ * más pesa el viaje actual; sin datos del viaje, queda lo de `remaining`. Nunca por debajo del
+ * límite legal ni por encima del doble.
+ */
+export function dynamicRemaining(r: Route, d: number, m: EtaModel, hour: number, trip: TripLog | null): { secs: number; base: number; learned: boolean; live: boolean } {
+  const base = timeAt(r, r.line.length) - timeAt(r, d);
+  const now = trip ? tripByKind(trip) : {};
+  const L = r.line, band = bandOf(hour);
+  let secs = 0, used = false, live = false;
+  for (let i = Math.max(0, L.indexAt(d)); i < L.coords.length - 1; i++) {
+    const a = Math.max(d, L.cum[i]), b = L.cum[i + 1];
+    if (b <= a) continue;
+    const pred = timeAt(r, b) - timeAt(r, a);
+    const road = roadAt(r, (a + b) / 2), prior = factor(m, cellKey(r.mode, road.kind, band));
+    const t = now[road.kind];
+    let f = prior ?? 1;
+    if (t && t.pred >= 120) {
+      const fTrip = t.real / t.pred, min = Math.max(0.6, t.legal / t.pred);
+      f = Math.min(2, Math.max(min, (f * PRIOR_S + fTrip * t.pred) / (PRIOR_S + t.pred)));
+      live = true;
+    }
+    if (prior !== null) used = true;
+    secs += pred * f;
+  }
+  return { secs: used || live ? secs : base, base, learned: used, live };
+}
+
+/** Un viaje terminado, para el historial (sin lugares ni coordenadas). */
+export interface TripRecord {
+  /** cuándo empezó */
+  t: number;
+  mode: Mode;
+  km: number;
+  /** segundos: previsión del servidor, previsión personal al salir y lo que se tardó en marcha */
+  base: number;
+  learned: number;
+  real: number;
+  /** ¿había datos personales al salir? Si no, `learned` es igual a `base` */
+  personal: boolean;
+  longStops: number;
+  longStopS: number;
+}
+
+/**
+ * Error medio relativo en los viajes del historial: del servidor y de la previsión personal,
+ * calculada al salir (antes de aprender del propio viaje: es una evaluación con datos que el modelo
+ * aún no había visto). Solo cuentan los viajes con previsión personal.
+ */
+export function accuracy(list: TripRecord[]): { n: number; base: number; learned: number } {
+  const l = list.filter((x) => x.personal && x.real > 0);
+  if (!l.length) return { n: 0, base: 0, learned: 0 };
+  const e = (k: 'base' | 'learned') => l.reduce((s, x) => s + Math.abs(x[k] - x.real) / x.real, 0) / l.length;
+  return { n: l.length, base: e('base'), learned: e('learned') };
 }
 
 /** Mezcla un viaje en el modelo. Los viajes largos pesan más; nada baja del límite legal. */

@@ -120,7 +120,7 @@ export function NavView() {
         <div class="bar">
           <button type="button" class="bar-x" aria-label="Terminar la navegación" onClick={endTrip}><Icon n="x" s={26} /></button>
           <button type="button" class="bar-eta" aria-label="Más opciones del viaje" onClick={() => (sheet.value = { id: 'navmenu' })}>
-            <b>{fmtClock(s.eta)}{s.learned && <i class="learned" title="Corregida con lo aprendido de tus viajes" aria-label="según tus viajes"><Icon n="sparkle" s={13} /></i>}</b>
+            <b>{fmtClock(s.eta)}{s.learned && <i class="learned" title="Ajustada a cómo conduces: tus viajes anteriores y este" aria-label="según tus viajes"><Icon n="sparkle" s={13} /></i>}</b>
             <span>{fmtDur(s.left)}</span>
             <span>{fmtDist(s.remaining)}</span>
             <Icon n="caret-up" s={20} />

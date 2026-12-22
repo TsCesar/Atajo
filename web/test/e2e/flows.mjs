@@ -371,6 +371,20 @@ await test('filtros de búsqueda: precio máximo y abierto ahora; lo que no se s
   const rows = await p.locator('.sheet .row').allInnerTexts(); assert.ok(rows.length >= open24 && rows.slice(0, open24).every((r) => /Abierto/.test(r)), rows.join(' | '));
   return p;
 });
+await test('llegada según tus viajes: gráficos por vía y hora, viaje a viaje y borrar uno', async () => {
+  const cells = { 'car|urbana|mediodia': { f: 1.18, min: 0.7, obs: 3000 }, 'car|autovia|mediodia': { f: 0.95, min: 0.8, obs: 5000 }, 'car|carretera|tarde': { f: 1.05, min: 0.75, obs: 200 } };
+  const t0 = new Date('2026-12-20T10:00:00+01:00').getTime(), trip = (i, base, learned, real, personal) => ({ t: t0 + i * 3600e3, mode: 'car', km: 12.5, base, learned, real, personal, longStops: i === 4 ? 1 : 0, longStopS: i === 4 ? 900 : 0 });
+  const p = await open({ store: { ajustes: { theme: 'light', etaLearn: true }, 'eta-modelo': { v: 1, cells, trips: 5, err: { base: 0, learned: 0, n: 0 } }, 'eta-viajes': [trip(0, 1200, 1200, 1500, false), trip(1, 1200, 1200, 1400, false), trip(2, 1200, 1200, 1380, false), trip(3, 1200, 1390, 1420, true), trip(4, 1000, 1150, 1180, true)] } });
+  await p.click('[aria-label=Ajustes]'); await p.click('.row >> text=Privacidad y datos'); await p.click('text=Cómo aciertan las llegadas'); await p.waitForSelector('.viz svg');
+  const t = await p.innerText('.page');
+  assert.match(t, /En 2 viajes con previsión personal, el error medio fue del 2 % con tu previsión y del 15 % con la del servidor\. Con tan pocos viajes la comparación no es fiable\./, t.slice(0, 400));
+  const vals = await p.locator('.viz .viz-val').allTextContents(); assert.deepEqual(vals.slice(0, 2), ['+18 %', '−5 %'], 'ciudad y autovía');
+  assert.equal(await p.locator('.viz .viz-note').first().textContent(), 'Pocos datos', 'carretera: menos de 10 minutos observados');
+  assert.equal(await p.locator('.viz circle').count(), 5); assert.equal(await p.locator('.viz path').count(), 2, 'tu previsión solo en los viajes que la tenían');
+  assert.match(t, /1 parada larga \(15 min, no cuentan\)/);
+  await p.locator('.page .row [aria-label="Borrar este viaje"]').first().click(); await p.waitForSelector('text=Viaje borrado');
+  assert.equal((await p.evaluate(() => JSON.parse(localStorage.getItem('eta-viajes')))).length, 4); return p;
+});
 // --- Atajo Hybrid: rutas, búsqueda y descargas sin conexión -------------------------------------------
 const net = (p, on) => p.evaluate((on) => window.__atajo('net', on ? { online: true, validated: true, type: 'wifi' } : { online: false, type: 'none' }), on);
 await test('sin conexión: busca, calcula la ruta y navega con la región descargada', async () => {

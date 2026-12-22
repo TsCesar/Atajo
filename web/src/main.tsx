@@ -22,6 +22,7 @@ import { Icon, landscape, safe } from './ui/kit.tsx';
 import { About, CameraSheet, HazardSheet, LayersSheet, Licenses, Settings } from './ui/panels.tsx';
 import { Offline } from './ui/regions.tsx';
 import { GpsDiagnostics } from './ui/diagnostics.tsx';
+import { EtaStats } from './ui/etastats.tsx';
 import './state/downloads.ts';
 import { PlaceSheet, Results } from './ui/place.tsx';
 import { Planner } from './ui/plan.tsx';
@@ -86,6 +87,7 @@ function App() {
       {s.id === 'privacy' && <Privacy />}
       {s.id === 'usage' && <UsagePage />}
       {s.id === 'gpsdiag' && <GpsDiagnostics />}
+      {s.id === 'etastats' && <EtaStats />}
       {s.id === 'categories' && <AllCategories />}
       {o?.id === 'layers' && <LayersSheet />}
       {o?.id === 'report' && <ReportSheet />}

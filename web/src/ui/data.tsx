@@ -1,9 +1,10 @@
+import { enabled } from '../state/features.ts';
 import { useSignal } from '@preact/signals';
 import { CATEGORIES, groupOf } from '../api/overpass.ts';
 import { serviceName } from '../api/health.ts';
 import { usage } from '../api/http.ts';
 import { host, on } from '../native/bridge.ts';
-import { openCategory, say } from '../state/app.ts';
+import { openCategory, push, say } from '../state/app.ts';
 import { etaModel, forgetEta } from '../state/eta.ts';
 import { save, saved, set, settings } from '../state/settings.ts';
 import { forgetStops, stopsMemory } from '../state/smartstops.ts';
@@ -92,6 +93,7 @@ export function Privacy() {
       <p>Todo lo tuyo (favoritos, historial, ajustes y lo aprendido) se guarda solo en este teléfono. Atajo no tiene cuentas ni servidor propio obligatorio.</p>
       <h3 class="sec">Lo que aprende Atajo</h3>
       <Toggle on={st.etaLearn} label="Llegada estimada según mis viajes" sub={etaModel.value.trips ? `${etaModel.value.trips} viajes aprendidos` : 'Compara lo previsto con lo que tardas de verdad'} onChange={(v) => set({ etaLearn: v })} />
+      {enabled('trip-stats') && <Row lead={<Icon n="chart-line" s={20} />} title="Cómo aciertan las llegadas" sub="Por tipo de vía y hora, viaje a viaje" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'etastats' })} />}
       <Toggle on={st.stopsLearn} label="Paradas según lo que acepto o descarto" onChange={(v) => set({ stopsLearn: v })} />
       <Btn n="trash" label={sure.value === 'learn' ? 'Toca otra vez para borrar' : 'Borrar lo aprendido'} kind={sure.value === 'learn' ? 'danger' : 'soft'} onClick={() => confirm('learn', () => { forgetEta(); forgetStops(); }, 'Aprendizaje borrado')} />
       <h3 class="sec">Tus sitios</h3>
