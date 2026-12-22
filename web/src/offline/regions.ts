@@ -5,6 +5,7 @@
  * `regiones/<id>/<fichero>` (MainActivity los sirve, descomprimiendo los .gz). Solo se mantiene
  * cargada en memoria una región a la vez.
  */
+import { enabled } from '../state/features.ts';
 import { signal } from '@preact/signals';
 import { setOfflineRouting, type RouteRequest } from '../api/routing.ts';
 import { setOfflineSearch } from '../api/search.ts';
@@ -132,8 +133,11 @@ export async function offlineNearby(cats: string[], p: P, radius: number): Promi
   return poisNear(await indexFor(reg.id), cats, p, radius, reg.id);
 }
 
-setOfflineRouting(offlineRoute);
-setOfflineSearch({ search: offlineSearch, reverse: offlineReverse });
+// Interruptor de la función (registro de funciones): sin él, la app se comporta como sin regiones
+if (enabled('offline-routing')) {
+  setOfflineRouting(offlineRoute);
+  setOfflineSearch({ search: offlineSearch, reverse: offlineReverse });
+}
 on('regions', () => {
   unload();
   void refreshRegions();

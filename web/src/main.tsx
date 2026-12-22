@@ -1,3 +1,4 @@
+import { MyPlan } from './ui/myplan.tsx';
 import './styles/app.css';
 import { effect } from '@preact/signals';
 import { render } from 'preact';
@@ -31,6 +32,8 @@ import { ItineraryPage, SightPage, SightsPage } from './ui/sights.tsx';
 import { AllCategories, Privacy, UsagePage } from './ui/data.tsx';
 import { parseLink, type LinkAction, type Target } from './api/links.ts';
 import { conn } from './state/net.ts';
+import { refreshFlags } from './state/features.ts';
+import { getJson } from './api/http.ts';
 import './state/eta.ts';
 import './offline/regions.ts';
 import './state/smartstops.ts';
@@ -88,6 +91,7 @@ function App() {
       {s.id === 'usage' && <UsagePage />}
       {s.id === 'gpsdiag' && <GpsDiagnostics />}
       {s.id === 'etastats' && <EtaStats />}
+      {s.id === 'myplan' && <MyPlan />}
       {s.id === 'categories' && <AllCategories />}
       {o?.id === 'layers' && <LayersSheet />}
       {o?.id === 'report' && <ReportSheet />}
@@ -284,4 +288,6 @@ if (gl !== 'ok') {
     host.ready();
   } else if (__DEV__) requestLocation();
   setInterval(() => !session.value && view.map && document.visibilityState === 'visible' && loadAround(), 60e3);
+  // Ajustes remotos de funciones: como mucho una vez al día, en segundo plano, para el próximo arranque
+  setTimeout(() => void refreshFlags((u) => getJson(u, { timeout: 8000 })), 15000);
 }

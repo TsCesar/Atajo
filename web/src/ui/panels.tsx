@@ -1,3 +1,4 @@
+import { enabled } from '../state/features.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { FUELS } from '../api/fuel.ts';
@@ -154,7 +155,7 @@ export function Settings() {
       <Choice label="Tema" value={s.theme} options={[{ v: 'auto', label: 'Automático', n: 'clock' }, { v: 'light', label: 'Día', n: 'sun' }, { v: 'dark', label: 'Noche', n: 'moon' }]} onChange={(v) => set({ theme: v as 'auto' })} />
       <Choice label="Tamaño del texto" value={s.textScale} options={[{ v: 1, label: 'Normal' }, { v: 1.15, label: 'Grande' }, { v: 1.3, label: 'Muy grande' }]} onChange={(v) => set({ textScale: v })} />
       <Toggle on={s.contrast} label="Contraste alto" sub="Textos y bordes más marcados, para ver mejor al sol" onChange={(v) => set({ contrast: v })} />
-      <Graphics />
+      {enabled('graphics-profiles') && <Graphics />}
 
       <h3 class="sec">Recomendaciones inteligentes</h3>
       <StopsFrequency value={s.stopsFreq} onChange={(v) => set({ stopsFreq: v })} />
@@ -193,6 +194,7 @@ export function Settings() {
         <span>Servidor de avisos, para compartirlos con otros conductores</span>
         <div class="inline"><input ref={srv} type="url" autocomplete="off" spellcheck={false} defaultValue={s.server} placeholder="https://avisos.tudominio.com" /><Btn label="Guardar" onClick={() => srv.current!.form!.requestSubmit()} /></div>
       </form>
+      <Row title="Tu plan" sub="Todo incluido durante el lanzamiento, sin cobros" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'myplan' })} />
       <Row title="De dónde salen los datos" sub="Mapas, rutas, radares y precios" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'about' })} />
     </Page>
   );

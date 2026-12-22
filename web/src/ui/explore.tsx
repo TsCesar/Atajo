@@ -1,3 +1,4 @@
+import { enabled } from '../state/features.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { CATEGORIES } from '../api/overpass.ts';
@@ -59,7 +60,7 @@ export function Explore() {
             Más
           </button>
         </div>
-        <Row lead={<i class="dot"><Icon n="binoculars" s={20} /></i>} title="Qué ver cerca" sub="Monumentos, museos, miradores y naturaleza" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'sights' })} />
+        {enabled('explore') && <Row lead={<i class="dot"><Icon n="binoculars" s={20} /></i>} title="Qué ver cerca" sub="Monumentos, museos, miradores y naturaleza" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'sights' })} />}
         {s.parked && (
           <Row
             lead={<i class="dot blue"><PlaceIcon n="parking" /></i>}
@@ -74,7 +75,7 @@ export function Explore() {
           <Row key={p.id} lead={<i class="dot"><Icon n="clock-counter-clockwise" s={18} /></i>} title={p.name} sub={p.address || p.kind} end={ago(p)} onClick={() => openPlace(p)} />
         ))}
         {!s.recents.length && <p class="hint">Aquí aparecerán los sitios a los que vayas. También puedes mantener el dedo sobre el mapa para elegir un punto exacto.</p>}
-        <Row lead={<i class="dot"><Icon n="download-simple" s={18} /></i>} title="Mapas sin conexión" sub="Descarga una zona antes de viajar" onClick={() => push({ id: 'offline' })} />
+        {enabled('offline-maps') && <Row lead={<i class="dot"><Icon n="download-simple" s={18} /></i>} title="Mapas sin conexión" sub="Descarga una zona antes de viajar" onClick={() => push({ id: 'offline' })} />}
       </Sheet>
     </>
   );

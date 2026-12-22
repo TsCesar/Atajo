@@ -46,7 +46,7 @@ export async function world(ctx, o = {}) {
   await on('https://valhalla1.openstreetmap.de/locate**', (r, u) => { const q = JSON.parse(u.searchParams.get('json')).locations[0], e = nearEdge([q.lon, q.lat]); return json(r, [{ edges: e ? [{ distance: 5, heading: q.heading, edge_info: { names: [e.w.ref, e.w.name].filter(Boolean), speed_limit: e.ms || 0 } }] : [] }]); });
   await on('https://routing.openstreetmap.de/**', (r) => r.abort());
   await on('https://github.com/TsCesar/Atajo/releases/download/**', (r) => r.fulfill({ status: 404, body: 'Not Found' }));
-  await on('https://raw.githubusercontent.com/TsCesar/Atajo/**', (r) => json(r, { v: 1, regions: catalogEntry ? [catalogEntry] : [] }));
+  await on('https://raw.githubusercontent.com/TsCesar/Atajo/**', (r, u) => (u.pathname.endsWith('/flags.json') ? json(r, o.flags ?? { v: 1, features: {} }) : json(r, { v: 1, regions: catalogEntry ? [catalogEntry] : [] })));
   await on('https://photon.komoot.io/**', (r, u) => {
     if (u.pathname.startsWith('/reverse')) return r.abort();
     const q = plain(u.searchParams.get('q')), w = q.split(/\s+/).filter((x) => x.length > 1), at = [+u.searchParams.get('lon') || -3.7, +u.searchParams.get('lat') || 40.4], ok = (n) => w.every((x) => plain(n).includes(x));

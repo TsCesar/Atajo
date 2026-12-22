@@ -1,0 +1,5 @@
+{
+  "v": 1,
+  "nota": "Ajustes remotos de funciones de Atajo (kill switch y despliegue gradual). Solo pueden apagar una función o cambiar su porcentaje de despliegue; nunca activan cobros ni cambian de plan. La app los aplica en el arranque siguiente a descargarlos.",
+  "features": {}
+}

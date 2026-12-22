@@ -43,12 +43,84 @@ export const LIMITS: Record<string, Record<Tier, number>> = {
 /** Mientras sea true, todo lo de pago está incluido para todos. Cambiarlo exige autorización expresa. */
 export const LAUNCH_FREE = true;
 
-/** Derechos de pago comprados (vacío: no hay sistema de cobro). Se guardarían con caducidad y gracia. */
+/** Derechos de pago comprados (vacío: no hay sistema de cobro). Se guardan con caducidad y gracia. */
 export interface Entitlements {
   tiers: Tier[];
   /** hasta cuándo vale sin volver a comprobar (ms) */
   until: number;
 }
+
+/** Días de gracia tras caducar sin poder comprobar (sin conexión): nadie pierde una función de viaje. */
+export const GRACE_DAYS = 7;
+
+type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null;
+const LS: Store = typeof localStorage !== 'undefined' ? localStorage : null;
+
+/** Derechos guardados en el teléfono (hoy siempre vacío: no hay cobros). */
+export function storedEntitlements(store: Store = LS): Entitlements | null {
+  try {
+    const e = JSON.parse(store?.getItem('derechos') ?? 'null');
+    if (!e || !Array.isArray(e.tiers) || typeof e.until !== 'number') return null;
+    const tiers = e.tiers.filter((t: unknown): t is Tier => t === 'premium' || t === 'business');
+    return tiers.length ? { tiers, until: e.until + GRACE_DAYS * 86400e3 } : null;
+  } catch {
+    return null;
+  }
+}
+export function saveEntitlements(e: Entitlements | null, store: Store = LS) {
+  try {
+    if (e) store?.setItem('derechos', JSON.stringify(e));
+    else store?.removeItem('derechos');
+  } catch { /* sin espacio */ }
+}
+
+/**
+ * Ajustes remotos de funciones (kill switch y despliegue gradual), leídos de un JSON público del
+ * repositorio y guardados para la próxima vez. Solo pueden apagar una función o cambiar su
+ * porcentaje de despliegue: nunca cambiar de plan ni activar cobros. Lo desconocido se ignora.
+ */
+export interface FlagOverride { on?: boolean; rollout?: number }
+export function validFlags(j: unknown, known: Feature[] = FEATURES): Record<string, FlagOverride> {
+  const out: Record<string, FlagOverride> = {};
+  const f = (j as { v?: number; features?: Record<string, unknown> } | null)?.features;
+  if (!f || typeof f !== 'object' || (j as { v?: number }).v !== 1) return out;
+  for (const [id, raw] of Object.entries(f)) {
+    if (!known.some((x) => x.id === id) || !raw || typeof raw !== 'object') continue;
+    const r = raw as Record<string, unknown>, o: FlagOverride = {};
+    if (typeof r.on === 'boolean') o.on = r.on;
+    if (typeof r.rollout === 'number' && Number.isFinite(r.rollout)) o.rollout = Math.min(100, Math.max(0, Math.round(r.rollout)));
+    if (Object.keys(o).length) out[id] = o;
+  }
+  return out;
+}
+/** Funciones con los ajustes remotos guardados aplicados (si los hay). */
+export function featureList(store: Store = LS, base: Feature[] = FEATURES): Feature[] {
+  let o: Record<string, FlagOverride> = {};
+  try {
+    o = validFlags(JSON.parse(store?.getItem('funciones') ?? 'null'), base);
+  } catch { /* nada */ }
+  return base.map((f) => (o[f.id] ? { ...f, ...o[f.id] } : f));
+}
+export const FLAGS_URL = 'https://raw.githubusercontent.com/TsCesar/Atajo/develop/v2.0/flags.json';
+/**
+ * Descarga los ajustes remotos (como mucho una vez al día) y los guarda para el próximo arranque: así
+ * una función no cambia en mitad de un viaje. Sin conexión o con un JSON raro, se queda lo que había.
+ */
+export async function refreshFlags(fetcher: (u: string) => Promise<unknown>, store: Store = LS, now = Date.now()): Promise<boolean> {
+  try {
+    const last = +(store?.getItem('funciones-t') ?? 0);
+    if (now - last < 86400e3) return false;
+    const j = await fetcher(FLAGS_URL);
+    if (!Object.keys(validFlags(j)).length && (j as { v?: number } | null)?.v !== 1) return false;
+    store?.setItem('funciones', JSON.stringify(j));
+    store?.setItem('funciones-t', String(now));
+    return true;
+  } catch {
+    return false;
+  }
+}
+/** Las funciones de este arranque (con los ajustes remotos de la vez anterior). */
+const SESSION_FEATURES = featureList();
 
 /** Cubo estable 0-99 de este teléfono para despliegues graduales (aleatorio, no identifica a nadie). */
 export function bucket(store: Pick<Storage, 'getItem' | 'setItem'> | null = typeof localStorage !== 'undefined' ? localStorage : null): number {
@@ -66,7 +138,7 @@ export function bucket(store: Pick<Storage, 'getItem' | 'setItem'> | null = type
 /** Plan efectivo: durante el lanzamiento, todo incluido. */
 export function tierOf(o: { launchFree?: boolean; ent?: Entitlements | null; now?: number } = {}): Tier | 'launch' {
   if (o.launchFree ?? LAUNCH_FREE) return 'launch';
-  const e = o.ent;
+  const e = o.ent === undefined ? storedEntitlements() : o.ent;
   if (!e || (o.now ?? Date.now()) > e.until) return 'free';
   return e.tiers.includes('business') ? 'business' : e.tiers.includes('premium') ? 'premium' : 'free';
 }
@@ -83,11 +155,11 @@ export function limit(id: string, o: { launchFree?: boolean; ent?: Entitlements 
  * para que nadie se quede sin una función en mitad de un viaje por una comprobación de licencia.
  */
 export function enabled(id: string, o: { launchFree?: boolean; ent?: Entitlements | null; now?: number; bucket?: number; features?: Feature[] } = {}): boolean {
-  const f = (o.features ?? FEATURES).find((x) => x.id === id);
+  const f = (o.features ?? SESSION_FEATURES).find((x) => x.id === id);
   if (!f || !f.on) return false;
   if ((o.bucket ?? bucket()) >= f.rollout) return false;
   if (f.tier === 'free' || (o.launchFree ?? LAUNCH_FREE)) return true;
-  const e = o.ent;
+  const e = o.ent === undefined ? storedEntitlements() : o.ent;
   if (!e || (o.now ?? Date.now()) > e.until) return false;
   return f.tier === 'premium' ? e.tiers.includes('premium') || e.tiers.includes('business') : e.tiers.includes('business');
 }

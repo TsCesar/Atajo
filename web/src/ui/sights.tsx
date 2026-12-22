@@ -135,7 +135,7 @@ export function SightPage({ s }: { s: Sight }) {
         <Btn n={isPicked(s) ? 'check' : 'plus'} label={isPicked(s) ? 'En tu selección' : 'Elegir para el itinerario'} onClick={() => togglePick(s)} />
         <Btn n="star" label={isFav(p) ? 'Quitar de favoritos' : 'Guardar'} onClick={() => toggleFav(p)} />
       </div>
-      {s.summary && (
+      {s.summary && enabled('explore-voice') && (
         <div class="guide" role="group" aria-label="Guía por voz">
           {!g && <Btn n="speaker-high" label="Escuchar" onClick={() => play(s.id, text)} />}
           {g && g.playing && <Btn n="pause" label="Pausa" onClick={pauseGuide} />}

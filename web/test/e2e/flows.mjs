@@ -407,6 +407,15 @@ await test('qué ver: motivos, elegir sitios, ordenarlos y guardar la guía para
   await p.waitForSelector('text=/Sin conexión: guía guardada el/'); assert.ok(await p.locator('.sight-card').count() >= 3);
   await p.click('.sight-card >> nth=0'); await p.waitForSelector('text=Cómo llegar'); return p;
 });
+await test('tu plan: todo incluido y sin precios; un ajuste remoto apaga una función en el arranque siguiente', async () => {
+  const p = await open({ store: { ajustes: { theme: 'light' }, funciones: { v: 1, features: { explore: { on: false } } } } });
+  await p.click('.sheet .grab'); await p.waitForTimeout(300);
+  assert.equal(await p.locator('text=Qué ver cerca').count(), 0, 'la función apagada no aparece');
+  await p.click('[aria-label=Ajustes]'); await p.click('text=Tu plan'); await p.waitForSelector('text=Durante el lanzamiento, Atajo es gratis y completo');
+  const t = await p.innerText('.page'); assert.doesNotMatch(t, /€|\/mes|suscrib/i, 'ningún precio ni suscripción');
+  assert.match(t, /Qué ver cerca\s+Desactivada temporalmente/); assert.match(t, /No hay compras: esta versión no tiene ningún sistema de cobro/);
+  return p;
+});
 // --- Atajo Hybrid: rutas, búsqueda y descargas sin conexión -------------------------------------------
 
 await test('sin conexión: busca, calcula la ruta y navega con la región descargada', async () => {
