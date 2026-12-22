@@ -7,7 +7,7 @@ public class ContextWrapper extends Context {
     public String getString(int id) { return text(id); } public CharSequence getText(int id) { return text(id); }
     public Context getApplicationContext() { return APP; }
     public Object getSystemService(String n) { Object o = Sys.services.get(n); if (o == null) throw new RuntimeException("servicio " + n + " sin simular"); return o; }
-    public PackageManager getPackageManager() { return PM; } public String getPackageName() { return "app.atajo"; } public Resources getResources() { return RES; } public AssetManager getAssets() { return ASSETS; }
+    private static final ContentResolver CR = new ContentResolver(); public ContentResolver getContentResolver() { return CR; } public PackageManager getPackageManager() { return PM; } public String getPackageName() { return "app.atajo"; } public Resources getResources() { return RES; } public AssetManager getAssets() { return ASSETS; }
     public ApplicationInfo getApplicationInfo() { return new ApplicationInfo(); } public Resources.Theme getTheme() { return null; }
     public int checkSelfPermission(String p) { return Sys.granted.contains(p) ? 0 : -1; }
     public java.util.concurrent.Executor getMainExecutor() { if (Build.VERSION.SDK_INT < 28) throw new NoSuchMethodError(); return r -> Sys.MAIN.execute(Sys.safe(r)); }

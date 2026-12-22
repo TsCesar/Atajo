@@ -9,7 +9,7 @@ import { CATEGORIES } from './api/overpass.ts';
 import { parseCoords, reverse, search } from './api/search.ts';
 import type { Place } from './types.ts';
 import { request } from './api/http.ts';
-import { compass, locStatus, requestLocation, useCompass } from './state/location.ts';
+import { batteryFree, compass, locStatus, precise, requestLocation, useCompass } from './state/location.ts';
 import { addStop, arrived, free, prompt, session, stop } from './state/nav.ts';
 import { loadReports } from './state/reports.ts';
 import { saved, settings } from './state/settings.ts';
@@ -133,8 +133,24 @@ async function openLink(raw: string) {
 }
 on('link', openLink);
 
-if (typeof WebGL2RenderingContext === 'undefined') {
-  document.body.innerHTML = '<p class="fatal">Tu móvil tiene una versión antigua de Android System WebView. Actualízala en Play Store y vuelve a abrir Atajo.</p>';
+/** El mapa necesita WebGL 2. Algunas tablets y radios de coche baratas tienen gráficos que no lo admiten. */
+function webgl(): 'ok' | 'old' | 'gpu' {
+  if (typeof WebGL2RenderingContext === 'undefined') return 'old';
+  try {
+    const c = document.createElement('canvas').getContext('webgl2');
+    if (!c) return 'gpu';
+    c.getExtension('WEBGL_lose_context')?.loseContext();
+    return 'ok';
+  } catch {
+    return 'gpu';
+  }
+}
+const gl = webgl();
+if (gl !== 'ok') {
+  document.body.innerHTML =
+    gl === 'old'
+      ? '<p class="fatal">Tu móvil tiene una versión antigua de Android System WebView. Actualízala en Play Store y vuelve a abrir Atajo.</p>'
+      : '<p class="fatal">Este equipo no puede dibujar el mapa: su procesador gráfico no admite WebGL 2. Actualiza Android System WebView en Play Store; si ya está al día, el equipo no es compatible con Atajo.</p>';
 } else {
   render(<App />, document.getElementById('app')!);
   loadReports();
@@ -143,6 +159,8 @@ if (typeof WebGL2RenderingContext === 'undefined') {
       const i = JSON.parse(host.info());
       if (i.insets) insets(i.insets);
       if (i.granted) locStatus.value = 'searching'; // la parte nativa empieza a enviar posiciones con ready()
+      if (i.fine === false) precise.value = false;
+      if (i.battery === false) batteryFree.value = false;
       if (settings.value.voiceName || settings.value.voiceRate !== 1) host.setVoice(settings.value.voiceName, settings.value.voiceRate);
     } catch (e) {
       console.error(e);

@@ -3,7 +3,7 @@ import java.io.*; import java.lang.reflect.*; import java.net.*; import java.nio
 import android.app.*; import android.content.*; import android.os.*; import android.webkit.*; import android.location.*; import android.net.Uri; import android.view.*; import org.json.*;
 /** Arranca la app de verdad (las clases compiladas para el APK) sobre un Android simulado y la conecta a Chrome. */
 public class Harness {
-    static Activity act; static LocationManager lm = new LocationManager(); static android.hardware.SensorManager sm = new android.hardware.SensorManager();
+    static Activity act; static LocationManager lm = new LocationManager(); static android.hardware.SensorManager sm = new android.hardware.SensorManager(); static android.net.ConnectivityManager net = new android.net.ConnectivityManager();
     static final ExecutorService BRIDGE = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "JavaBridge"); t.setDaemon(true); return t; });
     static Object arg(Class<?> t, Object v, String where) {
         if (t == String.class) { if (v == JSONObject.NULL || v instanceof String) return v == JSONObject.NULL ? null : v; throw new IllegalArgumentException(where + ": esperaba texto y llega " + v); }
@@ -43,8 +43,16 @@ public class Harness {
             case "end": Sys.onMain(() -> { PendingIntent pi = NotificationManager.last.actions.get("Terminar"); pi.c.startService(pi.i); return null; }); break;
             case "kill": Sys.onMain(() -> { android.webkit.WebView w = android.webkit.WebView.live; w.client.onRenderProcessGone(w, null); return null; }); break;
             case "mode": android.media.AudioManager.mode = Integer.parseInt(p.get("m")); break;
+            case "lastknown": { Location l = new Location(p.getOrDefault("p", "network")); l.la = Double.parseDouble(p.get("lat")); l.ln = Double.parseDouble(p.get("lng")); l.ac = 30; l.t = System.nanoTime() - Long.parseLong(p.get("age")) * 1000000000L; lm.last.put(l.p, l); break; }
+            case "gnss": lm.satellites(Integer.parseInt(p.get("n")), Integer.parseInt(p.get("used"))); break;
+            case "accel": { final double sd = Double.parseDouble(p.get("sd")); final int n = Integer.parseInt(p.getOrDefault("n", "96")); final Random rnd = new Random(7);
+                Sys.onMain(() -> { android.hardware.SensorEventListener l = sm.on.get(android.hardware.Sensor.TYPE_ACCELEROMETER); if (l == null) return null; for (int i = 0; i < n; i++) l.onSensorChanged(new android.hardware.SensorEvent(android.hardware.Sensor.TYPE_ACCELEROMETER, 0f, 0f, (float) (9.81 + rnd.nextGaussian() * sd))); return null; }); break; }
+            case "net": net.change(!"0".equals(p.get("on")), !"0".equals(p.getOrDefault("wifi", "1")), "1".equals(p.get("metered"))); break;
+            case "battery": android.os.PowerManager.ignoring = "1".equals(p.get("free")); break;
+            case "doc": { final Intent i = new Intent(); if (p.containsKey("name")) i.setData(Uri.parse("content://prueba/" + p.get("name"))); final int code = act.speechCode; Sys.onMain(() -> { act.doResult(code, p.containsKey("name") ? -1 : 0, i); return null; }); break; }
         }
         JSONObject o = new JSONObject(); JSONArray l = new JSONArray(), c = new JSONArray(); synchronized (Sys.log) { for (String s : Sys.log) l.put(s); if (p.containsKey("clear")) Sys.log.clear(); } synchronized (Sys.crashes) { for (String s : Sys.crashes) c.put(s); }
+        o.put("accel", sm.on.containsKey(android.hardware.Sensor.TYPE_ACCELEROMETER)).put("gnssCb", lm.gnss != null);
         o.put("log", l).put("crashes", c).put("notification", Sys.notification).put("wake", Sys.wake).put("ducked", android.media.AudioManager.ducked).put("requested", Sys.requested).put("subs", lm.subs.toString()).put("services", Service.live.size()).put("onLock", act != null && act.onLock).put("compass", sm.l != null).put("paused", android.webkit.WebView.live != null && android.webkit.WebView.live.paused);
         return o.toString();
     }
@@ -52,7 +60,7 @@ public class Harness {
         final int proxy = Integer.parseInt(a[1]);
         URL.setURLStreamHandlerFactory(pr -> !pr.equals("https") ? null : new URLStreamHandler() { protected URLConnection openConnection(URL u) throws IOException { return new URL("http://127.0.0.1:" + proxy + "/" + u.getHost() + u.getFile()).openConnection(); } });
         for (String s : new String[]{"INTERNET", "ACCESS_NETWORK_STATE", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_LOCATION", "WAKE_LOCK", "VIBRATE"}) Sys.granted.add("android.permission." + s);
-        Sys.services.put("location", lm); Sys.services.put("sensor", sm); Sys.services.put("audio", new android.media.AudioManager()); Sys.services.put("notification", new NotificationManager()); Sys.services.put("power", new PowerManager()); Sys.services.put("vibrator", new Vibrator());
+        Sys.services.put("location", lm); Sys.services.put("sensor", sm); Sys.services.put("audio", new android.media.AudioManager()); Sys.services.put("notification", new NotificationManager()); Sys.services.put("power", new PowerManager()); Sys.services.put("vibrator", new Vibrator()); Sys.services.put("connectivity", net);
         Sys.ttsInstalled = System.getProperty("notts") == null;
         HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", Integer.parseInt(a[0])), 0); s.setExecutor(Executors.newCachedThreadPool(r -> { Thread t = new Thread(r, "red-webview"); t.setDaemon(true); return t; }));
         s.createContext("/__sys/", x -> { try { reply(x, 200, "application/json", sys(x.getRequestURI().getPath().substring(7), q(x.getRequestURI())).getBytes(StandardCharsets.UTF_8)); } catch (Throwable t) { t.printStackTrace(); reply(x, 500, "text/plain", String.valueOf(t).getBytes()); } });

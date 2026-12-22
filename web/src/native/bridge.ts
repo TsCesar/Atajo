@@ -26,6 +26,12 @@ export interface NativeHost {
   dictate(prompt: string): void;
   vibrate(ms: number): void;
   background(): void;
+  /** abre ajustes del sistema: 'battery' | 'location' | 'tts' | 'app' (2.0) */
+  settings?(which: string): void;
+  /** guarda texto en un fichero que elige el usuario (2.0); responde con el evento 'saved' */
+  saveFile?(name: string, mime: string, text: string): void;
+  /** abre un fichero que elige el usuario (2.0); responde con el evento 'opened' */
+  openFile?(): void;
 }
 
 type Win = { AtajoNative?: NativeHost; __atajo?: (ev: string, data: unknown) => void };

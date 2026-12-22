@@ -59,7 +59,7 @@ public class MainActivity extends Activity {
     static final String TAG = "Atajo";
     /** Dominio reservado por Android para servir ficheros de la app: nunca sale a internet. */
     static final String HOST = "appassets.androidplatform.net";
-    private static final int RC_LOCATION = 1, RC_NOTIFY = 2, RC_SPEECH = 3;
+    private static final int RC_LOCATION = 1, RC_NOTIFY = 2, RC_SPEECH = 3, RC_SAVE = 4, RC_OPEN = 5;
 
     /** La actividad viva, para que el servicio y el GPS puedan hablar con la página. */
     private static MainActivity current;
@@ -69,6 +69,9 @@ public class MainActivity extends Activity {
     private Locator locator;
     private Voice voice;
     private Http http;
+    private NetWatch net;
+    /** Texto pendiente de guardar en el fichero que el usuario está eligiendo. */
+    private String saving;
     private boolean pageReady;
     private boolean navigating;
     private boolean compassWanted;
@@ -112,6 +115,8 @@ public class MainActivity extends Activity {
         http = new Http();
         locator = new Locator(this);
         voice = new Voice(this);
+        net = new NetWatch(this);
+        net.start();
         listenInsets();
         if (!createWeb()) return;
         if (state == null) link(getIntent()); // al restaurar la app no se repite el enlace
@@ -323,6 +328,9 @@ public class MainActivity extends Activity {
         o.put("version", getPackageManagerVersion());
         o.put("sdk", Build.VERSION.SDK_INT);
         o.put("granted", locator.granted());
+        o.put("fine", locator.fine());
+        o.put("battery", locator.batteryFree());
+        o.put("net", new JSONObject(net.state()));
         o.put("insets", insets.length() > 0 ? insets : JSONObject.NULL);
         return o.toString();
     }
@@ -433,6 +441,7 @@ public class MainActivity extends Activity {
         locator.pause();
         voice.close();
         http.close();
+        net.stop();
         root.removeCallbacks(stuck);
         if (web != null) {
             root.removeView(web);
@@ -542,9 +551,93 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
+        if (code == RC_SAVE) {
+            String text = saving;
+            saving = null;
+            emit("saved", String.valueOf(result == RESULT_OK && data != null && data.getData() != null && write(data.getData(), text)));
+            return;
+        }
+        if (code == RC_OPEN) {
+            String text = result == RESULT_OK && data != null && data.getData() != null ? read(data.getData()) : null;
+            emit("opened", text == null ? "null" : JSONObject.quote(text));
+            return;
+        }
         if (code != RC_SPEECH || result != RESULT_OK || data == null) return;
         ArrayList<String> l = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
         if (l != null && !l.isEmpty()) emit("dictated", JSONObject.quote(l.get(0)));
+    }
+
+    // --- ficheros: exportar e importar favoritos y ajustes, sin pedir permisos de almacenamiento ----------
+
+    void saveFile(String name, String mime, String text) {
+        saving = text;
+        skipPip = true;
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE, name);
+        try {
+            startActivityForResult(i, RC_SAVE);
+        } catch (RuntimeException e) {
+            saving = null;
+            emit("saved", "false");
+        }
+    }
+
+    void openFile() {
+        skipPip = true;
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "application/gpx+xml", "application/octet-stream", "text/plain", "text/xml"});
+        try {
+            startActivityForResult(i, RC_OPEN);
+        } catch (RuntimeException e) {
+            emit("opened", "null");
+        }
+    }
+
+    private boolean write(Uri u, String text) {
+        if (text == null) return false;
+        try {
+            java.io.OutputStream o = getContentResolver().openOutputStream(u, "wt");
+            if (o == null) return false;
+            o.write(text.getBytes("UTF-8"));
+            o.close();
+            return true;
+        } catch (IOException e) {
+            Log.w(TAG, e);
+            return false;
+        } catch (RuntimeException e) {
+            Log.w(TAG, e);
+            return false;
+        }
+    }
+
+    private String read(Uri u) {
+        try {
+            InputStream in = getContentResolver().openInputStream(u);
+            if (in == null) return null;
+            java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            for (int n; (n = in.read(buf)) > 0; ) {
+                b.write(buf, 0, n);
+                if (b.size() > 8 * 1024 * 1024) break; // nadie exporta 8 MB de favoritos
+            }
+            in.close();
+            return b.toString("UTF-8");
+        } catch (IOException e) {
+            Log.w(TAG, e);
+            return null;
+        } catch (RuntimeException e) {
+            Log.w(TAG, e);
+            return null;
+        }
+    }
+
+    /** Pantallas de ajustes del sistema que la página puede abrir. */
+    void openSettings(String which) {
+        Intent i;
+        if ("battery".equals(which)) i = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+        else if ("location".equals(which)) i = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+        else if ("tts".equals(which)) i = new Intent("com.android.settings.TTS_SETTINGS");
+        else i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null));
+        if (!launch(i)) launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)));
     }
 
     @Override

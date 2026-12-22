@@ -13,7 +13,7 @@ import type { RouteHazard } from '../nav/hazards.ts';
 import type { Camera, FuelStation, Hazard, Mode, Place, Route } from '../types.ts';
 import { Line, dist, inBbox, padBbox, simplify, bboxOf, type LngLat } from '../util/geo.ts';
 import { view } from '../map/view.ts';
-import { fix, precise, requestLocation } from './location.ts';
+import { batteryFree, fix, openBatterySettings, precise, quality, requestLocation } from './location.ts';
 import { addRecent, save, saved, set, settings } from './settings.ts';
 import { cameraList, incidentList, loadTraffic, onRoute, radarList } from './traffic.ts';
 import { reports, syncReports } from './reports.ts';
@@ -369,6 +369,11 @@ export function go(simulate = false) {
   view.showRoutes([r], 0, planStops().slice(p.from ? 1 : 0));
   start(r, p.stops, simulate);
   if (!simulate && !precise.value) say('Con la ubicación aproximada no se puede guiar bien.', 'Usar la precisa', requestLocation, 12000);
+  else if (!simulate && !batteryFree.value && !localStorage.getItem('aviso-bateria')) {
+    // Algunos fabricantes cierran las apps en segundo plano aunque estén guiando: se avisa una vez
+    localStorage.setItem('aviso-bateria', '1');
+    say('Para que Android no corte la ruta con la pantalla apagada, quita a Atajo el ahorro de batería.', 'Ajustar', openBatterySettings, 14000);
+  }
 }
 
 export function drive() {
@@ -479,6 +484,7 @@ export function startMap(el: HTMLElement) {
     const f = fix.value;
     if (!f) return;
     view.fix(f);
+    view.puckQuality(quality.value);
     if (first) {
       first = false;
       if (!session.value && !free.value && screen.value.id === 'explore') view.setFollow('center');

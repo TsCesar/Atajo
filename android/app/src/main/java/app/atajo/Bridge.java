@@ -143,6 +143,21 @@ final class Bridge {
     }
 
     @JavascriptInterface
+    public void settings(final String which) {
+        ui(new Runnable() { @Override public void run() { a.openSettings(which); } });
+    }
+
+    @JavascriptInterface
+    public void saveFile(final String name, final String mime, final String text) {
+        ui(new Runnable() { @Override public void run() { a.saveFile(name, mime, text); } });
+    }
+
+    @JavascriptInterface
+    public void openFile() {
+        ui(new Runnable() { @Override public void run() { a.openFile(); } });
+    }
+
+    @JavascriptInterface
     public void background() {
         ui(new Runnable() { @Override public void run() { a.moveTaskToBack(true); } });
     }

@@ -13,6 +13,12 @@ export interface Fix {
   /** grados, o null si está parado o no se conoce */
   brg: number | null;
   t: number;
+  /** de dónde sale: fused (combinado del teléfono), gps, network (antenas y wifi), sim (simulación) */
+  src?: string;
+  /** última posición conocida guardada por el teléfono, no una medida de ahora */
+  old?: boolean;
+  /** viene de una app que finge la ubicación (opciones de desarrollador) */
+  mock?: boolean;
 }
 
 export interface Place {

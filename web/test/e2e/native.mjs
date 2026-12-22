@@ -28,7 +28,7 @@ async function phone(sdk, o = {}) {
   const c = await b.newContext({ viewport: { width: 393, height: 830 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'es-ES', timezoneId: 'Europe/Madrid' }); await world(c);
   await c.addInitScript(() => {
     window.AtajoNative = new Proxy({}, { get: (_, n) => (typeof n !== 'string' ? undefined : (...a) => { const x = new XMLHttpRequest(); x.open('POST', '/__call/' + n, false); x.send(JSON.stringify(a.map((v) => (v === undefined ? '__undefined__' : v)))); if (x.status !== 200) throw new Error(`${n}: ${x.responseText}`); return JSON.parse(x.responseText) ?? undefined; }) });
-    (async () => { for (;;) { try { const l = await (await fetch('/__js')).json(); for (const s of l) { const m = /^window\.__atajo&&__atajo\('(\w+)',([\s\S]*)\)$/.exec(s); if (!m) throw new Error('JS inesperado: ' + s); window.__atajo?.(m[1], JSON.parse(m[2])); } } catch { await new Promise((r) => setTimeout(r, 200)); } } })();
+    (async () => { for (;;) { try { const l = await (await fetch('/__js')).json(); for (const s of l) { const m = /^window\.__atajo&&__atajo\('(\w+)',([\s\S]*)\)$/.exec(s); if (!m) throw new Error('JS inesperado: ' + s); const d = JSON.parse(m[2]); (window.__ev ??= []).push([m[1], d]); window.__atajo?.(m[1], d); } } catch { await new Promise((r) => setTimeout(r, 200)); } } })();
   });
   const p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.stack.slice(0, 500)));
   return { sdk, sys, p, seen, errs, err, open: async (q) => { await sys('launch', q); await p.goto(`http://127.0.0.1:${P}/index.html`); }, async close() { j.removeAllListeners('exit'); j.kill(); proxy.close(); await c.close(); await pc.close(); } };
@@ -84,6 +84,37 @@ await test('solo ubicación aproximada: avisa y pide la precisa', (s) => [31, 35
 });
 await test('WebView anticuado o ausente: lo explica en pantalla', (s) => [24, 35].includes(s), async (x) => { await x.sys('launch'); await until(x, (s) => s.log.includes('texto en pantalla'), 'explicación'); await x.sys('stop'); await x.sys('start'); await x.sys('back'); await x.sys('destroy'); }, { props: ['-Dchrome=83'] });
 await test('sin WebView: lo explica en pantalla', (s) => s === 35, async (x) => { await x.sys('launch'); await until(x, (s) => s.log.includes('texto en pantalla'), 'explicación'); await x.sys('stop'); await x.sys('start'); await x.sys('back'); await x.sys('destroy'); }, { props: ['-Dnowebview=1'] });
+
+const events = (x, name) => x.p.evaluate((n) => (window.__ev ?? []).filter((e) => e[0] === n).map((e) => e[1]), name);
+/** Espera a que lleguen n eventos (la página los recibe con cierto retraso cuando la máquina va cargada). */
+const eventsN = async (x, name, n) => { for (let i = 0; i < 40; i++) { const e = await events(x, name); if (e.length >= n) return e; await wait(150); } return events(x, name); };
+await test('satélites y movimiento: sin señal se sabe, y parado en un túnel también', (s) => [24, 35].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box'); await x.sys('loc', { lat: A[1], lng: A[0], v: 0 });
+  let s = await until(x, (s) => s.gnssCb, 'escucha de satélites'); assert.equal(s.accel, false, 'el acelerómetro solo navegando');
+  await x.sys('gnss', { n: 14, used: 0 }); await x.sys('gnss', { n: 14, used: 9 }); for (let i = 0; i < 20 && (await events(x, 'gnss')).length < 2; i++) await wait(150); assert.deepEqual((await events(x, 'gnss')).map((g) => g.used), [0, 9], JSON.stringify((await x.sys('state')).log.slice(-8)));
+  await x.sys('intent', { data: `geo:${Z[1]},${Z[0]}` }); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card'); await p.click('text=Iniciar'); await p.waitForSelector('.sign');
+  await until(x, (s) => s.accel, 'acelerómetro en ruta'); await x.sys('accel', { sd: 0.02 }); await x.sys('accel', { sd: 0.02 }); await x.sys('accel', { sd: 0.6 });
+  assert.deepEqual((await eventsN(x, 'motion', 2)).map((m) => m.state), ['still', 'moving']);
+  await p.click('.bar-x'); s = await until(x, (s) => !s.accel, 'acelerómetro apagado al terminar');
+});
+await test('posición guardada antigua: se avisa como antigua; Android 11+ pide una nueva al momento', (s) => [24, 30, 35].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.sys('lastknown', { lat: A[1], lng: A[0], age: 600 }); await x.open(); const p = x.p;
+  await p.waitForSelector('text=Última posición conocida', { timeout: 6000 }); const l = (await events(x, 'loc'))[0]; assert.equal(l.old, true); assert.equal(l.src, 'network');
+  const s = await x.sys('state'); assert.equal(s.log.some((m) => /posición rápida/.test(m)), x.sdk >= 30);
+  await x.sys('loc', { lat: A[1], lng: A[0] }); await p.waitForSelector('text=Última posición conocida', { state: 'detached', timeout: 4000 });
+});
+await test('red, ficheros, batería y enlaces atajo://', (s) => [24, 35].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box');
+  const info = await p.evaluate(() => JSON.parse(AtajoNative.info())); assert.equal(info.battery, false); assert.deepEqual(info.net, { online: true, metered: false, validated: true, type: 'wifi' });
+  await x.sys('net', { on: 0 }); await x.sys('net', { on: 1, wifi: 0, metered: 1 }); assert.deepEqual((await eventsN(x, 'net', 2)).map((n) => [n.online, n.type, n.metered]), [[false, 'none', false], [true, 'cell', true]]);
+  await p.evaluate(() => AtajoNative.settings('battery')); await until(x, (s) => s.log.some((m) => /IGNORE_BATTERY_OPTIMIZATION_SETTINGS/.test(m)), 'ajustes de batería');
+  await p.evaluate(() => AtajoNative.saveFile('favoritos.json', 'application/json', '{"sitios":["Casa de Ana ñ €"]}')); await until(x, (s) => s.log.some((m) => /CREATE_DOCUMENT/.test(m)), 'diálogo de guardar');
+  await x.sys('doc', { name: 'favoritos.json' }); assert.deepEqual(await eventsN(x, 'saved', 1), [true]);
+  await p.evaluate(() => AtajoNative.openFile()); await until(x, (s) => s.log.some((m) => /OPEN_DOCUMENT/.test(m)), 'diálogo de abrir'); await x.sys('doc', { name: 'favoritos.json' });
+  assert.deepEqual(await eventsN(x, 'opened', 1), ['{"sitios":["Casa de Ana ñ €"]}']);
+  await p.evaluate(() => AtajoNative.openFile()); await wait(200); await x.sys('doc', {}); assert.deepEqual((await eventsN(x, 'opened', 2)).at(-1), null, 'cancelar abre nada');
+  await x.sys('intent', { data: 'atajo://navigate?lat=40.4235&lng=-3.6907&mode=car' }); await wait(300); assert.ok((await events(x, 'link')).includes('atajo://navigate?lat=40.4235&lng=-3.6907&mode=car'));
+});
 await test('simular sin permiso de ubicación no rompe nada', (s) => s >= 34 || s === 24, async (x) => {
   await x.open(); const p = x.p; await x.sys('intent', { data: `geo:${Z[1]},${Z[0]}` }); await p.waitForSelector('text=Cómo llegar'); await p.click('text=Cómo llegar'); await p.waitForSelector('text=Todavía no sé dónde estás'); await wait(3500); assert.equal((await x.sys('state')).services, 0);
 });

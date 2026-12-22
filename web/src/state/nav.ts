@@ -11,7 +11,7 @@ import type { Fix, Hazard, Place, Route } from '../types.ts';
 import { view } from '../map/view.ts';
 import { fetchTiles, tilesAlong } from '../offline/tiles.ts';
 import { angDiff, bearing, dist, simplify, type LngLat } from '../util/geo.ts';
-import { fix, locationMode, muted, onFix, pushFix, useCompass } from './location.ts';
+import { fix, locationMode, motion, muted, onFix, pushFix, useCompass } from './location.ts';
 import { save, settings } from './settings.ts';
 import { hush, say } from './speaker.ts';
 import { audible, incidentList, loadTraffic, onRoute, radarList } from './traffic.ts';
@@ -46,6 +46,8 @@ export const arrived = signal<{ place: Place; sim: boolean } | null>(null);
 export const free = signal<{ road: RoadHere | null; alert: { h: Hazard; d: number } | null } | null>(null);
 
 let engine: NavEngine | null = null;
+// El acelerómetro solo habla navegando; se reenvía al motor en cuanto cambia
+motion.subscribe((m) => engine?.setMotion(m));
 let sim: Simulator | null = null;
 let simTimer = 0;
 export const simSpeed = signal(1);
@@ -75,6 +77,7 @@ export function start(route: Route, stops: Place[], simulate = false) {
   stop(false);
   arrived.value = null;
   engine = makeEngine(route);
+  engine.setMotion(motion.value);
   knownClosures = new Set(onRoute(route).filter((x) => x.h.kind === 'closed').map((x) => x.h.id));
   passed = new Set();
   batch(() => {

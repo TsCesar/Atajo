@@ -23,6 +23,10 @@
         <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>
         <intent><action android:name="android.intent.action.DIAL" /></intent>
         <intent>
+            <action android:name="android.intent.action.CREATE_DOCUMENT" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" />
@@ -71,6 +75,13 @@
                 <data android:scheme="http" />
                 <data android:host="maps.google.com" />
                 <data android:host="maps.app.goo.gl" />
+            </intent-filter>
+            <!-- Atajo Navigation API: atajo://navigate, atajo://add-stop, atajo://plan, atajo://search -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="atajo" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />

@@ -358,6 +358,12 @@ class MapView {
     this.headingDeg = d;
   }
 
+  /** Posición vieja o aproximada: el punto se ve distinto para no confundirla con una medida buena. */
+  puckQuality(q: string) {
+    this.puckEl.classList.toggle('old', q === 'old');
+    this.puckEl.classList.toggle('approx', q === 'approx');
+  }
+
   cursor(kind: 'dot' | 'arrow' | 'car') {
     this.puckEl.dataset.kind = kind;
   }

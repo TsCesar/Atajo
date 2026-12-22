@@ -9,12 +9,16 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.location.GnssStatus;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.location.LocationRequest;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.Surface;
@@ -23,26 +27,46 @@ import java.util.Arrays;
 import java.util.Locale;
 
 /**
- * Posición y brújula. Se escuchan a la vez el proveedor combinado del teléfono (Android 12+), el GPS
- * y la red, y se usa el mejor que esté vivo: si uno calla, el siguiente toma el relevo.
+ * Posición, satélites, brújula y movimiento.
+ *
+ * Se escuchan a la vez el proveedor combinado del teléfono (Android 12+), el GPS y la red (antenas y
+ * wifi), y se usa el mejor que esté vivo. Cada posición lleva su origen y su antigüedad para que la
+ * página no presente nunca una posición vieja o aproximada como si fuera una medida exacta.
  */
 final class Locator implements LocationListener, SensorEventListener {
     private static final String FUSED = "fused";
+    /** Una posición guardada de hace más de un día ya no sirve ni de pista. */
+    private static final long LAST_KNOWN_MAX = 24 * 3600 * 1000L;
 
     private final Activity a;
     private final LocationManager lm;
     private final SensorManager sm;
+    private final Handler ui = new Handler(Looper.getMainLooper());
     private boolean on;
     private boolean nav;
-    private boolean compassOn;
     private int lastRank = 9;
     private long lastAt;
 
+    // brújula
+    private Sensor rotation;
     private final float[] r = new float[9];
     private final float[] screen = new float[9];
     private long headingAt;
     private float heading = -999;
     private float declination;
+
+    // satélites
+    private GnssStatus.Callback gnss;
+    private int satsUsed = -1;
+    private long gnssAt;
+
+    // movimiento (acelerómetro), solo navegando
+    private Sensor accel;
+    private final float[] window = new float[48];
+    private int filled;
+    private String motion = "unknown";
+    private int stillWindows;
+
 
     Locator(Activity a) {
         this.a = a;
@@ -58,11 +82,26 @@ final class Locator implements LocationListener, SensorEventListener {
         return has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION);
     }
 
+    /** Ubicación precisa concedida (en Android 12+ se puede dar solo la aproximada). */
+    boolean fine() {
+        return has(Manifest.permission.ACCESS_FINE_LOCATION);
+    }
+
     /** ¿Está encendida la ubicación del teléfono? */
     boolean enabled() {
         if (lm == null) return false;
         if (Build.VERSION.SDK_INT >= 28) return lm.isLocationEnabled();
         return isOn(LocationManager.GPS_PROVIDER) || isOn(LocationManager.NETWORK_PROVIDER);
+    }
+
+    /** ¿Puede Android dormir la app para ahorrar batería? Algunos fabricantes la cierran en plena ruta. */
+    boolean batteryFree() {
+        PowerManager pm = (PowerManager) a.getSystemService(Context.POWER_SERVICE);
+        try {
+            return pm == null || pm.isIgnoringBatteryOptimizations(a.getPackageName());
+        } catch (RuntimeException e) {
+            return true;
+        }
     }
 
     private boolean isOn(String provider) {
@@ -74,7 +113,7 @@ final class Locator implements LocationListener, SensorEventListener {
     }
 
     void report() {
-        MainActivity.emit("locstatus", "{\"granted\":" + granted() + ",\"fine\":" + has(Manifest.permission.ACCESS_FINE_LOCATION) + ",\"enabled\":" + enabled() + "}");
+        MainActivity.emit("locstatus", "{\"granted\":" + granted() + ",\"fine\":" + fine() + ",\"enabled\":" + enabled() + ",\"battery\":" + batteryFree() + "}");
     }
 
     /** Navegando se pide una posición por segundo; mirando el mapa basta con menos. */
@@ -82,11 +121,16 @@ final class Locator implements LocationListener, SensorEventListener {
         if (nav == navigating) return;
         nav = navigating;
         if (on) resume();
+        motion(navigating && on);
     }
 
     void resume() {
-        pause();
-        if (lm == null || !granted()) return;
+        if (lm == null || !granted()) {
+            pause();
+            return;
+        }
+        // Solo se renuevan las suscripciones de posición: satélites y acelerómetro siguen como estaban
+        if (on) lm.removeUpdates(this);
         on = true;
         long ms = nav ? 1000 : 2000;
         if (Build.VERSION.SDK_INT >= 31 && lm.hasProvider(FUSED)) {
@@ -99,7 +143,10 @@ final class Locator implements LocationListener, SensorEventListener {
         }
         listen(LocationManager.GPS_PROVIDER, ms);
         listen(LocationManager.NETWORK_PROVIDER, Math.max(ms, 5000));
+        satellites(true);
+        motion(nav);
         recent();
+        quick();
     }
 
     private void listen(String provider, long ms) {
@@ -111,12 +158,14 @@ final class Locator implements LocationListener, SensorEventListener {
     }
 
     void pause() {
+        satellites(false);
+        motion(false);
         if (!on) return;
         on = false;
         lm.removeUpdates(this);
     }
 
-    /** Última posición conocida, para situar el mapa sin esperar al GPS. Solo si es de hace un momento. */
+    /** Última posición conocida, para situar el mapa sin esperar. Si es vieja se avisa como tal. */
     private void recent() {
         Location best = null;
         for (String p : lm.getAllProviders()) {
@@ -127,7 +176,23 @@ final class Locator implements LocationListener, SensorEventListener {
                 Log.w(MainActivity.TAG, e);
             }
         }
-        if (best != null && age(best) < 3 * 60000 && best.getElapsedRealtimeNanos() / 1000000 >= lastAt) send(best);
+        if (best != null && age(best) < LAST_KNOWN_MAX && best.getElapsedRealtimeNanos() / 1000000 >= lastAt) send(best, age(best) > 60000);
+    }
+
+    /** Android 11+: una posición nueva cuanto antes, sin esperar al ritmo de las actualizaciones. */
+    private void quick() {
+        if (Build.VERSION.SDK_INT < 30) return;
+        String p = Build.VERSION.SDK_INT >= 31 && lm.hasProvider(FUSED) ? FUSED : fine() ? LocationManager.GPS_PROVIDER : LocationManager.NETWORK_PROVIDER;
+        try {
+            lm.getCurrentLocation(p, null, a.getMainExecutor(), new java.util.function.Consumer<Location>() {
+                @Override
+                public void accept(Location l) {
+                    if (l != null && on) onLocationChanged(l);
+                }
+            });
+        } catch (RuntimeException e) {
+            Log.w(MainActivity.TAG, e);
+        }
     }
 
     private static long age(Location l) {
@@ -149,18 +214,21 @@ final class Locator implements LocationListener, SensorEventListener {
         if (rank > lastRank && at - lastAt < patience) return;
         lastRank = rank;
         lastAt = at;
-        send(l);
+        send(l, false);
     }
 
-    private void send(Location l) {
+    @SuppressWarnings("deprecation")
+    private void send(Location l, boolean old) {
         if (Math.abs(l.getLatitude()) < 1e-6 && Math.abs(l.getLongitude()) < 1e-6) return;
         // La hora de algunos GPS viene mal: se calcula con el reloj del teléfono
         long t = System.currentTimeMillis() - Math.max(0, age(l));
         float speed = l.hasSpeed() ? l.getSpeed() : -1;
         float brg = l.hasBearing() && speed > 0.5f ? l.getBearing() : -1;
+        boolean mock = Build.VERSION.SDK_INT >= 31 ? l.isMock() : l.isFromMockProvider();
+        String src = l.getProvider() == null ? "?" : l.getProvider();
         declination = new GeomagneticField((float) l.getLatitude(), (float) l.getLongitude(), (float) l.getAltitude(), t).getDeclination();
-        MainActivity.emit("loc", String.format(Locale.US, "{\"lat\":%.7f,\"lng\":%.7f,\"acc\":%.1f,\"speed\":%.2f,\"brg\":%.1f,\"t\":%d}",
-                l.getLatitude(), l.getLongitude(), l.hasAccuracy() ? l.getAccuracy() : 50f, speed, brg, t));
+        MainActivity.emit("loc", String.format(Locale.US, "{\"lat\":%.7f,\"lng\":%.7f,\"acc\":%.1f,\"speed\":%.2f,\"brg\":%.1f,\"t\":%d,\"src\":\"%s\",\"old\":%b,\"mock\":%b}",
+                l.getLatitude(), l.getLongitude(), l.hasAccuracy() ? l.getAccuracy() : 50f, speed, brg, t, src.replaceAll("[^a-z]", ""), old, mock));
     }
 
     @Override
@@ -177,23 +245,112 @@ final class Locator implements LocationListener, SensorEventListener {
     public void onStatusChanged(String provider, int status, Bundle extras) { // obligatorio antes de Android 11
     }
 
+    // --- satélites ---------------------------------------------------------------------------------
+
+    /** Cuántos satélites se usan: distingue "sin señal" (túnel, garaje) de "GPS apagado". */
+    private void satellites(boolean want) {
+        if (Build.VERSION.SDK_INT < 24 || lm == null) return;
+        if (!want || !fine()) {
+            if (gnss != null) lm.unregisterGnssStatusCallback(gnss);
+            gnss = null;
+            satsUsed = -1;
+            return;
+        }
+        if (gnss != null) return;
+        gnss = new GnssStatus.Callback() {
+            @Override
+            public void onSatelliteStatusChanged(GnssStatus s) {
+                int used = 0, n = s.getSatelliteCount();
+                for (int i = 0; i < n; i++) if (s.usedInFix(i)) used++;
+                long now = SystemClock.elapsedRealtime();
+                // Se avisa al pasar de tener a no tener señal en el acto; el resto, cada 3 s
+                boolean flip = (used == 0) != (satsUsed == 0);
+                if (!flip && now - gnssAt < 3000) return;
+                satsUsed = used;
+                gnssAt = now;
+                MainActivity.emit("gnss", "{\"used\":" + used + ",\"view\":" + n + "}");
+            }
+
+            @Override
+            public void onStopped() {
+                satsUsed = -1;
+                MainActivity.emit("gnss", "{\"used\":-1,\"view\":0}");
+            }
+        };
+        try {
+            lm.registerGnssStatusCallback(gnss, ui);
+        } catch (RuntimeException e) {
+            Log.w(MainActivity.TAG, e);
+            gnss = null;
+        }
+    }
+
     // --- brújula ------------------------------------------------------------------------------------
 
+    /** El vector de rotación ya combina giroscopio, acelerómetro y magnetómetro cuando el móvil los tiene. */
     void compass(boolean want) {
-        if (sm == null || compassOn == want) return;
-        compassOn = want;
+        if (sm == null || (rotation != null) == want) return;
         if (!want) {
-            sm.unregisterListener(this);
+            sm.unregisterListener(this, rotation);
+            rotation = null;
             return;
         }
         Sensor s = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
         if (s == null) s = sm.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR);
-        if (s != null) sm.registerListener(this, s, SensorManager.SENSOR_DELAY_UI);
+        if (s != null && sm.registerListener(this, s, SensorManager.SENSOR_DELAY_UI)) rotation = s;
+    }
+
+    // --- movimiento ---------------------------------------------------------------------------------
+
+    /** Acelerómetro mientras se navega: dentro de un túnel sirve para saber si el coche sigue o se ha parado. */
+    private void motion(boolean want) {
+        if (sm == null || (accel != null) == want) return;
+        if (!want) {
+            sm.unregisterListener(this, accel);
+            accel = null;
+            motion = "unknown";
+            return;
+        }
+        Sensor s = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        filled = 0;
+        stillWindows = 0;
+        if (s != null && sm.registerListener(this, s, SensorManager.SENSOR_DELAY_UI)) accel = s;
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public void onSensorChanged(SensorEvent e) {
+        if (e.sensor != null && e.sensor.getType() == Sensor.TYPE_ACCELEROMETER) shake(e.values);
+        else turn(e);
+    }
+
+    /** Vibración en ventanas de unos 3 s: un coche en marcha vibra; parado (o el móvil quieto) casi nada. */
+    private void shake(float[] v) {
+        if (v.length < 3) return;
+        window[filled++] = (float) Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+        if (filled < window.length) return;
+        filled = 0;
+        double m = 0, q = 0;
+        for (float x : window) m += x;
+        m /= window.length;
+        for (float x : window) q += (x - m) * (x - m);
+        double sd = Math.sqrt(q / window.length);
+        String next;
+        if (sd > 0.22) {
+            stillWindows = 0;
+            next = "moving";
+        } else if (sd < 0.07) {
+            next = ++stillWindows >= 2 ? "still" : motion;
+        } else {
+            stillWindows = 0;
+            next = "unknown";
+        }
+        if (next.equals(motion)) return;
+        motion = next;
+        MainActivity.emit("motion", String.format(Locale.US, "{\"state\":\"%s\",\"sd\":%.3f}", next, sd));
+    }
+
+    @SuppressWarnings("deprecation")
+    private void turn(SensorEvent e) {
         long now = SystemClock.uptimeMillis();
         if (now - headingAt < 100) return;
         headingAt = now;

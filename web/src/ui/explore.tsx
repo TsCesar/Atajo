@@ -5,7 +5,7 @@ import { weather, type Weather } from '../api/extras.ts';
 import { view, type Follow } from '../map/view.ts';
 import { fmtDist } from '../nav/phrases.ts';
 import { directions, drive, me, openCategory, openPlace, parkedPlace, push, screen, sheet } from '../state/app.ts';
-import { fix, locStatus, requestLocation } from '../state/location.ts';
+import { clock, fix, gnss, locStatus, precise, quality, requestLocation } from '../state/location.ts';
 import { save, saved, settings } from '../state/settings.ts';
 import { free, session } from '../state/nav.ts';
 import { incidentsAt, trafficError } from '../state/traffic.ts';
@@ -132,9 +132,32 @@ export function TopChips() {
   if (screen.value.id !== 'explore' || session.value || free.value) return null;
   return (
     <div class="chips-top">
+      <LocChip />
       {w.value && <span class="chip-w" aria-label={`${w.value.temp} grados, ${w.value.text}`}><Icon n={w.value.icon as any} s={20} />{w.value.temp}°</span>}
       {trafficError.value && !incidentsAt.value && <span class="chip-w warn">Sin datos de tráfico</span>}
     </div>
+  );
+}
+
+/**
+ * Lo que se sabe de la posición, dicho claro: nunca se presenta una posición vieja o aproximada como
+ * si fuera una medida exacta del GPS.
+ */
+function LocChip() {
+  const q = quality.value, f = fix.value, g = gnss.value;
+  if (q === 'gps' || !f) {
+    const hunting = locStatus.value === 'searching' && (!f || q === 'old') && g && g.used === 0 && g.view > 0;
+    return hunting ? <span class="chip-w loc"><i class="pulse" />Buscando satélites ({g!.view})</span> : null;
+  }
+  if (q === 'old') {
+    const m = Math.round((clock.value - f.t) / 60000);
+    return <span class="chip-w loc old">Última posición conocida · {m < 1 ? 'hace un momento' : m < 60 ? `hace ${m} min` : `hace ${Math.round(m / 60)} h`}</span>;
+  }
+  return (
+    <span class="chip-w loc approx">
+      Ubicación aproximada ±{fmtDist(f.acc)}
+      {!precise.value && <button type="button" onClick={requestLocation}>Usar la precisa</button>}
+    </span>
   );
 }
 

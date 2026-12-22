@@ -33,6 +33,8 @@ export interface NavState {
   speeding: boolean;
   /** sin señal GPS: la posición se estima */
   estimated: boolean;
+  /** metros de incertidumbre de la posición estimada (0 si es medida) */
+  uncertainty: number;
   alert: { x: RouteHazard; left: number } | null;
   zone: { avg: number; left: number; limit: number } | null;
   /** paradas intermedias ya alcanzadas */
@@ -72,6 +74,10 @@ export class NavEngine {
   private rawBrg = 0;
   private started = false;
   private estimatedM = 0;
+  /** ms acumulados estimando desde la última posición buena */
+  private estimatedMs = 0;
+  /** el acelerómetro dice que el vehículo está parado */
+  private still = false;
   private hazards: RouteHazard[] = [];
   private alerted = new Map<string, number>();
   private overSince = 0;
@@ -88,6 +94,11 @@ export class NavEngine {
     this.hazards = o.hazards ?? [];
     const base = route.times[route.times.length - 1];
     if (route.live && base > 0) this.factor = route.duration / base;
+  }
+
+  /** Movimiento según el acelerómetro: parado en un atasco dentro de un túnel no se avanza. */
+  setMotion(m: 'moving' | 'still' | 'unknown') {
+    this.still = m === 'still';
   }
 
   setHazards(h: RouteHazard[]) {
@@ -124,6 +135,7 @@ export class NavEngine {
       return this.after(fix.t, true);
     }
     this.estimatedM = 0;
+    this.estimatedMs = 0;
     const heading = v > (motor ? 3 : 1.2) ? fix.brg : null;
     const back = this.started ? 25 + fix.acc : 0;
     const win = this.started ? Math.max(90, v * dt * 2.5 + 70 + fix.acc) : Math.min(line.length, 1500);
@@ -168,7 +180,7 @@ export class NavEngine {
       if (inTunnel || this.estimatedM < 500) {
         const dt = (t - this.lastT) / 1000;
         this.lastT = t;
-        this.advance(this.v, dt);
+        this.advance(this.still ? 0 : this.v, dt);
         return this.after(t, true);
       }
     }
@@ -178,6 +190,7 @@ export class NavEngine {
   private advance(v: number, dt: number) {
     const step = v * dt;
     this.estimatedM += step;
+    this.estimatedMs += dt * 1000;
     this.d = Math.min(this.route.line.length, this.d + step);
   }
 
@@ -312,6 +325,8 @@ export class NavEngine {
       limit,
       speeding: limit > 0 && v * 3.6 > limit + (this.o.tolerance ?? 5),
       estimated: this.estimated,
+      // Crece con lo recorrido a ciegas (la velocidad real varía) y con el tiempo (puede haberse parado)
+      uncertainty: this.estimated ? Math.round(12 + 0.12 * this.estimatedM + 0.6 * (this.estimatedMs / 1000)) : 0,
       alert,
       zone: this.zone(t, limit),
       stopsDone: Math.min(this.stopsDone, stops.length - 1),
