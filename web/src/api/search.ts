@@ -144,7 +144,12 @@ export async function search(q: string, near: LngLat | null, signal?: AbortSigna
   const key = text.toLowerCase() + (near ? near.map((x) => x.toFixed(1)).join() : '');
   const hit = memo.get(key);
   if (hit) return hit;
-  if (conn.value === 'offline' && offline) return offline.search(text, near).catch(() => []);
+  if (conn.value === 'offline' && offline) {
+    // Sin conexión: lo que haya en las regiones descargadas; si no hay nada, se explica que no hay red
+    const local = await offline.search(text, near).catch(() => []);
+    if (local.length) return local;
+    throw new HttpError('offline');
+  }
   try {
     const out = await searchOnline(text, near, signal);
     if (out.length || !offline) {

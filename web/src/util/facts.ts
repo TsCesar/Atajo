@@ -94,6 +94,8 @@ export function facts(t: Record<string, string>, connector: Connector = ''): Fac
     if (t.authentication) out.push({ icon: 'info', title: `Acceso: ${t.authentication.split(';').map((a) => ({ app: 'app', membership_card: 'tarjeta de socio', nfc: 'NFC', none: 'libre', phone_call: 'llamada', short_message: 'SMS' })[a] ?? a).join(', ')}` });
     out.push({ icon: 'info', title: 'Si está libre ahora: no se sabe', sub: 'Ninguna fuente abierta integrada da la ocupación en tiempo real' });
   }
+  if (t['heritage:operator'] === 'whc' || t.heritage === '1') out.push({ icon: 'star', title: 'Patrimonio Mundial (UNESCO)', sub: 'Según OpenStreetMap' });
+  else if (t['ref:bic'] || t.heritage === '2') out.push({ icon: 'star', title: 'Bien de Interés Cultural', sub: 'Según OpenStreetMap' });
   if (who) out.push({ icon: 'briefcase', title: who, sub: t.operator ? 'Operador' : t.brand ? 'Marca' : 'Red' });
   if (t.amenity === 'fuel') {
     const f = Object.entries({ 'fuel:diesel': 'Gasóleo', 'fuel:octane_95': 'Gasolina 95', 'fuel:octane_98': 'Gasolina 98', 'fuel:lpg': 'GLP', 'fuel:cng': 'GNC', 'fuel:adblue': 'AdBlue', 'fuel:e85': 'E85', 'fuel:hgv_diesel': 'Gasóleo camiones' })

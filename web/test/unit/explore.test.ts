@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildItinerary, classify, fromOsm, fromWikipedia, importanceOf, mergeSights, STAY, type Sight } from '../../src/api/explore.ts';
+import { buildItinerary, classify, fromOsm, fromWikipedia, heritageOf, importanceOf, mergeSights, orderVisits, parseCharge, pathKm, STAY, whyVisit, type Sight } from '../../src/api/explore.ts';
 
 const wpJson = {
   query: {
@@ -71,4 +71,63 @@ test('itinerario: filtros de tipo y solo gratis (si no se sabe, no se promete)',
   const list = [sight('a', 'cultura', 1, 0.9, 'de pago'), sight('b', 'naturaleza', 1, 0.5, 'gratis'), sight('c', 'naturaleza', 1, 0.5)];
   assert.deepEqual(buildItinerary(list, at(-3.7, 40.4), { minutes: 600, mode: 'car', maxKm: 50, freeOnly: true }).stops.map((s) => s.id), ['b']);
   assert.deepEqual(buildItinerary(list, at(-3.7, 40.4), { minutes: 600, mode: 'car', maxKm: 50, kinds: ['cultura'] }).stops.map((s) => s.id), ['a']);
+});
+
+const mk = (id: string, at: [number, number], o: Partial<Sight> = {}): Sight => ({ id, name: id, at, kind: 'historia', importance: 0.5, sources: ['OpenStreetMap'], ...o });
+const C: [number, number] = [-3.7038, 40.4168];
+const off = (dx: number, dy: number): [number, number] => [C[0] + dx / 84500, C[1] + dy / 111200];
+
+test('precio y protección: solo lo que dicen las etiquetas', () => {
+  assert.equal(parseCharge('12 EUR'), 12);
+  assert.equal(parseCharge('€ 3,50'), 3.5);
+  assert.equal(parseCharge('0'), 0);
+  assert.equal(parseCharge('5 EUR; 2,5 EUR reducida'), 5, 'la primera tarifa es la general');
+  assert.equal(parseCharge('consultar'), null);
+  assert.equal(parseCharge('12'), null, 'sin moneda no se supone');
+  assert.equal(heritageOf({ heritage: '1', 'heritage:operator': 'whc' }), 'Patrimonio Mundial (UNESCO)');
+  assert.equal(heritageOf({ heritage: '2', 'heritage:operator': 'mecd', 'ref:bic': 'RI-51-0001' }), 'Bien de Interés Cultural');
+  assert.equal(heritageOf({ heritage: '4' }), undefined, 'protección local: no se dice lo que no se sabe nombrar');
+  const [o] = fromOsm([{ type: 'node', id: 1, at: C, tags: { name: 'Castillo', historic: 'castle', charge: '6 EUR', heritage: '2', 'heritage:operator': 'mecd' } }] as any);
+  assert.equal(o.price, 6);
+  assert.equal(o.heritage, 'Bien de Interés Cultural');
+  assert.equal(o.fee, 'de pago');
+});
+
+test('por qué visitarlo: hechos de las fuentes, nada inventado', () => {
+  const s = mk('Prado', off(300, 0), { kind: 'cultura', bytes: 120000, sources: ['Wikipedia', 'OpenStreetMap'], price: 15, hours: 'Mo-Su 10:00-20:00', wheelchair: 'sí', heritage: 'Bien de Interés Cultural' });
+  const w = whyVisit(s, { from: C, now: new Date('2026-12-22T12:00:00').getTime() });
+  assert.deepEqual(w, ['Bien de Interés Cultural', 'Artículo extenso en Wikipedia (120 kB)', 'Entrada: 15 € según OpenStreetMap', 'Abierto, cierra a las 20:00', 'Accesible en silla de ruedas', 'A 300 m']);
+  assert.deepEqual(whyVisit(mk('x', off(5000, 0))), [], 'sin datos no hay motivo que inventar');
+});
+
+test('itinerario con hora de salida: no lleva a sitios cerrados y marca los que no tienen horario', () => {
+  const morning = mk('Solo mañanas', off(200, 0), { hours: 'Mo-Su 09:00-11:00', importance: 1 });
+  const unknown = mk('Sin horario', off(-200, 0), { importance: 0.3 });
+  const t10 = new Date('2026-12-22T10:00:00').getTime(), t16 = new Date('2026-12-22T16:00:00').getTime();
+  assert.deepEqual(buildItinerary([morning, unknown], C, { minutes: 120, mode: 'foot', maxKm: 3, startAt: t10 }).stops.map((x) => x.id), ['Solo mañanas', 'Sin horario']);
+  const late = buildItinerary([morning, unknown], C, { minutes: 120, mode: 'foot', maxKm: 3, startAt: t16 });
+  assert.deepEqual(late.stops.map((x) => x.id), ['Sin horario'], 'a las 16:00 está cerrado');
+  assert.equal(late.stops[0].hoursUnknown, true);
+  assert.ok(late.stops[0].arrive! > t16, 'hora de llegada calculada');
+});
+
+test('itinerario con presupuesto y de varios días (cada día vuelve al alojamiento)', () => {
+  const l = [mk('Gratis', off(300, 0), { price: 0, fee: 'gratis' }), mk('Barato', off(0, 300), { price: 4 }), mk('Caro', off(-300, 0), { price: 25 }), mk('Sin precio', off(0, -300))];
+  assert.deepEqual(buildItinerary(l, C, { minutes: 240, mode: 'foot', maxKm: 3, budget: 5 }).stops.map((x) => x.id).sort(), ['Barato', 'Gratis'], 'sin precio conocido no entra con presupuesto');
+  const it = buildItinerary(l, C, { minutes: 240, mode: 'foot', maxKm: 3, budget: 5 });
+  assert.equal(it.cost, 4);
+  const many = Array.from({ length: 12 }, (_, i) => mk(`S${i}`, off(Math.cos(i) * 900, Math.sin(i) * 900), { kind: 'cultura' }));
+  const md = buildItinerary(many, C, { minutes: 240, mode: 'foot', maxKm: 3, days: 3 });
+  assert.equal(md.byDay?.length, 3, 'tres días con visitas');
+  assert.equal(new Set(md.stops.map((x) => x.id)).size, md.stops.length, 'ningún sitio se repite');
+  for (const d of md.byDay!) assert.ok(d.reduce((m, s) => m + s.travel + s.stay, 0) <= 240, 'cada día cabe en su tiempo');
+});
+
+test('selección libre: el orden por cercanía no deja cruces', () => {
+  // Cuatro esquinas visitadas en zigzag (cruzado): 2-opt lo deshace
+  const a = mk('A', off(1000, 0)), b = mk('B', off(1000, 1000)), c = mk('C', off(0, 1000)), d = mk('D', off(2000, 500));
+  const zig = [a, c, b, d], o = orderVisits(zig, C);
+  assert.ok(pathKm(o, C) < pathKm(zig, C), `${pathKm(o, C)} km frente a ${pathKm(zig, C)} km`);
+  assert.equal(o.length, 4);
+  assert.deepEqual(orderVisits([b, a], C).map((x) => x.id), ['A', 'B'], 'con dos, el más cercano primero');
 });

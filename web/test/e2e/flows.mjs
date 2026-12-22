@@ -74,6 +74,7 @@ async function drive(p, pts, { v = 12, every = 90, until } = {}) {
 const decode = (s) => { const o = []; let i = 0, a = 0, b = 0; const n = () => { let r = 0, h = 0, c; do { c = s.charCodeAt(i++) - 63; r |= (c & 31) << h; h += 5; } while (c >= 32); return r & 1 ? ~(r >> 1) : r >> 1; }; while (i < s.length) { a += n(); b += n(); o.push([b / 1e6, a / 1e6]); } return o; };
 const path = (a, z, o = {}) => route(g, { locations: [{ lon: a[0], lat: a[1] }, { lon: z[0], lat: z[1] }], costing: 'auto', ...o }).routes[0].legs[0].steps.flatMap((x) => decode(x.geometry));
 const A = [-3.7038, 40.4168], Z = [-3.6907, 40.4235];
+const net = (p, on) => p.evaluate((on) => window.__atajo('net', on ? { online: true, validated: true, type: 'wifi' } : { online: false, type: 'none' }), on);
 
 await test('navegar con GPS hasta llegar', async () => {
   const p = await open(); await plan(p, Z); await p.click('text=Iniciar'); await p.waitForSelector('.sign');
@@ -220,7 +221,7 @@ await test('qué ver cerca: lista, ficha con autor de la foto, guía e itinerari
   // A pie y museos a menos de 2 km: el grafo de prueba es un recorte del centro de Madrid y en coche
   // tiene calles de sentido único sin salida en el borde (limitación de los datos de prueba, no de la app)
   await p.click('[aria-label="Qué te interesa"] >> text=Cultura');
-  await p.selectOption('.page-body select', '2'); await p.click('[aria-label="Tiempo disponible"] >> text=4 h'); await p.waitForTimeout(300);
+  await p.selectOption('.page-body select', '2'); await p.click('[aria-label="Tiempo cada día"] >> text=4 h'); await p.waitForTimeout(300);
   const stops = +(/^(\d+) sitios/.exec(await p.textContent('.page-body h3.sec'))?.[1] ?? 0); assert.ok(stops >= 2, `${stops} sitios`);
   assert.match(await p.textContent('.page-body h3.sec'), /\d+ sitios · unas [\d,]+ h/);
   await p.click('text=Empezar la ruta'); await p.waitForSelector('.route-card', { timeout: 20000 });
@@ -385,8 +386,29 @@ await test('llegada según tus viajes: gráficos por vía y hora, viaje a viaje 
   await p.locator('.page .row [aria-label="Borrar este viaje"]').first().click(); await p.waitForSelector('text=Viaje borrado');
   assert.equal((await p.evaluate(() => JSON.parse(localStorage.getItem('eta-viajes')))).length, 4); return p;
 });
+await test('qué ver: motivos, elegir sitios, ordenarlos y guardar la guía para usarla sin conexión', async () => {
+  let off = false;
+  const p = await open({ world: { offline: () => off } }); await p.click('.sheet .grab'); await p.waitForTimeout(300); await p.click('text=Qué ver cerca');
+  await p.waitForSelector('.sight-card', { timeout: 20000 });
+  assert.ok(await p.locator('.sight-t .why').count() >= 1, 'cada sitio dice por qué (de las fuentes)');
+  for (let i = 0; i < 3; i++) await p.locator('.sight-row').nth(i).locator('.pick').click();
+  assert.equal((await p.evaluate(() => JSON.parse(localStorage.getItem('explore-seleccion')))).length, 3);
+  await p.click('text=Guardar para usar sin conexión'); await p.waitForSelector('text=Guía guardada para usarla sin conexión');
+  await p.click('text=Crear un itinerario'); await p.waitForSelector('[aria-label="Qué itinerario"] >> text=Mis sitios (3)');
+  const names = () => p.locator('.page-body .row .row-title').allTextContents();
+  const before = await names(); assert.equal(before.length, 3);
+  await p.click('[aria-label^="Bajar"] >> nth=0'); const after = await names();
+  assert.deepEqual(after, [before[1], before[0], before[2]], 'bajar el primero lo cambia con el segundo');
+  await p.click('text=Ordenar por cercanía'); await p.waitForSelector('text=Ordenados para andar menos');
+  await p.click('text=Empezar la ruta'); await p.waitForSelector('.route-card', { timeout: 20000 });
+  // Sin conexión, la guía guardada sustituye a la consulta
+  off = true; await net(p, false); await p.reload(); await p.waitForSelector('.find-box'); await net(p, false);
+  await p.click('.sheet .grab'); await p.waitForTimeout(300); await p.click('text=Qué ver cerca');
+  await p.waitForSelector('text=/Sin conexión: guía guardada el/'); assert.ok(await p.locator('.sight-card').count() >= 3);
+  await p.click('.sight-card >> nth=0'); await p.waitForSelector('text=Cómo llegar'); return p;
+});
 // --- Atajo Hybrid: rutas, búsqueda y descargas sin conexión -------------------------------------------
-const net = (p, on) => p.evaluate((on) => window.__atajo('net', on ? { online: true, validated: true, type: 'wifi' } : { online: false, type: 'none' }), on);
+
 await test('sin conexión: busca, calcula la ruta y navega con la región descargada', async () => {
   assert.ok(region, 'faltan los datos de prueba de la región (test/data/region.py)');
   let off = false;
@@ -474,7 +496,17 @@ await test('sin WebGL 2 en la GPU lo explica en vez de quedarse en blanco', asyn
   await fakeAndroid(p, { at: [-3.7038, 40.4168] }); await p.goto(s.url);
   await p.waitForSelector('text=no admite WebGL 2', { timeout: 15000 }); return p;
 });
-await test('descargar una zona y borrarla', async () => {
-  const p = await open(); await p.evaluate(() => document.querySelector('.sheet-body .row:last-of-type')?.click()); await p.waitForSelector('#zona', { timeout: 4000 }); await p.fill('#zona', 'Centro'); await p.click('button:has-text("Descargar")'); await p.waitForSelector('text=Zonas guardadas', { timeout: 20000 }); await p.click('[aria-label="Borrar Centro"]'); await p.waitForTimeout(500); assert.equal(await p.locator('text=Zonas guardadas').count(), 0); return p;
+await test('descargar una zona del mapa y borrarla', async () => {
+  const p = await open({ regions: { installed: [] } });
+  await p.evaluate(() => [...document.querySelectorAll('.sheet-body .row')].find((r) => r.textContent.includes('Mapas sin conexión'))?.click());
+  await p.waitForSelector('text=Todavía no has descargado nada.');
+  await p.click('text=Lo que se ve en el mapa'); await p.click('.zone-detail .parts button >> nth=0');
+  await p.waitForSelector('.dl-card >> text=Completa', { timeout: 30000 });
+  const del = p.locator('[aria-label^="Borrar "]').first(); await del.waitFor({ timeout: 10000 });
+  const name = (await del.getAttribute('aria-label')).replace(/^Borrar /, '');
+  await del.click(); await p.waitForSelector(`text=${name}`, { state: 'detached', timeout: 10000 }).catch(() => {});
+  assert.equal(await p.locator(`[aria-label="Borrar ${name}"]`).count(), 0, 'sigue en la lista');
+  const tiles = await p.evaluate(() => new Promise((ok) => { const q = indexedDB.open('atajo', 1); q.onsuccess = () => { const g = q.result.transaction('tiles').objectStore('tiles').count(); g.onsuccess = () => ok(g.result); }; }));
+  assert.ok(tiles < 50, `quedan ${tiles} teselas de la zona borrada`); return p;
 });
 await b.close(); s.close(); console.log(fails ? `${fails} fallos` : 'todo bien'); process.exit(fails ? 1 : 0);

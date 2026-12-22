@@ -1,4 +1,5 @@
 import { dist, type LngLat } from '../util/geo.ts';
+import { openState } from '../util/hours.ts';
 import { getJson } from './http.ts';
 import { overpass, type OsmElement } from './overpass.ts';
 
@@ -7,10 +8,19 @@ import { overpass, type OsmElement } from './overpass.ts';
  * licencia libre) con los lugares turísticos de OpenStreetMap (horario, precio, accesibilidad).
  * No se inventa nada: si un dato no existe en ninguna de las dos fuentes, no se muestra.
  */
-export type SightKind = 'historia' | 'cultura' | 'religioso' | 'naturaleza' | 'mirador' | 'ocio' | 'otro';
+export type SightKind = 'historia' | 'cultura' | 'religioso' | 'naturaleza' | 'mirador' | 'ocio' | 'gastronomia' | 'otro';
 export const KIND_NAMES: Record<SightKind, string> = {
-  historia: 'Historia', cultura: 'Cultura', religioso: 'Religioso', naturaleza: 'Naturaleza', mirador: 'Mirador', ocio: 'Ocio', otro: 'Otros',
+  historia: 'Historia', cultura: 'Cultura', religioso: 'Religioso', naturaleza: 'Naturaleza', mirador: 'Mirador', ocio: 'Ocio', gastronomia: 'Gastronomía', otro: 'Otros',
 };
+
+/** Qué te interesa: cada perfil son tipos de sitio (los mismos datos, otra selección). */
+export const INTERESTS: { id: string; label: string; kinds: SightKind[] }[] = [
+  { id: 'cultura', label: 'Cultura', kinds: ['cultura', 'historia', 'religioso'] },
+  { id: 'monumentos', label: 'Monumentos', kinds: ['historia', 'religioso'] },
+  { id: 'naturaleza', label: 'Naturaleza', kinds: ['naturaleza', 'mirador'] },
+  { id: 'familia', label: 'En familia', kinds: ['ocio', 'naturaleza', 'mirador', 'cultura'] },
+  { id: 'gastronomia', label: 'Gastronomía', kinds: ['gastronomia'] },
+];
 
 export interface Sight {
   id: string;
@@ -30,6 +40,12 @@ export interface Sight {
   fee?: 'gratis' | 'de pago';
   wheelchair?: 'sí' | 'en parte' | 'no';
   website?: string;
+  /** precio de la entrada en euros, si OpenStreetMap lo dice («charge») */
+  price?: number;
+  /** protección patrimonial según OpenStreetMap: Patrimonio Mundial, Bien de Interés Cultural… */
+  heritage?: string;
+  /** tamaño del artículo de Wikipedia (bytes), para explicar por qué es conocido */
+  bytes?: number;
   sources: ('Wikipedia' | 'OpenStreetMap')[];
 }
 
@@ -50,7 +66,25 @@ const OSM_KIND: Record<string, SightKind> = {
   'historic=castle': 'historia', 'historic=monument': 'historia', 'historic=archaeological_site': 'historia', 'historic=ruins': 'historia',
   'historic=fort': 'historia', 'historic=tower': 'historia', 'historic=city_gate': 'historia', 'historic=church': 'religioso', 'historic=monastery': 'religioso',
   'natural=peak': 'naturaleza', 'natural=waterfall': 'naturaleza', 'natural=cave_entrance': 'naturaleza', 'natural=beach': 'naturaleza', 'leisure=nature_reserve': 'naturaleza',
+  'amenity=marketplace': 'gastronomia', 'amenity=restaurant': 'gastronomia',
 };
+
+/** «12 EUR», «5 €», «€ 3,50», «0» → euros (la primera tarifa, la general); null si no se entiende. */
+export function parseCharge(v?: string): number | null {
+  if (!v) return null;
+  const x = v.trim();
+  if (/^0([.,]0+)?\s*(€|eur)?$/i.test(x)) return 0;
+  if (!/(€|eur)/i.test(x)) return null;
+  const m = /(\d+(?:[.,]\d{1,2})?)/.exec(x);
+  return m ? parseFloat(m[1].replace(',', '.')) : null;
+}
+
+/** Protección patrimonial dicha en claro (solo lo que está etiquetado en OpenStreetMap). */
+export function heritageOf(t: Record<string, string>): string | undefined {
+  if (t['heritage:operator'] === 'whc' || t.heritage === '1') return 'Patrimonio Mundial (UNESCO)';
+  if (t['ref:bic'] || (t.heritage === '2' && (!t['heritage:operator'] || /^(mecd|mcu|mcd)$/i.test(t['heritage:operator'])))) return 'Bien de Interés Cultural';
+  return undefined;
+}
 
 /** Qué tipo de sitio es, por su descripción, su texto y sus etiquetas de OpenStreetMap. */
 export function classify(text: string, tags: Record<string, string> = {}): SightKind {
@@ -76,14 +110,14 @@ export function fromWikipedia(j: any): Sight[] {
     const text = `${p.description ?? ''}. ${(p.extract ?? '').split('. ')[0]}`;
     if (NOT_A_SIGHT.test(p.description ?? '')) continue;
     const kind = classify(`${p.title}. ${text}`);
-    const importance = importanceOf(p.length ?? 0);
+    const importance = importanceOf(p.length ?? 0), bytes = p.length ?? undefined;
     // Lo que no se sabe clasificar solo entra si es muy conocido
     if (kind === 'otro' && importance < 0.6) continue;
     out.push({
       id: `wp:${p.pageid}`, name: p.title, at: [c.lon, c.lat], kind, importance,
       summary: p.extract || undefined, description: p.description || undefined,
       image: p.thumbnail?.source ? { url: p.thumbnail.source, file: p.pageimage } : undefined,
-      url: `https://es.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, '_'))}`,
+      url: `https://es.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, '_'))}`, bytes,
       sources: ['Wikipedia'],
     });
   }
@@ -94,11 +128,12 @@ export function fromOsm(els: OsmElement[]): Sight[] {
   return els
     .filter((e) => e.tags.name)
     .map((e) => {
-      const t = e.tags, kind = classify(`${t.name} ${t.description ?? ''}`, t);
+      const t = e.tags, kind = t.amenity === 'marketplace' || t.amenity === 'restaurant' ? 'gastronomia' : classify(`${t.name} ${t.description ?? ''}`, t);
+      const price = t.fee === 'no' ? 0 : parseCharge(t.charge) ?? undefined, heritage = heritageOf(t);
       return {
         id: `osm:${e.type[0]}${e.id}`, name: t['name:es'] ?? t.name, at: e.at, kind,
-        importance: t.wikipedia || t.wikidata ? 0.5 : 0.25,
-        hours: t.opening_hours, fee: t.fee === 'no' ? 'gratis' : t.fee === 'yes' || t.charge ? 'de pago' : undefined,
+        importance: (t.wikipedia || t.wikidata ? 0.5 : 0.25) + (heritage ? 0.15 : 0), price, heritage,
+        hours: t.opening_hours, fee: t.fee === 'no' || price === 0 ? 'gratis' : t.fee === 'yes' || t.charge ? 'de pago' : undefined,
         wheelchair: t.wheelchair === 'yes' ? 'sí' : t.wheelchair === 'limited' ? 'en parte' : t.wheelchair === 'no' ? 'no' : undefined,
         website: t.website ?? t['contact:website'], wikipedia: t.wikipedia,
         sources: ['OpenStreetMap'],
@@ -116,7 +151,7 @@ export function mergeSights(wp: Sight[], osm: (Sight & { wikipedia?: string })[]
     const title = /^es:(.+)$/.exec(o.wikipedia ?? '')?.[1];
     const twin = out.find((s) => s.id.startsWith('wp:') && ((title && norm(title) === norm(s.name)) || (norm(o.name) === norm(s.name) && dist(o.at, s.at) < 300)));
     if (twin) {
-      Object.assign(twin, { hours: twin.hours ?? o.hours, fee: twin.fee ?? o.fee, wheelchair: twin.wheelchair ?? o.wheelchair, website: twin.website ?? o.website });
+      Object.assign(twin, { hours: twin.hours ?? o.hours, fee: twin.fee ?? o.fee, wheelchair: twin.wheelchair ?? o.wheelchair, website: twin.website ?? o.website, price: twin.price ?? o.price, heritage: twin.heritage ?? o.heritage });
       if (twin.kind === 'otro') twin.kind = o.kind;
       if (!twin.sources.includes('OpenStreetMap')) twin.sources.push('OpenStreetMap');
     } else if (o.kind !== 'otro' || o.importance >= 0.5) {
@@ -138,7 +173,9 @@ export async function sightsNear(at: LngLat, radius = 8000, signal?: AbortSignal
     `nwr(around:${r},${at[1]},${at[0]})[tourism~"^(museum|gallery|viewpoint|attraction|zoo|theme_park|aquarium)$"][name];` +
     `nwr(around:${r},${at[1]},${at[0]})[historic~"^(castle|monument|archaeological_site|ruins|fort|tower|city_gate|church|monastery)$"][name];` +
     `nwr(around:${r},${at[1]},${at[0]})[natural~"^(waterfall|cave_entrance|beach)$"][name];` +
-    `);out center tags 120;`;
+    `nwr(around:${Math.min(r, 3000)},${at[1]},${at[0]})[amenity=marketplace][name];` +
+    `nwr(around:${Math.min(r, 3000)},${at[1]},${at[0]})[amenity=restaurant][name][cuisine~"regional|spanish|tapas|basque|galician|catalan|andalusian|asturian"];` +
+    `);out center tags 150;`;
   const [wp, osm] = await Promise.allSettled([getJson(wpUrl, { signal, timeout: 12000 }), overpass(q, signal)]);
   if (wp.status === 'rejected' && osm.status === 'rejected') throw wp.reason;
   const list = mergeSights(wp.status === 'fulfilled' ? fromWikipedia(wp.value) : [], osm.status === 'fulfilled' ? (fromOsm(osm.value) as any) : []);
@@ -157,22 +194,42 @@ export async function imageCredit(file: string, signal?: AbortSignal): Promise<{
 // --- itinerarios ------------------------------------------------------------------------------------
 
 /** Minutos de visita supuestos por tipo de sitio: una estimación, y así se presenta. */
-export const STAY: Record<SightKind, number> = { cultura: 60, historia: 30, religioso: 20, naturaleza: 45, mirador: 15, ocio: 120, otro: 20 };
+export const STAY: Record<SightKind, number> = { cultura: 60, historia: 30, religioso: 20, naturaleza: 45, mirador: 15, ocio: 120, gastronomia: 60, otro: 20 };
 /** Velocidad media supuesta entre sitios (km/h, sobre la distancia en línea recta × 1,3). */
 const PACE = { car: 30, bike: 13, foot: 4.5 } as const;
 
 export interface ItineraryOpts {
+  /** minutos por día */
   minutes: number;
   mode: keyof typeof PACE;
   /** distancia máxima desde la salida, km */
   maxKm: number;
   kinds?: SightKind[];
   freeOnly?: boolean;
+  /** euros por persona como mucho en entradas (sin precio conocido no entra); undefined = sin límite */
+  budget?: number;
+  /** hora de salida de cada día (ms del primer día): con ella se comprueban los horarios */
+  startAt?: number;
+  /** días (varios días: cada uno sale y vuelve al punto de partida) */
+  days?: number;
 }
+export type Visit = Sight & { stay: number; travel: number; arrive?: number; hoursUnknown?: boolean };
 export interface Itinerary {
-  stops: (Sight & { stay: number; travel: number })[];
+  stops: Visit[];
   minutes: number;
   km: number;
+  /** con varios días: las visitas de cada día */
+  byDay?: Visit[][];
+  /** euros en entradas conocidas */
+  cost?: number;
+}
+
+/** ¿Abierto toda la visita? true, false o null si no hay horario. */
+function openDuring(s: Sight, from: number, minutes: number): boolean | null {
+  if (!s.hours) return null;
+  const a = openState(s.hours, new Date(from)), b = openState(s.hours, new Date(from + Math.max(0, minutes - 1) * 60e3));
+  if (!a || !b) return null;
+  return a.open && b.open;
 }
 
 /**
@@ -181,24 +238,94 @@ export interface Itinerary {
  * gratis", únicamente los que OpenStreetMap marca como gratuitos: si no se sabe, no se promete.
  */
 export function buildItinerary(all: Sight[], start: LngLat, o: ItineraryOpts): Itinerary {
-  let pool = all.filter((s) => dist(start, s.at) <= o.maxKm * 1000 && (!o.kinds?.length || o.kinds.includes(s.kind)) && (!o.freeOnly || s.fee === 'gratis'));
-  const stops: Itinerary['stops'] = [];
-  let at = start, used = 0, km = 0;
+  let pool = all.filter((s) => dist(start, s.at) <= o.maxKm * 1000 && (!o.kinds?.length || o.kinds.includes(s.kind)) && (!o.freeOnly || s.fee === 'gratis') && (o.budget === undefined || (s.price !== undefined && s.price <= o.budget)));
+  const days = Math.max(1, Math.min(7, o.days ?? 1)), byDay: Visit[][] = [];
+  let total = 0, km = 0;
   const travel = (a: LngLat, b: LngLat) => ((dist(a, b) * 1.3) / 1000 / PACE[o.mode]) * 60;
-  while (pool.length) {
-    let best: Sight | null = null, bestV = -1, bestT = 0;
-    for (const s of pool) {
-      const t = travel(at, s.at), cost = t + STAY[s.kind];
-      if (used + cost > o.minutes) continue;
-      const v = (0.2 + s.importance) / cost;
-      if (v > bestV) [best, bestV, bestT] = [s, v, t];
+  for (let d = 0; d < days && pool.length; d++) {
+    const day: Visit[] = [], t0 = o.startAt !== undefined ? o.startAt + d * 86400e3 : undefined;
+    let at = start, used = 0;
+    while (pool.length) {
+      let best: Sight | null = null, bestV = -1, bestT = 0;
+      for (const s of pool) {
+        const t = travel(at, s.at), cost = t + STAY[s.kind];
+        // Con varios días hay que volver al punto de partida (el alojamiento)
+        const back = days > 1 ? travel(s.at, start) : 0;
+        if (used + cost + back > o.minutes) continue;
+        // Con hora de salida: cerrado a la hora de llegar (según su horario) no entra
+        if (t0 !== undefined && openDuring(s, t0 + (used + t) * 60e3, STAY[s.kind]) === false) continue;
+        const v = (0.2 + s.importance) / cost;
+        if (v > bestV) [best, bestV, bestT] = [s, v, t];
+      }
+      if (!best) break;
+      const arrive = t0 !== undefined ? t0 + (used + bestT) * 60e3 : undefined;
+      day.push({ ...best, stay: STAY[best.kind], travel: Math.round(bestT), arrive, hoursUnknown: t0 !== undefined && !best.hours ? true : undefined });
+      used += bestT + STAY[best.kind];
+      km += (dist(at, best.at) * 1.3) / 1000;
+      at = best.at;
+      pool = pool.filter((s) => s !== best);
     }
-    if (!best) break;
-    stops.push({ ...best, stay: STAY[best.kind], travel: Math.round(bestT) });
-    used += bestT + STAY[best.kind];
-    km += (dist(at, best.at) * 1.3) / 1000;
-    at = best.at;
-    pool = pool.filter((s) => s !== best);
+    if (days > 1 && day.length) km += (dist(at, start) * 1.3) / 1000;
+    if (day.length) byDay.push(day);
+    total += used;
   }
-  return { stops, minutes: Math.round(used), km: Math.round(km * 10) / 10 };
+  const stops = byDay.flat();
+  const cost = stops.reduce((c, s) => c + (s.price ?? 0), 0);
+  return { stops, minutes: Math.round(total), km: Math.round(km * 10) / 10, byDay: days > 1 ? byDay : undefined, cost: stops.some((s) => s.price !== undefined) ? cost : undefined };
+}
+
+/**
+ * Orden de visita para una selección libre: el más cercano cada vez y luego mejoras 2-opt (cruces
+ * que se deshacen). Sin vuelta al inicio. Distancias en línea recta: es una ayuda, no una ruta.
+ */
+export function orderVisits<T extends { at: LngLat }>(list: T[], start: LngLat): T[] {
+  if (list.length < 3) return [...list].sort((a, b) => dist(start, a.at) - dist(start, b.at));
+  const left = [...list], out: T[] = [];
+  let at = start;
+  while (left.length) {
+    let k = 0;
+    for (let i = 1; i < left.length; i++) if (dist(at, left[i].at) < dist(at, left[k].at)) k = i;
+    at = left[k].at;
+    out.push(...left.splice(k, 1));
+  }
+  const pts = [start, ...out.map((x) => x.at)], len = (a: number, b: number) => dist(pts[a], pts[b]);
+  for (let pass = 0, better = true; better && pass < 20; pass++) {
+    better = false;
+    for (let i = 1; i < pts.length - 1; i++)
+      for (let j = i + 1; j < pts.length; j++) {
+        const before = len(i - 1, i) + (j + 1 < pts.length ? len(j, j + 1) : 0), after = len(i - 1, j) + (j + 1 < pts.length ? len(i, j + 1) : 0);
+        if (after < before - 1) {
+          pts.splice(i, j - i + 1, ...pts.slice(i, j + 1).reverse());
+          out.splice(i - 1, j - i + 1, ...out.slice(i - 1, j).reverse());
+          better = true;
+        }
+      }
+  }
+  return out;
+}
+
+/** Recorrido total en línea recta (km) de una lista de visitas. */
+export const pathKm = (list: { at: LngLat }[], start: LngLat) => list.reduce((s, x, i) => s + dist(i ? list[i - 1].at : start, x.at), 0) / 1000;
+
+/**
+ * Por qué se recomienda: solo hechos comprobables de las fuentes (protección patrimonial, artículo
+ * de Wikipedia, entrada, horario, accesibilidad, distancia). Nada de valoraciones inventadas.
+ */
+export function whyVisit(s: Sight, ctx: { from?: LngLat; now?: number } = {}): string[] {
+  const out: string[] = [];
+  if (s.heritage) out.push(s.heritage);
+  if (s.bytes && s.bytes >= 20000) out.push(`Artículo extenso en Wikipedia (${Math.round(s.bytes / 1000)} kB)`);
+  else if (s.sources.includes('Wikipedia')) out.push('Tiene artículo en Wikipedia');
+  if (s.price === 0 || s.fee === 'gratis') out.push('Entrada gratuita según OpenStreetMap');
+  else if (s.price !== undefined) out.push(`Entrada: ${String(s.price).replace('.', ',')} € según OpenStreetMap`);
+  if (s.hours) {
+    const o = openState(s.hours, ctx.now !== undefined ? new Date(ctx.now) : undefined);
+    if (o) out.push(o.text);
+  }
+  if (s.wheelchair === 'sí') out.push('Accesible en silla de ruedas');
+  if (ctx.from) {
+    const d = dist(ctx.from, s.at);
+    if (d < 1000) out.push(`A ${Math.round(d / 10) * 10} m`);
+  }
+  return out;
 }

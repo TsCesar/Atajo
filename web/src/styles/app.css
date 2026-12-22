@@ -506,3 +506,15 @@ i.viz-m.real { stroke: none; }
 [data-theme='dark'] .viz-fast, [data-theme='dark'] .viz-m.base { fill: #338ced; background: #338ced; }
 [data-theme='dark'] .viz-m.mine { fill: #e76624; background: #e76624; }
 [data-theme='dark'] .viz-m.real { fill: #00a888; background: #00a888; }
+
+/* --- Explore: elegir sitios, motivos y orden --- */
+.sight-row { display: flex; align-items: center; padding-right: 10px; }
+.sight-row .sight-card { flex: 1; min-width: 0; padding-right: 8px; }
+.sight-t .why { color: var(--good); font-weight: 600; font-size: 0.92em; }
+.pick { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: var(--panel); color: var(--ink); display: grid; place-items: center; }
+.pick.on { background: var(--road); border-color: var(--road); color: #fff; }
+.why-list { list-style: none; margin: 4px 16px 10px; padding: 0; }
+.why-list li { display: flex; gap: 8px; align-items: center; padding: 3px 0; color: var(--ink); }
+.why-list li svg { color: var(--good); flex: none; }
+.reorder { display: inline-flex; gap: 0; }
+.reorder .btn { min-width: 40px; padding: 0 6px; }

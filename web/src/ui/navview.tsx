@@ -234,7 +234,7 @@ export function ReportSheet() {
   );
 }
 
-const ON_WAY = ['fuel', 'cafe', 'food', 'parking', 'charge', 'wc'];
+const ON_WAY = ['fuel', 'cafe', 'food', 'parking', 'charge', 'wc', 'sights'];
 
 /** Opciones durante el viaje: parar por el camino, compartir la llegada, pasos. */
 export function NavMenu() {
@@ -277,7 +277,7 @@ export function NavMenu() {
           <h3 class="sec">Parar por el camino</h3>
           <div class="cats">
             {CATEGORIES.filter((c) => ON_WAY.includes(c.id)).map((c) => (
-              <button type="button" key={c.id} onClick={() => openCategory(c)}><i><Icon n={({ fuel: 'gas-pump', cafe: 'coffee', food: 'fork-knife', parking: 'letter-circle-p', charge: 'charging-station', wc: 'toilet' } as const)[c.id as 'fuel']} s={24} /></i>{c.label}</button>
+              <button type="button" key={c.id} onClick={() => openCategory(c)}><i><Icon n={({ fuel: 'gas-pump', cafe: 'coffee', food: 'fork-knife', parking: 'letter-circle-p', charge: 'charging-station', wc: 'toilet', sights: 'binoculars' } as const)[c.id as 'fuel']} s={24} /></i>{c.label}</button>
             ))}
           </div>
           {settings.value.stopsFreq !== 'off' && (
