@@ -262,7 +262,7 @@ function parseRoute(r: any, mode: Mode, source: Route['source'], n: number): Rou
     }
   }
 
-  const tunnels: [number, number][] = [], tolls: [number, number][] = [], laneHints: Route['laneHints'] = [];
+  const tunnels: [number, number][] = [], tolls: [number, number][] = [], restricted: [number, number][] = [], laneHints: Route['laneHints'] = [];
   const roads: RoadSpan[] = [], steps: Maneuver[] = [], stops: number[] = [];
   let motorwayM = 0, ferry = false;
 
@@ -291,6 +291,7 @@ function parseRoute(r: any, mode: Mode, source: Route['source'], n: number): Rou
       const b = i + 1 < ints.length ? line.cum[vertexOf(cur, ints[i + 1])] : line.cum[cur.to];
       if (x.classes?.includes('tunnel')) pushSpan(tunnels, a, b);
       if (x.classes?.includes('toll')) pushSpan(tolls, a, b);
+      if (x.classes?.includes('restricted')) pushSpan(restricted, a, b);
       if (x.classes?.includes('motorway')) motorwayM += b - a;
       const lanes = i > 0 ? lanesOf(x.lanes) : undefined;
       // Solo interesan los carriles en los que equivocarse tiene consecuencias
@@ -361,6 +362,7 @@ function parseRoute(r: any, mode: Mode, source: Route['source'], n: number): Rou
     laneHints,
     tunnels,
     tolls,
+    restricted: restricted.length ? restricted : undefined,
     ferry,
     motorwayShare: line.length ? motorwayM / line.length : 0,
     stops,

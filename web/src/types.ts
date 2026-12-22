@@ -104,6 +104,8 @@ export interface Route {
   laneHints: { d: number; lanes: Lane[] }[];
   tunnels: [number, number][];
   tolls: [number, number][];
+  /** tramos de acceso restringido (solo residentes, zonas de bajas emisiones, carga y descarga…) según Valhalla */
+  restricted?: [number, number][];
   ferry: boolean;
   motorwayShare: number;
   /** metros de cada parada; la última es el destino */

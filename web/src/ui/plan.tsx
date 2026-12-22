@@ -93,6 +93,7 @@ function RouteCard({ r, on, onClick }: { r: Route; on: boolean; onClick: () => v
         {c?.closed && <em class="bad">Corte en {c.closed.h.road ?? 'la ruta'}</em>}
         {r.tolls.length > 0 && <em title="El importe no se conoce: no hay datos abiertos de tarifas">Peaje: {Math.max(1, Math.round(r.tolls.reduce((s, [a, b]) => s + b - a, 0) / 1000))} km</em>}
         {r.ferry && <em>Con ferry</em>}
+        {r.restricted && <em class="warn">Acceso restringido</em>}
         {!!c?.radars && <em>{c.radars} {c.radars === 1 ? 'radar' : 'radares'}</em>}
         {!!c?.jams && <em class="warn">{c.jams} {c.jams === 1 ? 'incidencia' : 'incidencias'}</em>}
         {!!c?.works && <em>{c.works} {c.works === 1 ? 'obra' : 'obras'}</em>}
@@ -147,6 +148,7 @@ export function Planner() {
               {!p.from && <Btn n="play" label="Simular" onClick={() => go(true)} />}
             </div>
             {wx.value && <p class={`wx ${wx.value.bad ? 'bad' : ''}`}><Icon n={wx.value.icon as IconName} s={20} />A tu llegada: {wx.value.temp}°, {wx.value.text.toLowerCase()}</p>}
+            {r.restricted && <p class="note">La ruta pasa por calles de acceso restringido (solo residentes, zonas de bajas emisiones, carga y descarga…). Comprueba si tu vehículo puede entrar.</p>}
             {r.source === 'offline' && <p class="note">Ruta calculada en el teléfono con la región descargada: sin tráfico ni cortes recientes. Al volver la conexión se pone al día.</p>}
             {motor && !r.live && r.source !== 'offline' && <p class="note">Los tiempos no incluyen atascos. Para verlos en directo, añade una clave de TomTom en Ajustes.</p>}
           </>

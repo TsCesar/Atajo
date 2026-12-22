@@ -75,3 +75,24 @@ test('los errores del servidor no pasan por rutas válidas', () => {
   assert.throws(() => parseRoutes({ code: 'NoRoute', message: 'x' }, 'car', 'osrm'));
   assert.deepEqual(parseRoutes({ routes: [] }, 'car', 'osrm'), []);
 });
+
+/**
+ * Respuesta REAL de Valhalla FOSSGIS (formato OSRM con los mismos parámetros que la app), capturada el
+ * 22/12/2026 en Madrid (calle de la Reina → calle del Barquillo). Datos © colaboradores de
+ * OpenStreetMap (ODbL). Si el servicio cambia su formato, esta prueba lo detecta.
+ */
+test('contrato con Valhalla real: pasos, límites desconocidos y acceso restringido', async () => {
+  const fs = await import('node:fs');
+  const j = JSON.parse(fs.readFileSync(new URL('./fixtures/valhalla-osrm-real.json', import.meta.url), 'utf8'));
+  const [r] = parseRoutes(j, 'car', 'valhalla');
+  assert.ok(Math.abs(r.distance - 682) < 15, `${r.distance} m`);
+  assert.equal(Math.round(r.duration), 180);
+  assert.deepEqual(r.steps.map((m) => m.type), ['depart', 'endofroad', 'turn', 'turn', 'turn', 'endofroad', 'arrive']);
+  assert.equal(r.steps[1].mod, 'left');
+  assert.deepEqual(r.steps.slice(2, 5).map((m) => m.mod), ['left', 'right', 'right']);
+  assert.ok(r.limits.includes(50), 'límites de 50 km/h');
+  assert.ok(r.limits.includes(0), 'los tramos {unknown: true} quedan como desconocidos (0), no inventados');
+  assert.equal(r.restricted?.length, 1, 'la calle del Barquillo es de acceso restringido');
+  const [a, b] = r.restricted![0];
+  assert.ok(b - a > 120 && b - a < 200, `tramo restringido de ${Math.round(b - a)} m`);
+});

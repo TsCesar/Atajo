@@ -43,6 +43,10 @@ test('radares: punto y tramo, con etiquetas anidadas del mismo nombre', async ()
   assert.equal(l.length, 3);
   assert.deepEqual([l[0].kind, l[0].at, l[0].to, l[0].road, l[0].km, l[0].kmTo, l[0].dir], ['tramo', [-0.9156, 41.6088], [-0.9496, 41.6192], 'Z-40', 26.6, 29.7, 'up']);
   assert.deepEqual([l[1].kind, l[1].at, l[1].km, l[1].dir], ['radar', [-3.085497, 40.582123], 264.11, 'down']);
+  assert.equal(l[0].since, undefined, 'sin fecha de publicación no se inventa');
+  // El fichero real de la DGT (comprobado el 22/12/2026) dice publicationTime 2025-12-18: la fecha viaja con cada radar
+  const dated = parseRadars(radars([], [{ at: { lat: 40.6, lng: -3 }, road: 'N-320', km: 260, rel: 'both' }]).replace('<payloadPublication lang="es" xsi:type="_0:PredefinedLocationsPublication">', '<payloadPublication lang="es" xsi:type="_0:PredefinedLocationsPublication"><_0:publicationTime>2025-12-18T09:56:52.406+01:00</_0:publicationTime>'));
+  assert.equal(dated[0].since, Date.parse('2025-12-18T09:56:52.406+01:00'));
   const c = parseCameras(cameras([{ road: 'A-62', at: { lat: 42.2624, lng: -3.9403, km: 25.3 } }]));
   assert.deepEqual(c, [{ id: '1', at: [-3.9403, 42.2624], road: 'A-62', km: 25.3, img: 'https://etraffic.dgt.es/camarasEtraffic/1.jpg' }]);
 });

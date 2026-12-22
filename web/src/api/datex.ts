@@ -200,6 +200,8 @@ export function parseIncidentsV1(xml: string, now = Date.now()): Hazard[] {
 /** Radares fijos y de tramo de la DGT. */
 export function parseRadars(xml: string): Hazard[] {
   const out: Hazard[] = [];
+  // Fecha de publicación del fichero: la DGT no lo actualiza a menudo y conviene decirlo
+  const published = time(val(xml.slice(0, 4000), 'publicationTime'));
   for (const set of blocks(xml, 'predefinedLocationSet'))
     for (const r of blocks(set.slice(set.indexOf('>') + 1), 'predefinedLocation')) {
       const id = /\sid="([^"]+)"/.exec(r)?.[1];
@@ -219,6 +221,7 @@ export function parseRadars(xml: string): Hazard[] {
         km: kms[0],
         kmTo: zone ? kms[1] : undefined,
         dir: rel === 'positive' ? 'up' : rel === 'negative' ? 'down' : 'both',
+        since: published,
         src: 'dgt',
       });
     }

@@ -43,7 +43,9 @@ export function HazardSheet({ h }: { h: Hazard }) {
           <h1>{h.label}</h1>
           <p>{h.road && <Shield r={h.road} />} {where}</p>
           {h.detail && <p>{h.detail}</p>}
-          {h.since && <p class="dim">Desde {new Date(h.since).toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</p>}
+          {h.since && (h.kind === 'radar' || h.kind === 'tramo')
+            ? <p class="dim">Lista de radares de la DGT publicada el {new Date(h.since).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}{Date.now() - h.since > 180 * 864e5 ? ': puede haber radares nuevos o retirados que no estén' : ''}</p>
+            : h.since && <p class="dim">Desde {new Date(h.since).toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</p>}
           <p class="dim">{{ dgt: 'Fuente: DGT', sct: 'Fuente: Servei Català de Trànsit', osm: 'Fuente: OpenStreetMap', user: 'Lo has avisado tú', shared: 'Avisado por otro conductor' }[h.src]}</p>
         </div>
       </div>
