@@ -26,7 +26,15 @@ import java.util.concurrent.RejectedExecutionException;
  * nombre de la app y no depender de CORS. El cuerpo se guarda hasta que la página lo recoge en /__res/id.
  */
 final class Http {
-    static final String AGENT = "Atajo/1.0 (Android; app.atajo)";
+    /**
+     * Identificación en cada petición, con forma de contacto, como piden las políticas de uso de
+     * Nominatim, FOSSGIS y Wikimedia. La versión real la pone MainActivity al arrancar.
+     */
+    static volatile String AGENT = agent("2");
+
+    static String agent(String version) {
+        return "Atajo/" + version + " (+https://github.com/TsCesar/Atajo; app.atajo)";
+    }
     private static final int MAX = 48 * 1024 * 1024;
 
     static final class Body {

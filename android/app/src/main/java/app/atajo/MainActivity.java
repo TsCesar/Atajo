@@ -118,6 +118,7 @@ public class MainActivity extends Activity {
         http = new Http();
         locator = new Locator(this);
         voice = new Voice(this);
+        Http.AGENT = Http.agent(getPackageManagerVersion());
         net = new NetWatch(this);
         net.start();
         power = new PowerWatch(this, new Handler(Looper.getMainLooper()));

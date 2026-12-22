@@ -270,6 +270,8 @@ final class Voice implements TextToSpeech.OnInitListener {
         if (!busy) {
             ui.removeCallbacks(release);
             ui.postDelayed(release, 300);
+            // La guía por voz espera a que la cola se vacíe para decir la frase siguiente
+            MainActivity.emit("voiceidle", "true");
         }
     }
 
