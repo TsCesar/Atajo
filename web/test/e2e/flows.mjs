@@ -4,7 +4,7 @@ import { browser, serve } from '../harness/serve.mjs';
 import { calls, fakeAndroid, g, world } from './world.mjs';
 import { route } from '../data/router.mjs';
 const only = process.argv[2] ? new RegExp(process.argv[2]) : /./;
-const s = await serve(process.cwd() + '/dist'), b = await browser();
+const s = await serve(process.env.ATAJO_DIST ?? process.cwd() + '/dist'), b = await browser();
 let fails = 0;
 async function open(o = {}) {
   const c = await b.newContext({ viewport: { width: o.w ?? 393, height: o.h ?? 830 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
@@ -23,6 +23,37 @@ async function test(name, f) {
 const link = (p, u) => p.evaluate((u) => window.__atajo('link', u), u);
 const plan = async (p, to) => { await link(p, `geo:${to[1]},${to[0]}`); await p.waitForSelector('text=Cómo llegar'); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card'); await p.waitForTimeout(700); };
 const log = (p) => p.evaluate(() => window.__log);
+/** Desliza el dedo de verdad (gesto táctil de Chrome) sobre un elemento. */
+/** Arrastre táctil real (eventos de toque de Chrome), por ejemplo para subir una hoja. */
+async function drag(p, x, y0, y1) {
+  const cdp = await p.context().newCDPSession(p), steps = 12;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y0 }] });
+  for (let i = 1; i <= steps; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y0 + ((y1 - y0) * i) / steps }] }); await p.waitForTimeout(16); }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(450);
+}
+async function swipe(p, sel, dy = -300) {
+  // Toques reales de Chrome (Input.synthesizeScrollGesture no desplaza nada en Chrome sin pantalla)
+  const b = await p.locator(sel).first().boundingBox(), x = b.x + b.width / 2, y0 = b.y + Math.min(b.height - 10, b.height / 2 + 60);
+  await drag(p, x, y0, Math.max(b.y + 5, y0 + dy));
+}
+/** Botones y campos cuya parte visible cae bajo las barras del sistema (márgenes del teléfono). */
+const underBars = (p, ins) => p.evaluate((ins) => {
+  const W = innerWidth, H = innerHeight, bad = [];
+  for (const el of document.querySelectorAll('button, a[href], input, select, textarea, [role=button]')) {
+    let r = el.getBoundingClientRect(), v = { l: r.left, t: r.top, r: r.right, b: r.bottom };
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      const cs = getComputedStyle(a);
+      if (/(hidden|auto|scroll|clip)/.test(cs.overflow + cs.overflowY + cs.overflowX)) { const q = a.getBoundingClientRect(); v = { l: Math.max(v.l, q.left), t: Math.max(v.t, q.top), r: Math.min(v.r, q.right), b: Math.min(v.b, q.bottom) }; }
+    }
+    v = { l: Math.max(v.l, 0), t: Math.max(v.t, 0), r: Math.min(v.r, W), b: Math.min(v.b, H) };
+    if (v.r - v.l < 6 || v.b - v.t < 6 || getComputedStyle(el).visibility === 'hidden') continue;
+    const hit = document.elementFromPoint((v.l + v.r) / 2, (v.t + v.b) / 2);
+    if (!hit || !(el === hit || el.contains(hit) || hit.contains(el))) continue;
+    if (v.b > H - ins.bottom + 6 || v.t < ins.top - 6 || v.l < ins.left - 6 || v.r > W - ins.right + 6) bad.push((el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 30) + ` [${Math.round(v.t)}-${Math.round(v.b)}]`);
+  }
+  return bad;
+}, ins);
+
 /** Conduce de verdad: posiciones GPS una a una a lo largo de una línea. */
 async function drive(p, pts, { v = 12, every = 90, until } = {}) {
   const RAD = Math.PI / 180, D = (a, b) => Math.hypot((b[0] - a[0]) * Math.cos(a[1] * RAD), b[1] - a[1]) * 111195, B = (a, b) => (Math.atan2((b[0] - a[0]) * Math.cos(a[1] * RAD), b[1] - a[1]) / RAD + 360) % 360;
@@ -128,6 +159,29 @@ await test('la ruta a medias se puede retomar, y terminarla la olvida', async ()
   assert.match((await log(p)).last.brief, /\d+ (m|km)/); await p.evaluate(() => window.__atajo('endtrip')); await p.waitForSelector('.find-box'); assert.equal(await p.evaluate(() => localStorage.getItem('viaje')), null);
   await p.click('text=Reanudar'); await p.waitForSelector('.sign'); await p.waitForTimeout(700); assert.ok(await p.evaluate(() => localStorage.getItem('viaje'))); await p.click('.bar-x'); await p.waitForSelector('.find-box'); return p;
 });
+for (const [name, w, h] of [['tablet 8" horizontal', 960, 600], ['tablet 10" horizontal', 1280, 800]]) {
+  await test(`${name}: el panel lateral se desplaza con el dedo`, async () => {
+    const p = await open({ w, h }); await p.click('.sheet .grab'); await p.waitForTimeout(400); await p.click('.cats button >> nth=0'); await p.waitForSelector('.sheet.side .row .price', { timeout: 15000 }); await p.waitForTimeout(600);
+    const body = '.sheet.side .sheet-body', before = await p.$eval(body, (e) => [e.scrollTop, e.scrollHeight - e.clientHeight]); assert.ok(before[1] > 50, `sin contenido que desplazar (${before[1]})`);
+    await swipe(p, body); const after = await p.$eval(body, (e) => e.scrollTop); assert.ok(after > before[0] + 40, `no se ha desplazado: ${before[0]} → ${after}`); return p;
+  });
+}
+await test('vertical: se sube la hoja con el dedo y luego se desplaza la lista', async () => {
+  const p = await open(); await p.click('.sheet .grab'); await p.waitForTimeout(400); await p.click('.cats button >> nth=0'); await p.waitForSelector('.sheet .row .price', { timeout: 15000 }); await p.waitForTimeout(500);
+  const top0 = await p.$eval('.sheet', (e) => e.getBoundingClientRect().top); await drag(p, 196, top0 + 10, 40); const top1 = await p.$eval('.sheet', (e) => e.getBoundingClientRect().top); assert.ok(top1 < top0 - 150, `la hoja no sube: ${top0} → ${top1}`);
+  const body = '.sheet .sheet-body'; await swipe(p, body); const after = await p.$eval(body, (e) => e.scrollTop); assert.ok(after > 40, `no se ha desplazado: ${after}`); return p;
+});
+for (const [name, w, h, ins] of [['móvil, tres botones', 393, 830, { top: 30, right: 0, bottom: 48, left: 0 }], ['móvil horizontal, botones a la derecha', 830, 393, { top: 24, right: 48, bottom: 0, left: 0 }], ['tablet horizontal, barra abajo', 1280, 800, { top: 24, right: 0, bottom: 48, left: 0 }], ['coche 1024×600', 1024, 600, { top: 0, right: 0, bottom: 40, left: 0 }]]) {
+  await test(`nada queda bajo las barras del sistema: ${name}`, async () => {
+    const p = await open({ w, h, insets: ins }); const where = [];
+    const check = async (n) => { const b = await underBars(p, ins); if (b.length) where.push(`${n}: ${b.join(', ')}`); };
+    await check('inicio'); await link(p, 'geo:40.4235,-3.6907'); await p.waitForSelector('text=Cómo llegar'); await check('ficha');
+    await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card'); await p.waitForTimeout(700); await check('planificador');
+    await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await p.waitForTimeout(600); await check('navegación');
+    await p.click('.bar-x'); await p.waitForSelector('.find-box'); await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head'); await p.evaluate(() => { const b = document.querySelector('.page-body'); b.scrollTop = b.scrollHeight; }); await p.waitForTimeout(300); await check('ajustes al final');
+    assert.deepEqual(where, []); return p;
+  });
+}
 await test('descargar una zona y borrarla', async () => {
   const p = await open(); await p.evaluate(() => document.querySelector('.sheet-body .row:last-of-type')?.click()); await p.waitForSelector('#zona', { timeout: 4000 }); await p.fill('#zona', 'Centro'); await p.click('button:has-text("Descargar")'); await p.waitForSelector('text=Zonas guardadas', { timeout: 20000 }); await p.click('[aria-label="Borrar Centro"]'); await p.waitForTimeout(500); assert.equal(await p.locator('text=Zonas guardadas').count(), 0); return p;
 });

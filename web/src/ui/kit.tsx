@@ -110,7 +110,11 @@ if (typeof window !== 'undefined') {
   upd();
   addEventListener('resize', upd);
 }
-export const landscape = () => size.value.w > size.value.h && size.value.h < 620;
+/**
+ * Disposición en horizontal con panel lateral: móviles tumbados, tablets de 7-8" (unos 600 dp de alto) y
+ * tablets grandes o pantallas de coche anchas, donde una hoja centrada abajo desperdicia el mapa.
+ */
+export const landscape = () => size.value.w > size.value.h && (size.value.h < 620 || size.value.w >= 960);
 
 // --- hoja inferior --------------------------------------------------------------------------------------------
 
@@ -118,25 +122,34 @@ export const landscape = () => size.value.w > size.value.h && size.value.h < 620
  * Hoja que se arrastra entre varias alturas. `peek` se mide sola: es lo que ocupa la cabecera.
  * En horizontal se convierte en un panel lateral.
  */
+/** Separación entre el panel lateral y la barra del sistema (o el borde) en horizontal. */
+const SIDE_GAP = 12;
+
 export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, above = 66 }: { head: ComponentChildren; children?: ComponentChildren; start?: 0 | 1 | 2; half?: number; full?: boolean; id: string; above?: number }) {
   const box = useRef<HTMLDivElement>(null), headEl = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null);
-  const [peek, setPeek] = useState(150);
+  const [headH, setHeadH] = useState(140);
   const [at, setAt] = useState(start);
   const side = landscape();
-  const H = size.value.h, max = H - safe.value.top - (side ? 24 : 10);
-  const snaps = [Math.min(peek, max), Math.min(max, Math.max(peek, H * (side ? 0.92 : half))), full ? max : Math.min(max, Math.max(peek, H * half))];
+  // De lado flota por encima de la barra del sistema; abajo llega al borde y reserva ese margen dentro
+  const H = size.value.h, lift = side ? safe.value.bottom + SIDE_GAP : 0, max = H - safe.value.top - lift - (side ? 24 : 10);
+  // La parte plegada incluye siempre el margen de los botones del sistema: nada queda debajo de ellos
+  const peek = headH + (side ? 0 : safe.value.bottom);
+  const snaps = [Math.min(peek, max), side ? max : Math.min(max, Math.max(peek, H * half)), full ? max : Math.min(max, Math.max(peek, H * half))];
   const h = snaps[at];
+  // De lado (horizontal) es un panel: su contenido se desplaza con el dedo en cualquier posición.
+  // Abajo (vertical), el dedo mueve la hoja hasta que está abierta del todo, y entonces desplaza.
+  const scrolls = side || at === 2;
 
   useLayoutEffect(() => {
     const el = headEl.current!;
-    const ro = new ResizeObserver(() => setPeek(el.offsetHeight + (children ? 0 : safe.value.bottom)));
+    const ro = new ResizeObserver(() => setHeadH(el.offsetHeight));
     ro.observe(el);
     return () => ro.disconnect();
-  }, [!!children]);
+  }, []);
   useEffect(() => setAt(start), [id, start]);
   useEffect(() => {
     // El mapa centra lo que queda a la vista, no lo que tapa la hoja
-    view.insets = side ? { top: 20, right: 70, bottom: 20, left: Math.min(420, size.value.w * 0.46) } : { top: safe.value.top + above, right: 14, bottom: Math.min(h, H * 0.56), left: 14 };
+    view.insets = side ? { top: safe.value.top + 20, right: safe.value.right + 70, bottom: safe.value.bottom + 20, left: safe.value.left + Math.min(420, size.value.w * 0.46) } : { top: safe.value.top + above, right: 14, bottom: Math.min(h, H * 0.56), left: 14 };
     document.documentElement.style.setProperty('--sheet', side ? '0px' : `${Math.min(h, H * 0.56)}px`);
   }, [h, side, H, above]);
 
@@ -144,7 +157,7 @@ export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, 
   const down = (e: PointerEvent) => {
     if (e.button) return;
     const inBody = !!body.current?.contains(e.target as Node);
-    if (inBody && at === 2 && body.current!.scrollTop > 0) return;
+    if (inBody && (side || (at === 2 && body.current!.scrollTop > 0))) return;
     drag.current = { y: e.clientY, h, t: performance.now(), live: false, inBody };
   };
   const move = (e: PointerEvent) => {
@@ -160,7 +173,8 @@ export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, 
       box.current!.classList.add('drag');
     }
     const nh = Math.max(snaps[0] * 0.7, Math.min(max, d.h - dy));
-    box.current!.style.transform = `translateY(${max - nh}px)`;
+    if (side) box.current!.style.height = `${nh}px`;
+    else box.current!.style.transform = `translateY(${max - nh}px)`;
   };
   const up = (e: PointerEvent) => {
     const d = drag.current;
@@ -173,20 +187,21 @@ export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, 
     snaps.forEach((s, i) => {
       if (Math.abs(s - cur) < Math.abs(snaps[best] - cur) - 1) best = i;
     });
-    box.current!.style.transform = `translateY(${max - snaps[best]}px)`;
+    if (side) box.current!.style.height = `${snaps[best]}px`;
+    else box.current!.style.transform = `translateY(${max - snaps[best]}px)`;
     setAt(best as 0 | 1 | 2);
   };
 
   return (
-    <div ref={box} class={`sheet ${side ? 'side' : ''}`} style={{ height: `${max}px`, transform: `translateY(${max - h}px)` }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+    <div ref={box} class={`sheet ${side ? 'side' : ''}`} style={side ? { height: `${h}px`, bottom: `${lift}px`, transform: 'none' } : { height: `${max}px`, transform: `translateY(${max - h}px)` }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       <div ref={headEl} class="sheet-head" onClick={(e) => (e.target as HTMLElement).classList.contains('grab') && setAt(at === 0 ? 1 : 0)}>
         <div class="grab" />
         {head}
       </div>
       {children && (
-        <div ref={body} class="sheet-body" style={{ height: `${Math.max(0, h - peek)}px`, overflowY: at === 2 || !full ? 'auto' : at === 1 ? 'auto' : 'hidden', touchAction: at === 2 ? 'pan-y' : 'none' }}>
+        <div ref={body} class="sheet-body" style={{ height: `${Math.max(0, h - peek)}px`, overflowY: 'auto', touchAction: scrolls ? 'pan-y' : 'none' }}>
           {children}
-          <div class="sab" />
+          <div class="sheet-end" />
         </div>
       )}
     </div>

@@ -56,7 +56,7 @@ export function NavView() {
     const upd = () => {
       const t = top.current?.offsetHeight ?? 120, b = bottom.current?.offsetHeight ?? 90;
       document.documentElement.style.setProperty('--barh', `${b}px`);
-      view.insets = side ? { top: 10, right: 76, bottom: 16, left: Math.min(430, size.value.w * 0.44) + safe.value.left } : { top: safe.value.top + t + 8, right: 10, bottom: b + 12, left: 10 };
+      view.insets = side ? { top: safe.value.top + 10, right: safe.value.right + 76, bottom: safe.value.bottom + 16, left: Math.min(430, size.value.w * 0.44) + safe.value.left } : { top: safe.value.top + t + 8, right: 10, bottom: b + 12, left: 10 };
     };
     upd();
     const ro = new ResizeObserver(upd);
@@ -100,7 +100,7 @@ export function NavView() {
         )}
       </div>
 
-      <Speed v={s.speed * 3.6} limit={off ? 0 : s.limit} over={!off && s.speeding} hide={ses.route.mode === 'foot'} road={off ? undefined : s.road?.refs[0] ?? s.road?.name} motorway={s.road?.motorway} lost={s.estimated} />
+      <Speed v={s.speed * 3.6} limit={off ? 0 : s.limit} over={!off && s.speeding} hide={ses.route.mode === 'foot'} road={off ? undefined : s.road?.refs[0] ?? s.road?.name} motorway={s.road?.motorway} lost={s.estimated ? s.uncertainty : 0} />
       <NavFabs />
 
       <div class="nav-bottom" ref={bottom}>
@@ -125,13 +125,13 @@ export function NavView() {
   );
 }
 
-function Speed({ v, limit, over, hide, road, motorway, lost }: { v: number; limit: number; over: boolean; hide?: boolean; road?: string; motorway?: boolean; lost?: boolean }) {
+function Speed({ v, limit, over, hide, road, motorway, lost }: { v: number; limit: number; over: boolean; hide?: boolean; road?: string; motorway?: boolean; lost?: number }) {
   if (hide) return null;
   return (
     <div class="speed-box">
       <div class={`speed ${over ? 'over' : ''} ${v >= 99.5 ? 'wide' : ''}`} aria-label={`${Math.round(v)} kilómetros por hora`}><b>{Math.round(v)}</b><span>km/h</span></div>
       {limit > 0 && <Limit v={limit} />}
-      {(road || lost) && <div class="here">{lost ? 'Sin señal GPS' : /^[A-Z]{1,3}-?\d/.test(road!) ? <Shield r={road!} motorway={motorway} /> : road}</div>}
+      {(road || lost) && <div class="here">{lost ? <span class="est">Posición estimada ±{fmtDist(lost)}</span> : /^[A-Z]{1,3}-?\d/.test(road!) ? <Shield r={road!} motorway={motorway} /> : road}</div>}
     </div>
   );
 }
@@ -259,7 +259,7 @@ export function FreeView() {
   const bottom = useRef<HTMLDivElement>(null), side = landscape();
   useEffect(() => {
     document.documentElement.style.setProperty('--barh', `${bottom.current?.offsetHeight ?? 90}px`);
-    view.insets = side ? { top: 10, right: 76, bottom: 16, left: 300 } : { top: safe.value.top + 60, right: 10, bottom: (bottom.current?.offsetHeight ?? 90) + 12, left: 10 };
+    view.insets = side ? { top: safe.value.top + 10, right: safe.value.right + 76, bottom: safe.value.bottom + 16, left: safe.value.left + 300 } : { top: safe.value.top + 60, right: 10, bottom: (bottom.current?.offsetHeight ?? 90) + 12, left: 10 };
   }, [side]);
   const lim = useComputed(() => free.value?.road?.limit ?? 0);
   if (!f) return null;
