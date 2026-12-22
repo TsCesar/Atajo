@@ -1,3 +1,4 @@
+import { conn, onReconnect } from './net.ts';
 import { gfx, mapSlow } from './graphics.ts';
 import { batch, computed, effect, signal } from '@preact/signals';
 import { fetchRoutes } from '../api/routing.ts';
@@ -10,6 +11,7 @@ import { isAbort } from '../api/http.ts';
 import { sunAltitude } from '../api/extras.ts';
 import { TILE_ICON, TILE_KIND } from '../api/kinds.ts';
 import { host, on } from '../native/bridge.ts';
+import type { Sight } from '../api/explore.ts';
 import type { RouteHazard } from '../nav/hazards.ts';
 import type { Camera, FuelStation, Hazard, Mode, Place, Route } from '../types.ts';
 import { Line, dist, inBbox, padBbox, simplify, bboxOf, type LngLat } from '../util/geo.ts';
@@ -18,28 +20,35 @@ import { batteryFree, fix, openBatterySettings, precise, quality, requestLocatio
 import { addRecent, save, saved, set, settings } from './settings.ts';
 import { cameraList, incidentList, loadTraffic, onRoute, radarList } from './traffic.ts';
 import { reports, syncReports } from './reports.ts';
-import { arrived, free, nav, reroute, session, start, startFree, stop, unfinished } from './nav.ts';
+import { arrived, free, nav, reroute, session, start, startFree, stop, unfinished, setToast } from './nav.ts';
 
 // --- pantallas -----------------------------------------------------------------------------------------
 
 export type SearchFor = 'go' | 'from' | 'stop' | 'home' | 'work' | 'detour';
 export type Screen =
   | { id: 'explore' }
-  | { id: 'search'; for: SearchFor }
+  | { id: 'search'; for: SearchFor; text?: string }
   | { id: 'place'; place: Place; loading: boolean }
   | { id: 'results' }
   | { id: 'plan' }
   | { id: 'settings' }
   | { id: 'offline' }
   | { id: 'about' }
-  | { id: 'licenses' };
+  | { id: 'licenses' }
+  | { id: 'sights' }
+  | { id: 'sight'; sight: Sight }
+  | { id: 'itinerary' }
+  | { id: 'privacy' }
+  | { id: 'usage' }
+  | { id: 'categories' };
 export type Sheet = { id: 'layers' } | { id: 'report' } | { id: 'hazard'; h: Hazard } | { id: 'camera'; c: Camera } | { id: 'steps' } | { id: 'navmenu' };
 
 export const stack = signal<Screen[]>([{ id: 'explore' }]);
 export const screen = computed(() => stack.value[stack.value.length - 1]);
 export const sheet = signal<Sheet | null>(null);
 export const toast = signal<{ text: string; action?: string; run?: () => void; t: number } | null>(null);
-export const online = signal(typeof navigator === 'undefined' ? true : navigator.onLine);
+/** Hay conexión útil (lo dice Android y lo confirman las peticiones): ver state/net.ts */
+export const online = computed(() => conn.value !== 'offline');
 
 let toastTimer = 0;
 export function say(text: string, action?: string, run?: () => void, ms = 4500) {
@@ -430,6 +439,15 @@ export function loadAround() {
 
 // --- arranque -------------------------------------------------------------------------------------------------
 
+// Los mensajes del viaje (parada añadida o no, sin conexión) salen como el resto de avisos breves
+setToast((t) => say(t));
+
+// Al volver la conexión: tráfico, incidencias y avisos de la zona otra vez al día
+onReconnect.add(() => {
+  lastLoad = '';
+  loadAround();
+});
+
 export function startMap(el: HTMLElement) {
   const last = JSON.parse(localStorage.getItem('camara') ?? 'null') as { center: LngLat; zoom: number } | null;
   const s = settings.value;
@@ -504,8 +522,6 @@ export function startMap(el: HTMLElement) {
       compute();
     }, 15000);
   }
-  addEventListener('online', () => (online.value = true));
-  addEventListener('offline', () => (online.value = false));
 }
 
 export const parkedPlace = (): Place | null => (saved.value.parked ? { id: 'parked', name: 'Tu coche', kind: 'Aparcamiento', icon: 'car', at: saved.value.parked.at, tags: {} } : null);

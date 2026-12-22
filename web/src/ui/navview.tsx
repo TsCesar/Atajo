@@ -12,7 +12,7 @@ import { removeReport, report, REPORTS } from '../state/reports.ts';
 import { set, settings } from '../state/settings.ts';
 import { hush } from '../state/speaker.ts';
 import type { Maneuver } from '../types.ts';
-import { Btn, Fab, HazardSign, Icon, landscape, Modal, safe, Shield, size, Spinner } from './kit.tsx';
+import { Btn, Fab, HazardSign, Icon, landscape, Modal, safe, Shield, size, Spinner, type IconName } from './kit.tsx';
 import { laneSvg, maneuverSvg } from './maneuver.ts';
 import { ResultRow } from './place.tsx';
 import { Steps } from './plan.tsx';
@@ -114,7 +114,7 @@ export function NavView() {
         <div class="bar">
           <button type="button" class="bar-x" aria-label="Terminar la navegación" onClick={endTrip}><Icon n="x" s={26} /></button>
           <button type="button" class="bar-eta" aria-label="Más opciones del viaje" onClick={() => (sheet.value = { id: 'navmenu' })}>
-            <b>{fmtClock(s.eta)}</b>
+            <b>{fmtClock(s.eta)}{s.learned && <i class="learned" title="Corregida con lo aprendido de tus viajes" aria-label="según tus viajes"><Icon n="sparkle" s={13} /></i>}</b>
             <span>{fmtDur(s.left)}</span>
             <span>{fmtDist(s.remaining)}</span>
             <Icon n="caret-up" s={20} />
@@ -162,9 +162,10 @@ function PromptCard() {
     f?.();
   };
   return (
-    <div class="prompt" role="alertdialog" aria-label={p.title} key={p.id}>
+    <div class={`prompt ${p.icons ? 'stop' : ''}`} role="alertdialog" aria-label={p.title} key={p.id}>
       {p.hazard && <HazardSign h={p.hazard} s={44} />}
-      <div class="alert-t"><b>{p.title}</b>{p.detail && <span>{p.detail}</span>}</div>
+      {p.icons && <div class="stop-icons" aria-hidden="true">{p.icons.slice(0, 4).map((n, i) => <Icon key={i} n={n as IconName} s={22} />)}</div>}
+      <div class="alert-t"><b>{p.title}</b>{p.detail && p.detail.split('\n').map((l, i) => <span key={i}>{l}</span>)}</div>
       <div class="prompt-acts">
         <Btn label={p.no} onClick={() => end(p.onNo)} />
         <Btn label={p.yes} kind="main" onClick={() => end(p.onYes)} />

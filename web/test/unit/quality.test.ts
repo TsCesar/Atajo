@@ -42,7 +42,7 @@ test('qué recorta cada perfil', () => {
   assert.equal(qualityFor('ahorro', 0).pixelRatio, 1);
 });
 
-test('fluidez: solo cuenta como tirones si el 90 % de las imágenes tarda más de 50 ms', () => {
+test('fluidez: solo cuenta como tirones si el 90 % de las imágenes tarda más de 50 ms, y se mantiene', () => {
   const seen: boolean[] = [], s = new Smoothness((x) => seen.push(x), 30);
   let t = 0;
   const run = (n: number, dt: number) => { for (let i = 0; i < n; i++) s.frame((t += dt)); };
@@ -55,13 +55,9 @@ test('fluidez: solo cuenta como tirones si el 90 % de las imágenes tarda más d
   assert.deepEqual(seen, []);
   run(31, 80);
   assert.deepEqual(seen, [true], '12 por segundo sí');
-  // Para volver pide holgura y al menos dos minutos desde el último cambio
-  run(31, 16);
-  assert.deepEqual(seen, [true], 'antes de dos minutos no cambia');
-  t += 130_000;
-  s.frame(t);
-  run(31, 30);
-  assert.deepEqual(seen, [true], 'a 33 por segundo todavía no hay holgura');
-  run(61, 16);
-  assert.deepEqual(seen, [true, false]);
+  // Con el perfil ligero irá fluido, pero no se vuelve al pesado: evita el ir y venir
+  t += 300_000;
+  run(91, 16);
+  assert.deepEqual(seen, [true]);
+  assert.equal(s.slow, true);
 });

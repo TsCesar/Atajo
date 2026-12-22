@@ -1,4 +1,5 @@
 import { host, on } from '../native/bridge.ts';
+import { Health, Usage } from './health.ts';
 
 export class HttpError extends Error {
   readonly kind: 'offline' | 'timeout' | 'http' | 'abort';
@@ -28,12 +29,61 @@ on('http', (r: { id: number; status: number; error?: string }) => {
   fn?.(r);
 });
 
+/** Calidad real de la conexión, medida con las propias peticiones (ver state/net.ts). */
+export const health = new Health();
+/** Peticiones por servicio y día, solo en el teléfono (Ajustes → Datos y servicios). */
+export const usage = new Usage(load());
+let saveTimer = 0;
+function load() {
+  try {
+    return JSON.parse(localStorage.getItem('uso') ?? 'null');
+  } catch {
+    return null;
+  }
+}
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return '';
+  }
+};
+/** Avisa a quien quiera saber que la conexión ha cambiado de estado. */
+export const onHealth = new Set<() => void>();
+
 /**
  * Petición HTTP. En el móvil la hace la parte nativa: así no depende de que el servidor permita CORS
  * y se identifica con el nombre de la app, como piden los servicios de OpenStreetMap.
  * El cuerpo se recoge después de /__res/<id>, sin pasar megas por el puente.
+ * Cada petición cuenta para el uso por servicio y para saber si la conexión va bien.
  */
 export async function request(url: string, o: RequestOptions = {}): Promise<Response> {
+  const h = hostOf(url), t0 = Date.now(), before = health.state(t0);
+  if (h) {
+    usage.count(h, t0);
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        localStorage.setItem('uso', JSON.stringify(usage.days));
+      } catch { /* sin espacio */ }
+    }, 3000) as unknown as number;
+  }
+  try {
+    const r = await send(url, o);
+    if (h) health.record(h, true, Date.now() - t0);
+    return r;
+  } catch (e) {
+    // Una respuesta HTTP, aunque sea de error, dice que la red funciona; un 5xx o un 429 es el servicio
+    // saturado. Sin respuesta (sin red, tiempo agotado) sí es la conexión. Cancelar no dice nada.
+    if (h && e instanceof HttpError && e.kind === 'http') health.record(h, true, Date.now() - t0, Date.now(), !(e.status >= 500 || e.status === 429));
+    else if (h && e instanceof HttpError && e.kind !== 'abort') health.record(h, false, Date.now() - t0);
+    throw e;
+  } finally {
+    if (health.state() !== before) for (const fn of onHealth) fn();
+  }
+}
+
+async function send(url: string, o: RequestOptions = {}): Promise<Response> {
   const timeout = o.timeout ?? 15000;
   if (o.signal?.aborted) throw new HttpError('abort');
   if (!host) return direct(url, o, timeout);

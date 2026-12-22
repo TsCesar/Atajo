@@ -25,6 +25,8 @@ const KEYS: [RegExp, FuelType][] = [
 
 export function parseStations(j: any): FuelStation[] {
   const out: FuelStation[] = [];
+  // Las condiciones de reutilización piden indicar la fecha de actualización de los datos
+  const updated = typeof j?.Fecha === 'string' ? j.Fecha.trim().replace(/:\d\d$/, '').slice(0, 16) : undefined;
   for (const raw of j?.ListaEESSPrecio ?? []) {
     const e: Record<string, string> = {};
     for (const k in raw) e[plain(k)] = raw[k];
@@ -38,7 +40,7 @@ export function parseStations(j: any): FuelStation[] {
       if (t && v > 0.2 && v < 5) prices[t[1]] = v;
     }
     if (!Object.keys(prices).length) continue;
-    out.push({ id: `mitma:${e['ideess']}`, name: title(e['rotulo'] || 'Gasolinera'), at, address: title(e['direccion'] ?? ''), town: e['municipio'] ?? e['localidad'] ?? '', hours: e['horario'] ?? '', prices });
+    out.push({ id: `mitma:${e['ideess']}`, name: title(e['rotulo'] || 'Gasolinera'), at, address: title(e['direccion'] ?? ''), town: e['municipio'] ?? e['localidad'] ?? '', hours: e['horario'] ?? '', updated, prices });
   }
   return out;
 }

@@ -4,7 +4,8 @@ import { render } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { host, on } from './native/bridge.ts';
 import { view } from './map/view.ts';
-import { dark, directions, home, loadAround, online, openCategory, openPlace, push, screen, sheet, startMap, toast } from './state/app.ts';
+import { dark, directions, editPlan, go, home, loadAround, me, openCategory, openPlace, plan, push, say, screen, sheet, startMap, toast } from './state/app.ts';
+import { set } from './state/settings.ts';
 import { CATEGORIES } from './api/overpass.ts';
 import { parseCoords, reverse, search } from './api/search.ts';
 import type { Place } from './types.ts';
@@ -21,6 +22,12 @@ import { About, CameraSheet, HazardSheet, LayersSheet, Licenses, Offline, Settin
 import { PlaceSheet, Results } from './ui/place.tsx';
 import { Planner } from './ui/plan.tsx';
 import { SearchScreen } from './ui/search.tsx';
+import { ItineraryPage, SightPage, SightsPage } from './ui/sights.tsx';
+import { AllCategories, Privacy, UsagePage } from './ui/data.tsx';
+import { parseLink, type LinkAction, type Target } from './api/links.ts';
+import { conn } from './state/net.ts';
+import './state/eta.ts';
+import './state/smartstops.ts';
 
 function Toast() {
   const t = toast.value;
@@ -35,14 +42,22 @@ function Toast() {
 
 function App() {
   const el = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => startMap(el.current!), []);
+  useLayoutEffect(() => {
+    try {
+      startMap(el.current!);
+    } catch (e) {
+      // MapLibre no ha podido crear el contexto WebGL 2: el equipo no puede dibujar el mapa
+      console.warn(e);
+      gpuFail();
+    }
+  }, []);
   const s = screen.value, o = sheet.value;
   // Conduciendo sin destino se puede buscar y elegir ruta sin dejar de recibir avisos
   const driving = !!session.value || (!!free.value && s.id === 'explore');
   return (
     <div class={`app ${landscape() ? 'land' : ''} ${driving ? 'driving' : ''}`}>
       <div id="map" ref={el} />
-      {!online.value && !driving && <div class="offline"><Icon n="wifi-slash" s={18} />Sin conexión</div>}
+      {conn.value !== 'online' && !driving && <div class={`offline ${conn.value}`} role="status"><Icon n={conn.value === 'offline' ? 'wifi-slash' : 'wifi-low'} s={18} />{conn.value === 'offline' ? 'Sin conexión: uso lo descargado' : 'Conexión débil'}</div>}
       <TopChips />
       <MapControls />
       <Credit />
@@ -55,11 +70,17 @@ function App() {
         </>
       )}
       <LocationCard />
-      {s.id === 'search' && <SearchScreen why={s.for} />}
+      {s.id === 'search' && <SearchScreen why={s.for} text={s.text} />}
       {s.id === 'settings' && <Settings />}
       {s.id === 'offline' && <Offline />}
       {s.id === 'about' && <About />}
       {s.id === 'licenses' && <Licenses />}
+      {s.id === 'sights' && <SightsPage />}
+      {s.id === 'sight' && <SightPage key={s.sight.id} s={s.sight} />}
+      {s.id === 'itinerary' && <ItineraryPage />}
+      {s.id === 'privacy' && <Privacy />}
+      {s.id === 'usage' && <UsagePage />}
+      {s.id === 'categories' && <AllCategories />}
       {o?.id === 'layers' && <LayersSheet />}
       {o?.id === 'report' && <ReportSheet />}
       {o?.id === 'hazard' && <HazardSheet h={o.h} />}
@@ -82,6 +103,12 @@ on('insets', insets);
 on('pip', (b: boolean) => root.classList.toggle('pip', b));
 
 effect(() => {
+  const st = settings.value;
+  root.style.setProperty('--ts', String(Math.min(1.4, Math.max(0.9, st.textScale || 1))));
+  if (st.contrast) root.dataset.contrast = 'alto';
+  else delete root.dataset.contrast;
+});
+effect(() => {
   root.dataset.theme = dark.value ? 'dark' : 'light';
   host?.bars(!dark.value && !settings.value.satellite);
 });
@@ -97,9 +124,84 @@ function offer(p: Place, go = false) {
   };
 }
 
-/** Enlaces geo:, google.navigation: y texto compartido desde otras apps. */
+/** Sitio a partir de un destino de la Navigation API: coordenadas (con su nombre) o una dirección. */
+async function resolveTarget(t: Target): Promise<Place | null> {
+  if ('at' in t) {
+    const p = await reverse(t.at).catch(() => null);
+    return { ...(p ?? { icon: 'marker' }), name: t.name ?? p?.name ?? 'Destino', id: `pt:${t.at.join()}`, at: t.at };
+  }
+  const [p] = await search(t.address, me()).catch(() => [] as Place[]);
+  return p ? { ...p, name: t.name ?? p.name } : null;
+}
+
+/** Arranca la navegación en cuanto la ruta esté calculada (o se rinde si hay un error). */
+function startWhenReady() {
+  const t0 = Date.now();
+  const dispose = effect(() => {
+    const p = plan.value;
+    const done = (p.routes.length && !p.loading) || !!p.error || Date.now() - t0 > 30000;
+    if (!done) return;
+    queueMicrotask(() => {
+      dispose();
+      if (p.routes.length && screen.value.id === 'plan' && !session.value) go();
+    });
+  });
+}
+
+/**
+ * Atajo Navigation API (docs/api-navegacion.md). Todo llega validado por parseLink. En plena ruta,
+ * nada la interrumpe sin preguntar.
+ */
+async function runLink(a: Exclude<LinkAction, null>) {
+  if (a.kind === 'error') return say(`Enlace de Atajo no válido: ${a.why}`, undefined, undefined, 7000);
+  if (a.kind === 'search') {
+    if (!session.value) home();
+    return push({ id: 'search', for: 'go', text: a.q });
+  }
+  const need = async (t: Target) => {
+    const p = await resolveTarget(t);
+    if (!p) say('No encuentro ese destino');
+    return p;
+  };
+  if (a.kind === 'navigate') {
+    const p = await need(a.to);
+    if (!p) return;
+    if (a.mode) set({ mode: a.mode });
+    if (session.value) return offer(p, true);
+    home();
+    directions(p);
+    startWhenReady();
+    return;
+  }
+  if (a.kind === 'add-stop') {
+    const p = await need(a.stop);
+    if (!p) return;
+    if (!session.value) {
+      home();
+      return openPlace(p);
+    }
+    prompt.value = { id: `api:${p.id}`, title: `¿Añadir parada en ${p.name}?`, detail: 'Te lo pide otra app', yes: 'Añadir parada', no: 'Ahora no', until: Date.now() + 30000, onYes: () => void addStop(p) };
+    return;
+  }
+  // plan: se muestra la ruta, no se arranca
+  const to = await need(a.to);
+  if (!to) return;
+  const via = (await Promise.all(a.via.map((at) => resolveTarget({ at })))).filter((x): x is Place => !!x);
+  const from = a.from ? await resolveTarget({ at: a.from }) : null;
+  const show = () => {
+    home();
+    directions(to, from);
+    editPlan({ stops: [...via, to], ...(a.mode ? { mode: a.mode } : {}) });
+  };
+  if (!session.value) return show();
+  prompt.value = { id: `api-plan:${to.id}`, title: `¿Ver otra ruta hacia ${to.name}?`, detail: 'Terminará la navegación actual', yes: 'Ver la ruta', no: 'Seguir', until: Date.now() + 30000, onYes: () => { stop(); show(); } };
+}
+
+/** Enlaces atajo://, geo:, google.navigation: y texto compartido desde otras apps. */
 async function openLink(raw: string) {
   const s = raw.trim();
+  const api = parseLink(s);
+  if (api) return runLink(api);
   if (s === 'atajo:casa' || s === 'atajo:trabajo') {
     const p = s.endsWith('casa') ? saved.value.home : saved.value.work;
     return p ? offer(p, true) : push({ id: 'search', for: s.endsWith('casa') ? 'home' : 'work' });
@@ -123,8 +225,17 @@ async function openLink(raw: string) {
   }
   home();
   if (at) {
+    const id = `pt:${at.join()}`, base: Place = { name: label ?? 'Punto compartido', icon: 'marker', id, at };
+    // Fuera de ruta, la ficha sale ya; la dirección llega después (Nominatim admite una petición por segundo)
+    if (!session.value) openPlace(base);
     const p = await reverse(at).catch(() => null);
-    return offer({ ...(p ?? { name: 'Punto compartido', icon: 'marker' }), name: label ?? p?.name ?? 'Punto compartido', id: `pt:${at.join()}`, at });
+    const full: Place = { ...(p ?? base), name: label ?? p?.name ?? base.name, id, at };
+    if (!session.value) {
+      const top = screen.value;
+      if (top.id === 'place' && top.place.id === id) openPlace(full, { replace: true, fly: false });
+      return;
+    }
+    return offer(full);
   }
   const words = text.replace(/https?:\/\/\S+/g, '').trim();
   if (!words) return;
@@ -135,23 +246,16 @@ async function openLink(raw: string) {
 on('link', openLink);
 
 /** El mapa necesita WebGL 2. Algunas tablets y radios de coche baratas tienen gráficos que no lo admiten. */
-function webgl(): 'ok' | 'old' | 'gpu' {
-  if (typeof WebGL2RenderingContext === 'undefined') return 'old';
-  try {
-    const c = document.createElement('canvas').getContext('webgl2');
-    if (!c) return 'gpu';
-    c.getExtension('WEBGL_lose_context')?.loseContext();
-    return 'ok';
-  } catch {
-    return 'gpu';
-  }
-}
-const gl = webgl();
+/**
+ * El mapa necesita WebGL 2. Si el navegador ni lo conoce, la WebView está anticuada. Si lo conoce
+ * pero el procesador gráfico no lo admite, lo dirá MapLibre al crear el mapa (ver App): crear aquí
+ * un contexto de prueba costaba un contexto gráfico de más en cada arranque.
+ */
+const GPU_FAIL = '<p class="fatal">Este equipo no puede dibujar el mapa: su procesador gráfico no admite WebGL 2. Actualiza Android System WebView en Play Store; si ya está al día, el equipo no es compatible con Atajo.</p>';
+export const gpuFail = () => void (document.body.innerHTML = GPU_FAIL);
+const gl: 'ok' | 'old' = typeof WebGL2RenderingContext === 'undefined' ? 'old' : 'ok';
 if (gl !== 'ok') {
-  document.body.innerHTML =
-    gl === 'old'
-      ? '<p class="fatal">Tu móvil tiene una versión antigua de Android System WebView. Actualízala en Play Store y vuelve a abrir Atajo.</p>'
-      : '<p class="fatal">Este equipo no puede dibujar el mapa: su procesador gráfico no admite WebGL 2. Actualiza Android System WebView en Play Store; si ya está al día, el equipo no es compatible con Atajo.</p>';
+  document.body.innerHTML = '<p class="fatal">Tu móvil tiene una versión antigua de Android System WebView. Actualízala en Play Store y vuelve a abrir Atajo.</p>';
 } else {
   render(<App />, document.getElementById('app')!);
   loadReports();

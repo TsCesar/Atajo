@@ -39,6 +39,8 @@ export interface NavState {
   zone: { avg: number; left: number; limit: number } | null;
   /** paradas intermedias ya alcanzadas */
   stopsDone: number;
+  /** la hora de llegada está corregida con lo aprendido de tus viajes (Smart ETA) */
+  learned?: boolean;
 }
 
 export interface NavOptions {

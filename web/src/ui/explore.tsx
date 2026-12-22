@@ -48,13 +48,18 @@ export function Explore() {
         }
       >
         <div class="cats">
-          {CATEGORIES.slice(0, 8).map((c) => (
+          {CATEGORIES.slice(0, 7).map((c) => (
             <button type="button" key={c.id} onClick={() => openCategory(c)}>
               <i><PlaceIcon n={c.icon} s={20} /></i>
               {c.label}
             </button>
           ))}
+          <button type="button" onClick={() => push({ id: 'categories' })}>
+            <i><Icon n="dots-three-vertical" s={20} /></i>
+            Más
+          </button>
         </div>
+        <Row lead={<i class="dot"><Icon n="binoculars" s={20} /></i>} title="Qué ver cerca" sub="Monumentos, museos, miradores y naturaleza" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'sights' })} />
         {s.parked && (
           <Row
             lead={<i class="dot blue"><PlaceIcon n="parking" /></i>}

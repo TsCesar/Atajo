@@ -149,6 +149,8 @@ export interface FuelStation {
   town: string;
   hours: string;
   prices: Partial<Record<FuelType, number>>;
+  /** fecha y hora de los precios según el Ministerio ("22/12/2026 17:43") */
+  updated?: string;
 }
 
 export type FuelType = 'g95' | 'g98' | 'diesel' | 'dieselplus' | 'glp';

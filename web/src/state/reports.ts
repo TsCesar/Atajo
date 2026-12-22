@@ -101,10 +101,28 @@ export function vote(id: string, still: boolean) {
   publish();
 }
 
+/**
+ * Lo que manda un servidor de avisos no es de fiar: solo pasan avisos con identificador, tipo
+ * conocido, coordenadas y fecha válidas, y como mucho 500.
+ */
+export function validRows(x: unknown): Row[] {
+  if (!Array.isArray(x)) return [];
+  const kinds = new Set(REPORTS.map((r) => r.kind as string));
+  const out: Row[] = [];
+  for (const r of x.slice(0, 500) as any[]) {
+    if (!r || typeof r !== 'object') continue;
+    const lat = Number(r.lat), lng = Number(r.lng), t = Number(r.t), votes = Number(r.votes ?? 0);
+    if (typeof r.id !== 'string' || !/^[a-z0-9]{6,20}$/.test(r.id) || !kinds.has(r.kind)) continue;
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 85 || Math.abs(lng) > 180 || !Number.isFinite(t)) continue;
+    out.push({ id: r.id, kind: r.kind, lat, lng, t: Math.min(t, Date.now()), votes: Number.isFinite(votes) ? Math.max(0, Math.min(99, Math.round(votes))) : 0 } as Row);
+  }
+  return out;
+}
+
 export async function syncReports(b: BBox) {
   if (!base()) return;
   try {
-    shared = await getJson<Row[]>(`${base()}/reports?bbox=${b.map((x) => x.toFixed(3)).join()}`, { timeout: 8000 });
+    shared = validRows(await getJson<unknown>(`${base()}/reports?bbox=${b.map((x) => x.toFixed(3)).join()}`, { timeout: 8000 }));
     publish();
   } catch {
     /* servidor apagado: siguen los propios */

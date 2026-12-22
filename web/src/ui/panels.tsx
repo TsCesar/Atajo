@@ -8,8 +8,10 @@ import { deleteRegion, fetchTiles, regions, saveRegion, tilesIn, type Region } f
 import { back, me, push, say, sheet } from '../state/app.ts';
 import { removeReport } from '../state/reports.ts';
 import { set, settings } from '../state/settings.ts';
+import { netInfo } from '../state/net.ts';
 import { gfx, graphics } from '../state/graphics.ts';
 import { PROFILES } from '../map/quality.ts';
+import { STOP_CATS, freqGap, type Frequency } from '../nav/smartstops.ts';
 import { say as speak, voices } from '../state/speaker.ts';
 import { incidentsAt } from '../state/traffic.ts';
 import type { Camera, Hazard } from '../types.ts';
@@ -71,7 +73,7 @@ export function CameraSheet({ c }: { c: Camera }) {
   );
 }
 
-const Page = ({ title, children }: { title: string; children: preact.ComponentChildren }) => (
+export const Page = ({ title, children }: { title: string; children: preact.ComponentChildren }) => (
   <div class="page">
     <div class="page-head"><Btn n="arrow-left" label="Volver" hideLabel kind="plain" onClick={back} /><h1>{title}</h1></div>
     <div class="page-body">{children}<div class="sab" /></div>
@@ -148,7 +150,30 @@ export function Settings() {
 
       <h3 class="sec">Aspecto</h3>
       <Choice label="Tema" value={s.theme} options={[{ v: 'auto', label: 'Automático', n: 'clock' }, { v: 'light', label: 'Día', n: 'sun' }, { v: 'dark', label: 'Noche', n: 'moon' }]} onChange={(v) => set({ theme: v as 'auto' })} />
+      <Choice label="Tamaño del texto" value={s.textScale} options={[{ v: 1, label: 'Normal' }, { v: 1.15, label: 'Grande' }, { v: 1.3, label: 'Muy grande' }]} onChange={(v) => set({ textScale: v })} />
+      <Toggle on={s.contrast} label="Contraste alto" sub="Textos y bordes más marcados, para ver mejor al sol" onChange={(v) => set({ contrast: v })} />
       <Graphics />
+
+      <h3 class="sec">Recomendaciones inteligentes</h3>
+      <StopsFrequency value={s.stopsFreq} onChange={(v) => set({ stopsFreq: v })} />
+      <p class="fine">Atajo solo propone una parada cuando tiene sentido (descanso tras dos horas, hora de comer en un viaje largo…), nunca en mitad de una maniobra. Aunque elijas un intervalo, sin una necesidad real no propone nada.</p>
+      {s.stopsFreq !== 'off' && (
+        <>
+          <label class="field">
+            <span>Desvío máximo</span>
+            <select value={String(s.stopsMaxDetour)} onChange={(e) => set({ stopsMaxDetour: +e.currentTarget.value })}>
+              <option value="0">Según el sitio (8 a 12 min)</option>
+              {[2, 5, 10].map((m) => <option key={m} value={m}>{m} min</option>)}
+            </select>
+          </label>
+          <Toggle on={s.stopsVoice} label="Decir las propuestas en voz alta" sub="Con la voz en «Todo», después de las indicaciones y nunca cerca de una maniobra" onChange={(v) => set({ stopsVoice: v })} />
+          {STOP_CATS.map((c) => <Toggle key={c.id} on={s.stopsCats[c.id]} label={c.name} onChange={(v) => set({ stopsCats: { ...s.stopsCats, [c.id]: v } })} />)}
+        </>
+      )}
+
+      <h3 class="sec">Privacidad y datos</h3>
+      <Row title="Privacidad y datos" sub="Lo aprendido, historial, favoritos, copia de seguridad" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'privacy' })} />
+      <Row title="Datos y servicios" sub="Cuántas consultas hace Atajo a cada servicio" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'usage' })} />
 
       <h3 class="sec">Servicios opcionales</h3>
       <form class="field col" onSubmit={(e) => { e.preventDefault(); set({ trafficKey: key.current!.value.trim() }); key.current!.blur(); say(key.current!.value.trim() ? 'Tráfico en directo activado' : 'Tráfico en directo desactivado'); }}>
@@ -193,41 +218,90 @@ export function Licenses() {
 const mb = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(0)} MB` : `${Math.max(1, Math.round(b / 1e3))} kB`);
 
 export function Offline() {
-  const list = useSignal<Region[]>([]), run = useSignal<{ done: number; all: number; bytes: number } | null>(null), ctl = useRef<AbortController | null>(null);
+  const list = useSignal<Region[]>([]), run = useSignal<{ done: number; all: number; bytes: number; name: string } | null>(null), ctl = useRef<AbortController | null>(null);
+  const space = useSignal<{ used: number; quota: number } | null>(null);
   const load = () => regions().then((r) => (list.value = r));
-  useEffect(() => void load(), []);
+  useEffect(() => {
+    void load();
+    navigator.storage?.estimate?.().then((e) => (space.value = { used: e.usage ?? 0, quota: e.quota ?? 0 })).catch(() => {});
+  }, []);
   const box = view.box, tiles = tilesIn(box), n = tiles.length, big = n > 3000;
-  const download = async () => {
-    const c = (ctl.current = new AbortController());
-    run.value = { done: 0, all: n, bytes: 0 };
-    const name = document.querySelector<HTMLInputElement>('#zona')?.value.trim() || 'Zona guardada';
-    const r = await fetchTiles(tiles, 1, (done, bytes) => (run.value = { done, all: n, bytes }), c.signal);
+  /** Descarga (o actualiza) una zona. Con datos móviles se pregunta antes. */
+  const grab = async (r: { name: string; box: typeof box; id?: string }, anyway = false) => {
+    const net = netInfo.value;
+    if (!anyway && (net.metered || net.type === 'cell')) return say('Estás con datos móviles: la descarga puede ocupar decenas de MB', 'Descargar igualmente', () => void grab(r, true), 9000);
+    const list2 = tilesIn(r.box), c = (ctl.current = new AbortController());
+    run.value = { done: 0, all: list2.length, bytes: 0, name: r.name };
+    const res = await fetchTiles(list2, 1, (done, bytes) => (run.value = { done, all: list2.length, bytes, name: r.name }), c.signal);
     run.value = null;
-    if (c.signal.aborted) return say('Descarga cancelada');
-    if (r.failed > n * 0.02) return say('La descarga se ha cortado. Vuelve a intentarlo: lo que ya está no se repite.');
-    await saveRegion({ id: String(Date.now()), name, box, tiles: n, bytes: r.bytes, t: Date.now() });
-    say(`${name}: descargada`);
-    load();
+    if (c.signal.aborted) return say('Descarga cancelada: lo descargado se conserva');
+    if (res.failed > list2.length * 0.02) return say(`Faltan ${res.failed} de ${list2.length} partes del mapa. Vuelve a intentarlo con conexión: lo que ya está no se repite.`);
+    await saveRegion({ id: r.id ?? String(Date.now()), name: r.name, box: r.box, tiles: list2.length, bytes: res.bytes, t: Date.now() });
+    say(r.id ? `${r.name}: completa y al día` : `${r.name}: descargada`);
+    void load();
+    navigator.storage?.estimate?.().then((e) => (space.value = { used: e.usage ?? 0, quota: e.quota ?? 0 })).catch(() => {});
   };
   return (
     <Page title="Mapas sin conexión">
       <p class="hint">Se guarda la parte del mapa que estabas viendo. Además, el mapa de cada ruta se guarda solo al empezar a navegar, por si te quedas sin cobertura.</p>
+      <p class="fine">Sin conexión funcionan el mapa guardado, la ruta en curso con sus indicaciones y lo último que se supo del tráfico (marcado como antiguo). Buscar, calcular rutas nuevas y recalcular necesitan conexión.</p>
+      {space.value && space.value.quota > 0 && <p class="fine">Espacio de Atajo en el teléfono: {mb(space.value.used)} usados de {mb(space.value.quota)} disponibles.</p>}
       {run.value ? (
         <div class="field col">
-          <span>Descargando, {Math.round((run.value.done / run.value.all) * 100)} % ({mb(run.value.bytes)})</span>
+          <span>{run.value.name}: {Math.round((run.value.done / Math.max(1, run.value.all)) * 100)} % ({mb(run.value.bytes)})</span>
           <progress max={run.value.all} value={run.value.done} />
           <Btn label="Cancelar" onClick={() => ctl.current?.abort()} />
         </div>
       ) : (
         <div class="field col">
           <span>{big ? 'La zona es demasiado grande: acerca el mapa y vuelve a entrar aquí.' : `Ocupará unos ${mb(n * 26000)}.`}</span>
-          <div class="inline"><input id="zona" type="text" placeholder="Nombre de la zona" maxLength={40} /><Btn n="download-simple" label="Descargar" kind="main" disabled={big} onClick={download} /></div>
+          <div class="inline"><input id="zona" type="text" placeholder="Nombre de la zona" maxLength={40} /><Btn n="download-simple" label="Descargar" kind="main" disabled={big} onClick={() => void grab({ name: document.querySelector<HTMLInputElement>('#zona')?.value.trim() || 'Zona guardada', box })} /></div>
         </div>
       )}
       {list.value.length > 0 && <h3 class="sec">Zonas guardadas</h3>}
       {list.value.map((r) => (
-        <Row key={r.id} lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={r.name} sub={`${mb(r.bytes)}, del ${new Date(r.t).toLocaleDateString('es-ES')}`} end={<Btn n="trash" label={`Borrar ${r.name}`} hideLabel kind="plain" onClick={(e) => { e.stopPropagation(); deleteRegion(r.id).then(load); }} />} onClick={() => { back(); view.bounds(r.box); }} />
+        <Row key={r.id} lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={r.name} sub={`${mb(r.bytes)}, del ${new Date(r.t).toLocaleDateString('es-ES')}${Date.now() - r.t > 21 * 864e5 ? ' · conviene actualizarla' : ''}`} end={<>
+          <Btn n="arrows-clockwise" label={`Comprobar y actualizar ${r.name}`} hideLabel kind="plain" disabled={!!run.value} onClick={(e) => { e.stopPropagation(); void grab(r); }} />
+          <Btn n="trash" label={`Borrar ${r.name}`} hideLabel kind="plain" onClick={(e) => { e.stopPropagation(); deleteRegion(r.id).then(load); }} />
+        </>} onClick={() => { back(); view.bounds(r.box); }} />
       ))}
     </Page>
+  );
+}
+
+const FREQS: { v: Frequency; name: string; about?: string }[] = [
+  { v: 'off', name: 'Nunca' },
+  { v: 'relevant', name: 'Solo si hace falta', about: 'Recomendado' },
+  { v: 15, name: 'Cada 15 minutos como mucho' },
+  { v: 30, name: 'Cada 30 minutos como mucho' },
+  { v: 60, name: 'Cada hora como mucho' },
+];
+const CUSTOM_MIN = [10, 20, 45, 90, 120, 180, 240];
+
+/** Frecuencia de las paradas inteligentes: lista vertical para que quepa en cualquier pantalla. */
+function StopsFrequency({ value, onChange }: { value: Frequency; onChange: (v: Frequency) => void }) {
+  const custom = typeof value === 'number' && !FREQS.some((f) => f.v === value);
+  return (
+    <div class="radios" role="radiogroup" aria-label="Proponer paradas">
+      <span class="radios-title">Proponer paradas</span>
+      {FREQS.map((f) => (
+        <button type="button" key={String(f.v)} role="radio" aria-checked={value === f.v} class={`row radio ${value === f.v ? 'on' : ''}`} onClick={() => onChange(f.v)}>
+          <span class="row-main"><span class="row-title">{f.name}</span>{f.about && <span class="row-sub">{f.about}</span>}</span>
+          <span class="radio-dot" />
+        </button>
+      ))}
+      <button type="button" role="radio" aria-checked={custom} class={`row radio ${custom ? 'on' : ''}`} onClick={() => !custom && onChange(45)}>
+        <span class="row-main"><span class="row-title">A medida</span><span class="row-sub">{custom ? `Cada ${freqGap(value)} minutos como mucho` : 'Elige cada cuántos minutos'}</span></span>
+        <span class="radio-dot" />
+      </button>
+      {custom && (
+        <label class="field">
+          <span>Minutos entre propuestas</span>
+          <select value={String(freqGap(value))} onChange={(e) => onChange(+e.currentTarget.value)}>
+            {CUSTOM_MIN.map((m) => <option key={m} value={m}>{m} min</option>)}
+          </select>
+        </label>
+      )}
+    </div>
   );
 }

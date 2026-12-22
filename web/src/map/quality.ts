@@ -80,8 +80,8 @@ export function decide(setting: GraphicsSetting, device: Device, power: Power | 
 /**
  * Fluidez medida de verdad: intervalos entre imágenes mientras el mapa se dibuja seguido (gestos,
  * animaciones, navegación). Tirones = el 90 % más rápido tarda más de 50 ms (menos de 20 por
- * segundo). Para volver a la normalidad pide holgura (menos de 25 ms), y entre cambios deja pasar
- * al menos dos minutos para no ir dando saltos.
+ * segundo). Una vez detectados, se mantienen hasta que se reinicia la app: si no, el perfil más
+ * ligero iría fluido, se volvería al pesado y se repetiría el ciclo cada pocos minutos.
  */
 export class Smoothness {
   private buf: number[] = [];
@@ -107,8 +107,9 @@ export class Smoothness {
     if (this.buf.length < this.size) return;
     const sorted = [...this.buf].sort((a, b) => a - b), p90 = sorted[Math.floor(sorted.length * 0.9)];
     this.buf = [];
-    const next = this.slow ? p90 > 25 : p90 > 50;
-    if (next !== this.slow && t - this.changed > 120_000) {
+    if (this.slow || p90 <= 50) return;
+    const next = true;
+    if (t - this.changed > 120_000) {
       this.slow = next;
       this.changed = t;
       this.onChange(next);

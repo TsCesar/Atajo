@@ -32,6 +32,8 @@ const YEL = '#FFD400';
 
 /** Señal de un aviso. La misma en el mapa, en las listas y en la tarjeta de aviso. */
 export function hazardSvg(kind: HazardKind, limit?: number): string {
+  // Solo un número entero de 1 a 3 cifras llega al dibujo: nunca texto de fuera
+  limit = Number.isFinite(limit) && limit! > 0 && limit! < 1000 ? Math.round(limit!) : undefined;
   switch (kind) {
     case 'radar':
       return limit

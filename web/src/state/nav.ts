@@ -4,6 +4,8 @@ import { roadAt, withTraffic, type RoadHere } from '../api/live.ts';
 import { host, on } from '../native/bridge.ts';
 import { leadDistance } from '../nav/hazards.ts';
 import { NavEngine, Simulator, type NavState } from '../nav/engine.ts';
+import { insertIndex } from '../nav/smartstops.ts';
+import { onOffline, onReconnect } from './net.ts';
 import { fmtClock, fmtDist, fmtDur, heading, sayDist, target } from '../nav/phrases.ts';
 import { hazardPhrase } from '../nav/sayings.ts';
 import { maneuverPng } from '../ui/maneuver.ts';
@@ -30,6 +32,8 @@ export interface Prompt {
   title: string;
   detail?: string;
   hazard?: Hazard;
+  /** iconos de lo que ofrece (paradas inteligentes) */
+  icons?: string[];
   yes: string;
   no: string;
   onYes(): void;
@@ -38,6 +42,28 @@ export interface Prompt {
 }
 
 export const session = signal<Session | null>(null);
+
+/**
+ * Enganches del viaje para módulos que observan la navegación sin que esta dependa de ellos
+ * (llegada estimada que aprende, paradas inteligentes). `adjust` puede corregir lo que se muestra.
+ */
+export interface TripHooks {
+  start?(ses: Session): void;
+  state?(s: NavState, ses: Session): void;
+  route?(r: Route, ses: Session): void;
+  end?(arrived: boolean, ses: Session): void;
+  adjust?(s: NavState, ses: Session): NavState;
+}
+export const hooks: TripHooks[] = [];
+const each = (f: (h: TripHooks) => void) => {
+  for (const h of hooks)
+    try {
+      f(h);
+    } catch (e) {
+      // Un módulo opcional nunca debe parar la navegación
+      console.warn(e);
+    }
+};
 export const nav = signal<NavState | null>(null);
 export const rerouting = signal(false);
 export const prompt = signal<Prompt | null>(null);
@@ -101,6 +127,7 @@ export function start(route: Route, stops: Place[], simulate = false) {
     sim = new Simulator(route);
     simLoop(first.t);
   }
+  each((h) => h.start?.(session.value!));
   publish(engine.update(first));
   view.set({ driving: true });
   view.cursor(route.mode === 'foot' ? 'arrow' : settings.value.cursor);
@@ -157,14 +184,17 @@ function shareIn(at?: LngLat) {
 // Con la pantalla apagada el navegador frena los temporizadores: el pulso lo da el servicio nativo
 on('tick', tick);
 
-function publish(s: NavState) {
+function publish(raw: NavState) {
   const before = nav.value, ses = session.value;
   if (!ses) return;
+  let s = raw;
+  for (const h of hooks) if (h.adjust) s = h.adjust(s, ses);
   nav.value = s;
   view.update(s, ses.route);
   notify(s, before);
   remember(ses);
   askIfStill(s);
+  each((h) => h.state?.(s, ses));
 }
 
 const TRIP = 'viaje';
@@ -240,12 +270,47 @@ export function placeHazards() {
   knownClosures.add(cut.h.id);
   const left = cut.d - d;
   say({ text: `Atención: ${cut.h.label.toLowerCase()} a ${sayDist(left)}. ¿Quieres esquivarlo?`, prio: 1, chime: 'alert' });
-  prompt.value = {
-    id: cut.h.id, title: `${cut.h.label} a ${fmtDist(left)}`, detail: [cut.h.road, cut.h.detail].filter(Boolean).join(', '), hazard: cut.h,
-    yes: 'Esquivarlo', no: 'Seguir', until: Date.now() + 25000,
-    onYes: () => fix.value && reroute(fix.value, [cut.h.at, ...(cut.h.to ? [cut.h.to] : [])]),
+  const exclude = [cut.h.at, ...(cut.h.to ? [cut.h.to] : [])];
+  const ask = (detail: string, onYes: () => void) => {
+    prompt.value = { id: cut.h.id, title: `${cut.h.label} a ${fmtDist(left)}`, detail, hazard: cut.h, yes: 'Esquivarlo', no: 'Seguir', until: Date.now() + 25000, onYes };
   };
+  const why = [cut.h.road, cut.h.detail].filter(Boolean).join(', ');
+  const f = fix.value;
+  if (!f) return ask(why, () => fix.value && reroute(fix.value, exclude));
+  // Antes de preguntar se calcula la alternativa, para decir lo que cuesta: tiempo, distancia y llegada
+  void fetchRoutes({ stops: [[f.lng, f.lat], ...ses.stops.map((p) => p.at)], mode: ses.route.mode, avoid: settings.value.avoid, brg: f.speed && f.speed > 2 ? f.brg : null, exclude })
+    .then(([alt]) => {
+      if (session.value !== ses) return;
+      const s = nav.value, dt = alt.duration - (s?.left ?? alt.duration), dm = alt.distance - (s?.remaining ?? alt.distance);
+      const cost = `${dt >= 30 ? `${fmtDur(dt)} más` : dt <= -30 ? `${fmtDur(-dt)} menos` : 'Mismo tiempo'} · ${dm >= 0 ? '+' : '−'}${fmtDist(Math.abs(dm))} · llegada ${fmtClock(Date.now() + alt.duration * 1000)}`;
+      ask(why ? `${why}\n${cost}` : cost, () => applyRoute(alt, ses));
+    })
+    .catch(() => session.value === ses && ask(why, () => fix.value && reroute(fix.value, exclude)));
 }
+
+/** Pone una ruta ya calculada como la de la navegación en curso (por ejemplo, la que esquiva un corte). */
+function applyRoute(route: Route, ses: Session) {
+  if (session.value !== ses) return;
+  engine = makeEngine(route);
+  session.value = { ...ses, route };
+  each((h) => h.route?.(route, session.value!));
+  if (sim) {
+    sim = new Simulator(route);
+    muted.real = true;
+  }
+  onRouteCache = onRoute(route);
+  if (fix.value) publish(engine.update({ ...fix.value, t: Date.now() }));
+}
+
+// Sin conexión se sigue con la ruta en memoria y los mapas guardados; al volver, se pone todo al día
+onReconnect.add(() => {
+  if (!session.value) return;
+  void refresh();
+  if (nav.value?.status === 'off' && !rerouting.value && fix.value) void reroute(fix.value);
+});
+onOffline.add(() => {
+  if (session.value) toastSay('Sin conexión: sigo con la ruta y los mapas guardados');
+});
 
 async function refresh() {
   lastRefresh = Date.now();
@@ -277,6 +342,7 @@ export async function reroute(f: Fix, exclude: LngLat[] = []) {
     const route = settings.value.trafficKey ? await withTraffic(r, settings.value.trafficKey).catch(() => r) : r;
     engine = makeEngine(route);
     session.value = { ...ses, route };
+    each((h) => h.route?.(route, session.value!));
     if (sim) {
       sim = new Simulator(route);
       muted.real = true;
@@ -291,14 +357,46 @@ export async function reroute(f: Fix, exclude: LngLat[] = []) {
   }
 }
 
-/** Añade una parada antes del destino y recalcula. */
-export async function addStop(p: Place) {
-  const s = session.value, f = fix.value;
-  if (!s || !f) return;
-  session.value = { ...s, stops: [p, ...s.stops] };
-  view.showStops([p, ...s.stops].map((x, i, a) => ({ at: x.at, icon: i === a.length - 1 ? 'flag-checkered' : 'marker' })));
-  await reroute(f);
+/**
+ * Añade una parada en su sitio a lo largo de la ruta (delante de la primera parada que queda más
+ * lejos), conservando el destino y las demás. La ruta actual sigue guiando hasta que la nueva está
+ * lista; si no se puede calcular, se queda la de antes y se dice.
+ */
+export async function addStop(p: Place): Promise<boolean> {
+  const ses = session.value, f = fix.value;
+  if (!ses || !f) return false;
+  const along = ses.route.line.project(p.at)?.d ?? 0;
+  const marks = ses.route.stops.length === ses.stops.length ? ses.route.stops : ses.stops.map(() => Infinity);
+  const i = insertIndex(marks, along), stops = [...ses.stops.slice(0, i), p, ...ses.stops.slice(i)];
+  rerouting.value = true;
+  try {
+    const [r] = await fetchRoutes({ stops: [[f.lng, f.lat], ...stops.map((x) => x.at)], mode: ses.route.mode, avoid: settings.value.avoid, brg: f.speed && f.speed > 2 ? f.brg : null });
+    if (session.value !== ses) return false;
+    const route = settings.value.trafficKey ? await withTraffic(r, settings.value.trafficKey).catch(() => r) : r;
+    if (session.value !== ses) return false;
+    engine = makeEngine(route);
+    session.value = { ...ses, stops, route };
+    each((h) => h.route?.(route, session.value!));
+    if (sim) {
+      sim = new Simulator(route);
+      muted.real = true;
+    }
+    onRouteCache = onRoute(route);
+    view.showStops(stops.map((x, k, a) => ({ at: x.at, icon: k === a.length - 1 ? 'flag-checkered' : 'marker' })));
+    publish(engine.update({ ...(fix.value ?? f), t: Date.now() }));
+    toastSay(`Parada añadida: ${p.name}`);
+    return true;
+  } catch {
+    toastSay('No se ha podido añadir la parada: sigues con la ruta de antes');
+    return false;
+  } finally {
+    rerouting.value = false;
+  }
 }
+
+/** Mensaje breve en pantalla (lo pone el estado de la app; aquí se evita la dependencia circular). */
+export let toastSay: (t: string) => void = () => {};
+export const setToast = (f: (t: string) => void) => (toastSay = f);
 
 function finish() {
   const s = session.value;
@@ -306,6 +404,10 @@ function finish() {
   const place = s.stops[s.stops.length - 1];
   const motor = s.route.mode === 'car' || s.route.mode === 'moto';
   if (motor && !s.sim && settings.value.rememberParking && fix.value) save({ parked: { at: [fix.value.lng, fix.value.lat], t: Date.now() } });
+  if (ended !== s) {
+    ended = s;
+    each((h) => h.end?.(true, s));
+  }
   setTimeout(() => {
     if (session.value !== s && session.value?.route !== s.route) return;
     stop(false);
@@ -313,7 +415,15 @@ function finish() {
   }, 2500);
 }
 
+/** Viaje cuyo final ya se ha comunicado a los enganches. */
+let ended: Session | null = null;
+
 export function stop(quiet = true) {
+  const was = session.value;
+  if (was && ended !== was) {
+    ended = was;
+    each((h) => h.end?.(false, was));
+  }
   if (quiet) hush();
   stopFix?.();
   stopFix = null;

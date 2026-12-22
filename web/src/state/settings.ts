@@ -2,9 +2,14 @@ import { effect, signal, type Signal } from '@preact/signals';
 import type { FuelType, Mode, Place } from '../types.ts';
 import type { Avoid } from '../api/routing.ts';
 import type { GraphicsSetting } from '../map/quality.ts';
+import { defaultPrefs, type Frequency, type StopCat } from '../nav/smartstops.ts';
 
 export interface Settings {
   theme: 'auto' | 'light' | 'dark';
+  /** tamaño del texto de la interfaz (1 = normal) */
+  textScale: number;
+  /** contraste alto para ver mejor al sol o con poca vista */
+  contrast: boolean;
   voice: 'all' | 'alerts' | 'off';
   voiceName: string;
   voiceRate: number;
@@ -30,13 +35,24 @@ export interface Settings {
   trafficKey: string;
   /** servidor propio de avisos compartidos */
   server: string;
+  /** Smart ETA: aprender de los viajes reales (solo en el teléfono). Desactivado hasta que se pide. */
+  etaLearn: boolean;
+  /** Smart Stops: cuándo proponer paradas, de qué tipo y si aprende de lo que aceptas o descartas */
+  stopsFreq: Frequency;
+  stopsCats: Record<StopCat, boolean>;
+  stopsLearn: boolean;
+  /** desvío máximo de las paradas inteligentes, en minutos (0: el de cada tipo de sitio) */
+  stopsMaxDetour: number;
+  /** decir las propuestas en voz alta (con la voz en «Todo») */
+  stopsVoice: boolean;
 }
 
 const DEFAULTS: Settings = {
-  theme: 'auto', voice: 'all', voiceName: '', voiceRate: 1, mode: 'car',
+  theme: 'auto', textScale: 1, contrast: false, voice: 'all', voiceName: '', voiceRate: 1, mode: 'car',
   avoid: { tolls: false, motorways: false, ferries: false, unpaved: true },
   satellite: false, relief: false, buildings3d: true, graphics: 'auto', showIncidents: true, showRadars: true, showCameras: false,
   alertRadars: true, alertIncidents: true, tolerance: 5, fuel: 'g95', consumption: 6.5, cursor: 'arrow', rememberParking: true, trafficKey: '', server: '',
+  etaLearn: false, stopsFreq: defaultPrefs().freq, stopsCats: defaultPrefs().cats, stopsLearn: true, stopsMaxDetour: 0, stopsVoice: true,
 };
 
 export interface Saved {
@@ -51,7 +67,9 @@ function load<T extends object>(key: string, def: T): T {
   try {
     const o = JSON.parse(localStorage.getItem(key) ?? '{}');
     const out = { ...def, ...o };
-    if ('avoid' in def) (out as any).avoid = { ...(def as any).avoid, ...o.avoid };
+    // Los ajustes que son objetos se mezclan con sus valores por defecto: así una versión nueva
+    // puede añadir opciones sin perder lo que el usuario ya había elegido
+    for (const [k, v] of Object.entries(def)) if (v && typeof v === 'object' && !Array.isArray(v) && o[k] && typeof o[k] === 'object') (out as any)[k] = { ...v, ...o[k] };
     return out;
   } catch {
     return def;

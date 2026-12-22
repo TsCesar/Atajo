@@ -113,6 +113,19 @@ const PHOTON = 'https://photon.komoot.io';
 const CARTO = 'https://www.cartociudad.es/geocoder/api/geocoder';
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
 
+/**
+ * Nominatim pide como mucho una petición por segundo sumando todos los usuarios de la app. Desde
+ * cada teléfono se deja al menos 1,1 s entre peticiones y solo se usa cuando lo demás no basta.
+ */
+let lastNominatim = 0;
+async function nominatim(url: string, signal?: AbortSignal) {
+  const wait = lastNominatim + 1100 - Date.now();
+  lastNominatim = Math.max(Date.now(), lastNominatim + 1100);
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  if (signal?.aborted) throw new HttpError('abort');
+  return getJson(url, { signal, timeout: 10000 });
+}
+
 const memo = new Map<string, Place[]>();
 
 export async function search(q: string, near: LngLat | null, signal?: AbortSignal): Promise<Place[]> {
@@ -138,7 +151,7 @@ export async function search(q: string, near: LngLat | null, signal?: AbortSigna
   let lists = res.map((r) => (r.status === 'fulfilled' ? r.value : []));
   if (!lists.some((l) => l.length)) {
     try {
-      lists = [fromNominatim(await getJson(`${NOMINATIM}/search?q=${encodeURIComponent(text)}&format=jsonv2&limit=8&addressdetails=1&accept-language=es${near ? `&viewbox=${near[0] - 1},${near[1] + 1},${near[0] + 1},${near[1] - 1}` : ''}`, { signal, timeout: 10000 }))];
+      lists = [fromNominatim(await nominatim(`${NOMINATIM}/search?q=${encodeURIComponent(text)}&format=jsonv2&limit=8&addressdetails=1&accept-language=es${near ? `&viewbox=${near[0] - 1},${near[1] + 1},${near[0] + 1},${near[1] - 1}` : ''}`, signal))];
     } catch (e) {
       if (isAbort(e)) throw e;
       const failed = res.find((r) => r.status === 'rejected');
@@ -153,9 +166,10 @@ export async function search(q: string, near: LngLat | null, signal?: AbortSigna
 /** Qué hay en un punto del mapa. */
 export async function reverse(at: LngLat, signal?: AbortSignal): Promise<Place | null> {
   const q = `lat=${at[1].toFixed(6)}&lon=${at[0].toFixed(6)}`;
+  // Photon primero; Nominatim (1 petición por segundo para toda la app) solo si Photon no sabe
   for (const ask of [
-    () => getJson(`${NOMINATIM}/reverse?${q}&format=jsonv2&zoom=18&addressdetails=1&accept-language=es`, { signal, timeout: 7000 }).then(fromNominatim),
     () => getJson(`${PHOTON}/reverse?${q}&limit=1`, { signal, timeout: 7000 }).then(fromPhoton),
+    () => nominatim(`${NOMINATIM}/reverse?${q}&format=jsonv2&zoom=18&addressdetails=1&accept-language=es`, signal).then(fromNominatim),
   ])
     try {
       const [p] = await ask();

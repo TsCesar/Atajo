@@ -15,12 +15,14 @@ import { Btn, Icon, PlaceIcon, Row, Spinner } from './kit.tsx';
 
 const HINT: Record<SearchFor, string> = { go: 'Calle, sitio o ciudad', from: '¿Desde dónde sales?', stop: 'Añadir una parada', home: 'Dirección de tu casa', work: 'Dirección de tu trabajo', detour: 'Parar por el camino' };
 
-export function SearchScreen({ why }: { why: SearchFor }) {
-  const q = useSignal(''), list = useSignal<Place[] | null>(null), busy = useSignal(false), err = useSignal('');
+export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
+  const q = useSignal(text ?? ''), list = useSignal<Place[] | null>(null), busy = useSignal(false), err = useSignal('');
   const input = useRef<HTMLInputElement>(null), ctl = useRef<AbortController | null>(null), timer = useRef(0);
 
   useEffect(() => {
     input.current?.focus();
+    // Búsqueda que llega de otra app (atajo://search?q=…)
+    if (text) run(text, 0);
     return on('dictated', (t: string) => {
       q.value = t;
       run(t, 0);

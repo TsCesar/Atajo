@@ -65,6 +65,7 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
               ))}
             </div>
           )}
+          {fuel && <p class="fine">Precios del Ministerio para la Transición Ecológica{fuel.updated ? `, actualizados el ${fuel.updated.replace(' ', ' a las ')}` : ''}.</p>}
         </div>
       }
     >
