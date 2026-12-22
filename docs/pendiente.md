@@ -1,42 +1,47 @@
 # Pendiente
 
-Funciones pedidas para la 2.0 o detectadas durante el desarrollo que **no están implementadas**. Ordenadas por prioridad.
+Lo que **no está hecho** en la 2.0.0-RC1, ordenado por prioridad. Lo hecho y su estado real está en [`matriz.md`](matriz.md).
 
 ## Antes de publicar la 2.0 como estable
 
-1. **Pruebas en teléfonos físicos y en carretera** con el protocolo de [`protocolo-dispositivos.md`](protocolo-dispositivos.md): GPS, túneles, pantalla apagada, botones del sistema, tablets, perfiles gráficos, consumo de batería real.
-2. Calibrar los umbrales del acelerómetro y del filtro de saltos con los datos de esas pruebas.
-3. Revisar en una tablet real la memoria con el panel lateral: en el banco de pruebas sube de 20,9 MB (1.0) a 39,3 MB (2.0) tras los gestos ([`rendimiento.md`](rendimiento.md)).
-4. Revisar los textos legales (privacidad, condiciones de uso) y las condiciones de los proveedores para el tipo de distribución elegido.
-5. Autorización del autor para fusionar en `main` y publicar la Release v2.0.0.
+1. **Pruebas en teléfonos físicos y en carretera** con el protocolo de [`protocolo-dispositivos.md`](protocolo-dispositivos.md): GPS, túneles, pantalla apagada, botones del sistema, tablets de 7", 8" y 10", coche, perfiles gráficos, batería, descargas de regiones con la pantalla apagada, rutas sin conexión.
+2. Comprobar desde un teléfono en España los servicios que no se pudieron comprobar desde el entorno de desarrollo: Photon, Overpass, Ministerio y Nominatim ([`servicios-reales.md`](servicios-reales.md)).
+3. Generar y publicar al menos una región real de España con el flujo `regiones.yml` (requiere ejecutarlo; ver [`regiones.md`](regiones.md)) y probarla en carretera.
+4. Calibrar los umbrales del acelerómetro, del filtro de saltos y de la voz prudente sin GPS con datos de un coche.
+5. Revisar los textos legales (privacidad, condiciones de uso) y las condiciones de los proveedores para el tipo de distribución elegido; decidir el tiempo meteorológico si hubiera uso comercial (Open-Meteo gratuito no lo permite).
+6. Autorización del autor para fusionar en `main` y publicar la Release v2.0.0.
 
-## Atajo Hybrid
+> La memoria de tablet (20,9 → 39,3 MB) **ya no está pendiente**: era basura sin recoger en el momento de medir; la memoria viva de la 2.0 es igual o menor que la de la 1.0 ([`rendimiento.md`](rendimiento.md)). Conviene confirmarlo en una tablet real.
 
-- **Rutas sin conexión**: un motor en el teléfono con el grafo de las zonas descargadas. Opciones estudiadas: construirlo desde las capas de carreteras de las teselas vectoriales (sin restricciones de giro completas: rutas aproximadas, solo para volver a la ruta), o un motor nativo (Valhalla o GraphHopper en Android) con un tamaño de varios cientos de MB para España y la necesidad de Gradle.
-- **Búsqueda sin conexión**: índice de nombres y direcciones de las zonas descargadas (las teselas traen nombres de calles y portales en zoom alto).
-- Descarga por provincia, comunidad o país (PMTiles o MBTiles, que OpenFreeMap publica para todo el planeta) y corredor de una ruta planificada antes de salir; descarga solo con wifi y en segundo plano.
+## Sin conexión
+
+- Leer mapas PMTiles por región (hoy: mapa por partes de hasta 50 MB por descarga).
+- Restricciones por hora, peso o altura y zonas de bajas emisiones en el motor sin conexión.
+- Medir tamaño y tiempo de generación de regiones grandes (comunidades, España).
+
+## Diseño
+
+- Identidad visual completa nueva y revisión de todas las pantallas en tablets de 7" y 8" y con el teclado abierto (la RC1 revisó las pantallas nuevas en móvil pequeño, coche y tablet de 10").
 
 ## Lugares y Explore
 
-- Filtros por precio, accesibilidad y tiempo de desvío en la lista de resultados.
 - Fotos y valoraciones solo con fuentes autorizadas (no se usarán sin licencia).
-- Itinerarios de varios días, presupuesto y perfil familiar.
+- Farmacias de guardia: sin fuente oficial unificada y abierta.
 
 ## Smart Stops y Smart ETA
 
-- Órdenes de voz para aceptar o descartar (las propuestas sí se dicen en voz alta).
-- Botón «Ver detalles» en la tarjeta de parada ([`DECISIONES.md`](DECISIONES.md), D16).
-- Comparar precios de combustible a lo largo de la ruta.
-- Estadísticas personales del aprendizaje (más allá del número de viajes y el error medio).
+- Responder a las propuestas sin tocar la pantalla (hoy: un toque abre el dictado de Android; D24).
+- Validar la llegada personal con viajes reales (las pruebas usan viajes sintéticos).
 
 ## Rutas
 
-- Perfiles de camión, autocaravana y coche eléctrico (autonomía, cargadores en ruta).
-- Reordenar las paradas automáticamente para la ruta más corta.
+- Perfiles de camión, autocaravana y coche eléctrico (autonomía, cargadores en ruta): faltan datos de enrutamiento adecuados.
+- Importe de los peajes (no hay datos abiertos de tarifas).
+- Abrir archivos GPX desde otras apps («Abrir con…»); hoy se abren desde Atajo.
 
 ## Integraciones
 
-- App Links (`https://`) con dominio propio.
+- App Links (`https://`) con dominio propio (ver [`api-navegacion.md`](api-navegacion.md)).
 - Respuesta a la app que llama a la Navigation API.
 - Android Auto (exige plantillas nativas), CarPlay e iOS.
 - Unidades configurables (millas) y otros idiomas.
@@ -47,4 +52,4 @@ Funciones pedidas para la 2.0 o detectadas durante el desarrollo que **no están
 
 ## Monetización (solo si el autor lo autoriza)
 
-- Sistema de cobro (Google Play Billing con verificación en servidor), textos legales, periodo de gracia sin conexión.
+- Precios, cuenta de comerciante, productos en Play Console, implementación nativa de facturación con verificación en servidor y textos legales ([`freemium.md`](freemium.md)).

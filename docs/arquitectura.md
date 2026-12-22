@@ -1,4 +1,4 @@
-# Arquitectura de Atajo 2.0
+# Arquitectura de Atajo 2.0 (RC1)
 
 Atajo es una app Android cuya parte nativa (Java, solo el framework de Android) aloja una WebView con la interfaz y la lógica en TypeScript. La 2.0 conserva esta arquitectura (motivo en [`DECISIONES.md`](DECISIONES.md), D2) y añade módulos en ambos lados.
 
@@ -45,6 +45,14 @@ flowchart LR
 | Explore | `web/src/api/explore.ts`, `ui/sights.tsx`, `state/guide.ts` | Qué ver cerca, fichas, itinerarios y guía por voz |
 | Funciones y planes | `web/src/state/features.ts` | Registro único de funciones; hoy todo gratis |
 | Privacidad | `web/src/ui/data.tsx` | Borrar, exportar e importar; uso por servicio |
+| Rutas y búsqueda sin conexión (RC1) | `web/src/offline/graph.ts`, `router.ts`, `geocoder.ts`, `regions.ts`; generador `tools/regiones/build_region.py` | Grafo binario por región, A* por tramos con giros prohibidos, buscador local; responde en formato OSRM ([`regiones.md`](regiones.md)) |
+| Descargas de regiones (RC1) | `Downloads.java`, `DownloadService.java`, `Regions.java`, `state/downloads.ts`, `ui/regions.tsx` | Descarga reanudable en segundo plano, solo wifi, SHA-256, instalación atómica; la página lee la región por `/regiones/<id>/<fichero>` |
+| Diagnóstico de ubicación (RC1) | `ui/diagnostics.tsx` | Proveedor, precisión, satélites, permisos, conexión |
+| Filtros y fichas (RC1) | `util/facts.ts`, `ui/filters.tsx` | Datos comprobables de OSM y filtros que no dan por cumplido lo desconocido |
+| Llegada según tus viajes (RC1) | `nav/eta.ts` (`dynamicRemaining`, `accuracy`), `ui/etastats.tsx` | Ajuste durante el viaje, historial y gráficos |
+| Explore ampliado (RC1) | `api/explore.ts`, `state/explore.ts`, `util/order.ts` | Motivos, intereses, presupuesto, horarios, varios días, selección y guía sin conexión |
+| GPX (RC1) | `api/gpx.ts`, `ui/plan.tsx` | Exportar e importar rutas |
+| Planes (RC1) | `state/features.ts`, `billing/billing.ts`, `ui/myplan.tsx`, `flags.json` | Derechos con gracia, ajustes remotos, facturación sin transacciones |
 
 ## Un viaje, paso a paso
 
@@ -126,6 +134,9 @@ La web llama a `AtajoNative.<método>` (ver `Bridge.java`) y Android responde co
 | Android → Web | `power` | `save`, `level`, `charging`, `thermal` |
 | Android → Web | `voiceidle` | La cola de voz ha terminado (guía por voz) |
 | Android → Web | `saved`, `opened` | Resultado del selector de archivos |
+| Web → Android | `regions()`, `regionDelete(id)`, `storage()` | Regiones instaladas, borrar, espacio (RC1) |
+| Web → Android | `download(json)`, `downloadPause(id)`, `downloadCancel(id)`, `downloads()` | Gestor de descargas de regiones (RC1) |
+| Android → Web | `download`, `regions` | Progreso de una descarga; lista de regiones cambiada (RC1) |
 
 ## Datos guardados
 
@@ -138,4 +149,8 @@ Todo en el teléfono, en el almacenamiento del origen `https://appassets.android
 | `eta-modelo` | Lo aprendido por Smart ETA (solo si se activa) |
 | `paradas-memoria` | Lo propuesto, aceptado y descartado por Smart Stops |
 | `uso` | Peticiones por servicio y día (31 días) |
+| `eta-viajes` | Historial de viajes de Smart ETA: fecha, km y minutos (RC1) |
+| `explore-seleccion`, `explore-guia` | Sitios elegidos y guía de Explore guardada sin conexión (RC1) |
+| `funciones`, `funciones-t`, `cubo`, `derechos` | Ajustes remotos de funciones, cubo de despliegue (0-99) y derechos (hoy vacío) (RC1) |
+| `files/regiones/` (almacenamiento de la app, Java) | Regiones descargadas y el estado de las descargas (RC1) |
 | IndexedDB `atajo` | Teselas del mapa y zonas descargadas |

@@ -44,6 +44,21 @@ Revisión de la 2.0 (22 de diciembre de 2026): qué se ha mirado, qué se ha cor
 - `innerHTML` solo con SVG generado por la propia app a partir de datos tipados y saneados.
 - **Riesgo residual**: el puente `AtajoNative` está disponible para todo el código de la página. Si alguna vez hubiera una inyección de código, podría hacer peticiones HTTPS o leer los datos locales del usuario. La política de contenido y la ausencia de HTML de terceros lo hacen improbable. Mejora posible: `WebViewCompat.addWebMessageListener` con lista de orígenes (requiere AndroidX).
 
+## Novedades de la RC1 revisadas
+
+| Superficie | Qué se ha comprobado | Riesgo residual |
+| --- | --- | --- |
+| Descargas de regiones (`Downloads.java`) | Solo `https://`; nombres de fichero con lista blanca (`[a-z0-9._-]`), sin rutas; tamaño declarado ≤ 8 GiB; SHA-256 obligatorio antes de instalar; instalación atómica (carpeta temporal y renombrado); trabajos guardados se validan al cargar | La lista de servidores no está cerrada: una inyección en la página podría descargar ficheros HTTPS grandes al almacenamiento privado de la app (no ejecutables). Mejora: limitar a los dominios del catálogo |
+| Servir regiones a la página (`Regions.java`) | Ruta `/regiones/<id>/<fichero>` con identificador y nombre validados por expresión regular; nada fuera de `files/regiones`; cabecera Range validada (416 si no cuadra) | — |
+| Servicio de descargas en primer plano | Tipo `dataSync` con su permiso; se detiene solo al acabar o con `onTimeout` (Android 15) | Android puede limitar el tiempo de `dataSync` en segundo plano |
+| GPX (importar) | Límite de 8 MB (también en Java), 200 puntos y 100.000 de track; coordenadas imposibles descartadas; lectura con expresiones sin retroceso catastrófico; nombres recortados y tratados como texto | — |
+| GPX (exportar) | Nombres escapados en XML; se guarda donde elige el usuario (selector del sistema) | — |
+| Ajustes remotos (`flags.json`) | Formato versionado; solo `on` y `rollout` de funciones conocidas; nunca el plan; se aplican en el arranque siguiente; sin red, lo último válido | Quien controle la rama `develop/v2.0` del repositorio puede apagar funciones (no activar cobros ni leer datos) |
+| Facturación | `NoBilling`: sin biblioteca de Google, sin permiso BILLING, sin precios | — |
+| Respuesta de palabra a las paradas | Solo se atiende si se pidió para esa tarjeta; respuestas ambiguas no hacen nada | — |
+| Historial de viajes (Smart ETA) | Solo fecha, km y minutos; ni lugares ni recorridos; se borra uno a uno o todo; exportable | — |
+| Guía de Explore sin conexión | Textos públicos de Wikipedia y OSM, sin fotos, 80 sitios como mucho | — |
+
 ## Datos del usuario
 
 - Ajustes, sitios, historial, lo aprendido y el uso por servicio se guardan **solo en el teléfono**. Sin cuentas, sin analítica, sin servidor obligatorio.
@@ -60,5 +75,5 @@ Revisión de la 2.0 (22 de diciembre de 2026): qué se ha mirado, qué se ha cor
 
 - Auditoría externa y prueba de intrusión antes de publicar en una tienda.
 - Servidor de avisos: moderación (retirar avisos falsos a mano), autenticación de administración, HTTPS propio o guía de despliegue con proxy probada, y política de privacidad del servidor.
-- Limitar el puente HTTP a una lista de dominios conocidos (más el servidor de avisos configurado).
+- Limitar el puente HTTP y las descargas de regiones a una lista de dominios conocidos (más el servidor de avisos configurado).
 - Revisar con un profesional los textos legales (privacidad, condiciones) antes de cualquier distribución pública.

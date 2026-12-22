@@ -15,7 +15,7 @@
 
 Android no usa bibliotecas: solo el framework de la plataforma (sin AndroidX ni Google Play Services). Los avisos de licencia completos van en `web/public/licencias.txt`, que la app muestra en **Ajustes → De dónde salen los datos → Licencias**.
 
-`npm audit --omit=dev`: 0 vulnerabilidades (22 de diciembre de 2026).
+`npm audit --omit=dev`: 0 vulnerabilidades (23 de diciembre de 2026, RC1).
 
 ## Desarrollo y pruebas (no van en el APK)
 
@@ -32,5 +32,7 @@ Android no usa bibliotecas: solo el framework de la plataforma (sin AndroidX ni 
 | Python 3 + [cryptography](https://cryptography.io) | 50.0.1 | Apache-2.0 / BSD | Empaquetar, alinear y firmar (APK Signature Scheme v2) |
 | [androguard](https://github.com/androguard/androguard) | 4.1.4 | Apache-2.0 | Verificar los APK |
 | ASM (del JDK) | — | BSD | Android simulado: convertir `android.jar` en clases que se pueden falsear |
+| [pyosmium](https://osmcode.org/pyosmium/) | 4.4.0 | BSD-2-Clause | Generar regiones sin conexión (`tools/regiones/`) y los datos de prueba |
+| PyYAML | — | MIT | Comprobar la sintaxis del flujo de GitHub Actions |
 
 El proyecto Gradle (`android/app/build.gradle.kts`) se conserva para quien prefiera Android Studio, pero la compilación verificada es `android/build.sh` (ver [`compilacion.md`](compilacion.md)).

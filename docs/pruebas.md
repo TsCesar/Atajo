@@ -1,21 +1,45 @@
 # Pruebas de Atajo 2.0
 
-Resultados de la versión **2.0.0** (`versionCode` 20000) en la rama `develop/v2.0`, ejecutados el 22 de diciembre de 2026 con Node.js 24 y Chromium. Aquí solo figura lo que se ha ejecutado de verdad; lo que falta está al final.
+Resultados de la **2.0.0-RC1** (`versionCode` 20001) en la rama `develop/v2.0`, ejecutados el 22 y 23 de diciembre de 2026 con Node.js 22 y Chromium sobre la compilación final. Aquí solo figura lo que se ha ejecutado de verdad; lo que falta está al final.
 
 ## Resumen
 
 | Conjunto | Qué ejecuta | Pruebas | Resultado |
 | --- | --- | --- | --- |
-| Tipos | `npm run typecheck` (TypeScript) | todo `web/src` | sin errores |
-| Unitarias web | `npm test` (`node:test`) | 78 en 13 ficheros | 78 superadas |
+| Tipos | `npx tsc --noEmit` (TypeScript) | todo `web/src` | sin errores |
+| Unitarias web | `npm test` (`node:test`) | 113 en 16 ficheros | 113 superadas |
 | Servidor de avisos | `node --test` en `server/` | 9 | 9 superadas |
-| Navegador | `node test/e2e/flows.mjs` (Playwright + Chromium) | 32 | 32 superadas |
-| Actualización 1.0 → 2.0 | `node test/e2e/upgrade.mjs` | 4 pasos | 4 superados |
-| Android simulado | `node test/e2e/native.mjs` en 8 niveles de API | 16 pruebas, 51 ejecuciones | 51 superadas |
-| APK | `android/tools/apkcheck.py` | APK oficial y de evaluación | correctos (ver abajo) |
+| Navegador | `node test/e2e/flows.mjs` (Playwright + Chromium) | 46 ejecuciones de 40 pruebas | 46 superadas (ver nota) |
+| Actualización 1.0 → RC1 | `upgrade.mjs` con la 1.0 compilada | 4 pasos | 4 superados |
+| Actualización 2.0.0 → RC1 | `upgrade.mjs` con los recursos web del APK 2.0.0 publicado (reconstruidos idénticos desde `79cc7ce`) | 4 pasos | 4 superados |
+| Android simulado | `node test/e2e/native.mjs` en 8 niveles de API (24-36) | 17 pruebas, 53 ejecuciones | 53 superadas (ver nota) |
+| Contrato con servicios reales | respuesta real de Valhalla guardada (`fixtures/valhalla-osrm-real.json`) | 1 | superada |
+| Servicios reales | [`servicios-reales.md`](servicios-reales.md) | 19 servicios | 13 responden con el formato esperado; 1 con límite superado; 4 no comprobables desde el entorno; TomTom sin clave |
+| APK | `android/tools/apkcheck.py` y `aapt2 dump badging` | oficial y evaluación | correctos (ver abajo) |
 | Teléfonos físicos y carretera | [`protocolo-dispositivos.md`](protocolo-dispositivos.md) | — | **sin ejecutar** |
 
-Ninguna de estas pruebas sustituye a un teléfono real en un coche. Por eso la 2.0 no se publica como estable.
+**Notas de la ejecución.**
+- Navegador: en la pasada completa, 45 de 46 pasaron; «privacidad: exportar mis datos…» falló porque la prueba esperaba una descarga del navegador y, con el puente de Android de pruebas (que ahora tiene `saveFile` para los GPX), la exportación usa el selector de archivos como en el teléfono. Se corrigió **la prueba** (no la app) y se repitió: pasa.
+- Android simulado: la primera pasada se cortó tras 33 ejecuciones superadas por un fallo del **arnés** (una petición tardía a una página ya cerrada); se corrigió el arnés y se ejecutaron las pruebas restantes en los 8 niveles: 21 superadas. Total, 53 ejecuciones distintas, todas superadas.
+- Actualización desde la 2.0.0: los pasos se llaman «1.0 …» en la salida porque el guion es el mismo; los datos los guarda la interfaz de la 2.0.0.
+- Las pruebas unitarias necesitan las dependencias instaladas (`npm ci`): cinco ficheros importan, a través de módulos de la app, la biblioteca de señales de Preact. La de avisos ya no (hallazgo de la auditoría independiente).
+
+Ninguna de estas pruebas sustituye a un teléfono real en un coche. Por eso la RC1 no se publica como estable.
+
+### Pruebas nuevas de la RC1
+
+| Área | Unitarias | Navegador | Android simulado |
+| --- | --- | --- | --- |
+| Rutas y búsqueda sin conexión | `offline.test.ts` (10: grafo, giros prohibidos, 200 rutas reales de Leipzig sin violar restricciones, buscador, inverso) | sin conexión: busca, calcula y navega; la conexión va y vuelve tres veces | — |
+| Descargas de regiones | — | busca zonas, mapa por partes con 4 peticiones, descargar y borrar | descarga reanudable, solo wifi, SHA-256, servir a la página y borrar (API 24 y 35) |
+| GPS | voz prudente sin señal | diagnóstico de ubicación | — |
+| Paradas inteligentes | ahorro real, categorías nuevas, respuesta de palabra | pausa durante el cálculo, mismo orden de paradas, «Ver detalles» | — |
+| Búsqueda y fichas | `facts.test.ts` (conectores, fichas, filtros, horario del Ministerio) | filtros de búsqueda | — |
+| Llegada según tus viajes | paradas largas, ajuste dinámico, exactitud, evaluación con viajes **sintéticos** | gráficos e historial | — |
+| Qué ver cerca | precio y protección, motivos, horarios, presupuesto, varios días, orden | motivos, selección, orden y guía sin conexión | — |
+| Rutas | `gpx.test.ts`, contrato con Valhalla real (acceso restringido) | GPX, reordenar y guardar; peticiones seguidas de la Navigation API | — |
+| Free/Premium | derechos y límites, ajustes remotos, facturación sin transacciones | «Tu plan» e interruptor remoto | — |
+| Servicios | fecha de la lista de radares | — | — |
 
 ## Qué es cada conjunto y qué no demuestra
 
@@ -31,10 +55,13 @@ Ninguna de estas pruebas sustituye a un teléfono real en un coche. Por eso la 2
 
 | APK | Paquete | Versión | Firma (SHA-256 del certificado) | SHA-256 del fichero |
 | --- | --- | --- | --- | --- |
-| `Atajo-2.0.0.apk` | `app.atajo` | 2.0.0 (20000), mínimo Android 7.0, objetivo 35 | `A5:8A:82:45:…:E2:0F:3B`, la misma que Atajo 1.0 | `41142b088e83658dc927241927a80de56f07d892faeffe533976f72ea8853027` |
-| `Atajo-2.0.0-eval.apk` | `app.atajo.eval` | 2.0.0 (20000) | `2A:DA:EE:6D:…:46:F3:A1:53`, clave de evaluación | `182c085500e539a8675bd4d05114399742cbdf6a98118ea44fd2d6f9efc89132` |
+| `Atajo-2.0.0-RC1.apk` | `app.atajo` | 2.0.0-RC1 (20001), mínimo Android 7.0 (API 24), objetivo 35 | `A5:8A:82:45:59:90:A3:4A:BC:B6:4E:DA:52:E6:DD:F1:28:98:E6:D5:3B:B3:4B:18:0D:54:CB:E1:E0:E2:0F:3B`, la misma que Atajo 1.0 y 2.0.0 | `a9c46bf34d5267808244c0d6448730995cae12012772935bee7b295a61fd2525` (1.358.677 bytes) |
+| `Atajo-2.0.0-RC1-eval.apk` | `app.atajo.eval` («Atajo Eval») | 2.0.0-RC1 (20001) | `2A:DA:EE:6D:07:18:0D:22:E1:48:AC:0F:AF:A4:CD:36:A9:B8:DC:79:0E:82:9F:F2:F4:59:8D:C4:46:F3:A1:53`, clave de evaluación | `bc445ce8e784f41440cb8860c511c8a71085d64c32b7be785acebac6e7401bf3` (1.359.256 bytes) |
+| `Atajo-2.0.0.apk` (anterior) | `app.atajo` | 2.0.0 (20000) | la oficial | `41142b088e83658dc927241927a80de56f07d892faeffe533976f72ea8853027` |
 
-El APK de evaluación se llama «Atajo Eval», se instala junto a la 1.0 o la 2.0 sin sustituirlas y no hereda sus datos.
+Los dos APK de la RC1 declaran los permisos de la 2.0.0 más `FOREGROUND_SERVICE_DATA_SYNC` (descargas de regiones), y los servicios `NavService` y `DownloadService`. Firma v2. `versionCode` 20001 > 20000: Android acepta la RC1 como actualización de la 2.0.0 y de la 1.0. El de evaluación se instala junto a las oficiales sin sustituirlas, no hereda sus datos y **no es una actualización oficial**.
+
+**Compilación final.** Tras el último cambio de código (mover la validación de avisos a un módulo propio, sin efecto en el comportamiento) se recompilaron los dos APK y se repitió una selección sobre esa compilación: 7 pruebas de navegador (navegación completa, avisos local y compartido, paradas inteligentes, sin conexión, descargas, «Tu plan») y 6 ejecuciones de Android simulado (primer arranque, red y enlaces, regiones; API 24 y 35). Todas pasaron. Las pasadas completas de arriba se hicieron con la compilación inmediatamente anterior.
 
 ## Lista de pruebas de navegador
 
@@ -87,6 +114,15 @@ Estas pruebas no son decorativas: durante la 2.0 detectaron fallos reales, que s
 
 También se corrigió una prueba del Android simulado que fallaba de vez en cuando (2 de 51 ejecuciones en una pasada): esperaba solo 300 ms a que se cerrara un diálogo con el equipo cargado. Ahora espera a que se cierre, con un límite de 4 s.
 
+### Errores que encontraron las pruebas y la revisión en la RC1
+
+- Una consulta de paradas inteligentes empezada antes de desactivarlas podía acabar en una tarjeta; al cambiar la ruta seguían valiendo candidatos con distancias de la ruta anterior; los precios que llegaban tarde se aplicaban igual; y el desvío se calculaba con la parada siempre en primer lugar (al aceptar se insertaba en su sitio). Las pruebas e2e de pausa y de orden lo cubren.
+- Navigation API: con dos peticiones seguidas, una geocodificación lenta de la primera abría su destino después de la segunda, y un `plan` podía arrancar por un `navigate` anterior.
+- Búsqueda sin conexión sin resultados locales: lista vacía en vez de explicar que no hay red (la prueba antigua «sin conexión: … la búsqueda lo explica» lo detectó).
+- En un móvil de 360 px, «Añadir parada» se salía de la tarjeta (revisión de capturas).
+- En el banco de pruebas, el panel de filtros quedaba dentro de la hoja de resultados a media altura y sus botones no se podían tocar (prueba e2e de filtros): ahora se pinta encima de todo.
+- Comprobación real: Valhalla marca calles de acceso restringido y la lista de radares de la DGT tiene un año (ver servicios reales).
+
 ## Cómo ejecutarlas
 
 ```bash
@@ -120,10 +156,11 @@ El banco de medida y sus resultados están en [`rendimiento.md`](rendimiento.md)
 ## Lo que no cubren
 
 - **Teléfonos físicos, tablets y coches reales.** Ninguna prueba se ha hecho en un dispositivo. El protocolo para hacerlas está en [`protocolo-dispositivos.md`](protocolo-dispositivos.md).
-- **Servicios reales.** Las pruebas automáticas usan imitaciones. Los formatos imitados siguen la documentación de cada servicio, pero no se ha comprobado en estas pruebas que respondan hoy igual ni con qué límites.
+- **Servicios reales.** Las pruebas automáticas usan imitaciones, salvo la de contrato con una respuesta real de Valhalla. La comprobación con peticiones reales está en [`servicios-reales.md`](servicios-reales.md); Photon, Overpass, Ministerio y Nominatim no se pudieron comprobar desde el entorno. Antes decía: los formatos imitados siguen la documentación de cada servicio, pero no se ha comprobado en estas pruebas que respondan hoy igual ni con qué límites.
 - **GPS, brújula y acelerómetro reales.** Los túneles y la estima de posición se prueban con datos simulados; los umbrales están sin calibrar con datos de un coche.
 - **Smart ETA con viajes reales.** El aprendizaje se prueba con viajes sintéticos.
 - **Consumo de batería real** y comportamiento con los ahorradores de batería de cada fabricante.
 - **Lectores de pantalla** (TalkBack) y navegación con teclado físico.
-- **Órdenes de voz para Smart Stops:** no están implementadas ([`pendiente.md`](pendiente.md)).
+- **Respuesta de palabra a Smart Stops:** se prueba la interpretación de las respuestas (unitaria) y que el botón existe; el dictado real de Android no se ejecuta en el banco.
+- **Regiones reales de España**: el motor sin conexión se prueba con un recorte real de Leipzig (64.000 nodos, 1.158 giros prohibidos) y la región de prueba de Andorra; ninguna región de España se ha generado aquí.
 - El texto con el coste de la ruta alternativa ante un corte («N min más · +X km») no tiene prueba automática propia; la prueba del corte comprueba que se propone y se aplica la ruta que lo esquiva.

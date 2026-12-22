@@ -5,7 +5,7 @@
   GPS navigation for Android, built for Spain</p>
   <p>
     <a href="https://github.com/TsCesar/Atajo/releases/tag/v1.0.0"><img alt="v1.0.0 pre-release" src="https://img.shields.io/badge/v1.0.0-pre--release-B45309" /></a>
-    <a href="https://github.com/TsCesar/Atajo/tree/develop/v2.0"><img alt="v2.0.0 en desarrollo" src="https://img.shields.io/badge/v2.0.0-en%20desarrollo-6D28D9" /></a>
+    <a href="https://github.com/TsCesar/Atajo/tree/develop/v2.0"><img alt="v2.0.0-RC1 candidata" src="https://img.shields.io/badge/v2.0.0--RC1-candidata-6D28D9" /></a>
     <img alt="Android 7+" src="https://img.shields.io/badge/Android-7%2B-3DDC84?logo=android&amp;logoColor=white" />
     <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&amp;logoColor=white" />
     <img alt="Java" src="https://img.shields.io/badge/Java-native-B07219" />
@@ -17,24 +17,25 @@
 </div>
 
 > [!IMPORTANT]
-> **Versión preliminar para evaluación.** La versión publicada es la 1.0.0. La **2.0.0 está en desarrollo** en la rama [`develop/v2.0`](https://github.com/TsCesar/Atajo/tree/develop/v2.0): sus pruebas automáticas pasan, pero falta probarla en teléfonos físicos y en carretera, así que no se publica como estable.
+> **Versión preliminar para evaluación.** La versión publicada es la 1.0.0. La **2.0.0-RC1** (candidata) está en la rama [`develop/v2.0`](https://github.com/TsCesar/Atajo/tree/develop/v2.0): sus pruebas automáticas pasan (unitarias, navegador, Android simulado en 8 niveles de API y actualización desde 1.0 y 2.0.0), pero **no se ha probado en teléfonos físicos ni en carretera** y no se publica como estable. Estado real de cada función: [matriz de seguimiento](docs/matriz.md).
 >
-> **Evaluation build.** The published version is 1.0.0. **Version 2.0.0 is in development** on the [`develop/v2.0`](https://github.com/TsCesar/Atajo/tree/develop/v2.0) branch: its automated tests pass, but physical-device and on-road testing are still pending, so it is not released as stable.
+> **Evaluation build.** The published version is 1.0.0. **2.0.0-RC1** (release candidate) lives on the [`develop/v2.0`](https://github.com/TsCesar/Atajo/tree/develop/v2.0) branch: its automated tests pass, but it has **not been tested on physical phones or on the road** and is not released as stable.
 
 Atajo permite buscar una dirección, comparar rutas y ensayar el trayecto con indicaciones de voz antes de salir. Integra señalización española, incidencias de la DGT y precios de combustible en un mapa interactivo.
 
-## Novedades de la 2.0 (en desarrollo)
+## Novedades de la 2.0 (RC1)
 
 | Área | Qué añade |
 | --- | --- |
-| Atajo Smart Stops | Propone una parada solo cuando tiene sentido (descanso tras dos horas, comida en viajes largos, sitios que ver casi de camino), con el desvío real y sin interrumpir maniobras. «Añadir parada» la inserta en su sitio sin perder el destino. |
-| Atajo Smart ETA | Con permiso, aprende en el teléfono cuánto tardas frente a lo previsto y corrige la hora de llegada, sin suponer nunca velocidades ilegales. |
-| Atajo Explore | Qué ver cerca con Wikipedia y OpenStreetMap, fichas con foto atribuida, itinerarios por tiempo e intereses y guía por voz. |
-| Atajo Hybrid | Estado real de la conexión, aviso al perderla en ruta y puesta al día al volver; zonas sin conexión con espacio usado, aviso con datos móviles y actualización. |
-| Navigation API | Enlaces `atajo://navigate`, `add-stop`, `plan` y `search` validados, con confirmación antes de cambiar una ruta en curso ([documentación](docs/api-navegacion.md)). |
-| Rendimiento | El mapa deja de dibujar cuando nada se mueve; perfiles Automático, Alta calidad, Equilibrado, Rendimiento y Ahorro de batería. |
-| Android | Nada bajo los botones del sistema, panel lateral que se desplaza con el dedo en tablets, ubicación aproximada, vieja o estimada siempre identificada. |
-| Lugares y privacidad | 25 categorías nuevas por grupos; borrar, exportar e importar tus datos; consultas por servicio. |
+| Sin conexión (Hybrid) | **Rutas, recálculo y búsqueda sin conexión** con regiones descargadas (motor en el teléfono con giros prohibidos y sentidos únicos); paso automático entre conexión y sin conexión sin perder la ruta; gestor de descargas reanudable, en segundo plano, solo con wifi y con comprobación de integridad; búsqueda de comunidades, provincias y municipios ([regiones](docs/regiones.md)). |
+| Ubicación | Estimación en túneles con margen y voz prudente cuando el margen crece; diagnóstico de ubicación (proveedor, precisión, satélites, permisos, conexión). |
+| Paradas inteligentes | Propone parar solo cuando tiene sentido, con el desvío real; «Ver detalles», respuesta de palabra, gasolineras por ahorro real con los precios del Ministerio, aparcamiento, supermercados y alojamiento; nada a destiempo si se desactivan o cambia la ruta. |
+| Llegada según tus viajes | Aprende en el teléfono cuánto tardas, se ajusta durante el viaje y enseña el error medido frente al del servidor, con gráficos e historial privado. |
+| Qué ver cerca | Wikipedia y OpenStreetMap con el motivo de cada recomendación; intereses, presupuesto, horarios, varios días, selección libre y guía guardada sin conexión. |
+| Búsqueda y rutas | Filtros (abierto, accesible, precio, desvío, hora de llegada, conector y potencia), fichas con datos comprobables, ordenar paradas, GPX de ida y vuelta, peajes y calles de acceso restringido. |
+| Navigation API | `atajo://navigate`, `add-stop`, `plan` y `search` validados; gana la última petición ([documentación](docs/api-navegacion.md)). |
+| Rendimiento y Android | El mapa no dibuja si nada se mueve; perfiles gráficos; nada bajo las barras del sistema; panel lateral en tablets. |
+| Free/Premium | Todo incluido y sin cobros; registro de funciones, ajustes remotos que solo apagan y facturación preparada sin transacciones ([freemium](docs/freemium.md)). |
 
 Detalle en el [registro de cambios](CHANGELOG.md), las [limitaciones reales](docs/limitaciones.md) y lo [pendiente](docs/pendiente.md).
 
@@ -170,10 +171,11 @@ Antes de una distribución comercial, revisa los límites, la atribución y las 
 | [Rendimiento](docs/rendimiento.md) · [Pruebas](docs/pruebas.md) · [Protocolo en dispositivos](docs/protocolo-dispositivos.md) | Medidas, resultados y lo que falta por probar en teléfonos |
 | [Seguridad](docs/seguridad.md) · [Dependencias](docs/dependencias.md) · [Proveedores](docs/proveedores.md) · [Costes](docs/costes.md) | Revisión, licencias, condiciones y escenarios de coste |
 | [Free y Premium](docs/freemium.md) · [Decisiones](docs/DECISIONES.md) · [Progreso](docs/PROGRESO.md) | Planes futuros (todo gratis hoy), decisiones técnicas y estado |
+| [Matriz de seguimiento](docs/matriz.md) · [Regiones sin conexión](docs/regiones.md) · [Servicios reales](docs/servicios-reales.md) · [Limitaciones](docs/limitaciones.md) · [Pendiente](docs/pendiente.md) | Estado real de cada requisito de la RC1, formato y publicación de regiones, comprobación de servicios |
 
 ## Pruebas y hoja de ruta
 
-**2.0.0 (rama `develop/v2.0`, 22 de diciembre de 2026).** Pasan las 78 pruebas unitarias web, las 9 del servidor, las 32 de navegador sobre la app compilada, la de actualización desde la 1.0 (casa, favoritos, ajustes y zonas sin conexión se conservan) y 51 ejecuciones de 16 pruebas de Android simulado en ocho niveles de API, del 24 al 36. Falta probarla en teléfonos físicos y en carretera. Detalle, método y lo que no cubren: [`docs/pruebas.md`](docs/pruebas.md); protocolo para dispositivos: [`docs/protocolo-dispositivos.md`](docs/protocolo-dispositivos.md).
+**2.0.0-RC1 (rama `develop/v2.0`, 22-23 de diciembre de 2026).** Pasan las 113 pruebas unitarias web, las 9 del servidor, 46 ejecuciones de 40 pruebas de navegador sobre la app compilada, la actualización desde la 1.0 y desde la 2.0.0 publicada (casa, favoritos, ajustes y zonas se conservan) y 53 ejecuciones de 17 pruebas de Android simulado en ocho niveles de API, del 24 al 36. Los servicios externos se comprobaron con peticiones reales ([`docs/servicios-reales.md`](docs/servicios-reales.md)). Falta probarla en teléfonos físicos y en carretera. Detalle, incidencias de la ejecución y lo que no cubren: [`docs/pruebas.md`](docs/pruebas.md); protocolo para dispositivos: [`docs/protocolo-dispositivos.md`](docs/protocolo-dispositivos.md).
 
 **1.0.** En [`610e966`](https://github.com/TsCesar/Atajo/commit/610e96664e9c6828e5fbf7c0233ada0025222d1e), con Node.js 24.24.0, pasaron las **27 pruebas web** y las **6 del servidor**. La [suite web](web/test/unit) cubre, entre otros casos, recorridos simulados, desvíos, indicaciones de carril y lectura de datos DATEX II. Las [pruebas del servidor](server/server.test.mjs) cubren la caducidad de avisos, votos, validación y persistencia local.
 

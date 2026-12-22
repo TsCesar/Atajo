@@ -2,6 +2,12 @@
 
 Cuánto costaría mantener Atajo con 100, 1.000, 10.000 y 100.000 usuarios activos al mes, qué límites de cada servicio se alcanzan antes y qué alternativas hay. Precios y condiciones consultados el 22 de diciembre de 2026 en las páginas enlazadas; **ningún importe de este documento es una tarifa inventada**: cuando un proveedor no publica el precio, se dice. No se ha contratado nada.
 
+## Novedades de la RC1
+
+- **Rutas y búsqueda sin conexión** no consultan ningún servidor mientras se usa la región: cada recálculo sin red ahorra una petición a Valhalla. Descargar la región es una sola vez por usuario y actualización.
+- **Open-Meteo**: en la comprobación real del 22/12/2026 respondió «límite diario superado» a una IP compartida. Su límite gratuito es por IP y aplicación (menos de 10.000 llamadas al día, 5.000 por hora, 600 por minuto) y la API gratuita **no admite uso comercial** (apps con suscripciones o anuncios). Con datos móviles muchos usuarios comparten IP, así que el límite puede alcanzarse antes de lo que dice la tabla de escenarios. Si Atajo llegara a tener ingresos, haría falta uno de sus planes comerciales (Standard, Professional o Enterprise; precios en su página, no consultados aquí) o alojar Open-Meteo, que es de código abierto.
+- La tabla de escenarios de abajo no cambia por la RC1 salvo en rutas (menos peticiones con regiones descargadas, sin cuantificar todavía).
+
 ## Hoy: coste cero, pero con límites de uso justo
 
 La 1.0 y la 2.0 no tienen servidor obligatorio ni claves de pago. Todo lo que usan es gratuito, pero buena parte son **servicios comunitarios de uso justo**: valen para una app en evaluación y para cientos de usuarios, no para decenas de miles. Gratuito para nosotros no significa gratuito para quien lo mantiene: escalar sin cambiar nada sería abusar de esos servicios y acabaría en bloqueos.
@@ -18,6 +24,9 @@ La 1.0 y la 2.0 no tienen servidor obligatorio ni claves de pago. Todo lo que us
 | Incidencias | DGT NAP, SCT | Datos públicos | 0 € | — | — | Un servidor que descargue el fichero una vez y lo reparta comprimido | Bajo; el fichero completo gasta datos del usuario | Opcional: 0 € extra en el mismo servidor |
 | Combustible | Ministerio (MITECO) | Reutilización con cita | 0 € | — | — | Caché en el mismo servidor | Bajo | 0 € extra |
 | Tiempo | Open-Meteo | CC BY 4.0 | 0 € (no comercial) | < 10.000 llamadas/día, **solo no comercial** | AEMET OpenData (con clave gratuita; condiciones por revisar) | Open-Meteo es de código abierto y se puede alojar | **Bloqueante si hay ingresos** | Plan comercial (precio no publicado en su página; hay que pedirlo) |
+| Regiones sin conexión (RC1) | Release «regiones» del propio repositorio de GitHub (flujo manual) | ODbL (datos de OSM) | 0 € | Los límites de GitHub para adjuntos de Releases y tráfico deben comprobarse antes de publicar regiones grandes | — | Almacenamiento de objetos con CDN | Medio: depende de las condiciones de GitHub para descargas masivas | Pendiente de medir el tamaño real de una región de España; sin precios consultados de almacenamiento propio |
+| Mapas por partes (RC1) | OpenFreeMap (descargas sin conexión permitidas: ≤ 3.000 teselas y 50 MB por descarga, 4 peticiones a la vez) | ODbL | 0 € | Los de la fila anterior | — | PMTiles por región | Bajo | 0 € |
+| Ajustes remotos de funciones (RC1) | `flags.json` en el repositorio (una petición al día por teléfono) | — | 0 € | — | — | — | Bajo | 0 € |
 | Satélite | PNOA (IGN), EOX 2016 | CC BY 4.0 | 0 € | — | — | — | Bajo | 0 € |
 | Relieve | Terrarium (AWS Open Data) | Fuentes abiertas | 0 € | — | — | — | Bajo | 0 € |
 | Enciclopedia | Wikipedia | CC BY-SA 4.0 | 0 € | Límites globales desde 2026 | — | — | Bajo (pocas consultas) | 0 € |

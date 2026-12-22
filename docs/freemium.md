@@ -23,6 +23,18 @@ Un único registro de funciones (`web/src/state/features.ts`) decide qué está 
 
 El derecho a usar una función (`entitled`) se calcula en el teléfono: con `launchFree` activo, todo es `true`. Cuando exista un sistema de cobro, su resultado se guardará con fecha de caducidad y periodo de gracia, de modo que funcione sin conexión.
 
+## RC1: lo que ya funciona (sin cobrar nada)
+
+- **Registro integrado** en todos los módulos (`web/src/state/features.ts`): paradas, llegada, qué ver, guía por voz, mapas y rutas sin conexión, perfiles gráficos, itinerarios, varios días, estadísticas. Ninguna pantalla decide por su cuenta.
+- **Derechos** guardados con caducidad y **7 días de gracia** sin conexión (`storedEntitlements`). Hoy no hay ninguno: `LAUNCH_FREE = true` y todo está incluido.
+- **Límites por plan** (`limit()`): regiones descargadas y días de historial. Durante el lanzamiento, sin límite.
+- **Ajustes remotos** (`flags.json` del repositorio): interruptor de emergencia y despliegue gradual por cubo aleatorio del teléfono (0-99, sin identificar a nadie). Solo apagan o gradúan; nunca cambian de plan ni activan cobros; se aplican en el arranque siguiente.
+- **Facturación preparada** (`web/src/billing/billing.ts`): interfaz para Google Play Billing con `NoBilling` como única implementación. La app no incluye la biblioteca de Google ni el permiso de facturación y no muestra precios.
+- **«Tu plan»** (Ajustes): dice que todo está incluido durante el lanzamiento, qué funciones hay y si alguna está apagada o aún no ha llegado; sin precios ni botones de compra.
+- Pruebas: `web/test/unit/features.test.ts` (8) y e2e «tu plan…».
+
+Para activar cobros harían falta, por este orden y con autorización expresa: aprobar precios y condiciones, cuenta de comerciante en Google Play, productos en Play Console, implementación nativa de `Billing`, verificación de compras en servidor propio, textos legales y poner `LAUNCH_FREE` a `false` en una versión nueva.
+
 ## Planes propuestos (no aprobados para publicación)
 
 | | Free | Premium | Business |

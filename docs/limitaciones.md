@@ -1,6 +1,6 @@
-# Limitaciones reales de Atajo 2.0
+# Limitaciones reales de Atajo 2.0.0-RC1
 
-Lo que la 2.0 no hace, o hace con condiciones. Se mantiene al día con cada cambio.
+Lo que la RC1 no hace, o hace con condiciones. Se mantiene al día con cada cambio.
 
 ## Validación
 
@@ -15,9 +15,11 @@ Lo que la 2.0 no hace, o hace con condiciones. Se mantiene al día con cada camb
 
 ## Sin conexión (Atajo Hybrid)
 
-- Funciona sin conexión: el mapa descargado o ya visto, la ruta en curso con sus indicaciones y voz, los avisos ya cargados (marcados como antiguos) y la posición.
-- **No funciona sin conexión**: buscar direcciones, calcular rutas nuevas y **recalcular al salirse de la ruta**. Sin conexión, Atajo lo dice y sigue guiando hacia la ruta marcada. Un motor de rutas en el teléfono está en [`pendiente.md`](pendiente.md).
-- Las zonas se eligen encuadrando el mapa (hasta unas 3.000 teselas). No hay descarga por provincia, comunidad o país, ni descarga solo con wifi automática (sí un aviso con datos móviles).
+- Con una **región descargada**: rutas nuevas, recálculo al salirse, paradas, voz y búsqueda de direcciones y lugares funcionan sin conexión. Sin región, la ruta en curso sigue guiando y Atajo lo dice.
+- Las rutas sin conexión **no tienen tráfico, cortes recientes, restricciones por hora, peso o altura ni zonas de bajas emisiones**. Se marcan «sin tráfico» y se ponen al día al volver la conexión.
+- **Solo hay publicada la región de prueba de Andorra con datos de 2013** (no sirve para navegar de verdad). Las regiones de España se generan con un flujo manual que aún no se ha ejecutado ([`regiones.md`](regiones.md)).
+- El **mapa** de una zona se descarga por partes (hasta 3.000 teselas y 50 MB por descarga, condiciones de OpenFreeMap). La app no lee todavía mapas PMTiles por región.
+- Las descargas siguen con la pantalla apagada, pero algunos fabricantes pueden cortarlas con sus ahorradores de batería (sin probar en teléfonos reales).
 
 ## Búsqueda y lugares
 
@@ -28,26 +30,30 @@ Lo que la 2.0 no hace, o hace con condiciones. Se mantiene al día con cada camb
 ## Atajo Explore
 
 - Depende de que el sitio tenga artículo en Wikipedia en español o esté etiquetado en OpenStreetMap.
-- No hay precios de entrada ni duración de visita reales: el precio solo aparece si OpenStreetMap indica gratis o de pago, y la duración del itinerario es una estimación por tipo de sitio, presentada como tal.
+- La duración de cada visita es una estimación por tipo de sitio. El precio de la entrada solo aparece si OpenStreetMap lo tiene (`charge`) o la marca como gratuita; con presupuesto, los sitios sin precio no entran. Los horarios son los de OpenStreetMap: los que no tienen se marcan. Presentada como tal.
 - La guía por voz usa la voz del teléfono; la calidad depende del motor instalado.
 
 ## Atajo Smart Stops
 
 - No conoce el nivel del depósito ni la batería del coche: solo propone repostar en viajes muy largos.
-- No compara precios de combustible entre gasolineras de la ruta (los precios sí aparecen en las fichas).
-- Avisa por voz pero **no entiende órdenes habladas** («sí», «añádela»): hay que tocar la tarjeta.
+- Compara precios de combustible con los del Ministerio, solo en España y si hay al menos tres gasolineras con precio en el tramo; el ahorro usa los litros y el consumo de los ajustes.
+- Responder de palabra necesita **un toque** (abre el dictado de Android); no escucha sin tocar.
 - Sin conexión no busca sitios nuevos.
 
 ## Atajo Smart ETA
 
 - Desactivado hasta que se activa en **Privacidad y datos**.
-- Necesita al menos tres viajes y diez minutos de conducción en cada tipo de vía y franja horaria para corregir nada.
+- Necesita al menos tres viajes y diez minutos de conducción en cada tipo de vía y franja horaria para usar lo aprendido; durante el viaje se ajusta además a cómo vas.
+- Su exactitud solo se ha comprobado con viajes sintéticos: la pantalla enseña el error medido en tus viajes, sin prometer mejoras.
 
 ## Rutas y tráfico
 
 - Coche, moto, bici y a pie. **No hay perfiles para camión, autocaravana ni coche eléctrico** (autonomía y cargadores en ruta).
 - El tráfico en directo necesita una clave propia de TomTom. Sin ella, las rutas no tienen en cuenta los atascos (sí las incidencias y cortes de la DGT y del SCT).
 - El consumo y el coste de combustible son estimaciones con el consumo que indica el usuario.
+- Los peajes se indican en kilómetros: el importe no se conoce (no hay datos abiertos de tarifas).
+- El aviso de **acceso restringido** depende de que Valhalla marque la calle; OSRM (respaldo) y el motor sin conexión no lo dan.
+- La lista de radares fijos de la DGT tenía fecha de publicación del 18/12/2025 al comprobarla: puede faltar algún radar nuevo (la ficha enseña la fecha).
 
 ## Plataformas
 
@@ -56,4 +62,9 @@ Lo que la 2.0 no hace, o hace con condiciones. Se mantiene al día con cada camb
 
 ## Planes y monetización
 
-- No hay cobros ni planes activos: todo está incluido ([`freemium.md`](freemium.md)). Business solo está documentado.
+- No hay cobros ni planes activos: todo está incluido ([`freemium.md`](freemium.md)). La facturación está preparada sin transacciones. Business solo está documentado.
+
+## Servicios
+
+- Photon, Overpass, Ministerio y Nominatim no se pudieron comprobar desde el entorno de desarrollo ([`servicios-reales.md`](servicios-reales.md)).
+- Open-Meteo gratuito: no comercial y con límite por IP (con datos móviles muchas personas comparten IP).

@@ -1,4 +1,4 @@
-# Rendimiento de Atajo 2.0
+# Rendimiento de Atajo 2.0 (RC1)
 
 Medidas del 22 de diciembre de 2026 en un banco de pruebas reproducible, sin teléfono. Todas las cifras salen de los ficheros de [`docs/rendimiento/`](rendimiento/); no hay porcentajes estimados. Lo que no se ha podido medir está al final.
 
@@ -9,6 +9,52 @@ Medidas del 22 de diciembre de 2026 en un banco de pruebas reproducible, sin tel
 - **Navegando en el móvil**, el mapa pasa de 2,6 a 3,5 imágenes por segundo en el banco, y la imagen p95 de 467 a 383 ms.
 - **Arranque**: sin diferencia que se pueda afirmar. La mediana es 850 ms en la 1.0 y 902 ms en la 2.0, y las tres ejecuciones de la 2.0 van de 711 a 1.654 ms.
 - **Tablet**: las cifras no comparan lo mismo. En la 2.0 la tablet horizontal usa el panel lateral y el mapa ocupa más pantalla, con 206 llamadas de dibujo por imagen frente a 141. Las imágenes por segundo son parecidas (3,2 frente a 3,3) y navegando algo peores (1,7 frente a 1,5).
+
+## 1.0, 2.0.0 y RC1 en la misma sesión
+
+Las tres compilaciones medidas seguidas en la misma máquina el 22-23 de diciembre de 2026, con el perfil por defecto (Automático) y **una ejecución por versión y dispositivo** (el banco tarda varios minutos por ejecución). La 2.0.0 es exactamente la entregada (los recursos web del APK). Datos: [`rendimiento/rc1/`](rendimiento/rc1/).
+
+| Móvil (393×830, densidad 2,75) | 1.0 | 2.0.0 | RC1 |
+| --- | ---: | ---: | ---: |
+| Interfaz visible (ms) | 1.669 | 1.257 | 1.154 |
+| Mapa asentado (ms) | 12.481 | 9.451 | 10.606 |
+| Imágenes por segundo con gestos | 5,0 | 13,3 | 11,4 |
+| Imagen p95 con gestos (ms) | 450 | 200 | 233 |
+| CPU de Chrome en los gestos (s) | 75,1 | 31,4 | 35,0 |
+| Imágenes por segundo navegando | 2,5 | 3,8 | 4,2 |
+| Imagen p95 navegando (ms) | 500 | 383 | 333 |
+| Memoria viva tras recoger la basura (MB) | 13,1 | 10,9 | 11,0 |
+| Datos al arrancar (KB) | 1.011 | 985 | 985 |
+
+| Tablet (1280×800, densidad 1,5) | 1.0 | 2.0.0 | RC1 |
+| --- | ---: | ---: | ---: |
+| Interfaz visible (ms) | 764 | 1.055 | 1.017 |
+| Imágenes por segundo con gestos | 3,5 | 5,2 | 4,7 |
+| Imagen p95 con gestos (ms) | 550 | 500 | 500 |
+| CPU de Chrome en los gestos (s) | 100,3 | 71,3 | 83,0 |
+| Imágenes por segundo navegando | 1,6 | 1,5 | 1,5 |
+| Memoria usada al acabar (MB) | 17,6 | 37,5 | 18,2 |
+| Memoria viva tras recoger la basura (MB) | 16,2 | 15,5 | 16,9 |
+
+| Mapa quieto con la posición puesta, sin freno de CPU | 1.0 | 2.0.0 | RC1 |
+| --- | ---: | ---: | ---: |
+| CPU de todo Chrome (% de un núcleo, mediana de 3) | 8,4 | 0 | 0,3 |
+| Página en blanco de referencia | 0,2 | 0,1 | 0,2 |
+
+**Cómo leerlo.** Entre la 2.0.0 y la RC1 no hay diferencias que se puedan afirmar: van en los dos sentidos y son menores que la variación del banco (la misma 2.0.0 medida el día anterior dio 6,8 imágenes por segundo con gestos en el móvil, y hoy 13,3). Con una sola ejecución no se puede concluir más. Lo que sí se mantiene en todas las medidas: la 1.0 gasta CPU con el mapa quieto y la 2.x no; y la memoria viva no ha crecido. La «memoria usada al acabar» de la tablet (37,5 MB en la 2.0.0 y 18,2 MB en la RC1, mismo comportamiento) confirma que esa cifra depende de cuándo pasa el recolector.
+
+**Rutas y búsqueda sin conexión** (motor en el teléfono, medido en Node.js en el entorno de desarrollo, no en un móvil): 200 rutas aleatorias sobre el recorte real de Leipzig (64.172 nodos, 170.911 tramos) en unos 67 ms de media y 341 ms la más lenta; abrir el grafo, 1,4 ms; ruta completa con alternativa, 155-170 ms. Las peticiones online dependen de la red y no se han medido.
+
+## RC1: la memoria de la tablet, explicada
+
+La 2.0.0 se entregó con una cifra preocupante: en la tablet, la memoria JS tras los gestos subía de 20,9 MB (1.0) a 39,3 MB. Para la RC1 se midió de otra forma: además de la memoria usada en ese momento, la **memoria viva** después de forzar la recolección de basura (`heap_live_mb`, nueva en `measure.mjs`), y una sonda aparte sin freno de CPU ([`web/test/perf/memory.mjs`](../web/test/perf/memory.mjs)) que repite gestos en la tablet (1280×800, densidad 1,5) y mide ambas cosas.
+
+| Sonda de memoria en tablet (MB, dos tandas de gestos) | 1.0 | 2.0 |
+| --- | ---: | ---: |
+| Memoria usada al acabar los gestos | 40,6 y 27,3 | 26,2 y 22,1 |
+| Memoria viva tras recoger la basura | 17,7 y 16,2 | 14,2 y 14,7 |
+
+Con el mismo código (perfil Ahorro), la memoria «usada» varió entre 17,8 y 50,9 MB de una tanda a otra, mientras la viva se quedó entre 14,4 y 16,6 MB. **Conclusión: los 39,3 MB eran basura pendiente de recoger en el momento de medir, no memoria retenida; la memoria viva de la 2.0 es igual o menor que la de la 1.0.** El dato «Memoria JS tras los gestos» de las tablas de abajo depende de cuándo pase el recolector y no sirve para comparar versiones; se mantiene solo por continuidad. Se limitó la caché de teselas del perfil Ahorro a 60 en tablets y móviles modestos, sin una mejora medible en este banco (no se anuncia ninguna). Falta confirmarlo en una tablet real.
 
 ## Método
 
@@ -58,7 +104,7 @@ Distinta disposición en cada versión (ver el resumen): sirve para vigilar que 
 | Memoria JS tras los gestos (MB) | 20,9 | 39,3 |
 | Llamadas de dibujo por imagen | 141 | 206 |
 
-La memoria de la tablet en la 2.0 (39,3 MB) es la cifra que más empeora. Coincide con más mapa a la vista y más elementos por imagen; queda anotada para revisarla en una tablet real ([`pendiente.md`](pendiente.md)).
+~~La memoria de la tablet en la 2.0 (39,3 MB) es la cifra que más empeora.~~ **Corregido en la RC1**: era basura sin recoger en el momento de medir; la memoria viva no ha subido (ver «RC1: la memoria de la tablet, explicada»).
 
 ## Perfiles gráficos
 

@@ -84,6 +84,28 @@ Prepara: `Atajo-2.0.0-eval.apk` (se instala aparte) o `Atajo-2.0.0.apk` sobre la
 | 6.5 | Enlace `atajo://navigate?...` desde otra app con la app cerrada y abierta | Empieza a guiar; con una ruta en curso, pregunta |
 | 6.6 | Exportar mis datos e importar favoritos en otro teléfono | El archivo se guarda donde se elige; los favoritos aparecen |
 
+## 6 bis. Novedades de la RC1
+
+| # | Prueba | Esperado |
+| --- | --- | --- |
+| R.1 | Descargar una región (cuando haya una real publicada) con wifi, apagar la pantalla 5 minutos | Sigue descargando (notificación con progreso); al acabar, «instalada» |
+| R.2 | Pausar, reanudar, cancelar; descargar con «solo wifi» estando con datos móviles | Pausa y reanuda donde iba; con datos móviles espera la wifi y lo dice |
+| R.3 | Modo avión con la región descargada: buscar una calle de la región y calcular una ruta | Encuentra la calle; la ruta se marca «Sin conexión · sin tráfico» |
+| R.4 | Modo avión navegando dentro de la región y salirse de la ruta | Recalcula sin red en unos segundos; voz correcta; sin giros prohibidos ni sentidos contrarios (anotar cualquier maniobra ilegal con la hora) |
+| R.5 | Volver a tener conexión tras R.4 | «Conexión recuperada: ruta puesta al día» |
+| R.6 | Perder y recuperar la conexión tres veces en un mismo viaje | Nunca se pierde la ruta ni las paradas |
+| R.7 | Túnel largo (más de 1 km) | Un aviso «Sin señal GPS…»; sin distancias exactas en las indicaciones; al salir, posición correcta en segundos |
+| R.8 | Ajustes › Diagnóstico de ubicación dentro de un edificio y al aire libre | Dentro: wifi o antenas y pocos satélites, con consejos; fuera: satélites y precisión de pocos metros |
+| R.9 | Propuesta de parada: «Ver detalles», micrófono («añadir», «descartar», algo confuso) | Detalles legibles con el coche parado; la voz solo actúa con respuestas claras |
+| R.10 | Pausar las propuestas en el menú del viaje mientras se calcula una | No aparece ninguna tarjeta después |
+| R.11 | Filtros en gasolineras de noche («Abierto ahora», precio) | Solo abiertas con horario conocido; precios coherentes con el Ministerio |
+| R.12 | Qué ver: elegir 4 sitios, «Ordenar por cercanía», empezar la ruta; guardar la guía y abrirla en modo avión | Orden razonable a pie; la guía guardada aparece sin conexión |
+| R.13 | Abrir un GPX de otra app (Wikiloc, OsmAnd…) y guardar una ruta de Atajo como GPX y abrirla en otra app | Paradas correctas; la otra app lee el archivo |
+| R.14 | Enviar dos enlaces `atajo://navigate` seguidos desde una automatización | Se queda el segundo |
+| R.15 | Desde un móvil en España: buscar una dirección, una farmacia, ver precios y «qué hay aquí» | Responden Photon, Overpass, el Ministerio y Nominatim (no se pudieron comprobar desde el entorno de desarrollo) |
+| R.16 | Tablets de 7" y 8" en vertical y horizontal, con el teclado abierto en la búsqueda; móvil con muesca y con gestos o tres botones | Nada tapado; la tarjeta de parada y los filtros caben |
+| R.17 | Actualizar desde la 2.0.0 instalada (oficial) a la RC1 oficial | Se conservan casa, favoritos, ajustes, zonas y lo aprendido; el APK de evaluación se instala aparte y no actualiza la oficial |
+
 ## 7. Voz
 
 | # | Prueba | Esperado |

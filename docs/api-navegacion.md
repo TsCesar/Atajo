@@ -132,9 +132,42 @@ Desde el navegador del móvil el enlace solo funciona si lo pulsa el usuario (lo
 
 Cualquier app de automatización que pueda abrir una URL (por ejemplo, un acceso directo a «Casa» en la pantalla de inicio) puede usar `atajo://navigate?…`. Los accesos `atajo:casa`, `atajo:trabajo` y `atajo:gasolineras` de la 1.0 siguen existiendo.
 
+### Varias peticiones seguidas
+
+Si llegan dos peticiones casi a la vez (por ejemplo, una automatización que manda dos destinos), **gana la última**: la anterior se descarta aunque su dirección se resuelva más tarde, y un `plan` nunca se arranca por culpa de un `navigate` anterior. Probado en e2e («Navigation API: peticiones seguidas…»).
+
+## Integración empresarial
+
+Para flotas, reparto o servicios técnicos, el patrón recomendado sin servidor de Atajo es:
+
+1. La app de la empresa (o una página interna) genera la URI `atajo://plan?to=…&via=…|…&mode=car` con las paradas del día (hasta 8 intermedias) o `atajo://navigate?…` para un único destino.
+2. El conductor ve la ruta y la arranca él (con `plan`) o se arranca sola (con `navigate`). En plena ruta, Atajo pregunta siempre antes de cambiar nada.
+3. Para añadir una parada urgente sin perder la ruta: `atajo://add-stop?lat=…&lng=…&name=…` (pide confirmación).
+4. Para rutas preparadas en un SIG o en otra app de mapas: exportar a **GPX** y abrirlo en Atajo («Abrir una ruta GPX»), o al revés, guardar la ruta de Atajo como GPX.
+
+Límites que conviene conocer: sin respuesta a la app que llama (no se avisa de la llegada), sin perfiles de camión, y los servicios públicos de rutas y búsqueda no admiten uso intensivo de una flota (habría que alojarlos; ver [`costes.md`](costes.md)). Business está solo documentado ([`freemium.md`](freemium.md)).
+
+## App Links (preparado, sin activar)
+
+Cuando haya un dominio propio (por ejemplo `atajo.app`), los enlaces `https://atajo.app/navigate?…` podrán abrir la app directamente:
+
+1. Publicar en `https://atajo.app/.well-known/assetlinks.json`:
+
+```json
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": { "namespace": "android_app", "package_name": "app.atajo",
+    "sha256_cert_fingerprints": ["A5:8A:82:45:59:90:A3:4A:BC:B6:4E:DA:52:E6:DD:F1:28:98:E6:D5:3B:B3:4B:18:0D:54:CB:E1:E0:E2:0F:3B"] }
+}]
+```
+
+   La huella es la del certificado oficial (la misma de la 1.0); es pública y no permite firmar nada.
+2. Añadir al manifiesto un filtro `https` con `android:autoVerify="true"` para ese dominio y las rutas `/navigate`, `/plan`, `/add-stop` y `/search`, que `parseLink` ya entiende con los mismos parámetros.
+3. No se añade hoy: declarar `autoVerify` para un dominio que no es nuestro haría que Android intentara verificarlo en cada instalación y fallara.
+
 ## Pendiente
 
-- **App Links (`https://`)**: abrir Atajo desde enlaces web normales exige un dominio propio con `/.well-known/assetlinks.json` y la huella del certificado de firma. Queda preparado en este documento, pero no hay dominio.
+- **App Links (`https://`)**: preparado arriba; falta el dominio.
 - **iOS**: el mismo esquema `atajo://` serviría como URL scheme en iOS y la validación está en TypeScript, compartible con una futura versión para iPhone.
 - Respuesta a la app que llama (por ejemplo, avisar cuando se llega al destino): no existe todavía.
 

@@ -2,6 +2,36 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones según [SemVer](https://semver.org/lang/es/).
 
+## [2.0.0-RC1] — 22/12/2026 (candidata, rama `develop/v2.0`, sin publicar)
+
+Candidata a versión: compilada y probada en navegador y Android simulado; **pendiente de pruebas en teléfonos físicos y en carretera**. `versionCode` 20001, firmada con la clave de la 1.0. APK de evaluación aparte (`app.atajo.eval`).
+
+### Añadido
+
+- **Rutas y búsqueda sin conexión** con regiones descargadas: motor de rutas en el teléfono (A* por tramos con giros prohibidos, sentidos únicos, barreras, sin cambios de sentido a mitad de calle, alternativa) y buscador de direcciones, calles, municipios y lugares. Paso automático de conexión a sin conexión y vuelta, sin perder la ruta ni las paradas; la ruta calculada sin red se marca «sin tráfico» y se pone al día al volver la conexión. Región de prueba: Andorra (datos de 2013).
+- **Gestor de descargas de regiones** nativo: reanudable, pausar, cancelar, solo con wifi, en segundo plano (servicio en primer plano), comprobación SHA-256 e instalación atómica; búsqueda de comunidades, provincias y municipios de España, «donde estás», «el corredor de tu ruta» y «lo que se ve»; mapas por partes dentro de las condiciones de OpenFreeMap (3.000 teselas y 50 MB por descarga, 4 peticiones a la vez).
+- **Ubicación**: pantalla «Diagnóstico de ubicación»; sin GPS mucho rato, un aviso y dejan de darse distancias exactas.
+- **Paradas inteligentes**: «Ver detalles», responder de palabra, aparcamiento al llegar, supermercados y alojamiento, precios del Ministerio con el ahorro real (descontando el desvío), pausa durante el viaje.
+- **Búsqueda**: filtros (abierto ahora, accesible, distancia, precio, desvío y hora de llegada en ruta, conector y potencia en cargadores, servicios) y fichas con datos comprobables de OpenStreetMap; conector del coche eléctrico en ajustes.
+- **Llegada según tus viajes**: ajuste dinámico durante el viaje, historial privado, exactitud medida con viajes no vistos y gráficos por tipo de vía y franja horaria.
+- **Qué ver cerca**: motivo comprobable de cada sitio, intereses (cultura, monumentos, naturaleza, en familia, gastronomía), presupuesto, horarios a la hora de llegar, varios días, selección libre con orden por cercanía y guía guardada para usar sin conexión; «Qué ver» por el camino.
+- **Rutas**: subir paradas y ordenarlas para recorrer menos, abrir y guardar rutas GPX, peaje en km, aviso de calles de acceso restringido.
+- **Free/Premium real (sin cobros)**: registro integrado en todos los módulos, derechos con gracia sin conexión, ajustes remotos de funciones (`flags.json`, solo apagan o gradúan), interfaz de facturación sin transacciones y pantalla «Tu plan» sin precios.
+
+### Cambiado
+
+- Al desactivar o pausar las paradas inteligentes se cancela lo pendiente; al cambiar la ruta se descartan los candidatos; el desvío se calcula con el mismo orden de paradas que se aplica al aceptar.
+- La Navigation API atiende la última petición si llegan varias seguidas.
+- La búsqueda sin conexión usa las regiones descargadas y explica cuando no hay nada.
+- La ficha de un radar enseña la fecha de la lista de la DGT.
+
+### Corregido
+
+- En móviles de 360 px de ancho, «Añadir parada» se salía de la tarjeta de propuesta.
+- Una consulta de paradas empezada antes de desactivarlas podía acabar en una tarjeta.
+- Un plan de la Navigation API podía arrancar por culpa de una petición anterior.
+- La medida de memoria en tablet: la subida de 20,9 a 39,3 MB era basura sin recoger; la memoria viva no ha subido (ver `docs/rendimiento.md`).
+
 ## [2.0.0] — en desarrollo (rama `develop/v2.0`, sin publicar)
 
 Versión de evaluación: pendiente de pruebas en teléfonos físicos y en carretera. `versionCode` 20000.

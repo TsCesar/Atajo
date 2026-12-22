@@ -68,10 +68,42 @@ La 1.0 solo comprobaba que el navegador conociera WebGL 2. Un primer intento de 
 
 Las paradas inteligentes proponen descansar a las dos horas **o** a los 200 km, lo que llegue antes, como recomienda la DGT.
 
-## D16 · Tarjeta de parada sin «Ver detalles»
+## D16 · Tarjeta de parada sin «Ver detalles» (sustituida por D23 en la RC1)
 
 El documento de requisitos pedía tres botones (Añadir parada, Descartar, Ver detalles). La tarjeta se queda con dos y lleva los detalles dentro: qué ofrece el sitio, el desvío (real si se pudo calcular, «unos» si es estimado), la distancia y el motivo («Llevas 2 h al volante», «Es hora de comer»). Abrir una ficha completa mientras se conduce obliga a leer y a tocar más, justo lo que la tarjeta intenta evitar. Se puede revisar tras las pruebas en carretera; el botón queda anotado en [`pendiente.md`](pendiente.md).
 
 ## D17 · Desvío máximo en minutos, no en kilómetros
 
 Los requisitos pedían a la vez distancia máxima de desvío y tiempo máximo adicional. La búsqueda de candidatos ya se limita a sitios a menos de 600 m de la ruta, así que la distancia no necesita ajuste propio; lo que de verdad cambia de un sitio a otro es el tiempo. El ajuste «Desvío máximo» (según el sitio, 2, 5 o 10 minutos) se aplica a la estimación al elegir y al desvío real calculado antes de enseñar la tarjeta.
+
+## D18 · Regiones propias en lugar de un servidor de rutas sin conexión
+
+Para navegar sin conexión hace falta el grafo en el teléfono. Las opciones eran incrustar Valhalla o GraphHopper (código nativo de varios megas, compilación con NDK o JVM, ficheros de decenas o cientos de MB por región) o un formato propio pequeño. Se eligió un **formato binario propio** generado con pyosmium (`tools/regiones/build_region.py`) y un **motor en TypeScript** (`web/src/offline/`) que devuelve rutas en el formato OSRM que ya entiende la app. Ventajas: sin código nativo nuevo, sin servidor, el mismo navegador, la misma voz y las mismas paradas; región de Andorra en 388 KB. Inconvenientes: sin tráfico ni restricciones por hora, peso o altura (se avisa), y el tiempo de cálculo crece con el tamaño (medido: ~70 ms de media en 64.000 nodos en el entorno de desarrollo).
+
+## D19 · Las restricciones que no se entienden se cuentan, no se inventan
+
+Un giro prohibido mal leído produce una ruta ilegal. El generador aplica las restricciones `no_*` y `only_*` por nodo y por vía con sus excepciones por modo; las que no puede interpretar (sin vía de entrada, con formas raras) se cuentan en `region.json` y no se aplican. Antes de publicar una región se revisan esos números.
+
+## D20 · Motor de rutas sin conexión: A* por tramos
+
+El estado de la búsqueda es el tramo (no el nodo) para poder aplicar giros prohibidos, impedir cambios de sentido a mitad de calle (salvo en calles sin salida) y penalizar giros. Las islas (zonas sin salida para un modo) se marcan al generar la región y se evitan al buscar el punto de partida.
+
+## D21 · Descargas en la parte nativa
+
+Las regiones pesan megas: se descargan en Java (no en la WebView) para poder seguir con la pantalla apagada (servicio en primer plano de tipo `dataSync`), reanudar con Range, esperar a la wifi si se pide y comprobar el SHA-256 antes de instalar. La página solo lee la región ya instalada a través de una ruta local (`/regiones/…`) servida por la propia app.
+
+## D22 · Se queda la WebView
+
+Se estudió pasar el mapa a nativo (MapLibre Native para Android). La memoria viva medida de la 2.0 no supera a la 1.0, los fotogramas del mapa quieto ya no se dibujan y la WebView permite compartir todo el código con las pruebas de navegador. Migrar exigiría Gradle y el SDK nativo (decenas de MB) y reescribir la interfaz. No se justifica sin medidas en teléfonos reales que lo pidan.
+
+## D23 · «Ver detalles» en la tarjeta de parada
+
+En la 2.0 se dejó fuera para no distraer (D16). El encargo de la RC1 lo pide: se añade en una fila secundaria, con letra grande y pocas líneas, y la tarjeta se queda más tiempo abierta mientras se mira. Las dos respuestas principales siguen siendo los botones grandes.
+
+## D24 · Responder de palabra con un toque
+
+El reconocimiento continuo (sin tocar) obliga a mantener el micrófono abierto mientras se conduce y a convivir con la voz de las indicaciones. Se usa el dictado del sistema, que se abre con un toque y solo acepta respuestas claras («añadir», «sí», «descartar», «no»): si hay duda, no se hace nada.
+
+## D25 · Ajustes remotos que solo pueden apagar
+
+`flags.json` permite retirar una función con problemas o desplegarla poco a poco sin publicar otra versión. Por seguridad, solo puede cambiar `on` y `rollout` de funciones que la app ya conoce, nunca el plan de una función ni activar cobros, y se aplica en el arranque siguiente para que nada cambie en mitad de un viaje.
