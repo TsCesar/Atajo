@@ -1,3 +1,4 @@
+import { importGpx } from '../state/app.ts';
 import { enabled } from '../state/features.ts';
 import { useSignal } from '@preact/signals';
 import { CATEGORIES, groupOf } from '../api/overpass.ts';
@@ -112,6 +113,8 @@ export function Privacy() {
 
 on('opened', (text: string | null) => {
   if (text === null) return;
+  // Una ruta GPX abre el planificador; lo demás se trata como copia de Atajo
+  if (/<gpx[\s>]/i.test(text.slice(0, 4000))) return importGpx(text);
   const b = parseBackup(text);
   if (!b) return say('Ese archivo no es una copia de Atajo');
   const cur = saved.peek(), ids = new Set(cur.favs.map((f) => f.id));
@@ -119,4 +122,4 @@ on('opened', (text: string | null) => {
   save({ favs, home: cur.home ?? b.home ?? null, work: cur.work ?? b.work ?? null });
   say(`Importados ${favs.length - cur.favs.length} favoritos`);
 });
-on('saved', (ok: boolean) => say(ok ? 'Copia guardada' : 'No se ha guardado la copia'));
+on('saved', (ok: boolean) => say(ok ? 'Archivo guardado' : 'No se ha guardado el archivo'));

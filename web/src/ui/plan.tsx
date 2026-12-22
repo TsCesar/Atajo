@@ -4,7 +4,10 @@ import { weather, type Weather } from '../api/extras.ts';
 import { stationsIn } from '../api/fuel.ts';
 import { provinceAt } from '../api/spain.ts';
 import { fmtClock, fmtDist, fmtDur, heading } from '../nav/phrases.ts';
-import { back, choose, compute, editPlan, go, plan, push } from '../state/app.ts';
+import { back, choose, compute, editPlan, go, me, plan, push, say } from '../state/app.ts';
+import { host } from '../native/bridge.ts';
+import { toGpx } from '../api/gpx.ts';
+import { lineMeters, orderStops } from '../util/order.ts';
 import { set, settings } from '../state/settings.ts';
 import type { Maneuver, Mode, Route } from '../types.ts';
 import { Btn, Icon, landscape, Row, Shield, Sheet, Spinner, type IconName } from './kit.tsx';
@@ -18,6 +21,21 @@ export const MODES: { v: Mode; label: string; n: IconName }[] = [
 function Stops() {
   const p = plan.value;
   const drop = (i: number) => editPlan({ stops: p.stops.filter((_, k) => k !== i) });
+  const move = (i: number, by: -1 | 1) => {
+    const l = [...p.stops], j = i + by;
+    if (j < 0 || j >= l.length) return;
+    [l[i], l[j]] = [l[j], l[i]];
+    editPlan({ stops: l });
+  };
+  // Ordenar las paradas intermedias para recorrer menos (el destino sigue siendo el último)
+  const optimize = () => {
+    const start = p.from?.at ?? me();
+    if (!start) return say('Hace falta saber dónde estás o elegir una salida');
+    const l = orderStops(start, p.stops, true);
+    if (lineMeters(start, l) >= lineMeters(start, p.stops) - 1) return say('Las paradas ya están en el mejor orden');
+    editPlan({ stops: l });
+    say('Paradas ordenadas para recorrer menos');
+  };
   return (
     <div class="stops">
       <Btn n="arrow-left" label="Volver" hideLabel kind="plain" onClick={back} />
@@ -27,6 +45,7 @@ function Stops() {
           <div class="stop" key={s.id + i}>
             <i class={i === p.stops.length - 1 ? 's-to' : 's-mid'} />
             <span>{s.name}</span>
+            {p.stops.length > 1 && i > 0 && <button type="button" class="stop-x" aria-label={`Subir ${s.name}`} onClick={() => move(i, -1)}><Icon n="caret-up" s={16} /></button>}
             {p.stops.length > 1 && <button type="button" class="stop-x" aria-label={`Quitar ${s.name}`} onClick={() => drop(i)}><Icon n="x" s={16} /></button>}
           </div>
         ))}
@@ -34,6 +53,7 @@ function Stops() {
       <div class="stops-acts">
         {p.stops.length < 8 && <Btn n="plus" label="Añadir parada" hideLabel kind="plain" onClick={() => push({ id: 'search', for: 'stop' })} />}
         {p.stops.length === 1 && p.from && <Btn n="arrows-down-up" label="Invertir" hideLabel kind="plain" onClick={() => editPlan({ from: p.stops[0], stops: [p.from!] })} />}
+        {p.stops.length >= 3 && <Btn n="path" label="Ordenar paradas" hideLabel kind="plain" onClick={optimize} />}
       </div>
     </div>
   );
@@ -71,7 +91,7 @@ function RouteCard({ r, on, onClick }: { r: Route; on: boolean; onClick: () => v
         {r.tag && <em class="good">{r.tag}</em>}
         {r.live && r.delay > 60 && <em class="bad">{fmtDur(r.delay)} de atasco</em>}
         {c?.closed && <em class="bad">Corte en {c.closed.h.road ?? 'la ruta'}</em>}
-        {r.tolls.length > 0 && <em>Con peaje</em>}
+        {r.tolls.length > 0 && <em title="El importe no se conoce: no hay datos abiertos de tarifas">Peaje: {Math.max(1, Math.round(r.tolls.reduce((s, [a, b]) => s + b - a, 0) / 1000))} km</em>}
         {r.ferry && <em>Con ferry</em>}
         {!!c?.radars && <em>{c.radars} {c.radars === 1 ? 'radar' : 'radares'}</em>}
         {!!c?.jams && <em class="warn">{c.jams} {c.jams === 1 ? 'incidencia' : 'incidencias'}</em>}
@@ -147,6 +167,7 @@ export function Planner() {
           <>
             <button type="button" class="sec fold" aria-expanded={more.value} onClick={() => (more.value = !more.value)}>Indicaciones paso a paso<Icon n={more.value ? 'caret-up' : 'caret-down'} s={18} /></button>
             {more.value && <Steps r={r} />}
+            <Row lead={<Icon n="download-simple" s={20} />} title="Guardar la ruta como GPX" sub="Para otra app de mapas o un GPS" onClick={() => exportGpx(r)} />
           </>
         )}
       </Sheet>
@@ -169,4 +190,20 @@ export function Steps({ r, from = 0 }: { r: Route; from?: number }) {
       ))}
     </div>
   );
+}
+
+/** La ruta elegida como GPX: paradas (puntos de ruta) y trazado (track). */
+export function exportGpx(r: Route) {
+  const p = plan.value, dest = p.stops[p.stops.length - 1];
+  const start = p.from ?? { name: 'Salida', at: r.line.coords[0] };
+  const name = `Atajo: ${start.name === 'Salida' ? '' : start.name + ' → '}${dest?.name ?? 'ruta'}`;
+  const text = toGpx(name, [{ name: start.name, at: start.at }, ...p.stops.map((x) => ({ name: x.name, at: x.at }))], r.line.coords);
+  const file = `atajo-${(dest?.name ?? 'ruta').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'ruta'}.gpx`;
+  if (host?.saveFile) host.saveFile(file, 'application/gpx+xml', text);
+  else {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'application/gpx+xml' }));
+    a.download = file;
+    a.click();
+  }
 }

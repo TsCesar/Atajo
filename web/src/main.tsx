@@ -147,16 +147,19 @@ async function resolveTarget(t: Target): Promise<Place | null> {
   return p ? { ...p, name: t.name ?? p.name } : null;
 }
 
+/** Petición de la Navigation API en curso: si llega otra, la anterior deja de valer (gana la última). */
+let linkSeq = 0;
+
 /** Arranca la navegación en cuanto la ruta esté calculada (o se rinde si hay un error). */
-function startWhenReady() {
+function startWhenReady(seq: number) {
   const t0 = Date.now();
   const dispose = effect(() => {
     const p = plan.value;
-    const done = (p.routes.length && !p.loading) || !!p.error || Date.now() - t0 > 30000;
+    const done = (p.routes.length && !p.loading) || !!p.error || Date.now() - t0 > 30000 || seq !== linkSeq;
     if (!done) return;
     queueMicrotask(() => {
       dispose();
-      if (p.routes.length && screen.value.id === 'plan' && !session.value) go();
+      if (seq === linkSeq && p.routes.length && screen.value.id === 'plan' && !session.value) go();
     });
   });
 }
@@ -166,6 +169,7 @@ function startWhenReady() {
  * nada la interrumpe sin preguntar.
  */
 async function runLink(a: Exclude<LinkAction, null>) {
+  const seq = ++linkSeq, stale = () => seq !== linkSeq;
   if (a.kind === 'error') return say(`Enlace de Atajo no válido: ${a.why}`, undefined, undefined, 7000);
   if (a.kind === 'search') {
     if (!session.value) home();
@@ -173,6 +177,8 @@ async function runLink(a: Exclude<LinkAction, null>) {
   }
   const need = async (t: Target) => {
     const p = await resolveTarget(t);
+    // Mientras se buscaba el destino ha llegado otra petición: esta ya no vale
+    if (stale()) return null;
     if (!p) say('No encuentro ese destino');
     return p;
   };
@@ -183,7 +189,7 @@ async function runLink(a: Exclude<LinkAction, null>) {
     if (session.value) return offer(p, true);
     home();
     directions(p);
-    startWhenReady();
+    startWhenReady(seq);
     return;
   }
   if (a.kind === 'add-stop') {
@@ -201,6 +207,7 @@ async function runLink(a: Exclude<LinkAction, null>) {
   if (!to) return;
   const via = (await Promise.all(a.via.map((at) => resolveTarget({ at })))).filter((x): x is Place => !!x);
   const from = a.from ? await resolveTarget({ at: a.from }) : null;
+  if (stale()) return;
   const show = () => {
     home();
     directions(to, from);

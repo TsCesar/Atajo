@@ -1,5 +1,6 @@
 import { dist, type LngLat } from '../util/geo.ts';
 import { openState } from '../util/hours.ts';
+import { orderStops } from '../util/order.ts';
 import { getJson } from './http.ts';
 import { overpass, type OsmElement } from './overpass.ts';
 
@@ -274,35 +275,8 @@ export function buildItinerary(all: Sight[], start: LngLat, o: ItineraryOpts): I
   return { stops, minutes: Math.round(total), km: Math.round(km * 10) / 10, byDay: days > 1 ? byDay : undefined, cost: stops.some((s) => s.price !== undefined) ? cost : undefined };
 }
 
-/**
- * Orden de visita para una selección libre: el más cercano cada vez y luego mejoras 2-opt (cruces
- * que se deshacen). Sin vuelta al inicio. Distancias en línea recta: es una ayuda, no una ruta.
- */
-export function orderVisits<T extends { at: LngLat }>(list: T[], start: LngLat): T[] {
-  if (list.length < 3) return [...list].sort((a, b) => dist(start, a.at) - dist(start, b.at));
-  const left = [...list], out: T[] = [];
-  let at = start;
-  while (left.length) {
-    let k = 0;
-    for (let i = 1; i < left.length; i++) if (dist(at, left[i].at) < dist(at, left[k].at)) k = i;
-    at = left[k].at;
-    out.push(...left.splice(k, 1));
-  }
-  const pts = [start, ...out.map((x) => x.at)], len = (a: number, b: number) => dist(pts[a], pts[b]);
-  for (let pass = 0, better = true; better && pass < 20; pass++) {
-    better = false;
-    for (let i = 1; i < pts.length - 1; i++)
-      for (let j = i + 1; j < pts.length; j++) {
-        const before = len(i - 1, i) + (j + 1 < pts.length ? len(j, j + 1) : 0), after = len(i - 1, j) + (j + 1 < pts.length ? len(i, j + 1) : 0);
-        if (after < before - 1) {
-          pts.splice(i, j - i + 1, ...pts.slice(i, j + 1).reverse());
-          out.splice(i - 1, j - i + 1, ...out.slice(i - 1, j).reverse());
-          better = true;
-        }
-      }
-  }
-  return out;
-}
+/** Orden de visita para una selección libre (sin vuelta al inicio): ver orderStops. */
+export const orderVisits = <T extends { at: LngLat }>(list: T[], start: LngLat): T[] => orderStops(start, list, false);
 
 /** Recorrido total en línea recta (km) de una lista de visitas. */
 export const pathKm = (list: { at: LngLat }[], start: LngLat) => list.reduce((s, x, i) => s + dist(i ? list[i - 1].at : start, x.at), 0) / 1000;

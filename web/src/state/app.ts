@@ -1,3 +1,4 @@
+import { parseGpx, stopsFromGpx } from '../api/gpx.ts';
 import { conn, onReconnect } from './net.ts';
 import { gfx, mapSlow } from './graphics.ts';
 import { batch, computed, effect, signal } from '@preact/signals';
@@ -316,6 +317,17 @@ export function directions(to: Place, from: Place | null = null) {
   stack.value = [...stack.value.filter((s) => s.id === 'explore'), { id: 'plan' }];
   clearResults();
   compute();
+}
+
+/** Abre en el planificador una ruta GPX de otra app: sus puntos de ruta o, de un track, puntos repartidos. */
+export function importGpx(text: string) {
+  const g = parseGpx(text);
+  if (!g) return say('Ese archivo no tiene una ruta GPX que Atajo entienda');
+  const l = stopsFromGpx(g).map((x, i): Place => ({ id: `gpx:${i}:${x.at.join()}`, name: x.name, kind: 'Punto de la ruta GPX', icon: 'marker', at: x.at }));
+  if (session.value) return say('Termina la ruta actual para abrir otra');
+  directions(l[l.length - 1]);
+  editPlan({ stops: l });
+  say(`${g.name}: ${l.length} puntos${g.points.length > l.length ? ` (de ${g.points.length})` : ''}`);
 }
 
 export function editPlan(p: Partial<Pick<Plan, 'from' | 'stops' | 'mode'>>) {

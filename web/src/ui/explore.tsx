@@ -1,3 +1,4 @@
+import { host } from '../native/bridge.ts';
 import { enabled } from '../state/features.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
@@ -76,6 +77,7 @@ export function Explore() {
         ))}
         {!s.recents.length && <p class="hint">Aquí aparecerán los sitios a los que vayas. También puedes mantener el dedo sobre el mapa para elegir un punto exacto.</p>}
         {enabled('offline-maps') && <Row lead={<i class="dot"><Icon n="download-simple" s={18} /></i>} title="Mapas sin conexión" sub="Descarga una zona antes de viajar" onClick={() => push({ id: 'offline' })} />}
+        {host?.openFile && <Row lead={<i class="dot"><Icon n="upload-simple" s={18} /></i>} title="Abrir una ruta GPX" sub="De otra app de mapas, un GPS o una web de rutas" onClick={() => host!.openFile!()} />}
       </Sheet>
     </>
   );

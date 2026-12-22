@@ -236,6 +236,44 @@ await test('Navigation API: navigate arranca, en ruta pregunta, y lo inválido s
   await link(p, 'atajo://add-stop?lat=40.4150&lng=-3.6950&name=Gasolinera%20de%20prueba'); await p.waitForSelector('text=¿Añadir parada en Gasolinera de prueba?');
   await p.click('.prompt >> text=Ahora no'); await p.waitForSelector('.sign'); return p;
 });
+await test('Navigation API: peticiones seguidas, gana la última; un plan no arranca solo; add-stop sin ruta enseña el sitio', async () => {
+  // La primera petición tarda más en resolverse (geocodificación inversa lenta): no debe pisar a la segunda
+  let slow = true;
+  const p = await open({ route: ['https://nominatim.openstreetmap.org/reverse**', async (r) => { if (slow && r.request().url().includes('lat=40.41')) await new Promise((ok) => setTimeout(ok, 2500)); await r.fallback(); }] });
+  await link(p, 'atajo://navigate?lat=40.4100&lng=-3.7000&name=Primero');
+  await link(p, 'atajo://navigate?lat=40.4235&lng=-3.6907&name=Segundo');
+  await p.waitForSelector('.sign', { timeout: 30000 }); await p.waitForTimeout(3500);
+  assert.equal(await p.locator('text=Primero').count(), 0, 'la petición antigua no debe aparecer');
+  await p.click('.bar-eta'); await p.waitForSelector('.modal h2:text-is("Segundo")'); await p.click('.modal [aria-label=Cerrar]');
+  await p.click('.bar-eta'); await p.click('text=Terminar'); await p.waitForSelector('.find-box');
+  // navigate seguido de plan: se queda el plan, sin arrancar
+  slow = false;
+  await link(p, 'atajo://navigate?lat=40.4235&lng=-3.6907&name=Navegar');
+  await link(p, 'atajo://plan?to=40.4100,-3.7000&name=Solo%20planear');
+  await p.waitForSelector('.route-card', { timeout: 30000 }); await p.waitForTimeout(2500);
+  assert.equal(await p.locator('.sign').count(), 0, 'un plan no arranca la navegación');
+  await p.click('[aria-label=Volver]');
+  await link(p, 'atajo://add-stop?lat=40.4150&lng=-3.6950&name=Gasolinera%20suelta'); await p.waitForSelector('h1:text-is("Gasolinera suelta")');
+  return p;
+});
+await test('rutas: abrir un GPX, reordenar y ordenar paradas y guardar como GPX', async () => {
+  const p = await open();
+  const gpx = '<?xml version="1.0"?><gpx version="1.1"><rte><name>Paseo de prueba</name>' +
+    '<rtept lat="40.4235" lon="-3.6907"><name>Lejos</name></rtept><rtept lat="40.4150" lon="-3.6950"><name>Cerca</name></rtept>' +
+    '<rtept lat="40.4190" lon="-3.6930"><name>Medio</name></rtept><rtept lat="40.4100" lon="-3.7000"><name>Fin</name></rtept></rte></gpx>';
+  await p.evaluate((t) => window.__atajo('opened', t), gpx);
+  await p.waitForSelector('.route-card', { timeout: 30000 }); await p.waitForSelector('text=/Paseo de prueba: 4 puntos/');
+  const names = () => p.locator('.stops-list .stop span').allTextContents();
+  assert.deepEqual(await names(), ['Mi ubicación', 'Lejos', 'Cerca', 'Medio', 'Fin']);
+  await p.click('[aria-label="Subir Cerca"]'); await p.waitForSelector('.route-card', { timeout: 30000 });
+  assert.deepEqual(await names(), ['Mi ubicación', 'Cerca', 'Lejos', 'Medio', 'Fin']);
+  await p.click('[aria-label="Ordenar paradas"]'); await p.waitForSelector('text=/Paradas ordenadas para recorrer menos|ya están en el mejor orden/');
+  assert.equal((await names()).at(-1), 'Fin', 'el destino sigue siendo el último');
+  await p.click('text=Guardar la ruta como GPX'); await p.waitForSelector('text=Archivo guardado');
+  const f = (await log(p)).file; assert.equal(f.mime, 'application/gpx+xml'); assert.match(f.name, /^atajo-fin\.gpx$/);
+  assert.match(f.text, /<rtept lat="40\.410000" lon="-3\.700000"><name>Fin<\/name><\/rtept>/); assert.match(f.text, /<trkpt /);
+  return p;
+});
 await test('sin conexión: aviso al perderla y se quita al volver', async () => {
   const p = await open();
   await p.evaluate(() => window.__atajo('net', { online: false, type: 'none' })); await p.waitForSelector('text=Sin conexión: uso lo descargado');
