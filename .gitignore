@@ -36,3 +36,6 @@ web/test/data/roads.json
 web/test/data/pois.json
 web/test/data/tiles/
 android/simulator/build/
+
+# APK de evaluación: clave de pruebas local
+eval.properties
