@@ -1,15 +1,19 @@
-import { signal } from '@preact/signals';
+import { effect, signal } from '@preact/signals';
 import { fetchRoutes } from '../api/routing.ts';
 import { overpass, toPlace, type OsmElement } from '../api/overpass.ts';
 import { isAbort } from '../api/http.ts';
-import { choose, emptyMemory, reason, remember, STOP_CATS, type Candidate, type Context, type Memory, type Pick, type StopCat } from '../nav/smartstops.ts';
+import { fmtPrice, stations } from '../api/fuel.ts';
+import { provinceAt } from '../api/spain.ts';
+import { choose, emptyMemory, fuelSavings, interpret, quietBeforeTurn, reasonFor, remember, STOP_CATS, type Candidate, type Context, type Memory, type Pick, type StopCat } from '../nav/smartstops.ts';
 import { fmtDist, fmtDur } from '../nav/phrases.ts';
 import type { Place, Route } from '../types.ts';
 import { dist, simplify } from '../util/geo.ts';
 import { openState } from '../util/hours.ts';
-import { addStop, hooks, prompt, session, type Session } from './nav.ts';
+import { host, on } from '../native/bridge.ts';
+import { addStop, hooks, nav, prompt, session, stopsWith, type Session } from './nav.ts';
 import { settings } from './settings.ts';
 import { say } from './speaker.ts';
+import { enabled } from './features.ts';
 
 /**
  * Smart Stops en marcha: busca sitios a pie de ruta (una consulta por cada 40 km), decide con
@@ -37,8 +41,8 @@ export const forgetStops = () => {
   stopsMemory.value = emptyMemory();
 };
 
-export const CAT_ICON: Record<StopCat, string> = { rest: 'coffee', fuel: 'gas-pump', charge: 'charging-station', food: 'fork-knife', cafe: 'coffee', wc: 'toilet', sight: 'binoculars' };
-export const CAT_SHORT: Record<StopCat, string> = { rest: 'Área de descanso', fuel: 'Gasolinera', charge: 'Recarga', food: 'Restaurante', cafe: 'Cafetería', wc: 'Aseos', sight: 'Qué ver' };
+export const CAT_ICON: Record<StopCat, string> = { rest: 'coffee', fuel: 'gas-pump', charge: 'charging-station', food: 'fork-knife', cafe: 'coffee', wc: 'toilet', sight: 'binoculars', parking: 'letter-circle-p', market: 'shopping-cart', hotel: 'bed' };
+export const CAT_SHORT: Record<StopCat, string> = { rest: 'Área de descanso', fuel: 'Gasolinera', charge: 'Recarga', food: 'Restaurante', cafe: 'Cafetería', wc: 'Aseos', sight: 'Qué ver', parking: 'Aparcamiento', market: 'Supermercado', hotel: 'Alojamiento' };
 
 /** Qué ofrece un sitio de OpenStreetMap, según sus etiquetas. */
 export function catsOf(t: Record<string, string>): StopCat[] {
@@ -50,6 +54,9 @@ export function catsOf(t: Record<string, string>): StopCat[] {
   if (t.amenity === 'cafe') c.add('cafe');
   if (t.amenity === 'toilets' || t.toilets === 'yes') c.add('wc');
   if (/^(viewpoint|attraction|museum)$/.test(t.tourism ?? '') || /^(castle|monument)$/.test(t.historic ?? '')) c.add('sight');
+  if (t.amenity === 'parking' && !/^(private|no|customers)$/.test(t.access ?? '')) c.add('parking');
+  if (t.shop === 'supermarket') c.add('market');
+  if (/^(hotel|motel|guest_house|hostel)$/.test(t.tourism ?? '')) c.add('hotel');
   return [...c];
 }
 
@@ -60,28 +67,39 @@ export function toCandidates(els: OsmElement[], route: Route, from: number, to: 
     const pr = route.line.project(e.at, from, to);
     if (!cats.length || !pr) return [];
     const oh = e.tags.opening_hours ? openState(e.tags.opening_hours, now) : null;
-    return [{ id: `osm:${e.type[0]}${e.id}`, name: toPlace(e).name, cats, at: e.at, d: pr.d, off: pr.off, open: oh ? oh.open : e.tags.opening_hours === '24/7' ? true : null, interest: e.tags.wikipedia || e.tags.wikidata ? 0.8 : 0.4, area: e.tags.highway === 'services' || e.tags.highway === 'rest_area' }];
+    return [{ id: `osm:${e.type[0]}${e.id}`, name: toPlace(e).name, cats, at: e.at, d: pr.d, off: pr.off, open: oh ? oh.open : e.tags.opening_hours === '24/7' ? true : null, interest: e.tags.wikipedia || e.tags.wikidata ? 0.8 : 0.4, area: e.tags.highway === 'services' || e.tags.highway === 'rest_area', tags: e.tags }];
   });
   raw.sort((a, b) => Number(b.area) - Number(a.area));
-  const out: (Candidate & { area: boolean })[] = [];
+  const out: (Candidate & { area: boolean; tags: Record<string, string> })[] = [];
   for (const c of raw) {
     const twin = out.find((o) => dist(o.at, c.at) < 250);
     if (twin) {
       for (const k of c.cats) if (!twin.cats.includes(k)) twin.cats.push(k);
       if (twin.open === null) twin.open = c.open;
+      twin.tags = { ...c.tags, ...twin.tags };
     } else out.push({ ...c, cats: [...c.cats] });
   }
-  return out.map(({ area: _, ...c }) => c);
+  for (const c of out) tagsOf.set(c.id, c.tags);
+  return out.map(({ area: _, tags: __, ...c }) => c);
 }
 
-const FILTERS = [
-  'nwr[highway~"^(services|rest_area)$"]', 'nwr[amenity=fuel]', 'nwr[amenity=charging_station]', 'nwr[amenity~"^(restaurant|fast_food|cafe)$"][name]',
-  'nwr[amenity=toilets][access!~"private|no"]', 'nwr[tourism~"^(viewpoint|attraction|museum)$"][name][~"^(wikipedia|wikidata)$"~"."]',
-];
+/** Etiquetas de OpenStreetMap de cada candidato, para «Ver detalles». */
+const tagsOf = new Map<string, Record<string, string>>();
+
+const FILTERS: Partial<Record<StopCat, string>> & { base: string } = {
+  base: 'nwr[highway~"^(services|rest_area)$"]',
+  fuel: 'nwr[amenity=fuel]', charge: 'nwr[amenity=charging_station]', food: 'nwr[amenity~"^(restaurant|fast_food|cafe)$"][name]',
+  wc: 'nwr[amenity=toilets][access!~"private|no"]', sight: 'nwr[tourism~"^(viewpoint|attraction|museum)$"][name][~"^(wikipedia|wikidata)$"~"."]',
+  parking: 'nwr[amenity=parking][access!~"private|no|customers"]', market: 'nwr[shop=supermarket][name]', hotel: 'nwr[tourism~"^(hotel|motel|guest_house|hostel)$"][name]',
+};
+/** Solo se pregunta por lo que está activado: menos datos y menos carga para Overpass. */
+const filtersFor = (cats: Record<StopCat, boolean>) => [FILTERS.base, ...STOP_CATS.filter((c) => cats[c.id] && FILTERS[c.id]).map((c) => FILTERS[c.id]!)].filter((f, i, a) => a.indexOf(f) === i);
 
 let cands: Candidate[] = [];
 let span = { route: '', from: -1, to: -1, at: 0 };
 let ctl: AbortController | null = null;
+/** El cálculo del desvío de la candidata elegida, para poder cancelarlo */
+let proposing: AbortController | null = null;
 let driving = { since: 0, still: 0, done: 0, m: 0, t: 0 };
 let lastCheck = 0;
 let busy = false;
@@ -95,9 +113,12 @@ async function fetchAhead(ses: Session, d: number) {
   if (pts.length < 2) return;
   const around = pts.map((p) => `${p[1].toFixed(5)},${p[0].toFixed(5)}`).join(',');
   try {
-    const els = await overpass(`[out:json][timeout:25];(${FILTERS.map((f) => `${f}(around:600,${around});`).join('')});out center tags 200;`, c.signal);
-    if (c.signal.aborted) return;
-    cands = toCandidates(els, r, from, to);
+    const els = await overpass(`[out:json][timeout:25];(${filtersFor(settings.value.stopsCats).map((f) => `${f}(around:600,${around});`).join('')});out center tags 200;`, c.signal);
+    if (c.signal.aborted || !active()) return;
+    const list = await withPrices(toCandidates(els, r, from, to), c.signal);
+    // Los precios llegan después: la ruta puede haber cambiado entretanto
+    if (c.signal.aborted || !active()) return;
+    cands = list;
   } catch (e) {
     if (!isAbort(e)) span.at = Date.now() - 4 * 60e3; // reintentar en un minuto
   }
@@ -105,54 +126,106 @@ async function fetchAhead(ses: Session, d: number) {
 
 const label = (p: Pick, real: boolean) => `${real ? '+' : '≈ +'}${Math.max(1, Math.round(p.detour / 60))} min de desvío`;
 
+/** Pausadas en este viaje desde el menú de la ruta (se reactivan al empezar otro). */
+export const stopsPaused = signal(false);
+
+/** ¿Siguen activadas? Lo que llega después de desactivarlas se descarta. */
+const active = () => settings.value.stopsFreq !== 'off' && !stopsPaused.value && enabled('smart-stops');
+
+/**
+ * Precios del Ministerio para las gasolineras candidatas (España) y el ahorro real estimado de cada una
+ * frente a la mediana de la ruta, con los litros y el consumo de los ajustes.
+ */
+async function withPrices(list: Candidate[], signal: AbortSignal): Promise<Candidate[]> {
+  const fuel = list.filter((c) => c.cats.includes('fuel'));
+  if (fuel.length < 3 || !settings.value.stopsCats.fuel || !enabled('smart-stops-fuel')) return list;
+  const provs = [...new Set(fuel.map((c) => provinceAt(c.at)?.id).filter((x): x is string => !!x))];
+  if (!provs.length) return list;
+  const st = await stations(provs).catch(() => []);
+  if (signal.aborted || !st.length) return list;
+  const type = settings.value.fuel;
+  const priced = list.map((c) => {
+    if (!c.cats.includes('fuel')) return c;
+    let best: (typeof st)[number] | null = null, bd = 120;
+    for (const x of st) { const d = dist(x.at, c.at); if (d < bd) { bd = d; best = x; } }
+    const price = best?.prices[type];
+    return price ? { ...c, price } : c;
+  });
+  // Sin consumo puesto, el desvío se cuenta con un consumo medio (6,5 l/100 km)
+  return fuelSavings(priced, settings.value.fuelLiters, settings.value.consumption || 6.5);
+}
+
 async function propose(p: Pick, ses: Session, here: [number, number], left: number, d: number, why: string) {
   busy = true;
+  proposing?.abort();
+  const c = (proposing = new AbortController());
   let detour = p.detour, real = false;
+  const place: Place = { id: p.c.id, name: p.c.name, kind: CAT_SHORT[p.cat], icon: 'marker', at: p.c.at };
   try {
-    // Desvío real solo para el elegido: ruta pasando por él frente a lo que queda
-    const [r] = await fetchRoutes({ stops: [here, p.c.at, ...ses.stops.map((x) => x.at)], mode: ses.route.mode, avoid: settings.value.avoid });
+    // Desvío real solo para el elegido, con las paradas en el mismo orden que si se acepta
+    const [r] = await fetchRoutes({ stops: [here, ...stopsWith(ses, place).map((x) => x.at)], mode: ses.route.mode, avoid: settings.value.avoid, signal: c.signal });
     detour = Math.max(0, r.duration - left);
     real = true;
   } catch { /* se queda la estimación, marcada con ≈ */ } finally {
     busy = false;
+    if (proposing === c) proposing = null;
   }
-  // Mientras se calculaba, el viaje puede haber terminado o puede haber salido otro aviso más importante
-  if (session.value !== ses || prompt.value) return;
+  // Mientras se calculaba: el viaje puede haber terminado o cambiado de ruta, las recomendaciones pueden
+  // estar ya desactivadas, o puede haber salido otro aviso más importante
+  if (c.signal.aborted || session.value !== ses || prompt.value || !active() || !settings.value.stopsCats[p.cat]) return;
+  // Ni a punto de hacer una maniobra (puede haber llegado mientras se calculaba el desvío)
+  const n = nav.value;
+  if (n?.next && n.toNext < quietBeforeTurn(n.speed)) return;
   const cap = settings.value.stopsMaxDetour ? settings.value.stopsMaxDetour * 60 : 15 * 60;
   if (detour > cap) return void keep(remember(stopsMemory.value, p, 'shown', Date.now()));
   const pick = { ...p, detour };
   keep(remember(stopsMemory.value, pick, 'shown', Date.now()));
-  const place: Place = { id: p.c.id, name: p.c.name, kind: CAT_SHORT[p.cat], icon: 'marker', at: p.c.at };
   const what = p.c.cats.map((k) => CAT_SHORT[k]).join(' · ');
+  const priceTxt = p.c.price ? ` · ${fmtPrice(p.c.price)}/l` : '';
+  const accept = () => {
+    keep(remember(stopsMemory.value, pick, 'accepted', Date.now()));
+    void addStop(place);
+  };
+  const dismiss = () => keep(remember(stopsMemory.value, pick, 'dismissed', Date.now()));
   prompt.value = {
-    id: `parada:${p.c.id}`, title: p.c.name, detail: `${what}\n${label(pick, real)} · A ${fmtDist(Math.max(0, p.c.d - d))}\n${why}`,
+    id: `parada:${p.c.id}`, title: p.c.name, detail: `${what}${priceTxt}\n${label(pick, real)} · A ${fmtDist(Math.max(0, p.c.d - d))}\n${why}`,
     icons: p.c.cats.map((k) => CAT_ICON[k]), yes: 'Añadir parada', no: 'Descartar', until: Date.now() + 30_000,
-    onYes: () => {
-      keep(remember(stopsMemory.value, pick, 'accepted', Date.now()));
-      void addStop(place);
+    onYes: accept,
+    onNo: dismiss,
+    more: () => {
+      const cur = prompt.value;
+      if (cur?.id === `parada:${p.c.id}`) prompt.value = { ...cur, until: Date.now() + 60_000 };
+      stopDetail.value = { pick, real, distance: Math.max(0, p.c.d - d), why, tags: tagsOf.get(p.c.id) ?? {}, accept, dismiss };
     },
-    onNo: () => keep(remember(stopsMemory.value, pick, 'dismissed', Date.now())),
+    voice: !!host?.dictate,
   };
   if (settings.value.voice === 'all' && settings.value.stopsVoice) say({ text: `${CAT_SHORT[p.cat]} a ${fmtDist(Math.max(0, p.c.d - d))}, ${real ? '' : 'unos '}${fmtDur(detour)} de desvío.`, prio: 0 });
 }
 
 hooks.push({
   start() {
+    stopsPaused.value = false;
     cands = [];
     span = { route: '', from: -1, to: -1, at: 0 };
     driving = { since: Date.now(), still: 0, done: 0, m: 0, t: 0 };
     lastCheck = 0;
   },
   route() {
+    // Otra ruta: lo buscado y lo que se estaba calculando ya no vale (sus distancias eran de la anterior)
     span = { route: '', from: -1, to: -1, at: 0 };
+    ctl?.abort();
+    proposing?.abort();
+    cands = [];
   },
   end() {
     ctl?.abort();
+    proposing?.abort();
     cands = [];
+    stopDetail.value = null;
   },
   state(s, ses) {
     const st = settings.value;
-    if (st.stopsFreq === 'off' || s.status !== 'going') return;
+    if (!active() || s.status !== 'going') return;
     const now = Date.now();
     // El tiempo al volante vuelve a cero al llegar a una parada o tras 10 minutos parado
     if (s.stopsDone !== driving.done) driving = { since: now, still: 0, done: s.stopsDone, m: 0, t: now };
@@ -169,9 +242,43 @@ hooks.push({
     if (busy || prompt.value || now - lastCheck < 20_000) return;
     lastCheck = now;
     const ctx: Context = { now, hour: new Date(now).getHours() + new Date(now).getMinutes() / 60, driven: (now - driving.since) / 1000, drivenM: driving.m, leftS: s.left, leftM: s.remaining, d: s.d, toNext: s.next ? s.toNext : Infinity, speed: s.speed };
-    const pick = choose(cands, ctx, { freq: st.stopsFreq, cats: st.stopsCats, learn: st.stopsLearn, maxDetour: st.stopsMaxDetour }, stopsMemory.value);
-    if (pick) void propose(pick, ses, s.at, s.left, s.d, reason(pick.cat, ctx));
+    const pick = choose(cands, ctx, { freq: st.stopsFreq, cats: st.stopsCats, learn: st.stopsLearn && enabled('smart-stops-learning'), maxDetour: st.stopsMaxDetour }, stopsMemory.value);
+    if (pick) void propose(pick, ses, s.at, s.left, s.d, reasonFor(pick, ctx));
   },
+});
+
+// Al desactivarlas (o una categoría): se cancela lo que esté en marcha y se quita la tarjeta pendiente
+effect(() => {
+  const st = settings.value;
+  if (st.stopsFreq === 'off' || stopsPaused.value || !enabled('smart-stops')) {
+    ctl?.abort();
+    proposing?.abort();
+    cands = [];
+    span = { route: '', from: -1, to: -1, at: 0 };
+    stopDetail.value = null;
+    if (prompt.peek()?.id.startsWith('parada:')) prompt.value = null;
+  }
+});
+
+/** «Ver detalles» de la parada propuesta */
+export interface StopDetail { pick: Pick; real: boolean; distance: number; why: string; tags: Record<string, string>; accept(): void; dismiss(): void }
+export const stopDetail = signal<StopDetail | null>(null);
+
+let listening = '';
+export function listenAnswer() {
+  const p = prompt.value;
+  if (!p || !host?.dictate) return;
+  listening = p.id;
+  host.dictate('¿Añadir parada o descartar?');
+}
+on('dictated', (t: string) => {
+  const p = prompt.peek();
+  if (!listening || !p || p.id !== listening) return;
+  listening = '';
+  const a = interpret(t ?? '');
+  if (a === 'yes') { prompt.value = null; p.onYes(); }
+  else if (a === 'no') { prompt.value = null; p.onNo?.(); say({ text: 'Descartada.', prio: 0 }); }
+  else say({ text: 'No te he entendido. Usa los botones.', prio: 0 });
 });
 
 export { STOP_CATS };

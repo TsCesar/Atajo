@@ -11,8 +11,13 @@ import { addStop, arrived, free, nav, prompt, rerouting, session, simSpeed } fro
 import { removeReport, report, REPORTS } from '../state/reports.ts';
 import { set, settings } from '../state/settings.ts';
 import { hush } from '../state/speaker.ts';
+import { CAT_SHORT, listenAnswer, stopDetail, stopsPaused } from '../state/smartstops.ts';
+import { FilterButton } from './filters.tsx';
+import { fmtPrice } from '../api/fuel.ts';
+import { openState } from '../util/hours.ts';
+import { facts } from '../util/facts.ts';
 import type { Maneuver } from '../types.ts';
-import { Btn, Fab, HazardSign, Icon, landscape, Modal, safe, Shield, size, Spinner, type IconName } from './kit.tsx';
+import { Btn, Fab, HazardSign, Icon, landscape, Modal, Row, safe, Shield, size, Spinner, Toggle, type IconName } from './kit.tsx';
 import { laneSvg, maneuverSvg } from './maneuver.ts';
 import { ResultRow } from './place.tsx';
 import { Steps } from './plan.tsx';
@@ -105,6 +110,7 @@ export function NavView() {
 
       <div class="nav-bottom" ref={bottom}>
         {prompt.value && <PromptCard />}
+        {stopDetail.value && <StopDetailSheet />}
         {ses.sim && (
           <div class="sim">
             <span>Simulación</span>
@@ -168,10 +174,39 @@ function PromptCard() {
       {p.icons && <div class="stop-icons" aria-hidden="true">{p.icons.slice(0, 4).map((n, i) => <Icon key={i} n={n as IconName} s={22} />)}</div>}
       <div class="alert-t"><b>{p.title}</b>{p.detail && p.detail.split('\n').map((l, i) => <span key={i}>{l}</span>)}</div>
       <div class="prompt-acts">
+        {p.voice && <Btn n="microphone" label="Responder de palabra" hideLabel onClick={listenAnswer} />}
+        {p.more && <Btn label="Ver detalles" onClick={p.more} />}
         <Btn label={p.no} onClick={() => end(p.onNo)} />
         <Btn label={p.yes} kind="main" onClick={() => end(p.onYes)} />
       </div>
     </div>
+  );
+}
+
+/** «Ver detalles» de una parada propuesta: lo que se sabe del sitio, en letra grande y pocas líneas. */
+export function StopDetailSheet() {
+  const d = stopDetail.value;
+  if (!d) return null;
+  const c = d.pick.c, close = () => (stopDetail.value = null);
+  const act = (f: () => void) => {
+    close();
+    if (prompt.value?.id === `parada:${c.id}`) prompt.value = null;
+    f();
+  };
+  const o = d.tags.opening_hours ? openState(d.tags.opening_hours) : null;
+  return (
+    <Modal title={c.name} onClose={close} class="stop-detail">
+      <Row lead={<Icon n="path" s={22} />} title={`${d.real ? '' : '≈ '}+${Math.max(1, Math.round(d.pick.detour / 60))} min de desvío`} sub={`A ${fmtDist(d.distance)} por delante${d.real ? ', calculado con la ruta real' : ', estimado'}`} />
+      <Row lead={<Icon n="info" s={22} />} title={d.why} sub={c.cats.map((k) => CAT_SHORT[k]).join(', ')} />
+      {c.price && <Row lead={<Icon n="gas-pump" s={22} />} title={`${fmtPrice(c.price)}/l`} sub={c.saving && c.saving >= 0.5 ? `Unos ${c.saving.toFixed(2).replace('.', ',')} € menos que la media de la ruta con ${settings.value.fuelLiters} l, contando el desvío` : 'Precio del Ministerio para la Transición Ecológica'} />}
+      {o ? <Row lead={<Icon n="clock" s={22} />} title={o.text} /> : <Row lead={<Icon n="clock" s={22} />} title="Horario sin datos" sub="OpenStreetMap no tiene su horario" />}
+      {facts(d.tags, settings.value.evConnector).map((f, i) => <Row key={i} lead={<Icon n={f.icon as IconName} s={22} />} title={f.title} sub={f.sub} />)}
+      <p class="fine">Datos de OpenStreetMap{c.price ? ' y del Ministerio' : ''}. Pueden no estar al día.</p>
+      <div class="prompt-acts">
+        <Btn label="Descartar" onClick={() => act(d.dismiss)} />
+        <Btn label="Añadir parada" kind="main" onClick={() => act(d.accept)} />
+      </div>
+    </Modal>
   );
 }
 
@@ -220,13 +255,15 @@ export function NavMenu() {
   if (r?.route)
     return (
       <Modal title={`${r.cat.label} en tu ruta`} onClose={close} class="tall">
+        <div class="acts">{r.all.length > 0 && <FilterButton />}</div>
         {r.list.some((p) => p.fuel) && (
           <div class="choice"><button type="button" class={r.sort === 'cheap' ? 'on' : ''} onClick={() => resort('cheap')}>Más baratas</button><button type="button" class={r.sort === 'near' ? 'on' : ''} onClick={() => resort('near')}>Más cerca</button></div>
         )}
         <div class="modal-scroll">
           {r.loading && <Spinner label="Buscando a pie de ruta" />}
           {r.error && <p class="hint">{r.error}</p>}
-          {!r.loading && !r.error && !r.list.length && <p class="hint">No hay nada de esto cerca de lo que te queda de ruta.</p>}
+          {!r.loading && !r.error && !r.all.length && <p class="hint">No hay nada de esto cerca de lo que te queda de ruta.</p>}
+          {!r.loading && !r.error && r.all.length > 0 && !r.list.length && <p class="hint">Ningún sitio cumple los filtros.</p>}
           {r.list.slice(0, 40).map((p) => <ResultRow key={p.id} p={p} at={null} onClick={() => { close(); say(`Parada añadida: ${p.name}`); addStop(p); }} />)}
         </div>
       </Modal>
@@ -243,6 +280,9 @@ export function NavMenu() {
               <button type="button" key={c.id} onClick={() => openCategory(c)}><i><Icon n={({ fuel: 'gas-pump', cafe: 'coffee', food: 'fork-knife', parking: 'letter-circle-p', charge: 'charging-station', wc: 'toilet' } as const)[c.id as 'fuel']} s={24} /></i>{c.label}</button>
             ))}
           </div>
+          {settings.value.stopsFreq !== 'off' && (
+            <Toggle on={!stopsPaused.value} label="Proponer paradas en este viaje" sub="Paradas inteligentes: descansos, comida, gasolina…" onChange={(v) => (stopsPaused.value = !v)} />
+          )}
           <div class="menu-acts">
             <Btn n="plus" label="Añadir parada" onClick={() => { close(); push({ id: 'search', for: 'detour' }); }} />
             <Btn n="share-network" label="Compartir llegada" onClick={share} />

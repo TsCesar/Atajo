@@ -9,6 +9,7 @@ import { set, settings } from '../state/settings.ts';
 import { gfx, graphics } from '../state/graphics.ts';
 import { PROFILES } from '../map/quality.ts';
 import { STOP_CATS, freqGap, type Frequency } from '../nav/smartstops.ts';
+import { CONNECTORS, type Connector } from '../util/facts.ts';
 import { say as speak, voices } from '../state/speaker.ts';
 import { incidentsAt } from '../state/traffic.ts';
 import type { Camera, Hazard } from '../types.ts';
@@ -144,6 +145,10 @@ export function Settings() {
           {[4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 9, 10, 12].map((k) => <option key={k} value={k}>{String(k).replace('.', ',')} litros</option>)}
         </select>
       </label>
+      <label class="field">
+        <span>Conector del coche eléctrico</span>
+        <select value={s.evConnector} onChange={(e) => set({ evConnector: e.currentTarget.value as Connector })}>{CONNECTORS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
+      </label>
 
       <h3 class="sec">Aspecto</h3>
       <Choice label="Tema" value={s.theme} options={[{ v: 'auto', label: 'Automático', n: 'clock' }, { v: 'light', label: 'Día', n: 'sun' }, { v: 'dark', label: 'Noche', n: 'moon' }]} onChange={(v) => set({ theme: v as 'auto' })} />
@@ -164,6 +169,12 @@ export function Settings() {
             </select>
           </label>
           <Toggle on={s.stopsVoice} label="Decir las propuestas en voz alta" sub="Con la voz en «Todo», después de las indicaciones y nunca cerca de una maniobra" onChange={(v) => set({ stopsVoice: v })} />
+          <label class="field">
+            <span>Litros que sueles repostar (para calcular el ahorro)</span>
+            <select value={String(s.fuelLiters)} onChange={(e) => set({ fuelLiters: +e.currentTarget.value })}>
+              {[20, 30, 40, 50, 60, 80].map((l) => <option key={l} value={l}>{l} litros</option>)}
+            </select>
+          </label>
           {STOP_CATS.map((c) => <Toggle key={c.id} on={s.stopsCats[c.id]} label={c.name} onChange={(v) => set({ stopsCats: { ...s.stopsCats, [c.id]: v } })} />)}
         </>
       )}

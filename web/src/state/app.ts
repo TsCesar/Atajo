@@ -1,7 +1,7 @@
 import { conn, onReconnect } from './net.ts';
 import { gfx, mapSlow } from './graphics.ts';
 import { batch, computed, effect, signal } from '@preact/signals';
-import { fetchRoutes } from '../api/routing.ts';
+import { fetchRoutes, timeAt } from '../api/routing.ts';
 import { withTraffic } from '../api/live.ts';
 import { alongRoute, detailsAt, nearby, within, type Category } from '../api/overpass.ts';
 import { reverse } from '../api/search.ts';
@@ -15,6 +15,9 @@ import type { Sight } from '../api/explore.ts';
 import type { RouteHazard } from '../nav/hazards.ts';
 import type { Camera, FuelStation, Hazard, Mode, Place, Route } from '../types.ts';
 import { Line, dist, inBbox, padBbox, simplify, bboxOf, type LngLat } from '../util/geo.ts';
+import { noFilters, passes, type Facets, type Filters } from '../util/facts.ts';
+import { ministryHours, openState } from '../util/hours.ts';
+import { detourEstimate } from '../nav/smartstops.ts';
 import { view } from '../map/view.ts';
 import { batteryFree, fix, openBatterySettings, precise, quality, requestLocation } from './location.ts';
 import { addRecent, save, saved, set, settings } from './settings.ts';
@@ -170,6 +173,9 @@ export interface Results {
   sort: 'near' | 'cheap';
   /** se está buscando a pie de ruta, sin salir de la navegación */
   route: boolean;
+  /** todo lo encontrado; `list` es lo que pasa los filtros */
+  all: Place[];
+  filters: Filters;
 }
 export const results = signal<Results | null>(null);
 let resCtl: AbortController | null = null;
@@ -184,14 +190,17 @@ export async function openCategory(cat: Category, inView = false) {
   const me: LngLat | null = fix.value ? [fix.value.lng, fix.value.lat] : null;
   const seen = me && inBbox(me, view.box);
   const at = !inView && me && (seen || view.map.getZoom() < 9) ? me : view.center;
-  results.value = { cat, list: [], loading: true, error: '', sort: cat.id === 'fuel' ? 'cheap' : 'near', route };
+  // Los filtros se mantienen al buscar otra vez la misma categoría
+  const filters = results.value?.cat.id === cat.id ? results.value.filters : noFilters();
+  results.value = { cat, list: [], all: [], filters, loading: true, error: '', sort: cat.id === 'fuel' ? 'cheap' : 'near', route };
   if (!route && !stack.value.some((x) => x.id === 'results')) push({ id: 'results' });
   try {
     let list: Place[] = [];
     if (cat.id === 'fuel' && inSpain(at)) list = await fuelNear(at, inView ? view.box : null, route ? ses!.route.line.slice(s!.d, s!.d + 120000) : null);
     if (!list.length) list = route ? await alongRoute(cat, ses!.route.line, s!.d, ctl.signal) : inView ? await within(cat, view.box, ctl.signal) : await nearby(cat, at, ctl.signal);
     if (ctl.signal.aborted) return;
-    results.value = { ...results.value!, list: sortResults(list, results.value!.sort, at, route), loading: false };
+    const all = sortResults(list, results.value!.sort, at, route);
+    results.value = { ...results.value!, all, list: filtered(all, results.value!.filters, at, route), loading: false };
     paintResults();
     if (list.length && !inView && !route) view.bounds(bboxOf([at, ...list.slice(0, 14).map((p) => p.at)]), { maxZoom: 15.5 });
   } catch (e) {
@@ -229,7 +238,35 @@ export function resort(sort: Results['sort']) {
   const r = results.value;
   if (!r) return;
   const at: LngLat = fix.value ? [fix.value.lng, fix.value.lat] : view.center;
-  results.value = { ...r, sort, list: sortResults(r.list, sort, at, r.route) };
+  const all = sortResults(r.all, sort, at, r.route);
+  results.value = { ...r, sort, all, list: filtered(all, r.filters, at, r.route) };
+}
+
+/** Lo que se sabe de cada resultado para filtrar y para enseñarlo en la fila (llegada y desvío en ruta). */
+export function facetsOf(p: Place, at: LngLat, route: boolean): Facets {
+  const t = p.tags ?? {};
+  const oh = t.opening_hours ?? (p.fuel?.hours ? ministryHours(p.fuel.hours) ?? undefined : undefined);
+  const x: Facets = { tags: t, open: oh ? openState(oh)?.open ?? null : null, meters: route ? aheadOf(p) ?? 0 : dist(at, p.at), price: p.fuel?.prices[settings.value.fuel] };
+  const ses = session.value, s = nav.value;
+  if (route && ses && s) {
+    const ahead = aheadOf(p) ?? 0, r = ses.route;
+    const pr = r.line.project(p.at, s.d, Math.min(r.line.length, s.d + ahead + 2000));
+    x.detour = detourEstimate(pr?.off ?? 0);
+    // Tiempo hasta allí con el ritmo de la ruta, corregido como la llegada que se ve en pantalla
+    const base = timeAt(r, r.line.length) - timeAt(r, s.d), k = base > 60 && s.left ? s.left / base : 1;
+    x.arrive = Date.now() + (timeAt(r, Math.min(r.line.length, s.d + ahead)) - timeAt(r, s.d)) * k * 1000;
+  }
+  return x;
+}
+
+const filtered = (l: Place[], f: Filters, at: LngLat, route: boolean) => l.filter((p) => passes(facetsOf(p, at, route), f, settings.value.evConnector));
+
+export function refilter(f: Filters) {
+  const r = results.value;
+  if (!r) return;
+  const at: LngLat = fix.value ? [fix.value.lng, fix.value.lat] : view.center;
+  results.value = { ...r, filters: f, list: filtered(r.all, f, at, r.route) };
+  paintResults();
 }
 
 /** Pone los resultados en el mapa. En las gasolineras el color dice si son baratas o caras. */

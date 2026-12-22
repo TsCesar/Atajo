@@ -4,12 +4,15 @@ import { wiki, type Wiki } from '../api/extras.ts';
 import { FUELS, fmtPrice } from '../api/fuel.ts';
 import { host } from '../native/bridge.ts';
 import { fmtDist } from '../nav/phrases.ts';
-import { aheadOf, back, directions, editPlan, me, openCategory, openPlace, plan, resort, results, say, setHome, setWork, stack } from '../state/app.ts';
+import { aheadOf, back, directions, editPlan, facetsOf, me, openCategory, openPlace, plan, refilter, resort, results, say, setHome, setWork, stack } from '../state/app.ts';
+import { facts, filterCount, noFilters } from '../util/facts.ts';
+import { fmtClock } from '../nav/phrases.ts';
+import { FilterButton } from './filters.tsx';
 import { isFav, saved, settings, toggleFav } from '../state/settings.ts';
 import type { Place } from '../types.ts';
 import { dist } from '../util/geo.ts';
 import { openState, prettyHours } from '../util/hours.ts';
-import { Btn, Choice, Icon, PlaceIcon, Row, Sheet, Spinner } from './kit.tsx';
+import { Btn, Choice, Icon, PlaceIcon, Row, Sheet, Spinner, type IconName } from './kit.tsx';
 
 export const openUrl = (u: string) => (host ? host.open(u) : void window.open(u, '_blank'));
 
@@ -76,7 +79,7 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
       {(oh || fuel?.hours) && <Row lead={<Icon n="clock" s={22} />} title={<>{(oh ? prettyHours(oh) : [fuel!.hours]).map((l) => <div key={l}>{l}</div>)}</>} />}
       {web && <Row lead={<Icon n="globe" s={22} />} title={web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')} onClick={() => openUrl(web)} />}
       {phone && <Row lead={<Icon n="phone" s={22} />} title={phone.split(';')[0]} onClick={() => (host ? host.dial(phone.split(';')[0]) : openUrl(`tel:${phone}`))} />}
-      {t.wheelchair === 'yes' && <Row lead={<Icon n="check" s={22} />} title="Accesible en silla de ruedas" />}
+      {facts(t, settings.value.evConnector).map((f, i) => <Row key={i} lead={<Icon n={f.icon as IconName} s={22} />} title={f.title} sub={f.sub} />)}
       <Row
         lead={<Icon n="crosshair-simple" s={22} />}
         title={`${p.at[1].toFixed(5)}, ${p.at[0].toFixed(5)}`}
@@ -105,32 +108,38 @@ export function Results() {
           <div class="place-top">
             <div>
               <h1>{r.cat.label}</h1>
-              {!r.loading && !r.error && <p class="place-kind">{r.list.length ? `${r.list.length} ${r.list.length === 1 ? 'sitio' : 'sitios'}${priced ? `, precio de ${fl.label.toLowerCase()}` : ''}` : 'Nada por aquí cerca'}</p>}
+              {!r.loading && !r.error && <p class="place-kind">{r.all.length ? `${r.list.length < r.all.length ? `${r.list.length} de ${r.all.length}` : r.list.length} ${r.all.length === 1 ? 'sitio' : 'sitios'}${priced ? `, precio de ${fl.label.toLowerCase()}` : ''}` : 'Nada por aquí cerca'}</p>}
             </div>
             <Btn n="x" label="Cerrar" hideLabel onClick={back} />
           </div>
           <div class="acts">
             {priced && <Choice label="Orden" value={r.sort} options={[{ v: 'cheap', label: 'Más baratas' }, { v: 'near', label: 'Más cerca' }]} onChange={(v) => resort(v as 'near' | 'cheap')} />}
-            <Btn n="arrows-clockwise" label="Buscar aquí" onClick={() => openCategory(r.cat, true)} />
+            {r.all.length > 0 && <FilterButton />}
+            {!r.route && <Btn n="arrows-clockwise" label="Buscar aquí" onClick={() => openCategory(r.cat, true)} />}
           </div>
         </div>
       }
     >
       {r.loading && <Spinner label="Buscando" />}
       {r.error && <p class="hint">{r.error}</p>}
-      {!r.loading && !r.error && !r.list.length && <p class="hint">Mueve el mapa a otra zona y toca «Buscar aquí».</p>}
+      {!r.loading && !r.error && !r.all.length && <p class="hint">{r.route ? 'No hay nada así cerca de la ruta en los próximos 120 km.' : 'Mueve el mapa a otra zona y toca «Buscar aquí».'}</p>}
+      {!r.loading && !r.error && r.all.length > 0 && !r.list.length && filterCount(r.filters) > 0 && (
+        <div class="hint">Ningún sitio cumple los filtros. <Btn label="Quitar filtros" onClick={() => refilter(noFilters())} /></div>
+      )}
       {r.list.slice(0, 80).map((p) => <ResultRow key={p.id} p={p} at={m} onClick={() => openPlace(p)} />)}
     </Sheet>
   );
 }
 
 export const ResultRow = ({ p, at, onClick }: { p: Place; at: [number, number] | null; onClick: () => void }) => {
-  const price = p.fuel?.prices[settings.value.fuel], o = p.tags?.opening_hours ? openState(p.tags.opening_hours) : null, ahead = aheadOf(p);
+  const price = p.fuel?.prices[settings.value.fuel], ahead = aheadOf(p);
+  const x = facetsOf(p, at ?? p.at, ahead !== undefined);
+  const route = x.arrive !== undefined ? `Llegas a las ${fmtClock(x.arrive)}${x.detour ? `, +${Math.max(1, Math.round(x.detour / 60))} min` : ''}. ` : '';
   return (
     <Row
       lead={<i class="dot"><PlaceIcon n={p.icon} /></i>}
       title={p.name}
-      sub={<>{o && <em class={o.open ? 'yes' : 'no'}>{o.open ? 'Abierto' : 'Cerrado'} </em>}{p.address || p.kind}</>}
+      sub={<>{x.open !== null && <em class={x.open ? 'yes' : 'no'}>{x.open ? 'Abierto' : 'Cerrado'} </em>}{route}{p.address || p.kind}</>}
       end={<>{price && <b class="price">{fmtPrice(price)}</b>}<span>{ahead !== undefined ? `en ${fmtDist(ahead)}` : at ? fmtDist(dist(at, p.at)) : ''}</span></>}
       onClick={onClick}
     />

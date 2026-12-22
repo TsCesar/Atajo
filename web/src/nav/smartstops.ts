@@ -6,7 +6,7 @@ import type { LngLat } from '../util/geo.ts';
  * casi sin desvío) y nunca en mitad de una maniobra. Aquí solo se decide; buscar los sitios,
  * calcular el desvío real y mostrar la tarjeta está en state/smartstops.ts.
  */
-export type StopCat = 'rest' | 'fuel' | 'charge' | 'food' | 'cafe' | 'wc' | 'sight';
+export type StopCat = 'rest' | 'fuel' | 'charge' | 'food' | 'cafe' | 'wc' | 'sight' | 'parking' | 'market' | 'hotel';
 export const STOP_CATS: { id: StopCat; name: string }[] = [
   { id: 'rest', name: 'Áreas de descanso y de servicio' },
   { id: 'fuel', name: 'Gasolineras' },
@@ -15,6 +15,9 @@ export const STOP_CATS: { id: StopCat; name: string }[] = [
   { id: 'cafe', name: 'Cafeterías' },
   { id: 'wc', name: 'Aseos' },
   { id: 'sight', name: 'Lugares que ver' },
+  { id: 'parking', name: 'Aparcamiento al llegar' },
+  { id: 'market', name: 'Supermercados' },
+  { id: 'hotel', name: 'Hoteles y alojamientos (viajes largos de noche)' },
 ];
 
 /** Nunca, solo si hace falta, o como mucho una propuesta cada N minutos (15, 30, 60 o a medida). */
@@ -39,6 +42,8 @@ export interface Candidate {
   price?: number;
   /** interés turístico 0-1 (solo lugares que ver) */
   interest?: number;
+  /** euros que se ahorran repostando aquí frente a la media de la ruta, ya restado el desvío */
+  saving?: number;
 }
 
 export interface Context {
@@ -79,7 +84,7 @@ export interface Memory {
   last: number;
 }
 export const emptyMemory = (): Memory => ({ shown: {}, dismissed: {}, accepted: {}, rejected: {}, last: 0 });
-export const defaultPrefs = (): Prefs => ({ freq: 'relevant', cats: { rest: true, fuel: true, charge: false, food: true, cafe: true, wc: true, sight: false }, learn: true });
+export const defaultPrefs = (): Prefs => ({ freq: 'relevant', cats: { rest: true, fuel: true, charge: false, food: true, cafe: true, wc: true, sight: false, parking: false, market: false, hotel: false }, learn: true });
 
 const H = 3600;
 /** Distancia mínima hasta el sitio para que dé tiempo a reaccionar, y máxima para que tenga sentido. */
@@ -110,6 +115,12 @@ export function needs(c: Context): Record<StopCat, number> {
     fuel: c.leftM > 250_000 ? 0.5 : 0,
     charge: c.leftM > 150_000 ? 0.5 : 0,
     sight: c.leftS > 0.5 * H ? 0.35 : 0,
+    // Aparcamiento: solo al acercarse al destino (y el sitio tiene que estar cerca de él, ver choose)
+    parking: c.leftM < 3000 && c.leftM > 250 ? 0.7 : 0,
+    // Supermercados: solo si los eliges y con una frecuencia fija; nunca «porque toca»
+    market: 0.35,
+    // Alojamiento: de noche o tras muchas horas, si queda más de una hora de viaje
+    hotel: (c.hour >= 21.5 || c.hour < 5 || c.driven >= 8 * H) && c.leftS > H ? 0.7 : 0,
   };
 }
 
@@ -125,7 +136,27 @@ export function reason(cat: StopCat, c: Context): string {
     case 'fuel':
     case 'charge': return `Quedan ${Math.round(c.leftM / 1000)} km de viaje`;
     case 'sight': return 'Merece la pena y está casi de camino';
+    case 'parking': return 'Para aparcar al llegar a tu destino';
+    case 'market': return 'Supermercado casi de camino';
+    case 'hotel': return c.driven >= 8 * H ? `Llevas ${time} de viaje` : 'Es tarde y aún queda viaje';
   }
+}
+
+/** El motivo, con el ahorro si es una gasolinera más barata que la media de la ruta. */
+export function reasonFor(p: Pick, c: Context): string {
+  if (p.cat === 'fuel' && p.c.saving && p.c.saving >= 0.5) return `Ahorras unos ${p.c.saving.toFixed(2).replace('.', ',')} € al repostar`;
+  return reason(p.cat, c);
+}
+
+/**
+ * Ahorro real estimado de cada gasolinera con precio: (precio medio de la ruta − su precio) × litros,
+ * menos el combustible que gasta el desvío (ida y vuelta desde la ruta).
+ */
+export function fuelSavings<T extends { price?: number; off: number }>(list: T[], liters: number, consumption: number): (T & { saving?: number })[] {
+  const prices = list.map((x) => x.price).filter((x): x is number => !!x).sort((a, b) => a - b);
+  if (prices.length < 3) return list;
+  const median = prices[Math.floor(prices.length / 2)];
+  return list.map((x) => (x.price ? { ...x, saving: +((median - x.price) * liters - ((2 * x.off) / 1000) * (consumption / 100) * x.price).toFixed(2) } : x));
 }
 
 /** Desvío estimado sin pedir ruta: ida y vuelta por vías de acceso (≈ 40 km/h) más un minuto para entrar y salir. */
@@ -157,17 +188,21 @@ export function choose(list: Candidate[], c: Context, p: Prefs, m: Memory): Pick
   const need = needs(c), floor = p.freq === 'relevant' ? 0.6 : 0.3;
   let best: Pick | null = null;
   for (const x of list) {
-    if (x.d < c.d + AHEAD_MIN || x.d > c.d + AHEAD_MAX) continue;
+    if (x.d < c.d + (x.cats.includes('parking') ? 0 : AHEAD_MIN) || x.d > c.d + AHEAD_MAX) continue;
     if (c.now - (m.shown[x.id] ?? -Infinity) < 2 * H * 1000) continue;
     if (x.open === false) continue;
     const detour = detourEstimate(x.off);
     for (const cat of x.cats) {
-      if (!p.cats[cat] || need[cat] < floor) continue;
+      // Una gasolinera bastante más barata también es motivo, aunque quede depósito para rato
+      const n = cat === 'fuel' && x.saving ? Math.max(need.fuel, x.saving >= 3 ? 0.65 : x.saving >= 1.5 ? 0.45 : 0) : need[cat];
+      if (!p.cats[cat] || n < floor) continue;
       if (c.now - (m.dismissed[cat] ?? -Infinity) < 45 * 60e3) continue;
       const maxDetour = Math.min(cat === 'sight' ? 480 : cat === 'food' || cat === 'rest' ? 720 : 600, p.maxDetour ? p.maxDetour * 60 : Infinity);
       if (detour > maxDetour) continue;
       if (cat === 'sight' && (x.interest ?? 0) < 0.6) continue;
-      let s = need[cat] * (1 - detour / (maxDetour * 1.5)) * (x.open === null ? 0.85 : 1) * taste(m, cat, p.learn);
+      // Aparcamiento: a menos de 700 m del destino a lo largo de la ruta
+      if (cat === 'parking' && c.leftM - (x.d - c.d) > 700) continue;
+      let s = n * (1 - detour / (maxDetour * 1.5)) * (x.open === null ? 0.85 : 1) * taste(m, cat, p.learn);
       // Un área que lo tiene todo vale más que una gasolinera sola
       s *= 1 + 0.08 * (x.cats.length - 1);
       if (cat === 'fuel' && x.price && c.avgPrice) s *= Math.min(1.2, Math.max(0.8, 1 + (c.avgPrice - x.price) * 4));
@@ -202,4 +237,14 @@ export function insertIndex(stops: number[], d: number): number {
   let i = 0;
   while (i < stops.length - 1 && stops[i] <= d) i++;
   return i;
+}
+
+/**
+ * Respuesta de palabra a la tarjeta: «añadir», «sí», «vale», «para» o «descartar», «no», «ahora no».
+ * Si dice las dos cosas o nada claro, null (no se hace nada: mejor no añadir una parada que no quería).
+ */
+export function interpret(t: string): 'yes' | 'no' | null {
+  const x = ' ' + t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]/g, ' ') + ' ';
+  const no = /\s(descarta\w*|no|nada|paso|otra vez|luego)\s/.test(x), yes = /\s(anad\w*|si|vale|venga|para|paramos|de acuerdo|ok|okey|acepta\w*)\s/.test(x);
+  return no === yes ? null : yes ? 'yes' : 'no';
 }

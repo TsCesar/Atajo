@@ -40,6 +40,10 @@ export interface Prompt {
   onYes(): void;
   onNo?(): void;
   until: number;
+  /** «Ver detalles» (paradas inteligentes) */
+  more?(): void;
+  /** responder de palabra: se escucha y se interpreta «añadir» o «descartar» */
+  voice?: boolean;
 }
 
 export const session = signal<Session | null>(null);
@@ -384,12 +388,21 @@ export async function reroute(f: Fix, exclude: LngLat[] = []) {
  * lejos), conservando el destino y las demás. La ruta actual sigue guiando hasta que la nueva está
  * lista; si no se puede calcular, se queda la de antes y se dice.
  */
+/**
+ * Paradas que quedarían al añadir `p`: en su sitio a lo largo de la ruta (delante de la primera parada que
+ * queda más lejos). Lo usan tanto añadir la parada como calcular su desvío, para que sean el mismo orden.
+ */
+export function stopsWith(ses: Session, p: Place): Place[] {
+  const along = ses.route.line.project(p.at)?.d ?? 0;
+  const marks = ses.route.stops.length === ses.stops.length ? ses.route.stops : ses.stops.map(() => Infinity);
+  const i = insertIndex(marks, along);
+  return [...ses.stops.slice(0, i), p, ...ses.stops.slice(i)];
+}
+
 export async function addStop(p: Place): Promise<boolean> {
   const ses = session.value, f = fix.value;
   if (!ses || !f) return false;
-  const along = ses.route.line.project(p.at)?.d ?? 0;
-  const marks = ses.route.stops.length === ses.stops.length ? ses.route.stops : ses.stops.map(() => Infinity);
-  const i = insertIndex(marks, along), stops = [...ses.stops.slice(0, i), p, ...ses.stops.slice(i)];
+  const stops = stopsWith(ses, p);
   rerouting.value = true;
   try {
     const [r] = await fetchRoutes({ stops: [[f.lng, f.lat], ...stops.map((x) => x.at)], mode: ses.route.mode, avoid: settings.value.avoid, brg: f.speed && f.speed > 2 ? f.brg : null });

@@ -16,10 +16,12 @@ import { addStop, arrived, free, prompt, session, stop } from './state/nav.ts';
 import { loadReports } from './state/reports.ts';
 import { saved, settings } from './state/settings.ts';
 import { ArrivedCard, FreeView, NavMenu, NavView, ReportSheet } from './ui/navview.tsx';
+import { FilterLayer } from './ui/filters.tsx';
 import { Credit, Explore, LocationCard, MapControls, TopChips } from './ui/explore.tsx';
 import { Icon, landscape, safe } from './ui/kit.tsx';
 import { About, CameraSheet, HazardSheet, LayersSheet, Licenses, Settings } from './ui/panels.tsx';
 import { Offline } from './ui/regions.tsx';
+import { GpsDiagnostics } from './ui/diagnostics.tsx';
 import './state/downloads.ts';
 import { PlaceSheet, Results } from './ui/place.tsx';
 import { Planner } from './ui/plan.tsx';
@@ -31,7 +33,6 @@ import { conn } from './state/net.ts';
 import './state/eta.ts';
 import './offline/regions.ts';
 import './state/smartstops.ts';
-import { GpsDiagnostics } from './ui/diagnostics.tsx';
 
 function Toast() {
   const t = toast.value;
@@ -91,6 +92,7 @@ function App() {
       {o?.id === 'hazard' && <HazardSheet h={o.h} />}
       {o?.id === 'camera' && <CameraSheet c={o.c} />}
       {o?.id === 'navmenu' && <NavMenu />}
+      <FilterLayer />
       {arrived.value && <ArrivedCard />}
       <Toast />
     </div>

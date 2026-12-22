@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { choose, defaultPrefs, detourEstimate, emptyMemory, freqGap, insertIndex, needs, reason, remember, type Candidate, type Context } from '../../src/nav/smartstops.ts';
+import { choose, defaultPrefs, detourEstimate, emptyMemory, freqGap, fuelSavings, insertIndex, interpret, needs, reason, reasonFor, remember, type Candidate, type Context } from '../../src/nav/smartstops.ts';
 
 const H = 3600, T = 1_800_000_000_000;
 const ctx = (o: Partial<Context> = {}): Context => ({ now: T, hour: 11, driven: 2.1 * H, leftS: 2 * H, leftM: 200_000, d: 100_000, toNext: 5000, speed: 30, ...o });
@@ -94,4 +94,41 @@ test('las necesidades siguen las recomendaciones de descanso (dos horas o 200 km
   assert.equal(needs(ctx({ driven: 80 * 60, drivenM: 205_000 })).rest, 1, '200 km antes de las dos horas');
   assert.equal(needs(ctx({ driven: 80 * 60, drivenM: 100_000 })).rest, 0);
   assert.equal(needs(ctx({ leftM: 300_000 })).fuel, 0.5);
+});
+
+test('gasolineras: el ahorro real descuenta el desvío y una mucho más barata se propone aunque quede depósito', () => {
+  const st = (id: string, price: number, off: number): Candidate => ({ id, name: id, cats: ['fuel'], at: [-3, 40], d: 104_000 + off, off, open: true, price });
+  const l = fuelSavings([st('a', 1.55, 100), st('b', 1.52, 100), st('c', 1.5, 100), st('barata', 1.38, 200), st('lejos', 1.38, 9000)], 40, 6.5);
+  const by = Object.fromEntries(l.map((x) => [x.id, x.saving]));
+  // mediana 1,50 → (1,50 − 1,38) × 40 l = 4,80 €; desvío 0,4 km × 6,5 l/100 km × 1,38 € = 0,04 €
+  assert.equal(by.barata, 4.76);
+  assert.ok(by.lejos! < by.barata!, 'la lejana ahorra menos: 18 km de ida y vuelta');
+  assert.ok(by.a! < 0, 'la cara no ahorra');
+  assert.deepEqual(fuelSavings([st('a', 1.5, 1), st('b', 1.4, 1)], 40, 6), [st('a', 1.5, 1), st('b', 1.4, 1)], 'con menos de tres precios no hay media fiable');
+  // Quedan 120 km (no hace falta repostar): solo se propone si el ahorro es claro
+  const c = ctx({ leftM: 120_000, driven: 20 * 60 });
+  const pick = choose(l.filter((x) => x.id !== 'lejos'), c, { ...defaultPrefs(), freq: 30 }, emptyMemory());
+  assert.equal(pick?.c.id, 'barata');
+  assert.match(reasonFor(pick!, c), /^Ahorras unos 4,76 € al repostar$/);
+  assert.equal(choose([st('a', 1.55, 100)], c, { ...defaultPrefs(), freq: 30 }, emptyMemory()), null, 'sin ahorro y sin necesidad, nada');
+});
+
+test('nuevas categorías: aparcamiento solo cerca del destino y si se elige; alojamiento de noche', () => {
+  const parking: Candidate = { id: 'p', name: 'Parking Centro', cats: ['parking'], at: [-3, 40], d: 101_000, off: 80, open: null };
+  const prefs = { ...defaultPrefs(), cats: { ...defaultPrefs().cats, parking: true } };
+  assert.equal(choose([parking], ctx({ leftM: 1500, leftS: 200 }), defaultPrefs(), emptyMemory()), null, 'desactivado por defecto');
+  assert.equal(choose([parking], ctx({ leftM: 1500, leftS: 200 }), prefs, emptyMemory())?.cat, 'parking', 'a 1,5 km del destino y el parking a 500 m de él');
+  assert.equal(choose([{ ...parking, d: 100_200 }], ctx({ leftM: 1500, leftS: 200 }), prefs, emptyMemory()), null, 'a 1,3 km del destino: demasiado lejos para dejar el coche');
+  assert.equal(choose([parking], ctx({ leftM: 40_000 }), prefs, emptyMemory()), null, 'lejos del destino no tiene sentido');
+  const hotel: Candidate = { id: 'h', name: 'Hostal La Ruta', cats: ['hotel'], at: [-3, 40], d: 104_000, off: 300, open: null };
+  const hp = { ...defaultPrefs(), cats: { ...defaultPrefs().cats, hotel: true } };
+  assert.equal(choose([hotel], ctx({ hour: 23, leftS: 3 * H }), hp, emptyMemory())?.cat, 'hotel');
+  assert.equal(choose([hotel], ctx({ hour: 11, driven: 2.1 * H }), hp, emptyMemory()), null, 'de día y tras dos horas, descanso, no hotel');
+  assert.equal(choose([hotel], ctx({ hour: 23, leftS: 40 * 60 }), hp, emptyMemory()), null, 'si queda poco viaje, se llega');
+});
+
+test('responder de palabra: solo lo claro cuenta', () => {
+  for (const t of ['Añadir', 'sí', 'vale', 'Sí, añádela', 'para aquí']) assert.equal(interpret(t), 'yes', t);
+  for (const t of ['no', 'ahora no', 'Descártala', 'paso']) assert.equal(interpret(t), 'no', t);
+  for (const t of ['no, no añadas', 'mmm', '', 'qué tiempo hace']) assert.equal(interpret(t), null, t);
 });

@@ -64,3 +64,21 @@ export function openState(oh: string, now = new Date()): OpenState | null {
 /** Horario legible, una línea por regla. */
 export const prettyHours = (oh: string): string[] =>
   oh === '24/7' ? ['Todos los días, 24 horas'] : oh.split(/\s*;\s*/).filter(Boolean).map((r) => r.replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|off|closed)\b/g, (x) => ES[x]).replace(/\b0(\d):/g, '$1:').replace(/,(?=\d)/g, ' y '));
+
+/**
+ * Horario del Ministerio («L-D: 24H», «L-V: 07:00-22:00; S: 08:00-14:00») en el formato de OpenStreetMap,
+ * para saber si una gasolinera está abierta. null si no se entiende.
+ */
+export function ministryHours(h: string): string | null {
+  const D: Record<string, string> = { L: 'Mo', M: 'Tu', X: 'We', J: 'Th', V: 'Fr', S: 'Sa', D: 'Su' };
+  const out: string[] = [];
+  for (const rule of h.split(';').map((r) => r.trim()).filter(Boolean)) {
+    const m = /^([LMXJVSD])(?:-([LMXJVSD]))?\s*:\s*(24H|[\d:\s,y-]+)$/i.exec(rule);
+    if (!m) return null;
+    const days = D[m[1].toUpperCase()] + (m[2] ? `-${D[m[2].toUpperCase()]}` : '');
+    const times = /^24H$/i.test(m[3]) ? '00:00-24:00' : m[3].replace(/\s*y\s*/g, ',').replace(/\s+/g, '');
+    out.push(`${days} ${times}`);
+  }
+  if (!out.length) return null;
+  return out.join('; ') === 'Mo-Su 00:00-24:00' ? '24/7' : out.join('; ');
+}

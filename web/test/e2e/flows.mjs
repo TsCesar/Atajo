@@ -280,6 +280,97 @@ await test('paradas inteligentes: frecuencia a medida en una lista que cabe en e
   assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('ajustes')).stopsFreq), 90);
   await p.click(`${g} >> text=Nunca`); await p.waitForTimeout(200); assert.equal(await p.locator('text=Áreas de descanso y de servicio').count(), 0, 'con «Nunca» sobran los tipos de sitio'); return p;
 });
+/** Arranca la simulación hacia Alcorcón y adelanta el reloj hasta que haya motivo para parar (1 h 40 min al volante). */
+async function longDrive(p, before) {
+  await link(p, 'geo:40.386611,-3.817744'); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card', { timeout: 30000 });
+  await p.click('text=Simular'); await p.waitForSelector('.sign', { timeout: 30000 }); await p.waitForTimeout(3000);
+  if (before) await before();
+  await p.click('.sim >> text=×4'); await p.clock.fastForward('01:40:00');
+}
+const valhalla = 'https://valhalla1.openstreetmap.de/route**';
+const locs = (r) => JSON.parse(new URL(r.request().url()).searchParams.get('json')).locations.map((l) => [+(+l.lon).toFixed(4), +(+l.lat).toFixed(4)]);
+await test('paradas inteligentes: pausarlas mientras se calcula el desvío no deja ninguna tarjeta', async () => {
+  let release, held = 0, on = false; const gate = new Promise((r) => (release = r));
+  const p = await open({ clock: new Date('2026-12-22T11:00:00+01:00'), store: { ajustes: { theme: 'light', stopsFreq: 30 } }, route: [valhalla, async (r) => {
+    if (on && locs(r).length >= 3) { held++; await gate; }
+    await r.fallback().catch(() => {});
+  }] });
+  await longDrive(p, async () => { on = true; });
+  for (let i = 0; i < 14 && !held; i++) { await p.waitForTimeout(1500); await p.clock.fastForward(21000); }
+  assert.ok(held, 'no llegó a calcular el desvío de ninguna propuesta');
+  assert.equal(await p.locator('.prompt.stop').count(), 0, 'la tarjeta no sale hasta tener el desvío');
+  await p.click('.bar-eta'); await p.click('text=Proponer paradas en este viaje'); await p.click('.modal [aria-label=Cerrar]');
+  release(); await p.waitForTimeout(2500);
+  for (let i = 0; i < 3; i++) { await p.clock.fastForward(21000); await p.waitForTimeout(1200); }
+  assert.equal(await p.locator('.prompt.stop').count(), 0, 'salió una propuesta después de pausarlas');
+  return p;
+});
+await test('paradas inteligentes: el desvío se calcula con el mismo orden de paradas que al aceptarla', async () => {
+  const reqs = [];
+  const p = await open({ clock: new Date('2026-12-22T11:00:00+01:00'), store: { ajustes: { theme: 'light', stopsFreq: 30 } }, route: [valhalla, async (r) => { const l = locs(r); if (l.length >= 3) reqs.push(l); await r.fallback().catch(() => {}); }] });
+  // Una parada intermedia a unos 2,5 km por delante: las propuestas suelen quedar más allá
+  const line = path([-3.7038, 40.4168], [-3.817744, 40.386611]), RAD = Math.PI / 180;
+  let acc = 0, mid = line[line.length - 1];
+  for (let i = 1; i < line.length; i++) { acc += Math.hypot((line[i][0] - line[i - 1][0]) * Math.cos(line[i][1] * RAD), line[i][1] - line[i - 1][1]) * 111195; if (acc > 2500) { mid = line[i]; break; } }
+  await longDrive(p, async () => {
+    await link(p, `geo:0,0?q=${mid[1]},${mid[0]}(Recoger a Ana)`); await p.waitForSelector('text=Recoger a Ana'); await p.click('text=Añadir parada');
+    await p.waitForSelector('text=Parada añadida', { timeout: 20000 }); assert.equal(await p.locator('.stop-pin').count(), 2);
+  });
+  const card = p.locator('.prompt.stop');
+  for (let i = 0; i < 14 && !(await card.count()); i++) { await p.waitForTimeout(1500); await p.clock.fastForward(21000); }
+  await card.waitFor({ timeout: 5000 });
+  const detour = reqs[reqs.length - 1], n = reqs.length;
+  await card.locator('text=Añadir parada').click(); await p.waitForSelector('text=/Parada añadida: (?!Recoger)/', { timeout: 20000 });
+  const added = reqs[n];
+  assert.ok(added, 'no se calculó la ruta con la parada');
+  // Desde la posición (que avanza) hasta el destino: las mismas paradas, en el mismo orden
+  assert.deepEqual(detour.slice(1), added.slice(1));
+  assert.equal(detour.length, 4, `aquí, la propuesta, Ana y el destino: ${JSON.stringify(detour)}`);
+  console.log('      orden:', detour.slice(1).map((x) => (x[0] === +mid[0].toFixed(4) ? 'Ana' : x[0] === -3.8177 ? 'destino' : 'propuesta')).join(' → '));
+  return p;
+});
+await test('paradas inteligentes: «Ver detalles» enseña lo que se sabe y permite añadirla', async () => {
+  const p = await open({ clock: new Date('2026-12-22T11:00:00+01:00'), store: { ajustes: { theme: 'light', stopsFreq: 30 } } });
+  await longDrive(p);
+  const card = p.locator('.prompt.stop');
+  for (let i = 0; i < 14 && !(await card.count()); i++) { await p.waitForTimeout(1500); await p.clock.fastForward(21000); }
+  await card.locator('text=Ver detalles').click();
+  const m = p.locator('.modal.stop-detail'); await m.waitFor();
+  const t = await m.innerText(); assert.match(t, /min de desvío/); assert.match(t, /Llevas 1 h \d+ min al volante/); assert.match(t, /Horario|Abierto|Cerrado/); assert.match(t, /OpenStreetMap/);
+  await m.locator('text=Añadir parada').click(); await p.waitForSelector('text=Parada añadida', { timeout: 20000 });
+  assert.equal(await p.locator('.prompt.stop').count(), 0); return p;
+});
+await test('diagnóstico de ubicación: proveedor, satélites y la red aparte del GPS', async () => {
+  const p = await open(); await p.click('[aria-label=Ajustes]'); await p.click('text=Diagnóstico de ubicación'); await p.waitForSelector('.diag');
+  const t0 = await p.evaluate(() => Date.now());
+  await p.evaluate((t) => { window.__atajo('loc', { lng: -3.7038, lat: 40.4168, acc: 180, speed: 0, brg: -1, t, src: 'network' }); window.__atajo('gnss', { used: 2, view: 9 }); window.__atajo('net', { online: false, type: 'none' }); }, t0);
+  await p.waitForTimeout(400);
+  const row = async (k) => p.locator(`.diag div:has(dt:text-is("${k}")) dd`).innerText();
+  assert.equal(await row('Proveedor'), 'Wifi y antenas de telefonía');
+  assert.equal(await row('Precisión'), '±180 m');
+  assert.match(await row('Satélites'), /^2 usados de 9 a la vista/);
+  assert.equal(await row('Conexión'), 'Sin conexión');
+  const tips = await p.innerText('.tips'); assert.match(tips, /cielo abierto/); assert.match(tips, /pocos satélites/);
+  assert.match(await p.innerText('.page'), /«Sin conexión» se refiere a internet/);
+  return p;
+});
+await test('filtros de búsqueda: precio máximo y abierto ahora; lo que no se sabe no pasa', async () => {
+  const p = await open({ clock: new Date('2026-12-22T23:30:00+01:00') }); await p.click('.sheet .grab'); await p.waitForTimeout(300);
+  await p.click('.cats >> text=Gasolineras'); await p.waitForSelector('.row .price', { timeout: 15000 });
+  const all = +(await p.innerText('.place-kind')).match(/^(\d+)/)[1];
+  await p.click('text=Filtros'); const m = p.locator('.modal'); await m.waitFor();
+  await m.locator('[aria-label="Precio, como mucho"] button >> nth=2').click();
+  const cheap = +(await p.innerText('.place-kind')).match(/^(\d+) de (\d+)/)[1];
+  assert.ok(cheap > 0 && cheap < all, `precio: ${cheap} de ${all}`);
+  // Las del mock abren de 6 a 22 o 24 horas: a las 23:30 solo quedan las de 24 horas
+  await m.locator('text=Abierto ahora').click();
+  const open24 = +(await p.innerText('.place-kind')).match(/^(\d+) de/)[1];
+  assert.ok(open24 > 0 && open24 < cheap, `abiertas: ${open24} de ${cheap}`);
+  await m.locator('text=/^Ver \\d+$/').click(); assert.equal(await p.locator('.modal').count(), 0);
+  assert.match(await p.innerText('.acts'), /Filtros \(2\)/);
+  const rows = await p.locator('.sheet .row').allInnerTexts(); assert.ok(rows.length >= open24 && rows.slice(0, open24).every((r) => /Abierto/.test(r)), rows.join(' | '));
+  return p;
+});
 // --- Atajo Hybrid: rutas, búsqueda y descargas sin conexión -------------------------------------------
 const net = (p, on) => p.evaluate((on) => window.__atajo('net', on ? { online: true, validated: true, type: 'wifi' } : { online: false, type: 'none' }), on);
 await test('sin conexión: busca, calcula la ruta y navega con la región descargada', async () => {
