@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validRows } from '../../src/state/reports.ts';
+import { validRows } from '../../src/state/reportRows.ts';
 
 test('avisos de un servidor: solo pasa lo que tiene forma de aviso', () => {
   const good = { id: 'abc123', kind: 'radar', lat: 40.4, lng: -3.7, t: 1_700_000_000_000, votes: 2 };

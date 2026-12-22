@@ -27,7 +27,7 @@ async function phone(sdk, o = {}) {
       for (let i = from; i < all.length && !r.destroyed; i += 32768) { r.write(all.subarray(i, Math.min(all.length, i + 32768))); await wait(o.slow ?? 25); }
       return r.end();
     }
-    const x = await pp.evaluate(async ([url, method, body]) => { try { const r = await fetch(url, { method, body: body || undefined, headers: body ? { 'content-type': 'application/x-www-form-urlencoded' } : {} }), a = new Uint8Array(await r.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode(...a.subarray(i, i + 8192)); return { s: r.status, b: btoa(s), t: r.headers.get('content-type') }; } catch { return null; } }, [url, q.method, body]);
+    const x = await pp.evaluate(async ([url, method, body]) => { try { const r = await fetch(url, { method, body: body || undefined, headers: body ? { 'content-type': 'application/x-www-form-urlencoded' } : {} }), a = new Uint8Array(await r.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode(...a.subarray(i, i + 8192)); return { s: r.status, b: btoa(s), t: r.headers.get('content-type') }; } catch { return null; } }, [url, q.method, body]).catch(() => null); // la prueba pudo acabar con la petición en vuelo
     if (!x) return r.destroy(); r.writeHead(x.s, { 'content-type': x.t ?? 'application/octet-stream' }); r.end(Buffer.from(x.b, 'base64'));
   });
   await new Promise((ok) => proxy.listen(0, '127.0.0.1', ok)); await pp.goto(`http://127.0.0.1:${proxy.address().port}/`);
