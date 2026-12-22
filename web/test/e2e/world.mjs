@@ -59,6 +59,15 @@ export async function world(ctx, o = {}) {
   await on(/minetur|serviciosmin/, (r) => json(r, { ListaEESSPrecio: pois.filter((p) => p.v === 'fuel').map((p, i) => ({ IDEESS: String(p.id), 'Rótulo': p.name.toUpperCase(), 'Dirección': (p.street ?? 'CARRETERA DE TOLEDO').toUpperCase() + ', ' + (i + 3), Municipio: 'Madrid', Localidad: 'MADRID', Horario: i % 3 ? 'L-D: 06:00-22:00' : 'L-D: 24H', Latitud: String(p.lat).replace('.', ','), 'Longitud (WGS84)': String(p.lon).replace('.', ','), 'Tipo Venta': 'P', 'Precio Gasolina 95 E5': (1.399 + (i * 37 % 23) / 100).toFixed(3).replace('.', ','), 'Precio Gasoleo A': (1.329 + (i * 31 % 21) / 100).toFixed(3).replace('.', ','), 'Precio Gasolina 98 E5': (1.569 + (i * 17 % 19) / 100).toFixed(3).replace('.', ',') })) }));
   await on('https://api.open-meteo.com/**', (r) => { const t = Math.floor(Date.now() / 36e5) * 3600; return json(r, { current: { temperature_2m: 8.8, weather_code: 2, is_day: 1 }, hourly: { time: Array.from({ length: 24 }, (_, i) => t + i * 3600), temperature_2m: Array(24).fill(9.4), weather_code: Array(24).fill(61), is_day: Array(24).fill(1) } }); });
   await on('https://es.wikipedia.org/**', (r) => json(r, { extract: 'El Museo del Prado, oficialmente Museo Nacional del Prado, es uno de los museos de arte más sobresalientes del mundo. Con sede en Madrid, está considerado la institución cultural más importante del país.', thumbnail: { source: 'https://etraffic.dgt.es/x.jpg' }, content_urls: { mobile: { page: 'https://es.wikipedia.org/wiki/Museo_del_Prado' } } }));
+  // Las rutas registradas después mandan: estas van detrás de la genérica de Wikipedia
+  // Qué ver cerca: artículos geolocalizados (los museos de los datos de prueba) e imágenes de Commons
+  await on('https://es.wikipedia.org/w/api.php**', (r, u) => {
+    const [lat, lon] = (u.searchParams.get('ggscoord') ?? '40.4168|-3.7038').split('|').map(Number), R = +(u.searchParams.get('ggsradius') ?? 8000);
+    const near = pois.filter((p) => p.v === 'museum' && dist([lon, lat], [p.lon, p.lat]) < R).slice(0, 6);
+    return json(r, { query: { pages: near.map((p, i) => ({ pageid: 1000 + i, title: p.name, coordinates: [{ lat: p.lat, lon: p.lon }], description: 'museo de Madrid', extract: `${p.name} es un museo. Tiene una colección importante. Abre casi todos los días.`, length: 60000 - i * 5000, ...(i === 0 ? { thumbnail: { source: 'https://upload.wikimedia.org/prueba.jpg' }, pageimage: 'Prueba.jpg' } : {}) })) } });
+  });
+  await on('https://commons.wikimedia.org/**', (r) => json(r, { query: { pages: [{ imageinfo: [{ extmetadata: { Artist: { value: '<a href="x">Ana Pérez</a>' }, LicenseShortName: { value: 'CC BY-SA 4.0' } } }] }] } }));
+  await on('https://upload.wikimedia.org/**', (r) => r.fulfill({ body: JPG, contentType: 'image/jpeg' }));
 }
 /** Sustituye al puente nativo: mismas funciones y mismo camino para las respuestas HTTP. */
 export async function fakeAndroid(page, o = {}) {

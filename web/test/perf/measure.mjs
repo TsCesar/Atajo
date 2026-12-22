@@ -26,9 +26,11 @@ const INSTRUMENT = () => {
       if (f) C.prototype[k] = function (...a) { m.draws++; m.lastDraw = performance.now(); return f.apply(this, a); };
     }
   }
-  let last = 0, at = 0;
-  const tick = (t) => { if (m.rec && last) { m.frames.push(t - last); m.dpf.push(m.draws - at); } last = t; at = m.draws; requestAnimationFrame(tick); };
-  requestAnimationFrame(tick);
+  // El contador de imágenes solo corre mientras se graba: un bucle de animación propio haría
+  // trabajar al navegador sin parar y ocultaría lo que gasta la app en reposo
+  let last = 0, at = 0, loop = false;
+  const tick = (t) => { if (!m.rec) { loop = false; last = 0; return; } if (last) { m.frames.push(t - last); m.dpf.push(m.draws - at); } last = t; at = m.draws; requestAnimationFrame(tick); };
+  m.start = () => { m.rec = true; if (!loop) { loop = true; requestAnimationFrame(tick); } };
   try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (m.rec) m.long.push(e.duration); }).observe({ type: 'longtask', buffered: false }); } catch {}
   new MutationObserver((_, o) => { if (document.querySelector('.find-box')) { m.ui = performance.now(); o.disconnect(); } }).observe(document, { childList: true, subtree: true });
 };
@@ -92,7 +94,7 @@ async function once(s, b, name) {
   // Gestos: acercar, desplazar y alejar, como haría un usuario
   const [x, y] = d.at;
   await p.mouse.move(x, y);
-  await p.evaluate(() => { __perf.frames = []; __perf.dpf = []; __perf.long = []; __perf.rec = true; });
+  await p.evaluate(() => { __perf.frames = []; __perf.dpf = []; __perf.long = []; __perf.start(); });
   const t0 = Date.now();
   for (let i = 0; i < 4; i++) { await p.mouse.wheel(0, -300); await p.waitForTimeout(260); }
   for (let k = 0; k < 3; k++) {
@@ -117,7 +119,7 @@ async function once(s, b, name) {
   await p.click('text=Cómo llegar', { timeout: 30000 }); await p.waitForSelector('.route-card', { timeout: 30000 });
   await p.click('text=Simular'); await p.waitForSelector('.sign', { timeout: 30000 }); await p.waitForTimeout(3000);
   const NAV = 10;
-  await p.evaluate(() => { __perf.frames = []; __perf.dpf = []; __perf.rec = true; });
+  await p.evaluate(() => { __perf.frames = []; __perf.dpf = []; __perf.start(); });
   const n0 = chromeCpu();
   await p.waitForTimeout(NAV * 1000);
   const navCpu = chromeCpu() - n0, nv = await p.evaluate(() => { __perf.rec = false; return { frames: __perf.frames, dpf: __perf.dpf }; });

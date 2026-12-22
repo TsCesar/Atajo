@@ -38,7 +38,7 @@ async function test(name, sdks, f, o) {
   for (const sdk of SDKS.filter((s) => sdks(s))) {
     const x = await phone(sdk, o), t = Date.now();
     try { await f(x); const s = await x.sys('state'); assert.deepEqual(s.crashes, []); assert.deepEqual(x.errs, []); console.log(`ok   API ${sdk}  ${name}  ${((Date.now() - t) / 1000).toFixed(1)} s`); }
-    catch (e) { fails++; const s = await x.sys('state').catch(() => null); console.log(`MAL  API ${sdk}  ${name}\n   ${e.message.split('\n').slice(0, 8).join('\n   ')}\n   ${(s?.crashes ?? []).join('\n').slice(0, 1500)}\n   ${x.errs.join('\n')}\n   log: ${(s?.log ?? []).slice(-12).join(' ¦ ')}`); }
+    catch (e) { fails++; const s = await x.sys('state').catch(() => null); console.log(`MAL  API ${sdk}  ${name}\n   ${e.message.split('\n').slice(0, 8).join('\n   ')}\n   en ${(e.stack ?? '').split('\n').find((l) => l.includes('native.mjs'))?.trim() ?? '?'}\n   ${(s?.crashes ?? []).join('\n').slice(0, 1500)}\n   ${x.errs.join('\n')}\n   log: ${(s?.log ?? []).slice(-12).join(' ¦ ')}`); }
     await x.close();
   }
 }
@@ -69,9 +69,9 @@ await test('navegar: voz, notificación, pantalla apagada y terminar', all, asyn
   await drive(x, path(A, Z), 7); s = await x.sys('state'); assert.ok(s.log.some((l) => /^DICE \S/.test(l)), 'no ha hablado: ' + s.log.join('|')); assert.ok(!s.log.some((l) => /sin foco/.test(l))); assert.match(s.notification, /\d+ (m|km) {2}.* \| .*Llegada \d\d:\d\d, quedan .* \| \[Terminar\] \| 144px \| /); if (x.sdk >= 36) assert.match(s.notification, /\| \d+ (m|km)$/);
   // pantalla apagada: la página se frena, pero el pulso y el GPS siguen
   await x.sys('stop'); s = await x.sys('state', { clear: 1 }); if (x.sdk >= 26 && x.sdk < 31) assert.ok(s.log.includes('entra en pip')); assert.equal(s.paused, false); assert.match(s.subs, /1000/); const ticks = await p.evaluate(() => new Promise((ok) => { let n = 0; const f = window.__atajo; window.__atajo = (e, d) => { if (e === 'tick') n++; f(e, d); }; setTimeout(() => { window.__atajo = f; ok(n); }, 3200); })); assert.ok(ticks >= 2 && ticks <= 4, `pulsos ${ticks}`);
-  await x.sys('start'); await x.sys('back'); await p.waitForSelector('.modal'); await x.sys('back'); await wait(300); assert.equal(await p.locator('.modal').count(), 0); assert.ok(!(await x.sys('state')).log.includes('a segundo plano'));
+  await x.sys('start'); await x.sys('back'); await p.waitForSelector('.modal'); await x.sys('back'); await p.waitForSelector('.modal', { state: 'detached', timeout: 4000 }); assert.ok(!(await x.sys('state')).log.includes('a segundo plano'));
   if (x.sdk >= 26) { await x.sys('pip', { on: 1 }); await p.waitForFunction(() => document.documentElement.classList.contains('pip'), null, { timeout: 4000 }); await x.sys('pip', { on: 0 }); }
-  await x.sys('end'); await p.waitForSelector('.find-box'); await wait(700); s = await x.sys('state'); assert.equal(s.services, 0); assert.equal(s.wake, false); assert.equal(s.notification, ''); assert.equal(s.ducked, false); assert.equal(s.onLock, false); assert.match(s.subs, /2000/); assert.ok(s.log.includes('pantalla normal'));
+  await x.sys('end'); await p.waitForSelector('.find-box'); await until(x, (s) => s.services === 0, 'el servicio sigue en marcha'); s = await x.sys('state'); assert.equal(s.services, 0); assert.equal(s.wake, false); assert.equal(s.notification, ''); assert.equal(s.ducked, false); assert.equal(s.onLock, false); assert.match(s.subs, /2000/); assert.ok(s.log.includes('pantalla normal'));
   await x.sys('stop'); s = await x.sys('state'); assert.equal(s.subs, '{}'); assert.equal(s.paused, true); assert.equal(s.compass, false); await x.sys('destroy');
 });
 await test('de conducir sin destino a una ruta, sin cortes', (s) => [24, 31, 35].includes(s), async (x) => {
