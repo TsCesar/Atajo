@@ -171,6 +171,7 @@ export function Settings() {
       <h3 class="sec">Privacidad y datos</h3>
       <Row title="Privacidad y datos" sub="Lo aprendido, historial, favoritos, copia de seguridad" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'privacy' })} />
       <Row title="Datos y servicios" sub="Cuántas consultas hace Atajo a cada servicio" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'usage' })} />
+      <Row title="Diagnóstico de ubicación" sub="Por qué el teléfono localiza mal: proveedor, precisión, satélites, permisos" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'gpsdiag' })} />
 
       <h3 class="sec">Servicios opcionales</h3>
       <form class="field col" onSubmit={(e) => { e.preventDefault(); set({ trafficKey: key.current!.value.trim() }); key.current!.blur(); say(key.current!.value.trim() ? 'Tráfico en directo activado' : 'Tráfico en directo desactivado'); }}>

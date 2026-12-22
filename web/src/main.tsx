@@ -31,6 +31,7 @@ import { conn } from './state/net.ts';
 import './state/eta.ts';
 import './offline/regions.ts';
 import './state/smartstops.ts';
+import { GpsDiagnostics } from './ui/diagnostics.tsx';
 
 function Toast() {
   const t = toast.value;
@@ -83,6 +84,7 @@ function App() {
       {s.id === 'itinerary' && <ItineraryPage />}
       {s.id === 'privacy' && <Privacy />}
       {s.id === 'usage' && <UsagePage />}
+      {s.id === 'gpsdiag' && <GpsDiagnostics />}
       {s.id === 'categories' && <AllCategories />}
       {o?.id === 'layers' && <LayersSheet />}
       {o?.id === 'report' && <ReportSheet />}

@@ -107,6 +107,9 @@ async function once(s, b, name) {
   const wall = Date.now() - t0;
   const it = await p.evaluate(() => { __perf.rec = false; return { frames: __perf.frames, dpf: __perf.dpf, long: __perf.long }; });
   const m1 = await metrics(), c2 = chromeCpu();
+  // Memoria viva: tras forzar la recolección de basura (la medida sin forzarla depende de cuándo pase)
+  await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.collectGarbage'); await p.waitForTimeout(300); await cdp.send('HeapProfiler.collectGarbage');
+  const live = (await metrics()).JSHeapUsedSize;
 
   // En reposo: el mapa quieto con la posición puesta no debería gastar casi nada
   await p.waitForTimeout(1000);
@@ -129,7 +132,7 @@ async function once(s, b, name) {
   return {
     ui_ms: Math.round(boot.ui), settled_ms: Math.round(settled), boot_draws: boot.draws,
     boot_requests: startReqs.tiles + startReqs.api, boot_kb: Math.round(startReqs.bytes / 1024),
-    heap_mb: r1(m0.JSHeapUsedSize / 2 ** 20), heap_after_mb: r1(m1.JSHeapUsedSize / 2 ** 20),
+    heap_mb: r1(m0.JSHeapUsedSize / 2 ** 20), heap_after_mb: r1(m1.JSHeapUsedSize / 2 ** 20), heap_live_mb: r1(live / 2 ** 20),
     gesture_s: r1(wall / 1000), frames: it.frames.length, map_frames: busy.length,
     fps: r1((it.frames.length / it.frames.reduce((a, b) => a + b, 0)) * 1000 || 0),
     frame_p50_ms: r1(q(busy, 0.5)), frame_p95_ms: r1(q(busy, 0.95)), frame_max_ms: r1(Math.max(0, ...busy)),

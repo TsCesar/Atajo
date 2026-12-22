@@ -142,6 +142,15 @@ export function announce(m: Maneuver, d: number, then?: Maneuver | null, withLan
   return `En ${sayDist(d)}, ${sentence(m)}${then ? `, y luego ${action(then)}` : ''}.${lane ? ` ${cap(lane)}.` : ''}`;
 }
 
+/**
+ * Sin señal GPS la distancia es una estimación: no se dice «en 80 metros», se dice que está cerca y
+ * que la posición es aproximada.
+ */
+export function announceRough(m: Maneuver, then?: Maneuver | null): string {
+  if (m.type === 'arrive' || m.type === 'waypoint') return `Tu ${m.type === 'arrive' ? 'destino' : 'parada'} está cerca. La posición es aproximada.`;
+  return `Pronto, ${sentence(m)}${then ? `, y luego ${action(then)}` : ''}. La posición es aproximada: atento a las señales.`;
+}
+
 /** Aviso en el momento de maniobrar, lo más corto posible. */
 export function now(m: Maneuver, then?: Maneuver | null): string {
   if (m.type === 'arrive') {

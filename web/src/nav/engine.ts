@@ -197,6 +197,7 @@ export class NavEngine {
   }
 
   private estimated = false;
+  private roughSaid = false;
 
   private after(t: number, estimated: boolean): NavState {
     this.estimated = estimated;
@@ -220,7 +221,8 @@ export class NavEngine {
     }
     const last = this.route.line.coords[this.route.line.coords.length - 1];
     const near = dist(this.raw, last);
-    if (this.started && (s.remaining <= ARRIVE[mode] || (s.remaining < 90 && near < 40 && s.speed < 1.5))) {
+    // Con la posición estimada y un margen grande no se da por llegado: se espera a la señal (o a «Terminar»)
+    if (this.started && !(s.estimated && s.uncertainty > 40) && (s.remaining <= ARRIVE[mode] || (s.remaining < 90 && near < 40 && s.speed < 1.5))) {
       this.status = 'arrived';
       const m = this.route.steps[this.route.steps.length - 1];
       this.o.say?.({ text: sayNow(m), prio: 2, chime: 'arrive' });
@@ -237,7 +239,12 @@ export class NavEngine {
   private speak(s: NavState, t: number) {
     const say = this.o.say;
     if (!say || !this.started) return;
-    const u = this.voice.update(s.nextIndex, s.toNext, s.speed, t);
+    // Sin GPS (túnel): se avisa una vez de que la posición es una estimación
+    if (s.estimated && s.uncertainty > 25 && !this.roughSaid) {
+      this.roughSaid = true;
+      say({ text: 'Sin señal GPS: calculo la posición. Las distancias son aproximadas.', prio: 0 });
+    } else if (!s.estimated) this.roughSaid = false;
+    const u = this.voice.update(s.nextIndex, s.toNext, s.speed, t, s.estimated ? s.uncertainty : 0);
     if (u) say(u);
 
     // Los avisos esperan si hay una maniobra inmediata: primero, no equivocarse de calle

@@ -1,5 +1,5 @@
 import type { Maneuver, Mode, Route } from '../types.ts';
-import { announce, now as sayNow, sayDist, sayName, withArticle } from './phrases.ts';
+import { announce, announceRough, now as sayNow, sayDist, sayName, withArticle } from './phrases.ts';
 
 export interface Utterance {
   text: string;
@@ -19,7 +19,7 @@ export function thresholds(mode: Mode, v: number): { far: number; mid: number; n
   return { far: 0, mid: 300, near, now };
 }
 
-type Level = 'far' | 'mid' | 'near' | 'now';
+type Level = 'far' | 'mid' | 'near' | 'now' | 'rough';
 
 /** Decide qué decir y cuándo. No sabe nada de altavoces: devuelve frases. */
 export class VoiceGuide {
@@ -43,9 +43,11 @@ export class VoiceGuide {
   }
 
   /** `next` es el índice en route.steps de la próxima maniobra; `d` los metros que faltan. */
-  update(next: number, d: number, speed: number, t: number): Utterance | null {
+  update(next: number, d: number, speed: number, t: number, uncertainty = 0): Utterance | null {
     const steps = this.route.steps, m = steps[next];
     if (!m) return null;
+    // Posición estimada con un margen grande: nada de distancias exactas ni de «gira ahora»
+    if (uncertainty > Math.max(25, d * 0.3)) return this.rough(next, d, speed, t, uncertainty);
     const mode = this.route.mode;
     const v = Math.max(speed, mode === 'foot' ? 1.2 : mode === 'bike' ? 3 : 6);
     const th = thresholds(mode, v);
@@ -98,6 +100,18 @@ export class VoiceGuide {
       return emit(announce(m, d), 0);
     }
     return null;
+  }
+
+  private rough(next: number, d: number, speed: number, t: number, u: number): Utterance | null {
+    const m = this.route.steps[next], mode = this.route.mode;
+    const v = Math.max(speed, mode === 'foot' ? 1.2 : mode === 'bike' ? 3 : 6), th = thresholds(mode, v);
+    // Una sola vez por maniobra, cuando podría estar ya cerca teniendo en cuenta el margen
+    if (d - u > th.near || this.has(next, 'rough')) return null;
+    this.mark(next, 'rough', 'far', 'mid');
+    if (d - u <= th.now) this.mark(next, 'near');
+    this.lastAt = t;
+    this.lastD = d;
+    return { text: announceRough(m, this.followUp(next, v)), prio: 1 };
   }
 
   /** Segunda maniobra, si llega tan pronto que no dará tiempo a anunciarla aparte. */

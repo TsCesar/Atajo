@@ -40,7 +40,8 @@ export type Screen =
   | { id: 'itinerary' }
   | { id: 'privacy' }
   | { id: 'usage' }
-  | { id: 'categories' };
+  | { id: 'categories' }
+  | { id: 'gpsdiag' };
 export type Sheet = { id: 'layers' } | { id: 'report' } | { id: 'hazard'; h: Hazard } | { id: 'camera'; c: Camera } | { id: 'steps' } | { id: 'navmenu' };
 
 export const stack = signal<Screen[]>([{ id: 'explore' }]);

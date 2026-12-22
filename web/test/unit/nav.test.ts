@@ -87,6 +87,27 @@ test('en un túnel sin GPS la posición sigue avanzando', () => {
   assert.equal(x.arrived, 1);
 });
 
+test('sin GPS mucho rato: avisa una vez y no da distancias exactas con la posición estimada', () => {
+  const r = route(), log: [string, boolean][] = [];
+  let out = false, t = T0;
+  const e = new NavEngine(r, { say: (u) => u.text && log.push([u.text, out]) });
+  const sim = new Simulator(r);
+  // Se pierde la señal 250 m antes de un giro y no vuelve hasta 150 m después
+  const turn = r.steps.find((m) => m.type === 'turn' && m.d > 1500)!;
+  for (let i = 0; i < 3000; i++) {
+    const f = sim.step(1, t, 0);
+    if (!f) break;
+    out = sim.d > turn.d - 250 && sim.d < turn.d + 150;
+    const s = out ? e.tick(t) : e.update(f);
+    t += 1000;
+    if (s.status === 'arrived') break;
+  }
+  const during = log.filter(([, o]) => o).map(([x]) => x);
+  assert.equal(during.filter((x) => /^Sin señal GPS/.test(x)).length, 1, during.join(' | '));
+  assert.ok(!during.some((x) => /^En \d|metros, /.test(x)), 'distancia exacta sin GPS: ' + during.join(' | '));
+  assert.ok(during.some((x) => /^Pronto, .*La posición es aproximada/.test(x)), during.join(' | '));
+});
+
 test('radares: se avisa el de la ruta, no el de una calle que cruza ni el del sentido contrario', () => {
   const r = route();
   const at = (d: number, side = 0) => offset(r.line.at(d).p, r.line.at(d).brg + 90, side);

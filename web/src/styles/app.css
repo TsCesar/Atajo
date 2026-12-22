@@ -473,3 +473,12 @@ button.stop-pin { pointer-events: auto; }
 .search-field:focus-within { box-shadow: 0 0 0 2px var(--road); }
 .bar { position: relative; }
 .offline-route { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--panel); color: var(--warn); font-size: calc(12px * var(--ts, 1)); font-weight: 700; box-shadow: var(--shade); white-space: nowrap; }
+/* --- diagnóstico de ubicación --- */
+.diag { margin: 6px 12px; padding: 4px 14px; border-radius: 16px; background: var(--panel-2); }
+.diag div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.diag div:last-child { border-bottom: 0; }
+.diag dt { color: var(--ink-2); flex: 0 0 42%; }
+.diag dd { margin: 0; text-align: right; font-weight: 600; }
+.tips { margin: 0 12px; padding-left: 22px; line-height: 1.45; }
+.tips li { margin: 4px 0; }
+.dl-acts.pad { padding: 4px 12px; }

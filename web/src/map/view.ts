@@ -35,6 +35,9 @@ export type Follow = 'none' | 'center' | 'heading' | 'nav' | 'overview';
 const PRIORITY: Partial<Record<HazardKind, number>> = { closed: 1, accident: 2, radar: 3, tramo: 3, police: 3, jam: 4, stopped: 4, object: 5, weather: 5, animal: 5, lane: 7, works: 8, event: 8, other: 9 };
 
 /** El mapa y todo lo que se dibuja encima. Es la única parte de la app que habla con MapLibre. */
+/** Teselas en memoria con los perfiles Rendimiento y Ahorro; con los demás, las que MapLibre calcula según la pantalla. */
+const LITE_TILE_CACHE = 60;
+
 class MapView {
   map!: GlMap;
   private opts: StyleOptions = { dark: false, satellite: false, spain: true, relief: false, buildings3d: true, driving: false };
@@ -76,6 +79,8 @@ class MapView {
       // Más allá de 2,4 la nitidez extra no se aprecia y el coste se dispara (ver quality.ts)
       pixelRatio: this.q.pixelRatio,
       maxTileCacheZoomLevels: 4,
+      // Perfiles ligeros (teléfonos y tablets con poca memoria): menos teselas guardadas en memoria
+      maxTileCacheSize: this.q.lite ? LITE_TILE_CACHE : null,
       localIdeographFontFamily: 'sans-serif',
     } as ConstructorParameters<typeof GlMap>[0]));
     installImages(map, () => this.opts.dark);
@@ -105,6 +110,8 @@ class MapView {
     this.q = q;
     if (!this.map) return;
     if (q.pixelRatio !== old.pixelRatio) this.map.setPixelRatio(q.pixelRatio);
+    // Interno de MapLibre (la opción del constructor no tiene método público para cambiarla después)
+    if (q.lite !== old.lite && '_maxTileCacheSize' in this.map) (this.map as any)._maxTileCacheSize = q.lite ? LITE_TILE_CACHE : null;
     // Interno de MapLibre: si un día cambia, simplemente no tiene efecto
     if ('_fadeDuration' in this.map) (this.map as any)._fadeDuration = q.fade;
     this.wake();
