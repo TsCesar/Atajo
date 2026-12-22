@@ -1,3 +1,4 @@
+import { gfx, mapSlow } from './graphics.ts';
 import { batch, computed, effect, signal } from '@preact/signals';
 import { fetchRoutes } from '../api/routing.ts';
 import { withTraffic } from '../api/live.ts';
@@ -432,7 +433,8 @@ export function loadAround() {
 export function startMap(el: HTMLElement) {
   const last = JSON.parse(localStorage.getItem('camara') ?? 'null') as { center: LngLat; zoom: number } | null;
   const s = settings.value;
-  view.init(el, { dark: dark.value, satellite: s.satellite, relief: s.relief, buildings3d: s.buildings3d, trafficKey: s.trafficKey || undefined }, last ?? { center: [-3.7038, 40.2], zoom: 5.4 }, {
+  const q = gfx.value;
+  view.init(el, { dark: dark.value, satellite: s.satellite, relief: s.relief && q.extras, buildings3d: s.buildings3d && q.extras, lite: q.lite, trafficKey: s.trafficKey || undefined }, last ?? { center: [-3.7038, 40.2], zoom: 5.4 }, {
     poi: (p) => openPlace({ id: `poi:${p.name}:${p.at.join()}`, name: p.name, kind: TILE_KIND[p.cls] ?? 'Lugar', icon: TILE_ICON[p.cls] ?? 'marker', at: p.at }, { fly: false }),
     hold: (at) => !session.value && openPoint(at),
     tap: () => {
@@ -453,7 +455,8 @@ export function startMap(el: HTMLElement) {
     },
     route: (i) => choose(i),
     moved: () => {},
-  });
+  }, q);
+  view.onSlow = (slow) => (mapSlow.value = slow);
   view.cursor('dot');
   view.map.on('moveend', () => {
     if (view.follow === 'nav') return;
@@ -468,8 +471,10 @@ export function startMap(el: HTMLElement) {
   view.map.on('style.load', () => paintTraffic(true));
   view.map.once('load', loadAround);
   effect(() => {
-    const t = settings.value;
-    view.set({ dark: dark.value, satellite: t.satellite, relief: t.relief, buildings3d: t.buildings3d, trafficKey: t.trafficKey || undefined });
+    const t = settings.value, q = gfx.value;
+    // El perfil gráfico manda sobre los adornos: en Rendimiento y Ahorro no hay 3D ni relieve
+    view.setQuality(q);
+    view.set({ dark: dark.value, satellite: t.satellite, relief: t.relief && q.extras, buildings3d: t.buildings3d && q.extras, lite: q.lite, trafficKey: t.trafficKey || undefined });
   });
   effect(() => {
     void [incidentList.value, radarList.value, cameraList.value, reports.value, settings.value];

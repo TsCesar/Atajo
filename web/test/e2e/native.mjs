@@ -115,6 +115,16 @@ await test('red, ficheros, batería y enlaces atajo://', (s) => [24, 35].include
   await p.evaluate(() => AtajoNative.openFile()); await wait(200); await x.sys('doc', {}); assert.deepEqual((await eventsN(x, 'opened', 2)).at(-1), null, 'cancelar abre nada');
   await x.sys('intent', { data: 'atajo://navigate?lat=40.4235&lng=-3.6907&mode=car' }); await wait(300); assert.ok((await events(x, 'link')).includes('atajo://navigate?lat=40.4235&lng=-3.6907&mode=car'));
 });
+await test('batería y temperatura para los gráficos automáticos', (s) => [24, 28, 29, 35].includes(s), async (x) => {
+  await x.sys('power', { save: 0, level: 80, charging: 1, thermal: 0 }); await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box');
+  const info = await p.evaluate(() => JSON.parse(AtajoNative.info()));
+  // isCharging existe desde Android 6 y el estado térmico desde Android 10: antes se informa como desconocido
+  assert.deepEqual(info.power, { save: false, level: 80, charging: true, thermal: x.sdk >= 29 ? 0 : -1 });
+  await x.sys('power', { save: 1, level: 14, charging: 0, thermal: 2 }); await x.sys('stop'); await x.sys('start');
+  let ev = [];
+  for (let i = 0; i < 40 && !ev.some((e) => e.save); i++) { await wait(150); ev = await events(x, 'power'); }
+  assert.deepEqual(ev.at(-1), { save: true, level: 14, charging: false, thermal: x.sdk >= 29 ? 2 : -1 });
+});
 await test('simular sin permiso de ubicación no rompe nada', (s) => s >= 34 || s === 24, async (x) => {
   await x.open(); const p = x.p; await x.sys('intent', { data: `geo:${Z[1]},${Z[0]}` }); await p.waitForSelector('text=Cómo llegar'); await p.click('text=Cómo llegar'); await p.waitForSelector('text=Todavía no sé dónde estás'); await wait(3500); assert.equal((await x.sys('state')).services, 0);
 });

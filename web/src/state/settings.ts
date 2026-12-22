@@ -1,6 +1,7 @@
 import { effect, signal, type Signal } from '@preact/signals';
 import type { FuelType, Mode, Place } from '../types.ts';
 import type { Avoid } from '../api/routing.ts';
+import type { GraphicsSetting } from '../map/quality.ts';
 
 export interface Settings {
   theme: 'auto' | 'light' | 'dark';
@@ -12,6 +13,8 @@ export interface Settings {
   satellite: boolean;
   relief: boolean;
   buildings3d: boolean;
+  /** perfil gráfico: automático por defecto (ver map/quality.ts) */
+  graphics: GraphicsSetting;
   showIncidents: boolean;
   showRadars: boolean;
   showCameras: boolean;
@@ -32,7 +35,7 @@ export interface Settings {
 const DEFAULTS: Settings = {
   theme: 'auto', voice: 'all', voiceName: '', voiceRate: 1, mode: 'car',
   avoid: { tolls: false, motorways: false, ferries: false, unpaved: true },
-  satellite: false, relief: false, buildings3d: true, showIncidents: true, showRadars: true, showCameras: false,
+  satellite: false, relief: false, buildings3d: true, graphics: 'auto', showIncidents: true, showRadars: true, showCameras: false,
   alertRadars: true, alertIncidents: true, tolerance: 5, fuel: 'g95', consumption: 6.5, cursor: 'arrow', rememberParking: true, trafficKey: '', server: '',
 };
 

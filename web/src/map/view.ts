@@ -7,6 +7,7 @@ import { installProtocols } from '../offline/tiles.ts';
 import { installImages, pinSvg } from './images.ts';
 import { buildStyle, type StyleOptions } from './style.ts';
 import { fmtDur } from '../nav/phrases.ts';
+import { qualityFor, Smoothness, type Quality } from './quality.ts';
 
 type FC = { type: 'FeatureCollection'; features: any[] };
 const fc = (features: any[] = []): FC => ({ type: 'FeatureCollection', features });
@@ -49,8 +50,14 @@ class MapView {
   private route: Route | null = null;
   private chunk = -1;
   private ready = false;
+  /** Calidad gráfica en uso (ver quality.ts). */
+  private q: Quality = qualityFor('equilibrado', window.devicePixelRatio || 1);
+  /** Fluidez medida del mapa; avisa si va a tirones de verdad. */
+  onSlow: (slow: boolean) => void = () => {};
+  private smooth = new Smoothness((s) => this.onSlow(s));
 
-  init(el: HTMLElement, opts: Partial<StyleOptions>, at: { center: LngLat; zoom: number }, h: MapHandlers) {
+  init(el: HTMLElement, opts: Partial<StyleOptions>, at: { center: LngLat; zoom: number }, h: MapHandlers, q?: Quality) {
+    if (q) this.q = q;
     setWorkerUrl(URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' })));
     installProtocols();
     this.opts = { ...this.opts, ...opts };
@@ -64,10 +71,10 @@ class MapView {
       minZoom: 2,
       maxZoom: 20,
       attributionControl: false,
-      fadeDuration: 120,
+      fadeDuration: this.q.fade,
       dragRotate: { around: 'pointer' },
-      // A partir de aquí la nitidez extra no se aprecia y el coste se dispara
-      pixelRatio: Math.min(window.devicePixelRatio || 1, 2.4),
+      // Más allá de 2,4 la nitidez extra no se aprecia y el coste se dispara (ver quality.ts)
+      pixelRatio: this.q.pixelRatio,
       maxTileCacheZoomLevels: 4,
       localIdeographFontFamily: 'sans-serif',
     } as ConstructorParameters<typeof GlMap>[0]));
@@ -86,7 +93,25 @@ class MapView {
     this.puckEl.innerHTML = '<i class="puck-cone"></i><i class="puck-dot"></i><svg class="puck-arrow" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" class="pa-disc"/><path d="M32 10 49 49.5c.9 2.1-1.2 4.2-3.2 3.3L32 46.6l-13.8 6.2c-2 .9-4.1-1.2-3.2-3.3Z" class="pa-arrow"/></svg><svg class="puck-car" viewBox="0 0 64 64"><ellipse cx="32" cy="33" rx="17" ry="28" class="pc-shadow"/><path d="M20 14c0-6 5-9.5 12-9.5S44 8 44 14v34c0 6-4 9.5-12 9.5S20 54 20 48Z" class="pc-body"/><path d="M22.5 21.5C25 18.6 39 18.6 41.5 21.5L40 28H24Z M24 44.5h16l1.2 5c-2.6 2-15.8 2-18.4 0Z" class="pc-glass"/><path d="M24.2 30.5h15.6v11.6H24.2Z" class="pc-roof"/><path d="M21.6 9.8c1-2 3-3 5.2-3.3M42.4 9.8c-1-2-3-3-5.2-3.3" class="pc-light"/></svg>';
     this.puck = new Marker({ element: this.puckEl, pitchAlignment: 'map', rotationAlignment: 'map', subpixelPositioning: true });
     this.gestures();
-    requestAnimationFrame(this.frame);
+    // Fluidez real: intervalos entre imágenes mientras el mapa se dibuja seguido
+    map.on('render', () => this.smooth.frame(performance.now()));
+    document.addEventListener('visibilitychange', () => !document.hidden && this.wake());
+    this.wake();
+  }
+
+  /** Cambia la calidad gráfica sin recargar el mapa (el estilo lo cambia set()). */
+  setQuality(q: Quality) {
+    const old = this.q;
+    this.q = q;
+    if (!this.map) return;
+    if (q.pixelRatio !== old.pixelRatio) this.map.setPixelRatio(q.pixelRatio);
+    // Interno de MapLibre: si un día cambia, simplemente no tiene efecto
+    if ('_fadeDuration' in this.map) (this.map as any)._fadeDuration = q.fade;
+    this.wake();
+  }
+
+  get quality() {
+    return this.q;
   }
 
   private style(): StyleSpecification {
@@ -309,6 +334,7 @@ class MapView {
     this.follow = f;
     this.settled = 0;
     this.onFollow(f);
+    this.wake();
   }
 
   // Estado suavizado: el GPS habla una vez por segundo, la pantalla se dibuja sesenta
@@ -342,6 +368,7 @@ class MapView {
     }
     this.nav = { s, t: performance.now(), route };
     this.turnArrow(s);
+    this.wake();
   }
 
   fix(f: Fix) {
@@ -352,10 +379,12 @@ class MapView {
     }
     if (!this.nav) this.put('area', f.acc > 25 && f.acc < 3000 ? [circle([f.lng, f.lat], f.acc)] : []);
     else if (this.data.area?.features.length) this.put('area', []);
+    this.wake();
   }
 
   heading(d: number | null) {
     this.headingDeg = d;
+    this.wake();
   }
 
   /** Posición vieja o aproximada: el punto se ve distinto para no confundirla con una medida buena. */
@@ -368,17 +397,32 @@ class MapView {
     this.puckEl.dataset.kind = kind;
   }
 
-  private frame = (now: number) => {
+  /**
+   * El bucle de animación solo corre mientras algo se mueve: navegando, mientras el punto alcanza
+   * una posición nueva o mientras la cámara se asienta. Quieto, no gasta nada (en la 1.0 dibujaba
+   * sin parar). Cualquier novedad (posición, brújula, ruta, seguimiento) lo despierta.
+   */
+  private loop = false;
+  private still = 0;
+  wake = () => {
+    this.still = 0;
+    if (this.loop || document.hidden || !this.map) return;
+    this.loop = true;
+    this.lastFrame = performance.now();
     requestAnimationFrame(this.frame);
+  };
+
+  private frame = (now: number) => {
+    if (document.hidden || !this.me) return void (this.loop = false);
     const dt = Math.min(0.25, (now - this.lastFrame) / 1000);
     // En móviles justos se dibuja un fotograma de cada dos: mejor 30 estables que 45 a tirones
     this.slow = this.slow * 0.95 + (dt > 0.024 ? 1 : 0) * 0.05;
-    if (this.slow > 0.6 && dt < 0.028) return;
-    // Y en pantallas de 120 Hz basta con 60: la diferencia no se ve y la batería sí
-    if (dt < 0.0105) return;
+    // Tope de imágenes por segundo del perfil (60 en pantallas de 120 Hz: la diferencia no se ve y la batería sí)
+    if ((this.slow > 0.6 && dt < 0.028) || dt < 1 / this.q.maxFps - 0.006) return void requestAnimationFrame(this.frame);
     this.lastFrame = now;
-    if (document.hidden || !this.me) return;
     const n = this.nav, k = (r: number) => 1 - Math.exp(-dt * r);
+    const was = this.pos, wasBrg = this.brg;
+    let moved = false;
 
     if (n && n.s.status !== 'off') {
       const v = n.s.speed * this.rate;
@@ -399,7 +443,11 @@ class MapView {
       if (b !== null) this.brg += angDiff(this.brg, b) * k(6);
       this.puckEl.classList.toggle('aimed', b !== null);
     }
-    this.puck.setLngLat(this.pos).setRotation(this.brg);
+    // Menos de 5 cm o de una décima de grado no se ve: no se toca nada
+    if (!was || dist(was, this.pos!) > 0.05 || Math.abs(angDiff(wasBrg, this.brg)) > 0.1) {
+      this.puck.setLngLat(this.pos!).setRotation(this.brg);
+      moved = true;
+    }
 
     if (this.follow === 'nav') {
       const v = (n?.s.speed ?? this.me.f.speed ?? 0) * 3.6, mode = n?.route.mode ?? 'car';
@@ -407,25 +455,37 @@ class MapView {
       if (n?.s.next && n.s.status === 'going' && mode !== 'foot' && n.s.toNext < 280) z = Math.max(z, 16.9 + (1 - n.s.toNext / 280) * 0.5);
       const pitch = mode === 'foot' ? 38 : mode === 'bike' ? 48 : 57;
       this.settled = Math.min(1, this.settled + dt * 1.4);
-      const snap = this.settled < 1 ? 3.2 : 0.9;
+      const snap = this.settled < 1 ? 3.2 : 0.9, before = { ...this.cam };
       this.cam.zoom += (z - this.cam.zoom) * k(snap);
       this.cam.pitch += (pitch - this.cam.pitch) * k(snap);
       this.cam.brg += angDiff(this.cam.brg, this.brg) * k(this.settled < 1 ? 5 : 2.4);
-      const H = this.map.getContainer().clientHeight, i = this.insets;
-      // El coche va en el tercio inferior: interesa lo que viene, no lo que queda atrás
-      const free = H - i.top - i.bottom;
-      this.map.jumpTo({ center: this.pos, zoom: this.cam.zoom, bearing: this.cam.brg, pitch: this.cam.pitch, padding: { top: i.top + free * 0.46, bottom: i.bottom, left: i.left, right: i.right } });
+      const camMoved = Math.abs(this.cam.zoom - before.zoom) > 0.0005 || Math.abs(this.cam.pitch - before.pitch) > 0.05 || Math.abs(angDiff(before.brg, this.cam.brg)) > 0.05;
+      if (moved || camMoved || this.settled < 1) {
+        const H = this.map.getContainer().clientHeight, i = this.insets;
+        // El coche va en el tercio inferior: interesa lo que viene, no lo que queda atrás
+        const free = H - i.top - i.bottom;
+        this.map.jumpTo({ center: this.pos!, zoom: this.cam.zoom, bearing: this.cam.brg, pitch: this.cam.pitch, padding: { top: i.top + free * 0.46, bottom: i.bottom, left: i.left, right: i.right } });
+        moved = true;
+      }
     } else if (this.follow === 'center' || this.follow === 'heading') {
       this.settled = Math.min(1, this.settled + dt * 1.6);
       const c = this.map.getCenter(), e = this.settled < 1 ? k(6) : k(5);
       const goalB = this.follow === 'heading' ? this.brg : 0;
       this.cam.brg = this.map.getBearing() + angDiff(this.map.getBearing(), goalB) * e;
       const z0 = this.map.getZoom(), z = this.settled < 1 && z0 < 15 ? z0 + (16 - z0) * e : z0;
-      const far = dist([c.lng, c.lat], this.pos) > 60000;
-      if (far) this.map.jumpTo({ center: this.pos, zoom: 15.5, padding: this.pad() });
-      else if (this.settled < 1 || dist([c.lng, c.lat], this.pos) > 0.4 || Math.abs(angDiff(this.map.getBearing(), goalB)) > 0.3)
-        this.map.jumpTo({ center: [c.lng + (this.pos[0] - c.lng) * e, c.lat + (this.pos[1] - c.lat) * e], zoom: z, bearing: this.cam.brg, pitch: this.map.getPitch() * (1 - e), padding: this.pad() });
+      const far = dist([c.lng, c.lat], this.pos!) > 60000;
+      if (far) {
+        this.map.jumpTo({ center: this.pos!, zoom: 15.5, padding: this.pad() });
+        moved = true;
+      } else if (this.settled < 1 || dist([c.lng, c.lat], this.pos!) > 0.4 || Math.abs(angDiff(this.map.getBearing(), goalB)) > 0.3) {
+        this.map.jumpTo({ center: [c.lng + (this.pos![0] - c.lng) * e, c.lat + (this.pos![1] - c.lat) * e], zoom: z, bearing: this.cam.brg, pitch: this.map.getPitch() * (1 - e), padding: this.pad() });
+        moved = true;
+      }
     }
+    // Unas pocas imágenes sin cambios y se duerme hasta la próxima novedad
+    this.still = moved ? 0 : this.still + 1;
+    if (this.still > 3) return void (this.loop = false);
+    requestAnimationFrame(this.frame);
   };
 
   /** Entra en el seguimiento de navegación partiendo de donde esté la cámara, sin saltos. */

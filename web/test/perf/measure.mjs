@@ -33,6 +33,23 @@ const INSTRUMENT = () => {
   new MutationObserver((_, o) => { if (document.querySelector('.find-box')) { m.ui = performance.now(); o.disconnect(); } }).observe(document, { childList: true, subtree: true });
 };
 
+/**
+ * CPU de todos los procesos de Chrome (navegador, GPU por software y página), en segundos. El hilo
+ * principal de la página no basta: con SwiftShader el dibujo del mapa ocurre en el proceso de GPU.
+ */
+function chromeCpu() {
+  let t = 0;
+  for (const d of fs.readdirSync('/proc')) {
+    if (!/^\d+$/.test(d)) continue;
+    try {
+      if (!/chrom/i.test(fs.readlinkSync(`/proc/${d}/exe`))) continue;
+      const st = fs.readFileSync(`/proc/${d}/stat`, 'utf8'), f = st.slice(st.lastIndexOf(')') + 2).split(' ');
+      t += (+f[11] + +f[12]) / 100;
+    } catch { /* el proceso ya terminó */ }
+  }
+  return t;
+}
+
 const q = (a, p) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 const r1 = (x) => Math.round(x * 10) / 10;
 
@@ -64,9 +81,11 @@ async function once(s, b, name) {
   const metrics = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
   await p.addInitScript(INSTRUMENT);
   await fakeAndroid(p, { at: [-3.7038, 40.4168], store: { ajustes: { theme: 'light', ...(profile ? { graphics: profile } : {}) }, camara: { center: [-3.7038, 40.4168], zoom: 15.2 } } });
+  const c0 = chromeCpu();
   await p.goto(s.url);
   await p.waitForSelector('.find-box', { timeout: 60000 });
   const settled = await settle(p);
+  const c1 = chromeCpu();
   const m0 = await metrics(), boot = await p.evaluate(() => ({ ui: __perf.ui, draws: __perf.draws }));
   const startReqs = { ...reqs };
 
@@ -85,8 +104,25 @@ async function once(s, b, name) {
   await settle(p, 1200);
   const wall = Date.now() - t0;
   const it = await p.evaluate(() => { __perf.rec = false; return { frames: __perf.frames, dpf: __perf.dpf, long: __perf.long }; });
-  const m1 = await metrics();
+  const m1 = await metrics(), c2 = chromeCpu();
+
+  // En reposo: el mapa quieto con la posición puesta no debería gastar casi nada
+  await p.waitForTimeout(1000);
+  const IDLE = 8, i0 = chromeCpu(), d0 = await p.evaluate(() => __perf.draws);
+  await p.waitForTimeout(IDLE * 1000);
+  const idleCpu = chromeCpu() - i0, idleDraws = (await p.evaluate(() => __perf.draws)) - d0;
+
+  // Navegación simulada: la cámara sigue al coche sin parar, lo más parecido a conducir
+  await p.evaluate((u) => window.__atajo('link', u), 'geo:40.4235,-3.6907');
+  await p.click('text=Cómo llegar', { timeout: 30000 }); await p.waitForSelector('.route-card', { timeout: 30000 });
+  await p.click('text=Simular'); await p.waitForSelector('.sign', { timeout: 30000 }); await p.waitForTimeout(3000);
+  const NAV = 10;
+  await p.evaluate(() => { __perf.frames = []; __perf.dpf = []; __perf.rec = true; });
+  const n0 = chromeCpu();
+  await p.waitForTimeout(NAV * 1000);
+  const navCpu = chromeCpu() - n0, nv = await p.evaluate(() => { __perf.rec = false; return { frames: __perf.frames, dpf: __perf.dpf }; });
   await c.close();
+  const navMap = nv.frames.filter((_, i) => nv.dpf[i] > 0);
   const busy = it.frames.filter((_, i) => it.dpf[i] > 0);
   return {
     ui_ms: Math.round(boot.ui), settled_ms: Math.round(settled), boot_draws: boot.draws,
@@ -98,6 +134,9 @@ async function once(s, b, name) {
     slow_frames_pct: r1((busy.filter((f) => f > 50).length / Math.max(1, busy.length)) * 100),
     long_tasks: it.long.length, long_ms: Math.round(it.long.reduce((a, b) => a + b, 0)),
     cpu_busy_s: r1(m1.TaskDuration - m0.TaskDuration), draws_per_frame: Math.round(q(it.dpf.filter((x) => x > 0), 0.5)),
+    boot_cpu_s: r1(c1 - c0), gesture_cpu_s: r1(c2 - c1),
+    idle_cpu_pct: r1((idleCpu / IDLE) * 100), idle_map_draws: idleDraws,
+    nav_map_fps: r1(navMap.length / NAV), nav_cpu_pct: r1((navCpu / NAV) * 100), nav_frame_p95_ms: r1(q(navMap, 0.95)),
   };
 }
 

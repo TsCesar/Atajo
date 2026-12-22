@@ -10,6 +10,7 @@ import { parseCoords, reverse, search } from './api/search.ts';
 import type { Place } from './types.ts';
 import { request } from './api/http.ts';
 import { batteryFree, compass, locStatus, precise, requestLocation, useCompass } from './state/location.ts';
+import { power } from './state/graphics.ts';
 import { addStop, arrived, free, prompt, session, stop } from './state/nav.ts';
 import { loadReports } from './state/reports.ts';
 import { saved, settings } from './state/settings.ts';
@@ -161,6 +162,7 @@ if (gl !== 'ok') {
       if (i.granted) locStatus.value = 'searching'; // la parte nativa empieza a enviar posiciones con ready()
       if (i.fine === false) precise.value = false;
       if (i.battery === false) batteryFree.value = false;
+      if (i.power) power.value = i.power;
       if (settings.value.voiceName || settings.value.voiceRate !== 1) host.setVoice(settings.value.voiceName, settings.value.voiceRate);
     } catch (e) {
       console.error(e);

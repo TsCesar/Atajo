@@ -14,6 +14,8 @@ import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.speech.RecognizerIntent;
@@ -70,6 +72,7 @@ public class MainActivity extends Activity {
     private Voice voice;
     private Http http;
     private NetWatch net;
+    private PowerWatch power;
     /** Texto pendiente de guardar en el fichero que el usuario está eligiendo. */
     private String saving;
     private boolean pageReady;
@@ -117,6 +120,7 @@ public class MainActivity extends Activity {
         voice = new Voice(this);
         net = new NetWatch(this);
         net.start();
+        power = new PowerWatch(this, new Handler(Looper.getMainLooper()));
         listenInsets();
         if (!createWeb()) return;
         if (state == null) link(getIntent()); // al restaurar la app no se repite el enlace
@@ -331,6 +335,7 @@ public class MainActivity extends Activity {
         o.put("fine", locator.fine());
         o.put("battery", locator.batteryFree());
         o.put("net", new JSONObject(net.state()));
+        o.put("power", new JSONObject(power.state()));
         o.put("insets", insets.length() > 0 ? insets : JSONObject.NULL);
         return o.toString();
     }
@@ -414,6 +419,7 @@ public class MainActivity extends Activity {
         if (web != null) web.onResume();
         locator.resume();
         if (pageReady) locator.report(); // puede volver de encender la ubicación en los ajustes
+        power.start();
         locator.compass(compassWanted);
     }
 
@@ -428,6 +434,7 @@ public class MainActivity extends Activity {
         super.onStop();
         started = false;
         locator.compass(false);
+        power.stop();
         // En ruta se sigue escuchando el GPS y hablando aunque la pantalla esté apagada
         if (navigating) return;
         locator.pause();

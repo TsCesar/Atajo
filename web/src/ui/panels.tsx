@@ -8,6 +8,8 @@ import { deleteRegion, fetchTiles, regions, saveRegion, tilesIn, type Region } f
 import { back, me, push, say, sheet } from '../state/app.ts';
 import { removeReport } from '../state/reports.ts';
 import { set, settings } from '../state/settings.ts';
+import { gfx, graphics } from '../state/graphics.ts';
+import { PROFILES } from '../map/quality.ts';
 import { say as speak, voices } from '../state/speaker.ts';
 import { incidentsAt } from '../state/traffic.ts';
 import type { Camera, Hazard } from '../types.ts';
@@ -23,8 +25,8 @@ export function LayersSheet() {
       <Toggle on={s.showIncidents} label="Incidencias de tráfico" sub={incidentsAt.value ? `DGT y Trànsit, leídas a las ${new Date(incidentsAt.value).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : 'Accidentes, obras y cortes'} onChange={(v) => set({ showIncidents: v })} />
       <Toggle on={s.showRadars} label="Radares" sub="Fijos y de tramo" onChange={(v) => set({ showRadars: v })} />
       <Toggle on={s.showCameras} label="Cámaras de tráfico" sub="Toca una para ver la carretera en directo" onChange={(v) => set({ showCameras: v })} />
-      <Toggle on={s.buildings3d} label="Edificios en 3D" onChange={(v) => set({ buildings3d: v })} />
-      <Toggle on={s.relief} label="Relieve" onChange={(v) => set({ relief: v })} />
+      <Toggle on={s.buildings3d} label="Edificios en 3D" sub={gfx.value.extras ? undefined : `Pausado por el perfil ${profileName(graphics.value.profile)}`} onChange={(v) => set({ buildings3d: v })} />
+      <Toggle on={s.relief} label="Relieve" sub={gfx.value.extras ? undefined : `Pausado por el perfil ${profileName(graphics.value.profile)}`} onChange={(v) => set({ relief: v })} />
     </Modal>
   );
 }
@@ -76,6 +78,27 @@ const Page = ({ title, children }: { title: string; children: preact.ComponentCh
   </div>
 );
 
+const profileName = (id: string) => PROFILES.find((p) => p.id === id)?.name ?? id;
+
+/** Perfil gráfico: cada opción dice qué hace; en automático, cuál ha elegido y por qué. */
+function Graphics() {
+  const cur = settings.value.graphics, d = graphics.value;
+  return (
+    <div class="radios" role="radiogroup" aria-label="Gráficos del mapa">
+      <span class="radios-title">Gráficos del mapa</span>
+      {PROFILES.map((p) => (
+        <button type="button" key={p.id} role="radio" aria-checked={cur === p.id} class={`row radio ${cur === p.id ? 'on' : ''}`} onClick={() => set({ graphics: p.id })}>
+          <span class="row-main">
+            <span class="row-title">{p.name}</span>
+            <span class="row-sub">{p.id === 'auto' && cur === 'auto' ? `Ahora: ${profileName(d.profile)}. ${d.why}` : p.about}</span>
+          </span>
+          <span class="radio-dot" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function Settings() {
   const s = settings.value;
   const list = useSignal(voices());
@@ -125,6 +148,7 @@ export function Settings() {
 
       <h3 class="sec">Aspecto</h3>
       <Choice label="Tema" value={s.theme} options={[{ v: 'auto', label: 'Automático', n: 'clock' }, { v: 'light', label: 'Día', n: 'sun' }, { v: 'dark', label: 'Noche', n: 'moon' }]} onChange={(v) => set({ theme: v as 'auto' })} />
+      <Graphics />
 
       <h3 class="sec">Servicios opcionales</h3>
       <form class="field col" onSubmit={(e) => { e.preventDefault(); set({ trafficKey: key.current!.value.trim() }); key.current!.blur(); say(key.current!.value.trim() ? 'Tráfico en directo activado' : 'Tráfico en directo desactivado'); }}>

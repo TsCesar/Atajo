@@ -9,6 +9,8 @@ export interface StyleOptions {
   buildings3d: boolean;
   /** en marcha se quitan comercios y números de portal: menos ruido */
   driving: boolean;
+  /** perfiles Rendimiento y Ahorro: sin números de portal, menos iconos y caminos, edificios desde más cerca */
+  lite?: boolean;
   trafficKey?: string;
 }
 
@@ -116,17 +118,17 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
       { id: 'water', type: 'fill', ...vt, 'source-layer': 'water', filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: { 'fill-color': c.water } },
       { id: 'waterway', type: 'line', ...vt, 'source-layer': 'waterway', minzoom: 8, filter: ['!=', ['get', 'brunnel'], 'tunnel'], layout: { 'line-cap': 'round' }, paint: { 'line-color': c.water, 'line-width': z(8, byClass({ river: 0.8 }, 0), 12, byClass({ river: 2.2, canal: 1.4 }, 0.6), 16, byClass({ river: 8, canal: 6 }, 2.4), 20, byClass({ river: 40, canal: 30 }, 12)) } },
       { id: 'aeroway', type: 'line', ...vt, 'source-layer': 'aeroway', minzoom: 11, filter: cls('runway', 'taxiway'), paint: { 'line-color': c.aero, 'line-width': z(11, byClass({ runway: 3 }, 0.6), 14, byClass({ runway: 14 }, 3), 17, byClass({ runway: 90 }, 22)) } },
-      { id: 'building', type: 'fill', ...vt, 'source-layer': 'building', minzoom: 14, ...(o.buildings3d ? { maxzoom: 15.2 } : {}), paint: { 'fill-color': c.building, 'fill-outline-color': c.buildingLine, 'fill-opacity': lin(14, 0, 14.6, 1) } },
+      { id: 'building', type: 'fill', ...vt, 'source-layer': 'building', minzoom: o.lite ? 15 : 14, ...(o.buildings3d ? { maxzoom: 15.2 } : {}), paint: { 'fill-color': c.building, 'fill-outline-color': c.buildingLine, 'fill-opacity': lin(14, 0, 14.6, 1) } },
     );
   }
 
   layers.push(
     ...road('tunnel', brunnel('tunnel'), true),
     { id: 'pedestrian', type: 'fill', ...vt, 'source-layer': 'transportation', minzoom: 14, filter: ['all', ['==', ['geometry-type'], 'Polygon'], cls('path')] as unknown as FilterSpecification, paint: { 'fill-color': c.pedestrian, 'fill-opacity': sat ? 0 : 1 } },
-    { id: 'path', type: 'line', ...vt, 'source-layer': 'transportation', minzoom: 14.5, filter: ['all', ['==', ['geometry-type'], 'LineString'], cls('path', 'track')] as unknown as FilterSpecification, layout: { 'line-cap': 'round' }, paint: { 'line-color': c.path, 'line-width': z(14.5, 0.7, 17, 2, 20, 7), 'line-dasharray': [2, 1.6], 'line-opacity': lin(14.5, 0, 15.3, o.driving ? 0.35 : 0.85) } },
+    { id: 'path', type: 'line', ...vt, 'source-layer': 'transportation', minzoom: o.lite ? 15.5 : 14.5, filter: ['all', ['==', ['geometry-type'], 'LineString'], cls('path', 'track')] as unknown as FilterSpecification, layout: { 'line-cap': 'round' }, paint: { 'line-color': c.path, 'line-width': z(14.5, 0.7, 17, 2, 20, 7), 'line-dasharray': [2, 1.6], 'line-opacity': lin(14.5, 0, 15.3, o.driving ? 0.35 : 0.85) } },
     ...road('road', ground),
     { id: 'rail', type: 'line', ...vt, 'source-layer': 'transportation', minzoom: 10, filter: ['all', cls('rail', 'transit'), ['!', ['has', 'service']], ['!=', ['get', 'brunnel'], 'tunnel']] as unknown as FilterSpecification, paint: { 'line-color': byClass({ transit: c.transit }, c.rail), 'line-width': z(10, 0.6, 14, byClass({ transit: 0.8 }, 1.4), 17, byClass({ transit: 1.6 }, 3)), 'line-opacity': sat ? 0.5 : (['interpolate', ['linear'], ['zoom'], 14, byClass({ transit: 0 }, 1), 15, byClass({ transit: 0.55 }, 1)] as unknown as Ex) } },
-    { id: 'rail-ties', type: 'line', ...vt, 'source-layer': 'transportation', minzoom: 14, filter: ['all', cls('rail'), ['!', ['has', 'service']], ['!=', ['get', 'brunnel'], 'tunnel']] as unknown as FilterSpecification, paint: { 'line-color': c.rail, 'line-width': z(14, 3, 17, 8), 'line-dasharray': [0.18, 1.6], 'line-opacity': sat ? 0.4 : 1 } },
+    { id: 'rail-ties', type: 'line', ...vt, 'source-layer': 'transportation', minzoom: o.lite ? 16 : 14, filter: ['all', cls('rail'), ['!', ['has', 'service']], ['!=', ['get', 'brunnel'], 'tunnel']] as unknown as FilterSpecification, paint: { 'line-color': c.rail, 'line-width': z(14, 3, 17, 8), 'line-dasharray': [0.18, 1.6], 'line-opacity': sat ? 0.4 : 1 } },
     ...road('bridge', brunnel('bridge')),
     { id: 'ferry', type: 'line', ...vt, 'source-layer': 'transportation', minzoom: 7, filter: cls('ferry'), paint: { 'line-color': c.waterText, 'line-width': 1.1, 'line-dasharray': [4, 3], 'line-opacity': 0.6 } },
     { id: 'border', type: 'line', ...vt, 'source-layer': 'boundary', filter: ['all', ['<=', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]] as unknown as FilterSpecification, layout: { 'line-join': 'round' }, paint: { 'line-color': c.border, 'line-width': z(4, ['case', ['==', ['get', 'admin_level'], 2], 1, 0.3] as unknown as Ex, 10, ['case', ['==', ['get', 'admin_level'], 2], 2.4, 1] as unknown as Ex), 'line-dasharray': [3, 1.6], 'line-opacity': ['case', ['==', ['get', 'admin_level'], 2], 0.8, 0.45] as unknown as Ex } },
@@ -151,12 +153,14 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
   const label = { 'text-color': text, 'text-halo-color': halo, 'text-halo-width': sat ? 1.4 : 1.5, 'text-halo-blur': 0.3 };
   layers.push(
     { id: 'oneway', type: 'symbol', ...vt, 'source-layer': 'transportation', minzoom: 16, filter: ['all', cls('primary', 'secondary', 'tertiary', 'minor', 'service', 'trunk'), ['match', ['get', 'oneway'], [1, -1], true, false], ['!=', ['get', 'brunnel'], 'tunnel']] as unknown as FilterSpecification, layout: { 'symbol-placement': 'line', 'symbol-spacing': 170, 'icon-image': 'oneway', 'icon-rotate': ['case', ['==', ['get', 'oneway'], -1], 180, 0] as unknown as Ex, 'icon-rotation-alignment': 'map', 'icon-size': z(16, 0.55, 19, 1), 'icon-padding': 2 }, paint: { 'icon-opacity': 0.9 } },
-    { id: 'house', type: 'symbol', ...vt, 'source-layer': 'housenumber', minzoom: 17.2, layout: { 'text-field': ['get', 'housenumber'], 'text-font': MED, 'text-size': 11, 'text-padding': 3, visibility: o.driving ? 'none' : 'visible' }, paint: { 'text-color': sat ? '#fff' : c.house, 'text-halo-color': halo, 'text-halo-width': 1 } },
+    { id: 'house', type: 'symbol', ...vt, 'source-layer': 'housenumber', minzoom: 17.2, layout: { 'text-field': ['get', 'housenumber'], 'text-font': MED, 'text-size': 11, 'text-padding': 3, visibility: o.driving || o.lite ? 'none' : 'visible' }, paint: { 'text-color': sat ? '#fff' : c.house, 'text-halo-color': halo, 'text-halo-width': 1 } },
     {
       id: 'poi', type: 'symbol', ...vt, 'source-layer': 'poi', minzoom: 12,
       filter: o.driving
         ? (['all', ['has', 'name'], cls('fuel', 'hospital', 'railway', 'airport', 'parking', 'stadium'), ['<', ['get', 'rank'], 60]] as unknown as FilterSpecification)
-        : (['all', ['has', 'name'], ['!=', ['get', 'class'], 'entrance'], ['step', ['zoom'], ['<', ['get', 'rank'], 14], 14, ['<', ['get', 'rank'], 26], 15, ['<', ['get', 'rank'], 46], 16, ['<', ['get', 'rank'], 80], 17, true]] as unknown as FilterSpecification),
+        : o.lite
+          ? (['all', ['has', 'name'], ['!=', ['get', 'class'], 'entrance'], ['step', ['zoom'], false, 14, ['<', ['get', 'rank'], 14], 15, ['<', ['get', 'rank'], 26], 16, ['<', ['get', 'rank'], 46], 17, ['<', ['get', 'rank'], 80]]] as unknown as FilterSpecification)
+          : (['all', ['has', 'name'], ['!=', ['get', 'class'], 'entrance'], ['step', ['zoom'], ['<', ['get', 'rank'], 14], 14, ['<', ['get', 'rank'], 26], 15, ['<', ['get', 'rank'], 46], 16, ['<', ['get', 'rank'], 80], 17, true]] as unknown as FilterSpecification),
       layout: {
         'icon-image': ['concat', 'poi-', ['get', 'class']] as unknown as Ex, 'icon-size': lin(13, 0.82, 17, 1), 'symbol-sort-key': ['get', 'rank'],
         'text-field': NAME, 'text-font': MED, 'text-size': lin(14, 11, 18, 13), 'text-variable-anchor': ['left', 'right', 'top'], 'text-radial-offset': 1.05, 'text-justify': 'auto', 'text-max-width': 8, 'text-line-height': 1.1, 'text-optional': true, 'text-padding': 4, 'icon-padding': 3,

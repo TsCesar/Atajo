@@ -7,8 +7,8 @@ const only = process.argv[2] ? new RegExp(process.argv[2]) : /./;
 const s = await serve(process.env.ATAJO_DIST ?? process.cwd() + '/dist'), b = await browser();
 let fails = 0;
 async function open(o = {}) {
-  const c = await b.newContext({ viewport: { width: o.w ?? 393, height: o.h ?? 830 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
-  await world(c, o.world); if (o.route) await c.route(...o.route); const p = await c.newPage(); p.errs = [];
+  const c = await b.newContext({ viewport: { width: o.w ?? 393, height: o.h ?? 830 }, deviceScaleFactor: o.dpr ?? 1, hasTouch: true, isMobile: true, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
+  await world(c, o.world); if (o.route) await c.route(...o.route); const p = await c.newPage(); p.errs = []; if (o.init) await p.addInitScript(o.init);
   await fakeAndroid(p, { at: [-3.7038, 40.4168], store: { ajustes: { theme: 'light' } }, ...o });
   p.on('pageerror', (e) => { p.errs.push(e.message); console.log('   ERROR', e.stack.slice(0, 600)); });
   await p.goto(s.url); await p.waitForSelector('.find-box'); await p.waitForTimeout(600); return p;
@@ -182,6 +182,33 @@ for (const [name, w, h, ins] of [['móvil, tres botones', 393, 830, { top: 30, r
     assert.deepEqual(where, []); return p;
   });
 }
+/** Cuenta las llamadas a requestAnimationFrame: un mapa quieto no debería pedir imágenes. */
+const COUNT_RAF = () => { const r = window.requestAnimationFrame.bind(window); window.__raf = 0; window.requestAnimationFrame = (f) => { window.__raf++; return r(f); }; };
+await test('el mapa quieto no gasta: sin bucle de animación con la posición puesta', async () => {
+  const p = await open({ init: COUNT_RAF }); await p.waitForTimeout(3000);
+  const a = await p.evaluate(() => window.__raf); await p.waitForTimeout(2000); const n = (await p.evaluate(() => window.__raf)) - a;
+  assert.ok(n < 12, `${n} imágenes pedidas en 2 s con el mapa quieto`);
+  // Y en cuanto llega una posición nueva, el punto se mueve suave y vuelve a dormirse
+  await p.evaluate(() => window.__atajo('loc', { lat: 40.4172, lng: -3.7032, acc: 6, speed: 0, brg: -1, t: Date.now() }));
+  await p.waitForTimeout(300); const moving = await p.evaluate(() => window.__raf);
+  assert.ok(moving - a - n > 5, 'con una posición nueva vuelve a animar');
+  await p.waitForTimeout(3000); const b0 = await p.evaluate(() => window.__raf); await p.waitForTimeout(1500);
+  assert.ok((await p.evaluate(() => window.__raf)) - b0 < 10, 'y luego se duerme otra vez'); return p;
+});
+await test('perfiles gráficos: ahorro baja la resolución, quita el 3D y se explica en ajustes', async () => {
+  // Un teléfono de gama media: 8 núcleos y 8 GB (la máquina de pruebas tiene 2 núcleos y el automático lo notaría)
+  const p = await open({ dpr: 3, init: () => { Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 }); Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 }); }, store: { ajustes: { theme: 'light' }, camara: { center: [-3.7038, 40.4168], zoom: 16.4 } } });
+  const ratio = () => p.evaluate(() => { const c = document.querySelector('.maplibregl-canvas'); return c.width / c.clientWidth; });
+  assert.ok(Math.abs((await ratio()) - 2) < 0.05, `equilibrado usa 2: ${await ratio()}`);
+  await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head'); await p.click('text=Ahorro de batería'); await p.click('[aria-label=Volver]');
+  await p.waitForTimeout(800); assert.ok(Math.abs((await ratio()) - 1.5) < 0.05, `ahorro usa 1,5: ${await ratio()}`);
+  await p.click('[aria-label="Capas del mapa"]'); await p.waitForSelector('text=Pausado por el perfil Ahorro de batería');
+  // En automático, con el ahorro de batería de Android, elige Ahorro y dice por qué
+  await p.click('[aria-label=Cerrar]'); await p.evaluate(() => window.__atajo('power', { save: true, level: 60, charging: false, thermal: 0 }));
+  await p.click('[aria-label=Ajustes]'); await p.click('text=Automático >> nth=1'); await p.waitForSelector('text=Ahora: Ahorro de batería. El teléfono está en modo ahorro de batería');
+  await p.evaluate(() => window.__atajo('power', { save: false, level: 60, charging: false, thermal: 0 })); await p.waitForSelector('text=Ahora: Equilibrado');
+  return p;
+});
 await test('descargar una zona y borrarla', async () => {
   const p = await open(); await p.evaluate(() => document.querySelector('.sheet-body .row:last-of-type')?.click()); await p.waitForSelector('#zona', { timeout: 4000 }); await p.fill('#zona', 'Centro'); await p.click('button:has-text("Descargar")'); await p.waitForSelector('text=Zonas guardadas', { timeout: 20000 }); await p.click('[aria-label="Borrar Centro"]'); await p.waitForTimeout(500); assert.equal(await p.locator('text=Zonas guardadas').count(), 0); return p;
 });
