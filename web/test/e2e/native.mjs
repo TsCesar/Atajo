@@ -1,0 +1,108 @@
+// La parte nativa de verdad (las clases Java del APK) sobre un Android simulado, unida a la web en Chrome.
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { spawn } from 'node:child_process';
+import { browser } from '../harness/serve.mjs';
+import { g, world } from './world.mjs';
+import { route } from '../data/router.mjs';
+import { ANDROID, SIM } from '../paths.mjs';
+const K = SIM, APP = ANDROID;
+const only = process.argv[3] ? new RegExp(process.argv[3]) : /./, SDKS = (process.argv[2] ?? '24,26,29,30,31,33,35,36').split(',').map(Number);
+const b = await browser(); let fails = 0, port = 18100;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function phone(sdk, o = {}) {
+  const pc = await b.newContext(); await world(pc); const pp = await pc.newPage();
+  const seen = [];
+  const proxy = http.createServer(async (q, r) => {
+    if (q.url === '/') return r.writeHead(200, { 'content-type': 'text/html' }).end('<link rel=icon href=data:,>');
+    const [, host, ...rest] = q.url.split('/'), url = `https://${host}/${rest.join('/')}`; let body = ''; for await (const c of q) body += c; seen.push({ url, ua: q.headers['user-agent'], method: q.method, body });
+    const x = await pp.evaluate(async ([url, method, body]) => { try { const r = await fetch(url, { method, body: body || undefined, headers: body ? { 'content-type': 'application/x-www-form-urlencoded' } : {} }), a = new Uint8Array(await r.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode(...a.subarray(i, i + 8192)); return { s: r.status, b: btoa(s), t: r.headers.get('content-type') }; } catch { return null; } }, [url, q.method, body]);
+    if (!x) return r.destroy(); r.writeHead(x.s, { 'content-type': x.t ?? 'application/octet-stream' }); r.end(Buffer.from(x.b, 'base64'));
+  });
+  await new Promise((ok) => proxy.listen(0, '127.0.0.1', ok)); await pp.goto(`http://127.0.0.1:${proxy.address().port}/`);
+  const P = ++port, jar = sdk <= 24 ? 24 : sdk >= 36 ? 36 : 35;
+  const env = { ...process.env }; delete env.JAVA_TOOL_OPTIONS; delete env._JAVA_OPTIONS;
+  const j = spawn('java', [`-Dsdk=${sdk}`, `-Dassets=${APP}/app/src/main/assets`, `-Dstrings=${APP}/app/src/main/res/values/strings.xml`, ...(o.props ?? []), '-cp', `${K}/fakesout:${K}/harnessout:${APP}/build/classes:${K}/mock${jar}.jar`, 'Harness', P, proxy.address().port], { env });
+  const err = []; j.stderr.on('data', (d) => err.push(String(d))); await new Promise((ok, no) => { j.stdout.on('data', (d) => /listo/.test(d) && ok()); j.on('exit', () => no(new Error('java: ' + err.join('')))); });
+  const sys = async (cmd, p = {}) => { const r = await fetch(`http://127.0.0.1:${P}/__sys/${cmd}?${new URLSearchParams(p)}`); const t = await r.text(); if (!r.ok) throw new Error(`${cmd}: ${t}`); return JSON.parse(t); };
+  const c = await b.newContext({ viewport: { width: 393, height: 830 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'es-ES', timezoneId: 'Europe/Madrid' }); await world(c);
+  await c.addInitScript(() => {
+    window.AtajoNative = new Proxy({}, { get: (_, n) => (typeof n !== 'string' ? undefined : (...a) => { const x = new XMLHttpRequest(); x.open('POST', '/__call/' + n, false); x.send(JSON.stringify(a.map((v) => (v === undefined ? '__undefined__' : v)))); if (x.status !== 200) throw new Error(`${n}: ${x.responseText}`); return JSON.parse(x.responseText) ?? undefined; }) });
+    (async () => { for (;;) { try { const l = await (await fetch('/__js')).json(); for (const s of l) { const m = /^window\.__atajo&&__atajo\('(\w+)',([\s\S]*)\)$/.exec(s); if (!m) throw new Error('JS inesperado: ' + s); window.__atajo?.(m[1], JSON.parse(m[2])); } } catch { await new Promise((r) => setTimeout(r, 200)); } } })();
+  });
+  const p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.stack.slice(0, 500)));
+  return { sdk, sys, p, seen, errs, err, open: async (q) => { await sys('launch', q); await p.goto(`http://127.0.0.1:${P}/index.html`); }, async close() { j.removeAllListeners('exit'); j.kill(); proxy.close(); await c.close(); await pc.close(); } };
+}
+async function test(name, sdks, f, o) {
+  if (!only.test(name)) return;
+  for (const sdk of SDKS.filter((s) => sdks(s))) {
+    const x = await phone(sdk, o), t = Date.now();
+    try { await f(x); const s = await x.sys('state'); assert.deepEqual(s.crashes, []); assert.deepEqual(x.errs, []); console.log(`ok   API ${sdk}  ${name}  ${((Date.now() - t) / 1000).toFixed(1)} s`); }
+    catch (e) { fails++; const s = await x.sys('state').catch(() => null); console.log(`MAL  API ${sdk}  ${name}\n   ${e.message.split('\n').slice(0, 8).join('\n   ')}\n   ${(s?.crashes ?? []).join('\n').slice(0, 1500)}\n   ${x.errs.join('\n')}\n   log: ${(s?.log ?? []).slice(-12).join(' ¦ ')}`); }
+    await x.close();
+  }
+}
+const decode = (s) => { const o = []; let i = 0, a = 0, b = 0; const n = () => { let r = 0, h = 0, c; do { c = s.charCodeAt(i++) - 63; r |= (c & 31) << h; h += 5; } while (c >= 32); return r & 1 ? ~(r >> 1) : r >> 1; }; while (i < s.length) { a += n(); b += n(); o.push([b / 1e6, a / 1e6]); } return o; };
+const path = (a, z) => route(g, { locations: [{ lon: a[0], lat: a[1] }, { lon: z[0], lat: z[1] }], costing: 'auto' }).routes[0].legs[0].steps.flatMap((x) => decode(x.geometry));
+const A = [-3.7038, 40.4168], Z = [-3.6907, 40.4235], FINE = 'android.permission.ACCESS_FINE_LOCATION,android.permission.ACCESS_COARSE_LOCATION';
+const RAD = Math.PI / 180, D = (a, b) => Math.hypot((b[0] - a[0]) * Math.cos(a[1] * RAD), b[1] - a[1]) * 111195, B = (a, b) => (Math.atan2((b[0] - a[0]) * Math.cos(a[1] * RAD), b[1] - a[1]) / RAD + 360) % 360;
+async function drive(x, pts, n, v = 11) { let left = n, carry = 0; for (let i = 1; i < pts.length && left > 0; i++) { const d = D(pts[i - 1], pts[i]); for (let s = v - carry; s <= d && left > 0; s += v) { const k = s / d; await x.sys('loc', { lat: pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k, lng: pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, v, b: B(pts[i - 1], pts[i]) }); await wait(1000); left--; carry = -(d - s); } carry = carry < 0 ? -carry : (carry + d) % v; } }
+const all = () => true;
+const until = async (x, f, what) => { for (let i = 0; i < 40; i++) { const s = await x.sys('state'); if (f(s)) return s; await wait(100); } assert.fail('no llega: ' + what); };
+
+await test('primer arranque, permiso y posición', all, async (x) => {
+  await x.open(); const p = x.p; await p.waitForSelector('text=Activa la ubicación para guiarte');
+  assert.equal(await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--sat').trim()), '30px');
+  await p.click('text=Permitir ubicación'); await wait(200); let s = await x.sys('state'); assert.match(s.requested, /^1:.*FINE_LOCATION,.*COARSE/);
+  await x.sys('answer', { ok: 1 }); s = await x.sys('loc', { lat: A[1], lng: A[0] }); assert.match(s.subs, x.sdk >= 31 ? /fused=2000/ : /gps=2000/); await p.waitForSelector('.card-loc', { state: 'detached', timeout: 4000 }); await p.waitForSelector('.puck', { state: 'visible' });
+  await x.sys('sensor'); s = await x.sys('gps', { on: 0 }); await p.waitForSelector('text=La ubicación del móvil está apagada'); await p.click('text=Encender'); await wait(200); s = await x.sys('state'); assert.ok(s.log.some((l) => /abre android.settings.LOCATION_SOURCE_SETTINGS/.test(l)), s.log.join('|')); await x.sys('gps', { on: 1 }); await x.sys('loc', { lat: A[1], lng: A[0] }); await p.waitForSelector('.card-loc', { state: 'detached', timeout: 4000 });
+  await x.sys('back'); await until(x, (s) => s.log.includes('a segundo plano'), 'salir con atrás');
+  for (const q of x.seen) if (!/tiles/.test(q.url)) assert.match(q.ua, /^Atajo\/1\.0/);
+});
+await test('denegar el permiso dos veces lleva a los ajustes de la app', (s) => s === 35, async (x) => {
+  await x.open(); await x.p.click('text=Permitir ubicación'); await wait(150); await x.sys('answer', { ok: 0 }); await x.p.waitForSelector('.card-loc'); await x.p.click('text=Permitir ubicación'); await wait(200); const s = await x.sys('state'); assert.equal(s.requested, ''); assert.ok(s.log.some((l) => /APPLICATION_DETAILS_SETTINGS package:app.atajo/.test(l)), s.log.join('|'));
+});
+await test('navegar: voz, notificación, pantalla apagada y terminar', all, async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box'); await x.sys('loc', { lat: A[1], lng: A[0], v: 0 }); await x.sys('intent', { data: `geo:${Z[1]},${Z[0]}` }); await p.waitForSelector('text=Cómo llegar'); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card'); await wait(1200); await x.sys('state', { clear: 1 }); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await wait(500);
+  let s = await x.sys('state'); assert.equal(s.wake, true); assert.equal(s.services, 1); assert.match(s.subs, x.sdk >= 31 ? /fused=1000/ : /gps=1000/); if (x.sdk >= 27) assert.equal(s.onLock, true); if (x.sdk >= 33) { assert.match(s.requested, /POST_NOTIFICATIONS/); await x.sys('answer', { ok: 1 }); }
+  assert.ok(s.log.includes(`servicio en primer plano tipo ${x.sdk >= 29 ? 8 : 0}`), s.log.join('|')); if (x.sdk >= 31) assert.ok(s.log.includes('pip true'));
+  await drive(x, path(A, Z), 7); s = await x.sys('state'); assert.ok(s.log.some((l) => /^DICE \S/.test(l)), 'no ha hablado: ' + s.log.join('|')); assert.ok(!s.log.some((l) => /sin foco/.test(l))); assert.match(s.notification, /\d+ (m|km) {2}.* \| .*Llegada \d\d:\d\d, quedan .* \| \[Terminar\] \| 144px \| /); if (x.sdk >= 36) assert.match(s.notification, /\| \d+ (m|km)$/);
+  // pantalla apagada: la página se frena, pero el pulso y el GPS siguen
+  await x.sys('stop'); s = await x.sys('state', { clear: 1 }); if (x.sdk >= 26 && x.sdk < 31) assert.ok(s.log.includes('entra en pip')); assert.equal(s.paused, false); assert.match(s.subs, /1000/); const ticks = await p.evaluate(() => new Promise((ok) => { let n = 0; const f = window.__atajo; window.__atajo = (e, d) => { if (e === 'tick') n++; f(e, d); }; setTimeout(() => { window.__atajo = f; ok(n); }, 3200); })); assert.ok(ticks >= 2 && ticks <= 4, `pulsos ${ticks}`);
+  await x.sys('start'); await x.sys('back'); await p.waitForSelector('.modal'); await x.sys('back'); await wait(300); assert.equal(await p.locator('.modal').count(), 0); assert.ok(!(await x.sys('state')).log.includes('a segundo plano'));
+  if (x.sdk >= 26) { await x.sys('pip', { on: 1 }); await p.waitForFunction(() => document.documentElement.classList.contains('pip'), null, { timeout: 4000 }); await x.sys('pip', { on: 0 }); }
+  await x.sys('end'); await p.waitForSelector('.find-box'); await wait(700); s = await x.sys('state'); assert.equal(s.services, 0); assert.equal(s.wake, false); assert.equal(s.notification, ''); assert.equal(s.ducked, false); assert.equal(s.onLock, false); assert.match(s.subs, /2000/); assert.ok(s.log.includes('pantalla normal'));
+  await x.sys('stop'); s = await x.sys('state'); assert.equal(s.subs, '{}'); assert.equal(s.paused, true); assert.equal(s.compass, false); await x.sys('destroy');
+});
+await test('de conducir sin destino a una ruta, sin cortes', (s) => [24, 31, 35].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box'); await x.sys('loc', { lat: A[1], lng: A[0], v: 0 }); await p.evaluate(() => document.querySelectorAll('.quick .pill')[2].click()); await p.waitForSelector('.bar-eta.free'); await until(x, (s) => s.services === 1 && s.wake && /Modo conducción/.test(s.notification), 'servicio en modo libre');
+  await x.sys('intent', { data: `geo:${Z[1]},${Z[0]}` }); await wait(600); if (await p.locator('.bar-eta.free').count()) await x.sys('end'); await p.waitForSelector('text=Cómo llegar', { timeout: 6000 }).catch(() => {}); if (!(await p.locator('text=Cómo llegar').count())) { await x.sys('intent', { data: `geo:${Z[1]},${Z[0]}` }); await p.waitForSelector('text=Cómo llegar'); }
+  await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card'); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); const s = await until(x, (s) => s.services === 1 && s.wake && /\d+ (m|km)/.test(s.notification), 'servicio en ruta'); assert.match(s.subs, /1000/);
+});
+await test('solo ubicación aproximada: avisa y pide la precisa', (s) => [31, 35].includes(s), async (x) => {
+  await x.sys('grant', { p: 'android.permission.ACCESS_COARSE_LOCATION' }); await x.open(); const p = x.p; await p.waitForSelector('.find-box'); await x.sys('loc', { lat: A[1], lng: A[0], acc: 1800 }); await x.sys('intent', { data: `geo:${Z[1]},${Z[0]}` }); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card'); await p.click('text=Iniciar'); await p.click('text=Usar la precisa'); const s = await until(x, (s) => /FINE_LOCATION/.test(s.requested), 'diálogo de ubicación precisa'); assert.equal(s.services, 1);
+});
+await test('WebView anticuado o ausente: lo explica en pantalla', (s) => [24, 35].includes(s), async (x) => { await x.sys('launch'); await until(x, (s) => s.log.includes('texto en pantalla'), 'explicación'); await x.sys('stop'); await x.sys('start'); await x.sys('back'); await x.sys('destroy'); }, { props: ['-Dchrome=83'] });
+await test('sin WebView: lo explica en pantalla', (s) => s === 35, async (x) => { await x.sys('launch'); await until(x, (s) => s.log.includes('texto en pantalla'), 'explicación'); await x.sys('stop'); await x.sys('start'); await x.sys('back'); await x.sys('destroy'); }, { props: ['-Dnowebview=1'] });
+await test('simular sin permiso de ubicación no rompe nada', (s) => s >= 34 || s === 24, async (x) => {
+  await x.open(); const p = x.p; await x.sys('intent', { data: `geo:${Z[1]},${Z[0]}` }); await p.waitForSelector('text=Cómo llegar'); await p.click('text=Cómo llegar'); await p.waitForSelector('text=Todavía no sé dónde estás'); await wait(3500); assert.equal((await x.sys('state')).services, 0);
+});
+await test('arranque desde un acceso directo y desde un enlace compartido', (s) => [24, 30, 35].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open({ data: 'atajo:gasolineras', action: 'android.intent.action.VIEW' }); await x.p.waitForSelector('.row .price', { timeout: 15000 });
+  await x.sys('intent', { action: 'android.intent.action.SEND', text: 'Quedamos aquí: https://maps.google.com/maps?q=40.4235%2C-3.6907 "ojo" \\ y\nlínea' }); await x.p.waitForSelector('.place h1');
+});
+await test('cierre del proceso web: se recarga y ofrece seguir', (s) => s >= 26 && s !== 29, async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box'); await x.sys('loc', { lat: A[1], lng: A[0], v: 0 }); await x.sys('intent', { data: `geo:${Z[1]},${Z[0]}` }); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card'); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await wait(500);
+  await x.sys('kill'); await p.reload(); await p.waitForSelector('text=Ibas hacia'); const s = await x.sys('state'); assert.equal(s.services, 0); assert.equal(s.wake, false); assert.equal(s.log.filter((l) => /^carga/.test(l)).length, 2);
+});
+await test('voces, dictado, teclado y llamadas', (s) => [24, 29, 35].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await x.sys('loc', { lat: A[1], lng: A[0] }); await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head'); await wait(400); const v = await p.evaluate(() => JSON.parse(AtajoNative.voices())); assert.deepEqual(v.map((z) => [z.id, z.region, z.net]), [['es-es-a', 'ES', false], ['es-es-net', 'ES', true], ['spa-b', 'ES', false], ['es-us-x', 'US', false]]);
+  await p.selectOption('select >> nth=0', 'spa-b').catch(async () => { for (const s of await p.locator('select').all()) if ((await s.innerText()).includes('Voz 1')) await s.selectOption('spa-b'); }); await wait(600); let s = await x.sys('state', { clear: 1 }); assert.ok(s.log.includes('voz spa-b'), s.log.join('|')); assert.ok(s.log.some((l) => /^DICE En 300 metros/.test(l)));
+  await x.sys('mode', { m: 2 }); await p.evaluate(() => AtajoNative.speak('Durante una llamada', false, 'alert')); await wait(300); s = await x.sys('state', { clear: 1 }); assert.ok(!s.log.some((l) => /DICE|suena/.test(l)), s.log.join('|')); await x.sys('mode', { m: 0 });
+  await p.evaluate(() => { AtajoNative.speak('uno', false, ''); AtajoNative.speak('', false, 'speed'); AtajoNative.speak('dos', false, 'alert'); }); await wait(2600); s = await x.sys('state', { clear: 1 }); assert.deepEqual(s.log.filter((l) => /DICE|suena/.test(l)), ['DICE uno', 'suena 2', 'suena 1', 'DICE dos']); assert.equal(s.ducked, false);
+  await p.evaluate(() => { AtajoNative.speak('larga '.repeat(20), false, ''); AtajoNative.speak('urgente', true, ''); }); await wait(500); s = await x.sys('state', { clear: 1 }); assert.equal(s.log.filter((l) => /DICE/.test(l)).at(-1), 'DICE urgente');
+  await x.sys('back'); await p.click('.find-box'); await p.click('[aria-label="Buscar por voz"]'); await wait(150); assert.ok((await x.sys('state')).log.some((l) => /RECOGNIZE_SPEECH/.test(l))); await x.sys('speech', { text: 'calle de "pelayo"' }); await wait(500); assert.equal(await p.inputValue('input[type=search]'), 'calle de "pelayo"');
+  s = await x.sys('insets', { t: 83, b: 50, ime: 800 }); assert.ok(s.log.includes('relleno 800'), s.log.join('|'));
+});
+await test('sin motor de voz sigue funcionando', (s) => s === 35, async (x) => { await x.open(); await x.p.waitForSelector('.find-box'); await wait(300); await x.p.evaluate(() => AtajoNative.speak('hola', false, 'alert')); await wait(1300); const s = await x.sys('state'); assert.ok(s.log.includes('suena 1')); assert.equal(s.ducked, false); }, { props: ['-Dnotts=1'] });
+await b.close(); console.log(fails ? `${fails} fallos` : 'todo bien'); process.exit(fails ? 1 : 0);

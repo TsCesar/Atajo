@@ -1,0 +1,2 @@
+package android.location;
+public class LocationRequest { public static final int QUALITY_HIGH_ACCURACY = 100; long ms; public static class Builder { LocationRequest r = new LocationRequest(); public Builder(long ms) { if (android.os.Build.VERSION.SDK_INT < 31) throw new NoSuchMethodError(); r.ms = ms; } public Builder setQuality(int q) { return this; } public Builder setMinUpdateIntervalMillis(long m) { return this; } public LocationRequest build() { return r; } } }

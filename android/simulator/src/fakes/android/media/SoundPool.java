@@ -1,0 +1,3 @@
+package android.media;
+import android.os.Sys;
+public class SoundPool { int n; boolean gone; public int load(android.content.Context c, int id, int p) { return ++n; } public final int play(int id, float l, float r, int p, int loop, float rate) { if (gone) Sys.crash(new IllegalStateException("SoundPool liberado")); Sys.log("suena " + id); return 1; } public final void release() { gone = true; } public static class Builder { public Builder setMaxStreams(int n) { return this; } public Builder setAudioAttributes(AudioAttributes a) { if (a == null) throw new IllegalArgumentException(); return this; } public SoundPool build() { return new SoundPool(); } } }

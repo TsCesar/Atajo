@@ -1,0 +1,134 @@
+// Recorridos completos con comprobaciones, sobre la app ya compilada.
+import assert from 'node:assert/strict';
+import { browser, serve } from '../harness/serve.mjs';
+import { calls, fakeAndroid, g, world } from './world.mjs';
+import { route } from '../data/router.mjs';
+const only = process.argv[2] ? new RegExp(process.argv[2]) : /./;
+const s = await serve(process.cwd() + '/dist'), b = await browser();
+let fails = 0;
+async function open(o = {}) {
+  const c = await b.newContext({ viewport: { width: o.w ?? 393, height: o.h ?? 830 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
+  await world(c, o.world); if (o.route) await c.route(...o.route); const p = await c.newPage(); p.errs = [];
+  await fakeAndroid(p, { at: [-3.7038, 40.4168], store: { ajustes: { theme: 'light' } }, ...o });
+  p.on('pageerror', (e) => { p.errs.push(e.message); console.log('   ERROR', e.stack.slice(0, 600)); });
+  await p.goto(s.url); await p.waitForSelector('.find-box'); await p.waitForTimeout(600); return p;
+}
+async function test(name, f) {
+  if (!only.test(name)) return;
+  const t = Date.now(); let p;
+  try { p = await f(); assert.deepEqual(p?.errs ?? [], []); console.log('ok  ', name, ((Date.now() - t) / 1000).toFixed(1) + ' s'); }
+  catch (e) { fails++; console.log('MAL ', name, '\n     ', e.message.split('\n').slice(0, 6).join('\n      ')); }
+  for (const c of b.contexts()) await c.close();
+}
+const link = (p, u) => p.evaluate((u) => window.__atajo('link', u), u);
+const plan = async (p, to) => { await link(p, `geo:${to[1]},${to[0]}`); await p.waitForSelector('text=Cómo llegar'); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card'); await p.waitForTimeout(700); };
+const log = (p) => p.evaluate(() => window.__log);
+/** Conduce de verdad: posiciones GPS una a una a lo largo de una línea. */
+async function drive(p, pts, { v = 12, every = 90, until } = {}) {
+  const RAD = Math.PI / 180, D = (a, b) => Math.hypot((b[0] - a[0]) * Math.cos(a[1] * RAD), b[1] - a[1]) * 111195, B = (a, b) => (Math.atan2((b[0] - a[0]) * Math.cos(a[1] * RAD), b[1] - a[1]) / RAD + 360) % 360;
+  let t = await p.evaluate(() => Date.now());
+  for (let i = 1; i < pts.length; i++) {
+    const n = Math.max(1, Math.round(D(pts[i - 1], pts[i]) / v));
+    for (let k = 1; k <= n; k++) {
+      const q = [pts[i - 1][0] + ((pts[i][0] - pts[i - 1][0]) * k) / n, pts[i - 1][1] + ((pts[i][1] - pts[i - 1][1]) * k) / n];
+      t += 1000;
+      await p.evaluate(([lng, lat, brg, t, v]) => window.__atajo('loc', { lng, lat, acc: 6, speed: v, brg, t }), [q[0], q[1], B(pts[i - 1], pts[i]), t, v]);
+      await p.waitForTimeout(every);
+      if (until && (await until())) return true;
+    }
+  }
+  return false;
+}
+const decode = (s) => { const o = []; let i = 0, a = 0, b = 0; const n = () => { let r = 0, h = 0, c; do { c = s.charCodeAt(i++) - 63; r |= (c & 31) << h; h += 5; } while (c >= 32); return r & 1 ? ~(r >> 1) : r >> 1; }; while (i < s.length) { a += n(); b += n(); o.push([b / 1e6, a / 1e6]); } return o; };
+const path = (a, z, o = {}) => route(g, { locations: [{ lon: a[0], lat: a[1] }, { lon: z[0], lat: z[1] }], costing: 'auto', ...o }).routes[0].legs[0].steps.flatMap((x) => decode(x.geometry));
+const A = [-3.7038, 40.4168], Z = [-3.6907, 40.4235];
+
+await test('navegar con GPS hasta llegar', async () => {
+  const p = await open(); await plan(p, Z); await p.click('text=Iniciar'); await p.waitForSelector('.sign');
+  await drive(p, path(A, Z), { v: 11, every: 25 });
+  await p.waitForSelector('.arrived', { timeout: 8000 });
+  const l = await log(p); assert.ok(l.said.some((x) => /^\[arrive\] Has llegado a tu destino/.test(x)), l.said.join(' / ')); assert.ok(l.nav.includes('start') && l.nav.includes('stop')); assert.ok(l.png?.length > 300);
+  assert.ok(l.calls.includes('mode:nav') && l.calls.includes('screen:true') && l.calls.at(-1) !== 'screen:true');
+  const sv = await p.evaluate(() => JSON.parse(localStorage.getItem('sitios'))); assert.ok(sv.parked); assert.equal(sv.recents.length, 1);
+  await p.click('text=Hecho'); await p.waitForSelector('text=Tu coche', { state: 'attached' }); return p;
+});
+await test('salirse recalcula una sola vez y sigue guiando', async () => {
+  const p = await open(); await plan(p, [-3.62, 40.4522]); await p.click('text=Iniciar'); await p.waitForSelector('.sign');
+  const good = path(A, [-3.62, 40.4522]); await drive(p, good.slice(0, 14), { every: 25 });
+  const before = calls.filter((x) => /valhalla1.*route/.test(x)).length;
+  const wrong = path(good[13], [-3.73, 40.43], { }); await drive(p, wrong.slice(0, 40), { every: 60 });
+  await p.waitForTimeout(800); const after = calls.filter((x) => /valhalla1.*route/.test(x)).length;
+  assert.ok(after > before && after - before <= 3, `recálculos: ${after - before}`);
+  assert.equal(await p.locator('.sign .busy').count(), 0, 'sigue en "recalculando"'); assert.ok(await p.locator('.sign-top b').count()); return p;
+});
+await test('parar por el camino y compartir la llegada', async () => {
+  const p = await open(); await plan(p, [-3.62, 40.4522]); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await drive(p, path(A, [-3.62, 40.4522]).slice(0, 8), { every: 20 });
+  await p.click('.bar-eta'); await p.click('text=Compartir llegada'); assert.match((await log(p)).shared, /Voy hacia .* Llego sobre las \d\d:\d\d \(quedan .*openstreetmap/s);
+  await p.click('.modal .cats button >> nth=0'); await p.waitForSelector('.modal .row .price'); const t = await p.innerText('.modal .row >> nth=0'); assert.match(t, /€/); assert.match(t, /en \d/);
+  await p.click('.modal .row >> nth=0'); await p.waitForTimeout(1500); assert.equal(await p.locator('.modal').count(), 0); assert.equal(await p.locator('.stop-pin').count(), 2); return p;
+});
+await test('corte de carretera: propone una ruta que lo esquiva', async () => {
+  const good = path(A, [-3.62, 40.4522]), m = Math.floor(good.length * 0.55), cut = good[m], cut2 = good[m + 2];
+  const p = await open({ world: { extra: () => [{ start: '2026-12-16T07:00:00+01:00', cause: 'roadMaintenance', det: ['roadMaintenanceType', 'roadworks'], manage: 'roadClosed', road: '', at: { lng: cut[0], lat: cut[1], km: 5 }, to: { lng: cut2[0], lat: cut2[1], km: 5.2 } }] } });
+  await plan(p, [-3.62, 40.4522]); await p.waitForFunction(() => /Esquiva el corte|Corte en/.test(document.body.innerText), null, { timeout: 15000 });
+  const t = await p.innerText('.route-card.on'); assert.doesNotMatch(t, /Corte en/, t); return p;
+});
+await test('conducir sin destino avisa de radares y muestra el límite', async () => {
+  const p = await open(); await p.evaluate(() => document.querySelectorAll('.quick .pill')[2].click()); await p.waitForSelector('.bar-eta.free');
+  let saw = ''; await drive(p, path([-3.86, 40.365], [-3.80, 40.40]), { v: 16, every: 30, until: async () => { saw ||= (await p.locator('.alert').count()) ? await p.innerText('.alert') : ''; return saw && (await p.locator('.speed-box .limit').count()); } });
+  assert.match(saw, /Radar|Obras|Vehículo/); const l = await log(p); assert.ok(l.said.some((x) => /^\[alert\]/.test(x)), l.said.join('/')); await p.click('.bar-x'); await p.waitForSelector('.find-box'); return p;
+});
+await test('sin destino se puede buscar, volver y elegir ruta', async () => {
+  const p = await open(); await p.evaluate(() => document.querySelectorAll('.quick .pill')[2].click()); await p.click('.bar-eta.free'); await p.fill('input[type=search]', 'museo'); await p.click('.search .row >> nth=0'); await p.waitForSelector('.place h1'); assert.equal(await p.locator('.bar-eta.free').count(), 0);
+  await p.evaluate(() => window.__atajo('back')); await p.waitForSelector('.bar-eta.free'); await p.waitForTimeout(400); assert.equal(await p.locator('.recenter').count(), 0, 'debe volver a seguir el coche');
+  await p.click('.bar-eta.free'); await p.fill('input[type=search]', 'calle de pelayo'); await p.click('.search .row >> nth=0'); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card'); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); assert.equal((await log(p)).nav.filter((x) => x === 'start').length, 2); return p;
+});
+await test('un enlace en plena ruta pregunta si parar o ir', async () => {
+  const p = await open(); await plan(p, [-3.62, 40.4522]); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await link(p, 'geo:0,0?q=40.4235,-3.6907(Casa de Ana)'); await p.waitForSelector('text=Casa de Ana'); await p.click('text=Añadir parada'); await p.waitForTimeout(1200); assert.equal(await p.locator('.stop-pin').count(), 2); assert.ok(await p.locator('.sign').count());
+  await link(p, 'geo:0,0?q=40.4235,-3.6907(Casa de Ana)'); await p.waitForSelector('text=Ir ahora'); await p.click('text=Ir ahora'); await p.waitForSelector('.route-card'); return p;
+});
+await test('avisar de un radar móvil y deshacer', async () => {
+  const p = await open(); await p.evaluate(() => document.querySelectorAll('.quick .pill')[2].click()); await p.click('.fab.report'); await p.click('text=Radar móvil'); await p.waitForSelector('text=guardado en tu mapa');
+  const n = () => p.evaluate(async () => { const r = await new Promise((ok) => { const q = indexedDB.open('atajo', 1); q.onsuccess = () => { const g = q.result.transaction('kv').objectStore('kv').get('reports'); g.onsuccess = () => ok(g.result); }; }); return r?.v?.length ?? 0; });
+  await p.waitForTimeout(300); assert.equal(await n(), 1); await p.click('text=Deshacer'); await p.waitForTimeout(300); assert.equal(await n(), 0); return p;
+});
+await test('dos móviles comparten un aviso por el servidor propio', async () => {
+  const { createServer } = await import('../../../server/server.mjs'); const srv = createServer(); await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const base = `http://127.0.0.1:${srv.address().port}`;
+  const o = { store: { ajustes: { theme: 'light', server: 'https://avisos.prueba.es/' } }, route: ['https://avisos.prueba.es/**', async (r) => { const q = r.request(), u = new URL(q.url()); const a = await fetch(base + u.pathname + u.search, { method: q.method(), headers: { 'x-atajo-key': q.headers()['x-atajo-key'] ?? '' }, body: q.postData() ?? undefined }); await r.fulfill({ status: a.status, body: Buffer.from(await a.arrayBuffer()), headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' } }); }] };
+  const list = async () => (await fetch(base + '/reports?bbox=-4,40,-3,41')).json(), idb = (p) => p.evaluate(() => document.querySelector('.modal')?.innerText ?? '');
+  const a = await open(o); await a.evaluate(() => document.querySelectorAll('.quick .pill')[2].click()); await a.click('.fab.report'); await a.click('text=Accidente'); await a.waitForTimeout(500); assert.equal((await list()).length, 1);
+  const p = await open({ ...o, granted: false, at: null, store: { ...o.store, camara: { center: [-3.7038, 40.4168], zoom: 15 } } }); await p.waitForTimeout(4500); await p.mouse.click(196, 415); await p.waitForSelector('.modal', { timeout: 4000 }).catch(async (e) => { await p.screenshot({ path: '/tmp/dos.png' }); console.log(await list()); throw e; }); assert.match(await idb(p), /Accidente/);
+  await a.click('.fab.report'); await a.click('text=Radar móvil'); await a.waitForTimeout(400); assert.equal((await list()).length, 2); await a.click('text=Deshacer'); await a.waitForTimeout(500); assert.equal((await list()).length, 1, 'deshacer lo retira para todos'); assert.deepEqual(a.errs, []); srv.close(); return p;
+});
+await test('si la versión semanal del mapa ya no existe, busca la nueva', async () => {
+  const p = await open({ store: { ajustes: { theme: 'light' }, camara: { center: [-3.7038, 40.4168], zoom: 14 } } }); await p.waitForTimeout(800);
+  const db = (f, a) => p.evaluate(([f, a]) => new Promise((ok) => { const q = indexedDB.open('atajo', 1); q.onsuccess = () => { const tr = q.result.transaction(['kv', 'tiles'], 'readwrite'); if (f === 'old') { tr.objectStore('tiles').clear(); tr.objectStore('kv').get('ofm:url').onsuccess = (e) => tr.objectStore('kv').put({ ...e.target.result, v: 'https://tiles.openfreemap.org/planet/vieja/{z}/{x}/{y}.pbf', t: Date.now() - 864e5 }, 'ofm:url'); } let n = 0; if (f === 'n') tr.objectStore('tiles').openCursor().onsuccess = (e) => { const c = e.target.result; if (c) { n += c.value.b.byteLength > 100 ? 1 : 0; c.continue(); } }; tr.oncomplete = () => ok(n); }; }), [f, a]);
+  assert.ok((await db('n')) > 1); await db('old'); assert.equal(await db('n'), 0); await p.reload(); await p.waitForSelector('.find-box'); await p.waitForTimeout(2200); assert.ok((await db('n')) > 1, 'no ha bajado teselas de la versión nueva'); return p;
+});
+await test('sin conexión: el mapa visto sigue y la búsqueda lo explica', async () => {
+  let off = false; const p = await open({ world: { offline: () => off } }); await p.waitForTimeout(1500); off = true; await p.context().setOffline(true);
+  await p.waitForSelector('.offline'); await p.click('.find-box'); await p.fill('input[type=search]', 'farmacia'); await p.waitForSelector('text=Sin conexión. Puedes elegir');
+  const tiles = await p.evaluate(() => new Promise((ok) => { const q = indexedDB.open('atajo', 1); q.onsuccess = () => { const g = q.result.transaction('tiles').objectStore('tiles').count(); g.onsuccess = () => ok(g.result); }; })); assert.ok(tiles >= 2, `teselas ${tiles}`); return p;
+});
+await test('botón atrás y enlaces de otras apps', async () => {
+  const p = await open(); await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head'); await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(250); assert.equal(await p.locator('.page-head').count(), 0);
+  await link(p, 'geo:0,0?q=40.4235,-3.6907(Casa de Ana)'); await p.waitForSelector('h1:has-text("Casa de Ana")');
+  await link(p, 'https://maps.google.com/maps?q=40.4235%2C-3.6907&z=17'); await p.waitForTimeout(700); assert.ok(await p.locator('.place h1').count());
+  await link(p, 'google.navigation:q=Museo+del+Ferrocarril'); await p.waitForSelector('h1:has-text("Museo del Ferrocarril")');
+  await p.evaluate(() => { window.__atajo('back'); }); await p.waitForTimeout(200); await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(200); assert.ok((await log(p)).calls.includes('background')); return p;
+});
+await test('guardar casa desde la búsqueda y ruta a pie', async () => {
+  const p = await open(); await p.click('text=Añadir casa'); await p.fill('input[type=search]', 'calle de pelayo'); await p.waitForSelector('.search .row'); await p.click('.search .row >> nth=0'); await p.waitForSelector('text=Casa guardada'); await p.click('.pill:has-text("Casa")'); await p.waitForSelector('.route-card');
+  await p.click('.modes button >> nth=3'); await p.waitForTimeout(600); await p.waitForSelector('.route-card'); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); assert.equal(await p.locator('.speed').count(), 0); return p;
+});
+await test('la ruta a medias se puede retomar, y terminarla la olvida', async () => {
+  const p = await open(); await plan(p, [-3.62, 40.4522]); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await p.waitForTimeout(300);
+  await p.evaluate(() => window.__atajo('back')); await p.waitForSelector('.modal'); await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(300); assert.equal(await p.locator('.modal').count(), 0); assert.ok(await p.locator('.sign').count(), 'atrás no debe cortar la ruta');
+  await p.reload(); await p.waitForSelector('text=Ibas hacia'); await p.click('text=Seguir'); await p.waitForSelector('.route-card'); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await p.waitForTimeout(300);
+  assert.match((await log(p)).last.brief, /\d+ (m|km)/); await p.evaluate(() => window.__atajo('endtrip')); await p.waitForSelector('.find-box'); assert.equal(await p.evaluate(() => localStorage.getItem('viaje')), null);
+  await p.click('text=Reanudar'); await p.waitForSelector('.sign'); await p.waitForTimeout(700); assert.ok(await p.evaluate(() => localStorage.getItem('viaje'))); await p.click('.bar-x'); await p.waitForSelector('.find-box'); return p;
+});
+await test('descargar una zona y borrarla', async () => {
+  const p = await open(); await p.evaluate(() => document.querySelector('.sheet-body .row:last-of-type')?.click()); await p.waitForSelector('#zona', { timeout: 4000 }); await p.fill('#zona', 'Centro'); await p.click('button:has-text("Descargar")'); await p.waitForSelector('text=Zonas guardadas', { timeout: 20000 }); await p.click('[aria-label="Borrar Centro"]'); await p.waitForTimeout(500); assert.equal(await p.locator('text=Zonas guardadas').count(), 0); return p;
+});
+await b.close(); s.close(); console.log(fails ? `${fails} fallos` : 'todo bien'); process.exit(fails ? 1 : 0);

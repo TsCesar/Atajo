@@ -30,3 +30,9 @@ server/avisos.json.tmp
 .DS_Store
 Thumbs.db
 *.iml
+
+# Generated test data and simulator builds
+web/test/data/roads.json
+web/test/data/pois.json
+web/test/data/tiles/
+android/simulator/build/

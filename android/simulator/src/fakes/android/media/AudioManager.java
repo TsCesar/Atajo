@@ -1,0 +1,4 @@
+package android.media;
+import android.os.*;
+public class AudioManager { public static final int STREAM_MUSIC = 3, AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK = 3, MODE_IN_CALL = 2, MODE_IN_COMMUNICATION = 3; public interface OnAudioFocusChangeListener { void onAudioFocusChange(int c); } public static volatile int mode = 0; public static volatile boolean ducked;
+    public int getMode() { return mode; } public int requestAudioFocus(AudioFocusRequest q) { if (Build.VERSION.SDK_INT < 26) throw new NoSuchMethodError(); ducked = true; return 1; } public int abandonAudioFocusRequest(AudioFocusRequest q) { if (q == null) throw new IllegalArgumentException(); ducked = false; return 1; } public int requestAudioFocus(OnAudioFocusChangeListener l, int s, int g) { ducked = true; return 1; } public int abandonAudioFocus(OnAudioFocusChangeListener l) { ducked = false; return 1; } }

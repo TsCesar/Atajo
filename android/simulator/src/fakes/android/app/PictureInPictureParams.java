@@ -1,0 +1,2 @@
+package android.app;
+public class PictureInPictureParams { public boolean auto; public static class Builder { final PictureInPictureParams p = new PictureInPictureParams(); public Builder setAspectRatio(android.util.Rational r) { return this; } public Builder setAutoEnterEnabled(boolean b) { if (android.os.Build.VERSION.SDK_INT < 31) throw new NoSuchMethodError(); p.auto = b; return this; } public PictureInPictureParams build() { return p; } } }

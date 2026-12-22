@@ -1,0 +1,3 @@
+package android.util;
+public class Log { static int p(String l, String t, String m, Throwable e) { android.os.Sys.log("LOG " + l + " " + m + (e == null ? "" : " " + e)); if (e != null) System.err.println("LOG " + l + " " + m + " " + e); return 0; }
+    public static int e(String t, String m) { return p("E", t, m, null); } public static int e(String t, String m, Throwable x) { return p("E", t, m, x); } public static int w(String t, String m) { return p("W", t, m, null); } public static int w(String t, Throwable x) { return p("W", t, "", x); } public static int w(String t, String m, Throwable x) { return p("W", t, m, x); } public static int i(String t, String m) { return p("I", t, m, null); } public static int d(String t, String m) { return p("D", t, m, null); } }

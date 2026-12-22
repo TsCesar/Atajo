@@ -1,0 +1,13 @@
+import { Map as GlMap, setWorkerUrl } from 'maplibre-gl';
+import worker from 'inline:../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs';
+import { installProtocols } from '../../src/offline/tiles.ts';
+import { buildStyle } from '../../src/map/style.ts';
+import { installImages } from '../../src/map/images.ts';
+setWorkerUrl(URL.createObjectURL(new Blob([worker], { type: 'text/javascript' })));
+installProtocols();
+const q = new URLSearchParams(location.search), n = (k: string, d: number) => +(q.get(k) ?? d);
+const map = new GlMap({ container: 'map', style: buildStyle({ dark: q.has('dark'), satellite: false, spain: true, relief: false, buildings3d: q.has('3d'), driving: q.has('drive') }), center: [n('lng', -3.7038), n('lat', 40.4168)], zoom: n('z', 14), pitch: n('p', 0), bearing: n('b', 0), attributionControl: false, maxPitch: 75, fadeDuration: 0 });
+installImages(map, () => q.has('dark'));
+map.on('error', (e) => console.log('MAPERR', e.error?.message));
+map.on('idle', () => ((window as any).idle = true));
+(window as any).map = map;

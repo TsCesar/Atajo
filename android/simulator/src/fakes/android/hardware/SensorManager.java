@@ -1,0 +1,4 @@
+package android.hardware;
+public class SensorManager { public static final int SENSOR_DELAY_UI = 2, AXIS_X = 1, AXIS_Y = 2, AXIS_MINUS_X = 129, AXIS_MINUS_Y = 130; public SensorEventListener l; public static float[] matrix = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+    public Sensor getDefaultSensor(int t) { return new Sensor(); } public boolean registerListener(SensorEventListener l, Sensor s, int d) { this.l = l; return true; } public void unregisterListener(SensorEventListener l) { this.l = null; }
+    public static void getRotationMatrixFromVector(float[] r, float[] v) { if (v.length > 4) throw new IllegalArgumentException("R array length must be 3 or 4"); System.arraycopy(matrix, 0, r, 0, 9); } public static boolean remapCoordinateSystem(float[] in, int x, int y, float[] out) { if (in == out) throw new IllegalArgumentException(); System.arraycopy(in, 0, out, 0, 9); return true; } }
