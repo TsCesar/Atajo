@@ -87,3 +87,35 @@ test('guarda en disco y lo recupera al arrancar', async () => {
   assert.equal((await y.list()).length, 1);
   y.s.close();
 });
+
+test('frena por dirección aunque cada envío use una clave nueva', async () => {
+  const x = await up({ perHour: 100, perIpHour: 5 });
+  const codes = [];
+  for (let i = 0; i < 7; i++) codes.push((await x.call('POST', '/reports', `clave-nueva-${String(i).padStart(10, '0')}`, radar(`id${String(i).padStart(4, '0')}`, -3.7 + i * 0.01))).status);
+  assert.deepEqual(codes, [201, 201, 201, 201, 201, 429, 429]);
+  const st = (await x.call('GET', '/')).json;
+  assert.equal(st.frenadas, 2);
+  x.s.close();
+});
+
+test('tope de avisos vivos, coordenadas resumidas y cabeceras de seguridad', async () => {
+  const x = await up({ maxLive: 2 });
+  await x.call('POST', '/reports', A, radar('aaa111', -3.71234567, 40.41234567));
+  await x.call('POST', '/reports', B, radar('bbb222', -3.6));
+  assert.equal((await x.call('POST', '/reports', C, radar('ccc333', -3.5))).status, 503);
+  const [r] = (await x.list()).filter((y) => y.id === 'aaa111');
+  assert.deepEqual([r.lng, r.lat], [-3.7123, 40.4123], 'unos 10 m de precisión');
+  const res = await fetch(`http://127.0.0.1:${x.s.address().port}/reports?bbox=-4,40,-3,41`);
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.match(res.headers.get('content-security-policy'), /default-src 'none'/);
+  x.s.close();
+});
+
+test('un archivo dañado no impide arrancar', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'avisos-')), file = path.join(dir, 'avisos.json');
+  fs.writeFileSync(file, '{ esto no es json');
+  const x = await up({ file });
+  assert.deepEqual(await x.list(), []);
+  assert.ok(fs.readdirSync(dir).some((f) => f.startsWith('avisos.json.dañado-')), 'se aparta para revisarlo');
+  x.s.close();
+});
