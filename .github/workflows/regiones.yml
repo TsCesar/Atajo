@@ -1,0 +1,75 @@
+# Regiones para usar Atajo sin conexión (rutas y búsqueda). Solo se ejecuta a mano (Actions › «Regiones
+# sin conexión» › Run workflow): nada se publica solo. Descarga un extracto de OpenStreetMap de Geofabrik,
+# genera el paquete con tools/regiones/build_region.py y lo sube a la Release «regiones» del repositorio,
+# junto con el catálogo que lee la app. Datos © colaboradores de OpenStreetMap, ODbL: el paquete es una
+# base de datos derivada y se publica con la misma licencia y atribución (ver docs/regiones.md).
+name: Regiones sin conexión
+on:
+  workflow_dispatch:
+    inputs:
+      extracto:
+        description: 'Extracto de Geofabrik sin «-latest.osm.pbf» (p. ej. europe/andorra, europe/spain/madrid)'
+        required: true
+        default: europe/andorra
+      id:
+        description: 'Identificador de la región (minúsculas, números y guiones)'
+        required: true
+        default: andorra
+      nombre:
+        description: 'Nombre que verá el usuario'
+        required: true
+        default: Andorra
+      tipo:
+        description: 'Tipo (pais, comunidad, provincia, region)'
+        required: true
+        default: region
+permissions:
+  contents: write
+concurrency: regiones
+jobs:
+  region:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Comprobar los datos de entrada
+        env:
+          EXTRACTO: ${{ inputs.extracto }}
+          RID: ${{ inputs.id }}
+        run: |
+          [[ "$EXTRACTO" =~ ^[a-z]+(/[a-z0-9-]+){0,3}$ ]] || { echo "Extracto no válido"; exit 1; }
+          [[ "$RID" =~ ^[a-z0-9][a-z0-9-]{1,40}$ ]] || { echo "Identificador no válido"; exit 1; }
+      - run: pip install osmium
+      - name: Descargar el extracto
+        env:
+          EXTRACTO: ${{ inputs.extracto }}
+        run: curl -fL --retry 3 -A "Atajo-regiones (+https://github.com/${{ github.repository }})" -o region.osm.pbf "https://download.geofabrik.de/${EXTRACTO}-latest.osm.pbf"
+      - name: Generar el paquete
+        env:
+          RID: ${{ inputs.id }}
+          NOMBRE: ${{ inputs.nombre }}
+          TIPO: ${{ inputs.tipo }}
+        run: python3 tools/regiones/build_region.py region.osm.pbf "out/$RID" --id "$RID" --name "$NOMBRE" --kind "$TIPO"
+      - name: Publicar en la Release «regiones»
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RID: ${{ inputs.id }}
+        run: |
+          gh release view regiones >/dev/null 2>&1 || gh release create regiones --title "Regiones sin conexión" --notes "Paquetes de rutas y búsqueda sin conexión para Atajo. Datos © colaboradores de OpenStreetMap, ODbL 1.0." --prerelease
+          mkdir -p subir
+          for f in out/$RID/*; do cp "$f" "subir/$RID-$(basename "$f")"; done
+          gh release upload regiones subir/* --clobber
+          # Catálogo: las regiones ya publicadas más la nueva
+          gh release download regiones -p catalogo.json -O viejo.json 2>/dev/null || echo '{"v":1,"regions":[]}' > viejo.json
+          CATALOGO_PLANO=1 python3 tools/regiones/catalog.py nuevo.json "https://github.com/${{ github.repository }}/releases/download/regiones/" "out/$RID"
+          python3 - <<'PY'
+          import json
+          old, new = json.load(open('viejo.json')), json.load(open('nuevo.json'))
+          ids = {r['id'] for r in new['regions']}
+          new['regions'] = [r for r in old.get('regions', []) if r['id'] not in ids] + new['regions']
+          json.dump(new, open('catalogo.json', 'w'), ensure_ascii=False, indent=1)
+          PY
+          gh release upload regiones catalogo.json --clobber
