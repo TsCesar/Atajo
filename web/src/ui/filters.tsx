@@ -42,9 +42,13 @@ function FilterPanel({ onClose }: { onClose: () => void }) {
       <p class="fine">{r.list.length} de {r.all.length} {r.all.length === 1 ? 'sitio' : 'sitios'}. Lo que no se sabe (horario, accesos, conectores) no cuenta como cumplido.</p>
       <Toggle on={f.open} label="Abierto ahora" sub="Solo los que tienen horario y está abierto" onChange={(v) => set({ open: v })} />
       <Toggle on={f.access} label="Accesible en silla de ruedas" sub="Según OpenStreetMap" onChange={(v) => set({ access: v })} />
+      <p class="flabel">{r.route ? 'Por delante, como mucho' : 'Distancia, como mucho'}</p>
       <Choice label={r.route ? 'Por delante, como mucho' : 'Distancia, como mucho'} value={f.maxKm} options={[{ v: 0, label: 'Cualquiera' }, ...(r.route ? [10, 30, 60] : [1, 5, 15]).map((v) => ({ v, label: `${v} km` }))]} onChange={(v) => set({ maxKm: v })} />
+      {r.route && <p class="flabel">Desvío, como mucho</p>}
       {r.route && <Choice label="Desvío, como mucho" value={f.maxDetour} options={[{ v: 0, label: 'Cualquiera' }, ...[2, 5, 10].map((v) => ({ v, label: `${v} min` }))]} onChange={(v) => set({ maxDetour: v })} />}
+      {r.route && <p class="flabel">Llegar antes de</p>}
       {r.route && <Choice label="Llegar antes de" value={f.before} options={[{ v: 0, label: 'Cuando sea' }, ...soon.map((v) => ({ v, label: fmtClock(v) }))]} onChange={(v) => set({ before: v })} />}
+      {fuel && cuts.length > 0 && <p class="flabel">Precio de {s.fuel === 'diesel' ? 'gasóleo' : 'tu combustible'}, como mucho</p>}
       {fuel && cuts.length > 0 && <Choice label="Precio, como mucho" value={f.maxPrice} options={[{ v: 0, label: 'Cualquiera' }, ...cuts.map((v) => ({ v, label: fmtPrice(v) }))]} onChange={(v) => set({ maxPrice: v })} />}
       {charge && (
         <>
@@ -54,6 +58,7 @@ function FilterPanel({ onClose }: { onClose: () => void }) {
             sub={s.evConnector ? CONNECTORS.find((c) => c.id === s.evConnector)!.label : 'Elige el conector en Ajustes › Vehículo'}
             onChange={(v) => s.evConnector && set({ connector: v })}
           />
+          <p class="flabel">Potencia mínima</p>
           <Choice label="Potencia mínima" value={f.minKw} options={[{ v: 0, label: 'Cualquiera' }, ...[22, 50, 150].map((v) => ({ v, label: `${v} kW` }))]} onChange={(v) => set({ minKw: v })} />
         </>
       )}

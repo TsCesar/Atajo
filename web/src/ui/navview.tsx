@@ -173,9 +173,13 @@ function PromptCard() {
       {p.hazard && <HazardSign h={p.hazard} s={44} />}
       {p.icons && <div class="stop-icons" aria-hidden="true">{p.icons.slice(0, 4).map((n, i) => <Icon key={i} n={n as IconName} s={22} />)}</div>}
       <div class="alert-t"><b>{p.title}</b>{p.detail && p.detail.split('\n').map((l, i) => <span key={i}>{l}</span>)}</div>
+      {(p.voice || p.more) && (
+        <div class="prompt-more">
+          {p.more && <Btn n="info" label="Ver detalles" kind="plain" onClick={p.more} />}
+          {p.voice && <Btn n="microphone" label="Responder de palabra" kind="plain" onClick={listenAnswer} />}
+        </div>
+      )}
       <div class="prompt-acts">
-        {p.voice && <Btn n="microphone" label="Responder de palabra" hideLabel onClick={listenAnswer} />}
-        {p.more && <Btn label="Ver detalles" onClick={p.more} />}
         <Btn label={p.no} onClick={() => end(p.onNo)} />
         <Btn label={p.yes} kind="main" onClick={() => end(p.onYes)} />
       </div>
