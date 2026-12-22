@@ -4,7 +4,7 @@
 // compilada guarda datos con su propia interfaz y la 2.0 se abre después en el mismo origen y con
 // el mismo almacenamiento (localStorage e IndexedDB).
 //
-// Uso: ATAJO_DIST_1_0=<carpeta dist de v1.0.0> node test/e2e/upgrade.mjs
+// Uso: ATAJO_DIST_1_0=<carpeta dist de v1.0.0 o de la 2.0.0 publicada en el APK> node test/e2e/upgrade.mjs
 // Cómo obtener esa carpeta: docs/pruebas.md («Actualización desde 1.0»).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -74,8 +74,9 @@ await step('2.0 respeta los ajustes de la 1.0 y añade los nuevos con su valor i
 });
 await step('2.0 conserva la zona sin conexión descargada con la 1.0', async () => {
   await p.evaluate(() => [...document.querySelectorAll('.sheet-body .row')].find((r) => r.textContent.includes('Mapas sin conexión'))?.click());
-  await p.waitForSelector('text=Zonas guardadas', { timeout: 8000 });
-  assert.ok(await p.locator('text=Centro').count(), 'no aparece la zona «Centro»');
+  // Pantalla de la RC1: las zonas de mapa guardadas antes aparecen en «Descargado» como «Solo mapa»
+  await p.waitForSelector('h3:text-is("Descargado")', { timeout: 8000 });
+  await p.waitForSelector('.row:has-text("Centro"):has-text("Solo mapa")', { timeout: 8000 });
 });
 await b.close(); s.close();
 if (errs.length) { fails++; console.log('MAL  errores de la página:', errs.slice(0, 3).join(' | ')); }

@@ -284,8 +284,10 @@ await test('privacidad: exportar mis datos y borrar favoritos con confirmación'
   const fav = { id: 'f1', name: 'Casa de Ana', at: [-3.70, 40.41] };
   const p = await open({ store: { ajustes: { theme: 'light' }, sitios: { home: null, work: null, favs: [fav], recents: [], parked: null } } });
   await p.click('[aria-label=Ajustes]'); await p.click('text=Privacidad y datos >> nth=1'); await p.waitForSelector('text=1 favoritos');
-  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('text=Exportar mis datos')]);
-  const data = JSON.parse(fs.readFileSync(await dl.path(), 'utf8')); assert.equal(data.app, 'atajo'); assert.equal(data.saved.favs[0].name, 'Casa de Ana');
+  // En el teléfono se guarda con el selector de archivos de Android (saveFile del puente)
+  await p.click('text=Exportar mis datos'); await p.waitForSelector('text=Archivo guardado');
+  const f = (await log(p)).file; assert.equal(f.mime, 'application/json'); assert.match(f.name, /^atajo-\d{4}-\d\d-\d\d\.json$/);
+  const data = JSON.parse(f.text); assert.equal(data.app, 'atajo'); assert.equal(data.saved.favs[0].name, 'Casa de Ana');
   const row = p.locator('.row', { hasText: 'Favoritos, casa y trabajo' });
   await row.locator('text=Borrar').click(); await row.locator('text=Confirmar').click(); await p.waitForSelector('text=Favoritos borrados');
   assert.deepEqual(JSON.parse(await p.evaluate(() => localStorage.getItem('sitios'))).favs, []); return p;
