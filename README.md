@@ -5,6 +5,7 @@
   GPS navigation for Android, built for Spain</p>
   <p>
     <a href="https://github.com/TsCesar/Atajo/releases/tag/v1.0.0"><img alt="v1.0.0 pre-release" src="https://img.shields.io/badge/v1.0.0-pre--release-B45309" /></a>
+    <a href="https://github.com/TsCesar/Atajo/tree/develop/v2.0"><img alt="v2.0.0 en desarrollo" src="https://img.shields.io/badge/v2.0.0-en%20desarrollo-6D28D9" /></a>
     <img alt="Android 7+" src="https://img.shields.io/badge/Android-7%2B-3DDC84?logo=android&amp;logoColor=white" />
     <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&amp;logoColor=white" />
     <img alt="Java" src="https://img.shields.io/badge/Java-native-B07219" />
@@ -16,11 +17,26 @@
 </div>
 
 > [!IMPORTANT]
-> **Versión preliminar para evaluación.** Quedan pendientes la instalación en dispositivos físicos, las pruebas en carretera, la validación completa de los servicios externos y la auditoría de seguridad.
+> **Versión preliminar para evaluación.** La versión publicada es la 1.0.0. La **2.0.0 está en desarrollo** en la rama [`develop/v2.0`](https://github.com/TsCesar/Atajo/tree/develop/v2.0): sus pruebas automáticas pasan, pero falta probarla en teléfonos físicos y en carretera, así que no se publica como estable.
 >
-> **Evaluation build.** Physical Android devices, real-world navigation and external integrations still need validation. A security audit is pending.
+> **Evaluation build.** The published version is 1.0.0. **Version 2.0.0 is in development** on the [`develop/v2.0`](https://github.com/TsCesar/Atajo/tree/develop/v2.0) branch: its automated tests pass, but physical-device and on-road testing are still pending, so it is not released as stable.
 
 Atajo permite buscar una dirección, comparar rutas y ensayar el trayecto con indicaciones de voz antes de salir. Integra señalización española, incidencias de la DGT y precios de combustible en un mapa interactivo.
+
+## Novedades de la 2.0 (en desarrollo)
+
+| Área | Qué añade |
+| --- | --- |
+| Atajo Smart Stops | Propone una parada solo cuando tiene sentido (descanso tras dos horas, comida en viajes largos, sitios que ver casi de camino), con el desvío real y sin interrumpir maniobras. «Añadir parada» la inserta en su sitio sin perder el destino. |
+| Atajo Smart ETA | Con permiso, aprende en el teléfono cuánto tardas frente a lo previsto y corrige la hora de llegada, sin suponer nunca velocidades ilegales. |
+| Atajo Explore | Qué ver cerca con Wikipedia y OpenStreetMap, fichas con foto atribuida, itinerarios por tiempo e intereses y guía por voz. |
+| Atajo Hybrid | Estado real de la conexión, aviso al perderla en ruta y puesta al día al volver; zonas sin conexión con espacio usado, aviso con datos móviles y actualización. |
+| Navigation API | Enlaces `atajo://navigate`, `add-stop`, `plan` y `search` validados, con confirmación antes de cambiar una ruta en curso ([documentación](docs/api-navegacion.md)). |
+| Rendimiento | El mapa deja de dibujar cuando nada se mueve; perfiles Automático, Alta calidad, Equilibrado, Rendimiento y Ahorro de batería. |
+| Android | Nada bajo los botones del sistema, panel lateral que se desplaza con el dedo en tablets, ubicación aproximada, vieja o estimada siempre identificada. |
+| Lugares y privacidad | 25 categorías nuevas por grupos; borrar, exportar e importar tus datos; consultas por servicio. |
+
+Detalle en el [registro de cambios](CHANGELOG.md), las [limitaciones reales](docs/limitaciones.md) y lo [pendiente](docs/pendiente.md).
 
 ## Funcionalidades
 
@@ -144,9 +160,22 @@ La aplicación reúne las fuentes en **Ajustes → De dónde salen los datos**. 
 
 Antes de una distribución comercial, revisa los límites, la atribución y las condiciones de uso y redistribución de cada proveedor. La API gratuita de Open-Meteo se limita a usos no comerciales.
 
+## Documentación de la 2.0
+
+| Documento | Contenido |
+| --- | --- |
+| [Arquitectura](docs/arquitectura.md) | Módulos, diagramas, contrato Java–web, datos guardados |
+| [Navigation API](docs/api-navegacion.md) | Enlaces `atajo://` con ejemplos en Java, Kotlin, JavaScript e Intents |
+| [Compilación](docs/compilacion.md) · [Instalación](docs/instalacion.md) · [Manual de uso](docs/manual-usuario.md) | Cómo construir, instalar y usar la app |
+| [Rendimiento](docs/rendimiento.md) · [Pruebas](docs/pruebas.md) · [Protocolo en dispositivos](docs/protocolo-dispositivos.md) | Medidas, resultados y lo que falta por probar en teléfonos |
+| [Seguridad](docs/seguridad.md) · [Dependencias](docs/dependencias.md) · [Proveedores](docs/proveedores.md) · [Costes](docs/costes.md) | Revisión, licencias, condiciones y escenarios de coste |
+| [Free y Premium](docs/freemium.md) · [Decisiones](docs/DECISIONES.md) · [Progreso](docs/PROGRESO.md) | Planes futuros (todo gratis hoy), decisiones técnicas y estado |
+
 ## Pruebas y hoja de ruta
 
-En [`610e966`](https://github.com/TsCesar/Atajo/commit/610e96664e9c6828e5fbf7c0233ada0025222d1e), con Node.js 24.24.0, pasaron las **27 pruebas web** y las **6 del servidor**. La [suite web](web/test/unit) cubre, entre otros casos, recorridos simulados, desvíos, indicaciones de carril y lectura de datos DATEX II. Las [pruebas del servidor](server/server.test.mjs) cubren la caducidad de avisos, votos, validación y persistencia local.
+**2.0.0 (rama `develop/v2.0`, 22 de diciembre de 2026).** Pasan las 78 pruebas unitarias web, las 9 del servidor, las 32 de navegador sobre la app compilada, la de actualización desde la 1.0 (casa, favoritos, ajustes y zonas sin conexión se conservan) y 51 ejecuciones de 16 pruebas de Android simulado en ocho niveles de API, del 24 al 36. Falta probarla en teléfonos físicos y en carretera. Detalle, método y lo que no cubren: [`docs/pruebas.md`](docs/pruebas.md); protocolo para dispositivos: [`docs/protocolo-dispositivos.md`](docs/protocolo-dispositivos.md).
+
+**1.0.** En [`610e966`](https://github.com/TsCesar/Atajo/commit/610e96664e9c6828e5fbf7c0233ada0025222d1e), con Node.js 24.24.0, pasaron las **27 pruebas web** y las **6 del servidor**. La [suite web](web/test/unit) cubre, entre otros casos, recorridos simulados, desvíos, indicaciones de carril y lectura de datos DATEX II. Las [pruebas del servidor](server/server.test.mjs) cubren la caducidad de avisos, votos, validación y persistencia local.
 
 La versión 1.0 carece de transporte público, iOS, Apple CarPlay y Android Auto. Los siguientes objetivos están pendientes y no tienen fecha de lanzamiento.
 
@@ -190,9 +219,15 @@ The [Android WebView bridge](android/app/src/main/java/app/atajo/Bridge.java) co
 - **Android** — Build the web assets first. The [Gradle setup](#compilación-android) requires JDK 17, Android SDK 36 and a local Gradle 8.13 installation. The wrapper is incomplete and this build path still needs validation.
 - **Reports** — From `server/`, run `node --test`, then `node server.mjs`. The defaults are port `8787` and `avisos.json`. Configure HTTPS and review access controls before deployment.
 
+### What's new in 2.0 (in development)
+
+Smart Stops (stops suggested only when useful, with the real detour), Smart ETA (on-device learning of your actual travel times, never assuming illegal speeds), Explore (nearby sights from Wikipedia and OpenStreetMap, attributed photos, itineraries and a voice guide), Hybrid connectivity handling, the `atajo://` Navigation API, adaptive graphics profiles, Android fixes for system bars and tablet scrolling, clearer location quality, 25 new place categories, and privacy controls. See the [changelog](CHANGELOG.md), [known limitations](docs/limitaciones.md) and [documentation table](#documentación-de-la-20) (in Spanish).
+
 ### Validation and roadmap
 
-At [`610e966`](https://github.com/TsCesar/Atajo/commit/610e96664e9c6828e5fbf7c0233ada0025222d1e), all 27 web tests and 6 server tests passed on Node.js 24.24.0. These include simulated routes and local server tests. Physical device testing, on-road evaluation, full live-service validation and a security audit remain pending.
+**2.0.0 (`develop/v2.0` branch, 22 December 2026).** 78 web unit tests, 9 server tests, 32 browser tests on the built app, an upgrade test from 1.0 (home, favourites, settings and offline areas are kept) and 51 runs of 16 simulated-Android tests across eight API levels (24 to 36) pass. Physical-device and on-road testing are still pending. Details: [`docs/pruebas.md`](docs/pruebas.md) (in Spanish).
+
+**1.0.** At [`610e966`](https://github.com/TsCesar/Atajo/commit/610e96664e9c6828e5fbf7c0233ada0025222d1e), all 27 web tests and 6 server tests passed on Node.js 24.24.0. These include simulated routes and local server tests. Physical device testing, on-road evaluation, full live-service validation and a security audit remain pending.
 
 Future work includes more automated tests, performance improvements, better navigation and traffic data, iOS, Apple CarPlay, Android Auto and distribution through Google Play and the App Store. Version 1.0 does not include public transit.
 

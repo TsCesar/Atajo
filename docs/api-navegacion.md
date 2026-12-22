@@ -1,0 +1,145 @@
+# Atajo Navigation API
+
+Otras apps, páginas web y accesos directos pueden pedir a Atajo que navegue, planifique una ruta, añada una parada o busque algo. La API son enlaces `atajo://` que Android entrega a Atajo esté abierta o cerrada. Atajo valida todo lo que llega y **nunca interrumpe una ruta en curso sin preguntar**.
+
+También siguen funcionando los enlaces de la 1.0: `geo:`, `google.navigation:`, enlaces de Google Maps y texto compartido.
+
+## Acciones
+
+| Enlace | Qué hace |
+| --- | --- |
+| `atajo://navigate?lat=40.4168&lng=-3.7038` | Calcula la ruta y empieza a guiar |
+| `atajo://navigate?address=Calle%20de%20Alcalá%2050,%20Madrid` | Igual, buscando la dirección |
+| `atajo://add-stop?lat=40.42&lng=-3.69&name=Gasolinera` | Añade una parada a la ruta en curso (pregunta antes) |
+| `atajo://plan?from=40.41,-3.70&to=40.45,-3.68&via=40.42,-3.69` | Muestra la ruta sin arrancar, con paradas intermedias |
+| `atajo://search?q=farmacia` | Abre el buscador con ese texto |
+
+### Parámetros
+
+| Parámetro | Acciones | Formato | Límites |
+| --- | --- | --- | --- |
+| `lat`, `lng` (o `lon`) | navigate, add-stop | Grados decimales con punto, sin exponentes | lat −90 a 90, lng −180 a 180; hasta 7 decimales |
+| `ll` | navigate, add-stop | `lat,lng` | Igual |
+| `address` (o `q`) | navigate, add-stop | Texto | 2 a 200 caracteres |
+| `name` | navigate, add-stop, plan | Nombre que se mostrará | Hasta 80 caracteres |
+| `mode` | navigate, plan | `car`, `moto`, `bike`, `foot` (también `driving`, `walking`, `cycling`, `motorcycle`) | — |
+| `from` | plan | `lat,lng` o `here` | — |
+| `to` | plan | `lat,lng` o una dirección | — |
+| `via` | plan | `lat,lng\|lat,lng\|…` | Hasta 8 paradas |
+| `q` | search | Texto | 2 a 120 caracteres |
+
+Los parámetros desconocidos se ignoran. Si se repite uno, vale el primero. El enlace completo puede tener hasta 2.000 caracteres.
+
+### Validación
+
+Atajo rechaza el enlace, muestra el motivo y no hace nada si:
+
+- la acción no existe (`atajo://borrar-todo` → «Acción desconocida»),
+- las coordenadas no son números normales o están fuera de rango (`1e2`, `0x10`, `NaN`, `Infinity`, `91`),
+- falta el destino o la dirección está vacía,
+- el modo de transporte no es uno de los admitidos,
+- hay más de 8 paradas intermedias o el enlace es demasiado largo.
+
+Los textos (`name`, `address`, `q`) se limpian de caracteres de control y de cambio de dirección del texto, y se recortan a su largo máximo.
+
+### Con una ruta en curso
+
+| Llega | Qué hace Atajo |
+| --- | --- |
+| `navigate` | Pregunta: **Ir ahora** (cambia el destino) o **Añadir parada** |
+| `add-stop` | Pregunta: **Añadir parada** o **Ahora no**. Si se añade, va en su sitio a lo largo de la ruta, se conservan el destino y las demás paradas, y la ruta actual sigue guiando hasta que la nueva está lista |
+| `plan` | Pregunta si terminar la navegación para ver la ruta nueva |
+| `search` | Abre el buscador sin parar la navegación |
+
+Sin respuesta en 30 segundos, no se cambia nada.
+
+## Ejemplos
+
+### URI desde la terminal (ADB)
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d "atajo://navigate?lat=40.4168\&lng=-3.7038\&name=Puerta%20del%20Sol"
+```
+
+### Java (Android)
+
+```java
+Uri uri = new Uri.Builder().scheme("atajo").authority("navigate")
+        .appendQueryParameter("lat", "40.4168")
+        .appendQueryParameter("lng", "-3.7038")
+        .appendQueryParameter("name", "Puerta del Sol")
+        .appendQueryParameter("mode", "car")
+        .build();
+Intent i = new Intent(Intent.ACTION_VIEW, uri);
+i.setPackage("app.atajo"); // opcional: sin esto, Android deja elegir app
+try {
+    startActivity(i);
+} catch (ActivityNotFoundException e) {
+    // Atajo no está instalada: abrir otra app de mapas con geo:
+    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:40.4168,-3.7038?q=40.4168,-3.7038(Puerta del Sol)")));
+}
+```
+
+En Android 11 o posterior, la app que llama debe declarar que va a consultar Atajo para poder comprobar si está instalada:
+
+```xml
+<queries>
+    <intent>
+        <action android:name="android.intent.action.VIEW" />
+        <data android:scheme="atajo" />
+    </intent>
+</queries>
+```
+
+### Kotlin
+
+```kotlin
+fun navegarConAtajo(context: Context, lat: Double, lng: Double, nombre: String) {
+    val uri = Uri.Builder().scheme("atajo").authority("navigate")
+        .appendQueryParameter("lat", "%.6f".format(Locale.ROOT, lat))
+        .appendQueryParameter("lng", "%.6f".format(Locale.ROOT, lng))
+        .appendQueryParameter("name", nombre)
+        .build()
+    val intent = Intent(Intent.ACTION_VIEW, uri).setPackage("app.atajo")
+    runCatching { context.startActivity(intent) }
+        .onFailure { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:$lat,$lng"))) }
+}
+
+// Añadir una parada a la ruta en curso
+context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("atajo://add-stop?lat=40.42&lng=-3.69&name=Gasolinera")))
+```
+
+Usa siempre `Locale.ROOT` (o `Locale.US`) al formatear coordenadas: en español el separador decimal es la coma y el enlace sería rechazado.
+
+### JavaScript (página web)
+
+```html
+<a href="atajo://navigate?lat=40.4168&lng=-3.7038&name=Puerta%20del%20Sol">Ir con Atajo</a>
+```
+
+```js
+const u = new URL('atajo://plan');
+u.searchParams.set('from', 'here');
+u.searchParams.set('to', '40.4530,-3.6883');
+u.searchParams.set('via', ['40.4200,-3.6900', '40.4300,-3.6950'].join('|'));
+u.searchParams.set('mode', 'car');
+location.href = u.toString(); // en Android abre Atajo si está instalada
+```
+
+Desde el navegador del móvil el enlace solo funciona si lo pulsa el usuario (los navegadores bloquean los cambios de página automáticos a esquemas de apps).
+
+### Accesos directos y automatizaciones
+
+Cualquier app de automatización que pueda abrir una URL (por ejemplo, un acceso directo a «Casa» en la pantalla de inicio) puede usar `atajo://navigate?…`. Los accesos `atajo:casa`, `atajo:trabajo` y `atajo:gasolineras` de la 1.0 siguen existiendo.
+
+## Pendiente
+
+- **App Links (`https://`)**: abrir Atajo desde enlaces web normales exige un dominio propio con `/.well-known/assetlinks.json` y la huella del certificado de firma. Queda preparado en este documento, pero no hay dominio.
+- **iOS**: el mismo esquema `atajo://` serviría como URL scheme en iOS y la validación está en TypeScript, compartible con una futura versión para iPhone.
+- Respuesta a la app que llama (por ejemplo, avisar cuando se llega al destino): no existe todavía.
+
+## Referencia del código
+
+- Análisis y validación: [`web/src/api/links.ts`](../web/src/api/links.ts), con pruebas en [`web/test/unit/links.test.ts`](../web/test/unit/links.test.ts).
+- Acciones y confirmaciones: `runLink` en [`web/src/main.tsx`](../web/src/main.tsx).
+- Registro del esquema en Android: filtro `atajo` en [`AndroidManifest.xml`](../android/app/src/main/AndroidManifest.xml).

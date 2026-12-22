@@ -1,0 +1,54 @@
+{
+ "metodo": "test/perf/idle.mjs sin freno de CPU, 10 s con el mapa quieto, % de un núcleo de todo Chrome; «blank» es about:blank en el mismo navegador",
+ "fecha": "2026-12-22",
+ "resultados": [
+  {
+   "label": "1.0",
+   "profile": "por defecto",
+   "blank": [
+    0.1,
+    0.4,
+    0.2
+   ],
+   "app": [
+    8.4,
+    8.5,
+    8.4
+   ],
+   "blank_med": 0.2,
+   "app_med": 8.4
+  },
+  {
+   "label": "2.0.0",
+   "profile": "equilibrado",
+   "blank": [
+    0,
+    0.4,
+    0.1
+   ],
+   "app": [
+    0,
+    0,
+    0
+   ],
+   "blank_med": 0.1,
+   "app_med": 0
+  },
+  {
+   "label": "2.0.0",
+   "profile": "automático",
+   "blank": [
+    0,
+    0.1,
+    0.2
+   ],
+   "app": [
+    0.1,
+    0,
+    0
+   ],
+   "blank_med": 0.1,
+   "app_med": 0
+  }
+ ]
+}

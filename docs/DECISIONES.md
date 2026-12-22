@@ -1,0 +1,77 @@
+# Decisiones técnicas de Atajo 2.0
+
+Registro de las decisiones tomadas durante el desarrollo de la 2.0, con su motivo. Cada entrada dice qué se decidió, por qué y qué alternativa se descartó. Las más recientes van al final.
+
+## D1 · Rama de trabajo y publicación
+
+Todo el trabajo de la 2.0 va en `develop/v2.0`. `main` sigue apuntando a la 1.0 (`v1.0.0`) y no se toca. No se fusiona en `main`, no se crea la Release v2.0.0 y no se publica nada como estable hasta que el autor lo autorice y haya pruebas en dispositivos físicos.
+
+## D2 · Se mantiene la arquitectura WebView + TypeScript
+
+**Decisión.** Se conserva la arquitectura de la 1.0: Android en Java sin dependencias (solo el framework) que aloja una WebView con la app en TypeScript, Preact y MapLibre GL JS.
+
+**Motivo.** La auditoría (ver `auditoria-1.0.md`) muestra que el cuello de botella medido es el dibujo del mapa (≈ 90 % del tiempo del hilo principal esperando al dibujo; el JavaScript propio, ≈ 4 %). Eso se ataca con menos píxeles, menos capas y menos imágenes por segundo (perfiles gráficos), no cambiando de lenguaje. El motor de navegación (más de 800 líneas) está probado con recorridos simulados y se puede probar sin teléfono.
+
+**Alternativa descartada por ahora.** MapLibre Native para Android dibujaría más rápido, pero obliga a reescribir el mapa y la interfaz (unas 6.000 líneas), añade bibliotecas nativas de varios MB por arquitectura y necesita Gradle con AndroidX, que no está disponible en el entorno de compilación actual. Queda documentada como opción para una 3.0, junto con Android Auto (que exige plantillas nativas de todos modos).
+
+## D3 · Origen web fijo para conservar los datos
+
+La página se sirve siempre desde `https://appassets.androidplatform.net/`. Favoritos, casa y trabajo, historial, ajustes y zonas descargadas viven en `localStorage` e IndexedDB de ese origen, así que una 2.0 instalada encima de la 1.0 (misma firma, mismo `app.atajo`) los conserva sin migración. Las claves nuevas de ajustes tienen valor por defecto (`graphics: 'auto'`), de modo que los ajustes guardados por la 1.0 se leen tal cual.
+
+## D4 · Firma y versión
+
+- La clave de firma original de la 1.0 está disponible en el entorno de compilación (su certificado coincide con el del APK publicado). El APK oficial 2.0 se firma con ella para que se instale como actualización. La clave nunca entra en Git (`.gitignore` ya excluye `*.keystore`, `*.p12` y `keystore.properties`).
+- `versionName` 2.0.0 y `versionCode` 20000 (mayor × 10000 + menor × 100 + parche), que deja sitio para 2.0.1, 2.1.0, etc.
+- El APK de evaluación usa otro identificador (`app.atajo.eval`), otro nombre visible y otra clave de pruebas: se instala junto a la versión normal y nunca se presenta como actualización de la 1.0.
+
+## D5 · La posición estimada nunca se presenta como exacta
+
+La posición tiene cuatro estados visibles: medida, aproximada (permiso aproximado, antenas o más de 100 m de error), vieja (sin novedades en 45 s o la última conocida de Android) y estimada (túnel o GPS perdido, con margen de error que crece y se muestra). El punto del mapa y la etiqueta cambian en cada caso.
+
+## D6 · Acelerómetro solo navegando
+
+El acelerómetro se usa para saber si el coche está parado cuando no hay GPS (atascos dentro de túneles). Solo se enciende durante la navegación, para no gastar batería el resto del tiempo. Los umbrales (desviación típica > 0,22 m/s² en marcha, < 0,07 m/s² parado, dos ventanas seguidas de 48 muestras) necesitan calibración en carretera: un coche muy suave a velocidad constante podría parecer parado. Está en el protocolo de pruebas físicas.
+
+## D7 · Panel lateral en horizontal
+
+Se usa panel lateral cuando la pantalla está en horizontal y mide menos de 620 dp de alto (móviles y tablets de 7-8") o al menos 960 dp de ancho (tablets de 10" y pantallas de coche). El panel flota por encima de la barra del sistema y su contenido se desplaza siempre con el dedo.
+
+## D8 · Perfiles gráficos y modo automático
+
+Cinco opciones: Automático (por defecto), Alta calidad, Equilibrado, Rendimiento y Ahorro de batería. Nunca se recortan la posición, la ruta, las carreteras, sus nombres y señales ni las indicaciones. El automático va en este orden: modo ahorro de Android → Ahorro; estado térmico grave → Ahorro; batería ≤ 15 % sin cargar → Ahorro; estado térmico moderado → Rendimiento; tirones medidos (p90 > 50 ms durante el dibujo continuo; una vez detectados se mantienen hasta reiniciar la app, para no ir y venir entre perfiles) → Rendimiento; teléfono con ≤ 2 GB o ≤ 4 núcleos → Rendimiento; si no, Equilibrado. **Nunca sube solo a Alta calidad**: más calor y gasto en un móvil sujeto en el parabrisas no compensa.
+
+## D9 · Batería y temperatura por consulta, no por receptores
+
+`PowerWatch` consulta el modo ahorro, la batería, la carga y el estado térmico una vez por minuto, solo con la app a la vista. Es más barato y sencillo que registrar receptores de difusión, no necesita permisos y basta para decidir el perfil gráfico.
+
+## D10 · El bucle de animación se duerme
+
+En la 1.0 el mapa pedía 60 imágenes por segundo sin parar aunque nada se moviera. Ahora el bucle solo corre mientras algo cambia y, navegando, no redibuja el mapa si ni el coche ni la cámara se mueven (por ejemplo, en un semáforo).
+
+## D11 · Pruebas táctiles con toques reales
+
+`Input.synthesizeScrollGesture` no desplaza nada en Chrome sin pantalla. Las pruebas de desplazamiento usan `Input.dispatchTouchEvent` (toques reales que pasan por el compositor), comprobado primero con una página mínima.
+
+## D12 · Cómo se mide el rendimiento
+
+El banco (`web/test/perf/measure.mjs`) usa Chrome con dibujo por software (SwiftShader) y la CPU frenada 4 veces, con datos de prueba locales y gestos reales. Las cifras sirven para comparar versiones y perfiles **en la misma máquina**; no son las de un teléfono y no se publican como tales. La CPU se mide sumando todos los procesos de Chrome, porque con SwiftShader el dibujo ocurre en el proceso de GPU y el hilo de la página no lo refleja.
+
+## D13 · Errores de un servicio frente a falta de conexión
+
+Una respuesta HTTP, aunque sea un 5xx o un 429, demuestra que la red funciona: solo hace descansar un minuto a ese servicio (y se prueba antes el alternativo, si lo hay). Únicamente la falta de respuesta (sin red, tiempo agotado) cuenta para decidir que no hay conexión. Así un Overpass saturado no muestra un falso «Sin conexión».
+
+## D14 · WebGL 2 sin contexto de prueba
+
+La 1.0 solo comprobaba que el navegador conociera WebGL 2. Un primer intento de la 2.0 creaba un contexto de prueba al arrancar, pero eso añade un contexto gráfico completo en cada arranque (medido con el banco: el arranque empeoraba). Ahora se comprueba el API y, si MapLibre no puede crear su contexto, se muestra el mensaje de equipo no compatible (prueba de navegador con la GPU desactivada).
+
+## D15 · La distancia también cuenta para descansar
+
+Las paradas inteligentes proponen descansar a las dos horas **o** a los 200 km, lo que llegue antes, como recomienda la DGT.
+
+## D16 · Tarjeta de parada sin «Ver detalles»
+
+El documento de requisitos pedía tres botones (Añadir parada, Descartar, Ver detalles). La tarjeta se queda con dos y lleva los detalles dentro: qué ofrece el sitio, el desvío (real si se pudo calcular, «unos» si es estimado), la distancia y el motivo («Llevas 2 h al volante», «Es hora de comer»). Abrir una ficha completa mientras se conduce obliga a leer y a tocar más, justo lo que la tarjeta intenta evitar. Se puede revisar tras las pruebas en carretera; el botón queda anotado en [`pendiente.md`](pendiente.md).
+
+## D17 · Desvío máximo en minutos, no en kilómetros
+
+Los requisitos pedían a la vez distancia máxima de desvío y tiempo máximo adicional. La búsqueda de candidatos ya se limita a sitios a menos de 600 m de la ruta, así que la distancia no necesita ajuste propio; lo que de verdad cambia de un sitio a otro es el tiempo. El ajuste «Desvío máximo» (según el sitio, 2, 5 o 10 minutos) se aplica a la estimación al elegir y al desvío real calculado antes de enseñar la tarjeta.

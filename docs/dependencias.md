@@ -1,0 +1,36 @@
+# Dependencias
+
+## App (lo que va dentro del APK)
+
+| Paquete | Versión | Licencia | Para qué |
+| --- | --- | --- | --- |
+| [preact](https://preactjs.com) | 11.3.0 | MIT | Interfaz |
+| [@preact/signals](https://github.com/preactjs/signals) | 2.12.0 | MIT | Estado reactivo |
+| [maplibre-gl](https://maplibre.org) | 6.22.0 | BSD-3-Clause | Mapa vectorial (necesita WebGL2) |
+| Iconos [Phosphor](https://phosphoricons.com) (`@phosphor-icons/core`) | 2.1.1 | MIT | Iconos de la interfaz (solo los usados, extraídos por `tools/icons.mjs`) |
+| Iconos [Maki](https://labs.mapbox.com/maki-icons/) (`@mapbox/maki`) | 8.2.0 | CC0-1.0 | Iconos de lugares en el mapa |
+| Tipografía [Overpass](https://overpassfont.org) (`@fontsource/overpass`) | 5.3.1 | OFL-1.1 | Texto de la interfaz y de las señales |
+| [es-atlas](https://github.com/martgnz/es-atlas) | 0.6.0 | MIT | Límites de provincias (búsqueda de gasolineras, direcciones) |
+| [topojson-client](https://github.com/topojson/topojson-client) | 3.1.0 | ISC | Lectura de es-atlas al generar `spain.gen.ts` |
+
+Android no usa bibliotecas: solo el framework de la plataforma (sin AndroidX ni Google Play Services). Los avisos de licencia completos van en `web/public/licencias.txt`, que la app muestra en **Ajustes → De dónde salen los datos → Licencias**.
+
+`npm audit --omit=dev`: 0 vulnerabilidades (22 de diciembre de 2026).
+
+## Desarrollo y pruebas (no van en el APK)
+
+| Paquete o herramienta | Versión usada | Licencia | Para qué |
+| --- | --- | --- | --- |
+| [esbuild](https://esbuild.github.io) | 0.28.2 | MIT | Empaquetar la web |
+| [TypeScript](https://www.typescriptlang.org) | 7.0.2 | Apache-2.0 | Comprobar tipos |
+| [playwright-core](https://playwright.dev) | 1.66.0 | Apache-2.0 | Pruebas de navegador y banco de rendimiento |
+| `@types/node` | 26.6.12 | MIT | Tipos de Node |
+| Node.js | 22.23.5 (las pruebas unitarias necesitan `--experimental-strip-types`) | MIT | Compilar y probar |
+| OpenJDK | 21 (compila con `-source 8 -target 8`) | GPLv2 + CE | Compilar Java |
+| aapt2 | De Apktool (iBotPeaches), versión para Linux | Apache-2.0 | Recursos de Android |
+| dx | Compilado desde el código de LineageOS | Apache-2.0 | Java a dex (por eso el código Java no usa lambdas) |
+| Python 3 + [cryptography](https://cryptography.io) | 50.0.1 | Apache-2.0 / BSD | Empaquetar, alinear y firmar (APK Signature Scheme v2) |
+| [androguard](https://github.com/androguard/androguard) | 4.1.4 | Apache-2.0 | Verificar los APK |
+| ASM (del JDK) | — | BSD | Android simulado: convertir `android.jar` en clases que se pueden falsear |
+
+El proyecto Gradle (`android/app/build.gradle.kts`) se conserva para quien prefiera Android Studio, pero la compilación verificada es `android/build.sh` (ver [`compilacion.md`](compilacion.md)).
