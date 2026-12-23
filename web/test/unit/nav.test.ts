@@ -5,7 +5,7 @@ import { NavEngine, Simulator } from '../../src/nav/engine.ts';
 import { announce, fmtDist, fmtDur, laneAdvice, now, sayDist, sayRef, sentence, withArticle } from '../../src/nav/phrases.ts';
 import { hazardsOnRoute } from '../../src/nav/hazards.ts';
 import { Line, offset } from '../../src/util/geo.ts';
-import type { Fix, Hazard, Lane, Maneuver } from '../../src/types.ts';
+import type { Fix, Hazard, Lane, Maneuver, Route } from '../../src/types.ts';
 import { real } from './valhalla.fixture.ts';
 
 const route = () => parseRoutes(real, 'car', 'valhalla')[0];
@@ -106,6 +106,72 @@ test('sin GPS mucho rato: avisa una vez y no da distancias exactas con la posici
   assert.equal(during.filter((x) => /^Sin señal GPS/.test(x)).length, 1, during.join(' | '));
   assert.ok(!during.some((x) => /^En \d|metros, /.test(x)), 'distancia exacta sin GPS: ' + during.join(' | '));
   assert.ok(during.some((x) => /^Pronto, .*La posición es aproximada/.test(x)), during.join(' | '));
+});
+
+/** Carretera recta hacia el este de `km` kilómetros, con un túnel y un límite. */
+function road(km: number, tunnel: [number, number], limit: number): Route {
+  const n = km * 20 + 1, pts = Array.from({ length: n }, (_, i) => offset([-5, 42], 90, i * 50)), line = new Line(pts);
+  return {
+    id: 'r', mode: 'car', line, distance: line.length, duration: line.length / 25, live: false, delay: 0, roads: [{ d: 0, refs: ['A-6'], name: '' }], limits: new Int16Array(n).fill(limit),
+    times: Float64Array.from({ length: n }, (_, i) => line.cum[i] / 25), laneHints: [], tunnels: [tunnel], tolls: [], ferry: false, motorwayShare: 1, stops: [line.length], summary: 'A-6', source: 'offline',
+    steps: [{ type: 'depart', d: 0, text: '', at: pts[0] }, { type: 'arrive', d: line.length, text: '', at: pts[n - 1] }],
+  } as unknown as Route;
+}
+const fixAt = (r: Route, d: number, t: number, v: number, acc = 5, side = 0): Fix => { const q = r.line.at(d), p = side ? offset(q.p, 0, side) : q.p; return { lng: p[0], lat: p[1], acc, speed: v, brg: 90, t } as Fix; };
+
+test('túnel largo con frenazo dentro: al salir se retoma la posición sin dar la ruta por perdida', () => {
+  for (const inside of [8, 14, 30]) {
+    const r = road(12, [2000, 6000], 100);
+    let off = 0, t = T0, d = 0;
+    const e = new NavEngine(r, { onOffRoute: () => off++ }), v = 27;
+    let first: number | null = null;
+    for (let i = 0; i < 900 && d < 8000; i++, t += 1000) {
+      const blind = d > 2000 && d < 6000;
+      d += blind ? inside : v;
+      const s = blind ? e.tick(t) : e.update(fixAt(r, d, t, v));
+      if (!blind && d > 6000 && first === null) first = Math.abs(s.d - d);
+    }
+    assert.equal(off, 0, `desvío falso con ${inside} m/s dentro`);
+    assert.ok(first !== null && first < 15, `a la salida, ${first} m de error (${inside} m/s dentro)`);
+  }
+});
+
+test('a ciegas se supone el límite de la vía, no la velocidad de entrada', () => {
+  const r = road(12, [1000, 9000], 80), e = new NavEngine(r, {}), v = 33.3; // entra a 120 donde se va a 80
+  let t = T0, d = 0;
+  for (; d < 1000; t += 1000) { d += v; e.update(fixAt(r, d, t, v)); }
+  let s = e.tick(t);
+  for (let i = 0; i < 60; i++) { t += 1000; s = e.tick(t); }
+  const est = s.d - d, limit = (80 / 3.6) * 60;
+  assert.ok(est < limit * 1.25 && est > limit * 0.9, `${est.toFixed(0)} m en un minuto; a 80 km/h son ${limit.toFixed(0)}`);
+  assert.ok(s.estimated && s.uncertainty > 100, `margen ${s.uncertainty}`);
+});
+
+test('señal regular: la posición va más suave que el GPS y no se aleja de la real', () => {
+  const r = road(6, [5900, 5950], 100), e = new NavEngine(r, {}), v = 20;
+  let t = T0, d = 0, seed = 7, raw = 0, smooth = 0, n = 0, prev = 0, back = 0;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5;
+  for (; d < 5000; t += 1000) {
+    d += v;
+    const err = rnd() * 50, s = e.update(fixAt(r, Math.max(0, d + err), t, v, 25, rnd() * 20));
+    if (d > 400) { raw += Math.abs(err); smooth += Math.abs(s.d - d); n++; if (s.d < prev - 5) back++; }
+    prev = s.d;
+  }
+  assert.ok(smooth / n < (raw / n) * 0.75, `error medio ${(smooth / n).toFixed(1)} m; el del GPS, ${(raw / n).toFixed(1)}`);
+  assert.ok(back <= 2, `${back} saltos hacia atrás en ${n} posiciones`);
+});
+
+test('señal perdida en un semáforo, sin túnel en el mapa: al volver no se da la ruta por perdida', () => {
+  const r = road(8, [7900, 7950], 50);
+  let off = 0, t = T0, d = 0;
+  const e = new NavEngine(r, { onOffRoute: () => off++ });
+  for (let i = 0; i < 100; i++, t += 1000) { d += 14; e.update(fixAt(r, d, t, 14)); }
+  for (let i = 0; i < 25; i++, t += 1000) e.tick(t); // parado, pero el teléfono no lo sabe
+  let s = e.tick(t);
+  assert.ok(s.d - d > 150, 'la posición estimada se ha adelantado');
+  for (let i = 0; i < 6; i++, t += 1000) { d += 14; s = e.update(fixAt(r, d, t, 14)); }
+  assert.equal(off, 0);
+  assert.ok(Math.abs(s.d - d) < 10, `error ${s.d - d}`);
 });
 
 test('radares: se avisa el de la ruta, no el de una calle que cruza ni el del sentido contrario', () => {

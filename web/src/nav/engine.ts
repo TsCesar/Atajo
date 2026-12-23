@@ -138,14 +138,14 @@ export class NavEngine {
       this.advance(v, dt);
       return this.after(fix.t, true);
     }
-    // Al volver la señal (salida de un túnel), la posición estimada puede ir adelantada o atrasada: se busca en
-    // la ruta con ese margen, en vez de dar al coche por perdido y recalcular
-    const blind = this.estimatedMs ? this.margin() * 2 : 0;
+    // Al volver la señal (salida de un túnel, un semáforo bajo un puente), la posición estimada puede ir adelantada o
+    // atrasada: se busca en la ruta desde donde se perdió hasta algo más allá, en vez de dar al coche por perdido
+    const blind = this.estimatedMs ? this.margin() * 2 : 0, ran = blind ? this.estimatedM : 0;
     this.estimatedM = 0;
     this.estimatedMs = 0;
     const heading = v > (motor ? 3 : 1.2) ? fix.brg : null;
-    const back = this.started ? 25 + fix.acc + blind : 0;
-    const win = this.started ? Math.max(90, v * dt * 2.5 + 70 + fix.acc) + blind : Math.min(line.length, 1500);
+    const back = this.started ? 25 + fix.acc + blind + ran : 0;
+    const win = this.started ? Math.max(90, v * dt * 2.5 + 70 + fix.acc) + blind + ran * 0.4 : Math.min(line.length, 1500);
     const guess = this.d + v * dt;
     const tol = Math.max(MAX_OFF[mode] - 13, Math.min(MAX_OFF[mode] + 22, fix.acc + 20));
     const fits = (q: { off: number; brg: number } | null, t: number) =>
