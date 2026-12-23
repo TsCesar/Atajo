@@ -39,3 +39,10 @@ android/simulator/build/
 
 # APK de evaluación: clave de pruebas local
 eval.properties
+
+# Python
+__pycache__/
+
+# Estado local del servidor de la comunidad
+server/lugares.json
+server/lugares.json.tmp

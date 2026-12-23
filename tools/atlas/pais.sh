@@ -15,6 +15,12 @@ fin() { echo '::endgroup::'; }
 
 osm() { # osm <sufijo: latest o AAMMDD> <destino>
   : > "$2"
+  # El flujo de mapas ya ha descargado el país: se aprovecha
+  if [ "$1" = latest ] && [ -n "${EXTRACTO:-}" ]; then
+    osmium fileinfo -g header.option.osmosis_replication_timestamp "$EXTRACTO" | cut -c1-10 > "$w/osm-fecha"
+    grep -q 20 "$w/osm-fecha" || date -u -d yesterday +%F > "$w/osm-fecha"
+    tools/atlas/osm.sh "$EXTRACTO" "$2"; return
+  fi
   for e in $extractos; do
     curl -fsSL --retry 4 --retry-delay 10 -A "$UA" -o "$w/e.osm.pbf" "https://download.geofabrik.de/$e-$1.osm.pbf"
     ls -lh "$w/e.osm.pbf" | awk '{print $5}'
@@ -39,7 +45,7 @@ if [ -n "$base" ]; then
   python3 tools/atlas/overture.py "$w/ov0" "$cc" --anterior
   osm "$base" "$w/base.geojsonseq"
   construir "20${base:0:2}-${base:2:2}-${base:4:2}" "$w/ov0" "$w/base.geojsonseq" "" "$prev"
-  rm -rf "$w/base.geojsonseq" "$w/ov0"; rm -f "$prev"/*.atl; fin
+  rm -rf "${w:?}/base.geojsonseq" "${w:?}/ov0"; rm -f "${prev:?}"/*.atl; fin
 else
   gh release download lugares -p "estado-$low.ndjson.gz" -p "informe-$low.json" -D "$prev" 2>/dev/null || echo 'Primera generación de este país'
 fi
@@ -47,4 +53,6 @@ paso 'Overture'; python3 tools/atlas/overture.py "$w/ov" "$cc"; fin
 paso 'OpenStreetMap'; osm latest "$w/osm.geojsonseq"; fin
 paso 'Construcción'; construir "$(date +%F)" "$w/ov" "$w/osm.geojsonseq" "$prev/estado-$low.ndjson.gz" "$out"; fin
 paso 'Comprobación'; node --max-old-space-size="${MEMORIA:-13000}" --experimental-strip-types --no-warnings tools/atlas/validar.ts "$out"/lugares-"$low"-*.atl "$out/informe-$low.json" "$prev/informe-$low.json" ${FORZAR:+--forzar}; fin
-rm -rf "$w"
+# Los contornos de municipios y regiones sirven también para repartir los mapas
+if [ -n "${CONSERVAR:-}" ]; then mkdir -p "$CONSERVAR"; cp "$w/ov/mun-$cc.ndjson" "$CONSERVAR/"; fi
+rm -rf "${w:?}"

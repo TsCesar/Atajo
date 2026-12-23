@@ -1,0 +1,109 @@
+# Mapas sin conexión de todo el mundo, país a país: mapa, rutas y búsqueda por zonas, y los lugares (Live
+# Places) con la misma descarga. Se ejecuta al cambiar tools/mundo/lote.txt en la rama de la RC3 o a mano; la
+# ejecución periódica necesita estar en la rama principal y queda a la espera de autorización.
+# Publica en Releases de datos (preliminares). No toca main ni publica versiones de la app.
+name: Mapas del mundo
+on:
+  push:
+    branches: [develop/v2.0-rc3]
+    paths: ['tools/mundo/lote.txt']
+  workflow_dispatch:
+    inputs:
+      paises: { description: 'Códigos separados por comas (PT,FR,MA)', required: true, default: 'AD' }
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      lote: ${{ steps.p.outputs.lote }}
+      paralelo: ${{ steps.p.outputs.paralelo }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env:
+          PAISES: ${{ inputs.paises }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, re
+          ok = {p['cc'] for p in json.load(open('tools/mundo/paises.json'))}
+          src = os.environ['PAISES'].replace(',', '\n') if os.environ.get('PAISES') else open('tools/mundo/lote.txt').read()
+          l, n = [], 6
+          for x in src.splitlines():
+              x = x.strip()
+              m = re.match(r'paralelo=(\d+)$', x)
+              if m: n = min(12, int(m[1]))
+              w = x.split()
+              if w and w[0].upper() in ok: l.append({'cc': w[0].upper(), 'o': ' '.join(o for o in w[1:] if o in ('--sin-mapa', '--sin-lugares'))})
+          print('lote=' + json.dumps(l[:250])); print(f'paralelo={n}')
+          PY
+      - name: Crear las Releases de datos si no existen
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          python3 -c "import sys; sys.path.insert(0,'tools/mundo'); import publicar as p; p.ensure(p.CAT,'Mapas sin conexión: catálogo'); [p.ensure(t,'Mapas sin conexión: '+k) for k,t in p.REL.items()]"
+          python3 -c "import sys; sys.path.insert(0,'tools/atlas'); import publicar; publicar.ensure()"
+  pais:
+    needs: plan
+    if: needs.plan.outputs.lote != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.plan.outputs.paralelo) }}
+      matrix:
+        p: ${{ fromJSON(needs.plan.outputs.lote) }}
+    name: ${{ matrix.p.cc }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: Herramientas
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL &
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool libosmium2-dev zlib1g-dev libexpat1-dev libbz2-dev
+          pip install -q 'duckdb>=1.1,<2' 'shapely>=2'
+          (cd web && npm ci --omit=dev --ignore-scripts --silent)
+          wait
+          d=/mnt; [ "$(df --output=avail / | tail -1)" -gt "$(df --output=avail /mnt | tail -1)" ] && d=$HOME
+          sudo mkdir -p $d/w && sudo chown "$USER" $d/w && echo "TRABAJO=$d/w" >> "$GITHUB_ENV" && df -h $d
+      - name: Fuentes comunes del mapa (agua, Natural Earth)
+        uses: actions/cache@v4
+        with:
+          path: ~/fuentes
+          key: planetiler-fuentes-0.11.2
+      - name: Construir y comprobar
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          set -o pipefail
+          export FUENTES=$HOME/fuentes RUNNER_TEMP=$TRABAJO
+          tools/mundo/pais.sh '${{ matrix.p.cc }}' "$TRABAJO/out" ${{ matrix.p.o }} 2>&1 | tee registro.txt || {
+            echo "::error title=Registro::$(tail -c 3500 registro.txt | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+      - name: Publicar los ficheros
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          python3 tools/mundo/publicar.py subir "$TRABAJO/out"
+          [ -d "$TRABAJO/out/lugares" ] && python3 tools/atlas/publicar.py subir "$TRABAJO/out/lugares" && cp "$TRABAJO"/out/lugares/ficha-*.json "$TRABAJO/out/ficha/" || true
+          mv "$TRABAJO/out/ficha" ficha; cp registro.txt ficha/registro-${{ matrix.p.cc }}.txt; ls ficha
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ficha-${{ matrix.p.cc }}
+          path: ficha/
+          retention-days: 10
+  catalogo:
+    needs: [plan, pais]
+    if: always() && needs.plan.outputs.lote != '[]'
+    runs-on: ubuntu-latest
+    concurrency: mundo-catalogo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: fichas, pattern: 'ficha-*' }
+      - name: Catálogo de mapas y puntero de lugares
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          python3 tools/mundo/publicar.py catalogo fichas
+          python3 tools/atlas/publicar.py puntero fichas

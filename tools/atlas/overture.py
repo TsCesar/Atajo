@@ -26,6 +26,7 @@ def main():
     ap.add_argument('out'); ap.add_argument('paises')
     ap.add_argument('--release', default=''); ap.add_argument('--anterior', action='store_true')
     ap.add_argument('--places', default='', help='parquet local (pruebas)'); ap.add_argument('--areas', default='')
+    ap.add_argument('--solo-contornos', action='store_true', help='solo municipios y regiones')
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     rel = a.release or ('local' if a.places else releases()[-2 if a.anterior else -1])
@@ -50,7 +51,9 @@ def main():
       FROM read_parquet('{P}', hive_partitioning=1) WHERE names.primary IS NOT NULL"""
     if not cc:
         cc = [r[0] for r in con.execute(f"SELECT DISTINCT addresses[1].country FROM read_parquet('{P}', hive_partitioning=1)").fetchall() if r[0] and re.fullmatch('[A-Z]{2}', r[0])]
-    if len(cc) == 1:
+    if a.solo_contornos:
+        pass
+    elif len(cc) == 1:
         con.execute(f"COPY ({sel} AND addresses[1].country = '{cc[0]}') TO '{a.out}/ov-{cc[0]}.ndjson' (FORMAT json)")
     else:
         # Varios países: una sola lectura de S3 y un fichero por país
