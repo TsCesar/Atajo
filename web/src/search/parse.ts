@@ -89,4 +89,3 @@ export function parseCoords(q: string): LngLat | null {
   const lat = parseFloat(m[1].replace(',', '.')), lng = parseFloat(m[2].replace(',', '.'));
   return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat || lng) ? [lng, lat] : null;
 }
-

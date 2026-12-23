@@ -1,4 +1,33 @@
-# Limitaciones reales de Atajo 2.0.0-RC1
+# Limitaciones reales de Atajo 2.0.0-RC2
+
+## RC2 (23/12/2026)
+
+- **Índice abierto de lugares**: datos de Overture (Meta, Microsoft, Foursquare, BrightQuery…) con
+  confianza variable y sin verificación sobre el terreno. La app enseña la fuente y la fiabilidad y no lo
+  presenta como verificado. Algunos negocios aparecen con el nombre comercial que usan en redes (el
+  karting de Villaturiel figura como «Indoor Kart Leon»); otros pueden estar cerrados aunque Overture no
+  lo sepa. En el centro de las grandes ciudades solo se consultan las celdas más cercanas (pocos km).
+- **Karting GP de León**: el nombre exacto «Karting GP» no existe en ninguna fuente abierta; la app
+  ofrece los kartings de la zona («Indoor Kart Leon» en Villaturiel, a unos 4 km de la dirección de
+  Valdesogo de Arriba que publica Yumping, y el Circuito Benamariel Karting). La identidad y la posición
+  exacta deben comprobarse sobre el terreno (S.1).
+- **Proveedores comerciales** (Google Places, TomTom): no activados (sin autorización ni contrato).
+- **Todo el municipio**: depende del límite municipal de OpenStreetMap y de que Overpass responda; un
+  municipio grande puede tardar varios segundos. Restaurantes y comercios que no estén en OSM ni en
+  Overture no aparecen.
+- **Mapas de España**: se publican en una Release preliminar de GitHub; no hay actualizaciones
+  incrementales; los tamaños y la memoria de los grafos de provincia grandes están por medir en
+  teléfonos reales.
+- **Rutas entre provincias sin conexión**: por la red principal y con el enlace más cercano, solo coche y
+  moto; pueden no ser las más cortas. Entre países (Madrid–Lisboa) aún no: falta la red de Portugal.
+- **Rendimiento en tablets**: el tope de píxeles y el nuevo criterio de Automático no se han podido medir
+  en tablets reales; en el entorno de medición (sin GPU) RC1 y RC2 salen iguales.
+- **Voz**: depende del reconocimiento del sistema (Google o el del fabricante); sin conexión puede no
+  estar disponible según el teléfono.
+- **Android Auto y CarPlay**: bloqueados (docs/ios-carplay.md). Perfiles de eléctrico, autocaravana y
+  camión: no activados sin datos validados.
+- **Smart Stops**: sin presupuesto ni preferencias de comida todavía (hoja de ruta).
+
 
 Lo que la RC1 no hace, o hace con condiciones. Se mantiene al día con cada cambio.
 

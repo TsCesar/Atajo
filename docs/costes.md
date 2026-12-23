@@ -1,6 +1,51 @@
 # Costes de operación e infraestructura
 
-Cuánto costaría mantener Atajo con 100, 1.000, 10.000 y 100.000 usuarios activos al mes, qué límites de cada servicio se alcanzan antes y qué alternativas hay. Precios y condiciones consultados el 22 de diciembre de 2026 en las páginas enlazadas; **ningún importe de este documento es una tarifa inventada**: cuando un proveedor no publica el precio, se dice. No se ha contratado nada.
+Cuánto costaría mantener Atajo con 100, 1.000, 10.000, 100.000 y 1.000.000 de usuarios activos al mes, qué límites de cada servicio se alcanzan antes y qué alternativas hay. Precios y condiciones consultados el 22 de diciembre de 2026 en las páginas enlazadas; **ningún importe de este documento es una tarifa inventada**: cuando un proveedor no publica el precio, se dice. No se ha contratado nada.
+
+## Novedades de la RC2 (23/12/2026)
+
+Precios consultados el 23/12/2026 en las páginas enlazadas. No se ha contratado nada ni se ha puesto
+ninguna clave en el APK.
+
+### Piezas nuevas y su coste
+
+| Pieza | Dónde está hoy | Tamaño medido | Coste hoy | Qué pasa al crecer |
+| --- | --- | --- | --- | --- |
+| Índice abierto de lugares (Overture, 2,67 M lugares de España) | Rama `datos-lugares` del repositorio, servida por raw.githubusercontent.com | 3.329 celdas, 416 MB sin comprimir (el servidor las manda comprimidas); celda mayor 426 kB | 0 € | GitHub no es una CDN para apps: con miles de usuarios conviene moverlo a almacenamiento de objetos (abajo) |
+| Regiones de España (mapa PMTiles por comunidad, rutas y búsqueda por provincia, red principal) | Release preliminar «regiones» del repositorio, generada por Actions | Se anota en el catálogo al publicarse (ver docs/mapas-sin-conexion.md) | 0 € | Igual: almacenamiento con salida gratuita |
+| Generación de datos (Planetiler, DuckDB, pyosmium) | GitHub Actions (repositorio público) | 6 min el índice; la generación de España, del orden de una a dos horas | 0 € (minutos gratuitos de repositorios públicos) | Igual mientras el repositorio sea público |
+| Banco de búsquedas reales | GitHub Actions | 55 búsquedas | 0 € | — |
+
+**Almacenamiento propio si hace falta** ([Cloudflare R2](https://developers.cloudflare.com/r2/pricing/)): 10 GB-mes, 1 M de operaciones de escritura y 10 M de lecturas gratis al mes; después 0,015 $/GB-mes, 4,50 $ por millón de escrituras y 0,36 $ por millón de lecturas, **sin coste de salida de datos**. El índice (0,4 GB) y las regiones de España (unos pocos GB) caben en el tramo gratuito de almacenamiento; lo que cuenta son las lecturas.
+
+### Proveedores comerciales de lugares (opcionales, no activados)
+
+Solo servirían para lo que no está en OpenStreetMap ni en Overture. Atajo funciona sin ellos.
+
+| Proveedor | Precio publicado | Gratis | Condición a revisar antes de contratar |
+| --- | --- | --- | --- |
+| [Google Places API (New)](https://developers.google.com/maps/billing-and-pricing/pricing), Text Search Pro | 32 $ por 1.000 hasta 100.000 al mes, con descuentos por volumen | 5.000 al mes (Pro); Essentials 10.000 | Términos de uso con mapas que no son de Google y almacenamiento de resultados; fotos solo por su API |
+| [TomTom Search API](https://developer.tomtom.com/pricing), Fuzzy/POI Search | 2,50 $ por 1.000 | La tienda indica 2.500 peticiones no-tesela al día; la página nueva de precios indica 2.500 al mes para Search API: hay que confirmarlo | Atribución; créditos prepago |
+
+Ejemplo verificable: con 1.000 usuarios y un 10 % de búsquedas que no encuentran nada en las fuentes abiertas (24.000 al mes con los supuestos de abajo), Google Text Search Pro costaría (24.000 − 5.000) × 32 $/1.000 ≈ 608 $/mes; TomTom Search, ≈ 60 $/mes si el tramo gratuito fuera solo el mensual. Por eso no se activa: la fuente abierta cubre la mayoría de los casos (docs/busqueda.md).
+
+### 1.000.000 de usuarios activos al mes (estimación de infraestructura, no precio verificado)
+
+Con los mismos supuestos por usuario: 2.400 M de teselas, 26 M de rutas, 240 M de peticiones de
+autocompletado y 40 M de consultas de lugares al mes. Los servicios públicos quedan descartados; haría
+falta infraestructura propia o contratos:
+
+| Bloque | Qué haría falta | Coste |
+| --- | --- | --- |
+| Mapa | Teselas de las regiones (PMTiles) en almacenamiento con CDN; con regiones descargadas la mayoría no se piden | R2: 2.400 M lecturas → ≈ 860 $/mes si todo saliera del almacenamiento (0,36 $/M); con descargas por región, mucho menos. Estimación |
+| Rutas | Valhalla propio en varios servidores (10 peticiones/s de media, picos de 50) | Varios servidores del tipo AX42 (97,30 €/mes cada uno, precio de Hetzner de la tabla de abajo); el número exacto hay que medirlo |
+| Búsqueda | Photon/índice propio de España en 2-3 servidores; índice abierto en almacenamiento | Servidores como los de rutas + R2 (≈ 2 lecturas de celda por búsqueda nueva: unos 100 $/mes) |
+| Lugares | Overpass propio o el índice abierto ampliado | 1-2 servidores |
+| Tiempo | Open-Meteo comercial o propio | Precio comercial no publicado |
+
+Orden de magnitud: unos pocos miles de euros al mes, dominados por servidores y operación (guardias,
+copias, actualizaciones semanales de datos). Es una estimación de dimensionado, no un presupuesto: los
+precios unitarios verificados son los de Hetzner y R2 citados; el número de máquinas no se ha medido.
 
 ## Novedades de la RC1
 

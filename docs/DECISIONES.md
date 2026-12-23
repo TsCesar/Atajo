@@ -107,3 +107,48 @@ El reconocimiento continuo (sin tocar) obliga a mantener el micrófono abierto m
 ## D25 · Ajustes remotos que solo pueden apagar
 
 `flags.json` permite retirar una función con problemas o desplegarla poco a poco sin publicar otra versión. Por seguridad, solo puede cambiar `on` y `rollout` de funciones que la app ya conoce, nunca el plan de una función ni activar cobros, y se aplica en el arranque siguiente para que nada cambie en mitad de un viaje.
+
+## D26 · Universal Search como módulo puro y con varias fuentes
+
+La búsqueda de la RC1 dependía de una sola familia de datos (OpenStreetMap, por Photon y Nominatim). El
+caso «Karting GP de León» demostró que ningún ajuste del orden lo arreglaba: el sitio no está en OSM.
+La RC2 consulta varias fuentes a la vez (OSM, CartoCiudad, índice abierto de Overture, Overpass y lo
+descargado), une duplicados sin juntar sucursales y marca la calidad de cada resultado. El motor no
+toca el teléfono: la red se inyecta, así que el mismo código se mide con servicios reales en Actions
+(banco de búsquedas) y serviría en otra plataforma.
+
+## D27 · Índice abierto de lugares propio y estático, sin servidor
+
+Para cubrir comercios que no están en OSM sin contratar nada: el tema *places* de Overture (CDLA-
+Permissive-2.0 y Apache-2.0, sin obligación de compartir igual) se reparte en 3.329 celdas de hasta
+2.500 lugares y se sirve como ficheros estáticos. La app baja solo las celdas de alrededor. Ventajas:
+coste cero, sin claves y reutilizable sin conexión. Límite: en el centro de una gran ciudad el radio
+útil es de pocos kilómetros; para eso haría falta un índice por nombre en servidor (hoja de ruta). Los
+lugares de este índice nunca se presentan como verificados: llevan fuente y fiabilidad.
+
+## D28 · Proveedores comerciales de lugares: preparados en la arquitectura, no activados
+
+Google Places y TomTom cubrirían más negocios, pero cuestan (precios en docs/costes.md), tienen
+condiciones de uso propias y su clave no puede ir en el APK. No se activan sin autorización; si se
+autorizan, irán detrás de un servidor propio con tope de gasto.
+
+## D29 · Mapas sin conexión propios en PMTiles y descargas agrupadas
+
+OpenFreeMap solo permite descargas pequeñas empezadas por la persona: una comunidad eran decenas de
+partes. Se genera el mapa de España con Planetiler (mismo esquema que OpenFreeMap, así que el estilo no
+cambia) y se recorta por comunidad; con las rutas por provincia y la red principal forman grupos que se
+descargan en una sola operación. La parte nativa no cambia: ya descargaba paquetes de varios ficheros
+con reanudación y SHA-256 y servía ficheros por rangos.
+
+## D30 · Rutas entre regiones por la red principal
+
+Cargar dos provincias enteras y unirlas por identificadores de OSM obligaba a cambiar el formato. Con
+la red principal de España (autopistas a carreteras principales) como paquete aparte, una ruta entre
+provincias son tres etapas de grafos ya existentes unidas en una respuesta OSRM. Es una aproximación
+(el enlace es el punto de la red principal más cercano), se dice en la documentación y con conexión se
+recalcula. Solo coche y moto.
+
+## D31 · Voz en ruta con un toque y órdenes cerradas
+
+Como en D24: dictado del sistema tras un toque, sin escucha continua. Las órdenes son pocas y claras;
+lo que no se entiende se dice en vez de adivinarlo.

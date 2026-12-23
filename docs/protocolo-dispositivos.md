@@ -117,3 +117,26 @@ Prepara: `Atajo-2.0.0-eval.apk` (se instala aparte) o `Atajo-2.0.0.apk` sobre la
 ## Cómo informar
 
 Por cada ✗: teléfono, Android, perfil gráfico, qué se hizo, qué pasó, captura o vídeo y hora (para cruzarla con el registro). Para fallos de posición, una captura de pantalla del aviso de ubicación ayuda mucho.
+
+## RC2: casos nuevos (S.1-S.14)
+
+Antes de empezar: Atajo 2.0.0-RC2 instalado como actualización de la RC1 (debe conservar favoritos,
+historial, ajustes y regiones), conexión wifi y datos, y la ubicación activada. Anotar en cada caso:
+dispositivo, versión de Android, resultado (bien / mal / a medias) y, si falla, captura y hora.
+
+| Caso | Pasos | Resultado esperado |
+| --- | --- | --- |
+| S.1 Karting GP de León | En León, buscar «Karting GP de León», luego «Karting León» y «Karting Leom» | Aparece un karting de las afueras (Villaturiel/Valdesogo de Arriba) marcado como «índice abierto» con su fiabilidad; la ciudad de León no sale como si fuera el karting. Comprobar en el sitio que la posición es la del circuito y anotar la distancia si no lo es |
+| S.2 Negocios pequeños | Buscar tres comercios del barrio que conozcas (nombre exacto, incompleto y con una errata) | Salen; lo que coincide solo en parte va bajo «Coinciden solo en parte» |
+| S.3 Direcciones y portales | «Calle Ancha 1, León», «Avda. Ordoño II 10 León», un código postal | La dirección o el código postal correcto, primero |
+| S.4 Todo el municipio | Gasolineras → «Todo el municipio» en León; luego farmacias y restaurantes | Aparecen todas las del término municipal (contar las del Ministerio en geoportalgasolineras.es para León y comparar); «Mostrar más» enseña el resto |
+| S.5 Otro municipio y zona visible | «Otro municipio» → Ponferrada; mover el mapa y «Buscar aquí» | Resultados de Ponferrada; luego de la zona visible |
+| S.6 Búsqueda con intención | «Mercadona cerca de mí», «Restaurante italiano abierto», «Parking cerca de la catedral», «Qué visitar con niños cerca de mí» | Fila de acción adecuada en cada caso; abiertos solo si hay horario |
+| S.7 Castilla y León en una descarga | Mapas sin conexión → «Castilla y León» → descargar con wifi; pausar a mitad y reanudar; cortar la wifi y volver | Una sola barra; la pausa y la reanudación afectan a todo; al terminar, el mapa, las rutas y la búsqueda funcionan en modo avión |
+| S.8 España | Ver el tamaño de «España entera» y el aviso de espacio (no hace falta descargarla entera) | Tamaño total y aviso si no cabe |
+| S.9 Ruta entre provincias sin conexión | Con Castilla y León descargada y en modo avión: León → Valladolid y León → Zamora | Calcula la ruta por la red principal y navega; si falta una región, dice cuál |
+| S.10 Tablet horizontal | Tablet de 8-11" en horizontal: abrir el menú, tocar los botones de la fila (Casa, Trabajo, Conducir sin destino), arrastrar y hacer zoom en la ciudad durante un minuto | Todos los botones visibles sin desplazar de lado; mapa fluido; en Ajustes → Pantalla, el perfil que ha elegido Automático y su motivo |
+| S.11 Qué ver cerca | Entrar desde el menú pequeño y desde Categorías (botón ancho arriba) | Misma pantalla, mismos sitios y misma selección; secciones Imprescindibles, Gratis (solo si consta), En familia |
+| S.12 Itinerario | Crear un itinerario de un día saliendo a las 11:00 con ritmo tranquilo | Pausa para comer hacia las 14:00; los sitios sin horario avisan |
+| S.13 Voz en ruta | En navegación, «Pedir por voz»: «busca una gasolinera», «¿cuánto falta?», «repite la instrucción», «cancela la ruta» | Cada orden hace lo que dice; lo que no entiende lo dice |
+| S.14 Navigation API | Abrir `atajo://navigate?q=Karting%20GP%20de%20Le%C3%B3n&avoid=tolls` desde otra app o un atajo | Busca con Universal Search, evita peajes y pide confirmación si ya hay una ruta |

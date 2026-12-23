@@ -144,6 +144,11 @@ async function resolveTarget(t: Target): Promise<Place | null> {
     return { ...(p ?? { icon: 'marker' }), name: t.name ?? p?.name ?? 'Destino', id: `pt:${t.at.join()}`, at: t.at };
   }
   const [p] = await search(t.address, me()).catch(() => [] as Place[]);
+  // Solo coincide en parte: no se navega a ciegas, la persona elige en el buscador
+  if (p && p.quality === 'partial') {
+    push({ id: 'search', for: 'go', text: t.address });
+    return null;
+  }
   return p ? { ...p, name: t.name ?? p.name } : null;
 }
 
@@ -179,7 +184,8 @@ async function runLink(a: Exclude<LinkAction, null>) {
     const p = await resolveTarget(t);
     // Mientras se buscaba el destino ha llegado otra petición: esta ya no vale
     if (stale()) return null;
-    if (!p) say('No encuentro ese destino');
+    // Si se ha abierto el buscador para elegir (coincidencia parcial), no hace falta el aviso
+    if (!p && screen.value.id !== 'search') say('No encuentro ese destino');
     return p;
   };
   // Preferencias de la ruta que pide la otra app: se aplican a esta ruta y quedan como ajustes visibles

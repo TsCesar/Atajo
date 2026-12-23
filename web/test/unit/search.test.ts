@@ -151,3 +151,35 @@ test('intención: categorías, marcas, sitio, abierto, de camino', () => {
   assert.deepEqual(parseIntent('farmacias en Ponferrada').where, { kind: 'place', name: 'ponferrada' });
   assert.equal(parseIntent('Karting Leon').kind, 'name');
 });
+
+test('banco real: Photon caído → Nominatim; un nombre exacto lejano gana a un parecido cercano', async () => {
+  const MAD: [number, number] = [-3.7038, 40.4168];
+  const env = fakeEnv([
+    [/photon/, () => { throw Object.assign(new Error('tiempo'), { kind: 'timeout' }); }],
+    [/nominatim/, [{ osm_type: 'way', osm_id: 1, lat: '37.1761', lon: '-3.5881', name: 'Alhambra', category: 'tourism', type: 'attraction', address: { city: 'Granada', province: 'Granada' } }]],
+    [/cartociudad/, []],
+    [/datos\.test\/es\/index\.json/, { v: 1, cells: [['m', -4, 40, -3, 41, 1]] }],
+    [/datos\.test\/es\/c\/m\.json/, { v: 1, cats: ['hotel'], p: [['Hostal Alhambra Suites', -3.70, 40.41, 0, 0.9, 'Calle Espoz y Mina 8', 'Madrid']] }],
+  ]);
+  const r = await runSearch(env, 'Alhambra', { near: MAD });
+  assert.ok(env.calls.some((u) => /nominatim/.test(u)), 'sin Photon se pregunta a Nominatim');
+  assert.equal(r.hits[0].name, 'Alhambra');
+});
+
+test('banco real: «Albarracín» no es «Alba…», el portal manda en direcciones y «… Bilbao» es la ciudad', async () => {
+  assert.equal(wordScore('albarracin', 'alba'), 0);
+  assert.ok(wordScore('karting', 'kart') >= 0.6);
+  const LE: [number, number] = [-5.5706, 42.5987];
+  const l = rankAll(tokens('Calle Ancha 1, León'), 'Calle Ancha 1, León', [[
+    { id: 'a', name: 'Expendeduría Número 1 de León', kind: 'Tienda', address: 'Calle Ancha, 11, León', at: [-5.5675, 42.5985], src: ['overture'], conf: 0.9 },
+    { id: 'b', name: 'Calle Ancha, 1', kind: 'Dirección', address: '24003, León', at: [-5.5676, 42.5986], src: ['cartociudad'] },
+  ]], LE, undefined, true);
+  assert.equal(l[0].id, 'b');
+  const env = fakeEnv([
+    [/photon.*osm_tag=place/, (u: string) => (/q=bilbao(&|$)/i.test(u) ? { features: [photonFeature('Bilbao', [-2.934, 43.263], 'place', 'city')] } : { features: [] })],
+    [/photon/, (u: string) => (/lat=43/.test(u) ? { features: [photonFeature('Museo Guggenheim', [-2.934, 43.2687], 'tourism', 'museum', { city: 'Bilbao' })] } : { features: [photonFeature('Museo Guggenheim', [-3.70, 40.42], 'shop', 'gift', { city: 'Madrid' })] })],
+  ], { index: null });
+  const r = await runSearch(env, 'Museo Guggenheim Bilbao', { near: [-3.7038, 40.4168] });
+  assert.equal(r.place?.name, 'Bilbao');
+  assert.ok(r.hits[0].at[1] > 43, `primero ${r.hits[0].name} en ${r.hits[0].at}`);
+});

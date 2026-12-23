@@ -74,7 +74,9 @@ const env: Env = {
 };
 
 interface Case { id: string; tipo: string; q: string; desde: string; nombre: string; en: LngLat; km: number; obligatorio?: boolean }
-const ok = (c: Case, p: Place) => new RegExp(c.nombre).test(fold(p.name)) && dist(c.en, p.at) <= c.km * 1000;
+// Sin tildes ni eñes para comparar con el criterio («Ordoño», «Riaño», «Peñalba»)
+const bare = (s: string) => fold(s).replace(/ñ/g, 'n');
+const ok = (c: Case, p: Place) => new RegExp(c.nombre).test(bare(p.name)) && dist(c.en, p.at) <= c.km * 1000;
 const dups = (l: Place[]) => l.filter((p, i) => l.some((o, j) => j < i && fold(o.name) === fold(p.name) && dist(o.at, p.at) < 150)).length;
 
 const rows: any[] = [];

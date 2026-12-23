@@ -5,7 +5,7 @@ import { appCategoryOfPlace } from './categories.ts';
 import { parseIntent, type Intent } from './intent.ts';
 import { OpenIndex, toPlace as openToPlace } from './openindex.ts';
 import { describe } from '../api/kinds.ts';
-import { fromCartoCiudad, fromNominatim, fromPhoton } from './parse.ts';
+import { fromCartoCiudad, fromNominatim, fromPhoton, parseCoords } from './parse.ts';
 import { fold, match, sound, tokens, variants, type Tokens } from './text.ts';
 
 /**
@@ -60,7 +60,7 @@ export interface Progress {
   /** fuentes que han fallado */
   failed: string[];
   /** sitio de la coletilla («de León») si se ha confirmado */
-  place?: { name: string; at: LngLat };
+  place?: { name: string; at: LngLat; town?: boolean };
   done: boolean;
 }
 
@@ -69,6 +69,8 @@ export const CARTO = 'https://www.cartociudad.es/geocoder/api/geocoder';
 export const NOMINATIM = 'https://nominatim.openstreetmap.org';
 
 const PLACE_KINDS = new Set(['Ciudad', 'Municipio', 'Pueblo', 'Aldea', 'Distrito', 'Barrio', 'Provincia', 'Comunidad autónoma']);
+const TOWNS = new Set(['Ciudad', 'Municipio']);
+const ADDRESS_KINDS = new Set(['Dirección', 'Calle', 'Código postal']);
 
 /** Une dos sitios que son el mismo: el de OSM manda y se completa con lo que traiga el otro. */
 function merge(a: Place, b: Place): Place {
@@ -104,7 +106,7 @@ interface Scored {
  * Puntúa y ordena. `q` son las palabras buscadas; `tail` el sitio de la coletilla («de León»): lo que
  * está cerca de él da por buenas esas palabras aunque no estén en el nombre.
  */
-export function rankAll(q: Tokens, raw: string, lists: Place[][], near: LngLat | null, tail?: { name: string; at: LngLat }): Place[] {
+export function rankAll(q: Tokens, raw: string, lists: Place[][], near: LngLat | null, tail?: { name: string; at: LngLat; town?: boolean }, addressLike = false): Place[] {
   const tailWords = tail ? new Set(tokens(tail.name).key) : null;
   const tailFree = tailWords ? { ...q, key: q.key.filter((w) => !tailWords.has(w)) } : null;
   const full = fold(raw), nums = q.nums;
@@ -122,13 +124,22 @@ export function rankAll(q: Tokens, raw: string, lists: Place[][], near: LngLat |
       if (m.score < 0.45 || (!m.complete && m.score < 0.55)) return;
       let s = m.score * 4 + (m.exact ? 1.6 : m.complete ? 0.9 : 0);
       if (fold(p.name) === full) s += 0.6;
+      // Palabras de más en el nombre («Hostal Alhambra Suites» para «Alhambra») restan un poco
+      const more = Math.max(0, tokens(p.name).key.length - q.key.length);
+      if (!m.exact) s -= Math.min(0.5, more * 0.12);
       if (near) {
+        // Por nombre, la cercanía ayuda a desempatar pero no gana a un nombre exacto lejano
         const d = dist(near, p.at);
-        s += 1.2 / (1 + d / 5000) + 0.6 / (1 + d / 60000);
+        s += 0.9 / (1 + d / 15000) + 0.4 / (1 + d / 150000);
       }
-      if (tail) s += nearTail ? 0.7 : -0.6;
+      // «… de Córdoba»: lejos de Córdoba casi no vale aunque el nombre encaje. Si el nombre completo es
+      // exactamente lo escrito («Casa de Campo»), la coletilla era parte del nombre y no resta.
+      if (tail) s += nearTail ? 0.7 : m.exact ? 0 : tail.town ? -2 : -0.6;
       if (PLACE_KINDS.has(p.kind ?? '') && m.exact) s += 0.8;
-      if (nums.length && new RegExp(`(^|\\D)${nums[nums.length - 1]}(\\D|$)`).test(p.name)) s += 1.2;
+      if (m.exact && p.src?.includes('osm')) s += 0.3;
+      // El número de portal solo cuenta en direcciones (no en «Expendeduría número 1»)
+      if (nums.length && ADDRESS_KINDS.has(p.kind ?? '') && new RegExp(`(^|\\D)${nums[nums.length - 1]}(\\D|$)`).test(p.name)) s += 1.2;
+      if (addressLike && p.kind === 'Dirección') s += 0.8;
       // La fuente: el orden que da cada buscador y, en el índice abierto, su confianza
       s += 0.5 * (1 - i / Math.max(8, l.length));
       if (p.src?.includes('overture')) s += ((p.conf ?? 0.5) - 0.65) * 1.2;
@@ -205,20 +216,20 @@ async function openIndex(env: Env, q: Tokens, at: LngLat, radius: number, catego
 }
 
 /** «León», «Ponferrada»: ¿es un sitio? Se comprueba con Photon y, si falla, con CartoCiudad. */
-export async function placeNamed(env: Env, name: string, near: LngLat | null, signal?: AbortSignal): Promise<{ name: string; at: LngLat } | null> {
+export async function placeNamed(env: Env, name: string, near: LngLat | null, signal?: AbortSignal, townsOnly = false): Promise<{ name: string; at: LngLat; town?: boolean } | null> {
   const want = fold(name).replace(/^(la|el|los|las) /, '');
-  const ok = (p: Place) => PLACE_KINDS.has(p.kind ?? '') && fold(p.name).replace(/^(la|el|los|las) /, '') === want;
+  const ok = (p: Place) => (townsOnly ? TOWNS : PLACE_KINDS).has(p.kind ?? '') && fold(p.name).replace(/^(la|el|los|las) /, '') === want;
   try {
     const l = await photon(env, name, near, 0.2, signal, '&osm_tag=place');
     const p = l.find(ok);
-    if (p) return { name: p.name, at: p.at };
+    if (p) return { name: p.name, at: p.at, town: TOWNS.has(p.kind ?? '') };
   } catch (e) {
     if (signal?.aborted) throw e;
   }
   try {
     const l = await carto(env, name, null, signal);
     const p = l.find(ok);
-    if (p) return { name: p.name, at: p.at };
+    if (p) return { name: p.name, at: p.at, town: TOWNS.has(p.kind ?? '') };
   } catch (e) {
     if (signal?.aborted) throw e;
   }
@@ -232,13 +243,20 @@ export async function placeNamed(env: Env, name: string, near: LngLat | null, si
  * Cancela con `opts.signal`.
  */
 export async function runSearch(env: Env, text: string, opts: SearchOpts, onProgress?: (p: Progress) => void): Promise<Progress> {
-  const intent = parseIntent(text);
   const { signal, near } = opts;
+  const at0 = parseCoords(text);
+  if (at0) {
+    const p: Progress = { intent: { raw: text, kind: 'name', text }, hits: [{ id: `pt:${at0.join()}`, name: `${at0[1].toFixed(5)}, ${at0[0].toFixed(5)}`, kind: 'Coordenadas', icon: 'marker', at: at0, quality: 'exact' }], pending: [], failed: [], done: true };
+    onProgress?.(p);
+    return p;
+  }
+  const intent = parseIntent(text);
   const q = tokens(intent.kind === 'name' ? intent.text : text);
   const lists: Place[][] = [];
   const pending = new Set<string>(), failed: string[] = [];
-  let tail: { name: string; at: LngLat } | undefined;
-  const state = (done: boolean): Progress => ({ intent, hits: rankAll(q, intent.text, lists, near, tail), pending: [...pending], failed, place: tail, done });
+  let tail: { name: string; at: LngLat; town?: boolean } | undefined;
+  const addressLike = /\d/.test(text) || q.key.some((w) => ['calle', 'avenida', 'plaza', 'paseo', 'carretera', 'camino', 'ronda', 'travesia', 'glorieta'].includes(w));
+  const state = (done: boolean): Progress => ({ intent, hits: rankAll(q, intent.text, lists, near, tail, addressLike), pending: [...pending], failed, place: tail, done });
   const emit = () => !signal?.aborted && onProgress?.(state(false));
 
   const ask = (id: string, run: () => Promise<Place[]>): Promise<Place[]> => {
@@ -262,7 +280,7 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
       });
   };
 
-  const hasComplete = () => rankAll(q, intent.text, lists, near, tail).some((p) => p.quality !== 'partial');
+  const hasComplete = () => rankAll(q, intent.text, lists, near, tail, addressLike).some((p) => p.quality !== 'partial');
 
   if (!env.online()) {
     if (env.offline) await ask('offline', () => env.offline!.search(intent.text, near));
@@ -273,34 +291,42 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
   // 1. Rápido y en paralelo
   const first: Promise<unknown>[] = [ask('osm', () => photon(env, intent.text, near, 0.3, signal))];
   if (env.offline) first.push(ask('offline', () => env.offline!.search(intent.text, near)));
-  const addressLike = /\d/.test(text) || q.key.some((w) => ['calle', 'avenida', 'plaza', 'paseo', 'carretera', 'camino', 'ronda', 'travesia', 'glorieta'].includes(w));
   if (addressLike || intent.kind === 'postcode') first.push(ask('cartociudad', () => carto(env, intent.text, near, signal)));
   if (near && env.index) first.push(ask('overture', () => openIndex(env, q, near, 30000, intent.category, signal)));
-  if (intent.tail) {
+  // La coletilla («de León») o, sin preposición, una ciudad al final («… Bilbao»)
+  const candidates = intent.tail ? [{ ...intent.tail, towns: false }] : (intent.bare ?? []).map((b) => ({ ...b, towns: true }));
+  if (candidates.length) {
     first.push(
-      placeNamed(env, intent.tail.name, near, signal).then((p) => {
-        if (!p) return;
-        tail = p;
-        emit();
-        return Promise.all([
-          ask('osm', () => photon(env, intent.tail!.head, p.at, 0.6, signal)),
-          env.index ? ask('overture', () => openIndex(env, tokens(intent.tail!.head), p.at, 25000, intent.category, signal)) : null,
-        ]);
-      }),
+      (async () => {
+        for (const c of candidates) {
+          const p = await placeNamed(env, c.name, near, signal, c.towns);
+          if (!p) continue;
+          tail = p;
+          emit();
+          await Promise.all([
+            ask('osm', () => photon(env, c.head, p.at, 0.6, signal)),
+            env.index ? ask('overture', () => openIndex(env, tokens(c.head), p.at, 25000, intent.category, signal)) : null,
+          ]);
+          return;
+        }
+      })(),
     );
   }
   await Promise.all(first.map((p) => p.catch(() => {})));
   if (signal?.aborted) return state(true);
 
-  // 2. Si nada encaja del todo: variantes, más radio, el callejero oficial y Nominatim
-  if (!hasComplete()) {
+  // 2. Si nada encaja del todo, o Photon no ha contestado: variantes, más radio, el callejero oficial
+  // y Nominatim (que tiene lo de OpenStreetMap aunque Photon esté caído)
+  const photonDown = failed.includes('osm');
+  if (!hasComplete() || photonDown) {
     const second: Promise<unknown>[] = [];
-    for (const v of variants(intent.tail ? intent.tail.head : intent.text).slice(1)) second.push(ask('osm', () => photon(env, v, tail?.at ?? near, 0.4, signal)));
+    const head = tail ? (intent.tail?.head ?? intent.bare?.find((b) => fold(tail!.name).includes(b.name))?.head ?? intent.text) : intent.text;
+    if (!photonDown) for (const v of variants(head).slice(1)) second.push(ask('osm', () => photon(env, v, tail?.at ?? near, 0.4, signal)));
     const at = tail?.at ?? near;
-    if (at && env.index) second.push(ask('overture', () => openIndex(env, q, at, 80000, undefined, signal)));
-    if (opts.deep) {
-      if (!addressLike) second.push(ask('cartociudad', () => carto(env, intent.tail ? intent.tail.head : intent.text, at, signal)));
-      second.push(ask('nominatim', () => nominatim(env, intent.tail ? intent.tail.head : intent.text, at, signal)));
+    if (at && env.index && !hasComplete()) second.push(ask('overture', () => openIndex(env, q, at, 80000, undefined, signal)));
+    if (opts.deep || photonDown) {
+      if (!addressLike) second.push(ask('cartociudad', () => carto(env, head, at, signal)));
+      second.push(ask('nominatim', () => nominatim(env, tail ? `${head} ${tail.name}` : intent.text, at, signal)));
     }
     await Promise.all(second);
     if (signal?.aborted) return state(true);

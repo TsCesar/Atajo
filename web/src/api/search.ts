@@ -24,18 +24,8 @@ export { fromCartoCiudad, fromNominatim, fromPhoton } from '../search/parse.ts';
 /** Ordena listas de resultados de varios buscadores (lo usan las pruebas y la Navigation API). */
 export const rank = (q: string, lists: Place[][], near: LngLat | null) => rankAll(tokens(q), q, lists, near);
 
-/** "40.4168, -3.7038", "40,4168 -3,7038" o un enlace de mapa con coordenadas. */
-export function parseCoords(q: string): LngLat | null {
-  const s = decodeURIComponent(q.trim().replace(/%(?![0-9a-f]{2})/gi, '%25'));
-  const link =
-    /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(s) ?? /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(s) ??
-    /[?&](?:q|query|ll|daddr|destination|center|mlat)=(?:loc:)?(-?\d+\.\d+)(?:,\s*|.*?mlon=)(-?\d+\.\d+)/.exec(s) ??
-    /^geo:(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/.exec(s);
-  const m = link ?? /^(-?\d{1,2}[.,]\d{2,})\s*[,;\s]\s*(-?\d{1,3}[.,]\d{2,})$/.exec(s);
-  if (!m) return null;
-  const lat = parseFloat(m[1].replace(',', '.')), lng = parseFloat(m[2].replace(',', '.'));
-  return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat || lng) ? [lng, lat] : null;
-}
+export { parseCoords } from '../search/parse.ts';
+import { parseCoords } from '../search/parse.ts';
 
 // --- Universal Search -----------------------------------------------------------------------------------
 

@@ -2,6 +2,61 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones según [SemVer](https://semver.org/lang/es/).
 
+## [2.0.0-RC2] — 23/12/2026 (candidata, rama `develop/v2.0-rc2`, sin publicar)
+
+Candidata: compilada y probada en navegador y Android simulado, con un banco de búsquedas reales en
+servicios reales; **pendiente de pruebas en dispositivos físicos** (protocolo S.1-S.14). `versionCode`
+20002, firmada con la clave de la 1.0. APK de evaluación aparte (`app.atajo.eval`).
+
+### Añadido
+
+- **Universal Search**: varias fuentes a la vez (OpenStreetMap por Photon y Nominatim, CartoCiudad,
+  índice abierto de lugares de Overture, Overpass y lo descargado), intención (categoría, marca, cocina,
+  «abierto», «cerca de mí», «de camino a…», «cerca de la catedral», código postal, coordenadas y «… de
+  León» como lugar), tolerancia a tildes, erratas al oído, abreviaturas y siglas, resultados que llegan
+  según contestan las fuentes, cancelables, sin duplicados (sin juntar sucursales) y con su calidad:
+  lo que coincide solo en parte va aparte y marcado. Si algo no está en ninguna fuente, se dice y se
+  ofrece marcarlo en el mapa o avisar a OpenStreetMap.
+- **Índice abierto de lugares de España** (Overture Maps, 2,67 M lugares) generado por GitHub Actions y
+  servido como ficheros estáticos: encuentra comercios que no están en OpenStreetMap, como el karting de
+  Villaturiel («Karting GP de León»).
+- **Búsqueda por categoría con ámbito**: cerca de mí (el radio crece hasta encontrar suficientes), todo
+  el municipio (límite real; gasolineras del Ministerio del municipio), zona visible («Buscar aquí»), en
+  mi ruta, alrededor del destino y otro municipio; lista paginada sin ocultar resultados y avisos de
+  cobertura. Nuevas categorías: bancos, deporte, kartings y colegios.
+- **Mapas de España generados por Atajo** (Planetiler, PMTiles por comunidad), rutas y búsqueda por
+  provincia y red principal de España, con catálogo de grupos: **cada comunidad y España enteras en una
+  sola descarga** con una barra, tamaño, velocidad, tiempo restante, pausa, reanudación, cancelación y
+  aviso de espacio.
+- **Rutas sin conexión entre provincias** por la red principal (coche y moto); la provincia se elige por
+  su contorno real; si falta una región se dice cuál.
+- **Asistente de voz en ruta** con un toque: buscar, añadir parada, aparcamiento, cuánto falta, qué
+  visitar, repetir la instrucción y cancelar la ruta.
+- **Explore**: secciones Imprescindibles, Planes gratuitos (solo si consta), En familia y Joyas ocultas;
+  itinerarios con ritmo y pausa para comer.
+- **Navigation API**: `avoid=tolls,motorways,ferries,unpaved`; los nombres se resuelven con Universal
+  Search.
+- Banco de pruebas del buscador con servicios reales (RC1 frente a RC2) y flujos de datos en Actions.
+
+### Cambiado
+
+- **«Qué ver cerca»** abre el mismo módulo desde todos los accesos; en la lista completa de categorías
+  es un botón ancho y destacado arriba.
+- Perfiles gráficos: Automático, **Máxima fluidez**, Equilibrado, Alta calidad y Ahorro de batería; tope
+  de píxeles por perfil para tablets grandes, Automático elige Máxima fluidez en pantallas grandes con
+  poca memoria y detecta tirones antes.
+- Tercer servidor de Overpass (maps.mail.ru) de respaldo.
+
+### Corregido
+
+- «Karting GP de León» no se encontraba (no está en OSM y la RC1 solo consultaba OSM; «de León» se
+  tomaba como parte del nombre).
+- Búsquedas por categoría limitadas a un radio corto o a 60 resultados.
+- Castilla y León (y cualquier zona grande) había que descargarla en muchas partes.
+- Menú inferior izquierdo en tablets horizontales: botones fuera de la vista y gesto lateral en
+  conflicto; ahora se reparten en varias líneas.
+- Rutas sin conexión elegían la provincia equivocada cerca de los límites (recuadros solapados).
+
 ## [2.0.0-RC1] — 22/12/2026 (candidata, rama `develop/v2.0`, sin publicar)
 
 Candidata a versión: compilada y probada en navegador y Android simulado; **pendiente de pruebas en teléfonos físicos y en carretera**. `versionCode` 20001, firmada con la clave de la 1.0. APK de evaluación aparte (`app.atajo.eval`).

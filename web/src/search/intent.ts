@@ -24,6 +24,11 @@ export interface Intent {
    * con un buscador antes de usarlo (ver engine.ts); `head` es lo buscado sin esa coletilla.
    */
   tail?: { name: string; head: string };
+  /**
+   * Sin preposición («Museo Guggenheim Bilbao», «Burger King Astorga»): las últimas palabras pueden ser
+   * una ciudad. Solo se acepta si es una ciudad o un municipio (no una aldea con ese nombre).
+   */
+  bare?: { name: string; head: string }[];
   postcode?: string;
   /** categoría de la app (ver CATEGORIES) */
   category?: string;
@@ -191,6 +196,12 @@ export function parseIntent(raw: string): Intent {
   rest = rest.replace(/\b(italian[oa]s?|chin[oa]s?|japones[ae]?s?|mexican[oa]s?|indi[oa]s?|vegetarian[oa]s?|vegan[oa]s?)\b/g, ' ').replace(/\s+/g, ' ').trim();
   if (out.category && (PLURAL_OR_GENERIC.test(rest) || !rest || (out.brand && fold(out.brand) === rest) || (out.brand && rest.split(' ').length <= 2))) out.kind = 'category';
   if (out.visit) out.kind = 'category';
+  if (!out.tail && !out.where && out.kind !== 'postcode') {
+    const w = clean.split(/\s+/);
+    const c: { name: string; head: string }[] = [];
+    for (const n of [2, 1]) if (w.length > n && w.slice(0, -n).join(' ').length >= 3) c.push({ name: fold(w.slice(-n).join(' ')), head: w.slice(0, -n).join(' ').replace(/[,;]+$/, '') });
+    if (c.length && !/\d/.test(clean)) out.bare = c;
+  }
   // «Gasolineras de León»: la coletilla es el sitio
   if (out.kind === 'category' && out.tail && !out.where) out.where = { kind: 'place', name: out.tail.name };
   out.text = out.kind === 'name' ? clean.replace(/\s+(cerca de m[ií]|cerca de aqu[ií]|por aqu[ií]|abiert[oa]s?( ahora)?)$/i, '') : rest;

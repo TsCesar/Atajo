@@ -176,3 +176,33 @@ Cuando haya un dominio propio (por ejemplo `atajo.app`), los enlaces `https://at
 - Análisis y validación: [`web/src/api/links.ts`](../web/src/api/links.ts), con pruebas en [`web/test/unit/links.test.ts`](../web/test/unit/links.test.ts).
 - Acciones y confirmaciones: `runLink` en [`web/src/main.tsx`](../web/src/main.tsx).
 - Registro del esquema en Android: filtro `atajo` en [`AndroidManifest.xml`](../android/app/src/main/AndroidManifest.xml).
+
+## Novedades de la RC2
+
+### Preferencias de la ruta: `avoid`
+
+`navigate` y `plan` aceptan `avoid` con una lista separada por comas: `tolls` (peajes), `motorways`
+(autopistas y autovías), `ferries` y `unpaved` (sin asfaltar). También en español: `peajes`,
+`autopistas`, `ferri`, `tierra`. Un valor desconocido se rechaza con su motivo y no se hace nada. La
+preferencia se aplica a esa ruta y queda visible en Ajustes → Rutas (la persona puede cambiarla).
+
+```
+atajo://navigate?q=Karting%20GP%20de%20Le%C3%B3n&mode=car&avoid=tolls
+atajo://plan?to=40.4168,-3.7038&via=41.6523,-4.7245&avoid=tolls,motorways
+```
+
+### Nombres de sitios: Universal Search
+
+`address`, `q` y `to` sin coordenadas se resuelven con Universal Search (OpenStreetMap, CartoCiudad,
+índice abierto de lugares y lo descargado), igual que en el buscador de la app: valen nombres de
+comercios, direcciones con portal, códigos postales, pueblos y coordenadas. Si lo encontrado solo
+coincide en parte, la app no navega a ciegas: abre la ficha o el buscador para que la persona elija.
+
+### Ejemplo completo para una empresa de reparto
+
+```
+atajo://plan?from=here&to=42.5987,-5.5706&via=42.5473,-5.5133|42.5185,-4.9030&mode=car&avoid=tolls
+```
+
+Valida en tu lado que las coordenadas son de España o del país cubierto; Atajo vuelve a validarlo todo
+(longitud máxima 2.000 caracteres, hasta 8 paradas intermedias).

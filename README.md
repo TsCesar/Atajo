@@ -23,6 +23,18 @@
 
 Atajo permite buscar una dirección, comparar rutas y ensayar el trayecto con indicaciones de voz antes de salir. Integra señalización española, incidencias de la DGT y precios de combustible en un mapa interactivo.
 
+## Novedades de la RC2
+
+Candidata 2.0.0-RC2 (rama `develop/v2.0-rc2`, sin publicar): **Universal Search** multiproveedor con
+índice abierto de lugares (encuentra «Karting GP de León»), búsqueda por todo el municipio y otros
+ámbitos, **comunidades y España en una sola descarga** con mapa propio en PMTiles, rutas sin conexión
+entre provincias, «Qué ver cerca» unificado, perfiles gráficos para tablets, asistente de voz en ruta y
+preferencias en la Navigation API. Detalle en [CHANGELOG.md](CHANGELOG.md); auditoría de partida en
+[docs/auditoria-rc2.md](docs/auditoria-rc2.md); calidad del buscador en [docs/busqueda.md](docs/busqueda.md);
+mapas sin conexión en [docs/mapas-sin-conexion.md](docs/mapas-sin-conexion.md); hoja de ruta en
+[docs/hoja-de-ruta.md](docs/hoja-de-ruta.md). Sigue pendiente la validación en dispositivos físicos
+(protocolo en [docs/protocolo-dispositivos.md](docs/protocolo-dispositivos.md), casos S.1-S.14).
+
 ## Novedades de la 2.0 (RC1)
 
 | Área | Qué añade |

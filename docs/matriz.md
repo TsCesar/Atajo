@@ -1,4 +1,58 @@
-# Matriz de seguimiento — Atajo 2.0.0-RC1
+# Matriz de seguimiento — Atajo 2.0.0-RC2
+
+Estados del encargo de la RC2: **Pendiente** · **En desarrollo** · **Implementado** (código y pruebas
+automáticas que pasan) · **Validado** (comprobado con datos o servicios reales, no solo simulados) ·
+**Pendiente de pruebas físicas** · **Bloqueado por dependencias externas**. Una pantalla o un componente
+no cuentan como hechos sin pruebas. Pruebas: `u` unitarias, `e2e` navegador, `nat` Android simulado,
+`banco` búsquedas reales en GitHub Actions, `datos` generación real en Actions.
+
+| Fase y requisito | Qué se ha hecho | Pruebas | Estado |
+| --- | --- | --- | --- |
+| 0 · Auditoría, rama RC2, referencia | docs/auditoria-rc2.md; rama `develop/v2.0-rc2`; referencia de rendimiento RC1 medida de nuevo | u 113/113 al empezar | Implementado |
+| 1 · Karting GP de León: causa e identidad | No está en OSM (comprobado con Overpass); en Overture como «Indoor Kart Leon» (Villaturiel) | banco (caso obligatorio), u con datos reales de Overture | Validado (datos); identidad sobre el terreno: Pendiente de pruebas físicas |
+| 1 · Motor multiproveedor y sin dependencia de un geocodificador | `web/src/search/` con Photon, Nominatim, CartoCiudad, índice abierto, Overpass y offline | u (10), banco | Validado |
+| 1 · Normalización, erratas, abreviaturas, alias, siglas, plurales | `search/text.ts` | u, banco (erratas y abreviaturas) | Validado |
+| 1 · Intención: categorías, marcas, cocina, abierto, cerca de mí, de camino, cerca de un sitio, CP, coordenadas, voz | `search/intent.ts`, `ui/search.tsx` | u | Implementado |
+| 1 · Resultados progresivos, cancelables, sin duplicados, calidad visible | `search/engine.ts` | u | Implementado |
+| 1 · Proveedores comerciales (Google, TomTom, Foursquare, Geoapify, Pelias) | Analizados con precios verificados (docs/costes.md); no activados | — | Bloqueado por dependencias externas (autorización y contrato) |
+| 1 · Wikidata, datos municipales, portales de turismo | No integrados en la búsqueda | — | Pendiente |
+| 1 · Todo el municipio, otro municipio, zona visible, en ruta, destino, cerca | `state/app.ts`, `search/area.ts`, `ui/place.tsx` | e2e categorías; banco (municipio de León) | Implementado |
+| 1 · Sin límites arbitrarios; cobertura parcial avisada | Lista paginada, todos los del municipio, avisos | e2e | Implementado |
+| 1 · Elegir un punto en el mapa / avisar a OSM | Ayuda cuando no hay resultados | e2e búsqueda | Implementado |
+| 1 · Filtros (abierto, precio, distancia, desvío, conector, potencia…) | De la RC1, aplicados a los nuevos ámbitos | u, e2e | Implementado |
+| 1 · Banco de búsquedas reales, RC1 frente a RC2 | `tools/search-bench`, flujo de Actions | banco | Validado |
+| 2 · Castilla y León y España en una operación | Catálogo con grupos; una barra, pausa, reanudación, cancelación, espacio | e2e «comunidad entera…» | Implementado; datos: ver docs/mapas-sin-conexion.md |
+| 2 · Mapas propios de España (PMTiles) | Planetiler por comunidad en Actions; lector PMTiles con prioridad | u (PMTiles), datos | Implementado (generación en curso o publicada según el flujo) |
+| 2 · Rutas y búsqueda por provincia, datos actuales | `build_region.py` por provincia en Actions | datos | Implementado |
+| 2 · Rutas entre regiones (León–Madrid…) | Red principal y etapas unidas | u (unión de etapas) | Implementado; Pendiente de pruebas físicas |
+| 2 · Madrid–Lisboa y otros países | Avisa de que falta la región | — | Pendiente |
+| 2 · Actualizaciones incrementales | Se rehace el paquete | — | Pendiente |
+| 2 · Región de prueba Andorra no cuenta como cobertura | Marcada en la app | e2e | Implementado |
+| 2 · Hybrid automático y GPS (RC1) | Sin cambios | u, e2e, nat | Pendiente de pruebas físicas |
+| 3 · Fluidez en tablets y móviles modestos | Tope de píxeles, Automático para pantallas grandes, detección de tirones a 40 ms | u calidad, perf (sin GPU: sin diferencia medible) | Pendiente de pruebas físicas |
+| 3 · Perfiles con los nombres pedidos | Automático, Máxima fluidez, Equilibrado, Alta calidad, Ahorro de batería | u, e2e perfiles | Implementado |
+| 3 · Menú inferior izquierdo en tablets horizontales | Filas en varias líneas en el panel lateral | capturas 1280×800 | Implementado; Pendiente de pruebas físicas |
+| 3 · Sin WebGL 2 | Estudiado: MapLibre 6 lo necesita; aviso en diagnóstico | — | Pendiente |
+| 3 · Rediseño visual completo de todas las pantallas | Ajustes puntuales (ámbitos, botón de Qué ver cerca, ayuda de búsqueda) | e2e | En desarrollo |
+| 4 · «Qué ver cerca» unificado y botón ancho | Mismo módulo desde todos los accesos | e2e Explore | Implementado |
+| 4 · Secciones (Imprescindibles, Gratis, En familia, Joyas) | `api/explore.ts` | u | Implementado |
+| 4 · Más fuentes turísticas (Wikidata, portales oficiales) | Wikipedia y OSM (RC1) | — | Pendiente |
+| 4 · Trip Planner: ritmo, comida, horarios desconocidos avisados | `api/explore.ts`, `ui/sights.tsx` | u | Implementado |
+| 4 · Trip Planner: viajeros, alojamiento, compartir | — | — | Pendiente |
+| 5 · Tráfico con fuente y antigüedad | De la RC1 (DGT, SCT, hora de lectura, fecha de radares) | u, e2e | Implementado |
+| 5 · Smart Stops: presupuesto, tiempo, comida | — | — | Pendiente |
+| 5 · Smart ETA con estadísticas y borrado | De la RC1 | u, e2e | Implementado |
+| 6 · Asistente de voz en ruta | `nav/voicecmd.ts`, `state/voicecmd.ts` | u (órdenes del encargo) | Implementado; Pendiente de pruebas físicas |
+| 6 · Navigation API con nombres, perfil y preferencias | `api/links.ts`, `main.tsx` | u | Implementado |
+| 6 · Android Auto | Estudiado | — | Bloqueado por dependencias externas |
+| 6 · Eléctrico, autocaravana, camión | No activados | — | Bloqueado por dependencias externas (datos de restricciones) |
+| 7 · iOS y CarPlay | Estudio | — | Bloqueado por dependencias externas |
+| 8 · APK RC2 oficial y de evaluación, documentación, dossier | Ver entrega | u, e2e, nat, upg | Implementado |
+| 8 · Validación física | Protocolo S.1-S.14 | — | Pendiente de pruebas físicas |
+
+---
+
+# Matriz de seguimiento — Atajo 2.0.0-RC1 (histórico)
 
 Estados: **Completado y probado** (implementado y cubierto por pruebas automáticas que pasan; nada que dependa de un teléfono real) · **Implementado, pendiente de pruebas físicas** (funciona en navegador y Android simulado; falta un teléfono, un coche o datos reales) · **Parcialmente implementado** · **Pendiente** · **Bloqueado por una dependencia documentada**.
 

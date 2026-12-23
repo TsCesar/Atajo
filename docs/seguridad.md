@@ -2,6 +2,30 @@
 
 Revisión de la 2.0 (22 de diciembre de 2026): qué se ha mirado, qué se ha corregido y qué queda. Es una revisión del código y de la configuración hecha durante el desarrollo, **no una auditoría externa ni una prueba de intrusión**.
 
+## RC2 (23/12/2026)
+
+Revisión de lo nuevo:
+
+- **Sin claves ni secretos nuevos en el APK**. Los flujos de Actions solo usan el `GITHUB_TOKEN` del propio
+  repositorio, con permiso de escritura de contenidos para la rama de datos y la Release preliminar; no
+  hay otros secretos.
+- **Datos que llegan de fuera**: el índice abierto (celdas JSON) y el catálogo de regiones se validan
+  antes de usarse (forma de cada fila, identificadores con patrón cerrado, coordenadas numéricas,
+  SHA-256 y tamaño de cada fichero de región antes de instalarlo, en la parte nativa). Un fichero dañado
+  o malicioso no ejecuta código: solo puede dar resultados que se ignoran.
+- **Enlaces de otras apps**: `avoid` solo admite valores conocidos; una coincidencia parcial no inicia la
+  navegación sin que la persona elija.
+- **Voz**: solo se escucha tras un toque; el texto dictado no se guarda ni se envía a ningún servidor de
+  Atajo (lo procesa el reconocimiento del sistema). «Cancela la ruta» actúa sobre la ruta y se anuncia.
+- **Privacidad de la búsqueda**: las consultas van a los mismos servicios públicos que en la RC1 más
+  raw.githubusercontent.com (celdas del índice: se pide la zona, no lo escrito). Overpass recibe una
+  palabra y una posición aproximada solo en la búsqueda a fondo.
+- **Flujos de GitHub**: las entradas de los flujos manuales se validan con patrones (sin inyección en
+  órdenes del sistema); las descargas de Planetiler se comprueban por SHA-256; nada se publica en `main`.
+- **Licencias**: Overture (CDLA-Permissive-2.0 y Apache-2.0: se publican los textos junto a los datos),
+  OpenStreetMap y derivados (ODbL), OpenMapTiles (CC BY 4.0), pmtiles (BSD-3-Clause).
+- `npm audit --omit=dev`: 0 vulnerabilidades (23/12/2026).
+
 ## Resumen
 
 | Área | Estado |

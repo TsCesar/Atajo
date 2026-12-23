@@ -121,7 +121,7 @@ export function wordScore(q: string, t: string, prefix = true): number {
   if (t.startsWith(q) && (t.length === q.length + 1 || (!CANON_WORDS.has(q) && ((prefix && q.length >= 2) || q.length >= 5)))) return q.length >= 4 ? 0.92 : 0.8;
   if (/^\d+$/.test(q) || /^\d+$/.test(t)) return 0;
   // La palabra del sitio es la raíz de la buscada («cafetería» → «Café Bar»)
-  if (t.length >= 4 && q.startsWith(t)) return 0.8;
+  if (t.length >= 4 && q.startsWith(t) && q.length - t.length <= 4) return 0.8;
   const sq = sound(q), st = sound(t);
   if (sq === st) return 0.85;
   // Erratas: la primera letra (al oído) tiene que coincidir; «kart» no es «art»
@@ -177,7 +177,10 @@ export function match(q: Tokens, name: string | string[], extra: string | (() =>
     if (best >= 0.6) {
       got += weight * best;
       if (best < 0.85) fuzzy = true;
-      if (!minor(w) && !STREET_WORDS.has(w)) inName++;
+      // Una errata de dos letras («concha»/«contra») suma, pero no basta para dar el nombre por completo
+      if (best >= 0.75) {
+        if (!minor(w) && !STREET_WORDS.has(w)) inName++;
+      } else if (!minor(w)) missing.push(w);
       continue;
     }
     let sd = 0;
