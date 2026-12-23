@@ -1,0 +1,928 @@
+
+=== BOE-A-1999-1826 A2-5 · versiones 6 · id_norma="BOE-A-2025-15231" fecha_publicacion="20250723" fecha_vigencia="20250724"
+2. Masas máximas permitidas
+ 2.1 No se permite la circulación:
+ 2.1.1 De vehículos con ruedas neumáticas o de elasticidad similar que ejerzan sobre el pavimento una presión superior a 9 kg por cm² de superficie bruta de apoyo. Se asimilan a estos vehículos los denominados “orugas” cuyas superficies de contacto con el suelo sean planas y no presenten salientes y los contemplados en el párrafo segundo del apartado 5.1 del artículo 12 de este reglamento.
+ 2.1.2 De vehículos de tracción animal provistos de ruedas no neumáticas o de elasticidad similar, con masa en carga que sobrepase los 150 kg por cm de ancho de banda de rodadura.
+ 2.1.3 De aquellos en que los neumáticos soporten cargas superiores a las que determinen sus normas de seguridad (en función de sus índices de carga y velocidad máxima del vehículo).
+ 2.1.4 De vehículos con masas por eje que excedan los límites indicados en la tabla 1 del presente anexo.
+ 2.1.5 De vehículos con masa máxima autorizada superior a los límites indicados en la tabla 2 del presente anexo.
+ 2.1.6 De los trenes de carretera en los que la distancia entre el eje posterior del vehículo motor y el delantero del remolque sea inferior a 3,00 metros.
+ 2.1.7 De vehículos o conjuntos de vehículos en los que la masa soportada por el eje motor o los ejes motores sea inferior al 25 % de la masa total en carga del vehículo o conjunto de vehículos, excepto cuando se trate de conjuntos en configuración euro-modular o que vayan transportando madera en rollo en cuyo caso podrá ser inferior siempre que se garantice que el conjunto lleva suficiente peso sobre el eje o ejes motores para iniciar el movimiento en pendientes del 8 %.
+ Tabla 1. Masas por eje máximas permitidas
+   | 
+ Toneladas | 
+ Eje simple: | 
+   | 
+ Eje motor. | 
+ 12 | 
+ Eje motor de los vehículos de la clase I (autobuses urbanos), según la clasificación del Reglamento n.º 107 de la Comisión Económica de las Naciones Unidas para Europa (CEPE-ONU), sobre disposiciones uniformes relativas a la homologación de vehículos de la categoría M2 o M3 en lo que respecta a sus características generales de construcción. | 
+ 13 | 
+ Eje motor de los vehículos de las clases II y III (autobuses interurbanos), según la clasificación del Reglamento n.º 107 de la Comisión Económica de las Naciones Unidas para Europa (CEPE-ONU), sobre disposiciones uniformes relativas a la homologación de vehículos de la categoría M2 o M3 en lo que respecta a sus características generales de construcción. | 
+ 12,6 | 
+ Eje no motor. | 
+ 10 | 
+ Eje tándem: | 
+   | 
+ Eje tándem de los vehículos de motor: | 
+   | 
+ Si la separación “d” de dos ejes es inferior a 1,00 metros (d &lt; 1,00 m). | 
+ 12 | 
+ Si es igual o superior a 1,00 metros e inferior a 1,30 metros (1,00 m ≤ d &lt; 1,30 m). | 
+ 16 | 
+ Si es igual o superior a 1,30 metros e inferior a 1,80 metros (1,30 m d &lt; 1,80 m). | 
+ 18 | 
+ En el caso anterior si el eje motor va equipado con neumáticos dobles y suspensión neumática o reconocida como equivalente a escala comunitaria, o cuando cada eje motor esté equipado con neumáticos dobles y la masa máxima de cada eje no excede de las 9,5 toneladas. | 
+ 19 | 
+ Eje tándem de los remolques o semirremolques: | 
+   | 
+ Si la separación “d” de los ejes es inferior a 1,00 metros (d &lt; 1,00 m). | 
+ 11 | 
+ Si es igual o superior a 1,00 metros e inferior a 1,30 metros (1,00 ≤ d &lt; 1,30 m). | 
+ 16 | 
+ Si es igual o superior a 1,30 metros e inferior a 1,80 metros (1,30 m ≤ d &lt; 1,80 m) (1). | 
+ 18 | 
+ Si es igual o superior a 1,80 metros (1,80 m ≤ d). | 
+ 20 | 
+ Tándem triaxial de los remolques o semirremolques: | 
+   | 
+ Si la distancia es igual o inferior a 1,30 metros (d ≤ 1,30 m). | 
+ 21 | 
+ Si la distancia es superior a 1,30 metros e inferior o igual a 1,40 metros (1,30 &lt; d ≤ 1,40 m). | 
+ 27 | 
+ (1) Salvo para semirremolques equipados con caja basculante reforzada para la utilización específica en construcción, obras o minería que será de 20 toneladas.
+ | 
+ Tabla 2. Masas máximas autorizadas
+   | 
+ Toneladas | 
+ Vehículos de motor: | 
+ Vehículo de motor de 2 ejes, excepto autobuses (1). | 
+ 18 | 
+ Autobuses de dos ejes de la clase I (urbano), según la clasificación del Reglamento n.º 107 de la Comisión Económica de las Naciones Unidas para Europa (CEPE-ONU), sobre disposiciones uniformes relativas a la homologación de vehículos de la categoría M2 o M3 en lo que respecta a sus características generales de construcción. | 
+ 20 | 
+ Autobuses de 2 ejes de las clases II y III (interurbano y largo recorrido), según la clasificación del Reglamento n.º 107 de la Comisión Económica de las Naciones Unidas para Europa (CEPE-ONU), sobre disposiciones uniformes relativas a la homologación de vehículos de la categoría M2 o M3 en lo que respecta a sus características generales de construcción. | 
+ 19,50 | 
+ Vehículo de motor de tres ejes (1) y (3). | 
+ 25 | 
+ Vehículo de motor de 3 ejes, cuando el eje motor vaya equipado con neumáticos dobles suspensión neumática o reconocida como equivalente a escala comunitaria, o cuando cada eje motor esté equipado de neumáticos dobles y la masa máxima de cada eje no exceda de 9,5 toneladas (1). | 
+ 26 | 
+ Autobuses articulados de 3 ejes (1). | 
+ 28 | 
+ Vehículo rígido de 4 ejes con dos direccionales, cuando el eje motor vaya equipado con neumáticos dobles y suspensión neumática o reconocida como equivalente a escala comunitaria, o cuando cada eje motor esté equipado de neumáticos dobles y la masa máxima de cada eje no exceda de 9,5 toneladas (1). | 
+ 32 | 
+ Otros vehículos rígidos de 4 ejes (4). | 
+ 31 | 
+ Remolques: | 
+ Remolques de 2 ejes. | 
+ 18 | 
+ Remolques de 3 ejes. | 
+ 24 | 
+ Vehículos articulados de 4 ejes (*): | 
+ Vehículo de motor de 2 ejes y semirremolque en el cual la distancia entre ejes sea igual o superior a 1,30 metros y sea inferior a 1,80 metros (1) y (2). | 
+ 36 | 
+ Vehículo de motor de 2 ejes y semirremolque en el cual la distancia entre ejes sea igual o superior a 1,80 metros (1). | 
+ 36 | 
+ Vehículo de motor de 2 ejes, equipado en el eje motor con ruedas gemelas, suspensión neumática o reconocida como equivalente y por un semirremolque en el cual la distancia entre ejes sea superior a 1,80 metros, y se respeten la masa máxima autorizada del vehículo motor (18 toneladas) y la masa máxima autorizada de 1 eje tándem de semirremolque (20 toneladas) (1). | 
+ 38 | 
+ Otros vehículos articulados de 4 ejes compuestos por un tractor de 2 ejes y un semirremolque de otros 2 ejes (1). | 
+ 36 | 
+ Vehículos articulados de 5 o más ejes (*): | 
+ Vehículo de motor con 2 o más ejes y con semirremolque de 3 o más ejes (1) y (5). | 
+ 44 | 
+ Vehículo de motor con 3 ejes y con semirremolque de 2 ejes (1) y (5). | 
+ 44 | 
+ Trenes de carretera de 4 ejes (*): | 
+ Vehículo de motor de 2 ejes y remolque de 2 ejes (1) y (4). | 
+ 36 | 
+ Trenes de carretera de 5 o más ejes (*): | 
+ Vehículo de motor de 2 ejes con remolque de 3 ejes (1) y (5). | 
+ 42 | 
+ Vehículo de motor de 3 ejes con remolque de 2 o 3 ejes (1) y (5). | 
+ 44 | 
+ Configuración euro-modular: | 
+ Conjuntos euro-modulares. | 
+ 72 | 
+ (1) Los vehículos o combinaciones de vehículos propulsados por combustible alternativo o vehículos pesados de emisión cero, podrán incrementar su masa máxima autorizada en el peso adicional requerido por la tecnología de combustible alternativo o emisión cero hasta un máximo de 1 o 2 toneladas respectivamente.
+ En el caso de vehículos destinados a servicios en entornos urbanos, sobre los incrementos ya considerados en el párrafo anterior para cada tipo de tecnología, se podrá superar hasta un máximo de 1 tonelada adicional, siempre que no se supere la masa máxima técnicamente admisible del vehículo y la masa por eje máximas permitidas.
+ (2) Salvo cuando el semirremolque esté equipado con caja basculante reforzada para la utilización específica en construcción, obras o minería que será de 38 toneladas, siempre que la carga impuesta sobre el dispositivo de acoplamiento sea compatible con las masas máximas por eje establecidos en la tabla 1.
+ (3) Cuando transporten madera en rollo en recorridos predeterminados entre provincias limítrofes o en distancias no superiores a 150 kilómetros entre el bosque y la industria forestal más próxima, la masa máxima autorizada será de 32 toneladas.
+ (4) Cuando transporten madera en rollo, en recorridos predeterminados entre provincias limítrofes o en distancias no superiores a 150 kilómetros entre el bosque y la industria forestal más próxima la masa máxima autorizada será de 42 toneladas.
+ (5) Cuando transporten madera en rollo, en recorridos predeterminados entre provincias limítrofes o en distancias no superiores a 150 kilómetros entre el bosque y la industria forestal más próxima la masa máxima autorizada será de 52 toneladas para los conjuntos de vehículos con cinco ejes y 57 toneladas para los conjuntos de vehículos de 6 o más ejes.
+ (*) Los conjuntos de vehículos podrán incrementar su masa máxima autorizada de conjunto hasta un máximo de 2 toneladas para operaciones de transporte intermodal.
+ | 
+ Téngase en cuenta que en esta última actualización, establecida por el art. único.2 de la Orden PJC/780/2025, de 21 de julio, Ref. BOE-A-2025-15231 , lo relativo a las masas máximas por eje y masas máximas autorizadas, entra en vigor el 23 de octubre de 2025, excepto si se trata de vehículos cisterna (de acuerdo con su clasificación por criterios de utilización), que entra en vigor el 23 de enero de 2026, según determinada su disposición final 2.
+ Redacción anterior:
+ " 2. Masas máximas permitidas 
+ 2.1 No se permite la circulación:
+ 2.1.1 De vehículos con ruedas neumáticas o de elasticidad similar que ejerzan sobre el pavimento una presión superior a 9 kilogramos por centímetro cuadrado de superficie bruta de apoyo. Se asimilan a estos vehículos los denominados «orugas» cuyas superficies de contacto con el suelo sean planas y no presenten salientes y los contemplados en el párrafo segundo del apartado 5.1 del artículo 12 de este Reglamento.
+ 2.1.2 De vehículos de tracción animal provistos de ruedas no neumáticas o de elasticidad similar, con masa en carga que sobrepase los 150 kilogramos por centímetro de ancho de banda de rodadura.
+ 2.1.3 De aquellos en que los neumáticos soporten cargas superiores a las que determinen sus normas de seguridad (en función de sus índices de carga y velocidad máxima del vehículo).
+ 2.1.4 De vehículos con masas por eje que excedan los límites indicados en la tabla 1 del presente anexo.
+ 2.1.5 De vehículos con masa máxima autorizada superior a los límites indicados en la tabla 2 del presente anexo.
+ 2.1.6 De los trenes de carretera en los que la distancia entre el eje posterior del vehículo motor y el delantero del remolque sea inferior a 3,00 metros.
+ 2.1.7 De vehículos o conjuntos de vehículos en los que la masa soportada por el eje motor o los ejes motores sea inferior al 25% de la masa total en carga del vehículo o conjunto de vehículos.
+ 2.1.8 De vehículos de motor de 4 ejes cuya masa máxima autorizada en toneladas sea superior a 5 veces la distancia en metros comprendido entre los centros de los ejes extremos del vehículo.
+ Tabla 1. Masas por eje máximas permitidas
+ | 
+ Toneladas
+ | 
+ Eje simple:
+ | 
+ | 
+ Eje motor
+ | 
+ 11,5
+ | 
+ Eje motor de los vehículos de la clase I (autobuses urbanos), según la clasificación de la Directiva 2001/85/CE, de 20 de noviembre
+ | 
+ 13
+ | 
+ Eje motor de los vehículos de las clases II y III (autobuses interurbanos), según la clasificación de la Directiva 2001/85/CE de 20 de noviembre
+ | 
+ 12,6
+ | 
+ Eje no motor
+ | 
+ 10
+ | 
+ Eje tándem:
+ | 
+ | 
+ Eje tándem de los vehículos de motor:
+ | 
+ | 
+ Si la separación «d» de dos ejes es inferior a 1,00 metros (d &lt; 1,00 m)
+ | 
+ 11,5
+ | 
+ Si es igual o superior a 1,00 metros e inferior a 1,30 metros (1,00 m ≤ d &lt; 1,30 m)
+ | 
+ 16
+ | 
+ Si es igual o superior a 1,30 metros e inferior a 1,80 metros (1,30 m d &lt; 1,80 m)
+ | 
+ 18
+ | 
+ En el caso anterior si el eje motor va equipado c
+
+=== BOE-A-1999-1826 A3-3 · versiones 5 · id_norma="BOE-A-2025-15231" fecha_publicacion="20250723" fecha_vigencia="20250724"
+3. Dimensiones máximas autorizadas a los vehículos para poder circular, incluida la carga
+ 3.1 Las dimensiones máximas autorizadas a los vehículos para poder circular son las siguientes:
+ Tabla 3. Dimensiones máximas autorizadas
+ Longitud | 
+ Metros | 
+ Vehículos de motor excepto autobuses (1). | 
+ 12,00 | 
+ Remolques (1). | 
+ 12,00 | 
+ Vehículos articulados excepto autobuses (1) (5). | 
+ 16,50 | 
+ Distancia máxima entre el eje de pivote de enganche y la parte trasera del semirremolque (1). | 
+ 12,00 | 
+ Distancia máxima entre el eje de pivote de enganche y un punto cualquiera de parte delantera del semirremolque, horizontalmente. | 
+ 2,04 | 
+ Trenes de carretera (1) y (2). | 
+ 18,75 | 
+ La distancia máxima, medida en paralelo al eje longitudinal del tren de carretera, entre los puntos exteriores situados más delante de la zona de carga detrás de la cabina y más atrás del remolque del conjunto de vehículos, menos la distancia entre la parte trasera del vehículo motor y la parte delantera del remolque. | 
+ 15,65 | 
+ Distancia máxima, medida en paralelo al eje longitudinal del tren de carretera, entre los puntos exteriores situados más delante de la zona de carga detrás de la cabina y más atrás del remolque del conjunto de vehículos. | 
+ 16,40 | 
+ Autobuses articulados. | 
+ 18,75 | 
+ Autobuses rígidos de 2 ejes. | 
+ 13,50 | 
+ Autobuses rígidos de más de 2 ejes. | 
+ 15,00 | 
+ Autobuses con remolque, incluido este. | 
+ 18,75 | 
+ En el caso de autobuses equipados con accesorios desmontables, como los porta esquís, la longitud del vehículo, accesorios incluidos, no sobrepasará las máximas previstas en este apartado. | 
+   | 
+ Conjuntos euro-modulares. | 
+ 32 | 
+ Anchura: | 
+ La anchura máxima autorizada, como regla general. | 
+ 2,55 | 
+ Superestructuras de vehículos acondicionados (3). | 
+ 2,60 | 
+ Autobuses especialmente acondicionados para el traslado de presos (4). | 
+ 2,60 | 
+ Altura: | 
+ Altura máxima de los vehículos incluida la carga, como norma general. | 
+ 4,00 | 
+ Altura máxima de los autobuses de la clase I (urbano). | 
+ 4,20 | 
+ Altura máxima de los siguientes vehículos, incluida la carga: | 
+ Portavehículos: Camiones o conjuntos de vehículos, cuando estén especializados en el transporte de vehículos. | 
+ 4,50 | 
+ Vehículos grúa: los destinados a la retirada de vehículos accidentados o averiados. | 
+ Camiones o vehículos articulados que transportan contenedores cerrados homologados para el transporte combinado, intermodal o para el transporte aéreo del tipo ULD.
+ Camiones o vehículos articulados de altura variable que transporten animales vivos, pacas de paja y forrajes.
+ Suministros de proveedores a industrias en recorridos predeterminados inferiores a 50 kilómetros.
+ | 
+ (1) Los vehículos o conjuntos de vehículos que transporten contenedores o cajas móviles de 45 pies de longitud, con o sin carga, en una operación de transporte intermodal podrán rebasar en 15 cm la longitud o distancia máxima que les corresponda.
+ (2) La longitud de los trenes de carretera especializados en el transporte de vehículos, circulando con carga, puede aumentarse hasta un total de 20,55 metros utilizando un voladizo o soporte de carga trasero autorizado para ello. El voladizo o soporte de carga trasero no podrá sobresalir en relación a la carga. La carga podrá sobresalir por detrás, sin exceder el total autorizado, siempre que el último eje del vehículo que se transporta descanse en la estructura del remolque. La carga no podrá sobresalir por delante del vehículo de tracción.
+ (3) Un vehículo acondicionado es cualquier vehículo cuyas superestructuras fijas o móviles estén parcialmente equipadas para el transporte de mercancías a temperaturas dirigidas y en el que el espesor de cada pared lateral, incluido el aislamiento, sea de 45 mm como mínimo.
+ (4) Se entiende por vehículo tipo autobús, especialmente acondicionado para el traslado de presos, el constituido por un compartimento central para celdas separado del delantero (conducción y escolta) y trasero (escolta), así como por un pasillo central.
+ (5) Los vehículos o conjuntos de vehículos que transporten barras metálicas, vigas, tubos o elementos longitudinales de similar forma, como conjunto de elementos indivisibles que solo superan como dimensión máxima permitida la longitud, podrán rebasar en 150 cm la longitud que les corresponda.
+ | 
+ 3.2 Se deberá cumplir además que:
+ 3.2.1 La carga no debe comprometer la estabilidad del vehículo, perjudicar las obras y plantaciones de la vía o constituir obstáculo para su paso bajo los puentes, viaductos o instalaciones aéreas.
+ 3.2.2 Todo vehículo de motor y todo conjunto de vehículos deben ser capaces de describir por ambos lados una trayectoria circular completa de 360° dentro de un área definida por dos círculos concéntricos cuyos radios exterior e interior sean respectivamente de 12,50 metros y de 5,30 metros, sin que ninguno de los puntos extremos exteriores del vehículo se proyecte fuera de las circunferencias de los círculos.
+ En el caso de los conjuntos en configuración euro-modular los radios exterior e interior podrán alcanzar los valores de 14,50 metros y 6,5 metros respectivamente.
+ 3.2.2 bis Otros requisitos aplicables a los autobuses:
+ Cuando el vehículo esté parado, se determinará, trazando una recta en el suelo, un plano vertical tangente respecto del costado del vehículo orientado hacia el exterior del círculo. En el caso de un autobús articulado, las dos partes rígidas deberán alinearse con dicho plano.
+ Cuando, al maniobrar en línea recta, el autobús entre en la superficie circular descrita en el punto 3.2.2, ninguna parte del mismo rebasará en más de 0,60 metros dicho plano vertical.
+ 3.2.3 Requisitos adicionales para los vehículos de las categorías M2, M3 y N.
+ Cuando el vehículo avance hacia un lado u otro siguiendo el círculo de 12,5 metros de radio, ninguna parte del mismo rebasará dicho plano vertical en más de 0,8 metros, en el caso de un vehículo rígido, ni en más de 1,2 metros en el caso de un vehículo articulado de las categorías M2 o M3.
+ Para los vehículos dotados de un dispositivo de elevación de eje, este requisito será asimismo de aplicación con el(los) eje(s) en posición elevada.
+ Para los vehículos de categoría N con ejes retráctiles o descargables en posición elevada, el valor de 0,8 metros deberá ser sustituido por el de 1,0 metros.
+ 3.3 La anchura de circulación de los vehículos especiales reseñados a continuación, que son las que regirán a todos los efectos en este reglamento, se determinará como sigue:
+ 3.3.1 Para los tractores agrícolas, portadores, motocultores, tractocarros y sus remolques, su anchura de circulación será la del vehículo parado, incluida la carga en su caso.
+ 3.3.2 Para los útiles, aperos y otros equipos agrícolas montados, suspendidos o semisuspendidos en tractores o motocultores, su anchura de circulación será la del equipo parado, disminuida en la distancia en que la parte derecha sobresalga lateralmente de la cara más externa de las ruedas del mismo lado del vehículo que las porte o arrastre, con un máximo a descontar de 0,5 metros.
+ 3.3.3 Para las máquinas agrícolas, su anchura de circulación será la de la máquina parada, disminuida en 0,5 metros, si bien esta disminución no será aplicable a aquellas máquinas que, disponiendo de elementos abatibles o desmontables, no los lleven recogidos o desmontados.
+ 3.3.4 Para las restantes máquinas, su anchura de circulación será la de la máquina parada.
+ 3.3.5 Para los conjuntos de estos vehículos, su anchura de circulación será la mayor de todas las individuales después de ser determinadas como en los apartados 3.3.1, 3.3.2, 3.3.3 y/o 3.3.4.
+ Téngase en cuenta que en esta última actualización, establecida por el art. único.2 de la Orden PJC/780/2025, de 21 de julio, Ref. BOE-A-2025-15231 , lo relativo a las masas máximas por eje y masas máximas autorizadas, entra en vigor el 23 de octubre de 2025, excepto si se trata de vehículos cisterna (de acuerdo con su clasificación por criterios de utilización), que entra en vigor el 23 de enero de 2026, según determinada su disposición final 2.
+ Redacción anterior:
+ " 3. Dimensiones máximas autorizadas a los vehículos para poder circular, incluida la carga 
+ 3.1 Las dimensiones máximas autorizadas a los vehículos para poder circular son las siguientes:
+ Tabla 3. Dimensiones máximas autorizadas
+ Longitud
+ | 
+ Metros
+ | 
+ Vehículos de motor excepto autobuses (1).
+ | 
+ 12,00
+ | 
+ Remolques (1).
+ | 
+ 12,00
+ | 
+ Vehículos articulados excepto autobuses (1).
+ | 
+ 16,50
+ | 
+ Distancia máxima entre el eje de pivote de enganche y la parte trasera del semirremolque (1).
+ | 
+ 12,00
+ | 
+ Distancia máxima entre el eje de pivote de enganche y un punto cualquiera de parte delantera del semirremolque, horizontalmente.
+ | 
+ 2,04
+ | 
+ Trenes de carretera (1) y (2).
+ | 
+ 18,75
+ | 
+ La distancia máxima, medida en paralelo al eje longitudinal del tren de carretera, entre los puntos exteriores situados más delante de la zona de 
+
+---  BOE-A-2003-23514 {'titulo': 'Real Decreto 1428/2003, de 21 de noviembre, por el que se aprueba el Reglamento General de Circulación para la aplicación y desarrollo del texto articulado de la Ley sobre tráfico, circulación de vehí', 'fecha_publicacion': '20031223', 'fecha_vigencia': '20040123', 'fecha_actualizacion': '20261222T085242Z', 'estatus_derogacion': 'N', 'vigencia_agotada': 'N'}
+
+---  BOE-A-1999-1826 {'titulo': 'Real Decreto 2822/1998, de 23 de diciembre, por el que se aprueba el Reglamento General de Vehículos.', 'fecha_publicacion': '19990126', 'fecha_vigencia': '19990726', 'fecha_actualizacion': '20261209T093306Z', 'estatus_derogacion': 'N', 'vigencia_agotada': 'N'}
+
+---  BOE-A-2014-2110 {'titulo': 'Real Decreto 97/2014, de 14 de febrero, por el que se regulan las operaciones de transporte de mercancías peligrosas por carretera en territorio español.', 'fecha_publicacion': '20140227', 'fecha_vigencia': '20140319', 'fecha_actualizacion': '20261103T104702Z', 'estatus_derogacion': 'N', 'vigencia_agotada': 'N'}
+
+---  BOE-A-2007-10557 {'titulo': 'Real Decreto 640/2007, de 18 de mayo, por el que se establecen excepciones a la obligatoriedad de las normas sobre tiempos de conducción y descanso y el uso del tacógrafo en el transporte por carreter', 'fecha_publicacion': '20070526', 'fecha_vigencia': '20070527', 'fecha_actualizacion': '20251219T112002Z', 'estatus_derogacion': 'N', 'vigencia_agotada': 'N'}
+
+---  BOE-A-1995-21346 {'titulo': 'Real Decreto 1561/1995, de 21 de septiembre, sobre jornadas especiales de trabajo.', 'fecha_publicacion': '19950926', 'fecha_vigencia': '19950927', 'fecha_actualizacion': '20251218T134430Z', 'estatus_derogacion': 'N', 'vigencia_agotada': 'N'}
+
+---  BOE-A-2022-22689 {'titulo': 'Real Decreto 1052/2022, de 27 de diciembre, por el que se regulan las zonas de bajas emisiones.', 'fecha_publicacion': '20221228', 'fecha_vigencia': '20221229', 'fecha_actualizacion': '20261106T131706Z', 'estatus_derogacion': 'N', 'vigencia_agotada': 'N'}
+
+---  BOE-A-2022-3290 {'titulo': 'Real Decreto-ley 3/2022, de 1 de marzo, de medidas para la mejora de la sostenibilidad del transporte de mercancías por carretera y del funcionamiento de la cadena logística, y por el que se transpone', 'fecha_publicacion': '20220302', 'fecha_vigencia': '20220302', 'fecha_actualizacion': '20251220T151327Z', 'estatus_derogacion': 'N', 'vigencia_agotada': 'N'}
+
+---  BOE-A-1987-17803 {'titulo': 'Ley 16/1987, de 30 de julio, de Ordenación de los Transportes Terrestres.', 'fecha_publicacion': '19870731', 'fecha_vigencia': '19870801', 'fecha_actualizacion': '20261105T073024Z', 'estatus_derogacion': 'N', 'vigencia_agotada': 'N'}
+
+---  BOE-A-2015-11722 {'titulo': 'Real Decreto Legislativo 6/2015, de 30 de octubre, por el que se aprueba el texto refundido de la Ley sobre Tráfico, Circulación de Vehículos a Motor y Seguridad Vial.', 'fecha_publicacion': '20151031', 'fecha_vigencia': '20160131', 'fecha_actualizacion': '20261222T085243Z', 'estatus_derogacion': 'N', 'vigencia_agotada': 'N'}
+
+---  BOE-A-2025-24545 {'titulo': 'Ley 9/2025, de 3 de diciembre, de Movilidad Sostenible.', 'fecha_publicacion': '20251204', 'fecha_vigencia': '20251205', 'fecha_actualizacion': '20261125T083428Z', 'estatus_derogacion': 'N', 'vigencia_agotada': 'N'}
+
+---  BOE-A-2021-6624 {'titulo': 'Real Decreto 284/2021, de 20 de abril, por el que se regula la cualificación inicial y la formación continua de los conductores de determinados vehículos destinados al transporte por carretera y por e', 'fecha_publicacion': '20210424', 'fecha_vigencia': '20210425', 'fecha_actualizacion': '20261029T082018Z', 'estatus_derogacion': 'N', 'vigencia_agotada': 'N'}
+
+## a3 Artículo 3 20140227 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2014-2110/texto/bloque/a3
+
+=== BOE-A-2014-2110 a3 · versiones 1 · id_norma="BOE-A-2014-2110" fecha_publicacion="20140227" fecha_vigencia="20140319"
+Artículo 3. Definiciones.
+ A los efectos de este real decreto se entenderá por:
+ a) ADR: el Acuerdo europeo sobre transporte internacional de mercancías peligrosas por carretera, celebrado en Ginebra el 30 de septiembre de 1957, en su versión enmendada.
+ b) Mercancías peligrosas: Aquellas materias y objetos cuyo transporte por carretera está prohibido o autorizado exclusivamente bajo las condiciones establecidas en el ADR o en otras disposiciones específicas.
+ c) Transporte: El realizado en vehículos automóviles, que circulen sin camino de rodadura fijo, por toda clase de vías terrestres urbanas o interurbanas, de carácter público, y asimismo de carácter privado, cuando el transporte que en los mismos se realice sea público.
+ Están consideradas como operaciones de transporte las actividades de carga, descarga de las mercancías en los vehículos y la transferencia entre modos de transporte así como las paradas y estacionamientos que se realicen por las circunstancias del transporte.
+ d) Expedidor: La persona física o jurídica por cuya orden y cuenta se realiza el envío de la mercancía peligrosa, para el cual se realiza el transporte, figurando como tal en la carta de porte.
+ e) Transportista: La persona física o jurídica que asume la obligación de realizar el transporte, contando a tal fin con su propia organización empresarial.
+ f) Cargador-descargador: La persona física o jurídica que efectúa o bajo cuya responsabilidad se realizan las operaciones de carga y descarga de la mercancía.
+ g) Vehículo: Medio de transporte dotado de motor, destinado a ser utilizado en carretera, esté completo o incompleto, que tenga por lo menos cuatro ruedas y alcance una velocidad máxima de diseño superior a 25 kilómetros por hora, así como cualquier remolque o semirremolque cuando transporten mercancías peligrosas, con excepción de los vehículos que circulen sobre raíles, la maquinaria móvil y los tractores forestales y agrícolas que no alcancen una velocidad de diseño superior a 40 kilómetros por hora.
+ Para el resto de expresiones utilizadas en el presente real decreto se aplicarán las definiciones y términos que aparecen en el texto del ADR vigente en cada momento.
+
+## a4 Artículo 4 20140227 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2014-2110/texto/bloque/a4
+
+=== BOE-A-2014-2110 a4 · versiones 1 · id_norma="BOE-A-2014-2110" fecha_publicacion="20140227" fecha_vigencia="20140319"
+Artículo 4. Miembros de la tripulación.
+ 1. Las empresas transportistas adoptarán las medidas precisas para que los vehículos cumplan las condiciones reglamentarias y para que los miembros de la tripulación sean informados sobre las características especiales de los vehículos y tengan la formación exigida en la normativa vigente.
+ 2. Para conducir vehículos que transporten mercancías peligrosas, cuando así lo requieran las disposiciones del ADR, se exigirá una autorización administrativa especial que habilite para ello, conforme a lo dispuesto en los artículos 25 y siguientes del Reglamento general de conductores, aprobado por Real Decreto 818/2009, de 8 de mayo.
+
+## a5 Artículo 5 20140227 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2014-2110/texto/bloque/a5
+
+=== BOE-A-2014-2110 a5 · versiones 1 · id_norma="BOE-A-2014-2110" fecha_publicacion="20140227" fecha_vigencia="20140319"
+Artículo 5. Normas de circulación.
+ 1. De acuerdo con lo establecido en los artículos 37 y 39 del Reglamento General de Circulación, aprobado por Real Decreto 1428/2003, de 21 de noviembre, el Organismo Autónomo Jefatura Central de Tráfico o, en su caso, la autoridad autonómica o local responsable de la regulación, el control y la vigilancia de la circulación podrá fijar restricciones a la circulación de vehículos que transporten mercancías peligrosas.
+ Deberá contar, para ello, con el informe previo del Consejo Superior de Seguridad Vial, que dictaminará la procedencia de las medidas y propondrá las modificaciones que se estimen oportunas para lograr la indispensable coordinación interterritorial en esta materia, salvo en casos imprevistos o por circunstancias excepcionales.
+ 2. Los vehículos que transporten mercancías peligrosas deberán utilizar los itinerarios que se establezcan en las disposiciones previstas en el apartado anterior.
+ Asimismo, cuando existan itinerarios coincidentes por autopista, autovía o plataforma desdoblada para ambos sentidos de circulación, en todo o parte del recorrido, deberán seguirlos obligatoriamente, salvo en aquellos tramos que sean objeto de las restricciones a que se refiere el punto anterior.
+ Cuando existan circunvalaciones, variantes o rondas exteriores a las poblaciones deberán utilizarlas inexcusablemente, y siempre la más externa, en su caso, al casco urbano. Tales vías deberán estar debidamente señalizadas para la circulación de estos vehículos.
+ Por las fuerzas de vigilancia encargadas de la regulación y control del tráfico se adoptarán las medidas oportunas tendentes a que se lleve a efecto lo establecido en el presente artículo, desviando y encauzando la circulación de estos vehículos por los itinerarios que se consideren más idóneos en cada momento, tanto desde el punto de vista de la seguridad vial como de la fluidez del tráfico.
+ 3. Lo dispuesto en el apartado anterior no será de aplicación al transporte de mercancías peligrosas realizado de acuerdo con alguna de las exenciones recogidas en el ADR, salvo que, por motivos de seguridad, la autoridad competente considere que las citadas restricciones sean aplicadas 
+
+## a6 Artículo 6 20140227 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2014-2110/texto/bloque/a6
+
+=== BOE-A-2014-2110 a6 · versiones 1 · id_norma="BOE-A-2014-2110" fecha_publicacion="20140227" fecha_vigencia="20140319"
+Artículo 6. Miembro de la tripulación no conductor.
+ Cuando la operación de transporte precise, además, personal distinto del conductor a bordo del vehículo, la empresa por cuya cuenta actúa acreditará documentalmente que ha recibido la formación adecuada para la operación que se le ha encomendado.
+
+## a7 Artículo 7 20140227 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2014-2110/texto/bloque/a7
+
+=== BOE-A-2014-2110 a7 · versiones 1 · id_norma="BOE-A-2014-2110" fecha_publicacion="20140227" fecha_vigencia="20140319"
+Artículo 7. Permisos excepcionales y especiales.
+ 1. La Dirección General de Transporte Terrestre o el órgano competente de las Comunidades Autónomas o de las Ciudades de Ceuta y Melilla, previo informe de la Comisión para la Coordinación del Transporte de Mercancías Peligrosas, establecerá los criterios referentes a la obtención de permisos excepcionales para aquellas mercancías no incluidas en el ADR, cuyo transporte pueda implicar especiales riesgos por razón de su innovación tecnológica, de la carga o de su ordenación, que se completarán con las instrucciones que, con respecto a la circulación, proceda dictar por la autoridad competente en materia de tráfico y seguridad vial.
+ 2. Los transportistas que hayan de utilizar tramos de carretera o vías urbanas, que estén sometidos a restricciones o prohibiciones de circulación para los vehículos que transporten mercancías peligrosas, deberán solicitar permiso especial del órgano administrativo que las estableció, previa justificación de su necesidad, con indicación del calendario, horario, itinerario, necesidad de acompañamiento, en su caso, y demás circunstancias específicas, de acuerdo con lo dispuesto en el Reglamento General de Circulación.
+ 3. La Dirección General de Transporte Terrestre o, en su caso, los órganos competentes de las Comunidades Autónomas o de las Ciudades de Ceuta y Melilla podrán autorizar excepcionalmente, previo informe favorable de la Comisión para la Coordinación del Transporte de Mercancías Peligrosas, el transporte de mercancías peligrosas prohibidas por el ADR o el transporte realizado en condiciones diferentes de las previstas en el ADR, en la medida en que esos transportes sean claramente definidos y de duración limitada. Estas autorizaciones se completarán con las instrucciones que, con respecto a la circulación, proceda dictar por las autoridades competentes en materia de tráfico y seguridad vial.
+ A estos efectos, los interesados en obtener estas autorizaciones deberán presentar ante el órgano competente una solicitud acompañada de un estudio técnico que la justifique, que deberá completarse, a petición de dicho órgano, con los documentos y estudios que, en su caso, se estimen pe
+
+## a8 Artículo 8 20241204 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2014-2110/texto/bloque/a8
+
+=== BOE-A-2014-2110 a8 · versiones 2 · id_norma="BOE-A-2024-25205" fecha_publicacion="20241204" fecha_vigencia="20241205"
+Artículo 8. Envases, embalajes, grandes recipientes para granel (IBC/GRG) y grandes embalajes.
+ 1. Como reglamentación complementaria para las pruebas y certificaciones de conformidad con los requisitos reglamentarios, prescritas en el ADR y en este real decreto, de recipientes, envases, embalajes y grandes recipientes para granel (IBC/GRG) y grandes embalajes, se deberán cumplir las siguientes especificaciones:
+ El fabricante nacional, o el representante del fabricante extranjero, que desee obtener una certificación de conformidad de tipo, deberá seguir el procedimiento siguiente:
+ a) La petición, deberá incluir la relación de productos para los que se desea la certificación de conformidad de tipo, de acuerdo con el reglamento de la infraestructura para la calidad y seguridad industrial, aprobado por Real Decreto 2200/1995, de 28 de septiembre.
+ b) La personalidad del solicitante se acreditará mediante lo siguiente:
+ Para los envases y embalajes, IBC/GRG y grandes embalajes fabricados en España, se comprobará de oficio la inscripción del fabricante en el Registro Integrado Industrial.
+ Para la obtención de certificados de conformidad de tipo de envases y embalajes de origen no español: Justificación acreditativa de la condición de fabricante en su país de origen.
+ c) La ficha de características técnicas del envase y embalaje deberá contener esquemas y memoria descriptiva de sus condiciones técnicas y sistemas de marcado.
+ d) Para obtener la certificación de conformidad de tipo se acompañará el acta de ensayos expedida por un organismo de control legalmente establecido.
+ e) Cuando, entre los ensayos prescritos por la reglamentación, se incluyan pruebas para las que se requieran laboratorios especializados, tales como ensayos de envejecimiento de materiales, comportamiento de estos ante el ataque de sustancias químicas u otros, se acompañará el acta de ensayos del laboratorio acreditado por la entidad de acreditación legalmente establecida.
+ f) Se acompañará una relación de establecimientos en los que pueda efectuarse la selección de muestras para la conformidad de la producción.
+ g) Es necesaria una auditoría del fabricante, realizada por un órgano de control le
+
+## a9 Artículo 9 20140227 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2014-2110/texto/bloque/a9
+
+=== BOE-A-2014-2110 a9 · versiones 1 · id_norma="BOE-A-2014-2110" fecha_publicacion="20140227" fecha_vigencia="20140319"
+Artículo 9. Vehículos.
+ 1. La homologación de los vehículos base de los vehículos a motor y sus remolques o semirremolques, a la que hace referencia el ADR, se realizará conforme a lo establecido en las disposiciones recogidas en el anejo 5 de este real decreto.
+ 2. La instalación en vehículos, de equipos de carga de explosivos en barreno, se ajustará a lo dispuesto en el Real Decreto 1644/2008, de 10 de octubre, por el que se establecen normas para la comercialización y puesta en servicio de las máquinas. Estos equipos deberán ser conformes con lo establecido para ellos en los Reglamentos vigentes de seguridad minera y explosivos. Asimismo el análisis de riesgos correspondiente deberá ser certificado, previamente a la utilización de dichos equipos, por una entidad debidamente homologada.
+ Del cumplimiento de lo dispuesto en este apartado 2 se informará a la Dirección General de Política Energética y Minas del Ministerio de Industria, Energía y Turismo.
+
+## a10 Artículo 10 20140227 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2014-2110/texto/bloque/a10
+
+=== BOE-A-2014-2110 a10 · versiones 1 · id_norma="BOE-A-2014-2110" fecha_publicacion="20140227" fecha_vigencia="20140319"
+Artículo 10. Cisternas, vehículos batería y CGEM, vehículos EXII, EXIII, FL, OX y AT y MEMU.
+ 1. Como reglamentación complementaria, a lo establecido en este real decreto y en el ADR, para el diseño, certificación de la conformidad con los requisitos reglamentarios de un prototipo, construcción e inspección inicial o periódica de depósitos de cisternas, vehículos batería, CGEM y MEMU, inspección inicial o periódica de vehículos portadores y otros a los que se les exija en el ADR, se cumplirá lo establecido en las disposiciones recogidas en el anejo 5 del presente real decreto.
+ 2. En el caso de cisternas, vehículos batería, CGEM y MEMU, las inspecciones iniciales, a que se hace referencia en el apartado anterior, se realizarán en las instalaciones del fabricante de la cisterna, vehículo batería, CGEM o MEMU, o en las de su representante legal, y una vez montado el depósito sobre el vehículo portador, en el caso de cisterna y vehículo batería.
+ 3. Las inspecciones periódicas se realizarán con las periodicidades establecidas en las disposiciones recogidas en el apartado 3 del anejo 5 del presente real decreto.
+ 4. Cuando se haya producido una reparación, modificación o accidente que haya afectado a la seguridad del depósito o de sus equipos, deberá efectuarse una inspección extraordinaria conforme con lo establecido en las disposiciones a) y b) recogidas en el apartado III del anejo 5 del presente real decreto.
+ 5. Los organismos de control legalmente establecidos realizarán las siguientes actuaciones:
+ a) Certificaciones de prototipos de cisternas, vehículos batería, CGEM y MEMU, incluyendo los medios de fijación del depósito.
+ b) Auditorías de los medios de producción del fabricante.
+ c) Comprobación de su aptitud para realizar los trabajos de soldadura, el seguimiento de la construcción en todas sus fases, la selección y verificación de los materiales, los controles no destructivos de las soldaduras, incluida su selección y la adaptación de la construcción, en todos sus aspectos, al proyecto.
+ d) Inspecciones iniciales, antes de la puesta en servicio, de las cisternas, vehículos batería, CGEM y MEMU, incluyendo los medios de fijación del depósito, característic
+
+## a11 Artículo 11 20140227 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2014-2110/texto/bloque/a11
+
+=== BOE-A-2014-2110 a11 · versiones 1 · id_norma="BOE-A-2014-2110" fecha_publicacion="20140227" fecha_vigencia="20140319"
+Artículo 11. Contenedores a granel (pulverulentos o granulares) especiales para determinados productos según ADR.
+ Las aprobaciones de tipo de los contenedores, así como las certificaciones de conformidad con el tipo de los contenedores fabricados en serie y las inspecciones periódicas serán realizadas por organismos de control que cumplan las condiciones del artículo 12 del presente real decreto.
+ Las características y formatos de los documentos que generen los organismos de control serán las que determine el Ministerio de Industria, Energía y Turismo.
+ Constructivamente, los citados contenedores, deberán cumplir las prescripciones técnicas del capítulo 6.11 del ADR.
+
+## a10 Artículo 10 20111217 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-1995-21346/texto/bloque/a10
+
+=== BOE-A-1995-21346 a10 · versiones 3 · id_norma="BOE-A-2011-19656" fecha_publicacion="20111217" fecha_vigencia="20111218"
+Artículo 10. Tiempo de trabajo en los transportes por carretera.
+ 1. Serán de aplicación en el transporte por carretera las disposiciones comunes contenidas en el artículo 8 de este real decreto, con las particularidades que se contemplan en este artículo y en los siguientes.
+ 2. Las disposiciones del artículo 8 sobre tiempos de trabajo efectivo y de presencia serán de aplicación en el transporte por carretera a los trabajadores móviles, entendiendo por éstos a cualquier trabajador que forma parte del personal que se desplaza y que está al servicio de una empresa que efectúa servicios de transporte.
+ A tal efecto, serán trabajadores móviles en el transporte por carretera los conductores, ayudantes, cobradores y demás personal auxiliar de viaje en el vehículo que realice trabajos en relación con el mismo, sus pasajeros o su carga, tanto en las empresas del sector de transporte por carretera, ya sean urbanos o interurbanos y de viajeros o mercancías, como en las integradas en otros sectores que realicen tales actividades de transporte o alguna de las auxiliares anteriormente citadas.
+ 3. Sin perjuicio de lo establecido en el artículo 8.1, se entienden comprendidos dentro del tiempo de trabajo efectivo los períodos durante los que el trabajador móvil no puede disponer libremente de su tiempo y tiene que permanecer en el lugar de trabajo dispuesto a realizar su trabajo normal, realizando las tareas relacionadas con el servicio, incluidos, en particular, los períodos de espera de carga y descarga cuando no se conozca de antemano su duración previsible.
+ 4. Se entienden comprendidos dentro del tiempo de presencia, sin perjuicio de lo establecido en el artículo 8.1, los períodos distintos de las pausas y de los descansos, durante los que el trabajador móvil no lleva a cabo ninguna actividad de conducción u otros trabajos y no está obligado a permanecer en su lugar de trabajo, pero tiene que estar disponible para responder a posibles instrucciones que le ordenen emprender o reanudar la conducción o realizar otros trabajos.
+ En particular, siempre que concurran las circunstancias anteriores y, conforme a lo señalado, no constituyan una pausa o un descanso, serán consider
+
+## a10bis Artículo 10 bis 20070718 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-1995-21346/texto/bloque/a10bis
+
+=== BOE-A-1995-21346 a10bis · versiones 1 · id_norma="BOE-A-2007-13823" fecha_publicacion="20070718" fecha_vigencia="20070807"
+Artículo 10 bis. Límites del tiempo de trabajo de los trabajadores móviles.
+ 1. Sin perjuicio del respeto a la duración máxima de la jornada ordinaria de trabajo prevista en el artículo 34 del Estatuto de los Trabajadores y a los períodos mínimos de descanso diario y semanal, previstos en este real decreto con el fin de proteger la salud y la seguridad de los trabajadores móviles y la seguridad vial, cuando mediante convenio colectivo o, en su defecto, acuerdo entre la empresa y los representantes de los trabajadores, se hubiera establecido la distribución irregular de la jornada a lo largo del año, la duración del tiempo de trabajo efectivo de los trabajadores móviles no podrá superar las cuarenta y ocho horas semanales de promedio en cómputo cuatrimestral ni exceder en ningún caso de las sesenta horas semanales.
+ El período de referencia de cuatro meses establecido en el párrafo anterior podrá ser ampliado hasta un máximo de seis meses mediante convenio colectivo sectorial de ámbito estatal, siempre que dicha ampliación se fundamente en la existencia de razones objetivas o técnicas o de organización del trabajo.
+ 2. Cuando, sin tener la calificación de trabajador nocturno conforme a lo previsto en el artículo 36.1 del Estatuto de los Trabajadores, un trabajador realice trabajo nocturno, su jornada de trabajo diaria no podrá exceder de diez horas por cada período de veinticuatro.
+ En ningún caso la retribución específica del trabajo nocturno, determinada conforme a lo previsto en el artículo 36.2 del Estatuto de los Trabajadores, podrá poner en peligro la seguridad vial.
+ 3. En el tiempo de trabajo de los trabajadores móviles se incluirán todas las horas trabajadas para uno o más empresarios en el período considerado. A tal efecto el empresario solicitará por escrito al trabajador el cómputo de tiempo de trabajo efectuado para otros empresarios. El trabajador facilitará estos datos por escrito.
+ Sin perjuicio de lo que se establezca en la negociación colectiva, en los contratos de trabajo podrá determinarse la forma de cumplimiento de las obligaciones previstas en este apartado.
+ 4. Sin perjuicio de lo dispuesto en el artículo 11, los trabajadores móviles inter
+
+## a11 Artículo 11 20070718 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-1995-21346/texto/bloque/a11
+
+=== BOE-A-1995-21346 a11 · versiones 2 · id_norma="BOE-A-2007-13823" fecha_publicacion="20070718" fecha_vigencia="20070807"
+Artículo 11. Límites del tiempo de conducción en los transportes por carretera.
+ Los períodos máximos de conducción diarios y semanales y los descansos mínimos entre jornadas y semanal de los conductores de transportes interurbanos deberán respetar los límites establecidos en el Reglamento (CE) n.º 561/2006, del Parlamento Europeo y del Consejo, de 15 de marzo de 2006, relativo a la armonización de determinadas disposiciones en materia social en el sector de los transportes por carretera y por el que se modifican los Reglamentos (CEE) n.º 3821/85 y (CE) n.º 2135/98 del Consejo y se deroga el Reglamento (CEE) 3820/85 del Consejo.
+ Se modifica por el art. único.3 del Real Decreto 902/2007, de 6 de julio. Ref. BOE-A-2007-13823 .
+
+## daseptima Disposición adicional séptima 20081004 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-1995-21346/texto/bloq
+
+=== BOE-A-1995-21346 daseptima · versiones 1 · id_norma="BOE-A-2008-16007" fecha_publicacion="20081004" fecha_vigencia="20081005"
+Disposición adicional séptima. Aspectos de las condiciones de trabajo de los trabajadores móviles que realizan servicios de interoperabilidad transfronteriza en el transporte ferroviario.
+ 1. La presente disposición se aplicará a las condiciones de trabajo que se regulan en los siguientes apartados de los trabajadores móviles del ferrocarril que realicen servicios de interoperabilidad transfronteriza prestados por las empresas ferroviarias. En lo no previsto en esta disposición será de aplicación la subsección 3.ª de la sección 4.ª del capítulo II de este real decreto, relativa al transporte ferroviario.
+ Las condiciones de trabajo aquí reguladas no serán de aplicación respecto al tráfico de viajeros transfronterizo local y regional ni al tráfico de mercancías transfronterizo que no supere los quince kilómetros más allá de la frontera.
+ Tampoco serán de aplicación, por considerarse como una operación de transporte nacional, respecto a los trenes de relaciones transfronterizas, cuyo inicio y finalización tenga lugar en la infraestructura ferroviaria española aunque utilicen la infraestructura de otro Estado sin efectuar paradas.
+ 2. A los efectos de esta disposición se entenderá por:
+ a) Servicios de interoperabilidad transfronteriza: los servicios transfronterizos para los cuales se exigen a las empresas ferroviarias al menos dos certificados de seguridad, con arreglo a los requisitos establecidos en el Reglamento sobre seguridad en la circulación de la Red Ferroviaria de Interés General, aprobado por Real Decreto 810/2007, de 22 de junio.
+ b) Trabajador móvil que realiza servicios de interoperabilidad transfronteriza: todo trabajador miembro de la tripulación de un tren que realiza servicios de interoperabilidad transfronteriza durante más de una hora de su jornada diaria.
+ c) Conductor o maquinista: todo trabajador que conduce un vehículo de tracción.
+ d) Tiempo de conducción: la duración de una actividad programada durante la cual el maquinista es responsable de la conducción de un vehículo de tracción, con la exclusión del tiempo previsto para la puesta en servicio y para la puesta fuera de servicio del vehículo. Incluye las interrupciones programadas en las
+
+## da Disposición adicional primera 20220802 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2022-3290/texto/bloque/da
+
+=== BOE-A-2022-3290 da · versiones 2 · id_norma="BOE-A-2022-12925" fecha_publicacion="20220802" fecha_vigencia="20220802"
+Disposición adicional primera. Código de Buenas Prácticas Mercantiles en la contratación del transporte terrestre de mercancías.
+ 1. El Ministerio de Transportes, Movilidad y Agenda Urbana deberá acordar un Código de Buenas Prácticas Mercantiles en la contratación del transporte de mercancías por carretera con el Departamento de Mercancías del Comité Nacional del Transporte por Carretera y con las asociaciones más representativas de cargadores.
+ 2. El Código establecerá unos compromisos sobre los que han de fundamentarse las relaciones comerciales entre los diferentes operadores que intervienen en la cadena de contratación, con objeto de facilitar el desarrollo de sus relaciones contractuales, así como la observancia de las mejores prácticas en dichas relaciones. Dichos compromisos incluirán, en todo caso, el establecimiento de niveles máximos de subcontratación, así como el establecimiento de compromisos aplicables a la contratación de transporte a través de intermediarios que presten servicios a través de la sociedad de la información.
+ 3. El Código podrá contener acuerdos específicos de ámbito sectorial, con objeto de poder contemplar con mayor precisión los aspectos propios de aquellos sectores que lo requieran.
+ 4. La adhesión al Código de buenas prácticas mercantiles será voluntaria, si bien desde su adhesión los operadores estarán obligados a que sus relaciones comerciales se ajusten a los compromisos que en el mismo se contengan. El incumplimiento reiterado de tales compromisos supondrá la anulación de la adhesión, de conformidad con lo establecido en el artículo siguiente, en virtud del procedimiento que reglamentariamente se determine.
+ 5. Con objeto de mantener actualizado el contenido del Código, se contemplará en el mismo la constitución de una Comisión de Seguimiento, integrada por representantes del Ministerio de Transportes, Movilidad y Agenda Urbana y representantes del Comité y de las asociaciones de empresas cargadoras, que analizará anualmente los resultados obtenidos en la aplicación del Código y propondrá, en su caso, las modificaciones a introducir para su adaptación a la realidad del momento o la introducción de nuevos compromisos no cont
+
+## da-2 Disposición adicional segunda 20220302 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2022-3290/texto/bloque/da-
+
+=== BOE-A-2022-3290 da-2 · versiones 1 · id_norma="BOE-A-2022-3290" fecha_publicacion="20220302" fecha_vigencia="20220302"
+Disposición adicional segunda. Registro Estatal de Buenas Prácticas Mercantiles en la contratación del transporte terrestre de mercancías.
+ 1. Se crea en el Ministerio de Transportes, Movilidad y Agenda Urbana el Registro Estatal de Buenas Prácticas Mercantiles en la Contratación de Servicios de Transporte Terrestre, como instrumento público que agrupará a todas aquellas entidades que se adhieran voluntariamente al Código al que hace referencia la disposición adicional primera. Los operadores que cumplan con lo previsto en el apartado anterior deberán comunicarlo a la Dirección General de Transporte Terrestre, que procederá a su inscripción en el Registro.
+ Una vez inscritos, podrán utilizar la mención de «Acogido al Código de Buenas Prácticas Mercantiles en la Contratación de Servicios de Transporte Terrestre».
+ 2. Se dará publicidad de los operadores que figuren inscritos en el Registro en la sede electrónica del Ministerio de Transportes, Movilidad y Agenda Urbana. Asimismo, dicho Ministerio participará en la promoción del Código entre la ciudadanía.
+ 3. El incumplimiento reiterado del Código de Buenas Prácticas Mercantiles en la Contratación de Servicios de Transporte determinará la anulación de la adhesión del empresario y la cancelación de la correspondiente adhesión.
+ 4. La inscripción de los operadores en el Registro se tendrá en cuenta en la normativa reguladora de las ayudas y subvenciones que se promuevan por parte del Ministerio de Transportes, Movilidad y Agenda Urbana.
+ 5. Reglamentariamente se regulará el funcionamiento del Registro y, específicamente, el procedimiento para la anulación de la adhesión y cancelación de la inscripción en el mismo.
+
+## da-3 Disposición adicional tercera 20220302 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2022-3290/texto/bloque/da-
+
+=== BOE-A-2022-3290 da-3 · versiones 1 · id_norma="BOE-A-2022-3290" fecha_publicacion="20220302" fecha_vigencia="20220302"
+Disposición adicional tercera. Estándar para la certificación de las zonas de carga y descarga.
+ 1. El Ministerio de Transportes, Movilidad y Agenda Urbana elaborará un estándar para la certificación de las zonas de carga y descarga en relación con las instalaciones y los servicios disponibles, tanto físicos como digitales, que fijará tanto los aspectos relativos al tratamiento de la mercancía como la calidad de los servicios disponibles para el personal de la instalación y los transportistas de mercancías por carretera.
+ 2. El estándar será sometido a informe de las Comunidades Autónomas, del Comité Nacional del Transporte por Carretera, del Consejo Nacional del Transporte Terrestre y de las asociaciones más representativas de cargadores.
+ 3. Los titulares y/o explotadores de las zonas de carga y descarga podrán voluntariamente certificar el cumplimiento de dicho estándar en relación con sus instalaciones y servicios disponibles, dentro del sistema de gestión de calidad que tuvieran implantado.
+
+## da-4 Disposición adicional cuarta 20220302 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2022-3290/texto/bloque/da-4
+
+=== BOE-A-2022-3290 da-4 · versiones 1 · id_norma="BOE-A-2022-3290" fecha_publicacion="20220302" fecha_vigencia="20220302"
+Disposición adicional cuarta. Aplicación al sector del transporte por carretera de las modificaciones del Real Decreto-ley 7/2021, de 27 de abril, en materia de desplazamiento de trabajadores en el marco de una prestación de servicios transnacional.
+ De conformidad con la disposición transitoria sexta del Real Decreto-ley 7/2021, de 27 de abril, de transposición de directivas de la Unión Europea en las materias de competencia, prevención del blanqueo de capitales, entidades de crédito, telecomunicaciones, medidas tributarias, prevención y reparación de daños medioambientales, desplazamiento de trabajadores en la prestación de servicios transnacionales y defensa de los consumidores, en materia de desplazamiento de trabajadores en el marco de una prestación de servicios transnacional, las modificaciones de textos legales en materia laboral contenidas en los artículos undécimo a decimocuarto de dicho Real Decreto-ley serán, a partir de la entrada en vigor de esta norma, de aplicación íntegra al sector del transporte por carretera, de acuerdo con las normas especiales previstas en el capítulo V de la Ley 45/1999, de 29 de noviembre, añadido por este real decreto-ley.
+
+## da-5 Disposición adicional quinta 20220302 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2022-3290/texto/bloque/da-5
+
+=== BOE-A-2022-3290 da-5 · versiones 1 · id_norma="BOE-A-2022-3290" fecha_publicacion="20220302" fecha_vigencia="20220302"
+Disposición adicional quinta. Beneficios fiscales aplicables al «Global Mobility Call».
+ 1. La celebración del «Global Mobility Call» tendrá la consideración de acontecimiento de excepcional interés público a los efectos de lo dispuesto en el artículo 27 de la Ley 49/2002, de 23 de diciembre, de régimen fiscal de las entidades sin fines lucrativos y de los incentivos fiscales al mecenazgo.
+ 2. La duración del programa de apoyo a este acontecimiento abarcará desde la entrada en vigor de este real decreto-ley hasta el 31 de diciembre de 2022.
+ 3. La certificación de la adecuación de los gastos realizados a los objetivos y planes del programa se efectuará de conformidad con lo dispuesto en la citada Ley 49/2002, de 23 de diciembre.
+ 4. Las actuaciones a realizar serán las que aseguren el adecuado desarrollo del acontecimiento. El desarrollo y concreción en planes y programas de actividades específicas se realizarán por el órgano competente de conformidad con lo dispuesto en la citada Ley 49/2002, de 23 de diciembre.
+ 5. Los beneficios fiscales de este programa serán los máximos establecidos en el artículo 27.3 de la Ley 49/2002, de 23 de diciembre.
+
+## da-6 Disposición adicional sexta 20220302 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2022-3290/texto/bloque/da-6
+
+=== BOE-A-2022-3290 da-6 · versiones 1 · id_norma="BOE-A-2022-3290" fecha_publicacion="20220302" fecha_vigencia="20220302"
+Disposición adicional sexta. Régimen fiscal aplicable a la final de la «UEFA Europa League 2022».
+ 1. El régimen fiscal de la entidad organizadora de la final de la «UEFA Europa League 2022» y de los equipos participantes será el siguiente:
+ Las personas jurídicas residentes en territorio español constituidas con motivo de la final de la «UEFA Europa League 2022» por la entidad organizadora o por los equipos participantes estarán exentas del Impuesto sobre Sociedades por las rentas obtenidas durante la celebración del acontecimiento y en la medida en que estén directamente relacionadas con su participación en él.
+ Lo establecido en el párrafo anterior se aplicará igualmente en el Impuesto sobre la Renta de no Residentes a los establecimientos permanentes que la entidad organizadora de la final de la «UEFA Europa League 2022» o los equipos participantes constituyan en España con motivo del acontecimiento por las rentas obtenidas durante su celebración y en la medida que estén directamente relacionadas con su participación en él.
+ Estarán exentas las rentas obtenidas sin establecimiento permanente por la entidad organizadora de la final de la «UEFA Europa League 2022» o los equipos participantes, generadas con motivo de la celebración de la final de la «UEFA Europa League 2022» y en la medida en que estén directamente relacionadas con su participación en aquella.
+ 2. Régimen fiscal de las personas físicas que presten servicios a la entidad organizadora o a los equipos participantes será el siguiente:
+ a) No se considerarán obtenidas en España las rentas que perciban las personas físicas que no sean residentes en España, por los servicios que presten a la entidad organizadora o a los equipos participantes, generadas con motivo de la celebración de la final de la «UEFA Europa League 2022» y en la medida en que estén directamente relacionadas con su participación en aquella.
+ b) Las personas físicas que adquieran la condición de contribuyentes por el Impuesto sobre la Renta de las Personas Físicas como consecuencia de su desplazamiento a territorio español con motivo de la final de la «UEFA Europa League 2022» podrán optar por tributar por el Impuesto sobre la Renta 
+
+## da-7 Disposición adicional séptima 20220302 https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2022-3290/texto/bloque/da-
+
+=== BOE-A-2022-3290 da-7 · versiones 1 · id_norma="BOE-A-2022-3290" fecha_publicacion="20220302" fecha_vigencia="20220302"
+Disposición adicional séptima. Acuerdos para el suministro de productos farmacéuticos autorizados bajo cualquiera de las modalidades recogidas en el Real Decreto Legislativo 1/2015, de 24 de julio, por el que se aprueba el texto refundido de la Ley de garantías y uso racional de los medicamentos y productos sanitarios, para los que exista una necesidad médica no cubierta en la lucha contra la COVID-19.
+ Con efectos desde el 1 de enero de 2022 y hasta el 31 de diciembre de 2022, podrán celebrarse en el ámbito de la Administración General del Estado, previo informe del Ministerio de Hacienda y Función Pública, acuerdos para el suministro de productos farmacéuticos autorizados bajo cualquiera de las modalidades recogidas en el Real Decreto Legislativo 1/2015, de 24 de julio, por el que se aprueba el texto refundido de la Ley de garantías y uso racional de los medicamentos y productos sanitarios, para los que exista una necesidad médica no cubierta en la lucha contra la COVID-19, sujetos a legislación y jurisdicción extranjeras, a los que no serán de aplicación las previsiones de la Ley 9/2017, de 8 de noviembre, de Contratos del Sector Público, por la que se transponen al ordenamiento jurídico español las Directivas del Parlamento Europeo y del Consejo 2014/23/UE y 2014/24/UE, de 26 de febrero de 2014, ni tampoco las de la Ley 47/2003,de 26 de noviembre, General Presupuestaria, en cuanto al régimen de pagos anticipados. Asimismo podrán establecerse, en los citados acuerdos, cláusulas de responsabilidad con un régimen distinto al regulado en el Real Decreto Legislativo 1/2015, de 24 de julio, por el que se aprueba el texto refundido de la Ley de garantías y uso racional de los medicamentos y productos sanitarios y en la Ley 40/2015, de 1 de octubre, de Régimen Jurídico del Sector Público.
+
+=== resolución anual de la DGT
+2026-01-20 BOE-A-2026-1255 
+ 2026/855 
+ Resolución de 14 de enero de 2026, de la Dirección General de Tráfico, por la que se establecen medidas especiales de regulación de tráfico durante el año 2026. 
+ https://www.boe.es/boe/dias/2026/01/20/pdfs/BOE-A-2026-1255.pdf 
+ https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-1255 
+ https://www.boe.es/diario_boe/xml.php?id=BOE-A-2026-1255
+BOE-A-2026-1255 161165
+BOE-A-2026-1255 
+ Estatal 
+ Ministerio del Interior 
+ Resolución 
+ 20260114 
+ Resolución de 14 de enero de 2026, de la Dirección General de Tráfico, por la que se establecen medidas especiales de regulación de tráfico durante el año 2026. 
+ Boletín Oficial del Estado 
+ 20260120 
+ 18 
+ 1 
+ 8972 
+ 9036 
+ https://www.boe.es/boe/dias/2026/01/20/pdfs/BOE-A-2026-1255.pdf 
+ https://www.boe.es/diario_boe/epub.php?id=BOE-A-2026-1255 
+ L 
+ 20260130 
+ N 
+ N 
+ N 
+ Finalizado 
+ A 
+ https://www.boe.es/eli/es/res/2026/01/14/(1) 
+ BOE-A-2026-1255 
+ 2026-01-14 
+ (1) 
+ BOE-A-2026-1255 
+ 2026-01-14 
+ (1) 
+ Resolución de 14 de enero de 2026, de la Dirección General de Tráfico, por la que se establecen medidas especiales de regulación de tráfico durante el año 2026. 
+ 2026-01-20 
+ BOE-A-2026-1255 
+ 2026-01-14 
+ (1) 
+ 2026-06-26 
+ Resolución de 14 de enero de 2026, de la Dirección General de Tráfico, por la que se establecen medidas especiales de regulación de tráfico durante el año 2026. 
+ BOE-A-2026-1255 
+ 2026-01-14 
+ (1) 
+ 2026-01-20 
+ Resolución de 14 de enero de 2026, de la Dirección General de Tráfico, por la que se establecen medidas especiales de regulación de tráfico durante el año 2026. 
+ Carreteras 
+ Circulación vial 
+ Deporte 
+ Seguridad vial 
+ Transporte de mercancías 
+ Vehículos de motor 
+ Vigencia en la forma indicada en la disposición final única, para el año 2026. 
+ DE CONFORMIDAD con 
+ los arts. 5, 12 y 18 de la Ley sobre Tráfico, Circulación de Vehículos a Motor y Seguridad Vial, texto refundido aprobado por Real Decreto Legislativo 6/2015, de 30 de octubre 
+ DE CONFORMIDAD con 
+ los arts. 37 y 39 del Reglamento aprobado por Real Decreto 1428/2003, de 21 de noviembre 
+ SE MODIFICA 
+ los anexos I, II, IV y VIII, por Resolución de 16 de junio de 2026 
+ SE CORRIGEN errores 
+ , por Resolución de 23 de marzo de 2026 
+ SE CORRIGEN errores 
+ , por Resolución de 19 de febrero de 2026 
+ Transportes y tráfico 
+ Por razones de seguridad vial y de fluidez de la circulación, en concordancia con las fechas en que se prevén desplazamientos masivos de vehículos, así como por la peligrosidad intrínseca de la carga de ciertos vehículos, se establecen medidas especiales de regulación de tráfico, de acuerdo con lo prevenido, al respecto, en los artículos 5, párrafos k),m) y n), 12 y 18 del texto refundido de la Ley sobre Tráfico, Circulación de Vehículos a Motor y Seguridad Vial, aprobado por el Real Decreto Legislativo 6/2015, de 30 de octubre, así como en los artículos 35, 37 y 39 del Reglamento General de Circulación, aprobado por Real Decreto 1428/2003, de 21 de noviembre, y en el artículo 14 del Reglamento General de Vehículos, aprobado por Real Decreto 2822/1998, de 23 de diciembre, y del correspondiente informe emitido por el Consejo Superior de Tráfico y Seguridad Vial, de conformidad con lo dispuesto en el artículo 8.5 párrafo d) del texto refundido de la precitada Ley sobre Tráfico, Circulación de Vehículos a Motor y Seguridad Vial.
+ En su virtud, y de conformidad con los órganos competentes de los Ministerios del Interior y de Transportes, Movilidad y Agenda Urbana, para las vías públicas interurbanas y travesías a que se refieren los párrafos i) y k) del artículo 5 del citado texto refundido,
+ El Director General de Tráfico resuelve lo siguiente:
+ Primero. Restricciones a la circulación.
+ Se establecen las restricciones de circulación que a continuación se relacionan, todas ellas sin perjuicio de las restricciones temporales que, en su caso, puedan imponerse:
+ A) Pruebas deportivas, marchas ciclistas y otros eventos.
+ De acuerdo con lo dispuesto en el artículo 55 y en el anexo II del Reglamento General de Circulación, no se autorizará ni se informará favorablemente prueba deportiva alguna, de carácter competitivo o no, así como cualquier otro evento que pueda afectar a la fluidez de la circulación o la seguridad vial, especialmente aquellos que impliquen un uso excepcional de la vía y precisen escolta por las Fuerzas de Vigilancia de la Agrupación de Tráfico de la Guardia Civil, durante los días y horas que se indican en el anexo I de esta Resolución, así como aquellas que utilicen autovías, excepto en sus tramos de enlace imprescindibles.
+ De lo anterior quedan exentas las pruebas deportivas federadas que puntúen para competiciones oficiales de carácter internacional, nacional o autonómico con la consideración de campeonatos, copas o análogos a estos, siempre que estén previstas en el calendario de deportes de la Dirección General de Tráfico para esas fechas y lugares.
+ Asimismo en relación a lo preceptuado en este epígrafe A), excepcionalmente el Director General de Tráfico, y en su caso por delegación los Jefes Provinciales de Tráfico o el Subdirector General de Gestión de la Movilidad y Tecnología según se trate eventos cuyo itinerario discurra íntegramente en una Comunidad Autónoma o no, podrán autorizar la celebración o informar favorablemente para permitir su celebración, siempre que pueda garantizarse la seguridad de la circulación y no exista una alteración importante de la fluidez de los desplazamientos previstos a nivel provincial, autonómico o nacional. Los Centros de Gestión de Tráfico de la zona afectada serán los encargados de determinar el grado de importancia de esa fluidez de los desplazamientos.
+ La autorización o informe excepcionalmente favorable de los eventos deportivos requerirá, en todo caso, que estén previstos en el calendario de deportes de la Dirección General de Tráfico para las fechas en las que existen restricciones. Los eventos no deportivos también podrán ser informados favorablemente con carácter excepcional a pesar de que exista alteración de la fluidez de los desplazamientos si existen motivos de relevancia social o tradicional que justifiquen el interés público de los mismos y el menoscabo de este, siempre que la seguridad de todos los usuarios de la vía quede garantizada.
+ En todo caso, deberán ser eventos que no requieran escolta de las Fuerzas de Vigilancia de la Agrupación de Tráfico de la Guardia Civil o ésta sea muy reducida.
+ B) Vehículos de transporte de mercancías.
+ Se prohíbe la circulación por las vías cuya vigilancia ejerce el Organismo Autónomo Jefatura Central de Tráfico de:
+ B.1 Mercancías en general.
+ A los vehículos o conjuntos de vehículos de más de 7.500 kilogramos de masa máxima autorizada (M.M.A.) o masa máxima de conjunto (M.M.C):
+ B.1.1 Por calendario y tramos de vía. En los tramos y durante los días y horas que se indican en el anexo II de esta Resolución.
+ B.1.2 Exenciones. Quedan exentos de esta prohibición, los vehículos y conjunto de vehículos de cualquier masa máxima autorizada, que se recogen a continuación:
+ – Transporte de ganado vivo.
+ – Transporte de mercancías perecederas, entendiendo como tales las recogidas en el anejo 3 del Acuerdo Internacional sobre el transporte de mercancías perecederas (ATP) así como las frutas y verduras frescas, en vehículos que satisfagan las definiciones y normas expresadas en el anejo 1 del ATP. En todo caso, la mercancía perecedera deberá suponer al menos la mitad de la capacidad de carga útil del vehículo u ocupar la mitad del volumen de carga útil del vehículo.
+ – Vehículos de la Sociedad Estatal Correos y Telégrafos, Sociedad Anónima, destinados al transporte de envíos postales dentro del ámbito de la prestación del servicio postal universal, de lunes a viernes, ambos incluidos.
+ – En periodo de campaña de vialidad invernal, aquellos que transporten fundentes para asegurar el correcto mantenimiento de la vialidad de las carreteras.
+ – Vehículos de auxilio en vías públicas.
+ B.2 Mercancías peligrosas.
+ A los vehículos que deban llevar los paneles naranja de señalización de peligro reglamentarios conforme el Acuerdo sobre el transporte internacional de mercancías peligrosas por carretera (ADR):
+ B.2.1. Por calendario y tramos de vía. En los tramos y durante los días y horas que se indican en el anexo V (apartado 1.º –Restricciones Comunes, y apartado 2.º– Restricciones Específicas epígrafe A) de esta Resolución, y además, cuando el vehículo supere los 7.500 kilogramos de masa máxima autorizada (M.M.A.) o masa máxima de conjunto (M.M.C), las indicadas en el anexo II.
+ B.2.2 Por itinerario. De acuerdo con el artículo 5 del Real Decreto 97/2014, de 14 de febrero, por el que se regulan las operaciones de transporte de mercancías peligrosas por carretera en territorio español, los itinerarios a utilizar por los vehículos para el transporte de mercancías peligrosas serán:
+ a) En desplazamientos para distribución y reparto de la mercancía peligrosa a sus destinatarios finales o consumidores. Se utilizará el itinerario más idóneo, tanto en relación con la seguridad vial como con la fluidez del tráfico, recorriendo la mínima distancia posible a lo largo de carreteras convencionales, hasta el punto de entrega de la mercancía. Deberán utilizarse inexcusablemente las circunvalaciones, variantes o rondas exteriores a las poblaciones si las hubiere, y en caso de existir más de una se circulará por la más exterior a la población, pudiendo entrar en el núcleo urbano únicamente para realizar las operaciones de carga y descarga, y siempre por el acceso más próximo al punto de entrega salvo por causas justificadas de fuerza mayor.
+ b) En otro tipo de desplazamientos. Si los puntos de origen y destino del desplazamiento se encuentran incluidos dentro de la RIMP –Red de Itinerarios para Mercancías Peligrosas– que figura en el anexo IV de esta Resolución, los vehículos que las transporten, deberán utilizarlos obligatoriamente en su recorrido. Si uno de esos puntos, o ambos, quedan fuera de la RIMP los desplazamientos deberán realizarse por aquellas vías que permitan acceder a dicha Red por la entrada o salida más próxima en el sentido de la marcha, con objeto de garantizar que el recorrido por vías de calzada única sea el más corto posible.
+ El tránsito por vías distintas de las aquí señaladas requerirá que el itinerario no discurra por travesías o lo haga por las de menor peligrosidad,-de acuerdo con la intensidad, clasificación y distribución del tráfico, el tamaño del núcleo urbano, la configuración urbanística, y el trazado y regulación de las mismas-, y además, la previa comunicación con, al menos, veinticuatro horas de antelación al Centro de Gestión de Tráfico de la zona afectada, quien coordinado con el Sector de la Agrupación de Tráfico de la Guardia Civil, confirmará si procede la utilización de la nueva ruta.
+ Asimismo, se permitirá abandonar la RIMP por la salida más próxima, en aquellos desplazamientos cuyo destino u origen sea la residencia habitual del conductor; para efectuar los descansos diario o semanal; para la realización de operaciones de reparación, mantenimiento del vehículo o para acceder a la base de la empresa transportista, siempre y cuando, en todo caso, se cumplan las condiciones de seguridad y protección establecidas en el ADR.
+ c) Lo dispuesto en los párrafos anteriores, no será de aplicación cuando el transporte de esta clase de mercancías se realice de acuerdo con alguna de las exenciones recogidas en el ADR por razón del cargamento, cantidad o tipo de transporte.
+ B.2.3 Exenciones. Quedan exentos de las prohibiciones que se establecen en los epígrafes B.2.1 y B.2.2, los vehículos que transporten las materias a que se hace referencia en el anexo III de esta Resolución, en las condiciones que en el mismo se determinan y sin perjuicio del cumplimiento de cualquier otra restricción que pudiera serles aplicada.
+ B.3 Vehículos especiales y vehículos que precisan autorización complementaria de circulación al superar, por sus características técnicas o por razón de la carga indivisible transportada, los valores de las masas o dimensiones máximas permitidas.
+ B.3.1 Por calendario y tramos de vía. En los tramos y durante los días y horas que se indican en el anexo II y el anexo V (apartado 1.º –Restricciones Comunes, y apartado 2.º– Restricciones Específicas epígrafe B) de esta resolución.
+ B.3.2 Exenciones:
+ – Esta restricción no será de aplicación a vehículos que, en función de su urgente utilización en labores de prevención y extinción de incendios, protección del medio ambiente, mantenimiento de las condiciones de vialidad de las carreteras y salvamento de vidas humanas, tengan que ineludiblemente circular en el horario restringido citado. Para ello, en el momento de inicio del desplazamiento, se comunicará al Centro de Gestión de Tráfico de la zona afectada, el número de autorización complementaria o, en su defecto la matrícula del vehículo, así como el servicio urgente a realizar e itinerario que seguirán desde su origen hasta el lugar de destino.
+ – La maquinaria agrícola y la de obras o servicios, siempre que no precisen autorización complementaria de circulación, estará exenta de las restricciones contempladas en el anexo V de esta Resolución.
+ – Los vehículos especiales al servicio de Auxilio en carretera estarán exentos de las restricciones contempladas en el anexo II y anexo V de esta Resolución.
+ – Las grúas de elevación de hasta 5 ejes (incluido), estarán exentas de las restricciones contempladas el anexo V (apartado 2.º-Restricciones Específicas epígrafe B) de esta Resolución.
+ – En el caso de siniestros que requieran la urgente e inmediata presencia de maquinarias de servicios automotriz y grúas de elevación en el lugar del suceso, comunicarán al Centro de Gestión de Tráfico de la zona afectada, el número de autorización complementaria o, en su defecto, matrícula del vehículo, así como el itinerario que seguirán desde su origen hasta el lugar de destino.
+ C) Carriles reservados para determinados tipos de vehículos.
+ C.1 Carriles reservados para la circulación de vehículos con alta ocupación (VAO).
+ Tienen tal consideración:
+ – Los pertenecientes a la calzada central de la autovía A-6 en la Comunidad de Madrid, entre los kilómetros 6 al 20, cuando así lo disponga la señalización variable de acceso a la calzada central.
+ – Los carriles derechos de ambos sentidos de la carretera de la provincia de Granada, GR-3211 [de Granada (A-395) a la Zubia], entre los kilómetros 0,115 al 1,410 en sentido creciente y entre los kilómetros 0,105 al 1,530 en sentido decreciente, cuando así lo disponga la señalización existente.
+ – Los carriles pertenecientes a la calzada del Puente de la Señorita entre las localidades de Sevilla y Camas en la provincia de Sevilla.
+ – El carril perteneciente a la carretera A-8057 entre los puntos kilométricos 2,800 (Mairena del Aljarafe) y 0,000 (San Juan de Aznalfarache) en la provincia de Sevilla.
+ – Los pertenecientes en la provincia de Málaga, al carril derecho del ramal de salida sentido Campillos del enlace número 61 de la carretera A-357 y carril derecho de la calzada sentido Parque Tecnológico de Andalucía (P.T.A.) de la carretera A-7056 en toda su longitud, cuando así lo disponga la señalización variable.
+ – El carril izquierdo de la autovía Ma-19 entre los puntos kilométricos 2,600 y 6,500 en sentido decreciente, acceso a la ciudad de Palma (Mallorca-Illes Balears), cuando finalicen las obras de infraestructura.
+ – Los carriles izquierdos de ambos sentidos de la autovía A-2 en la provincia de Madrid, comprendidos entre los kilómetros 23,500 (Torrejón de Ardoz) al 4,300 (Madrid-Avda. América) en sentido decreciente, y entre los kilómetros 6,100 (Madrid-incorporación M-30) al 14,600 (Coslada/San Fernando de Henares) en sentido creciente, cuando así lo disponga la señalización existente.
+ – Los carriles izquierdos de ambos sentidos de la autovía V-21 en la provincia de Valencia, entre los kilómetros 10,101 (Albuixech) al 16,470 (Alboraya) en sentido creciente, y entre los kilómetros 16,710 (Alboraya) al 10,390 (Albuixech) en sentido decreciente, cuando así lo disponga la señalización existente.
+ En todos ellos, el número mínimo de ocupantes por vehículo será de dos, incluido el conductor, quedando limitada su utilización a motocicletas de dos o tres ruedas, t
+…
+s 4 de junio desde las 08:00 hasta las 24:00 horas.
+ ○ En las Comunidades de Murcia y La Rioja, desde las 13:00 horas del lunes 8 de junio, hasta las 24:00 horas del martes 9 de junio.
+ ○ En las Comunidades de Asturias y Extremadura, desde las 13:00 horas del lunes 7 de septiembre, hasta las 24:00 horas del martes 8 de septiembre.
+ ○ En la Comunidad Valenciana, desde las 13:00 horas del jueves 8 de octubre, hasta las 24:00 horas del viernes 9 de octubre.
+ ○ En la Comunidad de Madrid y provincias de Ávila, Segovia y Valladolid, el lunes 9 de noviembre desde las 13:00 hasta las 24:00 horas.
+ ● Festividades que afectan a una Comunidad Autónoma:
+ ○ En general, desde las 13:00 horas de la víspera del día festivo en esta Comunidad, hasta las 24:00 horas del día festivo.
+ ANEXO VII
+ Restricciones temporales a la circulación para la mejora de la seguridad vial y en tramos con elevada siniestralidad (apartado D.2.1 de la resolución)
+ Todos los DÍAS del año (de 00:00 a 24:00 horas)
+ Ctra. | 
+ Inicio | 
+ Final | 
+ Vehículos afectados | 
+ Sentido | 
+ P.K. | 
+ Población | 
+ P.K. | 
+ Población | 
+ N-340 | 
+ 957 | 
+ Salida 278 de la A-7 (Nules). | 
+ 997 | 
+ Salida 997 a la AP-7 (Oropesa). | 
+ MMA &gt; 7.5 t | 
+ Ambos sentidos | 
+ N-340 | 
+ 1012,2 | 
+ Torreblanca. | 
+ 1058,44 | 
+ Limite Castellón-Tarragona. | 
+ 4 o más ejes | 
+ Ambos sentidos | 
+ N-124(*) | 
+ 45,99 | 
+ Límite Álava-La Rioja (Briñas). | 
+ 39 | 
+ Gimileo. | 
+ 4 o más ejes | 
+ Ambos sentidos | 
+ N-232 | 
+ 446,71 | 
+ Gimileo. | 
+ 330,875 | 
+ Límite Navarra-La Rioja (Alfaro). | 
+ 4 o más ejes | 
+ Ambos sentidos | 
+ (*) Excepto los vehículos cuyo origen o destino sea la localidad de Haro.
+ | 
+ ANEXO VIII
+ Carreteras con medidas excepcionales de circulación por elevada concentración de vehículos en determinados lugares de especial protección, acontecimientos deportivos y otros eventos (apartado D.1.2 de la resolución)
+ Provincia | 
+ Población | 
+ Carretera | 
+ Puntos kilométricos | 
+ Motivo | 
+ Días/periodo | 
+ MADRID. | 
+ Patones. | 
+ M-912 | 
+ 0,350-2,160 | 
+ Cortado acceso a Patones de Arriba. | 
+ Sábados, domingos y festivos del año. | 
+ GRANADA. | 
+ Granada-Monachil. | 
+ A-395 y ramales R-1 y R-2 | 
+ 7,800–36,600 | 
+ Cortes y regulaciones en los accesos a Sierra Nevada. | 
+ Temporada de esquí hasta domingo 5 de abril. | 
+ CÁDIZ. | 
+ Jerez. | 
+ A-382 | 
+ 0-11 | 
+ Gran Premio Motociclismo Jerez. | 
+ 24-26 abril. | 
+ CIUDAD REAL. | 
+ Minas Diógenes. | 
+ CR-500 | 
+ 0-34,306 | 
+ Romería Ntra. Sra. Cabeza. | 
+ 24-27 abril. | 
+ JAÉN. | 
+ Andújar. | 
+ A-6177
+ A-6178
+ | 
+ 0-32,370
+ 0-27,390
+ | 
+ Romería Ntra. Sra. Cabeza. | 
+ 24-27 abril. | 
+ SORIA. | 
+ Soria. | 
+ N-234 | 
+ 352,800-361 | 
+ Fiestas de San Juan. | 
+ 30 mayo, 6, 14 y 25 junio. | 
+ HUELVA. | 
+ Almonte. | 
+ A-483 | 
+ 14-27 | 
+ Romería El Rocío. | 
+ 22-25 mayo. | 
+ HUESCA. | 
+ Sabiñánigo. | 
+ N-330a, A-23, N-260, A-136 y HU-611 | 
+ Sabiñánigo-Frontera Francia por Candanchú | 
+ Marcha Ciclo turística. Quebrantahuesos y Treparriscos. | 
+ 20 junio. | 
+ CÁDIZ. | 
+ Algeciras Tarifa. | 
+ A-7
+ N-340
+ | 
+ 1122-1112 83-85 | 
+ Operación Paso del Estrecho. | 
+ 24 julio-2 agosto. | 
+ HUESCA. | 
+ Bujaraloz-Fraga. | 
+ N-2 y salidas 67 y 114 de AP-2 | 
+ 394,5-431,0 (ambos sentidos) | 
+ Festival Monegros Desert, restricción a los vehículos &gt;3500 kg. | 
+ 08:00 horas del sábado 25, hasta 20:00 horas del domingo 26 julio. | 
+  MÁLAGA. | 
+ Vélez-Málaga. | 
+ A-7
+ A-356
+ | 
+ 948-960,148,6-44,5 | 
+ Festival Musical Dreambeach. | 
+ 31 de julio y 1 de agosto. | 
+ ASTURIAS. | 
+ Ribadesella-Arriondas. | 
+ N-634
+ N-625
+ | 
+ 325-345
+ 155-162
+ | 
+ Descenso del río Sella. | 
+ 8 agosto. | 
+ Comunidades Autónomas de: Aragón, Asturias, Castilla-La Mancha, Castilla y León, La Rioja y Valenciana. | 
+ Todas las poblaciones de las Comunidades Autónomas especificadas. | 
+ Todas las carreteras de las Comunidades Autónomas especificadas | 
+ La totalidad de los puntos kilométricos de las carreteras especificadas | 
+ Plan especial de seguridad vial por Eclipse solar total. | 
+ 12 de agosto. | 
+ PONTEVEDRA. | 
+ Silleda. | 
+ N-525 | 
+ 309,5-309,8
+ Restricción camiones&gt;7500 kg
+ | 
+ Festividad en Silleda. | 
+ 21, 22 23 y 24 de agosto. | 
+ TERUEL. | 
+ Alcañiz. | 
+ N-211
+ N-232
+ | 
+ 228-270
+ 120-166
+ | 
+ Gran Premio Aragón Motociclismo. | 
+ 28-30 agosto. | 
+ TERUEL. | 
+ Alcañiz. | 
+ TE-V-1336, TE-V-7033, TE-V-7032, CHE-0904 TE-35 y A-2404
+ | 
+ Accesos circuito Alcañiz | 
+ Gran Premio Aragón Motociclismo. | 
+ 28-30 agosto. | 
+ ALBACETE. | 
+ Alcaraz. | 
+ N-322 | 
+ 275,800-279,800 | 
+ Romería Virgen de Cortes. | 
+ 26 agosto y 8 septiembre. | 
+ LAS PALMAS. | 
+ Teror. | 
+ GC-21
+ GC-43
+ | 
+ 1,200-13
+ 0-10,950
+ | 
+ Romería de Nuestra Señora del Pino. | 
+ 7 y 8 septiembre. | 
+ SEVILLA. | 
+ Utrera. | 
+ A-362
+ A-8100
+ | 
+ 0-9,860
+ 25-37,100
+ | 
+ Romería Virgen Consolación. | 
+ 7 y 8 septiembre. | 
+ ALMERÍA. | 
+ El Ejido Dalías. | 
+ A-358
+ A-358
+ AL-4302
+ AL-3303
+ | 
+ 3-8,000
+ 11-15,620
+ 0-4,440
+ 0-6,500
+ | 
+ Romería Cristo de Dalías. | 
+ 16-20 septiembre. | 
+ SEVILLA. | 
+ Dos Hermanas. | 
+ A-8032
+ N-4
+ | 
+ 0-5,680
+ 548
+ | 
+ Romería Virgen de Valme. | 
+ 18 octubre. | 
+ SEVILLA. | 
+ Bollullos de la Mitación. | 
+ A-474 | 
+ 0-9 | 
+ Romería Ntra. Sra. de Cuatrovitas. | 
+ 25 octubre. | 
+ VALENCIA. | 
+ Cheste. | 
+ A-3
+ CV-50
+ | 
+ 327-342
+ 72,500-76
+ | 
+ Gran Premio Comunitat Valenciana Motociclismo Cheste. | 
+ 20-22 noviembre. | 
+ VALENCIA. | 
+ Cheste. | 
+ CV-383, CV-374, CV-378 y CV-3845 | 
+ Accesos circuito Cheste | 
+ Gran Premio Comunitat Valenciana Motociclismo Cheste. | 
+ 20-22 noviembre. | 
+ ILLES BALEARS. | 
+ Pollença. | 
+ Ma-2210 | 
+ 2-8,700 | 
+ (1). | 
+ 15 de mayo-18 de octubre:
+ de 10:00 h. a como máximo las 22:00 h.
+ | 
+ ILLES BALEARS. | 
+ Pollença. | 
+ Ma-2210 | 
+ 8,700-19,600 | 
+ (2). | 
+ 15 de mayo-18 de octubre:
+ de 10:00 h. a como máximo las 22:00 h.
+ | 
+ ASTURIAS. | 
+ Covadonga. | 
+ CO-04 | 
+ 0-12,500 | 
+ Restricciones accesos Lagos Covadonga (excepto: ciclistas, vehículos autorizados, pruebas deportivas y otras actividades debidamente autorizadas). Sólo permitido acceso autobuses Euro IV o superior. | 
+ Fechas:
+ – Marzo:
+ ● 28 a 31 de marzo.
+ – Abril:
+ ● 1 al 12 de abril.
+ ● 18 y 19 de abril.
+ ● 25 al 30 de abril.
+ – Mayo:
+ ● 1 de mayo.
+ ● Fines de semana de mayo.
+ – De Junio a Octubre:
+ ● 1 junio al 18 octubre (excepto: 6/VI, la tarde del 24/VII, 25/VII y 8/IX).
+ ● 24, 25 y 31 de octubre.
+ – Noviembre:
+ ● 1 y 2 de noviembre.
+ – Diciembre:
+ ● 1 al 8 de diciembre.
+ Horarios.
+ ● En las fechas señaladas el.
+ horario de restricción es de.
+ 00:00 a 24:00.
+ ● En las fechas en que no exista restricción, el acceso estará permitido hasta completar la capacidad de los aparcamientos disponibles, momento en que se cerrará temporalmente el paso.
+ | 
+ (1) Restricciones de paso y prohibición de parada y estacionamiento salvo las zonas habilitadas en el tramo indicado con las excepciones siguientes:
+ – Vehículos autorizados siempre expresamente con carácter previo y con una antelación mínima de tres días hábiles.
+ – Vehículos que transporten personas con movilidad reducida que tengan derecho a utilizar la señal V-15 en su vehículo.
+ – Residentes o visitantes de residentes en el tramo de aplicación de la medida.
+ – Transporte público gestionado por el Govern Balear, servicios, salvamento, sanitarios, protección civil, emergencias y cuerpos de seguridad, autocares de transporte discrecional y bicicletas.
+ – Aquellos vehículos que dispongan de autorización previa para circular por algún tramo de la carretera Ma-2210 comprendido entre los puntos kilométricos 8,7-19,6.
+ – Taxis y VTC que tengan en el permiso de circulación respectivamente el servicio A-04 o el Servicio A-02 y matrícula trasera azul.
+ Las autorizaciones para acceder al tramo restringido serán solicitadas, previo al acceso y con una antelación mínima de tres días hábiles respecto al día que se quiera acceder.
+ Estas autorizaciones se concederán por la Jefatura Provincial de Tráfico de les Illes Balears.
+ Cuando el parking disponga de plazas se permitirá el acceso de vehículos levantando la barrera hasta completar el aforo.
+ Se dispondrá de acceso al tramo en BUS LANZADERA del Govern Balear durante el horario de aplicación de la medida.
+ (2) Restricciones acceso a cabo de Formentor excepto vehículos autorizados expresamente de forma previa como:
+ – Residentes en el tramo de la restricción y bicicletas.
+ – Transporte público gestionado por el Govern Balear.
+ – Servicios, salvamento, sanitarios, protección civil, emergencias y cuerpos de seguridad.
+ – Vehículos que transporten personas con movilidad reducida que tengan derecho a utilizar la señal V-15 y con un máximo de 3 autorizaciones V-15 simultáneas en el mismo día y/o mismo horario.
+ Las autorizaciones para acceder al tramo restringido serán solicitadas, previo al acceso y con una antelación mínima de tres días hábiles respecto al día que se quiera acceder.
+ Se dispondrá de acceso al tramo en BUS LANZADERA del Govern Balear durante el horario de aplicación de la medida.
+ |
