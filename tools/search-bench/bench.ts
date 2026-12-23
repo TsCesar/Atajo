@@ -122,6 +122,8 @@ for (const c of (cfg.casos as Case[]).slice(0, Number(process.env.BANCO_MAX ?? 1
       // ¿Se ha dado por bueno algo que no lo es? (primer resultado marcado como exacto o completo y fuera del criterio)
       falso: !!good2[0] && !ok(c, good2[0]) && !good2.some((p) => ok(c, p)),
       primero: rc2[0] ? `${rc2[0].name} (${rc2[0].address ?? ''}) [${rc2[0].quality}; ${rc2[0].src?.join('+')}${rc2[0].conf !== undefined ? `; conf ${rc2[0].conf}` : ''}]` : null,
+      // Los cinco primeros, para poder diagnosticar sin repetir la búsqueda
+      cinco: rc2.slice(0, 5).map((p) => `${p.name} | ${p.kind ?? ''} | ${p.at.map((v) => v.toFixed(4)).join(',')} | ${p.quality} | ${p.src?.join('+')}${p.imp ? ` | imp ${p.imp.toFixed(2)}` : ''}${p.conf !== undefined ? ` | conf ${p.conf}` : ''}`),
       fuentes: providers,
     },
   };

@@ -182,10 +182,10 @@ function carto(env: Env, text: string, near: LngLat | null, signal?: AbortSignal
   return Promise.all(asks.map((a) => a.catch(() => [] as Place[]))).then((l) => l.flat());
 }
 
-async function nominatim(env: Env, text: string, near: LngLat | null, signal?: AbortSignal): Promise<Place[]> {
+async function nominatim(env: Env, text: string, near: LngLat | null, signal?: AbortSignal, limit = 8): Promise<Place[]> {
   await env.nominatimTurn?.(signal);
   const box = near ? `&viewbox=${near[0] - 0.6},${near[1] + 0.5},${near[0] + 0.6},${near[1] - 0.5}` : '';
-  return fromNominatim(await env.get(`${NOMINATIM}/search?q=${encodeURIComponent(text)}&format=jsonv2&limit=8&addressdetails=1&extratags=1&accept-language=es&countrycodes=es,pt,fr,ad,ma,gi${box}`, { signal, timeout: 10000 }));
+  return fromNominatim(await env.get(`${NOMINATIM}/search?q=${encodeURIComponent(text)}&format=jsonv2&limit=${limit}&addressdetails=1&extratags=1&accept-language=es&countrycodes=es,pt,fr,ad,ma,gi${box}`, { signal, timeout: 10000 }));
 }
 
 /** Expresión de Overpass que acepta la palabra con o sin tildes (ya en minúsculas y sin ellas). */
@@ -332,6 +332,9 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
     if (opts.deep || photonDown) {
       if (!addressLike) second.push(ask('cartociudad', () => carto(env, head, at, signal)));
       second.push(ask('nominatim', () => nominatim(env, tail ? `${head} ${tail.name}` : intent.text, at, signal)));
+      // Un nombre suelto («Alhambra», «Albarracín») puede ser algo conocido lejos de aquí: además de lo
+      // cercano, lo más conocido de toda España (Nominatim lo ordena por importancia). Va después, en su turno.
+      if (!tail && !addressLike && intent.kind === 'name' && q.key.length <= 3) second.push(ask('nominatim', () => nominatim(env, intent.text, null, signal, 5)));
     }
     await Promise.all(second);
     if (signal?.aborted) return state(true);

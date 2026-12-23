@@ -213,3 +213,23 @@ test('banco real (2.ª pasada): «Mezquita de Córdoba» es la Mezquita-Catedral
   ], [-3.7038, 40.4168], { name: 'Córdoba', at: [-4.7794, 37.8847], town: true });
   assert.equal(l[0].id, 'osm');
 });
+
+test('banco real (3.ª pasada): un nombre suelto también se busca en toda España por importancia', async () => {
+  const MAD: [number, number] = [-3.7038, 40.4168];
+  const nom = (id: number, name: string, at: [number, number], cat: string, type: string, city: string, importance: number) =>
+    ({ osm_type: 'node', osm_id: id, lat: String(at[1]), lon: String(at[0]), name, category: cat, type, importance, address: { city } });
+  // Con la caja de Madrid solo salen cosas de Madrid; sin caja, lo más conocido
+  const env = fakeEnv([
+    [/photon/, () => { throw Object.assign(new Error('tiempo'), { kind: 'timeout' }); }],
+    [/nominatim.*q=Alhambra.*viewbox/, [nom(1, 'Alhambra', [-3.6969, 40.4243], 'amenity', 'bar', 'Madrid', 0.00001), nom(8, 'Alhambra', [-3.70, 40.41], 'highway', 'bus_stop', 'Madrid', 0.00001)]],
+    [/nominatim.*q=Alhambra/, [nom(3, 'Alhambra', [-3.5881, 37.1761], 'tourism', 'attraction', 'Granada', 0.66), nom(2, 'Alhambra', [-3.0517, 38.9020], 'boundary', 'administrative', 'Alhambra', 0.33)]],
+    [/cartociudad/, []],
+  ], { index: null });
+  const a = await runSearch(env, 'Alhambra', { near: MAD, deep: true });
+  assert.ok(env.calls.some((u) => /nominatim/.test(u) && !/viewbox/.test(u) && /limit=5/.test(u)), 'sin la búsqueda en toda España');
+  assert.equal(a.hits[0].at[1], 37.1761, `primero ${a.hits[0].name} en ${a.hits[0].at}`);
+  // Con coletilla o dirección no se hace
+  env.calls.length = 0;
+  await runSearch(env, 'Calle Alhambra 3', { near: MAD, deep: true });
+  assert.ok(!env.calls.some((u) => /nominatim/.test(u) && !/viewbox/.test(u)), 'una dirección no se busca en toda España');
+});
