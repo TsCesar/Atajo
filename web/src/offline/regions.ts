@@ -15,6 +15,8 @@ import { parseGraph, type Graph } from './graph.ts';
 import { parseIndex, poisNear, reverseOffline, searchOffline, type OfflineIndex } from './geocoder.ts';
 import { costsTo, joinsNear, OfflineRouteError, routeBetween, routeOffline } from './router.ts';
 import { provinceAt } from '../api/spain.ts';
+import { countryAt } from '../api/world.ts';
+import { dist } from '../util/geo.ts';
 import { provinceSlug } from './espana.ts';
 import { closeMaps } from './pmtiles.ts';
 import { zoneAt, zoneGap, zoneHas } from './world.ts';
@@ -39,6 +41,8 @@ export interface RegionManifest {
   cc?: string;
   region?: string;
   outline?: string[];
+  /** red internacional: países cuyas carreteras lleva */
+  ccs?: string[];
   /** bytes ocupados en el teléfono */
   disk?: number;
 }
@@ -180,6 +184,16 @@ async function missingAt(p: P): Promise<string> {
   return pr ? `«${pr.name}»` : 'esa zona';
 }
 
+/**
+ * Países que la línea recta cruza y cuyas carreteras no lleva la red: por allí no se puede pasar, y la ruta puede dar
+ * un rodeo. Solo cuentan los que ocupan un trecho apreciable del camino.
+ */
+export function gapsBetween(a: P, b: P, have: string[]): string[] {
+  const n = Math.max(2, Math.ceil(dist(a, b) / 8000)), km = new Map<string, number>();
+  for (let i = 1; i < n; i++) { const c = countryAt([a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n]); if (c && !have.includes(c)) km.set(c, (km.get(c) ?? 0) + dist(a, b) / n / 1000); }
+  return [...km].filter(([, k]) => k > 25).sort((x, y) => y[1] - x[1]).map(([c]) => c);
+}
+
 /** Un tramo entre dos puntos, aunque estén en zonas o países distintos. `force`: por la red aunque compartan zona. */
 async function legBetween(r: RouteRequest, a: P, b: P, brg: number | null, force = false): Promise<any> {
   const t = truckOf(r), base = { mode: r.mode, avoid: r.avoid, ...t }, one = force ? null : regionFor([a, b]);
@@ -191,7 +205,9 @@ async function legBetween(r: RouteRequest, a: P, b: P, brg: number | null, force
   let why: unknown;
   for (const n of net.slice(0, 2)) {
     try {
-      return await crossRoute(r, a, b, A!, B!, n, brg);
+      const j = await crossRoute(r, a, b, A!, B!, n, brg), gaps = A!.cc && B!.cc && A!.cc !== B!.cc ? gapsBetween(a, b, n.ccs ?? [A!.cc, B!.cc]) : [];
+      if (gaps.length) j.routes[0].gaps = gaps;
+      return j;
     } catch (e) {
       why = e;
       if (!(e instanceof OfflineRouteError)) throw e;
@@ -244,7 +260,7 @@ export function joinLegs(parts: any[]): any {
   const rs = parts.map((p) => p.routes[0]);
   return {
     code: 'Ok',
-    routes: [{ legs: rs.flatMap((x) => x.legs), distance: +rs.reduce((s, x) => s + x.distance, 0).toFixed(1), duration: +rs.reduce((s, x) => s + x.duration, 0).toFixed(1), weight: rs.reduce((s, x) => s + (x.weight ?? 0), 0), weight_name: 'atajo', ...(rs.some((x) => x.truck) ? { truck: rs.flatMap((x) => x.truck ?? []) } : {}) }],
+    routes: [{ legs: rs.flatMap((x) => x.legs), distance: +rs.reduce((s, x) => s + x.distance, 0).toFixed(1), duration: +rs.reduce((s, x) => s + x.duration, 0).toFixed(1), weight: rs.reduce((s, x) => s + (x.weight ?? 0), 0), weight_name: 'atajo', ...(rs.some((x) => x.gaps) ? { gaps: [...new Set(rs.flatMap((x) => x.gaps ?? []))] } : {}), ...(rs.some((x) => x.truck) ? { truck: rs.flatMap((x) => x.truck ?? []) } : {}) }],
     waypoints: [parts[0].waypoints[0], ...parts.map((p) => p.waypoints[p.waypoints.length - 1])],
   };
 }

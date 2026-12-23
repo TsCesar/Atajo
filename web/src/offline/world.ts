@@ -95,7 +95,9 @@ export async function offer(d: CountryDetail, zones?: WorldZone[], o: { places?:
   return { group: { id: o.id ?? (zones ? `zonas-${d.cc.toLowerCase()}-${zones.map((z) => z.id).join('').length}-${zones.length === 1 ? zones[0].id : zones.length}` : `pais-${d.cc.toLowerCase()}`), name, kind: zones ? 'zona' : 'pais', bbox: box, members: entries.map((e) => e.id) }, entries };
 }
 /** Red de carreteras que une países. */
-export const netEntry = (n: WorldNet): CatalogEntry => entry({ id: n.id, n: n.n, b: n.b, v: n.v, f: n.f, files: n.files, c: {} }, { cc: '', base: n.base, n: n.n }, 'red');
+/** La red internacional más pequeña que une todos esos países. */
+export const netFor = (w: World, ccs: string[]): WorldNet | undefined => w.redes.filter((n) => ccs.every((c) => n.ccs.includes(c))).sort((a, b) => a.files['routing.bin.gz'][1] - b.files['routing.bin.gz'][1])[0];
+export const netEntry = (n: WorldNet): CatalogEntry => { const e = entry({ id: n.id, n: n.n, b: n.b, v: n.v, f: n.f, files: n.files, c: {} }, { cc: '', base: n.base, n: n.n }, 'red'); return { ...e, manifest: { ...e.manifest, ccs: n.ccs } }; };
 
 /** Regiones de un país (agrupan zonas): comunidades de España, estados alemanes partidos en dos… */
 export function regionsOf(d: CountryDetail): { name: string; zones: WorldZone[]; bytes: number }[] {

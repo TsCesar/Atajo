@@ -6,7 +6,7 @@ import { chunk, tilesOf } from '../offline/catalog.ts';
 import { planBytes, planTiles, zoneMap } from '../offline/parts.ts';
 import { installed } from '../offline/regions.ts';
 import { tilesAlong } from '../offline/tiles.ts';
-import { loadCountry, loadWorld, netEntry, offer, regionsOf, sizeOf, zoneAt, zonesAlong, type CountryDetail, type Offer, type World, type WorldCountry, type WorldZone } from '../offline/world.ts';
+import { loadCountry, loadWorld, netEntry, netFor, offer, regionsOf, sizeOf, zoneAt, zonesAlong, type CountryDetail, type Offer, type World, type WorldCountry, type WorldZone } from '../offline/world.ts';
 import { gazetteer, type Town } from '../search/gazetteer.ts';
 import { fold } from '../search/text.ts';
 import { atlas } from '../atlas/live.ts';
@@ -87,6 +87,9 @@ function Part({ p, onClose }: { p: Extract<Pick, { k: 'part' }>; onClose: () => 
       const by = new Map<string, { d: CountryDetail; z: WorldZone[] }>();
       for (const x of u) (by.get(x.detail.cc) ?? by.set(x.detail.cc, { d: x.detail, z: [] }).get(x.detail.cc)!).z.push(x.zone);
       const os = await Promise.all([...by.values()].map(({ d, z }) => offer(d, z, { places: false, routing: true })));
+      // Si el corredor cambia de país, la red que los une va incluida
+      const w = by.size > 1 ? (await loadWorld()).world : null, net = w && netFor(w, [...by.keys()]);
+      if (net) os[0].entries.push(netEntry(net));
       extra.value = { group: { id: `rutas-${p.kind}-${u.map((x) => x.zone.id).join('-').slice(0, 40)}`, name: `Rutas de ${p.name}`, kind: 'zona', bbox: p.box ?? u[0].zone.b, members: os.flatMap((o) => o.entries.map((e) => e.id)) }, entries: os.flatMap((o) => o.entries).filter((e) => e.kind !== 'red' || u.length > 1) };
       extra.value.group.members = extra.value.entries.map((e) => e.id);
     })().catch(() => (zones.value = null));
@@ -130,7 +133,7 @@ export function WorldPicker() {
   const several = async () => {
     const ds = (await Promise.all(chosen.map(loadCountry))).filter((d): d is CountryDetail => !!d), os = await Promise.all(ds.map((d) => offer(d)));
     // La red internacional que una los países elegidos va con ellos
-    const nets = (w?.redes ?? []).filter((n) => ds.filter((d) => n.ccs.includes(d.cc)).length > 1).map(netEntry), entries = [...os.flatMap((o) => o.entries), ...nets];
+    const one = w && ds.length > 1 ? netFor(w, ds.map((d) => d.cc)) : undefined, nets = (one ? [one] : (w?.redes ?? []).filter((n) => ds.filter((d) => n.ccs.includes(d.cc)).length > 1)).map(netEntry), entries = [...os.flatMap((o) => o.entries), ...nets];
     const names = ds.map((d) => d.n);
     if (launch({ group: { id: `paises-${ds.map((d) => d.cc.toLowerCase()).join('-').slice(0, 50)}`, name: names.length > 3 ? `${names.length} países` : names.join(', '), kind: 'pais', bbox: [-180, -85, 180, 85], members: entries.map((e) => e.id) }, entries })) many.value = null;
   };

@@ -11,6 +11,7 @@ import { lineMeters, orderStops } from '../util/order.ts';
 import { set, settings } from '../state/settings.ts';
 import { motorized, type Maneuver, type Mode, type Route } from '../types.ts';
 import { activeTruck, physical } from '../state/truck.ts';
+import { countryName } from '../api/world.ts';
 import { modeName } from '../truck/profiles.ts';
 import { TruckCard, truckLine, VEHICLE_ICON } from './truck.tsx';
 import { Btn, Icon, landscape, Row, Shield, Sheet, Spinner, Toggle, type IconName } from './kit.tsx';
@@ -160,6 +161,7 @@ export function Planner() {
             {r.mode === 'truck' && <Row lead={<i class="dot"><Icon n="steering-wheel" s={18} /></i>} title="Tiempos de conducción y costes" sub="Pausas, descansos, dónde parar y gasto del viaje" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'truckhours' })} />}
             {wx.value && <p class={`wx ${wx.value.bad ? 'bad' : ''}`}><Icon n={wx.value.icon as IconName} s={20} />A tu llegada: {wx.value.temp}°, {wx.value.text.toLowerCase()}</p>}
             {r.restricted && <p class="note">La ruta pasa por calles de acceso restringido (solo residentes, zonas de bajas emisiones, carga y descarga…). Comprueba si tu vehículo puede entrar.</p>}
+            {r.gaps && <p class="note warn">No tienes descargadas las carreteras de {r.gaps.map(countryName).join(' ni las de ')}: esta ruta puede dar un rodeo. Con conexión se calcula por todos los países.</p>}
             {r.source === 'offline' && <p class="note">Ruta calculada en el teléfono con la región descargada: sin tráfico ni cortes recientes. Al volver la conexión se pone al día.</p>}
             {motor && !r.live && r.source !== 'offline' && <p class="note">Los tiempos no incluyen atascos. Puedes verlos en directo desde Ajustes, Tráfico.</p>}
           </>

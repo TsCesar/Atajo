@@ -389,6 +389,7 @@ function parseRoute(r: any, mode: Mode, source: Route['source'], n: number): Rou
     source,
     // Lo que ha comprobado el motor sin conexión sobre sus propias restricciones de camión
     ...(Array.isArray(r.truck) ? { truckRaw: r.truck } : {}),
+    ...(Array.isArray(r.gaps) && r.gaps.length ? { gaps: r.gaps } : {}),
   };
 }
 
