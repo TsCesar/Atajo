@@ -1,0 +1,320 @@
+Censo de locales de Madrid: 5000 de 92194
+Censo de locales de Madrid (cerrados): 2500 de 9863
+Censo de locales de Barcelona: 4000 de 38135
+Euskadi, restaurantes: 709 de 709
+Euskadi, alojamientos: 863 de 863
+  columnas {'active_tourism_activities|activity_start_date|block|catastral_ref|categories|category_id|coord_x|coord_y|core_id|description|domicile_complement|door|email|establishment_address|father_id|fixed_mobile_ind|floor|group|group_id|holder|id|ind_office_tour_integrated_network|ind_pub_open_rta|km|km_num|languages|locality|maximum_capacity_camp|mobile|modalities|modality_id|municipalities|municipality_id|name|np_camping_plots|np_fixed_installations|num_camping_plots|num_fixed_installations|numbering_type|object_type_id|objects_type_id|online_ind|phone|portal|postal_code|private_use_ind|province_id|provinces|rating_num|registration_code|registration_date|rental_type_ind|road_code|road_name|road_type_id|rtadseg_presentation_date|rtadseg_verif_result|rtadseg_verification_date|shared_ind|spec_list|specialties|srid|staircase|state_present_rtadseg|state_verif_rtadseg|surface_fixed_installations|tot_gen_places|tot_gen_ua|total_camp_sites|tourism_office_ownership|url|zonal_specific_ind': '|19970214|||4 Estrellas|5.0|539165.31960'}
+Andalucía, registro de turismo: 0 de 0
+Estaciones de Renfe: 1021 de 1021
+  campos ['app_libelle_activite_etablissement', 'app_libelle_etablissement', 'code_postal', 'com_name', 'synthese_eval_sanit', 'date_inspection', 'geores', 'agrement', 'contexte_inpection', 'reg_name', 'dep_name', 'filtre', 'enseigne', 'raison_sociale', 'siret', 'libelle_etablissement', 'type_activite', 'code_ua', 'adresse_1_ua', 'adresse_2_ua', 'adresse_3_ua', 'adresse_activite', 'localite', 'code_commune', 'libelle_commune', 'app_id_regroupement_etablissement', 'app_libelle_regroupement_etablissement', 'numero_inspection', 'procede', 'destination', 'lieu', 'app_code_synthese_eval_sanit', 'date_extraction', 'evaluation_globale', 'date_edition_ri', 'type_suite', 'conclusion_suite', 'denree', 'libelle_agrement', 'etat_autorisation', 'secteur_activite', 'date_de_cessation_bdnu', 'geo_resytal', 'geo_ban', 'geo_mobile', 'lieu_intervention', 'lieu_intervention_adresse', 'lieu_intervention_codepostal', 'lieu_intervention_ville', 'ods_type_activite', 'reg_code', 'dep_code', 'com_code']
+Francia, Alim'confiance (inspecciones recientes): 4000 de 9732
+Estaciones de SNCF: 2789 de 2789
+Reino Unido, Food Hygiene Rating: 4000 de 13099
+Nueva York, restaurantes inspeccionados en 2026: 4000 de 19763
+Chicago, licencias de actividad: 2500 de 4993
+Chicago, aperturas desde julio de 2026: 1222 de 1222
+32604 /tmp/registros.jsonl
+ES 2026-12-23: 7954 de 14093
+FR: sin paquete publicado; 6789 registros sin comprobar
+GB 2026-12-23: 2902 de 4000
+US: sin paquete publicado; 7722 registros sin comprobar
+Censo de locales de Madrid: 2520 de 5000 (50.4 %) · tel 86.9 web 60.2 horario 7.1 confirmados 38.2 dudosos 2.6 · 8 m · faltan: QUANTUM GROUP | PANADERIA | ALMACEN | DECOGAR | EL PESCADOR GIGANTE LHJ, S.L. P037 | SALON DE ARREGLOS | POSEIDON EGEO C3.09 | MERGIS UTILDECOR S.L.U. | EL ALMACEN DEL TE | MONDINO MADRID | ROTULO NO INFORMADO | HISPANAGUA, S.A.U.
+Censo de locales de Madrid (cerrados): 546 de 2500 (21.8 %), 543 como abiertos · tel 80.2 web 45.8 horario 3.7 confirmados 22.9 dudosos 7.3 · 19 m · faltan: CARNICERIA A. BOHORQUEZ | AUTOESCUELA MOLINA | KASA6 OSTEOPATIA NATUROPATIA | PILOTO SL TALLER ELECTROMECANICO | MERCAPLATON | SEGURLUZ ILUMINACION | CAFE BOTTEGA | GAPER ELECTRICIDAD SL | LUSAN LOPEZ | CM ABOGADOS | POW & CO | JAMUSI
+Censo de locales de Barcelona: 2656 de 4000 (66.4 %) · tel 84.4 web 60.4 horario 13.1 confirmados 39.6 dudosos 1.8 · 6 m · faltan: PIZZAMARKET | GALERIA MAXÓ | HELLO KITCHEN | PK ELECTRO HOGAR | LUNA SUPERMERCAT | BAZAR AMRAPUR | MAX COLCHON | PARROQUIA DE SANT ALBERT MAGNE | PUNTO Y COMA | EL ORIGINAL TODO A 10€ | FITTEST FREAKEST | MAIL BOXES ETC
+Euskadi, restaurantes: 559 de 709 (78.8 %) · tel 91.9 web 79.6 horario 11.6 confirmados 72.3 dudosos 1.6 · 14 m · faltan: Eleizpe | Pascual Berganzo | Gartziategi | Gaztañaga | Egiluze | La Ola Getxo | Sagarmina | Urberu | Lizeaga | Confitería Goya | Gurrutxaga | Aldasoro Berri
+Euskadi, alojamientos: 678 de 863 (78.6 %) · tel 88.3 web 80.7 horario 2.4 confirmados 67.4 dudosos 1.2 · 10 m · faltan: ARTXANDA | ELEGANT ROOMS LASARTE | KRESALA APARTAMENTUAK | CASUAL BLUE | URBIL PUENTE COLGANTE 1 | ARBIDEA BILBAO APARTMENTS | ANA ISABEL VERGARA SOPEÑA | BOSKO ETXEA | AMARI BY PILLOW | BEKALE | PENSION MARISOL | ADEKO HOTELES
+Estaciones de Renfe: 995 de 1021 (97.5 %) · tel 47.7 web 46.3 horario 3.8 confirmados 99.2 dudosos 0.1 · 20 m · faltan: VALENÇA DO MINHO | UNGO NAVA | VEGADEO PUEBLO | PIÑOI | MOECHE | CERBÈRE | DOSANTE CIDAD | PORTAVE.FERRARI | REDONDO | PALAU-PUIGCERCOS | ESPINOSA DE VILLAGONZALO | ANTEQUERA AV
+Reino Unido, Food Hygiene Rating: 2902 de 4000 (72.5 %) · tel 83 web 72.9 horario 26 confirmados 72 dudosos 1 · 13 m · faltan: The Meadows Farm Village | Bartlett Mitchell | Chrissy Cafe | Four Happiness Restaurant | The Post - Ehcp Special Need CIC | THE 05 KITCHEN | Edin Greenside Kitchen | The Rosebean | Erbil Shawarma | Versa Craft | ROOT & BLOOM | DR, NATURE FOODS LTD
+@@JSON
+{
+ "generado": "2026-12-23T17:04:22.860Z",
+ "paquetes": {
+  "ES": "2026-12-23",
+  "FR": null,
+  "GB": "2026-12-23",
+  "US": null
+ },
+ "registros": [
+  {
+   "registro": "Censo de locales de Madrid",
+   "pais": "ES",
+   "comprobados": 5000,
+   "estan": 2520,
+   "porcentaje": 50.4,
+   "con_telefono": 86.9,
+   "con_web": 60.2,
+   "con_horario": 7.1,
+   "confirmados": 38.2,
+   "dudosos_o_antiguos": 2.6,
+   "metros_mediana": 8,
+   "faltan": [
+    "QUANTUM GROUP",
+    "PANADERIA",
+    "ALMACEN",
+    "DECOGAR",
+    "EL PESCADOR GIGANTE LHJ, S.L. P037",
+    "SALON DE ARREGLOS",
+    "POSEIDON EGEO C3.09",
+    "MERGIS UTILDECOR S.L.U.",
+    "EL ALMACEN DEL TE",
+    "MONDINO MADRID",
+    "ROTULO NO INFORMADO",
+    "HISPANAGUA, S.A.U.",
+    "PEPEGOMINOLAS",
+    "ASCIA",
+    "OFICINA PRIVADA",
+    "AUTOESCUELA ALSER",
+    "TABACO",
+    "NEVERSEEN",
+    "PIZZERIA",
+    "JULIÁN RUBIO ARES",
+    "LOCUTORIO",
+    "ACADEMIA DE BAILE",
+    "LA FAYETTE",
+    "PELUQUERIA LARA GONZALEZ",
+    "REPUESTOS MONTERO SL GRUPO DAVASA"
+   ]
+  },
+  {
+   "registro": "Censo de locales de Madrid (cerrados)",
+   "pais": "ES",
+   "comprobados": 2500,
+   "estan": 546,
+   "porcentaje": 21.8,
+   "cerrados_que_se_ensenan": 543,
+   "con_telefono": 80.2,
+   "con_web": 45.8,
+   "con_horario": 3.7,
+   "confirmados": 22.9,
+   "dudosos_o_antiguos": 7.3,
+   "metros_mediana": 19,
+   "faltan": [
+    "CARNICERIA A. BOHORQUEZ",
+    "AUTOESCUELA MOLINA",
+    "KASA6 OSTEOPATIA NATUROPATIA",
+    "PILOTO SL TALLER ELECTROMECANICO",
+    "MERCAPLATON",
+    "SEGURLUZ ILUMINACION",
+    "CAFE BOTTEGA",
+    "GAPER ELECTRICIDAD SL",
+    "LUSAN LOPEZ",
+    "CM ABOGADOS",
+    "POW & CO",
+    "JAMUSI",
+    "BAR CURRITO",
+    "LA PARRILLA DE NINO",
+    "EXPRESS-SEC TINTORERIAS",
+    "DISTRAGUA 2000",
+    "DETACOR CONFECCION DEL HOGAR",
+    "ESCUELA INFANTIL LUIS MAPETONGA PELUCHE",
+    "DIFELEC SL",
+    "PELUQUERIA KEYNES",
+    "EQUIPAMIENTO EDUCATIVO - SANITARIO",
+    "ESTETICA J Y L UNISEX",
+    "BAR MIÑO",
+    "YESOS AZULEJOS CEMENTOS",
+    "ESTANCO"
+   ]
+  },
+  {
+   "registro": "Censo de locales de Barcelona",
+   "pais": "ES",
+   "comprobados": 4000,
+   "estan": 2656,
+   "porcentaje": 66.4,
+   "con_telefono": 84.4,
+   "con_web": 60.4,
+   "con_horario": 13.1,
+   "confirmados": 39.6,
+   "dudosos_o_antiguos": 1.8,
+   "metros_mediana": 6,
+   "faltan": [
+    "PIZZAMARKET",
+    "GALERIA MAXÓ",
+    "HELLO KITCHEN",
+    "PK ELECTRO HOGAR",
+    "LUNA SUPERMERCAT",
+    "BAZAR AMRAPUR",
+    "MAX COLCHON",
+    "PARROQUIA DE SANT ALBERT MAGNE",
+    "PUNTO Y COMA",
+    "EL ORIGINAL TODO A 10€",
+    "FITTEST FREAKEST",
+    "MAIL BOXES ETC",
+    "MANIPULATS LLOPIS",
+    "MALIPARMI",
+    "BAR RESTAURANT MYRAMAR",
+    "NUMERO 5 NAILS",
+    "R-BEAUTYSTYLE",
+    "HIPER TEXTIL CHOLLO",
+    "JORDI SUPERMERCAT",
+    "ARTICLES DE REGALS",
+    "GENTILEZA MASIA REELS",
+    "CLIMACOL CLIMATIZACION",
+    "FRESHLY ROASTED",
+    "AXIOMA ESTUDI DENTAL",
+    "FRUTAS Y VERDURAS GALVE"
+   ]
+  },
+  {
+   "registro": "Euskadi, restaurantes",
+   "pais": "ES",
+   "comprobados": 709,
+   "estan": 559,
+   "porcentaje": 78.8,
+   "con_telefono": 91.9,
+   "con_web": 79.6,
+   "con_horario": 11.6,
+   "confirmados": 72.3,
+   "dudosos_o_antiguos": 1.6,
+   "metros_mediana": 14,
+   "faltan": [
+    "Eleizpe",
+    "Pascual Berganzo",
+    "Gartziategi",
+    "Gaztañaga",
+    "Egiluze",
+    "La Ola Getxo",
+    "Sagarmina",
+    "Urberu",
+    "Lizeaga",
+    "Confitería Goya",
+    "Gurrutxaga",
+    "Aldasoro Berri",
+    "Errota Berri",
+    "Soraluze",
+    "Arraun Jatetxea",
+    "Baleio",
+    "Magalarte Zamudio Txakolina",
+    "Bereziartua",
+    "Kandela",
+    "García de Olano",
+    "Bodegas Faustino",
+    "Hamalau",
+    "ARAIA SAGARDOTEGIA",
+    "Saretxo",
+    "Azurmendi Complejo Enogastronómico"
+   ]
+  },
+  {
+   "registro": "Euskadi, alojamientos",
+   "pais": "ES",
+   "comprobados": 863,
+   "estan": 678,
+   "porcentaje": 78.6,
+   "con_telefono": 88.3,
+   "con_web": 80.7,
+   "con_horario": 2.4,
+   "confirmados": 67.4,
+   "dudosos_o_antiguos": 1.2,
+   "metros_mediana": 10,
+   "faltan": [
+    "ARTXANDA",
+    "ELEGANT ROOMS LASARTE",
+    "KRESALA APARTAMENTUAK",
+    "CASUAL BLUE",
+    "URBIL PUENTE COLGANTE 1",
+    "ARBIDEA BILBAO APARTMENTS",
+    "ANA ISABEL VERGARA SOPEÑA",
+    "BOSKO ETXEA",
+    "AMARI BY PILLOW",
+    "BEKALE",
+    "PENSION MARISOL",
+    "ADEKO HOTELES",
+    "EGONA TOURIST HOMES-MUTXIO Y MOLLARRI",
+    "LANG BILBAO APARTMENTS",
+    "SALBIDE APARTAMENTUAK",
+    "SÖMN DONOSTIA",
+    "EDIFICIO BRUNET",
+    "Líbere Bilbao la Vieja",
+    "IZALDE",
+    "GUERNICA SUITES",
+    "MIRU B&B",
+    "GAMETXO APARTAMENDUA",
+    "STUDIOS MUGAKOA BY SAHATS",
+    "ITXAIZ BASERRIA",
+    "CASERIO ARANDI - APARTAMENTOS TURISTICOS RURALES"
+   ]
+  },
+  {
+   "registro": "Estaciones de Renfe",
+   "pais": "ES",
+   "comprobados": 1021,
+   "estan": 995,
+   "porcentaje": 97.5,
+   "con_telefono": 47.7,
+   "con_web": 46.3,
+   "con_horario": 3.8,
+   "confirmados": 99.2,
+   "dudosos_o_antiguos": 0.1,
+   "metros_mediana": 20,
+   "faltan": [
+    "VALENÇA DO MINHO",
+    "UNGO NAVA",
+    "VEGADEO PUEBLO",
+    "PIÑOI",
+    "MOECHE",
+    "CERBÈRE",
+    "DOSANTE CIDAD",
+    "PORTAVE.FERRARI",
+    "REDONDO",
+    "PALAU-PUIGCERCOS",
+    "ESPINOSA DE VILLAGONZALO",
+    "ANTEQUERA AV",
+    "EL HIGUERÓN",
+    "LAGO",
+    "BIDUEIROS",
+    "SAN PEDRO DO SIL",
+    "REQUENA-UTIEL",
+    "OURENSE-TURÍSTICO",
+    "LA POBLA DEL DUC",
+    "ENTRAMBARRÍAS",
+    "SANTIAGO-TURÍSTICO",
+    "VAL DE PILAS",
+    "POLIGON INDUSTRIAL DEL SEGRE",
+    "BALLOTA",
+    "VILLAVERDE DE TRUCIOS"
+   ]
+  },
+  {
+   "registro": "Reino Unido, Food Hygiene Rating",
+   "pais": "GB",
+   "comprobados": 4000,
+   "estan": 2902,
+   "porcentaje": 72.5,
+   "con_telefono": 83,
+   "con_web": 72.9,
+   "con_horario": 26,
+   "confirmados": 72,
+   "dudosos_o_antiguos": 1,
+   "metros_mediana": 13,
+   "faltan": [
+    "The Meadows Farm Village",
+    "Bartlett Mitchell",
+    "Chrissy Cafe",
+    "Four Happiness Restaurant",
+    "The Post - Ehcp Special Need CIC",
+    "THE 05 KITCHEN",
+    "Edin Greenside Kitchen",
+    "The Rosebean",
+    "Erbil Shawarma",
+    "Versa Craft",
+    "ROOT & BLOOM",
+    "DR, NATURE FOODS LTD",
+    "Nucleus",
+    "The Sweet Shop",
+    "ELIA-GREEK STREET FOOD",
+    "Aldi Stores",
+    "Broadstone Deli",
+    "The Counter",
+    "PORTOFINO BAR RESTAURANT",
+    "Community Cafe",
+    "Bellfield Community Cafe",
+    "W H Smith Leeds Bradford Airside CTN",
+    "A Pinch of Salt - Tollcross",
+    "Hutton's Catering and Cakes",
+    "Industrious LON 15 Fitzroy Street Ltd"
+   ]
+  }
+ ]
+}
