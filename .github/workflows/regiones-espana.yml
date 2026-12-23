@@ -99,7 +99,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -125,15 +125,24 @@ jobs:
           cd /mnt/w
           osmium tags-filter es.osm.pbf w/highway=motorway,motorway_link,trunk,trunk_link,primary,primary_link r/type=restriction -o red.osm.pbf --overwrite
           python3 "$GITHUB_WORKSPACE/tools/regiones/build_region.py" red.osm.pbf pkg/espana-red-principal --id espana-red-principal --name "Red principal de España" --kind red
-          mkdir -p subir manifiestos
-          for f in pkg/espana-red-principal/*; do cp "$f" "subir/espana-red-principal-$(basename "$f")"; done
+          mkdir -p subir red manifiestos
+          for f in pkg/espana-red-principal/*; do cp "$f" "red/espana-red-principal-$(basename "$f")"; done
           cp pkg/espana-red-principal/region.json manifiestos/espana-red-principal.json
+          gh release upload regiones red/* --clobber
+          du -sh red/*
       - name: Mapa con Planetiler
         run: |
           set -euo pipefail
           cd /mnt/w
-          curl -fsSL -o planetiler.jar https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar
-          java -Xmx11g -jar planetiler.jar --osm-path=es.osm.pbf --output=es.pmtiles --download --download-dir=/mnt/w/fuentes --tmpdir=/mnt/w/tmp --nodemap-type=sparsearray --force 2>&1 | tail -40
+          java -version 2>&1 | head -1
+          curl -fsSL --retry 4 --retry-all-errors -o planetiler.jar https://github.com/onthegomap/planetiler/releases/download/v0.11.2/planetiler.jar
+          echo "ef972d7ce4688c182fe05399dbebc877cb23ea38467f91454f61c9d95fb32248  planetiler.jar" | sha256sum -c -
+          # Si falla, las últimas líneas quedan como anotaciones del trabajo (visibles sin iniciar sesión)
+          if ! java -Xmx11g -jar planetiler.jar --osm-path=es.osm.pbf --output=es.pmtiles --download --download-dir=/mnt/w/fuentes --tmpdir=/mnt/w/tmp --force > planetiler.log 2>&1; then
+            tail -25 planetiler.log | sed 's/%/%25/g' | while IFS= read -r l; do echo "::error::$l"; done
+            exit 1
+          fi
+          tail -8 planetiler.log
           ls -la es.pmtiles
       - name: Un mapa por comunidad
         run: |
@@ -150,9 +159,11 @@ jobs:
           du -sh subir/*
           gh release upload regiones subir/* --clobber
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: manifiestos-mapa
           path: /mnt/w/manifiestos/
+          if-no-files-found: ignore
 
   catalogo:
     needs: [rutas, mapa]
