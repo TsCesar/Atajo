@@ -192,7 +192,10 @@ class MapView {
     add({ id: 'arrow-head', type: 'symbol', source: 'arrow', filter: ['==', ['geometry-type'], 'Point'], layout: { 'icon-image': 'arrowhead', 'icon-rotate': ['get', 'brg'], 'icon-rotation-alignment': 'map', 'icon-pitch-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': ['interpolate', ['exponential', 1.5], ['zoom'], 14, 0.42, 17, 0.85, 20, 2.4] } }, slot);
     add({ id: 'cams', type: 'symbol', source: 'cams', minzoom: 9, layout: { 'icon-image': 'cam', 'icon-size': ['interpolate', ['linear'], ['zoom'], 9, 0.6, 14, 0.95], 'icon-padding': 4, 'symbol-sort-key': 9 } });
     add({ id: 'hz', type: 'symbol', source: 'hz', minzoom: 6.5, layout: { 'icon-image': ['get', 'icon'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 7, 0.62, 11, 0.8, 15, 1.1], 'symbol-sort-key': ['get', 'p'], 'icon-padding': ['interpolate', ['linear'], ['zoom'], 7, 4, 13, 0], 'icon-allow-overlap': ['step', ['zoom'], false, 13, true] } });
-    add({ id: 'places', type: 'symbol', source: 'places', layout: { 'icon-image': ['get', 'icon'], 'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'symbol-sort-key': ['get', 'p'], 'icon-size': ['case', ['==', ['get', 'sel'], 1], 1.15, 0.86], 'text-field': ['get', 'label'], 'text-font': ['bold'], 'text-size': 12.5, 'text-anchor': 'top', 'text-offset': [0, 0.15], 'text-max-width': 9, 'text-optional': true }, paint: { 'text-color': night ? '#FFFFFF' : '#1C2429', 'text-halo-color': night ? '#12181C' : '#FFFFFF', 'text-halo-width': 1.6 } });
+    // Con muchos resultados juntos, los iconos se tapaban unos a otros: se ve el de los más importantes y un punto por
+    // cada uno de los demás, que pasan a icono al acercar el mapa
+    add({ id: 'places-dot', type: 'circle', source: 'places', paint: { 'circle-radius': 5, 'circle-color': ['get', 'c'], 'circle-stroke-width': 1.5, 'circle-stroke-color': night ? '#12181C' : '#FFFFFF' } });
+    add({ id: 'places', type: 'symbol', source: 'places', layout: { 'icon-image': ['get', 'icon'], 'icon-anchor': 'bottom', 'icon-padding': 0, 'symbol-sort-key': ['get', 'p'], 'icon-size': ['case', ['==', ['get', 'sel'], 1], 1.15, 0.86], 'text-field': ['get', 'label'], 'text-font': ['bold'], 'text-size': 12.5, 'text-anchor': 'top', 'text-offset': [0, 0.15], 'text-max-width': 9, 'text-optional': true }, paint: { 'text-color': night ? '#FFFFFF' : '#1C2429', 'text-halo-color': night ? '#12181C' : '#FFFFFF', 'text-halo-width': 1.6 } });
     if (this.route) this.markDone(this.chunk, true);
   }
 
@@ -211,7 +214,7 @@ class MapView {
   }
 
   showPlaces(list: { p: Place; color?: string; label?: string }[], selected?: string) {
-    this.put('places', list.map(({ p, color, label }, i) => point(p.at, { id: p.id, icon: `pin-${p.icon ?? 'marker'}:${color ?? '#C4006B'}`, label: label ?? p.name, sel: p.id === selected ? 1 : 0, p: p.id === selected ? -1 : i })));
+    this.put('places', list.map(({ p, color, label }, i) => point(p.at, { id: p.id, icon: `pin-${p.icon ?? 'marker'}:${color ?? '#C4006B'}`, c: color ?? '#C4006B', label: label ?? p.name, sel: p.id === selected ? 1 : 0, p: p.id === selected ? -1 : i })));
   }
 
   // --- rutas -----------------------------------------------------------------------------------------
@@ -551,13 +554,13 @@ class MapView {
     m.on('click', (e) => {
       if (held) return void (held = false);
       const { x, y } = e.point, r = 12;
-      const layers = ['places', 'hz', 'cams', 'poi', 'alt'].filter((l) => m.getLayer(l));
+      const layers = ['places', 'places-dot', 'hz', 'cams', 'poi', 'alt'].filter((l) => m.getLayer(l));
       const hits = m.queryRenderedFeatures([[x - r, y - r], [x + r, y + r]], { layers });
       for (const l of layers) {
         const f = hits.find((h) => h.layer.id === l);
         if (!f) continue;
         const p = f.properties as any;
-        if (l === 'places') return this.h.place(p.id);
+        if (l === 'places' || l === 'places-dot') return this.h.place(p.id);
         if (l === 'hz') return this.h.hazard(p.id);
         if (l === 'cams') return this.h.camera(p.id);
         if (l === 'alt') return this.h.route(this.altIndex(p.i));

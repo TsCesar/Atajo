@@ -1,5 +1,5 @@
 {
- "nota": "Redes de carreteras principales que unen países, para rutas sin conexión internacionales. Se construyen con las red-<cc>.osm.pbf publicadas: un país que todavía no está no entra. Por grupos de vecinos, para que quepan en la memoria de un móvil; la app elige la más pequeña que lleve todos los países del viaje. Construcción 4.",
+ "nota": "Redes de carreteras principales que unen países, para rutas sin conexión internacionales. Se construyen con las red-<cc>.osm.pbf publicadas: un país que todavía no está no entra. Por grupos de vecinos, para que quepan en la memoria de un móvil; la app elige la más pequeña que lleve todos los países del viaje. Construcción 5.",
  "redes": [
   {
    "id": "red-iberia",

@@ -453,7 +453,7 @@ button.stop-pin { pointer-events: auto; }
 .sight-img img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 14px; display: block; }
 .sight-img figcaption { font-size: calc(12px * var(--ts, 1)); color: var(--ink-2); padding: 4px 2px 0; }
 .sight-kind { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
-.sight-text { padding: 4px 0 10px; }
+.sight-text { padding: 4px 16px 10px; }
 .guide { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 .fine { font-size: calc(13px * var(--ts, 1)); color: var(--ink-2); padding: 6px 16px; }
 .fine.warn { color: var(--warn); font-weight: 600; }
@@ -606,11 +606,12 @@ small.src { color: var(--ink-2); font-size: 0.92em; }
 .xtools .btn { flex: none; }
 .xsec { padding-top: 14px; }
 .xsec-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; min-height: 40px; }
-.xsec-h h2 { font-size: calc(20px * var(--ts, 1)); font-weight: 800; letter-spacing: -0.01em; }
+.xsec-h .link { flex: none; white-space: nowrap; }
+.xsec-h h2 { min-width: 0; font-size: calc(20px * var(--ts, 1)); font-weight: 800; letter-spacing: -0.01em; }
 .xsec-a { padding: 0 16px 8px; color: var(--ink-2); font-size: calc(14px * var(--ts, 1)); }
 .carousel { display: flex; gap: 12px; overflow-x: auto; padding: 4px 16px 10px; scroll-snap-type: x proximity; scroll-padding-left: 16px; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
 .carousel::-webkit-scrollbar, .xtools::-webkit-scrollbar { display: none; }
-.carousel.tight { padding: 8px 0 4px; scroll-padding-left: 0; }
+.carousel.tight { padding: 8px 16px 4px; }
 .xcard { position: relative; display: flex; flex-direction: column; justify-content: flex-start; flex: none; width: 172px; scroll-snap-align: start; border-radius: 18px; overflow: hidden; background: var(--panel-2); text-align: left; contain: content; }
 .xcard .pic { display: block; width: 100%; height: 118px; object-fit: cover; }
 .xcard-t { display: flex; flex-direction: column; gap: 2px; padding: 9px 12px 12px; }
