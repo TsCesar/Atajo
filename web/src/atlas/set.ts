@@ -207,22 +207,34 @@ export class AtlasSet {
     const { packs, missing } = await this.packs(o.ccs, o.signal), out: { p: Place; s: number }[] = [], got = new Set<string>();
     await Promise.all(packs.map(async (k) => {
       const words = q.key.filter((w) => !/^\d+$/.test(w));
+      let whole = false;
       const add = (name: string, alt: string | undefined, extra: string, mk: () => Place, at: LngLat, imp: number, state: string) => {
         let m = match(q, name, extra);
         if (alt) for (const a of alt.split('|')) { const x = match(q, a, extra); if (x.score > m.score + 0.01) m = x; }
         if (m.score < 0.5) return;
+        if (m.complete && state !== 'cerrado') whole = true;
         const d = o.at ? dist(o.at, at) : 0;
         const s = m.score * 4 + (m.exact ? 1.2 : 0) + (m.complete ? 1 : 0) + imp * 2 + (o.at ? 1.4 / (1 + d / 20000) + 0.5 / (1 + d / 150000) : 0) - (state === 'cerrado' ? 1.2 : 0);
         out.push({ p: mk(), s });
       };
-      const r = await k.file.byName(words.length ? words : q.key, { fuzzy: true, signal: o.signal });
-      for (const x of r.rows) {
-        const key = `${k.cc}:${x.layer}:${x.cell}:${x.i}`;
-        if (got.has(key)) continue;
-        got.add(key);
-        add(x.name, x.alt, x.town, () => fromRow(x, k.cc, k.ver), x.at, x.imp, x.state);
+      // Por la palabra más rara. Si nada lleva todas, esa palabra puede no estar en el nombre registrado («Karting GP de
+      // León» consta como «Indoor Kart León»): se sigue con la siguiente
+      let left = words.length ? words : q.key, complete = true;
+      for (let n = 0, few = false; n < 3 && left.length && (!whole || (few && n < 2)); n++) {
+        const r = await k.file.byName(left, { fuzzy: true, signal: o.signal });
+        if (!n) complete = r.complete;
+        // Una palabra que casi nadie lleva en el nombre puede ser una errata que también tiene alguna ficha («Sagrada Famila»)
+        few = r.rows.length < 60;
+        for (const x of r.rows) {
+          const key = `${k.cc}:${x.layer}:${x.cell}:${x.i}`;
+          if (got.has(key)) continue;
+          got.add(key);
+          add(x.name, x.alt, x.town, () => fromRow(x, k.cc, k.ver), x.at, x.imp, x.state);
+        }
+        if (!r.word) break;
+        left = left.filter((w) => w !== r.word);
       }
-      if (!r.complete && o.at) {
+      if (!complete && o.at) {
         const box = boxAround(o.at, o.radius ?? 12000);
         for (const layer of o.layers ?? (['servicios', 'comida', 'tiendas', 'turismo', 'alojamiento', 'empresas'] as Layer[])) {
           const cells = (await k.file.cellsIn(layer, box, o.signal)).slice(0, 2);

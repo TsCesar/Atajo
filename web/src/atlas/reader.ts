@@ -176,7 +176,7 @@ export class AtlasFile {
    * palabra más rara; `complete` dice si el índice los tenía todos (una palabra muy común va recortada a
    * los más conocidos, y para lo de cerca están las celdas).
    */
-  async byName(words: string[], o: { fuzzy?: boolean; signal?: AbortSignal; maxShards?: number } = {}): Promise<{ rows: NameRow[]; complete: boolean }> {
+  async byName(words: string[], o: { fuzzy?: boolean; signal?: AbortSignal; maxShards?: number } = {}): Promise<{ rows: NameRow[]; complete: boolean; word?: string }> {
     const dir = await this.dir(o.signal);
     if (!dir.names) return { rows: [], complete: false };
     const cand = [...new Set(words)].filter((w) => w.length >= 2 && !STOP.has(w)).map((w) => ({ w, s: this.shardsFor(dir, w, !!o.fuzzy) })).filter((x) => x.s.length);
@@ -185,7 +185,7 @@ export class AtlasFile {
     cand.sort((a, b) => cost(a) - cost(b));
     const take = cand[0].s.slice(0, o.maxShards ?? 6);
     const got = await Promise.all(take.map((s) => this.shard(s.i, o.signal)));
-    return { rows: got.flatMap((g) => g.rows), complete: take.length === cand[0].s.length && got.every((g) => g.total === g.rows.length) };
+    return { rows: got.flatMap((g) => g.rows), complete: take.length === cand[0].s.length && got.every((g) => g.total === g.rows.length), word: cand[0].w };
   }
 }
 

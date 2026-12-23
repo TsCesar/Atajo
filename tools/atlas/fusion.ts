@@ -47,7 +47,7 @@ export function sameName(a: W, b: W): number {
 const digits = (s?: string) => (s ? s.replace(/\D/g, '').slice(-9) : '');
 const domain = (s?: string) => (s ? s.toLowerCase().replace(/^www\./, '').split('/')[0] : '');
 const SHARED = /facebook|instagram|google|booking|tripadvisor|wikipedia|twitter|youtube|linktr|yelp|just-eat|glovo/;
-const UNIQUE = new Set(['pharmacy', 'fuel', 'hospital', 'charge', 'police', 'fire', 'post', 'train', 'bus', 'airport', 'museum', 'market']);
+const UNIQUE = new Set(['pharmacy', 'fuel', 'hospital', 'charge', 'police', 'fire', 'post', 'train', 'bus', 'airport']);
 export const appOf = (p: W): string => (p.app ??= p.cat.includes(':') ? osmApp(p) : appCategoryOfPlace(p.cat, p.name) ?? '');
 function osmApp(p: AtlasPlace): string {
   const t = tagsOf(p);
@@ -57,15 +57,41 @@ function osmApp(p: AtlasPlace): string {
     : u && /^(hotel|hostel|guest_house|motel|apartment|chalet)$/.test(u) ? 'hotel' : u === 'camp_site' || u === 'caravan_site' ? 'camping' : u === 'museum' ? 'museum' : u === 'viewpoint' ? 'viewpoint' : p.cat === 'railway:station' ? 'train' : a === 'bus_station' ? 'bus' : p.cat === 'aeroway:aerodrome' ? 'airport' : p.cat === 'sport:karting' ? 'karting' : t.leisure && /sports|fitness|stadium|swimming/.test(t.leisure) ? 'sport' : t.historic ? 'sights' : '';
 }
 
-/** ¿Es el mismo sitio? */
-function same(a: W, b: W, d: number): boolean {
-  const n = sameName(a, b), A = appOf(a), B = appOf(b), cat = !!A && A === B;
-  if (n >= 0.85 && d <= 150) return true;
-  if (n >= 0.6 && d <= (cat ? 90 : 45)) return true;
-  if (cat && UNIQUE.has(A) && d <= 35) return true;
+/** Un pueblo, un paraje o una estación no es el negocio que lleva su nombre («Taxi en Matallana», «Colloto Ropa»). */
+const TOPO = /^(place|natural|waterway|landuse|railway|public_transport|aeroway|geological|highway):/;
+const TOPO_ADDS = new Set('estacion estacio station gare bahnhof stazione estacao train tren railway ferrocarril adif renfe feve cercanias apeadero halte parada stop autobuses bus metro area servicio aeropuerto airport aerodromo playa beach pico peak monte poligono industrial parque empresarial pueblo municipio town village city barrio de la el'.split(' '));
+/** Lo que una fuente añade al nombre sin que sea otro negocio: el oficio, la forma jurídica, «tienda», «oficina»… */
+const ADDS = new Set([...GENERIC, ...'clinic centre center tienda local oficina office official oficial sucursal agencia comercio comercial empresa company co ltd limited gmbh spa srl sarl sas lda inc cajero atm automatico concesionario carniceria chacineria charcuteria fruteria pescaderia ferreteria libreria papeleria zapateria calzados joyeria relojeria optica opticas floristeria muebles moda ropa complementos informatica electricidad fontaneria autoescuela inmobiliaria asesoria gestoria abogados abogado seguros construcciones reformas instalaciones transportes viajes estetica belleza barberia peluqueros fisioterapia veterinaria veterinario podologia psicologia academia escuela infantil gimnasio deportes bodega bodegas vinos residencia mayores hospital neumaticos recambios auto autos coches museo galeria cathedral catedral basilica church capilla ermita santuario monasterio convento castillo palacio torre puente teatro cine biblioteca kiosko kiosco boulangerie patisserie tabac coiffure garage boutique bistro brasserie salon boucherie epicerie ristorante trattoria albergo farmacia negozio parrucchiere officina pharmacy surgery dentist takeaway pub inn cafe coffee bakery backerei metzgerei gasthof gasthaus apotheke praxis friseur'.split(' ')]);
+/** Tipos que cada fuente llama a su manera y pueden ser el mismo sitio. */
+const GROUP: Record<string, string> = { food: 'comer', fastfood: 'comer', cafe: 'comer', bar: 'comer', bakery: 'comer', hospital: 'salud', clinic: 'salud', er: 'salud', hotel: 'dormir', camping: 'dormir', museum: 'ver', sights: 'ver', viewpoint: 'ver', park: 'aire', beach: 'aire', sport: 'deporte', karting: 'deporte', market: 'compra', mall: 'compra', bank: 'banco', atm: 'banco', train: 'viaje', bus: 'viaje', repair: 'coche', carwash: 'coche', rental: 'coche' };
+const groupOf = (a: string) => GROUP[a] ?? a;
+
+/**
+ * ¿Es el mismo sitio? 0 si no; si lo es, tanto mayor cuanto más se parecen y más cerca están, para quedarse con el
+ * mejor de varios vecinos. Que el nombre de uno contenga el del otro no basta: «Zara» no es «Zara Home», ni «Parking
+ * Mercadona» es «Mercadona», ni el pueblo de Matallana es el taxi de Matallana. Un negocio pequeño absorbido por otro
+ * desaparece del buscador.
+ */
+export function same(a: W, b: W, d: number): number {
+  const n = sameName(a, b), A = appOf(a), B = appOf(b), cat = !!A && A === B, rate = (x: number) => x + (cat ? 0.25 : 0) - d / 400 + 0.5;
   const ph = digits(a.phone), w = domain(a.web);
-  if (ph.length >= 8 && ph === digits(b.phone) && d <= 300 && n >= 0.35) return true;
-  return !!w && !SHARED.test(w) && w === domain(b.web) && d <= 120 && n >= 0.35;
+  if (n >= 0.35 && ((ph.length >= 8 && ph === digits(b.phone) && d <= 300) || (w && !SHARED.test(w) && w === domain(b.web) && d <= 120))) return rate(n + 0.6);
+  if (cat && UNIQUE.has(A) && d <= 35) return rate(Math.max(0.2, n));
+  if (n >= 0.6 && d <= 150) {
+    const ka = tk(a).key, kb = tk(b).key, [s, l] = ka.length <= kb.length ? [ka, kb] : [kb, ka], town = [...ka, ...kb].length ? new Set(tokens(`${a.town ?? ''} ${b.town ?? ''}`).key) : new Set<string>();
+    const extra = l.filter((x) => !s.includes(x)), core = s.filter((x) => !GENERIC.has(x)), topo = TOPO.test(a.cat) || TOPO.test(b.cat);
+    if (!cat) {
+      if (topo && ((A || B) && groupOf(A) !== groupOf(B) || extra.some((x) => !TOPO_ADDS.has(x)))) return 0;
+      if (A && B && groupOf(A) !== groupOf(B) && extra.length) return 0;
+    }
+    if (core.length < 2 && extra.length) {
+      // Con una sola palabra que distinga, tiene que ser la misma («Mango» no es «Pérez Manga») y lo demás, relleno
+      if (core.length && !l.includes(core[0])) return 0;
+      if (extra.some((x) => !ADDS.has(x) && !(topo && TOPO_ADDS.has(x)) && !town.has(x) && !(core.length && x.startsWith(core[0])))) return 0;
+    }
+    if (n >= 0.85 || d <= (cat ? 90 : 45)) return rate(n);
+  }
+  return 0;
 }
 
 /**
@@ -123,19 +149,33 @@ function absorb(a: W, b: W) {
   if (!a.name && b.name) { a.name = b.name; a.tk = undefined; a.pre = undefined; }
 }
 
+const SIGHT = /^(tourism:(attraction|museum|artwork|viewpoint|gallery)|historic:|building:|heritage:|amenity:(place_of_worship|monastery|theatre)|man_made:(tower|bridge|lighthouse)|leisure:(park|garden))/;
+/** De dos fichas del mismo monumento manda la que dice mejor qué es. */
+const SIGHT_RANK = (c: string) => (/^(amenity:place_of_worship|tourism:museum|historic:|building:)/.test(c) ? 3 : /^(leisure|man_made|amenity)/.test(c) ? 2 : 1);
+
 export interface FusionStats { osm: number; overture: number; unidos: number; repetidos: number; cerradosOsm: number; reaperturas: number }
 /** Une OpenStreetMap, Overture y las fuentes oficiales. `now`: AAAAMM de la generación. */
 export function fuse(osm: W[], over: W[], official: W[], ghosts: Ghost[], now: number): { places: W[]; stats: FusionStats } {
   const stats: FusionStats = { osm: osm.length, overture: over.length, unidos: 0, repetidos: 0, cerradosOsm: 0, reaperturas: 0 };
   const ix = new Index(), out: W[] = [];
-  for (const p of osm) { p.groups = new Set(['osm']); p.osmDate = p.date; ix.add(p); out.push(p); }
+  // Un monumento suele estar dos veces en OpenStreetMap (el edificio y el punto turístico): uno solo, con lo de los dos
+  const seenAt = new Map<string, W[]>();
+  for (const p of osm) {
+    p.groups = new Set(['osm']); p.osmDate = p.date;
+    if (p.name.length > 5 && SIGHT.test(p.cat)) {
+      const k = p.name.toLowerCase(), l = seenAt.get(k), twin = l?.find((o) => meters(o.at, p.at) <= 90);
+      if (twin) { const tags = { ...p.tags, ...twin.tags }; if (SIGHT_RANK(p.cat) > SIGHT_RANK(twin.cat)) { twin.cat = p.cat; twin.app = undefined; } absorb(twin, p); twin.tags = tags; twin.imp = Math.max(twin.imp ?? 0, p.imp ?? 0) || undefined; stats.repetidos++; continue; }
+      if (l) l.push(p); else seenAt.set(k, [p]);
+    }
+    ix.add(p); out.push(p);
+  }
   const sources: [W[], string][] = [[official, 'oficial'], [over.sort((a, b) => (b.conf ?? 0) - (a.conf ?? 0)), 'overture']];
   for (const [list, group] of sources)
     for (const p of list) {
       p.groups = new Set([group]);
       if (group === 'overture') p.ovDate = p.date;
-      let best: W | null = null, bd = 1e9;
-      for (const [o, d] of ix.near(p)) if (d < bd && same(p, o, d)) { best = o; bd = d; }
+      let best: W | null = null, bs = 0;
+      for (const [o, d] of ix.near(p)) { const x = same(p, o, d); if (x > bs) { best = o; bs = x; } }
       if (best) {
         stats[best.groups!.has(group) ? 'repetidos' : 'unidos']++;
         absorb(best, p);

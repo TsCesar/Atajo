@@ -164,6 +164,24 @@ test('fusión: dos fuentes confirman; un registro mercantil no cierra un sitio q
   assert.equal(by('Taller Ruiz').state, 'contradictorio');
   assert.equal(by('Tienda Lola').state, 'cerrado');
 });
+test('fusión: un negocio pequeño no desaparece dentro de otro que comparte una palabra', () => {
+  const at = (m: number): LngLat => [-5.57 + m / 82000, 42.6];
+  const run = (o: Work[], v: Work[]) => fuse(o, v.map((p) => ({ ...p, src: SRC.meta, conf: 0.8 })), [], [], 202612).places.map((p) => p.name).sort();
+  // El pueblo o su estación no son los negocios que llevan su nombre
+  assert.deepEqual(run([W('n1', 'Colloto', at(0), 'railway:station'), W('n2', 'Matallana', at(5000), 'place:village')], [W('g1', 'Colloto Ropa y Complementos', at(60), 'clothing_store'), W('g2', 'Colloto train station', at(20), 'train_station'), W('g3', 'Taxi en Matallana de Torío', at(5040), 'taxi_service'), W('g4', 'Matallana', at(5030), 'city')]), ['Colloto', 'Colloto Ropa y Complementos', 'Matallana', 'Taxi en Matallana de Torío']);
+  // Misma marca, otra tienda; otro servicio con el mismo nombre; una letra de diferencia
+  assert.deepEqual(run([W('n1', 'Zara', at(0), 'shop:clothes'), W('n2', 'Mercadona', at(1000), 'shop:supermarket'), W('n3', 'Mango', at(2000), 'shop:clothes')], [W('g1', 'Zara Home', at(40), 'home_goods_store'), W('g2', 'Parking Mercadona', at(1030), 'parking'), W('g3', 'Clínica Dental Pérez Manga', at(2030), 'dentist')]), ['Clínica Dental Pérez Manga', 'Mango', 'Mercadona', 'Parking Mercadona', 'Zara', 'Zara Home']);
+  // Y sigue uniendo lo que sí es lo mismo
+  assert.equal(run([W('n1', 'Abril', at(0), 'amenity:veterinary'), W('n2', 'Laboral Kutxa', at(500), 'amenity:bank'), W('n3', 'Würth', at(1000), 'shop:hardware', { town: 'Valdelafuente' }), W('n4', 'Biblioteca Padre Isla', at(1500), 'amenity:library')], [W('g1', 'Clínica Veterinaria Abril', at(20), 'veterinarian'), W('g2', 'LABORAL Kutxa León - Independencia', at(515), 'bank'), W('g3', 'Tienda Würth Valdelafuente', at(1020), 'hardware_store'), W('g4', 'Biblioteca Pública Municipal de León - Padre Isla', at(1510), 'library')]).length, 4);
+  // De dos vecinos posibles, el que se llama igual aunque el otro esté más cerca
+  const two = fuse([W('n1', 'Bar Central Playa', at(10), 'amenity:bar'), W('n2', 'Central', at(40), 'amenity:bar')], [W('g1', 'Bar Central', at(12), 'bar', { src: SRC.meta, conf: 0.9, phone: '987123123' })], [], [], 202612).places;
+  assert.equal(two.find((p) => p.name === 'Central')?.phone, '987123123');
+});
+test('un monumento que está dos veces en el mapa sale una sola vez, con lo de los dos', () => {
+  const l = fuse([W('w1', 'Catedral de León', LEON, 'tourism:attraction', { tags: { wikipedia: 'es:Catedral de León' } }), W('n9', 'Catedral de León', [LEON[0] + 0.0003, LEON[1]], 'amenity:place_of_worship', { phone: '987875770', tags: { religion: 'christian' } })], [], [], [], 202612).places;
+  assert.equal(l.length, 1);
+  assert.deepEqual([l[0].cat, l[0].phone, l[0].tags!.wikipedia], ['amenity:place_of_worship', '987875770', 'es:Catedral de León']);
+});
 test('registro oficial sin coordenadas: confirma por teléfono o por nombre en el municipio, y nunca inventa la posición', () => {
   const l = [W('n1', 'Mesón El Racimo', [-5.57, 42.6], 'amenity:restaurant', { town: 'León', phone: '987 111 222', groups: new Set(['osm']) }), W('n2', 'Bar Uno', [-5.5, 42.6], 'amenity:bar', { town: 'León', groups: new Set(['osm']) })];
   const r = confirmOfficial(l, [W('j1', 'EL RACIMO', [0, 0], 'amenity:restaurant', { town: 'León', phone: '+34987111222' }), W('j2', 'Bar Uno', [0, 0], 'amenity:bar', { town: 'Astorga' }), W('j3', 'Bar Dos', [0, 0], 'amenity:bar', { town: 'León' })], 202612);
