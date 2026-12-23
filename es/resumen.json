@@ -1,0 +1,128 @@
+{
+ "release": "2026-12-16.0",
+ "built": "2026-12-23",
+ "segundos_descarga": 266,
+ "segundos_total": 318,
+ "lugares_recuadros": 3731175,
+ "lugares_es": 2802191,
+ "cerrados_descartados": 128776,
+ "lugares_indice": 2673415,
+ "celdas": 3329,
+ "bytes_celdas": 415816089,
+ "bytes_celda_max": 426451,
+ "fuentes": [
+  [
+   "BrightQuery",
+   1188573
+  ],
+  [
+   "meta",
+   1049235
+  ],
+  [
+   "Foursquare",
+   208764
+  ],
+  [
+   "Microsoft",
+   176795
+  ],
+  [
+   "AllThePlaces",
+   26704
+  ],
+  [
+   "Uberall",
+   15680
+  ],
+  [
+   "PinMeTo",
+   5061
+  ],
+  [
+   "DAC",
+   2584
+  ],
+  [
+   "OpenTravel",
+   18
+  ],
+  [
+   "Krick",
+   1
+  ]
+ ],
+ "estado": [
+  [
+   "open",
+   1534985
+  ],
+  [
+   "(sin dato)",
+   1138136
+  ],
+  [
+   "permanently_closed",
+   128776
+  ],
+  [
+   "temporarily_closed",
+   294
+  ]
+ ],
+ "confianza": [
+  [
+   "0.3",
+   62194
+  ],
+  [
+   "0.4",
+   64791
+  ],
+  [
+   "0.5",
+   884354
+  ],
+  [
+   "0.6",
+   133136
+  ],
+  [
+   "0.7",
+   366534
+  ],
+  [
+   "0.8",
+   296516
+  ],
+  [
+   "0.9",
+   863268
+  ],
+  [
+   "1.0",
+   2622
+  ]
+ ],
+ "categorias_distintas": 1851,
+ "columnas": [
+  "id",
+  "geometry",
+  "confidence",
+  "websites",
+  "emails",
+  "socials",
+  "phones",
+  "brand",
+  "addresses",
+  "names",
+  "sources",
+  "operating_status",
+  "basic_category",
+  "taxonomy",
+  "version",
+  "bbox",
+  "theme",
+  "type"
+ ]
+}

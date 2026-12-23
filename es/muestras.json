@@ -1,0 +1,640 @@
+[
+ {
+  "palabra": "kart",
+  "cerca_de": [
+   -5.5706,
+   42.5987
+  ],
+  "radio_m": 40000,
+  "total": 3,
+  "lugares": [
+   {
+    "nombre": "Karter And Wings",
+    "lon": -5.54621,
+    "lat": 42.62159,
+    "categoria": "automotive_repair",
+    "confianza": 0.99,
+    "direccion": "Calle Andalucía 10",
+    "localidad": "Villaquilambre",
+    "fuente": "BrightQuery",
+    "distancia_m": 3235
+   },
+   {
+    "nombre": "Indoor Kart Leon",
+    "lon": -5.48517,
+    "lat": 42.51853,
+    "categoria": "sports_and_recreation",
+    "confianza": 0.37,
+    "direccion": "Carretera Villarroañe, Km 2700",
+    "localidad": "Villaturiel",
+    "fuente": "meta",
+    "distancia_m": 11333
+   },
+   {
+    "nombre": "Circuito Benamariel Karting",
+    "lon": -5.57043,
+    "lat": 42.36195,
+    "categoria": "go_kart_club",
+    "confianza": 0.99,
+    "direccion": "Cam. Nuevo, 1",
+    "localidad": "Villamañán",
+    "fuente": "meta",
+    "distancia_m": 26325
+   }
+  ]
+ },
+ {
+  "palabra": "karting",
+  "cerca_de": [
+   -3.7038,
+   40.4168
+  ],
+  "radio_m": 40000,
+  "total": 24,
+  "lugares": [
+   {
+    "nombre": "Karting Club Embajadores",
+    "lon": -3.70264,
+    "lat": 40.40403,
+    "categoria": "go_kart_track",
+    "confianza": 0.5,
+    "direccion": "C. de Martín de Vargas, 5, Escalera C, 4º Derecha",
+    "localidad": "Madrid",
+    "fuente": "BrightQuery",
+    "distancia_m": 1423
+   },
+   {
+    "nombre": "Karting Carlos Sainz",
+    "lon": -3.74375,
+    "lat": 40.40783,
+    "categoria": "amusement_park",
+    "confianza": 0.97,
+    "direccion": "C/. Sep\\u00FAlveda 3",
+    "localidad": "Madrid",
+    "fuente": "meta",
+    "distancia_m": 3526
+   },
+   {
+    "nombre": "Autoescuela      Karting",
+    "lon": -3.6078,
+    "lat": 40.4262,
+    "categoria": "driving_school",
+    "confianza": 0.95,
+    "direccion": "Calle del Butrón, 29",
+    "localidad": "Madrid",
+    "fuente": "meta",
+    "distancia_m": 8194
+   },
+   {
+    "nombre": "Autoescuela      Karting",
+    "lon": -3.60761,
+    "lat": 40.42587,
+    "categoria": "driving_school",
+    "confianza": 0.88,
+    "direccion": "Calle del Butrón, 29",
+    "localidad": "Madrid",
+    "fuente": "meta",
+    "distancia_m": 8205
+   },
+   {
+    "nombre": "Outdoor Karting Formula Zero",
+    "lon": -3.77353,
+    "lat": 40.30004,
+    "categoria": "go_kart_club",
+    "confianza": 0.99,
+    "direccion": "C. Verano, 4A",
+    "localidad": "Leganés",
+    "fuente": "meta",
+    "distancia_m": 14264
+   },
+   {
+    "nombre": "Outdoor Karting Formula Zero",
+    "lon": -3.78419,
+    "lat": 40.30019,
+    "categoria": "go_kart_club",
+    "confianza": 0.98,
+    "direccion": "Calle Verano 2",
+    "localidad": "Leganés",
+    "fuente": "BrightQuery",
+    "distancia_m": 14647
+   },
+   {
+    "nombre": "Karting Rivas",
+    "lon": -3.53531,
+    "lat": 40.3479,
+    "categoria": "go_kart_club",
+    "confianza": 1.0,
+    "direccion": "Calle De La Fundición 89",
+    "localidad": "Rivas-Vaciamadrid",
+    "fuente": "BrightQuery",
+    "distancia_m": 16198
+   },
+   {
+    "nombre": "Karting Asupark",
+    "lon": -3.9021,
+    "lat": 40.39207,
+    "categoria": "go_kart_club",
+    "confianza": 0.99,
+    "direccion": "Ctra. de Móstoles a Villaviciosa, 0",
+    "localidad": "Villaviciosa de Odón",
+    "fuente": "meta",
+    "distancia_m": 17014
+   },
+   {
+    "nombre": "Formula 0 Indoor Karting",
+    "lon": -3.86535,
+    "lat": 40.32269,
+    "categoria": "historic_site",
+    "confianza": 0.42,
+    "direccion": null,
+    "localidad": "Móstoles",
+    "fuente": "meta",
+    "distancia_m": 17228
+   },
+   {
+    "nombre": "Karting Club Paracuellos",
+    "lon": -3.54608,
+    "lat": 40.52509,
+    "categoria": "go_kart_club",
+    "confianza": 0.96,
+    "direccion": "C. de la Rda. de la Fuente, 2850K",
+    "localidad": "Paracuellos de Jarama",
+    "fuente": "meta",
+    "distancia_m": 17972
+   },
+   {
+    "nombre": "Karting Asupark",
+    "lon": -3.9054,
+    "lat": 40.35407,
+    "categoria": "go_kart_club",
+    "confianza": 0.98,
+    "direccion": "M-506 1",
+    "localidad": "Villaviciosa De Odón",
+    "fuente": "BrightQuery",
+    "distancia_m": 18445
+   },
+   {
+    "nombre": "Karting Pinto",
+    "lon": -3.68962,
+    "lat": 40.24603,
+    "categoria": "go_kart_club",
+    "confianza": 0.98,
+    "direccion": "Ctra. De Andalucia, km. 20",
+    "localidad": "Pinto",
+    "fuente": "meta",
+    "distancia_m": 19027
+   },
+   {
+    "nombre": "Karting Club Paracuellos",
+    "lon": -3.55004,
+    "lat": 40.56257,
+    "categoria": "go_kart_club",
+    "confianza": 0.97,
+    "direccion": "Carretera de Paracuellos a Belvis, 8",
+    "localidad": "Paracuellos de Jarama",
+    "fuente": "BrightQuery",
+    "distancia_m": 20780
+   },
+   {
+    "nombre": "Circuito De Karting Torrejón",
+    "lon": -3.4446,
+    "lat": 40.42821,
+    "categoria": "race_track",
+    "confianza": 0.77,
+    "direccion": "carretera torrejón a Porches km 3,600",
+    "localidad": "San Fernando de Henares",
+    "fuente": "Foursquare",
+    "distancia_m": 21978
+   },
+   {
+    "nombre": "Fórmula 0 Indoor Karting",
+    "lon": -3.92446,
+    "lat": 40.29969,
+    "categoria": "race_track",
+    "confianza": 0.57,
+    "direccion": "Carretera N-v, Km 23",
+    "localidad": "Arroyomolinos",
+    "fuente": "meta",
+    "distancia_m": 22785
+   },
+   {
+    "nombre": "Circuito Karting Soto",
+    "lon": -3.76644,
+    "lat": 40.66228,
+    "categoria": "race_track",
+    "confianza": 0.62,
+    "direccion": "Calle Del Real 6",
+    "localidad": "Colmenar Viejo",
+    "fuente": "BrightQuery",
+    "distancia_m": 27805
+   },
+   {
+    "nombre": "Karting Angel Burgueño",
+    "lon": -3.62851,
+    "lat": 40.73372,
+    "categoria": "go_kart_club",
+    "confianza": 1.0,
+    "direccion": "Calle Burgos 8",
+    "localidad": "Pedrezuela",
+    "fuente": "BrightQuery",
+    "distancia_m": 35809
+   },
+   {
+    "nombre": "Karting Madrid Ángel Burgueño",
+    "lon": -3.58647,
+    "lat": 40.7341,
+    "categoria": "go_kart_track",
+    "confianza": 0.5,
+    "direccion": "Pedrezuela 1",
+    "localidad": "El Molar",
+    "fuente": "BrightQuery",
+    "distancia_m": 36647
+   },
+   {
+    "nombre": "Karting Soto del Real",
+    "lon": -3.93268,
+    "lat": 40.70352,
+    "categoria": "race_track",
+    "confianza": 0.55,
+    "direccion": "Carretera de Navacerrada",
+    "localidad": "El Boalo",
+    "fuente": "meta",
+    "distancia_m": 37287
+   },
+   {
+    "nombre": "Circuito Karting Soto",
+    "lon": -3.60036,
+    "lat": 40.75625,
+    "categoria": "race_track",
+    "confianza": 0.7,
+    "direccion": "Calle del Real, 6",
+    "localidad": "Colmenar Viejo",
+    "fuente": "meta",
+    "distancia_m": 38743
+   },
+   {
+    "nombre": "Karting Angel Burgueño",
+    "lon": -3.59996,
+    "lat": 40.75624,
+    "categoria": "go_kart_club",
+    "confianza": 1.0,
+    "direccion": "Vía de Servicio A-1, salida 47",
+    "localidad": "Pedrezuela",
+    "fuente": "meta",
+    "distancia_m": 38749
+   },
+   {
+    "nombre": "Karting Club Los Santos",
+    "lon": -3.25052,
+    "lat": 40.4942,
+    "categoria": "go_kart_club",
+    "confianza": 0.99,
+    "direccion": "Calle del, C. Canal de Isabel II, KM 1",
+    "localidad": "Los Santos de la Humosa",
+    "fuente": "meta",
+    "distancia_m": 39306
+   },
+   {
+    "nombre": "Karting Club Los Santos",
+    "lon": -3.25193,
+    "lat": 40.50297,
+    "categoria": "go_kart_club",
+    "confianza": 1.0,
+    "direccion": "Calle Canal De Isabel Ii 13",
+    "localidad": "Los Santos De La Humosa",
+    "fuente": "BrightQuery",
+    "distancia_m": 39412
+   },
+   {
+    "nombre": "Karting Angel Burgueño",
+    "lon": -3.60334,
+    "lat": 40.76321,
+    "categoria": "sugaring",
+    "confianza": 0.85,
+    "direccion": "Carretera de Burgos km 45,8",
+    "localidad": "Pedrezuela",
+    "fuente": "Microsoft",
+    "distancia_m": 39442
+   }
+  ]
+ },
+ {
+  "palabra": "mercadona",
+  "cerca_de": [
+   -5.5706,
+   42.5987
+  ],
+  "radio_m": 15000,
+  "total": 8,
+  "lugares": [
+   {
+    "nombre": "Mercadona",
+    "lon": -5.57439,
+    "lat": 42.60048,
+    "categoria": "grocery_store",
+    "confianza": 1.0,
+    "direccion": "Av del Padre Isla, 23",
+    "localidad": "León",
+    "fuente": "meta",
+    "distancia_m": 368
+   },
+   {
+    "nombre": "Mercadona",
+    "lon": -5.56613,
+    "lat": 42.59189,
+    "categoria": "grocery_store",
+    "confianza": 1.0,
+    "direccion": "Av. del Alcalde Miguel Castaño, 32",
+    "localidad": "León",
+    "fuente": "meta",
+    "distancia_m": 841
+   },
+   {
+    "nombre": "Mercadona",
+    "lon": -5.5835,
+    "lat": 42.60471,
+    "categoria": "grocery_store",
+    "confianza": 0.95,
+    "direccion": "AV PEREGRINOS (C. C. LEÓN PLAZA), 8",
+    "localidad": "León",
+    "fuente": "AllThePlaces",
+    "distancia_m": 1250
+   },
+   {
+    "nombre": "Mercadona",
+    "lon": -5.5665,
+    "lat": 42.61331,
+    "categoria": "grocery_store",
+    "confianza": 0.8,
+    "direccion": "CL JOAQUÍN GONZÁLEZ DE VECÍN, 25",
+    "localidad": "León",
+    "fuente": "AllThePlaces",
+    "distancia_m": 1659
+   },
+   {
+    "nombre": "Mercadona",
+    "lon": -5.59477,
+    "lat": 42.59833,
+    "categoria": "grocery_store",
+    "confianza": 0.77,
+    "direccion": "Av. Párroco Pablo Díez, 69",
+    "localidad": "Trobajo del Camino",
+    "fuente": "Foursquare",
+    "distancia_m": 1979
+   },
+   {
+    "nombre": "Mercadona",
+    "lon": -5.55609,
+    "lat": 42.58362,
+    "categoria": "grocery_store",
+    "confianza": 0.95,
+    "direccion": "CL ALCALDE MIGUEL CASTAÑO, 121",
+    "localidad": "León",
+    "fuente": "AllThePlaces",
+    "distancia_m": 2055
+   },
+   {
+    "nombre": "Mercadona",
+    "lon": -5.6017,
+    "lat": 42.58882,
+    "categoria": "grocery_store",
+    "confianza": 0.8,
+    "direccion": "AV AGUSTINOS DE LEÓN, 31",
+    "localidad": "León",
+    "fuente": "AllThePlaces",
+    "distancia_m": 2773
+   },
+   {
+    "nombre": "Mercadona Ctra. Alfageme",
+    "lon": -5.60587,
+    "lat": 42.59369,
+    "categoria": "grocery_store",
+    "confianza": 0.77,
+    "direccion": "Avda. Quintana 3",
+    "localidad": "Trobajo del Camino",
+    "fuente": "Foursquare",
+    "distancia_m": 2940
+   }
+  ]
+ },
+ {
+  "palabra": "hospital",
+  "cerca_de": [
+   -5.5706,
+   42.5987
+  ],
+  "radio_m": 15000,
+  "total": 19,
+  "lugares": [
+   {
+    "nombre": "complejo hospital de leon",
+    "lon": -5.57178,
+    "lat": 42.59755,
+    "categoria": "nursing",
+    "confianza": 0.53,
+    "direccion": "Calle Legión VII, 6",
+    "localidad": "León",
+    "fuente": "meta",
+    "distancia_m": 160
+   },
+   {
+    "nombre": "Hospital HM Regla",
+    "lon": -5.5671,
+    "lat": 42.60044,
+    "categoria": "hospital",
+    "confianza": 0.99,
+    "direccion": "Calle Cardenal Landázuri, 2",
+    "localidad": "León",
+    "fuente": "Microsoft",
+    "distancia_m": 346
+   },
+   {
+    "nombre": "Asistencia Hospitalaria Ayuda Trabajo Social",
+    "lon": -5.57651,
+    "lat": 42.59681,
+    "categoria": "social_or_community_service",
+    "confianza": 0.5,
+    "direccion": "Avenida Ordoño Ii 26",
+    "localidad": "León",
+    "fuente": "BrightQuery",
+    "distancia_m": 527
+   },
+   {
+    "nombre": "Hospital Hm Regla",
+    "lon": -5.57784,
+    "lat": 42.59776,
+    "categoria": "hospital",
+    "confianza": 1.0,
+    "direccion": "Calle Cardenal Landazuri 2",
+    "localidad": "León",
+    "fuente": "BrightQuery",
+    "distancia_m": 602
+   },
+   {
+    "nombre": "Hospital Virgen Blanca-gerencia de Atencion Especializada de Leon",
+    "lon": -5.58003,
+    "lat": 42.5992,
+    "categoria": "hospital",
+    "confianza": 0.44,
+    "direccion": "Paseo de la Condesa de Sagasta, 28",
+    "localidad": "León",
+    "fuente": "meta",
+    "distancia_m": 774
+   },
+   {
+    "nombre": "Hospital HM San Francisco",
+    "lon": -5.5724,
+    "lat": 42.58994,
+    "categoria": "dental_clinic",
+    "confianza": 0.98,
+    "direccion": "Calle Marqueses De San Isidro, 11",
+    "localidad": "León",
+    "fuente": "Microsoft",
+    "distancia_m": 985
+   },
+   {
+    "nombre": "Biofix Suministros Hospitalarios",
+    "lon": -5.5605,
+    "lat": 42.60394,
+    "categoria": "b2b_hospital_equipment_and_supplies",
+    "confianza": 0.5,
+    "direccion": "Calle El Escobar 2",
+    "localidad": "León",
+    "fuente": "BrightQuery",
+    "distancia_m": 1011
+   },
+   {
+    "nombre": "Hospitalidad Nuestra Señora De Lourdes",
+    "lon": -5.56359,
+    "lat": 42.60644,
+    "categoria": "social_or_community_service",
+    "confianza": 0.5,
+    "direccion": "Avenida De La Universidad 11",
+    "localidad": "León",
+    "fuente": "BrightQuery",
+    "distancia_m": 1034
+   },
+   {
+    "nombre": "Goyahospitales. Viviendas de uso turístico",
+    "lon": -5.572,
+    "lat": 42.61296,
+    "categoria": "holiday_rental_home",
+    "confianza": 0.95,
+    "direccion": "Calle Goya, 14",
+    "localidad": "León",
+    "fuente": "meta",
+    "distancia_m": 1590
+   },
+   {
+    "nombre": "Hospital Veterinario Universidad de León",
+    "lon": -5.55722,
+    "lat": 42.61221,
+    "categoria": "veterinarian",
+    "confianza": 0.93,
+    "direccion": "C. Pedro Cármenes, s/n",
+    "localidad": "León",
+    "fuente": "meta",
+    "distancia_m": 1859
+   },
+   {
+    "nombre": "Tienda ILUNION - Hospital de León",
+    "lon": -5.57352,
+    "lat": 42.61826,
+    "categoria": "newspaper_and_magazines_store",
+    "confianza": 0.85,
+    "direccion": "C/ ALTOS DE NAVA",
+    "localidad": "León",
+    "fuente": "Microsoft",
+    "distancia_m": 2188
+   },
+   {
+    "nombre": "Hospital San Juan de Dios de León",
+    "lon": -5.59427,
+    "lat": 42.60789,
+    "categoria": "hospital",
+    "confianza": 1.0,
+    "direccion": "Av. San Ignacio de Loyola, 73",
+    "localidad": "San Andrés del Rabanedo",
+    "fuente": "meta",
+    "distancia_m": 2190
+   },
+   {
+    "nombre": "Hospital de Leon - Nefrologia",
+    "lon": -5.57339,
+    "lat": 42.61852,
+    "categoria": "nephrology",
+    "confianza": 0.65,
+    "direccion": "Altos de Navas",
+    "localidad": "León",
+    "fuente": "meta",
+    "distancia_m": 2216
+   },
+   {
+    "nombre": "Hospital Universitario de Leon",
+    "lon": -5.57406,
+    "lat": 42.61858,
+    "categoria": "hospital",
+    "confianza": 1.0,
+    "direccion": "HOSPITAL DE LEÓN   Altos de Nava s/n  24071",
+    "localidad": "León",
+    "fuente": "meta",
+    "distancia_m": 2229
+   },
+   {
+    "nombre": "Hospital Universitario de Leon",
+    "lon": -5.57406,
+    "lat": 42.61858,
+    "categoria": "hospital",
+    "confianza": 0.98,
+    "direccion": "Calle San Antonio, 53",
+    "localidad": "León",
+    "fuente": "meta",
+    "distancia_m": 2229
+   },
+   {
+    "nombre": "Urgencias Hospital de León",
+    "lon": -5.57258,
+    "lat": 42.61941,
+    "categoria": "hospital",
+    "confianza": 0.91,
+    "direccion": "Calle Altos De Nava S/N",
+    "localidad": "Villaquilambre",
+    "fuente": "meta",
+    "distancia_m": 2309
+   },
+   {
+    "nombre": "Hospital Santa Isabel",
+    "lon": -5.54544,
+    "lat": 42.57492,
+    "categoria": "hospital",
+    "confianza": 0.5,
+    "direccion": "Av. Madrid, 118",
+    "localidad": "León",
+    "fuente": "meta",
+    "distancia_m": 3352
+   },
+   {
+    "nombre": "Hospital Universitario Monte San Isidro",
+    "lon": -5.5941,
+    "lat": 42.63935,
+    "categoria": "hospital",
+    "confianza": 1.0,
+    "direccion": "Ctra. Asturias, S/N",
+    "localidad": "León",
+    "fuente": "meta",
+    "distancia_m": 4912
+   },
+   {
+    "nombre": "Hospital Veterinario Ferral",
+    "lon": -5.66759,
+    "lat": 42.61502,
+    "categoria": "veterinarian",
+    "confianza": 1.0,
+    "direccion": "Carretera Campamento, 37",
+    "localidad": "San Andrés del Rabanedo",
+    "fuente": "meta",
+    "distancia_m": 8143
+   }
+  ]
+ }
+]
