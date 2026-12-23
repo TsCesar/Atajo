@@ -1,2 +1,2 @@
-servicios.py
-overture_mundo.py
+oficiales.py
+overture_detalle.py
