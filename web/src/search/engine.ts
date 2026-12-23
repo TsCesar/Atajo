@@ -81,6 +81,7 @@ function merge(a: Place, b: Place): Place {
     tags: { ...(other.tags ?? {}), ...(first.tags ?? {}) },
     src: [...new Set([...(first.src ?? []), ...(other.src ?? [])])],
     conf: first.conf ?? other.conf,
+    imp: Math.max(first.imp ?? 0, other.imp ?? 0) || undefined,
   };
 }
 
@@ -132,6 +133,10 @@ export function rankAll(q: Tokens, raw: string, lists: Place[][], near: LngLat |
         const d = dist(near, p.at);
         s += 0.9 / (1 + d / 15000) + 0.4 / (1 + d / 150000);
       }
+      // Lo conocido (Wikipedia, según Nominatim) desempata nombres iguales: la Alhambra de Granada antes
+      // que un bar «Alhambra» a dos calles. Con coletilla («Mezquita de Córdoba») solo cuenta cerca del
+      // sitio nombrado; en direcciones no cuenta.
+      if (p.imp && !addressLike && (!tail || nearTail)) s += Math.min(1.6, p.imp * 2.4);
       // «… de Córdoba»: lejos de Córdoba casi no vale aunque el nombre encaje. Si el nombre completo es
       // exactamente lo escrito («Casa de Campo»), la coletilla era parte del nombre y no resta.
       if (tail) s += nearTail ? 0.7 : m.exact ? 0 : tail.town ? -2 : -0.6;

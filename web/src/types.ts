@@ -37,6 +37,8 @@ export interface Place {
   src?: string[];
   /** confianza de que existe (0-1), cuando la fuente la da (índice abierto) */
   conf?: number;
+  /** lo conocido que es (0-1), cuando la fuente lo da (Nominatim, a partir de Wikipedia) */
+  imp?: number;
   /** cómo encaja con lo buscado: exacto, todas las palabras o solo en parte */
   quality?: 'exact' | 'complete' | 'partial';
 }

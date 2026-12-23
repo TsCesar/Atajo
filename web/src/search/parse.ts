@@ -73,6 +73,7 @@ export function fromNominatim(j: any): Place[] {
       at: [+r.lon, +r.lat] as LngLat,
       tags: r.extratags ?? undefined,
       src: ['osm'],
+      ...(typeof r.importance === 'number' && r.importance > 0 ? { imp: Math.min(1, r.importance) } : {}),
     };
   });
 }

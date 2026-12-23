@@ -183,3 +183,33 @@ test('banco real: «Albarracín» no es «Alba…», el portal manda en direccio
   assert.equal(r.place?.name, 'Bilbao');
   assert.ok(r.hits[0].at[1] > 43, `primero ${r.hits[0].name} en ${r.hits[0].at}`);
 });
+
+test('banco real (2.ª pasada): con nombres iguales gana lo conocido, no el bar de al lado', async () => {
+  const MAD: [number, number] = [-3.7038, 40.4168];
+  const nom = (id: number, name: string, at: [number, number], cat: string, type: string, city: string, importance: number) =>
+    ({ osm_type: 'node', osm_id: id, lat: String(at[1]), lon: String(at[0]), name, category: cat, type, importance, address: { city } });
+  // Lo que devolvió Nominatim con la caja de Madrid y Photon caído (orden real: el bar primero)
+  const env = fakeEnv([
+    [/photon/, () => { throw Object.assign(new Error('tiempo'), { kind: 'timeout' }); }],
+    [/nominatim.*q=Alhambra/, [nom(1, 'Alhambra', [-3.6969, 40.4243], 'amenity', 'bar', 'Madrid', 0.00001), nom(2, 'Alhambra', [-3.0517, 38.9020], 'boundary', 'administrative', 'Alhambra', 0.33), nom(3, 'Alhambra', [-3.5881, 37.1761], 'tourism', 'attraction', 'Granada', 0.66)]],
+    [/nominatim.*q=Albarrac/, [nom(4, 'Albarracín', [-3.53, 40.43], 'highway', 'bus_stop', 'San Fernando de Henares', 0.00001), nom(5, 'Albarracín', [-1.444, 40.4078], 'place', 'town', 'Albarracín', 0.45)]],
+    [/nominatim.*q=mercadona/i, [nom(6, 'Mercadona', [-3.70, 40.42], 'shop', 'supermarket', 'Madrid', 0.00001), nom(7, 'Mercadona', [-3.60, 40.38], 'shop', 'supermarket', 'Madrid', 0.00001)]],
+    [/cartociudad/, []],
+  ], { index: null });
+  const a = await runSearch(env, 'Alhambra', { near: MAD, deep: true });
+  assert.equal(a.hits[0].at[1], 37.1761, `primero ${a.hits[0].name} en ${a.hits[0].at}`);
+  const b = await runSearch(env, 'Albarracín', { near: MAD, deep: true });
+  assert.equal(b.hits[0].at[0], -1.444, `primero ${b.hits[0].name} en ${b.hits[0].at}`);
+  // Sin datos de lo conocido (cadenas), sigue mandando la cercanía
+  const c = await runSearch(env, 'Mercadona', { near: MAD, deep: true });
+  assert.equal(c.hits[0].at[0], -3.70);
+});
+
+test('banco real (2.ª pasada): «Mezquita de Córdoba» es la Mezquita-Catedral, no un local que se llama igual', () => {
+  const CO: [number, number] = [-4.7794, 37.8789];
+  const l = rankAll(tokens('Mezquita de Córdoba'), 'Mezquita de Córdoba', [
+    [{ id: 'ov', name: 'La Mezquita, Cordoba', kind: 'Restaurante', address: 'Paseo de la Rivera, Córdoba', at: [-4.7781, 37.8771], src: ['overture'], conf: 0.73 }],
+    [{ id: 'osm', name: 'Mezquita-Catedral de Córdoba', kind: 'Monumento', address: 'Calle del Cardenal Herrero, 1, Córdoba', at: CO, src: ['osm'], imp: 0.62 }],
+  ], [-3.7038, 40.4168], { name: 'Córdoba', at: [-4.7794, 37.8847], town: true });
+  assert.equal(l[0].id, 'osm');
+});
