@@ -74,9 +74,12 @@ function same(a: W, b: W, d: number): boolean {
  * distinga, el teléfono, la web o, si es de los que no hay dos juntos (una farmacia), el tipo.
  */
 class Index {
-  private m = new Map<string, W[]>();
+  // Repartido en varios Map: uno solo no admite más de 16,7 millones de claves, y Francia las pasa
+  private ms = Array.from({ length: 16 }, () => new Map<string, W[]>());
   private s = 0.0025;
-  private put(k: string, p: W) { const l = this.m.get(k); if (l) l.push(p); else this.m.set(k, [p]); }
+  private at(k: string) { return this.ms[(k.charCodeAt(k.length >> 1) * 7 + k.charCodeAt((k.length >> 1) - 1)) & 15]; }
+  private get(k: string) { return this.at(k).get(k); }
+  private put(k: string, p: W) { const m = this.at(k), l = m.get(k); if (l) l.push(p); else m.set(k, [p]); }
   private words(p: W): string[] {
     const k = tk(p).key.filter((w) => w.length > 1), good = k.filter((w) => !GENERIC.has(w));
     return [...new Set((good.length ? good : k).map((w) => (good.length ? '' : '*') + sound(w).slice(0, 3)))];
@@ -95,11 +98,11 @@ class Index {
     const take = (l: W[] | undefined, max: number) => { if (l) for (const o of l) if (!out.has(o)) { const q = meters(p.at, o.at); if (q <= max) out.set(o, q); } };
     for (let i = -nx; i <= nx; i++) for (let j = -1; j <= 1; j++) {
       const c = `${x + i},${y + j}`;
-      for (const w of ws) take(this.m.get(`${c}n${w}`), 150);
-      if (u) take(this.m.get(`${c}c${u}`), 35);
-      if (dom) take(this.m.get(`${c}w${dom}`), 120);
+      for (const w of ws) take(this.get(`${c}n${w}`), 150);
+      if (u) take(this.get(`${c}c${u}`), 35);
+      if (dom) take(this.get(`${c}w${dom}`), 120);
     }
-    if (ph.length >= 8) take(this.m.get('t' + ph), 300);
+    if (ph.length >= 8) take(this.get('t' + ph), 300);
     return out;
   }
 }
@@ -152,6 +155,16 @@ export function fuse(osm: W[], over: W[], official: W[], ghosts: Ghost[], now: n
     }
   for (const p of out) score(p, now);
   return { places: out, stats };
+}
+
+const SETS = new Map<string, Set<string>>();
+/** Un lugar ya fundido, sin lo que solo servía para compararlo: en un país grande son varios gigas. */
+export function slim(p: W) {
+  p.tk = p.pre = undefined;
+  const k = [...p.groups!].sort().join();
+  let s = SETS.get(k);
+  if (!s) SETS.set(k, (s = new Set(p.groups)));
+  p.groups = s;
 }
 
 /** Meses entre dos AAAAMM. */

@@ -13,7 +13,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { SRC, type AtlasPlace, type MuniRow } from '../../web/src/atlas/format.ts';
 import { layersOf } from '../../web/src/atlas/kinds.ts';
-import { addWikidata, appOf, confirmOfficial, fuse, type WdRow, type Work } from './fusion.ts';
+import { addWikidata, appOf, confirmOfficial, fuse, slim, type FusionStats, type WdRow, type Work } from './fusion.ts';
 import { clean, diff, readState, writeState } from './estado.ts';
 import { fromOsmFeature, fromOverture, inRings, lines, locator, readMunis, type Ghost, type Muni } from './leer.ts';
 import { writePack } from './paquete.ts';
@@ -25,15 +25,23 @@ const t0 = Date.now(), log = (s: string) => console.log(`[${((Date.now() - t0) /
 fs.mkdirSync(out, { recursive: true });
 
 // 1. Fuentes
-const osm: Work[] = [], over: Work[] = [], official: Work[] = [], unplaced: Work[] = [], ghosts: Ghost[] = [];
+const unplaced: Work[] = [], files = (k: string) => arg(k).split(',').filter(Boolean);
 /** Fuera lo que no ayuda a encontrar un sitio: fichas de muy poca confianza y sociedades mercantiles disueltas o sin tipo. */
 const worth = (p: Work) => (p.conf ?? 0) >= 0.2 && !(p.src === SRC.brightquery && (p.closed || !p.cat || (p.conf ?? 0) < 0.45));
-for (const f of arg('osm').split(',').filter(Boolean)) for await (const l of lines(f)) { const p = fromOsmFeature(JSON.parse(l), ghosts); if (p) osm.push(p); }
-log(`OpenStreetMap: ${osm.length} lugares, ${ghosts.length} cerrados`);
-for (const f of arg('ov').split(',').filter(Boolean)) for await (const l of lines(f)) { const p = fromOverture(JSON.parse(l)); if (p && worth(p)) over.push(p); }
-log(`Overture: ${over.length}`);
-for (const f of arg('oficial').split(',').filter(Boolean)) for await (const l of lines(f)) { const p = JSON.parse(l); (p.at ? official : unplaced).push({ state: 'unico', q: 0, date: ymNow, src: SRC.oficial, ...p }); }
-log(`Oficiales: ${official.length} con posición y ${unplaced.length} sin ella`);
+/**
+ * Los países más grandes (Francia, Alemania, el Reino Unido) se funden por franjas de longitud, para que quepan en
+ * memoria. Cada franja se lee con un margen por los lados y solo aporta lo que cae dentro, así que lo que está junto
+ * al límite se compara igualmente con sus vecinos.
+ */
+async function bands(): Promise<[number, number][]> {
+  const xs: number[] = [];
+  let n = 0;
+  for (const f of files('ov')) for await (const l of lines(f)) if (n++ % 40 === 0) { const p = fromOverture(JSON.parse(l)); if (p) xs.push(p.at[0]); }
+  const k = Number(arg('franjas', '0')) || (n < 3_600_000 ? 1 : Math.ceil(n / 2_000_000));
+  xs.sort((a, b) => a - b);
+  const cut = Array.from({ length: k - 1 }, (_, i) => xs[Math.floor((xs.length * (i + 1)) / k)]);
+  return Array.from({ length: k }, (_, i) => [i ? cut[i - 1] : -Infinity, i < k - 1 ? cut[i] : Infinity]);
+}
 
 // 2. Municipios (antes de fundir: Overture trae a veces la localidad de otra provincia)
 const { munis, counties } = arg('mun') ? await readMunis(arg('mun'), cc) : { munis: [] as Muni[], counties: [] as Muni[] };
@@ -42,9 +50,20 @@ const findCounty = locator(counties);
 log(`Municipios: ${munis.length}; provincias: ${counties.length}`);
 
 // 3. Fusión y fiabilidad
-const { places, stats } = fuse(osm, over, official, ghosts, ymNow);
-osm.length = over.length = 0;
-log(`Fusión: ${places.length} lugares; ${JSON.stringify(stats)}`);
+const places: Work[] = [], stats: FusionStats = { osm: 0, overture: 0, unidos: 0, repetidos: 0, cerradosOsm: 0, reaperturas: 0 }, MARGIN = 0.012, zones = await bands();
+for (const [x0, x1] of zones) {
+  const osm: Work[] = [], over: Work[] = [], official: Work[] = [], ghosts: Ghost[] = [], mine = (p: { at: [number, number] }) => p.at[0] >= x0 - MARGIN && p.at[0] < x1 + MARGIN;
+  for (const f of files('osm')) for await (const l of lines(f)) { const g: Ghost[] = [], p = fromOsmFeature(JSON.parse(l), g); if (p && mine(p)) osm.push(p); for (const x of g) if (mine(x)) ghosts.push(x); }
+  log(`${zones.length > 1 ? `Franja ${zones.findIndex((z) => z[0] === x0) + 1} de ${zones.length}. ` : ''}OpenStreetMap: ${osm.length} lugares, ${ghosts.length} cerrados`);
+  for (const f of files('ov')) for await (const l of lines(f)) { const p = fromOverture(JSON.parse(l)); if (p && worth(p) && mine(p)) over.push(p); }
+  log(`Overture: ${over.length}`);
+  for (const f of files('oficial')) for await (const l of lines(f)) { const p = { state: 'unico', q: 0, date: ymNow, src: SRC.oficial, ...JSON.parse(l) }; if (!p.at) { if (x0 === -Infinity) unplaced.push(p); } else if (mine(p)) official.push(p); }
+  const r = fuse(osm, over, official, ghosts, ymNow);
+  for (const k of Object.keys(stats) as (keyof FusionStats)[]) stats[k] += r.stats[k];
+  for (const p of r.places) if (p.at[0] >= x0 && p.at[0] < x1) { slim(p); places.push(p); }
+  log(`Fusión: ${places.length} lugares; ${JSON.stringify(r.stats)}`);
+}
+log(`Oficiales sin posición: ${unplaced.length}`);
 
 // 4. Wikidata: importancia (en cuántas Wikipedias está), foto, protección y lo que las demás fuentes no tienen
 const wd: WdRow[] = [];

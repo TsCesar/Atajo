@@ -5,7 +5,7 @@ Uso: wikidata.py <carpeta> <CC,CC,…>   →  <carpeta>/wd-<CC>.ndjson
 Consulta QLever (copia de Wikidata de la Universidad de Friburgo, https://qlever.dev), una petición por dato
 y país, con identificación. Si falla, el flujo sigue con lo que tenga: es información complementaria.
 """
-import json, os, re, sys, time, urllib.request, urllib.parse
+import json, os, random, re, sys, time, urllib.request, urllib.parse
 
 URL = 'https://qlever.dev/api/wikidata'
 PRE = ('PREFIX wdt: <http://www.wikidata.org/prop/direct/> PREFIX wd: <http://www.wikidata.org/entity/> PREFIX wikibase: <http://wikiba.se/ontology#> '
@@ -27,7 +27,7 @@ def ask(sparql, tries=4):
             return
         except Exception as e:  # noqa: BLE001
             print('  reintento', t + 1, str(e)[:120], file=sys.stderr)
-            time.sleep(8 * (t + 1))
+            time.sleep(20 * (t + 1) + 15 * random.random())
     raise RuntimeError('QLever no responde')
 
 
