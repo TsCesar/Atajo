@@ -62,6 +62,8 @@ const TOPO = /^(place|natural|waterway|landuse|railway|public_transport|aeroway|
 const TOPO_ADDS = new Set('estacion estacio station gare bahnhof stazione estacao train tren railway ferrocarril adif renfe feve cercanias apeadero halte parada stop autobuses bus metro area servicio aeropuerto airport aerodromo playa beach pico peak monte poligono industrial parque empresarial pueblo municipio town village city barrio de la el'.split(' '));
 /** Lo que una fuente añade al nombre sin que sea otro negocio: el oficio, la forma jurídica, «tienda», «oficina»… */
 const ADDS = new Set([...GENERIC, ...'clinic centre center tienda local oficina office official oficial sucursal agencia comercio comercial empresa company co ltd limited gmbh spa srl sarl sas lda inc cajero atm automatico concesionario carniceria chacineria charcuteria fruteria pescaderia ferreteria libreria papeleria zapateria calzados joyeria relojeria optica opticas floristeria muebles moda ropa complementos informatica electricidad fontaneria autoescuela inmobiliaria asesoria gestoria abogados abogado seguros construcciones reformas instalaciones transportes viajes estetica belleza barberia peluqueros fisioterapia veterinaria veterinario podologia psicologia academia escuela infantil gimnasio deportes bodega bodegas vinos residencia mayores hospital neumaticos recambios auto autos coches museo galeria cathedral catedral basilica church capilla ermita santuario monasterio convento castillo palacio torre puente teatro cine biblioteca kiosko kiosco boulangerie patisserie tabac coiffure garage boutique bistro brasserie salon boucherie epicerie ristorante trattoria albergo farmacia negozio parrucchiere officina pharmacy surgery dentist takeaway pub inn cafe coffee bakery backerei metzgerei gasthof gasthaus apotheke praxis friseur'.split(' ')]);
+/** Categorías de Overture que hablan de un lugar y no de un negocio. */
+const GEO = /(^|_)(city|town|village|hamlet|locality|municipality|neighbou?rhood|region|district|island|county|geographic|landmark|topic|place|public_plaza|square|area|river|lake|mountain|beach|bay|natural|valley)($|_)/;
 /** Tipos que cada fuente llama a su manera y pueden ser el mismo sitio. */
 const GROUP: Record<string, string> = { food: 'comer', fastfood: 'comer', cafe: 'comer', bar: 'comer', bakery: 'comer', hospital: 'salud', clinic: 'salud', er: 'salud', hotel: 'dormir', camping: 'dormir', museum: 'ver', sights: 'ver', viewpoint: 'ver', park: 'aire', beach: 'aire', sport: 'deporte', karting: 'deporte', market: 'compra', mall: 'compra', bank: 'banco', atm: 'banco', train: 'viaje', bus: 'viaje', repair: 'coche', carwash: 'coche', rental: 'coche' };
 const groupOf = (a: string) => GROUP[a] ?? a;
@@ -80,6 +82,9 @@ export function same(a: W, b: W, d: number): number {
   if (n >= 0.6 && d <= 150) {
     const ka = tk(a).key, kb = tk(b).key, [s, l] = ka.length <= kb.length ? [ka, kb] : [kb, ka], town = [...ka, ...kb].length ? new Set(tokens(`${a.town ?? ''} ${b.town ?? ''}`).key) : new Set<string>();
     const extra = l.filter((x) => !s.includes(x)), core = s.filter((x) => !GENERIC.has(x)), topo = TOPO.test(a.cat) || TOPO.test(b.cat);
+    const geo = (x: W) => !x.cat || x.cat.includes(':') || GEO.test(x.cat);
+    // Un pueblo solo se junta con otra ficha del propio pueblo, aunque el negocio se llame igual
+    if ((a.cat.startsWith('place:') && !geo(b)) || (b.cat.startsWith('place:') && !geo(a))) return 0;
     if (!cat) {
       if (topo && ((A || B) && groupOf(A) !== groupOf(B) || extra.some((x) => !TOPO_ADDS.has(x)))) return 0;
       if (A && B && groupOf(A) !== groupOf(B) && extra.length) return 0;
@@ -136,6 +141,8 @@ class Index {
 /** Junta `b` en `a` (a manda): se completan los huecos y se suman las fuentes. */
 function absorb(a: W, b: W) {
   a.ids = [...(a.ids ?? [a.id]), ...(b.ids ?? [b.id])];
+  // Un pueblo o un paraje no tiene teléfono, ni horario, ni cierra
+  if (/^(place|natural|waterway):/.test(a.cat)) b = { ...b, phone: undefined, addr: undefined, hours: undefined, closed: undefined, brand: undefined, web: undefined };
   a.groups = new Set([...(a.groups ?? []), ...(b.groups ?? [])]);
   a.src |= b.src;
   a.conf = Math.max(a.conf ?? 0, b.conf ?? 0) || undefined;

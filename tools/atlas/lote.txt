@@ -1,4 +1,4 @@
 # Países que construye atlas.yml al cambiar este fichero: código y, si se quiere partir de datos antiguos para
-# comprobar la detección de cambios, la fecha del extracto de OpenStreetMap (AAMMDD). Lote 10: actualización de España
+# comprobar la detección de cambios, la fecha del extracto de OpenStreetMap (AAMMDD). Lote 11: actualización de España
 # sobre la generación publicada, con la fusión corregida.
 ES

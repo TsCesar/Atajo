@@ -169,6 +169,8 @@ test('fusión: un negocio pequeño no desaparece dentro de otro que comparte una
   const run = (o: Work[], v: Work[]) => fuse(o, v.map((p) => ({ ...p, src: SRC.meta, conf: 0.8 })), [], [], 202612).places.map((p) => p.name).sort();
   // El pueblo o su estación no son los negocios que llevan su nombre
   assert.deepEqual(run([W('n1', 'Colloto', at(0), 'railway:station'), W('n2', 'Matallana', at(5000), 'place:village')], [W('g1', 'Colloto Ropa y Complementos', at(60), 'clothing_store'), W('g2', 'Colloto train station', at(20), 'train_station'), W('g3', 'Taxi en Matallana de Torío', at(5040), 'taxi_service'), W('g4', 'Matallana', at(5030), 'city')]), ['Colloto', 'Colloto Ropa y Complementos', 'Matallana', 'Taxi en Matallana de Torío']);
+  const ibiza = fuse([W('n1', 'Ibiza', at(0), 'place:city')], [W('g1', 'Ibiza', at(20), 'cocktail_bar', { src: SRC.meta, conf: 0.9, closed: 'temporal' }), W('g2', 'Ibiza', at(30), 'city', { src: SRC.meta, conf: 0.9, phone: '971000000' })], [], [], 202612).places;
+  assert.deepEqual(ibiza.map((p) => [p.name, p.state, p.phone]).sort(), [['Ibiza', 'confirmado', undefined], ['Ibiza', 'temporal', undefined]], 'una ciudad no cierra ni tiene teléfono');
   // Misma marca, otra tienda; otro servicio con el mismo nombre; una letra de diferencia
   assert.deepEqual(run([W('n1', 'Zara', at(0), 'shop:clothes'), W('n2', 'Mercadona', at(1000), 'shop:supermarket'), W('n3', 'Mango', at(2000), 'shop:clothes')], [W('g1', 'Zara Home', at(40), 'home_goods_store'), W('g2', 'Parking Mercadona', at(1030), 'parking'), W('g3', 'Clínica Dental Pérez Manga', at(2030), 'dentist')]), ['Clínica Dental Pérez Manga', 'Mango', 'Mercadona', 'Parking Mercadona', 'Zara', 'Zara Home']);
   // Y sigue uniendo lo que sí es lo mismo
