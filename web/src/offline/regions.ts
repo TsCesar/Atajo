@@ -269,6 +269,16 @@ export function joinRoutes(parts: any[]): any {
   };
 }
 
+/** Minutos y metros entre varios puntos de una misma zona descargada, por sus calles. null si no la cubre. */
+export async function offlineMatrix(pts: P[], mode: RouteRequest['mode']): Promise<{ min: number[][]; m: number[][]; real: boolean } | null> {
+  const reg = regionFor(pts);
+  if (!reg || pts.length > 16) return null;
+  const g = await graphFor(reg.id), o = { mode, avoid: { tolls: false, motorways: false, ferries: false, unpaved: false } };
+  const min = pts.map((a, i) => costsTo(g, a, pts, o).map((s, j) => (i === j ? 0 : s / 60)));
+  const pace = mode === 'foot' ? 4.8 : mode === 'bike' ? 15 : 35;
+  return { min, m: min.map((r) => r.map((x) => (x * 1000 * pace) / 60)), real: true };
+}
+
 export async function offlineSearch(q: string, near: P | null): Promise<Place[]> {
   const all = withFile('search.json.gz');
   const regs = near ? [regionFor([near], 'search.json.gz'), ...all].filter(Boolean) : all;

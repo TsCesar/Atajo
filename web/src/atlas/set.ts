@@ -127,11 +127,15 @@ export class AtlasSet {
 
   /** Busca un tipo de sitio en una zona. */
   async find(cat: Pick<Category, 'id' | 'filter'>, area: Area, signal?: AbortSignal, more?: (p: AtlasPlace) => boolean): Promise<{ finder: Finder; missing: string[] }> {
+    const base = categoryTest(cat);
+    return this.scan(layersOfApp(cat.id), (p) => p.state !== 'cerrado' && base(p) && (!more || more(p)), area, signal);
+  }
+  /** Recorre unas capas en una zona, de cerca a lejos, con la condición que sea. */
+  async scan(layers: Layer[], test: (p: AtlasPlace) => boolean, area: Area, signal?: AbortSignal): Promise<{ finder: Finder; missing: string[] }> {
     const { packs, missing } = await this.packs(this.countriesOf(area), signal);
-    const base = categoryTest(cat), test = (p: AtlasPlace) => p.state !== 'cerrado' && base(p) && (!more || more(p));
     const jobs: Job[] = [];
     let inside: (p: AtlasPlace, cc: string) => boolean = () => true;
-    for (const k of packs) for (const layer of layersOfApp(cat.id)) {
+    for (const k of packs) for (const layer of layers) {
       if (area.kind === 'near') {
         const max = area.max ?? 60000;
         for (const c of await k.file.cellsIn(layer, boxAround(area.at, max), signal)) jobs.push({ k, layer, i: c.i, d: c.d, n: c.n });

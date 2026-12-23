@@ -50,6 +50,8 @@ export interface AtlasDir {
   muni?: { off: number; len: number; n: number };
   /** índice de nombres: prefijos (al oído) ordenados, lugares y bytes de cada trozo */
   names?: { p: string[]; n: number[]; len: number[]; off: number };
+  /** los sitios para visitar más conocidos del país, de más a menos */
+  top?: { off: number; len: number; n: number; x: number; y: number };
   license: string;
 }
 /** Municipio: identificador, nombre, provincia o región, recuadro y número de lugares. */

@@ -1,5 +1,6 @@
-# Países que construye mundo.yml al cambiar este fichero. «paralelo=N» limita cuántos a la vez. Lote 2.
-paralelo=4
+# Países que construye mundo.yml al cambiar este fichero. «paralelo=N» limita cuántos a la vez. Lote 3.
+paralelo=5
 AD
 LU
 MT
+PT

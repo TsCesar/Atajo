@@ -47,7 +47,18 @@ export interface Sight {
   heritage?: string;
   /** tamaño del artículo de Wikipedia (bytes), para explicar por qué es conocido */
   bytes?: number;
-  sources: ('Wikipedia' | 'OpenStreetMap')[];
+  sources: ('Wikipedia' | 'OpenStreetMap' | 'datos')[];
+  phone?: string;
+  town?: string;
+  address?: string;
+  /** artículo de Wikipedia, «es:Catedral de León» */
+  article?: string;
+  wd?: string;
+  alt?: string;
+  /** época y arquitecto, si constan */
+  period?: string;
+  architect?: string;
+  live?: import('../types.ts').LiveInfo;
 }
 
 /**
@@ -180,7 +191,7 @@ const WP = 'https://es.wikipedia.org/w/api.php';
 export async function sightsNear(at: LngLat, radius = 8000, signal?: AbortSignal): Promise<Sight[]> {
   const r = Math.min(10000, Math.max(500, Math.round(radius)));
   const wpUrl = `${WP}?action=query&format=json&formatversion=2&origin=*&generator=geosearch&ggscoord=${at[1].toFixed(5)}|${at[0].toFixed(5)}&ggsradius=${r}&ggslimit=50` +
-    '&prop=coordinates|pageimages|description|extracts|info&exintro=1&explaintext=1&exsentences=4&exlimit=20&piprop=thumbnail|name&pithumbsize=480';
+    '&prop=coordinates|pageimages|description|extracts|info&colimit=max&pilimit=max&exintro=1&explaintext=1&exsentences=4&exlimit=20&piprop=thumbnail|name&pithumbsize=480';
   const q = `[out:json][timeout:20];(` +
     `nwr(around:${r},${at[1]},${at[0]})[tourism~"^(museum|gallery|viewpoint|attraction|zoo|theme_park|aquarium)$"][name];` +
     `nwr(around:${r},${at[1]},${at[0]})[historic~"^(castle|monument|archaeological_site|ruins|fort|tower|city_gate|church|monastery)$"][name];` +

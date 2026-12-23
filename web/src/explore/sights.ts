@@ -1,0 +1,179 @@
+/**
+ * Atajo Explore: qué ver en cualquier sitio. Los lugares salen de los paquetes de datos, que juntan OpenStreetMap,
+ * Wikidata, Overture y registros oficiales de patrimonio: así una ciudad enseña su catedral, sus palacios, sus
+ * plazas y sus museos sin que nadie los haya escrito a mano. Donde no hay paquete se usa la consulta en vivo.
+ */
+import { classify, heritageOf, parseCharge, sightsNear, type Sight, type SightKind } from '../api/explore.ts';
+import { countriesNear } from '../api/world.ts';
+import { getJson } from '../api/http.ts';
+import { atlas } from '../atlas/live.ts';
+import { tagsOf } from '../atlas/kinds.ts';
+import type { AtlasPlace } from '../atlas/format.ts';
+import type { AtlasMuni, Area } from '../atlas/set.ts';
+import { dist, inBbox, type BBox, type Line, type LngLat } from '../util/geo.ts';
+import { fold } from '../search/text.ts';
+
+const KIND: [RegExp, SightKind][] = [
+  [/^(building:(cathedral|basilica|church|chapel|mosque|synagogue|temple|monastery)|historic:(church|monastery|wayside_shrine)|amenity:(place_of_worship|monastery))$/, 'religioso'],
+  [/^(tourism:(museum|gallery|artwork)|amenity:(theatre|arts_centre|library|exhibition_centre|planetarium))$/, 'cultura'],
+  [/^tourism:viewpoint$/, 'mirador'],
+  [/^(tourism:(zoo|theme_park|aquarium)|leisure:(water_park|escape_game|miniature_golf|bowling_alley)|landuse:winter_sports)$/, 'ocio'],
+  [/^(natural:(waterfall|cave_entrance|beach|gorge|volcano|hot_spring|geyser|arch|glacier|water|peak)|waterway:waterfall|leisure:(nature_reserve|garden|park)|geological:.*)$/, 'naturaleza'],
+  [/^(historic:.*|building:(castle|palace)|man_made:(lighthouse|tower|windmill|watermill|bridge|obelisk|observatory)|place:square|amenity:fountain|heritage:.*|bridge:.*|landuse:cemetery)$/, 'historia'],
+  [/^(amenity:marketplace|craft:winery|craft:brewery)$/, 'gastronomia'],
+  [/^tourism:attraction$/, 'otro'],
+];
+/** Lo que se visita solo si es de verdad notable: hay miles de parques, iglesias, plazas y picos corrientes. */
+const COMMON = /^(leisure:(park|garden|nature_reserve)|building:(church|chapel|temple)|amenity:(place_of_worship|library|fountain|theatre|marketplace)|place:square|natural:(peak|water|beach)|man_made:(tower|bridge)|historic:(memorial|wayside_cross|wayside_shrine|building|heritage|tomb)|tourism:artwork|landuse:cemetery|craft:.*)$/;
+const NOT_VISITED = /^historic:(boundary_stone|milestone|charcoal_pile|no|yes|citywalls_remains|locomotive|vehicle|aircraft|tank|cannon)$/;
+
+/** Tipo de visita de un lugar, o null si no es para visitar. */
+export function visitKind(p: AtlasPlace): SightKind | null {
+  if (!p.name || p.state === 'cerrado' || NOT_VISITED.test(p.cat)) return null;
+  const v = p.tags?.visita as SightKind | undefined, k = KIND.find(([re]) => re.test(p.cat))?.[1];
+  if (k) {
+    if (COMMON.test(p.cat) && !(p.imp || p.tags?.heritage || p.tags?.wikipedia || p.wd)) return null;
+    if (p.cat === 'tourism:attraction') { const c = classify(`${p.name}. ${p.tags?.description ?? ''}`); return c === 'otro' ? v ?? 'otro' : c; }
+    return k;
+  }
+  // Categorías de Overture: solo lo que dice claramente que se visita y con datos fiables
+  if (!p.cat.includes(':')) {
+    if (p.q < 45) return null;
+    if (/museum|art_gallery/.test(p.cat)) return 'cultura';
+    if (/monument|castle|palace|landmark|historic|ruins|archaeolog/.test(p.cat)) return p.imp || p.q >= 65 ? 'historia' : null;
+    if (/zoo|aquarium|theme_park|amusement|water_park/.test(p.cat)) return 'ocio';
+    if (/viewpoint|scenic|lookout/.test(p.cat)) return 'mirador';
+    if (/winery/.test(p.cat)) return 'gastronomia';
+    return null;
+  }
+  return v && p.imp ? v : null;
+}
+/** Cocina de la zona: entra en «Gastronomía» si su ficha lo dice. */
+const REGIONAL = /regional|spanish|tapas|local|basque|galician|catalan|andalusian|asturian|castilian|traditional|portuguese|french|italian/;
+
+export function sightOf(p: AtlasPlace, cc: string, ver: string): Sight | null {
+  const kind = visitKind(p);
+  if (!kind) return null;
+  const t = tagsOf(p), fee = parseCharge(t.charge), price = t.fee === 'no' ? 0 : fee ?? undefined;
+  const heritage = t.heritage === 'bic' ? 'Bien de Interés Cultural' : t.heritage === 'unesco' ? 'Patrimonio Mundial (UNESCO)' : t.heritage === 'si' ? 'Patrimonio protegido' : heritageOf(t);
+  // Importancia: en cuántas Wikipedias está, y algo más si está protegido, tiene foto o texto
+  const importance = Math.min(1, (p.imp ?? 0) * 0.85 + (heritage ? (heritage.includes('UNESCO') ? 0.2 : 0.1) : 0) + (t.image ? 0.05 : 0) + (t.wikipedia ? 0.05 : 0) + (kind === 'cultura' && p.cat === 'tourism:museum' ? 0.05 : 0) + 0.05);
+  return {
+    id: /^[nwr]\d/.test(p.id) ? `osm:${p.id}` : `lp:${p.id}`, name: p.name, at: p.at, kind, importance, description: t.description && t.description.length < 160 ? t.description : undefined, summary: t.description && t.description.length >= 160 ? t.description : undefined,
+    image: t.image && !/^https?:/.test(t.image) ? { url: commonsThumb(t.image, 480), file: t.image.replace(/^(File|Archivo):/, '') } : undefined,
+    hours: t.opening_hours, price, fee: price === 0 ? 'gratis' : t.fee === 'yes' || t.charge ? 'de pago' : undefined, wheelchair: t.wheelchair === 'yes' ? 'sí' : t.wheelchair === 'limited' ? 'en parte' : t.wheelchair === 'no' ? 'no' : undefined,
+    website: t.website, phone: t.phone, heritage, sources: ['datos'], town: p.town, address: p.addr, article: t.wikipedia, wd: p.wd, alt: p.alt, period: t.periodo ?? t.start_date, architect: t.architect, live: { state: p.state, date: p.date, ver, cc },
+  };
+}
+/** Miniatura de Wikimedia Commons. */
+export const commonsThumb = (file: string, width: number) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file.replace(/^(File|Archivo):/, ''))}?width=${width}`;
+
+const norm = (s: string) => fold(s).replace(/\b(de|del|la|el|los|las|san|santa|real|iglesia|museo)\b/g, ' ').replace(/\s+/g, ' ').trim();
+/** Quita repetidos: el mismo monumento como edificio, como sitio histórico y como atracción. */
+export function dedupe(l: Sight[]): Sight[] {
+  const out: Sight[] = [], grid = new Map<string, Sight[]>(), key = (x: number, y: number) => `${Math.floor(x * 300)},${Math.floor(y * 300)}`;
+  for (const s of [...l].sort((a, b) => b.importance - a.importance)) {
+    const x = Math.floor(s.at[0] * 300), y = Math.floor(s.at[1] * 300), n = norm(s.name);
+    let twin: Sight | undefined;
+    for (let i = -1; i <= 1 && !twin; i++) for (let j = -1; j <= 1 && !twin; j++) twin = grid.get(`${x + i},${y + j}`)?.find((o) => { const m = norm(o.name); return dist(o.at, s.at) < 180 && (m === n || (n.length > 4 && m.length > 4 && (m.includes(n) || n.includes(m)))); });
+    if (twin) { for (const k of ['hours', 'website', 'phone', 'image', 'summary', 'description', 'heritage', 'article', 'price', 'fee', 'wheelchair'] as const) if (twin[k] === undefined && s[k] !== undefined) (twin as any)[k] = s[k]; continue; }
+    const c = { ...s };
+    out.push(c);
+    (grid.get(key(s.at[0], s.at[1])) ?? grid.set(key(s.at[0], s.at[1]), []).get(key(s.at[0], s.at[1]))!).push(c);
+  }
+  return out;
+}
+
+export type SightScope =
+  | { k: 'near'; at: LngLat }
+  | { k: 'muni'; at: LngLat; name?: string; cc?: string }
+  | { k: 'region'; at: LngLat }
+  | { k: 'country'; cc: string; at: LngLat }
+  | { k: 'route'; line: Line; from: number }
+  | { k: 'dest'; at: LngLat; name: string };
+export interface SightList { list: Sight[]; area: string; at: LngLat; ver: string; /** consulta en vivo: menos completa */ live: boolean; muni?: AtlasMuni | null }
+
+/** Sitios para visitar en un ámbito, de más a menos destacados. */
+export async function sightsIn(s: SightScope, signal?: AbortSignal, onPart?: (l: SightList) => void): Promise<SightList> {
+  const at: LngLat = s.k === 'route' ? s.line.at(s.from).p : s.at;
+  let muni: AtlasMuni | null = null, area: Area | null = null, name = '';
+  const read = async (cc: string, ok: (p: AtlasPlace) => boolean) => {
+    const { packs: [k] } = await atlas.packs([cc], signal);
+    return k ? { l: (await k.file.top(signal)).filter(ok).flatMap((p) => sightOf(p, cc, k.ver) ?? []), ver: k.ver } : null;
+  };
+  try {
+    if (s.k === 'country') {
+      const r = await read(s.cc, () => true);
+      if (r?.l.length) return { list: dedupe(r.l), area: '', at, ver: r.ver, live: false };
+    }
+    if (s.k === 'muni' || s.k === 'region') {
+      muni = (s.k === 'muni' && s.name ? await atlas.muniNamed(s.name, s.cc ?? 'ES', at, signal) : null) ?? (await atlas.muniAt(at, signal));
+      if (muni && s.k === 'region') {
+        const reg = await atlas.regionOf(muni, signal), ids = new Set(reg?.munis.map((m) => m.id));
+        const r = reg && (await read(muni.cc, (p) => p.muni !== undefined && ids.has(p.muni)));
+        // Provincias con mucho que ver: lo destacado basta; en las demás, todas sus celdas
+        if (r && r.l.length >= 60) return { list: dedupe(r.l), area: reg!.name, at, ver: r.ver, live: false, muni };
+        if (reg) { area = { kind: 'region', cc: muni.cc, region: reg.name, munis: reg.munis, box: reg.box, at }; name = reg.name; }
+      } else if (muni) { area = { kind: 'muni', muni, at }; name = muni.name; }
+    }
+    if (s.k === 'near' || s.k === 'dest' || ((s.k === 'muni' || s.k === 'region') && !area)) area = { kind: 'near', at, max: s.k === 'dest' ? 12000 : 25000 };
+    if (s.k === 'route') area = { kind: 'route', line: s.line, from: s.from, to: Math.min(s.line.length, s.from + 400000), width: 6000 };
+    const found = new Map<string, Sight>();
+    let ver = '';
+    // Decide visitKind, no una categoría: el recorrido solo sirve para leer de cerca a lejos
+    const { finder, missing } = await atlas.scan(['turismo'], (p) => { const x = sightOf(p, '', ''); if (x) found.set(p.id, { ...x, live: x.live && { ...x.live, ver } }); return false; }, area!, signal);
+    const { packs } = await atlas.packs(atlas.countriesOf(area!), signal);
+    ver = packs[0]?.ver ?? '';
+    const make = (): SightList => ({ list: dedupe([...found.values()]).filter((x) => s.k !== 'route' || s.line.passes(x.at, 6000).length > 0), area: name, at, ver, live: false, muni });
+    while (!finder.done && !signal?.aborted) {
+      await finder.next(Infinity, { signal, budget: 10 });
+      if (found.size) onPart?.(make());
+      if (area!.kind === 'near' && finder.complete > 25000) break;
+    }
+    if (found.size || !missing.length) { const r = make(); if (r.list.length) return r; }
+  } catch (e) {
+    if (signal?.aborted) throw e;
+  }
+  // Sin paquete de ese país (o sin poder leerlo): la consulta en vivo
+  const l = await sightsNear(at, 10000, signal);
+  return { list: l, area: '', at, ver: '', live: true, muni };
+}
+
+// --- textos y fotos -------------------------------------------------------------------------------------------
+
+export interface Story { text: string; url: string; lang: string; image?: string }
+/** Resumen del artículo de Wikipedia de un sitio (CC BY-SA 4.0). */
+export async function storyOf(s: Sight, signal?: AbortSignal): Promise<Story | null> {
+  const m = /^([a-z-]+):(.+)$/.exec(s.article ?? '');
+  if (!m) return null;
+  const j = await getJson(`https://${m[1]}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(m[2].replace(/ /g, '_'))}?redirect=true`, { signal, timeout: 9000 });
+  return j?.extract ? { text: j.extract, url: j.content_urls?.mobile?.page ?? `https://${m[1]}.wikipedia.org/wiki/${encodeURIComponent(m[2])}`, lang: m[1], image: j.thumbnail?.source } : null;
+}
+export interface Photo { file: string; thumb: string; full: string; author: string; license: string; page: string; title: string }
+const strip = (s: string) => s.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const FREE = /^(cc0|cc[ -]by|public domain|pd|gfdl|fal|attribution|no restrictions|ogl)/i;
+/** Fotos libres de un sitio en Wikimedia Commons, con su autor y su licencia: su categoría y, si no, las hechas allí. */
+export async function photosOf(s: Sight, signal?: AbortSignal, max = 12): Promise<Photo[]> {
+  const props = '&prop=imageinfo&iiprop=url|extmetadata|mime|size&iiurlwidth=800', base = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*';
+  const read = (j: any): Photo[] => (j?.query?.pages ?? []).flatMap((p: any) => {
+    const i = p.imageinfo?.[0], m = i?.extmetadata ?? {}, lic = strip(m.LicenseShortName?.value ?? '');
+    if (!i?.thumburl || !/^image\/(jpeg|png|webp)$/.test(i.mime ?? '') || (i.width ?? 0) < 700 || !FREE.test(lic)) return [];
+    return [{ file: String(p.title).replace(/^File:/, ''), thumb: i.thumburl, full: i.url, author: strip(m.Artist?.value ?? '').slice(0, 80) || 'Autor desconocido', license: lic.slice(0, 40), page: i.descriptionurl, title: strip(m.ObjectName?.value ?? '').slice(0, 90) }];
+  });
+  const cat = s.wd ? await getJson(`https://www.wikidata.org/w/api.php?action=wbgetclaims&format=json&origin=*&entity=${s.wd}&property=P373`, { signal, timeout: 8000 }).then((j) => j?.claims?.P373?.[0]?.mainsnak?.datavalue?.value as string | undefined).catch(() => undefined) : undefined;
+  const out: Photo[] = [];
+  if (s.image?.file) out.push(...read(await getJson(`${base}&titles=${encodeURIComponent('File:' + s.image.file)}${props}`, { signal, timeout: 9000 }).catch(() => null)));
+  if (cat) out.push(...read(await getJson(`${base}&generator=categorymembers&gcmtype=file&gcmlimit=${max + 8}&gcmtitle=${encodeURIComponent('Category:' + cat)}${props}`, { signal, timeout: 9000 }).catch(() => null)));
+  if (out.length < 4) out.push(...read(await getJson(`${base}&generator=geosearch&ggsnamespace=6&ggscoord=${s.at[1]}|${s.at[0]}&ggsradius=90&ggslimit=${max}${props}`, { signal, timeout: 9000 }).catch(() => null)));
+  return [...new Map(out.map((p) => [p.file, p])).values()].slice(0, max);
+}
+/** Restaurantes de cocina de la zona cerca de un punto: para el planificador y «Gastronomía». */
+export async function regionalFood(at: LngLat, radius: number, signal?: AbortSignal): Promise<Sight[]> {
+  const out: Sight[] = [];
+  const { finder } = await atlas.find({ id: 'food', filter: ['[amenity=restaurant][name]'] }, { kind: 'near', at, max: radius }, signal, (p) => p.q >= 55);
+  await finder.next(60, { signal, budget: 6 });
+  for (const p of finder.all) if (REGIONAL.test(p.tags?.cuisine ?? '')) out.push({ id: p.id, name: p.name, at: p.at, kind: 'gastronomia', importance: 0.15 + (p.conf ?? 0.5) * 0.2, hours: p.tags?.opening_hours, website: p.tags?.website, phone: p.tags?.phone, address: p.address, sources: ['datos'], live: p.live });
+  return out.sort((a, b) => b.importance - a.importance).slice(0, 20);
+}
+export const inBox = (l: Sight[], b: BBox) => l.filter((s) => inBbox(s.at, b));
+export const homeCountry = (at: LngLat) => countriesNear(at, 3000, 1)[0] ?? 'ES';

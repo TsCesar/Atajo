@@ -131,6 +131,19 @@ export class AtlasFile {
     return this.muniMem;
   }
 
+  private topMem: Promise<AtlasPlace[]> | null = null;
+  /** Los sitios para visitar más conocidos del país. */
+  async top(signal?: AbortSignal): Promise<AtlasPlace[]> {
+    if (!this.topMem) {
+      this.topMem = (async () => {
+        const { dir, base } = await this.head(signal);
+        if (!dir.top) return [];
+        return decodeCell(json(await this.many([{ off: base + dir.top.off, len: dir.top.len }], signal)[0]) as CellJson, dir.top.x, dir.top.y, dir.cats);
+      })();
+      this.topMem.catch(() => (this.topMem = null));
+    }
+    return this.topMem;
+  }
   /** Trozos del índice de nombres que pueden tener una palabra (al oído), del más al menos probable. */
   shardsFor(dir: AtlasDir, word: string, fuzzy: boolean): { i: number; n: number }[] {
     const p = dir.names?.p ?? [], w = sound(word), out: { i: number; n: number; e: number }[] = [];
