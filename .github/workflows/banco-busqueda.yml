@@ -1,0 +1,38 @@
+# Banco de pruebas del buscador con servicios reales: compara la búsqueda de la RC1 con Universal Search
+# en las mismas consultas (tools/search-bench/casos.json) y guarda el resultado en la rama datos-lugares
+# (banco-busqueda/). Se ejecuta al cambiar el buscador en la rama de la RC2 o a mano. No publica nada más.
+name: Banco de pruebas del buscador
+on:
+  push:
+    branches: [develop/v2.0-rc2]
+    paths: ['web/src/search/**', 'tools/search-bench/**', '.github/workflows/banco-busqueda.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: banco-busqueda
+jobs:
+  banco:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Ejecutar las búsquedas
+        run: node --experimental-strip-types --no-warnings tools/search-bench/bench.ts out-banco.json
+      - name: Guardar en la rama datos-lugares
+        run: |
+          set -e
+          git config user.name 'atajo-datos'
+          git config user.email 'atajo-datos@users.noreply.github.com'
+          git fetch --depth 1 origin datos-lugares
+          git worktree add /tmp/datos FETCH_HEAD
+          cd /tmp/datos && git checkout -B datos-lugares
+          mkdir -p banco-busqueda
+          stamp=$(date -u +%Y%m%d-%H%M)
+          cp "$GITHUB_WORKSPACE/out-banco.json" "banco-busqueda/$stamp-${GITHUB_SHA::7}.json"
+          cp "$GITHUB_WORKSPACE/out-banco.json" banco-busqueda/ultimo.json
+          git add -A
+          git commit -qm "datos(banco): búsquedas reales $stamp (${GITHUB_SHA::7})"
+          git push origin datos-lugares
