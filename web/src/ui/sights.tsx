@@ -1,6 +1,6 @@
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
-import { buildItinerary, imageCredit, INTERESTS, KIND_NAMES, orderVisits, pathKm, sightsNear, STAY, whyVisit, type Itinerary, type Sight, type SightKind, type Visit } from '../api/explore.ts';
+import { buildItinerary, imageCredit, INTERESTS, KIND_NAMES, orderVisits, pathKm, SECTIONS, sightsNear, STAY, whyVisit, type Itinerary, type Sight, type SightKind, type Visit } from '../api/explore.ts';
 import { fmtClock } from '../nav/phrases.ts';
 import { conn } from '../state/net.ts';
 import { enabled } from '../state/features.ts';
@@ -8,7 +8,7 @@ import { guideFor, isPicked, movePick, picks, saveGuide, savedGuide, setPicks, t
 import { isAbort } from '../api/http.ts';
 import { view } from '../map/view.ts';
 import { fmtDist } from '../nav/phrases.ts';
-import { directions, editPlan, me, push, say } from '../state/app.ts';
+import { directions, editPlan, me, push, say, sightsFamily } from '../state/app.ts';
 import { guide, pauseGuide, play, repeatGuide, resumeGuide, stopGuide } from '../state/guide.ts';
 import { addStop, session } from '../state/nav.ts';
 import { isFav, toggleFav } from '../state/settings.ts';
@@ -26,7 +26,8 @@ const asPlace = (s: Sight): Place => ({ id: s.id, name: s.name, kind: KIND_NAMES
 let cache: { at: LngLat; list: Sight[]; offline?: number } | null = null;
 
 export function SightsPage() {
-  const list = useSignal<Sight[] | null>(cache?.list ?? null), err = useSignal(''), interest = useSignal<string>('todo'), offline = useSignal<number | null>(cache?.offline ?? null);
+  const list = useSignal<Sight[] | null>(cache?.list ?? null), err = useSignal(''), interest = useSignal<string>(sightsFamily.peek() ? 'familia' : 'todo'), offline = useSignal<number | null>(cache?.offline ?? null);
+  sightsFamily.value = false;
   const at = me() ?? view.center;
   useEffect(() => {
     if (cache && dist(cache.at, at) < 1500) return;
@@ -53,8 +54,10 @@ export function SightsPage() {
       });
     return () => c.abort();
   }, []);
-  const kinds = INTERESTS.find((i) => i.id === interest.value)?.kinds;
-  const shown = list.value?.filter((s) => !kinds || kinds.includes(s.kind)) ?? [];
+  const kinds = INTERESTS.find((i) => i.id === interest.value)?.kinds, section = SECTIONS.find((x) => x.id === interest.value);
+  const all = list.value ?? [];
+  const shown = all.filter((s) => (section ? section.test(s, all) : !kinds || kinds.includes(s.kind)));
+  const sections = SECTIONS.filter((x) => all.some((s) => x.test(s, all)));
   const has = (k: SightKind[]) => (list.value ?? []).some((s) => k.includes(s.kind));
   const save = () => (saveGuide(at, list.value ?? []) ? say('Guía guardada para usarla sin conexión') : say('No hay espacio para guardar la guía'));
   return (
@@ -66,12 +69,13 @@ export function SightsPage() {
       {list.value && list.value.length > 0 && (
         <>
           <div class="chips-row" role="radiogroup" aria-label="Qué te interesa">
-            {[{ id: 'todo', label: 'Todo', kinds: [] as SightKind[] }, ...INTERESTS.filter((i) => has(i.kinds))].map((k) => (
+            {[{ id: 'todo', label: 'Todo', kinds: [] as SightKind[] }, ...sections.map((x) => ({ id: x.id, label: x.label, kinds: [] as SightKind[] })), ...INTERESTS.filter((i) => has(i.kinds))].map((k) => (
               <button type="button" key={k.id} role="radio" aria-checked={interest.value === k.id} class={`pill ${interest.value === k.id ? 'on' : ''}`} onClick={() => (interest.value = k.id)}>
                 {k.label}
               </button>
             ))}
           </div>
+          {section && <p class="fine">{section.about}.{section.id === 'gratis' ? ' Si no se sabe el precio, el sitio no sale aquí.' : ''}</p>}
           <Row lead={<i class="dot"><Icon n="path" s={20} /></i>} title="Crear un itinerario" sub={picks.value.length ? `Automático o con tus ${picks.value.length} sitios elegidos` : 'Elige el tiempo que tienes y Atajo ordena la visita'} end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'itinerary' })} />
           {shown.map((s) => {
             const why = whyVisit(s)[0], on = isPicked(s);
@@ -165,11 +169,11 @@ function departures(now = Date.now()): { v: number; label: string }[] {
 
 export function ItineraryPage() {
   const minutes = useSignal(120), mode = useSignal<'foot' | 'bike' | 'car'>('foot'), km = useSignal(3), budget = useSignal(-1), kinds = useSignal<SightKind[]>([]);
-  const days = useSignal(1), dep = useSignal(0), mine = useSignal(picks.value.length > 1);
+  const days = useSignal(1), dep = useSignal(0), mine = useSignal(picks.value.length > 1), pace = useSignal<'tranquilo' | 'normal' | 'intenso'>('normal');
   const at = me() ?? view.center, list = cache?.list ?? [];
   const multi = enabled('explore-multiday'), auto = enabled('explore-itinerary');
   const it: Itinerary | null = list.length && !mine.value && auto
-    ? buildItinerary(list, at, { minutes: minutes.value, mode: mode.value, maxKm: km.value, kinds: kinds.value, budget: budget.value < 0 ? undefined : budget.value, days: days.value, startAt: dep.value || undefined })
+    ? buildItinerary(list, at, { minutes: minutes.value, mode: mode.value, maxKm: km.value, kinds: kinds.value, budget: budget.value < 0 ? undefined : budget.value, days: days.value, startAt: dep.value || undefined, pace: pace.value })
     : null;
   const go = (stops: Sight[]) => {
     // Lo que está a menos de 60 m de la salida ya se está visitando: no hace falta ruta hasta allí
@@ -225,6 +229,7 @@ export function ItineraryPage() {
             <select value={dep.value} onChange={(e) => (dep.value = +e.currentTarget.value)}>{departures().map((d) => <option key={d.v} value={d.v}>{d.label}</option>)}</select>
           </label>
           <Choice label="Presupuesto en entradas, por persona" value={budget.value} options={BUDGETS} onChange={(v) => (budget.value = v)} />
+          <Choice label="Ritmo" value={pace.value} options={[{ v: 'tranquilo', label: 'Tranquilo' }, { v: 'normal', label: 'Normal' }, { v: 'intenso', label: 'Intenso' }]} onChange={(v) => (pace.value = v)} />
           {all.length > 1 && (
             <div class="chips-row" role="group" aria-label="Qué te interesa">
               {all.map((k) => (
@@ -240,13 +245,16 @@ export function ItineraryPage() {
                 <div key={d}>
                   {it.byDay && <h3 class="sec">Día {d + 1}</h3>}
                   {day.map((s: Visit, i) => (
-                    <Row
-                      key={s.id}
-                      lead={<b class="num">{i + 1}</b>}
-                      title={s.name}
-                      sub={`${s.arrive ? `${fmtClock(s.arrive)} · ` : ''}${KIND_NAMES[s.kind]} · ${s.travel} min de camino · ${STAY[s.kind]} min de visita${s.hoursUnknown ? ' · horario sin datos' : ''}`}
-                      onClick={() => push({ id: 'sight', sight: s })}
-                    />
+                    <>
+                      {it.breaks?.filter((b) => b.day === d && (i === 0 ? false : (day[i - 1].arrive ?? 0) < b.at) && (s.arrive ?? Infinity) > b.at).map((b) => <Row key={`comida${d}`} lead={<i class="dot"><Icon n="fork-knife" s={18} /></i>} title="Pausa para comer" sub={`Hacia las ${fmtClock(b.at)} · ${b.minutes} min (no se elige restaurante)`} />)}
+                      <Row
+                        key={s.id}
+                        lead={<b class="num">{i + 1}</b>}
+                        title={s.name}
+                        sub={`${s.arrive ? `${fmtClock(s.arrive)} · ` : ''}${KIND_NAMES[s.kind]} · ${s.travel} min de camino · ${s.stay} min de visita${s.hoursUnknown ? ' · horario sin datos: compruébalo antes' : ''}`}
+                        onClick={() => push({ id: 'sight', sight: s })}
+                      />
+                    </>
                   ))}
                   {day.length > 0 && <Btn n="arrow-u-up-left" label={it.byDay ? `Empezar el día ${d + 1}` : 'Empezar la ruta'} kind="main" onClick={() => go(day)} />}
                 </div>

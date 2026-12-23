@@ -6,7 +6,7 @@ import { CATEGORIES } from '../api/overpass.ts';
 import { weather, type Weather } from '../api/extras.ts';
 import { view, type Follow } from '../map/view.ts';
 import { fmtDist } from '../nav/phrases.ts';
-import { directions, drive, me, openCategory, openPlace, parkedPlace, push, screen, sheet } from '../state/app.ts';
+import { directions, drive, me, openAnyCategory, openPlace, openSights, parkedPlace, push, screen, sheet } from '../state/app.ts';
 import { clock, fix, gnss, locStatus, precise, quality, requestLocation } from '../state/location.ts';
 import { save, saved, settings } from '../state/settings.ts';
 import { free, session } from '../state/nav.ts';
@@ -51,7 +51,7 @@ export function Explore() {
       >
         <div class="cats">
           {CATEGORIES.slice(0, 7).map((c) => (
-            <button type="button" key={c.id} onClick={() => openCategory(c)}>
+            <button type="button" key={c.id} onClick={() => openAnyCategory(c)}>
               <i><PlaceIcon n={c.icon} s={20} /></i>
               {c.label}
             </button>
@@ -61,7 +61,7 @@ export function Explore() {
             Más
           </button>
         </div>
-        {enabled('explore') && <Row lead={<i class="dot"><Icon n="binoculars" s={20} /></i>} title="Qué ver cerca" sub="Monumentos, museos, miradores y naturaleza" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'sights' })} />}
+        {enabled('explore') && <Row lead={<i class="dot"><Icon n="binoculars" s={20} /></i>} title="Qué ver cerca" sub="Monumentos, museos, naturaleza y planes en familia" end={<Icon n="caret-right" s={18} />} onClick={() => openSights()} />}
         {s.parked && (
           <Row
             lead={<i class="dot blue"><PlaceIcon n="parking" /></i>}

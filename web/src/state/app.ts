@@ -362,6 +362,19 @@ export async function openCategory(cat: Category, how: boolean | Scope = false, 
 
 const OPEN_NOTE = 'Incluye sitios del índice abierto (Overture), que no están en OpenStreetMap: pueden no estar al día.';
 
+/**
+ * «Qué ver cerca»: el mismo módulo (Explore) desde el menú pequeño, el completo, el buscador y la lista
+ * de categorías; mismos resultados, filtros y selección, porque es la misma pantalla y el mismo estado.
+ */
+export function openSights(o: { family?: boolean } = {}) {
+  if (o.family) sightsFamily.value = true;
+  push({ id: 'sights' });
+}
+/** Abre una categoría; «Qué ver cerca» va siempre al módulo Explore. */
+export const openAnyCategory = (c: Category) => (c.id === 'sights' ? openSights() : openCategory(c));
+/** Se ha pedido «con niños» al buscar: Explore empieza con el filtro de planes en familia. */
+export const sightsFamily = signal(false);
+
 /** Enseña más filas de la lista (y en el mapa). */
 export function showMore() {
   const r = results.value;

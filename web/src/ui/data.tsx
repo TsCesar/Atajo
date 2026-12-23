@@ -5,7 +5,7 @@ import { CATEGORIES, groupOf } from '../api/overpass.ts';
 import { serviceName } from '../api/health.ts';
 import { usage } from '../api/http.ts';
 import { host, on } from '../native/bridge.ts';
-import { openCategory, push, say } from '../state/app.ts';
+import { openAnyCategory, openSights, push, say } from '../state/app.ts';
 import { etaModel, forgetEta } from '../state/eta.ts';
 import { save, saved, set, settings } from '../state/settings.ts';
 import { forgetStops, stopsMemory } from '../state/smartstops.ts';
@@ -16,13 +16,20 @@ import { Page } from './panels.tsx';
 /** Todas las categorías de lugares, por grupos. */
 export function AllCategories() {
   const groups = new Map<string, typeof CATEGORIES>();
-  for (const c of CATEGORIES) groups.set(groupOf(c), [...(groups.get(groupOf(c)) ?? []), c]);
+  for (const c of CATEGORIES) if (c.id !== 'sights') groups.set(groupOf(c), [...(groups.get(groupOf(c)) ?? []), c]);
   return (
     <Page title="Categorías">
+      {enabled('explore') && (
+        <button type="button" class="hero-sights" onClick={() => openSights()}>
+          <i><Icon n="binoculars" s={26} /></i>
+          <span><b>Qué ver cerca</b><small>Monumentos, museos, naturaleza, planes en familia y rutas de un día</small></span>
+          <Icon n="caret-right" s={20} />
+        </button>
+      )}
       {[...groups].map(([g, list]) => (
         <section key={g}>
           <h3 class="sec">{g}</h3>
-          {list.map((c) => <Row key={c.id} lead={<i class="dot"><PlaceIcon n={c.icon} s={20} /></i>} title={c.label} onClick={() => openCategory(c)} />)}
+          {list.map((c) => <Row key={c.id} lead={<i class="dot"><PlaceIcon n={c.icon} s={20} /></i>} title={c.label} onClick={() => openAnyCategory(c)} />)}
         </section>
       ))}
       <p class="fine">Datos de © colaboradores de OpenStreetMap. Las farmacias de guardia no aparecen: no hay una fuente abierta y fiable con los turnos de toda España.</p>

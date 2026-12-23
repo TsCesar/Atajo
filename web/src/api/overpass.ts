@@ -74,7 +74,7 @@ export const CATEGORIES: Category[] = [
   { id: 'atm', label: 'Cajeros', icon: 'bank', filter: ['[amenity=atm]', '[amenity=bank][atm=yes]'], near: 1000 },
   { id: 'hotel', label: 'Hoteles', icon: 'lodging', filter: ['[tourism~"^(hotel|hostel|guest_house|motel)$"][name]'], near: 2000 },
   { id: 'wc', label: 'Aseos', icon: 'toilet', filter: ['[amenity=toilets][access!~"private|no"]'], near: 1500 },
-  { id: 'sights', label: 'Qué ver', icon: 'attraction', filter: ['[tourism~"^(museum|attraction|viewpoint|gallery|zoo|theme_park)$"][name]', '[historic~"^(castle|monument|archaeological_site)$"][name]'], near: 3000 },
+  { id: 'sights', label: 'Qué ver cerca', icon: 'attraction', filter: ['[tourism~"^(museum|attraction|viewpoint|gallery|zoo|theme_park)$"][name]', '[historic~"^(castle|monument|archaeological_site)$"][name]'], near: 3000 },
   // Lista completa (Atajo 2.0). Las farmacias de guardia no se incluyen: no hay datos abiertos fiables y actualizados.
   { id: 'services', label: 'Áreas de servicio y descanso', icon: 'fuel', filter: ['[highway~"^(services|rest_area)$"]'], near: 15000, group: 'Transporte' },
   { id: 'parking-free', label: 'Aparcamiento gratis', icon: 'parking', filter: ['[amenity=parking][fee=no][access!~"private|no|customers"]'], near: 1500, group: 'Transporte' },

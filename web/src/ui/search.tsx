@@ -11,7 +11,7 @@ import { CATEGORIES, type Category } from '../api/overpass.ts';
 import { host, on } from '../native/bridge.ts';
 import { view } from '../map/view.ts';
 import { fmtDist } from '../nav/phrases.ts';
-import { back, editPlan, me, openCategory, openPlace, plan, push, say, setHome, setWork, stack, type Pre, type Scope, type SearchFor } from '../state/app.ts';
+import { back, editPlan, me, openAnyCategory, openCategory, openPlace, openSights, plan, say, setHome, setWork, stack, type Pre, type Scope, type SearchFor } from '../state/app.ts';
 import { addRecent, saved } from '../state/settings.ts';
 import { addStop } from '../state/nav.ts';
 import type { Place } from '../types.ts';
@@ -148,7 +148,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
         {!q.value && why === 'go' && (
           <div class="cats">
             {CATEGORIES.map((c) => (
-              <button type="button" key={c.id} onClick={() => { stack.value = stack.value.slice(0, -1); openCategory(c); }}>
+              <button type="button" key={c.id} onClick={() => { stack.value = stack.value.slice(0, -1); openAnyCategory(c); }}>
                 <i><PlaceIcon n={c.icon} s={20} /></i>
                 {c.label}
               </button>
@@ -161,7 +161,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
           <Row key={p.id} lead={<i class="dot"><Icon n={s.favs.includes(p) ? 'star' : 'clock-counter-clockwise'} s={18} /></i>} title={p.name} sub={p.address || p.kind} end={m && fmtDist(dist(m, p.at))} onClick={() => pick(p)} />
         ))}
         {q.value && action && <Row lead={<i class="dot pink"><PlaceIcon n={action.cat.icon} /></i>} title={action.label} sub="Todos, ordenados por cercanía; puedes cambiar a todo el municipio o a tu ruta" end={<Icon n="caret-right" s={18} />} onClick={() => goCategory(action)} />}
-        {q.value && visit && enabled('explore') && <Row lead={<i class="dot pink"><Icon n="binoculars" s={18} /></i>} title={r?.intent.family ? 'Qué ver cerca, en familia' : 'Qué ver cerca'} sub="Monumentos, museos, naturaleza y planes cerca de ti" end={<Icon n="caret-right" s={18} />} onClick={() => { stack.value = stack.value.slice(0, -1); push({ id: 'sights' }); }} />}
+        {q.value && visit && enabled('explore') && <Row lead={<i class="dot pink"><Icon n="binoculars" s={18} /></i>} title={r?.intent.family ? 'Qué ver cerca, en familia' : 'Qué ver cerca'} sub="Monumentos, museos, naturaleza y planes cerca de ti" end={<Icon n="caret-right" s={18} />} onClick={() => { stack.value = stack.value.slice(0, -1); openSights({ family: r?.intent.family }); }} />}
         {q.value && shown.map((p) => <HitRow key={p.id} p={p} at={m} onClick={() => pick(p)} />)}
         {q.value && part.length > 0 && <p class="s-sep">Coinciden solo en parte</p>}
         {q.value && part.map((p) => <HitRow key={p.id} p={p} at={m} onClick={() => pick(p)} />)}

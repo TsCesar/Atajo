@@ -131,3 +131,23 @@ test('selección libre: el orden por cercanía no deja cruces', () => {
   assert.equal(o.length, 4);
   assert.deepEqual(orderVisits([b, a], C).map((x) => x.id), ['A', 'B'], 'con dos, el más cercano primero');
 });
+
+test('itinerario: pausa para comer hacia las 14:00 y ritmo tranquilo con visitas más largas', async () => {
+  const { buildItinerary, SECTIONS } = await import('../../src/api/explore.ts');
+  const list = Array.from({ length: 10 }, (_, i) => mk(`s${i}`, off(200 * i, 100 * (i % 3)), { kind: i % 2 ? 'cultura' : 'historia', importance: 0.3 + i * 0.05 }));
+  const t0 = new Date(2026, 11, 23, 11, 0).getTime();
+  const it = buildItinerary(list, C, { minutes: 480, mode: 'foot', maxKm: 5, startAt: t0 });
+  assert.equal(it.breaks?.length, 1);
+  const b = it.breaks![0], h = new Date(b.at).getHours() * 60 + new Date(b.at).getMinutes();
+  assert.ok(h >= 13 * 60 + 45 && h < 16 * 60, `comida a las ${h / 60}`);
+  assert.ok(!it.stops.some((s) => s.arrive! >= b.at && s.arrive! < b.at + b.minutes * 60e3), 'ninguna visita durante la comida');
+  const calm = buildItinerary(list, C, { minutes: 480, mode: 'foot', maxKm: 5, startAt: t0, pace: 'tranquilo' });
+  assert.ok(calm.stops.length <= it.stops.length);
+  assert.equal(calm.stops[0].stay, Math.round(it.stops[0].stay * 1.3));
+  const noLunch = buildItinerary(list, C, { minutes: 120, mode: 'foot', maxKm: 5, startAt: t0 });
+  assert.equal(noLunch.breaks, undefined, 'de 11 a 13 no hay comida');
+  // Secciones: «gratis» solo con el dato; sin precio no cuenta
+  const free = SECTIONS.find((x) => x.id === 'gratis')!;
+  assert.equal(free.test(mk('a', C, { fee: 'gratis' }), []), true);
+  assert.equal(free.test(mk('b', C), []), false);
+});
