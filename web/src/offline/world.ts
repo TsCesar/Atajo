@@ -1,0 +1,126 @@
+/**
+ * Catálogo mundial de mapas sin conexión (tools/mundo): países publicados, sus zonas y las redes de carreteras
+ * que las unen. Solo salen países que de verdad se pueden descargar. Todo se maneja como una descarga por
+ * país, región, zona, municipio o corredor, aunque por dentro sean varios ficheros.
+ */
+import { getJson } from '../api/http.ts';
+import { getPointer, LIVE_BASE, type PackInfo } from '../atlas/live.ts';
+import { decodePolyline, pointInPolygon, type BBox, type LngLat } from '../util/geo.ts';
+import type { CatalogEntry, CatalogGroup } from './catalog.ts';
+import { kvGet, kvSet } from './db.ts';
+import type { RegionManifest } from './regions.ts';
+
+export const WORLD_BASE = 'https://github.com/TsCesar/Atajo/releases/download/mapas/';
+type FileRow = [number, number, string];
+export interface WorldZone { id: string; n: string; r?: string; b: BBox; p?: string[]; v: string; f: string; files: Record<string, FileRow>; raw?: number; c: Record<string, number> }
+export interface WorldCountry { cc: string; n: string; k: string; v: string; t: number; z: number; b: BBox; f: string; red?: boolean; camion?: { f: string; v: string; size: number; sha256: string; n: number } }
+export interface WorldNet { id: string; n: string; b: BBox; v: string; f: string; base: string; files: Record<string, FileRow>; ccs: string[] }
+export interface World { v: 2; generado: string; paises: WorldCountry[]; redes: WorldNet[] }
+export interface CountryDetail { v: 2; cc: string; n: string; k: string; datos: string; t: number; b: BBox; base: string; zonas: WorldZone[]; red?: WorldZone }
+
+const okId = (s: unknown) => typeof s === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(s);
+const okFiles = (f: any) => f && typeof f === 'object' && Object.entries(f).every(([n, r]: [string, any]) => /^[a-z0-9][a-z0-9._-]{0,63}$/.test(n) && Array.isArray(r) && r[0] >= 0 && r[1] > 0 && /^[0-9a-f]{64}$/i.test(r[2]));
+const okBox = (b: any) => Array.isArray(b) && b.length === 4 && b.every(Number.isFinite);
+export const validWorld = (j: any): j is World => j?.v === 2 && Array.isArray(j.paises) && j.paises.every((p: any) => /^[A-Z]{2}$/.test(p.cc) && typeof p.n === 'string' && typeof p.f === 'string' && okBox(p.b));
+export const validDetail = (j: any): j is CountryDetail => j?.v === 2 && typeof j.base === 'string' && j.base.startsWith('https://') && Array.isArray(j.zonas) && j.zonas.length > 0 && j.zonas.every((z: any) => okId(z.id) && okBox(z.b) && okFiles(z.files));
+
+let mem: { t: number; w: World } | null = null;
+/** Catálogo: al momento lo guardado y, si es viejo, el nuevo. */
+export async function loadWorld(force = false): Promise<{ world: World | null; cached: boolean }> {
+  if (mem && !force && Date.now() - mem.t < 3600e3) return { world: mem.w, cached: false };
+  try {
+    const w = await getJson(`${WORLD_BASE}mapas.json`, { timeout: 12000 });
+    if (!validWorld(w)) throw new Error('catálogo');
+    mem = { t: Date.now(), w };
+    void kvSet('mundo', w);
+    return { world: w, cached: false };
+  } catch {
+    const o = await kvGet<World>('mundo');
+    return { world: o && validWorld(o.v) ? o.v : null, cached: true };
+  }
+}
+/** Zonas de un país. La ficha lleva la fecha en el nombre: si no cambia, no se vuelve a pedir. */
+export async function loadCountry(p: WorldCountry): Promise<CountryDetail | null> {
+  const key = `mundo:${p.f}`, o = await kvGet<CountryDetail>(key);
+  if (o && validDetail(o.v)) return o.v;
+  const j = await getJson(WORLD_BASE + p.f, { timeout: 20000 }).catch(() => null);
+  if (!validDetail(j)) return null;
+  void kvSet(key, j);
+  return j;
+}
+
+/** Contorno aproximado (1 km) de una zona. */
+const cache = new Map<string, LngLat[][]>();
+const ringsOf = (z: { p?: string[] }) => { const k = z.p![0]; let r = cache.get(k); if (!r) { r = z.p!.map((s) => decodePolyline(s, 2)); if (cache.size > 400) cache.clear(); cache.set(k, r); } return r; };
+export function zoneHas(z: { p?: string[]; b: BBox }, at: LngLat): boolean {
+  if (at[0] < z.b[0] || at[0] > z.b[2] || at[1] < z.b[1] || at[1] > z.b[3]) return false;
+  return !z.p?.length || pointInPolygon(at, ringsOf(z));
+}
+/** Metros hasta la zona (0 si está dentro). Las vecinas comparten un margen de unos 3 km. */
+export function zoneGap(z: { p?: string[]; b: BBox }, at: LngLat): number {
+  if (zoneHas(z, at)) return 0;
+  const k = Math.cos((at[1] * Math.PI) / 180) * 111320, box: LngLat[] = [[z.b[0], z.b[1]], [z.b[2], z.b[1]], [z.b[2], z.b[3]], [z.b[0], z.b[3]], [z.b[0], z.b[1]]];
+  let best = Infinity;
+  for (const r of z.p?.length ? ringsOf(z) : [box]) for (let i = 1; i < r.length; i++) {
+    const ax = (r[i - 1][0] - at[0]) * k, ay = (r[i - 1][1] - at[1]) * 111320, vx = (r[i][0] - r[i - 1][0]) * k, vy = (r[i][1] - r[i - 1][1]) * 111320, l = vx * vx + vy * vy, t = l ? Math.max(0, Math.min(1, -(ax * vx + ay * vy) / l)) : 0;
+    best = Math.min(best, Math.hypot(ax + t * vx, ay + t * vy));
+  }
+  return best;
+}
+
+// --- de la ficha a lo que entiende el gestor de descargas ----------------------------------------------------------------
+
+/** `only`: solo esos ficheros (rutas y búsqueda, cuando el mapa es el de un municipio). */
+function entry(z: WorldZone, d: Pick<CountryDetail, 'cc' | 'base' | 'n'>, kind: string, only?: RegExp): CatalogEntry {
+  const files = Object.fromEntries(Object.entries(z.files).filter(([n]) => !only || only.test(n)).map(([n, [off, size, sha256]]) => [n, { size, sha256, off, url: d.base + z.f }]));
+  const manifest: RegionManifest = { format: 1, id: z.id, name: z.n, kind, version: z.v, bbox: z.b, modes: ['car', 'moto', 'bike', 'foot', 'truck'], counts: z.c, files, attribution: '© colaboradores de OpenStreetMap (ODbL)', cc: d.cc, ...(z.r ? { region: z.r } : {}), ...(z.p ? { outline: z.p } : {}) };
+  return { id: z.id, name: z.n, kind, version: z.v, bbox: z.b, base: d.base, files, manifest };
+}
+/** Lugares de un país para usar sin conexión; se actualizan aparte de los mapas. */
+export function placesEntry(cc: string, name: string, p: PackInfo, b: BBox): CatalogEntry {
+  const files = { 'lugares.atl': { size: p.size, sha256: p.sha256, url: LIVE_BASE + p.f } }, id = `lugares-${cc.toLowerCase()}`;
+  return { id, name: `Lugares de ${name}`, kind: 'lugares', version: p.v, bbox: b, base: LIVE_BASE, files, manifest: { format: 1, id, name: `Lugares de ${name}`, kind: 'lugares', version: p.v, bbox: b, modes: [], counts: { places: p.n }, files, attribution: '© colaboradores de OpenStreetMap (ODbL), Overture Maps Foundation y registros oficiales', cc } };
+}
+export interface Offer { group: CatalogGroup; entries: CatalogEntry[] }
+/**
+ * Una descarga: el país entero (sin `zones`) o unas zonas suyas, con las carreteras principales y, si se
+ * quiere, los lugares del país.
+ */
+export async function offer(d: CountryDetail, zones?: WorldZone[], o: { places?: boolean; name?: string; id?: string; routing?: boolean } = {}): Promise<Offer> {
+  const zs = zones ?? d.zonas, entries = zs.map((z) => entry(z, d, 'zona', o.routing ? /routing|search/ : undefined));
+  if (d.red && d.zonas.length > 1) entries.push(entry(d.red, d, 'red'));
+  if (o.places !== false) { const p = (await getPointer())?.paises[d.cc]; if (p) entries.push(placesEntry(d.cc, d.n, p, d.b)); }
+  const box = zs.reduce<BBox>((b, z) => [Math.min(b[0], z.b[0]), Math.min(b[1], z.b[1]), Math.max(b[2], z.b[2]), Math.max(b[3], z.b[3])], [180, 90, -180, -90]);
+  const name = o.name ?? (zones ? (zones.length === 1 ? zones[0].n : `${zones.length} zonas de ${d.n}`) : d.n);
+  return { group: { id: o.id ?? (zones ? `zonas-${d.cc.toLowerCase()}-${zones.map((z) => z.id).join('').length}-${zones.length === 1 ? zones[0].id : zones.length}` : `pais-${d.cc.toLowerCase()}`), name, kind: zones ? 'zona' : 'pais', bbox: box, members: entries.map((e) => e.id) }, entries };
+}
+/** Red de carreteras que une países. */
+export const netEntry = (n: WorldNet): CatalogEntry => entry({ id: n.id, n: n.n, b: n.b, v: n.v, f: n.f, files: n.files, c: {} }, { cc: '', base: n.base, n: n.n }, 'red');
+
+/** Regiones de un país (agrupan zonas): comunidades de España, estados alemanes partidos en dos… */
+export function regionsOf(d: CountryDetail): { name: string; zones: WorldZone[]; bytes: number }[] {
+  const m = new Map<string, WorldZone[]>();
+  for (const z of d.zonas) (m.get(z.r || z.n) ?? m.set(z.r || z.n, []).get(z.r || z.n)!).push(z);
+  return [...m].map(([name, zones]) => ({ name, zones, bytes: zones.reduce((s, z) => s + sizeOf(z), 0) })).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+}
+export const sizeOf = (z: WorldZone) => Object.values(z.files).reduce((s, f) => s + f[1], 0);
+/** País publicado y zona de un punto. */
+export async function zoneAt(at: LngLat): Promise<{ country: WorldCountry; detail: CountryDetail; zone: WorldZone } | null> {
+  const { world } = await loadWorld();
+  for (const c of (world?.paises ?? []).filter((p) => at[0] >= p.b[0] && at[0] <= p.b[2] && at[1] >= p.b[1] && at[1] <= p.b[3]).sort((a, b) => (a.b[2] - a.b[0]) * (a.b[3] - a.b[1]) - (b.b[2] - b.b[0]) * (b.b[3] - b.b[1]))) {
+    const d = await loadCountry(c), z = d?.zonas.filter((x) => zoneHas(x, at)).sort((a, b) => (a.b[2] - a.b[0]) - (b.b[2] - b.b[0]))[0];
+    if (d && z) return { country: c, detail: d, zone: z };
+  }
+  return null;
+}
+/** Zonas por las que pasa una línea (corredor de una ruta), de cualquier país publicado. */
+export async function zonesAlong(coords: LngLat[]): Promise<{ detail: CountryDetail; zone: WorldZone }[]> {
+  const out = new Map<string, { detail: CountryDetail; zone: WorldZone }>();
+  let last: { detail: CountryDetail; zone: WorldZone } | null = null;
+  for (let i = 0; i < coords.length; i += Math.max(1, Math.floor(coords.length / 400))) {
+    if (last && zoneHas(last.zone, coords[i])) continue;
+    const z = await zoneAt(coords[i]);
+    if (z) { last = z; out.set(z.zone.id, z); }
+  }
+  return [...out.values()];
+}

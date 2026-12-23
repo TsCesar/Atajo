@@ -97,6 +97,13 @@ export class AtlasFile {
     return parts.flat();
   }
 
+  /** Celdas sin interpretar (otros datos con el mismo contenedor, como las restricciones de camión). */
+  async raw(layer: string, ids: number[], signal?: AbortSignal): Promise<any[]> {
+    const { dir, base } = await this.head(signal), l = (dir.layers as Record<string, AtlasDir['layers'][Layer]>)[layer];
+    if (!l) return [];
+    const st = this.offsets(layer, l.off, l.len);
+    return Promise.all(this.many(ids.map((i) => ({ off: base + st[i], len: l.len[i] })), signal).map((b) => b.then(json)));
+  }
   private many(parts: { off: number; len: number }[], signal?: AbortSignal): Promise<Uint8Array>[] {
     if (this.src.many) return this.src.many(parts, signal);
     const out: Promise<Uint8Array>[] = [];

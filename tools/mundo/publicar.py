@@ -48,15 +48,16 @@ def main():
             j['base'] = f'https://github.com/{repo}/releases/download/{tag}/'
             v = f"zonas-{j['cc'].lower()}-{j['datos'].replace('-', '')[2:]}.json"
             json.dump(j, open(f'{d}/{v}', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-            upload(CAT, [f'{d}/{v}'] + glob.glob(f'{d}/red-*.osm.pbf'))
+            upload(CAT, [f'{d}/{v}'] + glob.glob(f'{d}/red-*.osm.pbf') + glob.glob(f'{d}/camion-*.atl'))
+            cam = [json.load(open(x, encoding='utf-8')) for x in glob.glob(f'{d}/camion-*.json')]
             os.makedirs(f'{d}/ficha', exist_ok=True)
-            json.dump({'cc': j['cc'], 'n': j['n'], 'k': j['k'], 'v': j['datos'], 't': j['t'], 'z': len(j['zonas']), 'b': j['b'], 'f': v, **({'red': True} if j.get('red') else {})}, open(f"{d}/ficha/mapa-{j['cc'].lower()}.json", 'w', encoding='utf-8'), ensure_ascii=False)
+            json.dump({'cc': j['cc'], 'n': j['n'], 'k': j['k'], 'v': j['datos'], 't': j['t'], 'z': len(j['zonas']), 'b': j['b'], 'f': v, **({'red': True} if j.get('red') else {}), **({'camion': cam[0]} if cam else {})}, open(f"{d}/ficha/mapa-{j['cc'].lower()}.json", 'w', encoding='utf-8'), ensure_ascii=False)
             print('publicado', j['cc'], len(j['zonas']), 'zonas')
         return
     r = gh('release', 'download', CAT, '-p', 'mapas.json', '-O', '-', check=False)
     c = json.loads(r.stdout) if r.returncode == 0 and r.stdout else {'v': 2, 'paises': [], 'redes': []}
     old = {p['cc']: p for p in c['paises']}
-    for f in glob.glob(f'{d}/**/mapa-*.json', recursive=True):
+    for f in glob.glob(f'{d}/**/mapa-??.json', recursive=True):
         p = json.load(open(f, encoding='utf-8'))
         old[p['cc']] = p
     for f in glob.glob(f'{d}/**/red-continente-*.json', recursive=True):

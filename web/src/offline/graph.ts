@@ -3,9 +3,11 @@
  * Todo va en arrays tipados que apuntan al mismo búfer: cargar una provincia no crea millones de objetos.
  */
 import type { Mode } from '../types.ts';
+import type { Rule } from '../truck/rules.ts';
 
 export const CAR = 1, MOTO = 2, BIKE = 4, FOOT = 8;
-export const MODE_BIT: Record<Mode, number> = { car: CAR, moto: MOTO, bike: BIKE, foot: FOOT };
+/** El camión usa los accesos y los giros del coche, y además sus propias restricciones (`truck`). */
+export const MODE_BIT: Record<Mode, number> = { car: CAR, moto: MOTO, bike: BIKE, foot: FOOT, truck: CAR };
 export const ACC_FWD = 0x80;
 
 // Banderas de la vía y del nodo (mismo orden que en el generador)
@@ -63,6 +65,8 @@ export interface Graph {
   cellStart: Uint32Array;
   cellEdges: Uint32Array;
   strings: string[];
+  /** restricciones de vehículos pesados: regla de cada vía (0: ninguna), de cada nodo con gálibo y la tabla */
+  truck: { way: Uint32Array; node: Map<number, number>; rules: Rule[] } | null;
 }
 
 export class GraphError extends Error {}
@@ -110,6 +114,13 @@ export function parseGraph(buf: ArrayBuffer): Graph {
     i += 6 + nf + nt;
   }
   const [x0, y0, cell, w, h] = head.grid;
+  // Los mapas anteriores a la 2.0.0-RC3 no la llevan: sirven para todo menos para camiones
+  let truck: Graph['truck'] = null;
+  if (names.includes('truck_rules')) {
+    const [ro, rl] = sec('truck_rules'), tn = u32('truck_node'), node = new Map<number, number>();
+    for (let i = 0; i + 1 < tn.length; i += 2) node.set(tn[i], tn[i + 1]);
+    truck = { way: u32('truck_way'), node, rules: JSON.parse(new TextDecoder().decode(new Uint8Array(buf, ro, rl))) };
+  }
   return {
     nodes: head.nodes, edges: head.edges, ways: head.ways, classes: head.classes,
     nodeLon: i32('node_lon'), nodeLat: i32('node_lat'), nodeFlags: u8('node_flags'), firstOut: u32('first_out'),
@@ -119,7 +130,7 @@ export function parseGraph(buf: ArrayBuffer): Graph {
     wayLanesF: u32('way_lanes_f'), wayLanesB: u32('way_lanes_b'), wayCls: u8('way_cls'), wayMaxF: u8('way_max_f'), wayMaxB: u8('way_max_b'),
     wayFlags: u16('way_flags'), wayFerryMin: u16('way_ferry_min'), junction,
     banFrom: u32('ban_from'), banTo: u32('ban_to'), banModes: u8('ban_modes'), complex, complexFrom,
-    grid: { x0, y0, cell, w, h }, cellStart: u32('cell_start'), cellEdges: u32('cell_edges'), strings,
+    grid: { x0, y0, cell, w, h }, cellStart: u32('cell_start'), cellEdges: u32('cell_edges'), strings, truck,
   };
 }
 

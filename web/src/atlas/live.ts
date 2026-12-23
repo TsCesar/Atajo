@@ -30,7 +30,7 @@ async function askPointer(signal_?: AbortSignal): Promise<Pointer | null> {
   pointer.value = p;
   pointerState.value = { t: Date.now(), ok: true };
   void kvSet('lugares:puntero', p);
-  void prune((k) => { const f = k.split(':')[0]; return Object.values(p.paises).some((x) => x.f === f || x.antes?.f === f); });
+  void prune((k) => { const f = k.split(':')[0]; return !f.startsWith('lugares-') || Object.values(p.paises).some((x) => x.f === f || x.antes?.f === f); });
   return p;
 }
 /** El puntero: lo guardado al momento y, si es viejo, se renueva por detrás sin hacer esperar. */
@@ -50,21 +50,22 @@ export async function getPointer(force = false): Promise<Pointer | null> {
 
 const signed = new Map<string, { u: string; until: number }>();
 /** GitHub redirige a una dirección firmada que caduca: se guarda para no repetir el salto en cada trozo. */
-async function finalUrl(f: string, signal_?: AbortSignal): Promise<string> {
+async function finalUrl(f: string, base: string, signal_?: AbortSignal): Promise<string> {
   const s = signed.get(f);
   if (s && s.until > Date.now()) return s.u;
-  if (!host) return LIVE_BASE + f;
-  const t = await (await request(LIVE_BASE + f, { timeout: 10000, signal: signal_, headers: { 'X-Atajo-Final-Url': '1', Range: 'bytes=0-11', 'Accept-Encoding': 'identity' } })).text();
+  if (!host) return base + f;
+  const t = await (await request(base + f, { timeout: 10000, signal: signal_, headers: { 'X-Atajo-Final-Url': '1', Range: 'bytes=0-11', 'Accept-Encoding': 'identity' } })).text();
   const u = t.split('\n')[0];
   if (!/^https:\/\//.test(u)) throw new HttpError('http', 502);
   const se = /[?&]se=([^&]+)/.exec(u), end = se ? Date.parse(decodeURIComponent(se[1])) : 0;
   signed.set(f, { u, until: Math.min(end ? end - 120e3 : Infinity, Date.now() + 40 * 60e3) });
   return u;
 }
-async function range(f: string, off: number, len: number, signal_?: AbortSignal): Promise<Uint8Array> {
+/** Un tramo de un fichero publicado en una Release. */
+export async function range(f: string, off: number, len: number, signal_?: AbortSignal, base = LIVE_BASE): Promise<Uint8Array> {
   for (let t = 0; ; t++) {
     try {
-      const u = await finalUrl(f, signal_);
+      const u = await finalUrl(f, base, signal_);
       const r = await request(u, { timeout: 8000 + len / 60, signal: signal_, headers: { Range: `bytes=${off}-${off + len - 1}`, 'Accept-Encoding': 'identity' } });
       const b = new Uint8Array(await r.arrayBuffer());
       if (b.length < len) { if (off === 0) return b; throw new HttpError('http', 416); }
@@ -77,13 +78,13 @@ async function range(f: string, off: number, len: number, signal_?: AbortSignal)
   }
 }
 /** Fichero publicado: lo leído se guarda por trozos y no se vuelve a pedir mientras no cambie la versión. */
-export function remoteSource(f: string): ByteSource {
+export function remoteSource(f: string, base = LIVE_BASE): ByteSource {
   const key = (off: number, len: number) => `${f}:${off}:${len}`;
   return {
     async read(off, len, signal_) {
       const [b] = await getMany([key(off, len)]);
       if (b) return b;
-      const x = await range(f, off, len, signal_);
+      const x = await range(f, off, len, signal_, base);
       void putMany([[key(off, len), x]]);
       return x;
     },
@@ -93,7 +94,7 @@ export function remoteSource(f: string): ByteSource {
         const need = parts.map((_, i) => i).filter((i) => !s[i]);
         const out = new Map<number, Promise<Uint8Array>>();
         for (const g of merge(need.map((i) => parts[i]))) {
-          const buf = range(f, g.off, g.len, signal_);
+          const buf = range(f, g.off, g.len, signal_, base);
           const mine = g.items.map((k) => need[k]);
           for (const i of mine) out.set(i, buf.then((b) => b.slice(parts[i].off - g.off, parts[i].off - g.off + parts[i].len)));
           buf.then((b) => putMany(mine.map((i) => [key(parts[i].off, parts[i].len), b.slice(parts[i].off - g.off, parts[i].off - g.off + parts[i].len)]))).catch(() => {});

@@ -12,7 +12,9 @@ import { settings } from './settings.ts';
 import { limit } from './features.ts';
 import { installed, refreshRegions } from '../offline/regions.ts';
 import { MAX_BYTES, type BBox, type CatalogEntry, type CatalogGroup } from '../offline/catalog.ts';
-import { fetchTiles, saveRegion } from '../offline/tiles.ts';
+import { fetchTiles, pinTile, saveRegion } from '../offline/tiles.ts';
+import { planBytes, planTiles, readTiles, zoneMap } from '../offline/parts.ts';
+import type { CountryDetail, WorldZone } from '../offline/world.ts';
 
 export type JobState = 'queued' | 'downloading' | 'paused' | 'waiting' | 'verifying' | 'done' | 'error' | 'cancelled';
 export interface PkgJob { id: string; name: string; state: JobState; done: number; total: number; speed: number; eta: number; error: string; wifiOnly: boolean }
@@ -51,7 +53,7 @@ export function startPackage(e: CatalogEntry): string | null {
     const c = canAddRegion();
     if (!c.ok) return c.why!;
   }
-  const files = Object.entries(e.files).map(([name, f]) => ({ url: e.base + name, name, size: f.size, sha256: f.sha256 }));
+  const files = Object.entries(e.files).map(([name, f]) => ({ url: f.url ?? e.base + name, name, size: f.size, sha256: f.sha256, ...(f.off !== undefined ? { off: f.off } : {}) }));
   host.download(JSON.stringify({ id: e.id, name: e.name, manifest: { ...e.manifest, files: e.files }, files, wifiOnly: settings.value.offlineWifiOnly }));
   readJobs();
   return null;
@@ -170,6 +172,8 @@ export interface TileJob {
   speed: number;
   eta: number;
   error?: string;
+  /** trozo de mapas publicados: de qué zonas salen las teselas (sin esto, del servidor de teselas) */
+  from?: { base: string; zone: WorldZone }[];
 }
 export const tileJob = signal<TileJob | null>(null);
 let ctl: AbortController | null = null;
@@ -184,6 +188,7 @@ export async function startTiles(job: Omit<TileJob, 'state' | 'done' | 'total' |
     return;
   }
   tileJob.value = j;
+  if (job.from?.length) return partJob(j, c);
   let mark = Date.now(), markBytes = 0, speed = 0;
   const res = await fetchTiles(job.list, 1, (done, bytes, fresh) => {
     const now = Date.now();
@@ -213,6 +218,46 @@ export async function startTiles(job: Omit<TileJob, 'state' | 'done' | 'total' |
   }
   if (job.box) await saveRegion({ id: job.key, name: job.parts > 1 ? `${job.name} (parte ${job.part} de ${job.parts})` : job.name, box: job.box, tiles: job.list.length, bytes: res.bytes, t: Date.now() });
   tileJob.value = { ...cur, state: 'done', done: job.list.length, speed: 0, eta: 0 };
+}
+
+/** Municipio, zona visible o corredor de una ruta, leídos de los mapas publicados: sin tope de teselas ni partes. */
+async function partJob(j: TileJob, c: AbortController) {
+  const done0 = { n: 0, bytes: 0 };
+  let total = 0, failed = 0, mark = Date.now(), markBytes = 0, speed = 0;
+  try {
+    const plans: { z: NonNullable<ReturnType<typeof zoneMap>>; plan: Awaited<ReturnType<typeof planTiles>> }[] = [], seen = new Set<string>();
+    for (const f of j.from!) {
+      const z = zoneMap({ base: f.base } as CountryDetail, f.zone);
+      if (!z) continue;
+      const plan = (await planTiles(z, j.list.filter((k) => !seen.has(k)), c.signal)).filter((t) => !seen.has(t.key));
+      plan.forEach((t) => seen.add(t.key));
+      plans.push({ z, plan });
+      total += planBytes(plan);
+    }
+    if (c.signal.aborted) throw new Error('parada');
+    const count = plans.reduce((s, p) => s + p.plan.length, 0);
+    tileJob.value = { ...j, total: total || 1, bytes: 0 };
+    for (const p of plans) {
+      const base = done0.bytes;
+      const r = await readTiles(p.z, p.plan, pinTile, (_n, b) => {
+        done0.bytes = base + b;
+        const now = Date.now();
+        if (now - mark > 600) { const inst = ((done0.bytes - markBytes) * 1000) / (now - mark); speed = speed ? speed * 0.7 + inst * 0.3 : inst; mark = now; markBytes = done0.bytes; }
+        if (ctl === c) tileJob.value = { ...j, total: total || 1, done: done0.bytes, bytes: done0.bytes, speed, eta: speed > 100 ? Math.round((total - done0.bytes) / speed) : -1 };
+      }, c.signal);
+      failed += r.failed;
+      if (c.signal.aborted) throw new Error('parada');
+    }
+    if (ctl !== c) return;
+    if (failed) { tileJob.value = { ...tileJob.value!, state: 'error', speed: 0, error: 'Falta una parte del mapa. Vuelve a intentarlo con buena conexión.' }; return; }
+    const box = j.box ?? ([180, 90, -180, -90] as BBox);
+    await saveRegion({ id: j.key, name: j.name, box, tiles: count, bytes: total, t: Date.now(), ver: j.from![0].zone.v }, plans.flatMap((p) => p.plan.map((t) => t.key)));
+    tileJob.value = { ...j, state: 'done', total, done: total, bytes: total, speed: 0, eta: 0 };
+  } catch {
+    if (ctl !== c) return;
+    const cur = tileJob.value ?? j;
+    tileJob.value = c.signal.aborted ? { ...cur, state: cur.state === 'waiting' ? 'waiting' : 'paused', speed: 0 } : { ...cur, state: 'error', speed: 0, error: 'No se ha podido descargar. Comprueba la conexión y vuelve a intentarlo.' };
+  }
 }
 
 export function pauseTiles() {

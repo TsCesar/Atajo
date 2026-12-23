@@ -26,6 +26,7 @@ def main():
     ap.add_argument('out'); ap.add_argument('paises')
     ap.add_argument('--release', default=''); ap.add_argument('--anterior', action='store_true')
     ap.add_argument('--places', default='', help='parquet local (pruebas)'); ap.add_argument('--areas', default='')
+    ap.add_argument('--bbox', default='', help='oeste,sur,este,norte: solo se leen los trozos de S3 de esa zona')
     ap.add_argument('--solo-contornos', action='store_true', help='solo municipios y regiones')
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -49,6 +50,10 @@ def main():
       left(list_max(list_transform(list_filter(sources, s -> coalesce(s.property, '') = ''), s -> s.update_time)),7) AS d,
       CASE WHEN {st} IS NULL OR {st} = 'open' THEN NULL ELSE coalesce(list_filter(sources, s -> s.property = '/properties/operating_status')[1].dataset, sources[1].dataset) END AS sd
       FROM read_parquet('{P}', hive_partitioning=1) WHERE names.primary IS NOT NULL"""
+    box = [float(x) for x in a.bbox.split(',')] if a.bbox else None
+    if box:
+        near = f" AND bbox.xmin BETWEEN {box[0] - .2} AND {box[2] + .2} AND bbox.ymin BETWEEN {box[1] - .2} AND {box[3] + .2}"
+        sel += near
     if not cc:
         cc = [r[0] for r in con.execute(f"SELECT DISTINCT addresses[1].country FROM read_parquet('{P}', hive_partitioning=1)").fetchall() if r[0] and re.fullmatch('[A-Z]{2}', r[0])]
     if a.solo_contornos:
@@ -68,6 +73,8 @@ def main():
     q = f"""SELECT country AS cc, subtype AS k, division_id AS id, coalesce(names.common['es'][1], names.primary) AS n, names.primary AS n0, region AS r,
       ST_AsGeoJSON(ST_SimplifyPreserveTopology(geometry, 0.0006)) AS g FROM read_parquet('{A}', hive_partitioning=1)
       WHERE subtype IN ('localadmin','locality','county','region') AND class='land'"""
+    if box:
+        q += f" AND bbox.xmin <= {box[2] + .2} AND bbox.xmax >= {box[0] - .2} AND bbox.ymin <= {box[3] + .2} AND bbox.ymax >= {box[1] - .2}"
     try:
         con.execute(f"CREATE TEMP TABLE m AS {q} AND country IN ({','.join(repr(c) for c in cc)})")
         for c in cc:

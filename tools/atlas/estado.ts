@@ -96,5 +96,7 @@ const FIELDS = ['id', 'name', 'at', 'cat', 'q', 'state', 'date', 'src', 'addr', 
 export function clean(p: Work): AtlasPlace {
   const o: any = {};
   for (const k of FIELDS) if (p[k] !== undefined && p[k] !== null && (p[k] as unknown) !== '') o[k] = p[k];
+  o.name ??= '';
+  o.cat ??= '';
   return o;
 }

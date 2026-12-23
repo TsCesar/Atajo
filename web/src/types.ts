@@ -1,6 +1,8 @@
 import type { Line, LngLat } from './util/geo.ts';
 
-export type Mode = 'car' | 'moto' | 'bike' | 'foot';
+export type Mode = 'car' | 'moto' | 'bike' | 'foot' | 'truck';
+/** Los que circulan por carretera como un coche: comparten accesos y giros. */
+export const motorized = (m: Mode) => m === 'car' || m === 'moto' || m === 'truck';
 
 /** Posición recibida del GPS. */
 export interface Fix {
@@ -144,6 +146,9 @@ export interface Route {
   tag?: string;
   /** cortes de carretera que esta ruta esquiva */
   avoids?: string;
+  /** rutas de camión: qué se ha comprobado y qué hay que vigilar (truck/check.ts) */
+  truck?: import('./truck/check.ts').TruckReport;
+  truckRaw?: { at: LngLat; issues: import('./truck/rules.ts').Issue[]; road: string; way: number }[];
 }
 
 export type HazardKind =

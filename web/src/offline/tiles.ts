@@ -138,7 +138,13 @@ export interface Region {
   tiles: number;
   bytes: number;
   t: number;
+  /** la lista de teselas va aparte (corredores y trozos de zonas publicadas) */
+  keys?: boolean;
+  /** versión de los datos si sale de un mapa publicado */
+  ver?: string;
 }
+/** Guarda una tesela protegida de la limpieza. */
+export const pinTile = (k: string, b: ArrayBuffer) => tx('tiles', 'readwrite', (s) => s.put({ k, b, t: Date.now(), p: 1 } satisfies TileRow)).then(() => {});
 
 const tx1 = (lng: number, z: number) => Math.floor(((lng + 180) / 360) * 2 ** z);
 const ty1 = (lat: number, z: number) => {
@@ -199,16 +205,19 @@ export async function fetchTiles(list: string[], pin: 0 | 1, onProgress?: (done:
 
 export const regions = async () => (await kvGet<Region[]>('regions'))?.v ?? [];
 
-export async function saveRegion(r: Region) {
-  await kvSet('regions', [...(await regions()).filter((x) => x.id !== r.id), r]);
+export async function saveRegion(r: Region, keys?: string[]) {
+  if (keys) await kvSet(`zona:${r.id}`, keys);
+  await kvSet('regions', [...(await regions()).filter((x) => x.id !== r.id), { ...r, ...(keys ? { keys: true } : {}) }]);
 }
+const keysOf = async (r: Region) => (r.keys ? (await kvGet<string[]>(`zona:${r.id}`))?.v ?? [] : tilesIn(r.box));
 
 export async function deleteRegion(id: string) {
   const all = await regions(), gone = all.find((r) => r.id === id), rest = all.filter((r) => r.id !== id);
   await kvSet('regions', rest);
   if (!gone) return;
-  const keep = new Set(rest.flatMap((r) => tilesIn(r.box)));
-  const drop = tilesIn(gone.box).filter((k) => !keep.has(k));
+  const keep = new Set((await Promise.all(rest.map(keysOf))).flat());
+  const drop = (await keysOf(gone)).filter((k) => !keep.has(k));
+  if (gone.keys) await tx('kv', 'readwrite', (s) => s.delete(`zona:${id}`)).catch(() => {});
   await tx('tiles', 'readwrite', (s) => {
     for (const k of drop) s.delete(k);
   });

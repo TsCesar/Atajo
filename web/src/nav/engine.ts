@@ -53,8 +53,8 @@ export interface NavOptions {
   onStop?: (index: number) => void;
 }
 
-const MAX_OFF: Record<Mode, number> = { car: 38, moto: 38, bike: 32, foot: 35 };
-const ARRIVE: Record<Mode, number> = { car: 28, moto: 28, bike: 18, foot: 14 };
+const MAX_OFF: Record<Mode, number> = { car: 38, moto: 38, bike: 32, foot: 35, truck: 40 };
+const ARRIVE: Record<Mode, number> = { car: 28, moto: 28, bike: 18, foot: 14, truck: 35 };
 
 /**
  * Motor de navegación. Recibe posiciones y devuelve el estado; no toca el mapa ni el altavoz.

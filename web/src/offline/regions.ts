@@ -13,14 +13,16 @@ import { host, on } from '../native/bridge.ts';
 import type { Place } from '../types.ts';
 import { parseGraph, type Graph } from './graph.ts';
 import { parseIndex, poisNear, reverseOffline, searchOffline, type OfflineIndex } from './geocoder.ts';
-import { OfflineRouteError, routeOffline, snap } from './router.ts';
+import { costsTo, joinsNear, OfflineRouteError, routeBetween, routeOffline } from './router.ts';
 import { provinceAt } from '../api/spain.ts';
 import { provinceSlug } from './espana.ts';
 import { closeMaps } from './pmtiles.ts';
+import { zoneAt, zoneGap, zoneHas } from './world.ts';
+import { setLocalPacks } from '../atlas/live.ts';
 
 type P = [number, number];
 
-export interface RegionFile { size: number; raw?: number; sha256: string }
+export interface RegionFile { size: number; raw?: number; sha256: string; url?: string; off?: number }
 export interface RegionManifest {
   format: number;
   id: string;
@@ -33,6 +35,10 @@ export interface RegionManifest {
   counts: Record<string, number>;
   files: Record<string, RegionFile>;
   attribution: string;
+  /** país, región a la que pertenece y contorno aproximado (mapas mundiales) */
+  cc?: string;
+  region?: string;
+  outline?: string[];
   /** bytes ocupados en el teléfono */
   disk?: number;
 }
@@ -51,6 +57,8 @@ export async function refreshRegions(): Promise<RegionManifest[]> {
     }
   }
   installed.value = list.filter((r) => r && r.format === 1 && Array.isArray(r.bbox));
+  // Lugares descargados: se usan sin conexión y también en línea, si están al día
+  setLocalPacks(() => installed.value.filter((r) => r.kind === 'lugares' && r.cc && r.files['lugares.atl']).map((r) => ({ cc: r.cc!, ver: r.version ?? '', url: `regiones/${encodeURIComponent(r.id)}/lugares.atl` })));
   return installed.value;
 }
 export const setWebRegions = (l: RegionManifest[]) => {
@@ -62,26 +70,34 @@ const inside = (b: RegionManifest['bbox'], p: P, m = 0.002) => p[0] >= b[0] - m 
 const area = (b: RegionManifest['bbox']) => (b[2] - b[0]) * (b[3] - b[1]);
 
 /** Paquetes con ese fichero (rutas o búsqueda); la red principal solo sirve para unir regiones. */
-const withFile = (f: string) => installed.value.filter((r) => r.files?.[f] && r.kind !== 'red');
+const withFile = (f: string) => installed.value.filter((r) => r.files?.[f] && r.kind !== 'red' && r.kind !== 'lugares');
 
 /**
- * La región que contiene todos los puntos. Primero la provincia real de cada punto (contorno del IGN):
- * los recuadros de provincias vecinas se solapan y el más pequeño no siempre es el bueno. Si no, la
- * región más pequeña cuyo recuadro los contiene.
+ * Zonas descargadas donde cae un punto, de mejor a peor: la que lo tiene dentro de su contorno; la provincia
+ * que le corresponde (paquetes de la RC2, que no llevan contorno); y las que solo lo tienen en el recuadro o en
+ * los 3 km de margen que comparten las zonas vecinas.
  */
+export function regionsAt(p: P, file = 'routing.bin.gz'): { r: RegionManifest; rank: number }[] {
+  const pr = provinceAt(p), slug = pr ? provinceSlug(pr.id) : '';
+  return withFile(file)
+    .filter((r) => inside(r.bbox, p))
+    .map((r) => { const gap = r.outline ? zoneGap({ p: r.outline, b: r.bbox }, p) : -1; return { r, rank: gap === 0 ? 0 : gap > 0 ? (gap < 2500 ? 2 : 9) : slug && r.id === slug ? 1 : 3 }; })
+    .filter((x) => x.rank < 9)
+    .sort((a, b) => a.rank - b.rank || area(a.r.bbox) - area(b.r.bbox));
+}
+/** La región que contiene todos los puntos, o null. */
 export function regionFor(points: P[], file = 'routing.bin.gz'): RegionManifest | null {
-  const list = withFile(file);
-  const ids = points.map((p) => { const pr = provinceAt(p); return pr ? provinceSlug(pr.id) : null; });
-  if (ids[0] && ids.every((x) => x === ids[0])) {
-    const r = list.find((x) => x.id === ids[0]);
-    if (r) return r;
-  }
-  const ok = list.filter((r) => points.every((p) => inside(r.bbox, p)));
-  return ok.sort((a, b) => area(a.bbox) - area(b.bbox))[0] ?? null;
+  const each = points.map((p) => regionsAt(p, file));
+  if (!each.length || each.some((l) => !l.length)) return null;
+  const score = (r: RegionManifest) => each.reduce((s, l) => s + (l.find((x) => x.r.id === r.id)?.rank ?? 99), 0);
+  const best = each[0].map((x) => x.r).filter((r) => each.every((l) => l.some((x) => x.r.id === r.id))).sort((a, b) => score(a) - score(b))[0];
+  // Si algún punto está claramente en otra zona descargada, no vale una que solo lo roza
+  return best && each.every((l) => (l.find((x) => x.r.id === best.id)?.rank ?? 99) <= Math.max(2, l[0].rank)) ? best : null;
 }
 
 const url = (id: string, f: string) => `regiones/${encodeURIComponent(id)}/${f}`;
-/** Grafos cargados: hasta tres (salida, red principal y llegada en una ruta entre regiones). */
+/** Grafos cargados: hasta tres (salida, red principal y llegada); dos en móviles con poca memoria. */
+const KEEP_GRAPHS = typeof navigator !== 'undefined' && ((navigator as { deviceMemory?: number }).deviceMemory ?? 4) <= 2 ? 2 : 3;
 const graphs = new Map<string, Promise<Graph>>();
 let indexCache: { id: string; ix: Promise<OfflineIndex> } | null = null;
 
@@ -101,7 +117,7 @@ export function graphFor(id: string): Promise<Graph> {
   g = fetchBuf(url(id, 'routing.bin')).then(parseGraph);
   graphs.set(id, g);
   g.catch(() => { if (graphs.get(id) === g) graphs.delete(id); });
-  while (graphs.size > 3) graphs.delete(graphs.keys().next().value!);
+  while (graphs.size > KEEP_GRAPHS) graphs.delete(graphs.keys().next().value!);
   return g;
 }
 
@@ -124,41 +140,113 @@ export function unload(id?: string) {
   if (!id || indexCache?.id === id) indexCache = null;
 }
 
+const truckOf = (r: RouteRequest) => (r.mode === 'truck' && r.truck ? { truck: { t: r.truck, when: r.when ?? new Date() } } : {});
+
+/**
+ * Ruta con lo descargado. Dentro de una zona, directa; entre zonas o entre países, por etapas: calles de la zona
+ * de salida, carreteras principales y calles de la de llegada. Con paradas, cada tramo por su cuenta.
+ */
 export async function offlineRoute(r: RouteRequest): Promise<unknown | null> {
-  const pts = [...r.stops] as P[];
-  const reg = regionFor(pts);
-  if (reg && reg.modes.includes(r.mode)) {
+  const pts = [...r.stops] as P[], reg = regionFor(pts), t = truckOf(r);
+  if (reg && (reg.modes.includes(r.mode) || r.mode === 'truck')) {
     const g = await graphFor(reg.id);
-    return routeOffline(g, { stops: pts, mode: r.mode, avoid: r.avoid, brg: r.brg, alternatives: r.alternatives, exclude: r.exclude as P[] | undefined });
+    try {
+      return routeOffline(g, { stops: pts, mode: r.mode, avoid: r.avoid, brg: r.brg, alternatives: r.alternatives, exclude: r.exclude as P[] | undefined, ...t });
+    } catch (e) {
+      // Cerca del borde de la zona puede haber paso solo por la de al lado
+      if (pts.length !== 2 || !(e instanceof OfflineRouteError) || r.mode === 'bike' || r.mode === 'foot') throw e;
+      const x = await legBetween(r, pts[0], pts[1], r.brg ?? null, true).catch(() => null);
+      if (x) return x;
+      throw e;
+    }
   }
-  return crossRoute(r, pts);
+  const known = pts.some((p) => regionsAt(p).length) || installed.value.some((x) => x.kind === 'red');
+  if (!known) return null;
+  const legs: any[] = [];
+  for (let i = 1; i < pts.length; i++) legs.push(await legBetween(r, pts[i - 1], pts[i], i === 1 ? r.brg ?? null : null));
+  return joinLegs(legs);
+}
+
+const nets = (a: P, b: P) => {
+  const has = (x: RegionManifest) => inside(x.bbox, a, 0.05) && inside(x.bbox, b, 0.05);
+  // Primero la del país; si la ruta cambia de país, la internacional que los cubra
+  return installed.value.filter((x) => x.kind === 'red' && x.files?.['routing.bin.gz'] && has(x)).sort((x, y) => area(x.bbox) - area(y.bbox));
+};
+/** Nombre de lo que falta por descargar en un punto, del catálogo guardado. */
+async function missingAt(p: P): Promise<string> {
+  const z = await zoneAt(p).catch(() => null);
+  if (z) return `«${z.zone.n}»${z.zone.n === z.country.n ? '' : ` (${z.country.n})`}`;
+  const pr = provinceAt(p);
+  return pr ? `«${pr.name}»` : 'esa zona';
+}
+
+/** Un tramo entre dos puntos, aunque estén en zonas o países distintos. `force`: por la red aunque compartan zona. */
+async function legBetween(r: RouteRequest, a: P, b: P, brg: number | null, force = false): Promise<any> {
+  const t = truckOf(r), base = { mode: r.mode, avoid: r.avoid, ...t }, one = force ? null : regionFor([a, b]);
+  if (one) return routeOffline(await graphFor(one.id), { ...base, stops: [a, b], brg, exclude: r.exclude as P[] | undefined });
+  if (r.mode === 'bike' || r.mode === 'foot') throw new OfflineRouteError('Sin conexión, las rutas a pie y en bici solo se calculan dentro de una misma zona descargada.');
+  const A = regionsAt(a)[0]?.r, B = regionsAt(b)[0]?.r, net = nets(a, b);
+  const lack = [!A && await missingAt(a), !B && await missingAt(b), !net.length && 'las carreteras principales que unen las dos zonas'].filter(Boolean) as string[];
+  if (lack.length) throw new OfflineRouteError(`Para esta ruta sin conexión falta descargar ${lack.join(' y ')}. Puedes hacerlo en «Mapas sin conexión».`);
+  let why: unknown;
+  for (const n of net.slice(0, 2)) {
+    try {
+      return await crossRoute(r, a, b, A!, B!, n, brg);
+    } catch (e) {
+      why = e;
+      if (!(e instanceof OfflineRouteError)) throw e;
+    }
+  }
+  throw why;
+}
+
+/** Punto de la línea recta donde se sale de la zona. */
+function borderPoint(A: RegionManifest, a: P, b: P): P {
+  const has = (p: P) => (A.outline ? zoneHas({ p: A.outline, b: A.bbox }, p) : inside(A.bbox, p, 0));
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (has([a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m])) lo = m; else hi = m; }
+  return [a[0] + (b[0] - a[0]) * lo, a[1] + (b[1] - a[1]) * lo];
 }
 
 /**
- * Ruta entre dos regiones sin conexión: desde la salida hasta la red principal en su provincia, por la
- * red principal de España y desde ella hasta el destino en la suya. Sigue calles reales y respeta
- * sentidos y giros prohibidos de cada tramo, pero el punto de enlace es el más cercano de la red
- * principal, así que puede no ser la ruta más corta: con conexión se vuelve a calcular.
+ * Zonas distintas: por las carreteras principales (salida → red → llegada) y, si las zonas se tocan, también
+ * directamente por una carretera de la frontera, que está en las dos. Se prueban varios enlaces a cada lado, con
+ * lo que cuesta llegar a cada uno, y se elige la combinación más rápida.
  */
-async function crossRoute(r: RouteRequest, pts: P[]): Promise<unknown | null> {
-  if (pts.length !== 2 || (r.mode !== 'car' && r.mode !== 'moto')) return null;
-  const A = regionFor([pts[0]]), B = regionFor([pts[1]]);
-  const red = installed.value.find((x) => x.kind === 'red' && x.files?.['routing.bin.gz']);
-  if (!A && !B) return null;
-  const falta = [!A && 'la de la salida', !B && 'la del destino', !red && 'la red principal de España'].filter(Boolean) as string[];
-  if (falta.length) throw new OfflineRouteError(`Sin conexión, para esta ruta falta descargar ${falta.join(' y ')} (Mapas sin conexión). Con conexión se calcula normal.`);
-  const [ga, gb, gr] = await Promise.all([graphFor(A!.id), graphFor(B!.id), graphFor(red!.id)]);
-  // Enlace con la red principal: el punto más cercano que también esté en el paquete de la provincia
-  const join = (p: P, reg: RegionManifest) => snap(gr, p, r.mode, 60000).map((s) => s.q).find((q) => inside(reg.bbox, q, 0));
-  const j1 = join(pts[0], A!), j2 = join(pts[1], B!);
-  if (!j1 || !j2) throw new OfflineRouteError('No hay una carretera principal descargada que una la salida con el destino. Con conexión se calcula normal.');
-  const o = { mode: r.mode, avoid: r.avoid } as const;
-  const legs = [
-    routeOffline(ga, { ...o, stops: [pts[0], j1], brg: r.brg }),
-    routeOffline(gr, { ...o, stops: [j1, j2] }),
-    routeOffline(gb, { ...o, stops: [j2, pts[1]] }),
-  ];
-  return joinRoutes(legs);
+async function crossRoute(r: RouteRequest, a: P, b: P, A: RegionManifest, B: RegionManifest, net: RegionManifest, brg: number | null): Promise<any> {
+  const o = { mode: r.mode, avoid: r.avoid, ...truckOf(r) }, ga = await graphFor(A.id), gb = B.id === A.id ? ga : await graphFor(B.id);
+  const inB = (q: P) => (B.outline ? zoneHas({ p: B.outline, b: B.bbox }, q) : inside(B.bbox, q, 0));
+  // 1. Por la frontera
+  let direct: { q: P; w: number } | null = null;
+  if (A.id !== B.id && A.bbox[0] <= B.bbox[2] && B.bbox[0] <= A.bbox[2] && A.bbox[1] <= B.bbox[3] && B.bbox[1] <= A.bbox[3]) {
+    const qs = joinsNear(ga, borderPoint(A, a, b), r.mode, 15000, (q, c) => /^(motorway|trunk|primary|secondary|tertiary)/.test(c) && inB(q), b, 8);
+    if (qs.length) {
+      const x = costsTo(ga, a, qs, { ...o, brg }), y = costsTo(gb, b, qs, o, true);
+      qs.forEach((q, i) => { const w = x[i] + y[i]; if (Number.isFinite(w) && (!direct || w < direct.w)) direct = { q, w }; });
+    }
+  }
+  // 2. Por las carreteras principales
+  const gr = await graphFor(net.id);
+  const near = (p: P, reg: RegionManifest, to: P) => { for (const rad of [12000, 45000]) { const l = joinsNear(gr, p, r.mode, rad, (q) => (reg.outline ? zoneHas({ p: reg.outline, b: reg.bbox }, q) : inside(reg.bbox, q, 0)), to); if (l.length >= 2 || (l.length && rad > 12000)) return l; } return []; };
+  const ja = near(a, A, b), jb = near(b, B, a), ca = costsTo(ga, a, ja, { ...o, brg }), cb = costsTo(gb, b, jb, o, true);
+  const from = ja.map((q, i) => ({ q, pen: ca[i] })).filter((x) => Number.isFinite(x.pen)), to = jb.map((q, i) => ({ q, pen: cb[i] })).filter((x) => Number.isFinite(x.pen));
+  const mid = from.length && to.length ? routeBetween(gr, from, to, o) : null;
+  const best = direct as { q: P; w: number } | null;
+  if (best && (!mid || best.w <= mid.json.routes[0].weight)) return joinRoutes([routeOffline(await graphFor(A.id), { ...o, stops: [a, best.q], brg }), routeOffline(await graphFor(B.id), { ...o, stops: [best.q, b] })]);
+  if (!mid) throw new OfflineRouteError(r.mode === 'truck' ? 'No hay una ruta apta para tu camión con los mapas descargados.' : 'No hay una carretera principal descargada que una la salida con el destino. Con conexión se calcula normal.');
+  const q1 = from[mid.from].q, q2 = to[mid.to].q;
+  return joinRoutes([routeOffline(await graphFor(A.id), { ...o, stops: [a, q1], brg }), mid.json, routeOffline(await graphFor(B.id), { ...o, stops: [q2, b] })]);
+}
+
+/** Une los tramos entre paradas en una ruta con varias etapas, como las que da el servidor. */
+export function joinLegs(parts: any[]): any {
+  if (parts.length === 1) return parts[0];
+  const rs = parts.map((p) => p.routes[0]);
+  return {
+    code: 'Ok',
+    routes: [{ legs: rs.flatMap((x) => x.legs), distance: +rs.reduce((s, x) => s + x.distance, 0).toFixed(1), duration: +rs.reduce((s, x) => s + x.duration, 0).toFixed(1), weight: rs.reduce((s, x) => s + (x.weight ?? 0), 0), weight_name: 'atajo', ...(rs.some((x) => x.truck) ? { truck: rs.flatMap((x) => x.truck ?? []) } : {}) }],
+    waypoints: [parts[0].waypoints[0], ...parts.map((p) => p.waypoints[p.waypoints.length - 1])],
+  };
 }
 
 /** Une varias respuestas de una etapa (formato OSRM) en una sola ruta de una etapa. */
@@ -176,7 +264,7 @@ export function joinRoutes(parts: any[]): any {
   const leg = { steps, annotation: { maxspeed: cat('maxspeed'), duration: cat('duration'), distance: cat('distance') }, distance, duration, weight: duration, summary: '', via_waypoints: [] };
   return {
     code: 'Ok',
-    routes: [{ legs: [leg], distance, duration, weight: duration, weight_name: 'atajo', joined: parts.length }],
+    routes: [{ legs: [leg], distance, duration, weight: duration, weight_name: 'atajo', joined: parts.length, ...(parts.some((p) => p.routes[0].truck) ? { truck: parts.flatMap((p) => p.routes[0].truck ?? []) } : {}) }],
     waypoints: [parts[0].waypoints[0], parts[parts.length - 1].waypoints.at(-1)],
   };
 }

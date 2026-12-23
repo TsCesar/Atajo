@@ -73,7 +73,14 @@ export function tokens(s: string): Tokens {
  * Pliegue fonético para erratas típicas del español: b/v, ll/y, h muda, z/ce/ci, qu/k, g/j ante e/i,
  * consonantes dobles. Solo para comparar, nunca para mostrar.
  */
+const heard = new Map<string, string>();
 export function sound(w: string): string {
+  // Se pide millones de veces con las mismas palabras: se recuerda
+  let s = heard.get(w);
+  if (s === undefined) { s = hear(w); if (heard.size > 60000) heard.clear(); heard.set(w, s); }
+  return s;
+}
+function hear(w: string): string {
   return w
     .replace(/^h/, '')
     .replace(/([^c])h/g, '$1')

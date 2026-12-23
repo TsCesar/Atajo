@@ -21,7 +21,8 @@ export interface CatalogEntry {
   version: string;
   bbox: BBox;
   base: string;
-  files: Record<string, { size: number; sha256: string }>;
+  /** `url` y `off`: el trozo de un fichero mayor (mapas mundiales); sin ellos, `base` + nombre */
+  files: Record<string, { size: number; sha256: string; url?: string; off?: number }>;
   manifest: RegionManifest;
 }
 

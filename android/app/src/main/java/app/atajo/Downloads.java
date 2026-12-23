@@ -46,6 +46,8 @@ final class Downloads {
     static final class Part {
         String url, name, sha256;
         long size;
+        /** Dónde empieza dentro de un fichero mayor; -1 si es un fichero entero. */
+        long off = -1;
     }
 
     static final class Job {
@@ -101,7 +103,8 @@ final class Downloads {
                 p.name = f.getString("name");
                 p.sha256 = f.getString("sha256").toLowerCase(Locale.ROOT);
                 p.size = f.getLong("size");
-                if (!p.url.startsWith("https://") || !Regions.validFile(p.name) || p.size <= 0 || p.size > 8L << 30 || !p.sha256.matches("^[0-9a-f]{64}$"))
+                p.off = f.optLong("off", -1);
+                if (!p.url.startsWith("https://") || !Regions.validFile(p.name) || p.size <= 0 || p.size > 8L << 30 || p.off > 64L << 30 || !p.sha256.matches("^[0-9a-f]{64}$"))
                     throw new IllegalArgumentException("fichero no válido: " + p.name);
                 j.files.add(p);
             }
@@ -177,6 +180,8 @@ final class Downloads {
         for (Part f : j.files) {
             File dst = new File(tmp, f.name);
             if (dst.isFile() && dst.length() == f.size) continue;
+            // Al actualizar, lo que no ha cambiado se copia de lo instalado en vez de volver a bajarlo
+            if (reuse(j, f, dst)) { recount(j); emit(j, true); continue; }
             File part = new File(tmp, f.name + ".part");
             int fails = 0;
             for (;;) {
@@ -259,6 +264,29 @@ final class Downloads {
         if (l != null) l.onRegions();
     }
 
+    /** El fichero instalado es el mismo (misma huella en su ficha y mismo tamaño): se copia. */
+    private boolean reuse(Job j, Part f, File dst) {
+        File dir = new File(Regions.root(ctx), j.id), src = new File(dir, f.name), meta = new File(dir, "region.json");
+        if (!src.isFile() || src.length() != f.size || !meta.isFile()) return false;
+        try {
+            JSONObject o = new JSONObject(new String(Regions.read(meta), "UTF-8")).getJSONObject("files").optJSONObject(f.name);
+            if (o == null || !f.sha256.equalsIgnoreCase(o.optString("sha256"))) return false;
+            InputStream in = new FileInputStream(src);
+            OutputStream out = new FileOutputStream(dst);
+            try {
+                byte[] b = new byte[256 * 1024];
+                for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
+            } finally {
+                out.close();
+                in.close();
+            }
+            return dst.length() == f.size;
+        } catch (Exception e) {
+            dst.delete();
+            return false;
+        }
+    }
+
     /** Descarga lo que falta de un fichero. true: completo; false: se ha parado a propósito. */
     private boolean fetch(Job j, Part f, File part) throws IOException {
         long have = part.isFile() ? part.length() : 0;
@@ -272,12 +300,14 @@ final class Downloads {
         c.setReadTimeout(30000);
         c.setRequestProperty("User-Agent", Http.AGENT);
         c.setRequestProperty("Accept-Encoding", "identity");
-        if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
+        // Las zonas de los mapas mundiales van juntas en un fichero: cada parte es un tramo de él
+        if (f.off >= 0) c.setRequestProperty("Range", "bytes=" + (f.off + have) + "-" + (f.off + f.size - 1));
+        else if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
         try {
             int code = c.getResponseCode();
             boolean append;
-            if (code == 206 && have > 0) append = true;
-            else if (code == 200) { append = false; have = 0; }
+            if (code == 206 && (have > 0 || f.off >= 0)) append = have > 0;
+            else if (code == 200 && f.off <= 0) { append = false; have = 0; }
             else if (code == 416) { part.delete(); throw new IOException("el servidor no admite seguir donde se quedó"); }
             else throw new IOException("HTTP " + code);
             InputStream in = c.getInputStream();
@@ -421,6 +451,7 @@ final class Downloads {
                     f.put("name", p.name);
                     f.put("sha256", p.sha256);
                     f.put("size", p.size);
+                    if (p.off >= 0) f.put("off", p.off);
                     fs.put(f);
                 }
                 o.put("files", fs);
@@ -456,6 +487,7 @@ final class Downloads {
                     p.name = f.getString("name");
                     p.sha256 = f.getString("sha256");
                     p.size = f.getLong("size");
+                p.off = f.optLong("off", -1);
                     j.files.add(p);
                 }
                 if (Regions.validId(j.id)) {

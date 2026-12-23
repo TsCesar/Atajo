@@ -47,6 +47,11 @@ export function countriesNear(p: LngLat, radius: number, max = 3): string[] {
   }
   return out.sort((a, b) => a.d - b.d).slice(0, max).map((x) => x.cc);
 }
+/** Recuadro de un país. */
+export function countryBox(cc: string): BBox | null {
+  const c = load().find((x) => x.cc === cc);
+  return c ? c.parts.reduce<BBox>((b, p) => [Math.min(b[0], p.box[0]), Math.min(b[1], p.box[1]), Math.max(b[2], p.box[2]), Math.max(b[3], p.box[3])], [180, 90, -180, -90]) : null;
+}
 const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim();
 let byName: Map<string, string> | null = null;
 /** «Portugal», «Reino Unido», «EE. UU.» → código. */

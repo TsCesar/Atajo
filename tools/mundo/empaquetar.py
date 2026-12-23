@@ -36,7 +36,7 @@ for z in Z['zonas']:
         continue
     f, files, size = pack(z['id'], d, ['map.pmtiles', 'routing.bin.gz', 'search.json.gz'])
     raw = lambda n: int.from_bytes(open(f'{d}/{n}', 'rb').read()[-4:], 'little')
-    zones.append({'id': z['id'], 'n': z['nombre'], **({'r': z['region']} if z['region'] else {}), 'b': c['bbox'] if c['bbox'][0] <= c['bbox'][2] else z['bbox'], 'v': fecha, 'f': f, 'files': files, 'raw': raw('routing.bin.gz'), 'c': {k: c['counts'][k] for k in ('edges', 'streets', 'addresses', 'pois', 'truckWays', 'truckRules')}})
+    zones.append({'id': z['id'], 'n': z['nombre'], **({'r': z['region']} if z['region'] else {}), 'b': c['bbox'] if c['bbox'][0] <= c['bbox'][2] else z['bbox'], 'p': z['contorno'], 'v': fecha, 'f': f, 'files': files, 'raw': raw('routing.bin.gz'), 'c': {k: c['counts'][k] for k in ('edges', 'streets', 'addresses', 'pois', 'truckWays', 'truckRules')}})
     total += size
 red = None
 if os.path.exists(f'{w}/g/red/routing.bin.gz'):

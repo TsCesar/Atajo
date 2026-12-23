@@ -5,7 +5,7 @@
 import { SRC, type AtlasPlace } from '../../web/src/atlas/format.ts';
 import { layersOf, tagsOf } from '../../web/src/atlas/kinds.ts';
 import { appCategoryOfPlace } from '../../web/src/search/categories.ts';
-import { match, tokens, STOP, type Tokens } from '../../web/src/search/text.ts';
+import { match, sound, tokens, STOP, type Tokens } from '../../web/src/search/text.ts';
 import type { LngLat } from '../../web/src/util/geo.ts';
 import type { Ghost } from './leer.ts';
 
@@ -25,13 +25,19 @@ export class Grid<T extends { at: LngLat }> {
 
 /** Palabras que no distinguen a un negocio de otro («Farmacia», «Bar», «S.L.»). */
 const GENERIC = new Set(['farmacia', 'bar', 'restaurante', 'cafeteria', 'cafe', 'hotel', 'hostal', 'tienda', 'taller', 'talleres', 'clinica', 'dental', 'centro', 'supermercado', 'panaderia', 'peluqueria', 'estanco', 'banco', 'cajero', 'gasolinera', 'estacion', 'servicio', 'parking', 'iglesia', 'parroquia', 'colegio', 'ceip', 'ies', 'sl', 'sa', 'slu', 'sll', 'cb', 'scoop', 'the', 'casa', 'grupo', 'pizzeria', 'cerveceria', 'meson', 'restaurant', 'shop', 'store', 'pharmacie', 'pharmacy', 'eglise', 'hotel']);
-interface W extends AtlasPlace { tk?: Tokens; app?: string; ids?: string[]; conf?: number; closed?: 'cerrado' | 'temporal'; weak?: boolean; groups?: Set<string>; ghost?: number; ovDate?: number; osmDate?: number }
+interface W extends AtlasPlace { tk?: Tokens; pre?: string[]; app?: string; ids?: string[]; conf?: number; closed?: 'cerrado' | 'temporal'; weak?: boolean; groups?: Set<string>; ghost?: number; ovDate?: number; osmDate?: number }
 export type Work = W;
 const tk = (p: W) => (p.tk ??= tokens(p.name.replace(/[,;(].*$/, '')));
 /** ¿Se llaman igual? 0-1. Una sola palabra genérica en común no basta. */
 export function sameName(a: W, b: W): number {
   if (!a.name || !b.name) return 0;
   const A = tk(a), B = tk(b);
+  // Descarte rápido: del nombre más corto tienen que sonar igual al principio más de la mitad de las palabras
+  const pa = (a.pre ??= A.key.map((w) => sound(w).slice(0, 2))), pb = (b.pre ??= B.key.map((w) => sound(w).slice(0, 2))), [S, L] = pa.length <= pb.length ? [pa, pb] : [pb, pa];
+  let hit = 0;
+  for (const x of S) if (L.includes(x)) hit++;
+  if (hit < S.length * 0.5) return 0;
+  if (a.name === b.name) return A.key.every((w) => GENERIC.has(w)) && A.key.length < 2 ? 0.6 : 1;
   const m1 = match({ ...A, open: undefined }, B.all), m2 = match({ ...B, open: undefined }, A.all);
   const s = Math.max(m1.complete ? m1.score : m1.score * 0.7, m2.complete ? m2.score : m2.score * 0.7);
   const common = A.key.filter((w) => B.key.includes(w));
@@ -62,6 +68,42 @@ function same(a: W, b: W, d: number): boolean {
   return !!w && !SHARED.test(w) && w === domain(b.web) && d <= 120 && n >= 0.35;
 }
 
+/**
+ * Índice para encontrar con quién comparar un sitio sin mirar a todos los vecinos: en el centro de una ciudad
+ * hay miles a 300 metros. Solo pueden ser el mismo los que comparten el principio (al oído) de una palabra que
+ * distinga, el teléfono, la web o, si es de los que no hay dos juntos (una farmacia), el tipo.
+ */
+class Index {
+  private m = new Map<string, W[]>();
+  private s = 0.0025;
+  private put(k: string, p: W) { const l = this.m.get(k); if (l) l.push(p); else this.m.set(k, [p]); }
+  private words(p: W): string[] {
+    const k = tk(p).key.filter((w) => w.length > 1), good = k.filter((w) => !GENERIC.has(w));
+    return [...new Set((good.length ? good : k).map((w) => (good.length ? '' : '*') + sound(w).slice(0, 3)))];
+  }
+  add(p: W) {
+    const x = Math.floor(p.at[0] / this.s), y = Math.floor(p.at[1] / this.s), c = `${x},${y}`;
+    if (p.name) for (const w of this.words(p)) this.put(`${c}n${w}`, p);
+    const a = appOf(p), ph = digits(p.phone), d = domain(p.web);
+    if (a && UNIQUE.has(a)) this.put(`${c}c${a}`, p);
+    if (ph.length >= 8) this.put('t' + ph, p);
+    if (d && !SHARED.test(d)) this.put(`${c}w${d}`, p);
+  }
+  near(p: W): Map<W, number> {
+    const out = new Map<W, number>(), x = Math.floor(p.at[0] / this.s), y = Math.floor(p.at[1] / this.s), nx = Math.ceil(150 / (this.s * 111320 * Math.max(0.2, Math.cos(p.at[1] * R))));
+    const ws = p.name ? this.words(p) : [], a = appOf(p), u = a && UNIQUE.has(a) ? a : '', ph = digits(p.phone), d = domain(p.web), dom = d && !SHARED.test(d) ? d : '';
+    const take = (l: W[] | undefined, max: number) => { if (l) for (const o of l) if (!out.has(o)) { const q = meters(p.at, o.at); if (q <= max) out.set(o, q); } };
+    for (let i = -nx; i <= nx; i++) for (let j = -1; j <= 1; j++) {
+      const c = `${x + i},${y + j}`;
+      for (const w of ws) take(this.m.get(`${c}n${w}`), 150);
+      if (u) take(this.m.get(`${c}c${u}`), 35);
+      if (dom) take(this.m.get(`${c}w${dom}`), 120);
+    }
+    if (ph.length >= 8) take(this.m.get('t' + ph), 300);
+    return out;
+  }
+}
+
 /** Junta `b` en `a` (a manda): se completan los huecos y se suman las fuentes. */
 function absorb(a: W, b: W) {
   a.ids = [...(a.ids ?? [a.id]), ...(b.ids ?? [b.id])];
@@ -75,29 +117,30 @@ function absorb(a: W, b: W) {
   for (const k of ['addr', 'pc', 'town', 'phone', 'web', 'brand', 'hours', 'wd'] as const) if (!a[k] && b[k]) (a as any)[k] = b[k];
   // El otro nombre también se busca, si aporta alguna palabra
   if (b.name && b.name !== a.name && tk(b).key.some((w) => !tk(a).all.includes(w))) a.alt = [a.alt, b.name].filter(Boolean).join('|').slice(0, 200);
-  if (!a.name && b.name) { a.name = b.name; a.tk = undefined; }
+  if (!a.name && b.name) { a.name = b.name; a.tk = undefined; a.pre = undefined; }
 }
 
 export interface FusionStats { osm: number; overture: number; unidos: number; repetidos: number; cerradosOsm: number; reaperturas: number }
 /** Une OpenStreetMap, Overture y las fuentes oficiales. `now`: AAAAMM de la generación. */
 export function fuse(osm: W[], over: W[], official: W[], ghosts: Ghost[], now: number): { places: W[]; stats: FusionStats } {
   const stats: FusionStats = { osm: osm.length, overture: over.length, unidos: 0, repetidos: 0, cerradosOsm: 0, reaperturas: 0 };
-  const g = new Grid<W>();
-  const out: W[] = [];
-  for (const p of osm) { p.groups = new Set(['osm']); p.osmDate = p.date; g.add(p); out.push(p); }
+  const ix = new Index(), out: W[] = [];
+  for (const p of osm) { p.groups = new Set(['osm']); p.osmDate = p.date; ix.add(p); out.push(p); }
   const sources: [W[], string][] = [[official, 'oficial'], [over.sort((a, b) => (b.conf ?? 0) - (a.conf ?? 0)), 'overture']];
   for (const [list, group] of sources)
     for (const p of list) {
       p.groups = new Set([group]);
       if (group === 'overture') p.ovDate = p.date;
       let best: W | null = null, bd = 1e9;
-      for (const [o, d] of g.near(p.at, 300)) if (d < bd && same(p, o, d)) { best = o; bd = d; }
+      for (const [o, d] of ix.near(p)) if (d < bd && same(p, o, d)) { best = o; bd = d; }
       if (best) {
         stats[best.groups!.has(group) ? 'repetidos' : 'unidos']++;
         absorb(best, p);
-      } else { g.add(p); out.push(p); }
+      } else { ix.add(p); out.push(p); }
     }
   // Lo que OpenStreetMap dice que cerró
+  const g = new Grid<W>();
+  if (ghosts.length) for (const p of out) if (!p.groups!.has('osm')) g.add(p);
   for (const gh of ghosts)
     for (const [o, d] of g.near(gh.at, 60)) {
       if (o.groups!.has('osm') || sameName(o, { name: gh.name } as W) < 0.8) continue;

@@ -25,6 +25,23 @@ def slug(s):
     return re.sub(r'[^a-z0-9]+', '-', ''.join(c for c in s if unicodedata.category(c) != 'Mn')).strip('-')[:40]
 
 
+def outline(g):
+    """Contorno a grandes rasgos (1 km), para saber en qué zona está un punto sin cargar su mapa."""
+    def enc(ring):
+        o, pa, pb = '', 0, 0
+        for x, y in ring:
+            for v, p in ((round(y * 100), pa), (round(x * 100), pb)):
+                d = v - p; d = ~(d << 1) if d < 0 else d << 1
+                while d >= 32:
+                    o += chr((32 | (d & 31)) + 63); d >>= 5
+                o += chr(d + 63)
+            pa, pb = round(y * 100), round(x * 100)
+        return o
+    g = g.simplify(0.01)
+    ps = sorted([g] if g.geom_type == 'Polygon' else list(g.geoms), key=lambda p: -p.area)
+    return [enc(p.exterior.coords) for p in ps[:25] if p.area > 0.0004 or p is ps[0]]
+
+
 def polys(g):
     g = make_valid(g)
     if g.geom_type in ('Polygon', 'MultiPolygon'):
@@ -128,7 +145,7 @@ def main():
         ps = [g] if g.geom_type == 'Polygon' else list(g.geoms)
         ext.append({'output': f'{i}.osm.pbf', 'output_format': 'pbf', 'multipolygon': [[[[round(x, 5), round(y, 5)] for x, y in r.coords] for r in [p.exterior, *p.interiors]] for p in ps]})
         json.dump({'type': 'FeatureCollection', 'features': [{'type': 'Feature', 'properties': {}, 'geometry': mapping(g)}]}, open(f'{out}/z-{i}.geojson', 'w'))
-        res.append({'id': i, 'nombre': z['name'], 'region': z['parent'], 'bbox': [round(v, 4) for v in (x0, y0, x1, y1)], 'cruces': z['w']})
+        res.append({'id': i, 'nombre': z['name'], 'region': z['parent'], 'bbox': [round(v, 4) for v in (x0, y0, x1, y1)], 'cruces': z['w'], 'contorno': outline(polys(z['g']))})
     json.dump({'extracts': ext}, open(f'{out}/osmium.json', 'w'))
     json.dump({'cc': cc, 'nombre': name, 'cruces': total, 'zonas': res}, open(f'{out}/zonas.json', 'w'), ensure_ascii=False, indent=1)
     print(f'{cc}: {total} cruces en {len(res)} zonas; la mayor, {max(r["cruces"] for r in res)}')

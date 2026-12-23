@@ -35,6 +35,10 @@ construir() { # construir <versión> <carpeta de Overture> <osm> <estado anterio
     --datos "{\"osm\":\"$(cat "$w/osm-fecha")\",\"overture\":\"$(cat "$2/release.txt")\",\"wikidata\":\"$(date +%F)\"}" --out "$5"
 }
 
+# Recuadro del país (contornos de la app), para no leer todo el mundo de Overture
+caja=$(node --experimental-strip-types --no-warnings -e "
+import('./web/src/api/world.ts').then(w=>{const b=w.countryBox('$cc');if(b)console.log(b.map(x=>x.toFixed(2)).join(','))})" || true)
+[ -n "$caja" ] && caja="--bbox=$caja"
 paso 'Wikidata y registros oficiales'
 python3 tools/atlas/wikidata.py "$w/wd" "$cc" || true
 python3 tools/atlas/oficiales.py "$w/of" "$cc" || true
@@ -42,14 +46,14 @@ touch "$w/wd/wd-$cc.ndjson"; fin
 prev="$w/previo"; mkdir -p "$prev"
 if [ -n "$base" ]; then
   paso "Generación de partida ($base)"
-  python3 tools/atlas/overture.py "$w/ov0" "$cc" --anterior
+  python3 tools/atlas/overture.py "$w/ov0" "$cc" --anterior $caja
   osm "$base" "$w/base.geojsonseq"
   construir "20${base:0:2}-${base:2:2}-${base:4:2}" "$w/ov0" "$w/base.geojsonseq" "" "$prev"
   rm -rf "${w:?}/base.geojsonseq" "${w:?}/ov0"; rm -f "${prev:?}"/*.atl; fin
 else
   gh release download lugares -p "estado-$low.ndjson.gz" -p "informe-$low.json" -D "$prev" 2>/dev/null || echo 'Primera generación de este país'
 fi
-paso 'Overture'; python3 tools/atlas/overture.py "$w/ov" "$cc"; fin
+paso 'Overture'; python3 tools/atlas/overture.py "$w/ov" "$cc" $caja; fin
 paso 'OpenStreetMap'; osm latest "$w/osm.geojsonseq"; fin
 paso 'Construcción'; construir "$(date +%F)" "$w/ov" "$w/osm.geojsonseq" "$prev/estado-$low.ndjson.gz" "$out"; fin
 paso 'Comprobación'; node --max-old-space-size="${MEMORIA:-13000}" --experimental-strip-types --no-warnings tools/atlas/validar.ts "$out"/lugares-"$low"-*.atl "$out/informe-$low.json" "$prev/informe-$low.json" ${FORZAR:+--forzar}; fin

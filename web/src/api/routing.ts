@@ -1,5 +1,6 @@
 import { Line, angDiff, decodePolyline, dist, type LngLat } from '../util/geo.ts';
-import type { Lane, Maneuver, ManeuverType, Mode, Modifier, RoadSpan, Route } from '../types.ts';
+import { motorized, type Lane, type Maneuver, type ManeuverType, type Mode, type Modifier, type RoadSpan, type Route } from '../types.ts';
+import type { Truck } from '../truck/rules.ts';
 import { getJson, HttpError, isAbort } from './http.ts';
 import { conn } from '../state/net.ts';
 
@@ -19,28 +20,37 @@ export interface RouteRequest {
   alternatives?: boolean;
   /** puntos que no se pueden atravesar (cortes de carretera) */
   exclude?: LngLat[];
+  /** vehículo pesado (mode «truck») y hora de salida, para las restricciones con horario */
+  truck?: Truck;
+  when?: Date;
   signal?: AbortSignal;
 }
 
 const VALHALLA = 'https://valhalla1.openstreetmap.de/route';
-const OSRM: Record<Mode, string> = {
+/** El camión no está: ese servidor no conoce sus restricciones y una ruta de coche no vale en su lugar. */
+const OSRM: Partial<Record<Mode, string>> = {
   car: 'https://routing.openstreetmap.de/routed-car/route/v1/driving/',
   moto: 'https://routing.openstreetmap.de/routed-car/route/v1/driving/',
   bike: 'https://routing.openstreetmap.de/routed-bike/route/v1/driving/',
   foot: 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/',
 };
-const COSTING: Record<Mode, string> = { car: 'auto', moto: 'motorcycle', bike: 'bicycle', foot: 'pedestrian' };
+const COSTING: Record<Mode, string> = { car: 'auto', moto: 'motorcycle', bike: 'bicycle', foot: 'pedestrian', truck: 'truck' };
 
 export class RouteError extends Error {}
 
 export function valhallaUrl(r: RouteRequest): string {
   const costing = COSTING[r.mode];
-  const motor = r.mode === 'car' || r.mode === 'moto';
+  const motor = motorized(r.mode);
   const opts: Record<string, unknown> = { use_ferry: r.avoid.ferries ? 0 : 0.5 };
   if (motor) {
     opts.use_tolls = r.avoid.tolls ? 0 : 0.5;
     if (r.avoid.motorways) opts.use_highways = 0;
-    if (r.avoid.unpaved && r.mode === 'car') opts.exclude_unpaved = true;
+    if (r.avoid.unpaved && r.mode !== 'moto') opts.exclude_unpaved = true;
+  }
+  if (r.mode === 'truck' && r.truck) {
+    const t = r.truck;
+    // Medidas reales y masa de este viaje; las vías con «hgv=no» quedan fuera (es lo que hace por defecto)
+    Object.assign(opts, { height: t.height, width: t.width, length: t.length, weight: t.weight, axle_load: t.axle, axle_count: t.axles, hazmat: t.adr.on, top_speed: 90, use_truck_route: 0.6 });
   }
   const locations = r.stops.map(([lon, lat], i) => ({
     lat: +lat.toFixed(6),
@@ -92,6 +102,7 @@ async function offlineRoutes(r: RouteRequest): Promise<Route[] | null> {
 }
 
 export async function fetchRoutes(r: RouteRequest): Promise<Route[]> {
+  if (r.mode === 'truck' && !r.truck) throw new RouteError('Elige o crea primero el perfil de tu camión.');
   // Sin conexión: directamente con la región descargada, sin esperar a que fallen los servidores
   if (conn.value === 'offline' && offlineRouter) {
     let routes: Route[] | null = null;
@@ -112,7 +123,7 @@ export async function fetchRoutes(r: RouteRequest): Promise<Route[]> {
     if (isAbort(e)) throw e;
     first = e;
   }
-  try {
+  if (OSRM[r.mode]) try {
     const j = await getJson(osrmUrl(r), { signal: r.signal, timeout: 15000 });
     const routes = parseRoutes(j, r.mode, 'osrm');
     if (routes.length) return routes;
@@ -125,7 +136,13 @@ export async function fetchRoutes(r: RouteRequest): Promise<Route[]> {
     const routes = await offlineRoutes(r).catch(() => null);
     if (routes?.length) return routes;
   }
-  throw new RouteError(explain(first));
+  throw new RouteError(r.mode === 'truck' ? explainTruck(first) : explain(first));
+}
+
+/** Sin ruta de camión se dice, y no se ofrece la de coche: puede llevar a un puente o a una calle por los que no cabe. */
+function explainTruck(e: unknown): string {
+  const s = e instanceof HttpError && /No path|NoRoute|442/.test(e.body) ? 'No hay una ruta apta para tu camión entre esos puntos con las restricciones registradas.' : e instanceof HttpError && /No suitable edges|171/.test(e.body) ? 'Ningún acceso apto para tu camión cerca de ese punto. Prueba con la entrada de mercancías o una calle más ancha.' : explain(e);
+  return `${s} No se usa una ruta de coche en su lugar.`;
 }
 
 function explain(e: unknown): string {
@@ -368,6 +385,8 @@ function parseRoute(r: any, mode: Mode, source: Route['source'], n: number): Rou
     stops,
     summary: summarize(roads, line.length),
     source,
+    // Lo que ha comprobado el motor sin conexión sobre sus propias restricciones de camión
+    ...(Array.isArray(r.truck) ? { truckRaw: r.truck } : {}),
   };
 }
 

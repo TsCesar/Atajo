@@ -15,7 +15,6 @@ on:
   #   - cron: '17 3 1 * *'     # cada mes, después de la versión nueva de Overture: el resto
 permissions:
   contents: write
-concurrency: atlas
 jobs:
   plan:
     runs-on: ubuntu-latest
