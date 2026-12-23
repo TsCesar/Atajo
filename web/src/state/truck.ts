@@ -2,7 +2,7 @@
 import { computed, signal } from '@preact/signals';
 import { fetchRoutes, type RouteRequest } from '../api/routing.ts';
 import { checkRoute, reportOffline } from '../truck/check.ts';
-import { calendarAlong, type CalendarHit } from '../truck/calendar.ts';
+import { calendarAlong, rimpAlong, type CalendarHit, type RimpReport } from '../truck/calendar.ts';
 import { freshDriver, type DriverState } from '../truck/hours.ts';
 import { KINDS } from '../truck/profiles.ts';
 import type { IssueKind, Truck, TruckKind } from '../truck/rules.ts';
@@ -28,6 +28,8 @@ export const dropTruck = (id: string) => putTruck({ list: truckStore.value.list.
 const PHYSICAL: IssueKind[] = ['altura', 'anchura', 'longitud', 'masa', 'eje'];
 export const physical = (r: Route) => !!r.truck?.blocks.some((b) => b.issues.some((i) => i.hard && PHYSICAL.includes(i.kind)));
 export const calendarOf = new WeakMap<Route, CalendarHit[]>();
+/** Mercancías peligrosas: parte de la ruta que va por la red obligatoria */
+export const rimpOf = new WeakMap<Route, RimpReport>();
 
 /**
  * Rutas para el camión activo, comprobadas. Si el servidor da por buena una que pasa por una restricción registrada,
@@ -36,7 +38,7 @@ export const calendarOf = new WeakMap<Route, CalendarHit[]>();
 export async function truckRoutes(req: Omit<RouteRequest, 'mode' | 'truck'>): Promise<Route[]> {
   const t = activeTruck.value, when = req.when ?? new Date(), exclude = [...(req.exclude ?? [])];
   if (!t) return fetchRoutes({ ...req, mode: 'truck' });
-  const check = async (l: Route[]) => { for (const r of l) { r.veh = `truck:${t.id}`; r.truck = r.source === 'offline' && r.truckRaw ? reportOffline(r, '') : await checkRoute(r, t, when, req.signal); calendarOf.set(r, await calendarAlong(r, t, when, req.signal).catch(() => [])); } return l; };
+  const check = async (l: Route[]) => { for (const r of l) { r.veh = `truck:${t.id}`; r.truck = r.source === 'offline' && r.truckRaw ? reportOffline(r, '') : await checkRoute(r, t, when, req.signal); calendarOf.set(r, await calendarAlong(r, t, when, req.signal).catch(() => [])); if (t.adr.on) { const x = await rimpAlong(r, when).catch(() => null); if (x) rimpOf.set(r, x); } } return l; };
   let all = await check(await fetchRoutes({ ...req, mode: 'truck', truck: t, when }));
   for (let i = 0; i < 3 && all.every((r) => r.truck!.blocks.length); i++) {
     const n = exclude.length;
@@ -44,7 +46,7 @@ export async function truckRoutes(req: Omit<RouteRequest, 'mode' | 'truck'>): Pr
     if (exclude.length === n || exclude.length > 45) break;
     const more = await fetchRoutes({ ...req, alternatives: false, mode: 'truck', truck: t, when, exclude }).catch((e) => { if (req.signal?.aborted) throw e; return [] as Route[]; });
     if (!more.length) break;
-    all = [...(await check(more)).map((r) => ({ ...r, id: `${r.id}-c${i}`, avoids: undefined })), ...all];
+    all = [...(await check(more)).map((r) => { const y = { ...r, id: `${r.id}-c${i}`, avoids: undefined }; if (calendarOf.has(r)) calendarOf.set(y, calendarOf.get(r)!); if (rimpOf.has(r)) rimpOf.set(y, rimpOf.get(r)!); return y; }), ...all];
   }
   // Primero las que cumplen todo; entre ellas, la más rápida
   return all.sort((a, b) => Number(!!a.truck!.blocks.length) - Number(!!b.truck!.blocks.length) || a.duration - b.duration).slice(0, 3);

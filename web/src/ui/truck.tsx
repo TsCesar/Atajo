@@ -8,7 +8,7 @@ import { countryName } from '../api/world.ts';
 import { closest } from '../explore/sights.ts';
 import { fmtClock, fmtDist, fmtDur } from '../nav/phrases.ts';
 import { back, openCategory, openPlace, plan, push, say } from '../state/app.ts';
-import { activeTruck, calendarOf, dropTruck, newTruck, physical, putTruck, saveTruck, truckStore } from '../state/truck.ts';
+import { activeTruck, calendarOf, rimpOf, dropTruck, newTruck, physical, putTruck, saveTruck, truckStore } from '../state/truck.ts';
 import { freshDriver, planDriving, tripCost, type PlanItem } from '../truck/hours.ts';
 import { KINDS, review, RULES_DATE, speedLimits, yours } from '../truck/profiles.ts';
 import { isLight, type Truck, type TruckKind, type TunnelCode } from '../truck/rules.ts';
@@ -84,7 +84,7 @@ export function TruckEdit({ truck, fresh }: { truck: Truck; fresh?: boolean }) {
 export function TruckCard({ r }: { r: Route }) {
   const t = r.truck, open = useSignal(false), cal = calendarOf.get(r) ?? [], v = activeTruck.value;
   if (!t) return null;
-  const now = cal.filter((c) => c.active), later = cal.filter((c) => !c.active), list = [...t.blocks, ...t.warnings];
+  const rimp = rimpOf.get(r), now = cal.filter((c) => c.active), later = cal.filter((c) => !c.active), list = [...t.blocks, ...t.warnings];
   const date = t.data ? ` (datos del ${t.data.split('-').reverse().join('/')})` : '';
   const tone = t.blocks.length || now.length ? 'bad' : t.sparse || t.missing.length ? 'doubt' : 'good';
   return (
@@ -97,6 +97,7 @@ export function TruckCard({ r }: { r: Route }) {
       {(t.warnings.length > 0 || later.length > 0) && <button type="button" class="link" aria-expanded={open.value} onClick={() => (open.value = !open.value)}>{open.value ? 'Ocultar los avisos' : `Ver ${t.warnings.length + later.length} avisos`}</button>}
       {open.value && t.warnings.map((w) => <Row key={`${w.d}w`} lead={<Icon n="info" s={20} />} title={w.issues.map((i) => i.text).join('. ')} sub={`${w.road || 'Vía sin nombre'} · en el km ${n(Math.round(w.d / 100) / 10)}`} />)}
       {open.value && later.map((c, i) => <Row key={`l${i}`} lead={<Icon n="calendar-blank" s={20} />} title={c.text} sub={c.d === null ? undefined : `Pasarías hacia las ${fmtClock(c.at)}, fuera de ese horario`} />)}
+      {rimp && <Row lead={<Icon n="warning-diamond" s={20} />} title={`${Math.round((rimp.on / (rimp.on + rimp.off)) * 100)} % por la red de mercancías peligrosas`} sub={`${rimp.out.length ? `Fuera de ella: ${rimp.out.map((x) => `${x.road} (${fmtDist(x.m)})`).join(', ')}. ` : ''}Fuera de la red solo se puede ir por el recorrido más corto hasta su entrada o salida más próxima, salvo reparto. Comparado por número de carretera.`} />}
       {!list.length && !cal.length && t.checked === 0 ? null : <p class="fine">No sustituye a la señalización ni a las autorizaciones que necesite tu transporte.</p>}
     </div>
   );

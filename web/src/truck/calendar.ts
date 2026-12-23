@@ -13,7 +13,7 @@ import { onLine, type Limit } from './check.ts';
 import { isLight, type Truck } from './rules.ts';
 
 export interface CalRow { r: string; a?: [number | null, string]; b?: [number | null, string]; h: [number, number][]; s?: string; w: 'mma7.5' | 'ejes4' | 'adr' | 'especial' | 'adelantar'; d: string[] | 'siempre' | 'laborables'; m: string; n?: string; p?: string; g?: string[] }
-export interface Calendar { v: 1; anio: number; norma: { id: string; fecha: string; url: string; modifican?: string[] }; festivos: string[]; tramos: CalRow[] }
+export interface Calendar { v: 1; anio: number; norma: { id: string; fecha: string; url: string; modifican?: string[]; otras?: string[] }; festivos: string[]; /** red de itinerarios para mercancías peligrosas: carretera → recorridos */ rimp?: Record<string, string[]>; tramos: CalRow[] }
 export interface CalendarHit {
   row: CalRow;
   /** metros desde la salida; null = afecta a todas las carreteras o no se ha podido situar */
@@ -83,3 +83,25 @@ function secondsAt(r: Route, d: number): number {
   return r.times[a] + (c[b] > c[a] ? ((d - c[a]) / (c[b] - c[a])) * (r.times[b] - r.times[a]) : 0);
 }
 export const calendarPoint = (h: CalendarHit, r: Route): LngLat | null => (h.d === null ? null : r.line.at(h.d).p);
+
+const roadKey = (r: string) => r.replace(/[\s-]/g, '').toUpperCase();
+export interface RimpReport { /** metros por carreteras de la red y fuera de ella */ on: number; off: number; /** los tramos largos fuera de la red */ out: { road: string; m: number; d: number }[] }
+/**
+ * Mercancías peligrosas en España: cuánto de la ruta va por la red obligatoria (RIMP). Se compara por número de
+ * carretera, que es como la define la norma; fuera de la red solo se puede ir hasta la entrada más próxima.
+ */
+export async function rimpAlong(route: Route, when: Date): Promise<RimpReport | null> {
+  const c = await load(when.getFullYear()).catch(() => null) ?? await load(when.getFullYear() - 1).catch(() => null);
+  if (!c?.rimp) return null;
+  const net = new Set(Object.keys(c.rimp).map(roadKey)), out: RimpReport = { on: 0, off: 0, out: [] };
+  route.roads.forEach((x, i) => {
+    const d = x.d, m = (route.roads[i + 1]?.d ?? route.line.length) - d;
+    if (m <= 0 || countriesNear(route.line.at(d + m / 2).p, 300, 1)[0] !== 'ES') return;
+    if (x.refs.some((r) => net.has(roadKey(r)))) { out.on += m; return; }
+    out.off += m;
+    const road = x.refs[0] ?? x.name ?? 'vías sin número', last = out.out[out.out.length - 1];
+    if (last && last.road === road && d - (last.d + last.m) < 300) last.m = d + m - last.d; else out.out.push({ road, m, d });
+  });
+  out.out = out.out.filter((x) => x.m > 2000).sort((a, b) => b.m - a.m).slice(0, 6);
+  return out.on + out.off > 1000 ? out : null;
+}

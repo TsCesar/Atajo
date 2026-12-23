@@ -213,6 +213,26 @@ def leer(x, y, camb=None):
     return out
 
 
+def rimp(xs):
+    """Red de itinerarios para mercancías peligrosas: carretera → recorridos. De la DGT (anexo IV y lo que se añade después),
+    del País Vasco y de Navarra (anexo V)."""
+    out = collections.defaultdict(list)
+    for x in xs:
+        dentro = False
+        for k, v in tablas(x):
+            if k == 't': dentro = 'mercancías peligrosas (RIMP)' in v or (dentro and not v.startswith('ANEXO'))
+            elif k == 'p' and 'RIMP' in v and 'añaden' in v: dentro = True
+            elif k == 'T' and dentro and v:
+                h = [fold(c.strip('«»"')) for c in v[0]]
+                c, i = (h.index('carretera'), h.index('itinerario')) if 'carretera' in h and 'itinerario' in h else (h.index('via'), h.index('recorrido')) if 'via' in h and 'recorrido' in h else (None, None)
+                if c is None: continue
+                for r in v[1:]:
+                    for q in re.split(r'[/,;]| y ', re.sub(r'\(.*?\)', '', r[c])):
+                        q = ref(q.strip(' .«»"')); t = r[i].strip(' .«»"')
+                        if re.match(r'^[A-Z]{1,3}-?\d', q) and t not in out[q]: out[q].append(t)
+    return {k: v for k, v in sorted(out.items())}
+
+
 def fechas(t, y):
     """«18 de marzo, 26 de junio y 2 de enero de 2027» → días."""
     s = fold(t); out = []
@@ -435,7 +455,7 @@ def main():
     xml = lambda i: open(f'{CRUDO}/{i}.xml', encoding='utf8').read() if CRUDO else get(f'https://www.boe.es/diario_boe/xml.php?id={i}')  # noqa: E731
     main_, more, otras = (('BOE-A-2026-1255', D.date(2026, 1, 20)), ['BOE-A-2026-4377', 'BOE-A-2026-7127', 'BOE-A-2026-13892'], [('BOE-A-2026-2147', D.date(2026, 1, 30)), ('BOE-A-2026-2625', D.date(2026, 2, 5))]) if CRUDO else resolucion(y)
     if not main_: print(f'La resolución de {y} todavía no se ha publicado'); sys.exit(3)
-    i, d = main_; tr = leer(xml(i), y, cambios([xml(m) for m in more], y)); ids = [i] + more
+    i, d = main_; tr = leer(xml(i), y, cambios([xml(m) for m in more], y)); ids = [i] + more; red = rimp([xml(j) for j in ids] + [xml(o) for o, _ in otras]); print(f'RIMP: {len(red)} carreteras')
     print(f'{i} ({d}): {len(tr)} filas; aplicadas las que la modifican: {more}')
     for o, _ in otras:
         x = xml(o); l = euskadi(x, y) if 'Vasco' in x[:9000] else navarra(x, y) if 'Navarra' in x[:9000] else []
@@ -488,7 +508,7 @@ def main():
         if memo[key]: t['g'] = memo[key]; ok += 1
     n = sum(t['r'] != '*' for t in tr); u = sum(v is not None for v in memo.values())
     print(f'situadas {ok} de {n} filas; tramos distintos: {u} de {len(memo)} ({dict(como)})')
-    json.dump({'v': 1, 'cc': 'ES', 'anio': y, 'norma': {'id': i, 'fecha': d.isoformat(), 'url': f'https://www.boe.es/buscar/doc.php?id={i}', 'modifican': more, 'otras': [o for o, _ in otras]}, 'festivos': [f.isoformat() for f in sorted(festivos(y))], 'generado': D.date.today().isoformat(), 'tramos': tr}, open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump({'v': 1, 'cc': 'ES', 'anio': y, 'norma': {'id': i, 'fecha': d.isoformat(), 'url': f'https://www.boe.es/buscar/doc.php?id={i}', 'modifican': more, 'otras': [o for o, _ in otras]}, 'festivos': [f.isoformat() for f in sorted(festivos(y))], 'generado': D.date.today().isoformat(), 'rimp': red, 'tramos': tr}, open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 
 def lugares(J):
