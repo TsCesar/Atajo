@@ -33,7 +33,7 @@ export function Explore() {
             <div class="find">
               <button type="button" class="find-box" onClick={() => push({ id: 'search', for: 'go' })}>
                 <Icon n="magnifying-glass" s={22} />
-                <span>¿A dónde vamos?</span>
+                <span>¿Adónde vamos?</span>
               </button>
               <Btn n="gear-six" label="Ajustes" hideLabel onClick={() => push({ id: 'settings' })} />
             </div>
@@ -61,7 +61,13 @@ export function Explore() {
             Más
           </button>
         </div>
-        {enabled('explore') && <Row lead={<i class="dot"><Icon n="binoculars" s={20} /></i>} title="Qué ver cerca" sub="Monumentos, museos, naturaleza y planes en familia" end={<Icon n="caret-right" s={18} />} onClick={() => openSights()} />}
+        {enabled('explore') && (
+          <button type="button" class="hero-sights" onClick={() => openSights()}>
+            <i><Icon n="binoculars" s={26} /></i>
+            <span><b>Qué ver cerca</b><small>Monumentos, museos, naturaleza, planes en familia y rutas de un día</small></span>
+            <Icon n="caret-right" s={20} />
+          </button>
+        )}
         {s.parked && (
           <Row
             lead={<i class="dot blue"><PlaceIcon n="parking" /></i>}

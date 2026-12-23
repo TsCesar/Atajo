@@ -50,6 +50,13 @@ export interface Settings {
   offlineWifiOnly: boolean;
   /** litros que se suelen repostar: para calcular cuánto se ahorra en una gasolinera más barata */
   fuelLiters: number;
+  /** cuánto se quiere parar, en minutos (0: da igual) y si para comer se prefiere algo económico */
+  stopsMinutes: number;
+  stopsBudget: '' | 'bajo';
+  /** fotos solo con wifi o red no medida */
+  photosWifi: boolean;
+  /** con qué empieza cada viaje nuevo */
+  trip: { pace: 'tranquilo' | 'normal' | 'intenso'; minutes: number; leave: number; people: number; meal: number; night: number; parking: number };
   /** cocina preferida para las paradas y los viajes (códigos de cocina: italian, regional…) */
   foodLikes: string[];
   /** conector del coche eléctrico, para decir qué cargadores sirven ('' = no se sabe) */
@@ -61,7 +68,7 @@ const DEFAULTS: Settings = {
   avoid: { tolls: false, motorways: false, ferries: false, unpaved: true },
   satellite: false, relief: false, buildings3d: true, graphics: 'auto', showIncidents: true, showRadars: true, showCameras: false,
   alertRadars: true, alertIncidents: true, tolerance: 5, fuel: 'g95', consumption: 6.5, cursor: 'arrow', rememberParking: true, trafficKey: '', server: '',
-  etaLearn: false, stopsFreq: defaultPrefs().freq, stopsCats: defaultPrefs().cats, stopsLearn: true, stopsMaxDetour: 0, stopsVoice: true, offlineWifiOnly: true, fuelLiters: 40, foodLikes: [], evConnector: '',
+  etaLearn: false, stopsFreq: defaultPrefs().freq, stopsCats: defaultPrefs().cats, stopsLearn: true, stopsMaxDetour: 0, stopsVoice: true, offlineWifiOnly: true, fuelLiters: 40, foodLikes: [], stopsMinutes: 0, stopsBudget: '', photosWifi: false, trip: { pace: 'normal', minutes: 480, leave: 600, people: 1, meal: 0, night: 0, parking: 0 }, evConnector: '',
 };
 
 export interface Saved {

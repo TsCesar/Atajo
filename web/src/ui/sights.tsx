@@ -18,8 +18,8 @@ import { collections, deleteCollection, inCollection, isPicked, loadTour, marks,
 import { enabled } from '../state/features.ts';
 import { guide, pauseGuide, play, repeatGuide, resumeGuide, stopGuide } from '../state/guide.ts';
 import { addStop, nav, session } from '../state/nav.ts';
-import { conn } from '../state/net.ts';
-import { isFav, toggleFav } from '../state/settings.ts';
+import { conn, netInfo } from '../state/net.ts';
+import { isFav, settings, toggleFav } from '../state/settings.ts';
 import { CATEGORIES } from '../api/overpass.ts';
 import type { Place } from '../types.ts';
 import { bboxOf, dist, type LngLat } from '../util/geo.ts';
@@ -36,7 +36,8 @@ const where = (s: Sight) => { const m = me(); return m && dist(m, s.at) < 400000
 export function Pic({ s, w = 500, class: c }: { s: Sight; w?: 330 | 500 | 960; class?: string }) {
   const bad = useSignal(false), local = useSignal<string | null>(null), url = s.image?.url;
   useEffect(() => { bad.value = false; local.value = null; if (url?.startsWith('guia:')) void photoUrl(url.slice(5)).then((u) => (local.value = u)); }, [url]);
-  const src = !url ? null : url.startsWith('guia:') ? local.value : s.image!.file ? commonsThumb(s.image!.file, w) : url;
+  const wait = settings.value.photosWifi && !!netInfo.value.metered;
+  const src = !url || (wait && !url.startsWith('guia:')) ? null : url.startsWith('guia:') ? local.value : s.image!.file ? commonsThumb(s.image!.file, w) : url;
   return src && !bad.value ? <img class={`pic ${c ?? ''}`} src={src} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onError={() => (bad.value = true)} /> : <span class={`pic ph k-${s.kind} ${c ?? ''}`}><Icon n={KIND_ICON[s.kind]} s={34} /></span>;
 }
 const Tag = ({ s }: { s: Sight }) => {

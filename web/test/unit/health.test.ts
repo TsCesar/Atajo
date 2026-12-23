@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Health, serviceName, Usage } from '../../src/api/health.ts';
+import { Health, serviceKind, Usage } from '../../src/api/health.ts';
 
 const T = 1_800_000_000_000;
 
@@ -53,8 +53,8 @@ test('uso por servicio y día, con 31 días como mucho', () => {
   assert.deepEqual(u.total(1, T), [['photon.komoot.io', 2], ['overpass-api.de', 1]]);
   assert.equal(u.total(7, T)[0][1], 8);
   assert.equal(new Usage({ x: { a: 1 } } as any).days.x.a, 1);
-  assert.equal(serviceName('valhalla1.openstreetmap.de'), 'Rutas (FOSSGIS)');
-  assert.equal(serviceName('ejemplo.com'), 'ejemplo.com');
+  assert.equal(serviceKind('valhalla1.openstreetmap.de'), 'rutas');
+  assert.equal(serviceKind('ejemplo.com'), 'otros', 'lo que no se conoce no se enseña con su nombre');
 });
 
 test('un servicio saturado (5xx, 429) no es falta de conexión, pero descansa', () => {

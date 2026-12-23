@@ -41,7 +41,7 @@ function FilterPanel({ onClose }: { onClose: () => void }) {
     <Modal title="Filtros" onClose={onClose}>
       <p class="fine">{r.list.length} de {r.all.length} {r.all.length === 1 ? 'sitio' : 'sitios'}. Lo que no se sabe (horario, accesos, conectores) no cuenta como cumplido.</p>
       <Toggle on={f.open} label="Abierto ahora" sub="Solo los que tienen horario y está abierto" onChange={(v) => set({ open: v })} />
-      <Toggle on={f.access} label="Accesible en silla de ruedas" sub="Según OpenStreetMap" onChange={(v) => set({ access: v })} />
+      <Toggle on={f.access} label="Accesible en silla de ruedas" onChange={(v) => set({ access: v })} />
       <p class="flabel">{r.route ? 'Por delante, como mucho' : 'Distancia, como mucho'}</p>
       <Choice label={r.route ? 'Por delante, como mucho' : 'Distancia, como mucho'} value={f.maxKm} options={[{ v: 0, label: 'Cualquiera' }, ...(r.route ? [10, 30, 60] : [1, 5, 15]).map((v) => ({ v, label: `${v} km` }))]} onChange={(v) => set({ maxKm: v })} />
       {r.route && <p class="flabel">Desvío, como mucho</p>}

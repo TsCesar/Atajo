@@ -19,6 +19,7 @@ import { host, on } from '../native/bridge.ts';
 import type { Sight } from '../api/explore.ts';
 import type { SightScope } from '../explore/sights.ts';
 import type { Truck } from '../truck/rules.ts';
+import type { SettingsTab } from '../ui/settings.tsx';
 import { activeTruck, truckOnRoute, truckRoutes } from './truck.ts';
 import { tour } from './explore.ts';
 import type { RouteHazard } from '../nav/hazards.ts';
@@ -40,7 +41,8 @@ export type Screen =
   | { id: 'place'; place: Place; loading: boolean }
   | { id: 'results' }
   | { id: 'plan' }
-  | { id: 'settings' }
+  | { id: 'settings'; tab?: SettingsTab }
+  | { id: 'advanced' }
   | { id: 'offline' }
   | { id: 'about' }
   | { id: 'licenses' }

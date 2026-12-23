@@ -142,7 +142,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
         {q.value ? (
           <Btn n="x" label="Borrar" hideLabel kind="plain" onClick={() => { q.value = ''; run(''); input.current?.focus(); }} />
         ) : (
-          host && <Btn n="microphone" label="Buscar por voz" hideLabel kind="plain" onClick={() => host!.dictate('¿A dónde vamos?')} />
+          host && <Btn n="microphone" label="Buscar por voz" hideLabel kind="plain" onClick={() => host!.dictate('¿Adónde vamos?')} />
         )}
       </div>
       <div class="page-body">

@@ -27,7 +27,7 @@ jobs:
           for y in $(date +%Y) $(( $(date +%Y) + 1 )); do
             python3 tools/camion/calendario.py $y red.osm.pbf web/public/ciudades.json camion-calendario-es-$y.json 2>&1 | tee -a registro.txt || { [ ${PIPESTATUS[0]} = 3 ] && continue; echo "::error title=Registro::$(tail -c 3500 registro.txt | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
           done
-          ls -l camion-calendario-es-*.json
+          ls -l camion-calendario-es-*.json || { echo "::error title=Registro::$(tail -c 3500 registro.txt | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
       - name: Publicar
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |

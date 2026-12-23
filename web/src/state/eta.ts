@@ -3,6 +3,7 @@ import { dynamicRemaining, emptyModel, learn, remaining, TripLog, type EtaModel,
 import { hooks } from './nav.ts';
 import { settings } from './settings.ts';
 import { enabled, limit } from './features.ts';
+import { motorized, type Mode } from '../types.ts';
 
 /**
  * Smart ETA en marcha: con permiso (Ajustes), apunta cómo va cada viaje y, con tres viajes o más,
@@ -61,17 +62,17 @@ export function forgetEta() {
 const on = () => settings.value.etaLearn && enabled('smart-eta');
 
 let log: TripLog | null = null;
-let check: { base: number; learned: number; personal: boolean; t: number; mode: 'car' | 'moto' } | null = null;
+let check: { base: number; learned: number; personal: boolean; t: number; mode: Mode } | null = null;
 
 hooks.push({
   start(ses) {
     log = null;
     check = null;
-    if (!on() || ses.sim || (ses.route.mode !== 'car' && ses.route.mode !== 'moto')) return;
+    if (!on() || ses.sim || !motorized(ses.route.mode)) return;
     log = new TripLog(ses.route);
     // La previsión personal se calcula al salir, con lo aprendido hasta ahora: así el viaje sirve
     // para medir el error con datos que el modelo no ha visto
-    const r = remaining(ses.route, 0, etaModel.value, new Date().getHours());
+    const r = remaining(ses.route, 0, etaModel.value, Date.now());
     check = { base: r.base, learned: r.secs, personal: r.learned, t: Date.now(), mode: ses.route.mode };
   },
   state(s) {
@@ -93,7 +94,7 @@ hooks.push({
   },
   adjust(s, ses) {
     if (!on() || ses.sim) return s;
-    const r = dynamicRemaining(ses.route, s.d, etaModel.value, new Date().getHours(), log);
+    const r = dynamicRemaining(ses.route, s.d, etaModel.value, Date.now(), log);
     if ((!r.learned && !r.live) || r.base <= 0) return s;
     const left = Math.round(s.left * (r.secs / r.base));
     return { ...s, left, eta: Date.now() + left * 1000, learned: true };

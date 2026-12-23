@@ -4,4 +4,6 @@ declare module 'inline:*' {
   export default code;
 }
 declare const __DEV__: boolean;
+/** versión de package.json, «2.0.0-RC3» */
+declare const __VERSION__: string;
 declare module '*.css';

@@ -146,6 +146,8 @@ export interface Route {
   tag?: string;
   /** cortes de carretera que esta ruta esquiva */
   avoids?: string;
+  /** vehículo concreto con el que se aprende la hora de llegada, si no basta el modo («truck:t1x») */
+  veh?: string;
   /** rutas de camión: qué se ha comprobado y qué hay que vigilar (truck/check.ts) */
   truck?: import('./truck/check.ts').TruckReport;
   truckRaw?: { at: LngLat; issues: import('./truck/rules.ts').Issue[]; road: string; way: number }[];

@@ -37,7 +37,8 @@ log(`Oficiales: ${official.length} con posición y ${unplaced.length} sin ella`)
 
 // 2. Municipios (antes de fundir: Overture trae a veces la localidad de otra provincia)
 const { munis, counties } = arg('mun') ? await readMunis(arg('mun'), cc) : { munis: [] as Muni[], counties: [] as Muni[] };
-const findMuni = locator(munis), findCounty = locator(counties);
+let findMuni = locator(munis);
+const findCounty = locator(counties);
 log(`Municipios: ${munis.length}; provincias: ${counties.length}`);
 
 // 3. Fusión y fiabilidad
@@ -54,6 +55,17 @@ log(`Wikidata: ${JSON.stringify(wdStats)}`);
 // 5. Municipio de cada lugar
 // Un extracto con varios países (Senegal y Gambia, los Estados del Golfo…): solo lo que cae en este
 if (arg('recortar') && munis.length > 3) { const n = places.length, l = places.filter((p) => (p.groups?.has('overture') ?? false) || findMuni(p.at)); places.length = 0; for (const p of l) places.push(p); log(`Fuera del país: ${n - places.length}`); }
+// Donde los contornos finos son solo ciudades (Irlanda, Eslovenia, Estados Unidos), el resto cae en su condado o concejo
+{
+  let miss = 0, seen = 0;
+  for (let i = 0; i < places.length; i += Math.max(1, Math.floor(places.length / 20000))) { seen++; if (!findMuni(places[i].at)) miss++; }
+  if (counties.length && !munis.some((m) => counties.some((c) => c.name === m.name && c.area === m.area)) && miss / Math.max(1, seen) > 0.08) {
+    counties.forEach((c, i) => munis.push({ ...c, id: munis.length + i + 100000 }));
+    munis.forEach((m, i) => (m.id = i + 1));
+    findMuni = locator(munis);
+    log(`Fuera de un municipio con contorno: ${((miss / seen) * 100).toFixed(0)} %; se añaden ${counties.length} divisiones mayores`);
+  }
+}
 const count = new Map<number, number>();
 const countyOf = new Map<number, string>();
 for (const p of places) {
@@ -74,7 +86,7 @@ if (munis.length > 3) {
 const ofi = confirmOfficial(places, unplaced, ymNow);
 if (unplaced.length) log(`Registros sin posición: ${ofi.confirmados} confirman un lugar conocido y ${ofi.sinSitio} no se han encontrado`);
 for (const m of munis) { const c: [number, number] = inRings(m.rings, [(m.box[0] + m.box[2]) / 2, (m.box[1] + m.box[3]) / 2]) ? [(m.box[0] + m.box[2]) / 2, (m.box[1] + m.box[3]) / 2] : m.rings[0][0]; countyOf.set(m.id, findCounty(c)?.name ?? m.region); }
-const muniRows: MuniRow[] = munis.map((m) => ({ id: m.id, name: m.name, region: countyOf.get(m.id) ?? '', box: m.box, n: count.get(m.id) ?? 0 }));
+const muniRows: MuniRow[] = munis.filter((m) => m.box && (count.get(m.id) ?? 0) > 0).map((m) => ({ id: m.id, name: m.name, region: countyOf.get(m.id) ?? '', box: m.box, n: count.get(m.id) ?? 0 }));
 
 // 6. Qué ha cambiado
 const prev = await readState(arg('estado'));

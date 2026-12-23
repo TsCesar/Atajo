@@ -160,7 +160,7 @@ export function Planner() {
             {wx.value && <p class={`wx ${wx.value.bad ? 'bad' : ''}`}><Icon n={wx.value.icon as IconName} s={20} />A tu llegada: {wx.value.temp}°, {wx.value.text.toLowerCase()}</p>}
             {r.restricted && <p class="note">La ruta pasa por calles de acceso restringido (solo residentes, zonas de bajas emisiones, carga y descarga…). Comprueba si tu vehículo puede entrar.</p>}
             {r.source === 'offline' && <p class="note">Ruta calculada en el teléfono con la región descargada: sin tráfico ni cortes recientes. Al volver la conexión se pone al día.</p>}
-            {motor && !r.live && r.source !== 'offline' && <p class="note">Los tiempos no incluyen atascos. Para verlos en directo, añade una clave de TomTom en Ajustes.</p>}
+            {motor && !r.live && r.source !== 'offline' && <p class="note">Los tiempos no incluyen atascos. Puedes verlos en directo desde Ajustes, Tráfico.</p>}
           </>
         )}
         {motor && (

@@ -1,5 +1,5 @@
 import { useSignal } from '@preact/signals';
-import { accuracy, bandOf, MIN_SECONDS, MIN_TRIPS, type Band, type RoadKind, type TripRecord } from '../nav/eta.ts';
+import { accuracy, bandAt, MIN_SECONDS, MIN_TRIPS, type Band, type RoadKind, type TripRecord } from '../nav/eta.ts';
 import { fmtDur } from '../nav/phrases.ts';
 import { say } from '../state/app.ts';
 import { etaModel, etaTrips, forgetEta, forgetTrip } from '../state/eta.ts';
@@ -11,7 +11,7 @@ import { Page } from './panels.tsx';
 const KINDS: { id: RoadKind; label: string }[] = [{ id: 'urbana', label: 'Ciudad' }, { id: 'carretera', label: 'Carretera' }, { id: 'autovia', label: 'Autovía y autopista' }];
 const BANDS: { id: Band; label: string }[] = [
   { id: 'madrugada', label: 'Madrugada (0–6 h)' }, { id: 'manana', label: 'Mañana (6–10 h)' }, { id: 'mediodia', label: 'Mediodía (10–16 h)' },
-  { id: 'tarde', label: 'Tarde (16–20 h)' }, { id: 'noche', label: 'Noche (20–24 h)' },
+  { id: 'tarde', label: 'Tarde (16–20 h)' }, { id: 'noche', label: 'Noche (20–24 h)' }, { id: 'finde', label: 'Fin de semana (8–22 h)' },
 ];
 const pct = (f: number) => `${f >= 1 ? '+' : '−'}${Math.abs(Math.round((f - 1) * 100))} %`;
 const min = (s: number) => Math.max(1, Math.round(s / 60));
@@ -53,7 +53,7 @@ function Diverging({ rows, label }: { rows: { label: string; f: number | null; o
           );
         })}
       </svg>
-      <figcaption>A la derecha, tardas más de lo que prevé el servidor; a la izquierda, menos.</figcaption>
+      <figcaption>A la derecha, tardas más de lo previsto; a la izquierda, menos.</figcaption>
     </figure>
   );
 }
@@ -72,7 +72,7 @@ function Trips({ list }: { list: TripRecord[] }) {
           const y = i * row + 16, d = new Date(t.t);
           return (
             <g key={t.t}>
-              <title>{`${d.toLocaleDateString('es-ES')}: servidor ${min(t.base)} min, tu previsión ${t.personal ? min(t.learned) + ' min' : 'sin datos'}, real ${min(t.real)} min`}</title>
+              <title>{`${d.toLocaleDateString('es-ES')}: previsto ${min(t.base)} min, tu previsión ${t.personal ? min(t.learned) + ' min' : 'sin datos'}, real ${min(t.real)} min`}</title>
               <line x1={x(Math.min(t.base, t.real, t.learned))} x2={x(Math.max(t.base, t.real, t.learned))} y1={y} y2={y} class="viz-grid" />
               <rect x={x(t.base) - 5} y={y - 5} width="10" height="10" class="viz-m base" />
               {t.personal && <path d={`M${x(t.learned)},${y - 6} L${x(t.learned) + 6},${y + 5} L${x(t.learned) - 6},${y + 5} Z`} class="viz-m mine" />}
@@ -123,7 +123,7 @@ export function EtaStats() {
       <Diverging label="Tiempo real frente al previsto, por tipo de vía" rows={KINDS.map((k) => ({ label: k.label, f: f(byKind, k.id)?.f ?? null, obs: f(byKind, k.id)?.obs ?? 0 }))} />
       <h3 class="sec">Por franja horaria</h3>
       <Diverging label="Tiempo real frente al previsto, por franja horaria" rows={BANDS.map((b) => ({ label: b.label, f: f(byBand, b.id)?.f ?? null, obs: f(byBand, b.id)?.obs ?? 0 }))} />
-      <p class="fine">Ahora es {BANDS.find((b) => b.id === bandOf(new Date().getHours()))!.label.toLowerCase()}.</p>
+      <p class="fine">Ahora es {BANDS.find((b) => b.id === bandAt(Date.now()))!.label.toLowerCase()}.</p>
 
       <h3 class="sec">Viaje a viaje</h3>
       {trips.length ? <Trips list={trips} /> : <p class="hint">Los viajes terminados aparecerán aquí.</p>}

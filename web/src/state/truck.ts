@@ -36,7 +36,7 @@ export const calendarOf = new WeakMap<Route, CalendarHit[]>();
 export async function truckRoutes(req: Omit<RouteRequest, 'mode' | 'truck'>): Promise<Route[]> {
   const t = activeTruck.value, when = req.when ?? new Date(), exclude = [...(req.exclude ?? [])];
   if (!t) return fetchRoutes({ ...req, mode: 'truck' });
-  const check = async (l: Route[]) => { for (const r of l) { r.truck = r.source === 'offline' && r.truckRaw ? reportOffline(r, '') : await checkRoute(r, t, when, req.signal); calendarOf.set(r, await calendarAlong(r, t, when, req.signal).catch(() => [])); } return l; };
+  const check = async (l: Route[]) => { for (const r of l) { r.veh = `truck:${t.id}`; r.truck = r.source === 'offline' && r.truckRaw ? reportOffline(r, '') : await checkRoute(r, t, when, req.signal); calendarOf.set(r, await calendarAlong(r, t, when, req.signal).catch(() => [])); } return l; };
   let all = await check(await fetchRoutes({ ...req, mode: 'truck', truck: t, when }));
   for (let i = 0; i < 3 && all.every((r) => r.truck!.blocks.length); i++) {
     const n = exclude.length;

@@ -31,7 +31,7 @@ export interface TripForm {
   lunch: boolean; dinner: boolean; people: number;
   usePicks: boolean;
 }
-export const defaultForm = (stages: Stage[]): TripForm => ({ stages, date: nextDay(), leave: 600, minutes: 480, mode: 'foot', pace: 'normal', maxKm: 4, kinds: [], freeOnly: false, knownPrice: false, budget: null, meal: 0, parking: 0, night: 0, lunch: true, dinner: false, people: 1, usePicks: true });
+export const defaultForm = (stages: Stage[]): TripForm => ({ stages, date: nextDay(), mode: 'foot', maxKm: 4, kinds: [], freeOnly: false, knownPrice: false, budget: null, lunch: true, dinner: false, usePicks: true, ...settings.value.trip });
 const nextDay = () => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toLocaleDateString('sv-SE'); };
 export const KM: Record<TripMode, number> = { foot: 4, bike: 12, car: 40, moto: 40 };
 

@@ -42,6 +42,9 @@ export interface Candidate {
   price?: number;
   /** interés turístico 0-1 (solo lugares que ver) */
   interest?: number;
+  /** cocina preferida o sitio económico, si se ha pedido */
+  liked?: boolean;
+  cheap?: boolean;
   /** euros que se ahorran repostando aquí frente a la media de la ruta, ya restado el desvío */
   saving?: number;
 }
@@ -64,6 +67,8 @@ export interface Context {
   speed: number;
   /** precio medio del combustible en la zona, para comparar */
   avgPrice?: number;
+  /** camión sujeto a tiempos de conducción: la pausa toca a las 4 h 30 min */
+  truck?: boolean;
 }
 
 export interface Prefs {
@@ -72,7 +77,12 @@ export interface Prefs {
   learn: boolean;
   /** desvío máximo en minutos; 0 o sin poner: el de cada tipo de sitio (8 a 12 min) */
   maxDetour?: number;
+  /** cuánto se quiere parar, en minutos (0: da igual) y si para comer se prefiere algo económico */
+  minutes?: number;
+  cheap?: boolean;
 }
+/** Minutos que pide cada tipo de parada: con menos tiempo no se propone. */
+export const STOP_MINUTES: Record<StopCat, number> = { rest: 10, fuel: 10, charge: 25, food: 45, cafe: 15, wc: 5, sight: 45, parking: 0, market: 20, hotel: 0 };
 
 export interface Memory {
   /** cuándo se propuso cada sitio */
@@ -104,8 +114,9 @@ export const quietBeforeTurn = (speed: number) => Math.max(250, speed * 25);
 export function needs(c: Context): Record<StopCat, number> {
   const meal = (c.hour >= 13 && c.hour < 15.5) || (c.hour >= 20.5 && c.hour < 22.5);
   const km = (c.drivenM ?? 0) / 1000;
-  const byTime = c.driven >= 2 * H ? 1 : c.driven >= 1.75 * H ? 0.7 : c.driven >= 1.5 * H ? 0.4 : 0;
-  const byKm = km >= 200 ? 1 : km >= 175 ? 0.7 : km >= 150 ? 0.4 : 0;
+  // Un camión tiene la pausa obligatoria a las 4 h 30 min: se empieza a proponer con margen para llegar
+  const byTime = c.truck ? (c.driven >= 4 * H ? 1 : c.driven >= 3.5 * H ? 0.7 : c.driven >= 2 * H ? 0.35 : 0) : c.driven >= 2 * H ? 1 : c.driven >= 1.75 * H ? 0.7 : c.driven >= 1.5 * H ? 0.4 : 0;
+  const byKm = c.truck ? 0 : km >= 200 ? 1 : km >= 175 ? 0.7 : km >= 150 ? 0.4 : 0;
   const rest = Math.max(byTime, byKm);
   return {
     rest,
@@ -129,7 +140,7 @@ export function reason(cat: StopCat, c: Context): string {
   const h = Math.floor(c.driven / H), m = Math.floor((c.driven % H) / 60);
   const time = h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`;
   switch (cat) {
-    case 'rest': return c.driven >= 1.5 * H ? `Llevas ${time} al volante` : `Llevas ${Math.round((c.drivenM ?? 0) / 1000)} km al volante`;
+    case 'rest': if (c.truck && c.driven >= 3.5 * H) return `Llevas ${time} al volante: la pausa de 45 minutos toca a las 4 h 30 min`; return c.driven >= 1.5 * H ? `Llevas ${time} al volante` : `Llevas ${Math.round((c.drivenM ?? 0) / 1000)} km al volante`;
     case 'wc':
     case 'cafe': return `Llevas ${time} al volante`;
     case 'food': return c.hour >= 20.5 ? 'Es hora de cenar' : 'Es hora de comer';
@@ -196,6 +207,7 @@ export function choose(list: Candidate[], c: Context, p: Prefs, m: Memory): Pick
       // Una gasolinera bastante más barata también es motivo, aunque quede depósito para rato
       const n = cat === 'fuel' && x.saving ? Math.max(need.fuel, x.saving >= 3 ? 0.65 : x.saving >= 1.5 ? 0.45 : 0) : need[cat];
       if (!p.cats[cat] || n < floor) continue;
+      if (p.minutes && STOP_MINUTES[cat] > p.minutes) continue;
       if (c.now - (m.dismissed[cat] ?? -Infinity) < 45 * 60e3) continue;
       const maxDetour = Math.min(cat === 'sight' ? 480 : cat === 'food' || cat === 'rest' ? 720 : 600, p.maxDetour ? p.maxDetour * 60 : Infinity);
       if (detour > maxDetour) continue;
@@ -205,6 +217,7 @@ export function choose(list: Candidate[], c: Context, p: Prefs, m: Memory): Pick
       let s = n * (1 - detour / (maxDetour * 1.5)) * (x.open === null ? 0.85 : 1) * taste(m, cat, p.learn);
       // Un área que lo tiene todo vale más que una gasolinera sola
       s *= 1 + 0.08 * (x.cats.length - 1);
+      if (cat === 'food') s *= (x.liked ? 1.35 : 1) * (p.cheap ? (x.cheap ? 1.25 : 0.6) : 1);
       if (cat === 'fuel' && x.price && c.avgPrice) s *= Math.min(1.2, Math.max(0.8, 1 + (c.avgPrice - x.price) * 4));
       if (!best || s > best.score) best = { c: x, cat, score: s, detour };
     }

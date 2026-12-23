@@ -6,7 +6,7 @@ import type { Mode, Route } from '../types.ts';
  * explicable, sin IA. Nunca supone velocidades por encima del límite legal.
  */
 export type RoadKind = 'urbana' | 'carretera' | 'autovia';
-export type Band = 'madrugada' | 'manana' | 'mediodia' | 'tarde' | 'noche';
+export type Band = 'madrugada' | 'manana' | 'mediodia' | 'tarde' | 'noche' | 'finde';
 
 /** Límite genérico en España si la vía no lo indica (km/h). */
 const GENERIC: Record<RoadKind, number> = { urbana: 50, carretera: 90, autovia: 120 };
@@ -41,7 +41,17 @@ export function kindOf(limitKmh: number, predSpeedMs: number): RoadKind {
 export function bandOf(hour: number): Band {
   return hour < 6 ? 'madrugada' : hour < 10 ? 'manana' : hour < 16 ? 'mediodia' : hour < 20 ? 'tarde' : 'noche';
 }
-export const cellKey = (mode: Mode, k: RoadKind, b: Band) => `${mode}|${k}|${b}`;
+/** Franja de un momento concreto: los fines de semana de 8 a 22 h se cuentan aparte, porque el tráfico es otro. */
+export function bandAt(t: number): Band {
+  const x = new Date(t), h = x.getHours(), w = x.getDay();
+  return (w === 0 || w === 6) && h >= 8 && h < 22 ? 'finde' : bandOf(h);
+}
+export const cellKey = (veh: string, k: RoadKind, b: Band) => `${veh}|${k}|${b}`;
+/**
+ * De qué vehículo se aprende: coche, moto o cada camión por separado. Con tráfico en directo la previsión ya
+ * cuenta los atascos, así que va en otra casilla: si no, se contarían dos veces.
+ */
+export const vehOf = (r: Route) => `${r.veh ?? r.mode}${r.live ? '+t' : ''}`;
 
 /** Segundos previstos por el servidor hasta el metro `d` de la ruta. */
 export function timeAt(r: Route, d: number): number {
@@ -71,11 +81,9 @@ export class TripLog {
   moving = 0;
   private route: Route;
   private last: { d: number; t: number } | null = null;
-  private mode: Mode;
 
   constructor(route: Route) {
     this.route = route;
-    this.mode = route.mode;
   }
 
   /** Ruta nueva (recálculo, parada añadida): lo aprendido hasta ahora se conserva. */
@@ -125,7 +133,7 @@ export class TripLog {
     const pred = timeAt(this.route, d) - timeAt(this.route, p.d);
     if (pred <= 0) return;
     const mid = (p.d + d) / 2, road = roadAt(this.route, mid);
-    const k = cellKey(this.mode, road.kind, bandOf(new Date(t).getHours()));
+    const k = cellKey(vehOf(this.route), road.kind, bandAt(t));
     const c = (this.cells[k] ??= { pred: 0, real: 0, legal: 0 });
     c.pred += pred;
     c.real += dt + wait;
@@ -155,16 +163,16 @@ export const PRIOR_S = 900;
  * más pesa el viaje actual; sin datos del viaje, queda lo de `remaining`. Nunca por debajo del
  * límite legal ni por encima del doble.
  */
-export function dynamicRemaining(r: Route, d: number, m: EtaModel, hour: number, trip: TripLog | null): { secs: number; base: number; learned: boolean; live: boolean } {
+export function dynamicRemaining(r: Route, d: number, m: EtaModel, when: number, trip: TripLog | null): { secs: number; base: number; learned: boolean; live: boolean } {
   const base = timeAt(r, r.line.length) - timeAt(r, d);
   const now = trip ? tripByKind(trip) : {};
-  const L = r.line, band = bandOf(hour);
+  const L = r.line, veh = vehOf(r), band = clock(when);
   let secs = 0, used = false, live = false;
   for (let i = Math.max(0, L.indexAt(d)); i < L.coords.length - 1; i++) {
     const a = Math.max(d, L.cum[i]), b = L.cum[i + 1];
     if (b <= a) continue;
     const pred = timeAt(r, b) - timeAt(r, a);
-    const road = roadAt(r, (a + b) / 2), prior = factor(m, cellKey(r.mode, road.kind, band));
+    const road = roadAt(r, (a + b) / 2), prior = factorFor(m, veh, road.kind, band(secs));
     const t = now[road.kind];
     let f = prior ?? 1;
     if (t && t.pred >= 120) {
@@ -235,21 +243,38 @@ export function factor(m: EtaModel, k: string): number | null {
 }
 
 /**
+ * Factor para un tramo: el de su franja y, si aún hay poco, el de ese tipo de vía a cualquier hora. Con tráfico en
+ * directo y sin nada aprendido todavía con él, solo se aplica la mitad de la corrección normal.
+ */
+export function factorFor(m: EtaModel, veh: string, kind: RoadKind, band: Band): number | null {
+  const own = factor(m, cellKey(veh, kind, band));
+  if (own !== null) return own;
+  if (m.trips < MIN_TRIPS) return null;
+  let f = 0, w = 0, min = 0;
+  for (const b of ['madrugada', 'manana', 'mediodia', 'tarde', 'noche', 'finde'] as Band[]) { const c = m.cells[cellKey(veh, kind, b)]; if (c) { f += c.f * c.obs; min += c.min * c.obs; w += c.obs; } }
+  if (w >= MIN_SECONDS * 1.5) return Math.min(2, Math.max(min / w, f / w));
+  if (veh.endsWith('+t')) { const x = factorFor(m, veh.slice(0, -2), kind, band); return x === null ? null : 1 + (x - 1) / 2; }
+  return null;
+}
+/** Franja a la que se llega a cada tramo: en un viaje largo la hora cambia por el camino. `when`: hora del día (0-23) o momento (ms). */
+const clock = (when: number) => (when < 24 ? () => bandOf(when) : (secs: number) => bandAt(when + secs * 1000));
+
+/**
  * Segundos que faltan desde el metro `d`, corrigiendo cada tramo con su factor aprendido. Donde no
  * hay datos se usa lo que dice el servidor. `base` es lo mismo sin corregir, para aplicar la
  * proporción a otra estimación (por ejemplo, la que ya incluye el tráfico). `learned` indica si se
  * ha corregido algo.
  */
-export function remaining(r: Route, d: number, m: EtaModel, hour: number): { secs: number; base: number; learned: boolean } {
+export function remaining(r: Route, d: number, m: EtaModel, when: number): { secs: number; base: number; learned: boolean } {
   const base = timeAt(r, r.line.length) - timeAt(r, d);
   if (m.trips < MIN_TRIPS) return { secs: base, base, learned: false };
-  const L = r.line, band = bandOf(hour);
+  const L = r.line, veh = vehOf(r), band = clock(when);
   let secs = 0, used = false;
   for (let i = Math.max(0, L.indexAt(d)); i < L.coords.length - 1; i++) {
     const a = Math.max(d, L.cum[i]), b = L.cum[i + 1];
     if (b <= a) continue;
     const pred = timeAt(r, b) - timeAt(r, a);
-    const road = roadAt(r, (a + b) / 2), f = factor(m, cellKey(r.mode, road.kind, band));
+    const road = roadAt(r, (a + b) / 2), f = factorFor(m, veh, road.kind, band(secs));
     if (f !== null) used = true;
     secs += pred * (f ?? 1);
   }

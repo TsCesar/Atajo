@@ -10,6 +10,8 @@ const HEDGE = 3500;
 
 export interface OsmElement {
   id: number;
+  /** identificador propio, cuando no viene de una consulta en vivo */
+  key?: string;
   type: 'node' | 'way' | 'relation';
   at: LngLat;
   tags: Record<string, string>;

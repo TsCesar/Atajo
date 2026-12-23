@@ -21,7 +21,8 @@ import { ArrivedCard, FreeView, NavMenu, NavView, ReportSheet } from './ui/navvi
 import { FilterLayer } from './ui/filters.tsx';
 import { Credit, Explore, LocationCard, MapControls, TopChips } from './ui/explore.tsx';
 import { Icon, landscape, safe } from './ui/kit.tsx';
-import { About, CameraSheet, HazardSheet, LayersSheet, Licenses, Settings } from './ui/panels.tsx';
+import { About, CameraSheet, HazardSheet, LayersSheet, Licenses } from './ui/panels.tsx';
+import { Advanced, Settings, UsagePage } from './ui/settings.tsx';
 import { Offline } from './ui/regions.tsx';
 import { GpsDiagnostics } from './ui/diagnostics.tsx';
 import { EtaStats } from './ui/etastats.tsx';
@@ -32,7 +33,7 @@ import { SearchScreen } from './ui/search.tsx';
 import { MySights, SightListPage, SightPage, SightsMap, SightsPage } from './ui/sights.tsx';
 import { ItineraryPage, TripPage } from './ui/trip.tsx';
 import { TruckEdit, TruckHours, TrucksPage } from './ui/truck.tsx';
-import { AllCategories, Privacy, UsagePage } from './ui/data.tsx';
+import { AllCategories, Privacy } from './ui/data.tsx';
 import { parseLink, type AvoidKey, type LinkAction, type Target } from './api/links.ts';
 import { conn } from './state/net.ts';
 import { refreshFlags } from './state/features.ts';
@@ -84,7 +85,8 @@ function App() {
       )}
       <LocationCard />
       {s.id === 'search' && <SearchScreen why={s.for} text={s.text} />}
-      {s.id === 'settings' && <Settings />}
+      {s.id === 'settings' && <Settings key={s.tab ?? ''} tab={s.tab} />}
+      {s.id === 'advanced' && <Advanced />}
       {s.id === 'offline' && <Offline />}
       {s.id === 'about' && <About />}
       {s.id === 'licenses' && <Licenses />}

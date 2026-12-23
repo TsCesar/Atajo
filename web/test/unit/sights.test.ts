@@ -1,0 +1,87 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { cataluna, euskadi, francia, jcyl, madrid } from '../../src/api/events.ts';
+import type { AtlasPlace } from '../../src/atlas/format.ts';
+import { clip, readPhotos, sectionsOf } from '../../src/explore/media.ts';
+import { SECTIONS } from '../../src/explore/sections.ts';
+import { dedupe, sightOf, visitKind } from '../../src/explore/sights.ts';
+
+const pl = (cat: string, o: Partial<AtlasPlace> = {}): AtlasPlace => ({ id: 'n1', name: 'X', at: [-5.56, 42.6], cat, q: 80, state: 'confirmado', date: 202612, src: 1, ...o });
+
+test('qué se visita: lo notable sí, lo corriente no', () => {
+  assert.equal(visitKind(pl('building:cathedral')), 'religioso');
+  assert.equal(visitKind(pl('historic:castle')), 'historia');
+  assert.equal(visitKind(pl('tourism:museum')), 'cultura');
+  assert.equal(visitKind(pl('place:square')), null, 'una plaza cualquiera no');
+  assert.equal(visitKind(pl('place:square', { wd: 'Q1', imp: 0.4 })), 'historia');
+  assert.equal(visitKind(pl('leisure:park')), null);
+  assert.equal(visitKind(pl('leisure:park', { tags: { wikipedia: 'es:Parque' } })), 'naturaleza');
+  assert.equal(visitKind(pl('historic:castle', { state: 'cerrado' })), null, 'lo cerrado no se recomienda');
+  assert.equal(visitKind(pl('historic:building', { name: 'ruta europea E25', imp: 0.7, tags: { visita: 'otro' } })), null, 'una carretera no es un monumento');
+  assert.equal(visitKind(pl('amenity:pharmacy')), null);
+  assert.equal(visitKind(pl('leisure:stadium', { imp: 0.3, tags: { visita: 'ocio' } })), null);
+  assert.equal(visitKind(pl('history_museum', { q: 70 })), 'cultura');
+  assert.equal(visitKind(pl('history_museum', { q: 20 })), null, 'dato poco fiable');
+});
+
+test('ficha de visita: precio, gratis y protección salen de los datos', () => {
+  const m = sightOf(pl('tourism:museum', { hours: 'Tu-Su 10:00-14:00', tags: { fee: 'yes', charge: '5 EUR', heritage: 'bic', image: 'M.jpg' }, imp: 0.4 }), 'ES', '2026-12-23')!;
+  assert.equal(m.price, 5);
+  assert.equal(m.fee, 'de pago');
+  assert.equal(m.heritage, 'Bien de Interés Cultural');
+  assert.match(m.image!.url, /Special:FilePath\/M\.jpg\?width=500/);
+  assert.equal(sightOf(pl('tourism:viewpoint'), 'ES', '')!.fee, 'gratis', 'un mirador es un espacio público');
+  assert.equal(sightOf(pl('tourism:viewpoint', { tags: { access: 'private' } }), 'ES', '')!.fee, undefined);
+  assert.equal(sightOf(pl('historic:castle'), 'ES', '')!.fee, undefined, 'si no se sabe, no se dice que es gratis');
+});
+
+test('el mismo monumento no sale dos veces', () => {
+  const a = sightOf(pl('building:cathedral', { id: 'w1', name: 'Catedral de León', imp: 0.8 }), 'ES', '')!, b = sightOf(pl('tourism:attraction', { id: 'n2', name: 'Catedral de Santa María de León', at: [-5.5601, 42.6001], hours: 'Mo-Su 09:30-18:00' }), 'ES', '')!, c = sightOf(pl('tourism:museum', { id: 'n3', name: 'Museo de León' }), 'ES', '')!;
+  const l = dedupe([b, c, a]);
+  assert.equal(l.length, 3, 'nombres distintos no se juntan a ciegas');
+  const d = dedupe([a, { ...b, name: 'Catedral de León' }, c]);
+  assert.equal(d.length, 2);
+  assert.equal(d.find((x) => x.name === 'Catedral de León')!.hours, 'Mo-Su 09:30-18:00', 'se queda con el horario del otro');
+});
+
+test('secciones: gratis solo lo confirmado, joyas con historia, imprescindibles por importancia', () => {
+  const mk = (id: string, importance: number, o = {}) => ({ id, name: id, at: [0, 0] as [number, number], kind: 'historia' as const, importance, sources: ['datos' as const], ...o });
+  const l = [mk('A', 0.9), mk('B', 0.3, { heritage: 'Bien de Interés Cultural' }), mk('C', 0.5, { fee: 'gratis' }), mk('D', 0.05)];
+  const s = (id: string) => SECTIONS.find((x) => x.id === id)!.pick(l).map((x) => x.id);
+  assert.equal(s('imprescindibles')[0], 'A');
+  assert.deepEqual(s('gratis'), ['C']);
+  assert.deepEqual(s('joyas'), ['B']);
+});
+
+test('historia y curiosidades del texto de un artículo', () => {
+  const t = `Intro.\n\n== Historia ==\n${'Se levantó en el siglo XIII sobre unas termas romanas. '.repeat(3)}\n\n=== Reformas ===\nOtra cosa.\n\n== Leyendas ==\n${'Cuentan que un topo deshacía la obra por las noches. '.repeat(3)}\n== Referencias ==\nx`;
+  const s = sectionsOf(t);
+  assert.match(s.historia!, /^Se levantó/);
+  assert.match(s.curiosidades!, /topo/);
+  assert.equal(sectionsOf('Sin apartados').historia, undefined);
+  assert.equal(clip('Una frase. Otra frase larga que no cabe entera aquí.', 20), 'Una frase.');
+});
+
+test('fotos: solo licencias libres, con su autor', () => {
+  const p = (lic: string, o = {}) => ({ title: 'File:A.jpg', imageinfo: [{ thumburl: 'https://u/t.jpg', url: 'https://u/f.jpg', mime: 'image/jpeg', width: 2000, descriptionurl: 'https://c/A', extmetadata: { LicenseShortName: { value: lic }, Artist: { value: '<a href="x">Ana &amp; Luis</a>' } }, ...o }] });
+  assert.equal(readPhotos({ query: { pages: [p('CC BY-SA 4.0')] } })[0].author, 'Ana & Luis');
+  assert.equal(readPhotos({ query: { pages: [p('CC BY-NC 2.0')] } }).length, 0, 'no comercial no vale');
+  assert.equal(readPhotos({ query: { pages: [p('')] } }).length, 0, 'sin licencia no se usa');
+  assert.equal(readPhotos({ query: { pages: [p('CC0', { width: 200 })] } }).length, 0, 'demasiado pequeña');
+  assert.equal(readPhotos({ query: { pages: [p('CC0', { mime: 'image/svg+xml' })] } }).length, 0);
+});
+
+test('agendas: respuestas reales de cada fuente', () => {
+  const [a] = jcyl({ results: [{ titulo: "'Acéfalo'. Exposición de Daniel Verbis. (GALERÍA ÁRMAGA)", fecha_inicio: '2026-11-28', fecha_fin: '2027-01-16', hora_inicio: 'Lunes 18:00 a 20:30 h.', precio: 'Entrada libre', categoria: 'Exposiciones', lugar_celebracion: 'Galería Ármaga', latitud: 42.59797920126664, longitud: -5.573909282684326, nombre_localidad: 'León', enlace_contenido: 'https://cultura.jcyl.es/web/x/Evento/1285701625843/Comunicacion' }] });
+  assert.equal(a.free, true);
+  assert.equal(a.id, 'jcyl:1285701625843');
+  assert.deepEqual(a.at, [-5.573909282684326, 42.59797920126664]);
+  const [e] = euskadi({ items: [{ id: '2026122213230147', typeEs: 'Otro', nameEs: 'Olentzero y Mari Domingi en Erandio', startDate: '2026-12-23T00:00:00Z', endDate: '2026-12-24T00:00:00Z', priceEs: 'Gratis', municipalityEs: 'Erandio', municipalityLatitude: '43.307458', municipalityLongitude: '-2.946418' }] });
+  assert.equal(e.to, '2026-12-24');
+  const [c] = cataluna([{ codi: '2026111000012', denominaci: 'Here comes your man', data_inici: '2026-12-21T00:00:00.000', data_fi: '2026-12-23T00:00:00.000', gratuita: 'No', entrades: 'Preu: 19 €', espai: 'DAU al Sec', latitud: '41.3713106', longitud: '2.1648353', tags_categor_es: 'agenda:categories/teatre' }]);
+  assert.deepEqual([c.kind, c.free, c.from], ['Teatro', false, '2026-12-21']);
+  const [m] = madrid({ '@graph': [{ id: '50430455', title: '1927. Lorca', free: 0, price: '3 euros', dtstart: '2027-01-27 18:00:00.0', dtend: '2027-01-27 23:59:00.0', time: '18:00', 'event-location': 'Teatro Español', location: { latitude: 40.4148, longitude: -3.7001 }, link: 'http://x' }] });
+  assert.equal(m.price, '3 euros');
+  const [f] = francia({ results: [{ uid: '77342248', title_fr: 'Les Misérables', daterange_fr: '11 novembre 2026 - 10 janvier 2027', firstdate_begin: '2026-11-11T18:30:00+00:00', lastdate_end: '2027-01-10T22:00:00+00:00', conditions_fr: null, location_name: 'Théâtre du Châtelet', location_city: 'Paris', location_coordinates: { lon: 2.346764, lat: 48.8576 }, canonicalurl: 'https://openagenda.com/x' }] });
+  assert.equal(f.town, 'Paris');
+});

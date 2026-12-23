@@ -146,7 +146,7 @@ export function Offline() {
       <h3 class="sec">Añadir</h3>
       <WorldPicker />
       <Toggle on={settings.value.offlineWifiOnly} label="Descargar solo con wifi" sub="Con datos móviles, las descargas esperan sin gastar" onChange={(v) => set({ offlineWifiOnly: v })} />
-      <p class="fine">Con una zona descargada puedes ver el mapa, calcular y recalcular rutas, añadir paradas y buscar sin conexión. Datos © colaboradores de OpenStreetMap (ODbL); mapa © OpenMapTiles.</p>
+      <p class="fine">Con una zona descargada puedes ver el mapa, calcular y recalcular rutas, añadir paradas y buscar sin conexión. © OpenStreetMap, OpenMapTiles.</p>
     </Page>
   );
 }

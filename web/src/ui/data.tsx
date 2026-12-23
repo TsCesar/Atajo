@@ -2,8 +2,6 @@ import { importGpx } from '../state/app.ts';
 import { enabled } from '../state/features.ts';
 import { useSignal } from '@preact/signals';
 import { CATEGORIES, groupOf } from '../api/overpass.ts';
-import { serviceName } from '../api/health.ts';
-import { usage } from '../api/http.ts';
 import { host, on } from '../native/bridge.ts';
 import { openAnyCategory, openSights, push, say } from '../state/app.ts';
 import { etaModel, forgetEta } from '../state/eta.ts';
@@ -32,21 +30,7 @@ export function AllCategories() {
           {list.map((c) => <Row key={c.id} lead={<i class="dot"><PlaceIcon n={c.icon} s={20} /></i>} title={c.label} onClick={() => openAnyCategory(c)} />)}
         </section>
       ))}
-      <p class="fine">Datos de © colaboradores de OpenStreetMap. Las farmacias de guardia no aparecen: no hay una fuente abierta y fiable con los turnos de toda España.</p>
-    </Page>
-  );
-}
-
-/** Peticiones a cada servicio desde este teléfono: hoy y los últimos 30 días. */
-export function UsagePage() {
-  const today = usage.total(1), month = usage.total(30);
-  return (
-    <Page title="Datos y servicios">
-      <p>Cuántas veces ha consultado Atajo cada servicio desde este teléfono. Sirve para conocer el uso real; no se envía a nadie.</p>
-      <h3 class="sec">Hoy</h3>
-      {today.length ? today.map(([h, n]) => <Row key={h} title={serviceName(h)} end={<b>{n}</b>} />) : <p class="empty">Ninguna consulta todavía.</p>}
-      <h3 class="sec">Últimos 30 días</h3>
-      {month.map(([h, n]) => <Row key={h} title={serviceName(h)} sub={h} end={<b>{n}</b>} />)}
+      <p class="fine">Las farmacias de guardia no aparecen: no hay una fuente abierta y fiable con los turnos de toda España.</p>
     </Page>
   );
 }
@@ -111,7 +95,7 @@ export function Privacy() {
       <h3 class="sec">Copia de seguridad</h3>
       <Btn n="download-simple" label="Exportar mis datos" onClick={exportAll} />
       <Btn n="upload-simple" label="Importar favoritos" onClick={importFavs} />
-      <p class="fine">La copia incluye ajustes, sitios y lo aprendido; la clave de TomTom no se exporta.</p>
+      <p class="fine">La copia incluye ajustes, sitios y lo aprendido; la clave de tráfico no se exporta.</p>
       <h3 class="sec">Empezar de cero</h3>
       <Btn n="trash" label={sure.value === 'all' ? 'Toca otra vez: se borra todo' : 'Restablecer Atajo'} kind="danger" onClick={() => confirm('all', () => { try { localStorage.clear(); indexedDB.deleteDatabase('atajo'); } catch { /* nada */ } location.reload(); }, 'Restableciendo')} />
     </Page>

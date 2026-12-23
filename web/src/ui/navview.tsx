@@ -204,9 +204,9 @@ export function StopDetailSheet() {
       <Row lead={<Icon n="path" s={22} />} title={`${d.real ? '' : '≈ '}+${Math.max(1, Math.round(d.pick.detour / 60))} min de desvío`} sub={`A ${fmtDist(d.distance)} por delante${d.real ? ', calculado con la ruta real' : ', estimado'}`} />
       <Row lead={<Icon n="info" s={22} />} title={d.why} sub={c.cats.map((k) => CAT_SHORT[k]).join(', ')} />
       {c.price && <Row lead={<Icon n="gas-pump" s={22} />} title={`${fmtPrice(c.price)}/l`} sub={c.saving && c.saving >= 0.5 ? `Unos ${c.saving.toFixed(2).replace('.', ',')} € menos que la media de la ruta con ${settings.value.fuelLiters} l, contando el desvío` : 'Precio del Ministerio para la Transición Ecológica'} />}
-      {o ? <Row lead={<Icon n="clock" s={22} />} title={o.text} /> : <Row lead={<Icon n="clock" s={22} />} title="Horario sin datos" sub="OpenStreetMap no tiene su horario" />}
+      {o ? <Row lead={<Icon n="clock" s={22} />} title={o.text} /> : <Row lead={<Icon n="clock" s={22} />} title="Horario sin confirmar" />}
       {facts(d.tags, settings.value.evConnector).map((f, i) => <Row key={i} lead={<Icon n={f.icon as IconName} s={22} />} title={f.title} sub={f.sub} />)}
-      <p class="fine">Datos de OpenStreetMap{c.price ? ' y del Ministerio' : ''}. Pueden no estar al día.</p>
+      <p class="fine">Los datos pueden no estar al día.</p>
       <div class="prompt-acts">
         <Btn label="Descartar" onClick={() => act(d.dismiss)} />
         <Btn label="Añadir parada" kind="main" onClick={() => act(d.accept)} />
@@ -328,7 +328,7 @@ export function FreeView() {
       <div class="nav-bottom" ref={bottom}>
         <div class="bar">
           <button type="button" class="bar-x" aria-label="Salir del modo conducción" onClick={endTrip}><Icon n="x" s={26} /></button>
-          <button type="button" class="bar-eta free" onClick={() => push({ id: 'search', for: 'go' })}><Icon n="magnifying-glass" s={22} /><span>¿A dónde vamos?</span></button>
+          <button type="button" class="bar-eta free" onClick={() => push({ id: 'search', for: 'go' })}><Icon n="magnifying-glass" s={22} /><span>¿Adónde vamos?</span></button>
         </div>
       </div>
     </div>

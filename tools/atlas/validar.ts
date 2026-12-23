@@ -38,7 +38,8 @@ if (prev) {
   for (const c of ['pharmacy', 'fuel', 'hospital', 'food', 'cafe', 'market', 'hotel', 'bank']) { const a = prev.categorias?.[c] ?? 0, b = info.categorias?.[c] ?? 0; if (a > 200) check(b / a > 0.85, `${c}: ${a} → ${b}`); }
 }
 check((info.estado.cerrado ?? 0) / info.lugares < 0.2, `cerrados: ${(((info.estado.cerrado ?? 0) / info.lugares) * 100).toFixed(1)} %`);
-if (info.municipios) check(info.conMunicipio / info.lugares > 0.9, `con municipio: ${((info.conMunicipio / info.lugares) * 100).toFixed(1)} %`);
+// Costas, islas y fronteras dejan sitios fuera de todo contorno; en España, casi ninguno
+if (info.municipios) check(info.conMunicipio / info.lugares > (dir.cc === 'ES' ? 0.95 : 0.7), `con municipio: ${((info.conMunicipio / info.lugares) * 100).toFixed(1)} %`);
 
 // 3. Búsquedas que deben salir (tools/atlas/pruebas/<cc>.json): datos reales, no añadidos a mano
 const cases = `${import.meta.dirname}/pruebas/${dir.cc.toLowerCase()}.json`;

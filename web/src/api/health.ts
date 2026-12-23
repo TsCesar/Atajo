@@ -89,15 +89,13 @@ export class Usage {
   }
 }
 
-/** Nombre del servicio a partir del dominio, como lo verá el usuario. */
-export function serviceName(host: string): string {
-  const m: [RegExp, string][] = [
-    [/openfreemap/, 'Mapa (OpenFreeMap)'], [/valhalla|routing\.openstreetmap/, 'Rutas (FOSSGIS)'], [/photon/, 'Búsqueda (Photon)'],
-    [/cartociudad/, 'Direcciones (CartoCiudad)'], [/nominatim/, 'Direcciones (Nominatim)'], [/overpass|maps\.mail\.ru/, 'Lugares (Overpass)'],
-    [/raw\.githubusercontent/, 'Índice abierto de lugares (Overture)'],
-    [/dgt\.es/, 'Tráfico (DGT)'], [/gencat|transit/, 'Tráfico (SCT)'], [/minetur|serviciosmin|miteco/, 'Gasolineras (Ministerio)'],
-    [/open-meteo/, 'Tiempo (Open-Meteo)'], [/wikipedia|wikimedia/, 'Wikipedia'], [/ign\.es/, 'Satélite (IGN)'], [/eox/, 'Satélite (EOX)'],
-    [/amazonaws/, 'Relieve'], [/tomtom/, 'Tráfico en directo (TomTom)'],
+export type ServiceKind = 'mapa' | 'rutas' | 'busqueda' | 'lugares' | 'trafico' | 'combustible' | 'fichas' | 'tiempo' | 'otros';
+/** Para qué sirve cada dominio que se consulta: lo que se enseña es la función, no el proveedor. */
+export function serviceKind(host: string): ServiceKind {
+  const m: [RegExp, ServiceKind][] = [
+    [/openfreemap|ign\.es|eox|amazonaws/, 'mapa'], [/valhalla|routing\.openstreetmap/, 'rutas'], [/photon|cartociudad|nominatim|data\.gouv|kadaster|geo\.admin|census\.gov|postcodes|kartverket|geonorge/, 'busqueda'],
+    [/overpass|maps\.mail\.ru|githubusercontent|github\.com/, 'lugares'], [/dgt\.es|gencat|transit|tomtom|bison-fute|ndw\.nu|autobahn|digitraffic|verkeerscentrum|euskadi\.eus/, 'trafico'],
+    [/minetur|serviciosmin|miteco/, 'combustible'], [/wikipedia|wikimedia|wikidata|jcyl|opendatasoft|madrid\.es/, 'fichas'], [/open-meteo/, 'tiempo'],
   ];
-  return m.find(([re]) => re.test(host))?.[1] ?? host;
+  return m.find(([re]) => re.test(host))?.[1] ?? 'otros';
 }

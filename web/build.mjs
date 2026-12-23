@@ -3,6 +3,7 @@ import { build, context } from 'esbuild';
 import fs from 'node:fs';
 const dev = process.argv.includes('--dev');
 const target = ['chrome94'];
+const VERSION = JSON.parse(fs.readFileSync('package.json', 'utf8')).version.replace(/-rc\./, '-RC');
 
 /** `import code from 'inline:./x.ts'` -> el módulo empaquetado como texto, para crear workers desde un Blob. */
 const inline = {
@@ -32,7 +33,7 @@ const opts = {
   jsxImportSource: 'preact',
   loader: { '.woff2': 'copy' },
   external: ['/fonts/*'],
-  define: { __DEV__: String(dev) },
+  define: { __DEV__: String(dev), __VERSION__: JSON.stringify(VERSION) },
   plugins: [inline],
   metafile: true,
   logLevel: 'info',
