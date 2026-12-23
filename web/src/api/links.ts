@@ -1,6 +1,8 @@
 import type { LngLat } from '../util/geo.ts';
 import type { Mode } from '../types.ts';
 import { own } from '../util/own.ts';
+import { KINDS, review } from '../truck/profiles.ts';
+import type { Truck, TruckKind, TunnelCode } from '../truck/rules.ts';
 
 /**
  * Atajo Navigation API: enlaces `atajo://` que otras apps, webs o atajos del sistema pueden abrir.
@@ -11,15 +13,18 @@ import { own } from '../util/own.ts';
  *   atajo://navigate?address=Calle%20de%20Alcalá%2050,%20Madrid
  *   atajo://add-stop?lat=..&lng=..[&name=..]
  *   atajo://plan?[from=lat,lng&]to=lat,lng[&via=lat,lng|lat,lng][&mode=..]
+ *   atajo://plan?to=..&stop=lat,lng,Nombre&stop=Calle%20Mayor%201,%20León   (paradas con nombre o por dirección)
  *   atajo://search?q=gasolinera
+ *   …&vehicle=articulado&height=4&width=2.55&length=16.5&weight=38&gvw=40&axleload=11.5&axles=5&hazmat=D
+ *     (vehículo grande: metros y toneladas; hazmat = código de túnel del ADR, o «yes»)
  *   …&avoid=tolls,motorways,ferries,unpaved  (preferencias de la ruta: peajes, autopistas, ferris, sin asfaltar)
  */
 export type Target = { at: LngLat; name?: string } | { address: string; name?: string };
 
 export type LinkAction =
-  | { kind: 'navigate'; to: Target; mode?: Mode; avoid?: AvoidKey[] }
+  | { kind: 'navigate'; to: Target; mode?: Mode; avoid?: AvoidKey[]; truck?: Truck }
   | { kind: 'add-stop'; stop: Target }
-  | { kind: 'plan'; from?: LngLat; to: Target; via: LngLat[]; mode?: Mode; avoid?: AvoidKey[] }
+  | { kind: 'plan'; from?: LngLat; to: Target; via: LngLat[]; stops?: Target[]; mode?: Mode; avoid?: AvoidKey[]; truck?: Truck }
   | { kind: 'search'; q: string }
   | { kind: 'error'; why: string };
 
@@ -33,7 +38,40 @@ const MODES: Record<string, Mode> = {
   moto: 'moto', motorcycle: 'moto',
   bike: 'bike', bici: 'bike', bicycle: 'bike', cycling: 'bike',
   foot: 'foot', pie: 'foot', walking: 'foot', walk: 'foot',
+  truck: 'truck', camion: 'truck', lorry: 'truck', hgv: 'truck',
 };
+const VEHICLES: Record<string, TruckKind> = {
+  rigido: 'rigido', rigid: 'rigido', tractora: 'tractora', tractor: 'tractora', articulado: 'articulado', articulated: 'articulado', semi: 'articulado',
+  tren: 'trenCarretera', roadtrain: 'trenCarretera', remolque: 'remolque', trailer: 'remolque', cisterna: 'cisterna', tanker: 'cisterna',
+  furgoneta: 'furgoneta', van: 'furgoneta', autocaravana: 'autocaravana', motorhome: 'autocaravana', camper: 'autocaravana',
+};
+/** Vehículo que manda la otra app. Lo que no dice se rellena con la plantilla de su tipo; lo imposible se rechaza. */
+function vehicle(q: URLSearchParams): Truck | string | undefined {
+  const keys: [string, 'height' | 'width' | 'length' | 'weight' | 'mma' | 'axle' | 'axles', number][] = [['height', 'height', 6], ['width', 'width', 5], ['length', 'length', 45], ['weight', 'weight', 120], ['gvw', 'mma', 120], ['axleload', 'axle', 30], ['axles', 'axles', 12]];
+  const v = q.get('vehicle'), hz = q.get('hazmat');
+  if (v === null && hz === null && !keys.some(([k]) => q.get(k) !== null)) return undefined;
+  const kind = v === null ? 'rigido' : own(VEHICLES, v.trim().toLowerCase());
+  if (!kind) return 'Vehículo desconocido: usa rigido, tractora, articulado, tren, remolque, cisterna, furgoneta o autocaravana';
+  const t: Truck = { ...structuredClone(KINDS[kind].make), id: 'api', name: clean(q.get('vehiclename') ?? '', 40) || `${KINDS[kind].label} (de otra app)`, kind };
+  for (const [k, f, max] of keys) {
+    const s = q.get(k);
+    if (s === null) continue;
+    const n = /^\d{1,3}([.]\d{1,3})?$/.test(s.trim()) ? Number(s) : NaN;
+    if (!(n > 0 && n <= max) || (f === 'axles' && !Number.isInteger(n))) return `Valor no válido en ${k}`;
+    t[f] = n;
+  }
+  // Si solo llega la masa real o solo la máxima, la otra no puede contradecirla
+  if (q.get('gvw') === null && t.weight > t.mma) t.mma = t.weight;
+  if (q.get('weight') === null && t.weight > t.mma) t.weight = t.mma;
+  if (q.get('axleload') === null) t.axle = Math.min(Math.max(t.axle, Math.ceil((t.weight / t.axles) * 10) / 10), t.weight);
+  if (hz !== null) {
+    const c = hz.trim().toUpperCase();
+    if (!/^(YES|SI|B|C|D|E)$/.test(c)) return 'Valor no válido en hazmat: usa yes o el código de túnel (B, C, D o E)';
+    t.adr = { on: true, code: (/^[BCDE]$/.test(c) ? c : '') as TunnelCode, water: false };
+  }
+  const bad = review(t).find((x) => x.bad);
+  return bad ? `Vehículo no válido: ${bad.text}` : t;
+}
 
 /** Quita caracteres de control y espacios sobrantes; recorta a `max`. */
 export function clean(s: string, max: number): string {
@@ -78,7 +116,7 @@ export function parseLink(raw: string): LinkAction | null {
   let mode: Mode | undefined;
   if (one('mode') !== null) {
     mode = MODES[one('mode')!.trim().toLowerCase()];
-    if (!mode) return { kind: 'error', why: 'Modo de transporte desconocido: usa car, moto, bike o foot' };
+    if (!mode) return { kind: 'error', why: 'Modo de transporte desconocido: usa car, moto, bike, foot o truck' };
   }
 
   let avoid: AvoidKey[] | undefined;
@@ -88,6 +126,11 @@ export function parseLink(raw: string): LinkAction | null {
     if (bad) return { kind: 'error', why: `Preferencia desconocida en avoid: ${bad.slice(0, 20)} (usa tolls, motorways, ferries o unpaved)` };
     avoid = [...new Set(parts.map((x) => own(AVOID, x)!))];
   }
+
+  const veh = action === 'navigate' || action === 'plan' ? vehicle(q) : undefined;
+  if (typeof veh === 'string') return { kind: 'error', why: veh };
+  if (veh && mode && mode !== 'truck') return { kind: 'error', why: 'Con un vehículo grande, el modo tiene que ser truck' };
+  if (veh) mode = 'truck';
 
   /** Destino: coordenadas (lat y lng, o ll=lat,lng) o una dirección. */
   const target = (): Target | string => {
@@ -112,7 +155,7 @@ export function parseLink(raw: string): LinkAction | null {
   switch (action) {
     case 'navigate': {
       const t = target();
-      return typeof t === 'string' ? { kind: 'error', why: t } : { kind: 'navigate', to: t, mode, ...(avoid ? { avoid } : {}) };
+      return typeof t === 'string' ? { kind: 'error', why: t } : { kind: 'navigate', to: t, mode, ...(avoid ? { avoid } : {}), ...(veh ? { truck: veh } : {}) };
     }
     case 'add-stop':
     case 'addstop': {
@@ -144,7 +187,16 @@ export function parseLink(raw: string): LinkAction | null {
           via.push(at);
         }
       }
-      return { kind: 'plan', from, to, via, mode, ...(avoid ? { avoid } : {}) };
+      // Paradas con nombre («lat,lng,Almacén») o por dirección, en el orden en que llegan, detrás de las de «via»
+      const stops: Target[] = [];
+      for (const s of q.getAll('stop')) {
+        const m = /^\s*([^,\s]+)\s*,\s*([^,\s]+)\s*(?:,(.*))?$/.exec(s), at = m ? latLng(`${m[1]},${m[2]}`) : null, a = clean(s, 200);
+        if (at) stops.push({ at, name: clean(m![3] ?? '', 80) || undefined });
+        else if (a.length >= 2 && !/^[+-]?\d+([.]\d+)?\s*,/.test(a)) stops.push({ address: a });
+        else return { kind: 'error', why: 'Parada no válida: usa lat,lng,nombre o una dirección' };
+      }
+      if (via.length + stops.length > MAX_VIA) return { kind: 'error', why: `Como mucho ${MAX_VIA} paradas intermedias` };
+      return { kind: 'plan', from, to, via, mode, ...(stops.length ? { stops } : {}), ...(avoid ? { avoid } : {}), ...(veh ? { truck: veh } : {}) };
     }
     case 'search': {
       const t = clean(one('q') ?? '', 120);

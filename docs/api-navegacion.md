@@ -12,6 +12,8 @@ También siguen funcionando los enlaces de la 1.0: `geo:`, `google.navigation:`,
 | `atajo://navigate?address=Calle%20de%20Alcalá%2050,%20Madrid` | Igual, buscando la dirección |
 | `atajo://add-stop?lat=40.42&lng=-3.69&name=Gasolinera` | Añade una parada a la ruta en curso (pregunta antes) |
 | `atajo://plan?from=40.41,-3.70&to=40.45,-3.68&via=40.42,-3.69` | Muestra la ruta sin arrancar, con paradas intermedias |
+| `atajo://plan?to=Toledo&stop=42.59,-5.57,Almacén&stop=Calle%20Mayor%201,%20Madrid` | Ruta con paradas con nombre o por dirección |
+| `atajo://navigate?lat=..&lng=..&vehicle=articulado&height=4&weight=38` | Ruta para un vehículo grande, con sus medidas |
 | `atajo://search?q=farmacia` | Abre el buscador con ese texto |
 
 ### Parámetros
@@ -22,10 +24,17 @@ También siguen funcionando los enlaces de la 1.0: `geo:`, `google.navigation:`,
 | `ll` | navigate, add-stop | `lat,lng` | Igual |
 | `address` (o `q`) | navigate, add-stop | Texto | 2 a 200 caracteres |
 | `name` | navigate, add-stop, plan | Nombre que se mostrará | Hasta 80 caracteres |
-| `mode` | navigate, plan | `car`, `moto`, `bike`, `foot` (también `driving`, `walking`, `cycling`, `motorcycle`) | — |
+| `mode` | navigate, plan | `car`, `moto`, `bike`, `foot`, `truck` (también `driving`, `walking`, `cycling`, `motorcycle`, `lorry`) | — |
 | `from` | plan | `lat,lng` o `here` | — |
 | `to` | plan | `lat,lng` o una dirección | — |
 | `via` | plan | `lat,lng\|lat,lng\|…` | Hasta 8 paradas |
+| `stop` (repetible) | plan | `lat,lng,Nombre` o una dirección | Hasta 8 paradas entre `via` y `stop` |
+| `vehicle` | navigate, plan | `rigido`, `tractora`, `articulado`, `tren`, `remolque`, `cisterna`, `furgoneta`, `autocaravana` (también en inglés: `rigid`, `semi`, `tanker`, `van`, `motorhome`…) | — |
+| `height`, `width`, `length` | navigate, plan | Metros con punto decimal | 6, 5 y 45 |
+| `weight`, `gvw`, `axleload` | navigate, plan | Toneladas: masa real, masa máxima autorizada y eje más cargado | 120, 120 y 30 |
+| `axles` | navigate, plan | Número de ejes | 2 a 12 |
+| `hazmat` | navigate, plan | `yes` o el código de restricción en túneles (`B`, `C`, `D`, `E`) | — |
+| `vehiclename` | navigate, plan | Nombre del vehículo | 40 caracteres |
 | `q` | search | Texto | 2 a 120 caracteres |
 
 Los parámetros desconocidos se ignoran. Si se repite uno, vale el primero. El enlace completo puede tener hasta 2.000 caracteres.
@@ -38,7 +47,10 @@ Atajo rechaza el enlace, muestra el motivo y no hace nada si:
 - las coordenadas no son números normales o están fuera de rango (`1e2`, `0x10`, `NaN`, `Infinity`, `91`),
 - falta el destino o la dirección está vacía,
 - el modo de transporte no es uno de los admitidos,
-- hay más de 8 paradas intermedias o el enlace es demasiado largo.
+- hay más de 8 paradas intermedias o el enlace es demasiado largo,
+- las medidas del vehículo son imposibles o se contradicen (más masa real que máxima, una furgoneta de 12 t…).
+
+Si llega un vehículo, lo que falta se rellena con la plantilla de su tipo, el perfil se guarda en «Vehículos grandes» y se enseña cuál se está usando. Una ruta de camión con tramos no aptos no arranca sola aunque la acción sea `navigate`: se muestra para revisarla.
 
 Los textos (`name`, `address`, `q`) se limpian de caracteres de control y de cambio de dirección del texto, y se recortan a su largo máximo.
 

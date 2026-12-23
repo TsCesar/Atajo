@@ -57,3 +57,14 @@ test('Navigation API: preferencias de ruta (avoid) y nombres que resuelve Univer
   for (const bad of ['constructor', 'toString', '__proto__']) assert.equal(parseLink(`atajo://navigate?lat=40&lng=-3&avoid=${bad}`)!.kind, 'error', bad);
   assert.equal(parseLink('atajo://navigate?lat=42.6&lng=-5.57&avoid=helicoptero')!.kind, 'error');
 });
+
+test('vehículo grande y paradas con nombre: lo que manda una app de reparto', () => {
+  const a = parseLink('atajo://plan?from=here&to=Toledo&stop=42.59,-5.57,Almac%C3%A9n%20Le%C3%B3n&stop=Calle%20Mayor%201,%20Madrid&vehicle=articulado&height=4.05&length=16.5&weight=38&gvw=40&axles=5&hazmat=D') as any;
+  assert.equal(a.kind, 'plan', a.why); assert.equal(a.mode, 'truck'); assert.deepEqual(a.stops, [{ at: [-5.57, 42.59], name: 'Almacén León' }, { address: 'Calle Mayor 1, Madrid' }]);
+  assert.equal(a.truck.kind, 'articulado'); assert.equal(a.truck.height, 4.05); assert.equal(a.truck.mma, 40); assert.deepEqual(a.truck.adr, { on: true, code: 'D', water: false });
+  const b = parseLink('atajo://navigate?lat=40&lng=-3&vehicle=motorhome&height=3.2') as any; assert.equal(b.truck.kind, 'autocaravana'); assert.equal(b.truck.height, 3.2);
+  const c = parseLink('atajo://navigate?lat=40&lng=-3&weight=26') as any; assert.equal(c.kind, 'navigate', c.why); assert.ok(c.truck.mma >= 26, 'la masa máxima no contradice a la real');
+  assert.equal((parseLink('atajo://navigate?lat=40&lng=-3&mode=truck') as any).truck, undefined, 'sin medidas se usa el vehículo guardado');
+  for (const bad of ['vehicle=tanque', 'height=9', 'height=-1', 'height=1e1', 'axles=2.5', 'hazmat=Z', 'vehicle=van&gvw=12', 'vehicle=rigido&mode=car', 'weight=40&gvw=10', 'vehicle=__proto__']) assert.equal(parseLink(`atajo://navigate?lat=40&lng=-3&${bad}`)!.kind, 'error', bad);
+  assert.equal(parseLink('atajo://plan?to=40,-3&stop=95,200,Mal')!.kind, 'error'); assert.equal(parseLink('atajo://plan?to=40,-3' + '&stop=40,-3'.repeat(9))!.kind, 'error');
+});

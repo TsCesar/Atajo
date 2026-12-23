@@ -32,7 +32,9 @@ import { Planner } from './ui/plan.tsx';
 import { SearchScreen } from './ui/search.tsx';
 import { MySights, SightListPage, SightPage, SightsMap, SightsPage } from './ui/sights.tsx';
 import { ItineraryPage, TripPage } from './ui/trip.tsx';
-import { TruckEdit, TruckHours, TrucksPage } from './ui/truck.tsx';
+import { TruckEdit, TruckHours, truckLine, TrucksPage } from './ui/truck.tsx';
+import { putTruck, saveTruck } from './state/truck.ts';
+import type { Truck } from './truck/rules.ts';
 import { AllCategories, Privacy } from './ui/data.tsx';
 import { parseLink, type AvoidKey, type LinkAction, type Target } from './api/links.ts';
 import { conn } from './state/net.ts';
@@ -153,7 +155,7 @@ function offer(p: Place, go = false) {
 }
 
 /** Sitio a partir de un destino de la Navigation API: coordenadas (con su nombre) o una dirección. */
-async function resolveTarget(t: Target): Promise<Place | null> {
+async function resolveTarget(t: Target, quiet = false): Promise<Place | null> {
   if ('at' in t) {
     const p = await reverse(t.at).catch(() => null);
     return { ...(p ?? { icon: 'marker' }), name: t.name ?? p?.name ?? 'Destino', id: `pt:${t.at.join()}`, at: t.at };
@@ -161,6 +163,7 @@ async function resolveTarget(t: Target): Promise<Place | null> {
   const [p] = await search(t.address, me()).catch(() => [] as Place[]);
   // Solo coincide en parte: no se navega a ciegas, la persona elige en el buscador
   if (p && p.quality === 'partial') {
+    if (quiet) return null;
     push({ id: 'search', for: 'go', text: t.address });
     return null;
   }
@@ -179,7 +182,10 @@ function startWhenReady(seq: number) {
     if (!done) return;
     queueMicrotask(() => {
       dispose();
-      if (seq === linkSeq && p.routes.length && screen.value.id === 'plan' && !session.value) go();
+      if (seq !== linkSeq || !p.routes.length || screen.value.id !== 'plan' || session.value) return;
+      // Una ruta con tramos por los que no se cabe no arranca sola: la persona la revisa
+      if (p.routes[p.sel]?.truck?.blocks.length) return say('La ruta tiene tramos no aptos para tu vehículo: revísala antes de empezar', undefined, undefined, 8000);
+      go();
     });
   });
 }
@@ -205,9 +211,12 @@ async function runLink(a: Exclude<LinkAction, null>) {
   };
   // Preferencias de la ruta que pide la otra app: se aplican a esta ruta y quedan como ajustes visibles
   const prefer = (av?: AvoidKey[]) => av && set({ avoid: { tolls: av.includes('tolls'), motorways: av.includes('motorways'), ferries: av.includes('ferries'), unpaved: av.includes('unpaved') || settings.value.avoid.unpaved } });
+  // El vehículo de la otra app se queda en «Vehículos grandes» y se usa en esta ruta: se ve cuál es
+  const load = (t?: Truck) => { if (!t) return; saveTruck(t); putTruck({ active: t.id }); say(`Ruta para ${t.name}: ${truckLine(t)}`, undefined, undefined, 6000); };
   if (a.kind === 'navigate') {
     const p = await need(a.to);
     if (!p) return;
+    load(a.truck);
     if (a.mode) set({ mode: a.mode });
     prefer(a.avoid);
     if (session.value) return offer(p, true);
@@ -229,11 +238,14 @@ async function runLink(a: Exclude<LinkAction, null>) {
   // plan: se muestra la ruta, no se arranca
   const to = await need(a.to);
   if (!to) return;
-  const via = (await Promise.all(a.via.map((at) => resolveTarget({ at })))).filter((x): x is Place => !!x);
+  const via: Place[] = [], lost: string[] = [];
+  for (const t of [...a.via.map((at): Target => ({ at })), ...(a.stops ?? [])]) { const p = await resolveTarget(t, true); if (stale()) return; if (p) via.push(p); else lost.push('address' in t ? t.address : ''); }
+  if (lost.length) say(`No encuentro ${lost.length === 1 ? `la parada «${lost[0]}»` : `${lost.length} paradas`}`, undefined, undefined, 7000);
   const from = a.from ? await resolveTarget({ at: a.from }) : null;
   if (stale()) return;
   prefer(a.avoid);
   const show = () => {
+    load(a.truck);
     home();
     directions(to, from);
     editPlan({ stops: [...via, to], ...(a.mode ? { mode: a.mode } : {}) });
