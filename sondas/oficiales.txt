@@ -1,0 +1,101 @@
+
+### JCyL todos los conjuntos (3.0 s)
+principales-motivos-de-vacunacion-frente-a-la-gripe-campana-2526 vacunacion-covid-19-por-grupo-y-criterio vacunacion-covid-19-por-grupo-y-criterio-campana-2526 vacunacion-gripe-por-edad-sexo-y-provincia-campana-23-24 personas-vacunadas-covid prevalencia-de-insuficiencia-cardiaca-2025 poblacion-de-referencia-2020 estadisticas-web-navegadores-historico-xi-legislatura poblacion-de-referencia-2024 dosis-vacunas-gripe-campana-2425 situacion-de-solicitudes-de-ertes-coronavirus-febrero prevalencia-de-hta-2025 situacion-de-solicitudes-de-ertes-coronavirus-octubre donaciones-de-sangre-y-aferesis prevalencia-de-dislipemia-2025 personas-vacunadas-covid-19-campana-23-24 indicadores-de-riesgo-covid-19-por-provincias poblacion-de-referencia-2023 uao-alumnado-educativamente-vulnerable-cyl sugerencias-y-quejas-de-los-ciudadanos indice-de-precios-de-consumo datospresas catalogo-de-hospitales-dotacion-tecnologica coberturas-de-vacunacion-en-castilla-y-leon ingresos-tasas-bocyl altas-hospitalarias-con-diagnostico-de-insuficiencia-cardiaca programa-pasaporte-de-vuelta-cyl prevalencia-de-pacientes-cronicos-complejos dosis-vacunas-covid-19-campana-23-24 consumo-de-electricidad-mensual-en-castilla-y-leon centros-participantes-proa consumo-de-biomasa-en-centros-de-la-administracion-autonomica-de-castilla-y-leon tsi-por-profesional numero-de-licencias-del-iae-por-epigrafes-de-actividad estadisticas-web-sistemas-operativos-windows-historico-xi-legislatura vacunacion-covid-19-por-edad-sexo-provincia-y-marca-de-vacuna grandes-ejes-viarios-de-las-carreteras-autonomicas numero-reproductivo-basico-covid-19 fallecimientos-2017-2020-meses estadisticas-web-navegadores-explorer-historico-xi-legislatura poblacion-total-por-edades-y-sexo registro-de-instrucciones-previas contratos-de-emergencia tucerticyl-centros-certificadores agregado_certificados_leon poblacion-de-referencia-2025 explotaciones-acuicolas explotaciones-ganaderas-de-apicola actividad-medicina-familia-consultorio porcentaje-de-test-de-coronavirus-realizados-a-profesionales-por-provincias agregado_certificados_8 rastreadores-covid dosis-vacunas-covid-19-campana-22-23 informacion-economica-circo-facyl delegaciones-de-colegios-profesionales-estatales vacunacion-covid-19-por-provincia-y-marca-de-vacuna-campana-23-24 censo-de-superficies-agrarias-en-castilla-y-leon poblacion-de-referencia-2026 datos-estadisticos-bibliotecas indicadores-de-riesgo-covid-19-por-provincias-250322 maquinas-recreativas actuaciones-del-pacto-para-la-recuperacion-economica-el-empleo-y-la-cohesion-soc bienes-inmuebles-cedidos-a-terceros emergencias-solo-ultimo-ano-historico familias-numerosas calendario-eventos-ice registro-nuevas-infecciones-por-vih actividad-de-pediatria-a-nivel-de-zona-basica-de-salud-2020-2021 estadisticas-web-dispositivos estadisticas-juntas-arbitrales-transporte uniones_de_hecho hospitales-plantilla-urgencias jovenes-inscritos-en-garantia-juvenil datos-visitantes-centro-fundacion-siglo superficies-de-cultivos-herbaceos anchura-de-carreteras estaciones-de-autobuses calderas registro-regional-de-sida control-oficial-de-productos-alimenticios-sectorfase centros-de-salud-municipios entidades-de-caracter-social vacunas-recibidas-covid-19-campana-23-24 nucleos-zoologicos-de-castilla-y-leon explotaciones-ganaderas-de-cunicola vacunas-recibidas-covid-19-campana-2526 relacion-vertederos-residuos-domesticos-sellados vacunas-recibidas-covid-19-campana-2425 vacunacion-frente-a-la-gripe-por-edad-sexo-y-provincia-campana-2425 personas-vacunadas-diariamente-frente-a-la-gripe-campana-2526 programa_conciliamos urgencias-hospitalarias-atendidas-20252026 estadisticas-de-transporte-a-la-demanda control-oficial-de-productos-alimenticios-provincias escuelas-de-animacion-juvenil depuracion-agua
+
+### JCyL relacion-monumentos (0.9 s)
+{"total_count": 1378, "results": [{"identificador": "25533", "nombre": "Castillo de Mombeltrán", "tipomonumento": "Castillos", "identificadorbieninterescultural": "965", "calle": null, "clasificacion": null, "tipoconstruccion": ["Castillo / Fortaleza / Atalaya"], "codigopostal": "5410", "descripcion": "<p>Está rodeado de un paisaje de singular belleza, en la Sierra de Gredos. En 1461, fue donado por el rey Enrique IV a su favorito don Beltrán de la Cueva, antepasado del actual propietario y poseedor también del castillo de Cuéllar.</p><p>Consta de dos recintos de forma cuadrada con cubos circulares en las esquinas. Conserva en su interior restos de columnas, muros y escaleras, y es propiedad del Duque de Alburquerque.</p>", "periodohistorico": ["Edad Moderna", "Edad Media"], "coordenadas_latitud": "40.257355", "coordenadas_longitud": "-5.018052", "poblacion_provincia": "Ávila", "poblacion_municipio": "Mombeltrán", "poblacion_localidad": "Mombeltrán", "pto_geolocalizado": {"lon": -5.018052, "lat": 40.257355}, "poblacion": "{\"provincia\": \"Ávila\", \"municipio\": \"Mombeltrán\", \"localidad\": \"Mombeltrán\"}", "coordenadas": "{\"latitud\": \"40.257355\", \"longitud\": \"-5.018052\"}"}]}
+
+### JCyL apertura-monumentos (0.5 s)
+{"total_count": 1980, "results": [{"diocesis_archidiocesis": "Diócesis de Palencia", "localidad": "Olleros de Pisuerga", "programa": "Verano", "monumento": "Iglesia de Santos Justo y Pastor", "ano": "2021", "dias_de_apertura": 54, "horario_de_apertura": "11:00-14:00 y 17:00-19:45 h", "visitantes": 4676}]}
+
+### JCyL registro-de-turismo-de-castilla-y-leon (0.5 s)
+{"total_count": 35944, "results": [{"establecimiento": "Bares", "n_registro": "47/004545", "codigo": null, "tipo": "Bar", "categoria": "Categoría única", "especialidades": null, "clase": null, "nombre": "EL RINCON DEL TIO MICHEL", "direccion": "ARCHIVO, S/Nº", "c_postal": "47130", "provincia": "Valladolid", "municipio": "Simancas", "localidad": "SIMANCAS", "nucleo": "SIMANCAS", "telefono_1": "983-590904", "telefono_2": null, "telefono_3": null, "email": null, "web": null, "q_calidad": null, "posada_real": null, "plazas": 51, "gps_longitud": null, "gps_latitud": null, "accesible_a_personas_con_discapacidad": null, "column_27": null, "posicion": null}]}
+
+### JCyL turismo con coordenadas (0.5 s)
+7470
+
+### JCyL turismo por tipo (0.5 s)
+{"total_count": 14, "results": [{"establecimiento": "Activ.Tur.Complementarias", "count(*)": 466}, {"establecimiento": "Agencias de Viajes", "count(*)": 358}, {"establecimiento": "Albergues", "count(*)": 370}, {"establecimiento": "Alojam. Turismo Rural", "count(*)": 4131}, {"establecimiento": "Alojamientos Hoteleros", "count(*)": 1737}, {"establecimiento": "Apartamentos Turísticos", "count(*)": 689}, {"establecimiento": "Bares", "count(*)": 14520}, {"establecimiento": "Cafeterías", "count(*)": 1648}, {"establecimiento": "Campings", "count(*)": 116}, {"establecimiento": "Central de Reservas", "count(*)": 3}, {"establecimiento": "Restaurantes", "count(*)": 5994}, {"establecimiento": "Salones de banquetes", "count(*)": 54}, {"establecimiento": "Turismo Activo", "count(*)": 212}, {"establecimiento": "Vivienda turística", "count(*)": 5646}]}
+
+### Cataluña equipamientos (0.6 s)
+[{"idequipament":"546925","alies":"Ajuntament de Gualba","nom":"Ajuntament de Gualba","categoria":"Administració pública|Ens locals|Ajuntaments|","tipus_via":"pg.","via":"Pg. Montseny","sufix_via":"","num":"13","cpostal":"8474","poblacio":"Gualba","codi_municipi":"80977","comarca":"Vallès Oriental","telefon1":"93-8487027","telefon2":"","fax":"93-8487070","utmx":"458570.81","utmy":"4620149.07","longitud":"2.50183895","latitud":"41.732072","email":"gualba@diba.cat","data_modificacio":"2026-12-23T02:02:15.000Z","propietats":"","localitzacio":{"type":"Point","coordinates":[2.50183895,41.732072]},":@computed_region_wvic_k925":"22",":@computed_region_bh64_c7uy":"873"}]
+
+
+### Cataluña equipamientos total (0.6 s)
+[{"count":"33619"}]
+
+
+### Madrid censo de locales (3.7 s)
+ERROR HTTP Error 404: Not Found
+
+### Madrid CKAN locales (4.0 s)
+{"help": "https://datos.madrid.es/api/3/action/help_show?name=package_search", "success": true, "result": {"count": 41, "facets": {}, "results": [{"api": "yes", "author": "Ayuntamiento de Madrid", "author_email": "dgtransparenciayc@madrid.es", "automation_date": "2024-01-01", "cipam_item_url": "", "contact_person": "", "contact_person_email": "", "creator_user_id": "bfcd887b-9a5d-46d4-ba24-c9b3df3ddf26", "dataset_downloads": "152439", "dataset_type": "iam", "dcat_type": "https://publications.europa.eu/resource/authority/dataset-type/STATISTICAL", "decentralized": "no", "description_item": "", "districts_data": "yes", "frequency": "https://publications.europa.eu/resource/authority/frequency/DAILY", "gender_data": "no", "geolocation_data": "yes", "granularity": 1, "id": "200085-0-censo-locales", "isopen": true, "issued": "2014-03-12T00:00:00.000000", "language": "https://publications.europa.eu/resource/authority/language/SPA", "level_0_manager": "", "level_2_manager": "", "license_id": "cc-by", "license_title": "Creative Commons Attribution 4.0 International (CC BY 4.0)", "license_url": "https://creativecommons.org/licenses/by/4.0/legalcode.es", "maintainer": "Ayuntamiento de Madrid", "maintainer_email": "dgtransparenciayc@madrid.es", "metadata_created": "2014-03-12T00:00:00", "metadata_modified": "2026-12-23T06:41:51.157000", "modified": "2026-12-23 06:41:51.157", "name": "200085-0-censo-locales", "notes": "Fichero de microdatos del **censo de locales y actividades** del Ayuntamiento de Madrid, clasificados seg\u00fan su tipo de acceso (puerta de calle o agrupado), situaci\u00f3n (abierto, cerrado...) e indicaci\u00f3n de la actividad econ\u00f3mica ejercida y de las**terrazas de hosteler\u00eda y restauraci\u00f3n** que aparecen registradas en dicho censo.\r\n\r\n**La informaci\u00f3n (relativa a los ep\u00edgrafes asociados al local) es s\u00f3lo a efectos estad\u00edsticos**. En el cat\u00e1logo de este portal tambi\u00e9n est\u00e1 publicado el conjunto de datos[ Ep\u00edgrafes de actividad econ\u00f3mica](https://datos.madrid.es/dataset/300080-0-epigrafe-actividad-economica).\r\n\r\nEn este portal tambien est\u00e1 disponible otro conjunto de datos, con toda la informaci\u00f3n hist\u00f3rica que se puede facilitar (desde marzo de 2014):\r\n\r\n  * [Censo de locales, sus actividades y terrazas de hosteler\u00eda y restauraci\u00f3n. Hist\u00f3rico](https://datos.madrid.es/dataset/209548-0-censo-locales-historico \"Censo de locales, sus actividades y terrazas de hosteler\u00eda y restauraci\u00f3n. Hist\u00f3rico\")\r\n\r\n\r\n\r\nLa informaci\u00f3n sobre las licencias urban\u00edsticas otorgadas al local se obtiene a trav\u00e9s de la consulta de licencias concedidas que existe en la web municipal (Consulta de licencias concedidas desde 2005).\r\n\r\n****Importante:** **la informaci\u00f3n relativa a este conjunto de datos, procede de un registro administrativo, sin tratamiento estad\u00edstico, por lo que puede contener alguna inconsistenci
+
+### Barcelona locales (2.3 s)
+[["cens-locals-planta-baixa-act-economica", [["2014_CENS_ACTIVITATS_COMERCIALS.csv", "CSV", "https://opendata-ajuntament.barcelona.cat/data/dataset/fe177673-0f83-42e7-b35a-ddea901be8bc/resource/0dbb7604-7078-44ac-a631-ccb29a9a6216/download"], ["2014_CENS_ACTIVITATS_COMERCIALS_.xlsx", "XLSX", "https://opendata-ajuntament.barcelona.cat/data/dataset/fe177673-0f83-42e7-b35a-ddea901be8bc/resource/173f14c3-97b2-4106-8be8-d630f4a56ecc/download"]]], ["intensitat-activitat-turistica", [["2017_turisme_atractius.gpkg", "GPKG", "https://opendata-ajuntament.barcelona.cat/data/dataset/fb8d92bd-13ca-42c8-b364-1e05b03d8c08/resource/2253a015-c516-479b-b157-56731afdd99e/download"], ["2016_turisme_oci.gpkg", "GPKG", "https://opendata-ajuntament.barcelona.cat/data/dataset/fb8d92bd-13ca-42c8-b364-1e05b03d8c08/resource/6f6f5330-e9ef-42d3-82f5-d6739d3469a0/download"]]]]
+
+### QLever España: enlaces (4.1 s)
+435459 filas, 32051610 bytes
+?i	?links	?c
+<http://www.wikidata.org/entity/Q1000331>	3	POINT(-7.014272 43.380487)
+<http://www.wikidata.org/entity/Q1000331>	3	POINT(-7.014286 43.380502)
+<http://www.wikidata.org/entity/Q100138257>	1	POINT(-7.940250 42.294333)
+<http://www.wikidata.org/entity/Q100143182>	2	POINT(-1.980970 43.322600)
+<http://www.wikidata.org/entity/Q100144455>	0	POINT(-2.652972 42.829000)
+
+### QLever España: imagen (3.1 s)
+156224 filas, 22764336 bytes
+?i	?img
+<http://www.wikidata.org/entity/Q100138257>	<http://commons.wikimedia.org/wiki/Special:FilePath/Sanatorio%20de%20To%C3%A9n%2007.jpg>
+<http://www.wikidata.org/entity/Q100144680>	<http://commons.wikimedia.org/wiki/Special:FilePath/Silo%20de%20Medina%20de%20Pomar.jpg>
+<http://www.wikidata.org/entity/Q100144747>	<http://commons.wikimedia.org/wiki/Special:FilePath/Silo%20de%20la%20Estaci%C3%B3n%20Arroyo-Malpartida.jpg>
+<http://www.wikidata.org/entity/Q100144962>	<http://commons.wikimedia.org/wiki/Special:FilePath/Granero%20de%20Villanueva%20de%20la%20Sierra%2001.jpg>
+<http://www.wikidata.org/entity/Q100145971>	<http://commons.wikimedia.org/wiki/Special:FilePath/Silo%20de%20Leiva%2C%20Leiva.jpg>
+
+### QLever España: nombre y descripción (3.6 s)
+250409 filas, 29046748 bytes
+?i	?n	?d
+<http://www.wikidata.org/entity/Q1000331>	"Restrepo"@es	"aldea del concejo de Vegadeo, Asturias"@es
+<http://www.wikidata.org/entity/Q1000331>	"Restrepo"@es	"aldea del concejo de Vegadeo, Asturias"@es
+<http://www.wikidata.org/entity/Q100143182>	"Festival Internacional de Cine de San Sebastián 1981"@es	
+<http://www.wikidata.org/entity/Q100144455>	"silo de Vitoria II"@es	"edificio en Vitoria, España"@es
+<http://www.wikidata.org/entity/Q100144534>	"silo de Alconchel"@es	"edificio en Alconchel, España"@es
+
+### QLever clases de museo (0.6 s)
+1 filas, 7 bytes
+?n
+377
+
+
+### QLever León 10 km con protección (0.5 s)
+24 filas, 1994 bytes
+?i	?h
+<http://www.wikidata.org/entity/Q141183106>	<http://www.wikidata.org/entity/Q23712>
+<http://www.wikidata.org/entity/Q141223050>	<http://www.wikidata.org/entity/Q23712>
+<http://www.wikidata.org/entity/Q141501139>	<http://www.wikidata.org/entity/Q23712>
+<http://www.wikidata.org/entity/Q175874>	<http://www.wikidata.org/entity/Q23712>
+<http://www.wikidata.org/entity/Q18219497>	<http://www.wikidata.org/entity/Q23712>
+<http://www.wikidata.org/entity/Q20017103>	<http://www.wikidata.org/entity/Q23712>
+<http://www.wikidata.org/entity/Q2547508>	<http://www.wikidata.org/entity/Q23712>
+<http://www.wikidata.org/entity/Q29877009>	<http://www.wikidata.org/entity/Q23712>
+<http://www.wikidata.org/entity/Q383659>	<http://www.wikidata.org/entity/Q23712>
+<http://www.wikidata.org/entity/Q43074263>	<http://www.wikidata.org/entity/Q23712>
+<http://www.wikidata.org/entity/Q43117484>	<http://www.wikidata.org/entity/Q23712>
+
+### QLever artículos en español (2.8 s)
+72540 filas, 7158798 bytes
+?i	?a
+<http://www.wikidata.org/entity/Q20102416>	<https://es.wikipedia.org/wiki/080_Barcelona_Fashion>
+<http://www.wikidata.org/entity/Q111356699>	<https://es.wikipedia.org/wiki/101tv_M%C3%A1laga>
+<http://www.wikidata.org/entity/Q3070179>	<https://es.wikipedia.org/wiki/1.%C2%AA_Semana_Internacional_del_Cine_de_San_Sebasti%C3%A1n>
+<http://www.wikidata.org/entity/Q11481410>	<https://es.wikipedia.org/wiki/24_Horas_de_Montju%C3%AFc>
+<http://www.wikidata.org/entity/Q5651739>	<https://es.wikipedia.org/wiki/25_A%C3%B1os_de_Paz_(M%C3%A1laga)>
+
+### Géoplateforme límites (3.5 s)
+{"info":{"name":"Service de géocodage public de la Géoplateforme","title":"API Géoplateforme - Géocodage","description":"Ce service fournit les coordonnées géographiques d'un lieu (adresse, point d'intérêt, parcelle cadastrale...) ou des lieux à partir de coordonnées géographiques.","language":"Français","contact":{"email":"geoplateforme@ign.fr"}},"api":{"name":"rest","version":"1.0.0"},"operations":[{"id":"search","description":"fournit les coordonnées géographiques d'un lieu (adresse, point d'
+
+### OpenStreetMap notas anónimas (0.4 s)
+{"version":"0.6","generator":"OpenStreetMap server","copyright":"OpenStreetMap and contributors","attribution":"http://www.openstreetmap.org/copyright","license":"http://opendatacommons.org/licenses/odbl/1-0/","api":{"version":{"minimum":"0.6","maximum":"0.6"},"area":{"maximum":0.25},"note_area":{"maximum":25},"tracepoints":{"per_page":5000},"waynodes":{"maximum":2000},"relationmembers":{"maximum":32000},"changesets":{"maximum_elements":10000,"default_query_limit":100,"maximum_query_limit":100},"notes":{"default_query_limit":100,"maximum_query_limit":10000},"timeout":{"seconds":300},"status":{"database":"online","api":"online","gpx":"online"}},"policy":{"imagery":{"blacklist":[{"regex":".*(//|\\.)google(apis)?\\..*/.*"},{"regex":"https?://xdworld\\.vworld\\.kr[/:].*"},{"regex":".*\\.here\\.com[/:].*"},{"regex":".*\\.mapy\\.cz.*"},{"regex":".*\\.api-maps\\.yandex\\.ru/.*"},{"regex":".*\\.maps\\.yandex\\.net/.*"},{"regex":".*\\.maps\\.2gis\\.com/.*"}]}}}
+
+### Francia turismo (DATAtourisme) (1.2 s)
+{"data": [{"access_audiences": [], "access_type": "open", "access_type_reason": null, "access_type_reason_category": null, "acronym": null, "archived": null, "authorization_request_url": null, "badges": [], "contact_points": [], "created_at": "2018-03-05T11:42:01.277000+00:00", "deleted": null, "description": "DATAtourisme est un projet de R&D laur\u00e9at du Programme d\u2019Investissements d\u2019Avenir (PIA). Il vise \u00e0 rassembler au sein d\u2019une plateforme nationale, les donn\u00e9es d\u2019information touristique produites par les Offices de Tourisme, Agences D\u00e9partementales et Comit\u00e9s R\u00e9gionaux du Tourisme, afin de les diffuser en open-data et ainsi faciliter la cr\u00e9ation de services touristiques innovants par des start-ups, agences digitales, m\u00e9dias et autres acteurs publics ou priv\u00e9s.\n\n**Ce jeu de donn\u00e9es est l'export quotidien des donn\u00e9es touristiques pr\u00e9sentes sur la plateforme\n[DATAtourisme](http://www.datatourisme.fr/).**\n\nIl contient:\n- la description des **sites** touristiques\n- la description des **\u00e9v\u00e9nements** ayant lieu sur ces sites\n\nLe contenu est d\u00e9crit sur https://framagit.org/datatouris
