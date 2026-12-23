@@ -35,6 +35,10 @@ qid = lambda s: s[s.rfind('/') + 1:-1]
 lit = lambda s: re.sub(r'\\(.)', lambda m: {'n': ' ', 't': ' '}.get(m[1], m[1]), s[1:s.rfind('"')]) if s.startswith('"') else s
 
 
+HISTORIC = re.compile(r'conjunto hist|casco (antiguo|hist|viejo)|centro hist|sitio hist|zona arqueol|yacimiento|old town|historic (district|cent)|centre ancien|centro storico|altstadt')
+NOWHERE = re.compile(r'(ruta|itinerario|camino|sendero|red|v[ií]a verde|carretera|l[ií]nea|canal|r[ií]o)\b(?!.*\b(puente|museo|edificio)\b)', re.I)
+
+
 def country(cc, out):
     t0 = time.time()
     c = next((r[0] for r in ask(f'SELECT ?c WHERE {{ ?c wdt:P297 "{cc}" }}')), None)
@@ -91,6 +95,16 @@ def country(cc, out):
             v['k'], v['c'] = next(((k, c) for x, k, c in CLASSES if x in kinds.get(q, ())), ('otro', 'historic:heritage'))
             if q in her:
                 v['h'] = sorted(her[q])[:4]
+            t = f"{v['n']} {v.get('d', '')}".lower()
+            # Un casco histórico está protegido como espacio, pero no es naturaleza
+            if v['k'] == 'naturaleza' and HISTORIC.search(t):
+                v['k'], v['c'] = 'historia', 'historic:district'
+            # Nombres de boletín oficial («Determinadas zonas de la ciudad»): vale más la descripción
+            if re.match(r'determinad[ao]s ', v['n'], re.I) and re.match(r'(conjunto|sitio|zona|casco)', v.get('d', ''), re.I):
+                v['n'] = v['d']
+            # Ni las rutas, que no están en un punto, ni las marcas de los topógrafos
+            if NOWHERE.match(v.get('d', '')) or 'vértice geodésico' in t:
+                continue
             # Sin artículo, imagen ni protección no aporta nada a una guía
             if not v['l'] and 'img' not in v and 'h' not in v:
                 continue

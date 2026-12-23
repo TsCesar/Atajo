@@ -90,6 +90,9 @@ export function same(a: W, b: W, d: number): number {
       if (topo && ((A || B) && groupOf(A) !== groupOf(B) || extra.some((x) => !TOPO_ADDS.has(x)))) return 0;
       if (A && B && groupOf(A) !== groupOf(B) && extra.length) return 0;
     }
+    // Los apartamentos o el quiosco de la Plaza Mayor no son la Plaza Mayor
+    const sight = SIGHT.test(a.cat) !== SIGHT.test(b.cat);
+    if (sight && !cat && extra.some((x) => !ADDS.has(x) && !town.has(x))) return 0;
     if (core.length < 2 && extra.length) {
       // Con una sola palabra que distinga, tiene que ser la misma («Mango» no es «Pérez Manga») y lo demás, relleno
       if (core.length && !l.includes(core[0])) return 0;
@@ -152,6 +155,8 @@ function absorb(a: W, b: W) {
   a.osmDate = Math.max(a.osmDate ?? 0, b.osmDate ?? 0);
   a.date = Math.max(a.date, b.date);
   for (const k of ['addr', 'pc', 'town', 'phone', 'web', 'brand', 'hours', 'wd'] as const) if (!a[k] && b[k]) (a as any)[k] = b[k];
+  // Lo que sabe un registro oficial (protección, categoría, plazas) y no dice el mapa
+  if (b.tags && a !== b) a.tags = { ...b.tags, ...(a.tags ?? {}) };
   // El otro nombre también se busca, si aporta alguna palabra
   if (b.name && b.name !== a.name && tk(b).key.some((w) => !tk(a).all.includes(w))) a.alt = [a.alt, b.name].filter(Boolean).join('|').slice(0, 200);
   if (!a.name && b.name) { a.name = b.name; a.tk = undefined; a.pre = undefined; }

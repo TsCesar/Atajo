@@ -34,9 +34,13 @@ const PLAIN = /\b(ruta europea|autopista|autov[ií]a|carretera|highway|motorway|
 const OPEN_AIR = /^(place:square|tourism:(viewpoint|artwork)|historic:(memorial|city_gate|citywalls|wayside_cross)|amenity:fountain|leisure:park|natural:(beach|waterfall|peak)|waterway:waterfall|man_made:bridge)$/;
 const NOT_VISITED = /^historic:(boundary_stone|milestone|charcoal_pile|no|yes|citywalls_remains|locomotive|vehicle|aircraft|tank|cannon)$/;
 
+/** Entidades que Overture coloca entre los monumentos. */
+const ENTITY = /^(fundaci|asociaci|federaci|sindicat|hermandad|cofrad|club|colegio oficial|instituto|consejo|c[aá]mara)|\b(s\.?l\.?u?|s\.?a\.?)$/i;
 /** Tipo de visita de un lugar, o null si no es para visitar. */
 export function visitKind(p: AtlasPlace): SightKind | null {
-  if (!p.name || p.state === 'cerrado' || NOT_VISITED.test(p.cat)) return null;
+  if (!p.name || p.state === 'cerrado' || NOT_VISITED.test(p.cat) || (p.tags?.historic && !p.imp && NOT_VISITED.test(`historic:${p.tags.historic}`))) return null;
+  // Rutas y caminos enteros: no están en un punto al que ir
+  if (p.id[0] === 'q' && /^(ruta|itinerario|camino|sendero|red|l[ií]nea|canal|r[ií]o)\b/i.test(p.tags?.description ?? '')) return null;
   const v = p.tags?.visita as SightKind | undefined, k = KIND.find(([re]) => re.test(p.cat))?.[1];
   if (k) {
     if (COMMON.test(p.cat) && !(p.imp || p.tags?.heritage || p.tags?.wikipedia || p.wd)) return null;
@@ -48,10 +52,10 @@ export function visitKind(p: AtlasPlace): SightKind | null {
   if (!p.cat.includes(':')) {
     if (p.q < 45) return null;
     if (/museum|art_gallery/.test(p.cat)) return 'cultura';
-    if (/monument|castle|palace|landmark|historic|ruins|archaeolog/.test(p.cat)) return p.imp || p.q >= 65 ? 'historia' : null;
+    if (/monument|castle|palace|landmark|historic|ruins|archaeolog/.test(p.cat)) return p.imp || (p.q >= 65 && !ENTITY.test(p.name)) ? 'historia' : null;
     if (/zoo|aquarium|theme_park|amusement|water_park/.test(p.cat)) return 'ocio';
     if (/viewpoint|scenic|lookout/.test(p.cat)) return 'mirador';
-    if (/winery/.test(p.cat)) return 'gastronomia';
+    if (/winery/.test(p.cat)) return /bodega|vi[nñ]|lagar|wine|cellar|cave|weingut|cantina/i.test(p.name) && !/climatiz|laborat|vinoteca|enol[oó]g|\bbar\b/i.test(p.name) ? 'gastronomia' : null;
     return null;
   }
   return v && v !== 'otro' && (p.imp ?? 0) >= (p.cat.startsWith('leisure:') || p.cat === 'building:stadium' ? 0.6 : 0.1) ? v : null;
@@ -77,13 +81,16 @@ export function sightOf(p: AtlasPlace, cc: string, ver: string): Sight | null {
 const norm = (s: string) => fold(s).replace(/\b(de|del|la|el|los|las|san|santa|real|iglesia|museo)\b/g, ' ').replace(/\s+/g, ' ').trim();
 /** Quita repetidos: el mismo monumento como edificio, como sitio histórico y como atracción. */
 export function dedupe(l: Sight[]): Sight[] {
-  const out: Sight[] = [], grid = new Map<string, Sight[]>(), key = (x: number, y: number) => `${Math.floor(x * 300)},${Math.floor(y * 300)}`;
+  const out: Sight[] = [], named = new Map<string, Sight>(), grid = new Map<string, Sight[]>(), key = (x: number, y: number) => `${Math.floor(x * 300)},${Math.floor(y * 300)}`;
   for (const s of [...l].sort((a, b) => b.importance - a.importance)) {
     const x = Math.floor(s.at[0] * 300), y = Math.floor(s.at[1] * 300), n = norm(s.name);
     let twin: Sight | undefined;
     for (let i = -1; i <= 1 && !twin; i++) for (let j = -1; j <= 1 && !twin; j++) twin = grid.get(`${x + i},${y + j}`)?.find((o) => { const m = norm(o.name); return dist(o.at, s.at) < 180 && (m === n || (n.length > 4 && m.length > 4 && (m.includes(n) || n.includes(m)))); });
     if (twin) { for (const k of ['hours', 'website', 'phone', 'image', 'summary', 'description', 'heritage', 'article', 'price', 'fee', 'wheelchair'] as const) if (twin[k] === undefined && s[k] !== undefined) (twin as any)[k] = s[k]; continue; }
+    // «Muralla romana» en tres puntos de la misma ciudad es una sola visita
+    if (!twin && s.importance < 0.3 && n.length > 4) { const o = named.get(n); if (o && dist(o.at, s.at) < 1500) continue; }
     const c = { ...s };
+    if (!named.has(n)) named.set(n, c);
     out.push(c);
     (grid.get(key(s.at[0], s.at[1])) ?? grid.set(key(s.at[0], s.at[1]), []).get(key(s.at[0], s.at[1]))!).push(c);
   }
