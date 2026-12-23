@@ -1,0 +1,248 @@
+
+@@ BOE-A-2003-23514 a48 id_norma="BOE-A-2026-13889" fpub="" fecha_publicacion="20260626" fecha_vigencia="20261001"
+
+ Artículo 48. Velocidades máximas en vías fuera de poblado.
+
+ 1. Las velocidades máximas que no deberán ser rebasadas, salvo en los supuestos previstos en el artículo 51, son las siguientes:
+
+ a)
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+   | 
+ 
+ Turismos, motocicletas, autocaravanas de masa máxima autorizada igual o inferior a 3.500 kg, Pick-up
+
+ | 
+ 
+ Camiones, tractocamiones, furgonetas, autocaravanas de masa máxima autorizada superior a 3.500 kg, vehículos articulados, automóviles con remolque y resto de vehículos
+
+ | 
+ 
+ Autobuses, vehículos derivados de turismo y vehículos mixtos adaptables
+
+ | 
+ 
+
+ 
+ 
+ 
+ 
+ Autopista y autovía
+
+ | 
+ 
+ 120
+
+ | 
+ 
+ 90
+
+ | 
+ 
+ 100
+
+ | 
+ 
+
+ 
+ 
+ Convencional
+
+ | 
+ 
+ 90
+
+ | 
+ 
+ 80
+
+ | 
+ 
+ 90
+
+ | 
+ 
+
+ 
+ 
+ 1.º En carreteras convencionales con separación física de los dos sentidos de circulación, el titular de la vía podrá fijar un límite máximo de 100 km/h para turismos, motocicletas y autocaravanas con masa máxima autorizada igual o inferior a 3.500 kg.
+
+ 2.º A los vehículos de tres ruedas asimilados a las motocicletas, se aplican los mismos límites de velocidad que se establecen para las motocicletas de dos ruedas.
+
+ b) Para los vehículos que realicen transporte escolar y de menores o que transporten mercancías peligrosas, se reducirá en 10 kilómetros por hora la velocidad máxima fijada en el párrafo a) en función del tipo de vehículo y de la vía por la que circula.
+
+ En el supuesto de que en un autobús viajen pasajeros de pie porque así esté autorizado o en caso de que el autobús no esté dotado de cinturón de seguridad, la velocidad máxima, cualquiera que sea el tipo de vía fuera de poblado, será de 80 kilómetros por hora.
+
+ 
+ Téngase en cuenta que esta actualización de la letra b) del apartado 1, establecida por el art. único.8 del Real Decreto 518/2026, de 24 de junio,  Ref. BOE-A-2026-13889 , entra en vigor el 1 de octubre de 2026, según determina su disposición final 3.
+
+ Redacción anterior:
+
+ "b) Para los vehículos que realicen transporte escolar y de menores o que transporten mercancías peligrosas, se reducirá en 10 kilómetros por hora la velocidad máxima fijada en el párrafo a) en función del tipo de vehículo y de la vía por la que circula.
+
+ En el supuesto de que en un autobús viajen pasajeros de pie porque así esté autorizado o en caso de que el autobús no esté dotado de cinturón de seguridad, la velocidad máxima en vías convencionales será de 80 kilómetros por hora."
+
+ 
+ c) Para vehículos especiales y conjuntos de vehículos, también especiales, aunque sólo tenga tal naturaleza uno de los que integran el conjunto:
+
+ 1.º Si carecen de señalización de frenado, llevan remolque o son motocultores: 25 kilómetros por hora.
+
+ 2.º Los restantes vehículos especiales: 40 kilómetros por hora, salvo cuando puedan desarrollar una velocidad superior a los 60 kilómetros por hora en llano con arreglo a sus características, y cumplan las condiciones que se señalan en las normas reguladoras de los vehículos; en tal caso, la velocidad máxima será de 70 kilómetros por hora.
+
+ d) Para vehículos en régimen de transporte especial, la señalada en el anexo III de este reglamento.
+
+ e) Para ciclos, ciclomotores de dos y tres ruedas y cuadriciclos ligeros: 45 kilómetros por hora. No obstante, los conductores de bicicletas podrán superar dicha velocidad máxima en aquellos tramos en los que las circunstancias de la vía permitan desarrollar una velocidad superior.
+
+ f) En las vías sin pavimentar el límite de velocidad máximo será de 30 km/h.
+
+ g) Los vehículos a los que, por razones de ensayo o experimentación, les haya sido concedido un permiso especial para ensayos podrán rebasar las velocidades establecidas como máximas en 30 kilómetros por hora, pero sólo dentro del itinerario fijado y en ningún caso cuando circulen por vías urbanas, travesías o por tramos en los que exista señalización específica que limite la velocidad.
+
+ h) A los vehículos de tres ruedas y cuadriciclos en cualquier tipo de vía donde esté permitida su circulación se aplica el límite de 70 kilómetros por hora.
+
+ 2. Las infracciones a las normas de este precepto tendrán la consideración de graves o muy graves, según corresponda por el exceso de velocidad, conforme se prevé en los artículos 76.a) y 77.a), ambos del texto refundido de la Ley sobre Tráfico, Circulación de Vehículos a Motor y Seguridad Vial.
+
+ 
+ Se modifica la letra b) del apartado 1, con efectos de 1 de octubre de 2026, por el art. único.8 del Real Decreto 518/2026, de 24 de junio. Ref. BOE-A-2026-13889 
+
+ Se modifica por el art. único. 1 del Real Decreto 1514/2018, de 28 de diciembre. Ref. BOE-A-2018-18002 
+
+ Se modifican los apartados 1.a) y 2 por el art. único.3 del Real Decreto 965/2006, de 1 de septiembre. Ref. BOE-A-2006-15406 .
+
+ Téngase en cuenta que el límite máximo de velocidad para turismos y motocicletas en autopistas y autovías se fijó en 110 kilómetros por hora con vigencia desde el 7 de marzo hasta el 30 de junio de 2011, por el art. 1 del Real Decreto 303/2011, de 4 de marzo.  Ref. BOE-A-2011-4120 .
+
+ 
+ 
+
+@@ BOE-A-2003-23514 a39 id_norma="BOE-A-2026-12035" fpub="" fecha_publicacion="20260605" fecha_vigencia="20260606"
+
+ Artículo 39. Limitaciones a la circulación.
+
+ 1. Con sujeción a lo dispuesto en los apartados siguientes, se podrán establecer limitaciones de circulación, temporales o permanentes, en las vías objeto de la legislación sobre tráfico, circulación de vehículos a motor y seguridad vial, cuando así lo exijan las condiciones de seguridad o fluidez de la circulación.
+
+ 2. En determinados itinerarios, o en partes o tramos de ellos comprendidos dentro de las vías públicas interurbanas, así como en tramos urbanos, incluso travesías, se podrán establecer restricciones temporales o permanentes a la circulación de camiones con masa máxima autorizada superior a 3.500 kilogramos, furgones, conjuntos de vehículos, vehículos articulados y vehículos especiales, así como a vehículos en general que no alcancen o no les esté permitido alcanzar la velocidad mínima que pudiera fijarse, cuando, por razón de festividades, vacaciones estacionales o desplazamientos masivos de vehículos, se prevean elevadas intensidades de tráfico, o cuando las condiciones en que ordinariamente se desarrolle aquél lo hagan necesario o conveniente.
+
+ Asimismo por razones de seguridad podrán establecerse restricciones temporales o permanentes a la circulación de vehículos en los que su propia peligrosidad o la de su carga aconsejen su alejamiento de núcleos urbanos, de zonas ambientalmente sensibles o de tramos singulares como puentes o túneles, o su tránsito fuera de horas de gran intensidad de circulación.
+
+ 3. Corresponde establecer las aludidas restricciones al organismo autónomo Jefatura Central de Tráfico o, en su caso, a la autoridad de tráfico de la comunidad autónoma que tenga transferida la ejecución de la referida competencia.
+
+ 4. Las limitaciones serán publicadas, en todo caso, con una antelación mínima de ocho días hábiles en el “Boletín Oficial del Estado” y, facultativamente, en los diarios oficiales de las comunidades autónomas citadas en el apartado anterior.
+
+ En casos imprevistos o por circunstancias excepcionales, cuando se estime necesario para lograr una mayor fluidez o seguridad de la circulación, la autoridad de tráfico correspondiente, podrá determinar las restricciones mediante la adopción de las medidas oportunas durante el tiempo necesario.
+
+ Las autoridades competentes a que se ha hecho referencia para autorizar cualquier limitación al tráfico comunicarán por medios electrónicos las medidas acordadas al Punto de Acceso Nacional en materia de tráfico y movilidad.
+
+ 5. En caso de reconocida urgencia podrán concederse autorizaciones especiales para la circulación de vehículos dentro de los itinerarios y plazos objeto de las restricciones impuestas conforme a lo establecido en los apartados anteriores, previa justificación de la necesidad ineludible de efectuar el desplazamiento por esos itinerarios y en los períodos objeto de restricción.
+
+ En estas autorizaciones especiales se hará constar la matrícula y características principales del vehículo a que se refieran, mercancía transportada, vías a las que afecta y las condiciones a que en cada caso deben sujetarse.
+
+ 6. Corresponde otorgar las autorizaciones a que se refiere el apartado anterior a la autoridad que estableció las restricciones.
+
+ 7. Las restricciones a la circulación reguladas en este artículo son independientes y no excluyen las que establezcan otras autoridades con arreglo a sus específicas competencias.
+
+ 8. Los supuestos de circulación en vías restringidas sin la autorización contemplada en el apartado 5 tendrán la consideración de infracción, que se sancionará conforme prevé el artículo 67.2 del texto articulado de la Ley sobre tráfico, circulación de vehículos a motor y seguridad vial.
+
+ 
+ Se modifica el apartado 4 por la disposición final 2.2 del Real Decreto 450/2026, de 3 de junio. Ref. BOE-A-2026-12035#df-2 
+
+ 
+ 
+
+@@ BOE-A-2014-2110 a5 id_norma="BOE-A-2014-2110" fecha_publicacion="20140227" fecha_vigencia="20140319"
+
+ Artículo 5. Normas de circulación.
+
+ 1. De acuerdo con lo establecido en los artículos 37 y 39 del Reglamento General de Circulación, aprobado por Real Decreto 1428/2003, de 21 de noviembre, el Organismo Autónomo Jefatura Central de Tráfico o, en su caso, la autoridad autonómica o local responsable de la regulación, el control y la vigilancia de la circulación podrá fijar restricciones a la circulación de vehículos que transporten mercancías peligrosas.
+
+ Deberá contar, para ello, con el informe previo del Consejo Superior de Seguridad Vial, que dictaminará la procedencia de las medidas y propondrá las modificaciones que se estimen oportunas para lograr la indispensable coordinación interterritorial en esta materia, salvo en casos imprevistos o por circunstancias excepcionales.
+
+ 2. Los vehículos que transporten mercancías peligrosas deberán utilizar los itinerarios que se establezcan en las disposiciones previstas en el apartado anterior.
+
+ Asimismo, cuando existan itinerarios coincidentes por autopista, autovía o plataforma desdoblada para ambos sentidos de circulación, en todo o parte del recorrido, deberán seguirlos obligatoriamente, salvo en aquellos tramos que sean objeto de las restricciones a que se refiere el punto anterior.
+
+ Cuando existan circunvalaciones, variantes o rondas exteriores a las poblaciones deberán utilizarlas inexcusablemente, y siempre la más externa, en su caso, al casco urbano. Tales vías deberán estar debidamente señalizadas para la circulación de estos vehículos.
+
+ Por las fuerzas de vigilancia encargadas de la regulación y control del tráfico se adoptarán las medidas oportunas tendentes a que se lleve a efecto lo establecido en el presente artículo, desviando y encauzando la circulación de estos vehículos por los itinerarios que se consideren más idóneos en cada momento, tanto desde el punto de vista de la seguridad vial como de la fluidez del tráfico.
+
+ 3. Lo dispuesto en el apartado anterior no será de aplicación al transporte de mercancías peligrosas realizado de acuerdo con alguna de las exenciones recogidas en el ADR, salvo que, por motivos de seguridad, la autoridad competente considere que las citadas restricciones sean aplicadas también a estos transportes exentos.
+
+ 
+
+@@ BOE-A-2014-2110 a6 id_norma="BOE-A-2014-2110" fecha_publicacion="20140227" fecha_vigencia="20140319"
+
+ Artículo 6. Miembro de la tripulación no conductor.
+
+ Cuando la operación de transporte precise, además, personal distinto del conductor a bordo del vehículo, la empresa por cuya cuenta actúa acreditará documentalmente que ha recibido la formación adecuada para la operación que se le ha encomendado.
+
+ 
+
+@@ BOE-A-2007-10557 a2 id_norma="BOE-A-2022-15287" fecha_publicacion="20220920" fecha_vigencia="20220921"
+
+ Artículo 2. Excepciones.
+
+ En uso de la habilitación contenida en los artículos 3.2 del Reglamento (UE) n.º 165/2014 y 13.1 del Reglamento (CE) n.º 561/2006, además de en los transportes enumerados en el artículo 3 de este último reglamento, no será obligatorio el cumplimiento de las obligaciones impuestas en los referidos reglamentos en relación con la instalación y uso del tacógrafo y los tiempos de conducción y descanso de los conductores, durante la realización de los siguientes transportes:
+
+ a) Transportes oficiales, definidos en el artículo 105 de la Ley 16/1987, de 30 de julio, de Ordenación de los Transportes Terrestres.
+
+ b) Transportes que tengan por objeto la recogida y entrega de envíos postales en el marco del servicio postal universal por proveedores de dicho servicio, siempre que la masa máxima autorizada del vehículo utilizado, incluida en su caso la de los remolques y semirremolques, no sea superior a 7,5 toneladas, el transporte se desarrolle íntegramente dentro de un radio de 100 kilómetros alrededor del centro de explotación de la empresa titular o arrendataria del vehículo y la conducción de vehículos no constituya la actividad principal del conductor, cuya categoría profesional habrá de ser la correspondiente a quienes se encargan de la recogida y reparto de la correspondencia postal.
+
+ c) Transportes realizados en vehículos exclusivamente dedicados a la prestación de los servicios de alcantarillado, protección contra las inundaciones, abastecimiento de agua, mantenimiento de las redes de gas y electricidad, mantenimiento y conservación de carreteras, telégrafos y teléfonos, teledifusión y radiodifusión y detección de receptores y transmisores de radio y televisión.
+
+ d) Transportes realizados para la recogida y eliminación de residuos domésticos a domicilio íntegramente comprendidos en un radio de 50 kilómetros alrededor del centro de explotación de la empresa titular o arrendataria del vehículo.
+
+ e) Transportes de mercancías de carácter privado complementario realizados en el marco de su propia actividad empresarial por empresas agrícolas, hortícolas, forestales, ganaderas o pesqueras, que se desarrollen íntegramente en un radio de 100 kilómetros alrededor del centro de explotación de la empresa.
+
+ f) Transportes de carácter privado complementario realizados mediante la utilización de tractores agrícolas o forestales en el desarrollo de una actividad agrícola o forestal, siempre que se desarrollen íntegramente en un radio de 100 kilómetros alrededor del centro de explotación de la empresa titular o arrendataria del vehículo.
+
+ g) Transportes de recogida de leche en las granjas o que tengan por objeto llevar a estas recipientes de leche o productos lácteos destinados a la alimentación del ganado, siempre que se desarrollen íntegramente en un radio de 100 kilómetros alrededor del centro de explotación de la empresa titular o arrendataria del vehículo.
+
+ h) Transporte de animales vivos entre granjas y mercados locales, o entre mercados y mataderos locales, siempre que la distancia en línea recta entre origen y destino del transporte no sea superior a 100 kilómetros.
+
+ i) Transportes de carácter privado complementario de material de circo y atracciones de feria realizados en vehículos especialmente acondicionados para ello.
+
+ j) Traslado de exposiciones móviles instaladas a bordo de vehículos especialmente acondicionados y equipados para ello y cuya finalidad principal sea su utilización con fines educativos cuando el vehículo se encuentre estacionado.
+
+ k) Transportes de fondos u objetos de valor en vehículos especialmente acondicionados y equipados para ello.
+
+ l) Transportes realizados en el desarrollo de cursos destinados al aprendizaje de la conducción o a la obtención del permiso de conducir o del certificado de aptitud profesional de los conductores mediante la utilización de vehículos especialmente equipados para ello, sin perjuicio de lo establecido en el Real Decreto 818/2009, de 8 de mayo, por el que se aprueba el Reglamento General de Conductores, y en el Real Decreto 1295/2003, de 17 de octubre, por el que se aprueba el Reglamento regulador de las escuelas particulares de conductores.
+
+ m) Transportes de mercancías realizados mediante vehículos propulsados por electricidad o gas natural o licuado, cuya masa máxima autorizada, incluida en su caso la de los remolques o semirremolques, no sea superior a 7,5 toneladas, siempre que se desarrollen íntegramente en un radio de 50 kilómetros alrededor del centro de explotación de la empresa titular o arrendataria del vehículo.
+
+ n) Transportes realizados por vehículos exclusivamente dedicados a la prestación de servicios que se desarrollen íntegramente en recintos cerrados dedicados a actividades distintas del transporte por carretera, tales como puertos, aeropuertos y estaciones ferroviarias.
+
+ o) Transportes íntegramente desarrollados en las ciudades autónomas de Ceuta y Melilla o en islas cuya superficie no supere los doscientos 50 kilómetros cuadrados, siempre que estas no se encuentren unidas al territorio peninsular por ningún puente, vado o túnel cuyo uso esté abierto a los vehículos de motor.
+
+ p) Transporte privado complementario de maquinaria de construcción para una empresa de construcción realizado mediante vehículos o conjunto de vehículos dentro de un radio de 100 kilómetros alrededor del centro de operaciones de la empresa, siempre que la conducción de los vehículos no constituya la actividad principal del conductor.
+
+ q) Transporte de hormigón preamasado en vehículos especialmente fabricados al efecto íntegramente comprendidos en un radio de 100 kilómetros alrededor del centro de explotación de la empresa titular o arrendataria del vehículo.
+
+ Las excepciones contempladas en este artículo se extenderán a los recorridos en vacío que los vehículos hayan de realizar necesariamente como antecedente o consecuencia de la realización de uno de los transportes a los que dichas excepciones se encuentran referidas.
+
+ 
+ Se modifica por el art. único.2 del Real Decreto 729/2022, de 6 de septiembre. Ref. BOE-A-2022-15287 
+
+ Se modifica la letra e) por la disposición final 1 del Real Decreto 1082/2014, de 19 de diciembre. Ref. BOE-A-2015-246 .
+
+ Se modifica la letra p) por el art. único.1 del Real Decreto 1163/2009, de 10 de julio. Ref. BOE-A-2009-12209 .
+
+ 
+ 
+
+@@ BOE-A-2007-10557 a3 id_norma="BOE-A-2022-15287" fecha_publicacion="20220920" fecha_vigencia="20220921"
+
+ Artículo 3. Vehículos con dispositivo de limitación de velocidad.
+
+ En uso de la habilitación contenida en el artículo 3.5 del Reglamento (UE) n.º 165/2014, las excepciones señaladas en el artículo anterior, así como las contempladas en el artículo 3 del Reglamento (CE) n.º 561/2006, no afectarán al cumplimiento de las obligaciones señaladas en la reglamentación vigente en materia de instalación y revisión periódica del tacógrafo en el caso de los vehículos que se encuentren obligados a instalar y utilizar dispositivos de limitación de velocidad, de conformidad con el Real Decreto 1417/2005, de 25 de noviembre, por el que se regula la utilización, instalación y comprobación del funcionamiento de dispositivos de limitación de velocidad en determinadas categorías de vehículos, cuando la señal de velocidad de dichos dispositivos proceda del tacógrafo.
+
+ 
+ Se modifica por el art. único.3 del Real Decreto 729/2022, de 6 de septiembre. Ref. BOE-A-2022-15287 
+
+ 
+ 
