@@ -196,7 +196,7 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
       ? { 'sky-color': '#0D1419', 'horizon-color': '#243038', 'fog-color': '#1A2126', 'fog-ground-blend': 0.75, 'horizon-fog-blend': 0.7, 'sky-horizon-blend': 0.8 }
       : { 'sky-color': '#B9D8E8', 'horizon-color': '#F1F4F1', 'fog-color': '#EEF0EB', 'fog-ground-blend': 0.75, 'horizon-fog-blend': 0.7, 'sky-horizon-blend': 0.8 },
     sources: {
-      osm: { type: 'vector', tiles: ['ofm://{z}/{x}/{y}'], minzoom: 0, maxzoom: 14, attribution: '© OpenStreetMap' },
+      osm: { type: 'vector', tiles: ['ofm://{z}/{x}/{y}'], minzoom: 0, maxzoom: 14, attribution: '© OpenMapTiles © OpenStreetMap' },
       ...(sat
         ? {
             'sat-world': { type: 'raster' as const, tiles: ['net://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'], tileSize: 256, maxzoom: 14, attribution: 'Sentinel-2 cloudless © EOX' },

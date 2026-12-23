@@ -128,3 +128,20 @@ test('extracto real (Leipzig): 200 rutas al azar sin incumplir ningún giro proh
   }
   assert.ok(ok > 180, `${ok} rutas`);
 });
+
+test('ruta entre regiones: las etapas se unen en una sola, sin llegadas intermedias', async () => {
+  const { joinRoutes } = await import('../../src/offline/regions.ts');
+  const a = mid([-3.701, 40.415], [-3.699, 40.415], 0.3), x = N(1, 1), b = mid(N(3, 2), [-3.698, 40.4137], 0.5);
+  const p1: any = routeOffline(g, { stops: [a, x], mode: 'car', avoid, brg: 90 }), p2: any = routeOffline(g, { stops: [x, b], mode: 'car', avoid });
+  const j = joinRoutes([p1, p2]);
+  const leg = j.routes[0].legs[0], types = leg.steps.map((s: any) => s.maneuver.type);
+  assert.equal(j.routes[0].legs.length, 1);
+  assert.equal(types[0], 'depart');
+  assert.equal(types.at(-1), 'arrive');
+  assert.equal(types.filter((t: string) => t === 'arrive').length, 1);
+  assert.equal(types.filter((t: string) => t === 'depart').length, 1);
+  assert.equal(j.routes[0].distance, +(p1.routes[0].distance + p2.routes[0].distance).toFixed(1));
+  assert.equal(leg.annotation.distance.length, p1.routes[0].legs[0].annotation.distance.length + p2.routes[0].legs[0].annotation.distance.length);
+  assert.deepEqual(j.waypoints[0], p1.waypoints[0]);
+  assert.deepEqual(j.waypoints[1], p2.waypoints[1]);
+});

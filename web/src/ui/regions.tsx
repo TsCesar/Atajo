@@ -2,11 +2,11 @@ import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { host } from '../native/bridge.ts';
 import { view } from '../map/view.ts';
-import { chunk, loadCatalog, planParts, searchZones, spainZones, tileCount, tilesOf, TILE_BYTES, zonesAt, type BBox, type CatalogEntry, type Zone } from '../offline/catalog.ts';
+import { chunk, groupSize, loadCatalog, planParts, searchZones, spainZones, tileCount, tilesOf, TILE_BYTES, zonesAt, type BBox, type CatalogEntry, type CatalogGroup, type Zone } from '../offline/catalog.ts';
 import { installed, refreshRegions, unload, type RegionManifest } from '../offline/regions.ts';
 import { deleteRegion, regions as tileZones, tilesAlong, type Region } from '../offline/tiles.ts';
 import { back, me, plan, say } from '../state/app.ts';
-import { cancelPackage, cancelTiles, lastError, pausePackage, pauseTiles, pkgJobs, resumeTiles, startPackage, startTiles, tileJob, type PkgJob, type TileJob } from '../state/downloads.ts';
+import { cancelGroup, cancelPackage, cancelTiles, dismissGroup, groupJobs, groupState, lastError, pauseGroup, pausePackage, pauseTiles, pkgJobs, resumeGroup, resumeTiles, startGroup, startPackage, startTiles, tileJob, type GroupJob, type PkgJob, type TileJob } from '../state/downloads.ts';
 import { session } from '../state/nav.ts';
 import { set, settings } from '../state/settings.ts';
 import { Btn, Icon, Row, Toggle } from './kit.tsx';
@@ -49,6 +49,17 @@ function PkgRow({ j }: { j: PkgJob }) {
   );
 }
 
+function GroupRow({ g }: { g: GroupJob }) {
+  const st = groupState(g);
+  const active = st.state === 'downloading' || st.state === 'queued' || st.state === 'waiting' || st.state === 'verifying';
+  return (
+    <Progress name={g.name} state={st.state} done={st.done} total={st.total} speed={st.speed} eta={st.eta} error={st.error || undefined} actions={<>
+      {st.state === 'done' ? <Btn n="check" label="Hecho" onClick={() => dismissGroup(g.id)} /> : active ? <Btn n="pause" label="Pausar" onClick={() => pauseGroup(g)} /> : <Btn n="play" label="Reanudar" kind="main" onClick={() => resumeGroup(g)} />}
+      {st.state !== 'done' && <Btn n="x" label="Cancelar" onClick={() => cancelGroup(g)} />}
+    </>} />
+  );
+}
+
 function TileRow({ j }: { j: TileJob }) {
   return (
     <Progress name={j.parts > 1 ? `Mapa de ${j.name} · parte ${j.part} de ${j.parts}` : `Mapa de ${j.name}`} state={j.state} done={j.done} total={j.total} speed={j.speed} eta={j.eta} bytes={j.bytes} error={j.error} actions={<>
@@ -59,8 +70,29 @@ function TileRow({ j }: { j: TileJob }) {
   );
 }
 
+const latest = (g: CatalogGroup, entries: CatalogEntry[]) => g.members.map((m) => entries.find((e) => e.id === m)?.version ?? '').sort().pop() || null;
+
+/** Comunidad o España: mapa, rutas y búsqueda en una sola descarga. */
+function GroupDetail({ g, entries, onClose }: { g: CatalogGroup; entries: CatalogEntry[]; onClose: () => void }) {
+  const size = groupSize(g, entries, installed.value);
+  const provs = g.members.filter((m) => entries.find((e) => e.id === m)?.kind === 'provincia').length;
+  const map = g.members.filter((m) => entries.find((e) => e.id === m)?.files['map.pmtiles']).length;
+  const red = g.members.includes('espana-red-principal');
+  const running = groupJobs.value.some((x) => x.id === g.id && groupState(x).state !== 'done');
+  return (
+    <div class="zone-detail">
+      <div class="dl-head"><b>{g.name}</b><Btn n="x" label="Cerrar" hideLabel kind="plain" onClick={onClose} /></div>
+      <p class="fine">Una sola descarga con todo lo necesario para usar Atajo sin conexión: {[map ? (map > 1 ? `el mapa de ${map} comunidades` : 'el mapa') : '', provs ? `rutas y búsqueda de ${provs} ${provs === 1 ? 'provincia' : 'provincias'}` : '', red ? 'la red principal de España para rutas entre regiones' : ''].filter(Boolean).join(', ')}. Datos de OpenStreetMap del {fmtDate(latest(g, entries))}.</p>
+      <p class="fine">{size.missing < size.total ? `Ya tienes parte: faltan ${mb(size.missing)} de ${mb(size.total)}.` : `Tamaño: ${mb(size.total)}.`} {settings.value.offlineWifiOnly ? 'Se descargará con wifi.' : ''}</p>
+      {size.missing === 0 ? <p class="fine"><Icon n="check" s={16} /> Ya está descargada y al día.</p> : (
+        <Btn n="download-simple" label={running ? 'Descargando…' : size.missing < size.total ? `Completar ${g.name} (${mb(size.missing)})` : `Descargar ${g.name} (${mb(size.total)})`} kind="main" disabled={running} onClick={() => { const why = startGroup(g, entries); if (why) say(why); else onClose(); }} />
+      )}
+    </div>
+  );
+}
+
 /** Lo que se puede descargar de una zona: paquete con rutas (si lo hay) y el mapa por partes. */
-function ZoneDetail({ z, pkg, onClose }: { z: { name: string; box: BBox | null; tiles?: string[]; kind: string }; pkg?: CatalogEntry; onClose: () => void }) {
+function ZoneDetail({ z, pkg, group, onGroup, onClose }: { z: { name: string; box: BBox | null; tiles?: string[]; kind: string }; pkg?: CatalogEntry; group?: CatalogGroup; onGroup: (g: CatalogGroup) => void; onClose: () => void }) {
   const parts = z.tiles ? chunk(z.tiles).map((list) => ({ box: null as BBox | null, list })) : planParts(z.box!).map((box) => ({ box, list: tilesOf(box) }));
   const total = z.tiles ? z.tiles.length : tileCount(z.box!);
   const busy = tileJob.value && tileJob.value.state !== 'done';
@@ -78,19 +110,28 @@ function ZoneDetail({ z, pkg, onClose }: { z: { name: string; box: BBox | null; 
           )}
         </>
       ) : <p class="fine">Todavía no hay un paquete publicado para esta zona. Sin conexión verás el mapa y seguirás la ruta que ya tengas, pero no se podrán calcular rutas nuevas. Cómo se publican: docs/regiones.md.</p>}
-      <h4>Solo el mapa</h4>
-      <p class="fine">{total.toLocaleString('es-ES')} teselas (unos {mb(total * TILE_BYTES)}). {parts.length > 1 ? `OpenFreeMap admite descargas de hasta 3.000 teselas y 50 MB: va en ${parts.length} partes que empiezas tú.` : 'Cabe en una sola descarga.'}</p>
-      <div class="parts">
+      {group && (
+        <>
+          <h4>Con el mapa, en una sola descarga</h4>
+          <p class="fine">{z.name} está en {group.name}: su descarga trae el mapa, las rutas y la búsqueda de toda la comunidad de una vez.</p>
+          <Btn n="map-trifold" label={`Ver la descarga de ${group.name}`} onClick={() => onGroup(group)} />
+        </>
+      )}
+      {/* El mapa de OpenFreeMap por partes solo para lo que no está en las regiones publicadas (sus condiciones piden partes que empiece la persona) */}
+      {(!group || parts.length === 1) && <h4>{group ? 'Solo el mapa de esta zona' : 'Solo el mapa'}</h4>}
+      {(!group || parts.length === 1) && <p class="fine">{total.toLocaleString('es-ES')} teselas (unos {mb(total * TILE_BYTES)}) de OpenFreeMap. {parts.length > 1 ? `Esta zona no tiene región publicada; OpenFreeMap admite descargas de hasta 3.000 teselas y 50 MB, así que va en ${parts.length} partes que empiezas tú.` : 'Cabe en una sola descarga.'}</p>}
+      {(!group || parts.length === 1) && <div class="parts">
         {parts.map((p, i) => (
           <Btn key={i} n="download-simple" label={parts.length > 1 ? `Parte ${i + 1} de ${parts.length}` : 'Descargar el mapa'} disabled={!!busy} onClick={() => void startTiles({ key: `${z.kind}:${z.name}:${i}`, name: z.name, part: i + 1, parts: parts.length, box: p.box, list: p.list })} />
         ))}
-      </div>
+      </div>}
     </div>
   );
 }
 
 export function Offline() {
-  const zones = useSignal<Zone[]>([]), q = useSignal(''), catalog = useSignal<CatalogEntry[]>([]), catalogNote = useSignal('');
+  const zones = useSignal<Zone[]>([]), q = useSignal(''), catalog = useSignal<CatalogEntry[]>([]), catalogNote = useSignal(''), groups = useSignal<CatalogGroup[]>([]);
+  const pickGroup = useSignal<CatalogGroup | null>(null);
   const maps = useSignal<Region[]>([]), space = useSignal<{ free: number; total: number; regions: number } | null>(null);
   const pick = useSignal<{ name: string; box: BBox | null; tiles?: string[]; kind: string; pkg?: CatalogEntry } | null>(null);
   const confirm = useSignal('');
@@ -104,6 +145,7 @@ export function Offline() {
     spainZones().then((z) => (zones.value = z)).catch(() => {});
     loadCatalog().then((c) => {
       catalog.value = c.entries;
+      groups.value = c.groups;
       catalogNote.value = c.cached ? 'Catálogo guardado (sin conexión)' : c.failed && !c.entries.length ? 'No se ha podido leer el catálogo de regiones' : '';
     });
     loadSpace();
@@ -114,6 +156,16 @@ export function Offline() {
   const route = session.value?.route ?? plan.value.routes[plan.value.sel];
   const hits = q.value.trim().length >= 2 ? searchZones(zones.value, q.value) : [];
   const pkgHits = q.value.trim().length >= 2 ? catalog.value.filter((e) => e.name.toLowerCase().includes(q.value.trim().toLowerCase())) : catalog.value;
+  const center = (b: BBox): [number, number] => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+  const within = (b: BBox, p: [number, number]) => p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3];
+  const areaOf = (b: BBox) => (b[2] - b[0]) * (b[3] - b[1]);
+  /** La comunidad que corresponde a una zona (o España si la zona es mayor que cualquier comunidad). */
+  const groupFor = (z: { box: BBox | null; kind: string }) => {
+    if (!z.box) return undefined;
+    const c = center(z.box);
+    return groups.value.filter((g) => g.kind === 'comunidad' && within(g.bbox, c)).sort((a, b) => areaOf(a.bbox) - areaOf(b.bbox))[0];
+  };
+  const espana = groups.value.find((g) => g.id === 'espana');
   const pkgFor = (box: BBox) => catalog.value.filter((e) => e.bbox[0] <= box[0] && e.bbox[1] <= box[1] && e.bbox[2] >= box[2] && e.bbox[3] >= box[3]).sort((a, b) => (a.bbox[2] - a.bbox[0]) - (b.bbox[2] - b.bbox[0]))[0];
   const del = async (r: RegionManifest) => {
     if (confirm.value !== r.id) { confirm.value = r.id; return; }
@@ -134,15 +186,16 @@ export function Offline() {
         </div>
       )}
       {lastError.value && <p class="dl-error">{lastError.value}</p>}
-      {(pkgJobs.value.length > 0 || tileJob.value) && <h3 class="sec">Descargas</h3>}
-      {pkgJobs.value.map((j) => <PkgRow key={j.id} j={j} />)}
+      {(pkgJobs.value.length > 0 || tileJob.value || groupJobs.value.length > 0) && <h3 class="sec">Descargas</h3>}
+      {groupJobs.value.map((g) => <GroupRow key={g.id} g={g} />)}
+      {pkgJobs.value.filter((j) => !groupJobs.value.some((g) => g.members.includes(j.id))).map((j) => <PkgRow key={j.id} j={j} />)}
       {tileJob.value && <TileRow j={tileJob.value} />}
 
       <h3 class="sec">Descargado</h3>
       {!installed.value.length && !maps.value.length && <p class="empty">Todavía no has descargado nada.</p>}
       {installed.value.map((r) => (
         <Row key={r.id} lead={<i class="dot"><Icon n="path" s={18} /></i>} title={r.name}
-          sub={`Rutas, búsqueda${r.files['map.pmtiles'] ? ' y mapa' : ''} sin conexión · ${r.disk ? mb(r.disk) : ''} · datos del ${fmtDate(r.version)}${update(r) ? ' · hay una versión nueva' : ''}`}
+          sub={`${r.kind === 'mapa' ? 'Mapa' : r.kind === 'red' ? 'Rutas entre regiones' : `Rutas, búsqueda${r.files['map.pmtiles'] ? ' y mapa' : ''}`} sin conexión · ${r.disk ? mb(r.disk) : ''} · datos del ${fmtDate(r.version)}${r.kind === 'prueba' ? ' · datos de prueba: no sirven para navegar' : ''}${update(r) ? ' · hay una versión nueva' : ''}`}
           end={<>
             {update(r) && <Btn n="arrows-clockwise" label={`Actualizar ${r.name}`} hideLabel kind="plain" onClick={() => { const why = startPackage(update(r)!); if (why) say(why); }} />}
             <Btn n="trash" label={confirm.value === r.id ? `Confirmar: borrar ${r.name}` : `Borrar ${r.name}`} hideLabel={confirm.value !== r.id} kind={confirm.value === r.id ? 'main' : 'plain'} onClick={() => void del(r)} />
@@ -156,17 +209,18 @@ export function Offline() {
       ))}
 
       <h3 class="sec">Añadir</h3>
-      {pick.value ? <ZoneDetail z={pick.value} pkg={pick.value.pkg} onClose={() => (pick.value = null)} /> : (
+      {pickGroup.value ? <GroupDetail g={pickGroup.value} entries={catalog.value} onClose={() => (pickGroup.value = null)} /> : pick.value ? <ZoneDetail z={pick.value} pkg={pick.value.pkg} group={groupFor(pick.value)} onGroup={(g) => { pick.value = null; pickGroup.value = g; }} onClose={() => (pick.value = null)} /> : (
         <>
           <label class="search-field">
             <Icon n="magnifying-glass" s={20} />
             <input type="search" placeholder="Comunidad, provincia, municipio o región" value={q.value} onInput={(e) => (q.value = e.currentTarget.value)} aria-label="Buscar una zona para descargar" />
           </label>
-          {!q.value && local.map((z) => <Row key={z.id} lead={<i class="dot"><Icon n="gps-fix" s={18} /></i>} title={`Donde estás: ${z.name}`} sub={z.kind} onClick={() => (pick.value = { name: z.name, box: z.box, kind: z.kind, pkg: pkgFor(z.box) })} />)}
+          {!q.value && espana && <Row lead={<i class="dot pink"><Icon n="map-trifold" s={18} /></i>} title="España entera" sub={`Mapa, rutas y búsqueda de todas las comunidades · ${mb(groupSize(espana, catalog.value).total)}`} onClick={() => (pickGroup.value = espana)} />}
+          {!q.value && local.map((z) => { const g = z.kind === 'Comunidad' ? groupFor(z) : undefined; return <Row key={z.id} lead={<i class="dot"><Icon n="gps-fix" s={18} /></i>} title={`Donde estás: ${z.name}`} sub={g ? `${z.kind} · mapa, rutas y búsqueda en una descarga · ${mb(groupSize(g, catalog.value).total)}` : z.kind} onClick={() => (g ? (pickGroup.value = g) : (pick.value = { name: z.name, box: z.box, kind: z.kind, pkg: pkgFor(z.box) }))} />; })}
           {!q.value && route && <Row lead={<i class="dot"><Icon n="road-horizon" s={18} /></i>} title="El corredor de tu ruta" sub="El mapa a lo largo del recorrido planificado" onClick={() => (pick.value = { name: 'Corredor de la ruta', box: null, tiles: tilesAlong(route.line.coords), kind: 'Corredor' })} />}
           {!q.value && <Row lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title="Lo que se ve en el mapa" sub="Acerca o aleja el mapa antes de entrar" onClick={() => (pick.value = { name: 'Zona del mapa', box: view.box as BBox, kind: 'Zona' })} />}
-          {pkgHits.map((e) => <Row key={e.id} lead={<i class="dot"><Icon n="path" s={18} /></i>} title={e.name} sub={`Región con rutas y búsqueda · ${mb(Object.values(e.files).reduce((s, f) => s + f.size, 0))}`} onClick={() => (pick.value = { name: e.name, box: e.bbox, kind: 'Región', pkg: e })} />)}
-          {hits.map((z) => <Row key={z.id} lead={<i class="dot"><Icon n="map-pin" s={18} /></i>} title={z.name} sub={z.parent ? `${z.kind} · ${z.parent}` : z.kind} onClick={() => (pick.value = { name: z.name, box: z.box, kind: z.kind, pkg: pkgFor(z.box) })} />)}
+          {pkgHits.map((e) => <Row key={e.id} lead={<i class="dot"><Icon n="path" s={18} /></i>} title={e.name} sub={`${e.kind === 'mapa' ? 'Mapa' : e.kind === 'red' ? 'Red principal para rutas entre regiones' : e.kind === 'prueba' ? 'Prueba (datos antiguos, no sirven para navegar)' : 'Rutas y búsqueda'} · ${mb(Object.values(e.files).reduce((s, f) => s + f.size, 0))}`} onClick={() => (pick.value = { name: e.name, box: e.bbox, kind: 'Región', pkg: e })} />)}
+          {hits.map((z) => { const g = z.kind === 'Comunidad' ? groupFor(z) : undefined; return <Row key={z.id} lead={<i class="dot"><Icon n="map-pin" s={18} /></i>} title={z.name} sub={g ? `Comunidad · mapa, rutas y búsqueda en una descarga · ${mb(groupSize(g, catalog.value).total)}` : z.parent ? `${z.kind} · ${z.parent}` : z.kind} onClick={() => (g ? (pickGroup.value = g) : (pick.value = { name: z.name, box: z.box, kind: z.kind, pkg: pkgFor(z.box) }))} />; })}
           {catalogNote.value && <p class="fine">{catalogNote.value}</p>}
         </>
       )}

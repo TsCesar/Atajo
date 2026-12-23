@@ -3,6 +3,8 @@ import { getJson, HttpError, request } from '../api/http.ts';
 import { host } from '../native/bridge.ts';
 import type { BBox, LngLat } from '../util/geo.ts';
 import { kvGet, kvSet, tx, type TileRow } from './db.ts';
+import { regionTile } from './pmtiles.ts';
+import { installed } from './regions.ts';
 
 /**
  * Teselas del mapa con copia local. Todo lo que se ve queda guardado, así que un sitio por el que
@@ -93,6 +95,12 @@ async function prune() {
 export function installProtocols() {
   addProtocol('ofm', async (q, ctl) => {
     const k = q.url.slice(6);
+    // Primero el mapa de las regiones descargadas (PMTiles): no gasta datos y no caduca
+    const [z, x, y] = k.split('/').map(Number);
+    if (Number.isFinite(z)) {
+      const t = await regionTile(installed.peek(), z, x, y, ctl.signal).catch(() => null);
+      if (t) return { data: t };
+    }
     const old = await read(k);
     if (old && Date.now() - old.t < 21 * DAY) return { data: old.b };
     try {

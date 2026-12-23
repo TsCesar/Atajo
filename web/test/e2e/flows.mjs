@@ -527,6 +527,33 @@ await test('mapas sin conexión: busca zonas, divide el mapa en partes y descarg
   assert.equal(await p.locator('.dl-card').count(), 0, 'la descarga terminada sigue en la lista');
   return p;
 });
+await test('comunidad entera en una sola descarga: una barra, pausa y reanudación de todo', async () => {
+  const mk = (id, name, kind, size) => ({ ...catalogEntry, id, name, kind, files: { 'datos.bin': { size, sha256: 'a'.repeat(64) } }, manifest: { ...catalogEntry.manifest, id, name, kind, files: { 'datos.bin': { size, sha256: 'a'.repeat(64) } } } });
+  const members = ['mapa-castilla-y-leon', 'leon', 'zamora', 'espana-red-principal'];
+  const cat = { v: 1, regions: [mk(members[0], 'Mapa de Castilla y León', 'mapa', 300e6), mk('leon', 'León', 'provincia', 80e6), mk('zamora', 'Zamora', 'provincia', 40e6), mk(members[3], 'Red principal de España', 'red', 30e6)],
+    groups: [{ id: 'espana', name: 'España', kind: 'pais', bbox: [-18, 27, 5, 44], members }, { id: 'castilla-y-leon', name: 'Castilla y León', kind: 'comunidad', bbox: [-7.1, 40.0, -1.7, 43.3], members }] };
+  const p = await open({ regions: { installed: [], step: 0.03 }, route: ['https://github.com/TsCesar/Atajo/releases/download/regiones/catalogo.json', (r) => r.fulfill({ json: cat, headers: { 'access-control-allow-origin': '*' } })] });
+  await p.evaluate(() => [...document.querySelectorAll('.sheet-body .row')].find((r) => r.textContent.includes('Mapas sin conexión'))?.click());
+  await p.waitForSelector('text=España entera');
+  await p.fill('input[aria-label="Buscar una zona para descargar"]', 'castilla y le');
+  await p.click('.page-body .row:has-text("Castilla y León") >> text=/en una descarga/');
+  const detail = await p.textContent('.zone-detail');
+  assert.match(detail, /Una sola descarga/, detail);
+  assert.match(detail, /rutas y búsqueda de 2 provincias/);
+  assert.doesNotMatch(detail, /partes/);
+  await p.click('.zone-detail >> text=/Descargar Castilla y León/');
+  await p.waitForSelector('.dl-card');
+  assert.equal(await p.locator('.dl-card').count(), 1, 'una sola barra para toda la comunidad');
+  assert.match(await p.textContent('.dl-card .dl-head b'), /Castilla y León/);
+  await p.waitForFunction(() => /[1-9]\d? %/.test(document.querySelector('.dl-card .dl-head span')?.textContent ?? ''));
+  await p.click('.dl-card >> text=Pausar'); await p.waitForSelector('.dl-card >> text=En pausa');
+  const paused = await p.textContent('.dl-card .dl-head span'); await p.waitForTimeout(500);
+  assert.equal(await p.textContent('.dl-card .dl-head span'), paused, 'sigue avanzando en pausa');
+  await p.click('.dl-card >> text=Reanudar');
+  await p.waitForSelector('.dl-card >> text=Hecho', { timeout: 20000 });
+  for (const n of ['Mapa de Castilla y León', 'León', 'Zamora', 'Red principal de España']) assert.equal(await p.locator(`.page-body .row:has-text("${n}")`).count() > 0, true, n);
+  return p;
+});
 await test('mapa por partes: respeta 4 peticiones a la vez y descarga la parte elegida', async () => {
   const p = await open({ regions: { installed: [] } });
   let live = 0, peak = 0, n = 0;

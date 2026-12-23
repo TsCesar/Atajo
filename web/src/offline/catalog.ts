@@ -25,6 +25,19 @@ export interface CatalogEntry {
   manifest: RegionManifest;
 }
 
+/** Grupo que se descarga de una vez: una comunidad (mapa, provincias y red principal) o España. */
+export interface CatalogGroup {
+  id: string;
+  name: string;
+  kind: string;
+  bbox: BBox;
+  members: string[];
+}
+
+export function validGroup(g: any): g is CatalogGroup {
+  return g && typeof g.id === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(g.id) && typeof g.name === 'string' && Array.isArray(g.bbox) && g.bbox.length === 4 && g.bbox.every(Number.isFinite) && Array.isArray(g.members) && g.members.every((m: unknown) => typeof m === 'string');
+}
+
 /** Catálogos por orden: el del flujo de publicación de regiones y el de la región de prueba del repositorio. */
 export const CATALOGS = [
   'https://github.com/TsCesar/Atajo/releases/download/regiones/catalogo.json',
@@ -42,21 +55,41 @@ export function validEntry(e: any): e is CatalogEntry {
 }
 
 /** Lee los catálogos (y guarda el último bueno para cuando no hay conexión). Un catálogo caído no impide el resto. */
-export async function loadCatalog(urls = CATALOGS): Promise<{ entries: CatalogEntry[]; failed: number; cached: boolean }> {
+export async function loadCatalog(urls = CATALOGS): Promise<{ entries: CatalogEntry[]; groups: CatalogGroup[]; failed: number; cached: boolean }> {
   const res = await Promise.allSettled(urls.map((u) => getJson(u, { timeout: 12000 })));
   const byId = new Map<string, CatalogEntry>();
+  const groups = new Map<string, CatalogGroup>();
   let failed = 0;
   for (const r of res) {
     if (r.status !== 'fulfilled' || r.value?.v !== 1 || !Array.isArray(r.value.regions)) { failed++; continue; }
     for (const e of r.value.regions) if (validEntry(e) && (!byId.has(e.id) || (byId.get(e.id)!.version ?? '') < (e.version ?? ''))) byId.set(e.id, e);
+    for (const g of Array.isArray(r.value.groups) ? r.value.groups : []) if (validGroup(g) && !groups.has(g.id)) groups.set(g.id, g);
   }
   if (byId.size) {
     const entries = [...byId.values()];
+    // Un grupo solo con lo que de verdad está publicado
+    const gs = [...groups.values()].map((g) => ({ ...g, members: g.members.filter((m) => byId.has(m)) })).filter((g) => g.members.length);
     kvSet('catalogo', entries);
-    return { entries, failed, cached: false };
+    kvSet('catalogo-grupos', gs);
+    return { entries, groups: gs, failed, cached: false };
   }
-  const old = await kvGet<CatalogEntry[]>('catalogo');
-  return { entries: old?.v ?? [], failed, cached: !!old };
+  const old = await kvGet<CatalogEntry[]>('catalogo'), oldG = await kvGet<CatalogGroup[]>('catalogo-grupos');
+  return { entries: old?.v ?? [], groups: oldG?.v ?? [], failed, cached: !!old };
+}
+
+/** Tamaño de un grupo (lo que falta por bajar, si se pasa lo instalado). */
+export function groupSize(g: CatalogGroup, entries: CatalogEntry[], have: { id: string; version: string | null }[] = []): { total: number; missing: number; parts: number } {
+  let total = 0, missing = 0, parts = 0;
+  for (const id of g.members) {
+    const e = entries.find((x) => x.id === id);
+    if (!e) continue;
+    const size = Object.values(e.files).reduce((s, f) => s + f.size, 0);
+    total += size;
+    parts++;
+    const h = have.find((x) => x.id === id);
+    if (!h || (h.version ?? '') < (e.version ?? '')) missing += size;
+  }
+  return { total, missing, parts };
 }
 
 // --- zonas de España ---------------------------------------------------------------------------------

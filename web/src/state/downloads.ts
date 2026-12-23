@@ -11,7 +11,7 @@ import { netInfo } from './net.ts';
 import { settings } from './settings.ts';
 import { limit } from './features.ts';
 import { installed, refreshRegions } from '../offline/regions.ts';
-import { MAX_BYTES, type BBox, type CatalogEntry } from '../offline/catalog.ts';
+import { MAX_BYTES, type BBox, type CatalogEntry, type CatalogGroup } from '../offline/catalog.ts';
 import { fetchTiles, saveRegion } from '../offline/tiles.ts';
 
 export type JobState = 'queued' | 'downloading' | 'paused' | 'waiting' | 'verifying' | 'done' | 'error' | 'cancelled';
@@ -58,6 +58,101 @@ export function startPackage(e: CatalogEntry): string | null {
 }
 export const pausePackage = (id: string) => { host?.downloadPause?.(id); readJobs(); };
 export const cancelPackage = (id: string) => { host?.downloadCancel?.(id); readJobs(); };
+
+// --- descargas de una comunidad o de España: una sola operación ------------------------------------------
+
+/**
+ * Un grupo son varios paquetes (mapa de la comunidad, rutas y búsqueda de cada provincia y la red
+ * principal) que se descargan uno tras otro en la parte nativa, pero se ven y se manejan como una sola
+ * descarga: una barra, un tamaño, una velocidad, un tiempo restante y unos botones.
+ */
+export interface GroupJob { id: string; name: string; members: string[]; bytes: number; sizes: Record<string, number> }
+export const groupJobs = signal<GroupJob[]>(loadGroups());
+function loadGroups(): GroupJob[] {
+  try {
+    const l = JSON.parse(localStorage.getItem('descargas-grupos') ?? '[]');
+    return Array.isArray(l) ? l.filter((g) => g && typeof g.id === 'string' && Array.isArray(g.members)) : [];
+  } catch {
+    return [];
+  }
+}
+effect(() => {
+  try {
+    localStorage.setItem('descargas-grupos', JSON.stringify(groupJobs.value));
+  } catch { /* sin espacio */ }
+});
+
+/** Espacio libre en el teléfono (bytes) o null si no se sabe. */
+export function freeSpace(): number | null {
+  if (!host?.storage) return null;
+  try {
+    return JSON.parse(host.storage()).free ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Descarga todo lo que falta de un grupo. Devuelve un aviso si no se puede. */
+export function startGroup(g: CatalogGroup, entries: CatalogEntry[]): string | null {
+  if (!host?.download) return 'Las descargas sin conexión necesitan la app de Android';
+  const need = g.members
+    .map((id) => entries.find((e) => e.id === id))
+    .filter((e): e is CatalogEntry => !!e)
+    .filter((e) => { const h = installed.value.find((r) => r.id === e.id); return !h || (h.version ?? '') < (e.version ?? ''); });
+  if (!need.length) return `${g.name} ya está descargada y al día`;
+  const sizes = Object.fromEntries(need.map((e) => [e.id, Object.values(e.files).reduce((s, f) => s + f.size, 0)]));
+  const bytes = Object.values(sizes).reduce((a, b) => a + b, 0);
+  const free = freeSpace();
+  // Se deja un margen: la instalación se hace por partes y el sistema necesita sitio
+  if (free !== null && free < bytes * 1.05 + 300e6) return `Hace falta ${fmtBytes(bytes)} libres y en el teléfono quedan ${fmtBytes(free)}. Libera espacio o descarga una provincia.`;
+  for (const e of need) {
+    const why = startPackage(e);
+    if (why) return why;
+  }
+  groupJobs.value = [...groupJobs.value.filter((x) => x.id !== g.id), { id: g.id, name: g.name, members: need.map((e) => e.id), bytes, sizes }];
+  return null;
+}
+
+export interface GroupState { state: JobState; done: number; total: number; speed: number; eta: number; error: string; finished: number; parts: number }
+
+/** Estado conjunto de un grupo a partir de sus paquetes. */
+export function groupState(g: GroupJob, jobs = pkgJobs.value, have = installed.value): GroupState {
+  let done = 0, speed = 0, finished = 0, error = '';
+  const states = new Set<JobState>();
+  for (const id of g.members) {
+    const j = jobs.find((x) => x.id === id);
+    if (j) {
+      done += Math.min(j.done, g.sizes[id] ?? j.done);
+      speed += j.state === 'downloading' ? j.speed : 0;
+      states.add(j.state);
+      if (j.error) error = j.error;
+    } else if (have.some((r) => r.id === id)) {
+      done += g.sizes[id] ?? 0;
+      finished++;
+    } else states.add('cancelled');
+  }
+  const total = g.bytes;
+  const state: JobState = finished === g.members.length ? 'done' : states.has('error') ? 'error' : states.has('downloading') ? 'downloading' : states.has('verifying') ? 'verifying' : states.has('waiting') ? 'waiting' : states.has('queued') ? 'queued' : states.has('paused') ? 'paused' : 'cancelled';
+  return { state, done, total, speed, eta: speed > 1000 ? Math.round((total - done) / speed) : -1, error, finished, parts: g.members.length };
+}
+
+export function pauseGroup(g: GroupJob) {
+  for (const id of g.members) if (pkgJobs.value.some((j) => j.id === id && j.state !== 'paused')) host?.downloadPause?.(id);
+  readJobs();
+}
+export function resumeGroup(g: GroupJob) {
+  for (const id of g.members) if (pkgJobs.value.some((j) => j.id === id && (j.state === 'paused' || j.state === 'error'))) host?.download?.(JSON.stringify({ id, wifiOnly: settings.value.offlineWifiOnly }));
+  readJobs();
+}
+export function cancelGroup(g: GroupJob) {
+  for (const id of g.members) if (pkgJobs.value.some((j) => j.id === id)) host?.downloadCancel?.(id);
+  groupJobs.value = groupJobs.value.filter((x) => x.id !== g.id);
+  readJobs();
+}
+/** Quita de la lista un grupo ya terminado. */
+export const dismissGroup = (id: string) => (groupJobs.value = groupJobs.value.filter((x) => x.id !== id));
+
+const fmtBytes = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1).replace('.', ',')} GB` : `${Math.round(b / 1e6)} MB`);
 
 // --- mapa por partes ------------------------------------------------------------------------------------
 
