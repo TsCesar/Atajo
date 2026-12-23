@@ -3,8 +3,10 @@ import { dist, simplify, type BBox, type LngLat, type Line } from '../util/geo.t
 import { health, HttpError, isAbort, request } from './http.ts';
 import { describe } from './kinds.ts';
 
+// Instancias públicas de la wiki de OpenStreetMap; se usa la siguiente si una falla
 const SERVERS = [
   'https://overpass-api.de/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
 ];
 
@@ -17,6 +19,15 @@ export interface OsmElement {
 
 /** Consulta a OpenStreetMap en vivo. Si un servidor está saturado se pasa al siguiente. */
 export async function overpass(q: string, signal?: AbortSignal): Promise<OsmElement[]> {
+  const els = await overpassRaw(q, signal);
+  return els.flatMap((e: any) => {
+    const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
+    return lat === undefined ? [] : [{ id: e.id, type: e.type, at: [lon, lat] as LngLat, tags: e.tags ?? {} }];
+  });
+}
+
+/** Lo mismo, con los elementos tal cual (áreas, recuadros). */
+export async function overpassRaw(q: string, signal?: AbortSignal): Promise<any[]> {
   let last: unknown;
   // Un servidor que acaba de fallar tres veces seguidas descansa un minuto: se prueba antes el otro
   const order = [...SERVERS].sort((a, b) => Number(health.resting(new URL(a).hostname)) - Number(health.resting(new URL(b).hostname)));
@@ -30,10 +41,7 @@ export async function overpass(q: string, signal?: AbortSignal): Promise<OsmElem
         signal,
       });
       const j = await r.json();
-      return (j.elements ?? []).flatMap((e: any) => {
-        const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
-        return lat === undefined ? [] : [{ id: e.id, type: e.type, at: [lon, lat] as LngLat, tags: e.tags ?? {} }];
-      });
+      return j.elements ?? [];
     } catch (e) {
       if (isAbort(e)) throw e;
       last = e;
@@ -93,6 +101,10 @@ export const CATEGORIES: Category[] = [
   { id: 'viewpoint', label: 'Miradores', icon: 'viewpoint', filter: ['[tourism=viewpoint]'], near: 8000, group: 'Turismo y ocio' },
   { id: 'park', label: 'Parques', icon: 'park', filter: ['[leisure~"^(park|nature_reserve)$"][name]'], near: 3000, group: 'Turismo y ocio' },
   { id: 'beach', label: 'Playas', icon: 'beach', filter: ['[natural=beach][name]'], near: 20000, group: 'Turismo y ocio' },
+  { id: 'bank', label: 'Bancos', icon: 'bank', filter: ['[amenity=bank]'], near: 1500, group: 'Servicios' },
+  { id: 'sport', label: 'Deporte', icon: 'pitch', filter: ['[leisure~"^(sports_centre|fitness_centre|sports_hall|stadium|swimming_pool)$"][name]'], near: 3000, group: 'Turismo y ocio' },
+  { id: 'karting', label: 'Kartings', icon: 'flag-checkered', filter: ['[sport=karting]', '[leisure=track][sport=motor][name~"kart",i]'], near: 30000, group: 'Turismo y ocio' },
+  { id: 'school', label: 'Colegios', icon: 'school', filter: ['[amenity~"^(school|college|university)$"][name]'], near: 2000, group: 'Servicios' },
 ];
 
 /** Grupo de las categorías principales, para la lista completa. */
@@ -107,6 +119,18 @@ export async function nearby(c: Category, at: LngLat, signal?: AbortSignal): Pro
     overpass(`[out:json][timeout:20];(${c.filter.map((f) => `nwr(around:${r},${at[1]},${at[0]})${f};`).join('')});out center tags 80;`, signal);
   let els = await ask(c.near);
   if (els.length < 4) els = await ask(c.near * 5);
+  return els.map(toPlace).sort((a, b) => dist(at, a.at) - dist(at, b.at));
+}
+
+/** Todos los sitios de una categoría dentro de un área de OpenStreetMap (un municipio), sin tope. */
+export async function inArea(c: Category, area: number, signal?: AbortSignal): Promise<Place[]> {
+  const els = await overpass(`[out:json][timeout:40];area(id:${area})->.m;(${c.filter.map((f) => `nwr(area.m)${f};`).join('')});out center tags;`, signal);
+  return els.map(toPlace);
+}
+
+/** Sitios de una categoría alrededor de un punto en un radio dado (metros), hasta `max`. */
+export async function around(c: Category, at: LngLat, r: number, signal?: AbortSignal, max = 300): Promise<Place[]> {
+  const els = await overpass(`[out:json][timeout:25];(${c.filter.map((f) => `nwr(around:${Math.round(r)},${at[1]},${at[0]})${f};`).join('')});out center tags ${max};`, signal);
   return els.map(toPlace).sort((a, b) => dist(at, a.at) - dist(at, b.at));
 }
 

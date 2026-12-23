@@ -4,8 +4,12 @@ import { gfx, mapSlow } from './graphics.ts';
 import { batch, computed, effect, signal } from '@preact/signals';
 import { fetchRoutes, timeAt } from '../api/routing.ts';
 import { withTraffic } from '../api/live.ts';
-import { alongRoute, detailsAt, nearby, within, type Category } from '../api/overpass.ts';
-import { reverse } from '../api/search.ts';
+import { alongRoute, around, detailsAt, inArea, overpassRaw, within, type Category } from '../api/overpass.ts';
+import { findPlace, openIndex, reverse } from '../api/search.ts';
+import { muniAt, muniNamed, sameMuni, type Muni } from '../search/area.ts';
+import { appCategoryOfPlace } from '../search/categories.ts';
+import { toPlace as openToPlace } from '../search/openindex.ts';
+import { fold } from '../search/text.ts';
 import { stations } from '../api/fuel.ts';
 import { inSpain, provincesAlong } from '../api/spain.ts';
 import { isAbort } from '../api/http.ts';
@@ -15,7 +19,7 @@ import { host, on } from '../native/bridge.ts';
 import type { Sight } from '../api/explore.ts';
 import type { RouteHazard } from '../nav/hazards.ts';
 import type { Camera, FuelStation, Hazard, Mode, Place, Route } from '../types.ts';
-import { Line, dist, inBbox, padBbox, simplify, bboxOf, type LngLat } from '../util/geo.ts';
+import { Line, dist, inBbox, padBbox, simplify, bboxOf, type BBox, type LngLat } from '../util/geo.ts';
 import { noFilters, passes, type Facets, type Filters } from '../util/facts.ts';
 import { ministryHours, openState } from '../util/hours.ts';
 import { detourEstimate } from '../nav/smartstops.ts';
@@ -168,6 +172,23 @@ export function openPoint(at: LngLat) {
 
 // --- búsqueda por categoría --------------------------------------------------------------------------------
 
+/** Dónde buscar sitios de una categoría. */
+export type Scope =
+  | { kind: 'near' }
+  | { kind: 'view' }
+  | { kind: 'muni'; name?: string }
+  | { kind: 'route' }
+  | { kind: 'dest' }
+  | { kind: 'place'; name: string; at: LngLat };
+
+/** Matices que vienen de lo escrito: «Mercadona», «italiano», «abierto», «barata». */
+export interface Pre {
+  brand?: string;
+  cuisine?: string;
+  open?: boolean;
+  cheap?: boolean;
+}
+
 export interface Results {
   cat: Category;
   list: Place[];
@@ -179,37 +200,172 @@ export interface Results {
   /** todo lo encontrado; `list` es lo que pasa los filtros */
   all: Place[];
   filters: Filters;
+  scope: Scope;
+  /** municipio de «Todo el municipio» */
+  muni?: Muni | null;
+  /** radio usado alrededor de un punto (metros) */
+  radius?: number;
+  /** cuántos se ven en la lista; «Mostrar más» lo amplía */
+  shown: number;
+  /** avisos para el usuario: cobertura parcial, fuentes sin respuesta */
+  notes: string[];
+  pre?: Pre;
+  /** centro de la búsqueda */
+  at: LngLat;
 }
 export const results = signal<Results | null>(null);
 let resCtl: AbortController | null = null;
 
-const fuelPlace = (s: FuelStation): Place => ({ id: s.id, name: s.name, kind: 'Gasolinera', icon: 'fuel', address: [s.address, s.town].filter(Boolean).join(', '), at: s.at, fuel: s });
+const fuelPlace = (s: FuelStation): Place => ({ id: s.id, name: s.name, kind: 'Gasolinera', icon: 'fuel', address: [s.address, s.town].filter(Boolean).join(', '), at: s.at, fuel: s, src: ['ministerio'] });
 
-export async function openCategory(cat: Category, inView = false) {
+/** Destino del plan o de la navegación en curso. */
+export function destination(): LngLat | null {
+  const st = plan.value.stops;
+  return st.length ? st[st.length - 1].at : null;
+}
+
+/** ¿El sitio es de esa marca o lo dice su nombre? */
+const ofBrand = (p: Place, brand: string) => {
+  const b = fold(brand);
+  return [p.name, p.tags?.brand, p.tags?.operator].some((x) => x && fold(x).includes(b));
+};
+/** ¿Sirve esa cocina? Etiqueta de OSM, categoría del índice abierto o el nombre. */
+const CUISINE_WORDS: Record<string, RegExp> = { italian: /ital|pizz|trattoria|pasta/, chinese: /chin|wok/, japanese: /japo|sushi|ramen/, mexican: /mexic|taco/, indian: /indi|hindu|curry/, kebab: /kebab|turc|doner/, burger: /burger|hamburg/, vegetarian: /vegetar|vegan/, seafood: /marisc|pescad|seafood/, grill: /asador|parrill|brasa|grill/, tapas: /tapas/, regional: /tradicional|casera|regional|leones|gallego|asturian|vasc/ };
+const ofCuisine = (p: Place, c: string) => {
+  const t = p.tags ?? {}, re = CUISINE_WORDS[c];
+  return (t.cuisine ?? '').includes(c) || (t['atajo:cat'] ?? '').includes(c) || (!!re && re.test(fold(p.name)));
+};
+
+/** Junta listas de varias fuentes sin repetir el mismo sitio (mismo sitio = muy cerca y del mismo tipo o nombre). */
+function mergeLists(base: Place[], extra: Place[]): Place[] {
+  const out = [...base];
+  for (const p of extra) {
+    const twin = out.find((o) => {
+      const d = dist(o.at, p.at);
+      return d < 40 || (d < 150 && (fold(o.name).includes(fold(p.name)) || fold(p.name).includes(fold(o.name))));
+    });
+    if (twin) {
+      twin.tags = { ...(p.tags ?? {}), ...(twin.tags ?? {}) };
+      twin.src = [...new Set([...(twin.src ?? ['osm']), ...(p.src ?? [])])];
+    } else out.push(p);
+  }
+  return out;
+}
+
+/** Sitios del índice abierto de esa categoría (los que no están en OSM salen de aquí). */
+async function openOfCategory(cat: Category, near: { at: LngLat; r: number } | null, box: BBox | null, signal: AbortSignal): Promise<Place[]> {
+  if (cat.id === 'fuel' || cat.id === 'charge') return [];
+  try {
+    const l = box ? await openIndex.within(box, signal) : near ? await openIndex.around(near.at, near.r, signal) : [];
+    return l.filter((o) => appCategoryOfPlace(o.cat, o.name) === cat.id).map((o) => ({ ...openToPlace(o), tags: { ...openToPlace(o).tags, 'atajo:cat': o.cat } }));
+  } catch (e) {
+    if (signal.aborted) throw e;
+    return [];
+  }
+}
+
+/**
+ * Busca sitios de una categoría. `how`: true = zona visible (compatibilidad), o un ámbito: cerca de mí
+ * (se amplía el radio hasta encontrar suficientes), todo el municipio (límite real), en mi ruta,
+ * alrededor del destino o en otro sitio. `pre` son los matices de lo escrito (marca, cocina, abierto).
+ */
+export async function openCategory(cat: Category, how: boolean | Scope = false, pre?: Pre) {
   resCtl?.abort();
   const ctl = (resCtl = new AbortController());
   const ses = session.value, s = nav.value;
-  const route = !!ses && !!s;
+  let scope: Scope = typeof how === 'object' ? how : how ? { kind: 'view' } : ses && s ? { kind: 'route' } : { kind: 'near' };
+  if (scope.kind === 'route' && !(ses && s)) scope = { kind: 'near' };
+  if (scope.kind === 'dest' && !destination()) scope = { kind: 'near' };
+  const route = scope.kind === 'route';
   const me: LngLat | null = fix.value ? [fix.value.lng, fix.value.lat] : null;
   const seen = me && inBbox(me, view.box);
-  const at = !inView && me && (seen || view.map.getZoom() < 9) ? me : view.center;
+  const at: LngLat = scope.kind === 'place' ? scope.at : scope.kind === 'dest' ? destination()! : scope.kind === 'view' ? view.center : me && (seen || view.map.getZoom() < 9) ? me : view.center;
   // Los filtros se mantienen al buscar otra vez la misma categoría
-  const filters = results.value?.cat.id === cat.id ? results.value.filters : noFilters();
-  results.value = { cat, list: [], all: [], filters, loading: true, error: '', sort: cat.id === 'fuel' ? 'cheap' : 'near', route };
+  const prev = results.value;
+  const filters = prev?.cat.id === cat.id ? prev.filters : { ...noFilters(), open: !!pre?.open };
+  results.value = { cat, list: [], all: [], filters, loading: true, error: '', sort: cat.id === 'fuel' ? 'cheap' : 'near', route, scope, shown: 60, notes: [], pre, at };
   if (!route && !stack.value.some((x) => x.id === 'results')) push({ id: 'results' });
-  try {
-    let list: Place[] = [];
-    if (cat.id === 'fuel' && inSpain(at)) list = await fuelNear(at, inView ? view.box : null, route ? ses!.route.line.slice(s!.d, s!.d + 120000) : null);
-    if (!list.length) list = route ? await alongRoute(cat, ses!.route.line, s!.d, ctl.signal) : inView ? await within(cat, view.box, ctl.signal) : await nearby(cat, at, ctl.signal);
+  const keep = (l: Place[]) => l.filter((p) => (!pre?.brand || ofBrand(p, pre.brand)) && (!pre?.cuisine || ofCuisine(p, pre.cuisine)));
+  const show = (list: Place[], extra: Partial<Results> = {}, done = false) => {
     if (ctl.signal.aborted) return;
-    const all = sortResults(list, results.value!.sort, at, route);
-    results.value = { ...results.value!, all, list: filtered(all, results.value!.filters, at, route), loading: false };
+    const r = results.value!;
+    const all = sortResults(keep(list), r.sort, at, route);
+    results.value = { ...r, ...extra, all, list: filtered(all, r.filters, at, route), loading: !done };
     paintResults();
-    if (list.length && !inView && !route) view.bounds(bboxOf([at, ...list.slice(0, 14).map((p) => p.at)]), { maxZoom: 15.5 });
+  };
+  try {
+    const notes: string[] = [];
+    let list: Place[] = [];
+    if (scope.kind === 'route') {
+      if (cat.id === 'fuel') list = await fuelNear(at, null, ses!.route.line.slice(s!.d, s!.d + 120000));
+      if (!list.length) list = await alongRoute(cat, ses!.route.line, s!.d, ctl.signal);
+      show(list, {}, true);
+    } else if (scope.kind === 'view') {
+      if (cat.id === 'fuel' && inSpain(at)) list = await fuelNear(at, view.box, null);
+      if (!list.length) list = await within(cat, view.box, ctl.signal);
+      show(list);
+      const extra = await openOfCategory(cat, null, view.box, ctl.signal);
+      if (extra.length) notes.push(OPEN_NOTE);
+      show(mergeLists(list, extra), { notes }, true);
+    } else if (scope.kind === 'muni') {
+      const muni = scope.name ? await muniNamed(overpassRaw, (n) => findPlace(n, at, ctl.signal), scope.name, ctl.signal) : await muniAt(overpassRaw, at, ctl.signal);
+      if (ctl.signal.aborted) return;
+      if (!muni) {
+        results.value = { ...results.value!, loading: false, error: scope.name ? `No se encuentra el municipio «${scope.name}».` : 'No se ha podido saber en qué municipio estás. Prueba con «Cerca de mí» o «Buscar aquí».' };
+        return;
+      }
+      results.value = { ...results.value!, muni };
+      if (cat.id === 'fuel') {
+        const box = muni.box ?? padBbox([at[0], at[1], at[0], at[1]], 20000);
+        const corners: LngLat[] = [[box[0], box[1]], [box[2], box[3]], [box[0], box[3]], [box[2], box[1]], at];
+        const fuel = settings.value.fuel;
+        list = (await stations(provincesAlong(corners))).filter((x) => x.prices[fuel] && sameMuni(x.town, muni.name)).map(fuelPlace);
+      } else list = await inArea(cat, muni.area, ctl.signal);
+      show(list, { muni });
+      if (muni.box) {
+        const extra = (await openOfCategory(cat, null, muni.box, ctl.signal)).filter((p) => !p.address || fold(p.address).includes(fold(muni.name)));
+        if (extra.length) notes.push(OPEN_NOTE);
+        list = mergeLists(list, extra);
+      }
+      notes.push(cat.id === 'fuel' ? 'Gasolineras del municipio según el Ministerio, con sus precios.' : 'Límite municipal de OpenStreetMap (IGN). Puede faltar algún establecimiento que no esté en los datos abiertos.');
+      if (muni.box && view.map) view.bounds(muni.box, { maxZoom: 15 });
+      show(list, { muni, notes }, true);
+      return;
+    } else {
+      // Cerca: se empieza con el radio de la categoría y se amplía hasta tener suficientes (máx. 50 km)
+      let r = cat.near;
+      if (cat.id === 'fuel' && inSpain(at)) {
+        list = await fuelNear(at, null, null);
+        show(list, { radius: 15000 });
+      } else {
+        list = await around(cat, at, r, ctl.signal);
+        show(list, { radius: r });
+        while (keep(list).length < 12 && r < 50000 && !ctl.signal.aborted) {
+          r = Math.min(50000, r * 3);
+          list = await around(cat, at, r, ctl.signal);
+          show(list, { radius: r });
+        }
+      }
+      const extra = await openOfCategory(cat, { at, r: Math.max(r, 3000) }, null, ctl.signal);
+      if (extra.length) notes.push(OPEN_NOTE);
+      list = mergeLists(list, extra);
+      show(list, { radius: r, notes }, true);
+    }
+    if (ctl.signal.aborted) return;
+    const all = results.value!.all;
+    if (all.length && scope.kind !== 'view' && !route) view.bounds(bboxOf([at, ...all.slice(0, 14).map((p) => p.at)]), { maxZoom: 15.5 });
   } catch (e) {
     if (isAbort(e) || ctl.signal.aborted) return;
     results.value = { ...results.value!, loading: false, error: online.value ? 'El buscador de sitios no responde. Inténtalo otra vez.' : 'Sin conexión: no se pueden buscar sitios.' };
   }
+}
+
+const OPEN_NOTE = 'Incluye sitios del índice abierto (Overture), que no están en OpenStreetMap: pueden no estar al día.';
+
+/** Enseña más filas de la lista (y en el mapa). */
+export function showMore() {
+  const r = results.value;
+  if (r) results.value = { ...r, shown: r.shown + 60 };
 }
 
 async function fuelNear(at: LngLat, box: [number, number, number, number] | null, line: LngLat[] | null): Promise<Place[]> {
@@ -224,9 +380,9 @@ async function fuelNear(at: LngLat, box: [number, number, number, number] | null
       return p ? [{ ...fuelPlace(s), ahead: p.d } as Place] : [];
     });
   }
-  if (box) return ok.filter((s) => inBbox(s.at, box)).slice(0, 150).map(fuelPlace);
-  const l = ok.map((s) => ({ s, d: dist(at, s.at) })).sort((a, b) => a.d - b.d);
-  return l.filter((x, i) => i < 8 || x.d < 6000).slice(0, 60).map((x) => fuelPlace(x.s));
+  if (box) return ok.filter((s) => inBbox(s.at, box)).map(fuelPlace);
+  // Todas las de 15 km a la redonda (antes, solo 60): ordenadas por precio o distancia
+  return ok.filter((s) => dist(at, s.at) < 15000).map(fuelPlace);
 }
 
 export const aheadOf = (p: Place): number | undefined => (p as Place & { ahead?: number }).ahead;
@@ -280,7 +436,7 @@ export function paintResults(selected?: string) {
   const prices = r.list.flatMap((p) => p.fuel?.prices[f] ?? []).sort((a, b) => a - b);
   const q = (k: number) => prices[Math.floor((prices.length - 1) * k)];
   view.showPlaces(
-    r.list.slice(0, 120).map((p) => {
+    r.list.slice(0, Math.max(150, r.shown)).map((p) => {
       const x = p.fuel?.prices[f];
       if (x === undefined) return { p };
       return { p, label: x.toFixed(3).replace('.', ','), color: x <= q(0.3) ? '#1E7F3C' : x >= q(0.75) ? '#B3261E' : '#8A6A00' };

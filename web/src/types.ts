@@ -33,6 +33,12 @@ export interface Place {
   tags?: Record<string, string>;
   osm?: string;
   fuel?: FuelStation;
+  /** de dónde sale: osm, cartociudad, overture, offline… (varios si se han unido duplicados) */
+  src?: string[];
+  /** confianza de que existe (0-1), cuando la fuente la da (índice abierto) */
+  conf?: number;
+  /** cómo encaja con lo buscado: exacto, todas las palabras o solo en parte */
+  quality?: 'exact' | 'complete' | 'partial';
 }
 
 export type Modifier =

@@ -93,7 +93,8 @@ export class Usage {
 export function serviceName(host: string): string {
   const m: [RegExp, string][] = [
     [/openfreemap/, 'Mapa (OpenFreeMap)'], [/valhalla|routing\.openstreetmap/, 'Rutas (FOSSGIS)'], [/photon/, 'Búsqueda (Photon)'],
-    [/cartociudad/, 'Direcciones (CartoCiudad)'], [/nominatim/, 'Direcciones (Nominatim)'], [/overpass/, 'Lugares (Overpass)'],
+    [/cartociudad/, 'Direcciones (CartoCiudad)'], [/nominatim/, 'Direcciones (Nominatim)'], [/overpass|maps\.mail\.ru/, 'Lugares (Overpass)'],
+    [/raw\.githubusercontent/, 'Índice abierto de lugares (Overture)'],
     [/dgt\.es/, 'Tráfico (DGT)'], [/gencat|transit/, 'Tráfico (SCT)'], [/minetur|serviciosmin|miteco/, 'Gasolineras (Ministerio)'],
     [/open-meteo/, 'Tiempo (Open-Meteo)'], [/wikipedia|wikimedia/, 'Wikipedia'], [/ign\.es/, 'Satélite (IGN)'], [/eox/, 'Satélite (EOX)'],
     [/amazonaws/, 'Relieve'], [/tomtom/, 'Tráfico en directo (TomTom)'],

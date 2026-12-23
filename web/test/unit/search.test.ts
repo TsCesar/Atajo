@@ -1,0 +1,153 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { runSearch, rankAll, type Env } from '../../src/search/engine.ts';
+import { parseIntent } from '../../src/search/intent.ts';
+import { OpenIndex } from '../../src/search/openindex.ts';
+import { edits, match, sound, tokens, wordScore } from '../../src/search/text.ts';
+import type { Place } from '../../src/types.ts';
+
+// Respuestas de prueba con la forma de cada servicio. El caso del karting reproduce lo que pasa de verdad:
+// el sitio no está en OpenStreetMap (comprobado con Overpass el 23/12/2026: nada con «kart» a 5 km de
+// Valdesogo de Arriba), así que Photon solo devuelve la ciudad. La fila del índice abierto es inventada
+// para la prueba; el dato real lo genera tools/lugares a partir de Overture.
+const LEON: [number, number] = [-5.5706, 42.5987];
+const photonFeature = (name: string, at: [number, number], key: string, value: string, extra: Record<string, string> = {}) => ({
+  type: 'Feature', geometry: { type: 'Point', coordinates: at },
+  properties: { osm_type: 'N', osm_id: Math.round(Math.abs(at[0] * 1e6)), osm_key: key, osm_value: value, name, countrycode: 'ES', state: 'Castilla y León', ...extra },
+});
+const CELL = {
+  v: 1, id: 'p0', bbox: [-6, 42, -5, 43], cats: ['go_kart_track', 'supermarket', 'restaurant'],
+  p: [
+    ['Karting León', -5.5101, 42.546, 0, 0.77, 'Carretera LE-5602', 'Valdesogo de Arriba', '24226', '+34 600 000 000', 'karting.example'],
+    ['Mercadona', -5.5701, 42.6001, 1, 0.95, 'Avenida Ordoño II 1', 'León'],
+    ['Mercadona', -5.5801, 42.6051, 1, 0.95, 'Calle Lancia 2', 'León'],
+    ['Restaurante El León de Oro', -5.567, 42.599, 2, 0.6, 'Calle Ancha 3', 'León'],
+  ],
+};
+const INDEX = { v: 1, release: 'prueba', built: '2026-12-23', cells: [['p0', -6, 42, -5, 43, 4]] };
+
+function fakeEnv(routes: [RegExp, any][], extra: Partial<Env> = {}): Env & { calls: string[] } {
+  const calls: string[] = [];
+  const get = async (url: string) => {
+    calls.push(url);
+    const r = routes.find(([re]) => re.test(url));
+    if (!r) throw Object.assign(new Error('sin respuesta'), { kind: 'http' });
+    return typeof r[1] === 'function' ? r[1](url) : r[1];
+  };
+  return { calls, get, online: () => true, index: new OpenIndex(get, 'https://datos.test/es/'), ...extra };
+}
+
+const photonRoutes: [RegExp, any][] = [
+  [/photon.*osm_tag=place/, { features: [photonFeature('León', LEON, 'place', 'city')] }],
+  [/photon/, { features: [photonFeature('León', LEON, 'place', 'city'), photonFeature('Calle León', [-3.7, 40.4], 'highway', 'residential', { city: 'Madrid' })] }],
+  [/datos\.test\/es\/index\.json/, INDEX],
+  [/datos\.test\/es\/c\/p0\.json/, CELL],
+];
+
+test('Karting GP de León: «de León» es el sitio, y el karting sale del índice abierto', async () => {
+  const env = fakeEnv(photonRoutes);
+  const r = await runSearch(env, 'Karting GP de León', { near: LEON });
+  assert.equal(r.place?.name, 'León');
+  assert.equal(r.hits[0].name, 'Karting León');
+  assert.equal(r.hits[0].quality, 'complete');
+  assert.deepEqual(r.hits[0].src, ['overture']);
+  assert.equal(r.hits[0].tags?.phone, '+34 600 000 000');
+  // La ciudad no se presenta como si fuera el karting
+  assert.ok(!r.hits.some((p) => p.name === 'León' && p.quality !== 'partial'));
+});
+
+test('Karting GP de León sin el índice abierto (como en la RC1): no se inventa nada', async () => {
+  const env = fakeEnv(photonRoutes, { index: null });
+  const r = await runSearch(env, 'Karting GP de León', { near: LEON, deep: true });
+  assert.ok(!r.hits.some((p) => p.quality !== 'partial'));
+});
+
+test('variantes del mismo sitio: sin tildes, con erratas, sin «GP»', async () => {
+  for (const q of ['Karting Leon', 'karting leom', 'KARTING LEÓN', 'Karting GP León', 'kartin leon']) {
+    const r = await runSearch(fakeEnv(photonRoutes), q, { near: LEON });
+    assert.equal(r.hits[0]?.name, 'Karting León', q);
+  }
+});
+
+test('sucursales distintas no se juntan; el mismo sitio de dos fuentes sí', () => {
+  const osm: Place = { id: 'osm:n1', name: 'Mercadona', kind: 'Supermercado', at: [-5.57012, 42.60012], src: ['osm'], tags: { opening_hours: 'Mo-Sa 09:00-21:30' } };
+  const ov: Place[] = [
+    { id: 'ov:1', name: 'Mercadona', kind: 'Supermercado', at: [-5.5701, 42.6001], src: ['overture'], conf: 0.95, tags: { phone: '+34 987 000 000' } },
+    { id: 'ov:2', name: 'Mercadona', kind: 'Supermercado', at: [-5.5801, 42.6051], src: ['overture'], conf: 0.95 },
+  ];
+  const l = rankAll(tokens('mercadona'), 'mercadona', [[osm], ov], LEON);
+  assert.equal(l.length, 2);
+  const a = l.find((p) => p.id === 'osm:n1')!;
+  assert.deepEqual(a.src, ['osm', 'overture']);
+  assert.equal(a.tags?.phone, '+34 987 000 000');
+  assert.equal(a.tags?.opening_hours, 'Mo-Sa 09:00-21:30');
+});
+
+test('«casa de campo»: la coletilla no se da por buena si no encaja', async () => {
+  const env = fakeEnv([
+    [/photon.*osm_tag=place/, { features: [photonFeature('Campo', [0.4, 42.4], 'place', 'village')] }],
+    [/photon/, (u: string) => (/q=casa(&|%20de)/.test(u) && !/q=casa&/.test(u)
+      ? { features: [photonFeature('Casa de Campo', [-3.75, 40.42], 'leisure', 'park', { city: 'Madrid' })] }
+      : { features: [photonFeature('Casa Pepe', [0.401, 42.401], 'amenity', 'restaurant', { city: 'Campo' })] })],
+  ], { index: null });
+  const r = await runSearch(env, 'casa de campo', { near: [-3.7038, 40.4168] });
+  assert.equal(r.hits[0].name, 'Casa de Campo');
+  assert.equal(r.hits[0].quality, 'exact');
+});
+
+test('lo que encaja solo en parte va al final y marcado', () => {
+  const l = rankAll(tokens('hotel conde luna'), 'hotel conde luna', [[
+    { id: 'a', name: 'Hotel Conde Luna', kind: 'Hotel', at: LEON },
+    { id: 'b', name: 'Hotel Luna', kind: 'Hotel', at: [-5.57, 42.6] },
+    { id: 'c', name: 'Bar Pepe', kind: 'Bar', at: [-5.57, 42.6] },
+  ]], LEON);
+  assert.equal(l[0].id, 'a');
+  assert.equal(l[0].quality, 'exact');
+  assert.equal(l.find((p) => p.id === 'b')?.quality, 'partial');
+  assert.ok(!l.some((p) => p.id === 'c'));
+});
+
+test('sin conexión: solo las regiones descargadas', async () => {
+  const env = fakeEnv([], { online: () => false, offline: { search: async () => [{ id: 'x', name: 'Catedral de León', kind: 'Lugar de culto', at: LEON }] } });
+  const r = await runSearch(env, 'catedral leon', { near: LEON });
+  assert.equal(r.hits[0].name, 'Catedral de León');
+  assert.equal(env.calls.length, 0);
+});
+
+test('avisa según llegan los resultados y se puede cancelar', async () => {
+  const seen: number[] = [];
+  const r = await runSearch(fakeEnv(photonRoutes), 'Mercadona', { near: LEON }, (p) => seen.push(p.hits.length));
+  assert.ok(seen.length >= 2);
+  assert.ok(r.done);
+  const ctl = new AbortController();
+  const p = runSearch(fakeEnv(photonRoutes), 'Mercadona', { near: LEON, signal: ctl.signal });
+  ctl.abort();
+  await p.catch(() => {});
+});
+
+test('texto: tildes, erratas, sonidos y siglas', () => {
+  assert.equal(edits('karting', 'kartign'), 1);
+  assert.equal(sound('valladolid'), sound('balladolid'));
+  assert.equal(sound('hospital'), sound('ospital'));
+  assert.ok(wordScore('leom', 'leon') >= 0.6);
+  assert.equal(wordScore('gp', 'gran'), 0);
+  const m = match(tokens('Karting GP'), 'Karting León');
+  assert.ok(m.complete);
+  assert.deepEqual(m.missing, []);
+  assert.ok(match(tokens('avda ordoño ii 10'), 'Avenida Ordoño II, 10').complete);
+});
+
+test('intención: categorías, marcas, sitio, abierto, de camino', () => {
+  assert.equal(parseIntent('Mercadona cerca de mí').kind, 'category');
+  assert.deepEqual(parseIntent('Mercadona cerca de mí').where, { kind: 'me' });
+  assert.equal(parseIntent('Taller BMW').brand, 'BMW');
+  assert.equal(parseIntent('Restaurante italiano abierto').cuisine, 'italian');
+  assert.equal(parseIntent('Restaurante italiano abierto').open, true);
+  assert.deepEqual(parseIntent('Gasolinera económica de camino a Madrid').where, { kind: 'along', to: 'madrid' });
+  assert.deepEqual(parseIntent('Parking cerca de la catedral').where, { kind: 'landmark', name: 'la catedral' });
+  assert.equal(parseIntent('Qué visitar con niños cerca de mí').family, true);
+  assert.equal(parseIntent('24001').kind, 'postcode');
+  assert.equal(parseIntent('Busca Karting GP de León').text, 'Karting GP de León');
+  assert.deepEqual(parseIntent('farmacias en Ponferrada').where, { kind: 'place', name: 'ponferrada' });
+  assert.equal(parseIntent('Karting Leon').kind, 'name');
+});
