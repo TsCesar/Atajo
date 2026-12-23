@@ -44,7 +44,9 @@ jobs:
           path: out/
 
   rutas:
-    needs: preparar
+    # Después del mapa: varias descargas de Geofabrik a la vez acaban en «Failed to connect» (código 7)
+    needs: [preparar, mapa]
+    if: ${{ !cancelled() && needs.preparar.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:
@@ -77,7 +79,7 @@ jobs:
             if fresh "$pid-region.json" && fresh "$pid-routing.bin.gz"; then
               gh release download regiones -p "$pid-region.json" -O "manifiestos/$pid.json" --clobber && { echo "$pid: ya publicada"; continue; }
             fi
-            [ -f com.osm.pbf ] || curl -fsSL --retry 6 --retry-delay 30 --retry-all-errors -A "$UA" -o com.osm.pbf "https://download.geofabrik.de/${extract}-latest.osm.pbf"
+            [ -f com.osm.pbf ] || curl -fsSL --connect-timeout 30 --retry 10 --retry-delay 60 --retry-all-errors -A "$UA" -o com.osm.pbf "https://download.geofabrik.de/${extract}-latest.osm.pbf"
             # Margen de unos 3 km: las vías de la frontera quedan en las dos provincias y se pueden unir
             python3 -c "import json,shapely;from shapely.geometry import shape,mapping;g=shape(json.load(open('out/poligonos/$pid.json'))['features'][0]['geometry']).buffer(0.03);json.dump({'type':'FeatureCollection','features':[{'type':'Feature','properties':{},'geometry':mapping(g)}]},open('$pid.geojson','w'))"
             osmium extract -s smart -p "$pid.geojson" com.osm.pbf -o "$pid.osm.pbf" --overwrite
@@ -110,7 +112,21 @@ jobs:
         with:
           name: contornos
           path: out
+      # Lo publicado hace menos de 3 días no se vuelve a generar: así, repetir el flujo tras un fallo solo
+      # rehace lo que falta y no vuelve a bajar España entera de Geofabrik
+      - name: ¿Hace falta el mapa?
+        id: fresco
+        run: |
+          assets=$(gh release view regiones --json assets --jq '.assets[] | "\(.name) \(.updatedAt)"' 2>/dev/null || true)
+          fresh() { local ts; ts=$(echo "$assets" | awk -v n="$1" '$1==n {print $2}'); [ -n "$ts" ] && [ $(( $(date +%s) - $(date -d "$ts" +%s) )) -lt 259200 ]; }
+          skip=true
+          for c in $(python3 -c "import json;print(' '.join(c['id'] for c in json.load(open('out/espana.json'))['comunidades']))") espana-red-principal; do
+            f="mapa-$c-map.pmtiles"; [ "$c" = espana-red-principal ] && f="espana-red-principal-routing.bin.gz"
+            fresh "$f" || { echo "falta o es viejo: $f"; skip=false; }
+          done
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
       - name: Datos de España y Canarias
+        if: steps.fresco.outputs.skip != 'true'
         run: |
           set -euo pipefail
           sudo mkdir -p /mnt/w && sudo chown "$USER" /mnt/w
@@ -122,6 +138,7 @@ jobs:
           osmium fileinfo -e es.osm.pbf | grep -E "Number of|Timestamp" | head -8
           df -h /mnt
       - name: Red principal de España (rutas entre regiones)
+        if: steps.fresco.outputs.skip != 'true'
         run: |
           set -euo pipefail
           cd /mnt/w
@@ -133,6 +150,7 @@ jobs:
           gh release upload regiones red/* --clobber
           du -sh red/*
       - name: Mapa con Planetiler
+        if: steps.fresco.outputs.skip != 'true'
         run: |
           set -euo pipefail
           cd /mnt/w
@@ -147,6 +165,7 @@ jobs:
           tail -8 planetiler.log
           ls -la es.pmtiles
       - name: Un mapa por comunidad
+        if: steps.fresco.outputs.skip != 'true'
         run: |
           set -euo pipefail
           cd /mnt/w

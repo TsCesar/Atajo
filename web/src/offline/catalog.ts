@@ -32,10 +32,12 @@ export interface CatalogGroup {
   kind: string;
   bbox: BBox;
   members: string[];
+  /** Lo que debería estar y aún no se ha publicado (nombres de provincias o «mapa de …») */
+  missing?: string[];
 }
 
 export function validGroup(g: any): g is CatalogGroup {
-  return g && typeof g.id === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(g.id) && typeof g.name === 'string' && Array.isArray(g.bbox) && g.bbox.length === 4 && g.bbox.every(Number.isFinite) && Array.isArray(g.members) && g.members.every((m: unknown) => typeof m === 'string');
+  return g && typeof g.id === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(g.id) && typeof g.name === 'string' && Array.isArray(g.bbox) && g.bbox.length === 4 && g.bbox.every(Number.isFinite) && Array.isArray(g.members) && g.members.every((m: unknown) => typeof m === 'string') && (g.missing === undefined || (Array.isArray(g.missing) && g.missing.every((m: unknown) => typeof m === 'string')));
 }
 
 /** Catálogos por orden: el del flujo de publicación de regiones y el de la región de prueba del repositorio. */

@@ -554,6 +554,22 @@ await test('comunidad entera en una sola descarga: una barra, pausa y reanudaci�
   for (const n of ['Mapa de Castilla y León', 'León', 'Zamora', 'Red principal de España']) assert.equal(await p.locator(`.page-body .row:has-text("${n}")`).count() > 0, true, n);
   return p;
 });
+await test('comunidad con provincias sin publicar: lo dice antes de descargar', async () => {
+  const mk = (id, name, kind, size) => ({ ...catalogEntry, id, name, kind, files: { 'datos.bin': { size, sha256: 'a'.repeat(64) } }, manifest: { ...catalogEntry.manifest, id, name, kind, files: { 'datos.bin': { size, sha256: 'a'.repeat(64) } } } });
+  const members = ['mapa-cataluna', 'espana-red-principal'];
+  const cat = { v: 1, regions: [mk(members[0], 'Mapa de Cataluña', 'mapa', 190e6), mk(members[1], 'Red principal de España', 'red', 39e6)],
+    groups: [{ id: 'espana', name: 'España', kind: 'pais', bbox: [-18, 27, 5, 44], members, missing: ['Barcelona', 'Girona', 'Lleida', 'Tarragona'] }, { id: 'cataluna', name: 'Cataluña', kind: 'comunidad', bbox: [0.15, 40.5, 3.35, 42.9], members, missing: ['Barcelona', 'Girona', 'Lleida', 'Tarragona'] }] };
+  const p = await open({ regions: { installed: [] }, route: ['https://github.com/TsCesar/Atajo/releases/download/regiones/catalogo.json', (r) => r.fulfill({ json: cat, headers: { 'access-control-allow-origin': '*' } })] });
+  await p.evaluate(() => [...document.querySelectorAll('.sheet-body .row')].find((r) => r.textContent.includes('Mapas sin conexión'))?.click());
+  await p.waitForSelector('text=España entera');
+  assert.match(await p.textContent('.page-body .row:has-text("España entera")'), /lo publicado de rutas/);
+  await p.fill('input[aria-label="Buscar una zona para descargar"]', 'cataluñ');
+  await p.click('.page-body .row:has-text("Cataluña") >> text=/en una descarga/');
+  const detail = await p.textContent('.zone-detail');
+  assert.match(detail, /Todavía no están publicadas las rutas y la búsqueda sin conexión de Barcelona, Girona, Lleida y Tarragona/, detail);
+  assert.doesNotMatch(detail, /rutas y búsqueda de \d+ provincia/);
+  return p;
+});
 await test('mapa por partes: respeta 4 peticiones a la vez y descarga la parte elegida', async () => {
   const p = await open({ regions: { installed: [] } });
   let live = 0, peak = 0, n = 0;

@@ -449,6 +449,7 @@ button.stop-pin { pointer-events: auto; }
 .sight-text { padding: 4px 0 10px; }
 .guide { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 .fine { font-size: calc(13px * var(--ts, 1)); color: var(--ink-2); padding: 6px 16px; }
+.fine.warn { color: var(--warn); font-weight: 600; }
 .num { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; background: var(--panel-2); align-items: center; justify-content: center; }
 
 /* Contraste alto: textos secundarios como los principales, bordes y fondos más marcados */

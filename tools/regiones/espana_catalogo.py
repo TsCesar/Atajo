@@ -73,17 +73,29 @@ def catalogo(esp, folder, old_path, base):
     have = {r['id'] for r in regions}
     groups = []
     every = []
+    missing_all = []
     for cid, c in com.items():
         members = [x for x in [f'mapa-{cid}', *[p['id'] for p in c['provincias']], 'espana-red-principal'] if x in have]
         if len(members) <= 1:
             continue
+        # Lo que falta se dice: la app avisa de que esas provincias aún no tienen rutas sin conexión
+        missing = [p['nombre'] for p in c['provincias'] if p['id'] not in have]
+        if f'mapa-{cid}' not in have:
+            missing.append(f"mapa de {c['nombre']}")
+        missing_all += missing
         every += [m for m in members if m not in every]
-        groups.append({'id': cid, 'name': c['nombre'], 'kind': 'comunidad', 'bbox': c['bbox'], 'members': members})
+        g = {'id': cid, 'name': c['nombre'], 'kind': 'comunidad', 'bbox': c['bbox'], 'members': members}
+        if missing:
+            g['missing'] = missing
+        groups.append(g)
     if groups:
         xs = [g['bbox'] for g in groups]
-        groups.insert(0, {'id': 'espana', 'name': 'España', 'kind': 'pais',
-                          'bbox': [min(b[0] for b in xs), min(b[1] for b in xs), max(b[2] for b in xs), max(b[3] for b in xs)],
-                          'members': every})
+        g = {'id': 'espana', 'name': 'España', 'kind': 'pais',
+             'bbox': [min(b[0] for b in xs), min(b[1] for b in xs), max(b[2] for b in xs), max(b[3] for b in xs)],
+             'members': every}
+        if missing_all:
+            g['missing'] = missing_all
+        groups.insert(0, g)
     json.dump({'v': 1, 'updated': datetime.date.today().isoformat(), 'regions': regions, 'groups': groups},
               sys.stdout, ensure_ascii=False, indent=1)
 

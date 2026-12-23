@@ -70,6 +70,9 @@ function TileRow({ j }: { j: TileJob }) {
   );
 }
 
+/** «A, B y C» */
+const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}` : xs[0] ?? '');
+
 const latest = (g: CatalogGroup, entries: CatalogEntry[]) => g.members.map((m) => entries.find((e) => e.id === m)?.version ?? '').sort().pop() || null;
 
 /** Comunidad o España: mapa, rutas y búsqueda en una sola descarga. */
@@ -83,6 +86,7 @@ function GroupDetail({ g, entries, onClose }: { g: CatalogGroup; entries: Catalo
     <div class="zone-detail">
       <div class="dl-head"><b>{g.name}</b><Btn n="x" label="Cerrar" hideLabel kind="plain" onClick={onClose} /></div>
       <p class="fine">Una sola descarga con todo lo necesario para usar Atajo sin conexión: {[map ? (map > 1 ? `el mapa de ${map} comunidades` : 'el mapa') : '', provs ? `rutas y búsqueda de ${provs} ${provs === 1 ? 'provincia' : 'provincias'}` : '', red ? 'la red principal de España para rutas entre regiones' : ''].filter(Boolean).join(', ')}. Datos de OpenStreetMap del {fmtDate(latest(g, entries))}.</p>
+      {!!g.missing?.length && <p class="fine warn">Todavía no están publicadas las rutas y la búsqueda sin conexión de {list(g.missing)}: allí verás el mapa, pero sin internet no se podrán calcular rutas nuevas.</p>}
       <p class="fine">{size.missing < size.total ? `Ya tienes parte: faltan ${mb(size.missing)} de ${mb(size.total)}.` : `Tamaño: ${mb(size.total)}.`} {settings.value.offlineWifiOnly ? 'Se descargará con wifi.' : ''}</p>
       {size.missing === 0 ? <p class="fine"><Icon n="check" s={16} /> Ya está descargada y al día.</p> : (
         <Btn n="download-simple" label={running ? 'Descargando…' : size.missing < size.total ? `Completar ${g.name} (${mb(size.missing)})` : `Descargar ${g.name} (${mb(size.total)})`} kind="main" disabled={running} onClick={() => { const why = startGroup(g, entries); if (why) say(why); else onClose(); }} />
@@ -113,7 +117,7 @@ function ZoneDetail({ z, pkg, group, onGroup, onClose }: { z: { name: string; bo
       {group && (
         <>
           <h4>Con el mapa, en una sola descarga</h4>
-          <p class="fine">{z.name} está en {group.name}: su descarga trae el mapa, las rutas y la búsqueda de toda la comunidad de una vez.</p>
+          <p class="fine">{z.name} está en {group.name}: su descarga trae de una vez {group.missing?.length ? 'lo publicado de la comunidad (falta parte, ver detalles)' : 'el mapa, las rutas y la búsqueda de toda la comunidad'}.</p>
           <Btn n="map-trifold" label={`Ver la descarga de ${group.name}`} onClick={() => onGroup(group)} />
         </>
       )}
@@ -215,12 +219,12 @@ export function Offline() {
             <Icon n="magnifying-glass" s={20} />
             <input type="search" placeholder="Comunidad, provincia, municipio o región" value={q.value} onInput={(e) => (q.value = e.currentTarget.value)} aria-label="Buscar una zona para descargar" />
           </label>
-          {!q.value && espana && <Row lead={<i class="dot pink"><Icon n="map-trifold" s={18} /></i>} title="España entera" sub={`Mapa, rutas y búsqueda de todas las comunidades · ${mb(groupSize(espana, catalog.value).total)}`} onClick={() => (pickGroup.value = espana)} />}
-          {!q.value && local.map((z) => { const g = z.kind === 'Comunidad' ? groupFor(z) : undefined; return <Row key={z.id} lead={<i class="dot"><Icon n="gps-fix" s={18} /></i>} title={`Donde estás: ${z.name}`} sub={g ? `${z.kind} · mapa, rutas y búsqueda en una descarga · ${mb(groupSize(g, catalog.value).total)}` : z.kind} onClick={() => (g ? (pickGroup.value = g) : (pick.value = { name: z.name, box: z.box, kind: z.kind, pkg: pkgFor(z.box) }))} />; })}
+          {!q.value && espana && <Row lead={<i class="dot pink"><Icon n="map-trifold" s={18} /></i>} title="España entera" sub={`${espana.missing?.length ? 'Mapa de todas las comunidades y lo publicado de rutas y búsqueda' : 'Mapa, rutas y búsqueda de todas las comunidades'} · ${mb(groupSize(espana, catalog.value).total)}`} onClick={() => (pickGroup.value = espana)} />}
+          {!q.value && local.map((z) => { const g = z.kind === 'Comunidad' ? groupFor(z) : undefined; return <Row key={z.id} lead={<i class="dot"><Icon n="gps-fix" s={18} /></i>} title={`Donde estás: ${z.name}`} sub={g ? `${z.kind} · ${g.missing?.length ? 'mapa y parte de las rutas' : 'mapa, rutas y búsqueda'} en una descarga · ${mb(groupSize(g, catalog.value).total)}` : z.kind} onClick={() => (g ? (pickGroup.value = g) : (pick.value = { name: z.name, box: z.box, kind: z.kind, pkg: pkgFor(z.box) }))} />; })}
           {!q.value && route && <Row lead={<i class="dot"><Icon n="road-horizon" s={18} /></i>} title="El corredor de tu ruta" sub="El mapa a lo largo del recorrido planificado" onClick={() => (pick.value = { name: 'Corredor de la ruta', box: null, tiles: tilesAlong(route.line.coords), kind: 'Corredor' })} />}
           {!q.value && <Row lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title="Lo que se ve en el mapa" sub="Acerca o aleja el mapa antes de entrar" onClick={() => (pick.value = { name: 'Zona del mapa', box: view.box as BBox, kind: 'Zona' })} />}
           {pkgHits.map((e) => <Row key={e.id} lead={<i class="dot"><Icon n="path" s={18} /></i>} title={e.name} sub={`${e.kind === 'mapa' ? 'Mapa' : e.kind === 'red' ? 'Red principal para rutas entre regiones' : e.kind === 'prueba' ? 'Prueba (datos antiguos, no sirven para navegar)' : 'Rutas y búsqueda'} · ${mb(Object.values(e.files).reduce((s, f) => s + f.size, 0))}`} onClick={() => (pick.value = { name: e.name, box: e.bbox, kind: 'Región', pkg: e })} />)}
-          {hits.map((z) => { const g = z.kind === 'Comunidad' ? groupFor(z) : undefined; return <Row key={z.id} lead={<i class="dot"><Icon n="map-pin" s={18} /></i>} title={z.name} sub={g ? `Comunidad · mapa, rutas y búsqueda en una descarga · ${mb(groupSize(g, catalog.value).total)}` : z.parent ? `${z.kind} · ${z.parent}` : z.kind} onClick={() => (g ? (pickGroup.value = g) : (pick.value = { name: z.name, box: z.box, kind: z.kind, pkg: pkgFor(z.box) }))} />; })}
+          {hits.map((z) => { const g = z.kind === 'Comunidad' ? groupFor(z) : undefined; return <Row key={z.id} lead={<i class="dot"><Icon n="map-pin" s={18} /></i>} title={z.name} sub={g ? `Comunidad · ${g.missing?.length ? 'mapa y parte de las rutas' : 'mapa, rutas y búsqueda'} en una descarga · ${mb(groupSize(g, catalog.value).total)}` : z.parent ? `${z.kind} · ${z.parent}` : z.kind} onClick={() => (g ? (pickGroup.value = g) : (pick.value = { name: z.name, box: z.box, kind: z.kind, pkg: pkgFor(z.box) }))} />; })}
           {catalogNote.value && <p class="fine">{catalogNote.value}</p>}
         </>
       )}
