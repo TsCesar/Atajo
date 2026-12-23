@@ -25,7 +25,17 @@ async function tx<T>(store: 'guias' | 'fotos', mode: IDBTransactionMode, f: (s: 
 export const guides = signal<GuideInfo[]>([]);
 export const guideJob = signal<{ id: string; name: string; done: number; total: number } | null>(null);
 const info = ({ list: _, ...g }: GuideRow): GuideInfo => g;
-export const loadGuides = () => tx<GuideRow[]>('guias', 'readonly', (s) => s.getAll()).then((l) => { guides.value = l.map(info).sort((a, b) => b.saved - a.saved); }).catch(() => {});
+/** La guía de la 2.0.0-RC2 (una sola, en el almacenamiento local) pasa a ser una más. */
+async function adoptOld() {
+  try {
+    const o = JSON.parse(localStorage.getItem('explore-guia') ?? 'null') as { at: LngLat; saved: number; list: Sight[] } | null;
+    if (!o) return;
+    const list = (Array.isArray(o.list) ? o.list : []).filter((x) => x?.id && x.name && Array.isArray(x.at)).map((x) => ({ ...x, image: undefined }));
+    if (list.length && Array.isArray(o.at)) await tx('guias', 'readwrite', (s) => s.put({ id: 'rc2', name: 'Guía guardada', at: o.at, saved: o.saved || Date.now(), ver: '', n: list.length, photos: 0, bytes: JSON.stringify(list).length, list } satisfies GuideRow));
+    localStorage.removeItem('explore-guia');
+  } catch { /* se intenta otra vez la próxima */ }
+}
+export const loadGuides = () => adoptOld().then(() => tx<GuideRow[]>('guias', 'readonly', (s) => s.getAll())).then((l) => { guides.value = l.map(info).sort((a, b) => b.saved - a.saved); }).catch(() => {});
 export const readGuide = (id: string) => tx<GuideRow | undefined>('guias', 'readonly', (s) => s.get(id)).catch(() => undefined);
 /** La guía guardada que cubre un punto (a menos de 25 km de su centro). */
 export async function guideNear(at: LngLat): Promise<GuideRow | null> {

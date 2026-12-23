@@ -11,7 +11,7 @@ import { conn } from './net.ts';
  * Atajo Explore: lo que se está viendo y lo que se guarda en el teléfono (selección, visitados, pendientes,
  * colecciones). Todo queda en el dispositivo.
  */
-const PICKS = 'explore-seleccion', MARKS = 'explore-marcas', LISTS = 'explore-colecciones', OLD_GUIDE = 'explore-guia';
+const PICKS = 'explore-seleccion', MARKS = 'explore-marcas', LISTS = 'explore-colecciones';
 
 function read<T>(k: string, def: T): T {
   try {
@@ -125,6 +125,3 @@ export async function loadTour(scope: SightScope, force = false) {
     if (conn.value !== 'offline') void eventsNear(tour.value!.at, { signal: sig }).then((r) => r && put({ events: r.list, eventsCredit: r.credit })).catch(() => {});
   }
 }
-/** Guía de la RC2 (una sola, en almacenamiento local): se sigue pudiendo abrir. */
-export const oldGuide = () => read<{ at: LngLat; saved: number; list: Sight[] } | null>(OLD_GUIDE, null);
-export const forgetOldGuide = () => localStorage.removeItem(OLD_GUIDE);
