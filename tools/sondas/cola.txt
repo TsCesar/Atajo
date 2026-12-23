@@ -1,1 +1,2 @@
-fuentes_banco.py
+rgc48.py
+casos.sh
