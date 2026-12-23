@@ -84,7 +84,8 @@ export function same(a: W, b: W, d: number): number {
     const extra = l.filter((x) => !s.includes(x)), core = s.filter((x) => !GENERIC.has(x)), topo = TOPO.test(a.cat) || TOPO.test(b.cat);
     const geo = (x: W) => !x.cat || x.cat.includes(':') || GEO.test(x.cat);
     // Un pueblo solo se junta con otra ficha del propio pueblo, aunque el negocio se llame igual
-    if ((a.cat.startsWith('place:') && !geo(b)) || (b.cat.startsWith('place:') && !geo(a))) return 0;
+    const town_ = (x: W) => x.cat.startsWith('place:') || /(^|_)(city|town|village|locality|municipality|neighbou?rhood|region)($|_)/.test(x.cat);
+    if ((town_(a) && !geo(b)) || (town_(b) && !geo(a))) return 0;
     if (!cat) {
       if (topo && ((A || B) && groupOf(A) !== groupOf(B) || extra.some((x) => !TOPO_ADDS.has(x)))) return 0;
       if (A && B && groupOf(A) !== groupOf(B) && extra.length) return 0;
