@@ -1,10 +1,225 @@
 {
-  "nota": "Redes de carreteras principales que unen países, para rutas sin conexión internacionales. Se construyen con las red-<cc>.osm.pbf publicadas: un país que todavía no está no entra. Construcción 3.",
-  "redes": [
-    { "id": "red-iberia", "n": "Carreteras de España, Portugal, Andorra y Francia", "ccs": ["ES", "PT", "AD", "FR"], "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link" },
-    { "id": "red-europa", "n": "Grandes carreteras de Europa", "ccs": ["AD", "AL", "AT", "BA", "BE", "BG", "BY", "CH", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GB", "GR", "HR", "HU", "IE", "IT", "LI", "LT", "LU", "LV", "MC", "MD", "ME", "MK", "NL", "NO", "PL", "PT", "RO", "RS", "SE", "SI", "SK", "SM", "TR", "UA", "XK"], "vias": "motorway,motorway_link,trunk,trunk_link" },
-    { "id": "red-centroamerica", "n": "Carreteras de México y Centroamérica", "ccs": ["MX", "BZ", "GT", "SV", "HN", "NI", "CR", "PA"], "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link" },
-    { "id": "red-sudamerica", "n": "Grandes carreteras de Sudamérica", "ccs": ["CO", "VE", "EC", "PE", "BO", "CL", "AR", "UY", "PY", "BR", "GY", "SR", "GF"], "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link" },
-    { "id": "red-magreb", "n": "Carreteras de Marruecos, Argelia y Túnez", "ccs": ["MA", "DZ", "TN", "LY"], "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link" }
-  ]
+ "nota": "Redes de carreteras principales que unen países, para rutas sin conexión internacionales. Se construyen con las red-<cc>.osm.pbf publicadas: un país que todavía no está no entra. Por grupos de vecinos, para que quepan en la memoria de un móvil; la app elige la más pequeña que lleve todos los países del viaje. Construcción 4.",
+ "redes": [
+  {
+   "id": "red-iberia",
+   "n": "Carreteras de España, Portugal, Andorra y Francia",
+   "ccs": [
+    "ES",
+    "PT",
+    "AD",
+    "FR"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
+  },
+  {
+   "id": "red-europa-oeste",
+   "n": "Grandes carreteras de Europa occidental",
+   "ccs": [
+    "ES",
+    "PT",
+    "AD",
+    "FR",
+    "MC",
+    "IT",
+    "SM",
+    "CH",
+    "LI",
+    "AT",
+    "DE",
+    "LU",
+    "BE",
+    "NL"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link"
+  },
+  {
+   "id": "red-islas-britanicas",
+   "n": "Carreteras del Reino Unido e Irlanda",
+   "ccs": [
+    "GB",
+    "IE"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
+  },
+  {
+   "id": "red-europa-norte",
+   "n": "Grandes carreteras de Europa del norte",
+   "ccs": [
+    "DE",
+    "NL",
+    "BE",
+    "LU",
+    "DK",
+    "SE",
+    "NO",
+    "FI",
+    "EE",
+    "LV",
+    "LT",
+    "PL"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link"
+  },
+  {
+   "id": "red-europa-centro",
+   "n": "Grandes carreteras de Europa central",
+   "ccs": [
+    "DE",
+    "CH",
+    "LI",
+    "AT",
+    "IT",
+    "CZ",
+    "PL",
+    "SK",
+    "HU",
+    "SI",
+    "HR"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link"
+  },
+  {
+   "id": "red-balcanes",
+   "n": "Grandes carreteras de los Balcanes",
+   "ccs": [
+    "IT",
+    "AT",
+    "SI",
+    "HR",
+    "HU",
+    "BA",
+    "RS",
+    "ME",
+    "XK",
+    "AL",
+    "MK",
+    "GR",
+    "BG",
+    "RO",
+    "MD",
+    "TR"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link"
+  },
+  {
+   "id": "red-europa",
+   "n": "Grandes carreteras de toda Europa",
+   "ccs": [
+    "AD",
+    "AL",
+    "AT",
+    "BA",
+    "BE",
+    "BG",
+    "BY",
+    "CH",
+    "CZ",
+    "DE",
+    "DK",
+    "EE",
+    "ES",
+    "FI",
+    "FR",
+    "GB",
+    "GR",
+    "HR",
+    "HU",
+    "IE",
+    "IT",
+    "LI",
+    "LT",
+    "LU",
+    "LV",
+    "MC",
+    "MD",
+    "ME",
+    "MK",
+    "NL",
+    "NO",
+    "PL",
+    "PT",
+    "RO",
+    "RS",
+    "SE",
+    "SI",
+    "SK",
+    "SM",
+    "TR",
+    "UA",
+    "XK"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link"
+  },
+  {
+   "id": "red-centroamerica",
+   "n": "Carreteras de México y Centroamérica",
+   "ccs": [
+    "MX",
+    "BZ",
+    "GT",
+    "SV",
+    "HN",
+    "NI",
+    "CR",
+    "PA"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
+  },
+  {
+   "id": "red-andes",
+   "n": "Carreteras de Colombia, Venezuela, Ecuador, Perú y Bolivia",
+   "ccs": [
+    "CO",
+    "VE",
+    "EC",
+    "PE",
+    "BO"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
+  },
+  {
+   "id": "red-cono-sur",
+   "n": "Carreteras de Argentina, Chile, Uruguay, Paraguay y Bolivia",
+   "ccs": [
+    "AR",
+    "CL",
+    "UY",
+    "PY",
+    "BO"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
+  },
+  {
+   "id": "red-sudamerica",
+   "n": "Grandes carreteras de Sudamérica",
+   "ccs": [
+    "CO",
+    "VE",
+    "EC",
+    "PE",
+    "BO",
+    "CL",
+    "AR",
+    "UY",
+    "PY",
+    "BR",
+    "GY",
+    "SR",
+    "GF"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
+  },
+  {
+   "id": "red-magreb",
+   "n": "Carreteras de Marruecos, Argelia y Túnez",
+   "ccs": [
+    "MA",
+    "DZ",
+    "TN",
+    "LY"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
+  }
+ ]
 }

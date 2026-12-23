@@ -12,9 +12,12 @@ concurrency: mundo-catalogo
 jobs:
   redes:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: pip install -q shapely
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool libosmium2-dev zlib1g-dev libexpat1-dev libbz2-dev
       - name: Construir y publicar
         env: { GH_TOKEN: '${{ github.token }}' }

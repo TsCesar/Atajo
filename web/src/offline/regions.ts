@@ -271,7 +271,9 @@ async function crossRoute(r: RouteRequest, a: P, b: P, A: RegionManifest, B: Reg
       qs.forEach((q, i) => { const w = x[i] + y[i]; if (Number.isFinite(w) && (!direct || w < direct.w)) direct = { q, w }; });
     }
   }
-  // 2. Por las carreteras principales
+  // 2. Por las carreteras principales. La red de toda Europa ocupa cientos de megas: en un teléfono con poca memoria
+  // cerraría la aplicación, y es mejor decirlo
+  if ((net.files['routing.bin.gz']?.size ?? 0) > 70e6 && ((navigator as { deviceMemory?: number }).deviceMemory ?? 4) <= 2) throw new OfflineRouteError('Este teléfono no tiene memoria suficiente para calcular sin conexión un viaje por tantos países. Pon una parada en un país intermedio o calcúlalo con conexión.');
   const gr = await graphFor(net.id);
   const near = (p: P, reg: RegionManifest, to: P) => { for (const rad of [12000, 45000]) { const l = joinsNear(gr, p, r.mode, rad, (q) => (reg.outline ? zoneHas({ p: reg.outline, b: reg.bbox }, q) : inside(reg.bbox, q, 0)), to); if (l.length >= 2 || (l.length && rad > 12000)) return l; } return []; };
   const ja = near(a, A, b), jb = near(b, B, a), ca = costsTo(ga, a, ja, { ...o, brg }), cb = costsTo(gb, b, jb, o, true);

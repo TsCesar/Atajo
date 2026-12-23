@@ -23,6 +23,16 @@ def main():
         # Los países pueden venir de días distintos: osmium se queda con la versión más nueva de cada objeto
         sh('osmium', 'merge', *[f'{out}/pbf/red-{c.lower()}.osm.pbf' for c in ccs], '-o', f'{out}/junta.osm.pbf', '--overwrite')
         sh('osmium', 'tags-filter', f'{out}/junta.osm.pbf', f'w/highway={r["vias"]}', 'w/route=ferry', 'r/type=restriction', '-o', f'{out}/red.osm.pbf', '--overwrite')
+        if 'primary' not in r['vias']:
+            # Muchos pasos fronterizos no son autopista ni autovía (Giurgiu-Ruse, La Junquera por la N-II): junto a cada
+            # frontera entran también las carreteras de primer orden
+            f = f'{out}/franja.geojson'; sh('node', '--experimental-strip-types', '--no-warnings', f'{AQUI}/fronteras.ts', f, ','.join(ccs))
+            from shapely.geometry import shape, mapping
+            from shapely.ops import unary_union
+            z = unary_union([shape(x['geometry']).buffer(0.25) for x in json.load(open(f))['features']])
+            json.dump({'type': 'FeatureCollection', 'features': [{'type': 'Feature', 'properties': {}, 'geometry': mapping(z)}]}, open(f, 'w'))
+            sh('osmium', 'extract', '-p', f, '--strategy', 'complete_ways', f'{out}/junta.osm.pbf', '-o', f'{out}/borde.osm.pbf', '--overwrite')
+            sh('osmium', 'merge', f'{out}/red.osm.pbf', f'{out}/borde.osm.pbf', '-o', f'{out}/red2.osm.pbf', '--overwrite'); os.replace(f'{out}/red2.osm.pbf', f'{out}/red.osm.pbf')
         d = f'{out}/{r["id"]}'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d); x = sh(f'{out}/grafo', f'{out}/red.osm.pbf', d, '--solo-red', '--contraer', capture_output=True, text=True); print((x.stderr or x.stdout).strip()[-300:])
         raw = open(f'{d}/routing.bin', 'rb').read(); z = gzip.compress(raw, 9, mtime=0); name = f'{r["id"]}-{hoy.replace("-", "")[2:]}.atz'; open(f'{out}/{name}', 'wb').write(z); files.append(f'{out}/{name}')
         b = [min(pub[c]['b'][0] for c in ccs), min(pub[c]['b'][1] for c in ccs), max(pub[c]['b'][2] for c in ccs), max(pub[c]['b'][3] for c in ccs)]; repo = os.environ.get('GITHUB_REPOSITORY', 'TsCesar/Atajo')
