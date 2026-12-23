@@ -39,6 +39,18 @@ const TRAFFIC = {
   'verkehr.autobahn.de': (u) => ({ [u.pathname.split('/').pop()]: [] }),
 };
 
+/** Catálogo mundial de prueba con el formato real (tools/mundo): dos países, uno por regiones y con red principal. */
+const sha = 'a'.repeat(64), zona = (id, n, r, b, mb) => ({ id, n, r, b, p: [], v: '2026-12-22', f: `${id}-261222.atz`, files: { 'map.pmtiles': [0, mb * 7e5, sha], 'routing.bin.gz': [mb * 7e5, mb * 2.4e5, sha], 'search.json.gz': [mb * 9.4e5, mb * 6e4, sha] }, raw: mb * 2e6, c: { edges: 1000 } });
+const BASE = 'https://github.com/TsCesar/Atajo/releases/download/mapas-europa/';
+export const mundo = {
+  'mapas.json': { v: 2, generado: '2026-12-23T12:00Z', redes: [], paises: [
+    { cc: 'ES', n: 'España', k: 'Europa', v: '2026-12-22', t: 450e6, z: 4, b: [-9.5, 36, 3.4, 43.8], f: 'zonas-es-261222.json', red: true },
+    { cc: 'PT', n: 'Portugal', k: 'Europa', v: '2026-12-22', t: 90e6, z: 1, b: [-9.6, 36.9, -6.1, 42.2], f: 'zonas-pt-261222.json' },
+    { cc: 'MA', n: 'Marruecos', k: 'África', v: '2026-12-22', t: 60e6, z: 1, b: [-13.3, 27.6, -1, 35.95], f: 'zonas-ma-261222.json' }] },
+  'zonas-es-261222.json': { v: 2, cc: 'ES', n: 'España', k: 'Europa', datos: '2026-12-22', t: 450e6, b: [-9.5, 36, 3.4, 43.8], base: BASE, zonas: [zona('es-leon', 'León', 'Castilla y León', [-7.1, 42, -4.7, 43.3], 80), zona('es-zamora', 'Zamora', 'Castilla y León', [-7, 41.1, -5.2, 42.2], 40), zona('es-madrid', 'Comunidad de Madrid', 'Comunidad de Madrid', [-4.6, 39.8, -3, 41.2], 200), zona('es-sevilla', 'Sevilla', 'Andalucía', [-6.6, 36.8, -4.6, 38.2], 100)], red: zona('es-red', 'Red principal de España', undefined, [-9.5, 36, 3.4, 43.8], 30) },
+  'zonas-pt-261222.json': { v: 2, cc: 'PT', n: 'Portugal', k: 'Europa', datos: '2026-12-22', t: 90e6, b: [-9.6, 36.9, -6.1, 42.2], base: BASE, zonas: [zona('pt-portugal', 'Portugal', undefined, [-9.6, 36.9, -6.1, 42.2], 90)] },
+};
+
 export async function world(ctx, o = {}) {
   // La primera ruta registrada es la última que se prueba: aquí cae todo lo que nadie imita
   await ctx.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (r) => { unmocked.add(new URL(r.request().url()).host); return r.abort(); });
@@ -57,7 +69,7 @@ export async function world(ctx, o = {}) {
   await on('https://valhalla1.openstreetmap.de/route**', (r, u) => { const j = route(g, JSON.parse(u.searchParams.get('json'))); return j.code === 'Ok' ? json(r, j) : r.fulfill({ status: 400, json: j }); });
   await on('https://valhalla1.openstreetmap.de/locate**', (r, u) => { const q = JSON.parse(u.searchParams.get('json')).locations[0], e = nearEdge([q.lon, q.lat]); return json(r, [{ edges: e ? [{ distance: 5, heading: q.heading, edge_info: { names: [e.w.ref, e.w.name].filter(Boolean), speed_limit: e.ms || 0 } }] : [] }]); });
   await on('https://routing.openstreetmap.de/**', (r) => r.abort());
-  await on('https://github.com/TsCesar/Atajo/releases/download/**', (r) => r.fulfill({ status: 404, body: 'Not Found' }));
+  await on('https://github.com/TsCesar/Atajo/releases/download/**', (r, u) => { const f = o.mundo && mundo[u.pathname.split('/').pop()]; return f ? json(r, f) : r.fulfill({ status: 404, body: 'Not Found' }); });
   await on('https://raw.githubusercontent.com/TsCesar/Atajo/**', (r, u) => (u.pathname.endsWith('/flags.json') ? json(r, o.flags ?? { v: 1, features: {} }) : json(r, { v: 1, regions: catalogEntry ? [catalogEntry] : [] })));
   await on('https://photon.komoot.io/**', (r, u) => {
     if (u.pathname.startsWith('/reverse')) return r.abort();

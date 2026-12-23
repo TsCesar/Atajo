@@ -504,80 +504,52 @@ await test('se va y vuelve la conexión tres veces en plena ruta: sigue guiando,
   assert.ok(await p.locator('.sign-top b').count(), 'sin indicación');
   return p;
 });
-await test('mapas sin conexión: busca zonas, divide el mapa en partes y descarga la región con pausa', async () => {
-  const p = await open({ regions: { installed: [], step: 0.04 } });
-  await p.evaluate(() => [...document.querySelectorAll('.sheet-body .row')].find((r) => r.textContent.includes('Mapas sin conexión'))?.click());
-  await p.waitForSelector('text=Todavía no has descargado nada.');
-  await p.fill('input[aria-label="Buscar una zona para descargar"]', 'madrid');
-  await p.waitForSelector('text=Comunidad de Madrid');
-  await p.click('.page-body .row:has-text("Comunidad de Madrid")');
-  const detail = await p.textContent('.zone-detail');
-  assert.match(detail, /va en \d+ partes que empiezas tú/, detail);
-  assert.match(detail, /Todavía no hay un paquete publicado/);
-  await p.click('[aria-label=Cerrar]');
-  await p.fill('input[aria-label="Buscar una zona para descargar"]', 'prueba');
-  await p.click(`.page-body .row:has-text("${catalogEntry.name}")`);
-  await p.click('text=Descargar la región');
-  await p.waitForSelector('.dl-card');
+await test('mapas del mundo: un país entero es una sola descarga, con pausa, reanudación y borrado', async () => {
+  const p = await open({ world: { mundo: true }, regions: { installed: [], step: 0.04 } });
+  await p.click('.sheet .grab'); await p.waitForTimeout(250); await p.locator('.sheet-body .row', { hasText: 'Mapas sin conexión' }).click();
+  await p.waitForSelector('text=Todavía no has descargado nada.'); await p.waitForSelector('h4:text-is("Europa")'); assert.ok(await p.locator('h4:text-is("África")').count(), 'por continentes');
+  assert.match(await p.innerText('.page-body'), /3 países disponibles/);
+  await p.click('.page-body .row:has-text("España") >> nth=0'); await p.waitForSelector('.zone-detail >> text=/Descargar España \\(/');
+  const d = await p.innerText('.zone-detail'); assert.match(d, /Datos del 22 de diciembre de 2026/); assert.match(d, /Castilla y León/); assert.doesNotMatch(d, /\bpartes?\b \d|es-leon/, 'sin detalles internos');
+  await p.click('.zone-detail >> text=/Descargar España \\(/'); await p.waitForSelector('.dl-card');
+  assert.equal(await p.locator('.dl-card').count(), 1, 'una sola barra para todo el país'); assert.match(await p.textContent('.dl-card .dl-head b'), /España/);
   await p.waitForFunction(() => /[1-9]\d? %/.test(document.querySelector('.dl-card .dl-head span')?.textContent ?? ''));
   await p.click('.dl-card >> text=Pausar'); await p.waitForSelector('.dl-card >> text=En pausa');
   const paused = await p.textContent('.dl-card .dl-head span'); await p.waitForTimeout(500);
   assert.equal(await p.textContent('.dl-card .dl-head span'), paused, 'sigue avanzando en pausa');
-  await p.click('.dl-card >> text=Reanudar');
-  await p.waitForSelector(`.page-body .row:has-text("${catalogEntry.name}") >> text=/Rutas, búsqueda/`, { timeout: 15000 });
-  assert.equal(await p.locator('.dl-card').count(), 0, 'la descarga terminada sigue en la lista');
+  await p.click('.dl-card >> text=Reanudar'); await p.waitForSelector('.dl-card >> text=Hecho', { timeout: 25000 }); await p.click('.dl-card >> text=Hecho');
+  const got = await p.evaluate(() => window.__regions.map((r) => r.id).sort()); assert.deepEqual(got, ['es-leon', 'es-madrid', 'es-red', 'es-sevilla', 'es-zamora']);
   return p;
 });
-await test('comunidad entera en una sola descarga: una barra, pausa y reanudación de todo', async () => {
-  const mk = (id, name, kind, size) => ({ ...catalogEntry, id, name, kind, files: { 'datos.bin': { size, sha256: 'a'.repeat(64) } }, manifest: { ...catalogEntry.manifest, id, name, kind, files: { 'datos.bin': { size, sha256: 'a'.repeat(64) } } } });
-  const members = ['mapa-castilla-y-leon', 'leon', 'zamora', 'espana-red-principal'];
-  const cat = { v: 1, regions: [mk(members[0], 'Mapa de Castilla y León', 'mapa', 300e6), mk('leon', 'León', 'provincia', 80e6), mk('zamora', 'Zamora', 'provincia', 40e6), mk(members[3], 'Red principal de España', 'red', 30e6)],
-    groups: [{ id: 'espana', name: 'España', kind: 'pais', bbox: [-18, 27, 5, 44], members }, { id: 'castilla-y-leon', name: 'Castilla y León', kind: 'comunidad', bbox: [-7.1, 40.0, -1.7, 43.3], members }] };
-  const p = await open({ regions: { installed: [], step: 0.03 }, route: ['https://github.com/TsCesar/Atajo/releases/download/regiones/catalogo.json', (r) => r.fulfill({ json: cat, headers: { 'access-control-allow-origin': '*' } })] });
-  await p.evaluate(() => [...document.querySelectorAll('.sheet-body .row')].find((r) => r.textContent.includes('Mapas sin conexión'))?.click());
-  await p.waitForSelector('text=España entera');
-  await p.fill('input[aria-label="Buscar una zona para descargar"]', 'castilla y le');
-  await p.click('.page-body .row:has-text("Castilla y León") >> text=/en una descarga/');
-  const detail = await p.textContent('.zone-detail');
-  assert.match(detail, /Una sola descarga/, detail);
-  assert.match(detail, /rutas y búsqueda de 2 provincias/);
-  assert.doesNotMatch(detail, /partes/);
-  await p.click('.zone-detail >> text=/Descargar Castilla y León/');
-  await p.waitForSelector('.dl-card');
-  assert.equal(await p.locator('.dl-card').count(), 1, 'una sola barra para toda la comunidad');
-  assert.match(await p.textContent('.dl-card .dl-head b'), /Castilla y León/);
-  await p.waitForFunction(() => /[1-9]\d? %/.test(document.querySelector('.dl-card .dl-head span')?.textContent ?? ''));
-  await p.click('.dl-card >> text=Pausar'); await p.waitForSelector('.dl-card >> text=En pausa');
-  const paused = await p.textContent('.dl-card .dl-head span'); await p.waitForTimeout(500);
-  assert.equal(await p.textContent('.dl-card .dl-head span'), paused, 'sigue avanzando en pausa');
-  await p.click('.dl-card >> text=Reanudar');
-  await p.waitForSelector('.dl-card >> text=Hecho', { timeout: 20000 });
-  for (const n of ['Mapa de Castilla y León', 'León', 'Zamora', 'Red principal de España']) assert.equal(await p.locator(`.page-body .row:has-text("${n}")`).count() > 0, true, n);
+await test('mapas del mundo: una región con sus provincias, y varios países a la vez', async () => {
+  const p = await open({ world: { mundo: true }, regions: { installed: [], step: 0.2 } });
+  await p.click('.sheet .grab'); await p.waitForTimeout(250); await p.locator('.sheet-body .row', { hasText: 'Mapas sin conexión' }).click();
+  await p.click('.page-body .row:has-text("España") >> nth=0'); await p.waitForSelector('.zone-detail >> text=Castilla y León');
+  await p.click('.zone-detail .row:has-text("Castilla y León")'); await p.click('.zone-detail >> text=/Descargar Castilla y León \\(/'); await p.waitForSelector('.dl-card >> text=Hecho', { timeout: 20000 }); await p.click('.dl-card >> text=Hecho');
+  assert.deepEqual(await p.evaluate(() => window.__regions.map((r) => r.id).sort()), ['es-leon', 'es-red', 'es-zamora'], 'solo sus provincias y las carreteras que las unen con el resto');
+  await p.click('text=Elegir varios países'); await p.click('.page-body .row:has-text("Portugal")'); await p.click('.page-body .row:has-text("España") >> nth=-1');
+  await p.click('text=/Descargar 2 países/'); await p.waitForSelector('.dl-card'); assert.equal(await p.locator('.dl-card').count(), 1);
+  await p.waitForSelector('.dl-card >> text=Hecho', { timeout: 20000 }); assert.deepEqual(await p.evaluate(() => window.__regions.map((r) => r.id).sort()), ['es-leon', 'es-madrid', 'es-red', 'es-sevilla', 'es-zamora', 'pt-portugal']);
   return p;
 });
-await test('comunidad con provincias sin publicar: lo dice antes de descargar', async () => {
-  const mk = (id, name, kind, size) => ({ ...catalogEntry, id, name, kind, files: { 'datos.bin': { size, sha256: 'a'.repeat(64) } }, manifest: { ...catalogEntry.manifest, id, name, kind, files: { 'datos.bin': { size, sha256: 'a'.repeat(64) } } } });
-  const members = ['mapa-cataluna', 'espana-red-principal'];
-  const cat = { v: 1, regions: [mk(members[0], 'Mapa de Cataluña', 'mapa', 190e6), mk(members[1], 'Red principal de España', 'red', 39e6)],
-    groups: [{ id: 'espana', name: 'España', kind: 'pais', bbox: [-18, 27, 5, 44], members, missing: ['Barcelona', 'Girona', 'Lleida', 'Tarragona'] }, { id: 'cataluna', name: 'Cataluña', kind: 'comunidad', bbox: [0.15, 40.5, 3.35, 42.9], members, missing: ['Barcelona', 'Girona', 'Lleida', 'Tarragona'] }] };
-  const p = await open({ regions: { installed: [] }, route: ['https://github.com/TsCesar/Atajo/releases/download/regiones/catalogo.json', (r) => r.fulfill({ json: cat, headers: { 'access-control-allow-origin': '*' } })] });
-  await p.evaluate(() => [...document.querySelectorAll('.sheet-body .row')].find((r) => r.textContent.includes('Mapas sin conexión'))?.click());
-  await p.waitForSelector('text=España entera');
-  assert.match(await p.textContent('.page-body .row:has-text("España entera")'), /lo publicado de rutas/);
-  await p.fill('input[aria-label="Buscar una zona para descargar"]', 'cataluñ');
-  await p.click('.page-body .row:has-text("Cataluña") >> text=/en una descarga/');
-  const detail = await p.textContent('.zone-detail');
-  assert.match(detail, /Todavía no están publicadas las rutas y la búsqueda sin conexión de Barcelona, Girona, Lleida y Tarragona/, detail);
-  assert.doesNotMatch(detail, /rutas y búsqueda de \d+ provincia/);
-  return p;
+await test('mapas del mundo: lo que no está publicado se dice, y sin conexión se ve la última lista', async () => {
+  let off = false; const p = await open({ world: { mundo: true, offline: () => off }, regions: { installed: [] } });
+  await p.click('.sheet .grab'); await p.waitForTimeout(250); await p.locator('.sheet-body .row', { hasText: 'Mapas sin conexión' }).click();
+  await p.waitForSelector('h4:text-is("Europa")'); await p.fill('input[aria-label="Buscar qué descargar"]', 'japón'); await p.waitForSelector('text=«japón» no está entre los mapas publicados');
+  await p.fill('input[aria-label="Buscar qué descargar"]', 'tokio'); await p.waitForSelector('text=/todavía sin mapas publicados/');
+  // Un país en la lista cuya ficha no se puede leer: se dice, no se queda cargando
+  await p.fill('input[aria-label="Buscar qué descargar"]', 'marrue'); await p.click('.page-body .row:has-text("Marruecos")'); await p.waitForSelector('text=No se ha podido leer la lista de zonas');
+  off = true; await net(p, false); await p.reload(); await p.waitForSelector('.find-box'); await net(p, false);
+  await p.click('.sheet .grab'); await p.waitForTimeout(250); await p.locator('.sheet-body .row', { hasText: 'Mapas sin conexión' }).click();
+  await p.waitForSelector('text=/lista guardada, sin conexión/'); return p;
 });
 await test('mapa por partes: respeta 4 peticiones a la vez y descarga la parte elegida', async () => {
   const p = await open({ regions: { installed: [] } });
   let live = 0, peak = 0, n = 0;
   await p.context().route('https://tiles.openfreemap.org/planet/test/**', async (r) => { live++; peak = Math.max(peak, live); n++; await new Promise((ok) => setTimeout(ok, 15)); live--; await r.fallback(); });
-  await p.evaluate(() => [...document.querySelectorAll('.sheet-body .row')].find((r) => r.textContent.includes('Mapas sin conexión'))?.click());
+  await p.click('.sheet .grab'); await p.waitForTimeout(250); await p.locator('.sheet-body .row', { hasText: 'Mapas sin conexión' }).click();
   await p.waitForSelector('text=Lo que se ve en el mapa'); await p.click('text=Lo que se ve en el mapa');
-  await p.click('.zone-detail .parts button >> nth=0');
+  await p.waitForSelector('text=Este sitio no está todavía en los mapas publicados'); await p.click('.zone-detail .btn:has-text("Descargar")');
   await p.waitForSelector('.dl-card >> text=Completa', { timeout: 30000 });
   assert.ok(n > 10, `${n} teselas pedidas`);
   assert.ok(peak <= 4, `${peak} peticiones a la vez`);
@@ -591,9 +563,9 @@ await test('sin WebGL 2 en la GPU lo explica en vez de quedarse en blanco', asyn
 });
 await test('descargar una zona del mapa y borrarla', async () => {
   const p = await open({ regions: { installed: [] } });
-  await p.evaluate(() => [...document.querySelectorAll('.sheet-body .row')].find((r) => r.textContent.includes('Mapas sin conexión'))?.click());
+  await p.click('.sheet .grab'); await p.waitForTimeout(250); await p.locator('.sheet-body .row', { hasText: 'Mapas sin conexión' }).click();
   await p.waitForSelector('text=Todavía no has descargado nada.');
-  await p.click('text=Lo que se ve en el mapa'); await p.click('.zone-detail .parts button >> nth=0');
+  await p.click('text=Lo que se ve en el mapa'); await p.click('.zone-detail .btn:has-text("Descargar")');
   await p.waitForSelector('.dl-card >> text=Completa', { timeout: 30000 });
   const del = p.locator('[aria-label^="Borrar "]').first(); await del.waitFor({ timeout: 10000 });
   const name = (await del.getAttribute('aria-label')).replace(/^Borrar /, '');
