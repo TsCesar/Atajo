@@ -61,3 +61,18 @@ test('fluidez: solo cuenta como tirones si el 90 % de las imágenes tarda más d
   assert.deepEqual(seen, [true]);
   assert.equal(s.slow, true);
 });
+
+test('tablets: tope de píxeles por perfil; en un móvil no cambia nada', () => {
+  // Móvil de 412 × 915 px CSS con densidad 2,625: igual que sin tope
+  assert.equal(qualityFor('equilibrado', 2.625, 412 * 915).pixelRatio, 2);
+  // Tablet de 10" (1280 × 800 px CSS, densidad 2): se recorta para no pasar de 4 y 2,4 millones
+  const eq = qualityFor('equilibrado', 2, 1280 * 800).pixelRatio, fl = qualityFor('rendimiento', 2, 1280 * 800).pixelRatio;
+  assert.ok(eq < 2 && eq > 1.9, String(eq));
+  assert.ok(Math.abs(fl - 1.5) < 0.01, String(fl));
+  assert.ok(1280 * 800 * eq ** 2 <= 4e6 + 1);
+  // Nunca por debajo de 1
+  assert.equal(qualityFor('ahorro', 3, 3000 * 2000).pixelRatio, 1);
+  // Automático en una pantalla grande sin mucha memoria: máxima fluidez
+  assert.equal(decide('auto', { memory: 4, cores: 8, pixels: 2560 * 1600 }, null, false).profile, 'rendimiento');
+  assert.equal(decide('auto', { memory: 8, cores: 8, pixels: 1080 * 2400 }, null, false).profile, 'equilibrado');
+});

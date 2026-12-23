@@ -7,12 +7,19 @@ export type Profile = 'alta' | 'equilibrado' | 'rendimiento' | 'ahorro';
 export type GraphicsSetting = 'auto' | Profile;
 
 export const PROFILES: { id: GraphicsSetting; name: string; about: string }[] = [
-  { id: 'auto', name: 'Automático', about: 'Elige según la batería, la temperatura y la fluidez real del mapa' },
-  { id: 'alta', name: 'Alta calidad', about: 'Máxima nitidez, edificios en 3D y animaciones a 60 imágenes por segundo' },
+  { id: 'auto', name: 'Automático', about: 'Elige según el teléfono o la tablet, la batería, la temperatura y la fluidez real del mapa' },
+  { id: 'rendimiento', name: 'Máxima fluidez', about: 'Menos resolución y sin 3D ni relieve: el mapa responde antes al mover y al hacer zoom' },
   { id: 'equilibrado', name: 'Equilibrado', about: 'Nítido y fluido; respeta tus ajustes de 3D y relieve' },
-  { id: 'rendimiento', name: 'Rendimiento', about: 'Menos resolución y sin 3D ni relieve: el mapa responde más rápido' },
+  { id: 'alta', name: 'Alta calidad', about: 'Máxima nitidez, edificios en 3D y animaciones a 60 imágenes por segundo' },
   { id: 'ahorro', name: 'Ahorro de batería', about: 'Lo justo para conducir: menos imágenes por segundo y sin adornos' },
 ];
+
+/**
+ * Píxeles que se dibujan como mucho en cada perfil (millones). En una tablet grande la densidad de la
+ * pantalla multiplica el trabajo de la GPU: se limita la resolución del mapa para que mover y hacer zoom
+ * sigan fluidos. En un móvil normal no cambia nada (ver qualityFor).
+ */
+const BUDGET = { alta: 7, equilibrado: 4, rendimiento: 2.4, ahorro: 2 } as const;
 
 export interface Quality {
   /** Densidad de píxeles máxima del mapa (la pantalla puede tener más). */
@@ -27,8 +34,10 @@ export interface Quality {
   fade: number;
 }
 
-export function qualityFor(p: Profile, dpr: number): Quality {
-  const d = Math.max(1, dpr || 1);
+export function qualityFor(p: Profile, dpr: number, cssPixels = 0): Quality {
+  // Tope por píxeles totales (nunca por debajo de 1: lo esencial sigue nítido)
+  const budget = cssPixels > 0 ? Math.sqrt((BUDGET[p] * 1e6) / cssPixels) : Infinity;
+  const d = Math.max(1, Math.min(dpr || 1, Math.max(1, budget)));
   switch (p) {
     case 'alta':
       return { pixelRatio: Math.min(d, 2.4), maxFps: 60, extras: true, lite: false, fade: 120 };
@@ -45,6 +54,8 @@ export interface Device {
   /** GB de memoria según el navegador (aproximado y con tope en 8). */
   memory?: number;
   cores?: number;
+  /** píxeles físicos de la pantalla (ancho × alto × densidad²) */
+  pixels?: number;
 }
 export interface Power {
   /** Modo ahorro de batería de Android activado. */
@@ -74,6 +85,8 @@ export function decide(setting: GraphicsSetting, device: Device, power: Power | 
   if (power && power.thermal === 2) return { profile: 'rendimiento', why: 'El teléfono se está calentando' };
   if (slow) return { profile: 'rendimiento', why: 'El mapa iba a tirones en este teléfono' };
   if ((device.memory !== undefined && device.memory <= 2) || (device.cores !== undefined && device.cores <= 4)) return { profile: 'rendimiento', why: 'Teléfono con pocos recursos' };
+  // Tablet grande sin mucha memoria: muchos píxeles para su GPU
+  if ((device.pixels ?? 0) > 2.6e6 && (device.memory === undefined || device.memory <= 4)) return { profile: 'rendimiento', why: 'Pantalla grande: se prioriza la fluidez' };
   return { profile: 'equilibrado', why: 'Todo en orden' };
 }
 
@@ -107,7 +120,8 @@ export class Smoothness {
     if (this.buf.length < this.size) return;
     const sorted = [...this.buf].sort((a, b) => a - b), p90 = sorted[Math.floor(sorted.length * 0.9)];
     this.buf = [];
-    if (this.slow || p90 <= 50) return;
+    // Más de un 10 % de imágenes por encima de 40 ms (menos de 25 por segundo) ya se nota al arrastrar
+    if (this.slow || p90 <= 40) return;
     const next = true;
     if (t - this.changed > 120_000) {
       this.slow = next;

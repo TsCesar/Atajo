@@ -18,6 +18,7 @@ import { openState } from '../util/hours.ts';
 import { facts } from '../util/facts.ts';
 import type { Maneuver } from '../types.ts';
 import { Btn, Fab, HazardSign, Icon, landscape, Modal, Row, safe, Shield, size, Spinner, Toggle, type IconName } from './kit.tsx';
+import { listenCommand } from '../state/voicecmd.ts';
 import { laneSvg, maneuverSvg } from './maneuver.ts';
 import { ResultRow } from './place.tsx';
 import { Steps } from './plan.tsx';
@@ -289,6 +290,7 @@ export function NavMenu() {
           )}
           <div class="menu-acts">
             <Btn n="plus" label="Añadir parada" onClick={() => { close(); push({ id: 'search', for: 'detour' }); }} />
+            {host?.dictate && <Btn n="microphone" label="Pedir por voz" onClick={() => { close(); listenCommand(); }} />}
             <Btn n="share-network" label="Compartir llegada" onClick={share} />
             <Btn n="list" label="Indicaciones" onClick={() => (steps.value = true)} />
             <Btn n="x" label="Terminar" kind="danger" onClick={endTrip} />

@@ -11,15 +11,19 @@ import type { Mode } from '../types.ts';
  *   atajo://add-stop?lat=..&lng=..[&name=..]
  *   atajo://plan?[from=lat,lng&]to=lat,lng[&via=lat,lng|lat,lng][&mode=..]
  *   atajo://search?q=gasolinera
+ *   …&avoid=tolls,motorways,ferries,unpaved  (preferencias de la ruta: peajes, autopistas, ferris, sin asfaltar)
  */
 export type Target = { at: LngLat; name?: string } | { address: string; name?: string };
 
 export type LinkAction =
-  | { kind: 'navigate'; to: Target; mode?: Mode }
+  | { kind: 'navigate'; to: Target; mode?: Mode; avoid?: AvoidKey[] }
   | { kind: 'add-stop'; stop: Target }
-  | { kind: 'plan'; from?: LngLat; to: Target; via: LngLat[]; mode?: Mode }
+  | { kind: 'plan'; from?: LngLat; to: Target; via: LngLat[]; mode?: Mode; avoid?: AvoidKey[] }
   | { kind: 'search'; q: string }
   | { kind: 'error'; why: string };
+
+export type AvoidKey = 'tolls' | 'motorways' | 'ferries' | 'unpaved';
+const AVOID: Record<string, AvoidKey> = { tolls: 'tolls', peajes: 'tolls', toll: 'tolls', motorways: 'motorways', autopistas: 'motorways', highways: 'motorways', ferries: 'ferries', ferri: 'ferries', ferry: 'ferries', unpaved: 'unpaved', tierra: 'unpaved' };
 
 export const MAX_LINK = 2000;
 export const MAX_VIA = 8;
@@ -76,6 +80,14 @@ export function parseLink(raw: string): LinkAction | null {
     if (!mode) return { kind: 'error', why: 'Modo de transporte desconocido: usa car, moto, bike o foot' };
   }
 
+  let avoid: AvoidKey[] | undefined;
+  if (one('avoid') !== null) {
+    const parts = one('avoid')!.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
+    const bad = parts.find((x) => !AVOID[x]);
+    if (bad) return { kind: 'error', why: `Preferencia desconocida en avoid: ${bad.slice(0, 20)} (usa tolls, motorways, ferries o unpaved)` };
+    avoid = [...new Set(parts.map((x) => AVOID[x]))];
+  }
+
   /** Destino: coordenadas (lat y lng, o ll=lat,lng) o una dirección. */
   const target = (): Target | string => {
     const hasLat = one('lat') !== null || one('lng') !== null || one('lon') !== null;
@@ -99,7 +111,7 @@ export function parseLink(raw: string): LinkAction | null {
   switch (action) {
     case 'navigate': {
       const t = target();
-      return typeof t === 'string' ? { kind: 'error', why: t } : { kind: 'navigate', to: t, mode };
+      return typeof t === 'string' ? { kind: 'error', why: t } : { kind: 'navigate', to: t, mode, ...(avoid ? { avoid } : {}) };
     }
     case 'add-stop':
     case 'addstop': {
@@ -131,7 +143,7 @@ export function parseLink(raw: string): LinkAction | null {
           via.push(at);
         }
       }
-      return { kind: 'plan', from, to, via, mode };
+      return { kind: 'plan', from, to, via, mode, ...(avoid ? { avoid } : {}) };
     }
     case 'search': {
       const t = clean(one('q') ?? '', 120);

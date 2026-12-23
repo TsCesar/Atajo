@@ -30,7 +30,7 @@ import { Planner } from './ui/plan.tsx';
 import { SearchScreen } from './ui/search.tsx';
 import { ItineraryPage, SightPage, SightsPage } from './ui/sights.tsx';
 import { AllCategories, Privacy, UsagePage } from './ui/data.tsx';
-import { parseLink, type LinkAction, type Target } from './api/links.ts';
+import { parseLink, type AvoidKey, type LinkAction, type Target } from './api/links.ts';
 import { conn } from './state/net.ts';
 import { refreshFlags } from './state/features.ts';
 import { getJson } from './api/http.ts';
@@ -182,10 +182,13 @@ async function runLink(a: Exclude<LinkAction, null>) {
     if (!p) say('No encuentro ese destino');
     return p;
   };
+  // Preferencias de la ruta que pide la otra app: se aplican a esta ruta y quedan como ajustes visibles
+  const prefer = (av?: AvoidKey[]) => av && set({ avoid: { tolls: av.includes('tolls'), motorways: av.includes('motorways'), ferries: av.includes('ferries'), unpaved: av.includes('unpaved') || settings.value.avoid.unpaved } });
   if (a.kind === 'navigate') {
     const p = await need(a.to);
     if (!p) return;
     if (a.mode) set({ mode: a.mode });
+    prefer(a.avoid);
     if (session.value) return offer(p, true);
     home();
     directions(p);
@@ -208,6 +211,7 @@ async function runLink(a: Exclude<LinkAction, null>) {
   const via = (await Promise.all(a.via.map((at) => resolveTarget({ at })))).filter((x): x is Place => !!x);
   const from = a.from ? await resolveTarget({ at: a.from }) : null;
   if (stale()) return;
+  prefer(a.avoid);
   const show = () => {
     home();
     directions(to, from);

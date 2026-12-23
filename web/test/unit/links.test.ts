@@ -47,3 +47,11 @@ test('los textos se limpian: sin caracteres de control ni de dirección y con la
   assert.ok(n.startsWith('Casa de Ana') && n.length === 80, n);
   assert.equal(clean('  a \t b  ', 10), 'a b');
 });
+
+test('Navigation API: preferencias de ruta (avoid) y nombres que resuelve Universal Search', () => {
+  const a = parseLink('atajo://navigate?q=Karting%20GP%20de%20Le%C3%B3n&mode=car&avoid=tolls,autopistas');
+  assert.deepEqual(a, { kind: 'navigate', to: { address: 'Karting GP de León', name: undefined }, mode: 'car', avoid: ['tolls', 'motorways'] });
+  assert.equal(parseLink('atajo://plan?to=42.6,-5.57&avoid=tolls')!.kind, 'plan');
+  assert.deepEqual((parseLink('atajo://plan?to=42.6,-5.57&avoid=tolls') as any).avoid, ['tolls']);
+  assert.equal(parseLink('atajo://navigate?lat=42.6&lng=-5.57&avoid=helicoptero')!.kind, 'error');
+});
