@@ -1,4 +1,4 @@
-import type { Fix, Lane, Maneuver, Mode, RoadSpan, Route } from '../types.ts';
+import { motorized, type Fix, type Lane, type Maneuver, type Mode, type RoadSpan, type Route } from '../types.ts';
 import { angDiff, dist, offset, type LngLat } from '../util/geo.ts';
 import { timeAt } from '../api/routing.ts';
 import { announce, departure, hazardPhrase, now as sayNow } from './sayings.ts';
@@ -76,6 +76,8 @@ export class NavEngine {
   private rawBrg = 0;
   private started = false;
   private estimatedM = 0;
+  /** ya hay una posición buena sobre la ruta: se puede suavizar la siguiente */
+  private settled = false;
   /** ms acumulados estimando desde la última posición buena */
   private estimatedMs = 0;
   /** el acelerómetro dice que el vehículo está parado */
@@ -113,7 +115,7 @@ export class NavEngine {
 
   update(fix: Fix): NavState {
     const { line, mode } = this.route;
-    const motor = mode === 'car' || mode === 'moto';
+    const motor = motorized(mode);
     const prev = this.lastFix;
     const dt = this.lastT ? Math.max(0, Math.min(30, (fix.t - this.lastT) / 1000)) : 0;
     if (prev && fix.t <= prev.t) return this.snapshot(fix.t);
@@ -136,11 +138,15 @@ export class NavEngine {
       this.advance(v, dt);
       return this.after(fix.t, true);
     }
+    // Al volver la señal (salida de un túnel), la posición estimada puede ir adelantada o atrasada: se busca en
+    // la ruta con ese margen, en vez de dar al coche por perdido y recalcular
+    const blind = this.estimatedMs ? this.margin() * 2 : 0;
     this.estimatedM = 0;
     this.estimatedMs = 0;
     const heading = v > (motor ? 3 : 1.2) ? fix.brg : null;
-    const back = this.started ? 25 + fix.acc : 0;
-    const win = this.started ? Math.max(90, v * dt * 2.5 + 70 + fix.acc) : Math.min(line.length, 1500);
+    const back = this.started ? 25 + fix.acc + blind : 0;
+    const win = this.started ? Math.max(90, v * dt * 2.5 + 70 + fix.acc) + blind : Math.min(line.length, 1500);
+    const guess = this.d + v * dt;
     const tol = Math.max(MAX_OFF[mode] - 13, Math.min(MAX_OFF[mode] + 22, fix.acc + 20));
     const fits = (q: { off: number; brg: number } | null, t: number) =>
       q !== null && q.off <= t && (heading === null || Math.abs(angDiff(heading, q.brg)) < 100);
@@ -157,7 +163,12 @@ export class NavEngine {
       this.offSince = 0;
       this.status = this.status === 'arrived' ? 'arrived' : 'going';
       // Parado, el GPS baila: la posición no retrocede por ruido
-      this.d = hit.d < this.d ? Math.max(hit.d, this.d - (v > 2 ? 12 : 3)) : hit.d;
+      if (blind) this.d = hit.d;
+      else if (this.settled && v > 3 && fix.acc > 12 && dt > 0 && dt < 4 && Math.abs(hit.d - guess) < fix.acc * 1.5) {
+        // Señal regular (calles estrechas, árboles): se pesa la medida según su precisión, sin saltos adelante y atrás
+        this.d = Math.min(line.length, guess + (hit.d - guess) * Math.max(0.3, Math.min(1, 9 / fix.acc)));
+      } else this.d = hit.d < this.d ? Math.max(hit.d, this.d - (v > 2 ? 12 : 3)) : hit.d;
+      this.settled = true;
     } else if (this.status !== 'arrived') {
       if (!this.offCount++) {
         this.offSince = fix.t;
@@ -175,14 +186,17 @@ export class NavEngine {
 
   /** Reloj: mantiene la posición avanzando cuando el GPS calla (túneles, garajes). */
   tick(t: number): NavState {
-    const motor = this.route.mode === 'car' || this.route.mode === 'moto';
+    const motor = motorized(this.route.mode);
     const silent = this.lastFix ? t - this.lastFix.t : 0;
     if (motor && this.status === 'going' && this.started && silent > 2200 && this.v > 3) {
       const inTunnel = this.route.tunnels.some(([a, b]) => this.d >= a - 60 && this.d <= b + 40);
       if (inTunnel || this.estimatedM < 500) {
         const dt = (t - this.lastT) / 1000;
         this.lastT = t;
-        this.advance(this.still ? 0 : this.v, dt);
+        // Tras unos segundos a ciegas se supone que se respeta el límite de la vía, no la velocidad de entrada
+        const limit = this.route.limits[this.route.line.indexAt(this.d)] ?? 0;
+        const v = limit > 0 && this.estimatedMs > 8000 ? Math.min(this.v, (limit / 3.6) * 1.05) : this.v;
+        this.advance(this.still ? 0 : v, dt);
         return this.after(t, true);
       }
     }
@@ -194,6 +208,11 @@ export class NavEngine {
     this.estimatedM += step;
     this.estimatedMs += dt * 1000;
     this.d = Math.min(this.route.line.length, this.d + step);
+  }
+
+  /** Margen de la posición estimada: crece con lo recorrido a ciegas (la velocidad real varía) y con el tiempo. */
+  private margin() {
+    return Math.round(12 + 0.12 * this.estimatedM + 0.6 * (this.estimatedMs / 1000));
   }
 
   private estimated = false;
@@ -334,8 +353,7 @@ export class NavEngine {
       limit,
       speeding: limit > 0 && v * 3.6 > limit + (this.o.tolerance ?? 5),
       estimated: this.estimated,
-      // Crece con lo recorrido a ciegas (la velocidad real varía) y con el tiempo (puede haberse parado)
-      uncertainty: this.estimated ? Math.round(12 + 0.12 * this.estimatedM + 0.6 * (this.estimatedMs / 1000)) : 0,
+      uncertainty: this.estimated ? this.margin() : 0,
       alert,
       zone: this.zone(t, limit),
       stopsDone: Math.min(this.stopsDone, stops.length - 1),
@@ -375,7 +393,7 @@ export class Simulator {
     const seg = line.cum[i + 1] - line.cum[i], ts = times[i + 1] - times[i];
     const lim = limits[i] ? limits[i] / 3.6 : Infinity;
     let goal = Math.min(ts > 0.05 ? (seg / ts) * 1.15 : 8, lim, mode === 'foot' ? 1.4 : mode === 'bike' ? 6 : 38);
-    if (mode === 'car' || mode === 'moto') goal = Math.max(goal, 4);
+    if (motorized(mode)) goal = Math.max(goal, 4);
     // Frena antes de girar, como haría cualquiera
     const turn = steps.find((m) => m.d > this.d && /turn|roundabout|endofroad|arrive|offramp/.test(m.type));
     if (turn) goal = Math.min(goal, Math.sqrt(2 * 1.6 * Math.max(0, turn.d - this.d)) + (turn.type === 'offramp' ? 14 : 5));

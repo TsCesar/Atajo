@@ -1,3 +1,4 @@
+import { motorized } from '../types.ts';
 import type { Route } from '../types.ts';
 import { simplify, type LngLat } from '../util/geo.ts';
 import { getJson, request } from './http.ts';
@@ -7,7 +8,7 @@ import { getJson, request } from './http.ts';
  * Se mandan puntos de apoyo para que TomTom valore esa misma ruta y no otra.
  */
 export async function withTraffic(r: Route, key: string): Promise<Route> {
-  if (!key || (r.mode !== 'car' && r.mode !== 'moto')) return r;
+  if (!key || !motorized(r.mode)) return r;
   let pts = simplify(r.line.coords, 12);
   for (let tol = 30; pts.length > 400; tol *= 2) pts = simplify(r.line.coords, tol);
   const a = pts[0], b = pts[pts.length - 1], f = (p: LngLat) => `${p[1].toFixed(6)},${p[0].toFixed(6)}`;

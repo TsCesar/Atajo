@@ -364,6 +364,7 @@ public class MainActivity extends Activity {
         JSONObject o = new JSONObject();
         o.put("version", getPackageManagerVersion());
         o.put("sdk", Build.VERSION.SDK_INT);
+        o.put("maker", Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.toLowerCase(java.util.Locale.ROOT));
         o.put("granted", locator.granted());
         o.put("fine", locator.fine());
         o.put("battery", locator.batteryFree());

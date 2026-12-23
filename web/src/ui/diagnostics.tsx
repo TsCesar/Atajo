@@ -14,6 +14,19 @@ const STATUS: Record<string, string> = { idle: 'Sin pedir', asking: 'Pidiendo pe
 const age = (ms: number) => (ms < 1500 ? 'ahora mismo' : ms < 90_000 ? `hace ${Math.round(ms / 1000)} s` : `hace ${Math.round(ms / 60_000)} min`);
 
 /**
+ * Qué hay que tocar en cada marca para que no cierre la app con la pantalla apagada. Son menús del fabricante que
+ * Android no deja abrir a una app: se explican. Pueden llamarse distinto según la versión.
+ */
+const MAKER: [RegExp, string][] = [
+  [/xiaomi|redmi|poco/, 'Xiaomi, Redmi y POCO: en la información de la app, activa «Inicio automático» y pon el ahorro de batería en «Sin restricciones».'],
+  [/huawei|honor/, 'Huawei y Honor: en Batería, «Inicio de aplicaciones», pon Atajo en manual y permite que se ejecute en segundo plano.'],
+  [/samsung/, 'Samsung: en Batería, «Límites de uso en segundo plano», añade Atajo a las apps que nunca se suspenden.'],
+  [/oppo|realme|oneplus/, 'OPPO, realme y OnePlus: en Uso de la batería de la app, permite la actividad en segundo plano y el inicio automático.'],
+  [/vivo|iqoo/, 'vivo: en Batería, permite el consumo alto en segundo plano para Atajo.'],
+];
+export const makerTip = (maker = '') => MAKER.find(([re]) => re.test(maker))?.[1] ?? '';
+
+/**
  * Por qué un teléfono o una tablet no localiza bien: qué proveedor da la posición, con qué precisión
  * y antigüedad, cuántos satélites se usan, permisos, red y método. Se puede copiar para pedir ayuda.
  */
@@ -50,6 +63,8 @@ export function GpsDiagnostics() {
   if (g && g.view > 0 && g.used < 4) tips.push('Hay pocos satélites en uso: el techo del coche, un parasol metalizado o estar en interior lo empeoran.');
   if (!g && f && f.src !== 'sim') tips.push('Este teléfono no informa de los satélites (es normal en algunas tablets sin GPS propio).');
   if (!batteryFree.value) tips.push('Quita a Atajo del ahorro de batería para que no se corte la ubicación con la pantalla apagada.');
+  const mk = makerTip(info.value.maker);
+  if (mk) tips.push(mk);
   if (f && now - f.t > 30_000) tips.push('No llegan posiciones nuevas desde hace un rato.');
   return (
     <Page title="Diagnóstico de ubicación">
