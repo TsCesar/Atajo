@@ -7,7 +7,7 @@ SNCF, direcciones de Francia y Países Bajos, licencias de Chicago y Nueva York,
 La semilla es fija. El 70 % va a «validacion» y no se usa para ajustar el buscador; los 55 casos conocidos de la RC2
 van a «desarrollo». A uno de cada cuatro se le aplica una variante de escritura: errata, sin tildes, incompleto, frase
 hablada o abreviatura. La verdad de cada caso (nombre y coordenadas) es la del registro."""
-import collections, csv, io, json, math, random, re, sys, unicodedata, urllib.request
+import collections, csv, html, io, json, math, random, re, sys, unicodedata, urllib.parse, urllib.request
 R = random.Random(20261223); UA = {'User-Agent': 'Atajo-datos/3.0 (+https://github.com/TsCesar/Atajo)'}
 MAD, BCN, BIO, VLC, SEV, LEON = (-3.7038, 40.4168), (2.1686, 41.3874), (-2.9350, 43.2630), (-0.3763, 39.4699), (-5.9845, 37.3891), (-5.5706, 42.5987)
 def get(u, t=120, enc='utf8'): return urllib.request.urlopen(urllib.request.Request(u, headers={**UA, 'Accept': '*/*'}), timeout=t).read().decode(enc, 'replace')
@@ -20,10 +20,10 @@ def utm30(e, n):
     p = mu + (3 * e1 / 2 - 27 * e1 ** 3 / 32) * math.sin(2 * mu) + (21 * e1 ** 2 / 16 - 55 * e1 ** 4 / 32) * math.sin(4 * mu) + (151 * e1 ** 3 / 96) * math.sin(6 * mu); ep = e2 / (1 - e2); c = ep * math.cos(p) ** 2; t = math.tan(p) ** 2
     n1 = a / math.sqrt(1 - e2 * math.sin(p) ** 2); r = a * (1 - e2) / (1 - e2 * math.sin(p) ** 2) ** 1.5; d = x / (n1 * k0)
     lat = p - (n1 * math.tan(p) / r) * (d * d / 2 - (5 + 3 * t + 10 * c - 4 * c * c - 9 * ep) * d ** 4 / 24); lon = (d - (1 + 2 * t + c) * d ** 3 / 6) / math.cos(p); return (math.degrees(lon) - 3, math.degrees(lat))
-casos, GEN = [], set('''bar cafeteria restaurante farmacia peluqueria fruteria alimentacion panaderia ferreteria estanco locutorio bazar taller clinica dental autoescuela academia tienda moda hogar centro estetica belleza salon cafe taberna cerveceria hotel hostal pizzeria churreria carniceria pescaderia papeleria copisteria lavanderia tintoreria inmobiliaria gestoria optica joyeria relojeria zapateria floristeria mercado supermercado sin rotulo actividad local garaje parking oficina oficinas administracion loterias de del la el los las y en s r a o i e sl sa market food express restaurant cocktail lounge kebab doner wok sushi express masajes nails uñas unas mobile movil moviles phone store shop'''.split())
+casos, GEN = [], set('''bar cafeteria restaurante farmacia peluqueria fruteria alimentacion panaderia ferreteria estanco locutorio bazar taller clinica dental autoescuela academia tienda moda hogar centro estetica belleza salon cafe taberna cerveceria hotel hostal pizzeria churreria carniceria pescaderia papeleria copisteria lavanderia tintoreria inmobiliaria gestoria optica joyeria relojeria zapateria floristeria mercado supermercado sin rotulo actividad local garaje parking oficina oficinas administracion loterias de del la el los las y en s r a o i e sl sa market food express restaurant cocktail lounge kebab doner wok sushi express masajes nails uñas unas mobile movil moviles phone store shop viviendas edificio casa casas colegio instituto fabrica antigua antiguo deportivo municipal polideportivo piscina publica biblioteca salud mental hospital iglesia museo palacio teatro convento'''.split())
 def distinto(n):
     w = [x for x in re.findall(r'[a-z0-9]+', fold(n)) if len(x) > 2 and x not in GEN]; return len(w) >= 1 and sum(map(len, w)) >= 6
-def caso(tipo, q, nombres, en, km, desde, pais, fuente, **o): casos.append({'tipo': tipo, 'q': re.sub(r'\s+', ' ', q).strip(), 'nombres': nombres, 'en': [round(en[0], 6), round(en[1], 6)], 'km': km, 'desde': [round(desde[0], 4), round(desde[1], 4)], 'pais': pais, 'fuente': fuente, **o})
+def caso(tipo, q, nombres, en, km, desde, pais, fuente, **o): casos.append({'tipo': tipo, 'q': re.sub(r'\s+', ' ', html.unescape(q)).strip(), 'nombres': nombres, 'en': [round(en[0], 6), round(en[1], 6)], 'km': km, 'desde': [round(desde[0], 4), round(desde[1], 4)], 'pais': pais, 'fuente': fuente, **o})
 def fuente(n):
     def d(f):
         a = len(casos)
@@ -74,8 +74,8 @@ def _():
 @fuente('Madrid: museos, monumentos, deporte, salud y bibliotecas')
 def _():
     for i, t, n in (('201132-0-museos', 'museo', 12), ('208844-0-monumentos-edificios', 'monumento', 18), ('200186-0-polideportivos', 'deporte', 9), ('212769-0-atencion-medica', 'salud', 10), ('201747-0-bibliobuses-bibliotecas', 'biblioteca', 5)):
-        g = [x for x in js(f'https://datos.madrid.es/egob/catalogo/{i}.json')['@graph'] if x.get('location') and len(x['title']) < 60]
-        for x in toma(g, n): nom = re.sub(r'\s*\([^)]*\)', '', x['title']).strip(' .'); caso(t, nom + ('' if 'madrid' in fold(nom) or R.random() < .5 else ' Madrid'), [nom], (x['location']['longitude'], x['location']['latitude']), 0.3, MAD, 'ES', 'Portal de datos abiertos del Ayuntamiento de Madrid')
+        g = [x for x in js(f'https://datos.madrid.es/egob/catalogo/{i}.json')['@graph'] if x.get('location') and len(x['title']) < 60 and distinto(html.unescape(x['title']))]
+        for x in toma(g, n): nom = re.sub(r'\s*\([^)]*\)', '', html.unescape(x['title'])).strip(' .'); caso(t, nom + ('' if 'madrid' in fold(nom) or R.random() < .5 else ' Madrid'), [nom], (x['location']['longitude'], x['location']['latitude']), 0.3, MAD, 'ES', 'Portal de datos abiertos del Ayuntamiento de Madrid')
 
 @fuente('Estaciones de Renfe')
 def _():
@@ -91,11 +91,24 @@ def _():
 
 @fuente('Parques empresariales de la Comunitat Valenciana')
 def _():
-    t = get('https://dadesobertes.gva.es/dataset/f8fd742e-e472-493e-8a81-7c47c04d7fc6/resource/1d167a26-9137-417a-9597-b6ed860ce686/download/parques-empresariales-de-la-comunitat-valenciana_2026.csv'); d = ';' if t[:400].count(';') > t[:400].count(',') else ','; rows = list(csv.DictReader(io.StringIO(t.lstrip('\ufeff')), delimiter=d)); print('  columnas', rows[0], file=sys.stderr)
+    t = get('https://dadesobertes.gva.es/dataset/f8fd742e-e472-493e-8a81-7c47c04d7fc6/resource/1d167a26-9137-417a-9597-b6ed860ce686/download/parques-empresariales-de-la-comunitat-valenciana_2026.csv'); d = ';' if t[:400].count(';') > t[:400].count(',') else ','; rows = list(csv.DictReader(io.StringIO(t.lstrip('\ufeff')), delimiter=d)); 
+    # El fichero no trae coordenadas utilizables: la verdad es el municipio (se da por bueno a menos de 7 km de su centro)
+    vis = [r for r in rows if len(r['area_industrial']) < 48 and distinto(re.sub(r'(?i)pol[ií]gono|industrial|parque|empresarial|[aá]rea', '', r['area_industrial']))]
+    for r in toma(vis, 24):
+        m = re.split(r'/', r['municipio'])[-1].strip(); q = urllib.parse.quote(f'mun_name like "{m}"'); g = js(f'https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/georef-spain-municipio/records?limit=1&select=mun_name,geo_point_2d&where={q}')['results']
+        if g and sum(c['tipo'] == 'poligono' for c in casos) < 16: n = tit(r['area_industrial']); caso('poligono', f'{n} {m}', [n, re.sub(r'(?i)pol[ií]gono industrial( de| del)? ?', '', n)], (g[0]['geo_point_2d']['lon'], g[0]['geo_point_2d']['lat']), 7, VLC, 'ES', 'Generalitat Valenciana, parques empresariales')
 
 @fuente('Establecimientos turísticos de Andalucía')
 def _():
-    p = js('https://www.juntadeandalucia.es/datosabiertos/portal/api/3/action/package_show?id=openrta')['result']; print('  recursos', [(r.get('format'), r.get('url')) for r in p['resources']], file=sys.stderr)
+    p = js('https://www.juntadeandalucia.es/datosabiertos/portal/api/3/action/package_show?id=openrta')['result']; u = next(r['url'] for r in p['resources'] if r['format'] == 'CSV'); t = get(u, 300).lstrip('\ufeff'); d = ';' if t[:3000].count(';') > t[:3000].count(',') else ','; rows = list(csv.DictReader(io.StringIO(t), delimiter=d)); print('  columnas', rows[0], len(rows), file=sys.stderr)
+    k = lambda r, *n: next((v.strip() for c, v in r.items() if c and v and any(x in c.lower() for x in n)), '')
+    ok = []
+    for r in rows:
+        try: la, lo = float(k(r, 'latitud', 'lat').replace(',', '.')), float(k(r, 'longitud', 'lon').replace(',', '.'))
+        except ValueError: continue
+        n, m = k(r, 'nombre', 'denominac', 'rotulo'), k(r, 'municipio')
+        if 35 < la < 39 and -8 < lo < -1 and n and m and len(n) < 38 and distinto(n): ok.append((n, m, lo, la))
+    for n, m, lo, la in toma(ok, 22): caso('alojamiento', f'{tit(n)} {tit(m)}', [n], (lo, la), 0.6, SEV, 'ES', 'Junta de Andalucía, Registro de Turismo (OpenRTA)')
 
 @fuente('UNESCO')
 def _():
@@ -106,7 +119,7 @@ def _():
     print('  campos', {k: str(v)[:60] for k, v in l[0].items() if not re.search('description|justif|name_', k)}, file=sys.stderr)
     xy = lambda x: next(((v['lon'], v['lat']) for v in x.values() if isinstance(v, dict) and 'lon' in v), None)
     ok = [x for x in l if xy(x) and x.get('name_es') and len(x['name_es']) < 44 and str(x.get('transboundary', '')).lower() not in ('true', '1') and not str(x.get('components_list') or '').count('ref') > 3]
-    for x in toma(ok, 60): caso('patrimonio', x['name_es'], [x['name_es'], x.get('name_en') or x['name_es'], x.get('name_fr') or x['name_es']], xy(x), 15, MAD, str(x.get('iso_codes') or x.get('iso_code') or '')[:2].upper(), 'UNESCO, Lista del Patrimonio Mundial')
+    for x in toma(ok, 60): caso('patrimonio', x['name_es'], [x['name_es'], x.get('name_en') or x['name_es'], x.get('name_fr') or x['name_es']], xy(x), 15, MAD, (re.search(r'[A-Za-z]{2}', str(x.get('iso_codes') or '')) or ['??'])[0].upper(), 'UNESCO, Lista del Patrimonio Mundial')
 
 @fuente('Aeropuertos')
 def _():
@@ -155,7 +168,7 @@ def errata(s):
     if len(x) < 5: return None
     j = R.randrange(1, len(x) - 2); w[i] = R.choice([x[:j] + x[j + 1] + x[j] + x[j + 2:], x[:j] + x[j + 1:], x[:j] + x[j] + x[j:]]); return ' '.join(w) if w[i] != x else None
 def sin(s): t = fold(s); return t if t != s else None
-def corto(s): w = s.split(); return ' '.join(w[:-1]) if len(w) > 3 else None
+def corto(s): w = s.split(); x = ' '.join(w[:-1]); return x if len(w) > 3 and distinto(x) and fold(w[-2]) not in GEN else None
 def frase(s): return R.choice(['llévame a {}', 'quiero ir a {}', 'cómo llegar a {}', 'busca {}', 'dónde está {}']).format(s)
 ABR = {'Calle': 'C/', 'Avenida': 'Avda.', 'Plaza': 'Pza.', 'Paseo': 'Pº', 'Carretera': 'Ctra.', 'Glorieta': 'Gta.'}
 def abrev(s): w = s.split(); return ' '.join([ABR[w[0]]] + w[1:]) if w[0] in ABR else None

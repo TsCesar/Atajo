@@ -57,5 +57,5 @@ export function review(t: Truck): Check[] {
 export const modeName = (t: Pick<Truck, 'kind'> | null) => (t?.kind === 'furgoneta' ? 'Furgoneta' : t?.kind === 'autocaravana' ? 'Camper' : 'Camión');
 /** «tu camión», «tu furgoneta», «tu autocaravana» */
 export const yours = (t: Pick<Truck, 'kind'> | null) => (t?.kind === 'furgoneta' ? 'tu furgoneta' : t?.kind === 'autocaravana' ? 'tu autocaravana' : 'tu camión');
-/** Límites generales para camiones en España (RGC art. 48, redacción vigente desde el 01/10/2026), en km/h. */
-export const speedLimits = (t: Truck) => { const d = t.adr.on ? 10 : 0; return { autopista: 90 - d, convencional: 80 - d, sinPavimentar: 30 }; };
+/** Límites generales en España según el vehículo (RGC art. 48, redacción vigente desde el 01/10/2026), en km/h. */
+export const speedLimits = (t: Truck) => { const d = t.adr.on ? 10 : 0; return t.kind === 'autocaravana' && t.mma <= 3.5 ? { autopista: 120, convencional: 90, sinPavimentar: 30 } : { autopista: 90 - d, convencional: 80 - d, sinPavimentar: 30 }; };
