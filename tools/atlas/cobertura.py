@@ -47,7 +47,7 @@ def euskadi():
 
 @fuente
 def andalucia():
-    p = js('https://www.juntadeandalucia.es/datosabiertos/portal/api/3/action/package_show?id=openrta')['result']; u = next(r['url'] for r in p['resources'] if r['format'] == 'CSV'); t = get(u, 400).lstrip('\ufeff'); d = ';' if t[:3000].count(';') > t[:3000].count(',') else ','
+    p = js('https://www.juntadeandalucia.es/datosabiertos/portal/api/3/action/package_show?id=openrta')['result']; u = next(r['url'] for r in p['resources'] if r['format'] == 'CSV'); t = get(u, 400).lstrip('\ufeff'); d = max(';,|', key=t[:3000].count)
     k = lambda r, *n: next((v.strip() for c, v in r.items() if c and isinstance(v, str) and v and any(x in c.lower() for x in n)), ''); l = []
     for i, r in enumerate(csv.DictReader(io.StringIO(t), delimiter=d)):
         if not i: print('  columnas', {a: str(b)[:40] for a, b in r.items()}, file=sys.stderr)
