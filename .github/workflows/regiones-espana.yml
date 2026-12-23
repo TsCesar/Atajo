@@ -14,7 +14,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: regiones-espana
+concurrency:
+  group: regiones-espana
+  cancel-in-progress: true
 env:
   UA: 'Atajo-regiones/2.0 (+https://github.com/TsCesar/Atajo)'
   GH_TOKEN: ${{ github.token }}
@@ -45,7 +47,7 @@ jobs:
     timeout-minutes: 180
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 2
       matrix:
         comunidad: ${{ fromJson(needs.preparar.outputs.matriz) }}
     steps:
@@ -64,11 +66,16 @@ jobs:
         run: |
           set -euo pipefail
           extract=$(python3 -c "import json,os;c=[c for c in json.load(open('out/espana.json'))['comunidades'] if c['id']==os.environ['COM']][0];print(c['extracto'])")
-          curl -fsSL --retry 3 -A "$UA" -o com.osm.pbf "https://download.geofabrik.de/${extract}-latest.osm.pbf"
-          ls -la com.osm.pbf
           mkdir -p pkg subir manifiestos
+          # Lo publicado hace menos de 3 días no se vuelve a generar (para repetir solo lo que falló)
+          assets=$(gh release view regiones --json assets --jq '.assets[] | "\(.name) \(.updatedAt)"' 2>/dev/null || true)
+          fresh() { local ts; ts=$(echo "$assets" | awk -v n="$1" '$1==n {print $2}'); [ -n "$ts" ] && [ $(( $(date +%s) - $(date -d "$ts" +%s) )) -lt 259200 ]; }
           for prov in $(python3 -c "import json,os;c=[c for c in json.load(open('out/espana.json'))['comunidades'] if c['id']==os.environ['COM']][0];print(' '.join(p['id']+'|'+p['nombre'].replace(' ','_') for p in c['provincias']))"); do
             pid=${prov%%|*}; pname=${prov#*|}; pname=${pname//_/ }
+            if fresh "$pid-region.json" && fresh "$pid-routing.bin.gz"; then
+              gh release download regiones -p "$pid-region.json" -O "manifiestos/$pid.json" --clobber && { echo "$pid: ya publicada"; continue; }
+            fi
+            [ -f com.osm.pbf ] || curl -fsSL --retry 6 --retry-delay 30 --retry-all-errors -A "$UA" -o com.osm.pbf "https://download.geofabrik.de/${extract}-latest.osm.pbf"
             # Margen de unos 3 km: las vías de la frontera quedan en las dos provincias y se pueden unir
             python3 -c "import json,shapely;from shapely.geometry import shape,mapping;g=shape(json.load(open('out/poligonos/$pid.json'))['features'][0]['geometry']).buffer(0.03);json.dump({'type':'FeatureCollection','features':[{'type':'Feature','properties':{},'geometry':mapping(g)}]},open('$pid.geojson','w'))"
             osmium extract -s smart -p "$pid.geojson" com.osm.pbf -o "$pid.osm.pbf" --overwrite
@@ -77,8 +84,7 @@ jobs:
             cp "pkg/$pid/region.json" "manifiestos/$pid.json"
             rm -f "$pid.osm.pbf"
           done
-          gh release upload regiones subir/* --clobber
-          du -sh subir
+          if compgen -G "subir/*" >/dev/null; then gh release upload regiones subir/* --clobber; du -sh subir; fi
       - uses: actions/upload-artifact@v4
         with:
           name: manifiestos-${{ matrix.comunidad }}
@@ -107,8 +113,8 @@ jobs:
           set -euo pipefail
           sudo mkdir -p /mnt/w && sudo chown "$USER" /mnt/w
           cd /mnt/w
-          curl -fsSL --retry 3 -A "$UA" -o spain.osm.pbf https://download.geofabrik.de/europe/spain-latest.osm.pbf
-          curl -fsSL --retry 3 -A "$UA" -o canarias.osm.pbf https://download.geofabrik.de/africa/canary-islands-latest.osm.pbf
+          curl -fsSL --retry 6 --retry-delay 30 --retry-all-errors -A "$UA" -o spain.osm.pbf https://download.geofabrik.de/europe/spain-latest.osm.pbf
+          curl -fsSL --retry 6 --retry-delay 30 --retry-all-errors -A "$UA" -o canarias.osm.pbf https://download.geofabrik.de/africa/canary-islands-latest.osm.pbf
           osmium merge spain.osm.pbf canarias.osm.pbf -o es.osm.pbf --overwrite
           rm spain.osm.pbf canarias.osm.pbf
           osmium fileinfo -e es.osm.pbf | grep -E "Number of|Timestamp" | head -8
