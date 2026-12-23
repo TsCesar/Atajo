@@ -5,8 +5,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 ## [2.0.0-RC2] — 23/12/2026 (candidata, rama `develop/v2.0-rc2`, sin publicar)
 
 Candidata: compilada y probada en navegador y Android simulado, con un banco de búsquedas reales en
-servicios reales; **pendiente de pruebas en dispositivos físicos** (protocolo S.1-S.14). `versionCode`
-20002, firmada con la clave de la 1.0. APK de evaluación aparte (`app.atajo.eval`).
+servicios reales y los datos de España generados y publicados; **pendiente de pruebas en dispositivos
+físicos** (protocolo S.1-S.16). `versionCode` 20002, firmada con la clave de la 1.0. APK de evaluación
+aparte (`app.atajo.eval`).
+
+### Datos publicados
+
+- **España sin conexión** (23/12/2026, Release preliminar «regiones»): 19 mapas de comunidad (1,51 GB),
+  rutas y búsqueda de las 52 provincias (1,0 GB) y la red principal (39,5 MB); 2,54 GB en total. Una
+  comunidad ocupa de 41 a 408 MB (Castilla y León, 377 MB).
+- **Índice abierto de lugares** (rama `datos-lugares`): 2.673.415 lugares de España de Overture
+  2026-12-16.0 en 3.329 celdas.
 
 ### Añadido
 
@@ -31,7 +40,7 @@ servicios reales; **pendiente de pruebas en dispositivos físicos** (protocolo S
 - **Rutas sin conexión entre provincias** por la red principal (coche y moto); la provincia se elige por
   su contorno real; si falta una región se dice cuál.
 - **Asistente de voz en ruta** con un toque: buscar, añadir parada, aparcamiento, cuánto falta, qué
-  visitar, repetir la instrucción y cancelar la ruta.
+  visitar, repetir la instrucción y terminar la ruta (con confirmación).
 - **Explore**: secciones Imprescindibles, Planes gratuitos (solo si consta), En familia y Joyas ocultas;
   itinerarios con ritmo y pausa para comer.
 - **Navigation API**: `avoid=tolls,motorways,ferries,unpaved`; los nombres se resuelven con Universal
@@ -56,6 +65,22 @@ servicios reales; **pendiente de pruebas en dispositivos físicos** (protocolo S
 - Menú inferior izquierdo en tablets horizontales: botones fuera de la vista y gesto lateral en
   conflicto; ahora se reparten en varias líneas.
 - Rutas sin conexión elegían la provincia equivocada cerca de los límites (recuadros solapados).
+- Lo encontrado con el banco de búsquedas reales: «kart» coincidía con «art»; «Karter» pasaba por
+  karting; duplicados de una misma dirección a 256 m; con nombres iguales ganaba lo cercano aunque se
+  buscara lo conocido (la Alhambra, Albarracín, la Torre de Hércules): ahora desempata la importancia de
+  Nominatim y un nombre suelto se busca también en toda España. Con un sitio nombrado («… de León»),
+  CartoCiudad se consulta con el nombre completo: así sale «Karting Gp León (villaturiel)», el registro
+  del IGN junto a Valdesogo de Arriba. Banco final: 92,7 % a la primera (RC1 74,5 %), sin falsos exactos.
+- Palabras como «constructor» o «toString» rompían el buscador (un diccionario devolvía funciones
+  heredadas de JavaScript): celdas enteras del índice abierto de Barcelona se quedaban sin resultados, y
+  `avoid=constructor` se aceptaba en la Navigation API.
+- «Cancela la ruta» por voz terminaba la ruta sin confirmar: ahora pregunta y solo termina con un «sí».
+- «Qué ver cerca» enseñaba dos veces «En familia»; los textos de lista vacía quedaban pegados al borde;
+  los tamaños se partían en dos líneas («40» y «MB»).
+- pmtiles y fflate iban dentro del APK sin su aviso de licencia; Overture no figuraba en «De dónde salen
+  los datos».
+- Una comunidad con provincias sin publicar se presentaba como completa: el catálogo dice lo que falta y
+  la app lo avisa antes de descargar.
 
 ## [2.0.0-RC1] — 22/12/2026 (candidata, rama `develop/v2.0`, sin publicar)
 

@@ -12,7 +12,8 @@ import { set, settings } from '../state/settings.ts';
 import { Btn, Icon, Row, Toggle } from './kit.tsx';
 import { Page } from './panels.tsx';
 
-const mb = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1).replace('.', ',')} GB` : b >= 1e6 ? `${Math.round(b / 1e6)} MB` : `${Math.max(1, Math.round(b / 1e3))} kB`);
+/** Tamaño legible; el número y la unidad no se separan al partir la línea. */
+const mb = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1).replace('.', ',')}\u00a0GB` : b >= 1e6 ? `${Math.round(b / 1e6)}\u00a0MB` : `${Math.max(1, Math.round(b / 1e3))}\u00a0kB`);
 const speedOf = (b: number) => (b >= 1e6 ? `${(b / 1e6).toFixed(1).replace('.', ',')} MB/s` : `${Math.round(b / 1e3)} kB/s`);
 const etaOf = (s: number) => (s < 0 ? '' : s < 60 ? 'menos de un minuto' : s < 3600 ? `unos ${Math.round(s / 60)} min` : `unas ${Math.round(s / 360) / 10} h`.replace('.', ','));
 const STATE: Record<string, string> = {

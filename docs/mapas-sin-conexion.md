@@ -13,13 +13,66 @@ La app los descarga en **una sola operación**: una barra, el tamaño total, la 
 restante, pausa, reanudación y cancelación de todo a la vez; se comprueba antes el espacio libre y no se
 repite lo que ya está instalado y al día (los grupos comparten la red principal).
 
+## Lo publicado el 23/12/2026
+
+Datos de OpenStreetMap de los extractos de Geofabrik del 21-23/12/2026 (la fecha exacta de cada paquete
+está en el catálogo). Tamaños de descarga medidos en la Release:
+
+| | Ficheros | Tamaño |
+| --- | ---: | ---: |
+| Mapas de las 19 comunidades y ciudades autónomas (PMTiles) | 19 | 1,51 GB |
+| Rutas de las 52 provincias (`routing.bin.gz`) | 52 | 0,94 GB |
+| Búsqueda de las 52 provincias (`search.json.gz`) | 52 | 54 MB |
+| Red principal de España (rutas y búsqueda) | 2 | 39,5 MB |
+| **Total de la Release** (con manifiestos y catálogo) | 179 | **2,54 GB** |
+
+**Dos ejecuciones.** En la primera, la descarga de los extractos de Cataluña y Madrid falló con «Failed
+to connect» (código 7) mientras el mismo flujo bajaba España entera para el mapa; el resto se publicó.
+Se corrigió el flujo (las rutas esperan al mapa, más reintentos, y lo publicado hace menos de 3 días no
+se rehace) y una segunda ejecución completó las cinco provincias en 10 minutos sin volver a bajar
+España. Desde entonces, si falta algo, el catálogo lo dice (`missing` en el grupo) y la app lo avisa
+antes de descargar.
+
+Descarga de cada comunidad en una sola operación (mapa, sus provincias y la red principal), según el
+catálogo publicado:
+
+| Comunidad | Provincias | Mapa | Rutas y búsqueda | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Andalucía | 8 | 173 MB | 123 MB | 336 MB |
+| Aragón | 3 | 113 MB | 60 MB | 213 MB |
+| Asturias | 1 | 46 MB | 23 MB | 108 MB |
+| Illes Balears | 1 | 33 MB | 18 MB | 90 MB |
+| Canarias | 2 | 45 MB | 28 MB | 113 MB |
+| Cantabria | 1 | 35 MB | 17 MB | 91 MB |
+| Castilla y León | 9 | 209 MB | 128 MB | 377 MB |
+| Castilla-La Mancha | 5 | 126 MB | 77 MB | 242 MB |
+| Cataluña | 4 | 191 MB | 177 MB | 408 MB |
+| Comunitat Valenciana | 3 | 110 MB | 86 MB | 235 MB |
+| Extremadura | 2 | 48 MB | 29 MB | 116 MB |
+| Galicia | 4 | 133 MB | 83 MB | 255 MB |
+| Comunidad de Madrid | 1 | 63 MB | 43 MB | 146 MB |
+| Región de Murcia | 1 | 38 MB | 27 MB | 105 MB |
+| Navarra | 1 | 48 MB | 27 MB | 115 MB |
+| País Vasco | 3 | 71 MB | 41 MB | 152 MB |
+| La Rioja | 1 | 23 MB | 8 MB | 70 MB |
+| Ceuta / Melilla | 1 | 1 MB | 0,3-0,4 MB | 41 MB |
+| **España entera** | 52 | 1.506 MB | 998 MB | **2.543 MB** |
+
+El total de cada comunidad incluye los 39,5 MB de la red principal (se descarga una vez aunque se
+instalen varias). Provincias más grandes: Barcelona (59,6 MB de rutas), Lleida (52,8 MB) y Madrid
+(39,3 MB). Ejemplo de contenido, León: 173.593 nodos, 470.901 tramos, 5.298 giros prohibidos, 20.376
+calles, 12.030 portales y 5.340 lugares; 13 restricciones no aplicables a rutas y 7 mal formadas quedan
+contadas en su `region.json` y no se aplican.
+
+Tiempo de generación en GitHub Actions: unos 31 minutos el mapa de toda España con Planetiler y entre 1
+y 10 minutos cada comunidad para rutas y búsqueda.
+
 ## Dónde se publican
 
 `.github/workflows/regiones-espana.yml` (GitHub Actions) los genera a partir de los extractos del día y
 los sube a la Release **preliminar** «regiones» del repositorio con `catalogo.json`. No es una versión
 de la app ni toca `main`. Se ejecuta al cambiar el flujo o sus scripts; lo publicado hace menos de tres
-días se reutiliza (sirve para repetir solo lo que falló). Descargas de Geofabrik: de dos en dos, con
-identificación y reintentos, una vez por ejecución.
+días se reutiliza (sirve para repetir solo lo que falló). Descargas de Geofabrik: primero el extracto de España para el mapa y después, de dos en dos, los de cada comunidad para las rutas; con identificación y reintentos, y una vez por ejecución.
 
 El catálogo (`catalogo.json`) lista cada paquete con el SHA-256 y el tamaño de cada fichero y su
 `region.json` (fecha de los datos de OpenStreetMap, recuentos y licencia) y los grupos.
@@ -60,8 +113,10 @@ necesitan la red principal de Portugal: hoy la app avisa de que falta y, con con
 
 ## Limitaciones conocidas
 
-- Tamaños reales: se anotan en el catálogo al publicarse; un grafo de provincia grande puede ocupar
-  varias decenas de MB en memoria del WebView (pendiente de medir en teléfonos de gama baja).
+- Memoria: un grafo de provincia grande (Castilla y León tiene provincias de hasta 29,5 MB comprimidos)
+  puede ocupar varias decenas de MB en memoria del WebView; pendiente de medir en teléfonos de gama baja
+  (protocolo S.15).
+- Nada de esto se ha probado todavía en carretera con un teléfono (protocolo S.7, S.9 y S.16).
 - Actualización: se rehace todo el paquete (no hay actualizaciones incrementales todavía).
 - La Release de GitHub sirve para evaluación; para miles de usuarios conviene almacenamiento con CDN
   (docs/costes.md).

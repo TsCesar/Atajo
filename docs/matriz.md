@@ -8,22 +8,22 @@ no cuentan como hechos sin pruebas. Pruebas: `u` unitarias, `e2e` navegador, `na
 
 | Fase y requisito | Qué se ha hecho | Pruebas | Estado |
 | --- | --- | --- | --- |
-| 0 · Auditoría, rama RC2, referencia | docs/auditoria-rc2.md; rama `develop/v2.0-rc2`; referencia de rendimiento RC1 medida de nuevo | u 113/113 al empezar | Implementado |
-| 1 · Karting GP de León: causa e identidad | No está en OSM (comprobado con Overpass); en Overture como «Indoor Kart Leon» (Villaturiel) | banco (caso obligatorio), u con datos reales de Overture | Validado (datos); identidad sobre el terreno: Pendiente de pruebas físicas |
-| 1 · Motor multiproveedor y sin dependencia de un geocodificador | `web/src/search/` con Photon, Nominatim, CartoCiudad, índice abierto, Overpass y offline | u (10), banco | Validado |
+| 0 · Auditoría, rama RC2, referencia | docs/auditoria-rc2.md; rama `develop/v2.0-rc2`; referencia de rendimiento RC1 medida de nuevo | u 113/113 al empezar | Validado |
+| 1 · Karting GP de León: causa e identidad | No está en OSM (comprobado con Overpass); CartoCiudad (IGN) lo tiene como «Karting Gp León (villaturiel)» a 0,4 km de Valdesogo de Arriba (primer resultado) y Overture como «Indoor Kart Leon» (Villaturiel) | banco (caso obligatorio, seis pasadas), u con datos reales de Overture y CartoCiudad | Validado (datos); identidad sobre el terreno: Pendiente de pruebas físicas |
+| 1 · Motor multiproveedor y sin dependencia de un geocodificador | `web/src/search/` con Photon, Nominatim, CartoCiudad, índice abierto, Overpass y offline; con Photon sin responder sigue encontrando (Nominatim, índice abierto) | u, banco (seis pasadas) | Validado |
 | 1 · Normalización, erratas, abreviaturas, alias, siglas, plurales | `search/text.ts` | u, banco (erratas y abreviaturas) | Validado |
 | 1 · Intención: categorías, marcas, cocina, abierto, cerca de mí, de camino, cerca de un sitio, CP, coordenadas, voz | `search/intent.ts`, `ui/search.tsx` | u | Implementado |
-| 1 · Resultados progresivos, cancelables, sin duplicados, calidad visible | `search/engine.ts` | u | Implementado |
+| 1 · Resultados progresivos, cancelables, sin duplicados, calidad visible | `search/engine.ts`; nombres iguales desempatados por importancia (Nominatim) y búsqueda en toda España para nombres sueltos | u, banco (0 falsos exactos en la 4.ª pasada) | Validado |
 | 1 · Proveedores comerciales (Google, TomTom, Foursquare, Geoapify, Pelias) | Analizados con precios verificados (docs/costes.md); no activados | — | Bloqueado por dependencias externas (autorización y contrato) |
 | 1 · Wikidata, datos municipales, portales de turismo | No integrados en la búsqueda | — | Pendiente |
-| 1 · Todo el municipio, otro municipio, zona visible, en ruta, destino, cerca | `state/app.ts`, `search/area.ts`, `ui/place.tsx` | e2e categorías; banco (municipio de León) | Implementado |
+| 1 · Todo el municipio, otro municipio, zona visible, en ruta, destino, cerca | `state/app.ts`, `search/area.ts`, `ui/place.tsx` | e2e categorías; banco (León: farmacias 52 → 57, restaurantes 80 → 166) | Validado (farmacias y restaurantes); gasolineras: Bloqueado por dependencias externas (Overpass y el Ministerio no respondieron desde el banco) |
 | 1 · Sin límites arbitrarios; cobertura parcial avisada | Lista paginada, todos los del municipio, avisos | e2e | Implementado |
 | 1 · Elegir un punto en el mapa / avisar a OSM | Ayuda cuando no hay resultados | e2e búsqueda | Implementado |
 | 1 · Filtros (abierto, precio, distancia, desvío, conector, potencia…) | De la RC1, aplicados a los nuevos ámbitos | u, e2e | Implementado |
 | 1 · Banco de búsquedas reales, RC1 frente a RC2 | `tools/search-bench`, flujo de Actions | banco | Validado |
-| 2 · Castilla y León y España en una operación | Catálogo con grupos; una barra, pausa, reanudación, cancelación, espacio | e2e «comunidad entera…» | Implementado; datos: ver docs/mapas-sin-conexion.md |
-| 2 · Mapas propios de España (PMTiles) | Planetiler por comunidad en Actions; lector PMTiles con prioridad | u (PMTiles), datos | Implementado (generación en curso o publicada según el flujo) |
-| 2 · Rutas y búsqueda por provincia, datos actuales | `build_region.py` por provincia en Actions | datos | Implementado |
+| 2 · Castilla y León y España en una operación | Catálogo con grupos (Castilla y León 377 MB, España 2,54 GB); una barra, pausa, reanudación, cancelación, espacio; aviso si falta algo | e2e «comunidad entera…» y «comunidad con provincias sin publicar»; datos | Validado (datos y simulación); Pendiente de pruebas físicas |
+| 2 · Mapas propios de España (PMTiles) | 19 mapas de comunidad publicados el 23/12/2026 (1,51 GB, Planetiler 0.11.2); lector PMTiles con prioridad | u (PMTiles), datos | Validado (datos); Pendiente de pruebas físicas |
+| 2 · Rutas y búsqueda por provincia, datos actuales | Las 52 provincias publicadas (1,0 GB), datos OSM del 21-23/12/2026 | datos | Validado (datos); Pendiente de pruebas físicas |
 | 2 · Rutas entre regiones (León–Madrid…) | Red principal y etapas unidas | u (unión de etapas) | Implementado; Pendiente de pruebas físicas |
 | 2 · Madrid–Lisboa y otros países | Avisa de que falta la región | — | Pendiente |
 | 2 · Actualizaciones incrementales | Se rehace el paquete | — | Pendiente |
@@ -35,20 +35,22 @@ no cuentan como hechos sin pruebas. Pruebas: `u` unitarias, `e2e` navegador, `na
 | 3 · Sin WebGL 2 | Estudiado: MapLibre 6 lo necesita; aviso en diagnóstico | — | Pendiente |
 | 3 · Rediseño visual completo de todas las pantallas | Ajustes puntuales (ámbitos, botón de Qué ver cerca, ayuda de búsqueda) | e2e | En desarrollo |
 | 4 · «Qué ver cerca» unificado y botón ancho | Mismo módulo desde todos los accesos | e2e Explore | Implementado |
-| 4 · Secciones (Imprescindibles, Gratis, En familia, Joyas) | `api/explore.ts` | u | Implementado |
+| 4 · Secciones (Imprescindibles, Gratis, En familia, Joyas) | `api/explore.ts`; sin chip duplicado de «En familia» | u, e2e | Implementado |
 | 4 · Más fuentes turísticas (Wikidata, portales oficiales) | Wikipedia y OSM (RC1) | — | Pendiente |
 | 4 · Trip Planner: ritmo, comida, horarios desconocidos avisados | `api/explore.ts`, `ui/sights.tsx` | u | Implementado |
 | 4 · Trip Planner: viajeros, alojamiento, compartir | — | — | Pendiente |
 | 5 · Tráfico con fuente y antigüedad | De la RC1 (DGT, SCT, hora de lectura, fecha de radares) | u, e2e | Implementado |
 | 5 · Smart Stops: presupuesto, tiempo, comida | — | — | Pendiente |
 | 5 · Smart ETA con estadísticas y borrado | De la RC1 | u, e2e | Implementado |
-| 6 · Asistente de voz en ruta | `nav/voicecmd.ts`, `state/voicecmd.ts` | u (órdenes del encargo) | Implementado; Pendiente de pruebas físicas |
+| 6 · Asistente de voz en ruta | `nav/voicecmd.ts`, `state/voicecmd.ts`; terminar la ruta pide un «sí» | u (órdenes del encargo y confirmación), e2e «pedir por voz» | Implementado; Pendiente de pruebas físicas |
 | 6 · Navigation API con nombres, perfil y preferencias | `api/links.ts`, `main.tsx` | u | Implementado |
 | 6 · Android Auto | Estudiado | — | Bloqueado por dependencias externas |
 | 6 · Eléctrico, autocaravana, camión | No activados | — | Bloqueado por dependencias externas (datos de restricciones) |
 | 7 · iOS y CarPlay | Estudio | — | Bloqueado por dependencias externas |
+| 8 · Licencias de lo que va en el APK | pmtiles y fflate añadidos a licencias.txt; Overture y OSM en «De dónde salen los datos» | revisión | Implementado |
+| 8 · Seguridad: claves heredadas de JavaScript | `util/own.ts` en buscador, enlaces, DGT y CartoCiudad | u | Implementado |
 | 8 · APK RC2 oficial y de evaluación, documentación, dossier | Ver entrega | u, e2e, nat, upg | Implementado |
-| 8 · Validación física | Protocolo S.1-S.14 | — | Pendiente de pruebas físicas |
+| 8 · Validación física | Protocolo S.1-S.16 | — | Pendiente de pruebas físicas |
 
 ---
 

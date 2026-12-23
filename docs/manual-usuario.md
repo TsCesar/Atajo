@@ -90,4 +90,4 @@ Navegando, toca la barra de abajo y **Pedir por voz**: «busca una gasolinera»,
 
 ## Abrir Atajo desde otras apps
 
-Los enlaces `atajo://navigate?lat=…&lng=…` y similares abren Atajo directamente ([`api-navegacion.md`](api-navegacion.md)). Con `avoid=tolls,highways,ferries` se piden rutas sin peajes, autopistas o barcos. Si el destino de un enlace solo coincide en parte, Atajo abre la búsqueda en lugar de navegar a un sitio equivocado. Si ya estás navegando, Atajo pregunta antes de cambiar nada.
+Los enlaces `atajo://navigate?lat=…&lng=…` y similares abren Atajo directamente ([`api-navegacion.md`](api-navegacion.md)). Con `avoid=tolls,motorways,ferries,unpaved` se piden rutas sin peajes, autopistas, ferris o caminos sin asfaltar. Si el destino de un enlace solo coincide en parte, Atajo abre la búsqueda en lugar de navegar a un sitio equivocado. Si ya estás navegando, Atajo pregunta antes de cambiar nada.

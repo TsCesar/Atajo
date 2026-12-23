@@ -14,9 +14,15 @@ Revisión de lo nuevo:
   SHA-256 y tamaño de cada fichero de región antes de instalarlo, en la parte nativa). Un fichero dañado
   o malicioso no ejecuta código: solo puede dar resultados que se ignoran.
 - **Enlaces de otras apps**: `avoid` solo admite valores conocidos; una coincidencia parcial no inicia la
-  navegación sin que la persona elija.
+  navegación sin que la persona elija. Corregido en la RC2: `avoid=constructor` (o `toString`,
+  `__proto__`) se aceptaba porque los diccionarios se consultaban con `DICC[x]`, que devuelve propiedades
+  heredadas de `Object`. Ahora todos los diccionarios que reciben texto de fuera (enlaces, lo que se
+  escribe, datos de la DGT, CartoCiudad y el índice abierto) se consultan solo por claves propias
+  (`web/src/util/own.ts`), con pruebas. El mismo fallo dejaba sin resultados celdas enteras del índice
+  abierto cuando un lugar tenía «constructor» en el nombre.
 - **Voz**: solo se escucha tras un toque; el texto dictado no se guarda ni se envía a ningún servidor de
-  Atajo (lo procesa el reconocimiento del sistema). «Cancela la ruta» actúa sobre la ruta y se anuncia.
+  Atajo (lo procesa el reconocimiento del sistema). «Cancela la ruta» pregunta y solo termina con un «sí»
+  dicho en los 20 s siguientes; cualquier otra respuesta, o el dictado de otra pantalla, no cuenta.
 - **Privacidad de la búsqueda**: las consultas van a los mismos servicios públicos que en la RC1 más
   raw.githubusercontent.com (celdas del índice: se pide la zona, no lo escrito). Overpass recibe una
   palabra y una posición aproximada solo en la búsqueda a fondo.

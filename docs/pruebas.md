@@ -1,5 +1,68 @@
 # Pruebas de Atajo 2.0
 
+## 2.0.0-RC2 (23/12/2026)
+
+Resultados de la **2.0.0-RC2** (`versionCode` 20002) en la rama `develop/v2.0-rc2`, ejecutados el
+23/12/2026 con Node.js 22 y Chromium sobre la compilación final (la misma que va en los APK). Aquí solo
+figura lo que se ha ejecutado de verdad. **Simuladas y reales van por separado**: las de navegador y
+Android simulado usan datos e imitaciones locales; el banco de búsquedas y la generación de regiones
+usan servicios y datos reales; **ninguna se ha hecho en un teléfono físico ni en carretera**.
+
+| Conjunto | Qué ejecuta | Resultado | Tipo |
+| --- | --- | --- | --- |
+| Tipos | `npx tsc --noEmit` | sin errores | — |
+| Unitarias web | `npm test` (`node:test`) | 140 de 140 | simulada |
+| Servidor de avisos | `node --test` en `server/` (sin cambios en la RC2) | 9 de 9 | simulada |
+| Navegador | `node test/e2e/flows.mjs` | 49 de 49 | simulada |
+| Android simulado | `node test/e2e/native.mjs 24,35` (el código Java no cambia desde la RC1, que pasó en 8 niveles de API) | 29 ejecuciones de 17 pruebas (12 en API 24 y 17 en API 35): todas superadas | simulada |
+| Actualización 1.0 → RC2 | `upgrade.mjs` con la 1.0 compilada | 4 de 4 | simulada |
+| Actualización RC1 → RC2 | `upgrade-rc1.mjs` (nuevo) con los recursos web del APK de la RC1: casa, favorito, reciente, ajustes (también el perfil «Rendimiento», que ahora se llama «Máxima fluidez») y región descargada | 3 de 3 | simulada |
+| Banco de búsquedas | 55 búsquedas y 3 categorías con servicios reales desde GitHub Actions, RC1 frente a RC2, cinco pasadas | RC2 92,7 % a la primera (RC1 74,5 %), 96,4 % entre los cinco primeros, 0 falsos exactos (6.ª pasada) ([`busqueda.md`](busqueda.md)) | **real** |
+| Regiones de España | Generación real en GitHub Actions y comprobación del catálogo publicado | 19 mapas, 52 provincias y red principal; 2,54 GB; SHA-256 de cada fichero en el catálogo ([`mapas-sin-conexion.md`](mapas-sin-conexion.md)) | **real** |
+| Rendimiento | `measure.mjs` y `idle.mjs`, RC1 y RC2 en la misma sesión | sin diferencias que se puedan afirmar ([`rendimiento.md`](rendimiento.md)) | simulada |
+| APK | `apkcheck.py`, `aapt2 dump badging`, certificados v2 con androguard | correctos (abajo) | — |
+| Teléfonos, tablets y carretera | [`protocolo-dispositivos.md`](protocolo-dispositivos.md), S.1-S.16 | **sin ejecutar** | física |
+
+### Pruebas nuevas de la RC2
+
+| Área | Unitarias | Navegador |
+| --- | --- | --- |
+| Universal Search | `search.test.ts`: Karting GP de León con datos reales de Overture y con el registro de CartoCiudad, «casa de campo», Photon caído → Nominatim, Albarracín, Alhambra y Mezquita (importancia), «Calle Ancha 1», Guggenheim Bilbao, palabras como «constructor» | búsqueda progresiva, coincidencias en parte, ayuda cuando no hay nada |
+| Ámbitos de búsqueda | — | categorías con ámbitos, otro municipio, «Mostrar más» |
+| España sin conexión | `pmtiles.test.ts` (lectura por rangos de un PMTiles real pequeño), unión de etapas entre provincias | «comunidad entera en una sola descarga», «comunidad con provincias sin publicar» |
+| Perfiles gráficos | tope de píxeles en tablets | menú en tablet horizontal |
+| Explore | secciones, ritmo, comida | qué ver cerca e itinerario |
+| Voz | `voicecmd.test.ts` (órdenes del encargo, «sí» para terminar) | «pedir por voz en ruta» |
+| Navigation API | `avoid` (valores válidos y rechazados, también «constructor») | — |
+
+### Errores que encontraron las pruebas y el banco en la RC2
+
+- **Banco real**: «kart» casaba con «art» y «Karter»; duplicados de una misma dirección; con nombres
+  iguales ganaba lo cercano (Alhambra, Albarracín, Torre de Hércules); «constructor» en el nombre de un
+  lugar dejaba sin resultados una celda entera del índice abierto (Barcelona). Todo corregido y con
+  prueba de regresión.
+- **Generación real**: dos descargas de Geofabrik fallaron (Cataluña y Madrid); se corrigió el flujo y
+  se completaron.
+- **Capturas del dossier**: «En familia» aparecía dos veces; los textos de lista vacía no tenían margen;
+  los tamaños se partían en dos líneas. Corregido.
+- **Revisión**: «cancela la ruta» por voz terminaba sin confirmar; pmtiles y fflate iban sin aviso de
+  licencia. Corregido.
+
+### APK de la RC2
+
+| APK | Paquete | Versión | Firma v2 (SHA-256 del certificado) | SHA-256 del fichero |
+| --- | --- | --- | --- | --- |
+| `Atajo-2.0.0-RC2.apk` | `app.atajo` | 2.0.0-RC2 (20002), mínimo Android 7.0 (API 24), objetivo 35 | `A5:8A:82:45:59:90:A3:4A:BC:B6:4E:DA:52:E6:DD:F1:28:98:E6:D5:3B:B3:4B:18:0D:54:CB:E1:E0:E2:0F:3B`, la de la 1.0, 2.0.0 y RC1 | `bd8ea83ffbf7239de3b85ea515fad1b817cec9a80b1073a001a35e5a912245be` (1.388.893 bytes) |
+| `Atajo-2.0.0-RC2-eval.apk` | `app.atajo.eval` («Atajo Eval») | 2.0.0-RC2 (20002) | `2A:DA:EE:6D:07:18:0D:22:E1:48:AC:0F:AF:A4:CD:36:A9:B8:DC:79:0E:82:9F:F2:F4:59:8D:C4:46:F3:A1:53`, clave de evaluación | `a6c5a0c640b5bb6e8fecf7c4455465e93444397cf08be186cfcd336fd7cca1fc` (1.389.479 bytes) |
+
+Mismos permisos y servicios que la RC1 (el código nativo no cambia). `versionCode` 20002 > 20001:
+Android acepta la RC2 como actualización de la RC1, la 2.0.0 y la 1.0. El de evaluación se instala
+aparte, no hereda datos y **no es una actualización oficial**.
+
+---
+
+# Pruebas de Atajo 2.0.0-RC1 (histórico)
+
 Resultados de la **2.0.0-RC1** (`versionCode` 20001) en la rama `develop/v2.0`, ejecutados el 22 y 23 de diciembre de 2026 con Node.js 22 y Chromium sobre la compilación final. Aquí solo figura lo que se ha ejecutado de verdad; lo que falta está al final.
 
 ## Resumen

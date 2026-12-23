@@ -118,7 +118,7 @@ Prepara: `Atajo-2.0.0-eval.apk` (se instala aparte) o `Atajo-2.0.0.apk` sobre la
 
 Por cada ✗: teléfono, Android, perfil gráfico, qué se hizo, qué pasó, captura o vídeo y hora (para cruzarla con el registro). Para fallos de posición, una captura de pantalla del aviso de ubicación ayuda mucho.
 
-## RC2: casos nuevos (S.1-S.14)
+## RC2: casos nuevos (S.1-S.16)
 
 Antes de empezar: Atajo 2.0.0-RC2 instalado como actualización de la RC1 (debe conservar favoritos,
 historial, ajustes y regiones), conexión wifi y datos, y la ubicación activada. Anotar en cada caso:
@@ -126,7 +126,7 @@ dispositivo, versión de Android, resultado (bien / mal / a medias) y, si falla,
 
 | Caso | Pasos | Resultado esperado |
 | --- | --- | --- |
-| S.1 Karting GP de León | En León, buscar «Karting GP de León», luego «Karting León» y «Karting Leom» | Aparece un karting de las afueras (Villaturiel/Valdesogo de Arriba) marcado como «índice abierto» con su fiabilidad; la ciudad de León no sale como si fuera el karting. Comprobar en el sitio que la posición es la del circuito y anotar la distancia si no lo es |
+| S.1 Karting GP de León | En León, buscar «Karting GP de León», luego «Karting León» y «Karting Leom»; ir al primer resultado | Primero «Karting Gp León (villaturiel)» (CartoCiudad) y, después, «Indoor Kart Leon» (índice abierto, fiabilidad 37 %); la ciudad de León no sale como si fuera el karting. En el sitio: anotar si la posición de cada uno es la del circuito (y la distancia si no) y si «Indoor Kart Leon» es el mismo negocio |
 | S.2 Negocios pequeños | Buscar tres comercios del barrio que conozcas (nombre exacto, incompleto y con una errata) | Salen; lo que coincide solo en parte va bajo «Coinciden solo en parte» |
 | S.3 Direcciones y portales | «Calle Ancha 1, León», «Avda. Ordoño II 10 León», un código postal | La dirección o el código postal correcto, primero |
 | S.4 Todo el municipio | Gasolineras → «Todo el municipio» en León; luego farmacias y restaurantes | Aparecen todas las del término municipal (contar las del Ministerio en geoportalgasolineras.es para León y comparar); «Mostrar más» enseña el resto |
@@ -138,5 +138,7 @@ dispositivo, versión de Android, resultado (bien / mal / a medias) y, si falla,
 | S.10 Tablet horizontal | Tablet de 8-11" en horizontal: abrir el menú, tocar los botones de la fila (Casa, Trabajo, Conducir sin destino), arrastrar y hacer zoom en la ciudad durante un minuto | Todos los botones visibles sin desplazar de lado; mapa fluido; en Ajustes → Pantalla, el perfil que ha elegido Automático y su motivo |
 | S.11 Qué ver cerca | Entrar desde el menú pequeño y desde Categorías (botón ancho arriba) | Misma pantalla, mismos sitios y misma selección; secciones Imprescindibles, Gratis (solo si consta), En familia |
 | S.12 Itinerario | Crear un itinerario de un día saliendo a las 11:00 con ritmo tranquilo | Pausa para comer hacia las 14:00; los sitios sin horario avisan |
-| S.13 Voz en ruta | En navegación, «Pedir por voz»: «busca una gasolinera», «¿cuánto falta?», «repite la instrucción», «cancela la ruta» | Cada orden hace lo que dice; lo que no entiende lo dice |
+| S.13 Voz en ruta | En navegación, «Pedir por voz»: «busca una gasolinera», «¿cuánto falta?», «repite la instrucción», «cancela la ruta» (contestar primero «no» y luego repetir y contestar «sí») | Cada orden hace lo que dice; lo que no entiende lo dice. «Cancela la ruta» pregunta «¿Terminar la ruta?»: con «no» sigue guiando, con «sí» termina |
 | S.14 Navigation API | Abrir `atajo://navigate?q=Karting%20GP%20de%20Le%C3%B3n&avoid=tolls` desde otra app o un atajo | Busca con Universal Search, evita peajes y pide confirmación si ya hay una ruta |
+| S.15 Memoria con provincias grandes | Teléfono de 3-4 GB: instalar Castilla y León; en modo avión, ruta Burgos → Soria y luego León → Salamanca; abrir Ajustes → Diagnóstico | Calcula sin cerrarse la app; anotar el tiempo de cálculo y si Android cierra la app en segundo plano |
+| S.16 Comunidad incompleta | Mapas sin conexión → Cataluña (mientras el catálogo diga que faltan sus provincias) | Antes de descargar avisa de qué provincias no tienen rutas sin conexión; con la descarga, el mapa se ve en modo avión y no promete rutas nuevas |

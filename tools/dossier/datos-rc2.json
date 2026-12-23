@@ -1,0 +1,810 @@
+{
+ "fecha": "23 de diciembre de 2026",
+ "banco": {
+  "casos": 55,
+  "pasadas": [
+   {
+    "etiqueta": "1.ª pasada, 09:30 UTC",
+    "rc1": {
+     "top1": 67.3,
+     "top5": 69.1
+    },
+    "rc2": {
+     "top1": 69.1,
+     "top5": 70.9,
+     "primero_ms": 490,
+     "falsos": 12
+    },
+    "tipos": [
+     {
+      "nombre": "Negocios (15)",
+      "rc1": 73.3,
+      "rc2": 93.3
+     },
+     {
+      "nombre": "Con erratas (6)",
+      "rc1": 33.3,
+      "rc2": 83.3
+     },
+     {
+      "nombre": "Monumentos (14)",
+      "rc1": 85.7,
+      "rc2": 57.1
+     },
+     {
+      "nombre": "Direcciones (5)",
+      "rc1": 60,
+      "rc2": 60
+     },
+     {
+      "nombre": "Abreviaturas (3)",
+      "rc1": 66.7,
+      "rc2": 66.7
+     },
+     {
+      "nombre": "Códigos postales (3)",
+      "rc1": 100,
+      "rc2": 100
+     },
+     {
+      "nombre": "Pueblos y parajes (8)",
+      "rc1": 50,
+      "rc2": 37.5
+     },
+     {
+      "nombre": "Coordenadas (1)",
+      "rc1": 0,
+      "rc2": 0
+     }
+    ]
+   },
+   {
+    "etiqueta": "2.ª pasada, 09:53 UTC",
+    "rc1": {
+     "top1": 74.5,
+     "top5": 76.4
+    },
+    "rc2": {
+     "top1": 87.3,
+     "top5": 94.5,
+     "primero_ms": 675,
+     "falsos": 2
+    },
+    "tipos": [
+     {
+      "nombre": "Negocios (15)",
+      "rc1": 73.3,
+      "rc2": 86.7
+     },
+     {
+      "nombre": "Con erratas (6)",
+      "rc1": 33.3,
+      "rc2": 100
+     },
+     {
+      "nombre": "Monumentos (14)",
+      "rc1": 85.7,
+      "rc2": 78.6
+     },
+     {
+      "nombre": "Direcciones (5)",
+      "rc1": 80,
+      "rc2": 100
+     },
+     {
+      "nombre": "Abreviaturas (3)",
+      "rc1": 100,
+      "rc2": 100
+     },
+     {
+      "nombre": "Códigos postales (3)",
+      "rc1": 100,
+      "rc2": 100
+     },
+     {
+      "nombre": "Pueblos y parajes (8)",
+      "rc1": 75,
+      "rc2": 75
+     },
+     {
+      "nombre": "Coordenadas (1)",
+      "rc1": 0,
+      "rc2": 100
+     }
+    ]
+   },
+   {
+    "etiqueta": "3.ª pasada, 10:19 UTC",
+    "rc1": {
+     "top1": 70.9,
+     "top5": 72.7
+    },
+    "rc2": {
+     "top1": 90.9,
+     "top5": 94.5,
+     "primero_ms": 530,
+     "falsos": 2
+    },
+    "tipos": [
+     {
+      "nombre": "Negocios (15)",
+      "rc1": 60,
+      "rc2": 86.7
+     },
+     {
+      "nombre": "Con erratas (6)",
+      "rc1": 33.3,
+      "rc2": 100
+     },
+     {
+      "nombre": "Monumentos (14)",
+      "rc1": 85.7,
+      "rc2": 85.7
+     },
+     {
+      "nombre": "Direcciones (5)",
+      "rc1": 80,
+      "rc2": 100
+     },
+     {
+      "nombre": "Abreviaturas (3)",
+      "rc1": 100,
+      "rc2": 100
+     },
+     {
+      "nombre": "Códigos postales (3)",
+      "rc1": 100,
+      "rc2": 100
+     },
+     {
+      "nombre": "Pueblos y parajes (8)",
+      "rc1": 75,
+      "rc2": 87.5
+     },
+     {
+      "nombre": "Coordenadas (1)",
+      "rc1": 0,
+      "rc2": 100
+     }
+    ]
+   },
+   {
+    "etiqueta": "4.ª pasada, 10:39 UTC",
+    "rc1": {
+     "top1": 74.5,
+     "top5": 76.4
+    },
+    "rc2": {
+     "top1": 92.7,
+     "top5": 96.4,
+     "primero_ms": 590,
+     "falsos": 0
+    },
+    "tipos": [
+     {
+      "nombre": "Negocios (15)",
+      "rc1": 73.3,
+      "rc2": 86.7
+     },
+     {
+      "nombre": "Con erratas (6)",
+      "rc1": 33.3,
+      "rc2": 83.3
+     },
+     {
+      "nombre": "Monumentos (14)",
+      "rc1": 85.7,
+      "rc2": 92.9
+     },
+     {
+      "nombre": "Direcciones (5)",
+      "rc1": 80,
+      "rc2": 100
+     },
+     {
+      "nombre": "Abreviaturas (3)",
+      "rc1": 100,
+      "rc2": 100
+     },
+     {
+      "nombre": "Códigos postales (3)",
+      "rc1": 100,
+      "rc2": 100
+     },
+     {
+      "nombre": "Pueblos y parajes (8)",
+      "rc1": 75,
+      "rc2": 100
+     },
+     {
+      "nombre": "Coordenadas (1)",
+      "rc1": 0,
+      "rc2": 100
+     }
+    ]
+   },
+   {
+    "etiqueta": "5.ª pasada, 11:02 UTC",
+    "rc1": {
+     "top1": 74.5,
+     "top5": 76.4
+    },
+    "rc2": {
+     "top1": 92.7,
+     "top5": 96.4,
+     "primero_ms": 535,
+     "falsos": 0
+    },
+    "tipos": [
+     {
+      "nombre": "Negocios (15)",
+      "rc1": 73.3,
+      "rc2": 86.7
+     },
+     {
+      "nombre": "Con erratas (6)",
+      "rc1": 33.3,
+      "rc2": 83.3
+     },
+     {
+      "nombre": "Monumentos (14)",
+      "rc1": 85.7,
+      "rc2": 92.9
+     },
+     {
+      "nombre": "Direcciones (5)",
+      "rc1": 80,
+      "rc2": 100
+     },
+     {
+      "nombre": "Abreviaturas (3)",
+      "rc1": 100,
+      "rc2": 100
+     },
+     {
+      "nombre": "Códigos postales (3)",
+      "rc1": 100,
+      "rc2": 100
+     },
+     {
+      "nombre": "Pueblos y parajes (8)",
+      "rc1": 75,
+      "rc2": 100
+     },
+     {
+      "nombre": "Coordenadas (1)",
+      "rc1": 0,
+      "rc2": 100
+     }
+    ]
+   },
+   {
+    "etiqueta": "6.ª pasada, 11:23 UTC",
+    "rc1": {
+     "top1": 74.5,
+     "top5": 76.4
+    },
+    "rc2": {
+     "top1": 92.7,
+     "top5": 96.4,
+     "primero_ms": 540,
+     "falsos": 0
+    },
+    "tipos": [
+     {
+      "nombre": "Negocios (15)",
+      "rc1": 73.3,
+      "rc2": 86.7
+     },
+     {
+      "nombre": "Con erratas (6)",
+      "rc1": 33.3,
+      "rc2": 83.3
+     },
+     {
+      "nombre": "Monumentos (14)",
+      "rc1": 85.7,
+      "rc2": 92.9
+     },
+     {
+      "nombre": "Direcciones (5)",
+      "rc1": 80,
+      "rc2": 100
+     },
+     {
+      "nombre": "Abreviaturas (3)",
+      "rc1": 100,
+      "rc2": 100
+     },
+     {
+      "nombre": "Códigos postales (3)",
+      "rc1": 100,
+      "rc2": 100
+     },
+     {
+      "nombre": "Pueblos y parajes (8)",
+      "rc1": 75,
+      "rc2": 100
+     },
+     {
+      "nombre": "Coordenadas (1)",
+      "rc1": 0,
+      "rc2": 100
+     }
+    ]
+   }
+  ],
+  "categorias": [
+   {
+    "nombre": "Farmacias (4.ª pasada)",
+    "rc1": 52,
+    "rc2": 57
+   },
+   {
+    "nombre": "Gasolineras (4.ª pasada)",
+    "rc1": 29,
+    "rc2": 18
+   },
+   {
+    "nombre": "Restaurantes (2.ª pasada)",
+    "rc1": 80,
+    "rc2": 166
+   }
+  ],
+  "nota": "Seis pasadas el mismo día, cada una con el código de ese momento: cada corrección sale de la anterior. Desde GitHub, Photon no respondió a tiempo a la mayoría de las consultas; la RC1 depende de él y la RC2 tiene otras fuentes, así que parte de la diferencia se debe a eso. Detalle por caso en la rama datos-lugares (banco-busqueda/)."
+ },
+ "regiones": {
+  "fecha": "23/12/2026",
+  "mapas": 19,
+  "mapas_gb": 1.505524864,
+  "provincias": 52,
+  "red_mb": 39.504077,
+  "total_gb": 2.54270763,
+  "comunidades": [
+   {
+    "nombre": "Andalucía",
+    "provincias": "8",
+    "mapa_mb": 173.128982,
+    "total_mb": 335.719654
+   },
+   {
+    "nombre": "Aragón",
+    "provincias": "3",
+    "mapa_mb": 112.867383,
+    "total_mb": 212.77681
+   },
+   {
+    "nombre": "Asturias",
+    "provincias": "1",
+    "mapa_mb": 45.614733,
+    "total_mb": 108.280454
+   },
+   {
+    "nombre": "Illes Balears",
+    "provincias": "1",
+    "mapa_mb": 32.828646,
+    "total_mb": 90.097134
+   },
+   {
+    "nombre": "Canarias",
+    "provincias": "2",
+    "mapa_mb": 45.161788,
+    "total_mb": 113.000592
+   },
+   {
+    "nombre": "Cantabria",
+    "provincias": "1",
+    "mapa_mb": 35.180328,
+    "total_mb": 91.326858
+   },
+   {
+    "nombre": "Castilla y León",
+    "provincias": "9",
+    "mapa_mb": 209.153197,
+    "total_mb": 376.75754
+   },
+   {
+    "nombre": "Castilla-La Mancha",
+    "provincias": "5",
+    "mapa_mb": 126.309138,
+    "total_mb": 242.419009
+   },
+   {
+    "nombre": "Cataluña",
+    "provincias": "4",
+    "mapa_mb": 191.116797,
+    "total_mb": 407.525738
+   },
+   {
+    "nombre": "Comunitat Valenciana",
+    "provincias": "3",
+    "mapa_mb": 109.910447,
+    "total_mb": 235.282709
+   },
+   {
+    "nombre": "Extremadura",
+    "provincias": "2",
+    "mapa_mb": 47.765352,
+    "total_mb": 116.245088
+   },
+   {
+    "nombre": "Galicia",
+    "provincias": "4",
+    "mapa_mb": 132.698214,
+    "total_mb": 255.455597
+   },
+   {
+    "nombre": "Comunidad de Madrid",
+    "provincias": "1",
+    "mapa_mb": 62.910014,
+    "total_mb": 145.845032
+   },
+   {
+    "nombre": "Región de Murcia",
+    "provincias": "1",
+    "mapa_mb": 37.859688,
+    "total_mb": 104.840945
+   },
+   {
+    "nombre": "Navarra",
+    "provincias": "1",
+    "mapa_mb": 48.140499,
+    "total_mb": 115.109273
+   },
+   {
+    "nombre": "País Vasco",
+    "provincias": "3",
+    "mapa_mb": 70.946069,
+    "total_mb": 151.62975
+   },
+   {
+    "nombre": "La Rioja",
+    "provincias": "1",
+    "mapa_mb": 22.605977,
+    "total_mb": 70.385566
+   },
+   {
+    "nombre": "Ceuta y Melilla (cada una)",
+    "provincias": "1",
+    "mapa_mb": 0.684661,
+    "total_mb": 40.538469
+   }
+  ],
+  "nota": "Todas las provincias tienen rutas y búsqueda sin conexión. La primera generación falló en Cataluña y Madrid por un corte de conexión con Geofabrik; el flujo se corrigió y se completaron en una segunda ejecución."
+ },
+ "rendimiento": {
+  "fecha": "23/12/2026",
+  "tabla": [
+   [
+    "Móvil · imágenes/s con gestos",
+    "30,3",
+    "29,8"
+   ],
+   [
+    "Móvil · imagen p95 con gestos (ms)",
+    "83,3",
+    "83,3"
+   ],
+   [
+    "Tablet · imágenes/s con gestos",
+    "11,6",
+    "11,9"
+   ],
+   [
+    "Tablet · mapa asentado (ms)",
+    "5.003",
+    "4.362"
+   ],
+   [
+    "Tablet · memoria viva (MB)",
+    "16,7",
+    "16,8"
+   ],
+   [
+    "Mapa quieto · CPU (% de un núcleo)",
+    "0,3",
+    "0,2"
+   ]
+  ],
+  "nota": "Una ejecución por versión, dibujo por software: ninguna diferencia se puede afirmar. La regla nueva de tablets no se activa en este banco (8 GB de memoria declarados, densidad 1,5): su efecto real hay que medirlo en una tablet (protocolo S.10)."
+ },
+ "pruebas": {
+  "resumen": "140 unitarias, 49 de navegador, 29 ejecuciones en Android simulado y las dos actualizaciones",
+  "filas": [
+   [
+    "Unitarias (node:test)",
+    "140 de 140",
+    "Buscador (texto, intención, orden, fuentes), PMTiles, rutas entre provincias, Explore, voz, perfiles, enlaces"
+   ],
+   [
+    "Navegador (Playwright + Chromium)",
+    "49 de 49",
+    "La app compilada con datos e imitaciones locales: búsqueda, ámbitos, descargas por comunidad, voz, tablets, navegación"
+   ],
+   [
+    "Android simulado (API 24 y 35)",
+    "29 de 29",
+    "Las clases Java reales del APK con GPS, voz, descargas y WebView imitados"
+   ],
+   [
+    "Actualización 1.0 → RC2",
+    "4 de 4",
+    "Casa, favoritos, ajustes y zona descargada se conservan"
+   ],
+   [
+    "Actualización RC1 → RC2",
+    "3 de 3",
+    "Además, el perfil gráfico y las regiones descargadas"
+   ],
+   [
+    "Servidor de avisos",
+    "9 de 9",
+    "Sin cambios en la RC2"
+   ],
+   [
+    "Banco de búsquedas reales",
+    "6 pasadas",
+    "55 búsquedas con los servicios reales, RC1 frente a RC2"
+   ],
+   [
+    "Datos de España",
+    "publicados",
+    "19 mapas, 52 provincias y red principal con SHA-256 en el catálogo"
+   ]
+  ]
+ },
+ "apks": [
+  {
+   "file": "Atajo-2.0.0-RC2.apk",
+   "id": "app.atajo · 20002",
+   "sha": "bd8ea83ffbf7239de3b85ea515fad1b817cec9a80b1073a001a35e5a912245be"
+  },
+  {
+   "file": "Atajo-2.0.0-RC2-eval.apk",
+   "id": "app.atajo.eval · 20002",
+   "sha": "a6c5a0c640b5bb6e8fecf7c4455465e93444397cf08be186cfcd336fd7cca1fc"
+  }
+ ],
+ "apk_mb": 1.39,
+ "auditoria": [
+  [
+   "«Karting GP de León» no aparece",
+   "No está en OpenStreetMap y la RC1 solo consultaba fuentes basadas en OSM; «de León» se tomaba como parte del nombre",
+   "Universal Search con índice abierto y el sitio entendido"
+  ],
+  [
+   "Categorías con pocos resultados",
+   "Radio inicial corto (900 m en restaurantes) y tope de 60 gasolineras",
+   "Ámbitos: cerca con radio creciente, todo el municipio, zona visible, ruta, destino, otro municipio"
+  ],
+  [
+   "Castilla y León «por partes»",
+   "El mapa venía de OpenFreeMap, que limita cada descarga a 3.000 teselas y 50 MB",
+   "Mapas propios por comunidad y una sola descarga"
+  ],
+  [
+   "Rutas sin conexión solo dentro de una región",
+   "Un grafo cargado a la vez y recuadros de provincias que se solapan",
+   "Contornos reales, varias regiones y red principal de España"
+  ],
+  [
+   "Región de prueba como cobertura",
+   "Andorra con datos de 2013",
+   "Marcada como prueba; no cuenta como cobertura"
+  ],
+  [
+   "Tirones en tablets",
+   "Mismo perfil que en un móvil con 2-4 veces más píxeles",
+   "Tope de píxeles por perfil y Automático para pantallas grandes"
+  ],
+  [
+   "Menú de tablets en horizontal",
+   "La fila de botones se desplazaba de lado y quedaba cortada",
+   "Botones en varias líneas en el panel lateral"
+  ],
+  [
+   "Dos «Qué ver cerca» distintos",
+   "El menú pequeño y la lista completa abrían módulos diferentes",
+   "Un solo módulo y un botón destacado"
+  ]
+ ],
+ "fuentes": [
+  [
+   "OpenStreetMap (Photon, Nominatim, Overpass, Valhalla, OSRM, Geofabrik)",
+   "Búsqueda, rutas, lugares y regiones sin conexión",
+   "ODbL 1.0; servicios de uso justo"
+  ],
+  [
+   "OpenMapTiles y OpenFreeMap",
+   "Esquema y teselas del mapa en línea",
+   "CC BY 4.0; OpenFreeMap con límites de descarga"
+  ],
+  [
+   "Overture Maps (tema places)",
+   "Índice abierto de lugares: 2,67 millones en España",
+   "CDLA Permissive 2.0; Foursquare Apache 2.0; AllThePlaces CC0"
+  ],
+  [
+   "CartoCiudad (IGN)",
+   "Direcciones, portales y códigos postales oficiales",
+   "CC BY 4.0 (IGN)"
+  ],
+  [
+   "DGT y Servei Català de Trànsit",
+   "Incidencias, radares y cámaras",
+   "Datos abiertos (punto de acceso nacional)"
+  ],
+  [
+   "Ministerio (Geoportal de Gasolineras)",
+   "Precios y gasolineras",
+   "Datos abiertos del Gobierno de España"
+  ],
+  [
+   "Wikipedia y Wikimedia Commons",
+   "Fichas, motivos y fotos de Qué ver cerca",
+   "CC BY-SA; cada foto con autor y licencia"
+  ],
+  [
+   "PNOA (IGN), Sentinel-2 (EOX), Mapzen",
+   "Satélite y relieve",
+   "Atribución en la app"
+  ],
+  [
+   "Open-Meteo",
+   "El tiempo en destino",
+   "Gratis solo para uso no comercial"
+  ],
+  [
+   "es-atlas (IGN)",
+   "Contornos de provincias y comunidades",
+   "CC BY 4.0"
+  ]
+ ],
+ "costes": [
+  [
+   "100",
+   "Nada",
+   "0 €",
+   "Condiciones de uso verificadas"
+  ],
+  [
+   "1.000",
+   "Alojar búsqueda y lugares de España si los servicios públicos empiezan a limitar",
+   "0 a 97 €",
+   "Precio verificado (Hetzner)"
+  ],
+  [
+   "10.000",
+   "Un servidor propio con rutas, búsqueda y lugares",
+   "≈ 97 € + 49 € de alta",
+   "Precio verificado (Hetzner)"
+  ],
+  [
+   "100.000",
+   "Dos servidores y regiones e índice en almacenamiento con CDN",
+   "≈ 195 € + almacenamiento",
+   "Estimación de infraestructura"
+  ],
+  [
+   "1.000.000",
+   "Varios servidores de rutas y búsqueda, CDN y operación",
+   "Del orden de miles de €",
+   "Estimación de infraestructura"
+  ]
+ ],
+ "versiones": [
+  [
+   "Buscar negocios que no están en OpenStreetMap",
+   "—",
+   "—",
+   "—",
+   "✓"
+  ],
+  [
+   "Entender «… de León», marcas y categorías con sitio",
+   "—",
+   "—",
+   "◐",
+   "✓"
+  ],
+  [
+   "Todo el municipio y otros ámbitos de búsqueda",
+   "—",
+   "—",
+   "—",
+   "✓"
+  ],
+  [
+   "Calidad del resultado visible (exacto, en parte, fiabilidad)",
+   "—",
+   "—",
+   "—",
+   "✓"
+  ],
+  [
+   "Rutas y búsqueda sin conexión",
+   "—",
+   "—",
+   "◐ (prueba)",
+   "✓ España"
+  ],
+  [
+   "Mapa propio sin conexión por comunidad",
+   "—",
+   "—",
+   "—",
+   "✓"
+  ],
+  [
+   "Una comunidad o España en una sola descarga",
+   "—",
+   "—",
+   "—",
+   "✓"
+  ],
+  [
+   "Rutas sin conexión entre provincias",
+   "—",
+   "—",
+   "—",
+   "✓"
+  ],
+  [
+   "Perfiles gráficos y tope de píxeles en tablets",
+   "—",
+   "◐",
+   "◐",
+   "✓"
+  ],
+  [
+   "Qué ver cerca e itinerarios",
+   "—",
+   "✓",
+   "✓",
+   "✓ unificado"
+  ],
+  [
+   "Paradas inteligentes y llegada aprendida",
+   "—",
+   "◐",
+   "✓",
+   "✓"
+  ],
+  [
+   "Órdenes de voz en ruta",
+   "—",
+   "—",
+   "—",
+   "✓"
+  ],
+  [
+   "Navigation API",
+   "—",
+   "✓",
+   "✓",
+   "✓ con preferencias"
+  ],
+  [
+   "Android Auto y CarPlay",
+   "—",
+   "—",
+   "—",
+   "—"
+  ]
+ ],
+ "limites": [
+  "Pruebas en teléfonos físicos y en carretera: ninguna todavía (protocolo S.1-S.16).",
+  "La posición exacta del Karting GP de León (CartoCiudad lo pone a 0,4 km de Valdesogo de Arriba y Overture a unos 4 km): hay que confirmarla sobre el terreno.",
+  "Con Photon disponible, entre nombres idénticos el orden depende de su ponderación por cercanía; la importancia solo se usa cuando responde Nominatim.",
+  "Sin conexión no hay tráfico ni restricciones por hora, peso o altura; fuera de España no hay regiones.",
+  "Perfiles de camión, autocaravana y eléctrico, importe de peajes y farmacias de guardia: sin fuentes abiertas adecuadas.",
+  "Android Auto, CarPlay e iPhone: no empezados.",
+  "GitHub sirve los datos para la evaluación; con miles de usuarios hacen falta almacenamiento con CDN y servidores propios."
+ ],
+ "siguientes": [
+  "Pruebas físicas con el protocolo S.1-S.16 (karting, municipio, Castilla y León en modo avión, tablet, voz).",
+  "Medir en una tablet real la fluidez con el tope de píxeles y la memoria con provincias grandes.",
+  "Repetir el banco de búsquedas desde un móvil en España, con Photon respondiendo.",
+  "Con autorización del propietario: fusionar en main y publicar la versión estable."
+ ]
+}

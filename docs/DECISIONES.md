@@ -152,3 +152,22 @@ recalcula. Solo coche y moto.
 
 Como en D24: dictado del sistema tras un toque, sin escucha continua. Las órdenes son pocas y claras;
 lo que no se entiende se dice en vez de adivinarlo.
+
+Terminar la ruta por voz pide un «sí» (un error del reconocimiento no debe dejar a nadie sin
+indicaciones en plena carretera); lo que se espera del dictado caduca a los 20 s.
+
+## D32 · Nombres iguales: desempata lo conocido, no solo lo cercano
+
+El banco de búsquedas reales mostró que, desde Madrid, «Alhambra» daba un bar de Madrid y «Albarracín»
+una parada de autobús: el nombre coincide exactamente y la cercanía pesaba más. Se usa la importancia que
+Nominatim calcula con Wikipedia (sin ella, los negocios y las cadenas siguen ordenados por cercanía) y,
+en la búsqueda a fondo, un nombre suelto se pide además sin caja de proximidad (5 resultados). Coste: una
+petición más a Nominatim, en su turno de 1 por segundo, solo en búsquedas a fondo. Alternativa
+descartada: cambiar la ponderación de Photon sin poder medirla (desde GitHub Photon apenas responde).
+
+## D33 · Diccionarios solo por claves propias
+
+Las tablas de abreviaturas, alias, tipos de CartoCiudad, causas de la DGT y valores de `avoid` son
+objetos literales; consultarlos con `DICC[x]` devuelve funciones heredadas para «constructor» o
+«toString». Se consulta con `own()` (`web/src/util/own.ts`) en todo lo que recibe texto de fuera, en vez
+de convertir las tablas a `Map` (más cambios, mismo resultado).

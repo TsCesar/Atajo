@@ -7,17 +7,25 @@
   presenta como verificado. Algunos negocios aparecen con el nombre comercial que usan en redes (el
   karting de Villaturiel figura como «Indoor Kart Leon»); otros pueden estar cerrados aunque Overture no
   lo sepa. En el centro de las grandes ciudades solo se consultan las celdas más cercanas (pocos km).
-- **Karting GP de León**: el nombre exacto «Karting GP» no existe en ninguna fuente abierta; la app
-  ofrece los kartings de la zona («Indoor Kart Leon» en Villaturiel, a unos 4 km de la dirección de
-  Valdesogo de Arriba que publica Yumping, y el Circuito Benamariel Karting). La identidad y la posición
-  exacta deben comprobarse sobre el terreno (S.1).
+- **Karting GP de León**: no está en OpenStreetMap. Lo encuentran CartoCiudad (IGN), como «Karting Gp
+  León (villaturiel)» a 0,4 km de Valdesogo de Arriba (primer resultado), y el índice abierto, como
+  «Indoor Kart Leon» a unos 4 km (fiabilidad 37 %). Si son el mismo negocio y si la posición es la
+  entrada del circuito debe comprobarse sobre el terreno (S.1).
+- **Nombres idénticos con Photon disponible**: la importancia (Wikipedia, vía Nominatim) desempata la
+  Alhambra de Granada frente a un bar «Alhambra» cercano, pero Nominatim solo se consulta en la búsqueda
+  a fondo; con Photon respondiendo y algo que ya encaja del todo, el orden depende de la ponderación por
+  cercanía de Photon. Sin medir desde un móvil (desde GitHub, Photon apenas responde), no se ha tocado.
+- **Banco de búsquedas**: 55 casos medidos desde GitHub Actions, donde Photon no responde a muchas
+  consultas; hay que repetirlo desde un móvil en España.
 - **Proveedores comerciales** (Google Places, TomTom): no activados (sin autorización ni contrato).
 - **Todo el municipio**: depende del límite municipal de OpenStreetMap y de que Overpass responda; un
   municipio grande puede tardar varios segundos. Restaurantes y comercios que no estén en OSM ni en
   Overture no aparecen.
-- **Mapas de España**: se publican en una Release preliminar de GitHub; no hay actualizaciones
-  incrementales; los tamaños y la memoria de los grafos de provincia grandes están por medir en
-  teléfonos reales.
+- **Mapas de España**: publicados el 23/12/2026 (2,54 GB; una comunidad, de 41 a 408 MB) en una Release
+  preliminar de GitHub, que sirve para la evaluación pero no es una CDN; no hay actualizaciones
+  incrementales (se rehace el paquete); la memoria de los grafos de provincia grandes (Barcelona, 59,6 MB
+  comprimidos) está por medir en teléfonos reales (S.15). La generación depende de Geofabrik: en la
+  primera ejecución fallaron dos descargas y hubo que repetir (la app avisa si falta algo).
 - **Rutas entre provincias sin conexión**: por la red principal y con el enlace más cercano, solo coche y
   moto; pueden no ser las más cortas. Entre países (Madrid–Lisboa) aún no: falta la red de Portugal.
 - **Rendimiento en tablets**: el tope de píxeles y el nuevo criterio de Automático no se han podido medir

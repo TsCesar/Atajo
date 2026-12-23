@@ -4,13 +4,17 @@ Orden por prioridad. «Bloqueado» = depende de una autorización, un contrato o
 
 ## 1. Validación física (obligatoria antes de la versión estable)
 
-Protocolo en docs/protocolo-dispositivos.md (casos R.1-R.17 de la RC1 y S.1-S.14 de la RC2). Sin esto la
+Protocolo en docs/protocolo-dispositivos.md (casos R.1-R.17 de la RC1 y S.1-S.16 de la RC2). Sin esto la
 2.0 no se publica como estable. Prioridad: Karting GP de León y búsquedas por municipio en León,
 descarga de Castilla y León en una operación, navegación sin conexión entre provincias (León–Valladolid,
 León–Madrid), tablet horizontal (menú y fluidez), voz en ruta.
 
 ## 2. Búsqueda
 
+- Repetir el banco de búsquedas desde un móvil en España (desde GitHub, Photon apenas responde) y, con
+  esos datos, decidir si se ajusta la ponderación por cercanía de Photon para nombres idénticos.
+- «Mezquita de Córdoba» y «Sagrada Famila»: el índice abierto tiene entradas con la posición o el nombre
+  mal; estudiar bajar la confianza de lo que contradice a OpenStreetMap o a CartoCiudad.
 - Índice de nombres por prefijos en el servidor para ciudades muy densas (hoy el índice abierto se
   consulta por celdas cercanas; en Madrid centro eso son pocos km).
 - Mover el índice abierto de GitHub a almacenamiento con CDN antes de tener miles de usuarios.
@@ -21,7 +25,10 @@ León–Madrid), tablet horizontal (menú y fluidez), voz en ruta.
 
 ## 3. Atajo Hybrid
 
-- Medir en teléfonos reales memoria y tiempo de carga de los grafos de provincia más grandes.
+- Medir en teléfonos reales memoria y tiempo de carga de los grafos de provincia más grandes
+  (Barcelona, 59,6 MB comprimidos; protocolo S.15).
+- Programar la regeneración periódica de España (hoy, a mano o al cambiar el flujo) y avisar en la app de
+  que hay datos nuevos.
 - Actualizaciones incrementales de paquetes (hoy se rehace todo).
 - Portugal y Francia con el mismo flujo; red principal europea para rutas entre países.
 - Mejor enlace con la red principal en rutas entre provincias (varios puntos candidatos).

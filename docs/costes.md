@@ -12,11 +12,11 @@ ninguna clave en el APK.
 | Pieza | Dónde está hoy | Tamaño medido | Coste hoy | Qué pasa al crecer |
 | --- | --- | --- | --- | --- |
 | Índice abierto de lugares (Overture, 2,67 M lugares de España) | Rama `datos-lugares` del repositorio, servida por raw.githubusercontent.com | 3.329 celdas, 416 MB sin comprimir (el servidor las manda comprimidas); celda mayor 426 kB | 0 € | GitHub no es una CDN para apps: con miles de usuarios conviene moverlo a almacenamiento de objetos (abajo) |
-| Regiones de España (mapa PMTiles por comunidad, rutas y búsqueda por provincia, red principal) | Release preliminar «regiones» del repositorio, generada por Actions | Se anota en el catálogo al publicarse (ver docs/mapas-sin-conexion.md) | 0 € | Igual: almacenamiento con salida gratuita |
-| Generación de datos (Planetiler, DuckDB, pyosmium) | GitHub Actions (repositorio público) | 6 min el índice; la generación de España, del orden de una a dos horas | 0 € (minutos gratuitos de repositorios públicos) | Igual mientras el repositorio sea público |
+| Regiones de España (mapa PMTiles por comunidad, rutas y búsqueda por provincia, red principal) | Release preliminar «regiones» del repositorio, generada por Actions | 2,54 GB en 179 ficheros: 19 mapas (1,51 GB), 52 provincias (1,0 GB) y red principal (39,5 MB); una comunidad, de 41 a 408 MB (docs/mapas-sin-conexion.md) | 0 € | Igual: almacenamiento con salida gratuita |
+| Generación de datos (Planetiler, DuckDB, pyosmium) | GitHub Actions (repositorio público) | 6 min el índice; España: unos 31 min el mapa y de 1 a 10 min cada comunidad para rutas (medido el 23/12/2026) | 0 € (minutos gratuitos de repositorios públicos) | Igual mientras el repositorio sea público |
 | Banco de búsquedas reales | GitHub Actions | 55 búsquedas | 0 € | — |
 
-**Almacenamiento propio si hace falta** ([Cloudflare R2](https://developers.cloudflare.com/r2/pricing/)): 10 GB-mes, 1 M de operaciones de escritura y 10 M de lecturas gratis al mes; después 0,015 $/GB-mes, 4,50 $ por millón de escrituras y 0,36 $ por millón de lecturas, **sin coste de salida de datos**. El índice (0,4 GB) y las regiones de España (unos pocos GB) caben en el tramo gratuito de almacenamiento; lo que cuenta son las lecturas.
+**Almacenamiento propio si hace falta** ([Cloudflare R2](https://developers.cloudflare.com/r2/pricing/)): 10 GB-mes, 1 M de operaciones de escritura y 10 M de lecturas gratis al mes; después 0,015 $/GB-mes, 4,50 $ por millón de escrituras y 0,36 $ por millón de lecturas, **sin coste de salida de datos**. El índice (0,4 GB) y las regiones de España (2,54 GB medidos) caben en el tramo gratuito de almacenamiento; lo que cuenta son las lecturas.
 
 ### Proveedores comerciales de lugares (opcionales, no activados)
 

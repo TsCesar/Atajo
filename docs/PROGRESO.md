@@ -1,6 +1,23 @@
-# Progreso de Atajo 2.0 (RC1)
+# Progreso de Atajo 2.0 (RC2)
 
 Registro para poder retomar el trabajo en cualquier momento. Las decisiones y su motivo están en [`DECISIONES.md`](DECISIONES.md).
+
+## 2.0.0-RC2 (23 de diciembre de 2026)
+
+Rama `develop/v2.0-rc2` (sale de la RC1, `702d520`). Estado detallado por requisito en
+[`matriz.md`](matriz.md); orden de fases del encargo:
+
+| Fase | Estado | Commits principales |
+| --- | --- | --- |
+| 0 · Auditoría | Hecha: causa de cada problema comunicado ([`auditoria-rc2.md`](auditoria-rc2.md)) | — |
+| 1 · Universal Search y municipio | Implementado y medido con búsquedas reales en seis pasadas: 92,7 % a la primera frente a 74,5 % de la RC1 ([`busqueda.md`](busqueda.md)); identidad del karting pendiente sobre el terreno | `7ca51b8`, `d1a08e4`, `a2dd049`, `02a3f82`, `76529fb`, `3c5434f`, `a7757a0`, `7614ecb` |
+| 2 · Mapas, Hybrid y GPS | España generada y publicada (2,54 GB: 19 mapas, 52 provincias, red principal); una descarga por comunidad; rutas entre provincias. GPS sin cambios desde la RC1 | `58ead72`, `2fd17c4`, `e6aad4f`, `853e7b4`, `2f801a4`, `cf6a730` |
+| 3 · Rendimiento y diseño | Tope de píxeles en tablets, perfiles renombrados, menú horizontal arreglado; sin mejora medible en el banco (no se activa sin una tablet real) | `6155c44`, `89061f5` |
+| 4 · Explore y planificador | Módulo unificado, secciones, ritmo y comida | `89061f5`, `83a9c7c` |
+| 5 · Tráfico, Smart Stops y ETA | Sin cambios de fondo respecto a la RC1 (ver matriz) | — |
+| 6 · Voz, Navigation API, perfiles | Órdenes de voz (terminar la ruta pide un sí), `avoid` en la API; Android Auto y perfiles especiales no | `6155c44`, `83a9c7c` |
+| 7 · iOS y CarPlay | Estudio ([`ios-carplay.md`](ios-carplay.md)) | — |
+| 8 · Validación y entrega | Pruebas automáticas, APK oficial y de evaluación, documentación y dossier; pruebas físicas pendientes | esta entrega |
 
 ## Fase final: 2.0.0-RC1 (22-23 de diciembre de 2026)
 
@@ -46,7 +63,7 @@ Estado detallado por requisito: [`matriz.md`](matriz.md). Resumen por prioridad 
 ## Cómo retomar
 
 ```bash
-git clone https://github.com/TsCesar/Atajo.git && cd Atajo && git checkout develop/v2.0
+git clone https://github.com/TsCesar/Atajo.git && cd Atajo && git checkout develop/v2.0-rc2
 cd web && npm ci && npm run typecheck && npm test
 ```
 
@@ -54,7 +71,7 @@ Para las pruebas de navegador y del Android simulado hacen falta los datos de pr
 
 ## Próximos pasos
 
-1. Pruebas en teléfonos físicos con el protocolo de [`protocolo-dispositivos.md`](protocolo-dispositivos.md), incluido el apartado de la RC1.
-2. Ejecutar el flujo `regiones.yml` para una región real de España y probarla en carretera.
-3. Lo marcado en [`pendiente.md`](pendiente.md).
-4. Con la autorización del autor: fusionar en `main` y publicar la Release v2.0.0.
+1. Pruebas en teléfonos físicos con el protocolo de [`protocolo-dispositivos.md`](protocolo-dispositivos.md) (S.1-S.16 de la RC2 y R.1-R.17 de la RC1).
+2. Repetir el banco de búsquedas desde un móvil en España, con Photon respondiendo.
+3. Lo marcado en [`hoja-de-ruta.md`](hoja-de-ruta.md) y [`pendiente.md`](pendiente.md).
+4. Con la autorización del autor: fusionar en `main` y publicar la versión estable.

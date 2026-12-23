@@ -1,5 +1,7 @@
 # Regiones sin conexión
 
+> **RC2:** las regiones reales de España (mapa por comunidad, rutas y búsqueda por provincia y red principal) y cómo se generan y publican están en [`mapas-sin-conexion.md`](mapas-sin-conexion.md). Este documento describe el formato de los paquetes y la región de prueba.
+
 Una **región** es un paquete que permite calcular rutas, recalcular, buscar direcciones y lugares y hacer «qué hay aquí» sin internet. Se genera a partir de OpenStreetMap con `tools/regiones/build_region.py` y se descarga desde la app (Mapas sin conexión).
 
 ## Qué contiene

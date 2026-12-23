@@ -25,15 +25,26 @@ Atajo permite buscar una dirección, comparar rutas y ensayar el trayecto con in
 
 ## Novedades de la RC2
 
-Candidata 2.0.0-RC2 (rama `develop/v2.0-rc2`, sin publicar): **Universal Search** multiproveedor con
-índice abierto de lugares (encuentra «Karting GP de León»), búsqueda por todo el municipio y otros
-ámbitos, **comunidades y España en una sola descarga** con mapa propio en PMTiles, rutas sin conexión
-entre provincias, «Qué ver cerca» unificado, perfiles gráficos para tablets, asistente de voz en ruta y
-preferencias en la Navigation API. Detalle en [CHANGELOG.md](CHANGELOG.md); auditoría de partida en
-[docs/auditoria-rc2.md](docs/auditoria-rc2.md); calidad del buscador en [docs/busqueda.md](docs/busqueda.md);
-mapas sin conexión en [docs/mapas-sin-conexion.md](docs/mapas-sin-conexion.md); hoja de ruta en
-[docs/hoja-de-ruta.md](docs/hoja-de-ruta.md). Sigue pendiente la validación en dispositivos físicos
-(protocolo en [docs/protocolo-dispositivos.md](docs/protocolo-dispositivos.md), casos S.1-S.14).
+Candidata **2.0.0-RC2** (rama `develop/v2.0-rc2`, sin publicar como estable ni fusionar en `main`).
+Todo lo de esta tabla pasa las pruebas automáticas; la búsqueda y los datos se han comprobado además
+con servicios y datos reales. Falta la validación en teléfonos y en carretera (protocolo S.1-S.16 en
+[docs/protocolo-dispositivos.md](docs/protocolo-dispositivos.md)).
+
+| Área | Qué cambia | Medido |
+| --- | --- | --- |
+| Universal Search | Seis fuentes abiertas por etapas (OpenStreetMap con Photon y Nominatim, CartoCiudad, índice abierto de Overture con 2,67 M lugares, Overpass y lo descargado); intención («farmacias en Astorga», «Mercadona», «… de León»); exacto, completo o en parte a la vista; nombres iguales desempatados por lo conocido | 55 búsquedas reales: 92,7 % a la primera frente a 74,5 % de la RC1; ningún falso «exacto»; primer resultado en 0,54 s; «Karting GP de León» sale primero (CartoCiudad, junto a Valdesogo de Arriba) |
+| Todo el municipio | Cerca de mí con radio creciente, todo el municipio, zona visible, ruta, destino u otro municipio; sin límites que oculten sitios | Farmacias de León: 52 (RC1) → 57; restaurantes: 80 → 166 |
+| España sin conexión | Mapa propio por comunidad (Planetiler, PMTiles), rutas y búsqueda por provincia y red principal; una comunidad o España en una sola descarga; rutas entre provincias | Publicado el 23/12/2026: 2,54 GB (Castilla y León, 377 MB) |
+| Tablets | Tope de píxeles por perfil, «Máxima fluidez» automática en pantallas grandes con poca memoria, menú horizontal sin botones cortados | Sin diferencia medible en el banco sin GPU; pendiente en una tablet real |
+| Qué ver cerca | Un solo módulo desde todos los accesos; secciones; planificador con ritmo y pausa para comer | — |
+| Voz e integraciones | Órdenes de voz en ruta (terminar la ruta pide un «sí»); `avoid` en la Navigation API | — |
+
+Informes: [auditoría](docs/auditoria-rc2.md), [buscador](docs/busqueda.md),
+[mapas sin conexión](docs/mapas-sin-conexion.md), [rendimiento](docs/rendimiento.md),
+[pruebas](docs/pruebas.md), [costes](docs/costes.md), [seguridad](docs/seguridad.md),
+[limitaciones](docs/limitaciones.md), [matriz](docs/matriz.md) y [hoja de ruta](docs/hoja-de-ruta.md);
+lista de entregables en [docs/entregables-rc2.md](docs/entregables-rc2.md) y cambios en
+[CHANGELOG.md](CHANGELOG.md).
 
 ## Novedades de la 2.0 (RC1)
 

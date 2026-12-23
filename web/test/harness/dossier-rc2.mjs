@@ -62,7 +62,9 @@ const catalog = { v: 1, regions: members.map((m, i) => mk(m, NAMES[m], i === 0 ?
 const sizes = process.env.ATAJO_TAMANOS ? JSON.parse(process.env.ATAJO_TAMANOS) : null;
 catalog.regions.forEach((r) => { const z = sizes?.[r.id] ?? (r.kind === 'mapa' ? 240e6 : r.kind === 'red' ? 38e6 : 22e6); r.files['datos.bin'].size = z; r.manifest.files['datos.bin'].size = z; });
 if (want('04')) {
-p = await phone({ catalog, android: { regions: { installed: [] } } });
+// Con ATAJO_CATALOGO, el catálogo publicado de verdad (descargado de la Release «regiones»)
+const real = process.env.ATAJO_CATALOGO ? JSON.parse(fs.readFileSync(process.env.ATAJO_CATALOGO, 'utf8')) : null;
+p = await phone({ catalog: real ?? catalog, android: { regions: { installed: [] } } });
 await p.evaluate(() => [...document.querySelectorAll('.sheet-body .row')].find((r) => r.textContent.includes('Mapas sin conexión'))?.click());
 await p.waitForSelector('text=España entera'); await p.waitForTimeout(600); await shot(p, '04-descargas');
 await p.fill('input[aria-label="Buscar una zona para descargar"]', 'castilla y le'); await p.click('.page-body .row:has-text("Castilla y León") >> text=/en una descarga/'); await p.waitForTimeout(500); await shot(p, '05-comunidad');
