@@ -153,7 +153,7 @@ export interface Route {
 
 export type HazardKind =
   | 'radar' | 'tramo' | 'police' | 'accident' | 'jam' | 'stopped' | 'works' | 'closed' | 'lane' | 'object'
-  | 'weather' | 'animal' | 'event' | 'other';
+  | 'weather' | 'animal' | 'event' | 'truck' | 'other';
 
 /** Todo lo que se avisa en carretera: radares, incidencias de la DGT y avisos de conductores. */
 export interface Hazard {

@@ -31,6 +31,8 @@ export interface TripPrefs {
   lunch: boolean; dinner: boolean;
   /** sitios que tienen que estar */
   must?: string[];
+  /** minutos que se van en llegar desde la etapa anterior: el primer día empieza más tarde */
+  delay?: number;
   /** más de una persona: el combustible, el aparcamiento y el alojamiento se reparten */
   people: number;
 }
@@ -86,7 +88,7 @@ interface Sim { events: TripEvent[]; ok: boolean; end: number; cost: DayCost; me
  */
 export function simulate(order: number[], all: Sight[], mx: Matrix, p: TripPrefs, day: number, budget: number, last: boolean, loose = false): Sim {
   const t0 = p.startAt + day * 86400e3, limit = t0 + p.minutes * 60e3, events: TripEvent[] = [], cost: DayCost = { entradas: 0, comidas: 0, transporte: 0, aparcamiento: 0, alojamiento: 0 };
-  let t = t0, at = 0, ok = true, metersAll = 0, travelAll = 0, score = 0, ate = false, dined = false;
+  let t = t0 + (day === 0 ? (p.delay ?? 0) * 60e3 : 0), at = 0, ok = true, metersAll = 0, travelAll = 0, score = 0, ate = false, dined = false;
   const car = p.mode === 'car' || p.mode === 'moto', spend = () => cost.entradas + cost.comidas + cost.transporte + cost.aparcamiento + cost.alojamiento;
   if (order.length && car) cost.aparcamiento = p.parking / p.people;
   if (!last) cost.alojamiento = p.night / p.people;

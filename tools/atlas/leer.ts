@@ -114,11 +114,31 @@ export interface Muni { id: number; name: string; alt?: string; region: string; 
  * Portugal (concelhos), Países Bajos, Grecia o México, county; en Suiza o Chequia, localadmin.
  */
 const COUNTY = new Set(['PT', 'NL', 'GR', 'MX', 'CO', 'JP', 'TR', 'SE', 'DK', 'NO', 'HR', 'EC', 'BO', 'PY', 'CR', 'PA', 'GT', 'HN', 'SV', 'NI', 'DO', 'CU', 'IS', 'RS', 'BG', 'AL', 'MK', 'LT', 'LV', 'EE', 'TH', 'ID', 'PH', 'VN', 'KR', 'IN']);
+/** Superficie aproximada (grados cuadrados corregidos) de los contornos de un nivel. */
+function areaOf(l: any[]): number {
+  let sum = 0;
+  for (const r of l) {
+    const g = typeof r.g === 'string' ? JSON.parse(r.g) : r.g, polys = g?.type === 'Polygon' ? [g.coordinates] : g?.type === 'MultiPolygon' ? g.coordinates : [];
+    for (const p of polys) (p as LngLat[][]).forEach((ring, i) => {
+      let a = 0;
+      for (let k = 0, j = ring.length - 1; k < ring.length; j = k++) a += (ring[j][0] + ring[k][0]) * (ring[j][1] - ring[k][1]);
+      sum += (i ? -1 : 1) * Math.abs(a / 2) * Math.cos((ring[0][1] * Math.PI) / 180);
+    });
+  }
+  return sum;
+}
+/**
+ * Municipios de un país: el nivel más fino que lo cubre casi entero. Donde los contornos finos son solo ciudades
+ * (Estados Unidos, Eslovenia) se añaden los condados o concejos: un punto cae en la ciudad y, si no, en su concejo.
+ */
 function level(cc: string, by: Record<string, any[]>): any[] {
   if (cc === 'AD') return by.region;
   if (COUNTY.has(cc) && by.county.length >= 15) return by.county;
-  if (by.localadmin.length > by.locality.length * 0.3) return by.localadmin;
-  return by.locality.length >= by.county.length || by.county.length < 15 ? by.locality : by.county;
+  const a = { localadmin: areaOf(by.localadmin), locality: areaOf(by.locality), county: areaOf(by.county), region: areaOf(by.region) }, all = Math.max(...Object.values(a));
+  if (a.localadmin > all * 0.75 && by.localadmin.length > by.locality.length * 0.3) return by.localadmin;
+  if (a.locality > all * 0.75) return by.locality;
+  if (a.localadmin > all * 0.75) return by.localadmin;
+  return a.county > all * 0.5 ? [...by.locality, ...by.county] : by.locality.length ? by.locality : by.region;
 }
 export async function readMunis(file: string, cc = ''): Promise<{ munis: Muni[]; regions: Map<string, string>; counties: Muni[] }> {
   const by: Record<string, any[]> = { localadmin: [], locality: [], county: [], region: [] };
@@ -135,7 +155,7 @@ export async function readMunis(file: string, cc = ''): Promise<{ munis: Muni[];
   const pick = level(cc, by);
   pick.sort((a, b) => String(a.id).localeCompare(String(b.id)));
   const munis = pick.map((r, i) => toMuni(r, i + 1)).filter((x): x is Muni => !!x);
-  const up = pick === by.county || pick === by.region || by.county.length < 2 ? by.region : by.county;
+  const up = pick.some((r) => r.k === 'county' || r.k === 'region') || by.county.length < 2 ? by.region : by.county;
   const counties = up.map((r, i) => toMuni(r, i + 1)).filter((x): x is Muni => !!x);
   return { munis, regions: new Map(by.region.map((r) => [r.r, r.n])), counties };
 }

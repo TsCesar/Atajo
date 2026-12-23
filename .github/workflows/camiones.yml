@@ -1,0 +1,35 @@
+# Restricciones de tráfico a camiones por calendario (resolución anual de la DGT en el BOE), situadas en el mapa.
+# Publica un JSON pequeño en la Release de datos «mapas»; la app lo lee sin necesidad de un APK nuevo. Se ejecuta al
+# cambiar tools/camion/ en la rama de la RC3 o a mano; cada enero hay que repetirlo cuando salga la resolución nueva.
+name: Restricciones de camiones
+on:
+  push:
+    branches: [develop/v2.0-rc3]
+    paths: ['tools/camion/calendario.py', 'tools/camion/lote.txt', '.github/workflows/camiones.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  calendario:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+      - name: Carreteras de España
+        run: |
+          tools/mundo/extracto.sh europe/spain latest es.osm.pbf
+          osmium tags-filter es.osm.pbf w/highway=motorway,motorway_link,trunk,trunk_link,primary,primary_link,secondary,tertiary -o vias.osm.pbf && rm es.osm.pbf
+          osmium tags-filter vias.osm.pbf w/ref -o red.osm.pbf && ls -lh red.osm.pbf
+      - name: Leer la resolución y situar los tramos
+        run: |
+          set -o pipefail
+          for y in $(date +%Y) $(( $(date +%Y) + 1 )); do
+            python3 tools/camion/calendario.py $y red.osm.pbf web/public/ciudades.json camion-calendario-es-$y.json 2>&1 | tee -a registro.txt || { [ ${PIPESTATUS[0]} = 3 ] && continue; echo "::error title=Registro::$(tail -c 3500 registro.txt | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+          done
+          ls -l camion-calendario-es-*.json
+      - name: Publicar
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp registro.txt camion-calendario-registro.txt
+          gh release upload mapas camion-calendario-es-*.json camion-calendario-registro.txt --clobber

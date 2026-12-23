@@ -50,6 +50,8 @@ export interface Settings {
   offlineWifiOnly: boolean;
   /** litros que se suelen repostar: para calcular cuánto se ahorra en una gasolinera más barata */
   fuelLiters: number;
+  /** cocina preferida para las paradas y los viajes (códigos de cocina: italian, regional…) */
+  foodLikes: string[];
   /** conector del coche eléctrico, para decir qué cargadores sirven ('' = no se sabe) */
   evConnector: Connector;
 }
@@ -59,7 +61,7 @@ const DEFAULTS: Settings = {
   avoid: { tolls: false, motorways: false, ferries: false, unpaved: true },
   satellite: false, relief: false, buildings3d: true, graphics: 'auto', showIncidents: true, showRadars: true, showCameras: false,
   alertRadars: true, alertIncidents: true, tolerance: 5, fuel: 'g95', consumption: 6.5, cursor: 'arrow', rememberParking: true, trafficKey: '', server: '',
-  etaLearn: false, stopsFreq: defaultPrefs().freq, stopsCats: defaultPrefs().cats, stopsLearn: true, stopsMaxDetour: 0, stopsVoice: true, offlineWifiOnly: true, fuelLiters: 40, evConnector: '',
+  etaLearn: false, stopsFreq: defaultPrefs().freq, stopsCats: defaultPrefs().cats, stopsLearn: true, stopsMaxDetour: 0, stopsVoice: true, offlineWifiOnly: true, fuelLiters: 40, foodLikes: [], evConnector: '',
 };
 
 export interface Saved {

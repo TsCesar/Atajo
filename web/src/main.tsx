@@ -29,7 +29,8 @@ import './state/downloads.ts';
 import { PlaceSheet, Results } from './ui/place.tsx';
 import { Planner } from './ui/plan.tsx';
 import { SearchScreen } from './ui/search.tsx';
-import { ItineraryPage, SightPage, SightsPage } from './ui/sights.tsx';
+import { MySights, SightListPage, SightPage, SightsMap, SightsPage } from './ui/sights.tsx';
+import { ItineraryPage, TripPage } from './ui/trip.tsx';
 import { AllCategories, Privacy, UsagePage } from './ui/data.tsx';
 import { parseLink, type AvoidKey, type LinkAction, type Target } from './api/links.ts';
 import { conn } from './state/net.ts';
@@ -77,6 +78,7 @@ function App() {
           {s.id === 'place' && <PlaceSheet p={s.place} loading={s.loading} />}
           {s.id === 'results' && <Results />}
           {s.id === 'plan' && <Planner />}
+          {s.id === 'sightsmap' && <SightsMap />}
         </>
       )}
       <LocationCard />
@@ -85,9 +87,12 @@ function App() {
       {s.id === 'offline' && <Offline />}
       {s.id === 'about' && <About />}
       {s.id === 'licenses' && <Licenses />}
-      {s.id === 'sights' && <SightsPage />}
+      {s.id === 'sights' && <SightsPage scope={s.scope} />}
+      {s.id === 'sightlist' && <SightListPage section={s.section} />}
+      {s.id === 'mysights' && <MySights />}
       {s.id === 'sight' && <SightPage key={s.sight.id} s={s.sight} />}
       {s.id === 'itinerary' && <ItineraryPage />}
+      {s.id === 'trip' && <TripPage />}
       {s.id === 'privacy' && <Privacy />}
       {s.id === 'usage' && <UsagePage />}
       {s.id === 'gpsdiag' && <GpsDiagnostics />}
