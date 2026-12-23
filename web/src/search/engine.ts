@@ -116,10 +116,17 @@ const sameAddress = (a?: string, b?: string) => {
   return x.length >= 4 && x === y;
 };
 
-const sameName = (a: string, b: string) => {
-  const x = fold(a), y = fold(b);
-  return x === y || (x.length >= 4 && y.length >= 4 && (x.includes(y) || y.includes(x)));
-};
+/**
+ * ¿Son la misma ficha dos resultados cercanos? Una ciudad no es la catedral que lleva su nombre, ni el bar que se llama
+ * como ella; y que un nombre contenga a otro solo vale si el corto dice bastante («Casa Botines») o son del mismo tipo.
+ */
+function sameThing(a: Place, b: Place, d: number): boolean {
+  const x = fold(a.name), y = fold(b.name);
+  if (PLACE_KINDS.has(a.kind ?? '') !== PLACE_KINDS.has(b.kind ?? '')) return false;
+  if (x === y) return d < 150 || sameAddress(a.address, b.address) || (d < 400 && (a.kind === 'Lugar' || b.kind === 'Lugar') && tokens(a.name).key.length > 1);
+  const [s, l] = x.length < y.length ? [x, y] : [y, x];
+  return s.length >= 4 && l.includes(s) && (a.kind === b.kind || tokens(s).key.length > 1) && (d < 150 || sameAddress(a.address, b.address));
+}
 
 interface Scored {
   p: Place;
@@ -195,7 +202,7 @@ export function rankAll(q: Tokens, raw: string, lists: Place[][], near: LngLat |
     const twin = out.findIndex((o) => {
       if (o.p.id === x.p.id || (o.p.osm && o.p.osm === x.p.osm)) return true;
       const d = dist(o.p.at, x.p.at);
-      return d < 600 && sameName(o.p.name, x.p.name) && (d < 150 || sameAddress(o.p.address, x.p.address));
+      return d < 600 && sameThing(o.p, x.p, d);
     });
     if (twin >= 0) out[twin] = { p: { ...merge(out[twin].p, x.p), quality: out[twin].p.quality, away: out[twin].p.away }, s: out[twin].s };
     else out.push(x);

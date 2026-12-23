@@ -95,6 +95,9 @@ def country(cc, out):
             v['k'], v['c'] = next(((k, c) for x, k, c in CLASSES if x in kinds.get(q, ())), ('otro', 'historic:heritage'))
             if q in her:
                 v['h'] = sorted(her[q])[:4]
+            # «castillo de León» → «Castillo de León»
+            if v['n'][:1].islower() and v['n'][1:2].islower():
+                v['n'] = v['n'][0].upper() + v['n'][1:]
             t = f"{v['n']} {v.get('d', '')}".lower()
             # Un casco histórico está protegido como espacio, pero no es naturaleza
             if v['k'] == 'naturaleza' and HISTORIC.search(t):
