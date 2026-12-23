@@ -8,7 +8,7 @@ La semilla es fija. El 70 % va a «validacion» y no se usa para ajustar el busc
 van a «desarrollo». A uno de cada cuatro se le aplica una variante de escritura: errata, sin tildes, incompleto, frase
 hablada o abreviatura. La verdad de cada caso (nombre y coordenadas) es la del registro."""
 import collections, csv, html, io, json, math, random, re, sys, unicodedata, urllib.parse, urllib.request
-R = random.Random(20261223); UA = {'User-Agent': 'Atajo-datos/3.0 (+https://github.com/TsCesar/Atajo)'}
+csv.field_size_limit(1 << 30); R = random.Random(20261223); UA = {'User-Agent': 'Atajo-datos/3.0 (+https://github.com/TsCesar/Atajo)'}
 MAD, BCN, BIO, VLC, SEV, LEON = (-3.7038, 40.4168), (2.1686, 41.3874), (-2.9350, 43.2630), (-0.3763, 39.4699), (-5.9845, 37.3891), (-5.5706, 42.5987)
 def get(u, t=120, enc='utf8'): return urllib.request.urlopen(urllib.request.Request(u, headers={**UA, 'Accept': '*/*'}), timeout=t).read().decode(enc, 'replace')
 def js(u, t=120): return json.loads(get(u, t))
@@ -168,18 +168,24 @@ def errata(s):
     if len(x) < 5: return None
     j = R.randrange(1, len(x) - 2); w[i] = R.choice([x[:j] + x[j + 1] + x[j] + x[j + 2:], x[:j] + x[j + 1:], x[:j] + x[j] + x[j:]]); return ' '.join(w) if w[i] != x else None
 def sin(s): t = fold(s); return t if t != s else None
-def corto(s): w = s.split(); x = ' '.join(w[:-1]); return x if len(w) > 3 and distinto(x) and fold(w[-2]) not in GEN else None
+def corto(s):
+    # Como quien deja de teclear: se corta la última palabra o se quita entera
+    w = s.split()
+    if len(w) > 3 and R.random() < .5 and distinto(' '.join(w[:-1])) and fold(w[-2]) not in GEN: return ' '.join(w[:-1])
+    return ' '.join(w[:-1] + [w[-1][:max(3, len(w[-1]) * 6 // 10)]]) if len(w) > 1 and len(w[-1]) > 5 else None
 def frase(s): return R.choice(['llévame a {}', 'quiero ir a {}', 'cómo llegar a {}', 'busca {}', 'dónde está {}']).format(s)
 ABR = {'Calle': 'C/', 'Avenida': 'Avda.', 'Plaza': 'Pza.', 'Paseo': 'Pº', 'Carretera': 'Ctra.', 'Glorieta': 'Gta.'}
 def abrev(s): w = s.split(); return ' '.join([ABR[w[0]]] + w[1:]) if w[0] in ABR else None
+VAR, veces = {'errata': errata, 'sin tildes': sin, 'incompleto': corto, 'frase': frase, 'abreviatura': abrev}, collections.Counter()
 for c in casos:
     c['variante'] = 'normal'
-    if R.random() < .27:
-        for v, f in R.sample([('errata', errata), ('sin tildes', sin), ('incompleto', corto), ('frase', frase), ('abreviatura', abrev)], 5):
+    if R.random() < .33:
+        # Primero la variante menos usada hasta ahora, para que haya de todas
+        for v in sorted(VAR, key=lambda v: (veces[v], v)):
             if v == 'incompleto' and c['tipo'] in ('direccion', 'codigo postal', 'municipio'): continue
             if v == 'errata' and c['tipo'] == 'codigo postal': continue
-            q = f(c['q'])
-            if q and q != c['q']: c['q'], c['variante'] = q, v; break
+            q = VAR[v](c['q'])
+            if q and q != c['q']: c['q'], c['variante'] = q, v; veces[v] += 1; break
 old = json.load(open(sys.argv[2])); R.shuffle(casos); casos = casos[:500 - len(old['casos'])]; nd = round(len(casos) * .3)
 for i, c in enumerate(casos): c['conjunto'] = 'desarrollo' if i < nd else 'validacion'; c['id'] = f"{c['tipo'][:9].replace(' ', '')}-{i:03d}"
 prev = [{'id': c['id'], 'conjunto': 'desarrollo', 'tipo': c['tipo'], 'variante': 'normal', 'pais': c.get('pais', 'ES'), 'q': c['q'], 'desde': old['desde'][c['desde']], 'nombre': c['nombre'], 'en': c['en'], 'km': c['km'], 'fuente': 'Casos conocidos de la RC1 y la RC2'} for c in old['casos']]
