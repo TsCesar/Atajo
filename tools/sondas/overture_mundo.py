@@ -4,9 +4,10 @@
 import json, time, urllib.request
 import duckdb
 t0 = time.time()
-rel = json.load(urllib.request.urlopen('https://labs.overturemaps.org/data/releases.json', timeout=30))
-print('releases.json:', json.dumps(rel)[:400])
-r = rel['latest']
+import re
+x = urllib.request.urlopen('https://overturemaps-us-west-2.s3.amazonaws.com/?list-type=2&prefix=release/&delimiter=/', timeout=30).read().decode()
+rels = sorted(re.findall(r'<Prefix>release/(\d{4}-\d\d-\d\d\.\d+)/</Prefix>', x)); print('versiones:', rels)
+r = rels[-1]
 con = duckdb.connect(); con.execute("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2'; SET memory_limit='12GB'; SET preserve_insertion_order=false")
 P = f's3://overturemaps-us-west-2/release/{r}/theme=places/type=place/*'
 print('\n== esquema places'); [print('  ', a, '|', b[:300]) for a, b, *_ in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{P}', hive_partitioning=1) LIMIT 0").fetchall()]

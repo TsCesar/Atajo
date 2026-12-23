@@ -13,7 +13,7 @@ def ask(name, url, data=None, headers=None, n=420, timeout=40):
     print(f'\n### {name}: {s} {round(time.time()-t,2)} s {len(b)} bytes {ct}\n{b[:n].decode("utf-8","replace")}', flush=True)
     return b if s == 200 else None
 truck = {"locations": [{"lat": 42.5987, "lon": -5.5671}, {"lat": 43.3614, "lon": -5.8593}], "costing": "truck", "costing_options": {"truck": {"height": 4.2, "width": 2.55, "length": 16.5, "weight": 40, "axle_load": 11.5, "axle_count": 5, "hazmat": True}}, "directions_options": {"language": "es-ES"}, "format": "osrm"}
-for h in ('valhalla1.openstreetmap.de', 'valhalla.openstreetmap.de'):
+for h in ('valhalla1.openstreetmap.de',):
     b = ask(f'Valhalla camión {h}', f'https://{h}/route?json=' + q(json.dumps(truck)), n=300)
     if b:
         j = json.loads(b); print('   ruta:', {k: j['routes'][0].get(k) for k in ('distance', 'duration')} if 'routes' in j else j.get('trip', {}).get('summary'), 'avisos', j.get('warnings'))
