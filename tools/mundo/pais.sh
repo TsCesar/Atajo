@@ -38,7 +38,13 @@ osmium tags-filter "$w/pais.osm.pbf" w/highway w/route=ferry r/type=restriction 
   -o "$w/rutas.osm.pbf" --overwrite
 mkdir -p "$w/z" "$w/g"; "$w/grafo" "$w/rutas.osm.pbf" "$w/z" --densidad
 python3 tools/mundo/zonas.py "$cc" "$nombre" "$w/mun/mun-$cc.ndjson" "$w/z/densidad.json" "$w/z"
-osmium extract -c "$w/z/osmium.json" -d "$w/g" "$w/rutas.osm.pbf" --overwrite
+# De pocas en pocas: osmium guarda en memoria los nodos de cada zona, y con veinte a la vez no caben en la máquina
+python3 - "$w/z" <<'PY'
+import json, sys
+c = json.load(open(sys.argv[1] + '/osmium.json')); e = c['extracts']
+for i in range(0, len(e), 4): json.dump({**c, 'extracts': e[i:i + 4]}, open(f'{sys.argv[1]}/lote-{i // 4:03}.json', 'w'))
+PY
+for l in "$w"/z/lote-*.json; do osmium extract -c "$l" -d "$w/g" "$w/rutas.osm.pbf" --overwrite; done
 zona() { local i; i=$(basename "$1" .osm.pbf); mkdir -p "$w/g/$i"; "$w/grafo" "$1" "$w/g/$i" 2> "$w/g/$i/log" || { tail -3 "$w/g/$i/log"; return 1; }; rm -f "$1"; gzip -9n "$w/g/$i/routing.bin" "$w/g/$i/search.json"; }
 export -f zona; export w
 ls "$w"/g/*.osm.pbf | xargs -P "$(nproc)" -I{} bash -c 'zona "$1"' _ {}
