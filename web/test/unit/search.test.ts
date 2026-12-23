@@ -242,3 +242,21 @@ test('palabras que son nombres de propiedades de JavaScript no rompen nada («co
     assert.ok(match(tokens('el constructor'), `Bar El ${w}`).score >= 0);
   }
 });
+
+test('banco real (5.ª pasada): «Karting GP de León» también en CartoCiudad (IGN), junto a Valdesogo de Arriba', async () => {
+  const VALDESOGO: [number, number] = [-5.5133, 42.5473];
+  const cc = [{ id: 'k1', type: 'toponimo', address: 'Karting Gp León (villaturiel)', lat: 42.5510, lng: -5.5158, province: 'León', muni: 'Villaturiel' }];
+  const env = fakeEnv([
+    [/photon.*osm_tag=place/, { features: [photonFeature('León', LEON, 'place', 'city')] }],
+    [/photon/, { features: [] }],
+    [/cartociudad.*q=Karting%20GP%20Le%C3%B3n/i, cc],
+    [/cartociudad/, []],
+    [/datos\.test\/es\/index\.json/, INDEX],
+    [/datos\.test\/es\/c\/p0\.json/, CELL],
+  ]);
+  const r = await runSearch(env, 'Karting GP de León', { near: LEON });
+  assert.ok(env.calls.some((u) => /cartociudad.*q=Karting%20GP%20Le%C3%B3n/i.test(u)), 'no pregunta a CartoCiudad con el nombre completo');
+  const d = (a: [number, number], b: [number, number]) => Math.hypot((a[0] - b[0]) * 82, (a[1] - b[1]) * 111);
+  assert.ok(d(r.hits[0].at, VALDESOGO) < 1, `primero ${r.hits[0].name} en ${r.hits[0].at}`);
+  assert.equal(r.hits[0].src?.[0], 'cartociudad');
+});

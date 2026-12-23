@@ -311,6 +311,9 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
           await Promise.all([
             ask('osm', () => photon(env, c.head, p.at, 0.6, signal)),
             env.index ? ask('overture', () => openIndex(env, tokens(c.head), p.at, 25000, intent.category, signal)) : null,
+            // El callejero oficial también tiene lugares con nombre: «Karting Gp León (Villaturiel)», que no
+            // está en OpenStreetMap, sale de CartoCiudad (IGN) con el nombre completo
+            !addressLike && intent.kind === 'name' ? ask('cartociudad', () => carto(env, `${c.head} ${p.name}`, p.at, signal)) : null,
           ]);
           return;
         }
