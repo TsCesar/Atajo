@@ -53,7 +53,7 @@ osmium tags-filter "$w/rutas.osm.pbf" w/highway=motorway,motorway_link,trunk,tru
 if [ "$(python3 -c "import json;print(len(json.load(open('$w/z/zonas.json'))['zonas']))")" -gt 1 ]; then
   mkdir -p "$w/g/red"; "$w/grafo" "$w/red.osm.pbf" "$w/g/red" --solo-red --contraer 2>&1 | tail -2; gzip -9n "$w/g/red/routing.bin"
 fi
-osmium tags-filter "$w/red.osm.pbf" w/highway=motorway,motorway_link,trunk,trunk_link,primary,primary_link r/type=restriction -o "$out/red-$low.osm.pbf" --overwrite
+osmium tags-filter "$w/red.osm.pbf" w/highway=motorway,motorway_link,trunk,trunk_link,primary,primary_link w/route=ferry r/type=restriction -o "$out/red-$low.osm.pbf" --overwrite
 # Restricciones a camiones, para comprobar también las rutas calculadas en línea
 osmium tags-filter "$w/rutas.osm.pbf" 'wn/maxheight*' 'wn/maxwidth*' 'wn/maxweight*' 'w/maxlength*' 'w/maxaxleload*' 'w/maxbogieweight*' 'w/hgv*' 'w/goods*' 'w/hazmat*' 'w/tunnel:category' 'w/trailer' 'w/maxspeed:hgv*' -o "$w/lim.osm.pbf" --overwrite
 osmium export "$w/lim.osm.pbf" -f geojsonseq -x print_record_separator=false -u type_id --geometry-types=point,linestring -o "$w/lim.geojsonseq" --overwrite 2>/dev/null || true
