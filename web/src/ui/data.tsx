@@ -3,7 +3,8 @@ import { enabled } from '../state/features.ts';
 import { useSignal } from '@preact/signals';
 import { CATEGORIES, groupOf } from '../api/overpass.ts';
 import { host, on } from '../native/bridge.ts';
-import { openAnyCategory, openSights, push, say } from '../state/app.ts';
+import { openAnyCategory, push, say } from '../state/app.ts';
+import { SightsHero } from './explore.tsx';
 import { etaModel, forgetEta } from '../state/eta.ts';
 import { save, saved, set, settings } from '../state/settings.ts';
 import { forgetStops, stopsMemory } from '../state/smartstops.ts';
@@ -17,13 +18,7 @@ export function AllCategories() {
   for (const c of CATEGORIES) if (c.id !== 'sights') groups.set(groupOf(c), [...(groups.get(groupOf(c)) ?? []), c]);
   return (
     <Page title="Categorías">
-      {enabled('explore') && (
-        <button type="button" class="hero-sights" onClick={() => openSights()}>
-          <i><Icon n="binoculars" s={26} /></i>
-          <span><b>Qué ver cerca</b><small>Monumentos, museos, naturaleza, planes en familia y rutas de un día</small></span>
-          <Icon n="caret-right" s={20} />
-        </button>
-      )}
+      {enabled('explore') && <SightsHero />}
       {[...groups].map(([g, list]) => (
         <section key={g}>
           <h3 class="sec">{g}</h3>

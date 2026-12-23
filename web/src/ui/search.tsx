@@ -17,6 +17,7 @@ import { addRecent, saved } from '../state/settings.ts';
 import { addStop } from '../state/nav.ts';
 import type { Place } from '../types.ts';
 import { dist, type LngLat } from '../util/geo.ts';
+import { quickCats, SightsHero } from './explore.tsx';
 import { Btn, Icon, PlaceIcon, Row } from './kit.tsx';
 
 const HINT: Record<SearchFor, string> = { go: 'Calle, sitio o ciudad', from: '¿Desde dónde sales?', stop: 'Añadir una parada', home: 'Dirección de tu casa', work: 'Dirección de tu trabajo', detour: 'Parar por el camino' };
@@ -148,14 +149,18 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
       <div class="page-body">
         {!q.value && why === 'from' && <Row lead={<i class="dot pink"><Icon n="navigation-arrow" s={18} /></i>} title="Mi ubicación" onClick={() => pick({ id: 'me', name: 'Mi ubicación', at: m ?? [0, 0] })} />}
         {!q.value && why === 'go' && (
-          <div class="cats">
-            {CATEGORIES.map((c) => (
-              <button type="button" key={c.id} onClick={() => { stack.value = stack.value.slice(0, -1); openAnyCategory(c); }}>
-                <i><PlaceIcon n={c.icon} s={20} /></i>
-                {c.label}
-              </button>
-            ))}
-          </div>
+          <>
+            {enabled('explore') && <SightsHero />}
+            <div class="cats">
+              {quickCats(11).map((c) => (
+                <button type="button" key={c.id} onClick={() => { stack.value = stack.value.slice(0, -1); openAnyCategory(c); }}>
+                  <i><PlaceIcon n={c.icon} s={20} /></i>
+                  {c.label}
+                </button>
+              ))}
+              <button type="button" onClick={() => push({ id: 'categories' })}><i><Icon n="dots-three-vertical" s={20} /></i>Más</button>
+            </div>
+          </>
         )}
         {!q.value && s.home && why !== 'home' && <Row lead={<i class="dot"><Icon n="house" s={18} /></i>} title="Casa" sub={s.home.address || s.home.name} onClick={() => pick(s.home!)} />}
         {!q.value && s.work && why !== 'work' && <Row lead={<i class="dot"><Icon n="briefcase" s={18} /></i>} title="Trabajo" sub={s.work.address || s.work.name} onClick={() => pick(s.work!)} />}

@@ -20,6 +20,19 @@ const ago = (p: Place) => {
   return m ? fmtDist(dist(m, p.at)) : undefined;
 };
 
+/** Categorías a mano: las de siempre o, si se conduce un camión, las suyas. */
+const TRUCK_FIRST = ['truck-parking', 'truck-fuel', 'truck-adblue', 'truck-repair', 'truck-shower', 'truck-food', 'truck-scale', 'industrial', 'services', 'wc', 'market'];
+export const quickCats = (n: number) => (settings.value.mode === 'truck' ? TRUCK_FIRST.map((id) => CATEGORIES.find((c) => c.id === id)!) : CATEGORIES.filter((c) => c.id !== 'sights')).slice(0, n);
+
+/** «Qué ver cerca»: el mismo botón en la pantalla principal, el buscador y la lista de categorías. */
+export const SightsHero = () => (
+  <button type="button" class="hero-sights" onClick={() => openSights()}>
+    <i><Icon n="binoculars" s={24} /></i>
+    <span><b>Qué ver cerca</b><small>Monumentos, museos, naturaleza y planes en familia</small></span>
+    <Icon n="caret-right" s={20} />
+  </button>
+);
+
 /** Pantalla principal: buscar, sitios guardados y recientes. */
 export function Explore() {
   const s = saved.value;
@@ -46,11 +59,12 @@ export function Explore() {
                 <button type="button" class="pill" key={f.id} onClick={() => openPlace(f)}><Icon n="star" s={18} />{f.name}</button>
               ))}
             </div>
+            {enabled('explore') && <SightsHero />}
           </>
         }
       >
         <div class="cats">
-          {CATEGORIES.slice(0, 7).map((c) => (
+          {quickCats(7).map((c) => (
             <button type="button" key={c.id} onClick={() => openAnyCategory(c)}>
               <i><PlaceIcon n={c.icon} s={20} /></i>
               {c.label}
@@ -61,13 +75,6 @@ export function Explore() {
             Más
           </button>
         </div>
-        {enabled('explore') && (
-          <button type="button" class="hero-sights" onClick={() => openSights()}>
-            <i><Icon n="binoculars" s={26} /></i>
-            <span><b>Qué ver cerca</b><small>Monumentos, museos, naturaleza, planes en familia y rutas de un día</small></span>
-            <Icon n="caret-right" s={20} />
-          </button>
-        )}
         {s.parked && (
           <Row
             lead={<i class="dot blue"><PlaceIcon n="parking" /></i>}
