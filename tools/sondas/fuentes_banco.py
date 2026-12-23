@@ -1,0 +1,45 @@
+"""Fuentes oficiales que NO usa Atajo para construir sus datos: sirven para medir el buscador con casos independientes."""
+import csv, io, json, re, urllib.parse, urllib.request
+UA = {'User-Agent': 'Atajo-datos/3.0 (+https://github.com/TsCesar/Atajo)'}
+def get(u, t=60): return urllib.request.urlopen(urllib.request.Request(u, headers={**UA, 'Accept': '*/*'}), timeout=t).read()
+def js(u, t=60): return json.loads(get(u, t))
+def ver(n, f):
+    try: r = f(); print(f'\n### {n}\n{json.dumps(r, ensure_ascii=False)[:1400]}')
+    except Exception as e: print(f'\n### {n} ERROR {type(e).__name__} {e}')
+ODS = lambda h, d, n=3, q='': js(f'https://{h}/api/explore/v2.1/catalog/datasets/{d}/records?limit={n}{q}')
+ver('unesco xml', lambda: get('https://whc.unesco.org/en/list/xml/').decode('utf8', 'replace')[:1300])
+ver('unesco datahub', lambda: [x['dataset_id'] for x in js('https://data.unesco.org/api/explore/v2.1/catalog/datasets?limit=60&where=search("heritage")')['results']])
+ver('unesco whc001', lambda: ODS('data.unesco.org', 'whc001', 2))
+ver('aeropuertos', lambda: get('https://davidmegginson.github.io/ourairports-data/airports.csv').decode()[:900])
+ver('sncf', lambda: ODS('ressources.data.sncf.com', 'gares-de-voyageurs', 2))
+ver('museos fr', lambda: ODS('data.culture.gouv.fr', 'musees-de-france-base-museofile', 2))
+ver('BAN', lambda: js('https://data.geopf.fr/geocodage/reverse?lon=4.8357&lat=45.7640&limit=2'))
+ver('PDOK', lambda: js('https://api.pdok.nl/bzk/locatieserver/search/v3_1/reverse?lat=52.0907&lon=5.1214&type=adres&rows=2'))
+ver('chicago', lambda: js('https://data.cityofchicago.org/resource/uupf-x98q.json?$limit=2&$where=latitude%20IS%20NOT%20NULL'))
+ver('nyc', lambda: js('https://data.cityofnewyork.us/resource/43nn-pn8j.json?$limit=2'))
+ver('metro londres', lambda: [(x['commonName'], x['lat'], x['lon']) for x in js('https://api.tfl.gov.uk/StopPoint/Mode/tube')['stopPoints'][:3]])
+for i in ('201132-0-museos', '208844-0-monumentos-edificios', '200186-0-polideportivos', '212769-0-atencion-medica', '201747-0-bibliobuses-bibliotecas', '202162-0-instalaciones-accesibles-municip'): ver('madrid ' + i, lambda: (lambda g: [len(g), g[0]])(js(f'https://datos.madrid.es/egob/catalogo/{i}.json')['@graph']))
+def censo():
+    p = js('https://datos.madrid.es/api/3/action/package_show?id=200085-0-censo-locales')['result']; return [(r.get('name'), r.get('format'), r.get('url')) for r in p['resources']][:14]
+ver('madrid censo', censo)
+def bcn():
+    p = js('https://opendata-ajuntament.barcelona.cat/data/api/3/action/package_show?id=cens-locals-planta-baixa-act-economica')['result']; return [(r.get('name'), r.get('format'), r.get('id'), r.get('datastore_active')) for r in p['resources']][-14:]
+ver('barcelona censo', bcn)
+ver('zaragoza', lambda: js('https://www.zaragoza.es/sede/servicio/equipamiento.json?rows=2&srsname=wgs84'))
+ver('valencia', lambda: [x['dataset_id'] for x in js('https://valencia.opendatasoft.com/api/explore/v2.1/catalog/datasets?limit=100')['results']])
+ver('renfe', lambda: js('https://data.renfe.com/api/3/action/datastore_search?resource_id=783e0626-6fa8-4ac7-a880-fa53144654ff&limit=2')['result']['records'])
+ver('municipios ods', lambda: ODS('public.opendatasoft.com', 'georef-spain-municipio', 1))
+ver('euskadi restaurantes', lambda: json.loads(re.sub(r'^\w+\(|\);?$', '', get('https://opendata.euskadi.eus/contenidos/ds_recursos_turisticos/restaurantes_sidrerias_bodegas/opendata/restaurantes.json').decode('utf8', 'replace').strip()))[:1])
+ver('euskadi alojamientos', lambda: get('https://opendata.euskadi.eus/contenidos/ds_recursos_turisticos/hoteles_de_euskadi/opendata/alojamientos.json').decode('utf8', 'replace')[:900])
+ver('donostia', lambda: js('https://www.donostia.eus/datosabiertos/api/3/action/package_search?q=farmacias&rows=2')['result']['count'])
+ver('andalucia', lambda: [(p['name'], [r.get('format') for r in p['resources']]) for p in js('https://www.juntadeandalucia.es/datosabiertos/portal/api/3/action/package_search?q=turismo+registro&rows=10')['result']['results']])
+ver('gva', lambda: [(p['name'], [(r.get('format'), r.get('url')) for r in p['resources']][-2:]) for p in js('https://dadesobertes.gva.es/api/3/action/package_search?q=establecimientos+turisticos&rows=8')['result']['results']])
+ver('gva industrial', lambda: [(p['name'], [(r.get('format'), r.get('url')) for r in p['resources']][-2:]) for p in js('https://dadesobertes.gva.es/api/3/action/package_search?q=areas+industriales&rows=8')['result']['results']])
+ver('jcyl industrial', lambda: [x['dataset_id'] for x in js('https://analisis.datosabiertos.jcyl.es/api/explore/v2.1/catalog/datasets?limit=30&where=search("industrial")')['results']])
+ver('jcyl poligonos', lambda: ODS('analisis.datosabiertos.jcyl.es', 'suelo-industrial', 1))
+ver('datos.gob.es poligonos', lambda: [(x.get('title'), [d.get('accessURL') for d in (x.get('distribution') if isinstance(x.get('distribution'), list) else [x.get('distribution') or {}])][:2]) for x in js('https://datos.gob.es/apidata/catalog/dataset/title/poligonos%20industriales?_pageSize=10')['result']['items']])
+ver('lisboa', lambda: [(p['name'], [(r.get('format'), r.get('url')) for r in p['resources']][:2]) for p in js('https://dados.cm-lisboa.pt/api/3/action/package_search?q=museus&rows=4')['result']['results']])
+ver('dublin/uk postcodes', lambda: js('https://api.postcodes.io/random/postcodes')['result'])
+ver('milano', lambda: [(p['name'], [(r.get('format'), r.get('url')) for r in p['resources']][:2]) for p in js('https://dati.comune.milano.it/api/3/action/package_search?q=musei&rows=4')['result']['results']])
+ver('buenos aires', lambda: [(p['name'], [(r.get('format'), r.get('url')) for r in p['resources']][:2]) for p in js('https://data.buenosaires.gob.ar/api/3/action/package_search?q=museos&rows=4')['result']['results']])
+ver('berlin', lambda: js('https://berlinonline.github.io/open-data-handbook/')[:1])
