@@ -20,7 +20,7 @@ import { fold, match, tokens } from '../../web/src/search/text.ts';
 import { dist, type LngLat } from '../../web/src/util/geo.ts';
 import type { Place } from '../../web/src/types.ts';
 
-interface Case { id: string; conjunto: 'desarrollo' | 'validacion'; tipo: string; pais: string; q: string; desde: LngLat; nombre?: string; nombres?: string[]; en: LngLat; km: number; fuente: string }
+interface Case { id: string; conjunto: 'desarrollo' | 'validacion'; tipo: string; variante?: string; pais: string; q: string; desde: LngLat; nombre?: string; nombres?: string[]; en: LngLat; km: number; fuente: string }
 const [out, rc2dir, from = '0', to = '1e9'] = process.argv.slice(2), UA = 'Atajo-banco-busqueda/3.0 (+https://github.com/TsCesar/Atajo)';
 const cases = (JSON.parse(fs.readFileSync(new URL('./casos-500.json', import.meta.url), 'utf8')).casos as Case[]).slice(+from, +to);
 const BASE = 'https://github.com/TsCesar/Atajo/releases/download/lugares/';
@@ -116,7 +116,7 @@ const rows: any[] = [];
 for (const [i, c] of cases.entries()) {
   memo = new Map();
   // Se alterna quién va primero: la segunda encuentra las respuestas ya pedidas, con su misma demora
-  const r: any = { id: c.id, conjunto: c.conjunto, tipo: c.tipo, pais: c.pais, q: c.q, fuente: c.fuente };
+  const r: any = { id: c.id, conjunto: c.conjunto, tipo: c.tipo, pais: c.pais, variante: c.variante, q: c.q, fuente: c.fuente };
   for (const v of (old ? (i % 2 ? ['rc3', 'rc2'] : ['rc2', 'rc3']) : ['rc3']) as ('rc2' | 'rc3')[]) r[v] = await measure(c, v);
   rows.push(r);
   fs.writeFileSync(out, JSON.stringify({ generado: new Date().toISOString(), paquetes: Object.fromEntries(Object.entries(pointer).map(([k, p]) => [k, p.v])), casos: rows }, null, 1));

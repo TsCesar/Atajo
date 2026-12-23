@@ -1,29 +1,44 @@
-# Banco de pruebas del buscador con servicios reales: compara la búsqueda de la RC1 con Universal Search
-# en las mismas consultas (tools/search-bench/casos.json) y guarda el resultado en la rama datos-lugares
-# (banco-busqueda/). Se ejecuta al cambiar el buscador en la rama de la RC2 o a mano. No publica nada más.
+# Banco del buscador con servicios reales: 500 búsquedas nacionales e internacionales con el algoritmo de la RC2 y con el
+# de la RC3, en el mismo momento y con las mismas respuestas (tools/search-bench/banco.ts). Se lanza al cambiar
+# tools/search-bench/pasada.txt o a mano. El resultado va a la rama datos-lugares (banco-busqueda/). No publica nada más.
 name: Banco de pruebas del buscador
 on:
   push:
-    branches: [develop/v2.0-rc2]
-    paths: ['web/src/search/**', 'tools/search-bench/**', '.github/workflows/banco-busqueda.yml']
+    branches: [develop/v2.0-rc3]
+    paths: ['tools/search-bench/pasada.txt', '.github/workflows/banco-busqueda.yml']
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
   group: banco-busqueda
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   banco:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Dependencias
+        run: cd web && npm ci --no-audit --no-fund
+      - name: Código de la RC2
+        run: |
+          git worktree add /tmp/rc2 fe4a9f9
+          ln -s "$GITHUB_WORKSPACE/web/node_modules" /tmp/rc2/web/node_modules
       - name: Ejecutar las búsquedas
-        timeout-minutes: 120
-        run: node --experimental-strip-types --no-warnings tools/search-bench/bench.ts out-banco.json
+        timeout-minutes: 225
+        run: |
+          # pasada.txt: «desde hasta [solo]»; «solo» mide solo la RC3
+          read -r desde hasta modo < <(grep -v '^#' tools/search-bench/pasada.txt | head -1)
+          [ "$modo" = solo ] && rc2= || rc2=/tmp/rc2
+          node --experimental-strip-types --no-warnings tools/search-bench/banco.ts out-banco.json "$rc2" "$desde" "$hasta"
+      - name: Resumen
+        if: always()
+        run: '[ ! -f out-banco.json ] || python3 tools/search-bench/informe.py out-banco.json | tee -a "$GITHUB_STEP_SUMMARY"'
       - name: Guardar en la rama datos-lugares
         if: always()
         run: |
@@ -31,13 +46,15 @@ jobs:
           set -e
           git config user.name 'atajo-datos'
           git config user.email 'atajo-datos@users.noreply.github.com'
-          git fetch --depth 1 origin datos-lugares
-          git worktree add /tmp/datos FETCH_HEAD
-          cd /tmp/datos && git checkout -B datos-lugares
-          mkdir -p banco-busqueda
           stamp=$(date -u +%Y%m%d-%H%M)
-          cp "$GITHUB_WORKSPACE/out-banco.json" "banco-busqueda/$stamp-${GITHUB_SHA::7}.json"
-          cp "$GITHUB_WORKSPACE/out-banco.json" banco-busqueda/ultimo.json
-          git add -A
-          git commit -qm "datos(banco): búsquedas reales $stamp (${GITHUB_SHA::7})"
-          git push origin datos-lugares
+          for i in 1 2 3 4 5; do
+            git fetch --depth 1 origin datos-lugares
+            rm -rf /tmp/datos; git worktree prune; git worktree add --detach /tmp/datos FETCH_HEAD
+            cd /tmp/datos; mkdir -p banco-busqueda
+            cp "$GITHUB_WORKSPACE/out-banco.json" "banco-busqueda/rc3-$stamp-${GITHUB_SHA::7}.json"
+            cp "$GITHUB_WORKSPACE/out-banco.json" banco-busqueda/rc3-ultimo.json
+            git add -A; git commit -qm "datos(banco): 500 búsquedas reales $stamp (${GITHUB_SHA::7})"
+            git push origin HEAD:datos-lugares && exit 0
+            cd "$GITHUB_WORKSPACE"; sleep $((RANDOM % 20))
+          done
+          exit 1

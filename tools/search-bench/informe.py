@@ -1,62 +1,51 @@
 #!/usr/bin/env python3
-"""Tablas de docs/busqueda.md a partir de los resultados del banco (rama datos-lugares, banco-busqueda/).
+"""Tablas de docs/informe-buscador.md a partir del resultado del banco (rama datos-lugares, banco-busqueda/rc3-*.json).
 
-Uso: python3 informe.py <pasada1.json> [<pasada2.json> ...]   (en orden; la última es la de referencia)
-Escribe Markdown en la salida: pasadas, por tipo, categorías y lo que queda mal en la última.
-"""
-import json, sys
+  informe.py <pasada.json> [--fallos]
 
-runs = [json.load(open(p, encoding='utf-8')) for p in sys.argv[1:]]
-pct = lambda v: f'{v:.1f}'.replace('.', ',') + ' %'
-sec = lambda ms: f'{ms / 1000:.2f}'.replace('.', ',') + ' s'
+Todo se da por separado para «validacion» (casos que no se han mirado para ajustar el buscador) y para el total."""
+import collections, json, statistics, sys
 
-print('### Pasadas\n')
-print('| Pasada (UTC) | Código | RC1 a la primera | RC2 a la primera | RC1 top 5 | RC2 top 5 | RC2: primer resultado (mediana) | RC2: falsos exactos | Photon sin respuesta |')
-print('| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |')
-for i, (p, r) in enumerate(zip(sys.argv[1:], runs)):
-    s = r['resumen']
-    code = p.rsplit('-', 1)[-1].replace('.json', '') if '-' in p.rsplit('/', 1)[-1] else ''
-    osm = [f for c in r['casos'] for f in c['rc2'].get('fuentes', []) if f['provider'] == 'osm']
-    down = sum(1 for f in osm if 'abort' in (f.get('error') or ''))
-    print(f"| {i + 1}.ª, {s['fecha'][11:16]} | `{code}` | {pct(s['rc1']['top1'])} | {pct(s['rc2']['top1'])} | {pct(s['rc1']['top5'])} | {pct(s['rc2']['top5'])} | {sec(s['rc2']['ms_primero_mediana'])} | {s['rc2'].get('falsos_completos', '—')} | {down} de {len(osm)} |")
+d = json.load(open(sys.argv[1], encoding='utf8')); C = d['casos']; V = [v for v in ('rc2', 'rc3') if any(v in c for c in C)]
+pct = lambda a, b: '—' if not b else f'{a / b * 100:.1f} %'.replace('.', ',')
+def sec(l, q=.5):
+    l = sorted(x for x in l if x is not None)
+    return '—' if not l else f'{l[min(len(l) - 1, int(len(l) * q))] / 1000:.2f} s'.replace('.', ',')
+N = {'rc2': 'RC2', 'rc3': 'RC3'}
 
-last = runs[-1]
-TIPOS = [('negocio', 'Negocios'), ('errata', 'Con erratas'), ('monumento', 'Monumentos'), ('direccion', 'Direcciones'),
-         ('abreviatura', 'Abreviaturas'), ('codigo-postal', 'Códigos postales'), ('rural', 'Pueblos y parajes'), ('coordenadas', 'Coordenadas')]
-print('\n### Por tipo de búsqueda (última pasada)\n')
-print('| Tipo | Casos | RC1 a la primera | RC2 a la primera | RC1 top 5 | RC2 top 5 |')
-print('| --- | ---: | ---: | ---: | ---: | ---: |')
-for k, n in TIPOS:
-    t = last['resumen']['por_tipo'].get(k)
-    if t:
-        print(f"| {n} | {t['casos']} | {pct(t['rc1_top1'])} | {pct(t['rc2_top1'])} | {pct(t['rc1_top5'])} | {pct(t['rc2_top5'])} |")
-s = last['resumen']
-print(f"\nTiempo total por búsqueda (mediana, con la búsqueda a fondo): RC1 {sec(s['rc1']['ms_mediana'])}, RC2 {sec(s['rc2']['ms_mediana'])}; "
-      f"el primer resultado de la RC2 llega en {sec(s['rc2']['ms_primero_mediana'])} (mediana). Duplicados en los cinco primeros: "
-      f"{s['rc1']['duplicados']} y {s['rc2']['duplicados']}.")
+def tabla(titulo, grupos):
+    print(f'\n### {titulo}\n')
+    print('| | Casos | ' + ' | '.join(f'{N[v]} {m}' for m in ('primero', 'entre 5') for v in V) + ' | ' + ' | '.join(f'{N[v]} falsos exactos' for v in V) + ' |')
+    print('| --- | ---: | ' + ' | '.join('---:' for _ in range(3 * len(V))) + ' |')
+    for g, l in grupos:
+        if l: print(f'| {g} | {len(l)} | ' + ' | '.join(pct(sum(c[v][m] for c in l), len(l)) for m in ('top1', 'top5') for v in V) + ' | ' + ' | '.join(str(sum(c[v]['falso'] for c in l)) for v in V) + ' |')
 
-print('\n### Todo el municipio (León)\n')
-print('| Categoría | Pasada | RC1 (su búsqueda por radio) | RC2 (todo el municipio) |')
-print('| --- | --- | ---: | ---: |')
-NOMBRES = {'farmacias-leon': 'Farmacias', 'gasolineras-leon': 'Gasolineras', 'restaurantes-leon': 'Restaurantes'}
-for c in last['categorias']:
-    shown = False
-    for i in range(len(runs) - 1, -1, -1):
-        x = next((y for y in runs[i]['categorias'] if y['id'] == c['id']), None)
-        if x and x.get('rc1_osm') is not None and x.get('rc2_osm_municipio') is not None:
-            print(f"| {NOMBRES.get(c['id'], c['id'])} | {i + 1}.ª | {x['rc1_osm']} | {x['rc2_osm_municipio']} |")
-            shown = True
-            break
-    if not shown:
-        print(f"| {NOMBRES.get(c['id'], c['id'])} | — | {c.get('rc1_osm', '—')} | sin respuesta de Overpass ni del Ministerio en ninguna pasada |")
-
-print('\n### Lo que queda mal en la última pasada\n')
-bad = [c for c in last['casos'] if not c['rc2'].get('top1')]
-if not bad:
-    print('Nada: todos los casos salen a la primera.')
-for c in bad:
-    r2 = c['rc2']
-    top = r2.get('cinco') or []
-    first = top[0].split(' | ')[0] if top else (r2.get('error') or 'nada')
-    where = 'entre los cinco primeros' if r2.get('top5') else 'fuera de los cinco primeros'
-    print(f"- **{c['q']}** ({c['tipo']}): el buscado sale {where}; primero, «{first}».")
+val = [c for c in C if c['conjunto'] == 'validacion']; dev = [c for c in C if c['conjunto'] == 'desarrollo']
+print(f"Pasada del {d['generado'][:16].replace('T', ' a las ')} UTC. Paquetes de lugares: {', '.join(f'{k} {v}' for k, v in d['paquetes'].items() if k in ('ES', 'FR', 'PT', 'GB', 'NL', 'US', 'IT', 'DE')) or len(d['paquetes'])}.")
+tabla('Resultado', [('Validación (independiente)', val), ('Desarrollo', dev), ('Total', C)])
+print('\n### Calidad, tiempos y fallos\n\n| Validación | ' + ' | '.join(N[v] for v in V) + ' |\n| --- | ' + ' | '.join('---:' for _ in V) + ' |')
+fila = lambda n, f: print(f'| {n} | ' + ' | '.join(f([c[v] for c in val]) for v in V) + ' |')
+if val:
+    fila('Falsos exactos: el primero se da por bueno y no lo es', lambda l: f"{sum(x['falso'] for x in l)} ({pct(sum(x['falso'] for x in l), len(l))})")
+    fila('Ubicación incorrecta: mismo nombre, otro sitio, sin avisar', lambda l: str(sum(x['lejos'] for x in l)))
+    fila('Sin ningún resultado', lambda l: str(sum(not x['n'] for x in l)))
+    fila('Tiempo hasta el primer resultado (mediana)', lambda l: sec([x['ms_primero'] for x in l]))
+    fila('Tiempo hasta el primer resultado útil (mediana)', lambda l: sec([x['ms_util'] for x in l]))
+    fila('Tiempo hasta el primer resultado útil (percentil 90)', lambda l: sec([x['ms_util'] for x in l], .9))
+    fila('Tiempo total (mediana)', lambda l: sec([x['ms'] for x in l]))
+    fila('Peticiones por búsqueda (media)', lambda l: f"{statistics.mean(sum(k[0] if isinstance(k, list) else k for k in x['peticiones'].values()) for x in l):.1f}".replace('.', ','))
+    fila('Búsquedas con error o sin acabar en 25 s', lambda l: str(sum(bool(x.get('error')) for x in l)))
+TIPO = {'comercio': 'Comercios (censos)', 'restaurante': 'Restaurantes', 'alojamiento': 'Alojamientos', 'direccion': 'Direcciones con portal', 'estacion': 'Estaciones', 'municipio': 'Municipios', 'poligono': 'Polígonos industriales', 'patrimonio': 'Patrimonio mundial', 'aeropuerto': 'Aeropuertos', 'museo': 'Museos', 'monumento': 'Monumentos', 'salud': 'Salud', 'deporte': 'Deporte', 'biblioteca': 'Bibliotecas', 'codigo postal': 'Códigos postales'}
+tabla('Por tipo (validación)', [(TIPO.get(t, t), [c for c in val if c['tipo'] == t]) for t, _ in collections.Counter(c['tipo'] for c in val).most_common()])
+tabla('Por país (validación)', [('España', [c for c in val if c['pais'] == 'ES']), ('Francia', [c for c in val if c['pais'] == 'FR']), ('Estados Unidos', [c for c in val if c['pais'] == 'US']), ('Reino Unido', [c for c in val if c['pais'] == 'GB']), ('Países Bajos', [c for c in val if c['pais'] == 'NL']), ('Otros países', [c for c in val if c['pais'] not in ('ES', 'FR', 'US', 'GB', 'NL')])])
+if any('variante' in c for c in C): tabla('Por forma de escribirlo (validación)', [(t, [c for c in val if c.get('variante') == t]) for t, _ in collections.Counter(c.get('variante') for c in val).most_common()])
+print('\n### Disponibilidad de los servicios\n\n| Servicio | Peticiones | Sin respuesta o con error |\n| --- | ---: | ---: |')
+tot = collections.defaultdict(lambda: [0, 0])
+for c in C:
+    for v in V[-1:]:
+        for h, k in c[v]['peticiones'].items(): a, b = k if isinstance(k, list) else (k, 0); tot[h][0] += a; tot[h][1] += b
+for h, (a, b) in sorted(tot.items(), key=lambda x: -x[1][0]): print(f'| {h} | {a} | {b} ({pct(b, a)}) |')
+if '--fallos' in sys.argv:
+    v = V[-1]; print(f'\n### Lo que no sale entre los cinco primeros en la {N[v]}\n')
+    for c in C:
+        if not c[v]['top5'] or c[v]['falso']: print(f"- [{c['conjunto'][:3]}] {c['tipo']} · {c['pais']} · «{c['q']}» → {c[v]['primero'] or 'nada'}{' · FALSO' if c[v]['falso'] else ''} · puesto {c[v]['puesto']} de {c[v]['n']}{' · ' + c[v]['error'] if c[v].get('error') else ''}")

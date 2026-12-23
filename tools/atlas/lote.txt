@@ -1,3 +1,7 @@
 # Países que construye atlas.yml al cambiar este fichero: código y, si se quiere partir de datos antiguos para
-# comprobar la detección de cambios, la fecha del extracto de OpenStreetMap (AAMMDD). Lote 7.
-ES 260101
+# comprobar la detección de cambios, la fecha del extracto de OpenStreetMap (AAMMDD). Lote 8.
+FR
+IT
+GB
+DE
+PL
