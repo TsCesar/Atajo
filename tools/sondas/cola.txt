@@ -1,3 +1,2 @@
-eventos.py
-trafico.py
-normativa.py
+normativa2.py
+trafico2.py

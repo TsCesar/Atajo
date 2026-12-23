@@ -5,7 +5,7 @@
  */
 import { classify, heritageOf, parseCharge, sightsNear, type Sight, type SightKind } from '../api/explore.ts';
 import { countriesNear } from '../api/world.ts';
-import { getJson } from '../api/http.ts';
+import { commonsThumb } from './media.ts';
 import { atlas } from '../atlas/live.ts';
 import { tagsOf } from '../atlas/kinds.ts';
 import type { AtlasPlace } from '../atlas/format.ts';
@@ -60,13 +60,11 @@ export function sightOf(p: AtlasPlace, cc: string, ver: string): Sight | null {
   const importance = Math.min(1, (p.imp ?? 0) * 0.85 + (heritage ? (heritage.includes('UNESCO') ? 0.2 : 0.1) : 0) + (t.image ? 0.05 : 0) + (t.wikipedia ? 0.05 : 0) + (kind === 'cultura' && p.cat === 'tourism:museum' ? 0.05 : 0) + 0.05);
   return {
     id: /^[nwr]\d/.test(p.id) ? `osm:${p.id}` : `lp:${p.id}`, name: p.name, at: p.at, kind, importance, description: t.description && t.description.length < 160 ? t.description : undefined, summary: t.description && t.description.length >= 160 ? t.description : undefined,
-    image: t.image && !/^https?:/.test(t.image) ? { url: commonsThumb(t.image, 480), file: t.image.replace(/^(File|Archivo):/, '') } : undefined,
+    image: t.image && !/^https?:/.test(t.image) ? { url: commonsThumb(t.image, 500), file: t.image.replace(/^(File|Archivo):/, '') } : undefined,
     hours: t.opening_hours, price, fee: price === 0 ? 'gratis' : t.fee === 'yes' || t.charge ? 'de pago' : undefined, wheelchair: t.wheelchair === 'yes' ? 'sí' : t.wheelchair === 'limited' ? 'en parte' : t.wheelchair === 'no' ? 'no' : undefined,
     website: t.website, phone: t.phone, heritage, sources: ['datos'], town: p.town, address: p.addr, article: t.wikipedia, wd: p.wd, alt: p.alt, period: t.periodo ?? t.start_date, architect: t.architect, live: { state: p.state, date: p.date, ver, cc },
   };
 }
-/** Miniatura de Wikimedia Commons. */
-export const commonsThumb = (file: string, width: number) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file.replace(/^(File|Archivo):/, ''))}?width=${width}`;
 
 const norm = (s: string) => fold(s).replace(/\b(de|del|la|el|los|las|san|santa|real|iglesia|museo)\b/g, ' ').replace(/\s+/g, ' ').trim();
 /** Quita repetidos: el mismo monumento como edificio, como sitio histórico y como atracción. */
@@ -139,34 +137,6 @@ export async function sightsIn(s: SightScope, signal?: AbortSignal, onPart?: (l:
   return { list: l, area: '', at, ver: '', live: true, muni };
 }
 
-// --- textos y fotos -------------------------------------------------------------------------------------------
-
-export interface Story { text: string; url: string; lang: string; image?: string }
-/** Resumen del artículo de Wikipedia de un sitio (CC BY-SA 4.0). */
-export async function storyOf(s: Sight, signal?: AbortSignal): Promise<Story | null> {
-  const m = /^([a-z-]+):(.+)$/.exec(s.article ?? '');
-  if (!m) return null;
-  const j = await getJson(`https://${m[1]}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(m[2].replace(/ /g, '_'))}?redirect=true`, { signal, timeout: 9000 });
-  return j?.extract ? { text: j.extract, url: j.content_urls?.mobile?.page ?? `https://${m[1]}.wikipedia.org/wiki/${encodeURIComponent(m[2])}`, lang: m[1], image: j.thumbnail?.source } : null;
-}
-export interface Photo { file: string; thumb: string; full: string; author: string; license: string; page: string; title: string }
-const strip = (s: string) => s.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
-const FREE = /^(cc0|cc[ -]by|public domain|pd|gfdl|fal|attribution|no restrictions|ogl)/i;
-/** Fotos libres de un sitio en Wikimedia Commons, con su autor y su licencia: su categoría y, si no, las hechas allí. */
-export async function photosOf(s: Sight, signal?: AbortSignal, max = 12): Promise<Photo[]> {
-  const props = '&prop=imageinfo&iiprop=url|extmetadata|mime|size&iiurlwidth=800', base = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*';
-  const read = (j: any): Photo[] => (j?.query?.pages ?? []).flatMap((p: any) => {
-    const i = p.imageinfo?.[0], m = i?.extmetadata ?? {}, lic = strip(m.LicenseShortName?.value ?? '');
-    if (!i?.thumburl || !/^image\/(jpeg|png|webp)$/.test(i.mime ?? '') || (i.width ?? 0) < 700 || !FREE.test(lic)) return [];
-    return [{ file: String(p.title).replace(/^File:/, ''), thumb: i.thumburl, full: i.url, author: strip(m.Artist?.value ?? '').slice(0, 80) || 'Autor desconocido', license: lic.slice(0, 40), page: i.descriptionurl, title: strip(m.ObjectName?.value ?? '').slice(0, 90) }];
-  });
-  const cat = s.wd ? await getJson(`https://www.wikidata.org/w/api.php?action=wbgetclaims&format=json&origin=*&entity=${s.wd}&property=P373`, { signal, timeout: 8000 }).then((j) => j?.claims?.P373?.[0]?.mainsnak?.datavalue?.value as string | undefined).catch(() => undefined) : undefined;
-  const out: Photo[] = [];
-  if (s.image?.file) out.push(...read(await getJson(`${base}&titles=${encodeURIComponent('File:' + s.image.file)}${props}`, { signal, timeout: 9000 }).catch(() => null)));
-  if (cat) out.push(...read(await getJson(`${base}&generator=categorymembers&gcmtype=file&gcmlimit=${max + 8}&gcmtitle=${encodeURIComponent('Category:' + cat)}${props}`, { signal, timeout: 9000 }).catch(() => null)));
-  if (out.length < 4) out.push(...read(await getJson(`${base}&generator=geosearch&ggsnamespace=6&ggscoord=${s.at[1]}|${s.at[0]}&ggsradius=90&ggslimit=${max}${props}`, { signal, timeout: 9000 }).catch(() => null)));
-  return [...new Map(out.map((p) => [p.file, p])).values()].slice(0, max);
-}
 /** Restaurantes de cocina de la zona cerca de un punto: para el planificador y «Gastronomía». */
 export async function regionalFood(at: LngLat, radius: number, signal?: AbortSignal): Promise<Sight[]> {
   const out: Sight[] = [];
@@ -174,6 +144,17 @@ export async function regionalFood(at: LngLat, radius: number, signal?: AbortSig
   await finder.next(60, { signal, budget: 6 });
   for (const p of finder.all) if (REGIONAL.test(p.tags?.cuisine ?? '')) out.push({ id: p.id, name: p.name, at: p.at, kind: 'gastronomia', importance: 0.15 + (p.conf ?? 0.5) * 0.2, hours: p.tags?.opening_hours, website: p.tags?.website, phone: p.tags?.phone, address: p.address, sources: ['datos'], live: p.live });
   return out.sort((a, b) => b.importance - a.importance).slice(0, 20);
+}
+/** Escapadas: lo más destacado del país (y de los vecinos) entre 15 y `max` km. */
+export async function getaways(at: LngLat, max = 110000, signal?: AbortSignal): Promise<Sight[]> {
+  const { packs } = await atlas.packs(countriesNear(at, max, 3), signal), out: Sight[] = [];
+  for (const k of packs) for (const p of await k.file.top(signal)) {
+    const d = dist(p.at, at);
+    if (d < 15000 || d > max) continue;
+    const s = sightOf(p, k.cc, k.ver);
+    if (s) out.push(s);
+  }
+  return dedupe(out).sort((a, b) => b.importance - dist(b.at, at) / 4e5 - (a.importance - dist(a.at, at) / 4e5)).slice(0, 40);
 }
 export const inBox = (l: Sight[], b: BBox) => l.filter((s) => inBbox(s.at, b));
 export const homeCountry = (at: LngLat) => countriesNear(at, 3000, 1)[0] ?? 'ES';
