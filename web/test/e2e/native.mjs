@@ -12,6 +12,15 @@ import fs from 'node:fs';
 import { REGION_DIR, region } from './world.mjs';
 const b = await browser(); let fails = 0, port = 18100;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Zona de los mapas del mundo: varios ficheros seguidos en uno solo, como los publica tools/mundo. */
+let zoneMemo = null;
+function zoneFile() {
+  if (zoneMemo) return zoneMemo;
+  const names = ['routing.bin.gz', 'search.json.gz'], bufs = names.map((n) => fs.readFileSync(`${REGION_DIR}/${n}`)), files = {};
+  let off = 0; const head = Buffer.alloc(5000, 7), all = Buffer.concat([head, ...bufs]); off = head.length;
+  names.forEach((n, i) => { files[n] = { off, size: bufs[i].length, sha256: region.files[n].sha256 }; off += bufs[i].length; });
+  return (zoneMemo = { all, files });
+}
 async function phone(sdk, o = {}) {
   const pc = await b.newContext(); await world(pc); const pp = await pc.newPage();
   const seen = [];
@@ -20,11 +29,11 @@ async function phone(sdk, o = {}) {
     const [, host, ...rest] = q.url.split('/'), url = `https://${host}/${rest.join('/')}`; let body = ''; for await (const c of q) body += c; seen.push({ url, ua: q.headers['user-agent'], method: q.method, body, range: q.headers.range });
     // Paquetes de región: se sirven por rangos y despacio, para poder pausar a mitad
     if (host === 'regiones.test') {
-      const f = `${REGION_DIR}/${rest[rest.length - 1]}`;
-      if (!fs.existsSync(f)) return r.writeHead(404).end();
-      const all = fs.readFileSync(f), m = /^bytes=(\d+)-$/.exec(q.headers.range ?? ''), from = m ? +m[1] : 0;
-      r.writeHead(m ? 206 : 200, { 'content-type': 'application/octet-stream', 'content-length': all.length - from, ...(m ? { 'content-range': `bytes ${from}-${all.length - 1}/${all.length}` } : {}) });
-      for (let i = from; i < all.length && !r.destroyed; i += 32768) { r.write(all.subarray(i, Math.min(all.length, i + 32768))); await wait(o.slow ?? 25); }
+      const name = rest[rest.length - 1], f = `${REGION_DIR}/${name}`;
+      if (name !== 'zona.atz' && !fs.existsSync(f)) return r.writeHead(404).end();
+      const all = name === 'zona.atz' ? zoneFile().all : fs.readFileSync(f), m = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range ?? ''), from = m ? +m[1] : 0, to = m?.[2] ? +m[2] + 1 : all.length;
+      r.writeHead(m ? 206 : 200, { 'content-type': 'application/octet-stream', 'content-length': to - from, ...(m ? { 'content-range': `bytes ${from}-${to - 1}/${all.length}` } : {}) });
+      for (let i = from; i < to && !r.destroyed; i += 32768) { r.write(all.subarray(i, Math.min(to, i + 32768))); await wait(o.slow ?? 25); }
       return r.end();
     }
     const x = await pp.evaluate(async ([url, method, body]) => { try { const r = await fetch(url, { method, body: body || undefined, headers: body ? { 'content-type': 'application/x-www-form-urlencoded' } : {} }), a = new Uint8Array(await r.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode(...a.subarray(i, i + 8192)); return { s: r.status, b: btoa(s), t: r.headers.get('content-type') }; } catch { return null; } }, [url, q.method, body]).catch(() => null); // la prueba pudo acabar con la petición en vuelo
@@ -148,12 +157,12 @@ await test('cierre del proceso web: se recarga y ofrece seguir', (s) => s >= 26 
   await x.sys('kill'); await p.reload(); await p.waitForSelector('text=Ibas hacia'); const s = await x.sys('state'); assert.equal(s.services, 0); assert.equal(s.wake, false); assert.equal(s.log.filter((l) => /^carga/.test(l)).length, 2);
 });
 await test('voces, dictado, teclado y llamadas', (s) => [24, 29, 35].includes(s), async (x) => {
-  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await x.sys('loc', { lat: A[1], lng: A[0] }); await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head'); await wait(400); const v = await p.evaluate(() => JSON.parse(AtajoNative.voices())); assert.deepEqual(v.map((z) => [z.id, z.region, z.net]), [['es-es-a', 'ES', false], ['es-es-net', 'ES', true], ['spa-b', 'ES', false], ['es-us-x', 'US', false]]);
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await x.sys('loc', { lat: A[1], lng: A[0] }); await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head'); await p.click('.row >> text=Voz y sonido'); await wait(400); const v = await p.evaluate(() => JSON.parse(AtajoNative.voices())); assert.deepEqual(v.map((z) => [z.id, z.region, z.net]), [['es-es-a', 'ES', false], ['es-es-net', 'ES', true], ['spa-b', 'ES', false], ['es-us-x', 'US', false]]);
   await p.selectOption('select >> nth=0', 'spa-b').catch(async () => { for (const s of await p.locator('select').all()) if ((await s.innerText()).includes('Voz 1')) await s.selectOption('spa-b'); }); await wait(600); let s = await x.sys('state', { clear: 1 }); assert.ok(s.log.includes('voz spa-b'), s.log.join('|')); assert.ok(s.log.some((l) => /^DICE En 300 metros/.test(l)));
   await x.sys('mode', { m: 2 }); await p.evaluate(() => AtajoNative.speak('Durante una llamada', false, 'alert')); await wait(300); s = await x.sys('state', { clear: 1 }); assert.ok(!s.log.some((l) => /DICE|suena/.test(l)), s.log.join('|')); await x.sys('mode', { m: 0 });
   await p.evaluate(() => { AtajoNative.speak('uno', false, ''); AtajoNative.speak('', false, 'speed'); AtajoNative.speak('dos', false, 'alert'); }); await wait(2600); s = await x.sys('state', { clear: 1 }); assert.deepEqual(s.log.filter((l) => /DICE|suena/.test(l)), ['DICE uno', 'suena 2', 'suena 1', 'DICE dos']); assert.equal(s.ducked, false);
   await p.evaluate(() => { AtajoNative.speak('larga '.repeat(20), false, ''); AtajoNative.speak('urgente', true, ''); }); await wait(500); s = await x.sys('state', { clear: 1 }); assert.equal(s.log.filter((l) => /DICE/.test(l)).at(-1), 'DICE urgente');
-  await x.sys('back'); await p.click('.find-box'); await p.click('[aria-label="Buscar por voz"]'); await wait(150); assert.ok((await x.sys('state')).log.some((l) => /RECOGNIZE_SPEECH/.test(l))); await x.sys('speech', { text: 'calle de "pelayo"' }); await wait(500); assert.equal(await p.inputValue('input[type=search]'), 'calle de "pelayo"');
+  await x.sys('back'); await wait(200); await x.sys('back'); await p.click('.find-box'); await p.click('[aria-label="Buscar por voz"]'); await wait(150); assert.ok((await x.sys('state')).log.some((l) => /RECOGNIZE_SPEECH/.test(l))); await x.sys('speech', { text: 'calle de "pelayo"' }); await wait(500); assert.equal(await p.inputValue('input[type=search]'), 'calle de "pelayo"');
   s = await x.sys('insets', { t: 83, b: 50, ime: 800 }); assert.ok(s.log.includes('relleno 800'), s.log.join('|'));
 });
 await test('regiones: descarga reanudable, solo con wifi, comprobación SHA-256, servir a la página y borrar', (s) => [24, 35].includes(s), async (x) => {
@@ -192,5 +201,21 @@ await test('regiones: descarga reanudable, solo con wifi, comprobación SHA-256,
   assert.ok(JSON.parse(await p.evaluate(() => AtajoNative.storage())).free > 0);
   await x.sys('stop'); await x.sys('destroy');
 }, { slow: 30 });
+await test('mapas del mundo: una zona por tramos de un solo fichero, con pausa y sin volver a bajar lo que no cambia', (s) => [24, 35].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box');
+  const z = zoneFile(), files = Object.entries(z.files).map(([name, f]) => ({ url: 'https://regiones.test/mapas/zona.atz', name, ...f })), man = { ...region, id: 'lu-zona', name: 'Zona', kind: 'zona', files: z.files };
+  const job = (v) => JSON.stringify({ id: 'lu-zona', name: 'Zona', manifest: { ...man, version: v }, files, wifiOnly: false });
+  const last = () => p.evaluate(() => (window.__ev ?? []).filter((e) => e[0] === 'download').map((e) => e[1]).at(-1));
+  const until = async (ok, ms = 30000) => { for (let t = Date.now(); Date.now() - t < ms; await wait(100)) { const l = await last(); if (l && ok(l)) return l; } assert.fail(JSON.stringify(await last())); };
+  await p.evaluate((j) => AtajoNative.download(j), job('2026-12-01')); await until((l) => l.state === 'downloading' && l.done > 150000);
+  await p.evaluate(() => AtajoNative.downloadPause('lu-zona')); await until((l) => l.state === 'paused'); await wait(300); await p.evaluate((j) => AtajoNative.download(j), job('2026-12-01')); await until((l) => l.state === 'done', 45000);
+  const asked = x.seen.filter((q) => q.url.endsWith('zona.atz')).map((q) => /bytes=(\d+)-(\d+)/.exec(q.range ?? '')?.slice(1).map(Number)); const f0 = files[0];
+  assert.ok(asked.every(Boolean), 'todo por tramos'); assert.ok(asked.some(([a]) => a > f0.off && a < f0.off + f0.size), 'sigue a mitad de un tramo tras la pausa'); assert.ok(asked.every(([, b]) => files.some((f) => b === f.off + f.size - 1)), 'nunca pide más de su tramo');
+  assert.deepEqual(await p.evaluate(async () => { const a = await fetch('regiones/lu-zona/routing.bin'); return [a.status, (await a.arrayBuffer()).byteLength]; }), [200, region.files['routing.bin.gz'].raw]);
+  // Versión nueva con los mismos ficheros: se copian, no se descargan otra vez
+  const n = x.seen.filter((q) => q.url.endsWith('zona.atz')).length; await p.evaluate(() => (window.__ev = [])); await p.evaluate((j) => AtajoNative.download(j), job('2026-12-22')); await until((l) => l.state === 'done');
+  assert.equal(x.seen.filter((q) => q.url.endsWith('zona.atz')).length, n, 'ha vuelto a bajar lo que no ha cambiado'); assert.equal(JSON.parse(await p.evaluate(() => AtajoNative.regions()))[0].version, '2026-12-22');
+  await x.sys('stop'); await x.sys('destroy');
+}, { slow: 12 });
 await test('sin motor de voz sigue funcionando', (s) => s === 35, async (x) => { await x.open(); await x.p.waitForSelector('.find-box'); await wait(300); await x.p.evaluate(() => AtajoNative.speak('hola', false, 'alert')); await wait(1300); const s = await x.sys('state'); assert.ok(s.log.includes('suena 1')); assert.equal(s.ducked, false); }, { props: ['-Dnotts=1'] });
 await b.close(); console.log(fails ? `${fails} fallos` : 'todo bien'); process.exit(fails ? 1 : 0);
