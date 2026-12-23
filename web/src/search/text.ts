@@ -1,7 +1,8 @@
 /**
  * Texto para buscar: normalizar, partir en palabras, quitar las que no distinguen, desplegar
- * abreviaturas y comparar con tolerancia a erratas. Sin dependencias: se prueba aparte.
+ * abreviaturas y comparar con tolerancia a erratas. Solo depende de una ayuda de util: se prueba aparte.
  */
+import { own } from '../util/own.ts';
 
 /** Minúsculas, sin tildes ni diéresis (la ñ se conserva) y sin signos. */
 export function fold(s: string): string {
@@ -59,9 +60,9 @@ export function tokens(s: string): Tokens {
   const all: string[] = [];
   for (const w of fold(s).split(' ')) {
     if (!w) continue;
-    const x = ABBR[w];
+    const x = own(ABBR, w);
     if (x) all.push(...x.split(' '));
-    else all.push(CANON[w] ?? w);
+    else all.push(own(CANON, w) ?? w);
   }
   const key = all.filter((w) => !STOP.has(w));
   const open = /\S$/.test(s) ? all[all.length - 1] : undefined;

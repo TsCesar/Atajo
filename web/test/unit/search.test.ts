@@ -233,3 +233,12 @@ test('banco real (3.ª pasada): un nombre suelto también se busca en toda Espa�
   await runSearch(env, 'Calle Alhambra 3', { near: MAD, deep: true });
   assert.ok(!env.calls.some((u) => /nominatim/.test(u) && !/viewbox/.test(u)), 'una dirección no se busca en toda España');
 });
+
+test('palabras que son nombres de propiedades de JavaScript no rompen nada («constructor», «toString»)', () => {
+  // Una celda real del índice abierto (Barcelona) fallaba entera con «x.split is not a function»
+  for (const w of ['constructor', 'toString', 'valueOf', '__proto__', 'hasOwnProperty']) {
+    const t = tokens(`Reformas El ${w} Barcelona`);
+    assert.ok(t.all.every((x) => typeof x === 'string'), w);
+    assert.ok(match(tokens('el constructor'), `Bar El ${w}`).score >= 0);
+  }
+});

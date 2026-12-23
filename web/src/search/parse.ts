@@ -1,6 +1,7 @@
 import type { Place } from '../types.ts';
 import type { LngLat } from '../util/geo.ts';
 import { kindOf } from '../api/kinds.ts';
+import { own } from '../util/own.ts';
 
 /**
  * Lectores de las respuestas de cada servicio de búsqueda. Sin red ni dependencias del teléfono: los usan
@@ -44,7 +45,7 @@ export function fromCartoCiudad(j: any): Place[] {
     const [via] = String(c.address ?? '').split(', ');
     const street = title(portal && c.portalNumber ? via.replace(new RegExp(`\\s${c.portalNumber}(\\s.*)?$`), '') : via);
     const t = String(c.type ?? '');
-    const kind = portal ? 'Dirección' : CC_KIND[t] ?? (t === 'callejero' || t === 'carretera' ? 'Calle' : 'Lugar');
+    const kind = portal ? 'Dirección' : own(CC_KIND, t) ?? (t === 'callejero' || t === 'carretera' ? 'Calle' : 'Lugar');
     const name = t === 'codpost' ? `Código postal ${c.postalCode ?? c.address}` : portal && c.portalNumber ? `${street}, ${c.portalNumber}${c.extension ? ` ${c.extension}` : ''}` : street;
     return [{
       id: `cc:${c.id}`,

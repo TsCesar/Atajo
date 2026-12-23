@@ -6,6 +6,7 @@ import type { Place } from '../types.ts';
 import { meters, snap } from './router.ts';
 import type { Graph } from './graph.ts';
 import { nameOf } from './graph.ts';
+import { own } from '../util/own.ts';
 
 type P = [number, number];
 export interface OfflineIndex {
@@ -34,7 +35,7 @@ export function words(s: string): string[] {
     .replace(/[^a-z0-9 ]+/g, ' ')
     .split(/\s+/)
     .filter(Boolean)
-    .map((w) => ABBR[w] ?? w)
+    .map((w) => own(ABBR, w) ?? w)
     .filter((w) => !STOP.has(w));
 }
 

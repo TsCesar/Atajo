@@ -1,5 +1,6 @@
 import type { LngLat } from '../util/geo.ts';
 import type { Mode } from '../types.ts';
+import { own } from '../util/own.ts';
 
 /**
  * Atajo Navigation API: enlaces `atajo://` que otras apps, webs o atajos del sistema pueden abrir.
@@ -83,9 +84,9 @@ export function parseLink(raw: string): LinkAction | null {
   let avoid: AvoidKey[] | undefined;
   if (one('avoid') !== null) {
     const parts = one('avoid')!.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
-    const bad = parts.find((x) => !AVOID[x]);
+    const bad = parts.find((x) => !own(AVOID, x));
     if (bad) return { kind: 'error', why: `Preferencia desconocida en avoid: ${bad.slice(0, 20)} (usa tolls, motorways, ferries o unpaved)` };
-    avoid = [...new Set(parts.map((x) => AVOID[x]))];
+    avoid = [...new Set(parts.map((x) => own(AVOID, x)!))];
   }
 
   /** Destino: coordenadas (lat y lng, o ll=lat,lng) o una dirección. */

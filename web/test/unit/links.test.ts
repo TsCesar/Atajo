@@ -53,5 +53,7 @@ test('Navigation API: preferencias de ruta (avoid) y nombres que resuelve Univer
   assert.deepEqual(a, { kind: 'navigate', to: { address: 'Karting GP de León', name: undefined }, mode: 'car', avoid: ['tolls', 'motorways'] });
   assert.equal(parseLink('atajo://plan?to=42.6,-5.57&avoid=tolls')!.kind, 'plan');
   assert.deepEqual((parseLink('atajo://plan?to=42.6,-5.57&avoid=tolls') as any).avoid, ['tolls']);
+  // Un enlace de otra app con un nombre de propiedad de JavaScript se rechaza con un motivo, sin romperse
+  for (const bad of ['constructor', 'toString', '__proto__']) assert.equal(parseLink(`atajo://navigate?lat=40&lng=-3&avoid=${bad}`)!.kind, 'error', bad);
   assert.equal(parseLink('atajo://navigate?lat=42.6&lng=-5.57&avoid=helicoptero')!.kind, 'error');
 });

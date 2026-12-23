@@ -1,5 +1,6 @@
 import type { Camera, Hazard, HazardKind } from '../types.ts';
 import type { LngLat } from '../util/geo.ts';
+import { own } from '../util/own.ts';
 
 /**
  * Lectura de los ficheros DATEX II de la DGT y del Servei Català de Trànsit (nap.dgt.es).
@@ -112,10 +113,10 @@ export function parseIncidents(xml: string, now = Date.now()): Hazard[] {
       const det = /<(?:\w+:)?detailedCauseType[^>]*>\s*<(?:\w+:)?\w+[^>]*>([^<]+)</.exec(cause)?.[1].trim() ?? '';
       const rest = cause ? r.replace(cause, '') : r;
       const manage = val(rest, 'roadOrCarriagewayOrLaneManagementType') ?? '';
-      const [k0, l0] = CAUSE[type] ?? ['other', 'Incidencia'];
-      const d = DETAIL[det];
+      const [k0, l0] = own(CAUSE, type) ?? ['other', 'Incidencia'];
+      const d = own(DETAIL, det);
       let kind: HazardKind = d?.[0] ?? k0;
-      const why = d?.[1] ?? l0, how = MANAGE[manage] ?? '';
+      const why = d?.[1] ?? l0, how = own(MANAGE, manage) ?? '';
       let label = why, detail = how || undefined;
       if (CLOSED.has(manage)) {
         kind = 'closed';
@@ -168,11 +169,11 @@ export function parseIncidentsV1(xml: string, now = Date.now()): Hazard[] {
       const type = /type="(?:\w+:)?(\w+)"/.exec(head)?.[1] ?? '', id = /\sid="([^"]+)"/.exec(head)?.[1] ?? String(out.length);
       const start = time(val(r, 'overallStartTime')), end = time(val(r, 'overallEndTime'));
       if ((start && start > now + 1800e3) || (end && end < now)) continue;
-      const [k0, l0] = V1[type] ?? ['other', 'Incidencia'];
+      const [k0, l0] = own(V1, type) ?? ['other', 'Incidencia'];
       const sub = /<(?:\w+:)?(?:roadMaintenanceType|abnormalTrafficType|vehicleObstructionType|environmentalObstructionType|poorEnvironmentType|obstructionType|weatherRelatedRoadConditionType|constructionWorkType)[^>]*>([^<]+)</.exec(r)?.[1].trim();
-      const d = sub ? DETAIL[sub] : undefined;
+      const d = sub ? own(DETAIL, sub) : undefined;
       const effect = val(r, 'effectOnRoadLayout') ?? val(r, 'roadOrCarriagewayOrLaneManagementType') ?? '';
-      const how = MANAGE[effect] ?? '';
+      const how = own(MANAGE, effect) ?? '';
       const closed = CLOSED.has(effect) || val(r, 'impactOnTraffic') === 'impossible';
       const a = point(first(r, 'from')), b = point(first(r, 'to')), p = a ?? b ?? point(r);
       if (!p) continue;
