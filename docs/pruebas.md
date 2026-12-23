@@ -17,7 +17,7 @@ usan servicios y datos reales; **ninguna se ha hecho en un teléfono físico ni 
 | Android simulado | `node test/e2e/native.mjs 24,35` (el código Java no cambia desde la RC1, que pasó en 8 niveles de API) | 29 ejecuciones de 17 pruebas (12 en API 24 y 17 en API 35): todas superadas | simulada |
 | Actualización 1.0 → RC2 | `upgrade.mjs` con la 1.0 compilada | 4 de 4 | simulada |
 | Actualización RC1 → RC2 | `upgrade-rc1.mjs` (nuevo) con los recursos web del APK de la RC1: casa, favorito, reciente, ajustes (también el perfil «Rendimiento», que ahora se llama «Máxima fluidez») y región descargada | 3 de 3 | simulada |
-| Banco de búsquedas | 55 búsquedas y 3 categorías con servicios reales desde GitHub Actions, RC1 frente a RC2, cinco pasadas | RC2 92,7 % a la primera (RC1 74,5 %), 96,4 % entre los cinco primeros, 0 falsos exactos (6.ª pasada) ([`busqueda.md`](busqueda.md)) | **real** |
+| Banco de búsquedas | 55 búsquedas y 3 categorías con servicios reales desde GitHub Actions, RC1 frente a RC2, seis pasadas | RC2 92,7 % a la primera (RC1 74,5 %), 96,4 % entre los cinco primeros, 0 falsos exactos (6.ª pasada) ([`busqueda.md`](busqueda.md)) | **real** |
 | Regiones de España | Generación real en GitHub Actions y comprobación del catálogo publicado | 19 mapas, 52 provincias y red principal; 2,54 GB; SHA-256 de cada fichero en el catálogo ([`mapas-sin-conexion.md`](mapas-sin-conexion.md)) | **real** |
 | Rendimiento | `measure.mjs` y `idle.mjs`, RC1 y RC2 en la misma sesión | sin diferencias que se puedan afirmar ([`rendimiento.md`](rendimiento.md)) | simulada |
 | APK | `apkcheck.py`, `aapt2 dump badging`, certificados v2 con androguard | correctos (abajo) | — |
