@@ -11,5 +11,5 @@ if [ "$v" = latest ]; then
   case $e in europe/great-britain|europe/united-kingdom) f=europe/united_kingdom;; asia/gcc-states) f=;; esac
   if [ -n "$f" ] && baja "https://download.openstreetmap.fr/extracts/$f-latest.osm.pbf" 2 20; then echo "OpenStreetMap Francia: $f"; exit 0; fi
 fi
-baja "https://download.geofabrik.de/$e-$v.osm.pbf" 12 60 && { echo "Geofabrik (tras esperar): $e"; exit 0; }
+baja "https://download.geofabrik.de/$e-$v.osm.pbf" 5 45 && { echo "Geofabrik (tras esperar): $e"; exit 0; }
 echo "No se ha podido descargar $e"; exit 1
