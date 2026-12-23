@@ -28,8 +28,11 @@ const val = (b: string, t: string) => new RegExp(`<${t}>([^<]*)</${t}>`).exec(b)
 export const madrid = (xml: string, now = Date.now()): Hazard[] => (xml.match(/<Incidencia>[\s\S]*?<\/Incidencia>/g) ?? []).flatMap((b) => {
   const at: LngLat = [+val(b, 'longitud'), +val(b, 'latitud')], a = Date.parse(val(b, 'fh_inicio').slice(0, 19)), z = Date.parse(val(b, 'fh_final').slice(0, 19)), text = val(b, 'descripcion');
   if (!at[0] || !at[1] || now < a || (z > a && now > z)) return [];
-  const works = val(b, 'es_obras') === 'S', crash = val(b, 'es_accidente') === 'S', closed = /corte total|cortad[ao]/i.test(text) && !/carril/i.test(text);
-  return [mk(`mad:${val(b, 'id_incidencia')}`, closed ? 'closed' : crash ? 'accident' : works ? 'works' : 'other', at, closed ? 'Calle cortada' : crash ? 'Accidente' : works ? 'Obras' : 'Incidencia', { detail: text.slice(0, 220) || undefined, since: a || undefined })];
+  const works = val(b, 'es_obras') === 'S', crash = val(b, 'es_accidente') === 'S', cut = /corte total|cortad[ao]/i.test(text) && !/carril/i.test(text);
+  // «Previsión de corte total en horario nocturno de 22:00 a 6:00»: solo está cortado a esas horas
+  const h = /de (\d{1,2}):(\d{2}) a (\d{1,2}):(\d{2})/.exec(text), d = new Date(now), m = d.getHours() * 60 + d.getMinutes(), from = h ? +h[1] * 60 + +h[2] : 0, to = h ? +h[3] * 60 + +h[4] : 1440;
+  const closed = cut && (from < to ? m >= from && m < to : m >= from || m < to);
+  return [mk(`mad:${val(b, 'id_incidencia')}`, closed ? 'closed' : crash ? 'accident' : works || cut ? 'works' : 'other', at, closed ? 'Calle cortada' : cut ? `Corte previsto de ${h![1]}:${h![2]} a ${h![3]}:${h![4]}` : crash ? 'Accidente' : works ? 'Obras' : 'Incidencia', { detail: text.slice(0, 220) || undefined, since: a || undefined })];
 });
 /** Autopistas alemanas: avisos y cortes de las que usa la ruta. */
 export const autobahn = (j: any, road: string, now = Date.now()): Hazard[] => (j?.closure ?? j?.warning ?? j?.roadworks ?? []).flatMap((x: any) => {
@@ -44,8 +47,8 @@ export const autobahn = (j: any, road: string, now = Date.now()): Hazard[] => (j
 export const finland = (j: any): Hazard[] => (j?.features ?? []).flatMap((f: any) => {
   const p = f.properties ?? {}, c = JSON.stringify(f.geometry ?? '').match(/\[(-?[\d.]+),(-?[\d.]+)/), a = p.announcements?.[0];
   if (!c || !a || p.trafficAnnouncementType === 'ENDED') return [];
-  const acc = /ACCIDENT/.test(p.trafficAnnouncementType ?? ''), closed = (a.features ?? []).some((x: any) => /suljettu|closed/i.test(x.name ?? x));
-  return [mk(`fi:${p.situationId}`, closed ? 'closed' : acc ? 'accident' : 'other', [+c[1], +c[2]], closed ? 'Carretera cortada' : acc ? 'Accidente' : 'Incidencia', { road: a.locationDetails?.roadAddressLocation?.primaryPoint?.roadAddress?.road ? String(a.locationDetails.roadAddressLocation.primaryPoint.roadAddress.road) : undefined, since: Date.parse(p.releaseTime) || undefined })];
+  const acc = /ACCIDENT/.test(p.trafficAnnouncementType ?? ''), closed = (a.features ?? []).some((x: any) => /tie on suljettu|road closed/i.test(x.name ?? x)), names = (a.features ?? []).map((x: any) => String(x.name ?? x)).join(' '), lane = /kaista.*suljettu|lane closed/i.test(names), works = /ty[öo]maa|tiety|roadwork/i.test(names);
+  return [mk(`fi:${p.situationId}`, closed ? 'closed' : acc ? 'accident' : lane ? 'lane' : works ? 'works' : 'other', [+c[1], +c[2]], closed ? 'Carretera cortada' : acc ? 'Accidente' : lane ? 'Carril cortado' : works ? 'Obras' : 'Incidencia', { road: a.locationDetails?.roadAddressLocation?.primaryPoint?.roadAddress?.road ? String(a.locationDetails.roadAddressLocation.primaryPoint.roadAddress.road) : undefined, since: Date.parse(p.releaseTime) || undefined })];
 });
 export const london = (j: any): Hazard[] => (Array.isArray(j) ? j : []).flatMap((x: any) => {
   const c = /\[(-?[\d.]+),(-?[\d.]+)\]/.exec(x.point ?? '');

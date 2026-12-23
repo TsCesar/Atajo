@@ -9,10 +9,11 @@ kilómetro); si faltan, con la población citada. El trazado sigue la carretera 
 cuadra con los kilómetros de la norma, el tramo queda sin situar: la app lo enseña en texto, no como certeza.
 Cataluña publica su resolución en el DOGC y no está incluida.
 """
-import collections, concurrent.futures as futures, datetime as D, heapq, html, json, math, re, subprocess, sys, unicodedata, urllib.request
+import collections, concurrent.futures as futures, datetime as D, heapq, html, json, math, os, re, subprocess, sys, unicodedata, urllib.request
 
 UA = {'User-Agent': 'Atajo-datos/3.0 (+https://github.com/TsCesar/Atajo)', 'Accept': 'application/xml'}
 MES = {m: i + 1 for i, m in enumerate('enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split())}
+CRUDO = os.environ.get('BOE_CRUDO')  # carpeta con los XML ya bajados, para probar sin red
 DIA = {'lunes': 0, 'martes': 1, 'miercoles': 2, 'jueves': 3, 'viernes': 4, 'sabado': 5, 'domingo': 6}
 
 
@@ -305,6 +306,67 @@ def camino(g, a, b, cerca=9000):
     return path[::-1]
 
 
+def hitos(fichero, g):
+    """Puntos kilométricos conocidos de cada carretera: hitos de OpenStreetMap y radares y cámaras de la DGT, que llevan su kilómetro."""
+    out, grid = collections.defaultdict(list), {}
+    for r, n in g.items():
+        m = grid[r] = collections.defaultdict(list)
+        for p in n: m[(int(p[0] * 500), int(p[1] * 500))].append(p)
+
+    def cerca(r, p, tol):
+        k = (int(p[0] * 500), int(p[1] * 500)); c = [(metros(p, q), q) for i in range(-1, 2) for j in range(-1, 2) for q in grid[r].get((k[0] + i, k[1] + j), ())]
+        return min(c)[1] if c and min(c)[0] < tol else None
+    por = collections.defaultdict(list)
+    for r in grid:
+        for k in grid[r]: por[k].append(r)
+    n = 0
+    if fichero:
+        for l in open(fichero, encoding='utf8'):
+            f = json.loads(l); t = f['properties']; p = tuple(f['geometry']['coordinates'][:2]); d = t.get('distance') or t.get('pk') or t.get('milestone') or t.get('name') or ''
+            m = re.match(r'(?:km|p\.?k\.?)?\s*(\d{1,4})(?:[.,+](\d{1,3}))?(?:\s*km)?$', d.strip(), re.I)
+            if not m: continue
+            km = int(m[1]) + (int(m[2]) / 10 ** len(m[2]) if m[2] else 0); ref = re.sub(r'\s+', '', (t.get('ref') or t.get('road_ref') or t.get('highway:ref') or '')).upper()
+            k = (int(p[0] * 500), int(p[1] * 500))
+            for r in [ref] if ref in g else {r for i in range(-1, 2) for j in range(-1, 2) for r in por.get((k[0] + i, k[1] + j), ())} if not ref else ():
+                q = cerca(r, p, 260 if ref else 50)
+                if q: out[r].append((km, q)); n += 1
+    for u in () if CRUDO else ('https://nap.dgt.es/datex2/v3/dgt/DevicePublication/camaras_datex2_v37.xml', 'https://nap.dgt.es/datex2/dgt/PredefinedLocationsPublication/radares/content.xml'):
+        try: x = get(u)
+        except Exception as e: print('  sin', u, e, file=sys.stderr); continue  # noqa: BLE001
+        v = lambda b, t: (re.search(rf'<(?:\w+:)?{t}(?:\s[^>]*)?>([^<]*)<', b) or [0, ''])[1].strip()  # noqa: E731
+        for b in re.findall(r'<(?:\w+:)?(?:device|predefinedLocation)\s.*?</(?:\w+:)?(?:device|predefinedLocation)>', x, re.S):
+            r = re.sub(r'\s+', '', v(b, 'roadName') or v(b, 'roadNumber')).upper(); km = v(b, 'kilometerPoint') or (float(v(b, 'referencePointDistance') or 0) / 1000)
+            if r in g and v(b, 'latitude') and km:
+                q = cerca(r, (float(v(b, 'longitude')), float(v(b, 'latitude'))), 150)
+                if q: out[r].append((float(km), q)); n += 1
+    # Fuera los que contradicen a la mayoría: su distancia a los vecinos no puede superar los kilómetros que los separan
+    for r, l in out.items():
+        l.sort(); bien = []
+        for i, (km, p) in enumerate(l):
+            v = [x for x in l[max(0, i - 6):i] + l[i + 1:i + 7] if abs(x[0] - km) < 40]
+            if not v or sum(metros(p, q) / 1000 <= abs(k - km) * 1.15 + 1.5 for k, q in v) >= len(v) / 2: bien.append((km, p))
+        out[r] = bien
+    print(f'hitos y equipos situados: {n} en {len(out)} carreteras')
+    return out
+
+
+def en_pk(g, h, km):
+    """Lugar del kilómetro `km`: el hito más cercano, o entre dos, siguiendo la carretera. None si no hay ninguno a menos de 6 km."""
+    if km is None or not h: return None
+    a = max((x for x in h if x[0] <= km), default=None, key=lambda x: x[0]); b = min((x for x in h if x[0] >= km), default=None, key=lambda x: x[0])
+    d = [x for x in (a, b) if x and abs(x[0] - km) <= 6]
+    if not d: return None
+    best = min(d, key=lambda x: abs(x[0] - km))
+    if abs(best[0] - km) <= 0.6 or not (a and b) or b[0] - a[0] > 25: return best[1] if abs(best[0] - km) <= 3 else None
+    c = camino(g, a[1], b[1], 500) or camino(g, b[1], a[1], 500)
+    if not c: return best[1] if abs(best[0] - km) <= 3 else None
+    if metros(c[0], a[1]) > metros(c[-1], a[1]): c = c[::-1]
+    L = [0]
+    for u, v in zip(c, c[1:]): L.append(L[-1] + metros(u, v))
+    if not (b[0] - a[0]) * 0.6 - 1 <= L[-1] / 1000 <= (b[0] - a[0]) * 1.5 + 1: return best[1] if abs(best[0] - km) <= 3 else None
+    t = L[-1] * (km - a[0]) / (b[0] - a[0]); i = min(range(len(L)), key=lambda i: abs(L[i] - t)); return c[i]
+
+
 def simplifica(c, tol=8):
     if len(c) < 3: return c
     keep = {0, len(c) - 1}; st = [(0, len(c) - 1)]
@@ -330,49 +392,73 @@ def polilinea(c):
 
 def main():
     y, pbf, ciudades, out = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4]
-    main_, more = resolucion(y)
+    fich = sys.argv[5] if len(sys.argv) > 5 else None
+    xml = lambda i: open(f'{CRUDO}/{i}.xml', encoding='utf8').read() if CRUDO else get(f'https://www.boe.es/diario_boe/xml.php?id={i}')  # noqa: E731
+    main_, more, otras = (('BOE-A-2026-1255', D.date(2026, 1, 20)), ['BOE-A-2026-4377', 'BOE-A-2026-7127', 'BOE-A-2026-13892'], [('BOE-A-2026-2147', D.date(2026, 1, 30)), ('BOE-A-2026-2625', D.date(2026, 2, 5))]) if CRUDO else resolucion(y)
     if not main_: print(f'La resolución de {y} todavía no se ha publicado'); sys.exit(3)
-    i, d = main_; x = get(f'https://www.boe.es/diario_boe/xml.php?id={i}'); tr = leer(x, y)
-    print(f'{i} ({d}): {len(tr)} tramos; la modifican {more}')
-    J = json.load(open(ciudades)); town = collections.defaultdict(list)
+    i, d = main_; tr = leer(xml(i), y, cambios([xml(m) for m in more], y)); ids = [i] + more
+    print(f'{i} ({d}): {len(tr)} filas; aplicadas las que la modifican: {more}')
+    for o, _ in otras:
+        x = xml(o); l = euskadi(x, y) if 'Vasco' in x[:9000] else navarra(x, y) if 'Navarra' in x[:9000] else []
+        print(f'{o}: {len(l)} filas'); tr += l; ids.append(o)
+    J = [json.loads(l) for l in open(ciudades, encoding='utf8')] if ciudades.endswith('l') else json.load(open(ciudades)); town = collections.defaultdict(list)
     for t in lugares(J): town[fold(t[0])].append(t)
-    refs = {re.sub(r'\s+', '', t['r']).upper() for t in tr if t['r'] != '*'}
-    g = carreteras(pbf, refs); memo = {}
+    norm = lambda r: [re.sub(r'\s+', '', x).upper() for x in re.sub(r'\(.*', '', r).split('/')]  # noqa: E731
+    refs = {x for t in tr if t['r'] != '*' for x in norm(t['r'])}
+    g = carreteras(pbf, refs)
+    # «A-6/AP-6»: la carretera cambia de nombre dentro del tramo
+    for t in tr:
+        n = norm(t['r'])
+        if len(n) > 1 and '/'.join(n) not in g:
+            u = collections.defaultdict(list)
+            for r in n:
+                for k, v in g[r].items(): u[k] += v
+            g['/'.join(n)] = u
+    hh = hitos(fich, g); memo = {}
 
     def sitio(name, road, near=None):
         """Población o enlace citado: el homónimo más cercano a esa carretera."""
-        s = fold(re.sub(r'\(.*?\)', ' ', name)); s = re.sub(r'\b(enlace|salida|limite|frontera|alto|cruce|acceso|de la|a la)\b.*', '', s).strip(' .-') or fold(name)
-        s = re.sub(r'^s\. ', 'san ', s)
+        s = fold(re.sub(r'\(.*?\)', ' ', name)); s = re.sub(r'\b(enlace|salida|limite|cruce|acceso)\b.*', '', s).strip(' .-') or fold(name)
+        s = re.sub(r'\b(sant\. )?ntra\. sra\. ', 'nuestra senora ', re.sub(r'^s\. ', 'san ', s)); s = re.sub(r'^(frontera|alto|puerto|pto\.) (de |del )?', '', s)
         for k in (s, s.split(' - ')[0], s.split('/')[0].strip(), s.split('-')[0].strip()):
             c = town.get(k)
             if c:
                 ns = list(road)[::25] if road else []
                 return min(c, key=lambda t: min((metros((t[1], t[2]), n) for n in ns), default=0))
         return None
-    ok = 0
+    ok, como = 0, collections.Counter()
     for t in tr:
         if t['r'] == '*': continue
-        r = re.sub(r'\s+', '', t['r']).upper(); key = (r, t['a'][1], t['b'][1], t['s'] == 'Ambos sentidos')
+        r = '/'.join(norm(t['r'])); key = (r, tuple(t['a']), tuple(t['b']), t['s'].lower().startswith('ambos'))
         if key not in memo:
-            A, B = sitio(t['a'][1], g[r]), sitio(t['b'][1], g[r]); l = None
-            if A and B and A[:3] != B[:3]:
-                km = abs((t['a'][0] or 0) - (t['b'][0] or 0)); l = []
+            memo[key] = None; km = abs((t['a'][0] or 0) - (t['b'][0] or 0)); G = g[r]
+            P = [en_pk(G, hh.get(r), t[k][0]) if t[k][0] is not None else None for k in 'ab']; T = [sitio(t[k][1], G) if t[k][1] else None for k in 'ab']; T = [x and (x[1], x[2]) for x in T]
+            for modo, (A, B) in (('hitos', P), ('hito y población', (P[0] or T[0], P[1] or T[1])), ('poblaciones', T)):
+                if not G or not A or not B or metros(A, B) < 300: continue
+                l = []
                 for p, q in ((A, B), (B, A)) if t['s'].lower().startswith('ambos') else ((A, B),):
-                    c = camino(g[r], (p[1], p[2]), (q[1], q[2]))
+                    c = camino(G, p, q, 2500 if modo == 'hitos' else 9000)
                     if not c: l = None; break
-                    L = sum(metros(u, v) for u, v in zip(c, c[1:])) / 1000
-                    if not (km * 0.7 - 4 <= L <= km * 1.35 + 6): print(f'  no cuadra {t["r"]} {t["a"]} {t["b"]}: {L:.0f} km', file=sys.stderr); l = None; break
+                    L = sum(metros(u, v) for u, v in zip(c, c[1:])) / 1000; f = 1 if modo == 'hitos' else 2
+                    if not (km * (1 - 0.15 * f) - 2 * f <= L <= km * (1 + 0.15 * f) + 3 * f): print(f'  no cuadra {t["r"]} {t["a"]} {t["b"]} por {modo}: {L:.0f} km', file=sys.stderr); l = None; break
                     l.append(polilinea(simplifica(c)))
-            elif not (A and B): print(f'  sin situar {t["r"]} {t["a"][1]} ({bool(A)}) {t["b"][1]} ({bool(B)})', file=sys.stderr)
-            memo[key] = l
+                if l: memo[key] = l; como[modo] += 1; break
+            else: print(f'  sin situar {t["r"]} {t["a"]} ({"PK" if P[0] else ""} {"pob" if T[0] else ""}) {t["b"]} ({"PK" if P[1] else ""} {"pob" if T[1] else ""})', file=sys.stderr)
         if memo[key]: t['g'] = memo[key]; ok += 1
-    n = sum(t['r'] != '*' for t in tr)
-    print(f'situados {ok} de {n}')
-    json.dump({'v': 1, 'cc': 'ES', 'anio': y, 'norma': {'id': i, 'fecha': d.isoformat(), 'url': f'https://www.boe.es/buscar/doc.php?id={i}', 'modifican': more}, 'festivos': [f.isoformat() for f in sorted(festivos(y))], 'generado': D.date.today().isoformat(), 'tramos': tr}, open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    n = sum(t['r'] != '*' for t in tr); u = sum(v is not None for v in memo.values())
+    print(f'situadas {ok} de {n} filas; tramos distintos: {u} de {len(memo)} ({dict(como)})')
+    json.dump({'v': 1, 'cc': 'ES', 'anio': y, 'norma': {'id': i, 'fecha': d.isoformat(), 'url': f'https://www.boe.es/buscar/doc.php?id={i}', 'modifican': more, 'otras': [o for o, _ in otras]}, 'festivos': [f.isoformat() for f in sorted(festivos(y))], 'generado': D.date.today().isoformat(), 'tramos': tr}, open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 
 def lugares(J):
-    """Nomenclátor de la app (web/public/ciudades.json), solo España: [nombre, lon, lat], una fila por alias."""
+    """Poblaciones: [nombre, lon, lat], una fila por alias. De OpenStreetMap (geojsonl) o, si no, del nomenclátor de la app."""
+    if isinstance(J, list):
+        for f in J:
+            t = f['properties']; x, y = f['geometry']['coordinates'][:2]
+            for k in {t.get(n) for n in ('name', 'name:es', 'alt_name', 'official_name', 'short_name')} - {None}:
+                for p in {k, *re.split(r'[/;,(]| - ', k)}:
+                    if len(p.strip(' )')) > 2: yield [p.strip(' )'), x, y]
+        return
     for n, x, y, c in zip(J['n'], J['x'], J['y'], J['c'].split() if isinstance(J['c'], str) else J['c']):
         if c != 'ES': continue
         for k in n.split('|'):

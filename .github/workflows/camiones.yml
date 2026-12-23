@@ -24,15 +24,18 @@ jobs:
           # Hitos kilométricos: sitúan los puntos kilométricos que cita la norma
           osmium tags-filter es.osm.pbf n/highway=milestone -o hitos.osm.pbf
           osmium export hitos.osm.pbf -f geojsonseq -x print_record_separator=false -o hitos.geojsonl
+          # Poblaciones y puertos que cita la norma (muchas son pedanías)
+          osmium tags-filter es.osm.pbf n/place=city,town,village,hamlet,suburb,neighbourhood,quarter,locality,isolated_dwelling n/mountain_pass=yes n/natural=saddle -o pob.osm.pbf
+          osmium export pob.osm.pbf -f geojsonseq -x print_record_separator=false --geometry-types=point | grep '"name"' > poblaciones.geojsonl
           rm es.osm.pbf; ls -lh red.osm.pbf hitos.geojsonl; wc -l hitos.geojsonl
       - name: Guardar la red y los hitos (sirven para probar el lector fuera de aquí)
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: cp red.osm.pbf camion-red-es.osm.pbf && gzip -k hitos.geojsonl && mv hitos.geojsonl.gz camion-hitos-es.geojsonl.gz && gh release upload mapas camion-red-es.osm.pbf camion-hitos-es.geojsonl.gz --clobber
+        run: cp red.osm.pbf camion-red-es.osm.pbf && gzip -kf hitos.geojsonl && mv hitos.geojsonl.gz camion-hitos-es.geojsonl.gz && gzip -c poblaciones.geojsonl > camion-poblaciones-es.geojsonl.gz && gh release upload mapas camion-red-es.osm.pbf camion-hitos-es.geojsonl.gz camion-poblaciones-es.geojsonl.gz --clobber
       - name: Leer la resolución y situar los tramos
         run: |
           set -o pipefail
           for y in $(date +%Y) $(( $(date +%Y) + 1 )); do
-            python3 tools/camion/calendario.py $y red.osm.pbf web/public/ciudades.json camion-calendario-es-$y.json 2>&1 | tee -a registro.txt || { [ ${PIPESTATUS[0]} = 3 ] && continue; echo "::error title=Registro::$(tail -c 3500 registro.txt | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+            python3 tools/camion/calendario.py $y red.osm.pbf poblaciones.geojsonl camion-calendario-es-$y.json hitos.geojsonl 2>&1 | tee -a registro.txt || { [ ${PIPESTATUS[0]} = 3 ] && continue; echo "::error title=Registro::$(tail -c 3500 registro.txt | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
           done
           ls -l camion-calendario-es-*.json || { echo "::error title=Registro::$(tail -c 3500 registro.txt | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
       - name: Publicar

@@ -220,7 +220,7 @@ export function parseIncidentsX(xml: string, now = Date.now()): Hazard[] {
     if (!p && line && !/31370/.test(line[1])) { const n = line[2].trim().split(/\s+/).map(Number); if (n.length >= 4 && Math.abs(n[0]) < 90) { a = { at: [n[1], n[0]] }; b = { at: [n[n.length - 1], n[n.length - 2]] }; p = a; } }
     if (!p) continue;
     const link = /<(?:\w+:)?value[^>]*>([^<]{1,12})<\/[^>]+>\s*<\/[^>]+>\s*<\/[^>]+>\s*<(?:\w+:)?tpegOtherPointDescriptorType>linkName/.exec(r)?.[1], why = d?.[1] ?? l0;
-    out.push({ id: `${cc}:${id}`, kind: closed ? 'closed' : (d?.[0] ?? k0), at: p.at, ...(a && b ? { to: b.at } : {}), label: closed ? how : type === 'RoadOrCarriagewayOrLaneManagement' ? how : why, detail: closed && why !== 'Tráfico regulado' ? `Motivo: ${why.toLowerCase()}` : undefined, road: val(r, 'roadNumber') ?? link?.replace(/\s+/g, ''), since: start, src: 'oficial' });
+    out.push({ id: `${cc}:${id}`, kind: closed ? 'closed' : (d?.[0] ?? k0), at: p.at, ...(a && b ? { to: b.at } : {}), label: closed ? how : type === 'RoadOrCarriagewayOrLaneManagement' ? how : why, detail: closed && why !== 'Tráfico regulado' ? `Motivo: ${why.toLowerCase()}` : undefined, road: (val(r, 'roadNumber') ?? link)?.replace(/\s+/g, '').replace(/^([A-Z]+)0+(?=\d)/, '$1'), since: start, src: 'oficial' });
   }
   return out;
 }
