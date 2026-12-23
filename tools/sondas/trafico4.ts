@@ -2,7 +2,7 @@
 const store = new Map<string, string>();
 (globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) };
 const { parseIncidentsX } = await import('../../web/src/api/datex.ts');
-const w = await import('../../web/src/api/worldtraffic.ts');
+const w = await import('../../web/src/api/incidents.ts');
 const UA = { 'User-Agent': 'Atajo-datos/3.0 (+https://github.com/TsCesar/Atajo)', 'Digitraffic-User': 'Atajo' };
 const show = (id: string, l: any[], raw = '') => {
   const by: Record<string, number> = {};
