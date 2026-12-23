@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { activeAt, affects, hoursText, type CalRow } from '../../src/truck/calendar.ts';
 import { freshDriver, LIMITS, planDriving, tripCost } from '../../src/truck/hours.ts';
+import { valhallaUrl } from '../../src/api/routing.ts';
 import { KINDS, maxMass, review, speedLimits } from '../../src/truck/profiles.ts';
 import { evaluate, forbids, type Truck } from '../../src/truck/rules.ts';
 
@@ -76,4 +77,17 @@ test('calendario oficial: día, hora y a quién afecta', () => {
   assert.ok(activeAt(adr, c, new Date('2026-12-28T08:00').getTime()), 'lunes');
   assert.ok(!activeAt(adr, c, new Date('2026-12-25T08:00').getTime()), 'festivo');
   assert.equal(hoursText([[540, 660], [840, 1200]]), 'de 9:00 a 11:00 y de 14:00 a 20:00');
+});
+
+test('furgoneta y autocaravana: medidas sí, señales de camión no', () => {
+  const van: Truck = { id: 'v', name: 'v', kind: 'furgoneta', ...structuredClone(KINDS.furgoneta.make) }, camper: Truck = { id: 'a', name: 'a', kind: 'autocaravana', ...structuredClone(KINDS.autocaravana.make), mma: 4.5, weight: 4.2 };
+  assert.deepEqual(evaluate({ g: 'no' }, 1, van), [], 'una furgoneta de 3,5 t puede pasar por «prohibido a camiones»');
+  assert.deepEqual(evaluate({ g: 'no' }, 1, camper), [], 'una autocaravana no transporta mercancías');
+  assert.equal(evaluate({ h: 2.8 }, 1, camper)[0].hard, true, 'no cabe por un gálibo de 2,8 m');
+  assert.equal(evaluate({ t: 3.5 }, 1, camper)[0].hard, true, 'el límite de masa vale para todos');
+  assert.equal(evaluate({ r: 3.5 }, 1, camper)[0].hard, false, 'el de vehículos de mercancías se avisa');
+  assert.ok(review({ ...van, mma: 5 }).some((x) => x.bad), 'una furgoneta de más de 3,5 t es un camión');
+  assert.ok(review(camper).some((x) => /C1/.test(x.text)));
+  const u = new URL(valhallaUrl({ stops: [[-3.7, 40.4], [-3.6, 40.5]], mode: 'truck', truck: camper, avoid: { tolls: false, motorways: false, ferries: false, unpaved: false } } as any)), q = JSON.parse(u.searchParams.get('json')!);
+  assert.equal(q.costing, 'auto'); assert.equal(q.costing_options.auto.height, 3.1); assert.equal(q.costing_options.auto.top_speed, 90);
 });

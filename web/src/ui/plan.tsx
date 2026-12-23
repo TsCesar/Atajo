@@ -11,7 +11,8 @@ import { lineMeters, orderStops } from '../util/order.ts';
 import { set, settings } from '../state/settings.ts';
 import { motorized, type Maneuver, type Mode, type Route } from '../types.ts';
 import { activeTruck, physical } from '../state/truck.ts';
-import { TruckCard, truckLine } from './truck.tsx';
+import { modeName } from '../truck/profiles.ts';
+import { TruckCard, truckLine, VEHICLE_ICON } from './truck.tsx';
 import { Btn, Icon, landscape, Row, Shield, Sheet, Spinner, Toggle, type IconName } from './kit.tsx';
 import { maneuverSvg } from './maneuver.ts';
 
@@ -95,7 +96,7 @@ function RouteCard({ r, on, onClick }: { r: Route; on: boolean; onClick: () => v
         {c?.closed && <em class="bad">Corte en {c.closed.h.road ?? 'la ruta'}</em>}
         {r.tolls.length > 0 && <em title="El importe no se conoce: no hay datos abiertos de tarifas">Peaje: {Math.max(1, Math.round(r.tolls.reduce((s, [a, b]) => s + b - a, 0) / 1000))} km</em>}
         {r.ferry && <em>Con ferry</em>}
-        {r.truck && (r.truck.blocks.length ? <em class="bad">No apta para tu camión</em> : r.truck.sparse || r.truck.missing.length ? <em class="warn">Comprobación incompleta</em> : <em class="good">Restricciones comprobadas</em>)}
+        {r.truck && (r.truck.blocks.length ? <em class="bad">No apta para tu vehículo</em> : r.truck.sparse || r.truck.missing.length ? <em class="warn">Comprobación incompleta</em> : <em class="good">Restricciones comprobadas</em>)}
         {r.restricted && <em class="warn">Acceso restringido</em>}
         {!!c?.radars && <em>{c.radars} {c.radars === 1 ? 'radar' : 'radares'}</em>}
         {!!c?.jams && <em class="warn">{c.jams} {c.jams === 1 ? 'incidencia' : 'incidencias'}</em>}
@@ -132,14 +133,14 @@ export function Planner() {
           <div class="modes" role="tablist">
             {MODES.map((m) => (
               <button type="button" role="tab" key={m.v} aria-selected={p.mode === m.v} class={p.mode === m.v ? 'on' : ''} onClick={() => p.mode !== m.v && editPlan({ mode: m.v })}>
-                <Icon n={m.n} s={24} />
-                <span>{m.label}</span>
+                <Icon n={m.v === 'truck' && truck ? VEHICLE_ICON[truck.kind] : m.n} s={24} />
+                <span>{m.v === 'truck' ? modeName(truck) : m.label}</span>
               </button>
             ))}
           </div>
         }
       >
-        {p.mode === 'truck' && (truck ? <Row lead={<i class="dot"><Icon n="truck" s={20} /></i>} title={truck.name} sub={truckLine(truck)} end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'trucks' })} /> : <div class="fail"><p>Para calcular rutas de camión hacen falta sus medidas y su peso.</p><Btn n="truck" label="Añadir mi camión" kind="main" onClick={() => push({ id: 'trucks' })} /></div>)}
+        {p.mode === 'truck' && (truck ? <Row lead={<i class="dot"><Icon n={VEHICLE_ICON[truck.kind]} s={20} /></i>} title={truck.name} sub={truckLine(truck)} end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'trucks' })} /> : <div class="fail"><p>Camión, furgoneta o autocaravana: para calcular rutas por las que quepa hacen falta sus medidas y su peso.</p><Btn n="truck" label="Añadir mi camión" kind="main" onClick={() => push({ id: 'trucks' })} /></div>)}
         {p.loading && <Spinner label={p.mode === 'truck' ? 'Calculando y comprobando la ruta' : 'Calculando la ruta'} />}
         {p.error && (
           <div class="fail">

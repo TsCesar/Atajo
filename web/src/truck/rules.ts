@@ -18,7 +18,9 @@ export interface Rule {
   z?: 'no' | 'destino' | 'ruta'; za?: 'no' | 'destino' | 'ruta'; tc?: 'A' | 'B' | 'C' | 'D' | 'E';
   v?: number; c?: string[]; f?: Rule; k?: Rule;
 }
-export type TruckKind = 'rigido' | 'tractora' | 'remolque' | 'articulado' | 'cisterna' | 'trenCarretera';
+export type TruckKind = 'rigido' | 'tractora' | 'remolque' | 'articulado' | 'cisterna' | 'trenCarretera' | 'furgoneta' | 'autocaravana';
+/** Furgonetas y autocaravanas: medidas grandes, pero ni señales de camión ni tacógrafo (salvo lo que se indica en cada sitio). */
+export const isLight = (t: Pick<Truck, 'kind'>) => t.kind === 'furgoneta' || t.kind === 'autocaravana';
 /** Código de restricción en túneles del ADR (columna 15 de la tabla A) */
 export type TunnelCode = '' | 'B' | 'C' | 'D' | 'E';
 export interface Truck {
@@ -51,8 +53,8 @@ const n1 = (x: number) => (Math.round(x * 100) / 100).toLocaleString('es-ES', { 
 /** Margen con el que un gálibo ya se avisa aunque quepa (metros). */
 export const TIGHT = 0.15;
 
-/** ¿Le toca al camión una regla «hgv»? Desde 3,5 t de masa máxima autorizada. */
-const isHgv = (t: Truck) => t.mma > 3.5;
+/** ¿Le toca una regla «hgv»? A los vehículos de mercancías de más de 3,5 t de masa máxima autorizada. */
+const isHgv = (t: Truck) => t.mma > 3.5 && t.kind !== 'autocaravana';
 const joined = (t: Truck) => t.trailer || t.kind === 'articulado' || t.kind === 'trenCarretera' || t.kind === 'remolque';
 
 function basic(r: Rule, t: Truck, out: Issue[]) {
@@ -63,7 +65,8 @@ function basic(r: Rule, t: Truck, out: Issue[]) {
   over('longitud', r.l, t.length, 'Longitud', 'm');
   over('masa', r.t, t.weight, 'Masa en carga', 't');
   over('eje', r.a, t.axle, 'Masa por eje', 't');
-  if (r.r !== undefined && t.mma > r.r) out.push({ kind: 'mma', hard: true, limit: r.r, have: t.mma, text: `Prohibido a camiones de más de ${n1(r.r)} t de masa máxima autorizada` });
+  // La señal R-107 es para vehículos de mercancías: a una autocaravana se le avisa, no se le cierra
+  if (r.r !== undefined && t.mma > r.r) out.push(t.kind === 'autocaravana' ? { kind: 'mma', hard: false, limit: r.r, have: t.mma, text: `Prohibido a camiones de más de ${n1(r.r)} t: comprueba si la señal también afecta a autocaravanas` } : { kind: 'mma', hard: true, limit: r.r, have: t.mma, text: `Prohibido a vehículos de mercancías de más de ${n1(r.r)} t de masa máxima autorizada` });
   if (isHgv(t)) {
     if (r.g === 'no') out.push({ kind: 'prohibido', hard: true, text: 'Prohibido el paso a camiones' });
     else if (r.g === 'permiso') out.push({ kind: 'permiso', hard: true, text: 'Camiones solo con autorización' });

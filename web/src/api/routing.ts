@@ -1,6 +1,6 @@
 import { Line, angDiff, decodePolyline, dist, type LngLat } from '../util/geo.ts';
 import { motorized, type Lane, type Maneuver, type ManeuverType, type Mode, type Modifier, type RoadSpan, type Route } from '../types.ts';
-import type { Truck } from '../truck/rules.ts';
+import { isLight, type Truck } from '../truck/rules.ts';
 import { getJson, HttpError, isAbort } from './http.ts';
 import { conn } from '../state/net.ts';
 
@@ -39,7 +39,8 @@ const COSTING: Record<Mode, string> = { car: 'auto', moto: 'motorcycle', bike: '
 export class RouteError extends Error {}
 
 export function valhallaUrl(r: RouteRequest): string {
-  const costing = COSTING[r.mode];
+  // Furgoneta y autocaravana van por las calles de un coche, con sus medidas; las señales de camión no les tocan
+  const light = r.mode === 'truck' && !!r.truck && isLight(r.truck), costing = light ? 'auto' : COSTING[r.mode];
   const motor = motorized(r.mode);
   const opts: Record<string, unknown> = { use_ferry: r.avoid.ferries ? 0 : 0.5 };
   if (motor) {
@@ -47,7 +48,8 @@ export function valhallaUrl(r: RouteRequest): string {
     if (r.avoid.motorways) opts.use_highways = 0;
     if (r.avoid.unpaved && r.mode !== 'moto') opts.exclude_unpaved = true;
   }
-  if (r.mode === 'truck' && r.truck) {
+  if (light) Object.assign(opts, { height: r.truck!.height, width: r.truck!.width, ...(r.truck!.kind === 'furgoneta' || r.truck!.mma > 3.5 ? { top_speed: 90 } : {}) });
+  else if (r.mode === 'truck' && r.truck) {
     const t = r.truck;
     // Medidas reales y masa de este viaje; las vías con «hgv=no» quedan fuera (es lo que hace por defecto)
     Object.assign(opts, { height: t.height, width: t.width, length: t.length, weight: t.weight, axle_load: t.axle, axle_count: t.axles, hazmat: t.adr.on, top_speed: 90, use_truck_route: 0.6 });
@@ -102,7 +104,7 @@ async function offlineRoutes(r: RouteRequest): Promise<Route[] | null> {
 }
 
 export async function fetchRoutes(r: RouteRequest): Promise<Route[]> {
-  if (r.mode === 'truck' && !r.truck) throw new RouteError('Elige o crea primero el perfil de tu camión.');
+  if (r.mode === 'truck' && !r.truck) throw new RouteError('Elige o crea primero el perfil de tu vehículo.');
   // Sin conexión: directamente con la región descargada, sin esperar a que fallen los servidores
   if (conn.value === 'offline' && offlineRouter) {
     let routes: Route[] | null = null;
@@ -141,7 +143,7 @@ export async function fetchRoutes(r: RouteRequest): Promise<Route[]> {
 
 /** Sin ruta de camión se dice, y no se ofrece la de coche: puede llevar a un puente o a una calle por los que no cabe. */
 function explainTruck(e: unknown): string {
-  const s = e instanceof HttpError && /No path|NoRoute|442/.test(e.body) ? 'No hay una ruta apta para tu camión entre esos puntos con las restricciones registradas.' : e instanceof HttpError && /No suitable edges|171/.test(e.body) ? 'Ningún acceso apto para tu camión cerca de ese punto. Prueba con la entrada de mercancías o una calle más ancha.' : explain(e);
+  const s = e instanceof HttpError && /No path|NoRoute|442/.test(e.body) ? 'No hay una ruta apta para tu vehículo entre esos puntos con las restricciones registradas.' : e instanceof HttpError && /No suitable edges|171/.test(e.body) ? 'Ningún acceso apto para tu vehículo cerca de ese punto. Prueba con la entrada de mercancías o una calle más ancha.' : explain(e);
   return `${s} No se usa una ruta de coche en su lugar.`;
 }
 

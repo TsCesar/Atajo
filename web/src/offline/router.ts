@@ -8,7 +8,7 @@
  */
 import type { Avoid } from '../api/routing.ts';
 import { motorized, type Mode } from '../types.ts';
-import { evaluate, type Issue, type Truck } from '../truck/rules.ts';
+import { evaluate, isLight, type Issue, type Truck } from '../truck/rules.ts';
 import {
   cls, destOf, edgePoints, F_DESTINATION, F_FERRY, F_LINK, F_MOTORROAD, F_ROUNDABOUT, F_TOLL, F_TUNNEL, F_UNPAVED,
   isNone, lanesOf, maxOf, MODE_BIT, N_BLOCK_BIKE, N_BLOCK_MOTOR, N_SIGNALS, nameOf, refOf, banned, wayFlags, type Graph,
@@ -109,7 +109,7 @@ interface TruckTable { f: Uint8Array; b: Uint8Array }
 const tableCache = new WeakMap<Graph, Map<string, TruckTable>>();
 const truckKey = (t: Truck, when: Date) => `${t.height}/${t.width}/${t.length}/${t.weight}/${t.mma}/${t.axle}/${t.axles}/${+t.trailer}/${t.kind}/${+t.adr.on}${t.adr.code}${+t.adr.water}@${when.getDay()}${when.getHours()}`;
 export function truckTable(g: Graph, t: Truck, when: Date): TruckTable {
-  if (!g.truck) throw new OfflineRouteError('Los mapas descargados de esta zona no llevan las restricciones de camión. Actualízalos para calcular rutas de camión sin conexión.');
+  if (!g.truck) throw new OfflineRouteError('Los mapas descargados de esta zona no llevan las restricciones de altura y peso. Actualízalos para calcular estas rutas sin conexión.');
   let m = tableCache.get(g);
   if (!m) tableCache.set(g, (m = new Map()));
   const k = truckKey(t, when);
@@ -149,10 +149,12 @@ function costs(g: Graph, mode: Mode, avoid: Avoid, truck?: { t: Truck; when: Dat
   let c = m.get(key);
   if (!c) {
     const w = new Float32Array(g.edges), t = new Float32Array(g.edges), bit = MODE_BIT[mode], tt = truck ? truckTable(g, truck.t, truck.when) : null;
+    // Furgonetas y autocaravanas ruedan como un coche, con su límite (Reglamento General de Circulación, art. 48)
+    const light = !!truck && isLight(truck.t), pace: Mode = light ? 'car' : mode, top = light && (truck!.t.kind === 'furgoneta' || truck!.t.mma > 3.5) ? 86 : Infinity;
     for (let e = 0; e < g.edges; e++) {
       if (!(g.edgeAcc[e] & bit)) continue;
-      t[e] = (g.edgeLen[e] * 3.6) / speedKmh(g, e, mode);
-      w[e] = t[e] * weightFactor(g, e, mode, avoid);
+      t[e] = (g.edgeLen[e] * 3.6) / Math.min(top, speedKmh(g, e, pace));
+      w[e] = t[e] * weightFactor(g, e, pace, avoid);
       if (tt) {
         const rule = g.truck!.way[g.edgeWay[e]], lv = rule ? (g.edgeAcc[e] & 0x80 ? tt.f : tt.b)[rule] : 0, nr = g.truck!.node.get(g.edgeTo[e]);
         // Prohibido es prohibido: no se encarece, se quita
@@ -603,7 +605,7 @@ export function routeOffline(g: Graph, r: OfflineRequest) {
     return { legs, weight };
   };
   const best = plan();
-  if (!best) throw new OfflineRouteError(r.mode === 'truck' ? 'No hay una ruta apta para tu camión entre esos puntos con las restricciones registradas en el mapa' : 'No hay ruta entre esos puntos con los datos descargados y este medio de transporte');
+  if (!best) throw new OfflineRouteError(r.mode === 'truck' ? 'No hay una ruta apta para tu vehículo entre esos puntos con las restricciones registradas en el mapa' : 'No hay ruta entre esos puntos con los datos descargados y este medio de transporte');
   const routes = [best];
   if (r.alternatives && snaps.length === 2) {
     const pen = new Float32Array(g.edges).fill(1);

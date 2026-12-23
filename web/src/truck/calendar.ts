@@ -10,7 +10,7 @@ import { WORLD_BASE } from '../offline/world.ts';
 import type { Route } from '../types.ts';
 import { decodePolyline, type LngLat } from '../util/geo.ts';
 import { onLine, type Limit } from './check.ts';
-import type { Truck } from './rules.ts';
+import { isLight, type Truck } from './rules.ts';
 
 export interface CalRow { r: string; a?: [number | null, string]; b?: [number | null, string]; h: [number, number][]; s?: string; w: 'mma7.5' | 'ejes4' | 'adr' | 'especial' | 'adelantar'; d: string[] | 'siempre' | 'laborables'; m: string; n?: string; p?: string; g?: string[] }
 export interface Calendar { v: 1; anio: number; norma: { id: string; fecha: string; url: string; modifican?: string[] }; festivos: string[]; tramos: CalRow[] }
@@ -29,6 +29,8 @@ const hhmm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, 
 export const hoursText = (h: [number, number][]) => h.map(([a, b]) => `de ${hhmm(a)} a ${hhmm(b)}`).join(' y ');
 /** ¿Afecta esa fila al camión? */
 export function affects(r: CalRow, t: Truck): boolean {
+  // Son para el transporte de mercancías; una furgoneta no llega a 7,5 t
+  if (isLight(t) && r.w !== 'adr') return false;
   if (r.w === 'mma7.5') return t.mma > 7.5;
   if (r.w === 'ejes4') return t.axles >= 4;
   if (r.w === 'adr') return t.adr.on;

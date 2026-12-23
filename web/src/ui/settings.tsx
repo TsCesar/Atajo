@@ -26,7 +26,8 @@ import type { Mode } from '../types.ts';
 import { Btn, Choice, Icon, Row, Toggle, type IconName } from './kit.tsx';
 import { MODES } from './plan.tsx';
 import { Page } from './panels.tsx';
-import { truckLine } from './truck.tsx';
+import { modeName } from '../truck/profiles.ts';
+import { truckLine, VEHICLE_ICON } from './truck.tsx';
 
 export type SettingsTab = 'navegacion' | 'vehiculos' | 'pantalla' | 'voz' | 'trafico' | 'explore' | 'viajes' | 'paradas' | 'llegada' | 'acerca' | 'conexiones';
 const go = <Icon n="caret-right" s={18} />;
@@ -41,7 +42,7 @@ export function Settings({ tab }: { tab?: SettingsTab }) {
     <Page title="Ajustes">
       <h3 class="sec">Conducir</h3>
       <Link n="navigation-arrow" title="Navegación" sub="Avisos, rutas y ubicación" onClick={open('navegacion')} />
-      <Link n="car-profile" title="Vehículos" sub={[MODES.find((m) => m.v === s.mode)?.label, t?.name].filter(Boolean).join(' · ')} onClick={open('vehiculos')} />
+      <Link n="car-profile" title="Vehículos" sub={[s.mode === 'truck' ? modeName(t) : MODES.find((m) => m.v === s.mode)?.label, t?.name].filter(Boolean).join(' · ')} onClick={open('vehiculos')} />
       <Link n="speaker-high" title="Voz y sonido" sub={{ all: 'Indicaciones y avisos', alerts: 'Solo avisos', off: 'En silencio' }[s.voice]} onClick={open('voz')} />
       <Link n="traffic-signal" title="Tráfico" sub="Incidencias, radares, cámaras y atascos" onClick={open('trafico')} />
       <Link n="coffee" title="Smart Stops" sub={s.stopsFreq === 'off' ? 'Desactivado' : 'Paradas recomendadas en ruta'} onClick={open('paradas')} />
@@ -88,7 +89,7 @@ function Vehiculos() {
   return (
     <Page title="Vehículos">
       <h3 class="sec">Cómo sueles moverte</h3>
-      <Choice label="Modo por defecto" value={s.mode} options={MODES} onChange={(v) => set({ mode: v as Mode })} />
+      <Choice label="Modo por defecto" value={s.mode} options={MODES.map((m) => (m.v === 'truck' && t ? { ...m, label: modeName(t), n: VEHICLE_ICON[t.kind] } : m))} onChange={(v) => set({ mode: v as Mode })} />
       <Choice show label="Icono en el mapa" value={s.cursor} options={[{ v: 'arrow', label: 'Flecha', n: 'navigation-arrow' }, { v: 'car', label: 'Coche', n: 'car-profile' }]} onChange={(v) => set({ cursor: v as 'arrow' })} />
       <h3 class="sec">Coche o moto</h3>
       <Select label="Combustible" v={s.fuel} options={FUELS.map((f) => [f.id, f.label])} onChange={(v) => set({ fuel: v as 'g95' })} />
@@ -153,7 +154,7 @@ function Trafico() {
       <Toggle on={s.showRadars} label="Radares" sub="Fijos y de tramo" onChange={(v) => set({ showRadars: v })} />
       <Toggle on={s.showCameras} label="Cámaras" sub="Toca una para ver la carretera en directo" onChange={(v) => set({ showCameras: v })} />
       <p class="fine">Donde una autoridad de carreteras publica sus incidencias, salen en el mapa y en las rutas. Donde no hay datos abiertos, que no aparezca nada no quiere decir que no haya incidencias.</p>
-      <Link n="plugs" title="Conexiones opcionales" sub={s.trafficKey || s.server ? [s.trafficKey && 'Atascos en directo', s.server && 'Avisos compartidos'].filter(Boolean).join(' y ') : 'Atascos en directo y avisos compartidos'} onClick={() => push({ id: 'settings', tab: 'conexiones' })} />
+      <Link n="plugs-connected" title="Conexiones opcionales" sub={s.trafficKey || s.server ? [s.trafficKey && 'Atascos en directo', s.server && 'Avisos compartidos'].filter(Boolean).join(' y ') : 'Atascos en directo y avisos compartidos'} onClick={() => push({ id: 'settings', tab: 'conexiones' })} />
     </Page>
   );
 }
