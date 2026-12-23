@@ -20,6 +20,8 @@ concurrency:
 env:
   UA: 'Atajo-regiones/2.0 (+https://github.com/TsCesar/Atajo)'
   GH_TOKEN: ${{ github.token }}
+  # gh fuera de la copia del repositorio (/mnt/w) necesita saber cuál es
+  GH_REPO: ${{ github.repository }}
 jobs:
   preparar:
     runs-on: ubuntu-latest
