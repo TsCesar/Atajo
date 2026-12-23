@@ -1,0 +1,57 @@
+# Índice abierto de lugares de España para la búsqueda de Atajo (Universal Search).
+# Lee el tema «places» de Overture Maps (copia pública en S3, sin cuenta), lo reparte en celdas y deja el
+# resultado en la rama «datos-lugares» del repositorio, de donde lo descarga la app al buscar. No publica
+# ninguna Release ni toca main. Se ejecuta al cambiar tools/lugares en la rama de la RC2 o a mano.
+# Licencias de los datos: CDLA-Permissive-2.0 y Apache-2.0 (Foursquare); se publican junto a ellos.
+name: Índice de lugares
+on:
+  push:
+    branches: [develop/v2.0-rc2]
+    paths: ['tools/lugares/**', '.github/workflows/lugares.yml']
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Versión de Overture (vacío = la última publicada)'
+        required: false
+        default: ''
+permissions:
+  contents: write
+concurrency: lugares
+jobs:
+  indice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar DuckDB
+        run: pip install 'duckdb>=1.1,<2'
+      - name: Construir el índice
+        env:
+          RELEASE: ${{ inputs.release }}
+        run: |
+          case "$RELEASE" in ''|[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].[0-9]) ;; *) echo "Versión no válida"; exit 1;; esac
+          python tools/lugares/build_index.py --out out --release "$RELEASE"
+          curl -fsSL https://raw.githubusercontent.com/spdx/license-list-data/main/text/CDLA-Permissive-2.0.txt -o out/es/LICENCIA-CDLA-Permissive-2.0.txt
+          curl -fsSL https://raw.githubusercontent.com/spdx/license-list-data/main/text/Apache-2.0.txt -o out/es/LICENCIA-Apache-2.0.txt
+          cp tools/lugares/LEEME.md out/es/LEEME.md
+          du -sh out/es
+      - name: Guardar en la rama datos-lugares
+        run: |
+          set -e
+          git config user.name 'atajo-datos'
+          git config user.email 'atajo-datos@users.noreply.github.com'
+          if git fetch --depth 1 origin datos-lugares 2>/dev/null; then
+            git worktree add /tmp/datos FETCH_HEAD
+            cd /tmp/datos && git checkout -B datos-lugares
+          else
+            git worktree add --detach /tmp/datos
+            cd /tmp/datos && git checkout --orphan datos-lugares && git rm -rfq .
+          fi
+          rm -rf es && cp -r "$GITHUB_WORKSPACE/out/es" es
+          printf '# Datos abiertos para Atajo\n\nVer es/LEEME.md. Generado por .github/workflows/lugares.yml.\n' > README.md
+          git add -A
+          git commit -qm "datos(lugares): Overture $(python3 -c "import json;print(json.load(open('es/index.json'))['release'])")"
+          git push origin datos-lugares
