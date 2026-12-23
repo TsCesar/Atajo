@@ -60,9 +60,9 @@ export function visitKind(p: AtlasPlace): SightKind | null {
 const REGIONAL = /regional|spanish|tapas|local|basque|galician|catalan|andalusian|asturian|castilian|traditional|portuguese|french|italian/;
 
 export function sightOf(p: AtlasPlace, cc: string, ver: string): Sight | null {
-  const kind = visitKind(p);
-  if (!kind) return null;
-  const t = tagsOf(p), fee = parseCharge(t.charge), price = t.fee === 'no' || (fee === null && !t.fee && OPEN_AIR.test(p.cat) && !/^(private|no|customers|permit)$/.test(t.access ?? '')) ? 0 : fee ?? undefined;
+  const own = visitKind(p);
+  if (!own) return null;
+  const t = tagsOf(p), kind: SightKind = own === 'otro' && t.heritage ? 'historia' : own, fee = parseCharge(t.charge), price = t.fee === 'no' || (fee === null && !t.fee && OPEN_AIR.test(p.cat) && !/^(private|no|customers|permit)$/.test(t.access ?? '')) ? 0 : fee ?? undefined;
   const heritage = t.heritage === 'bic' ? 'Bien de Interés Cultural' : t.heritage === 'unesco' ? 'Patrimonio Mundial (UNESCO)' : t.heritage === 'si' ? 'Patrimonio protegido' : heritageOf(t);
   // Importancia: en cuántas Wikipedias está, y algo más si está protegido, tiene foto o texto
   const importance = Math.min(1, (p.imp ?? 0) * (/stadium/.test(p.cat) ? 0.5 : 0.85) + (heritage ? (heritage.includes('UNESCO') ? 0.2 : 0.1) : 0) + (t.image ? 0.05 : 0) + (t.wikipedia ? 0.05 : 0) + (kind === 'cultura' && p.cat === 'tourism:museum' ? 0.05 : 0) + 0.05);
@@ -103,6 +103,7 @@ export interface SightList { list: Sight[]; area: string; at: LngLat; ver: strin
 export async function sightsIn(s: SightScope, signal?: AbortSignal, onPart?: (l: SightList) => void): Promise<SightList> {
   const at: LngLat = s.k === 'route' ? s.line.at(s.from).p : s.at;
   let muni: AtlasMuni | null = null, area: Area | null = null, name = '';
+  const seed: Sight[] = [];
   const read = async (cc: string, ok: (p: AtlasPlace) => boolean) => {
     const { packs: [k] } = await atlas.packs([cc], signal);
     return k ? { l: (await k.file.top(signal)).filter(ok).flatMap((p) => sightOf(p, cc, k.ver) ?? []), ver: k.ver } : null;
@@ -117,17 +118,17 @@ export async function sightsIn(s: SightScope, signal?: AbortSignal, onPart?: (l:
       if (muni && s.k === 'region') {
         const reg = await atlas.regionOf(muni, signal), ids = new Set(reg?.munis.map((m) => m.id));
         const r = reg && (await read(muni.cc, (p) => p.muni !== undefined && ids.has(p.muni)));
-        // Provincias con mucho que ver: lo destacado basta; en las demás, todas sus celdas
-        if (r && r.l.length >= 60) return { list: dedupe(r.l), area: reg!.name, at, ver: r.ver, live: false, muni };
+        // Lo destacado de la provincia sale al momento; si es poco, se sigue leyendo celda a celda
+        if (r?.l.length) { const first: SightList = { list: dedupe(r.l), area: reg!.name, at, ver: r.ver, live: false, muni }; if (first.list.length >= 300) return first; seed.push(...r.l); onPart?.(first); }
         if (reg) { area = { kind: 'region', cc: muni.cc, region: reg.name, munis: reg.munis, box: reg.box, at }; name = reg.name; }
       } else if (muni) { area = { kind: 'muni', muni, at }; name = muni.name; }
     }
     if (s.k === 'near' || s.k === 'dest' || ((s.k === 'muni' || s.k === 'region') && !area)) area = { kind: 'near', at, max: s.k === 'dest' ? 12000 : 25000 };
     if (s.k === 'route') area = { kind: 'route', line: s.line, from: s.from, to: Math.min(s.line.length, s.from + 400000), width: 6000 };
-    const found = new Map<string, Sight>();
+    const found = new Map<string, Sight>(seed.map((x) => [x.id, x]));
     let ver = '';
     // Decide visitKind, no una categoría: el recorrido solo sirve para leer de cerca a lejos
-    const { finder, missing } = await atlas.scan(['turismo'], (p) => { const x = sightOf(p, '', ''); if (x) found.set(p.id, { ...x, live: x.live && { ...x.live, ver } }); return false; }, area!, signal);
+    const { finder, missing } = await atlas.scan(['turismo'], (p) => { const x = sightOf(p, '', ''); if (x) found.set(x.id, { ...x, live: x.live && { ...x.live, ver } }); return false; }, area!, signal);
     const { packs } = await atlas.packs(atlas.countriesOf(area!), signal);
     ver = packs[0]?.ver ?? '';
     const make = (): SightList => ({ list: dedupe([...found.values()]).filter((x) => s.k !== 'route' || s.line.passes(x.at, 6000).length > 0), area: name, at, ver, live: false, muni });

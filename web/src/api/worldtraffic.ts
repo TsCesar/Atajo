@@ -16,13 +16,20 @@ const mk = (id: string, kind: HazardKind, at: LngLat, label: string, o: Partial<
 const gunzip = async (r: Response) => new Response(new Blob([await r.arrayBuffer()]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
 
 const EUS: [RegExp, HazardKind, string][] = [[/accidente/i, 'accident', 'Accidente'], [/retenci|caravana|congesti/i, 'jam', 'Retención'], [/obra|mantenimiento/i, 'works', 'Obras'], [/objeto|obst[aá]culo|vertido/i, 'object', 'Obstáculo en la calzada'], [/aver[ií]a|veh[ií]culo/i, 'stopped', 'Vehículo detenido'], [/nieve|hielo|niebla|viento|meteor/i, 'weather', 'Mal tiempo'], [/cort|cerrad/i, 'closed', 'Carretera cortada']];
-/** Incidencias de Euskadi: solo las que siguen abiertas y son de las últimas horas. */
+/** Incidencias de Euskadi: las de hoy que siguen abiertas, los puertos con restricciones y las obras urbanas en curso. */
 export const euskadi = (j: any, now = Date.now()): Hazard[] => (j?.incidences ?? []).flatMap((x: any) => {
-  const at: LngLat = [+x.longitude, +x.latitude], t = Date.parse(x.startDate);
-  if (!at[0] || !at[1] || x.endDate || !(now - t < 8 * 3600e3) || now < t) return [];
+  const at: LngLat = [+x.longitude, +x.latitude], t = Date.parse(x.startDate), end = x.endDate ? Date.parse(x.endDate) : NaN;
+  if (!at[0] || !at[1] || !(t <= now)) return [];
+  const pass = /puerto/i.test(x.incidenceType ?? ''), level = String(x.incidenceLevel ?? '');
+  // Sin hora de fin, lo de hace más de ocho horas no se da por vigente (los puertos se publican una vez al día)
+  if (Number.isFinite(end) ? end < now : now - t > (pass ? 24 : 8) * 3600e3) return [];
+  const km = parseFloat(x.pkStart), o = { road: x.road?.replace(/\s+/g, ''), km: Number.isFinite(km) && km > 0 && km < 900 ? km : undefined, detail: x.direction && x.road ? `sentido ${x.direction}` : undefined, since: t };
+  if (pass) {
+    const car = /T: *([^:]+?)(?= [A-Z]:|$)/.exec(level)?.[1] ?? level;
+    return /cerrad/i.test(car) ? [mk(`eus:${x.incidenceId}`, 'closed', at, 'Puerto cerrado', o)] : /cadena/i.test(car) ? [mk(`eus:${x.incidenceId}`, 'weather', at, 'Cadenas obligatorias', o)] : /precauci/i.test(car) ? [mk(`eus:${x.incidenceId}`, 'weather', at, 'Puerto con precaución', o)] : [];
+  }
   const txt = `${x.incidenceType} ${x.cause ?? ''}`, k = EUS.find(([re]) => re.test(txt));
-  const km = parseFloat(x.pkStart);
-  return [mk(`eus:${x.incidenceId}`, k?.[1] ?? 'other', at, k?.[2] ?? 'Incidencia', { road: x.road?.replace(/\s+/g, ''), km: Number.isFinite(km) ? km : undefined, detail: x.direction ? `sentido ${x.direction}` : undefined, since: t })];
+  return [mk(`eus:${x.incidenceId}`, k?.[1] ?? 'other', at, k?.[2] ?? 'Incidencia', o)];
 });
 const val = (b: string, t: string) => new RegExp(`<${t}>([^<]*)</${t}>`).exec(b)?.[1]?.trim() ?? '';
 /** Incidencias de la ciudad de Madrid en curso. */

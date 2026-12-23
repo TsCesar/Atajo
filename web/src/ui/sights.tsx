@@ -259,11 +259,9 @@ export function SightPage({ s }: { s: Sight }) {
         <Btn n="navigation-arrow" label="Cómo llegar" kind="main" onClick={() => directions(p)} />
         {session.value && <Btn n="plus" label="Añadir parada" onClick={() => void addStop(p)} />}
         <Btn n={isPicked(s) ? 'check' : 'path'} label={isPicked(s) ? 'En tu itinerario' : 'Al itinerario'} onClick={() => togglePick(s)} />
-        <Btn n="bookmark-simple" label={m === 'pendiente' ? 'En pendientes' : 'Quiero ir'} class={m === 'pendiente' ? 'on' : ''} onClick={() => mark('pendiente')} />
-        <Btn n="check-circle" label={m === 'visitado' ? 'Visitado' : 'Ya he estado'} class={m === 'visitado' ? 'on' : ''} onClick={() => mark('visitado')} />
-        <Btn n="star" label={isFav(p) ? 'En favoritos' : 'Favorito'} class={isFav(p) ? 'on' : ''} onClick={() => toggleFav(p)} />
-        <Btn n="images" label="Colección" onClick={() => (lists.value = true)} />
-        <Btn n="share-network" label="Compartir" onClick={share} />
+      </div>
+      <div class="marks" role="group" aria-label="Guardar y compartir">
+        {([['bookmark-simple', m === 'pendiente' ? 'En pendientes' : 'Quiero ir', m === 'pendiente', () => mark('pendiente')], ['check-circle', m === 'visitado' ? 'Visitado' : 'Ya he estado', m === 'visitado', () => mark('visitado')], ['star', isFav(p) ? 'En favoritos' : 'Favorito', isFav(p), () => toggleFav(p)], ['images', 'Colección', false, () => (lists.value = true)], ['share-network', 'Compartir', false, share]] as [IconName, string, boolean, () => void][]).map(([n, label, on, fn]) => <button type="button" key={n} class={on ? 'on' : ''} aria-pressed={n === 'images' || n === 'share-network' ? undefined : on} onClick={fn}><Icon n={n} s={22} />{label}</button>)}
       </div>
       {why.length > 0 && <><h3 class="sec">Por qué visitarlo</h3><ul class="why-list">{why.map((w) => <li key={w}><Icon n="check" s={16} />{w}</li>)}</ul></>}
       {(text || s.description) && <><h3 class="sec">Qué es</h3><p class="place-text sight-text">{text ?? s.description}</p></>}
