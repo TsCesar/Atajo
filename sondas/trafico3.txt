@@ -1,0 +1,28 @@
+https://tipi.bison-fute.gouv.fr/bison-fute-ouvert/publicationsDIR/Evenementiel-DIR/grt/RRN/content.xml 200 1493357 {'Date': 'Wed, 23 Dec 2026 13:48:45 GMT', 'Server': 'Apache', 'Strict-Transport-Security': 'max-age=63072000; includeSubDomains', 'Last-Modified': 'Wed, 23 Dec 2026 13:24:33 GMT', 'ETag': '"16c96d-6634d02f6dcda"', 'Content-Length': '1493357', 'Content-Type': 'application/xml', 'Vary': 'Accept-Encoding', 'Connection': 'close'}
+https://opendata.ndw.nu/actueel_beeld.xml.gz 200 154286 {'Date': 'Wed, 23 Dec 2026 13:48:49 GMT', 'Server': 'Apache', 'Vary': 'X-Origin-Verify', 'Last-Modified': 'Wed, 23 Dec 2026 13:48:10 GMT', 'ETag': '"25aae-6634d5764c008"', 'Accept-Ranges': 'bytes', 'Content-Length': '154286', 'Content-Disposition': 'attachment', 'Connection': 'close', 'Content-Type': 'application/xml'}
+Traceback (most recent call last):
+  File "/home/runner/work/Atajo/Atajo/tools/sondas/trafico3.py", line 7, in <module>
+    j = json.loads(get('https://tie.digitraffic.fi/api/traffic-message/v1/messages?inactiveHours=0&includeAreaGeometry=false&situationType=TRAFFIC_ANNOUNCEMENT').read())
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Atajo/Atajo/tools/sondas/trafico3.py", line 3, in get
+    def get(u, h={}): return urllib.request.urlopen(urllib.request.Request(u, headers={**UA, **h}), timeout=60)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 521, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 559, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 406: Not Acceptable
+SALIDA 1
