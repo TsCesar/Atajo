@@ -7,9 +7,13 @@ import { openAnyCategory, push, say } from '../state/app.ts';
 import { SightsHero } from './explore.tsx';
 import { etaModel, forgetEta } from '../state/eta.ts';
 import { save, saved, set, settings } from '../state/settings.ts';
-import { forgetStops, stopsMemory } from '../state/smartstops.ts';
-import type { Place } from '../types.ts';
-import { Btn, Icon, PlaceIcon, Row, Toggle } from './kit.tsx';
+import { forgetStops } from '../state/smartstops.ts';
+import { makeBackup, readBackup, restore, wipe } from '../state/backup.ts';
+import { collections, forgetExplore, marks } from '../state/explore.ts';
+import { dropTrip, trips } from '../state/trip.ts';
+import { putTruck, truckStore } from '../state/truck.ts';
+import { freshDriver } from '../truck/hours.ts';
+import { Btn, Icon, PlaceIcon, Row, Toggle, type IconName } from './kit.tsx';
 import { Page } from './panels.tsx';
 
 /** Todas las categorías de lugares, por grupos. */
@@ -30,31 +34,8 @@ export function AllCategories() {
   );
 }
 
-const MAX_IMPORT = 2000;
-/** Lee una copia exportada: solo sitios con nombre y coordenadas válidas; lo demás se ignora. */
-export function parseBackup(text: string): Partial<ReturnType<typeof saved.peek>> | null {
-  let j: any;
-  try {
-    j = JSON.parse(text);
-  } catch {
-    return null;
-  }
-  if (!j || typeof j !== 'object' || j.app !== 'atajo') return null;
-  const place = (p: any): Place | null => {
-    if (!p || typeof p.name !== 'string' || !Array.isArray(p.at)) return null;
-    const [lng, lat] = p.at.map(Number);
-    if (!Number.isFinite(lng) || !Number.isFinite(lat) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
-    return { id: String(p.id ?? `pt:${lng},${lat}`).slice(0, 80), name: p.name.slice(0, 120), kind: typeof p.kind === 'string' ? p.kind.slice(0, 60) : undefined, icon: typeof p.icon === 'string' && /^[a-z-]{1,30}$/.test(p.icon) ? p.icon : 'marker', address: typeof p.address === 'string' ? p.address.slice(0, 200) : undefined, at: [lng, lat] };
-  };
-  const s = j.saved ?? {};
-  return {
-    home: place(s.home), work: place(s.work),
-    favs: Array.isArray(s.favs) ? s.favs.slice(0, MAX_IMPORT).map(place).filter(Boolean) : [],
-  } as any;
-}
-
 export function Privacy() {
-  const st = settings.value, sv = saved.value, sure = useSignal('');
+  const st = settings.value, sv = saved.value, sure = useSignal(''), nMarks = marks.value.length;
   const confirm = (id: string, f: () => void, done: string) => {
     if (sure.value !== id) return void (sure.value = id);
     sure.value = '';
@@ -62,7 +43,7 @@ export function Privacy() {
     say(done);
   };
   const exportAll = () => {
-    const data = JSON.stringify({ app: 'atajo', version: 2, date: new Date().toISOString(), settings: { ...st, trafficKey: st.trafficKey ? '(oculta)' : '' }, saved: sv, learning: { eta: etaModel.value, stops: stopsMemory.value } }, null, 1);
+    const data = makeBackup();
     if (host?.saveFile) host.saveFile(`atajo-${new Date().toISOString().slice(0, 10)}.json`, 'application/json', data);
     else {
       const a = document.createElement('a');
@@ -76,23 +57,37 @@ export function Privacy() {
     host.openFile();
   };
   return (
-    <Page title="Privacidad y datos">
-      <p>Todo lo tuyo (favoritos, historial, ajustes y lo aprendido) se guarda solo en este teléfono. Atajo no tiene cuentas ni servidor propio obligatorio.</p>
+    <Page title="Privacidad">
+      <p class="lead">Lo tuyo se guarda solo en este teléfono. Atajo no tiene cuentas, anuncios ni analítica.</p>
+      <h3 class="sec">Qué sale del teléfono</h3>
+      <ul class="tips">
+        <li>Al buscar, calcular una ruta o ver el mapa, el servicio que lo hace recibe esa búsqueda o ese recorrido, sin tu nombre ni un identificador.</li>
+        <li>Con un mapa descargado, las rutas y las búsquedas de esa zona no salen del teléfono si no hay conexión.</li>
+        <li>Los avisos y las correcciones solo se envían si configuras un servidor para compartirlos.</li>
+      </ul>
       <h3 class="sec">Lo que aprende Atajo</h3>
-      <Toggle on={st.etaLearn} label="Llegada estimada según mis viajes" sub={etaModel.value.trips ? `${etaModel.value.trips} viajes aprendidos` : 'Compara lo previsto con lo que tardas de verdad'} onChange={(v) => set({ etaLearn: v })} />
-      {enabled('trip-stats') && <Row lead={<Icon n="chart-line" s={20} />} title="Cómo aciertan las llegadas" sub="Por tipo de vía y hora, viaje a viaje" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'etastats' })} />}
+      <Toggle on={st.etaLearn} label="Hora de llegada según mis viajes" sub={etaModel.value.trips ? `${etaModel.value.trips} viajes aprendidos` : 'Compara lo previsto con lo que tardas de verdad'} onChange={(v) => set({ etaLearn: v })} />
+      {enabled('trip-stats') && <Row lead={<i class="dot"><Icon n="chart-line" s={18} /></i>} title="Cómo aciertan las llegadas" sub="Por tipo de vía y hora, viaje a viaje" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'etastats' })} />}
       <Toggle on={st.stopsLearn} label="Paradas según lo que acepto o descarto" onChange={(v) => set({ stopsLearn: v })} />
-      <Btn n="trash" label={sure.value === 'learn' ? 'Toca otra vez para borrar' : 'Borrar lo aprendido'} kind={sure.value === 'learn' ? 'danger' : 'soft'} onClick={() => confirm('learn', () => { forgetEta(); forgetStops(); }, 'Aprendizaje borrado')} />
-      <h3 class="sec">Tus sitios</h3>
-      <Row lead={<Icon n="clock-counter-clockwise" s={20} />} title="Historial de búsquedas" sub={`${sv.recents.length} sitios`} end={<Btn label={sure.value === 'recents' ? 'Confirmar' : 'Borrar'} kind={sure.value === 'recents' ? 'danger' : 'soft'} onClick={() => confirm('recents', () => save({ recents: [] }), 'Historial borrado')} />} />
-      <Row lead={<Icon n="star" s={20} />} title="Favoritos, casa y trabajo" sub={`${sv.favs.length} favoritos`} end={<Btn label={sure.value === 'favs' ? 'Confirmar' : 'Borrar'} kind={sure.value === 'favs' ? 'danger' : 'soft'} onClick={() => confirm('favs', () => save({ favs: [], home: null, work: null }), 'Favoritos borrados')} />} />
-      <Row lead={<Icon n="car" s={20} />} title="Dónde aparqué" sub={sv.parked ? 'Guardado' : 'Nada guardado'} end={sv.parked ? <Btn label="Borrar" onClick={() => save({ parked: null })} /> : undefined} />
+      <div class="dl-acts pad"><Btn n="trash" label={sure.value === 'learn' ? 'Toca otra vez para borrar' : 'Borrar lo aprendido'} kind={sure.value === 'learn' ? 'danger' : 'soft'} onClick={() => confirm('learn', () => { forgetEta(); forgetStops(); }, 'Aprendizaje borrado')} /></div>
+      <h3 class="sec">Tus sitios y viajes</h3>
+      {([
+        ['recents', 'clock-counter-clockwise', 'Historial de búsquedas', `${sv.recents.length} ${sv.recents.length === 1 ? 'sitio' : 'sitios'}`, sv.recents.length, () => save({ recents: [] }), 'Historial borrado'],
+        ['favs', 'star', 'Favoritos, casa y trabajo', `${sv.favs.length} ${sv.favs.length === 1 ? 'favorito' : 'favoritos'}`, sv.favs.length + +!!sv.home + +!!sv.work, () => save({ favs: [], home: null, work: null }), 'Favoritos borrados'],
+        ['parked', 'car', 'Dónde aparqué', sv.parked ? 'Guardado' : 'Nada guardado', +!!sv.parked, () => save({ parked: null }), 'Borrado'],
+        ['explore', 'binoculars', 'Visitados, pendientes y colecciones', `${nMarks} ${nMarks === 1 ? 'sitio' : 'sitios'}`, nMarks + collections.value.length, forgetExplore, 'Tus sitios de Explore, borrados'],
+        ['trips', 'suitcase-rolling', 'Viajes guardados', `${trips.value.length} ${trips.value.length === 1 ? 'viaje' : 'viajes'}`, trips.value.length, () => trips.value.forEach((t) => dropTrip(t.id)), 'Viajes borrados'],
+        ['trucks', 'truck', 'Vehículos grandes y jornada', `${truckStore.value.list.length} guardados`, truckStore.value.list.length, () => putTruck({ list: [], active: '', driver: freshDriver() }), 'Vehículos borrados'],
+      ] as [string, IconName, string, string, number, () => void, string][]).map(([id, n, title, sub, has, wipeIt, done]) => <Row key={id} lead={<i class="dot"><Icon n={n} s={18} /></i>} title={title} sub={sub} end={has ? <Btn label={sure.value === id ? 'Confirmar' : 'Borrar'} kind={sure.value === id ? 'danger' : 'soft'} onClick={() => confirm(id, wipeIt, done)} /> : undefined} />)}
       <h3 class="sec">Copia de seguridad</h3>
-      <Btn n="download-simple" label="Exportar mis datos" onClick={exportAll} />
-      <Btn n="upload-simple" label="Importar favoritos" onClick={importFavs} />
-      <p class="fine">La copia incluye ajustes, sitios y lo aprendido; la clave de tráfico no se exporta.</p>
+      <div class="dl-acts pad">
+        <Btn n="download-simple" label="Exportar mis datos" onClick={exportAll} />
+        <Btn n="upload-simple" label="Importar una copia" onClick={importFavs} />
+      </div>
+      <p class="fine">Incluye ajustes, sitios, viajes, vehículos y lo aprendido. No incluye claves, mapas ni guías descargadas. Al importar se añade a lo que ya tienes.</p>
       <h3 class="sec">Empezar de cero</h3>
-      <Btn n="trash" label={sure.value === 'all' ? 'Toca otra vez: se borra todo' : 'Restablecer Atajo'} kind="danger" onClick={() => confirm('all', () => { try { localStorage.clear(); indexedDB.deleteDatabase('atajo'); } catch { /* nada */ } location.reload(); }, 'Restableciendo')} />
+      <div class="dl-acts pad"><Btn n="trash" label={sure.value === 'all' ? 'Toca otra vez: se borra todo' : 'Restablecer Atajo'} kind="danger" onClick={() => confirm('all', wipe, 'Atajo restablecido')} /></div>
+      <p class="fine">Los mapas descargados se quitan desde «Mapas offline».</p>
     </Page>
   );
 }
@@ -101,11 +96,7 @@ on('opened', (text: string | null) => {
   if (text === null) return;
   // Una ruta GPX abre el planificador; lo demás se trata como copia de Atajo
   if (/<gpx[\s>]/i.test(text.slice(0, 4000))) return importGpx(text);
-  const b = parseBackup(text);
-  if (!b) return say('Ese archivo no es una copia de Atajo');
-  const cur = saved.peek(), ids = new Set(cur.favs.map((f) => f.id));
-  const favs = [...cur.favs, ...(b.favs ?? []).filter((f: Place) => !ids.has(f.id))];
-  save({ favs, home: cur.home ?? b.home ?? null, work: cur.work ?? b.work ?? null });
-  say(`Importados ${favs.length - cur.favs.length} favoritos`);
+  const b = readBackup(text);
+  say(b ? restore(b) : 'Ese archivo no es una copia de Atajo');
 });
 on('saved', (ok: boolean) => say(ok ? 'Archivo guardado' : 'No se ha guardado el archivo'));

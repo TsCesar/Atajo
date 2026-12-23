@@ -50,6 +50,8 @@ export function keepTrip(t: SavedTrip): boolean {
   trips.value = load();
   return true;
 }
+/** Añade viajes de una copia de seguridad ya comprobada. */
+export const restoreTrips = (l: SavedTrip[]) => { try { localStorage.setItem(KEY, JSON.stringify([...trips.value, ...l].slice(0, 20))); } catch { return; } trips.value = load(); };
 export const dropTrip = (id: string) => { const l = trips.value.filter((x) => x.id !== id); localStorage.setItem(KEY, JSON.stringify(l)); trips.value = l; };
 export const isKept = (id: string) => trips.value.some((x) => x.id === id);
 /** Un viaje guardado se vuelve a calcular con su orden: mismos horarios, mismo presupuesto. */

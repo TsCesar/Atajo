@@ -178,6 +178,10 @@ button.row:active { background: var(--panel-2); }
 .choice button.on { background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.16); }
 [data-theme='dark'] .choice button.on { background: var(--panel-3); }
 .acts .choice { margin: 0; flex: none; }
+.choice-l { display: block; padding: 10px 16px 3px; font-size: calc(15px * var(--ts, 1)); font-weight: 600; }
+/* Más de cuatro opciones: icono encima del nombre para que quepan todas */
+.choice.many button { flex-direction: column; gap: 3px; min-width: 0; min-height: 56px; padding: 5px 2px; font-size: calc(13.5px * var(--ts, 1)); }
+.choice.many button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
 .busy { display: flex; align-items: center; gap: 13px; padding: 18px 16px; font-weight: 600; color: var(--ink-2); }
 .busy i { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--panel-3); border-top-color: var(--road-ink); animation: spin 0.8s linear infinite; }
@@ -365,6 +369,8 @@ button.row:active { background: var(--panel-2); }
 input::placeholder { color: var(--ink-2); opacity: 0.85; }
 input[type='search']::-webkit-search-cancel-button { display: none; }
 .field { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 58px; padding: 8px 16px; font-size: calc(17px * var(--ts, 1)); font-weight: 600; }
+.field > span { min-width: 0; }
+.field:not(.col) > select { flex: 0 1 auto; min-width: 96px; max-width: 58%; text-overflow: ellipsis; }
 .field.col { display: block; }
 .field.col > span { display: block; margin-bottom: 8px; line-height: 1.35; }
 .field select, .field input[type='text'], .field input[type='url'] { height: 48px; padding: 0 13px; border: 0; border-radius: 12px; background: var(--panel-2); font-weight: 600; max-width: 100%; }
@@ -487,7 +493,9 @@ button.stop-pin { pointer-events: auto; }
 .diag dd { margin: 0; text-align: right; font-weight: 600; }
 .tips { margin: 0 12px; padding-left: 22px; line-height: 1.45; }
 .tips li { margin: 4px 0; }
-.dl-acts.pad { padding: 4px 12px; }
+.dl-acts.pad { padding: 4px 16px; margin-top: 4px; }
+.page-body > .btn:not(.more) { margin: 4px 16px; }
+.page-body > .lead { padding: 10px 16px 4px; line-height: 1.4; }
 
 /* --- gráficos (llegada según tus viajes) --- */
 .viz { margin: 4px 12px 10px; }
@@ -639,7 +647,7 @@ small.src { color: var(--ink-2); font-size: 0.92em; }
 .marks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 2px 10px 10px; }
 .marks button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; min-height: 60px; padding: 9px 2px; border-radius: 12px; color: var(--ink-2); font-size: calc(12.5px * var(--ts, 1)); font-weight: 600; line-height: 1.12; text-align: center; }
 .marks button:active { background: var(--panel-2); }
-.marks button.on { color: var(--accent); }
+.marks button.on { color: var(--road-ink); }
 .acts.wrap { flex-wrap: wrap; overflow: visible; padding: 8px 16px; gap: 8px; row-gap: 8px; }
 .page .guide { padding: 0 16px; }
 .viewer { position: fixed; inset: 0; z-index: 60; background: #000; color: #fff; display: flex; flex-direction: column; }

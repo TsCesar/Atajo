@@ -60,6 +60,18 @@ export const inCollection = (c: Collection, s: Sight) => c.list.some((x) => x.id
 export const toggleIn = (id: string, s: Sight) => saveLists(collections.value.map((c) => (c.id !== id ? c : { ...c, list: inCollection(c, s) ? c.list.filter((x) => x.id !== s.id) : [...c.list, slim(s)] })));
 export const deleteCollection = (id: string) => saveLists(collections.value.filter((c) => c.id !== id));
 
+/** Borra seleccionados, visitados, pendientes y colecciones. */
+export const forgetExplore = () => { setPicks([]); marks.value = []; write(MARKS, []); saveLists([]); };
+/** Une lo de una copia de seguridad con lo que hay. Devuelve cuántos sitios nuevos. */
+export function restoreExplore(b: { picks: Sight[]; marks: Mark[]; collections: Collection[] }): number {
+  const before = marks.value.length + collections.value.reduce((n, c) => n + c.list.length, 0), have = new Set(marks.value.map((m) => m.s.id)), ids = new Set(collections.value.map((c) => c.id));
+  marks.value = [...marks.value, ...b.marks.filter((m) => !have.has(m.s.id))].slice(0, 1500);
+  write(MARKS, marks.value);
+  saveLists([...collections.value, ...b.collections.filter((c) => !ids.has(c.id))]);
+  if (!picks.value.length && b.picks.length) setPicks(b.picks);
+  return marks.value.length + collections.value.reduce((n, c) => n + c.list.length, 0) - before;
+}
+
 // --- lo que se está viendo ----------------------------------------------------------------------------------------
 
 export interface Tour {

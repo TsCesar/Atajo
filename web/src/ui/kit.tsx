@@ -87,9 +87,9 @@ export const Toggle = ({ on, label, sub, onChange }: { on: boolean; label: strin
   </button>
 );
 
-export function Choice<T extends string | number>({ value, options, onChange, label }: { value: T; options: { v: T; label: string; n?: IconName }[]; onChange: (v: T) => void; label: string }) {
-  return (
-    <div class="choice" role="radiogroup" aria-label={label}>
+export function Choice<T extends string | number>({ value, options, onChange, label, show }: { /** enseña el nombre encima */ show?: boolean; value: T; options: { v: T; label: string; n?: IconName }[]; onChange: (v: T) => void; label: string }) {
+  const box = (
+    <div class={`choice ${options.length > 4 ? 'many' : ''}`} role="radiogroup" aria-label={label}>
       {options.map((o) => (
         <button type="button" key={o.v} role="radio" aria-checked={o.v === value} class={o.v === value ? 'on' : ''} onClick={() => onChange(o.v)}>
           {o.n && <Icon n={o.n} s={22} />}
@@ -98,6 +98,7 @@ export function Choice<T extends string | number>({ value, options, onChange, la
       ))}
     </div>
   );
+  return show ? <><span class="choice-l" aria-hidden="true">{label}</span>{box}</> : box;
 }
 
 // --- medidas de la ventana ---------------------------------------------------------------------------------

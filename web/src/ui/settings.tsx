@@ -28,7 +28,7 @@ import { MODES } from './plan.tsx';
 import { Page } from './panels.tsx';
 import { truckLine } from './truck.tsx';
 
-export type SettingsTab = 'navegacion' | 'vehiculos' | 'pantalla' | 'voz' | 'trafico' | 'explore' | 'viajes' | 'paradas' | 'llegada' | 'acerca';
+export type SettingsTab = 'navegacion' | 'vehiculos' | 'pantalla' | 'voz' | 'trafico' | 'explore' | 'viajes' | 'paradas' | 'llegada' | 'acerca' | 'conexiones';
 const go = <Icon n="caret-right" s={18} />;
 const Link = ({ n, title, sub, onClick }: { n: IconName; title: string; sub?: string; onClick: () => void }) => <Row lead={<i class="dot"><Icon n={n} s={19} /></i>} title={title} sub={sub} end={go} onClick={onClick} />;
 const profileName = (id: string) => PROFILES.find((p) => p.id === id)?.name ?? id;
@@ -49,7 +49,7 @@ export function Settings({ tab }: { tab?: SettingsTab }) {
       <h3 class="sec">Viajar</h3>
       <Link n="binoculars" title="Explore" sub="Qué ver, tus sitios y guías" onClick={open('explore')} />
       <Link n="suitcase-rolling" title="Trip Planner" sub="Cómo preparar tus viajes" onClick={open('viajes')} />
-      <Link n="download-simple" title="Mapas offline" sub={installed.value.length ? `${installed.value.length} descargas en el teléfono` : 'Países, regiones y zonas'} onClick={() => push({ id: 'offline' })} />
+      <Link n="download-simple" title="Mapas offline" sub={installed.value.length ? `${installed.value.length} ${installed.value.length === 1 ? 'descarga' : 'descargas'} en el teléfono` : 'Países, regiones y zonas'} onClick={() => push({ id: 'offline' })} />
       <h3 class="sec">Atajo</h3>
       <Link n="sun" title="Pantalla y rendimiento" sub="Tema, texto, mapa y gráficos" onClick={open('pantalla')} />
       <Link n="shield-check" title="Privacidad" sub="Lo que se guarda en el teléfono y cómo borrarlo" onClick={() => push({ id: 'privacy' })} />
@@ -89,7 +89,7 @@ function Vehiculos() {
     <Page title="Vehículos">
       <h3 class="sec">Cómo sueles moverte</h3>
       <Choice label="Modo por defecto" value={s.mode} options={MODES} onChange={(v) => set({ mode: v as Mode })} />
-      <Choice label="Icono en el mapa" value={s.cursor} options={[{ v: 'arrow', label: 'Flecha', n: 'navigation-arrow' }, { v: 'car', label: 'Coche', n: 'car-profile' }]} onChange={(v) => set({ cursor: v as 'arrow' })} />
+      <Choice show label="Icono en el mapa" value={s.cursor} options={[{ v: 'arrow', label: 'Flecha', n: 'navigation-arrow' }, { v: 'car', label: 'Coche', n: 'car-profile' }]} onChange={(v) => set({ cursor: v as 'arrow' })} />
       <h3 class="sec">Coche o moto</h3>
       <Select label="Combustible" v={s.fuel} options={FUELS.map((f) => [f.id, f.label])} onChange={(v) => set({ fuel: v as 'g95' })} />
       <Select label="Consumo cada 100 km" v={s.consumption} options={[[0, 'No calcular el gasto'], ...[4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 9, 10, 12].map((k): [number, string] => [k, `${String(k).replace('.', ',')} litros`])]} onChange={(v) => set({ consumption: +v })} />
@@ -119,8 +119,8 @@ function Pantalla() {
   const s = settings.value, off = gfx.value.extras ? undefined : `Pausado por el perfil ${profileName(graphics.value.profile)}`;
   return (
     <Page title="Pantalla y rendimiento">
-      <Choice label="Tema" value={s.theme} options={[{ v: 'auto', label: 'Automático', n: 'clock' }, { v: 'light', label: 'Día', n: 'sun' }, { v: 'dark', label: 'Noche', n: 'moon' }]} onChange={(v) => set({ theme: v as 'auto' })} />
-      <Choice label="Tamaño del texto" value={s.textScale} options={[{ v: 1, label: 'Normal' }, { v: 1.15, label: 'Grande' }, { v: 1.3, label: 'Muy grande' }]} onChange={(v) => set({ textScale: v })} />
+      <Choice show label="Tema" value={s.theme} options={[{ v: 'auto', label: 'Automático', n: 'clock' }, { v: 'light', label: 'Día', n: 'sun' }, { v: 'dark', label: 'Noche', n: 'moon' }]} onChange={(v) => set({ theme: v as 'auto' })} />
+      <Choice show label="Tamaño del texto" value={s.textScale} options={[{ v: 1, label: 'Normal' }, { v: 1.15, label: 'Grande' }, { v: 1.3, label: 'Muy grande' }]} onChange={(v) => set({ textScale: v })} />
       <Toggle on={s.contrast} label="Contraste alto" sub="Textos y bordes más marcados, para ver mejor al sol" onChange={(v) => set({ contrast: v })} />
       <h3 class="sec">Mapa</h3>
       <Choice label="Tipo de mapa" value={s.satellite ? 'sat' : 'map'} options={[{ v: 'map', label: 'Calles', n: 'map-trifold' }, { v: 'sat', label: 'Satélite', n: 'planet' }]} onChange={(v) => set({ satellite: v === 'sat' })} />
@@ -145,13 +145,25 @@ function Voz() {
 }
 
 function Trafico() {
-  const s = settings.value, key = useRef<HTMLInputElement>(null), srv = useRef<HTMLInputElement>(null);
+  const s = settings.value;
   return (
     <Page title="Tráfico">
       <h3 class="sec">En el mapa</h3>
       <Toggle on={s.showIncidents} label="Incidencias" sub={incidentsAt.value ? `Actualizadas a las ${new Date(incidentsAt.value).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : 'Accidentes, obras y cortes'} onChange={(v) => set({ showIncidents: v })} />
       <Toggle on={s.showRadars} label="Radares" sub="Fijos y de tramo" onChange={(v) => set({ showRadars: v })} />
       <Toggle on={s.showCameras} label="Cámaras" sub="Toca una para ver la carretera en directo" onChange={(v) => set({ showCameras: v })} />
+      <p class="fine">Donde una autoridad de carreteras publica sus incidencias, salen en el mapa y en las rutas. Donde no hay datos abiertos, que no aparezca nada no quiere decir que no haya incidencias.</p>
+      <Link n="plugs" title="Conexiones opcionales" sub={s.trafficKey || s.server ? [s.trafficKey && 'Atascos en directo', s.server && 'Avisos compartidos'].filter(Boolean).join(' y ') : 'Atascos en directo y avisos compartidos'} onClick={() => push({ id: 'settings', tab: 'conexiones' })} />
+    </Page>
+  );
+}
+
+/** Claves y servidores propios: solo para quien los tenga. Aquí sí hay que decir de quién es la clave. */
+function Conexiones() {
+  const s = settings.value, key = useRef<HTMLInputElement>(null), srv = useRef<HTMLInputElement>(null);
+  return (
+    <Page title="Conexiones opcionales">
+      <p class="fine">Atajo funciona sin nada de esto.</p>
       <h3 class="sec">Atascos en directo</h3>
       <p class="fine">Hace falta una clave gratuita de un proveedor de tráfico. Con ella, las rutas y la hora de llegada cuentan los atascos.</p>
       <form class="field col" onSubmit={(e) => { e.preventDefault(); set({ trafficKey: key.current!.value.trim() }); key.current!.blur(); say(key.current!.value.trim() ? 'Tráfico en directo activado' : 'Tráfico en directo desactivado'); }}>
@@ -184,7 +196,7 @@ function Viajes() {
       <Link n="suitcase-rolling" title="Preparar un viaje" sub={trips.value.length ? `${trips.value.length} guardados` : undefined} onClick={() => push({ id: 'itinerary' })} />
       <h3 class="sec">Cómo te gusta viajar</h3>
       <p class="fine">Con esto empieza cada viaje nuevo. Se puede cambiar en cada uno.</p>
-      <Choice label="Ritmo" value={p.pace} options={[{ v: 'tranquilo', label: 'Tranquilo' }, { v: 'normal', label: 'Normal' }, { v: 'intenso', label: 'Intenso' }]} onChange={(v) => up({ pace: v as 'normal' })} />
+      <Choice show label="Ritmo" value={p.pace} options={[{ v: 'tranquilo', label: 'Tranquilo' }, { v: 'normal', label: 'Normal' }, { v: 'intenso', label: 'Intenso' }]} onChange={(v) => up({ pace: v as 'normal' })} />
       <Select label="Horas al día" v={p.minutes} options={[[180, '3 horas'], [300, '5 horas'], [480, '8 horas'], [660, '11 horas']]} onChange={(v) => up({ minutes: +v })} />
       <Select label="Salir a las" v={p.leave} options={[[480, '8:00'], [540, '9:00'], [600, '10:00'], [660, '11:00']]} onChange={(v) => up({ leave: +v })} />
       <Select label="Personas" v={p.people} options={[1, 2, 3, 4, 5, 6].map((n) => [n, String(n)])} onChange={(v) => up({ people: +v })} />
@@ -227,7 +239,7 @@ function Paradas() {
           <h3 class="sec">Tus límites</h3>
           <Select label="Desvío máximo" v={s.stopsMaxDetour} options={[[0, 'Según el sitio (8 a 12 min)'], [2, '2 min'], [5, '5 min'], [10, '10 min']]} onChange={(v) => set({ stopsMaxDetour: +v })} />
           <Select label="Tiempo que quieres parar" v={s.stopsMinutes} options={[[0, 'Me da igual'], [15, 'Hasta 15 min'], [30, 'Hasta 30 min'], [60, 'Hasta una hora']]} onChange={(v) => set({ stopsMinutes: +v })} />
-          <Select label="Para comer" v={s.stopsBudget} options={[['', 'Cualquier sitio'], ['bajo', 'Económico: bares, cafeterías y comida rápida']]} onChange={(v) => set({ stopsBudget: v as '' })} />
+          <Select label="Para comer" v={s.stopsBudget} options={[['', 'Cualquier sitio'], ['bajo', 'Solo sitios económicos']]} onChange={(v) => set({ stopsBudget: v as '' })} />
           <h3 class="sec">Qué te gusta comer</h3>
           <div class="chips-row" role="group" aria-label="Cocinas preferidas">{FOODS.map(([k, l]) => { const on = s.foodLikes.includes(k); return <button type="button" key={k} aria-pressed={on} class={`pill ${on ? 'on' : ''}`} onClick={() => set({ foodLikes: on ? s.foodLikes.filter((x) => x !== k) : [...s.foodLikes, k] })}>{l}</button>; })}</div>
           <h3 class="sec">Qué puede proponer</h3>
@@ -267,7 +279,7 @@ function Acerca() {
     </Page>
   );
 }
-const TABS: Record<SettingsTab, () => preact.JSX.Element> = { navegacion: () => <Navegacion />, vehiculos: () => <Vehiculos />, pantalla: () => <Pantalla />, voz: () => <Voz />, trafico: () => <Trafico />, explore: () => <ExploreTab />, viajes: () => <Viajes />, paradas: () => <Paradas />, llegada: () => <Llegada />, acerca: () => <Acerca /> };
+const TABS: Record<SettingsTab, () => preact.JSX.Element> = { navegacion: () => <Navegacion />, vehiculos: () => <Vehiculos />, pantalla: () => <Pantalla />, voz: () => <Voz />, trafico: () => <Trafico />, conexiones: () => <Conexiones />, explore: () => <ExploreTab />, viajes: () => <Viajes />, paradas: () => <Paradas />, llegada: () => <Llegada />, acerca: () => <Acerca /> };
 
 const KINDS: [ServiceKind, string, IconName][] = [['mapa', 'Mapa', 'map-trifold'], ['rutas', 'Rutas', 'path'], ['busqueda', 'Búsqueda y direcciones', 'magnifying-glass'], ['lugares', 'Lugares y horarios', 'storefront'], ['trafico', 'Tráfico', 'traffic-signal'], ['combustible', 'Precios de carburante', 'gas-pump'], ['fichas', 'Fichas y fotos', 'images'], ['tiempo', 'El tiempo', 'cloud-sun']];
 /** Qué funciona ahora mismo, en claro: sin nombres de proveedores ni detalles técnicos. */
