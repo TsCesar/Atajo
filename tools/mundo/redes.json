@@ -1,5 +1,5 @@
 {
-  "nota": "Redes de carreteras principales que unen países, para rutas sin conexión internacionales. Se construyen con las red-<cc>.osm.pbf publicadas: un país que todavía no está no entra. Construcción 1.",
+  "nota": "Redes de carreteras principales que unen países, para rutas sin conexión internacionales. Se construyen con las red-<cc>.osm.pbf publicadas: un país que todavía no está no entra. Construcción 2.",
   "redes": [
     { "id": "red-iberia", "n": "Carreteras de España, Portugal, Andorra y Francia", "ccs": ["ES", "PT", "AD", "FR"], "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link" },
     { "id": "red-europa", "n": "Grandes carreteras de Europa", "ccs": ["AD", "AL", "AT", "BA", "BE", "BG", "BY", "CH", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GB", "GR", "HR", "HU", "IE", "IT", "LI", "LT", "LU", "LV", "MC", "MD", "ME", "MK", "NL", "NO", "PL", "PT", "RO", "RS", "SE", "SI", "SK", "SM", "TR", "UA", "XK"], "vias": "motorway,motorway_link,trunk,trunk_link" },

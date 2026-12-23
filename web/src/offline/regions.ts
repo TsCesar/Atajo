@@ -171,8 +171,10 @@ export async function offlineRoute(r: RouteRequest): Promise<unknown | null> {
   return joinLegs(legs);
 }
 
-const nets = (a: P, b: P) => {
-  const has = (x: RegionManifest) => inside(x.bbox, a, 0.05) && inside(x.bbox, b, 0.05);
+const nets = (a: P, b: P, ca?: string, cb?: string) => {
+  // La red de un país puede tener un recuadro muy ancho (transbordadores): cuentan los países cuyas carreteras lleva
+  const own = (x: RegionManifest) => { const l = x.ccs ?? (x.cc ? [x.cc] : null); return !l || ((!ca || l.includes(ca)) && (!cb || l.includes(cb))); };
+  const has = (x: RegionManifest) => own(x) && inside(x.bbox, a, 0.05) && inside(x.bbox, b, 0.05);
   // Primero la del país; si la ruta cambia de país, la internacional que los cubra
   return installed.value.filter((x) => x.kind === 'red' && x.files?.['routing.bin.gz'] && has(x)).sort((x, y) => area(x.bbox) - area(y.bbox));
 };
@@ -199,7 +201,7 @@ async function legBetween(r: RouteRequest, a: P, b: P, brg: number | null, force
   const t = truckOf(r), base = { mode: r.mode, avoid: r.avoid, ...t }, one = force ? null : regionFor([a, b]);
   if (one) return routeOffline(await graphFor(one.id), { ...base, stops: [a, b], brg, exclude: r.exclude as P[] | undefined });
   if (r.mode === 'bike' || r.mode === 'foot') throw new OfflineRouteError('Sin conexión, las rutas a pie y en bici solo se calculan dentro de una misma zona descargada.');
-  const A = regionsAt(a)[0]?.r, B = regionsAt(b)[0]?.r, net = nets(a, b);
+  const A = regionsAt(a)[0]?.r, B = regionsAt(b)[0]?.r, net = nets(a, b, A?.cc, B?.cc);
   const lack = [!A && await missingAt(a), !B && await missingAt(b), !net.length && 'las carreteras principales que unen las dos zonas'].filter(Boolean) as string[];
   if (lack.length) throw new OfflineRouteError(`Para esta ruta sin conexión falta descargar ${lack.join(' y ')}. Puedes hacerlo en «Mapas sin conexión».`);
   let why: unknown;
