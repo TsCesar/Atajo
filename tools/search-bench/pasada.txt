@@ -1,0 +1,2 @@
+# Pasada del banco: desde hasta [solo]. «solo» mide solo la RC3. Pasada 1: referencia RC2 frente a RC3 antes de ajustar nada.
+0 500
