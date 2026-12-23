@@ -1,0 +1,163 @@
+/**
+ * Atajo Live Places en el teléfono: qué paquetes de lugares hay publicados, de dónde se leen (fichero
+ * descargado o red, solo los trozos necesarios) y el aviso de versiones nuevas. El puntero se consulta cada
+ * pocas horas: una versión nueva llega a la app sin publicar un APK.
+ */
+import { signal } from '@preact/signals';
+import { host } from '../native/bridge.ts';
+import { HttpError, request } from '../api/http.ts';
+import { kvGet, kvSet } from '../offline/db.ts';
+import { getMany, prune, putMany } from './store.ts';
+import { AtlasFile, merge, type ByteSource } from './reader.ts';
+import { AtlasSet, type Pack } from './set.ts';
+
+export const LIVE_BASE = 'https://github.com/TsCesar/Atajo/releases/download/lugares/';
+export interface PackInfo { f: string; v: string; size: number; sha256: string; n: number; datos?: Record<string, string>; antes?: { f: string; v: string; size: number; sha256: string; n: number } }
+export interface Pointer { v: 1; actualizado: string; paises: Record<string, PackInfo> }
+/** Cada cuánto se mira si hay versión nueva. */
+const TTL = 6 * 3600e3;
+
+export const pointer = signal<Pointer | null>(null);
+/** Cuándo se consultó por última vez y si salió bien (para «Datos y servicios»). */
+export const pointerState = signal<{ t: number; ok: boolean }>({ t: 0, ok: false });
+let asking: Promise<Pointer | null> | null = null;
+
+const valid = (p: any): p is Pointer => p?.v === 1 && p.paises && typeof p.paises === 'object';
+async function askPointer(signal_?: AbortSignal): Promise<Pointer | null> {
+  const r = await request(`${LIVE_BASE}lugares.json`, { timeout: 9000, signal: signal_ });
+  const p = await r.json();
+  if (!valid(p)) return null;
+  pointer.value = p;
+  pointerState.value = { t: Date.now(), ok: true };
+  void kvSet('lugares:puntero', p);
+  void prune((k) => { const f = k.split(':')[0]; return Object.values(p.paises).some((x) => x.f === f || x.antes?.f === f); });
+  return p;
+}
+/** El puntero: lo guardado al momento y, si es viejo, se renueva por detrás sin hacer esperar. */
+export async function getPointer(force = false): Promise<Pointer | null> {
+  if (!pointer.value) {
+    const old = await kvGet<Pointer>('lugares:puntero');
+    if (old && valid(old.v)) { pointer.value ??= old.v; if (!pointerState.value.t) pointerState.value = { t: old.t, ok: true }; }
+  }
+  if (!force && pointer.value && Date.now() - pointerState.value.t < TTL) return pointer.value;
+  if (!asking) {
+    asking = askPointer().catch(() => { pointerState.value = { t: Date.now() - TTL + 10 * 60e3, ok: false }; return pointer.value; }).finally(() => { asking = null; });
+  }
+  return pointer.value && !force ? pointer.value : asking;
+}
+
+// --- lectura por rangos ------------------------------------------------------------------------------------
+
+const signed = new Map<string, { u: string; until: number }>();
+/** GitHub redirige a una dirección firmada que caduca: se guarda para no repetir el salto en cada trozo. */
+async function finalUrl(f: string, signal_?: AbortSignal): Promise<string> {
+  const s = signed.get(f);
+  if (s && s.until > Date.now()) return s.u;
+  if (!host) return LIVE_BASE + f;
+  const t = await (await request(LIVE_BASE + f, { timeout: 10000, signal: signal_, headers: { 'X-Atajo-Final-Url': '1', Range: 'bytes=0-11', 'Accept-Encoding': 'identity' } })).text();
+  const u = t.split('\n')[0];
+  if (!/^https:\/\//.test(u)) throw new HttpError('http', 502);
+  const se = /[?&]se=([^&]+)/.exec(u), end = se ? Date.parse(decodeURIComponent(se[1])) : 0;
+  signed.set(f, { u, until: Math.min(end ? end - 120e3 : Infinity, Date.now() + 40 * 60e3) });
+  return u;
+}
+async function range(f: string, off: number, len: number, signal_?: AbortSignal): Promise<Uint8Array> {
+  for (let t = 0; ; t++) {
+    try {
+      const u = await finalUrl(f, signal_);
+      const r = await request(u, { timeout: 8000 + len / 60, signal: signal_, headers: { Range: `bytes=${off}-${off + len - 1}`, 'Accept-Encoding': 'identity' } });
+      const b = new Uint8Array(await r.arrayBuffer());
+      if (b.length < len) { if (off === 0) return b; throw new HttpError('http', 416); }
+      // Un servidor que no entiende rangos devuelve el fichero entero
+      return b.length === len ? b : b.slice(off, off + len);
+    } catch (e) {
+      if (signal_?.aborted || t >= 1) throw e;
+      signed.delete(f); // firma caducada o conexión cortada: otra dirección y otra vez
+    }
+  }
+}
+/** Fichero publicado: lo leído se guarda por trozos y no se vuelve a pedir mientras no cambie la versión. */
+export function remoteSource(f: string): ByteSource {
+  const key = (off: number, len: number) => `${f}:${off}:${len}`;
+  return {
+    async read(off, len, signal_) {
+      const [b] = await getMany([key(off, len)]);
+      if (b) return b;
+      const x = await range(f, off, len, signal_);
+      void putMany([[key(off, len), x]]);
+      return x;
+    },
+    many(parts, signal_) {
+      const saved = getMany(parts.map((p) => key(p.off, p.len)));
+      const rest = saved.then((s) => {
+        const need = parts.map((_, i) => i).filter((i) => !s[i]);
+        const out = new Map<number, Promise<Uint8Array>>();
+        for (const g of merge(need.map((i) => parts[i]))) {
+          const buf = range(f, g.off, g.len, signal_);
+          const mine = g.items.map((k) => need[k]);
+          for (const i of mine) out.set(i, buf.then((b) => b.slice(parts[i].off - g.off, parts[i].off - g.off + parts[i].len)));
+          buf.then((b) => putMany(mine.map((i) => [key(parts[i].off, parts[i].len), b.slice(parts[i].off - g.off, parts[i].off - g.off + parts[i].len)]))).catch(() => {});
+        }
+        return { s, out };
+      });
+      return parts.map((_, i) => { const p = rest.then(({ s, out }) => s[i] ?? out.get(i)!); p.catch(() => {}); return p; });
+    },
+  };
+}
+/** Fichero descargado (lo sirve la parte nativa por rangos, como los mapas). */
+export function localSource(url: string): ByteSource {
+  return {
+    async read(off, len, signal_) {
+      const r = await fetch(url, { headers: { Range: `bytes=${off}-${off + len - 1}` }, signal: signal_ });
+      if (!r.ok) throw new HttpError('http', r.status);
+      const b = new Uint8Array(await r.arrayBuffer());
+      return r.status === 206 || b.length <= len ? b : b.slice(off, off + len);
+    },
+  };
+}
+
+// --- qué paquete se usa --------------------------------------------------------------------------------------
+
+/** Paquetes descargados: los pone offline/regions.ts. */
+export interface LocalPack { cc: string; ver: string; url: string }
+let locals: () => LocalPack[] = () => [];
+export const setLocalPacks = (f: () => LocalPack[]) => { locals = f; files.clear(); };
+let isOnline: () => boolean = () => true;
+export const setOnline = (f: () => boolean) => { isOnline = f; };
+
+const files = new Map<string, Pack>();
+const pack = (cc: string, ver: string, key: string, src: () => ByteSource): Pack => {
+  let p = files.get(key);
+  if (!p) { p = { cc, ver, file: new AtlasFile(src()) }; files.set(key, p); while (files.size > 8) files.delete(files.keys().next().value!); }
+  return p;
+};
+/**
+ * Paquete de un país: el descargado si está al día o no hay conexión; si hay uno más nuevo publicado, ese; y
+ * si el publicado falla, el descargado o la versión anterior.
+ */
+export async function openPack(cc: string, signal_?: AbortSignal): Promise<Pack | null> {
+  const loc = locals().find((l) => l.cc === cc), L = loc ? pack(cc, loc.ver, `local:${cc}:${loc.ver}`, () => localSource(loc.url)) : null;
+  if (!isOnline()) {
+    if (L) return L;
+    // Sin conexión queda lo que se haya consultado antes (los trozos guardados)
+    const p = pointer.value?.paises[cc] ?? (await getPointer())?.paises[cc];
+    return p ? pack(cc, p.v, p.f, () => remoteSource(p.f)) : null;
+  }
+  const info = (await getPointer())?.paises[cc];
+  if (!info || (loc && loc.ver >= info.v)) return L;
+  const R = pack(cc, info.v, info.f, () => remoteSource(info.f));
+  try {
+    await R.file.dir(signal_);
+    return R;
+  } catch (e) {
+    if (signal_?.aborted) throw e;
+    if (L) return L;
+    if (!info.antes) throw e;
+    const a = info.antes;
+    return pack(cc, a.v, a.f, () => remoteSource(a.f));
+  }
+}
+export const atlas = new AtlasSet(openPack);
+/** ¿Hay paquete de ese país? (lo que se sabe ahora mismo, sin preguntar) */
+export const hasCountry = (cc: string) => !!pointer.value?.paises[cc] || locals().some((l) => l.cc === cc);
+export const packInfo = (cc: string) => pointer.value?.paises[cc] ?? null;

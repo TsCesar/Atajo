@@ -1,0 +1,56 @@
+/** En qué país está un punto, sin red (contornos simplificados de Natural Earth, unos 2 km de margen). */
+import { bboxOf, decodePolyline, pointInPolygon, type BBox, type LngLat } from '../util/geo.ts';
+import { ARCS, COUNTRIES } from './world.gen.ts';
+
+interface Country { cc: string; name: string; parts: { box: BBox; ring: LngLat[] }[] }
+let list: Country[] | null = null;
+function load(): Country[] {
+  if (list) return list;
+  const arcs = ARCS.map((a) => decodePolyline(a, 2));
+  return (list = COUNTRIES.map(([cc, name, rs]) => ({
+    cc, name,
+    parts: rs.map((r) => { const ring = r.flatMap((i) => (i < 0 ? arcs[~i].slice().reverse() : arcs[i])); return { box: bboxOf(ring), ring }; }),
+  })));
+}
+const names = new Map(COUNTRIES.map(([cc, n]) => [cc, n]));
+export const countryName = (cc: string) => names.get(cc) ?? cc;
+const hit = (a: BBox, b: BBox) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
+
+/** País que contiene el punto, o null (en el mar). */
+export function countryAt(p: LngLat): string | null {
+  for (const c of load()) for (const x of c.parts) if (p[0] >= x.box[0] && p[0] <= x.box[2] && p[1] >= x.box[1] && p[1] <= x.box[3]) {
+    // Un anillo dentro de otro (Lesoto en Sudáfrica) es un hueco: se cuentan todos los del país
+    if (pointInPolygon(p, c.parts.filter((y) => hit(y.box, x.box)).map((y) => y.ring))) return c.cc;
+    break;
+  }
+  return null;
+}
+/**
+ * Países que pueden tener algo a `radius` metros de un punto: primero el que lo contiene y después, los
+ * vecinos cuyo borde pasa cerca (de más a menos cercano).
+ */
+export function countriesNear(p: LngLat, radius: number, max = 3): string[] {
+  const k = Math.max(0.05, Math.cos((p[1] * Math.PI) / 180)), r = radius + 4000, dy = r / 111320, dx = dy / k, box: BBox = [p[0] - dx, p[1] - dy, p[0] + dx, p[1] + dy];
+  const own = countryAt(p), out: { cc: string; d: number }[] = own ? [{ cc: own, d: -1 }] : [];
+  for (const c of load()) {
+    if (c.cc === own) continue;
+    let best = Infinity;
+    for (const x of c.parts) {
+      if (!hit(x.box, box)) continue;
+      for (let i = 1; i < x.ring.length; i++) {
+        // Distancia al tramo, en metros aproximados
+        const ax = (x.ring[i - 1][0] - p[0]) * k, ay = x.ring[i - 1][1] - p[1], bx = (x.ring[i][0] - p[0]) * k, by = x.ring[i][1] - p[1], vx = bx - ax, vy = by - ay, l = vx * vx + vy * vy, t = l ? Math.max(0, Math.min(1, -(ax * vx + ay * vy) / l)) : 0;
+        best = Math.min(best, Math.hypot(ax + t * vx, ay + t * vy) * 111320);
+      }
+    }
+    if (best <= r) out.push({ cc: c.cc, d: best });
+  }
+  return out.sort((a, b) => a.d - b.d).slice(0, max).map((x) => x.cc);
+}
+const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim();
+let byName: Map<string, string> | null = null;
+/** «Portugal», «Reino Unido», «EE. UU.» → código. */
+export function countryNamed(name: string): string | null {
+  byName ??= new Map([...COUNTRIES.map(([cc, n]) => [fold(n), cc] as [string, string]), ['eeuu', 'US'], ['ee uu', 'US'], ['usa', 'US'], ['inglaterra', 'GB'], ['gran bretana', 'GB'], ['escocia', 'GB'], ['holanda', 'NL'], ['republica checa', 'CZ'], ['emiratos arabes', 'AE'], ['corea', 'KR'], ['turquia', 'TR'], ['costa de marfil', 'CI']]);
+  return byName.get(fold(name).replace(/ñ/g, 'n')) ?? byName.get(fold(name)) ?? null;
+}

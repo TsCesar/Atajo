@@ -41,6 +41,26 @@ export interface Place {
   imp?: number;
   /** cómo encaja con lo buscado: exacto, todas las palabras o solo en parte */
   quality?: 'exact' | 'complete' | 'partial';
+  /** el nombre encaja, pero está lejos de la población que se ha escrito: kilómetros hasta ella */
+  away?: { town: string; km: number };
+  /** estado y fecha de los datos (Live Places) */
+  live?: LiveInfo;
+}
+
+/** Lo que se sabe de la vigencia de un lugar (atlas/format.ts). */
+export interface LiveInfo {
+  state: 'unico' | 'confirmado' | 'cerrado' | 'temporal' | 'contradictorio' | 'antiguo';
+  /** último dato que lo respalda, AAAAMM (0 = no se sabe) */
+  date: number;
+  /** AAAAMM en que apareció por primera vez, si es reciente */
+  since?: number;
+  /** versión del paquete de lugares (AAAA-MM-DD) */
+  ver: string;
+  cc: string;
+  /** dónde está la ficha completa: capa, celda y posición */
+  ref?: [string, number, number];
+  /** se ha comprobado ahora mismo con la fuente (ms) */
+  checked?: number;
 }
 
 export type Modifier =

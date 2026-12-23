@@ -64,7 +64,10 @@ jobs:
           wait
       - name: Construir y comprobar
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: tools/atlas/pais.sh '${{ matrix.p.cc }}' out '${{ matrix.p.base }}'
+        run: |
+          set -o pipefail
+          tools/atlas/pais.sh '${{ matrix.p.cc }}' out '${{ matrix.p.base }}' 2>&1 | tee registro.txt || {
+            echo "::error title=Registro::$(tail -c 3500 registro.txt | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
       - name: Publicar los ficheros
         env: { GH_TOKEN: '${{ github.token }}' }
         run: python3 tools/atlas/publicar.py subir out

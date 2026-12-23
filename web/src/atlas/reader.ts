@@ -10,6 +10,8 @@ import { decodeCell, decodeShard, HEAD, headOf, type AtlasDir, type AtlasPlace, 
 export interface ByteSource {
   /** Bytes [off, off+len) del fichero. */
   read(off: number, len: number, signal?: AbortSignal): Promise<Uint8Array>;
+  /** Varios trozos de una vez: la fuente decide cuáles tiene guardados y cuáles pide juntos. */
+  many?(parts: { off: number; len: number }[], signal?: AbortSignal): Promise<Uint8Array>[];
 }
 const dec = new TextDecoder();
 const json = (b: Uint8Array) => JSON.parse(dec.decode(gunzipSync(b)));
@@ -82,18 +84,27 @@ export class AtlasFile {
     if (!l) return [];
     const st = this.offsets(layer, l.off, l.len);
     const need = ids.filter((i) => !this.cellsMem.has(`${layer}:${i}`));
-    for (const g of merge(need.map((i) => ({ off: st[i], len: l.len[i] })))) {
-      const buf = this.src.read(base + g.off, g.len, signal);
-      for (const k of g.items) {
-        const i = need[k], key = `${layer}:${i}`;
-        const p = buf.then((b) => decodeCell(json(b.subarray(st[i] - g.off, st[i] - g.off + l.len[i])) as CellJson, l.box[i * 4], l.box[i * 4 + 1], dir.cats));
+    if (need.length) {
+      const bufs = this.many(need.map((i) => ({ off: base + st[i], len: l.len[i] })), signal);
+      need.forEach((i, k) => {
+        const key = `${layer}:${i}`, p = bufs[k].then((b) => decodeCell(json(b) as CellJson, l.box[i * 4], l.box[i * 4 + 1], dir.cats));
         p.catch(() => this.cellsMem.delete(key));
         this.cellsMem.set(key, p);
-      }
+      });
     }
     while (this.cellsMem.size > 160) this.cellsMem.delete(this.cellsMem.keys().next().value!);
     const parts = await Promise.all(ids.map(async (i) => { const r = await this.cellsMem.get(`${layer}:${i}`)!; onPart?.(r); return r; }));
     return parts.flat();
+  }
+
+  private many(parts: { off: number; len: number }[], signal?: AbortSignal): Promise<Uint8Array>[] {
+    if (this.src.many) return this.src.many(parts, signal);
+    const out: Promise<Uint8Array>[] = [];
+    for (const g of merge(parts)) {
+      const buf = this.src.read(g.off, g.len, signal);
+      for (const i of g.items) { out[i] = buf.then((b) => b.subarray(parts[i].off - g.off, parts[i].off - g.off + parts[i].len)); out[i].catch(() => {}); }
+    }
+    return out;
   }
 
   async place(layer: Layer, cell: number, i: number, signal?: AbortSignal): Promise<AtlasPlace | null> {
@@ -105,7 +116,7 @@ export class AtlasFile {
       this.muniMem = (async () => {
         const { dir, base } = await this.head(signal);
         if (!dir.muni) return [];
-        const j = json(await this.src.read(base + dir.muni.off, dir.muni.len, signal));
+        const j = json(await this.many([{ off: base + dir.muni.off, len: dir.muni.len }], signal)[0]);
         return (j.id as number[]).map((id, k) => ({ id, name: j.n[k], region: j.r[k] ?? '', box: [j.b[k * 4] / K, j.b[k * 4 + 1] / K, j.b[k * 4 + 2] / K, j.b[k * 4 + 3] / K] as Box, n: j.c[k] ?? 0 }));
       })();
       this.muniMem.catch(() => (this.muniMem = null));
@@ -130,7 +141,7 @@ export class AtlasFile {
     if (!s) {
       s = (async () => {
         const { dir, base } = await this.head(signal), nm = dir.names!, st = this.offsets('names', nm.off, nm.len);
-        const j = json(await this.src.read(base + st[i], nm.len[i], signal)) as ShardJson;
+        const j = json(await this.many([{ off: base + st[i], len: nm.len[i] }], signal)[0]) as ShardJson;
         return { rows: decodeShard(j, dir.cats), total: j.tr ?? j.n.length };
       })();
       s.catch(() => this.shardMem.delete(i));
