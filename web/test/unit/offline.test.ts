@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 import path from 'node:path';
 import { edgePoints, nameOf, parseGraph, type Graph } from '../../src/offline/graph.ts';
-import { meters, routeOffline, shortest, snap, violations, OfflineRouteError } from '../../src/offline/router.ts';
+import { approach, meters, routeOffline, shortest, snap, violations, OfflineRouteError } from '../../src/offline/router.ts';
 import { parseIndex, reverseOffline, searchOffline } from '../../src/offline/geocoder.ts';
 
 const DIR = path.join(import.meta.dirname, '../fixtures/region-mini');
@@ -89,6 +89,23 @@ test('respuesta OSRM: salida 12 de la autovía, rotonda (segunda salida), límit
   assert.equal(rb.name, 'Avenida Columna 2');
   assert.ok(j.routes[0].legs[0].annotation.maxspeed.some((m: any) => m.speed === 120), 'el límite de la autovía llega a la ruta');
   assert.ok(j.routes[0].duration > 0 && j.routes[0].distance > 300);
+});
+
+test('camión: no pasa por un gálibo menor que su altura, y se le lleva al punto apto más cercano', () => {
+  // La misma red, con un paso de 3,5 m en toda la calle del destino
+  const way = new Uint32Array(Math.max(...g.edgeWay) + 1), row = [...Array(g.edges).keys()].filter((e) => nameOf(g, e) === 'Calle Fila 2');
+  assert.ok(row.length, 'la red de prueba tiene esa calle');
+  for (const e of row) way[g.edgeWay[e]] = 1;
+  const G = { ...g, truck: { way, node: new Map(), rules: [{}, { h: 3.5 }] } } as unknown as Graph;
+  const truck = (height: number) => ({ t: { id: 't', name: 't', kind: 'rigido', height, width: 2.5, length: 9, weight: 12, mma: 18, axle: 11, axles: 2, trailer: false, adr: { on: false, code: '', water: false } } as never, when: new Date('2026-12-23T10:00') });
+  const a = mid(N(1, 2), N(1, 3)), b = mid(N(2, 1), N(2, 2));
+  assert.ok(routeOffline(G, { stops: [a, b], mode: 'truck', avoid, truck: truck(3.2) }).routes.length, 'el que cabe llega');
+  assert.throws(() => routeOffline(G, { stops: [a, b], mode: 'truck', avoid, truck: truck(4) }), OfflineRouteError, 'el que no cabe no recibe una ruta');
+  assert.throws(() => routeOffline(g, { stops: [a, b], mode: 'truck', avoid, truck: truck(3.2) }), /restricciones/, 'sin datos de restricciones no hay ruta de camión');
+  const x = approach(G, b, { avoid, truck: truck(4) }, [a])!;
+  assert.ok(x && x.d > 5 && x.d < 160, `punto apto a ${x?.d} m`);
+  const r = routeOffline(G, { stops: [a, x.q], mode: 'truck', avoid, truck: truck(4) }).routes[0];
+  assert.ok(!r.legs[0].steps.some((s: any) => s.name === 'Calle Fila 2'), 'no pisa la calle del gálibo');
 });
 
 test('fuera de la región o sin calles cerca: un error que se puede explicar', () => {

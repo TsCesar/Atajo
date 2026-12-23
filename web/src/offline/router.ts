@@ -675,6 +675,46 @@ export function costsTo(g: Graph, p: P, qs: P[], r: Omit<OfflineRequest, 'stops'
   return qs.map((q) => { const Q = snap(g, q, r.mode, 120); if (!S.length || !Q.length) return Infinity; return shortest(g, back ? Q : S, back ? S : Q, r.mode, { avoid: r.avoid, truck: r.truck, maxSettled: 900_000 })?.weight ?? Infinity; });
 }
 
+/** Tramos a los que se llega desde otros con esos costes; se deja de contar al pasar de `limit`. */
+function reach(g: Graph, seeds: number[], w: Float32Array, bit: number, limit: number): Set<number> | Uint8Array {
+  const all = limit === Infinity ? new Uint8Array(g.edges) : null, few = new Set<number>(), q: number[] = [];
+  const put = (e: number) => { if (all ? all[e] : few.has(e)) return; if (all) all[e] = 1; else few.add(e); q.push(e); };
+  seeds.forEach(put);
+  while (q.length && few.size < limit) {
+    const e = q.pop()!, v = g.edgeTo[e];
+    if (g.nodeFlags[v] & N_BLOCK_MOTOR) continue;
+    for (let n = g.firstOut[v]; n < g.firstOut[v + 1]; n++) if (g.edgeAcc[n] & bit && w[n] !== Infinity && n !== g.edgeTwin[e] && !banned(g, e, n, bit)) put(n);
+  }
+  return all ?? few;
+}
+/**
+ * Vehículos pesados: el punto más cercano a `p` por el que pueden circular con sus medidas. Para un destino, `from` son
+ * los puntos desde los que tiene que haber paso; para una salida (null) basta con que desde él se salga a la red.
+ */
+export function approach(g: Graph, p: P, r: Pick<OfflineRequest, 'avoid' | 'truck'>, from: P[] | null, radius = 4000): { q: P; d: number; road: string } | null {
+  const bit = MODE_BIT.truck, { w } = costs(g, 'truck', r.avoid, r.truck), { x0, y0, cell, w: W, h: H } = g.grid, dLat = radius / 111195, dLon = dLat / Math.max(0.1, Math.cos(p[1] * RAD));
+  const cx = (v: number) => Math.floor((v * 1e6 - x0) / cell), cy = (v: number) => Math.floor((v * 1e6 - y0) / cell), seen = new Set<number>(), all: { e: number; q: P; d: number }[] = [];
+  const free = (e: number) => !isNone(e) && !!(g.edgeAcc[e] & bit) && !(g.edgeAcc[e] & ISLAND.truck) && w[e] !== Infinity;
+  for (let y = Math.max(0, cy(p[1] - dLat)); y <= Math.min(H - 1, cy(p[1] + dLat)); y++) for (let x = Math.max(0, cx(p[0] - dLon)); x <= Math.min(W - 1, cx(p[0] + dLon)); x++) {
+    const c = y * W + x;
+    for (let i = g.cellStart[c]; i < g.cellStart[c + 1]; i++) {
+      const e = g.cellEdges[i];
+      if (seen.has(e) || !(free(e) || free(g.edgeTwin[e]))) continue;
+      seen.add(e);
+      const pr = project(g, e, p);
+      if (pr.d <= radius) all.push({ e, q: pr.q, d: pr.d });
+    }
+  }
+  all.sort((a, b) => a.d - b.d);
+  const both = (e: number) => [e, g.edgeTwin[e]].filter(free), ok = from ? reach(g, from.flatMap((q) => snap(g, q, 'truck', 200).map((s) => s.e)).filter(free), w, bit, Infinity) as Uint8Array : null, shut = new Set<number>();
+  for (const c of all) {
+    if (ok ? !both(c.e).some((e) => ok[e]) : both(c.e).every((e) => shut.has(e))) continue;
+    if (!ok) { const l = reach(g, both(c.e), w, bit, 2500) as Set<number>; if (l.size < 2500 && l.size < g.edges / 3) { l.forEach((e) => shut.add(e)); continue; } }
+    return { q: c.q, d: c.d, road: refOf(g, c.e) || nameOf(g, c.e) };
+  }
+  return null;
+}
+
 /** Comprobación usada por las pruebas: ningún paso de la ruta incumple un giro prohibido. */
 export function violations(g: Graph, path: number[], mode: Mode): string[] {
   const bit = MODE_BIT[mode], out: string[] = [];

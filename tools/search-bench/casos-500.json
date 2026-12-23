@@ -1,0 +1,10564 @@
+{
+"semilla": 20261223,
+"generado": "2026-12-23",
+"casos": [
+{
+"id": "karting-gp",
+"conjunto": "desarrollo",
+"tipo": "negocio",
+"variante": "normal",
+"pais": "ES",
+"q": "Karting GP de León",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "kart",
+"en": [
+-5.5133,
+42.5473
+],
+"km": 6,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "karting-leon",
+"conjunto": "desarrollo",
+"tipo": "negocio",
+"variante": "normal",
+"pais": "ES",
+"q": "Karting León",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "kart",
+"en": [
+-5.5133,
+42.5473
+],
+"km": 6,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "karting-gp-sin-de",
+"conjunto": "desarrollo",
+"tipo": "negocio",
+"variante": "normal",
+"pais": "ES",
+"q": "Karting GP León",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "kart",
+"en": [
+-5.5133,
+42.5473
+],
+"km": 6,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "karting-errata",
+"conjunto": "desarrollo",
+"tipo": "errata",
+"variante": "normal",
+"pais": "ES",
+"q": "Karting Leom",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "kart",
+"en": [
+-5.5133,
+42.5473
+],
+"km": 6,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "mercadona-ponferrada",
+"conjunto": "desarrollo",
+"tipo": "negocio",
+"variante": "normal",
+"pais": "ES",
+"q": "Mercadona Ponferrada",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "mercadona",
+"en": [
+-6.5962,
+42.5466
+],
+"km": 6,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "mercadona-leon",
+"conjunto": "desarrollo",
+"tipo": "negocio",
+"variante": "normal",
+"pais": "ES",
+"q": "Mercadona León",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "mercadona",
+"en": [
+-5.5706,
+42.5987
+],
+"km": 6,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "hospital-leon",
+"conjunto": "desarrollo",
+"tipo": "negocio",
+"variante": "normal",
+"pais": "ES",
+"q": "Hospital de León",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "hospital|complejo asistencial",
+"en": [
+-5.5706,
+42.5987
+],
+"km": 4,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "hm-regla",
+"conjunto": "desarrollo",
+"tipo": "negocio",
+"variante": "normal",
+"pais": "ES",
+"q": "Hospital HM Regla",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "regla",
+"en": [
+-5.5706,
+42.5987
+],
+"km": 3,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "corte-ingles-valladolid",
+"conjunto": "desarrollo",
+"tipo": "negocio",
+"variante": "normal",
+"pais": "ES",
+"q": "El Corte Inglés Valladolid",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "corte ingles",
+"en": [
+-4.7245,
+41.6523
+],
+"km": 6,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "leroy-leon",
+"conjunto": "desarrollo",
+"tipo": "negocio",
+"variante": "normal",
+"pais": "ES",
+"q": "Leroy Merlin León",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "leroy merlin",
+"en": [
+-5.5706,
+42.5987
+],
+"km": 10,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "decathlon-leon",
+"conjunto": "desarrollo",
+"tipo": "negocio",
+"variante": "normal",
+"pais": "ES",
+"q": "Decathlon León",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "decathlon",
+"en": [
+-5.5706,
+42.5987
+],
+"km": 10,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "burger-astorga",
+"conjunto": "desarrollo",
+"tipo": "negocio",
+"variante": "normal",
+"pais": "ES",
+"q": "Burger King Astorga",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "burger king",
+"en": [
+-6.0563,
+42.4588
+],
+"km": 6,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "parador-leon",
+"conjunto": "desarrollo",
+"tipo": "negocio",
+"variante": "normal",
+"pais": "ES",
+"q": "Parador de León",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "parador|san marcos",
+"en": [
+-5.5706,
+42.5987
+],
+"km": 3,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "bus-leon",
+"conjunto": "desarrollo",
+"tipo": "negocio",
+"variante": "normal",
+"pais": "ES",
+"q": "Estación de autobuses de León",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "autobus|estacion",
+"en": [
+-5.5706,
+42.5987
+],
+"km": 3,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "aeropuerto-leon",
+"conjunto": "desarrollo",
+"tipo": "negocio",
+"variante": "normal",
+"pais": "ES",
+"q": "Aeropuerto de León",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "aeropuerto",
+"en": [
+-5.5706,
+42.5987
+],
+"km": 12,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "universidad-leon",
+"conjunto": "desarrollo",
+"tipo": "negocio",
+"variante": "normal",
+"pais": "ES",
+"q": "Universidad de León",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "universidad",
+"en": [
+-5.5706,
+42.5987
+],
+"km": 5,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "bernabeu",
+"conjunto": "desarrollo",
+"tipo": "monumento",
+"variante": "normal",
+"pais": "ES",
+"q": "Estadio Santiago Bernabéu",
+"desde": [
+-3.7038,
+40.4168
+],
+"nombre": "bernabeu",
+"en": [
+-3.7038,
+40.4168
+],
+"km": 6,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "prado",
+"conjunto": "desarrollo",
+"tipo": "monumento",
+"variante": "normal",
+"pais": "ES",
+"q": "Museo del Prado",
+"desde": [
+-3.7038,
+40.4168
+],
+"nombre": "prado",
+"en": [
+-3.6921,
+40.4138
+],
+"km": 2,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "sagrada",
+"conjunto": "desarrollo",
+"tipo": "monumento",
+"variante": "normal",
+"pais": "ES",
+"q": "Sagrada Familia",
+"desde": [
+2.1686,
+41.3874
+],
+"nombre": "sagrada familia",
+"en": [
+2.1744,
+41.4036
+],
+"km": 1.5,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "alhambra",
+"conjunto": "desarrollo",
+"tipo": "monumento",
+"variante": "normal",
+"pais": "ES",
+"q": "Alhambra",
+"desde": [
+-3.7038,
+40.4168
+],
+"nombre": "alhambra",
+"en": [
+-3.5881,
+37.1761
+],
+"km": 2,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "mezquita",
+"conjunto": "desarrollo",
+"tipo": "monumento",
+"variante": "normal",
+"pais": "ES",
+"q": "Mezquita de Córdoba",
+"desde": [
+-3.7038,
+40.4168
+],
+"nombre": "mezquita",
+"en": [
+-4.7794,
+37.8789
+],
+"km": 2,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "cac-valencia",
+"conjunto": "desarrollo",
+"tipo": "monumento",
+"variante": "normal",
+"pais": "ES",
+"q": "Ciudad de las Artes y las Ciencias",
+"desde": [
+-0.3763,
+39.4699
+],
+"nombre": "artes",
+"en": [
+-0.35,
+39.4546
+],
+"km": 3,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "guggenheim",
+"conjunto": "desarrollo",
+"tipo": "monumento",
+"variante": "normal",
+"pais": "ES",
+"q": "Museo Guggenheim Bilbao",
+"desde": [
+-3.7038,
+40.4168
+],
+"nombre": "guggenheim",
+"en": [
+-2.934,
+43.2687
+],
+"km": 2,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "concha",
+"conjunto": "desarrollo",
+"tipo": "monumento",
+"variante": "normal",
+"pais": "ES",
+"q": "Playa de la Concha",
+"desde": [
+-3.7038,
+40.4168
+],
+"nombre": "concha",
+"en": [
+-1.986,
+43.3183
+],
+"km": 3,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "hercules",
+"conjunto": "desarrollo",
+"tipo": "monumento",
+"variante": "normal",
+"pais": "ES",
+"q": "Torre de Hércules",
+"desde": [
+-3.7038,
+40.4168
+],
+"nombre": "hercules",
+"en": [
+-8.4065,
+43.3859
+],
+"km": 2,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "catedral-leon",
+"conjunto": "desarrollo",
+"tipo": "monumento",
+"variante": "normal",
+"pais": "ES",
+"q": "Catedral de León",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "catedral",
+"en": [
+-5.567,
+42.5994
+],
+"km": 1.5,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "botines",
+"conjunto": "desarrollo",
+"tipo": "monumento",
+"variante": "normal",
+"pais": "ES",
+"q": "Casa Botines",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "botines",
+"en": [
+-5.5706,
+42.5987
+],
+"km": 1.5,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "musac",
+"conjunto": "desarrollo",
+"tipo": "monumento",
+"variante": "normal",
+"pais": "ES",
+"q": "MUSAC",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "musac|arte contemporaneo",
+"en": [
+-5.5706,
+42.5987
+],
+"km": 4,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "plaza-mayor-madrid",
+"conjunto": "desarrollo",
+"tipo": "monumento",
+"variante": "normal",
+"pais": "ES",
+"q": "Plaza Mayor Madrid",
+"desde": [
+-3.7038,
+40.4168
+],
+"nombre": "plaza mayor",
+"en": [
+-3.7074,
+40.4155
+],
+"km": 1.5,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "sol",
+"conjunto": "desarrollo",
+"tipo": "monumento",
+"variante": "normal",
+"pais": "ES",
+"q": "Puerta del Sol",
+"desde": [
+-3.7038,
+40.4168
+],
+"nombre": "sol",
+"en": [
+-3.7038,
+40.4168
+],
+"km": 1,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "catedral-errata",
+"conjunto": "desarrollo",
+"tipo": "errata",
+"variante": "normal",
+"pais": "ES",
+"q": "Catedral de Leom",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "catedral",
+"en": [
+-5.567,
+42.5994
+],
+"km": 1.5,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "sagrada-errata",
+"conjunto": "desarrollo",
+"tipo": "errata",
+"variante": "normal",
+"pais": "ES",
+"q": "Sagrada Famila",
+"desde": [
+2.1686,
+41.3874
+],
+"nombre": "sagrada familia",
+"en": [
+2.1744,
+41.4036
+],
+"km": 1.5,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "hospital-errata",
+"conjunto": "desarrollo",
+"tipo": "errata",
+"variante": "normal",
+"pais": "ES",
+"q": "Ospital de León",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "hospital|complejo asistencial",
+"en": [
+-5.5706,
+42.5987
+],
+"km": 4,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "plaza-errata",
+"conjunto": "desarrollo",
+"tipo": "errata",
+"variante": "normal",
+"pais": "ES",
+"q": "plaza mallor madrid",
+"desde": [
+-3.7038,
+40.4168
+],
+"nombre": "plaza mayor",
+"en": [
+-3.7074,
+40.4155
+],
+"km": 1.5,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "bus-sin-tildes",
+"conjunto": "desarrollo",
+"tipo": "errata",
+"variante": "normal",
+"pais": "ES",
+"q": "estacion autobuses leon",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "autobus|estacion",
+"en": [
+-5.5706,
+42.5987
+],
+"km": 3,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "ancha-1",
+"conjunto": "desarrollo",
+"tipo": "direccion",
+"variante": "normal",
+"pais": "ES",
+"q": "Calle Ancha 1, León",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "ancha",
+"en": [
+-5.5706,
+42.5987
+],
+"km": 1.5,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "ordono-10",
+"conjunto": "desarrollo",
+"tipo": "direccion",
+"variante": "normal",
+"pais": "ES",
+"q": "Avenida Ordoño II 10, León",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "ordono",
+"en": [
+-5.5706,
+42.5987
+],
+"km": 2,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "gran-via-1",
+"conjunto": "desarrollo",
+"tipo": "direccion",
+"variante": "normal",
+"pais": "ES",
+"q": "Gran Vía 1 Madrid",
+"desde": [
+-3.7038,
+40.4168
+],
+"nombre": "gran via",
+"en": [
+-3.7038,
+40.4168
+],
+"km": 2,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "gracia-92",
+"conjunto": "desarrollo",
+"tipo": "direccion",
+"variante": "normal",
+"pais": "ES",
+"q": "Paseo de Gracia 92 Barcelona",
+"desde": [
+2.1686,
+41.3874
+],
+"nombre": "gracia",
+"en": [
+2.1617,
+41.3953
+],
+"km": 3,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "larios-1",
+"conjunto": "desarrollo",
+"tipo": "direccion",
+"variante": "normal",
+"pais": "ES",
+"q": "Calle Larios 1 Málaga",
+"desde": [
+-3.7038,
+40.4168
+],
+"nombre": "larios",
+"en": [
+-4.4211,
+36.7196
+],
+"km": 1,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "avda-ordono",
+"conjunto": "desarrollo",
+"tipo": "abreviatura",
+"variante": "normal",
+"pais": "ES",
+"q": "Avda. Ordoño II 10 León",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "ordono",
+"en": [
+-5.5706,
+42.5987
+],
+"km": 2,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "c-ancha",
+"conjunto": "desarrollo",
+"tipo": "abreviatura",
+"variante": "normal",
+"pais": "ES",
+"q": "C/ Ancha 5 León",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "ancha",
+"en": [
+-5.5706,
+42.5987
+],
+"km": 1.5,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "pza-salamanca",
+"conjunto": "desarrollo",
+"tipo": "abreviatura",
+"variante": "normal",
+"pais": "ES",
+"q": "Pza. Mayor Salamanca",
+"desde": [
+-3.7038,
+40.4168
+],
+"nombre": "plaza mayor",
+"en": [
+-5.664,
+40.965
+],
+"km": 1.5,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "cp-24001",
+"conjunto": "desarrollo",
+"tipo": "codigo-postal",
+"variante": "normal",
+"pais": "ES",
+"q": "24001",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "24001|leon",
+"en": [
+-5.5706,
+42.5987
+],
+"km": 4,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "cp-28013",
+"conjunto": "desarrollo",
+"tipo": "codigo-postal",
+"variante": "normal",
+"pais": "ES",
+"q": "28013",
+"desde": [
+-3.7038,
+40.4168
+],
+"nombre": "28013|madrid",
+"en": [
+-3.7038,
+40.4168
+],
+"km": 3,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "cp-08001",
+"conjunto": "desarrollo",
+"tipo": "codigo-postal",
+"variante": "normal",
+"pais": "ES",
+"q": "08001",
+"desde": [
+2.1686,
+41.3874
+],
+"nombre": "08001|barcelona",
+"en": [
+2.17,
+41.38
+],
+"km": 3,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "valdesogo",
+"conjunto": "desarrollo",
+"tipo": "rural",
+"variante": "normal",
+"pais": "ES",
+"q": "Valdesogo de Arriba",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "valdesogo",
+"en": [
+-5.5133,
+42.5473
+],
+"km": 2,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "castrillo",
+"conjunto": "desarrollo",
+"tipo": "rural",
+"variante": "normal",
+"pais": "ES",
+"q": "Castrillo de los Polvazares",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "castrillo",
+"en": [
+-6.1291,
+42.4665
+],
+"km": 3,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "medulas",
+"conjunto": "desarrollo",
+"tipo": "rural",
+"variante": "normal",
+"pais": "ES",
+"q": "Las Médulas",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "medulas",
+"en": [
+-6.7703,
+42.461
+],
+"km": 5,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "riano",
+"conjunto": "desarrollo",
+"tipo": "rural",
+"variante": "normal",
+"pais": "ES",
+"q": "Riaño",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "riano",
+"en": [
+-5.0039,
+42.9714
+],
+"km": 4,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "penalba",
+"conjunto": "desarrollo",
+"tipo": "rural",
+"variante": "normal",
+"pais": "ES",
+"q": "Peñalba de Santiago",
+"desde": [
+-6.5962,
+42.5466
+],
+"nombre": "penalba",
+"en": [
+-6.547,
+42.421
+],
+"km": 5,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "taramundi",
+"conjunto": "desarrollo",
+"tipo": "rural",
+"variante": "normal",
+"pais": "ES",
+"q": "Taramundi",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "taramundi",
+"en": [
+-7.108,
+43.3604
+],
+"km": 4,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "albarracin",
+"conjunto": "desarrollo",
+"tipo": "rural",
+"variante": "normal",
+"pais": "ES",
+"q": "Albarracín",
+"desde": [
+-3.7038,
+40.4168
+],
+"nombre": "albarracin",
+"en": [
+-1.444,
+40.4078
+],
+"km": 3,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "valporquero",
+"conjunto": "desarrollo",
+"tipo": "rural",
+"variante": "normal",
+"pais": "ES",
+"q": "Cueva de Valporquero",
+"desde": [
+-5.5706,
+42.5987
+],
+"nombre": "valporquero",
+"en": [
+-5.5539,
+42.9016
+],
+"km": 5,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"id": "coordenadas",
+"conjunto": "desarrollo",
+"tipo": "coordenadas",
+"variante": "normal",
+"pais": "ES",
+"q": "42.5987, -5.5706",
+"desde": [
+-3.7038,
+40.4168
+],
+"nombre": ".",
+"en": [
+-5.5706,
+42.5987
+],
+"km": 0.05,
+"fuente": "Casos conocidos de la RC1 y la RC2"
+},
+{
+"tipo": "estacion",
+"q": "estación de Llano",
+"nombres": [
+"Llano",
+"Estación de Llano"
+],
+"en": [
+-3.982357,
+42.988062
+],
+"km": 1.2,
+"desde": [
+-3.8824,
+43.0681
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "estacion-000"
+},
+{
+"tipo": "estacion",
+"q": "gare de Rassuen",
+"nombres": [
+"Rassuen",
+"Gare de Rassuen"
+],
+"en": [
+4.973127,
+43.496672
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "estacion-001"
+},
+{
+"tipo": "estacion",
+"q": "dónde está gare de Port-de-Bouc",
+"nombres": [
+"Port-de-Bouc",
+"Gare de Port-de-Bouc"
+],
+"en": [
+4.984601,
+43.407132
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "frase",
+"conjunto": "desarrollo",
+"id": "estacion-002"
+},
+{
+"tipo": "comercio",
+"q": "Tiscar Instalaaciones Madrid",
+"nombres": [
+"TISCAR INSTALACIONES"
+],
+"en": [
+-3.691021,
+40.37295
+],
+"km": 0.2,
+"desde": [
+-3.6918,
+40.3589
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "errata",
+"conjunto": "desarrollo",
+"id": "comercio-003"
+},
+{
+"tipo": "municipio",
+"q": "llévame a Alhama de Murcia, Murcia",
+"nombres": [
+"Alhama de Murcia",
+"Alhama de Murcia"
+],
+"en": [
+-1.387426,
+37.822345
+],
+"km": 9,
+"desde": [
+-5.5706,
+42.5987
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "frase",
+"conjunto": "desarrollo",
+"id": "municipio-004"
+},
+{
+"tipo": "comercio",
+"q": "Talleres Vencejo Madrid",
+"nombres": [
+"TALLERES VENCEJO"
+],
+"en": [
+-3.742571,
+40.387235
+],
+"km": 0.2,
+"desde": [
+-3.7278,
+40.3867
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "comercio-005"
+},
+{
+"tipo": "estacion",
+"q": "Kensal Green station London",
+"nombres": [
+"Kensal Green",
+"Kensal Green station",
+"Kensal Green Underground Station"
+],
+"en": [
+-0.225016,
+51.530539
+],
+"km": 0.6,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "Transport for London",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "estacion-006"
+},
+{
+"tipo": "comercio",
+"q": "Mudances J. Ventos Barcelona",
+"nombres": [
+"MUDANCES J. VENTOS"
+],
+"en": [
+2.158113,
+41.384333
+],
+"km": 0.2,
+"desde": [
+2.1746,
+41.3769
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "comercio-007"
+},
+{
+"tipo": "direccion",
+"q": "Oudegarcht 203-3, 3511NH Utrecht",
+"nombres": [],
+"en": [
+5.121154,
+52.088304
+],
+"km": 0.12,
+"desde": [
+5.1214,
+52.0907
+],
+"pais": "NL",
+"fuente": "PDOK, BAG",
+"variante": "errata",
+"conjunto": "desarrollo",
+"id": "direccion-008"
+},
+{
+"tipo": "restaurante",
+"q": "Bread Plus Broo",
+"nombres": [
+"BREAD PLUS"
+],
+"en": [
+-73.984742,
+40.588037
+],
+"km": 0.3,
+"desde": [
+-73.9857,
+40.7484
+],
+"pais": "US",
+"fuente": "NYC Open Data, inspecciones de restaurantes",
+"variante": "incompleto",
+"conjunto": "desarrollo",
+"id": "restauran-009"
+},
+{
+"tipo": "estacion",
+"q": "estacción de Ponte Mera",
+"nombres": [
+"Ponte Mera",
+"Estación de Ponte Mera"
+],
+"en": [
+-7.902621,
+43.666038
+],
+"km": 1.2,
+"desde": [
+-7.8026,
+43.746
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "errata",
+"conjunto": "desarrollo",
+"id": "estacion-010"
+},
+{
+"tipo": "aeropuerto",
+"q": "areopuerto de Broome",
+"nombres": [
+"Broome International Airport",
+"Broome airport",
+"aeropuerto de Broome",
+"aeropuerto Broome"
+],
+"en": [
+122.2283,
+-17.949194
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AU",
+"fuente": "OurAirports",
+"variante": "errata",
+"conjunto": "desarrollo",
+"id": "aeropuert-011"
+},
+{
+"tipo": "estacion",
+"q": "Battersea Power Station station London",
+"nombres": [
+"Battersea Power Station",
+"Battersea Power Station station",
+"Battersea Power Station Underground Station"
+],
+"en": [
+-0.142142,
+51.479932
+],
+"km": 0.6,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "Transport for London",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "estacion-012"
+},
+{
+"tipo": "patrimonio",
+"q": "Paisaje cultural de Konso",
+"nombres": [
+"Paisaje cultural de Konso",
+"Konso Cultural Landscape",
+"Paysage culturel du pays konso"
+],
+"en": [
+37.4,
+5.3
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ET",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "patrimoni-013"
+},
+{
+"tipo": "monumento",
+"q": "dónde está Viviendas para el Marqués de Cubas y Fontalba Madrid",
+"nombres": [
+"Viviendas para el Marqués de Cubas y Fontalba"
+],
+"en": [
+-3.702416,
+40.420374
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "frase",
+"conjunto": "desarrollo",
+"id": "monumento-014"
+},
+{
+"tipo": "alojamiento",
+"q": "JOAKINA San Sebastián",
+"nombres": [
+"JOAKINA"
+],
+"en": [
+-1.981198,
+43.321107
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "alojamien-015"
+},
+{
+"tipo": "poligono",
+"q": "Carrer Almussafes Algemesí",
+"nombres": [
+"Carrer Almussafes",
+"Carrer Almussafes"
+],
+"en": [
+-0.42921,
+39.213782
+],
+"km": 7,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Generalitat Valenciana, parques empresariales",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "poligono-016"
+},
+{
+"tipo": "patrimonio",
+"q": "Hospicio Cabañas de Guadalajara",
+"nombres": [
+"Hospicio Cabañas de Guadalajara",
+"Hospicio Cabañas, Guadalajara",
+"Hospice Cabañas, Guadalajara"
+],
+"en": [
+-103.337798,
+20.676888
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "MX",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "patrimoni-017"
+},
+{
+"tipo": "patrimonio",
+"q": "Sitio sagrado del templo de Preah",
+"nombres": [
+"Sitio sagrado del templo de Preah Vihear",
+"Temple of Preah Vihear",
+"Temple de Preah Vihear"
+],
+"en": [
+104.680325,
+14.390841
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "KH",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "incompleto",
+"conjunto": "desarrollo",
+"id": "patrimoni-018"
+},
+{
+"tipo": "direccion",
+"q": "Calle General Aranaz 1, Madrid",
+"nombres": [],
+"en": [
+-3.635748,
+40.438826
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "direccion-019"
+},
+{
+"tipo": "patrimonio",
+"q": "Parque Nacional de Yelowstone",
+"nombres": [
+"Parque Nacional de Yellowstone",
+"Yellowstone National Park",
+"Parc national de Yellowstone"
+],
+"en": [
+-110.82778,
+44.46056
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "errata",
+"conjunto": "desarrollo",
+"id": "patrimoni-020"
+},
+{
+"tipo": "direccion",
+"q": "Calle Corona 19, Madrid",
+"nombres": [],
+"en": [
+-3.751067,
+40.362389
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "direccion-021"
+},
+{
+"tipo": "aeropuerto",
+"q": "BAH airport",
+"nombres": [
+"Bahrain International Airport",
+"Manama airport",
+"aeropuerto de Manama",
+"aeropuerto Manama"
+],
+"en": [
+50.63764,
+26.267295
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "BH",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "aeropuert-022"
+},
+{
+"tipo": "salud",
+"q": "Centro de Salud Prosperidad Madrid",
+"nombres": [
+"Centro de Salud Prosperidad"
+],
+"en": [
+-3.66956,
+40.444029
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "salud-023"
+},
+{
+"tipo": "patrimonio",
+"q": "medina de fez",
+"nombres": [
+"Medina de Fez",
+"Medina of Fez",
+"Médina de Fès"
+],
+"en": [
+-4.981486,
+34.058847
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "MA",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "sin tildes",
+"conjunto": "desarrollo",
+"id": "patrimoni-024"
+},
+{
+"tipo": "patrimonio",
+"q": "Reerva natural del Valle de Mai",
+"nombres": [
+"Reserva natural del Valle de Mai",
+"Vallée de Mai Nature Reserve",
+"Réserve naturelle de la vallée de Mai"
+],
+"en": [
+55.738,
+-4.331
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "SC",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "errata",
+"conjunto": "desarrollo",
+"id": "patrimoni-025"
+},
+{
+"tipo": "restaurante",
+"q": "Uxarte Mondragón",
+"nombres": [
+"Uxarte"
+],
+"en": [
+-2.513146,
+43.077374
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "restauran-026"
+},
+{
+"tipo": "restaurante",
+"q": "Ametzagaña San Sebastián",
+"nombres": [
+"Ametzagaña"
+],
+"en": [
+-1.952599,
+43.305851
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "restauran-027"
+},
+{
+"tipo": "comercio",
+"q": "Reparacion",
+"nombres": [
+"REPARACION"
+],
+"en": [
+-3.706916,
+40.460143
+],
+"km": 0.2,
+"desde": [
+-3.7176,
+40.4626
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "comercio-028"
+},
+{
+"tipo": "monumento",
+"q": "Palacio Real de El Pardo",
+"nombres": [
+"Palacio Real de El Pardo"
+],
+"en": [
+-3.776611,
+40.520729
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "monumento-029"
+},
+{
+"tipo": "estacion",
+"q": "gare de Péreire - Levallois",
+"nombres": [
+"Péreire - Levallois",
+"Gare de Péreire - Levallois"
+],
+"en": [
+2.297947,
+48.885358
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "estacion-030"
+},
+{
+"tipo": "direccion",
+"q": "33 Rue Dorgon 57000 Metz",
+"nombres": [],
+"en": [
+6.167342,
+49.101176
+],
+"km": 0.12,
+"desde": [
+6.1757,
+49.1193
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "errata",
+"conjunto": "desarrollo",
+"id": "direccion-031"
+},
+{
+"tipo": "restaurante",
+"q": "Blondies Manhattan",
+"nombres": [
+"BLONDIES"
+],
+"en": [
+-73.978912,
+40.783376
+],
+"km": 0.3,
+"desde": [
+-73.9857,
+40.7484
+],
+"pais": "US",
+"fuente": "NYC Open Data, inspecciones de restaurantes",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "restauran-032"
+},
+{
+"tipo": "aeropuerto",
+"q": "aeropuerto de Al-Jawf",
+"nombres": [
+"Al-Jawf International Airport",
+"Al-Jawf airport",
+"aeropuerto de Al-Jawf",
+"aeropuerto Al-Jawf"
+],
+"en": [
+40.100905,
+29.783301
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "SA",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "aeropuert-033"
+},
+{
+"tipo": "museo",
+"q": "Museo Tiflológico Madrid",
+"nombres": [
+"Museo Tiflológico"
+],
+"en": [
+-3.700169,
+40.455253
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "museo-034"
+},
+{
+"tipo": "poligono",
+"q": "Racconc Ador",
+"nombres": [
+"Raconc",
+"Raconc"
+],
+"en": [
+-0.241736,
+38.923684
+],
+"km": 7,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Generalitat Valenciana, parques empresariales",
+"variante": "errata",
+"conjunto": "desarrollo",
+"id": "poligono-035"
+},
+{
+"tipo": "monumento",
+"q": "Biblioteca Nacional",
+"nombres": [
+"Biblioteca Nacional"
+],
+"en": [
+-3.689766,
+40.423639
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "monumento-036"
+},
+{
+"tipo": "museo",
+"q": "Palaico Real de Madrid",
+"nombres": [
+"Palacio Real de Madrid"
+],
+"en": [
+-3.711629,
+40.417639
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "errata",
+"conjunto": "desarrollo",
+"id": "museo-037"
+},
+{
+"tipo": "municipio",
+"q": "Borx, Toledo",
+"nombres": [
+"Borox",
+"Borox"
+],
+"en": [
+-3.722152,
+40.051564
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "errata",
+"conjunto": "desarrollo",
+"id": "municipio-038"
+},
+{
+"tipo": "estacion",
+"q": "Pinner station London",
+"nombres": [
+"Pinner",
+"Pinner station",
+"Pinner Underground Station"
+],
+"en": [
+-0.381161,
+51.592901
+],
+"km": 0.6,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "Transport for London",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "estacion-039"
+},
+{
+"tipo": "direccion",
+"q": "av diagonal 319, barcelona",
+"nombres": [],
+"en": [
+2.171231,
+41.399209
+],
+"km": 0.12,
+"desde": [
+2.1686,
+41.3874
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "sin tildes",
+"conjunto": "desarrollo",
+"id": "direccion-040"
+},
+{
+"tipo": "municipio",
+"q": "Alagón del Río",
+"nombres": [
+"Alagón del Río",
+"Alagón del Río"
+],
+"en": [
+-6.319042,
+39.9661
+],
+"km": 9,
+"desde": [
+-5.5706,
+42.5987
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "municipio-041"
+},
+{
+"tipo": "monumento",
+"q": "Real Jardín Botánico",
+"nombres": [
+"Real Jardín Botánico"
+],
+"en": [
+-3.692022,
+40.412388
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "monumento-042"
+},
+{
+"tipo": "deporte",
+"q": "Centro Deportivo Municipal Félix Rubio",
+"nombres": [
+"Centro Deportivo Municipal Félix Rubio"
+],
+"en": [
+-3.691529,
+40.35743
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "deporte-043"
+},
+{
+"tipo": "poligono",
+"q": "P.I. De Benetússer",
+"nombres": [
+"P.I. De Benetússer",
+"P.I. De Benetússer"
+],
+"en": [
+-0.397863,
+39.422228
+],
+"km": 7,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Generalitat Valenciana, parques empresariales",
+"variante": "incompleto",
+"conjunto": "desarrollo",
+"id": "poligono-044"
+},
+{
+"tipo": "patrimonio",
+"q": "Parque nacional Sangay",
+"nombres": [
+"Parque nacional Sangay",
+"Sangay National Park",
+"Parc national Sangay"
+],
+"en": [
+-78.33333,
+-1.83333
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "EC",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "patrimoni-045"
+},
+{
+"tipo": "monumento",
+"q": "Iglesia praroquial de la Concepción de Nuestra Señora",
+"nombres": [
+"Iglesia parroquial de la Concepción de Nuestra Señora"
+],
+"en": [
+-3.682456,
+40.424628
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "errata",
+"conjunto": "desarrollo",
+"id": "monumento-046"
+},
+{
+"tipo": "comercio",
+"q": "llévame a Arlequino",
+"nombres": [
+"ARLEQUINO"
+],
+"en": [
+2.169172,
+41.402079
+],
+"km": 0.2,
+"desde": [
+2.1578,
+41.402
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "frase",
+"conjunto": "desarrollo",
+"id": "comercio-047"
+},
+{
+"tipo": "comercio",
+"q": "La Vinatera",
+"nombres": [
+"LA VINATERA"
+],
+"en": [
+-3.6691,
+40.408674
+],
+"km": 0.2,
+"desde": [
+-3.6777,
+40.4028
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "comercio-048"
+},
+{
+"tipo": "restaurante",
+"q": "Altzueta Hern",
+"nombres": [
+"Altzueta"
+],
+"en": [
+-1.963398,
+43.252958
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "incompleto",
+"conjunto": "desarrollo",
+"id": "restauran-049"
+},
+{
+"tipo": "estacion",
+"q": "gare de Ingwiller",
+"nombres": [
+"Ingwiller",
+"Gare de Ingwiller"
+],
+"en": [
+7.477155,
+48.872328
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "estacion-050"
+},
+{
+"tipo": "deporte",
+"q": "Centro Deportivo Municipal Antiguo Canódromo Madrid",
+"nombres": [
+"Centro Deportivo Municipal Antiguo Canódromo"
+],
+"en": [
+-3.736112,
+40.397227
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "deporte-051"
+},
+{
+"tipo": "poligono",
+"q": "La Teixerina Turís",
+"nombres": [
+"La Teixerina",
+"La Teixerina"
+],
+"en": [
+-0.686778,
+39.373612
+],
+"km": 7,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Generalitat Valenciana, parques empresariales",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "poligono-052"
+},
+{
+"tipo": "monumento",
+"q": "Viviendas para María Monasterio Arrillaga Madrid",
+"nombres": [
+"Viviendas para María Monasterio Arrillaga"
+],
+"en": [
+-3.70435,
+40.420461
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "monumento-053"
+},
+{
+"tipo": "biblioteca",
+"q": "Biblioteca Pública Municipal Francisco Ibáñez Madrid",
+"nombres": [
+"Biblioteca Pública Municipal Francisco Ibáñez"
+],
+"en": [
+-3.676231,
+40.448106
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "bibliotec-054"
+},
+{
+"tipo": "comercio",
+"q": "Autotaller Sallent Motors",
+"nombres": [
+"AUTOTALLER SALLENT MOTORS"
+],
+"en": [
+2.198739,
+41.398286
+],
+"km": 0.2,
+"desde": [
+2.1879,
+41.3882
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "comercio-055"
+},
+{
+"tipo": "codigo postal",
+"q": "G66 5ED",
+"nombres": [],
+"en": [
+-4.142783,
+55.904439
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "codigopo-056"
+},
+{
+"tipo": "estacion",
+"q": "gare de Saint-Rambert-en-Bugey",
+"nombres": [
+"Saint-Rambert-en-Bugey",
+"Gare de Saint-Rambert-en-Bugey"
+],
+"en": [
+5.438622,
+45.94734
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "estacion-057"
+},
+{
+"tipo": "direccion",
+"q": "C/ Marques De Urquijo 19, Madrid",
+"nombres": [],
+"en": [
+-3.718446,
+40.429774
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "abreviatura",
+"conjunto": "desarrollo",
+"id": "direccion-058"
+},
+{
+"tipo": "patrimonio",
+"q": "Sitio arqueológico de Cha",
+"nombres": [
+"Sitio arqueológico de Chavín",
+"Chavin (Archaeological Site)",
+"Site archéologique de Chavin"
+],
+"en": [
+-77.178454,
+-9.592773
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "PE",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "incompleto",
+"conjunto": "desarrollo",
+"id": "patrimoni-059"
+},
+{
+"tipo": "alojamiento",
+"q": "ELIZALDE Oiar",
+"nombres": [
+"ELIZALDE"
+],
+"en": [
+-1.862001,
+43.300512
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "incompleto",
+"conjunto": "desarrollo",
+"id": "alojamien-060"
+},
+{
+"tipo": "comercio",
+"q": "Bcn Apartments 41",
+"nombres": [
+"BCN APARTMENTS 41"
+],
+"en": [
+2.173904,
+41.391902
+],
+"km": 0.2,
+"desde": [
+2.1594,
+41.391
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "comercio-061"
+},
+{
+"tipo": "comercio",
+"q": "Peña Moda Infantil Madrid",
+"nombres": [
+"PEÑA MODA INFANTIL"
+],
+"en": [
+-3.666617,
+40.397075
+],
+"km": 0.2,
+"desde": [
+-3.684,
+40.3876
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "comercio-062"
+},
+{
+"tipo": "patrimonio",
+"q": "Hierápolis – Pamukkale",
+"nombres": [
+"Hierápolis – Pamukkale",
+"Hierapolis-Pamukkale",
+"Hierapolis-Pamukkale"
+],
+"en": [
+29.12333,
+37.92389
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "TR",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "patrimoni-063"
+},
+{
+"tipo": "direccion",
+"q": "Joachim Altinghstraat 12a, 9724LW Groningen",
+"nombres": [],
+"en": [
+6.579775,
+53.211245
+],
+"km": 0.12,
+"desde": [
+6.5665,
+53.2194
+],
+"pais": "NL",
+"fuente": "PDOK, BAG",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "direccion-064"
+},
+{
+"tipo": "comercio",
+"q": "Fruites I Verdures Sants Barce",
+"nombres": [
+"FRUITES I VERDURES SANTS"
+],
+"en": [
+2.12712,
+41.375482
+],
+"km": 0.2,
+"desde": [
+2.1179,
+41.3833
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "incompleto",
+"conjunto": "desarrollo",
+"id": "comercio-065"
+},
+{
+"tipo": "patrimonio",
+"q": "Arte rupestre de Chon",
+"nombres": [
+"Arte rupestre de Chongoni",
+"Chongoni Rock-Art Area",
+"Art rupestre de Chongoni"
+],
+"en": [
+34.207074,
+-14.218521
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "MW",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "incompleto",
+"conjunto": "desarrollo",
+"id": "patrimoni-066"
+},
+{
+"tipo": "comercio",
+"q": "Peluqueros Del Vals",
+"nombres": [
+"PELUQUEROS DEL VALS"
+],
+"en": [
+-3.767095,
+40.394057
+],
+"km": 0.2,
+"desde": [
+-3.7743,
+40.3896
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "comercio-067"
+},
+{
+"tipo": "deporte",
+"q": "Centro Deportivo Municipal Orcasitas Madrid",
+"nombres": [
+"Centro Deportivo Municipal Orcasitas"
+],
+"en": [
+-3.712459,
+40.375582
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "deporte-068"
+},
+{
+"tipo": "poligono",
+"q": "Los Barrios Rojales",
+"nombres": [
+"Los Barrios",
+"Los Barrios"
+],
+"en": [
+-0.718393,
+38.073993
+],
+"km": 7,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Generalitat Valenciana, parques empresariales",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "poligono-069"
+},
+{
+"tipo": "comercio",
+"q": "Las Andaluzas Mad",
+"nombres": [
+"LAS ANDALUZAS"
+],
+"en": [
+-3.640856,
+40.43296
+],
+"km": 0.2,
+"desde": [
+-3.6497,
+40.4327
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "incompleto",
+"conjunto": "desarrollo",
+"id": "comercio-070"
+},
+{
+"tipo": "comercio",
+"q": "M And P Peluqueros Madrid",
+"nombres": [
+"M AND P PELUQUEROS"
+],
+"en": [
+-3.714073,
+40.474468
+],
+"km": 0.2,
+"desde": [
+-3.7218,
+40.4673
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "comercio-071"
+},
+{
+"tipo": "municipio",
+"q": "valsalobre, cuenca",
+"nombres": [
+"Valsalobre",
+"Valsalobre"
+],
+"en": [
+-2.120149,
+40.626352
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "sin tildes",
+"conjunto": "desarrollo",
+"id": "municipio-072"
+},
+{
+"tipo": "alojamiento",
+"q": "ALWAYS EASY I KAIA Zarautz",
+"nombres": [
+"ALWAYS EASY I KAIA"
+],
+"en": [
+-2.175857,
+43.281875
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "alojamien-073"
+},
+{
+"tipo": "comercio",
+"q": "Deutsche Bank, S.A",
+"nombres": [
+"DEUTSCHE BANK, S.A.E."
+],
+"en": [
+-3.621837,
+40.45446
+],
+"km": 0.2,
+"desde": [
+-3.627,
+40.4617
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "incompleto",
+"conjunto": "desarrollo",
+"id": "comercio-074"
+},
+{
+"tipo": "direccion",
+"q": "piet heinkade 211, 1019hc amsterdam",
+"nombres": [],
+"en": [
+4.924524,
+52.376102
+],
+"km": 0.12,
+"desde": [
+4.8952,
+52.3702
+],
+"pais": "NL",
+"fuente": "PDOK, BAG",
+"variante": "sin tildes",
+"conjunto": "desarrollo",
+"id": "direccion-075"
+},
+{
+"tipo": "restaurante",
+"q": "Carmen Jatetxea Lezo",
+"nombres": [
+"Carmen Jatetxea"
+],
+"en": [
+-1.891075,
+43.31695
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "restauran-076"
+},
+{
+"tipo": "aeropuerto",
+"q": "aeropuerto de Davao",
+"nombres": [
+"Francisco Bangoy International Airport",
+"Davao airport",
+"aeropuerto de Davao",
+"aeropuerto Davao"
+],
+"en": [
+125.646004,
+7.12552
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "PH",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "aeropuert-077"
+},
+{
+"tipo": "comercio",
+"q": "Mad Record Shop Barce",
+"nombres": [
+"MAD RECORD SHOP"
+],
+"en": [
+2.178996,
+41.382097
+],
+"km": 0.2,
+"desde": [
+2.1937,
+41.382
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "incompleto",
+"conjunto": "desarrollo",
+"id": "comercio-078"
+},
+{
+"tipo": "comercio",
+"q": "quiero ir a Cafeteria Munich",
+"nombres": [
+"CAFETERIA MUNICH"
+],
+"en": [
+-3.730913,
+40.388903
+],
+"km": 0.2,
+"desde": [
+-3.7276,
+40.3755
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "frase",
+"conjunto": "desarrollo",
+"id": "comercio-079"
+},
+{
+"tipo": "municipio",
+"q": "Arrancacepas",
+"nombres": [
+"Arrancacepas",
+"Arrancacepas"
+],
+"en": [
+-2.350083,
+40.30786
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "municipio-080"
+},
+{
+"tipo": "comercio",
+"q": "Farmacia Llda. M.Gironès Sade",
+"nombres": [
+"FARMACIA LLDA. M.GIRONÈS SADERRA"
+],
+"en": [
+2.176055,
+41.379211
+],
+"km": 0.2,
+"desde": [
+2.1717,
+41.3895
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "incompleto",
+"conjunto": "desarrollo",
+"id": "comercio-081"
+},
+{
+"tipo": "restaurante",
+"q": "Milano'S Bar Manhatttan",
+"nombres": [
+"MILANO'S BAR"
+],
+"en": [
+-73.99444,
+40.724769
+],
+"km": 0.3,
+"desde": [
+-73.9857,
+40.7484
+],
+"pais": "US",
+"fuente": "NYC Open Data, inspecciones de restaurantes",
+"variante": "errata",
+"conjunto": "desarrollo",
+"id": "restauran-082"
+},
+{
+"tipo": "comercio",
+"q": "juventud y cultura",
+"nombres": [
+"JUVENTUD Y CULTURA"
+],
+"en": [
+-3.680808,
+40.422682
+],
+"km": 0.2,
+"desde": [
+-3.6892,
+40.4238
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "sin tildes",
+"conjunto": "desarrollo",
+"id": "comercio-083"
+},
+{
+"tipo": "direccion",
+"q": "busca 58 Rue des Pépinières 57050 Longeville-lès-Metz",
+"nombres": [],
+"en": [
+6.14938,
+49.113488
+],
+"km": 0.12,
+"desde": [
+6.1757,
+49.1193
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "frase",
+"conjunto": "desarrollo",
+"id": "direccion-084"
+},
+{
+"tipo": "poligono",
+"q": "N340 -Oeste Peñíscola",
+"nombres": [
+"N340 -Oeste",
+"N340 -Oeste"
+],
+"en": [
+0.355109,
+40.356934
+],
+"km": 7,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Generalitat Valenciana, parques empresariales",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "poligono-085"
+},
+{
+"tipo": "patrimonio",
+"q": "Paisaje cultural del Morne",
+"nombres": [
+"Paisaje cultural del Morne",
+"Le Morne Cultural Landscape",
+"Paysage culturel du Morne"
+],
+"en": [
+57.328333,
+-20.451944
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "MU",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "patrimoni-086"
+},
+{
+"tipo": "comercio",
+"q": "llévame a Mascaró Barcelona",
+"nombres": [
+"MASCARÓ"
+],
+"en": [
+2.1411,
+41.393518
+],
+"km": 0.2,
+"desde": [
+2.1257,
+41.4012
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "frase",
+"conjunto": "desarrollo",
+"id": "comercio-087"
+},
+{
+"tipo": "comercio",
+"q": "Nou Face",
+"nombres": [
+"NOU FACE"
+],
+"en": [
+2.172686,
+41.409811
+],
+"km": 0.2,
+"desde": [
+2.1739,
+41.414
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "comercio-088"
+},
+{
+"tipo": "aeropuerto",
+"q": "aeropuerto de puerto princesa",
+"nombres": [
+"Puerto Princesa International Airport / PAF Antonio Bautista Air Base",
+"Puerto Princesa airport",
+"aeropuerto de Puerto Princesa",
+"aeropuerto Puerto Princesa"
+],
+"en": [
+118.75911,
+9.742044
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "PH",
+"fuente": "OurAirports",
+"variante": "sin tildes",
+"conjunto": "desarrollo",
+"id": "aeropuert-089"
+},
+{
+"tipo": "estacion",
+"q": "estacion de vilanova de la barca",
+"nombres": [
+"Vilanova De La Barca",
+"Estación de Vilanova De La Barca"
+],
+"en": [
+0.727898,
+41.687381
+],
+"km": 1.2,
+"desde": [
+0.8279,
+41.7674
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "sin tildes",
+"conjunto": "desarrollo",
+"id": "estacion-090"
+},
+{
+"tipo": "alojamiento",
+"q": "cómo llegar a LUPARDIKA Orduña",
+"nombres": [
+"LUPARDIKA"
+],
+"en": [
+-3.010581,
+42.99539
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "frase",
+"conjunto": "desarrollo",
+"id": "alojamien-091"
+},
+{
+"tipo": "estacion",
+"q": "etación de Redondo",
+"nombres": [
+"Redondo",
+"Estación de Redondo"
+],
+"en": [
+-3.607895,
+43.062993
+],
+"km": 1.2,
+"desde": [
+-3.5079,
+43.143
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "errata",
+"conjunto": "desarrollo",
+"id": "estacion-092"
+},
+{
+"tipo": "comercio",
+"q": "Fresamania",
+"nombres": [
+"FRESAMANIA"
+],
+"en": [
+-3.686262,
+40.357798
+],
+"km": 0.2,
+"desde": [
+-3.6803,
+40.367
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "comercio-093"
+},
+{
+"tipo": "direccion",
+"q": "cómo llegar a 25 Rue Salomon Reinach 69007 Lyon",
+"nombres": [],
+"en": [
+4.840824,
+45.751711
+],
+"km": 0.12,
+"desde": [
+4.8357,
+45.764
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "frase",
+"conjunto": "desarrollo",
+"id": "direccion-094"
+},
+{
+"tipo": "comercio",
+"q": "Empanaderia Los Tres Cerditos",
+"nombres": [
+"EMPANADERIA LOS TRES CERDITOS"
+],
+"en": [
+-3.716909,
+40.420478
+],
+"km": 0.2,
+"desde": [
+-3.7203,
+40.4152
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "comercio-095"
+},
+{
+"tipo": "direccion",
+"q": "C/ Naranjo 3, Madrid",
+"nombres": [],
+"en": [
+-3.699086,
+40.460326
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "abreviatura",
+"conjunto": "desarrollo",
+"id": "direccion-096"
+},
+{
+"tipo": "direccion",
+"q": "MUNTANER 323, Barcelona",
+"nombres": [],
+"en": [
+2.14502,
+41.397372
+],
+"km": 0.12,
+"desde": [
+2.1686,
+41.3874
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "direccion-097"
+},
+{
+"tipo": "comercio",
+"q": "Artve Art Gallery",
+"nombres": [
+"ARTVE ART GALLERY"
+],
+"en": [
+-3.680911,
+40.458037
+],
+"km": 0.2,
+"desde": [
+-3.6746,
+40.4725
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "comercio-098"
+},
+{
+"tipo": "aeropuerto",
+"q": "AUH airport",
+"nombres": [
+"Zayed International Airport",
+"Abu Dhabi airport",
+"aeropuerto de Abu Dhabi",
+"aeropuerto Abu Dhabi"
+],
+"en": [
+54.649237,
+24.440966
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AE",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "aeropuert-099"
+},
+{
+"tipo": "restaurante",
+"q": "Vallobera Laguardia",
+"nombres": [
+"Vallobera"
+],
+"en": [
+-2.588536,
+42.560572
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "restauran-100"
+},
+{
+"tipo": "comercio",
+"q": "Asocicaion Alcolea De Baix",
+"nombres": [
+"ASOCIACION ALCOLEA DE BAIX"
+],
+"en": [
+2.136299,
+41.376933
+],
+"km": 0.2,
+"desde": [
+2.1446,
+41.3866
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "errata",
+"conjunto": "desarrollo",
+"id": "comercio-101"
+},
+{
+"tipo": "comercio",
+"q": "Eden South Shore Chic",
+"nombres": [
+"EDEN SOUTH SHORE"
+],
+"en": [
+-87.591096,
+41.764303
+],
+"km": 0.3,
+"desde": [
+-87.6298,
+41.8781
+],
+"pais": "US",
+"fuente": "City of Chicago, licencias de actividad",
+"variante": "incompleto",
+"conjunto": "desarrollo",
+"id": "comercio-102"
+},
+{
+"tipo": "comercio",
+"q": "Tabacs Exp Num 162 Barcelona",
+"nombres": [
+"TABACS EXP NUM 162"
+],
+"en": [
+2.184742,
+41.412099
+],
+"km": 0.2,
+"desde": [
+2.1695,
+41.4082
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "comercio-103"
+},
+{
+"tipo": "comercio",
+"q": "Colegio Santa Isabel Madrid",
+"nombres": [
+"COLEGIO SANTA ISABEL"
+],
+"en": [
+-3.697676,
+40.425424
+],
+"km": 0.2,
+"desde": [
+-3.6827,
+40.4146
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "comercio-104"
+},
+{
+"tipo": "patrimonio",
+"q": "Parque nacional del Iguazú",
+"nombres": [
+"Parque nacional del Iguazú",
+"Iguazu National Park",
+"Parc national de l'Iguazu"
+],
+"en": [
+-54.286073,
+-25.577357
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AR",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "patrimoni-105"
+},
+{
+"tipo": "estacion",
+"q": "Turnham Green station London",
+"nombres": [
+"Turnham Green",
+"Turnham Green station",
+"Turnham Green Underground Station"
+],
+"en": [
+-0.254555,
+51.495148
+],
+"km": 0.6,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "Transport for London",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "estacion-106"
+},
+{
+"tipo": "comercio",
+"q": "escola infantil la gavina barcelona",
+"nombres": [
+"ESCOLA INFANTIL LA GAVINA"
+],
+"en": [
+2.149772,
+41.39908
+],
+"km": 0.2,
+"desde": [
+2.1688,
+41.3895
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "sin tildes",
+"conjunto": "desarrollo",
+"id": "comercio-107"
+},
+{
+"tipo": "patrimonio",
+"q": "Ciiudad de Bath",
+"nombres": [
+"Ciudad de Bath",
+"City of Bath",
+"Ville de Bath"
+],
+"en": [
+-2.359056,
+51.381306
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "GB",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "errata",
+"conjunto": "desarrollo",
+"id": "patrimoni-108"
+},
+{
+"tipo": "comercio",
+"q": "Air Cener Daikin",
+"nombres": [
+"AIR CENTER DAIKIN"
+],
+"en": [
+-3.774283,
+40.399279
+],
+"km": 0.2,
+"desde": [
+-3.7644,
+40.4131
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "errata",
+"conjunto": "desarrollo",
+"id": "comercio-109"
+},
+{
+"tipo": "direccion",
+"q": "Calle Claudio Coello 58, Madrid",
+"nombres": [],
+"en": [
+-3.686034,
+40.428241
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "direccion-110"
+},
+{
+"tipo": "estacion",
+"q": "Edgware station London",
+"nombres": [
+"Edgware",
+"Edgware station",
+"Edgware Underground Station"
+],
+"en": [
+-0.274928,
+51.613653
+],
+"km": 0.6,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "Transport for London",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "estacion-111"
+},
+{
+"tipo": "comercio",
+"q": "busca Chaudhary Supermercat",
+"nombres": [
+"CHAUDHARY SUPERMERCAT"
+],
+"en": [
+2.197317,
+41.39926
+],
+"km": 0.2,
+"desde": [
+2.2025,
+41.4049
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "frase",
+"conjunto": "desarrollo",
+"id": "comercio-112"
+},
+{
+"tipo": "patrimonio",
+"q": "Conjuntos de petroglifos del Altái",
+"nombres": [
+"Conjuntos de petroglifos del Altái mongol",
+"Petroglyphic Complexes of the Mongolian Altai",
+"Ensembles de pétroglyphes de l'Altaï mongol"
+],
+"en": [
+88.266839,
+49.05595
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "MN",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "incompleto",
+"conjunto": "desarrollo",
+"id": "patrimoni-113"
+},
+{
+"tipo": "codigo postal",
+"q": "CO4 5SB",
+"nombres": [],
+"en": [
+0.909782,
+51.94767
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "codigopo-114"
+},
+{
+"tipo": "restaurante",
+"q": "Mitarte Bast",
+"nombres": [
+"Mitarte"
+],
+"en": [
+-2.79705,
+42.590215
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "incompleto",
+"conjunto": "desarrollo",
+"id": "restauran-115"
+},
+{
+"tipo": "restaurante",
+"q": "Luciano'S Pizza Bronx",
+"nombres": [
+"LUCIANO'S PIZZA"
+],
+"en": [
+-73.856037,
+40.848204
+],
+"km": 0.3,
+"desde": [
+-73.9857,
+40.7484
+],
+"pais": "US",
+"fuente": "NYC Open Data, inspecciones de restaurantes",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "restauran-116"
+},
+{
+"tipo": "comercio",
+"q": "Nighthawk Chicago",
+"nombres": [
+"NIGHTHAWK"
+],
+"en": [
+-87.713498,
+41.967914
+],
+"km": 0.3,
+"desde": [
+-87.6298,
+41.8781
+],
+"pais": "US",
+"fuente": "City of Chicago, licencias de actividad",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "comercio-117"
+},
+{
+"tipo": "poligono",
+"q": "Sector 1 Y Ctra. Circunvalación Pego",
+"nombres": [
+"Sector 1 Y Ctra. Circunvalación",
+"Sector 1 Y Ctra. Circunvalación"
+],
+"en": [
+-0.099964,
+38.843667
+],
+"km": 7,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Generalitat Valenciana, parques empresariales",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "poligono-118"
+},
+{
+"tipo": "direccion",
+"q": "dónde está 21 Rue Claire Pauilhac 31000 Toulouse",
+"nombres": [],
+"en": [
+1.444603,
+43.611248
+],
+"km": 0.12,
+"desde": [
+1.4442,
+43.6047
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "frase",
+"conjunto": "desarrollo",
+"id": "direccion-119"
+},
+{
+"tipo": "comercio",
+"q": "Modes Melani",
+"nombres": [
+"MODES MELANI"
+],
+"en": [
+2.165076,
+41.404074
+],
+"km": 0.2,
+"desde": [
+2.1506,
+41.3994
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "comercio-120"
+},
+{
+"tipo": "salud",
+"q": "Centro de Atención a las Adicciones de Latina",
+"nombres": [
+"Centro de Atención a las Adicciones de Latina"
+],
+"en": [
+-3.756272,
+40.395971
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "salud-121"
+},
+{
+"tipo": "restaurante",
+"q": "Kreyol Flavor Brookllyn",
+"nombres": [
+"KREYOL FLAVOR"
+],
+"en": [
+-73.942636,
+40.628048
+],
+"km": 0.3,
+"desde": [
+-73.9857,
+40.7484
+],
+"pais": "US",
+"fuente": "NYC Open Data, inspecciones de restaurantes",
+"variante": "errata",
+"conjunto": "desarrollo",
+"id": "restauran-122"
+},
+{
+"tipo": "estacion",
+"q": "estación de Santianes",
+"nombres": [
+"Santianes",
+"Estación de Santianes"
+],
+"en": [
+-6.091839,
+43.503799
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "estacion-123"
+},
+{
+"tipo": "comercio",
+"q": "Baylors Melon Market Chic",
+"nombres": [
+"Baylors Melon Market"
+],
+"en": [
+-87.643073,
+41.710464
+],
+"km": 0.3,
+"desde": [
+-87.6298,
+41.8781
+],
+"pais": "US",
+"fuente": "City of Chicago, licencias de actividad",
+"variante": "incompleto",
+"conjunto": "desarrollo",
+"id": "comercio-124"
+},
+{
+"tipo": "aeropuerto",
+"q": "SVG airport",
+"nombres": [
+"Stavanger Airport, Sola",
+"Stavanger airport",
+"aeropuerto de Stavanger",
+"aeropuerto Stavanger"
+],
+"en": [
+5.63778,
+58.876701
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "NO",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "aeropuert-125"
+},
+{
+"tipo": "monumento",
+"q": "llévame a Iglesia de San Sebastián",
+"nombres": [
+"Iglesia de San Sebastián"
+],
+"en": [
+-3.701298,
+40.413714
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "frase",
+"conjunto": "desarrollo",
+"id": "monumento-126"
+},
+{
+"tipo": "aeropuerto",
+"q": "aeropuerto de garoua",
+"nombres": [
+"Garoua International Airport",
+"Garoua airport",
+"aeropuerto de Garoua",
+"aeropuerto Garoua"
+],
+"en": [
+13.372129,
+9.334785
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CM",
+"fuente": "OurAirports",
+"variante": "sin tildes",
+"conjunto": "desarrollo",
+"id": "aeropuert-127"
+},
+{
+"tipo": "aeropuerto",
+"q": "BJV airport",
+"nombres": [
+"Milas Bodrum International Airport",
+"Bodrum airport",
+"aeropuerto de Bodrum",
+"aeropuerto Bodrum"
+],
+"en": [
+27.66401,
+37.249314
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "TR",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "aeropuert-128"
+},
+{
+"tipo": "estacion",
+"q": "gare de Gullerval",
+"nombres": [
+"Guillerval",
+"Gare de Guillerval"
+],
+"en": [
+2.059875,
+48.374446
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "errata",
+"conjunto": "desarrollo",
+"id": "estacion-129"
+},
+{
+"tipo": "comercio",
+"q": "fundacion a moverse",
+"nombres": [
+"FUNDACIÓN A MOVERSE"
+],
+"en": [
+-3.66191,
+40.37367
+],
+"km": 0.2,
+"desde": [
+-3.6688,
+40.3809
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "sin tildes",
+"conjunto": "desarrollo",
+"id": "comercio-130"
+},
+{
+"tipo": "deporte",
+"q": "Centro Deportivo Municipal Cea Bermúdez",
+"nombres": [
+"Centro Deportivo Municipal Cea Bermúdez"
+],
+"en": [
+-3.706107,
+40.43858
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "deporte-131"
+},
+{
+"tipo": "monumento",
+"q": "Casas del Cordero Madrid",
+"nombres": [
+"Casas del Cordero"
+],
+"en": [
+-3.704672,
+40.416243
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "monumento-132"
+},
+{
+"tipo": "direccion",
+"q": "PERE SERAFÍ 39, Barcelona",
+"nombres": [],
+"en": [
+2.154739,
+41.401594
+],
+"km": 0.12,
+"desde": [
+2.1686,
+41.3874
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "desarrollo",
+"id": "direccion-133"
+},
+{
+"tipo": "comercio",
+"q": "pulsar technologies madrid",
+"nombres": [
+"PULSAR TECHNOLOGIES"
+],
+"en": [
+-3.697948,
+40.502404
+],
+"km": 0.2,
+"desde": [
+-3.6822,
+40.4918
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "comercio-134"
+},
+{
+"tipo": "direccion",
+"q": "Calle San Leopoldo 49, Madrid",
+"nombres": [],
+"en": [
+-3.693385,
+40.470243
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "direccion-135"
+},
+{
+"tipo": "monumento",
+"q": "Hotel Palace Mad",
+"nombres": [
+"Hotel Palace"
+],
+"en": [
+-3.695773,
+40.415481
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "monumento-136"
+},
+{
+"tipo": "comercio",
+"q": "La Rabida Children'S Hospital Chicago",
+"nombres": [
+"LA RABIDA CHILDREN'S HOSPITAL"
+],
+"en": [
+-87.570825,
+41.776654
+],
+"km": 0.3,
+"desde": [
+-87.6298,
+41.8781
+],
+"pais": "US",
+"fuente": "City of Chicago, licencias de actividad",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-137"
+},
+{
+"tipo": "estacion",
+"q": "gare de Le Genest-Saint-Isle",
+"nombres": [
+"Le Genest-Saint-Isle",
+"Gare de Le Genest-Saint-Isle"
+],
+"en": [
+-0.885808,
+48.096737
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-138"
+},
+{
+"tipo": "municipio",
+"q": "Calaceite, Teruel",
+"nombres": [
+"Calaceite",
+"Calaceite"
+],
+"en": [
+0.185794,
+41.017144
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "municipio-139"
+},
+{
+"tipo": "comercio",
+"q": "Arturo Express Chicago",
+"nombres": [
+"ARTURO EXPRESS"
+],
+"en": [
+-87.639765,
+41.879616
+],
+"km": 0.3,
+"desde": [
+-87.6298,
+41.8781
+],
+"pais": "US",
+"fuente": "City of Chicago, licencias de actividad",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-140"
+},
+{
+"tipo": "monumento",
+"q": "Hotel Washington Madrid",
+"nombres": [
+"Hotel Washington"
+],
+"en": [
+-3.709598,
+40.422942
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "monumento-141"
+},
+{
+"tipo": "aeropuerto",
+"q": "aeropuerto de Palm Spri",
+"nombres": [
+"Palm Springs International Airport",
+"Palm Springs airport",
+"aeropuerto de Palm Springs",
+"aeropuerto Palm Springs"
+],
+"en": [
+-116.507004,
+33.8297
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "OurAirports",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "aeropuert-142"
+},
+{
+"tipo": "comercio",
+"q": "Jerk Taco Man Chicago",
+"nombres": [
+"JERK TACO  MAN"
+],
+"en": [
+-87.624483,
+41.753882
+],
+"km": 0.3,
+"desde": [
+-87.6298,
+41.8781
+],
+"pais": "US",
+"fuente": "City of Chicago, licencias de actividad",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-143"
+},
+{
+"tipo": "estacion",
+"q": "gare de Le Bruel",
+"nombres": [
+"Le Bruel",
+"Gare de Le Bruel"
+],
+"en": [
+3.358325,
+44.481329
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-144"
+},
+{
+"tipo": "estacion",
+"q": "estación de Per",
+"nombres": [
+"Perlío",
+"Estación de Perlío"
+],
+"en": [
+-8.174837,
+43.472309
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "estacion-145"
+},
+{
+"tipo": "comercio",
+"q": "Trasters Del Barri Barcelona",
+"nombres": [
+"TRASTERS DEL BARRI"
+],
+"en": [
+2.157346,
+41.374388
+],
+"km": 0.2,
+"desde": [
+2.1594,
+41.382
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-146"
+},
+{
+"tipo": "direccion",
+"q": "wittevrouwenstraat 44, 3512cv utrecht",
+"nombres": [],
+"en": [
+5.125791,
+52.095088
+],
+"km": 0.12,
+"desde": [
+5.1214,
+52.0907
+],
+"pais": "NL",
+"fuente": "PDOK, BAG",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "direccion-147"
+},
+{
+"tipo": "direccion",
+"q": "castorstraat 2-az, groningen",
+"nombres": [],
+"en": [
+6.541705,
+53.231645
+],
+"km": 0.12,
+"desde": [
+6.5665,
+53.2194
+],
+"pais": "NL",
+"fuente": "PDOK, BAG",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "direccion-148"
+},
+{
+"tipo": "salud",
+"q": "Hospital Viamed Fuensanta",
+"nombres": [
+"Hospital Viamed Fuensanta"
+],
+"en": [
+-3.639983,
+40.440191
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "salud-149"
+},
+{
+"tipo": "restaurante",
+"q": "Valdelana Elciego",
+"nombres": [
+"Valdelana"
+],
+"en": [
+-2.615798,
+42.514144
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "restauran-150"
+},
+{
+"tipo": "comercio",
+"q": "Escuela De Baile Bambooleo",
+"nombres": [
+"ESCUELA DE BAILE BAMBOLEO"
+],
+"en": [
+-3.71031,
+40.400437
+],
+"km": 0.2,
+"desde": [
+-3.7114,
+40.4022
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "comercio-151"
+},
+{
+"tipo": "restaurante",
+"q": "The Skillman Queens",
+"nombres": [
+"THE SKILLMAN"
+],
+"en": [
+-73.918671,
+40.746627
+],
+"km": 0.3,
+"desde": [
+-73.9857,
+40.7484
+],
+"pais": "US",
+"fuente": "NYC Open Data, inspecciones de restaurantes",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "restauran-152"
+},
+{
+"tipo": "comercio",
+"q": "arras vending",
+"nombres": [
+"ARRAS VENDING"
+],
+"en": [
+-3.697989,
+40.335817
+],
+"km": 0.2,
+"desde": [
+-3.6901,
+40.3411
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "comercio-153"
+},
+{
+"tipo": "comercio",
+"q": "Bar Tambaron Mad",
+"nombres": [
+"BAR TAMBARON"
+],
+"en": [
+-3.652188,
+40.442923
+],
+"km": 0.2,
+"desde": [
+-3.6467,
+40.4553
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "comercio-154"
+},
+{
+"tipo": "estacion",
+"q": "gare de Vanves - Mala",
+"nombres": [
+"Vanves - Malakoff",
+"Gare de Vanves - Malakoff"
+],
+"en": [
+2.292099,
+48.818196
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "estacion-155"
+},
+{
+"tipo": "direccion",
+"q": "quiero ir a Calle Blason 25, Madrid",
+"nombres": [],
+"en": [
+-3.740983,
+40.383164
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "direccion-156"
+},
+{
+"tipo": "comercio",
+"q": "farmacia ana maria macia creus barcelona",
+"nombres": [
+"FARMACIA ANA MARIA MACIA CREUS"
+],
+"en": [
+2.185508,
+41.411201
+],
+"km": 0.2,
+"desde": [
+2.1924,
+41.4153
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "comercio-157"
+},
+{
+"tipo": "patrimonio",
+"q": "Complejo de los bosques de Kaeng Krachan",
+"nombres": [
+"Complejo de los bosques de Kaeng Krachan",
+"Kaeng Krachan Forest Complex",
+"Complexe des forêts de Kaeng Krachan"
+],
+"en": [
+99.400167,
+12.865667
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "TH",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-158"
+},
+{
+"tipo": "comercio",
+"q": "Fundacio Putxet",
+"nombres": [
+"FUNDACIO PUTXET"
+],
+"en": [
+2.143161,
+41.405599
+],
+"km": 0.2,
+"desde": [
+2.1553,
+41.4015
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-159"
+},
+{
+"tipo": "patrimonio",
+"q": "quiero ir a Žatec y el paisaje del lúpulo Saaz",
+"nombres": [
+"Žatec y el paisaje del lúpulo Saaz",
+"Žatec and the Landscape of Saaz Hops",
+"Žatec et le paysage du houblon Saaz"
+],
+"en": [
+13.582917,
+50.323472
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CZ",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "patrimoni-160"
+},
+{
+"tipo": "direccion",
+"q": "DIPUTACIÓ 456, Barcelona",
+"nombres": [],
+"en": [
+2.181636,
+41.40117
+],
+"km": 0.12,
+"desde": [
+2.1686,
+41.3874
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "direccion-161"
+},
+{
+"tipo": "codigo postal",
+"q": "BH12 4JJ",
+"nombres": [],
+"en": [
+-1.930189,
+50.747471
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "codigopo-162"
+},
+{
+"tipo": "poligono",
+"q": "Poligono Industrial El Colomer Albalat dels Tarongers",
+"nombres": [
+"Poligono Industrial El Colomer",
+"El Colomer"
+],
+"en": [
+-0.357516,
+39.676929
+],
+"km": 7,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Generalitat Valenciana, parques empresariales",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "poligono-163"
+},
+{
+"tipo": "direccion",
+"q": "Calle Abrosio Vallejo 21, Madrid",
+"nombres": [],
+"en": [
+-3.708253,
+40.457153
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "direccion-164"
+},
+{
+"tipo": "comercio",
+"q": "El Chiringuito Natura Beach",
+"nombres": [
+"EL CHIRINGUITO  NATURA BEACH"
+],
+"en": [
+2.215827,
+41.403258
+],
+"km": 0.2,
+"desde": [
+2.2272,
+41.393
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-165"
+},
+{
+"tipo": "comercio",
+"q": "Caimnito Del Retiro Madrid",
+"nombres": [
+"CAMINITO DEL RETIRO"
+],
+"en": [
+-3.67468,
+40.416281
+],
+"km": 0.2,
+"desde": [
+-3.6636,
+40.4277
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "comercio-166"
+},
+{
+"tipo": "patrimonio",
+"q": "Parque Nacional de Wood Buffalo",
+"nombres": [
+"Parque Nacional de Wood Buffalo",
+"Wood Buffalo National Park",
+"Parc national Wood Buffalo"
+],
+"en": [
+-112.293333,
+59.358333
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CA",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-167"
+},
+{
+"tipo": "patrimonio",
+"q": "Ciudad Portuguesa de Mazagán (El",
+"nombres": [
+"Ciudad Portuguesa de Mazagán (El Jadida)",
+"Portuguese City of Mazagan (El Jadida)",
+"Ville portugaise de Mazagan (El Jadida)"
+],
+"en": [
+-8.50194,
+33.25667
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "MA",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "patrimoni-168"
+},
+{
+"tipo": "estacion",
+"q": "gare de Gourland",
+"nombres": [
+"Gourland",
+"Gare de Gourland"
+],
+"en": [
+-3.166819,
+48.560998
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-169"
+},
+{
+"tipo": "codigo postal",
+"q": "pr2 6at",
+"nombres": [],
+"en": [
+-2.660914,
+53.777402
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "codigopo-170"
+},
+{
+"tipo": "museo",
+"q": "Palacio Real de El Pardo",
+"nombres": [
+"Palacio Real de El Pardo"
+],
+"en": [
+-3.776226,
+40.520536
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "museo-171"
+},
+{
+"tipo": "comercio",
+"q": "Verdelimón Barcelona",
+"nombres": [
+"VERDELIMÓN"
+],
+"en": [
+2.143375,
+41.404227
+],
+"km": 0.2,
+"desde": [
+2.1265,
+41.4125
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-172"
+},
+{
+"tipo": "patrimonio",
+"q": "busca Villa Tugendhat en Brno",
+"nombres": [
+"Villa Tugendhat en Brno",
+"Tugendhat Villa in Brno",
+"Villa Tugendhat à Brno"
+],
+"en": [
+16.616056,
+49.207183
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CZ",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "patrimoni-173"
+},
+{
+"tipo": "direccion",
+"q": "16bis rue d'Étigny 64000 Pau",
+"nombres": [],
+"en": [
+-0.377352,
+43.296273
+],
+"km": 0.12,
+"desde": [
+-0.3708,
+43.2951
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "direccion-174"
+},
+{
+"tipo": "patrimonio",
+"q": "nemrut dag",
+"nombres": [
+"Nemrut Dağ",
+"Nemrut Dağ",
+"Nemrut Dağ"
+],
+"en": [
+38.740984,
+37.980794
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "TR",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "patrimoni-175"
+},
+{
+"tipo": "restaurante",
+"q": "Hospedería los Parajes Laguardia",
+"nombres": [
+"Hospedería los Parajes"
+],
+"en": [
+-2.585145,
+42.553471
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "restauran-176"
+},
+{
+"tipo": "direccion",
+"q": "busca 23 Rue la Fontaine 21000 Dijon",
+"nombres": [],
+"en": [
+5.051508,
+47.335671
+],
+"km": 0.12,
+"desde": [
+5.0415,
+47.322
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "direccion-177"
+},
+{
+"tipo": "municipio",
+"q": "Criuelos del Pinar",
+"nombres": [
+"Ciruelos del Pinar",
+"Ciruelos del Pinar"
+],
+"en": [
+-2.219614,
+41.003282
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "municipio-178"
+},
+{
+"tipo": "comercio",
+"q": "Juguetes Jac Barcelnoa",
+"nombres": [
+"JUGUETES JAC"
+],
+"en": [
+2.157086,
+41.389564
+],
+"km": 0.2,
+"desde": [
+2.1462,
+41.3803
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "comercio-179"
+},
+{
+"tipo": "municipio",
+"q": "comunidad de quintanilla del agua y tordueles y puentedura",
+"nombres": [
+"Comunidad de Quintanilla del Agua y Tordueles y Puentedura",
+"Comunidad de Quintanilla del Agua y Tordueles y Puentedura"
+],
+"en": [
+-3.613288,
+42.048251
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "municipio-180"
+},
+{
+"tipo": "direccion",
+"q": "C/ Marroquina 14, Madrid",
+"nombres": [],
+"en": [
+-3.650002,
+40.406881
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "abreviatura",
+"conjunto": "validacion",
+"id": "direccion-181"
+},
+{
+"tipo": "comercio",
+"q": "dónde está Aware, Escuela De Idiomas Madrid",
+"nombres": [
+"AWARE, ESCUELA DE IDIOMAS"
+],
+"en": [
+-3.717034,
+40.404522
+],
+"km": 0.2,
+"desde": [
+-3.7297,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "comercio-182"
+},
+{
+"tipo": "comercio",
+"q": "Otromun Sl",
+"nombres": [
+"OTROMUN SL"
+],
+"en": [
+-3.697948,
+40.410747
+],
+"km": 0.2,
+"desde": [
+-3.6997,
+40.4
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-183"
+},
+{
+"tipo": "alojamiento",
+"q": "urizar mondragon",
+"nombres": [
+"URIZAR"
+],
+"en": [
+-2.490389,
+43.066189
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "alojamien-184"
+},
+{
+"tipo": "estacion",
+"q": "estacion de vallobin",
+"nombres": [
+"Vallobín",
+"Estación de Vallobín"
+],
+"en": [
+-5.864798,
+43.365231
+],
+"km": 1.2,
+"desde": [
+-5.7648,
+43.4452
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "estacion-185"
+},
+{
+"tipo": "comercio",
+"q": "Fiestas A Tu Aire",
+"nombres": [
+"FIESTAS A TU AIRE"
+],
+"en": [
+-3.728362,
+40.382838
+],
+"km": 0.2,
+"desde": [
+-3.7422,
+40.3772
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-186"
+},
+{
+"tipo": "comercio",
+"q": "Innovatur",
+"nombres": [
+"INNOVATUR"
+],
+"en": [
+-3.698106,
+40.403142
+],
+"km": 0.2,
+"desde": [
+-3.7115,
+40.3979
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-187"
+},
+{
+"tipo": "municipio",
+"q": "Isoona i Conca Dellà",
+"nombres": [
+"Isona i Conca Dellà",
+"Isona i Conca Dellà"
+],
+"en": [
+1.038082,
+42.126711
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "municipio-188"
+},
+{
+"tipo": "comercio",
+"q": "Ropa-Complementos Ela",
+"nombres": [
+"ROPA-COMPLEMENTOS ELAINE"
+],
+"en": [
+-3.621277,
+40.378156
+],
+"km": 0.2,
+"desde": [
+-3.6127,
+40.3835
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "comercio-189"
+},
+{
+"tipo": "codigo postal",
+"q": "BA22 9TB",
+"nombres": [],
+"en": [
+-2.627074,
+50.926172
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "codigopo-190"
+},
+{
+"tipo": "patrimonio",
+"q": "Twyfelontein o /Ui-//aes (Namibia)",
+"nombres": [
+"Twyfelfontein o /Ui-//aes (Namibia)",
+"Twyfelfontein or /Ui-//aes",
+"Twyfelfontein ou /Ui-//aes"
+],
+"en": [
+14.375097,
+-20.594769
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "NA",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "patrimoni-191"
+},
+{
+"tipo": "municipio",
+"q": "Gerindote, Toledo",
+"nombres": [
+"Gerindote",
+"Gerindote"
+],
+"en": [
+-4.265301,
+39.942045
+],
+"km": 9,
+"desde": [
+-5.5706,
+42.5987
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "municipio-192"
+},
+{
+"tipo": "estacion",
+"q": "estación de Campillo",
+"nombres": [
+"Campillo",
+"Estación de Campillo"
+],
+"en": [
+-5.017791,
+41.259509
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-193"
+},
+{
+"tipo": "aeropuerto",
+"q": "aeropuerto de Faisalabad",
+"nombres": [
+"Faisalabad International Airport",
+"Faisalabad airport",
+"aeropuerto de Faisalabad",
+"aeropuerto Faisalabad"
+],
+"en": [
+72.995319,
+31.364923
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "PK",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "aeropuert-194"
+},
+{
+"tipo": "comercio",
+"q": "Anmaro Disseny Reformes,S.L.",
+"nombres": [
+"ANMARO DISSENY REFORMES,S.L."
+],
+"en": [
+2.165598,
+41.381103
+],
+"km": 0.2,
+"desde": [
+2.1568,
+41.3716
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-195"
+},
+{
+"tipo": "estacion",
+"q": "estación de Lebrija",
+"nombres": [
+"Lebrija",
+"Estación de Lebrija"
+],
+"en": [
+-6.094849,
+36.911638
+],
+"km": 1.2,
+"desde": [
+-5.9948,
+36.9916
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-196"
+},
+{
+"tipo": "comercio",
+"q": "Servicios Auditivos Madrid",
+"nombres": [
+"SERVICIOS AUDITIVOS"
+],
+"en": [
+-3.678285,
+40.418521
+],
+"km": 0.2,
+"desde": [
+-3.6872,
+40.4243
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-197"
+},
+{
+"tipo": "estacion",
+"q": "estación de Lora Del Río",
+"nombres": [
+"Lora Del Río",
+"Estación de Lora Del Río"
+],
+"en": [
+-5.529551,
+37.661321
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-198"
+},
+{
+"tipo": "museo",
+"q": "Casa Museo Fuente del Rey Madrid",
+"nombres": [
+"Casa Museo Fuente del Rey"
+],
+"en": [
+-3.770357,
+40.455293
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "museo-199"
+},
+{
+"tipo": "aeropuerto",
+"q": "aeropuerto de Ixt",
+"nombres": [
+"Ixtapa-Zihuatanejo International Airport",
+"Ixtapa airport",
+"aeropuerto de Ixtapa",
+"aeropuerto Ixtapa"
+],
+"en": [
+-101.460629,
+17.601771
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "MX",
+"fuente": "OurAirports",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "aeropuert-200"
+},
+{
+"tipo": "direccion",
+"q": "dónde está Oudlaan 311, 3515GA Utrecht",
+"nombres": [],
+"en": [
+5.113628,
+52.103623
+],
+"km": 0.12,
+"desde": [
+5.1214,
+52.0907
+],
+"pais": "NL",
+"fuente": "PDOK, BAG",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "direccion-201"
+},
+{
+"tipo": "estacion",
+"q": "Covent Garden station London",
+"nombres": [
+"Covent Garden",
+"Covent Garden station",
+"Covent Garden Underground Station"
+],
+"en": [
+-0.124436,
+51.513093
+],
+"km": 0.6,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "Transport for London",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-202"
+},
+{
+"tipo": "municipio",
+"q": "Coomonte, Zamora",
+"nombres": [
+"Coomonte",
+"Coomonte"
+],
+"en": [
+-5.819795,
+42.110152
+],
+"km": 9,
+"desde": [
+-5.5706,
+42.5987
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "municipio-203"
+},
+{
+"tipo": "restaurante",
+"q": "Petritegi Astigarraga",
+"nombres": [
+"Petritegi"
+],
+"en": [
+-1.941385,
+43.291068
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "restauran-204"
+},
+{
+"tipo": "restaurante",
+"q": "La esCotilla Vitoria-G",
+"nombres": [
+"La esCotilla"
+],
+"en": [
+-2.673668,
+42.844299
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "restauran-205"
+},
+{
+"tipo": "comercio",
+"q": "shopping h y k",
+"nombres": [
+"SHOPPING H Y K"
+],
+"en": [
+-3.704653,
+40.45598
+],
+"km": 0.2,
+"desde": [
+-3.7077,
+40.4562
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "comercio-206"
+},
+{
+"tipo": "restaurante",
+"q": "Dena-Ona Bilbao",
+"nombres": [
+"Dena-Ona"
+],
+"en": [
+-2.945622,
+43.270756
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "restauran-207"
+},
+{
+"tipo": "comercio",
+"q": "Hogar Y Hobby Reformas",
+"nombres": [
+"HOGAR Y HOBBY REFORMAS"
+],
+"en": [
+-3.648153,
+40.407072
+],
+"km": 0.2,
+"desde": [
+-3.6641,
+40.3959
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "comercio-208"
+},
+{
+"tipo": "comercio",
+"q": "Vinicio'S 4 Madrid",
+"nombres": [
+"VINICIO'S 4"
+],
+"en": [
+-3.651021,
+40.405011
+],
+"km": 0.2,
+"desde": [
+-3.642,
+40.4116
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-209"
+},
+{
+"tipo": "poligono",
+"q": "P. I. L´Horteta Rafelbunyol",
+"nombres": [
+"P. I. L´Horteta",
+"P. I. L´Horteta"
+],
+"en": [
+-0.347986,
+39.595186
+],
+"km": 7,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Generalitat Valenciana, parques empresariales",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "poligono-210"
+},
+{
+"tipo": "patrimonio",
+"q": "Parque Naciional de Mammoth Cave",
+"nombres": [
+"Parque Nacional de Mammoth Cave",
+"Mammoth Cave National Park",
+"Parc national de Mammoth Cave"
+],
+"en": [
+-86.103056,
+37.187222
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "patrimoni-211"
+},
+{
+"tipo": "municipio",
+"q": "Calaf",
+"nombres": [
+"Calaf",
+"Calaf"
+],
+"en": [
+1.506122,
+41.72156
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "municipio-212"
+},
+{
+"tipo": "comercio",
+"q": "Mac Mobles A Nivell Barcelona",
+"nombres": [
+"MAC MOBLES A NIVELL"
+],
+"en": [
+2.160045,
+41.411435
+],
+"km": 0.2,
+"desde": [
+2.1407,
+41.4207
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-213"
+},
+{
+"tipo": "comercio",
+"q": "Mitel Spain Sl",
+"nombres": [
+"MITEL SPAIN SL"
+],
+"en": [
+-3.693351,
+40.453062
+],
+"km": 0.2,
+"desde": [
+-3.6789,
+40.4433
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-214"
+},
+{
+"tipo": "comercio",
+"q": "Panaderia- Bolleria Mad",
+"nombres": [
+"PANADERIA- BOLLERIA"
+],
+"en": [
+-3.671087,
+40.409356
+],
+"km": 0.2,
+"desde": [
+-3.6814,
+40.4188
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "comercio-215"
+},
+{
+"tipo": "salud",
+"q": "Centro de Salud Espronceda Madrid",
+"nombres": [
+"Centro de Salud Espronceda"
+],
+"en": [
+-3.696742,
+40.44051
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "salud-216"
+},
+{
+"tipo": "alojamiento",
+"q": "quiero ir a CASUAL SERANTES Bilbao",
+"nombres": [
+"CASUAL SERANTES"
+],
+"en": [
+-2.922696,
+43.25651
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "alojamien-217"
+},
+{
+"tipo": "patrimonio",
+"q": "Shirakami-Sanchi",
+"nombres": [
+"Shirakami-Sanchi",
+"Shirakami-Sanchi",
+"Shirakami-Sanchi"
+],
+"en": [
+140.115556,
+40.4525
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "JP",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-218"
+},
+{
+"tipo": "comercio",
+"q": "Fat Eddie'S Employee Cafeteria Chicago",
+"nombres": [
+"FAT EDDIE'S EMPLOYEE CAFETERIA"
+],
+"en": [
+-87.622565,
+41.888
+],
+"km": 0.3,
+"desde": [
+-87.6298,
+41.8781
+],
+"pais": "US",
+"fuente": "City of Chicago, licencias de actividad",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-219"
+},
+{
+"tipo": "municipio",
+"q": "Mogarraz",
+"nombres": [
+"Mogarraz",
+"Mogarraz"
+],
+"en": [
+-6.059814,
+40.500901
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "municipio-220"
+},
+{
+"tipo": "direccion",
+"q": "CARRERAS I CANDI 30, Barcelona",
+"nombres": [],
+"en": [
+2.126622,
+41.374415
+],
+"km": 0.12,
+"desde": [
+2.1686,
+41.3874
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "direccion-221"
+},
+{
+"tipo": "monumento",
+"q": "Iglesia y Convento de Santa Maria Magdalena 'Recogidas'",
+"nombres": [
+"Iglesia y Convento de Santa Maria Magdalena 'Recogidas'"
+],
+"en": [
+-3.697844,
+40.423915
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "monumento-222"
+},
+{
+"tipo": "aeropuerto",
+"q": "aeropuerto de Jasionka",
+"nombres": [
+"Rzeszów-Jasionka Airport",
+"Jasionka airport",
+"aeropuerto de Jasionka",
+"aeropuerto Jasionka"
+],
+"en": [
+22.024155,
+50.109791
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "PL",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "aeropuert-223"
+},
+{
+"tipo": "comercio",
+"q": "llévame a Farreny Opticos",
+"nombres": [
+"FARRENY OPTICOS"
+],
+"en": [
+-3.619594,
+40.373174
+],
+"km": 0.2,
+"desde": [
+-3.6185,
+40.3809
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "comercio-224"
+},
+{
+"tipo": "municipio",
+"q": "Ortigosa de Cameros",
+"nombres": [
+"Ortigosa de Cameros",
+"Ortigosa de Cameros"
+],
+"en": [
+-2.714342,
+42.16114
+],
+"km": 9,
+"desde": [
+-5.5706,
+42.5987
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "municipio-225"
+},
+{
+"tipo": "estacion",
+"q": "gare de Couilly - Saint-Germain - Quincy",
+"nombres": [
+"Couilly - Saint-Germain - Quincy",
+"Gare de Couilly - Saint-Germain - Quincy"
+],
+"en": [
+2.854057,
+48.883021
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-226"
+},
+{
+"tipo": "patrimonio",
+"q": "busca Red de molinos de Kinderdijk-Elshout",
+"nombres": [
+"Red de molinos de Kinderdijk-Elshout",
+"Mill Network at Kinderdijk-Elshout",
+"Réseau des moulins de Kinderdijk-Elshout"
+],
+"en": [
+4.649444,
+51.8825
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "NL",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "patrimoni-227"
+},
+{
+"tipo": "comercio",
+"q": "La Vecinita",
+"nombres": [
+"LA VECINITA"
+],
+"en": [
+-3.668358,
+40.450399
+],
+"km": 0.2,
+"desde": [
+-3.6708,
+40.4411
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-228"
+},
+{
+"tipo": "patrimonio",
+"q": "Parque Nacional de Huascarán",
+"nombres": [
+"Parque Nacional de Huascarán",
+"Huascarán National Park",
+"Parc national de Huascarán"
+],
+"en": [
+-77.4,
+-9.33333
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "PE",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-229"
+},
+{
+"tipo": "direccion",
+"q": "C/ Peonias 12, Madrid",
+"nombres": [],
+"en": [
+-3.615953,
+40.450667
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "abreviatura",
+"conjunto": "validacion",
+"id": "direccion-230"
+},
+{
+"tipo": "comercio",
+"q": "Prior Registtral",
+"nombres": [
+"PRIOR REGISTRAL"
+],
+"en": [
+-3.646322,
+40.372055
+],
+"km": 0.2,
+"desde": [
+-3.6313,
+40.3606
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "comercio-231"
+},
+{
+"tipo": "municipio",
+"q": "llévame a Getafe",
+"nombres": [
+"Getafe",
+"Getafe"
+],
+"en": [
+-3.673426,
+40.299138
+],
+"km": 9,
+"desde": [
+-5.5706,
+42.5987
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "municipio-232"
+},
+{
+"tipo": "estacion",
+"q": "gare de Marmagne sous Creusot",
+"nombres": [
+"Marmagne sous Creusot",
+"Gare de Marmagne sous Creusot"
+],
+"en": [
+4.360191,
+46.833461
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-233"
+},
+{
+"tipo": "aeropuerto",
+"q": "RUH airport",
+"nombres": [
+"King Khalid International Airport",
+"Riyadh airport",
+"aeropuerto de Riyadh",
+"aeropuerto Riyadh"
+],
+"en": [
+46.698799,
+24.9576
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "SA",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "aeropuert-234"
+},
+{
+"tipo": "comercio",
+"q": "dónde está Carnicería Charly",
+"nombres": [
+"CARNICERÍA CHARLY"
+],
+"en": [
+-3.705743,
+40.382861
+],
+"km": 0.2,
+"desde": [
+-3.702,
+40.3973
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "comercio-235"
+},
+{
+"tipo": "direccion",
+"q": "C/ Poeta Joan Maragall 49, Madrid",
+"nombres": [],
+"en": [
+-3.692233,
+40.462634
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "abreviatura",
+"conjunto": "validacion",
+"id": "direccion-236"
+},
+{
+"tipo": "aeropuerto",
+"q": "cómo llegar a aeropuerto de Copenhagen",
+"nombres": [
+"Copenhagen Kastrup Airport",
+"Copenhagen airport",
+"aeropuerto de Copenhagen",
+"aeropuerto Copenhagen"
+],
+"en": [
+12.656,
+55.617901
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "DK",
+"fuente": "OurAirports",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "aeropuert-237"
+},
+{
+"tipo": "deporte",
+"q": "Centro Deportivo Municipal Vicente del Bosque",
+"nombres": [
+"Centro Deportivo Municipal Vicente del Bosque"
+],
+"en": [
+-3.693541,
+40.478914
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "deporte-238"
+},
+{
+"tipo": "restaurante",
+"q": "Union Grounds Brooklyn",
+"nombres": [
+"UNION GROUNDS"
+],
+"en": [
+-73.993258,
+40.682615
+],
+"km": 0.3,
+"desde": [
+-73.9857,
+40.7484
+],
+"pais": "US",
+"fuente": "NYC Open Data, inspecciones de restaurantes",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "restauran-239"
+},
+{
+"tipo": "direccion",
+"q": "LLAGOSTERA 29, Barcelona",
+"nombres": [],
+"en": [
+2.182004,
+41.411783
+],
+"km": 0.12,
+"desde": [
+2.1686,
+41.3874
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "direccion-240"
+},
+{
+"tipo": "comercio",
+"q": "Leonor Villaaverde Madrid",
+"nombres": [
+"LEONOR VILLAVERDE"
+],
+"en": [
+-3.710725,
+40.447804
+],
+"km": 0.2,
+"desde": [
+-3.7251,
+40.4349
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "comercio-241"
+},
+{
+"tipo": "estacion",
+"q": "gare de Morbier",
+"nombres": [
+"Morbier",
+"Gare de Morbier"
+],
+"en": [
+6.017645,
+46.539216
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-242"
+},
+{
+"tipo": "restaurante",
+"q": "Beti-Jai San Sebastián",
+"nombres": [
+"Beti-Jai"
+],
+"en": [
+-1.984512,
+43.323313
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "restauran-243"
+},
+{
+"tipo": "comercio",
+"q": "Festuk Barelona",
+"nombres": [
+"FESTUK"
+],
+"en": [
+2.204516,
+41.400332
+],
+"km": 0.2,
+"desde": [
+2.2108,
+41.401
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "comercio-244"
+},
+{
+"tipo": "estacion",
+"q": "estación de Hernani-Erdia",
+"nombres": [
+"Hernani-Erdia",
+"Estación de Hernani-Erdia"
+],
+"en": [
+-1.972623,
+43.266478
+],
+"km": 1.2,
+"desde": [
+-1.8726,
+43.3465
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-245"
+},
+{
+"tipo": "aeropuerto",
+"q": "aeropeurto de Huxi",
+"nombres": [
+"Penghu Magong Airport",
+"Huxi airport",
+"aeropuerto de Huxi",
+"aeropuerto Huxi"
+],
+"en": [
+119.627998,
+23.568701
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "TW",
+"fuente": "OurAirports",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "aeropuert-246"
+},
+{
+"tipo": "comercio",
+"q": "Cafeteria Linia Blava",
+"nombres": [
+"CAFETERIA LINIA BLAVA"
+],
+"en": [
+2.175644,
+41.410026
+],
+"km": 0.2,
+"desde": [
+2.1709,
+41.413
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-247"
+},
+{
+"tipo": "deporte",
+"q": "Centro Deportivo Municipal Gallur",
+"nombres": [
+"Centro Deportivo Municipal Gallur"
+],
+"en": [
+-3.735371,
+40.398475
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "deporte-248"
+},
+{
+"tipo": "patrimonio",
+"q": "parque nacional de los sundarbans",
+"nombres": [
+"Parque Nacional de los Sundarbans",
+"Sundarbans National Park",
+"Parc national des Sundarbans"
+],
+"en": [
+88.895833,
+21.945
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "IN",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "patrimoni-249"
+},
+{
+"tipo": "aeropuerto",
+"q": "aeropuerto de Mazatlàn",
+"nombres": [
+"General Rafael Buelna International Airport",
+"Mazatlàn airport",
+"aeropuerto de Mazatlàn",
+"aeropuerto Mazatlàn"
+],
+"en": [
+-106.264517,
+23.162823
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "MX",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "aeropuert-250"
+},
+{
+"tipo": "patrimonio",
+"q": "Parque nacional de Plitvice",
+"nombres": [
+"Parque nacional de Plitvice",
+"Plitvice Lakes National Park",
+"Parc national Plitvice"
+],
+"en": [
+15.61444,
+44.87778
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "HR",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-251"
+},
+{
+"tipo": "comercio",
+"q": "Tabacs Exp N.163",
+"nombres": [
+"TABACS EXP N.163"
+],
+"en": [
+2.174244,
+41.43115
+],
+"km": 0.2,
+"desde": [
+2.1811,
+41.4329
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "comercio-252"
+},
+{
+"tipo": "direccion",
+"q": "5a Rue des Creuuzots 21000 Dijon",
+"nombres": [],
+"en": [
+5.027848,
+47.302783
+],
+"km": 0.12,
+"desde": [
+5.0415,
+47.322
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "direccion-253"
+},
+{
+"tipo": "codigo postal",
+"q": "BL6 4HQ",
+"nombres": [],
+"en": [
+-2.496497,
+53.566219
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "codigopo-254"
+},
+{
+"tipo": "estacion",
+"q": "estación de Valladolid-Campo Grande",
+"nombres": [
+"Valladolid-Campo Grande",
+"Estación de Valladolid-Campo Grande"
+],
+"en": [
+-4.726986,
+41.642167
+],
+"km": 1.2,
+"desde": [
+-4.627,
+41.7222
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-255"
+},
+{
+"tipo": "municipio",
+"q": "Petra, Illes Balears",
+"nombres": [
+"Petra",
+"Petra"
+],
+"en": [
+3.142976,
+39.628732
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "municipio-256"
+},
+{
+"tipo": "patrimonio",
+"q": "Ciudad Sagrada de Caral-Supe",
+"nombres": [
+"Ciudad Sagrada de Caral-Supe",
+"Sacred City of Caral-Supe",
+"Ville sacrée de Caral-Supe"
+],
+"en": [
+-77.521389,
+-10.891667
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "PE",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-257"
+},
+{
+"tipo": "direccion",
+"q": "8 rue de la croix de lorraine 57070 metz",
+"nombres": [],
+"en": [
+6.198367,
+49.113964
+],
+"km": 0.12,
+"desde": [
+6.1757,
+49.1193
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "direccion-258"
+},
+{
+"tipo": "direccion",
+"q": "quiero ir a Bernhardplaats 41, 5616TG Eindhoven",
+"nombres": [],
+"en": [
+5.467975,
+51.438449
+],
+"km": 0.12,
+"desde": [
+5.4697,
+51.4416
+],
+"pais": "NL",
+"fuente": "PDOK, BAG",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "direccion-259"
+},
+{
+"tipo": "patrimonio",
+"q": "Parque Nacional de las Cuevas de Carlsbad",
+"nombres": [
+"Parque Nacional de las Cuevas de Carlsbad",
+"Carlsbad Caverns National Park",
+"Parc national des grottes de Carlsbad"
+],
+"en": [
+-104.538096,
+32.137471
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-260"
+},
+{
+"tipo": "poligono",
+"q": "Avda. Mediterraneo Petrer",
+"nombres": [
+"Avda. Mediterraneo",
+"Avda. Mediterraneo"
+],
+"en": [
+-0.731658,
+38.492163
+],
+"km": 7,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Generalitat Valenciana, parques empresariales",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "poligono-261"
+},
+{
+"tipo": "patrimonio",
+"q": "centro historico de praga",
+"nombres": [
+"Centro histórico de Praga",
+"Historic Centre of Prague",
+"Centre historique de Prague"
+],
+"en": [
+14.484722,
+50.039583
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CZ",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "patrimoni-262"
+},
+{
+"tipo": "comercio",
+"q": "Canal De Isabel Segunda",
+"nombres": [
+"CANAL DE ISABEL SEGUNDA"
+],
+"en": [
+-3.712681,
+40.560341
+],
+"km": 0.2,
+"desde": [
+-3.7033,
+40.5492
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-263"
+},
+{
+"tipo": "restaurante",
+"q": "New Cheung Chow Queens",
+"nombres": [
+"NEW CHEUNG CHOW"
+],
+"en": [
+-73.753996,
+40.600732
+],
+"km": 0.3,
+"desde": [
+-73.9857,
+40.7484
+],
+"pais": "US",
+"fuente": "NYC Open Data, inspecciones de restaurantes",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "restauran-264"
+},
+{
+"tipo": "direccion",
+"q": "3 Rue René Viviani 44200 Nantes",
+"nombres": [],
+"en": [
+-1.538069,
+47.206853
+],
+"km": 0.12,
+"desde": [
+-1.5536,
+47.2184
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "direccion-265"
+},
+{
+"tipo": "direccion",
+"q": "C/ Fosforo 4, Madrid",
+"nombres": [],
+"en": [
+-3.720179,
+40.410953
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "abreviatura",
+"conjunto": "validacion",
+"id": "direccion-266"
+},
+{
+"tipo": "direccion",
+"q": "15 rue de la corniche 69004 lyon",
+"nombres": [],
+"en": [
+4.813268,
+45.779476
+],
+"km": 0.12,
+"desde": [
+4.8357,
+45.764
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "direccion-267"
+},
+{
+"tipo": "biblioteca",
+"q": "Biblioteca Pública Antonio Mingote Madrid",
+"nombres": [
+"Biblioteca Pública Antonio Mingote"
+],
+"en": [
+-3.769439,
+40.379442
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "bibliotec-268"
+},
+{
+"tipo": "direccion",
+"q": "SANT FRUCTUÓS 5, Brcelona",
+"nombres": [],
+"en": [
+2.148254,
+41.372401
+],
+"km": 0.12,
+"desde": [
+2.1686,
+41.3874
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "direccion-269"
+},
+{
+"tipo": "comercio",
+"q": "Green Tomato Cafe Chic",
+"nombres": [
+"GREEN TOMATO CAFE"
+],
+"en": [
+-87.719329,
+41.853195
+],
+"km": 0.3,
+"desde": [
+-87.6298,
+41.8781
+],
+"pais": "US",
+"fuente": "City of Chicago, licencias de actividad",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "comercio-270"
+},
+{
+"tipo": "patrimonio",
+"q": "Conjunto del bazar histórico de Tabriz",
+"nombres": [
+"Conjunto del bazar histórico de Tabriz",
+"Tabriz Historic Bazaar Complex",
+"Ensemble du bazar historique de Tabriz"
+],
+"en": [
+46.297315,
+38.079907
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "IR",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-271"
+},
+{
+"tipo": "estacion",
+"q": "estación de Álora",
+"nombres": [
+"Álora",
+"Estación de Álora"
+],
+"en": [
+-4.699611,
+36.819875
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-272"
+},
+{
+"tipo": "patrimonio",
+"q": "Monasterio de Geghard y valle alto del Azat",
+"nombres": [
+"Monasterio de Geghard y valle alto del Azat",
+"Monastery of Geghard and the Upper Azat Valley",
+"Monastère de Gherart et la Haute vallée de l’Azat"
+],
+"en": [
+44.818525,
+40.140439
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AM",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-273"
+},
+{
+"tipo": "direccion",
+"q": "Calle Sepulveda 119, Madrid",
+"nombres": [],
+"en": [
+-3.746504,
+40.404173
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "direccion-274"
+},
+{
+"tipo": "patrimonio",
+"q": "Medina de Túnez",
+"nombres": [
+"Medina de Túnez",
+"Medina of Tunis",
+"Médina de Tunis"
+],
+"en": [
+10.16667,
+36.81667
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "TN",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-275"
+},
+{
+"tipo": "restaurante",
+"q": "Reif'S Tavern Manhattan",
+"nombres": [
+"REIF'S TAVERN"
+],
+"en": [
+-73.948577,
+40.781511
+],
+"km": 0.3,
+"desde": [
+-73.9857,
+40.7484
+],
+"pais": "US",
+"fuente": "NYC Open Data, inspecciones de restaurantes",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "restauran-276"
+},
+{
+"tipo": "direccion",
+"q": "Calle General Alvarez De Castro 1, Madrid",
+"nombres": [],
+"en": [
+-3.702059,
+40.434271
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "direccion-277"
+},
+{
+"tipo": "direccion",
+"q": "C/ Flor Alta 2, Madrid",
+"nombres": [],
+"en": [
+-3.706807,
+40.42163
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "abreviatura",
+"conjunto": "validacion",
+"id": "direccion-278"
+},
+{
+"tipo": "comercio",
+"q": "dónde está International Institute Madrid",
+"nombres": [
+"INTERNATIONAL INSTITUTE"
+],
+"en": [
+-3.691023,
+40.434275
+],
+"km": 0.2,
+"desde": [
+-3.6722,
+40.4399
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "comercio-279"
+},
+{
+"tipo": "salud",
+"q": "Centro de Salud Mental de Barajas",
+"nombres": [
+"Centro de Salud Mental de Barajas"
+],
+"en": [
+-3.578079,
+40.473073
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "salud-280"
+},
+{
+"tipo": "restaurante",
+"q": "vito's bakery brooklyn",
+"nombres": [
+"VITO'S BAKERY"
+],
+"en": [
+-73.952287,
+40.599271
+],
+"km": 0.3,
+"desde": [
+-73.9857,
+40.7484
+],
+"pais": "US",
+"fuente": "NYC Open Data, inspecciones de restaurantes",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "restauran-281"
+},
+{
+"tipo": "comercio",
+"q": "Elter Sabaters Barceolna",
+"nombres": [
+"ELTER SABATERS"
+],
+"en": [
+2.189608,
+41.435743
+],
+"km": 0.2,
+"desde": [
+2.1979,
+41.4313
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "comercio-282"
+},
+{
+"tipo": "restaurante",
+"q": "El Mirador Castillo El Collado Laguardia",
+"nombres": [
+"El Mirador Castillo El Collado"
+],
+"en": [
+-2.584973,
+42.555721
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "restauran-283"
+},
+{
+"tipo": "alojamiento",
+"q": "ELIZETXE Erigoiti",
+"nombres": [
+"ELIZETXE"
+],
+"en": [
+-2.725874,
+43.314056
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "alojamien-284"
+},
+{
+"tipo": "municipio",
+"q": "Hermisende, Zamora",
+"nombres": [
+"Hermisende",
+"Hermisende"
+],
+"en": [
+-6.890949,
+41.98282
+],
+"km": 9,
+"desde": [
+-5.5706,
+42.5987
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "municipio-285"
+},
+{
+"tipo": "direccion",
+"q": "15 Rue Sully 21000 Dijon",
+"nombres": [],
+"en": [
+5.068098,
+47.316909
+],
+"km": 0.12,
+"desde": [
+5.0415,
+47.322
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "direccion-286"
+},
+{
+"tipo": "estacion",
+"q": "Colindale station London",
+"nombres": [
+"Colindale",
+"Colindale station",
+"Colindale Underground Station"
+],
+"en": [
+-0.249919,
+51.595424
+],
+"km": 0.6,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "Transport for London",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-287"
+},
+{
+"tipo": "alojamiento",
+"q": "lang bilbao apartments bilbao",
+"nombres": [
+"LANG BILBAO APARTMENTS"
+],
+"en": [
+-2.897218,
+43.256648
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "alojamien-288"
+},
+{
+"tipo": "salud",
+"q": "Sanatorio Esquerdo Madrid",
+"nombres": [
+"Sanatorio Esquerdo"
+],
+"en": [
+-3.7579,
+40.381917
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "salud-289"
+},
+{
+"tipo": "restaurante",
+"q": "mendiola ermua",
+"nombres": [
+"Mendiola"
+],
+"en": [
+-2.501846,
+43.186305
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "restauran-290"
+},
+{
+"tipo": "restaurante",
+"q": "El Txakoli Amurrio",
+"nombres": [
+"El Txakoli"
+],
+"en": [
+-3.00389,
+43.049164
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "restauran-291"
+},
+{
+"tipo": "comercio",
+"q": "Faro Brokers Madrid",
+"nombres": [
+"FARO BROKERS"
+],
+"en": [
+-3.661171,
+40.449909
+],
+"km": 0.2,
+"desde": [
+-3.6498,
+40.4492
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-292"
+},
+{
+"tipo": "comercio",
+"q": "Iglesia Cristiana Hosanna Madrid",
+"nombres": [
+"IGLESIA CRISTIANA HOSANNA"
+],
+"en": [
+-3.736887,
+40.390046
+],
+"km": 0.2,
+"desde": [
+-3.7343,
+40.3837
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-293"
+},
+{
+"tipo": "patrimonio",
+"q": "cómo llegar a Zona de Santa Catalina",
+"nombres": [
+"Zona de Santa Catalina",
+"Saint Catherine Area",
+"Zone Sainte-Catherine"
+],
+"en": [
+33.97543,
+28.55623
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "EG",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "patrimoni-294"
+},
+{
+"tipo": "monumento",
+"q": "Edificio ABC-Blanco y Negro",
+"nombres": [
+"Edificio ABC-Blanco y Negro"
+],
+"en": [
+-3.68753,
+40.432103
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "monumento-295"
+},
+{
+"tipo": "monumento",
+"q": "museo romantico madrid",
+"nombres": [
+"Museo Romántico"
+],
+"en": [
+-3.698927,
+40.426007
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "monumento-296"
+},
+{
+"tipo": "comercio",
+"q": "La Tienda Julian Mairal Madrid",
+"nombres": [
+"LA TIENDA JULIAN MAIRAL"
+],
+"en": [
+-3.675192,
+40.418071
+],
+"km": 0.2,
+"desde": [
+-3.6588,
+40.4083
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-297"
+},
+{
+"tipo": "comercio",
+"q": "cómo llegar a Locutorio Julito Madrid",
+"nombres": [
+"LOCUTORIO JULITO"
+],
+"en": [
+-3.667974,
+40.396076
+],
+"km": 0.2,
+"desde": [
+-3.6774,
+40.3909
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "comercio-298"
+},
+{
+"tipo": "restaurante",
+"q": "Dunkin/Baskin Robbins Bronx",
+"nombres": [
+"DUNKIN/BASKIN ROBBINS"
+],
+"en": [
+-73.906256,
+40.877012
+],
+"km": 0.3,
+"desde": [
+-73.9857,
+40.7484
+],
+"pais": "US",
+"fuente": "NYC Open Data, inspecciones de restaurantes",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "restauran-299"
+},
+{
+"tipo": "estacion",
+"q": "estación de Torrelodones",
+"nombres": [
+"Torrelodones",
+"Estación de Torrelodones"
+],
+"en": [
+-3.956601,
+40.574554
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-300"
+},
+{
+"tipo": "estacion",
+"q": "Ealing Common station London",
+"nombres": [
+"Ealing Common",
+"Ealing Common station",
+"Ealing Common Underground Station"
+],
+"en": [
+-0.288265,
+51.51014
+],
+"km": 0.6,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "Transport for London",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-301"
+},
+{
+"tipo": "patrimonio",
+"q": "Valle del Madriu-Perafita-Claror",
+"nombres": [
+"Valle del Madriu-Perafita-Claror",
+"Madriu-Perafita-Claror Valley",
+"La Vallée du Madriu-Perafita-Claror"
+],
+"en": [
+1.595556,
+42.494722
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AD",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-302"
+},
+{
+"tipo": "comercio",
+"q": "Locutorio Panambi",
+"nombres": [
+"LOCUTORIO PANAMBI"
+],
+"en": [
+-3.711093,
+40.464775
+],
+"km": 0.2,
+"desde": [
+-3.7059,
+40.45
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-303"
+},
+{
+"tipo": "monumento",
+"q": "Edificio Bankinter",
+"nombres": [
+"Edificio Bankinter"
+],
+"en": [
+-3.689508,
+40.43072
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "monumento-304"
+},
+{
+"tipo": "estacion",
+"q": "estación de Alco",
+"nombres": [
+"Alcover",
+"Estación de Alcover"
+],
+"en": [
+1.17416,
+41.261607
+],
+"km": 1.2,
+"desde": [
+1.2742,
+41.3416
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "estacion-305"
+},
+{
+"tipo": "codigo postal",
+"q": "KT18 6JU",
+"nombres": [],
+"en": [
+-0.279762,
+51.284183
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "codigopo-306"
+},
+{
+"tipo": "comercio",
+"q": "Bar Restaaurante El Puente Madrid",
+"nombres": [
+"BAR RESTAURANTE EL PUENTE"
+],
+"en": [
+-3.744997,
+40.404309
+],
+"km": 0.2,
+"desde": [
+-3.7642,
+40.418
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "comercio-307"
+},
+{
+"tipo": "comercio",
+"q": "Metalgrif",
+"nombres": [
+"METALGRIF"
+],
+"en": [
+2.165762,
+41.380037
+],
+"km": 0.2,
+"desde": [
+2.1719,
+41.3687
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-308"
+},
+{
+"tipo": "aeropuerto",
+"q": "SZG airport",
+"nombres": [
+"Salzburg Airport",
+"Salzburg airport",
+"aeropuerto de Salzburg",
+"aeropuerto Salzburg"
+],
+"en": [
+13.0043,
+47.793301
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AT",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "aeropuert-309"
+},
+{
+"tipo": "salud",
+"q": "Centro de Salud Canal de Panamá",
+"nombres": [
+"Centro de Salud Canal de Panamá"
+],
+"en": [
+-3.652614,
+40.441311
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "salud-310"
+},
+{
+"tipo": "comercio",
+"q": "El Cafè De La Pompeu Barcelona",
+"nombres": [
+"EL CAFÈ DE LA POMPEU"
+],
+"en": [
+2.190938,
+41.390297
+],
+"km": 0.2,
+"desde": [
+2.1724,
+41.3878
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-311"
+},
+{
+"tipo": "patrimonio",
+"q": "paisaje viticola de la isla del pico",
+"nombres": [
+"Paisaje vitícola de la Isla del Pico",
+"Landscape of the Pico Island Vineyard Culture",
+"Paysage viticole de l’île du Pico"
+],
+"en": [
+-28.415866,
+38.511323
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "PT",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "patrimoni-312"
+},
+{
+"tipo": "municipio",
+"q": "Santa Marta del Cerro",
+"nombres": [
+"Santa Marta del Cerro",
+"Santa Marta del Cerro"
+],
+"en": [
+-3.686054,
+41.213617
+],
+"km": 9,
+"desde": [
+-5.5706,
+42.5987
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "municipio-313"
+},
+{
+"tipo": "comercio",
+"q": "Equilibrium",
+"nombres": [
+"EQUILIBRIUM"
+],
+"en": [
+2.143136,
+41.405374
+],
+"km": 0.2,
+"desde": [
+2.1501,
+41.3944
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-314"
+},
+{
+"tipo": "estacion",
+"q": "gare de lisle-sur-tarn",
+"nombres": [
+"Lisle-sur-Tarn",
+"Gare de Lisle-sur-Tarn"
+],
+"en": [
+1.80823,
+43.85639
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "estacion-315"
+},
+{
+"tipo": "direccion",
+"q": "1 Rue de la Loire 44200 Nantes",
+"nombres": [],
+"en": [
+-1.526051,
+47.211345
+],
+"km": 0.12,
+"desde": [
+-1.5536,
+47.2184
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "direccion-316"
+},
+{
+"tipo": "estacion",
+"q": "gare de Sous le Bois",
+"nombres": [
+"Sous le Bois",
+"Gare de Sous le Bois"
+],
+"en": [
+3.93961,
+50.265583
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-317"
+},
+{
+"tipo": "restaurante",
+"q": "Hunter'S Steak & Ale House Brooklyn",
+"nombres": [
+"HUNTER'S STEAK & ALE HOUSE"
+],
+"en": [
+-74.030905,
+40.616569
+],
+"km": 0.3,
+"desde": [
+-73.9857,
+40.7484
+],
+"pais": "US",
+"fuente": "NYC Open Data, inspecciones de restaurantes",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "restauran-318"
+},
+{
+"tipo": "comercio",
+"q": "Casa De Arreglos Cr Madrid",
+"nombres": [
+"CASA DE ARREGLOS CR"
+],
+"en": [
+-3.744709,
+40.386698
+],
+"km": 0.2,
+"desde": [
+-3.7501,
+40.3744
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-319"
+},
+{
+"tipo": "direccion",
+"q": "Le Sage ten Broeklaan 15-21, 5615CP Eindhoven",
+"nombres": [],
+"en": [
+5.484806,
+51.427702
+],
+"km": 0.12,
+"desde": [
+5.4697,
+51.4416
+],
+"pais": "NL",
+"fuente": "PDOK, BAG",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "direccion-320"
+},
+{
+"tipo": "comercio",
+"q": "Dapper'S East Restaurant Chicago",
+"nombres": [
+"DAPPER'S EAST RESTAURANT"
+],
+"en": [
+-87.700536,
+41.946553
+],
+"km": 0.3,
+"desde": [
+-87.6298,
+41.8781
+],
+"pais": "US",
+"fuente": "City of Chicago, licencias de actividad",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-321"
+},
+{
+"tipo": "patrimonio",
+"q": "Fortaleza de Wartb",
+"nombres": [
+"Fortaleza de Wartburgo",
+"Wartburg Castle",
+"La Wartburg"
+],
+"en": [
+10.307,
+50.966778
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "DE",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "patrimoni-322"
+},
+{
+"tipo": "museo",
+"q": "Ermita de San Antonio de la Florida Madrid",
+"nombres": [
+"Ermita de San Antonio de la Florida"
+],
+"en": [
+-3.725726,
+40.425257
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "museo-323"
+},
+{
+"tipo": "comercio",
+"q": "quiero ir a Finques Carrió",
+"nombres": [
+"FINQUES CARRIÓ"
+],
+"en": [
+2.141409,
+41.404302
+],
+"km": 0.2,
+"desde": [
+2.1385,
+41.399
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "comercio-324"
+},
+{
+"tipo": "municipio",
+"q": "busca Polícar",
+"nombres": [
+"Polícar",
+"Polícar"
+],
+"en": [
+-3.240861,
+37.248552
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "municipio-325"
+},
+{
+"tipo": "comercio",
+"q": "Meson El Cubano",
+"nombres": [
+"MESON EL CUBANO"
+],
+"en": [
+-3.643646,
+40.402782
+],
+"km": 0.2,
+"desde": [
+-3.6453,
+40.3978
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-326"
+},
+{
+"tipo": "comercio",
+"q": "Alimentacio Aloha",
+"nombres": [
+"ALIMENTACIO ALOHA"
+],
+"en": [
+2.175924,
+41.405172
+],
+"km": 0.2,
+"desde": [
+2.1788,
+41.4129
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-327"
+},
+{
+"tipo": "restaurante",
+"q": "dónde está Shrine / Yatenga Manhattan",
+"nombres": [
+"SHRINE / YATENGA"
+],
+"en": [
+-73.944408,
+40.814312
+],
+"km": 0.3,
+"desde": [
+-73.9857,
+40.7484
+],
+"pais": "US",
+"fuente": "NYC Open Data, inspecciones de restaurantes",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "restauran-328"
+},
+{
+"tipo": "direccion",
+"q": "Bloemsingel 210, 9712KZ Groningen",
+"nombres": [],
+"en": [
+6.562761,
+53.226083
+],
+"km": 0.12,
+"desde": [
+6.5665,
+53.2194
+],
+"pais": "NL",
+"fuente": "PDOK, BAG",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "direccion-329"
+},
+{
+"tipo": "museo",
+"q": "Museo Félix Cañada Madrid",
+"nombres": [
+"Museo Félix Cañada"
+],
+"en": [
+-3.700787,
+40.442587
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "museo-330"
+},
+{
+"tipo": "estacion",
+"q": "estación de València-Cabanyal",
+"nombres": [
+"València-Cabanyal",
+"Estación de València-Cabanyal"
+],
+"en": [
+-0.334677,
+39.470246
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-331"
+},
+{
+"tipo": "poligono",
+"q": "Plan Parcial Sector Saui-1 - Santa Fe Novelda",
+"nombres": [
+"Plan Parcial Sector Saui-1 - Santa Fe",
+"Plan Parcial Sector Saui-1 - Santa Fe"
+],
+"en": [
+-0.786129,
+38.394262
+],
+"km": 7,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Generalitat Valenciana, parques empresariales",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "poligono-332"
+},
+{
+"tipo": "restaurante",
+"q": "Arregi Brastegi",
+"nombres": [
+"Arregi"
+],
+"en": [
+-1.979035,
+43.124258
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "restauran-333"
+},
+{
+"tipo": "aeropuerto",
+"q": "aeropuerto de Salvador",
+"nombres": [
+"Deputado Luiz Eduardo Magalhães International Airport",
+"Salvador airport",
+"aeropuerto de Salvador",
+"aeropuerto Salvador"
+],
+"en": [
+-38.322498,
+-12.908611
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "BR",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "aeropuert-334"
+},
+{
+"tipo": "patrimonio",
+"q": "Catedral de Roskilde",
+"nombres": [
+"Catedral de Roskilde",
+"Roskilde Cathedral",
+"Cathédrale de Roskilde"
+],
+"en": [
+12.0799,
+55.642665
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "DK",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-335"
+},
+{
+"tipo": "restaurante",
+"q": "dónde está Gailurretan Jatetxea Valle de Carranza",
+"nombres": [
+"Gailurretan Jatetxea"
+],
+"en": [
+-3.36076,
+43.180199
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "restauran-336"
+},
+{
+"tipo": "patrimonio",
+"q": "Ciudad vieja de Santiago de Compostela",
+"nombres": [
+"Ciudad vieja de Santiago de Compostela",
+"Santiago de Compostela (Old Town)",
+"Vieille ville de Saint-Jacques-de-Compostelle"
+],
+"en": [
+-8.550042,
+42.870917
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-337"
+},
+{
+"tipo": "poligono",
+"q": "Sector 16 Brosquill Oliva",
+"nombres": [
+"Sector 16 Brosquill",
+"Sector 16 Brosquill"
+],
+"en": [
+-0.104175,
+38.896736
+],
+"km": 7,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Generalitat Valenciana, parques empresariales",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "poligono-338"
+},
+{
+"tipo": "poligono",
+"q": "Polinyà De Xúquer Polinyà de Xúq",
+"nombres": [
+"Polinyà De Xúquer",
+"Polinyà De Xúquer"
+],
+"en": [
+-0.37231,
+39.190676
+],
+"km": 7,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Generalitat Valenciana, parques empresariales",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "poligono-339"
+},
+{
+"tipo": "comercio",
+"q": "Sandra Sanabria Estetica",
+"nombres": [
+"SANDRA SANABRIA ESTETICA"
+],
+"en": [
+-3.698164,
+40.395106
+],
+"km": 0.2,
+"desde": [
+-3.6799,
+40.3925
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-340"
+},
+{
+"tipo": "estacion",
+"q": "estación de Zumarraga",
+"nombres": [
+"Zumarraga",
+"Estación de Zumarraga"
+],
+"en": [
+-2.32023,
+43.087082
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-341"
+},
+{
+"tipo": "salud",
+"q": "Centro de Salud Avnida de Aragón",
+"nombres": [
+"Centro de Salud Avenida de Aragón"
+],
+"en": [
+-3.637094,
+40.438282
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "salud-342"
+},
+{
+"tipo": "comercio",
+"q": "Eassun",
+"nombres": [
+"EASSUN"
+],
+"en": [
+2.138976,
+41.407447
+],
+"km": 0.2,
+"desde": [
+2.1484,
+41.401
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-343"
+},
+{
+"tipo": "patrimonio",
+"q": "Choirokoitia",
+"nombres": [
+"Choirokoitia",
+"Choirokoitia",
+"Choirokoitia"
+],
+"en": [
+33.343943,
+34.796741
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CY",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-344"
+},
+{
+"tipo": "biblioteca",
+"q": "Biblioteca Pública Elena Fortún",
+"nombres": [
+"Biblioteca Pública Elena Fortún"
+],
+"en": [
+-3.672409,
+40.403578
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "bibliotec-345"
+},
+{
+"tipo": "alojamiento",
+"q": "AITANA Irun",
+"nombres": [
+"AITANA"
+],
+"en": [
+-1.786684,
+43.348552
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "alojamien-346"
+},
+{
+"tipo": "monumento",
+"q": "Cuatrecasas Abogados",
+"nombres": [
+"Cuatrecasas Abogados"
+],
+"en": [
+-3.684357,
+40.429572
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "monumento-347"
+},
+{
+"tipo": "restaurante",
+"q": "Aztiria Gabiria",
+"nombres": [
+"Aztiria"
+],
+"en": [
+-2.311071,
+43.03329
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "restauran-348"
+},
+{
+"tipo": "patrimonio",
+"q": "Casa, talleres y museo Plantin-M",
+"nombres": [
+"Casa, talleres y museo Plantin-Moretus",
+"Plantin-Moretus House-Workshops-Museum Complex",
+"Complexe Maison-Ateliers-Musée Plantin-Moretus"
+],
+"en": [
+4.39778,
+51.21833
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "BE",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "patrimoni-349"
+},
+{
+"tipo": "direccion",
+"q": "95 Chemin de Lapujade 31200 Toulouse",
+"nombres": [],
+"en": [
+1.454224,
+43.623648
+],
+"km": 0.12,
+"desde": [
+1.4442,
+43.6047
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "direccion-350"
+},
+{
+"tipo": "comercio",
+"q": "Omakase Yume Chic",
+"nombres": [
+"OMAKASE YUME"
+],
+"en": [
+-87.644689,
+41.883053
+],
+"km": 0.3,
+"desde": [
+-87.6298,
+41.8781
+],
+"pais": "US",
+"fuente": "City of Chicago, licencias de actividad",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "comercio-351"
+},
+{
+"tipo": "patrimonio",
+"q": "Meteoros",
+"nombres": [
+"Meteoros",
+"Meteora",
+"Météores"
+],
+"en": [
+21.63333,
+39.71667
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "GR",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-352"
+},
+{
+"tipo": "patrimonio",
+"q": "cómo llegar a Robben Island",
+"nombres": [
+"Robben Island",
+"Robben Island",
+"Robben Island"
+],
+"en": [
+18.366667,
+-33.8
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ZA",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "patrimoni-353"
+},
+{
+"tipo": "comercio",
+"q": "quiero ir a Peluqueria Angel Ostariz Madrid",
+"nombres": [
+"PELUQUERIA ANGEL OSTARIZ"
+],
+"en": [
+-3.713615,
+40.431084
+],
+"km": 0.2,
+"desde": [
+-3.7074,
+40.4184
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "comercio-354"
+},
+{
+"tipo": "aeropuerto",
+"q": "BXY airport",
+"nombres": [
+"Baikonur Krayniy International Airport",
+"Baikonur airport",
+"aeropuerto de Baikonur",
+"aeropuerto Baikonur"
+],
+"en": [
+63.210773,
+45.621994
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "KZ",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "aeropuert-355"
+},
+{
+"tipo": "patrimonio",
+"q": "Shiretoko",
+"nombres": [
+"Shiretoko",
+"Shiretoko",
+"Shiretoko"
+],
+"en": [
+144.96583,
+43.94944
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "JP",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-356"
+},
+{
+"tipo": "comercio",
+"q": "Parking Embajadores 35 Madrid",
+"nombres": [
+"PARKING EMBAJADORES 35"
+],
+"en": [
+-3.704381,
+40.408221
+],
+"km": 0.2,
+"desde": [
+-3.6911,
+40.4138
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-357"
+},
+{
+"tipo": "direccion",
+"q": "quiero ir a RAMÓN Y CAJAL 140, Barcelona",
+"nombres": [],
+"en": [
+2.162479,
+41.404897
+],
+"km": 0.12,
+"desde": [
+2.1686,
+41.3874
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "direccion-358"
+},
+{
+"tipo": "comercio",
+"q": "Asociacion Valdeperales Madrid",
+"nombres": [
+"ASOCIACION VALDEPERALES"
+],
+"en": [
+-3.715284,
+40.480758
+],
+"km": 0.2,
+"desde": [
+-3.7163,
+40.4714
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-359"
+},
+{
+"tipo": "estacion",
+"q": "estación de Oza Dos Ríos",
+"nombres": [
+"Oza Dos Ríos",
+"Estación de Oza Dos Ríos"
+],
+"en": [
+-8.187111,
+43.21877
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-360"
+},
+{
+"tipo": "alojamiento",
+"q": "NUEVAS ARTES San Sebastián",
+"nombres": [
+"NUEVAS ARTES"
+],
+"en": [
+-1.980737,
+43.313816
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "alojamien-361"
+},
+{
+"tipo": "estacion",
+"q": "quiero ir a estación de O Carballiño",
+"nombres": [
+"O Carballiño",
+"Estación de O Carballiño"
+],
+"en": [
+-8.068874,
+42.43134
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "estacion-362"
+},
+{
+"tipo": "estacion",
+"q": "estación de Campo De Crip",
+"nombres": [
+"Campo De Criptana",
+"Estación de Campo De Criptana"
+],
+"en": [
+-3.117746,
+39.394343
+],
+"km": 1.2,
+"desde": [
+-3.0177,
+39.4743
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "estacion-363"
+},
+{
+"tipo": "deporte",
+"q": "Centro Deportivo Municipal Daoíz y Velarde 1",
+"nombres": [
+"Centro Deportivo Municipal Daoíz y Velarde 1"
+],
+"en": [
+-3.677281,
+40.40237
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "deporte-364"
+},
+{
+"tipo": "estacion",
+"q": "gare de Bailleul-Sir-Berthoult",
+"nombres": [
+"Bailleul-Sir-Berthoult",
+"Gare de Bailleul-Sir-Berthoult"
+],
+"en": [
+2.840981,
+50.335126
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-365"
+},
+{
+"tipo": "monumento",
+"q": "Colegio de Nuestra Señora de Loreto. Madres Ursulinas Madrid",
+"nombres": [
+"Colegio de Nuestra Señora de Loreto. Madres Ursulinas"
+],
+"en": [
+-3.679715,
+40.428095
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "monumento-366"
+},
+{
+"tipo": "restaurante",
+"q": "Osatu Zegama Zegama",
+"nombres": [
+"Ostatu Zegama"
+],
+"en": [
+-2.289939,
+42.975776
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "restauran-367"
+},
+{
+"tipo": "monumento",
+"q": "Biblioteca Pública Iván de Vargas",
+"nombres": [
+"Biblioteca Pública Iván de Vargas"
+],
+"en": [
+-3.709847,
+40.414108
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "monumento-368"
+},
+{
+"tipo": "poligono",
+"q": "llévame a Apd-08 Industrial - La Marjal Ii Onil",
+"nombres": [
+"Apd-08 Industrial - La Marjal Ii",
+"Apd-08 Industrial - La Marjal Ii"
+],
+"en": [
+-0.660997,
+38.633355
+],
+"km": 7,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Generalitat Valenciana, parques empresariales",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "poligono-369"
+},
+{
+"tipo": "poligono",
+"q": "Av. Guadassuar Alge",
+"nombres": [
+"Av. Guadassuar",
+"Av. Guadassuar"
+],
+"en": [
+-0.42921,
+39.213782
+],
+"km": 7,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Generalitat Valenciana, parques empresariales",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "poligono-370"
+},
+{
+"tipo": "direccion",
+"q": "calle diego de leon 35, madrid",
+"nombres": [],
+"en": [
+-3.680396,
+40.43495
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "direccion-371"
+},
+{
+"tipo": "estacion",
+"q": "estación de Cuenca-Fernando Zóbel",
+"nombres": [
+"Cuenca-Fernando Zóbel",
+"Estación de Cuenca-Fernando Zóbel"
+],
+"en": [
+-2.14441,
+40.035192
+],
+"km": 1.2,
+"desde": [
+-2.0444,
+40.1152
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-372"
+},
+{
+"tipo": "museo",
+"q": "Espacio Fundación Telefónica Madrid",
+"nombres": [
+"Espacio Fundación Telefónica"
+],
+"en": [
+-3.701595,
+40.420425
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "museo-373"
+},
+{
+"tipo": "comercio",
+"q": "Centro Empresarial On Demand Madrid",
+"nombres": [
+"CENTRO EMPRESARIAL ON DEMAND"
+],
+"en": [
+-3.718736,
+40.410529
+],
+"km": 0.2,
+"desde": [
+-3.7023,
+40.4107
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-374"
+},
+{
+"tipo": "aeropuerto",
+"q": "busca aeropuerto de Tamanrasset",
+"nombres": [
+"Aguenar – Hadj Bey Akhamok Airport",
+"Tamanrasset airport",
+"aeropuerto de Tamanrasset",
+"aeropuerto Tamanrasset"
+],
+"en": [
+5.450832,
+22.810992
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "DZ",
+"fuente": "OurAirports",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "aeropuert-375"
+},
+{
+"tipo": "deporte",
+"q": "centro deportivo municipal el espinillo",
+"nombres": [
+"Centro Deportivo Municipal El Espinillo"
+],
+"en": [
+-3.686595,
+40.356342
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "deporte-376"
+},
+{
+"tipo": "patrimonio",
+"q": "Villa romana de Casale",
+"nombres": [
+"Villa romana de Casale",
+"Villa Romana del Casale",
+"Villa romaine du Casale"
+],
+"en": [
+14.33417,
+37.36611
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "IT",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-377"
+},
+{
+"tipo": "municipio",
+"q": "vandellos i l'hospitalet de l'infant, tarragona",
+"nombres": [
+"Vandellòs i l'Hospitalet de l'Infant",
+"Vandellòs i l'Hospitalet de l'Infant"
+],
+"en": [
+0.843596,
+40.995636
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "municipio-378"
+},
+{
+"tipo": "restaurante",
+"q": "Romanian Garden Queens",
+"nombres": [
+"ROMANIAN GARDEN"
+],
+"en": [
+-73.920954,
+40.745188
+],
+"km": 0.3,
+"desde": [
+-73.9857,
+40.7484
+],
+"pais": "US",
+"fuente": "NYC Open Data, inspecciones de restaurantes",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "restauran-379"
+},
+{
+"tipo": "comercio",
+"q": "Ingles Cambridge Madrid",
+"nombres": [
+"INGLES CAMBRIDGE"
+],
+"en": [
+-3.717779,
+40.475716
+],
+"km": 0.2,
+"desde": [
+-3.7353,
+40.4885
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-380"
+},
+{
+"tipo": "restaurante",
+"q": "Ibaiondo 1989 Maruri-",
+"nombres": [
+"Ibaiondo 1989"
+],
+"en": [
+-2.870604,
+43.404492
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "restauran-381"
+},
+{
+"tipo": "restaurante",
+"q": "Kraken Taberna Zumaia",
+"nombres": [
+"Kraken Taberna"
+],
+"en": [
+-2.25854,
+43.295533
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "restauran-382"
+},
+{
+"tipo": "comercio",
+"q": "Farmacia Ernest Costa Miralbell Barcelona",
+"nombres": [
+"FARMACIA ERNEST COSTA MIRALBELL"
+],
+"en": [
+2.157521,
+41.387903
+],
+"km": 0.2,
+"desde": [
+2.1474,
+41.3979
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-383"
+},
+{
+"tipo": "patrimonio",
+"q": "Parque Nacional de los Lençóis Maranhenses",
+"nombres": [
+"Parque Nacional de los Lençóis Maranhenses",
+"Lençóis Maranhenses National Park",
+"Parc national de Lençóis Maranhenses"
+],
+"en": [
+-43.063611,
+-2.536667
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "BR",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-384"
+},
+{
+"tipo": "direccion",
+"q": "Calle San Cipriano 67, Madrid",
+"nombres": [],
+"en": [
+-3.597474,
+40.40275
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "direccion-385"
+},
+{
+"tipo": "poligono",
+"q": "Polígono Enchilagar Del Rullo Vilamarxant",
+"nombres": [
+"Polígono Enchilagar Del Rullo",
+"Polígono Enchilagar Del Rullo"
+],
+"en": [
+-0.655333,
+39.5602
+],
+"km": 7,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Generalitat Valenciana, parques empresariales",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "poligono-386"
+},
+{
+"tipo": "direccion",
+"q": "3 chemin des violettes 44000 nantes",
+"nombres": [],
+"en": [
+-1.537718,
+47.232934
+],
+"km": 0.12,
+"desde": [
+-1.5536,
+47.2184
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "direccion-387"
+},
+{
+"tipo": "comercio",
+"q": "Gimnasio Budotai Madrid",
+"nombres": [
+"GIMNASIO BUDOTAI"
+],
+"en": [
+-3.646444,
+40.477172
+],
+"km": 0.2,
+"desde": [
+-3.6514,
+40.4809
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-388"
+},
+{
+"tipo": "comercio",
+"q": "Metal-Listeria Poble Nou Barcelona",
+"nombres": [
+"METAL-LISTERIA POBLE NOU"
+],
+"en": [
+2.201741,
+41.396318
+],
+"km": 0.2,
+"desde": [
+2.2132,
+41.3903
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-389"
+},
+{
+"tipo": "comercio",
+"q": "Cafeteria Bar Nuevo Zurich Madrid",
+"nombres": [
+"CAFETERIA BAR NUEVO ZURICH"
+],
+"en": [
+-3.658316,
+40.434078
+],
+"km": 0.2,
+"desde": [
+-3.6397,
+40.4274
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-390"
+},
+{
+"tipo": "estacion",
+"q": "estación de Loja",
+"nombres": [
+"Loja",
+"Estación de Loja"
+],
+"en": [
+-4.134841,
+37.175372
+],
+"km": 1.2,
+"desde": [
+-4.0348,
+37.2554
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-391"
+},
+{
+"tipo": "comercio",
+"q": "Kung Fu Pizza Bar Chicago",
+"nombres": [
+"KUNG FU PIZZA BAR"
+],
+"en": [
+-87.667234,
+41.903982
+],
+"km": 0.3,
+"desde": [
+-87.6298,
+41.8781
+],
+"pais": "US",
+"fuente": "City of Chicago, licencias de actividad",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-392"
+},
+{
+"tipo": "patrimonio",
+"q": "Persépolis",
+"nombres": [
+"Persépolis",
+"Persepolis",
+"Persépolis"
+],
+"en": [
+52.89028,
+29.93444
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "IR",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-393"
+},
+{
+"tipo": "comercio",
+"q": "Habitacle Integral",
+"nombres": [
+"HABITACLE INTEGRAL"
+],
+"en": [
+2.207993,
+41.418567
+],
+"km": 0.2,
+"desde": [
+2.2214,
+41.4228
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-394"
+},
+{
+"tipo": "direccion",
+"q": "pg taulat 279, barcelona",
+"nombres": [],
+"en": [
+2.213671,
+41.406135
+],
+"km": 0.12,
+"desde": [
+2.1686,
+41.3874
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "direccion-395"
+},
+{
+"tipo": "patrimonio",
+"q": "Centro histórico de Český Krumlov",
+"nombres": [
+"Centro histórico de Český Krumlov",
+"Historic Centre of Český Krumlov",
+"Centre historique de Český Krumlov"
+],
+"en": [
+14.315028,
+48.810694
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CZ",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-396"
+},
+{
+"tipo": "museo",
+"q": "Parroquia Santa Cruz Madrid",
+"nombres": [
+"Parroquia Santa Cruz"
+],
+"en": [
+-3.705254,
+40.414615
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "museo-397"
+},
+{
+"tipo": "comercio",
+"q": "Taqueria La Herencia",
+"nombres": [
+"TAQUERIA LA HERENCIA"
+],
+"en": [
+-87.722654,
+41.768692
+],
+"km": 0.3,
+"desde": [
+-87.6298,
+41.8781
+],
+"pais": "US",
+"fuente": "City of Chicago, licencias de actividad",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "comercio-398"
+},
+{
+"tipo": "comercio",
+"q": "Inmobiliaria David Maqueda Mad",
+"nombres": [
+"INMOBILIARIA DAVID MAQUEDA"
+],
+"en": [
+-3.703408,
+40.449516
+],
+"km": 0.2,
+"desde": [
+-3.6981,
+40.4433
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "comercio-399"
+},
+{
+"tipo": "museo",
+"q": "Museo Sorolla Madrid",
+"nombres": [
+"Museo Sorolla"
+],
+"en": [
+-3.692571,
+40.435258
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "museo-400"
+},
+{
+"tipo": "comercio",
+"q": "Spirits Beverage Center Chicago",
+"nombres": [
+"SPIRITS BEVERAGE CENTER"
+],
+"en": [
+-87.64442,
+41.759675
+],
+"km": 0.3,
+"desde": [
+-87.6298,
+41.8781
+],
+"pais": "US",
+"fuente": "City of Chicago, licencias de actividad",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-401"
+},
+{
+"tipo": "patrimonio",
+"q": "Pueblo de Taos",
+"nombres": [
+"Pueblo de Taos",
+"Taos Pueblo",
+"Taos Pueblo"
+],
+"en": [
+-105.546,
+36.438
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-402"
+},
+{
+"tipo": "patrimonio",
+"q": "Palacio de Litomyšl",
+"nombres": [
+"Palacio de Litomyšl",
+"Litomyšl Castle",
+"Château de Litomyšl"
+],
+"en": [
+16.31444,
+49.87361
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CZ",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-403"
+},
+{
+"tipo": "aeropuerto",
+"q": "aeropuerto de Yanbu",
+"nombres": [
+"Prince Abdulmohsen Bin Abdulaziz International Airport",
+"Yanbu airport",
+"aeropuerto de Yanbu",
+"aeropuerto Yanbu"
+],
+"en": [
+38.0634,
+24.144199
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "SA",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "aeropuert-404"
+},
+{
+"tipo": "restaurante",
+"q": "Bodegas Amador García Mañueta",
+"nombres": [
+"Bodegas Amador García"
+],
+"en": [
+-2.675781,
+42.530951
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "restauran-405"
+},
+{
+"tipo": "municipio",
+"q": "Villaseco del Pan, Zamora",
+"nombres": [
+"Villaseco del Pan",
+"Villaseco del Pan"
+],
+"en": [
+-5.991212,
+41.474807
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "municipio-406"
+},
+{
+"tipo": "restaurante",
+"q": "Sidería Goikoetxea LIZARTZA",
+"nombres": [
+"Sidería Goikoetxea"
+],
+"en": [
+-2.035777,
+43.104223
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "restauran-407"
+},
+{
+"tipo": "estacion",
+"q": "estación de Pozuelo",
+"nombres": [
+"Pozuelo",
+"Estación de Pozuelo"
+],
+"en": [
+-3.800278,
+40.447457
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-408"
+},
+{
+"tipo": "comercio",
+"q": "aude perruqueria barcelona",
+"nombres": [
+"AUDE PERRUQUERIA"
+],
+"en": [
+2.171409,
+41.398928
+],
+"km": 0.2,
+"desde": [
+2.1751,
+41.3921
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "comercio-409"
+},
+{
+"tipo": "codigo postal",
+"q": "sp4 9qp",
+"nombres": [],
+"en": [
+-1.790874,
+51.238945
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "codigopo-410"
+},
+{
+"tipo": "municipio",
+"q": "Artesa de Segre",
+"nombres": [
+"Artesa de Segre",
+"Artesa de Segre"
+],
+"en": [
+1.08144,
+41.936284
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "municipio-411"
+},
+{
+"tipo": "municipio",
+"q": "Poveda de las Cintas, Salamanca",
+"nombres": [
+"Poveda de las Cintas",
+"Poveda de las Cintas"
+],
+"en": [
+-5.264579,
+41.04141
+],
+"km": 9,
+"desde": [
+-5.5706,
+42.5987
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "municipio-412"
+},
+{
+"tipo": "biblioteca",
+"q": "Biblioteca Pública Luis Rosales",
+"nombres": [
+"Biblioteca Pública Luis Rosales"
+],
+"en": [
+-3.748071,
+40.373426
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "bibliotec-413"
+},
+{
+"tipo": "alojamiento",
+"q": "BOULEVARD ROOMSS San Sebastián",
+"nombres": [
+"BOULEVARD ROOMSS"
+],
+"en": [
+-1.983039,
+43.323138
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "alojamien-414"
+},
+{
+"tipo": "direccion",
+"q": "Calle Meson De Paredes 83, Madrid",
+"nombres": [],
+"en": [
+-3.701293,
+40.405988
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "direccion-415"
+},
+{
+"tipo": "direccion",
+"q": "Johannes Verhulststraat 33-H, 1071MR Amsterdam",
+"nombres": [],
+"en": [
+4.875599,
+52.355222
+],
+"km": 0.12,
+"desde": [
+4.8952,
+52.3702
+],
+"pais": "NL",
+"fuente": "PDOK, BAG",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "direccion-416"
+},
+{
+"tipo": "patrimonio",
+"q": "Distrito histórico del antiguo Quebec",
+"nombres": [
+"Distrito histórico del antiguo Quebec",
+"Historic District of Old Québec",
+"Arrondissement historique du Vieux-Québec"
+],
+"en": [
+-71.210556,
+46.809444
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CA",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-417"
+},
+{
+"tipo": "direccion",
+"q": "Michiel de Ruuijtertunnel 3, Amsterdam",
+"nombres": [],
+"en": [
+4.899151,
+52.380333
+],
+"km": 0.12,
+"desde": [
+4.8952,
+52.3702
+],
+"pais": "NL",
+"fuente": "PDOK, BAG",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "direccion-418"
+},
+{
+"tipo": "direccion",
+"q": "C/ Escribanos 11, Madrid",
+"nombres": [],
+"en": [
+-3.711791,
+40.342995
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "abreviatura",
+"conjunto": "validacion",
+"id": "direccion-419"
+},
+{
+"tipo": "patrimonio",
+"q": "Paisaje cultural de los ǂkhomani",
+"nombres": [
+"Paisaje cultural de los ǂkhomani",
+"ǂKhomani Cultural Landscape",
+"Paysage culturel des ǂKhomani"
+],
+"en": [
+20.374583,
+-25.687611
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ZA",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-420"
+},
+{
+"tipo": "aeropuerto",
+"q": "VCA airport",
+"nombres": [
+"Can Tho International Airport",
+"Can Tho airport",
+"aeropuerto de Can Tho",
+"aeropuerto Can Tho"
+],
+"en": [
+105.709371,
+10.083397
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "VN",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "aeropuert-421"
+},
+{
+"tipo": "estacion",
+"q": "gare de Bains-les-Bains",
+"nombres": [
+"Bains-les-Bains",
+"Gare de Bains-les-Bains"
+],
+"en": [
+6.295268,
+47.981128
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-422"
+},
+{
+"tipo": "direccion",
+"q": "1 Rue des Rdeoutes 31500 Toulouse",
+"nombres": [],
+"en": [
+1.46083,
+43.614711
+],
+"km": 0.12,
+"desde": [
+1.4442,
+43.6047
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "direccion-423"
+},
+{
+"tipo": "codigo postal",
+"q": "BS4 5BX",
+"nombres": [],
+"en": [
+-2.552115,
+51.429833
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "codigopo-424"
+},
+{
+"tipo": "aeropuerto",
+"q": "aeropuetro de Toowoomba",
+"nombres": [
+"Toowoomba Wellcamp Airport",
+"Toowoomba airport",
+"aeropuerto de Toowoomba",
+"aeropuerto Toowoomba"
+],
+"en": [
+151.793335,
+-27.558332
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AU",
+"fuente": "OurAirports",
+"variante": "errata",
+"conjunto": "validacion",
+"id": "aeropuert-425"
+},
+{
+"tipo": "alojamiento",
+"q": "TALO URBAN ROOMS San",
+"nombres": [
+"TALO URBAN ROOMS"
+],
+"en": [
+-1.984085,
+43.307853
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "alojamien-426"
+},
+{
+"tipo": "patrimonio",
+"q": "Quebrada de Humahuaca",
+"nombres": [
+"Quebrada de Humahuaca",
+"Quebrada de Humahuaca",
+"Quebrada de Humahuaca"
+],
+"en": [
+-65.348861,
+-23.199861
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AR",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-427"
+},
+{
+"tipo": "direccion",
+"q": "14 Montée de la Butte 69001 Lyon",
+"nombres": [],
+"en": [
+4.817415,
+45.768758
+],
+"km": 0.12,
+"desde": [
+4.8357,
+45.764
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "direccion-428"
+},
+{
+"tipo": "patrimonio",
+"q": "Ciudad histórica de Ouro Preto",
+"nombres": [
+"Ciudad histórica de Ouro Preto",
+"Historic Town of Ouro Preto",
+"Ville historique d'Ouro Preto"
+],
+"en": [
+-43.505556,
+-20.388889
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "BR",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-429"
+},
+{
+"tipo": "patrimonio",
+"q": "Ciudad episcopal de Albi",
+"nombres": [
+"Ciudad episcopal de Albi",
+"Episcopal City of Albi",
+"Cité épiscopale d'Albi"
+],
+"en": [
+2.144167,
+43.929167
+],
+"km": 15,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "UNESCO, Lista del Patrimonio Mundial",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "patrimoni-430"
+},
+{
+"tipo": "estacion",
+"q": "dónde está estación de Alfafar-Benetússer",
+"nombres": [
+"Alfafar-Benetússer",
+"Estación de Alfafar-Benetússer"
+],
+"en": [
+-0.392605,
+39.422423
+],
+"km": 1.2,
+"desde": [
+-0.2926,
+39.5024
+],
+"pais": "ES",
+"fuente": "Renfe, listado de estaciones",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "estacion-431"
+},
+{
+"tipo": "deporte",
+"q": "Centro Deportivo Municipal Mistral Mad",
+"nombres": [
+"Centro Deportivo Municipal Mistral"
+],
+"en": [
+-3.597297,
+40.473322
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Portal de datos abiertos del Ayuntamiento de Madrid",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "deporte-432"
+},
+{
+"tipo": "comercio",
+"q": "The Croatian Club Chicago",
+"nombres": [
+"THE CROATIAN CLUB"
+],
+"en": [
+-87.550895,
+41.720057
+],
+"km": 0.3,
+"desde": [
+-87.6298,
+41.8781
+],
+"pais": "US",
+"fuente": "City of Chicago, licencias de actividad",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-433"
+},
+{
+"tipo": "alojamiento",
+"q": "CATALONIA GRAN VIA BILBAO Bilbao",
+"nombres": [
+"CATALONIA GRAN VIA BILBAO"
+],
+"en": [
+-2.941951,
+43.264371
+],
+"km": 0.6,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "Open Data Euskadi, recursos turísticos",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "alojamien-434"
+},
+{
+"tipo": "direccion",
+"q": "Boutenslaan 54-58, 5615KT Eindhoven",
+"nombres": [],
+"en": [
+5.466005,
+51.427337
+],
+"km": 0.12,
+"desde": [
+5.4697,
+51.4416
+],
+"pais": "NL",
+"fuente": "PDOK, BAG",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "direccion-435"
+},
+{
+"tipo": "estacion",
+"q": "gare de Barentin",
+"nombres": [
+"Barentin",
+"Gare de Barentin"
+],
+"en": [
+0.953517,
+49.549123
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-436"
+},
+{
+"tipo": "direccion",
+"q": "dónde está AV JOSEP TARRADELLAS 13, Barcelona",
+"nombres": [],
+"en": [
+2.142078,
+41.382028
+],
+"km": 0.12,
+"desde": [
+2.1686,
+41.3874
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "frase",
+"conjunto": "validacion",
+"id": "direccion-437"
+},
+{
+"tipo": "comercio",
+"q": "Ssantana Sweets Chicago",
+"nombres": [
+"SSANTANA SWEETS"
+],
+"en": [
+-87.758024,
+41.938573
+],
+"km": 0.3,
+"desde": [
+-87.6298,
+41.8781
+],
+"pais": "US",
+"fuente": "City of Chicago, licencias de actividad",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "comercio-438"
+},
+{
+"tipo": "direccion",
+"q": "Calle Huesca 19, Madrid",
+"nombres": [],
+"en": [
+-3.698968,
+40.458056
+],
+"km": 0.12,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Censo de locales y actividades, Ayuntamiento de Madrid",
+"via": "CALLE",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "direccion-439"
+},
+{
+"tipo": "comercio",
+"q": "Farmacia Gran",
+"nombres": [
+"FARMACIA GRANERO"
+],
+"en": [
+2.184281,
+41.396387
+],
+"km": 0.2,
+"desde": [
+2.1694,
+41.3964
+],
+"pais": "ES",
+"fuente": "Censo de locales en planta baja, Ajuntament de Barcelona",
+"variante": "incompleto",
+"conjunto": "validacion",
+"id": "comercio-440"
+},
+{
+"tipo": "municipio",
+"q": "Orea",
+"nombres": [
+"Orea",
+"Orea"
+],
+"en": [
+-1.731034,
+40.532289
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "municipio-441"
+},
+{
+"tipo": "restaurante",
+"q": "The Summit Manhattan",
+"nombres": [
+"THE SUMMIT"
+],
+"en": [
+-73.978241,
+40.724937
+],
+"km": 0.3,
+"desde": [
+-73.9857,
+40.7484
+],
+"pais": "US",
+"fuente": "NYC Open Data, inspecciones de restaurantes",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "restauran-442"
+},
+{
+"tipo": "municipio",
+"q": "benamaurel, granada",
+"nombres": [
+"Benamaurel",
+"Benamaurel"
+],
+"en": [
+-2.698033,
+37.628889
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios (georef-spain-municipio)",
+"variante": "sin tildes",
+"conjunto": "validacion",
+"id": "municipio-443"
+},
+{
+"tipo": "estacion",
+"q": "gare de Mullerhof",
+"nombres": [
+"Mullerhof",
+"Gare de Mullerhof"
+],
+"en": [
+7.311958,
+48.52451
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "validacion",
+"id": "estacion-444"
+}
+]
+}

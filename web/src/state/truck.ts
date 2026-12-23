@@ -8,7 +8,7 @@ import { KINDS } from '../truck/profiles.ts';
 import type { IssueKind, Truck, TruckKind } from '../truck/rules.ts';
 import type { RouteHazard } from '../nav/hazards.ts';
 import type { Hazard, Route } from '../types.ts';
-import type { LngLat } from '../util/geo.ts';
+import { dist, type LngLat } from '../util/geo.ts';
 
 const KEY = 'camiones';
 interface Store { list: Truck[]; active: string; driver: DriverState; work: number; hour: number; perKm: number; tolls: number }
@@ -31,6 +31,13 @@ export const calendarOf = new WeakMap<Route, CalendarHit[]>();
 /** Mercancías peligrosas: parte de la ruta que va por la red obligatoria */
 export const rimpOf = new WeakMap<Route, RimpReport>();
 
+/** Un camión no siempre llega a la puerta: cuánto queda entre lo pedido y los extremos de la ruta. */
+export function ends(r: Route, stops: LngLat[]) {
+  const c = r.line.coords, name = (i: number) => { const x = r.roads[i]; return x ? x.refs[0] || x.name || '' : ''; };
+  const a = dist(stops[0], c[0]), b = dist(stops[stops.length - 1], c[c.length - 1]);
+  if (a > 100 || b > 100) r.ends = { ...(a > 100 ? { from: { m: a, road: name(0) } } : {}), ...(b > 100 ? { to: { m: b, road: name(r.roads.length - 1) } } : {}) };
+}
+
 /**
  * Rutas para el camión activo, comprobadas. Si el servidor da por buena una que pasa por una restricción registrada,
  * se vuelve a pedir evitando ese punto, hasta tres veces. Nunca se cambia por una ruta de coche.
@@ -38,7 +45,7 @@ export const rimpOf = new WeakMap<Route, RimpReport>();
 export async function truckRoutes(req: Omit<RouteRequest, 'mode' | 'truck'>): Promise<Route[]> {
   const t = activeTruck.value, when = req.when ?? new Date(), exclude = [...(req.exclude ?? [])];
   if (!t) return fetchRoutes({ ...req, mode: 'truck' });
-  const check = async (l: Route[]) => { for (const r of l) { r.veh = `truck:${t.id}`; r.truck = r.source === 'offline' && r.truckRaw ? reportOffline(r, '') : await checkRoute(r, t, when, req.signal); calendarOf.set(r, await calendarAlong(r, t, when, req.signal).catch(() => [])); if (t.adr.on) { const x = await rimpAlong(r, when).catch(() => null); if (x) rimpOf.set(r, x); } } return l; };
+  const check = async (l: Route[]) => { for (const r of l) { r.veh = `truck:${t.id}`; ends(r, req.stops); r.truck = r.source === 'offline' && r.truckRaw ? reportOffline(r, '') : await checkRoute(r, t, when, req.signal); calendarOf.set(r, await calendarAlong(r, t, when, req.signal).catch(() => [])); if (t.adr.on) { const x = await rimpAlong(r, when).catch(() => null); if (x) rimpOf.set(r, x); } } return l; };
   let all = await check(await fetchRoutes({ ...req, mode: 'truck', truck: t, when }));
   for (let i = 0; i < 3 && all.every((r) => r.truck!.blocks.length); i++) {
     const n = exclude.length;

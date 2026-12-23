@@ -13,7 +13,7 @@ import { host, on } from '../native/bridge.ts';
 import type { Place } from '../types.ts';
 import { parseGraph, type Graph } from './graph.ts';
 import { parseIndex, poisNear, reverseOffline, searchOffline, type OfflineIndex } from './geocoder.ts';
-import { costsTo, joinsNear, OfflineRouteError, routeBetween, routeOffline } from './router.ts';
+import { approach, costsTo, joinsNear, OfflineRouteError, routeBetween, routeOffline } from './router.ts';
 import { provinceAt } from '../api/spain.ts';
 import { countryAt } from '../api/world.ts';
 import { dist } from '../util/geo.ts';
@@ -157,6 +157,7 @@ export async function offlineRoute(r: RouteRequest): Promise<unknown | null> {
     try {
       return routeOffline(g, { stops: pts, mode: r.mode, avoid: r.avoid, brg: r.brg, alternatives: r.alternatives, exclude: r.exclude as P[] | undefined, ...t });
     } catch (e) {
+      if (r.mode === 'truck' && e instanceof OfflineRouteError) { const p2 = await truckEnds(r, pts); if (p2) return routeOffline(g, { stops: p2, mode: r.mode, avoid: r.avoid, exclude: r.exclude as P[] | undefined, ...t }); }
       // Cerca del borde de la zona puede haber paso solo por la de al lado
       if (pts.length !== 2 || !(e instanceof OfflineRouteError) || r.mode === 'bike' || r.mode === 'foot') throw e;
       const x = await legBetween(r, pts[0], pts[1], r.brg ?? null, true).catch(() => null);
@@ -166,9 +167,36 @@ export async function offlineRoute(r: RouteRequest): Promise<unknown | null> {
   }
   const known = pts.some((p) => regionsAt(p).length) || installed.value.some((x) => x.kind === 'red');
   if (!known) return null;
-  const legs: any[] = [];
-  for (let i = 1; i < pts.length; i++) legs.push(await legBetween(r, pts[i - 1], pts[i], i === 1 ? r.brg ?? null : null));
-  return joinLegs(legs);
+  const run = async (l: P[], brg: number | null) => { const legs: any[] = []; for (let i = 1; i < l.length; i++) legs.push(await legBetween(r, l[i - 1], l[i], i === 1 ? brg : null)); return joinLegs(legs); };
+  try {
+    return await run(pts, r.brg ?? null);
+  } catch (e) {
+    const p2 = r.mode === 'truck' && e instanceof OfflineRouteError && pts.every((p) => regionsAt(p).length) ? await truckEnds(r, pts) : null;
+    if (!p2) throw e;
+    return run(p2, null);
+  }
+}
+
+/**
+ * Un camión no puede llegar a cualquier puerta: si la salida, una parada o el destino están en calles por las que no
+ * cabe, se usa el punto más cercano al que sí llega. La ficha de la ruta dice a cuántos metros queda. null si no cambia nada.
+ */
+async function truckEnds(r: RouteRequest, pts: P[]): Promise<P[] | null> {
+  const o = { avoid: r.avoid, ...truckOf(r) }, out: P[] = [];
+  let moved = false, prev: { id: string; q: P } | null = null;
+  for (const [i, p] of pts.entries()) {
+    const reg = regionsAt(p)[0]?.r;
+    if (!reg) return null;
+    const g = await graphFor(reg.id);
+    let from: P[] | null = i && prev?.id === reg.id ? [prev.q] : null;
+    // Viene de otra zona: tiene que haber paso desde las carreteras principales de alrededor
+    if (i && !from) from = joinsNear(g, p, 'truck', 45000, (_, c) => /^(motorway|trunk|primary)$/.test(c), pts[i - 1], 6);
+    const x = approach(g, p, o, from?.length ? from : null);
+    if (!x) return null;
+    if (x.d > 40) moved = true;
+    out.push(x.q); prev = { id: reg.id, q: x.q };
+  }
+  return moved ? out : null;
 }
 
 const nets = (a: P, b: P, ca?: string, cb?: string) => {

@@ -150,6 +150,8 @@ export interface Route {
   veh?: string;
   /** rutas de camión: qué se ha comprobado y qué hay que vigilar (truck/check.ts) */
   truck?: import('./truck/check.ts').TruckReport;
+  /** camiones: metros que quedan entre lo pedido y donde empieza o acaba la ruta, si las calles de alrededor no lo admiten */
+  ends?: { from?: { m: number; road: string }; to?: { m: number; road: string } };
   /** sin conexión: países del camino cuyas carreteras no están descargadas */
   gaps?: string[];
   truckRaw?: { at: LngLat; issues: import('./truck/rules.ts').Issue[]; road: string; way: number }[];
