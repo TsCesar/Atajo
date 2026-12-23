@@ -1,27 +1,184 @@
 
-### Valhalla camión valhalla1.openstreetmap.de: 200 1.24 s 106924 bytes application/json;charset=utf-8
+### Valhalla camión valhalla1.openstreetmap.de: 200 1.33 s 106924 bytes application/json;charset=utf-8
 {"routes":[{"weight_name":"truck","weight":5079.596,"duration":4912.936,"distance":128946.211,"legs":[{"via_waypoints":[],"admins":[{"iso_3166_1_alpha3":"ESP","iso_3166_1":"ES"},{"iso_3166_1_alpha3":"ESP","iso_3166_1":"ES"}],"weight":5079.596,"duration":4912.936,"steps":[{"intersections":[{"bearings
    ruta: {'distance': 128946.211, 'duration': 4912.936} avisos None
 
-### Valhalla camión valhalla.openstreetmap.de: 200 1.23 s 786 bytes text/html
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <meta name="theme-color" content="#000000" />
-    <meta name="description" content="Valhalla FOSSGIS Server Demo App - Route plannin
-Traceback (most recent call last):
-  File "/home/runner/work/Atajo/Atajo/tools/sondas/servicios.py", line 19, in <module>
-    j = json.loads(b); print('   ruta:', {k: j['routes'][0].get(k) for k in ('distance', 'duration')} if 'routes' in j else j.get('trip', {}).get('summary'), 'avisos', j.get('warnings'))
-        ^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/__init__.py", line 346, in loads
-    return _default_decoder.decode(s)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/decoder.py", line 338, in decode
-    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/decoder.py", line 356, in raw_decode
-    raise JSONDecodeError("Expecting value", s, err.value) from None
-json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
-SALIDA 1
+### Valhalla camión de 6,5 m de alto: 200 1.25 s 177406 bytes application/json;charset=utf-8
+{"routes":[{"weight_name":"truck","weight":8582.014,"duration":8126.102,"distance":129155.211,"legs":[{"via_waypoints":[],"admins":[{"iso_3166_1_alpha3":"ESP","iso_3166_1":"ES"},{"iso_3166_1_alpha3":"ESP","iso_3166_1":"ES"}],"weight":8582.014,"duration":8126.102,"steps":[{"intersections":[{"bearings
+
+### Valhalla matriz: 200 0.78 s 532 bytes application/json;charset=utf-8
+{"sources_to_targets":[[{"from_index":0,"to_index":0,"time":454,"distance":0.68,"cost":512.356},{"from_index":0,"to_index":1,"time":1083,"distance":1.491,"cost":1211.327}],[{"from_index":1,"to_index":0,"time":514,"distance":0.742,"cost":561.344},{"from_index":1,"to_index":1,"time":838,"distance":1.13,"cost":946.548}]],"sources":[{"lat":42.5987,"lon":-5.567085},{"lat":42.600491,"lon":-5.570761}],"targets":[{"lat":42.5
+
+### Valhalla atributos: 400 0.75 s 183 bytes application/json;charset=utf-8
+{"error_code":444,"error":"Map Match algorithm failed to find path: map_snap algorithm failed to snap the shape points to the correct shape.","status_code":400,"status":"Bad Request"}
+
+### Valhalla estado: 200 1.18 s 253 bytes application/json;charset=utf-8
+{"version":"3.9.3-478164b","tileset_last_modified":1798017924,"available_actions":["route","locate","sources_to_targets","optimized_route","isochrone","trace_route","trace_attributes","height","transit_available","expansion","centroid","status","tile"]}
+
+### OSRM tabla a pie: 200 0.7 s 1376 bytes application/json; charset=UTF-8
+{"code":"Ok","distances":[[0,487,1475.8],[487,0,1146.7],[1475.8,1146.7,0]],"destinations":[{"hint":"_XUIlxm59ZpSAAAAIgEAAAAAAAAAAAAAHqAeQfkHC0IAAAAAAAAAAE8AAAAWAQAAAAAAAAAAAAB3AAAAkg2r_y0BigKEDav_LAGKAgAA_woAAAAA","location":[-5.567086,42.598701],"name":"Calle Mariano Domínguez Berrueta","distance":1.154765264},{"hint":"wPTkjuhfppvQAAAAAAAAAAAAAADuAAAAFNXHQQAAAAAAAAAAcDHkQcgAAAAAAAAAAAAAAOQAAAB3AAAANv-q_ysIigKs_qr__
+
+### Photon: 200 0.7 s 920 bytes application/json
+{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"osm_type":"W","osm_id":73872701,"osm_key":"highway","osm_value":"residential","type":"street","name":"Torre Eiffel","locality":"Colonia España","city":"Aguascalientes","county":"Municipio de Aguascalientes","state":"Aguascalientes","country":"México","postcode":"20237","countrycode":"MX","extent":[-102.3100197,21.8697207,-102.3094686,21.869377
+
+### Nominatim: 200 0.14 s 1649 bytes application/json; charset=utf-8
+[{"place_id":296525095,"licence":"Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright","osm_type":"relation","osm_id":12617845,"lat":"37.8790259","lon":"-4.7794532","category":"amenity","type":"place_of_worship","place_rank":30,"importance":0.5149947217046412,"addresstype":"amenity","name":"Mezquita-Catedral de Córdoba","display_name":"Mezquita-Catedral de Córdoba, 1, Calle del Cardenal Herrero, 
+
+### Overpass de: 200 0.66 s 1394 bytes application/json
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.3.6",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-23T12:03:41Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 981749950,
+  "lat": 42.5992034,
+  "lon": -5.5654526,
+  "tags": {
+    "amenity": "pharmacy",
+    "dispensin
+
+### Overpass mail.ru: 200 3.25 s 1386 bytes application/json
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.4 2390de5a",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-23T12:02:38Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 981749950,
+  "lat": 42.5992034,
+  "lon": -5.5654526,
+  "tags": {
+    "amenity": "pharmacy",
+    "dispensing": "yes
+
+### Overpass private.coffee: 200 1.1 s 634 bytes text/html; charset=utf-8
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+  <meta http-equiv="content-type" content="text/html; charset=utf-8" lang="en"/>
+  <title>OSM3S Response</title>
+</head>
+<body>
+
+<p>The data included in this document is from www.openstreetmap
+
+### Francia (Géoplateforme): 200 1.95 s 587 bytes application/json; charset=utf-8
+{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[2.2901,49.897447]},"properties":{"label":"8 Boulevard du Port 80000 Amiens","score":0.9704445454545453,"housenumber":"8","id":"80021_6590_00008","banId":"f2633629-5541-4233-aa54-3c2eb58aa8b9","name":"8 Boulevard du Port","postcode":"80000","citycode":"80021","x":648953.73,"y":6977867.69,"city":"Amiens","context":"80, S
+
+### Países Bajos (PDOK): 200 0.6 s 950 bytes application/json;charset=utf-8
+{
+  "response":{
+    "numFound":946315,
+    "start":0,
+    "maxScore":13.607154,
+    "numFoundExact":true,
+    "docs":[{
+      "bron":"BAG/NWB",
+      "woonplaatscode":"3594",
+      "type":"weg",
+      "woonplaatsnaam":"Amsterdam",
+      "nwb_id":"031210",
+      "openbareruimtetype":"Weg",
+      "gemeentecode":"0363",
+      "rdf_seealso":"http://bag.basisregistraties.overheid.nl/bag/id/openbare-ruimte/036330000000318
+
+### Suiza (swisstopo): 200 0.87 s 776 bytes application/json
+{"results":[{"attrs":{"detail":"bahnhofstrasse 1 8001 zuerich 261 zuerich ch zh","featureId":"2372863_0","geom_quadindex":"030003300030313231003","geom_st_box2d":"BOX(8.539937 47.367349,8.539937 47.367349)","label":"Bahnhofstrasse 1 <b>8001 Z\u00fcrich</b>","lat":47.367347717285156,"links":[{"href":"/rest/services/ech/MapServer/ch.swisstopo.amtliches-gebaeudeadressverzeichnis/101168982","rel":"related","title":"ch.sw
+
+### Noruega (Kartverket): 200 0.73 s 864 bytes application/json
+{"metadata":{"treffPerSide":1,"side":0,"totaltAntallTreff":1,"viserFra":0,"viserTil":1,"sokeStreng":"sok=Karl%20Johans%20gate%201%20Oslo&treffPerSide=1","asciiKompatibel":true},"adresser":[{"adressenavn":"Karl Johans gate","adressetekst":"Karl Johans gate 1","adressetilleggsnavn":null,"adressekode":13630,"nummer":1,"bokstav":"","kommunenummer":"0301","kommunenavn":"OSLO","gardsnummer":207,"bruksnummer":80,"festenumme
+
+### EE. UU. (Census): 200 0.45 s 674 bytes application/json
+{"result":{"input":{"address":{"address":"1600 Pennsylvania Ave NW, Washington, DC"},"benchmark":{"isDefault":true,"benchmarkDescription":"Public Address Ranges - Current Benchmark","id":"4","benchmarkName":"Public_AR_Current"}},"addressMatches":[{"tigerLine":{"side":"L","tigerLineId":"76225813"},"coordinates":{"x":-77.035189204737,"y":38.898702605245},"addressComponents":{"zip":"20500","streetName":"PENNSYLVANIA","p
+
+### Reino Unido (postcodes.io): 200 0.09 s 1943 bytes application/json; charset=utf-8
+{"status":200,"result":{"postcode":"SW1A 1AA","quality":1,"eastings":529090,"northings":179645,"country":"England","nhs_ha":"London","longitude":-0.141563,"latitude":51.50101,"european_electoral_region":"London","primary_care_trust":"Westminster","region":"London","lsoa":"Westminster 018C","msoa":"Westminster 018","incode":"1AA","outcode":"SW1A","parliamentary_constituency":"Cities of London and Westminster","parliam
+
+### Wikidata SPARQL: 200 0.28 s 230 bytes application/sparql-results+json;charset=utf-8
+{
+  "head" : {
+    "vars" : [ "n" ]
+  },
+  "results" : {
+    "bindings" : [ {
+      "n" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "509"
+      }
+    } ]
+  }
+}
+
+### QLever Wikidata: 200 0.93 s 204 bytes application/sparql-results+json
+{"head":{"vars":["n"]},"results":{"bindings":[{"n":{"datatype":"http://www.w3.org/2001/XMLSchema#int","type":"literal","value":"435459"}}]},"meta":{"query-time-ms":60,"result-size-total":1,"warnings":[]}}
+
+### QLever OSM: 403 0.66 s 162 bytes text/html
+<html>
+<head><title>403 Forbidden</title></head>
+<body>
+<center><h1>403 Forbidden</h1></center>
+<hr><center>nginx/1.18.0 (Ubuntu)</center>
+</body>
+</html>
+
+
+### Commons cerca: 200 0.78 s 10212 bytes application/json; charset=utf-8
+{"batchcomplete":true,"query":{"pages":[{"pageid":48825762,"ns":6,"title":"File:Portugal e Espanha DSC04383 (25431337263).jpg","index":-1,"imagerepository":"local","imageinfo":[{"thumburl":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Portugal_e_Espanha_DSC04383_%2825431337263%29.jpg/960px-Portugal_e_Espanha_DSC04383_%2825431337263%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","thumbwidth":640,"thumbheight":853,"responsiveUrls":{"2":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Portugal_e_Espanha_DSC04383_%2825431337263%29.jpg/1280px-Portugal_e_Espanha_DSC04383_%2825431337263%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=
+
+### Wikivoyage León: 200 0.26 s 92 bytes application/json; charset=utf-8
+{"batchcomplete":true,"query":{"pages":[{"ns":0,"title":"León (España)","missing":true}]}}
+
+### JCyL catálogo: 200 0.88 s 881 bytes application/json; charset=utf-8
+{"total_count": 15, "results": [{"dataset_id": "datos-visitantes-centro-fundacion-siglo"}, {"dataset_id": "demanda-boletin-coyuntura-turistica"}, {"dataset_id": "espacios-circuitos-escenicos"}, {"dataset_id": "oferta-boletin-coyuntura-turistica"}, {"dataset_id": "apertura-monumentos"}, {"dataset_id": "red_teatros"}, {"dataset_id": "principales-variables-turisticas"}, {"dataset_id": "relacion-monumentos"}, {"dataset_id": "registro-de-centrales-de-reserva"}, {"dataset_id": "calendario-de-promocion-y-comercializacion-turistica"}, {"dataset_id": "registro-de-turismo-de-castilla-y-leon"}, {"dataset_id": "fondos-documentales-fichas-isad"}, {"dataset_id": "vehiculos-de-la-administracion-general-de-la-comunidad-y-sus-organismos-autonomo"}, {"dataset_id": "visitantes-oficinas-regionales-de-turismo"}, {"dataset_id": "calendario-de-promocion-del-espanol-como-lengua-extranjera"}]}
+
+### JCyL registro de turismo: 200 0.56 s 1347 bytes application/json; charset=utf-8
+{"total_count": 35944, "results": [{"establecimiento": "Bares", "n_registro": "47/004545", "codigo": null, "tipo": "Bar", "categoria": "Categor\u00eda \u00fanica", "especialidades": null, "clase": null, "nombre": "EL RINCON DEL TIO MICHEL", "direccion": "ARCHIVO, S/N\u00ba", "c_postal": "47130", "provincia": "Valladolid", "municipio": "Simancas", "localidad": "SIMANCAS", "nucleo": "SIMANCAS", "telefono_1": "983-590904", "telefono_2": null, "telefono_3": null, "email": null, "web": null, "q_calidad": null, "posada_real": null, "plazas": 51, "gps_longitud": null, "gps_latitud": null, "accesible_a_personas_con_discapacidad": null, "column_27": null, "posicion": null}, {"establecimiento": "Bares", "n_registro": "47/004546", "codigo": null, "tipo": "Bar", "categoria": "Categor\u00eda \u00fanica", "especialidades": "12#Gastrobar#|", "clase": null, "nombre": "COCO CAF\u00c9", "direccion": "Plaza FEDERICO WATTENBERG 1", "c_postal": "47011", "provincia": "Valladolid", "municipio": "Valladolid", "localidad": "VALLADOLID", "nucleo": "VALLADOLID", "telefono_1": "639963432", "telefono_2": null, "telefono_3": null, "email": "gondomatik@gmail.com", "web": null, "q_calidad": null, "posada_real": null, "plazas": 47, "gps_longitud": null, "gps_latitud": null, "accesible_a_personas_con_discapacidad": null, "column_27": null, "posicion": null}]}
+
+### Tráfico Euskadi: 200 0.72 s 7299 bytes application/json
+{"totalItems":396056,"totalPages":19803,"currentPage":1,"incidences":[{"incidenceId":"389146","sourceId":"1","incidenceType":"Accidente","autonomousRegion":"Euskadi","province":"BIZKAIA","carRegistration":"BI","cause":"Alcance","cityTown":"Derio","startDate":"2026-12-23T12:04:41","incidenceLevel":"Amarillo","road":"N-633","pkStart":"10.0","pkEnd":"10.0","direction":"AEROPUERTO DE LOIU","latitude":"43.28849","longitude":"-2.88083"},{"incidenceId":"389145","sourceId":"1","incidenceType":"Accidente","autonomousRegion":"Euskadi","province":"ARABA","carRegistration":"VI","cause":"Alcance","cityTown":"Zuia","startDate":"2026-12-23T12:23:55","incidenceLevel":"Amarillo","road":"AP-68","pkStart":"30.
+
+### Autobahn (Alemania): 200 0.72 s 27117 bytes application/json; charset=utf-8
+{"warning":[{"identifier":"INRIX--vi-avl.2026-12-23_11-24-00-000_008.de0","icon":"101","isBlocked":"false","future":false,"extent":"48.91658534292907,8.718847991796018,48.89420372135844,8.78512061261497","point":"48.91658534292907,8.718847991796018","startLcPosition":"51","display_type":"WARNING","subtitle":" Karlsruhe -> Stuttgart","title":"A8 | Pforzheim-Nord - Pforzheim-Süd","startTimestamp":"2026-12-23T11:24:00Z","delayTimeValue":"35","abnormalTrafficType":"QUEUING_TRAFFIC","coordinate":{"l
+
+### OpenFreeMap ficheros: 200 0.35 s 6075 bytes text/plain; charset=utf-8
+areas/monaco/20260725_030001_pt/SHA256SUMS
+areas/monaco/20260725_030001_pt/done
+areas/monaco/20260725_030001_pt/osm_date
+areas/monaco/20260725_030001_pt/tiles.btrfs.gz
+areas/monaco/20260725_030001_pt/tiles.btrfs
+areas/monaco/20260725_030001_pt/tiles.mbtiles
+areas/monaco/20260725_030001_pt/tiles.pmtiles
+areas/monaco/20260801_030001_pt/SHA256SUMS
+areas/monaco/20260801_030001_pt/done
+areas/monaco/20260801_030001_pt/osm_date
+areas/monaco/20260801_030001_pt/tiles.btrfs.gz
+areas/monaco/20260801_030001_pt/tiles.btrfs
+areas/monaco/20260801_030001_pt/tiles.mbtiles
+areas/monaco/20260801_030001_pt/tiles.
+
+### NAP DGT camiones: 403 0.58 s 118 bytes text/html
+<html>
+<head><title>403 Forbidden</title></head>
+<body>
+<center><h1>403 Forbidden</h1></center>
+</body>
+</html>
+
+
+### INE municipios: 200 176.06 s 890666 bytes application/json;charset=UTF-8
+[{"Id":456, "FK_Variable":19, "Nombre":"Orbaizeta", "Codigo":"31195", "FK_JerarquiaPadres":[32,392378]}
+,{"Id":457, "FK_Variable":19, "Nombre":"Orbara", "Codigo":"31196", "FK_JerarquiaPadres":[32,3923
