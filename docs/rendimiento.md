@@ -1,4 +1,56 @@
-# Rendimiento de Atajo 2.0 (RC1)
+# Rendimiento de Atajo 2.0 (RC2)
+
+La sección de la RC2 va primero; el resto del documento es la medición de la RC1 (22 de diciembre de 2026), que se conserva como referencia.
+
+## RC2: RC1 y RC2 en la misma sesión
+
+Medidas del 23 de diciembre de 2026, una compilación detrás de otra en la misma máquina, perfil por defecto (Automático), **una ejecución por versión y dispositivo**, sin GPU (el dibujo del mapa lo hace la CPU). La RC1 es la entregada (los recursos web de su APK). Datos: [`rendimiento/rc2/`](rendimiento/rc2/).
+
+| Móvil (393×830, densidad 2,75) | RC1 | RC2 |
+| --- | ---: | ---: |
+| Interfaz visible (ms) | 605 | 385 |
+| Mapa asentado (ms) | 3.338 | 3.014 |
+| Datos al arrancar (KB) | 1.008 | 828 |
+| Imágenes por segundo con gestos | 30,3 | 29,8 |
+| Imagen p95 con gestos (ms) | 83,3 | 83,3 |
+| CPU de Chrome en los gestos (s) | 15,9 | 16,8 |
+| Imágenes por segundo navegando | 12,9 | 13,2 |
+| Memoria viva tras recoger la basura (MB) | 11,0 | 11,1 |
+
+| Tablet (1280×800, densidad 1,5) | RC1 | RC2 |
+| --- | ---: | ---: |
+| Interfaz visible (ms) | 352 | 416 |
+| Mapa asentado (ms) | 5.003 | 4.362 |
+| Imágenes por segundo con gestos | 11,6 | 11,9 |
+| Imagen p95 con gestos (ms) | 183,4 | 183,4 |
+| Imágenes por segundo navegando | 4,2 | 4,4 |
+| Memoria viva tras recoger la basura (MB) | 16,7 | 16,8 |
+
+| Mapa quieto, sin freno de CPU ([`idle.mjs`](../web/test/perf/idle.mjs), mediana de 3) | RC1 | RC2 |
+| --- | ---: | ---: |
+| CPU de todo Chrome (% de un núcleo) | 0,3 | 0,2 |
+| Página en blanco de referencia | 0,2 | 0,1 |
+
+**Cómo leerlo.** No hay ninguna diferencia que se pueda afirmar entre la RC1 y la RC2: con una ejecución, todas están dentro de la variación del banco. Las cifras absolutas de hoy son mucho mejores que las del día anterior para las dos versiones (el mismo banco dio 11,4 imágenes por segundo a la RC1 en el móvil y hoy 30,3), lo que confirma que la máquina compartida varía mucho de un día a otro: solo valen las comparaciones de la misma sesión. Lo que sí se mantiene: con el mapa quieto el mapa no se redibuja (0 dibujos en las dos) y la memoria viva no crece. La columna de CPU en reposo que calcula `measure.mjs` (85-87 %) no se usa: se mide con el freno de CPU puesto, que gasta casi un núcleo por sí solo; la buena es la de `idle.mjs`.
+
+**Los cambios de la RC2 para tablets no se activan en este banco.** El navegador del banco dice tener 8 GB de memoria y densidad 1,5, y la regla nueva solo actúa con más de 2,6 millones de píxeles físicos y 4 GB o menos (o memoria desconocida). Por eso esta tabla no puede demostrar la mejora en tablets y no se anuncia ninguna: hay que medirla en una tablet real (protocolo S.10).
+
+### Qué cambia la RC2 en tablets
+
+- **Presupuesto de píxeles por perfil** ([`quality.ts`](../web/src/map/quality.ts)): Alta 7, Equilibrado 4, Máxima fluidez 2,4 y Ahorro 2 millones de píxeles como máximo. La densidad de dibujo del mapa baja hasta caber en el presupuesto, nunca por debajo de 1. En un móvil normal no cambia nada (393×830 a densidad 2 son 1,3 millones).
+- **Automático en tablets grandes con poca memoria** elige «Máxima fluidez» (antes «Rendimiento») desde el arranque, sin esperar a medir tirones.
+- **Menú inferior en horizontal**: el panel lateral mide `min(440px, 42vw)` y las filas de accesos rápidos bajan de línea en lugar de desplazarse; en la RC1 el tercer botón quedaba cortado. Comprobado con capturas a 1280×800 (dossier, página de diseño).
+
+Píxeles que dibuja el mapa en dos pantallas típicas. Es un **cálculo** con la fórmula de `qualityFor`, no una medida de fluidez:
+
+| Pantalla | Equilibrado RC1 | Equilibrado RC2 | Rendimiento RC1 | Máxima fluidez RC2 |
+| --- | ---: | ---: | ---: | ---: |
+| Tablet 10" (1280×800 a densidad 2) | 4,1 M | 4,0 M | 2,3 M | 2,3 M |
+| Tablet 12" (1920×1200 a densidad 1,5) | 5,2 M | 4,0 M | 5,2 M | 2,4 M |
+
+El efecto real sobre las imágenes por segundo depende de la GPU de cada tablet y está sin medir.
+
+## RC1: medidas del 22 de diciembre de 2026
 
 Medidas del 22 de diciembre de 2026 en un banco de pruebas reproducible, sin teléfono. Todas las cifras salen de los ficheros de [`docs/rendimiento/`](rendimiento/); no hay porcentajes estimados. Lo que no se ha podido medir está al final.
 

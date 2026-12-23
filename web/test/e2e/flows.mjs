@@ -585,4 +585,26 @@ await test('descargar una zona del mapa y borrarla', async () => {
   const tiles = await p.evaluate(() => new Promise((ok) => { const q = indexedDB.open('atajo', 1); q.onsuccess = () => { const g = q.result.transaction('tiles').objectStore('tiles').count(); g.onsuccess = () => ok(g.result); }; }));
   assert.ok(tiles < 50, `quedan ${tiles} teselas de la zona borrada`); return p;
 });
+await test('pedir por voz en ruta: busca en la ruta y terminar la ruta pide un sí', async () => {
+  const p = await open();
+  await plan(p, [-3.6907, 40.4235]);
+  await p.click('text=Simular'); await p.waitForSelector('.sign'); await p.waitForTimeout(1500);
+  const said = async () => (await log(p)).said.join(' / ');
+  // La barra de abajo se mueve con la simulación: se pulsa desde la página
+  const ask = async (t) => { await p.evaluate(() => document.querySelector('.bar-eta').click()); await p.click('text=Pedir por voz'); await p.evaluate((t) => window.__atajo('dictated', t), t); await p.waitForTimeout(700); };
+  await ask('busca una farmacia');
+  assert.match(await said(), /Buscando farmacias en tu ruta/);
+  await p.waitForSelector('text=Farmacias en tu ruta'); await p.click('.modal [aria-label=Cerrar]'); await p.waitForTimeout(400);
+  // Un «no» (o cualquier otra respuesta) deja la ruta como estaba
+  await ask('cancela la ruta');
+  assert.match(await said(), /¿Terminar la ruta\? Di sí para confirmar/);
+  await p.evaluate(() => window.__atajo('dictated', 'no, sigue')); await p.waitForTimeout(500);
+  assert.ok(await p.locator('.sign').count(), 'ha terminado la ruta sin un sí');
+  assert.match(await said(), /Sigo con la ruta/);
+  // Con un sí, termina
+  await ask('termina la navegación');
+  await p.evaluate(() => window.__atajo('dictated', 'sí')); await p.waitForSelector('.find-box');
+  assert.match(await said(), /Ruta terminada\./);
+  return p;
+});
 await b.close(); s.close(); console.log(fails ? `${fails} fallos` : 'todo bien'); process.exit(fails ? 1 : 0);

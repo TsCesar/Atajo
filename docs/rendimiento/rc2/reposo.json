@@ -1,0 +1,1 @@
+{"metodo": "test/perf/idle.mjs sin freno de CPU, 10 s con el mapa quieto, % de un núcleo de todo Chrome", "fecha": "2026-12-23", "resultados": [{"label": "2.0.0-RC2", "profile": "por defecto", "throttle": 1, "blank": [0.1, 0.1, 0.2], "app": [0.2, 0.1, 0.2], "blank_med": 0.1, "app_med": 0.2}]}

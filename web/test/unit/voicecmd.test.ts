@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseVoice } from '../../src/nav/voicecmd.ts';
+import { isYes, parseVoice } from '../../src/nav/voicecmd.ts';
 
 test('órdenes de voz del encargo', () => {
   assert.deepEqual(parseVoice('Busca una gasolinera'), { kind: 'category', cat: 'fuel' });
@@ -20,4 +20,9 @@ test('variantes y lo que no se entiende', () => {
   assert.deepEqual(parseVoice('búscame el Hospital de León'), { kind: 'search', text: 'el Hospital de León' });
   assert.equal(parseVoice('qué tiempo hace').kind, 'unknown');
   assert.equal(parseVoice('').kind, 'unknown');
+});
+
+test('terminar la ruta por voz solo con un sí claro', () => {
+  for (const y of ['Sí', 'sí, termina', 'Vale', 'de acuerdo', 'Confirmo']) assert.equal(isYes(y), true, y);
+  for (const n of ['No', 'no, sigue', 'sí no', 'espera', 'qué', '', 'simplemente sigue']) assert.equal(isYes(n), false, n);
 });

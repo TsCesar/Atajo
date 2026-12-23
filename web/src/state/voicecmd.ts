@@ -1,7 +1,7 @@
 import { CATEGORIES } from '../api/overpass.ts';
 import { host, on } from '../native/bridge.ts';
 import { fmtClock, fmtDist, fmtDur, heading, sayDist } from '../nav/phrases.ts';
-import { parseVoice, type VoiceCmd } from '../nav/voicecmd.ts';
+import { isYes, parseVoice, type VoiceCmd } from '../nav/voicecmd.ts';
 import { openCategory, openSights, push, say as toast, sheet } from './app.ts';
 import { nav, session, stop } from './nav.ts';
 import { say } from './speaker.ts';
@@ -10,19 +10,34 @@ import { say } from './speaker.ts';
  * Asistente de voz en la conducción: el micrófono del menú del viaje (o el del coche, si el sistema
  * lo pasa a la app como dictado) escucha una orden y la hace. Solo se escucha tras un toque.
  */
-let waiting = false;
+let waiting: false | 'orden' | 'confirmar' = false, until = 0;
+/** Lo que se espera del próximo dictado caduca: si no se contestó, otro dictado (el del buscador) no cuenta. */
+const expect = (w: 'orden' | 'confirmar') => { waiting = w; until = Date.now() + 20000; };
 
 export function listenCommand() {
   if (!host?.dictate) return toast('El dictado por voz necesita la app de Android');
-  waiting = true;
+  expect('orden');
   host.dictate('¿Qué necesitas? Por ejemplo: busca una gasolinera, ¿cuánto falta?');
 }
 
 on('dictated', (t: string) => {
-  if (!waiting) return;
+  const was = Date.now() < until ? waiting : false;
   waiting = false;
-  void runCommand(parseVoice(String(t ?? '')));
+  if (was === 'orden') void runCommand(parseVoice(String(t ?? '')));
+  else if (was === 'confirmar') confirmCancel(String(t ?? ''));
 });
+
+/** Terminar la ruta por voz pide un «sí»: un error de reconocimiento no debe dejarte sin indicaciones. */
+export function confirmCancel(answer: string): string {
+  if (session.value && isYes(answer)) {
+    stop(false);
+    toast('Ruta terminada por voz');
+    say({ text: 'Ruta terminada.', prio: 1 });
+    return 'terminada';
+  }
+  say({ text: 'Sigo con la ruta.', prio: 1 });
+  return 'sigue';
+}
 
 export async function runCommand(c: VoiceCmd): Promise<string> {
   const s = nav.value, ses = session.value, cat = (id: string) => CATEGORIES.find((x) => x.id === id);
@@ -37,9 +52,11 @@ export async function runCommand(c: VoiceCmd): Promise<string> {
       return s?.next ? speak(`${sayDist(s.toNext)}, ${heading(s.next)}`) : speak('Sigue por esta vía.');
     case 'cancel':
       if (!ses) return speak('No hay ninguna ruta en marcha.');
-      stop(false);
-      toast('Ruta terminada por voz');
-      return speak('Ruta terminada.');
+      if (!host?.dictate) return speak('Para terminar la ruta, toca Terminar.');
+      expect('confirmar');
+      // Primero la pregunta y luego el micrófono, para que el reconocimiento no se oiga a sí mismo
+      setTimeout(() => host?.dictate?.('¿Terminar la ruta? Di «sí» para confirmar'), 2200);
+      return speak('¿Terminar la ruta? Di sí para confirmar.');
     case 'sights':
       sheet.value = null;
       openSights();

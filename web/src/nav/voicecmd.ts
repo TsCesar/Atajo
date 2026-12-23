@@ -56,3 +56,9 @@ export function parseVoice(raw: string): VoiceCmd {
   if (cat && s.split(' ').length <= 3) return { kind: 'category', cat };
   return { kind: 'unknown', text: raw };
 }
+
+/** Respuesta a «¿Terminar la ruta?»: solo un sí claro cuenta; cualquier otra cosa deja la ruta como está. */
+export function isYes(raw: string): boolean {
+  const s = fold(raw).replace(/[¡!¿?.,]/g, ' ').trim();
+  return /^(si|vale|de acuerdo|confirmo|confirmar|si termina|si terminala|termina|terminala)\b/.test(s) && !/\bno\b/.test(s);
+}

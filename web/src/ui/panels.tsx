@@ -203,16 +203,17 @@ export function Settings() {
 }
 
 const SOURCES: [string, string, string][] = [
-  ['Mapa', '© OpenStreetMap, OpenMapTiles y OpenFreeMap', 'https://www.openstreetmap.org/copyright'],
+  ['Mapa', '© OpenStreetMap, OpenMapTiles y OpenFreeMap. Los mapas sin conexión se generan con Planetiler a partir de OpenStreetMap', 'https://www.openstreetmap.org/copyright'],
   ['Rutas', 'Valhalla y OSRM, servidores de FOSSGIS', 'https://valhalla.openstreetmap.de'],
   ['Búsqueda', 'Photon, Nominatim y CartoCiudad (IGN)', 'https://photon.komoot.io'],
+  ['Índice abierto de lugares', 'Overture Maps Foundation, overturemaps.org. Fuentes: Meta, Microsoft, BrightQuery y otras (CDLA Permissive 2.0); Foursquare (Apache 2.0, Copyright 2024 Foursquare Labs, Inc.); AllThePlaces (CC0)', 'https://docs.overturemaps.org/attribution/'],
   ['Incidencias, radares y cámaras', 'Dirección General de Tráfico y Servei Català de Trànsit', 'https://nap.dgt.es'],
   ['Precios de carburante', 'Geoportal de Gasolineras, Gobierno de España', 'https://geoportalgasolineras.es'],
   ['Satélite', 'PNOA © Instituto Geográfico Nacional. Fuera de España, Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)', 'https://pnoa.ign.es'],
   ['Relieve', 'Terrain Tiles, Mapzen', 'https://registry.opendata.aws/terrain-tiles/'],
   ['El tiempo', 'Open-Meteo', 'https://open-meteo.com'],
   ['Fichas de lugares', 'Wikipedia', 'https://es.wikipedia.org'],
-  ['Programa', 'MapLibre GL JS, Preact, iconos Phosphor y Maki, letra Overpass', 'https://maplibre.org'],
+  ['Programa', 'MapLibre GL JS, PMTiles, Preact, iconos Phosphor y Maki, letra Overpass', 'https://maplibre.org'],
 ];
 export const About = () => (
   <Page title="De dónde salen los datos">

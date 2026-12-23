@@ -54,11 +54,15 @@ export function SightsPage() {
       });
     return () => c.abort();
   }, []);
-  const kinds = INTERESTS.find((i) => i.id === interest.value)?.kinds, section = SECTIONS.find((x) => x.id === interest.value);
   const all = list.value ?? [];
-  const shown = all.filter((s) => (section ? section.test(s, all) : !kinds || kinds.includes(s.kind)));
+  // Las secciones (imprescindibles, gratis, en familia, joyas) solo salen si tienen algún sitio. Un interés
+  // con el mismo nombre que una sección no se repite: manda la sección, que es más precisa.
   const sections = SECTIONS.filter((x) => all.some((s) => x.test(s, all)));
-  const has = (k: SightKind[]) => (list.value ?? []).some((s) => k.includes(s.kind));
+  const has = (k: SightKind[]) => all.some((s) => k.includes(s.kind));
+  const interests = INTERESTS.filter((i) => has(i.kinds) && !SECTIONS.some((x) => x.id === i.id));
+  const pick = sections.some((x) => x.id === interest.value) || interests.some((i) => i.id === interest.value) ? interest.value : 'todo';
+  const kinds = INTERESTS.find((i) => i.id === pick)?.kinds, section = sections.find((x) => x.id === pick);
+  const shown = all.filter((s) => (section ? section.test(s, all) : !kinds || kinds.includes(s.kind)));
   const save = () => (saveGuide(at, list.value ?? []) ? say('Guía guardada para usarla sin conexión') : say('No hay espacio para guardar la guía'));
   return (
     <Page title="Qué ver cerca">
@@ -69,8 +73,8 @@ export function SightsPage() {
       {list.value && list.value.length > 0 && (
         <>
           <div class="chips-row" role="radiogroup" aria-label="Qué te interesa">
-            {[{ id: 'todo', label: 'Todo', kinds: [] as SightKind[] }, ...sections.map((x) => ({ id: x.id, label: x.label, kinds: [] as SightKind[] })), ...INTERESTS.filter((i) => has(i.kinds))].map((k) => (
-              <button type="button" key={k.id} role="radio" aria-checked={interest.value === k.id} class={`pill ${interest.value === k.id ? 'on' : ''}`} onClick={() => (interest.value = k.id)}>
+            {[{ id: 'todo', label: 'Todo' }, ...sections.map((x) => ({ id: x.id, label: x.label })), ...interests].map((k) => (
+              <button type="button" key={k.id} role="radio" aria-checked={pick === k.id} class={`pill ${pick === k.id ? 'on' : ''}`} onClick={() => (interest.value = k.id)}>
                 {k.label}
               </button>
             ))}

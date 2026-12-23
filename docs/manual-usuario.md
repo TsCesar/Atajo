@@ -1,11 +1,13 @@
-# Manual de uso de Atajo 2.0 (RC1)
+# Manual de uso de Atajo 2.0 (RC2)
 
 ## Lo básico
 
-- **Buscar**: toca «¿A dónde vamos?» y escribe una dirección, un sitio o unas coordenadas. Con número de portal, Atajo consulta también el callejero oficial (CartoCiudad).
+- **Buscar**: toca «¿A dónde vamos?» y escribe lo que quieras, como lo dirías: una dirección, un negocio («Karting GP de León»), una cadena («Mercadona»), una categoría («farmacias en Astorga», «gasolineras de Benavente»), una búsqueda con intención («restaurante italiano barato abierto», «qué visitar en familia») o unas coordenadas. Los resultados aparecen en cuanto llega el primero y se completan mientras responden las demás fuentes (OpenStreetMap, el callejero oficial CartoCiudad, el índice abierto de lugares y las regiones descargadas). Lo que solo coincide en parte va aparte, en «Coinciden solo en parte». Los lugares del índice abierto dicen de dónde salen y su fiabilidad.
+- **Si no aparece**: Atajo amplía la búsqueda sola tras un momento (otras escrituras, más distancia, más fuentes). Si sigue sin aparecer, puedes marcarlo en el mapa o avisar en OpenStreetMap para que salga a todo el mundo.
 - **Ir**: en la ficha de un sitio, «Cómo llegar». Elige coche, moto, bici o a pie, compara las rutas y toca **Iniciar**. **Simular** recorre la ruta sin moverte.
 - **Casa y trabajo**: en la pantalla principal. La primera vez te pide la dirección.
-- **Lugares cerca**: gasolineras, parking, restaurantes, farmacias… en la fila de categorías. **Más** abre todas, por grupos (transporte, comida, compras, salud y emergencias, servicios, alojamiento, turismo).
+- **Lugares cerca**: gasolineras, parking, restaurantes, farmacias… en la fila de categorías. **Más** abre todas, por grupos, con **Qué ver cerca** destacado arriba.
+- **Dónde buscar**: encima de los resultados eliges el ámbito: **Cerca de mí** (amplía la distancia hasta encontrar suficientes), **Todo el municipio** (todas, sin límite de cantidad, ordenadas por cercanía), **Zona visible**, **En mi ruta**, **Alrededor del destino** u **Otro municipio**. La lista dice cuántos sitios hay y en qué zona; **Mostrar más** enseña el resto.
 
 ## Navegando
 
@@ -35,17 +37,18 @@ En la pantalla principal, **Qué ver cerca**: monumentos, museos, miradores y na
 - **Cómo llegar**, **Añadir parada** (si estás navegando) y **Guardar**.
 - **Escuchar**: la guía por voz lee la descripción. Pausa, Seguir, Repetir y Parar. Si estás navegando, las indicaciones tienen prioridad.
 - Cada sitio dice **por qué** se recomienda con datos de las fuentes (protección patrimonial, artículo de Wikipedia, entrada, horario, accesibilidad).
-- **Qué te interesa**: cultura, monumentos, naturaleza, en familia o gastronomía.
+- **Secciones**: imprescindibles, planes gratuitos (solo si se sabe que la entrada es libre), en familia y joyas ocultas; y por interés: cultura, monumentos, naturaleza o gastronomía.
 - **Elegir sitios** con el botón +: luego, en «Crear un itinerario › Mis sitios», súbelos, bájalos, quítalos u «Ordenar por cercanía».
-- **Crear un itinerario automático**: tiempo cada día, días (hasta 3, volviendo al punto de partida), distancia, hora de salida (descarta lo que estaría cerrado), presupuesto en entradas e intereses. Los tiempos son estimaciones.
+- **Crear un itinerario automático**: tiempo cada día, días (hasta 3, volviendo al punto de partida), distancia, hora de salida (descarta lo que estaría cerrado), ritmo (tranquilo, normal o intenso), pausa para comer, presupuesto en entradas e intereses. Los tiempos son estimaciones; si no se sabe el horario de un sitio, el itinerario lo dice para que lo compruebes.
 - **Guardar para usar sin conexión**: guarda los textos de los sitios de la zona (sin fotos).
 
 ## Mapas y rutas sin conexión
 
 En la pantalla principal, **Mapas sin conexión**:
 
-- **Buscar** una comunidad, provincia o municipio de España, o elegir **donde estás**, **el corredor de tu ruta** o **lo que se ve en el mapa**.
-- Si hay una **región** disponible para esa zona, se descarga con rutas y búsqueda sin conexión. Si no, puedes guardar el **mapa por partes**.
+- **Buscar** una comunidad, provincia o municipio de España, o elegir **España entera**, **donde estás**, **el corredor de tu ruta** o **lo que se ve en el mapa**.
+- **Una comunidad o toda España en una sola descarga**: mapa, rutas y búsqueda de todas sus provincias, más la red principal de carreteras para calcular rutas entre regiones. Una sola barra de progreso, una sola pausa y una sola cancelación. Antes de empezar, Atajo comprueba que cabe en el teléfono.
+- Si para esa zona solo hay mapa, puedes guardar el **mapa por partes**. Las regiones de prueba se marcan como tales: no sirven para navegar.
 - Las descargas se pueden **pausar, reanudar y cancelar**, siguen con la pantalla apagada y, si lo eliges, **solo con wifi**. Antes de instalarla, Atajo comprueba que la región llegó entera.
 - Arriba se ve el espacio que ocupan los mapas y el libre del teléfono. Cada región dice de qué fecha son sus datos y si hay una más nueva.
 
@@ -54,7 +57,8 @@ En la pantalla principal, **Mapas sin conexión**:
 **Ajustes → Gráficos del mapa**:
 
 - **Automático** (recomendado): ahorra cuando el teléfono está en modo ahorro, caliente o con poca batería, y baja la calidad si mide tirones.
-- **Alta calidad**, **Equilibrado**, **Rendimiento** y **Ahorro de batería**: cada opción explica qué hace.
+- **Automático** en tablets grandes con poca memoria empieza en **Máxima fluidez**.
+- **Máxima fluidez**, **Equilibrado**, **Alta calidad** y **Ahorro de batería**: cada opción explica qué hace. En ninguno se recortan la posición, la ruta, las carreteras, sus nombres ni las indicaciones.
 
 ## Privacidad y datos
 
@@ -80,6 +84,10 @@ En la pantalla principal, **Mapas sin conexión**:
 - **Ajustes › Diagnóstico de ubicación**: qué da la posición (satélites o wifi), precisión, satélites, permisos y ahorro de batería, con consejos. «Sin conexión» es internet; los satélites funcionan sin datos.
 - **Ajustes › Tu plan**: durante el lanzamiento todo está incluido, sin anuncios ni cobros.
 
+## Pedir por voz
+
+Navegando, toca la barra de abajo y **Pedir por voz**: «busca una gasolinera», «llévame a la Plaza Mayor», «para en una farmacia», «qué ver cerca», «repite», «cancela la ruta». Las búsquedas abren la lista de resultados en tu ruta: nada se añade a la ruta hasta que eliges un sitio. Para terminar la ruta, Atajo pregunta «¿Terminar la ruta?» y solo la termina si contestas «sí». Usa el reconocimiento de voz del teléfono y solo escucha después de tocar el botón.
+
 ## Abrir Atajo desde otras apps
 
-Los enlaces `atajo://navigate?lat=…&lng=…` y similares abren Atajo directamente ([`api-navegacion.md`](api-navegacion.md)). Si ya estás navegando, Atajo pregunta antes de cambiar nada.
+Los enlaces `atajo://navigate?lat=…&lng=…` y similares abren Atajo directamente ([`api-navegacion.md`](api-navegacion.md)). Con `avoid=tolls,highways,ferries` se piden rutas sin peajes, autopistas o barcos. Si el destino de un enlace solo coincide en parte, Atajo abre la búsqueda en lugar de navegar a un sitio equivocado. Si ya estás navegando, Atajo pregunta antes de cambiar nada.
