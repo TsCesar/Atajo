@@ -1,0 +1,173 @@
+# Regiones de España para usar Atajo sin conexión (RC2): una descarga por comunidad, y España entera,
+# con mapa, rutas y búsqueda. Datos reales y actuales de OpenStreetMap (Geofabrik), procesados aquí:
+#   - mapa: teselas vectoriales con Planetiler (esquema OpenMapTiles, el mismo de OpenFreeMap) en un
+#     PMTiles por comunidad, recortado con su contorno y un margen;
+#   - rutas y búsqueda: un paquete por provincia (tools/regiones/build_region.py);
+#   - red principal de España (autopistas, autovías, nacionales y principales) para rutas entre regiones.
+# Lo publica en la Release «regiones» (preliminar) con el catálogo que lee la app. No toca main ni publica
+# ninguna versión de la app. Datos © colaboradores de OpenStreetMap (ODbL), © OpenMapTiles (CC BY 4.0).
+name: Regiones de España
+on:
+  push:
+    branches: [develop/v2.0-rc2]
+    paths: ['tools/regiones/espana.mjs', 'tools/regiones/espana_catalogo.py', '.github/workflows/regiones-espana.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: regiones-espana
+env:
+  UA: 'Atajo-regiones/2.0 (+https://github.com/TsCesar/Atajo)'
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    outputs:
+      matriz: ${{ steps.m.outputs.matriz }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Contornos de comunidades y provincias
+        run: node --experimental-strip-types --no-warnings tools/regiones/espana.mjs out
+      - id: m
+        run: echo "matriz=$(python3 -c 'import json;print(json.dumps([c["id"] for c in json.load(open("out/espana.json"))["comunidades"]]))')" >> "$GITHUB_OUTPUT"
+      - name: Release «regiones»
+        run: gh release view regiones >/dev/null 2>&1 || gh release create regiones --title "Regiones sin conexión" --notes "Paquetes de mapa, rutas y búsqueda sin conexión para Atajo (datos, no es una versión de la app). Datos © colaboradores de OpenStreetMap (ODbL 1.0); mapa © OpenMapTiles (CC BY 4.0)." --prerelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contornos
+          path: out/
+
+  rutas:
+    needs: preparar
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        comunidad: ${{ fromJson(needs.preparar.outputs.matriz) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install osmium shapely && sudo apt-get install -y -qq osmium-tool >/dev/null
+      - uses: actions/download-artifact@v4
+        with:
+          name: contornos
+          path: out
+      - name: Paquetes de rutas y búsqueda por provincia
+        env:
+          COM: ${{ matrix.comunidad }}
+        run: |
+          set -euo pipefail
+          extract=$(python3 -c "import json,os;c=[c for c in json.load(open('out/espana.json'))['comunidades'] if c['id']==os.environ['COM']][0];print(c['extracto'])")
+          curl -fsSL --retry 3 -A "$UA" -o com.osm.pbf "https://download.geofabrik.de/${extract}-latest.osm.pbf"
+          ls -la com.osm.pbf
+          mkdir -p pkg subir manifiestos
+          for prov in $(python3 -c "import json,os;c=[c for c in json.load(open('out/espana.json'))['comunidades'] if c['id']==os.environ['COM']][0];print(' '.join(p['id']+'|'+p['nombre'].replace(' ','_') for p in c['provincias']))"); do
+            pid=${prov%%|*}; pname=${prov#*|}; pname=${pname//_/ }
+            # Margen de unos 3 km: las vías de la frontera quedan en las dos provincias y se pueden unir
+            python3 -c "import json,shapely;from shapely.geometry import shape,mapping;g=shape(json.load(open('out/poligonos/$pid.json'))['features'][0]['geometry']).buffer(0.03);json.dump({'type':'FeatureCollection','features':[{'type':'Feature','properties':{},'geometry':mapping(g)}]},open('$pid.geojson','w'))"
+            osmium extract -s smart -p "$pid.geojson" com.osm.pbf -o "$pid.osm.pbf" --overwrite
+            python3 tools/regiones/build_region.py "$pid.osm.pbf" "pkg/$pid" --id "$pid" --name "$pname" --kind provincia
+            for f in pkg/$pid/*; do cp "$f" "subir/$pid-$(basename "$f")"; done
+            cp "pkg/$pid/region.json" "manifiestos/$pid.json"
+            rm -f "$pid.osm.pbf"
+          done
+          gh release upload regiones subir/* --clobber
+          du -sh subir
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manifiestos-${{ matrix.comunidad }}
+          path: manifiestos/
+
+  mapa:
+    needs: preparar
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install osmium shapely && sudo apt-get install -y -qq osmium-tool >/dev/null
+      - uses: actions/download-artifact@v4
+        with:
+          name: contornos
+          path: out
+      - name: Datos de España y Canarias
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/w && sudo chown "$USER" /mnt/w
+          cd /mnt/w
+          curl -fsSL --retry 3 -A "$UA" -o spain.osm.pbf https://download.geofabrik.de/europe/spain-latest.osm.pbf
+          curl -fsSL --retry 3 -A "$UA" -o canarias.osm.pbf https://download.geofabrik.de/africa/canary-islands-latest.osm.pbf
+          osmium merge spain.osm.pbf canarias.osm.pbf -o es.osm.pbf --overwrite
+          rm spain.osm.pbf canarias.osm.pbf
+          osmium fileinfo -e es.osm.pbf | grep -E "Number of|Timestamp" | head -8
+          df -h /mnt
+      - name: Red principal de España (rutas entre regiones)
+        run: |
+          set -euo pipefail
+          cd /mnt/w
+          osmium tags-filter es.osm.pbf w/highway=motorway,motorway_link,trunk,trunk_link,primary,primary_link r/type=restriction -o red.osm.pbf --overwrite
+          python3 "$GITHUB_WORKSPACE/tools/regiones/build_region.py" red.osm.pbf pkg/espana-red-principal --id espana-red-principal --name "Red principal de España" --kind red
+          mkdir -p subir manifiestos
+          for f in pkg/espana-red-principal/*; do cp "$f" "subir/espana-red-principal-$(basename "$f")"; done
+          cp pkg/espana-red-principal/region.json manifiestos/espana-red-principal.json
+      - name: Mapa con Planetiler
+        run: |
+          set -euo pipefail
+          cd /mnt/w
+          curl -fsSL -o planetiler.jar https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar
+          java -Xmx11g -jar planetiler.jar --osm-path=es.osm.pbf --output=es.pmtiles --download --download-dir=/mnt/w/fuentes --tmpdir=/mnt/w/tmp --nodemap-type=sparsearray --force 2>&1 | tail -40
+          ls -la es.pmtiles
+      - name: Un mapa por comunidad
+        run: |
+          set -euo pipefail
+          cd /mnt/w
+          url=$(gh api repos/protomaps/go-pmtiles/releases/latest --jq '.assets[] | select(.name | test("Linux_x86_64.tar.gz$")) | .browser_download_url')
+          curl -fsSL "$url" | tar xz pmtiles
+          for c in $(python3 -c "import json;print(' '.join(c['id'] for c in json.load(open('$GITHUB_WORKSPACE/out/espana.json'))['comunidades']))"); do
+            python3 -c "import json,shapely;from shapely.geometry import shape,mapping;g=shape(json.load(open('$GITHUB_WORKSPACE/out/poligonos/$c.json'))['features'][0]['geometry']).buffer(0.05);json.dump({'type':'FeatureCollection','features':[{'type':'Feature','properties':{},'geometry':mapping(g)}]},open('$c.geojson','w'))"
+            ./pmtiles extract es.pmtiles "mapa-$c.pmtiles" --region="$c.geojson"
+            python3 "$GITHUB_WORKSPACE/tools/regiones/espana_catalogo.py" manifiesto-mapa "$GITHUB_WORKSPACE/out/espana.json" "$c" "mapa-$c.pmtiles" es.osm.pbf > "manifiestos/mapa-$c.json"
+            mv "mapa-$c.pmtiles" "subir/mapa-$c-map.pmtiles"
+          done
+          du -sh subir/*
+          gh release upload regiones subir/* --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manifiestos-mapa
+          path: /mnt/w/manifiestos/
+
+  catalogo:
+    needs: [rutas, mapa]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: contornos
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: manifiestos-*
+          path: manifiestos
+          merge-multiple: true
+      - name: Catálogo con comunidades y España
+        run: |
+          set -euo pipefail
+          ls manifiestos | wc -l
+          gh release download regiones -p catalogo.json -O viejo.json 2>/dev/null || echo '{"v":1,"regions":[]}' > viejo.json
+          python3 tools/regiones/espana_catalogo.py catalogo out/espana.json manifiestos viejo.json "https://github.com/${{ github.repository }}/releases/download/regiones/" > catalogo.json
+          python3 -c "import json;c=json.load(open('catalogo.json'));print(len(c['regions']),'regiones;',len(c.get('groups',[])),'grupos')"
+          gh release upload regiones catalogo.json --clobber
