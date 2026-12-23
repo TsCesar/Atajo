@@ -268,11 +268,11 @@ export function addWikidata(places: W[], rows: WdRow[]): { completados: number; 
     for (const [p, d] of g.near([r.x, r.y], 250)) if (d < bd && !p.wd && Math.max(sameName(p, { name: r.n } as W), ...(r.alt ?? []).map((x) => sameName(p, { name: x } as W))) >= 0.85) { hit = p; bd = d; }
     if (hit) { put(hit, r); done++; continue; }
     // Edificios y estructuras sin más clase: ni carreteras, ni estadios, ni presas, ni oficinas
-    if (r.k === 'otro' && (GENERIC.test(`${r.n} ${r.d ?? ''}`) || !(r.h || r.img))) continue;
+    if (r.k === 'otro' && (PLAIN.test(`${r.n} ${r.d ?? ''}`) || !(r.h || r.img))) continue;
     const p: W = { id: 'q' + r.q.slice(1), name: r.n, at: [r.x, r.y], cat: r.c, q: 60 + Math.min(30, r.l), state: 'confirmado', date: 0, src: SRC.wikidata, groups: new Set(['wikidata']) };
     put(p, r); places.push(p); added++;
   }
   return { completados: done, nuevos: added };
 }
-const GENERIC = /\b(ruta europea|autopista|autov[ií]a|carretera|highway|motorway|autobahn|autostrada|route|road|stade|stadium|stadion|estadio|estadi|[eé]cluse|barrage|staustufe|presa|embalse|dam|power (station|plant)|central (nuclear|t[eé]rmica|hidro)|hospital|universi|colegio|school|instituto|estaci[oó]n|station|gare|bahnhof|aeropuerto|airport|centro comercial|oficinas|office|empresa|company|t[uú]nel|tunnel|metro)\b/i;
+const PLAIN = /\b(ruta europea|autopista|autov[ií]a|carretera|highway|motorway|autobahn|autostrada|route|road|stade|stadium|stadion|estadio|estadi|[eé]cluse|barrage|staustufe|presa|embalse|dam|power (station|plant)|central (nuclear|t[eé]rmica|hidro)|hospital|universi|colegio|school|instituto|estaci[oó]n|station|gare|bahnhof|aeropuerto|airport|centro comercial|oficinas|office|empresa|company|t[uú]nel|tunnel|metro)\b/i;
 const TOURISTIC = /^(tourism|historic|natural|leisure|waterway|geological|building|man_made|place|landuse|railway|craft):|amenity:(place_of_worship|theatre|library|arts_centre|marketplace|fountain|monastery)/;
