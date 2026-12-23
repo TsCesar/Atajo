@@ -100,7 +100,9 @@ export async function world(ctx, o = {}) {
     const near = pois.filter((p) => p.v === 'museum' && dist([lon, lat], [p.lon, p.lat]) < R).slice(0, 6);
     return json(r, { query: { pages: near.map((p, i) => ({ pageid: 1000 + i, title: p.name, coordinates: [{ lat: p.lat, lon: p.lon }], description: 'museo de Madrid', extract: `${p.name} es un museo. Tiene una colección importante. Abre casi todos los días.`, length: 60000 - i * 5000, ...(i === 0 ? { thumbnail: { source: 'https://upload.wikimedia.org/prueba.jpg' }, pageimage: 'Prueba.jpg' } : {}) })) } });
   });
-  await on('https://commons.wikimedia.org/**', (r) => json(r, { query: { pages: [{ imageinfo: [{ extmetadata: { Artist: { value: '<a href="x">Ana Pérez</a>' }, LicenseShortName: { value: 'CC BY-SA 4.0' } } }] }] } }));
+  // Commons, con el formato de la API: una foto libre y otra «no comercial», que no se puede usar
+  await on('https://commons.wikimedia.org/**', (r, u) => { const ph = (title, lic) => ({ title: `File:${title}`, imageinfo: [{ mime: 'image/jpeg', width: 1600, height: 1067, thumburl: 'https://upload.wikimedia.org/prueba.jpg', url: 'https://upload.wikimedia.org/prueba-grande.jpg', descriptionurl: `https://commons.wikimedia.org/wiki/File:${title}`, extmetadata: { Artist: { value: '<a href="x">Ana Pérez</a>' }, LicenseShortName: { value: lic }, ObjectName: { value: 'Fachada' } } }] }); const t = (u.searchParams.get('titles') ?? '').split('|').filter(Boolean).map((x) => x.replace(/^File:/, '')); return json(r, { query: { pages: t.length ? t.map((x) => ph(x, 'CC BY-SA 4.0')) : [ph('Libre.jpg', 'CC BY-SA 4.0'), ph('Reservada.jpg', 'CC BY-NC 4.0')] } }); });
+  await on('https://www.wikidata.org/**', (r) => json(r, { claims: {}, entities: {} }));
   await on('https://upload.wikimedia.org/**', (r) => r.fulfill({ body: JPG, contentType: 'image/jpeg' }));
 }
 /** Sustituye al puente nativo: mismas funciones y mismo camino para las respuestas HTTP. */

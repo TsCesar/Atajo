@@ -24,6 +24,8 @@ async function test(name, f) {
 const link = (p, u) => p.evaluate((u) => window.__atajo('link', u), u);
 const plan = async (p, to) => { await link(p, `geo:${to[1]},${to[0]}`); await p.waitForSelector('text=Cómo llegar'); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card'); await p.waitForTimeout(700); };
 const log = (p) => p.evaluate(() => window.__log);
+/** Ajustes → una de sus pantallas (y, si se dice, una fila de esa pantalla). */
+const ajustes = async (p, ...rows) => { await p.click('[aria-label=Ajustes]'); for (const r of rows) await p.locator('.page-body .row', { has: p.locator(`.row-title:text-is("${r}")`) }).first().click(); };
 /** Desliza el dedo de verdad (gesto táctil de Chrome) sobre un elemento. */
 /** Arrastre táctil real (eventos de toque de Chrome), por ejemplo para subir una hoja. */
 async function drag(p, x, y0, y1) {
@@ -130,7 +132,7 @@ await test('dos móviles comparten un aviso por el servidor propio', async () =>
   const o = { store: { ajustes: { theme: 'light', server: 'https://avisos.prueba.es/' } }, route: ['https://avisos.prueba.es/**', async (r) => { const q = r.request(), u = new URL(q.url()); const a = await fetch(base + u.pathname + u.search, { method: q.method(), headers: { 'x-atajo-key': q.headers()['x-atajo-key'] ?? '' }, body: q.postData() ?? undefined }); await r.fulfill({ status: a.status, body: Buffer.from(await a.arrayBuffer()), headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' } }); }] };
   const list = async () => (await fetch(base + '/reports?bbox=-4,40,-3,41')).json(), idb = (p) => p.evaluate(() => document.querySelector('.modal')?.innerText ?? '');
   const a = await open(o); await a.evaluate(() => document.querySelectorAll('.quick .pill')[2].click()); await a.click('.fab.report'); await a.click('text=Accidente'); await a.waitForTimeout(500); assert.equal((await list()).length, 1);
-  const p = await open({ ...o, granted: false, at: null, store: { ...o.store, camara: { center: [-3.7038, 40.4168], zoom: 15 } } }); await p.waitForTimeout(4500); await p.mouse.click(196, 415); await p.waitForSelector('.modal', { timeout: 4000 }).catch(async (e) => { await p.screenshot({ path: '/tmp/dos.png' }); console.log(await list()); throw e; }); assert.match(await idb(p), /Accidente/);
+  const p = await open({ ...o, at: [-3.7038, 40.4159] }); await p.waitForTimeout(4500); await p.mouse.click(196, 274); await p.waitForSelector('.modal', { timeout: 4000 }).catch(async (e) => { await p.screenshot({ path: '/tmp/dos.png' }); console.log(await list()); throw e; }); assert.match(await idb(p), /Accidente/);
   await a.click('.fab.report'); await a.click('text=Radar móvil'); await a.waitForTimeout(400); assert.equal((await list()).length, 2); await a.click('text=Deshacer'); await a.waitForTimeout(500); assert.equal((await list()).length, 1, 'deshacer lo retira para todos'); assert.deepEqual(a.errs, []); srv.close(); return p;
 });
 await test('si la versión semanal del mapa ya no existe, busca la nueva', async () => {
@@ -140,7 +142,7 @@ await test('si la versión semanal del mapa ya no existe, busca la nueva', async
 });
 await test('sin conexión: el mapa visto sigue y la búsqueda lo explica', async () => {
   let off = false; const p = await open({ world: { offline: () => off } }); await p.waitForTimeout(1500); off = true; await p.context().setOffline(true);
-  await p.waitForSelector('.offline'); await p.click('.find-box'); await p.fill('input[type=search]', 'farmacia'); await p.waitForSelector('text=Sin conexión. Puedes elegir');
+  await p.waitForSelector('.offline'); await p.click('.find-box'); await p.fill('input[type=search]', 'farmacia'); await p.waitForSelector('text=Sin conexión no aparece nada con ese nombre');
   const tiles = await p.evaluate(() => new Promise((ok) => { const q = indexedDB.open('atajo', 1); q.onsuccess = () => { const g = q.result.transaction('tiles').objectStore('tiles').count(); g.onsuccess = () => ok(g.result); }; })); assert.ok(tiles >= 2, `teselas ${tiles}`); return p;
 });
 await test('botón atrás y enlaces de otras apps', async () => {
@@ -202,30 +204,26 @@ await test('perfiles gráficos: ahorro baja la resolución, quita el 3D y se exp
   const p = await open({ dpr: 3, init: () => { Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 }); Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 }); }, store: { ajustes: { theme: 'light' }, camara: { center: [-3.7038, 40.4168], zoom: 16.4 } } });
   const ratio = () => p.evaluate(() => { const c = document.querySelector('.maplibregl-canvas'); return c.width / c.clientWidth; });
   assert.ok(Math.abs((await ratio()) - 2) < 0.05, `equilibrado usa 2: ${await ratio()}`);
-  await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head'); await p.click('text=Ahorro de batería'); await p.click('[aria-label=Volver]');
+  await ajustes(p, 'Pantalla y rendimiento'); await p.click('.radio >> text=Ahorro de batería'); await p.click('[aria-label=Volver]'); await p.click('[aria-label=Volver]');
   await p.waitForTimeout(800); assert.ok(Math.abs((await ratio()) - 1.5) < 0.05, `ahorro usa 1,5: ${await ratio()}`);
   await p.click('[aria-label="Capas del mapa"]'); await p.waitForSelector('text=Pausado por el perfil Ahorro de batería');
   // En automático, con el ahorro de batería de Android, elige Ahorro y dice por qué
   await p.click('[aria-label=Cerrar]'); await p.evaluate(() => window.__atajo('power', { save: true, level: 60, charging: false, thermal: 0 }));
-  await p.click('[aria-label=Ajustes]'); await p.click('text=Automático >> nth=1'); await p.waitForSelector('text=Ahora: Ahorro de batería. El teléfono está en modo ahorro de batería');
+  await ajustes(p, 'Pantalla y rendimiento'); await p.click('[aria-label="Gráficos del mapa"] >> text=Automático'); await p.waitForSelector('text=Ahora: Ahorro de batería. El teléfono está en modo ahorro de batería');
   await p.evaluate(() => window.__atajo('power', { save: false, level: 60, charging: false, thermal: 0 })); await p.waitForSelector('text=Ahora: Equilibrado');
   return p;
 });
-await test('qué ver cerca: lista, ficha con autor de la foto, guía e itinerario', async () => {
-  const p = await open(); await p.click('.sheet .grab'); await p.waitForTimeout(300); await p.click('text=Qué ver cerca');
-  await p.waitForSelector('.sight-card', { timeout: 20000 }); const n = await p.locator('.sight-card').count(); assert.ok(n >= 2, `${n} sitios`);
-  await p.click('.sight-card >> nth=0'); await p.waitForSelector('text=Foto: Ana Pérez · CC BY-SA 4.0'); await p.waitForSelector('text=Cómo llegar');
-  await p.waitForSelector('text=Fuentes: Wikipedia');
-  await p.click('text=Escuchar'); await p.waitForSelector('text=Pausa'); await p.click('text=Parar'); await p.waitForSelector('text=Escuchar');
-  await p.click('[aria-label=Volver]'); await p.click('text=Crear un itinerario'); await p.waitForSelector('text=Empezar la ruta');
-  // A pie y museos a menos de 2 km: el grafo de prueba es un recorte del centro de Madrid y en coche
-  // tiene calles de sentido único sin salida en el borde (limitación de los datos de prueba, no de la app)
-  await p.click('[aria-label="Qué te interesa"] >> text=Cultura');
-  await p.selectOption('.page-body select', '2'); await p.click('[aria-label="Tiempo cada día"] >> text=4 h'); await p.waitForTimeout(300);
-  const stops = +(/^(\d+) sitios/.exec(await p.textContent('.page-body h3.sec'))?.[1] ?? 0); assert.ok(stops >= 2, `${stops} sitios`);
-  assert.match(await p.textContent('.page-body h3.sec'), /\d+ sitios · unas [\d,]+ h/);
-  await p.click('text=Empezar la ruta'); await p.waitForSelector('.route-card', { timeout: 20000 });
-  const rows = await p.locator('.plan-top .stop').count(); assert.ok(rows >= 2 && rows <= stops + 1, `${rows} filas para ${stops} sitios`); return p;
+await test('qué ver cerca: el mismo botón en el inicio y en el menú; carruseles, ficha con autor de la foto y guía por voz', async () => {
+  const p = await open(); assert.ok((await p.locator('.hero-sights').boundingBox()).width > 330, 'botón ancho dentro de «¿Adónde vamos?»');
+  await p.click('.hero-sights'); await p.waitForSelector('.xcard', { timeout: 20000 });
+  const n = await p.locator('.xcard').count(); assert.ok(n >= 2, `${n} tarjetas`);
+  await p.click('.xcard >> nth=0'); await p.waitForSelector('text=Cómo llegar'); await p.waitForSelector('text=/Foto: .*Ana Pérez/');
+  await p.waitForSelector('text=Por qué visitarlo'); await p.waitForSelector('text=Para la visita');
+  await p.click('.marks >> text=Quiero ir'); await p.waitForSelector('text=Guardado en pendientes');
+  await p.click('.guide >> text=Escuchar'); await p.waitForSelector('text=Pausa'); await p.click('text=Parar'); await p.waitForSelector('.guide >> text=Escuchar');
+  await p.click('[aria-label=Volver]'); await p.click('.xtools >> text=Mis sitios'); await p.waitForSelector('text=Pendientes (1)'); await p.click('[aria-label=Volver]'); await p.click('[aria-label=Volver]');
+  // Desde el menú de categorías se abre la misma pantalla
+  await p.click('.sheet .grab'); await p.waitForTimeout(300); await p.click('.cats >> text=/Más|Todas/'); await p.click('.hero-sights >> nth=-1'); await p.waitForSelector('.xcard'); return p;
 });
 await test('Navigation API: navigate arranca, en ruta pregunta, y lo inválido se rechaza', async () => {
   const p = await open();
@@ -280,17 +278,23 @@ await test('sin conexión: aviso al perderla y se quita al volver', async () => 
   await p.evaluate(() => window.__atajo('net', { online: true, validated: true, type: 'wifi' })); await p.waitForSelector('text=Sin conexión: uso lo descargado', { state: 'detached' });
   return p;
 });
-await test('privacidad: exportar mis datos y borrar favoritos con confirmación', async () => {
-  const fav = { id: 'f1', name: 'Casa de Ana', at: [-3.70, 40.41] };
-  const p = await open({ store: { ajustes: { theme: 'light' }, sitios: { home: null, work: null, favs: [fav], recents: [], parked: null } } });
-  await p.click('[aria-label=Ajustes]'); await p.click('text=Privacidad y datos >> nth=1'); await p.waitForSelector('text=1 favoritos');
+await test('privacidad: copia con todo lo tuyo, se restaura en otro teléfono y se borra con confirmación', async () => {
+  const fav = { id: 'f1', name: 'Casa de Ana', at: [-3.70, 40.41] }, sight = { id: 'osm:w1', name: 'Catedral', at: [-5.566, 42.599], kind: 'religioso', importance: 0.9, sources: ['datos'] };
+  const truck = { id: 'c1', name: 'Tráiler', kind: 'articulado', height: 4, width: 2.55, length: 16.5, weight: 38, mma: 40, axle: 11.5, axles: 5, trailer: true, adr: { on: false, code: '', water: false }, euro: 'euro6', consumption: 31 };
+  const p = await open({ store: { ajustes: { theme: 'light', trafficKey: 'secreta' }, sitios: { home: null, work: null, favs: [fav], recents: [], parked: null }, 'explore-marcas': [{ s: sight, k: 'visitado', t: 1 }], camiones: { list: [truck], active: 'c1' } } });
+  await ajustes(p, 'Privacidad'); await p.waitForSelector('text=1 favorito');
   // En el teléfono se guarda con el selector de archivos de Android (saveFile del puente)
   await p.click('text=Exportar mis datos'); await p.waitForSelector('text=Archivo guardado');
-  const f = (await log(p)).file; assert.equal(f.mime, 'application/json'); assert.match(f.name, /^atajo-\d{4}-\d\d-\d\d\.json$/);
-  const data = JSON.parse(f.text); assert.equal(data.app, 'atajo'); assert.equal(data.saved.favs[0].name, 'Casa de Ana');
+  const f = (await log(p)).file; assert.equal(f.mime, 'application/json'); assert.match(f.name, /^atajo-\d{4}-\d\d-\d\d\.json$/); assert.doesNotMatch(f.text, /secreta/, 'la clave no sale en la copia');
+  const data = JSON.parse(f.text); assert.equal(data.app, 'atajo'); assert.equal(data.saved.favs[0].name, 'Casa de Ana'); assert.equal(data.explore.marks[0].s.name, 'Catedral'); assert.equal(data.trucks[0].name, 'Tráiler');
   const row = p.locator('.row', { hasText: 'Favoritos, casa y trabajo' });
   await row.locator('text=Borrar').click(); await row.locator('text=Confirmar').click(); await p.waitForSelector('text=Favoritos borrados');
-  assert.deepEqual(JSON.parse(await p.evaluate(() => localStorage.getItem('sitios'))).favs, []); return p;
+  assert.deepEqual(JSON.parse(await p.evaluate(() => localStorage.getItem('sitios'))).favs, []);
+  // Otro teléfono: la copia, con un dato malo metido a mano, se restaura sin él
+  const q = await open(); data.saved.favs.push({ id: 'x', name: 'Malo', at: ['a', 'b'] }); data.explore.marks.push({ s: { ...sight, id: 'z', website: 'javascript:alert(1)', name: 'Con enlace malo' }, k: 'pendiente' });
+  await q.evaluate((t) => window.__atajo('opened', t), JSON.stringify(data)); await q.waitForSelector('text=Importado: 1 favorito, 2 sitios, 1 vehículo');
+  const st = await q.evaluate(() => ({ s: JSON.parse(localStorage.getItem('sitios')), m: JSON.parse(localStorage.getItem('explore-marcas')), c: JSON.parse(localStorage.getItem('camiones')) }));
+  assert.equal(st.s.favs.length, 1); assert.equal(st.m.length, 2); assert.ok(st.m.every((m) => !m.s.website), 'un enlace que no es web no entra'); assert.equal(st.c.list[0].height, 4); return q;
 });
 await test('todas las categorías por grupos, con las nuevas', async () => {
   const p = await open(); await p.click('.sheet .grab'); await p.waitForTimeout(300); await p.click('.cats >> text=Más');
@@ -313,13 +317,13 @@ await test('paradas inteligentes: tras horas al volante propone un sitio y lo a�
   await p.waitForSelector('.sign'); return p;
 });
 await test('paradas inteligentes: frecuencia a medida en una lista que cabe en el móvil', async () => {
-  const p = await open(); await p.click('[aria-label=Ajustes]'); await p.waitForSelector('[aria-label="Proponer paradas"]');
+  const p = await open(); await ajustes(p, 'Smart Stops'); await p.waitForSelector('[aria-label="Proponer paradas"]');
   const g = '[role=radiogroup][aria-label="Proponer paradas"]', box = await p.$eval(g, (e) => [e.getBoundingClientRect().right, e.scrollWidth - e.clientWidth]);
   assert.ok(box[0] <= 393 && box[1] <= 0, `la lista se sale de la pantalla: ${box}`);
   await p.click(`${g} >> text=Cada 15 minutos como mucho`); assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('ajustes')).stopsFreq), 15);
   await p.click(`${g} >> text=A medida`); await p.selectOption(`${g} select`, '90'); await p.waitForSelector(`${g} >> text=Cada 90 minutos como mucho`);
   assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('ajustes')).stopsFreq), 90);
-  await p.click(`${g} >> text=Nunca`); await p.waitForTimeout(200); assert.equal(await p.locator('text=Áreas de descanso y de servicio').count(), 0, 'con «Nunca» sobran los tipos de sitio'); return p;
+  await p.click(`${g} >> text=Nunca`); await p.waitForTimeout(200); assert.equal(await p.locator('text=Qué puede proponer').count(), 0, 'con «Nunca» sobran los tipos de sitio'); return p;
 });
 /** Arranca la simulación hacia Alcorcón y adelanta el reloj hasta que haya motivo para parar (1 h 40 min al volante). */
 async function longDrive(p, before) {
@@ -377,12 +381,12 @@ await test('paradas inteligentes: «Ver detalles» enseña lo que se sabe y perm
   for (let i = 0; i < 14 && !(await card.count()); i++) { await p.waitForTimeout(1500); await p.clock.fastForward(21000); }
   await card.locator('text=Ver detalles').click();
   const m = p.locator('.modal.stop-detail'); await m.waitFor();
-  const t = await m.innerText(); assert.match(t, /min de desvío/); assert.match(t, /Llevas 1 h \d+ min al volante/); assert.match(t, /Horario|Abierto|Cerrado/); assert.match(t, /OpenStreetMap/);
+  const t = await m.innerText(); assert.match(t, /min de desvío/); assert.match(t, /Llevas 1 h \d+ min al volante/); assert.match(t, /Horario|Abierto|Cerrado/); assert.doesNotMatch(t, /OpenStreetMap|Overpass|TomTom/, 'la ficha no enseña de qué servidor sale');
   await m.locator('text=Añadir parada').click(); await p.waitForSelector('text=Parada añadida', { timeout: 20000 });
   assert.equal(await p.locator('.prompt.stop').count(), 0); return p;
 });
 await test('diagnóstico de ubicación: proveedor, satélites y la red aparte del GPS', async () => {
-  const p = await open(); await p.click('[aria-label=Ajustes]'); await p.click('text=Diagnóstico de ubicación'); await p.waitForSelector('.diag');
+  const p = await open(); await ajustes(p, 'Acerca de Atajo', 'Ubicación'); await p.waitForSelector('.diag');
   const t0 = await p.evaluate(() => Date.now());
   await p.evaluate((t) => { window.__atajo('loc', { lng: -3.7038, lat: 40.4168, acc: 180, speed: 0, brg: -1, t, src: 'network' }); window.__atajo('gnss', { used: 2, view: 9 }); window.__atajo('net', { online: false, type: 'none' }); }, t0);
   await p.waitForTimeout(400);
@@ -416,7 +420,7 @@ await test('llegada según tus viajes: gráficos por vía y hora, viaje a viaje 
   const cells = { 'car|urbana|mediodia': { f: 1.18, min: 0.7, obs: 3000 }, 'car|autovia|mediodia': { f: 0.95, min: 0.8, obs: 5000 }, 'car|carretera|tarde': { f: 1.05, min: 0.75, obs: 200 } };
   const t0 = new Date('2026-12-20T10:00:00+01:00').getTime(), trip = (i, base, learned, real, personal) => ({ t: t0 + i * 3600e3, mode: 'car', km: 12.5, base, learned, real, personal, longStops: i === 4 ? 1 : 0, longStopS: i === 4 ? 900 : 0 });
   const p = await open({ store: { ajustes: { theme: 'light', etaLearn: true }, 'eta-modelo': { v: 1, cells, trips: 5, err: { base: 0, learned: 0, n: 0 } }, 'eta-viajes': [trip(0, 1200, 1200, 1500, false), trip(1, 1200, 1200, 1400, false), trip(2, 1200, 1200, 1380, false), trip(3, 1200, 1390, 1420, true), trip(4, 1000, 1150, 1180, true)] } });
-  await p.click('[aria-label=Ajustes]'); await p.click('.row >> text=Privacidad y datos'); await p.click('text=Cómo aciertan las llegadas'); await p.waitForSelector('.viz svg');
+  await ajustes(p, 'Smart ETA', 'Cómo aciertan las llegadas'); await p.waitForSelector('.viz svg');
   const t = await p.innerText('.page');
   assert.match(t, /En 2 viajes con previsión personal, el error medio fue del 2 % con tu previsión y del 15 % con la del servidor\. Con tan pocos viajes la comparación no es fiable\./, t.slice(0, 400));
   const vals = await p.locator('.viz .viz-val').allTextContents(); assert.deepEqual(vals.slice(0, 2), ['+18 %', '−5 %'], 'ciudad y autovía');
@@ -426,32 +430,29 @@ await test('llegada según tus viajes: gráficos por vía y hora, viaje a viaje 
   await p.locator('.page .row [aria-label="Borrar este viaje"]').first().click(); await p.waitForSelector('text=Viaje borrado');
   assert.equal((await p.evaluate(() => JSON.parse(localStorage.getItem('eta-viajes')))).length, 4); return p;
 });
-await test('qué ver: motivos, elegir sitios, ordenarlos y guardar la guía para usarla sin conexión', async () => {
+await test('qué ver: elegir sitios, itinerario por días con horas y presupuesto, y guía guardada para usarla sin conexión', async () => {
   let off = false;
-  const p = await open({ world: { offline: () => off } }); await p.click('.sheet .grab'); await p.waitForTimeout(300); await p.click('text=Qué ver cerca');
-  await p.waitForSelector('.sight-card', { timeout: 20000 });
-  assert.ok(await p.locator('.sight-t .why').count() >= 1, 'cada sitio dice por qué (de las fuentes)');
+  const p = await open({ world: { offline: () => off } }); await p.click('.hero-sights'); await p.waitForSelector('.xcard', { timeout: 20000 });
+  await p.click('text=/Ver los \\d+ sitios/'); await p.waitForSelector('.sight-row');
   for (let i = 0; i < 3; i++) await p.locator('.sight-row').nth(i).locator('.pick').click();
   assert.equal((await p.evaluate(() => JSON.parse(localStorage.getItem('explore-seleccion')))).length, 3);
-  await p.click('text=Guardar para usar sin conexión'); await p.waitForSelector('text=Guía guardada para usarla sin conexión');
-  await p.click('text=Crear un itinerario'); await p.waitForSelector('[aria-label="Qué itinerario"] >> text=Mis sitios (3)');
-  const names = () => p.locator('.page-body .row .row-title').allTextContents();
-  const before = await names(); assert.equal(before.length, 3);
-  await p.click('[aria-label^="Bajar"] >> nth=0'); const after = await names();
-  assert.deepEqual(after, [before[1], before[0], before[2]], 'bajar el primero lo cambia con el segundo');
-  await p.click('text=Ordenar por cercanía'); await p.waitForSelector('text=Ordenados para andar menos');
-  await p.click('text=Empezar la ruta'); await p.waitForSelector('.route-card', { timeout: 20000 });
-  // Sin conexión, la guía guardada sustituye a la consulta
+  await p.click('[aria-label=Volver]'); await p.click('text=Descargar esta guía'); await p.waitForSelector('text=/Guía guardada: \\d+ sitios/', { timeout: 20000 });
+  await p.click('.xtools >> text=Itinerario (3)'); await p.waitForSelector('text=Incluir los 3 sitios que has elegido');
+  // A pie y a menos de 4 km: el grafo de prueba es un recorte del centro de Madrid
+  await p.fill('input[placeholder="Sin límite"]', '40'); await p.selectOption('.field:has-text("Cada comida") select', '12');
+  await p.click('.btn.main >> text=Preparar el viaje'); await p.waitForSelector('.tl-visit', { timeout: 40000 });
+  const t = await p.innerText('.page:last-of-type .page-body').catch(() => p.innerText('.page-body')); assert.match(t, /\d{1,2}:\d\d a \d{1,2}:\d\d/, 'cada visita con su hora'); assert.match(t, /min a pie/); assert.match(t, /Comida/);
+  await p.click('text=Llevar sin conexión'); await p.waitForSelector('text=/Guardado: \\d+ sitios/', { timeout: 20000 });
+  // Sin conexión: el viaje y la guía siguen ahí
   off = true; await net(p, false); await p.reload(); await p.waitForSelector('.find-box'); await net(p, false);
-  await p.click('.sheet .grab'); await p.waitForTimeout(300); await p.click('text=Qué ver cerca');
-  await p.waitForSelector('text=/Sin conexión: guía guardada el/'); assert.ok(await p.locator('.sight-card').count() >= 3);
-  await p.click('.sight-card >> nth=0'); await p.waitForSelector('text=Cómo llegar'); return p;
+  await p.click('.hero-sights'); await p.waitForSelector('text=/Sin conexión: guía guardada el/', { timeout: 20000 }); assert.ok(await p.locator('.xcard').count() >= 2);
+  await p.click('.xtools .btn >> nth=0'); await p.click('.row >> text=/Madrid|Mi ubicación|Alrededor/'); await p.waitForSelector('.tl-visit'); return p;
 });
 await test('tu plan: todo incluido y sin precios; un ajuste remoto apaga una función en el arranque siguiente', async () => {
   const p = await open({ store: { ajustes: { theme: 'light' }, funciones: { v: 1, features: { explore: { on: false } } } } });
   await p.click('.sheet .grab'); await p.waitForTimeout(300);
-  assert.equal(await p.locator('text=Qué ver cerca').count(), 0, 'la función apagada no aparece');
-  await p.click('[aria-label=Ajustes]'); await p.click('text=Tu plan'); await p.waitForSelector('text=Durante el lanzamiento, Atajo es gratis y completo');
+  assert.equal(await p.locator('.hero-sights').count(), 0, 'la función apagada no aparece');
+  await ajustes(p, 'Cuenta y plan'); await p.waitForSelector('text=Durante el lanzamiento, Atajo es gratis y completo');
   const t = await p.innerText('.page'); assert.doesNotMatch(t, /€|\/mes|suscrib/i, 'ningún precio ni suscripción');
   assert.match(t, /Qué ver cerca\s+Desactivada temporalmente/); assert.match(t, /No hay compras: esta versión no tiene ningún sistema de cobro/);
   return p;
