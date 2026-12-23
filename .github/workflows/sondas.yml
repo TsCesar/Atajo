@@ -1,0 +1,45 @@
+# Sondas: comprueban desde GitHub los servicios y fuentes de datos reales que usa Atajo (el entorno de
+# desarrollo no llega a ellos) y guardan la respuesta en la rama datos-lugares (sondas/), como evidencia
+# de los informes. Solo ejecuta lo que diga tools/sondas/cola.txt. No publica nada más.
+name: Sondas de servicios y datos
+on:
+  push:
+    branches: [develop/v2.0-rc3]
+    paths: ['tools/sondas/**', '.github/workflows/sondas.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: sondas
+jobs:
+  sondas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q 'duckdb>=1.1,<2'
+      - name: Ejecutar la cola
+        run: |
+          mkdir -p out && cd tools/sondas
+          while read -r s; do
+            [ -n "$s" ] || continue
+            o="$GITHUB_WORKSPACE/out/${s%.*}.txt"
+            case "$s" in *.py) timeout 1500 python3 "$s" > "$o" 2>&1 || echo "SALIDA $?" >> "$o";; *.sh) timeout 1500 bash "$s" > "$o" 2>&1 || echo "SALIDA $?" >> "$o";; esac
+          done < cola.txt
+      - name: Guardar en la rama datos-lugares
+        run: |
+          set -e
+          git config user.name 'atajo-datos'
+          git config user.email 'atajo-datos@users.noreply.github.com'
+          for i in 1 2 3; do
+            git fetch -q --depth 1 origin datos-lugares
+            rm -rf /tmp/datos; git worktree prune
+            git worktree add -q --detach /tmp/datos FETCH_HEAD
+            mkdir -p /tmp/datos/sondas && cp out/*.txt /tmp/datos/sondas/
+            cd /tmp/datos && git add -A && { git diff --cached --quiet || git commit -qm "datos(sondas): $(date -u +%Y%m%d-%H%M) (${GITHUB_SHA::7})"; }
+            git push -q origin HEAD:datos-lugares && exit 0
+            cd "$GITHUB_WORKSPACE"; sleep 5
+          done
+          exit 1
