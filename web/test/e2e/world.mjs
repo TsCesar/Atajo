@@ -29,7 +29,19 @@ export const REGION_DIR = DATA + '/region';
 export const region = fs.existsSync(REGION_DIR + '/region.json') ? JSON.parse(fs.readFileSync(REGION_DIR + '/region.json')) : null;
 export const catalogEntry = region && { id: region.id, name: region.name, kind: region.kind, version: region.version ?? '2026-12-01', bbox: region.bbox, base: `https://regiones.test/${region.id}/`, files: region.files, manifest: region };
 
+/** Servidores a los que la app ha llamado sin que la prueba los imite: ninguna prueba sale a servicios reales. */
+export const unmocked = new Set();
+/** Tráfico de otras autoridades, con el formato real de cada una (muestras de tools/sondas). */
+const TRAFFIC = {
+  'api.euskadi.eus': () => ({ totalItems: 1, totalPages: 1, currentPage: 1, incidences: [] }),
+  'tie.digitraffic.fi': () => ({ type: 'FeatureCollection', features: [] }),
+  'api.tfl.gov.uk': () => [],
+  'verkehr.autobahn.de': (u) => ({ [u.pathname.split('/').pop()]: [] }),
+};
+
 export async function world(ctx, o = {}) {
+  // La primera ruta registrada es la última que se prueba: aquí cae todo lo que nadie imita
+  await ctx.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (r) => { unmocked.add(new URL(r.request().url()).host); return r.abort(); });
   await mockTiles(ctx);
   // Los ficheros de las regiones descargadas los sirve el propio teléfono: funcionan sin conexión.
   // En el Android simulado los sirve MainActivity de verdad (o.localRegions === false)
@@ -73,6 +85,10 @@ export async function world(ctx, o = {}) {
     if (/camaras/.test(u.pathname)) return x(feeds.cameras(along(/^(motorway|trunk)$/, 25).map((e, i) => ({ at: pt(e.c[0], i), road: e.w.ref ?? 'M-40' }))));
     if (/datex2_v37/.test(u.pathname)) return x(incidentsXml(o.extra?.() ?? []));
   });
+  for (const [h, f] of Object.entries(TRAFFIC)) await on(`https://${h}/**`, (r, u) => json(r, o.traffic?.[h]?.(u) ?? f(u)));
+  await on('https://informo.madrid.es/**', (r) => r.fulfill({ body: o.traffic?.madrid?.() ?? '<Incidencias></Incidencias>', contentType: 'application/xml' }));
+  await on('https://tipi.bison-fute.gouv.fr/**', (r) => r.fulfill({ body: o.traffic?.fr?.() ?? '<d2LogicalModel></d2LogicalModel>', contentType: 'application/xml' }));
+  await on('https://opendata.ndw.nu/**', (r) => r.fulfill({ body: zlib.gzipSync(o.traffic?.nl?.() ?? '<messageContainer></messageContainer>'), contentType: 'application/xml' }));
   await on('https://etraffic.dgt.es/**', (r) => r.fulfill({ body: JPG, contentType: 'image/jpeg' }));
   await on(/minetur|serviciosmin/, (r) => json(r, { ListaEESSPrecio: pois.filter((p) => p.v === 'fuel').map((p, i) => ({ IDEESS: String(p.id), 'Rótulo': p.name.toUpperCase(), 'Dirección': (p.street ?? 'CARRETERA DE TOLEDO').toUpperCase() + ', ' + (i + 3), Municipio: 'Madrid', Localidad: 'MADRID', Horario: i % 3 ? 'L-D: 06:00-22:00' : 'L-D: 24H', Latitud: String(p.lat).replace('.', ','), 'Longitud (WGS84)': String(p.lon).replace('.', ','), 'Tipo Venta': 'P', 'Precio Gasolina 95 E5': (1.399 + (i * 37 % 23) / 100).toFixed(3).replace('.', ','), 'Precio Gasoleo A': (1.329 + (i * 31 % 21) / 100).toFixed(3).replace('.', ','), 'Precio Gasolina 98 E5': (1.569 + (i * 17 % 19) / 100).toFixed(3).replace('.', ',') })) }));
   await on('https://api.open-meteo.com/**', (r) => { const t = Math.floor(Date.now() / 36e5) * 3600; return json(r, { current: { temperature_2m: 8.8, weather_code: 2, is_day: 1 }, hourly: { time: Array.from({ length: 24 }, (_, i) => t + i * 3600), temperature_2m: Array(24).fill(9.4), weather_code: Array(24).fill(61), is_day: Array(24).fill(1) } }); });

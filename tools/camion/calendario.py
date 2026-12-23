@@ -202,7 +202,7 @@ def leer(x, y, camb=None):
                     a, b, sen = pk(m[1]), pk(m[2]), fold(r[3])
                     if (a < b) == sen.startswith('decrec'): a, b = b, a
                     p = re.sub(r'\(.*', '', r[0]).strip(' .').title(); ds, tx = cuando(r[4], y) if '(' in r[4] else ('laborables', 'Días laborables')
-                    out.append({'r': r[1].strip(' .'), 'a': [a, p], 'b': [b, p], 'h': horas(r[4]), 's': 'Ambos sentidos' if 'ambos' in sen else r[3].strip(' .').capitalize(), 'w': 'especial', 'd': ds, 'm': tx, 'p': p})
+                    out.append({'r': r[1].strip(' .'), 'a': [a, ''], 'b': [b, ''], 'h': horas(r[4]), 's': 'Ambos sentidos' if 'ambos' in sen else r[3].strip(' .').capitalize(), 'w': 'especial', 'd': ds, 'm': tx, 'p': p})
             elif anexo == 'V' and re.match(r'Fechas Horas', h):
                 who = 'adr' if 'peligrosas' in sub else 'especial'
                 for r in v[1:]:
@@ -262,6 +262,12 @@ def navarra(x, y):
 def metros(a, b): return math.hypot((a[0] - b[0]) * 111320 * math.cos(math.radians((a[1] + b[1]) / 2)), (a[1] - b[1]) * 110574)
 
 
+ROMANOS = {'N-I': 'N-1', 'N-II': 'N-2', 'N-III': 'N-3', 'N-IV': 'N-4', 'N-V': 'N-5', 'N-VI': 'N-6'}
+def ref(r):
+    """«N-I» y «N-1» son la misma carretera; «N-121A» y «N-121-A», también."""
+    r = re.sub(r'\s+', '', r).upper(); r = ROMANOS.get(r, r); return re.sub(r'(?<=\d)(?=[A-Z]$)', '-', r)
+
+
 def carreteras(pbf, refs):
     """Grafo de cada carretera por su número, a partir de los tramos de OpenStreetMap."""
     p = subprocess.Popen(['osmium', 'export', pbf, '-f', 'geojsonseq', '-x', 'print_record_separator=false', '--geometry-types=linestring'], stdout=subprocess.PIPE, text=True)
@@ -269,7 +275,7 @@ def carreteras(pbf, refs):
     for l in p.stdout:
         if '"ref"' not in l: continue
         f = json.loads(l); t = f['properties']; c = [(round(x, 6), round(y, 6)) for x, y in f['geometry']['coordinates']]
-        for r in {re.sub(r'\s+', '', x).upper() for x in t.get('ref', '').split(';')}:
+        for r in {ref(x) for x in t.get('ref', '').split(';') if x.strip()}:
             if r not in g: continue
             one = t.get('oneway') in ('yes', '1', 'true') or t.get('highway', '').startswith('motorway') or t.get('junction') == 'roundabout'
             for a, b in zip(c, c[1:]):
@@ -285,7 +291,7 @@ def camino(g, a, b, cerca=9000):
     ns = list(g); sa = sorted(((metros(n, a), n) for n in ns))[:60]; sb = {n: d for d, n in sorted(((metros(n, b), n) for n in ns))[:60]}
     if sa[0][0] > cerca or min(sb.values()) > cerca: return None
     grid = collections.defaultdict(list)
-    for n in ns: grid[(int(n[0] * 200), int(n[1] * 200))].append(n)
+    for n in ns: grid[(int(n[0] * 90), int(n[1] * 90))].append(n)
     dist, prev, q = {}, {}, []
     for d, n in sa: dist[n] = d * 3; heapq.heappush(q, (d * 3, n))
     best = None
@@ -295,9 +301,9 @@ def camino(g, a, b, cerca=9000):
         if best and d >= best[0]: break
         if n in sb and (best is None or d + sb[n] * 3 < best[0]): best = (d + sb[n] * 3, n)
         nb = list(g[n])
-        if len(nb) <= 0:  # final de tramo: se busca la continuación cercana
-            cx, cy = int(n[0] * 200), int(n[1] * 200)
-            nb += [(m, metros(n, m) * 2.5) for i in range(-1, 2) for j in range(-1, 2) for m in grid[(cx + i, cy + j)] if m != n and metros(n, m) < 450]
+        if len({m for m, _ in nb}) <= 1:  # final de tramo (glorieta o travesía con otro número): se busca la continuación cercana
+            cx, cy = int(n[0] * 90), int(n[1] * 90); lejos = [(metros(n, m), m) for i in range(-1, 2) for j in range(-1, 2) for m in grid[(cx + i, cy + j)] if m != n]
+            nb += [(m, w * 2.5) for w, m in sorted(x for x in lejos if x[0] < 1300)[:40]]
         for m, w in nb:
             if d + w < dist.get(m, 1e18): dist[m] = d + w; prev[m] = n; heapq.heappush(q, (d + w, m))
     if not best: return None
@@ -319,26 +325,31 @@ def hitos(fichero, g):
     por = collections.defaultdict(list)
     for r in grid:
         for k in grid[r]: por[k].append(r)
-    n = 0
+    n, eq = 0, []
     if fichero:
         for l in open(fichero, encoding='utf8'):
             f = json.loads(l); t = f['properties']; p = tuple(f['geometry']['coordinates'][:2]); d = t.get('distance') or t.get('pk') or t.get('milestone') or t.get('name') or ''
             m = re.match(r'(?:km|p\.?k\.?)?\s*(\d{1,4})(?:[.,+](\d{1,3}))?(?:\s*km)?$', d.strip(), re.I)
             if not m: continue
-            km = int(m[1]) + (int(m[2]) / 10 ** len(m[2]) if m[2] else 0); ref = re.sub(r'\s+', '', (t.get('ref') or t.get('road_ref') or t.get('highway:ref') or '')).upper()
+            km = int(m[1]) + (int(m[2]) / 10 ** len(m[2]) if m[2] else 0); rf = t.get('ref') or t.get('road_ref') or t.get('highway:ref') or ''; rf = ref(rf.split(';')[0]) if rf else ''
             k = (int(p[0] * 500), int(p[1] * 500))
-            for r in [ref] if ref in g else {r for i in range(-1, 2) for j in range(-1, 2) for r in por.get((k[0] + i, k[1] + j), ())} if not ref else ():
-                q = cerca(r, p, 260 if ref else 50)
+            for r in [rf] if rf in g else {r for i in range(-1, 2) for j in range(-1, 2) for r in por.get((k[0] + i, k[1] + j), ())} if not rf else ():
+                q = cerca(r, p, 260 if rf else 50)
                 if q: out[r].append((km, q)); n += 1
     for u in () if CRUDO else ('https://nap.dgt.es/datex2/v3/dgt/DevicePublication/camaras_datex2_v37.xml', 'https://nap.dgt.es/datex2/dgt/PredefinedLocationsPublication/radares/content.xml'):
         try: x = get(u)
         except Exception as e: print('  sin', u, e, file=sys.stderr); continue  # noqa: BLE001
         v = lambda b, t: (re.search(rf'<(?:\w+:)?{t}(?:\s[^>]*)?>([^<]*)<', b) or [0, ''])[1].strip()  # noqa: E731
         for b in re.findall(r'<(?:\w+:)?(?:device|predefinedLocation)\s.*?</(?:\w+:)?(?:device|predefinedLocation)>', x, re.S):
-            r = re.sub(r'\s+', '', v(b, 'roadName') or v(b, 'roadNumber')).upper(); km = v(b, 'kilometerPoint') or (float(v(b, 'referencePointDistance') or 0) / 1000)
+            r = ref(v(b, 'roadName') or v(b, 'roadNumber') or '?'); km = v(b, 'kilometerPoint') or (float(v(b, 'referencePointDistance') or 0) / 1000)
             if r in g and v(b, 'latitude') and km:
                 q = cerca(r, (float(v(b, 'longitude')), float(v(b, 'latitude'))), 150)
-                if q: out[r].append((float(km), q)); n += 1
+                if q: out[r].append((float(km), q)); eq.append([r, float(km), *q]); n += 1
+    if CRUDO and os.path.exists(f'{CRUDO}/equipos.json'):
+        for r, km, a, b in json.load(open(f'{CRUDO}/equipos.json')):
+            q = cerca(r, (a, b), 150) if r in g else None
+            if q: out[r].append((km, q)); n += 1
+    if eq: json.dump(eq, open('equipos.json', 'w'))
     # Fuera los que contradicen a la mayoría: su distancia a los vecinos no puede superar los kilómetros que los separan
     for r, l in out.items():
         l.sort(); bien = []
@@ -365,6 +376,34 @@ def en_pk(g, h, km):
     for u, v in zip(c, c[1:]): L.append(L[-1] + metros(u, v))
     if not (b[0] - a[0]) * 0.6 - 1 <= L[-1] / 1000 <= (b[0] - a[0]) * 1.5 + 1: return best[1] if abs(best[0] - km) <= 3 else None
     t = L[-1] * (km - a[0]) / (b[0] - a[0]); i = min(range(len(L)), key=lambda i: abs(L[i] - t)); return c[i]
+
+
+def trazado(g, h, a, b, p, q, cerca):
+    """De `p` a `q` pasando por los puntos kilométricos intermedios que se conocen: así una ronda no se cierra por el lado corto."""
+    pts = [p]
+    if a is not None and b is not None and h and abs(b - a) > 12:
+        n = int(abs(b - a) // 9)
+        for i in range(1, n):
+            x = en_pk(g, h, a + (b - a) * i / n)
+            if x and metros(x, pts[-1]) > 1500 and metros(x, q) > 1500: pts.append(x)
+    pts.append(q); out = []
+    for u, v in zip(pts, pts[1:]):
+        c = camino(g, u, v, cerca)
+        if not c: return camino(g, p, q, cerca) if len(pts) > 2 else None
+        out += c if not out else c[1:] if c[0] == out[-1] else c
+    return out
+
+
+def entera(g, km):
+    """Carretera corta citada de su kilómetro 0 al final: se toma entera si su longitud coincide."""
+    fin = [n for n in g if len({m for m, _ in g[n]}) <= 1]
+    if not 2 <= len(fin) <= 14: return None
+    for i, u in enumerate(fin):
+        for v in fin[i + 1:]:
+            if metros(u, v) / 1000 > km * 1.1 + 0.3: continue
+            c = camino(g, u, v, 50)
+            if c and abs(sum(metros(x, y) for x, y in zip(c, c[1:])) / 1000 - km) <= km * 0.12 + 0.25: return c
+    return None
 
 
 def simplifica(c, tol=8):
@@ -403,7 +442,7 @@ def main():
         print(f'{o}: {len(l)} filas'); tr += l; ids.append(o)
     J = [json.loads(l) for l in open(ciudades, encoding='utf8')] if ciudades.endswith('l') else json.load(open(ciudades)); town = collections.defaultdict(list)
     for t in lugares(J): town[fold(t[0])].append(t)
-    norm = lambda r: [re.sub(r'\s+', '', x).upper() for x in re.sub(r'\(.*', '', r).split('/')]  # noqa: E731
+    norm = lambda r: [ref(x) for x in re.sub(r'\(.*', '', r).split('/')]  # noqa: E731
     refs = {x for t in tr if t['r'] != '*' for x in norm(t['r'])}
     g = carreteras(pbf, refs)
     # «A-6/AP-6»: la carretera cambia de nombre dentro del tramo
@@ -434,16 +473,18 @@ def main():
             memo[key] = None; km = abs((t['a'][0] or 0) - (t['b'][0] or 0)); G = g[r]
             P = [en_pk(G, hh.get(r), t[k][0]) if t[k][0] is not None else None for k in 'ab']; T = [sitio(t[k][1], G) if t[k][1] else None for k in 'ab']; T = [x and (x[1], x[2]) for x in T]
             for modo, (A, B) in (('hitos', P), ('hito y población', (P[0] or T[0], P[1] or T[1])), ('poblaciones', T)):
-                if not G or not A or not B or metros(A, B) < 300: continue
+                if not G or not A or not B or (metros(A, B) < 300 and (modo != 'hitos' or km < 20)): continue
                 l = []
                 for p, q in ((A, B), (B, A)) if t['s'].lower().startswith('ambos') else ((A, B),):
-                    c = camino(G, p, q, 2500 if modo == 'hitos' else 9000)
+                    ida = p == A; c = trazado(G, hh.get(r), t['a' if ida else 'b'][0], t['b' if ida else 'a'][0], p, q, 2500 if modo == 'hitos' else 9000)
                     if not c: l = None; break
                     L = sum(metros(u, v) for u, v in zip(c, c[1:])) / 1000; f = 1 if modo == 'hitos' else 2
                     if not (km * (1 - 0.15 * f) - 2 * f <= L <= km * (1 + 0.15 * f) + 3 * f): print(f'  no cuadra {t["r"]} {t["a"]} {t["b"]} por {modo}: {L:.0f} km', file=sys.stderr); l = None; break
                     l.append(polilinea(simplifica(c)))
                 if l: memo[key] = l; como[modo] += 1; break
-            else: print(f'  sin situar {t["r"]} {t["a"]} ({"PK" if P[0] else ""} {"pob" if T[0] else ""}) {t["b"]} ({"PK" if P[1] else ""} {"pob" if T[1] else ""})', file=sys.stderr)
+            c = entera(G, km) if not memo[key] and G and t['s'].lower().startswith('ambos') and min(t['a'][0] or 0, t['b'][0] or 0) == 0 and km < 45 else None
+            if c: memo[key] = [polilinea(simplifica(c)), polilinea(simplifica(c[::-1]))]; como['carretera entera'] += 1
+            if not memo[key]: print(f'  sin situar {t["r"]} {t["a"]} ({"PK" if P[0] else ""} {"pob" if T[0] else ""}) {t["b"]} ({"PK" if P[1] else ""} {"pob" if T[1] else ""})', file=sys.stderr)
         if memo[key]: t['g'] = memo[key]; ok += 1
     n = sum(t['r'] != '*' for t in tr); u = sum(v is not None for v in memo.values())
     print(f'situadas {ok} de {n} filas; tramos distintos: {u} de {len(memo)} ({dict(como)})')

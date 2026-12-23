@@ -42,4 +42,5 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           cp registro.txt camion-calendario-registro.txt
-          gh release upload mapas camion-calendario-es-*.json camion-calendario-registro.txt --clobber
+          [ -f equipos.json ] && mv equipos.json camion-equipos-es.json
+          gh release upload mapas camion-calendario-es-*.json camion-calendario-registro.txt $(ls camion-equipos-es.json 2>/dev/null) --clobber
