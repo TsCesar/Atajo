@@ -1,0 +1,12 @@
+redirige a: https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/99f80d6b-7cce-4bb2-a86c-5b01f58bc032
+sp=r
+se=2026-12-23T12%3A56%3A16Z
+rango 0-16383: 206 16384 bytes 0.142436 s
+rango 50000000-50040000: 206 40001 bytes 0.342323 s
+rango 60000000-60040000: 206 40001 bytes 0.254566 s
+con redirección: 206 0.070437 s
+etag: "0x8DF60DB4BBF1754"
+accept-ranges: bytes
+x-served-by: cache-iad-kcgs7200144-IAD, cache-bfi-krnt7300025-BFI
+x-cache: MISS, HIT
+x-cache-hits: 0, 1

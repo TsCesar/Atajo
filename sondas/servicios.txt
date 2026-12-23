@@ -1,0 +1,27 @@
+
+### Valhalla camión valhalla1.openstreetmap.de: 200 1.24 s 106924 bytes application/json;charset=utf-8
+{"routes":[{"weight_name":"truck","weight":5079.596,"duration":4912.936,"distance":128946.211,"legs":[{"via_waypoints":[],"admins":[{"iso_3166_1_alpha3":"ESP","iso_3166_1":"ES"},{"iso_3166_1_alpha3":"ESP","iso_3166_1":"ES"}],"weight":5079.596,"duration":4912.936,"steps":[{"intersections":[{"bearings
+   ruta: {'distance': 128946.211, 'duration': 4912.936} avisos None
+
+### Valhalla camión valhalla.openstreetmap.de: 200 1.23 s 786 bytes text/html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="Valhalla FOSSGIS Server Demo App - Route plannin
+Traceback (most recent call last):
+  File "/home/runner/work/Atajo/Atajo/tools/sondas/servicios.py", line 19, in <module>
+    j = json.loads(b); print('   ruta:', {k: j['routes'][0].get(k) for k in ('distance', 'duration')} if 'routes' in j else j.get('trip', {}).get('summary'), 'avisos', j.get('warnings'))
+        ^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+SALIDA 1
