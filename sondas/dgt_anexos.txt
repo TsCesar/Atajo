@@ -1,0 +1,1168 @@
+44544 ANEXO I
+44581 Restricciones a pruebas deportivas, marchas ciclistas y otros eventos en carretera
+44813 Comunidad Autónoma de Andalucía
+44879 Provincia de Almería
+45502 Provincia de Cádiz
+46455 Provincia de Córdoba
+46893 Provincia de Granada
+47822 Provincia de Huelva
+48740 Provincia de Jaén
+49564 Provincia de Málaga
+50532 Provincia de Sevilla
+51199 Comunidad Autónoma de Aragón
+51262 Provincia de Huesca
+51695 Provincia de Teruel
+52510 Provincia de Zaragoza
+52948 Comunidad Autónoma del Principado de Asturias
+54052 Comunidad Autónoma de las Illes Balears
+55304 Comunidad Autónoma de Canarias
+55369 Provincia de Las Palmas
+55931 Provincia de Santa Cruz de Tenerife
+57523 Comunidad Autónoma de Cantabria
+58548 Comunidad Autónoma de Castilla-La Mancha
+58623 Provincia de Albacete
+59193 Provincia de Ciudad Real
+59764 Provincia de Cuenca
+60330 Provincia de Guadalajara
+61257 Provincia de Toledo
+61793 Comunidad de Castilla y León
+61856 Provincia de Ávila
+62804 Provincia de Burgos
+63103 Provincia de León
+63400 Provincia de Palencia
+63701 Provincia de Salamanca
+65025 Provincia de Segovia
+66143 Provincia de Soria
+66777 Provincia de Valladolid
+67168 Provincia de Zamora
+67874 Comunidad Autónoma de Extremadura
+67942 Provincia de Badajoz
+68506 Provincia de Cáceres
+69062 Comunidad Autónoma de Galicia
+69126 Provincia de A Coruña
+69616 Provincia de Lugo
+69831 Provincia de Ourense
+70049 Provincia de Pontevedra
+70270 Comunidad de Madrid
+71905 Comunidad Autónoma de la Región de Murcia
+73738 Comunidad Autónoma de La Rioja
+74646 Comunidad Valenciana
+74701 Provincia de Alicante
+75561 Provincia de Castellón
+77103 Provincia de Valencia
+82087 ANEXO II
+82125 Restricciones a la circulación de: vehículos de más de 7.500 Kg de MMA, vehículos que precisen autorización complementaria y vehículos especiales (apartados b.1.1 y b.3.1 de esta resolución)
+82345 a) Restricciones en periodos genéricos
+82503 Todos los viernes comprendidos entre enero y marzo, y entre el 4 y 18 de diciembre
+84730 Todos los sábados de los meses de junio, julio y agosto
+86990 Todos los sábados, domingos y festivos (*) de los meses de julio y agosto
+91124 Todos los domingos comprendidos entre enero y marzo, y entre el 6 y 27 de diciembre
+93085 Todos los domingos del mes de junio
+95737 Todos los domingos y festivos (*) de los meses de julio y agosto
+98734 Todos los domingos y festivos (*) comprendidos entre el 28 de junio y el 6 de septiembre
+107001 b) Restricciones por fechas
+107148 Miércoles 18 de marzo (San José)
+108552 Viernes 27 y domingo 29 de marzo (Semana Santa)
+110014 Miércoles 1 de abril (Semana Santa)
+120577 Jueves 2 de abril (Semana Santa)
+130849 Viernes 3 de abril (Semana Santa)
+132766 Domingo 5 de abril (Semana Santa)
+146879 Lunes 6 de abril (Semana Santa)
+156952 Viernes 24 de abril (Romería Virgen de la Cabeza)
+158855 Sábado 25, domingo 26 de abril (Romería Virgen de la Cabeza/Campeonato motociclismo Jerez)
+161210 Lunes 27 de abril (Romería Virgen de la Cabeza)
+163115 Jueves 30 de abril (festividad 1.º de Mayo)
+171243 Viernes 1 de mayo (festividad 1.º de Mayo)
+178521 Domingo 3 de mayo (festividad 1.º de Mayo)
+190790 Domingo 17 de mayo (festividad zona Centro)
+194336 Del miércoles 20 al martes 26 de mayo (Romería El Rocío –zona Andalucía Suroeste–)
+195812 Jueves 4 de junio (festividad Corpus-zona Andalucía)
+198072 Sábado 20 de junio (Pruebas Ciclodeportivas Quebrantahuesos-Treparriscos)
+201164 Viernes 26 de junio (festividad País Vasco)
+202582 Sábado 27 de junio (festividad País Vasco)
+204000 Viernes 24 de julio (festividad de Santiago)
+207887 Sábado 25 de julio (festividad de Santiago/Festival Monegros Desert)
+211764 Domingo 26 de julio (Festival Monegros Desert)
+213181 Jueves 30 de julio (1.º de agosto)
+214590 Viernes 31 de julio (1.º de agosto)
+223081 Sábado 1 de agosto (1.º de agosto)
+229527 Domingo 2 de agosto (1.º de agosto)
+232187 Sábado 8 de agosto (descenso del Sella-zona Asturias)
+234053 Viernes 14 de agosto (festividad 15 de Agosto)
+242178 Sábado 15 de agosto (festividad 15 de Agosto)
+247810 Domingo 16 de agosto (festividad 15 de Agosto)
+260521 Domingo 23 de agosto (Retorno del verano)
+263187 Viernes 28 de agosto (Retorno del verano)
+265436 Sábado 29 de agosto (Gran Premio Aragón MotoGP)
+270272 Domingo 30 de agosto (Retorno del verano/Gran Premio Aragón MotoGP)
+277647 Lunes 31 de agosto (Retorno del verano)
+279058 Jueves 8 de octubre (festividad de El Pilar)
+280475 Viernes 9 de octubre (festividad de El Pilar)
+289075 Sábado 10 de octubre (festividad de El Pilar)
+296359 Lunes 12 de octubre (festividad de El Pilar)
+308698 Viernes 30 de octubre (festividad 1.º noviembre)
+316386 Sábado 31 de octubre (festividad 1.º noviembre)
+323671 Domingo 1 de noviembre (festividad 1.º noviembre)
+325092 Lunes 2 de noviembre (festividad 1.º noviembre)
+335735 Viernes 20 de noviembre (Gran Premio Motociclismo Comunitat Valenciana)
+338792 Sábado 21 de noviembre (Gran Premio Motociclismo Comunitat Valenciana)
+343052 Domingo 22 de noviembre (Gran Premio Motociclismo Comunitat Valenciana)
+346912 Viernes 4 de diciembre (festividad Constitución e Inmaculada)
+355058 Sábado 5 de diciembre (festividad Constitución e Inmaculada)
+362355 Domingo 6 de diciembre (festividad Constitución e Inmaculada)
+363788 Martes 8 de diciembre (festividad Constitución e Inmaculada)
+377796 Jueves 24 y 31 de diciembre
+379616 ANEXO III
+379655 Mercancías peligrosas: Materias exentas
+384337 ANEXO IV
+384375 Red de itinerarios para mercancías peligrosas (RIMP)
+437501 ANEXO V
+437534 1.º Restricciones comunes
+438041 Fines de semana
+438260 Días festivos
+438308 Días festivos de ámbito nacional
+438544 Días festivos de ámbito autonómico
+439492 2.º Restricciones específicas
+454670 3.º Prohibición de adelantamiento a determinados vehículos
+455042 Lunes 6 de abril
+456450 Todos los viernes de los meses de julio y agosto
+457893 Todos los sábados de los meses de junio, julio y agosto
+460392 Todos los domingos y festivos (*) de los meses de junio, julio y agosto
+462890 Domingos: 5, 12, 19, 26 de julio y 9, 30 de agosto
+464312 Viernes 14 y domingo 16 de agosto, viernes 30 de octubre, domingo 1 de noviembre y martes 8 de diciembre
+465788 Sábado 31 de octubre
+467094 4.º Tramos susceptibles de instalación de carril en sentido contrario al habitual
+467498 Carreteras y tramos susceptibles de instalación de carril en sentido contrario al habitual
+472637 ANEXO VI
+472675 Interrupción de obras en carretera con motivo de las circunstancias o características especiales del tráfico durante el año 2026 (apartado F de esta resolución)
+478420 ANEXO VII
+478459 Restricciones temporales a la circulación para la mejora de la seguridad vial y en tramos con elevada siniestralidad (apartado D.2.1 de la resolución)
+478724 Todos los DÍAS del año (de 00:00 a 24:00 horas)
+481619 ANEXO VIII
+481659 Carreteras con medidas excepcionales de circulación por elevada concentración de vehículos en determinados lugares de especial protección, acontecimientos deportivos y otros eventos (apartado D.1.2 de
+tablas 75
+
+##### tabla 0 · 6 filas · en 82418 · antes: nce horas, hasta el martes 8 de diciembre, a las veinticuatro horas. Quedan exceptuadas de las restricciones anteriores, las carreteras de las Ciudades Autónomas de Ceuta y Melilla. ANEXO II Restricciones a la circulación de: vehículos de más de 7.500 Kg de MMA, vehículos que precisen autorización complementaria y vehículos especiales (apartados b.1.1 y b.3.1 de esta resolución) a) Restricciones en periodos genéricos
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   N-230{class="cuerpo_tabla_centro" rowspan="3"} | 64,1 | Benabarre. | 116,1 | Santoréns. | 17,00-24,00{class="cuerpo_tabla_centro" rowspan="3"} | Frontera Francia.{class="cuerpo_tabla_izq" rowspan="3"}
+   119,5 | Buira. | 120,9 | Bonansa.
+   133,6 | Ginaste. | 149,2 | Aneto.
+   (Excepto los desplazamientos con destino: la residencia habitual del conductor, lugar domiciliación del vehículo o base empresa).{colspan="7"}
+
+##### tabla 1 · 5 filas · en 84645 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-49 | 0 | Camas. | 23 | Huévar del Aljarafe. | 10,00-14,00 | Ayamonte
+   AP-4 | 13,5 | Dos Hermanas. | 78 | Jerez de la Frontera. | 10,00-13,00 | Cádiz
+   N-4 | 573 | Los Palacios y Villafranca. | 627 | Jerez de la Frontera. | 10,00-13,00 | Cádiz
+
+##### tabla 2 · 10 filas · en 86905 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-483 | 0 | Bollullos Par Cd.–enlace A-49. | 41,33 | Matalascañas. | 11,00-22,00 | Ambos sentidos.
+   A-497 | 0 | Huelva. | 17,05 | Punta Umbría. | 11,00-22,00 | Ambos sentidos.
+   A-5056 | 0 | Lepe. | 4,8 | La Antilla. | 11,00-22,00 | Ambos sentidos.
+   A-5076 | 0 | Lepe (N-431). | 5,4 | La Antilla (A-5056). | 11,00-22,00 | Ambos sentidos.
+   A-370 | 0 | Los Gallardos. | 12,16 | Garrucha. | 11,00-22,00 | Ambos sentidos.
+   A-8 | 139,2 | Castro-Urdiales. | 169 | Laredo. | 11,00-14,00 | Santander.
+   A-8 | 169 | Laredo. | 139,2 | Castro-Urdiales. | 16,00-22,00 | Bilbao.
+   (*) Festivos de ámbito Nacional o de Comunidad Autónoma afectada por la restricción.{colspan="7"}
+
+##### tabla 3 · 5 filas · en 91039 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   N-230{class="cuerpo_tabla_centro" rowspan="3"} | 149,2 | Aneto. | 133,6 | Ginaste. | 13,00-20,00{class="cuerpo_tabla_centro" rowspan="3"} | Benabarre.{class="cuerpo_tabla_izq" rowspan="3"}
+   120,9 | Bonansa. | 119,5 | Buira.
+   116,1 | Santoréns. | 64,1 | Benabarre.
+
+##### tabla 4 · 6 filas · en 93000 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-49 | 76,9 | San Juan del Puerto. | 0 | Camas. | 15,00-24,00 | Sevilla.
+   AP-4 | 78 | Jerez de la Frontera. | 13,5 | Dos Hermanas. | 16,00-20,00 | Sevilla.
+   N-4 | 627 | Jerez de la Frontera. | 573 | Los Palacios y Villafranca. | 16,00-20,00 | Sevilla.
+   A-45 | 142 | Málaga. | 115 | Alto Las Pedrizas. | 17,00-24,00 | Córdoba.
+
+##### tabla 5 · 8 filas · en 95652 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   AP-4 | 78 | Jerez de la Frontera. | 13,5 | Dos Hermanas. | 16,00-20,00 | Sevilla.
+   N-4 | 627 | Jerez de la Frontera. | 573 | Los Palacios y Villafranca. | 16,00-20,00 | Sevilla.
+   N-230{class="cuerpo_tabla_centro" rowspan="3"} | 149,2 | Aneto. | 133,6 | Ginaste. | 17,00-22,00{class="cuerpo_tabla_centro" rowspan="3"} | Benabarre.{class="cuerpo_tabla_izq" rowspan="3"}
+   120,9 | Bonansa. | 119,5 | Buira.
+   116,1 | Santoréns. | 64,1 | Benabarre.
+   (*) Festivos de ámbito Nacional o de Comunidad Autónoma afectada por la restricción.{colspan="7"}
+
+##### tabla 6 · 20 filas · en 98649 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-1 | 118,3 | Boceguillas. | 11,8 | Madrid (enlace M-40). | 21,00-23,00 | Entrada Madrid.
+   A-2 | 107 | Mirabueno. | 10,8 | Madrid (enlace M-40). | 21,00-23,00 | Entrada Madrid.
+   A-3 | 177 | Atalaya del Cañavate. | 6,9 | Madrid (enlace M-40). | 21,00-23,00 | Entrada Madrid.
+   A-5 | 75 | Maqueda. | 11,8 | Madrid (enlace M-40). | 21,00-24,00 | Entrada Madrid.
+   A-6 | 123 | Arévalo. | 110 | Adanero. | 21,00-23,00 | Entrada Madrid.
+   AP-6 | 110 | Adanero. | 60,5 | San Rafael. | 21,00-23,00 | Entrada Madrid.
+   A-6 | 22,3 | Las Rozas (enlace M-50). | 6,8 | Madrid. | 21,00-23,00 | Entrada Madrid.
+   N-6 | 110 | Adanero. | 42,5 | Collado Villalba. | 21,00-23,00 | Entrada Madrid.
+   AP-51 | 104,8 | Ávila. | 81,8 | Villacastín (enlace AP-6). | 21,00-23,00 | Entrada Madrid.
+   AP-61 | 88,55 | Segovia. | 61,50 | San Rafael (enlace AP-6). | 21,00-23,00 | Entrada Madrid.
+   N-110 | 246 | Berrocalejo Aragona. | 228 | Villacastín (enlace AP-6). | 21,00-23,00 | Entrada Madrid.
+   N-603 | 74,9 | Otero de Herreros. | 64 | San Rafael (enlace AP-6). | 21,00-23,00 | Entrada Madrid.
+   M-501 | 59,5 | S. Martín de Valdeiglesias. | 0 | Madrid (enlace M-40). | 21,00-23,00 | Entrada Madrid.
+   A-45 | 142 | Málaga. | 115 | Alto Las Pedrizas. | 17,00-24,00 | Córdoba.
+   A-49 | 0 | Camas. | 50 | Bollullos Par del Condado. | 15,00-24,00 | Ayamonte.
+   A-49 | 76,9 | San Juan del Puerto. | 0 | Camas. | 15,00-24,00 | Sevilla.
+   N-630 | 782 | El Garrobo. | 810 | Camas. | 10,00-14,00 | Ambos sentidos.
+   (*) Festivos de ámbito Nacional o de Comunidad Autónoma afectada por la restricción.{colspan="7"}
+
+##### tabla 7 · 3 filas · en 107063 · antes: b) Restricciones por fechas
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-3 | 275 | Utiel. | 352 | Valencia. | 17,00-21,00 | Entrada Valencia.
+
+##### tabla 8 · 3 filas · en 108467 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   N-631 | 0,0 | S. Cebrián de Castro (N-630). | 57,0 | Rionegro del Puente (N-525). | 00,00-24,00 | Ambos sentidos.
+
+##### tabla 9 · 25 filas · en 109929 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-6/AP-6 | 11,65 | Madrid (enlace M-40). | 61,3 | San Rafael. | 16,00-22,00 | Salida Madrid.
+   AP-6/A-6 | 61,3 | San Rafael. | 182 | Tordesillas (enlace A-62). | 16,00-22,00 | A Coruña.
+   A-1 | 11,8 | Madrid (enlace M-40). | 50 | Venturada. | 16,00-22,00 | Salida Madrid.
+   A-2 | 18,3 | Madrid (enlace M-45). | 38,7 | Meco. | 16,00-22,00 | Salida Madrid.
+   R-2 | 17,1 | Madrid (enlace M-50). | 37,5 | Meco. | 16,00-22,00 | Salida Madrid.
+   A-3 | 13 | Madrid (enlace M-50). | 80,4 | Tarancón. | 13,00-22,00 | Ambos sentidos.
+   R-3 | 7,3 | Madrid (enlace M-50). | 29,4 | Arganda. | 13,00-22,00 | Salida Madrid.
+   A-4 | 17,3 | Madrid (enlace M-50). | 120 | Madridejos. | 13,00-22,00 | Salida Madrid.
+   R-4 | 0 | Madrid (enlace M-50). | 52,5 | Dosbarrios. | 13,00-22,00 | Salida Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 106 | Talavera de la Reina. | 13,00-22,00 | Ambos sentidos.
+   R-5 | 15 | Arroyomolinos (enlaceAP-41). | 30,5 | Navalcarnero. | 13,00-22,00 | Salida Madrid.
+   N-6 | 42,5 | Collado Villalba. | 62,5 | San Rafael. | 16,00-22,00 | Salida Madrid.
+   M-501 | 4 | Madrid (enlace M-50). | 59,5 | San Martín de Valdeiglesias. | 16,00-22,00 | Salida Madrid.
+   A-7 | 556 | Santomera. | 575 | Torres de Cotillas. | 14,00-21,00 | Almería.
+   MU-32 | 17 | Archena. | 0 | Murcia. | 14,00-21,00 | Murcia.
+   MU-33 | 0 | Murcia. | 13 | Pto. Cadena-Murcia. | 14,00-21,00 | Cartagena.
+   A-3 | 275 | Utiel. | 352 | Valencia. | 17,00-21,00 | Entrada Valencia.
+   AP-1 | 77,2 | Miranda de Ebro. | 0 | Burgos. | 17,00-21,00 | Burgos.
+   A-1/N-1 | 321 | Miranda de Ebro. | 236 | Burgos. | 17,00-21,00 | Burgos.
+   A-1/N-1 | 336 | Treviño-Límite con Álava. | 329 | Treviño-Límite con Álava. | 17,00-21,00 | Burgos.
+   N-631 | 0,0 | S. Cebrián de Castro (N-630). | 57,0 | Rionegro del Puente (N-525). | 15,00-24,00 | Ambos sentidos.
+   A-62 | 113 | Cabezón de Pisuerga. | 151 | Tordesillas. | 16,00-23,00 | Frontera Portugal.
+   A-8 | 139,2 | Castro-Urdiales. | 169 | Laredo. | 17,00-21,00 | Santander.
+
+##### tabla 10 · 25 filas · en 120492 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-6/AP-6 | 11,65 | Madrid (enlace M-40). | 61,3 | San Rafael. | 07,00-15,00 | Salida Madrid.
+   AP-6/A-6 | 61,3 | San Rafael. | 182 | Tordesillas (enlace A-62). | 07,00-15,00 | A Coruña.
+   A-1 | 11,8 | Madrid (enlace M-40). | 50 | Venturada. | 07,00-15,00 | Salida Madrid.
+   A-2 | 18,3 | Madrid (enlace M-45). | 38,7 | Meco. | 07,00-15,00 | Salida Madrid.
+   R-2 | 17,1 | Madrid (enlace M-50). | 37,5 | Meco. | 07,00-15,00 | Salida Madrid.
+   A-3 | 13 | Madrid (enlace M-50). | 80,4 | Tarancón. | 07,00-15,00 | Ambos sentidos.
+   R-3 | 7,3 | Madrid (enlace M-50). | 29,4 | Arganda. | 07,00-15,00 | Salida Madrid.
+   A-4 | 17,3 | Madrid (enlace M-50). | 120 | Madridejos. | 07,00-15,00 | Salida Madrid.
+   R-4 | 0 | Madrid (enlace M-50). | 52,5 | Dosbarrios. | 07,00-15,00 | Salida Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 106 | Talavera de la Reina. | 07,00-15,00 | Ambos sentidos.
+   R-5 | 15 | Arroyomolinos (enlaceAP-41). | 30,5 | Navalcarnero. | 07,00-15,00 | Salida Madrid.
+   N-6 | 42,5 | Collado Villalba. | 62,5 | San Rafael. | 07,00-15,00 | Salida Madrid.
+   M-501 | 4 | Madrid (enlace M-50). | 59,5 | San Martín de Valdeiglesias. | 07,00-15,00 | Salida Madrid.
+   AP-1 | 77,2 | Miranda de Ebro. | 0 | Burgos. | 10,00-15,00 | Burgos.
+   A-1/N-1 | 321 | Miranda de Ebro. | 236 | Burgos. | 10,00-15,00 | Burgos.
+   A-1/N-1 | 336 | Treviño-Límite con Álava. | 329 | Treviño-Límite con Álava. | 10,00-15,00 | Burgos.
+   N-631 | 0,0 | S. Cebrián de Castro (N-630). | 57,0 | Rionegro del Puente (N-525). | 00,00-24,00 | Ambos sentidos.
+   A-62 | 113 | Cabezón de Pisuerga. | 151 | Tordesillas. | 08,00-14,00 | Frontera Portugal.
+   A-8 | 139,2 | Castro-Urdiales. | 169 | Laredo. | 10,00-15,00 | Santander.
+   A-3 | 275 | Utiel. | 352 | Valencia. | 10,00-15,00 | Entrada Valencia.
+   N-230{class="cuerpo_tabla_centro" rowspan="3"} | 64,1 | Benabarre. | 116,1 | Santoréns. | 17,00-24,00{class="cuerpo_tabla_centro" rowspan="3"} | Frontera Francia.{class="cuerpo_tabla_izq" rowspan="3"}
+   119,5 | Buira. | 120,9 | Bonansa.
+   133,6 | Ginaste. | 149,2 | Aneto.
+
+##### tabla 11 · 5 filas · en 130764 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   N-230{class="cuerpo_tabla_centro" rowspan="3"} | 64,1 | Benabarre. | 116,1 | Santoréns. | 08,00-13,00{class="cuerpo_tabla_centro" rowspan="3"} | Frontera Francia.{class="cuerpo_tabla_izq" rowspan="3"}
+   119,5 | Buira. | 120,9 | Bonansa.
+   133,6 | Ginaste. | 149,2 | Aneto.
+
+##### tabla 12 · 33 filas · en 132681 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-1 | 118,3 | Boceguillas. | 11,8 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-2 | 107 | Mirabueno. | 10,8 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-3 | 177 | Atalaya del Cañavate. | 6,9 | Madrid (enlace M-40). | 13,00-23,00 | Entrada Madrid.
+   A-3 | 25 | Arganda (salida 25). | 177 | Atalaya del Cañavate. | 13,00-23,00 | Salida Madrid.
+   A-4 | 122 | Madridejos. | 6,7 | Madrid (enlace M-40). | 13,00-23,00 | Entrada Madrid.
+   A-5 | 126 | Talavera de la Reina. | 11,8 | Madrid (enlace M-40). | 13,00-24,00 | Entrada Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 126 | Talavera de la Reina. | 13,00-24,00 | Salida Madrid.
+   A-6 | 269 | Benavente (A-66/A-52). | 123 | Arévalo. | 13,00-24,00 | Entrada Madrid.
+   A-6 | 123 | Arévalo. | 110 | Adanero. | 13,00-24,00 | Entrada Madrid.
+   AP-6 | 110 | Adanero. | 60,5 | San Rafael. | 13,00-24,00 | Entrada Madrid.
+   A-6 | 22,3 | Las Rozas (enlace M-50). | 6,8 | Madrid. | 13,00-24,00 | Entrada Madrid.
+   N-6 | 110 | Adanero. | 42,5 | Collado Villalba. | 13,00-24,00 | Entrada Madrid.
+   AP-51 | 104,8 | Ávila. | 81,8 | Villacastín (enlace AP-6). | 13,00-24,00 | Entrada Madrid.
+   AP-61 | 88,55 | Segovia. | 61,50 | San Rafael (enlace AP-6). | 13,00-24,00 | Entrada Madrid.
+   N-110 | 246 | Berrocalejo Aragona. | 228 | Villacastín (enlace AP-6). | 13,00-23,00 | Entrada Madrid.
+   N-603 | 74,9 | Otero de Herreros. | 64 | San Rafael (enlace AP-6). | 13,00-23,00 | Entrada Madrid.
+   M-501 | 59,5 | S. Martín de Valdeiglesias. | 0 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-62 | 155 | Tordesillas (enlace A-6). | 125 | Valladolid. | 16,00-23,00 | Burgos.
+   N-631 | 0,0 | S. Cebrián de Castro (N-630). | 57,0 | Rionegro del Puente (N-525). | 00,00-24,00 | Ambos sentidos.
+   A-31 | 80 | Albacete. | 0 | Atalaya del Cañavate. | 11,00-24,00 | Atalaya Cañavate.
+   A-31 | 0 | Atalaya del Cañavate. | 80 | Albacete. | 14,00-22,00 | Albacete.
+   AP-36 | 147 | La Roda. | 0 | Ocaña. | 11,00-24,00 | Ocaña.
+   N-301 | 210 | La Roda. | 61 | Ocaña. | 11,00-24,00 | Ocaña.
+   A-3 | 352 | Valencia. | 292 | Requena. | 11,00-24,00 | Salida Valencia.
+   A-4 | 323 | Andújar. | 230 | Almuradiel. | 09,00-22,00 | Sentido Madrid.
+   A-4 | 230 | Almuradiel. | 300 | Bailén. | 09,00-22,00 | Sentido Sevilla.
+   A-44 | 36 | Jaén. | 0 | Bailén. | 09,00-22,00 | Sentido Bailén.
+   A-49 | 0 | Camas. | 50 | Bollullos Par del Condado. | 12,00-21,00 | Ayamonte.
+   A-49 | 76,9 | San Juan del Puerto. | 0 | Camas. | 12,00-21,00 | Sevilla.
+   AP-4 | 78 | Jerez de la Frontera. | 13,5 | Dos Hermanas. | 10,00-13,00 16,00-20,00 | Sevilla.
+   N-4 | 627 | Jerez de la Frontera. | 573 | Los Palacios y Villafranca. | 10,00-13,00 16,00-20,00 | Sevilla.
+
+##### tabla 13 · 25 filas · en 146794 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   AP-1 | 0 | Burgos. | 77,2 | Miranda de Ebro. | 10,00-22,00 | Irún.
+   A-1/N-1 | 157,5 | Aranda de Duero. | 321,45 | Miranda de Ebro. | 10,00-22,00 | Irún.
+   A-1/N-1 | 329,4 | Treviño- Límite con Álava. | 336,2 | Treviño, Límite con Álava. | 10,00-22,00 | Irún.
+   A-62 | 155 | Tordesillas. | 7,6 | Burgos. | 10,00-24,00 | Burgos.
+   BU-30 | 12 | Burgos. | 0 | Burgos. | 10,00-22,00 | Irún.
+   A-231 | 107,3 | Osorno (enlace A-67/ N-120). | 157,1 | Burgos. | 10,00-22,00 | Burgos.
+   N-120 | 174,6 | Osorno (enlace A-67/ A-231). | 120 | Burgos. | 10,00-22,00 | Burgos.
+   A-3 | 275 | Utiel. | 352 | Valencia. | 13,00-22,00 | Entrada Valencia.
+   A-3 | 177 | Atalaya del Cañavate. | 15 | Madrid (enlace M-50). | 11,00-15,00 | Entrada Madrid.
+   A-31 | 80 | Albacete. | 0 | Atalaya del Cañavate. | 11,00-15,00 | Atalaya Cañavate.
+   A-7 | 582 | Alcantarilla. | 566 | Murcia. | 08,00-21,00 | Valencia.
+   A-30 | 158,5 | Murcia/RM-19. | 151 | Pto. Cadena-Murcia. | 08,00-21,00 | Albacete.
+   MU-33 | 13 | Murcia. | 0 | Murcia. | 08,00-21,00 | Alicante.
+   A-5 | 75 | Maqueda. | 16,3 | Madrid (enlace M-50). | 11,00-15,00 | Entrada Madrid.
+   A-4 | 122 | Madridejos. | 17,1 | Madrid (enlace M-50). | 11,00-17,00 | Entrada Madrid.
+   A-4 | 323 | Andújar. | 230 | Almuradiel. | 09,00-20,00 | Sentido Madrid.
+   A-4 | 230 | Almuradiel. | 300 | Bailén. | 09,00-20,00 | Sentido Sevilla.
+   A-44 | 36 | Jaén. | 0 | Bailén. | 09,00-20,00 | Sentido Bailén.
+   A-8 | 169 | Laredo. | 139,2 | Castro-Urdiales. | 16,00-21,00 | Bilbao.
+   Z-40 | 28 | Zaragoza. | 32 | Zaragoza. | 14,00-20,00 | Sentido creciente (A-2).
+   N-230{class="cuerpo_tabla_centro" rowspan="3"} | 149,2 | Aneto. | 133,6 | Ginaste. | 13,00-20,00{class="cuerpo_tabla_centro" rowspan="3"} | Benabarre.{class="cuerpo_tabla_izq" rowspan="3"}
+   120,9 | Bonansa. | 119,5 | Buira.
+   116,1 | Santoréns. | 64,1 | Benabarre.
+
+##### tabla 14 · 4 filas · en 156867 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-6178/CR-500 | 0 | Sant. Ntra. Sra. Cabeza. | 34,306 | Minas Diógenes (Ciudad Real). | 15,00-24,00 | Ambos sentidos.
+   A-6177 | 0 | Andújar (Jaén). | 32,370 | Santuario de Ntra. Sra. Cabeza. | 15,00-24,00 | Ambos sentidos.
+
+##### tabla 15 · 5 filas · en 158770 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-6178/CR-500 | 0 | Santuario Ntra. Sra. Cabeza. | 34,306 | Minas Diógenes (Ciudad Real). | 00,00-24,00 | Ambos sentidos.
+   A-6177 | 0 | Andújar (Jaén). | 32,370 | Santuario de Ntra. Sra. Cabeza. | 00,00-24,00 | Ambos sentidos.
+   A-382 | 0 | Enlace con AP-4. | 15 | Jédula. | 08,00-18,00 | Ambos sentidos.
+
+##### tabla 16 · 4 filas · en 161125 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-6178/CR-500 | 0 | Santuario Ntra. Sra. Cabeza. | 34,306 | Minas Diógenes (Ciudad Real). | 00,00-24,00 | Ambos sentidos.
+   A-6177 | 0 | Andújar (Jaén). | 32,370 | Santuario de Ntra. Sra. Cabeza. | 00,00-24,00 | Ambos sentidos.
+
+##### tabla 17 · 19 filas · en 163030 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-6/AP-6 | 11,65 | Madrid (enlace M-40). | 61,3 | San Rafael. | 16,00-22,00 | Salida Madrid.
+   AP-6/A-6 | 61,3 | San Rafael. | 182 | Tordesillas (enlace A-62). | 16,00-22,00 | A Coruña.
+   A-1 | 11,8 | Madrid (enlace M-40). | 50 | Venturada. | 16,00-22,00 | Salida Madrid.
+   A-2 | 18,3 | Madrid (enlace M-45). | 38,7 | Meco. | 16,00-22,00 | Salida Madrid.
+   R-2 | 17,1 | Madrid (enlace M-50). | 37,5 | Meco. | 16,00-22,00 | Salida Madrid.
+   A-3 | 13 | Madrid (enlace M-50). | 80,4 | Tarancón. | 13,00-22,00 | Ambos sentidos.
+   R-3 | 7,3 | Madrid (enlace M-50). | 29,4 | Arganda. | 13,00-22,00 | Salida Madrid.
+   A-4 | 17,3 | Madrid (enlace M-50). | 62 | Ocaña. | 13,00-22,00 | Salida Madrid.
+   R-4 | 0 | Madrid (enlace M-50). | 52,5 | Dosbarrios. | 13,00-22,00 | Salida Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 106 | Talavera de la Reina. | 13,00-24,00 | Ambos sentidos.
+   R-5 | 15 | Arroyomolinos (enlace AP-41). | 30,5 | Navalcarnero. | 13,00-24,00 | Salida Madrid.
+   N-6 | 42,5 | Collado Villalba. | 62,5 | San Rafael. | 16,00-22,00 | Salida Madrid.
+   M-501 | 4 | Madrid (enlace M-50). | 59,5 | San Martín de Valdeiglesias. | 16,00-22,00 | Salida Madrid.
+   A-62 | 113 | Cabezón de Pisuerga. | 151 | Tordesillas. | 15,00-23,00 | Frontera Portugal.
+   N-631 | 0,0 | S. Cebrián de Castro (N-630). | 57,0 | Rionegro del Puente (N-525). | 15,00-24,00 | Ambos sentidos.
+   A-3 | 275 | Utiel. | 352 | Valencia. | 17,00-22,00 | Entrada Valencia.
+   A-8 | 139,2 | Castro-Urdiales. | 169 | Laredo. | 17,00-21,00 | Santander.
+
+##### tabla 18 · 17 filas · en 171158 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-6/AP-6 | 11,65 | Madrid (enlace M-40). | 61,3 | San Rafael. | 08,00-15,00 | Salida Madrid.
+   AP-6/A-6 | 61,3 | San Rafael. | 182 | Tordesillas (enlace A-62). | 08,00-15,00 | A Coruña.
+   A-62 | 113 | Cabezón de Pisuerga. | 151 | Tordesillas. | 08,00-15,00 | frontera Portugal.
+   A-1 | 11,8 | Madrid (enlace M-40). | 50 | Venturada. | 08,00-15,00 | Salida Madrid.
+   A-2 | 18,3 | Madrid (enlace M-45). | 38,7 | Meco. | 08,00-15,00 | Salida Madrid.
+   R-2 | 17,1 | Madrid (enlace M-50). | 37,5 | Meco. | 08,00-15,00 | Salida Madrid.
+   A-3 | 13 | Madrid (enlace M-50). | 80,4 | Tarancón. | 07,00-15,00 | Ambos sentidos.
+   R-3 | 7,3 | Madrid (enlace M-50). | 29,4 | Arganda. | 07,00-15,00 | Salida Madrid.
+   A-4 | 17,3 | Madrid (enlace M-50). | 62 | Ocaña. | 07,00-15,00 | Salida Madrid.
+   R-4 | 0 | Madrid (enlace M-50). | 52,5 | Dosbarrios. | 07,00-15,00 | Salida Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 106 | Talavera de la Reina. | 07,00-15,00 | Ambos sentidos.
+   R-5 | 15 | Arroyomolinos (enlace AP-41). | 30,5 | Navalcarnero. | 07,00-15,00 | Salida Madrid.
+   N-6 | 42,5 | Collado Villalba. | 62,5 | San Rafael. | 08,00-15,00 | Salida Madrid.
+   M-501 | 4 | Madrid (enlace M-50). | 59,5 | San Martín de Valdeiglesias. | 08,00-15,00 | Salida Madrid.
+   A-3 | 275 | Utiel. | 352 | Valencia. | 10,00-15,00 | Entrada Valencia.
+
+##### tabla 19 · 29 filas · en 178436 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-1 | 118,3 | Boceguillas. | 11,8 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-2 | 107 | Mirabueno. | 10,8 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-3 | 177 | Atalaya del Cañavate. | 6,9 | Madrid (enlace M-40). | 16,00-24,00 | Entrada Madrid.
+   A-3 | 25 | Arganda (salida 25). | 80,4 | Tarancón. | 16,00-24,00 | Salida Madrid.
+   A-4 | 122 | Madridejos. | 6,7 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-5 | 126 | Talavera de la Reina. | 11,8 | Madrid (enlace M-40). | 16,00-24,00 | Entrada Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 126 | Talavera de la Reina. | 16,00-24,00 | Salida Madrid.
+   A-6 | 184 | Tordesillas (enlace A-62). | 123 | Arévalo (Ávila). | 16,00-23,00 | Madrid.
+   A-6 | 123 | Arévalo. | 110 | Adanero. | 16,00-24,00 | Entrada Madrid.
+   AP-6 | 110 | Adanero. | 60,5 | San Rafael. | 16,00-24,00 | Entrada Madrid.
+   A-62 | 155 | Tordesillas (enlace A-6). | 125 | Valladolid. | 16,00-23,00 | Burgos.
+   A-6 | 22,3 | Las Rozas (enlace M-50). | 6,8 | Madrid. | 16,00-24,00 | Entrada Madrid.
+   N-6 | 110 | Adanero. | 42,5 | Collado Villalba. | 16,00-24,00 | Entrada Madrid.
+   AP-51 | 104,8 | Ávila. | 81,8 | Villacastín (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   AP-61 | 88,55 | Segovia. | 61,50 | San Rafael (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   N-110 | 246 | Berrocalejo Aragona. | 228 | Villacastín (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   N-603 | 74,9 | Otero de Herreros. | 64 | San Rafael (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   M-501 | 59,5 | S. Martín de Valdeiglesias. | 0 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   N-631 | 0,0 | S. Cebrián de Castro (N-630). | 57,0 | Rionegro del Puente (N-525). | 00,00-24,00 | Ambos sentidos.
+   A-8 | 169 | Laredo. | 139,2 | Castro-Urdiales. | 16,00-21,00 | Bilbao.
+   A-3 | 352 | Valencia. | 292 | Requena. | 13,00-22,00 | Salida Valencia.
+   A-4 | 323 | Andújar. | 230 | Almuradiel. | 09,00-22,00 | Sentido Madrid.
+   A-4 | 230 | Almuradiel. | 300 | Bailén. | 09,00-22,00 | Sentido Sevilla.
+   A-44 | 36 | Jaén. | 0 | Bailén. | 09,00-22,00 | Sentido Bailén.
+   A-49 | 76,9 | San Juan del Puerto. | 0 | Camas. | 15,00-24,00 | Sevilla.
+   AP-4 | 78 | Jerez de la Frontera. | 13,5 | Dos Hermanas. | 16,00-20,00 | Sevilla.
+   N-4 | 627 | Jerez de la Frontera. | 573 | Los Palacios y Villafranca. | 16,00-20,00 | Sevilla.
+
+##### tabla 20 · 8 filas · en 190705 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-1 | 118,3 | Boceguillas. | 11,8 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-3 | 177 | Atalaya del Cañavate. | 6,9 | Madrid (enlace M-40). | 16,00-24,00 | Entrada Madrid.
+   A-3 | 25 | Arganda (salida 25). | 80,4 | Tarancón. | 16,00-24,00 | Salida Madrid.
+   A-4 | 122 | Madridejos. | 6,7 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-5 | 126 | Talavera de la Reina. | 11,8 | Madrid (enlace M-40). | 16,00-24,00 | Entrada Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 126 | Talavera de la Reina. | 16,00-24,00 | Salida Madrid.
+
+##### tabla 21 · 3 filas · en 194251 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-483 | 14 | Almonte Sur (A-474). | 27 | Almonte (El Rocío). | 09,00-22,00 | Ambos sentidos.
+
+##### tabla 22 · 5 filas · en 195727 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-49 | 0 | Camas. | 23 | Huévar del Aljarafe. | 10,00-14,00 | Ayamonte.
+   AP-4 | 13,5 | Dos Hermanas. | 78 | Jerez de la Frontera. | 10,00-13,00 | Cádiz.
+   N-4 | 573 | Los Palacios y Villafranca. | 627 | Jerez de la Frontera. | 10,00-13,00 | Cádiz.
+
+##### tabla 23 · 7 filas · en 197987 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   N-330 | 622,3 | Sabiñánigo. | 675,2 | Frontera Francia. | 06,00-21,00 | Ambos sentidos.
+   A-23 | 403,3 | Sabiñánigo. | 424 | Jaca. | 06,00-21,00 | Ambos sentidos.
+   N-260 | 464 | Fiscal. | 487,1 | Sabiñánigo. | 06,00-21,00 | Ambos sentidos.
+   N-260A | 464 | Fiscal. | 517,8 | Sabiñánigo. | 06,00-21,00 | Ambos sentidos.
+   A-136 | 0 | Biescas. | 27,1 | frontera Francia. | 06,00-21,00 | Ambos sentidos.
+
+##### tabla 24 · 3 filas · en 201079 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-8 | 139,2 | Castro-Urdiales. | 169 | Laredo. | 17,00-21,00 | Santander.
+
+##### tabla 25 · 3 filas · en 202497 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-8 | 139,2 | Castro-Urdiales. | 169 | Laredo. | 11,00 -14,00 | Santander.
+
+##### tabla 26 · 9 filas · en 203915 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} |  | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población | Duración
+   A-8 | 139,2 | Castro-Urdiales. | 169 | Laredo. | 17,00-21,00 | Santander.
+   A-54 | 67 | Arzúa. | 93 | Santiago. | 14,00-24,00 | Ambos sentidos.
+   SC-11 | 0 | Santiago (acceso AP-9). | 2,1 | Santiago. | 14,00-24,00 | Ambos sentidos.
+   N-547 | 48 | Melide. | 68 | Arzúa. | 14,00-24,00 | Ambos sentidos.
+   SC-20 | 0 | Circunvalación Santiago. | 10,5 | Milladoiro. | 14,00-24,00 | Ambos sentidos.
+   AC-841 | 0 | Santiago. | 15 | Pontevea. | 14,00-24,00 | Ambos sentidos.
+   AC-543 | 0 | Santiago. | 14 | Brión. | 14,00-24,00 | Ambos sentidos.
+
+##### tabla 27 · 9 filas · en 207802 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-54 | 67 | Arzúa. | 93 | Santiago. | 14,00-24,00 | Ambos sentidos.
+   SC-11 | 0 | Santiago (acceso AP-9). | 2,1 | Santiago. | 14,00-24,00 | Ambos sentidos.
+   N-547 | 48 | Melide. | 68 | Arzúa. | 14,00-24,00 | Ambos sentidos.
+   SC-20 | 0 | Circunvalación Santiago. | 10,5 | Milladoiro. | 14,00-24,00 | Ambos sentidos.
+   AC-841 | 0 | Santiago. | 15 | Pontevea. | 14,00-24,00 | Ambos sentidos.
+   AC-543 | 0 | Santiago. | 14 | Brión. | 14,00-24,00 | Ambos sentidos.
+   N-2 | 394,5 | Peñalba. | 431 | Fraga. | 08,00-24,00 | Ambos sentidos.
+
+##### tabla 28 · 3 filas · en 211679 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   N-2 | 394,5 | Peñalba. | 431 | Fraga. | 00,00-20,00 | Ambos sentidos.
+
+##### tabla 29 · 3 filas · en 213096 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-8 | 139,2 | Castro-Urdiales. | 169 | Laredo. | 17,00-21,00 | Santander.
+
+##### tabla 30 · 20 filas · en 214505 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-6/AP-6 | 11,65 | Madrid (enlace M-40). | 61,3 | San Rafael. | 16,00-22,00 | Salida Madrid.
+   A-1 | 11,8 | Madrid (enlace M-40). | 50 | Venturada. | 16,00-22,00 | Salida Madrid.
+   A-2 | 18,3 | Madrid (enlace M-45). | 38,7 | Meco. | 16,00-22,00 | Salida Madrid.
+   R-2 | 17,1 | Madrid (enlace M-50). | 37,5 | Meco. | 16,00-22,00 | Salida Madrid.
+   A-3 | 13 | Madrid (enlace M-50). | 80,4 | Tarancón. | 16,00-22,00 | Salida Madrid.
+   R-3 | 7,3 | Madrid (enlace M-50). | 29,4 | Arganda. | 16,00-22,00 | Salida Madrid.
+   A-4 | 17,3 | Madrid (enlace M-50). | 62 | Ocaña. | 16,00-22,00 | Salida Madrid.
+   R-4 | 0 | Madrid (enlace M-50). | 52,5 | Dos Barrios. | 16,00-22,00 | Salida Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 106 | Talavera de la Reina. | 16,00-22,00 | Ambos sentidos.
+   R-5 | 15 | Arroyomolinos(enlace AP-41). | 30,5 | Navalcarnero. | 16,00-22,00 | Salida Madrid.
+   N-6 | 42,5 | Collado Villalba. | 62,5 | San Rafael. | 16,00-22,00 | Salida Madrid.
+   M-501 | 4 | Madrid (enlace M-50). | 59,5 | San Martín de Valdeiglesias. | 16,00-22,00 | Salida Madrid.
+   A-62 | 113 | Cabezón de Pisuerga. | 151 | Tordesillas. | 15,00-22,00 | Frontera Portugal.
+   A-49 | 0 | Camas. | 23 | Huévar del Aljarafe. | 16,00-20,00 | Ayamonte.
+   AP-4 | 13,5 | Dos Hermanas. | 78 | Jerez de la Frontera. | 16,00-20,00 | Cádiz.
+   N-4 | 573 | Los Palacios y Villafranca. | 627 | Jerez de la Frontera. | 16,00-20,00 | Cádiz.
+   A-3 | 275 | Utiel. | 352 | Valencia. | 15,00-21,00 | Entrada Valencia.
+   A-8 | 139,2 | Castro-Urdiales. | 169 | Laredo. | 17,00-21,00 | Santander.
+
+##### tabla 31 · 15 filas · en 222996 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-6/AP-6 | 11,65 | Madrid (enlace M-40). | 61,3 | San Rafael. | 09,00-15,00 | Salida Madrid.
+   A-1 | 11,8 | Madrid (enlace M-40). | 50 | Venturada. | 09,00-15,00 | Salida Madrid.
+   A-2 | 18,3 | Madrid (enlace M-45). | 38,7 | Meco. | 09,00-15,00 | Salida Madrid.
+   R-2 | 17,1 | Madrid (enlace M-50). | 37,5 | Meco. | 09,00-15,00 | Salida Madrid.
+   A-3 | 13 | Madrid (enlace M-50). | 80,4 | Tarancón. | 09,00-15,00 | Ambos sentidos.
+   R-3 | 7,3 | Madrid (enlace M-50). | 29,4 | Arganda. | 09,00-15,00 | Salida Madrid.
+   A-4 | 17,3 | Madrid (enlace M-50). | 62 | Ocaña. | 09,00-15,00 | Salida Madrid.
+   R-4 | 0 | Madrid (enlace M-50). | 52,5 | Dosbarrios. | 09,00-15,00 | Salida Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 106 | Talavera de la Reina. | 09,00-15,00 | Ambos sentidos.
+   R-5 | 15 | Arroyomolinos (enlace AP-41). | 30,5 | Navalcarnero. | 09,00-15,00 | Salida Madrid.
+   N-6 | 42,5 | Collado Villalba. | 62,5 | San Rafael. | 09,00-15,00 | Salida Madrid.
+   M-501 | 4 | Madrid (enlace M-50). | 59,5 | San Martín de Valdeiglesias. | 09,00-15,00 | Salida Madrid.
+   A-62 | 113 | Cabezón de Pisuerga. | 151 | Tordesillas. | 09,00-15,00 | Frontera Portugal.
+
+##### tabla 32 · 6 filas · en 229442 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-1 | 242 | Burgos-Castañares. | 249 | Rubena. | 16,00-21,00 | Vitoria.
+   AP-1 | 0 | Burgos-Castañares. | 77 | Miranda de Ebro. | 16,00-21,00 | Vitoria.
+   N-1 | 249 | Rubena. | 321, 45 | Límite provincias Burgos-Álava. | 16,00-21,00 | Vitoria.
+   N-1 | 329,4 | Límite provincias Álava- Burgos. | 336,2 | Treviño. | 16,00-21,00 | Vitoria.
+
+##### tabla 33 · 4 filas · en 232102 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   N-634 | 327 | Llovio (Ribadesella). | 382 | Lieres (Pola de Siero). | 07,00-24,00 | Ambos sentidos.
+   N-625 | 155 | Cangas de Onís. | 162 | Arriondas. | 07,00-24,00 | Ambos sentidos.
+
+##### tabla 34 · 19 filas · en 233968 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-6 /AP-6 | 11,65 | Madrid (enlace M-40). | 61,3 | San Rafael. | 16,00-22,00 | Salida Madrid.
+   A-1 | 11,8 | Madrid (enlace M-40). | 50 | Venturada. | 16,00-22,00 | Salida Madrid.
+   A-3 | 13 | Madrid (enlace M-50). | 80,4 | Tarancón. | 13,00-22,00 | Ambos sentidos.
+   R-3 | 7,3 | Madrid (enlace M-50). | 29,4 | Arganda. | 13,00-22,00 | Salida Madrid.
+   A-4 | 17,3 | Madrid (enlace M-50). | 62 | Ocaña. | 13,00-22,00 | Salida Madrid.
+   R-4 | 0 | Madrid (enlace M-50). | 52,5 | Dosbarrios. | 13,00-22,00 | Salida Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 106 | Talavera de la Reina. | 13,00-24,00 | Ambos sentidos.
+   R-5 | 15 | Arroyomolinos (enlace AP-41). | 30,5 | Navalcarnero. | 13,00-24,00 | Salida Madrid.
+   N-6 | 42,5 | Collado Villalba. | 62,5 | San Rafael. | 16,00-22,00 | Salida Madrid.
+   M-501 | 4 | Madrid (enlace M-50). | 59,5 | San Martín de Valdeiglesias. | 16,00-22,00 | Salida Madrid.
+   A-62 | 113 | Cabezón de Pisuerga. | 151 | Tordesillas. | 15,00-22,00 | frontera Portugal.
+   N-631 | 0,0 | S. Cebrián de Castro (N-630). | 57,0 | Rionegro del Puente (N-525). | 15,00-24,00 | Ambos sentidos.
+   A-49 | 0 | Camas. | 23 | Huévar del Aljarafe. | 16,00-20,00 | Ayamonte.
+   AP-4 | 13,5 | Dos Hermanas. | 78 | Jerez de la Frontera. | 16,00-20,00 | Cádiz.
+   N-4 | 573 | Los Palacios y Villafranca. | 627 | Jerez de la Frontera. | 16,00-20,00 | Cádiz.
+   A-8 | 139,2 | Castro-Urdiales. | 169 | Laredo. | 17,00-21,00 | Santander.
+   A-3 | 275 | Utiel. | 352 | Valencia. | 17,00-22,00 | Entrada Valencia.
+
+##### tabla 35 · 13 filas · en 242093 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-6/AP-6 | 11,65 | Madrid (enlace M-40). | 61,3 | San Rafael. | 09,00-15,00 | Salida Madrid.
+   A-1 | 11,8 | Madrid (enlace M-40). | 50 | Venturada. | 09,00-15,00 | Salida Madrid.
+   A-3 | 13 | Madrid (enlace M-50). | 80,4 | Tarancón. | 09,00-15,00 | Ambos sentidos.
+   R-3 | 7,3 | Madrid (enlace M-50). | 29,4 | Arganda. | 09,00-15,00 | Salida Madrid.
+   A-4 | 17,3 | Madrid (enlace M-50). | 62 | Ocaña. | 09,00-15,00 | Salida Madrid.
+   R-4 | 0 | Madrid (enlace M-50). | 52,5 | Dosbarrios. | 09,00-15,00 | Salida Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 106 | Talavera de la Reina. | 09,00-15,00 | Ambos sentidos.
+   R-5 | 15 | Arroyomolinos (enlace AP-41). | 30,5 | Navalcarnero. | 09,00-15,00 | Salida Madrid.
+   N-6 | 42,5 | Collado Villalba. | 62,5 | San Rafael. | 09,00-15,00 | Salida Madrid.
+   M-501 | 4 | Madrid (enlace M-50). | 59,5 | San Martín de Valdeiglesias. | 09,00-15,00 | Salida Madrid.
+   A-62 | 113 | Cabezón de Pisuerga. | 151 | Tordesillas. | 09,00-15,00 | frontera Portugal.
+
+##### tabla 36 · 30 filas · en 247725 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-1 | 118,3 | Boceguillas. | 11,8 | Madrid (enlace M-40). | 18,00-24,00 | Entrada Madrid.
+   A-2 | 107 | Mirabueno. | 10,8 | Madrid (enlace M-40). | 18,00-24,00 | Entrada Madrid.
+   A-3 | 177 | Atalaya del Cañavate. | 6,9 | Madrid (enlace M-40). | 18,00-24,00 | Entrada Madrid.
+   A-3 | 25 | Arganda (salida 25). | 80,4 | Tarancón. | 18,00-24,00 | Salida Madrid.
+   A-4 | 122 | Madridejos. | 6,7 | Madrid (enlace M-40). | 18,00-24,00 | Entrada Madrid.
+   A-5 | 126 | Talavera de la Reina. | 11,8 | Madrid (enlace M-40). | 18,00-24,00 | Entrada Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 126 | Talavera de la Reina. | 18,00-24,00 | Salida Madrid.
+   A-62 | 155 | Tordesillas (enlace A-6). | 125 | Valladolid. | 16,00-23,00 | Burgos.
+   A-6 | 184 | Tordesillas (enlace A-62). | 123 | Arévalo. | 16,00-23,00 | Entrada Madrid.
+   A-6 | 123 | Arévalo. | 110 | Adanero. | 16,00-24,00 | Entrada Madrid.
+   AP-6 | 110 | Adanero. | 60,5 | San Rafael. | 16,00-24,00 | Entrada Madrid.
+   A-6 | 22,3 | Las Rozas(enlace M-50). | 6,8 | Madrid. | 16,00-24,00 | Entrada Madrid.
+   N-6 | 110 | Adanero. | 42,5 | Collado Villalba. | 18,00-24,00 | Entrada Madrid.
+   AP-51 | 104,8 | Ávila. | 81,8 | Villacastín (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   AP-61 | 88,55 | Segovia. | 61,50 | San Rafael (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   N-110 | 246 | Berrocalejo Aragona. | 228 | Villacastín (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   N-603 | 74,9 | Otero de Herreros. | 64 | San Rafael (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   M-501 | 59,5 | S. Martín de Valdeiglesias. | 0 | Madrid (enlace M-40). | 18,00-24,00 | Entrada Madrid.
+   N-631 | 0,0 | S. Cebrián de Castro (N-630). | 57,0 | Rionegro del Puente (N-525). | 15,00-24,00 | Ambos sentidos.
+   A-3 | 177 | Atalaya del Cañavate. | 352 | Valencia. | 13,00-22,00 | Entrada Valencia.
+   A-3 | 352 | Valencia. | 292 | Requena. | 13,00-22,00 | Salida de Valencia.
+   A-31 | 80 | Albacete. | 0 | Atalaya del Cañavate. | 10,00-17,00 | Atalaya Cañavate.
+   A-31 | 0 | Atalaya del Cañavate. | 80 | Albacete. | 10,00-17,00 | Albacete.
+   AP-36 | 147 | La Roda. | 0 | Ocaña. | 10,00-17,00 | Ocaña.
+   A-1 | 242 | Burgos-Castañares. | 249 | Rubena. | 16,00-21,00 | Vitoria.
+   AP-1 | 0 | Burgos-Castañares. | 77 | Miranda de Ebro. | 16,00-21,00 | Vitoria.
+   N-1 | 249 | Rubena. | 321, 45 | Límite provincias Burgos-Álava. | 16,00-21,00 | Vitoria.
+   N-1 | 329,4 | Límite provincias Álava- Burgos. | 336,2 | Treviño. | 16,00-21,00 | Vitoria.
+
+##### tabla 37 · 6 filas · en 260436 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-1 | 242 | Burgos-Castañares. | 249 | Rubena. | 16,00-21,00 | Vitoria.
+   AP-1 | 0 | Burgos-Castañares. | 77 | Miranda de Ebro. | 16,00-21,00 | Vitoria.
+   N-1 | 249 | Rubena. | 321, 45 | Límite provincias Burgos-Álava. | 16,00-21,00 | Vitoria.
+   N-1 | 329,4 | Límite provincias Álava- Burgos. | 336,2 | Treviño. | 16,00-21,00 | Vitoria.
+
+##### tabla 38 · 5 filas · en 263102 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-49 | 0 | Camas. | 23 | Huévar del Aljarafe. | 16,00-20,00 | Ayamonte.
+   AP-4 | 13,5 | Dos Hermanas. | 78 | Jerez de la Frontera. | 16,00-20,00 | Cádiz.
+   N-4 | 573 | Los Palacios y Villafranca. | 627 | Jerez de la Frontera. | 16,00-20,00 | Cádiz.
+
+##### tabla 39 · 11 filas · en 265351 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   N-211 | 228 | Calanda. | 270 | Caspe. | 10,00-20,00 | Ambos sentidos.
+   N-232 | 120 | Valdealgorfa. | 166 | Híjar. | 10,00-20,00 | Ambos sentidos.
+   A-2404 | 0 | Alcañiz (Intersección TE-V-7033). | 2,9 | Alcañiz (Int. N-232). | 10,00-20,00 | Ambos sentidos.
+   TE-35 | 0 | Alcañiz (Intersección N-232). | 8,6 | Valmuel (Intersección TE-V-7032). | 10,00-20,00 | Ambos sentidos.
+   TE-36 | 0 | Alcañiz (Intersección TE-V-7032). | 3,3 | Valmuel (Int. TE-35). | 10,00-20,00 | Ambos sentidos.
+   TE-V-1336 | 0 | Híjar. | 14 | Alcañiz. | 10,00-20,00 | Ambos sentidos.
+   TE-V-7032 | 0 | Alcañiz. | 10 | Alcañiz (Int. TE-35). | 10,00-20,00 | Ambos sentidos.
+   TE-V-7033 | 2 | Alcañiz. | 6,3 | Puigmoreno (Intersección TE-35). | 10,00-20,00 | Ambos sentidos.
+   CHE-0904 | 0 | Alcañiz (Intersección N-232). | 5,6 | Alcañiz (Int. N-232). | 10,00-20,00 | Ambos sentidos.
+
+##### tabla 40 · 17 filas · en 270187 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-1 | 242 | Burgos-Castañares. | 249 | Rubena. | 16,00-21,00 | Vitoria.
+   AP-1 | 0 | Burgos-Castañares. | 77 | Miranda de Ebro. | 16,00-21,00 | Vitoria.
+   N-1 | 249 | Rubena. | 321, 45 | Límite provincias Burgos-Álava. | 16,00-21,00 | Vitoria.
+   N-1 | 329,4 | Límite provincias Álava- Burgos. | 336,2 | Treviño. | 16,00-21,00 | Vitoria.
+   N-631 | 0,0 | S. Cebrián de Castro (N-630). | 57,0 | Rionegro del Puente (N-525). | 00,00-24,00 | Ambos sentidos.
+   A-31 | 80 | Albacete. | 0 | Atalaya del Cañavate. | 10,00-14,00 | Atalaya del Cañavate.
+   N-211 | 228 | Calanda. | 270 | Caspe. | 08,00-20,00 | Ambos sentidos.
+   N-232 | 120 | Valdealgorfa. | 166 | Híjar. | 08,00-20,00 | Ambos sentidos.
+   A-2404 | 0 | Alcañiz (Intersección TE-V-7033). | 2,9 | Alcañiz (Int. N-232). | 08,00-20,00 | Ambos sentidos.
+   TE-35 | 0 | Alcañiz (Intersección N-232). | 8,6 | Valmuel (Intersección TE-V-7032). | 08,00-20,00 | Ambos sentidos.
+   TE-36 | 0 | Alcañiz (Intersección TE-V-7032). | 3,3 | Valmuel (Int. TE-35). | 08,00-20,00 | Ambos sentidos.
+   TE-V-1336 | 0 | Híjar. | 14 | Alcañiz. | 08,00-20,00 | Ambos sentidos.
+   TE-V-7032 | 0 | Alcañiz. | 10 | Alcañiz (Int. TE-35). | 08,00-20,00 | Ambos sentidos.
+   TE-V-7033 | 2 | Alcañiz. | 6,3 | Puigmoreno (Intersección TE-35). | 08,00-20,00 | Ambos sentidos.
+   CHE-0904 | 0 | Alcañiz (Intersección N-232). | 5,6 | Alcañiz (Int. N-232). | 08,00-20,00 | Ambos sentidos.
+
+##### tabla 41 · 3 filas · en 277562 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-8 | 169 | Laredo. | 139,2 | Castro-Urdiales. | 16,00-21,00 | Bilbao.
+
+##### tabla 42 · 3 filas · en 278973 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-3 | 352 | Valencia. | 292 | Requena. | 15,00-21,00 | Salida Valencia.
+
+##### tabla 43 · 21 filas · en 280390 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-6/AP-6 | 11,65 | Madrid (enlace M-40). | 61,3 | San Rafael. | 16,00-22,00 | Salida Madrid.
+   AP-6/A-6 | 61,3 | San Rafael. | 182 | Tordesillas (enlace A-62). | 16,00-22,00 | A Coruña.
+   A-1 | 11,8 | Madrid (enlace M-40). | 50 | Venturada. | 16,00-22,00 | Salida Madrid.
+   A-2 | 18,3 | Madrid (enlace M-45). | 38,7 | Meco. | 16,00-22,00 | Salida Madrid.
+   R-2 | 17,1 | Madrid (enlace M-50). | 37,5 | Meco. | 16,00-22,00 | Salida Madrid.
+   A-3 | 13 | Madrid (enlace M-50). | 80,4 | Tarancón. | 16,00-22,00 | Ambos sentidos.
+   R-3 | 7,3 | Madrid (enlace M-50). | 29,4 | Arganda. | 16,00-22,00 | Salida Madrid.
+   A-4 | 17,3 | Madrid (enlace M-50). | 62 | Ocaña. | 16,00-22,00 | Salida Madrid.
+   R-4 | 0 | Madrid (enlace M-50). | 52,5 | Dosbarrios. | 16,00-22,00 | Salida Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 106 | Talavera de la Reina. | 16,00-22,00 | Ambos sentidos.
+   R-5 | 15 | Arroyomolinos (enlace AP-41). | 30,5 | Navalcarnero. | 16,00-22,00 | Salida Madrid.
+   N-6 | 42,5 | Collado Villalba. | 62,5 | San Rafael. | 16,00-22,00 | Salida Madrid.
+   M-501 | 4 | Madrid (enlace M-50). | 59,5 | San Martín de Valdeiglesias. | 16,00-22,00 | Salida Madrid.
+   A-62 | 113 | Cabezón de Pisuerga. | 151 | Tordesillas. | 15,00-23,00 | frontera Portugal.
+   A-3 | 275 | Utiel. | 352 | Valencia. | 13,00-22,00 | Entrada Valencia.
+   A-8 | 139,2 | Castro-Urdiales. | 169 | Laredo. | 17,00-21,00 | Santander.
+   N-230{class="cuerpo_tabla_centro" rowspan="3"} | 64,1 | Benabarre. | 116,1 | Santoréns. | 17,00-24,00{class="cuerpo_tabla_centro" rowspan="3"} | Frontera Francia.{class="cuerpo_tabla_izq" rowspan="3"}
+   119,5 | Buira. | 120,9 | Bonansa.
+   133,6 | Ginaste. | 149,2 | Aneto.
+
+##### tabla 44 · 17 filas · en 288990 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-6/AP-6 | 11,65 | Madrid (enlace M-40). | 61,3 | San Rafael. | 08,00-15,00 | Salida Madrid.
+   AP-6/A-6 | 61,3 | San Rafael. | 182 | Tordesillas (enlace A-62). | 08,00-15,00 | A Coruña.
+   A-1 | 11,8 | Madrid (enlace M-40). | 50 | Venturada. | 08,00-15,00 | Salida Madrid.
+   A-2 | 18,3 | Madrid (enlace M-45). | 38,7 | Meco. | 08,00-13,00 | Salida Madrid.
+   R-2 | 17,1 | Madrid (enlace M-50). | 37,5 | Meco. | 08,00-13,00 | Salida Madrid.
+   A-3 | 13 | Madrid (enlace M-50). | 80,4 | Tarancón. | 08,00-13,00 | Ambos sentidos.
+   R-3 | 7,3 | Madrid (enlace M-50). | 29,4 | Arganda. | 08,00-13,00 | Salida Madrid.
+   A-4 | 17,3 | Madrid (enlace M-50). | 62 | Ocaña. | 08,00-13,00 | Salida Madrid.
+   R-4 | 0 | Madrid (enlace M-50). | 52,5 | Dosbarrios. | 08,00-13,00 | Salida Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 106 | Talavera de la Reina. | 08,00-15,00 | Ambos sentidos.
+   R-5 | 15 | Arroyomolinos (enlace AP-41). | 30,5 | Navalcarnero. | 08,00-15,00 | Salida Madrid.
+   N-6 | 42,5 | Collado Villalba. | 62,5 | San Rafael. | 08,00-15,00 | Salida Madrid.
+   M-501 | 4 | Madrid (enlace M-50). | 59,5 | San Martín de Valdeiglesias. | 08,00-13,00 | Salida Madrid.
+   A-62 | 113 | Cabezón de Pisuerga. | 151 | Tordesillas. | 08,00-15,00 | frontera Portugal.
+   A-8 | 139,2 | Castro-Urdiales. | 169 | Laredo. | 10,00-15,00 | Santander.
+
+##### tabla 45 · 30 filas · en 296274 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-1 | 118,3 | Boceguillas. | 11,8 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-2 | 102 | Almadrones. | 10,8 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-3 | 177 | Atalaya del Cañavate. | 6,9 | Madrid (enlace M-40). | 16,00-24,00 | Entrada Madrid.
+   A-3 | 25 | Arganda (salida 25). | 80,4 | Tarancón. | 16,00-24,00 | Salida Madrid.
+   A-4 | 122 | Madridejos. | 6,7 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-5 | 126 | Talavera de la Reina. | 11,8 | Madrid (enlace M-40). | 16,00-24,00 | Entrada Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 126 | Talavera de la Reina. | 16,00-24,00 | Salida Madrid.
+   A-6 | 184 | Tordesillas (enlace A-62). | 123 | Arévalo (Ávila). | 16,00-23,00 | Sentido Madrid.
+   A-6 | 123 | Arévalo. | 110 | Adanero. | 16,00-24,00 | Entrada Madrid.
+   AP-6 | 110 | Adanero. | 60,5 | San Rafael. | 16,00-24,00 | Entrada Madrid.
+   A-6 | 22,3 | Las Rozas (enlace M-50). | 6,8 | Madrid. | 16,00-24,00 | Entrada Madrid.
+   N-6 | 110 | Adanero. | 42,5 | Collado Villalba. | 16,00-24,00 | Entrada Madrid.
+   AP-51 | 104,8 | Ávila. | 81,8 | Villacastín (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   AP-61 | 88,55 | Segovia. | 61,50 | San Rafael (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   N-110 | 246 | Berrocalejo Aragona. | 228 | Villacastín (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   N-603 | 74,9 | Otero de Herreros. | 64 | San Rafael (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   M-501 | 59,5 | S. Martín de Valdeiglesias. | 0 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-62 | 151 | Tordesillas. | 125 | Valladolid. | 15:00-23:00 | Burgos.
+   A-1 | 242 | Burgos-Castañares. | 249 | Rubena. | 16,00-21,00 | Vitoria.
+   AP-1 | 0 | Burgos-Castañares. | 77 | Miranda de Ebro. | 16,00-21,00 | Vitoria.
+   N-1 | 249 | Rubena. | 321, 45 | Límite provincias Burgos-Álava. | 16,00-21,00 | Vitoria.
+   N-1 | 329,4 | Límite provincias Álava-Burgos. | 336,2 | Treviño. | 16,00-21,00 | Vitoria.
+   A-8 | 169 | Laredo. | 139,2 | Castro-Urdiales. | 16,00-21,00 | Bilbao.
+   A-3 | 352 | Valencia. | 292 | Requena. | 09,00-21,00 | Salida Valencia.
+   A-3 | 275 | Utiel. | 352 | Valencia. | 13,00-21,00 | Entrada Valencia.
+   N-230{class="cuerpo_tabla_centro" rowspan="3"} | 149,2 | Aneto. | 133,6 | Ginaste. | 13,00-20,00{class="cuerpo_tabla_centro" rowspan="3"} | Benabarre.{class="cuerpo_tabla_izq" rowspan="3"}
+   120,9 | Bonansa. | 119,5 | Buira.
+   116,1 | Santoréns. | 64,1 | Benabarre.
+
+##### tabla 46 · 18 filas · en 308613 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-6/AP-6 | 11,65 | Madrid (enlace M-40). | 61,3 | San Rafael. | 16,00-22,00 | Salida Madrid.
+   AP-6/A-6 | 61,3 | San Rafael. | 182 | Tordesillas (enlace A-62). | 16,00-22,00 | A Coruña.
+   A-1 | 11,8 | Madrid (enlace M-40). | 50 | Venturada. | 16,00-22,00 | Salida Madrid.
+   A-2 | 18,3 | Madrid (enlace M-45). | 38,7 | Meco. | 16,00-22,00 | Salida Madrid.
+   R-2 | 17,1 | Madrid (enlace M-50). | 37,5 | Meco. | 16,00-22,00 | Salida Madrid.
+   A-3 | 13 | Madrid (enlace M-50). | 80,4 | Tarancón. | 16,00-22,00 | Ambos sentidos.
+   R-3 | 7,3 | Madrid (enlace M-50). | 29,4 | Arganda. | 16,00-22,00 | Salida Madrid.
+   A-4 | 17,3 | Madrid (enlace M-50). | 62 | Ocaña. | 16,00-22,00 | Salida Madrid.
+   R-4 | 0 | Madrid (enlace M-50). | 52,5 | Dosbarrios. | 16,00-22,00 | Salida Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 106 | Talavera de la Reina. | 16,00-22,00 | Ambos sentidos.
+   R-5 | 15 | Arroyomolinos (enlace AP-41). | 30,5 | Navalcarnero. | 16,00-22,00 | Salida Madrid.
+   N-6 | 42,5 | Collado Villalba. | 62,5 | San Rafael. | 16,00-22,00 | Salida Madrid.
+   M-501 | 4 | Madrid (enlace M-50). | 59,5 | San Martín de Valdeiglesias. | 16,00-22,00 | Salida Madrid.
+   A-62 | 113 | Cabezón de Pisuerga. | 151 | Tordesillas. | 15,00-23,00 | frontera Portugal.
+   A-3 | 275 | Utiel. | 352 | Valencia. | 15,00-22,00 | Entrada Valencia.
+   A-8 | 139,2 | Castro-Urdiales. | 169 | Laredo. | 17,00-21,00 | Santander.
+
+##### tabla 47 · 17 filas · en 316301 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-6/AP-6 | 11,65 | Madrid (enlace M-40). | 61,3 | San Rafael. | 08,00-15,00 | Salida Madrid.
+   AP-6/A-6 | 61,3 | San Rafael. | 182 | Tordesillas (enlace A-62). | 08,00-15,00 | A Coruña.
+   A-1 | 11,8 | Madrid (enlace M-40). | 50 | Venturada. | 08,00-15,00 | Salida Madrid.
+   A-2 | 18,3 | Madrid (enlace M-45). | 38,7 | Meco. | 08,00-13,00 | Salida Madrid.
+   R-2 | 17,1 | Madrid (enlace M-50). | 37,5 | Meco. | 08,00-13,00 | Salida Madrid.
+   A-3 | 13 | Madrid (enlace M-50). | 80,4 | Tarancón. | 08,00-13,00 | Ambos sentidos.
+   R-3 | 7,3 | Madrid (enlace M-50). | 29,4 | Arganda. | 08,00-13,00 | Salida Madrid.
+   A-4 | 17,3 | Madrid (enlace M-50). | 62 | Ocaña. | 08,00-13,00 | Salida Madrid.
+   R-4 | 0 | Madrid (enlace M-50). | 52,5 | Dosbarrios. | 08,00-13,00 | Salida Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 106 | Talavera de la Reina. | 08,00-15,00 | Ambos sentidos.
+   R-5 | 15 | Arroyomolinos (enlace AP-41). | 30,5 | Navalcarnero. | 08,00-15,00 | Salida Madrid.
+   N-6 | 42,5 | Collado Villalba. | 62,5 | San Rafael. | 08,00-15,00 | Salida Madrid.
+   M-501 | 4 | Madrid (enlace M-50). | 59,5 | San Martín de Valdeiglesias. | 08,00-13,00 | Salida Madrid.
+   A-62 | 113 | Cabezón de Pisuerga. | 151 | Tordesillas. | 08,00-15,00 | frontera Portugal.
+   A-8 | 139,2 | Castro-Urdiales. | 169 | Laredo. | 11,00-14,00 | Santander.
+
+##### tabla 48 · 3 filas · en 323586 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-8 | 169 | Laredo. | 139,2 | Castro-Urdiales. | 16,00-21,00 | Bilbao.
+
+##### tabla 49 · 25 filas · en 325007 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-1 | 118,3 | Boceguillas. | 11,8 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-2 | 107 | Mirabueno. | 10,8 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-3 | 177 | Atalaya del Cañavate. | 6,9 | Madrid (enlace M-40). | 16,00-24,00 | Entrada Madrid.
+   A-3 | 25 | Arganda (salida 25). | 80,4 | Tarancón. | 16,00-24,00 | Salida Madrid.
+   A-4 | 122 | Madridejos. | 6,7 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-5 | 126 | Talavera de la Reina. | 11,8 | Madrid (enlace M-40). | 16,00-24,00 | Entrada Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 126 | Talavera de la Reina. | 16,00-24,00 | Salida Madrid.
+   A-6 | 184 | Tordesillas (enlace A-62). | 123 | Arévalo (Ávila). | 16,00-23,00 | Entrada Madrid.
+   A-6 | 123 | Arévalo. | 110 | Adanero. | 16,00-24,00 | Entrada Madrid.
+   AP-6 | 110 | Adanero. | 60,5 | San Rafael. | 16,00-24,00 | Entrada Madrid.
+   A-6 | 22,3 | Las Rozas (enlace M-50). | 6,8 | Madrid. | 16,00-24,00 | Entrada Madrid.
+   N-6 | 110 | Adanero. | 42,5 | Collado Villalba. | 16,00-24,00 | Entrada Madrid.
+   AP-51 | 104,8 | Ávila. | 81,8 | Villacastín (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   AP-61 | 88,55 | Segovia. | 61,50 | San Rafael (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   N-110 | 246 | Berrocalejo Aragona. | 228 | Villacastín (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   N-603 | 74,9 | Otero de Herreros. | 64 | San Rafael (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   M-501 | 59,5 | S. Martín de Valdeiglesias. | 0 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-62 | 155 | Tordesillas (enlace A-6). | 125 | Valladolid. | 16,00-23,00 | Burgos.
+   A-1 | 242 | Burgos-Castañares. | 249 | Rubena. | 16,00-21,00 | Vitoria.
+   AP-1 | 0 | Burgos-Castañares. | 77 | Miranda de Ebro. | 16,00-21,00 | Vitoria.
+   N-1 | 249 | Rubena. | 321, 45 | Límite provincias Burgos-Álava. | 16,00-21,00 | Vitoria.
+   N-1 | 329,4 | Límite provincias Álava-Burgos. | 336,2 | Treviño. | 16,00-21,00 | Vitoria.
+   A-3 | 352 | Valencia. | 292 | Requena. | 15,00-21,00 | Salida Valencia.
+
+##### tabla 50 · 7 filas · en 335650 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   CV-50 | 72,5 | Cheste. | 76 | Cheste. | 17,00-24,00 | Ambos sentidos.
+   CV-378 | 0,5 | Cheste. | 4,9 | Cheste. | 17,00-22,00 | Ambos sentidos.
+   CV-383 | 0,0 | Cheste. | 11,6 | Loriguilla. | 07,00-24,00 | Ambos sentidos.
+   CV-386 | 0,0 | Chiva. | 0,930 | Cheste. | 06:00-20:00 | Ambos sentidos.
+   CV-3845 | 0,0 | Cheste. | 3,5 | Cheste. | 07,00-24,00 | Ambos sentidos.
+
+##### tabla 51 · 10 filas · en 338707 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-3 | 352 | Valencia. | 319 | Buñol. | 07,00-14,00 | Salida Valencia.
+   A-3 | 275 | Utiel. | 352 | Valencia. | 14,00-22,00 | Entrada Valencia.
+   CV-50 | 72,5 | Cheste. | 76 | Cheste. | 00,00-06,00 | Ambos sentidos.
+   CV-50 | 72,5 | Cheste. | 76 | Cheste. | 17,00-24,00 | Ambos sentidos.
+   CV-378 | 0,5 | Cheste. | 4,9 | Cheste. | 06,00-22,00 | Ambos sentidos.
+   CV-383 | 0,0 | Cheste. | 11,6 | Loriguilla. | 00,00-24,00 | Ambos sentidos.
+   CV-386 | 0,0 | Chiva. | 0,930 | Cheste. | 06:00-20:00 | Ambos sentidos.
+   CV-3845 | 0,0 | Cheste. | 3,5 | Cheste. | 07,00-24,00 | Ambos sentidos.
+
+##### tabla 52 · 9 filas · en 342967 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-3 | 352 | Valencia. | 319 | Buñol. | 07,00-18,00 | Salida Valencia.
+   A-3 | 275 | Utiel. | 352 | Valencia. | 14,00-22,00 | Entrada Valencia.
+   CV-50 | 72,5 | Cheste. | 76 | Cheste. | 00,00-20,00 | Ambos sentidos.
+   CV-378 | 0,5 | Cheste. | 4,9 | Cheste. | 06,00-18,00 | Ambos sentidos.
+   CV-383 | 0,0 | Cheste. | 11,6 | Loriguilla. | 00,00-20,00 | Ambos sentidos.
+   CV-386 | 0,0 | Chiva. | 0,930 | Cheste. | 06:00-20:00 | Ambos sentidos.
+   CV-3845 | 0,0 | Cheste. | 3,5 | Cheste. | 07,00-20,00 | Ambos sentidos.
+
+##### tabla 53 · 19 filas · en 346827 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-6/AP-6 | 11,65 | Madrid (enlace M-40). | 61,3 | San Rafael. | 16,00-22,00 | Salida Madrid.
+   AP-6/A-6 | 61,3 | San Rafael. | 182 | Tordesillas (enlace A-62). | 16,00-22,00 | A Coruña.
+   A-1 | 11,8 | Madrid (enlace M-40). | 50 | Venturada. | 16,00-22,00 | Salida Madrid.
+   A-2 | 18,3 | Madrid (enlace M-45). | 38,7 | Meco. | 16,00-22,00 | Salida Madrid.
+   R-2 | 17,1 | Madrid (enlace M-50). | 37,5 | Meco. | 16,00-22,00 | Salida Madrid.
+   A-3 | 13 | Madrid (enlace M-50). | 80,4 | Tarancón. | 16,00-22,00 | Salida Madrid.
+   R-3 | 7,3 | Madrid (enlace M-50). | 29,4 | Arganda. | 16,00-22,00 | Salida Madrid.
+   A-4 | 17,3 | Madrid (enlace M-50). | 62 | Ocaña. | 16,00-22,00 | Salida Madrid.
+   R-4 | 0 | Madrid (enlace M-50). | 52,5 | Dosbarrios. | 16,00-22,00 | Salida Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 106 | Talavera de la Reina. | 16,00-22,00 | Ambos sentidos.
+   R-5 | 15 | Arroyomolinos (enlace AP-41). | 30,5 | Navalcarnero. | 16,00-22,00 | Salida Madrid.
+   N-6 | 42,5 | Collado Villalba. | 62,5 | San Rafael. | 16,00-22,00 | Salida Madrid.
+   M-501 | 4 | Madrid (enlace M-50). | 59,5 | San Martín de Valdeiglesias. | 16,00-22,00 | Salida Madrid.
+   A-62 | 113 | Cabezón de Pisuerga. | 151 | Tordesillas. | 15,00-23,00 | frontera Portugal.
+   N-631 | 0,0 | S. Cebrián de Castro (N-630). | 57,0 | Rionegro del Puente (N-525). | 15,00-24,00 | Ambos sentidos.
+   A-3 | 275 | Utiel. | 352 | Valencia. | 15,00-22,00 | Entrada Valencia.
+   A-8 | 139,2 | Castro-Urdiales. | 169 | Laredo. | 17,00-21,00 | Santander.
+
+##### tabla 54 · 17 filas · en 354973 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-6/AP-6 | 11,65 | Madrid (enlace M-40). | 61,3 | San Rafael. | 08,00-15,00 | Salida Madrid.
+   AP-6/A-6 | 61,3 | San Rafael. | 182 | Tordesillas (enlace A-62). | 08,00-15,00 | A Coruña.
+   A-1 | 11,8 | Madrid (enlace M-40). | 50 | Venturada. | 08,00-15,00 | Salida Madrid.
+   A-2 | 18,3 | Madrid (enlace M-45). | 38,7 | Meco. | 08,00-13,00 | Salida Madrid.
+   R-2 | 17,1 | Madrid (enlace M-50). | 37,5 | Meco. | 08,00-13,00 | Salida Madrid.
+   A-3 | 13 | Madrid (enlace M-50). | 80,4 | Tarancón. | 08,00-13,00 | Salida Madrid.
+   R-3 | 7,3 | Madrid (enlace M-50). | 29,4 | Arganda. | 08,00-13,00 | Salida Madrid.
+   A-4 | 17,3 | Madrid (enlace M-50). | 62 | Ocaña. | 08,00-13,00 | Salida Madrid.
+   R-4 | 0 | Madrid (enlace M-50). | 52,5 | Dosbarrios. | 08,00-13,00 | Salida Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 106 | Talavera de la Reina. | 08,00-15,00 | Ambos sentidos.
+   R-5 | 15 | Arroyomolinos (enlace AP-41). | 30,5 | Navalcarnero. | 08,00-15,00 | Salida Madrid.
+   N-6 | 42,5 | Collado Villalba. | 62,5 | San Rafael. | 08,00-15,00 | Salida Madrid.
+   M-501 | 4 | Madrid (enlace M-50). | 59,5 | San Martín de Valdeiglesias. | 08,00-13,00 | Salida Madrid.
+   A-62 | 113 | Cabezón de Pisuerga. | 151 | Tordesillas. | 08,00-15,00 | frontera Portugal.
+   A-8 | 139,2 | Castro-Urdiales. | 169 | Laredo. | 11,00-14,00 | Santander.
+
+##### tabla 55 · 3 filas · en 362270 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-8 | 169 | Laredo. | 139,2 | Castro-Urdiales. | 16,00-21,00 | Bilbao.
+
+##### tabla 56 · 34 filas · en 363703 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-1 | 118,3 | Boceguillas. | 11,8 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-2 | 107 | Mirabueno. | 10,8 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-3 | 177 | Atalaya del Cañavate. | 6,9 | Madrid (enlace M-40). | 16,00-24,00 | Entrada Madrid.
+   A-3 | 25 | Arganda (salida 25). | 80,4 | Tarancón. | 16,00-24,00 | Salida Madrid.
+   A-4 | 122 | Madridejos. | 6,7 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-5 | 126 | Talavera de la Reina. | 11,8 | Madrid (enlace M-40). | 16,00-24,00 | Entrada Madrid.
+   A-5 | 15,6 | Madrid (enlace M-50). | 126 | Talavera de la Reina. | 16,00-24,00 | Salida Madrid.
+   A-6 | 184 | Tordesillas (enlace A-62). | 123 | Arévalo. | 16,00-23,00 | Entrada Madrid.
+   A-6 | 123 | Arévalo. | 110 | Adanero. | 16,00-24,00 | Entrada Madrid.
+   AP-6 | 110 | Adanero. | 60,5 | San Rafael. | 16,00-24,00 | Entrada Madrid.
+   A-6 | 22,3 | Las Rozas (enlace M-50). | 6,8 | Madrid. | 16,00-24,00 | Entrada Madrid.
+   N-6 | 110 | Adanero. | 42,5 | Collado Villalba. | 16,00-24,00 | Entrada Madrid.
+   AP-51 | 104,8 | Ávila. | 81,8 | Villacastín (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   AP-61 | 88,55 | Segovia. | 61,50 | San Rafael (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   N-110 | 246 | Berrocalejo Aragona. | 228 | Villacastín (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   N-603 | 74,9 | Otero de Herreros. | 64 | San Rafael (enlace AP-6). | 16,00-24,00 | Entrada Madrid.
+   M-501 | 59,5 | S. Martín de Valdeiglesias. | 0 | Madrid (enlace M-40). | 16,00-22,00 | Entrada Madrid.
+   A-62 | 155 | Tordesillas (enlace A-6). | 125 | Valladolid. | 16,00-23,00 | Burgos.
+   A-3 | 352 | Valencia. | 292 | Requena. | 13,00-21,00 | Salida Valencia.
+   A-3 | 275 | Utiel. | 352 | Valencia. | 17,00-21,00 | Entrada Valencia.
+   A-4 | 323 | Andújar. | 230 | Almuradiel. | 09,00-22,00 | Sentido Madrid.
+   A-4 | 230 | Almuradiel. | 300 | Bailén. | 09,00-22,00 | Sentido Sevilla.
+   A-44 | 36 | Jaén. | 0 | Bailén. | 09,00-22,00 | Sentido Bailén.
+   A-1 | 242 | Burgos-Castañares. | 249 | Rubena. | 16,00-21,00 | Vitoria.
+   AP-1 | 0 | Burgos-Castañares. | 77 | Miranda de Ebro. | 16,00-21,00 | Vitoria.
+   N-1 | 249 | Rubena. | 321, 45 | Límite provincias Burgos-Álava. | 16,00-21,00 | Vitoria.
+   N-1 | 329,4 | Límite provincias Álava-Burgos. | 336,2 | Treviño. | 16,00-21,00 | Vitoria.
+   N-631 | 0,0 | S. Cebrián de Castro (N-630). | 57,0 | Rionegro del Puente (N-525). | 07,00-24,00 | Ambos sentidos.
+   A-8 | 169 | Laredo. | 139,2 | Castro-Urdiales. | 16,00-21,00 | Bilbao.
+   N-230{class="cuerpo_tabla_centro" rowspan="3"} | 149,2 | Aneto. | 133,6 | Ginaste. | 13,00-20,00{class="cuerpo_tabla_centro" rowspan="3"} | Benabarre.{class="cuerpo_tabla_izq" rowspan="3"}
+   120,9 | Bonansa. | 119,5 | Buira.
+   116,1 | Santoréns. | 64,1 | Benabarre.
+
+##### tabla 57 · 5 filas · en 377711 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   N-230{class="cuerpo_tabla_centro" rowspan="3"} | 64,1 | Benabarre | 116,1 | Santoréns | 17,00-24,00{class="cuerpo_tabla_centro" rowspan="3"} | Frontera Francia{class="cuerpo_tabla_izq" rowspan="3"}
+   119,5 | Buira | 120,9 | Bonansa
+   133,6 | Ginaste | 149,2 | Aneto
+
+##### tabla 58 · 5 filas · en 380112 · antes: ANEXO III Mercancías peligrosas: Materias exentas a) Materias totalmente exentas de las prohibiciones establecidas en los puntos B.2.1 y B.2.2 del texto dispositivo de esta resolución, de modo permanente y sin necesidad de ser solicitada, tanto al propio transporte de la mercancía peligrosa de que se trate, como en lo relativo al idéntico itinerario utilizado en la ida y vuelta del mencionado transporte).
+   Mercancías | Condiciones del transporte
+   – Gases licuados de uso doméstico, embotellado o en cisterna, bien para su transporte a puntos de distribución o para reparto a consumidores. | Las previstas en el ADR para cada producto.
+   – Materias destinadas al aprovisionamiento de estaciones de servicio, incluidas los combustibles destinados a centros de consumo propio para el aprovisionamiento de vehículos de transporte por carretera. – Combustibles con destino a puertos, aeropuertos y bases estacionales de aeronaves de lucha con
+   -Gases necesarios para el funcionamiento de centros sanitarios, y gases transportados a particulares para asistencia sanitaria domiciliaria, así como su suministro a almacenes cuando se acredite que se transportan a estos destinos. | Las previstas en el ADR para cada producto.
+   (*) El Ministerio para la Transición Ecológica y el Reto Demográfico, y las Comunidades Autónomas comunicarán al Organismo Autónomo Jefatura Central de Tráfico con la suficiente antelación, la ubicación, accesos y periodo de funcionamiento de las bases estacionales de aeronaves para la lucha contra 
+
+##### tabla 59 · 6 filas · en 382695 · antes: b) Materias que pueden ser eximidas mediante autorización especial de la prohibición a que hace referencia el epígrafe B.2.1 correspondiente al apartado primero del texto dispositivo de esta resolución, siempre y cuando se solicite y justifique la necesidad de circular:
+   Mercancías | Condiciones del transporte
+   – Productos indispensables para el funcionamiento continuo de centros industriales. | Las previstas en el ADR para cada producto.
+   – Productos con origen o destino en centros sanitarios no contemplados en el apartado a). | Las previstas en el ADR para cada producto.
+   – Transportes de mercancías peligrosas hacia o desde los puertos marítimos y aeropuertos cuando inevitablemente tengan que circular las fechas objeto de prohibición. | Las previstas en el ADR para cada producto.
+   – Material de pirotecnia. | Las que sean impuestas en la autorización.
+   – Otras materias que, por circunstancias de carácter excepcional, se considere indispensable sean transportadas. | Las que sean impuestas en la autorización.
+
+##### tabla 60 · 291 filas · en 384457 · antes: ANEXO IV Red de itinerarios para mercancías peligrosas (RIMP)
+   Comunidad Autónoma | Carretera | Itinerario | Provincia
+   ANDALUCÍA{class="cuerpo_tabla_centro" rowspan="47"} | A-4{class="cuerpo_tabla_centro" rowspan="4"} | DOSBARRIOS-SEVILLA (SE-30)-DOS HERMANAS (AP-4).{class="cuerpo_tabla_izq" rowspan="3"} | JAÉN.
+   CÓRDOBA.
+   SEVILLA.
+   PTO. REAL-S. FERNANDO (TRES CAMINOS pk.12 CA-33). | CÁDIZ.
+   A-7{class="cuerpo_tabla_centro" rowspan="4"} | ALGECIRAS-GUADIARO. | CÁDIZ.
+   TORREMOLINOS-MURCIA-MONFORTE.{class="cuerpo_tabla_izq" rowspan="3"} | MÁLAGA.
+   GRANADA.
+   ALMERÍA.
+   A-32 | BAILÉN (A-44)-VILLANUEVA DEL ARZOBISPO (N-322). | JAÉN.
+   A-44{class="cuerpo_tabla_centro" rowspan="2"} | BAILÉN-VÉLEZ BENAUDALLA (A-7).{class="cuerpo_tabla_izq" rowspan="2"} | JAÉN.
+   GRANADA.
+   A-45{class="cuerpo_tabla_centro" rowspan="2"} | CÓRDOBA (A-4)-ALTO PEDRIZAS (AP-46).{class="cuerpo_tabla_izq" rowspan="2"} | CÓRDOBA.
+   MÁLAGA.
+   A-48 | SAN FERNANDO-VEJER. | CÁDIZ.
+   A-49{class="cuerpo_tabla_centro" rowspan="2"} | SEVILLA-FRONTERA PORTUGAL.{class="cuerpo_tabla_izq" rowspan="2"} | SEVILLA.
+   HUELVA.
+   A-66{class="cuerpo_tabla_centro" rowspan="2"} | VIRGEN DEL CAMINO (AP-66)-SEVILLA (SE-30).{class="cuerpo_tabla_izq" rowspan="2"} | HUELVA.
+   SEVILLA.
+   A-92{class="cuerpo_tabla_centro" rowspan="4"} | SEVILLA-ALMERÍA.{class="cuerpo_tabla_izq" rowspan="4"} | SEVILLA.
+   MÁLAGA.
+   GRANADA.
+   ALMERIA.
+   A-92M | ENTRE A-92 Y A-45. | MÁLAGA.
+   A-92-N/A-91{class="cuerpo_tabla_centro" rowspan="2"} | GUADIX-PTO. LUMBRERAS.{class="cuerpo_tabla_izq" rowspan="2"} | GRANADA.
+   ALMERÍA.
+   …
+   RM-23 | ENLACE RM-2-RM-3. | MURCIA.
+   LA RIOJA{class="cuerpo_tabla_centro" rowspan="4"} | A-12 | LOGROÑO (LO-20)-STO. DOMINGO CALZADA. | LA RIOJA.
+   A-12/LO-20 | L.P. NAVARRA-LO-20-RECAJO (AP-68). | LA RIOJA.
+   AP-68 | ZARAGOZA-L.P. NAVARRA/L.P. NAVARRA-L.P. ÁLAVA. | LA RIOJA.
+   N-111 | SORIA-AP-68 (LOGROÑO). | LA RIOJA.
+   (*) Solamente se podrá circular entre las 23:00 y 6:00 horas del día siguiente.{colspan="4"}
+
+##### tabla 61 · 4 filas · en 439717 · antes:  las ocho hasta las quince horas, y en el último la correspondiente a domingo o día festivo, quedando el resto de días festivos sin restricción. Además, en la víspera del primer día festivo, distinta de sábado, se aplicará la restricción desde las dieciséis hasta las veinticuatro horas. 2.º Restricciones específicas A) Mercancías peligrosas (apartado B.2.1 del texto dispositivo). – Por fechas en todas las carreteras:
+   Fechas | Horas
+   Domingo 5 de abril. | 08:00 a 24:00 horas.
+   Lunes 6 de abril. | 08:00 a 24:00 horas (en Castilla-La Mancha y Región de Murcia).
+   Sábado 1 de agosto. | 08:00 a 15:00 horas.
+
+##### tabla 62 · 12 filas · en 440611 · antes: – Por fechas en determinadas carreteras:
+   Carretera | Puntos kilométricos | Población | Provincia | Horario restringido
+   M-40 (CRECIENTE). | PK.46 AL 57 (TÚNELES DEL PARDO). | MADRID. | MADRID. | DE 07:00 a 10:00 h. (DÍAS LABORABLES).
+   M-40 (DECRECIENTE). | PK.57 AL 46 (TÚNELES DEL PARDO). | MADRID. | MADRID. | DE 18:00 a 21:00 h. (DÍAS LABORABLES).
+   M-40 (DECRECIENTE). | PK.25 AL 9 (DE A-42 a A-2). | MADRID. | MADRID. | DE 07:00 a 10:00 h. (DÍAS LABORABLES).
+   M-40 (CRECIENTE). | PK.9 AL 25 (DE A-2 a A-42). | MADRID. | MADRID. | DE 18:00 a 21:00 h. (DÍAS LABORABLES).
+   M-50 (CRECIENTE). | PK.68,9 AL 74,1 (TÚNELES BOADILLA-VALDEPASTORES). | BOADILLA DEL MONTE. | MADRID. | DE 07:00 a 10:00 h. (DÍAS LABORABLES).
+   M-50 (DECRECIENTE). | PK.77,7 AL 72,7 (TÚNELES BOADILLA-VALDEPASTORES). | BOADILLA DEL MONTE. | MADRID. | DE 18:00 a 21:00 h. (DÍAS LABORABLES).
+   M-111. | PK.1,1 AL 5,0 (TÚNEL BARAJAS). | BARAJAS. | MADRID. | DE 06:00 a 23:00 h. (TODOS DÍAS DEL AÑO).
+   N-234. | PK 352,8 AL 361. | SORIA. | SORIA. | DE 08:00 a 23:00 h. (días 30 mayo, 6 y 25 junio).
+   N-330. | PK. 666,7 AL 672,5 (TÚNEL DE SOMPORT). | CANFRANC. | HUESCA. | Resolución de 2 de septiembre de 2010, de la Dirección General de Tráfico (BOE del 15 de septiembre).
+   N-433. | PK. 35,4 AL 104,2 (ENLACE N-435). | EL GARROBO-JABUGO. | SEVILLA-HUELVA. | SÁBADOS DE 11:00 a 22:00 h (MESES DE NOVIEMBRE Y DICIEMBRE).
+   CA-36. | PK. 2,3 AL 6 (PUENTE JOSÉ LEÓN DE CARRANZA). | CÁDIZ. | CÁDIZ. | DE 00:00 a 24:00 h. (TODOS DÍAS DEL AÑO).
+
+##### tabla 63 · 4 filas · en 445362 · antes: B) Vehículos que precisan autorización complementaria de circulación (apartado B.3.1 del texto dispositivo). – Por fechas en todas las carreteras:
+   Fechas | Horas
+   Domingo 5 de abril. | 08:00 a 24:00 horas.
+   Lunes 6 de abril. | 08:00 a 24:00 horas (en Castilla-La Mancha, Madrid, Región de Murcia y provincia de Jaén).
+   Sábado 1 de agosto. | 08:00 a 15:00 horas.
+
+##### tabla 64 · 32 filas · en 446331 · antes: – En acceso a ciudades los días laborables, excepto grúas de elevación de más de 5 ejes:
+   Provincia | Carretera | Puntos kilométricos | Sentido | Horario restringido
+   GRANADA. | GR-30. | 0 AL 26,824. | AMBOS SENTIDOS. | 07:00 a 23:00 horas.
+   MADRID(*).{class="cuerpo_tabla_izq" rowspan="2"} | A-1.{class="cuerpo_tabla_izq" rowspan="2"} | PK. 11,8 AL 50.{class="cuerpo_tabla_izq" rowspan="2"} | DECRECIENTE. | 07:00 a 09:00 horas.
+   CRECIENTE. | 18:00 a 21:00 horas.
+   MADRID(*).{class="cuerpo_tabla_izq" rowspan="2"} | A-2.{class="cuerpo_tabla_izq" rowspan="2"} | PK. 10,8 AL 38.{class="cuerpo_tabla_izq" rowspan="2"} | DECRECIENTE. | 07:00 a 09:00 horas.
+   CRECIENTE. | 18:00 a 21:00 horas.
+   MADRID(*).{class="cuerpo_tabla_izq" rowspan="2"} | A-3.{class="cuerpo_tabla_izq" rowspan="2"} | PK. 7 AL 40.{class="cuerpo_tabla_izq" rowspan="2"} | DECRECIENTE. | 07:00 a 09:00 horas.
+   CRECIENTE. | 18:00 a 21:00 horas.
+   MADRID(*).{class="cuerpo_tabla_izq" rowspan="2"} | A-4.{class="cuerpo_tabla_izq" rowspan="2"} | PK. 6,7 AL 30.{class="cuerpo_tabla_izq" rowspan="2"} | DECRECIENTE. | 07:00 a 09:00 horas.
+   CRECIENTE. | 18:00 a 21:00 horas.
+   MADRID(*).{class="cuerpo_tabla_izq" rowspan="2"} | A-42.{class="cuerpo_tabla_izq" rowspan="2"} | PK. 6,2 AL 27,5.{class="cuerpo_tabla_izq" rowspan="2"} | DECRECIENTE. | 07:00 a 09:00 horas.
+   CRECIENTE. | 18:00 a 21:00 horas.
+   MADRID(*).{class="cuerpo_tabla_izq" rowspan="2"} | A-5.{class="cuerpo_tabla_izq" rowspan="2"} | PK. 11,2 AL 35.{class="cuerpo_tabla_izq" rowspan="2"} | DECRECIENTE. | 07:00 a 09:00 horas.
+   CRECIENTE. | 18:00 a 21:00 horas.
+   MADRID(*).{class="cuerpo_tabla_izq" rowspan="2"} | A-6.{class="cuerpo_tabla_izq" rowspan="2"} | PK. 6,8 AL 39,5.{class="cuerpo_tabla_izq" rowspan="2"} | DECRECIENTE. | 07:00 a 09:00 horas.
+   CRECIENTE. | 18:00 a 21:00 horas.
+   MADRID(*).{class="cuerpo_tabla_izq" rowspan="2"} | M-607.{class="cuerpo_tabla_izq" rowspan="2"} | PK. 9,2 AL 39,4.{class="cuerpo_tabla_izq" rowspan="2"} | DECRECIENTE. | 07:00 a 09:00 horas.
+   CRECIENTE. | 18:00 a 21:00 horas.
+   MADRID(*).{class="cuerpo_tabla_izq" rowspan="2"} | M-40.{class="cuerpo_tabla_izq" rowspan="2"} | PK. 0 AL 61,3.{class="cuerpo_tabla_izq" rowspan="2"} | AMBOS SENTIDOS. | 07:00 a 09:00 horas.
+   AMBOS SENTIDOS. | 18:00 a 21:00 horas.
+   MADRID(*).{class="cuerpo_tabla_izq" rowspan="2"} | M-45.{class="cuerpo_tabla_izq" rowspan="2"} | PK. 0 AL 31.{class="cuerpo_tabla_izq" rowspan="2"} | AMBOS SENTIDOS. | 07:00 a 09:00 horas.
+   AMBOS SENTIDOS. | 18:00 a 21:00 horas.
+   MADRID(*).{class="cuerpo_tabla_izq" rowspan="2"} | M-50.{class="cuerpo_tabla_izq" rowspan="2"} | PK. 0 AL 84,5.{class="cuerpo_tabla_izq" rowspan="2"} | AMBOS SENTIDOS. | 07:00 a 09:00 horas.
+   AMBOS SENTIDOS. | 18:00 a 21:00 horas.
+   MADRID(*).{class="cuerpo_tabla_izq" rowspan="2"} | M-501.{class="cuerpo_tabla_izq" rowspan="2"} | PK. 0 AL 21,7.{class="cuerpo_tabla_izq" rowspan="2"} | DECRECIENTE. | 07:00 a 09:00 horas.
+   CRECIENTE. | 18:00 a 21:00 horas.
+   MADRID(*).{class="cuerpo_tabla_izq" rowspan="2"} | M-505.{class="cuerpo_tabla_izq" rowspan="2"} | PK. 0 AL 29,5.{class="cuerpo_tabla_izq" rowspan="2"} | DECRECIENTE. | 07:00 a 09:00 horas.
+   CRECIENTE. | 18:00 a 21:00 horas.
+   MADRID(*).{class="cuerpo_tabla_izq" rowspan="2"} | M-506.{class="cuerpo_tabla_izq" rowspan="2"} | PK. 0 AL 53.{class="cuerpo_tabla_izq" rowspan="2"} | AMBOS SENTIDOS. | 07:00 a 09:00 horas.
+   AMBOS SENTIDOS. | 18:00 a 21:00 horas.
+   SORIA. | N-234. | PK 352,8 AL 361. | AMBOS SENTIDOS. | DE 08:00 A 23:00 h. (días 30 mayo, 6 y 25 junio).
+   (*) Excepto en el mes de agosto.{colspan="5"}
+
+##### tabla 65 · 3 filas · en 454957 · antes: 3.º Prohibición de adelantamiento a determinados vehículos Conforme al apartado D.3.1 del texto dispositivo de esta resolución, se establecen los siguientes tramos con prohibición de adelantamiento a determinados vehículos.
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-62 | 101 | Cubillas de Santa Marta. | 151 | Tordesillas. | 15,00-23,00 | Ambos sentidos.
+
+##### tabla 66 · 3 filas · en 456365 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-62 | 101 | Cubillas de Santa Marta. | 151 | Tordesillas. | 15,00-23,00 | Frontera Portugal.
+
+##### tabla 67 · 5 filas · en 457808 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   A-49 | 0 | Camas. | 23 | Huévar del Aljarafe. | 09,00-11,00 14,00-20,00 | Ayamonte.
+   A-49 | 23 | Huévar del Aljarafe. | 50 | Bollullos Par del Condado. | 09,00-20,00 | Ayamonte.
+   AP-4 | 13,5 | Dos Hermanas. | 78 | Jerez de la Frontera. | 09,00-11,00 13,00-20,00 | Cádiz.
+
+##### tabla 68 · 6 filas · en 460307 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   AP-4 | 78 | Jerez de la Frontera. | 13,5 | Dos Hermanas. | 10,00-18,00 | Sevilla.
+   A-49 | 76,9 | San Juan del Puerto. | 0 | Sevilla. | 10,00-15,00 | Sevilla.
+   A-62 | 101 | Cubillas de Santa Marta. | 151 | Tordesillas. | 15,00-23,00 | Ambos sentidos.
+   (*) Festivos de ámbito Nacional o de Comunidad Autónoma afectada por la restricción.{colspan="7"}
+
+##### tabla 69 · 3 filas · en 462805 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   AP-1 | 8 | Rubena. | 67 | Ameyugo (Pancorbo). | 16,00-21,00 | Armiñon.
+
+##### tabla 70 · 3 filas · en 464227 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   AP-1 | 8 | Rubena. | 67 | Ameyugo (Pancorbo). | 16,00-21,00 | Armiñón.
+
+##### tabla 71 · 3 filas · en 465703 · antes: 
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Duración{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   AP-1 | 67 | Ameyugo (Pancorbo). | 8 | Rubena. | 09,00-14,00 | Burgos.
+
+##### tabla 72 · 17 filas · en 467419 · antes: 4.º Tramos susceptibles de instalación de carril en sentido contrario al habitual Conforme al apartado D.3.2 del texto dispositivo de esta resolución, se establecen las carreteras y tramos en las que se podrá habilitar carriles en sentido contrario al habitual.
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"}
+   P.K. | Población | P.K. | Población
+   A-1 | 74 | Buitrago del Lozoya. | 23 | Alcobendas.
+   A-3 | 35 | Arganda. | 104 | Saelices.
+   A-3 | 339,85 | Riba-Roja del Turia. | 332,6 | Cheste.
+   A-3 | 332,6 | Cheste. | 339,85 | Riba-Roja del Turia.
+   A-31 | 80,9 | Albacete. | 31,2 | La Roda.
+   AP-36 | 146,3 | La Roda. | 122,1 | San Clemente.
+   AP-4/A-4 | 48,10 | Las Cabezas de San Juan (AP-4). | 547,3 | Sevilla (A-4).
+   A-4 | 67,8 | Dosbarrios. | 95 | Tembleque.
+   A-4 | 242 | Venta de Cárdenas. | 232,9 | Almuradiel.
+   A-4 | 292,5 | Bailén. | 264,2 | Navas de Tolosa.
+   A-44 | 182,5 | Motril. | 168,4 | Izbor.
+   A-44 | 158,5 | Dúrcal. | 143,5 | Granada.
+   A-49 | 18,9 | Sanlúcar la Mayor. | 47 | Bollullos Par Condado.
+   A-5 | 107,1 | Talavera. | 36 | Valmojado.
+   A-6 | 34,3 | Villalba. | 19 | Las Rozas.
+
+##### tabla 73 · 7 filas · en 478639 · antes: govia y Valladolid, el lunes 9 de noviembre desde las 13:00 hasta las 24:00 horas. ● Festividades que afectan a una Comunidad Autónoma: ○ En general, desde las 13:00 horas de la víspera del día festivo en esta Comunidad, hasta las 24:00 horas del día festivo. ANEXO VII Restricciones temporales a la circulación para la mejora de la seguridad vial y en tramos con elevada siniestralidad (apartado D.2.1 de la resolución)
+   Ctra.{class="cabeza_tabla" rowspan="2"} | Inicio{class="cabeza_tabla" colspan="2"} | Final{class="cabeza_tabla" colspan="2"} | Vehículos afectados{class="cabeza_tabla" rowspan="2"} | Sentido{class="cabeza_tabla" rowspan="2"}
+   P.K. | Población | P.K. | Población
+   N-340 | 957 | Salida 278 de la A-7 (Nules). | 997 | Salida 997 a la AP-7 (Oropesa). | MMA &gt; 7.5 t | Ambos sentidos
+   N-340 | 1012,2 | Torreblanca. | 1058,44 | Limite Castellón-Tarragona. | 4 o más ejes | Ambos sentidos
+   N-124(*) | 45,99 | Límite Álava-La Rioja (Briñas). | 39 | Gimileo. | 4 o más ejes | Ambos sentidos
+   N-232 | 446,71 | Gimileo. | 330,875 | Límite Navarra-La Rioja (Alfaro). | 4 o más ejes | Ambos sentidos
+   (*) Excepto los vehículos cuyo origen o destino sea la localidad de Haro.{colspan="7"}
+
+##### tabla 74 · 29 filas · en 481904 · antes: ANEXO VIII Carreteras con medidas excepcionales de circulación por elevada concentración de vehículos en determinados lugares de especial protección, acontecimientos deportivos y otros eventos (apartado D.1.2 de la resolución)
+   Provincia | Población | Carretera | Puntos kilométricos | Motivo | Días/periodo
+   MADRID. | Patones. | M-912 | 0,350-2,160 | Cortado acceso a Patones de Arriba. | Sábados, domingos y festivos del año.
+   GRANADA. | Granada-Monachil. | A-395 y ramales R-1 y R-2 | 7,800–36,600 | Cortes y regulaciones en los accesos a Sierra Nevada. | Temporada de esquí hasta domingo 5 de abril.
+   CÁDIZ. | Jerez. | A-382 | 0-11 | Gran Premio Motociclismo Jerez. | 24-26 abril.
+   CIUDAD REAL. | Minas Diógenes. | CR-500 | 0-34,306 | Romería Ntra. Sra. Cabeza. | 24-27 abril.
+   JAÉN. | Andújar. | A-6177 A-6178 | 0-32,370 0-27,390 | Romería Ntra. Sra. Cabeza. | 24-27 abril.
+   SORIA. | Soria. | N-234 | 352,800-361 | Fiestas de San Juan. | 30 mayo, 6, 14 y 25 junio.
+   HUELVA. | Almonte. | A-483 | 14-27 | Romería El Rocío. | 22-25 mayo.
+   HUESCA. | Sabiñánigo. | N-330a, A-23, N-260, A-136 y HU-611 | Sabiñánigo-Frontera Francia por Candanchú | Marcha Ciclo turística. Quebrantahuesos y Treparriscos. | 20 junio.
+   CÁDIZ. | Algeciras Tarifa. | A-7 N-340 | 1122-1112 83-85 | Operación Paso del Estrecho. | 24 julio-2 agosto.
+   HUESCA. | Bujaraloz-Fraga. | N-2 y salidas 67 y 114 de AP-2 | 394,5-431,0 (ambos sentidos) | Festival Monegros Desert, restricción a los vehículos &gt;3500 kg. | 08:00 horas del sábado 25, hasta 20:00 horas del domingo 26 julio.
+   MÁLAGA. | Vélez-Málaga. | A-7 A-356 | 948-960,148,6-44,5 | Festival Musical Dreambeach. | 31 de julio y 1 de agosto.
+   ASTURIAS. | Ribadesella-Arriondas. | N-634 N-625 | 325-345 155-162 | Descenso del río Sella. | 8 agosto.
+   Comunidades Autónomas de: Aragón, Asturias, Castilla-La Mancha, Castilla y León, La Rioja y Valenciana. | Todas las poblaciones de las Comunidades Autónomas especificadas. | Todas las carreteras de las Comunidades Autónomas especificadas | La totalidad de los puntos kilométricos de las carreteras es
+   PONTEVEDRA. | Silleda. | N-525 | 309,5-309,8 Restricción camiones&gt;7500 kg | Festividad en Silleda. | 21, 22 23 y 24 de agosto.
+   TERUEL. | Alcañiz. | N-211 N-232 | 228-270 120-166 | Gran Premio Aragón Motociclismo. | 28-30 agosto.
+   TERUEL. | Alcañiz. | TE-V-1336, TE-V-7033, TE-V-7032, CHE-0904 TE-35 y A-2404 | Accesos circuito Alcañiz | Gran Premio Aragón Motociclismo. | 28-30 agosto.
+   ALBACETE. | Alcaraz. | N-322 | 275,800-279,800 | Romería Virgen de Cortes. | 26 agosto y 8 septiembre.
+   LAS PALMAS. | Teror. | GC-21 GC-43 | 1,200-13 0-10,950 | Romería de Nuestra Señora del Pino. | 7 y 8 septiembre.
+   SEVILLA. | Utrera. | A-362 A-8100 | 0-9,860 25-37,100 | Romería Virgen Consolación. | 7 y 8 septiembre.
+   ALMERÍA. | El Ejido Dalías. | A-358 A-358 AL-4302 AL-3303 | 3-8,000 11-15,620 0-4,440 0-6,500 | Romería Cristo de Dalías. | 16-20 septiembre.
+   SEVILLA. | Dos Hermanas. | A-8032 N-4 | 0-5,680 548 | Romería Virgen de Valme. | 18 octubre.
+   SEVILLA. | Bollullos de la Mitación. | A-474 | 0-9 | Romería Ntra. Sra. de Cuatrovitas. | 25 octubre.
+   VALENCIA. | Cheste. | A-3 CV-50 | 327-342 72,500-76 | Gran Premio Comunitat Valenciana Motociclismo Cheste. | 20-22 noviembre.
+   VALENCIA. | Cheste. | CV-383, CV-374, CV-378 y CV-3845 | Accesos circuito Cheste | Gran Premio Comunitat Valenciana Motociclismo Cheste. | 20-22 noviembre.
+   ILLES BALEARS. | Pollença. | Ma-2210 | 2-8,700 | (1). | 15 de mayo-18 de octubre: de 10:00 h. a como máximo las 22:00 h.
+   ILLES BALEARS. | Pollença. | Ma-2210 | 8,700-19,600 | (2). | 15 de mayo-18 de octubre: de 10:00 h. a como máximo las 22:00 h.
+   ASTURIAS. | Covadonga. | CO-04 | 0-12,500 | Restricciones accesos Lagos Covadonga (excepto: ciclistas, vehículos autorizados, pruebas deportivas y otras actividades debidamente autorizadas). Sólo permitido acceso autobuses Euro IV o superior. | Fechas: – Marzo: ● 28 a 31 de marzo. – Abril: ● 1 al 12
+   (1) Restricciones de paso y prohibición de parada y estacionamiento salvo las zonas habilitadas en el tramo indicado con las excepciones siguientes: – Vehículos autorizados siempre expresamente con carácter previo y con una antelación mínima de tres días hábiles. – Vehículos que transporten personas
+Resolución de 16 de junio de 2026 ['BOE-A-2026-1255', 'BOE-A-2026-1255', 'BOE-A-2026-1255', 'BOE-A-2026-1255', 'BOE-A-2026-1255', 'BOE-A-2026-1255', 'BOE-A-2026-1255', 'BOE-A-2026-13892', 'BOE-A-2026-7127', 'BOE-A-2026-4377']
+Resolución de 23 de marzo de 2026 ['BOE-A-2026-1255', 'BOE-A-2026-1255', 'BOE-A-2026-1255', 'BOE-A-2026-1255', 'BOE-A-2026-1255', 'BOE-A-2026-1255', 'BOE-A-2026-1255', 'BOE-A-2026-13892', 'BOE-A-2026-7127', 'BOE-A-2026-4377']
+Resolución de 19 de febrero de 2026 ['BOE-A-2026-1255', 'BOE-A-2026-1255', 'BOE-A-2026-1255', 'BOE-A-2026-1255', 'BOE-A-2026-1255', 'BOE-A-2026-1255', 'BOE-A-2026-1255', 'BOE-A-2026-13892', 'BOE-A-2026-7127', 'BOE-A-2026-4377']
