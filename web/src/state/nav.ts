@@ -11,6 +11,7 @@ import { regionFor } from '../offline/regions.ts';
 import { fmtClock, fmtDist, fmtDur, heading, sayDist, target } from '../nav/phrases.ts';
 import { hazardPhrase } from '../nav/sayings.ts';
 import { maneuverPng } from '../ui/maneuver.ts';
+import { motorized } from '../types.ts';
 import type { Fix, Hazard, Place, Route } from '../types.ts';
 import { view } from '../map/view.ts';
 import { fetchTiles, tilesAlong } from '../offline/tiles.ts';
@@ -347,7 +348,7 @@ async function refresh() {
   const s = nav.value, ses = session.value;
   if (!s || !ses) return;
   const ahead = ses.route.line.at(Math.min(ses.route.line.length, s.d + 30000)).p;
-  await loadTraffic([s.at, ahead], 4 * 60e3);
+  await loadTraffic([s.at, ahead], 4 * 60e3, ses.route.roads.flatMap((x) => x.refs));
   const [x, y] = s.at;
   await syncReports([x - 0.4, y - 0.3, x + 0.4, y + 0.3]);
   placeHazards();
@@ -379,7 +380,7 @@ export async function reroute(f: Fix, exclude: LngLat[] = []) {
     }
     onRouteCache = alertsOn(route);
     publish(engine.update({ ...(fix.value ?? f), t: Date.now() }));
-    loadTraffic(simplify(route.line.coords, 2000)).then(placeHazards);
+    loadTraffic(simplify(route.line.coords, 2000), undefined, route.roads.flatMap((x) => x.refs)).then(placeHazards);
   } catch {
     retryAt = Date.now() + 12000;
   } finally {
@@ -441,7 +442,7 @@ function finish() {
   const s = session.value;
   if (!s) return;
   const place = s.stops[s.stops.length - 1];
-  const motor = s.route.mode === 'car' || s.route.mode === 'moto';
+  const motor = motorized(s.route.mode);
   if (motor && !s.sim && settings.value.rememberParking && fix.value) save({ parked: { at: [fix.value.lng, fix.value.lat], t: Date.now() } });
   if (ended !== s) {
     ended = s;

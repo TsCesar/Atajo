@@ -198,6 +198,33 @@ export function parseIncidentsV1(xml: string, now = Date.now()): Hazard[] {
   return out;
 }
 
+/** Medidas de gestión que no son un aviso para quien conduce: límites variables, paneles, puentes que se abren, vialidad invernal. */
+const SILENT = /^(SpeedManagement|GeneralNetworkManagement|WinterDrivingManagement|GeneralInstructionOrMessageToRoadUsers|RoadsideServiceDisruption|OperatorAction|ReroutingManagement)$/;
+/** Incidencias de otros países, DATEX II v2 y v3 (Francia, Países Bajos): el tipo va en xsi:type y la posición, en puntos o en una línea. */
+export function parseIncidentsX(xml: string, now = Date.now()): Hazard[] {
+  const out: Hazard[] = [], cc = /<(?:\w+:)?country>(\w\w)</.exec(xml.slice(0, 3000))?.[1]?.toLowerCase() ?? 'xx';
+  for (const sit of blocks(xml, 'situation')) for (const r of blocks(sit, 'situationRecord')) {
+    const head = r.slice(0, r.indexOf('>')), type = /type="(?:\w+:)?(\w+)"/.exec(head)?.[1] ?? '', id = /\sid="([^"]+)"/.exec(head)?.[1] ?? String(out.length);
+    if (SILENT.test(type)) continue;
+    const start = time(val(r, 'overallStartTime')), end = time(val(r, 'overallEndTime')), status = val(r, 'validityStatus');
+    if ((start && start > now + 1800e3) || (end && end < now) || status === 'suspended') continue;
+    // Solo para camiones: no interesa a un turismo
+    if (/<(?:\w+:)?(grossWeight|heightCharacteristic|lengthCharacteristic|widthCharacteristic|heaviestAxle)/.test(r)) continue;
+    const [k0, l0] = own(V1, type) ?? ['other', 'Incidencia'];
+    const sub = /<(?:\w+:)?(?:roadMaintenanceType|abnormalTrafficType|vehicleObstructionType|environmentalObstructionType|poorEnvironmentType|obstructionType|weatherRelatedRoadConditionType|constructionWorkType|accidentType)[^>]*>([^<]+)</.exec(r)?.[1].trim(), d = sub ? own(DETAIL, sub) : undefined;
+    const effect = val(r, 'roadOrCarriagewayOrLaneManagementType') ?? '', how = own(MANAGE, effect) ?? '', closed = CLOSED.has(effect);
+    if (type === 'RoadOrCarriagewayOrLaneManagement' && !how) continue;
+    let a = point(first(r, 'from')), b = point(first(r, 'to')), p = a ?? b ?? point(r);
+    // Línea en «lat lon lat lon…» (WGS 84)
+    const line = /<(?:\w+:)?gmlLineString([^>]*)>\s*<(?:\w+:)?posList[^>]*>([\d.\s-]+)</.exec(r);
+    if (!p && line && !/31370/.test(line[1])) { const n = line[2].trim().split(/\s+/).map(Number); if (n.length >= 4 && Math.abs(n[0]) < 90) { a = { at: [n[1], n[0]] }; b = { at: [n[n.length - 1], n[n.length - 2]] }; p = a; } }
+    if (!p) continue;
+    const link = /<(?:\w+:)?value[^>]*>([^<]{1,12})<\/[^>]+>\s*<\/[^>]+>\s*<\/[^>]+>\s*<(?:\w+:)?tpegOtherPointDescriptorType>linkName/.exec(r)?.[1], why = d?.[1] ?? l0;
+    out.push({ id: `${cc}:${id}`, kind: closed ? 'closed' : (d?.[0] ?? k0), at: p.at, ...(a && b ? { to: b.at } : {}), label: closed ? how : type === 'RoadOrCarriagewayOrLaneManagement' ? how : why, detail: closed && why !== 'Tráfico regulado' ? `Motivo: ${why.toLowerCase()}` : undefined, road: val(r, 'roadNumber') ?? link?.replace(/\s+/g, ''), since: start, src: 'oficial' });
+  }
+  return out;
+}
+
 /** Radares fijos y de tramo de la DGT. */
 export function parseRadars(xml: string): Hazard[] {
   const out: Hazard[] = [];

@@ -320,7 +320,7 @@ export async function compute() {
       plan.value = { ...plan.value, routes, sel: 0 };
       drawPlan(false);
     }
-    await loadTraffic(routes.flatMap((r) => simplify(r.line.coords, 1500)));
+    await loadTraffic(routes.flatMap((r) => simplify(r.line.coords, 1500)), undefined, routes.flatMap((r) => r.roads.flatMap((x) => x.refs)));
     if (ctl.signal.aborted) return;
     const hazards = Object.fromEntries(routes.map((r) => [r.id, [...onRoute(r), ...truckOnRoute(r)].sort((x, y) => x.d - y.d)]));
     plan.value = { ...plan.value, hazards };

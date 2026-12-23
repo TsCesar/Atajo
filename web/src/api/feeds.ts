@@ -29,6 +29,9 @@ function parse<T>(job: Job, xml: string): Promise<T> {
   });
 }
 
+/** Lee un XML de tráfico en el worker, sin parar la interfaz. */
+export const parseXml = (job: Job, xml: string) => parse<Hazard[]>(job, xml);
+
 const feed = <T>(key: string, ttl: number, url: string, job: Job) =>
   cached<T>(key, ttl, async () => parse<T>(job, await getText(url, { timeout: 45000 })));
 

@@ -1,6 +1,10 @@
 import json, urllib.request, collections
 UA = {'User-Agent': 'Atajo-datos/3.0 (+https://github.com/TsCesar/Atajo)'}
-def get(u, h={}): return urllib.request.urlopen(urllib.request.Request(u, headers={**UA, **h}), timeout=60)
+import gzip, io
+def get(u, h={}):
+    r = urllib.request.urlopen(urllib.request.Request(u, headers={**UA, 'Accept-Encoding': 'gzip', **h}), timeout=60); b = r.read()
+    if b[:2] == b'\x1f\x8b' and not u.endswith('.gz'): b = gzip.decompress(b)
+    x = io.BytesIO(b); x.status = r.status; x.headers = r.headers; return x
 for u in ('https://tipi.bison-fute.gouv.fr/bison-fute-ouvert/publicationsDIR/Evenementiel-DIR/grt/RRN/content.xml', 'https://opendata.ndw.nu/actueel_beeld.xml.gz'):
     try: r = get(u); b = r.read(); print(u, r.status, len(b), dict(r.headers))
     except Exception as e: print('ERROR', u, e)

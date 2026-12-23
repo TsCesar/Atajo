@@ -1,6 +1,6 @@
-import { parseCameras, parseIncidents, parseIncidentsV1, parseRadars } from './datex.ts';
+import { parseCameras, parseIncidents, parseIncidentsV1, parseIncidentsX, parseRadars } from './datex.ts';
 
-const jobs = { parseCameras, parseIncidents, parseIncidentsV1, parseRadars };
+const jobs = { parseCameras, parseIncidents, parseIncidentsV1, parseIncidentsX, parseRadars };
 export type Job = keyof typeof jobs;
 
 self.onmessage = (e: MessageEvent<{ id: number; job: Job; xml: string }>) => {

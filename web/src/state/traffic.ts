@@ -1,6 +1,7 @@
 import { computed, signal } from '@preact/signals';
-import type { Camera, Hazard, Route } from '../types.ts';
+import { motorized, type Camera, type Hazard, type Route } from '../types.ts';
 import { cameras as fetchCameras, dgtRadars, incidents as fetchIncidents, osmRadars } from '../api/feeds.ts';
+import { worldIncidents } from '../api/worldtraffic.ts';
 import { inSpain } from '../api/spain.ts';
 import { cellsOf } from '../util/cells.ts';
 import { dist, type LngLat } from '../util/geo.ts';
@@ -8,7 +9,9 @@ import { hazardsOnRoute, type KmRef, type RouteHazard } from '../nav/hazards.ts'
 import { settings } from './settings.ts';
 import { reports } from './reports.ts';
 
-export const incidentList = signal<Hazard[]>([]);
+/** Las de la DGT y Trànsit, y las de las demás autoridades de carreteras de la zona */
+const national = signal<Hazard[]>([]), others = signal<Hazard[]>([]);
+export const incidentList = computed<Hazard[]>(() => [...national.value, ...others.value]);
 export const radarList = signal<Hazard[]>([]);
 export const cameraList = signal<Camera[]>([]);
 /** hora de la última lectura de incidencias; 0 = todavía ninguna */
@@ -35,7 +38,7 @@ function mergeRadars() {
 let loading: Promise<void> | null = null;
 
 /** Radares, cámaras e incidencias de la zona. Se puede llamar a menudo: casi todo sale de la copia local. */
-export function loadTraffic(around: LngLat[], maxAge?: number): Promise<void> {
+export function loadTraffic(around: LngLat[], maxAge?: number, refs: string[] = []): Promise<void> {
   const spain = around.some(inSpain);
   const todo: Promise<unknown>[] = [];
   if (spain) {
@@ -45,7 +48,7 @@ export function loadTraffic(around: LngLat[], maxAge?: number): Promise<void> {
       .then((r) => {
         trafficError.value = !r.ok;
         if (r.ok) {
-          incidentList.value = r.list;
+          national.value = r.list;
           incidentsAt.value = r.t;
         }
       })
@@ -53,6 +56,13 @@ export function loadTraffic(around: LngLat[], maxAge?: number): Promise<void> {
       .finally(() => (loading = null));
     todo.push(loading);
   }
+  todo.push(worldIncidents(around, refs).then((r) => {
+    if (!r.asked) return;
+    if (!r.ok) { if (!spain) trafficError.value = true; return; }
+    // Las de otra zona se quitan: solo se guarda lo que está al día
+    others.value = r.list;
+    if (!spain) { trafficError.value = false; incidentsAt.value = Date.now(); }
+  }).catch(() => {}));
   const fresh = cellsOf(around).filter((c) => !cells.has(c.join()));
   if (fresh.length) {
     fresh.forEach((c) => cells.add(c.join()));
@@ -68,7 +78,7 @@ const kmRefs = computed<KmRef[]>(() => [
 
 /** Lo que hay sobre una ruta. Una obra de meses en el arcén no interesa a quien va a pie. */
 export function onRoute(route: Route): RouteHazard[] {
-  const motor = route.mode === 'car' || route.mode === 'moto';
+  const motor = motorized(route.mode);
   const list: Hazard[] = [...reports.value];
   if (motor) list.push(...radarList.value);
   list.push(...incidentList.value.filter((h) => motor || h.kind === 'closed'));

@@ -174,7 +174,7 @@ export interface Hazard {
   dir?: 'up' | 'down' | 'both';
   limit?: number;
   since?: number;
-  src: 'dgt' | 'sct' | 'osm' | 'user' | 'shared';
+  src: 'dgt' | 'sct' | 'oficial' | 'osm' | 'user' | 'shared';
   mine?: boolean;
   votes?: number;
 }
