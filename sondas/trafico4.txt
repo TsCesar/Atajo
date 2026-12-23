@@ -1,18 +1,149 @@
 v22.24.0
-node:internal/modules/esm/load:203
-    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
-          ^
 
-Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. Received protocol 'inline:'
-    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:203:11)
-    at defaultLoadSync (node:internal/modules/esm/load:150:3)
-    at ModuleLoader.load (node:internal/modules/esm/loader:831:12)
-    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:609:31)
-    at #createModuleJob (node:internal/modules/esm/loader:640:36)
-    at #getJobFromResolveResult (node:internal/modules/esm/loader:353:34)
-    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:321:41) {
-  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
-}
+=== Francia: 162 incidencias 1491211 bytes, 21 ms
+   45 works: Obras
+   26 lane: Carril cortado
+   18 stopped: Vehículo averiado
+   13 weather: Nieve en la calzada
+   11 object: Obstáculo en la calzada
+   7 lane: Paso alternativo
+   6 works: Trabajos de mantenimiento
+   6 weather: Placas de hielo
+   6 accident: Accidente
+   5 closed: Carretera cortada
+   5 jam: Retención
+   3 lane: Circulación en doble sentido
+   3 lane: Carriles estrechos
+   2 object: Desprendimientos
+    {"id":"fr:260303-001546-1","kind":"works","at":[4.7095,43.95063],"label":"Obras","road":"N0100","since":1773303360000,"src":"oficial"}
+    {"id":"fr:260131-000090-1","kind":"object","at":[1.8350875,42.674904],"label":"Desprendimientos","road":"N0020","since":1769822551507,"src":"oficial"}
+    {"id":"fr:260318-002333-1","kind":"object","at":[1.8397138,42.549812],"label":"Obstáculo en la calzada","road":"N0320","since":1773854683960,"src":"oficial"}
+    {"id":"fr:260318-002333-2","kind":"lane","at":[1.8397138,42.549812],"label":"Paso alternativo","road":"N0320","since":1773854683960,"src":"oficial"}
+    {"id":"fr:260424-001677-1","kind":"works","at":[3.8046374,44.285],"to":[3.8020115,44.281925],"label":"Obras","road":"N0106","since":1777240800000,"src":"oficial"}
 
-Node.js v22.24.0
-SALIDA 1
+=== Países Bajos: 309 incidencias 2026494 bytes, 26 ms
+   111 stopped: Vehículo detenido
+   83 lane: Carril cortado
+   33 lane: Desvío
+   22 closed: Calzada cortada
+   16 object: Obstáculo en la calzada
+   13 accident: Accidente
+   11 stopped: Vehículo averiado
+   10 jam: Tráfico parado
+   5 closed: Carretera cortada
+   3 jam: Tráfico lento
+   2 lane: Carriles estrechos
+    {"id":"nl:NLRWS_0005609564_1","kind":"jam","at":[6.140084,51.914467],"to":[6.078208,51.944224],"label":"Tráfico lento","since":1798028307639,"src":"oficial"}
+    {"id":"nl:RWS01_M1184494_CLOSED_LANES_D2_WWA","kind":"lane","at":[5.127962,51.953022],"to":[5.130572,51.951461],"label":"Carril cortado","since":1790797573000,"src":"oficial"}
+    {"id":"nl:NDW06_254bd549-d13e-46a6-8a30-2befead384f0_1","kind":"stopped","at":[5.5612974,52.04201],"label":"Vehículo averiado","since":1798033293021,"src":"oficial"}
+    {"id":"nl:RWS01_M889667_CLOSED_LANES_D2_WWA","kind":"lane","at":[4.955959,51.857506],"to":[4.963772,51.871094],"label":"Carril cortado","since":1778566898000,"src":"oficial"}
+    {"id":"nl:RWS01_M889667_DISPLACEMENT_D2_WWA","kind":"lane","at":[4.955959,51.857506],"to":[4.963772,51.871094],"label":"Desvío","since":1778566898000,"src":"oficial"}
+
+-- AbnormalTraffic ormation><sit:situationRecord xsi:type="sit:AbnormalTraffic" id="NLRWS_0005609564_1" version="86"><sit:situationRecordCreationReference>4bd7c0fb-f55e-4c6c-b4cc-72b04fd4b240</sit:situationRecordCreationReference><sit:situationRecordCreationTime>2026-12-23T12:18:27.639892Z</sit:situationRecordCreationTime><sit:situationRecordVersionTime>2026-12-23T13:52:00.164432Z</sit:situationRecordVersionTime><sit:probabilityOfOccurrence>certain</sit:probabilityOfOccurrence><sit:source><com:sourceName><com:values><com:value lang="nl">NLRWS</com:value></com:values></com:sourceName></sit:source><sit:validity><com:validityStatus>definedByValidityTimeSpec</com:validityStatus><com:validityTimeSpecification><com:overallStartTime>2026-12-23T12:18:27.639892Z</com:overallStartTime><com:validPeriod><com:startOfPeriod>2026-12-23T12:18:27.639892Z</com:startOfPeriod></com:validPeriod></com:validityTimeSpecification></sit:validity><sit:impact><sit:delays><sit:delayBand>betweenTenMinutesAndThirtyMinutes</sit:delayBand><sit:delayTimeValue>715.0</sit:delayTimeValue></sit:delays></sit:impact><sit:locationReference xsi:type="loc:ItineraryByIndexedLocations"><loc:locationContainedInItinerary index="0"><loc:location xsi:type="loc:LinearLocation"><loc:supplementaryPositionalDescription><loc:carriageway><loc:carriageway>mainCarriageway</loc:carriageway></loc:carriageway></loc:supplementaryPositionalDescription><loc:gmlLineString srsName="WGS 84"><loc:posList>51.914467 6.140084 51.915635 6.137673 51.915752 6.137514 51.916172 6.136569 51.942295 6.082605 51.943228 6.080598 51.943729 6.079435 51.944224 6.078208</loc:posList></loc:gmlLineString></loc:location></loc:locationContainedInItinerary><loc:locationContainedInItinerary index="1"><loc:location xsi:type="loc:SingleRoadLinearLocation"><loc:supplementaryPositionalDescription><loc:carriageway><loc:carriageway>mainCarriageway</loc:carriageway></loc:carriageway></loc:supplementaryPositionalDescription><loc:alertCLinear xsi:type="loc:AlertCMethod4Linear"><loc:alertCLocationCountryCode>8</loc:alertCLocationCountryCode><loc:alertCLocationTableNumber>6.14</loc:alertCLocationTableNumber><loc:alertCLocationTableVersion>A</loc:alertCLocationTableVersion><loc:alertCDirection><loc:alertCDirectionCoded>negative</loc:alertCDirectionCoded><loc:alertCAffectedDirection>aligned</loc:alertCAffectedDirection></loc:alertCDirection><loc:alertCMethod4PrimaryPointLocation><loc:alertCLocation><loc:specificLocation>7328</loc:specificLocation></loc:alertCLocation><loc:offsetDistance><loc:offsetDistance>4685</loc:offsetDistance></loc:offsetDistance></loc:alertCMethod4PrimaryPointLocation><loc:alertCMethod4SecondaryPointLocation><loc:alertCLocation><loc:specificLocation>7335</loc:specificLocation></loc:alertCLocation><loc:offsetDistance><loc:offsetDistance>1815</loc:offsetDistance></loc:offsetDistance></loc:alertCMethod4SecondaryPointLocation></loc:alertCLinear></loc:location></loc:locationContainedInItinerary></sit:locationReference><sit:abnormalTrafficType>slowTraffic</sit:abnormalTrafficType><sit:queueLength>5400</sit:queueLength>
+
+-- Accident ormation><sit:situationRecord xsi:type="sit:Accident" id="NDW06_40353c2c-3133-4df4-ad58-351a4caf5f4a_1" version="1"><sit:situationRecordCreationTime>2026-12-23T13:51:33.614291590Z</sit:situationRecordCreationTime><sit:situationRecordVersionTime>2026-12-23T13:51:33.614291590Z</sit:situationRecordVersionTime><sit:probabilityOfOccurrence>certain</sit:probabilityOfOccurrence><sit:safetyRelatedMessage>true</sit:safetyRelatedMessage><sit:source><com:sourceName><com:values><com:value lang="nl">NDW</com:value></com:values></com:sourceName></sit:source><sit:validity><com:validityStatus>definedByValidityTimeSpec</com:validityStatus><com:validityTimeSpecification><com:overallStartTime>2026-12-23T13:51:33.614291590Z</com:overallStartTime></com:validityTimeSpecification></sit:validity><sit:locationReference xsi:type="loc:PointLocation"><loc:supplementaryPositionalDescription><loc:carriageway><loc:carriageway>mainCarriageway</loc:carriageway></loc:carriageway></loc:supplementaryPositionalDescription><loc:pointByCoordinates><loc:bearing>288</loc:bearing><loc:pointCoordinates><loc:latitude>51.224915</loc:latitude><loc:longitude>5.8656526</loc:longitude></loc:pointCoordinates></loc:pointByCoordinates><loc:alertCPoint xsi:type="loc:AlertCMethod4Point"><loc:alertCLocationCountryCode>8</loc:alertCLocationCountryCode><loc:alertCLocationTableNumber>6.14</loc:alertCLocationTableNumber><loc:alertCLocationTableVersion>A</loc:alertCLocationTableVersion><loc:alertCDirection><loc:alertCDirectionCoded>negative</loc:alertCDirectionCoded><loc:alertCAffectedDirection>aligned</loc:alertCAffectedDirection></loc:alertCDirection><loc:alertCMethod4PrimaryPointLocation><loc:alertCLocation><loc:specificLocation>8633</loc:specificLocation></loc:alertCLocation><loc:offsetDistance><loc:offsetDistance>3278</loc:offsetDistance></loc:offsetDistance></loc:alertCMethod4PrimaryPointLocation></loc:alertCPoint></sit:locationReference><sit:_situationRecordExtension><sit:situationRecordExtended><srx:observationDetermination><srx:persistenceEvidenceLevel>40</srx:persistenceEvidenceLevel><srx:persistenceDeterminationType>managedByAutomation</srx:persistenceDeterminationType></srx:observationDetermination><srx:observationReport><srx:knownByTmc>false</srx:knownByTmc><srx:isProtected>false</srx:isProtected></srx:observationReport></sit:situationRecordExtended></sit:_situationRecordExtension><sit:accidentType>other</sit:accidentType>
+
+-- VehicleObstruction ormation><sit:situationRecord xsi:type="sit:VehicleObstruction" id="NDW06_254bd549-d13e-46a6-8a30-2befead384f0_1" version="3"><sit:situationRecordCreationReference>RWS03_769088_1</sit:situationRecordCreationReference><sit:situationRecordCreationTime>2026-12-23T13:41:33.021397797Z</sit:situationRecordCreationTime><sit:situationRecordVersionTime>2026-12-23T13:46:51.703118824Z</sit:situationRecordVersionTime><sit:probabilityOfOccurrence>certain</sit:probabilityOfOccurrence><sit:safetyRelatedMessage>true</sit:safetyRelatedMessage><sit:source><com:sourceName><com:values><com:value lang="nl">NDW</com:value></com:values></com:sourceName></sit:source><sit:validity><com:validityStatus>definedByValidityTimeSpec</com:validityStatus><com:validityTimeSpecification><com:overallStartTime>2026-12-23T13:41:33.021397797Z</com:overallStartTime></com:validityTimeSpecification></sit:validity><sit:locationReference xsi:type="loc:PointLocation"><loc:supplementaryPositionalDescription><loc:carriageway><loc:carriageway>mainCarriageway</loc:carriageway></loc:carriageway></loc:supplementaryPositionalDescription><loc:pointByCoordinates><loc:bearing>100</loc:bearing><loc:pointCoordinates><loc:latitude>52.04201</loc:latitude><loc:longitude>5.5612974</loc:longitude></loc:pointCoordinates></loc:pointByCoordinates><loc:alertCPoint xsi:type="loc:AlertCMethod4Point"><loc:alertCLocationCountryCode>8</loc:alertCLocationCountryCode><loc:alertCLocationTableNumber>6.14</loc:alertCLocationTableNumber><loc:alertCLocationTableVersion>A</loc:alertCLocationTableVersion><loc:alertCDirection><loc:alertCDirectionCoded>positive</loc:alertCDirectionCoded><loc:alertCAffectedDirection>aligned</loc:alertCAffectedDirection></loc:alertCDirection><loc:alertCMethod4PrimaryPointLocation><loc:alertCLocation><loc:specificLocation>7306</loc:specificLocation></loc:alertCLocation><loc:offsetDistance><loc:offsetDistance>0</loc:offsetDistance></loc:offsetDistance></loc:alertCMethod4PrimaryPointLocation></loc:alertCPoint></sit:locationReference><sit:_situationRecordExtension><sit:situationRecordExtended><srx:observationDetermination><srx:persistenceEvidenceLevel>100</srx:persistenceEvidenceLevel><srx:persistenceDeterminationType>managedByAutomation</srx:persistenceDeterminationType></srx:observationDetermination><srx:observationReport><srx:knownByTmc>false</srx:knownByTmc><srx:isProtected>false</srx:isProtected></srx:observationReport></sit:situationRecordExtended></sit:_situationRecordExtension><sit:mobilityOfObstruction><sit:mobilityType>stationary</sit:mobilityType></sit:mobilityOfObstruction><sit:vehicleObstructionType>brokenDownVehicle</sit:vehicleObstructionType>
+
+=== Euskadi 1: 19 incidencias 
+   10 other: Incidencia
+   5 accident: Accidente
+   2 object: Obstáculo en la calzada
+   2 stopped: Vehículo detenido
+    {"id":"eus:389151","kind":"object","at":[-2.91325,43.03225],"label":"Obstáculo en la calzada","src":"oficial","road":"AP-68","km":27,"detail":"sentido ZARAGOZA","since":1798032367000}
+    {"id":"eus:389150","kind":"other","at":[-2.98539,43.32479],"label":"Incidencia","src":"oficial","road":"BI-637","km":12,"detail":"sentido KURTXES(BERANGO)","since":1798033669000}
+    {"id":"eus:389149","kind":"other","at":[-3.005,43.28859],"label":"Incidencia","src":"oficial","road":"A-8","km":124,"detail":"sentido Irun","since":1798033681000}
+    {"id":"eus:389148","kind":"object","at":[-2.91494,42.74106],"label":"Obstáculo en la calzada","src":"oficial","road":"AP-68","km":64,"detail":"sentido BILBAO","since":1798033935000}
+    {"id":"eus:389146","kind":"accident","at":[-2.88083,43.28849],"label":"Accidente","src":"oficial","road":"N-633","km":10,"detail":"sentido AEROPUERTO DE LOIU","since":1798027481000}
+
+=== Euskadi 2: 10 incidencias 
+   4 accident: Accidente
+   3 other: Incidencia
+   3 stopped: Vehículo detenido
+    {"id":"eus:389131","kind":"other","at":[-2.57904,43.38165],"label":"Incidencia","src":"oficial","road":"BI-3481","km":50,"detail":"sentido BEDARONA","since":1798018113000}
+    {"id":"eus:389130","kind":"accident","at":[-2.17132,43.05679],"label":"Accidente","src":"oficial","road":"N-1","km":422,"detail":"sentido MADRID","since":1798018183000}
+    {"id":"eus:389129","kind":"accident","at":[-2.10316,43.10066],"label":"Accidente","src":"oficial","road":"N-1","km":430,"detail":"sentido MADRID","since":1798018954000}
+    {"id":"eus:389128","kind":"stopped","at":[-2.9623,43.30933],"label":"Vehículo detenido","src":"oficial","road":"BI-637","km":9,"detail":"sentido KUKULARRA","since":1798019142000}
+    {"id":"eus:389127","kind":"accident","at":[-2.220601,43.02731],"label":"Accidente","src":"oficial","road":"N-1","km":416,"detail":"sentido IRÚN","since":1798019191000}
+
+=== Euskadi 3: 0 incidencias 
+
+=== Euskadi 8: 2 incidencias 
+   1 works: Obras
+   1 weather: Puerto con precaución
+    {"id":"eus:389011","kind":"works","at":[-2.444301,43.08179],"label":"Obras","src":"oficial","road":"AP-1","km":132,"detail":"sentido Madrid","since":1798008446000}
+    {"id":"eus:389010","kind":"weather","at":[-2.68236,42.59599],"label":"Puerto con precaución","src":"oficial","road":"A-2124","km":21.6,"detail":"sentido LAGUARDIA","since":1798002000000}
+
+=== Euskadi 14: 20 incidencias 
+   12 works: Obras
+   8 other: Incidencia
+    {"id":"eus:1681","kind":"works","at":[-1.986997655935465,43.315643823082446],"label":"Obras","src":"oficial","since":1791158400000}
+    {"id":"eus:1626","kind":"works","at":[-2.957096519721346,43.27479288566947],"label":"Obras","src":"oficial","since":1781049600000}
+    {"id":"eus:1619","kind":"works","at":[-2.937767791423701,43.25194106473505],"label":"Obras","src":"oficial","since":1780963200000}
+    {"id":"eus:1577","kind":"works","at":[-2.950780067535743,43.26157164413418],"label":"Obras","src":"oficial","since":1780185600000}
+    {"id":"eus:1566","kind":"works","at":[-2.922423079520541,43.25842708695462],"label":"Obras","src":"oficial","since":1756684800000}
+
+=== Madrid: 74 incidencias 72796 bytes
+   37 closed: Calle cortada
+   35 works: Obras
+   2 other: Incidencia
+    {"id":"mad:44675","kind":"works","at":[-3.65887910318107,40.464898458849],"label":"Obras","src":"oficial","detail":"Túnel de Costa Rica. Previsión de corte de carriles alternos en horario diurno de 10:00 a 20:00 horas por trabajos de mantenimiento.","since":1772847459000}
+    {"id":"mad:46098","kind":"closed","at":[-3.71335083332451,40.4073154531495],"label":"Calle cortada","src":"oficial","detail":"Túnel de Puerta de Toledo. Previsión de corte total del túnel en horario nocturno de 22:00 a 6:00 horas por trabajos de mantenimiento.","since":1797804000000}
+    {"id":"mad:37519","kind":"works","at":[-3.69373499280906,40.4030714114972],"label":"Obras","src":"oficial","detail":"PASEO DE LAS DELICIAS DOS CARRILES IZQUIERDOS CORTADOS ENTRE LA CALLE VIZCAYA Y LA CALLE CANARIAS, Y CALLE ÁNCORA ENTRE LAS CALLES RAFAEL DE RIEGO Y BATALLA DE SALADO. MOTIVO: OBRAS DE METRO.","since":1724141090000}
+    {"id":"mad:46107","kind":"closed","at":[-3.68292547025822,40.4210956424265],"label":"Calle cortada","src":"oficial","detail":"Túnel de O´Donnell bajo Doctor Esquerdo. Previsión de corte total del túnel en horario nocturno de 23:00 a 6:00 horas por trabajos de mantenimiento.","since":1797807600000}
+    {"id":"mad:46127","kind":"closed","at":[-3.66985215534385,40.4586109483786],"label":"Calle cortada","src":"oficial","detail":"Túnel de José Mª. Soler. Previsión de corte total del túnel en horario nocturno de 22:00 a 6:00 horas por trabajos de mantenimiento.","since":1797804000000}
+<?xml version="1.0" encoding="utf-8"?><Incidencias><Incidencia><id_incidencia>44675</id_incidencia><codigo>2026/839</codigo><cod_tipo_incidencia>RMK</cod_tipo_incidencia><nom_tipo_incidencia>Obras de mantenimiento en la vía</nom_tipo_incidencia><fh_inicio>2026-03-07T01:37:39.0000000</fh_inicio><fh_final>2026-03-07T01:37:39.0000000</fh_final><incid_prevista>N</incid_prevista><incid_planificada>S</incid_planificada><incid_estado>1</incid_estado><descripcion>Túnel de Costa Rica. Previsión de corte de carriles alternos en horario diurno de 10:00 a 20:00 horas por trabajos de mantenimiento.</descripcion><utm_x>444141.347502241</utm_x><utm_y>4479566.92096398</utm_y><longitud>-3.65887910318107</longitud><latitud>40.464898458849</latitud><tipoincid>1</tipoincid><es_obras>S</es_obras><es_accidente>N</es_accidente><es_contaminacion>N</es_contaminacion><escenario_contaminacion /><fecha_escenario_contaminacion /><descripcion_escenario /><medidas_escenario /><excepciones_escenario /></Incidencia><Incidencia><id_incidencia>46098</id_incidencia><codigo>2026/2262</codigo><cod_tipo_incidencia>RMK</cod_tipo_incidencia><nom_tipo_incidencia>Obras de mantenimiento en la vía</nom_tipo_incidencia><fh_inicio>2026-12-20T22:00:00.0000000</fh_inicio><fh_final>2026-12-24T06:00:00.0000000</fh_final><incid_prevista>S</incid_prevista><incid_planificada>N</incid_planificada><incid_estado>1</incid_estado><descripcion>Túnel de Puerta de Toledo. Previsión de corte total del túnel en horario nocturno de 22:00 a
+
+=== Finlandia: 9 incidencias 
+   5 other: Incidencia
+   4 closed: Carretera cortada
+    {"id":"fi:GUID50475132","kind":"other","at":[28.385379,61.604221],"label":"Incidencia","src":"oficial","road":"15176","since":1798022829629}
+    {"id":"fi:GUID50474674","kind":"closed","at":[22.296527,60.451464],"label":"Carretera cortada","src":"oficial","road":"1","since":1796971509727}
+    {"id":"fi:GUID50474640","kind":"other","at":[27.923466,66.578584],"label":"Incidencia","src":"oficial","road":"9452","since":1796911223341}
+    {"id":"fi:GUID50473659","kind":"closed","at":[22.720628,60.723778],"label":"Carretera cortada","src":"oficial","road":"2250","since":1794809023782}
+    {"id":"fi:GUID50465931","kind":"other","at":[27.849869,61.554876],"label":"Incidencia","src":"oficial","road":"15147","since":1781519246930}
+
+=== Londres: 64 incidencias 
+   56 works: Obras
+   6 other: Incidencia
+   2 accident: Accidente
+    {"id":"tfl:TIMS-238929","kind":"works","at":[-0.214323,51.465613],"label":"Obras","src":"oficial","since":1796054400000}
+    {"id":"tfl:TIMS-239946","kind":"works","at":[-0.002694,51.458832],"label":"Obras","src":"oficial","road":"A20","since":1797623400000}
+    {"id":"tfl:TIMS-230857","kind":"works","at":[-0.174278,51.520091],"label":"Obras","src":"oficial","road":"A40","since":1782342240000}
+    {"id":"tfl:TIMS-238555","kind":"works","at":[-0.098252,51.593518],"label":"Obras","src":"oficial","since":1795452960000}
+    {"id":"tfl:TIMS-232622","kind":"works","at":[-0.109282,51.531861],"label":"Obras","src":"oficial","road":"A1","since":1788994800000}
+
+=== Alemania A3 closure: 0 incidencias 
+
+=== Alemania A3 warning: 7 incidencias 
+   4 other: Aviso
+   2 jam: Retención
+   1 accident: Accidente
+    {"id":"de:NLSB_2026_004046--vi-gen.2026-12-15_09-24-01-791.de0","kind":"other","at":[12.862279286491239,48.85794921213514],"label":"Aviso","src":"oficial","road":"A3","since":1797326400000,"to":[13.109802555399359,48.74193246285907],"detail":"sentido Passau"}
+    {"id":"de:INRIX--vi-avl.2026-12-23_13-18-00-000_010.de0","kind":"jam","at":[11.181091503385693,49.47372008668103],"label":"Retención","src":"oficial","road":"A3","since":1798031880000,"to":[11.129496260509196,49.50146748109215],"detail":"sentido Würzburg"}
+    {"id":"de:INRIX--vi-zus.2026-12-23_13-11-08-000.de0","kind":"other","at":[11.12525218632672,49.50349275429536],"label":"Aviso","src":"oficial","road":"A3","since":1798031468000,"to":[11.037381611689199,49.53650870617912],"detail":"sentido Würzburg"}
+    {"id":"de:NLW_2026_002954--vi-hind.2026-12-23_13-21-02-805.de0","kind":"other","at":[8.095970966993105,50.376313445929085],"label":"Aviso","src":"oficial","road":"A3","since":1788957780000,"to":[8.237946822937603,50.2965352830264],"detail":"sentido Frankfurt"}
+    {"id":"de:INRIX--vi-avl.2026-12-23_13-42-00-000_007.de0","kind":"jam","at":[7.018230358084227,50.98216535438473],"label":"Retención","src":"oficial","road":"A3","since":1798033320000,"to":[7.01394159133123,51.002177159470705],"detail":"sentido Oberhausen"}
+
+=== Alemania A8 closure: 0 incidencias 
+
+=== Alemania A8 warning: 12 incidencias 
+   6 other: Aviso
+   4 jam: Retención
+   2 accident: Accidente
+    {"id":"de:INRIX--vi-avl.2026-12-23_11-24-00-000_008.de0","kind":"other","at":[8.72275776995152,48.91755556083935],"label":"Aviso","src":"oficial","road":"A8","since":1798025040000,"to":[8.78512061261497,48.89420372135844],"detail":"sentido Stuttgart"}
+    {"id":"de:INRIX--vi-avl.2026-12-23_13-43-00-000_010.de0","kind":"jam","at":[8.788236660034407,48.88146955560162],"label":"Retención","src":"oficial","road":"A8","since":1798033380000,"to":[8.78584384742187,48.893116432594844],"detail":"sentido Karlsruhe"}
+    {"id":"de:INRIX--vi-unf.2026-12-23_13-41-01-000.de0","kind":"accident","at":[8.98497730420418,48.786867841246796],"label":"Accidente","src":"oficial","road":"A8","since":1798033261000,"to":[8.981724963417578,48.78783340997215],"detail":"sentido Karlsruhe"}
+    {"id":"de:INRIX--vi-avl.2026-12-23_13-34-00-000_008.de0","kind":"other","at":[9.03196234994271,48.764795432382336],"label":"Aviso","src":"oficial","road":"A8","since":1798032840000,"to":[8.989257420496859,48.78604260600957],"detail":"sentido Karlsruhe"}
+    {"id":"de:INRIX--vi-avl.2026-12-23_11-09-00-000_009.de0","kind":"jam","at":[9.138420104872623,48.70971250107794],"label":"Retención","src":"oficial","road":"A8","since":1798024140000,"to":[9.094853012343044,48.71338473245766],"detail":"sentido Karlsruhe"}
+
+=== Alemania A5 closure: 0 incidencias 
+
+=== Alemania A5 warning: 4 incidencias 
+   2 jam: Retención
+   1 accident: Accidente
+   1 other: Aviso
+    {"id":"de:INRIX--vi-avl.2026-12-23_10-42-00-000_005.de0","kind":"jam","at":[8.491361227763324,49.04588245915151],"label":"Retención","src":"oficial","road":"A5","since":1798022520000,"to":[8.52567425080493,49.08497789253475],"detail":"sentido Heidelberg"}
+    {"id":"de:INRIX--vi-zus.2026-12-23_12-21-01-000.de0","kind":"accident","at":[8.470949870730962,49.01998106962269],"label":"Accidente","src":"oficial","road":"A5","since":1798028461000,"to":[8.557297217487815,49.14341035676199],"detail":"sentido Heidelberg"}
+    {"id":"de:NLW_2026_002476--vi-hind.2026-12-23_13-21-03-043.de0","kind":"other","at":[8.824087312243885,50.608635515162824],"label":"Aviso","src":"oficial","road":"A5","since":1785320280000,"to":[8.880933520701147,50.61745009360409],"detail":"sentido Kassel"}
+    {"id":"de:INRIX--vi-avl.2026-12-23_13-24-00-000_014.de0","kind":"jam","at":[8.951373118727208,50.63928911945127],"label":"Retención","src":"oficial","road":"A5","since":1798032240000,"to":[8.91137535177585,50.62833284734068],"detail":"sentido Frankfurt"}
