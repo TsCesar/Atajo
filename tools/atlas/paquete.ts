@@ -1,0 +1,109 @@
+/** Escribe el paquete de lugares (.atl): celdas por capa, municipios e índice de nombres. Formato en web/src/atlas/format.ts. */
+import { gzipSync } from 'node:zlib';
+import fs from 'node:fs';
+import { encodeCell, encodeShard, HEAD, LAYERS, type AtlasDir, type AtlasPlace, type Layer, type MuniRow, type NameRow } from '../../web/src/atlas/format.ts';
+import { layersOf } from '../../web/src/atlas/kinds.ts';
+import { sound, STOP, tokens } from '../../web/src/search/text.ts';
+
+const MAX: Record<Layer, number> = { servicios: 1500, comida: 1500, alojamiento: 1500, tiendas: 1800, turismo: 1500, empresas: 2500, poblaciones: 2500, camion: 1500 };
+const gz = (o: unknown) => gzipSync(Buffer.from(JSON.stringify(o)), { level: 9 });
+/** Entradas por trozo del índice de nombres y largo máximo del prefijo. */
+export const SHARD = 1400, PREFIX = 7;
+
+export interface PackInput { cc: string; name: string; version: string; data: Record<string, string>; places: AtlasPlace[]; munis: MuniRow[]; license: string; bbox?: [number, number, number, number] }
+
+export function writePack(file: string, o: PackInput): { dir: AtlasDir; bytes: number; bySection: Record<string, number> } {
+  const blobs: Buffer[] = [], bySection: Record<string, number> = {};
+  let off = 0;
+  const put = (b: Buffer, sec: string) => { blobs.push(b); off += b.length; bySection[sec] = (bySection[sec] ?? 0) + b.length; return b.length; };
+  const count = new Map<string, number>();
+  for (const p of o.places) count.set(p.cat, (count.get(p.cat) ?? 0) + 1);
+  const cats = [...count].sort((a, b) => b[1] - a[1]).map((x) => x[0]), catIx = new Map(cats.map((c, i) => [c, i]));
+  let bb = o.bbox;
+  if (!bb) { bb = [180, 90, -180, -90]; for (const p of o.places) { bb[0] = Math.min(bb[0], p.at[0]); bb[1] = Math.min(bb[1], p.at[1]); bb[2] = Math.max(bb[2], p.at[0]); bb[3] = Math.max(bb[3], p.at[1]); } }
+  // Capas
+  const per = new Map<Layer, AtlasPlace[]>(LAYERS.map((l) => [l, []]));
+  for (const p of o.places) for (const l of layersOf(p.cat, p.name, p.tags ?? {})) per.get(l)!.push(p);
+  const where = new Map<AtlasPlace, [Layer, number, number]>();
+  const layers: AtlasDir['layers'] = {};
+  const X0 = Math.floor(bb[0] * 10) / 10, Y0 = Math.floor(bb[1] * 10) / 10, S = Math.max(bb[2] - X0, bb[3] - Y0) + 0.1;
+  for (const l of LAYERS) {
+    const list = per.get(l)!;
+    if (!list.length) continue;
+    const d = { id: [] as string[], box: [] as number[], n: [] as number[], len: [] as number[], off };
+    const split = (items: AtlasPlace[], x: number, y: number, s: number, id: string) => {
+      if (!items.length) return;
+      if (items.length > MAX[l] && id.length < 17) {
+        const h = s / 2, q: AtlasPlace[][] = [[], [], [], []];
+        for (const p of items) q[(p.at[0] >= x + h ? 1 : 0) + (p.at[1] >= y + h ? 2 : 0)].push(p);
+        for (let k = 0; k < 4; k++) split(q[k], x + (k & 1 ? h : 0), y + (k & 2 ? h : 0), h, id + k);
+        return;
+      }
+      items.sort((a, b) => a.at[1] - b.at[1] || a.at[0] - b.at[0]);
+      // Recuadro ajustado a lo que hay dentro: menos celdas que leer
+      let x0 = 180, y0 = 90, x1 = -180, y1 = -90;
+      for (const p of items) { x0 = Math.min(x0, p.at[0]); y0 = Math.min(y0, p.at[1]); x1 = Math.max(x1, p.at[0]); y1 = Math.max(y1, p.at[1]); }
+      const b4 = [Math.floor(x0 * 1e4), Math.floor(y0 * 1e4), Math.ceil(x1 * 1e4), Math.ceil(y1 * 1e4)];
+      const cell = d.id.length;
+      items.forEach((p, i) => { if (!where.has(p)) where.set(p, [l, cell, i]); });
+      d.id.push(id); d.box.push(...b4); d.n.push(items.length);
+      d.len.push(put(gz(encodeCell(items, b4[0], b4[1], catIx)), l));
+    };
+    split(list, X0, Y0, S, '');
+    layers[l] = d;
+  }
+  // Municipios
+  const mOff = off, mLen = o.munis.length ? put(gz({ id: o.munis.map((m) => m.id), n: o.munis.map((m) => m.name), r: o.munis.map((m) => m.region), b: o.munis.flatMap((m) => m.box.map((v) => Math.round(v * 1e4))), c: o.munis.map((m) => m.n) }), 'municipios') : 0;
+  // Índice de nombres: cada palabra (al oído) → los lugares que la llevan en el nombre, la marca u otro nombre
+  type E = { p: AtlasPlace; r: number };
+  const rank = (p: AtlasPlace) => (p.imp ?? 0) * 3 + p.q / 100 + (p.wd ? 0.3 : 0) + (p.state === 'confirmado' ? 0.2 : p.state === 'cerrado' ? -0.6 : 0) + (p.cat.startsWith('place:') ? 0.3 : 0);
+  const words = new Map<string, E[]>();
+  for (const p of o.places) {
+    if (!p.name) continue;
+    const e: E = { p, r: rank(p) }, seen = new Set<string>();
+    for (const s of [p.name, p.brand ?? '', ...(p.alt ? p.alt.split('|') : [])]) for (const w of tokens(s).all) {
+      if (w.length < 2 || STOP.has(w)) continue;
+      const k = sound(w);
+      if (k.length < 2 || seen.has(k)) continue;
+      seen.add(k);
+      const l = words.get(k);
+      if (l) l.push(e); else words.set(k, [e]);
+    }
+  }
+  const nm = { p: [] as string[], n: [] as number[], len: [] as number[], off };
+  const sorted = [...words.keys()].sort();
+  const emit = (from: number, to: number, pre: string) => {
+    // Lugares distintos que tienen alguna palabra con este prefijo
+    const set = new Set<E>();
+    let big = false;
+    for (let i = from; i < to && !big; i++) for (const e of words.get(sorted[i])!) { set.add(e); if (set.size > SHARD * 40) { big = true; break; } }
+    if ((set.size > SHARD || big) && pre.length < PREFIX && to - from > 1) {
+      let i = from;
+      // La palabra que es justo el prefijo va sola («kart» frente a «karting»)
+      while (i < to) {
+        const ch = sorted[i].slice(0, pre.length + 1);
+        let j = i + 1;
+        while (j < to && sorted[j].slice(0, pre.length + 1) === ch) j++;
+        emit(i, j, ch.length === pre.length ? pre + '$' : ch);
+        i = j;
+      }
+      return;
+    }
+    if (big) for (let i = from; i < to; i++) for (const e of words.get(sorted[i])!) set.add(e);
+    const all = [...set].sort((a, b) => b.r - a.r), list = all.slice(0, SHARD);
+    const rows: NameRow[] = list.map(({ p }) => { const [layer, cell, i] = where.get(p)!; return { name: p.name, alt: [p.brand && !p.name.toLowerCase().includes(p.brand.toLowerCase()) ? p.brand : '', p.alt ?? ''].filter(Boolean).join('|') || undefined, at: p.at, cat: p.cat, town: p.town ?? '', q: p.q, state: p.state, imp: p.imp ?? 0, layer, cell, i }; });
+    nm.p.push(pre); nm.n.push(all.length);
+    nm.len.push(put(gz(encodeShard(rows, catIx, all.length > SHARD ? all.length : 0)), 'nombres'));
+  };
+  let i = 0;
+  while (i < sorted.length) { const ch = sorted[i][0]; let j = i + 1; while (j < sorted.length && sorted[j][0] === ch) j++; emit(i, j, ch); i = j; }
+  const dir: AtlasDir = { v: 1, cc: o.cc, name: o.name, version: o.version, built: new Date().toISOString().slice(0, 10), data: o.data, bbox: bb.map((v) => Math.round(v * 1e4) / 1e4) as AtlasDir['bbox'], n: o.places.length, cats, layers, muni: mLen ? { off: mOff, len: mLen, n: o.munis.length } : undefined, names: nm, license: o.license };
+  const db = gz(dir), head = Buffer.alloc(HEAD);
+  head.write('ATLS', 0, 'latin1'); head[4] = 1; head.writeUInt32LE(db.length, 8);
+  const fd = fs.openSync(file, 'w');
+  fs.writeSync(fd, head); fs.writeSync(fd, db);
+  for (const b of blobs) fs.writeSync(fd, b);
+  fs.closeSync(fd);
+  bySection.directorio = db.length;
+  return { dir, bytes: HEAD + db.length + off, bySection };
+}

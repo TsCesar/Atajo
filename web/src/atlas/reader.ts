@@ -1,0 +1,165 @@
+/**
+ * Lector de paquetes de lugares: pide solo los trozos que hacen falta (por rangos) y los descomprime. La
+ * fuente de bytes puede ser la red, el fichero descargado o un búfer (pruebas y herramientas).
+ */
+import { gunzipSync } from 'fflate';
+import { edits, sound, STOP, tokens } from '../search/text.ts';
+import type { LngLat } from '../util/geo.ts';
+import { decodeCell, decodeShard, HEAD, headOf, type AtlasDir, type AtlasPlace, type CellJson, type Layer, type MuniRow, type NameRow, type ShardJson } from './format.ts';
+
+export interface ByteSource {
+  /** Bytes [off, off+len) del fichero. */
+  read(off: number, len: number, signal?: AbortSignal): Promise<Uint8Array>;
+}
+const dec = new TextDecoder();
+const json = (b: Uint8Array) => JSON.parse(dec.decode(gunzipSync(b)));
+type Box = [number, number, number, number];
+const K = 1e4;
+
+/** Trozos seguidos (o casi) se piden juntos: menos peticiones. */
+export function merge(parts: { off: number; len: number }[], gap = 24_000, max = 1_500_000): { off: number; len: number; items: number[] }[] {
+  const order = parts.map((_, i) => i).sort((a, b) => parts[a].off - parts[b].off);
+  const out: { off: number; len: number; items: number[] }[] = [];
+  for (const i of order) {
+    const p = parts[i], last = out[out.length - 1];
+    if (last && p.off - (last.off + last.len) <= gap && p.off + p.len - last.off <= max) { last.len = Math.max(last.len, p.off + p.len - last.off); last.items.push(i); }
+    else out.push({ off: p.off, len: p.len, items: [i] });
+  }
+  return out;
+}
+
+export class AtlasFile {
+  private src: ByteSource;
+  private d: Promise<{ dir: AtlasDir; base: number }> | null = null;
+  private cellsMem = new Map<string, Promise<AtlasPlace[]>>();
+  private shardMem = new Map<number, Promise<{ rows: NameRow[]; total: number }>>();
+  private muniMem: Promise<MuniRow[]> | null = null;
+  private starts = new Map<string, number[]>();
+  constructor(src: ByteSource) {
+    this.src = src;
+  }
+
+  private head(signal?: AbortSignal) {
+    if (!this.d) {
+      this.d = (async () => {
+        // Casi todos los directorios caben en la primera lectura
+        let b = await this.src.read(0, 131072, signal);
+        const n = headOf(b);
+        if (b.length < HEAD + n) { const more = await this.src.read(b.length, HEAD + n - b.length, signal), all = new Uint8Array(HEAD + n); all.set(b); all.set(more, b.length); b = all; }
+        return { dir: json(b.subarray(HEAD, HEAD + n)) as AtlasDir, base: HEAD + n };
+      })();
+      this.d.catch(() => (this.d = null));
+    }
+    return this.d;
+  }
+  async dir(signal?: AbortSignal): Promise<AtlasDir> {
+    return (await this.head(signal)).dir;
+  }
+
+  private offsets(key: string, off: number, len: number[]): number[] {
+    let s = this.starts.get(key);
+    if (!s) { s = []; let at = off; for (const l of len) { s.push(at); at += l; } this.starts.set(key, s); }
+    return s;
+  }
+
+  /** Celdas de una capa que tocan un recuadro. */
+  async cellsIn(layer: Layer, box: Box, signal?: AbortSignal): Promise<{ i: number; d: number; n: number }[]> {
+    const l = (await this.dir(signal)).layers[layer];
+    if (!l) return [];
+    const out: { i: number; d: number; n: number }[] = [], cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
+    for (let i = 0; i < l.id.length; i++) {
+      const x0 = l.box[i * 4] / K, y0 = l.box[i * 4 + 1] / K, x1 = l.box[i * 4 + 2] / K, y1 = l.box[i * 4 + 3] / K;
+      if (x0 > box[2] || x1 < box[0] || y0 > box[3] || y1 < box[1]) continue;
+      const dx = Math.max(x0 - cx, 0, cx - x1), dy = Math.max(y0 - cy, 0, cy - y1);
+      out.push({ i, d: Math.hypot(dx * Math.cos((cy * Math.PI) / 180), dy) * 111320, n: l.n[i] });
+    }
+    return out.sort((a, b) => a.d - b.d);
+  }
+
+  /** Lee celdas (con las que ya hay en memoria). `onPart` avisa según llegan. */
+  async cells(layer: Layer, ids: number[], signal?: AbortSignal, onPart?: (l: AtlasPlace[]) => void): Promise<AtlasPlace[]> {
+    const { dir, base } = await this.head(signal), l = dir.layers[layer];
+    if (!l) return [];
+    const st = this.offsets(layer, l.off, l.len);
+    const need = ids.filter((i) => !this.cellsMem.has(`${layer}:${i}`));
+    for (const g of merge(need.map((i) => ({ off: st[i], len: l.len[i] })))) {
+      const buf = this.src.read(base + g.off, g.len, signal);
+      for (const k of g.items) {
+        const i = need[k], key = `${layer}:${i}`;
+        const p = buf.then((b) => decodeCell(json(b.subarray(st[i] - g.off, st[i] - g.off + l.len[i])) as CellJson, l.box[i * 4], l.box[i * 4 + 1], dir.cats));
+        p.catch(() => this.cellsMem.delete(key));
+        this.cellsMem.set(key, p);
+      }
+    }
+    while (this.cellsMem.size > 160) this.cellsMem.delete(this.cellsMem.keys().next().value!);
+    const parts = await Promise.all(ids.map(async (i) => { const r = await this.cellsMem.get(`${layer}:${i}`)!; onPart?.(r); return r; }));
+    return parts.flat();
+  }
+
+  async place(layer: Layer, cell: number, i: number, signal?: AbortSignal): Promise<AtlasPlace | null> {
+    return (await this.cells(layer, [cell], signal))[i] ?? null;
+  }
+
+  async munis(signal?: AbortSignal): Promise<MuniRow[]> {
+    if (!this.muniMem) {
+      this.muniMem = (async () => {
+        const { dir, base } = await this.head(signal);
+        if (!dir.muni) return [];
+        const j = json(await this.src.read(base + dir.muni.off, dir.muni.len, signal));
+        return (j.id as number[]).map((id, k) => ({ id, name: j.n[k], region: j.r[k] ?? '', box: [j.b[k * 4] / K, j.b[k * 4 + 1] / K, j.b[k * 4 + 2] / K, j.b[k * 4 + 3] / K] as Box, n: j.c[k] ?? 0 }));
+      })();
+      this.muniMem.catch(() => (this.muniMem = null));
+    }
+    return this.muniMem;
+  }
+
+  /** Trozos del índice de nombres que pueden tener una palabra (al oído), del más al menos probable. */
+  shardsFor(dir: AtlasDir, word: string, fuzzy: boolean): { i: number; n: number }[] {
+    const p = dir.names?.p ?? [], w = sound(word), out: { i: number; n: number; e: number }[] = [];
+    for (let i = 0; i < p.length; i++) {
+      const exact = p[i].endsWith('$'), k = exact ? p[i].slice(0, -1) : p[i];
+      if (exact ? k === w || (k.startsWith(w) && w.length >= 3) : w.startsWith(k) || (k.startsWith(w) && w.length >= 3)) { out.push({ i, n: dir.names!.n[i], e: 0 }); continue; }
+      // Errata: el principio de la palabra se parece al prefijo
+      if (fuzzy && w.length >= 5 && k.length >= 3 && k[0] === w[0]) { const e = Math.min(edits(k, w.slice(0, k.length), 1), edits(k, w.slice(0, k.length + 1), 1), edits(k, w.slice(0, k.length - 1), 1)); if (e <= 1) out.push({ i, n: dir.names!.n[i], e: 1 }); }
+    }
+    return out.sort((a, b) => a.e - b.e || a.n - b.n);
+  }
+
+  async shard(i: number, signal?: AbortSignal): Promise<{ rows: NameRow[]; total: number }> {
+    let s = this.shardMem.get(i);
+    if (!s) {
+      s = (async () => {
+        const { dir, base } = await this.head(signal), nm = dir.names!, st = this.offsets('names', nm.off, nm.len);
+        const j = json(await this.src.read(base + st[i], nm.len[i], signal)) as ShardJson;
+        return { rows: decodeShard(j, dir.cats), total: j.tr ?? j.n.length };
+      })();
+      s.catch(() => this.shardMem.delete(i));
+      this.shardMem.set(i, s);
+      while (this.shardMem.size > 60) this.shardMem.delete(this.shardMem.keys().next().value!);
+    }
+    return s;
+  }
+
+  /**
+   * Lugares de todo el país cuyo nombre puede encajar con las palabras buscadas. Se mira primero la
+   * palabra más rara; `complete` dice si el índice los tenía todos (una palabra muy común va recortada a
+   * los más conocidos, y para lo de cerca están las celdas).
+   */
+  async byName(words: string[], o: { fuzzy?: boolean; signal?: AbortSignal; maxShards?: number } = {}): Promise<{ rows: NameRow[]; complete: boolean }> {
+    const dir = await this.dir(o.signal);
+    if (!dir.names) return { rows: [], complete: false };
+    const cand = [...new Set(words)].filter((w) => w.length >= 2 && !STOP.has(w)).map((w) => ({ w, s: this.shardsFor(dir, w, !!o.fuzzy) })).filter((x) => x.s.length);
+    if (!cand.length) return { rows: [], complete: true };
+    const cost = (x: (typeof cand)[number]) => x.s.reduce((a, b) => a + b.n, 0);
+    cand.sort((a, b) => cost(a) - cost(b));
+    const take = cand[0].s.slice(0, o.maxShards ?? 6);
+    const got = await Promise.all(take.map((s) => this.shard(s.i, o.signal)));
+    return { rows: got.flatMap((g) => g.rows), complete: take.length === cand[0].s.length && got.every((g) => g.total === g.rows.length) };
+  }
+}
+
+/** Fuente en memoria (pruebas, herramientas y paquetes pequeños). */
+export const fromBuffer = (b: Uint8Array): ByteSource => ({ read: async (off, len) => b.subarray(off, Math.min(b.length, off + len)) });
+/** Recuadro de un círculo. */
+export const boxAround = (at: LngLat, r: number): Box => { const dy = r / 111320, dx = r / (111320 * Math.max(0.05, Math.cos((at[1] * Math.PI) / 180))); return [at[0] - dx, at[1] - dy, at[0] + dx, at[1] + dy]; };
+export { tokens };

@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Live Places: construye y comprueba el paquete de lugares de un país.
+#   pais.sh <CC> <salida> [base AAMMDD]
+# Con «base» construye antes una generación con datos antiguos (extracto de OpenStreetMap de esa fecha y la
+# versión anterior de Overture) para comprobar con datos reales la detección de cambios. No publica nada.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+cc=${1^^}; low=${cc,,}; out=$2; base=${3:-}
+w=$(mktemp -d "${RUNNER_TEMP:-/tmp}/atlas.XXXX"); mkdir -p "$out"
+json() { python3 -c "import json,sys;p=next(x for x in json.load(open('tools/mundo/paises.json')) if x['cc']=='$cc');print($1)"; }
+nombre=$(json "p['nombre']"); extractos=$(json "' '.join(p['extractos'])"); comun=$(json "'--recortar 1' if p.get('comun') else ''")
+UA='Atajo-datos/3.0 (+https://github.com/TsCesar/Atajo)'
+paso() { echo "::group::$1"; date +%T; }
+fin() { echo '::endgroup::'; }
+
+osm() { # osm <sufijo: latest o AAMMDD> <destino>
+  : > "$2"
+  for e in $extractos; do
+    curl -fsSL --retry 4 --retry-delay 10 -A "$UA" -o "$w/e.osm.pbf" "https://download.geofabrik.de/$e-$1.osm.pbf"
+    ls -lh "$w/e.osm.pbf" | awk '{print $5}'
+    osmium fileinfo -g header.option.osmosis_replication_timestamp "$w/e.osm.pbf" | cut -c1-10 > "$w/osm-fecha"
+    tools/atlas/osm.sh "$w/e.osm.pbf" "$w/parte"
+    cat "$w/parte" >> "$2"; rm -f "$w/parte" "$w/e.osm.pbf"
+  done
+}
+construir() { # construir <versión> <carpeta de Overture> <osm> <estado anterior> <salida>
+  node --max-old-space-size="${MEMORIA:-13000}" --experimental-strip-types --no-warnings tools/atlas/construir.ts --cc "$cc" --nombre "$nombre" $comun \
+    --osm "$3" --ov "$2/ov-$cc.ndjson" --mun "$2/mun-$cc.ndjson" --wd "$w/wd/wd-$cc.ndjson" --oficial "$w/of/of-$cc.ndjson" --estado "$4" --version "$1" \
+    --datos "{\"osm\":\"$(cat "$w/osm-fecha")\",\"overture\":\"$(cat "$2/release.txt")\",\"wikidata\":\"$(date +%F)\"}" --out "$5"
+}
+
+paso 'Wikidata y registros oficiales'
+python3 tools/atlas/wikidata.py "$w/wd" "$cc" || true
+python3 tools/atlas/oficiales.py "$w/of" "$cc" || true
+touch "$w/wd/wd-$cc.ndjson"; fin
+prev="$w/previo"; mkdir -p "$prev"
+if [ -n "$base" ]; then
+  paso "Generación de partida ($base)"
+  osm "$base" "$w/base.geojsonseq"
+  python3 tools/atlas/overture.py "$w/ov0" "$cc" --anterior
+  construir "20${base:0:2}-${base:2:2}-${base:4:2}" "$w/ov0" "$w/base.geojsonseq" "" "$prev"
+  rm -rf "$w/base.geojsonseq" "$w/ov0"; rm -f "$prev"/*.atl; fin
+else
+  gh release download lugares -p "estado-$low.ndjson.gz" -p "informe-$low.json" -D "$prev" 2>/dev/null || echo 'Primera generación de este país'
+fi
+paso 'OpenStreetMap'; osm latest "$w/osm.geojsonseq"; fin
+paso 'Overture'; python3 tools/atlas/overture.py "$w/ov" "$cc"; fin
+paso 'Construcción'; construir "$(date +%F)" "$w/ov" "$w/osm.geojsonseq" "$prev/estado-$low.ndjson.gz" "$out"; fin
+paso 'Comprobación'; node --max-old-space-size="${MEMORIA:-13000}" --experimental-strip-types --no-warnings tools/atlas/validar.ts "$out"/lugares-"$low"-*.atl "$out/informe-$low.json" "$prev/informe-$low.json" ${FORZAR:+--forzar}; fin
+rm -rf "$w"

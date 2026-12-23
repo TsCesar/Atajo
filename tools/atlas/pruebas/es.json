@@ -1,0 +1,11 @@
+[
+ { "q": "Catedral de León", "en": [-5.5667, 42.5994], "km": 0.5 },
+ { "q": "Mezquita Catedral de Córdoba", "en": [-4.7794, 37.8789], "km": 0.6 },
+ { "q": "Alhambra", "en": [-3.5881, 37.1761], "km": 1 },
+ { "q": "Sagrada Família", "en": [2.1744, 41.4036], "km": 0.6 },
+ { "q": "Museo del Prado", "en": [-3.6921, 40.4138], "km": 0.6 },
+ { "q": "Torre de Hércules", "en": [-8.4065, 43.3859], "km": 0.6 },
+ { "q": "Karting", "en": [-5.5133, 42.5473], "km": 6 },
+ { "q": "Astorga", "en": [-6.0560, 42.4588], "km": 3 },
+ { "q": "Hospital de León", "en": [-5.5710, 42.6200], "km": 3 }
+]

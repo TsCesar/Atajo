@@ -1,0 +1,86 @@
+# Live Places: genera, comprueba y publica los paquetes de lugares por país (Release «lugares»).
+# Se ejecuta al cambiar tools/atlas/lote.txt en la rama de la RC3 o a mano. La ejecución periódica
+# (schedule) solo funciona en la rama principal: el bloque está preparado y comentado, a la espera de la
+# autorización del propietario. No publica versiones de la app ni toca main.
+name: Live Places
+on:
+  push:
+    branches: [develop/v2.0-rc3]
+    paths: ['tools/atlas/lote.txt']
+  workflow_dispatch:
+    inputs:
+      paises: { description: 'Códigos separados por comas (ES,PT,FR)', required: true, default: 'ES' }
+  # schedule:
+  #   - cron: '17 3 * * 1'     # lunes: España y los países de más uso
+  #   - cron: '17 3 1 * *'     # cada mes, después de la versión nueva de Overture: el resto
+permissions:
+  contents: write
+concurrency: atlas
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      lote: ${{ steps.p.outputs.lote }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env:
+          PAISES: ${{ inputs.paises }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, re
+          ok = {p['cc'] for p in json.load(open('tools/mundo/paises.json'))}
+          src = os.environ['PAISES'].replace(',', '\n') if os.environ.get('PAISES') else open('tools/atlas/lote.txt').read()
+          l = [re.split(r'\s+', x.strip()) for x in src.splitlines() if x.strip() and not x.startswith('#')]
+          l = [{'cc': x[0].upper(), 'base': x[1] if len(x) > 1 and re.fullmatch(r'\d{6}', x[1]) else ''} for x in l if x[0].upper() in ok]
+          print('lote=' + json.dumps(l))
+          PY
+      - name: Crear la Release de datos si no existe
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: python3 -c "import sys; sys.path.insert(0,'tools/atlas'); import publicar; publicar.ensure()"
+  pais:
+    needs: plan
+    if: needs.plan.outputs.lote != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        p: ${{ fromJSON(needs.plan.outputs.lote) }}
+    name: ${{ matrix.p.cc }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Herramientas
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL &
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          pip install -q 'duckdb>=1.1,<2'
+          (cd web && npm ci --omit=dev --ignore-scripts --silent)
+          wait
+      - name: Construir y comprobar
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: tools/atlas/pais.sh '${{ matrix.p.cc }}' out '${{ matrix.p.base }}'
+      - name: Publicar los ficheros
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: python3 tools/atlas/publicar.py subir out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ficha-${{ matrix.p.cc }}
+          path: out/ficha-*.json
+          retention-days: 5
+  puntero:
+    needs: [plan, pais]
+    if: always() && needs.plan.outputs.lote != '[]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: fichas, pattern: 'ficha-*' }
+      - name: Actualizar el puntero que lee la app
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: python3 tools/atlas/publicar.py puntero fichas
