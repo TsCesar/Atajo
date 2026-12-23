@@ -98,5 +98,7 @@ export function clean(p: Work): AtlasPlace {
   for (const k of FIELDS) if (p[k] !== undefined && p[k] !== null && (p[k] as unknown) !== '') o[k] = p[k];
   o.name ??= '';
   o.cat ??= '';
+  // La web de un sitio es la suya: un artículo de Wikipedia va aparte
+  if (o.web && /(^|\.)(wikipedia|wikidata)\.org/i.test(o.web)) delete o.web;
   return o;
 }

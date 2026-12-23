@@ -64,6 +64,12 @@ for (const p of places) {
   if (!p.town || p.src !== SRC.osm) p.town = m.name;
   count.set(m.id, (count.get(m.id) ?? 0) + 1);
 }
+// Wikidata pone en un país cosas que tienen parte en él (carreteras, ríos): fuera lo que no cae en ninguno de sus municipios
+if (munis.length > 3) {
+  const n = places.length, near = (at: [number, number]) => munis.some((m) => at[0] > m.box[0] - 0.02 && at[0] < m.box[2] + 0.02 && at[1] > m.box[1] - 0.02 && at[1] < m.box[3] + 0.02);
+  const l = places.filter((p) => p.muni || !(p.groups?.size === 1 && p.groups.has('wikidata')) || near(p.at));
+  if (l.length < n) { places.length = 0; for (const p of l) places.push(p); log(`Wikidata fuera del país: ${n - l.length}`); }
+}
 // Registros sin coordenadas: se comprueban contra lo que hay en su municipio
 const ofi = confirmOfficial(places, unplaced, ymNow);
 if (unplaced.length) log(`Registros sin posición: ${ofi.confirmados} confirman un lugar conocido y ${ofi.sinSitio} no se han encontrado`);

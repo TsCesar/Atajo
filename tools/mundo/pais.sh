@@ -11,7 +11,6 @@ cd "$(dirname "$0")/../.."; repo=$PWD
 cc=${1^^}; low=${cc,,}; mkdir -p "$2"; out=$(cd "$2" && pwd); shift 2
 mapa=1; lugares=1; for a in "$@"; do case $a in --sin-mapa) mapa=;; --sin-lugares) lugares=;; esac; done
 w=${TRABAJO:-$(mktemp -d)}; mkdir -p "$w"
-UA='Atajo-datos/3.0 (+https://github.com/TsCesar/Atajo)'
 json() { python3 -c "import json;p=next(x for x in json.load(open('tools/mundo/paises.json')) if x['cc']=='$cc');print($1)"; }
 nombre=$(json "p['nombre']")
 paso() { echo "::group::$1"; date +%T; }
@@ -19,8 +18,7 @@ fin() { df -h "$w" | tail -1; echo '::endgroup::'; }
 
 paso 'Descarga'
 n=0; for e in $(json "' '.join(p['extractos'])"); do
-  # Geofabrik corta si hay muchas conexiones a la vez: se espera y se repite
-  curl -fsSL --connect-timeout 30 --retry 10 --retry-delay 45 --retry-all-errors -A "$UA" -o "$w/e$n.osm.pbf" "https://download.geofabrik.de/$e-latest.osm.pbf"; n=$((n+1))
+  tools/mundo/extracto.sh "$e" latest "$w/e$n.osm.pbf"; n=$((n+1))
 done
 if [ $n -gt 1 ]; then osmium merge "$w"/e?.osm.pbf -o "$w/pais.osm.pbf" --overwrite; else mv "$w/e0.osm.pbf" "$w/pais.osm.pbf"; fi
 fecha=$(osmium fileinfo -g header.option.osmosis_replication_timestamp "$w/pais.osm.pbf" 2>/dev/null | cut -c1-10); [ -n "$fecha" ] || fecha=$(date -u -d yesterday +%F)

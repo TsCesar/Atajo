@@ -17,6 +17,8 @@ import { sunAltitude } from '../api/extras.ts';
 import { TILE_ICON, TILE_KIND } from '../api/kinds.ts';
 import { host, on } from '../native/bridge.ts';
 import type { Sight } from '../api/explore.ts';
+import type { SightScope } from '../explore/sights.ts';
+import { tour } from './explore.ts';
 import type { RouteHazard } from '../nav/hazards.ts';
 import type { Camera, Hazard, Mode, Place, Route } from '../types.ts';
 import { inBbox, padBbox, simplify, bboxOf, type LngLat } from '../util/geo.ts';
@@ -40,9 +42,13 @@ export type Screen =
   | { id: 'offline' }
   | { id: 'about' }
   | { id: 'licenses' }
-  | { id: 'sights' }
+  | { id: 'sights'; scope?: SightScope }
+  | { id: 'sightlist'; section: string }
+  | { id: 'sightsmap' }
+  | { id: 'mysights' }
   | { id: 'sight'; sight: Sight }
   | { id: 'itinerary' }
+  | { id: 'trip' }
   | { id: 'privacy' }
   | { id: 'usage' }
   | { id: 'categories' }
@@ -89,6 +95,7 @@ export function back(): boolean {
     stack.value = stack.value.slice(0, -1);
     if (gone.id === 'plan') view.showRoutes([], 0);
     if (gone.id === 'results') clearResults();
+    if (gone.id === 'sightsmap') view.showPlaces([]);
     if (gone.id === 'place' && screen.value.id !== 'results') view.showPlaces([]);
     if (screen.value.id === 'plan') drawPlan(false);
     if (free.value && screen.value.id === 'explore') view.startFollow();
@@ -225,9 +232,9 @@ export { aheadOf, clearResults, countriesWithPlaces, destination, facetsOf, open
  * «Qué ver cerca»: el mismo módulo (Explore) desde el menú pequeño, el completo, el buscador y la lista
  * de categorías; mismos resultados, filtros y selección, porque es la misma pantalla y el mismo estado.
  */
-export function openSights(o: { family?: boolean } = {}) {
+export function openSights(o: { family?: boolean; scope?: SightScope } = {}) {
   if (o.family) sightsFamily.value = true;
-  push({ id: 'sights' });
+  push({ id: 'sights', scope: o.scope });
 }
 /** Abre una categoría; «Qué ver cerca» va siempre al módulo Explore. */
 export const openAnyCategory = (c: Category) => (c.id === 'sights' ? openSights() : openCategory(c));
@@ -451,6 +458,11 @@ export function startMap(el: HTMLElement) {
       else if (screen.value.id === 'place') back();
     },
     place: (id) => {
+      if (screen.value.id === 'sightsmap') {
+        const x = tour.value?.list.find((y) => y.id === id);
+        if (x) push({ id: 'sight', sight: x });
+        return;
+      }
       const p = id === 'parked' ? parkedPlace() : results.value?.list.find((x) => x.id === id);
       if (p) openPlace(p, { fly: false });
     },

@@ -8,6 +8,9 @@ import { countriesNear } from '../api/world.ts';
 import { commonsThumb } from './media.ts';
 import { atlas } from '../atlas/live.ts';
 import { tagsOf } from '../atlas/kinds.ts';
+import { CATEGORIES } from '../api/overpass.ts';
+import { KIND_NAMES } from '../api/explore.ts';
+import type { Place } from '../types.ts';
 import type { AtlasPlace } from '../atlas/format.ts';
 import type { AtlasMuni, Area } from '../atlas/set.ts';
 import { dist, inBbox, type BBox, type Line, type LngLat } from '../util/geo.ts';
@@ -25,6 +28,10 @@ const KIND: [RegExp, SightKind][] = [
 ];
 /** Lo que se visita solo si es de verdad notable: hay miles de parques, iglesias, plazas y picos corrientes. */
 const COMMON = /^(leisure:(park|garden|nature_reserve)|building:(church|chapel|temple)|amenity:(place_of_worship|library|fountain|theatre|marketplace)|place:square|natural:(peak|water|beach)|man_made:(tower|bridge)|historic:(memorial|wayside_cross|wayside_shrine|building|heritage|tomb)|tourism:artwork|landuse:cemetery|craft:.*)$/;
+/** Construcciones que Wikidata mete en «edificio» y no se visitan. */
+const PLAIN = /\b(ruta europea|autopista|autov[ií]a|carretera|highway|motorway|autobahn|stade|stadium|stadion|estadio|estadi|barrage|presa|embalse|dam|central (nuclear|t[eé]rmica|hidro)|hospital|universi|colegio|school|instituto|aeropuerto|airport|centro comercial|oficinas|office|empresa)\b/i;
+/** Espacios públicos al aire libre: sin entrada salvo que los datos digan otra cosa. */
+const OPEN_AIR = /^(place:square|tourism:(viewpoint|artwork)|historic:(memorial|city_gate|citywalls|wayside_cross)|amenity:fountain|leisure:park|natural:(beach|waterfall|peak)|waterway:waterfall|man_made:bridge)$/;
 const NOT_VISITED = /^historic:(boundary_stone|milestone|charcoal_pile|no|yes|citywalls_remains|locomotive|vehicle|aircraft|tank|cannon)$/;
 
 /** Tipo de visita de un lugar, o null si no es para visitar. */
@@ -33,6 +40,7 @@ export function visitKind(p: AtlasPlace): SightKind | null {
   const v = p.tags?.visita as SightKind | undefined, k = KIND.find(([re]) => re.test(p.cat))?.[1];
   if (k) {
     if (COMMON.test(p.cat) && !(p.imp || p.tags?.heritage || p.tags?.wikipedia || p.wd)) return null;
+    if (p.cat === 'historic:building' && v === 'otro' && !p.tags?.heritage && ((p.imp ?? 0) < 0.3 || PLAIN.test(`${p.name} ${p.tags?.description ?? ''}`))) return null;
     if (p.cat === 'tourism:attraction') { const c = classify(`${p.name}. ${p.tags?.description ?? ''}`); return c === 'otro' ? v ?? 'otro' : c; }
     return k;
   }
@@ -46,7 +54,7 @@ export function visitKind(p: AtlasPlace): SightKind | null {
     if (/winery/.test(p.cat)) return 'gastronomia';
     return null;
   }
-  return v && p.imp ? v : null;
+  return v && v !== 'otro' && (p.imp ?? 0) >= (p.cat.startsWith('leisure:') || p.cat === 'building:stadium' ? 0.6 : 0.1) ? v : null;
 }
 /** Cocina de la zona: entra en «Gastronomía» si su ficha lo dice. */
 const REGIONAL = /regional|spanish|tapas|local|basque|galician|catalan|andalusian|asturian|castilian|traditional|portuguese|french|italian/;
@@ -54,10 +62,10 @@ const REGIONAL = /regional|spanish|tapas|local|basque|galician|catalan|andalusia
 export function sightOf(p: AtlasPlace, cc: string, ver: string): Sight | null {
   const kind = visitKind(p);
   if (!kind) return null;
-  const t = tagsOf(p), fee = parseCharge(t.charge), price = t.fee === 'no' ? 0 : fee ?? undefined;
+  const t = tagsOf(p), fee = parseCharge(t.charge), price = t.fee === 'no' || (fee === null && !t.fee && OPEN_AIR.test(p.cat) && !/^(private|no|customers|permit)$/.test(t.access ?? '')) ? 0 : fee ?? undefined;
   const heritage = t.heritage === 'bic' ? 'Bien de Interés Cultural' : t.heritage === 'unesco' ? 'Patrimonio Mundial (UNESCO)' : t.heritage === 'si' ? 'Patrimonio protegido' : heritageOf(t);
   // Importancia: en cuántas Wikipedias está, y algo más si está protegido, tiene foto o texto
-  const importance = Math.min(1, (p.imp ?? 0) * 0.85 + (heritage ? (heritage.includes('UNESCO') ? 0.2 : 0.1) : 0) + (t.image ? 0.05 : 0) + (t.wikipedia ? 0.05 : 0) + (kind === 'cultura' && p.cat === 'tourism:museum' ? 0.05 : 0) + 0.05);
+  const importance = Math.min(1, (p.imp ?? 0) * (/stadium/.test(p.cat) ? 0.5 : 0.85) + (heritage ? (heritage.includes('UNESCO') ? 0.2 : 0.1) : 0) + (t.image ? 0.05 : 0) + (t.wikipedia ? 0.05 : 0) + (kind === 'cultura' && p.cat === 'tourism:museum' ? 0.05 : 0) + 0.05);
   return {
     id: /^[nwr]\d/.test(p.id) ? `osm:${p.id}` : `lp:${p.id}`, name: p.name, at: p.at, kind, importance, description: t.description && t.description.length < 160 ? t.description : undefined, summary: t.description && t.description.length >= 160 ? t.description : undefined,
     image: t.image && !/^https?:/.test(t.image) ? { url: commonsThumb(t.image, 500), file: t.image.replace(/^(File|Archivo):/, '') } : undefined,
@@ -158,3 +166,14 @@ export async function getaways(at: LngLat, max = 110000, signal?: AbortSignal): 
 }
 export const inBox = (l: Sight[], b: BBox) => l.filter((s) => inBbox(s.at, b));
 export const homeCountry = (at: LngLat) => countriesNear(at, 3000, 1)[0] ?? 'ES';
+/** Lo más cercano de una categoría (aparcar, estación…) alrededor de un sitio. */
+export async function closest(id: string, at: LngLat, max: number, n: number, signal?: AbortSignal): Promise<Place[]> {
+  const cat = CATEGORIES.find((c) => c.id === id);
+  if (!cat) return [];
+  const { finder } = await atlas.find(cat, { kind: 'near', at, max }, signal);
+  await finder.next(n, { signal, budget: 5, dist: (p) => dist(at, p.at) });
+  return finder.all.filter((p) => dist(at, p.at) <= max).sort((a, b) => dist(at, a.at) - dist(at, b.at)).slice(0, n);
+}
+/** Un sitio de la guía como lugar de la app (rutas, favoritos, correcciones). */
+export const placeOf = (s: Sight): Place => ({ id: s.id, name: s.name, kind: KIND_NAMES[s.kind], icon: KIND_PIN[s.kind], at: s.at, address: s.address ?? s.town, ...(s.id.startsWith('osm:') ? { osm: s.id.slice(4) } : {}), ...(s.live ? { live: s.live } : {}), tags: { ...(s.hours ? { opening_hours: s.hours } : {}), ...(s.website ? { website: s.website } : {}), ...(s.phone ? { phone: s.phone } : {}), ...(s.article ? { wikipedia: s.article } : {}), ...(s.wd ? { wikidata: s.wd } : {}) } });
+export const KIND_PIN: Record<SightKind, string> = { historia: 'castle', cultura: 'museum', religioso: 'place-of-worship', naturaleza: 'park', mirador: 'viewpoint', ocio: 'amusement-park', gastronomia: 'restaurant', otro: 'attraction' };

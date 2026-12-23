@@ -66,7 +66,7 @@ export interface Category {
 }
 
 export const CATEGORIES: Category[] = [
-  { id: 'fuel', label: 'Gasolineras', icon: 'fuel', filter: ['[amenity=fuel]'], near: 4000 },
+  { id: 'fuel', label: 'Gasolineras', icon: 'fuel', filter: ['[amenity=fuel][access!~"private|no"]'], near: 4000 },
   { id: 'parking', label: 'Parking', icon: 'parking', filter: ['[amenity=parking][access!~"private|no|customers"][parking!~"street_side|lane"]'], near: 1200 },
   { id: 'food', label: 'Restaurantes', icon: 'restaurant', filter: ['[amenity~"^(restaurant|fast_food)$"][name]'], near: 900 },
   { id: 'cafe', label: 'Cafeterías', icon: 'cafe', filter: ['[amenity=cafe][name]'], near: 1000 },

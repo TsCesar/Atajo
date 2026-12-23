@@ -70,7 +70,7 @@ def main():
     print(f'lugares: {time.time() - t0:.0f} s', flush=True)
     A = a.areas or f'{base}/theme=divisions/type=division_area/*'
     # El municipio es el nivel administrativo más fino con contorno: «localadmin» donde existe y, si no, «locality»
-    q = f"""SELECT country AS cc, subtype AS k, division_id AS id, coalesce(names.common['es'][1], names.primary) AS n, names.primary AS n0, region AS r,
+    q = f"""SELECT country AS cc, subtype AS k, division_id AS id, coalesce(map_extract(names.common, 'es')[1], names.primary) AS n, names.primary AS n0, region AS r,
       ST_AsGeoJSON(ST_SimplifyPreserveTopology(geometry, 0.0006)) AS g FROM read_parquet('{A}', hive_partitioning=1)
       WHERE subtype IN ('localadmin','locality','county','region') AND class='land'"""
     if box:

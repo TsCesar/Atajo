@@ -329,10 +329,10 @@ export const pathKm = (list: { at: LngLat }[], start: LngLat) => list.reduce((s,
 export function whyVisit(s: Sight, ctx: { from?: LngLat; now?: number } = {}): string[] {
   const out: string[] = [];
   if (s.heritage) out.push(s.heritage);
-  if (s.bytes && s.bytes >= 20000) out.push(`Artículo extenso en Wikipedia (${Math.round(s.bytes / 1000)} kB)`);
-  else if (s.sources.includes('Wikipedia')) out.push('Tiene artículo en Wikipedia');
-  if (s.price === 0 || s.fee === 'gratis') out.push('Entrada gratuita según OpenStreetMap');
-  else if (s.price !== undefined) out.push(`Entrada: ${String(s.price).replace('.', ',')} € según OpenStreetMap`);
+  if (s.importance >= 0.7) out.push('Entre lo más conocido de la zona');
+  else if ((s.bytes ?? 0) >= 20000) out.push('Muy documentado');
+  if (s.price === 0 || s.fee === 'gratis') out.push('Entrada gratuita');
+  else if (s.price !== undefined) out.push(`Entrada: ${String(s.price).replace('.', ',')} €`);
   if (s.hours) {
     const o = openState(s.hours, ctx.now !== undefined ? new Date(ctx.now) : undefined);
     if (o) out.push(o.text);

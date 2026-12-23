@@ -9,7 +9,6 @@ cc=${1^^}; low=${cc,,}; out=$2; base=${3:-}
 w=$(mktemp -d "${RUNNER_TEMP:-/tmp}/atlas.XXXX"); mkdir -p "$out"
 json() { python3 -c "import json,sys;p=next(x for x in json.load(open('tools/mundo/paises.json')) if x['cc']=='$cc');print($1)"; }
 nombre=$(json "p['nombre']"); extractos=$(json "' '.join(p['extractos'])"); comun=$(json "'--recortar 1' if p.get('comun') else ''")
-UA='Atajo-datos/3.0 (+https://github.com/TsCesar/Atajo)'
 paso() { echo "::group::$1"; date +%T; }
 fin() { echo '::endgroup::'; }
 
@@ -22,9 +21,10 @@ osm() { # osm <sufijo: latest o AAMMDD> <destino>
     tools/atlas/osm.sh "$EXTRACTO" "$2"; return
   fi
   for e in $extractos; do
-    curl -fsSL --retry 4 --retry-delay 10 -A "$UA" -o "$w/e.osm.pbf" "https://download.geofabrik.de/$e-$1.osm.pbf"
+    tools/mundo/extracto.sh "$e" "$1" "$w/e.osm.pbf"
     ls -lh "$w/e.osm.pbf" | awk '{print $5}'
     osmium fileinfo -g header.option.osmosis_replication_timestamp "$w/e.osm.pbf" | cut -c1-10 > "$w/osm-fecha"
+    grep -q 20 "$w/osm-fecha" || date -u -d yesterday +%F > "$w/osm-fecha"
     tools/atlas/osm.sh "$w/e.osm.pbf" "$w/parte"
     cat "$w/parte" >> "$2"; rm -f "$w/parte" "$w/e.osm.pbf"
   done
