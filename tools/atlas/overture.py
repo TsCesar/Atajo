@@ -48,32 +48,27 @@ def main():
       left(list_max(list_transform(list_filter(sources, s -> coalesce(s.property, '') = ''), s -> s.update_time)),7) AS d,
       CASE WHEN {st} IS NULL OR {st} = 'open' THEN NULL ELSE coalesce(list_filter(sources, s -> s.property = '/properties/operating_status')[1].dataset, sources[1].dataset) END AS sd
       FROM read_parquet('{P}', hive_partitioning=1) WHERE names.primary IS NOT NULL"""
-    if cc:
-        sel += ' AND addresses[1].country IN (' + ','.join(f"'{c}'" for c in cc) + ')'
-    con.execute(f"COPY ({sel}) TO '{a.out}/ov' (FORMAT json, PARTITION_BY (cc), OVERWRITE_OR_IGNORE, FILENAME_PATTERN 'p{{i}}')")
-    for d in sorted(os.listdir(f'{a.out}/ov')):
-        c = d.split('=')[-1]
-        with open(f'{a.out}/ov-{c}.ndjson', 'wb') as f:
-            for x in sorted(os.listdir(f'{a.out}/ov/{d}')):
-                with open(f'{a.out}/ov/{d}/{x}', 'rb') as g:
-                    while b := g.read(1 << 24):
-                        f.write(b)
-                os.remove(f'{a.out}/ov/{d}/{x}')
+    if not cc:
+        cc = [r[0] for r in con.execute(f"SELECT DISTINCT addresses[1].country FROM read_parquet('{P}', hive_partitioning=1)").fetchall() if r[0] and re.fullmatch('[A-Z]{2}', r[0])]
+    if len(cc) == 1:
+        con.execute(f"COPY ({sel} AND addresses[1].country = '{cc[0]}') TO '{a.out}/ov-{cc[0]}.ndjson' (FORMAT json)")
+    else:
+        # Varios países: una sola lectura de S3 y un fichero por país
+        lista = ','.join(f"'{c}'" for c in cc)
+        con.execute(f"CREATE TEMP TABLE t AS {sel} AND addresses[1].country IN ({lista})")
+        for c in cc:
+            con.execute(f"COPY (SELECT * FROM t WHERE cc = '{c}') TO '{a.out}/ov-{c}.ndjson' (FORMAT json)")
+        con.execute('DROP TABLE t')
     print(f'lugares: {time.time() - t0:.0f} s', flush=True)
     A = a.areas or f'{base}/theme=divisions/type=division_area/*'
     # El municipio es el nivel administrativo más fino con contorno: «localadmin» donde existe y, si no, «locality»
     q = f"""SELECT country AS cc, subtype AS k, division_id AS id, coalesce(names.common['es'][1], names.primary) AS n, names.primary AS n0, region AS r,
       ST_AsGeoJSON(ST_SimplifyPreserveTopology(geometry, 0.0006)) AS g FROM read_parquet('{A}', hive_partitioning=1)
       WHERE subtype IN ('localadmin','locality','county','region') AND class='land'"""
-    if cc:
-        q += ' AND country IN (' + ','.join(f"'{c}'" for c in cc) + ')'
     try:
-        con.execute(f"COPY ({q}) TO '{a.out}/mun' (FORMAT json, PARTITION_BY (cc), OVERWRITE_OR_IGNORE, FILENAME_PATTERN 'p{{i}}')")
-        for d in sorted(os.listdir(f'{a.out}/mun')):
-            c = d.split('=')[-1]
-            with open(f'{a.out}/mun-{c}.ndjson', 'wb') as f:
-                for x in sorted(os.listdir(f'{a.out}/mun/{d}')):
-                    f.write(open(f'{a.out}/mun/{d}/{x}', 'rb').read())
+        con.execute(f"CREATE TEMP TABLE m AS {q} AND country IN ({','.join(repr(c) for c in cc)})")
+        for c in cc:
+            con.execute(f"COPY (SELECT * FROM m WHERE cc = '{c}') TO '{a.out}/mun-{c}.ndjson' (FORMAT json)")
     except Exception as e:  # noqa: BLE001
         print('Municipios no disponibles:', str(e)[:300], file=sys.stderr)
     open(f'{a.out}/release.txt', 'w').write(rel)

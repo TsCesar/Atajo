@@ -1,0 +1,118 @@
+/**
+ * Nomenclátor de la app: 39.600 poblaciones (las de 15.000 habitantes o más de todo el mundo y todos los
+ * municipios de España; Wikidata, CC0). Reconoce sin red «… de Córdoba», «Burger King Astorga» u «hoteles en
+ * Lisboa», y sirve para proponer otro municipio u otro país al escribir.
+ */
+import { countryName, countryNamed } from '../api/world.ts';
+import { dist, type LngLat } from '../util/geo.ts';
+import { fold, STOP } from './text.ts';
+
+interface Raw { n: string[]; x: number[]; y: number[]; c: string; p: number[]; l: number[] }
+export interface Town { name: string; at: LngLat; cc: string; /** habitantes */ pop: number; /** en cuántas Wikipedias está */ links: number }
+export interface Tail { town: Town; /** lo buscado sin la población */ head: string; /** con «de» o «en» delante */ prep: boolean; country?: string }
+
+const squash = (s: string) => s.toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0001/g, 'ñ').replace(/ß/g, 'ss').replace(/[’'`´]/g, '').replace(/[^a-z0-9ñ|\n]+/g, ' ');
+const ARTICLES = ['', 'la ', 'el ', 'los ', 'las ', 'a ', 'o ', 'l '];
+
+export class Gazetteer {
+  private r: Raw;
+  private cc: string[];
+  private text: string;
+  private start: Int32Array;
+  constructor(r: Raw) {
+    this.r = r;
+    this.cc = r.c.split(' ');
+    // Un solo texto normalizado: buscar un nombre es un indexOf, sin montar un índice de 80.000 claves
+    this.text = '\n|' + squash(r.n.join('|\n|')) + '|';
+    this.start = new Int32Array(r.n.length);
+    let at = 0;
+    for (let i = 0; i < r.n.length; i++) { this.start[i] = at; at = this.text.indexOf('\n', at + 1); }
+  }
+  private row(pos: number): number {
+    let a = 0, b = this.start.length - 1;
+    while (a < b) { const m = (a + b + 1) >> 1; if (this.start[m] <= pos) a = m; else b = m - 1; }
+    return a;
+  }
+  town(i: number): Town {
+    return { name: this.r.n[i].split('|')[0], at: [this.r.x[i] / 1000, this.r.y[i] / 1000], cc: this.cc[i], pop: this.r.p[i] * 1000, links: this.r.l[i] };
+  }
+  private scan(needle: string, max: number): number[] {
+    const out = new Set<number>();
+    for (let k = this.text.indexOf(needle); k >= 0 && out.size < max; k = this.text.indexOf(needle, k + 1)) out.add(this.row(k));
+    return [...out];
+  }
+  /** Poblaciones que se llaman así (con o sin artículo). */
+  named(name: string): Town[] {
+    const w = fold(name).replace(/^(la|el|los|las) /, '');
+    if (w.length < 2) return [];
+    const ids = new Set(ARTICLES.flatMap((a) => this.scan(`|${a}${w}|`, 60)));
+    return [...ids].map((i) => this.town(i));
+  }
+  /** Las que empiezan así, de más a menos conocidas (al escribir). */
+  suggest(text: string, near: LngLat | null, max = 8): Town[] {
+    const w = fold(text);
+    if (w.length < 2) return [];
+    const ids = new Set(['', 'la ', 'el ', 'los ', 'las '].flatMap((a) => this.scan(`|${a}${w}`, 400)));
+    return [...ids].map((i) => this.town(i)).map((t) => ({ t, s: weight(t, near) + (fold(t.name) === w ? 2 : 0) })).sort((a, b) => b.s - a.s).slice(0, max).map((x) => x.t);
+  }
+  /** La población más probable con ese nombre: la conocida, la grande o la de cerca. */
+  best(name: string, near: LngLat | null, cc?: string | null): Town | null {
+    const l = this.named(name).filter((t) => !cc || t.cc === cc);
+    return l.sort((a, b) => weight(b, near) - weight(a, near))[0] ?? null;
+  }
+  /**
+   * ¿Acaba lo escrito en una población? Se prueba de más a menos palabras: «restaurante San Andrés del
+   * Rabanedo», «hoteles en Nueva York», «museo Oporto Portugal». Sin preposición se exige que sea conocida o de cerca.
+   */
+  tail(text: string, near: LngLat | null, nearCc?: string | null): Tail | null {
+    const words = text.trim().split(/[\s,;()]+/).filter(Boolean);
+    // «Santiago de Compostela» o «Mansilla de las Mulas» son la población entera, no algo «de» otra
+    if (words.length > 1 && this.named(text).length) return null;
+    let country: string | undefined;
+    // «… (España)», «… Portugal»
+    for (const n of [3, 2, 1]) if (words.length > n + 1) { const c = countryNamed(words.slice(-n).join(' ')); if (c) { country = c; words.splice(-n, n); while (words.length > 1 && /^(de|en|del)$/i.test(words[words.length - 1])) words.pop(); break; } }
+    for (let n = Math.min(5, words.length - 1); n >= 1; n--) {
+      const tail = words.slice(-n), first = fold(tail[0]);
+      if (STOP.has(first) && !/^(la|el|los|las)$/.test(first)) continue;
+      const name = tail.join(' '), before = words.slice(0, -n), prep = /^(en|de|del)$/i.test(before[before.length - 1] ?? '');
+      const head = (prep ? before.slice(0, -1) : before).join(' ').replace(/[,;]+$/, '');
+      if (fold(head).replace(/[^a-z0-9ñ]/g, '').length < 2) continue;
+      const town = this.best(name, near, country);
+      if (!town) continue;
+      const home = town.cc === (nearCc ?? 'ES');
+      // Un pueblo pequeño y lejano que se llama como una palabra corriente («Campo», «Mora») no es una pista
+      if (!prep && !country && (home ? town.pop < 2000 && town.links < 45 : town.pop < 100000 && town.links < 70)) continue;
+      if (prep && !country && !home && town.pop < 50000 && town.links < 50) continue;
+      return { town, head, prep, ...(country ? { country } : {}) };
+    }
+    return null;
+  }
+  /** Ciudad más conocida de un país. */
+  capital(cc: string): Town | null {
+    let b = -1;
+    for (let i = 0; i < this.cc.length; i++) if (this.cc[i] === cc && (b < 0 || this.r.l[i] * 1e6 + this.r.p[i] > this.r.l[b] * 1e6 + this.r.p[b])) b = i;
+    return b < 0 ? null : this.town(b);
+  }
+  /** Población conocida más cercana a un punto. */
+  nearest(p: LngLat, minPop = 0): Town | null {
+    let b = -1, bd = Infinity;
+    const k = Math.cos((p[1] * Math.PI) / 180);
+    for (let i = 0; i < this.start.length; i++) { if (this.r.p[i] * 1000 < minPop) continue; const d = Math.hypot((this.r.x[i] / 1000 - p[0]) * k, this.r.y[i] / 1000 - p[1]); if (d < bd) { bd = d; b = i; } }
+    return b < 0 ? null : this.town(b);
+  }
+}
+/** Peso de una población: habitantes y fama, y mucho la cercanía o que esté en el mismo país. */
+function weight(t: Town, near: LngLat | null): number {
+  let s = Math.log10(t.pop + 500) * 0.8 + Math.min(2.5, t.links / 60);
+  if (near) { const d = dist(near, t.at); s += 2.2 / (1 + d / 60000) + 1.6 / (1 + d / 600000); }
+  return s;
+}
+export const townLabel = (t: Town) => `${t.name}, ${countryName(t.cc)}`;
+
+let loading: Promise<Gazetteer | null> | null = null;
+let ready: Gazetteer | null = null;
+/** Se carga la primera vez que se busca (unos 540 KB dentro del APK). */
+export function gazetteer(): Promise<Gazetteer | null> {
+  return (loading ??= fetch('ciudades.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))).then((j) => (ready = new Gazetteer(j))).catch(() => { loading = null; return null; }));
+}
+export const gazetteerNow = () => ready;

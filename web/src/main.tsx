@@ -5,6 +5,7 @@ import { render } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { host, on } from './native/bridge.ts';
 import { view } from './map/view.ts';
+import { CorrectScreen, FixesScreen, MissingScreen } from './ui/correct.tsx';
 import { dark, directions, editPlan, go, home, loadAround, me, openCategory, openPlace, plan, push, say, screen, sheet, startMap, toast } from './state/app.ts';
 import { set } from './state/settings.ts';
 import { CATEGORIES } from './api/overpass.ts';
@@ -93,6 +94,9 @@ function App() {
       {s.id === 'etastats' && <EtaStats />}
       {s.id === 'myplan' && <MyPlan />}
       {s.id === 'categories' && <AllCategories />}
+      {s.id === 'correct' && <CorrectScreen p={s.place} />}
+      {s.id === 'missing' && <MissingScreen name={s.name} />}
+      {s.id === 'fixes' && <FixesScreen />}
       {o?.id === 'layers' && <LayersSheet />}
       {o?.id === 'report' && <ReportSheet />}
       {o?.id === 'hazard' && <HazardSheet h={o.h} />}

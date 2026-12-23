@@ -5,13 +5,14 @@ import type { Progress } from '../search/engine.ts';
 import type { Intent } from '../search/intent.ts';
 import { title } from '../search/parse.ts';
 import { enabled } from '../state/features.ts';
-import { openUrl } from './place.tsx';
+import { stateOf } from '../util/live.ts';
+import { myPlaces } from '../state/corrections.ts';
 import { isAbort, HttpError } from '../api/http.ts';
 import { CATEGORIES, type Category } from '../api/overpass.ts';
 import { host, on } from '../native/bridge.ts';
 import { view } from '../map/view.ts';
 import { fmtDist } from '../nav/phrases.ts';
-import { back, editPlan, me, openAnyCategory, openCategory, openPlace, openSights, plan, say, setHome, setWork, stack, type Pre, type Scope, type SearchFor } from '../state/app.ts';
+import { back, editPlan, me, openAnyCategory, openCategory, openPlace, openSights, plan, push, say, setHome, setWork, stack, type Pre, type Scope, type SearchFor } from '../state/app.ts';
 import { addRecent, saved } from '../state/settings.ts';
 import { addStop } from '../state/nav.ts';
 import type { Place } from '../types.ts';
@@ -20,8 +21,8 @@ import { Btn, Icon, PlaceIcon, Row } from './kit.tsx';
 
 const HINT: Record<SearchFor, string> = { go: 'Calle, sitio o ciudad', from: '¿Desde dónde sales?', stop: 'Añadir una parada', home: 'Dirección de tu casa', work: 'Dirección de tu trabajo', detour: 'Parar por el camino' };
 
-/** Nombre de cada fuente, como lo verá el usuario. */
-const SOURCE: Record<string, string> = { osm: 'OpenStreetMap', cartociudad: 'CartoCiudad', overture: 'índice abierto', nominatim: 'Nominatim', overpass: 'Overpass', offline: 'mapas descargados', ministerio: 'Ministerio' };
+const OFFLINE = 'Sin conexión no aparece nada con ese nombre. Puedes elegir uno de tus sitios guardados o mantener el dedo sobre el mapa.';
+const FAILED = 'No se ha podido completar la búsqueda. Comprueba la conexión y vuelve a intentarlo.';
 
 /** Fila de acción cuando lo escrito es un tipo de sitio («gasolineras», «Mercadona cerca de mí»). */
 function categoryAction(i: Intent): { cat: Category; scope: Scope | null; label: string; pre: Pre } | null {
@@ -71,14 +72,15 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
         });
         if (c.signal.aborted) return;
         busy.value = false;
-        if (!r.hits.length && r.failed.includes('red')) err.value = 'Sin conexión. Puedes elegir uno de tus sitios guardados o mantener el dedo sobre el mapa.';
-        else if (!r.hits.length && r.failed.length && r.failed.length >= 2) err.value = 'Los buscadores no responden. Inténtalo otra vez.';
+        // No encontrar nada no es un fallo: solo se avisa si no ha contestado nadie
+        if (!r.hits.length && r.failed.includes('red')) err.value = OFFLINE;
+        else if (!r.hits.length && r.failed.includes('osm') && r.failed.includes('lugares')) err.value = FAILED;
         // Si no hay nada que encaje del todo, a fondo tras una pausa
         if (!deep && !r.hits.some((h) => h.quality !== 'partial')) deepTimer.current = window.setTimeout(() => run(text, 0, true), 900);
       } catch (e) {
         if (isAbort(e) || c.signal.aborted) return;
         busy.value = false;
-        err.value = e instanceof HttpError && e.kind === 'offline' ? 'Sin conexión. Puedes elegir uno de tus sitios guardados o mantener el dedo sobre el mapa.' : 'El buscador no responde. Inténtalo otra vez.';
+        err.value = e instanceof HttpError && e.kind === 'offline' ? OFFLINE : FAILED;
       }
     }, wait);
   };
@@ -107,13 +109,13 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
 
   const s = saved.value, m = me(), r = prog.value;
   const typed = q.value.trim();
-  const local = typed.length >= 2 ? [...s.favs, ...s.recents].filter((p, i, a) => plain(p.name).includes(plain(typed)) && a.findIndex((x) => x.id === p.id) === i).slice(0, 2) : [];
+  const local = typed.length >= 2 ? [...s.favs, ...s.recents, ...myPlaces(typed)].filter((p, i, a) => plain(p.name).includes(plain(typed)) && a.findIndex((x) => x.id === p.id) === i).slice(0, 2) : [];
   const hits = r ? r.hits.filter((p) => !local.some((l) => l.id === p.id || (l.name === p.name && dist(l.at, p.at) < 150))) : [];
   const good = hits.filter((p) => p.quality !== 'partial'), part = hits.filter((p) => p.quality === 'partial');
   const action = why === 'go' && r ? categoryAction(r.intent) : null;
   const visit = why === 'go' && r?.intent.visit;
   const shown = [...local, ...good];
-  const waiting = r && r.pending.length ? r.pending.map((x) => SOURCE[x] ?? x) : [];
+  const away = part[0]?.away;
   const nothing = typed && !busy.value && r?.done && !good.length && !local.length && !action && !visit && !err.value;
 
   return (
@@ -163,17 +165,15 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
         {q.value && action && <Row lead={<i class="dot pink"><PlaceIcon n={action.cat.icon} /></i>} title={action.label} sub="Todos, ordenados por cercanía; puedes cambiar a todo el municipio o a tu ruta" end={<Icon n="caret-right" s={18} />} onClick={() => goCategory(action)} />}
         {q.value && visit && enabled('explore') && <Row lead={<i class="dot pink"><Icon n="binoculars" s={18} /></i>} title={r?.intent.family ? 'Qué ver cerca, en familia' : 'Qué ver cerca'} sub="Monumentos, museos, naturaleza y planes cerca de ti" end={<Icon n="caret-right" s={18} />} onClick={() => { stack.value = stack.value.slice(0, -1); openSights({ family: r?.intent.family }); }} />}
         {q.value && shown.map((p) => <HitRow key={p.id} p={p} at={m} onClick={() => pick(p)} />)}
-        {q.value && part.length > 0 && <p class="s-sep">Coinciden solo en parte</p>}
+        {q.value && part.length > 0 && <p class="s-sep">{away && !good.length ? `No aparece en ${away.town}. En otros sitios:` : 'Otros resultados parecidos'}</p>}
         {q.value && part.map((p) => <HitRow key={p.id} p={p} at={m} onClick={() => pick(p)} />)}
-        {q.value && (busy.value || waiting.length > 0) && (
-          <p class="s-status" aria-live="polite"><i />{shown.length ? `Buscando también en ${waiting.join(', ') || 'más fuentes'}…` : `Buscando en ${waiting.join(', ') || 'OpenStreetMap, CartoCiudad y el índice abierto'}…`}</p>
-        )}
-        {err.value && <p class="hint">{err.value}</p>}
+        {q.value && (busy.value || !!r?.pending.length) && <p class="s-status" aria-live="polite"><i />{shown.length ? 'Buscando más resultados…' : 'Buscando…'}</p>}
+        {err.value && <div class="hint retry"><p>{err.value}</p><Btn n="arrows-clockwise" label="Reintentar" kind="main" onClick={() => run(q.value, 0, true)} /></div>}
         {nothing && (
           <div class="s-help">
-            <p>«{typed}» no aparece en los datos abiertos que consulta Atajo (OpenStreetMap, CartoCiudad y el índice abierto de Overture){r?.place ? ` cerca de ${r.place.name}` : ''}.</p>
+            <p>No encontramos «{typed}»{r?.place && !part.length ? ` en ${r.place.name}` : ''}. Revisa cómo está escrito o prueba con menos palabras.</p>
             <Row lead={<i class="dot"><Icon n="map-pin" s={18} /></i>} title="Marcar el sitio en el mapa" sub="Cierra la búsqueda y mantén el dedo sobre el punto" onClick={() => { back(); say('Mantén el dedo sobre el mapa donde está el sitio'); }} />
-            <Row lead={<i class="dot"><Icon n="arrow-square-out" s={18} /></i>} title="Avisar a OpenStreetMap de que falta" sub="Deja una nota pública en openstreetmap.org para que alguien lo añada" onClick={() => { const c = m ?? view.center; openUrl(`https://www.openstreetmap.org/note/new#map=17/${c[1].toFixed(5)}/${c[0].toFixed(5)}`); }} />
+            <Row lead={<i class="dot"><Icon n="plus-circle" s={18} /></i>} title="Añadir este sitio" sub="Dinos dónde está y podrás encontrarlo la próxima vez" onClick={() => { back(); push({ id: 'missing', name: typed }); }} />
           </div>
         )}
         <div class="sab" />
@@ -183,13 +183,12 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
 }
 
 const HitRow = ({ p, at, onClick }: { p: Place; at: LngLat | null; onClick: () => void }) => {
-  const what = p.kind !== 'Dirección' && p.kind !== 'Calle' ? p.kind : '';
-  const open = p.src?.length === 1 && p.src[0] === 'overture';
+  const what = p.kind !== 'Dirección' && p.kind !== 'Calle' ? p.kind : '', st = p.live ? stateOf(p.live) : null;
   return (
     <Row
       lead={<i class="dot"><PlaceIcon n={p.icon} /></i>}
       title={p.name}
-      sub={<>{p.quality === 'partial' && <span class="tag-partial" title="Coincide solo en parte con lo buscado">Parcial</span>}{[what, p.address].filter(Boolean).join(', ')}{open && <small class="src"> · índice abierto{p.conf !== undefined ? `, fiabilidad ${Math.round(p.conf * 100)} %` : ''}</small>}</>}
+      sub={<>{st?.short && <em class="no">{st.short} </em>}{[what, p.address].filter(Boolean).join(', ')}{p.away && p.away.km > 5 && <small class="src"> · a {p.away.km} km de {p.away.town}</small>}</>}
       end={at && fmtDist(dist(at, p.at))}
       onClick={onClick}
     />

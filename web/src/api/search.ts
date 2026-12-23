@@ -9,6 +9,8 @@ import { NOMINATIM, PHOTON, placeNamed, rankAll, runSearch, type Env, type Progr
 import { tokens } from '../search/text.ts';
 import { OpenIndex } from '../search/openindex.ts';
 import { fromNominatim, fromPhoton } from '../search/parse.ts';
+import { atlas, setOnline } from '../atlas/live.ts';
+import { gazetteer } from '../search/gazetteer.ts';
 
 /** Búsqueda en las regiones descargadas (offline/regions.ts) */
 interface OfflineSearch { search(q: string, near: LngLat | null): Promise<Place[]>; reverse(at: LngLat): Promise<Place | null> }
@@ -34,7 +36,7 @@ import { parseCoords } from '../search/parse.ts';
  * cada teléfono se deja al menos 1,1 s entre peticiones y solo se usa cuando lo demás no basta.
  */
 let lastNominatim = 0;
-async function nominatimTurn(signal?: AbortSignal) {
+export async function nominatimTurn(signal?: AbortSignal) {
   const wait = lastNominatim + 1100 - Date.now();
   lastNominatim = Math.max(Date.now(), lastNominatim + 1100);
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
@@ -54,13 +56,22 @@ const env: Env = {
     return offline;
   },
   index: openIndex,
+  atlas,
+  towns: gazetteer,
   provinceAt,
   nominatimTurn,
   overpass: (q, signal) => overpass(q, signal),
 };
 
-/** «León», «Ponferrada»: el sitio con ese nombre más a mano (o null). */
-export const findPlace = (name: string, near: LngLat | null, signal?: AbortSignal) => placeNamed(env, name, near, signal);
+setOnline(() => conn.value !== 'offline');
+
+/** «León», «Ponferrada», «Lisboa»: la población con ese nombre más a mano (o null). Primero, sin red. */
+export async function findPlace(name: string, near: LngLat | null, signal?: AbortSignal): Promise<{ name: string; at: LngLat; town?: boolean } | null> {
+  const t = (await gazetteer())?.best(name, near);
+  if (t) return { name: t.name, at: t.at, town: true };
+  if (!env.online()) return null;
+  return placeNamed(env, name, near, signal);
+}
 
 const memo = new Map<string, Progress>();
 
@@ -99,7 +110,7 @@ export async function search(q: string, near: LngLat | null, signal?: AbortSigna
   const r = await searchLive(text, near, true, ctl.signal, () => {});
   if (signal?.aborted) throw new HttpError('abort');
   if (!r.hits.length && r.failed.includes('red')) throw new HttpError('offline');
-  if (!r.hits.length && r.failed.includes('osm') && !r.pending.length) throw new HttpError('timeout');
+  if (!r.hits.length && r.failed.includes('osm') && r.failed.includes('lugares')) throw new HttpError('timeout');
   return r.hits;
 }
 

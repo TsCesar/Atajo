@@ -39,6 +39,7 @@ export function tagsOf(p: AtlasPlace): Tags {
   if (p.brand) t.brand = p.brand;
   if (p.pc) t['addr:postcode'] = p.pc;
   if (p.wd) t.wikidata = p.wd;
+  if (p.alt) t.alt_name = p.alt;
   return t;
 }
 export const isOsmCat = (cat: string) => cat.includes(':');

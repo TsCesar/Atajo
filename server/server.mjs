@@ -6,6 +6,7 @@
 //   DELETE /reports/:id                            solo quien lo creó
 //
 //   GET    /                                      estado: avisos vivos y contadores (para monitorizar)
+//   …      /lugares/…                             correcciones de lugares con moderación (ver lugares.mjs)
 //
 // La clave es un número al azar que genera cada móvil: no identifica a nadie y aquí solo se guarda su huella.
 // Límites contra el abuso: por clave, por dirección IP (también resumida con una huella y solo en memoria)
@@ -14,13 +15,15 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
+import { createPlaces } from './lugares.mjs';
 
 const MIN = 60e3;
 /** minutos que vive cada aviso si nadie lo confirma (igual que en web/src/state/reports.ts) */
 const TTL = { radar: 120, police: 60, accident: 90, jam: 45, object: 180, closed: 720 };
 const hash = (s) => createHash('sha256').update(s).digest('base64url').slice(0, 22);
 
-export function createServer({ file = '', now = Date.now, perHour = 30, perIpHour = 120, maxLive = 20000, trustProxy = false } = {}) {
+export function createServer({ file = '', now = Date.now, perHour = 30, perIpHour = 120, maxLive = 20000, trustProxy = false, placesFile = '', admin = '' } = {}) {
+  const places = createPlaces({ file: placesFile, admin, now });
   /** id -> {id, kind, lng, lat, t, yes, no, by, voters} */
   const all = new Map();
   const rate = new Map();
@@ -38,6 +41,7 @@ export function createServer({ file = '', now = Date.now, perHour = 30, perIpHou
 
   const alive = (r) => now() - r.t < TTL[r.kind] * MIN * (1 + Math.min(3, r.yes) * 0.5) && r.no < 2 + r.yes;
   const sweep = () => {
+    places.flush();
     for (const r of all.values()) if (!alive(r)) all.delete(r.id), (dirty = true);
     for (const [k, v] of rate) if (now() - v.t > 60 * MIN) rate.delete(k);
     if (!file || !dirty) return;
@@ -60,7 +64,7 @@ export function createServer({ file = '', now = Date.now, perHour = 30, perIpHou
       let s = '';
       req.on('data', (c) => {
         s += c;
-        if (s.length > 1000) no(Object.assign(new Error('demasiado largo'), { status: 413 })), req.destroy();
+        if (s.length > 2000) no(Object.assign(new Error('demasiado largo'), { status: 413 })), req.destroy();
       });
       req.on('end', () => {
         try {
@@ -75,7 +79,8 @@ export function createServer({ file = '', now = Date.now, perHour = 30, perIpHou
   async function route(req, url) {
     const [, root, id, what] = url.pathname.split('/');
     if (req.method === 'OPTIONS') return [204];
-    if (!root) return [200, { servicio: 'avisos de Atajo', vivos: all.size, ...stats }];
+    if (!root) return [200, { servicio: 'avisos de Atajo', vivos: all.size, lugaresPendientes: places.size(), ...stats }];
+    if (root === 'lugares') return places.route(req, url, { body, allowed, ip: ipOf(req) });
     if (root !== 'reports') return [404, { error: 'no existe' }];
 
     if (req.method === 'GET' && !id) {
@@ -136,7 +141,7 @@ export function createServer({ file = '', now = Date.now, perHour = 30, perIpHou
     else if (status >= 500) stats.errores++;
     else if (status >= 400) stats.rechazadas++;
     res.writeHead(status, {
-      'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, X-Atajo-Key', 'Access-Control-Allow-Methods': 'GET, POST, DELETE', 'Cache-Control': 'no-store',
+      'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, X-Atajo-Key, Authorization', 'Access-Control-Allow-Methods': 'GET, POST, DELETE', 'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
     });
     res.end(json === undefined ? undefined : JSON.stringify(json));
@@ -148,6 +153,6 @@ export function createServer({ file = '', now = Date.now, perHour = 30, perIpHou
 
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
   const port = +(process.env.PORT ?? 8787), file = process.env.DATA ?? 'avisos.json';
-  const s = createServer({ file, trustProxy: process.env.TRUST_PROXY === '1' }).listen(port, () => console.log(`Avisos de Atajo en el puerto ${port}, guardados en ${file}`));
+  const s = createServer({ file, trustProxy: process.env.TRUST_PROXY === '1', placesFile: process.env.DATA_LUGARES ?? 'lugares.json', admin: process.env.ADMIN_TOKEN ?? '' }).listen(port, () => console.log(`Avisos de Atajo en el puerto ${port}, guardados en ${file}`));
   for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => (s.flush(), process.exit(0)));
 }

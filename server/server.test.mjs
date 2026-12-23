@@ -119,3 +119,36 @@ test('un archivo dañado no impide arrancar', async () => {
   assert.ok(fs.readdirSync(dir).some((f) => f.startsWith('avisos.json.dañado-')), 'se aparta para revisarlo');
   x.s.close();
 });
+
+test('lugares: un aviso queda pendiente, se apoya, lo decide la moderación y solo lo aprobado sale', async () => {
+  const admin = 'moderador-de-pruebas-123456', x = await up({ admin });
+  const aviso = (id, extra = {}) => ({ id, kind: 'cerrado', place: { id: 'osm:n1', name: 'Bar Pepe', lng: -5.57, lat: 42.6, cc: 'ES' }, text: 'Cerró en verano', ...extra });
+  const a = await x.call('POST', '/lugares/avisos', A, aviso('aviso001'));
+  assert.equal(a.status, 201); assert.equal(a.json.estado, 'pendiente');
+  const b = await x.call('POST', '/lugares/avisos', B, aviso('aviso002'));
+  assert.deepEqual([b.status, b.json.id, b.json.apoyos], [200, 'aviso001', 2], 'dos personas sobre lo mismo: un aviso con dos apoyos');
+  assert.deepEqual((await x.call('GET', '/lugares/correcciones')).json, [], 'sin aprobar no sale, por muchos apoyos que tenga');
+  const base = `http://127.0.0.1:${x.s.address().port}`, auth = { Authorization: `Bearer ${admin}`, 'Content-Type': 'application/json' };
+  assert.equal((await fetch(`${base}/lugares/pendientes`)).status, 401);
+  const pend = await (await fetch(`${base}/lugares/pendientes`, { headers: auth })).json();
+  assert.equal(pend.length, 1); assert.equal(pend[0].by, undefined, 'no se enseña de quién es');
+  assert.equal((await fetch(`${base}/lugares/avisos/aviso001/decidir`, { method: 'POST', body: '{"aprobar":true}' })).status, 401);
+  assert.equal((await fetch(`${base}/lugares/avisos/aviso001/decidir`, { method: 'POST', headers: auth, body: '{"aprobar":true}' })).status, 200);
+  const l = (await x.call('GET', '/lugares/correcciones')).json;
+  assert.equal(l.length, 1); assert.equal(l[0].kind, 'cerrado'); assert.equal(JSON.stringify(l).includes('apoyos'), false);
+  assert.equal((await x.call('GET', '/lugares/avisos/aviso001', A)).json.estado, 'aprobado');
+  assert.equal((await x.call('GET', '/lugares/avisos/aviso001', C)).status, 404, 'solo lo ve quien lo envió');
+  x.s.close();
+});
+
+test('lugares: validación de los avisos y freno al abuso', async () => {
+  const x = await up({}), place = { id: 'lp:g1', name: 'Tienda <b>X</b>', lng: 2.1, lat: 41.4 };
+  assert.equal((await x.call('POST', '/lugares/avisos', A, { id: 'aviso010', kind: 'inventado', place })).status, 400);
+  assert.equal((await x.call('POST', '/lugares/avisos', A, { id: 'aviso011', kind: 'horario', place, text: '' })).status, 400, 'un horario nuevo necesita el horario');
+  assert.equal((await x.call('POST', '/lugares/avisos', A, { id: 'aviso012', kind: 'ubicacion', place })).status, 400, 'mover un sitio necesita la posición');
+  assert.equal((await x.call('POST', '/lugares/avisos', A, { id: 'aviso013', kind: 'ubicacion', place, lng: 2.2, lat: 41.41 })).status, 201);
+  const codes = [];
+  for (let i = 0; i < 16; i++) codes.push((await x.call('POST', '/lugares/avisos', C, { id: `masivo${String(i).padStart(3, '0')}`, kind: 'cerrado', place: { ...place, id: `lp:g${i + 10}`, lng: 2.1 + i * 0.01 } })).status);
+  assert.equal(codes.filter((c) => c === 201).length, 15); assert.equal(codes.at(-1), 429);
+  x.s.close();
+});

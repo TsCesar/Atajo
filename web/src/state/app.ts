@@ -2,27 +2,24 @@ import { parseGpx, stopsFromGpx } from '../api/gpx.ts';
 import { conn, onReconnect } from './net.ts';
 import { gfx, mapSlow } from './graphics.ts';
 import { batch, computed, effect, signal } from '@preact/signals';
-import { fetchRoutes, timeAt } from '../api/routing.ts';
+import { fetchRoutes } from '../api/routing.ts';
 import { withTraffic } from '../api/live.ts';
-import { alongRoute, around, detailsAt, inArea, overpassRaw, within, type Category } from '../api/overpass.ts';
-import { findPlace, openIndex, reverse } from '../api/search.ts';
-import { muniAt, muniNamed, sameMuni, type Muni } from '../search/area.ts';
-import { appCategoryOfPlace } from '../search/categories.ts';
-import { toPlace as openToPlace } from '../search/openindex.ts';
-import { fold } from '../search/text.ts';
-import { stations } from '../api/fuel.ts';
-import { inSpain, provincesAlong } from '../api/spain.ts';
+import { detailsAt, type Category } from '../api/overpass.ts';
+import { reverse } from '../api/search.ts';
+import { inSpain } from '../api/spain.ts';
+import { clearResults, openCategory, paintResults, results } from './nearby.ts';
+import { atlas } from '../atlas/live.ts';
+import type { Layer } from '../atlas/format.ts';
+import { checkOsm, checkWeb } from '../atlas/verify.ts';
+import { applyMine } from './corrections.ts';
 import { isAbort } from '../api/http.ts';
 import { sunAltitude } from '../api/extras.ts';
 import { TILE_ICON, TILE_KIND } from '../api/kinds.ts';
 import { host, on } from '../native/bridge.ts';
 import type { Sight } from '../api/explore.ts';
 import type { RouteHazard } from '../nav/hazards.ts';
-import type { Camera, FuelStation, Hazard, Mode, Place, Route } from '../types.ts';
-import { Line, dist, inBbox, padBbox, simplify, bboxOf, type BBox, type LngLat } from '../util/geo.ts';
-import { noFilters, passes, type Facets, type Filters } from '../util/facts.ts';
-import { ministryHours, openState } from '../util/hours.ts';
-import { detourEstimate } from '../nav/smartstops.ts';
+import type { Camera, Hazard, Mode, Place, Route } from '../types.ts';
+import { inBbox, padBbox, simplify, bboxOf, type LngLat } from '../util/geo.ts';
 import { view } from '../map/view.ts';
 import { batteryFree, fix, openBatterySettings, precise, quality, requestLocation } from './location.ts';
 import { addRecent, save, saved, set, settings } from './settings.ts';
@@ -51,7 +48,10 @@ export type Screen =
   | { id: 'categories' }
   | { id: 'gpsdiag' }
   | { id: 'etastats' }
-  | { id: 'myplan' };
+  | { id: 'myplan' }
+  | { id: 'correct'; place: Place }
+  | { id: 'missing'; name?: string }
+  | { id: 'fixes' };
 export type Sheet = { id: 'layers' } | { id: 'report' } | { id: 'hazard'; h: Hazard } | { id: 'camera'; c: Camera } | { id: 'steps' } | { id: 'navmenu' };
 
 export const stack = signal<Screen[]>([{ id: 'explore' }]);
@@ -121,26 +121,72 @@ export const dark = computed(() => {
 
 let placeCtl: AbortController | null = null;
 
+/** Capas donde puede estar un símbolo del mapa, según su icono: así no se leen todas. */
+function layersOfIcon(icon = ''): Layer[] {
+  if (/restaurant|fast-food|cafe|bar|beer|ice-cream/.test(icon)) return ['comida'];
+  if (/lodging|campsite|shelter/.test(icon)) return ['alojamiento'];
+  if (/grocery|bakery|shop|slaughter|clothing|alcohol|convenience|hairdresser|furniture|hardware|florist|jewelry|optician|laundry|mobile|gift/.test(icon)) return ['tiendas'];
+  if (/museum|attraction|park|garden|castle|monument|historic|worship|theatre|cinema|stadium|pitch|swimming|zoo|gallery|viewpoint|golf|playground|beach|natural/.test(icon)) return ['turismo'];
+  if (/fuel|parking|pharmacy|hospital|doctor|dentist|bank|school|college|library|police|fire|post|town-hall|rail|bus|airport|charging|toilet|car|bicycle|veterinary|embassy/.test(icon)) return ['servicios'];
+  return ['servicios', 'comida', 'tiendas', 'turismo', 'alojamiento', 'empresas'];
+}
+/** Ficha completa: del paquete de lugares y, si allí no está, de OpenStreetMap en vivo. */
+async function detailsOf(p: Place, signal: AbortSignal): Promise<Place | null> {
+  if (p.live?.ref) { const f = await atlas.full(p, signal).catch(() => null); if (f) return f; }
+  if (!p.live) { const f = await atlas.at(p.name, p.at, layersOfIcon(p.icon), signal).catch(() => null); if (f) return f; }
+  return online.value && !p.live ? detailsAt(p.name, p.at, signal) : null;
+}
+/** Cambia la ficha que está abierta, si sigue siendo la misma. */
+function patchPlace(id: string, f: (p: Place) => Place, loading = false) {
+  const cur = screen.value;
+  if (cur.id === 'place' && cur.place.id === id) stack.value = [...stack.value.slice(0, -1), { id: 'place', place: f(cur.place), loading }];
+}
+
 export function openPlace(p: Place, o: { fly?: boolean; replace?: boolean } = {}) {
   placeCtl?.abort();
   const ctl = (placeCtl = new AbortController());
-  const needs = !p.tags && !p.fuel && !p.id.startsWith('pt:') && p.kind !== 'Dirección' && p.kind !== 'Calle';
+  // Del índice de nombres solo viene lo justo; de un símbolo del mapa, el nombre
+  const thin = !!p.live?.ref && p.id.startsWith('lp:') && !p.live.date && !p.tags?.phone && !p.tags?.website;
+  const needs = (!p.tags || thin) && !p.fuel && !p.id.startsWith('pt:') && !p.id.startsWith('of:') && p.kind !== 'Dirección' && p.kind !== 'Calle';
+  p = applyMine(p);
   const s: Screen = { id: 'place', place: p, loading: needs };
   stack.value = o.replace || screen.value.id === 'place' ? [...stack.value.slice(0, -1), s] : [...stack.value, s];
   sheet.value = null;
   if (stack.value.some((x) => x.id === 'results')) paintResults(p.id);
   else view.showPlaces([{ p }], p.id);
   if (o.fly !== false) view.go(p.at, 15.5);
-  if (!needs) return;
-  detailsAt(p.name, p.at, ctl.signal)
+  if (!needs) return void freshen(p, ctl.signal);
+  detailsOf(p, ctl.signal)
     .catch(() => null)
     .then((d) => {
-      const cur = screen.value;
-      if (ctl.signal.aborted || cur.id !== 'place' || cur.place.id !== p.id) return;
-      const place = d ? { ...d, id: p.id, kind: d.kind ?? p.kind, icon: p.icon ?? d.icon, address: p.address ?? d.address } : p;
-      stack.value = [...stack.value.slice(0, -1), { id: 'place', place, loading: false }];
+      if (ctl.signal.aborted) return;
+      const place = d ? applyMine({ ...d, id: p.id, kind: d.kind ?? p.kind, icon: p.icon ?? d.icon, address: p.address && p.address.length > (d.address?.length ?? 0) ? p.address : d.address, quality: p.quality }) : p;
+      patchPlace(p.id, () => place);
       if (!place.address) fillAddress(place);
+      void freshen(place, ctl.signal);
     });
+}
+
+/**
+ * Al abrir una ficha se comprueba en segundo plano si hay algo más reciente, solo cuando hace falta: los
+ * datos tienen más de una semana, son dudosos o antiguos. `force`: lo ha pedido la persona.
+ */
+export async function freshen(p: Place, signal?: AbortSignal, force = false): Promise<'igual' | 'cambios' | 'nada'> {
+  const l = p.live;
+  if (!l || !p.osm || !online.value) return 'nada';
+  const old = Date.now() - Date.parse(l.ver) > 7 * 86400e3 || l.state === 'contradictorio' || l.state === 'antiguo';
+  if (!force && !old) return 'nada';
+  const c = await checkOsm(p, signal).catch(() => null);
+  if (!c || signal?.aborted) return 'nada';
+  patchPlace(p.id, (x) => ({ ...x, tags: { ...(x.tags ?? {}), ...c.tags }, live: { ...x.live!, checked: Date.now(), ...(c.gone ? { state: 'contradictorio' as const } : {}) } }));
+  return c.changed.length || c.gone ? 'cambios' : 'igual';
+}
+/** Comprueba el sitio con su propia web y con el mapa en vivo (botón «Comprobar ahora»). */
+export async function checkNow(p: Place) {
+  const [web, map] = await Promise.all([checkWeb(p).catch(() => null), freshen(p, undefined, true)]);
+  if (web) patchPlace(p.id, (x) => ({ ...x, tags: { ...(x.tags ?? {}), ...web.tags }, live: x.live && { ...x.live, checked: Date.now() } }));
+  const news = web?.changed.length ? `Actualizado: ${web.changed.join(' y ')} según su web` : map === 'cambios' ? 'Datos actualizados' : web || map === 'igual' ? 'Comprobado: sin cambios' : 'No hay ninguna fuente en línea donde comprobarlo ahora';
+  say(news);
 }
 
 function fillAddress(p: Place) {
@@ -171,196 +217,9 @@ export function openPoint(at: LngLat) {
 }
 
 // --- búsqueda por categoría --------------------------------------------------------------------------------
+// Está en nearby.ts; se reexporta porque la usan todas las pantallas
 
-/** Dónde buscar sitios de una categoría. */
-export type Scope =
-  | { kind: 'near' }
-  | { kind: 'view' }
-  | { kind: 'muni'; name?: string }
-  | { kind: 'route' }
-  | { kind: 'dest' }
-  | { kind: 'place'; name: string; at: LngLat };
-
-/** Matices que vienen de lo escrito: «Mercadona», «italiano», «abierto», «barata». */
-export interface Pre {
-  brand?: string;
-  cuisine?: string;
-  open?: boolean;
-  cheap?: boolean;
-}
-
-export interface Results {
-  cat: Category;
-  list: Place[];
-  loading: boolean;
-  error: string;
-  sort: 'near' | 'cheap';
-  /** se está buscando a pie de ruta, sin salir de la navegación */
-  route: boolean;
-  /** todo lo encontrado; `list` es lo que pasa los filtros */
-  all: Place[];
-  filters: Filters;
-  scope: Scope;
-  /** municipio de «Todo el municipio» */
-  muni?: Muni | null;
-  /** radio usado alrededor de un punto (metros) */
-  radius?: number;
-  /** cuántos se ven en la lista; «Mostrar más» lo amplía */
-  shown: number;
-  /** avisos para el usuario: cobertura parcial, fuentes sin respuesta */
-  notes: string[];
-  pre?: Pre;
-  /** centro de la búsqueda */
-  at: LngLat;
-}
-export const results = signal<Results | null>(null);
-let resCtl: AbortController | null = null;
-
-const fuelPlace = (s: FuelStation): Place => ({ id: s.id, name: s.name, kind: 'Gasolinera', icon: 'fuel', address: [s.address, s.town].filter(Boolean).join(', '), at: s.at, fuel: s, src: ['ministerio'] });
-
-/** Destino del plan o de la navegación en curso. */
-export function destination(): LngLat | null {
-  const st = plan.value.stops;
-  return st.length ? st[st.length - 1].at : null;
-}
-
-/** ¿El sitio es de esa marca o lo dice su nombre? */
-const ofBrand = (p: Place, brand: string) => {
-  const b = fold(brand);
-  return [p.name, p.tags?.brand, p.tags?.operator].some((x) => x && fold(x).includes(b));
-};
-/** ¿Sirve esa cocina? Etiqueta de OSM, categoría del índice abierto o el nombre. */
-const CUISINE_WORDS: Record<string, RegExp> = { italian: /ital|pizz|trattoria|pasta/, chinese: /chin|wok/, japanese: /japo|sushi|ramen/, mexican: /mexic|taco/, indian: /indi|hindu|curry/, kebab: /kebab|turc|doner/, burger: /burger|hamburg/, vegetarian: /vegetar|vegan/, seafood: /marisc|pescad|seafood/, grill: /asador|parrill|brasa|grill/, tapas: /tapas/, regional: /tradicional|casera|regional|leones|gallego|asturian|vasc/ };
-const ofCuisine = (p: Place, c: string) => {
-  const t = p.tags ?? {}, re = CUISINE_WORDS[c];
-  return (t.cuisine ?? '').includes(c) || (t['atajo:cat'] ?? '').includes(c) || (!!re && re.test(fold(p.name)));
-};
-
-/** Junta listas de varias fuentes sin repetir el mismo sitio (mismo sitio = muy cerca y del mismo tipo o nombre). */
-function mergeLists(base: Place[], extra: Place[]): Place[] {
-  const out = [...base];
-  for (const p of extra) {
-    const twin = out.find((o) => {
-      const d = dist(o.at, p.at);
-      return d < 40 || (d < 150 && (fold(o.name).includes(fold(p.name)) || fold(p.name).includes(fold(o.name))));
-    });
-    if (twin) {
-      twin.tags = { ...(p.tags ?? {}), ...(twin.tags ?? {}) };
-      twin.src = [...new Set([...(twin.src ?? ['osm']), ...(p.src ?? [])])];
-    } else out.push(p);
-  }
-  return out;
-}
-
-/** Sitios del índice abierto de esa categoría (los que no están en OSM salen de aquí). */
-async function openOfCategory(cat: Category, near: { at: LngLat; r: number } | null, box: BBox | null, signal: AbortSignal): Promise<Place[]> {
-  if (cat.id === 'fuel' || cat.id === 'charge') return [];
-  try {
-    const l = box ? await openIndex.within(box, signal) : near ? await openIndex.around(near.at, near.r, signal) : [];
-    return l.filter((o) => appCategoryOfPlace(o.cat, o.name) === cat.id).map((o) => ({ ...openToPlace(o), tags: { ...openToPlace(o).tags, 'atajo:cat': o.cat } }));
-  } catch (e) {
-    if (signal.aborted) throw e;
-    return [];
-  }
-}
-
-/**
- * Busca sitios de una categoría. `how`: true = zona visible (compatibilidad), o un ámbito: cerca de mí
- * (se amplía el radio hasta encontrar suficientes), todo el municipio (límite real), en mi ruta,
- * alrededor del destino o en otro sitio. `pre` son los matices de lo escrito (marca, cocina, abierto).
- */
-export async function openCategory(cat: Category, how: boolean | Scope = false, pre?: Pre) {
-  resCtl?.abort();
-  const ctl = (resCtl = new AbortController());
-  const ses = session.value, s = nav.value;
-  let scope: Scope = typeof how === 'object' ? how : how ? { kind: 'view' } : ses && s ? { kind: 'route' } : { kind: 'near' };
-  if (scope.kind === 'route' && !(ses && s)) scope = { kind: 'near' };
-  if (scope.kind === 'dest' && !destination()) scope = { kind: 'near' };
-  const route = scope.kind === 'route';
-  const me: LngLat | null = fix.value ? [fix.value.lng, fix.value.lat] : null;
-  const seen = me && inBbox(me, view.box);
-  const at: LngLat = scope.kind === 'place' ? scope.at : scope.kind === 'dest' ? destination()! : scope.kind === 'view' ? view.center : me && (seen || view.map.getZoom() < 9) ? me : view.center;
-  // Los filtros se mantienen al buscar otra vez la misma categoría
-  const prev = results.value;
-  const filters = prev?.cat.id === cat.id ? prev.filters : { ...noFilters(), open: !!pre?.open };
-  results.value = { cat, list: [], all: [], filters, loading: true, error: '', sort: cat.id === 'fuel' ? 'cheap' : 'near', route, scope, shown: 60, notes: [], pre, at };
-  if (!route && !stack.value.some((x) => x.id === 'results')) push({ id: 'results' });
-  const keep = (l: Place[]) => l.filter((p) => (!pre?.brand || ofBrand(p, pre.brand)) && (!pre?.cuisine || ofCuisine(p, pre.cuisine)));
-  const show = (list: Place[], extra: Partial<Results> = {}, done = false) => {
-    if (ctl.signal.aborted) return;
-    const r = results.value!;
-    const all = sortResults(keep(list), r.sort, at, route);
-    results.value = { ...r, ...extra, all, list: filtered(all, r.filters, at, route), loading: !done };
-    paintResults();
-  };
-  try {
-    const notes: string[] = [];
-    let list: Place[] = [];
-    if (scope.kind === 'route') {
-      if (cat.id === 'fuel') list = await fuelNear(at, null, ses!.route.line.slice(s!.d, s!.d + 120000));
-      if (!list.length) list = await alongRoute(cat, ses!.route.line, s!.d, ctl.signal);
-      show(list, {}, true);
-    } else if (scope.kind === 'view') {
-      if (cat.id === 'fuel' && inSpain(at)) list = await fuelNear(at, view.box, null);
-      if (!list.length) list = await within(cat, view.box, ctl.signal);
-      show(list);
-      const extra = await openOfCategory(cat, null, view.box, ctl.signal);
-      if (extra.length) notes.push(OPEN_NOTE);
-      show(mergeLists(list, extra), { notes }, true);
-    } else if (scope.kind === 'muni') {
-      const muni = scope.name ? await muniNamed(overpassRaw, (n) => findPlace(n, at, ctl.signal), scope.name, ctl.signal) : await muniAt(overpassRaw, at, ctl.signal);
-      if (ctl.signal.aborted) return;
-      if (!muni) {
-        results.value = { ...results.value!, loading: false, error: scope.name ? `No se encuentra el municipio «${scope.name}».` : 'No se ha podido saber en qué municipio estás. Prueba con «Cerca de mí» o «Buscar aquí».' };
-        return;
-      }
-      results.value = { ...results.value!, muni };
-      if (cat.id === 'fuel') {
-        const box = muni.box ?? padBbox([at[0], at[1], at[0], at[1]], 20000);
-        const corners: LngLat[] = [[box[0], box[1]], [box[2], box[3]], [box[0], box[3]], [box[2], box[1]], at];
-        const fuel = settings.value.fuel;
-        list = (await stations(provincesAlong(corners))).filter((x) => x.prices[fuel] && sameMuni(x.town, muni.name)).map(fuelPlace);
-      } else list = await inArea(cat, muni.area, ctl.signal);
-      show(list, { muni });
-      if (muni.box) {
-        const extra = (await openOfCategory(cat, null, muni.box, ctl.signal)).filter((p) => !p.address || fold(p.address).includes(fold(muni.name)));
-        if (extra.length) notes.push(OPEN_NOTE);
-        list = mergeLists(list, extra);
-      }
-      notes.push(cat.id === 'fuel' ? 'Gasolineras del municipio según el Ministerio, con sus precios.' : 'Límite municipal de OpenStreetMap (IGN). Puede faltar algún establecimiento que no esté en los datos abiertos.');
-      if (muni.box && view.map) view.bounds(muni.box, { maxZoom: 15 });
-      show(list, { muni, notes }, true);
-      return;
-    } else {
-      // Cerca: se empieza con el radio de la categoría y se amplía hasta tener suficientes (máx. 50 km)
-      let r = cat.near;
-      if (cat.id === 'fuel' && inSpain(at)) {
-        list = await fuelNear(at, null, null);
-        show(list, { radius: 15000 });
-      } else {
-        list = await around(cat, at, r, ctl.signal);
-        show(list, { radius: r });
-        while (keep(list).length < 12 && r < 50000 && !ctl.signal.aborted) {
-          r = Math.min(50000, r * 3);
-          list = await around(cat, at, r, ctl.signal);
-          show(list, { radius: r });
-        }
-      }
-      const extra = await openOfCategory(cat, { at, r: Math.max(r, 3000) }, null, ctl.signal);
-      if (extra.length) notes.push(OPEN_NOTE);
-      list = mergeLists(list, extra);
-      show(list, { radius: r, notes }, true);
-    }
-    if (ctl.signal.aborted) return;
-    const all = results.value!.all;
-    if (all.length && scope.kind !== 'view' && !route) view.bounds(bboxOf([at, ...all.slice(0, 14).map((p) => p.at)]), { maxZoom: 15.5 });
-  } catch (e) {
-    if (isAbort(e) || ctl.signal.aborted) return;
-    results.value = { ...results.value!, loading: false, error: online.value ? 'El buscador de sitios no responde. Inténtalo otra vez.' : 'Sin conexión: no se pueden buscar sitios.' };
-  }
-}
-
-const OPEN_NOTE = 'Incluye sitios del índice abierto (Overture), que no están en OpenStreetMap: pueden no estar al día.';
+export { aheadOf, clearResults, countriesWithPlaces, destination, facetsOf, openCategory, paintResults, refilter, resort, results, retry, showMore, type Pre, type Results, type Scope } from './nearby.ts';
 
 /**
  * «Qué ver cerca»: el mismo módulo (Explore) desde el menú pequeño, el completo, el buscador y la lista
@@ -374,95 +233,6 @@ export function openSights(o: { family?: boolean } = {}) {
 export const openAnyCategory = (c: Category) => (c.id === 'sights' ? openSights() : openCategory(c));
 /** Se ha pedido «con niños» al buscar: Explore empieza con el filtro de planes en familia. */
 export const sightsFamily = signal(false);
-
-/** Enseña más filas de la lista (y en el mapa). */
-export function showMore() {
-  const r = results.value;
-  if (r) results.value = { ...r, shown: r.shown + 60 };
-}
-
-async function fuelNear(at: LngLat, box: [number, number, number, number] | null, line: LngLat[] | null): Promise<Place[]> {
-  const near = padBbox([at[0], at[1], at[0], at[1]], 15000);
-  const corners: LngLat[] = line ? simplify(line, 3000) : [at, [near[0], near[1]], [near[2], near[3]], [near[0], near[3]], [near[2], near[1]]];
-  const all = await stations(provincesAlong(corners));
-  const fuel = settings.value.fuel, ok = all.filter((s) => s.prices[fuel]);
-  if (line) {
-    const l = new Line(line);
-    return ok.flatMap((s) => {
-      const p = l.passes(s.at, 700)[0];
-      return p ? [{ ...fuelPlace(s), ahead: p.d } as Place] : [];
-    });
-  }
-  if (box) return ok.filter((s) => inBbox(s.at, box)).map(fuelPlace);
-  // Todas las de 15 km a la redonda (antes, solo 60): ordenadas por precio o distancia
-  return ok.filter((s) => dist(at, s.at) < 15000).map(fuelPlace);
-}
-
-export const aheadOf = (p: Place): number | undefined => (p as Place & { ahead?: number }).ahead;
-
-function sortResults(l: Place[], by: Results['sort'], at: LngLat, route: boolean): Place[] {
-  const f = settings.value.fuel;
-  const near = (p: Place) => (route ? aheadOf(p) ?? 0 : dist(at, p.at));
-  return [...l].sort((a, b) => (by === 'cheap' && a.fuel && b.fuel ? (a.fuel.prices[f] ?? 9) - (b.fuel.prices[f] ?? 9) : near(a) - near(b)));
-}
-
-export function resort(sort: Results['sort']) {
-  const r = results.value;
-  if (!r) return;
-  const at: LngLat = fix.value ? [fix.value.lng, fix.value.lat] : view.center;
-  const all = sortResults(r.all, sort, at, r.route);
-  results.value = { ...r, sort, all, list: filtered(all, r.filters, at, r.route) };
-}
-
-/** Lo que se sabe de cada resultado para filtrar y para enseñarlo en la fila (llegada y desvío en ruta). */
-export function facetsOf(p: Place, at: LngLat, route: boolean): Facets {
-  const t = p.tags ?? {};
-  const oh = t.opening_hours ?? (p.fuel?.hours ? ministryHours(p.fuel.hours) ?? undefined : undefined);
-  const x: Facets = { tags: t, open: oh ? openState(oh)?.open ?? null : null, meters: route ? aheadOf(p) ?? 0 : dist(at, p.at), price: p.fuel?.prices[settings.value.fuel] };
-  const ses = session.value, s = nav.value;
-  if (route && ses && s) {
-    const ahead = aheadOf(p) ?? 0, r = ses.route;
-    const pr = r.line.project(p.at, s.d, Math.min(r.line.length, s.d + ahead + 2000));
-    x.detour = detourEstimate(pr?.off ?? 0);
-    // Tiempo hasta allí con el ritmo de la ruta, corregido como la llegada que se ve en pantalla
-    const base = timeAt(r, r.line.length) - timeAt(r, s.d), k = base > 60 && s.left ? s.left / base : 1;
-    x.arrive = Date.now() + (timeAt(r, Math.min(r.line.length, s.d + ahead)) - timeAt(r, s.d)) * k * 1000;
-  }
-  return x;
-}
-
-const filtered = (l: Place[], f: Filters, at: LngLat, route: boolean) => l.filter((p) => passes(facetsOf(p, at, route), f, settings.value.evConnector));
-
-export function refilter(f: Filters) {
-  const r = results.value;
-  if (!r) return;
-  const at: LngLat = fix.value ? [fix.value.lng, fix.value.lat] : view.center;
-  results.value = { ...r, filters: f, list: filtered(r.all, f, at, r.route) };
-  paintResults();
-}
-
-/** Pone los resultados en el mapa. En las gasolineras el color dice si son baratas o caras. */
-export function paintResults(selected?: string) {
-  const r = results.value;
-  if (!r) return;
-  const f = settings.value.fuel;
-  const prices = r.list.flatMap((p) => p.fuel?.prices[f] ?? []).sort((a, b) => a - b);
-  const q = (k: number) => prices[Math.floor((prices.length - 1) * k)];
-  view.showPlaces(
-    r.list.slice(0, Math.max(150, r.shown)).map((p) => {
-      const x = p.fuel?.prices[f];
-      if (x === undefined) return { p };
-      return { p, label: x.toFixed(3).replace('.', ','), color: x <= q(0.3) ? '#1E7F3C' : x >= q(0.75) ? '#B3261E' : '#8A6A00' };
-    }),
-    selected,
-  );
-}
-
-export function clearResults() {
-  resCtl?.abort();
-  results.value = null;
-  if (view.map) view.showPlaces([]);
-}
 
 // --- planificador -------------------------------------------------------------------------------------------
 

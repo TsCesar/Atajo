@@ -1,0 +1,205 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { writePack } from '../../../tools/atlas/paquete.ts';
+import { addWikidata, confirmOfficial, fuse, type Work } from '../../../tools/atlas/fusion.ts';
+import { diff, type Row } from '../../../tools/atlas/estado.ts';
+import { SRC, type AtlasPlace } from '../../src/atlas/format.ts';
+import { categoryTest, compileFilter } from '../../src/atlas/kinds.ts';
+import { AtlasFile, fromBuffer, merge } from '../../src/atlas/reader.ts';
+import { AtlasSet, toPlace } from '../../src/atlas/set.ts';
+import { CATEGORIES } from '../../src/api/overpass.ts';
+import { countriesNear, countryAt, countryNamed } from '../../src/api/world.ts';
+import { readSchema, schemaHours, compare } from '../../src/atlas/verify.ts';
+import { Gazetteer } from '../../src/search/gazetteer.ts';
+import { rankAll, runSearch, type Env } from '../../src/search/engine.ts';
+import { tokens } from '../../src/search/text.ts';
+import { Line, type LngLat } from '../../src/util/geo.ts';
+import { stateOf } from '../../src/util/live.ts';
+
+const LEON: LngLat = [-5.5667, 42.5994], CORDOBA: LngLat = [-4.7794, 37.8789], MADRID: LngLat = [-3.7038, 40.4168];
+const place = (id: string, name: string, at: LngLat, cat: string, o: Partial<AtlasPlace> = {}): AtlasPlace => ({ id, name, at, cat, q: 80, state: 'confirmado', date: 202611, src: 1, ...o });
+const munis = [
+  { id: 1, name: 'León', region: 'León', box: [-5.7, 42.55, -5.5, 42.65] as [number, number, number, number], n: 0 },
+  { id: 2, name: 'Villaturiel', region: 'León', box: [-5.55, 42.45, -5.4, 42.56] as [number, number, number, number], n: 0 },
+  { id: 3, name: 'Córdoba', region: 'Córdoba', box: [-4.95, 37.8, -4.6, 38] as [number, number, number, number], n: 0 },
+];
+const PLACES: AtlasPlace[] = [
+  place('n1', 'Farmacia Ordoño', [-5.571, 42.599], 'amenity:pharmacy', { muni: 1, town: 'León', hours: 'Mo-Fr 09:30-14:00', phone: '+34987000001' }),
+  place('n2', 'Farmacia Villaturiel', [-5.45, 42.52], 'amenity:pharmacy', { muni: 2, town: 'Villaturiel' }),
+  place('n3', 'Farmacia cerrada', [-5.572, 42.598], 'amenity:pharmacy', { muni: 1, town: 'León', state: 'cerrado' }),
+  place('gAAA', 'Karting GP León', [-5.5133, 42.5473], 'go_kart_club', { muni: 2, town: 'Villaturiel', src: SRC.meta }),
+  place('w9', 'Mezquita-Catedral de Córdoba', CORDOBA, 'building:mosque', { muni: 3, town: 'Córdoba', imp: 0.9, wd: 'Q188697', alt: 'Mezquita de Córdoba|Mosque-Cathedral of Córdoba', tags: { heritage: 'unesco' } }),
+  place('gBBB', 'La Mezquita de Córdoba', [-3.6457, 40.3957], 'restaurant', { town: 'Madrid', src: SRC.meta, q: 45, state: 'unico' }),
+  place('n5', 'Área de servicio Onzonilla', [-5.58, 42.52], 'highway:services', { town: 'Onzonilla' }),
+  ...Array.from({ length: 1800 }, (_, i) => place(`n${100 + i}`, `Bar ${i}`, [-5.6 + (i % 60) * 0.002, 42.56 + Math.floor(i / 60) * 0.002], 'amenity:bar', { muni: 1, town: 'León' })),
+];
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-')), file = path.join(dir, 'es.atl');
+writePack(file, { cc: 'ES', name: 'España', version: '2026-12-23', data: { osm: '2026-12-22' }, places: PLACES, munis, license: 'ODbL' });
+const bytes = new Uint8Array(fs.readFileSync(file));
+const reads: [number, number][] = [];
+const src = { read: async (o: number, l: number) => { reads.push([o, l]); return fromBuffer(bytes).read(o, l); } };
+const set = new AtlasSet(async (cc) => (cc === 'ES' ? { cc, ver: '2026-12-23', file: new AtlasFile(src) } : null));
+const cat = (id: string) => CATEGORIES.find((c) => c.id === id)!;
+
+test('paquete: se lee lo que se escribió, por trozos y sin bajarlo entero', async () => {
+  const f = new AtlasFile(src), d = await f.dir();
+  assert.equal(d.n, PLACES.length);
+  assert.ok(d.layers.comida!.id.length > 1, 'los bares se reparten en varias celdas');
+  const l = await f.cells('servicios', d.layers.servicios!.id.map((_, i) => i)), p = l.find((x) => x.id === 'n1')!;
+  assert.deepEqual([p.name, p.hours, p.phone, p.town, p.muni, p.state, p.date], ['Farmacia Ordoño', 'Mo-Fr 09:30-14:00', '+34987000001', 'León', 1, 'confirmado', 202611]);
+  assert.ok(Math.abs(p.at[0] + 5.571) < 1e-5 && Math.abs(p.at[1] - 42.599) < 1e-5);
+  await assert.rejects(new AtlasFile(fromBuffer(new Uint8Array(50))).dir(), /No es un paquete/);
+});
+
+test('trozos seguidos se piden juntos; los lejanos, no', () => {
+  const g = merge([{ off: 0, len: 100 }, { off: 100, len: 50 }, { off: 900000, len: 10 }]);
+  assert.equal(g.length, 2);
+  assert.deepEqual([g[0].off, g[0].len, g[0].items], [0, 150, [0, 1]]);
+});
+
+test('categoría cerca: de cerca a lejos, sin cerrados, y se sabe hasta dónde está completo', async () => {
+  const { finder } = await set.find(cat('pharmacy'), { kind: 'near', at: LEON });
+  await finder.next(20, {});
+  assert.deepEqual(finder.all.map((p) => p.name).sort(), ['Farmacia Ordoño', 'Farmacia Villaturiel']);
+  assert.equal(finder.done, true); assert.equal(finder.complete, Infinity);
+});
+
+test('todo el municipio y la provincia usan el límite real, no un radio', async () => {
+  const m = await set.muniNamed('villaturiel', 'ES', LEON);
+  assert.equal(m?.id, 2);
+  const one = await set.find(cat('pharmacy'), { kind: 'muni', muni: m!, at: LEON });
+  await one.finder.next(Infinity, {});
+  assert.deepEqual(one.finder.all.map((p) => p.name), ['Farmacia Villaturiel']);
+  const r = await set.regionOf(m!);
+  assert.equal(r?.name, 'León'); assert.equal(r?.munis.length, 2);
+  const prov = await set.find(cat('pharmacy'), { kind: 'region', cc: 'ES', region: r!.name, munis: r!.munis, box: r!.box, at: LEON });
+  await prov.finder.next(Infinity, {});
+  assert.equal(prov.finder.all.length, 2);
+  assert.equal((await set.muniAt([-5.57, 42.6]))?.name, 'León');
+});
+
+test('a pie de ruta solo lo que toca la línea', async () => {
+  const line = new Line([[-5.45, 42.5], [-5.45, 42.54]]);
+  const { finder } = await set.find(cat('pharmacy'), { kind: 'route', line, from: 0, to: line.length, width: 700 });
+  await finder.next(Infinity, {});
+  assert.ok(finder.all.some((p) => p.name === 'Farmacia Villaturiel'));
+});
+
+test('sin paquete del país se dice que falta: no es «no hay nada»', async () => {
+  const r = await set.find(cat('pharmacy'), { kind: 'near', at: [2.35, 48.85] });
+  assert.deepEqual(r.missing, ['FR']);
+  assert.equal(r.finder.all.length, 0);
+});
+
+test('filtros de Overpass evaluados sobre las etiquetas', () => {
+  const f = compileFilter('[amenity=parking][access!~"private|no|customers"][parking!~"street_side|lane"]');
+  assert.equal(f({ amenity: 'parking' }), true);
+  assert.equal(f({ amenity: 'parking', access: 'private' }), false);
+  assert.equal(compileFilter('[sport=motor][name~"kart",i]')({ sport: 'motor', name: 'KARTING X' }), true);
+  const t = categoryTest(cat('karting'));
+  assert.equal(t(PLACES.find((p) => p.id === 'gAAA')!), true);
+});
+
+test('países: punto, vecinos y nombres', () => {
+  assert.equal(countryAt(LEON), 'ES'); assert.equal(countryAt([-9.14, 38.72]), 'PT'); assert.equal(countryAt([27.48, -29.31]), 'LS', 'enclave');
+  assert.deepEqual(countriesNear([-1.77, 43.36], 20000).slice(0, 2), ['FR', 'ES']);
+  assert.equal(countryNamed('Reino Unido'), 'GB'); assert.equal(countryNamed('México'), 'MX'); assert.equal(countryNamed('Narnia'), null);
+});
+
+const G = new Gazetteer(JSON.parse(fs.readFileSync(new URL('../../public/ciudades.json', import.meta.url), 'utf8')));
+test('nomenclátor: reconoce la población escrita, con y sin preposición, en cualquier país', () => {
+  const t = (q: string) => { const r = G.tail(q, LEON, 'ES'); return r ? `${r.town.name}/${r.town.cc}/${r.head}` : null; };
+  assert.equal(t('Mezquita de Córdoba'), 'Córdoba/ES/Mezquita');
+  assert.equal(t('Burger King Astorga'), 'Astorga/ES/Burger King');
+  assert.equal(t('hoteles en Nueva York'), 'Nueva York/US/hoteles');
+  assert.equal(t('restaurante San Andrés del Rabanedo'), 'San Andrés del Rabanedo/ES/restaurante');
+  assert.equal(t('Santiago de Compostela'), null, 'es la población entera');
+  assert.equal(t('Mercadona'), null);
+  assert.equal(G.suggest('ponfe', LEON)[0].name, 'Ponferrada');
+});
+
+const env = (o: Partial<Env> = {}): Env => ({ get: async () => ({ features: [] }), online: () => true, atlas: set, towns: async () => G, ...o });
+test('«Mezquita de Córdoba»: la de Córdoba, y la de Madrid nunca como exacta', async () => {
+  const r = await runSearch(env(), 'Mezquita de Córdoba', { near: LEON });
+  assert.equal(r.hits[0].name, 'Mezquita-Catedral de Córdoba');
+  assert.notEqual(r.hits[0].quality, 'partial');
+  const mad = r.hits.find((p) => p.name === 'La Mezquita de Córdoba');
+  assert.ok(!mad || (mad.quality === 'partial' && mad.away!.town === 'Córdoba' && mad.away!.km > 250));
+});
+test('si lo de Córdoba no se encuentra, lo de Madrid sigue sin ser exacto', () => {
+  const mad = { id: 'x', name: 'La Mezquita de Córdoba', at: [-3.6457, 40.3957] as LngLat, kind: 'Restaurante', src: ['atlas'], conf: 0.6 };
+  const [p] = rankAll(tokens('Mezquita de Córdoba'), 'Mezquita de Córdoba', [[mad]], MADRID, { name: 'Córdoba', at: CORDOBA, town: true, strong: true });
+  assert.equal(p.quality, 'partial'); assert.ok(p.away!.km > 250);
+});
+test('un nombre que lleva dentro un pueblo («Casa de Campo») sigue siendo exacto', () => {
+  const campo = G.best('Campo', MADRID, 'ES')!;
+  const [p] = rankAll(tokens('Casa de Campo'), 'Casa de Campo', [[{ id: 'c', name: 'Casa de Campo', at: [-3.75, 40.42] as LngLat, kind: 'Parque', src: ['osm'], imp: 0.5 }]], MADRID, { name: campo.name, at: campo.at, town: true, strong: campo.pop >= 5000 || campo.links >= 80 });
+  assert.equal(p.quality, 'exact');
+});
+test('karting: «Karting GP de León» y «Karting León» llegan al mismo sitio, que está en Villaturiel', async () => {
+  for (const q of ['Karting GP de León', 'Karting León', 'kartin gp leon']) {
+    const r = await runSearch(env(), q, { near: LEON });
+    assert.equal(r.hits[0]?.name, 'Karting GP León', q);
+  }
+});
+test('el resultado del índice se completa con la ficha', async () => {
+  const r = await runSearch(env(), 'Farmacia Ordoño', { near: LEON });
+  assert.equal(r.hits[0].name, 'Farmacia Ordoño');
+  assert.equal(r.hits[0].tags?.phone, '+34987000001');
+});
+
+// --- generación de los datos ---------------------------------------------------------------------------------
+const W = (id: string, name: string, at: LngLat, c: string, o: Partial<Work> = {}): Work => ({ ...place(id, name, at, c), ...o });
+test('fusión: dos fuentes confirman; un registro mercantil no cierra un sitio que alguien ha visto abierto', () => {
+  const { places } = fuse(
+    [W('n1', 'Bar La Plaza', [-5.57, 42.6], 'amenity:bar', { date: 202605 }), W('n2', 'Taller Ruiz', [-5.6, 42.6], 'shop:car_repair', { date: 202604 })],
+    [W('g1', 'La Plaza Bar', [-5.5701, 42.6001], 'bar', { src: SRC.meta, conf: 0.9 }), W('g2', 'Talleres Ruiz SL', [-5.6001, 42.6], 'automotive_repair', { src: SRC.brightquery, conf: 0.5, closed: 'cerrado', weak: true }), W('g3', 'Tienda Lola', [-5.62, 42.6], 'clothing_store', { src: SRC.meta, conf: 0.9, closed: 'cerrado' })],
+    [], [], 202612);
+  const by = (n: string) => places.find((p) => p.name === n)!;
+  assert.equal(places.length, 3, 'los dos primeros se unen');
+  assert.equal(by('Bar La Plaza').state, 'confirmado');
+  assert.equal(by('Taller Ruiz').state, 'contradictorio');
+  assert.equal(by('Tienda Lola').state, 'cerrado');
+});
+test('registro oficial sin coordenadas: confirma por teléfono o por nombre en el municipio, y nunca inventa la posición', () => {
+  const l = [W('n1', 'Mesón El Racimo', [-5.57, 42.6], 'amenity:restaurant', { town: 'León', phone: '987 111 222', groups: new Set(['osm']) }), W('n2', 'Bar Uno', [-5.5, 42.6], 'amenity:bar', { town: 'León', groups: new Set(['osm']) })];
+  const r = confirmOfficial(l, [W('j1', 'EL RACIMO', [0, 0], 'amenity:restaurant', { town: 'León', phone: '+34987111222' }), W('j2', 'Bar Uno', [0, 0], 'amenity:bar', { town: 'Astorga' }), W('j3', 'Bar Dos', [0, 0], 'amenity:bar', { town: 'León' })], 202612);
+  assert.deepEqual([r.confirmados, r.sinSitio], [1, 2]);
+  assert.equal(l[0].state, 'confirmado'); assert.ok(l[0].src & SRC.oficial); assert.deepEqual(l[0].at, [-5.57, 42.6]);
+});
+test('Wikidata completa el monumento que ya está y añade el que falta', () => {
+  const l = [W('w1', 'Catedral de León', LEON, 'building:cathedral')];
+  const r = addWikidata(l, [{ q: 'Q221451', l: 60, x: LEON[0], y: LEON[1], n: 'Catedral de León', k: 'religioso', c: 'building:cathedral', h: ['Q23712'], img: 'A.jpg', a: 'es:Catedral de León' }, { q: 'Q2', l: 5, x: -5.5, y: 42.5, n: 'Castro de Lancia', k: 'historia', c: 'historic:archaeological_site' }]);
+  assert.deepEqual(r, { completados: 1, nuevos: 1 });
+  assert.ok(l[0].imp! > 0.8); assert.equal(l[0].tags!.heritage, 'bic'); assert.equal(l[0].tags!.image, 'A.jpg');
+  assert.equal(l[1].id, 'q2');
+});
+test('cambios entre generaciones: apertura, cierre, traslado, horario y desaparición sin borrar', () => {
+  const prev = new Map<string, Row>(), add = (p: Work) => prev.set(p.id, { p, ids: [p.id], miss: 0 });
+  add(W('n1', 'Bar Uno', [-5.57, 42.6], 'amenity:bar')); add(W('n2', 'Óptica Sol', [-5.58, 42.6], 'shop:optician', { phone: '987222333', hours: 'Mo-Fr 09:00-14:00' }));
+  add(W('n3', 'Librería Ana', [-5.59, 42.6], 'shop:books', { phone: '987333444' })); add(W('n4', 'Zapatería Gil', [-5.6, 42.6], 'shop:shoes'));
+  const now = [W('n1', 'Bar Uno', [-5.57, 42.6], 'amenity:bar', { state: 'cerrado' }), W('n2', 'Óptica Sol', [-5.58, 42.6], 'shop:optician', { phone: '987222333', hours: 'Mo-Fr 10:00-20:00' }), W('n9', 'Librería Ana', [-5.55, 42.61], 'shop:books', { phone: '987333444' }), W('n10', 'Café Nuevo', [-5.5, 42.6], 'amenity:cafe')];
+  const r = diff(prev, now, 202612), kinds = Object.fromEntries(r.changes.map((c) => [`${c.k}:${c.name}`, true]));
+  assert.ok(kinds['cerrado:Bar Uno'] && kinds['horario:Óptica Sol'] && kinds['trasladado:Librería Ana'] && kinds['nuevo:Café Nuevo'] && kinds['desaparecido:Zapatería Gil'], JSON.stringify(kinds));
+  assert.equal(r.kept.length, 1); assert.equal(r.kept[0].p.state, 'antiguo', 'se conserva marcado como antiguo');
+});
+
+// --- comprobar en el momento -----------------------------------------------------------------------------------
+test('horario de la web del negocio (schema.org) al formato de la app', () => {
+  const html = `<script type="application/ld+json">{"@graph":[{"@type":["Restaurant"],"name":"X","telephone":"+34 987 1","openingHoursSpecification":[{"dayOfWeek":["Monday","Tuesday","Wednesday"],"opens":"09:00","closes":"14:00"},{"dayOfWeek":"https://schema.org/Monday","opens":"17:00:00","closes":"20:00:00"},{"dayOfWeek":"Sunday","opens":"00:00","closes":"23:59"}]}]}</script>`;
+  const [n] = readSchema(html);
+  assert.equal(schemaHours(n), 'Mo 09:00-14:00,17:00-20:00; Tu-We 09:00-14:00; Th-Sa off; Su 00:00-24:00');
+  assert.equal(schemaHours({ openingHours: ['Mo-Fr 09:00 - 14:00', 'algo raro'] }), 'Mo-Fr 09:00-14:00');
+  assert.equal(schemaHours({}), null);
+  const c = compare(toPlace(PLACES[0], 'ES', 'v'), { opening_hours: 'Mo-Fr 10:00-20:00', phone: '987 00 00 01' }, 'web');
+  assert.deepEqual(c.changed, ['horario'], 'el mismo teléfono escrito de otra forma no es un cambio');
+});
+test('lo que no se sabe no se presenta como abierto', () => {
+  const l = { date: 201903, ver: '2026-12-23', cc: 'ES' };
+  assert.equal(stateOf({ ...l, state: 'cerrado' }).text, 'Cerrado definitivamente');
+  assert.equal(stateOf({ ...l, state: 'contradictorio' }).tone, 'doubt');
+  assert.match(stateOf({ ...l, state: 'antiguo' }).sub, /marzo de 2019/);
+});

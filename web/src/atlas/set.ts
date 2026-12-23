@@ -41,7 +41,7 @@ export function toPlace(p: AtlasPlace, cc: string, ver: string, ref?: [Layer, nu
 }
 const fromRow = (r: NameRow, cc: string, ver: string): Place => {
   const { kind, icon } = kindOfCat(r.cat, r.name);
-  return { id: `lp:${cc}:${r.layer}:${r.cell}:${r.i}`, name: r.name, kind, icon, at: r.at, address: r.town || undefined, src: ['atlas'], conf: r.q / 100, imp: r.imp || undefined, tags: undefined, live: { state: r.state, date: 0, ver, cc, ref: [r.layer, r.cell, r.i] } };
+  return { id: `lp:${cc}:${r.layer}:${r.cell}:${r.i}`, name: r.name, kind, icon, at: r.at, address: r.town || undefined, src: ['atlas'], conf: r.q / 100, imp: r.imp || undefined, tags: r.alt ? { alt_name: r.alt } : undefined, live: { state: r.state, date: 0, ver, cc, ref: [r.layer, r.cell, r.i] } };
 };
 
 interface Job { k: Pack; layer: Layer; i: number; d: number; n: number }

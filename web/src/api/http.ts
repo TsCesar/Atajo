@@ -68,7 +68,9 @@ export async function request(url: string, o: RequestOptions = {}): Promise<Resp
       } catch { /* sin espacio */ }
     }, 3000) as unknown as number;
   }
+  let free = () => {};
   try {
+    if (h) free = await turn(h, o.signal);
     const r = await send(url, o);
     if (h) health.record(h, true, Date.now() - t0);
     return r;
@@ -79,8 +81,36 @@ export async function request(url: string, o: RequestOptions = {}): Promise<Resp
     else if (h && e instanceof HttpError && e.kind !== 'abort') health.record(h, false, Date.now() - t0);
     throw e;
   } finally {
+    free();
     if (health.state() !== before) for (const fn of onHealth) fn();
   }
+}
+
+/**
+ * Peticiones a la vez por servidor. Sin este tope, un servicio colgado ocupaba todos los hilos de la parte
+ * nativa y dejaba sin red a los demás: la búsqueda «no respondía» aunque el buscador estuviera bien.
+ */
+const PER_HOST = 6, SLOW: Record<string, number> = { 'overpass-api.de': 2, 'maps.mail.ru': 2, 'nominatim.openstreetmap.org': 1 };
+const busy = new Map<string, number>(), queue = new Map<string, (() => void)[]>();
+async function turn(h: string, signal?: AbortSignal): Promise<() => void> {
+  const max = SLOW[h] ?? PER_HOST;
+  if ((busy.get(h) ?? 0) >= max) {
+    await new Promise<void>((ok, no) => {
+      const l = queue.get(h) ?? queue.set(h, []).get(h)!, go = () => { signal?.removeEventListener('abort', cut); ok(); };
+      const cut = () => { const i = l.indexOf(go); if (i >= 0) l.splice(i, 1); no(new HttpError('abort')); };
+      if (signal?.aborted) return cut();
+      l.push(go);
+      signal?.addEventListener('abort', cut);
+    });
+  } else busy.set(h, (busy.get(h) ?? 0) + 1);
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    // El sitio pasa directamente al siguiente de la cola
+    const next = queue.get(h)?.shift();
+    if (next) next(); else busy.set(h, Math.max(0, (busy.get(h) ?? 1) - 1));
+  };
 }
 
 async function send(url: string, o: RequestOptions = {}): Promise<Response> {
@@ -88,6 +118,7 @@ async function send(url: string, o: RequestOptions = {}): Promise<Response> {
   if (o.signal?.aborted) throw new HttpError('abort');
   if (!host) return direct(url, o, timeout);
   const id = ++seq;
+  let deadline = 0;
   const r = await new Promise<{ status: number; error?: string }>((res) => {
     waiting.set(id, res);
     o.signal?.addEventListener('abort', () => {
@@ -95,7 +126,13 @@ async function send(url: string, o: RequestOptions = {}): Promise<Response> {
       if (waiting.delete(id)) res({ status: 0, error: 'abort' });
     });
     host!.http(id, o.method ?? 'GET', url, JSON.stringify(o.headers ?? {}), o.body ?? null, timeout);
-  });
+    // El límite de la parte nativa es entre lecturas: un servidor que gotea podía durar para siempre
+    deadline = setTimeout(() => {
+      if (!waiting.delete(id)) return;
+      host!.httpCancel(id);
+      res({ status: 0, error: 'timeout' });
+    }, timeout * 1.5 + 3000) as unknown as number;
+  }).finally(() => clearTimeout(deadline));
   if (r.error === 'abort') throw new HttpError('abort');
   if (r.error === 'timeout') throw new HttpError('timeout');
   if (!r.status) {

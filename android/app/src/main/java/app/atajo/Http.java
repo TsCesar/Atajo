@@ -19,7 +19,10 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Peticiones a los servicios de datos. Van por aquí y no por la página para identificarse con el
@@ -55,7 +58,17 @@ final class Http {
         }
     }
 
-    private final ExecutorService pool = Executors.newFixedThreadPool(12);
+    /**
+     * Hilos para las peticiones. La página limita cuántas van a cada servidor (web/src/api/http.ts), así que
+     * uno colgado no puede quedarse con todos. Los que sobran se cierran solos.
+     */
+    private final ExecutorService pool = threads(24);
+
+    private static ExecutorService threads(int n) {
+        ThreadPoolExecutor p = new ThreadPoolExecutor(n, n, 20, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>());
+        p.allowCoreThreadTimeOut(true);
+        return p;
+    }
     private final ExecutorService cutter = Executors.newSingleThreadExecutor();
     /** Respuestas que la página aún no ha recogido. Con límite, por si alguna se queda sin dueño al cancelar. */
     private final Map<String, Body> done = Collections.synchronizedMap(new LinkedHashMap<String, Body>() {

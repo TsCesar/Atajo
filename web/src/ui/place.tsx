@@ -4,7 +4,11 @@ import { wiki, type Wiki } from '../api/extras.ts';
 import { FUELS, fmtPrice } from '../api/fuel.ts';
 import { host } from '../native/bridge.ts';
 import { fmtDist } from '../nav/phrases.ts';
-import { aheadOf, back, directions, editPlan, facetsOf, me, openCategory, openPlace, plan, refilter, resort, results, say, setHome, setWork, showMore, stack, type Scope } from '../state/app.ts';
+import { aheadOf, back, checkNow, countriesWithPlaces, directions, editPlan, facetsOf, me, online, openCategory, openPlace, plan, push, refilter, resort, results, retry, say, setHome, setWork, showMore, stack, type Scope } from '../state/app.ts';
+import { fixesOf } from '../state/corrections.ts';
+import { gazetteer, type Town } from '../search/gazetteer.ts';
+import { countryName } from '../api/world.ts';
+import { recent, stateOf } from '../util/live.ts';
 import { facts, filterCount, noFilters } from '../util/facts.ts';
 import { fmtClock } from '../nav/phrases.ts';
 import { FilterButton } from './filters.tsx';
@@ -33,7 +37,10 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
     if (t.wikipedia) wiki(t).then((w) => (info.value = w)).catch(() => {});
   }, [t.wikipedia]);
   const phone = t.phone ?? t['contact:phone'], web = t.website ?? t['contact:website'], oh = t.opening_hours;
-  const open = oh ? openState(oh) : null;
+  const open = oh ? openState(oh) : null, live = p.live ? stateOf(p.live) : null;
+  // Un sitio cerrado o en duda no se anuncia como «Abierto»
+  const shut = live && (live.tone === 'bad' || live.tone === 'doubt') ? live.text : '';
+  const checking = useSignal(false), mine = fixesOf(p);
   const fromPlan = stack.value.some((s) => s.id === 'plan');
   const fuel = p.fuel;
   return (
@@ -60,7 +67,7 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
             {phone && <Btn n="phone" label="Llamar" hideLabel onClick={() => (host ? host.dial(phone.split(';')[0]) : openUrl(`tel:${phone}`))} />}
             <Btn n="share-network" label="Compartir" hideLabel onClick={() => sharePlace(p)} />
           </div>
-          {open && <p class={`open ${open.open ? 'yes' : 'no'}`}>{open.text}</p>}
+          {shut ? <p class="open no">{shut}</p> : open && <p class={`open ${open.open ? 'yes' : 'no'}`}>{open.text}</p>}
           {fuel && (
             <div class="prices">
               {FUELS.filter((f) => fuel.prices[f.id]).map((f) => (
@@ -79,6 +86,7 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
       {(oh || fuel?.hours) && <Row lead={<Icon n="clock" s={22} />} title={<>{(oh ? prettyHours(oh) : [fuel!.hours]).map((l) => <div key={l}>{l}</div>)}</>} />}
       {web && <Row lead={<Icon n="globe" s={22} />} title={web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')} onClick={() => openUrl(web)} />}
       {phone && <Row lead={<Icon n="phone" s={22} />} title={phone.split(';')[0]} onClick={() => (host ? host.dial(phone.split(';')[0]) : openUrl(`tel:${phone}`))} />}
+      {!oh && !fuel?.hours && live && !shut && /comida|tiendas|servicios|alojamiento/.test(p.live?.ref?.[0] ?? '') && <Row lead={<Icon n="clock" s={22} />} title="Horario sin confirmar" sub={web || phone ? 'Consúltalo antes de ir' : undefined} />}
       {facts(t, settings.value.evConnector).map((f, i) => <Row key={i} lead={<Icon n={f.icon as IconName} s={22} />} title={f.title} sub={f.sub} />)}
       <Row
         lead={<Icon n="crosshair-simple" s={22} />}
@@ -86,6 +94,16 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
         sub="Toca para copiar las coordenadas"
         onClick={() => navigator.clipboard?.writeText(`${p.at[1].toFixed(6)}, ${p.at[0].toFixed(6)}`).then(() => say('Coordenadas copiadas')).catch(() => {})}
       />
+      {live && (
+        <Row
+          lead={<Icon n={live.icon} s={22} />}
+          title={live.title}
+          sub={live.sub}
+          end={online.value && (p.osm || web) ? <button type="button" class="btn soft small" disabled={checking.value} onClick={async (e) => { e.stopPropagation(); checking.value = true; await checkNow(p).finally(() => (checking.value = false)); }}>{checking.value ? 'Comprobando' : 'Comprobar'}</button> : undefined}
+        />
+      )}
+      {mine.length > 0 && <Row lead={<Icon n="pencil-simple" s={22} />} title="Has sugerido un cambio" sub={mine.map((f) => f.text || ({ cerrado: 'Ha cerrado', ubicacion: 'Ubicación corregida' } as Record<string, string>)[f.kind] || 'Pendiente').join(' · ')} onClick={() => push({ id: 'fixes' })} />}
+      {p.kind !== 'Dirección' && p.kind !== 'Calle' && !p.id.startsWith('pt:') && !fuel && <Row lead={<Icon n="pencil-simple" s={22} />} title="Sugerir un cambio" sub="Ha cerrado, se ha trasladado, horario o ubicación incorrectos" onClick={() => push({ id: 'correct', place: p })} />}
       <Row lead={<Icon n="house" s={22} />} title="Guardar como casa" onClick={() => setHome(p)} />
       <Row lead={<Icon n="briefcase" s={22} />} title="Guardar como trabajo" onClick={() => setWork(p)} />
     </Sheet>
@@ -96,23 +114,45 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
 const SCOPES: { k: Scope['kind']; label: string; n: IconName }[] = [
   { k: 'near', label: 'Cerca de mí', n: 'navigation-arrow' },
   { k: 'muni', label: 'Todo el municipio', n: 'buildings' },
+  { k: 'region', label: 'Provincia', n: 'map-trifold' },
   { k: 'view', label: 'Zona visible', n: 'frame-corners' },
   { k: 'route', label: 'En mi ruta', n: 'path' },
   { k: 'dest', label: 'Alrededor del destino', n: 'flag-checkered' },
 ];
 
+/** Elegir otro municipio o ciudad (sin red, del nomenclátor de la app) u otro país. */
+function OtherPlace({ mode, onTown, onCountry }: { mode: 'town' | 'country'; onTown: (t: Town | string) => void; onCountry: (cc: string) => void }) {
+  const q = useSignal(''), towns = useSignal<Town[]>([]), countries = useSignal<{ cc: string; name: string; n: number }[]>([]);
+  useEffect(() => { if (mode === 'country') void countriesWithPlaces().then((l) => (countries.value = l)); q.value = ''; towns.value = []; }, [mode]);
+  const type = (t: string) => { q.value = t; if (mode === 'town') void gazetteer().then((g) => { if (g && q.value === t) towns.value = g.suggest(t, me(), 6); }); };
+  const low = q.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const list = countries.value.filter((c) => c.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(low)).slice(0, low ? 12 : 60);
+  return (
+    <div class="other">
+      <form class="other-muni" onSubmit={(e) => { e.preventDefault(); if (mode === 'town') { if (towns.value[0]) onTown(towns.value[0]); else if (q.value.trim()) onTown(q.value.trim()); } else if (list[0]) onCountry(list[0].cc); }}>
+        <input type="search" enterkeyhint="search" placeholder={mode === 'town' ? 'Ciudad o municipio de cualquier país' : 'País'} aria-label={mode === 'town' ? 'Municipio donde buscar' : 'País donde buscar'} value={q.value} onInput={(e) => type(e.currentTarget.value)} autoFocus />
+        <Btn label="Buscar" kind="main" />
+      </form>
+      {mode === 'town' && towns.value.map((t) => <Row key={`${t.name}${t.at}`} lead={<Icon n="map-pin-area" s={20} />} title={t.name} sub={countryName(t.cc)} onClick={() => onTown(t)} />)}
+      {mode === 'country' && list.map((c) => <Row key={c.cc} lead={<Icon n="globe" s={20} />} title={c.name} onClick={() => onCountry(c.cc)} />)}
+    </div>
+  );
+}
+
 export function Results() {
   const r = results.value;
-  const other = useSignal<string | null>(null);
+  const other = useSignal<'town' | 'country' | null>(null);
   if (!r) return null;
   const m = me(), f = settings.value.fuel, fl = FUELS.find((x) => x.id === f)!;
   const priced = r.list.some((p) => p.fuel);
   const sc = r.scope;
-  const where = sc.kind === 'muni' ? (r.muni ? `en ${r.muni.name}` : 'en el municipio') : sc.kind === 'view' ? 'en la zona visible' : sc.kind === 'route' ? 'en tu ruta' : sc.kind === 'dest' ? 'alrededor del destino' : sc.kind === 'place' ? `cerca de ${sc.name}` : r.radius ? `a menos de ${fmtDist(r.radius)}` : 'cerca';
-  const count = r.all.length ? `${r.list.length < r.all.length ? `${r.list.length} de ${r.all.length}` : r.list.length} ${r.all.length === 1 ? 'sitio' : 'sitios'} ${where}${priced ? `, precio de ${fl.label.toLowerCase()}` : ''}` : r.loading ? `Buscando ${where}…` : `Nada ${where}`;
+  const where = sc.kind === 'muni' ? (r.area ? `en ${r.area}` : 'en el municipio') : sc.kind === 'region' ? (r.area ? `en la provincia de ${r.area}` : 'en la provincia') : sc.kind === 'country' ? `en ${r.area ?? countryName(sc.cc)}` : sc.kind === 'view' ? 'en la zona visible' : sc.kind === 'route' ? 'en tu ruta' : sc.kind === 'dest' ? 'alrededor del destino' : sc.kind === 'place' ? `cerca de ${sc.name}` : r.radius && Number.isFinite(r.radius) && r.radius > 0 ? `a menos de ${fmtDist(r.radius)}` : 'cerca';
+  const count = r.all.length ? `${r.list.length < r.all.length ? `${r.list.length} de ${r.all.length}` : r.list.length}${r.more ? ' o más' : ''} ${r.all.length === 1 ? 'sitio' : 'sitios'} ${where}${priced ? `, precio de ${fl.label.toLowerCase()}` : ''}` : r.loading ? `Buscando ${where}…` : r.error ? 'Búsqueda sin completar' : `Nada ${where}`;
   const pick = (k: Scope['kind']) => {
-    if (k === 'muni' || k === 'near' || k === 'view' || k === 'route' || k === 'dest') openCategory(r.cat, { kind: k } as Scope, r.pre);
+    other.value = null;
+    if (k !== 'place' && k !== 'country') openCategory(r.cat, { kind: k } as Scope, r.pre);
   };
+  const what = r.pre?.brand ?? r.cat.label.toLowerCase();
   return (
     <Sheet
       id={'res' + r.cat.id}
@@ -128,23 +168,21 @@ export function Results() {
             <Btn n="x" label="Cerrar" hideLabel onClick={back} />
           </div>
           <div class="scopes" role="tablist" aria-label="Dónde buscar">
-            {SCOPES.filter((x) => (x.k !== 'route' || r.route || sc.kind === 'route') && (x.k !== 'dest' || plan.value.stops.length)).map((x) => (
-              <button type="button" role="tab" aria-selected={sc.kind === x.k} class={sc.kind === x.k ? 'on' : ''} key={x.k} onClick={() => pick(x.k)}>
+            {SCOPES.filter((x) => (x.k !== 'route' || r.route || sc.kind === 'route' || plan.value.routes.length) && (x.k !== 'dest' || plan.value.stops.length)).map((x) => (
+              <button type="button" role="tab" aria-selected={sc.kind === x.k && !(sc.kind === 'muni' && sc.name)} class={sc.kind === x.k && !(sc.kind === 'muni' && sc.name) ? 'on' : ''} key={x.k} onClick={() => pick(x.k)}>
                 <Icon n={x.n} s={16} />
                 {x.label}
               </button>
             ))}
-            <button type="button" role="tab" aria-selected={sc.kind === 'place' || (sc.kind === 'muni' && !!sc.name)} class={sc.kind === 'place' || (sc.kind === 'muni' && sc.name) ? 'on' : ''} onClick={() => (other.value = other.value === null ? '' : null)}>
+            <button type="button" role="tab" aria-selected={sc.kind === 'place' || (sc.kind === 'muni' && !!sc.name)} class={other.value === 'town' || sc.kind === 'place' || (sc.kind === 'muni' && sc.name) ? 'on' : ''} onClick={() => (other.value = other.value === 'town' ? null : 'town')}>
               <Icon n="map-pin-area" s={16} />
               Otro municipio
             </button>
+            <button type="button" role="tab" aria-selected={sc.kind === 'country'} class={other.value === 'country' || sc.kind === 'country' ? 'on' : ''} onClick={() => (other.value = other.value === 'country' ? null : 'country')}>
+              <Icon n="globe" s={16} />
+              Otro país
+            </button>
           </div>
-          {other.value !== null && (
-            <form class="other-muni" onSubmit={(e) => { e.preventDefault(); const n = other.value?.trim(); if (n) { other.value = null; openCategory(r.cat, { kind: 'muni', name: n }, r.pre); } }}>
-              <input type="search" enterkeyhint="search" placeholder="Municipio (p. ej. Ponferrada)" aria-label="Municipio donde buscar" value={other.value} onInput={(e) => (other.value = e.currentTarget.value)} autoFocus />
-              <Btn label="Buscar" kind="main" />
-            </form>
-          )}
           <div class="acts">
             {priced && <Choice label="Orden" value={r.sort} options={[{ v: 'cheap', label: 'Más baratas' }, { v: 'near', label: 'Más cerca' }]} onChange={(v) => resort(v as 'near' | 'cheap')} />}
             {r.all.length > 0 && <FilterButton />}
@@ -153,14 +191,21 @@ export function Results() {
         </div>
       }
     >
+      {other.value && <OtherPlace mode={other.value} onTown={(t) => { other.value = null; openCategory(r.cat, typeof t === 'string' ? { kind: 'muni', name: t } : { kind: 'muni', name: t.name, cc: t.cc }, r.pre); }} onCountry={(cc) => { other.value = null; openCategory(r.cat, { kind: 'country', cc }, r.pre); }} />}
       {r.loading && <Spinner label={r.all.length ? 'Buscando más' : 'Buscando'} />}
-      {r.error && <p class="hint">{r.error}</p>}
-      {!r.loading && !r.error && !r.all.length && <p class="hint">{r.route ? 'No hay nada así cerca de la ruta en los próximos 120 km.' : sc.kind === 'muni' ? 'No hay ninguno registrado en el municipio en los datos abiertos.' : 'Mueve el mapa a otra zona y toca «Buscar aquí», o busca en todo el municipio.'}</p>}
+      {r.error && <div class="hint retry"><p>{r.error}</p><Btn n="arrows-clockwise" label="Reintentar" kind="main" onClick={retry} /></div>}
+      {!r.loading && !r.error && !r.all.length && (
+        <div class="hint">
+          <p>{r.route ? `No hay ${what} junto a la ruta en los próximos 150 km.` : sc.kind === 'muni' ? `No consta ningún resultado de «${what}» en ${r.area ?? 'este municipio'}.` : sc.kind === 'view' ? `No consta ningún resultado de «${what}» en la zona visible.` : `No consta ningún resultado de «${what}» ${where}.`}</p>
+          {sc.kind === 'muni' && <Btn n="map-trifold" label="Buscar en la provincia" onClick={() => openCategory(r.cat, { kind: 'region' }, r.pre)} />}
+          {(sc.kind === 'view' || sc.kind === 'region') && <Btn n="navigation-arrow" label="Buscar cerca" onClick={() => openCategory(r.cat, { kind: 'near' }, r.pre)} />}
+        </div>
+      )}
       {!r.loading && !r.error && r.all.length > 0 && !r.list.length && filterCount(r.filters) > 0 && (
         <div class="hint">Ningún sitio cumple los filtros. <Btn label="Quitar filtros" onClick={() => refilter(noFilters())} /></div>
       )}
       {r.list.slice(0, r.shown).map((p) => <ResultRow key={p.id} p={p} at={m} onClick={() => openPlace(p)} />)}
-      {r.list.length > r.shown && <Btn class="more" label={`Mostrar más (${r.list.length - r.shown} más)`} onClick={showMore} />}
+      {!r.loading && (r.list.length > r.shown ? <Btn class="more" label={`Mostrar más (${r.list.length - r.shown}${r.more ? ' o más' : ''})`} onClick={() => void showMore()} /> : r.more && r.all.length > 0 && <Btn class="more" n="magnifying-glass" label="Buscar más lejos" onClick={() => void showMore()} />)}
       {!r.loading && r.notes.map((n) => <p class="hint small" key={n}>{n}</p>)}
     </Sheet>
   );
@@ -174,7 +219,7 @@ export const ResultRow = ({ p, at, onClick }: { p: Place; at: [number, number] |
     <Row
       lead={<i class="dot"><PlaceIcon n={p.icon} /></i>}
       title={p.name}
-      sub={<>{x.open !== null && <em class={x.open ? 'yes' : 'no'}>{x.open ? 'Abierto' : 'Cerrado'} </em>}{route}{p.address || p.kind}{p.src?.length === 1 && p.src[0] === 'overture' && <small class="src"> · índice abierto{p.conf !== undefined ? `, fiabilidad ${Math.round(p.conf * 100)} %` : ''}</small>}</>}
+      sub={<>{p.live && stateOf(p.live).tone !== 'ok' && stateOf(p.live).short ? <em class="no">{stateOf(p.live).short} </em> : x.open !== null && <em class={x.open ? 'yes' : 'no'}>{x.open ? 'Abierto' : 'Cerrado'} </em>}{p.live && recent(p.live) && <em class="yes">Nuevo </em>}{route}{p.address || p.kind}</>}
       end={<>{price && <b class="price">{fmtPrice(price)}</b>}<span>{ahead !== undefined ? `en ${fmtDist(ahead)}` : at ? fmtDist(dist(at, p.at)) : ''}</span></>}
       onClick={onClick}
     />

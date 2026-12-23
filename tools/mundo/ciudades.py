@@ -26,12 +26,12 @@ def rows(where):
 
 rows(f'?i wdt:P31/wdt:P279* wd:Q486972 . ?i wdt:P1082 ?po . FILTER (?po >= {MIN})')
 print('ciudades', len(it), file=sys.stderr)
-rows('?i wdt:P31 wd:Q2074737 .')
+rows('?i wdt:P31/wdt:P279* wd:Q2074737 .')
 print('con municipios de España', len(it), file=sys.stderr)
 LANG = {'ES': 'ca gl eu', 'PT': 'pt', 'BR': 'pt', 'FR': 'fr', 'IT': 'it', 'DE': 'de', 'AT': 'de', 'CH': 'de fr it', 'BE': 'fr nl', 'NL': 'nl', 'PL': 'pl', 'CZ': 'cs', 'SK': 'sk', 'HU': 'hu', 'RO': 'ro', 'SE': 'sv', 'DK': 'da', 'NO': 'nb', 'FI': 'fi', 'HR': 'hr', 'SI': 'sl', 'TR': 'tr', 'LU': 'fr de'}
 for lang in 'es en ca gl eu pt fr it de nl pl cs sk hu ro sv da nb fi hr sl tr'.split():
     n = 0
-    for w in (f'?i wdt:P31/wdt:P279* wd:Q486972 . ?i wdt:P1082 ?po . FILTER (?po >= {MIN})', '?i wdt:P31 wd:Q2074737 .'):
+    for w in (f'?i wdt:P31/wdt:P279* wd:Q486972 . ?i wdt:P1082 ?po . FILTER (?po >= {MIN})', '?i wdt:P31/wdt:P279* wd:Q2074737 .'):
         for r in ask(f'SELECT DISTINCT ?i ?n WHERE {{ {w} ?i rdfs:label ?n . FILTER (lang(?n) = "{lang}") }}'):
             o = it.get(qid(r[0]))
             if not o or (lang not in ('es', 'en') and lang not in LANG.get(o['cc'], '')):

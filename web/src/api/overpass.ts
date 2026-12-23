@@ -3,12 +3,10 @@ import { dist, simplify, type BBox, type LngLat, type Line } from '../util/geo.t
 import { health, HttpError, isAbort, request } from './http.ts';
 import { describe } from './kinds.ts';
 
-// Instancias públicas de la wiki de OpenStreetMap; se usa la siguiente si una falla
-const SERVERS = [
-  'https://overpass-api.de/api/interpreter',
-  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
-  'https://overpass.private.coffee/api/interpreter',
-];
+// Instancias públicas de la wiki de OpenStreetMap. Solo respaldo: las búsquedas salen de los paquetes de lugares
+const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+/** Si el primero no contesta en este tiempo se pregunta también al segundo, y vale la primera respuesta buena. */
+const HEDGE = 3500;
 
 export interface OsmElement {
   id: number;
@@ -28,27 +26,32 @@ export async function overpass(q: string, signal?: AbortSignal): Promise<OsmElem
 
 /** Lo mismo, con los elementos tal cual (áreas, recuadros). */
 export async function overpassRaw(q: string, signal?: AbortSignal): Promise<any[]> {
-  let last: unknown;
   // Un servidor que acaba de fallar tres veces seguidas descansa un minuto: se prueba antes el otro
   const order = [...SERVERS].sort((a, b) => Number(health.resting(new URL(a).hostname)) - Number(health.resting(new URL(b).hostname)));
-  for (const url of order) {
-    try {
-      const r = await request(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: 'data=' + encodeURIComponent(q),
-        timeout: 22000,
-        signal,
-      });
-      const j = await r.json();
-      return j.elements ?? [];
-    } catch (e) {
-      if (isAbort(e)) throw e;
-      last = e;
-      if (e instanceof HttpError && e.kind === 'offline') break;
-    }
+  const ctl = new AbortController(), stop = () => ctl.abort();
+  signal?.addEventListener('abort', stop);
+  const ask = async (url: string) => {
+    const r = await request(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q), timeout: 14000, signal: ctl.signal });
+    // Saturado, a veces contesta 200 con una página o con un aviso y sin datos: eso no es «no hay nada»
+    const j = await r.json().catch(() => { throw new HttpError('http', 502); });
+    if (!Array.isArray(j.elements) || (!j.elements.length && /error|timed out|memory/i.test(j.remark ?? ''))) throw new HttpError('http', 503);
+    return j.elements as any[];
+  };
+  try {
+    return await new Promise<any[]>((ok, no) => {
+      let left = order.length, started = 0, last: unknown;
+      const next = () => {
+        if (started >= order.length) return;
+        ask(order[started++]).then(ok, (e) => { if (!isAbort(e) || signal?.aborted) last = e; if (--left === 0) no(last ?? e); else next(); });
+      };
+      next();
+      setTimeout(next, HEDGE);
+    });
+  } finally {
+    signal?.removeEventListener('abort', stop);
+    // La que quede en marcha ya no hace falta: no ocupa ni la red ni el servidor
+    ctl.abort();
   }
-  throw last;
 }
 
 export interface Category {

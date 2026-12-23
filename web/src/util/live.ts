@@ -1,0 +1,21 @@
+/** Cómo se cuenta en pantalla la vigencia de un sitio: en claro, sin proveedores ni porcentajes. */
+import type { LiveInfo } from '../types.ts';
+
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+/** 202611 → «noviembre de 2026» */
+export const monthText = (ym: number) => (ym > 190000 ? `${MONTHS[(ym % 100) - 1] ?? ''} de ${Math.floor(ym / 100)}`.trim() : '');
+export interface LiveText { tone: 'ok' | 'plain' | 'doubt' | 'bad'; /** en lugar de «Abierto» */ text: string; /** etiqueta corta en las listas */ short: string; title: string; sub: string; icon: 'seal-check' | 'seal-question' | 'warning-circle' | 'x-circle' }
+export function stateOf(l: LiveInfo, now = Date.now()): LiveText {
+  const when = monthText(l.date), checked = l.checked && now - l.checked < 86400e3 ? 'Comprobado ahora' : '';
+  const sub = checked || (when ? `Última actualización: ${when}` : '');
+  switch (l.state) {
+    case 'cerrado': return { tone: 'bad', text: 'Cerrado definitivamente', short: 'Cerrado definitivamente', title: 'Consta como cerrado', sub, icon: 'x-circle' };
+    case 'temporal': return { tone: 'bad', text: 'Cerrado temporalmente', short: 'Cerrado temporalmente', title: 'Consta como cerrado temporalmente', sub, icon: 'x-circle' };
+    case 'contradictorio': return { tone: 'doubt', text: 'Puede haber cerrado', short: 'Puede haber cerrado', title: 'Información contradictoria', sub: 'Confírmalo antes de ir', icon: 'warning-circle' };
+    case 'antiguo': return { tone: 'plain', text: '', short: 'Información antigua', title: 'Información antigua', sub: when ? `De ${when}: puede haber cambiado` : 'Puede haber cambiado', icon: 'warning-circle' };
+    case 'confirmado': return { tone: 'ok', text: '', short: '', title: 'Información contrastada', sub, icon: 'seal-check' };
+    default: return { tone: 'plain', text: '', short: '', title: 'Información sin contrastar', sub: checked || 'Confírmala si vas expresamente', icon: 'seal-question' };
+  }
+}
+/** Apareció por primera vez en los datos hace tres meses o menos. */
+export const recent = (l: LiveInfo, now = new Date()) => { if (!l.since) return false; const m = (now.getFullYear() - Math.floor(l.since / 100)) * 12 + now.getMonth() + 1 - (l.since % 100); return m >= 0 && m <= 3; };
