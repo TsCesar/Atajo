@@ -1,21 +1,21 @@
 {
  "resumen": {
-  "fecha": "2026-12-23T11:02:11.049Z",
+  "fecha": "2026-12-23T11:23:24.086Z",
   "casos": 55,
   "rc1": {
    "top1": 74.5,
    "top5": 76.4,
-   "ms_mediana": 10021,
-   "ms_p90": 10035,
+   "ms_mediana": 10022,
+   "ms_p90": 10034,
    "duplicados": 0,
    "errores": 0
   },
   "rc2": {
    "top1": 92.7,
    "top5": 96.4,
-   "ms_mediana": 8871,
-   "ms_p90": 16089,
-   "ms_primero_mediana": 535,
+   "ms_mediana": 8807,
+   "ms_p90": 16128,
+   "ms_primero_mediana": 540,
    "duplicados": 0,
    "errores": 1,
    "falsos_completos": 0
@@ -81,10 +81,10 @@
   "fuentes_rc2": [
    {
     "fuente": "overture",
-    "consultas": 68,
-    "con_resultados": 63,
+    "consultas": 67,
+    "con_resultados": 62,
     "errores": 0,
-    "ms_mediana": 417
+    "ms_mediana": 393
    },
    {
     "fuente": "osm",
@@ -94,26 +94,26 @@
     "ms_mediana": 7000
    },
    {
-    "fuente": "nominatim",
-    "consultas": 84,
-    "con_resultados": 76,
+    "fuente": "cartociudad",
+    "consultas": 53,
+    "con_resultados": 27,
     "errores": 0,
-    "ms_mediana": 90
+    "ms_mediana": 913
    },
    {
-    "fuente": "cartociudad",
-    "consultas": 51,
-    "con_resultados": 26,
+    "fuente": "nominatim",
+    "consultas": 85,
+    "con_resultados": 75,
     "errores": 0,
-    "ms_mediana": 955
+    "ms_mediana": 80
    }
   ],
   "peticiones_por_servidor": {
    "photon.komoot.io": 163,
-   "raw.githubusercontent.com": 1860,
-   "www.cartociudad.es": 164,
+   "raw.githubusercontent.com": 1809,
+   "www.cartociudad.es": 167,
    "nominatim.openstreetmap.org": 129,
-   "maps.mail.ru": 6,
+   "maps.mail.ru": 7,
    "overpass-api.de": 4,
    "sedeaplicaciones.minetur.gob.es": 1
   },
@@ -121,14 +121,15 @@
   "obligatorio_karting": {
    "top1": true,
    "top5": true,
-   "n": 3,
-   "completos": 2,
-   "ms": 1237,
-   "ms_primero": 741,
+   "n": 4,
+   "completos": 3,
+   "ms": 2082,
+   "ms_primero": 748,
    "dup": 0,
    "falso": false,
-   "primero": "Indoor Kart Leon (Carretera Villarroañe, Km 2700, Villaturiel) [complete; overture; conf 0.37]",
+   "primero": "Karting Gp León (villaturiel) (24226, Villaturiel, León) [complete; cartociudad]",
    "cinco": [
+    "Karting Gp León (villaturiel) | Lugar | -5.5158,42.5510 | complete | cartociudad",
     "Indoor Kart Leon | Karting | -5.4852,42.5185 | complete | overture | conf 0.37",
     "Karting GP Salamanca | Calle | -5.6173,40.8100 | complete | osm",
     "GP Karting | Atracción | 36.8043,-1.3305 | partial | osm"
@@ -136,23 +137,28 @@
    "fuentes": [
     {
      "provider": "overture",
-     "ms": 693,
+     "ms": 697,
      "n": 9
     },
     {
-     "provider": "osm",
-     "ms": 898,
-     "n": 1
-    },
-    {
      "provider": "overture",
-     "ms": 1,
+     "ms": 5,
      "n": 0
     },
     {
      "provider": "osm",
-     "ms": 162,
+     "ms": 1070,
+     "n": 1
+    },
+    {
+     "provider": "osm",
+     "ms": 166,
      "n": 6
+    },
+    {
+     "provider": "cartociudad",
+     "ms": 1159,
+     "n": 1
     }
    ]
   }
@@ -162,18 +168,19 @@
    "id": "farmacias-leon",
    "categoria": "pharmacy",
    "rc1_osm": 52,
+   "municipio": "León",
    "error_osm": "This operation was aborted"
   },
   {
    "id": "gasolineras-leon",
    "categoria": "fuel",
-   "rc1_osm": 29,
    "error_osm": "http 502",
    "error_ministerio": "http 503"
   },
   {
    "id": "restaurantes-leon",
    "categoria": "food",
+   "rc1_osm": 80,
    "error_osm": "http 502"
   }
  ],
@@ -187,21 +194,22 @@
     "top1": false,
     "top5": false,
     "n": 1,
-    "ms": 167,
+    "ms": 225,
     "dup": 0,
     "primero": "Karting GP Salamanca (Cuatro Calzadas a Alba de Tormes por Valdemierque, Martinamor, Castilla y León)"
    },
    "rc2": {
     "top1": true,
     "top5": true,
-    "n": 3,
-    "completos": 2,
-    "ms": 1237,
-    "ms_primero": 741,
+    "n": 4,
+    "completos": 3,
+    "ms": 2082,
+    "ms_primero": 748,
     "dup": 0,
     "falso": false,
-    "primero": "Indoor Kart Leon (Carretera Villarroañe, Km 2700, Villaturiel) [complete; overture; conf 0.37]",
+    "primero": "Karting Gp León (villaturiel) (24226, Villaturiel, León) [complete; cartociudad]",
     "cinco": [
+     "Karting Gp León (villaturiel) | Lugar | -5.5158,42.5510 | complete | cartociudad",
      "Indoor Kart Leon | Karting | -5.4852,42.5185 | complete | overture | conf 0.37",
      "Karting GP Salamanca | Calle | -5.6173,40.8100 | complete | osm",
      "GP Karting | Atracción | 36.8043,-1.3305 | partial | osm"
@@ -209,23 +217,28 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 693,
+      "ms": 697,
       "n": 9
      },
      {
-      "provider": "osm",
-      "ms": 898,
-      "n": 1
-     },
-     {
       "provider": "overture",
-      "ms": 1,
+      "ms": 5,
       "n": 0
      },
      {
       "provider": "osm",
-      "ms": 162,
+      "ms": 1070,
+      "n": 1
+     },
+     {
+      "provider": "osm",
+      "ms": 166,
       "n": 6
+     },
+     {
+      "provider": "cartociudad",
+      "ms": 1159,
+      "n": 1
      }
     ]
    }
@@ -239,7 +252,7 @@
     "top1": false,
     "top5": false,
     "n": 8,
-    "ms": 193,
+    "ms": 164,
     "dup": 0,
     "primero": "Circuito Benamariel Karting El Silvar (Villamañán, Castilla y León)"
    },
@@ -248,8 +261,8 @@
     "top5": true,
     "n": 10,
     "completos": 10,
-    "ms": 1382,
-    "ms_primero": 254,
+    "ms": 2155,
+    "ms_primero": 267,
     "dup": 0,
     "falso": false,
     "primero": "Circuito Benamariel Karting El Silvar (Villamañán, Castilla y León) [complete; osm+overture; conf 0.99]",
@@ -263,23 +276,28 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 192,
+      "ms": 207,
       "n": 1610
      },
      {
       "provider": "osm",
-      "ms": 418,
+      "ms": 449,
       "n": 10
      },
      {
       "provider": "overture",
-      "ms": 91,
+      "ms": 93,
       "n": 8
      },
      {
       "provider": "osm",
-      "ms": 385,
+      "ms": 372,
       "n": 10
+     },
+     {
+      "provider": "cartociudad",
+      "ms": 1142,
+      "n": 0
      }
     ]
    }
@@ -293,57 +311,33 @@
     "top1": false,
     "top5": false,
     "n": 1,
-    "ms": 174,
+    "ms": 166,
     "dup": 0,
     "primero": "Karting GP Salamanca (Cuatro Calzadas a Alba de Tormes por Valdemierque, Martinamor, Castilla y León)"
    },
    "rc2": {
     "top1": true,
     "top5": true,
-    "n": 4,
-    "completos": 3,
-    "ms": 2529,
-    "ms_primero": 227,
+    "n": 2,
+    "completos": 2,
+    "ms": 1113,
+    "ms_primero": 224,
     "dup": 0,
     "falso": false,
-    "primero": "Karting Gp León (villaturiel) (24226, Villaturiel, León) [complete; cartociudad]",
+    "primero": "Indoor Kart Leon (Carretera Villarroañe, Km 2700, Villaturiel) [complete; overture; conf 0.37]",
     "cinco": [
-     "Karting Gp León (villaturiel) | Lugar | -5.5158,42.5510 | complete | cartociudad",
      "Indoor Kart Leon | Karting | -5.4852,42.5185 | complete | overture | conf 0.37",
-     "Circuito Benamariel Karting | Karting | -5.5704,42.3620 | complete | overture | conf 0.99",
-     "Karting GP Salamanca | Dirección | -5.6173,40.8100 | partial | osm | imp 0.00"
+     "Karting GP Salamanca | Calle | -5.6173,40.8100 | complete | osm"
     ],
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 226,
+      "ms": 222,
       "n": 9
      },
      {
       "provider": "osm",
-      "ms": 383,
-      "n": 0,
-      "error": "http"
-     },
-     {
-      "provider": "overture",
-      "ms": 91,
-      "n": 7
-     },
-     {
-      "provider": "osm",
-      "ms": 248,
-      "n": 0,
-      "error": "http"
-     },
-     {
-      "provider": "nominatim",
-      "ms": 35,
-      "n": 1
-     },
-     {
-      "provider": "cartociudad",
-      "ms": 889,
+      "ms": 389,
       "n": 1
      }
     ]
@@ -357,38 +351,50 @@
    "rc1": {
     "top1": false,
     "top5": false,
-    "n": 0,
-    "ms": 612,
+    "n": 8,
+    "ms": 336,
     "dup": 0,
-    "primero": null
+    "primero": "Circuito Benamariel Karting El Silvar (Villamañán, Castilla y León)"
    },
    "rc2": {
     "top1": true,
     "top5": true,
-    "n": 10,
-    "completos": 10,
-    "ms": 547,
-    "ms_primero": 193,
+    "n": 1,
+    "completos": 1,
+    "ms": 1651,
+    "ms_primero": 199,
     "dup": 0,
     "falso": false,
     "primero": "Indoor Kart Leon (Carretera Villarroañe, Km 2700, Villaturiel) [complete; overture; conf 0.37]",
     "cinco": [
-     "Indoor Kart Leon | Karting | -5.4852,42.5185 | complete | overture | conf 0.37",
-     "Circuito Benamariel Karting El Silvar | Zona | -5.5705,42.3626 | complete | osm",
-     "Karting Vidanes (El Pinar) | Calle | -5.1340,42.7613 | complete | osm",
-     "Karting Castroponce | Polideportivo | -5.7640,42.1526 | complete | osm",
-     "Karting RMC | Polideportivo | -6.3333,42.9312 | complete | osm"
+     "Indoor Kart Leon | Karting | -5.4852,42.5185 | complete | overture | conf 0.37"
     ],
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 191,
+      "ms": 197,
       "n": 13
      },
      {
       "provider": "osm",
-      "ms": 410,
-      "n": 10
+      "ms": 356,
+      "n": 0,
+      "error": "http"
+     },
+     {
+      "provider": "nominatim",
+      "ms": 33,
+      "n": 0
+     },
+     {
+      "provider": "cartociudad",
+      "ms": 1030,
+      "n": 0
+     },
+     {
+      "provider": "nominatim",
+      "ms": 1108,
+      "n": 0
      }
     ]
    }
@@ -402,50 +408,59 @@
     "top1": true,
     "top5": true,
     "n": 2,
-    "ms": 10032,
+    "ms": 10041,
     "dup": 0,
     "primero": "Mercadona (Avenida de los Escritores, Ponferrada, León)"
    },
    "rc2": {
     "top1": true,
     "top5": true,
-    "n": 2,
-    "completos": 2,
-    "ms": 8631,
-    "ms_primero": 7431,
+    "n": 9,
+    "completos": 9,
+    "ms": 1149,
+    "ms_primero": 701,
     "dup": 0,
     "falso": false,
-    "primero": "Mercadona (Avenida de los Escritores, Ponferrada, León) [complete; osm]",
+    "primero": "Mercadona (Calle Escudero Millán, 6, Ponferrada) [complete; overture; conf 0.92]",
     "cinco": [
-     "Mercadona | Supermercado | -6.6087,42.5493 | complete | osm | imp 0.00",
-     "Mercadona | Supermercado | -6.5773,42.5516 | complete | osm | imp 0.00"
+     "Mercadona | Supermercado | -6.5843,42.5455 | complete | overture | conf 0.92",
+     "Mercadona | Supermercado | -6.6087,42.5493 | complete | osm+overture | imp 0.00 | conf 1",
+     "Mercadona | Supermercado | -6.4218,42.6190 | complete | overture | conf 1",
+     "Mercadona | Supermercado | -6.5773,42.5516 | complete | osm+overture | imp 0.00 | conf 0.8",
+     "Mercado de Abastos de Ponferrada | Tienda | -6.5946,42.5462 | complete | overture | conf 0.97"
     ],
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 214,
+      "ms": 212,
       "n": 292
      },
      {
       "provider": "osm",
-      "ms": 7001,
+      "ms": 383,
       "n": 0,
-      "error": "This operation was aborted"
+      "error": "http"
      },
      {
-      "provider": "nominatim",
-      "ms": 118,
-      "n": 2
+      "provider": "osm",
+      "ms": 168,
+      "n": 0,
+      "error": "http"
      },
      {
       "provider": "overture",
-      "ms": 669,
-      "n": 29
+      "ms": 264,
+      "n": 216
+     },
+     {
+      "provider": "nominatim",
+      "ms": 13,
+      "n": 2
      },
      {
       "provider": "cartociudad",
-      "ms": 1291,
-      "n": 0
+      "ms": 318,
+      "n": 8
      }
     ]
    }
@@ -459,7 +474,7 @@
     "top1": true,
     "top5": true,
     "n": 8,
-    "ms": 10016,
+    "ms": 10029,
     "dup": 0,
     "primero": "Mercadona (Avenida del Padre Isla, León)"
    },
@@ -468,8 +483,8 @@
     "top5": true,
     "n": 18,
     "completos": 15,
-    "ms": 9143,
-    "ms_primero": 506,
+    "ms": 8813,
+    "ms_primero": 304,
     "dup": 0,
     "falso": false,
     "primero": "Mercadona (Avenida del Padre Isla, León) [complete; osm+overture; conf 1]",
@@ -483,7 +498,7 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 432,
+      "ms": 234,
       "n": 1879
      },
      {
@@ -494,12 +509,12 @@
      },
      {
       "provider": "nominatim",
-      "ms": 22,
+      "ms": 19,
       "n": 8
      },
      {
       "provider": "cartociudad",
-      "ms": 972,
+      "ms": 1189,
       "n": 3
      }
     ]
@@ -514,7 +529,7 @@
     "top1": true,
     "top5": true,
     "n": 2,
-    "ms": 10034,
+    "ms": 10029,
     "dup": 0,
     "primero": "Complejo Asistencial Universitario de León (León)"
    },
@@ -523,8 +538,8 @@
     "top5": true,
     "n": 21,
     "completos": 15,
-    "ms": 9287,
-    "ms_primero": 267,
+    "ms": 9202,
+    "ms_primero": 284,
     "dup": 0,
     "falso": false,
     "primero": "Hospital Universitario de Leon (HOSPITAL DE LEÓN   Altos de Nava s/n  24071, León) [complete; overture; conf 1]",
@@ -538,28 +553,28 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 201,
+      "ms": 213,
       "n": 1670
      },
      {
       "provider": "osm",
-      "ms": 7001,
+      "ms": 7000,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 23,
+      "ms": 21,
       "n": 1
      },
      {
       "provider": "cartociudad",
-      "ms": 1030,
+      "ms": 983,
       "n": 0
      },
      {
       "provider": "nominatim",
-      "ms": 1108,
+      "ms": 1107,
       "n": 5
      }
     ]
@@ -574,7 +589,7 @@
     "top1": true,
     "top5": true,
     "n": 1,
-    "ms": 10022,
+    "ms": 10029,
     "dup": 0,
     "primero": "Hospital HM Regla (Calle Cardenal Landázuri, 2, León)"
    },
@@ -583,8 +598,8 @@
     "top5": true,
     "n": 6,
     "completos": 5,
-    "ms": 16076,
-    "ms_primero": 201,
+    "ms": 16121,
+    "ms_primero": 194,
     "dup": 0,
     "falso": false,
     "primero": "Hospital HM Regla (Calle Cardenal Landázuri, 2, León) [exact; osm+overture; conf 0.99]",
@@ -598,23 +613,23 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 196,
+      "ms": 190,
       "n": 54
      },
      {
       "provider": "osm",
-      "ms": 6999,
+      "ms": 7000,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 22,
+      "ms": 24,
       "n": 1
      },
      {
       "provider": "cartociudad",
-      "ms": 996,
+      "ms": 889,
       "n": 6
      },
      {
@@ -634,7 +649,7 @@
     "top1": true,
     "top5": true,
     "n": 2,
-    "ms": 10030,
+    "ms": 10025,
     "dup": 0,
     "primero": "El Corte Inglés (Paseo de Zorrilla, 130, Valladolid)"
    },
@@ -643,8 +658,8 @@
     "top5": true,
     "n": 8,
     "completos": 2,
-    "ms": 16685,
-    "ms_primero": 331,
+    "ms": 16639,
+    "ms_primero": 319,
     "dup": 0,
     "falso": false,
     "primero": "El Corte Inglés (Paseo de Zorrilla, 130, Valladolid) [complete; osm+cartociudad]",
@@ -658,33 +673,33 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 329,
+      "ms": 316,
       "n": 19
      },
      {
       "provider": "osm",
-      "ms": 7001,
+      "ms": 7000,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 95,
+      "ms": 98,
       "n": 2
      },
      {
       "provider": "overture",
-      "ms": 865,
+      "ms": 1152,
       "n": 14
      },
      {
       "provider": "nominatim",
-      "ms": 1107,
+      "ms": 1163,
       "n": 2
      },
      {
       "provider": "cartociudad",
-      "ms": 1649,
+      "ms": 1627,
       "n": 1
      }
     ]
@@ -699,7 +714,7 @@
     "top1": true,
     "top5": true,
     "n": 2,
-    "ms": 10022,
+    "ms": 10023,
     "dup": 0,
     "primero": "Leroy Merlin (Avenida de León Cuna del Parlamentarismo, León)"
    },
@@ -708,8 +723,8 @@
     "top5": true,
     "n": 7,
     "completos": 2,
-    "ms": 16113,
-    "ms_primero": 418,
+    "ms": 16294,
+    "ms_primero": 395,
     "dup": 0,
     "falso": false,
     "primero": "Leroy Merlin (Avenida Reino de León, 4, León) [complete; overture; conf 0.98]",
@@ -723,7 +738,7 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 417,
+      "ms": 393,
       "n": 20
      },
      {
@@ -734,12 +749,12 @@
      },
      {
       "provider": "nominatim",
-      "ms": 41,
+      "ms": 22,
       "n": 1
      },
      {
       "provider": "cartociudad",
-      "ms": 864,
+      "ms": 1051,
       "n": 0
      },
      {
@@ -759,7 +774,7 @@
     "top1": true,
     "top5": true,
     "n": 3,
-    "ms": 10021,
+    "ms": 10017,
     "dup": 0,
     "primero": "Decathlon (Paseo de la Granja, León)"
    },
@@ -768,8 +783,8 @@
     "top5": true,
     "n": 3,
     "completos": 3,
-    "ms": 9136,
-    "ms_primero": 382,
+    "ms": 8953,
+    "ms_primero": 302,
     "dup": 0,
     "falso": false,
     "primero": "Decathlon (Paseo de la Granja, León) [exact; osm+overture; conf 1]",
@@ -781,23 +796,23 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 319,
+      "ms": 241,
       "n": 1608
      },
      {
       "provider": "osm",
-      "ms": 7000,
+      "ms": 7001,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 23,
+      "ms": 37,
       "n": 2
      },
      {
       "provider": "cartociudad",
-      "ms": 1009,
+      "ms": 864,
       "n": 0
      }
     ]
@@ -812,7 +827,7 @@
     "top1": false,
     "top5": false,
     "n": 0,
-    "ms": 10031,
+    "ms": 10039,
     "dup": 0,
     "primero": null
    },
@@ -821,8 +836,8 @@
     "top5": false,
     "n": 6,
     "completos": 0,
-    "ms": 25825,
-    "ms_primero": 305,
+    "ms": 45002,
+    "ms_primero": 299,
     "dup": 0,
     "error": "tope de 25 s",
     "falso": false,
@@ -837,7 +852,7 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 300,
+      "ms": 294,
       "n": 64
      },
      {
@@ -848,22 +863,22 @@
      },
      {
       "provider": "nominatim",
-      "ms": 107,
+      "ms": 72,
       "n": 0
      },
      {
       "provider": "overture",
-      "ms": 839,
+      "ms": 837,
       "n": 15
      },
      {
       "provider": "nominatim",
-      "ms": 1108,
+      "ms": 1107,
       "n": 0
      },
      {
       "provider": "cartociudad",
-      "ms": 1361,
+      "ms": 1597,
       "n": 0
      }
     ]
@@ -878,7 +893,7 @@
     "top1": true,
     "top5": true,
     "n": 1,
-    "ms": 10021,
+    "ms": 10014,
     "dup": 0,
     "primero": "Parador de León (Plaza de San Marcos, 6, León)"
    },
@@ -887,8 +902,8 @@
     "top5": true,
     "n": 21,
     "completos": 15,
-    "ms": 9067,
-    "ms_primero": 464,
+    "ms": 9071,
+    "ms_primero": 487,
     "dup": 0,
     "falso": false,
     "primero": "Parador de León (Plaza de San Marcos, 6, León) [exact; osm+cartociudad+overture; conf 0.77]",
@@ -902,23 +917,23 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 380,
+      "ms": 403,
       "n": 2016
      },
      {
       "provider": "osm",
-      "ms": 6999,
+      "ms": 7001,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 24,
+      "ms": 70,
       "n": 6
      },
      {
       "provider": "cartociudad",
-      "ms": 843,
+      "ms": 816,
       "n": 4
      }
     ]
@@ -933,7 +948,7 @@
     "top1": true,
     "top5": true,
     "n": 1,
-    "ms": 10021,
+    "ms": 10023,
     "dup": 0,
     "primero": "Estación de Autobuses de León (Avenida Ingeniero Sáenz de Miera, León)"
    },
@@ -942,8 +957,8 @@
     "top5": true,
     "n": 8,
     "completos": 2,
-    "ms": 9256,
-    "ms_primero": 347,
+    "ms": 9097,
+    "ms_primero": 346,
     "dup": 0,
     "falso": false,
     "primero": "Estación de Autobuses de León (Avenida Ingeniero Sáenz de Miera, León) [exact; osm+cartociudad+overture; conf 0.99]",
@@ -957,7 +972,7 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 342,
+      "ms": 341,
       "n": 54
      },
      {
@@ -968,7 +983,7 @@
      },
      {
       "provider": "nominatim",
-      "ms": 20,
+      "ms": 19,
       "n": 1
      },
      {
@@ -978,7 +993,7 @@
      },
      {
       "provider": "cartociudad",
-      "ms": 1335,
+      "ms": 1175,
       "n": 2
      }
     ]
@@ -993,7 +1008,7 @@
     "top1": true,
     "top5": true,
     "n": 1,
-    "ms": 10018,
+    "ms": 10020,
     "dup": 0,
     "primero": "Aeropuerto de León (Calle Salamanca, La Virgen del Camino, León)"
    },
@@ -1002,8 +1017,8 @@
     "top5": true,
     "n": 5,
     "completos": 5,
-    "ms": 9296,
-    "ms_primero": 305,
+    "ms": 9235,
+    "ms_primero": 304,
     "dup": 0,
     "falso": false,
     "primero": "Aeropuerto de León (Calle Salamanca, La Virgen del Camino, León) [exact; osm+overture; conf 0.97]",
@@ -1017,29 +1032,29 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 245,
+      "ms": 244,
       "n": 1606
      },
      {
       "provider": "osm",
-      "ms": 7001,
+      "ms": 7000,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 20,
-      "n": 1
-     },
-     {
-      "provider": "nominatim",
-      "ms": 1107,
+      "ms": 19,
       "n": 1
      },
      {
       "provider": "cartociudad",
-      "ms": 1179,
+      "ms": 1084,
       "n": 0
+     },
+     {
+      "provider": "nominatim",
+      "ms": 1147,
+      "n": 1
      }
     ]
    }
@@ -1053,7 +1068,7 @@
     "top1": true,
     "top5": true,
     "n": 6,
-    "ms": 10028,
+    "ms": 10012,
     "dup": 0,
     "primero": "Universidad de León - Campus Universitario de Vegazanas (Calle de los Jesuitas, León)"
    },
@@ -1062,7 +1077,7 @@
     "top5": true,
     "n": 21,
     "completos": 15,
-    "ms": 9293,
+    "ms": 9359,
     "ms_primero": 272,
     "dup": 0,
     "falso": false,
@@ -1082,23 +1097,23 @@
      },
      {
       "provider": "osm",
-      "ms": 7000,
+      "ms": 7001,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 48,
+      "ms": 52,
       "n": 7
      },
      {
       "provider": "cartociudad",
-      "ms": 883,
+      "ms": 1016,
       "n": 8
      },
      {
       "provider": "nominatim",
-      "ms": 1109,
+      "ms": 1108,
       "n": 5
      }
     ]
@@ -1113,7 +1128,7 @@
     "top1": true,
     "top5": true,
     "n": 1,
-    "ms": 10027,
+    "ms": 10022,
     "dup": 0,
     "primero": "Bernabéu (Calle del Padre Damián, Madrid, Comunidad de Madrid)"
    },
@@ -1122,8 +1137,8 @@
     "top5": true,
     "n": 9,
     "completos": 5,
-    "ms": 16345,
-    "ms_primero": 1552,
+    "ms": 17369,
+    "ms_primero": 1518,
     "dup": 0,
     "falso": false,
     "primero": "Estadio Santiago Bernabeu (Gran Vía, 42, Madrid) [exact; overture; conf 0.69]",
@@ -1137,29 +1152,29 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 1551,
+      "ms": 1517,
       "n": 10
      },
      {
       "provider": "osm",
-      "ms": 7002,
+      "ms": 7000,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 35,
+      "ms": 37,
       "n": 1
+     },
+     {
+      "provider": "cartociudad",
+      "ms": 1008,
+      "n": 2
      },
      {
       "provider": "nominatim",
       "ms": 1108,
       "n": 1
-     },
-     {
-      "provider": "cartociudad",
-      "ms": 1232,
-      "n": 2
      }
     ]
    }
@@ -1182,8 +1197,8 @@
     "top5": true,
     "n": 19,
     "completos": 13,
-    "ms": 8885,
-    "ms_primero": 1283,
+    "ms": 9909,
+    "ms_primero": 1334,
     "dup": 0,
     "falso": false,
     "primero": "Museo del Prado (Paseo del Prado, Madrid, Comunidad de Madrid) [exact; osm+overture; conf 0.89]",
@@ -1197,7 +1212,7 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 1273,
+      "ms": 1323,
       "n": 239
      },
      {
@@ -1208,17 +1223,17 @@
      },
      {
       "provider": "nominatim",
-      "ms": 22,
+      "ms": 76,
       "n": 1
      },
      {
       "provider": "cartociudad",
-      "ms": 280,
+      "ms": 800,
       "n": 1
      },
      {
       "provider": "nominatim",
-      "ms": 1106,
+      "ms": 1108,
       "n": 1
      }
     ]
@@ -1233,7 +1248,7 @@
     "top1": true,
     "top5": true,
     "n": 3,
-    "ms": 10023,
+    "ms": 10022,
     "dup": 0,
     "primero": "Sagrada Família (Carrer de Provença, Barcelona)"
    },
@@ -1242,8 +1257,8 @@
     "top5": true,
     "n": 16,
     "completos": 15,
-    "ms": 8924,
-    "ms_primero": 1053,
+    "ms": 8948,
+    "ms_primero": 1086,
     "dup": 0,
     "falso": false,
     "primero": "Sagrada Família (Carrer de Provença, Barcelona) [exact; osm+overture; conf 0.99]",
@@ -1257,7 +1272,7 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 1031,
+      "ms": 1064,
       "n": 238
      },
      {
@@ -1268,17 +1283,17 @@
      },
      {
       "provider": "nominatim",
-      "ms": 43,
+      "ms": 77,
       "n": 8
      },
      {
       "provider": "cartociudad",
-      "ms": 838,
+      "ms": 788,
       "n": 0
      },
      {
       "provider": "nominatim",
-      "ms": 1109,
+      "ms": 1111,
       "n": 5
      }
     ]
@@ -1293,7 +1308,7 @@
     "top1": false,
     "top5": false,
     "n": 1,
-    "ms": 10020,
+    "ms": 10021,
     "dup": 0,
     "primero": "Alhambra (Ciudad Real)"
    },
@@ -1302,8 +1317,8 @@
     "top5": true,
     "n": 20,
     "completos": 14,
-    "ms": 8122,
-    "ms_primero": 746,
+    "ms": 8119,
+    "ms_primero": 750,
     "dup": 0,
     "falso": false,
     "primero": "Alhambra (Placeta del Moral, Granada) [exact; osm]",
@@ -1317,28 +1332,28 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 743,
+      "ms": 747,
       "n": 41
      },
      {
       "provider": "osm",
-      "ms": 7001,
+      "ms": 7000,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 22,
+      "ms": 21,
       "n": 5
      },
      {
       "provider": "cartociudad",
-      "ms": 743,
+      "ms": 712,
       "n": 0
      },
      {
       "provider": "nominatim",
-      "ms": 1108,
+      "ms": 1107,
       "n": 2
      }
     ]
@@ -1353,7 +1368,7 @@
     "top1": true,
     "top5": true,
     "n": 1,
-    "ms": 10021,
+    "ms": 10024,
     "dup": 0,
     "primero": "Mezquita-Catedral de Córdoba (Calle del Cardenal Herrero, 1, Córdoba)"
    },
@@ -1362,8 +1377,8 @@
     "top5": true,
     "n": 2,
     "completos": 2,
-    "ms": 8329,
-    "ms_primero": 1134,
+    "ms": 8332,
+    "ms_primero": 1180,
     "dup": 0,
     "falso": false,
     "primero": "La Mezquita, Cordoba (Paseo de la Rivera, Córdoba, Madrid) [exact; overture; conf 0.73]",
@@ -1374,7 +1389,7 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 1132,
+      "ms": 1178,
       "n": 16
      },
      {
@@ -1385,12 +1400,12 @@
      },
      {
       "provider": "nominatim",
-      "ms": 69,
+      "ms": 25,
       "n": 1
      },
      {
       "provider": "cartociudad",
-      "ms": 1036,
+      "ms": 927,
       "n": 0
      },
      {
@@ -1410,7 +1425,7 @@
     "top1": true,
     "top5": true,
     "n": 2,
-    "ms": 10019,
+    "ms": 10030,
     "dup": 0,
     "primero": "Ciudad de las Artes y las Ciencias (Avenida del Profesor López Piñero (Historiador de la Medicina), 7, Valencia)"
    },
@@ -1419,8 +1434,8 @@
     "top5": true,
     "n": 14,
     "completos": 8,
-    "ms": 16016,
-    "ms_primero": 1211,
+    "ms": 16049,
+    "ms_primero": 1256,
     "dup": 0,
     "falso": false,
     "primero": "Ciudad de las Artes y las Ciencias (Avenida del Profesor López Piñero (Historiador de la Medicina), 7, Valencia) [exact; osm]",
@@ -1434,7 +1449,7 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 1207,
+      "ms": 1252,
       "n": 31
      },
      {
@@ -1445,17 +1460,17 @@
      },
      {
       "provider": "nominatim",
-      "ms": 53,
+      "ms": 49,
       "n": 2
      },
      {
       "provider": "cartociudad",
-      "ms": 862,
+      "ms": 866,
       "n": 0
      },
      {
       "provider": "nominatim",
-      "ms": 1109,
+      "ms": 1107,
       "n": 2
      }
     ]
@@ -1470,7 +1485,7 @@
     "top1": true,
     "top5": true,
     "n": 1,
-    "ms": 10021,
+    "ms": 10069,
     "dup": 0,
     "primero": "Museo Guggenheim Bilbao (Lehendakari Leizaola kalea, 2, Bilbao, Vizcaya)"
    },
@@ -1479,8 +1494,8 @@
     "top5": true,
     "n": 2,
     "completos": 2,
-    "ms": 16174,
-    "ms_primero": 1617,
+    "ms": 16225,
+    "ms_primero": 1606,
     "dup": 0,
     "falso": false,
     "primero": "Museo Guggenheim Bilbao (Lehendakari Leizaola kalea, 2, Bilbao, Vizcaya) [exact; osm+cartociudad]",
@@ -1491,7 +1506,7 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 1607,
+      "ms": 1597,
       "n": 139
      },
      {
@@ -1502,17 +1517,17 @@
      },
      {
       "provider": "nominatim",
-      "ms": 37,
+      "ms": 33,
       "n": 1
      },
      {
       "provider": "cartociudad",
-      "ms": 1041,
+      "ms": 993,
       "n": 2
      },
      {
       "provider": "nominatim",
-      "ms": 1108,
+      "ms": 1109,
       "n": 1
      }
     ]
@@ -1527,7 +1542,7 @@
     "top1": true,
     "top5": true,
     "n": 4,
-    "ms": 10023,
+    "ms": 10022,
     "dup": 0,
     "primero": "Playa de La Concha (San Sebastián, Guipúzcoa)"
    },
@@ -1536,8 +1551,8 @@
     "top5": true,
     "n": 7,
     "completos": 6,
-    "ms": 9187,
-    "ms_primero": 1223,
+    "ms": 8800,
+    "ms_primero": 1262,
     "dup": 0,
     "falso": false,
     "primero": "Playa de La Concha (San Sebastián, Guipúzcoa) [exact; osm]",
@@ -1551,7 +1566,7 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 1221,
+      "ms": 1259,
       "n": 40
      },
      {
@@ -1562,23 +1577,23 @@
      },
      {
       "provider": "nominatim",
-      "ms": 100,
+      "ms": 106,
       "n": 4
      },
      {
       "provider": "overture",
-      "ms": 1047,
+      "ms": 1053,
       "n": 32
      },
      {
-      "provider": "nominatim",
-      "ms": 1109,
-      "n": 4
+      "provider": "cartociudad",
+      "ms": 1057,
+      "n": 2
      },
      {
-      "provider": "cartociudad",
-      "ms": 1438,
-      "n": 2
+      "provider": "nominatim",
+      "ms": 1111,
+      "n": 4
      }
     ]
    }
@@ -1592,7 +1607,7 @@
     "top1": false,
     "top5": false,
     "n": 1,
-    "ms": 10015,
+    "ms": 10021,
     "dup": 0,
     "primero": "Torre de Hércules (Calle Hércules, Segovia)"
    },
@@ -1601,8 +1616,8 @@
     "top5": true,
     "n": 5,
     "completos": 5,
-    "ms": 9148,
-    "ms_primero": 7813,
+    "ms": 8836,
+    "ms_primero": 7817,
     "dup": 0,
     "falso": false,
     "primero": "Torre de Hércules (Carretera de la Torre de Hércules, 1, La Coruña, Galicia) [exact; osm+cartociudad]",
@@ -1616,34 +1631,34 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 959,
+      "ms": 941,
       "n": 104
      },
      {
       "provider": "osm",
-      "ms": 7000,
+      "ms": 7001,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 115,
+      "ms": 107,
       "n": 7
      },
      {
       "provider": "overture",
-      "ms": 933,
+      "ms": 996,
       "n": 104
      },
      {
-      "provider": "nominatim",
-      "ms": 1106,
-      "n": 5
+      "provider": "cartociudad",
+      "ms": 1006,
+      "n": 2
      },
      {
-      "provider": "cartociudad",
-      "ms": 1439,
-      "n": 2
+      "provider": "nominatim",
+      "ms": 1108,
+      "n": 5
      }
     ]
    }
@@ -1657,7 +1672,7 @@
     "top1": true,
     "top5": true,
     "n": 1,
-    "ms": 10022,
+    "ms": 10014,
     "dup": 0,
     "primero": "Catedral de León (Calle Cardenal Landázuri, León)"
    },
@@ -1666,8 +1681,8 @@
     "top5": true,
     "n": 15,
     "completos": 15,
-    "ms": 9244,
-    "ms_primero": 535,
+    "ms": 9162,
+    "ms_primero": 540,
     "dup": 0,
     "falso": false,
     "primero": "Catedral de León (Calle Cardenal Landázuri, León) [exact; osm+overture+cartociudad; conf 0.99]",
@@ -1681,67 +1696,8 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 475,
+      "ms": 480,
       "n": 1615
-     },
-     {
-      "provider": "osm",
-      "ms": 7001,
-      "n": 0,
-      "error": "This operation was aborted"
-     },
-     {
-      "provider": "nominatim",
-      "ms": 31,
-      "n": 1
-     },
-     {
-      "provider": "cartociudad",
-      "ms": 1019,
-      "n": 6
-     },
-     {
-      "provider": "nominatim",
-      "ms": 1108,
-      "n": 1
-     }
-    ]
-   }
-  },
-  {
-   "id": "botines",
-   "tipo": "monumento",
-   "q": "Casa Botines",
-   "obligatorio": false,
-   "rc1": {
-    "top1": true,
-    "top5": true,
-    "n": 1,
-    "ms": 10021,
-    "dup": 0,
-    "primero": "Casa Botines (Plaza de San Marcelo, León)"
-   },
-   "rc2": {
-    "top1": true,
-    "top5": true,
-    "n": 4,
-    "completos": 4,
-    "ms": 8875,
-    "ms_primero": 191,
-    "dup": 0,
-    "falso": false,
-    "primero": "Casa Botines (Plaza de San Marcelo, León) [exact; osm+overture+cartociudad; conf 0.99]",
-    "cinco": [
-     "Casa Botines | Museo | -5.5707,42.5985 | exact | osm+overture+cartociudad | imp 0.00 | conf 0.99",
-     "Casa Botines Store | Lugar | -5.5726,42.5984 | complete | overture | conf 0.71",
-     "La casa de los botones | Restaurante | -5.5678,42.5978 | complete | overture | conf 0.83",
-     "Casa de Botines (paraje) (alcázar de San Juan) | Lugar | -3.2611,39.3919 | complete | cartociudad"
-    ],
-    "fuentes": [
-     {
-      "provider": "overture",
-      "ms": 183,
-      "n": 193
      },
      {
       "provider": "osm",
@@ -1756,7 +1712,66 @@
      },
      {
       "provider": "cartociudad",
-      "ms": 850,
+      "ms": 494,
+      "n": 6
+     },
+     {
+      "provider": "nominatim",
+      "ms": 1107,
+      "n": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "botines",
+   "tipo": "monumento",
+   "q": "Casa Botines",
+   "obligatorio": false,
+   "rc1": {
+    "top1": true,
+    "top5": true,
+    "n": 1,
+    "ms": 10025,
+    "dup": 0,
+    "primero": "Casa Botines (Plaza de San Marcelo, León)"
+   },
+   "rc2": {
+    "top1": true,
+    "top5": true,
+    "n": 4,
+    "completos": 4,
+    "ms": 8844,
+    "ms_primero": 188,
+    "dup": 0,
+    "falso": false,
+    "primero": "Casa Botines (Plaza de San Marcelo, León) [exact; osm+overture+cartociudad; conf 0.99]",
+    "cinco": [
+     "Casa Botines | Museo | -5.5707,42.5985 | exact | osm+overture+cartociudad | imp 0.00 | conf 0.99",
+     "Casa Botines Store | Lugar | -5.5726,42.5984 | complete | overture | conf 0.71",
+     "La casa de los botones | Restaurante | -5.5678,42.5978 | complete | overture | conf 0.83",
+     "Casa de Botines (paraje) (alcázar de San Juan) | Lugar | -3.2611,39.3919 | complete | cartociudad"
+    ],
+    "fuentes": [
+     {
+      "provider": "overture",
+      "ms": 179,
+      "n": 193
+     },
+     {
+      "provider": "osm",
+      "ms": 7001,
+      "n": 0,
+      "error": "This operation was aborted"
+     },
+     {
+      "provider": "nominatim",
+      "ms": 79,
+      "n": 1
+     },
+     {
+      "provider": "cartociudad",
+      "ms": 858,
       "n": 7
      },
      {
@@ -1776,7 +1791,7 @@
     "top1": true,
     "top5": true,
     "n": 1,
-    "ms": 10042,
+    "ms": 10034,
     "dup": 0,
     "primero": "MUSAC - Museo de Arte Contemporáneo de Castilla y León (Calle Padre Llorente, León)"
    },
@@ -1785,8 +1800,8 @@
     "top5": true,
     "n": 13,
     "completos": 7,
-    "ms": 8116,
-    "ms_primero": 86,
+    "ms": 8118,
+    "ms_primero": 83,
     "dup": 0,
     "falso": false,
     "primero": "MUSAC - Museo de Arte Contemporáneo de Castilla y León (Calle Padre Llorente, León) [exact; osm+overture+cartociudad; conf 1]",
@@ -1800,28 +1815,28 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 84,
+      "ms": 81,
       "n": 21
      },
      {
       "provider": "osm",
-      "ms": 7001,
+      "ms": 7000,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 20,
+      "ms": 25,
       "n": 1
      },
      {
       "provider": "cartociudad",
-      "ms": 741,
+      "ms": 710,
       "n": 2
      },
      {
       "provider": "nominatim",
-      "ms": 1108,
+      "ms": 1110,
       "n": 3
      }
     ]
@@ -1836,7 +1851,7 @@
     "top1": true,
     "top5": true,
     "n": 1,
-    "ms": 10016,
+    "ms": 10021,
     "dup": 0,
     "primero": "Plaza mayor madrid (Calle de la Abada, Madrid, Comunidad de Madrid)"
    },
@@ -1845,8 +1860,8 @@
     "top5": true,
     "n": 21,
     "completos": 15,
-    "ms": 14901,
-    "ms_primero": 1337,
+    "ms": 14775,
+    "ms_primero": 1370,
     "dup": 0,
     "falso": false,
     "primero": "Plaza mayor madrid (Calle de la Abada, Madrid, Comunidad de Madrid) [exact; osm]",
@@ -1860,12 +1875,12 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 1287,
+      "ms": 1319,
       "n": 270
      },
      {
       "provider": "cartociudad",
-      "ms": 1337,
+      "ms": 1370,
       "n": 0
      },
      {
@@ -1891,7 +1906,7 @@
     "top1": true,
     "top5": true,
     "n": 4,
-    "ms": 10023,
+    "ms": 10033,
     "dup": 0,
     "primero": "Puerta del Sol (Madrid, Comunidad de Madrid)"
    },
@@ -1900,8 +1915,8 @@
     "top5": true,
     "n": 16,
     "completos": 15,
-    "ms": 8438,
-    "ms_primero": 1077,
+    "ms": 8426,
+    "ms_primero": 1047,
     "dup": 0,
     "falso": false,
     "primero": "Puerta del Sol (Madrid, Comunidad de Madrid) [exact; osm+overture; conf 0.93]",
@@ -1915,28 +1930,28 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 1064,
+      "ms": 1033,
       "n": 301
      },
      {
       "provider": "osm",
-      "ms": 7000,
+      "ms": 7001,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 38,
+      "ms": 80,
       "n": 2
      },
      {
       "provider": "cartociudad",
-      "ms": 860,
+      "ms": 847,
       "n": 0
      },
      {
       "provider": "nominatim",
-      "ms": 1108,
+      "ms": 1111,
       "n": 5
      }
     ]
@@ -1951,7 +1966,7 @@
     "top1": false,
     "top5": false,
     "n": 1,
-    "ms": 10037,
+    "ms": 10022,
     "dup": 0,
     "primero": "La Casa del Ron y del Tabaco (Obispo, La Habana)"
    },
@@ -1960,8 +1975,8 @@
     "top5": true,
     "n": 15,
     "completos": 15,
-    "ms": 8871,
-    "ms_primero": 353,
+    "ms": 8800,
+    "ms_primero": 339,
     "dup": 0,
     "falso": false,
     "primero": "Catedral de León (Plaza De La Regla S/N, León) [complete; overture; conf 0.99]",
@@ -1975,23 +1990,23 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 351,
+      "ms": 336,
       "n": 26
      },
      {
       "provider": "osm",
-      "ms": 7000,
+      "ms": 7001,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 41,
+      "ms": 67,
       "n": 0
      },
      {
       "provider": "cartociudad",
-      "ms": 1066,
+      "ms": 954,
       "n": 0
      },
      {
@@ -2011,7 +2026,7 @@
     "top1": false,
     "top5": false,
     "n": 2,
-    "ms": 10021,
+    "ms": 10033,
     "dup": 0,
     "primero": "Parroquia de la Sagrada Famila (Calle Córdoba, Ciudad de México)"
    },
@@ -2020,8 +2035,8 @@
     "top5": false,
     "n": 17,
     "completos": 15,
-    "ms": 8909,
-    "ms_primero": 983,
+    "ms": 9179,
+    "ms_primero": 1003,
     "dup": 0,
     "falso": false,
     "primero": "Sagrada Famíla de Barcelona (Barcelona) [complete; overture; conf 0.72]",
@@ -2035,28 +2050,28 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 960,
+      "ms": 982,
       "n": 183
      },
      {
       "provider": "osm",
-      "ms": 6999,
+      "ms": 7001,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 30,
-      "n": 0
-     },
-     {
-      "provider": "cartociudad",
-      "ms": 395,
+      "ms": 22,
       "n": 0
      },
      {
       "provider": "nominatim",
-      "ms": 1108,
+      "ms": 1107,
+      "n": 0
+     },
+     {
+      "provider": "cartociudad",
+      "ms": 1322,
       "n": 0
      }
     ]
@@ -2071,7 +2086,7 @@
     "top1": true,
     "top5": true,
     "n": 1,
-    "ms": 10029,
+    "ms": 10020,
     "dup": 0,
     "primero": "Complejo Asistencial Universitario de León (León)"
    },
@@ -2080,8 +2095,8 @@
     "top5": true,
     "n": 21,
     "completos": 15,
-    "ms": 9179,
-    "ms_primero": 366,
+    "ms": 9152,
+    "ms_primero": 338,
     "dup": 0,
     "falso": false,
     "primero": "Hospital Universitario de Leon (HOSPITAL DE LEÓN   Altos de Nava s/n  24071, León) [complete; overture; conf 1]",
@@ -2095,7 +2110,7 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 306,
+      "ms": 278,
       "n": 1626
      },
      {
@@ -2106,17 +2121,17 @@
      },
      {
       "provider": "nominatim",
-      "ms": 25,
+      "ms": 21,
       "n": 1
      },
      {
       "provider": "cartociudad",
-      "ms": 955,
+      "ms": 889,
       "n": 0
      },
      {
       "provider": "nominatim",
-      "ms": 1110,
+      "ms": 1108,
       "n": 5
      }
     ]
@@ -2131,7 +2146,7 @@
     "top1": false,
     "top5": false,
     "n": 0,
-    "ms": 10015,
+    "ms": 10014,
     "dup": 0,
     "primero": null
    },
@@ -2140,8 +2155,8 @@
     "top5": true,
     "n": 21,
     "completos": 15,
-    "ms": 15023,
-    "ms_primero": 1390,
+    "ms": 14992,
+    "ms_primero": 1382,
     "dup": 0,
     "falso": false,
     "primero": "Gustos Madrid Plaza Mayor (Pl. Mayor, 8, Madrid) [complete; overture; conf 0.97]",
@@ -2155,12 +2170,12 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 1298,
+      "ms": 1294,
       "n": 701
      },
      {
       "provider": "cartociudad",
-      "ms": 1390,
+      "ms": 1382,
       "n": 0
      },
      {
@@ -2171,7 +2186,7 @@
      },
      {
       "provider": "nominatim",
-      "ms": 25,
+      "ms": 23,
       "n": 0
      }
     ]
@@ -2186,7 +2201,7 @@
     "top1": true,
     "top5": true,
     "n": 8,
-    "ms": 10037,
+    "ms": 10033,
     "dup": 0,
     "primero": "Estación de Autobuses Reina Doña Urraca I de León (Avenida Ingeniero Sáenz de Miera, León)"
    },
@@ -2195,8 +2210,8 @@
     "top5": true,
     "n": 15,
     "completos": 9,
-    "ms": 15784,
-    "ms_primero": 415,
+    "ms": 16011,
+    "ms_primero": 420,
     "dup": 0,
     "falso": false,
     "primero": "Estación de Autobuses de León (Avenida Ingeniero Sáenz de Miera, León) [exact; osm+cartociudad+overture; conf 0.99]",
@@ -2210,29 +2225,29 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 410,
+      "ms": 415,
       "n": 49
      },
      {
       "provider": "osm",
-      "ms": 7001,
+      "ms": 7000,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 36,
+      "ms": 23,
       "n": 8
      },
      {
-      "provider": "cartociudad",
-      "ms": 1010,
-      "n": 2
+      "provider": "nominatim",
+      "ms": 1107,
+      "n": 1
      },
      {
-      "provider": "nominatim",
-      "ms": 1109,
-      "n": 1
+      "provider": "cartociudad",
+      "ms": 1127,
+      "n": 2
      }
     ]
    }
@@ -2255,8 +2270,8 @@
     "top5": true,
     "n": 9,
     "completos": 3,
-    "ms": 7035,
-    "ms_primero": 323,
+    "ms": 7034,
+    "ms_primero": 314,
     "dup": 0,
     "falso": false,
     "primero": "Calle Ancha, 1 (León) [complete; osm+overture; conf 0.92]",
@@ -2270,12 +2285,12 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 321,
+      "ms": 311,
       "n": 28
      },
      {
       "provider": "cartociudad",
-      "ms": 757,
+      "ms": 678,
       "n": 12
      },
      {
@@ -2301,7 +2316,7 @@
     "top1": true,
     "top5": true,
     "n": 4,
-    "ms": 10001,
+    "ms": 10000,
     "dup": 0,
     "primero": "Avenida Ordoño Ii, 10 (24001, León)"
    },
@@ -2310,8 +2325,8 @@
     "top5": true,
     "n": 9,
     "completos": 3,
-    "ms": 7049,
-    "ms_primero": 357,
+    "ms": 7031,
+    "ms_primero": 349,
     "dup": 0,
     "falso": false,
     "primero": "Avenida Ordoño Ii, 10 (24001, León) [complete; cartociudad]",
@@ -2325,23 +2340,23 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 354,
+      "ms": 346,
       "n": 15
      },
      {
       "provider": "cartociudad",
-      "ms": 917,
+      "ms": 817,
       "n": 12
      },
      {
       "provider": "osm",
-      "ms": 7001,
+      "ms": 7000,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 29,
+      "ms": 20,
       "n": 1
      }
     ]
@@ -2365,8 +2380,8 @@
     "top5": true,
     "n": 21,
     "completos": 15,
-    "ms": 7249,
-    "ms_primero": 1343,
+    "ms": 7248,
+    "ms_primero": 1279,
     "dup": 0,
     "falso": false,
     "primero": "Calle Gran Via, 1 (28013, Madrid) [complete; cartociudad]",
@@ -2380,12 +2395,12 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 1306,
+      "ms": 1242,
       "n": 200
      },
      {
       "provider": "cartociudad",
-      "ms": 1344,
+      "ms": 1279,
       "n": 12
      },
      {
@@ -2411,7 +2426,7 @@
     "top1": true,
     "top5": true,
     "n": 4,
-    "ms": 10001,
+    "ms": 10000,
     "dup": 0,
     "primero": "Paseo Gracia, 92 (08008, Barcelona)"
    },
@@ -2420,8 +2435,8 @@
     "top5": true,
     "n": 7,
     "completos": 1,
-    "ms": 7205,
-    "ms_primero": 1412,
+    "ms": 7213,
+    "ms_primero": 1420,
     "dup": 0,
     "falso": false,
     "primero": "Paseo Gracia, 92 (08008, Barcelona) [complete; cartociudad]",
@@ -2435,12 +2450,12 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 1381,
+      "ms": 1389,
       "n": 353
      },
      {
       "provider": "cartociudad",
-      "ms": 1412,
+      "ms": 1420,
       "n": 12
      },
      {
@@ -2466,7 +2481,7 @@
     "top1": true,
     "top5": true,
     "n": 4,
-    "ms": 10000,
+    "ms": 9993,
     "dup": 0,
     "primero": "Calle Marques de Larios, 1 (29015, Málaga)"
    },
@@ -2475,8 +2490,8 @@
     "top5": true,
     "n": 8,
     "completos": 3,
-    "ms": 7027,
-    "ms_primero": 1582,
+    "ms": 7034,
+    "ms_primero": 1540,
     "dup": 0,
     "falso": false,
     "primero": "Calle Marqués de Larios, 1 (Málaga) [complete; osm+cartociudad]",
@@ -2490,12 +2505,12 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 1581,
+      "ms": 1539,
       "n": 1
      },
      {
       "provider": "cartociudad",
-      "ms": 1583,
+      "ms": 1541,
       "n": 6
      },
      {
@@ -2506,7 +2521,7 @@
      },
      {
       "provider": "nominatim",
-      "ms": 24,
+      "ms": 31,
       "n": 2
      }
     ]
@@ -2530,8 +2545,8 @@
     "top5": true,
     "n": 9,
     "completos": 3,
-    "ms": 7048,
-    "ms_primero": 499,
+    "ms": 7031,
+    "ms_primero": 468,
     "dup": 0,
     "falso": false,
     "primero": "Avenida Ordoño Ii, 10 (24001, León) [complete; cartociudad]",
@@ -2545,12 +2560,12 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 493,
+      "ms": 465,
       "n": 15
      },
      {
       "provider": "cartociudad",
-      "ms": 500,
+      "ms": 471,
       "n": 12
      },
      {
@@ -2561,7 +2576,7 @@
      },
      {
       "provider": "nominatim",
-      "ms": 37,
+      "ms": 20,
       "n": 1
      }
     ]
@@ -2576,7 +2591,7 @@
     "top1": true,
     "top5": true,
     "n": 6,
-    "ms": 10001,
+    "ms": 9999,
     "dup": 0,
     "primero": "Calle Ancha, 5 (24003, León)"
    },
@@ -2585,7 +2600,7 @@
     "top5": true,
     "n": 8,
     "completos": 2,
-    "ms": 7032,
+    "ms": 7038,
     "ms_primero": 317,
     "dup": 0,
     "falso": false,
@@ -2600,23 +2615,23 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 315,
+      "ms": 314,
       "n": 22
      },
      {
       "provider": "cartociudad",
-      "ms": 611,
+      "ms": 640,
       "n": 12
      },
      {
       "provider": "osm",
-      "ms": 7001,
+      "ms": 6999,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 22,
+      "ms": 29,
       "n": 1
      }
     ]
@@ -2631,7 +2646,7 @@
     "top1": true,
     "top5": true,
     "n": 8,
-    "ms": 10027,
+    "ms": 10015,
     "dup": 0,
     "primero": "Plaza Mayor (Salamanca)"
    },
@@ -2640,8 +2655,8 @@
     "top5": true,
     "n": 14,
     "completos": 8,
-    "ms": 16089,
-    "ms_primero": 1609,
+    "ms": 16128,
+    "ms_primero": 1522,
     "dup": 0,
     "falso": false,
     "primero": "Plaza Mayor (Salamanca) [complete; osm]",
@@ -2655,12 +2670,12 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 1602,
+      "ms": 1516,
       "n": 54
      },
      {
       "provider": "cartociudad",
-      "ms": 1608,
+      "ms": 1522,
       "n": 0
      },
      {
@@ -2671,12 +2686,12 @@
      },
      {
       "provider": "nominatim",
-      "ms": 112,
+      "ms": 117,
       "n": 8
      },
      {
       "provider": "overture",
-      "ms": 1541,
+      "ms": 1545,
       "n": 54
      }
     ]
@@ -2691,7 +2706,7 @@
     "top1": true,
     "top5": true,
     "n": 1,
-    "ms": 10024,
+    "ms": 10023,
     "dup": 0,
     "primero": "24001 (León)"
    },
@@ -2700,8 +2715,8 @@
     "top5": true,
     "n": 1,
     "completos": 1,
-    "ms": 7387,
-    "ms_primero": 7090,
+    "ms": 7394,
+    "ms_primero": 7079,
     "dup": 0,
     "falso": false,
     "primero": "24001 (León) [exact; osm]",
@@ -2711,7 +2726,7 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 269,
+      "ms": 261,
       "n": 0
      },
      {
@@ -2721,18 +2736,18 @@
      },
      {
       "provider": "osm",
-      "ms": 6999,
+      "ms": 7001,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 90,
+      "ms": 78,
       "n": 1
      },
      {
       "provider": "overture",
-      "ms": 387,
+      "ms": 393,
       "n": 0
      }
     ]
@@ -2747,7 +2762,7 @@
     "top1": true,
     "top5": true,
     "n": 1,
-    "ms": 10023,
+    "ms": 10022,
     "dup": 0,
     "primero": "28013 (Madrid, Comunidad de Madrid)"
    },
@@ -2756,8 +2771,8 @@
     "top5": true,
     "n": 3,
     "completos": 3,
-    "ms": 7027,
-    "ms_primero": 581,
+    "ms": 7025,
+    "ms_primero": 585,
     "dup": 0,
     "falso": false,
     "primero": "28013 (Madrid, Comunidad de Madrid) [exact; osm+overture; conf 0.34]",
@@ -2769,23 +2784,23 @@
     "fuentes": [
      {
       "provider": "cartociudad",
-      "ms": 210,
+      "ms": 186,
       "n": 0
      },
      {
       "provider": "overture",
-      "ms": 580,
+      "ms": 584,
       "n": 3
      },
      {
       "provider": "osm",
-      "ms": 7001,
+      "ms": 7000,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 25,
+      "ms": 23,
       "n": 1
      }
     ]
@@ -2800,7 +2815,7 @@
     "top1": true,
     "top5": true,
     "n": 1,
-    "ms": 10024,
+    "ms": 10036,
     "dup": 0,
     "primero": "08001 (Barcelona)"
    },
@@ -2809,8 +2824,8 @@
     "top5": true,
     "n": 3,
     "completos": 3,
-    "ms": 7025,
-    "ms_primero": 591,
+    "ms": 7024,
+    "ms_primero": 628,
     "dup": 0,
     "falso": false,
     "primero": "08001 (Barcelona) [exact; osm]",
@@ -2822,12 +2837,12 @@
     "fuentes": [
      {
       "provider": "cartociudad",
-      "ms": 199,
+      "ms": 190,
       "n": 0
      },
      {
       "provider": "overture",
-      "ms": 590,
+      "ms": 627,
       "n": 2
      },
      {
@@ -2838,7 +2853,7 @@
      },
      {
       "provider": "nominatim",
-      "ms": 25,
+      "ms": 23,
       "n": 1
      }
     ]
@@ -2853,7 +2868,7 @@
     "top1": true,
     "top5": true,
     "n": 1,
-    "ms": 10035,
+    "ms": 10025,
     "dup": 0,
     "primero": "Valdesogo de Arriba (Villaturiel, León)"
    },
@@ -2862,8 +2877,8 @@
     "top5": true,
     "n": 1,
     "completos": 1,
-    "ms": 9118,
-    "ms_primero": 7803,
+    "ms": 9198,
+    "ms_primero": 7827,
     "dup": 0,
     "falso": false,
     "primero": "Valdesogo de Arriba (Villaturiel, León) [exact; osm]",
@@ -2873,7 +2888,7 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 373,
+      "ms": 365,
       "n": 7
      },
      {
@@ -2884,22 +2899,22 @@
      },
      {
       "provider": "nominatim",
-      "ms": 94,
+      "ms": 92,
       "n": 1
      },
      {
       "provider": "overture",
-      "ms": 635,
+      "ms": 652,
       "n": 39
      },
      {
       "provider": "nominatim",
-      "ms": 1107,
+      "ms": 1109,
       "n": 1
      },
      {
       "provider": "cartociudad",
-      "ms": 1404,
+      "ms": 1459,
       "n": 0
      }
     ]
@@ -2923,8 +2938,8 @@
     "top5": true,
     "n": 7,
     "completos": 6,
-    "ms": 8848,
-    "ms_primero": 7811,
+    "ms": 8807,
+    "ms_primero": 7791,
     "dup": 0,
     "falso": false,
     "primero": "Castrillo de los Polvazares (Astorga, León) [exact; osm+overture+cartociudad; conf 0.96]",
@@ -2938,7 +2953,7 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 340,
+      "ms": 349,
       "n": 4
      },
      {
@@ -2949,22 +2964,22 @@
      },
      {
       "provider": "nominatim",
-      "ms": 75,
+      "ms": 95,
       "n": 1
      },
      {
       "provider": "overture",
-      "ms": 658,
+      "ms": 645,
       "n": 19
      },
      {
       "provider": "cartociudad",
-      "ms": 660,
+      "ms": 647,
       "n": 8
      },
      {
       "provider": "nominatim",
-      "ms": 1109,
+      "ms": 1107,
       "n": 1
      }
     ]
@@ -2979,7 +2994,7 @@
     "top1": false,
     "top5": true,
     "n": 4,
-    "ms": 10021,
+    "ms": 10028,
     "dup": 0,
     "primero": "Las Médulas (Llamas de la Ribera, León)"
    },
@@ -2988,8 +3003,8 @@
     "top5": true,
     "n": 11,
     "completos": 5,
-    "ms": 8795,
-    "ms_primero": 267,
+    "ms": 8885,
+    "ms_primero": 246,
     "dup": 0,
     "falso": false,
     "primero": "Las Médulas (Carucedo, León) [exact; osm]",
@@ -3003,28 +3018,28 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 266,
+      "ms": 243,
       "n": 14
      },
      {
       "provider": "osm",
-      "ms": 6999,
+      "ms": 7001,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 23,
+      "ms": 49,
       "n": 3
      },
      {
       "provider": "cartociudad",
-      "ms": 708,
+      "ms": 784,
       "n": 0
      },
      {
       "provider": "nominatim",
-      "ms": 1107,
+      "ms": 1109,
       "n": 2
      }
     ]
@@ -3039,7 +3054,7 @@
     "top1": true,
     "top5": true,
     "n": 4,
-    "ms": 10023,
+    "ms": 10021,
     "dup": 0,
     "primero": "Riaño (León)"
    },
@@ -3049,7 +3064,7 @@
     "n": 11,
     "completos": 11,
     "ms": 8110,
-    "ms_primero": 77,
+    "ms_primero": 74,
     "dup": 0,
     "falso": false,
     "primero": "Riaño (León) [exact; osm]",
@@ -3063,7 +3078,7 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 76,
+      "ms": 73,
       "n": 6
      },
      {
@@ -3074,17 +3089,17 @@
      },
      {
       "provider": "nominatim",
-      "ms": 39,
+      "ms": 32,
       "n": 1
      },
      {
       "provider": "cartociudad",
-      "ms": 713,
+      "ms": 670,
       "n": 0
      },
      {
       "provider": "nominatim",
-      "ms": 1108,
+      "ms": 1107,
       "n": 5
      }
     ]
@@ -3099,7 +3114,7 @@
     "top1": true,
     "top5": true,
     "n": 2,
-    "ms": 10020,
+    "ms": 10021,
     "dup": 0,
     "primero": "Peñalba de Santiago (Ponferrada, León)"
    },
@@ -3108,8 +3123,8 @@
     "top5": true,
     "n": 6,
     "completos": 4,
-    "ms": 8358,
-    "ms_primero": 299,
+    "ms": 8348,
+    "ms_primero": 329,
     "dup": 0,
     "falso": false,
     "primero": "Peñalba de Santiago (Ponferrada, León) [exact; osm+cartociudad]",
@@ -3123,28 +3138,28 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 297,
+      "ms": 327,
       "n": 33
      },
      {
       "provider": "osm",
-      "ms": 7001,
+      "ms": 6999,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 36,
+      "ms": 33,
       "n": 2
      },
      {
       "provider": "cartociudad",
-      "ms": 815,
+      "ms": 809,
       "n": 6
      },
      {
       "provider": "nominatim",
-      "ms": 1107,
+      "ms": 1108,
       "n": 2
      }
     ]
@@ -3168,8 +3183,8 @@
     "top5": true,
     "n": 2,
     "completos": 2,
-    "ms": 8110,
-    "ms_primero": 7083,
+    "ms": 8109,
+    "ms_primero": 7085,
     "dup": 0,
     "falso": false,
     "primero": "Taramundi (Asturias) [exact; osm]",
@@ -3180,28 +3195,28 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 71,
+      "ms": 70,
       "n": 0
      },
      {
       "provider": "osm",
-      "ms": 6999,
+      "ms": 7000,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 81,
+      "ms": 84,
       "n": 2
      },
      {
       "provider": "overture",
-      "ms": 351,
+      "ms": 345,
       "n": 0
      },
      {
       "provider": "cartociudad",
-      "ms": 900,
+      "ms": 913,
       "n": 0
      },
      {
@@ -3221,7 +3236,7 @@
     "top1": false,
     "top5": false,
     "n": 8,
-    "ms": 10038,
+    "ms": 10034,
     "dup": 0,
     "primero": "Albarracín (Calle de la Sierra de Albarracín, San Fernando de Henares, Comunidad de Madrid)"
    },
@@ -3230,8 +3245,8 @@
     "top5": true,
     "n": 14,
     "completos": 8,
-    "ms": 8186,
-    "ms_primero": 795,
+    "ms": 8192,
+    "ms_primero": 822,
     "dup": 0,
     "falso": false,
     "primero": "Albarracín (Teruel) [exact; osm]",
@@ -3245,33 +3260,33 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 784,
+      "ms": 813,
       "n": 87
      },
      {
       "provider": "osm",
-      "ms": 7001,
+      "ms": 7000,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 100,
+      "ms": 102,
       "n": 8
      },
      {
       "provider": "overture",
-      "ms": 780,
+      "ms": 753,
       "n": 87
      },
      {
       "provider": "cartociudad",
-      "ms": 800,
+      "ms": 774,
       "n": 0
      },
      {
       "provider": "nominatim",
-      "ms": 1108,
+      "ms": 1109,
       "n": 1
      }
     ]
@@ -3286,7 +3301,7 @@
     "top1": true,
     "top5": true,
     "n": 2,
-    "ms": 10023,
+    "ms": 10020,
     "dup": 0,
     "primero": "Cueva de Valporquero (Carretera de Felmín a Cueva de Valporquero, Vegacervera, León)"
    },
@@ -3295,8 +3310,8 @@
     "top5": true,
     "n": 9,
     "completos": 9,
-    "ms": 8354,
-    "ms_primero": 312,
+    "ms": 8357,
+    "ms_primero": 316,
     "dup": 0,
     "falso": false,
     "primero": "Cueva de Valporquero (Carretera de Felmín a Cueva de Valporquero, Vegacervera, León) [exact; osm]",
@@ -3310,28 +3325,28 @@
     "fuentes": [
      {
       "provider": "overture",
-      "ms": 310,
+      "ms": 314,
       "n": 32
      },
      {
       "provider": "osm",
-      "ms": 6999,
+      "ms": 7000,
       "n": 0,
       "error": "This operation was aborted"
      },
      {
       "provider": "nominatim",
-      "ms": 23,
+      "ms": 32,
       "n": 2
      },
      {
       "provider": "cartociudad",
-      "ms": 1070,
+      "ms": 877,
       "n": 8
      },
      {
       "provider": "nominatim",
-      "ms": 1108,
+      "ms": 1106,
       "n": 2
      }
     ]
@@ -3346,7 +3361,7 @@
     "top1": false,
     "top5": false,
     "n": 1,
-    "ms": 10040,
+    "ms": 10023,
     "dup": 0,
     "primero": "calle de los Museos, 2-4 (León)"
    },
