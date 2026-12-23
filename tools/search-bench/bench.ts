@@ -48,7 +48,7 @@ async function overpassRaw(q: string, signal?: AbortSignal): Promise<any[]> {
   let last: unknown;
   for (const u of OVERPASS) {
     try {
-      const j = await get(u, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, timeout: 40000, signal });
+      const j = await get(u, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, timeout: 20000, signal });
       return j.elements ?? [];
     } catch (e) {
       last = e;
@@ -85,13 +85,20 @@ for (const c of (cfg.casos as Case[]).slice(0, Number(process.env.BANCO_MAX ?? 1
   let first = 0;
   const t0 = Date.now();
   let rc2: Place[] = [], err2 = '';
+  // Tope por búsqueda, como en el teléfono: lo que no llega en 25 s no cuenta
+  const cap = new AbortController(), timer = setTimeout(() => cap.abort(), 25000);
+  let last: Place[] = [];
   try {
-    const r = await runSearch(env, c.q, { near, deep: true }, (p) => {
+    const r = await runSearch(env, c.q, { near, deep: true, signal: cap.signal }, (p) => {
+      last = p.hits;
       if (!first && p.hits.length) first = Date.now() - t0;
     });
     rc2 = r.hits;
   } catch (e: any) {
-    err2 = String(e?.message ?? e);
+    rc2 = last;
+    err2 = cap.signal.aborted ? 'tope de 25 s' : String(e?.message ?? e);
+  } finally {
+    clearTimeout(timer);
   }
   const t2 = Date.now() - t0;
   const providers = [...logs];
@@ -117,6 +124,7 @@ for (const c of (cfg.casos as Case[]).slice(0, Number(process.env.BANCO_MAX ?? 1
     },
   };
   rows.push(row);
+  fs.writeFileSync(out, JSON.stringify({ parcial: true, casos: rows }, null, 1));
   console.log(`${c.id.padEnd(24)} RC1 ${row.rc1.top1 ? 'top1' : row.rc1.top5 ? 'top5' : ' -- '} ${String(t1).padStart(5)} ms | RC2 ${row.rc2.top1 ? 'top1' : row.rc2.top5 ? 'top5' : ' -- '} ${String(t2).padStart(5)} ms (primero ${first || '-'} ms) | ${row.rc2.primero ?? '(nada)'}`);
 }
 

@@ -9,20 +9,25 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: banco-busqueda
+concurrency:
+  group: banco-busqueda
+  cancel-in-progress: true
 jobs:
   banco:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Ejecutar las búsquedas
+        timeout-minutes: 120
         run: node --experimental-strip-types --no-warnings tools/search-bench/bench.ts out-banco.json
       - name: Guardar en la rama datos-lugares
+        if: always()
         run: |
+          [ -f "$GITHUB_WORKSPACE/out-banco.json" ] || exit 0
           set -e
           git config user.name 'atajo-datos'
           git config user.email 'atajo-datos@users.noreply.github.com'
