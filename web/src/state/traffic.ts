@@ -83,4 +83,4 @@ export function onRoute(route: Route): RouteHazard[] {
 
 /** De los avisos de la ruta, los que se cantan según los ajustes. */
 export const audible = (l: RouteHazard[]) =>
-  l.filter(({ h }) => (h.kind === 'radar' || h.kind === 'tramo' ? settings.value.alertRadars : settings.value.alertIncidents));
+  l.filter(({ h }) => (h.kind === 'truck' ? true : h.kind === 'radar' || h.kind === 'tramo' ? settings.value.alertRadars : settings.value.alertIncidents));

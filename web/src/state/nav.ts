@@ -1,5 +1,6 @@
 import { batch, signal } from '@preact/signals';
-import { fetchRoutes } from '../api/routing.ts';
+import { fetchRoutes as plainRoutes, type RouteRequest } from '../api/routing.ts';
+import { truckOnRoute, truckRoutes } from './truck.ts';
 import { roadAt, withTraffic, type RoadHere } from '../api/live.ts';
 import { host, on } from '../native/bridge.ts';
 import { leadDistance } from '../nav/hazards.ts';
@@ -100,7 +101,7 @@ function makeEngine(route: Route): NavEngine {
       if (s && s.stops.length > 1) session.value = { ...s, stops: s.stops.slice(1) };
     },
   });
-  e.setHazards(audible(onRoute(route)));
+  e.setHazards(audible(alertsOn(route)));
   return e;
 }
 
@@ -262,12 +263,15 @@ function askIfStill(s: NavState) {
   }
 }
 let onRouteCache: ReturnType<typeof onRoute> = [];
+/** Un camión nunca se desvía por una ruta de coche: la suya se calcula y se comprueba con su perfil. */
+const fetchRoutes = (r: RouteRequest) => (r.mode === 'truck' ? truckRoutes(r) : plainRoutes(r));
+const alertsOn = (r: Route) => [...onRoute(r), ...truckOnRoute(r)].sort((a, b) => a.d - b.d);
 
 /** Vuelve a colocar los avisos sobre la ruta y mira si ha aparecido un corte por delante. */
 export function placeHazards() {
   const ses = session.value;
   if (!engine || !ses) return;
-  onRouteCache = onRoute(ses.route);
+  onRouteCache = alertsOn(ses.route);
   engine.setHazards(audible(onRouteCache));
   const d = engine.distance;
   const cut = onRouteCache.find((x) => x.h.kind === 'closed' && x.d > d + 800 && !knownClosures.has(x.h.id));
@@ -303,7 +307,7 @@ function applyRoute(route: Route, ses: Session) {
     sim = new Simulator(route);
     muted.real = true;
   }
-  onRouteCache = onRoute(route);
+  onRouteCache = alertsOn(route);
   if (fix.value) publish(engine.update({ ...fix.value, t: Date.now() }));
 }
 
@@ -373,7 +377,7 @@ export async function reroute(f: Fix, exclude: LngLat[] = []) {
       sim = new Simulator(route);
       muted.real = true;
     }
-    onRouteCache = onRoute(route);
+    onRouteCache = alertsOn(route);
     publish(engine.update({ ...(fix.value ?? f), t: Date.now() }));
     loadTraffic(simplify(route.line.coords, 2000)).then(placeHazards);
   } catch {
@@ -416,7 +420,7 @@ export async function addStop(p: Place): Promise<boolean> {
       sim = new Simulator(route);
       muted.real = true;
     }
-    onRouteCache = onRoute(route);
+    onRouteCache = alertsOn(route);
     view.showStops(stops.map((x, k, a) => ({ at: x.at, icon: k === a.length - 1 ? 'flag-checkered' : 'marker' })));
     publish(engine.update({ ...(fix.value ?? f), t: Date.now() }));
     toastSay(`Parada añadida: ${p.name}`);

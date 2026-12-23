@@ -65,8 +65,8 @@ if [ -n "$mapa" ]; then
   if [ ! -x pmtiles ]; then
     url=$(gh api repos/protomaps/go-pmtiles/releases/latest --jq '.assets[] | select(.name | test("Linux_x86_64.tar.gz$")) | .browser_download_url'); curl -fsSL "$url" | tar xz pmtiles
   fi
-  mb=$(( $(stat -c %s pais.osm.pbf) / 1000000 )); grande=(); [ $mb -gt 1800 ] && grande=(--storage=mmap --nodemap-type=sparsearray)
-  if ! java -Xmx11g -jar planetiler.jar --osm-path=pais.osm.pbf --output=pais.pmtiles --download --download-dir="${FUENTES:-$w/fuentes}" --tmpdir="$w/temporal" --force "${grande[@]}" > planetiler.log 2>&1; then tail -25 planetiler.log; exit 1; fi
+  mb=$(( $(stat -c %s pais.osm.pbf) / 1000000 )); grande=(); heap=6; [ $mb -gt 1800 ] && heap=9; [ $mb -gt 1800 ] && grande=(--storage=mmap --nodemap-type=sparsearray)
+  if ! java -Xmx${heap}g -XX:MaxDirectMemorySize=2g -jar planetiler.jar --osm-path=pais.osm.pbf --output=pais.pmtiles --download --download-dir="${FUENTES:-$w/fuentes}" --tmpdir="$w/temporal" --force "${grande[@]}" > planetiler.log 2>&1; then tail -25 planetiler.log; exit 1; fi
   tail -4 planetiler.log; ls -lh pais.pmtiles | awk '{print $5}'
   for i in $(python3 -c "import json;print(' '.join(z['id'] for z in json.load(open('z/zonas.json'))['zonas']))"); do ./pmtiles extract pais.pmtiles "g/$i/map.pmtiles" --region="z/z-$i.geojson" > /dev/null; done
   rm -f pais.pmtiles; cd "$repo"; fin

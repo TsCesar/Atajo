@@ -45,6 +45,8 @@ export function hazardSvg(kind: HazardKind, limit?: number): string {
       return svg(30, 30, `<circle cx="15" cy="15" r="14.4" fill="#fff"/><circle cx="15" cy="15" r="13" fill="${RED}"/><rect x="5.6" y="12.2" width="18.8" height="5.6" rx="1" fill="#fff"/>`);
     case 'police':
       return plate(SIGN.blue.bg, ph('police-car', 14, 14, 18, '#fff'));
+    case 'truck':
+      return triangle(ph('truck', 16, 19.6, 14, INK));
     case 'event':
       return plate(SIGN.blue.bg, ph('users-three', 14, 14, 17, '#fff'));
     case 'works':

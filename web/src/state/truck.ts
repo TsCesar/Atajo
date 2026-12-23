@@ -6,7 +6,9 @@ import { calendarAlong, type CalendarHit } from '../truck/calendar.ts';
 import { freshDriver, type DriverState } from '../truck/hours.ts';
 import { KINDS } from '../truck/profiles.ts';
 import type { IssueKind, Truck, TruckKind } from '../truck/rules.ts';
+import type { RouteHazard } from '../nav/hazards.ts';
 import type { Hazard, Route } from '../types.ts';
+import type { LngLat } from '../util/geo.ts';
 
 const KEY = 'camiones';
 interface Store { list: Truck[]; active: string; driver: DriverState; work: number; hour: number; perKm: number; tolls: number }
@@ -47,5 +49,11 @@ export async function truckRoutes(req: Omit<RouteRequest, 'mode' | 'truck'>): Pr
   // Primero las que cumplen todo; entre ellas, la más rápida
   return all.sort((a, b) => Number(!!a.truck!.blocks.length) - Number(!!b.truck!.blocks.length) || a.duration - b.duration).slice(0, 3);
 }
-/** Avisos de la ruta para decirlos en marcha: gálibos justos, accesos solo para reparto, túneles… */
-export const truckHazards = (r: Route): Hazard[] => (r.truck ? [...r.truck.blocks, ...r.truck.warnings].map((w, i) => ({ id: `truck:${r.id}:${i}`, kind: 'truck' as const, at: w.at, label: w.issues[0].text, detail: w.issues.slice(1).map((x) => x.text).join('. ') || undefined, road: w.road || undefined, src: 'osm' as const })) : []);
+/** Avisos de la ruta para verlos y oírlos en marcha: gálibos justos, accesos solo para reparto, túneles, horarios. */
+export function truckOnRoute(r: Route): RouteHazard[] {
+  if (!r.truck) return [];
+  const mk = (id: string, at: LngLat, label: string, detail: string | undefined, road: string): Hazard => ({ id: `truck:${id}`, kind: 'truck', at, label, detail, road: /^[A-Z]{1,3}-?\d/.test(road) ? road : undefined, src: 'osm' });
+  const out = [...r.truck.blocks, ...r.truck.warnings].map((w, i): RouteHazard => ({ h: mk(`${r.id}:${i}`, w.at, w.issues[0].text, w.issues.slice(1).map((x) => x.text).join('. ') || undefined, w.road), d: w.d }));
+  for (const [i, c] of (calendarOf.get(r) ?? []).entries()) if (c.d !== null && c.active) out.push({ h: mk(`${r.id}:c${i}`, r.line.at(c.d).p, 'Restricción horaria para camiones', c.text, c.row.r), d: c.d });
+  return out.sort((a, b) => a.d - b.d);
+}

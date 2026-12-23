@@ -83,10 +83,14 @@ const CATEGORY_WORDS: [RegExp, string][] = [
   [/\b(ayuntamiento|ayuntamientos|casa consistorial)\b/, 'townhall'],
   [/\b(poligono|poligonos) industrial(es)?\b/, 'industrial'],
   [/\b(autocaravana|autocaravanas)\b/, 'motorhome'],
+  [/\b(aparcar|aparcamientos?|parking) (el |para |de )?(camion|camiones|trailers?)\b/, 'truck-parking'],
+  [/\badblue\b/, 'truck-adblue'],
+  [/\bbasculas?\b/, 'truck-scale'],
+  [/\btaller(es)? (de |para )?camion(es)?\b/, 'truck-repair'],
 ];
 
 /** Categorías que, escritas solas, son una búsqueda de sitios de ese tipo y no de un nombre. */
-const PLURAL_OR_GENERIC = /^(gasolineras?|estaciones? de servicio|restaurantes?|cafeterias?|bares|bar|farmacias?|hospitales|cajeros?|bancos|aparcamientos?|parkings?|supermercados?|super|talleres?|hoteles?|hostales?|alojamientos?|aseos?|banos?|cargadores?|puntos? de (re)?carga|electrolineras?|centros comerciales|centros? de salud|panaderias?|museos|miradores|parques|playas|polideportivos?|gimnasios?|piscinas?|kartings?|colegios|institutos|campings?|areas? de (servicio|descanso)|comida rapida|lavaderos?|policia|correos|urgencias)$/;
+const PLURAL_OR_GENERIC = /^(gasolineras?|estaciones? de servicio|restaurantes?|cafeterias?|bares|bar|farmacias?|hospitales|cajeros?|bancos|aparcamientos?|parkings?|supermercados?|super|talleres?|hoteles?|hostales?|alojamientos?|aseos?|banos?|cargadores?|puntos? de (re)?carga|electrolineras?|centros comerciales|centros? de salud|panaderias?|museos|miradores|parques|playas|polideportivos?|gimnasios?|piscinas?|kartings?|colegios|institutos|campings?|areas? de (servicio|descanso)|comida rapida|lavaderos?|policia|correos|urgencias|poligonos? industriales?|adblue|basculas?)$/;
 
 const CUISINE: [RegExp, string][] = [
   [/\b(italian[oa]s?|pizza|pizzeria|pasta)\b/, 'italian'],

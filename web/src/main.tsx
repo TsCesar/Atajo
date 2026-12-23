@@ -31,6 +31,7 @@ import { Planner } from './ui/plan.tsx';
 import { SearchScreen } from './ui/search.tsx';
 import { MySights, SightListPage, SightPage, SightsMap, SightsPage } from './ui/sights.tsx';
 import { ItineraryPage, TripPage } from './ui/trip.tsx';
+import { TruckEdit, TruckHours, TrucksPage } from './ui/truck.tsx';
 import { AllCategories, Privacy, UsagePage } from './ui/data.tsx';
 import { parseLink, type AvoidKey, type LinkAction, type Target } from './api/links.ts';
 import { conn } from './state/net.ts';
@@ -93,6 +94,9 @@ function App() {
       {s.id === 'sight' && <SightPage key={s.sight.id} s={s.sight} />}
       {s.id === 'itinerary' && <ItineraryPage />}
       {s.id === 'trip' && <TripPage />}
+      {s.id === 'trucks' && <TrucksPage />}
+      {s.id === 'truckedit' && <TruckEdit key={s.truck.id} truck={s.truck} fresh={s.fresh} />}
+      {s.id === 'truckhours' && <TruckHours />}
       {s.id === 'privacy' && <Privacy />}
       {s.id === 'usage' && <UsagePage />}
       {s.id === 'gpsdiag' && <GpsDiagnostics />}

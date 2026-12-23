@@ -135,6 +135,6 @@ export function leadDistance(kind: HazardKind, v: number): number {
 const NAMES: Record<HazardKind, string> = {
   radar: 'Radar', tramo: 'Radar de tramo', police: 'Control policial', accident: 'Accidente', jam: 'Retención',
   stopped: 'Vehículo detenido', works: 'Obras', closed: 'Carretera cortada', lane: 'Carril cortado',
-  object: 'Obstáculo en la calzada', weather: 'Mal tiempo', animal: 'Animales en la calzada', event: 'Evento', other: 'Incidencia',
+  object: 'Obstáculo en la calzada', weather: 'Mal tiempo', animal: 'Animales en la calzada', event: 'Evento', truck: 'Restricción para camiones', other: 'Incidencia',
 };
 export const hazardName = (k: HazardKind) => NAMES[k];

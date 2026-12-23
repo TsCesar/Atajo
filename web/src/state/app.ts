@@ -18,9 +18,11 @@ import { TILE_ICON, TILE_KIND } from '../api/kinds.ts';
 import { host, on } from '../native/bridge.ts';
 import type { Sight } from '../api/explore.ts';
 import type { SightScope } from '../explore/sights.ts';
+import type { Truck } from '../truck/rules.ts';
+import { activeTruck, truckOnRoute, truckRoutes } from './truck.ts';
 import { tour } from './explore.ts';
 import type { RouteHazard } from '../nav/hazards.ts';
-import type { Camera, Hazard, Mode, Place, Route } from '../types.ts';
+import { motorized, type Camera, type Hazard, type Mode, type Place, type Route } from '../types.ts';
 import { inBbox, padBbox, simplify, bboxOf, type LngLat } from '../util/geo.ts';
 import { view } from '../map/view.ts';
 import { batteryFree, fix, openBatterySettings, precise, quality, requestLocation } from './location.ts';
@@ -49,6 +51,9 @@ export type Screen =
   | { id: 'sight'; sight: Sight }
   | { id: 'itinerary' }
   | { id: 'trip' }
+  | { id: 'trucks' }
+  | { id: 'truckedit'; truck: Truck; fresh?: boolean }
+  | { id: 'truckhours' }
   | { id: 'privacy' }
   | { id: 'usage' }
   | { id: 'categories' }
@@ -298,7 +303,8 @@ export async function compute() {
   view.bounds(bboxOf([a, ...p.stops.map((s) => s.at)]));
   try {
     const avoid = settings.value.avoid, stops = [a, ...p.stops.map((s) => s.at)];
-    let routes = await fetchRoutes({ stops, mode: p.mode, avoid, alternatives: true, signal: ctl.signal });
+    if (p.mode === 'truck' && !activeTruck.value) return void (plan.value = { ...plan.value, loading: false, error: '' });
+    let routes = p.mode === 'truck' ? await truckRoutes({ stops, avoid, alternatives: true, signal: ctl.signal }) : await fetchRoutes({ stops, mode: p.mode, avoid, alternatives: true, signal: ctl.signal });
     if (ctl.signal.aborted) return;
     routes = tag(routes);
     plan.value = { ...plan.value, routes, loading: false };
@@ -314,7 +320,7 @@ export async function compute() {
     }
     await loadTraffic(routes.flatMap((r) => simplify(r.line.coords, 1500)));
     if (ctl.signal.aborted) return;
-    const hazards = Object.fromEntries(routes.map((r) => [r.id, onRoute(r)]));
+    const hazards = Object.fromEntries(routes.map((r) => [r.id, [...onRoute(r), ...truckOnRoute(r)].sort((x, y) => x.d - y.d)]));
     plan.value = { ...plan.value, hazards };
     await dodge(stops, ctl);
   } catch (e) {
@@ -326,7 +332,7 @@ export async function compute() {
 /** Si la mejor ruta pasa por una carretera cortada según la DGT, busca otra que la esquive. */
 async function dodge(stops: LngLat[], ctl: AbortController) {
   const p = plan.value, best = p.routes[0];
-  if (!best || (p.mode !== 'car' && p.mode !== 'moto')) return;
+  if (!best || !motorized(p.mode)) return;
   const cuts = (p.hazards[best.id] ?? []).filter((x) => x.h.kind === 'closed');
   if (!cuts.length) return;
   const clean = p.routes.findIndex((r) => !(p.hazards[r.id] ?? []).some((x) => x.h.kind === 'closed'));
@@ -335,7 +341,7 @@ async function dodge(stops: LngLat[], ctl: AbortController) {
     return drawPlan(false);
   }
   const exclude = cuts.flatMap((x) => [x.h.at, ...(x.h.to ? [x.h.to] : [])]);
-  const [alt] = await fetchRoutes({ stops, mode: p.mode, avoid: settings.value.avoid, exclude, signal: ctl.signal }).catch(() => []);
+  const [alt] = await (p.mode === 'truck' ? truckRoutes({ stops, avoid: settings.value.avoid, exclude, signal: ctl.signal }) : fetchRoutes({ stops, mode: p.mode, avoid: settings.value.avoid, exclude, signal: ctl.signal })).catch(() => []);
   if (!alt || ctl.signal.aborted) return;
   const hz = onRoute(alt);
   if (hz.some((x) => x.h.kind === 'closed')) return;

@@ -80,11 +80,14 @@ jobs:
         run: |
           set -o pipefail
           export FUENTES=$HOME/fuentes RUNNER_TEMP=$TRABAJO
-          tools/mundo/pais.sh '${{ matrix.p.cc }}' "$TRABAJO/out" ${{ matrix.p.o }} 2>&1 | tee registro.txt || {
+          # Si la máquina se queda sin memoria la apagan y se pierde el registro: se va dejando una copia
+          ( while sleep 60; do { date -u +%T; free -m; ps -eo rss,etimes,args --sort=-rss | head -4 | cut -c1-150; df -h $TRABAJO | tail -1; tail -c 1500 registro.txt; } > vigia-${{ matrix.p.cc }}.txt 2>/dev/null; gh release upload mapas vigia-${{ matrix.p.cc }}.txt --clobber > /dev/null 2>&1 || true; done ) &
+          tools/mundo/pais.sh '${{ matrix.p.cc }}' "$TRABAJO/out" ${{ matrix.p.o }} 2>&1 | tee registro.txt || { kill %1 2>/dev/null || true
             echo "::error title=Registro::$(tail -c 3500 registro.txt | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
       - name: Publicar los ficheros
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
+          pkill -f 'sleep 60' || true; gh release delete-asset mapas vigia-${{ matrix.p.cc }}.txt -y > /dev/null 2>&1 || true
           python3 tools/mundo/publicar.py subir "$TRABAJO/out"
           [ -d "$TRABAJO/out/lugares" ] && python3 tools/atlas/publicar.py subir "$TRABAJO/out/lugares" && cp "$TRABAJO"/out/lugares/ficha-*.json "$TRABAJO/out/ficha/" || true
           mv "$TRABAJO/out/ficha" ficha; cp registro.txt ficha/registro-${{ matrix.p.cc }}.txt; ls ficha

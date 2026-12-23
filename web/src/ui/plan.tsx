@@ -9,12 +9,14 @@ import { host } from '../native/bridge.ts';
 import { toGpx } from '../api/gpx.ts';
 import { lineMeters, orderStops } from '../util/order.ts';
 import { set, settings } from '../state/settings.ts';
-import type { Maneuver, Mode, Route } from '../types.ts';
-import { Btn, Icon, landscape, Row, Shield, Sheet, Spinner, type IconName } from './kit.tsx';
+import { motorized, type Maneuver, type Mode, type Route } from '../types.ts';
+import { activeTruck, physical } from '../state/truck.ts';
+import { TruckCard, truckLine } from './truck.tsx';
+import { Btn, Icon, landscape, Row, Shield, Sheet, Spinner, Toggle, type IconName } from './kit.tsx';
 import { maneuverSvg } from './maneuver.ts';
 
 export const MODES: { v: Mode; label: string; n: IconName }[] = [
-  { v: 'car', label: 'Coche', n: 'car' }, { v: 'moto', label: 'Moto', n: 'motorcycle' }, { v: 'bike', label: 'Bici', n: 'bicycle' }, { v: 'foot', label: 'A pie', n: 'person-simple-walk' },
+  { v: 'car', label: 'Coche', n: 'car' }, { v: 'moto', label: 'Moto', n: 'motorcycle' }, { v: 'bike', label: 'Bici', n: 'bicycle' }, { v: 'foot', label: 'A pie', n: 'person-simple-walk' }, { v: 'truck', label: 'Camión', n: 'truck' },
 ];
 
 /** Origen, paradas y destino. */
@@ -70,14 +72,14 @@ const count = (r: Route) => {
 };
 
 function RouteCard({ r, on, onClick }: { r: Route; on: boolean; onClick: () => void }) {
-  const c = count(r), motor = r.mode === 'car' || r.mode === 'moto';
+  const c = count(r), motor = motorized(r.mode), truck = r.mode === 'truck' ? activeTruck.value : null, fuel = truck ? 'diesel' : settings.value.fuel, use = truck ? truck.consumption : settings.value.consumption;
   const cost = useSignal<number | null>(null);
   const prov = provinceAt(r.line.coords[0])?.id;
   useEffect(() => {
-    if (!motor || !prov || !settings.value.consumption) return;
+    if (!motor || !prov || !use) return;
     stationsIn(prov).then((l) => {
-      const p = l.flatMap((s) => s.prices[settings.value.fuel] ?? []).sort((a, b) => a - b);
-      if (p.length) cost.value = (r.distance / 1e5) * settings.value.consumption * p[Math.floor(p.length / 2)];
+      const p = l.flatMap((s) => s.prices[fuel] ?? []).sort((a, b) => a - b);
+      if (p.length) cost.value = (r.distance / 1e5) * use * p[Math.floor(p.length / 2)];
     }).catch(() => {});
   }, [r.id]);
   return (
@@ -93,6 +95,7 @@ function RouteCard({ r, on, onClick }: { r: Route; on: boolean; onClick: () => v
         {c?.closed && <em class="bad">Corte en {c.closed.h.road ?? 'la ruta'}</em>}
         {r.tolls.length > 0 && <em title="El importe no se conoce: no hay datos abiertos de tarifas">Peaje: {Math.max(1, Math.round(r.tolls.reduce((s, [a, b]) => s + b - a, 0) / 1000))} km</em>}
         {r.ferry && <em>Con ferry</em>}
+        {r.truck && (r.truck.blocks.length ? <em class="bad">No apta para tu camión</em> : r.truck.sparse || r.truck.missing.length ? <em class="warn">Comprobación incompleta</em> : <em class="good">Restricciones comprobadas</em>)}
         {r.restricted && <em class="warn">Acceso restringido</em>}
         {!!c?.radars && <em>{c.radars} {c.radars === 1 ? 'radar' : 'radares'}</em>}
         {!!c?.jams && <em class="warn">{c.jams} {c.jams === 1 ? 'incidencia' : 'incidencias'}</em>}
@@ -113,7 +116,10 @@ export function Planner() {
     wx.value = null;
     if (r && dest) weather(dest.at, Date.now() + r.duration * 1000).then((w) => (wx.value = w)).catch(() => {});
   }, [r?.id]);
-  const motor = p.mode === 'car' || p.mode === 'moto';
+  const motor = motorized(p.mode), truck = activeTruck.value, sure = useSignal(false);
+  useEffect(() => { sure.value = false; }, [r?.id]);
+  // Una ruta por la que el camión no cabe no se puede iniciar; con una prohibición, solo si se tiene permiso
+  const blocked = !!r?.truck?.blocks.length && (physical(r) || !sure.value);
   return (
     <>
       <div class={`plan-top ${landscape() ? 'side' : ''}`}><Stops /></div>
@@ -133,7 +139,8 @@ export function Planner() {
           </div>
         }
       >
-        {p.loading && <Spinner label="Calculando la ruta" />}
+        {p.mode === 'truck' && (truck ? <Row lead={<i class="dot"><Icon n="truck" s={20} /></i>} title={truck.name} sub={truckLine(truck)} end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'trucks' })} /> : <div class="fail"><p>Para calcular rutas de camión hacen falta sus medidas y su peso.</p><Btn n="truck" label="Añadir mi camión" kind="main" onClick={() => push({ id: 'trucks' })} /></div>)}
+        {p.loading && <Spinner label={p.mode === 'truck' ? 'Calculando y comprobando la ruta' : 'Calculando la ruta'} />}
         {p.error && (
           <div class="fail">
             <p>{p.error}</p>
@@ -143,10 +150,13 @@ export function Planner() {
         {p.routes.map((x, i) => <RouteCard key={x.id} r={x} on={i === p.sel} onClick={() => choose(i)} />)}
         {r && (
           <>
+            {r.truck && <TruckCard r={r} />}
+            {!!r.truck?.blocks.length && !physical(r) && <Toggle on={sure.value} label="Tengo autorización para esos tramos" sub="O voy a cargar, descargar o a mi base" onChange={(b) => (sure.value = b)} />}
             <div class="start">
-              {p.from ? <Btn n="play" label="Ver el recorrido" kind="main" onClick={() => go(true)} /> : <Btn n="navigation-arrow" label="Iniciar" kind="main" onClick={() => go()} />}
+              {p.from ? <Btn n="play" label="Ver el recorrido" kind="main" onClick={() => go(true)} /> : <Btn n="navigation-arrow" label="Iniciar" kind="main" disabled={blocked} onClick={() => go()} />}
               {!p.from && <Btn n="play" label="Simular" onClick={() => go(true)} />}
             </div>
+            {r.mode === 'truck' && <Row lead={<i class="dot"><Icon n="steering-wheel" s={18} /></i>} title="Tiempos de conducción y costes" sub="Pausas, descansos, dónde parar y gasto del viaje" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'truckhours' })} />}
             {wx.value && <p class={`wx ${wx.value.bad ? 'bad' : ''}`}><Icon n={wx.value.icon as IconName} s={20} />A tu llegada: {wx.value.temp}°, {wx.value.text.toLowerCase()}</p>}
             {r.restricted && <p class="note">La ruta pasa por calles de acceso restringido (solo residentes, zonas de bajas emisiones, carga y descarga…). Comprueba si tu vehículo puede entrar.</p>}
             {r.source === 'offline' && <p class="note">Ruta calculada en el teléfono con la región descargada: sin tráfico ni cortes recientes. Al volver la conexión se pone al día.</p>}
