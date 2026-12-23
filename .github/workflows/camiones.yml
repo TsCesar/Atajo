@@ -19,8 +19,15 @@ jobs:
       - name: Carreteras de España
         run: |
           tools/mundo/extracto.sh europe/spain latest es.osm.pbf
-          osmium tags-filter es.osm.pbf w/highway=motorway,motorway_link,trunk,trunk_link,primary,primary_link,secondary,tertiary -o vias.osm.pbf && rm es.osm.pbf
-          osmium tags-filter vias.osm.pbf w/ref -o red.osm.pbf && ls -lh red.osm.pbf
+          osmium tags-filter es.osm.pbf w/highway=motorway,motorway_link,trunk,trunk_link,primary,primary_link,secondary,tertiary -o vias.osm.pbf
+          osmium tags-filter vias.osm.pbf w/ref -o red.osm.pbf
+          # Hitos kilométricos: sitúan los puntos kilométricos que cita la norma
+          osmium tags-filter es.osm.pbf n/highway=milestone -o hitos.osm.pbf
+          osmium export hitos.osm.pbf -f geojsonseq -x print_record_separator=false -o hitos.geojsonl
+          rm es.osm.pbf; ls -lh red.osm.pbf hitos.geojsonl; wc -l hitos.geojsonl
+      - name: Guardar la red y los hitos (sirven para probar el lector fuera de aquí)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: cp red.osm.pbf camion-red-es.osm.pbf && gzip -k hitos.geojsonl && mv hitos.geojsonl.gz camion-hitos-es.geojsonl.gz && gh release upload mapas camion-red-es.osm.pbf camion-hitos-es.geojsonl.gz --clobber
       - name: Leer la resolución y situar los tramos
         run: |
           set -o pipefail
