@@ -126,7 +126,8 @@ export function reportOf(hits: { rule: Rule; name: string; d: number; dir: 1 | -
     // De la vía de al lado solo interesa lo que impediría el paso, y como aviso: puede ser otro carril o una señal en la cuneta.
     // Si allí mismo consta el límite del carril por el que se va, ni eso
     if ((h.off ?? 0) > SAME) {
-      issues = issues.filter((i) => i.hard).map((i) => ({ ...i, hard: false, text: `Junto a la ruta: ${i.text.charAt(0).toLowerCase()}${i.text.slice(1)}. Fíjate en la señal` }));
+      const l = issues.filter((i) => i.hard);
+      issues = l.length ? [{ ...l[0], hard: false, text: `Junto a la ruta: ${l.map((i) => i.text.charAt(0).toLowerCase() + i.text.slice(1)).join(' y ')}. Fíjate en la señal` }] : [];
       const known = (k: 'h' | 't' | 'w' | 'l') => h.rule[k] !== undefined && own.some((o) => o.rule[k] !== undefined && Math.abs(o.d - h.d) < 150);
       if (!issues.length || known('h') || known('t') || known('w') || known('l')) continue;
     }

@@ -52,6 +52,19 @@ Con el motor de la propia app y los mapas publicados (no es una prueba en carret
 | Barcelona – Niza – Milán – Zúrich | Tres tramos, 1.327 km | 5,9 s |
 | Lisboa – Varsovia | Red europea, 3.312 km | 1,2 s |
 
+### La comprobación, contra diez rutas reales del servidor
+
+El 24/12/2026 se pidieron diez rutas de camión de 105 a 515 km a Valhalla (España, Portugal, Francia, Alemania e Italia) y se
+cruzaron con las restricciones publicadas (`tools/sondas/camion_linea.ts`). Resultado: 1.881 restricciones en la vía por la que
+se va, a 0,07–0,21 m de mediana del trazado (el 95 % a menos de 0,35 m), y 190 de vías pegadas, siempre a más de 2,2 m. **Ninguna
+impide el paso**, que es lo que tiene que salir: el servidor ya las evita.
+
+La medida descubrió un fallo grave antes de entregar. La comprobación aceptaba como propia cualquier restricción a menos de 9 m,
+y con eso **ocho de las diez rutas** habrían salido como «No apta»: los carriles de peaje para turismos de la AP-6, señales en la
+cuneta de otra calle, rampas de aparcamiento que pasan por debajo. Ahora solo bloquea lo que está en la propia vía y la recorre
+entera; lo de al lado se enseña como aviso («Junto a la ruta: altura máxima 2,1 m. Fíjate en la señal»), salvo que conste el
+límite del carril por el que se va.
+
 Pruebas automáticas: reglas por sentido y horario, códigos de túnel, perfiles, calendario, jornadas, costes, prohibiciones
 de otros países y orden de entregas (`web/test/unit/truck.test.ts`, `offline.test.ts`, `gpx.test.ts`).
 
