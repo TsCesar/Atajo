@@ -218,6 +218,9 @@ italiano, portugués, catalán, gallego, euskera y las principales de otros idio
 lo único escrito, o si detrás va «cerca» o «en tal sitio»: «Apotheke am Markt» es un nombre. «Farmacias León» es la lista de León
 aunque falte «en»; «Farmacia León» puede ser un nombre, y se busca como tal.
 
+**Y el nombre, con las letras de allí.** «Μυκήνες», «Mykines» y «Micenas» llevan al mismo sitio, igual que «Łódź» y «Lodz». El griego
+y el cirílico se pasan a nuestras letras; el resto de escrituras se compara tal cual, sin perdonar erratas.
+
 | Pieza | Qué hace |
 | --- | --- |
 | `search/text.ts` | Normaliza, compara palabras y mide erratas |

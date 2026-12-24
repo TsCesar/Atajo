@@ -55,6 +55,8 @@ export interface Sight {
   article?: string;
   wd?: string;
   alt?: string;
+  /** como lo pone el cartel, si es en otro alfabeto */
+  local?: string;
   /** época y arquitecto, si constan */
   period?: string;
   architect?: string;

@@ -9,7 +9,7 @@ import { fromCartoCiudad, fromNominatim, fromPhoton, parseCoords } from './parse
 import { fold, match, sound, tokens, variants, type Match, type Tokens, typedAs } from './text.ts';
 import type { AtlasSet } from '../atlas/set.ts';
 import type { Gazetteer, Tail, Town } from './gazetteer.ts';
-import { countriesNear, countryAt, countryName } from '../api/world.ts';
+import { countriesAround, countryAt, countryName } from '../api/world.ts';
 import { officialGeocoder } from './official.ts';
 
 /**
@@ -144,7 +144,9 @@ const groupOf = (p: Place) => (TRADE.test(p.icon ?? '') ? 1 : /^(rail|bus)/.test
  * como ella; y que un nombre contenga a otro solo vale si el corto dice bastante («Casa Botines») o son del mismo tipo.
  */
 function sameThing(a: Place, b: Place, d: number): boolean {
-  const x = fold(a.name), y = fold(b.name);
+  // En otro alfabeto un sitio lleva dos nombres: el que se lee y el del cartel. Basta con que coincida uno
+  if (a.local || b.local) return [a.name, a.local].some((n) => n && [b.name, b.local].some((m) => m && sameThing({ ...a, name: n, local: undefined }, { ...b, name: m, local: undefined }, d)));
+  const x = fold(a.name) || a.name, y = fold(b.name) || b.name;
   if (PLACE_KINDS.has(a.kind ?? '') !== PLACE_KINDS.has(b.kind ?? '')) return false;
   const ga = groupOf(a), gb = groupOf(b);
   if (ga && gb && ga !== gb) return false;
@@ -225,7 +227,7 @@ export function rankAll(q: Tokens, raw: string, lists: Place[][], near: LngLat |
       if (named) s += 0.6;
       // Palabras de más en el nombre («Hostal Alhambra Suites» para «Alhambra») restan un poco
       if (!m.exact && !almost && !typed) s -= Math.min(0.5, more * 0.12);
-      if (alias && (p.imp ?? 0) < 0.35) s -= 0.5;
+      if (alias && alias !== p.local && (p.imp ?? 0) < 0.35) s -= 0.5;
       if (near) {
         // Por nombre, la cercanía ayuda a desempatar pero no gana a un nombre exacto lejano
         s += 0.9 / (1 + dMe / 15000) + 0.4 / (1 + dMe / 150000);
@@ -269,7 +271,7 @@ export function rankAll(q: Tokens, raw: string, lists: Place[][], near: LngLat |
       // «Gran Vía 1»: un hotel en otra calle con un 1 no es esa dirección; el que está justo en ese portal, sí
       const what = tailFree?.key.length ? tailFree : q, door = !numbered || ADDRESS_KINDS.has(p.kind ?? '') || atDoor || match(what, p.name).missing.length === 0;
       const sure = (m.complete || atDoor) && door && !missed && (known || !(m.fuzzy || m.guess));
-      scored.push({ p: { ...p, ...(alias ? { as: alias } : {}), quality: m.exact ? 'exact' : sure ? 'complete' : 'partial' }, s: sure || m.exact ? s : s - 0.4, near: here && inTown, own });
+      scored.push({ p: { ...p, ...(alias && alias !== p.local ? { as: alias } : {}), quality: m.exact ? 'exact' : sure ? 'complete' : 'partial' }, s: sure || m.exact ? s : s - 0.4, near: here && inTown, own });
   }
   // Coincidencia geográfica: con una población escrita, lo que está lejos de ella no es «exacto»
   if (tail?.town)
@@ -401,7 +403,7 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
   const named = !/\d/.test(text);
 
   // ¿Se ha escrito una población? El nomenclátor de la app lo sabe sin preguntar a nadie
-  const here = near ? countriesNear(near, 3000, 2) : [], home = here[0] ?? 'ES';
+  const here = near ? countriesAround(near, 3000, 2) : [], home = here[0] ?? 'ES';
   const towns = env.towns ? await env.towns().catch(() => null) : null;
   const whole = towns && intent.kind !== 'postcode' ? towns.tail(intent.text, near, home) : null;
   const written: Tail | null = whole ?? (towns && intent.kind === 'name' && !addressLike ? towns.unfinished(intent.text, near) : null);
@@ -527,7 +529,7 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
           emit();
           await Promise.all([
             ask('osm', () => photon(env, c.head, p.at, 0.6, signal)),
-            env.atlas ? packs(tokens(c.head), countriesNear(p.at, 3000, 1), p.at, 15000) : env.index ? ask('overture', () => openIndex(env, tokens(c.head), p.at, 25000, intent.category, signal)) : null,
+            env.atlas ? packs(tokens(c.head), countriesAround(p.at, 3000, 1), p.at, 15000) : env.index ? ask('overture', () => openIndex(env, tokens(c.head), p.at, 25000, intent.category, signal)) : null,
             !addressLike && intent.kind === 'name' && inSpain ? ask('cartociudad', () => carto(env, `${c.head} ${p.name}`, p.at, signal)) : null,
           ]);
           return;

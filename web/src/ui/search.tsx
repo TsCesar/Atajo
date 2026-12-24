@@ -206,7 +206,7 @@ const HitRow = ({ p, at, onClick }: { p: Place; at: LngLat | null; onClick: () =
     <Row
       lead={<i class="dot"><PlaceIcon n={p.icon} /></i>}
       title={p.name}
-      sub={<>{st?.short && <em class="no">{st.short} </em>}{[what, p.as && `también «${p.as}»`, p.address].filter(Boolean).join(', ')}{p.away && p.away.km > 5 && <small class="src"> · a {p.away.km} km de {p.away.town}</small>}</>}
+      sub={<>{st?.short && <em class="no">{st.short} </em>}{[what, p.local, p.as && `también «${p.as}»`, p.address].filter(Boolean).join(', ')}{p.away && p.away.km > 5 && <small class="src"> · a {p.away.km} km de {p.away.town}</small>}</>}
       end={at && fmtDist(dist(at, p.at))}
       onClick={onClick}
     />

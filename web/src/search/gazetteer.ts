@@ -5,13 +5,13 @@
  */
 import { countryName, countryNamed } from '../api/world.ts';
 import { dist, type LngLat } from '../util/geo.ts';
-import { edits, fold, STOP } from './text.ts';
+import { bare, edits, fold, STOP } from './text.ts';
 
 interface Raw { n: string[]; x: number[]; y: number[]; c: string; p: number[]; l: number[] }
 export interface Town { name: string; at: LngLat; cc: string; /** habitantes */ pop: number; /** en cuántas Wikipedias está */ links: number }
 export interface Tail { town: Town; /** lo buscado sin la población */ head: string; /** con «de» o «en» delante */ prep: boolean; country?: string }
 
-const squash = (s: string) => s.toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0001/g, 'ñ').replace(/ß/g, 'ss').replace(/[’'`´]/g, '').replace(/[^a-z0-9ñ|\n]+/g, ' ');
+const squash = (s: string) => bare(s).replace(/[^a-z0-9ñ|\n]+/g, ' ');
 const ARTICLES = ['', 'la ', 'el ', 'los ', 'las ', 'a ', 'o ', 'l '];
 
 export class Gazetteer {

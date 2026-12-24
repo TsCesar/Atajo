@@ -3,11 +3,11 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { KIND_NAMES, stayOf, whyVisit, type Sight, type SightKind } from '../api/explore.ts';
 import type { Happening } from '../api/events.ts';
-import { countryAt, countryName, whereOf } from '../api/world.ts';
+import { countryName, whereOf } from '../api/world.ts';
 import { cancelGuide, deleteGuide, guideJob, guides, loadGuides, photoUrl, saveGuide } from '../explore/guides.ts';
 import { commonsThumb, deepStory, factsOf, photosOf, storyOf, type Photo, type Story } from '../explore/media.ts';
 import { isFree, SECTIONS } from '../explore/sections.ts';
-import { closest, placeOf, type SightScope } from '../explore/sights.ts';
+import { closest, homeCountry, placeOf, type SightScope } from '../explore/sights.ts';
 import { view } from '../map/view.ts';
 import { host } from '../native/bridge.ts';
 import { fmtDist, fmtN } from '../nav/phrases.ts';
@@ -96,7 +96,7 @@ function scopeFor(k: SightScope['k'], at: LngLat): SightScope | null {
   const route = session.value?.route ?? plan.value.routes[plan.value.sel];
   if (k === 'route') return route ? { k, line: route.line, from: session.value ? nav.value?.d ?? 0 : 0 } : null;
   if (k === 'dest') { const d = destination(); return d ? { k, at: d, name: plan.value.stops[plan.value.stops.length - 1]?.name ?? 'Destino' } : null; }
-  if (k === 'country') return { k, cc: countryAt(at) ?? 'ES', at };
+  if (k === 'country') return { k, cc: homeCountry(at), at };
   return { k, at } as SightScope;
 }
 
@@ -254,6 +254,7 @@ export function SightPage({ s }: { s: Sight }) {
       {photos.value.length > 0 && <p class="credit-line">Foto: {photos.value[0].author} · {photos.value[0].license}{photos.value.length > 1 ? ` · ${photos.value.length} fotos` : ''}</p>}
       {!photos.value.length && cred && <p class="credit-line"><a onClick={() => openUrl(cred.page)}>Foto: {cred.author} · {cred.license}</a></p>}
       <p class="sight-kind"><Icon n={KIND_ICON[s.kind]} s={18} /> {[KIND_NAMES[s.kind], s.town, at && dist(at, s.at) < 1e6 ? `a ${fmtDist(dist(at, s.at))}` : ''].filter(Boolean).join(' · ')}</p>
+      {s.local && <p class="sight-local">En el cartel: <b>{s.local}</b></p>}
       {s.live?.state === 'temporal' && <p class="note warn">Cerrado temporalmente, según los últimos datos.</p>}
       <div class="acts wrap">
         <Btn n="navigation-arrow" label="Cómo llegar" kind="main" onClick={() => directions(p)} />

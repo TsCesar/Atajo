@@ -5,11 +5,12 @@
  */
 import type { Place } from '../types.ts';
 import type { Category } from '../api/overpass.ts';
-import { countriesNear } from '../api/world.ts';
+import { countriesAround, countriesNear } from '../api/world.ts';
 import { dist, type BBox, type Line, type LngLat } from '../util/geo.ts';
 import { fold, match, type Tokens, isTypeWord, typedAs } from '../search/text.ts';
 import type { AtlasPlace, Layer, MuniRow, NameRow } from './format.ts';
 import { categoryTest, isOsmCat, kindOfCat, layersOfApp, tagsOf } from './kinds.ts';
+import { readable } from './names.ts';
 import { boxAround, type AtlasFile } from './reader.ts';
 
 export interface Pack { cc: string; file: AtlasFile; ver: string }
@@ -25,23 +26,29 @@ export type Area =
   | { kind: 'route'; line: Line; from: number; to: number; width: number };
 
 const OSM = /^[nwr]\d+$/;
+/** En otro alfabeto se enseña el nombre que se puede leer, si la ficha lo trae; el del cartel va aparte y sigue sirviendo para buscar. */
+function named(name: string, alt?: string, brand?: string): { name: string; local?: string; alt?: string } {
+  const n = readable(name, [brand, alt]);
+  return n.local ? { ...n, alt: [name, ...(alt ?? '').split('|').filter((x) => x && x !== n.name)].join('|') } : { name, alt };
+}
 /** Un lugar del paquete como sitio de la app. */
 export function toPlace(p: AtlasPlace, cc: string, ver: string, ref?: [Layer, number, number]): Place {
-  const { kind, icon } = kindOfCat(p.cat, p.name), tags = tagsOf(p);
+  const { kind, icon } = kindOfCat(p.cat, p.name), tags = tagsOf(p), n = named(p.name, p.alt, p.brand);
+  if (n.local && n.alt) tags.alt_name = n.alt;
   if (!isOsmCat(p.cat) && p.cat) tags['atajo:cat'] = p.cat;
   const addr = p.addr?.trim();
   return {
     id: OSM.test(p.id) ? `osm:${p.id}` : `lp:${p.id}`,
     ...(OSM.test(p.id) ? { osm: p.id } : {}),
-    name: p.name || p.brand || kind, kind, icon, at: p.at, tags,
+    name: n.name || p.brand || kind, ...(n.local ? { local: n.local } : {}), kind, icon, at: p.at, tags,
     address: [addr, p.town && !(addr && fold(addr).endsWith(fold(p.town))) ? p.town : ''].filter(Boolean).join(', ') || undefined,
     src: ['atlas', ...(p.src & 1 ? ['osm'] : [])], conf: p.q / 100, ...(p.imp ? { imp: p.imp } : {}),
     live: { state: p.state, date: p.date, ver, cc, ...(p.since ? { since: p.since } : {}), ...(ref ? { ref } : {}) },
   };
 }
 const fromRow = (r: NameRow, cc: string, ver: string): Place => {
-  const { kind, icon } = kindOfCat(r.cat, r.name);
-  return { id: `lp:${cc}:${r.layer}:${r.cell}:${r.i}`, name: r.name, kind, icon, at: r.at, address: r.town || undefined, src: ['atlas'], conf: r.q / 100, imp: r.imp || undefined, tags: r.alt ? { alt_name: r.alt } : undefined, live: { state: r.state, date: 0, ver, cc, ref: [r.layer, r.cell, r.i] } };
+  const { kind, icon } = kindOfCat(r.cat, r.name), n = named(r.name, r.alt);
+  return { id: `lp:${cc}:${r.layer}:${r.cell}:${r.i}`, name: n.name, ...(n.local ? { local: n.local } : {}), kind, icon, at: r.at, address: r.town || undefined, src: ['atlas'], conf: r.q / 100, imp: r.imp || undefined, tags: n.alt ? { alt_name: n.alt } : undefined, live: { state: r.state, date: 0, ver, cc, ref: [r.layer, r.cell, r.i] } };
 };
 
 interface Job { k: Pack; layer: Layer; i: number; d: number; n: number }
@@ -110,19 +117,24 @@ export class AtlasSet {
     this.open = open;
   }
 
-  /** Paquetes disponibles de unos países. `missing`: los que no tienen paquete o no se han podido leer. */
-  async packs(ccs: string[], signal?: AbortSignal): Promise<{ packs: Pack[]; missing: string[] }> {
-    const l = await Promise.all([...new Set(ccs)].map(async (cc) => { try { const p = await this.open(cc, signal); if (p) await p.file.dir(signal); return { cc, p }; } catch (e) { if (signal?.aborted) throw e; return { cc, p: null }; } }));
+  /**
+   * Paquetes disponibles de unos países. `missing`: los que no tienen paquete o no se han podido leer. Con `at`, si de ninguno
+   * hay paquete publicado se miran los más cercanos: un territorio en disputa suele venir en los datos de otro país.
+   */
+  async packs(ccs: string[], signal?: AbortSignal, at?: LngLat | null): Promise<{ packs: Pack[]; missing: string[] }> {
+    const read = (l: string[]) => Promise.all([...new Set(l)].map(async (cc) => { try { const p = await this.open(cc, signal); if (p) await p.file.dir(signal); return { cc, p, none: !p }; } catch (e) { if (signal?.aborted) throw e; return { cc, p: null, none: false }; } }));
+    const l = await read(ccs);
+    if (at && l.every((x) => x.none)) l.push(...(await read(countriesNear(at, 300000, 4).filter((c) => !ccs.includes(c)))).filter((x) => x.p));
     return { packs: l.flatMap((x) => (x.p ? [x.p] : [])), missing: l.filter((x) => !x.p).map((x) => x.cc) };
   }
   countriesOf(a: Area): string[] {
-    if (a.kind === 'near') return countriesNear(a.at, 25000);
+    if (a.kind === 'near') return countriesAround(a.at, 25000);
     if (a.kind === 'muni') return [a.muni.cc];
     if (a.kind === 'region' || a.kind === 'country') return [a.cc];
     if (a.kind === 'box') return [...new Set([[a.box[0], a.box[1]], [a.box[2], a.box[1]], [a.box[0], a.box[3]], [a.box[2], a.box[3]], a.at].flatMap((p) => countriesNear(p as LngLat, 1000)))].slice(0, 5);
     const out = new Set<string>();
     for (let d = a.from; d <= a.to; d += 20000) for (const c of countriesNear(a.line.at(d).p, 500)) out.add(c);
-    return [...out].slice(0, 6);
+    return out.size ? [...out].slice(0, 6) : countriesAround(a.line.at(a.from).p, 500);
   }
 
   /** Busca un tipo de sitio en una zona. */
@@ -132,7 +144,7 @@ export class AtlasSet {
   }
   /** Recorre unas capas en una zona, de cerca a lejos, con la condición que sea. */
   async scan(layers: Layer[], test: (p: AtlasPlace) => boolean, area: Area, signal?: AbortSignal): Promise<{ finder: Finder; missing: string[] }> {
-    const { packs, missing } = await this.packs(this.countriesOf(area), signal);
+    const { packs, missing } = await this.packs(this.countriesOf(area), signal, area.kind === 'near' || area.kind === 'box' ? area.at : null);
     const jobs: Job[] = [];
     let inside: (p: AtlasPlace, cc: string) => boolean = () => true;
     for (const k of packs) for (const layer of layers) {
@@ -165,7 +177,7 @@ export class AtlasSet {
    * oficial, calculado al generar el paquete).
    */
   async muniAt(at: LngLat, signal?: AbortSignal): Promise<AtlasMuni | null> {
-    const { packs } = await this.packs(countriesNear(at, 3000), signal);
+    const { packs } = await this.packs(countriesAround(at, 3000), signal, at);
     let best: { id: number; cc: string; k: Pack; w: number } | null = null;
     for (const k of packs) {
       const near: { p: AtlasPlace; d: number }[] = [];
@@ -204,7 +216,7 @@ export class AtlasSet {
    * muy común («farmacia») va recortada en el índice y lo cercano sale de las celdas.
    */
   async byName(q: Tokens, o: { ccs: string[]; at?: LngLat | null; radius?: number; signal?: AbortSignal; limit?: number; layers?: Layer[] }): Promise<{ places: Place[]; missing: string[] }> {
-    const { packs, missing } = await this.packs(o.ccs, o.signal), out: { p: Place; s: number }[] = [], got = new Set<string>();
+    const { packs, missing } = await this.packs(o.ccs, o.signal, o.at), out: { p: Place; s: number }[] = [], got = new Set<string>();
     await Promise.all(packs.map(async (k) => {
       const words = q.key.filter((w) => !/^\d+$/.test(w)), typed = q.key.some(isTypeWord);
       let whole = false;
@@ -260,11 +272,11 @@ export class AtlasSet {
     const { packs: [k] } = await this.packs([l.cc], signal);
     if (!k || k.ver !== l.ver) return null;
     const x = await k.file.place(l.ref[0] as Layer, l.ref[1], l.ref[2], signal);
-    return x && dist(x.at, p.at) < 60 ? { ...toPlace(x, k.cc, k.ver, l.ref as [Layer, number, number]), ...(p.quality ? { quality: p.quality } : {}) } : null;
+    return x && dist(x.at, p.at) < 60 ? { ...toPlace(x, k.cc, k.ver, l.ref as [Layer, number, number]), ...(p.quality ? { quality: p.quality } : {}), ...(p.local ? { name: p.name, local: p.local } : {}) } : null;
   }
   /** El lugar con ese nombre en ese punto (al tocar un símbolo del mapa). */
   async at(name: string, at: LngLat, layers: Layer[], signal?: AbortSignal): Promise<Place | null> {
-    const { packs } = await this.packs(countriesNear(at, 500), signal), want = fold(name);
+    const { packs } = await this.packs(countriesAround(at, 500), signal, at), want = fold(name);
     let best: { p: Place; s: number } | null = null;
     for (const k of packs) await Promise.all(layers.map(async (layer) => {
       for (const c of (await k.file.cellsIn(layer, boxAround(at, 200), signal)).slice(0, 4)) (await k.file.cells(layer, [c.i], signal)).forEach((p, i) => {

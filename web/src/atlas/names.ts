@@ -1,0 +1,38 @@
+/**
+ * En Grecia o en Japón los datos llevan el nombre del cartel: «Μυκήνες», «東大寺». Quien viaja necesita uno que pueda leer y
+ * también el del cartel, para reconocerlo al llegar. Los otros nombres salen de los propios datos: aquí no se traduce ni se inventa.
+ */
+const LATIN = /\p{Script=Latin}/u, FOREIGN = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
+const word = (l: string) => new RegExp(`(?:^|[\\s'’(-])(?:${l})(?=[\\s'’),-]|$)`, 'i');
+/** Palabras que dicen en qué lengua está un nombre: se prefiere el español; si no, el propio sin traducir; si no, el inglés. */
+const SPANISH = word('iglesia|catedral|bas[ií]lica|templo|monasterio|convento|ermita|museo|castillo|palacio|fortaleza|muralla|isla|islas|minas|santuario|parque|puente|torre|puerta|mezquita|sinagoga|jard[ií]n|jardines|baños|sitio|yacimiento|monte|teatro|estadio|casa|cueva|plaza|tumba|ruinas');
+const ENGLISH = word('church|cathedral|temple|museum|castle|palace|shrine|park|bridge|tower|gate|mosque|gardens?|baths?|fortress|fort|site|sanctuary|cave|monastery|theatre|stadium|house|tomb|ruins|mount|island|national|archaeological|ancient|old|of|the');
+const OTHER = word("di|dell|della|delle|dei|degli|do|dos|das|da|des|du|le|les|l|et|und|der|die|von|van|im|am|chiesa|[ée]glise|igreja|capela|mus[ée]e|museu|ch[âa]teau|palais|palazzo|pal[áa]cio nacional d[eo]|forteresse|fortezza|bains|parc|parco|temple de|tempel|tempio|kirche|kloster|schloss|burg|turm|br[üu]cke|pont|ponte|porta|tour|mosqu[ée]e|moschea|moschee|jardin|giardino|cattedrale|cath[ée]drale|kathedrale|monast[èe]re|monastero|mosteiro|grotte|grotta|[îi]le|isola|insel|mont|berg|site du|site arch[ée]ologique|arch[ée]olog(?:ique|ico)|archeologic[oa]|nazionale|nationale?|storic[oa]|historique|arch[äa]ologisch\\w*");
+/** Ni una letra de las nuestras: quien no conozca ese alfabeto no lo puede leer (ni la voz decirlo). */
+export const unreadable = (s: string) => FOREIGN.test(s) && !LATIN.test(s);
+/** «santuario Kamigamo» → «Santuario Kamigamo» */
+const big = (s: string) => (/^\p{Ll}{2}/u.test(s) ? s[0].toUpperCase() + s.slice(1) : s);
+const count = (s: string) => (s.match(/\p{Script=Latin}/gu) ?? []).length;
+
+/** El nombre que se enseña de una ficha: si el suyo no se puede leer, el primero de los otros que sí (el paquete ya los trae por orden). */
+export function readable(name: string, others: (string | undefined)[]): { name: string; local?: string } {
+  const best = unreadable(name) ? others.flatMap((x) => (x ? x.split('|') : [])).find((x) => LATIN.test(x) && !FOREIGN.test(x)) : undefined;
+  return best ? { name: big(best), local: name } : { name };
+}
+
+/** Elige entre todos los nombres de una ficha: al preparar los datos y en la guía. */
+export function legible(name: string, alt?: string, article?: string): { name: string; local?: string } {
+  // «Abadía de Westminster.»: el punto de quien escribió la ficha
+  const plain = big(name.replace(/(?<=\p{Ll}{4})\.$/u, ''));
+  if (!FOREIGN.test(plain)) return { name: plain };
+  if (LATIN.test(plain)) {
+    // «Mosquée al-Quaraouiyine جامعة القرويين»: las dos escrituras juntas
+    const only = plain.replace(/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]+/gu, ' ').replace(/\(\s*\)/g, ' ').replace(/\s+/g, ' ').replace(/^[\s\-–—/·|,()]+|[\s\-–—/·|,(]+$/g, '');
+    return count(only) >= 4 ? { name: only, local: name } : { name: plain };
+  }
+  const title = article?.startsWith('es:') ? article.slice(3).replace(/\s*\([^)]*\)$/, '') : '';
+  const l = [title, ...(alt ?? '').split('|')].filter((x) => LATIN.test(x) && !FOREIGN.test(x));
+  const best = (title && l[0] === title ? title : undefined) ?? l.find((x) => SPANISH.test(x) && !OTHER.test(x)) ?? l.find((x) => !OTHER.test(x) && !ENGLISH.test(x))
+    ?? l.find((x) => ENGLISH.test(x) && !OTHER.test(x)) ?? l[0];
+  return best ? { name: big(best), local: name } : { name: plain };
+}

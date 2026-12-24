@@ -11,13 +11,13 @@ import { categoryTest, compileFilter } from '../../src/atlas/kinds.ts';
 import { AtlasFile, fromBuffer, merge } from '../../src/atlas/reader.ts';
 import { AtlasSet, toPlace } from '../../src/atlas/set.ts';
 import { CATEGORIES } from '../../src/api/overpass.ts';
-import { countriesNear, countryAt, countryNamed } from '../../src/api/world.ts';
+import { countriesAround, countriesNear, countryAt, countryNamed, whereOf } from '../../src/api/world.ts';
 import { readSchema, schemaHours, compare } from '../../src/atlas/verify.ts';
 import { appCategoryOfPlace, kindForPlace } from '../../src/search/categories.ts';
 import { Gazetteer } from '../../src/search/gazetteer.ts';
 import { betterAddress, rankAll, runSearch, type Env } from '../../src/search/engine.ts';
 import { tokens } from '../../src/search/text.ts';
-import { Line, type LngLat } from '../../src/util/geo.ts';
+import { dist, Line, type LngLat } from '../../src/util/geo.ts';
 import { isWeak, split, stateOf } from '../../src/util/live.ts';
 
 const LEON: LngLat = [-5.5667, 42.5994], CORDOBA: LngLat = [-4.7794, 37.8789], MADRID: LngLat = [-3.7038, 40.4168];
@@ -349,5 +349,56 @@ test('una droguería o una tienda de cosmética no es una farmacia, aunque los d
   for (const n of ['The Body Shop', "L'Occitane", 'dm-drogerie markt', 'ROSSMANN Drogeriemarkt', 'Müller', 'Droguería Alonso', 'Perfumería Xixona', 'Clínica Dental Sanident', 'Douglas']) assert.notEqual(appCategoryOfPlace('pharmacy', n), 'pharmacy', n);
   for (const n of ['Farmacia y Perfumería López', 'Apotheke Müller', 'Farmàcia Dental', 'Pharmacie de la Beauté', 'Boots', 'CVS', 'Walgreens', 'Müller Annie', 'Douglas Dickie Chemist', 'Eczane Rossmann', 'Lékárna Dr. Max', 'スギ薬局']) assert.equal(appCategoryOfPlace('pharmacy', n), 'pharmacy', n);
   assert.equal(kindForPlace('pharmacy', 'The Body Shop'), 'Salud y belleza');
+});
+
+
+test('en otro alfabeto: se encuentra con sus letras, con las nuestras y en español, y se enseña el nombre que se puede leer', async () => {
+  const NAFPLIO: LngLat = [22.8, 37.568], MYC: LngLat = [22.756, 37.7304], f = path.join(dir, 'gr.atl');
+  const greek = [
+    place('n1', 'Μυκήνες', MYC, 'historic:archaeological_site', { imp: 0.94, alt: 'Mycenae|Micenas', tags: { wikipedia: 'es:Micenas' }, town: 'Άργος' }),
+    place('n2', 'Φαρμακείο Παπαδόπουλος', [22.801, 37.5681], 'amenity:pharmacy'), place('n3', 'Φαρμακείο Γεωργίου', [22.8011, 37.5682], 'amenity:pharmacy'),
+    place('n4', '東大寺', [22.81, 37.57], 'amenity:restaurant'),
+  ];
+  writePack(f, { cc: 'GR', name: 'Grecia', version: '2026-12-24', data: { osm: '2026-12-22' }, places: greek, munis: [], license: 'ODbL' });
+  const gr = new AtlasSet(async (cc) => (cc === 'GR' ? { cc, ver: '2026-12-24', file: new AtlasFile(fromBuffer(new Uint8Array(fs.readFileSync(f)))) } : null));
+  const ask = async (q: string, get: Env['get'] = async () => ({ features: [] })) => (await runSearch(env({ atlas: gr, get }), q, { near: NAFPLIO, deep: true })).hits;
+  for (const q of ['Μυκήνες', 'ΜΥΚΗΝΕΣ', 'Mykines', 'Micenas', 'Mycenae']) {
+    const [h] = await ask(q);
+    assert.deepEqual([h?.name, h?.local, h?.quality], ['Micenas', 'Μυκήνες', 'exact'], q); assert.equal(h.as, q === 'Mycenae' ? 'Mycenae' : undefined, q);
+  }
+  // Lo que traiga el buscador público con el nombre del cartel es el mismo sitio, no otro
+  const photon = { features: [{ geometry: { type: 'Point', coordinates: [22.7562, 37.7306] }, properties: { osm_type: 'W', osm_id: 77, osm_key: 'tourism', osm_value: 'attraction', name: 'Μυκήνες', countrycode: 'GR' } }] };
+  const both = await ask('Micenas', (async (u: string) => (/photon/.test(u) ? photon : { features: [] })) as Env['get']);
+  assert.deepEqual(both.filter((h) => dist(h.at, MYC) < 500).map((h) => h.name), ['Micenas']);
+  // La ficha completa se queda con el nombre que se ha tocado
+  const [h] = await ask('Μυκήνες'), full = await gr.full(h);
+  assert.deepEqual([full?.name, full?.local, full?.osm], ['Micenas', 'Μυκήνες', 'n1']);
+  assert.equal((await gr.at('Μυκήνες', MYC, ['turismo']))?.name, 'Micenas', 'al tocar su nombre en el mapa');
+  // Sin otro nombre, se deja el del cartel: ni se traduce ni se inventa
+  const [a, b] = await ask('φαρμακειο γεωργιου'); assert.equal(a.name, 'Φαρμακείο Γεωργίου'); assert.equal(a.local, undefined); assert.notEqual(b?.quality, 'exact');
+  assert.equal((await ask('東大寺'))[0]?.name, '東大寺');
+});
+
+test('en qué país está cada sitio: lo que cruza el antimeridiano no da la vuelta al mundo', () => {
+  // Rusia y Fiyi llegan a los 180°: con su borde escrito como -180, el norte de Noruega salía ruso y Queensland, de Fiyi
+  for (const [cc, l] of Object.entries({
+    NO: [[14.57, 68.15], [18.95, 69.65], [23.68, 70.66]], SE: [[20.22, 67.86], [18.82, 68.35]], FI: [[25.73, 66.5], [27.02, 69.91]], IS: [[-18.09, 65.68], [-21.94, 64.15]], CA: [[-135.05, 67.44], [-68.52, 63.75]],
+    US: [[-149.9, 61.22], [-151.7, 66.56], [-156.79, 71.29]], GL: [[-51.1, 69.22]], AU: [[145.77, -16.92], [146.82, -19.26]], PE: [[-71.54, -16.41]], MG: [[47.52, -18.88]], ZW: [[31.05, -17.83]], RU: [[37.62, 55.75], [177.5, 64.73], [-172.5, 66]], FJ: [[177.44, -17.76], [179.35, -16.6]],
+  })) for (const p of l) assert.equal(countriesNear(p as LngLat, 3000)[0], cc, `${cc} ${p}`);
+  assert.deepEqual(countriesNear([14.57, 68.15], 25000), ['NO']);
+});
+
+test('islas pequeñas, Ceuta, Melilla y otros territorios separados: también tienen país y lugares', async () => {
+  for (const [n, cc, p] of [['Ceuta', 'ES', [-5.3162, 35.8883]], ['Melilla', 'ES', [-2.9385, 35.2923]], ['Llívia', 'ES', [1.9803, 42.4648]], ['Büsingen', 'DE', [8.69, 47.697]], ['Capri', 'IT', [14.2432, 40.5508]], ['Lampedusa', 'IT', [12.606, 35.502]], ['Sérifos', 'GR', [24.505, 37.155]], ['Kastellorizo', 'GR', [29.5925, 36.149]], ['Isla Mujeres', 'MX', [-86.7306, 21.2325]], ['Cayo Hueso', 'US', [-81.7836, 24.5551]], ['Naoshima', 'JP', [133.995, 34.459]]] as [string, string, LngLat][]) assert.equal(countryAt(p), cc, n);
+  // Lo de al lado no cambia
+  for (const [cc, p] of [['MA', [-2.93, 35.17]], ['MA', [-5.37, 35.57]], ['FR', [2.03, 42.5]], ['CH', [8.64, 47.7]], ['TR', [29.64, 36.21]]] as [string, LngLat][]) assert.equal(countryAt(p), cc);
+  assert.equal(countriesNear([-2.9385, 35.2923], 3000)[0], 'ES'); assert.ok(countriesNear([-2.9385, 35.2923], 3000).includes('MA'));
+  // Una isla que nadie trae, o el mar: el país más cercano
+  assert.equal(countryAt([-0.4806, 38.166]), null); assert.deepEqual(countriesAround([-0.4806, 38.166], 3000), ['ES']); assert.equal(countriesAround([25.81, 37.1], 3000)[0], 'GR'); assert.equal(whereOf([-0.4806, 38.166]).cc, 'ES');
+  assert.deepEqual(countriesAround([-30, 30], 3000), [], 'en mitad del Atlántico, ninguno');
+  // Sin paquete de su país se miran los más cercanos; si no se ha podido leer, no: lo de otro país no lo sustituye
+  const asked: string[] = [], only = (fail: boolean) => new AtlasSet(async (cc) => { asked.push(cc); if (fail) throw new Error('sin red'); return cc === 'ES' ? { cc, ver: '2026-12-23', file: new AtlasFile(src) } : null; });
+  assert.deepEqual((await only(false).packs(['PT'], undefined, [-7.5, 41])).packs.map((k) => k.cc), ['ES']); assert.ok(asked.includes('ES'));
+  asked.length = 0; assert.equal((await only(true).packs(['PT'], undefined, [-7.5, 41])).packs.length, 0); assert.deepEqual(asked, ['PT']);
 });
 

@@ -85,7 +85,7 @@ export interface AtlasPlace {
   web?: string;
   hours?: string;
   brand?: string;
-  /** otros nombres (en otros idiomas, oficial, antiguo) */
+  /** otros nombres (en otros idiomas, oficial, antiguo); si `name` está en otro alfabeto, el primero es el que se enseña */
   alt?: string;
   /** lo conocido que es, 0-1 (enlaces de Wikidata) */
   imp?: number;

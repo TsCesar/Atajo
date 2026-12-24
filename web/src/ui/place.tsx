@@ -52,6 +52,7 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
             <div>
               <h1>{p.name}</h1>
               <p class="place-kind">{[p.kind, m && `a ${fmtDist(dist(m, p.at))}`].filter(Boolean).join(', ')}</p>
+              {p.local && <p class="place-kind">En el cartel: <b>{p.local}</b></p>}
             </div>
             <Btn n="x" label="Cerrar" hideLabel onClick={back} />
           </div>
@@ -222,7 +223,7 @@ export const ResultRow = ({ p, at, onClick }: { p: Place; at: [number, number] |
     <Row
       lead={<i class="dot"><PlaceIcon n={p.icon} /></i>}
       title={p.name}
-      sub={<>{st && st.tone !== 'ok' && st.short ? <em class="no">{st.short} </em> : x.open !== null && <em class={x.open ? 'yes' : 'no'}>{x.open ? 'Abierto' : 'Cerrado'} </em>}{p.live && recent(p.live) && <em class="yes">Nuevo </em>}{route}{p.address || p.kind}</>}
+      sub={<>{st && st.tone !== 'ok' && st.short ? <em class="no">{st.short} </em> : x.open !== null && <em class={x.open ? 'yes' : 'no'}>{x.open ? 'Abierto' : 'Cerrado'} </em>}{p.live && recent(p.live) && <em class="yes">Nuevo </em>}{route}{[p.local, p.address || p.kind].filter(Boolean).join(', ')}</>}
       end={<>{price && <b class="price">{fmtPrice(price)}</b>}<span>{ahead !== undefined ? `en ${fmtDist(ahead)}` : at ? fmtDist(dist(at, p.at)) : ''}</span></>}
       onClick={onClick}
     />

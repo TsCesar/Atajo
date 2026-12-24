@@ -43,6 +43,8 @@ export interface Place {
   imp?: number;
   /** cómo encaja con lo buscado: exacto, todas las palabras o solo en parte */
   quality?: 'exact' | 'complete' | 'partial';
+  /** el nombre del cartel, en otro alfabeto, cuando `name` es otro suyo que se puede leer («Micenas», «Μυκήνες») */
+  local?: string;
   /** encaja por este otro nombre suyo, y no por el principal */
   as?: string;
   /** el nombre encaja, pero está lejos de la población que se ha escrito: kilómetros hasta ella */

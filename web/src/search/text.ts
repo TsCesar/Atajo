@@ -4,18 +4,40 @@
  */
 import { own } from '../util/own.ts';
 
+// --- letras -----------------------------------------------------------------------------------------------------------
+/** Letras latinas que no son otra con una tilde: quien busca «Lodz», «Tromso», «Da Nang» o «Sacre Coeur» no las tiene en el teclado. */
+const LETTER: Record<string, string> = { ß: 'ss', ø: 'o', ł: 'l', đ: 'd', ð: 'd', þ: 'th', æ: 'ae', œ: 'oe', ı: 'i', ħ: 'h', ŋ: 'n', ŧ: 't', ə: 'a', ĸ: 'k', ſ: 's' };
+const pairs = (from: string, to: string): Record<string, string> => { const t = to.split(' '); return Object.fromEntries([...from].map((c, i) => [c, t[i]])); };
+/** Griego y cirílico se pasan a nuestras letras: «Μυκήνες» y «Mykines», «Београд» y «Beograd» son lo mismo. */
+const GREEK = pairs('αβγδεζηθικλμνξοπρσςτυφχψω', 'a v g d e z i th i k l m n x o p r s s t y f ch ps o');
+const CYRILLIC = pairs('абвгґдђежзѕиіјклљмнњопрстћуфхцчџшщъыьэюяє', 'a b v g g d d e zh z dz i i j k l l m n n o p r s t c u f h ts ch dzh sh sht a y  e yu ya ie');
+/** Escrituras que se comparan tal cual: chino, japonés, coreano, árabe, hebreo, tailandés, georgiano, hindi… El alargamiento «ー» también es suyo. */
+const KEPT = String.raw`(?![\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}])[\p{L}\p{M}]|ー`;
+const APART = new RegExp(`(?:(?![a-z0-9ñ]|${KEPT})[^])+`, 'gu'), HAN = String.raw`\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー\p{Script=Hangul}\p{Script=Thai}`;
+/** Donde acaba una palabra aunque no haya espacio: «JR京都駅», «京都タワー» (un solo katakana, como en «関ヶ原», va dentro). */
+const SEAM = new RegExp(`(?<=[a-z0-9ñ])(?=[${HAN}])|(?<=[${HAN}])(?=[a-z0-9ñ])|(?<=[\\p{Script=Han}\\p{Script=Hiragana}])(?=[\\p{Script=Katakana}ー]{2})|(?<=[\\p{Script=Katakana}ー]{2})(?=[\\p{Script=Han}\\p{Script=Hiragana}])`, 'gu');
+const DIGITS = [0x660, 0x6f0, 0x966, 0x9e6, 0xe50, 0xff10];
+
+/** Las letras de `s` como se comparan: minúsculas, sin tildes ni diéresis (la ñ se conserva), y los signos aún en su sitio. */
+export function bare(s: string): string {
+  const t = s.toLowerCase();
+  if (!/[^\x00-\x7f]/.test(t)) return t.replace(/['`]/g, '');
+  let u = t.replace(/ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05c7\u0640\u064b-\u065f\u0670\u200b-\u200f\u2060\ufeff]/g, '').replace(/\u0001/g, 'ñ')
+    .replace(/[ßøłđðþæœıħŋŧəĸſ]/g, (c) => LETTER[c]).replace(/[’'`´‘ʼʻʿʾ]/g, '');
+  if (/[\u0370-\u04ff]/.test(u)) u = u.replace(/ου/g, 'ou').replace(/([αεη])υ/g, '$1v').replace(/γ(?=[γκξχ])/g, 'n').replace(/(?<!\p{L})μπ/gu, 'b').replace(/(?<!\p{L})ντ/gu, 'd').replace(/[α-ω]/g, (c) => GREEK[c] ?? c).replace(/[а-џґ]/g, (c) => CYRILLIC[c] ?? c);
+  // Lo que queda con letras de otra escritura: anchura completa, cifras de cada país y variantes de la misma letra árabe
+  if (/[^\x00-\u036f\u2000-\u206f]/.test(u)) u = u.normalize('NFC').replace(/[\uff01-\uff5e]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0).toLowerCase())
+    .replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f\u09e6-\u09ef\u0e50-\u0e59\uff10-\uff19]/g, (c) => { const n = c.charCodeAt(0); return String(n - DIGITS.find((z) => n >= z && n < z + 10)!); })
+    .replace(/[ىی]/g, 'ي').replace(/ک/g, 'ك').replace(/ة/g, 'ه').replace(SEAM, ' ');
+  return u;
+}
+/** ¿Hay letras que no son de las nuestras? Ahí no se perdonan erratas: 東大寺 y 西大寺 son dos templos. */
+const exotic = (w: string) => /[^a-z0-9ñ]/.test(w);
+
 /** Minúsculas, sin tildes ni diéresis (la ñ se conserva) y sin signos. */
 export function fold(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/ñ/g, '\u0001')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/\u0001/g, 'ñ')
-    .replace(/ß/g, 'ss')
-    .replace(/[’'`´]/g, '')
-    .replace(/[^a-z0-9ñ]+/g, ' ')
-    .trim();
+  const t = bare(s);
+  return (/[^\x00-\x7fñ]/.test(t) ? t.replace(APART, ' ') : t.replace(/[^a-z0-9ñ]+/g, ' ')).trim();
 }
 
 /** Palabras que no ayudan a distinguir un sitio de otro. */
@@ -131,6 +153,7 @@ export function wordScore(q: string, t: string, prefix = true): number {
   if (q === t) return 1;
   // Un número es ese número: el portal 1 no es el 15
   if (/^\d+$/.test(q) || /^\d+$/.test(t)) return 0;
+  if (exotic(q) || exotic(t)) return q.length >= 2 && t.startsWith(q) ? (q.length >= 3 ? 0.92 : 0.8) : t.length >= 3 && q.startsWith(t) ? 0.8 : 0;
   // Principio de palabra: la que se está escribiendo, o una larga; nunca una forma normalizada («kart»)
   if (t.startsWith(q) && (t.length === q.length + 1 || (!CANON_WORDS.has(q) && ((prefix && q.length >= 2) || q.length >= 5)))) return q.length >= 4 ? 0.92 : 0.8;
   // La palabra del sitio es la raíz de la buscada («cafetería» → «Café Bar»)
@@ -181,7 +204,7 @@ export interface Match {
 }
 
 /** Siglas y palabras de una o dos letras («GP», «SL»): ayudan si están, pero su falta no descarta. */
-export const minor = (w: string) => w.length <= 2 && !/^\d+$/.test(w);
+export const minor = (w: string) => w.length <= 2 && !/^\d+$/.test(w) && !exotic(w);
 
 /**
  * Compara lo buscado con un sitio: cada palabra buscada se empareja con la mejor del nombre (peso 1)

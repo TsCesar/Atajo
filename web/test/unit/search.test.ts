@@ -4,7 +4,7 @@ import { runSearch, rankAll, type Env } from '../../src/search/engine.ts';
 import { parseIntent } from '../../src/search/intent.ts';
 import { OpenIndex } from '../../src/search/openindex.ts';
 import { fromPhoton } from '../../src/search/parse.ts';
-import { edits, match, sound, tokens, typedAs, wordScore } from '../../src/search/text.ts';
+import { edits, fold, match, sound, tokens, typedAs, wordScore } from '../../src/search/text.ts';
 import type { Place } from '../../src/types.ts';
 
 // Respuestas de prueba con la forma de cada servicio. El caso del karting reproduce lo que pasa de verdad:
@@ -355,3 +355,31 @@ test('un servidor que descansa no se pregunta ni se espera', async () => {
   assert.ok(!env.calls.some((u) => /photon/.test(u)));
   assert.ok(r.failed.includes('osm'));
 });
+
+test('letras latinas que no están en nuestro teclado: «Lodz», «Tromso», «Da Nang», «Sacre Coeur»', () => {
+  for (const [a, b] of [['Łódź', 'lodz'], ['Tromsø', 'tromso'], ['København', 'kobenhavn'], ['Đà Nẵng', 'da nang'], ['Kadıköy', 'kadikoy'], ['İstanbul', 'istanbul'], ['Sacré-Cœur', 'sacre coeur'], ['Straße', 'strasse'], ['Þingvellir', 'thingvellir'], ['Ærø', 'aero'], ['Đakovo', 'dakovo'], ['Birżebbuġa', 'birzebbuga']]) assert.equal(fold(a), b);
+  assert.equal(match(tokens('Lodz'), 'Łódź').exact, true);
+  // Lo de siempre no cambia
+  for (const [a, b] of [['Peñíscola', 'peñiscola'], ['L’Hospitalet', 'lhospitalet'], ['C/ Gran Vía, 40, 6º1', 'c gran via 40 6 1'], ['Café ☕️ 100%', 'cafe 100'], ['A·B–C', 'a b c'], ['2ª planta', '2 planta']]) assert.equal(fold(a), b);
+});
+
+test('nombres en otros alfabetos: griego y cirílico pasan al nuestro; los demás se comparan tal cual', () => {
+  for (const [a, b] of [['Μυκήνες', 'mykines'], ['Θεσσαλονίκη', 'thessaloniki'], ['Ντίνος', 'dinos'], ['Αύγουστος', 'avgoustos'], ['Београд', 'beograd'], ['Київ', 'kiiv'], ['ХОТЕЛ България', 'hotel balgariya'], ['東京 ２丁目', '東京 2丁目'.replace('2丁目', '2 丁目')], ['JR京都駅', 'jr 京都駅'], ['スターバックス コーヒー', 'スターバックス コーヒー'], ['京都タワー', '京都 タワー'], ['関ヶ原', '関ヶ原'], ['お好み焼き', 'お好み焼き'], ['جامعة القرويين', 'جامعه القرويين'], ['مَسْجِد ٣', 'مسجد 3'], ['บ้านไทย', 'บ้านไทย']]) assert.equal(fold(a), b, a);
+  assert.equal(match(tokens('東大寺'), '東大寺').exact, true);
+  assert.equal(match(tokens('Μυκηνες'), 'Μυκήνες').exact, true, 'sin tildes griegas');
+  assert.ok(match(tokens('東大寺'), '東大寺大仏殿').complete, 'el principio de un nombre sin espacios');
+  assert.equal(match(tokens('東大寺'), '西大寺').complete, false, 'una letra distinta es otro templo');
+  assert.equal(match(tokens('京都'), '大阪').score, 0);
+  assert.equal(match(tokens(''), '東大寺').score, 0);
+});
+
+test('un nombre en griego o en japonés no se tira si lo encuentra el buscador público, ni se junta con el de al lado', async () => {
+  const NARA: [number, number] = [135.83, 34.685], a = photonFeature('東大寺', [135.8398, 34.6890], 'tourism', 'attraction', { countrycode: 'JP' }), b = photonFeature('東大寺ミュージアム', [135.8395, 34.6858], 'tourism', 'museum', { countrycode: 'JP' });
+  const env = fakeEnv([[/photon/, { features: [a, b] }], [/nominatim/, []]], { index: null });
+  const r = await runSearch(env, '東大寺', { near: NARA, deep: true });
+  assert.equal(r.hits[0].name, '東大寺'); assert.equal(r.hits[0].quality, 'exact');
+  assert.equal(r.hits.length, 2);
+  const l = rankAll(tokens('καφέ'), 'καφέ', [[{ id: '1', name: 'Καφέ Αθηνά', kind: 'Cafetería', at: [23.7, 37.97], src: ['osm'] }, { id: '2', name: 'Καφέ Δελφοί', kind: 'Cafetería', at: [23.7002, 37.9701], src: ['osm'] }]], [23.7, 37.97]);
+  assert.equal(l.length, 2, 'dos cafés pegados con nombres distintos son dos');
+});
+

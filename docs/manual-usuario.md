@@ -61,7 +61,8 @@ planes gratuitos (solo si se sabe que lo son), naturaleza, en familia, gastronom
 
 En cada ficha: fotos con su autor y licencia, historia, horario, precio si se conoce, cuánto suele durar la visita, aparcamiento
 y transporte cerca, y la guía por voz (**Escuchar**). Marca los sitios como **pendientes** o **visitados** y agrúpalos en
-**colecciones** en **Mis sitios**.
+**colecciones** en **Mis sitios**. Donde se usa otro alfabeto sale un nombre que puedas leer y, en la ficha, el del cartel, para
+reconocerlo al llegar.
 
 **Llevar sin conexión** guarda la guía de un lugar, con fotos si quieres.
 

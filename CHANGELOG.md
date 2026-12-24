@@ -50,6 +50,8 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
   reintentar.
 - Las listas por tipo apartan los sitios sin confirmar y los enseñan si se piden.
 - «Qué ver cerca» pone antes lo que está al lado que algo un poco más conocido a 20 km.
+- En Grecia, Japón o Marruecos el buscador y la guía enseñan un nombre que se pueda leer, en español si lo hay, y también el del
+  cartel («Micenas», Μυκήνες; «Tōdai-ji», 東大寺).
 - **Radares y controles**: en Alemania, Suiza y Francia dejan de salir solos, porque allí no está permitido avisar de ellos.
 - Overpass queda como respaldo, en dos servidores de la Unión Europea (se retira el de `maps.mail.ru`).
 - «Farmacias León» es la lista de León, aunque falte «en». «Hospital», «museo» o «aeropuerto» sueltos son un tipo de sitio.
@@ -69,6 +71,11 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
   consulta. Ahora salen de otro que sí, por calles reales.
 - **Negocios cerrados que lo dicen en su nombre** («Burton - CLOSED», «Bar X (cerrado)») salían como abiertos.
 - **El mismo negocio dos veces** con el punto en dos sitios: 192.000 en los 87 países, 38.900 de ellos en España.
+- **Buscar con otras letras**: «Μυκήνες», «東大寺» o «ساحة جامع الفنا» no encontraban nada, ni «Lodz», «Tromso», «Da Nang» o «Sacre
+  Coeur» escritos sin sus letras especiales. Además, dos sitios vecinos con el nombre en griego o en japonés se tomaban por uno.
+- **En qué país está cada sitio**: el norte de Noruega, Suecia, Finlandia y Alaska salía ruso y el norte de Australia, de Fiyi. En
+  Capri, Lampedusa, Sérifos, Isla Mujeres o Cayo Hueso no salía ninguno, y Melilla caía en Marruecos: buscaba en los lugares de otro
+  país.
 - **En una fiesta nacional** nada se da por abierto si el horario no habla de festivos.
 - Nombres y direcciones con las tildes rotas o con códigos de página web.
 - Huecos en el mapa el día que cambia la versión semanal.

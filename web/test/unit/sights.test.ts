@@ -4,6 +4,7 @@ import { cataluna, euskadi, francia, jcyl, madrid } from '../../src/api/events.t
 import type { AtlasPlace } from '../../src/atlas/format.ts';
 import { clip, readPhotos, sectionsOf } from '../../src/explore/media.ts';
 import { SECTIONS } from '../../src/explore/sections.ts';
+import { legible } from '../../src/atlas/names.ts';
 import { dedupe, sightOf, visitKind } from '../../src/explore/sights.ts';
 
 const pl = (cat: string, o: Partial<AtlasPlace> = {}): AtlasPlace => ({ id: 'n1', name: 'X', at: [-5.56, 42.6], cat, q: 80, state: 'confirmado', date: 202612, src: 1, ...o });
@@ -106,4 +107,23 @@ test('un centro de interpretación es otra visita que el palacio en el que está
   assert.equal(dedupe([pal, cen]).length, 2);
   // El mismo palacio escrito dos veces sigue siendo uno
   assert.equal(dedupe([pal, { ...pal, id: 'x', name: 'Palacio Conde Luna', importance: 0.1 }]).length, 1);
+});
+
+test('nombres que se puedan leer: en otro alfabeto se enseña el nuestro y se guarda el del cartel', () => {
+  assert.deepEqual(legible('東大寺', 'Tōdai-ji|Temple Tōdai|Tōdai-ji Temple', 'es:Tōdai-ji'), { name: 'Tōdai-ji', local: '東大寺' });
+  assert.deepEqual(legible('Μυκήνες', 'Mycenae|The Citadel of Mycenae|Micenas', 'es:Micenas (ciudad antigua)'), { name: 'Micenas', local: 'Μυκήνες' });
+  // Sin artículo en español, el que esté en español; si no, el primero que se pueda leer
+  assert.equal(legible('Άθως', 'Athos|Monte Athos|Όρος Άθως|Mount Athos', 'el:Άθως').name, 'Monte Athos');
+  assert.equal(legible('薬師寺', 'Yakushi-ji|Yakushiji Temple').name, 'Yakushi-ji');
+  assert.deepEqual(legible('Mosquée al-Quaraouiyine جامعة القرويين'), { name: 'Mosquée al-Quaraouiyine', local: 'Mosquée al-Quaraouiyine جامعة القرويين' });
+  // Sin otro nombre, se deja: no se inventa
+  assert.deepEqual(legible('Ιστορικό Μουσείο Κρήτης', 'Ιστορικό Μουσείο'), { name: 'Ιστορικό Μουσείο Κρήτης' });
+  // Lo que ya se lee no se toca, salvo un punto de más
+  for (const n of ['Palau de la Música Catalana', 'İsa Bey Camii', 'Český Krumlov', "Ca' Pesaro", 'Teatro Real S.A.', 'Museo del Jamón, S.L.', 'Torre 4.0']) assert.deepEqual(legible(n), { name: n });
+  assert.equal(legible('Abadía de Westminster.').name, 'Abadía de Westminster');
+  assert.equal(legible('santuario Kamigamo').name, 'Santuario Kamigamo');
+  assert.equal(legible('Ιερός Ναός Αγίου Δημητρίου', 'Hagios Demetrios|Chiesa di San Demetrio|Église Saint-Démétrius').name, 'Hagios Demetrios', 'ni en italiano ni en francés si hay otro');
+  assert.equal(legible('Αρχαιολογικό Μουσείο', 'Heraklion Archaeological Museum|Museo archeologico di Candia|Museo Arqueológico del Heraclión').name, 'Museo Arqueológico del Heraclión');
+  const s = sightOf(pl('tourism:attraction', { id: 'w9', name: '東大寺', alt: 'Tōdai-ji', imp: 0.9 }), 'JP', '1')!;
+  assert.deepEqual([s.name, s.local], ['Tōdai-ji', '東大寺']);
 });

@@ -3,6 +3,7 @@ import { gzipSync } from 'node:zlib';
 import fs from 'node:fs';
 import { encodeCell, encodeShard, HEAD, LAYERS, type AtlasDir, type AtlasPlace, type Layer, type MuniRow, type NameRow } from '../../web/src/atlas/format.ts';
 import { layersOf } from '../../web/src/atlas/kinds.ts';
+import { legible, unreadable } from '../../web/src/atlas/names.ts';
 import { sound, STOP, tokens } from '../../web/src/search/text.ts';
 
 const MAX: Record<Layer, number> = { servicios: 1500, comida: 1500, alojamiento: 1500, tiendas: 1800, turismo: 1500, empresas: 2500, poblaciones: 2500, camion: 1500 };
@@ -16,6 +17,10 @@ export function writePack(file: string, o: PackInput): { dir: AtlasDir; bytes: n
   const blobs: Buffer[] = [], bySection: Record<string, number> = {};
   let off = 0;
   const put = (b: Buffer, sec: string) => { blobs.push(b); off += b.length; bySection[sec] = (bySection[sec] ?? 0) + b.length; return b.length; };
+  // En otro alfabeto, el primero de los otros nombres es el que se enseña: en español si lo hay (atlas/names.ts)
+  for (const p of o.places) if (p.alt && unreadable(p.name)) { const n = legible(p.name, p.alt, p.tags?.wikipedia); if (n.local) p.alt = [n.name, ...p.alt.split('|').filter((x) => x.toLowerCase() !== n.name.toLowerCase())].join('|'); }
+  // Las palabras de cada nombre que ha guardado la fusión ya no hacen falta
+  for (const p of o.places as (AtlasPlace & { tk?: unknown })[]) if (p.tk) p.tk = undefined;
   const count = new Map<string, number>();
   for (const p of o.places) count.set(p.cat, (count.get(p.cat) ?? 0) + 1);
   const cats = [...count].sort((a, b) => b[1] - a[1]).map((x) => x[0]), catIx = new Map(cats.map((c, i) => [c, i]));
@@ -55,28 +60,39 @@ export function writePack(file: string, o: PackInput): { dir: AtlasDir; bytes: n
   // Municipios
   const mOff = off, mLen = o.munis.length ? put(gz({ id: o.munis.map((m) => m.id), n: o.munis.map((m) => m.name), r: o.munis.map((m) => m.region), b: o.munis.flatMap((m) => m.box.map((v) => Math.round(v * 1e4))), c: o.munis.map((m) => m.n), a: Object.fromEntries(o.munis.flatMap((m, i) => (m.alt ? [[i, m.alt]] : []))) }), 'municipios') : 0;
   // Índice de nombres: cada palabra (al oído) → los lugares que la llevan en el nombre, la marca u otro nombre
-  type E = { p: AtlasPlace; r: number };
+  // (en listas de números: Japón tiene seis millones de palabras distintas y con objetos no cabe en la memoria)
   const rank = (p: AtlasPlace) => (p.imp ?? 0) * 3 + p.q / 100 + (p.wd ? 0.3 : 0) + (p.state === 'confirmado' ? 0.2 : p.state === 'cerrado' ? -0.6 : 0) + (p.cat.startsWith('place:') ? 0.3 : 0);
-  const words = new Map<string, E[]>();
-  for (const p of o.places) {
-    if (!p.name) continue;
-    const e: E = { p, r: rank(p) }, seen = new Set<string>();
+  const score = new Float64Array(o.places.length), ids = new Map<string, number>();
+  let word = new Uint32Array(1 << 20), of = new Uint32Array(1 << 20), pairs = 0;
+  const twice = (a: Uint32Array) => { const b = new Uint32Array(a.length * 2); b.set(a); return b; };
+  o.places.forEach((p, k) => {
+    if (!p.name) return;
+    score[k] = rank(p);
+    const seen = new Set<string>();
     for (const s of [p.name, p.brand ?? '', ...(p.alt ? p.alt.split('|') : [])]) for (const w of tokens(s).all) {
       if (w.length < 2 || STOP.has(w)) continue;
-      const k = sound(w);
-      if (k.length < 2 || seen.has(k)) continue;
-      seen.add(k);
-      const l = words.get(k);
-      if (l) l.push(e); else words.set(k, [e]);
+      const key = sound(w);
+      if (key.length < 2 || seen.has(key)) continue;
+      seen.add(key);
+      let id = ids.get(key);
+      if (id === undefined) ids.set(key, (id = ids.size));
+      if (pairs === word.length) { word = twice(word); of = twice(of); }
+      word[pairs] = id; of[pairs++] = k;
     }
-  }
+  });
+  const sorted = [...ids.keys()].sort(), start = new Uint32Array(sorted.length + 1), pos = new Uint32Array(sorted.length), who = new Uint32Array(pairs);
+  sorted.forEach((w, i) => { pos[ids.get(w)!] = i; });
+  ids.clear();
+  for (let k = 0; k < pairs; k++) start[pos[word[k]] + 1]++;
+  for (let i = 0; i < sorted.length; i++) start[i + 1] += start[i];
+  const next = start.slice();
+  for (let k = 0; k < pairs; k++) who[next[pos[word[k]]]++] = of[k];
   const nm = { p: [] as string[], n: [] as number[], len: [] as number[], off };
-  const sorted = [...words.keys()].sort();
   const emit = (from: number, to: number, pre: string) => {
     // Lugares distintos que tienen alguna palabra con este prefijo
-    const set = new Set<E>();
+    const set = new Set<number>();
     let big = false;
-    for (let i = from; i < to && !big; i++) for (const e of words.get(sorted[i])!) { set.add(e); if (set.size > SHARD * 40) { big = true; break; } }
+    for (let i = from; i < to && !big; i++) for (let j = start[i]; j < start[i + 1]; j++) { set.add(who[j]); if (set.size > SHARD * 40) { big = true; break; } }
     if ((set.size > SHARD || big) && pre.length < PREFIX && to - from > 1) {
       let i = from;
       // La palabra que es justo el prefijo va sola («kart» frente a «karting»)
@@ -89,9 +105,9 @@ export function writePack(file: string, o: PackInput): { dir: AtlasDir; bytes: n
       }
       return;
     }
-    if (big) for (let i = from; i < to; i++) for (const e of words.get(sorted[i])!) set.add(e);
-    const all = [...set].sort((a, b) => b.r - a.r), list = all.slice(0, SHARD);
-    const rows: NameRow[] = list.map(({ p }) => { const [layer, cell, i] = where.get(p)!; return { name: p.name, alt: [p.brand && !p.name.toLowerCase().includes(p.brand.toLowerCase()) ? p.brand : '', p.alt ?? ''].filter(Boolean).join('|') || undefined, at: p.at, cat: p.cat, town: p.town ?? '', q: p.q, state: p.state, imp: p.imp ?? 0, layer, cell, i }; });
+    if (big) for (let j = start[from]; j < start[to]; j++) set.add(who[j]);
+    const all = [...set].sort((a, b) => score[b] - score[a]), list = all.slice(0, SHARD);
+    const rows: NameRow[] = list.map((k) => { const p = o.places[k], [layer, cell, i] = where.get(p)!; return { name: p.name, alt: [p.brand && !p.name.toLowerCase().includes(p.brand.toLowerCase()) ? p.brand : '', p.alt ?? ''].filter(Boolean).join('|') || undefined, at: p.at, cat: p.cat, town: p.town ?? '', q: p.q, state: p.state, imp: p.imp ?? 0, layer, cell, i }; });
     nm.p.push(pre); nm.n.push(all.length);
     nm.len.push(put(gz(encodeShard(rows, catIx, all.length > SHARD ? all.length : 0)), 'nombres'));
   };

@@ -8,6 +8,7 @@ import readline from 'node:readline';
 import { SRC, type AtlasPlace } from '../../web/src/atlas/format.ts';
 import { appOf, Grid, meters, months, sameName, type Work } from './fusion.ts';
 import { cut } from './limpieza.ts';
+import { fold } from '../../web/src/search/text.ts';
 
 export interface Row { p: AtlasPlace; ids: string[]; miss: number }
 /** `inside`: solo esas filas (los países grandes se comparan por franjas, para que quepan en memoria). */
@@ -33,7 +34,7 @@ export function writeState(file: string, l: Row[]): Promise<void> {
 
 export type ChangeKind = 'nuevo' | 'sucursal' | 'cerrado' | 'cerrado-temporal' | 'reabierto' | 'renombrado' | 'trasladado' | 'punto' | 'direccion' | 'horario' | 'telefono' | 'servicios' | 'desaparecido' | 'retirado';
 export interface Change { k: ChangeKind; id: string; name: string; at: [number, number]; cat: string; town?: string; antes?: string; ahora?: string }
-const norm = (s?: string) => (s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const norm = (s?: string) => fold(s ?? '');
 /** Etiquetas que dicen qué ofrece un sitio. Solo se comparan entre dos versiones de OpenStreetMap: las demás fuentes no las traen. */
 const OFFERS = /^(wheelchair|internet_access|takeaway|delivery|outdoor_seating|drive_through|toilets|changing_table|atm|self_service|reservation|air_conditioning|fee|charge|capacity(:.*)?|supervised|covered|compressed_air|car_wash|shower|fuel:.*|socket:.*|payment:.*|diet:.*|cuisine)$/;
 const offers = (p: AtlasPlace) => Object.entries(p.tags ?? {}).filter(([k, v]) => OFFERS.test(k) && v).map(([k, v]) => `${k}=${v}`).sort();

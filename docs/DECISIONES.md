@@ -324,3 +324,21 @@ es idéntico en 60.000 puntos al azar.
 Crear el mapa ocupa la mitad del arranque y no deja pintar nada mientras tanto. Ahora se pinta la pantalla de inicio y el mapa se
 crea en cuanto se ha visto. La parte nativa no envía posiciones ni enlaces hasta que hay mapa, así que nada llega antes de tiempo.
 La cámara, el estilo y los datos son los mismos: solo cambia el orden.
+
+## D59 · Otros alfabetos: se convierte lo que se puede y lo demás se compara tal cual
+
+Al comparar nombres se tiraba todo lo que no fuera de la «a» a la «z». «東大寺» quedaba en nada, no entraba en el índice de los
+paquetes y dos templos vecinos parecían el mismo. Ahora el griego y el cirílico pasan a nuestras letras, y también ø, ł, đ, ı, æ u œ.
+Chino, japonés, coreano, árabe, hebreo, tailandés y las escrituras de la India se comparan con sus propias letras. Ahí no se
+perdonan erratas: con un signo distinto (東大寺, 西大寺) es otro templo. Los paquetes se han rehecho con las mismas reglas.
+
+Si el nombre no lleva ni una letra latina, se enseña otro de los suyos, primero en español, y al lado el del cartel. No se traduce
+ni se inventa: donde los datos no traen otro, se queda el que hay. El destino sale así con un nombre que la voz sabe leer.
+
+## D60 · El país de un punto: contornos, islas y, en el mar, el más cercano
+
+Los contornos de Natural Earth se quedan cortos en tres sitios. Los trozos de Rusia y de Fiyi que llegan al antimeridiano traían su
+borde como -180 y su recuadro daba la vuelta al mundo: se cuentan en grados este. No traen las islas pequeñas: 2.437 recuadros de
+municipios isleños (`tools/mundo/islas.ts`, 35 kB) dicen de quién es cada una. Y Ceuta, Melilla, Llívia y Büsingen van con su propio
+contorno. Fuera de todo eso vale el país más cercano. Donde el país no tiene paquete de lugares se abren los de los vecinos, que a
+veces traen ese territorio: así la app no tiene que decidir de quién es uno en disputa.

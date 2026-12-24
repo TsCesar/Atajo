@@ -4,6 +4,7 @@
  */
 import { SRC, type AtlasPlace } from '../../web/src/atlas/format.ts';
 import { layersOf, tagsOf } from '../../web/src/atlas/kinds.ts';
+import { unreadable } from '../../web/src/atlas/names.ts';
 import { appCategoryOfPlace } from '../../web/src/search/categories.ts';
 import { match, sound, tokens, STOP, type Tokens } from '../../web/src/search/text.ts';
 import type { LngLat } from '../../web/src/util/geo.ts';
@@ -473,7 +474,8 @@ export function addWikidata(places: W[], rows: WdRow[]): { completados: number; 
     if (r.q[0] === 'Q') { p.wd = r.q; p.src |= SRC.wikidata; } else p.src |= SRC.otras;
     const t: Record<string, string> = { ...(p.tags ?? {}) };
     if (r.img && !t.image) t.image = r.img;
-    if (r.a && !t.wikipedia) t.wikipedia = r.a;
+    // El artículo en español manda sobre el de allí: es el que se va a leer
+    if (r.a && (!t.wikipedia || (/^es:/.test(r.a) && !/^es:/.test(t.wikipedia)))) t.wikipedia = r.a;
     if (r.d && !t.description) t.description = r.d;
     if (r.h && !t.heritage) t.heritage = r.h.includes('Q23712') ? 'bic' : r.h.includes('Q9259') ? 'unesco' : 'si';
     t.visita = r.k;
@@ -481,6 +483,8 @@ export function addWikidata(places: W[], rows: WdRow[]): { completados: number; 
     if (r.w && !p.web) p.web = r.w.replace(/^https?:\/\//i, '').replace(/\/$/, '');
     const more = (r.alt ?? []).concat(r.n).filter((x) => x !== p.name && !(p.alt ?? '').includes(x));
     if (more.length) p.alt = cut([p.alt, ...more].filter(Boolean).join('|'), 200);
+    // «Μυκήνες» se enseña como «Micenas», su nombre en español, y no como «Mycenae» (atlas/names.ts)
+    if (unreadable(p.name) && !unreadable(r.n)) p.alt = cut([r.n, ...(p.alt ?? '').split('|').filter((x) => x && x !== r.n)].join('|'), 200);
   };
   for (const r of rows) {
     const mine = byId.get(r.q);

@@ -43,7 +43,7 @@ const WORDS: Record<string, string> = {
   colegios: 'school|schools|schule|schulen|ecole|ecoles|scuola|scuole|escola|escolas|escoles|ikastetxea|ikastetxeak|ikastola|ikastolak|szkola|skola',
 };
 
-/** Otros alfabetos: `fold` se queda solo con letras latinas, así que se comparan tal cual. */
+/** En otros alfabetos. */
 const SCRIPTS: Record<string, string> = {
   farmacias: 'аптека|аптеки|аптеката|φαρμακείο|φαρμακεία|薬局|ドラッグストア|药店|藥局|药房|약국|صيدلية|בית מרקחת|ร้านขายยา',
   gasolineras: 'азс|заправка|автозаправка|бензиностанция|πρατήριο καυσίμων|βενζινάδικο|ガソリンスタンド|加油站|주유소|محطة وقود|محطة بنزين|תחנת דלק|ปั๊มน้ำมัน',
@@ -76,7 +76,7 @@ const IN = /^(.+?)\s+(?:in|at|near|near to|a|au|aux|em|na|no|en|nel|nella|bei|im
 /** «Apotheke» → «farmacias»; «pharmacies near me» → «farmacias cerca de mí»; «Tankstelle in Köln» → «gasolineras en Köln». El resto, igual. */
 export function abroad(q: string): string {
   latin ??= table(WORDS, fold); other ??= table(SCRIPTS, low);
-  const f = fold(q), whole = latin.get(f) ?? (f ? undefined : other.get(low(q)));
+  const f = fold(q), whole = latin.get(f) ?? other.get(low(q));
   if (whole) return whole;
   if (!f) return q;
   const n = NEAR.exec(f), a = n && (latin.get(n[1]) ?? (/^(?:farmacia|restaurante|hotel|bar|hospital|parking|cafe|camping|museo|banco)s?$/.test(n[1]) ? n[1] : undefined));

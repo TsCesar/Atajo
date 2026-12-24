@@ -52,6 +52,9 @@ en el remoto.
 | Nadie leía los nombres que dicen que un sitio ha cerrado | Cientos de cierres por país salían como abiertos | Se leen, con frases cerradas en más de veinte idiomas |
 | Los negocios repetidos ya unidos volvían como «información antigua» | 38.900 fichas de más en España en una generación | Todas las fichas que se unen cuentan como usadas, con prueba |
 | «Κλειστό» en griego es «cerrado» y también «cubierto» | 560 pabellones deportivos dados por cerrados durante unas horas | Se miran las palabras de al lado en cualquier alfabeto |
+| Al comparar nombres solo contaban las letras de la «a» a la «z» | Buscar en griego, japonés o árabe no daba nada, y dos sitios vecinos con el nombre en esas letras se fundían en uno: la guía de Atenas enseñaba 766 de 1.208 | Cada alfabeto se compara como toca y los paquetes se rehacen (D59) |
+| El contorno de Rusia y el de Fiyi daban la vuelta al mundo | El norte de Noruega, Suecia, Finlandia, Groenlandia y Alaska contaba como Rusia, y el norte de Australia, como Fiyi: sin lugares, festivos de otro país | Los anillos que tocan el antimeridiano se cuentan bien, con pruebas en veinte ciudades (D60) |
+| Las islas pequeñas y Melilla no estaban en los contornos | En Capri, Sérifos o Cayo Hueso se buscaba en los lugares de España; en Melilla, en los de Marruecos | Islas y territorios separados, a partir de los límites municipales (D60) |
 | Las búsquedas esperaban a Photon | Con Photon caído, siete segundos cada una, y la app podía creerse sin cobertura | Se le esperan 2,5 s, descansa si falla, y un servidor caído ya no cuenta como quedarse sin red |
 | Una docena de trabajos preguntando a la vez a la copia pública de Wikidata | El servicio limitó las consultas | Una sola consulta para todos, despacio, y los países usan lo guardado |
 
