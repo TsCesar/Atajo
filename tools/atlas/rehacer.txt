@@ -1,6 +1,3 @@
 # Países que se rehacen con las reglas de hoy al cambiar este fichero (TODOS o uno por línea).
-# Primera prueba (24/12): municipios de verdad en tres países pequeños y lo más conocido del mundo.
-LU
-MT
-AT
-ZZ
+# 24/12: municipios de verdad, clases críticas y fiabilidad medida en todo lo publicado.
+TODOS
