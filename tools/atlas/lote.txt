@@ -1,19 +1,3 @@
 # Países que se generan al cambiar este fichero (uno por línea; «ES 260101» parte de una generación antigua)
-# Lote 19 (24/12): los que ya tienen mapa y aún no tenían lugares.
-BO
-PY
-GE
-JO
-QA
-AE
-IL
-CV
-DZ
-KE
-TZ
-MY
-VN
-PH
-ID
-CA
-BR
+# Lote 20 (24/12): Estados Unidos, con los cinco millones de fichas más fiables de Overture y todo lo de OpenStreetMap.
+US

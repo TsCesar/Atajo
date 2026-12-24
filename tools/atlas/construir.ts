@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
 import { SRC, type AtlasPlace, type MuniRow } from '../../web/src/atlas/format.ts';
 import { layersOf } from '../../web/src/atlas/kinds.ts';
 import { RULES_V } from '../../web/src/search/categories.ts';
-import { addWikidata, appOf, confirmOfficial, fuse, slim, uniteSights, uniteTwins, type FusionStats, type WdRow, type Work } from './fusion.ts';
+import { addWikidata, appOf, confirmOfficial, fuse, overtureWeight, slim, uniteSights, uniteTwins, type FusionStats, type WdRow, type Work } from './fusion.ts';
 import { clean, diff, readState, writeState, type Change, type Row } from './estado.ts';
 import { fromOsmFeature, fromOverture, lines, type Ghost } from './leer.ts';
 import { counts } from './informe.ts';
@@ -31,17 +31,26 @@ fs.mkdirSync(out, { recursive: true });
 
 // 1. Fuentes
 const unplaced: Work[] = [], files = (k: string) => arg(k).split(',').filter(Boolean);
+/** Fiabilidad de una ficha de Overture, desempatada con el número que trae, y la mínima en un país con cupo. */
+const trust = (p: Work) => overtureWeight(p.src, p.conf ?? 0.5) + (p.conf ?? 0.5) / 1000;
+let floor = 0;
 /** Fuera lo que no ayuda a encontrar un sitio: fichas de muy poca confianza y sociedades mercantiles disueltas o sin tipo. */
-const worth = (p: Work) => (p.conf ?? 0) >= 0.2 && !(p.src === SRC.brightquery && (p.closed || !p.cat || (p.conf ?? 0) < 0.45));
+const worth = (p: Work) => (p.conf ?? 0) >= 0.2 && (!floor || trust(p) >= floor) && !(p.src === SRC.brightquery && (p.closed || !p.cat || (p.conf ?? 0) < 0.45));
 /**
  * Los países más grandes (Francia, Alemania, el Reino Unido) se funden por franjas de longitud, para que quepan en
  * memoria. Cada franja se lee con un margen por los lados y solo aporta lo que cae dentro, así que lo que está junto
  * al límite se compara igualmente con sus vecinos.
  */
 async function bands(): Promise<[number, number][]> {
-  const xs: number[] = [];
+  const xs: number[] = [], w: number[] = [], cap = Number(arg('tope', '0'));
   let n = 0;
-  for (const f of files('ov')) for await (const l of lines(f)) if (n++ % 40 === 0) { const p = fromOverture(JSON.parse(l)); if (p) xs.push(p.at[0]); }
+  for (const f of files('ov')) for await (const l of lines(f)) if (n++ % 40 === 0) { const p = fromOverture(JSON.parse(l)); if (p) xs.push(p.at[0]); if (p && cap && worth(p)) w.push(trust(p)); }
+  // Un país que no cabe en memoria (Estados Unidos): se quedan los sitios con más probabilidad de existir hasta llenar el cupo
+  if (cap && w.length * 40 > cap) {
+    w.sort((a, b) => b - a); floor = w[Math.floor(cap / 40)];
+    log(`Overture tiene unos ${Math.round((w.length * 40) / 1e5) / 10} millones que valen: entran los de fiabilidad de ${floor.toFixed(2)} o más, ${Math.round((w.filter((x) => x >= floor).length * 40) / 1e5) / 10} millones`);
+    n = Math.min(n, cap);
+  }
   const k = Number(arg('franjas', '0')) || (n < 3_600_000 ? 1 : Math.ceil(n / 2_000_000));
   xs.sort((a, b) => a - b);
   const cut = Array.from({ length: k - 1 }, (_, i) => xs[Math.floor((xs.length * (i + 1)) / k)]);

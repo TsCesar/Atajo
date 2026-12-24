@@ -73,7 +73,7 @@ node test/perf/measure.mjs --dist dist --label 2.0 --profile equilibrado --runs 
 
 Los datos de prueba (calles reales de un extracto de OpenStreetMap trasladado a Madrid) no van en Git por su tamaño: `web/test/data/README.md` explica cómo generarlos.
 
-La prueba de actualización desde la 1.0 y su preparación están en [`pruebas.md`](pruebas.md#actualización-desde-10); el consumo en reposo se mide con `node test/perf/idle.mjs --dist dist --label 2.0 --runs 3`.
+La prueba de actualización desde la 1.0 y su preparación están en [`pruebas.md`](pruebas.md#6-actualización-desde-la-10); el consumo en reposo se mide con `node test/perf/idle.mjs --dist dist --label 2.0 --runs 3`.
 
 ## Dossier en PDF
 

@@ -333,7 +333,7 @@ const STABLE = /^(place|natural|historic|waterway|geological|building|landuse|ae
  * comparada con la de lo editado hace poco en OpenStreetMap. El número que trae Overture (`conf`) ordena bien dentro de Meta y
  * del registro mercantil, pero no es una probabilidad: con 0,6 existe uno de cada cuatro.
  */
-function overtureWeight(src: number, conf: number): number {
+export function overtureWeight(src: number, conf: number): number {
   let miss = 1;
   if (src & SRC.meta) miss *= 1 - (conf >= 0.97 ? 0.8 : conf >= 0.83 ? 0.6 : conf >= 0.69 ? 0.42 : 0.28);
   if (src & SRC.microsoft) miss *= 1 - (conf >= 0.97 ? 0.55 : 0.32);

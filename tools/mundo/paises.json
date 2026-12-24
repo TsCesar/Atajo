@@ -183,7 +183,7 @@
  {"cc":"TZ","nombre":"Tanzania","continente":"África","extractos":["africa/tanzania"],"mb":675},
  {"cc":"UA","nombre":"Ucrania","continente":"Europa","extractos":["europe/ukraine"],"mb":847},
  {"cc":"UG","nombre":"Uganda","continente":"África","extractos":["africa/uganda"],"mb":355},
- {"cc":"US","nombre":"Estados Unidos","continente":"Norteamérica","extractos":["north-america/us"]},
+ {"cc":"US","nombre":"Estados Unidos","continente":"Norteamérica","extractos":["north-america/us"],"tope":5000000},
  {"cc":"UY","nombre":"Uruguay","continente":"Sudamérica","extractos":["south-america/uruguay"],"mb":54.5},
  {"cc":"UZ","nombre":"Uzbekistán","continente":"Asia","extractos":["asia/uzbekistan"],"mb":121},
  {"cc":"VE","nombre":"Venezuela","continente":"Sudamérica","extractos":["south-america/venezuela"],"mb":123},
