@@ -12,17 +12,15 @@ def busca(n, u, claves, ancho=700, acc='text/html'):
     except Exception as e: print('\n@@', n, u, 'ERROR', str(e)[:200])
 try:
     x, _ = get('https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2015-11722/texto/bloque/a13', 'application/xml')
-    vs = re.findall(r'<version ([^>]*)>(.*?)</version>', x, re.S); print('@@ España, RDL 6/2015 art. 13', vs[-1][0] if vs else '', '\n', limpio(vs[-1][1] if vs else x)[:3500])
+    vs = re.findall(r'<version ([^>]*)>(.*?)</version>', x, re.S); print('@@ España, RDL 6/2015 art. 13', vs[-1][0] if vs else '', '\n', (lambda t: t[t.find('6. Se prohíbe'):][:900] if '6. Se prohíbe' in t else t[2600:6000])(limpio(vs[-1][1] if vs else x)))
 except Exception as e: print('España ERROR', e)
 busca('Alemania, StVO § 23', 'https://www.gesetze-im-internet.de/stvo_2013/__23.html', ['Verkehrsüberwachungsmaßnahmen'], 1100)
-busca('Francia, service-public', 'https://www.service-public.gouv.fr/particuliers/vosdroits/F31857', ['radar'])
-busca('Francia, búsqueda oficial', 'https://www.service-public.gouv.fr/particuliers/recherche?keyword=avertisseur+de+radars', ['radar'])
-busca('Francia, Légifrance R413-15', 'https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000025097857', ['localisation', 'dispositif'])
-busca('Francia, sécurité routière', 'https://www.securite-routiere.gouv.fr/radars/avertisseurs-et-detecteurs-de-radars', ['avertisseur', 'zone'])
-busca('Suiza, ley de tráfico art. 98a', 'https://www.fedlex.admin.ch/eli/cc/1959/679_705_685/de', ['98a', 'Verkehrskontrollen'])
-busca('Suiza, OFROU', 'https://www.astra.admin.ch/astra/de/home/fachleute/fahrzeuge/radarwarngeraete.html', ['Radarwarn', 'verboten'])
+busca('Alemania, ministerio', 'https://www.bmv.de/SharedDocs/DE/Artikel/StV/Strassenverkehr/stvo-novelle-sachinformationen.html', ['Blitzer', 'Verkehrsüberwachung'], 700)
+busca('Alemania, policía', 'https://www.bussgeldkatalog.org/blitzer-app/', ['23', 'Blitzer-App'], 500)
+busca('Francia, sécurité routière', 'https://www.securite-routiere.gouv.fr/radars', ['avertisseur', 'zones? de danger'])
+busca('Francia, Cerema/legislación abierta', 'https://www.legifrance.gouv.fr/loda/id/JORFTEXT000025088143', ['localisation'])
 q = 'PREFIX jolux: <http://data.legilux.public.lu/resource/ontology/jolux#> PREFIX skos: <http://www.w3.org/2004/02/skos/core#> SELECT ?exp ?url WHERE { <https://fedlex.data.admin.ch/eli/cc/1959/679_705_685> ^jolux:isMemberOf ?c . ?c jolux:isRealizedBy ?exp . ?exp jolux:language <http://publications.europa.eu/resource/authority/language/DEU> . ?exp jolux:isEmbodiedBy ?m . ?m jolux:isExemplifiedBy ?url . FILTER(CONTAINS(STR(?url), "html")) } ORDER BY DESC(?exp) LIMIT 3'
 try:
     r = json.loads(get('https://fedlex.data.admin.ch/sparqlendpoint?format=json&query=' + urllib.request.quote(q), 'application/sparql-results+json')[0]); l = [b['url']['value'] for b in r['results']['bindings']]; print('\n@@ Fedlex', l)
-    for u in l[:1]: busca('Suiza, texto', u, ['98a'], 1500)
+    for u in l[:1]: busca('Suiza, texto', u, [r'98\s*a\b', 'behördliche Kontrolle des Strassenverkehrs', 'Verkehrskontrollen'], 1700)
 except Exception as e: print('Fedlex ERROR', str(e)[:200])
