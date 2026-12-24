@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { door, townNames, uniteSights, uniteTwins, type Work } from '../../../tools/atlas/fusion.ts';
-import { cut, address, quiet, clean, nameSays, tidy } from '../../../tools/atlas/limpieza.ts';
+import { addWikidata, door, freeArticles, ownArticle, townNames, uniteSights, uniteTwins, type Work } from '../../../tools/atlas/fusion.ts';
+import { cut, address, quiet, clean, nameSays, photoName, tidy } from '../../../tools/atlas/limpieza.ts';
 import { SRC } from '../../src/atlas/format.ts';
 import { CATEGORIES } from '../../src/api/overpass.ts';
 import { categoryTest } from '../../src/atlas/kinds.ts';
@@ -94,5 +94,42 @@ test('en Colombia la droguería es la farmacia; en España, no', () => {
 test('el nombre de un negocio del centro no es otro nombre del pueblo', () => {
   const town = place('Funchal', 'place:city', { at: [-16.9087, 32.6496], alt: 'Funchal Ink Tattoo Studio|Funchau|Cidade do Funchal' }), shop = place('Funchal Ink Tattoo Studio', 'tattoo_and_piercing', { at: [-16.9074, 32.6502] }), far = place('Funchau', 'restaurant', { at: [-8.6, 41.1] });
   assert.equal(townNames([town, shop, far]), 1); assert.equal(town.alt, 'Funchau|Cidade do Funchal'); assert.equal(shop.name, 'Funchal Ink Tattoo Studio');
+});
+
+test('fotos: el nombre del fichero de Commons, venga como venga; de otra web, ninguna', () => {
+  assert.deepEqual([
+    'Catedral de León.jpg', 'File:Casa_Botines.JPG', 'https://commons.wikimedia.org/wiki/File:Paxos_mai2017_-_16.jpg', 'https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n_(1).jpg?uselang=es', 'https://upload.wikimedia.org/wikipedia/commons/8/86/Fond.Beyeler_Calder2.JPG',
+    'http://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Bad_S%C3%A4ckingen.jpg/640px-Bad_S%C3%A4ckingen.jpg', 'https://commons.wikimedia.org/wiki/Special:FilePath/Faro.png', 'https://commons.wikimedia.org/wiki/Category:Brussels', 'https://nl.wikipedia.org/wiki/Grote_Markt_(Brussel)#/media/Bestand:Grand-Place.jpg', 'https://photos.app.goo.gl/XzNe', 'File:Escudo.svg', ''].map((x) => photoName(x)),
+    ['Catedral de León.jpg', 'Casa Botines.JPG', 'Paxos mai2017 - 16.jpg', 'Estación (1).jpg', 'Fond.Beyeler Calder2.JPG', 'Bad Säckingen.jpg', 'Faro.png', undefined, undefined, undefined, undefined, undefined]);
+  const st = { textos: 0, sinNombre: 0, cierres: 0, temporales: 0 }, a = place('Fuente', 'amenity:fountain', { tags: { wikimedia_commons: 'File:Fuente de Neptuno.jpg' } }), b = place('Bar', 'amenity:bar', { tags: { image: 'https://photos.app.goo.gl/XzNe' } });
+  tidy(a, st, 202612); tidy(b, st, 202612);
+  assert.deepEqual([a.tags!.image, b.tags!.image], ['Fuente de Neptuno.jpg', undefined]);
+});
+
+test('la fama de un monumento es suya, y no de una atracción que tiene dentro', () => {
+  const walk = place('CN Tower Edge Walk', 'tourism:attraction', { at: [-79.38712, 43.6425], wd: 'Q134883', imp: 0.91, alt: 'Torre CN|CN Tower', tags: { image: 'CN Tower.jpg' } }), tower = place('CN Tower', 'tourism:attraction', { at: [-79.38709, 43.64259], wd: 'Q134883', imp: 0.1 });
+  addWikidata([walk, tower], [{ q: 'Q134883', l: 80, x: -79.38715, y: 43.64275, n: 'Torre CN', alt: ['Torre Nacional de Canadá', 'CN Tower'], img: 'CN Tower.jpg', a: 'es:CN Tower', k: 'mirador', c: 'tourism:viewpoint' }]);
+  assert.ok(tower.imp! > 0.85 && walk.imp! <= 0.12); assert.deepEqual([tower.tags!.image, walk.tags!.image, walk.alt], ['CN Tower.jpg', undefined, undefined]); assert.match(tower.alt!, /Torre CN/);
+});
+
+test('un artículo de Wikidata es del sitio del que habla, no del negocio que toma su nombre', () => {
+  const is = (name: string, cat: string, names: string[], town = '') => ownArticle(place(name, cat, { town }), names);
+  assert.deepEqual([
+    is('63 Wall Street Apartments', 'historic_site', ['Wall Street']), is('Life Time One Wall Street', 'sport_league', ['One Wall Street', '1 Wall Street']), is('Personal Trainer Saint-tropez', 'fitness_trainer', ['Saint-Tropez']), is('Anoeta', 'tourism:hotel', ['Estación de Anoeta']), is('71 Rue Lepic', 'historic_site', ['Rue Lepic'])],
+    [false, false, false, false, false]);
+  assert.deepEqual([
+    is('Catedral de León', 'amenity:place_of_worship', ['Catedral de Santa María de Regla', 'Catedral de León']), is('Hacienda Montenmedio', 'tourism:hotel', ['Hotel Hacienda Montenmedio']), is('Castelo de São Jorge', 'castle', ['Castelo de São Jorge (Lisboa)'], 'Lisboa'), is('Wembley Stadium', 'stadium_arena', ['Wembley Stadium'])],
+    [true, true, true, true]);
+  // Lo que ya venía mal pegado se suelta: el gimnasio sigue siendo un gimnasio, y la torre tiene su ficha
+  const gym = place('Metropolitan Torre de Cristal', 'gym', { src: SRC.meta | SRC.wikidata, wd: 'Q1137166', imp: 0.7, alt: 'Torre de Cristal', phone: '+34910000000', tags: { visita: 'otro', image: 'Torre de Cristal.jpg', wikipedia: 'es:Torre de Cristal', description: 'rascacielos de Madrid' } });
+  const battle = place('Battle of Naseby', 'historic_site', { src: SRC.meta | SRC.wikidata, wd: 'Q1', imp: 0.7, tags: { visita: 'historia', wikipedia: 'es:Batalla de Naseby' } }), l: Work[] = [gym, battle];
+  assert.deepEqual(freeArticles(l), { sueltos: 1, propios: 1 });
+  assert.deepEqual([gym.wd, gym.imp, gym.tags, gym.alt, gym.src, gym.phone], [undefined, undefined, undefined, undefined, SRC.meta, '+34910000000']);
+  assert.deepEqual([l[2].id, l[2].name, l[2].imp, l[2].tags!.image, l[2].src], ['q1137166', 'Torre de Cristal', 0.7, 'Torre de Cristal.jpg', SRC.wikidata]); assert.equal(battle.wd, 'Q1');
+});
+
+test('un parque empresarial no es un parque', () => {
+  const park = categoryTest(CATEGORIES.find((c) => c.id === 'park')!), estate = categoryTest(CATEGORIES.find((c) => c.id === 'industrial')!);
+  assert.deepEqual(['business_park', 'industrial_park', 'park', 'dog_park'].map((c) => [park(place('X', c)), estate(place('X', c))]), [[false, true], [false, true], [true, false], [true, false]]);
 });
 

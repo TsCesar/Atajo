@@ -24,9 +24,11 @@ const inside = (m: Muni, p: LngLat) => p[0] >= m.box[0] && p[0] <= m.box[2] && p
 
 /** Agrupaciones de municipios que Overture mezcla con ellos: solo valen donde no hay otro contorno. */
 const GROUP = /\b(comarca|metropolitana?|metropoli|metropole|mancomunidad|mancomunitat|campina|campiña|area|agglomeration|aglomeracion|conurbacion|region)\b/;
+/** Divisiones mayores que toman el nombre de su capital sin ser ella. */
+const WIDE = /^(provincia|departamento|distrito|condado|prefectura|region|canton)\b/;
 /** Lo que se le pone delante o detrás al nombre de una ciudad en los nombres oficiales. */
 const HEAD = /^(municipio metropolitano de la ciudad|municipio metropolitano|ciudad autonoma|ciudad|municipio|municipalidad|municipality|city and county|city|comuna|commune|comune|partido|distrito capital|distrito|departamento|prefectura|concelho|stadt|landeshauptstadt|hansestadt|kreisfreie stadt|grad|opstina|obcina|obec|hlavni mesto|gmina|miasto|bashkia|komuna|dimos|majlis bandaraya|majlis perbandaran|majlis daerah|kabupaten|kab|kota|mueang|provincia|capital|gran)( (de la|de el|del|de|of the|of|e|i|d) | )/;
-const TAIL = / (kommun|kommune|municipality|city|shi|belediyesi|ilcesi|savivaldybe|novads|valstspilseta|pilseta|kaupunki|stadt|district|kreisfreie stadt|metropolitan municipality|local municipality|municipality city|urban|linn|council|ward|sub district)$/;
+const TAIL = / (kommun|kommune|municipality|city|shi|belediyesi|ilcesi|savivaldybe|novads|valstspilseta|pilseta|kaupunki|stadt|district|kreisfreie stadt|metropolitan municipality|local municipality|municipality city|urban|linn|council|ward|sub district|merkez)$/;
 export const core = (s: string) => { let t = fold(s); if (HEAD.test(t) && t.replace(HEAD, '').length > 1) t = t.replace(HEAD, ''); return t.replace(TAIL, '').trim(); };
 /** Lo que un traductor le puso delante al nombre de siempre: «Municipio de Sintra» es Sintra; «Communauté rurale de Fimela», Fimela. */
 const LEGAL = /^(?:Municipalidad (?:del |de )(?=\p{Lu})|Municipio Metropolitano de (?:la Ciudad de )?|Municipio (?:del |de )(?=[\p{Lu}\d]|l[ao]s? \p{Lu})|Municipio (?:de |del )?(?=\p{Lu})|Communauté rurale (?:de |d['’]|du )|Commune (?:de |d['’]|du ))/u;
@@ -58,7 +60,8 @@ const PARTS = new Set(['DE', 'PL', 'FI', 'AR', 'MD', 'RO', 'BA', 'ME', 'XK']);
  * (Estados Unidos, Eslovenia) se añaden los condados o concejos: un punto cae en la ciudad y, si no, en su concejo.
  */
 function level(cc: string, by: Record<string, Muni[]>): Muni[] {
-  if (cc === 'AD') return by.region;
+  // En Malta lo que Overture llama localidad son las seis regiones, y sus pueblos son «regiones»
+  if (cc === 'AD' || cc === 'MT') return by.region;
   if (COUNTY.has(cc) && by.county.length >= 15) return by.county;
   const km = (l: Muni[]) => l.reduce((s, m) => s + m.km2, 0), a = { localadmin: km(by.localadmin), locality: km(by.locality), county: km(by.county), region: km(by.region) }, all = Math.max(...Object.values(a));
   if (a.localadmin > all * 0.75 && by.localadmin.length > by.locality.length * 0.3) return by.localadmin;
@@ -194,6 +197,8 @@ export async function readMunis(file: string, cc = '', towns = townsOf(cc)): Pro
   const around = (p: LngLat, b: Muni | null) => { let best: Muni | null = null, d = Infinity; for (const x of alone) if (x.b === b && p[0] >= x.g.box[0] && p[0] <= x.g.box[2] && p[1] >= x.g.box[1] && p[1] <= x.g.box[3]) { const k = km(p, x.t.at); if (k <= x.rad && k < d) { d = k; best = x.g; } } return best; };
   const council = by.county.filter((m) => !inBase.has(m)), up = council.length ? council : by.region.filter((m) => !inBase.has(m)), out = towns.filter((t) => !findCity(t.at) && !findBase(t.at)), findUp = locator(up);
   const needUp = out.length > Math.max(2, towns.length * 0.02) && out.filter((t) => findUp(t.at)).length > out.length / 2;
+  // «City of Belgrade», de 3.200 km², es más que la ciudad, pero se llama Belgrado; «Distrito de Braga» no es Braga
+  if (needUp) for (const m of up) { const t = WIDE.test(fold(m.name)) ? undefined : towns.find((x) => x.label !== m.name && x.names.includes(core(m.name)) && holds(m, x.at)); if (t) { m.alt = [...new Set([m.name, ...(m.alt ?? '').split('|')])].filter((x) => x && x !== t.label).join('|') || undefined; m.name = t.label; } }
   const find = (p: LngLat) => { const c = findCity(p); if (c) return joint.get(c) ?? c; const b = findBase(p); return (b && joint.get(b)) || ((!b || b.km2 > CITY) && around(p, b)) || b || (needUp ? findUp(p) : null); };
   return { munis: [...new Set([...city.keys(), ...base, ...own, ...(needUp ? up : [])])], regions, counties, find, cities: city.size };
 }
@@ -260,20 +265,21 @@ export function nameByTown(munis: Muni[], places: { at: LngLat; name: string; ca
 
 /**
  * Guarda, en Portugal, tiene su contorno y, alrededor, el de su concejo, que se llama igual: con dos fichas, «farmacias en Guarda»
- * daba las de una sola. Mismo nombre, misma región y uno dentro del recuadro del otro: es el mismo municipio. Devuelve cuántos sobran.
+ * daba las de una sola. Mismo nombre (o el de allí: Matosiños es Matosinhos), misma región y uno dentro del recuadro del otro: es el
+ * mismo municipio. Devuelve cuántos sobran.
  * `upper`: las divisiones mayores, si es ahí donde cae lo que queda fuera de los municipios (el emirato de Dubái); solo con el nombre
  * igual del todo, que el condado de Orange no es la ciudad de Orange. Ni la provincia de Tata, con 26.000 km², es Tata.
  */
 export function joinTwins(munis: Muni[], upper: Muni[] = []): number {
   const by = new Map<string, Muni[]>();
   // La ciudad, si la hay, da el nombre y el punto; si no, el más grande
-  const big = new Set(upper.filter((m) => !munis.includes(m))), wide = /^(provincia|departamento|distrito|condado|prefectura|region|canton)\b/, vast = (a: Muni, b: Muni) => Math.max(a.km2, b.km2) > 8000 && Math.min(a.km2, b.km2) < Math.max(a.km2, b.km2) / 20;
-  for (const m of [...munis, ...big].sort((a, b) => (b.pop ?? 0) - (a.pop ?? 0) || b.km2 - a.km2)) if (!m.as) put(by, core(m.name), m);
+  const big = new Set(upper.filter((m) => !munis.includes(m))), vast = (a: Muni, b: Muni) => Math.max(a.km2, b.km2) > 8000 && Math.min(a.km2, b.km2) < Math.max(a.km2, b.km2) / 20;
+  for (const m of [...munis, ...big].sort((a, b) => (b.pop ?? 0) - (a.pop ?? 0) || b.km2 - a.km2)) if (!m.as) for (const k of new Set([m.name, ...(m.alt ?? '').split('|')].filter(Boolean).map(core))) put(by, k, m);
   let n = 0;
   const centre = (m: Muni): LngLat => m.at ?? [(m.box[0] + m.box[2]) / 2, (m.box[1] + m.box[3]) / 2], has = (b: Muni['box'], p: LngLat) => p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3];
   for (const l of by.values()) for (let i = 1; i < l.length; i++) {
-    const m = l[i], whole = l.slice(0, i).find((o) => !o.as && (o.region === m.region || !o.region || !m.region) && km(centre(o), centre(m)) < 60 && ((!big.has(o) && !big.has(m) && !wide.test(fold(o.name)) && !wide.test(fold(m.name))) || fold(o.name) === fold(m.name)) && !vast(o, m) && (has(o.box, centre(m)) || has(m.box, centre(o))));
-    if (!whole) continue;
+    const m = l[i], whole = l.slice(0, i).find((o) => !o.as && (o.region === m.region || !o.region || !m.region) && km(centre(o), centre(m)) < 60 && ((!big.has(o) && !big.has(m) && !WIDE.test(fold(o.name)) && !WIDE.test(fold(m.name))) || fold(o.name) === fold(m.name)) && !vast(o, m) && (has(o.box, centre(m)) || has(m.box, centre(o))));
+    if (m.as || !whole) continue;
     m.as = whole; n++;
     whole.box = [Math.min(whole.box[0], m.box[0]), Math.min(whole.box[1], m.box[1]), Math.max(whole.box[2], m.box[2]), Math.max(whole.box[3], m.box[3])];
   }

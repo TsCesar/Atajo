@@ -102,7 +102,7 @@ export function isTruck(cat: string, t: Tags): boolean {
 }
 
 /** Categorías de Overture que corresponden a las de camión y a los polígonos. */
-const TRUCK_OVERTURE: Record<string, RegExp> = { industrial: /industrial_(park|estate)/, 'truck-parking': /truck_(stop|parking)/, 'truck-fuel': /truck_(stop|gas_station)/, 'truck-repair': /truck_repair|truck_tire|commercial_vehicle_repair/, 'truck-wash': /truck_wash/, 'truck-scale': /weigh_station/, 'truck-logistics': /freight|logistic|distribution_(center|service)|warehouse($|_)|trucking/, 'truck-secure': /$^/, 'truck-adblue': /$^/, 'truck-shower': /$^/, 'truck-food': /$^/ };
+const TRUCK_OVERTURE: Record<string, RegExp> = { industrial: /(industrial|business|office|technology|science|research|corporate|commerce)_(park|estate)/, 'truck-parking': /truck_(stop|parking)/, 'truck-fuel': /truck_(stop|gas_station)/, 'truck-repair': /truck_repair|truck_tire|commercial_vehicle_repair/, 'truck-wash': /truck_wash/, 'truck-scale': /weigh_station/, 'truck-logistics': /freight|logistic|distribution_(center|service)|warehouse($|_)|trucking/, 'truck-secure': /$^/, 'truck-adblue': /$^/, 'truck-shower': /$^/, 'truck-food': /$^/ };
 /** ¿El lugar es de esa categoría de la app? Con las mismas reglas que la consulta a OpenStreetMap. */
 export function categoryTest(c: { id: string; filter: string[] }): (p: AtlasPlace) => boolean {
   const tests = c.filter.map(compileFilter);

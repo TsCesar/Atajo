@@ -10,7 +10,7 @@ import { AIRPORT, BUS, FIRE, HOSPITAL, POLICE, POST, TRAIN } from './critical.ts
  * Versión de estas reglas. Se sube al cambiar qué cuenta como hospital, taller, estación…: al comparar dos generaciones de un
  * país hechas con reglas distintas, una caída en esas categorías es lo que se busca y no un fallo de los datos.
  */
-export const RULES_V = 3;
+export const RULES_V = 4;
 
 type Rule = [RegExp, string, string, string?];
 
@@ -84,6 +84,7 @@ const RULES: Rule[] = [
   [/art_gallery|gallery/, 'Galería', 'art-gallery'],
   [/monument|memorial|landmark|historic|castle|palace|ruins|archaeolog/, 'Lugar histórico', 'monument', 'sights'],
   [/church|cathedral|chapel|basilica|monastery|mosque|synagogue|temple|place_of_worship/, 'Lugar de culto', 'place-of-worship'],
+  [/(^|_)(industrial|business|office|technology|science|research|corporate|commerce)_(park|estate)($|_)/, 'Parque empresarial', 'industry', 'industrial'],
   [/(^|_)park($|_)|botanical_garden|public_garden|community_garden|(^|_)garden$|nature_reserve/, 'Parque', 'park', 'park'],
   [/(^|_)beach$/, 'Playa', 'beach', 'beach'],
   [/viewpoint|scenic|lookout/, 'Mirador', 'viewpoint', 'viewpoint'],

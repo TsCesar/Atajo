@@ -101,8 +101,13 @@ Poliesportiva la Pau».
 3. **Grandes ciudades sin contorno propio** (Londres, Ankara, Durban): sus distritos, juntos. Una conurbación (Rin-Ruhr) no lo es,
    porque dentro tiene ciudades más conocidas.
 4. **Ciudades que solo tienen encima un condado enorme** (Norwich, Exeter): lo que las rodea, según su población.
+5. **La ciudad y el concejo que se llaman igual son uno.** Guarda o Coímbra tenían dos fichas, y su lista de farmacias salía a medias.
 
-Comprobado con los contornos reales de los 65 países publicados esa mañana: el 95 % de las 3.665 poblaciones de 40.000 habitantes o más cae
+El nombre es el de siempre, no el de registro: «Sintra», no «Municipio de Sintra»; y si está en otro alfabeto, el de la población
+principal: «Rodas», no «Δήμος Ρόδου», que queda como otro nombre para poder buscarlo. Eran ilegibles las direcciones de 1.082.000
+sitios en 17 países. No se traduce ni se translitera nada (D63).
+
+Comprobado con los contornos reales de los 87 países publicados: el 95 % de las 9.138 poblaciones de 40.000 habitantes o más cae
 en un municipio con su nombre, y casi todas las demás, en uno que se llama de otra manera (Pattaya es Bang Lamung). Antes se
 elegía el último contorno usado, para ir más deprisa: Alicante, Murcia o Málaga salían en su comarca y Berlín era un barrio. En
 España cambió de municipio el 19 % de los sitios.

@@ -22,6 +22,11 @@ test('qué se visita: lo notable sí, lo corriente no', () => {
   assert.equal(visitKind(pl('historic:heritage', { id: 'q120730', name: 'Prefectura de Kioto', imp: 0.97, tags: { visita: 'otro', heritage: 'unesco', description: 'prefectura de Japón' } })), null, 'una provincia entera no se visita');
   assert.equal(visitKind(pl('historic:building', { name: 'ruta europea E25', imp: 0.7, tags: { visita: 'otro' } })), null, 'una carretera no es un monumento');
   assert.equal(visitKind(pl('amenity:pharmacy')), null);
+  // La propia ciudad no es un sitio de la ciudad; una ciudad antigua, sí
+  assert.equal(visitKind(pl('historic:archaeological_site', { id: 'q16869', name: 'Constantinopla', town: 'Estambul', imp: 1, tags: { visita: 'historia', description: 'capital del Imperio Romano de Oriente' } })), null);
+  assert.equal(visitKind(pl('historic:memorial', { name: 'Tiráspol', town: 'Tiráspol', imp: 0.5, tags: { visita: 'otro' } })), null);
+  assert.equal(visitKind(pl('historic:archaeological_site', { name: 'Pompeya', town: 'Pompeya', imp: 0.9, tags: { visita: 'historia', heritage: 'unesco' } })), 'historia');
+  assert.equal(visitKind(pl('historic:heritage', { id: 'q49335', name: 'Nagarakretagama', imp: 0.65, tags: { visita: 'otro', heritage: 'si', description: 'patrimonio documental inscrito en la Memoria del Mundo' } })), null);
   assert.equal(visitKind(pl('leisure:stadium', { imp: 0.3, tags: { visita: 'ocio' } })), null);
   assert.equal(visitKind(pl('history_museum', { q: 70 })), 'cultura');
   assert.equal(visitKind(pl('history_museum', { q: 20 })), null, 'dato poco fiable');

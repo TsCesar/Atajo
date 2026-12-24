@@ -45,9 +45,12 @@ export function visitKind(p: AtlasPlace): SightKind | null {
   if (!p.name || p.state === 'cerrado' || NOT_VISITED.test(p.cat) || (p.tags?.historic && !p.imp && NOT_VISITED.test(`historic:${p.tags.historic}`))) return null;
   // Rutas y caminos enteros, peregrinaciones y provincias: no están en un punto al que ir
   const about = p.tags?.description ?? '';
-  if (/^peregrinaci[oó]n\b/i.test(about) || (p.id[0] === 'q' && /^(ruta|itinerario|camino|sendero|red|l[ií]nea|canal|r[ií]o|prefectura|provincia|departamento|condado|gobernaci[oó]n)\b/i.test(about))) return null;
+  // Ni un poema del siglo XIV guardado en un museo, ni Constantinopla, que es la propia ciudad
+  if (/^peregrinaci[oó]n\b/i.test(about) || (p.id[0] === 'q' && /^((antigua )?capital del?|patrimonio documental|manuscrito|poema|libro|texto|c[oó]dice|ruta|itinerario|camino|sendero|red|l[ií]nea|canal|r[ií]o|prefectura|provincia|departamento|condado|gobernaci[oó]n)\b/i.test(about))) return null;
   // La sede de un club de fútbol protegida como patrimonio no es más visita que el Cristo Redentor: es el club el que es conocido
   if (p.id[0] === 'q' && TEAM.test(about)) return null;
+  // «Tiráspol», en Tiráspol, es el cartel de la estación; Pompeya, en Pompeya, sí es lo que se va a ver
+  if (p.tags?.visita === 'otro' && !p.tags.heritage && p.town && fold(p.name) === fold(p.town)) return null;
   const v = p.tags?.visita as SightKind | undefined, k = KIND.find(([re]) => re.test(p.cat))?.[1];
   if (k) {
     if (COMMON.test(p.cat) && !(p.imp || p.tags?.heritage || p.tags?.wikipedia || p.wd)) return null;
@@ -76,7 +79,7 @@ export function sightOf(p: AtlasPlace, cc: string, ver: string): Sight | null {
   const t = tagsOf(p), kind: SightKind = own === 'otro' && t.heritage ? 'historia' : own, fee = parseCharge(t.charge) ?? (t.fee && !/^(yes|no)$/.test(t.fee) ? parseCharge(t.fee) : null), price = t.fee === 'no' || (fee === null && !t.fee && OPEN_AIR.test(p.cat) && !/^(private|no|customers|permit)$/.test(t.access ?? '') && !t.building && (!t.opening_hours || t.opening_hours === '24/7')) ? 0 : fee ?? undefined;
   const heritage = t.heritage === 'bic' ? 'Bien de Interés Cultural' : t.heritage === 'unesco' ? 'Patrimonio Mundial (UNESCO)' : t.heritage === 'si' ? 'Patrimonio protegido' : heritageOf(t);
   // Importancia: en cuántas Wikipedias está, y algo más si está protegido, tiene foto o texto
-  const importance = Math.min(1, (p.imp ?? 0) * (/stadium/.test(p.cat) || BODY.test(t.description ?? '') ? 0.5 : 0.85) + (heritage ? (heritage.includes('UNESCO') ? 0.2 : 0.1) : 0) + (t.image ? 0.05 : 0) + (t.wikipedia ? 0.05 : 0) + (kind === 'cultura' && p.cat === 'tourism:museum' ? 0.05 : 0) + 0.05);
+  const importance = Math.min(1, (p.imp ?? 0) * (/stadium/.test(p.cat) || BODY.test(t.description ?? '') || /^(antiguo )?(estadio|campo de f[uú]tbol)\b/i.test(t.description ?? '') ? 0.5 : 0.85) + (heritage ? (heritage.includes('UNESCO') ? 0.2 : 0.1) : 0) + (t.image ? 0.05 : 0) + (t.wikipedia ? 0.05 : 0) + (kind === 'cultura' && p.cat === 'tourism:museum' ? 0.05 : 0) + 0.05);
   const said = legible(p.name, p.alt, t.wikipedia);
   return {
     id: /^[nwr]\d/.test(p.id) ? `osm:${p.id}` : `lp:${p.id}`, name: said.name, ...(said.local ? { local: said.local } : {}), at: p.at, kind, importance, description: t.description && t.description.length < 160 ? t.description : undefined, summary: t.description && t.description.length >= 160 ? t.description : undefined,

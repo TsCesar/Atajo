@@ -81,6 +81,8 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
   buscaba en el Amsterdam de Nueva York.
 - **Municipios con el nombre de siempre**: «Rodas», no «Δήμος Ρόδου»; «Sintra», no «Municipio de Sintra». Un millón de direcciones de
   Grecia, Túnez, Bulgaria, Ucrania, Israel… no se podían leer. Y la ciudad y el concejo que se llaman igual ya no son dos listas.
+- **La fama, en su sitio**: buscando Wall Street salía un edificio de apartamentos, y buscando Siracusa, un club de piragüismo, porque
+  llevaban pegado el artículo de Wikipedia. Más fotos: también las de Wikimedia Commons escritas como dirección.
 - **«H&M» y «C&A»** no encontraban sus tiendas, y «Calle Toledo», en Madrid, buscaba en Toledo.
 - **Policía, bomberos, hospitales, estaciones y correos fuera de Europa occidental**: se exigía que lo dijera el nombre, pero en pocas
   lenguas. Faltaban 3.500 oficinas de correos en Polonia, 1.400 comisarías en Tailandia y 600 en Turquía, entre otras.

@@ -383,3 +383,19 @@ cada cuatro de Grecia y de Túnez) tenían una dirección que quien viaja desde 
 - La división mayor se llama «provincia» donde se llama así y «región» en los demás países; si no se puede leer, no se enseña.
 
 No se traduce ni se translitera nada: todos los nombres salen de los datos.
+
+## D64 · La fama es del sitio, no del negocio que toma su nombre
+
+Wikidata dice en cuántas Wikipedias está algo, y con eso se ordena la guía y se desempata en el buscador. Al unirlo a los lugares por
+nombre y cercanía, una ficha con el nombre más largo pasaba por buena: «Wall Street» era «63 Wall Street Apartments», «Saint-Tropez»,
+un entrenador personal, y «Siracusa», un club de piragüismo, los tres con la fama entera.
+
+- Un negocio solo recibe el artículo si se llama igual, quitando «hotel», «museo» o la ciudad. Lo demás, si se parece mucho y no lleva
+  otro número ni una palabra de oficio de más.
+- Cuando varias partes de un monumento apuntan al mismo artículo, manda la que se llama como él: la CN Tower, y no el paseo por su
+  cornisa.
+- Los que ya estaban mal pegados se sueltan al rehacer los datos (286 en España, 1.806 en el Reino Unido): el negocio se queda con lo
+  suyo y el artículo pasa a tener ficha propia si habla de algo que se visita y nadie más la tenía.
+
+En lo que ya venía de OpenStreetMap con su código de Wikidata no se toca nada: lo puso una persona.
+

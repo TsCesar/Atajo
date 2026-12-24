@@ -476,8 +476,59 @@ export function confirmOfficial(places: W[], official: W[], now: number): { conf
 
 export interface WdRow { q: string; l: number; x: number; y: number; n: string; alt?: string[]; d?: string; w?: string; a?: string; k: string; c: string; h?: string[]; img?: string; /** país, en el paquete del mundo */ t?: string; iata?: string }
 export const impOf = (links: number) => Math.min(1, Math.log10(1 + links) / 2.1);
-/** Wikidata: completa lo que ya hay (importancia, foto, descripción, protección) y añade lo que falta. */
 const NAMELESS = new Set('historic historical old town centre center city district downtown altstadt centro historico casco antiguo viejo ciudad zona ensanche'.split(' '));
+/** Clases de negocio: pueden llamarse como un monumento, o como la calle en la que están, sin serlo. */
+const BUSINESS = /^(?:shop|office|craft|healthcare):|^tourism:(?:hotel|hostel|guest_house|apartment|motel|chalet|camp_site|caravan_site|information)|^amenity:(?:restaurant|bar|cafe|pub|fast_food|bank|atm|pharmacy|parking|fuel|school|kindergarten|clinic|dentist|doctors|veterinary|car_)|(?:^|_)(?:stores?|shops?|restaurant|bar|pub|cafe|coffee|hotel|hostel|motel|inn|lodging|gym|fitness|club|league|school|preschool|agency|agent|services?|contractor|company|apartments?|condominium|rental|nursery|dealer|salon|beer_garden|playground|office|clinic|dentist|parking|supplier|manufacturer|operator|venue)(?:$|_)/;
+/** Y las palabras que lo delatan en el nombre: «63 Wall Street Apartments», «Welldone Sierpes Boutique». */
+const TRADE = /^(?:apartments?|apartamentos?|suites?|hotel|hostal|hostel|pension|residences?|boutique|shop|store|tienda|restaurante?|bar|cafe|cafeteria|pub|gym|fitness|club|tours?|parking|rent|rentals?|realty|inmobiliaria|clinic|clinica|dental|school|nursery|playground|gift|tickets?|souvenirs?|lounge|spa|salon|studios?|coworking|offices?|taxi)$/;
+const numbers = (k: string[]) => k.filter((w) => /\d/.test(w)).sort().join();
+/**
+ * ¿Un artículo con estos nombres habla de este sitio? Un negocio, solo si se llama igual, quitando «museo», «iglesia» o la ciudad. Lo
+ * demás, si se parece mucho y no lleva otro número ni es la tienda o los apartamentos de al lado.
+ */
+export function ownArticle(p: W, names: string[]): boolean {
+  const x = fold(p.name), k = tk(p).key, town = new Set(tokens(p.town ?? '').key), trade = BUSINESS.test(p.cat), filler = (l: string[]) => l.every((w) => SIGHT_ADDS.has(w) || town.has(w) || (trade && GENERIC.has(w) && w !== 'estacion' && w !== 'parking'));
+  if (!k.length) return names.some((n) => fold(n) === x);
+  return names.some((n) => {
+    if (fold(n) === x) return true;
+    const t = tokens(n).key;
+    if (!t.length || numbers(t) !== numbers(k)) return false;
+    const more = k.filter((w) => !t.includes(w)), less = t.filter((w) => !k.includes(w));
+    if (more.length < k.length && filler(more) && filler(less)) return true;
+    return !trade && !more.some((w) => TRADE.test(w)) && sameName(p, { name: n } as W) >= 0.85;
+  });
+}
+const namesOf = (r: { n: string; alt?: string[]; a?: string }) => [r.n, ...(r.alt ?? []), (r.a ?? '').replace(/^\w+:/, '').replace(/\s*\(.*\)$/, '')].filter(Boolean);
+/**
+ * Los artículos que una versión anterior pegó a un negocio vecino: «Wall Street» era «63 Wall Street Apartments», y salía entre lo más
+ * destacado de Nueva York. El negocio se queda con lo suyo, y lo de Wikidata pasa a tener ficha propia si es algo que se visita.
+ */
+export function freeArticles(places: W[]): { sueltos: number; propios: number } {
+  const own: W[] = [], have = new Set(places.map((p) => p.id)), uses = new Map<string, number>();
+  for (const p of places) if (p.wd) uses.set(p.wd, (uses.get(p.wd) ?? 0) + 1);
+  let n = 0;
+  for (const p of places) {
+    const t = p.tags;
+    if (!p.wd || p.src & SRC.osm || p.id[0] === 'q' || !t?.visita) continue;
+    const title = (t.wikipedia ?? '').replace(/^\w+:/, '').replace(/\s*\(.*\)$/, ''), alt = (p.alt ?? '').split('|').filter(Boolean), names = [title, ...alt].filter(Boolean);
+    // «Battle of Naseby» y «Batalla de Naseby» son lo mismo: solo se duda de un negocio, o de quien lleva un número o un oficio de más
+    const k = tk(p).key, told = names.map((n) => tokens(n).key), odd = BUSINESS.test(p.cat) || k.some((w) => TRADE.test(w) && !told.some((t) => t.includes(w))) || told.every((t) => numbers(t) !== numbers(k));
+    if (!names.length || !odd || ownArticle(p, names)) continue;
+    const name = title || alt[alt.length - 1], id = p.wd.toLowerCase(), links = Math.round(10 ** ((p.imp ?? 0) * 2.1) - 1);
+    if (uses.get(p.wd) === 1 && !have.has(id) && !(t.visita === 'otro' && (PLAIN.test(`${name} ${t.description ?? ''}`) || !(t.heritage || t.image)))) {
+      const tags: Record<string, string> = {};
+      for (const x of ['image', 'wikipedia', 'description', 'heritage', 'visita']) if (t[x]) tags[x] = t[x];
+      have.add(id); own.push({ id, name: name[0].toUpperCase() + name.slice(1), at: p.at, cat: 'historic:heritage', q: 60 + Math.min(30, links), state: 'confirmado', date: 0, src: SRC.wikidata, imp: p.imp, wd: p.wd, tags, groups: new Set(['wikidata']), ...(p.town ? { town: p.town } : {}), ...(alt.length ? { alt: alt.filter((a) => a !== name).join('|') || undefined } : {}) });
+    }
+    const { image, wikipedia, description, heritage, visita, ...rest } = t;
+    p.tags = Object.keys(rest).length ? rest : undefined; p.wd = undefined; p.imp = undefined; p.src &= ~SRC.wikidata;
+    p.alt = alt.filter((a) => a !== title && !tokens(a).key.every((w) => k.includes(w))).join('|') || undefined;
+    n++;
+  }
+  for (const p of own) places.push(p);
+  return { sueltos: n, propios: own.length };
+}
+/** Wikidata: completa lo que ya hay (importancia, foto, descripción, protección) y añade lo que falta. */
 export function addWikidata(places: W[], rows: WdRow[]): { completados: number; nuevos: number } {
   const byId = new Map<string, W[]>(), g = new Grid<W>();
   for (const p of places) {
@@ -508,12 +559,19 @@ export function addWikidata(places: W[], rows: WdRow[]): { completados: number; 
   for (const r of rows) {
     const mine = byId.get(r.q);
     if (mine) {
-      // Varias partes del mismo monumento llevan su Wikidata: se queda con la que se llama igual
-      const best = mine.length === 1 ? mine[0] : mine.sort((a, b) => sameName(b, { name: r.n } as W) - sameName(a, { name: r.n } as W))[0];
+      // Varias partes del mismo monumento llevan su Wikidata: se queda con la que se llama igual. La «CN Tower» es la CN Tower, y no el
+      // paseo por su cornisa; a lo demás no le toca ni su fama ni sus otros nombres
+      const own = new Set(namesOf(r).map(fold)), rate = (p: W) => (own.has(fold(p.name)) ? 2 : 0) + sameName(p, { name: r.n } as W) + (p.imp ?? 0) / 10;
+      const best = mine.length === 1 ? mine[0] : [...mine].sort((a, b) => rate(b) - rate(a))[0];
+      for (const p of mine) if (p !== best && own.has(fold(best.name)) && !own.has(fold(p.name)) && (p.imp ?? 0) > 0.12) {
+        p.imp = 0.12;
+        p.alt = p.alt?.split('|').filter((x) => !own.has(fold(x))).join('|') || undefined;
+        if (p.tags?.image === r.img) delete p.tags!.image;
+      }
       put(best, r); done++; continue;
     }
     let hit: W | null = null, bd = 1e9;
-    for (const [p, d] of g.near([r.x, r.y], 250)) if (d < bd && !p.wd && Math.max(sameName(p, { name: r.n } as W), ...(r.alt ?? []).map((x) => sameName(p, { name: x } as W))) >= 0.85) { hit = p; bd = d; }
+    for (const [p, d] of g.near([r.x, r.y], 250)) if (d < bd && !p.wd && ownArticle(p, namesOf(r))) { hit = p; bd = d; }
     if (hit) { put(hit, r); done++; continue; }
     // Edificios y estructuras sin más clase: ni carreteras, ni estadios, ni presas, ni oficinas
     if (r.k === 'otro' && (PLAIN.test(`${r.n} ${r.d ?? ''}`) || !(r.h || r.img))) continue;

@@ -21,7 +21,7 @@ import { core, plainName } from '../atlas/municipios.ts';
 
 const MIN = 15000, BASE = 'https://github.com/TsCesar/Atajo/releases/download/lugares/', FILE = new URL('../../web/public/ciudades.json', import.meta.url).pathname;
 const [mode, file, ...packs] = process.argv.slice(2);
-interface Row { n: string[]; at: LngLat; cc: string; pop: number; links: number; q?: string }
+interface Row { n: string[]; at: LngLat; cc: string; pop: number; links: number; q?: string; /** punto puesto a mano en el mapa, no el centro de un contorno */ node?: boolean }
 const raw = JSON.parse(fs.readFileSync(FILE, 'utf8')), codes = String(raw.c).split(' ');
 let rows: Row[] = codes.map((cc, i) => ({ n: raw.n[i].split('|'), at: [raw.x[i] / 1000, raw.y[i] / 1000], cc, pop: raw.p[i] * 1000, links: raw.l[i] }));
 
@@ -41,7 +41,7 @@ const around = (at: LngLat, m: number) => { const out: Row[] = []; for (let a = 
 const put = (r: Row) => { const k = key(...r.at); (grid.get(k) ?? grid.set(k, []).get(k)!).push(r); };
 rows.forEach(put);
 // «San Juan urban area», «Área metropolitana de Madrid»: no son poblaciones, sino la suma de varias
-const AREA = /^(?:Greater |Metro |Municipio (?:Roma )?(?:[IVX]+|\d+)\b|Zone \d+ of |[aá]rea (?:metropolitana|urbana) de |ciudad metropolitana de |regi[oó]n metropolitana (?:de )?|aglomeraci[oó]n (?:urbana )?de |metropolitan (?:city|area) of )|(?: (?:urban|metropolitan|micropolitan|statistical) area| urban agglomeration| area urbana| metroplex)$/i;
+const AREA = /^(?:Greater |Metro |Municipio (?:Roma )?(?:[IVX]+|\d+)\b|Zone \d+ of |[aá]rea (?:metropolitana|urbana) de |ciudad metropolitana de |regi[oó]n metropolitana (?:de )?|aglomeraci[oó]n (?:urbana )?de |metropolitan (?:city|area) of )|(?: (?:urban|metropolitan|micropolitan|statistical) area| metropolit(?:an|ion) region| city region| urban agglomeration| area urbana| metroplex)$/i;
 console.error(`${moved} cambian de país`);
 
 // --- lo que falta ------------------------------------------------------------------------------------------------------
@@ -75,17 +75,23 @@ await Promise.all([0, 1, 2, 3].map(async () => {
       // Ni «Power Plate Center Fürstenwalde», que es un gimnasio de Fürstenwalde
       const head = words(own.name).find((z) => z.length > 3) ?? fold(own.name);
       for (const x of n) { const k = fold(x), w = words(x); if (k.length < 2 || (names.length && w.length > 1 && w.includes(head)) || seen.has(k) || names.length > 3 || (names.length && unreadable(x) && x !== own.local) || names.some((y) => words(y).every((z) => w.includes(z)))) continue; seen.add(k); names.push(x); }
-      if (names.length) fresh.push({ n: names, at: p.at, cc: j[0], pop, links: -1, q: p.wd });
+      if (names.length) fresh.push({ n: names, at: p.at, cc: j[0], pop, links: -1, q: p.wd, node: p.id[0] === 'n' });
     }
   }
 }));
 let added: Row[] = [];
+const placed = new Map<Row, number>();
 for (const r of fresh.sort((a, b) => b.pop - a.pop || a.cc.localeCompare(b.cc))) {
-  const mine = new Set(r.n.map(fold));
-  if (around(r.at, 30000).some((o) => (r.q && o.q === r.q) || o.n.some((n) => mine.has(fold(n))))) continue;
+  const mine = new Set(r.n.map(fold)), was = around(r.at, 30000).filter((o) => (r.q && o.q === r.q) || o.n.some((n) => mine.has(fold(n)))).sort((a, b) => b.links - a.links)[0];
+  if (was) {
+    // El punto de Wikidata es a veces el centro del término: el de Ciudad de México cae a nueve kilómetros del Zócalo
+    const d = dist(was.at, r.at);
+    if (r.node && was.cc === r.cc && !placed.has(was) && was.q === undefined && d > 400 && r.pop > was.pop / 4) { placed.set(was, d); was.at = r.at; }
+    continue;
+  }
   put(r); added.push(r);
 }
-console.error(`${fresh.length} poblaciones de ${MIN} habitantes o más en los paquetes; faltaban ${added.length}`);
+console.error(`${fresh.length} poblaciones de ${MIN} habitantes o más en los paquetes; faltaban ${added.length}; ${placed.size} con el punto en su centro (${[...placed].sort((a, b) => b[0].links - a[0].links).slice(0, 25).map(([r, d]) => `${r.n[0]} ${(d / 1000).toFixed(1)} km`).join(', ')})`);
 if (mode === 'lista') { fs.writeFileSync(file, [...new Set(added.flatMap((r) => r.q ?? []))].join('\n') + '\n'); process.exit(); }
 
 const links = new Map(fs.readFileSync(file, 'utf8').split('\n').map((l) => l.split('\t')).filter((x) => /^Q\d+$/.test(x[0])).map(([q, n]) => [q, Number(n)]));
@@ -111,7 +117,7 @@ for (const r of rows) {
   const first = it || plainName(ok > 0 ? l[ok] : l[0], r.cc);
   r.n = [...new Set([first, ...l.filter((x) => x !== l[0] || it || unreadable(x))])].filter((x) => x === first || fold(x) !== fold(first));
 }
-const DECO = /^(?:Gran|Greater|Metro|Ciudad|Municipio|Comuna|Distrito|Provincia|Departamento|ciudad|municipio)\b|\b(?:Township|City|city|County|Province|Municipality|Commune|Microdistrict)$/, nameKey = (r: Row) => core(r.n[0].replace(/(?<=[a-z]{3})\/.*/i, '')), lookup = new Map<string, Row[]>();
+const DECO = /^(?:City of|Gran|Greater|Metro|Ciudad|Municipio|Comuna|Distrito|Provincia|Departamento|ciudad|municipio)\b|\b(?:Township|City|city|County|Province|Municipality|Commune|Microdistrict)$/, nameKey = (r: Row) => core(r.n[0].replace(/(?<=[a-z]{3})\/.*/i, '')), lookup = new Map<string, Row[]>();
 for (const r of rows) for (const k of new Set([nameKey(r), ...r.n.map(fold)])) (lookup.get(r.cc + k) ?? lookup.set(r.cc + k, []).get(r.cc + k)!).push(r);
 const gone = new Set<Row>(), close = (k: string, r: Row, m: number) => (lookup.get(r.cc + k) ?? []).filter((o) => o !== r && !gone.has(o) && dist(o.at, r.at) < m);
 for (const r of [...rows].sort((a, b) => a.links - b.links || a.pop - b.pop)) {
@@ -119,7 +125,7 @@ for (const r of [...rows].sort((a, b) => a.links - b.links || a.pop - b.pop)) {
   const parts = r.n[0].split('/').map((x) => fold(x)).filter((x) => x.length > 2);
   if (parts.length > 1 && parts.every((x) => close(x, r, 60000).length)) { gone.add(r); continue; }
   // «Gran Londres», «Ciudad de Cádiz» o «Springfield Township», al lado de Londres, Cádiz y Springfield
-  const twin = close(nameKey(r), r, 15000).filter((o) => nameKey(o) === nameKey(r) && (r.n.some((x) => DECO.test(x)) || o.n.some((x) => DECO.test(x)) || dist(o.at, r.at) < 3000)).sort((a, b) => b.links - a.links || b.pop - a.pop)[0];
+  const k = nameKey(r), deco = r.n.some((x) => DECO.test(x)), twin = close(k, r, r.pop > 1e6 ? 60000 : 15000).filter((o) => { const same = nameKey(o) === k, d = dist(o.at, r.at); return (d < 15000 && ((same && o.n.some((x) => DECO.test(x))) || deco || d < 3000)) || (r.pop > 1e6 && o.pop > 1e6); }).sort((a, b) => b.links - a.links || b.pop - a.pop)[0];
   if (!twin || (twin.links < r.links)) continue;
   gone.add(r);
   for (const x of r.n) if (twin.n.length < 5 && !DECO.test(x) && !twin.n.some((y) => { const w = fold(x).split(' '); return fold(y).split(' ').every((z) => w.includes(z)); })) twin.n.push(x);

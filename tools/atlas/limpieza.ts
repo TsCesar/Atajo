@@ -128,8 +128,26 @@ export function address(raw: string, ca = false, town = ''): string | undefined 
 const LOCAL: Record<string, [cat: RegExp, name: RegExp, to: string][]> = { CO: [[/^(pharmacy|drugstore)$/, /(?<!\p{L})(droguer[ií]as?|drogas)(?!\p{L})/iu, 'amenity:pharmacy']] };
 
 export interface CleanStats { textos: number; sinNombre: number; cierres: number; temporales: number }
+/**
+ * Nombre del fichero en Wikimedia Commons, que es lo que la app sabe pedir, con su autor y su licencia. En OpenStreetMap viene a veces
+ * como nombre y a veces como dirección completa; una foto de cualquier otra web no se puede usar: no se sabe con qué permiso.
+ */
+export function photoName(v?: string): string | undefined {
+  if (!v) return;
+  let f = v.trim().split(';')[0].trim();
+  if (/^https?:/i.test(f)) {
+    const m = /^https?:\/\/commons\.(?:m\.)?wikimedia\.org\/wiki\/(?:Special:(?:FilePath|Redirect\/file)\/|[^/?#]*?(?::|%3A))([^?#]+)/i.exec(f) ?? /^https?:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?\w\/\w\w\/([^/?#]+)/i.exec(f);
+    if (!m || /\/wiki\/Category(?::|%3A)/i.test(f)) return;
+    f = m[1];
+    try { f = decodeURIComponent(f); } catch { return; }
+  }
+  f = f.replace(/^(?:File|Archivo|Image|Imagen|Datei|Fichier|Ficheiro|Fitxer|Bestand|Plik):/i, '').replace(/_/g, ' ').trim();
+  return /^[^/\\<>|{}[\]]{2,240}\.(?:jpe?g|png|webp|tiff?)$/i.test(f) ? f : undefined;
+}
+
 /** Limpia un lugar. Devuelve false si no queda nada que enseñar. `now`: AAAAMM. */
 export function tidy(p: AtlasPlace, st: CleanStats, now: number, cc = ''): boolean {
+  if (p.tags && (p.tags.image || p.tags.wikimedia_commons)) { const f = photoName(p.tags.image) ?? photoName(/^File:/i.test(p.tags.wikimedia_commons ?? '') ? p.tags.wikimedia_commons : ''); if (f) p.tags.image = f; else delete p.tags.image; }
   let touched = false;
   const fix = (v: string) => { const t = clean(v); if (t !== v) touched = true; return t; };
   // «Galería_Nacional_de_Escocia»: el título de un artículo copiado tal cual

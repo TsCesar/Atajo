@@ -57,6 +57,7 @@ en el remoto.
 | Las islas pequeñas y Melilla no estaban en los contornos | En Capri, Sérifos o Cayo Hueso se buscaba en los lugares de España; en Melilla, en los de Marruecos | Islas y territorios separados, a partir de los límites municipales (D60) |
 | El nomenclátor sin red no tenía los municipios de media Europa ni de América | 7.799 poblaciones de más de 15.000 habitantes sin reconocer; las neerlandesas, todas | Se completa con los paquetes publicados (D62) |
 | El municipio llevaba su nombre de registro, a veces en otro alfabeto | «Δήμος Ρόδου», «Municipio de Sintra» o un número en Catar; 1.082.000 sitios ilegibles | Nombre de la población principal, de los propios datos (D63) |
+| Un negocio cargaba con el artículo del sitio que le da nombre | «Wall Street» era «63 Wall Street Apartments»; «Siracusa», un club de piragüismo | El artículo exige el mismo nombre; los mal pegados se sueltan (D64) |
 | La ciudad y su concejo, dos municipios con el mismo nombre | «Farmacias en Guarda» daba las de uno de los dos | Se juntan al generar los datos |
 | «H&M» y «C&A» se partían en letras sueltas | No se encontraban, o salían calles | Una letra, «&» y otra letra son un nombre, con pruebas |
 | Las palabras que confirman una comisaría, un hospital o una estación estaban en pocas lenguas | En Polonia salían 68 oficinas de correos de 3.608; en Tailandia, 121 comisarías de 1.563; en Suecia, 2 de 49 | Revisadas con los nombres de cada país, en cuarenta lenguas y con pruebas (D61) |

@@ -11,7 +11,7 @@ import path from 'node:path';
 import { LAYERS, SRC, type AtlasPlace, type MuniRow } from '../../web/src/atlas/format.ts';
 import { AtlasFile, type ByteSource } from '../../web/src/atlas/reader.ts';
 import { RULES_V } from '../../web/src/search/categories.ts';
-import { addWikidata, reweigh, townNames, uniteSights, uniteTwins, type WdRow, type Work } from './fusion.ts';
+import { addWikidata, freeArticles, reweigh, townNames, uniteSights, uniteTwins, type WdRow, type Work } from './fusion.ts';
 import { counts } from './informe.ts';
 import { tidy } from './limpieza.ts';
 import { assigner, cityOfFamous, joinTwins, locator, nameByTown, readMunis } from './municipios.ts';
@@ -31,6 +31,7 @@ if ((old.reglas ?? 1) < 2) for (const p of all) reweigh(p, ym);
 // Textos mal codificados, nombres vacíos y los que dicen ellos mismos que el sitio ha cerrado
 const limpio = { textos: 0, sinNombre: 0, cierres: 0, temporales: 0 };
 { let k = 0; for (const p of all) if (tidy(p, limpio, ym, cc)) all[k++] = p; log(`Limpieza: ${JSON.stringify(limpio)}; fuera ${all.length - k}`); all.length = k; }
+log(`Artículos de Wikidata pegados a un negocio de al lado: ${JSON.stringify(freeArticles(all as Work[]))}`);
 // Lo más conocido del mundo (wd_mundo.ts), para los países cuya consulta de Wikidata no llegó o se quedó a medias
 const fama = arg('wd') && fs.existsSync(arg('wd')) ? addWikidata(all as Work[], fs.readFileSync(arg('wd'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as WdRow)) : null;
 if (fama) log(`De los más conocidos del mundo: ${JSON.stringify(fama)}`);

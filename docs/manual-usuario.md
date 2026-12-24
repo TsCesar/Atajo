@@ -13,7 +13,7 @@ Toca **¿Adónde vamos?** y escribe como hablas, o dilo con el micrófono:
 Si escribes una población, Atajo busca allí. Lo que está en otra ciudad o solo se parece sale aparte, en **Otros resultados
 parecidos**, y dice a qué distancia está.
 
-**Dónde buscar.** En una lista puedes elegir **Cerca de mí**, **Todo el municipio**, **Provincia**, **Zona visible**, **En mi
+**Dónde buscar.** En una lista puedes elegir **Cerca de mí**, **Todo el municipio**, **Provincia** (o **Región**), **Zona visible**, **En mi
 ruta**, **Alrededor del destino**, **Otro municipio** u **Otro país**. Con el mapa movido, **Buscar aquí** repite la búsqueda en
 lo que ves. Los filtros dejan solo lo abierto ahora, lo accesible, lo más barato o lo que tiene tu conector.
 
