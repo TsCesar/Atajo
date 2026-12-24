@@ -1,93 +1,121 @@
-# Manual de uso de Atajo 2.0 (RC2)
+# Manual de uso de Atajo 2.0 (RC3)
 
-## Lo básico
+## Buscar
 
-- **Buscar**: toca «¿A dónde vamos?» y escribe lo que quieras, como lo dirías: una dirección, un negocio («Karting GP de León»), una cadena («Mercadona»), una categoría («farmacias en Astorga», «gasolineras de Benavente»), una búsqueda con intención («restaurante italiano barato abierto», «qué visitar en familia») o unas coordenadas. Los resultados aparecen en cuanto llega el primero y se completan mientras responden las demás fuentes (OpenStreetMap, el callejero oficial CartoCiudad, el índice abierto de lugares y las regiones descargadas). Lo que solo coincide en parte va aparte, en «Coinciden solo en parte». Los lugares del índice abierto dicen de dónde salen y su fiabilidad.
-- **Si no aparece**: Atajo amplía la búsqueda sola tras un momento (otras escrituras, más distancia, más fuentes). Si sigue sin aparecer, puedes marcarlo en el mapa o avisar en OpenStreetMap para que salga a todo el mundo.
-- **Ir**: en la ficha de un sitio, «Cómo llegar». Elige coche, moto, bici o a pie, compara las rutas y toca **Iniciar**. **Simular** recorre la ruta sin moverte.
-- **Casa y trabajo**: en la pantalla principal. La primera vez te pide la dirección.
-- **Lugares cerca**: gasolineras, parking, restaurantes, farmacias… en la fila de categorías. **Más** abre todas, por grupos, con **Qué ver cerca** destacado arriba.
-- **Dónde buscar**: encima de los resultados eliges el ámbito: **Cerca de mí** (amplía la distancia hasta encontrar suficientes), **Todo el municipio** (todas, sin límite de cantidad, ordenadas por cercanía), **Zona visible**, **En mi ruta**, **Alrededor del destino** u **Otro municipio**. La lista dice cuántos sitios hay y en qué zona; **Mostrar más** enseña el resto.
+Toca **¿Adónde vamos?** y escribe como hablas, o dilo con el micrófono:
 
-## Navegando
+- Un sitio: «Karting GP de León», «mezquita de Córdoba», «sagrada famila» (las erratas no importan).
+- Una dirección, un código postal o unas coordenadas.
+- Un tipo de sitio: «farmacias en Astorga», «restaurante italiano abierto», «gasolinera barata».
+- Un sitio de otro país: «Brandenburger Tor», «Tower Bridge».
 
-- Arriba, la próxima maniobra con su distancia y, si hay, los carriles. Abajo, la hora de llegada, el tiempo y la distancia que faltan. Un pequeño destello junto a la hora indica que está **corregida con lo aprendido de tus viajes**.
-- **Avisos**: radares, tramos, incidencias de la DGT y del SCT y avisos de otros conductores (si usas un servidor de avisos).
-- **Sin GPS** (túneles): la posición se estima y se indica con un margen, por ejemplo «Posición estimada ±60 m».
-- **Sin conexión**: Atajo lo dice y sigue con la ruta, la voz y el mapa guardado. Si tienes la **región descargada**, también recalcula si te sales y puedes buscar y calcular rutas nuevas (la ruta se marca «sin tráfico»). Al volver la conexión, pone al día la ruta y el tráfico.
-- **Sin GPS mucho rato**: Atajo avisa una vez de que calcula la posición y las indicaciones dejan de dar distancias exactas («Pronto, gira…»): fíjate en las señales.
+Si escribes una población, Atajo busca allí. Lo que está en otra ciudad o solo se parece sale aparte, en **Coinciden solo en
+parte**, y dice a qué distancia está.
 
-## Paradas inteligentes
+**Dónde buscar.** En una lista puedes elegir **Cerca de mí**, **Todo el municipio**, **Provincia**, **Zona visible**, **En mi
+ruta**, **Alrededor del destino**, **Otro municipio** u **Otro país**. Con el mapa movido, **Buscar aquí** repite la búsqueda en
+lo que ves. Los filtros dejan solo lo abierto ahora, lo accesible, lo más barato o lo que tiene tu conector.
 
-En viajes largos, Atajo puede proponerte una parada cuando tiene sentido: descansar tras unas dos horas al volante, comer a la hora de comer o un sitio que ver casi de camino. La tarjeta dice qué hay (área de servicio, restaurante, gasolinera, aseos…), el desvío y la distancia:
+**Si no aparece**, puedes ponerlo tú con **Añadir este sitio** o elegir el punto en el mapa.
 
-- **Añadir parada**: se añade en su sitio, sin perder el destino ni las demás paradas. Mientras se calcula, sigues con la ruta de antes.
-- **Descartar**: no vuelve a proponer ese tipo de sitio durante un rato y lo tiene en cuenta en el futuro.
-- **Ver detalles**: desvío, motivo, precio, horario y lo que se sabe del sitio, con letra grande. Desde ahí también puedes añadirla o descartarla.
-- **Responder de palabra**: toca el micrófono y di «añadir» o «descartar».
-- **Gasolineras más baratas**: en España, Atajo compara los precios del Ministerio del tramo y te dice cuánto ahorrarías (con los litros que sueles repostar, en Ajustes, y descontando el desvío).
-- Para no recibir propuestas en un viaje: toca la barra de abajo y desactiva «Proponer paradas en este viaje».
+## La ficha de un sitio
 
-Se configura en **Ajustes → Recomendaciones inteligentes** (nunca, solo si hace falta, como mucho cada 15 minutos, cada 30, cada hora o cada cuántos minutos elijas; desvío máximo; si se dicen en voz alta, y qué tipos de sitio). La tarjeta explica el motivo de cada propuesta («Llevas 2 h al volante»). Aunque elijas un intervalo, solo propone algo si hay una necesidad real. Nunca propone nada en mitad de una maniobra.
+Dirección, teléfono, web, horario de hoy y de la semana, y si está abierto. Debajo, cómo de segura es la información:
 
-## Qué ver cerca (Atajo Explore)
+| Dice | Significa |
+| --- | --- |
+| Información contrastada | Lo confirman varias fuentes o un registro oficial |
+| Información sin contrastar | Lo dice una sola fuente |
+| Información antigua | Hace años que nadie la revisa |
+| Puede haber cerrado | Las fuentes no se ponen de acuerdo |
+| Cerrado definitivamente | Consta su cierre |
 
-En la pantalla principal, **Qué ver cerca**: monumentos, museos, miradores y naturaleza de la zona, con texto de Wikipedia y datos de OpenStreetMap. En cada ficha:
+Si no se sabe el horario, lo dice: nunca pone «abierto» por suponer. Al abrir la ficha, Atajo comprueba por detrás si algo ha
+cambiado y, si es así, te enseña qué.
 
-- **Cómo llegar**, **Añadir parada** (si estás navegando) y **Guardar**.
-- **Escuchar**: la guía por voz lee la descripción. Pausa, Seguir, Repetir y Parar. Si estás navegando, las indicaciones tienen prioridad.
-- Cada sitio dice **por qué** se recomienda con datos de las fuentes (protección patrimonial, artículo de Wikipedia, entrada, horario, accesibilidad).
-- **Secciones**: imprescindibles, planes gratuitos (solo si se sabe que la entrada es libre), en familia y joyas ocultas; y por interés: cultura, monumentos, naturaleza o gastronomía.
-- **Elegir sitios** con el botón +: luego, en «Crear un itinerario › Mis sitios», súbelos, bájalos, quítalos u «Ordenar por cercanía».
-- **Crear un itinerario automático**: tiempo cada día, días (hasta 3, volviendo al punto de partida), distancia, hora de salida (descarta lo que estaría cerrado), ritmo (tranquilo, normal o intenso), pausa para comer, presupuesto en entradas e intereses. Los tiempos son estimaciones; si no se sabe el horario de un sitio, el itinerario lo dice para que lo compruebes.
-- **Guardar para usar sin conexión**: guarda los textos de los sitios de la zona (sin fotos).
+**Sugerir un cambio**: ha cerrado, se ha trasladado, el horario o la dirección están mal, no está en ese punto, la entrada está en
+otro sitio o está repetido. Lo verás corregido al momento en tu teléfono y puedes deshacerlo. A los demás no les cambia nada
+hasta que alguien lo revise.
 
-## Mapas y rutas sin conexión
+## Ir
 
-En la pantalla principal, **Mapas sin conexión**:
+**Cómo llegar**, elige el modo, compara las rutas y toca **Iniciar**. **Simular** recorre la ruta sin moverte. En el plan puedes
+añadir hasta ocho paradas, subirlas y bajarlas, u **Ordenar paradas** para recorrer menos.
 
-- **Buscar** una comunidad, provincia o municipio de España, o elegir **España entera**, **donde estás**, **el corredor de tu ruta** o **lo que se ve en el mapa**.
-- **Una comunidad o toda España en una sola descarga**: mapa, rutas y búsqueda de todas sus provincias, más la red principal de carreteras para calcular rutas entre regiones. Una sola barra de progreso, una sola pausa y una sola cancelación. Antes de empezar, Atajo comprueba que cabe en el teléfono.
-- Si para esa zona solo hay mapa, puedes guardar el **mapa por partes**. Las regiones de prueba se marcan como tales: no sirven para navegar.
-- Las descargas se pueden **pausar, reanudar y cancelar**, siguen con la pantalla apagada y, si lo eliges, **solo con wifi**. Antes de instalarla, Atajo comprueba que la región llegó entera.
-- Arriba se ve el espacio que ocupan los mapas y el libre del teléfono. Cada región dice de qué fecha son sus datos y si hay una más nueva.
+En marcha:
 
-## Gráficos del mapa
+- Arriba, la próxima maniobra; abajo, la hora de llegada.
+- **Sin GPS** (túneles, garajes): la posición se calcula y se enseña con su margen. No te fíes de las distancias exactas hasta salir.
+- **Sin internet**: la ruta, la voz y el mapa guardado siguen. Con el mapa de la zona descargado, también busca y recalcula.
+- **Por voz**: con el micrófono del menú del viaje o con el botón de voz del manos libres. «Busca una gasolinera», «para a comer»,
+  «cuánto falta», «llévame a casa», «repite», «silencio». Para terminar la ruta pregunta antes.
 
-**Ajustes → Gráficos del mapa**:
+## Qué ver cerca
 
-- **Automático** (recomendado): ahorra cuando el teléfono está en modo ahorro, caliente o con poca batería, y baja la calidad si mide tirones.
-- **Automático** en tablets grandes con poca memoria empieza en **Máxima fluidez**.
-- **Máxima fluidez**, **Equilibrado**, **Alta calidad** y **Ahorro de batería**: cada opción explica qué hace. En ninguno se recortan la posición, la ruta, las carreteras, sus nombres ni las indicaciones.
+El botón grande de la pantalla de inicio. Puedes mirar **Alrededor**, en **Todo el municipio**, en la **Provincia**, **En mi
+ruta**, **En el destino** o en **Otro lugar** de cualquier país. Está ordenado en secciones: imprescindibles, monumentos, museos,
+planes gratuitos (solo si se sabe que lo son), naturaleza, en familia, gastronomía, joyas ocultas y Patrimonio Mundial.
 
-## Privacidad y datos
+En cada ficha: fotos con su autor y licencia, historia, horario, precio si se conoce, cuánto suele durar la visita, aparcamiento
+y transporte cerca, y la guía por voz (**Escuchar**). Marca los sitios como **pendientes** o **visitados** y agrúpalos en
+**colecciones** en **Mis sitios**.
 
-**Ajustes → Privacidad y datos**: activar o desactivar lo que aprende Atajo, borrar el historial, los favoritos o lo aprendido, exportar tus datos a un archivo, importar favoritos y restablecer la app. **Datos y servicios** muestra cuántas consultas ha hecho Atajo a cada servicio.
+**Llevar sin conexión** guarda la guía de un lugar, con fotos si quieres.
 
-## Búsqueda y fichas
+## Preparar un viaje
 
-- **Filtros** en la lista de resultados: abierto ahora, accesible en silla de ruedas, distancia, precio, y en ruta el desvío y la hora de llegada; en cargadores, el conector de tu coche (Ajustes › conector) y la potencia; en gasolineras y áreas, los servicios. Lo que no se sabe no cuenta como cumplido.
-- Las fichas enseñan lo que dice OpenStreetMap: conectores y potencia de los cargadores, plazas y precio de los aparcamientos, formas de pago, accesibilidad. Si un cargador está libre o no, no se sabe y se dice.
+En **Preparar un viaje** elige una o varias ciudades (también de países distintos), los días, cuánta gente vais, el presupuesto,
+el ritmo, cómo os movéis y qué os interesa. Atajo propone cada día con:
 
-## Rutas
+- Tiempos de verdad entre visitas, calculados por la calle.
+- Los horarios de apertura del día de la visita. Avisa de los festivos.
+- Comida y cena a su hora, descansos, aparcamiento y alojamiento.
+- El **gasto que se va acumulando**. Si el precio de una entrada no se conoce, lo dice y no lo da por gratis.
 
-- En el plan, **sube** una parada con la flecha o toca **Ordenar paradas** para recorrer menos (el destino sigue siendo el último).
-- **Guardar la ruta como GPX** (al final del plan) y **Abrir una ruta GPX** (pantalla principal) para pasar rutas a otras apps o traerlas.
-- La tarjeta de la ruta avisa de **peajes** (en km) y de **calles de acceso restringido**.
+Puedes cambiar un sitio por otro, quitarlo, moverlo de día, compartir el viaje como texto, llevarlo a otra app (GPX) o guardarlo
+para usarlo sin conexión.
 
-## Llegada según tus viajes
+## Mapas sin conexión
 
-**Ajustes › Privacidad y datos › Cómo aciertan las llegadas**: cuánto tardas frente a lo previsto por tipo de vía y franja horaria, viaje a viaje, y el error medio de tu previsión frente a la del servidor. Se borra viaje a viaje o todo.
+**Ajustes › Mapas offline.** Busca un país, una región o un municipio, o elige **el corredor de tu ruta**, **lo
+que se ve en el mapa** o **varios países**. Es una sola descarga: puedes pausarla, sigue con la pantalla apagada y, si quieres,
+solo con wifi. **Incluir lugares** añade los negocios y la guía del país, que luego se actualizan sin volver a bajar el mapa.
 
-## Diagnóstico de ubicación y tu plan
+Con dos países descargados puedes calcular rutas que los crucen, con paradas en cada uno. Un país que todavía no está publicado
+lo dice y no se puede descargar.
 
-- **Ajustes › Diagnóstico de ubicación**: qué da la posición (satélites o wifi), precisión, satélites, permisos y ahorro de batería, con consejos. «Sin conexión» es internet; los satélites funcionan sin datos.
-- **Ajustes › Tu plan**: durante el lanzamiento todo está incluido, sin anuncios ni cobros.
+## Camión, furgoneta y autocaravana
 
-## Pedir por voz
+En **Ajustes › Vehículos** añade tu vehículo: tipo, altura, anchura, longitud, peso, ejes y, si llevas mercancías peligrosas, su
+código de túnel. Puedes guardar varios.
 
-Navegando, toca la barra de abajo y **Pedir por voz**: «busca una gasolinera», «llévame a la Plaza Mayor», «para en una farmacia», «qué ver cerca», «repite», «cancela la ruta». Las búsquedas abren la lista de resultados en tu ruta: nada se añade a la ruta hasta que eliges un sitio. Para terminar la ruta, Atajo pregunta «¿Terminar la ruta?» y solo la termina si contestas «sí». Usa el reconocimiento de voz del teléfono y solo escucha después de tocar el botón.
+Al planificar con él, Atajo busca una ruta que cumpla las restricciones que conoce y te dice **cuántas ha comprobado**. Si no hay
+ruta válida lo dice y explica qué la impide: nunca te manda por una ruta de coche. **Tiempos de conducción y costes** reparte
+pausas y descansos, propone dónde parar y calcula el gasto.
 
-## Abrir Atajo desde otras apps
+> Los datos no son completos. **Manda siempre la señalización de la carretera.** Atajo no sustituye al tacógrafo ni a las
+> obligaciones del transportista.
 
-Los enlaces `atajo://navigate?lat=…&lng=…` y similares abren Atajo directamente ([`api-navegacion.md`](api-navegacion.md)). Con `avoid=tolls,motorways,ferries,unpaved` se piden rutas sin peajes, autopistas, ferris o caminos sin asfaltar. Si el destino de un enlace solo coincide en parte, Atajo abre la búsqueda en lugar de navegar a un sitio equivocado. Si ya estás navegando, Atajo pregunta antes de cambiar nada.
+## Paradas y hora de llegada
+
+- **Smart Stops** propone descansar, comer, repostar o cargar cuando hace falta, nunca a punto de girar. En su apartado de Ajustes
+  eliges cada cuánto, el desvío máximo, el tiempo, el presupuesto y la comida que te gusta. Al aceptar, la parada entra en la
+  ruta. Con **Contestar sin tocar la pantalla** respondes de palabra.
+- **Smart ETA** aprende cuánto tardas de verdad por tipo de vía y hora, solo si lo activas y solo en tu teléfono.
+
+## Ajustes
+
+Cada cosa en su apartado: Navegación, Vehículos, Voz y sonido, Tráfico, Smart Stops, Smart ETA, Explore, Trip Planner, Mapas
+offline, Pantalla y rendimiento, Privacidad, Cuenta y plan, y Acerca de Atajo.
+
+- **¿El mapa va a tirones?** Pantalla y rendimiento › Máxima fluidez. En Automático, Atajo ya lo baja solo si lo nota.
+- **¿Se corta con la pantalla apagada?** Navegación avisa si el ahorro de batería del teléfono puede parar la ruta y te lleva a
+  cambiarlo.
+- **Privacidad**: cuánto se guarda de cada cosa, borrarlo por separado y copia de seguridad en un fichero. No hay cuentas ni
+  publicidad.
+- **Cuenta y plan**: todo está incluido y no hay nada que comprar.
+
+## Desde otras aplicaciones
+
+«Abrir con Atajo» funciona con ubicaciones y enlaces de mapas. Otras apps pueden pedir una ruta con paradas y vehículo
+([`api-navegacion.md`](api-navegacion.md)).

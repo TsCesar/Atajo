@@ -3,8 +3,9 @@ import { dist, simplify, type BBox, type LngLat, type Line } from '../util/geo.t
 import { health, HttpError, isAbort, request } from './http.ts';
 import { describe } from './kinds.ts';
 
-// Instancias públicas de la wiki de OpenStreetMap. Solo respaldo: las búsquedas salen de los paquetes de lugares
-const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+// Dos instancias públicas, las dos en la Unión Europea (reciben la zona que se mira). Solo respaldo: las búsquedas salen de los
+// paquetes de lugares
+const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 /** Si el primero no contesta en este tiempo se pregunta también al segundo, y vale la primera respuesta buena. */
 const HEDGE = 3500;
 

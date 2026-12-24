@@ -233,7 +233,7 @@ export function openPoint(at: LngLat) {
 // --- búsqueda por categoría --------------------------------------------------------------------------------
 // Está en nearby.ts; se reexporta porque la usan todas las pantallas
 
-export { aheadOf, clearResults, countriesWithPlaces, destination, facetsOf, openCategory, paintResults, refilter, resort, results, retry, showMore, type Pre, type Results, type Scope } from './nearby.ts';
+export { aheadOf, clearResults, countriesWithPlaces, destination, facetsOf, openCategory, paintResults, refilter, resort, results, retry, showMore, showWeak, type Pre, type Results, type Scope } from './nearby.ts';
 
 /**
  * «Qué ver cerca»: el mismo módulo (Explore) desde el menú pequeño, el completo, el buscador y la lista

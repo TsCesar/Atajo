@@ -4,11 +4,11 @@ import { wiki, type Wiki } from '../api/extras.ts';
 import { FUELS, fmtPrice } from '../api/fuel.ts';
 import { host } from '../native/bridge.ts';
 import { fmtDist } from '../nav/phrases.ts';
-import { aheadOf, back, checkNow, countriesWithPlaces, directions, editPlan, facetsOf, me, online, openCategory, openPlace, plan, push, refilter, resort, results, retry, say, setHome, setWork, showMore, stack, type Scope } from '../state/app.ts';
+import { aheadOf, back, checkNow, countriesWithPlaces, directions, editPlan, facetsOf, me, online, openCategory, openPlace, plan, push, refilter, resort, results, retry, say, setHome, setWork, showMore, showWeak, stack, type Scope } from '../state/app.ts';
 import { fixesOf } from '../state/corrections.ts';
 import { gazetteer, type Town } from '../search/gazetteer.ts';
 import { countryName, whereOf } from '../api/world.ts';
-import { recent, stateOf } from '../util/live.ts';
+import { isWeak, recent, stateOf } from '../util/live.ts';
 import { facts, filterCount, noFilters } from '../util/facts.ts';
 import { fmtClock } from '../nav/phrases.ts';
 import { FilterButton } from './filters.tsx';
@@ -37,7 +37,7 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
     if (t.wikipedia) wiki(t).then((w) => (info.value = w)).catch(() => {});
   }, [t.wikipedia]);
   const phone = t.phone ?? t['contact:phone'], web = t.website ?? t['contact:website'], oh = t.opening_hours;
-  const open = oh ? openState(oh, new Date(), whereOf(p.at)) : null, live = p.live ? stateOf(p.live) : null;
+  const open = oh ? openState(oh, new Date(), whereOf(p.at)) : null, live = p.live ? stateOf(p.live, undefined, isWeak(p)) : null;
   // Un sitio cerrado o en duda no se anuncia como «Abierto»
   const shut = live && (live.tone === 'bad' || live.tone === 'doubt') ? live.text : '';
   const checking = useSignal(false), mine = fixesOf(p);
@@ -206,6 +206,9 @@ export function Results() {
       )}
       {r.list.slice(0, r.shown).map((p) => <ResultRow key={p.id} p={p} at={m} onClick={() => openPlace(p)} />)}
       {!r.loading && (r.list.length > r.shown ? <Btn class="more" label={`Mostrar más (${r.list.length - r.shown}${r.more ? ' o más' : ''})`} onClick={() => void showMore()} /> : r.more && r.all.length > 0 && <Btn class="more" n="magnifying-glass" label="Buscar más lejos" onClick={() => void showMore()} />)}
+      {!r.loading && r.weak.length > 0 && (
+        <Row class="sub" lead={<Icon n="seal-question" s={20} />} title={r.weak.length === 1 ? 'Ver uno sin confirmar' : `Ver ${r.weak.length} sin confirmar`} sub="Los da una sola fuente: puede que ya no existan" onClick={showWeak} />
+      )}
       {!r.loading && r.notes.map((n) => <p class="hint small" key={n}>{n}</p>)}
     </Sheet>
   );
@@ -213,13 +216,13 @@ export function Results() {
 
 export const ResultRow = ({ p, at, onClick }: { p: Place; at: [number, number] | null; onClick: () => void }) => {
   const price = p.fuel?.prices[settings.value.fuel], ahead = aheadOf(p);
-  const x = facetsOf(p, at ?? p.at, ahead !== undefined);
+  const x = facetsOf(p, at ?? p.at, ahead !== undefined), st = p.live ? stateOf(p.live, undefined, isWeak(p)) : null;
   const route = x.arrive !== undefined ? `Llegas a las ${fmtClock(x.arrive)}${x.detour ? `, +${Math.max(1, Math.round(x.detour / 60))} min` : ''}. ` : '';
   return (
     <Row
       lead={<i class="dot"><PlaceIcon n={p.icon} /></i>}
       title={p.name}
-      sub={<>{p.live && stateOf(p.live).tone !== 'ok' && stateOf(p.live).short ? <em class="no">{stateOf(p.live).short} </em> : x.open !== null && <em class={x.open ? 'yes' : 'no'}>{x.open ? 'Abierto' : 'Cerrado'} </em>}{p.live && recent(p.live) && <em class="yes">Nuevo </em>}{route}{p.address || p.kind}</>}
+      sub={<>{st && st.tone !== 'ok' && st.short ? <em class="no">{st.short} </em> : x.open !== null && <em class={x.open ? 'yes' : 'no'}>{x.open ? 'Abierto' : 'Cerrado'} </em>}{p.live && recent(p.live) && <em class="yes">Nuevo </em>}{route}{p.address || p.kind}</>}
       end={<>{price && <b class="price">{fmtPrice(price)}</b>}<span>{ahead !== undefined ? `en ${fmtDist(ahead)}` : at ? fmtDist(dist(at, p.at)) : ''}</span></>}
       onClick={onClick}
     />

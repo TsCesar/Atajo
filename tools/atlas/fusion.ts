@@ -240,20 +240,37 @@ export const months = (a: number, b: number) => (Math.floor(b / 100) - Math.floo
 const STABLE = /^(place|natural|historic|waterway|geological|building|landuse|aeroway|railway|man_made):|amenity:(place_of_worship|townhall|hospital|police|fire_station|school|university|library|theatre)|tourism:(museum|attraction|viewpoint|artwork)/;
 
 /**
+ * Cuánto vale lo que dice cada proveedor de Overture cuando nadie más lo confirma. Medido con el censo de locales de Madrid
+ * (calibrar.ts, 24/12/2026, bares y restaurantes, que siempre tienen rótulo): qué parte aparece en el censo con su nombre,
+ * comparada con la de lo editado hace poco en OpenStreetMap. El número que trae Overture (`conf`) ordena bien dentro de Meta y
+ * del registro mercantil, pero no es una probabilidad: con 0,6 existe uno de cada cuatro.
+ */
+function overtureWeight(src: number, conf: number): number {
+  let miss = 1;
+  if (src & SRC.meta) miss *= 1 - (conf >= 0.97 ? 0.8 : conf >= 0.83 ? 0.6 : conf >= 0.69 ? 0.42 : 0.28);
+  if (src & SRC.microsoft) miss *= 1 - (conf >= 0.97 ? 0.55 : 0.32);
+  if (src & SRC.foursquare) miss *= 1 - 0.48;
+  // Un registro mercantil da el domicilio de la empresa, que muchas veces no es un local abierto
+  if (src & SRC.brightquery) miss *= 1 - (conf >= 0.9 ? 0.72 : 0.33);
+  // Listas de tiendas que publican las propias cadenas
+  if (src & SRC.alltheplaces) miss *= 1 - 0.9 * conf;
+  if (src & SRC.otras) miss *= 1 - 0.72 * conf;
+  return Math.min(0.95, 1 - miss);
+}
+
+/**
  * Fiabilidad: probabilidad de que el sitio exista tal como se describe, juntando pruebas independientes
- * (1 − Π(1 − w)). OpenStreetMap pesa según lo reciente de su última edición; Overture, según su propia
- * confianza; un registro oficial, 0,85.
+ * (1 − Π(1 − w)). OpenStreetMap pesa según lo reciente de su última edición; Overture, según de quién viene; un
+ * registro oficial, 0,85. Los pesos salen de medir contra un censo: ver docs/informe-live-places.md.
  */
 export function score(p: W, now: number) {
   const G = p.groups!, stable = STABLE.test(p.cat);
   let miss = 1;
   if (G.has('osm')) {
-    const m = p.osmDate ? months(p.osmDate, now) : 60;
-    miss *= 1 - (stable ? 0.85 : m <= 12 ? 0.75 : m <= 36 ? 0.68 : m <= 72 ? 0.55 : 0.42);
+    const m = p.osmDate ? months(p.osmDate, now) : 99;
+    miss *= 1 - (stable ? 0.9 : m <= 36 ? 0.85 : m <= 84 ? 0.72 : 0.62);
   }
-  // Un registro mercantil (BrightQuery) da el domicilio de la empresa, que muchas veces no es un local abierto
-  const legal = !(p.src & ~(SRC.brightquery | SRC.osm | SRC.oficial | SRC.wikidata));
-  if (G.has('overture')) miss *= 1 - Math.min(0.9, (p.conf ?? 0.5) * (p.src & SRC.alltheplaces ? 0.9 : legal ? 0.45 : 0.72));
+  if (G.has('overture')) miss *= 1 - overtureWeight(p.src & ~(SRC.osm | SRC.oficial | SRC.wikidata), p.conf ?? 0.5);
   if (G.has('oficial')) miss *= 1 - 0.85;
   let q = 1 - miss;
   const active = G.has('osm') || G.has('oficial'), groups = G.size;
@@ -266,7 +283,8 @@ export function score(p: W, now: number) {
   } else if (p.closed === 'temporal') { p.state = 'temporal'; q *= 0.7; }
   else if (p.ghost && !active) { p.state = 'contradictorio'; q *= 0.6; }
   else if (G.has('oficial') || (groups >= 2 && (stable || age <= 36))) p.state = 'confirmado';
-  else if (!stable && !G.has('overture') && age > 60) { p.state = 'antiguo'; q *= 0.8; }
+  // Nadie lo ha revisado en años: en OpenStreetMap, cinco; en los demás, tres (sus fechas son las de cada ficha)
+  else if (!stable && (G.has('overture') ? !G.has('osm') && p.date > 0 && age > 36 : age > 60)) { p.state = 'antiguo'; q *= 0.9; }
   else p.state = stable && G.has('osm') ? 'confirmado' : 'unico';
   p.q = Math.max(1, Math.min(99, Math.round(q * 100)));
 }

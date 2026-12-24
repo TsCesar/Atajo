@@ -51,7 +51,7 @@ async function get(url: string, o: any = {}): Promise<any> {
   if (r.status < 200 || r.status > 299) { n[1]++; throw Object.assign(new Error(`http ${r.status}`), { kind: 'http', status: r.status }); }
   return JSON.parse(new TextDecoder().decode(r.bytes!));
 }
-const OVERPASS = ['https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass-api.de/api/interpreter'];
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 const overpass = async (q: string, signal?: AbortSignal) => {
   let last: unknown;
   for (const u of OVERPASS) try { return ((await get(u, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, timeout: 20000, signal })).elements ?? []).flatMap((e: any) => { const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon; return lat === undefined ? [] : [{ id: e.id, type: e.type, at: [lon, lat] as LngLat, tags: e.tags ?? {} }]; }); } catch (e) { last = e; }

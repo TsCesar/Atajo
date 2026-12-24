@@ -11,13 +11,16 @@
 | Iconos [Maki](https://labs.mapbox.com/maki-icons/) (`@mapbox/maki`) | 8.2.0 | CC0-1.0 | Iconos de lugares en el mapa |
 | Tipografía [Overpass](https://overpassfont.org) (`@fontsource/overpass`) | 5.3.1 | OFL-1.1 | Texto de la interfaz y de las señales |
 | [es-atlas](https://github.com/martgnz/es-atlas) | 0.6.0 | MIT | Límites de provincias (búsqueda de gasolineras, direcciones) |
+| Contornos de países ([Natural Earth](https://www.naturalearthdata.com)) | Simplificados | Dominio público | Saber en qué país está un punto, sin red |
 | [topojson-client](https://github.com/topojson/topojson-client) | 3.1.0 | ISC | Lectura de es-atlas al generar `spain.gen.ts` |
-| [pmtiles](https://github.com/protomaps/PMTiles) | 4.5.0 | BSD-3-Clause | Leer los mapas sin conexión por comunidad (RC2) |
-| [fflate](https://github.com/101arrowz/fflate) | 0.8.4 | MIT | Descompresión que usa pmtiles (RC2) |
+| [pmtiles](https://github.com/protomaps/PMTiles) | 4.5.0 | BSD-3-Clause | Leer los mapas descargados |
+| [fflate](https://github.com/101arrowz/fflate) | 0.8.4 | MIT | Descompresión que usa pmtiles |
 
 Android no usa bibliotecas: solo el framework de la plataforma (sin AndroidX ni Google Play Services). Los avisos de licencia completos van en `web/public/licencias.txt`, que la app muestra en **Ajustes → De dónde salen los datos → Licencias**.
 
-`npm audit --omit=dev`: 0 vulnerabilidades (23 de diciembre de 2026, RC2). Los avisos de pmtiles y fflate faltaban en `licencias.txt` hasta la RC2.
+`npm audit`: 0 vulnerabilidades (24 de diciembre de 2026, RC3), también en las de desarrollo. La RC3 no añade ninguna
+dependencia al APK. Hay versiones menores más nuevas de MapLibre, Playwright y TypeScript; se dejan para después de la entrega
+porque no corrigen nada que afecte a Atajo.
 
 ## Desarrollo y pruebas (no van en el APK)
 
@@ -37,18 +40,18 @@ Android no usa bibliotecas: solo el framework de la plataforma (sin AndroidX ni 
 | [pyosmium](https://osmcode.org/pyosmium/) | 4.4.0 | BSD-2-Clause | Generar regiones sin conexión (`tools/regiones/`) y los datos de prueba |
 | PyYAML | — | MIT | Comprobar la sintaxis del flujo de GitHub Actions |
 
-### Generación de datos en GitHub Actions (RC2; no van en el APK)
+### Generación de datos en GitHub Actions (no va en el APK)
 
 | Herramienta | Versión | Licencia | Para qué |
 | --- | --- | --- | --- |
-| [Planetiler](https://github.com/onthegomap/planetiler) | 0.11.2 (comprobada por SHA-256) | Apache-2.0 | Mapa vectorial de España (esquema OpenMapTiles) |
-| [go-pmtiles](https://github.com/protomaps/go-pmtiles) | la última publicada al ejecutar | BSD-3-Clause | Recortar el mapa por comunidad |
-| [osmium-tool](https://osmcode.org/osmium-tool/) | la de Ubuntu | GPL-3.0 | Unir, recortar y filtrar extractos de OpenStreetMap |
-| [Shapely](https://shapely.readthedocs.io) | la última de PyPI | BSD-3-Clause | Contornos con margen |
-| [DuckDB](https://duckdb.org) | 1.x | MIT | Leer Overture (GeoParquet en S3) para el índice abierto de lugares |
-| Java (Temurin) | 25 | GPLv2 + CE | Ejecutar Planetiler |
+| [Planetiler](https://github.com/onthegomap/planetiler) | 0.11.2 (comprobada por SHA-256) | Apache-2.0 | Mapa vectorial de cada país |
+| [osmium-tool](https://osmcode.org/osmium-tool/) y [libosmium](https://osmcode.org/libosmium/) | Las de Ubuntu | GPL-3.0 y BSL-1.0 | Filtrar extractos; grafos y redes de rutas en C++ (`tools/mundo/grafo.cpp`) |
+| [go-pmtiles](https://github.com/protomaps/go-pmtiles) | La última publicada | BSD-3-Clause | Recortar el mapa por zonas |
+| [Shapely](https://shapely.readthedocs.io) | De PyPI | BSD-3-Clause | Contornos con margen |
+| [DuckDB](https://duckdb.org) | 1.x | MIT | Leer Overture (GeoParquet) |
+| zstd | La de Ubuntu | BSD-3-Clause | Guardar lo leído de cada fuente |
+| Node.js | 22 | MIT | Fusión de lugares, con el mismo código de la app |
 
-Los datos que generan tienen su propia licencia: OpenStreetMap (ODbL 1.0), OpenMapTiles (CC BY 4.0) y
-Overture (CDLA Permissive 2.0; Foursquare Apache 2.0).
+Los datos tienen su propia licencia ([`proveedores.md`](proveedores.md)).
 
 El proyecto Gradle (`android/app/build.gradle.kts`) se conserva para quien prefiera Android Studio, pero la compilación verificada es `android/build.sh` (ver [`compilacion.md`](compilacion.md)).

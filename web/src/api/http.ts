@@ -90,7 +90,7 @@ export async function request(url: string, o: RequestOptions = {}): Promise<Resp
  * Peticiones a la vez por servidor. Sin este tope, un servicio colgado ocupaba todos los hilos de la parte
  * nativa y dejaba sin red a los demás: la búsqueda «no respondía» aunque el buscador estuviera bien.
  */
-const PER_HOST = 6, SLOW: Record<string, number> = { 'overpass-api.de': 2, 'maps.mail.ru': 2, 'nominatim.openstreetmap.org': 1 };
+const PER_HOST = 6, SLOW: Record<string, number> = { 'overpass-api.de': 2, 'overpass.private.coffee': 2, 'nominatim.openstreetmap.org': 1 };
 const busy = new Map<string, number>(), queue = new Map<string, (() => void)[]>();
 async function turn(h: string, signal?: AbortSignal): Promise<() => void> {
   const max = SLOW[h] ?? PER_HOST;

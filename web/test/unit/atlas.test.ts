@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { writePack } from '../../../tools/atlas/paquete.ts';
-import { addWikidata, confirmOfficial, fuse, type Work } from '../../../tools/atlas/fusion.ts';
+import { addWikidata, confirmOfficial, fuse, score, type Work } from '../../../tools/atlas/fusion.ts';
 import { diff, type Row } from '../../../tools/atlas/estado.ts';
 import { SRC, type AtlasPlace } from '../../src/atlas/format.ts';
 import { categoryTest, compileFilter } from '../../src/atlas/kinds.ts';
@@ -18,7 +18,7 @@ import { Gazetteer } from '../../src/search/gazetteer.ts';
 import { rankAll, runSearch, type Env } from '../../src/search/engine.ts';
 import { tokens } from '../../src/search/text.ts';
 import { Line, type LngLat } from '../../src/util/geo.ts';
-import { stateOf } from '../../src/util/live.ts';
+import { isWeak, split, stateOf } from '../../src/util/live.ts';
 
 const LEON: LngLat = [-5.5667, 42.5994], CORDOBA: LngLat = [-4.7794, 37.8789], MADRID: LngLat = [-3.7038, 40.4168];
 const place = (id: string, name: string, at: LngLat, cat: string, o: Partial<AtlasPlace> = {}): AtlasPlace => ({ id, name, at, cat, q: 80, state: 'confirmado', date: 202611, src: 1, ...o });
@@ -281,4 +281,22 @@ test('clases: lo que solo se parece a un hospital, un taller o una estación no 
   assert.equal(app('bus_station', 'Estación de Autobuses de Conil'), 'bus'); assert.equal(app('bus_station', 'Autocares Torres'), ''); assert.equal(app('bus_station', 'Casa de vacaciones hogareñas'), ''); assert.equal(app('bus_station', 'Gare routière de Pau'), 'bus');
   assert.equal(app('train_station', 'Estación de Curtis'), 'train'); assert.equal(app('train_station', 'Estanco Entrena'), ''); assert.equal(app('airport', 'Aeroporto de Lisboa'), 'airport'); assert.equal(app('airport', 'Alojamientos Juframar'), '');
   assert.equal(app('atm', 'Cajero Bitcoin Gandia | Weex'), ''); assert.equal(app('atm', 'Cajero Euro Automatic Cash'), 'atm'); assert.equal(app('post_office', 'Correos'), 'post'); assert.equal(app('post_office', 'MRW'), '');
+});
+
+test('fiabilidad medida: cada fuente pesa lo que acierta, no lo que dice de sí misma', () => {
+  const q = (src: number, groups: string[], o: Partial<Work> = {}) => { const p = { ...W('g1', 'Bar X', [-3.7, 40.4], 'restaurant', { src, date: 202611, ...o }), groups: new Set(groups) } as Work; score(p, 202612); return p; };
+  const meta = (conf: number) => q(SRC.meta, ['overture'], { conf }).q;
+  assert.ok(meta(0.99) >= 75 && meta(0.6) < 40, `Meta 0,99 → ${meta(0.99)}; 0,6 → ${meta(0.6)}`);
+  assert.ok(q(SRC.brightquery, ['overture'], { conf: 0.6 }).q < 40, 'un domicilio social no es un local'); assert.ok(q(SRC.brightquery, ['overture'], { conf: 0.95 }).q >= 70);
+  const osm = q(SRC.osm, ['osm'], { osmDate: 202610 }); assert.ok(osm.q >= 80 && osm.state === 'unico'); assert.equal(q(SRC.osm, ['osm'], { osmDate: 201801, date: 201801 }).state, 'antiguo');
+  assert.equal(q(SRC.osm | SRC.meta, ['osm', 'overture'], { osmDate: 202610, conf: 0.9 }).state, 'confirmado');
+  assert.equal(q(SRC.microsoft, ['overture'], { conf: 0.9, date: 201905 }).state, 'antiguo', 'una ficha de hace siete años que nadie más confirma');
+});
+test('sin confirmar: se apartan de las listas, salvo donde no hay otra cosa', () => {
+  const p = (id: string, conf: number, state: 'unico' | 'confirmado' | 'antiguo' = 'unico', src = ['atlas']) => ({ id, conf, src, live: { state, date: 202611, ver: '', cc: 'ES' } }) as never;
+  const l = [p('a', 0.9, 'confirmado'), p('b', 0.8), p('c', 0.28), p('d', 0.6), p('e', 0.33), p('f', 0.35, 'antiguo', ['atlas', 'osm'])] as { id: string }[];
+  const r = split(l as never[]) as unknown as { sure: { id: string }[]; weak: { id: string }[] };
+  assert.deepEqual([r.sure.map((x) => x.id).join(''), r.weak.map((x) => x.id).join('')], ['abdf', 'ce'], 'lo de OpenStreetMap no se aparta por ser antiguo');
+  const few = split([p('a', 0.9, 'confirmado'), p('c', 0.28)] as never[]) as unknown as { sure: unknown[]; weak: unknown[] }; assert.deepEqual([few.sure.length, few.weak.length], [2, 0], 'en un pueblo pequeño se enseña todo');
+  assert.equal(isWeak(p('x', 0.2, 'confirmado')), false); assert.equal(stateOf({ date: 202611, ver: '', cc: 'ES', state: 'unico' }, Date.now(), true).short, 'Sin confirmar');
 });

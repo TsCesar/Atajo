@@ -25,6 +25,7 @@ import type { FuelStation, Place } from '../types.ts';
 import { noFilters, passes, type Facets, type Filters } from '../util/facts.ts';
 import { Line, bboxOf, dist, inBbox, padBbox, simplify, type BBox, type LngLat } from '../util/geo.ts';
 import { ministryHours, openState } from '../util/hours.ts';
+import { split } from '../util/live.ts';
 import { findPlace } from '../api/search.ts';
 import { fix } from './location.ts';
 import { nav, session } from './nav.ts';
@@ -61,6 +62,10 @@ export interface Results {
   route: boolean;
   /** todo lo encontrado; `list` es lo que pasa los filtros */
   all: Place[];
+  /** pendientes de confirmar, apartados de la lista hasta que se piden */
+  weak: Place[];
+  /** se ha pedido verlos también */
+  withWeak: boolean;
   filters: Filters;
   scope: Scope;
   /** nombre del municipio, la provincia o el país */
@@ -151,13 +156,13 @@ export async function openCategory(cat: Category, how: boolean | Scope = false, 
   // Los filtros se mantienen al buscar otra vez la misma categoría
   const prev = results.value;
   const filters = prev?.cat.id === cat.id ? prev.filters : { ...noFilters(), open: !!pre?.open };
-  results.value = { cat, list: [], all: [], filters, loading: true, error: '', sort: cat.id === 'fuel' ? 'cheap' : 'near', route: route && !!ses, scope, more: false, shown: PAGE, notes: [], pre, at };
+  results.value = { cat, list: [], all: [], weak: [], withWeak: false, filters, loading: true, error: '', sort: cat.id === 'fuel' ? 'cheap' : 'near', route: route && !!ses, scope, more: false, shown: PAGE, notes: [], pre, at };
   if (!(route && ses) && !stack.value.some((x) => x.id === 'results')) push({ id: 'results' });
   const keep = (p: Place) => (!pre?.brand || ofBrand(p, pre.brand)) && (!pre?.cuisine || ofCuisine(p, pre.cuisine));
   const show = (list: Place[], extra: Partial<Results> = {}, done = false) => {
     if (sig.aborted || !results.value) return;
-    const r = results.value, all = sortResults(list.filter(keep), r.sort, at, route);
-    results.value = { ...r, ...extra, all, list: filtered(all, r.filters, at, route), loading: !done };
+    const r = results.value, { sure: all, weak } = split(sortResults(list.filter(keep), r.sort, at, route), r.withWeak);
+    results.value = { ...r, ...extra, all, weak, list: filtered(all, r.filters, at, route), loading: !done };
     paintResults();
   };
   const fail = () => { if (!sig.aborted && results.value) results.value = { ...results.value, loading: false, error: conn.value === 'offline' ? 'Sin conexión y sin datos guardados de esta zona. Descárgala en «Mapas sin conexión» para buscar aquí sin red.' : FAIL }; };
@@ -321,8 +326,8 @@ export async function showMore() {
   const keep = (p: Place) => (!r.pre?.brand || ofBrand(p, r.pre.brand)) && (!r.pre?.cuisine || ofCuisine(p, r.pre.cuisine));
   await f.next(PAGE, { signal: sig, keep, budget: 48 }).catch(() => []);
   if (sig.aborted || !results.value) return;
-  const all = sortResults(mergeLists(f.all.filter(keep), r.all.filter((p) => !p.live)), results.value.sort, r.at, r.route);
-  results.value = { ...results.value, all, list: filtered(all, results.value.filters, r.at, r.route), shown: results.value.shown + PAGE, loading: false, more: !f.done, radius: r.radius === undefined ? undefined : Math.min(f.complete, 60000) };
+  const { sure: all, weak } = split(sortResults(mergeLists(f.all.filter(keep), r.all.filter((p) => !p.live)), results.value.sort, r.at, r.route), results.value.withWeak);
+  results.value = { ...results.value, all, weak, list: filtered(all, results.value.filters, r.at, r.route), shown: results.value.shown + PAGE, loading: false, more: !f.done, radius: r.radius === undefined ? undefined : Math.min(f.complete, 60000) };
   paintResults();
 }
 
@@ -338,6 +343,15 @@ export function resort(sort: Results['sort']) {
   if (!r) return;
   const all = sortResults(r.all, sort, r.at, r.route);
   results.value = { ...r, sort, all, list: filtered(all, r.filters, r.at, r.route) };
+}
+
+/** Enseña también los pendientes de confirmar, cada uno en su sitio de la lista. */
+export function showWeak() {
+  const r = results.value;
+  if (!r) return;
+  const all = sortResults([...r.all, ...r.weak], r.sort, r.at, r.route);
+  results.value = { ...r, all, weak: [], withWeak: true, list: filtered(all, r.filters, r.at, r.route) };
+  paintResults();
 }
 
 /** Lo que se sabe de cada resultado para filtrar y para enseñarlo en la fila (llegada y desvío en ruta). */

@@ -104,7 +104,7 @@ final class Downloads {
                 p.sha256 = f.getString("sha256").toLowerCase(Locale.ROOT);
                 p.size = f.getLong("size");
                 p.off = f.optLong("off", -1);
-                if (!p.url.startsWith("https://") || !Regions.validFile(p.name) || p.size <= 0 || p.size > 8L << 30 || p.off > 64L << 30 || !p.sha256.matches("^[0-9a-f]{64}$"))
+                if (!known(p.url) || !Regions.validFile(p.name) || p.size <= 0 || p.size > 8L << 30 || p.off > 64L << 30 || !p.sha256.matches("^[0-9a-f]{64}$"))
                     throw new IllegalArgumentException("fichero no válido: " + p.name);
                 j.files.add(p);
             }
@@ -119,6 +119,21 @@ final class Downloads {
         save();
         emit(j, true);
         kick();
+    }
+
+    /**
+     * Solo se descarga de donde Atajo publica sus datos: las Releases de GitHub. Así, ni un catálogo alterado ni un fallo en
+     * la página pueden hacer que el teléfono baje ficheros de otro sitio.
+     */
+    static boolean known(String url) {
+        try {
+            URL u = new URL(url);
+            String h = u.getHost().toLowerCase(Locale.ROOT);
+            return "https".equals(u.getProtocol()) && u.getUserInfo() == null && (u.getPort() == -1 || u.getPort() == 443)
+                    && ("github.com".equals(h) || h.endsWith(".githubusercontent.com"));
+        } catch (java.net.MalformedURLException e) {
+            return false;
+        }
     }
 
     synchronized void pause(String id) {

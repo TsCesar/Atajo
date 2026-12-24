@@ -5,7 +5,7 @@ import type { Progress } from '../search/engine.ts';
 import type { Intent } from '../search/intent.ts';
 import { title } from '../search/parse.ts';
 import { enabled } from '../state/features.ts';
-import { stateOf } from '../util/live.ts';
+import { isWeak, stateOf } from '../util/live.ts';
 import { myPlaces } from '../state/corrections.ts';
 import { isAbort, HttpError } from '../api/http.ts';
 import { CATEGORIES, type Category } from '../api/overpass.ts';
@@ -199,7 +199,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
 }
 
 const HitRow = ({ p, at, onClick }: { p: Place; at: LngLat | null; onClick: () => void }) => {
-  const what = p.kind !== 'Dirección' && p.kind !== 'Calle' ? p.kind : '', st = p.live ? stateOf(p.live) : null;
+  const what = p.kind !== 'Dirección' && p.kind !== 'Calle' ? p.kind : '', st = p.live ? stateOf(p.live, undefined, isWeak(p)) : null;
   return (
     <Row
       lead={<i class="dot"><PlaceIcon n={p.icon} /></i>}

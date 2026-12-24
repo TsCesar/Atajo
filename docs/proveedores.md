@@ -1,34 +1,63 @@
 # Proveedores de datos y servicios
 
-Qué servicio externo usa Atajo 2.0, para qué, con qué licencia o condiciones, qué datos recibe y cómo se atribuye. Condiciones consultadas el 22 de diciembre de 2026 en las páginas oficiales enlazadas; pueden cambiar, así que antes de cualquier distribución comercial hay que volver a revisarlas. Los costes y límites por volumen están en [`costes.md`](costes.md).
+Qué usa Atajo, con qué licencia, qué recibe y qué pasa si falla. Condiciones consultadas entre el 22 y el 24 de diciembre de 2026
+en las páginas oficiales; hay que volver a mirarlas antes de una distribución comercial. En la aplicación no se enseñan estos
+nombres durante el uso: solo donde la licencia obliga (el mapa, las fotos y **Acerca de Atajo**) y en el diagnóstico.
 
-| Uso | Proveedor | Licencia de los datos | Condiciones de uso del servicio | Qué recibe de Atajo |
+## 1. Datos que Atajo prepara y publica
+
+Se generan en GitHub Actions y se publican en Releases de datos del repositorio. El teléfono los lee por trozos o los descarga.
+
+| Dato | Fuentes | Licencia del resultado |
+| --- | --- | --- |
+| Lugares por país | OpenStreetMap, Overture Maps (Meta, Microsoft, Foursquare, AllThePlaces y otros), registros oficiales de España, Wikidata, OurAirports | ODbL 1.0 |
+| Mapas, rutas y búsqueda sin conexión | OpenStreetMap (extractos de Geofabrik y de OpenStreetMap Francia), esquema OpenMapTiles | ODbL 1.0; esquema, CC BY 4.0 |
+| Redes internacionales | OpenStreetMap | ODbL 1.0 |
+| Calendario de restricciones a camiones | Resoluciones de tráfico publicadas en el BOE | Información pública, citando la fuente |
+
+El detalle de cada fuente de lugares está en [`live-places.md`](live-places.md).
+
+## 2. Servicios que la app consulta
+
+| Uso | Servicio | Condiciones | Qué recibe | Si no contesta |
 | --- | --- | --- | --- | --- |
-| Mapa vectorial | [OpenFreeMap](https://openfreemap.org) (instancia pública) | ODbL (© colaboradores de OpenStreetMap) y esquema OpenMapTiles | Gratis, sin claves ni límite de vistas o peticiones; sin SLA ni soporte personal ([términos](https://openfreemap.org/tos/)) | Coordenadas de las teselas que se ven (zona del mapa) |
-| Rutas | [Valhalla FOSSGIS](https://valhalla.openstreetmap.de) y [OSRM FOSSGIS](https://routing.openstreetmap.de/about.html) de respaldo | ODbL | Máximo una petición por segundo, agente de usuario válido, atribución y enlace para corregir el mapa, sin uso intensivo ni extracción masiva | Origen, paradas y destino |
-| Búsqueda | [Photon](https://photon.komoot.io) (komoot) | ODbL | Uso razonable; el uso intensivo se limita o se bloquea; sus responsables la describen como servidor de demostración sin garantías | Texto buscado y zona aproximada (1 decimal) |
-| Búsqueda de portales en España | [CartoCiudad](https://www.cartociudad.es) (IGN, CNIG) | [CC BY 4.0](https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf) | Servicio abierto, sin restricciones de acceso | Texto buscado y provincia |
-| Búsqueda de respaldo y «qué hay aquí» | [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) (OSMF) | ODbL | Máximo 1 petición por segundo **sumando todos los usuarios de la app**, agente de usuario identificable, atribución y caché | Texto buscado o un punto |
-| Lugares (gasolineras, farmacias, aparcamientos…) | [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) (`overpass-api.de`, FOSSGIS; `overpass.private.coffee`) | ODbL | Orientativo: menos de 10.000 consultas y 1 GB al día; para usos regulares automatizados, dividir entre 100 | Zona de la consulta y categoría |
-| Incidencias | [DGT · Punto de Acceso Nacional](https://nap.dgt.es) (DATEX II) | Información de tráfico de acceso público (Reglamento Delegado UE 2015/962) | Uso conforme a las condiciones de la DGT | Nada propio: se descarga el fichero completo |
-| Incidencias en Cataluña | Servei Català de Trànsit (DATEX II) | Datos públicos del SCT | Condiciones pendientes de confirmar con el SCT antes de un uso comercial | Nada propio |
-| Precios de combustible | [Geoportal de Gasolineras](https://www.miteco.gob.es/es/energia/servicios/consultas-de-carburantes.html) (Ministerio para la Transición Ecológica) | Reutilización de información del sector público | Citar la fuente y la fecha de actualización, no desnaturalizar los datos, no sugerir patrocinio | Provincia o municipio |
-| Tiempo en destino | [Open-Meteo](https://open-meteo.com/en/terms) | CC BY 4.0 | API gratuita solo para usos **no comerciales**, menos de 10.000 llamadas al día | Coordenadas del destino |
-| Satélite en España | PNOA (IGN) | CC BY 4.0 (scne.es) | Atribución | Teselas de la zona |
-| Satélite fuera de España | [Sentinel-2 cloudless 2016 de EOX](https://s2maps.eu) | CC BY 4.0 (solo la capa de 2016; las de años posteriores no permiten uso comercial) | Atribución | Teselas de la zona |
-| Relieve | Teselas Terrarium (AWS Open Data, antes Mapzen) | Varias fuentes abiertas con atribución | Atribución | Teselas de la zona |
-| Enciclopedia | [Wikipedia](https://www.mediawiki.org/wiki/Wikimedia_APIs/Access_policy) | CC BY-SA 4.0 | Agente de usuario con contacto; límites de peticiones globales desde 2026 | Nombre del lugar o coordenadas |
-| Tráfico en directo (opcional) | [TomTom](https://developer.tomtom.com/pricing) con **clave del propio usuario** | Propietaria | 50.000 teselas y 2.500 peticiones no-tesela gratis al día por clave; uso comercial permitido | Zona del mapa y ruta |
-| Avisos compartidos (opcional) | Servidor propio del usuario (`server/`) | — | Lo opera quien lo instala | Avisos con su posición |
+| Lugares y catálogos | GitHub (Releases del proyecto) | Sin garantía como red de distribución | Qué trozo se lee (una zona o unas letras) | Lo guardado o lo descargado |
+| Mapa en línea | [OpenFreeMap](https://openfreemap.org/tos/) | Gratis, sin límite ni garantía | Zona del mapa | Mapa descargado o ya visto |
+| Rutas de coche, moto, bici, a pie y camión | [Valhalla de FOSSGIS](https://valhalla.openstreetmap.de) | Uno por segundo, sin uso intensivo | Salida, paradas, destino y medidas del vehículo | OSRM de FOSSGIS (no para camión) y motor propio con mapa descargado |
+| Nombres y direcciones | [Photon](https://photon.komoot.io) y [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) | Uso razonable; Nominatim, una petición por segundo entre todos los usuarios | Lo escrito y la zona aproximada | Los demás buscadores y lo publicado |
+| Direcciones oficiales | CartoCiudad (España), Géoplateforme (Francia), PDOK (Países Bajos), swisstopo (Suiza), Kartverket (Noruega), Census (Estados Unidos) | Abiertos | Lo escrito | Los demás buscadores |
+| Sitios por tipo donde no hay paquete | Overpass, dos instancias en la Unión Europea | Uso moderado | Zona y tipo | Se dice que no se ha podido buscar |
+| Ficha al día | OpenStreetMap | Uso moderado | Identificador público del sitio | Se queda lo publicado |
+| Precios de combustible | [Ministerio (Geoportal de Gasolineras)](https://geoportalgasolineras.es) | Citar la fuente y la fecha | Provincia | Sin precios; las gasolineras siguen saliendo |
+| Incidencias en España | DGT, Servei Català de Trànsit, Gobierno Vasco, Ayuntamiento de Madrid | Información pública | Nada propio | Lo último leído, con su hora, y caduca |
+| Incidencias en otros países | Francia, Alemania (autopistas), Países Bajos, Finlandia, Londres | Abiertas | Zona o nada | Igual |
+| Fotos y textos de turismo | Wikimedia Commons, Wikipedia, Wikidata | Cada foto con su autor y licencia; textos, CC BY-SA 4.0 | Nombre de la foto o del artículo | Ficha sin foto, con los datos del paquete |
+| Tiempo | [Open-Meteo](https://open-meteo.com/en/terms) | **Gratis solo sin fines comerciales** | Zona del destino | No se enseña |
+| Satélite y relieve | PNOA (IGN), Sentinel-2 sin nubes 2016 (EOX), Terrarium | CC BY 4.0 y otras abiertas | Zona del mapa | Mapa normal |
 
-## Atribución
+**Optativos, con la clave del propio usuario**: tráfico en directo de TomTom y un servidor de avisos propio. Atajo funciona sin
+ellos y no lleva ninguna clave dentro.
 
-La app muestra la atribución de OpenStreetMap en el propio mapa y reúne todas las fuentes en **Ajustes → De dónde salen los datos**. Las condiciones de reutilización del Ministerio piden indicar la fecha de actualización de los precios: la 1.0 no lo hacía y la 2.0 la muestra en la ficha de cada gasolinera.
+## 3. Estudiados y no activados
 
-## Agente de usuario
+| Proveedor | Por qué no |
+| --- | --- |
+| Google Places | De pago por consulta, no deja guardar los resultados y pide enseñarlos en su mapa. Es la única vía a valoraciones. Precios en [`costes.md`](costes.md) |
+| TomTom Search, HERE, Geoapify, Foursquare de pago | Necesitan contrato o clave en un servidor. Los datos abiertos de Foursquare ya llegan por Overture |
+| Pelias | Es un programa para montar un buscador propio, no un servicio gratuito |
+| OpenTripMap | Sus datos salen de OpenStreetMap y Wikidata, que Atajo ya usa directamente, y su servicio exige clave |
+| Wikivoyage | Textos por ciudad, no por sitio: no encaja en una ficha sin copiar párrafos largos |
+| Registro oficial de puntos de recarga | Es el que hace falta para los eléctricos. No ha contestado desde GitHub ([`integraciones.md`](integraciones.md)) |
 
-Las políticas de Nominatim, FOSSGIS y Wikimedia piden que cada petición identifique la aplicación y una forma de contacto. La 1.0 enviaba `Atajo/1.0 (Android; app.atajo)`, sin contacto. La 2.0 envía `Atajo/<versión> (+https://github.com/TsCesar/Atajo; app.atajo)` en todas las peticiones nativas.
+## 4. Reglas que se cumplen
 
-## Datos que salen del teléfono
+- Cada petición se identifica como Atajo con una dirección de contacto, como piden Nominatim, FOSSGIS y Wikimedia.
+- Nada se descarga en masa de servidores de mapas: los mapas sin conexión son propios.
+- Un servidor que falla tres veces seguidas descansa un minuto. Si pide que se espere, se espera.
+- Ninguna web se lee sin permiso: solo la del propio negocio, cuando alguien lo pide desde su ficha, y solo el bloque que publica
+  para los buscadores.
 
-Atajo no tiene servidor propio obligatorio ni cuentas de usuario. Cada servicio solo recibe lo que necesita para responder (una zona, un texto, unas coordenadas). Ninguno recibe el historial, los favoritos ni las estadísticas de viaje, que se quedan en el teléfono.
+## 5. Atribución
+
+En el mapa, siempre visible. En cada foto, autor y licencia. En **Acerca de Atajo › Atribuciones y licencias de los datos**, todas
+las fuentes con su enlace. En los precios de combustible, la fecha.

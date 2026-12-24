@@ -28,7 +28,7 @@ async function phone(sdk, o = {}) {
     if (q.url === '/') return r.writeHead(200, { 'content-type': 'text/html' }).end('<link rel=icon href=data:,>');
     const [, host, ...rest] = q.url.split('/'), url = `https://${host}/${rest.join('/')}`; let body = ''; for await (const c of q) body += c; seen.push({ url, ua: q.headers['user-agent'], method: q.method, body, range: q.headers.range });
     // Paquetes de región: se sirven por rangos y despacio, para poder pausar a mitad
-    if (host === 'regiones.test') {
+    if (host === 'github.com') {
       const name = rest[rest.length - 1], f = `${REGION_DIR}/${name}`;
       if (name !== 'zona.atz' && !fs.existsSync(f)) return r.writeHead(404).end();
       const all = name === 'zona.atz' ? zoneFile().all : fs.readFileSync(f), m = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range ?? ''), from = m ? +m[1] : 0, to = m?.[2] ? +m[2] + 1 : all.length;
@@ -172,7 +172,7 @@ await test('voces, dictado, teclado y llamadas', (s) => [24, 29, 35].includes(s)
 });
 await test('regiones: descarga reanudable, solo con wifi, comprobación SHA-256, servir a la página y borrar', (s) => [24, 35].includes(s), async (x) => {
   await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box');
-  const files = ['routing.bin.gz', 'search.json.gz'].map((name) => ({ url: `https://regiones.test/${region.id}/${name}`, name, size: region.files[name].size, sha256: region.files[name].sha256 }));
+  const files = ['routing.bin.gz', 'search.json.gz'].map((name) => ({ url: `https://github.com/TsCesar/Atajo/releases/download/pruebas/${name}`, name, size: region.files[name].size, sha256: region.files[name].sha256 }));
   const job = (extra = {}) => JSON.stringify({ id: region.id, name: region.name, manifest: region, files, wifiOnly: true, ...extra });
   const last = () => p.evaluate(() => (window.__ev ?? []).filter((e) => e[0] === 'download').map((e) => e[1]).at(-1));
   const waitState = async (st, ms = 20000) => { for (let t = Date.now(); Date.now() - t < ms; await wait(100)) { const l = await last(); if (l && (typeof st === 'function' ? st(l) : l.state === st)) return l; } assert.fail(`no llega a ${st}: ${JSON.stringify(await last())}`); };
@@ -187,8 +187,13 @@ await test('regiones: descarga reanudable, solo con wifi, comprobación SHA-256,
   await waitState('waiting');
   await x.sys('net', { on: 1, wifi: 1, metered: 0 });
   await waitState('done', 40000);
-  assert.ok(x.seen.some((q) => q.url.includes('regiones.test') && /^bytes=[1-9]/.test(q.range ?? '')), 'no ha reanudado con Range');
-  assert.ok(x.seen.filter((q) => q.url.includes('regiones.test')).every((q) => /^Atajo\//.test(q.ua ?? '')), 'falta el agente de usuario de Atajo');
+  assert.ok(x.seen.some((q) => q.url.includes('/releases/download/pruebas/') && /^bytes=[1-9]/.test(q.range ?? '')), 'no ha reanudado con Range');
+  assert.ok(x.seen.filter((q) => q.url.includes('/releases/download/pruebas/')).every((q) => /^Atajo\//.test(q.ua ?? '')), 'falta el agente de usuario de Atajo');
+  // Solo se baja de donde publica Atajo: otro servidor, un usuario en la dirección o un nombre parecido se rechazan
+  for (const url of ['https://otro.example/x', 'http://github.com/TsCesar/x', 'https://github.com@otro.example/x', 'https://github.com.otro.example/x', 'https://objetos-githubusercontent.com/x', 'https://github.com:8443/x']) {
+    const n = await p.evaluate(([j, url]) => { const o = JSON.parse(j); o.id = 'otra-zona'; o.files[0].url = url; const r = AtajoNative.download(JSON.stringify(o)); return JSON.parse(AtajoNative.downloads()).filter((d) => d.id === 'otra-zona').length + (r ? 0 : 0); }, [job(), url]);
+    assert.equal(n, 0, `ha aceptado ${url}`);
+  }
   const list = JSON.parse(await p.evaluate(() => AtajoNative.regions()));
   assert.equal(list.length, 1); assert.equal(list[0].id, region.id); assert.ok(list[0].disk > 1e6);
   // La página lee el grafo ya descomprimido y region.json por rangos
@@ -208,7 +213,7 @@ await test('regiones: descarga reanudable, solo con wifi, comprobación SHA-256,
 }, { slow: 30 });
 await test('mapas del mundo: una zona por tramos de un solo fichero, con pausa y sin volver a bajar lo que no cambia', (s) => [24, 35].includes(s), async (x) => {
   await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box');
-  const z = zoneFile(), files = Object.entries(z.files).map(([name, f]) => ({ url: 'https://regiones.test/mapas/zona.atz', name, ...f })), man = { ...region, id: 'lu-zona', name: 'Zona', kind: 'zona', files: z.files };
+  const z = zoneFile(), files = Object.entries(z.files).map(([name, f]) => ({ url: 'https://github.com/TsCesar/Atajo/releases/download/pruebas/zona.atz', name, ...f })), man = { ...region, id: 'lu-zona', name: 'Zona', kind: 'zona', files: z.files };
   const job = (v) => JSON.stringify({ id: 'lu-zona', name: 'Zona', manifest: { ...man, version: v }, files, wifiOnly: false });
   const last = () => p.evaluate(() => (window.__ev ?? []).filter((e) => e[0] === 'download').map((e) => e[1]).at(-1));
   const until = async (ok, ms = 30000) => { for (let t = Date.now(); Date.now() - t < ms; await wait(100)) { const l = await last(); if (l && ok(l)) return l; } assert.fail(JSON.stringify(await last())); };
