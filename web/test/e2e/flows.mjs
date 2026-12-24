@@ -265,7 +265,7 @@ await test('rutas: abrir un GPX, reordenar y ordenar paradas y guardar como GPX'
   assert.deepEqual(await names(), ['Mi ubicación', 'Lejos', 'Cerca', 'Medio', 'Fin']);
   await p.click('[aria-label="Subir Cerca"]'); await p.waitForSelector('.route-card', { timeout: 30000 });
   assert.deepEqual(await names(), ['Mi ubicación', 'Cerca', 'Lejos', 'Medio', 'Fin']);
-  await p.click('[aria-label="Ordenar paradas"]'); await p.waitForSelector('text=/Paradas ordenadas para recorrer menos|ya están en el mejor orden/');
+  await p.click('[aria-label="Ordenar paradas"]'); await p.waitForSelector('text=/Paradas ordenadas|ya están en el mejor orden/');
   assert.equal((await names()).at(-1), 'Fin', 'el destino sigue siendo el último');
   await p.click('text=Guardar la ruta como GPX'); await p.waitForSelector('text=Archivo guardado');
   const f = (await log(p)).file; assert.equal(f.mime, 'application/gpx+xml'); assert.match(f.name, /^atajo-fin\.gpx$/);

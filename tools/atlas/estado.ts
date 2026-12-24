@@ -9,13 +9,14 @@ import type { AtlasPlace } from '../../web/src/atlas/format.ts';
 import { appOf, Grid, meters, months, sameName, type Work } from './fusion.ts';
 
 export interface Row { p: AtlasPlace; ids: string[]; miss: number }
-export async function readState(file: string): Promise<Map<string, Row>> {
+/** `inside`: solo esas filas (los países grandes se comparan por franjas, para que quepan en memoria). */
+export async function readState(file: string, inside?: (at: [number, number]) => boolean): Promise<Map<string, Row>> {
   const out = new Map<string, Row>();
   if (!file || !fs.existsSync(file)) return out;
   for await (const l of readline.createInterface({ input: fs.createReadStream(file).pipe(createGunzip()), crlfDelay: Infinity })) {
     if (!l) continue;
     const r = JSON.parse(l) as Row;
-    out.set(r.p.id, r);
+    if (!inside || inside(r.p.at)) out.set(r.p.id, r);
   }
   return out;
 }
@@ -35,8 +36,12 @@ const norm = (s?: string) => (s ?? '').toLowerCase().normalize('NFD').replace(/[
 /** Cuántas generaciones se conserva un sitio que ya no trae ninguna fuente. */
 export const KEEP_MISSING = 2;
 
-/** Compara con la generación anterior. Devuelve los cambios y los sitios desaparecidos que se conservan. */
-export function diff(prev: Map<string, Row>, now: Work[], ymNow: number): { changes: Change[]; kept: Row[]; rows: Row[] } {
+/**
+ * Compara con la generación anterior. Devuelve los cambios y los sitios desaparecidos que se conservan. Por franjas: `prev`
+ * trae también lo que está junto a los límites, `beside` es lo nuevo de las franjas vecinas (solo para no dar por
+ * desaparecido lo que se ha movido unos metros al otro lado) y `mine` dice qué filas antiguas son de esta.
+ */
+export function diff(prev: Map<string, Row>, now: Work[], ymNow: number, o: { beside?: Work[]; mine?: (at: [number, number]) => boolean } = {}): { changes: Change[]; kept: Row[]; rows: Row[] } {
   const changes: Change[] = [], kept: Row[] = [], rows: Row[] = [];
   const byAlias = new Map<string, Row>();
   for (const r of prev.values()) for (const i of r.ids) byAlias.set(i, r);
@@ -64,7 +69,8 @@ export function diff(prev: Map<string, Row>, now: Work[], ymNow: number): { chan
   }
   if (!prev.size) return { changes, kept, rows };
   // Nuevos: si uno que falta o que acaba de cerrar se llama igual y tiene el mismo teléfono o web a menos de 20 km, es un traslado
-  const gone = [...prev.values()].filter((r) => !used.has(r));
+  for (const p of o.beside ?? []) for (const i of p.ids ?? [p.id]) { const r = byAlias.get(i); if (r) used.add(r); }
+  const gone = [...prev.values()].filter((r) => !used.has(r) && (!o.mine || o.mine(r.p.at)));
   const g = new Map<string, Row[]>();
   const key = (p: AtlasPlace) => { const t = (p.phone ?? '').replace(/\D/g, '').slice(-9); return t.length >= 8 ? `t${t}` : p.web ? `w${p.web.toLowerCase().replace(/^www\./, '')}` : ''; };
   for (const r of [...gone, ...[...used].filter((x) => x.p.phone || x.p.web)]) { const k = key(r.p); if (k) (g.get(k) ?? g.set(k, []).get(k)!).push(r); }
@@ -79,6 +85,7 @@ export function diff(prev: Map<string, Row>, now: Work[], ymNow: number): { chan
   // Lo que ha desaparecido no se borra a la primera: se conserva con menos fiabilidad y marcado como antiguo
   const grid = new Grid<Work>();
   for (const p of now) grid.add(p);
+  for (const p of o.beside ?? []) grid.add(p);
   for (const r of gone) {
     if (moved.has(r)) continue;
     if (r.p.state === 'cerrado' || r.miss + 1 > KEEP_MISSING) { add('retirado', r.p); continue; }

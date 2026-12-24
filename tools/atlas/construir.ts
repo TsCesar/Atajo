@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
 import { SRC, type AtlasPlace, type MuniRow } from '../../web/src/atlas/format.ts';
 import { layersOf } from '../../web/src/atlas/kinds.ts';
 import { addWikidata, appOf, confirmOfficial, fuse, slim, type FusionStats, type WdRow, type Work } from './fusion.ts';
-import { clean, diff, readState, writeState } from './estado.ts';
+import { clean, diff, readState, writeState, type Change, type Row } from './estado.ts';
 import { fromOsmFeature, fromOverture, inRings, lines, locator, readMunis, type Ghost, type Muni } from './leer.ts';
 import { writePack } from './paquete.ts';
 
@@ -116,10 +116,28 @@ for (const f of files('correcciones')) for (const x of [JSON.parse(fs.readFileSy
 const community = applyCorrections(places, notes, cc, ymNow);
 if (notes.length) log(`Comunidad: ${community.aplicadas} de ${community.recibidas} correcciones aplicadas; ${community.revisar.length} por revisar`);
 
-// 6. Qué ha cambiado
-const prev = await readState(arg('estado'));
-const { changes, kept, rows } = diff(prev, places, ymNow);
-log(`Cambios: ${changes.length} (anterior: ${prev.size}); conservados sin fuente: ${kept.length}`);
+// 6. Qué ha cambiado, franja a franja: el estado anterior de un país grande ocupa tanto como el nuevo
+let edge: Work[] = [];
+const rows: Row[] = [], changes: Change[] = [];
+let before = 0, saved = 0;
+places.sort((a, b) => a.at[0] - b.at[0]);
+let from = 0;
+for (const [x0, x1] of zones) {
+  let to = from;
+  while (to < places.length && places[to].at[0] < x1) to++;
+  const own = (at: [number, number]) => at[0] >= x0 && at[0] < x1, near = (at: [number, number]) => at[0] >= x0 - MARGIN && at[0] < x1 + MARGIN, beside: Work[] = [];
+  for (let k = to; k < places.length && near(places[k].at); k++) beside.push(places[k]);
+  if (zones.length > 1) beside.push(...edge.filter((p) => near(p.at)));
+  const prev = await readState(arg('estado'), zones.length > 1 ? near : undefined), d = diff(prev, places.slice(from, to), ymNow, zones.length > 1 ? { beside, mine: own } : {});
+  for (const r of prev.values()) if (own(r.p.at)) before++;
+  for (const r of d.rows) rows.push(r);
+  for (const c of d.changes) changes.push(c);
+  saved += d.kept.length;
+  // Lo de esta franja ya está copiado: se suelta para dejar sitio (salvo el borde, que mira la siguiente)
+  edge = []; for (let k = from; k < to; k++) { if (places[k].at[0] >= x1 - MARGIN) edge.push(places[k]); (places as (Work | null)[])[k] = null; }
+  from = to;
+}
+log(`Cambios: ${changes.length} (anterior: ${before}); conservados sin fuente: ${saved}`);
 
 // 7. Paquete
 const all: AtlasPlace[] = rows.map((r) => r.p);
@@ -139,7 +157,7 @@ const informe = {
   conHorario: all.filter((p) => p.hours).length, conTelefono: all.filter((p) => p.phone).length, conWeb: all.filter((p) => p.web).length, conDireccion: all.filter((p) => p.addr).length, wikidata: wdStats, registros: ofi, comunidad: community, conImportancia: all.filter((p) => p.imp).length, conFoto: all.filter((p) => p.tags?.image).length, conMunicipio: all.filter((p) => p.muni).length,
   antiguedad: tally((p) => (p.date ? String(Math.floor(p.date / 100)) : 'sin fecha')), municipios: muniRows.length, municipiosConLugares: count.size,
   celdas: Object.fromEntries(Object.entries(pk.dir.layers).map(([l, d]) => [l, { celdas: d!.id.length, mayor: Math.max(...d!.len) }])), nombres: { trozos: pk.dir.names?.p.length, mayor: Math.max(...(pk.dir.names?.len ?? [0])) }, secciones: pk.bySection,
-  cambios: { anterior: prev.size, porTipo: kinds, conservados: kept.length, muestra: Object.fromEntries(Object.keys(kinds).map((k) => [k, changes.filter((c) => c.k === k).slice(0, 12)])) }, segundos: Math.round((Date.now() - t0) / 1000),
+  cambios: { anterior: before, porTipo: kinds, conservados: saved, muestra: Object.fromEntries(Object.keys(kinds).map((k) => [k, changes.filter((c) => c.k === k).slice(0, 12)])) }, segundos: Math.round((Date.now() - t0) / 1000),
 };
 fs.writeFileSync(path.join(out, `informe-${cc.toLowerCase()}.json`), JSON.stringify(informe, null, 1));
 fs.writeFileSync(path.join(out, `cambios-${cc.toLowerCase()}.ndjson`), changes.filter((c) => c.k !== 'nuevo').map((c) => JSON.stringify(c)).join('\n'));

@@ -70,7 +70,7 @@ aparte (`app.atajo.eval`).
   buscara lo conocido (la Alhambra, Albarracín, la Torre de Hércules): ahora desempata la importancia de
   Nominatim y un nombre suelto se busca también en toda España. Con un sitio nombrado («… de León»),
   CartoCiudad se consulta con el nombre completo: así sale «Karting Gp León (villaturiel)», el registro
-  del IGN junto a Valdesogo de Arriba. Banco final: 92,7 % a la primera (RC1 74,5 %), sin falsos exactos.
+  del IGN junto a Valdesogo de Arriba. Banco final: 92,7 % a la primera (RC1 74,5 %). *Corrección del 24/12/2026: se dijo «sin falsos exactos» y eran 3 de 55.*
 - Palabras como «constructor» o «toString» rompían el buscador (un diccionario devolvía funciones
   heredadas de JavaScript): celdas enteras del índice abierto de Barcelona se quedaban sin resultados, y
   `avoid=constructor` se aceptaba en la Navigation API.
