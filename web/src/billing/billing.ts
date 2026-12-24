@@ -21,6 +21,8 @@ export interface Product {
 export const PLANNED: Product[] = [
   { id: 'atajo_premium_mensual', tier: 'premium', period: 'month' },
   { id: 'atajo_premium_anual', tier: 'premium', period: 'year' },
+  { id: 'atajo_truck_mensual', tier: 'truck', period: 'month' },
+  { id: 'atajo_truck_anual', tier: 'truck', period: 'year' },
 ];
 
 export type PurchaseResult = { ok: false; reason: 'unavailable' | 'cancelled' | 'error' } | { ok: true; ent: Entitlements };

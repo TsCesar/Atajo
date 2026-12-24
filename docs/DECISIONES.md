@@ -10,7 +10,7 @@ Todo el trabajo de la 2.0 va en `develop/v2.0`. `main` sigue apuntando a la 1.0 
 
 **Decisión.** Se conserva la arquitectura de la 1.0: Android en Java sin dependencias (solo el framework) que aloja una WebView con la app en TypeScript, Preact y MapLibre GL JS.
 
-**Motivo.** La auditoría (ver `auditoria-1.0.md`) muestra que el cuello de botella medido es el dibujo del mapa (≈ 90 % del tiempo del hilo principal esperando al dibujo; el JavaScript propio, ≈ 4 %). Eso se ataca con menos píxeles, menos capas y menos imágenes por segundo (perfiles gráficos), no cambiando de lenguaje. El motor de navegación (más de 800 líneas) está probado con recorridos simulados y se puede probar sin teléfono.
+**Motivo.** La auditoría (ver `historico/auditoria-1.0.md`) muestra que el cuello de botella medido es el dibujo del mapa (≈ 90 % del tiempo del hilo principal esperando al dibujo; el JavaScript propio, ≈ 4 %). Eso se ataca con menos píxeles, menos capas y menos imágenes por segundo (perfiles gráficos), no cambiando de lenguaje. El motor de navegación (más de 800 líneas) está probado con recorridos simulados y se puede probar sin teléfono.
 
 **Alternativa descartada por ahora.** MapLibre Native para Android dibujaría más rápido, pero obliga a reescribir el mapa y la interfaz (unas 6.000 líneas), añade bibliotecas nativas de varios MB por arquitectura y necesita Gradle con AndroidX, que no está disponible en el entorno de compilación actual. Queda documentada como opción para una 3.0, junto con Android Auto (que exige plantillas nativas de todos modos).
 
@@ -171,3 +171,73 @@ Las tablas de abreviaturas, alias, tipos de CartoCiudad, causas de la DGT y valo
 objetos literales; consultarlos con `DICC[x]` devuelve funciones heredadas para «constructor» o
 «toString». Se consulta con `own()` (`web/src/util/own.ts`) en todo lo que recibe texto de fuera, en vez
 de convertir las tablas a `Map` (más cambios, mismo resultado).
+
+# Decisiones de la RC3
+
+## D34 · Lugares en un fichero por país, leído por trozos
+
+El índice de la RC2 eran miles de celdas en una rama de Git: solo España y una fuente. La RC3 publica un fichero por país
+(`.atl`) con celdas por capa, índice de nombres y municipios, y la app pide con `Range` solo lo que necesita. Un mismo fichero
+sirve en línea y descargado. Descartado: SQLite en el teléfono (no se puede leer por trozos desde un servidor sin programa) y
+una API propia (obliga a mantener un servidor para que Atajo funcione).
+
+## D35 · Primero lo publicado, después los servicios públicos
+
+«El buscador de sitios no responde» salía porque la búsqueda por tipo dependía de Overpass. Ahora los lugares salen de los
+paquetes y los servicios públicos (Photon, Nominatim, CartoCiudad, Overpass) completan sin hacer esperar. Consecuencia
+buscada: si caen todos, se sigue encontrando lo publicado.
+
+## D36 · Coincidir en el texto no es coincidir en el sitio
+
+La población escrita se reconoce sin red y manda. Un resultado fuera de ella, o al que le falta una palabra que distingue, nunca
+es «exacto» y dice a qué distancia está. Se prefiere decir «no estoy seguro» a llevar a alguien a otra ciudad: por eso algún
+acierto se enseña como aproximado.
+
+## D37 · Desaparecer de una fuente no es cerrar
+
+Un sitio que falta en una generación se conserva dos más, con menos fiabilidad y marcado como antiguo. Solo se da por cerrado
+con una prueba: el censo, OpenStreetMap o el propio proveedor, y sin nadie más reciente que lo desmienta.
+
+## D38 · En las categorías críticas, el nombre también cuenta
+
+En los datos abiertos, «hospital» incluye consultas de fisioterapia y «fire_station», tiendas de extintores. Para hospital,
+bomberos, policía, estaciones, aeropuertos, correos y cajeros, la clase de origen no basta: el nombre tiene que llevar la palabra
+que toca, en el idioma que sea. Lo que no la lleva pasa a una clase más prudente. Se pierde algún sitio con nombre raro; los de
+verdad suelen estar en OpenStreetMap, que no pasa por este filtro.
+
+## D39 · Mapas del mundo por zonas que un móvil pueda cargar
+
+Un país se parte por sus regiones oficiales hasta 560.000 cruces por zona. Es más complejo que un fichero por país, pero un
+grafo entero de Alemania no cabe en la memoria de un teléfono. Para quien descarga sigue siendo una sola operación.
+
+## D40 · Redes internacionales pequeñas y por grupos
+
+Una red europea única pesa cientos de megas. Se publican varias por grupos de vecinos y la app elige la más pequeña que tenga
+la salida y la llegada.
+
+## D41 · El camión no hereda nada del coche
+
+Ruta propia (Valhalla `truck` en línea, motor propio sin conexión) y, encima, una comprobación que no depende de quién calcule.
+Si no hay ruta válida, no hay ruta: no se ofrece la de coche ni como último recurso. Con pocos datos en la zona se dice
+«Comprobación incompleta».
+
+## D42 · Un servidor que dice que no, se respeta
+
+Wikidata y Geofabrik limitan a quien pregunta demasiado. Las consultas se agrupan en una sola, con esperas, y si el servidor no
+atiende, el país se queda con lo publicado hasta la siguiente generación. No se reparte el trabajo entre máquinas para seguir
+preguntando.
+
+## D43 · Correcciones de la gente: en su teléfono al momento, en el de los demás cuando alguien las revise
+
+Aplicarlas a todos sin revisar abre la puerta a borrar la competencia. Aplicarlas solo cuando se revisen deja a quien avisa
+viendo el error. Se hacen las dos cosas.
+
+## D44 · Festivos calculados
+
+Los horarios («PH off») necesitan saber si hoy es festivo. Se calculan los nacionales de cada país (los móviles, desde la
+Pascua) en vez de depender de otro servicio. Los autonómicos y locales no se saben y la ficha lo avisa en los días dudosos.
+
+## D45 · Sin tareas programadas hasta tener autorización
+
+La actualización periódica está escrita, pero GitHub solo la ejecuta desde la rama principal. Añadir esos ficheros a `main` es
+decisión del propietario, así que hoy se lanza a mano.

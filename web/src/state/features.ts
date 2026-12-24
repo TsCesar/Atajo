@@ -3,7 +3,12 @@
  * todas preguntan aquí. Hoy `launchFree` está activo y todo está incluido para todos; no hay cobros.
  * Ver docs/freemium.md.
  */
-export type Tier = 'free' | 'premium' | 'business';
+export type Tier = 'free' | 'premium' | 'truck' | 'business';
+/**
+ * Modalidades previstas: Free (navegación y búsqueda), Premium (turismo y funciones avanzadas), Truck (transporte
+ * profesional) y Business (integraciones y flotas). Qué funciones trae cada una además de las suyas.
+ */
+export const INCLUDES: Record<Tier, Tier[]> = { free: ['free'], premium: ['free', 'premium'], truck: ['free', 'truck'], business: ['free', 'premium', 'truck', 'business'] };
 
 export interface Feature {
   id: string;
@@ -29,6 +34,10 @@ export const FEATURES: Feature[] = [
   { id: 'offline-routing', name: 'Rutas y búsqueda sin conexión', tier: 'free', on: true, rollout: 100 },
   { id: 'explore-multiday', name: 'Itinerarios de varios días', tier: 'premium', on: true, rollout: 100 },
   { id: 'smart-stops-fuel', name: 'Gasolineras por ahorro en la ruta', tier: 'free', on: true, rollout: 100 },
+  { id: 'guides', name: 'Guías turísticas descargables', tier: 'premium', on: true, rollout: 100 },
+  { id: 'truck', name: 'Rutas para camión, furgón y autocaravana, con sus restricciones', tier: 'truck', on: true, rollout: 100 },
+  { id: 'truck-plan', name: 'Jornadas, descansos, costes y varias entregas', tier: 'truck', on: true, rollout: 100 },
+  { id: 'business-links', name: 'Rutas con paradas y vehículo desde otras aplicaciones', tier: 'business', on: true, rollout: 100 },
 ];
 
 /**
@@ -36,8 +45,8 @@ export const FEATURES: Feature[] = [
  * ninguno: `limit()` devuelve Infinity.
  */
 export const LIMITS: Record<string, Record<Tier, number>> = {
-  'offline.regions': { free: 1, premium: 50, business: Infinity },
-  'eta.history.days': { free: 30, premium: 365, business: 365 },
+  'offline.regions': { free: 1, premium: 50, truck: 50, business: Infinity },
+  'eta.history.days': { free: 30, premium: 365, truck: 365, business: 365 },
 };
 
 /** Mientras sea true, todo lo de pago está incluido para todos. Cambiarlo exige autorización expresa. */
@@ -61,7 +70,7 @@ export function storedEntitlements(store: Store = LS): Entitlements | null {
   try {
     const e = JSON.parse(store?.getItem('derechos') ?? 'null');
     if (!e || !Array.isArray(e.tiers) || typeof e.until !== 'number') return null;
-    const tiers = e.tiers.filter((t: unknown): t is Tier => t === 'premium' || t === 'business');
+    const tiers = e.tiers.filter((t: unknown): t is Tier => t === 'premium' || t === 'truck' || t === 'business');
     return tiers.length ? { tiers, until: e.until + GRACE_DAYS * 86400e3 } : null;
   } catch {
     return null;
@@ -135,19 +144,17 @@ export function bucket(store: Pick<Storage, 'getItem' | 'setItem'> | null = type
   }
 }
 
-/** Plan efectivo: durante el lanzamiento, todo incluido. */
-export function tierOf(o: { launchFree?: boolean; ent?: Entitlements | null; now?: number } = {}): Tier | 'launch' {
-  if (o.launchFree ?? LAUNCH_FREE) return 'launch';
+/** Modalidades en vigor: durante el lanzamiento, todas. Se pueden tener varias a la vez (Premium y Truck). */
+export function tiersOf(o: { launchFree?: boolean; ent?: Entitlements | null; now?: number } = {}): Tier[] {
+  if (o.launchFree ?? LAUNCH_FREE) return ['free', 'premium', 'truck', 'business'];
   const e = o.ent === undefined ? storedEntitlements() : o.ent;
-  if (!e || (o.now ?? Date.now()) > e.until) return 'free';
-  return e.tiers.includes('business') ? 'business' : e.tiers.includes('premium') ? 'premium' : 'free';
+  return !e || (o.now ?? Date.now()) > e.until ? ['free'] : ['free', ...e.tiers];
 }
 
 /** Cuánto se permite de algo (regiones descargadas, días de historial…). */
 export function limit(id: string, o: { launchFree?: boolean; ent?: Entitlements | null; now?: number } = {}): number {
-  const t = tierOf(o);
-  if (t === 'launch') return Infinity;
-  return LIMITS[id]?.[t] ?? Infinity;
+  if (o.launchFree ?? LAUNCH_FREE) return Infinity;
+  return Math.max(...tiersOf(o).map((t) => LIMITS[id]?.[t] ?? Infinity));
 }
 
 /**
@@ -158,8 +165,5 @@ export function enabled(id: string, o: { launchFree?: boolean; ent?: Entitlement
   const f = (o.features ?? SESSION_FEATURES).find((x) => x.id === id);
   if (!f || !f.on) return false;
   if ((o.bucket ?? bucket()) >= f.rollout) return false;
-  if (f.tier === 'free' || (o.launchFree ?? LAUNCH_FREE)) return true;
-  const e = o.ent === undefined ? storedEntitlements() : o.ent;
-  if (!e || (o.now ?? Date.now()) > e.until) return false;
-  return f.tier === 'premium' ? e.tiers.includes('premium') || e.tiers.includes('business') : e.tiers.includes('business');
+  return tiersOf(o).some((t) => INCLUDES[t].includes(f.tier));
 }

@@ -6,6 +6,7 @@ import { NoBilling, PLANNED } from '../../src/billing/billing.ts';
 const fs: Feature[] = [
   { id: 'a', name: 'A', tier: 'free', on: true, rollout: 100 },
   { id: 'p', name: 'P', tier: 'premium', on: true, rollout: 100 },
+  { id: 't', name: 'T', tier: 'truck', on: true, rollout: 100 },
   { id: 'b', name: 'B', tier: 'business', on: true, rollout: 100 },
   { id: 'off', name: 'Off', tier: 'free', on: false, rollout: 100 },
   { id: 'half', name: 'Half', tier: 'free', on: true, rollout: 50 },
@@ -24,6 +25,10 @@ test('sin lanzamiento gratuito, lo de pago necesita derecho vigente', () => {
   assert.equal(enabled('p', { ...o, ent: { tiers: ['premium'], until: 500 } }), false, 'caducado');
   assert.equal(enabled('b', { ...o, ent: { tiers: ['premium'], until: 2000 } }), false);
   assert.equal(enabled('p', { ...o, ent: { tiers: ['business'], until: 2000 } }), true, 'business incluye premium');
+  // Truck es independiente de Premium; Business trae las dos, y se pueden tener Premium y Truck a la vez
+  assert.equal(enabled('t', { ...o, ent: { tiers: ['premium'], until: 2000 } }), false);
+  assert.equal(enabled('t', { ...o, ent: { tiers: ['truck'], until: 2000 } }), true); assert.equal(enabled('p', { ...o, ent: { tiers: ['truck'], until: 2000 } }), false);
+  assert.equal(enabled('t', { ...o, ent: { tiers: ['business'], until: 2000 } }), true); assert.equal(enabled('p', { ...o, ent: { tiers: ['truck', 'premium'], until: 2000 } }), true);
 });
 
 test('interruptor general y despliegue gradual', () => {
@@ -50,7 +55,7 @@ test('derechos guardados: caducan con días de gracia y no admiten planes invent
   saveEntitlements({ tiers: ['premium'], until: 1000 }, st);
   assert.equal(storedEntitlements(st)?.until, 1000 + GRACE_DAYS * 86400e3, 'sin conexión se mantiene una semana más');
   st.setItem('derechos', JSON.stringify({ tiers: ['gratis-total', 'free'], until: 9e15 }));
-  assert.equal(storedEntitlements(st), null, 'solo premium o business');
+  assert.equal(storedEntitlements(st), null, 'solo las modalidades que existen');
   st.setItem('derechos', '{basura');
   assert.equal(storedEntitlements(st), null);
   saveEntitlements(null, st);

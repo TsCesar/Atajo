@@ -1,62 +1,63 @@
-# Atajo Free, Premium y Business
+# Atajo Free, Premium, Truck y Business
 
-Arquitectura preparada para una posible monetización futura. **Estado en la 2.0: todo desbloqueado y gratis.** No hay cobros, precios públicos, suscripciones, anuncios ni bloqueos artificiales, y no se activará nada de esto sin autorización expresa del autor.
+Estructura preparada para el futuro. **Hoy todo está incluido y no se cobra nada**: sin precios a la vista, suscripciones,
+anuncios ni bloqueos. No se activará nada de esto sin autorización expresa del propietario.
+
+## Las cuatro modalidades
+
+| Modalidad | Para quién | Qué reúne | En la RC3 |
+| --- | --- | --- | --- |
+| **Atajo Free** | Todo el mundo | Navegación, buscador mundial, sitios actualizados, qué ver cerca, guía por voz, mapas y rutas sin conexión, paradas, llegada aprendida | Funciona |
+| **Atajo Premium** | Viajeros | Itinerarios, viajes de varios días, guías descargables, paradas que aprenden, estadísticas | Funciona, incluido |
+| **Atajo Truck** | Transportistas y autónomos | Vehículos profesionales, rutas con restricciones, jornadas y descansos, costes, varias entregas | Funciona, incluido; **sin validar en carretera** |
+| **Atajo Business** | Empresas y flotas | Rutas con paradas y vehículo desde otras aplicaciones | Solo los enlaces. Flotas, reparto y paneles no existen |
+
+Las tres de pago son una propuesta de reparto, no una decisión tomada. Lo que ya era gratis en la 1.0 sigue en Free.
 
 ## Principios
 
-1. Lo que hoy es gratis en la 1.0 sigue siendo gratis: buscar, planificar, navegar con voz, avisos de radares e incidencias, mapas sin conexión, favoritos.
-2. Nunca se muestra publicidad ni ofertas mientras se conduce, nunca se tapa una indicación ni un aviso urgente, nunca se interrumpe una ruta.
-3. Sin trucos: precio y renovación claros antes de pagar, cancelar en dos toques, sin cuentas atrás falsas ni botones confusos.
-4. Si algún día se cobra, una función de pago que falle sin conexión sigue funcionando durante un periodo de gracia: nadie se queda sin navegación en un túnel por una comprobación de licencia.
+1. Nunca hay ofertas mientras se conduce, ni se tapa una indicación, ni se interrumpe una ruta.
+2. Precio y renovación claros antes de pagar, y cancelar igual de fácil que contratar.
+3. Una comprobación de licencia que falle sin conexión no deja a nadie sin navegación: siete días de gracia.
+4. La seguridad no se cobra: las restricciones que afectan a una ruta de camión se enseñan siempre que haya ruta de camión.
 
 ## Cómo está hecho
 
-Un único registro de funciones (`web/src/state/features.ts`) decide qué está activo. Ninguna pantalla comprueba suscripciones por su cuenta: todas preguntan al registro.
+Un registro único (`web/src/state/features.ts`) decide qué está activo; ninguna pantalla mira planes por su cuenta.
 
-| Campo | Para qué |
+| Pieza | Qué hace |
 | --- | --- |
-| `id`, `name` | Identificador estable y nombre visible |
-| `tier` | `free`, `premium` o `business`: en qué plan estaría si se cobrara |
-| `on` | Interruptor general (para retirar una función con problemas sin publicar versión) |
-| `rollout` | Porcentaje de despliegue gradual (0-100), calculado con un número aleatorio guardado en el teléfono, sin identificar a nadie |
-| `launchFree` | Global. Mientras sea `true` (hoy), todo lo de pago está incluido para todos |
+| `tier` | A qué modalidad pertenece cada función |
+| `INCLUDES` | Qué trae cada modalidad. Truck y Premium son independientes y se pueden sumar; Business incluye las dos |
+| `LAUNCH_FREE` | Mientras sea `true`, todo está incluido. Una prueba automática falla si alguien lo cambia |
+| `on`, `rollout` | Retirar una función con un fallo grave o desplegarla poco a poco, sin publicar versión (`flags.json`). Solo apagan: nunca cambian de plan ni activan cobros |
+| `storedEntitlements` | Derechos con caducidad y siete días de gracia. Hoy no hay ninguno |
+| `limit()` | Límites por modalidad. Hoy, sin límite |
+| `billing/billing.ts` | Interfaz para Google Play Billing con una única implementación, `NoBilling`, que no puede cobrar. El APK no lleva la biblioteca de Google ni el permiso de facturación |
 
-El derecho a usar una función (`entitled`) se calcula en el teléfono: con `launchFree` activo, todo es `true`. Cuando exista un sistema de cobro, su resultado se guardará con fecha de caducidad y periodo de gracia, de modo que funcione sin conexión.
+«Cuenta y plan» enseña las cuatro modalidades con lo que incluyen, sin precios ni botones de compra.
 
-## RC1: lo que ya funciona (sin cobrar nada)
+Atajo Truck está en módulos propios (`web/src/truck/`, `state/truck.ts`, `ui/truck.tsx`) para poder publicarlo aparte sin
+arrastrar el resto.
 
-- **Registro integrado** en todos los módulos (`web/src/state/features.ts`): paradas, llegada, qué ver, guía por voz, mapas y rutas sin conexión, perfiles gráficos, itinerarios, varios días, estadísticas. Ninguna pantalla decide por su cuenta.
-- **Derechos** guardados con caducidad y **7 días de gracia** sin conexión (`storedEntitlements`). Hoy no hay ninguno: `LAUNCH_FREE = true` y todo está incluido.
-- **Límites por plan** (`limit()`): regiones descargadas y días de historial. Durante el lanzamiento, sin límite.
-- **Ajustes remotos** (`flags.json` del repositorio): interruptor de emergencia y despliegue gradual por cubo aleatorio del teléfono (0-99, sin identificar a nadie). Solo apagan o gradúan; nunca cambian de plan ni activan cobros; se aplican en el arranque siguiente.
-- **Facturación preparada** (`web/src/billing/billing.ts`): interfaz para Google Play Billing con `NoBilling` como única implementación. La app no incluye la biblioteca de Google ni el permiso de facturación y no muestra precios.
-- **«Tu plan»** (Ajustes): dice que todo está incluido durante el lanzamiento, qué funciones hay y si alguna está apagada o aún no ha llegado; sin precios ni botones de compra.
-- Pruebas: `web/test/unit/features.test.ts` (8) y e2e «tu plan…».
+## Lo que haría falta para cobrar, por orden
 
-Para activar cobros harían falta, por este orden y con autorización expresa: aprobar precios y condiciones, cuenta de comerciante en Google Play, productos en Play Console, implementación nativa de `Billing`, verificación de compras en servidor propio, textos legales y poner `LAUNCH_FREE` a `false` en una versión nueva.
+1. Autorización del propietario y precios aprobados.
+2. **Condiciones de los servicios**: Open-Meteo gratuito no admite uso comercial, y los servidores públicos de rutas y búsqueda
+   son para uso moderado. Con ingresos hay que sustituirlos ([`costes.md`](costes.md)).
+3. Cuenta de comerciante en Google Play, productos en Play Console e implementación nativa de `Billing`.
+4. Servidor propio para comprobar las compras. Nunca solo en el teléfono.
+5. Textos legales: condiciones, privacidad, desistimiento, facturación e IVA.
+6. Para Truck, además: validación en carretera y, según el país, datos comerciales de restricciones.
+7. Para Business: cuentas, servidor y contratos de tratamiento de datos.
 
-## Planes propuestos (no aprobados para publicación)
+**Comisiones de Google Play** ([página oficial](https://support.google.com/googleplay/android-developer/answer/112622),
+consultada el 22/12/2026): en el EEE, Reino Unido y Estados Unidos, 10 % de servicio en suscripciones y 5 % más si se usa su
+sistema de cobro.
 
-| | Free | Premium | Business |
-| --- | --- | --- | --- |
-| Precio propuesto | 0 € | 3,99 €/mes o 29,99 €/año (configurable) | A medida |
-| Navegación, voz, avisos, mapas sin conexión por zonas | ✓ | ✓ | ✓ |
-| Candidatas a Premium | — | Personalización avanzada de paradas inteligentes, estadísticas ampliadas, itinerarios de varios días, temas y vehículos extra | ✓ |
-| Business | — | — | Destinos compartidos de equipo, favoritos de empresa, informes de viaje con consentimiento |
+## Business: condiciones que no se negocian
 
-Las candidatas a Premium son una propuesta. Ninguna está marcada como de pago en la 2.0, y algunas aún no existen (están en [`pendiente.md`](pendiente.md)).
-
-## Cobros en Android e iOS (estudio, sin activar)
-
-- **Google Play.** Para contenido digital dentro de la app hay que usar Google Play Billing o una de las alternativas permitidas. Desde el 30 de junio de 2026, en el EEE, Reino Unido y EE. UU., las suscripciones con renovación automática pagan un 10 % de comisión de servicio y, si se usa el sistema de cobro de Google, un 5 % adicional ([Google](https://support.google.com/googleplay/android-developer/answer/112622)). Requisitos: cuenta de desarrollador, perfil de pagos, la biblioteca Play Billing (necesita compilar con Gradle; la compilación actual sin Gradle no la admite) y verificación de compras en un servidor propio.
-- **App Store.** StoreKit 2 cuando exista la versión para iOS.
-- **Lo que falta antes de cobrar**: textos legales (condiciones, privacidad, desistimiento), facturación e IVA, servidor de verificación de compras, cambiar los servicios con condiciones no comerciales (Open-Meteo) y revisar las de los demás ([`costes.md`](costes.md)).
-
-## Business (hoja de ruta, solo documentada)
-
-Para flotas y equipos. Nada implementado.
-
-- **Destinos y paradas compartidos** por un responsable, sin seguimiento de los conductores.
-- **Informes de viaje** solo si el conductor los activa, ve qué se comparte y puede pararlos.
-- **Nada de rastreo encubierto**: el seguimiento de conductores en España exige base legal (RGPD), información previa, proporcionalidad y, en su caso, evaluación de impacto y participación de la representación de los trabajadores. Atajo no lo ofrecerá sin esas garantías.
-- **Infraestructura**: requeriría cuentas, servidor propio y acuerdos de tratamiento de datos; su coste no está incluido en [`costes.md`](costes.md).
+- El seguimiento de conductores exige base legal, información previa y proporcionalidad (RGPD), y en España la participación de
+  la representación de los trabajadores. Atajo no lo ofrecerá sin esas garantías.
+- Los informes de viaje, solo si el conductor los activa y ve qué se comparte.
+- Las claves de servicios de empresa nunca van dentro del APK.

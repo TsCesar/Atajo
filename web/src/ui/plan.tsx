@@ -15,12 +15,15 @@ import { activeTruck, physical } from '../state/truck.ts';
 import { countryName } from '../api/world.ts';
 import { modeName } from '../truck/profiles.ts';
 import { TruckCard, truckLine, VEHICLE_ICON } from './truck.tsx';
+import { enabled } from '../state/features.ts';
 import { Btn, Icon, landscape, Row, Shield, Sheet, Spinner, Toggle, type IconName } from './kit.tsx';
 import { maneuverSvg } from './maneuver.ts';
 
-export const MODES: { v: Mode; label: string; n: IconName }[] = [
+const ALL_MODES: { v: Mode; label: string; n: IconName }[] = [
   { v: 'car', label: 'Coche', n: 'car' }, { v: 'moto', label: 'Moto', n: 'motorcycle' }, { v: 'bike', label: 'Bici', n: 'bicycle' }, { v: 'foot', label: 'A pie', n: 'person-simple-walk' }, { v: 'truck', label: 'Camión', n: 'truck' },
 ];
+/** Con Atajo Truck retirado a distancia (un fallo grave en las restricciones, por ejemplo) no se ofrece ir en camión. */
+export const MODES = ALL_MODES.filter((m) => m.v !== 'truck' || enabled('truck'));
 
 /** Origen, paradas y destino. */
 function Stops() {
@@ -170,7 +173,7 @@ export function Planner() {
               {p.from ? <Btn n="play" label="Ver el recorrido" kind="main" onClick={() => go(true)} /> : <Btn n="navigation-arrow" label="Iniciar" kind="main" disabled={blocked} onClick={() => go()} />}
               {!p.from && <Btn n="play" label="Simular" onClick={() => go(true)} />}
             </div>
-            {r.mode === 'truck' && <Row lead={<i class="dot"><Icon n="steering-wheel" s={18} /></i>} title="Tiempos de conducción y costes" sub="Pausas, descansos, dónde parar y gasto del viaje" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'truckhours' })} />}
+            {r.mode === 'truck' && enabled('truck-plan') && <Row lead={<i class="dot"><Icon n="steering-wheel" s={18} /></i>} title="Tiempos de conducción y costes" sub="Pausas, descansos, dónde parar y gasto del viaje" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'truckhours' })} />}
             {wx.value && <p class={`wx ${wx.value.bad ? 'bad' : ''}`}><Icon n={wx.value.icon as IconName} s={20} />A tu llegada: {wx.value.temp}°, {wx.value.text.toLowerCase()}</p>}
             {r.restricted && <p class="note">La ruta pasa por calles de acceso restringido (solo residentes, zonas de bajas emisiones, carga y descarga…). Comprueba si tu vehículo puede entrar.</p>}
             {r.gaps && <p class="note warn">No tienes descargadas las carreteras de {r.gaps.map(countryName).join(' ni las de ')}: esta ruta puede dar un rodeo. Con conexión se calcula por todos los países.</p>}

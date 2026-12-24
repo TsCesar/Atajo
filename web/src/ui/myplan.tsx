@@ -5,7 +5,12 @@ import { bucket, enabled, featureList, LAUNCH_FREE, type Tier } from '../state/f
 import { Icon, Row } from './kit.tsx';
 import { Page } from './panels.tsx';
 
-const TIER: Record<Tier, string> = { free: 'Gratis siempre', premium: 'Incluida durante el lanzamiento', business: 'Incluida durante el lanzamiento' };
+const PLANS: [Tier, string, string][] = [
+  ['free', 'Atajo Free', 'Navegación y búsqueda. Gratis siempre'],
+  ['premium', 'Atajo Premium', 'Turismo y funciones avanzadas. Incluido, sin coste'],
+  ['truck', 'Atajo Truck', 'Transporte profesional. Incluido, sin coste'],
+  ['business', 'Atajo Business', 'Empresas y flotas. Incluido lo que ya existe, sin coste'],
+];
 
 /**
  * Tu plan: qué incluye Atajo hoy. Sin precios (no están aprobados) y sin botón de compra (la app no
@@ -18,11 +23,16 @@ export function MyPlan() {
   return (
     <Page title="Tu plan">
       <p>{LAUNCH_FREE ? 'Durante el lanzamiento, Atajo es gratis y completo: todas las funciones incluidas, sin anuncios, sin cuentas y sin cobros.' : 'Funciones de tu plan.'}</p>
-      {featureList().map((f) => {
-        const on = enabled(f.id);
-        const why = !f.on ? 'Desactivada temporalmente' : b >= f.rollout ? 'Llegará pronto a tu teléfono' : TIER[f.tier];
-        return <Row key={f.id} lead={<Icon n={on ? 'check' : 'clock'} s={20} />} title={f.name} sub={why} />;
-      })}
+      {PLANS.map(([tier, name, about]) => (
+        <section key={tier}>
+          <h3 class="sec">{name}</h3>
+          <p class="fine">{about}</p>
+          {featureList().filter((f) => f.tier === tier).map((f) => {
+            const why = !f.on ? 'Desactivada temporalmente' : b >= f.rollout ? 'Llegará pronto a tu teléfono' : undefined;
+            return <Row key={f.id} lead={<Icon n={enabled(f.id) ? 'check' : 'clock'} s={20} />} title={f.name} sub={why} />;
+          })}
+        </section>
+      ))}
       <h3 class="sec">Compras</h3>
       <p class="fine">{can.value === false || can.value === null ? 'No hay compras: esta versión no tiene ningún sistema de cobro.' : 'Compras disponibles.'} Nada de lo que usas hoy dejará de funcionar sin avisar antes.</p>
     </Page>
