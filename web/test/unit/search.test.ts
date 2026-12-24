@@ -5,6 +5,7 @@ import { parseIntent } from '../../src/search/intent.ts';
 import { OpenIndex } from '../../src/search/openindex.ts';
 import { fromPhoton } from '../../src/search/parse.ts';
 import { edits, fold, match, sound, tokens, typedAs, wordScore } from '../../src/search/text.ts';
+import { Gazetteer } from '../../src/search/gazetteer.ts';
 import type { Place } from '../../src/types.ts';
 
 // Respuestas de prueba con la forma de cada servicio. El caso del karting reproduce lo que pasa de verdad:
@@ -381,5 +382,28 @@ test('un nombre en griego o en japonés no se tira si lo encuentra el buscador p
   assert.equal(r.hits.length, 2);
   const l = rankAll(tokens('καφέ'), 'καφέ', [[{ id: '1', name: 'Καφέ Αθηνά', kind: 'Cafetería', at: [23.7, 37.97], src: ['osm'] }, { id: '2', name: 'Καφέ Δελφοί', kind: 'Cafetería', at: [23.7002, 37.9701], src: ['osm'] }]], [23.7, 37.97]);
   assert.equal(l.length, 2, 'dos cafés pegados con nombres distintos son dos');
+});
+
+test('«H&M» y «C&A»: una letra, «&» y otra letra son un nombre', () => {
+  for (const n of ['H&M', 'H & M', 'h&m', 'H y M']) assert.equal(match(tokens('H&M'), n).exact, true, n);
+  assert.equal(match(tokens('C&A'), 'C&A').exact, true); assert.ok(match(tokens('hm'), 'H&M').complete, 'sin el «&»');
+  assert.equal(match(tokens('H&M'), 'H&N').complete, false); assert.equal(match(tokens('Calle'), 'C&A').complete, false, 'C&A no es una calle'); assert.equal(match(tokens('C&A'), 'Calle de Alcalá').complete, false);
+  assert.ok(match(tokens('B&B Hotel'), 'B&B HOTEL Madrid Centro').complete); assert.equal(match(tokens('Marks & Spencer'), 'Marks & Spencer').exact, true); assert.equal(match(tokens('Bar Pepe y Ana'), 'Bar Pepe & Ana').exact, true);
+  // «C/ Mayor» sigue siendo la calle Mayor
+  for (const a of ['C/ Mayor', 'C. Mayor', 'c mayor', 'Hotel C/ Mayor']) assert.ok(tokens(a).key.includes('calle'), a);
+  for (const a of ['A.C. Vecchietti', 'C. C. Forum', 'Govoni G&C']) assert.ok(!tokens(a).key.includes('calle'), a);
+});
+
+test('una calle con nombre de ciudad es la calle, y una playa de aquí no es de una ciudad de fuera', async () => {
+  const T = { n: ['Toledo', 'Bolonia|Bologna', 'Madrid', 'Salamanca'], x: [-4024, 11343, -3703, -5664], y: [39858, 44494, 40417, 40965], c: 'ES IT ES ES', p: [85, 387, 3300, 144], l: [160, 161, 307, 130] };
+  const towns = async () => new Gazetteer(T), at = (lon: number, lat: number): [number, number] => [lon, lat];
+  const env = (features: unknown[]) => fakeEnv([[/photon/, { features }], [/nominatim/, []]], { index: null, towns } as never);
+  const street = photonFeature('Calle de Toledo', at(-3.7087, 40.4118), 'highway', 'residential', { countrycode: 'ES', city: 'Madrid' });
+  const a = await runSearch(env([street]), 'Calle Toledo', { near: at(-3.7038, 40.4168), deep: true });
+  assert.equal(a.place, undefined); assert.equal(a.hits[0]?.away, undefined); assert.match(a.hits[0]?.name ?? '', /Toledo/);
+  assert.equal((await runSearch(env([]), 'Plaza Mayor Salamanca', { near: at(-3.7038, 40.4168), deep: true })).place?.name, 'Salamanca', 'aquí sí es la ciudad');
+  const beach = photonFeature('Playa de Bolonia', at(-5.7738, 36.0854), 'natural', 'beach', { countrycode: 'ES' }), shop = photonFeature('Playarent', at(11.2726, 44.5294), 'shop', 'rental', { countrycode: 'IT' });
+  const b = await runSearch(env([shop, beach]), 'Playa de Bolonia', { near: at(-5.5671, 42.5987), deep: true });
+  assert.deepEqual([b.hits[0]?.name, b.hits[0]?.quality, b.hits[0]?.away], ['Playa de Bolonia', 'exact', undefined]);
 });
 

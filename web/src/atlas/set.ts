@@ -7,7 +7,7 @@ import type { Place } from '../types.ts';
 import type { Category } from '../api/overpass.ts';
 import { countriesAround, countriesNear } from '../api/world.ts';
 import { dist, type BBox, type Line, type LngLat } from '../util/geo.ts';
-import { fold, match, type Tokens, isTypeWord, typedAs } from '../search/text.ts';
+import { fold, isTypeWord, match, pairOf, type Tokens, typedAs } from '../search/text.ts';
 import type { AtlasPlace, Layer, MuniRow, NameRow } from './format.ts';
 import { categoryTest, isOsmCat, kindOfCat, layersOfApp, tagsOf } from './kinds.ts';
 import { readable } from './names.ts';
@@ -233,7 +233,7 @@ export class AtlasSet {
       };
       // Por la palabra más rara. Si nada lleva todas, esa palabra puede no estar en el nombre registrado («Karting GP de
       // León» consta como «Indoor Kart León»): se sigue con la siguiente
-      let left = words.length ? words : q.key, complete = true;
+      let left = words.length ? [...words, ...words.flatMap((w) => pairOf(w) ?? [])] : q.key, complete = true;
       for (let n = 0, few = false; n < 3 && left.length && (!whole || (few && n < 2)); n++) {
         const r = await k.file.byName(left, { fuzzy: true, open: q.open, signal: o.signal });
         if (!n) complete = r.complete;

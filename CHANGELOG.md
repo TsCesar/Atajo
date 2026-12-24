@@ -19,7 +19,7 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
   fiabilidad medida, estado (contrastado, sin confirmar, antiguo, puede haber cerrado, cerrado) y detección de aperturas,
   sucursales nuevas, cierres, traslados, cambios de nombre, dirección, horario, teléfono y servicios. Se actualizan sin publicar
   un APK, por trozos, con comprobación y vuelta atrás.
-- **Buscador mundial**: 39.600 poblaciones reconocidas sin red, direcciones oficiales de seis países, sitios conocidos de todo el
+- **Buscador mundial**: 47.800 poblaciones reconocidas sin red, direcciones oficiales de seis países, sitios conocidos de todo el
   mundo y ámbitos nuevos (provincia y otro país). Los tipos de sitio se pueden pedir en la lengua de allí («Apotheke», «gas
   station») y en catalán, gallego y euskera.
 - **Sugerir un cambio** en cualquier sitio (ocho tipos), con moderación en el servidor opcional.
@@ -77,6 +77,9 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
 - **En qué país está cada sitio**: el norte de Noruega, Suecia, Finlandia y Alaska salía ruso y el norte de Australia, de Fiyi. En
   Capri, Lampedusa, Sérifos, Isla Mujeres o Cayo Hueso no salía ninguno, y Melilla caía en Marruecos: se buscaba en los lugares de
   otro país.
+- **7.786 ciudades que la app no conocía**: Bolonia, Nantes, Coímbra, Managua, todas las neerlandesas… «Farmacias en Ámsterdam»
+  buscaba en el Amsterdam de Nueva York.
+- **«H&M» y «C&A»** no encontraban sus tiendas, y «Calle Toledo», en Madrid, buscaba en Toledo.
 - **Policía, bomberos, hospitales, estaciones y correos fuera de Europa occidental**: se exigía que lo dijera el nombre, pero en pocas
   lenguas. Faltaban 3.500 oficinas de correos en Polonia, 1.400 comisarías en Tailandia y 600 en Turquía, entre otras.
 - «Qué ver» ya no empieza por un club de fútbol o una academia famosos.

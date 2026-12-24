@@ -21,7 +21,7 @@ function block(b: number): Uint8Array {
   const t = new Uint8Array(256);
   for (let i = 0; i < 256; i++) {
     const c = String.fromCharCode(b * 256 + i);
-    t[i] = /[a-z0-9ñ]/.test(c) ? 1 : /[\p{Script=Katakana}ー]/u.test(c) ? 4 : /(?=[\p{L}\p{M}])[\p{Script=Han}\p{Script=Hiragana}\p{Script=Hangul}\p{Script=Thai}]/u.test(c) ? 3 : /(?![\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}])[\p{L}\p{M}]/u.test(c) ? 2 : 0;
+    t[i] = /[a-z0-9ñ]/.test(c) || c === AMP ? 1 : /[\p{Script=Katakana}ー]/u.test(c) ? 4 : /(?=[\p{L}\p{M}])[\p{Script=Han}\p{Script=Hiragana}\p{Script=Hangul}\p{Script=Thai}]/u.test(c) ? 3 : /(?![\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}])[\p{L}\p{M}]/u.test(c) ? 2 : 0;
   }
   return (BLOCKS[b] = t);
 }
@@ -60,12 +60,16 @@ export function bare(s: string): string {
     .replace(/[ىی]/g, 'ي').replace(/ک/g, 'ك').replace(/ة/g, 'ه');
   return u;
 }
+/** «H&M», «C & A», «H y M»: una letra, «&» y otra letra son un nombre, y no dos letras sueltas que no se buscan. Van juntas con este signo en medio. */
+const AMP = '\ue000', PAIR = /(?<![\p{L}\p{N}&])([\p{L}\p{N}])(?:\s?[&+]\s?|\s[yY]\s)([\p{L}\p{N}])(?![\p{L}\p{N}&])/gu;
+/** Quien busca «HM» no pone el «&». */
+export const pairOf = (w: string) => (/^[a-z]{2}$/.test(w) ? w[0] + AMP + w[1] : undefined);
 /** ¿Hay letras que no son de las nuestras? Ahí no se perdonan erratas: 東大寺 y 西大寺 son dos templos. */
 const exotic = (w: string) => /[^a-z0-9ñ]/.test(w);
 
 /** Minúsculas, sin tildes ni diéresis (la ñ se conserva) y sin signos. */
 export function fold(s: string): string {
-  const t = bare(s);
+  const t = bare(/[&+]|\s[yY]\s/.test(s) ? s.replace(PAIR, `$1${AMP}$2`) : s);
   return /[^\x00-\u036f\u2000-\u206f]/.test(t) ? apart(t).trimEnd() : t.replace(/[^a-z0-9ñ]+/g, ' ').trim();
 }
 
@@ -113,12 +117,14 @@ export interface Tokens {
 export function tokens(s: string): Tokens {
   const all: string[] = [];
   // «P. I. de Benetússer» es un polígono industrial; «P.I.» en medio de un nombre también
-  for (const w of fold(s.replace(/(^|[\s,(])P\.?\s?I\.(?=\s|,|\)|$)/gi, '$1poligono industrial')).split(' ')) {
-    if (!w) continue;
-    const x = own(ABBR, w);
+  const words = fold(s.replace(/(^|[\s,(])P\.?\s?I\.(?=\s|,|\)|$)/gi, '$1poligono industrial')).split(' ');
+  words.forEach((w, i) => {
+    if (!w) return;
+    // «C/ Mayor» o «C. Mayor» es una calle; la C de «A.C. Vecchietti» o de «C. C. Forum», no
+    const x = w === 'c' && !(i === 0 && words.length > 1 && words[1].length > 2) && !/(?<!\p{L})c\s?\//iu.test(s) ? undefined : own(ABBR, w);
     if (x) all.push(...x.split(' '));
     else all.push(own(CANON, w) ?? w);
-  }
+  });
   const key = all.filter((w) => !STOP.has(w));
   const open = /\S$/.test(s) ? all[all.length - 1] : undefined;
   return { key: key.length ? key : all, all, nums: all.filter((w) => /^\d+$/.test(w)), open };
@@ -182,6 +188,7 @@ export function wordScore(q: string, t: string, prefix = true): number {
   if (q === t) return 1;
   // Un número es ese número: el portal 1 no es el 15
   if (/^\d+$/.test(q) || /^\d+$/.test(t)) return 0;
+  if (t[1] === AMP && t.length === 3 && q === t[0] + t[2]) return 0.97;
   if (exotic(q) || exotic(t)) return q.length >= 2 && t.startsWith(q) ? (q.length >= 3 ? 0.92 : 0.8) : t.length >= 3 && q.startsWith(t) ? 0.8 : 0;
   // Principio de palabra: la que se está escribiendo, o una larga; nunca una forma normalizada («kart»)
   if (t.startsWith(q) && (t.length === q.length + 1 || (!CANON_WORDS.has(q) && ((prefix && q.length >= 2) || q.length >= 5)))) return q.length >= 4 ? 0.92 : 0.8;
