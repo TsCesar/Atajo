@@ -131,7 +131,7 @@ test('planificador: variedad antes que una ristra de iglesias', () => {
 });
 
 test('planificador: si la visita siguiente se come la hora de comer, se come antes', () => {
-  const l = [mk('Paseo', off(100, 0), { kind: 'ocio', importance: 0.5, cat: 'tourism:theme_park' }), mk('Palacio', off(200, 0), { kind: 'historia', importance: 0.95, cat: 'castle' })];
+  const l = [mk('Paseo', off(100, 0), { kind: 'ocio', importance: 0.5, cat: 'tourism:theme_park' }), mk('Zoo', off(200, 0), { kind: 'ocio', importance: 0.6, cat: 'tourism:zoo' })];
   const t = simulate([1, 2], l, straight([C, ...l.map((s) => s.at)], 'foot'), prefs({ lunch: true, meal: 12, minutes: 600 }), 0, Infinity, true), k = t.events.map((e) => e.kind);
   assert.deepEqual(k.slice(0, 3), ['visita', 'comida', 'visita'], k.join());
 });

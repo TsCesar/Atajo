@@ -116,10 +116,11 @@ export function simulate(order: number[], all: Sight[], mx: Matrix, p: TripPrefs
     cost.entradas += price ?? 0;
     if (car) cost.transporte += ((mx.m[at][i] / 1000) * p.perKm) / p.people;
     metersAll += mx.m[at][i]; travelAll += mx.min[at][i]; t = to; at = i;
+    // Lo muy conocido pesa mucho más que lo corriente (nadie va a Madrid a ver tres palacetes y se salta el Prado).
     // Una visita larga vale más que una parada de diez minutos, y cuatro iglesias seguidas cansan: cada una del mismo
     // tipo aporta menos que la anterior
     const again = same.get(s.kind) ?? 0;
-    same.set(s.kind, again + 1); score += ((0.15 + s.importance) * Math.sqrt(stay / 30)) / (1 + 0.35 * again);
+    same.set(s.kind, again + 1); score += ((0.1 + 1.6 * s.importance ** 2) * Math.sqrt(stay / 30)) / (1 + 0.35 * again);
     if (t + mx.min[at][0] * 60e3 > limit || spend() > budget + 1e-6) { ok = false; if (!loose) break; }
   }
   if (p.lunch && !ate && minuteOf(t0) < LUNCH[0] && order.length) ate = meal('comida', LUNCH);
@@ -155,6 +156,9 @@ export function planTrip(list: Sight[], mx: Matrix, p: TripPrefs): Trip {
   for (let d = 0; d < p.days; d++) {
     const last = d === p.days - 1, later = Math.max(0, p.days - 1 - d) * (p.night / p.people + (p.lunch ? p.meal : 0) + (p.dinner ? p.meal : 0)) * 0.6, purse = Math.max(0, money - (last ? 0 : Math.min(later, nights + later)));
     let order: number[] = [], cur = simulate([], list, mx, p, d, purse, last);
+    // Cada día se monta alrededor de lo más importante que quede: en Barcelona, la Sagrada Familia, aunque pille más lejos
+    const star = [...free].filter((i) => list[i - 1].importance >= 0.75).sort((x, y) => list[y - 1].importance - list[x - 1].importance).find((i) => simulate([i], list, mx, p, d, purse, last).ok);
+    if (star !== undefined) { order = [star]; cur = simulate(order, list, mx, p, d, purse, last); free.delete(star); }
     const value = (s: Sim, o: number[]) => s.score + o.filter((i) => must.has(i)).length * 5 - s.travel / 240;
     for (;;) {
       let best: { o: number[]; s: Sim; v: number } | null = null;

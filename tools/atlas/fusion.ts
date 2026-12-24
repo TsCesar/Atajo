@@ -62,6 +62,8 @@ const TOPO = /^(place|natural|waterway|landuse|railway|public_transport|aeroway|
 const TOPO_ADDS = new Set('estacion estacio station gare bahnhof stazione estacao train tren railway ferrocarril adif renfe feve cercanias apeadero halte parada stop autobuses bus metro area servicio aeropuerto airport aerodromo playa beach pico peak monte poligono industrial parque empresarial pueblo municipio town village city barrio de la el'.split(' '));
 /** Lo que una fuente añade al nombre sin que sea otro negocio: el oficio, la forma jurídica, «tienda», «oficina»… */
 const ADDS = new Set([...GENERIC, ...'clinic centre center tienda local oficina office official oficial sucursal agencia comercio comercial empresa company co ltd limited gmbh spa srl sarl sas lda inc cajero atm automatico concesionario carniceria chacineria charcuteria fruteria pescaderia ferreteria libreria papeleria zapateria calzados joyeria relojeria optica opticas floristeria muebles moda ropa complementos informatica electricidad fontaneria autoescuela inmobiliaria asesoria gestoria abogados abogado seguros construcciones reformas instalaciones transportes viajes estetica belleza barberia peluqueros fisioterapia veterinaria veterinario podologia psicologia academia escuela infantil gimnasio deportes bodega bodegas vinos residencia mayores hospital neumaticos recambios auto autos coches museo galeria cathedral catedral basilica church capilla ermita santuario monasterio convento castillo palacio torre puente teatro cine biblioteca kiosko kiosco boulangerie patisserie tabac coiffure garage boutique bistro brasserie salon boucherie epicerie ristorante trattoria albergo farmacia negozio parrucchiere officina pharmacy surgery dentist takeaway pub inn cafe coffee bakery backerei metzgerei gasthof gasthaus apotheke praxis friseur'.split(' ')]);
+/** Junto a un monumento solo se admite de más la palabra que dice qué es: «Tienda Librería de la Alhambra» no es la Alhambra. */
+const SIGHT_ADDS = new Set('iglesia parroquia ermita capilla catedral basilica convento monasterio santuario templo mezquita museo palacio castillo alcazar alcazaba torre muralla murallas puente fuente plaza parque jardin jardines teatro monumento ruinas yacimiento edificio casa antiguo antigua real historico historica conjunto monumental oficial official church cathedral chapel castle palace museum tower bridge theatre theater park garden square eglise cathedrale chateau kirche dom schloss chiesa castello igreja castelo'.split(' '));
 /** Categorías de Overture que hablan de un lugar y no de un negocio. */
 const GEO = /(^|_)(city|town|village|hamlet|locality|municipality|neighbou?rhood|region|district|island|county|geographic|landmark|topic|place|public_plaza|square|area|river|lake|mountain|beach|bay|natural|valley)($|_)/;
 /** Tipos que cada fuente llama a su manera y pueden ser el mismo sitio. */
@@ -102,7 +104,9 @@ export function same(a: W, b: W, d: number): number {
     }
     // Los apartamentos o el quiosco de la Plaza Mayor no son la Plaza Mayor
     const sight = SIGHT.test(a.cat) !== SIGHT.test(b.cat);
-    if (sight && !cat && extra.some((x) => !ADDS.has(x) && !town.has(x))) return 0;
+    if (sight && !cat && extra.some((x) => !SIGHT_ADDS.has(x) && !town.has(x))) return 0;
+    // El bar «Alhambra» de la esquina no es la Alhambra
+    if (sight && (groupOf(A) === 'comer' || groupOf(B) === 'comer')) return 0;
     if (core.length < 2 && extra.length) {
       // Con una sola palabra que distinga, tiene que ser la misma («Mango» no es «Pérez Manga») y lo demás, relleno
       if (core.length && !l.includes(core[0])) return 0;
@@ -312,6 +316,7 @@ export function confirmOfficial(places: W[], official: W[], now: number): { conf
 export interface WdRow { q: string; l: number; x: number; y: number; n: string; alt?: string[]; d?: string; w?: string; a?: string; k: string; c: string; h?: string[]; img?: string; /** país, en el paquete del mundo */ t?: string; iata?: string }
 export const impOf = (links: number) => Math.min(1, Math.log10(1 + links) / 2.1);
 /** Wikidata: completa lo que ya hay (importancia, foto, descripción, protección) y añade lo que falta. */
+const NAMELESS = new Set('historic historical old town centre center city district downtown altstadt centro historico casco antiguo viejo ciudad zona ensanche'.split(' '));
 export function addWikidata(places: W[], rows: WdRow[]): { completados: number; nuevos: number } {
   const byId = new Map<string, W[]>(), g = new Grid<W>();
   for (const p of places) {
@@ -320,6 +325,8 @@ export function addWikidata(places: W[], rows: WdRow[]): { completados: number; 
   }
   let done = 0, added = 0;
   const put = (p: W, r: WdRow) => {
+    // Un nombre que no dice nada («historic centre») cede ante el de Wikidata en español («centro histórico de Córdoba»)
+    if (p.name && tk(p).key.every((w) => NAMELESS.has(w)) && r.n && r.n !== p.name && tokens(r.n).key.length > tk(p).key.length) { p.alt = [p.name, p.alt].filter(Boolean).join('|').slice(0, 200); p.name = r.n[0].toUpperCase() + r.n.slice(1); p.tk = undefined; p.pre = undefined; }
     p.imp = Math.max(p.imp ?? 0, impOf(r.l), r.h ? 0.12 : 0, r.img ? 0.05 : 0);
     p.wd = r.q; p.src |= SRC.wikidata;
     const t: Record<string, string> = { ...(p.tags ?? {}) };

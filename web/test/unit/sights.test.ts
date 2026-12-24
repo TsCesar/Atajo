@@ -33,6 +33,7 @@ test('ficha de visita: precio, gratis y protección salen de los datos', () => {
   assert.equal(sightOf(pl('tourism:viewpoint'), 'ES', '')!.fee, 'gratis', 'un mirador es un espacio público');
   assert.equal(sightOf(pl('tourism:viewpoint', { tags: { access: 'private' } }), 'ES', '')!.fee, undefined);
   assert.equal(sightOf(pl('historic:castle'), 'ES', '')!.fee, undefined, 'si no se sabe, no se dice que es gratis');
+  assert.equal(sightOf(pl('tourism:artwork', { hours: 'Mo-Su 09:00-21:00', imp: 0.8, tags: { building: 'apartments' } }), 'ES', '')!.fee, undefined, 'la Casa Batlló está etiquetada como obra de arte, y se paga');
 });
 
 test('el mismo monumento no sale dos veces', () => {
