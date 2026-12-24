@@ -7,6 +7,7 @@ import { createGunzip, createGzip } from 'node:zlib';
 import readline from 'node:readline';
 import { SRC, type AtlasPlace } from '../../web/src/atlas/format.ts';
 import { appOf, Grid, meters, months, sameName, type Work } from './fusion.ts';
+import { cut } from './limpieza.ts';
 
 export interface Row { p: AtlasPlace; ids: string[]; miss: number }
 /** `inside`: solo esas filas (los países grandes se comparan por franjas, para que quepan en memoria). */
@@ -74,7 +75,7 @@ export function diff(prev: Map<string, Row>, now: Work[], ymNow: number, o: { be
     if (o.hours && p.hours && o.hours !== p.hours) add('horario', p, o.hours, p.hours);
     if (o.src & p.src & SRC.osm) {
       const x = offers(o), y = offers(p), less = x.filter((v) => !y.includes(v)), more = y.filter((v) => !x.includes(v));
-      if (less.length || more.length) add('servicios', p, less.join('; ').slice(0, 160) || undefined, more.join('; ').slice(0, 160) || undefined);
+      if (less.length || more.length) add('servicios', p, cut(less.join('; '), 160) || undefined, cut(more.join('; '), 160) || undefined);
     }
     if (o.phone && p.phone && o.phone.replace(/\D/g, '').slice(-9) !== p.phone.replace(/\D/g, '').slice(-9)) add('telefono', p, o.phone, p.phone);
   }

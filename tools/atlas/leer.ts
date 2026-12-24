@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import readline from 'node:readline';
 import { SRC, type AtlasPlace } from '../../web/src/atlas/format.ts';
 import type { LngLat } from '../../web/src/util/geo.ts';
+import { cut } from './limpieza.ts';
 
 export async function* lines(file: string): AsyncGenerator<string> {
   if (!fs.existsSync(file)) return;
@@ -77,7 +78,7 @@ export function fromOsmFeature(f: any, ghosts?: Ghost[]): AtlasPlace | null {
   if (!name && !NAMELESS.test(cat)) return null;
   if (cat === 'landuse:industrial' && !name) return null;
   const tags: Tags = {};
-  for (const k in t) if ((KEEP.has(k) || SOCKET.test(k)) && t[k] && `${k}:${t[k]}` !== cat) tags[k] = String(t[k]).slice(0, 240);
+  for (const k in t) if ((KEEP.has(k) || SOCKET.test(k)) && t[k] && `${k}:${t[k]}` !== cat) tags[k] = cut(String(t[k]), 240);
   const street = t['addr:street'] ?? t['addr:place'], num = t['addr:housenumber'];
   const alts = ['name', 'name:en', 'official_name', 'alt_name', 'short_name', 'old_name', 'int_name', 'loc_name', 'name:ca', 'name:eu', 'name:gl', 'name:ast', 'name:pt', 'name:fr', 'name:de', 'name:it'].map((k) => t[k]).filter((x): x is string => !!x && x !== name);
   const web = t.website ?? t['contact:website'] ?? t.url;

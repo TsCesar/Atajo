@@ -98,7 +98,8 @@ def main():
                 name = f"{name[:-4]}-{i['sha256'][:6]}.atl"
                 os.rename(f"{a}/{i['fichero']}", f'{a}/{name}')
                 i['fichero'] = name
-                json.dump(i, open(rep, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+                # Media letra suelta en un nombre («𝐁» partida) no puede dejar sin publicar un país entero
+                json.dump(i, open(rep, 'w', encoding='utf-8', errors='replace'), ensure_ascii=False, indent=1)
             # El informe, el último: es el que da el país por publicado
             for f in [f'{a}/{name}', f'{a}/estado-{cc}.ndjson.gz', f'{a}/cambios-{cc}.ndjson', rep]:
                 # GitHub no admite ficheros vacíos: en la primera generación no hay cambios que contar

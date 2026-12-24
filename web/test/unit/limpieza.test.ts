@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { door, uniteSights, uniteTwins, type Work } from '../../../tools/atlas/fusion.ts';
-import { address, quiet, clean, nameSays, tidy } from '../../../tools/atlas/limpieza.ts';
+import { cut, address, quiet, clean, nameSays, tidy } from '../../../tools/atlas/limpieza.ts';
 import { SRC } from '../../src/atlas/format.ts';
 
 const st = () => ({ textos: 0, sinNombre: 0, cierres: 0, temporales: 0 });
@@ -16,6 +16,10 @@ test('textos: códigos de página web, alfabetos mal leídos y letras de fantas�
   for (const x of ['São Pedro', 'Constituição', 'Ãngel', 'Peña «El Ñandú»', 'R&B Bar', 'Łódź', 'カフェ', 'Lavander�a', 'AT&T', '5 < 6']) assert.equal(clean(x), x);
 });
 
+test('media letra de las que ocupan dos no se queda suelta', () => {
+  assert.equal(cut('Bar 𝐁𝐀𝐑', 5), 'Bar '); assert.equal(cut('Bar 𝐁𝐀𝐑', 6), 'Bar 𝐁'); assert.equal(cut('Bar', 9), 'Bar');
+  assert.equal(clean('Restaurante \ud835'), 'Restaurante'); assert.equal(clean('El \udc00Rincón 🍕'), 'El Rincón 🍕');
+});
 test('un nombre que dice que ha cerrado', () => {
   const s = (n: string, c = 'restaurant') => { const x = nameSays(n, c); return [x.name, x.state]; };
   assert.deepEqual(s('The Gas Lamp Lounge (Closed)', 'amenity:bar'), ['The Gas Lamp Lounge', 'cerrado']);

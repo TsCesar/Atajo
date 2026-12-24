@@ -8,6 +8,7 @@ import { appCategoryOfPlace } from '../../web/src/search/categories.ts';
 import { match, sound, tokens, STOP, type Tokens } from '../../web/src/search/text.ts';
 import type { LngLat } from '../../web/src/util/geo.ts';
 import type { Ghost } from './leer.ts';
+import { cut } from './limpieza.ts';
 
 const R = Math.PI / 180;
 export const meters = (a: LngLat, b: LngLat) => Math.hypot((b[0] - a[0]) * Math.cos(((a[1] + b[1]) / 2) * R), b[1] - a[1]) * 111320;
@@ -191,7 +192,7 @@ function absorb(a: W, b: W) {
   // Lo que sabe un registro oficial (protección, categoría, plazas) y no dice el mapa
   if (b.tags && a !== b) a.tags = { ...b.tags, ...(a.tags ?? {}) };
   // El otro nombre también se busca, si aporta alguna palabra
-  if (b.name && b.name !== a.name && tk(b).key.some((w) => !tk(a).all.includes(w))) a.alt = [a.alt, b.name].filter(Boolean).join('|').slice(0, 200);
+  if (b.name && b.name !== a.name && tk(b).key.some((w) => !tk(a).all.includes(w))) a.alt = cut([a.alt, b.name].filter(Boolean).join('|'), 200);
   if (!a.name && b.name) { a.name = b.name; a.tk = undefined; a.pre = undefined; }
 }
 
@@ -466,7 +467,7 @@ export function addWikidata(places: W[], rows: WdRow[]): { completados: number; 
   let done = 0, added = 0;
   const put = (p: W, r: WdRow) => {
     // Un nombre que no dice nada («historic centre») cede ante el de Wikidata en español («centro histórico de Córdoba»)
-    if (p.name && tk(p).key.every((w) => NAMELESS.has(w)) && r.n && r.n !== p.name && tokens(r.n).key.length > tk(p).key.length) { p.alt = [p.name, p.alt].filter(Boolean).join('|').slice(0, 200); p.name = r.n[0].toUpperCase() + r.n.slice(1); p.tk = undefined; p.pre = undefined; }
+    if (p.name && tk(p).key.every((w) => NAMELESS.has(w)) && r.n && r.n !== p.name && tokens(r.n).key.length > tk(p).key.length) { p.alt = cut([p.name, p.alt].filter(Boolean).join('|'), 200); p.name = r.n[0].toUpperCase() + r.n.slice(1); p.tk = undefined; p.pre = undefined; }
     p.imp = Math.max(p.imp ?? 0, impOf(r.l), r.h ? 0.12 : 0, r.img ? 0.05 : 0);
     // «A123» es la ficha de un aeropuerto de OurAirports, no una de Wikidata
     if (r.q[0] === 'Q') { p.wd = r.q; p.src |= SRC.wikidata; } else p.src |= SRC.otras;
@@ -479,7 +480,7 @@ export function addWikidata(places: W[], rows: WdRow[]): { completados: number; 
     p.tags = t;
     if (r.w && !p.web) p.web = r.w.replace(/^https?:\/\//i, '').replace(/\/$/, '');
     const more = (r.alt ?? []).concat(r.n).filter((x) => x !== p.name && !(p.alt ?? '').includes(x));
-    if (more.length) p.alt = [p.alt, ...more].filter(Boolean).join('|').slice(0, 200);
+    if (more.length) p.alt = cut([p.alt, ...more].filter(Boolean).join('|'), 200);
   };
   for (const r of rows) {
     const mine = byId.get(r.q);

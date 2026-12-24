@@ -1,4 +1,6 @@
 # Países que se generan al cambiar este fichero (uno por línea; «ES 260101» parte de una generación antigua)
-# Lote 22 (24/12): Bolivia, el único país con mapa y sin lugares. En el lote 19 su servidor de datos cortó la conexión.
-# (segunda vez: se construyó y no se subió; ahora el paso dice por qué)
+# Lote 23 (24/12): España, con los cierres del censo de Madrid también sobre lo que solo dice OpenStreetMap (y sin tocar lo que el
+# propio censo tiene abierto), y con las direcciones y los nombres de los registros como los escribiría una persona. Y Bolivia, el
+# único país con mapa y sin lugares. Los lotes 21 y 22 se construyeron y no se publicaron: un nombre traía media letra suelta.
+ES
 BO

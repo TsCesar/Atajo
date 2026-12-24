@@ -30,10 +30,13 @@ function reread(s: string): string {
   }
   return s;
 }
+const HALF = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g;
+/** Corta un texto sin partir por la mitad una letra de las que ocupan dos («𝐁», un emoji): media letra no se puede guardar. */
+export const cut = (s: string, n: number) => (s.length <= n ? s : s.slice(0, n).replace(/[\ud800-\udbff]$/, ''));
 /** Un texto como se debería leer: sin códigos de página web y con sus tildes. */
 export function clean(s: string): string {
   if (!/[&<\\\u0080-\uffff]/.test(s)) return s;
-  let t = s;
+  let t = s.replace(HALF, '');
   if (t.includes('\\u')) t = t.replace(/\\u([0-9a-f]{4})/gi, (_, h: string) => String.fromCharCode(parseInt(h, 16)));
   for (let i = 0; i < 2 && /&#?\w{2,8};/.test(t); i++) t = t.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e: string) => entity(e) ?? m);
   if (/<\/?[a-z][^<>]*>/i.test(t)) t = t.replace(/<\/?(p|br|div|span|a|b|i|strong|em|ul|li|h\d|font|table|tr|td)\b[^<>]*>/gi, ' ');

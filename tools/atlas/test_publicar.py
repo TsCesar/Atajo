@@ -54,6 +54,9 @@ class Prueba(unittest.TestCase):
     def test_un_corte_de_github_no_pierde_lo_construido(self):
         d = tanda('ES', 'uno'); self.r.corte = 3; self.orden('subir', d); self.r.corte = 2; self.orden('puntero', d)
         self.assertEqual(set(self.puntero()), {'ES'}); self.assertEqual(self.r.creada, 0, 'no se intenta crear lo que ya existe')
+    def test_media_letra_suelta_en_un_ejemplo_no_impide_publicar(self):
+        d = tanda('BO', 'uno'); f = f'{d}/informe-bo.json'; i = json.load(open(f)); i['muestra'] = 'Pizzer\ud835'; json.dump(i, open(f, 'w'))
+        self.orden('subir', d); self.orden('puntero', d); self.assertEqual(set(self.puntero()), {'BO'})
     def test_un_informe_sin_su_paquete_no_entra(self):
         d = tanda('ES', 'uno'); self.orden('subir', d); self.r.f = {n: b for n, b in self.r.f.items() if not n.endswith('.atl')}
         self.orden('puntero', tempfile.mkdtemp()); self.assertEqual(self.puntero(), {})
