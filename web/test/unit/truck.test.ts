@@ -5,6 +5,9 @@ import { freshDriver, LIMITS, planDriving, tripCost } from '../../src/truck/hour
 import { valhallaUrl } from '../../src/api/routing.ts';
 import { KINDS, maxMass, review, speedLimits } from '../../src/truck/profiles.ts';
 import { evaluate, forbids, type Truck } from '../../src/truck/rules.ts';
+import { abroadAlong, banned, countriesOn, easter, isHoliday } from '../../src/truck/abroad.ts';
+import { Line } from '../../src/util/geo.ts';
+import type { Route } from '../../src/types.ts';
 
 const H = 3600, mk = (o: Partial<Truck> = {}): Truck => ({ id: 't', name: 't', kind: 'articulado', ...structuredClone(KINDS.articulado.make), ...o });
 
@@ -90,4 +93,34 @@ test('furgoneta y autocaravana: medidas sí, señales de camión no', () => {
   assert.ok(review(camper).some((x) => /C1/.test(x.text)));
   const u = new URL(valhallaUrl({ stops: [[-3.7, 40.4], [-3.6, 40.5]], mode: 'truck', truck: camper, avoid: { tolls: false, motorways: false, ferries: false, unpaved: false } } as any)), q = JSON.parse(u.searchParams.get('json')!);
   assert.equal(q.costing, 'auto'); assert.equal(q.costing_options.auto.height, 3.1); assert.equal(q.costing_options.auto.top_speed, 90);
+});
+
+test('prohibiciones generales de otros países: fines de semana, festivos y noches', () => {
+  const at = (x: string) => new Date(x).getTime();
+  assert.equal(easter(2026).toLocaleDateString('sv-SE'), '2026-04-05');
+  assert.equal(easter(2027).toLocaleDateString('sv-SE'), '2027-03-28');
+  assert.ok(isHoliday('FR', new Date('2026-05-14T12:00')), 'Ascensión');
+  assert.ok(isHoliday('DE', new Date('2026-04-03T12:00')), 'Viernes Santo') ; assert.ok(!isHoliday('FR', new Date('2026-04-03T12:00')));
+  // Francia: sábado 22 h a domingo 22 h, víspera de festivo y sábados de verano de 2026
+  assert.ok(!banned('FR', at('2026-10-10T21:30')) && banned('FR', at('2026-10-10T22:30')) && banned('FR', at('2026-10-11T12:00')) && !banned('FR', at('2026-10-11T22:30')));
+  assert.ok(banned('FR', at('2026-07-13T23:00')) && banned('FR', at('2026-07-14T10:00')));
+  assert.ok(banned('FR', at('2026-07-18T10:00')) && !banned('FR', at('2026-07-18T20:00')));
+  assert.ok(banned('DE', at('2026-10-11T00:30')) && !banned('DE', at('2026-10-10T23:30')));
+  assert.ok(!banned('IT', at('2026-10-11T08:00')) && banned('IT', at('2026-10-11T09:30')) && banned('IT', at('2026-07-12T07:30')));
+  assert.ok(banned('CH', at('2026-10-14T23:00')) && banned('CH', at('2026-10-14T04:00')) && !banned('CH', at('2026-10-14T12:00')));
+});
+
+test('prohibiciones en la ruta: solo cuenta la hora a la que se está en ese país', () => {
+  // San Sebastián → Burdeos, 230 km en línea recta, a 80 km/h
+  const line = new Line([[-2.0, 43.3], [-1.5, 43.5], [-0.6, 44.8]]), route = { line, times: Array.from(line.cum, (d) => d / 22.2) } as unknown as Route;
+  assert.deepEqual(countriesOn(route).map((x) => x.cc), ['ES', 'FR']);
+  const night = abroadAlong(route, mk(), new Date('2026-10-10T20:30')), day = abroadAlong(route, mk(), new Date('2026-10-14T09:00'));
+  assert.equal(night.length, 1); assert.ok(night[0].active && night[0].d! > 30000, 'entra en la prohibición a las 22:00, ya en Francia');
+  assert.equal(day.filter((x) => x.active).length, 0);
+  assert.equal(abroadAlong(route, mk({ mma: 7.5, weight: 7 }), new Date('2026-10-11T10:00')).length, 0, 'hasta 7,5 t puede circular');
+  // Verano de un año sin calendario publicado: se avisa
+  assert.match(abroadAlong(route, mk(), new Date('2027-07-14T10:00'))[0].text, /calendario de 2027/);
+  // Portugal: no se tiene, y se dice
+  const pt = new Line([[-7.2, 38.9], [-8.5, 38.7]]), p = abroadAlong({ line: pt, times: Array.from(pt.cum, (d) => d / 22.2) } as unknown as Route, mk(), new Date('2026-10-14T09:00'));
+  assert.match(p[0].text, /Portugal/); assert.equal(p[0].active, false);
 });

@@ -2,6 +2,7 @@
 import { computed, signal } from '@preact/signals';
 import { fetchRoutes, type RouteRequest } from '../api/routing.ts';
 import { checkRoute, reportOffline } from '../truck/check.ts';
+import { abroadAlong } from '../truck/abroad.ts';
 import { calendarAlong, rimpAlong, type CalendarHit, type RimpReport } from '../truck/calendar.ts';
 import { freshDriver, type DriverState } from '../truck/hours.ts';
 import { KINDS } from '../truck/profiles.ts';
@@ -45,7 +46,7 @@ export function ends(r: Route, stops: LngLat[]) {
 export async function truckRoutes(req: Omit<RouteRequest, 'mode' | 'truck'>): Promise<Route[]> {
   const t = activeTruck.value, when = req.when ?? new Date(), exclude = [...(req.exclude ?? [])];
   if (!t) return fetchRoutes({ ...req, mode: 'truck' });
-  const check = async (l: Route[]) => { for (const r of l) { r.veh = `truck:${t.id}`; ends(r, req.stops); r.truck = r.source === 'offline' && r.truckRaw ? reportOffline(r, '') : await checkRoute(r, t, when, req.signal); calendarOf.set(r, await calendarAlong(r, t, when, req.signal).catch(() => [])); if (t.adr.on) { const x = await rimpAlong(r, when).catch(() => null); if (x) rimpOf.set(r, x); } } return l; };
+  const check = async (l: Route[]) => { for (const r of l) { r.veh = `truck:${t.id}`; ends(r, req.stops); r.truck = r.source === 'offline' && r.truckRaw ? reportOffline(r, '') : await checkRoute(r, t, when, req.signal); calendarOf.set(r, [...(await calendarAlong(r, t, when, req.signal).catch(() => [])), ...abroadAlong(r, t, when)].sort((a, b) => Number(b.active) - Number(a.active))); if (t.adr.on) { const x = await rimpAlong(r, when).catch(() => null); if (x) rimpOf.set(r, x); } } return l; };
   let all = await check(await fetchRoutes({ ...req, mode: 'truck', truck: t, when }));
   for (let i = 0; i < 3 && all.every((r) => r.truck!.blocks.length); i++) {
     const n = exclude.length;

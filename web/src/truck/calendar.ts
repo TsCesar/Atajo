@@ -76,7 +76,7 @@ export async function calendarAlong(route: Route, t: Truck, when: Date, _signal?
 }
 const km = (x: number | null) => (x === null ? '?' : String(x).replace('.', ','));
 /** Segundos de la salida a un punto de la ruta. */
-function secondsAt(r: Route, d: number): number {
+export function secondsAt(r: Pick<Route, 'line' | 'times'>, d: number): number {
   const c = r.line.cum;
   let a = 0, b = c.length - 1;
   while (b - a > 1) { const m = (a + b) >> 1; if (c[m] <= d) a = m; else b = m; }
