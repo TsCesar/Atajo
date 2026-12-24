@@ -494,6 +494,7 @@ button.stop-pin { pointer-events: auto; }
 .tips { margin: 0 12px; padding-left: 22px; line-height: 1.45; }
 .tips li { margin: 4px 0; }
 .dl-acts.pad { padding: 4px 16px; margin-top: 4px; }
+.tl-price input { flex: none; width: 132px; text-align: right; }
 .page-body > .btn:not(.more) { margin: 4px 16px; }
 .page-body > .lead { padding: 10px 16px 4px; line-height: 1.4; }
 

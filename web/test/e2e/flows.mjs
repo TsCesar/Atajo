@@ -460,6 +460,11 @@ await test('qué ver: elegir sitios, itinerario por días con horas y presupuest
   await p.fill('input[placeholder="Sin límite"]', '40'); await p.selectOption('.field:has-text("Cada comida") select', '12');
   await p.click('.btn.main >> text=Preparar el viaje'); await p.waitForSelector('.tl-visit', { timeout: 40000 });
   const t = await p.innerText('.page:last-of-type .page-body').catch(() => p.innerText('.page-body')); assert.match(t, /\d{1,2}:\d\d a \d{1,2}:\d\d/, 'cada visita con su hora'); assert.match(t, /min a pie/); assert.match(t, /Comida/);
+  // Una entrada escrita a mano se suma al total y a lo acumulado, y borrarla la vuelve a dejar sin confirmar
+  const entradas = async () => +(/Entradas: ([\d,]+)/.exec(await p.innerText('.page-body'))?.[1] ?? '0').replace(',', '.'), antes = await entradas();
+  await p.click('.tl-visit [aria-label^="Cambiar"] >> nth=0'); await p.fill('.tl-price input', '7.5'); await p.keyboard.press('Tab'); await p.waitForTimeout(300);
+  assert.equal(Math.round((await entradas() - antes) * 100) / 100, 7.5, 'la entrada escrita a mano no se suma');
+  await p.fill('.tl-price input', ''); await p.keyboard.press('Tab'); await p.waitForTimeout(300); assert.equal(await entradas(), antes);
   await p.click('text=Llevar sin conexión'); await p.waitForSelector('text=/Guardado: \\d+ sitios/', { timeout: 20000 });
   // Sin conexión: el viaje y la guía siguen ahí
   off = true; await net(p, false); await p.reload(); await p.waitForSelector('.find-box'); await net(p, false);

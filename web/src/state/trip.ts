@@ -151,6 +151,13 @@ export function rebuild(s: SavedTrip): SavedTrip {
     return { ...p, trip: t };
   }) };
 }
+/** Lo que cuesta la entrada, escrito por quien viaja: en los datos abiertos casi ninguna está. Vacío, vuelve a «sin confirmar». */
+export const priceVisit = (k: number, id: string, price: number | null) => {
+  const s = trip.value;
+  if (!s) return;
+  trip.value = rebuild({ ...s, parts: s.parts.map((p, i) => (i === k ? { ...p, pool: p.pool.map((x) => (x.id === id ? { ...x, price: price ?? undefined, fee: price === 0 ? 'gratis' : price ? 'de pago' : undefined } : x)) } : p)) });
+  if (isKept(s.id)) keepTrip(trip.value!);
+};
 const edit = (k: number, f: (o: string[][]) => string[][]) => {
   const s = trip.value;
   if (!s) return;

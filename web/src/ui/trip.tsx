@@ -13,7 +13,7 @@ import { gazetteer, type Town } from '../search/gazetteer.ts';
 import { directions, editPlan, me, openCategory, openPlace, push, say } from '../state/app.ts';
 import { picks, togglePick, tour } from '../state/explore.ts';
 import { conn } from '../state/net.ts';
-import { addVisit, buildTrip, building, cancelTrip, defaultForm, dropTrip, isKept, keepTrip, KM, moveVisit, openKept, removeVisit, totals, trip, trips, type SavedTrip, type TripForm } from '../state/trip.ts';
+import { addVisit, buildTrip, building, cancelTrip, defaultForm, dropTrip, isKept, keepTrip, KM, moveVisit, openKept, priceVisit, removeVisit, totals, trip, trips, type SavedTrip, type TripForm } from '../state/trip.ts';
 import { isAbort } from '../api/http.ts';
 import { CATEGORIES } from '../api/overpass.ts';
 import type { Mode } from '../types.ts';
@@ -113,6 +113,7 @@ function Event({ e, k, s, open, onOpen }: { e: TripEvent; k: number; s: SavedTri
         <Btn n="dots-three-vertical" label={`Cambiar ${x.name}`} hideLabel kind="plain" onClick={onOpen} />
       </div>
       {open && <div class="dl-acts pad"><Btn n="caret-up" label="Antes" onClick={() => moveVisit(k, x.id, -1)} /><Btn n="caret-down" label="Después" onClick={() => moveVisit(k, x.id, 1)} /><Btn n="trash" label="Quitar" onClick={() => removeVisit(k, x.id)} /></div>}
+      {open && <label class="field tl-price"><span>Entrada por persona, si la sabes (€)</span><input type="number" inputMode="decimal" min={0} max={999} step={0.5} placeholder="Sin confirmar" value={e.cost ?? ''} onChange={(i) => { const t = i.currentTarget.value.trim(), v = Number(t.replace(',', '.')); priceVisit(k, x.id, t && Number.isFinite(v) && v >= 0 ? Math.min(999, v) : null); }} /></label>}
     </div>
   );
 }
