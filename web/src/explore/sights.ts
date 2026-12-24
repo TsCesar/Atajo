@@ -66,15 +66,15 @@ const REGIONAL = /regional|spanish|tapas|local|basque|galician|catalan|andalusia
 export function sightOf(p: AtlasPlace, cc: string, ver: string): Sight | null {
   const own = visitKind(p);
   if (!own) return null;
-  const t = tagsOf(p), kind: SightKind = own === 'otro' && t.heritage ? 'historia' : own, fee = parseCharge(t.charge), price = t.fee === 'no' || (fee === null && !t.fee && OPEN_AIR.test(p.cat) && !/^(private|no|customers|permit)$/.test(t.access ?? '')) ? 0 : fee ?? undefined;
+  const t = tagsOf(p), kind: SightKind = own === 'otro' && t.heritage ? 'historia' : own, fee = parseCharge(t.charge) ?? (t.fee && !/^(yes|no)$/.test(t.fee) ? parseCharge(t.fee) : null), price = t.fee === 'no' || (fee === null && !t.fee && OPEN_AIR.test(p.cat) && !/^(private|no|customers|permit)$/.test(t.access ?? '')) ? 0 : fee ?? undefined;
   const heritage = t.heritage === 'bic' ? 'Bien de Interés Cultural' : t.heritage === 'unesco' ? 'Patrimonio Mundial (UNESCO)' : t.heritage === 'si' ? 'Patrimonio protegido' : heritageOf(t);
   // Importancia: en cuántas Wikipedias está, y algo más si está protegido, tiene foto o texto
   const importance = Math.min(1, (p.imp ?? 0) * (/stadium/.test(p.cat) ? 0.5 : 0.85) + (heritage ? (heritage.includes('UNESCO') ? 0.2 : 0.1) : 0) + (t.image ? 0.05 : 0) + (t.wikipedia ? 0.05 : 0) + (kind === 'cultura' && p.cat === 'tourism:museum' ? 0.05 : 0) + 0.05);
   return {
     id: /^[nwr]\d/.test(p.id) ? `osm:${p.id}` : `lp:${p.id}`, name: p.name, at: p.at, kind, importance, description: t.description && t.description.length < 160 ? t.description : undefined, summary: t.description && t.description.length >= 160 ? t.description : undefined,
     image: t.image && !/^https?:/.test(t.image) ? { url: commonsThumb(t.image, 500), file: t.image.replace(/^(File|Archivo):/, '') } : undefined,
-    hours: t.opening_hours, price, fee: price === 0 ? 'gratis' : t.fee === 'yes' || t.charge ? 'de pago' : undefined, wheelchair: t.wheelchair === 'yes' ? 'sí' : t.wheelchair === 'limited' ? 'en parte' : t.wheelchair === 'no' ? 'no' : undefined,
-    website: t.website, phone: t.phone, heritage, sources: ['datos'], town: p.town, address: p.addr, article: t.wikipedia, wd: p.wd, alt: p.alt, period: t.periodo ?? t.start_date, architect: t.architect, live: { state: p.state, date: p.date, ver, cc },
+    hours: t.opening_hours, price, fee: price === 0 ? 'gratis' : t.fee === 'yes' || t.charge || price ? 'de pago' : undefined, wheelchair: t.wheelchair === 'yes' ? 'sí' : t.wheelchair === 'limited' ? 'en parte' : t.wheelchair === 'no' ? 'no' : undefined,
+    website: t.website, phone: t.phone, heritage, sources: ['datos'], town: p.town, address: p.addr, article: t.wikipedia, wd: p.wd, alt: p.alt, period: t.periodo ?? t.start_date, architect: t.architect, live: { state: p.state, date: p.date, ver, cc }, cat: p.cat,
   };
 }
 
@@ -86,7 +86,8 @@ export function dedupe(l: Sight[]): Sight[] {
     const x = Math.floor(s.at[0] * 300), y = Math.floor(s.at[1] * 300), n = norm(s.name);
     let twin: Sight | undefined;
     for (let i = -1; i <= 1 && !twin; i++) for (let j = -1; j <= 1 && !twin; j++) twin = grid.get(`${x + i},${y + j}`)?.find((o) => { const m = norm(o.name); return dist(o.at, s.at) < 180 && (m === n || (n.length > 4 && m.length > 4 && (m.includes(n) || n.includes(m)))); });
-    if (twin) { for (const k of ['hours', 'website', 'phone', 'image', 'summary', 'description', 'heritage', 'article', 'price', 'fee', 'wheelchair'] as const) if (twin[k] === undefined && s[k] !== undefined) (twin as any)[k] = s[k]; continue; }
+    // Solo se completan entre sí si son lo mismo: la entrada libre del Paseo del Prado no es la del museo de al lado
+    if (twin) { if (norm(twin.name) === n || (s.wd && s.wd === twin.wd)) for (const k of ['hours', 'website', 'phone', 'image', 'summary', 'description', 'heritage', 'article', 'price', 'fee', 'wheelchair'] as const) if (twin[k] === undefined && s[k] !== undefined && !(k === 'fee' && twin.price !== undefined)) (twin as any)[k] = s[k]; continue; }
     // «Muralla romana» en tres puntos de la misma ciudad es una sola visita
     if (!twin && s.importance < 0.3 && n.length > 4) { const o = named.get(n); if (o && dist(o.at, s.at) < 1500) continue; }
     const c = { ...s };

@@ -1,3 +1,4 @@
+import { whereOf } from '../api/world.ts';
 import { effect, signal } from '@preact/signals';
 import { fetchRoutes } from '../api/routing.ts';
 import { overpass, toPlace, type OsmElement } from '../api/overpass.ts';
@@ -72,7 +73,7 @@ export function toCandidates(els: OsmElement[], route: Route, from: number, to: 
     const cats = catsOf(e.tags);
     const pr = route.line.project(e.at, from, to);
     if (!cats.length || !pr) return [];
-    const oh = e.tags.opening_hours ? openState(e.tags.opening_hours, now) : null;
+    const oh = e.tags.opening_hours ? openState(e.tags.opening_hours, now, whereOf(e.at)) : null;
     const likes = settings.value.foodLikes, food = cats.includes('food') || cats.includes('cafe');
     return [{ id: e.key ? `lp:${e.key}` : `osm:${e.type[0]}${e.id}`, name: toPlace(e).name, cats, ...(food && likes.length ? { liked: likes.some((k) => ofCuisine({ id: '', name: e.tags.name ?? '', at: e.at, tags: e.tags }, k)) } : {}), ...(food ? { cheap: /^(fast_food|cafe|bar|pub)$/.test(e.tags.amenity ?? '') || e.tags.highway === 'services' } : {}), at: e.at, d: pr.d, off: pr.off, open: oh ? oh.open : e.tags.opening_hours === '24/7' ? true : null, interest: e.tags.wikipedia || e.tags.wikidata ? 0.8 : 0.4, area: e.tags.highway === 'services' || e.tags.highway === 'rest_area', tags: e.tags }];
   });

@@ -8,6 +8,7 @@
  */
 import { countriesNear, countryName } from '../api/world.ts';
 import type { Route } from '../types.ts';
+import { isHoliday } from '../util/holidays.ts';
 import { secondsAt, type CalendarHit } from './calendar.ts';
 import { isLight, type Truck } from './rules.ts';
 
@@ -26,26 +27,6 @@ interface Ban {
 }
 const H = 60, DAY = 24 * H, iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const next = (d: Date, n = 1) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
-
-/** Domingo de Pascua (calendario gregoriano). */
-export function easter(y: number): Date {
-  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
-  return new Date(y, Math.floor(n / 31) - 1, (n % 31) + 1, 12);
-}
-/** Festivos nacionales: días fijos (MM-DD) y los que dependen de la Pascua (días desde el domingo). */
-const HOLIDAYS: Record<string, { fixed: string; easter: number[] }> = {
-  FR: { fixed: '01-01 05-01 05-08 07-14 08-15 11-01 11-11 12-25', easter: [1, 39, 50] },
-  DE: { fixed: '01-01 05-01 10-03 12-25 12-26', easter: [-2, 1, 39, 50] },
-  IT: { fixed: '01-01 01-06 04-25 05-01 06-02 08-15 11-01 12-08 12-25 12-26', easter: [0, 1] },
-  CH: { fixed: '01-01 08-01 12-25 12-26', easter: [-2, 1, 39, 50] },
-};
-export function isHoliday(cc: string, d: Date): boolean {
-  const l = HOLIDAYS[cc];
-  if (!l) return false;
-  if (l.fixed.split(' ').includes(iso(d).slice(5))) return true;
-  const e = easter(d.getFullYear());
-  return l.easter.some((n) => iso(next(e, n)) === iso(d));
-}
 
 const BANS: Record<string, Ban> = {
   // Arrêté du 16 avril 2021 y, para 2026, arrêté du 26 décembre 2025

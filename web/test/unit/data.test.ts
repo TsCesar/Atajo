@@ -64,7 +64,23 @@ test('horarios', () => {
   assert.equal(openState(oh, new Date(2026, 11, 19, 15))!.text, 'Cerrado, abre el lunes a las 9:00');
   assert.equal(openState('Mo-Su 20:00-02:00', new Date(2026, 11, 17, 1))!.open, true);
   assert.equal(openState('24/7')!.text, 'Abierto 24 horas');
-  assert.equal(openState('Jan-Mar 10:00-12:00'), null);
+  // Meses, fechas, festivos, «primer domingo», reglas separadas por coma y hora de cierre sin decir
+  const ES = { cc: 'ES', at: [-5.57, 42.6] as [number, number] }, st = (h: string, d: Date) => openState(h, d, ES)!;
+  assert.equal(st('Jan-Mar 10:00-12:00', wed(11)).open, false);
+  assert.equal(st('Oct-Apr: Tu-Su 09:30-13:30,16:00-20:00; May-Sep: Mo-Su 09:30-21:00', wed(12)).text, 'Abierto, cierra a las 13:30');
+  assert.equal(st('Oct-Apr: Tu-Su 09:30-13:30,16:00-20:00; May-Sep: Mo-Su 09:30-21:00', new Date(2026, 6, 15, 15)).text, 'Abierto, cierra a las 21:00');
+  assert.equal(st('Jun 15-Sep 15 10:00-20:00; Sep 16-Jun 14 10:00-18:00', wed(19)).open, false);
+  assert.equal(st(oh, new Date(2026, 11, 25, 11)).open, false, 'viernes 25 de diciembre: PH off');
+  assert.equal(openState(oh, new Date(2026, 11, 25, 11))!.open, true, 'sin saber el país no se sabe que es fiesta');
+  assert.equal(st('Mo-Fr 09:00-14:00', new Date(2026, 11, 25, 11)).holiday, 'Navidad', 'el horario no habla de festivos: se avisa');
+  assert.equal(st('Tu-Su 10:00-18:00; Dec 24,25,Jan 1,6 off', new Date(2026, 11, 24, 11)).open, false);
+  assert.equal(st('Mo-Fr 08:00-20:00, Sa 09:00-14:00', new Date(2026, 11, 19, 10)).text, 'Abierto, cierra a las 14:00');
+  assert.equal(st('Mo-Th 09:00-13:00, Mo-Th 16:00-19:00', wed(17)).open, true);
+  assert.equal(st('Su[1] 10:00-14:00', new Date(2026, 11, 6, 11)).open, true); assert.equal(st('Su[1] 10:00-14:00', new Date(2026, 11, 13, 11)).open, false);
+  assert.equal(st('Fr-Sa 20:00+', new Date(2026, 11, 18, 21)).text, 'Abierto desde las 20:00');
+  assert.equal(st('sunrise-sunset', wed(12)).open, true); assert.equal(st('sunrise-sunset', wed(20)).open, false); assert.equal(openState('sunrise-sunset', wed(12)), null);
+  assert.equal(openState('previa cita'), null); assert.equal(openState('week 1-20: Mo-Su 10:00-12:00'), null);
+  assert.deepEqual(prettyHours('Oct-Apr: Tu-Su 09:30-13:30; Dec 25 off; Su[1] 10:00+'), ['oct-abr: M-D 9:30-13:30', '25 dic cerrado', 'primer domingo 10:00 en adelante']);
   assert.deepEqual(prettyHours(oh), ['L-V 9:00-14:00 y 17:00-20:30', 'S 10:00-14:00', 'festivos cerrado']);
 });
 

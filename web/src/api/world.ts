@@ -25,6 +25,14 @@ export function countryAt(p: LngLat): string | null {
   }
   return null;
 }
+const cells = new Map<string, string | null>();
+/** País y posición de un sitio, para leer su horario (festivos, salida del sol). Se recuerda por zonas de unos 5 km. */
+export function whereOf(at: LngLat): { cc?: string; at: LngLat } {
+  const k = `${Math.round(at[0] * 20)},${Math.round(at[1] * 20)}`;
+  let cc = cells.get(k);
+  if (cc === undefined) { cc = countryAt(at); if (cells.size > 2000) cells.clear(); cells.set(k, cc); }
+  return { ...(cc ? { cc } : {}), at };
+}
 /**
  * Países que pueden tener algo a `radius` metros de un punto: primero el que lo contiene y después, los
  * vecinos cuyo borde pasa cerca (de más a menos cercano).

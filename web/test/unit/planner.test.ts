@@ -109,3 +109,29 @@ test('planificador: duración según el tipo, lo conocido y el ritmo; y texto pa
   assert.match(x, /Catedral \(7 €\)/);
   assert.match(x, /Presupuesto por persona: 7 €/);
 });
+
+test('planificador: lo que se tarda depende de lo que es, y un festivo se avisa', () => {
+  const st = (name: string, o: Partial<Sight> = {}) => stayFor(mk(name, C, { importance: 0.5, ...o }), 'normal');
+  assert.equal(st('Catedral de León', { cat: 'building:cathedral', kind: 'religioso' }), 45);
+  assert.equal(st('Museo Nacional del Prado', { cat: 'tourism:museum', kind: 'cultura', importance: 0.95 }), 110);
+  assert.equal(st('Iglesia de San Marcelo', { kind: 'religioso' }), 20);
+  assert.equal(st('Fuente de Neptuno', { cat: 'amenity:fountain' }), 10);
+  assert.equal(stayFor(mk('Catedral', C, { importance: 0.5, cat: 'building:cathedral' }), 'intenso'), 35);
+  const l = [mk('Museo', off(100, 0), { kind: 'cultura', hours: 'Tu-Su 10:00-14:00; PH off' }), mk('Plaza Mayor', off(200, 0))], mx = straight([C, ...l.map((s) => s.at)], 'foot');
+  const xmas = planTrip(l, mx, prefs({ startAt: new Date('2026-12-25T10:00:00').getTime() }));
+  assert.deepEqual(visits(xmas), [['Plaza Mayor']], 'el museo cierra los festivos y es Navidad');
+  assert.ok(xmas.warnings.some((w) => /fiesta nacional.*25 de diciembre.*Navidad/.test(w)));
+  assert.ok(!planTrip(l, mx, prefs()).warnings.some((w) => /fiesta/.test(w)));
+});
+
+test('planificador: variedad antes que una ristra de iglesias', () => {
+  const l = [...[1, 2, 3, 4, 5, 6].map((i) => mk(`Iglesia ${i}`, off(i * 60, 0), { kind: 'religioso', importance: 0.35 })), mk('Museo', off(-120, 0), { kind: 'cultura', importance: 0.33 }), mk('Mirador', off(0, 160), { kind: 'mirador', importance: 0.3 })];
+  const t = visits(planTrip(l, straight([C, ...l.map((s) => s.at)], 'foot'), prefs({ minutes: 170 })))[0];
+  assert.ok(t.includes('Mirador') && t.includes('Museo'), t.join(', '));
+});
+
+test('planificador: si la visita siguiente se come la hora de comer, se come antes', () => {
+  const l = [mk('Paseo', off(100, 0), { kind: 'ocio', importance: 0.5, cat: 'tourism:theme_park' }), mk('Palacio', off(200, 0), { kind: 'historia', importance: 0.95, cat: 'castle' })];
+  const t = simulate([1, 2], l, straight([C, ...l.map((s) => s.at)], 'foot'), prefs({ lunch: true, meal: 12, minutes: 600 }), 0, Infinity, true), k = t.events.map((e) => e.kind);
+  assert.deepEqual(k.slice(0, 3), ['visita', 'comida', 'visita'], k.join());
+});

@@ -10,7 +10,7 @@ import { signal } from '@preact/signals';
 import { alongRoute, around, inArea, overpassRaw, within, type Category } from '../api/overpass.ts';
 import { stations } from '../api/fuel.ts';
 import { inSpain, provincesAlong } from '../api/spain.ts';
-import { countryName } from '../api/world.ts';
+import { countryName, whereOf } from '../api/world.ts';
 import { timeAt } from '../api/routing.ts';
 import { atlas, getPointer, packInfo } from '../atlas/live.ts';
 import type { AtlasMuni, Area, Finder } from '../atlas/set.ts';
@@ -344,7 +344,7 @@ export function resort(sort: Results['sort']) {
 export function facetsOf(p: Place, at: LngLat, route: boolean): Facets {
   const t = p.tags ?? {};
   const oh = t.opening_hours ?? (p.fuel?.hours ? ministryHours(p.fuel.hours) ?? undefined : undefined);
-  const x: Facets = { tags: t, open: oh ? openState(oh)?.open ?? null : null, meters: route ? aheadOf(p) ?? 0 : dist(at, p.at), price: p.fuel?.prices[settings.value.fuel] };
+  const x: Facets = { tags: t, open: oh ? openState(oh, new Date(), whereOf(p.at))?.open ?? null : null, meters: route ? aheadOf(p) ?? 0 : dist(at, p.at), price: p.fuel?.prices[settings.value.fuel] };
   const ses = session.value, s = nav.value;
   if (route && ses && s) {
     const ahead = aheadOf(p) ?? 0, r = ses.route;

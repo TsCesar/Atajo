@@ -1,3 +1,4 @@
+import { whereOf } from './world.ts';
 import { dist, type LngLat } from '../util/geo.ts';
 import { openState } from '../util/hours.ts';
 import { getJson } from './http.ts';
@@ -58,6 +59,8 @@ export interface Sight {
   period?: string;
   architect?: string;
   live?: import('../types.ts').LiveInfo;
+  /** categoría de los datos («building:cathedral»), para calcular lo que se tarda en verlo */
+  cat?: string;
 }
 
 const RULES: [SightKind, RegExp][] = [
@@ -195,6 +198,19 @@ export async function sightsNear(at: LngLat, radius = 8000, signal?: AbortSignal
 
 /** Minutos de visita supuestos por tipo de sitio: una estimación, y así se presenta. */
 export const STAY: Record<SightKind, number> = { cultura: 60, historia: 30, religioso: 20, naturaleza: 45, mirador: 15, ocio: 120, gastronomia: 60, otro: 20 };
+/** Lo que se tarda en ver cada cosa por dentro, en minutos: es una estimación por lo que es, no un dato del sitio. */
+const STAYS: [RegExp, number][] = [
+  [/\b(parque (tem[aá]tico|de atracciones|acu[aá]tico)|zool[oó]gico|acuario|zoo|theme_park|aquarium)\b/, 180], [/\b(parque (natural|nacional|regional)|cascada|waterfall|desfiladero|playa|beach|v[ií]a ferrata)\b/, 90],
+  [/\b(museo|museum|pinacoteca|centro de arte)\b/, 70], [/\b(catedral|cathedral|bas[ií]lica|mezquita)\b/, 45], [/\b(monasterio|monastery|abad[ií]a|cartuja|convento)\b/, 45],
+  [/\b(alc[aá]zar|alcazaba|castillo|castle|fortaleza|ciudadela)\b/, 60], [/\b(yacimiento|archaeological|termas|teatro romano|villa romana|cueva|gruta)\b/, 50], [/\b(palacio|palace|casa se[nñ]orial|manor|casa museo)\b/, 35],
+  [/\b(muralla|murallas|citywalls|acueducto|puente|bridge|torre|arco|puerta|city_gate|plaza|square|faro)\b/, 15], [/\b(fuente|fountain|estatua|statue|escultura|memorial|monumento a|busto|crucero|cruz)\b/, 10], [/\b(mirador|viewpoint)\b/, 15],
+  [/\b(jard[ií]n|jardines|garden|parque|park)\b/, 35], [/\b(iglesia|parroquia|ermita|capilla|church|chapel)\b/, 20], [/\b(archivo|biblioteca|teatro|auditorio|universidad|instituto|estaci[oó]n|mercado)\b/, 15],
+];
+export function stayOf(s: Pick<Sight, 'name' | 'kind' | 'importance'> & { cat?: string }): number {
+  const t = `${s.name} ${(s.cat ?? '').replace(':', ' ')}`.toLowerCase(), base = STAYS.find(([re]) => re.test(t))?.[1] ?? STAY[s.kind];
+  // Lo muy conocido se ve con más calma
+  return Math.max(5, Math.round((base * (s.importance > 0.9 ? 1.6 : s.importance > 0.75 ? 1.3 : s.importance < 0.25 ? 0.8 : 1)) / 5) * 5);
+}
 /**
  * Por qué se recomienda: solo hechos comprobables de las fuentes (protección patrimonial, artículo
  * de Wikipedia, entrada, horario, accesibilidad, distancia). Nada de valoraciones inventadas.
@@ -207,7 +223,7 @@ export function whyVisit(s: Sight, ctx: { from?: LngLat; now?: number } = {}): s
   if (s.price === 0 || s.fee === 'gratis') out.push('Entrada gratuita');
   else if (s.price !== undefined) out.push(`Entrada: ${String(s.price).replace('.', ',')} €`);
   if (s.hours) {
-    const o = openState(s.hours, ctx.now !== undefined ? new Date(ctx.now) : undefined);
+    const o = openState(s.hours, ctx.now !== undefined ? new Date(ctx.now) : undefined, whereOf(s.at));
     if (o) out.push(o.text);
   }
   if (s.wheelchair === 'sí') out.push('Accesible en silla de ruedas');

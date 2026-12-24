@@ -5,7 +5,8 @@ import { freshDriver, LIMITS, planDriving, tripCost } from '../../src/truck/hour
 import { valhallaUrl } from '../../src/api/routing.ts';
 import { KINDS, maxMass, review, speedLimits } from '../../src/truck/profiles.ts';
 import { evaluate, forbids, type Truck } from '../../src/truck/rules.ts';
-import { abroadAlong, banned, countriesOn, easter, isHoliday } from '../../src/truck/abroad.ts';
+import { abroadAlong, banned, countriesOn } from '../../src/truck/abroad.ts';
+import { easter, isHoliday } from '../../src/util/holidays.ts';
 import { Line } from '../../src/util/geo.ts';
 import type { Route } from '../../src/types.ts';
 

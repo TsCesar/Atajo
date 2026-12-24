@@ -2,6 +2,7 @@
  * Atajo Trip Planner: de lo que se quiere a un viaje por días. Las etapas pueden estar en países distintos. Los
  * viajes se guardan en el teléfono con todo lo necesario para consultarlos y cambiarlos sin conexión.
  */
+import { whereOf } from '../api/world.ts';
 import { signal } from '@preact/signals';
 import type { Sight, SightKind } from '../api/explore.ts';
 import { matrixFor, serverMatrix } from '../api/matrix.ts';
@@ -131,7 +132,7 @@ async function meals(p: Part, g: AbortSignal) {
     const { finder } = await atlas.find(cat, { kind: 'near', at: prev, max: 900 }, g);
     await finder.next(30, { signal: g, budget: 5, dist: (x) => dist(prev, x.at) });
     const best = finder.all.filter((x) => dist(prev, x.at) < 900 && !used.has(x.id)).map((x) => {
-      const oh = x.tags?.opening_hours, o = oh ? openState(oh, new Date(e.from + 15 * 60e3)) : null;
+      const oh = x.tags?.opening_hours, o = oh ? openState(oh, new Date(e.from + 15 * 60e3), whereOf(x.at)) : null;
       return { x, v: (o ? (o.open ? 3 : -9) : 0) + (x.conf ?? 0.5) - dist(prev, x.at) / 600 + (likes.some((c) => ofCuisine(x, c)) ? 1.5 : 0), known: !!o };
     }).filter((x) => x.v > -4).sort((a, b) => b.v - a.v)[0];
     if (best) { used.add(best.x.id); e.place = { name: best.x.name, at: best.x.at }; if (!best.known) e.unknown = ['horario']; }

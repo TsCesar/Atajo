@@ -42,6 +42,11 @@ test('el mismo monumento no sale dos veces', () => {
   const d = dedupe([a, { ...b, name: 'Catedral de León' }, c]);
   assert.equal(d.length, 2);
   assert.equal(d.find((x) => x.name === 'Catedral de León')!.hours, 'Mo-Su 09:30-18:00', 'se queda con el horario del otro');
+  // El Paseo del Prado es gratis; el Museo del Prado, no. Uno puede tapar al otro en la lista, pero no prestarle sus datos
+  const prado = sightOf(pl('tourism:museum', { id: 'r7', name: 'Museo del Prado', imp: 0.9, tags: { fee: '15€. 2h before closing free.' } }), 'ES', '')!, walk = sightOf(pl('leisure:park', { id: 'w8', name: 'Paseo del Prado', imp: 0.5 }), 'ES', '')!;
+  assert.equal(prado.price, 15, 'el precio escrito en «fee» se lee');
+  const q = dedupe([{ ...prado, price: undefined, fee: undefined }, walk]).find((x) => x.id.endsWith('r7'))!;
+  assert.equal(q.price, undefined); assert.equal(q.fee, undefined);
 });
 
 test('secciones: gratis solo lo confirmado, joyas con historia, imprescindibles por importancia', () => {

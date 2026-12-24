@@ -83,7 +83,7 @@ export function fromOsmFeature(f: any, ghosts?: Ghost[]): AtlasPlace | null {
   return {
     id: osmId(String(f.id)), name, at: [Math.round(at[0] * 1e5) / 1e5, Math.round(at[1] * 1e5) / 1e5], cat, q: 0, state: 'unico', date: Math.max(date, ym(t.check_date ?? t['check_date:opening_hours'] ?? 0)), src: SRC.osm,
     addr: street ? clip(num ? `${street}, ${num}` : street, 100) : undefined, town: clip(t['addr:city'], 60), pc: clip(t['addr:postcode'], 12),
-    phone: clip((t.phone ?? t['contact:phone'] ?? t['contact:mobile'])?.split(';')[0], 24), web: clip(web?.replace(/^https?:\/\//i, '').replace(/\/$/, ''), 120), hours: clip(t.opening_hours, 200),
+    phone: clip((t.phone ?? t['contact:phone'] ?? t['contact:mobile'])?.split(';')[0], 24), web: clip(web?.replace(/^https?:\/\//i, '').replace(/\/$/, ''), 120), hours: clip(t.opening_hours, 320),
     brand: clip(t.brand, 60), alt: clip([...new Set(alts.flatMap((x) => x.split(';')).map((x) => x.trim()))].filter((x) => x && x !== name).slice(0, 5).join('|'), 200),
     wd: /^Q\d+$/.test(t.wikidata ?? '') ? t.wikidata : undefined, imp: cat.startsWith('place:') ? PLACE_RANK[cat.slice(6)] || undefined : undefined, tags,
   };

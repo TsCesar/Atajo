@@ -7,7 +7,7 @@ import { fmtDist } from '../nav/phrases.ts';
 import { aheadOf, back, checkNow, countriesWithPlaces, directions, editPlan, facetsOf, me, online, openCategory, openPlace, plan, push, refilter, resort, results, retry, say, setHome, setWork, showMore, stack, type Scope } from '../state/app.ts';
 import { fixesOf } from '../state/corrections.ts';
 import { gazetteer, type Town } from '../search/gazetteer.ts';
-import { countryName } from '../api/world.ts';
+import { countryName, whereOf } from '../api/world.ts';
 import { recent, stateOf } from '../util/live.ts';
 import { facts, filterCount, noFilters } from '../util/facts.ts';
 import { fmtClock } from '../nav/phrases.ts';
@@ -37,7 +37,7 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
     if (t.wikipedia) wiki(t).then((w) => (info.value = w)).catch(() => {});
   }, [t.wikipedia]);
   const phone = t.phone ?? t['contact:phone'], web = t.website ?? t['contact:website'], oh = t.opening_hours;
-  const open = oh ? openState(oh) : null, live = p.live ? stateOf(p.live) : null;
+  const open = oh ? openState(oh, new Date(), whereOf(p.at)) : null, live = p.live ? stateOf(p.live) : null;
   // Un sitio cerrado o en duda no se anuncia como «Abierto»
   const shut = live && (live.tone === 'bad' || live.tone === 'doubt') ? live.text : '';
   const checking = useSignal(false), mine = fixesOf(p);
@@ -67,7 +67,7 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
             {phone && <Btn n="phone" label="Llamar" hideLabel onClick={() => (host ? host.dial(phone.split(';')[0]) : openUrl(`tel:${phone}`))} />}
             <Btn n="share-network" label="Compartir" hideLabel onClick={() => sharePlace(p)} />
           </div>
-          {shut ? <p class="open no">{shut}</p> : open && <p class={`open ${open.open ? 'yes' : 'no'}`}>{open.text}</p>}
+          {shut ? <p class="open no">{shut}</p> : open && <p class={`open ${open.open ? 'yes' : 'no'}`}>{open.text}{open.holiday && <small> · hoy es festivo ({open.holiday}): puede cambiar</small>}</p>}
           {fuel && (
             <div class="prices">
               {FUELS.filter((f) => fuel.prices[f.id]).map((f) => (

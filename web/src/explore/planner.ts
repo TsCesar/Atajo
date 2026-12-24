@@ -4,8 +4,10 @@
  * aparcamiento, alojamiento y presupuesto que se va gastando visita a visita. No depende del teléfono: la
  * matriz se inyecta. Un dato que no se sabe (precio, horario) se dice; nunca se rellena.
  */
-import { STAY, type Sight, type SightKind } from '../api/explore.ts';
+import { stayOf, type Sight, type SightKind } from '../api/explore.ts';
+import { whereOf } from '../api/world.ts';
 import { dist, type LngLat } from '../util/geo.ts';
+import { holidayOf } from '../util/holidays.ts';
 import { openState } from '../util/hours.ts';
 
 export type TripMode = 'foot' | 'bike' | 'car' | 'moto';
@@ -58,7 +60,7 @@ export interface DayCost { entradas: number; comidas: number; transporte: number
 export interface Trip { days: TripDay[]; total: number; cost: DayCost; /** visitas sin precio conocido: no están en el total */ unpriced: number; unhoured: number; left: Sight[]; real: boolean; warnings: string[] }
 
 const PACE_STAY = { tranquilo: 1.3, normal: 1, intenso: 0.8 } as const, PACE_REST = { tranquilo: 12, normal: 4, intenso: 0 } as const;
-export const stayFor = (s: Sight, p: Pace) => Math.round((STAY[s.kind] * (s.importance > 0.75 ? 1.35 : s.importance < 0.25 ? 0.7 : 1) * PACE_STAY[p]) / 5) * 5;
+export const stayFor = (s: Sight, p: Pace) => Math.max(5, Math.round((stayOf(s) * PACE_STAY[p]) / 5) * 5);
 const SPEED: Record<TripMode, number> = { foot: 4.3, bike: 13, car: 28, moto: 30 };
 /** Estimación en línea recta para cuando no hay matriz: se marca como tal. */
 export function straight(points: LngLat[], mode: TripMode): Matrix {
@@ -71,7 +73,7 @@ const LUNCH: [number, number] = [13 * 60 + 15, 15 * 60 + 30], DINNER: [number, n
 /** Cuándo se puede entrar: ahora, tras esperar un poco, o nunca hoy. null si no hay horario. */
 function opening(s: Sight, at: number, stay: number): { wait: number } | false | null {
   if (!s.hours) return null;
-  const ok = (t: number) => { const a = openState(s.hours!, new Date(t)), b = openState(s.hours!, new Date(t + (stay - 1) * 60e3)); return a && b ? a.open && b.open : null; };
+  const w = whereOf(s.at), ok = (t: number) => { const a = openState(s.hours!, new Date(t), w), b = openState(s.hours!, new Date(t + (stay - 1) * 60e3), w); return a && b ? a.open && b.open : null; };
   const now = ok(at);
   if (now === null) return null;
   if (now) return { wait: 0 };
@@ -89,19 +91,22 @@ interface Sim { events: TripEvent[]; ok: boolean; end: number; cost: DayCost; me
 export function simulate(order: number[], all: Sight[], mx: Matrix, p: TripPrefs, day: number, budget: number, last: boolean, loose = false): Sim {
   const t0 = p.startAt + day * 86400e3, limit = t0 + p.minutes * 60e3, events: TripEvent[] = [], cost: DayCost = { entradas: 0, comidas: 0, transporte: 0, aparcamiento: 0, alojamiento: 0 };
   let t = t0 + (day === 0 ? (p.delay ?? 0) * 60e3 : 0), at = 0, ok = true, metersAll = 0, travelAll = 0, score = 0, ate = false, dined = false;
+  const same = new Map<string, number>();
   const car = p.mode === 'car' || p.mode === 'moto', spend = () => cost.entradas + cost.comidas + cost.transporte + cost.aparcamiento + cost.alojamiento;
   if (order.length && car) cost.aparcamiento = p.parking / p.people;
   if (!last) cost.alojamiento = p.night / p.people;
-  const meal = (kind: 'comida' | 'cena', w: [number, number]) => {
-    const m = minuteOf(t), len = kind === 'comida' ? 70 : 80;
-    if (m < w[0] || m > w[1] || t + len * 60e3 > limit) return false;
+  // `next`: cuándo se acabaría la visita siguiente. Si se pasa de la hora de comer, se come antes de entrar, algo más pronto
+  const meal = (kind: 'comida' | 'cena', w: [number, number], next = 0) => {
+    const m = minuteOf(t), len = kind === 'comida' ? 70 : 80, early = next && m >= w[0] - 45 && m < w[0] && minuteOf(next) > w[1] - 15;
+    if ((m < w[0] && !early) || m > w[1] || t + len * 60e3 > limit) return false;
     events.push({ kind, from: t, to: t + len * 60e3, travel: 0, meters: 0, cost: p.meal });
     t += len * 60e3; cost.comidas += p.meal;
     return true;
   };
   for (const i of order) {
-    if (p.lunch && !ate && minuteOf(t0) < LUNCH[0]) ate = meal('comida', LUNCH);
-    if (p.dinner && !dined && minuteOf(t0) < DINNER[0]) dined = meal('cena', DINNER);
+    const after = t + (mx.min[at][i] + stayFor(all[i - 1], p.pace)) * 60e3;
+    if (p.lunch && !ate && minuteOf(t0) < LUNCH[0]) ate = meal('comida', LUNCH, after);
+    if (p.dinner && !dined && minuteOf(t0) < DINNER[0]) dined = meal('cena', DINNER, after);
     const s = all[i - 1], stay = stayFor(s, p.pace), tr = mx.min[at][i] + (events.length ? PACE_REST[p.pace] : 0), arrive = t + tr * 60e3, o = opening(s, arrive, stay), price = priceOf(s);
     // Si se llega a la hora de comer y el sitio está cerrado hasta la tarde, primero se come
     let wait = 0;
@@ -110,7 +115,11 @@ export function simulate(order: number[], all: Sight[], mx: Matrix, p: TripPrefs
     events.push({ kind: 'visita', from, to, travel: Math.round(mx.min[at][i]), meters: Math.round(mx.m[at][i]), sight: s, ...(wait ? { wait } : {}), ...(price !== undefined ? { cost: price } : {}), ...(o === null || price === undefined ? { unknown: [...(o === null ? ['horario' as const] : []), ...(price === undefined ? ['precio' as const] : [])] } : {}) });
     cost.entradas += price ?? 0;
     if (car) cost.transporte += ((mx.m[at][i] / 1000) * p.perKm) / p.people;
-    metersAll += mx.m[at][i]; travelAll += mx.min[at][i]; score += 0.15 + s.importance; t = to; at = i;
+    metersAll += mx.m[at][i]; travelAll += mx.min[at][i]; t = to; at = i;
+    // Una visita larga vale más que una parada de diez minutos, y cuatro iglesias seguidas cansan: cada una del mismo
+    // tipo aporta menos que la anterior
+    const again = same.get(s.kind) ?? 0;
+    same.set(s.kind, again + 1); score += ((0.15 + s.importance) * Math.sqrt(stay / 30)) / (1 + 0.35 * again);
     if (t + mx.min[at][0] * 60e3 > limit || spend() > budget + 1e-6) { ok = false; if (!loose) break; }
   }
   if (p.lunch && !ate && minuteOf(t0) < LUNCH[0] && order.length) ate = meal('comida', LUNCH);
@@ -186,6 +195,9 @@ export function summary(days: TripDay[], pool: Sight[], real: boolean, p: TripPr
   for (const d of days) for (const k of Object.keys(cost) as (keyof DayCost)[]) cost[k] += d.cost[k];
   const visits = days.flatMap((d) => d.events.filter((e) => e.kind === 'visita')), used = new Set(visits.map((e) => e.sight!.id));
   const total = Object.values(cost).reduce((a, b) => a + b, 0), unpriced = visits.filter((e) => e.unknown?.includes('precio')).length, unhoured = visits.filter((e) => e.unknown?.includes('horario')).length, warnings: string[] = [];
+  // Un festivo cambia el día entero: se dice, porque casi ningún horario publicado lo aclara
+  const { cc } = whereOf(p.start), off = cc ? days.flatMap((d) => { const n = d.events.length ? holidayOf(cc, new Date(d.date)) : null; return n ? [`${new Date(d.date).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })} (${n})`] : []; }) : [];
+  if (off.length) warnings.push(`Es fiesta nacional: ${off.join(', ')}. Muchos museos, monumentos y restaurantes cierran: confirma antes de ir.`);
   if (!real) warnings.push('Tiempos de viaje aproximados: con conexión se calculan por calles reales.');
   if (unpriced) warnings.push(`${unpriced} ${unpriced === 1 ? 'visita no tiene precio confirmado: no está' : 'visitas no tienen precio confirmado: no están'} en el total.`);
   if (unhoured) warnings.push(`${unhoured} ${unhoured === 1 ? 'visita no tiene horario confirmado' : 'visitas no tienen horario confirmado'}: compruébalo antes de ir.`);
@@ -201,7 +213,7 @@ export function replan(order: string[][], pool: Sight[], mx: Matrix, p: TripPref
     const s = simulate(ids.flatMap((id) => ix.get(id) ?? []), pool, mx, p, d, money, d === order.length - 1, true), c = s.cost;
     money -= c.entradas + c.comidas + c.transporte + c.aparcamiento + c.alojamiento;
     if (s.end > p.startAt + d * 86400e3 + (p.minutes + 1) * 60e3) late.push(`El día ${d + 1} acaba ${Math.round((s.end - (p.startAt + d * 86400e3 + p.minutes * 60e3)) / 60e3)} min más tarde de lo previsto.`);
-    for (const e of s.events) if (e.sight?.hours) { const o = openState(e.sight.hours, new Date(e.from)); if (o && !o.open) late.push(`«${e.sight.name}» está cerrado a esa hora.`); }
+    for (const e of s.events) if (e.sight?.hours) { const o = openState(e.sight.hours, new Date(e.from), whereOf(e.sight.at)); if (o && !o.open) late.push(`«${e.sight.name}» está cerrado a esa hora.`); }
     return { date: p.startAt + d * 86400e3, events: s.events, cost: c, meters: Math.round(s.meters), travel: Math.round(s.travel) };
   });
   const t = summary(days, pool, mx.real, p);

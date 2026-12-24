@@ -1,9 +1,9 @@
 import { useSignal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { KIND_NAMES, STAY, whyVisit, type Sight, type SightKind } from '../api/explore.ts';
+import { KIND_NAMES, stayOf, whyVisit, type Sight, type SightKind } from '../api/explore.ts';
 import type { Happening } from '../api/events.ts';
-import { countryAt, countryName } from '../api/world.ts';
+import { countryAt, countryName, whereOf } from '../api/world.ts';
 import { cancelGuide, deleteGuide, guideJob, guides, loadGuides, photoUrl, saveGuide } from '../explore/guides.ts';
 import { commonsThumb, deepStory, factsOf, photosOf, storyOf, type Photo, type Story } from '../explore/media.ts';
 import { isFree, SECTIONS } from '../explore/sections.ts';
@@ -241,7 +241,7 @@ export function SightPage({ s }: { s: Sight }) {
     void Promise.all([closest('train', s.at, 2500, 2, g), closest('bus', s.at, 2500, 2, g)]).then(([x, y]) => (transit.value = [...x, ...y].sort((p, q) => dist(p.at, s.at) - dist(q.at, s.at)))).catch(() => {});
     return () => { c.abort(); if (guide.value?.id === s.id) stopGuide(); };
   }, [s.id]);
-  const p = placeOf(s), oh = s.hours ? openState(s.hours) : null, g = guide.value?.id === s.id ? guide.value : null, m = markOf(s), why = whyVisit(s, { from: at ?? undefined });
+  const p = placeOf(s), oh = s.hours ? openState(s.hours, new Date(), whereOf(s.at)) : null, g = guide.value?.id === s.id ? guide.value : null, m = markOf(s), why = whyVisit(s, { from: at ?? undefined });
   const text = story.value?.text ?? s.summary, near = (tour.value?.list ?? []).filter((x) => x.id !== s.id && dist(x.at, s.at) < 1200).sort((a, b) => dist(a.at, s.at) - dist(b.at, s.at)).slice(0, 10);
   const cred = (s as { credit?: { author: string; license: string; page: string } }).credit, speech = [s.name, text ?? s.description, deep.value?.historia].filter(Boolean).join('. ');
   const share = () => { const t = `${s.name}${s.town ? `, ${s.town}` : ''}\n${story.value?.url ?? s.website ?? `https://www.openstreetmap.org/?mlat=${s.at[1].toFixed(5)}&mlon=${s.at[0].toFixed(5)}#map=17/${s.at[1].toFixed(5)}/${s.at[0].toFixed(5)}`}`; if (host) host.share(s.name, t); else navigator.share?.({ title: s.name, text: t }).catch(() => {}); };
@@ -279,9 +279,9 @@ export function SightPage({ s }: { s: Sight }) {
         </div>
       )}
       <h3 class="sec">Para la visita</h3>
-      {s.hours ? <Row lead={<Icon n="clock" s={20} />} title={oh ? oh.text : 'Horario'} sub={<>{prettyHours(s.hours).map((l) => <div key={l}>{l}</div>)}</>} /> : <Row lead={<Icon n="clock" s={20} />} title="Horario sin confirmar" sub={s.website || s.phone ? 'Consúltalo antes de ir' : undefined} />}
+      {s.hours ? <Row lead={<Icon n="clock" s={20} />} title={oh ? `${oh.text}${oh.holiday ? '. Hoy es festivo: puede cambiar' : ''}` : 'Horario'} sub={<>{prettyHours(s.hours).map((l) => <div key={l}>{l}</div>)}</>} /> : <Row lead={<Icon n="clock" s={20} />} title="Horario sin confirmar" sub={s.website || s.phone ? 'Consúltalo antes de ir' : undefined} />}
       <Row lead={<Icon n="ticket" s={20} />} title={isFree(s) ? 'Entrada gratuita' : s.price ? `Entrada: ${String(s.price).replace('.', ',')} €` : s.fee ? 'De pago' : 'Precio sin confirmar'} sub={s.fee || s.price !== undefined ? 'Puede haber cambiado: confírmalo antes de ir' : undefined} />
-      <Row lead={<Icon n="timer" s={20} />} title={`Visita de unos ${minutes(STAY[s.kind])}`} sub="Estimación para este tipo de sitio" />
+      <Row lead={<Icon n="timer" s={20} />} title={`Visita de unos ${minutes(stayOf(s))}`} sub="Estimación para este tipo de sitio" />
       {s.wheelchair && <Row lead={<Icon n="wheelchair" s={20} />} title={s.wheelchair === 'sí' ? 'Accesible en silla de ruedas' : s.wheelchair === 'en parte' ? 'Accesible en parte' : 'No accesible en silla de ruedas'} />}
       {s.phone && <Row lead={<Icon n="phone" s={20} />} title={s.phone.split(';')[0]} onClick={() => (host ? host.dial(s.phone!.split(';')[0]) : openUrl(`tel:${s.phone}`))} />}
       {s.website && <Row lead={<Icon n="globe" s={20} />} title="Página oficial" sub={s.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')} onClick={() => openUrl(s.website!)} />}
