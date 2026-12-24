@@ -1,10 +1,11 @@
 """Reúne registros oficiales que Atajo no usa para construir sus paquetes, para medir cuánto de lo que hay en la calle
 está en ellos (cobertura.ts): censos de locales de Madrid y Barcelona (con los cerrados), restaurantes y alojamientos de
-Euskadi y Andalucía, estaciones de Renfe y SNCF, inspecciones de alimentación de Francia, Reino Unido y Nueva York.
+Euskadi y Andalucía, estaciones de Renfe y SNCF, inspecciones de alimentación de Francia, Reino Unido y Nueva York. Para la
+guía turística: Lista del Patrimonio Mundial, museos y monumentos de Madrid, museos de Castilla y León y museos de Francia.
 
   cobertura.py <registros.jsonl>        una línea por local: {f, cc, n, x, y, s: abierto|cerrado, t}
 """
-import csv, html, io, json, re, sys, os, random, xml.etree.ElementTree as ET
+import csv, html, io, json, re, sys, os, random, urllib.parse, xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'search-bench'))
 import importlib.util
 # Se aprovechan las funciones de generar.py sin ejecutar sus fuentes
@@ -98,3 +99,58 @@ def chicago():
     b = "latitude IS NOT NULL AND (license_description like 'Retail%' OR license_description like 'Limited Business%')"
     pon('Chicago, licencias de actividad', 'US', k(b + " AND application_type='RENEW'"), 2500)
     pon('Chicago, aperturas desde julio de 2026', 'US', k(b + " AND application_type='ISSUE' AND license_start_date>'2026-07-01'"), 2500)
+
+
+def pon_turismo(f, cc, l, n, t='turismo'):
+    """Sitios que se visitan: cada uno con todos los nombres que da el registro."""
+    l = [x for x in l if x[0] and x[1]]; R.shuffle(l)
+    for noms, at in l[:n]:
+        noms = [html.unescape(re.sub(r'<[^>]+>', '', x)).strip() for x in noms if x]
+        out.write(json.dumps({'f': f, 'cc': cc, 'n': noms[0], 'nn': noms, 'x': round(at[0], 6), 'y': round(at[1], 6), 's': 'abierto', 't': t}, ensure_ascii=False) + '\n')
+    print(f'{f}: {min(n, len(l))} de {len(l)}', file=sys.stderr)
+
+
+geo = lambda x: next(((float(v['lon']), float(v['lat'])) for v in x.values() if isinstance(v, dict) and 'lon' in v), None)
+
+
+def ods(base, ds, extra=''):
+    """Un conjunto entero de un portal Opendatasoft."""
+    return js(f'{base}/api/explore/v2.1/catalog/datasets/{ds}/exports/json?{extra}', 300)
+
+
+@fuente
+def patrimonio_mundial():
+    por = {}
+    for x in ods('https://data.unesco.org', 'whc001'):
+        cc = re.findall(r'[A-Za-z]{2}', str(x.get('iso_codes') or ''))
+        if len(cc) != 1 or not geo(x):
+            continue  # los que están en varios países no tienen un solo punto
+        por.setdefault(cc[0].upper(), []).append(([x.get('name_es'), x.get('name_en'), x.get('name_fr')], geo(x)))
+    for cc, l in por.items():
+        pon_turismo('Patrimonio Mundial (UNESCO)', cc, l, 200, 'unesco')
+
+
+@fuente
+def turismo_madrid():
+    for i, t in (('201132-0-museos', 'Museos de Madrid (Ayuntamiento)'), ('208844-0-monumentos-edificios', 'Monumentos de Madrid (Ayuntamiento)')):
+        g = [x for x in js(f'https://datos.madrid.es/egob/catalogo/{i}.json')['@graph'] if x.get('location')]
+        pon_turismo(t, 'ES', [([re.sub(r'\s*\([^)]*\)', '', x['title'])], (x['location']['longitude'], x['location']['latitude'])) for x in g], 1500)
+
+
+@fuente
+def museos_jcyl():
+    base = 'https://analisis.datosabiertos.jcyl.es'
+    l = js(f'{base}/api/explore/v2.1/catalog/datasets?limit=20&where=' + urllib.parse.quote('search("museos")'))['results']
+    print('  JCyL, conjuntos con «museos»:', [x['dataset_id'] for x in l], file=sys.stderr)
+    ds = next(x['dataset_id'] for x in l if 'museo' in x['dataset_id'] and not re.search('visit|estad|encuesta', x['dataset_id']))
+    d = ods(base, ds); print('  campos', list(d[0])[:30], file=sys.stderr)
+    name = next(k for k in d[0] if re.search('nombre|denominac', k))
+    pon_turismo(f'Museos de Castilla y León (Junta, {ds})', 'ES', [([x.get(name)], geo(x)) for x in d if geo(x)], 1000)
+
+
+@fuente
+def museos_francia():
+    base = 'https://data.culture.gouv.fr'
+    d = ods(base, 'musees-de-france-base-museofile'); print('  campos', list(d[0])[:30], file=sys.stderr)
+    name = next(k for k in d[0] if re.search('nom_?off|^nom', k))
+    pon_turismo('Musées de France (Muséofile)', 'FR', [([x.get(name), x.get('nom_usage') or x.get('autnom') or None], geo(x)) for x in d if geo(x)], 1500)
