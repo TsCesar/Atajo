@@ -1,0 +1,18 @@
+== africa
+../ algeria angola benin bir_tawil bouvet_island burkina_faso burundi cameroon cape_verde central_african_republic chad comoros congo_brazzaville congo_kinshasa djibouti egypt equatorial_guinea eritrea ethiopia france_taaf gabon gambia ghana guinea ilemi ivory_coast kenya lesotho madagascar malawi mali mauritania mauritius mayotte morocco mozambique mozambique/ namibia niger nigeria nigeria/ reunion rwanda saint_helena_ascension_tristan_da_cunha sao_tome_and_principe senegal seychelles south_africa south_africa/ south_sudan spain/ sudan swaziland tanzania tanzania/ togo tunisia uganda uganda/ western_sahara zambia zimbabwe 
+== africa/spain
+../ canarias canarias/ ceuta melilla 
+== europe
+../ andorra austria austria/ belgium belgium/ czech_republic czech_republic/ denmark denmark/ finland finland/ france france/ germany germany/ gibraltar guernesey ireland italy italy/ jersey luxembourg monaco netherlands netherlands/ norway norway/ poland poland/ portugal portugal/ san_marino seas/ slovakia slovakia/ spain spain/ sweden sweden/ switzerland switzerland/ turkey turkey/ ukraine ukraine/ united_kingdom united_kingdom/ vatican_city 
+== europe/spain
+../ andalucia andalucia/ aragon aragon/ asturias cantabria castilla_la_mancha castilla_la_mancha/ castilla_y_leon castilla_y_leon/ catalunya catalunya/ comunidad_de_madrid comunidad_foral_de_navarra comunitat_valenciana comunitat_valenciana/ euskadi euskadi/ extremadura extremadura/ galicia galicia/ illes_balears la_rioja region_de_murcia 
+== europe/portugal
+../ aveiro azores beja braga braganca castelo_branco coimbra evora faro guarda leiria lisbon madeira portalegre porto santarem setubal viana_do_castelo vila_real viseu 
+== asia
+../ afghanistan armenia bahrain bhutan british_indian_ocean_territory brunei cambodia china china/ east_timor georgia india india/ indonesia indonesia/ israel israel_and_palestine israel_west_bank japan japan/ kuwait laos lebanon malaysia maldives myanmar oman palestine philippines philippines/ qatar saudi_arabia singapore united_arab_emirates 
+== south-america
+../ argentina argentina/ brazil brazil/ chile chile/ falkland guyana guyane paraguay south_georgia_and_south_sandwich suriname venezuela 
+== north-america
+../ bermuda canada canada/ mexico mexico/ saint_pierre_et_miquelon us-midwest us-midwest/ us-northeast us-northeast/ us-south us-south/ us-west us-west/ 
+== central-america
+../ anguilla antigua_and_barbuda aruba bahamas barbados british_virgin_islands caribbean cayman_islands costa_rica curacao dominica dominican_republic el_salvador grenada guadeloupe haiti honduras jamaica martinique montserrat nicaragua panama puerto_rico saint_barthelemy saint_kitts_and_nevis saint_lucia saint_martin saint_vincent_and_the_grenadines sint_maarten trinidad_and_tobago turks_and_caicos_islands united_states_virgin_islands usa_virgin_islands 
