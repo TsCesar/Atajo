@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { assigner, core, readMunis, townNear, townsOf, type Town } from '../../../tools/atlas/municipios.ts';
+import { assigner, cityOfFamous, core, readMunis, townNear, townsOf, type Town } from '../../../tools/atlas/municipios.ts';
 import type { LngLat } from '../../src/util/geo.ts';
 
 /** Cuadrado de `km` de lado alrededor de un punto. */
@@ -47,6 +47,8 @@ test('municipio: los lugares llevan el nombre bueno y la dirección que escribi�
 
 test('nomenclátor: los municipios de España están, y lo conocido del mundo sabe en qué ciudad está', () => {
   assert.ok(townsOf('ES').length > 8000);
+  const famous = [{ at: [2.2945, 48.8584] as LngLat, town: 'Francia' }, { at: [139.7798, 35.5494] as LngLat, town: 'Tokyo, Japón' }, { at: [-72.545, -13.1631] as LngLat, town: 'Perú' }];
+  assert.equal(cityOfFamous(famous), 1); assert.deepEqual(famous.map((p) => p.town), ['París, Francia', 'Tokyo, Japón', 'Perú']);
   const near = townNear();
   assert.deepEqual([near([2.2945, 48.8584]), near([-0.1269, 51.5194]), near([-74.0445, 40.6892]), near([-72.545, -13.1631])], ['París', 'Londres', 'Nueva York', undefined]);
 });

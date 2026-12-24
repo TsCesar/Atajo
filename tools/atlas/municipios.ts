@@ -207,7 +207,14 @@ export function assigner<P extends { at: LngLat; muni?: number; town?: string }>
   };
 }
 
-/** Lo más conocido del mundo no lleva municipio: la población conocida de al lado, para que ponga «París» y no solo «Francia». */
+/** Lo más conocido del mundo solo trae el país: «París, Francia» dice más que «Francia». Devuelve cuántos han cambiado. */
+export function cityOfFamous(places: { at: LngLat; town?: string }[]): number {
+  const near = townNear();
+  let n = 0;
+  for (const p of places) { if (p.town?.includes(',')) continue; const t = near(p.at); if (t && t !== p.town) { p.town = p.town ? `${t}, ${p.town}` : t; n++; } }
+  return n;
+}
+/** La población conocida de al lado de un punto, en cualquier país. */
 export function townNear(): (p: LngLat) => string | undefined {
   townsOf('ES');
   const g = new Map<string, number[]>(), { n, x, y, p: pop, l } = gaz!;

@@ -12,7 +12,7 @@ import { AtlasFile, type ByteSource } from '../../web/src/atlas/reader.ts';
 import { RULES_V } from '../../web/src/search/categories.ts';
 import { reweigh } from './fusion.ts';
 import { counts } from './informe.ts';
-import { assigner, locator, readMunis, townNear } from './municipios.ts';
+import { assigner, cityOfFamous, locator, readMunis } from './municipios.ts';
 import { writePack } from './paquete.ts';
 
 const arg = (k: string, d = '') => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
@@ -28,7 +28,7 @@ if (Math.abs(all.length / old.lugares - 1) > 0.002) throw new Error('El paquete 
 if ((old.reglas ?? 1) < 2) for (const p of all) reweigh(p, ym);
 // La localidad que venía del municipio se cambia con él; la que escribió alguien en OpenStreetMap se queda
 let munis: MuniRow[] = [], moved = 0;
-if (cc === 'ZZ') { const near = townNear(); for (const p of all) if (!p.town) { p.town = near(p.at); if (p.town) moved++; } log(`${moved} lugares del mundo con su ciudad`); }
+if (cc === 'ZZ') { moved = cityOfFamous(all); log(`${moved} lugares del mundo con su ciudad`); }
 else {
   const { find, counties, cities } = await readMunis(arg('mun'), cc);
   let miss = 0, seenN = 0;
