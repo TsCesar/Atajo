@@ -85,7 +85,8 @@ def main():
                 json.dump(i, open(rep, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             # El informe, el último: es el que da el país por publicado
             for f in [f'{a}/{name}', f'{a}/estado-{cc}.ndjson.gz', f'{a}/cambios-{cc}.ndjson', rep]:
-                if os.path.exists(f):
+                # GitHub no admite ficheros vacíos: en la primera generación no hay cambios que contar
+                if os.path.exists(f) and os.path.getsize(f):
                     for t in range(5):
                         if not gh('release', 'upload', TAG, f, '--clobber', check=False).returncode:
                             break

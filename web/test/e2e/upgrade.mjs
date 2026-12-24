@@ -61,22 +61,20 @@ await step('2.0 arranca con los datos de la 1.0', async () => {
   assert.ok(await p.locator('.quick >> text=Museo del Ferrocarril').count(), 'ha perdido el favorito');
   assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark', 'ha perdido el tema');
 });
+const inside = async (title, f) => { await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head'); await p.locator('.page-body .row', { has: p.locator(`.row-title:text-is("${title}")`) }).first().click(); await p.waitForSelector(`.page-head h1:text-is("${title}")`); await f(); await back(); await p.waitForTimeout(300); await back(); await p.waitForTimeout(300); };
+const checked = async (group, option) => assert.equal(await p.getAttribute(`[role=radiogroup][aria-label="${group}"] >> [role=radio]:has-text("${option}")`, 'aria-checked'), 'true', `${group}: no sigue en «${option}»`);
 await step('2.0 respeta los ajustes de la 1.0 y añade los nuevos con su valor inicial', async () => {
-  await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head');
-  for (const [group, option] of [['Voz', 'Solo avisos'], ['Tema', 'Noche'], ['Icono en el mapa', 'Coche']])
-    assert.equal(await p.getAttribute(`[role=radiogroup][aria-label="${group}"] >> [role=radio]:has-text("${option}")`, 'aria-checked'), 'true', `${group}: no sigue en «${option}»`);
+  await inside('Voz y sonido', () => checked('Voz', 'Solo avisos'));
+  await inside('Vehículos', () => checked('Icono en el mapa', 'Coche'));
   // Ajustes que no existían en la 1.0: con su valor inicial
-  assert.equal(await p.getAttribute('[role=radiogroup][aria-label="Tamaño del texto"] >> [role=radio]:has-text("Normal")', 'aria-checked'), 'true', 'tamaño del texto');
-  assert.equal(await p.getAttribute('[role=radiogroup][aria-label="Gráficos del mapa"] >> [role=radio] >> nth=0', 'aria-checked'), 'true', 'gráficos: automático');
+  await inside('Pantalla y rendimiento', async () => { await checked('Tema', 'Noche'); await checked('Tamaño del texto', 'Normal'); assert.equal(await p.getAttribute('[role=radiogroup][aria-label="Gráficos del mapa"] >> [role=radio] >> nth=0', 'aria-checked'), 'true', 'gráficos: automático'); });
   const a = await p.evaluate(() => JSON.parse(localStorage.getItem('ajustes') ?? '{}'));
   assert.equal(a.voice, 'alerts'); assert.equal(a.cursor, 'car');
-  await back(); await p.waitForTimeout(300);
 });
 await step('2.0 conserva la zona sin conexión descargada con la 1.0', async () => {
-  await p.evaluate(() => [...document.querySelectorAll('.sheet-body .row')].find((r) => r.textContent.includes('Mapas sin conexión'))?.click());
-  // Pantalla de la RC1: las zonas de mapa guardadas antes aparecen en «Descargado» como «Solo mapa»
-  await p.waitForSelector('h3:text-is("Descargado")', { timeout: 8000 });
-  await p.waitForSelector('.row:has-text("Centro"):has-text("Solo mapa")', { timeout: 8000 });
+  await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head');
+  await p.locator('.page-body .row', { has: p.locator('.row-title:text-is("Mapas offline")') }).first().click();
+  await p.waitForSelector('.row:has-text("Centro")', { timeout: 8000 });
 });
 await b.close(); s.close();
 if (errs.length) { fails++; console.log('MAL  errores de la página:', errs.slice(0, 3).join(' | ')); }

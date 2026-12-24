@@ -40,7 +40,7 @@ await step('RC1 guarda casa, favorito, reciente y ajustes', async () => {
 s.close();
 
 s = await serve(NEW, PORT);
-await step('RC2 arranca con todo lo de la RC1', async () => {
+await step('la versión nueva arranca con todo lo de la RC1', async () => {
   await p.goto(s.url); await p.waitForSelector('.find-box'); await p.waitForTimeout(800);
   assert.ok(await p.locator('.quick >> text=Casa').count(), 'no enseña la casa');
   assert.ok(await p.locator('.quick >> text=Museo del Ferrocarril').count(), 'no enseña el favorito');
@@ -48,12 +48,13 @@ await step('RC2 arranca con todo lo de la RC1', async () => {
   assert.equal(a.graphics, 'rendimiento'); assert.equal(a.theme, 'dark');
   assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark');
 });
-await step('RC2 muestra el perfil como «Máxima fluidez» y conserva la región descargada', async () => {
+await step('la versión nueva enseña el perfil gráfico elegido y conserva la región descargada', async () => {
   await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head');
-  assert.match(await p.textContent('.page-body'), /Máxima fluidez/);
+  await p.locator('.page-body .row', { has: p.locator('.row-title:text-is("Pantalla y rendimiento")') }).first().click();
+  assert.equal(await p.getAttribute('[role=radiogroup][aria-label="Gráficos del mapa"] >> [role=radio]:has-text("Máxima fluidez")', 'aria-checked'), 'true');
   await back(); await p.waitForTimeout(300);
   if (region) {
-    await p.evaluate(() => [...document.querySelectorAll('.sheet-body .row')].find((r) => r.textContent.includes('Mapas sin conexión'))?.click());
+    await p.locator('.page-body .row', { has: p.locator('.row-title:text-is("Mapas offline")') }).first().click();
     await p.waitForSelector(`.page-body .row:has-text("${region.name}")`);
   }
 });
