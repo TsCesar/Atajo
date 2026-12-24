@@ -87,11 +87,13 @@ if (process.env.CAMBIOS && fs.existsSync(process.env.CAMBIOS)) {
   for (const l of txt.split('\n')) if (l) { const j = JSON.parse(l); (by.get(j.k) ?? by.set(j.k, []).get(j.k)!).push(j); }
   h('Negocios nuevos, trasladados, cerrados y horarios', ['Cambio detectado entre dos generaciones reales de España', 'Cuántos', 'Un ejemplo']);
   const T: Record<string, string> = { sucursal: 'Sucursal nueva de una marca', cerrado: 'Cierre', 'cerrado-temporal': 'Cierre temporal', reabierto: 'Reapertura', renombrado: 'Cambio de nombre', trasladado: 'Traslado', punto: 'Punto corregido en el mapa', direccion: 'Cambio de dirección', horario: 'Cambio de horario', telefono: 'Cambio de teléfono', servicios: 'Cambio de servicios', desaparecido: 'Ya no está en las fuentes: se conserva', retirado: 'Sale: ya estaba cerrado, lo sustituye otro en el mismo punto o falta por tercera vez' };
+  // «by appointment» y «"by appointment"» son lo mismo: no sirve de ejemplo
+  const plain = (x: string) => x.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '');
   const inf = process.env.INFORME ? json(process.env.INFORME) : null, nice = (x: any) => typeof x === 'string' && x.length < 70 && !/https?:|[{|]/.test(x);
   if (inf?.cambios?.porTipo?.nuevo) rows.push(`| Sitio nuevo | ${n(inf.cambios.porTipo.nuevo)} | ${(inf.cambios.muestra?.nuevo ?? []).filter((x: any) => nice(x.name) && x.town).slice(0, 1).map((x: any) => `${x.name}, ${x.town}`).join('')} |`);
   for (const [k, t] of Object.entries(T)) {
     const l = by.get(k); if (!l) continue;
-    const pair = l.some((x) => x.antes && x.ahora), e = l.find((x) => nice(x.name) && x.name && x.town && x.name.length < 40 && (!pair || (nice(x.antes) && nice(x.ahora) && x.antes.toLowerCase() !== x.ahora.toLowerCase()))) ?? l[0], v = ['cerrado', 'reabierto', 'cerrado-temporal', 'sucursal'].includes(k) ? [] : [e.antes, e.ahora].filter(Boolean);
+    const pair = l.some((x) => x.antes && x.ahora), e = l.find((x) => nice(x.name) && x.name && x.town && x.name.length < 40 && (!pair || (nice(x.antes) && nice(x.ahora) && plain(x.antes) !== plain(x.ahora) && (k !== 'horario' || (/\d/.test(x.antes) && /\d/.test(x.ahora)))))) ?? l[0], v = ['cerrado', 'reabierto', 'cerrado-temporal', 'sucursal'].includes(k) ? [] : [e.antes, e.ahora].filter(Boolean);
     rows.push(`| ${t} | ${n(l.length)} | ${[e.name, e.town].filter(Boolean).join(', ')}${v.length ? `: ${v.join(' → ')}` : ''} |`);
   }
 }
@@ -101,7 +103,7 @@ if (process.env.CAMBIOS && fs.existsSync(process.env.CAMBIOS)) {
   const f = packs.get('ES')!, cnt: Record<string, number> = {}, un = { hours: 0, all: 0 };
   for (const l of ['comida', 'servicios', 'tiendas'] as const) for (const c of await f.cellsIn(l, boxAround(LEON, 9000))) for (const p of await f.cells(l, [c.i])) { cnt[p.state] = (cnt[p.state] ?? 0) + 1; un.all++; if (p.hours) un.hours++; }
   h('Información antigua o sin confirmar (León y alrededores)', ['Estado', 'Sitios', 'Lo que dice la app']);
-  for (const [k, v] of Object.entries(cnt).sort((a, b) => b[1] - a[1])) rows.push(`| ${k} | ${n(v)} | ${stateOf({ state: k as any, date: 202611 } as any).title} |`);
+  for (const [k, v] of Object.entries(cnt).sort((a, b) => b[1] - a[1])) rows.push(`| ${{ unico: 'Una sola fuente', confirmado: 'Varias fuentes o un registro', antiguo: 'Hace años que nadie lo revisa', cerrado: 'Cerrado', contradictorio: 'Las fuentes no coinciden', temporal: 'Cerrado por un tiempo' }[k] ?? k} | ${n(v)} | ${stateOf({ state: k as any, date: 202611 } as any).title} |`);
   rows.push('', `Con horario conocido, ${n(un.hours)} de ${n(un.all)} (${Math.round((un.hours / un.all) * 100)} %). En los demás la ficha dice «Horario sin confirmar» y nunca «Abierto».`);
 }
 
