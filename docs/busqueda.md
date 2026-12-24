@@ -5,7 +5,29 @@ Qué encuentra Atajo, cuánto se equivoca y cómo se ha medido. El informe de la
 
 ## 1. En una página
 
-⟦B_RESUMEN⟧
+De 311 búsquedas reales que no se han mirado para ajustar nada, **la RC3 acierta a la primera el 82 % y tiene el sitio entre los
+cinco primeros en el 86 %**. La RC2, en el mismo momento y contra los mismos servicios, el 43 % y el 47 %.
+
+| 311 búsquedas de validación (24/12/2026, 16:20 a 18:18 UTC) | RC2 | RC3 |
+| --- | ---: | ---: |
+| El primero es el bueno | 43,1 % | **82,0 %** |
+| Está entre los cinco primeros | 47,3 % | **85,9 %** |
+| Falsos exactos | 26 | 26 |
+| Sin ningún resultado | 121 | 17 |
+| Primer resultado útil (mediana) | 1,56 s | **0,26 s** |
+| Búsqueda entera (mediana) | 9,55 s | **1,09 s** |
+| Búsquedas que no acaban en 25 s | 39 | 0 |
+
+Cuatro cosas que hay que saber para leerlo bien:
+
+1. **Photon, el buscador público, estaba caído**: a la RC2 le falló el 89 % de las peticiones. La RC2 dependía de él y la RC3 no,
+   así que la distancia de ese día es mayor que la de un día bueno. Con Photon contestando a casi ocho de cada diez peticiones
+   (la primera pasada), la RC2 acertaba a la primera el 56 %.
+2. **Parte de los registros del banco alimenta ya los paquetes.** En los 185 casos de registros que Atajo no usa, la RC3 acierta a
+   la primera el 76 % y la RC2, el 40 %. Esa es la cifra que vale para una ciudad cualquiera.
+3. **Los falsos exactos no han bajado**: son 26, una de cada doce búsquedas. La RC2 da los mismos callándose en 121; la RC3
+   contesta a casi todo. Es el fallo que más importa y el que queda por reducir.
+4. Fuera de España, Francia, Reino Unido y Países Bajos se acierta menos: 62 % a la primera en Estados Unidos y 57 % en el resto.
 
 ## 2. Cómo se mide
 
@@ -35,6 +57,91 @@ que los separa: **la cifra independiente es la de los registros que Atajo no usa
 ## 3. Resultados
 
 <!-- banco -->
+Pasada del 2026-12-24 a las 18:18 UTC. Paquetes de lugares: DE 2026-12-24d, FR 2026-12-24d, ES 2026-12-24b, GB 2026-12-24d, IT 2026-12-24d, NL 2026-12-24d, PT 2026-12-24d, US 2026-12-24b.
+
+### Resultado
+
+| | Casos | RC2 primero | RC3 primero | RC2 entre 5 | RC3 entre 5 | RC2 falsos exactos | RC3 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Validación (independiente) | 311 | 43,1 % | 82,0 % | 47,3 % | 85,9 % | 26 | 26 |
+| Desarrollo | 189 | 54,5 % | 86,2 % | 57,7 % | 88,9 % | 16 | 11 |
+| Total | 500 | 47,4 % | 83,6 % | 51,2 % | 87,0 % | 42 | 37 |
+
+### Calidad, tiempos y fallos
+
+| Validación | RC2 | RC3 |
+| --- | ---: | ---: |
+| Falsos exactos: el primero se da por bueno y no lo es | 26 (8,4 %) | 26 (8,4 %) |
+| Ubicación incorrecta: mismo nombre, otro sitio, sin avisar | 5 | 7 |
+| Sin ningún resultado | 121 | 17 |
+| Tiempo hasta el primer resultado (mediana) | 1,33 s | 0,26 s |
+| Tiempo hasta el primer resultado útil (mediana) | 1,56 s | 0,26 s |
+| Tiempo hasta el primer resultado útil (percentil 90) | 9,76 s | 0,85 s |
+| Tiempo total (mediana) | 9,55 s | 1,09 s |
+| Peticiones por búsqueda (media) | 74,3 | 45,6 |
+| Búsquedas con error o sin acabar en 25 s | 39 | 0 |
+
+### Por tipo (validación)
+
+| | Casos | RC2 primero | RC3 primero | RC2 entre 5 | RC3 entre 5 | RC2 falsos exactos | RC3 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Comercios (censos) | 75 | 42,7 % | 92,0 % | 50,7 % | 94,7 % | 11 | 3 |
+| Direcciones con portal | 43 | 65,1 % | 93,0 % | 67,4 % | 100,0 % | 1 | 2 |
+| Patrimonio mundial | 41 | 4,9 % | 56,1 % | 4,9 % | 58,5 % | 1 | 6 |
+| Estaciones | 35 | 60,0 % | 91,4 % | 71,4 % | 91,4 % | 7 | 3 |
+| Restaurantes | 27 | 29,6 % | 74,1 % | 37,0 % | 81,5 % | 2 | 3 |
+| Municipios | 20 | 85,0 % | 90,0 % | 85,0 % | 90,0 % | 0 | 1 |
+| Aeropuertos | 15 | 0,0 % | 66,7 % | 0,0 % | 86,7 % | 1 | 5 |
+| Monumentos | 9 | 44,4 % | 66,7 % | 44,4 % | 66,7 % | 1 | 2 |
+| Polígonos industriales | 9 | 33,3 % | 33,3 % | 33,3 % | 33,3 % | 1 | 0 |
+| Alojamientos | 9 | 55,6 % | 88,9 % | 55,6 % | 88,9 % | 0 | 0 |
+| Códigos postales | 7 | 0,0 % | 100,0 % | 0,0 % | 100,0 % | 0 | 0 |
+| Museos | 7 | 85,7 % | 100,0 % | 85,7 % | 100,0 % | 0 | 0 |
+| Salud | 6 | 50,0 % | 83,3 % | 50,0 % | 83,3 % | 1 | 1 |
+| Deporte | 5 | 60,0 % | 80,0 % | 60,0 % | 100,0 % | 0 | 0 |
+| Bibliotecas | 3 | 66,7 % | 100,0 % | 66,7 % | 100,0 % | 0 | 0 |
+
+### Según de dónde sale la verdad del caso (validación)
+
+| | Casos | RC2 primero | RC3 primero | RC2 entre 5 | RC3 entre 5 | RC2 falsos exactos | RC3 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Registros que Atajo no usa para sus datos | 185 | 39,5 % | 76,2 % | 41,6 % | 78,9 % | 11 | 17 |
+| Registros que ya están en los paquetes | 126 | 48,4 % | 90,5 % | 55,6 % | 96,0 % | 15 | 9 |
+
+### Por país (validación)
+
+| | Casos | RC2 primero | RC3 primero | RC2 entre 5 | RC3 entre 5 | RC2 falsos exactos | RC3 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| España | 190 | 60,0 % | 88,4 % | 65,8 % | 91,1 % | 20 | 10 |
+| Francia | 26 | 57,7 % | 92,3 % | 61,5 % | 96,2 % | 3 | 2 |
+| Estados Unidos | 26 | 15,4 % | 61,5 % | 15,4 % | 69,2 % | 0 | 4 |
+| Reino Unido | 10 | 0,0 % | 100,0 % | 10,0 % | 100,0 % | 1 | 0 |
+| Países Bajos | 10 | 0,0 % | 90,0 % | 0,0 % | 90,0 % | 0 | 0 |
+| Otros países | 49 | 2,0 % | 57,1 % | 2,0 % | 65,3 % | 2 | 10 |
+
+### Por forma de escribirlo (validación)
+
+| | Casos | RC2 primero | RC3 primero | RC2 entre 5 | RC3 entre 5 | RC2 falsos exactos | RC3 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| normal | 199 | 44,2 % | 84,4 % | 49,2 % | 87,9 % | 16 | 16 |
+| sin tildes | 29 | 51,7 % | 86,2 % | 51,7 % | 89,7 % | 2 | 3 |
+| frase | 28 | 35,7 % | 78,6 % | 39,3 % | 82,1 % | 1 | 1 |
+| incompleto | 26 | 34,6 % | 73,1 % | 38,5 % | 76,9 % | 3 | 3 |
+| errata | 23 | 26,1 % | 65,2 % | 30,4 % | 73,9 % | 4 | 3 |
+| abreviatura | 6 | 100,0 % | 100,0 % | 100,0 % | 100,0 % | 0 | 0 |
+
+### Disponibilidad de los servicios
+
+| Servicio | Peticiones | Sin respuesta o con error |
+| --- | ---: | ---: |
+| paquetes de lugares | 23700 | 23 (0,1 %) |
+| www.cartociudad.es | 600 | 0 (0,0 %) |
+| nominatim.openstreetmap.org | 176 | 0 (0,0 %) |
+| photon.komoot.io | 69 | 5 (7,2 %) |
+| data.geopf.fr | 16 | 0 (0,0 %) |
+| api.pdok.nl | 12 | 0 (0,0 %) |
+| api.postcodes.io | 9 | 0 (0,0 %) |
+| overpass-api.de | 1 | 0 (0,0 %) |
 <!-- /banco -->
 
 ### Contra la primera medida
@@ -42,7 +149,20 @@ que los separa: **la cifra independiente es la de los registros que Atajo no usa
 La primera pasada (23/12, 19:23 UTC) se hizo antes de ajustar nada con el banco. Sirve para ver qué ha aportado el trabajo de
 la RC3 y cuánto se debe solo a los datos.
 
-⟦B_PASADAS⟧
+| Validación (311) | 1.ª, 23/12 19:23 UTC | 2.ª, 24/12 15:58 | 3.ª, 24/12 18:18 |
+| --- | ---: | ---: | ---: |
+| Photon sin contestar (a la RC2) | 22 % | 97 % | 89 % |
+| **RC2**: primero · entre cinco | 56,3 % · 63,0 % | 43,4 % · 47,6 % | 43,1 % · 47,3 % |
+| **RC3**: primero · entre cinco | 61,1 % · 68,2 % | 79,7 % · 83,6 % | **82,0 % · 85,9 %** |
+| RC2: falsos exactos · sin resultado | 48 · 48 | 26 · 117 | 26 · 121 |
+| RC3: falsos exactos · sin resultado | 49 · 36 | 29 · 25 | **26 · 17** |
+| RC2: primer resultado útil · total | 1,11 s · 3,56 s | 2,85 s · 9,73 s | 1,56 s · 9,55 s |
+| RC3: primer resultado útil · total | 0,28 s · 1,48 s | 0,27 s · 7,23 s | **0,26 s · 1,09 s** |
+
+- **De la 1.ª a la 2.ª**: registros oficiales y municipios bien puestos en los paquetes, repetidos y cierres, y las reglas del
+  buscador ajustadas con los casos de desarrollo.
+- **De la 2.ª a la 3.ª**: dejar de esperar a Photon (la búsqueda entera baja de 7,2 a 1,1 segundos) y las reglas de «Edgware
+  station», nombres repetidos y otros nombres.
 
 ## 4. «El buscador de sitios no responde»
 
@@ -60,7 +180,7 @@ misma consulta pesada y también caducaba. Cambiar el aviso no habría arreglado
 4. Cada búsqueda nueva cancela la anterior, y una respuesta que llega tarde no pisa a la actual.
 5. «No hay resultados» y «no se ha podido buscar» son mensajes distintos. El segundo ofrece reintentar.
 
-En la última pasada, los paquetes contestaron a ⟦B_PAQ⟧ de las peticiones. La app compilada se ha probado además contra los
+En la última pasada, los paquetes contestaron a 23.677 de 23.700 (99,9 %) de las peticiones. La app compilada se ha probado además contra los
 servicios de verdad ([`tools/sondas/capturas.sh`](../tools/sondas/capturas.sh)): con los dos servidores de Overpass fallando,
 ninguna pantalla se ha quedado sin contestar.
 
@@ -116,7 +236,22 @@ Foursquare, Geoapify y Pelias están estudiados con sus precios y no se usan: ne
 
 ## 8. Lo que sigue fallando
 
-⟦B_FALLOS⟧
+Por tipo, de más a menos flojo. Las causas salen de los casos de desarrollo, que sí se pueden mirar.
+
+| Qué | Entre cinco | Por qué |
+| --- | ---: | --- |
+| **Polígonos industriales** | 33 % | El registro los llama por su nombre urbanístico («Sector 1 y Ctra. Circunvalación»), que no está en ningún mapa |
+| **Patrimonio mundial** de otros países | 59 % | Nombres oficiales largos en español que nadie usa allí, y parques enormes: «Parque Nacional de Yellowstone» sale bien, pero a 26 km del punto de la UNESCO, y cuenta como fallo |
+| **Monumentos** de Madrid | 67 % | «Viviendas para el marqués de…» es como los llama el catálogo, no la gente |
+| **Restaurantes** | 82 % | Los pequeños de Estados Unidos, sin presencia en datos abiertos |
+| **Con errata** | 74 % | Una errata en un nombre propio corto cambia la palabra entera |
+
+De los 11 falsos exactos de desarrollo, cinco son el sitio que se pedía, con el punto de referencia en otra parte del mismo parque o
+con otro nombre; dos, otra sucursal o un negocio que se llama igual; y cuatro, un error de verdad. Los 26 de validación no se han
+abierto, y así debe ser para que la siguiente medida valga.
+
+Lo que más ayudaría: más censos municipales abiertos, el registro francés de establecimientos y un servidor de búsqueda propio
+([`hoja-de-ruta.md`](hoja-de-ruta.md)).
 
 ## 9. Repetirlo
 
