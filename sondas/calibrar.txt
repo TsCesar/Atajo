@@ -1,0 +1,171 @@
+situación de los locales: {'abierto': 139782, 'cerrado': 39068, 'baja reunificacion': 4152, 'baja': 12416, 'uso vivienda': 8478}
+103363 /tmp/censo.jsonl
+paquete lugares-es-2026-12-23.atl
+
+== todo
+todo                                     108823 sitios · en el censo 25003 · abiertos  96.9 %
+
+== fuentes
+brightquery                               28071 sitios · en el censo  4534 · abiertos  97.0 %
+meta                                      24414 sitios · en el censo  4244 · abiertos  96.1 %
+osm                                       24011 sitios · en el censo  5220 · abiertos  95.6 %
+foursquare                                 7785 sitios · en el censo  1147 · abiertos  91.4 %
+osm+meta                                   7781 sitios · en el censo  4215 · abiertos  98.7 %
+osm+brightquery                            5402 sitios · en el censo  2447 · abiertos  98.7 %
+microsoft                                  4611 sitios · en el censo   586 · abiertos  96.8 %
+osm+microsoft                              1555 sitios · en el censo   754 · abiertos  98.9 %
+osm+foursquare                             1228 sitios · en el censo   542 · abiertos  97.0 %
+alltheplaces                                575 sitios · en el censo    68 · abiertos  98.5 %
+otras                                       535 sitios · en el censo   120 · abiertos  98.3 %
+meta+brightquery                            474 sitios · en el censo    86 · abiertos  93.0 %
+osm+otras                                   298 sitios · en el censo   171 · abiertos  99.4 %
+osm+alltheplaces                            294 sitios · en el censo   204 · abiertos 100.0 %
+osm+meta+brightquery                        290 sitios · en el censo   117 · abiertos 100.0 %
+osm+meta+foursquare                         251 sitios · en el censo   139 · abiertos  98.6 %
+meta+foursquare                             187 sitios · en el censo    44 · abiertos  97.7 %
+meta+microsoft                              175 sitios · en el censo    29 · abiertos  96.6 %
+foursquare+brightquery                      134 sitios · en el censo    36 · abiertos 100.0 %
+osm+meta+microsoft                          125 sitios · en el censo    73 · abiertos 100.0 %
+osm+foursquare+brightquery                  103 sitios · en el censo    36 · abiertos 100.0 %
+osm+microsoft+alltheplaces                   76 sitios · en el censo    40 · abiertos 100.0 %
+osm+microsoft+foursquare                     45 sitios · en el censo    32 · abiertos 100.0 %
+
+== estado
+antiguo                                    6987 sitios · en el censo  1457 · abiertos  92.2 %
+confirmado                                18273 sitios · en el censo  8859 · abiertos  98.7 %
+contradictorio                               77 sitios · en el censo    34 · abiertos  94.1 %
+unico                                     83486 sitios · en el censo 14653 · abiertos  96.3 %
+
+== tipo
+amenity                                    5788 sitios · en el censo  1053 · abiertos  95.4 %
+antique_store                               202 sitios · en el censo    29 · abiertos  96.6 %
+appliance_store                             232 sitios · en el censo    48 · abiertos  97.9 %
+arts_crafts_and_hobby_store                 216 sitios · en el censo    48 · abiertos  95.8 %
+atm                                         462 sitios · en el censo    99 · abiertos  97.0 %
+auto_dealer                                 427 sitios · en el censo    46 · abiertos  95.7 %
+auto_parts_store                            163 sitios · en el censo    43 · abiertos  97.7 %
+bakery                                     1141 sitios · en el censo   437 · abiertos  96.1 %
+bank                                       2012 sitios · en el censo   680 · abiertos  97.2 %
+bar                                        6916 sitios · en el censo  2332 · abiertos  96.2 %
+barber                                      622 sitios · en el censo   110 · abiertos  93.6 %
+beauty_salon                               2262 sitios · en el censo   444 · abiertos  96.8 %
+beauty_supply_store                         391 sitios · en el censo    38 · abiertos 100.0 %
+bookstore                                   482 sitios · en el censo    91 · abiertos  93.4 %
+building_supply_store                       409 sitios · en el censo    69 · abiertos  92.8 %
+butcher_shop                                402 sitios · en el censo    89 · abiertos  92.1 %
+cafe                                       3398 sitios · en el censo  1043 · abiertos  96.2 %
+childrens_clothing_store                    298 sitios · en el censo    55 · abiertos 100.0 %
+clinic                                     3124 sitios · en el censo   286 · abiertos  97.9 %
+clothing_store                             2004 sitios · en el censo   370 · abiertos  96.5 %
+computer_store                              301 sitios · en el censo    34 · abiertos  97.1 %
+cosmetics_and_fragrance_store               311 sitios · en el censo    29 · abiertos 100.0 %
+dental_clinic                              2223 sitios · en el censo   241 · abiertos  99.2 %
+dessert_shop                                240 sitios · en el censo    35 · abiertos  88.6 %
+driving_school                              201 sitios · en el censo    74 · abiertos  95.9 %
+electronics_store                           367 sitios · en el censo    38 · abiertos  92.1 %
+eyewear_store                               454 sitios · en el censo   113 · abiertos  98.2 %
+fabric_store                                100 sitios · en el censo    33 · abiertos  90.9 %
+fashion_accessories_store                   300 sitios · en el censo    38 · abiertos 100.0 %
+fashion_boutique                            136 sitios · en el censo    27 · abiertos  92.6 %
+fastfood                                   1913 sitios · en el censo   712 · abiertos  97.9 %
+flowers_and_gifts_store                     551 sitios · en el censo    98 · abiertos 100.0 %
+food                                      13780 sitios · en el censo  4081 · abiertos  97.3 %
+fuel                                        356 sitios · en el censo   113 · abiertos 100.0 %
+furniture_manufacturer                      178 sitios · en el censo    31 · abiertos  96.8 %
+furniture_store                             877 sitios · en el censo   165 · abiertos  95.2 %
+general_dentistry                           217 sitios · en el censo    33 · abiertos  97.0 %
+gift_shop                                   385 sitios · en el censo    49 · abiertos  93.9 %
+government_office                           262 sitios · en el censo    32 · abiertos  90.6 %
+hair_salon                                 2585 sitios · en el censo   745 · abiertos  96.9 %
+hardware_store                              319 sitios · en el censo    99 · abiertos  97.0 %
+health_food_store                           165 sitios · en el censo    34 · abiertos  97.1 %
+healthcare                                  300 sitios · en el censo    92 · abiertos  95.7 %
+home_goods_store                            242 sitios · en el censo    55 · abiertos  92.7 %
+home_improvement_store                      258 sitios · en el censo    39 · abiertos  97.4 %
+hospital                                    134 sitios · en el censo    27 · abiertos 100.0 %
+hotel                                      2427 sitios · en el censo   364 · abiertos  98.9 %
+ice_cream_shop                              208 sitios · en el censo    31 · abiertos  96.8 %
+jewelry_store                               990 sitios · en el censo   131 · abiertos  99.2 %
+laundry                                     714 sitios · en el censo   204 · abiertos  97.5 %
+lingerie_store                              121 sitios · en el censo    30 · abiertos 100.0 %
+market                                     3964 sitios · en el censo  1375 · abiertos  97.7 %
+mens_clothing_store                         221 sitios · en el censo    40 · abiertos  97.5 %
+mobile_phone_store                          347 sitios · en el censo    35 · abiertos 100.0 %
+nail_salon                                  588 sitios · en el censo   114 · abiertos  93.9 %
+parking                                    6064 sitios · en el censo    72 · abiertos  97.2 %
+pet_store                                   172 sitios · en el censo    26 · abiertos  88.5 %
+pharmacy                                   2325 sitios · en el censo   188 · abiertos  97.3 %
+produce_store                               460 sitios · en el censo    81 · abiertos  98.8 %
+repair                                     2459 sitios · en el censo   611 · abiertos  96.9 %
+school                                     5483 sitios · en el censo   647 · abiertos  96.4 %
+second_hand_store                           172 sitios · en el censo    44 · abiertos  90.9 %
+shoe_store                                  636 sitios · en el censo   135 · abiertos  99.3 %
+shop                                       9867 sitios · en el censo  4656 · abiertos  97.9 %
+shopping                                   1906 sitios · en el censo   231 · abiertos  95.7 %
+spa                                        1229 sitios · en el censo   145 · abiertos  91.7 %
+sporting_goods_store                        259 sitios · en el censo    45 · abiertos  93.3 %
+train                                       288 sitios · en el censo    63 · abiertos  96.8 %
+veterinarian                                382 sitios · en el censo   133 · abiertos  92.5 %
+womens_clothing_store                       792 sitios · en el censo   168 · abiertos  98.2 %
+
+== fiabilidad
+10                                         1826 sitios · en el censo   134 · abiertos  88.8 %
+20                                        19537 sitios · en el censo  2138 · abiertos  95.7 %
+30                                         8615 sitios · en el censo  1556 · abiertos  91.9 %
+40                                        13344 sitios · en el censo  2871 · abiertos  97.1 %
+50                                        14214 sitios · en el censo  2360 · abiertos  93.9 %
+60                                        18820 sitios · en el censo  3977 · abiertos  96.9 %
+70                                        17198 sitios · en el censo  4544 · abiertos  97.7 %
+80                                         8685 sitios · en el censo  4049 · abiertos  98.5 %
+90                                         6479 sitios · en el censo  3368 · abiertos  99.3 %
+
+== fuente y año
+alltheplaces 2026                           575 sitios · en el censo    68 · abiertos  98.5 %
+brightquery 2026                          28071 sitios · en el censo  4534 · abiertos  97.0 %
+foursquare 2025                            3919 sitios · en el censo   528 · abiertos  89.4 %
+foursquare 2026                            3652 sitios · en el censo   598 · abiertos  93.0 %
+meta 2026                                 24414 sitios · en el censo  4244 · abiertos  96.1 %
+microsoft 2018                              147 sitios · en el censo    25 · abiertos  92.0 %
+microsoft 2020                              243 sitios · en el censo    56 · abiertos  91.1 %
+microsoft 2021                              217 sitios · en el censo    27 · abiertos  81.5 %
+microsoft 2022                              230 sitios · en el censo    27 · abiertos  92.6 %
+microsoft 2024                              481 sitios · en el censo    48 · abiertos 100.0 %
+microsoft 2025                             2455 sitios · en el censo   327 · abiertos  99.4 %
+osm 2014                                    363 sitios · en el censo    63 · abiertos  90.5 %
+osm 2015                                    650 sitios · en el censo   121 · abiertos  86.0 %
+osm 2016                                    583 sitios · en el censo   148 · abiertos  89.9 %
+osm 2017                                    719 sitios · en el censo   199 · abiertos  91.0 %
+osm 2018                                    489 sitios · en el censo   104 · abiertos  94.2 %
+osm 2019                                    631 sitios · en el censo   188 · abiertos  91.5 %
+osm 2020                                    614 sitios · en el censo   183 · abiertos  93.4 %
+osm 2021                                    977 sitios · en el censo   275 · abiertos  96.7 %
+osm 2022                                   1422 sitios · en el censo   337 · abiertos  95.8 %
+osm 2023                                   2053 sitios · en el censo   407 · abiertos  97.8 %
+osm 2024                                   2850 sitios · en el censo   786 · abiertos  97.7 %
+osm 2025                                   6972 sitios · en el censo  1425 · abiertos  96.5 %
+osm 2026                                   5338 sitios · en el censo   927 · abiertos  96.7 %
+otras 2026                                  535 sitios · en el censo   120 · abiertos  98.3 %
+
+== fuente y fiabilidad
+alltheplaces 70                             423 sitios · en el censo    49 · abiertos  98.0 %
+brightquery 10                              527 sitios · en el censo    29 · abiertos  86.2 %
+brightquery 20                            16692 sitios · en el censo  1873 · abiertos  96.6 %
+brightquery 30                             1358 sitios · en el censo   199 · abiertos  95.0 %
+brightquery 40                             9493 sitios · en el censo  2433 · abiertos  97.7 %
+foursquare 50                              7553 sitios · en el censo  1123 · abiertos  91.3 %
+meta 10                                    1233 sitios · en el censo    96 · abiertos  91.7 %
+meta 20                                    2546 sitios · en el censo   227 · abiertos  89.4 %
+meta 30                                    2777 sitios · en el censo   286 · abiertos  92.0 %
+meta 40                                    2906 sitios · en el censo   199 · abiertos  91.0 %
+meta 50                                    2920 sitios · en el censo   331 · abiertos  94.0 %
+meta 60                                    5873 sitios · en el censo  1138 · abiertos  96.7 %
+meta 70                                    6054 sitios · en el censo  1961 · abiertos  98.3 %
+microsoft 60                               2653 sitios · en el censo   220 · abiertos  95.9 %
+microsoft 70                               1937 sitios · en el censo   362 · abiertos  97.2 %
+osm 30                                     4409 sitios · en el censo  1057 · abiertos  91.2 %
+osm 40                                      894 sitios · en el censo   232 · abiertos  96.6 %
+osm 50                                     3363 sitios · en el censo   755 · abiertos  97.0 %
+osm 60                                     8891 sitios · en el censo  2066 · abiertos  97.0 %
+osm 70                                     5426 sitios · en el censo   969 · abiertos  97.0 %
+osm 80                                      890 sitios · en el censo   115 · abiertos  93.0 %
+otras 70                                    432 sitios · en el censo   110 · abiertos  98.2 %
