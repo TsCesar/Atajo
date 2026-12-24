@@ -4,9 +4,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import publicar as P
 
 class Release:
-    def __init__(self): self.f, self.t, self.falla = {}, {}, 0
+    def __init__(self): self.f, self.t, self.falla, self.corte, self.creada = {}, {}, 0, 0, 0
     def __call__(self, *a, **k):
         r = types.SimpleNamespace(returncode=0, stdout='', stderr='')
+        if self.corte: self.corte -= 1; r.returncode = 1; r.stderr = 'HTTP 502: Bad Gateway'; return r
+        if a[:2] == ('release', 'create'): self.creada += 1
         if a[:2] == ('release', 'upload'):
             for f in a[3:]:
                 if not f.startswith('--'): self.f[os.path.basename(f)] = open(f, 'rb').read(); self.t.setdefault(os.path.basename(f), '2099')
@@ -49,6 +51,9 @@ class Prueba(unittest.TestCase):
         b = tanda('ES', 'segunda'); self.orden('subir', b); self.orden('puntero', b); p = self.puntero()['ES']
         self.assertNotEqual(p['f'], f1); self.assertEqual(p['antes']['f'], f1); self.assertIn(f1, self.r.f)
         self.orden('revertir', 'ES'); self.assertEqual(self.puntero()['ES']['f'], f1)
+    def test_un_corte_de_github_no_pierde_lo_construido(self):
+        d = tanda('ES', 'uno'); self.r.corte = 3; self.orden('subir', d); self.r.corte = 2; self.orden('puntero', d)
+        self.assertEqual(set(self.puntero()), {'ES'}); self.assertEqual(self.r.creada, 0, 'no se intenta crear lo que ya existe')
     def test_un_informe_sin_su_paquete_no_entra(self):
         d = tanda('ES', 'uno'); self.orden('subir', d); self.r.f = {n: b for n, b in self.r.f.items() if not n.endswith('.atl')}
         self.orden('puntero', tempfile.mkdtemp()); self.assertEqual(self.puntero(), {})

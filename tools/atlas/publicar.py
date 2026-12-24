@@ -19,11 +19,22 @@ gh = lambda *a, **k: subprocess.run(['gh', *a], check=k.get('check', True), capt
 
 
 def ensure():
-    if gh('release', 'view', TAG, check=False).returncode:
-        gh('release', 'create', TAG, '--prerelease', '--title', 'Live Places: lugares que se actualizan solos', '--notes',
+    """Crea la Release si no existe. Que GitHub no conteste un momento no es que no exista: por no distinguirlo se perdió una
+    generación entera de España ya construida y comprobada."""
+    for t in range(8):
+        r = gh('release', 'view', TAG, check=False)
+        if not r.returncode:
+            return
+        if 'not found' in r.stderr.lower():
+            break
+        print('GitHub no contesta:', r.stderr.strip()[:200], file=sys.stderr)
+        time.sleep(15 * (t + 1))
+    r = gh('release', 'create', TAG, '--prerelease', '--title', 'Live Places: lugares que se actualizan solos', '--notes',
            'Paquetes de lugares por país para Atajo (datos, no es una versión de la app). Los genera y comprueba .github/workflows/atlas.yml. '
            'Datos © colaboradores de OpenStreetMap (ODbL 1.0); Overture Maps Foundation (CDLA-Permissive-2.0; Foursquare, Apache-2.0); '
-           'registros oficiales con su licencia. Detalle en docs/live-places.md.')
+           'registros oficiales con su licencia. Detalle en docs/live-places.md.', check=False)
+    if r.returncode:
+        print('No se ha creado la Release (quizá ya estaba):', r.stderr.strip()[:200], file=sys.stderr)
 
 
 def pointer():
@@ -40,7 +51,12 @@ def pointer():
 
 
 def assets():
-    return {a['name']: a for a in json.loads(gh('release', 'view', TAG, '--json', 'assets').stdout)['assets']}
+    for t in range(8):
+        r = gh('release', 'view', TAG, '--json', 'assets', check=False)
+        if not r.returncode and r.stdout.strip():
+            return {a['name']: a for a in json.loads(r.stdout)['assets']}
+        time.sleep(15 * (t + 1))
+    raise SystemExit('GitHub no da la lista de ficheros: el puntero se queda como estaba')
 
 
 ficha = lambda i: {'cc': i['cc'], 'f': i['fichero'], 'v': i['version'], 'size': i['bytes'], 'sha256': i['sha256'], 'n': i['lugares'], 'datos': i['datos']}
@@ -87,10 +103,12 @@ def main():
             for f in [f'{a}/{name}', f'{a}/estado-{cc}.ndjson.gz', f'{a}/cambios-{cc}.ndjson', rep]:
                 # GitHub no admite ficheros vacíos: en la primera generación no hay cambios que contar
                 if os.path.exists(f) and os.path.getsize(f):
-                    for t in range(5):
-                        if not gh('release', 'upload', TAG, f, '--clobber', check=False).returncode:
+                    for t in range(9):
+                        r = gh('release', 'upload', TAG, f, '--clobber', check=False)
+                        if not r.returncode:
                             break
-                        time.sleep(15 * (t + 1))
+                        print('Reintento de', os.path.basename(f), r.stderr.strip()[:200], file=sys.stderr)
+                        time.sleep(20 * (t + 1))
                     else:
                         raise SystemExit(f'No se ha podido subir {f}')
             json.dump(ficha(i), open(f'{a}/ficha-{cc}.json', 'w', encoding='utf-8'), ensure_ascii=False)

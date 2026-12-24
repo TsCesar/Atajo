@@ -20,7 +20,8 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
   sucursales nuevas, cierres, traslados, cambios de nombre, dirección, horario, teléfono y servicios. Se actualizan sin publicar
   un APK, por trozos, con comprobación y vuelta atrás.
 - **Buscador mundial**: 39.600 poblaciones reconocidas sin red, direcciones oficiales de seis países, sitios conocidos de todo el
-  mundo y ámbitos nuevos (provincia y otro país).
+  mundo y ámbitos nuevos (provincia y otro país). Los tipos de sitio se pueden pedir en la lengua de allí («Apotheke», «gas
+  station») y en catalán, gallego y euskera.
 - **Sugerir un cambio** en cualquier sitio (ocho tipos), con moderación en el servidor opcional.
 - **Explore** como guía turística: ámbitos, secciones, fotos con autor y licencia, historia, horarios, precio, aparcamiento y
   transporte, pendientes, visitados, colecciones y guías con fotos para llevar sin conexión, en cualquier país.
@@ -50,6 +51,9 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
 - «Qué ver cerca» pone antes lo que está al lado que algo un poco más conocido a 20 km.
 - **Radares y controles**: en Alemania, Suiza y Francia dejan de salir solos, porque allí no está permitido avisar de ellos.
 - Overpass queda como respaldo, en dos servidores de la Unión Europea (se retira el de `maps.mail.ru`).
+- «Farmacias León» es la lista de León, aunque falte «en». «Hospital», «museo» o «aeropuerto» sueltos son un tipo de sitio.
+- Entre dos direcciones del mismo sitio se enseña la que lleva número.
+- «Mapas sin conexión» pone primero tu continente y tu país.
 
 ### Corregido
 

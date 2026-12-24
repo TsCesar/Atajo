@@ -1,4 +1,5 @@
 # Países que se generan al cambiar este fichero (uno por línea; «ES 260101» parte de una generación antigua)
 # Lote 21 (24/12): España, con los cierres del censo de Madrid también sobre lo que solo dice OpenStreetMap (y sin tocar lo que el
 # propio censo tiene abierto), y con las direcciones y los nombres de los registros como los escribiría una persona.
+# (segunda vez: la primera se construyó bien y GitHub no contestó al ir a subirla; publicar.py ya no se rinde por eso)
 ES

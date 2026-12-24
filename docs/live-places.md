@@ -61,12 +61,32 @@ salieron de errores reales de esta versión:
 ### Lo que dice el propio nombre
 
 «Burton - CLOSED», «Boulangerie (fermée)» o «Tejidos J. M. Cerrado por jubilación» son cierres que alguien ha escrito donde ha
-podido. `tools/atlas/limpieza.ts` los entiende en más de veinte idiomas, quita la coletilla del nombre y marca el estado. Usa frases
-cerradas, no palabras sueltas: una *ferme* es una granja y la Cerrada de los Valles, un paraje. Un «cerrado temporalmente» de hace
-más de un año pasa a información antigua.
+podido. `tools/atlas/limpieza.ts` los entiende en más de veinte idiomas, también pegados al nombre como en japonés («幡随院長兵衛
+閉店»), quita la coletilla y marca el estado. Usa frases cerradas, no palabras sueltas: una *ferme* es una granja y la Cerrada de los
+Valles, un paraje. Un «cerrado temporalmente» de hace más de un año pasa a información antigua.
+
+La primera versión de esta regla quitó 560 pabellones de Grecia: «κλειστό» es «cerrado», pero un «Κλειστό Γυμναστήριο» es un
+pabellón cubierto. Se vio al comparar cuántos cierres salían en cada país, y volvieron desde la versión anterior del paquete.
 
 También arregla tildes rotas («CÃ³rdoba»), códigos de página web y letras de fantasía («𝐁𝐀𝐑»), que hacían imposible encontrar el
 sitio escribiendo su nombre, y retira fichas que se llaman «Rótulo no informado», «-» o «test».
+
+### Lo que dice un censo
+
+El censo de locales de Madrid dice también cuáles han cerrado: 9.530 con rótulo. Esa información corrige a las demás fuentes, con tres
+condiciones que salieron de mirar los casos uno a uno:
+
+- Si el propio censo tiene abierto otro local con ese nombre a menos de 60 m, no se toca: se ha mudado de portal o son dos.
+- Lo que le sobre a un nombre tiene que ser el oficio o la forma jurídica. Que cerrara «La Aduana de Lavapiés» no cierra la farmacia
+  Lavapiés. Puerta con puerta basta con lo que es propio del nombre.
+- Si lo da por cerrado el censo y lo siguen dando dos fuentes más, o alguien lo ha editado en OpenStreetMap hace menos de dos años,
+  no se da por cerrado: la ficha avisa de que puede haberlo hecho.
+
+### Direcciones y nombres de los registros
+
+Cada administración los escribe a su manera: «CT DE GOMBRÈN, 20, 20», «CALLE PARQUE ALBAN Nº S/N Compl.Dom. LOCAL MCD», «PISTA
+POLIESPORTIVA LA PAU». Salen como las escribiría una persona: «Carretera de Gombrèn, 20», «Calle Parque Alban, s/n», «Pista
+Poliesportiva la Pau».
 
 ### En qué municipio está cada sitio
 
@@ -142,7 +162,7 @@ como antiguo. Solo después se retira, o antes si en el mismo punto hay otro neg
 | Invalidar la caché | La clave lleva el nombre del fichero, que incluye una huella del contenido |
 | Reintentos | Esperas crecientes. Si un servicio público no atiende, el país se queda como estaba hasta la próxima vez |
 | Integridad | SHA-256 en el puntero y suma de comprobación por trozo |
-| Volver atrás | El puntero guarda la versión anterior: `publicar.py revertir ES` |
+| Volver atrás | El puntero guarda la versión anterior: `publicar.py revertir ES`. Si una regla ha quitado de más, `GR:antes` en `rehacer.txt` rehace el país desde ella |
 | Reglas nuevas sin datos nuevos | `rehacer.yml` rehace los paquetes publicados (municipio, clase, fiabilidad) sin volver a pedir nada a OpenStreetMap ni a los registros |
 | Validación | 20 comprobaciones con el mismo lector de la app; con una caída rara o una búsqueda de referencia perdida, no se publica |
 | Frecuencias distintas | Overture, mensual; OpenStreetMap y registros, cada generación; Wikidata, mensual y en una sola consulta para todos |

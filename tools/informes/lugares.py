@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Informe de cobertura y actualización de Live Places, escrito desde lo publicado y lo medido.
 
-  lugares.py <carpeta de informes CC.json> <cobertura.json> <calibracion.json> [cobertura-antes.json] > docs/informe-live-places.md
+  lugares.py <carpeta de informes CC.json> <cobertura.json> <calibracion.json> [cobertura-antes.json] [cierres.json] > docs/informe-live-places.md
 
 Los informes por país son los `informe-xx.json` de la Release «lugares»; la cobertura sale de tools/sondas/cobertura.sh y la
-calibración, de tools/atlas/calibrar.ts.
+calibración, de tools/atlas/calibrar.ts; los cierres, de cierres.ts ({"antes": …, "ahora": …}). La tabla por provincias la mete regiones.ts.
 """
 import collections, glob, json, os, sys
 
@@ -67,14 +67,22 @@ esperar en una ciudad sin registro abierto. La otra solo dice que la fusión los
 | --- | --- | ---: | ---: | ---: |''')
 for g in G:
     if g['registro'].startswith(PROPIOS) and 'cerrados_que_se_ensenan' not in g: print(fila(g))
-c = next((g for g in G if 'cerrados_que_se_ensenan' in g), None)
-if c:
-    a = antes.get(c['registro'])
+c, a = next((g for g in G if 'cerrados_que_se_ensenan' in g), None), antes.get('Censo de locales de Madrid (cerrados)')
+if len(sys.argv) > 5:
+    m = json.load(open(sys.argv[5], encoding='utf-8')); h, v = m['ahora'], m.get('antes')
     print(f'''
 ### Cerrados que siguen saliendo
 
-De {es(c['comprobados'])} locales que el censo de Madrid da por cerrados, {es(c['cerrados_que_se_ensenan'])} ({pct(c['cerrados_que_se_ensenan'], c['comprobados'], 1)}) se enseñan como abiertos{f"; antes de usar el censo eran {es(a['cerrados_que_se_ensenan'])} ({pct(a['cerrados_que_se_ensenan'], a['comprobados'], 1)})" if a else ''}. En una ciudad sin censo abierto hay que
-contar con la segunda cifra: **uno de cada cinco cierres no se sabe**.''')
+El censo de Madrid da por cerrados {es(h['cerrados'])} locales con rótulo. Se busca cada uno a menos de 60 metros con el mismo nombre
+([`cierres.ts`](../tools/informes/cierres.ts)):
+
+| | {'Con la primera versión de la regla | ' if v else ''}Ahora |
+| --- | {'---: | ' if v else ''}---: |''')
+    for k, n in (('noEstan', 'No están en lo publicado'), ('otroAbierto', 'El censo tiene abierto otro local que se llama igual al lado'), ('comoCerrados', 'Salen como cerrados'), ('conAviso', 'Salen con un aviso: puede haber cerrado, o información antigua'), ('comoAbiertos', '**Salen como si estuvieran abiertos**')):
+        print(f"| {n} | {(es(v[k]) + ' | ') if v else ''}{es(h[k])} |")
+    if a: print(f'''
+En una ciudad sin censo abierto no se sabe tanto. Antes de usarlo, y con un criterio más amplio (150 metros y nombre parecido), se
+enseñaban como abiertos {es(a['cerrados_que_se_ensenan'])} de {es(a['comprobados'])} cerrados ({pct(a['cerrados_que_se_ensenan'], a['comprobados'], 1)}): **allí, uno de cada cinco cierres no se sabe**.''')
 T = cal.get('hostelería: fuentes', {}); base = 0.32
 print('''
 ## 3. Cuánto sobra: lo que acierta cada fuente
@@ -136,6 +144,11 @@ En {len(viejas)} países estos recuentos se hicieron con las reglas de clasifica
 talleres, estaciones y bomberos (ver [`busqueda.md`](busqueda.md)). La app ya aplica las reglas nuevas al leerlos, así que las
 listas salen bien; los recuentos se corrigen cuando se rehaga cada país.''')
 print('''
+### España, por provincias
+
+<!-- regiones -->
+<!-- /regiones -->
+
 ## 6. Qué cambia de una generación a otra
 
 Cambios detectados en la última generación de cada país frente a la anterior:

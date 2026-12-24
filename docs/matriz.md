@@ -11,19 +11,19 @@ fila dice qué prueba la respalda.
 | **Estudiado** | Informe con fuentes; no hay código |
 | **Bloqueado** | Depende de una autorización, un contrato o un tercero |
 
-Pruebas: `u` unitarias, `e2e` navegador, `nat` código Java en Android simulado, `banco` 500 búsquedas reales, `datos` ejecutado
-con los ficheros publicados. **Ninguna fila está probada en un teléfono, un coche o un camión de verdad**: eso es el
+Pruebas: `u` unitarias, `e2e` navegador, `nat` código Java en Android simulado, `red` la app compilada contra los servicios de
+verdad, `banco` 500 búsquedas reales, `datos` ejecutado con los ficheros publicados. **Ninguna fila está probada en un teléfono, un coche o un camión de verdad**: eso es el
 [protocolo físico](protocolo-dispositivos.md), y hasta pasarlo la versión no se llama estable.
 
 ## Fase 1 · Universal Search
 
 | Requisito | Estado | Cómo | Pruebas | Límite |
 | --- | --- | --- | --- | --- |
-| «El buscador de sitios no responde» | Validado | Los lugares se leen de paquetes propios; ningún servidor de terceros es imprescindible | e2e «lugares publicados», banco | Donde un país no tiene paquete se usa Overpass, que sí puede fallar |
+| «El buscador de sitios no responde» | Validado | Los lugares se leen de paquetes propios; ningún servidor de terceros es imprescindible | e2e «lugares publicados», red, banco | Donde un país no tiene paquete se usa Overpass, que sí puede fallar |
 | Búsqueda en cualquier país | Validado | Paquetes por país, paquete mundial de lo más conocido, 39.600 poblaciones sin red, Photon, Nominatim, CartoCiudad y direcciones oficiales de seis países | banco (nacional e internacional) | La calidad depende del país: [`busqueda.md`](busqueda.md) |
 | Elegir proveedor y seguir si uno falla | Implementado | Por país y tipo de consulta; las fuentes van a la vez y lo que falla no se ve | u «Photon caído» | — |
 | Google Places, TomTom, Foursquare (API), Geoapify, Pelias | Bloqueado | Estudiados, con precios y condiciones | — | Contrato y autorización ([`costes.md`](costes.md)) |
-| Nombres, direcciones, portales, códigos postales, coordenadas, erratas, abreviaturas, alias, lenguaje natural | Implementado | `search/text.ts`, `intent.ts`, `engine.ts` | u (17), banco | Portales oficiales solo en seis países |
+| Nombres, direcciones, portales, códigos postales, coordenadas, erratas, abreviaturas, alias, lenguaje natural | Implementado | `search/text.ts`, `intent.ts`, `engine.ts` | u (18), banco | Portales oficiales solo en seis países |
 | Voz | Implementado | Dictado del teléfono y botón del manos libres | e2e «pedir por voz», nat | Depende del reconocimiento instalado |
 | Instalaciones rurales y polígonos | Validado | OpenStreetMap, Overture y registros | banco | Lo que no está en ningún dato abierto no se encuentra |
 | Accesos a los sitios | Parcial | Se usa la entrada si OpenStreetMap la tiene, y se puede corregir | u, e2e corrección | Pocos sitios la tienen anotada |
@@ -31,14 +31,15 @@ con los ficheros publicados. **Ninguna fila está probada en un teléfono, un co
 | Karting GP de León, Sagrada Famila, Burger King Astorga, nombres repetidos | Validado | Ver casos en [`pruebas.md`](pruebas.md) | u, banco | El punto exacto del karting debe verse sobre el terreno |
 | Ámbitos: cerca, municipio, provincia, zona visible, ruta, destino, otro municipio, otro país | Validado | Límite real del municipio, no un radio | u, e2e, datos | — |
 | «Buscar aquí», páginas y ampliación | Implementado | — | e2e | — |
+| Tipos de sitio en otros idiomas y en catalán, gallego y euskera | Implementado | «Apotheke», «gas station», «farmàcies a prop» | u | Con un tipo de sitio y un lugar; no son frases enteras |
 | 500 búsquedas con validación aparte | Validado | 189 para mejorar y 311 que no se miran al ajustar | banco | — |
 
 ## Fase 2 · Live Places
 
 | Requisito | Estado | Cómo | Pruebas | Límite |
 | --- | --- | --- | --- | --- |
-| Base dinámica por países | Validado | Paquetes que se leen por trozos; puntero que se consulta cada seis horas | u (27), e2e, datos | Países sin publicar: [`catalogo-mapas.md`](catalogo-mapas.md) |
-| Varias fuentes | Validado | OpenStreetMap, Overture, once registros oficiales, Wikidata, OurAirports | datos | Registros oficiales, solo de España |
+| Base dinámica por países | Validado | Paquetes que se leen por trozos; puntero que se consulta cada seis horas | u (30), e2e, red, datos | Países sin publicar: [`catalogo-mapas.md`](catalogo-mapas.md) |
+| Varias fuentes | Validado | OpenStreetMap, Overture, registros de seis administraciones españolas, Wikidata, OurAirports | datos | Registros oficiales, solo de España |
 | Detectar aperturas, sucursales, cierres, traslados, cambios y repetidos | Validado | Comparación entre generaciones reales | u (3), datos | Un cierre sin huella en los datos tarda en verse |
 | No borrar por desaparecer | Implementado | Se conserva dos generaciones, marcado | u | — |
 | Fiabilidad interna | Validado | Pesos medidos con el censo de Madrid | u, datos | Medida en una sola ciudad |
@@ -48,16 +49,16 @@ con los ficheros publicados. **Ninguna fila está probada en un teléfono, un co
 | Ocho tipos de aviso y moderación | Implementado | En el teléfono al momento; en el de los demás, tras revisión | u, e2e, servidor (11) | El servidor no está desplegado |
 | Propietarios que reclaman su negocio | Estudiado | [`live-places.md`](live-places.md) § 9 | — | Necesita cuentas y servidor |
 | Lugares sin conexión, actualizables aparte | Implementado | Fichero propio, con su fecha | e2e, nat | — |
-| Cobertura medida | Validado | Contra 13 registros de cuatro países | [`informe-live-places.md`](informe-live-places.md) | No es una medida mundial |
+| Cobertura medida | Validado | Contra 13 registros: de España, Francia y Reino Unido, y el Patrimonio Mundial de 76 países | [`informe-live-places.md`](informe-live-places.md) | No es una medida mundial |
 
 ## Fase 3 · Explore
 
 | Requisito | Estado | Cómo | Pruebas | Límite |
 | --- | --- | --- | --- | --- |
-| Qué ver en cualquier sitio, sin tope de cuatro o cinco | Validado | Paquetes de lugares, Wikipedia, Wikidata, Commons, Wikivoyage | u, e2e, datos | — |
+| Qué ver en cualquier sitio, sin tope de cuatro o cinco | Validado | Paquetes de lugares, Wikipedia, Wikidata, Commons, Wikivoyage | u, e2e, red, datos | — |
 | León contrastado con fuentes oficiales | Validado | Lista de la oficina de turismo | [`informe-turismo.md`](informe-turismo.md) | Faltan tres sitios, con su nombre en el informe |
 | Municipio, alrededores, provincia, otra ciudad, país, ruta y destino | Implementado | — | e2e | — |
-| Fichas con foto, galería, historia, horario, precio, duración, accesibilidad, aparcamiento y transporte | Validado | Solo lo que dice una fuente; las estimaciones se marcan | e2e, datos | Muchos sitios menores no tienen foto ni texto |
+| Fichas con foto, galería, historia, horario, precio, duración, accesibilidad, aparcamiento y transporte | Validado | Solo lo que dice una fuente; las estimaciones se marcan | e2e, red, datos | Muchos sitios menores no tienen foto ni texto |
 | Valoraciones | Bloqueado | Ninguna fuente gratuita permite reutilizarlas | — | Google, de pago |
 | Eventos | Parcial | Agendas abiertas de Castilla y León, Euskadi, Cataluña, Madrid y Francia | u (2), sondas reales | En el resto no se enseña agenda |
 | Secciones, carruseles, mapa, pendientes, visitados, colecciones, guías descargables | Implementado | — | u, e2e | — |
@@ -77,9 +78,9 @@ con los ficheros publicados. **Ninguna fila está probada en un teléfono, un co
 
 | Requisito | Estado | Cómo | Pruebas | Límite |
 | --- | --- | --- | --- | --- |
-| Perfiles guardados | Implementado | Ocho tipos con todas sus medidas y ADR | u (9), e2e | — |
+| Perfiles guardados | Implementado | Ocho tipos con todas sus medidas y ADR | u (10), e2e | — |
 | Normativa con fecha, vigencia y ámbito | Validado (documento) | [`camiones-normativa.md`](camiones-normativa.md) | — | España y la UE; no es asesoría legal |
-| Ruta propia de camión | Validado | Valhalla `truck` y motor propio con restricciones | u, e2e (2), datos | Sin contrastar con transportistas |
+| Ruta propia de camión | Validado | Valhalla `truck` y motor propio con restricciones | u, e2e (2), red, datos | Sin contrastar con transportistas |
 | Nunca la de coche si no hay válida | Implementado | Se dice y no se ofrece | e2e «si no hay ruta válida» | — |
 | Decir qué se ha comprobado | Implementado | Número de restricciones, fecha, países sin datos | u, e2e | — |
 | Paradas para camiones | Implementado | Nueve tipos | u | Pocos aparcamientos dicen si tienen vigilancia o ducha |
@@ -110,9 +111,9 @@ con los ficheros publicados. **Ninguna fila está probada en un teléfono, un co
 
 | Requisito | Estado | Cómo | Pruebas | Límite |
 | --- | --- | --- | --- | --- |
-| Tiempos reales entre visitas | Implementado | Matriz de Valhalla o del motor sin conexión | u (13), datos | Si no hay ninguna, se dice que es aproximado |
+| Tiempos reales entre visitas | Validado | Tablas de tiempos de un servidor público o del motor sin conexión | u (13), e2e, red, datos | Si no contesta ninguno, se dice que es aproximado |
 | Presupuesto que se acumula con todos los gastos | Implementado | Entradas, comidas, transporte, aparcamiento y noches | u | Lo que no tiene precio se avisa y no se suma |
-| Horarios, festivos, comidas, descansos | Implementado | — | u | Festivos nacionales, no locales |
+| Horarios, festivos, comidas, descansos | Implementado | En fiesta nacional nada se da por abierto si el horario no lo dice | u, red | Festivos nacionales, no locales |
 | Varios días, ciudades y países; cambiar, mover, compartir, sin conexión | Implementado | — | u, e2e | — |
 
 ## Fase 9 · Rendimiento

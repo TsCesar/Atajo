@@ -88,10 +88,17 @@ entrada del circuito ([protocolo](protocolo-dispositivos.md)).
 Solo lo que cumple las dos se presenta como resultado directo. Lo que se llama igual y está lejos de la población escrita va
 detrás y dice a cuánto queda.
 
+**Un tipo de sitio se puede pedir en la lengua de allí.** Quien está en Berlín escribe «Apotheke», que es lo que pone en el letrero;
+quien está en Barcelona, «farmàcies a prop», y en Bilbao, «jatetxea». Son 34 tipos con sus palabras en inglés, francés, alemán,
+italiano, portugués, catalán, gallego, euskera y las principales de otros idiomas y alfabetos (`search/abroad.ts`). Solo cuenta si es
+lo único escrito, o si detrás va «cerca» o «en tal sitio»: «Apotheke am Markt» es un nombre. «Farmacias León» es la lista de León
+aunque falte «en»; «Farmacia León» puede ser un nombre, y se busca como tal.
+
 | Pieza | Qué hace |
 | --- | --- |
 | `search/text.ts` | Normaliza, compara palabras y mide erratas |
 | `search/intent.ts` | Entiende órdenes, tipos de sitio, marcas, cocinas y ámbitos |
+| `search/abroad.ts` | Los tipos de sitio en otros idiomas |
 | `search/gazetteer.ts` | Reconoce poblaciones y países sin red |
 | `search/engine.ts` | Pregunta, une repetidos y ordena |
 | `search/official.ts` | Direcciones oficiales de España, Francia, Países Bajos, Suiza, Noruega y Estados Unidos |
