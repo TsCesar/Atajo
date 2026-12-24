@@ -67,6 +67,15 @@ const GEO = /(^|_)(city|town|village|hamlet|locality|municipality|neighbou?rhood
 /** Tipos que cada fuente llama a su manera y pueden ser el mismo sitio. */
 const GROUP: Record<string, string> = { food: 'comer', fastfood: 'comer', cafe: 'comer', bar: 'comer', bakery: 'comer', hospital: 'salud', clinic: 'salud', er: 'salud', hotel: 'dormir', camping: 'dormir', museum: 'ver', sights: 'ver', viewpoint: 'ver', park: 'aire', beach: 'aire', sport: 'deporte', karting: 'deporte', market: 'compra', mall: 'compra', bank: 'banco', atm: 'banco', train: 'viaje', bus: 'viaje', repair: 'coche', carwash: 'coche', rental: 'coche' };
 const groupOf = (a: string) => GROUP[a] ?? a;
+/** La palabra que dice qué es: si las dos fichas la llevan y no es la misma, no son el mismo sitio («Fonda de San Sebastián» e «Iglesia de San Sebastián»). */
+const TYPE = new Map(Object.entries({
+  culto: 'iglesia parroquia ermita capilla catedral basilica convento monasterio santuario templo church chapel cathedral eglise kirche chiesa igreja', mezquita: 'mezquita mosque mosquee moschee', dormir: 'hotel hostal pension fonda albergue hostel camping apartamentos apartamento parador posada casa rural bungalows', comer: 'bar restaurante cafeteria cafe meson taberna tapas pizzeria cerveceria asador marisqueria sidreria churreria heladeria restaurant pub bistro brasserie ristorante trattoria',
+  farmacia: 'farmacia pharmacy pharmacie apotheke', salud: 'clinica hospital ambulatorio consultorio dental dentista', animales: 'veterinaria veterinario', ensenar: 'colegio instituto escuela academia ceip ies guarderia universidad facultad school ecole', museo: 'museo museum musee', palacio: 'palacio palace palais', castillo: 'castillo castle chateau castell', torre: 'torre tower', muralla: 'muralla murallas', puente: 'puente bridge pont', fuente: 'fuente', plaza: 'plaza square placa praza', parque: 'parque jardin jardines park', teatro: 'teatro theatre', cine: 'cine cinema', biblioteca: 'biblioteca library', coches: 'taller talleres', aparcar: 'parking', gasolina: 'gasolinera', super: 'supermercado', pan: 'panaderia boulangerie bakery', carne: 'carniceria', fruta: 'fruteria', pescado: 'pescaderia', libros: 'libreria', papel: 'papeleria', zapatos: 'zapateria', joyas: 'joyeria', gafas: 'optica', flores: 'floristeria', pelo: 'peluqueria barberia', dinero: 'banco cajero', estanco: 'estanco', loteria: 'loteria administracion', mercado: 'mercado',
+}).flatMap(([g, l]) => l.split(' ').map((w) => [w, g] as [string, string])));
+function typesClash(a: string[], b: string[]): boolean {
+  const x = a.flatMap((w) => TYPE.get(w) ?? []), y = b.flatMap((w) => TYPE.get(w) ?? []);
+  return x.length > 0 && y.length > 0 && !x.some((g) => y.includes(g));
+}
 
 /**
  * ¿Es el mismo sitio? 0 si no; si lo es, tanto mayor cuanto más se parecen y más cerca están, para quedarse con el
@@ -81,6 +90,7 @@ export function same(a: W, b: W, d: number): number {
   if (cat && UNIQUE.has(A) && d <= 35) return rate(Math.max(0.2, n));
   if (n >= 0.6 && d <= 150) {
     const ka = tk(a).key, kb = tk(b).key, [s, l] = ka.length <= kb.length ? [ka, kb] : [kb, ka], town = [...ka, ...kb].length ? new Set(tokens(`${a.town ?? ''} ${b.town ?? ''}`).key) : new Set<string>();
+    if (typesClash(ka, kb)) return 0;
     const extra = l.filter((x) => !s.includes(x)), core = s.filter((x) => !GENERIC.has(x)), topo = TOPO.test(a.cat) || TOPO.test(b.cat);
     const geo = (x: W) => !x.cat || x.cat.includes(':') || GEO.test(x.cat);
     // Un pueblo solo se junta con otra ficha del propio pueblo, aunque el negocio se llame igual
@@ -299,7 +309,7 @@ export function confirmOfficial(places: W[], official: W[], now: number): { conf
   return { confirmados: ok, sinSitio: official.length - ok, porTipo };
 }
 
-export interface WdRow { q: string; l: number; x: number; y: number; n: string; alt?: string[]; d?: string; w?: string; a?: string; k: string; c: string; h?: string[]; img?: string }
+export interface WdRow { q: string; l: number; x: number; y: number; n: string; alt?: string[]; d?: string; w?: string; a?: string; k: string; c: string; h?: string[]; img?: string; /** país, en el paquete del mundo */ t?: string; iata?: string }
 export const impOf = (links: number) => Math.min(1, Math.log10(1 + links) / 2.1);
 /** Wikidata: completa lo que ya hay (importancia, foto, descripción, protección) y añade lo que falta. */
 export function addWikidata(places: W[], rows: WdRow[]): { completados: number; nuevos: number } {
@@ -335,7 +345,7 @@ export function addWikidata(places: W[], rows: WdRow[]): { completados: number; 
     if (hit) { put(hit, r); done++; continue; }
     // Edificios y estructuras sin más clase: ni carreteras, ni estadios, ni presas, ni oficinas
     if (r.k === 'otro' && (PLAIN.test(`${r.n} ${r.d ?? ''}`) || !(r.h || r.img))) continue;
-    const p: W = { id: 'q' + r.q.slice(1), name: r.n, at: [r.x, r.y], cat: r.c, q: 60 + Math.min(30, r.l), state: 'confirmado', date: 0, src: SRC.wikidata, groups: new Set(['wikidata']) };
+    const p: W = { id: 'q' + r.q.slice(1), name: r.n, at: [r.x, r.y], cat: r.c, q: 60 + Math.min(30, r.l), state: 'confirmado', date: 0, src: SRC.wikidata, groups: new Set(['wikidata']), ...(r.t ? { town: r.t } : {}), ...(r.iata ? { tags: { iata: r.iata } } : {}) };
     put(p, r); places.push(p); added++;
   }
   return { completados: done, nuevos: added };

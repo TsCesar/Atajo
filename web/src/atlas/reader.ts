@@ -144,16 +144,21 @@ export class AtlasFile {
     }
     return this.topMem;
   }
-  /** Trozos del índice de nombres que pueden tener una palabra (al oído), del más al menos probable. */
-  shardsFor(dir: AtlasDir, word: string, fuzzy: boolean): { i: number; n: number }[] {
+  /**
+   * Trozos del índice de nombres donde puede estar una palabra (al oído). `e`: 0, el suyo; 1, los de palabras que
+   * empiezan por ella (se está escribiendo); 2, los que se le parecen (errata). Los suyos van siempre primero: en una
+   * palabra corriente («king») son miles de fichas, y las de «kingpool» no la sustituyen.
+   */
+  shardsFor(dir: AtlasDir, word: string, fuzzy: boolean): { i: number; n: number; e: number }[] {
     const p = dir.names?.p ?? [], w = sound(word), out: { i: number; n: number; e: number }[] = [];
     for (let i = 0; i < p.length; i++) {
-      const exact = p[i].endsWith('$'), k = exact ? p[i].slice(0, -1) : p[i];
-      if (exact ? k === w || (k.startsWith(w) && w.length >= 3) : w.startsWith(k) || (k.startsWith(w) && w.length >= 3)) { out.push({ i, n: dir.names!.n[i], e: 0 }); continue; }
+      const exact = p[i].endsWith('$'), k = exact ? p[i].slice(0, -1) : p[i], n = dir.names!.n[i];
+      if (exact ? k === w : w.startsWith(k)) { out.push({ i, n, e: 0 }); continue; }
+      if (k.startsWith(w) && w.length >= 3) { out.push({ i, n, e: 1 }); continue; }
       // Errata: el principio de la palabra se parece al prefijo
-      if (fuzzy && w.length >= 5 && k.length >= 3 && k[0] === w[0]) { const e = Math.min(edits(k, w.slice(0, k.length), 1), edits(k, w.slice(0, k.length + 1), 1), edits(k, w.slice(0, k.length - 1), 1)); if (e <= 1) out.push({ i, n: dir.names!.n[i], e: 1 }); }
+      if (fuzzy && w.length >= 5 && k.length >= 3 && k[0] === w[0]) { const e = Math.min(edits(k, w.slice(0, k.length), 1), edits(k, w.slice(0, k.length + 1), 1), edits(k, w.slice(0, k.length - 1), 1)); if (e <= 1) out.push({ i, n, e: 2 }); }
     }
-    return out.sort((a, b) => a.e - b.e || a.n - b.n);
+    return out.sort((a, b) => a.e - b.e || b.n - a.n);
   }
 
   async shard(i: number, signal?: AbortSignal): Promise<{ rows: NameRow[]; total: number }> {
@@ -176,16 +181,19 @@ export class AtlasFile {
    * palabra más rara; `complete` dice si el índice los tenía todos (una palabra muy común va recortada a
    * los más conocidos, y para lo de cerca están las celdas).
    */
-  async byName(words: string[], o: { fuzzy?: boolean; signal?: AbortSignal; maxShards?: number } = {}): Promise<{ rows: NameRow[]; complete: boolean; word?: string }> {
+  async byName(words: string[], o: { fuzzy?: boolean; signal?: AbortSignal; open?: string } = {}): Promise<{ rows: NameRow[]; complete: boolean; word?: string }> {
     const dir = await this.dir(o.signal);
     if (!dir.names) return { rows: [], complete: false };
-    const cand = [...new Set(words)].filter((w) => w.length >= 2 && !STOP.has(w)).map((w) => ({ w, s: this.shardsFor(dir, w, !!o.fuzzy) })).filter((x) => x.s.length);
+    const cand = [...new Set(words)].filter((w) => w.length >= 2 && !STOP.has(w)).map((w) => {
+      const all = this.shardsFor(dir, w, !!o.fuzzy), own = all.filter((x) => x.e === 0), n = own.reduce((a, x) => a + x.n, 0);
+      // Lo que se está escribiendo puede ser el principio de otra palabra; lo que nadie lleva, una errata
+      const more = all.filter((x) => x.e === 1).slice(0, w === o.open || !n ? 4 : 0), like = n < 40 ? all.filter((x) => x.e === 2).slice(0, 4) : [];
+      return { w, take: [...own, ...more, ...like], cost: n || 1e6 + [...more, ...like].reduce((a, x) => a + x.n, 0) };
+    }).filter((x) => x.take.length);
     if (!cand.length) return { rows: [], complete: true };
-    const cost = (x: (typeof cand)[number]) => x.s.reduce((a, b) => a + b.n, 0);
-    cand.sort((a, b) => cost(a) - cost(b));
-    const take = cand[0].s.slice(0, o.maxShards ?? 6);
-    const got = await Promise.all(take.map((s) => this.shard(s.i, o.signal)));
-    return { rows: got.flatMap((g) => g.rows), complete: take.length === cand[0].s.length && got.every((g) => g.total === g.rows.length), word: cand[0].w };
+    cand.sort((a, b) => a.cost - b.cost);
+    const got = await Promise.all(cand[0].take.map((s) => this.shard(s.i, o.signal)));
+    return { rows: got.flatMap((g) => g.rows), complete: got.every((g) => g.total === g.rows.length), word: cand[0].w };
   }
 }
 

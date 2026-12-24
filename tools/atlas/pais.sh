@@ -7,6 +7,13 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 cc=${1^^}; low=${cc,,}; out=$2; base=${3:-}
 w=$(mktemp -d "${RUNNER_TEMP:-/tmp}/atlas.XXXX"); mkdir -p "$out"
+if [ "$cc" = ZZ ]; then
+  # Lo más conocido de todo el mundo, solo con Wikidata: para buscar fuera de los países con paquete
+  echo '::group::Mundo'; python3 tools/atlas/wikidata.py "$w" ZZ
+  node --max-old-space-size="${MEMORIA:-13000}" --experimental-strip-types --no-warnings tools/atlas/construir.ts --cc ZZ --nombre Mundo --wd "$w/wd-ZZ.ndjson" --version "$(date +%F)" --datos "{\"wikidata\":\"$(date +%F)\"}" --out "$out"
+  n=$(python3 -c "import json;print(json.load(open('$out/informe-zz.json'))['lugares'])"); echo "$n lugares"; [ "$n" -gt 60000 ] || { echo 'Demasiado pocos: no se publica'; exit 1; }
+  rm -rf "${w:?}"; echo '::endgroup::'; exit 0
+fi
 json() { python3 -c "import json,sys;p=next(x for x in json.load(open('tools/mundo/paises.json')) if x['cc']=='$cc');print($1)"; }
 nombre=$(json "p['nombre']"); extractos=$(json "' '.join(p['extractos'])"); comun=$(json "'--recortar 1' if p.get('comun') else ''")
 paso() { echo "::group::$1"; date +%T; }
@@ -41,6 +48,8 @@ import('./web/src/api/world.ts').then(w=>{const b=w.countryBox('$cc');if(b)conso
 [ -n "$caja" ] && caja="--bbox=$caja"
 paso 'Wikidata y registros oficiales'
 python3 tools/atlas/wikidata.py "$w/wd" "$cc" || true
+# Sin Wikidata la guía se queda sin fotos ni importancia: mejor dejar la generación anterior que publicar una peor
+[ -s "$w/wd/wd-$cc.ndjson" ] || { echo "Sin datos de Wikidata para $cc: no se publica"; exit 1; }
 python3 tools/atlas/oficiales.py "$w/of" "$cc" || true
 touch "$w/wd/wd-$cc.ndjson"; fin
 prev="$w/previo"; mkdir -p "$prev"

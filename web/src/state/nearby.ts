@@ -378,4 +378,4 @@ export function clearResults() {
   if (view.map) view.showPlaces([]);
 }
 /** ¿Hay paquete de lugares de ese país? Para ofrecer «Otro país» solo donde se puede buscar. */
-export const countriesWithPlaces = async () => Object.keys((await getPointer())?.paises ?? {}).map((cc) => ({ cc, name: countryName(cc), n: packInfo(cc)?.n ?? 0 })).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+export const countriesWithPlaces = async () => Object.keys((await getPointer())?.paises ?? {}).filter((cc) => cc !== 'ZZ').map((cc) => ({ cc, name: countryName(cc), n: packInfo(cc)?.n ?? 0 })).sort((a, b) => a.name.localeCompare(b.name, 'es'));

@@ -291,7 +291,7 @@ export function UsagePage() {
     <Page title="Datos y servicios">
       {KINDS.map(([k, l, n]) => <Row key={k} lead={<i class="dot"><Icon n={n} s={18} /></i>} title={l} sub={state(k)} />)}
       <h3 class="sec">Antigüedad de los datos</h3>
-      {p ? <Row lead={<Icon n="storefront" s={20} />} title="Catálogo de lugares" sub={`${Object.keys(p.paises).length} ${Object.keys(p.paises).length === 1 ? 'país' : 'países'}, actualizado el ${new Date(p.actualizado).toLocaleDateString('es-ES')}`} /> : <Row lead={<Icon n="storefront" s={20} />} title="Catálogo de lugares" sub="Se consulta al buscar" />}
+      {p ? <Row lead={<Icon n="storefront" s={20} />} title="Catálogo de lugares" sub={`${Object.keys(p.paises).filter((c) => c !== 'ZZ').length} países, actualizado el ${new Date(p.actualizado).toLocaleDateString('es-ES')}`} /> : <Row lead={<Icon n="storefront" s={20} />} title="Catálogo de lugares" sub="Se consulta al buscar" />}
       {incidentsAt.value > 0 && <Row lead={<Icon n="traffic-signal" s={20} />} title="Incidencias de tráfico" sub={`Leídas a las ${new Date(incidentsAt.value).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`} />}
       {installed.value.length > 0 && <Row lead={<Icon n="download-simple" s={20} />} title="Mapas descargados" sub={`${installed.value.length}, el más antiguo del ${new Date([...installed.value].map((r) => r.version ?? '').filter(Boolean).sort()[0] ?? Date.now()).toLocaleDateString('es-ES')}`} end={go} onClick={() => push({ id: 'offline' })} />}
       <p class="fine">No todos los establecimientos del mundo están en los datos, y algunos pueden haber cambiado. En cada ficha se dice de cuándo es la información.</p>

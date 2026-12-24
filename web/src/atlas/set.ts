@@ -221,7 +221,7 @@ export class AtlasSet {
       // León» consta como «Indoor Kart León»): se sigue con la siguiente
       let left = words.length ? words : q.key, complete = true;
       for (let n = 0, few = false; n < 3 && left.length && (!whole || (few && n < 2)); n++) {
-        const r = await k.file.byName(left, { fuzzy: true, signal: o.signal });
+        const r = await k.file.byName(left, { fuzzy: true, open: q.open, signal: o.signal });
         if (!n) complete = r.complete;
         // Una palabra que casi nadie lleva en el nombre puede ser una errata que también tiene alguna ficha («Sagrada Famila»)
         few = r.rows.length < 60;

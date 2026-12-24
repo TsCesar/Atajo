@@ -2,11 +2,13 @@
 """Registros oficiales con licencia abierta → lugares en el formato del paquete (JSON por líneas).
 
 Uso: oficiales.py <carpeta> <CC>   →  <carpeta>/of-<CC>.ndjson
-España: Registro de Turismo y monumentos de Castilla y León (datos abiertos de la Junta, CC BY 4.0) y
-equipamientos de Cataluña (Generalitat, CC BY 4.0). Un registro sin coordenadas sirve para confirmar un
-sitio que ya se conoce por otra fuente; nunca se le inventa una posición.
+España: Registro de Turismo y monumentos de Castilla y León (Junta, CC BY 4.0), equipamientos de Cataluña
+(Generalitat, CC BY 4.0), censo de locales de Madrid (Ayuntamiento, CC BY 4.0, diario), censo comercial de Barcelona
+(Ayuntamiento, CC BY 4.0), restaurantes y alojamientos de Euskadi (Gobierno Vasco, CC BY 4.0) y Registro de Turismo de
+Andalucía (Junta, CC BY 4.0). Un registro sin coordenadas sirve para confirmar un sitio que ya se conoce por otra
+fuente; nunca se le inventa una posición. Un local que el censo da por cerrado sale como prueba de cierre («ghost»).
 """
-import json, os, re, sys, urllib.request
+import csv, datetime, html, io, json, math, os, re, sys, time, unicodedata, urllib.request
 
 UA = {'User-Agent': 'Atajo-datos/3.0 (+https://github.com/TsCesar/Atajo)'}
 get = lambda u: urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=300)
@@ -100,7 +102,162 @@ def catalunya(out):
     print('Cataluña:', n)
 
 
-SOURCES = {'ES': [jcyl, catalunya]}
+HOY = int(datetime.date.today().strftime('%Y%m'))
+fold = lambda t: ''.join(c for c in unicodedata.normalize('NFD', (t or '').lower()) if unicodedata.category(c) != 'Mn')
+limpio = lambda t: re.sub(r'\s+', ' ', html.unescape(t or '')).strip(' .-,')
+# Rótulos que no son un nombre
+NADA = re.compile(r"^(sin (rotulo|actividad|nombre|identificar|datos)|rotulo no|local( |$)|vacio|desconocid|no consta|s/?r$|s/?n$|n/?c$|\W*$|\d+$|portal|trastero|garaje$|almacen$|oficinas?$|nave( |$)|en obras|cerrado|disponible|se (vende|alquila|traspasa)|bajo( |$)|x+$|none$|sn$)")
+
+
+def utm(e, n, huso=30):
+    """ETRS89 / UTM → longitud y latitud (Karney abreviado: error menor de un metro)."""
+    k0, a, f = 0.9996, 6378137.0, 1 / 298.257222101
+    e2 = f * (2 - f); e1 = (1 - math.sqrt(1 - e2)) / (1 + math.sqrt(1 - e2)); x = e - 500000; mu = n / k0 / (a * (1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256))
+    p = mu + (3 * e1 / 2 - 27 * e1 ** 3 / 32) * math.sin(2 * mu) + (21 * e1 ** 2 / 16 - 55 * e1 ** 4 / 32) * math.sin(4 * mu) + (151 * e1 ** 3 / 96) * math.sin(6 * mu)
+    ep = e2 / (1 - e2); c = ep * math.cos(p) ** 2; t = math.tan(p) ** 2; n1 = a / math.sqrt(1 - e2 * math.sin(p) ** 2); r = a * (1 - e2) / (1 - e2 * math.sin(p) ** 2) ** 1.5; d = x / (n1 * k0)
+    lat = p - (n1 * math.tan(p) / r) * (d * d / 2 - (5 + 3 * t + 10 * c - 4 * c * c - 9 * ep) * d ** 4 / 24); lon = (d - (1 + 2 * t + c) * d ** 3 / 6) / math.cos(p)
+    return [round(math.degrees(lon) + huso * 6 - 183, 5), round(math.degrees(lat), 5)]
+
+
+# Epígrafe de actividad (castellano o catalán, sin tildes) → tipo de sitio
+OFICIO = [(re.compile(rx), c) for rx, c in [
+    (r'farmaci', 'amenity:pharmacy'), (r'odontolog|dental|dentist', 'amenity:dentist'), (r'veterinar', 'amenity:veterinary'), (r'optic|gafas|ulleres|audifon', 'shop:optician'), (r'peluquer|perruquer|barber', 'shop:hairdresser'),
+    (r'estetic|belleza|bellesa|depilac|unas|bronceado|masaj', 'shop:beauty'), (r'restaurant', 'amenity:restaurant'), (r'cafeteria|salon de te|chocolat|churrer|xurrer', 'amenity:cafe'), (r'comida rapida|hamburgues|pizz|para llevar|menjar per emportar|freidur', 'amenity:fast_food'),
+    (r'helad|gelat', 'amenity:ice_cream'), (r'(^|\W)bars?(\W|$)|taberna|cervec|bodega|coctel|discotec|sala de fiestas|pub', 'amenity:bar'), (r'fruta|verdura|fruit', 'shop:greengrocer'), (r'carnicer|carniss|charcut|xarcut|casquer|polleri|avicol', 'shop:butcher'),
+    (r'pescad|peix|marisc', 'shop:seafood'), (r'\bpan\b|panader|pasteler|pastisser|forn|fleca|boller', 'shop:bakery'), (r'supermer|autoservici|hipermer', 'shop:supermarket'), (r'alimenta|ultramarin|queviures|herbolar|herborist|diet', 'shop:convenience'),
+    (r'zapat|calzado|calcat|sabater', 'shop:shoes'), (r'prendas de vestir|vestir|moda|lencer|llencer|merceri|textil|confecc', 'shop:clothes'), (r'joyer|joier|relojer|rellotger|bisuter', 'shop:jewelry'), (r'ferreter', 'shop:hardware'), (r'librer|llibre|libros', 'shop:books'),
+    (r'papeler|prensa|premsa|quiosc|copister|reprograf', 'shop:stationery'), (r'tabac|estanco', 'shop:tobacco'), (r'loter|apuest', 'shop:lottery'), (r'mueble|moble|colchon|matalass|cocinas', 'shop:furniture'), (r'telefon|movil', 'shop:mobile_phone'), (r'informatic|ordenador|ordinador', 'shop:computer'),
+    (r'electrodomes|electronic|iluminac', 'shop:electronics'), (r'floris|flores|flors|plantas', 'shop:florist'), (r'juguet|joguin', 'shop:toys'), (r'drogueri|perfum|cosmetic', 'shop:chemist'), (r'bazar|basar|regal|souvenir', 'shop:gift'), (r'bicicle', 'shop:bicycle'),
+    (r'taller|reparacion de vehiculos|reparacio de vehicles|mecanic|neumatic|pneumatic', 'shop:car_repair'), (r'concesionari|venta de (vehiculos|automoviles)|motos|motocicl', 'shop:car'), (r'lavander|tintorer|bugader', 'shop:laundry'), (r'viaj|viatg', 'shop:travel_agency'), (r'animal|mascot', 'shop:pet'),
+    (r'gimnas|fitness|deportiv|esport', 'leisure:fitness_centre'), (r'hotel|hostal|pension|pensio|alojam|allotjament', 'tourism:hotel'), (r'garaj|aparcam|parking', 'amenity:parking'), (r'gasoliner|benziner|combustible', 'amenity:fuel'),
+    (r'banc(o|a|s)?(\W|$)|intermediacion monetaria|caja de ahorro|caixa', 'amenity:bank'), (r'clinic|medic|sanitar|fisioter|podolog|psicolog|consult', 'amenity:clinic'), (r'infantil|guarder|bressol', 'amenity:kindergarten'), (r'escuela|escola|colegio|instituto|ensenan|educac|academi|autoescuel|idiomas', 'amenity:school'),
+    (r'inmobiliar|immobiliar', 'office:estate_agent'), (r'segur', 'office:insurance'), (r'abogad|advocat|juridic|notari', 'office:lawyer'), (r'museo|museu', 'tourism:museum'), (r'galeri(a|es) d.?.?art|\bart\b', 'tourism:gallery'), (r'teatr', 'amenity:theatre'), (r'\bcine(s|ma|mes)?\b', 'amenity:cinema'), (r'iglesia|esglesia|culto|religios', 'amenity:place_of_worship'),
+    (r'comerc|venta|detall|minorista|equipament', 'shop:yes'), (r'oficin|empres|servici|servei|profesional|gestor|asesor', 'office:company')]]
+
+
+def oficio(*textos):
+    for t in textos:
+        t = fold(t)
+        c = next((c for rx, c in OFICIO if t and rx.search(t)), None)
+        if c:
+            return c
+    return None
+
+
+def madrid(out):
+    p = json.load(get('https://datos.madrid.es/api/3/action/package_show?id=200085-0-censo-locales'))['result']
+    loc, act = None, {}
+    for r in p['resources']:
+        if r['format'].upper() != 'CSV':
+            continue
+        b = get(r['url']).read()
+        t = b.decode('utf-8-sig', 'replace')
+        if t.count('\ufffd') > 50:
+            t = b.decode('latin1')
+        d = csv.DictReader(io.StringIO(t), delimiter=';')
+        c = d.fieldnames or []
+        if 'desc_epigrafe' in c and 'id_local' in c:
+            for x in d:
+                act.setdefault(x['id_local'], x.get('desc_epigrafe') or '')
+        elif 'rotulo' in c and 'coordenada_x_local' in c and not any('terraza' in y or 'licencia' in y for y in c):
+            loc = list(d)
+    n = {'abierto': 0, 'cerrado': 0}
+    seen = set()
+    for r in loc or []:
+        name, sit, i = limpio(r.get('rotulo')), fold(r.get('desc_situacion_local')).strip(), r.get('id_local')
+        if i in seen or sit not in n:
+            continue
+        seen.add(i)
+        try:
+            e, m = (float((r.get(k) or '0').replace(',', '.')) for k in ('coordenada_x_local', 'coordenada_y_local'))
+        except ValueError:
+            continue
+        if e < 4e5 or m < 4.4e6 or not name or NADA.search(fold(name)):
+            continue
+        at = utm(e, m)
+        n[sit] += 1
+        if sit == 'cerrado':
+            yield {'ghost': True, 'name': title(name), 'at': at, 'date': HOY}
+            continue
+        via = title(' '.join(x for x in [limpio(r.get('clase_vial_acceso') or r.get('clase_vial_edificio')), limpio(r.get('desc_vial_acceso') or r.get('desc_vial_edificio'))] if x))
+        num = re.sub(r'\D.*$', '', (r.get('num_acceso') or r.get('num_edificio') or '').strip()).lstrip('0')
+        yield {k: v for k, v in {'id': f'mad{i}', 'name': title(name)[:120], 'at': at, 'cat': oficio(act.get(i), name) or 'shop:yes', 'addr': ', '.join(x for x in [via, num] if x), 'town': 'Madrid', 'pc': limpio(r.get('cod_postal'))[:5] or None, 'date': HOY, 'tags': {}}.items() if v}
+    print('Madrid, censo de locales:', n, 'con actividad', len(act))
+
+
+def barcelona(out):
+    n, off = 0, 0
+    while True:
+        for t in range(6):
+            try:
+                l = json.load(get(f'https://opendata-ajuntament.barcelona.cat/data/api/3/action/datastore_search?resource_id=38babeec-5c47-43d3-84e7-b13a4b89004f&limit=32000&offset={off}'))['result']['records']
+                break
+            except Exception:  # noqa: BLE001  (corta si se le pregunta muy seguido)
+                time.sleep(20 * (t + 1))
+        else:
+            raise RuntimeError('no responde')
+        for r in l:
+            name = limpio(str(r.get('Nom_Local') or ''))
+            if not r.get('Longitud') or not name or NADA.search(fold(name)) or not re.search('activ|actiu', fold(str(r.get('Nom_Principal_Activitat') or 'actiu'))):
+                continue
+            yield {k: v for k, v in {'id': f"bcn{r.get('ID_Global') or r.get('_id')}", 'name': title(name)[:120], 'at': [round(float(r['Longitud']), 5), round(float(r['Latitud']), 5)], 'cat': oficio(r.get('Nom_Activitat'), r.get('Nom_Grup_Activitat'), name) or 'shop:yes',
+                                     'addr': ', '.join(x for x in [title(limpio(str(r.get('Nom_Via') or ''))), re.sub(r'\.0$', '', str(r.get('Num_Policia_Inicial') or r.get('Numero_Policia_Inicial') or ''))] if x), 'town': 'Barcelona', 'date': 202406, 'tags': {}}.items() if v}
+            n += 1
+        off += len(l)
+        if len(l) < 32000:
+            break
+        time.sleep(8)
+    print('Barcelona, censo comercial de 2024:', n)
+
+
+def euskadi(out):
+    n = {}
+    for u, cat in (('restaurantes_sidrerias_bodegas/opendata/restaurantes.json', 'amenity:restaurant'), ('hoteles_de_euskadi/opendata/alojamientos.json', 'tourism:hotel')):
+        s = get('https://opendata.euskadi.eus/contenidos/ds_recursos_turisticos/' + u).read().decode('utf-8', 'replace').strip()
+        for i, r in enumerate(json.loads(s[s.index('['):s.rindex(']') + 1])):
+            try:
+                at = [round(float(r['lonwgs84']), 5), round(float(r['latwgs84']), 5)]
+            except (KeyError, TypeError, ValueError):
+                continue
+            if not (-3.6 < at[0] < -1.6 and 42.4 < at[1] < 43.6) or not r.get('documentName'):
+                continue
+            t = fold(f"{r.get('restorationType') or ''} {r.get('lodgingType') or ''} {r.get('templateType') or ''}")
+            c = 'tourism:camp_site' if 'camping' in t else 'tourism:hostel' if 'albergue' in t else 'tourism:guest_house' if 'agroturismo' in t or 'rural' in t else 'tourism:apartment' if 'apartament' in t else cat
+            yield {k: v for k, v in {'id': f"eus{cat[0]}{r.get('signatura') or i}", 'name': limpio(r['documentName'])[:120], 'at': at, 'cat': c, 'addr': limpio(r.get('address')) or None, 'town': limpio(r.get('municipality')) or None, 'pc': limpio(r.get('postalCode'))[:5] or None,
+                                     'phone': tel(r.get('phone')), 'web': re.sub(r'^https?://', '', (r.get('web') or '').strip()).rstrip('/')[:120] or None, 'date': HOY, 'tags': {}}.items() if v}
+            n[c] = n.get(c, 0) + 1
+    print('Euskadi:', n)
+
+
+def andalucia(out):
+    """Registro de Turismo de Andalucía. Sin las viviendas turísticas: son más de cien mil pisos particulares."""
+    d = json.load(get('https://datos.juntadeandalucia.es/api/v0/openrta/all?format=json'))
+    l = d if isinstance(d, list) else next((v for v in d.values() if isinstance(v, list)), [])
+    n = {}
+    for r in l:
+        t = fold(f"{r.get('group') or ''} {r.get('objects_type_id') or r.get('object_type') or ''}")
+        if 'vivienda' in t or not limpio(r.get('name')):
+            continue
+        c = 'tourism:camp_site' if 'camp' in t else 'tourism:hostel' if 'albergue' in t else 'tourism:guest_house' if re.search('rural|pension|hostal', t) else 'tourism:apartment' if 'apartament' in t else 'tourism:hotel' if 'hotel' in t else 'amenity:restaurant' if 'restaur' in t else 'amenity:cafe' if 'cafeter' in t else 'shop:travel_agency' if 'agencia' in t else 'leisure:sports_centre' if 'activo' in t else 'tourism:information' if 'oficina' in t else None
+        if not c:
+            continue
+        try:
+            at = utm(float(r['coord_x']), float(r['coord_y'])) if str(r.get('srid') or '25830') == '25830' else None
+        except (KeyError, TypeError, ValueError):
+            at = None
+        if at and not (-7.6 < at[0] < -1.6 and 35.9 < at[1] < 38.8):
+            at = None
+        tags = {}
+        st = re.match(r'(\d) ?Estrella', str(r.get('categories') or ''))
+        if st:
+            tags['stars'] = st[1]
+        yield {k: v for k, v in {'id': 'rta' + re.sub(r'\W', '', str(r.get('registration_code') or r.get('id'))), 'name': title(limpio(r['name']))[:120], 'at': at, 'cat': c, 'addr': title(limpio(r.get('establishment_address')))[:100] or None, 'town': title(limpio(str(r.get('municipalities') or ''))) or None,
+                                 'pc': limpio(str(r.get('postal_code') or ''))[:5] or None, 'phone': tel(str(r.get('phone') or ''), str(r.get('mobile') or '')), 'web': re.sub(r'^https?://', '', str(r.get('url') or '').strip()).rstrip('/')[:120] or None, 'date': HOY, 'tags': tags}.items() if v}
+        n[c] = n.get(c, 0) + 1
+    print('Andalucía:', n)
+
+
+SOURCES = {'ES': [jcyl, catalunya, madrid, barcelona, euskadi, andalucia]}
 if __name__ == '__main__':
     out, cc = sys.argv[1], sys.argv[2].upper()
     os.makedirs(out, exist_ok=True)

@@ -136,10 +136,10 @@ const WHERE: [RegExp, (m: RegExpExecArray) => Where][] = [
 const FILLER = /\b(busca(r|me)?|quiero|necesito|donde (hay|esta|puedo)|dime|un[ao]?s?|algun[oa]?s?|el mas|la mas|los mas|las mas|que este|que esten|ahora mismo|ahora|por favor)\b/g;
 
 /** Órdenes al principio, sobre todo al dictar: «busca…», «llévame a…». */
-const LEAD = /^\s*(?:b[uú]sca(?:r|me)?|encuentra|ll[eé]vame a(?:l)?|ir a(?:l)?|navega(?:r)? (?:a|hasta)(?:l)?|quiero ir a(?:l)?|vamos a(?:l)?)\s+/i;
+const LEAD = /^\s*(?:por favor,? )?(?:b[uú]sca(?:r|me|nos)?|busco|encuentra(?:me)?|ll[eé]va(?:me|nos) (?:a|hasta|hacia)(?:l)?|ir (?:a|hasta)(?:l)?|navega(?:r)? (?:a|hasta|hacia)(?:l)?|quiero (?:ir|llegar) (?:a|hasta)(?:l)?|vamos (?:a|hasta)(?:l)?|(?:d[oó]nde|por d[oó]nde) (?:est[aá]n?|queda|cae|anda)|c[oó]mo (?:llego|llegar|ir|voy|se va|se llega) (?:a|hasta)(?:l)?|(?:indicaciones|ruta|direcci[oó]n) (?:a|para|hasta|hacia)(?:l)?|ens[eé][nñ]ame|mu[eé]strame)\s+/i;
 
 export function parseIntent(raw: string): Intent {
-  const clean = raw.trim().replace(LEAD, '').trim() || raw.trim();
+  const clean = raw.trim().replace(/^[¿¡\s]+|[?!\s]+$/g, '').replace(LEAD, '').trim() || raw.trim();
   let s = fold(clean);
   const out: Intent = { raw, kind: 'name', text: clean };
   // Código postal español (01000-52999), solo o con «CP»

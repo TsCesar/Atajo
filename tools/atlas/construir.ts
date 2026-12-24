@@ -57,7 +57,7 @@ for (const [x0, x1] of zones) {
   log(`${zones.length > 1 ? `Franja ${zones.findIndex((z) => z[0] === x0) + 1} de ${zones.length}. ` : ''}OpenStreetMap: ${osm.length} lugares, ${ghosts.length} cerrados`);
   for (const f of files('ov')) for await (const l of lines(f)) { const p = fromOverture(JSON.parse(l)); if (p && worth(p) && mine(p)) over.push(p); }
   log(`Overture: ${over.length}`);
-  for (const f of files('oficial')) for await (const l of lines(f)) { const p = { state: 'unico', q: 0, date: ymNow, src: SRC.oficial, ...JSON.parse(l) }; if (!p.at) { if (x0 === -Infinity) unplaced.push(p); } else if (mine(p)) official.push(p); }
+  for (const f of files('oficial')) for await (const l of lines(f)) { const p = { state: 'unico', q: 0, date: ymNow, src: SRC.oficial, ...JSON.parse(l) }; if (p.ghost) { if (mine(p)) ghosts.push({ name: p.name, at: p.at, date: p.date, key: 'oficial' }); continue; } if (!p.at) { if (x0 === -Infinity) unplaced.push(p); } else if (mine(p)) official.push(p); }
   const r = fuse(osm, over, official, ghosts, ymNow);
   for (const k of Object.keys(stats) as (keyof FusionStats)[]) stats[k] += r.stats[k];
   for (const p of r.places) if (p.at[0] >= x0 && p.at[0] < x1) { slim(p); places.push(p); }

@@ -5,7 +5,7 @@
  */
 import { countryName, countryNamed } from '../api/world.ts';
 import { dist, type LngLat } from '../util/geo.ts';
-import { fold, STOP } from './text.ts';
+import { edits, fold, STOP } from './text.ts';
 
 interface Raw { n: string[]; x: number[]; y: number[]; c: string; p: number[]; l: number[] }
 export interface Town { name: string; at: LngLat; cc: string; /** habitantes */ pop: number; /** en cuántas Wikipedias está */ links: number }
@@ -86,6 +86,34 @@ export class Gazetteer {
       return { town, head, prep, ...(country ? { country } : {}) };
     }
     return null;
+  }
+  /**
+   * La población que se está terminando de escribir al final («Las Andaluzas Mad», «Sagrada Familia Barce»): solo una
+   * de por aquí, porque tres letras empiezan muchas.
+   */
+  unfinished(text: string, near: LngLat | null): Tail | null {
+    const words = text.trim().split(/[\s,;()]+/).filter(Boolean);
+    if (!near) return null;
+    for (let n = Math.min(3, words.length - 1); n >= 1; n--) {
+      const w = fold(words.slice(-n).join(' ')), head = words.slice(0, -n).join(' ').replace(/[,;]+$/, '').replace(/\s+(de|en|del)$/i, '');
+      if (w.replace(/ /g, '').length < 3 || fold(head).length < 3) continue;
+      const t = this.suggest(w, near, 1)[0];
+      if (t && fold(t.name) !== w && dist(t.at, near) < 60000) return { town: t, head, prep: false };
+    }
+    return null;
+  }
+  /** Poblaciones de un país que se llaman casi así, con una errata («Borx» → Borox). */
+  like(name: string, cc: string, ok: (at: LngLat) => boolean = () => true): Town[] {
+    const w = fold(name), out: Town[] = [];
+    if (w.length < 4) return out;
+    for (let i = 0; i < this.cc.length; i++) {
+      if (this.cc[i] !== cc) continue;
+      const t = this.r.n[i].split('|')[0];
+      if (Math.abs(t.length - w.length) > 1 || edits(fold(t), w, 1) > 1) continue;
+      const x = this.town(i);
+      if (ok(x.at)) out.push(x);
+    }
+    return out.sort((a, b) => b.pop - a.pop).slice(0, 5);
   }
   /** Ciudad más conocida de un país. */
   capital(cc: string): Town | null {
