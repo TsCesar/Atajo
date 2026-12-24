@@ -1,12 +1,10 @@
-# Países que construye atlas.yml al cambiar este fichero: código y, si se quiere partir de datos antiguos para
-# comprobar la detección de cambios, la fecha del extracto de OpenStreetMap (AAMMDD). ZZ es lo más conocido del mundo.
-# Lote 15: el paquete del mundo (aeropuertos) y los que se quedaron sin Wikidata en el lote 14.
-ZZ
+# Países que se generan al cambiar este fichero (uno por línea; «ES 260101» parte de una generación antigua)
+# Lote 16 (24/12): los que no se pudieron descargar o no pasaron la comprobación. Desde este lote lo leído de cada fuente se
+# guarda, y rehacer un país con reglas nuevas ya no vuelve a pedirlo.
 ES
-GB
-IT
+DE
 PT
-SE
-BE
-PL
-TR
+EE
+SI
+MT
+ZZ

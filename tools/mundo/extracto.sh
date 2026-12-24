@@ -9,8 +9,19 @@ baja() { curl -fsSL --connect-timeout 20 --speed-limit 20000 --speed-time 90 --r
 baja "https://download.geofabrik.de/$e-$v.osm.pbf" 2 20 && { echo "Geofabrik: $e"; exit 0; }
 if [ "$v" = latest ]; then
   f=${e//-/_}
-  case $e in europe/great-britain|europe/united-kingdom) f=europe/united_kingdom;; asia/gcc-states) f=;; esac
-  if [ -n "$f" ] && baja "https://download.openstreetmap.fr/extracts/$f-latest.osm.pbf" 2 20; then echo "OpenStreetMap Francia: $f"; exit 0; fi
+  # Allí España, Portugal o Senegal van en varios trozos
+  case $e in
+    europe/great-britain|europe/united-kingdom) f=europe/united_kingdom;; asia/gcc-states) f='asia/saudi_arabia asia/united_arab_emirates asia/qatar asia/kuwait asia/bahrain asia/oman';;
+    europe/spain) f='europe/spain africa/spain/ceuta africa/spain/melilla';; africa/canary-islands) f=africa/spain/canarias;; europe/azores) f=europe/portugal/azores;;
+    africa/senegal-and-gambia) f='africa/senegal africa/gambia';; asia/malaysia-singapore-brunei) f='asia/malaysia asia/singapore asia/brunei';;
+  esac
+  n=0
+  for x in $f; do baja "https://download.openstreetmap.fr/extracts/$x-latest.osm.pbf" 2 20 && mv "$o" "$o.$n.osm.pbf" && n=$((n + 1)) || break; done
+  if [ "$n" -gt 0 ] && [ "$n" = "$(wc -w <<< "$f")" ]; then
+    if [ "$n" = 1 ]; then mv "$o.0.osm.pbf" "$o"; else osmium merge "$o".[0-9].osm.pbf -o "$o" -f pbf --overwrite; rm -f "$o".[0-9].osm.pbf; fi
+    echo "OpenStreetMap Francia: $f"; exit 0
+  fi
+  rm -f "$o".[0-9].osm.pbf
 fi
 baja "https://download.geofabrik.de/$e-$v.osm.pbf" 5 45 && { echo "Geofabrik (tras esperar): $e"; exit 0; }
 echo "No se ha podido descargar $e: se conserva lo publicado y se intentará en la próxima generación"; exit 1

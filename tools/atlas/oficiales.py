@@ -8,7 +8,7 @@ España: Registro de Turismo y monumentos de Castilla y León (Junta, CC BY 4.0)
 Andalucía (Junta, CC BY 4.0). Un registro sin coordenadas sirve para confirmar un sitio que ya se conoce por otra
 fuente; nunca se le inventa una posición. Un local que el censo da por cerrado sale como prueba de cierre («ghost»).
 """
-import csv, datetime, html, io, json, math, os, re, sys, time, unicodedata, urllib.request
+import csv, datetime, html, io, json, math, os, re, shutil, subprocess, sys, time, unicodedata, urllib.request
 
 UA = {'User-Agent': 'Atajo-datos/3.0 (+https://github.com/TsCesar/Atajo)'}
 get = lambda u: urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=300)
@@ -258,13 +258,38 @@ def andalucia(out):
 
 
 SOURCES = {'ES': [jcyl, catalunya, madrid, barcelona, euskadi, andalucia]}
+AQUI = os.path.dirname(os.path.abspath(__file__))
+
+
+def guardado(cmd, nombre, fichero, x):
+    """Registro ya leído en la Release «fuentes» (guardado.sh). Fuera de Actions no hay nada guardado."""
+    return bool(os.environ.get('GH_TOKEN')) and subprocess.run([f'{AQUI}/guardado.sh', cmd, nombre, fichero, str(x)]).returncode == 0
+
+
+def leer(s, cc, f, out):
+    """Un registro: el guardado si es de esta semana; si no, el de origen; y si no contesta, el último que dio."""
+    n = f'of-{cc.lower()}-{s.__name__}'
+    if guardado('baja', n, f, 6):
+        return
+    try:
+        with open(f, 'w', encoding='utf-8') as g:
+            k = 0
+            for p in s(out):
+                g.write(json.dumps(p, ensure_ascii=False) + '\n'); k += 1
+        if not k:
+            raise RuntimeError('ha venido vacío')
+        guardado('sube', n, f, datetime.date.today().isoformat())
+    except Exception as e:  # noqa: BLE001
+        print(s.__name__, 'no disponible:', str(e)[:200], file=sys.stderr)
+        if not guardado('baja', n, f, 200):
+            open(f, 'w').close()
+
+
 if __name__ == '__main__':
     out, cc = sys.argv[1], sys.argv[2].upper()
     os.makedirs(out, exist_ok=True)
     with open(f'{out}/of-{cc}.ndjson', 'w', encoding='utf-8') as f:
         for s in SOURCES.get(cc, []):
-            try:
-                for p in s(out):
-                    f.write(json.dumps(p, ensure_ascii=False) + '\n')
-            except Exception as e:  # noqa: BLE001
-                print(s.__name__, 'no disponible:', str(e)[:200], file=sys.stderr)
+            leer(s, cc, f'{out}/{s.__name__}.ndjson', out)
+            with open(f'{out}/{s.__name__}.ndjson', encoding='utf-8') as g:
+                shutil.copyfileobj(g, f)

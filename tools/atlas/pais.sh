@@ -49,10 +49,19 @@ osm() { # osm <sufijo: latest o AAMMDD> <destino>
   if [ "$1" = latest ] && [ -n "${EXTRACTO:-}" ]; then
     osmium fileinfo -g header.option.osmosis_replication_timestamp "$EXTRACTO" | cut -c1-10 > "$w/osm-fecha"
     grep -q 20 "$w/osm-fecha" || date -u -d yesterday +%F > "$w/osm-fecha"
-    tools/atlas/osm.sh "$EXTRACTO" "$2"; return
+    tools/atlas/osm.sh "$EXTRACTO" "$2"; guarda "$2"; return
   fi
+  # Lo leído hace pocos días sirve para rehacer el país con reglas nuevas sin volver a pedirlo
+  if [ "$1" = latest ] && [ -z "${REHACER:-}" ] && tools/atlas/guardado.sh baja "osm-$low" "$2" "${OSM_DIAS:-5}"; then mv "$2.fecha" "$w/osm-fecha"; return; fi
+  bajar "$1" "$2" && { [ "$1" != latest ] || guarda "$2"; return; }
+  # Nadie atiende: si hay algo guardado de los últimos dos meses, vale más que no publicar nada
+  [ "$1" = latest ] && tools/atlas/guardado.sh baja "osm-$low" "$2" 60 && mv "$2.fecha" "$w/osm-fecha"
+}
+guarda() { tools/atlas/guardado.sh sube "osm-$low" "$1" "$(cat "$w/osm-fecha")" || echo 'No se ha podido guardar la fuente: se sigue'; }
+bajar() { # bajar <latest o AAMMDD> <destino>
+  : > "$2"
   for e in $extractos; do
-    tools/mundo/extracto.sh "$e" "$1" "$w/e.osm.pbf"
+    tools/mundo/extracto.sh "$e" "$1" "$w/e.osm.pbf" || return 1
     ls -lh "$w/e.osm.pbf" | awk '{print $5}'
     osmium fileinfo -g header.option.osmosis_replication_timestamp "$w/e.osm.pbf" | cut -c1-10 > "$w/osm-fecha"
     grep -q 20 "$w/osm-fecha" || date -u -d yesterday +%F > "$w/osm-fecha"
