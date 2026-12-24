@@ -7,7 +7,8 @@ import { KINDS, maxMass, review, speedLimits } from '../../src/truck/profiles.ts
 import { evaluate, forbids, type Truck } from '../../src/truck/rules.ts';
 import { abroadAlong, banned, countriesOn } from '../../src/truck/abroad.ts';
 import { easter, isHoliday } from '../../src/util/holidays.ts';
-import { Line } from '../../src/util/geo.ts';
+import { Line, type LngLat } from '../../src/util/geo.ts';
+import { onLine, reportOf, type Limit } from '../../src/truck/check.ts';
 import type { Route } from '../../src/types.ts';
 
 const H = 3600, mk = (o: Partial<Truck> = {}): Truck => ({ id: 't', name: 't', kind: 'articulado', ...structuredClone(KINDS.articulado.make), ...o });
@@ -127,4 +128,18 @@ test('prohibiciones en la ruta: solo cuenta la hora a la que se está en ese pa�
   // Portugal: no se tiene, y se dice
   const pt = new Line([[-7.2, 38.9], [-8.5, 38.7]]), p = abroadAlong({ line: pt, times: Array.from(pt.cum, (d) => d / 22.2) } as unknown as Route, mk(), new Date('2026-10-14T09:00'));
   assert.match(p[0].text, /Portugal/); assert.equal(p[0].active, false);
+});
+
+test('comprobación: la vía por la que se va bloquea; el carril de al lado y la señal de la cuneta, avisan', () => {
+  // Peaje de San Rafael (AP-6), con separaciones reales: carriles de turismos de 2,1 m a 3,4 m del de camiones
+  const LAT = 40.72, m = (dx: number, dy: number): LngLat => [-4.19 + dx / (111320 * Math.cos((LAT * Math.PI) / 180)), LAT + dy / 111320];
+  const route = new Line([m(0, 0), m(0, 500), m(0, 1000)]), way = (dx: number, rule: Limit['rule'], id: string): Limit => ({ line: [m(dx, 300), m(dx, 700)], rule, name: 'AP-6', id });
+  const run = (l: Limit[], t = mk()) => reportOf(onLine(l, route).map((h) => ({ rule: h.limit.rule, name: h.limit.name, d: h.d, dir: h.dir, off: h.off })), route, t, new Date('2026-12-28T10:00:00'), { date: '2026-12-22', missing: [] });
+  const low = run([way(0.3, { h: 2.1 }, 'w1')]); assert.equal(low.blocks.length, 1, 'un gálibo bajo en la propia vía impide el paso');
+  const side = run([way(3.4, { h: 2.1 }, 'w2')]); assert.equal(side.blocks.length, 0); assert.match(side.warnings[0].issues[0].text, /^Junto a la ruta: altura máxima 2,1 m/); assert.equal(side.checked, 0, 'lo de al lado no cuenta como comprobado');
+  const toll = run([way(0.1, { h: 4.3 }, 'w3'), way(3.4, { h: 2.1, g: 'no' }, 'w4'), way(-3.5, { h: 2.1, g: 'no' }, 'w5')]);
+  assert.deepEqual([toll.blocks.length, toll.warnings.filter((w) => /Junto/.test(w.issues[0].text)).length, toll.checked], [0, 0, 1], 'si consta el límite del carril propio, los demás sobran');
+  const sign = run([{ line: [m(5, 400)], rule: { t: 3.5 }, name: '', id: 'n1' }]); assert.deepEqual([sign.blocks.length, sign.warnings.length], [0, 1], 'una señal en la cuneta puede ser de otra calle: se avisa');
+  assert.equal(run([{ line: [m(0.2, 400)], rule: { t: 3.5 }, name: '', id: 'n2' }]).blocks.length, 1, 'en la calzada, impide el paso');
+  assert.equal(run([way(6, { z: 'ruta' }, 'w6')]).warnings.length, 0, 'lo que no impide el paso, de otra vía, no interesa');
 });

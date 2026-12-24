@@ -1,30 +1,31 @@
 /**
- * Comprueba los municipios: cada población del nomenclátor tiene que caer en el contorno que lleva su nombre. Dice también
- * cuántas están dentro de dos contornos a la vez (comarcas, condados), que es donde un localizador descuidado se equivoca.
+ * Comprueba los municipios con contornos reales: cada población conocida tiene que caer en el que lleva su nombre.
  *
- *   node --experimental-strip-types tools/atlas/contornos.ts <carpeta con mun-XX.ndjson> <CC>...
+ *   node --experimental-strip-types tools/atlas/contornos.ts <carpeta con mun-XX.ndjson> [--todo] <CC>...
  */
 import fs from 'node:fs';
 import { fold } from '../../web/src/search/text.ts';
-import { inRings, locator, readMunis } from './leer.ts';
+import { core, inRings, readMunis, townsOf } from './municipios.ts';
 
-const [dir, ...ccs] = process.argv.slice(2), c = JSON.parse(fs.readFileSync(new URL('../../web/public/ciudades.json', import.meta.url), 'utf8')), cs = c.c.split(' ');
-const towns = c.n.map((n: string, i: number) => ({ names: n.split('|').map(fold), name: n.split('|')[0], at: [c.x[i] / 1000, c.y[i] / 1000] as [number, number], cc: cs[i], pop: c.p[i] * 1000 }));
-for (const cc of ccs) {
+const [dir, ...rest] = process.argv.slice(2), all = rest.includes('--todo'), ccs = rest.filter((x) => x !== '--todo');
+let N = 0, OK = 0;
+for (const cc of ccs.length ? ccs : fs.readdirSync(dir).filter((f) => /^mun-..\.ndjson$/.test(f)).map((f) => f.slice(4, 6)).sort()) {
   const f = `${dir}/mun-${cc}.ndjson`;
-  if (!fs.existsSync(f)) { console.log(cc, 'sin contornos'); continue; }
-  const { munis } = await readMunis(f, cc), find = locator(munis);
-  let n = 0, none = 0, other = 0, twice = 0;
+  if (!fs.existsSync(f) || !fs.statSync(f).size) { console.log(cc, 'sin contornos'); continue; }
+  const { munis, find, cities } = await readMunis(f, cc);
+  let n = 0, none = 0;
   const bad: string[] = [];
-  for (const t of towns) {
-    if (t.cc !== cc || t.pop < 40000) continue;
+  for (const t of townsOf(cc)) {
+    // Las áreas urbanas y los distritos no son municipios
+    if (t.pop < 40000 || /\b(area|region|metropolitan|distrito|district|sector|urbana?)\b/.test(fold(t.label))) continue;
     n++;
-    const m = find(t.at), in2 = munis.filter((x) => t.at[0] >= x.box[0] && t.at[0] <= x.box[2] && t.at[1] >= x.box[1] && t.at[1] <= x.box[3] && inRings(x.rings, t.at));
-    if (in2.length > 1) twice++;
-    if (!m) { none++; bad.push(`${t.name} → ninguno`); continue; }
-    const l = [m.name, m.alt ?? ''].filter(Boolean).flatMap((x) => [x, ...x.split(/\s*\/\s*|\s*-\s*/)]).map(fold);
-    if (!l.some((x) => t.names.some((y: string) => x === y || x.includes(y) || y.includes(x)))) { other++; bad.push(`${t.name} → ${m.name}`); }
+    const m = find(t.at);
+    if (!m) { none++; bad.push(`${t.label} → ninguno`); continue; }
+    const l = [m.name, ...(m.alt ?? '').split('|')].filter(Boolean).flatMap((x) => [x, ...x.split(/\s*\/\s*|\s*-\s*/)]).map(core);
+    if (!l.some((x) => t.names.some((y) => x === y || x.includes(y) || y.includes(x)))) bad.push(`${t.label} → ${m.name} (${Math.round(m.km2)} km²)`);
   }
-  console.log(`${cc}: ${munis.length} contornos; ${n} poblaciones de 40.000 o más; ${none} fuera, ${other} en uno con otro nombre, ${twice} dentro de varios a la vez`);
-  if (bad.length) console.log('   ' + bad.slice(0, cc === 'ES' ? 80 : 12).join(' · '));
+  N += n; OK += n - bad.length;
+  console.log(`${cc}: ${munis.length} contornos, ${cities} ciudades por su nombre; ${n - bad.length} de ${n} poblaciones en el suyo${none ? `, ${none} fuera` : ''}`);
+  if (bad.length) console.log('   ' + bad.slice(0, all ? 400 : 10).join(' · '));
 }
+console.log(`Total: ${OK} de ${N} (${((OK / N) * 100).toFixed(1)} %)`);

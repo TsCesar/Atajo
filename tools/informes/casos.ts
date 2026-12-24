@@ -20,14 +20,21 @@ import { dedupe, sightOf } from '../../web/src/explore/sights.ts';
 import { runSearch } from '../../web/src/search/engine.ts';
 import { Gazetteer } from '../../web/src/search/gazetteer.ts';
 import type { Truck } from '../../web/src/truck/rules.ts';
-import { dist, type LngLat } from '../../web/src/util/geo.ts';
+import { decodePolyline, dist, type LngLat } from '../../web/src/util/geo.ts';
 import { stateOf } from '../../web/src/util/live.ts';
 
 const D = process.env.DATOS ?? '/tmp/real', json = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const store = new Map<string, string>();
 (globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
 const bufs = new Map<string, Buffer>();
-(globalThis as any).fetch = async (u: string) => { const m = /regiones\/([^/]+)\/(.+)$/.exec(String(u)), b = m && bufs.get(`${m[1]}/${m[2]}`); return b ? new Response(b) : new Response('no', { status: 404 }); };
+// Lo que la app pide a sus Releases sale de la copia local, también por rangos; cualquier otro servidor «no contesta»
+(globalThis as any).fetch = async (u: string, o: any = {}) => {
+  const m = /regiones\/([^/]+)\/(.+)$/.exec(String(u)), z = m && bufs.get(`${m[1]}/${m[2]}`), g = /releases\/download\/mapas\/([^?]+)$/.exec(String(u)), f = g && `${D}/${g[1]}`;
+  if (z) return new Response(z);
+  if (!f || !fs.existsSync(f)) return new Response('no', { status: 404 });
+  const q = /bytes=(\d+)-(\d+)/.exec(new Headers(o.headers).get('range') ?? ''), b = fs.readFileSync(f);
+  return q ? new Response(b.subarray(+q[1], +q[2] + 1), { status: 206 }) : new Response(b);
+};
 const R = await import('../../web/src/offline/regions.ts'), { zoneHas } = await import('../../web/src/offline/world.ts');
 
 const rows: string[] = [];
@@ -46,19 +53,20 @@ const find = (q: string, near: LngLat) => runSearch({ get: async () => { throw n
 
 h('Buscador', ['Se escribe', 'Desde', 'Primer resultado', 'A qué distancia de donde está', 'Otros «exactos» fuera de sitio', 'Tiempo', '']);
 rows.splice(rows.length - 2, 0, 'Solo con los paquetes publicados, sin ningún servidor de búsqueda: es lo mínimo que se encuentra.', '');
+// Radio negativo: no consta en ninguna fuente, y lo correcto es no dar por bueno el de otra población
 const CASES: [string, LngLat, string, LngLat, number][] = [
   ['Karting GP de León', LEON, 'León', [-5.5133, 42.5473], 5500], ['Karting León', LEON, 'León', [-5.5133, 42.5473], 5500],
   ['Mezquita de Córdoba', LEON, 'León', [-4.7794, 37.8789], 400], ['Mezquita de Córdoba', MADRID, 'Madrid', [-4.7794, 37.8789], 400],
   ['Sagrada Familia Barcelona', LEON, 'León', [2.1744, 41.4036], 400], ['Sagrada Famila', LEON, 'León', [2.1744, 41.4036], 400], ['Alhambra', LEON, 'León', [-3.5895, 37.1761], 900],
-  ['Burger King Astorga', LEON, 'León', [-6.0657, 42.4531], 3500], ['Iglesia de San Sebastián Madrid', LEON, 'León', [-3.6994, 40.4136], 300],
+  ['Burger King Astorga', LEON, 'León', [-6.0563, 42.4588], -6000], ['Iglesia de San Sebastián Madrid', LEON, 'León', [-3.6994, 40.4136], 300],
   ['Torre Eiffel', LEON, 'León', [2.2945, 48.8584], 400], ['Coliseo Roma', LEON, 'León', [12.4922, 41.8902], 500], ['Museo Británico', LEON, 'León', [-0.1269, 51.5194], 500],
   ['Estatua de la Libertad', LEON, 'León', [-74.0445, 40.6892], 700], ['Machu Picchu', LEON, 'León', [-72.545, -13.1631], 2500], ['Taj Mahal', LEON, 'León', [78.0421, 27.1751], 900],
   ['Aeropuerto de Tokio Haneda', LEON, 'León', [139.7798, 35.5494], 4000], ['Aeropuerto JFK', LEON, 'León', [-73.7781, 40.6413], 4000],
 ];
 for (const [q, near, from, at, r] of CASES) {
   const t0 = performance.now(), x = await find(q, near), ms = performance.now() - t0, f = x.hits[0];
-  const wrong = x.hits.filter((p) => p.quality === 'exact' && dist(p.at, at) > Math.max(r * 4, 15000)).slice(0, 3);
-  row(!!f && dist(f.at, at) <= r, `«${q}»`, from, f ? `${f.name}${f.address ? `, ${f.address}` : ''}${f.quality === 'partial' ? ' (parecido)' : ''}` : 'nada', f ? km(dist(f.at, at)) : '—', wrong.length ? wrong.map((p) => `${p.name} (${km(dist(p.at, at))})`).join(', ') : 'ninguno', `${Math.round(ms)} ms`);
+  const wrong = x.hits.filter((p) => p.quality === 'exact' && dist(p.at, at) > Math.max(Math.abs(r) * 4, 15000)).slice(0, 3);
+  row(r < 0 ? !x.hits.some((p) => p.quality !== 'partial' && dist(p.at, at) > -r) : !!f && dist(f.at, at) <= r, `«${q}»${r < 0 ? ' (no consta en ninguna fuente)' : ''}`, from, f ? `${f.name}${f.address ? `, ${f.address}` : ''}${f.quality === 'partial' ? ' (parecido)' : ''}` : 'nada', f ? km(dist(f.at, at)) : '—', wrong.length ? wrong.map((p) => `${p.name} (${km(dist(p.at, at))})`).join(', ') : 'ninguno', `${Math.round(ms)} ms`);
 }
 
 h('Búsqueda por municipios', ['Municipio', 'Farmacias', 'Restaurantes', 'Gasolineras', 'Supermercados', 'Talleres', 'Fuera del municipio', '']);
@@ -125,21 +133,41 @@ for (const l of [['León', 'Oviedo'], ['León', 'Madrid'], ['León', 'Barcelona'
 
 // --- Camiones ----------------------------------------------------------------------------------------------------------------
 const T0: Truck = { id: 't', name: 'Articulado', kind: 'articulado', height: 4, width: 2.55, length: 16.5, weight: 38, mma: 40, axle: 11.5, axles: 5, trailer: true, adr: { on: false, code: '', water: false } as any, euro: 'euro6' as any, consumption: 31 };
-h('Camiones: altura, peso, mercancías peligrosas y rutas imposibles', ['Vehículo', 'Ruta', 'Distancia', 'Restricciones en la ruta', 'Qué demuestra', '']);
+h('Camiones: altura, peso, mercancías peligrosas y rutas imposibles', ['Vehículo', 'Ruta', 'Distancia y tiempo', 'Restricciones cruzadas', 'Comprobación aparte', 'Resultado', '']);
+rows.splice(rows.length - 2, 0, 'La ruta la calcula el motor sin conexión con las restricciones del mapa descargado, por el mismo camino que la app. La «comprobación aparte» cruza después el recorrido con el fichero de restricciones del país, sin fiarse del motor.', '');
 {
-  const car = await go(['León', 'Oviedo']).catch(() => null), names = (r: any) => (r?.raw.truck ?? r?.raw.truckRaw ?? []) as any[];
-  const say = (r: any) => (r ? `${n(r.km)} km` : '—');
-  rows.push(`| Coche | León – Oviedo | ${say(car)} | — | La referencia | — |`);
-  const run = async (t: string, what: string, truck: Truck, ok: (r: any) => boolean, stops = ['León', 'Oviedo']) => {
-    try { const r = await go(stops, 'truck', truck), l = names(r), hard = l.filter((x: any) => x.issues?.some((i: any) => i.hard)); row(ok(r), t, stops.join(' – '), say(r), `${l.length} avisos, ${hard.length} que impiden el paso`, what); }
-    catch (e) { row(ok(null), t, stops.join(' – '), 'sin ruta', (e as Error).message.slice(0, 140), what); }
+  const { truckRoutes, putTruck } = await import('../../web/src/state/truck.ts'), { checkRoute } = await import('../../web/src/truck/check.ts'), { setOfflineRouting } = await import('../../web/src/api/routing.ts');
+  setOfflineRouting(R.offlineRoute as any);
+  const when = new Date('2026-12-28T10:00:00'), go2 = async (stops: LngLat[], t: Truck) => { putTruck({ list: [t], active: t.id }); const l = await truckRoutes({ stops, avoid: AV, alternatives: false, when } as any); return { r: l[0], c: await checkRoute(l[0], t, when) }; };
+  const time = (r: any) => `${n(r.distance / 1000)} km, ${Math.floor(r.duration / 3600)} h ${Math.round((r.duration % 3600) / 60)} min`;
+  const run = async (t: string, truck: Truck, stops: string[], ok: (x: { r: any; c: any }) => string) => {
+    try { const x = await go2(stops.map((k) => P[k]), truck), why = ok(x); row(!x.r.truck!.blocks.length && !x.c.blocks.length && !!why, t, stops.join(' – '), time(x.r), `${x.r.truck!.checked} en el motor`, `${x.c.checked}, ninguna impide el paso`.replace('ninguna impide', x.c.blocks.length ? `${x.c.blocks.length} impiden` : 'ninguna impide'), why); return x; }
+    catch (e) { row(false, t, stops.join(' – '), 'sin ruta', '—', '—', (e as Error).message.slice(0, 140)); return null; }
   };
-  const no = (r: any) => !!r && !names(r).some((x: any) => x.issues?.some((i: any) => i.hard));
-  await run('Articulado de 4 m y 38 t', 'Hay ruta y no pasa por nada prohibido', T0, no);
-  await run('Igual, de 4,5 m de alto', 'Cambia de ruta para no pasar por gálibos bajos', { ...T0, height: 4.5 }, no);
-  await run('Igual, con ADR y túneles categoría B', 'Evita los túneles que no admiten su carga', { ...T0, adr: { on: true, code: 'B', water: false } as any }, no);
-  await run('Transporte de 7 m de alto y 90 t', 'Si no cabe por ningún sitio, no hay ruta (y no se da la de coche)', { ...T0, height: 7, weight: 90, mma: 90 }, (r) => !r || no(r));
-  await run('Articulado de 4 m y 38 t', 'Paradas en zonas distintas', T0, no, ['León', 'Madrid']);
+  const a = await run('Articulado de 4 m y 38 t', T0, ['León', 'Oviedo'], () => 'Pasa por donde cabe');
+  // ¿Qué pasaría si el de 4,5 m usara la ruta del de 4 m?
+  const alto = { ...T0, height: 4.5 }, sameWay = a ? (await checkRoute(a.r, alto, when)).blocks.length : 0;
+  await run('Igual, de 4,5 m de alto', alto, ['León', 'Oviedo'], () => (sameWay ? `Evita ${sameWay === 1 ? 'el paso' : `los ${sameWay} pasos`} de la ruta anterior por ${sameWay === 1 ? 'el' : 'los'} que no cabe` : 'La ruta anterior también le valía'));
+  const pesado = { ...T0, weight: 44, mma: 44 }, sameKg = a ? (await checkRoute(a.r, pesado, when)).blocks.length : 0;
+  await run('Igual, de 44 t', pesado, ['León', 'Oviedo'], () => (sameKg ? `Evita ${sameKg} límites de masa de la ruta anterior` : 'La ruta anterior también le valía'));
+  const adr = { ...T0, adr: { on: true, code: 'B', water: false } as any }, sameAdr = a ? (await checkRoute(a.r, adr, when)).blocks.length : 0;
+  await run('Igual, con mercancías peligrosas (túneles B)', adr, ['León', 'Oviedo'], () => (sameAdr ? `Evita ${sameAdr} tramos prohibidos a su carga` : 'La ruta anterior también le valía'));
+  await run('Articulado de 4 m y 38 t', T0, ['León', 'Madrid'], () => 'Entre dos zonas descargadas');
+  await run('Articulado de 4 m y 38 t', T0, ['León', 'Barcelona', 'Valencia'], () => 'Con una parada en otra comunidad');
+  // Destinos reales de León prohibidos a camiones o con un gálibo por el que no cabe: no se puede acabar dentro de ellos
+  const lim = new AtlasFile({ read: async (off, len) => { const fd = fs.openSync(`${D}/${cat.paises.find((p: any) => p.cc === 'ES').camion.f}`, 'r'), b = Buffer.alloc(len), k = fs.readSync(fd, b, 0, len, off); fs.closeSync(fd); return new Uint8Array(b.buffer, b.byteOffset, k); } });
+  const rules = ((await lim.dir()) as any).rules, cells = await lim.cellsIn('limites' as any, boxAround(LEON, 9000)), spots: { at: LngLat; what: string }[] = [];
+  for (const c of await lim.raw('limites' as any, cells.map((x: any) => x.i))) (c.g as string[]).forEach((g, i) => { const l = decodePolyline(g, 5), q = rules[c.r[i]], m = l[l.length >> 1]; if (l.length > 1 && dist(m, LEON) < 9000 && (q.g === 'no' || (q.h && q.h < 3.8))) spots.push({ at: m, what: `${c.S[c.n[i]] || 'calle sin nombre'}, ${q.g === 'no' ? 'prohibida a camiones' : `${String(q.h).replace('.', ',')} m de altura`}` }); });
+  let shown = 0, tried = 0, wrong = 0, none = 0, near = 0;
+  for (const s of spots.filter((_, i) => i % Math.max(1, Math.floor(spots.length / 60)) === 0)) {
+    tried++;
+    try {
+      const x = await go2([P.Oviedo, s.at], T0);
+      if (x.c.blocks.length || x.r.truck!.blocks.length) { wrong++; if (wrong < 4) row(false, 'Articulado de 4 m y 38 t', `Oviedo – ${s.what} (León)`, time(x.r), `${x.r.truck!.checked}`, `${x.c.blocks.map((b: any) => b.issues[0].text).join('; ')}`, 'Pasa por donde no puede'); }
+      else { near++; if (x.r.ends?.to && shown < 1) { shown++; row(true, 'Articulado de 4 m y 38 t', `Oviedo – ${s.what} (León)`, time(x.r), `${x.r.truck!.checked} en el motor`, 'ninguna impide el paso', `Acaba a ${km(x.r.ends.to.m)} y lo dice`); } }
+    } catch (e) { none++; if (none === 1) row(true, 'Articulado de 4 m y 38 t', `Oviedo – ${s.what} (León)`, 'sin ruta', '—', '—', (e as Error).message.slice(0, 140)); }
+  }
+  row(wrong === 0, 'Articulado de 4 m y 38 t', `${tried} destinos de León con prohibición o gálibo bajo`, '—', '—', `${wrong} pasan por la restricción`, `${near} acaban en la calle permitida más cercana y ${none} se quedan sin ruta`);
 }
 
 // --- Itinerario ----------------------------------------------------------------------------------------------------------------

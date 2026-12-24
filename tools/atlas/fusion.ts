@@ -288,6 +288,18 @@ export function score(p: W, now: number) {
   else p.state = stable && G.has('osm') ? 'confirmado' : 'unico';
   p.q = Math.max(1, Math.min(99, Math.round(q * 100)));
 }
+/**
+ * Fiabilidad de un sitio que solo dan fuentes de Overture en un paquete hecho con los pesos anteriores a medirlos: se
+ * despeja la confianza que traía y se vuelve a pesar. Con OpenStreetMap o un registro oficial, se queda como estaba.
+ */
+export function reweigh(p: AtlasPlace, now: number) {
+  const src = p.src & ~SRC.wikidata;
+  if (!src || src & (SRC.osm | SRC.oficial)) return;
+  const st = p.state === 'cerrado' ? 0.5 : p.state === 'temporal' ? 0.7 : p.state === 'contradictorio' ? 0.6 : 1, part = src & SRC.alltheplaces ? 0.9 : src === SRC.brightquery ? 0.45 : 0.72;
+  let q = overtureWeight(src, Math.min(1, p.q / 100 / st / part)) * st;
+  if (p.state === 'unico' && !STABLE.test(p.cat) && p.date > 0 && months(p.date, now) > 36) { p.state = 'antiguo'; q *= 0.9; }
+  p.q = Math.max(1, Math.min(99, Math.round(q * 100)));
+}
 export { STOP };
 export const layersFor = (p: AtlasPlace) => layersOf(p.cat, p.name, p.tags ?? {});
 

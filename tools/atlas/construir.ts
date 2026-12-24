@@ -17,7 +17,9 @@ import { layersOf } from '../../web/src/atlas/kinds.ts';
 import { RULES_V } from '../../web/src/search/categories.ts';
 import { addWikidata, appOf, confirmOfficial, fuse, slim, type FusionStats, type WdRow, type Work } from './fusion.ts';
 import { clean, diff, readState, writeState, type Change, type Row } from './estado.ts';
-import { fromOsmFeature, fromOverture, inRings, lines, locator, readMunis, type Ghost, type Muni } from './leer.ts';
+import { fromOsmFeature, fromOverture, lines, type Ghost } from './leer.ts';
+import { counts } from './informe.ts';
+import { assigner, locator, readMunis, type Muni } from './municipios.ts';
 import { writePack } from './paquete.ts';
 
 const arg = (k: string, d = '') => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
@@ -46,10 +48,9 @@ async function bands(): Promise<[number, number][]> {
 }
 
 // 2. Municipios (antes de fundir: Overture trae a veces la localidad de otra provincia)
-const { munis, counties } = arg('mun') ? await readMunis(arg('mun'), cc) : { munis: [] as Muni[], counties: [] as Muni[] };
-let findMuni = locator(munis);
-const findCounty = locator(counties);
-log(`Municipios: ${munis.length}; provincias: ${counties.length}`);
+const { munis, counties, find, cities } = arg('mun') ? await readMunis(arg('mun'), cc) : { munis: [] as Muni[], counties: [] as Muni[], find: () => null, cities: 0 };
+let findMuni: (p: [number, number]) => Muni | null = find;
+log(`Municipios: ${munis.length}, ${cities} reconocidos por el nombre de su ciudad; provincias: ${counties.length}`);
 
 // 3. Fusión y fiabilidad
 const places: Work[] = [], stats: FusionStats = { osm: 0, overture: 0, unidos: 0, repetidos: 0, cerradosOsm: 0, reaperturas: 0 }, MARGIN = 0.012, zones = await bands();
@@ -82,23 +83,13 @@ if (arg('recortar') && munis.length > 3) { const n = places.length, l = places.f
 {
   let miss = 0, seen = 0;
   for (let i = 0; i < places.length; i += Math.max(1, Math.floor(places.length / 20000))) { seen++; if (!findMuni(places[i].at)) miss++; }
-  if (counties.length && !munis.some((m) => counties.some((c) => c.name === m.name && c.area === m.area)) && miss / Math.max(1, seen) > 0.08) {
-    counties.forEach((c, i) => munis.push({ ...c, id: munis.length + i + 100000 }));
-    munis.forEach((m, i) => (m.id = i + 1));
-    findMuni = locator(munis);
-    log(`Fuera de un municipio con contorno: ${((miss / seen) * 100).toFixed(0)} %; se añaden ${counties.length} divisiones mayores`);
+  if (counties.length && miss / Math.max(1, seen) > 0.08) {
+    const up = locator(counties); findMuni = (p) => find(p) ?? up(p);
+    log(`Fuera de un municipio con contorno: ${((miss / seen) * 100).toFixed(0)} %; ahí se usan las ${counties.length} divisiones mayores`);
   }
 }
-const count = new Map<number, number>();
-const countyOf = new Map<number, string>();
-for (const p of places) {
-  const m = findMuni(p.at);
-  if (!m) continue;
-  p.muni = m.id;
-  // El nombre del municipio manda sobre la localidad que dice la fuente, salvo en las direcciones de OSM
-  if (!p.town || p.src !== SRC.osm) p.town = m.name;
-  count.set(m.id, (count.get(m.id) ?? 0) + 1);
-}
+const muni = assigner(findMuni, counties, (p: AtlasPlace) => p.src === SRC.osm);
+muni.put(places);
 // Wikidata pone en un país cosas que tienen parte en él (carreteras, ríos): fuera lo que no cae en ninguno de sus municipios
 if (munis.length > 3) {
   const n = places.length, near = (at: [number, number]) => munis.some((m) => at[0] > m.box[0] - 0.02 && at[0] < m.box[2] + 0.02 && at[1] > m.box[1] - 0.02 && at[1] < m.box[3] + 0.02);
@@ -108,8 +99,6 @@ if (munis.length > 3) {
 // Registros sin coordenadas: se comprueban contra lo que hay en su municipio
 const ofi = confirmOfficial(places, unplaced, ymNow);
 if (unplaced.length) log(`Registros sin posición: ${ofi.confirmados} confirman un lugar conocido y ${ofi.sinSitio} no se han encontrado`);
-for (const m of munis) { const c: [number, number] = inRings(m.rings, [(m.box[0] + m.box[2]) / 2, (m.box[1] + m.box[3]) / 2]) ? [(m.box[0] + m.box[2]) / 2, (m.box[1] + m.box[3]) / 2] : m.rings[0][0]; countyOf.set(m.id, findCounty(c)?.name ?? m.region); }
-const muniRows: MuniRow[] = munis.filter((m) => m.box && (count.get(m.id) ?? 0) > 0).map((m) => ({ id: m.id, name: m.name, region: countyOf.get(m.id) ?? '', box: m.box, n: count.get(m.id) ?? 0, ...(m.alt ? { alt: m.alt } : {}) }));
 
 // 5 bis. Avisos de la comunidad que ya ha aprobado una persona
 const notes: Correction[] = [];
@@ -131,6 +120,8 @@ for (const [x0, x1] of zones) {
   if (zones.length > 1) beside.push(...edge.filter((p) => near(p.at)));
   const prev = await readState(arg('estado'), zones.length > 1 ? near : undefined), d = diff(prev, places.slice(from, to), ymNow, zones.length > 1 ? { beside, mine: own } : {});
   for (const r of prev.values()) if (own(r.p.at)) before++;
+  // Lo que se conserva sin fuente trae el municipio de la generación anterior, con otra numeración
+  muni.put(d.kept.map((r) => r.p));
   for (const r of d.rows) rows.push(r);
   for (const c of d.changes) changes.push(c);
   saved += d.kept.length;
@@ -141,22 +132,18 @@ for (const [x0, x1] of zones) {
 log(`Cambios: ${changes.length} (anterior: ${before}); conservados sin fuente: ${saved}`);
 
 // 7. Paquete
-const all: AtlasPlace[] = rows.map((r) => r.p);
+const all: AtlasPlace[] = rows.map((r) => r.p), muniRows: MuniRow[] = muni.rows();
 const file = `lugares-${cc.toLowerCase()}-${version}.atl`;
 const pk = writePack(path.join(out, file), { cc, name: arg('nombre', cc), version, data: JSON.parse(arg('datos', '{}')), places: all, munis: muniRows, license: 'ODbL 1.0 (OpenStreetMap); CDLA-Permissive-2.0 y Apache-2.0 (Overture); CC BY 4.0 (registros oficiales)' });
 await writeState(path.join(out, `estado-${cc.toLowerCase()}.ndjson.gz`), rows);
 const buf = fs.readFileSync(path.join(out, file));
 
 // 8. Informe
-const tally = (f: (p: AtlasPlace) => string | string[]) => { const m: Record<string, number> = {}; for (const p of all) for (const k of [f(p)].flat()) if (k) m[k] = (m[k] ?? 0) + 1; return Object.fromEntries(Object.entries(m).sort((a, b) => b[1] - a[1])); };
-const srcNames = Object.entries(SRC);
 const kinds: Record<string, number> = {};
 for (const c of changes) kinds[c.k] = (kinds[c.k] ?? 0) + 1;
 const informe = {
-  cc, version, reglas: RULES_V, fichero: file, bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex'), datos: JSON.parse(arg('datos', '{}')), lugares: all.length,
-  fusion: stats, estado: tally((p) => p.state), capas: tally((p) => layersOf(p.cat, p.name, p.tags ?? {})), categorias: tally((p) => appOf(p as Work)), fuentes: tally((p) => srcNames.filter(([, b]) => p.src & b).map(([n]) => n)),
-  conHorario: all.filter((p) => p.hours).length, conTelefono: all.filter((p) => p.phone).length, conWeb: all.filter((p) => p.web).length, conDireccion: all.filter((p) => p.addr).length, wikidata: wdStats, registros: ofi, comunidad: community, conImportancia: all.filter((p) => p.imp).length, conFoto: all.filter((p) => p.tags?.image).length, conMunicipio: all.filter((p) => p.muni).length,
-  antiguedad: tally((p) => (p.date ? String(Math.floor(p.date / 100)) : 'sin fecha')), municipios: muniRows.length, municipiosConLugares: count.size,
+  cc, version, reglas: RULES_V, fichero: file, bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex'), datos: JSON.parse(arg('datos', '{}')), ...counts(all),
+  fusion: stats, wikidata: wdStats, registros: ofi, comunidad: community, municipios: muniRows.length,
   celdas: Object.fromEntries(Object.entries(pk.dir.layers).map(([l, d]) => [l, { celdas: d!.id.length, mayor: Math.max(...d!.len) }])), nombres: { trozos: pk.dir.names?.p.length, mayor: Math.max(...(pk.dir.names?.len ?? [0])) }, secciones: pk.bySection,
   cambios: { anterior: before, porTipo: kinds, conservados: saved, muestra: Object.fromEntries(Object.keys(kinds).map((k) => [k, changes.filter((c) => c.k === k).slice(0, 12)])) }, segundos: Math.round((Date.now() - t0) / 1000),
 };

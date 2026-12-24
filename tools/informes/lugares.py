@@ -104,7 +104,7 @@ países puede ser distinto.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |''')
 for c, r in sorted(R.items(), key=lambda x: -x[1]['lugares']):
     n = r['lugares']
-    print(f"| {N.get(c, c)} | {es(n)} | {pct(r['estado'].get('confirmado', 0), n)} | {pct(r['conTelefono'], n)} | {pct(r['conHorario'], n, 1)} | {pct(r['municipiosConLugares'], r['municipios']) if r.get('municipios') else '—'} | {es(r['bytes'] / 1e6, 1)} MB | {fecha(r['datos'].get('osm') or r['version'])} |")
+    print(f"| {N.get(c, c)} | {es(n)} | {pct(r['estado'].get('confirmado', 0), n)} | {pct(r['conTelefono'], n)} | {pct(r['conHorario'], n, 1)} | {es(r['municipios']) if r.get('municipios') else '—'} | {es(r['bytes'] / 1e6, 1)} MB | {fecha(r['datos'].get('osm') or r['version'])} |")
 TIPOS = [('food', 'Restaurantes'), ('cafe', 'Cafeterías'), ('bar', 'Bares'), ('fastfood', 'Comida rápida'), ('hotel', 'Alojamientos'), ('camping', 'Campings'), ('market', 'Supermercados y alimentación'), ('mall', 'Centros comerciales'), ('bakery', 'Panaderías'), ('pharmacy', 'Farmacias'), ('hospital', 'Hospitales'), ('clinic', 'Centros médicos'), ('fuel', 'Gasolineras'), ('charge', 'Cargadores'), ('parking', 'Aparcamientos'), ('repair', 'Talleres'), ('bank', 'Bancos'), ('atm', 'Cajeros'), ('school', 'Centros educativos'), ('sport', 'Deporte'), ('museum', 'Museos'), ('sights', 'Monumentos y lugares históricos'), ('viewpoint', 'Miradores'), ('park', 'Parques'), ('beach', 'Playas'), ('police', 'Policía'), ('fire', 'Bomberos'), ('post', 'Correos'), ('train', 'Estaciones de tren'), ('bus', 'Estaciones de autobús'), ('airport', 'Aeropuertos y aeródromos')]
 E = R.get('ES', {}).get('categorias', {})
 print('''

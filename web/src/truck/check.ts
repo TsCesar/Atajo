@@ -84,13 +84,20 @@ class SegmentGrid {
 }
 const turn = (a: number, b: number) => Math.abs(((b - a + 540) % 360) - 180);
 
-/** Restricciones que caen sobre la ruta y en qué sentido se recorren. */
-export function onLine(list: Limit[], line: Line): { limit: Limit; d: number; dir: 1 | -1 }[] {
-  const g = new SegmentGrid(line), out: { limit: Limit; d: number; dir: 1 | -1 }[] = [];
+/**
+ * Separación, en metros, hasta la que una restricción es de la propia vía. El trazado del servidor y el de las
+ * restricciones salen de los mismos puntos de OpenStreetMap y casi coinciden; un carril de peaje para turismos, una vía de
+ * servicio o una señal puesta en la cuneta quedan a más.
+ */
+export const SAME = 2.2;
+export interface Hit { limit: Limit; d: number; dir: 1 | -1; /** metros entre la restricción y la ruta; hasta SAME, es la propia vía */ off: number }
+/** Restricciones que caen sobre la ruta o pegadas a ella, y en qué sentido se recorren. */
+export function onLine(list: Limit[], line: Line): Hit[] {
+  const g = new SegmentGrid(line), out: Hit[] = [];
   for (const l of list) {
-    if (l.line.length === 1) { const n = g.near(l.line[0], 7); if (n) out.push({ limit: l, d: n.d, dir: 1 }); continue; }
+    if (l.line.length === 1) { const n = g.near(l.line[0], 7); if (n) out.push({ limit: l, d: n.d, dir: 1, off: n.off }); continue; }
     // Puntos repartidos por la vía: tiene que ir por encima de la ruta y en su misma dirección, no solo cruzarla
-    let hits = 0, tot = 0, first = Infinity, along = 0, metersOn = 0;
+    let hits = 0, tot = 0, first = Infinity, along = 0, metersOn = 0, off = 0, same = 0, sameM = 0;
     for (let i = 1; i < l.line.length; i++) {
       const a = l.line[i - 1], b = l.line[i], len = dist(a, b), n = Math.max(1, Math.min(12, Math.round(len / 25))), brg = bearing(a, b);
       for (let k = 0; k < n; k++) {
@@ -99,30 +106,41 @@ export function onLine(list: Limit[], line: Line): { limit: Limit; d: number; di
         if (!x) continue;
         const da = turn(brg, x.brg);
         if (da > 35 && da < 145) continue;
-        hits++; metersOn += len / n; first = Math.min(first, x.d); along += da < 90 ? 1 : -1;
+        hits++; off += x.off; metersOn += len / n; if (x.off <= SAME) { same++; sameM += len / n; } first = Math.min(first, x.d); along += da < 90 ? 1 : -1;
       }
     }
-    if (hits && (hits / tot >= 0.6 || metersOn >= 40)) out.push({ limit: l, d: first, dir: along >= 0 ? 1 : -1 });
+    if (hits && (hits / tot >= 0.6 || metersOn >= 40)) {
+      // Quien va por una vía la recorre entera (o empieza o acaba en ella): la rampa de un aparcamiento que pasa por debajo solo coincide a ratos
+      const whole = same / tot >= 0.9 || (sameM >= 40 && (first < 60 || line.length - first < 60 + sameM));
+      out.push({ limit: l, d: first, dir: along >= 0 ? 1 : -1, off: whole ? Math.min(off / hits, SAME) : Math.max(off / hits, SAME + 0.1) });
+    }
   }
   return out.sort((a, b) => a.d - b.d);
 }
 
-export function reportOf(hits: { rule: Rule; name: string; d: number; dir: 1 | -1 }[], line: Line, t: Truck, when: Date, meta: { date: string; missing: string[] }): TruckReport {
-  const blocks: TruckWarning[] = [], warnings: TruckWarning[] = [];
+export function reportOf(hits: { rule: Rule; name: string; d: number; dir: 1 | -1; off?: number }[], line: Line, t: Truck, when: Date, meta: { date: string; missing: string[] }): TruckReport {
+  const blocks: TruckWarning[] = [], warnings: TruckWarning[] = [], own = hits.filter((h) => (h.off ?? 0) <= SAME);
   for (const h of hits) {
-    const issues = evaluate(h.rule, h.dir, t, when);
+    let issues = evaluate(h.rule, h.dir, t, when);
     if (!issues.length) continue;
+    // De la vía de al lado solo interesa lo que impediría el paso, y como aviso: puede ser otro carril o una señal en la cuneta.
+    // Si allí mismo consta el límite del carril por el que se va, ni eso
+    if ((h.off ?? 0) > SAME) {
+      issues = issues.filter((i) => i.hard).map((i) => ({ ...i, hard: false, text: `Junto a la ruta: ${i.text.charAt(0).toLowerCase()}${i.text.slice(1)}. Fíjate en la señal` }));
+      const known = (k: 'h' | 't' | 'w' | 'l') => h.rule[k] !== undefined && own.some((o) => o.rule[k] !== undefined && Math.abs(o.d - h.d) < 150);
+      if (!issues.length || known('h') || known('t') || known('w') || known('l')) continue;
+    }
     const w: TruckWarning = { d: h.d, at: line.at(h.d).p, road: h.name, issues }, to = issues.some((x) => x.hard) ? blocks : warnings, last = to[to.length - 1];
     // La misma señal partida en varios tramos seguidos es un aviso, no cinco
     if (last && w.d - last.d < 1500 && last.issues.map((x) => x.text).join() === issues.map((x) => x.text).join()) continue;
     to.push(w);
   }
-  return { checked: hits.length, blocks, warnings, data: meta.date, missing: meta.missing, sparse: meta.missing.length > 0 || hits.length < line.length / 40000 };
+  return { checked: own.length, blocks, warnings, data: meta.date, missing: meta.missing, sparse: meta.missing.length > 0 || own.length < line.length / 40000 };
 }
 /** Comprueba una ruta en línea con las restricciones publicadas. */
 export async function checkRoute(r: Route, t: Truck, when: Date, signal?: AbortSignal): Promise<TruckReport> {
   const { list, missing, date } = await limitsAlong(r.line, signal);
-  return reportOf(onLine(list, r.line).map((h) => ({ rule: h.limit.rule, name: h.limit.name, d: h.d, dir: h.dir })), r.line, t, when, { date, missing });
+  return reportOf(onLine(list, r.line).map((h) => ({ rule: h.limit.rule, name: h.limit.name, d: h.d, dir: h.dir, off: h.off })), r.line, t, when, { date, missing });
 }
 /** Lo que ya ha comprobado el motor sin conexión tramo a tramo. */
 export function reportOffline(r: Route, date: string): TruckReport {

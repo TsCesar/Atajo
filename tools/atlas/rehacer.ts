@@ -1,0 +1,52 @@
+/**
+ * Rehace un paquete ya publicado con las reglas de hoy (municipio, clase y fiabilidad) sin volver a pedir los datos a nadie:
+ * los lugares son los mismos y cambian de fecha solo el paquete y su informe. El estado para comparar generaciones no se toca.
+ *
+ *   node --experimental-strip-types tools/atlas/rehacer.ts --cc DE --paquete X.atl --informe informe-de.json --mun mun-DE.ndjson --out out
+ */
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { LAYERS, SRC, type AtlasPlace } from '../../web/src/atlas/format.ts';
+import { AtlasFile, type ByteSource } from '../../web/src/atlas/reader.ts';
+import { RULES_V } from '../../web/src/search/categories.ts';
+import { reweigh } from './fusion.ts';
+import { counts } from './informe.ts';
+import { assigner, locator, readMunis } from './municipios.ts';
+import { writePack } from './paquete.ts';
+
+const arg = (k: string, d = '') => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
+const cc = arg('cc').toUpperCase(), out = arg('out', 'out'), old = JSON.parse(fs.readFileSync(arg('informe'), 'utf8')), t0 = Date.now();
+const log = (s: string) => console.log(`[${((Date.now() - t0) / 1000).toFixed(0)} s] ${s}`), today = arg('fecha', new Date().toISOString().slice(0, 10)), ym = Number(today.slice(0, 7).replace('-', ''));
+const fd = fs.openSync(arg('paquete'), 'r'), src: ByteSource = { read: async (off, len) => { const b = Buffer.alloc(len), n = fs.readSync(fd, b, 0, len, off); return new Uint8Array(b.buffer, b.byteOffset, n); } };
+const f = new AtlasFile(src), dir = await f.dir(), names = new Map((await f.munis()).map((m) => [m.id, m.name])), seen = new Set<string>(), all: AtlasPlace[] = [];
+for (const l of LAYERS) { const d = dir.layers[l]; if (d) for (let i = 0; i < d.id.length; i += 20) for (const p of await f.cells(l, d.id.slice(i, i + 20).map((_, k) => i + k))) if (!seen.has(p.id)) { seen.add(p.id); all.push(p); } }
+seen.clear();
+log(`${all.length} lugares leídos de ${path.basename(arg('paquete'))} (${old.lugares} según su informe)`);
+if (Math.abs(all.length / old.lugares - 1) > 0.002) throw new Error('El paquete no tiene los lugares que dice su informe');
+
+if ((old.reglas ?? 1) < 2) for (const p of all) reweigh(p, ym);
+// La localidad que venía del municipio se cambia con él; la que escribió alguien en OpenStreetMap se queda
+const { find, counties, cities } = await readMunis(arg('mun'), cc);
+let miss = 0, seenN = 0, moved = 0;
+for (let i = 0; i < all.length; i += Math.max(1, Math.floor(all.length / 20000))) { seenN++; if (!find(all[i].at)) miss++; }
+const up = locator(counties), own = counties.length && miss / Math.max(1, seenN) > 0.08 ? (p: [number, number]) => find(p) ?? up(p) : find;
+const was = new Map(all.map((p) => [p.id, names.get(p.muni!) ?? '']));
+const muni = assigner(own, counties, (p: AtlasPlace) => p.src === SRC.osm && p.town !== was.get(p.id));
+muni.put(all);
+const munis = muni.rows(), now = new Map(munis.map((m) => [m.id, m.name]));
+for (const p of all) if ((now.get(p.muni!) ?? '') !== was.get(p.id)) moved++;
+log(`${cities} ciudades por su nombre; ${munis.length} municipios con lugares (antes, ${names.size}); ${moved} lugares cambian de municipio`);
+
+fs.mkdirSync(out, { recursive: true });
+// Varias el mismo día se distinguen con una letra
+const m = /^(\d{4}-\d\d-\d\d)([a-z]?)$/.exec(old.version), version = m?.[1] === today ? today + String.fromCharCode((m[2] || 'a').charCodeAt(0) + 1) : today;
+const file = `lugares-${cc.toLowerCase()}-${version}.atl`;
+const pk = writePack(path.join(out, file), { cc, name: dir.name, version, data: dir.data, places: all, munis, license: dir.license });
+const buf = fs.readFileSync(path.join(out, file));
+fs.writeFileSync(path.join(out, `informe-${cc.toLowerCase()}.json`), JSON.stringify({
+  ...old, version, reglas: RULES_V, fichero: file, bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex'), ...counts(all), municipios: munis.length,
+  celdas: Object.fromEntries(Object.entries(pk.dir.layers).map(([l, d]) => [l, { celdas: d!.id.length, mayor: Math.max(...d!.len) }])), nombres: { trozos: pk.dir.names?.p.length, mayor: Math.max(...(pk.dir.names?.len ?? [0])) }, secciones: pk.bySection,
+  rehecho: { de: old.version, reglas: old.reglas ?? 1, cambianDeMunicipio: moved }, segundos: Math.round((Date.now() - t0) / 1000),
+}, null, 1));
+log(`${file}: ${(buf.length / 1e6).toFixed(1)} MB`);
