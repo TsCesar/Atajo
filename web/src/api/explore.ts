@@ -207,7 +207,7 @@ const STAYS: [RegExp, number][] = [
   [/\b(jard[ií]n|jardines|garden|parque|park)\b/, 35], [/\b(iglesia|parroquia|ermita|capilla|church|chapel)\b/, 20], [/\b(archivo|biblioteca|teatro|auditorio|universidad|instituto|estaci[oó]n|mercado)\b/, 15],
 ];
 export function stayOf(s: Pick<Sight, 'name' | 'kind' | 'importance'> & { cat?: string }): number {
-  const t = `${s.name} ${(s.cat ?? '').replace(':', ' ')}`.toLowerCase(), base = STAYS.find(([re]) => re.test(t))?.[1] ?? STAY[s.kind];
+  const t = `${s.name} ${(s.cat ?? '').replace(/:/g, ' ')}`.toLowerCase(), base = STAYS.find(([re]) => re.test(t))?.[1] ?? STAY[s.kind];
   // Lo muy conocido se ve con más calma
   return Math.max(5, Math.round((base * (s.importance > 0.9 ? 1.6 : s.importance > 0.75 ? 1.3 : s.importance < 0.25 ? 0.8 : 1)) / 5) * 5);
 }

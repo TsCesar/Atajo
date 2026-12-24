@@ -7,13 +7,18 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 cc=${1^^}; low=${cc,,}; out=$2; base=${3:-}
 w=$(mktemp -d "${RUNNER_TEMP:-/tmp}/atlas.XXXX"); mkdir -p "$out"
-# Wikidata: lo que haya guardado wikidata.yml (una consulta para todos); si no hay, se pregunta por este país
+# Wikidata: la consulta guardada por wikidata.yml (una para todos los países). Si aún no la hay, lo que ya se sabía por el
+# paquete anterior. Ningún trabajo de país pregunta por su cuenta: es un servicio público que limita las consultas.
 wikidata() { # wikidata <carpeta>
-  mkdir -p "$1"; date +%F > "$w/wd-fecha"
+  mkdir -p "$1"; echo '' > "$w/wd-fecha"; local i f
   if gh release download fuentes -p "wd-$low.ndjson.gz" -D "$1" 2>/dev/null; then
     python3 -c "import gzip,json,sys;print(json.loads(gzip.open(sys.argv[1],'rt').readline())['fecha'])" "$1/wd-$low.ndjson.gz" > "$w/wd-fecha"
-    zcat "$1/wd-$low.ndjson.gz" | tail -n +2 > "$1/wd-$cc.ndjson"; echo "Wikidata del $(cat "$w/wd-fecha"): $(wc -l < "$1/wd-$cc.ndjson")"
-  else python3 tools/atlas/wikidata.py "$1" "$cc" || true; fi
+    zcat "$1/wd-$low.ndjson.gz" | tail -n +2 > "$1/wd-$cc.ndjson"; rm -f "$1/wd-$low.ndjson.gz"
+  elif i=$(gh release download lugares -p "informe-$low.json" -O - 2>/dev/null) && [ -n "$i" ]; then
+    f=$(python3 -c "import json,sys;d=json.loads(sys.argv[1]);print(d['fichero']);print(d['datos'].get('wikidata') or d['version'],file=open(sys.argv[2],'w'))" "$i" "$w/wd-fecha")
+    gh release download lugares -p "$f" -D "$1" && node --max-old-space-size=6000 --experimental-strip-types --no-warnings tools/atlas/wd_previo.ts "$1/$f" "$1/wd-$cc.ndjson"; rm -f "${1:?}/$f"
+  fi
+  touch "$1/wd-$cc.ndjson"; echo "Wikidata: $(wc -l < "$1/wd-$cc.ndjson") fichas del $(cat "$w/wd-fecha")"
 }
 if [ "$cc" = ZZ ]; then
   # Lo más conocido de todo el mundo, solo con Wikidata: para buscar fuera de los países con paquete
@@ -56,10 +61,10 @@ import('./web/src/api/world.ts').then(w=>{const b=w.countryBox('$cc');if(b)conso
 [ -n "$caja" ] && caja="--bbox=$caja"
 paso 'Wikidata y registros oficiales'
 wikidata "$w/wd"
-# Sin Wikidata la guía se queda sin fotos ni importancia: mejor dejar la generación anterior que publicar una peor
-[ -s "$w/wd/wd-$cc.ndjson" ] || { echo "Sin datos de Wikidata para $cc: no se publica"; exit 1; }
+# Sin Wikidata la guía se queda sin fotos ni importancia: si ya hay una generación publicada, no se cambia por una peor
+if [ ! -s "$w/wd/wd-$cc.ndjson" ] && gh release view lugares --json assets -q '.assets[].name' | grep -q "^informe-$low.json$"; then echo "Sin datos de Wikidata para $cc: no se publica"; exit 1; fi
 python3 tools/atlas/oficiales.py "$w/of" "$cc" || true
-touch "$w/wd/wd-$cc.ndjson"; fin
+fin
 prev="$w/previo"; mkdir -p "$prev"
 if [ -n "$base" ]; then
   paso "Generación de partida ($base)"

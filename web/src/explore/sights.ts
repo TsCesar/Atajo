@@ -74,7 +74,7 @@ export function sightOf(p: AtlasPlace, cc: string, ver: string): Sight | null {
     id: /^[nwr]\d/.test(p.id) ? `osm:${p.id}` : `lp:${p.id}`, name: p.name, at: p.at, kind, importance, description: t.description && t.description.length < 160 ? t.description : undefined, summary: t.description && t.description.length >= 160 ? t.description : undefined,
     image: t.image && !/^https?:/.test(t.image) ? { url: commonsThumb(t.image, 500), file: t.image.replace(/^(File|Archivo):/, '') } : undefined,
     hours: t.opening_hours, price, fee: price === 0 ? 'gratis' : t.fee === 'yes' || t.charge || price ? 'de pago' : undefined, wheelchair: t.wheelchair === 'yes' ? 'sí' : t.wheelchair === 'limited' ? 'en parte' : t.wheelchair === 'no' ? 'no' : undefined,
-    website: t.website, phone: t.phone, heritage, sources: ['datos'], town: p.town, address: p.addr, article: t.wikipedia, wd: p.wd, alt: p.alt, period: t.periodo ?? t.start_date, architect: t.architect, live: { state: p.state, date: p.date, ver, cc }, cat: p.cat,
+    website: t.website, phone: t.phone, heritage, sources: ['datos'], town: p.town, address: p.addr, article: t.wikipedia, wd: p.wd, alt: p.alt, period: t.periodo ?? t.start_date, architect: t.architect, live: { state: p.state, date: p.date, ver, cc }, cat: t.historic && !p.cat.startsWith('historic') ? `${p.cat} ${t.historic}` : p.cat,
   };
 }
 

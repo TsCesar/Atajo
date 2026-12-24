@@ -65,17 +65,21 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           set -o pipefail
-          tools/atlas/pais.sh '${{ matrix.p.cc }}' out '${{ matrix.p.base }}' 2>&1 | tee registro.txt || {
+          tools/atlas/pais.sh '${{ matrix.p.cc }}' out '${{ matrix.p.base }}' 2>&1 | tee registro.txt || { c=$?; mkdir -p out; [ $c = 29 ] && touch out/negado.txt
             echo "::error title=Registro::$(tail -c 3500 registro.txt | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
       - name: Publicar los ficheros
         env: { GH_TOKEN: '${{ github.token }}' }
         run: python3 tools/atlas/publicar.py subir out
       - uses: actions/upload-artifact@v4
+        if: success() || (failure() && hashFiles('out/negado.txt') != '')
         with:
           name: ficha-${{ matrix.p.cc }}
-          path: out/ficha-*.json
+          path: |
+            out/ficha-*.json
+            out/negado.txt
           retention-days: 5
-  # Lo que haya fallado se intenta otra vez en otras máquinas: a veces la que toca no llega a Geofabrik
+  # Lo que haya fallado porque la máquina se quedó sin red o sin tiempo se repite una vez. Si un servidor ha dicho que no
+  # (403 o 429, salida 29) no se repite: su límite se respeta y se deja para otro día.
   faltan:
     needs: [plan, pais]
     if: always() && needs.pais.result == 'failure'

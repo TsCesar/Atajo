@@ -82,7 +82,7 @@ jobs:
           export FUENTES=$HOME/fuentes RUNNER_TEMP=$TRABAJO
           # Si la máquina se queda sin memoria la apagan y se pierde el registro: se va dejando una copia
           ( while sleep 60; do { date -u +%T; free -m; ps -eo rss,etimes,args --sort=-rss | head -4 | cut -c1-150; df -h $TRABAJO | tail -1; tail -c 1500 registro.txt; } > vigia-${{ matrix.p.cc }}.txt 2>/dev/null; gh release upload mapas vigia-${{ matrix.p.cc }}.txt --clobber > /dev/null 2>&1 || true; done ) &
-          tools/mundo/pais.sh '${{ matrix.p.cc }}' "$TRABAJO/out" ${{ matrix.p.o }} 2>&1 | tee registro.txt || { kill %1 2>/dev/null || true
+          tools/mundo/pais.sh '${{ matrix.p.cc }}' "$TRABAJO/out" ${{ matrix.p.o }} 2>&1 | tee registro.txt || { c=$?; kill %1 2>/dev/null || true; mkdir -p ficha; [ $c = 29 ] && touch ficha/negado.txt
             echo "::error title=Registro::$(tail -c 3500 registro.txt | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
       - name: Publicar los ficheros
         env: { GH_TOKEN: '${{ github.token }}' }
@@ -92,11 +92,13 @@ jobs:
           [ -d "$TRABAJO/out/lugares" ] && python3 tools/atlas/publicar.py subir "$TRABAJO/out/lugares" && cp "$TRABAJO"/out/lugares/ficha-*.json "$TRABAJO/out/ficha/" || true
           mv "$TRABAJO/out/ficha" ficha; cp registro.txt ficha/registro-${{ matrix.p.cc }}.txt; ls ficha
       - uses: actions/upload-artifact@v4
+        if: success() || (failure() && hashFiles('ficha/negado.txt') != '')
         with:
           name: ficha-${{ matrix.p.cc }}
           path: ficha/
           retention-days: 10
-  # Lo que haya fallado se intenta otra vez en otras máquinas: a veces la que toca no llega a Geofabrik
+  # Lo que haya fallado porque la máquina se quedó sin red o sin tiempo se repite una vez. Si un servidor ha dicho que no
+  # (403 o 429, salida 29) no se repite: su límite se respeta y se deja para otro día.
   faltan:
     needs: [plan, pais]
     if: always() && needs.pais.result == 'failure'
