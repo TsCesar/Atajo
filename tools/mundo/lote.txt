@@ -1,25 +1,8 @@
-# Países que construye mundo.yml al cambiar este fichero. «paralelo=N» limita cuántos a la vez. Lote 16.
-paralelo=7
-CO
-BO
-PY
-BR
-IN
-ID
+# Países que construye mundo.yml al cambiar este fichero. «paralelo=N» limita cuántos a la vez. Lote 17: Canadá con las
+# regiones del norte partidas por superficie y los cuatro que ayer no se pudieron descargar.
+paralelo=2
 CA --sin-lugares
-US --sin-lugares
-PH
-VN
-MY
-AE
-QA
-SA
-JO
-IL
-GE
-KE
-TZ
+CO
+IN
 SN
-CV
 UA
-DZ
