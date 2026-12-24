@@ -69,7 +69,12 @@ export async function world(ctx, o = {}) {
   await on('https://valhalla1.openstreetmap.de/route**', (r, u) => { const j = route(g, JSON.parse(u.searchParams.get('json'))); return j.code === 'Ok' ? json(r, j) : r.fulfill({ status: 400, json: j }); });
   await on('https://valhalla1.openstreetmap.de/locate**', (r, u) => { const q = JSON.parse(u.searchParams.get('json')).locations[0], e = nearEdge([q.lon, q.lat]); return json(r, [{ edges: e ? [{ distance: 5, heading: q.heading, edge_info: { names: [e.w.ref, e.w.name].filter(Boolean), speed_limit: e.ms || 0 } }] : [] }]); });
   await on('https://routing.openstreetmap.de/**', (r) => r.abort());
-  await on('https://github.com/TsCesar/Atajo/releases/download/**', (r, u) => { const f = o.mundo && mundo[u.pathname.split('/').pop()]; return f ? json(r, f) : r.fulfill({ status: 404, body: 'Not Found' }); });
+  // Datos publicados: con `datos`, ficheros de verdad que se leen por rangos; con `mundo`, solo el catálogo de mapas
+  await on('https://github.com/TsCesar/Atajo/releases/download/**', (r, u) => {
+    const n = u.pathname.split('/').pop(), b = o.datos?.[n], m = /bytes=(\d+)-(\d*)/.exec(r.request().headers().range ?? '');
+    if (b) return m ? r.fulfill({ status: 206, body: b.subarray(+m[1], m[2] ? +m[2] + 1 : undefined) }) : r.fulfill({ body: b });
+    return o.mundo && mundo[n] ? json(r, mundo[n]) : r.fulfill({ status: 404, body: 'Not Found' });
+  });
   await on('https://raw.githubusercontent.com/TsCesar/Atajo/**', (r, u) => (u.pathname.endsWith('/flags.json') ? json(r, o.flags ?? { v: 1, features: {} }) : json(r, { v: 1, regions: catalogEntry ? [catalogEntry] : [] })));
   await on('https://photon.komoot.io/**', (r, u) => {
     if (u.pathname.startsWith('/reverse')) return r.abort();

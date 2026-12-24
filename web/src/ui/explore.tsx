@@ -103,6 +103,7 @@ export function MapControls() {
     f.value = view.follow;
     view.onFollow = (x) => (f.value = x);
     const upd = () => (rot.value = Math.round(view.map.getBearing()));
+    if (!view.map) return; // el equipo no ha podido crear el mapa: se está cambiando de motor o se va a explicar
     view.map.on('rotate', upd);
     return () => void view.map.off('rotate', upd);
   }, []);

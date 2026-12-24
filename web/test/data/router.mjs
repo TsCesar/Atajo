@@ -132,7 +132,8 @@ function leg(g, path, S, T, mode) {
   return { via_waypoints: [], annotation: an, steps, distance: D, duration: U, weight: U, summary: '' };
 }
 export function route(g, q) {
-  const mode = q.costing, opt = q.costing_options?.[mode] ?? {}, o = { noHw: opt.use_highways === 0 };
+  // Un camión circula por las mismas calles que un coche en este grafo; lo que no puede pasar se le pide que lo evite
+  const mode = q.costing === 'truck' ? 'auto' : q.costing, opt = q.costing_options?.[q.costing] ?? {}, o = { noHw: opt.use_highways === 0 };
   const L = q.locations.map((l, i) => snap(g, [l.lon, l.lat], mode, i === 0 ? l.heading : null));
   if (L.some(x => !x)) return { code: 'NoSegment', message: 'No suitable edges near location' };
   if (q.exclude_locations?.length) { o.ban = new Set(); for (const x of q.exclude_locations) { const s = snap(g, [x.lon, x.lat], mode); if (s) for (const e of g.edges) if (e.w.id === s.e.w.id) o.ban.add(e.id); } }

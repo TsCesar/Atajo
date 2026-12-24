@@ -241,3 +241,11 @@ Pascua) en vez de depender de otro servicio. Los autonómicos y locales no se sa
 
 La actualización periódica está escrita, pero GitHub solo la ejecuta desde la rama principal. Añadir esos ficheros a `main` es
 decisión del propietario, así que hoy se lanza a mano.
+
+## D46 · Un segundo motor de mapa para los equipos sin WebGL 2
+
+MapLibre 6 exige WebGL 2 y sin él la app no pasaba de un aviso. Se estudiaron tres salidas: teselas de imagen (otro proveedor,
+sin mapas descargados, sin girar ni inclinar), quedarse en MapLibre 5 para todos (perder las mejoras de la 6 en los equipos
+que sí pueden) y llevar los dos. Se eligió la tercera: el mismo código compilado dos veces, y al arrancar se usa el que el
+equipo admite. Cuesta 0,75 MB de APK y nada en el resto de equipos, que no llegan a cargar ese fichero. Los recorridos
+automáticos se pasan con los dos motores.

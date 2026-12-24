@@ -59,7 +59,8 @@ comparar nombres.
 
 ## Dependencias y seguridad
 
-- Producción: `maplibre-gl` 6.22, `pmtiles` 4.5, `preact` 11 y `@preact/signals` 2. Sin dependencias nuevas en el APK.
+- Producción: `maplibre-gl` 6.22, `pmtiles` 4.5, `preact` 11 y `@preact/signals` 2. Se añade después la rama 5 de MapLibre, solo
+  para equipos sin WebGL 2 (D46).
 - `npm audit`: 0 vulnerabilidades (24/12/2026). Hay versiones menores más nuevas de MapLibre y TypeScript; se dejan para
   después de la entrega porque no corrigen nada que afecte.
 - Claves: ninguna en el código ni en el APK. Las de firma no están en el repositorio.

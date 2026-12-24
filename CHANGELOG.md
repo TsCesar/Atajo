@@ -35,6 +35,7 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
 - **Voz**: botón del manos libres, contestar a una parada sin tocar la pantalla (opcional), «llévame a casa» y «silencio».
 - **Smart Stops**: presupuesto, tiempo disponible y preferencias de comida.
 - **Navigation API**: vehículo con sus medidas y paradas con nombre o dirección.
+- **Equipos sin WebGL 2**: el mapa arranca con un motor anterior y perfil sencillo, en vez de no abrir la app.
 - **Modalidades** Free, Premium, Truck y Business preparadas y todas incluidas, sin cobros.
 
 ### Cambiado

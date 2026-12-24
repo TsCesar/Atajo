@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { browser, serve } from '../harness/serve.mjs';
 import { calls, catalogEntry, fakeAndroid, g, region, world } from './world.mjs';
 import { route } from '../data/router.mjs';
+import { lugares, restricciones } from '../data/lugares.mjs';
 const only = process.argv[2] ? new RegExp(process.argv[2]) : /./;
 const s = await serve(process.env.ATAJO_DIST ?? process.cwd() + '/dist'), b = await browser();
 let fails = 0;
@@ -23,6 +24,8 @@ async function test(name, f) {
   catch (e) { fails++; console.log('MAL ', name, '\n     ', e.message.split('\n').slice(0, 6).join('\n      ')); }
   for (const c of b.contexts()) await c.close();
 }
+/** Polilínea con seis decimales, como la de Valhalla. */
+const dec6 = (t) => { const o = []; let i = 0, x = 0, y = 0; const n = () => { let b, s = 0, v = 0; do { b = t.charCodeAt(i++) - 63; v |= (b & 31) << s; s += 5; } while (b >= 32); return v & 1 ? ~(v >> 1) : v >> 1; }; while (i < t.length) { y += n(); x += n(); o.push([x / 1e6, y / 1e6]); } return o; };
 const link = (p, u) => p.evaluate((u) => window.__atajo('link', u), u);
 const plan = async (p, to) => { await link(p, `geo:${to[1]},${to[0]}`); await p.waitForSelector('text=Cómo llegar'); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card'); await p.waitForTimeout(700); };
 const log = (p) => p.evaluate(() => window.__log);
@@ -620,6 +623,95 @@ await test('pedir por voz en ruta: busca en la ruta y terminar la ruta pide un s
   await ask('termina la navegación');
   await p.evaluate(() => window.__atajo('dictated', 'sí')); await p.waitForSelector('.find-box');
   assert.match(await said(), /Ruta terminada\./);
+  return p;
+});
+// --- Lugares publicados, correcciones y camión ---------------------------------------------------------------------
+const buscar = async (p, q) => { await p.click('.find-box'); await p.fill('input[type=search]', q); };
+const titulos = (p) => p.locator('.sheet .row .row-title').allInnerTexts();
+await test('lugares publicados: todo el municipio, sin cerrados, lo dudoso aparte y «Buscar aquí»', async () => {
+  const p = await open({ world: { datos: lugares } }); calls.length = 0;
+  await buscar(p, 'farmacias'); await p.keyboard.press('Enter'); await p.waitForSelector('.sheet .row:has-text("Farmacia del Oso")', { timeout: 15000 });
+  let l = await titulos(p);
+  assert.ok(!l.some((x) => /cerró/.test(x)), 'enseña una farmacia que ha cerrado'); assert.ok(!l.some((x) => /sin confirmar$/.test(x) && x.startsWith('Farmacia')), 'mezcla lo que nadie confirma');
+  // Todo el municipio: la de Chamartín, a 5 km, sí; la de Getafe, que es otro municipio, no
+  await p.click('.scopes >> text=Todo el municipio'); await p.waitForFunction(() => /en Madrid/.test(document.querySelector('.place-kind')?.textContent ?? ''), null, { timeout: 15000 });
+  l = await titulos(p);
+  assert.ok(l.includes('Farmacia de Chamartín') && !l.includes('Farmacia de Getafe'), l.join(' | '));
+  // Lo que solo dice una fuente, a la vista si se pide
+  await p.click('text=Ver uno sin confirmar'); await p.waitForSelector('.sheet .row:has-text("Farmacia sin confirmar")');
+  assert.match(await p.locator('.sheet .row', { hasText: 'Farmacia sin confirmar' }).innerText(), /Sin confirmar/);
+  // Otra zona del mapa y «Buscar aquí»
+  await p.click('.sheet .row:has-text("Farmacia de Chamartín")'); await p.waitForSelector('.place h1:text-is("Farmacia de Chamartín")'); await p.waitForTimeout(1500);
+  await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(400); await p.click('.acts >> text=Buscar aquí');
+  await p.waitForFunction(() => /zona visible/.test(document.querySelector('.place-kind')?.textContent ?? ''), null, { timeout: 15000 }); await p.waitForTimeout(600);
+  l = await titulos(p); assert.ok(l.includes('Farmacia de Chamartín') && !l.includes('Farmacia de Getafe'), 'zona visible: ' + l.join(' | '));
+  assert.ok(!calls.some((c) => /interpreter/.test(c)), 'ha preguntado a un servidor ajeno teniendo los datos publicados');
+  return p;
+});
+await test('sitio nuevo y sugerir un cambio: se aplica en este móvil al momento y se puede retirar', async () => {
+  const p = await open({ world: { datos: lugares } });
+  await buscar(p, 'panadería recién abierta'); await p.locator('.row:has-text("Panadería Recién Abierta")').first().click(); await p.waitForSelector('.place h1');
+  assert.match(await p.innerText('.sheet'), /Sitio nuevo: aparece desde/);
+  await p.click('.sheet .grab'); await p.waitForTimeout(400); await p.click('text=Sugerir un cambio'); await p.waitForSelector('text=¿Qué está mal?');
+  assert.ok((await p.locator('.page-body section .row').count()) >= 7, 'faltan tipos de corrección');
+  await p.click('.page-body .row:has-text("Ha cerrado")'); await p.click('.fix-form >> text=Guardar'); await p.waitForTimeout(500);
+  assert.match(await p.innerText('.sheet'), /Has sugerido un cambio/);
+  await p.locator('.sheet .row:has-text("Has sugerido un cambio")').evaluate((e) => e.click()); await p.waitForSelector('text=Tus correcciones'); assert.match(await p.innerText('.page-body'), /Solo en este teléfono/);
+  await p.click('.page-body [aria-label=Borrar]'); await p.waitForSelector('text=Todavía no has sugerido');
+  return p;
+});
+await test('«Mezquita de Córdoba»: la de Córdoba primero, y el bar de Madrid nunca como exacto', async () => {
+  const p = await open({ world: { datos: lugares } });
+  await buscar(p, 'Mezquita de Córdoba'); await p.waitForSelector('.row:has-text("Mezquita-Catedral")', { timeout: 15000 }); await p.waitForTimeout(1500);
+  const rows = await p.locator('.page-body .row, .find-page .row, .results .row').allInnerTexts(), i = rows.findIndex((x) => /Mezquita-Catedral/.test(x)), j = rows.findIndex((x) => /^La Mezquita de Córdoba/.test(x));
+  assert.ok(i >= 0 && (j < 0 || i < j), rows.join(' | '));
+  if (j >= 0) assert.match(rows[j], /Madrid/, 'no dice que está en Madrid');
+  return p;
+});
+const CAMION = { id: 'c1', name: 'Tráiler', kind: 'articulado', height: 4, width: 2.55, length: 16.5, weight: 38, mma: 40, axle: 11.5, axles: 5, trailer: true, adr: { on: false, code: '', water: false }, euro: 'euro6', consumption: 31 };
+const DESDE = [-3.7038, 40.4168], HASTA = [-3.6828, 40.4378];
+const puente = () => {
+  // En mitad del tramo más largo de la ruta que saldría sin saber que existe
+  const r = route(g, { costing: 'truck', locations: [{ lon: DESDE[0], lat: DESDE[1] }, { lon: HASTA[0], lat: HASTA[1] }] }).routes[0], long = r.legs[0].steps.reduce((x, y) => (y.distance > x.distance ? y : x)), c = dec6(long.geometry);
+  return c[c.length >> 1];
+};
+const conCamion = (at, o = {}) => open({ at: DESDE, world: { datos: restricciones([{ at, tags: { maxheight: '3.5', name: 'Puente bajo de prueba' } }, { at: [-3.9, 40.2], tags: { maxheight: '3.0' } }]) }, store: { ajustes: { theme: 'light' }, camiones: { list: [CAMION], active: 'c1' } }, ...o });
+const VALHALLA = 'https://valhalla1.openstreetmap.de/route**', cors = { 'access-control-allow-origin': '*' };
+await test('camión: ruta propia; la que pasa por un puente bajo sale como no apta, detrás, y no se puede empezar', async () => {
+  const p = await conCamion(puente()), asked = []; p.on('request', (q) => { const u = new URL(q.url()); if (/\/route$/.test(u.pathname)) asked.push(JSON.parse(u.searchParams.get('json'))); });
+  await plan(p, HASTA); await p.click('.modes button >> nth=4'); await p.waitForSelector('.route-card:has-text("No apta para tu vehículo")', { timeout: 20000 });
+  const t = asked.filter((x) => x.costing === 'truck')[0].costing_options.truck; assert.deepEqual([t.height, t.width, t.length, t.weight, t.axle_load, t.axle_count], [4, 2.55, 16.5, 38, 11.5, 5]);
+  const cards = await p.locator('.route-card').allInnerTexts(); assert.ok(!/No apta/.test(cards[0]) && /No apta/.test(cards.at(-1)), cards.join(' | '));
+  await p.locator('.route-card').last().click(); await p.waitForSelector('text=/3,5 m/', { timeout: 5000 });
+  assert.ok(await p.locator('button:has-text("Iniciar")').first().isDisabled(), 'deja empezar una ruta por la que no cabe');
+  return p;
+});
+await test('camión: si la única ruta pasa por el puente, se pide otra que lo evite', async () => {
+  const at = puente(), asked = [];
+  const p = await conCamion(at, { route: [VALHALLA, (r) => { const q = JSON.parse(new URL(r.request().url()).searchParams.get('json')); if (q.costing === 'truck') asked.push(q); const j = route(g, { ...q, alternates: 0 }); return r.fulfill({ status: j.code === 'Ok' ? 200 : 400, json: j, headers: cors }); }] });
+  await plan(p, HASTA); await p.click('.modes button >> nth=4'); await p.waitForSelector('.route-card em', { timeout: 20000 });
+  assert.ok(asked.length >= 2, 'no ha vuelto a pedir la ruta al encontrar el puente');
+  assert.ok(asked.at(-1).exclude_locations?.some((x) => Math.abs(x.lon - at[0]) < 2e-3 && Math.abs(x.lat - at[1]) < 2e-3), 'no ha evitado el puente');
+  assert.ok(!/No apta/.test(await p.locator('.route-card').first().innerText()));
+  return p;
+});
+await test('camión: si no hay ruta válida lo dice y no ofrece la de coche', async () => {
+  const p = await open({ at: DESDE, store: { ajustes: { theme: 'light' }, camiones: { list: [CAMION], active: 'c1' } }, route: [VALHALLA, (r) => { const q = JSON.parse(new URL(r.request().url()).searchParams.get('json')); return q.costing === 'truck' ? r.fulfill({ status: 400, json: { error_code: 442, error: 'No path could be found for input' }, headers: cors }) : r.fallback(); }] });
+  await plan(p, HASTA); const autos = []; p.on('request', (q) => { if (/\/route/.test(q.url())) autos.push(q.url()); });
+  await p.click('.modes button >> nth=4'); await p.waitForSelector('text=No hay una ruta apta para tu vehículo', { timeout: 20000 });
+  assert.equal(await p.locator('.route-card').count(), 0, 'enseña una ruta que no es de camión');
+  assert.ok(autos.length && autos.every((u) => !/%22costing%22%3A%22auto%22|"costing":"auto"/.test(u) && !/routing\.openstreetmap\.de/.test(u)), 'ha pedido una ruta de coche');
+  assert.match(await p.innerText('.sheet, .page'), /No se usa una ruta de coche en su lugar/);
+  return p;
+});
+await test('ajustes: trece apartados, cada uno abre lo suyo, y volver no se pierde', async () => {
+  const p = await open(); await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head');
+  const names = ['Navegación', 'Vehículos', 'Voz y sonido', 'Tráfico', 'Smart Stops', 'Smart ETA', 'Explore', 'Trip Planner', 'Mapas offline', 'Pantalla y rendimiento', 'Privacidad', 'Cuenta y plan', 'Acerca de Atajo'];
+  for (const n of names) {
+    const r = p.locator('.page-body .row', { has: p.locator(`.row-title:text-is("${n}")`) }).first(); assert.ok(await r.count(), `falta el apartado ${n}`);
+    await r.click(); await p.waitForTimeout(250); assert.ok((await p.locator('.page').last().innerText()).length > 60, `${n} está vacío`);
+    await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(250); assert.equal(await p.locator('.page-head h1').last().innerText(), 'Ajustes', `al volver de ${n}`);
+  }
   return p;
 });
 await b.close(); s.close(); console.log(fails ? `${fails} fallos` : 'todo bien'); process.exit(fails ? 1 : 0);

@@ -1,5 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "compilerOptions": { "noEmit": true, "skipLibCheck": true, "paths": { "maplibre-gl": ["./node_modules/maplibre-gl5/dist/maplibre-gl.d.ts"] } },
-  "include": ["src"]
-}

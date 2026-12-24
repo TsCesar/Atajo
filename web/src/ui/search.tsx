@@ -2,7 +2,7 @@ import { useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { findPlace, plain, searchLive } from '../api/search.ts';
 import type { Progress } from '../search/engine.ts';
-import type { Intent } from '../search/intent.ts';
+import { parseIntent, type Intent } from '../search/intent.ts';
 import { title } from '../search/parse.ts';
 import { enabled } from '../state/features.ts';
 import { isWeak, stateOf } from '../util/live.ts';
@@ -100,11 +100,11 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
     editPlan({ stops: s.length ? [...s.slice(0, -1), p, s[s.length - 1]] : [p] });
   };
 
-  const goCategory = (a: NonNullable<ReturnType<typeof categoryAction>>) => {
+  const goCategory = (a: NonNullable<ReturnType<typeof categoryAction>>, i = prog.value?.intent) => {
     stack.value = stack.value.slice(0, -1);
     if (a.scope) return void openCategory(a.cat, a.scope, a.pre);
     // «cerca de la catedral», «de camino a Madrid»: primero el sitio de referencia
-    const w = prog.value?.intent.where;
+    const w = i?.where;
     const name = w?.kind === 'landmark' ? w.name : w?.kind === 'along' ? w.to : '';
     void findPlace(name, me() ?? view.center).then((p) => openCategory(a.cat, p ? { kind: 'place', name: p.name, at: p.at } : { kind: 'near' }, a.pre));
   };
@@ -146,7 +146,9 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
           onInput={(e) => run((q.value = e.currentTarget.value))}
           onKeyDown={(e) => {
             if (e.key !== 'Enter') return;
-            if (why === 'go' && action) return goCategory(action);
+            // Lo escrito ahora mismo, aunque la búsqueda aún no haya arrancado: «farmacias» y Buscar abre las farmacias
+            const i = parseIntent(e.currentTarget.value), a = why === 'go' ? categoryAction(i) : null;
+            if (a) return goCategory(a, i);
             if (shown[0] && !busy.value && (shown[0].quality === 'exact' || local.length)) pick(shown[0]);
             else run(q.value, 0, true);
           }}

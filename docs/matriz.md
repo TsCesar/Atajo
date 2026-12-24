@@ -1,99 +1,156 @@
-# Matriz de seguimiento — Atajo 2.0.0-RC2
+# Matriz de funcionalidades y limitaciones — Atajo 2.0.0-RC3
 
-Estados del encargo de la RC2: **Pendiente** · **En desarrollo** · **Implementado** (código y pruebas
-automáticas que pasan) · **Validado** (comprobado con datos o servicios reales, no solo simulados) ·
-**Pendiente de pruebas físicas** · **Bloqueado por dependencias externas**. Una pantalla o un componente
-no cuentan como hechos sin pruebas. Pruebas: `u` unitarias, `e2e` navegador, `nat` Android simulado,
-`banco` búsquedas reales en GitHub Actions, `datos` generación real en Actions.
+Qué hay de cada punto del encargo, cómo se ha comprobado y qué le falta. Una pantalla o un botón no cuentan como hechos: cada
+fila dice qué prueba la respalda.
 
-| Fase y requisito | Qué se ha hecho | Pruebas | Estado |
-| --- | --- | --- | --- |
-| 0 · Auditoría, rama RC2, referencia | docs/auditoria-rc2.md; rama `develop/v2.0-rc2`; referencia de rendimiento RC1 medida de nuevo | u 113/113 al empezar | Validado |
-| 1 · Karting GP de León: causa e identidad | No está en OSM (comprobado con Overpass); CartoCiudad (IGN) lo tiene como «Karting Gp León (villaturiel)» a 0,4 km de Valdesogo de Arriba (primer resultado) y Overture como «Indoor Kart Leon» (Villaturiel) | banco (caso obligatorio, seis pasadas), u con datos reales de Overture y CartoCiudad | Validado (datos); identidad sobre el terreno: Pendiente de pruebas físicas |
-| 1 · Motor multiproveedor y sin dependencia de un geocodificador | `web/src/search/` con Photon, Nominatim, CartoCiudad, índice abierto, Overpass y offline; con Photon sin responder sigue encontrando (Nominatim, índice abierto) | u, banco (seis pasadas) | Validado |
-| 1 · Normalización, erratas, abreviaturas, alias, siglas, plurales | `search/text.ts` | u, banco (erratas y abreviaturas) | Validado |
-| 1 · Intención: categorías, marcas, cocina, abierto, cerca de mí, de camino, cerca de un sitio, CP, coordenadas, voz | `search/intent.ts`, `ui/search.tsx` | u | Implementado |
-| 1 · Resultados progresivos, cancelables, sin duplicados, calidad visible | `search/engine.ts`; nombres iguales desempatados por importancia (Nominatim) y búsqueda en toda España para nombres sueltos | u, banco (0 falsos exactos en la 4.ª pasada) | Validado |
-| 1 · Proveedores comerciales (Google, TomTom, Foursquare, Geoapify, Pelias) | Analizados con precios verificados (docs/costes.md); no activados | — | Bloqueado por dependencias externas (autorización y contrato) |
-| 1 · Wikidata, datos municipales, portales de turismo | No integrados en la búsqueda | — | Pendiente |
-| 1 · Todo el municipio, otro municipio, zona visible, en ruta, destino, cerca | `state/app.ts`, `search/area.ts`, `ui/place.tsx` | e2e categorías; banco (León: farmacias 52 → 57, restaurantes 80 → 166) | Validado (farmacias y restaurantes); gasolineras: Bloqueado por dependencias externas (Overpass y el Ministerio no respondieron desde el banco) |
-| 1 · Sin límites arbitrarios; cobertura parcial avisada | Lista paginada, todos los del municipio, avisos | e2e | Implementado |
-| 1 · Elegir un punto en el mapa / avisar a OSM | Ayuda cuando no hay resultados | e2e búsqueda | Implementado |
-| 1 · Filtros (abierto, precio, distancia, desvío, conector, potencia…) | De la RC1, aplicados a los nuevos ámbitos | u, e2e | Implementado |
-| 1 · Banco de búsquedas reales, RC1 frente a RC2 | `tools/search-bench`, flujo de Actions | banco | Validado |
-| 2 · Castilla y León y España en una operación | Catálogo con grupos (Castilla y León 377 MB, España 2,54 GB); una barra, pausa, reanudación, cancelación, espacio; aviso si falta algo | e2e «comunidad entera…» y «comunidad con provincias sin publicar»; datos | Validado (datos y simulación); Pendiente de pruebas físicas |
-| 2 · Mapas propios de España (PMTiles) | 19 mapas de comunidad publicados el 23/12/2026 (1,51 GB, Planetiler 0.11.2); lector PMTiles con prioridad | u (PMTiles), datos | Validado (datos); Pendiente de pruebas físicas |
-| 2 · Rutas y búsqueda por provincia, datos actuales | Las 52 provincias publicadas (1,0 GB), datos OSM del 21-23/12/2026 | datos | Validado (datos); Pendiente de pruebas físicas |
-| 2 · Rutas entre regiones (León–Madrid…) | Red principal y etapas unidas | u (unión de etapas) | Implementado; Pendiente de pruebas físicas |
-| 2 · Madrid–Lisboa y otros países | Avisa de que falta la región | — | Pendiente |
-| 2 · Actualizaciones incrementales | Se rehace el paquete | — | Pendiente |
-| 2 · Región de prueba Andorra no cuenta como cobertura | Marcada en la app | e2e | Implementado |
-| 2 · Hybrid automático y GPS (RC1) | Sin cambios | u, e2e, nat | Pendiente de pruebas físicas |
-| 3 · Fluidez en tablets y móviles modestos | Tope de píxeles, Automático para pantallas grandes, detección de tirones a 40 ms | u calidad, perf (sin GPU: sin diferencia medible) | Pendiente de pruebas físicas |
-| 3 · Perfiles con los nombres pedidos | Automático, Máxima fluidez, Equilibrado, Alta calidad, Ahorro de batería | u, e2e perfiles | Implementado |
-| 3 · Menú inferior izquierdo en tablets horizontales | Filas en varias líneas en el panel lateral | capturas 1280×800 | Implementado; Pendiente de pruebas físicas |
-| 3 · Sin WebGL 2 | Estudiado: MapLibre 6 lo necesita; aviso en diagnóstico | — | Pendiente |
-| 3 · Rediseño visual completo de todas las pantallas | Ajustes puntuales (ámbitos, botón de Qué ver cerca, ayuda de búsqueda) | e2e | En desarrollo |
-| 4 · «Qué ver cerca» unificado y botón ancho | Mismo módulo desde todos los accesos | e2e Explore | Implementado |
-| 4 · Secciones (Imprescindibles, Gratis, En familia, Joyas) | `api/explore.ts`; sin chip duplicado de «En familia» | u, e2e | Implementado |
-| 4 · Más fuentes turísticas (Wikidata, portales oficiales) | Wikipedia y OSM (RC1) | — | Pendiente |
-| 4 · Trip Planner: ritmo, comida, horarios desconocidos avisados | `api/explore.ts`, `ui/sights.tsx` | u | Implementado |
-| 4 · Trip Planner: viajeros, alojamiento, compartir | — | — | Pendiente |
-| 5 · Tráfico con fuente y antigüedad | De la RC1 (DGT, SCT, hora de lectura, fecha de radares) | u, e2e | Implementado |
-| 5 · Smart Stops: presupuesto, tiempo, comida | — | — | Pendiente |
-| 5 · Smart ETA con estadísticas y borrado | De la RC1 | u, e2e | Implementado |
-| 6 · Asistente de voz en ruta | `nav/voicecmd.ts`, `state/voicecmd.ts`; terminar la ruta pide un «sí» | u (órdenes del encargo y confirmación), e2e «pedir por voz» | Implementado; Pendiente de pruebas físicas |
-| 6 · Navigation API con nombres, perfil y preferencias | `api/links.ts`, `main.tsx` | u | Implementado |
-| 6 · Android Auto | Estudiado | — | Bloqueado por dependencias externas |
-| 6 · Eléctrico, autocaravana, camión | No activados | — | Bloqueado por dependencias externas (datos de restricciones) |
-| 7 · iOS y CarPlay | Estudio | — | Bloqueado por dependencias externas |
-| 8 · Licencias de lo que va en el APK | pmtiles y fflate añadidos a licencias.txt; Overture y OSM en «De dónde salen los datos» | revisión | Implementado |
-| 8 · Seguridad: claves heredadas de JavaScript | `util/own.ts` en buscador, enlaces, DGT y CartoCiudad | u | Implementado |
-| 8 · APK RC2 oficial y de evaluación, documentación, dossier | Ver entrega | u, e2e, nat, upg | Implementado |
-| 8 · Validación física | Protocolo S.1-S.16 | — | Pendiente de pruebas físicas |
+| Estado | Significa |
+| --- | --- |
+| **Validado** | Comprobado con datos o servicios reales, además de las pruebas automáticas |
+| **Implementado** | Hecho, con pruebas automáticas que pasan; con datos simulados |
+| **Parcial** | Una parte funciona y se dice cuál no |
+| **Estudiado** | Informe con fuentes; no hay código |
+| **Bloqueado** | Depende de una autorización, un contrato o un tercero |
 
----
+Pruebas: `u` unitarias, `e2e` navegador, `nat` código Java en Android simulado, `banco` 500 búsquedas reales, `datos` ejecutado
+con los ficheros publicados. **Ninguna fila está probada en un teléfono, un coche o un camión de verdad**: eso es el
+[protocolo físico](protocolo-dispositivos.md), y hasta pasarlo la versión no se llama estable.
 
-# Matriz de seguimiento — Atajo 2.0.0-RC1 (histórico)
+## Fase 1 · Universal Search
 
-Estados: **Completado y probado** (implementado y cubierto por pruebas automáticas que pasan; nada que dependa de un teléfono real) · **Implementado, pendiente de pruebas físicas** (funciona en navegador y Android simulado; falta un teléfono, un coche o datos reales) · **Parcialmente implementado** · **Pendiente** · **Bloqueado por una dependencia documentada**.
+| Requisito | Estado | Cómo | Pruebas | Límite |
+| --- | --- | --- | --- | --- |
+| «El buscador de sitios no responde» | Validado | Los lugares se leen de paquetes propios; ningún servidor de terceros es imprescindible | e2e «lugares publicados», banco | Donde un país no tiene paquete se usa Overpass, que sí puede fallar |
+| Búsqueda en cualquier país | Validado | Paquetes por país, paquete mundial de lo más conocido, 39.600 poblaciones sin red, Photon, Nominatim, CartoCiudad y direcciones oficiales de seis países | banco (nacional e internacional) | La calidad depende del país: [`busqueda.md`](busqueda.md) |
+| Elegir proveedor y seguir si uno falla | Implementado | Por país y tipo de consulta; las fuentes van a la vez y lo que falla no se ve | u «Photon caído» | — |
+| Google Places, TomTom, Foursquare (API), Geoapify, Pelias | Bloqueado | Estudiados, con precios y condiciones | — | Contrato y autorización ([`costes.md`](costes.md)) |
+| Nombres, direcciones, portales, códigos postales, coordenadas, erratas, abreviaturas, alias, lenguaje natural | Implementado | `search/text.ts`, `intent.ts`, `engine.ts` | u (17), banco | Portales oficiales solo en seis países |
+| Voz | Implementado | Dictado del teléfono y botón del manos libres | e2e «pedir por voz», nat | Depende del reconocimiento instalado |
+| Instalaciones rurales y polígonos | Validado | OpenStreetMap, Overture y registros | banco | Lo que no está en ningún dato abierto no se encuentra |
+| Accesos a los sitios | Parcial | Se usa la entrada si OpenStreetMap la tiene, y se puede corregir | u, e2e corrección | Pocos sitios la tienen anotada |
+| «Mezquita de Córdoba» nunca exacta en Madrid | Validado | La población escrita manda sobre el parecido del nombre | u (3), e2e, banco | — |
+| Karting GP de León, Sagrada Famila, Burger King Astorga, nombres repetidos | Validado | Ver casos en [`pruebas.md`](pruebas.md) | u, banco | El punto exacto del karting debe verse sobre el terreno |
+| Ámbitos: cerca, municipio, provincia, zona visible, ruta, destino, otro municipio, otro país | Validado | Límite real del municipio, no un radio | u, e2e, datos | — |
+| «Buscar aquí», páginas y ampliación | Implementado | — | e2e | — |
+| 500 búsquedas con validación aparte | Validado | 189 para mejorar y 311 que no se miran al ajustar | banco | — |
 
-Una función no cuenta como hecha por tener un botón, una pantalla o documentación: cada fila dice qué pruebas la respaldan. Pruebas: `u` unitarias (`web/test/unit`), `e2e` navegador (`web/test/e2e/flows.mjs`), `nat` Android simulado (`native.mjs`, niveles 24-36), `upg` actualización (`upgrade.mjs`).
+## Fase 2 · Live Places
 
-| Requisito (apartado del encargo) | Antes (2.0.0) | Qué se ha hecho | Ficheros | Pruebas | Estado | Pendiente |
-| --- | --- | --- | --- | --- | --- | --- |
-| Descarga de regiones: ubicación, municipios, provincias, comunidades, manual, corredor (4) | Zonas de mapa a mano | Buscador de 8.213 municipios, 53 provincias y 20 comunidades; «donde estás», «corredor de tu ruta», «lo que se ve» | `ui/regions.tsx`, `offline/catalog.ts`, `public/regiones-es.json` | e2e «mapas sin conexión…» | Implementado, pendiente de pruebas físicas | Países: solo si se autoriza publicar paquetes grandes |
-| Tamaño, espacio libre, progreso, velocidad, tiempo restante, pausa, cancelar, solo wifi, segundo plano (4) | No | Gestor nativo con servicio en primer plano, reanudación por Range, wifi o red no medida | `Downloads.java`, `DownloadService.java`, `state/downloads.ts` | nat «regiones: descarga reanudable…» (API 24 y 35), e2e | Implementado, pendiente de pruebas físicas | Ahorradores de batería de fabricantes |
-| Actualizar, verificar integridad, borrar, gestionar almacenamiento (4) | Parcial (zonas) | SHA-256 antes de instalar, instalación atómica, aviso de versión nueva, borrar con confirmación | `Downloads.java`, `Regions.java`, `ui/regions.tsx` | nat (SHA-256 erróneo se rechaza), e2e borrar | Completado y probado | — |
-| Sin descargas masivas de servidores que no lo autoricen (4) | — | Mapas por partes dentro de las condiciones de OpenFreeMap; regiones desde la Release propia | `offline/catalog.ts`, `offline/tiles.ts` | e2e «4 peticiones a la vez» | Completado y probado | — |
-| PMTiles / MBTiles (4) | — | Estudiado: OpenFreeMap publica PMTiles semanales del planeta; previsto junto a cada región | `docs/regiones.md` | — | Pendiente | Lector PMTiles en la app |
-| Rutas, recálculo, paradas y voz sin conexión (4) | No | Motor propio A* por tramos con giros prohibidos; salida en formato OSRM | `offline/router.ts`, `offline/graph.ts`, `tools/regiones/build_region.py` | u (200 rutas reales de Leipzig sin violar restricciones), e2e «sin conexión: busca, calcula la ruta y navega» | Implementado, pendiente de pruebas físicas | Región real de España publicada |
-| Búsqueda de direcciones y lugares sin conexión (4) | No | Índice de municipios, calles, portales y lugares | `offline/geocoder.ts` | u, e2e | Implementado, pendiente de pruebas físicas | — |
-| Valhalla / GraphHopper (4) | — | Evaluados; motor propio en TypeScript para no añadir código nativo ni servidor (decisiones D18 y D20) | `docs/DECISIONES.md` | — | Completado y probado | — |
-| No usar grafos incompletos que incumplan restricciones (4) | — | Las restricciones no interpretables se cuentan en `region.json`; islas marcadas; región de prueba etiquetada como tal | `build_region.py` | u | Completado y probado | — |
-| Distribución a escala de regiones (4) | — | Flujo manual de GitHub Actions a la Release «regiones» | `.github/workflows/regiones.yml`, `docs/regiones.md` | — | Bloqueado por una dependencia documentada | Ejecutarlo (requiere autorización del propietario; Geofabrik no es accesible desde este entorno) |
-| Paso automático online/offline sin reiniciar, varias pérdidas seguidas (4) | Aviso de conexión | Sigue la ruta, recalcula con la región, marca «sin tráfico», se pone al día al volver | `state/nav.ts`, `api/routing.ts` | e2e «se va y vuelve la conexión tres veces…» | Implementado, pendiente de pruebas físicas | — |
-| Túneles: estima, ajuste a la vía, incertidumbre (5) | Sí | Voz prudente con margen alto, sin llegada con posición estimada | `nav/engine.ts`, `nav/voice.ts` | u (9 de navegación) | Implementado, pendiente de pruebas físicas | Calibrar umbrales en coche |
-| No confundir internet con GPS (5) | Sí | Diagnóstico separa conexión y señal | `ui/diagnostics.tsx` | e2e diagnóstico | Completado y probado | — |
-| Pantalla de diagnóstico (5) | No | Proveedor, precisión, antigüedad, satélites, permisos, conexión, método, simulada | `ui/diagnostics.tsx` | e2e | Implementado, pendiente de pruebas físicas | — |
-| Memoria en tablet 20,9→39,3 MB (6) | Sin explicar | Medida la memoria viva tras recolección: no sube; era basura sin recoger | `test/perf/memory.mjs`, `docs/rendimiento.md` | perf | Completado y probado | Medir en tablet real |
-| Perfiles y modo automático sin vaivenes (6) | Sí (2.0) | Sin cambios de comportamiento; caché de teselas limitada en Ahorro (sin mejora medible) | `map/view.ts` | u calidad, e2e perfiles | Implementado, pendiente de pruebas físicas | — |
-| WebView frente a nativo (6) | — | Estudiado: no se migra (D22) | `docs/DECISIONES.md` | — | Completado y probado | — |
-| Rediseño visual completo de todas las pantallas (7) | Rediseño 2.0 | Pantallas nuevas con el mismo sistema; revisión en 360×640, 1024×600 y 1280×800; arreglada la tarjeta de parada en móviles pequeños | `styles/app.css`, `ui/*` | e2e barras del sistema (4 tamaños), capturas | Parcialmente implementado | Identidad nueva completa y revisión en 7"/8" y teclado visible |
-| Filtros de búsqueda (8) | Orden por precio | Abierto, accesible, distancia, precio, desvío, hora de llegada, conector, potencia, servicios | `util/facts.ts`, `ui/filters.tsx` | u facts, e2e filtros | Completado y probado | — |
-| Fichas ricas solo con datos autorizados (8) | Básicas | Conectores, potencia, operador, pago, plazas, accesibilidad; ocupación de cargadores «no se sabe» | `util/facts.ts` | u | Completado y probado | — |
-| Farmacias de guardia (8) | No | Sin fuente oficial unificada y abierta (cada colegio publica la suya) | `docs/limitaciones.md` | — | Bloqueado por una dependencia documentada | Acuerdo con colegios o fuente oficial |
-| Explore: varios días, presupuesto, familia, gastronomía, cultura, naturaleza, monumentos en ruta, horarios, selección libre, reordenar, guía sin conexión, motivo (9) | Itinerario básico | Todo lo indicado con datos de Wikipedia y OSM | `api/explore.ts`, `ui/sights.tsx`, `state/explore.ts` | u (10), e2e (2) | Implementado, pendiente de pruebas físicas | — |
-| Smart Stops: categorías nuevas, precios, ahorro, «Ver detalles», voz (10) | Básico | Hecho; voz con el dictado de Android (un toque), no manos libres | `nav/smartstops.ts`, `state/smartstops.ts` | u, e2e (5) | Implementado, pendiente de pruebas físicas | Respuesta sin tocar la pantalla |
-| Smart Stops: consulta tras desactivar, candidatos al cambiar ruta, mismo orden, concurrencia (10) | Fallos | Corregido y probado | `state/smartstops.ts`, `state/nav.ts` | e2e pausa, e2e orden | Completado y probado | — |
-| Smart ETA: estadísticas, real frente a estimado, patrones, dinámico, paradas largas, historial, gráficos, exactitud con datos no vistos (11) | Aprendizaje básico | Hecho; sin anunciar mejoras | `nav/eta.ts`, `state/eta.ts`, `ui/etastats.tsx` | u (10), e2e | Implementado, pendiente de pruebas físicas | Viajes reales |
-| Servicios reales: disponibilidad, formato, licencias, degradación (12) | Documentados | Comprobados 13; 4 no alcanzables desde el entorno | `docs/servicios-reales.md` | u contrato Valhalla | Parcialmente implementado | Photon, Overpass, Ministerio y Nominatim desde un teléfono |
-| Rutas: reordenar, optimizar, GPX, peajes, alternativas, combustible (13) | Parcial | Reordenar, ordenar, GPX ida y vuelta, peaje en km, acceso restringido | `ui/plan.tsx`, `api/gpx.ts`, `util/order.ts` | u, e2e | Completado y probado | Importe de peajes (no hay datos abiertos) |
-| Recuperar viaje interrumpido (13) | Sí | Sin cambios | `state/nav.ts` | e2e | Completado y probado | — |
-| Navigation API robusta (13) | Sí | Peticiones seguidas: gana la última | `main.tsx` | e2e (2), nat enlaces | Completado y probado | — |
-| App Links e integración empresarial (13) | — | Documentado; sin `autoVerify` hasta tener dominio | `docs/api-navegacion.md` | — | Pendiente | Dominio propio |
-| Perfiles camión, autocaravana, eléctrico (13) | No | No se crean: faltan datos de enrutamiento adecuados | `docs/limitaciones.md` | — | Bloqueado por una dependencia documentada | — |
-| Free/Premium real sin cobros (14) | Registro | Integrado en todos los módulos, derechos con gracia, ajustes remotos, facturación sin transacciones, «Tu plan» sin precios | `state/features.ts`, `billing/billing.ts`, `ui/myplan.tsx`, `flags.json` | u (8), e2e | Completado y probado | Aprobar precios y facturación real (no autorizado) |
-| Auditoría de seguridad y costes (15) | 2.0 | Actualizada | `docs/seguridad.md`, `docs/costes.md` | — | Completado y probado | — |
-| Pruebas obligatorias (16) | 2.0 | Unitarias, e2e, Android simulado, actualización desde 1.0 y 2.0, rendimiento | `docs/pruebas.md` | todas | Implementado, pendiente de pruebas físicas | Protocolo en dispositivos |
-| APK RC1 oficial y de evaluación (17) | 2.0.0 | `versionCode` 20001, firma de la 1.0; evaluación aparte | `android/` | apkcheck, aapt2 | Completado y probado | — |
+| Requisito | Estado | Cómo | Pruebas | Límite |
+| --- | --- | --- | --- | --- |
+| Base dinámica por países | Validado | Paquetes que se leen por trozos; puntero que se consulta cada seis horas | u (27), e2e, datos | Países sin publicar: [`catalogo-mapas.md`](catalogo-mapas.md) |
+| Varias fuentes | Validado | OpenStreetMap, Overture, once registros oficiales, Wikidata, OurAirports | datos | Registros oficiales, solo de España |
+| Detectar aperturas, sucursales, cierres, traslados, cambios y repetidos | Validado | Comparación entre generaciones reales | u (3), datos | Un cierre sin huella en los datos tarda en verse |
+| No borrar por desaparecer | Implementado | Se conserva dos generaciones, marcado | u | — |
+| Fiabilidad interna | Validado | Pesos medidos con el censo de Madrid | u, datos | Medida en una sola ciudad |
+| No dar por abierto lo que no se sabe | Implementado | «Horario sin confirmar» | u «lo que no se sabe…» | — |
+| Actualización automática | Parcial | Escrita y probada a mano: tandas, diferencias, validación, vuelta atrás | u, datos | **Falta autorizar las tareas programadas en `main`** |
+| Actualizar al buscar y al abrir la ficha | Implementado | Primero lo publicado; por detrás, la versión del momento | u | — |
+| Ocho tipos de aviso y moderación | Implementado | En el teléfono al momento; en el de los demás, tras revisión | u, e2e, servidor (11) | El servidor no está desplegado |
+| Propietarios que reclaman su negocio | Estudiado | [`live-places.md`](live-places.md) § 9 | — | Necesita cuentas y servidor |
+| Lugares sin conexión, actualizables aparte | Implementado | Fichero propio, con su fecha | e2e, nat | — |
+| Cobertura medida | Validado | Contra 13 registros de cuatro países | [`informe-live-places.md`](informe-live-places.md) | No es una medida mundial |
+
+## Fase 3 · Explore
+
+| Requisito | Estado | Cómo | Pruebas | Límite |
+| --- | --- | --- | --- | --- |
+| Qué ver en cualquier sitio, sin tope de cuatro o cinco | Validado | Paquetes de lugares, Wikipedia, Wikidata, Commons, Wikivoyage | u, e2e, datos | — |
+| León contrastado con fuentes oficiales | Validado | Lista de la oficina de turismo | [`informe-turismo.md`](informe-turismo.md) | Faltan tres sitios, con su nombre en el informe |
+| Municipio, alrededores, provincia, otra ciudad, país, ruta y destino | Implementado | — | e2e | — |
+| Fichas con foto, galería, historia, horario, precio, duración, accesibilidad, aparcamiento y transporte | Validado | Solo lo que dice una fuente; las estimaciones se marcan | e2e, datos | Muchos sitios menores no tienen foto ni texto |
+| Valoraciones | Bloqueado | Ninguna fuente gratuita permite reutilizarlas | — | Google, de pago |
+| Eventos | Parcial | Agendas abiertas de Castilla y León, Euskadi, Cataluña, Madrid y Francia | u (2), sondas reales | En el resto no se enseña agenda |
+| Secciones, carruseles, mapa, pendientes, visitados, colecciones, guías descargables | Implementado | — | u, e2e | — |
+
+## Fase 4 · Hybrid Global
+
+| Requisito | Estado | Cómo | Pruebas | Límite |
+| --- | --- | --- | --- | --- |
+| Catálogo por continentes, remoto y con buscador | Validado | `mapas.json` | e2e (3), datos | — |
+| País, varios países, región, provincia, municipio, recuadro y corredor como una descarga | Implementado | — | e2e (3), nat (2) | — |
+| Cadena de generación mundial | Validado | [`mapas-mundiales.md`](mapas-mundiales.md) | datos | Se lanza a mano |
+| Cobertura real | Validado | [`catalogo-mapas.md`](catalogo-mapas.md) | datos | No están todos los países; lo pendiente se dice y no tiene botón |
+| Pausa, reanudación, segundo plano, wifi, integridad, espacio, solo lo que cambia | Implementado | Parte nativa | nat (2) | Ahorradores de batería de algunas marcas |
+| Rutas entre regiones y países con paradas y recálculo | Validado | Redes internacionales | u, datos | No cruza el mar entre zonas |
+
+## Fase 5 · Atajo Truck
+
+| Requisito | Estado | Cómo | Pruebas | Límite |
+| --- | --- | --- | --- | --- |
+| Perfiles guardados | Implementado | Ocho tipos con todas sus medidas y ADR | u (9), e2e | — |
+| Normativa con fecha, vigencia y ámbito | Validado (documento) | [`camiones-normativa.md`](camiones-normativa.md) | — | España y la UE; no es asesoría legal |
+| Ruta propia de camión | Validado | Valhalla `truck` y motor propio con restricciones | u, e2e (2), datos | Sin contrastar con transportistas |
+| Nunca la de coche si no hay válida | Implementado | Se dice y no se ofrece | e2e «si no hay ruta válida» | — |
+| Decir qué se ha comprobado | Implementado | Número de restricciones, fecha, países sin datos | u, e2e | — |
+| Paradas para camiones | Implementado | Nueve tipos | u | Pocos aparcamientos dicen si tienen vigilancia o ducha |
+| Jornadas, descansos y costes | Implementado | Reglamento 561/2006 | u | No es un tacógrafo; los peajes se escriben a mano |
+| Varias entregas | Implementado | Orden exacto hasta nueve | u | Sin ventanas horarias de entrega |
+| Sin conexión | Validado | Restricciones en el mapa descargado | u, datos | Con pocos datos se avisa |
+| Flotas y empresas | Estudiado | [`freemium.md`](freemium.md) | — | Necesita servidor y cuentas |
+
+## Fase 6 · GPS
+
+| Requisito | Estado | Cómo | Pruebas | Límite |
+| --- | --- | --- | --- | --- |
+| Recuperar la señal sin recalcular mal | Implementado | De 6 de 20 simulaciones fallidas a 0 de 20 | u (13), banco de GPS | Falta un coche |
+| Túneles, ajuste a la vía, incertidumbre | Implementado | La posición estimada se dibuja y se dice | u, nat | Umbrales por calibrar en carretera |
+| Internet y GPS, por separado | Implementado | Avisos distintos | e2e | — |
+| Pantalla apagada y segundo plano | Implementado | Servicio en primer plano | nat | Cada fabricante, distinto |
+
+## Fase 7 · Diseño y ajustes
+
+| Requisito | Estado | Cómo | Pruebas | Límite |
+| --- | --- | --- | --- | --- |
+| «Qué ver cerca» ancho en «¿Adónde vamos?», un solo módulo | Implementado | — | e2e | — |
+| Trece apartados de ajustes | Implementado | — | e2e «trece apartados» | — |
+| Mensajes sin proveedores; sin resultados y fallo, distintos | Implementado | — | e2e, revisión de textos | — |
+| Fuentes solo en diagnóstico y licencias | Implementado | — | revisión | — |
+
+## Fase 8 · Trip Planner
+
+| Requisito | Estado | Cómo | Pruebas | Límite |
+| --- | --- | --- | --- | --- |
+| Tiempos reales entre visitas | Implementado | Matriz de Valhalla o del motor sin conexión | u (13), datos | Si no hay ninguna, se dice que es aproximado |
+| Presupuesto que se acumula con todos los gastos | Implementado | Entradas, comidas, transporte, aparcamiento y noches | u | Lo que no tiene precio se avisa y no se suma |
+| Horarios, festivos, comidas, descansos | Implementado | — | u | Festivos nacionales, no locales |
+| Varios días, ciudades y países; cambiar, mover, compartir, sin conexión | Implementado | — | u, e2e | — |
+
+## Fase 9 · Rendimiento
+
+| Requisito | Estado | Cómo | Pruebas | Límite |
+| --- | --- | --- | --- | --- |
+| RC1, RC2 y RC3 comparadas | Validado | Mismo banco, alternando versiones | [`rendimiento.md`](rendimiento.md) | Sin GPU: sirve para comparar, no dice los FPS de un teléfono |
+| Tablets y móviles modestos | Implementado | Tope de píxeles y perfiles automáticos | u, e2e, banco | Falta medir en aparatos |
+| Sin WebGL 2 | Implementado | Segundo motor de mapa (WebGL 1) | e2e (2), y todos los recorridos con ese motor | Sin ningún WebGL no hay mapa, y se explica |
+| Horizontal, menús, teclado y barras del sistema | Implementado | — | e2e (6 tamaños) | — |
+
+## Fase 10 · Tráfico, Smart Stops y Smart ETA
+
+| Requisito | Estado | Cómo | Pruebas | Límite |
+| --- | --- | --- | --- | --- |
+| Tráfico nacional e internacional | Validado | DGT, SCT, País Vasco, Madrid, Francia, Alemania, Países Bajos, Finlandia y Londres | u (13), sondas reales | Atascos en directo, solo con clave propia de TomTom |
+| Smart Stops con presupuesto, comida, tiempo, desvío y vehículo | Implementado | — | u (14), e2e (6) | — |
+| Aceptar añade la parada y recalcula | Implementado | También sin tocar la pantalla, si se activa | e2e | — |
+| Smart ETA con historial, vía, vehículo y tráfico | Implementado | Todo en el teléfono | u (10), e2e | Sin viajes reales todavía |
+
+## Fase 11 · Integraciones
+
+Detalle en [`integraciones.md`](integraciones.md).
+
+| Requisito | Estado | Límite |
+| --- | --- | --- |
+| Navigation API, *intents* y enlaces | Implementado (u, e2e, nat) | Dominio propio para enlaces `https` verificados |
+| Voz con las manos en el volante | Implementado (u, e2e, nat) | Probar en un coche |
+| Furgoneta y autocaravana | Implementado | Validar en carretera |
+| Coche eléctrico | Parcial: conector y potencia | Sin plan de carga: solo el 14 % de los cargadores dice su potencia |
+| Android Auto | Estudiado y bloqueado | Módulo con Gradle y aprobación de Google |
+| iPhone y CarPlay | Estudiado y bloqueado | Mac, cuenta y permiso de Apple |
+| Empresas | Parcial: enlaces con paradas y vehículo | Cuentas, servidor y contratos |
+
+## Costes y modalidades
+
+| Requisito | Estado | Límite |
+| --- | --- | --- |
+| Costes con precios oficiales | Validado (documento) | [`costes.md`](costes.md); los precios cambian |
+| Funciona sin servicios de pago | Validado | — |
+| Free, Premium, Truck y Business preparadas | Implementado (u, e2e) | Todo incluido y sin cobros, como se pidió |

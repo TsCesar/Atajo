@@ -20,6 +20,9 @@ npm test            # pruebas unitarias
 node build.mjs      # genera web/dist
 ```
 
+El mismo código se compila dos veces: `app.js`, con MapLibre 6 (WebGL 2), y `app-gl1.js`, con MapLibre 5 (WebGL 1).
+`arranque.js` carga el primero y solo pasa al segundo si el equipo no admite WebGL 2.
+
 ## APK oficial
 
 ```bash

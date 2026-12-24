@@ -7,6 +7,7 @@
 | [preact](https://preactjs.com) | 11.3.0 | MIT | Interfaz |
 | [@preact/signals](https://github.com/preactjs/signals) | 2.12.0 | MIT | Estado reactivo |
 | [maplibre-gl](https://maplibre.org) | 6.22.0 | BSD-3-Clause | Mapa vectorial (necesita WebGL2) |
+| [maplibre-gl](https://maplibre.org), rama 5 | 5.24.2 | BSD-3-Clause | El mismo mapa en equipos sin WebGL 2: es la última que funciona con WebGL 1. Va en un fichero aparte (`app-gl1.js`) que solo se carga en ellos |
 | Iconos [Phosphor](https://phosphoricons.com) (`@phosphor-icons/core`) | 2.1.1 | MIT | Iconos de la interfaz (solo los usados, extraídos por `tools/icons.mjs`) |
 | Iconos [Maki](https://labs.mapbox.com/maki-icons/) (`@mapbox/maki`) | 8.2.0 | CC0-1.0 | Iconos de lugares en el mapa |
 | Tipografía [Overpass](https://overpassfont.org) (`@fontsource/overpass`) | 5.3.1 | OFL-1.1 | Texto de la interfaz y de las señales |
@@ -18,9 +19,9 @@
 
 Android no usa bibliotecas: solo el framework de la plataforma (sin AndroidX ni Google Play Services). Los avisos de licencia completos van en `web/public/licencias.txt`, que la app muestra en **Ajustes → De dónde salen los datos → Licencias**.
 
-`npm audit`: 0 vulnerabilidades (24 de diciembre de 2026, RC3), también en las de desarrollo. La RC3 no añade ninguna
-dependencia al APK. Hay versiones menores más nuevas de MapLibre, Playwright y TypeScript; se dejan para después de la entrega
-porque no corrigen nada que afecte a Atajo.
+`npm audit`: 0 vulnerabilidades (24 de diciembre de 2026, RC3), también en las de desarrollo. La RC3 añade una dependencia al
+APK, la rama 5 de MapLibre, para los equipos sin WebGL 2 (decisión D46). Hay versiones menores más nuevas de MapLibre,
+Playwright y TypeScript; se dejan para después de la entrega porque no corrigen nada que afecte a Atajo.
 
 ## Desarrollo y pruebas (no van en el APK)
 

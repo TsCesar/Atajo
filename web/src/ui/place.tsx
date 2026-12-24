@@ -8,7 +8,7 @@ import { aheadOf, back, checkNow, countriesWithPlaces, directions, editPlan, fac
 import { fixesOf } from '../state/corrections.ts';
 import { gazetteer, type Town } from '../search/gazetteer.ts';
 import { countryName, whereOf } from '../api/world.ts';
-import { isWeak, recent, stateOf } from '../util/live.ts';
+import { isWeak, monthText, recent, stateOf } from '../util/live.ts';
 import { facts, filterCount, noFilters } from '../util/facts.ts';
 import { fmtClock } from '../nav/phrases.ts';
 import { FilterButton } from './filters.tsx';
@@ -98,7 +98,7 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
         <Row
           lead={<Icon n={live.icon} s={22} />}
           title={live.title}
-          sub={live.sub}
+          sub={<>{live.sub}{p.live && recent(p.live) && <div>Sitio nuevo: aparece desde {monthText(p.live.since!)}</div>}</>}
           end={online.value && (p.osm || web) ? <button type="button" class="btn soft small" disabled={checking.value} onClick={async (e) => { e.stopPropagation(); checking.value = true; await checkNow(p).finally(() => (checking.value = false)); }}>{checking.value ? 'Comprobando' : 'Comprobar'}</button> : undefined}
         />
       )}

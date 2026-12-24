@@ -26,7 +26,7 @@ una versión nueva, lo siguiente que se lea ya sale de ella.
 | --- | --- | --- | --- |
 | OpenStreetMap (extractos de Geofabrik y OpenStreetMap Francia) | Nombres, categorías, horarios, accesibilidad, entradas; lo cerrado o en desuso | ODbL 1.0 | A diario |
 | Overture Maps, tema «places» (Meta, Microsoft, Foursquare, AllThePlaces y otros) | Negocios que no están en OpenStreetMap, marcas, teléfonos, webs, si operan o han cerrado | CDLA-Permissive-2.0; Foursquare, Apache-2.0 | Cada mes |
-| Registro de Turismo y monumentos de Castilla y León | Alojamientos, restaurantes y BIC | CC BY 4.0 | Semanal |
+| Registro de Turismo, monumentos y museos de Castilla y León | Alojamientos, restaurantes, BIC y 172 museos con su horario oficial | CC BY 4.0 | Semanal |
 | Equipamientos de Cataluña | Servicios públicos y turismo | CC BY 4.0 | Semanal |
 | Censo de locales de Madrid | Locales abiertos **y cerrados**, con actividad | CC BY 4.0 | A diario |
 | Censo comercial de Barcelona (2024) | Locales en activo | CC BY 4.0 | Por ediciones |
@@ -34,6 +34,10 @@ una versión nueva, lo siguiente que se lea ya sale de ella.
 | Registro de Turismo de Andalucía | Turismo, sin las viviendas turísticas | CC BY 4.0 | Periódica |
 | Wikidata | Importancia, foto, descripción, protección | CC0 | Continua |
 | OurAirports | Aeropuertos con código IATA y ciudad | Dominio público | A diario |
+
+Lo leído de cada fuente se guarda comprimido en la Release `fuentes` con su fecha. Una generación usa lo guardado si es
+reciente (cinco días para OpenStreetMap) o si la fuente no atiende: así no se vuelve a pedir lo mismo ni se insiste a un
+servidor que ha dicho que no.
 
 El resultado es una base de datos derivada bajo **ODbL**. Las atribuciones están en Acerca de Atajo y en la ficha de cada
 paquete. No se lee ninguna web que no lo permita ni se usa Google Places.
@@ -53,14 +57,30 @@ salieron de errores reales de esta versión:
 
 ## 4. Fiabilidad y estado
 
-Cada sitio lleva un número de 1 a 99: la probabilidad de que exista tal como se describe, juntando pruebas independientes. Pesa
-más lo editado hace poco, lo que dicen dos fuentes que no se copian y lo que está en un registro oficial; pesa menos el
-domicilio de una sociedad mercantil.
+Cada sitio lleva un número de 1 a 99: la probabilidad de que exista tal como se describe, juntando pruebas independientes. Lo
+que pesa cada fuente **no es una opinión**: se ha medido contra el censo de locales de Madrid (`tools/atlas/calibrar.ts`), que
+dice qué está abierto y qué ha cerrado. De los sitios que se encuentran por su nombre, el 96,9 % sigue abierto; la diferencia
+está en cuántos de los que da cada fuente aparecen en el censo:
+
+| Bares y restaurantes de Madrid | Aparecen en el censo |
+| --- | --- |
+| OpenStreetMap y Meta a la vez | 65 % |
+| OpenStreetMap, editado hace poco | 32 % |
+| Meta sola | 20 % |
+| Registro mercantil | 17,5 % |
+| Foursquare sola | 15,8 % |
+| Microsoft sola | 14,3 % |
+
+No aparecer no significa no existir: el censo usa muchas veces el nombre de la empresa y no el del rótulo. Comparando con lo que
+aparece de lo seguro se estima cuántos existen: de lo que se enseñaba antes, el 71,7 %; apartando lo que solo dice una fuente
+floja, el **81,9 %**. Lo apartado no se borra: la lista lo ofrece al final («Ver 12 sin confirmar») y se encuentra por su nombre.
+Donde apenas hay nada, como en un pueblo pequeño, se enseña todo.
 
 | Estado | Cuándo | Qué enseña la app |
 | --- | --- | --- |
 | Confirmado | Registro oficial, o dos fuentes con datos de menos de tres años | «Información contrastada» |
 | Una sola fuente | Una fuente, sin contradicciones | «Información sin contrastar» |
+| Sin confirmar | Una sola fuente de las que más fallan | «Sin confirmar», aparte de la lista |
 | Contradictorio | Una dice abierto y otra cerrado | «Puede haber cerrado» |
 | Cerrado | Cierre confirmado y sin nadie más reciente que lo desmienta | «Cerrado definitivamente», y detrás de lo abierto |
 | Cerrado temporalmente | Lo dice la fuente | «Cerrado temporalmente» |
@@ -71,8 +91,10 @@ El número se queda en el diagnóstico avanzado. La ficha solo dice lo que ayuda
 ## 5. Detectar cambios
 
 Cada generación se compara con la anterior, sitio a sitio, por los identificadores de las fuentes (`tools/atlas/estado.ts`).
-Detecta aperturas, cierres definitivos y temporales, reaperturas, cambios de nombre, traslados (también cuando el sitio
-nuevo aparece con otra ficha pero el mismo teléfono o web), direcciones, horarios, teléfonos y desapariciones.
+Detecta aperturas, sucursales nuevas de una marca, cierres definitivos y temporales, reaperturas, cambios de nombre, traslados
+(también cuando el sitio nuevo aparece con otra ficha pero el mismo teléfono o web), direcciones, horarios, teléfonos,
+servicios (terraza, para llevar, accesible…) y desapariciones. Si solo se ha corregido el punto en el mapa y la dirección es la
+misma, se apunta como corrección y no como traslado. Lo que aparece por primera vez se marca «Nuevo» durante tres meses.
 
 **Desaparecer no es cerrar.** Un sitio que falta en las fuentes se conserva dos generaciones, con menos fiabilidad y marcado
 como antiguo. Solo después se retira, o antes si en el mismo punto hay otro negocio del mismo tipo.
@@ -133,6 +155,7 @@ personales: **no se ha hecho nada de esto en la app**, y forma parte del estudio
    web son lo más débil.
 2. Un cierre reciente puede tardar una generación en verse, y en los negocios sin huella en la red, más.
 3. Fuera de España no hay registros oficiales entre las fuentes: dependen de OpenStreetMap y Overture.
-4. No hay valoraciones: ninguna fuente que permita reutilizarlas gratis las ofrece. Google las permite solo de pago y sin
+4. La medida de fiabilidad sale de una sola ciudad (Madrid): en otras puede ser distinta.
+5. No hay valoraciones: ninguna fuente que permita reutilizarlas gratis las ofrece. Google las permite solo de pago y sin
    guardarlas.
-5. La actualización automática está escrita y probada, pero hoy se lanza a mano.
+6. La actualización automática está escrita y probada, pero hoy se lanza a mano.
