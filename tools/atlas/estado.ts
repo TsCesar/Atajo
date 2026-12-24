@@ -30,7 +30,7 @@ export function writeState(file: string, l: Row[]): Promise<void> {
   });
 }
 
-export type ChangeKind = 'nuevo' | 'sucursal' | 'cerrado' | 'cerrado-temporal' | 'reabierto' | 'renombrado' | 'trasladado' | 'direccion' | 'horario' | 'telefono' | 'servicios' | 'desaparecido' | 'retirado';
+export type ChangeKind = 'nuevo' | 'sucursal' | 'cerrado' | 'cerrado-temporal' | 'reabierto' | 'renombrado' | 'trasladado' | 'punto' | 'direccion' | 'horario' | 'telefono' | 'servicios' | 'desaparecido' | 'retirado';
 export interface Change { k: ChangeKind; id: string; name: string; at: [number, number]; cat: string; town?: string; antes?: string; ahora?: string }
 const norm = (s?: string) => (s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 /** Etiquetas que dicen qué ofrece un sitio. Solo se comparan entre dos versiones de OpenStreetMap: las demás fuentes no las traen. */
@@ -66,7 +66,10 @@ export function diff(prev: Map<string, Row>, now: Work[], ymNow: number, o: { be
     else if ((o.state === 'cerrado' || o.state === 'temporal') && (p.state === 'confirmado' || p.state === 'unico')) add('reabierto', p, o.state);
     if (o.name && p.name && norm(o.name) !== norm(p.name) && sameName({ ...o } as Work, { ...p, tk: undefined }) < 0.6) add('renombrado', p, o.name, p.name);
     const d = meters(o.at, p.at);
-    if (d > 150 && !/^(place|natural|landuse|leisure):/.test(p.cat)) add('trasladado', p, `${o.addr ?? ''} (${o.at.join(', ')})`, `${p.addr ?? ''} a ${Math.round(d)} m`);
+    // Un registro que corrige unas coordenadas no es una mudanza: la misma dirección, o un salto a otra comarca
+    const fixed = d > 20000 || (!!o.addr && !!p.addr && norm(o.addr) === norm(p.addr));
+    if (d > 150 && fixed) add('punto', p, o.at.join(', '), `a ${Math.round(d)} m`);
+    else if (d > 150 && !/^(place|natural|landuse|leisure):/.test(p.cat)) add('trasladado', p, `${o.addr ?? ''} (${o.at.join(', ')})`, `${p.addr ?? ''} a ${Math.round(d)} m`);
     else if (o.addr && p.addr && norm(o.addr) !== norm(p.addr)) add('direccion', p, o.addr, p.addr);
     if (o.hours && p.hours && o.hours !== p.hours) add('horario', p, o.hours, p.hours);
     if (o.src & p.src & SRC.osm) {

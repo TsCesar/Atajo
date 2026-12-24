@@ -2,6 +2,74 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones según [SemVer](https://semver.org/lang/es/).
 
+## [2.0.0-RC3] — 24/12/2026 (candidata, rama `develop/v2.0-rc3`, sin publicar)
+
+Candidata: compilada y probada con pruebas automáticas, en un Android simulado y con datos reales. **Pendiente de pruebas en
+teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `versionCode` 20003, firmada con la clave de la
+1.0. APK de evaluación aparte (`app.atajo.eval`). No se cobra nada.
+
+### Datos publicados (Releases de datos, aparte de la app)
+
+- **Lugares**: ⟦L_PAISES⟧ países, ⟦L_MILL⟧ millones de sitios, ⟦L_GB⟧ GB, más un paquete con lo más conocido del mundo y 8.900 aeropuertos.
+- **Mapas y rutas sin conexión**: ⟦M_PAISES⟧ países y territorios en ⟦M_ZONAS⟧ zonas, ⟦M_GB⟧ GB, y ⟦R_N⟧ redes internacionales.
+
+### Añadido
+
+- **Atajo Live Places**: paquetes de lugares por país que juntan OpenStreetMap, Overture, registros oficiales y Wikidata, con
+  fiabilidad medida, estado (contrastado, sin confirmar, antiguo, puede haber cerrado, cerrado) y detección de aperturas,
+  sucursales nuevas, cierres, traslados, cambios de nombre, dirección, horario, teléfono y servicios. Se actualizan sin publicar
+  un APK, por trozos, con comprobación y vuelta atrás.
+- **Buscador mundial**: 39.600 poblaciones reconocidas sin red, direcciones oficiales de seis países, sitios conocidos de todo el
+  mundo y ámbitos nuevos (provincia y otro país).
+- **Sugerir un cambio** en cualquier sitio (ocho tipos), con moderación en el servidor opcional.
+- **Explore** como guía turística: ámbitos, secciones, fotos con autor y licencia, historia, horarios, precio, aparcamiento y
+  transporte, pendientes, visitados, colecciones y guías con fotos para llevar sin conexión, en cualquier país.
+- **Trip Planner**: varias ciudades y países, tiempos reales entre visitas, horarios y festivos, comidas, descansos, alojamiento y
+  presupuesto que se va gastando; cambiar, mover, compartir y llevar sin conexión.
+- **Mapas de otros países**: catálogo por continentes, varios países a la vez, regiones, municipios, recuadros y corredores;
+  rutas internacionales sin conexión con paradas en regiones distintas.
+- **Atajo Truck**: ocho tipos de vehículo, rutas con altura, anchura, longitud, peso, ejes, mercancías peligrosas y túneles,
+  comprobación propia de cada restricción, calendario oficial de España, prohibiciones de Francia, Alemania, Italia y Suiza,
+  jornadas y descansos, costes, reparto con varias entregas y paradas para camiones. También furgoneta y autocaravana.
+- **Tráfico** de Francia, Alemania, Países Bajos, Finlandia, Londres, País Vasco y Madrid.
+- **Voz**: botón del manos libres, contestar a una parada sin tocar la pantalla (opcional), «llévame a casa» y «silencio».
+- **Smart Stops**: presupuesto, tiempo disponible y preferencias de comida.
+- **Navigation API**: vehículo con sus medidas y paradas con nombre o dirección.
+- **Modalidades** Free, Premium, Truck y Business preparadas y todas incluidas, sin cobros.
+
+### Cambiado
+
+- El buscador enseña primero lo publicado y no espera a servidores de terceros.
+- **Ajustes** en trece apartados por función en lugar de una lista larga.
+- «Qué ver cerca» es un botón ancho en la pantalla de inicio; todos los accesos abren lo mismo.
+- Los mensajes ya no nombran proveedores. «No hay resultados» y «no se ha podido buscar» son mensajes distintos y se puede
+  reintentar.
+- Las listas por tipo apartan los sitios sin confirmar y los enseñan si se piden.
+- Overpass queda como respaldo, en dos servidores de la Unión Europea (se retira el de `maps.mail.ru`).
+
+### Corregido
+
+- **«El buscador de sitios no responde»**: dependía de un servidor público saturado.
+- **«Mezquita de Córdoba»** y otros nombres con población: lo que está fuera de ella nunca se presenta como exacto.
+- **Clases equivocadas en los datos abiertos**: 3.300 residencias de mayores salían entre los talleres; consultas de
+  fisioterapia, entre los hospitales; tiendas de extintores, entre los bomberos; empresas de autocares, entre las estaciones.
+- Monumentos que salían «gratis» por el precio de otro sitio, y negocios absorbidos por el vecino de nombre parecido.
+- Horarios con temporadas, festivos y puesta de sol que no se entendían.
+- **GPS**: tras una parada larga sin señal recalculaba sin que el coche se hubiera movido de la ruta (6 de 20 simulaciones; ahora,
+  ninguna).
+- El orden de las paradas es el mejor posible hasta nueve; antes era aproximado.
+- Rutas sin conexión entre provincias: ahora admiten paradas intermedias.
+
+### Seguridad
+
+- Las descargas solo se aceptan de los servidores donde publica Atajo.
+- Sin claves en el APK ni en el repositorio. Informe en [`docs/seguridad.md`](docs/seguridad.md).
+
+### Medidas
+
+Buscador, cobertura, rendimiento y pruebas, con sus errores, en los informes de [`docs/`](docs/). La cifra de la RC2 «sin falsos
+exactos» era errónea: eran 3 de 55.
+
 ## [2.0.0-RC2] — 23/12/2026 (candidata, rama `develop/v2.0-rc2`, sin publicar)
 
 Candidata: compilada y probada en navegador y Android simulado, con un banco de búsquedas reales en

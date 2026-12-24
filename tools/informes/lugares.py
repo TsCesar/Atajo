@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Informe de cobertura y actualización de Live Places, escrito desde lo publicado y lo medido.
+
+  lugares.py <carpeta de informes CC.json> <cobertura.json> <calibracion.json> [cobertura-antes.json] > docs/informe-live-places.md
+
+Los informes por país son los `informe-xx.json` de la Release «lugares»; la cobertura sale de tools/sondas/cobertura.sh y la
+calibración, de tools/atlas/calibrar.ts.
+"""
+import collections, glob, json, os, sys
+
+carpeta, cob, cal = sys.argv[1], json.load(open(sys.argv[2], encoding='utf-8')), json.load(open(sys.argv[3], encoding='utf-8'))['tabla']
+antes = {g['registro']: g for g in json.load(open(sys.argv[4], encoding='utf-8'))['registros']} if len(sys.argv) > 4 else {}
+R = {os.path.basename(f)[:-5]: json.load(open(f, encoding='utf-8')) for f in glob.glob(f'{carpeta}/*.json')}
+Z = R.pop('ZZ', None)
+N = {p['cc']: p['nombre'] for p in json.load(open('tools/mundo/paises.json', encoding='utf-8'))}
+es = lambda x, d=0: f'{x:,.{d}f}'.replace(',', '§').replace('.', ',').replace('§', '.')
+pct = lambda a, b, d=0: f'{es(100 * a / b, d)} %' if b else '—'
+fecha = lambda s: '/'.join(reversed(s[:10].split('-')))
+suma = lambda k: sum(r.get(k) or 0 for r in R.values())
+tot = suma('lugares')
+cat, est, chg = collections.Counter(), collections.Counter(), collections.Counter()
+for r in R.values():
+    cat.update(r['categorias']); est.update(r['estado']); chg.update((r.get('cambios') or {}).get('porTipo') or {})
+# Registros que Atajo ya usa como fuente: su porcentaje no es una medida independiente
+PROPIOS = ('Censo de locales de Madrid', 'Censo de locales de Barcelona', 'Euskadi', 'Andalucía')
+print(f'''# Cobertura y actualización de Live Places
+
+Informe generado el {fecha(cob['generado'])} con `tools/informes/lugares.py` a partir de lo publicado. Cómo funciona el sistema está
+en [`live-places.md`](live-places.md); la cobertura turística, en [`informe-turismo.md`](informe-turismo.md).
+
+**No están todos los establecimientos, y no se afirma.** Este informe dice cuántos hay, cuántos faltan donde se ha podido
+comprobar, cuántos sobran y qué parte está al día.
+
+## 1. Lo publicado
+
+| | |
+| --- | ---: |
+| Países | {len(R)}{' y un paquete con lo más conocido del mundo' if Z else ''} |
+| Sitios | {es(tot)} |
+| Contrastados (registro oficial o varias fuentes recientes) | {pct(est['confirmado'], tot)} |
+| De una sola fuente | {pct(est['unico'], tot)} |
+| Información antigua | {pct(est['antiguo'], tot, 1)} |
+| Constan cerrados, contradictorios o cerrados por un tiempo | {pct(est['cerrado'] + est['contradictorio'] + est['temporal'], tot, 2)} |
+| Con dirección · teléfono · web · horario | {pct(suma('conDireccion'), tot)} · {pct(suma('conTelefono'), tot)} · {pct(suma('conWeb'), tot)} · {pct(suma('conHorario'), tot)} |
+| Tamaño | {es(suma('bytes') / 1e9, 2)} GB |
+
+## 2. Cuánto falta: comparación con registros independientes
+
+Se toma una muestra al azar de cada registro y se busca cada local en lo publicado, a menos de 150 metros y con el mismo nombre.
+Un rótulo que no es el nombre comercial cuenta como que falta, así que **son cifras a la baja**.
+
+### Registros que Atajo no usa como fuente
+
+| Registro | País | Comprobados | Están | Antes de esta versión |
+| --- | --- | ---: | ---: | ---: |''')
+G = [g for g in cob['registros'] if 'en_la_guia' not in g]
+fila = lambda g: f"| {g['registro']} | {N.get(g['pais'], g['pais'])} | {es(g['comprobados'])} | **{es(g['porcentaje'], 1)} %** | {(es(antes[g['registro']]['porcentaje'], 1) + ' %') if g['registro'] in antes else '—'} |"
+for g in G:
+    if not g['registro'].startswith(PROPIOS): print(fila(g))
+print('''
+### Registros que ahora son fuente
+
+Antes de usarlos se midió cuánto había de ellos sin mirarlos (última columna): **esa es la medida honesta** de lo que se puede
+esperar en una ciudad sin registro abierto. La otra solo dice que la fusión los encuentra.
+
+| Registro | País | Comprobados | Están ahora | Sin usarlo |
+| --- | --- | ---: | ---: | ---: |''')
+for g in G:
+    if g['registro'].startswith(PROPIOS) and 'cerrados_que_se_ensenan' not in g: print(fila(g))
+c = next((g for g in G if 'cerrados_que_se_ensenan' in g), None)
+if c:
+    a = antes.get(c['registro'])
+    print(f'''
+### Cerrados que siguen saliendo
+
+De {es(c['comprobados'])} locales que el censo de Madrid da por cerrados, {es(c['cerrados_que_se_ensenan'])} ({pct(c['cerrados_que_se_ensenan'], c['comprobados'], 1)}) se enseñan como abiertos{f"; antes de usar el censo eran {es(a['cerrados_que_se_ensenan'])} ({pct(a['cerrados_que_se_ensenan'], a['comprobados'], 1)})" if a else ''}. En una ciudad sin censo abierto hay que
+contar con la segunda cifra: **uno de cada cinco cierres no se sabe**.''')
+T = cal.get('hostelería: fuentes', {}); base = 0.32
+print('''
+## 3. Cuánto sobra: lo que acierta cada fuente
+
+Lo contrario de lo anterior: se cogen los bares y restaurantes de Madrid publicados antes de usar el censo y se mira cuántos están
+en él. Todos tienen rótulo a la calle, así que lo que aparece dice cuánto existe de verdad. El listón es lo editado hace poco en
+OpenStreetMap, del que se encuentra el 32 %: el resto se llama de otra forma en el rótulo.
+
+| Quién lo dice | Sitios | En el censo con ese nombre | Existen, aproximadamente |
+| --- | ---: | ---: | ---: |''')
+nom = {'osm': 'OpenStreetMap', 'meta': 'Meta', 'microsoft': 'Microsoft', 'foursquare': 'Foursquare', 'brightquery': 'Registro mercantil', 'alltheplaces': 'Listas de cadenas', 'otras': 'Otras'}
+for k, v in sorted(T.items(), key=lambda x: -x[1]['sitios']):
+    if v['abiertos'] + v['cerrados'] < 25: continue
+    f = (v['abiertos'] + v['cerrados']) / v['sitios']
+    quien = ' + '.join(nom.get(x, x) for x in k.split('+'))
+    print(f"| {quien} | {es(v['sitios'])} | {es(100 * f)} % | {'casi todos' if '+' in k and f > base else es(min(100, 100 * f / base * v['abiertos'] / (v['abiertos'] + v['cerrados']))) + ' %' if '+' not in k else '—'} |")
+print('''
+**Qué se ha hecho con esto.** Los pesos de la fiabilidad salen de esta tabla, no de lo que cada fuente dice de sí misma. Lo que
+solo da una fuente de las que más fallan queda «sin confirmar»: no sale en las listas por tipo salvo que se pida, y se sigue
+encontrando por su nombre. En los bares y restaurantes de Madrid eso aparta 5.000 fichas, de las que existe una de cada tres; de
+las que quedan existe alrededor del 82 %, antes el 72 %. Es una estimación con un solo censo y un solo tipo de negocio: en otros
+países puede ser distinto.
+
+## 4. Por país
+
+| País | Sitios | Contrastados | Teléfono | Horario | Municipios con algún sitio | Paquete | Datos del |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |''')
+for c, r in sorted(R.items(), key=lambda x: -x[1]['lugares']):
+    n = r['lugares']
+    print(f"| {N.get(c, c)} | {es(n)} | {pct(r['estado'].get('confirmado', 0), n)} | {pct(r['conTelefono'], n)} | {pct(r['conHorario'], n, 1)} | {pct(r['municipiosConLugares'], r['municipios']) if r.get('municipios') else '—'} | {es(r['bytes'] / 1e6, 1)} MB | {fecha(r['datos'].get('osm') or r['version'])} |")
+TIPOS = [('food', 'Restaurantes'), ('cafe', 'Cafeterías'), ('bar', 'Bares'), ('fastfood', 'Comida rápida'), ('hotel', 'Alojamientos'), ('camping', 'Campings'), ('market', 'Supermercados y alimentación'), ('mall', 'Centros comerciales'), ('bakery', 'Panaderías'), ('pharmacy', 'Farmacias'), ('hospital', 'Hospitales'), ('clinic', 'Centros médicos'), ('fuel', 'Gasolineras'), ('charge', 'Cargadores'), ('parking', 'Aparcamientos'), ('repair', 'Talleres'), ('bank', 'Bancos'), ('atm', 'Cajeros'), ('school', 'Centros educativos'), ('sport', 'Deporte'), ('museum', 'Museos'), ('sights', 'Monumentos y lugares históricos'), ('viewpoint', 'Miradores'), ('park', 'Parques'), ('beach', 'Playas'), ('police', 'Policía'), ('fire', 'Bomberos'), ('post', 'Correos'), ('train', 'Estaciones de tren'), ('bus', 'Estaciones de autobús'), ('airport', 'Aeropuertos y aeródromos')]
+E = R.get('ES', {}).get('categorias', {})
+print('''
+## 5. Por tipo
+
+| Tipo | Todos los países | España |
+| --- | ---: | ---: |''')
+for k, n in TIPOS: print(f'| {n} | {es(cat[k])} | {es(E.get(k, 0))} |')
+viejas = [c for c, r in R.items() if (r.get('reglas') or 1) < 2]
+print(f'''| Con categoría reconocida o no, en total | {es(tot)} | {es(R['ES']['lugares']) if 'ES' in R else '—'} |
+
+En {len(viejas)} países estos recuentos se hicieron con las reglas de clasificación anteriores y están inflados en hospitales,
+talleres, estaciones y bomberos (ver [`busqueda.md`](busqueda.md)). La app ya aplica las reglas nuevas al leerlos, así que las
+listas salen bien; los recuentos se corrigen cuando se rehaga cada país.
+
+## 6. Qué cambia de una generación a otra
+
+Cambios detectados en la última generación de cada país frente a la anterior:
+
+| Cambio | Cuántos |
+| --- | ---: |''')
+KIND = [('nuevo', 'Sitios nuevos'), ('sucursal', 'Sucursales nuevas de una marca'), ('cerrado', 'Cierres definitivos'), ('cerrado-temporal', 'Cierres temporales'), ('reabierto', 'Reaperturas'), ('trasladado', 'Traslados'), ('punto', 'Coordenadas corregidas'), ('renombrado', 'Cambios de nombre'), ('direccion', 'Cambios de dirección'), ('horario', 'Horarios nuevos'), ('telefono', 'Teléfonos nuevos'), ('servicios', 'Servicios (accesible, para llevar, combustibles…)'), ('desaparecido', 'Faltan en las fuentes: se conservan como antiguos'), ('retirado', 'Retirados tras faltar dos generaciones o haber cerrado')]
+for k, n in KIND: print(f'| {n} | {es(chg[k]) if chg[k] else "0"} |')
+ej = []
+for c in ['ES'] + [x for x in R if x != 'ES']:
+    m = (R.get(c, {}).get('cambios') or {}).get('muestra') or {}
+    for k, n in (('cerrado', 'Cierre'), ('trasladado', 'Traslado'), ('renombrado', 'Nombre'), ('horario', 'Horario'), ('sucursal', 'Sucursal nueva')):
+        if sum(1 for e in ej if e[0] == n) < 3:
+            for x in m.get(k, [])[:3]:
+                if sum(1 for e in ej if e[0] == n) >= 3: break
+                ej.append((n, x['name'], x.get('town') or '', N.get(c, c), x.get('antes') or '', x.get('ahora') or ''))
+print('\nEjemplos reales:\n\n| Cambio | Sitio | Dónde | Antes | Ahora |\n| --- | --- | --- | --- | --- |')
+cl = lambda s: str(s).replace('|', '/').replace('\n', ' ')[:70]
+for n, a, t, p, x, y in sorted(ej, key=lambda e: e[0]): print(f"| {n} | {cl(a)} | {cl(', '.join(z for z in (t, p) if z))} | {cl(x) or '—'} | {cl(y) or '—'} |")
+print('''
+Entre dos generaciones del mismo día casi todo lo que cambia son correcciones de la fusión, no del mundo. Para ver cambios de
+verdad se comparó España con datos de enero y de diciembre de 2026: 315.536 sitios nuevos, 30.641 movidos, 27.583 con otro nombre,
+490 cierres, 343 reaperturas y 84.398 que ya no estaban en ninguna fuente y se conservaron como antiguos.
+
+## 7. Cada cuánto se actualiza
+
+| Dato | De dónde | Cada cuánto conviene |
+| --- | --- | --- |
+| Horarios, cierres temporales, teléfono | OpenStreetMap, registros y la web del negocio | Al abrir la ficha se mira en el momento; en los paquetes, cada semana |
+| Aperturas y cierres | Overture, OpenStreetMap y censos | Cada mes, con cada versión de Overture |
+| Precios de combustible | Ministerio | En directo |
+| Monumentos, museos, naturaleza | OpenStreetMap y Wikidata | Cada mes o dos |
+| Poblaciones y municipios | Overture | Cada seis meses |
+
+**Hoy se lanza a mano.** Está todo programado, pero GitHub solo ejecuta tareas periódicas desde la rama principal, y añadirlas ahí
+necesita la autorización del propietario. La app mira si hay versión nueva cada seis horas; no hace falta otro APK.
+
+## 8. Lo que falta y cómo crecer
+
+1. **Negocios pequeños sin presencia en internet.** Es el hueco grande. Lo que más ayuda son los censos municipales abiertos: con
+   el de Madrid y el de Barcelona la mejora es inmediata. Siguientes candidatos: otras ciudades españolas con censo abierto, el
+   registro francés de establecimientos (SIRENE) y las licencias de Nueva York y Chicago.
+2. **Cierres.** Sin censo se escapa uno de cada cinco. Aquí es donde más valen los avisos de la gente, y para eso hace falta
+   poner en marcha el servidor de moderación.
+3. **Horarios.** Solo los tiene el ''' + pct(suma('conHorario'), tot, 1) + ''' de los sitios. La ficha lo dice en vez de suponerlo.
+4. **Países sin paquete.** Usan los buscadores públicos y el paquete del mundo: menos negocios y sin garantías.
+5. **Valoraciones y fotos de negocios**: no hay fuente abierta ([`costes.md`](costes.md)).''')

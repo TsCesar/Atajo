@@ -221,6 +221,10 @@ test('cambios entre generaciones: sucursales nuevas de una marca y cambios en lo
     W('n7', 'Mercadona', [-5.5, 42.7], 'shop:supermarket', { brand: 'Mercadona', src: SRC.osm }), W('n8', 'Taller Paco', [-5.4, 42.5], 'shop:car_repair', { web: 'www.tallerpaco.es', src: SRC.osm }), W('n9', 'Taller Luis', [-5.3, 42.5], 'shop:car_repair', { src: SRC.osm })];
   const l = diff(prev, now, 202612).changes.map((c) => `${c.k}:${c.id}${c.k === 'servicios' ? `:${c.ahora}` : ''}`).sort();
   assert.deepEqual(l, ['nuevo:n9', 'servicios:n3:fuel:adblue=yes', 'sucursal:n7', 'sucursal:n8']);
+  // Corregir unas coordenadas no es mudarse; irse a otra calle, sí
+  const old = new Map<string, Row>([['a', { p: W('a', 'Romogusma', [-5.17, 40.35], 'amenity:restaurant', { addr: 'Carretera 1' }), ids: ['a'], miss: 0 }], ['b', { p: W('b', 'Óptica Luz', [-5.5, 42.6], 'shop:optician', { addr: 'Calle Ancha, 3' }), ids: ['b'], miss: 0 }], ['c', { p: W('c', 'Bar Río', [-5.6, 42.6], 'amenity:bar', { addr: 'Calle Ancha, 9' }), ids: ['c'], miss: 0 }]]);
+  const moved = diff(old, [W('a', 'Romogusma', [-4.76, 40.4], 'amenity:restaurant', { addr: 'Camino 2' }), W('b', 'Óptica Luz', [-5.51, 42.6], 'shop:optician', { addr: 'Avenida Roma, 7' }), W('c', 'Bar Río', [-5.603, 42.6], 'amenity:bar', { addr: 'Calle Ancha, 9' })], 202612).changes.map((c) => `${c.k}:${c.id}`).sort();
+  assert.deepEqual(moved, ['punto:a', 'punto:c', 'trasladado:b']);
 });
 
 // --- comprobar en el momento -----------------------------------------------------------------------------------
