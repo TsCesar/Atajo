@@ -318,3 +318,9 @@ teléfono: que sea válido en todas sus combinaciones lo asegura una prueba unit
 La app lleva los límites de países y provincias para saber dónde está sin preguntar a nadie. Desplegarlos todos al abrir costaba
 30 ms y 6 MB. Ahora solo se leen los recuadros, y el contorno de un país se despliega la primera vez que hace falta. El resultado
 es idéntico en 60.000 puntos al azar.
+
+## D58 · Primero la interfaz, después el mapa
+
+Crear el mapa ocupa la mitad del arranque y no deja pintar nada mientras tanto. Ahora se pinta la pantalla de inicio y el mapa se
+crea en cuanto se ha visto. La parte nativa no envía posiciones ni enlaces hasta que hay mapa, así que nada llega antes de tiempo.
+La cámara, el estilo y los datos son los mismos: solo cambia el orden.

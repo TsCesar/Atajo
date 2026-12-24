@@ -26,6 +26,7 @@ que cambie en la máquina durante la sesión afecta a todas por igual. Cada celd
 
 | Zona | Cambio | Efecto |
 | --- | --- | --- |
+| Arranque | Se pinta la interfaz y justo después se crea el mapa, que es lo más lento. Las rutas y los avisos van dentro del estilo del mapa, sin añadirlos capa a capa. Los contornos de los países se guardan plegados | Se puede tocar el buscador antes, sobre todo en móviles modestos |
 | Lugares | Las celdas y los nombres se leen por trozos, se guardan y se piden juntos los que van seguidos | Abrir «Farmacias» no depende de un servidor saturado. Peticiones por búsqueda, en [`busqueda.md`](busqueda.md) |
 | Listas largas | Se pintan por páginas y el mapa agrupa en puntos lo que está muy junto | Una ciudad con 12.000 restaurantes no se dibuja entera |
 | Fotos | Se piden solo al asomar a la pantalla y al tamaño de la tarjeta | La guía no baja lo que no se ve |

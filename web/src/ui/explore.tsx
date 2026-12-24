@@ -6,7 +6,7 @@ import { CATEGORIES } from '../api/overpass.ts';
 import { weather, type Weather } from '../api/extras.ts';
 import { view, type Follow } from '../map/view.ts';
 import { fmtDist } from '../nav/phrases.ts';
-import { directions, drive, me, openAnyCategory, openPlace, openSights, parkedPlace, push, screen, sheet } from '../state/app.ts';
+import { directions, drive, mapUp, me, openAnyCategory, openPlace, openSights, parkedPlace, push, screen, sheet } from '../state/app.ts';
 import { clock, fix, gnss, locStatus, precise, quality, requestLocation } from '../state/location.ts';
 import { save, saved, settings } from '../state/settings.ts';
 import { free, session } from '../state/nav.ts';
@@ -103,10 +103,10 @@ export function MapControls() {
     f.value = view.follow;
     view.onFollow = (x) => (f.value = x);
     const upd = () => (rot.value = Math.round(view.map.getBearing()));
-    if (!view.map) return; // el equipo no ha podido crear el mapa: se está cambiando de motor o se va a explicar
+    if (!mapUp.value) return; // la interfaz se enseña un instante antes de crear el mapa
     view.map.on('rotate', upd);
     return () => void view.map.off('rotate', upd);
-  }, []);
+  }, [mapUp.value]);
   const inNav = !!session.value || (!!free.value && screen.value.id === 'explore');
   const locate = () => {
     if (locStatus.value !== 'ok' || !fix.value) return requestLocation();

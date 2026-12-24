@@ -55,6 +55,7 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
 - «Farmacias León» es la lista de León, aunque falte «en». «Hospital», «museo» o «aeropuerto» sueltos son un tipo de sitio.
 - Entre dos direcciones del mismo sitio se enseña la que lleva número.
 - «Mapas sin conexión» pone primero tu continente y tu país.
+- Al abrir la app se ve antes la pantalla de inicio: el mapa se crea justo después de pintarla.
 
 ### Corregido
 

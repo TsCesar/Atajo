@@ -2,11 +2,10 @@ import { MyPlan } from './ui/myplan.tsx';
 import './styles/app.css';
 import { effect } from '@preact/signals';
 import { render } from 'preact';
-import { useLayoutEffect, useRef } from 'preact/hooks';
 import { host, on } from './native/bridge.ts';
 import { view } from './map/view.ts';
 import { CorrectScreen, FixesScreen, MissingScreen } from './ui/correct.tsx';
-import { dark, directions, editPlan, go, home, loadAround, me, openCategory, openPlace, plan, push, say, screen, sheet, startMap, toast } from './state/app.ts';
+import { dark, directions, editPlan, go, home, loadAround, mapUp, me, openCategory, openPlace, plan, push, say, screen, sheet, startMap, toast } from './state/app.ts';
 import { set } from './state/settings.ts';
 import { CATEGORIES } from './api/overpass.ts';
 import { parseCoords, reverse, search } from './api/search.ts';
@@ -21,6 +20,7 @@ import { ArrivedCard, FreeView, NavMenu, NavView, ReportSheet } from './ui/navvi
 import { FilterLayer } from './ui/filters.tsx';
 import { Credit, Explore, LocationCard, MapControls, TopChips } from './ui/explore.tsx';
 import { Icon, landscape, safe } from './ui/kit.tsx';
+import { afterPaint } from './util/paint.ts';
 import { About, CameraSheet, HazardSheet, LayersSheet, Licenses } from './ui/panels.tsx';
 import { Advanced, Settings, UsagePage } from './ui/settings.tsx';
 import { Offline } from './ui/regions.tsx';
@@ -56,22 +56,12 @@ function Toast() {
 }
 
 function App() {
-  const el = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    try {
-      startMap(el.current!);
-    } catch (e) {
-      // MapLibre no ha podido crear el contexto WebGL 2: el equipo no puede dibujar el mapa
-      console.warn(e);
-      gpuFail();
-    }
-  }, []);
   const s = screen.value, o = sheet.value;
   // Conduciendo sin destino se puede buscar y elegir ruta sin dejar de recibir avisos
   const driving = !!session.value || (!!free.value && s.id === 'explore');
   return (
     <div class={`app ${landscape() ? 'land' : ''} ${driving ? 'driving' : ''}`}>
-      <div id="map" ref={el} />
+      <div id="map" />
       {conn.value !== 'online' && !driving && <div class={`offline ${conn.value}`} role="status"><Icon n={conn.value === 'offline' ? 'wifi-slash' : 'wifi-low'} s={18} />{conn.value === 'offline' ? 'Sin conexión: uso lo descargado' : 'Conexión débil'}</div>}
       <TopChips />
       <MapControls />
@@ -323,24 +313,36 @@ const gl: 'ok' | 'old' = typeof WebGL2RenderingContext === 'undefined' ? 'old' :
 if (gl !== 'ok') {
   document.body.innerHTML = '<p class="fatal">Tu móvil tiene una versión antigua de Android System WebView. Actualízala en Play Store y vuelve a abrir Atajo.</p>';
 } else {
+  if (host) try {
+    const i = JSON.parse(host.info());
+    if (i.insets) insets(i.insets);
+    if (i.granted) locStatus.value = 'searching'; // la parte nativa empieza a enviar posiciones con ready()
+    if (i.fine === false) precise.value = false;
+    if (i.battery === false) batteryFree.value = false;
+    if (i.power) power.value = i.power;
+    if (settings.value.voiceName || settings.value.voiceRate !== 1) host.setVoice(settings.value.voiceName, settings.value.voiceRate);
+  } catch (e) {
+    console.error(e);
+  }
   render(<App />, document.getElementById('app')!);
-  loadReports();
-  if (host) {
+  // Primero se ve la interfaz y justo después se crea el mapa, que es lo más lento de todo el arranque. Lo que llega de
+  // fuera (posición, enlaces, avisos) empieza cuando ya hay mapa: es lo que hace ready()
+  afterPaint(() => {
     try {
-      const i = JSON.parse(host.info());
-      if (i.insets) insets(i.insets);
-      if (i.granted) locStatus.value = 'searching'; // la parte nativa empieza a enviar posiciones con ready()
-      if (i.fine === false) precise.value = false;
-      if (i.battery === false) batteryFree.value = false;
-      if (i.power) power.value = i.power;
-      if (settings.value.voiceName || settings.value.voiceRate !== 1) host.setVoice(settings.value.voiceName, settings.value.voiceRate);
+      startMap(document.getElementById('map')!);
+      mapUp.value = true;
     } catch (e) {
-      console.error(e);
+      // MapLibre no ha podido crear el contexto WebGL 2: el equipo no puede dibujar el mapa
+      console.warn(e);
+      gpuFail();
     }
-    useCompass(true);
-    host.ready();
-  } else if (__DEV__) requestLocation();
-  setInterval(() => !session.value && view.map && document.visibilityState === 'visible' && loadAround(), 60e3);
-  // Ajustes remotos de funciones: como mucho una vez al día, en segundo plano, para el próximo arranque
-  setTimeout(() => void refreshFlags((u) => getJson(u, { timeout: 8000 })), 15000);
+    loadReports();
+    if (host) {
+      useCompass(true);
+      host.ready();
+    } else if (__DEV__) requestLocation();
+    setInterval(() => !session.value && view.map && document.visibilityState === 'visible' && loadAround(), 60e3);
+    // Ajustes remotos de funciones: como mucho una vez al día, en segundo plano, para el próximo arranque
+    setTimeout(() => void refreshFlags((u) => getJson(u, { timeout: 8000 })), 15000);
+  });
 }

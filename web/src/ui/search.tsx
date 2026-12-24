@@ -67,7 +67,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
     busy.value = true;
     timer.current = window.setTimeout(async () => {
       const c = (ctl.current = new AbortController());
-      const near = me() ?? (view.map.getZoom() > 8 ? view.center : null);
+      const near = me() ?? (view.map?.getZoom() > 8 ? view.center : null);
       try {
         const r = await searchLive(text, near, deep, c.signal, (p) => {
           if (!c.signal.aborted) prog.value = p;

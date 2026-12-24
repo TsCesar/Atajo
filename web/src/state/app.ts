@@ -454,6 +454,8 @@ onReconnect.add(() => {
   loadAround();
 });
 
+/** Ya hay mapa. La interfaz se enseña antes de crearlo. */
+export const mapUp = signal(false);
 export function startMap(el: HTMLElement) {
   const last = JSON.parse(localStorage.getItem('camara') ?? 'null') as { center: LngLat; zoom: number } | null;
   const s = settings.value;
