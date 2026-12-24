@@ -397,6 +397,8 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
 
   // «Farmacias León», sin «en»: la lista de ese municipio
   if (whole && intent.kind === 'name' && isPluralKind(whole.head)) { const c = parseIntent(whole.head); if (c.kind === 'category' && !c.where) Object.assign(intent, { kind: 'category', category: c.category, where: { kind: 'place', name: whole.town.name } }); }
+  // La población, escrita como es: «farmacias en leon» son las de León, y «pharmacies in Cologne», las de Colonia
+  else if (towns && intent.where?.kind === 'place') { const t = towns.best(intent.where.name, near, home) ?? towns.best(intent.where.name, near); if (t) intent.where = { kind: 'place', name: t.name }; }
   if (tail && written) tail.r = reachOf(written.town.pop);
   // Dos poblaciones con ese nombre (la ciudad y un distrito, Córdoba de aquí y la argentina): se miran las dos
   const second = tail && whole && !whole.country ? towns!.other(whole.town, near, home) : null;
