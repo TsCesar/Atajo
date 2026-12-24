@@ -54,8 +54,17 @@ def main():
             json.dump({'cc': j['cc'], 'n': j['n'], 'k': j['k'], 'v': j['datos'], 't': j['t'], 'z': len(j['zonas']), 'b': j['b'], 'f': v, **({'red': True} if j.get('red') else {}), **({'camion': cam[0]} if cam else {})}, open(f"{d}/ficha/mapa-{j['cc'].lower()}.json", 'w', encoding='utf-8'), ensure_ascii=False)
             print('publicado', j['cc'], len(j['zonas']), 'zonas')
         return
-    r = gh('release', 'download', CAT, '-p', 'mapas.json', '-O', '-', check=False)
-    c = json.loads(r.stdout) if r.returncode == 0 and r.stdout else {'v': 2, 'paises': [], 'redes': []}
+    c = None
+    for t in range(6):  # al sustituirlo, GitHub lo borra y lo vuelve a subir: unos segundos no está
+        r = gh('release', 'download', CAT, '-p', 'mapas.json', '-O', '-', check=False)
+        if r.returncode == 0 and r.stdout.strip():
+            c = json.loads(r.stdout)
+            break
+        time.sleep(8)
+    if c is None:
+        if 'zonas-' in gh('release', 'view', CAT, '--json', 'assets').stdout:
+            raise SystemExit('No se puede leer el catálogo publicado: no se toca, para no borrar países')
+        c = {'v': 2, 'paises': [], 'redes': []}
     old = {p['cc']: p for p in c['paises']}
     for f in glob.glob(f'{d}/**/mapa-??.json', recursive=True):
         p = json.load(open(f, encoding='utf-8'))

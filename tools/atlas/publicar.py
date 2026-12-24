@@ -7,9 +7,12 @@
                                          cada país se conserva para poder volver atrás)
   publicar.py revertir <CC>              vuelve a la versión anterior de un país
 
-El puntero se cambia lo último: mientras tanto la app usa lo que había. Necesita gh con permiso de escritura.
+El puntero se cambia lo último: mientras tanto la app usa lo que había. Se rehace siempre con los informes de TODOS los
+países que hay en la Release, no solo con los de esta tanda: si dos tandas acaban a la vez, ninguna borra lo de la otra.
+Cada fichero lleva en el nombre una huella de su contenido: la app guarda trozos por nombre, y dos generaciones del mismo
+día no se pueden mezclar. Necesita gh con permiso de escritura.
 """
-import datetime, glob, json, os, subprocess, sys
+import datetime, glob, json, os, subprocess, sys, tempfile, time
 
 TAG = 'lugares'
 gh = lambda *a, **k: subprocess.run(['gh', *a], check=k.get('check', True), capture_output=True, text=True)
@@ -24,17 +27,48 @@ def ensure():
 
 
 def pointer():
-    r = gh('release', 'download', TAG, '-p', 'lugares.json', '-O', '-', check=False)
-    try:
-        return json.loads(r.stdout) if r.returncode == 0 else {'v': 1, 'paises': {}}
-    except ValueError:
-        return {'v': 1, 'paises': {}}
+    """El puntero publicado. Al sustituir un fichero, GitHub lo borra y lo vuelve a subir: unos segundos no está."""
+    for t in range(6):
+        r = gh('release', 'download', TAG, '-p', 'lugares.json', '-O', '-', check=False)
+        if r.returncode == 0 and r.stdout.strip():
+            try:
+                return json.loads(r.stdout)
+            except ValueError:
+                pass
+        time.sleep(8)
+    return {'v': 1, 'paises': {}}
+
+
+def assets():
+    return {a['name']: a for a in json.loads(gh('release', 'view', TAG, '--json', 'assets').stdout)['assets']}
+
+
+ficha = lambda i: {'cc': i['cc'], 'f': i['fichero'], 'v': i['version'], 'size': i['bytes'], 'sha256': i['sha256'], 'n': i['lugares'], 'datos': i['datos']}
+
+
+def published():
+    """Una ficha por país, de los informes publicados, siempre que su paquete esté y pese lo que dice."""
+    d, have, out = tempfile.mkdtemp(), assets(), {}
+    gh('release', 'download', TAG, '-p', 'informe-*.json', '-D', d, check=False)
+    for f in glob.glob(f'{d}/informe-*.json'):
+        n = ficha(json.load(open(f, encoding='utf-8')))
+        if have.get(n['f'], {}).get('size') == n['size']:
+            out[n['cc']] = n
+        else:
+            print('  falta el paquete de', n['cc'], n['f'], file=sys.stderr)
+    return out
 
 
 def save(p):
     p['actualizado'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
     json.dump(p, open('lugares.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    gh('release', 'upload', TAG, 'lugares.json', '--clobber')
+    for t in range(5):
+        gh('release', 'upload', TAG, 'lugares.json', '--clobber', check=False)
+        time.sleep(4)
+        if set(pointer().get('paises', {})) >= set(p['paises']):
+            return
+    raise SystemExit('El puntero no se ha podido publicar entero')
+
 
 
 def main():
@@ -43,30 +77,47 @@ def main():
     if cmd == 'subir':
         for rep in glob.glob(f'{a}/informe-*.json'):
             i = json.load(open(rep, encoding='utf-8'))
-            cc = i['cc'].lower()
-            files = [f"{a}/{i['fichero']}", f'{a}/estado-{cc}.ndjson.gz', rep]
-            gh('release', 'upload', TAG, *[f for f in files if os.path.exists(f)], '--clobber')
-            json.dump({'cc': i['cc'], 'f': i['fichero'], 'v': i['version'], 'size': i['bytes'], 'sha256': i['sha256'], 'n': i['lugares'], 'datos': i['datos']},
-                      open(f'{a}/ficha-{cc}.json', 'w', encoding='utf-8'), ensure_ascii=False)
-            print('subido', i['fichero'], i['bytes'])
+            cc, name = i['cc'].lower(), i['fichero']
+            if i['sha256'][:6] not in name:
+                name = f"{name[:-4]}-{i['sha256'][:6]}.atl"
+                os.rename(f"{a}/{i['fichero']}", f'{a}/{name}')
+                i['fichero'] = name
+                json.dump(i, open(rep, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            # El informe, el último: es el que da el país por publicado
+            for f in [f'{a}/{name}', f'{a}/estado-{cc}.ndjson.gz', f'{a}/cambios-{cc}.ndjson', rep]:
+                if os.path.exists(f):
+                    for t in range(5):
+                        if not gh('release', 'upload', TAG, f, '--clobber', check=False).returncode:
+                            break
+                        time.sleep(15 * (t + 1))
+                    else:
+                        raise SystemExit(f'No se ha podido subir {f}')
+            json.dump(ficha(i), open(f'{a}/ficha-{cc}.json', 'w', encoding='utf-8'), ensure_ascii=False)
+            print('subido', name, i['bytes'])
     elif cmd == 'puntero':
-        p = pointer()
-        old = []
+        p, now = pointer(), published()
         for f in sorted(glob.glob(f'{a}/**/ficha-*.json', recursive=True)):
             n = json.load(open(f, encoding='utf-8'))
-            cc = n.pop('cc')
+            now.setdefault(n['cc'], n)
+        for cc, n in sorted(now.items()):
+            n = {k: v for k, v in n.items() if k != 'cc'}
             cur = p['paises'].get(cc)
+            if cur and cur.get('revertido_de') == n['v']:
+                continue  # se volvió atrás a propósito: hasta que haya una versión nueva
             if cur and cur['f'] != n['f']:
-                if cur.get('antes'):
-                    old.append(cur['antes']['f'])
                 n['antes'] = {k: cur[k] for k in ('f', 'v', 'size', 'sha256', 'n') if k in cur}
             elif cur and cur.get('antes'):
                 n['antes'] = cur['antes']
             p['paises'][cc] = n
         save(p)
-        for f in old:  # solo se guardan la versión actual y la anterior
-            gh('release', 'delete-asset', TAG, f, '--yes', check=False)
-        print(len(p['paises']), 'países en el puntero')
+        # Solo se guardan la versión actual y la anterior de cada país
+        keep = {x[k]['f'] if k == 'antes' else x['f'] for x in p['paises'].values() for k in ('f', 'antes') if k in x}
+        # (los recién subidos pueden ser de otra tanda que aún no ha llegado a su puntero)
+        viejo = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=8)).strftime('%Y-%m-%dT%H:%M:%SZ')
+        for f, x in assets().items():
+            if f.endswith('.atl') and f not in keep and x.get('createdAt', '9') < viejo:
+                gh('release', 'delete-asset', TAG, f, '--yes', check=False)
+        print(len(p['paises']), 'países en el puntero;', sum(x['n'] for x in p['paises'].values()), 'lugares')
     elif cmd == 'revertir':
         p = pointer(); c = p['paises'].get(a.upper())
         if not c or not c.get('antes'):
