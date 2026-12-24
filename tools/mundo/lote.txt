@@ -1,17 +1,25 @@
-# Países que construye mundo.yml al cambiar este fichero. «paralelo=N» limita cuántos a la vez. Lote 15.
-paralelo=12
-MX
-AR
-CL
+# Países que construye mundo.yml al cambiar este fichero. «paralelo=N» limita cuántos a la vez. Lote 16.
+paralelo=7
 CO
 BO
 PY
-VE
-TR
-ZA
-EG
-NZ
-JP
-KR
-AU
-TH
+BR
+IN
+ID
+CA --sin-lugares
+US --sin-lugares
+PH
+VN
+MY
+AE
+QA
+SA
+JO
+IL
+GE
+KE
+TZ
+SN
+CV
+UA
+DZ
