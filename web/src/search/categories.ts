@@ -10,7 +10,7 @@ import { AIRPORT, BUS, FIRE, HOSPITAL, POLICE, POST, TRAIN } from './critical.ts
  * Versión de estas reglas. Se sube al cambiar qué cuenta como hospital, taller, estación…: al comparar dos generaciones de un
  * país hechas con reglas distintas, una caída en esas categorías es lo que se busca y no un fallo de los datos.
  */
-export const RULES_V = 4;
+export const RULES_V = 5;
 
 type Rule = [RegExp, string, string, string?];
 
@@ -130,11 +130,36 @@ const BY_NAME: [RegExp, string][] = [
   [/\bparking\b|\baparcamiento\b/i, 'parking'],
   [/\bfarmacia\b/i, 'pharmacy'],
 ];
+/**
+ * Un colegio profesional no es un colegio, ni una farmacia, ni una clínica, aunque el registro lo clasifique por el oficio de sus
+ * miembros: «Colegio Oficial de Aparejadores» salía el primero al buscar farmacias en Ceuta, y 233 más, como centros de enseñanza.
+ */
+const GUILD = new RegExp([
+  '\\b(colegio|colexio|col.?l?egi) (oficial|profesional|professional|notarial|territorial) (de|d[\'’]|en|api)',
+  '\\b(colegio|colexio|col.?l?egi) ((nacional|provincial|departamental|regional|p[uú]blico|estatal|general) )?(de |d[\'’]|dos )(los |las |les |l[\'’]|la )?(abogad|advoca|avogad|m[eé]dicos|metges|farmac[eé]utic|arquitect|aparej|aparell|ingenier|enginyer|enxe[ñn]|enfermer[oa]s|infermer|odont[oó]log|dentistas|veterinari|notari|economistas|contador|psic[oó]log|procurador|gestores|administradores|agentes)',
+  '\\bconsejo general de(l notariado| colegios| procurador| la abogac| enfermer)',
+  '\\bordre (national |r[eé]gional |d[eé]partemental )?des (m[eé]decins|avocats|pharmaciens|architectes|infirmiers|chirurgiens|v[eé]t[eé]rinaires|masseurs|p[eé]dicures|sages|g[eé]om|experts)',
+  '\\bordem dos (m[eé]dicos|advogados|farmac|enfermeiros|engenheiros|arquite[ct]|psic[oó]log|contabilistas|not[aá]rios|dentistas|m[eé]dicos dentistas)',
+  '\\bordine (provinciale |regionale |interprovinciale |territoriale |nazionale )?(dei|degli|delle)( dottori)? (medici|avvocati|farmacisti|ingegneri|architetti|infermieri|psicologi|commercialisti|veterinari|notai|geologi|giornalisti|consulenti)',
+  '(apotheker|[äa]rzte|rechtsanwalts|architekten|ingenieur|steuerberater|notar|psychotherapeuten)kammer',
+].join('|'), 'i');
+/** Donde se cuelan, por el oficio de sus miembros. */
+const BY_TRADE = /^(Centro educativo|Farmacia|Centro médico|Hospital|Dentista|Veterinario|Veterinario y mascotas|Museo|Tienda|Oficina pública)$/;
+/** Farmacia, dicho por el nombre en su idioma («medical store» y «medicals», en la India). Manda sobre lo de abajo. */
+const CHEMIST = /farm[aàáâ]|pharm|apothe|apoth[eé]|apte[kc]|aptiek|apoteek|apotek|apteek|ljekarn|lekar|l[eé]k[aá]r|botika|botica|eczane|vaistin|gy[oó]gyszer|patika|parafarm|chemist|medical (store|hall|shop)|medicals\b|medicos\b|medicine|\bdrug|φαρμακ|аптек|صيدل|מרקחת|ยา|薬|약국|药|藥|აფთიაქ|դեղատ/i;
+const NOT_CHEMIST = new RegExp([
+  // Droguería, perfumería y cosmética
+  'body shop|l.?occitane|\\bdm\\b|dm.drogerie|rossmann|\\bm[uü]ller( deutschland| drogerie.*| ltd.*)?$|\\bdouglas$|sephora|rituals|kiehl|\\bkiko\\b|yves rocher|\\blush\\b|\\bsally\\b|drogeri|droguer|drogheri|drogaria e perf|perfum|parf[uü]m|cosm[eéè]ti|kosmeti',
+  // Belleza y tiendas
+  'est[eé]tic|\\bbeauty|belleza|\\bnails?\\b|nagelst|tattoo|peluquer|friseur|coiffeur|salon|barber|l[aá]ser|depila|herbolari|erboristeria|reformhaus|naturist|p\\. naturales|nutri|diet[eé]tic|suplement|wholesale|minimarket|supermercad|gimnas|pilates|yoga|cannabis|\\bcsc\\b',
+  // Consultas, ópticas y ortopedias
+  'cl[ií]nic|centro (de|m[eé]dico|mujer)|cabinet m[eé]dical|mat[eé]riels? m[eé]dical|medical (supplies|equipment|devices?|systems?|cent(er|re)|gmbh|group|industrie|technolog)|\\bderma|fisio|physio|rehabilit|ortop|orthop|[oó]ptica|optic|audiolog|podolog|psicolog|logoped|veterinari|tierarzt|dent(al|ist)|zahnarzt',
+].join('|'), 'i');
 /** Las clases en las que hace falta que lo diga también el nombre (critical.ts). */
-const MUST: Record<string, { yes: RegExp; no?: RegExp; else: Rule }> = {
+const MUST: Record<string, { yes: RegExp; no?: { test(n: string): boolean }; /** ni tienda ni nada parecido: un almacén, una asociación */ firm?: RegExp; else: Rule }> = {
   hospital: { ...HOSPITAL, else: [/./, 'Centro médico', 'doctor', 'clinic'] },
-  // «Pharmacy» y «drugstore» son también las droguerías alemanas y las tiendas de cosmética: allí no venden medicinas
-  pharmacy: { yes: /./, no: /^(?!.*(farm[aàáâ]|pharm|apothe|apoth[eé]|apte[kc]|aptiek|apoteek|apotek|apteek|ljekarn|lekar|l[eé]k[aá]r|botika|eczane|vaistin|gy[oó]gyszer|patika|parafarm|chemist)).*(body shop|l.?occitane|\bdm\b|dm.drogerie|rossmann|\bm[uü]ller( deutschland| drogerie.*| ltd.*)?$|\bdouglas$|sephora|rituals|\bkiko\b|yves rocher|\blush\b|\bsally\b|drogeri|droguer|drogheri|drogaria e perf|perfum|parf[uü]m|cosm[eéè]ti|kosmeti|est[eé]tic|\bbeauty|belleza|\bnails?\b|nagelst|tattoo|herbolari|erboristeria|reformhaus|veterinari|tierarzt|dent(al|ist)|zahnarzt|peluquer|friseur|coiffeur|salon)/i, else: [/./, 'Salud y belleza', 'shop'] },
+  // «Pharmacy» y «drugstore» son también las droguerías alemanas, la cosmética, las ópticas y las clínicas: allí no venden medicinas
+  pharmacy: { yes: /./, no: { test: (n: string) => NOT_CHEMIST.test(n) && !CHEMIST.test(n) }, firm: /asociaci[oó]n|sindicat|federaci[oó]n|hermandad|cofares|mayorista|distribuidora|distribuci|ambulanc|transportes?\b|pinturas|inmobiliari|construccion|developments/i, else: [/./, 'Salud y belleza', 'shop'] },
   fire: { ...FIRE, else: FIRM_RULE() },
   police: { ...POLICE, else: FIRM_RULE() },
   train: { ...TRAIN, else: [/./, 'Transporte', 'rail'] },
@@ -148,7 +173,9 @@ function FIRM_RULE(): Rule { return [/./, 'Empresa y servicios', 'commercial']; 
 const placed = (cat: string, name: string): Rule | undefined => {
   // La «İ» turca no es la «i» para las expresiones regulares: «İtfaiye» se quedaba sin ser un parque de bomberos
   const r = find(cat), m = r?.[3] ? MUST[r[3]] : undefined, n = m && name.replace(/İ/g, 'I');
-  return m && n && (!m.yes.test(n) || m.no?.test(n)) ? m.else : r;
+  if (r && BY_TRADE.test(r[1]) && GUILD.test(name)) return FIRM_RULE();
+  if (m && n && (!m.yes.test(n) || m.no?.test(n))) return m.else;
+  return n && m.firm?.test(n) ? FIRM_RULE() : r;
 };
 
 export const appCategoryOfPlace = (cat: string, name: string) => {
@@ -179,5 +206,9 @@ const find = (cat: string): Rule | undefined => {
 };
 
 export const kindForOverture = (cat: string) => find(cat)?.[1] ?? 'Lugar';
-export const iconForOverture = (cat: string, name = '') => placed(cat, name)?.[2] ?? 'marker';
+/** Como kindForPlace: si es el nombre el que dice qué es («Indoor Kart León», en «deporte y ocio»), su icono. */
+export const iconForOverture = (cat: string, name = '') => {
+  const r = placed(cat, name), byName = r?.[3] && r[3] !== 'sport' ? undefined : BY_NAME.find(([re]) => re.test(name))?.[1];
+  return (byName && RULES.find((x) => x[3] === byName)?.[2]) || r?.[2] || 'marker';
+};
 export const appCategoryOf = (cat: string) => find(cat)?.[3];

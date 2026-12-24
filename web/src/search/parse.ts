@@ -2,6 +2,7 @@ import type { Place } from '../types.ts';
 import type { LngLat } from '../util/geo.ts';
 import { kindOf } from '../api/kinds.ts';
 import { own } from '../util/own.ts';
+import { iconForOverture, kindForPlace } from './categories.ts';
 
 /**
  * Lectores de las respuestas de cada servicio de búsqueda. Sin red ni dependencias del teléfono: los usan
@@ -11,7 +12,7 @@ import { own } from '../util/own.ts';
 const SMALL = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'e', 'en', 'con', 'a']);
 export const title = (s: string) =>
   s.toLowerCase().replace(/\s+/g, ' ').trim().split(' ')
-    .map((w, i) => (/\d/.test(w) && /^[a-z]{1,3}-?\d/.test(w) ? w.toUpperCase() : i && SMALL.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+    .map((w, i) => (/\d/.test(w) && /^[a-z]{1,3}-?\d/.test(w) ? w.toUpperCase() : i && SMALL.has(w) ? w : w.replace(/^([("«]*)(\p{L})/u, (_, a, b) => a + b.toUpperCase())))
     .join(' ');
 const uniq = (a: (string | undefined)[]) => a.filter((x, i): x is string => !!x && a.indexOf(x) === i);
 
@@ -48,13 +49,15 @@ export function fromCartoCiudad(j: any): Place[] {
     const [via] = String(c.address ?? '').split(', ');
     const street = title(portal && c.portalNumber ? via.replace(new RegExp(`\\s${c.portalNumber}(\\s.*)?$`), '') : via);
     const t = String(c.type ?? '');
-    const kind = portal ? 'Dirección' : own(CC_KIND, t) ?? (t === 'callejero' || t === 'carretera' ? 'Calle' : 'Lugar');
     const name = t === 'codpost' ? `Código postal ${c.postalCode ?? c.address}` : portal && c.portalNumber ? `${street}, ${c.portalNumber}${c.extension ? ` ${c.extension}` : ''}` : street;
+    const base = portal ? 'Dirección' : own(CC_KIND, t) ?? (t === 'callejero' || t === 'carretera' ? 'Calle' : 'Lugar');
+    // El callejero oficial no dice qué es cada lugar con nombre, pero el nombre sí: «Karting Gp León»
+    const kind = base === 'Lugar' ? kindForPlace('', name) : base;
     return [{
       id: `cc:${c.id}`,
       name,
       kind,
-      icon: kind === 'Calle' ? 'road' : kind === 'Pueblo' || kind === 'Municipio' ? 'village' : kind === 'Cargador eléctrico' ? 'charging-station' : 'marker',
+      icon: kind === 'Calle' ? 'road' : kind === 'Pueblo' || kind === 'Municipio' ? 'village' : kind === 'Cargador eléctrico' ? 'charging-station' : base === 'Lugar' ? iconForOverture('', name) : 'marker',
       src: ['cartociudad'],
       address: uniq([c.postalCode, c.poblacion ?? c.muni, c.province !== c.muni ? c.province : undefined]).join(', '),
       at: [c.lng, c.lat] as LngLat,

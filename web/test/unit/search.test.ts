@@ -284,6 +284,7 @@ test('banco real (5.ª pasada): «Karting GP de León» también en CartoCiudad 
   const d = (a: [number, number], b: [number, number]) => Math.hypot((a[0] - b[0]) * 82, (a[1] - b[1]) * 111);
   assert.ok(d(r.hits[0].at, VALDESOGO) < 1, `primero ${r.hits[0].name} en ${r.hits[0].at}`);
   assert.equal(r.hits[0].src?.[0], 'cartociudad');
+  assert.deepEqual([r.hits[0].name, r.hits[0].kind, r.hits[0].icon], ['Karting Gp León (Villaturiel)', 'Karting', 'flag-checkered']);
 });
 
 test('banco de 500 (2.ª pasada): el nombre repetido en la dirección y la forma jurídica no impiden que sea exacto', () => {

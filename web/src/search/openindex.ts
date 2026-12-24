@@ -142,7 +142,7 @@ export function toPlace(o: OpenPlace): Place {
     id: `ov:${o.cell}:${o.i}`,
     name: o.name,
     kind: kindForPlace(o.cat, o.name),
-    icon: iconForOverture(o.cat),
+    icon: iconForOverture(o.cat, o.name),
     address: [o.addr, o.town].filter((x, i, a) => x && a.indexOf(x) === i).join(', '),
     at: o.at,
     tags,

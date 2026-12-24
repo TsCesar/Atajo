@@ -139,6 +139,9 @@ const TRADE = /^(restaurant|fast-food|cafe|bar|ice-cream|beer|bakery|shop|grocer
 const SIGHT = /^(Plaza|Atracción|Monumento|Edificio histórico|Patrimonio protegido|Lugar histórico|Castillo|Palacio|Catedral|Basílica|Iglesia|Lugar de culto|Estadio|Parque|Jardín|Mirador|Calle|Museo|Puente|Torre)$/;
 const groupOf = (p: Place) => (TRADE.test(p.icon ?? '') ? 1 : /^(rail|bus)/.test(p.icon ?? '') ? 2 : SIGHT.test(p.kind ?? '') ? 3 : 0);
 
+/** Fuentes que ponen el nombre pero no dicen qué es ni afinan el punto. */
+const vague = (p: Place) => p.kind === 'Lugar' || p.id.startsWith('cc:');
+
 /**
  * ¿Son la misma ficha dos resultados cercanos? Una ciudad no es la catedral que lleva su nombre, ni el bar que se llama
  * como ella; y que un nombre contenga a otro solo vale si el corto dice bastante («Casa Botines») o son del mismo tipo.
@@ -153,7 +156,7 @@ function sameThing(a: Place, b: Place, d: number): boolean {
   // Un aeropuerto ocupa kilómetros y cada fuente pone su punto donde quiere
   if (a.kind === 'Aeropuerto' && b.kind === 'Aeropuerto') return d < 4000;
   if (x === y && PLACE_KINDS.has(a.kind ?? '')) return d < 8000;
-  if (x === y) return d < 150 || (d < 600 && sameAddress(a.address, b.address)) || (d < 400 && (a.kind === 'Lugar' || b.kind === 'Lugar') && tokens(a.name).key.length > 1);
+  if (x === y) return d < 150 || (d < 600 && sameAddress(a.address, b.address)) || (d < 400 && (vague(a) || vague(b)) && tokens(a.name).key.length > 1);
   const [s, l] = x.length < y.length ? [x, y] : [y, x];
   return d < 600 && s.length >= 4 && l.includes(s) && (a.kind === b.kind || tokens(s).key.length > 1) && (d < 150 || sameAddress(a.address, b.address));
 }

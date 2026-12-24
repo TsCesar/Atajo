@@ -14,7 +14,7 @@ import { CATEGORIES } from '../../src/api/overpass.ts';
 import { countriesAround, countriesNear, countryAt, countryNamed, whereOf } from '../../src/api/world.ts';
 import { regionName, regionWord } from '../../src/atlas/names.ts';
 import { readSchema, schemaHours, compare } from '../../src/atlas/verify.ts';
-import { appCategoryOfPlace, kindForPlace } from '../../src/search/categories.ts';
+import { appCategoryOfPlace, iconForOverture, kindForPlace } from '../../src/search/categories.ts';
 import { Gazetteer } from '../../src/search/gazetteer.ts';
 import { betterAddress, rankAll, runSearch, type Env } from '../../src/search/engine.ts';
 import { tokens } from '../../src/search/text.ts';
@@ -354,8 +354,27 @@ test('una droguería o una tienda de cosmética no es una farmacia, aunque los d
   for (const n of ['The Body Shop', "L'Occitane", 'dm-drogerie markt', 'ROSSMANN Drogeriemarkt', 'Müller', 'Droguería Alonso', 'Perfumería Xixona', 'Clínica Dental Sanident', 'Douglas']) assert.notEqual(appCategoryOfPlace('pharmacy', n), 'pharmacy', n);
   for (const n of ['Farmacia y Perfumería López', 'Apotheke Müller', 'Farmàcia Dental', 'Pharmacie de la Beauté', 'Boots', 'CVS', 'Walgreens', 'Müller Annie', 'Douglas Dickie Chemist', 'Eczane Rossmann', 'Lékárna Dr. Max', 'スギ薬局']) assert.equal(appCategoryOfPlace('pharmacy', n), 'pharmacy', n);
   assert.equal(kindForPlace('pharmacy', 'The Body Shop'), 'Salud y belleza');
+  // Una óptica, una clínica o un colegio profesional tampoco; el nombre de quien la lleva, sí
+  for (const n of ['Óptica Ulloa', 'Ortopedia Ceom', 'Fisioterapia Core', 'Clínica Patri', 'Kiehls', 'Colegio Oficial De Aparejadores Y Arquitectos Técnicos', 'Colegio Oficial de Farmacéuticos de Ceuta', "Conseil régional de l'Ordre des pharmaciens de Bretagne", 'Grupo Cofares']) assert.notEqual(appCategoryOfPlace('pharmacy', n), 'pharmacy', n);
+  for (const n of ['María García Sánchez', 'Lcdo D José Adolfo Martín Pérez', 'Boticas Megamedic', 'Farmacia y Óptica Ruiz', 'Walgreens', 'Boots']) assert.equal(appCategoryOfPlace('pharmacy', n), 'pharmacy', n);
+  assert.equal(kindForPlace('pharmacy', 'Colegio Oficial De Aparejadores Y Arquitectos Técnicos'), 'Empresa y servicios');
+  // En la India la farmacia es la «medical store»; en Irlanda, el «medical hall»
+  for (const n of ['Chetna Medical Store and Cosmetics', 'Sai Medicals', 'McAleer Medical Hall', 'Arogya Lakshmi Pharmacy Wholesale and Retail', 'صيدلية د.سالي Clinic', 'Аптека Beauty', 'Botica Dental Yuli']) assert.equal(appCategoryOfPlace('pharmacy', n), 'pharmacy', n);
 });
 
+
+test('un colegio profesional no es un centro de enseñanza, ni una clínica, ni un dentista', () => {
+  for (const [c, n] of [['college_university', 'Colegio Oficial de Farmaceuticos de las Palmas de Gran Canaria'], ['private_school', 'Il·lustre Col·legi Oficial De Geòlegs De Catalunya'], ['school', 'Colegio De Procuradores De Lugo'], ['school', 'Colegio de Contadores Públicos de Arequipa'], ['doctors_office', 'Ordine Dei Medici Di Cosenza'], ['dentist', 'Zahnärztekammer Niedersachsen'], ['doctors_office', "Conseil National de l'Ordre des Médecins"], ['veterinarian', 'Ordem dos Médicos Veterinários']]) {
+    assert.equal(kindForPlace(c, n), 'Empresa y servicios', n); assert.equal(appCategoryOfPlace(c, n), undefined, n);
+  }
+  for (const n of ['Colegio Oficial Alemán', 'Colegio San José', 'Colegio Público Quevedo', 'Bildungszentrum der Handwerkskammer', 'Colegio de Enfermería']) assert.equal(appCategoryOfPlace('school', n), 'school', n);
+});
+
+test('si es el nombre el que dice qué es, también pone el icono', () => {
+  assert.deepEqual([kindForPlace('sports_and_recreation', 'Indoor Kart León'), iconForOverture('sports_and_recreation', 'Indoor Kart León')], ['Karting', 'flag-checkered']);
+  assert.deepEqual([kindForPlace('', 'Parking Mezquita'), iconForOverture('', 'Parking Mezquita')], ['Aparcamiento', 'parking']);
+  assert.deepEqual([kindForPlace('restaurant', 'El Karting'), iconForOverture('restaurant', 'El Karting')], ['Restaurante', iconForOverture('restaurant', 'Casa Pepe')]);
+});
 
 test('en otro alfabeto: se encuentra con sus letras, con las nuestras y en español, y se enseña el nombre que se puede leer', async () => {
   const NAFPLIO: LngLat = [22.8, 37.568], MYC: LngLat = [22.756, 37.7304], f = path.join(dir, 'gr.atl');
