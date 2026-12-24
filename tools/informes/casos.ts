@@ -7,6 +7,7 @@
  *
  * DATOS: mapas.json, zonas-*.json y z/<zona>-<fecha>-routing.gz · PACKS: { CC: fichero .atl } · RELEASE: nombre → bytes
  */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { AtlasFile, boxAround, type ByteSource } from '../../web/src/atlas/reader.ts';
@@ -93,8 +94,9 @@ if (process.env.CAMBIOS && fs.existsSync(process.env.CAMBIOS)) {
 // --- Mapas y rutas sin conexión --------------------------------------------------------------------------------------------
 const cat = json(`${D}/mapas.json`), man: any[] = [], det = new Map<string, any>();
 const detail = (cc: string) => { if (!det.has(cc)) { const c = cat.paises.find((x: any) => x.cc === cc), f = c && `${D}/${c.f}`; det.set(cc, f && fs.existsSync(f) ? json(f) : null); } return det.get(cc); };
-const graph = (id: string, v: string) => { const f = `${D}/z/${id}-${v}-routing.gz`; return fs.existsSync(f) ? f : null; };
-const add = (z: any, kind: string, cc: string) => { if (man.some((x) => x.id === z.id)) return true; const f = graph(z.id, z.v); if (!f) return false; bufs.set(`${z.id}/routing.bin`, zlib.gunzipSync(fs.readFileSync(f))); man.push({ format: 1, id: z.id, name: z.n, kind, cc, bbox: z.b, version: z.v, outline: z.p, modes: ['car', 'moto', 'bike', 'foot'], files: { 'routing.bin.gz': { size: 1, sha256: '' } }, ...(z.ccs ? { ccs: z.ccs } : {}) }); return true; };
+/** El grafo guardado de una zona, si es exactamente el publicado (por su huella). */
+const graph = (z: any) => [`${D}/z/${z.id}-${z.v}-routing.gz`, `${D}/z/${z.id}-routing.gz`].find((f) => fs.existsSync(f) && createHash('sha256').update(fs.readFileSync(f)).digest('hex') === z.files['routing.bin.gz'][2]) ?? null;
+const add = (z: any, kind: string, cc: string) => { if (man.some((x) => x.id === z.id)) return true; const f = graph(z); if (!f) return false; bufs.set(`${z.id}/routing.bin`, zlib.gunzipSync(fs.readFileSync(f))); man.push({ format: 1, id: z.id, name: z.n, kind, cc, bbox: z.b, version: z.v, outline: z.p, modes: ['car', 'moto', 'bike', 'foot'], files: { 'routing.bin.gz': { size: 1, sha256: '' } }, ...(z.ccs ? { ccs: z.ccs } : {}) }); return true; };
 for (const cc of new Set(['ES', 'PT', 'FR', 'IT', 'CH'])) { const d = detail(cc); if (!d) continue; for (const z of d.zonas) add(z, 'zona', cc); if (d.red) add(d.red, 'red', cc); }
 for (const r of cat.redes) add(r, 'red', '');
 R.setWebRegions(man); await new Promise((r) => setTimeout(r, 50));
@@ -125,7 +127,7 @@ for (const l of [['León', 'Oviedo'], ['León', 'Madrid'], ['León', 'Barcelona'
 const T0: Truck = { id: 't', name: 'Articulado', kind: 'articulado', height: 4, width: 2.55, length: 16.5, weight: 38, mma: 40, axle: 11.5, axles: 5, trailer: true, adr: { on: false, code: '', water: false } as any, euro: 'euro6' as any, consumption: 31 };
 h('Camiones: altura, peso, mercancías peligrosas y rutas imposibles', ['Vehículo', 'Ruta', 'Distancia', 'Restricciones en la ruta', 'Qué demuestra', '']);
 {
-  const car = await go(['León', 'Oviedo']), names = (r: any) => (r?.raw.truck ?? r?.raw.truckRaw ?? []) as any[];
+  const car = await go(['León', 'Oviedo']).catch(() => null), names = (r: any) => (r?.raw.truck ?? r?.raw.truckRaw ?? []) as any[];
   const say = (r: any) => (r ? `${n(r.km)} km` : '—');
   rows.push(`| Coche | León – Oviedo | ${say(car)} | — | La referencia | — |`);
   const run = async (t: string, what: string, truck: Truck, ok: (r: any) => boolean, stops = ['León', 'Oviedo']) => {

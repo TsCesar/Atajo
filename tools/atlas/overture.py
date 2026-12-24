@@ -69,12 +69,13 @@ def main():
         con.execute('DROP TABLE t')
     print(f'lugares: {time.time() - t0:.0f} s', flush=True)
     A = a.areas or f'{base}/theme=divisions/type=division_area/*'
-    # El municipio es el nivel administrativo más fino con contorno: «localadmin» donde existe y, si no, «locality»
+    # Todos los niveles con contorno; cuál es «el municipio» de cada sitio lo decide municipios.ts. A algunos de la costa
+    # (Málaga, Mataró) solo les ponen el contorno con su mar: se usa ese cuando no hay el de tierra
+    dentro = f" AND bbox.xmin <= {box[2] + .2} AND bbox.xmax >= {box[0] - .2} AND bbox.ymin <= {box[3] + .2} AND bbox.ymax >= {box[1] - .2}" if box else ''
+    src = f"read_parquet('{A}', hive_partitioning=1) WHERE subtype IN ('localadmin','locality','county','region'){dentro}"
     q = f"""SELECT country AS cc, subtype AS k, division_id AS id, coalesce(map_extract(names.common, 'es')[1], names.primary) AS n, names.primary AS n0, region AS r,
-      ST_AsGeoJSON(ST_SimplifyPreserveTopology(geometry, 0.0006)) AS g FROM read_parquet('{A}', hive_partitioning=1)
-      WHERE subtype IN ('localadmin','locality','county','region') AND class='land'"""
-    if box:
-        q += f" AND bbox.xmin <= {box[2] + .2} AND bbox.xmax >= {box[0] - .2} AND bbox.ymin <= {box[3] + .2} AND bbox.ymax >= {box[1] - .2}"
+      ST_AsGeoJSON(ST_SimplifyPreserveTopology(geometry, 0.0006)) AS g FROM {src}
+      AND (class = 'land' OR division_id NOT IN (SELECT division_id FROM {src} AND class = 'land' AND division_id IS NOT NULL))"""
     try:
         con.execute(f"CREATE TEMP TABLE m AS {q} AND country IN ({','.join(repr(c) for c in cc)})")
         for c in cc:

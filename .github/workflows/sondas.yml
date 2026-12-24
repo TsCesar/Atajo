@@ -25,6 +25,7 @@ jobs:
       - run: pip install -q 'duckdb>=1.1,<2'
       - run: cd web && npm ci --no-audit --no-fund --silent
       - name: Ejecutar la cola
+        env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           mkdir -p out && cd tools/sondas
           while read -r s; do
