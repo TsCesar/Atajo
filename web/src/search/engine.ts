@@ -141,6 +141,8 @@ function sameThing(a: Place, b: Place, d: number): boolean {
   if (PLACE_KINDS.has(a.kind ?? '') !== PLACE_KINDS.has(b.kind ?? '')) return false;
   const ga = groupOf(a), gb = groupOf(b);
   if (ga && gb && ga !== gb) return false;
+  // Un aeropuerto ocupa kilómetros y cada fuente pone su punto donde quiere
+  if (a.kind === 'Aeropuerto' && b.kind === 'Aeropuerto') return d < 4000;
   if (x === y && PLACE_KINDS.has(a.kind ?? '')) return d < 8000;
   if (x === y) return d < 150 || (d < 600 && sameAddress(a.address, b.address)) || (d < 400 && (a.kind === 'Lugar' || b.kind === 'Lugar') && tokens(a.name).key.length > 1);
   const [s, l] = x.length < y.length ? [x, y] : [y, x];
@@ -440,10 +442,14 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
    */
   const world = () => ask('lugares', async () => {
     const own = new Set([...here, tail?.cc, home]), odd = q.key.filter((w) => !COMMON.has(w) && w.length >= 3);
-    if (!odd.length) return [];
-    const r = await env.atlas!.byName(q, { ccs: ['ZZ'], at: near, signal, limit: 30 });
-    return r.places.filter((p) => { const c = countryAt(p.at); return !c || !own.has(c) || noPack.has(c); })
-      .filter((p) => { const l = namesOf(p).map((n) => match(q, n)); return l.some((m) => m.exact) || ((q.key.length > 1 || odd[0].length >= 5) && l.some((m) => m.complete)); }).slice(0, 10);
+    const fits = (t: Tokens, p: Place) => { const l = namesOf(p).map((n) => match(t, n)); return l.some((m) => m.exact) || ((t.key.length > 1 || odd[0]?.length >= 5) && l.some((m) => m.complete)); };
+    const [a, b] = await Promise.all([
+      odd.length ? env.atlas!.byName(q, { ccs: ['ZZ'], at: near, signal, limit: 30 }) : null,
+      // «aeropuerto de Londres»: los datos dicen «London», pero se sabe dónde está
+      tail && written ? env.atlas!.byName(tokens(written.head), { ccs: ['ZZ'], at: tail.at, radius: 70000, signal, limit: 30 }) : null,
+    ]);
+    const l = (a?.places ?? []).filter((p) => fits(q, p)), far = (b?.places ?? []).filter((p) => dist(p.at, tail!.at) < 70000 && namesOf(p).some((n) => match(tokens(written!.head), n).complete)).sort((x, y) => (y.imp ?? 0) - (x.imp ?? 0));
+    return [...l.slice(0, 10), ...far.filter((p) => !l.some((x) => x.id === p.id)).slice(0, 10)].filter((p) => { const c = countryAt(p.at); return !c || !own.has(c) || noPack.has(c) || p.kind === 'Aeropuerto'; });
   });
   /** Dirección, teléfono y horario de los primeros resultados: el índice de nombres solo trae lo justo. */
   const fill = async () => {

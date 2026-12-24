@@ -21,10 +21,21 @@ wikidata() { # wikidata <carpeta>
   touch "$1/wd-$cc.ndjson"; echo "Wikidata: $(wc -l < "$1/wd-$cc.ndjson") fichas del $(cat "$w/wd-fecha")"
 }
 if [ "$cc" = ZZ ]; then
-  # Lo más conocido de todo el mundo, solo con Wikidata: para buscar fuera de los países con paquete
-  echo '::group::Mundo'; wikidata "$w"
-  node --max-old-space-size="${MEMORIA:-13000}" --experimental-strip-types --no-warnings tools/atlas/construir.ts --cc ZZ --nombre Mundo --wd "$w/wd-ZZ.ndjson" --version "$(date +%F)" --datos "{\"wikidata\":\"$(cat "$w/wd-fecha")\"}" --out "$out"
-  n=$(python3 -c "import json;print(json.load(open('$out/informe-zz.json'))['lugares'])"); echo "$n lugares"; [ "$n" -gt 30000 ] || { echo 'Demasiado pocos: no se publica'; exit 1; }
+  # Lo más conocido de todo el mundo (Wikidata, si ya hay consulta) y los aeropuertos (OurAirports, dominio público): para
+  # buscar fuera de los países con paquete
+  echo '::group::Mundo'; wikidata "$w"; python3 tools/atlas/aeropuertos.py "$w"
+  python3 - "$w" <<'PY'
+import json, sys
+w = sys.argv[1]; wd = [json.loads(l) for l in open(f'{w}/wd-ZZ.ndjson', encoding='utf-8')]
+ya = {r.get('iata') for r in wd}
+with open(f'{w}/mundo.ndjson', 'w', encoding='utf-8') as f:
+    for r in wd + [r for r in map(json.loads, open(f'{w}/aeropuertos.ndjson', encoding='utf-8')) if r.get('iata') not in ya or not r.get('iata')]:
+        f.write(json.dumps(r, ensure_ascii=False) + '\n')
+PY
+  node --max-old-space-size="${MEMORIA:-13000}" --experimental-strip-types --no-warnings tools/atlas/construir.ts --cc ZZ --nombre Mundo --wd "$w/mundo.ndjson" --version "$(date +%F)" --datos "{\"wikidata\":\"$(cat "$w/wd-fecha")\",\"ourairports\":\"$(date +%F)\"}" --out "$out"
+  n=$(python3 -c "import json;print(json.load(open('$out/informe-zz.json'))['lugares'])")
+  antes=$(gh release download lugares -p informe-zz.json -O - 2>/dev/null | python3 -c "import json,sys;print(json.load(sys.stdin)['lugares'])" 2>/dev/null || echo 0)
+  echo "$n lugares (antes, $antes)"; [ "$n" -ge 8000 ] && [ "$n" -ge $((antes * 7 / 10)) ] || { echo 'Demasiado pocos: no se publica'; exit 1; }
   rm -rf "${w:?}"; echo '::endgroup::'; exit 0
 fi
 json() { python3 -c "import json,sys;p=next(x for x in json.load(open('tools/mundo/paises.json')) if x['cc']=='$cc');print($1)"; }

@@ -328,7 +328,8 @@ export function addWikidata(places: W[], rows: WdRow[]): { completados: number; 
     // Un nombre que no dice nada («historic centre») cede ante el de Wikidata en español («centro histórico de Córdoba»)
     if (p.name && tk(p).key.every((w) => NAMELESS.has(w)) && r.n && r.n !== p.name && tokens(r.n).key.length > tk(p).key.length) { p.alt = [p.name, p.alt].filter(Boolean).join('|').slice(0, 200); p.name = r.n[0].toUpperCase() + r.n.slice(1); p.tk = undefined; p.pre = undefined; }
     p.imp = Math.max(p.imp ?? 0, impOf(r.l), r.h ? 0.12 : 0, r.img ? 0.05 : 0);
-    p.wd = r.q; p.src |= SRC.wikidata;
+    // «A123» es la ficha de un aeropuerto de OurAirports, no una de Wikidata
+    if (r.q[0] === 'Q') { p.wd = r.q; p.src |= SRC.wikidata; } else p.src |= SRC.otras;
     const t: Record<string, string> = { ...(p.tags ?? {}) };
     if (r.img && !t.image) t.image = r.img;
     if (r.a && !t.wikipedia) t.wikipedia = r.a;
@@ -352,7 +353,7 @@ export function addWikidata(places: W[], rows: WdRow[]): { completados: number; 
     if (hit) { put(hit, r); done++; continue; }
     // Edificios y estructuras sin más clase: ni carreteras, ni estadios, ni presas, ni oficinas
     if (r.k === 'otro' && (PLAIN.test(`${r.n} ${r.d ?? ''}`) || !(r.h || r.img))) continue;
-    const p: W = { id: 'q' + r.q.slice(1), name: r.n, at: [r.x, r.y], cat: r.c, q: 60 + Math.min(30, r.l), state: 'confirmado', date: 0, src: SRC.wikidata, groups: new Set(['wikidata']), ...(r.t ? { town: r.t } : {}), ...(r.iata ? { tags: { iata: r.iata } } : {}) };
+    const p: W = { id: r.q.toLowerCase(), name: r.n, at: [r.x, r.y], cat: r.c, q: 60 + Math.min(30, r.l), state: 'confirmado', date: 0, src: r.q[0] === 'Q' ? SRC.wikidata : SRC.otras, groups: new Set(['wikidata']), ...(r.t ? { town: r.t } : {}), ...(r.iata ? { tags: { iata: r.iata } } : {}) };
     put(p, r); places.push(p); added++;
   }
   return { completados: done, nuevos: added };
