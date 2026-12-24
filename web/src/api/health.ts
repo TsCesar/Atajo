@@ -5,6 +5,7 @@
 export type NetHealth = 'ok' | 'weak' | 'down';
 
 interface Sample {
+  host: string;
   ok: boolean;
   ms: number;
   t: number;
@@ -21,7 +22,7 @@ export class Health {
    * 5xx o un 429 es un servicio saturado, no falta de conexión, y solo hace descansar a ese servicio.
    */
   record(host: string, ok: boolean, ms: number, t = Date.now(), served = ok) {
-    this.recent.push({ ok, ms, t });
+    this.recent.push({ host, ok, ms, t });
     while (this.recent.length && (this.recent.length > 40 || t - this.recent[0].t > this.window)) this.recent.shift();
     const h = this.hosts.get(host) ?? { fails: 0, until: 0 };
     if (served) h.fails = 0;
@@ -31,10 +32,11 @@ export class Health {
 
   /**
    * 'down': casi nada llega (6 de cada 10 fallan); 'weak': bastantes fallos o respuestas muy lentas
-   * (la mediana pasa de 4 s); 'ok' en otro caso o sin datos suficientes.
+   * (la mediana pasa de 4 s); 'ok' en otro caso o sin datos suficientes. Si mientras un servidor no contestaba otro sí lo
+   * hizo, el caído es él y no la conexión: con el buscador público colgado, la app se creía sin cobertura.
    */
   state(t = Date.now()): NetHealth {
-    const s = this.recent.filter((x) => t - x.t <= this.window);
+    const s = this.recent.filter((x) => t - x.t <= this.window && (x.ok || !this.recent.some((y) => y.ok && y.host !== x.host && y.t <= x.t && y.t > x.t - x.ms)));
     if (s.length < 4) return 'ok';
     const bad = s.filter((x) => !x.ok).length / s.length;
     if (bad >= 0.6) return 'down';

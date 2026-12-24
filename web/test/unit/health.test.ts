@@ -65,3 +65,17 @@ test('un servicio saturado (5xx, 429) no es falta de conexión, pero descansa', 
   h.record('overpass-api.de', true, 300, T + 20);
   assert.equal(h.resting('overpass-api.de', T + 21), true, 'el descanso dura su minuto');
 });
+
+test('un servidor colgado no es quedarse sin conexión si los demás contestan', () => {
+  const h = new Health(), T = 1_000_000;
+  // Cuatro búsquedas con Photon colgado (7 s) mientras los paquetes llegan bien
+  for (let i = 0; i < 4; i++) {
+    h.record('datos', true, 300, T + i * 10_000 + 300);
+    h.record('photon', false, 7000, T + i * 10_000 + 7000);
+    h.record('photon', false, 7000, T + i * 10_000 + 7000);
+  }
+  assert.equal(h.state(T + 40_000), 'ok');
+  // Si de verdad se va la red, nadie contesta mientras tanto y sí cuenta
+  for (let i = 0; i < 8; i++) for (const host of ['datos', 'photon', 'carto']) h.record(host, false, 7000, T + 50_000 + i * 8000);
+  assert.equal(h.state(T + 110_000), 'down');
+});

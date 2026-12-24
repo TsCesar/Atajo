@@ -50,6 +50,9 @@ en el remoto.
 | Dos tandas a la vez | El puntero se quedó con 14 de 65 países durante unas horas | El puntero se rehace desde todos los informes, con pruebas |
 | La matriz de tiempos del viaje superaba el límite del servidor público | Los itinerarios se hacían siempre en línea recta y las pruebas simuladas no lo veían | Otro servicio que admite tantos sitios; la prueba simulada tiene ahora el mismo límite |
 | Nadie leía los nombres que dicen que un sitio ha cerrado | Cientos de cierres por país salían como abiertos | Se leen, con frases cerradas en más de veinte idiomas |
+| Los negocios repetidos ya unidos volvían como «información antigua» | 38.900 fichas de más en España en una generación | Todas las fichas que se unen cuentan como usadas, con prueba |
+| «Κλειστό» en griego es «cerrado» y también «cubierto» | 560 pabellones deportivos dados por cerrados durante unas horas | Se miran las palabras de al lado en cualquier alfabeto |
+| Las búsquedas esperaban a Photon | Con Photon caído, siete segundos cada una, y la app podía creerse sin cobertura | Se le esperan 2,5 s, descansa si falla, y un servidor caído ya no cuenta como quedarse sin red |
 | Una docena de trabajos preguntando a la vez a la copia pública de Wikidata | El servicio limitó las consultas | Una sola consulta para todos, despacio, y los países usan lo guardado |
 
 ## Arquitectura
