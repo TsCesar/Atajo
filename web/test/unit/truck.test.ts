@@ -119,6 +119,9 @@ test('prohibiciones en la ruta: solo cuenta la hora a la que se está en ese pa�
   assert.equal(night.length, 1); assert.ok(night[0].active && night[0].d! > 30000, 'entra en la prohibición a las 22:00, ya en Francia');
   assert.equal(day.filter((x) => x.active).length, 0);
   assert.equal(abroadAlong(route, mk({ mma: 7.5, weight: 7 }), new Date('2026-10-11T10:00')).length, 0, 'hasta 7,5 t puede circular');
+  const van = { ...mk(), kind: 'furgoneta' as const, mma: 3.5, weight: 3 };
+  assert.match(abroadAlong(route, van, new Date('2026-10-11T10:00'))[0].text, /tacógrafo/, 'una furgoneta de más de 2,5 t que cruza la frontera');
+  assert.equal(abroadAlong(route, { ...van, mma: 2.4 }, new Date('2026-10-11T10:00')).length, 0);
   // Verano de un año sin calendario publicado: se avisa
   assert.match(abroadAlong(route, mk(), new Date('2027-07-14T10:00'))[0].text, /calendario de 2027/);
   // Portugal: no se tiene, y se dice

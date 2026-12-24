@@ -65,8 +65,12 @@ export function countriesOn(route: Pick<Route, 'line'>, step = 8000): { cc: stri
 
 /** Prohibiciones generales de los países por los que pasa la ruta, y si se está dentro a esas horas. */
 export function abroadAlong(route: Route, t: Truck, when: Date): CalendarHit[] {
-  // Son para el transporte de mercancías con vehículos pesados
-  if (isLight(t)) return [];
+  // Son para el transporte de mercancías con vehículos pesados. A una furgoneta de más de 2,5 t que cruza la frontera le toca,
+  // desde el 1/7/2026, llevar tacógrafo si es transporte por cuenta ajena (Reglamento (CE) 561/2006)
+  if (isLight(t)) {
+    if (t.kind !== 'furgoneta' || t.mma <= 2.5 || new Set(countriesOn(route, 20000).map((x) => x.cc)).size < 2) return [];
+    return [{ row: { r: '*', h: [], w: 'mma7.5', d: [], m: '' }, d: null, active: false, at: when.getTime(), text: 'Viaje a otro país con más de 2,5 t de masa máxima: si transportas mercancías para otros, necesitas tacógrafo y te afectan los tiempos de conducción y descanso.' }];
+  }
   const out: CalendarHit[] = [], start = when.getTime(), unknown = new Set<string>();
   const row = (cc: string) => ({ r: countryName(cc), h: [], w: 'mma7.5' as const, d: [], m: '' });
   for (const s of countriesOn(route)) {
