@@ -292,3 +292,29 @@ abogado.
 
 Un horario de lunes a viernes no dice si ese viernes es Navidad. Si no habla de festivos, ese día el estado es «no se sabe»: la
 ficha enseña el horario normal y avisa, y el filtro «Abierto ahora» no lo cuenta.
+
+## D54 · Un censo municipal corrige a las demás fuentes, salvo que se contradiga a sí mismo
+
+El censo de Madrid sabe qué locales han cerrado y las demás fuentes no. Lo que da por cerrado se cierra también en las otras, con
+tres frenos medidos: si el mismo censo tiene abierto otro local que se llama igual a menos de 60 m, no se toca; si dos fuentes más
+o una edición reciente de OpenStreetMap lo dan por abierto, sale con el aviso de que puede haber cerrado; y lo que el censo tiene
+abierto no lo cierra nadie. De los 9.530 cerrados con rótulo, siguen saliendo como abiertos 164; antes, 322.
+
+## D55 · A quien no contesta no se le espera
+
+En la segunda pasada del banco, Photon dejó sin respuesta el 97,6 % de las peticiones y cada búsqueda aguantaba siete segundos
+antes de probar otra cosa. Acortar el plazo castigaría a quien tiene mala cobertura. En su lugar: cuando los demás ya han
+contestado, se le dan 2,5 segundos (llegan antes 95 de cada 100 respuestas suyas) y se sigue sin él; lo que traiga más tarde se
+añade a la lista. Tras tres fallos seguidos descansa un minuto, igual que cualquier otro servidor.
+
+## D56 · Lo que la app dibuja va dentro del estilo del mapa
+
+Rutas, avisos y resultados se añadían capa a capa al terminar de cargar el mapa, y MapLibre volvía a escribir y a comprobar el
+estilo entero en cada una: 25 veces por arranque. Ahora se le entrega el estilo completo (`map/overlay.ts`) y no se comprueba en el
+teléfono: que sea válido en todas sus combinaciones lo asegura una prueba unitaria.
+
+## D57 · Los contornos se guardan plegados
+
+La app lleva los límites de países y provincias para saber dónde está sin preguntar a nadie. Desplegarlos todos al abrir costaba
+30 ms y 6 MB. Ahora solo se leen los recuadros, y el contorno de un país se despliega la primera vez que hace falta. El resultado
+es idéntico en 60.000 puntos al azar.

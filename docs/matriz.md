@@ -49,7 +49,7 @@ verdad, `banco` 500 búsquedas reales, `datos` ejecutado con los ficheros public
 | Ocho tipos de aviso y moderación | Implementado | En el teléfono al momento; en el de los demás, tras revisión | u, e2e, servidor (11) | El servidor no está desplegado |
 | Propietarios que reclaman su negocio | Estudiado | [`live-places.md`](live-places.md) § 9 | — | Necesita cuentas y servidor |
 | Lugares sin conexión, actualizables aparte | Implementado | Fichero propio, con su fecha | e2e, nat | — |
-| Cobertura medida | Validado | Contra 13 registros: de España, Francia y Reino Unido, y el Patrimonio Mundial de 76 países | [`informe-live-places.md`](informe-live-places.md) | No es una medida mundial |
+| Cobertura medida | Validado | Contra 15 registros de España, Francia, Reino Unido y Estados Unidos, y el Patrimonio Mundial de 83 países | [`informe-live-places.md`](informe-live-places.md) | No es una medida mundial |
 
 ## Fase 3 · Explore
 

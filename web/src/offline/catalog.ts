@@ -1,7 +1,7 @@
 /**
  * Qué se puede descargar:
  *  - Paquetes de región (rutas y búsqueda sin conexión, y a veces el mapa) publicados en un catálogo:
- *    los genera tools/regiones y los publica el flujo de GitHub «Regiones» (ver docs/regiones.md).
+ *    los genera tools/regiones y los publica el flujo de GitHub «Regiones» (ver docs/mapas-mundiales.md).
  *  - El mapa de cualquier comunidad, provincia, municipio, zona visible o corredor de una ruta, desde
  *    OpenFreeMap, que permite descargas sin conexión de hasta 3.000 teselas y 50 MB cada una, con 4
  *    peticiones a la vez como mucho y empezadas por la persona: una zona grande se divide en partes.

@@ -9,7 +9,7 @@ Genera en la carpeta de salida:
   search.json.gz  calles, portales, lugares y establecimientos para buscar sin conexión
   region.json     descripción, versión, recuentos y SHA-256 de cada fichero
 
-El formato de routing.bin está descrito en docs/regiones.md y lo lee web/src/offline/graph.ts.
+El formato de routing.bin está descrito en docs/historico/regiones.md y lo lee web/src/offline/graph.ts.
 Necesita: pip install osmium numpy
 """
 import argparse, datetime, gzip, hashlib, json, math, os, re, struct, sys, unicodedata

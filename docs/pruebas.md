@@ -24,7 +24,7 @@ Compilación final: `versionCode` 20003, ⟦P_FECHA⟧, rama `develop/v2.0-rc3`,
 | **App contra los servicios de verdad** | [`red.mjs`](../web/test/harness/red.mjs): la app compilada en GitHub Actions, sin nada simulado salvo el teléfono | ⟦P_RED⟧ | **Reales** |
 | **Banco del buscador** | 500 búsquedas, RC2 y RC3 a la vez | [`busqueda.md`](busqueda.md) | **Reales** |
 | **Casos obligatorios** | [`casos.ts`](../tools/informes/casos.ts) con los ficheros publicados | ⟦P_CASOS⟧ | **Reales** |
-| **Cobertura de lugares** | 13 registros oficiales de cuatro países | [`informe-live-places.md`](informe-live-places.md) | **Reales** |
+| **Cobertura de lugares** | 15 registros oficiales de cuatro países y la lista del Patrimonio Mundial | [`informe-live-places.md`](informe-live-places.md) | **Reales** |
 | **Rutas de camión** | Diez rutas del servidor de Valhalla contra las restricciones publicadas | [`camiones-tecnico.md`](camiones-tecnico.md) | **Reales** |
 | **Tráfico de cada autoridad** | Sondas con la respuesta del momento | [`integraciones.md`](integraciones.md) | **Reales** |
 | Rendimiento | RC1, RC2 y RC3 alternadas en la misma máquina | [`rendimiento.md`](rendimiento.md) | Simulados |
@@ -64,7 +64,7 @@ Las pruebas con datos y servicios reales han encontrado casi todos los errores i
 | Huecos en el mapa al cambiar la versión semanal | Navegador sin WebGL 2 | De las teselas que fallaban a la vez, solo la primera se volvía a pedir | Todas esperan la misma respuesta |
 | Sitios abiertos en Navidad | App contra los servicios de verdad, el 24/12 | Un horario que no habla de festivos daba «Abierto» el 25 | En una fiesta nacional no se da nada por abierto, y la ficha lo dice |
 | Negocios cerrados con fiabilidad alta | Revisión de los paquetes | «Bar X (cerrado)» o «Burton - CLOSED» salían como abiertos: nadie leía el propio nombre | Se entiende en más de veinte idiomas, sin confundir una *ferme* francesa ni la Cerrada de los Valles |
-| El mismo negocio dos veces | Revisión de los paquetes | Cada fuente pone el punto con su callejero, a 200 o 500 m | Se unen por nombre y portal, o nombre, teléfono y calle: 44.397 en España |
+| El mismo negocio dos veces | Revisión de los paquetes | Cada fuente pone el punto con su callejero, a 200 o 500 m | Se unen por nombre y portal, o nombre, teléfono y calle: 38.900 en España |
 | Alicante en su comarca, Berlín reducido a un barrio | Contornos reales de 65 países | «Todo el municipio» buscaba en otro sitio | Reglas nuevas, comprobadas con 3.665 poblaciones |
 | Ocho de diez rutas de camión, «no aptas» | Rutas reales | La comprobación contaba las señales de los carriles de al lado | Solo cierra el paso lo de la propia vía |
 | Residencias entre los talleres | Revisión de los paquetes | 3.300 fichas mal clasificadas en origen | Las clases críticas exigen que lo diga también el nombre |

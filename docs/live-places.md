@@ -52,7 +52,7 @@ salieron de errores reales de esta versión:
 - «Tienda Librería de la Alhambra» no es la Alhambra, ni el bar que se llama igual.
 - «Fonda de San Sebastián» no es «Iglesia de San Sebastián»: si las dos llevan palabra de tipo, tiene que ser la misma.
 - Dos sucursales a más de 150 m son dos sitios. **Salvo que tengan el mismo nombre y el mismo portal**, o el mismo teléfono y la
-  misma calle: entonces es un solo negocio que cada proveedor ha colocado con su callejero. En España había 44.397 así.
+  misma calle: entonces es un solo negocio que cada proveedor ha colocado con su callejero. En España había 38.900 así.
 - Un museo del registro y el del mapa son el mismo si comparten uno de sus nombres en el mismo municipio, aunque el registro lo
   ponga en el centro del pueblo.
 - La entrada libre del Paseo del Prado no es la del museo de al lado: precio, horario y teléfono solo pasan entre fichas del

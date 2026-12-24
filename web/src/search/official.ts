@@ -1,6 +1,6 @@
 /**
  * Geocodificadores oficiales de direcciones de otros países, abiertos y sin clave. Cada uno solo se usa
- * dentro del suyo. España usa CartoCiudad (engine.ts). Condiciones y licencias, en docs/busqueda.md.
+ * dentro del suyo. España usa CartoCiudad (engine.ts). Condiciones y licencias, en docs/proveedores.md.
  */
 import type { Place } from '../types.ts';
 import type { LngLat } from '../util/geo.ts';

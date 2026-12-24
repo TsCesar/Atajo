@@ -2,7 +2,7 @@
 # sin conexión» › Run workflow): nada se publica solo. Descarga un extracto de OpenStreetMap de Geofabrik,
 # genera el paquete con tools/regiones/build_region.py y lo sube a la Release «regiones» del repositorio,
 # junto con el catálogo que lee la app. Datos © colaboradores de OpenStreetMap, ODbL: el paquete es una
-# base de datos derivada y se publica con la misma licencia y atribución (ver docs/regiones.md).
+# base de datos derivada y se publica con la misma licencia y atribución (ver docs/mapas-mundiales.md).
 name: Regiones sin conexión
 on:
   workflow_dispatch:

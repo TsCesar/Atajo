@@ -1,3 +1,4 @@
+# SOLO PARA LA RC2: la RC3 usa los paquetes por país (atlas.yml y rehacer.yml). Se conserva mientras haya quien use la RC2.
 # Índice abierto de lugares de España para la búsqueda de Atajo (Universal Search).
 # Lee el tema «places» de Overture Maps (copia pública en S3, sin cuenta), lo reparte en celdas y deja el
 # resultado en la rama «datos-lugares» del repositorio, de donde lo descarga la app al buscar. No publica

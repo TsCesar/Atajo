@@ -1,3 +1,4 @@
+# SOLO PARA LA RC2: la RC3 usa los mapas del mundo (mundo.yml y redes.yml). Se conserva mientras haya quien use la RC2.
 # Regiones de España para usar Atajo sin conexión (RC2): una descarga por comunidad, y España entera,
 # con mapa, rutas y búsqueda. Datos reales y actuales de OpenStreetMap (Geofabrik), procesados aquí:
 #   - mapa: teselas vectoriales con Planetiler (esquema OpenMapTiles, el mismo de OpenFreeMap) en un

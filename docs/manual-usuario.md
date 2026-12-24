@@ -7,7 +7,8 @@ Toca **¿Adónde vamos?** y escribe como hablas, o dilo con el micrófono:
 - Un sitio: «Karting GP de León», «mezquita de Córdoba», «sagrada famila» (las erratas no importan).
 - Una dirección, un código postal o unas coordenadas.
 - Un tipo de sitio: «farmacias en Astorga», «restaurante italiano abierto», «gasolinera barata».
-- Un sitio de otro país: «Brandenburger Tor», «Tower Bridge».
+- Un sitio de otro país: «Brandenburger Tor», «Tower Bridge». El tipo de sitio también se entiende en la lengua de allí:
+  «Apotheke», «gas station», «farmàcies a prop».
 
 Si escribes una población, Atajo busca allí. Lo que está en otra ciudad o solo se parece sale aparte, en **Otros resultados
 parecidos**, y dice a qué distancia está.
@@ -31,8 +32,7 @@ Dirección, teléfono, web, horario de hoy y de la semana, y si está abierto. D
 | Consta como cerrado | Cerró, según alguna fuente fiable |
 
 Si no se sabe el horario, lo dice: nunca pone «abierto» por suponer. En una fiesta nacional enseña el horario de un día normal y
-avisa de que puede que no abra. Al abrir la ficha, Atajo comprueba por detrás si algo ha
-cambiado y, si es así, te enseña qué.
+avisa de que puede que no abra. Al abrir la ficha, Atajo comprueba por detrás si algo ha cambiado y, si es así, te enseña qué.
 
 **Sugerir un cambio**: ha cerrado, se ha trasladado, el horario o la dirección están mal, no está en ese punto, la entrada está en
 otro sitio o está repetido. Lo verás corregido al momento en tu teléfono y puedes deshacerlo. A los demás no les cambia nada

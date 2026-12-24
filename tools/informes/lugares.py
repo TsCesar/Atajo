@@ -6,7 +6,7 @@
 Los informes por país son los `informe-xx.json` de la Release «lugares»; la cobertura sale de tools/sondas/cobertura.sh y la
 calibración, de tools/atlas/calibrar.ts; los cierres, de cierres.ts ({"antes": …, "ahora": …}). La tabla por provincias la mete regiones.ts.
 """
-import collections, glob, json, os, sys
+import collections, glob, json, os, re, sys, unicodedata
 
 carpeta, cob, cal = sys.argv[1], json.load(open(sys.argv[2], encoding='utf-8')), json.load(open(sys.argv[3], encoding='utf-8'))['tabla']
 antes = {g['registro']: g for g in json.load(open(sys.argv[4], encoding='utf-8'))['registros']} if len(sys.argv) > 4 else {}
@@ -15,6 +15,7 @@ Z = R.pop('ZZ', None)
 N = {p['cc']: p['nombre'] for p in json.load(open('tools/mundo/paises.json', encoding='utf-8'))}
 es = lambda x, d=0: f'{x:,.{d}f}'.replace(',', '§').replace('.', ',').replace('§', '.')
 pct = lambda a, b, d=0: f'{es(100 * a / b, d)} %' if b else '—'
+llano = lambda s: ''.join(c for c in unicodedata.normalize('NFKD', s).lower() if c.isalnum())
 fecha = lambda s: '/'.join(reversed(s[:10].split('-')))
 suma = lambda k: sum(r.get(k) or 0 for r in R.values())
 tot = suma('lugares')
@@ -162,9 +163,15 @@ for c in ['ES'] + [x for x in R if x != 'ES']:
     m = (R.get(c, {}).get('cambios') or {}).get('muestra') or {}
     for k, n in (('cerrado', 'Cierre'), ('trasladado', 'Traslado'), ('renombrado', 'Nombre'), ('horario', 'Horario'), ('sucursal', 'Sucursal nueva')):
         if sum(1 for e in ej if e[0] == n) < 3:
-            for x in m.get(k, [])[:3]:
+            for x in m.get(k, []):
                 if sum(1 for e in ej if e[0] == n) >= 3: break
-                ej.append((n, x['name'], x.get('town') or '', N.get(c, c), x.get('antes') or '', x.get('ahora') or ''))
+                a, b = str(x.get('antes') or ''), str(x.get('ahora') or '')
+                # Un nombre que solo cambia de tipo de letra («𝗗𝗮𝘆𝗕𝗼𝗼𝗸») no enseña nada, ni un traslado a otro pueblo
+                if k == 'renombrado' and llano(a) == llano(b): continue
+                w = re.search(r' a (\d+) m$', b)
+                if w and int(w[1]) > 5000: continue
+                if k == 'cerrado': a, b = {'confirmado': 'abierto y contrastado', 'unico': 'abierto, según una fuente', 'antiguo': 'información antigua'}.get(a, a), 'cerrado'
+                ej.append((n, x['name'], x.get('town') or '', N.get(c, c), a, b))
 print('\nEjemplos reales:\n\n| Cambio | Sitio | Dónde | Antes | Ahora |\n| --- | --- | --- | --- | --- |')
 cl = lambda s: str(s).replace('|', '/').replace('\n', ' ')[:70]
 for n, a, t, p, x, y in sorted(ej, key=lambda e: e[0]): print(f"| {n} | {cl(a)} | {cl(', '.join(z for z in (t, p) if z))} | {cl(x) or '—'} | {cl(y) or '—'} |")

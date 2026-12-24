@@ -24,10 +24,10 @@
 | --- | --- |
 | **Navigation** | Coche, moto, bici, a pie y vehículos grandes. Voz, carriles, límites, radares e incidencias. Estima la posición en túneles y sigue sin internet |
 | **Universal Search** | Negocios, direcciones y monumentos de cualquier país, con erratas, abreviaturas o por voz. Lo que está en otra ciudad nunca se presenta como exacto |
-| **Live Places** | ⟦L_MILL⟧ millones de sitios de ⟦L_PAISES⟧ países que se actualizan sin cambiar de versión. Cada ficha dice si la información está contrastada, es antigua o puede haber cerrado |
+| **Live Places** | 102 millones de sitios de 87 países que se actualizan sin cambiar de versión. Cada ficha dice si la información está contrastada, es antigua o puede haber cerrado |
 | **Explore** | Guía turística con fotos, historia, horarios y colecciones, de tu ciudad o de otro país, también para llevar sin conexión |
 | **Trip Planner** | Viajes de varios días y ciudades con tiempos reales, horarios, comidas y un presupuesto que se va gastando |
-| **Hybrid** | Mapas, rutas y búsqueda sin conexión de ⟦M_PAISES⟧ países, con rutas que cruzan fronteras |
+| **Hybrid** | Mapas, rutas y búsqueda sin conexión de 87 países, con rutas que cruzan fronteras |
 | **Truck** | Rutas para camión, furgoneta y autocaravana con altura, peso, mercancías peligrosas, calendario de restricciones, jornadas y costes |
 | **Smart Stops · Smart ETA** | Propone parar cuando hace falta; aprende cuánto tardas, solo en tu teléfono |
 | **Connect** | Otras aplicaciones pueden pedir rutas con paradas y vehículo |
@@ -118,9 +118,9 @@ candidate on [`develop/v2.0-rc3`](https://github.com/TsCesar/Atajo/tree/develop/
 checked against real data, but **it has not been tested on a phone, in a car or in a truck**.
 
 - **Search** businesses, addresses and landmarks in any country. A result in another city is never shown as an exact match.
-- **Live Places**: ⟦L_MILL_EN⟧ million places in ⟦L_PAISES⟧ countries, updated without a new APK, each with how reliable it is.
+- **Live Places**: 102 million places in 87 countries, updated without a new APK, each with how reliable it is.
 - **Explore and Trip Planner**: a travel guide with photos, opening hours and multi-day plans with a running budget.
-- **Offline** maps, routing and search for ⟦M_PAISES⟧ countries, including cross-border routes.
+- **Offline** maps, routing and search for 87 countries, including cross-border routes.
 - **Truck** routing with height, weight, hazardous goods, restriction calendar, driving hours and costs. Restriction data is
   incomplete: road signs always come first.
 

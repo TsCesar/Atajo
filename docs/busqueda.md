@@ -54,7 +54,8 @@ misma consulta pesada y también caducaba. Cambiar el aviso no habría arreglado
 1. Los sitios se leen de **paquetes propios por país**, publicados y repartidos en trozos. La app pide solo las celdas del mapa y
    los trozos del índice de nombres que necesita, y los guarda.
 2. Los demás servicios (Photon, Nominatim, direcciones oficiales) contestan **a la vez y sin hacer esperar**. Si uno falla, no se
-   nota: lo que ya había sigue en pantalla.
+   nota: lo que ya había sigue en pantalla. A Photon se le esperan 2,5 segundos cuando los demás ya han contestado, porque 95 de
+   cada 100 respuestas suyas llegan antes; si falla tres veces seguidas, descansa un minuto y se tira de otro.
 3. Overpass queda para los países sin paquete.
 4. Cada búsqueda nueva cancela la anterior, y una respuesta que llega tarde no pisa a la actual.
 5. «No hay resultados» y «no se ha podido buscar» son mensajes distintos. El segundo ofrece reintentar.
@@ -87,6 +88,9 @@ entrada del circuito ([protocolo](protocolo-dispositivos.md)).
 
 Solo lo que cumple las dos se presenta como resultado directo. Lo que se llama igual y está lejos de la población escrita va
 detrás y dice a cuánto queda.
+
+«Edgware station» es la estación que se llama Edgware, no «Edgware Road Station»; «Deutsche Bank, S.A» es Deutsche Bank. Si un
+sitio sale por otro de sus nombres, se dice cuál («también “Mezquita-Córdoba”»): si no, no se entendería qué hace ahí.
 
 **Un tipo de sitio se puede pedir en la lengua de allí.** Quien está en Berlín escribe «Apotheke», que es lo que pone en el letrero;
 quien está en Barcelona, «farmàcies a prop», y en Bilbao, «jatetxea». Son 34 tipos con sus palabras en inglés, francés, alemán,

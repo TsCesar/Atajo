@@ -10,8 +10,8 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
 
 ### Datos publicados (Releases de datos, aparte de la app)
 
-- **Lugares**: ⟦L_PAISES⟧ países, ⟦L_MILL⟧ millones de sitios, ⟦L_GB⟧ GB, más un paquete con lo más conocido del mundo y 8.900 aeropuertos.
-- **Mapas y rutas sin conexión**: ⟦M_PAISES⟧ países y territorios en ⟦M_ZONAS⟧ zonas, ⟦M_GB⟧ GB, y ⟦R_N⟧ redes internacionales.
+- **Lugares**: 87 países, 102 millones de sitios, 8,9 GB, más un paquete con lo más conocido del mundo y 8.900 aeropuertos.
+- **Mapas y rutas sin conexión**: 87 países y territorios en 1.502 zonas, 107 GB, y 18 redes internacionales.
 
 ### Añadido
 
@@ -42,7 +42,8 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
 
 ### Cambiado
 
-- El buscador enseña primero lo publicado y no espera a servidores de terceros.
+- El buscador enseña primero lo publicado. A un servidor de terceros que no contesta no se le espera: descansa un minuto y se usa
+  otro.
 - **Ajustes** en trece apartados por función en lugar de una lista larga.
 - «Qué ver cerca» es un botón ancho en la pantalla de inicio; todos los accesos abren lo mismo.
 - Los mensajes ya no nombran proveedores. «No hay resultados» y «no se ha podido buscar» son mensajes distintos y se puede
@@ -66,7 +67,7 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
 - **Trip Planner**: los tiempos entre visitas eran siempre aproximados, porque el servidor público no admite tantos sitios en una
   consulta. Ahora salen de otro que sí, por calles reales.
 - **Negocios cerrados que lo dicen en su nombre** («Burton - CLOSED», «Bar X (cerrado)») salían como abiertos.
-- **El mismo negocio dos veces** con el punto en dos sitios: 44.397 en España, y 1.140 monumentos y museos.
+- **El mismo negocio dos veces** con el punto en dos sitios: 192.000 en los 87 países, 38.900 de ellos en España.
 - **En una fiesta nacional** nada se da por abierto si el horario no habla de festivos.
 - Nombres y direcciones con las tildes rotas o con códigos de página web.
 - Huecos en el mapa el día que cambia la versión semanal.
