@@ -1,6 +1,7 @@
 /**
  * Rehace un paquete ya publicado con las reglas de hoy (municipio, clase y fiabilidad) sin volver a pedir los datos a nadie:
  * los lugares son los mismos y cambian de fecha solo el paquete y su informe. El estado para comparar generaciones no se toca.
+ * Con --n (cuántos lugares tiene) se parte de un paquete que no es el del informe: la versión anterior, si una regla quitó de más.
  *
  *   node --experimental-strip-types tools/atlas/rehacer.ts --cc DE --paquete X.atl --informe informe-de.json --mun mun-DE.ndjson --out out
  */
@@ -24,7 +25,7 @@ const f = new AtlasFile(src), dir = await f.dir(), names = new Map((await f.muni
 for (const l of LAYERS) { const d = dir.layers[l]; if (d) for (let i = 0; i < d.id.length; i += 20) for (const p of await f.cells(l, d.id.slice(i, i + 20).map((_, k) => i + k))) if (!seen.has(p.id)) { seen.add(p.id); all.push(p); } }
 seen.clear();
 log(`${all.length} lugares leídos de ${path.basename(arg('paquete'))} (${old.lugares} según su informe)`);
-if (Math.abs(all.length / old.lugares - 1) > 0.002) throw new Error('El paquete no tiene los lugares que dice su informe');
+if (Math.abs(all.length / Number(arg('n', String(old.lugares))) - 1) > 0.002) throw new Error('El paquete no tiene los lugares que dice su informe');
 
 if ((old.reglas ?? 1) < 2) for (const p of all) reweigh(p, ym);
 // Textos mal codificados, nombres vacíos y los que dicen ellos mismos que el sitio ha cerrado

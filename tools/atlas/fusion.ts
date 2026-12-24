@@ -25,7 +25,7 @@ export class Grid<T extends { at: LngLat }> {
 
 /** Palabras que no distinguen a un negocio de otro («Farmacia», «Bar», «S.L.»). */
 const GENERIC = new Set(['farmacia', 'bar', 'restaurante', 'cafeteria', 'cafe', 'hotel', 'hostal', 'tienda', 'taller', 'talleres', 'clinica', 'dental', 'centro', 'supermercado', 'panaderia', 'peluqueria', 'estanco', 'banco', 'cajero', 'gasolinera', 'estacion', 'servicio', 'parking', 'iglesia', 'parroquia', 'colegio', 'ceip', 'ies', 'sl', 'sa', 'slu', 'sll', 'cb', 'scoop', 'the', 'casa', 'grupo', 'pizzeria', 'cerveceria', 'meson', 'restaurant', 'shop', 'store', 'pharmacie', 'pharmacy', 'eglise', 'hotel']);
-interface W extends AtlasPlace { tk?: Tokens; pre?: string[]; app?: string; ids?: string[]; conf?: number; closed?: 'cerrado' | 'temporal'; weak?: boolean; groups?: Set<string>; ghost?: number; ovDate?: number; osmDate?: number }
+interface W extends AtlasPlace { tk?: Tokens; pre?: string[]; app?: string; ids?: string[]; conf?: number; closed?: 'cerrado' | 'temporal'; weak?: boolean; groups?: Set<string>; ghost?: number; /** cuándo dijo un registro público que ese local estaba cerrado */ shut?: number; ovDate?: number; osmDate?: number }
 export type Work = W;
 const tk = (p: W) => (p.tk ??= tokens(p.name.replace(/[,;(].*$/, '')));
 /** ¿Se llaman igual? 0-1. Una sola palabra genérica en común no basta. */
@@ -43,6 +43,25 @@ export function sameName(a: W, b: W): number {
   const common = A.key.filter((w) => B.key.includes(w));
   if (common.length && common.every((w) => GENERIC.has(w)) && (A.key.length > common.length || B.key.length > common.length)) return Math.min(s, 0.5);
   return s;
+}
+/** Dos palabras que suenan igual o a las que les falta una letra («Father», «Fathe»). */
+const alike = (a: string, b: string) => a === b || sound(a) === sound(b) || (Math.min(a.length, b.length) > 4 && Math.abs(a.length - b.length) <= 1 && (a.startsWith(b) || b.startsWith(a)));
+/**
+ * ¿Es este el local que un censo da por cerrado? Más exigente que `sameName`: no se da por cerrada la farmacia Lavapiés porque
+ * cerrara «La Aduana de Lavapiés». Lo que le sobre a un nombre tiene que ser el oficio o la forma jurídica.
+ */
+export function sameShop(o: W, name: string, d: number): boolean {
+  if (TOPO.test(o.cat) || /^(historic|building|heritage|bridge|man_made|amenity:place_of_worship|tourism:(artwork|attraction|museum|viewpoint))/.test(o.cat)) return false;
+  const g = { name } as W, a = tk(o).key, b = tk(g).key;
+  if (sameName(o, g) < 0.85) return o.name.toLowerCase() === name.toLowerCase() && d <= 15;
+  if (typesClash(a, b)) return false;
+  const [s, l] = a.length <= b.length ? [a, b] : [b, a], core = s.filter((w) => !GENERIC.has(w)), own = core.filter((w) => !TYPE.has(w));
+  // Un nombre que solo dice el oficio («Alimentación»), o un bar que ahora es una pescadería: solo en la misma puerta
+  if (d > 15 && (!own.length || (b.some((w) => TYPE.get(w) === 'comer') && groupOf(appOf(o)) !== 'comer'))) return false;
+  // Puerta con puerta basta con que coincida lo que es propio del nombre; más lejos puede ser una sucursal
+  if (d <= 20 && own.length > 1) return true;
+  if (!o.groups?.has('osm') && (own.length > 1 || (d <= 20 && own[0]?.length >= 5))) return true;
+  return core.length > 0 && l.every((x) => ADDS.has(x) || s.some((y) => alike(x, y)));
 }
 const digits = (s?: string) => (s ? s.replace(/\D/g, '').slice(-9) : '');
 const domain = (s?: string) => (s ? s.toLowerCase().replace(/^www\./, '').split('/')[0] : '');
@@ -208,18 +227,20 @@ export function fuse(osm: W[], over: W[], official: W[], ghosts: Ghost[], now: n
         absorb(best, p);
       } else { ix.add(p); out.push(p); }
     }
-  // Lo que OpenStreetMap dice que cerró
-  const g = new Grid<W>();
-  if (ghosts.length) for (const p of out) if (!p.groups!.has('osm')) g.add(p);
-  for (const gh of ghosts)
-    for (const [o, d] of g.near(gh.at, 60)) {
-      if (o.groups!.has('osm') || sameName(o, { name: gh.name } as W) < 0.8) continue;
+  // Lo que ha cerrado, según OpenStreetMap (que lo deja apuntado) o según un censo municipal
+  const census = ghosts.some((x) => x.key === 'oficial'), g = new Grid<W>(), all = census ? new Grid<W>() : g;
+  if (ghosts.length) for (const p of out) { if (!p.groups!.has('osm')) g.add(p); if (census && !p.groups!.has('oficial')) all.add(p); }
+  for (const gh of ghosts) {
+    // El censo es de este mes: también corrige al mapa. Lo que el propio censo tiene abierto con ese nombre no se toca: es otro local
+    const now_ = gh.key === 'oficial';
+    for (const [o, d] of (now_ ? all : g).near(gh.at, 60)) {
+      if (now_ ? !sameShop(o, gh.name, d) : sameName(o, { name: gh.name } as W) < 0.8) continue;
       // Las fechas de Overture son las de la remesa de cada proveedor, no las de una visita: si alguien ha
       // pasado por allí y ha apuntado en OpenStreetMap que cerró en los últimos tres años, eso pesa más
-      if (months(gh.date, now) <= 36) { o.closed = 'cerrado'; o.weak = false; stats.cerradosOsm++; }
+      if (months(gh.date, now) <= 36) { o.closed = 'cerrado'; o.weak = false; if (now_) o.shut = gh.date; stats.cerradosOsm++; }
       o.ghost = gh.date;
-      void d;
     }
+  }
   for (const p of out) score(p, now);
   return { places: out, stats };
 }
@@ -365,8 +386,9 @@ export function score(p: W, now: number) {
   const age = p.date ? months(p.date, now) : 99;
   if (p.closed === 'cerrado') {
     // OpenStreetMap o un registro lo dan por abierto con datos más recientes: hay contradicción
-    const fresher = active && Math.max(p.osmDate ?? 0, G.has('oficial') ? now : 0) > (p.ovDate ?? 0);
-    if (active && (p.weak || fresher || months(p.osmDate ?? 0, now) <= 12)) { p.state = 'contradictorio'; q *= p.weak ? 0.8 : 0.55; }
+    const fresher = active && Math.max(p.osmDate ?? 0, G.has('oficial') ? now : 0) > Math.max(p.ovDate ?? 0, p.shut ?? 0);
+    // Lo cierra un censo y lo siguen dando dos fuentes más: puede haber cerrado
+    if (active && (p.weak || fresher || (p.shut && G.size > 1) || months(p.osmDate ?? 0, now) <= (p.shut ? 24 : 12))) { p.state = 'contradictorio'; q *= p.weak ? 0.8 : 0.55; }
     else { p.state = 'cerrado'; q *= 0.5; }
   } else if (p.closed === 'temporal') { p.state = 'temporal'; q *= 0.7; }
   else if (p.ghost && !active) { p.state = 'contradictorio'; q *= 0.6; }

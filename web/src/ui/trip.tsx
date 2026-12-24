@@ -144,10 +144,10 @@ export function TripPage() {
         <div><b>{all.length}</b><small>{all.length === 1 ? 'día' : 'días'}</small></div>
         <div><b>{all.reduce((n, x) => n + x.d.events.filter((e) => e.sight).length, 0)}</b><small>visitas</small></div>
         <div><b>{t.km}</b><small>km</small></div>
-        <div><b>{t.total ? eur(Math.round(t.total)) : t.unpriced ? '—' : '0 €'}</b><small>{t.unpriced ? (t.total ? 'por persona, al menos' : 'precio sin confirmar') : 'por persona'}</small></div>
+        <div><b>{t.total ? eur(Math.round(t.total)) : t.unpriced ? '—' : '0 €'}</b><small>{t.unpriced ? (t.total ? 'mínimo' : 'sin confirmar') : 'en total'}</small></div>
       </div>
       {s.form.budget !== null && <div class="budget"><div class="space-bar"><i class={t.total > s.form.budget ? 'over' : ''} style={{ width: `${Math.min(100, (t.total / Math.max(1, s.form.budget)) * 100)}%` }} /></div><p class="fine">{eur(Math.round(t.total))} de {eur(s.form.budget)}{t.total <= s.form.budget ? `. Quedan ${eur(Math.round(s.form.budget - t.total))}` : ''}</p></div>}
-      {t.total > 0 && <p class="fine">{COST.filter(([k]) => t.cost[k] > 0).map(([k, l]) => `${l}: ${eur(Math.round(t.cost[k] * 100) / 100)}`).join(' · ')}{s.fuel ? `. Combustible a ${s.fuel}` : ''}</p>}
+      {t.total > 0 && <p class="fine">Por persona. {COST.filter(([k]) => t.cost[k] > 0).map(([k, l]) => `${l}: ${eur(Math.round(t.cost[k] * 100) / 100)}`).join(' · ')}{s.fuel ? `. Combustible a ${s.fuel}` : ''}</p>}
       {t.warnings.map((w) => <p class="note" key={w}>{w}</p>)}
       <div class="acts wrap">
         <Btn n={isKept(s.id) ? 'check' : 'bookmark-simple'} label={isKept(s.id) ? 'Guardado' : 'Guardar'} kind={isKept(s.id) ? 'soft' : 'main'} onClick={() => say(keepTrip(s) ? 'Viaje guardado en el teléfono' : 'No hay espacio para guardar el viaje')} />

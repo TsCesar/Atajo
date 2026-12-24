@@ -158,6 +158,23 @@ test('intención: categorías, marcas, sitio, abierto, de camino', () => {
   assert.equal(parseIntent('Karting Leon').kind, 'name');
 });
 
+test('los tipos de sitio, con la palabra de cada país y de cada lengua de aquí', () => {
+  const near = (q: string) => { const i = parseIntent(q); return i.kind === 'category' && (!i.where || i.where.kind === 'me') ? i.category : i.kind; };
+  for (const [q, c] of [['Apotheke', 'pharmacy'], ['pharmacy near me', 'pharmacy'], ['Farmàcies a prop', 'pharmacy'], ['аптека', 'pharmacy'], ['薬局', 'pharmacy'], ['Tankstelle', 'fuel'], ['gas station', 'fuel'], ['station-service', 'fuel'],
+    ['benzinera', 'fuel'], ['Gasolindegia', 'fuel'], ['Bahnhof', 'train'], ['gare', 'train'], ['Hôtel de ville', 'townhall'], ['Rathaus', 'townhall'], ['ajuntament', 'townhall'], ['supermarché', 'market'], ['Bäckerei', 'bakery'], ['platges', 'beach'], ['praias', 'beach'],
+    ['jatetxea', 'food'], ['EV charging', 'charge'], ['Parkhaus', 'parking'], ['مستشفى', 'hospital'], ['posto de gasolina', 'fuel'], ['airport', 'airport'], ['Flughafen', 'airport']] as const) assert.equal(near(q), c, q);
+  // También los que faltaban en español
+  for (const [q, c] of [['aeropuerto', 'airport'], ['estación de tren', 'train'], ['estaciones de autobús', 'bus'], ['ayuntamiento', 'townhall'], ['bomberos', 'fire'], ['parque de bomberos', 'fire'], ['lavandería', 'laundry'], ['alquiler de coches', 'rental'], ['hospital', 'hospital'], ['museo', 'museum'], ['playa', 'beach']] as const) assert.equal(near(q), c, q);
+  assert.deepEqual([parseIntent('Tankstelle in Köln').category, parseIntent('Tankstelle in Köln').where], ['fuel', { kind: 'place', name: 'koln' }]);
+  assert.deepEqual([parseIntent('pharmacies in New York').category, parseIntent('pharmacies in New York').where], ['pharmacy', { kind: 'place', name: 'new york' }]);
+  assert.deepEqual(parseIntent('boulangerie à Lyon').where, { kind: 'place', name: 'lyon' });
+  // «centros de salud», «estación de tren»: su «de» no es el de un sitio
+  for (const [q, c] of [['centros de salud en León', 'clinic'], ['estación de tren en León', 'train'], ['áreas de autocaravanas en León', 'motorhome'], ['hospital en León', 'hospital'], ['puntos de carga de León', 'charge']] as const) assert.deepEqual([parseIntent(q).kind, parseIntent(q).category, parseIntent(q).where], ['category', c, { kind: 'place', name: 'leon' }], q);
+  assert.deepEqual(parseIntent('Estación de tren de Oviedo').tail, { name: 'oviedo', head: 'Estación de tren' });
+  // Con otra palabra al lado es un nombre, y se busca como está escrito
+  for (const q of ['Apotheke am Markt', 'Gare de Lyon', 'Restaurant Botín', 'Berlin Hauptbahnhof', 'Bank of America', 'Hospital de Órbigo', 'Parque Güell', 'Museo del Prado', 'Aeropuerto de León', 'Playa de las Catedrales', 'Estación de tren de Oviedo', 'Airport Hotel']) { const i = parseIntent(q); assert.deepEqual([i.kind, i.text], ['name', q]); }
+});
+
 test('banco real: Photon caído → Nominatim; un nombre exacto lejano gana a un parecido cercano', async () => {
   const MAD: [number, number] = [-3.7038, 40.4168];
   const env = fakeEnv([

@@ -1,3 +1,4 @@
 # Países que se generan al cambiar este fichero (uno por línea; «ES 260101» parte de una generación antigua)
-# Lote 20 (24/12): Estados Unidos, con los cinco millones de fichas más fiables de Overture y todo lo de OpenStreetMap.
-US
+# Lote 21 (24/12): España, con los cierres del censo de Madrid también sobre lo que solo dice OpenStreetMap (y sin tocar lo que el
+# propio censo tiene abierto), y con las direcciones y los nombres de los registros como los escribiría una persona.
+ES

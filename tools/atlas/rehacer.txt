@@ -1,5 +1,10 @@
-# Países que se rehacen con las reglas de hoy al cambiar este fichero (TODOS o uno por línea).
+# Países que se rehacen con las reglas de hoy al cambiar este fichero (TODOS o uno por línea; «GR:antes» parte de la versión anterior).
 # 24/12: municipios de verdad, clases críticas y fiabilidad medida en todo lo publicado (TODOS).
 # 24/12 (2): lo conocido del mundo dice su ciudad, y los países que salieron con el mapa del lote 17.
-# 24/12 (3): nombres que dicen que han cerrado, textos mal codificados y sitios repetidos, en todo lo publicado.
-TODOS
+# 24/12 (3): nombres que dicen que han cerrado, textos mal codificados y sitios repetidos, en todo lo publicado (TODOS).
+# 24/12 (4): en griego «κλειστό» también es «cubierto»: la regla de cierres quitó 560 pabellones. Vuelven desde la versión anterior.
+#            En Japón y Corea se entienden además los cierres pegados al nombre («閉店», con fecha).
+GR:antes
+CY:antes
+JP:antes
+KR:antes

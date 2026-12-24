@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { door, uniteSights, uniteTwins, type Work } from '../../../tools/atlas/fusion.ts';
-import { clean, nameSays, tidy } from '../../../tools/atlas/limpieza.ts';
+import { address, quiet, clean, nameSays, tidy } from '../../../tools/atlas/limpieza.ts';
 import { SRC } from '../../src/atlas/format.ts';
 
 const st = () => ({ textos: 0, sinNombre: 0, cierres: 0, temporales: 0 });
@@ -19,14 +19,15 @@ test('textos: códigos de página web, alfabetos mal leídos y letras de fantas�
 test('un nombre que dice que ha cerrado', () => {
   const s = (n: string, c = 'restaurant') => { const x = nameSays(n, c); return [x.name, x.state]; };
   assert.deepEqual(s('The Gas Lamp Lounge (Closed)', 'amenity:bar'), ['The Gas Lamp Lounge', 'cerrado']);
-  assert.deepEqual(s('Burton - CLOSED'), ['Burton', 'cerrado']); assert.deepEqual(s('Bodegas Iban - CERRADO'), ['Bodegas Iban', 'cerrado']); assert.deepEqual(s('Boulangerie (fermée)'), ['Boulangerie', 'cerrado']);
+  assert.deepEqual(s('Burton - CLOSED'), ['Burton', 'cerrado']); assert.deepEqual(s('Bodegas Iban - CERRADO'), ['Bodegas Iban', 'cerrado']); assert.deepEqual(s('Boulangerie (fermée)'), ['Boulangerie', 'cerrado']); assert.deepEqual(s('Ταβέρνα Ζορμπάς (κλειστό)'), ['Ταβέρνα Ζορμπάς', 'cerrado']);
   assert.deepEqual(s('Tejidos Jm Rodriguez. Cerrado Por Jubilación'), ['Tejidos Jm Rodriguez', 'cerrado']); assert.deepEqual(s('GESCHLOSSEN - Johanniter-Kita Krümelkiste'), ['Johanniter-Kita Krümelkiste', 'cerrado']);
   assert.deepEqual(s('Kindergarten Wilhelmspflege, geschlossen seit 2025'), ['Kindergarten Wilhelmspflege', 'cerrado']);
   assert.deepEqual(s('El Diez (CERRADO TEMPORALMENTE)'), ['El Diez', 'temporal']); assert.deepEqual(s('GILAUTO (Servicio Oficial cerrado temporalmente)'), ['GILAUTO', 'temporal']);
   assert.deepEqual(s('Factory Colchón - Nos trasladamos a C/Orense 24'), ['Factory Colchón', 'cerrado']); assert.deepEqual(s('Cerrado permanentemente'), ['', 'cerrado']);
   assert.deepEqual(s('Iglesia de San Bartolomé (desaparecida)', 'historic:ruins'), ['Iglesia de San Bartolomé (desaparecida)', 'cerrado']);
+  for (const [n, name, st] of [['カルディコーヒーファーム 犬山店【2/26(日)閉店】', 'カルディコーヒーファーム 犬山店', 'cerrado'], ['幡随院長兵衛 閉店', '幡随院長兵衛', 'cerrado'], ['閉店 シャレニーながの東急百貨店', 'シャレニーながの東急百貨店', 'cerrado'], ['浜乃湯(廃業)', '浜乃湯', 'cerrado'], ['TREK Bicycle 大阪なんば（直営店）※3/15で閉店しました', 'TREK Bicycle 大阪なんば（直営店）', 'cerrado'], ['삼성주유소 (휴업중)', '삼성주유소', 'temporal'], ['古民家カフェ はらっぱ 【現在休業期間中】', '古民家カフェ はらっぱ', 'temporal']]) assert.deepEqual(s(n, 'cafe'), [name, st], n);
   // Ni las fincas francesas, ni los topónimos, ni un día de descanso
-  for (const [n, c] of [['La Ferme des Chênes', 'cottage'], ['Camping (à la ferme)', 'campground'], ['Cerrada de los Valles', 'place:locality'], ['supersol (Cerrado de Calderón)', 'convenience_store'], ['Bar Pepe (cerrado los lunes)', 'bar'], ['Bridge (closed to the public)', 'historic:bridge'], ['Psychiatric Closed Ward', 'hospital'], ['Cerrado por Derribo', 'bar'], ['Colegio Cerrado de Calderón', 'amenity:school']]) assert.equal(nameSays(n, c).state, undefined, n);
+  for (const [n, c] of [['La Ferme des Chênes', 'cottage'], ['Camping (à la ferme)', 'campground'], ['Cerrada de los Valles', 'place:locality'], ['supersol (Cerrado de Calderón)', 'convenience_store'], ['Bar Pepe (cerrado los lunes)', 'bar'], ['Bridge (closed to the public)', 'historic:bridge'], ['Psychiatric Closed Ward', 'hospital'], ['Cerrado por Derribo', 'bar'], ['Κλειστό Γυμναστήριο Θήβας', 'basketball_court'], ['Δημοτικό Κλειστό Κολυμβητήριο Νέας Ορεστιάδας', 'swimming_pool'], ['休業日カフェ', 'cafe'], ['閉店セール本舗', 'clothing_store'], ['閉院の可能性 フルヤ医院', 'hospital'], ['Colegio Cerrado de Calderón', 'amenity:school']]) assert.equal(nameSays(n, c).state, undefined, n);
 });
 
 test('limpiar un lugar: qué se queda, qué se marca y qué sale', () => {
@@ -64,4 +65,15 @@ test('el mismo negocio dos veces, con el punto en dos sitios, es uno; dos sucurs
   assert.equal(n(school('w1', 0), school('w2', 0.001)), 1, 'dos edificios del mismo instituto'); assert.equal(n(school('w1', 0), school('w2', 0.01)), 0);
   const fuel = (id: string, x: number) => place('Área de Gallur', 'amenity:restaurant', { id, muni: 1, src: SRC.osm, at: [-5.57 + x, 42.6] }); assert.equal(n(fuel('w1', 0), fuel('w2', 0.002)), 0, 'a los dos lados de la autovía');
   const l = [b('g1', { addr: 'Calle Carrera 14', q: 60, phone: '+34635821270' }), b('n1', { src: SRC.osm, addr: 'Calle Carrera, 14', at: far, q: 85 })]; uniteTwins(l); assert.deepEqual([l.length, l[0].id, l[0].phone, l[0].state, l[0].q], [1, 'n1', '+34635821270', 'confirmado', 94]);
+});
+
+test('direcciones de los registros, como las escribiría una persona', () => {
+  for (const [a, b] of [['Calle FUENTE HELECHA S/N', 'Calle Fuente Helecha, s/n'], ['C/ Iglesia, Nº 29', 'Calle Iglesia, 29'], ['C/virgen de la Vega, S/n.', 'Calle Virgen de la Vega, s/n'], ['CALLE AMILCAR BARCA Nº S/N Compl.Dom. SANCTI PETRI-LA BARROSA', 'Calle Amilcar Barca, s/n'],
+    ['CALLE RIOS Nº - Calif.Nº 9', 'Calle Rios, 9'], ['AVENIDA DE LA BUHAIRA Nº 4 Pta/Letra 34 Compl.Dom. LOCAL ESQUINA C/BLANCO WHITE', 'Avenida de la Buhaira, 4'], ['Cl San Fernando, 25-b', 'Calle San Fernando, 25-b'], ['Ctra. N-601, Km. 12', 'Carretera N-601, Km. 12'], ['Calle Gran Vía, 28', 'Calle Gran Vía, 28'],
+    ['Plaza dos de Mayo, 7', 'Plaza Dos de Mayo, 7'], ['Calle Alfonso XII, 3', 'Calle Alfonso XII, 3'], ['NA, s/n', undefined], ['s/n', undefined]] as const) assert.equal(address(a), b, a);
+  for (const [a, b, t] of [['CT DE GOMBRÈN, 20, 20', 'Carretera de Gombrèn, 20', ''], ["CR D'OLOT, 16-20, 16-20", "Carrer d'Olot, 16-20", ''], ['C. de la Pau, 12, Masquefa, 12', 'Carrer de la Pau, 12', 'Masquefa'], ['C. Riu Guadalquivir, 1-13, Prat de Llobregat, el, 1-13', 'Carrer Riu Guadalquivir, 1-13', ''],
+    ['Urb. Riu-Club, Riudecols, Riudecols', 'Urb. Riu-Club', 'Riudecols'], ['Camí dels Bombers, s/n (al costat de la Depuradora), s/n', 'Camí dels Bombers, s/n', ''], ["Av Portal de L'àngel, 38", "Avinguda Portal de l'Àngel, 38", ''], ['Pg Gràcia, 17', 'Passeig Gràcia, 17', '']] as const) assert.equal(address(a, true, t), b, a);
+});
+test('nombres escritos a gritos', () => {
+  for (const [a, b] of [['PISTA POLIESPORTIVA LA PAU', 'Pista Poliesportiva la Pau'], ["PORT DE L'AMPOLLA", "Port de l'Ampolla"], ['CAP DR. JOSEP TORNER', 'CAP Dr. Josep Torner'], ['BIBLIOTECA I AULA ANTONI JONCH', 'Biblioteca i Aula Antoni Jonch'], ['INSTITUT JAUME I', 'Institut Jaume I'], ['ZINEMA7 HOTEL', 'ZINEMA7 Hotel'], ['MUSAC', 'MUSAC'], ['Bar MAMBO', 'Bar MAMBO']] as const) assert.equal(quiet(a), b, a);
 });

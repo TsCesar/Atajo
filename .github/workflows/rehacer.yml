@@ -22,11 +22,11 @@ jobs:
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json
           pub = json.load(open('lugares.json'))['paises']
-          w = [x.strip().upper() for x in open('tools/atlas/rehacer.txt') if x.strip() and not x.startswith('#')]
-          l = sorted(pub if 'TODOS' in w else [c for c in w if c in pub], key=lambda c: -pub[c]['n'])
+          w = [x.strip().upper().replace(':ANTES', ':antes') for x in open('tools/atlas/rehacer.txt') if x.strip() and not x.startswith('#')]
+          l = sorted(pub if 'TODOS' in w else [c for c in w if c[:2] in pub], key=lambda c: -pub[c[:2]]['n'])
           g = [[0, []] for _ in range(min(10, max(1, len(l))))]
           for c in l:
-              m = min(g, key=lambda x: x[0]); m[0] += pub[c]['n'] + 150000; m[1].append(c)
+              m = min(g, key=lambda x: x[0]); m[0] += pub[c[:2]]['n'] + 150000; m[1].append(c)
           print('grupos=' + json.dumps([' '.join(x[1]) for x in g if x[1]]))
           PY
   grupo:

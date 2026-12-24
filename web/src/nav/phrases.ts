@@ -22,6 +22,9 @@ const ORD = ['', 'primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', '
 const ORD_M = ['', 'primer', 'segundo', 'tercer', 'cuarto', 'quinto', 'sexto'];
 export const ordinal = (n: number) => ORD[n] ?? `salida ${n}`;
 
+/** «12.620», como se escribe en español (hasta cuatro cifras, sin punto). */
+export const fmtN = (n: number) => n.toLocaleString('es-ES');
+
 /** Distancia para la pantalla. */
 export function fmtDist(m: number): string {
   if (m < 0) m = 0;

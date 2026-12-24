@@ -98,7 +98,23 @@ encontrando por su nombre. En los bares y restaurantes de Madrid eso aparta 5.00
 las que quedan existe alrededor del 82 %, antes el 72 %. Es una estimación con un solo censo y un solo tipo de negocio: en otros
 países puede ser distinto.
 
-## 4. Por país
+### Lo que se ha quitado de en medio
+''')
+L = [(x.get('rehecho') or {}) | {k: x[k] for k in ('limpieza', 'repetidos') if k in x} for x in R.values()]
+li = lambda k: sum((x.get('limpieza') or {}).get(k, 0) for x in L); rp = lambda k: sum((x.get('repetidos') or {}).get(k, 0) for x in L if isinstance(x.get('repetidos'), dict))
+eli = (R['ES'].get('rehecho') or {}); eli, erp = eli.get('limpieza') or R['ES'].get('limpieza') or {}, eli.get('repetidos') or {}
+print(f'''Los datos abiertos traen el mismo negocio varias veces, cierres que solo dice el nombre («Burton - CLOSED») y textos rotos. Contado en
+los {len(L)} países:
+
+| | Todos | España |
+| --- | ---: | ---: |
+| El mismo negocio dos veces, con el punto en dos sitios | {es(rp('negocios'))} | {es(erp.get('negocios', 0))} |
+| El mismo monumento o museo dos veces | {es(rp('monumentos'))} | {es(erp.get('monumentos', 0))} |
+| Cierres que decía el propio nombre | {es(li('cierres') + li('temporales'))} | {es(eli.get('cierres', 0) + eli.get('temporales', 0))} |
+| Nombres y direcciones ilegibles, arreglados | {es(li('textos'))} | {es(eli.get('textos', 0))} |
+| Fichas sin un nombre de verdad («-», «test», «Rótulo no informado») | {es(li('sinNombre'))} | {es(eli.get('sinNombre', 0))} |
+''')
+print('''## 4. Por país
 
 | País | Sitios | Contrastados | Teléfono | Horario | Municipios con algún sitio | Paquete | Datos del |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |''')
@@ -114,12 +130,12 @@ print('''
 | --- | ---: | ---: |''')
 for k, n in TIPOS: print(f'| {n} | {es(cat[k])} | {es(E.get(k, 0))} |')
 viejas = [c for c, r in R.items() if (r.get('reglas') or 1) < 2]
-print(f'''| Con categoría reconocida o no, en total | {es(tot)} | {es(R['ES']['lugares']) if 'ES' in R else '—'} |
-
+print(f'''| Con categoría reconocida o no, en total | {es(tot)} | {es(R['ES']['lugares']) if 'ES' in R else '—'} |''')
+if viejas: print(f'''
 En {len(viejas)} países estos recuentos se hicieron con las reglas de clasificación anteriores y están inflados en hospitales,
 talleres, estaciones y bomberos (ver [`busqueda.md`](busqueda.md)). La app ya aplica las reglas nuevas al leerlos, así que las
-listas salen bien; los recuentos se corrigen cuando se rehaga cada país.
-
+listas salen bien; los recuentos se corrigen cuando se rehaga cada país.''')
+print('''
 ## 6. Qué cambia de una generación a otra
 
 Cambios detectados en la última generación de cada país frente a la anterior:

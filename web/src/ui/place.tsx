@@ -3,7 +3,7 @@ import { useEffect } from 'preact/hooks';
 import { wiki, type Wiki } from '../api/extras.ts';
 import { FUELS, fmtPrice } from '../api/fuel.ts';
 import { host } from '../native/bridge.ts';
-import { fmtDist } from '../nav/phrases.ts';
+import { fmtDist, fmtN } from '../nav/phrases.ts';
 import { aheadOf, back, checkNow, countriesWithPlaces, directions, editPlan, facetsOf, me, online, openCategory, openPlace, plan, push, refilter, resort, results, retry, say, setHome, setWork, showMore, showWeak, stack, type Scope } from '../state/app.ts';
 import { fixesOf } from '../state/corrections.ts';
 import { gazetteer, type Town } from '../search/gazetteer.ts';
@@ -147,7 +147,7 @@ export function Results() {
   const priced = r.list.some((p) => p.fuel);
   const sc = r.scope;
   const where = sc.kind === 'muni' ? (r.area ? `en ${r.area}` : 'en el municipio') : sc.kind === 'region' ? (r.area ? `en la provincia de ${r.area}` : 'en la provincia') : sc.kind === 'country' ? `en ${r.area ?? countryName(sc.cc)}` : sc.kind === 'view' ? 'en la zona visible' : sc.kind === 'route' ? 'en tu ruta' : sc.kind === 'dest' ? 'alrededor del destino' : sc.kind === 'place' ? `cerca de ${sc.name}` : r.radius && Number.isFinite(r.radius) && r.radius > 0 ? `a menos de ${fmtDist(r.radius)}` : 'cerca';
-  const count = r.all.length ? `${r.list.length < r.all.length ? `${r.list.length} de ${r.all.length}` : r.list.length}${r.more ? ' o más' : ''} ${r.all.length === 1 ? 'sitio' : 'sitios'} ${where}${priced ? `, precio de ${fl.label.toLowerCase()}` : ''}` : r.loading ? `Buscando ${where}…` : r.error ? 'Búsqueda sin completar' : `Nada ${where}`;
+  const count = r.all.length ? `${r.list.length < r.all.length ? `${fmtN(r.list.length)} de ${fmtN(r.all.length)}` : fmtN(r.list.length)}${r.more ? ' o más' : ''} ${r.all.length === 1 ? 'sitio' : 'sitios'} ${where}${priced ? `, precio de ${fl.label.toLowerCase()}` : ''}` : r.loading ? `Buscando ${where}…` : r.error ? 'Búsqueda sin completar' : `Nada ${where}`;
   const pick = (k: Scope['kind']) => {
     other.value = null;
     if (k !== 'place' && k !== 'country') openCategory(r.cat, { kind: k } as Scope, r.pre);

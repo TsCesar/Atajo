@@ -15,7 +15,7 @@ import { countriesNear, countryAt, countryNamed } from '../../src/api/world.ts';
 import { readSchema, schemaHours, compare } from '../../src/atlas/verify.ts';
 import { appCategoryOfPlace, kindForPlace } from '../../src/search/categories.ts';
 import { Gazetteer } from '../../src/search/gazetteer.ts';
-import { rankAll, runSearch, type Env } from '../../src/search/engine.ts';
+import { betterAddress, rankAll, runSearch, type Env } from '../../src/search/engine.ts';
 import { tokens } from '../../src/search/text.ts';
 import { Line, type LngLat } from '../../src/util/geo.ts';
 import { isWeak, split, stateOf } from '../../src/util/live.ts';
@@ -131,6 +131,12 @@ test('«Mezquita de Córdoba»: la de Córdoba, y la de Madrid nunca como exacta
   const mad = r.hits.find((p) => p.name === 'La Mezquita de Córdoba');
   assert.ok(!mad || (mad.quality === 'partial' && mad.away!.town === 'Córdoba' && mad.away!.km > 250));
 });
+test('«Farmacias Ponferrada», sin «en», es la lista de Ponferrada; «Farmacia Ponferrada» puede ser su nombre', async () => {
+  const i = async (q: string) => (await runSearch(env(), q, { near: LEON })).intent;
+  const a = await i('Farmacias Ponferrada'); assert.deepEqual([a.kind, a.category, a.where], ['category', 'pharmacy', { kind: 'place', name: 'Ponferrada' }]);
+  const b = await i('Tankstellen Berlin'); assert.equal(b.kind, 'name', 'en otro idioma hace falta la preposición');
+  assert.equal((await i('Farmacia Ponferrada')).kind, 'name'); assert.equal((await i('Hotel Astorga')).kind, 'name');
+});
 test('si lo de Córdoba no se encuentra, lo de Madrid sigue sin ser exacto', () => {
   const mad = { id: 'x', name: 'La Mezquita de Córdoba', at: [-3.6457, 40.3957] as LngLat, kind: 'Restaurante', src: ['atlas'], conf: 0.6 };
   const [p] = rankAll(tokens('Mezquita de Córdoba'), 'Mezquita de Córdoba', [[mad]], MADRID, { name: 'Córdoba', at: CORDOBA, town: true, strong: true });
@@ -146,6 +152,16 @@ test('karting: «Karting GP de León» y «Karting León» llegan al mismo sitio
     const r = await runSearch(env(), q, { near: LEON });
     assert.equal(r.hits[0]?.name, 'Karting GP León', q);
   }
+});
+test('de dos direcciones del mismo sitio, la que lleva número', () => {
+  assert.equal(betterAddress('calle de los Museos, León', 'Pl. de San Marcelo, 5'), 'Pl. de San Marcelo, 5');
+  assert.equal(betterAddress('Calle Ancha, 12, León', 'Calle Ancha, 14'), 'Calle Ancha, 12, León');
+  assert.equal(betterAddress('24226, Villaturiel, León', 'Calle Real, 3'), 'Calle Real, 3', 'un código postal no es un portal');
+  assert.equal(betterAddress('Carretera N-601, León', 'Avenida de Madrid, 70'), 'Avenida de Madrid, 70');
+  assert.equal(betterAddress(undefined, 'Calle Real'), 'Calle Real'); assert.equal(betterAddress('Calle Real', undefined), 'Calle Real');
+  const at: LngLat = [-5.57074, 42.5984], base = { name: 'Casa Botines', at, kind: 'Museo' };
+  const [p] = rankAll(tokens('Casa Botines'), 'Casa Botines', [[{ ...base, id: 'osm:w45522253', address: 'calle de los Museos, León', src: ['osm'] }], [{ ...base, id: 'lp:x', address: 'Pl. de San Marcelo, 5', src: ['osm', 'oficial'] }]], LEON);
+  assert.equal(p.address, 'Pl. de San Marcelo, 5');
 });
 test('el resultado del índice se completa con la ficha', async () => {
   const r = await runSearch(env(), 'Farmacia Ordoño', { near: LEON });
@@ -165,6 +181,21 @@ test('fusión: dos fuentes confirman; un registro mercantil no cierra un sitio q
   assert.equal(by('Bar La Plaza').state, 'confirmado');
   assert.equal(by('Taller Ruiz').state, 'contradictorio');
   assert.equal(by('Tienda Lola').state, 'cerrado');
+});
+test('un censo municipal cierra lo que da por cerrado, y no lo que se le parece', () => {
+  const at = (m: number): LngLat => [LEON[0] + m / 82000, LEON[1]], gh = (name: string, m = 0) => ({ name, at: at(m), date: 202612, key: 'oficial' });
+  const one = (o: Work[], v: Work[], ofi: Work[], ...g: ReturnType<typeof gh>[]) => Object.fromEntries(fuse(o, v, ofi, g, 202612).places.map((p) => [p.name, p.state]));
+  const meta = { src: SRC.meta, conf: 0.9 }, ofi = { src: SRC.oficial, date: 202612 };
+  // Solo en el mapa: si nadie lo ha tocado en años, cerrado; si se acaba de revisar, no se sabe quién tiene razón
+  assert.deepEqual(one([W('n1', 'Doble V', at(4), 'amenity:bar', { date: 201510 })], [], [], gh('Cafe Doble V Bar')), { 'Doble V': 'cerrado' });
+  assert.deepEqual(one([W('n1', 'La Piola', at(4), 'amenity:bar', { date: 202610 })], [], [], gh('Bar la Piola')), { 'La Piola': 'contradictorio' });
+  assert.deepEqual(one([W('n1', 'Alto Bardero', at(1), 'amenity:restaurant', { date: 201910 })], [W('g1', 'Alto Bardero', at(2), 'restaurant', meta)], [], gh('Alto Bardero')), { 'Alto Bardero': 'contradictorio' });
+  assert.deepEqual(one([], [W('g1', 'Crazy Mary Libreria & Co', at(7), 'bookstore', meta)], [], gh('Crazy Mary')), { 'Crazy Mary Libreria & Co': 'cerrado' });
+  // El censo tiene otro abierto con ese nombre: se ha mudado de portal, y sigue abierto
+  assert.deepEqual(one([], [], [W('m1', 'Angel Sanz Estilista', at(47), 'shop:hairdresser', ofi)], gh('Angel Sanz Estilista')), { 'Angel Sanz Estilista': 'confirmado' });
+  // Ni la farmacia del barrio, ni una estación, ni la sucursal de más allá
+  const quiet = one([W('n1', 'Lavapiés', at(40), 'amenity:pharmacy', { date: 202611 }), W('n2', 'Tribunal', at(50), 'railway:station', { date: 202612 }), W('n3', 'La Paloma', at(36), 'shop:seafood', { date: 202611 })], [], [], gh('La Aduana de Lavapies'), gh('Tribunal de Cuentas'), gh('Bar la Paloma'));
+  assert.ok(Object.values(quiet).every((x) => x !== 'cerrado' && x !== 'contradictorio'), JSON.stringify(quiet));
 });
 test('fusión: un negocio pequeño no desaparece dentro de otro que comparte una palabra', () => {
   const at = (m: number): LngLat => [-5.57 + m / 82000, 42.6];

@@ -10,7 +10,7 @@ import { isFree, SECTIONS } from '../explore/sections.ts';
 import { closest, placeOf, type SightScope } from '../explore/sights.ts';
 import { view } from '../map/view.ts';
 import { host } from '../native/bridge.ts';
-import { fmtDist } from '../nav/phrases.ts';
+import { fmtDist, fmtN } from '../nav/phrases.ts';
 import { gazetteer, type Town } from '../search/gazetteer.ts';
 import { fold } from '../search/text.ts';
 import { back, destination, directions, me, openCategory, openPlace, plan, push, say, sightsFamily } from '../state/app.ts';
@@ -54,7 +54,7 @@ export const Card = ({ s, big }: { s: Sight; big?: boolean }) => (
 export function Carousel({ title, about, n, onMore, children }: { title: string; about?: string; n?: number; onMore?: () => void; children: ComponentChildren }) {
   return (
     <section class="xsec">
-      <div class="xsec-h"><h2>{title}</h2>{onMore && <button type="button" class="link" onClick={onMore}>Ver todo{n ? ` (${n})` : ''}</button>}</div>
+      <div class="xsec-h"><h2>{title}</h2>{onMore && <button type="button" class="link" onClick={onMore}>Ver todo{n ? ` (${fmtN(n)})` : ''}</button>}</div>
       {about && <p class="xsec-a">{about}</p>}
       <div class="carousel">{children}</div>
     </section>
@@ -136,14 +136,14 @@ export function SightsPage({ scope }: { scope?: SightScope }) {
             <Btn n="map-trifold" label="Mapa" onClick={() => push({ id: 'sightsmap' })} />
             <Btn n="bookmark-simple" label="Mis sitios" onClick={() => push({ id: 'mysights' })} />
           </div>
-          <label class="search-field"><Icon n="magnifying-glass" s={20} /><input type="search" placeholder={`Buscar entre ${all.length} sitios`} aria-label="Buscar en la guía" value={find.value} onInput={(e) => (find.value = e.currentTarget.value)} /></label>
+          <label class="search-field"><Icon n="magnifying-glass" s={20} /><input type="search" placeholder={`Buscar entre ${fmtN(all.length)} sitios`} aria-label="Buscar en la guía" value={find.value} onInput={(e) => (find.value = e.currentTarget.value)} /></label>
           {hits ? (hits.length ? <SightList list={hits} /> : <p class="empty">Nada con ese nombre en esta guía.</p>) : (
             <>
               {secs.map((x, i) => <Carousel key={x.id} title={x.label} about={x.about} n={x.l.length} onMore={() => push({ id: 'sightlist', section: x.id })}>{x.l.slice(0, 12).map((s) => <Card key={s.id} s={s} big={i === 0} />)}</Carousel>)}
               {t.events.length > 0 && <section class="xsec"><div class="xsec-h"><h2>Estos días</h2>{t.events.length > 5 && <button type="button" class="link" onClick={() => push({ id: 'sightlist', section: 'agenda' })}>Ver todo ({t.events.length})</button>}</div>{t.events.slice(0, 5).map((e) => <EventRow key={e.id} e={e} />)}</section>}
               {t.away.length > 0 && <Carousel title="Escapadas" about="A menos de 110 km" n={t.away.length} onMore={() => push({ id: 'sightlist', section: 'escapadas' })}>{t.away.slice(0, 12).map((s) => <Card key={s.id} s={s} />)}</Carousel>}
               <h3 class="sec">Más</h3>
-              <Row lead={<i class="dot"><Icon n="list" s={18} /></i>} title={`Ver los ${all.length} sitios`} sub="De más a menos destacados" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'sightlist', section: 'todo' })} />
+              <Row lead={<i class="dot"><Icon n="list" s={18} /></i>} title={`Ver los ${fmtN(all.length)} sitios`} sub="De más a menos destacados" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'sightlist', section: 'todo' })} />
               {job ? <Row lead={<i class="dot"><Icon n="download-simple" s={18} /></i>} title={`Guardando la guía: ${Math.round((job.done / Math.max(1, job.total)) * 100)} %`} end={<Btn n="x" label="Cancelar" hideLabel kind="plain" onClick={cancelGuide} />} /> : !t.saved && <Row lead={<i class="dot"><Icon n="download-simple" s={18} /></i>} title="Descargar esta guía" sub="Textos y una foto de cada sitio, para usarla sin conexión" onClick={save} />}
             </>
           )}

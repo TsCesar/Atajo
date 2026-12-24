@@ -4,6 +4,7 @@ import { fmtClock } from '../nav/phrases.ts';
 import { refilter, results } from '../state/app.ts';
 import { settings } from '../state/settings.ts';
 import { CONNECTORS, filterCount, noFilters, type Filters } from '../util/facts.ts';
+import { fmtN } from '../nav/phrases.ts';
 import { Btn, Choice, Modal, Toggle } from './kit.tsx';
 
 /** El panel se pinta encima de todo (fuera de la hoja de resultados, que puede estar a media altura). */
@@ -39,7 +40,7 @@ function FilterPanel({ onClose }: { onClose: () => void }) {
   );
   return (
     <Modal title="Filtros" onClose={onClose}>
-      <p class="fine">{r.list.length} de {r.all.length} {r.all.length === 1 ? 'sitio' : 'sitios'}. Lo que no se sabe (horario, accesos, conectores) no cuenta como cumplido.</p>
+      <p class="fine">{fmtN(r.list.length)} de {fmtN(r.all.length)} {r.all.length === 1 ? 'sitio' : 'sitios'}. Lo que no se sabe (horario, accesos, conectores) no cuenta como cumplido.</p>
       <Toggle on={f.open} label="Abierto ahora" sub="Solo los que tienen horario y está abierto" onChange={(v) => set({ open: v })} />
       <Toggle on={f.access} label="Accesible en silla de ruedas" onChange={(v) => set({ access: v })} />
       <p class="flabel">{r.route ? 'Por delante, como mucho' : 'Distancia, como mucho'}</p>

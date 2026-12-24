@@ -49,18 +49,25 @@ const NOTHING = /^(r[oó]tulo no informado|sin (r[oó]tulo|nombre|informaci[oó]
 const FACILITY = /^amenity:(toilets|parking|drinking_water|atm|charging_station|fuel|shower|recycling|telephone|post_box|vending_machine|bicycle_parking|shelter)|^highway:|^leisure:(picnic_table|playground)/;
 
 // --- nombres que dicen que ha cerrado --------------------------------------------------------------------------------
-const SHUT = String.raw`(?:closed|cerrad[oa]s?|clausurad[oa]|geschlossen|ferm(?:é|ée|és|ées)|chius[oa]|encerrad[oa]|gesloten|tancada?|tancat|pechad[oa]|zamkni[eę]t[eya]|nieczynn[eya]|zavřeno|uzavřeno|zatvoren[oa]?|închis|lukket|stängt|suljettu|κλειστ[όή]|закрыт[оа]?|kapalı|kapandı|閉店|閉業|休業中?|폐업)`;
+const SHUT = String.raw`(?:closed|cerrad[oa]s?|clausurad[oa]|geschlossen|ferm(?:é|ée|és|ées)|chius[oa]|encerrad[oa]|gesloten|tancada?|tancat|pechad[oa]|zamkni[eę]t[eya]|nieczynn[eya]|zavřeno|uzavřeno|zatvoren[oa]?|închis|lukket|stängt|suljettu|κλειστ[όή]|закрыт[оа]?|kapalı|kapandı|閉店|閉業|閉院|閉館|廃業|休業中?|폐업|폐점|휴업중?)`;
 const BEFORE = String.raw`(?:(?:now|permanently|temporarily|temp\.?|currently|presently|at (?:the )?moment|already|actualmente|definitivamente|temporalmente|ya|vor[uü]bergehend|derzeit|dauerhaft|f[uü]r immer|endg[uü]ltig|leider|zur ?zeit|d[ée]finitivement|temporairement|actuellement|tijdelijk|definitief|midlertidig|tillfälligt|is|est|ist|está|esta)\s+)*`;
 const AFTER = String.raw`(?:[\s,.:;–—-]*(?:permanente(?:mente)?|definitiv[oa](?:mente|men)?|temporal(?:mente)?|temporaneamente|temporariamente|per sempre|permanently|temporarily|down|relocated|moved|retired|d[ée]finitivement|temporairement|provisoirement|(?:por|desde|hasta|for|since|until|due to|seit|wegen|bis|ab|depuis|pour|jusqu|per|dal|fino|sinds|van|od)\b[^()\[\]]{0,40}|(?:19|20)\d\d|!+))*`;
 const IN = new RegExp(String.raw`\s*[(\[（【]\s*${BEFORE}${SHUT}(?![\p{L}])${AFTER}\s*[.!]*\s*[)\]）】]`, 'iu');
 const END = new RegExp(String.raw`(?:\s*[-–—:|/*]+\s*|[.,;…]+\s+)${BEFORE}${SHUT}(?![\p{L}])${AFTER}\s*[.!*]*$`, 'iu');
-const START = new RegExp(String.raw`^\W*${BEFORE}${SHUT}(?![\p{L}])${AFTER}\s*[-–—:!*|]+\s*(?=\S)`, 'iu');
-const ALONE = new RegExp(String.raw`^\W*${BEFORE}${SHUT}(?![\p{L}])${AFTER}\W*$`, 'iu');
+const START = new RegExp(String.raw`^[^\p{L}\p{N}]*${BEFORE}${SHUT}(?![\p{L}])${AFTER}\s*[-–—:!*|]+\s*(?=\S)`, 'iu');
+// (`\W` no vale aquí: para él las letras griegas o japonesas no son letras, y «Κλειστό Γυμναστήριο», un pabellón cubierto, «cerraba»)
+const ALONE = new RegExp(String.raw`^[^\p{L}\p{N}]*${BEFORE}${SHUT}(?![\p{L}])${AFTER}[^\p{L}\p{N}]*$`, 'iu');
 const SHOUT = /^(CLOSED|GESCHLOSSEN|CERRADO|CERRADA|FERMÉE?|CHIUSO|GESLOTEN)\s+(?=.*\p{Ll})/u;
 const PHRASE = /[\s,.;:~–—-]*(?:\b(?:is|are) )?(?:\b(?:permanently|temporarily|now) closed\b|\bclosed (?:permanently|temporarily|down)\b|\bcerrad[oa]s? (?:permanente|definitiva|temporal)mente|\bcerrad[oa]s? por (?:reforma|obra|jubilaci|traspaso|cese|defunci|liquidaci)\S*|(?:dauerhaft|vor[uü]bergehend|f[uü]r immer|endg[uü]ltig|derzeit(?: vorsorglich)?) geschlossen|ferm[ée]e?s? (?:d[ée]finitivement|temporairement|provisoirement)|fermeture d[ée]finitive|chius[oa] (?:definitivamente|temporaneamente|per sempre)|(?:definitief|tijdelijk) gesloten|encerrad[oa] (?:permanente|definitiva|temporaria)mente).*$/iu;
 const MOVED = /[\s,.;:–—(-]*(?:nos (?:hemos )?(?:traslad(?:amos|ado)|mudado)|we(?:'ve| have) (?:moved|relocated)|has (?:moved|relocated) to|(?:closed|cerrado)[^()]{0,6}(?:relocated|trasladado)|(?:wir sind |ist )?umgezogen (?:nach|in)|nous avons d[ée]m[ée]nag[ée]|ci siamo trasferiti|zijn verhuisd|estamos em novo endere[çc]o).*$/iu;
+// En japonés, chino y coreano va pegado al nombre y a veces con la fecha: «カルディ犬山店【2/26(日)閉店】», «幡随院長兵衛 閉店»
+const DAY = String.raw`(?:[※\s]|(?:(?:19|20)\d\d\s*[年\/.-]\s*)?\d{1,2}\s*[月\/.-]\s*\d{1,2}日?(?:\s*[(（][日月火水木金土][)）])?|をもって|をもちまして|[でに]|無期限|現在|既に)*`;
+const EAST = String.raw`(?:閉店|閉業|閉院|閉館|廃業|休業|폐업|폐점|휴업|歇业|歇業|停业|停業|已关闭|已關閉|倒闭)(?:しました|しています|しております|期間中|済み?|です|中|함)?`;
+const EAST_IN = new RegExp(String.raw`\s*[(\[（【〔《]${DAY}${EAST}\s*[)\]）】〕》]`, 'u');
+const EAST_END = new RegExp(String.raw`(?:[\s※＊*・:：–-]+|(?<=[店舗館院屋園堂所]))${DAY}${EAST}[\s。!！]*$`, 'u');
+const EAST_START = new RegExp(String.raw`^\s*[(\[（【〔]?${EAST}[)\]）】〕\s:：・-]+(?=\S)`, 'u');
 const GONE = /[(\[]\s*(?:ya )?(?:desaparecid[oa]s?|demolid[oa]s?|derribad[oa]s?|destruid[oa]s?|demolished|destroyed|abgerissen|zerst[öo]rt|d[ée]truite?s?|d[ée]molie?s?|disparue?s?|demolit[oa]|scompars[oa]|afgebroken|gesloopt)\s*[)\]]/iu;
-const FOR_NOW = /tempor|moment|derzeit|vor[uü]bergehend|zur ?zeit|provis|obra|reforma|renov|umbau|travaux|refurb|tijdelijk|midlertidig|tillfäl|covid|hasta|until|\bbis\b|jusqu|休業/iu;
+const FOR_NOW = /tempor|moment|derzeit|vor[uü]bergehend|zur ?zeit|provis|obra|reforma|renov|umbau|travaux|refurb|tijdelijk|midlertidig|tillfäl|covid|hasta|until|\bbis\b|jusqu|休業|휴업/iu;
 /** Un día de la semana o un acceso no es un cierre: «(cerrado los lunes)», «(closed to the public)». */
 const PARTLY = /lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|festivo|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|holiday|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|p[uú]bli|access|acceso|road|gate|winter|invierno|verano|summer|season|temporada|noche|night|derribo|\d{1,2}[:h]\d{2}/iu;
 /** Topónimos: la Cerrada de los Valles no ha cerrado. */
@@ -77,7 +84,41 @@ export function nameSays(name: string, cat: string): NameSays {
     return { name: rest, state: FOR_NOW.test(m[0]) ? 'temporal' : 'cerrado' };
   };
   if (ALONE.test(name) && !PARTLY.test(name)) return { name: '', state: 'cerrado' };
+  if (/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(name)) { const x = cut(EAST_IN.exec(name)) ?? cut(EAST_END.exec(name)) ?? cut(EAST_START.exec(name)); if (x) return x; }
   return cut(IN.exec(name)) ?? cut(MOVED.exec(name)) ?? cut(PHRASE.exec(name)) ?? cut(END.exec(name)) ?? cut(START.exec(name)) ?? cut(SHOUT.exec(name)) ?? { name };
+}
+
+// --- direcciones de los registros oficiales --------------------------------------------------------------------------
+const SMALL = new Set('de del la las los el y e en a al i d l les els dels'.split(' ')), ROMAN = /^[IVXLC]+$/;
+const ACRONYM = /^(CAP|CEIP|IES|ZER|CUAP|EAP|ITV|UNED|FGC|MNAC|MACBA|CCCB|CSMA|CDIAP|INEFC|INE|CAR|UAB|UPC|UPF|SL|SLU|SA|SCP|CB|CF|FC|CE|UE|UD|CD|AE|BBVA|BM|KFC|IKEA|LIDL|ALDI|YMCA|CCOO|UGT|ONCE|AMPA|AFA|NH|ABX|BTT|GR|PR|FM|TV|ASSIR|CRAI|CRARC|EMD|CIM|MUHBA|MAC|MMB|MEAM|DHUB)$/;
+/** «Calle FUENTE HELECHA» → «Calle Fuente Helecha». Las carreteras (N-601, LE-20) y los números romanos se quedan como están. */
+function calm(s: string): string {
+  if (!/\p{Lu}{4}/u.test(s)) return s;
+  let first = true;
+  return s.replace(/[\p{L}\d][\p{L}\p{M}\d·-]*/gu, (w, i: number) => {
+    const lead = first; first = false;
+    if (/\d/.test(w) || w !== w.toUpperCase() || (ROMAN.test(w) && !lead && !/^(DI|LI|MI|CID|CIVIL)$/.test(w) && (w.length > 1 || i + 1 === s.length)) || ACRONYM.test(w) || (w.length < 2 && !SMALL.has(w.toLowerCase()) && s[i + 1] !== "'" && s[i + 1] !== '’')) return w;
+    const l = w.toLowerCase();
+    return !lead && SMALL.has(l) ? l : l.replace(/(^|-)\p{L}/gu, (c) => c.toUpperCase());
+  });
+}
+/** Un nombre escrito a gritos: «PISTA POLIESPORTIVA LA PAU» → «Pista Poliesportiva la Pau». Si lleva alguna minúscula, se respeta. */
+export const quiet = (s: string) => (/\p{Ll}/u.test(s) || s.replace(/[^\p{L}]/gu, '').length < 6 ? s : calm(s));
+const WAY: Record<string, string> = { c: 'Calle', cl: 'Calle', av: 'Avenida', avd: 'Avenida', avda: 'Avenida', pl: 'Plaza', pz: 'Plaza', pza: 'Plaza', ps: 'Paseo', pso: 'Paseo', ctra: 'Carretera', crta: 'Carretera', cr: 'Carretera', cm: 'Camino', ds: 'Diseminado', ur: 'Urbanización', urb: 'Urbanización', pg: 'Polígono', trv: 'Travesía', tr: 'Travesía' };
+const WAY_CA: Record<string, string> = { c: 'Carrer', cr: 'Carrer', av: 'Avinguda', avda: 'Avinguda', pl: 'Plaça', pza: 'Plaça', pg: 'Passeig', ps: 'Passeig', ct: 'Carretera', ctra: 'Carretera', rb: 'Rambla', rbla: 'Rambla', rd: 'Ronda', cm: 'Camí', pj: 'Passatge', ptge: 'Passatge' };
+/**
+ * Cada registro escribe las direcciones a su manera: «CT DE GOMBRÈN, 20, 20», «NA, s/n», «CALLE PARQUE ALBAN Nº S/N Compl.Dom.
+ * LOCAL MCD», «C/virgen de la Vega, S/n.», «C. de la Pau, 12, Masquefa, 12». Aquí se dejan como las escribiría una persona.
+ */
+export function address(raw: string, ca = false, town = ''): string | undefined {
+  let s = clean(raw).replace(/\s*\b(Pta\/Letra|Compl\.? ?Dom|Bloque\/Portal)\b.*$/i, '').replace(/(\s*\bN[ºo°]\.?\s*-)?\s*\bCalif\.\s*/i, ' ').replace(/,?\s*\bN[ºo°]\.?\s*(?=\d|s\/n)/i, ', ').replace(/,?\s*\bs\/n\b\.?/gi, ', s/n').replace(/\s*\bN[ºo°]\.?\s*-?\s*$/i, '');
+  s = s.replace(/^,\s*/, '').replace(/\s+,/g, ',').replace(/,(?=[^\s\d])/g, ', ').replace(/(,\s*[^,]+)\1+$/, '$1').replace(/^(.*?, s\/n)\b.*, s\/n$/, '$1').replace(/^(.*?, (\d[\d.-]*[a-z]?)), .+, \2$/i, '$1').replace(/[\s,]+0$/, '').replace(/^N\/?A(?=,|$)[,\s]*/, '').replace(/\s+/g, ' ').trim();
+  const flat = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(), k = s.lastIndexOf(', ');
+  if (town && k > 0 && flat(s.slice(k + 2)) === flat(town)) s = s.slice(0, k);
+  if (!s || /^(s\/n|\d+[a-z]?)$/i.test(s)) return undefined;
+  s = calm(s).replace(/^(\p{L}{1,4})(\/\s*|\.\s*|\s+)(?=[\p{L}«"])/u, (m, w: string, sep: string) => { const t = (ca ? WAY_CA : WAY)[w.toLowerCase()]; return t && (sep.trim() || w.length > 1) ? `${t} ` : m; });
+  if (ca) s = s.replace(/(?<=\s)([LD])(['’])(?!en |els? )(\p{L})/giu, (_, a: string, q: string, b: string) => a.toLowerCase() + q + b.toUpperCase());
+  return s.replace(/^(Calle|Plaza|Avenida|Paseo) (?:C\/|Cl\.?|Pl\.?|Av\.?|Avda\.?|Ps\.?)\s+/, '$1 ').replace(/^((?:Calle|Plaza|Avenida|Paseo|Carretera|Camino|Travesía) )(?!(?:de|del|la|las|los|el) )(\p{Ll})/u, (_, w: string, c: string) => w + c.toUpperCase());
 }
 
 export interface CleanStats { textos: number; sinNombre: number; cierres: number; temporales: number }

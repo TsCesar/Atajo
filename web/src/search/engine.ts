@@ -2,7 +2,7 @@ import type { Place } from '../types.ts';
 import type { LngLat } from '../util/geo.ts';
 import { dist } from '../util/geo.ts';
 import { appCategoryOfPlace } from './categories.ts';
-import { parseIntent, type Intent } from './intent.ts';
+import { isPluralKind, parseIntent, type Intent } from './intent.ts';
 import { OpenIndex, toPlace as openToPlace } from './openindex.ts';
 import { describe } from '../api/kinds.ts';
 import { fromCartoCiudad, fromNominatim, fromPhoton, parseCoords } from './parse.ts';
@@ -97,12 +97,15 @@ const PLACE_KINDS = new Set(['Ciudad', 'Municipio', 'Pueblo', 'Aldea', 'Distrito
 const TOWNS = new Set(['Ciudad', 'Municipio']);
 const ADDRESS_KINDS = new Set(['Dirección', 'Calle', 'Código postal']);
 
+/** De dos direcciones del mismo sitio, la que lleva número: «Pl. de San Marcelo, 5» sirve para llegar; «calle de los Museos», no tanto. */
+const hasDoor = (a?: string) => !!a && /[\s,]\d{1,4}\s?[a-z]?(?=[\s,/-]|$)/i.test(a.replace(/\b[A-Z]{1,3}[-\s]?\d+\b|\bkm\.?\s*[\d.,]+|\b\d{5}\b/gi, ''));
+export const betterAddress = (a?: string, b?: string) => (a && b && !hasDoor(a) && hasDoor(b) ? b : a || b);
 /** Une dos sitios que son el mismo: el de OSM manda y se completa con lo que traiga el otro. */
 function merge(a: Place, b: Place): Place {
   const first = a.src?.includes('osm') || !b.src?.includes('osm') ? a : b, other = first === a ? b : a;
   return {
     ...first,
-    address: first.address || other.address,
+    address: betterAddress(first.address, other.address),
     tags: { ...(other.tags ?? {}), ...(first.tags ?? {}) },
     src: [...new Set([...(first.src ?? []), ...(other.src ?? [])])],
     conf: first.conf ?? other.conf,
@@ -392,6 +395,8 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
     if (pr && fold(pr.name).split(' ').includes(fold(tail.name).split(' ')[0])) tail.inside = (at) => env.provinceAt!(at)?.name === pr.name;
   }
 
+  // «Farmacias León», sin «en»: la lista de ese municipio
+  if (whole && intent.kind === 'name' && isPluralKind(whole.head)) { const c = parseIntent(whole.head); if (c.kind === 'category' && !c.where) Object.assign(intent, { kind: 'category', category: c.category, where: { kind: 'place', name: whole.town.name } }); }
   if (tail && written) tail.r = reachOf(written.town.pop);
   // Dos poblaciones con ese nombre (la ciudad y un distrito, Córdoba de aquí y la argentina): se miran las dos
   const second = tail && whole && !whole.country ? towns!.other(whole.town, near, home) : null;
@@ -400,7 +405,7 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
 
   const state = (done: boolean): Progress => ({
     intent, pending: [...pending], failed: [...new Set(failed)], place: tail, done,
-    hits: rankAll(q, intent.text, lists, near, tails(), addressLike).map((p) => { const f = filled.get(p.id); return f ? { ...p, address: f.address || p.address, tags: { ...(f.tags ?? {}), ...(p.tags ?? {}) }, osm: f.osm ?? p.osm, live: { ...f.live!, ...(p.live ?? {}), date: f.live!.date } } : p; }),
+    hits: rankAll(q, intent.text, lists, near, tails(), addressLike).map((p) => { const f = filled.get(p.id); return f ? { ...p, address: betterAddress(f.address, p.address), tags: { ...(f.tags ?? {}), ...(p.tags ?? {}) }, osm: f.osm ?? p.osm, live: { ...f.live!, ...(p.live ?? {}), date: f.live!.date } } : p; }),
   });
   const emit = () => !signal?.aborted && onProgress?.(state(false));
 
@@ -454,7 +459,7 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
   /** Dirección, teléfono y horario de los primeros resultados: el índice de nombres solo trae lo justo. */
   const fill = async () => {
     if (!env.atlas) return;
-    const l = state(false).hits.filter((p) => p.live?.ref && !p.tags?.['atajo:cat'] && !filled.has(p.id) && p.id.startsWith('lp:')).slice(0, 8);
+    const l = state(false).hits.filter((p) => p.live?.ref && !p.tags?.['atajo:cat'] && !filled.has(p.id) && (p.id.startsWith('lp:') || !hasDoor(p.address))).slice(0, 8);
     await Promise.all(l.map(async (p) => { const f = await env.atlas!.full(p, signal).catch(() => null); if (f) filled.set(p.id, f); }));
     if (l.length) emit();
   };

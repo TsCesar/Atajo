@@ -1,3 +1,4 @@
+import { abroad } from './abroad.ts';
 import { fold } from './text.ts';
 
 /**
@@ -73,8 +74,11 @@ const CATEGORY_WORDS: [RegExp, string][] = [
   [/\b(aeropuerto|aeropuertos)\b/, 'airport'],
   [/\b(policia|guardia civil|comisaria)\b/, 'police'],
   [/\b(correos|oficina de correos)\b/, 'post'],
+  [/\b(lavanderia|lavanderias|tintoreria|tintorerias)\b/, 'laundry'],
+  [/\b(alquiler|alquilar) (de )?(coche|coches|vehiculos|furgonetas?)\b|\brent a car\b/, 'rental'],
   [/\b(museo|museos)\b/, 'museum'],
   [/\b(mirador|miradores)\b/, 'viewpoint'],
+  [/\bbomberos\b/, 'fire'],
   [/\b(parque|parques)\b/, 'park'],
   [/\b(playa|playas)\b/, 'beach'],
   [/\b(polideportivo|polideportivos|gimnasio|gimnasios|piscina|piscinas|instalaciones deportivas|campo de futbol|pabellon)\b/, 'sport'],
@@ -90,7 +94,15 @@ const CATEGORY_WORDS: [RegExp, string][] = [
 ];
 
 /** Categorías que, escritas solas, son una búsqueda de sitios de ese tipo y no de un nombre. */
-const PLURAL_OR_GENERIC = /^(gasolineras?|estaciones? de servicio|restaurantes?|cafeterias?|bares|bar|farmacias?|hospitales|cajeros?|bancos|aparcamientos?|parkings?|supermercados?|super|talleres?|hoteles?|hostales?|alojamientos?|aseos?|banos?|cargadores?|puntos? de (re)?carga|electrolineras?|centros comerciales|centros? de salud|panaderias?|museos|miradores|parques|playas|polideportivos?|gimnasios?|piscinas?|kartings?|colegios|institutos|campings?|areas? de (servicio|descanso)|comida rapida|lavaderos?|policia|correos|urgencias|poligonos? industriales?|adblue|basculas?)$/;
+const PLURAL_OR_GENERIC = /^(gasolineras?|estaciones? de servicio|restaurantes?|cafeterias?|bares|bar|farmacias?|hospitales|cajeros?|bancos|aparcamientos?|parkings?|supermercados?|super|talleres?|hoteles?|hostales?|alojamientos?|aseos?|banos?|cargadores?|puntos? de (re)?carga|electrolineras?|centros comerciales|centros? de salud|panaderias?|museos|miradores|parques|playas|polideportivos?|gimnasios?|piscinas?|kartings?|colegios|institutos|campings?|areas? de (servicio|descanso)|comida rapida|lavaderos?|policia|correos|urgencias|poligonos? industriales?|adblue|basculas?|aeropuertos|estaciones de (tren|ferrocarril|autobus|autobuses)|ayuntamientos|(area|areas) (de|para) autocaravanas|(parques de )?bomberos|lavanderias?|tintorerias?|alquiler (de )?(coches|vehiculos|furgonetas)|rent a car)$/;
+
+/** Estas, en singular, solo si van solas o con «en»: «hospital en León» es un tipo de sitio; «Museo del Prado» y «Aeropuerto de León», nombres. */
+const SINGLE = /^(hospital|museo|mirador|parque|playa|colegio|instituto|centro comercial|poligono industrial|aeropuerto|ayuntamiento|parque de bomberos|estacion de (tren|ferrocarril|autobus|autobuses))$/;
+/** Tipos de sitio de varias palabras: su «de» no es el de un lugar («centros de salud en León»). */
+const COMPOUND = /^((?:centros?|estacion(?:es)?|puntos?|areas?|parques?|poligonos?|alquiler) (?:(?:de|para) )?(?:salud|servicio|descanso|autocaravanas|tren|ferrocarril|autobus(?:es)?|(?:re)?carga|bomberos|coches|vehiculos|furgonetas|industrial(?:es)?|comercial(?:es)?))\s(en|de|del)\s+((?:la |el |los |las )?[a-zñ][a-zñ]+(?: (?:de |del |la |el )?[a-zñ]+){0,2})$/;
+const generic = (s: string, alone: boolean) => PLURAL_OR_GENERIC.test(s) || (alone && SINGLE.test(s));
+/** Tipo de sitio escrito en plural («farmacias»): con un pueblo detrás, aunque falte «en», es la lista de ese pueblo. */
+export const isPluralKind = (s: string) => { const f = fold(s); return /s$/.test(f) && !SINGLE.test(f) && PLURAL_OR_GENERIC.test(f); };
 
 const CUISINE: [RegExp, string][] = [
   [/\b(italian[oa]s?|pizza|pizzeria|pasta)\b/, 'italian'],
@@ -139,7 +151,7 @@ const FILLER = /\b(busca(r|me)?|quiero|necesito|donde (hay|esta|puedo)|dime|un[a
 const LEAD = /^\s*(?:por favor,? )?(?:b[uú]sca(?:r|me|nos)?|busco|encuentra(?:me)?|ll[eé]va(?:me|nos) (?:a|hasta|hacia)(?:l)?|ir (?:a|hasta)(?:l)?|navega(?:r)? (?:a|hasta|hacia)(?:l)?|quiero (?:ir|llegar) (?:a|hasta)(?:l)?|vamos (?:a|hasta)(?:l)?|(?:d[oó]nde|por d[oó]nde) (?:est[aá]n?|queda|cae|anda)|c[oó]mo (?:llego|llegar|ir|voy|se va|se llega) (?:a|hasta)(?:l)?|(?:indicaciones|ruta|direcci[oó]n) (?:a|para|hasta|hacia)(?:l)?|ens[eé][nñ]ame|mu[eé]strame)\s+/i;
 
 export function parseIntent(raw: string): Intent {
-  const clean = raw.trim().replace(/^[¿¡\s]+|[?!\s]+$/g, '').replace(LEAD, '').trim() || raw.trim();
+  const clean = abroad(raw.trim().replace(/^[¿¡\s]+|[?!\s]+$/g, '').replace(LEAD, '').trim() || raw.trim());
   let s = fold(clean);
   const out: Intent = { raw, kind: 'name', text: clean };
   // Código postal español (01000-52999), solo o con «CP»
@@ -188,17 +200,18 @@ export function parseIntent(raw: string): Intent {
   }
   const words = s.replace(FILLER, ' ').replace(/\s+/g, ' ').trim();
   // «… en Ponferrada» / «… de León» al final (una a tres palabras): posible sitio donde buscar
-  let rest = words;
-  if (!out.where) {
-    const m = /^(.+?)\s(?:en|de|del)\s+((?:la |el |los |las )?[a-zñ][a-zñ]+(?: (?:de |del |la |el )?[a-zñ]+){0,2})$/.exec(words);
+  let rest = words, by = '';
+  // («Centros de salud» y «estación de tren» no están «en Salud» ni «en Tren»)
+  if (!out.where && !(out.category && generic(words, true))) {
+    const m = COMPOUND.exec(words) ?? /^(.+?)\s(en|de|del)\s+((?:la |el |los |las )?[a-zñ][a-zñ]+(?: (?:de |del |la |el )?[a-zñ]+){0,2})$/.exec(words);
     if (m && m[1].length >= 2) {
-      const head = clean.replace(new RegExp(`\\s+(en|de|del)\\s+${m[2].split(' ').map(() => '\\S+').join('\\s+')}\\s*$`, 'i'), '');
-      out.tail = { name: m[2], head: head && head !== clean ? head : m[1] };
-      rest = m[1];
+      const head = clean.replace(new RegExp(`\\s+(en|de|del)\\s+${m[3].split(' ').map(() => '\\S+').join('\\s+')}\\s*$`, 'i'), '');
+      out.tail = { name: m[3], head: head && head !== clean ? head : m[1] };
+      rest = m[1]; by = m[2];
     }
   }
   rest = rest.replace(/\b(italian[oa]s?|chin[oa]s?|japones[ae]?s?|mexican[oa]s?|indi[oa]s?|vegetarian[oa]s?|vegan[oa]s?)\b/g, ' ').replace(/\s+/g, ' ').trim();
-  if (out.category && (PLURAL_OR_GENERIC.test(rest) || !rest || (out.brand && fold(out.brand) === rest) || (out.brand && rest.split(' ').length <= 2))) out.kind = 'category';
+  if (out.category && (generic(rest, !out.tail || by === 'en') || !rest || (out.brand && fold(out.brand) === rest) || (out.brand && rest.split(' ').length <= 2))) out.kind = 'category';
   if (out.visit) out.kind = 'category';
   if (!out.tail && !out.where && out.kind !== 'postcode') {
     const w = clean.split(/\s+/);

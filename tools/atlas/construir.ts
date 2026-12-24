@@ -19,7 +19,7 @@ import { addWikidata, appOf, confirmOfficial, fuse, overtureWeight, slim, uniteS
 import { clean, diff, readState, writeState, type Change, type Row } from './estado.ts';
 import { fromOsmFeature, fromOverture, lines, type Ghost } from './leer.ts';
 import { counts } from './informe.ts';
-import { tidy, type CleanStats } from './limpieza.ts';
+import { address, quiet, tidy, type CleanStats } from './limpieza.ts';
 import { assigner, locator, cityOfFamous, readMunis, type Muni } from './municipios.ts';
 import { writePack } from './paquete.ts';
 
@@ -72,7 +72,7 @@ for (const [x0, x1] of zones) {
   log(`${zones.length > 1 ? `Franja ${zones.findIndex((z) => z[0] === x0) + 1} de ${zones.length}. ` : ''}OpenStreetMap: ${osm.length} lugares, ${ghosts.length} cerrados`);
   for (const f of files('ov')) for await (const l of lines(f)) { const p = fromOverture(JSON.parse(l)); if (p && worth(p) && mine(p)) over.push(p); }
   log(`Overture: ${over.length}`);
-  for (const f of files('oficial')) for await (const l of lines(f)) { const p = { state: 'unico', q: 0, date: ymNow, src: SRC.oficial, ...JSON.parse(l) }; if (p.ghost) { if (mine(p)) ghosts.push({ name: p.name, at: p.at, date: p.date, key: 'oficial' }); continue; } if (!p.at) { if (x0 === -Infinity) unplaced.push(p); } else if (mine(p)) official.push(p); }
+  for (const f of files('oficial')) for await (const l of lines(f)) { const p = { state: 'unico', q: 0, date: ymNow, src: SRC.oficial, ...JSON.parse(l) }; if (p.ghost) { if (mine(p)) ghosts.push({ name: p.name, at: p.at, date: p.date, key: 'oficial' }); continue; } if (p.name) p.name = quiet(p.name); if (p.addr) p.addr = address(p.addr, /^(gencat|bcn)/.test(p.id), p.town); if (!p.at) { if (x0 === -Infinity) unplaced.push(p); } else if (mine(p)) official.push(p); }
   const r = fuse(osm, over, official, ghosts, ymNow);
   for (const k of Object.keys(stats) as (keyof FusionStats)[]) stats[k] += r.stats[k];
   for (const p of r.places) if (p.at[0] >= x0 && p.at[0] < x1) { slim(p); places.push(p); }

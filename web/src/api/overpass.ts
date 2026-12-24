@@ -101,6 +101,7 @@ export const CATEGORIES: Category[] = [
   { id: 'police', label: 'Policía y Guardia Civil', icon: 'police', filter: ['[amenity=police]'], near: 5000, group: 'Salud y emergencias' },
   { id: 'fire', label: 'Bomberos', icon: 'fire-station', filter: ['[amenity=fire_station]'], near: 8000, group: 'Salud y emergencias' },
   { id: 'post', label: 'Correos', icon: 'post', filter: ['[amenity=post_office]'], near: 3000, group: 'Servicios' },
+  { id: 'townhall', label: 'Ayuntamientos', icon: 'town-hall', filter: ['[amenity=townhall]'], near: 8000, group: 'Servicios' },
   { id: 'laundry', label: 'Lavanderías', icon: 'laundry', filter: ['[shop~"^(laundry|dry_cleaning)$"]'], near: 2000, group: 'Servicios' },
   { id: 'camping', label: 'Campings', icon: 'campsite', filter: ['[tourism=camp_site][name]'], near: 15000, group: 'Alojamiento' },
   { id: 'industrial', label: 'Polígonos industriales', icon: 'industry', filter: ['[landuse=industrial][name]'], near: 15000, group: 'Servicios' },
