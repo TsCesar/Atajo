@@ -10,6 +10,8 @@ import collections, glob, json, os, re, sys, unicodedata
 
 carpeta, cob, cal = sys.argv[1], json.load(open(sys.argv[2], encoding='utf-8')), json.load(open(sys.argv[3], encoding='utf-8'))['tabla']
 antes = {g['registro']: g for g in json.load(open(sys.argv[4], encoding='utf-8'))['registros']} if len(sys.argv) > 4 else {}
+# Países sin una consulta entera a Wikidata: solo tienen lo que hay en la lista mundial (wd_mundo.ts)
+A_MEDIAS = 'AE BO BR CA CO CV DZ GE ID IL IN JO KE MY NL PH PR PY QA SE SN TR TZ UA US VN'.split()
 R = {os.path.basename(f)[:-5]: json.load(open(f, encoding='utf-8')) for f in glob.glob(f'{carpeta}/*.json')}
 Z = R.pop('ZZ', None)
 N = {p['cc']: p['nombre'] for p in json.load(open('tools/mundo/paises.json', encoding='utf-8'))}
@@ -120,7 +122,7 @@ los {len(L)} países:
 | El mismo negocio dos veces, con el punto en dos sitios | {es(rp('negocios'))} | {es(erp.get('negocios', 0))} |
 | El mismo monumento o museo dos veces | {es(rp('monumentos'))} | {es(erp.get('monumentos', 0))} |
 | Cierres que decía el propio nombre | {es(li('cierres') + li('temporales'))} | {es(eli.get('cierres', 0) + eli.get('temporales', 0))} |
-| Nombres y direcciones ilegibles, arreglados | {es(li('textos'))} | {es(eli.get('textos', 0))} |
+| Nombres y direcciones ilegibles o mal escritos, arreglados | {es(li('textos'))} | {es(eli.get('textos', 0))} |
 | Fichas sin un nombre de verdad («-», «test», «Rótulo no informado») | {es(li('sinNombre'))} | {es(eli.get('sinNombre', 0))} |
 ''')
 print('''## 4. Por país
@@ -202,4 +204,7 @@ necesita la autorización del propietario. La app mira si hay versión nueva cad
    poner en marcha el servidor de moderación.
 3. **Horarios.** Solo los tiene el ''' + pct(suma('conHorario'), tot, 1) + ''' de los sitios. La ficha lo dice en vez de suponerlo.
 4. **Países sin paquete.** Usan los buscadores públicos y el paquete del mundo: menos negocios y sin garantías.
-5. **Valoraciones y fotos de negocios**: no hay fuente abierta ([`costes.md`](costes.md)).''')
+5. **Lo conocido, a medias en ''' + str(len(A_MEDIAS)) + ''' países.** La consulta completa a Wikidata tarda horas y el servicio público la limita. En ''' + ', '.join(sorted(N[c] for c in A_MEDIAS)) + ''' la fama, las fotos y los
+   textos salen solo de los ''' + es(Z['lugares']) + ''' sitios más conocidos del mundo. Lo demás está, sin saber cuánto se visita. Se completa en la siguiente
+   generación.
+6. **Valoraciones y fotos de negocios**: no hay fuente abierta ([`costes.md`](costes.md)).''')

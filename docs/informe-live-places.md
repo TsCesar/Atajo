@@ -11,13 +11,13 @@ comprobar, cuántos sobran y qué parte está al día.
 | | |
 | --- | ---: |
 | Países | 87 y un paquete con lo más conocido del mundo |
-| Sitios | 102.497.590 |
+| Sitios | 102.497.980 |
 | Contrastados (registro oficial o varias fuentes recientes) | 20 % |
 | De una sola fuente | 74 % |
 | Información antigua | 6,7 % |
 | Constan cerrados, contradictorios o cerrados por un tiempo | 0,09 % |
 | Con dirección · teléfono · web · horario | 69 % · 58 % · 36 % · 4 % |
-| Tamaño | 8,88 GB |
+| Tamaño | 8,89 GB |
 
 ## 2. Cuánto falta: comparación con registros independientes
 
@@ -100,10 +100,10 @@ los 87 países:
 
 | | Todos | España |
 | --- | ---: | ---: |
-| El mismo negocio dos veces, con el punto en dos sitios | 192.295 | 38.923 |
-| El mismo monumento o museo dos veces | 1.189 | 611 |
+| El mismo negocio dos veces, con el punto en dos sitios | 192.302 | 38.923 |
+| El mismo monumento o museo dos veces | 1.249 | 611 |
 | Cierres que decía el propio nombre | 1.077 | 46 |
-| Nombres y direcciones ilegibles, arreglados | 14.975 | 87 |
+| Nombres y direcciones ilegibles o mal escritos, arreglados | 35.666 | 87 |
 | Fichas sin un nombre de verdad («-», «test», «Rótulo no informado») | 1.431 | 135 |
 
 ## 4. Por país
@@ -114,8 +114,8 @@ los 87 países:
 | Alemania | 8.300.885 | 24 % | 63 % | 7,7 % | 4.970 | 809,7 MB | 23/12/2026 |
 | Francia | 6.654.345 | 32 % | 55 % | 6,6 % | 36.533 | 569,6 MB | 23/12/2026 |
 | Brasil | 6.563.824 | 9 % | 75 % | 0,8 % | 6.230 | 556,1 MB | 23/12/2026 |
-| Reino Unido | 5.694.859 | 22 % | 67 % | 2,4 % | 20.167 | 496,4 MB | 23/12/2026 |
-| India | 5.596.577 | 11 % | 61 % | 0,8 % | 1.227 | 486,1 MB | 23/12/2026 |
+| Reino Unido | 5.694.860 | 22 % | 67 % | 2,4 % | 20.167 | 496,6 MB | 23/12/2026 |
+| India | 5.596.674 | 11 % | 61 % | 0,8 % | 1.227 | 486,3 MB | 23/12/2026 |
 | Japón | 5.573.866 | 13 % | 50 % | 1,9 % | 1.889 | 293,0 MB | 23/12/2026 |
 | Italia | 5.101.095 | 18 % | 65 % | 2,3 % | 8.503 | 469,6 MB | 23/12/2026 |
 | España | 4.177.068 | 34 % | 54 % | 2,2 % | 8.104 | 366,7 MB | 23/12/2026 |
@@ -123,22 +123,22 @@ los 87 países:
 | Indonesia | 2.626.696 | 14 % | 56 % | 0,8 % | 558 | 237,2 MB | 23/12/2026 |
 | Canadá | 2.471.930 | 19 % | 66 % | 2,9 % | 6.918 | 233,2 MB | 23/12/2026 |
 | Tailandia | 2.458.243 | 5 % | 59 % | 0,7 % | 888 | 164,4 MB | 23/12/2026 |
-| Turquía | 2.330.936 | 12 % | 55 % | 1,1 % | 970 | 214,7 MB | 23/12/2026 |
+| Turquía | 2.331.059 | 12 % | 55 % | 1,1 % | 970 | 215,0 MB | 23/12/2026 |
 | Polonia | 2.181.488 | 26 % | 47 % | 7,6 % | 2.573 | 219,7 MB | 23/12/2026 |
 | Australia | 1.865.474 | 16 % | 67 % | 2,6 % | 13.103 | 176,9 MB | 23/12/2026 |
 | Vietnam | 1.715.851 | 5 % | 81 % | 0,5 % | 2.966 | 145,4 MB | 23/12/2026 |
-| Países Bajos | 1.662.400 | 13 % | 65 % | 4,7 % | 342 | 151,2 MB | 23/12/2026 |
+| Países Bajos | 1.662.439 | 13 % | 65 % | 4,7 % | 342 | 151,3 MB | 23/12/2026 |
 | Filipinas | 1.545.630 | 16 % | 52 % | 1,6 % | 1.337 | 150,7 MB | 23/12/2026 |
 | Argentina | 1.197.240 | 15 % | 63 % | 1,9 % | 2.167 | 117,7 MB | 23/12/2026 |
 | Malasia | 1.051.854 | 9 % | 60 % | 1,4 % | 609 | 110,9 MB | 23/12/2026 |
 | Corea del Sur | 1.022.434 | 13 % | 43 % | 1,0 % | 174 | 52,7 MB | 23/12/2026 |
 | Suiza | 1.019.652 | 21 % | 58 % | 6,1 % | 2.122 | 104,7 MB | 23/12/2026 |
-| Suecia | 989.029 | 30 % | 42 % | 3,3 % | 301 | 75,2 MB | 23/12/2026 |
+| Suecia | 989.082 | 30 % | 42 % | 3,3 % | 301 | 75,4 MB | 23/12/2026 |
 | Bélgica | 985.951 | 17 % | 66 % | 4,6 % | 2.211 | 104,3 MB | 23/12/2026 |
 | Austria | 971.487 | 30 % | 53 % | 7,8 % | 2.211 | 105,4 MB | 19/12/2026 |
-| Colombia | 895.907 | 17 % | 61 % | 1,2 % | 1.133 | 82,8 MB | 23/12/2026 |
+| Colombia | 895.914 | 17 % | 61 % | 1,2 % | 1.133 | 82,8 MB | 23/12/2026 |
 | Chequia | 838.434 | 41 % | 37 % | 8,0 % | 6.259 | 88,8 MB | 23/12/2026 |
-| Ucrania | 788.341 | 24 % | 33 % | 10,2 % | 20.675 | 50,5 MB | 23/12/2026 |
+| Ucrania | 788.406 | 24 % | 33 % | 10,2 % | 20.675 | 50,7 MB | 23/12/2026 |
 | Sudáfrica | 744.662 | 9 % | 69 % | 1,4 % | 189 | 75,4 MB | 23/12/2026 |
 | Perú | 695.474 | 24 % | 53 % | 0,9 % | 1.973 | 63,8 MB | 23/12/2026 |
 | Portugal | 690.936 | 24 % | 55 % | 5,6 % | 321 | 70,9 MB | 23/12/2026 |
@@ -192,7 +192,7 @@ los 87 países:
 | Montenegro | 48.484 | 37 % | 28 % | 5,0 % | 256 | 3,7 MB | 23/12/2026 |
 | Islandia | 44.340 | 32 % | 33 % | 6,7 % | 62 | 3,4 MB | 23/12/2026 |
 | Kosovo | 44.187 | 20 % | 51 % | 8,8 % | 47 | 4,1 MB | 23/12/2026 |
-| Senegal | 43.097 | 39 % | 28 % | 3,3 % | 543 | 3,8 MB | 23/12/2026 |
+| Senegal | 43.102 | 39 % | 28 % | 3,3 % | 543 | 3,8 MB | 23/12/2026 |
 | Catar | 35.458 | 9 % | 55 % | 1,4 % | 47 | 3,6 MB | 23/12/2026 |
 | Malta | 31.860 | 21 % | 61 % | 5,3 % | 12 | 3,9 MB | 23/12/2026 |
 | Cabo Verde | 9.323 | 34 % | 31 % | 2,6 % | 40 | 0,8 MB | 23/12/2026 |
@@ -211,9 +211,9 @@ los 87 países:
 | Supermercados y alimentación | 2.103.772 | 76.292 |
 | Centros comerciales | 153.225 | 2.792 |
 | Panaderías | 653.576 | 26.394 |
-| Farmacias | 695.625 | 29.903 |
-| Hospitales | 250.163 | 1.850 |
-| Centros médicos | 1.520.311 | 41.908 |
+| Farmacias | 695.626 | 29.903 |
+| Hospitales | 250.189 | 1.850 |
+| Centros médicos | 1.520.285 | 41.908 |
 | Gasolineras | 650.796 | 17.583 |
 | Cargadores | 250.837 | 7.601 |
 | Aparcamientos | 6.688.517 | 127.333 |
@@ -221,10 +221,10 @@ los 87 países:
 | Bancos | 743.548 | 29.938 |
 | Cajeros | 432.572 | 6.303 |
 | Centros educativos | 3.470.678 | 75.334 |
-| Deporte | 1.706.302 | 69.644 |
-| Museos | 174.382 | 7.550 |
-| Monumentos y lugares históricos | 3.063.877 | 127.086 |
-| Miradores | 232.738 | 13.574 |
+| Deporte | 1.706.313 | 69.644 |
+| Museos | 174.391 | 7.550 |
+| Monumentos y lugares históricos | 3.064.012 | 127.086 |
+| Miradores | 232.739 | 13.574 |
 | Parques | 403.001 | 10.376 |
 | Playas | 166.100 | 11.530 |
 | Policía | 145.314 | 4.383 |
@@ -233,7 +233,7 @@ los 87 países:
 | Estaciones de tren | 103.520 | 2.900 |
 | Estaciones de autobús | 53.077 | 870 |
 | Aeropuertos y aeródromos | 63.564 | 929 |
-| Con categoría reconocida o no, en total | 102.497.590 | 4.177.068 |
+| Con categoría reconocida o no, en total | 102.497.980 | 4.177.068 |
 
 ### España, por provincias
 
@@ -367,4 +367,7 @@ necesita la autorización del propietario. La app mira si hay versión nueva cad
    poner en marcha el servidor de moderación.
 3. **Horarios.** Solo los tiene el 3,6 % de los sitios. La ficha lo dice en vez de suponerlo.
 4. **Países sin paquete.** Usan los buscadores públicos y el paquete del mundo: menos negocios y sin garantías.
-5. **Valoraciones y fotos de negocios**: no hay fuente abierta ([`costes.md`](costes.md)).
+5. **Lo conocido, a medias en 26 países.** La consulta completa a Wikidata tarda horas y el servicio público la limita. En Argelia, Bolivia, Brasil, Cabo Verde, Canadá, Catar, Colombia, Emiratos Árabes Unidos, Estados Unidos, Filipinas, Georgia, India, Indonesia, Israel, Jordania, Kenia, Malasia, Paraguay, Países Bajos, Puerto Rico, Senegal, Suecia, Tanzania, Turquía, Ucrania, Vietnam la fama, las fotos y los
+   textos salen solo de los 41.658 sitios más conocidos del mundo. Lo demás está, sin saber cuánto se visita. Se completa en la siguiente
+   generación.
+6. **Valoraciones y fotos de negocios**: no hay fuente abierta ([`costes.md`](costes.md)).

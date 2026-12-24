@@ -344,3 +344,10 @@ test('sin confirmar: se apartan de las listas, salvo donde no hay otra cosa', ()
   const few = split([p('a', 0.9, 'confirmado'), p('c', 0.28)] as never[]) as unknown as { sure: unknown[]; weak: unknown[] }; assert.deepEqual([few.sure.length, few.weak.length], [2, 0], 'en un pueblo pequeño se enseña todo');
   assert.equal(isWeak(p('x', 0.2, 'confirmado')), false); assert.equal(stateOf({ date: 202611, ver: '', cc: 'ES', state: 'unico' }, Date.now(), true).short, 'Sin confirmar');
 });
+
+test('una droguería o una tienda de cosmética no es una farmacia, aunque los datos la llamen «pharmacy»', () => {
+  for (const n of ['The Body Shop', "L'Occitane", 'dm-drogerie markt', 'ROSSMANN Drogeriemarkt', 'Müller', 'Droguería Alonso', 'Perfumería Xixona', 'Clínica Dental Sanident', 'Douglas']) assert.notEqual(appCategoryOfPlace('pharmacy', n), 'pharmacy', n);
+  for (const n of ['Farmacia y Perfumería López', 'Apotheke Müller', 'Farmàcia Dental', 'Pharmacie de la Beauté', 'Boots', 'CVS', 'Walgreens', 'Müller Annie', 'Douglas Dickie Chemist', 'Eczane Rossmann', 'Lékárna Dr. Max', 'スギ薬局']) assert.equal(appCategoryOfPlace('pharmacy', n), 'pharmacy', n);
+  assert.equal(kindForPlace('pharmacy', 'The Body Shop'), 'Salud y belleza');
+});
+

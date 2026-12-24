@@ -34,6 +34,8 @@ está en la [matriz](matriz.md).
 ## Explore y Trip Planner
 
 - Los monumentos menores no suelen tener foto, texto ni horario. Se dice «sin horario» y no se rellena.
+- En 26 países (Países Bajos, Turquía, India, Estados Unidos, Brasil…) solo tienen foto, texto y fama los sitios más conocidos del
+  mundo ([lista](informe-live-places.md)). Los demás salen, pero sin saber cuáles merecen más la visita.
 - El tiempo de visita es una estimación por tipo de sitio, y se marca como tal.
 - Los precios de comidas, noches y transporte son los que pone quien viaja; las entradas, las que da una fuente.
 - Los festivos son nacionales: los locales y autonómicos no se conocen.
