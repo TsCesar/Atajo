@@ -1,0 +1,164 @@
+/**
+ * Casos obligatorios del encargo (Fase 12) que se pueden comprobar sin un teléfono: con los ficheros publicados y el
+ * mismo código que lleva la app. Escribe la tabla de resultados; lo que falla sale como fallo.
+ *
+ *   DATOS=/tmp/real PACKS=/tmp/packs.json RELEASE=/tmp/ficheros.json CAMBIOS=/tmp/cambios-es.ndjson.gz \
+ *     node --experimental-strip-types --no-warnings tools/informes/casos.ts > docs/casos-obligatorios.md
+ *
+ * DATOS: mapas.json, zonas-*.json y z/<zona>-<fecha>-routing.gz · PACKS: { CC: fichero .atl } · RELEASE: nombre → bytes
+ */
+import fs from 'node:fs';
+import zlib from 'node:zlib';
+import { AtlasFile, boxAround, type ByteSource } from '../../web/src/atlas/reader.ts';
+import { AtlasSet, toPlace } from '../../web/src/atlas/set.ts';
+import { CATEGORIES } from '../../web/src/api/overpass.ts';
+import { provinceAt } from '../../web/src/api/spain.ts';
+import { countriesNear } from '../../web/src/api/world.ts';
+import { candidates, planTrip, straight, type TripPrefs } from '../../web/src/explore/planner.ts';
+import { dedupe, sightOf } from '../../web/src/explore/sights.ts';
+import { runSearch } from '../../web/src/search/engine.ts';
+import { Gazetteer } from '../../web/src/search/gazetteer.ts';
+import type { Truck } from '../../web/src/truck/rules.ts';
+import { dist, type LngLat } from '../../web/src/util/geo.ts';
+import { stateOf } from '../../web/src/util/live.ts';
+
+const D = process.env.DATOS ?? '/tmp/real', json = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'));
+const store = new Map<string, string>();
+(globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
+const bufs = new Map<string, Buffer>();
+(globalThis as any).fetch = async (u: string) => { const m = /regiones\/([^/]+)\/(.+)$/.exec(String(u)), b = m && bufs.get(`${m[1]}/${m[2]}`); return b ? new Response(b) : new Response('no', { status: 404 }); };
+const R = await import('../../web/src/offline/regions.ts'), { zoneHas } = await import('../../web/src/offline/world.ts');
+
+const rows: string[] = [];
+let bad = 0;
+const h = (t: string, cols: string[]) => rows.push('', `## ${t}`, '', `| ${cols.join(' | ')} |`, `|${cols.map(() => ' --- ').join('|')}|`);
+const row = (ok: boolean | null, ...c: (string | number)[]) => { if (ok === false) bad++; rows.push(`| ${[...c, ok === null ? '—' : ok ? 'Bien' : '**Falla**'].join(' | ')} |`); };
+const km = (m: number) => (m < 950 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(m < 9500 ? 1 : 0)} km`).replace('.', ',');
+const n = (x: number) => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const LEON: LngLat = [-5.5671, 42.5987], MADRID: LngLat = [-3.7038, 40.4168];
+
+// --- Lugares -------------------------------------------------------------------------------------------------------
+const open = (f: string) => { const fd = fs.openSync(f, 'r'); const src: ByteSource = { read: async (off, len) => { const b = Buffer.alloc(len), k = fs.readSync(fd, b, 0, len, off); return new Uint8Array(b.buffer, b.byteOffset, k); } }; return new AtlasFile(src); };
+const packs = new Map(Object.entries(json(process.env.PACKS ?? '/tmp/packs.json') as Record<string, string>).map(([cc, f]) => [cc, open(f)]));
+const set = new AtlasSet(async (cc) => (packs.has(cc) ? { cc, file: packs.get(cc)!, ver: 'v' } : null)), G = new Gazetteer(json(new URL('../../web/public/ciudades.json', import.meta.url).pathname));
+const find = (q: string, near: LngLat) => runSearch({ get: async () => { throw new Error('sin servidores'); }, online: () => true, atlas: set, towns: async () => G, provinceAt } as any, q, { near });
+
+h('Buscador', ['Se escribe', 'Desde', 'Primer resultado', 'A qué distancia de donde está', 'Otros «exactos» fuera de sitio', 'Tiempo', '']);
+rows.splice(rows.length - 2, 0, 'Solo con los paquetes publicados, sin ningún servidor de búsqueda: es lo mínimo que se encuentra.', '');
+const CASES: [string, LngLat, string, LngLat, number][] = [
+  ['Karting GP de León', LEON, 'León', [-5.5133, 42.5473], 5500], ['Karting León', LEON, 'León', [-5.5133, 42.5473], 5500],
+  ['Mezquita de Córdoba', LEON, 'León', [-4.7794, 37.8789], 400], ['Mezquita de Córdoba', MADRID, 'Madrid', [-4.7794, 37.8789], 400],
+  ['Sagrada Familia Barcelona', LEON, 'León', [2.1744, 41.4036], 400], ['Sagrada Famila', LEON, 'León', [2.1744, 41.4036], 400], ['Alhambra', LEON, 'León', [-3.5895, 37.1761], 900],
+  ['Burger King Astorga', LEON, 'León', [-6.0657, 42.4531], 3500], ['Iglesia de San Sebastián Madrid', LEON, 'León', [-3.6994, 40.4136], 300],
+  ['Torre Eiffel', LEON, 'León', [2.2945, 48.8584], 400], ['Coliseo Roma', LEON, 'León', [12.4922, 41.8902], 500], ['Museo Británico', LEON, 'León', [-0.1269, 51.5194], 500],
+  ['Estatua de la Libertad', LEON, 'León', [-74.0445, 40.6892], 700], ['Machu Picchu', LEON, 'León', [-72.545, -13.1631], 2500], ['Taj Mahal', LEON, 'León', [78.0421, 27.1751], 900],
+  ['Aeropuerto de Tokio Haneda', LEON, 'León', [139.7798, 35.5494], 4000], ['Aeropuerto JFK', LEON, 'León', [-73.7781, 40.6413], 4000],
+];
+for (const [q, near, from, at, r] of CASES) {
+  const t0 = performance.now(), x = await find(q, near), ms = performance.now() - t0, f = x.hits[0];
+  const wrong = x.hits.filter((p) => p.quality === 'exact' && dist(p.at, at) > Math.max(r * 4, 15000)).slice(0, 3);
+  row(!!f && dist(f.at, at) <= r, `«${q}»`, from, f ? `${f.name}${f.address ? `, ${f.address}` : ''}${f.quality === 'partial' ? ' (parecido)' : ''}` : 'nada', f ? km(dist(f.at, at)) : '—', wrong.length ? wrong.map((p) => `${p.name} (${km(dist(p.at, at))})`).join(', ') : 'ninguno', `${Math.round(ms)} ms`);
+}
+
+h('Búsqueda por municipios', ['Municipio', 'Farmacias', 'Restaurantes', 'Gasolineras', 'Supermercados', 'Talleres', 'Fuera del municipio', '']);
+for (const name of ['León', 'Astorga', 'Ponferrada', 'Villaturiel', 'Madrid', 'Córdoba', 'Santiago de Compostela']) {
+  const m = await set.muniNamed(name, 'ES', LEON), c: string[] = []; let out = 0;
+  if (!m) { row(false, name, 'no se encuentra', '', '', '', '', ''); continue; }
+  for (const id of ['pharmacy', 'food', 'fuel', 'market', 'repair']) {
+    const cat = CATEGORIES.find((x) => x.id === id); if (!cat) { c.push('?'); continue; }
+    const { finder } = await set.find(cat, { kind: 'muni', muni: m, at: LEON }); await finder.next(Infinity, {});
+    c.push(n(finder.all.length)); out += finder.all.filter((p: any) => p.muni !== undefined && p.muni !== m.id).length;
+  }
+  row(out === 0, name, ...c, out);
+}
+
+// --- Cambios entre generaciones --------------------------------------------------------------------------------------
+if (process.env.CAMBIOS && fs.existsSync(process.env.CAMBIOS)) {
+  const raw = fs.readFileSync(process.env.CAMBIOS), txt = (process.env.CAMBIOS.endsWith('.gz') ? zlib.gunzipSync(raw) : raw).toString('utf8'), by = new Map<string, any[]>();
+  for (const l of txt.split('\n')) if (l) { const j = JSON.parse(l); (by.get(j.k) ?? by.set(j.k, []).get(j.k)!).push(j); }
+  h('Negocios nuevos, trasladados, cerrados y horarios', ['Cambio detectado entre generaciones reales', 'Cuántos', 'Un ejemplo']);
+  const T: Record<string, string> = { nuevo: 'Nuevo', sucursal: 'Sucursal nueva de una marca', cerrado: 'Cierre', 'cerrado-temporal': 'Cierre temporal', reabierto: 'Reapertura', renombrado: 'Cambio de nombre', trasladado: 'Traslado', punto: 'Punto corregido en el mapa', direccion: 'Dirección', horario: 'Horario', telefono: 'Teléfono', servicios: 'Servicios', desaparecido: 'Ya no está en las fuentes (se conserva)', retirado: 'Retirado' };
+  for (const [k, t] of Object.entries(T)) { const l = by.get(k); if (!l) continue; const e = l.find((x) => x.a && x.b && String(x.n).length < 40) ?? l[0]; rows.push(`| ${t} | ${n(l.length)} | ${[e.n, e.m].filter(Boolean).join(', ')}${e.a || e.b ? `: ${[e.a, e.b].filter(Boolean).map((x: string) => String(x).slice(0, 60).replace(/\|/g, '/')).join(' → ')}` : ''} |`); }
+}
+
+// --- Estados: información antigua y lo que no se sabe --------------------------------------------------------------------
+{
+  const f = packs.get('ES')!, cnt: Record<string, number> = {}, un = { hours: 0, all: 0 };
+  for (const l of ['comida', 'servicios', 'tiendas'] as const) for (const c of await f.cellsIn(l, boxAround(LEON, 9000))) for (const p of await f.cells(l, [c.i])) { cnt[p.state] = (cnt[p.state] ?? 0) + 1; un.all++; if (p.hours) un.hours++; }
+  h('Información antigua o sin confirmar (León y alrededores)', ['Estado', 'Sitios', 'Lo que dice la app']);
+  for (const [k, v] of Object.entries(cnt).sort((a, b) => b[1] - a[1])) rows.push(`| ${k} | ${n(v)} | ${stateOf({ state: k as any, date: 202611 } as any).title} |`);
+  rows.push('', `Con horario conocido, ${n(un.hours)} de ${n(un.all)} (${Math.round((un.hours / un.all) * 100)} %). En los demás la ficha dice «Horario sin confirmar» y nunca «Abierto».`);
+}
+
+// --- Mapas y rutas sin conexión --------------------------------------------------------------------------------------------
+const cat = json(`${D}/mapas.json`), man: any[] = [], det = new Map<string, any>();
+const detail = (cc: string) => { if (!det.has(cc)) { const c = cat.paises.find((x: any) => x.cc === cc), f = c && `${D}/${c.f}`; det.set(cc, f && fs.existsSync(f) ? json(f) : null); } return det.get(cc); };
+const graph = (id: string, v: string) => { const f = `${D}/z/${id}-${v}-routing.gz`; return fs.existsSync(f) ? f : null; };
+const add = (z: any, kind: string, cc: string) => { if (man.some((x) => x.id === z.id)) return true; const f = graph(z.id, z.v); if (!f) return false; bufs.set(`${z.id}/routing.bin`, zlib.gunzipSync(fs.readFileSync(f))); man.push({ format: 1, id: z.id, name: z.n, kind, cc, bbox: z.b, version: z.v, outline: z.p, modes: ['car', 'moto', 'bike', 'foot'], files: { 'routing.bin.gz': { size: 1, sha256: '' } }, ...(z.ccs ? { ccs: z.ccs } : {}) }); return true; };
+for (const cc of new Set(['ES', 'PT', 'FR', 'IT', 'CH'])) { const d = detail(cc); if (!d) continue; for (const z of d.zonas) add(z, 'zona', cc); if (d.red) add(d.red, 'red', cc); }
+for (const r of cat.redes) add(r, 'red', '');
+R.setWebRegions(man); await new Promise((r) => setTimeout(r, 50));
+const AV = { tolls: false, motorways: false, ferries: false, unpaved: false };
+if (process.env.RELEASE) {
+  const have = json(process.env.RELEASE) as Record<string, number>;
+  h('Descargas', ['Selección', 'Ficheros', 'Tamaño', 'Publicados con el tamaño anunciado', '']);
+  const check = (t: string, l: any[]) => { let b = 0, ok = 0; for (const z of l) { const s = Object.values(z.files as Record<string, [number, number, string]>).reduce((a, f) => Math.max(a, f[0] + f[1]), 0); b += s; if (have[z.f] === s) ok++; } row(l.length > 0 && ok === l.length, t, l.length, b > 1e9 ? `${(b / 1e9).toFixed(2).replace('.', ',')} GB` : `${Math.round(b / 1e6)} MB`, `${ok} de ${l.length}`); };
+  const es = detail('ES');
+  if (es) { check('Castilla y León (nueve provincias)', es.zonas.filter((z: any) => /Castilla y León/.test(z.r ?? ''))); check('España entera, con su red de carreteras', [...es.zonas, es.red]); }
+  for (const p of cat.paises) if (p.cc !== 'ES' && detail(p.cc)) { const d = detail(p.cc); check(p.n, [...d.zonas, ...(d.red ? [d.red] : [])]); }
+  check('Redes internacionales', cat.redes);
+}
+const P: Record<string, LngLat> = { León: LEON, Oviedo: [-5.8448, 43.3603], Madrid: MADRID, Barcelona: [2.1734, 41.3851], Valencia: [-0.3763, 39.4699], Sevilla: [-5.9845, 37.3891], Lisboa: [-9.1393, 38.7223], Oporto: [-8.611, 41.1496], París: [2.3522, 48.8566], Niza: [7.262, 43.7102], Milán: [9.19, 45.4642], Zúrich: [8.5417, 47.3769] };
+const go = async (names: string[], mode = 'car', truck?: Truck) => {
+  const t0 = performance.now(), j: any = await R.offlineRoute({ stops: names.map((x) => P[x]), mode, avoid: AV, ...(truck ? { truck, when: new Date('2026-12-28T10:00:00') } : {}) } as any), r = j?.routes?.[0];
+  return r ? { km: r.distance / 1000, h: r.duration / 3600, legs: r.legs, ms: performance.now() - t0, gaps: r.gaps ?? [], raw: r } : null;
+};
+h('Rutas sin conexión con paradas en zonas y países distintos', ['Ruta', 'Etapas', 'Distancia', 'Tiempo al volante', 'Indicaciones', 'Cálculo', '']);
+for (const l of [['León', 'Oviedo'], ['León', 'Madrid'], ['León', 'Barcelona', 'Valencia', 'Sevilla'], ['León', 'Oporto', 'Lisboa'], ['Lisboa', 'Madrid', 'París'], ['Barcelona', 'Niza', 'Milán', 'Zúrich']]) {
+  try {
+    const r = await go(l), line = l.slice(1).reduce((s, x, i) => s + dist(P[l[i]], P[x]), 0) / 1000;
+    row(!!r && r.legs.length === l.length - 1 && r.km > line && r.km < line * 1.75, l.join(' – '), r?.legs.length ?? 0, r ? `${n(r.km)} km` : '—', r ? `${Math.floor(r.h)} h ${Math.round((r.h % 1) * 60)} min` : '—', r ? n(r.legs.reduce((s: number, x: any) => s + x.steps.length, 0)) : '—', r ? `${(r.ms / 1000).toFixed(1).replace('.', ',')} s` : '—');
+  } catch (e) { row(false, l.join(' – '), '—', '—', (e as Error).message, '—', '—'); }
+}
+
+// --- Camiones ----------------------------------------------------------------------------------------------------------------
+const T0: Truck = { id: 't', name: 'Articulado', kind: 'articulado', height: 4, width: 2.55, length: 16.5, weight: 38, mma: 40, axle: 11.5, axles: 5, trailer: true, adr: { on: false, code: '', water: false } as any, euro: 'euro6' as any, consumption: 31 };
+h('Camiones: altura, peso, mercancías peligrosas y rutas imposibles', ['Vehículo', 'Ruta', 'Distancia', 'Restricciones en la ruta', 'Qué demuestra', '']);
+{
+  const car = await go(['León', 'Oviedo']), names = (r: any) => (r?.raw.truck ?? r?.raw.truckRaw ?? []) as any[];
+  const say = (r: any) => (r ? `${n(r.km)} km` : '—');
+  rows.push(`| Coche | León – Oviedo | ${say(car)} | — | La referencia | — |`);
+  const run = async (t: string, what: string, truck: Truck, ok: (r: any) => boolean, stops = ['León', 'Oviedo']) => {
+    try { const r = await go(stops, 'truck', truck), l = names(r), hard = l.filter((x: any) => x.issues?.some((i: any) => i.hard)); row(ok(r), t, stops.join(' – '), say(r), `${l.length} avisos, ${hard.length} que impiden el paso`, what); }
+    catch (e) { row(ok(null), t, stops.join(' – '), 'sin ruta', (e as Error).message.slice(0, 140), what); }
+  };
+  const no = (r: any) => !!r && !names(r).some((x: any) => x.issues?.some((i: any) => i.hard));
+  await run('Articulado de 4 m y 38 t', 'Hay ruta y no pasa por nada prohibido', T0, no);
+  await run('Igual, de 4,5 m de alto', 'Cambia de ruta para no pasar por gálibos bajos', { ...T0, height: 4.5 }, no);
+  await run('Igual, con ADR y túneles categoría B', 'Evita los túneles que no admiten su carga', { ...T0, adr: { on: true, code: 'B', water: false } as any }, no);
+  await run('Transporte de 7 m de alto y 90 t', 'Si no cabe por ningún sitio, no hay ruta (y no se da la de coche)', { ...T0, height: 7, weight: 90, mma: 90 }, (r) => !r || no(r));
+  await run('Articulado de 4 m y 38 t', 'Paradas en zonas distintas', T0, no, ['León', 'Madrid']);
+}
+
+// --- Itinerario ----------------------------------------------------------------------------------------------------------------
+{
+  const f = packs.get('ES')!, all: any[] = [];
+  for (const c of await f.cellsIn('turismo', boxAround(LEON, 4000))) for (const p of await f.cells('turismo', [c.i])) { const s = sightOf(p, 'ES', 'v'); if (s && dist(s.at, LEON) < 4000) all.push(s); }
+  const prefs = (o: Partial<TripPrefs>): TripPrefs => ({ start: LEON, startAt: new Date('2026-12-26T10:00:00').getTime(), days: 2, minutes: 480, mode: 'foot', pace: 'normal', maxKm: 4, meal: 15, parking: 0, night: 55, perKm: 0, lunch: true, dinner: true, people: 2, ...o });
+  h('Itinerario en León: tiempos de calle y presupuesto que se acumula', ['Caso', 'Visitas', 'Andando', 'En línea recta sería', 'Entradas', 'Comidas', 'Noche', 'Total por persona', '']);
+  for (const [t, o] of [['Dos días, sin tope', {}], ['Dos días con 90 € por persona', { budget: 90 }], ['Un día con 20 € por persona', { budget: 20, days: 1 }]] as [string, Partial<TripPrefs>][]) {
+    const p = prefs(o), c = candidates(dedupe(all), p, 15), pts = [LEON, ...c.map((s) => s.at)], mx = await R.offlineMatrix(pts as any, 'foot'), trip = planTrip(c, mx ?? straight(pts, 'foot'), p);
+    const visits = trip.days.flatMap((d) => d.events.filter((e) => e.kind === 'visita')), sum = trip.cost.entradas + trip.cost.comidas + trip.cost.transporte + trip.cost.aparcamiento + trip.cost.alojamiento;
+    const walk = trip.days.reduce((s, d) => s + d.travel, 0), st = trip.days.reduce((s, d) => { let a = LEON, m = 0; for (const e of d.events) if (e.sight) { m += dist(a, e.sight.at); a = e.sight.at; } return s + m + dist(a, LEON); }, 0) / 1000 / 4.8 * 60;
+    row(!!mx?.real && visits.length > 1 && Math.abs(sum - trip.total) < 0.01 && (!p.budget || trip.total <= p.budget + 0.01) && walk >= st * 0.98, t, visits.length, `${Math.round(walk)} min`, `${Math.round(st)} min`, `${trip.cost.entradas.toFixed(2).replace('.', ',')} €${trip.unpriced ? ` (${trip.unpriced} sin precio conocido)` : ''}`, `${trip.cost.comidas.toFixed(0)} €`, `${trip.cost.alojamiento.toFixed(2).replace('.', ',')} €`, `${trip.total.toFixed(2).replace('.', ',')} €`);
+  }
+}
+
+console.log(`# Casos obligatorios comprobados con datos publicados
+
+Los hace \`tools/informes/casos.ts\` con **los ficheros publicados y el código de la app**, en un ordenador: no es una prueba en un
+teléfono ni en carretera. ${bad ? `**${bad} ${bad === 1 ? 'caso falla' : 'casos fallan'}** y se dice cuáles.` : 'Todos los casos de abajo salen bien.'} Los que necesitan un aparato (túneles,
+pantalla apagada, tablets) están en [\`pruebas.md\`](pruebas.md) con su prueba automática y en el
+[protocolo físico](protocolo-dispositivos.md). Generado el ${new Date().toLocaleDateString('es-ES')}.
+${rows.join('\n')}`);
+process.exit(0);

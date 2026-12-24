@@ -61,6 +61,8 @@ export interface MuniRow {
   region: string;
   box: [number, number, number, number];
   n: number;
+  /** el nombre oficial, si es otro: «Lérida» es Lleida; «Orense», Ourense */
+  alt?: string;
 }
 
 export interface AtlasPlace {

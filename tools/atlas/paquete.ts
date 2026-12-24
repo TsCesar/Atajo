@@ -53,7 +53,7 @@ export function writePack(file: string, o: PackInput): { dir: AtlasDir; bytes: n
     layers[l] = d;
   }
   // Municipios
-  const mOff = off, mLen = o.munis.length ? put(gz({ id: o.munis.map((m) => m.id), n: o.munis.map((m) => m.name), r: o.munis.map((m) => m.region), b: o.munis.flatMap((m) => m.box.map((v) => Math.round(v * 1e4))), c: o.munis.map((m) => m.n) }), 'municipios') : 0;
+  const mOff = off, mLen = o.munis.length ? put(gz({ id: o.munis.map((m) => m.id), n: o.munis.map((m) => m.name), r: o.munis.map((m) => m.region), b: o.munis.flatMap((m) => m.box.map((v) => Math.round(v * 1e4))), c: o.munis.map((m) => m.n), a: Object.fromEntries(o.munis.flatMap((m, i) => (m.alt ? [[i, m.alt]] : []))) }), 'municipios') : 0;
   // Índice de nombres: cada palabra (al oído) → los lugares que la llevan en el nombre, la marca u otro nombre
   type E = { p: AtlasPlace; r: number };
   const rank = (p: AtlasPlace) => (p.imp ?? 0) * 3 + p.q / 100 + (p.wd ? 0.3 : 0) + (p.state === 'confirmado' ? 0.2 : p.state === 'cerrado' ? -0.6 : 0) + (p.cat.startsWith('place:') ? 0.3 : 0);

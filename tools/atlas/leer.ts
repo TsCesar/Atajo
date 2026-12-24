@@ -160,7 +160,9 @@ export async function readMunis(file: string, cc = ''): Promise<{ munis: Muni[];
     if (!rings.length) return null;
     const box: Muni['box'] = [180, 90, -180, -90];
     for (const ring of rings) for (const [x, y] of ring) { box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y); }
-    return { id, name: r.n, alt: r.n0 !== r.n ? r.n0 : undefined, region: r.r ?? '', box, rings, area: (box[2] - box[0]) * (box[3] - box[1]) };
+    // «Santiago» y «Vitoria» son Santiago de Compostela y Vitoria-Gasteiz: si el oficial lo completa, el oficial
+    const long = r.n0 && r.n0.length > r.n.length && r.n0.startsWith(r.n) && /^( de | del |-)/.test(r.n0.slice(r.n.length)), name = long ? r.n0 : r.n, alt = long ? r.n : r.n0;
+    return { id, name, alt: alt !== name ? alt : undefined, region: r.r ?? '', box, rings, area: (box[2] - box[0]) * (box[3] - box[1]) };
   };
   const pick = level(cc, by);
   pick.sort((a, b) => String(a.id).localeCompare(String(b.id)));
@@ -174,14 +176,20 @@ export const inRings = (rings: LngLat[][], [x, y]: LngLat) => {
   for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > y !== r[j][1] > y && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c;
   return c;
 };
-/** Localizador de punto en municipio con rejilla de 0,1°. */
+/** Superficie real de un contorno (grados cuadrados): su recuadro engaña si es alargado o tiene islas. */
+const sizeOf = (rings: LngLat[][]) => rings.reduce((t, r) => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] + r[i][0]) * (r[j][1] - r[i][1]); return t + Math.abs(a / 2); }, 0);
+/** Agrupaciones de municipios que Overture mezcla con ellos: solo valen donde no hay otro contorno. */
+const GROUP = /\b(comarca|metropolitana?|mancomunidad|mancomunitat|campina|campiña|area)\b/i;
+/**
+ * Localizador de punto en municipio con rejilla de 0,1°: **el contorno más pequeño** que lo contiene. Entre los de España
+ * hay medio millar de comarcas; quedarse con el último contorno usado, por ir más deprisa, metía Alicante, Murcia o Málaga
+ * en la suya y «todo el municipio» enseñaba media provincia.
+ */
 export function locator(ms: Muni[]): (p: LngLat) => Muni | null {
-  const g = new Map<string, Muni[]>();
-  for (const m of ms) for (let x = Math.floor(m.box[0] * 10); x <= Math.floor(m.box[2] * 10); x++) for (let y = Math.floor(m.box[1] * 10); y <= Math.floor(m.box[3] * 10); y++) { const k = `${x},${y}`; (g.get(k) ?? g.set(k, []).get(k)!).push(m); }
-  let last: Muni | null = null;
+  const g = new Map<string, Muni[]>(), size = new Map(ms.map((m) => [m, sizeOf(m.rings) * (GROUP.test(m.name) ? 1.05 : 1)]));
+  for (const m of [...ms].sort((a, b) => size.get(a)! - size.get(b)!)) for (let x = Math.floor(m.box[0] * 10); x <= Math.floor(m.box[2] * 10); x++) for (let y = Math.floor(m.box[1] * 10); y <= Math.floor(m.box[3] * 10); y++) { const k = `${x},${y}`; (g.get(k) ?? g.set(k, []).get(k)!).push(m); }
   return (p) => {
-    if (last && p[0] >= last.box[0] && p[0] <= last.box[2] && p[1] >= last.box[1] && p[1] <= last.box[3] && inRings(last.rings, p)) return last;
-    const hit = (g.get(`${Math.floor(p[0] * 10)},${Math.floor(p[1] * 10)}`) ?? []).filter((m) => p[0] >= m.box[0] && p[0] <= m.box[2] && p[1] >= m.box[1] && p[1] <= m.box[3] && inRings(m.rings, p)).sort((a, b) => a.area - b.area)[0];
-    return (last = hit ?? null);
+    for (const m of g.get(`${Math.floor(p[0] * 10)},${Math.floor(p[1] * 10)}`) ?? []) if (p[0] >= m.box[0] && p[0] <= m.box[2] && p[1] >= m.box[1] && p[1] <= m.box[3] && inRings(m.rings, p)) return m;
+    return null;
   };
 }

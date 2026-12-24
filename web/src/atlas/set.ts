@@ -14,7 +14,7 @@ import { boxAround, type AtlasFile } from './reader.ts';
 
 export interface Pack { cc: string; file: AtlasFile; ver: string }
 /** Un municipio de un paquete. */
-export interface AtlasMuni { cc: string; id: number; name: string; region: string; box: BBox; n: number }
+export interface AtlasMuni { cc: string; id: number; name: string; region: string; box: BBox; n: number; alt?: string }
 
 export type Area =
   | { kind: 'near'; at: LngLat; max?: number }
@@ -187,7 +187,7 @@ export class AtlasSet {
     const w = strip(name), c = (l: AtlasMuni) => (near ? dist(near, [(l.box[0] + l.box[2]) / 2, (l.box[1] + l.box[3]) / 2]) : -l.n);
     const all = await this.munis(cc, signal);
     // «Vitoria-Gasteiz» o «Alacant / Alicante» valen por cualquiera de sus dos nombres
-    const names = (m: AtlasMuni) => [m.name, ...m.name.split(/\s*[/]\s*|\s*-\s*/)].map(strip);
+    const names = (m: AtlasMuni) => [m.name, m.alt ?? ''].flatMap((n) => (n ? [n, ...n.split(/\s*[/]\s*|\s*-\s*/)] : [])).map(strip);
     return all.filter((m) => names(m).includes(w)).sort((a, b) => c(a) - c(b))[0] ?? null;
   }
   /** Todos los municipios de la misma provincia (o región) que uno. */

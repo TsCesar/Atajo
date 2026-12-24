@@ -124,7 +124,7 @@ export class AtlasFile {
         const { dir, base } = await this.head(signal);
         if (!dir.muni) return [];
         const j = json(await this.many([{ off: base + dir.muni.off, len: dir.muni.len }], signal)[0]);
-        return (j.id as number[]).map((id, k) => ({ id, name: j.n[k], region: j.r[k] ?? '', box: [j.b[k * 4] / K, j.b[k * 4 + 1] / K, j.b[k * 4 + 2] / K, j.b[k * 4 + 3] / K] as Box, n: j.c[k] ?? 0 }));
+        return (j.id as number[]).map((id, k) => ({ id, name: j.n[k], region: j.r[k] ?? '', box: [j.b[k * 4] / K, j.b[k * 4 + 1] / K, j.b[k * 4 + 2] / K, j.b[k * 4 + 3] / K] as Box, n: j.c[k] ?? 0, ...(j.a?.[k] ? { alt: j.a[k] } : {}) }));
       })();
       this.muniMem.catch(() => (this.muniMem = null));
     }

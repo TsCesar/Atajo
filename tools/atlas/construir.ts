@@ -109,7 +109,7 @@ if (munis.length > 3) {
 const ofi = confirmOfficial(places, unplaced, ymNow);
 if (unplaced.length) log(`Registros sin posición: ${ofi.confirmados} confirman un lugar conocido y ${ofi.sinSitio} no se han encontrado`);
 for (const m of munis) { const c: [number, number] = inRings(m.rings, [(m.box[0] + m.box[2]) / 2, (m.box[1] + m.box[3]) / 2]) ? [(m.box[0] + m.box[2]) / 2, (m.box[1] + m.box[3]) / 2] : m.rings[0][0]; countyOf.set(m.id, findCounty(c)?.name ?? m.region); }
-const muniRows: MuniRow[] = munis.filter((m) => m.box && (count.get(m.id) ?? 0) > 0).map((m) => ({ id: m.id, name: m.name, region: countyOf.get(m.id) ?? '', box: m.box, n: count.get(m.id) ?? 0 }));
+const muniRows: MuniRow[] = munis.filter((m) => m.box && (count.get(m.id) ?? 0) > 0).map((m) => ({ id: m.id, name: m.name, region: countyOf.get(m.id) ?? '', box: m.box, n: count.get(m.id) ?? 0, ...(m.alt ? { alt: m.alt } : {}) }));
 
 // 5 bis. Avisos de la comunidad que ya ha aprobado una persona
 const notes: Correction[] = [];
