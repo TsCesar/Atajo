@@ -1,4 +1,4 @@
-import { Map as GlMap, Marker, setWorkerUrl, type GeoJSONSource, type LayerSpecification, type StyleSpecification } from 'maplibre-gl';
+import { Map as GlMap, Marker, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from 'maplibre-gl';
 import workerCode from 'inline:../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs';
 import type { Camera, Fix, Hazard, HazardKind, Place, Route } from '../types.ts';
 import type { NavState } from '../nav/engine.ts';
@@ -6,16 +6,14 @@ import { angDiff, bboxOf, bearing, dist, offset, simplify, type BBox, type LngLa
 import { installProtocols } from '../offline/tiles.ts';
 import { installImages, pinSvg } from './images.ts';
 import { buildStyle, type StyleOptions } from './style.ts';
+import { fc, withOverlay, type FC } from './overlay.ts';
 import { fmtDur } from '../nav/phrases.ts';
 import { GL1 } from '../util/gl1.ts';
 import { qualityFor, Smoothness, type Quality } from './quality.ts';
 
-type FC = { type: 'FeatureCollection'; features: any[] };
-const fc = (features: any[] = []): FC => ({ type: 'FeatureCollection', features });
 const line = (coordinates: LngLat[], properties: object = {}, id?: number) => ({ type: 'Feature', id, properties, geometry: { type: 'LineString', coordinates } });
 const point = (at: LngLat, properties: object = {}) => ({ type: 'Feature', properties, geometry: { type: 'Point', coordinates: at } });
 
-export const ROUTE_COLOR = { day: '#C4006B', dayCase: '#7C0043', night: '#FF4DA3', nightCase: '#57002F' };
 const CHUNK = 1000; // metros por trozo de ruta
 
 export interface Insets { top: number; right: number; bottom: number; left: number }
@@ -43,6 +41,8 @@ class MapView {
   map!: GlMap;
   private opts: StyleOptions = { dark: false, satellite: false, spain: true, relief: false, buildings3d: true, driving: false };
   private data: Record<string, FC> = {};
+  /** los datos con los que se hizo el estilo que está puesto */
+  private built: Record<string, FC> = {};
   private h!: MapHandlers;
   private puck!: Marker;
   private puckEl!: HTMLElement;
@@ -125,7 +125,8 @@ class MapView {
   }
 
   private style(): StyleSpecification {
-    return buildStyle(this.opts);
+    this.built = { ...this.data };
+    return withOverlay(buildStyle(this.opts), this.opts.dark || this.opts.satellite, this.data);
   }
 
   /** Cambia el aspecto. Si solo cambia el modo conducción se retocan capas sueltas, sin recargar. */
@@ -136,7 +137,7 @@ class MapView {
     this.opts = n;
     if (!this.map) return;
     if (keys.length === 1 && keys[0] === 'driving' && this.ready) {
-      for (const l of this.style().layers as any[]) {
+      for (const l of buildStyle(this.opts).layers as any[]) {
         if (!['path', 'house', 'poi', 'peak', 'building-3d'].includes(l.id) || !this.map.getLayer(l.id)) continue;
         if (l.filter) this.map.setFilter(l.id, l.filter);
         if (l.layout?.visibility) this.map.setLayoutProperty(l.id, 'visibility', l.layout.visibility);
@@ -154,51 +155,9 @@ class MapView {
 
   // --- capas propias -------------------------------------------------------------------------------
 
+  /** Al cargar el estilo: los datos que han cambiado mientras se cargaba y lo que ya se ha recorrido. */
   private ensure() {
-    const m = this.map, night = this.opts.dark || this.opts.satellite;
-    const main = night ? ROUTE_COLOR.night : ROUTE_COLOR.day, edge = night ? ROUTE_COLOR.nightCase : ROUTE_COLOR.dayCase;
-    const gone = night ? '#5C6870' : '#A7AFB2', alt = night ? '#8C7A99' : '#A993B5', altEdge = night ? '#3E3347' : '#7C6889';
-    const src = (id: string, extra: object = {}) => {
-      if (!m.getSource(id)) m.addSource(id, { type: 'geojson', data: (this.data[id] ?? fc()) as any, ...extra } as any);
-    };
-    src('area');
-    src('alts');
-    src('route', { tolerance: 0.2 });
-    src('now', { tolerance: 0 });
-    src('arrow', { tolerance: 0 });
-    src('hz-lines');
-    src('hz');
-    src('cams');
-    src('places');
-    const W: any = ['interpolate', ['exponential', 1.5], ['zoom'], 6, 3.2, 12, 5, 15, 7.5, 17, 14, 20, 44];
-    const C: any = ['interpolate', ['exponential', 1.5], ['zoom'], 6, 5, 12, 7.2, 15, 10.5, 17, 18, 20, 52];
-    const round = { 'line-join': 'round', 'line-cap': 'round' } as const;
-    const state = (k: string): any => ['boolean', ['feature-state', k], false];
-    const walk: any = ['==', ['get', 'walk'], 1], drive: any = ['!=', ['get', 'walk'], 1];
-    const add = (l: LayerSpecification, before?: string) => {
-      if (!m.getLayer(l.id)) m.addLayer(l, before && m.getLayer(before) ? before : undefined);
-    };
-    const slot = 'slot-route';
-    add({ id: 'area', type: 'fill', source: 'area', paint: { 'fill-color': main, 'fill-opacity': 0.12 } }, slot);
-    add({ id: 'hz-lines', type: 'line', source: 'hz-lines', minzoom: 8, layout: round, paint: { 'line-color': ['match', ['get', 'kind'], 'closed', '#C8102E', 'jam', '#E4572E', 'accident', '#E4572E', '#F0A500'], 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 2, 14, 5], 'line-offset': ['interpolate', ['linear'], ['zoom'], 8, 0, 14, 4], 'line-opacity': 0.85 } }, slot);
-    add({ id: 'alt-case', type: 'line', source: 'alts', layout: round, paint: { 'line-color': altEdge, 'line-width': C } }, slot);
-    add({ id: 'alt', type: 'line', source: 'alts', layout: round, paint: { 'line-color': alt, 'line-width': W } }, slot);
-    for (const id of ['route', 'now']) {
-      const hide: any = id === 'route' ? ['case', state('hide'), 0, 1] : 1;
-      const done: any = id === 'route' ? state('done') : ['==', ['get', 'done'], 1];
-      add({ id: `${id}-case`, type: 'line', source: id, filter: drive, layout: round, paint: { 'line-color': ['case', done, gone, edge], 'line-width': C, 'line-opacity': hide } }, slot);
-      add({ id, type: 'line', source: id, filter: drive, layout: round, paint: { 'line-color': ['case', done, gone, main], 'line-width': W, 'line-opacity': hide } }, slot);
-      add({ id: `${id}-walk`, type: 'line', source: id, filter: walk, layout: { 'line-cap': 'round' }, paint: { 'line-color': ['case', done, gone, main], 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 4.5, 18, 8], 'line-dasharray': [0.01, 1.7], 'line-opacity': hide } }, slot);
-    }
-    add({ id: 'arrow-case', type: 'line', source: 'arrow', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': edge, 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 14, 8, 17, 15, 20, 44] } }, slot);
-    add({ id: 'arrow', type: 'line', source: 'arrow', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': '#FFFFFF', 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 14, 5, 17, 10, 20, 32] } }, slot);
-    add({ id: 'arrow-head', type: 'symbol', source: 'arrow', filter: ['==', ['geometry-type'], 'Point'], layout: { 'icon-image': 'arrowhead', 'icon-rotate': ['get', 'brg'], 'icon-rotation-alignment': 'map', 'icon-pitch-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': ['interpolate', ['exponential', 1.5], ['zoom'], 14, 0.42, 17, 0.85, 20, 2.4] } }, slot);
-    add({ id: 'cams', type: 'symbol', source: 'cams', minzoom: 9, layout: { 'icon-image': 'cam', 'icon-size': ['interpolate', ['linear'], ['zoom'], 9, 0.6, 14, 0.95], 'icon-padding': 4, 'symbol-sort-key': 9 } });
-    add({ id: 'hz', type: 'symbol', source: 'hz', minzoom: 6.5, layout: { 'icon-image': ['get', 'icon'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 7, 0.62, 11, 0.8, 15, 1.1], 'symbol-sort-key': ['get', 'p'], 'icon-padding': ['interpolate', ['linear'], ['zoom'], 7, 4, 13, 0], 'icon-allow-overlap': ['step', ['zoom'], false, 13, true] } });
-    // Con muchos resultados juntos, los iconos se tapaban unos a otros: se ve el de los más importantes y un punto por
-    // cada uno de los demás, que pasan a icono al acercar el mapa
-    add({ id: 'places-dot', type: 'circle', source: 'places', paint: { 'circle-radius': 5, 'circle-color': ['get', 'c'], 'circle-stroke-width': 1.5, 'circle-stroke-color': night ? '#12181C' : '#FFFFFF' } });
-    add({ id: 'places', type: 'symbol', source: 'places', layout: { 'icon-image': ['get', 'icon'], 'icon-anchor': 'bottom', 'icon-padding': 0, 'symbol-sort-key': ['get', 'p'], 'icon-size': ['case', ['==', ['get', 'sel'], 1], 1.15, 0.86], 'text-field': ['get', 'label'], 'text-font': ['bold'], 'text-size': 12.5, 'text-anchor': 'top', 'text-offset': [0, 0.15], 'text-max-width': 9, 'text-optional': true }, paint: { 'text-color': night ? '#FFFFFF' : '#1C2429', 'text-halo-color': night ? '#12181C' : '#FFFFFF', 'text-halo-width': 1.6 } });
+    for (const [id, d] of Object.entries(this.data)) if (d !== this.built[id]) (this.map.getSource(id) as GeoJSONSource | undefined)?.setData(d as any);
     if (this.route) this.markDone(this.chunk, true);
   }
 
