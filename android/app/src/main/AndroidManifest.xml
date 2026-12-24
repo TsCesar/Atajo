@@ -90,6 +90,12 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
 
+            <!-- Botón de voz del manos libres o de los auriculares: Android pregunta la primera vez con qué app abrirlo -->
+            <intent-filter>
+                <action android:name="android.intent.action.VOICE_COMMAND" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
 

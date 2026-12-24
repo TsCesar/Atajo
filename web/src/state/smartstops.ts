@@ -227,7 +227,13 @@ async function propose(p: Pick, ses: Session, here: [number, number], left: numb
     },
     voice: !!host?.dictate,
   };
-  if (settings.value.voice === 'all' && settings.value.stopsVoice) say({ text: `${CAT_SHORT[p.cat]} a ${fmtDist(Math.max(0, p.c.d - d))}, ${real ? '' : 'unos '}${fmtDur(detour)} de desvío.`, prio: 0 });
+  if (settings.value.voice !== 'all' || !settings.value.stopsVoice) return;
+  // Con las manos en el volante: se dice, se pregunta y se escucha la respuesta. Solo con la app delante y si se ha pedido
+  const ask = settings.value.stopsReply && !!host?.dictate && document.visibilityState === 'visible';
+  const text = `${CAT_SHORT[p.cat]} a ${fmtDist(Math.max(0, p.c.d - d))}, ${real ? '' : 'unos '}${fmtDur(detour)} de desvío.${ask ? ' ¿La añado?' : ''}`;
+  say({ text, prio: 0 });
+  // El micrófono se abre cuando la voz ha terminado, para que el dictado no se oiga a sí mismo
+  if (ask) setTimeout(() => { if (prompt.peek()?.id === `parada:${p.c.id}` && document.visibilityState === 'visible') listenAnswer(); }, 900 + (text.length * 75) / settings.value.voiceRate);
 }
 
 hooks.push({

@@ -82,6 +82,8 @@ public class MainActivity extends Activity {
     private boolean started;
     private boolean skipPip;
     private String pendingLink;
+    /** Se pulsó el botón de voz del manos libres antes de que la página estuviera lista */
+    private boolean pendingVoice;
     private JSONObject insets = new JSONObject();
     private TextView note;
     private long lastCrash;
@@ -395,6 +397,10 @@ public class MainActivity extends Activity {
             emit("link", JSONObject.quote(pendingLink));
             pendingLink = null;
         }
+        if (pendingVoice) {
+            pendingVoice = false;
+            emit("voiceButton", "1");
+        }
     }
 
     void setNavigating(boolean on) {
@@ -692,6 +698,11 @@ public class MainActivity extends Activity {
     private void link(Intent i) {
         if (i == null || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
         String s = null;
+        if (Intent.ACTION_VOICE_COMMAND.equals(i.getAction())) {
+            if (pageReady) emit("voiceButton", "1");
+            else pendingVoice = true;
+            return;
+        }
         if (Intent.ACTION_VIEW.equals(i.getAction())) s = i.getDataString();
         else if (Intent.ACTION_SEND.equals(i.getAction())) {
             CharSequence c = i.getCharSequenceExtra(Intent.EXTRA_TEXT);

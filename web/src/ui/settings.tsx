@@ -140,7 +140,8 @@ function Voz() {
       {list.value.length > 1 && <Select label="Quién habla" v={s.voiceName} options={[['', 'La del sistema'], ...list.value.map((v): [string, string] => [v.id, v.label])]} onChange={(v) => { set({ voiceName: v }); host?.setVoice(v, s.voiceRate); speak({ text: 'En 300 metros, gira a la derecha.', prio: 2, chime: undefined }); }} />}
       <label class="field"><span>Velocidad de la voz</span><input type="range" min="0.8" max="1.4" step="0.1" value={s.voiceRate} onChange={(e) => { const r = +e.currentTarget.value; set({ voiceRate: r }); host?.setVoice(s.voiceName, r); speak({ text: 'Sigue recto durante 2 kilómetros.', prio: 2 }); }} /></label>
       <Btn n="play" label="Probar la voz" class="more" onClick={() => speak({ text: 'En la rotonda, toma la segunda salida.', prio: 2 })} />
-      <p class="fine">En ruta puedes hablarle a Atajo con el botón del micrófono: «busca una gasolinera», «cuánto falta», «silencio».</p>
+      <p class="fine">En ruta puedes hablarle a Atajo con el botón del micrófono: «busca una gasolinera», «cuánto falta», «llévame a casa», «silencio».</p>
+      {host?.dictate && <p class="fine">También con el botón de voz del manos libres o de los auriculares. La primera vez, Android pregunta con qué aplicación abrirlo.</p>}
     </Page>
   );
 }
@@ -248,6 +249,7 @@ function Paradas() {
           <Select label="Litros que sueles repostar, para calcular el ahorro" v={s.fuelLiters} options={[20, 30, 40, 50, 60, 80].map((l) => [l, `${l} litros`])} onChange={(v) => set({ fuelLiters: +v })} />
           <h3 class="sec">Cómo</h3>
           <Toggle on={s.stopsVoice} label="Decirlas en voz alta" sub="Con la voz en «Todo», después de las indicaciones" onChange={(v) => set({ stopsVoice: v })} />
+          {host?.dictate && s.stopsVoice && <Toggle on={s.stopsReply} label="Contestar sin tocar la pantalla" sub="Después de proponer una parada, escucha tu respuesta con el dictado del teléfono" onChange={(v) => set({ stopsReply: v })} />}
           <Toggle on={s.stopsLearn} label="Aprender de lo que acepto o descarto" sub="Solo en este teléfono" onChange={(v) => set({ stopsLearn: v })} />
           <Btn n="trash" label="Olvidar lo aprendido" class="more" onClick={() => { forgetStops(); say('Olvidado'); }} />
         </>

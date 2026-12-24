@@ -13,6 +13,12 @@ test('órdenes de voz del encargo', () => {
   assert.deepEqual(parseVoice('Cancela la ruta'), { kind: 'cancel' });
 });
 
+test('voz: casa, trabajo y silencio', () => {
+  assert.deepEqual(parseVoice('Llévame a casa'), { kind: 'home' }); assert.deepEqual(parseVoice('vamos al trabajo'), { kind: 'work' }); assert.deepEqual(parseVoice('volver a casa, por favor'), { kind: 'home' });
+  assert.deepEqual(parseVoice('Llévame a Casa Botines'), { kind: 'search', text: 'Casa Botines' }, 'un sitio que empieza por «casa» no es tu casa');
+  assert.deepEqual(parseVoice('Silencio'), { kind: 'mute' }); assert.deepEqual(parseVoice('quita la voz'), { kind: 'mute' }); assert.deepEqual(parseVoice('activa la voz'), { kind: 'unmute' });
+});
+
 test('variantes y lo que no se entiende', () => {
   assert.deepEqual(parseVoice('oye, ¿a qué hora llego?'), { kind: 'left' });
   assert.deepEqual(parseVoice('para en una gasolinera'), { kind: 'stop', cat: 'fuel' });

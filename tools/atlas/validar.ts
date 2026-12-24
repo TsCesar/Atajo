@@ -35,7 +35,9 @@ ok.push(`índice de nombres: ${nm.p.length} trozos`);
 if (prev) {
   const r = info.lugares / prev.lugares;
   check(r > 0.92 && r < 1.7, `lugares respecto a la anterior: ${(r * 100).toFixed(1)} %`);
-  for (const c of ['pharmacy', 'fuel', 'hospital', 'food', 'cafe', 'market', 'hotel', 'bank']) { const a = prev.categorias?.[c] ?? 0, b = info.categorias?.[c] ?? 0; if (a > 200) check(b / a > 0.85, `${c}: ${a} → ${b}`); }
+  // Con otras reglas de clasificación, las categorías con más ruido bajan a propósito (hospital: de 8.601 a unos 1.800 en España)
+  const same = (prev.reglas ?? 1) === (info.reglas ?? 1), least = (c: string) => (same ? 0.85 : c === 'hospital' ? 0.08 : 0.7);
+  for (const c of ['pharmacy', 'fuel', 'hospital', 'food', 'cafe', 'market', 'hotel', 'bank']) { const a = prev.categorias?.[c] ?? 0, b = info.categorias?.[c] ?? 0; if (a > 200) check(b / a > least(c), `${c}: ${a} → ${b}${same ? '' : ' (otras reglas)'}`); }
 }
 check((info.estado.cerrado ?? 0) / info.lugares < 0.2, `cerrados: ${(((info.estado.cerrado ?? 0) / info.lugares) * 100).toFixed(1)} %`);
 // Costas, islas y fronteras dejan sitios fuera de todo contorno; en España, casi ninguno

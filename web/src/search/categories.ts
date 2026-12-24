@@ -4,6 +4,12 @@
  * versión; lo que no se reconoce se muestra como «Lugar» y nunca se inventa una categoría.
  */
 
+/**
+ * Versión de estas reglas. Se sube al cambiar qué cuenta como hospital, taller, estación…: al comparar dos generaciones de un
+ * país hechas con reglas distintas, una caída en esas categorías es lo que se busca y no un fallo de los datos.
+ */
+export const RULES_V = 2;
+
 type Rule = [RegExp, string, string, string?];
 
 /** Tiendas («…_store»): lo que venden, no el sitio al que recuerda su nombre («nursery_and_gardening_store» no es un parque). */

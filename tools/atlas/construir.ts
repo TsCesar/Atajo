@@ -14,6 +14,7 @@ import { applyCorrections, type Correction } from './comunidad.ts';
 import { createHash } from 'node:crypto';
 import { SRC, type AtlasPlace, type MuniRow } from '../../web/src/atlas/format.ts';
 import { layersOf } from '../../web/src/atlas/kinds.ts';
+import { RULES_V } from '../../web/src/search/categories.ts';
 import { addWikidata, appOf, confirmOfficial, fuse, slim, type FusionStats, type WdRow, type Work } from './fusion.ts';
 import { clean, diff, readState, writeState, type Change, type Row } from './estado.ts';
 import { fromOsmFeature, fromOverture, inRings, lines, locator, readMunis, type Ghost, type Muni } from './leer.ts';
@@ -152,7 +153,7 @@ const srcNames = Object.entries(SRC);
 const kinds: Record<string, number> = {};
 for (const c of changes) kinds[c.k] = (kinds[c.k] ?? 0) + 1;
 const informe = {
-  cc, version, fichero: file, bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex'), datos: JSON.parse(arg('datos', '{}')), lugares: all.length,
+  cc, version, reglas: RULES_V, fichero: file, bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex'), datos: JSON.parse(arg('datos', '{}')), lugares: all.length,
   fusion: stats, estado: tally((p) => p.state), capas: tally((p) => layersOf(p.cat, p.name, p.tags ?? {})), categorias: tally((p) => appOf(p as Work)), fuentes: tally((p) => srcNames.filter(([, b]) => p.src & b).map(([n]) => n)),
   conHorario: all.filter((p) => p.hours).length, conTelefono: all.filter((p) => p.phone).length, conWeb: all.filter((p) => p.web).length, conDireccion: all.filter((p) => p.addr).length, wikidata: wdStats, registros: ofi, comunidad: community, conImportancia: all.filter((p) => p.imp).length, conFoto: all.filter((p) => p.tags?.image).length, conMunicipio: all.filter((p) => p.muni).length,
   antiguedad: tally((p) => (p.date ? String(Math.floor(p.date / 100)) : 'sin fecha')), municipios: muniRows.length, municipiosConLugares: count.size,

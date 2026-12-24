@@ -1,7 +1,7 @@
 import { fold } from '../search/text.ts';
 
 /**
- * Órdenes de voz durante la conducción: un toque en el micrófono, se dicta y se hace. Sin escucha
+ * Órdenes de voz durante la conducción: se pulsa el micrófono o el botón de voz del coche, se dicta y se hace. Sin escucha
  * continua (el reconocimiento es el del sistema, con su permiso y su aviso). Solo órdenes claras: lo que
  * no se entiende se dice, no se adivina.
  */
@@ -13,6 +13,8 @@ export type VoiceCmd =
   | { kind: 'repeat' }
   | { kind: 'cancel' }
   | { kind: 'sights' }
+  | { kind: 'home' | 'work' }
+  | { kind: 'mute' | 'unmute' }
   | { kind: 'unknown'; text: string };
 
 /** Categorías que se pueden pedir de palabra → categoría de la app. */
@@ -39,6 +41,10 @@ export function parseVoice(raw: string): VoiceCmd {
   if (/\b(repite|repitelo|repetir|otra vez la indicacion|que has dicho|que dijiste)\b/.test(s)) return { kind: 'repeat' };
   if (/\b(cancela|cancelar|termina|terminar|para|parar|deten|detener|quita|quitar) (la )?(ruta|navegacion|viaje)\b|\bfin de (la )?ruta\b/.test(s)) return { kind: 'cancel' };
   if (/\b(que (puedo )?(ver|visitar)|sitios (para )?visitar|que hay (para ver|interesante))\b/.test(s)) return { kind: 'sights' };
+  if (/^(silencio|callate|calla)\b|\b(quita|apaga|desactiva|baja) la voz\b|\b(no hables|deja de hablar)\b/.test(s)) return { kind: 'mute' };
+  if (/\b(activa|enciende|pon|vuelve a poner|sube) (de nuevo )?la voz\b|\b(vuelve a hablar|habla de nuevo)\b/.test(s)) return { kind: 'unmute' };
+  const go = /^(?:llevame|vamos|volver|vuelve|navega|ir|quiero ir)(?: de vuelta)? (?:a |al |a mi )?(casa|trabajo|curro|oficina)$/.exec(s);
+  if (go) return { kind: go[1] === 'casa' ? 'home' : 'work' };
   // «Añade una parada para comer», «para en una gasolinera»
   const stop = /\b(anade|anadir|pon|haz|hacer|quiero hacer|para en|parar en|parada (en|para))\b/.test(s) && /\b(parada|para|parar)\b/.test(s);
   const cat = catOf(s);

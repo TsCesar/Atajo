@@ -152,6 +152,11 @@ await test('arranque desde un acceso directo y desde un enlace compartido', (s) 
   await x.sys('grant', { p: FINE }); await x.open({ data: 'atajo:gasolineras', action: 'android.intent.action.VIEW' }); await x.p.waitForSelector('.row .price', { timeout: 15000 });
   await x.sys('intent', { action: 'android.intent.action.SEND', text: 'Quedamos aquí: https://maps.google.com/maps?q=40.4235%2C-3.6907 "ojo" \\ y\nlínea' }); await x.p.waitForSelector('.place h1');
 });
+await test('botón de voz del manos libres: abre el dictado, con la app cerrada y con ella delante', (s) => [24, 30, 35].includes(s), async (x) => {
+  const heard = async () => (await x.sys('state', { clear: 1 })).log.filter((l) => /RECOGNIZE_SPEECH/.test(l)).length;
+  await x.sys('grant', { p: FINE }); await x.open({ action: 'android.intent.action.VOICE_COMMAND' }); await x.p.waitForSelector('.find-box'); await wait(500); assert.equal(await heard(), 1, 'al arrancar');
+  await x.sys('intent', { action: 'android.intent.action.VOICE_COMMAND' }); await wait(300); assert.equal(await heard(), 1, 'con la app abierta');
+});
 await test('cierre del proceso web: se recarga y ofrece seguir', (s) => s >= 26 && s !== 29, async (x) => {
   await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box'); await x.sys('loc', { lat: A[1], lng: A[0], v: 0 }); await x.sys('intent', { data: `geo:${Z[1]},${Z[0]}` }); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card'); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await wait(500);
   await x.sys('kill'); await p.reload(); await p.waitForSelector('text=Ibas hacia'); const s = await x.sys('state'); assert.equal(s.services, 0); assert.equal(s.wake, false); assert.equal(s.log.filter((l) => /^carga/.test(l)).length, 2);
