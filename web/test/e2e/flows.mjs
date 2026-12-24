@@ -316,6 +316,19 @@ await test('paradas inteligentes: tras horas al volante propone un sitio y lo a�
   await card.locator('text=Añadir parada').click(); await p.waitForSelector('text=Parada añadida', { timeout: 20000 });
   await p.waitForSelector('.sign'); return p;
 });
+await test('paradas inteligentes: contestar sin tocar la pantalla, solo si se ha activado', async () => {
+  const run = async (stopsReply) => {
+    const p = await open({ clock: new Date('2026-12-22T11:00:00+01:00'), store: { ajustes: { theme: 'light', stopsFreq: 30, stopsReply } } });
+    await link(p, 'geo:40.386611,-3.817744'); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card', { timeout: 30000 });
+    await p.click('text=Simular'); await p.waitForSelector('.sign', { timeout: 30000 }); await p.waitForTimeout(4000); await p.click('.sim >> text=×4'); await p.clock.fastForward('01:40:00');
+    const card = p.locator('.prompt.stop'); for (let i = 0; i < 12; i++) { await p.waitForTimeout(1500); if (await card.count()) break; await p.clock.fastForward(21000); }
+    await card.waitFor({ timeout: 5000 }); await p.clock.fastForward(6000); await p.waitForTimeout(400); return [p, card];
+  };
+  const mic = async (p) => (await log(p)).calls.filter((c) => c.startsWith('dictate:')).length;
+  const [q] = await run(false); assert.equal(await mic(q), 0, 'el micrófono no se abre si no se ha pedido');
+  const [p, card] = await run(true); assert.equal(await mic(p), 1, 'no ha abierto el micrófono'); assert.match((await log(p)).said.join(' / '), /¿La añado\?/);
+  await p.evaluate(() => window.__atajo('dictated', 'sí, añádela')); await p.waitForSelector('text=Parada añadida', { timeout: 20000 }); assert.equal(await card.count(), 0); return p;
+});
 await test('paradas inteligentes: frecuencia a medida en una lista que cabe en el móvil', async () => {
   const p = await open(); await ajustes(p, 'Smart Stops'); await p.waitForSelector('[aria-label="Proponer paradas"]');
   const g = '[role=radiogroup][aria-label="Proponer paradas"]', box = await p.$eval(g, (e) => [e.getBoundingClientRect().right, e.scrollWidth - e.clientWidth]);
