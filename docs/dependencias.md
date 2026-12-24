@@ -13,6 +13,7 @@
 | Tipografía [Overpass](https://overpassfont.org) (`@fontsource/overpass`) | 5.3.1 | OFL-1.1 | Texto de la interfaz y de las señales |
 | [es-atlas](https://github.com/martgnz/es-atlas) | 0.6.0 | MIT | Límites de provincias (búsqueda de gasolineras, direcciones) |
 | Contornos de países ([Natural Earth](https://www.naturalearthdata.com)) | Simplificados | Dominio público | Saber en qué país está un punto, sin red |
+| Islas pequeñas, Ceuta, Melilla, Llívia y Büsingen (límites municipales de [Overture Maps](https://docs.overturemaps.org/attribution/)) | 2.437 recuadros y cuatro contornos | ODbL | Lo mismo, donde los contornos de países no llegan |
 | [topojson-client](https://github.com/topojson/topojson-client) | 3.1.0 | ISC | Lectura de es-atlas al generar `spain.gen.ts` |
 | [pmtiles](https://github.com/protomaps/PMTiles) | 4.5.0 | BSD-3-Clause | Leer los mapas descargados |
 | [fflate](https://github.com/101arrowz/fflate) | 0.8.4 | MIT | Descompresión que usa pmtiles |

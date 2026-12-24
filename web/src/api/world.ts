@@ -1,5 +1,9 @@
-/** En qué país está un punto, sin red (contornos simplificados de Natural Earth, unos 2 km de margen). */
+/**
+ * En qué país está un punto, sin red (contornos simplificados de Natural Earth, unos 2 km de margen). Lo que esos contornos no
+ * traen, islas pequeñas y territorios rodeados por otro país, sale de los límites municipales (islands.gen.ts).
+ */
 import { decodePolyline, pointInPolygon, type BBox, type LngLat } from '../util/geo.ts';
+import { ISLES, PLOTS } from './islands.gen.ts';
 import { ARCS, BOXES, COUNTRIES } from './world.gen.ts';
 
 /** Tramos ya descodificados. Son 80.000 puntos en todo el mundo: solo se preparan los de los países que se miran. */
@@ -9,7 +13,12 @@ class Part {
   private ids: number[];
   private pts?: LngLat[];
   constructor(ids: number[], k: number) { this.ids = ids; this.box = [BOXES[k * 4] / 100, BOXES[k * 4 + 1] / 100, BOXES[k * 4 + 2] / 100, BOXES[k * 4 + 3] / 100]; }
-  get ring(): LngLat[] { return (this.pts ??= this.ids.flatMap((i) => (i < 0 ? arc(~i).slice().reverse() : arc(i)))); }
+  get ring(): LngLat[] {
+    if (this.pts) return this.pts;
+    const l = this.ids.flatMap((i) => (i < 0 ? arc(~i).slice().reverse() : arc(i)));
+    // Chukotka y Fiyi llegan al antimeridiano y traen su borde escrito como -180: sin esto, Rusia pasaba por Noruega y Fiyi por Australia
+    return (this.pts = this.box[0] > 0 && this.box[2] === 180 ? l.map(([x, y]) => [x < 0 ? x + 360 : x, y] as LngLat) : l);
+  }
 }
 interface Country { cc: string; name: string; parts: Part[] }
 let list: Country[] | null = null;
@@ -21,21 +30,31 @@ const names = new Map(COUNTRIES.map(([cc, n]) => [cc, n]));
 export const countryName = (cc: string) => names.get(cc) ?? cc;
 const hit = (a: BBox, b: BBox) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
 
+/** Ceuta, Melilla, Llívia y Büsingen: pegados a otro país, van por su contorno y antes que nada. */
+const plots = PLOTS.map(([cc, , v]) => { const ring: LngLat[] = []; for (let i = 0; i < v.length; i += 2) ring.push([v[i] / 1000, v[i + 1] / 1000]); const x = ring.map((p) => p[0]), y = ring.map((p) => p[1]); return { cc, ring, box: [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)] as BBox }; });
+let isles: { cc: string; box: BBox }[] | null = null;
+/** Islas con municipio propio (Capri, Sérifos, Cayo Hueso), por su recuadro. */
+const islands = () => (isles ??= ISLES.flatMap(([cc, l]) => l.split(',').map((b) => { const [w, s, dx, dy] = b.split(' ').map((v) => parseInt(v, 36)); return { cc, box: [w / 100, s / 100, (w + dx) / 100, (s + dy) / 100] as BBox }; })));
+const holds = (b: BBox, p: LngLat) => p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3];
+
 /** País que contiene el punto, o null (en el mar). */
 export function countryAt(p: LngLat): string | null {
+  const plot = plots.find((x) => holds(x.box, p) && pointInPolygon(p, [x.ring]));
+  if (plot) return plot.cc;
   for (const c of load()) for (const x of c.parts) if (p[0] >= x.box[0] && p[0] <= x.box[2] && p[1] >= x.box[1] && p[1] <= x.box[3]) {
     // Un anillo dentro de otro (Lesoto en Sudáfrica) es un hueco: se cuentan todos los del país
     if (pointInPolygon(p, c.parts.filter((y) => hit(y.box, x.box)).map((y) => y.ring))) return c.cc;
     break;
   }
-  return null;
+  return islands().find((x) => holds(x.box, p))?.cc ?? null;
 }
 const cells = new Map<string, string | null>();
 /** País y posición de un sitio, para leer su horario (festivos, salida del sol). Se recuerda por zonas de unos 5 km. */
 export function whereOf(at: LngLat): { cc?: string; at: LngLat } {
   const k = `${Math.round(at[0] * 20)},${Math.round(at[1] * 20)}`;
   let cc = cells.get(k);
-  if (cc === undefined) { cc = countryAt(at); if (cells.size > 2000) cells.clear(); cells.set(k, cc); }
+  // En una isla que nadie trae o a pie de playa vale el país más cercano
+  if (cc === undefined) { cc = countryAt(at) ?? countriesNear(at, 60000, 1)[0] ?? null; if (cells.size > 2000) cells.clear(); cells.set(k, cc); }
   return { ...(cc ? { cc } : {}), at };
 }
 /**
@@ -58,7 +77,18 @@ export function countriesNear(p: LngLat, radius: number, max = 3): string[] {
     }
     if (best <= r) out.push({ cc: c.cc, d: best });
   }
+  for (const x of [...plots, ...islands()]) {
+    if (x.cc === own || !hit(x.box, box)) continue;
+    const d = Math.hypot(Math.max(x.box[0] - p[0], 0, p[0] - x.box[2]) * k, Math.max(x.box[1] - p[1], 0, p[1] - x.box[3])) * 111320, had = out.find((o) => o.cc === x.cc);
+    if (d > r) continue;
+    if (had) had.d = Math.min(had.d, d); else out.push({ cc: x.cc, d });
+  }
   return out.sort((a, b) => a.d - b.d).slice(0, max).map((x) => x.cc);
+}
+/** Igual, pero en el mar o en una isla que nadie trae (Donoúsa, Tabarca) dice los más cercanos. */
+export function countriesAround(p: LngLat, radius: number, max = 3): string[] {
+  for (const r of [radius, 60000, 300000]) { const l = countriesNear(p, r, max); if (l.length) return l; }
+  return [];
 }
 /** Recuadro de un país. */
 export function countryBox(cc: string): BBox | null {
