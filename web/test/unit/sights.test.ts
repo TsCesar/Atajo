@@ -91,3 +91,9 @@ test('agendas: respuestas reales de cada fuente', () => {
   const [f] = francia({ results: [{ uid: '77342248', title_fr: 'Les Misérables', daterange_fr: '11 novembre 2026 - 10 janvier 2027', firstdate_begin: '2026-11-11T18:30:00+00:00', lastdate_end: '2027-01-10T22:00:00+00:00', conditions_fr: null, location_name: 'Théâtre du Châtelet', location_city: 'Paris', location_coordinates: { lon: 2.346764, lat: 48.8576 }, canonicalurl: 'https://openagenda.com/x' }] });
   assert.equal(f.town, 'Paris');
 });
+
+test('un paraje grande que está dos veces con el punto en sitios distintos sale una sola vez', () => {
+  const mk = (id: string, at: [number, number], o = {}) => ({ id, name: 'Palmeral de Elche', at, kind: 'naturaleza' as const, importance: 0.9, sources: ['datos' as const], ...o });
+  assert.equal(dedupe([mk('a', [-0.7, 38.27], { heritage: 'Patrimonio Mundial (UNESCO)' }), mk('b', [-0.69, 38.275], { importance: 0.7 })]).length, 1);
+  assert.equal(dedupe([mk('a', [-0.7, 38.27], { name: 'Plaza Mayor', kind: 'historia' }), mk('b', [-0.69, 38.275], { name: 'Plaza Mayor', kind: 'historia' })]).length, 2, 'dos plazas conocidas con el mismo nombre son dos');
+});

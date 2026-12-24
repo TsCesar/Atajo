@@ -89,7 +89,8 @@ export function dedupe(l: Sight[]): Sight[] {
     // Solo se completan entre sí si son lo mismo: la entrada libre del Paseo del Prado no es la del museo de al lado
     if (twin) { if (fold(twin.name) === fold(s.name) || (s.wd && s.wd === twin.wd)) for (const k of ['hours', 'website', 'phone', 'image', 'summary', 'description', 'heritage', 'article', 'price', 'fee', 'wheelchair'] as const) if (twin[k] === undefined && s[k] !== undefined && !(k === 'fee' && twin.price !== undefined)) (twin as any)[k] = s[k]; continue; }
     // «Muralla romana» en tres puntos de la misma ciudad es una sola visita
-    if (!twin && s.importance < 0.3 && n.length > 4) { const o = named.get(n); if (o && dist(o.at, s.at) < 1500) continue; }
+    // Y un paraje grande está dos veces con el punto en sitios distintos: el Palmeral de Elche, como parque y como patrimonio
+    if (!twin && n.length > 4) { const o = named.get(n); if (o && dist(o.at, s.at) < (s.kind === 'naturaleza' && o.kind === 'naturaleza' ? 3500 : s.importance < 0.3 ? 1500 : 0)) continue; }
     const c = { ...s };
     if (!named.has(n)) named.set(n, c);
     out.push(c);
@@ -139,7 +140,9 @@ export async function sightsIn(s: SightScope, signal?: AbortSignal, onPart?: (l:
     const { finder, missing } = await atlas.scan(['turismo'], (p) => { const x = sightOf(p, '', ''); if (x) found.set(x.id, { ...x, live: x.live && { ...x.live, ver } }); return false; }, area!, signal);
     const { packs } = await atlas.packs(atlas.countriesOf(area!), signal);
     ver = packs[0]?.ver ?? '';
-    const make = (): SightList => ({ list: dedupe([...found.values()]).filter((x) => s.k !== 'route' || s.line.passes(x.at, 6000).length > 0), area: name, at, ver, live: false, muni });
+    // «Alrededor» llega a 25 km: lo de aquí al lado va antes que algo un poco más conocido en la otra punta
+    const rank = (x: Sight) => x.importance * (area!.kind === 'near' && s.k === 'near' ? 1 - Math.min(1, dist(x.at, at) / 25000) * 0.5 : 1);
+    const make = (): SightList => ({ list: dedupe([...found.values()]).sort((a, b) => rank(b) - rank(a)).filter((x) => s.k !== 'route' || s.line.passes(x.at, 6000).length > 0), area: name, at, ver, live: false, muni });
     while (!finder.done && !signal?.aborted) {
       await finder.next(Infinity, { signal, budget: 10 });
       if (found.size) onPart?.(make());
