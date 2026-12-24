@@ -1,63 +1,63 @@
 
-  dist/app.js     2.5mb ⚠️
+  dist/app.js     2.6mb ⚠️
   dist/app.css  115.0kb
 
-⚡ Done in 346ms
-  guía de León en 1001 ms
+⚡ Done in 366ms
+  guía de León en 829 ms
   tarjetas con foto cargada: 16 de 40
   ficha: Catedral de León | Foto: David Jiménez Llanes · CC BY-SA 3.0 · 12 fotos | Religioso · León · a 90 m | Cómo llegar | Al itinerario | Quiero ir | Ya he estado | Favorito | Colección | Compartir | Por qué visitarlo | Bien de Interés Cultural | Entre lo más conocido de la zona | Accesible en silla de ruedas | A 90 m | Qué es | La catedral de Santa María de Regla de León es un templo de culto católico, sede episcopal de la diócesis de León, España, consagrada bajo la advocación de la Virgen María. Fue el primer edificio declarado monumento en España, mediante Real Orden de 28 de agosto del año 1844. | Historia | Originariamente, en la actual ubicación de la catedral, la Legio VII Gemina había construido unas termas, con un tamaño superior al del actual edificio. Durante la gran restauración del edificio que se llevó a cabo en el siglo xix se descubrieron sus restos bajo la catedral, y en el a
-bien leon-ver 32 s []
+bien leon-ver 27 s []
   París: Qué ver cerca | Alrededor | Todo el municipio | Provincia | País | Otro lugar | Crear itinerario | Mapa | Mis sitios | Imprescindibles | Ver todo (24) | Lo más conocido y lo protegido | Catedral de Notre Dame | Religioso · 0 m | Centro Pompidou | Cultura · 850 m | Museo del Louvre | Cultura · 1,3 km | Conciergerie | Cultura · 450 m | Museo de Orsay | Cultura · 1,9 km | UNESCO | Tour Saint-Jacques | Historia · 550 m | Palais de l'Élysée | Historia · 3,1 km | Palais Royal | Historia · 1,5 km | Tor
-bien paris-ver 21 s []
-  «Karting GP de León»: primer resultado en 1293 ms · Karting Gp León (villaturiel), Lugar, 24226, Villaturiel, León, 6,8 km | Indoor Kart Leon, Karting, Carretera Villarroañe, Km 2700, Villaturiel, 11 km | Circuito Benamariel Karting El Silvar, Karting, Cam. Nuevo, 1, Villamañán · a 26 km de León, 26 km | Karting Vidanes (El Pinar), Karting, Cistierna · a 40 km de León, 40 km
-  «Mezquita de Córdoba»: primer resultado en 831 ms · Mezquita-Catedral de Córdoba, Lugar de culto, Calle del Cardenal Herrero, 1, Córdoba, Andalucía, 529 km | Mezquita Al-Morabito, Lugar de culto, Jardines de la Merced, Córdoba, Andalucía, 528 km | Mezquita de los Andaluces, Lugar de culto, Calleja de la Hoguera, 3, Córdoba, 529 km | Sabor a España, Tienda, C. Deanes, 2, Córdoba, 529 km
-  «Torre Eiffel»: primer resultado en 803 ms · Torre Eiffel, Mirador, París, Francia, 925 km | Torre Eiffel, Atracción, Paseo de la Chopera, Fuentepelayo, Castilla y León, 191 km | Torre Eiffel, Atracción, Calle de Antonio de Solís, Torrejón de Ardoz, Comunidad de Madrid, 297 km | Torre Eiffel, Obra de arte, Rua da Bajouca, Leiria, Portugal, 406 km
-  «farmacias en Santiago de Compostela»: primer resultado en 784 ms · Farmacias en Santiago de Compostela, Todos, ordenados por cercanía; puedes cambiar a todo el municipio o a tu ruta | Farmacia Rosa Vázquez, Farmacia, Avenida de Rosalía de Castro, 23, Santiago de Compostela, 246 km | Farmacia Bescansa, Farmacia, Cantón do Toural, 11, Santiago de Compostela, 245 km | Farmacia Martínez, Farmacia, Rúa da Caldeirería, 2, Santiago de Compostela, 245 km
+bien paris-ver 22 s []
+  «Karting GP de León»: primer resultado en 1311 ms · Karting Gp León (villaturiel), Lugar, 24226, Villaturiel, León, 6,8 km | Indoor Kart Leon, Karting, Carretera Villarroañe, Km 2700, Villaturiel, 11 km | Circuito Benamariel Karting El Silvar, Karting, Cam. Nuevo, 1, Villamañán · a 26 km de León, 26 km | Karting Vidanes (El Pinar), Karting, Cistierna · a 40 km de León, 40 km
+  «Mezquita de Córdoba»: primer resultado en 920 ms · Mezquita-Catedral de Córdoba, Lugar de culto, Calle del Cardenal Herrero, 1, Córdoba, Andalucía, 529 km | Mezquita Al-Morabito, Lugar de culto, Jardines de la Merced, s/n, Córdoba, 528 km | Mezquita de los Andaluces, Lugar de culto, Calleja de la Hoguera, 3, Córdoba, 529 km | La Mezquita, Información antigua Carnicería, Córdoba, 529 km
+  «Torre Eiffel»: primer resultado en 830 ms · Torre Eiffel, Mirador, París, Francia, 925 km | Torre Eiffel, Atracción, Fuentepelayo, 191 km | Torre Eiffel, Atracción, Calle Antonio Solís 829b, Torrejón de Ardoz, 297 km | Torre Eiffel, Obra de arte, Rua da Bajouca, Leiria, Portugal, 406 km
+  «farmacias en Santiago de Compostela»: primer resultado en 316 ms · Farmacias en Santiago de Compostela, Todos, ordenados por cercanía; puedes cambiar a todo el municipio o a tu ruta | Farmacia Rosa Vázquez, Farmacia, Avenida de Rosalía de Castro, 23, Santiago de Compostela, 246 km | Farmacia Bescansa, Farmacia, Cantón do Toural, 11, Santiago de Compostela, 245 km | Farmacia Martínez, Farmacia, Rúa da Caldeirería, 2, Santiago de Compostela, 245 km
    Farmacias | 81 sitios en Santiago de Compostela | Cerca de mí | Todo el municipio | Provincia | Zona visible | Otro municipio | Otro país | Filtros | Buscar aquí | Farmasoluciones | Rúa De Amio 130, Santiago de Compostela | 243 km | Farmacia Meixonfrío | Abierto Rúa Do Tambre 95, Santiago de Compost
 bien buscar 42 s []
-  «Casa Botines»: primer resultado en 807 ms · Casa Botines, Museo, calle de los Museos, León, Castilla y León, 300 m | Casa de Botines, Paraje, Alcázar de San Juan, Castilla-La Mancha, 406 km | Casa de Botines, Paraje, Villarrobledo, Castilla-La Mancha, 439 km | Casa Botines Store, Lugar, Avenida Gran Vía de San Marcos, 4, León, 450 m
-  ficha: Casa Botines | Museo, a 300 m | Cómo llegar | calle de los Museos, León, Castilla y León | 42.59849, -5.57068 | Toca para copiar las coordenadas | Información contrastada | Comprobar | Sugerir un cambio | Ha cerrado, se ha trasladado, horario o ubicación incorrectos | Guardar como casa | Guardar como trabajo
-bien negocio 15 s []
-  camión: Coche | Moto | Bici | A pie | Camión | Tráiler | 4 m de alto · 16,5 m · 38 de 40 t | 1 h 57 min | Llegas a las 16:30 | 119 km | Por N-630 y A-66 | La más rápida | Restricciones comprobadas | 4 radares | 1 obra | 2 h 7 min | Llegas a las 16:41 | 128 km | Por LE-20 y AP-66 | Peaje: 61 km | Restricciones comprobadas | 4 radares | 1 incidencia | Cumple las restricciones registradas | 69 restricciones registradas en el recorrido, cruzadas con tu vehículo (datos del 22/12/2026). | Ver un aviso | La ruta acaba a 100 m del destino | En Calle Mendizábal. Las calles que quedan no admiten tu vehículo según el mapa. Pregunta por el acceso de mercancías. | No sustituye a la señalización ni a las autoriza
+  «Casa Botines»: primer resultado en 1290 ms · Casa Botines, Museo, Pl. de S. Marcelo, 5, León, 300 m | Casa de Botines, Paraje, Alcázar de San Juan, 406 km | Casa de Botines, Paraje, Villarrobledo, 439 km | Casa Botines Store, Lugar, Avenida Gran Vía de San Marcos, 4, León, 450 m
+  ficha: Casa Botines | Museo, a 300 m | Cómo llegar | Cerrado, abre mañana a las 10:00. Mañana es festivo (Navidad): puede que no abra | La Casa Botines es un edificio de estilo modernista situado en la ciudad española de León, capital de la provincia homónima. Originalmente era un almacén comercial y residencia particular. Construido y diseñado por el arquitecto Antoni Gaudí entre 1891 y 1892, es una de sus tres obras fuera de Cataluña, junto con el Palacio Episcopal de Astorga —también en la provincia
+bien negocio 16 s []
+  camión: Coche | Moto | Bici | A pie | Camión | Tráiler | 4 m de alto · 16,5 m · 38 de 40 t | 1 h 54 min | Llegas a las 21:22 | 117 km | Por N-630 y A-66 | La más rápida | Restricciones comprobadas | 1 radar | 1 obra | 2 h 4 min | Llegas a las 21:33 | 127 km | Por LE-20 y AP-66 | Peaje: 61 km | Restricciones comprobadas | 1 radar | 1 incidencia | Cumple las restricciones registradas | 66 restricciones registradas en el recorrido, cruzadas con tu vehículo (datos del 22/12/2026). | La ruta acaba a 100 m del destino | En Calle Mendizábal. Las calles que quedan no admiten tu vehículo según el mapa. Pregunta por el acceso de mercancías. | No sustituye a la señalización ni a las autorizaciones que necesite
 bien camion 14 s []
-  viaje: Viaje a León | 1 | día | 8 | visitas | 2 | km | 15 € | por persona, al menos | Comidas: 15 € | Es fiesta nacional: viernes, 25 de diciembre (Navidad). Muchos museos, monumentos y restaurantes cierran: confirma antes de ir. | 7 visitas no tienen precio confirmado: no están en el total. | 8 visitas no tienen horario confirmado: compruébalo antes de ir. | Guardar | Compartir | Llevar sin conexión | GPX | Día 1 | viernes, 25 de diciembre · 15 € | Empezar | 2 min a pie · 150 m | Catedral de León | 10:02 a 11:02 · Religioso | Precio sin confirmar · horario sin confirmar | 5 min a pie · 400 m | Palacio de los Guzmanes | 11:11 a 12:11 · Historia | Precio sin confirmar · horario sin confirmar | 2 min a pie · 100 m | Casa Botines | 12:17 a 13:47 · Cultura | Precio sin confirmar · horario sin confirmar | 13:47 | Comida | Ezequiel, abierto a esa hora | 15 € | 5 min a pie · 350 m | Teatro Trianón | 1
+  viaje: Viaje a León | 1 | día | 8 | visitas | 2 | km | 15 € | mínimo | Por persona. Comidas: 15 € | Es fiesta nacional: viernes, 25 de diciembre (Navidad). Muchos museos, monumentos y restaurantes cierran: confirma antes de ir. | 7 visitas no tienen precio confirmado: no están en el total. | 8 visitas no tienen horario confirmado: compruébalo antes de ir. | Guardar | Compartir | Llevar sin conexión | GPX | Día 1 | viernes, 25 de diciembre · 15 € | Empezar | 2 min a pie · 150 m | Catedral de León | 10:02 a 11:02 · Religioso | Precio sin confirmar · horario sin confirmar | 5 min a pie · 400 m | Palacio de los Guzmanes | 11:11 a 12:11 · Historia | Precio sin confirmar · horario sin confirmar | 2 min a pie · 100 m | Casa Botines | 12:17 a 13:47 · Cultura | Precio sin confirmar · horario sin confirmar | 13:47 | Comida | Ezequiel, abierto a esa hora | 15 € | 5 min a pie · 350 m | Teatro Trianón | 15:
 bien viaje 21 s []
-  rutas: Coche | Moto | Bici | A pie | Camión | 21 min | Llegas a las 14:55 | 9 km | Por N-601 y LE-5602 | La más rápida | 1 radar | 1 incidencia | Iniciar | Simular | Los tiempos no incluyen atascos. Puedes verlos en directo desde Ajustes, Tráfico. | Evitar | Peajes | Autovías | Ferris | Caminos de tierra | Indicaciones paso a paso | Guardar la ruta como GPX | Para otra app de mapas o un GPS
+  rutas: Coche | Moto | Bici | A pie | Camión | 21 min | Llegas a las 19:51 | 9 km | Por N-601 y LE-5602 | La más rápida | 1 radar | Iniciar | Simular | A tu llegada: 5°, nubes y claros | Los tiempos no incluyen atascos. Puedes verlos en directo desde Ajustes, Tráfico. | Evitar | Peajes | Autovías | Ferris | Caminos de tierra | Indicaciones paso a paso | Guardar la ruta como GPX | Para otra app de mapas o un GPS
   en marcha: Ahora | Calle Panaderos | 
   después: Ahora | Calle de Cantarranas | voz: Sal por la calle Serradores. Tardarás 21 minutos. · En 80 metros, gira a la izquierda por la calle Panaderos. · Gira a la izquierda. · En 70 metros, gira a la derecha por la calle de Cantarranas. · Gira a la derecha.
-bien navegar 50 s []
-  León–Valladolid: Coche | Moto | Bici | A pie | Camión | 1 h 59 min | Llegas a las 16:34 | 139 km | Por A-60 y N-601 | La más rápida | 4 radares | 1 incidencia | 2 h 1 min | Llegas a las 16:35 | 188 km | Por A-66 y A-6 | 6 radares | 1 incidencia | 2 h 10 min | Llegas a las 16:45 | 207 km | Por A-231 y A-67 | 7 radares | 1 incidencia | Iniciar | Simular | A tu llegada: 5°, niebla | Los tiempos no incluyen atascos. Puedes verlos en dire
+bien navegar 49 s []
+  León–Valladolid: Coche | Moto | Bici | A pie | Camión | 1 h 59 min | Llegas a las 21:29 | 139 km | Por A-60 y N-601 | La más rápida | 2 h 1 min | Llegas a las 21:31 | 188 km | Por A-66 y A-6 | 2 h 10 min | Llegas a las 21:40 | 207 km | Por A-231 y A-67 | Iniciar | Simular | A tu llegada: 4°, nublado | Los tiempos no incluyen atascos. Puedes verlos en directo desde Ajustes, Tráfico. | Evitar | Peajes | Autovías | Ferris | Caminos de t
 bien ruta 14 s []
-  «Apotheke»: primer resultado en 1364 ms · Leipziger Platz, Plaza, Berlín, 1,9 km | Apotheke, Farmacia, Am Grünzug, 12, Hoppegarten, Brandenburg, Deutschland, 17 km | Brandenburger Tor, Apeadero, Unter den Linden, Friedrichstraße 155, Berlín, 1,3 km | Apotheke, Edificio, Brandenburgische Straße, 90, Schöneiche bei Berlin, Brandenburg, Deutschland, 21 km
-  «Brandenburger Tor»: primer resultado en 780 ms · Puerta de Brandeburgo, Atracción, Pariser Platz, 1, Berlín, 1,6 km | Brandenburger Tor, Edificio, Brandenburger Straße, Potsdam, Brandenburg, Deutschland, 27 km | Brandenburger Tor, Apeadero, Unter den Linden, Berlin, Deutschland, 1,3 km | Brandenburger Tor, Edificio, Pariser Platz, 1, Berlin, Deutschland, 1,6 km
-  «farmacias en Lisboa»: primer resultado en 782 ms · Farmacias en Lisboa, Todos, ordenados por cercanía; puedes cambiar a todo el municipio o a tu ruta | Museu da Farmácia Lisboa, Museo, Rua Marechal Saldanha, 1, Lisboa, 2313 km | Farmácia Sacoor do Chiado, Farmacia, R. Garrett nº 90 92, Lisboa, 2313 km | Benfica, Estación de tren, Lisboa, 2313 km
+  «Apotheke»: primer resultado en 795 ms · Farmacias cerca de ti, Todos, ordenados por cercanía; puedes cambiar a todo el municipio o a tu ruta | Apotheke Hackesches Quartier, Farmacia, Henriette-Herz-Platz, 3, Berlín, 300 m | The Body Shop, Farmacia, Oranienburger Straße 91, Berlín, 400 m | L'Occitane, Farmacia, Tauentzienstraße 21-21, Berlín, 450 m
+  «Brandenburger Tor»: primer resultado en 782 ms · Puerta de Brandeburgo, Atracción, también «Brandenburger Tor», Pariser Platz, 1, Berlín, 1,6 km | Brandenburger Tor, Edificio, Potsdam, 27 km | Brandenburger Tor, Apeadero, Unter den Linden, Friedrichstraße 155, Berlín, 1,3 km | Brandenburger Tor, Edificio, Pariser Platz, 1, Berlin, Deutschland, 1,6 km
+  «farmacias en Lisboa»: primer resultado en 317 ms · Farmacias en Lisboa, Todos, ordenados por cercanía; puedes cambiar a todo el municipio o a tu ruta | Museu da Farmácia Lisboa, Museo, Rua Marechal Saldanha, 1, Lisboa, 2313 km | Farmácia Sacoor do Chiado, Farmacia, R. Garrett nº 90 92, Lisboa, 2313 km | Benfica, Estación de tren, también «Farmácia Estação de Benfica», Lisboa, 2313 km
    Farmacias | 327 sitios en Lisboa | Cerca de mí | Todo el municipio | Provincia | Zona visible | Otro municipio | Otro país | Filtros | Buscar aquí | Farmácia Gomes da Silva | Rua da Beneficência, 235 C, Lisboa | 2311 km | Farmácia Prates e 
-bien fuera 23 s []
-  mapas: Mapas sin conexión | Mapas: 1 kB · Libre en el teléfono: 8,0 GB | Descargado | Todavía no has descargado nada. | Añadir | Donde estás: León | España · 54 MB | Lo que se ve en el mapa | Acerca o aleja el mapa antes de entrar | África | Argelia | 410 MB · 4 zonas | Cabo Verde | 16 MB | Egipto | 440 MB · 9 zonas | Kenia | 451 MB · 4 zonas | Marruecos | 490 MB · 13 zonas | Senegal | 193 MB · 14 zonas | Sudáfrica | 816 MB · 12 zonas | Tanzania | 924 MB · 31 zonas | Túnez | 198 MB · 24 zonas | América
+bien fuera 22 s []
+  mapas: Mapas sin conexión | Mapas: 1 kB · Libre en el teléfono: 8,0 GB | Descargado | Todavía no has descargado nada. | Añadir | Donde estás: León | España · 54 MB | Lo que se ve en el mapa | Acerca o aleja el mapa antes de entrar | Europa | España | 2,7 GB · 52 zonas | Albania | 95 MB | Alemania | 6,2 GB · 67 zonas | Andorra | 5 MB | Austria | 1,1 GB · 12 zonas | Bélgica | 751 MB · 7 zonas | Bosnia y Herzegovina | 257 MB | Bulgaria | 340 MB · 4 zonas | Chequia | 1,1 GB · 14 zonas | Chipre | 61 MB | Cr
 bien mapas 8 s []
 bien madrid 9 s []
 bien tablet 15 s []
 
 Servicio: peticiones, fallidas, la más lenta (ms)
-  github.com: 270, 0, 243
-  tiles.openfreemap.org: 221, 0, 268
-  nap.dgt.es: 40, 0, 676
-  commons.wikimedia.org: 36, 0, 10182
-  api.open-meteo.com: 21, 8, 10410
-  photon.komoot.io: 19, 0, 593
-  overpass-api.de: 16, 7, 30001
-  overpass.private.coffee: 10, 10, 30001
-  raw.githubusercontent.com: 6, 0, 89
-  www.cartociudad.es: 4, 0, 891
-  valhalla1.openstreetmap.de: 4, 0, 1373
-  energia.serviciosmin.gob.es: 4, 4, 10488
-  analisis.datosabiertos.jcyl.es: 3, 0, 605
-  www.wikidata.org: 3, 0, 257
-  sedeaplicaciones.minetur.gob.es: 3, 3, 548
-  es.wikipedia.org: 2, 0, 80
-  tipi.bison-fute.gouv.fr: 2, 0, 789
-  upload.wikimedia.org: 1, 0, 20
-  thumb.wikimedia.org: 1, 0, 103
-  routing.openstreetmap.de: 1, 0, 607
-  informo.madrid.es: 1, 0, 272
+  github.com: 267, 0, 264
+  tiles.openfreemap.org: 211, 0, 193
+  nap.dgt.es: 40, 0, 674
+  commons.wikimedia.org: 36, 0, 280
+  api.open-meteo.com: 20, 7, 10501
+  photon.komoot.io: 19, 0, 629
+  overpass-api.de: 17, 12, 30002
+  overpass.private.coffee: 13, 13, 23891
+  raw.githubusercontent.com: 7, 0, 98
+  www.cartociudad.es: 4, 0, 873
+  valhalla1.openstreetmap.de: 4, 0, 979
+  energia.serviciosmin.gob.es: 4, 4, 10495
+  analisis.datosabiertos.jcyl.es: 3, 0, 533
+  es.wikipedia.org: 3, 0, 169
+  www.wikidata.org: 3, 0, 236
+  sedeaplicaciones.minetur.gob.es: 3, 3, 588
+  thumb.wikimedia.org: 2, 0, 56
+  tipi.bison-fute.gouv.fr: 2, 0, 989
+  upload.wikimedia.org: 1, 0, 16
+  routing.openstreetmap.de: 1, 0, 863
+  informo.madrid.es: 1, 0, 307
 guardadas
