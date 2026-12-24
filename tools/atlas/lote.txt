@@ -1,7 +1,3 @@
 # Países que se generan al cambiar este fichero (uno por línea; «ES 260101» parte de una generación antigua)
-# Lote 17 (24/12): con las clases críticas por nombre y la fiabilidad medida. Usan lo ya leído de cada fuente.
-SI
-PT
-EE
-MT
-DE
+# Lote 18 (24/12): España con la fiabilidad medida, las clases críticas, la consulta nueva de Wikidata y los horarios de museos.
+ES
