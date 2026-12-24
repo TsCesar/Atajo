@@ -9,7 +9,7 @@ publica un precio, se dice. **No se ha contratado nada ni se ha activado ningún
 
 - **Hoy: 0 €.** Atajo funciona entero sin ningún servicio de pago.
 - **Lo barato es guardar y repartir datos.** Los mapas y lugares publicados ocupan 117 GB. En un almacenamiento con
-  salida gratuita serían unos **1,60 $ al mes**; con el mundo entero (estimado, 136 GB), unos **1,89 $**.
+  salida gratuita serían unos **1,61 $ al mes**; con el mundo entero (estimado, 137 GB), unos **1,90 $**.
 - **Lo caro es depender de Google.** Enseñar fotos y valoraciones suyas a 10.000 personas costaría miles de dólares al mes, y sus
   condiciones no dejan guardarlas.
 - **Lo primero que se queda corto son los servidores públicos** de rutas y direcciones: a partir de unos miles de usuarios hace
@@ -21,7 +21,7 @@ publica un precio, se dice. **No se ha contratado nada ni se ha activado ningún
 | Pieza | Dónde está | Coste | Límite |
 | --- | --- | --- | --- |
 | Mapas del mundo (87 países, 107,9 GB) | GitHub Releases | 0 € | 2 GB por fichero, 1.000 por Release. No es una red de reparto con garantías |
-| Lugares (87 países, 8,9 GB) | GitHub Releases | 0 € | Igual |
+| Lugares (87 países, 9,3 GB) | GitHub Releases | 0 € | Igual |
 | Generar los datos | GitHub Actions, repositorio público | 0 € | 6 horas por trabajo. Una generación de lugares de 64 países: 9,4 horas de máquina; los mapas de 81 países: 23,2 horas |
 | Mapa en línea | OpenFreeMap | 0 € | Sin garantía |
 | Rutas, direcciones | FOSSGIS, Photon, Nominatim y servicios oficiales | 0 € | Uso moderado |
@@ -39,10 +39,10 @@ direcciones. Son supuestos: la app cuenta las suyas en el teléfono para poder c
 
 | Usuarios activos al mes | Lecturas (millones) | Lecturas | Guardar lo publicado | Total |
 | --- | ---: | ---: | ---: | ---: |
-| 1.000 | 2,9 | 0 € | 1,60 $ | **1,60 $** |
-| 10.000 | 29,0 | 6,84 $ | 1,60 $ | **8,44 $** |
-| 100.000 | 290 | 101 $ | 1,60 $ | **102 $** |
-| 1.000.000 | 2.900 | 1.040 $ | 1,60 $ | **1.042 $** |
+| 1.000 | 2,9 | 0 € | 1,61 $ | **1,61 $** |
+| 10.000 | 29,0 | 6,84 $ | 1,61 $ | **8,45 $** |
+| 100.000 | 290 | 101 $ | 1,61 $ | **102 $** |
+| 1.000.000 | 2.900 | 1.040 $ | 1,61 $ | **1.042 $** |
 
 Con los mapas descargados se lee menos: es el caso peor.
 
@@ -111,8 +111,8 @@ Para cobrar por Atajo Truck hace falta el servidor propio como mínimo, y casi s
 | | Publicado hoy | Mundo entero (estimado) |
 | --- | ---: | ---: |
 | Mapas, rutas y redes | 108 GB | 126 GB |
-| Lugares | 8,9 GB | 10,5 GB |
-| Guardarlo en R2, al mes | 1,60 $ | 1,89 $ |
+| Lugares | 9,3 GB | 11,0 GB |
+| Guardarlo en R2, al mes | 1,61 $ | 1,90 $ |
 | Generarlo una vez | 23 horas de máquina (81 países) | Unas 27 horas, en proporción |
 
 La estimación sale de lo publicado: los mapas ocupan 1,71 veces el extracto de OpenStreetMap. Con un servidor propio, todo
@@ -123,7 +123,7 @@ el mundo se puede regenerar cada mes en una sola máquina, bajando el planeta un
 | Etapa | Infraestructura | Al mes |
 | --- | --- | --- |
 | Pruebas (hasta 1.000 personas) | La de hoy | 0 € |
-| Lanzamiento gratuito (10.000) | Datos en R2, un servidor de rutas y direcciones | ≈ 97 € y 8,44 $ |
+| Lanzamiento gratuito (10.000) | Datos en R2, un servidor de rutas y direcciones | ≈ 97 € y 8,45 $ |
 | Crecimiento (100.000) | Dos servidores, datos en R2 | ≈ 195 € y 102 $ |
 | Con ingresos, en cualquier tamaño | Además, el tiempo de pago o propio, revisión legal y alguien que atienda los servidores | El tiempo: precio no publicado |
 | Un millón | Varios servidores y guardias | Miles de euros; el número de máquinas hay que medirlo |

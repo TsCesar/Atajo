@@ -28,7 +28,7 @@ for r in R.values():
 PROPIOS = ('Censo de locales de Madrid', 'Censo de locales de Barcelona', 'Euskadi', 'Andalucía')
 print(f'''# Cobertura y actualización de Live Places
 
-Informe generado el {fecha(cob['generado'])} con `tools/informes/lugares.py` a partir de lo publicado. Cómo funciona el sistema está
+Informe del {fecha(__import__('datetime').date.today().isoformat())}, con `tools/informes/lugares.py` a partir de lo publicado (comparación con los registros, del {fecha(cob['generado'])}). Cómo funciona el sistema está
 en [`live-places.md`](live-places.md); la cobertura turística, en [`informe-turismo.md`](informe-turismo.md).
 
 **No están todos los establecimientos, y no se afirma.** Este informe dice cuántos hay, cuántos faltan donde se ha podido

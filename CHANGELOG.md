@@ -10,7 +10,7 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
 
 ### Datos publicados (Releases de datos, aparte de la app)
 
-- **Lugares**: 87 países, 102 millones de sitios, 8,9 GB, más un paquete con lo más conocido del mundo y 8.900 aeropuertos.
+- **Lugares**: 87 países, 102 millones de sitios, 9,3 GB, más un paquete con lo más conocido del mundo y 8.900 aeropuertos.
 - **Mapas y rutas sin conexión**: 87 países y territorios en 1.502 zonas, 107 GB, y 18 redes internacionales.
 
 ### Añadido
@@ -70,7 +70,7 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
 - **Trip Planner**: los tiempos entre visitas eran siempre aproximados, porque el servidor público no admite tantos sitios en una
   consulta. Ahora salen de otro que sí, por calles reales.
 - **Negocios cerrados que lo dicen en su nombre** («Burton - CLOSED», «Bar X (cerrado)») salían como abiertos.
-- **El mismo negocio dos veces** con el punto en dos sitios: 192.000 en los 87 países, 38.900 de ellos en España.
+- **El mismo negocio dos veces** con el punto en dos sitios: 220.000 en los 87 países, 38.900 de ellos en España.
 - **Buscar con otras letras**: «Μυκήνες», «東大寺» o «ساحة جامع الفنا» no encontraban nada, ni «Lodz», «Tromso», «Da Nang» o «Sacre
   Coeur» escritos sin sus letras especiales; tampoco las calles, sin conexión. Además, dos sitios vecinos con el nombre en griego o
   en japonés se tomaban por uno.
