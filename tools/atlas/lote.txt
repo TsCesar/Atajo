@@ -1,3 +1,4 @@
 # Países que se generan al cambiar este fichero (uno por línea; «ES 260101» parte de una generación antigua)
 # Lote 22 (24/12): Bolivia, el único país con mapa y sin lugares. En el lote 19 su servidor de datos cortó la conexión.
+# (segunda vez: se construyó y no se subió; ahora el paso dice por qué)
 BO

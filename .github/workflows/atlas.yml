@@ -70,7 +70,10 @@ jobs:
             echo "::error title=Registro::$(tail -c 3500 registro.txt | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
       - name: Publicar los ficheros
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: python3 tools/atlas/publicar.py subir out
+        run: |
+          set -o pipefail
+          python3 tools/atlas/publicar.py subir out 2>&1 | tee publicar.txt || {
+            echo "::error title=Registro::$( (ls -la out; tail -c 2500 publicar.txt) | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: ficha-${{ matrix.p.cc }}
