@@ -279,7 +279,7 @@ export function SightPage({ s }: { s: Sight }) {
         </div>
       )}
       <h3 class="sec">Para la visita</h3>
-      {s.hours ? <Row lead={<Icon n="clock" s={20} />} title={oh ? `${oh.text}${oh.holiday ? '. Hoy es festivo: puede cambiar' : ''}` : 'Horario'} sub={<>{prettyHours(s.hours).map((l) => <div key={l}>{l}</div>)}</>} /> : <Row lead={<Icon n="clock" s={20} />} title="Horario sin confirmar" sub={s.website || s.phone ? 'Consúltalo antes de ir' : undefined} />}
+      {s.hours ? <Row lead={<Icon n="clock" s={20} />} title={oh ? `${oh.text}${oh.note ? `. ${oh.note}` : ''}` : 'Horario'} sub={<>{prettyHours(s.hours).map((l) => <div key={l}>{l}</div>)}</>} /> : <Row lead={<Icon n="clock" s={20} />} title="Horario sin confirmar" sub={s.website || s.phone ? 'Consúltalo antes de ir' : undefined} />}
       <Row lead={<Icon n="ticket" s={20} />} title={isFree(s) ? 'Entrada gratuita' : s.price ? `Entrada: ${String(s.price).replace('.', ',')} €` : s.fee ? 'De pago' : 'Precio sin confirmar'} sub={s.fee || s.price !== undefined ? 'Puede haber cambiado: confírmalo antes de ir' : undefined} />
       <Row lead={<Icon n="timer" s={20} />} title={`Visita de unos ${minutes(stayOf(s))}`} sub="Estimación para este tipo de sitio" />
       {s.wheelchair && <Row lead={<Icon n="wheelchair" s={20} />} title={s.wheelchair === 'sí' ? 'Accesible en silla de ruedas' : s.wheelchair === 'en parte' ? 'Accesible en parte' : 'No accesible en silla de ruedas'} />}

@@ -15,7 +15,7 @@ import { FilterButton } from './filters.tsx';
 import { isFav, saved, settings, toggleFav } from '../state/settings.ts';
 import type { Place } from '../types.ts';
 import { dist } from '../util/geo.ts';
-import { openState, prettyHours } from '../util/hours.ts';
+import { openNow, openState, prettyHours } from '../util/hours.ts';
 import { Btn, Choice, Icon, PlaceIcon, Row, Sheet, Spinner, type IconName } from './kit.tsx';
 
 export const openUrl = (u: string) => (host ? host.open(u) : void window.open(u, '_blank'));
@@ -67,7 +67,7 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
             {phone && <Btn n="phone" label="Llamar" hideLabel onClick={() => (host ? host.dial(phone.split(';')[0]) : openUrl(`tel:${phone}`))} />}
             <Btn n="share-network" label="Compartir" hideLabel onClick={() => sharePlace(p)} />
           </div>
-          {shut ? <p class="open no">{shut}</p> : open && <p class={`open ${open.open ? 'yes' : 'no'}`}>{open.text}{open.holiday && <small> · hoy es festivo ({open.holiday}): puede cambiar</small>}</p>}
+          {shut ? <p class="open no">{shut}</p> : open && <p class={`open ${openNow(open) === null ? '' : open.open ? 'yes' : 'no'}`}>{open.text}{open.note && <small>. {open.note}</small>}</p>}
           {fuel && (
             <div class="prices">
               {FUELS.filter((f) => fuel.prices[f.id]).map((f) => (

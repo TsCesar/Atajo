@@ -224,6 +224,94 @@ export function fuse(osm: W[], over: W[], official: W[], ghosts: Ghost[], now: n
   return { places: out, stats };
 }
 
+const SIGHTY = (p: W) => SIGHT.test(p.cat) || /museum|castle|monument|historic_site|cathedral|landmark|monastery|palace|^church/.test(p.cat);
+const flat = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+/**
+ * El mismo monumento o museo con el punto en otro sitio, o con otro de sus nombres. Un registro oficial pone a veces un museo en
+ * el centro del pueblo: el «Museo Casa Botines Gaudí» salía a 315 m de la Casa Botines, que también se llama así. Se juntan los
+ * que comparten un nombre entero en el mismo municipio, si no hay un tercero que se llame igual y no son dos fichas distintas
+ * de la misma fuente. Manda el punto del mapa; el horario, el del registro.
+ */
+export function uniteSights(places: W[]): number {
+  const gone = new Set<W>();
+  for (const l of byTown(places, (p) => !!p.name && p.state !== 'cerrado' && SIGHTY(p))) {
+    const by = new Map<string, W[]>(), pairs: [number, W, W][] = [];
+    for (const p of l) for (const n of new Set([p.name, ...(p.alt?.split('|') ?? [])].map(flat))) if (n.length > 7 && tokens(n).key.length > 1) put(by, n, p);
+    for (const g of by.values()) if (g.length === 2) {
+      const [a, b] = rank(g[0]) >= rank(g[1]) ? g : [g[1], g[0]], d = meters(a.at, b.at);
+      if (a.src & b.src & SRC.osm || (a.wd && b.wd && a.wd !== b.wd) || a.src === b.src) continue;
+      const official = (a.src | b.src) & SRC.oficial, museum = /museum/.test(a.cat) && /museum/.test(b.cat);
+      if (d <= (official && museum ? 2500 : 400)) pairs.push([d, a, b]);
+    }
+    for (const [, a, b] of pairs.sort((x, y) => x[0] - y[0])) if (!gone.has(a) && !gone.has(b)) { take(a, b); gone.add(b); }
+  }
+  return drop(places, gone);
+}
+
+const rank = (p: W) => (p.src & SRC.osm ? 3 : p.src & SRC.wikidata ? 2 : p.src & SRC.oficial ? 0 : 1);
+function put<K, V>(m: Map<K, V[]>, k: K, v: V) { const l = m.get(k); if (l) l.push(v); else m.set(k, [v]); }
+/** Los de cada municipio, de uno en uno: comparar un país entero de golpe no cabe en memoria. */
+function* byTown(places: W[], ok: (p: W) => boolean): Generator<W[]> {
+  const ix = new Map<number, number[]>();
+  for (let i = 0; i < places.length; i++) if (places[i].muni && ok(places[i])) put(ix, places[i].muni!, i);
+  for (const l of ix.values()) if (l.length > 1) yield l.map((i) => places[i]);
+}
+/** `b` pasa a formar parte de `a`: huecos, otros nombres, fuentes y las pruebas de los dos. */
+function take(a: W, b: W) {
+  const imp = Math.max(a.imp ?? 0, b.imp ?? 0), q = Math.min(99, Math.round(100 * (1 - (1 - a.q / 100) * (1 - b.q / 100)))), two = (a.src | b.src) !== a.src;
+  const state = a.state === 'confirmado' || b.state === 'confirmado' || (two && (a.state === 'unico' || b.state === 'unico')) ? 'confirmado' : a.state === 'antiguo' ? b.state : a.state;
+  absorb(a, b);
+  if (b.src & SRC.oficial && b.hours) a.hours = b.hours;
+  if (a.alt) a.alt = [...new Set(a.alt.split('|'))].filter((x) => x !== a.name).join('|') || undefined;
+  if (imp) a.imp = imp;
+  a.q = q; a.state = state;
+}
+function drop(places: W[], gone: Set<W>): number {
+  if (gone.size) { let k = 0; for (const p of places) if (!gone.has(p)) places[k++] = p; places.length = k; }
+  return gone.size;
+}
+
+/** Calle (sin «calle», «avenida»…) y portal: «Avenida del Tívoli, 17 local 32» → tivoli, 17; «29 Boulevard Diderot» → diderot, 29. */
+const WAYS = new Set('calle carrer rua avenida avinguda av plaza placa praca paseo passeig carretera camino cami ronda travesia via rue avenue boulevard bd place route chemin allee impasse street st road rd lane drive square strasse str weg platz allee piazza viale corso largo poligono pol ind industrial parcela nave local'.split(' '));
+export function door(addr?: string): { st: string[]; n: string } | null {
+  if (!addr) return null;
+  const a = addr.replace(/\b\d{5}\b[^]*$/, ''), first = /^\s*(\d{1,4})\s?[a-z]?[\s,]+(?=\D)/i.exec(a), m = first ?? /[\s,]+(?:n[ºo°.]*\s*)?(\d{1,4})(?!\d)/i.exec(a);
+  const st = tokens((first ? a.slice(first[0].length) : m ? a.slice(0, m.index) : a).split(',')[0]).key.filter((w) => w.length > 2 && !WAYS.has(w));
+  return st.length ? { st, n: m?.[1].replace(/^0+/, '') ?? '' } : null;
+}
+type Door = ReturnType<typeof door>;
+const sameWay = (a: Door, b: Door) => { if (!a || !b) return false; const [s, l] = a.st.length <= b.st.length ? [a.st, b.st] : [b.st, a.st]; return s.every((w) => l.includes(w)); };
+const PLACEY = /^(place|natural|waterway|landuse|geological|highway|railway|public_transport|aeroway|boundary):|^amenity:(parking|atm|toilets|bench|recycling|post_box|charging_station|fuel|bicycle_parking|vending_machine)|^(atm|parking|gas_station|charging)/;
+const CAMPUS = /^amenity:(school|university|college|hospital|townhall|kindergarten|library|clinic|courthouse|community_centre)/;
+/**
+ * El mismo negocio dos veces: se llama exactamente igual en el mismo municipio y tiene el mismo portal, o el mismo teléfono y
+ * la misma calle. Cada proveedor coloca el punto con su propio callejero y quedaban a 200 o 500 metros. Dos sucursales tienen
+ * otro portal, y las dos áreas de servicio de una autovía no son una.
+ */
+export function uniteTwins(places: W[]): number {
+  const gone = new Set<W>();
+  for (const l of byTown(places, (p) => !!p.name && p.state !== 'cerrado' && !PLACEY.test(p.cat))) {
+    const by = new Map<string, W[]>(), tel = new Map<string, W[]>(), pairs: [number, W, W][] = [], doors = new Map<W, Door>(), at = (p: W) => { let d = doors.get(p); if (d === undefined) doors.set(p, (d = door(p.addr))); return d; };
+    for (const p of l) { const n = flat(p.name); if (n.length > 4) put(by, n, p); const t = digits(p.phone); if (t.length >= 8) put(tel, t, p); }
+    const look = (a: W, b: W, sameTitle: boolean) => {
+      const d = meters(a.at, b.at);
+      if (d > 1500) return;
+      const x = at(a), y = at(b), way = sameWay(x, y), portal = way && !!x!.n && x!.n === y!.n, ph = digits(a.phone), phone = ph.length >= 8 && ph === digits(b.phone), both = !!(a.src & b.src & SRC.osm);
+      const yes = sameTitle
+        ? portal && (d <= 1500) && (!both || d <= 60) || (phone && (way || !x || !y) && d <= 800 && !both) || (both && a.cat === b.cat && d <= (CAMPUS.test(a.cat) ? 200 : 60)) || (!both && !x && !y && d <= 60 && groupOf(appOf(a)) === groupOf(appOf(b)))
+        : phone && portal && d <= 1500 && !both && sameName(a, b) >= 0.6 && !typesClash(tk(a).key, tk(b).key);
+      if (yes) pairs.push([d, a, b]);
+    };
+    for (const [m, title] of [[by, true], [tel, false]] as const) for (const g of m.values()) if (g.length > 1 && g.length < 12) for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) if (title || flat(g[i].name) !== flat(g[j].name)) look(g[i], g[j], title);
+    for (const [, x, y] of pairs.sort((p, q) => p[0] - q[0])) {
+      if (gone.has(x) || gone.has(y)) continue;
+      const [a, b] = rank(x) > rank(y) || (rank(x) === rank(y) && x.q >= y.q) ? [x, y] : [y, x];
+      take(a, b); gone.add(b);
+    }
+  }
+  return drop(places, gone);
+}
+
 const SETS = new Map<string, Set<string>>();
 /** Un lugar ya fundido, sin lo que solo servía para compararlo: en un país grande son varios gigas. */
 export function slim(p: W) {

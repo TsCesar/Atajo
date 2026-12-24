@@ -1,7 +1,7 @@
 // Mundo de pruebas: todos los servicios externos simulados y un Android de mentira.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-import { load, route } from '../data/router.mjs';
+import { load, matrix, route } from '../data/router.mjs';
 import * as feeds from '../unit/feeds.mjs';
 import { mockTiles, DATA } from '../harness/serve.mjs';
 export { fakeAndroid } from './android.mjs';
@@ -70,6 +70,16 @@ export async function world(ctx, o = {}) {
   await on('https://valhalla1.openstreetmap.de/route**', (r, u) => { const j = route(g, JSON.parse(u.searchParams.get('json'))); return j.code === 'Ok' ? json(r, j) : r.fulfill({ status: 400, json: j }); });
   await on('https://valhalla1.openstreetmap.de/locate**', (r, u) => { const q = JSON.parse(u.searchParams.get('json')).locations[0], e = nearEdge([q.lon, q.lat]); return json(r, [{ edges: e ? [{ distance: 5, heading: q.heading, edge_info: { names: [e.w.ref, e.w.name].filter(Boolean), speed_limit: e.ms || 0 } }] : [] }]); });
   await on('https://routing.openstreetmap.de/**', (r) => r.abort());
+  // Matrices de tiempos, con el mismo tope que el servidor público: cien parejas por petición
+  await on('https://valhalla1.openstreetmap.de/sources_to_targets**', (r, u) => {
+    const q = JSON.parse(u.searchParams.get('json')), p = (l) => l.map((x) => [x.lon, x.lat]);
+    if (q.sources.length * q.targets.length > 100) return r.fulfill({ status: 400, json: { error_code: 150, error: 'Exceeded max locations: 100.000000', status_code: 400, status: 'Bad Request' } });
+    return json(r, { sources_to_targets: matrix(g, p(q.sources), p(q.targets), q.costing).map((l, i) => l.map((x, j) => ({ from_index: i, to_index: j, time: x ? Math.round(x[0]) : null, distance: x ? +(x[1] / 1000).toFixed(3) : null }))) });
+  });
+  await on('https://routing.openstreetmap.de/*/table/v1/**', (r, u) => {
+    const m = /routed-(car|bike|foot)\/table\/v1\/\w+\/([^/?]+)/.exec(u.pathname), l = m[2].split(';').map((x) => x.split(',').map(Number)), t = matrix(g, l, l, { car: 'auto', bike: 'bicycle', foot: 'pedestrian' }[m[1]]);
+    return json(r, { code: 'Ok', durations: t.map((x) => x.map((y) => y && +y[0].toFixed(1))), distances: t.map((x) => x.map((y) => y && +y[1].toFixed(1))) });
+  });
   // Datos publicados: con `datos`, ficheros de verdad que se leen por rangos; con `mundo`, solo el catálogo de mapas
   await on('https://github.com/TsCesar/Atajo/releases/download/**', (r, u) => {
     const n = u.pathname.split('/').pop(), b = o.datos?.[n], m = /bytes=(\d+)-(\d*)/.exec(r.request().headers().range ?? '');

@@ -8,7 +8,7 @@ import { stayOf, type Sight, type SightKind } from '../api/explore.ts';
 import { whereOf } from '../api/world.ts';
 import { dist, type LngLat } from '../util/geo.ts';
 import { holidayOf } from '../util/holidays.ts';
-import { openState } from '../util/hours.ts';
+import { openNow, openState } from '../util/hours.ts';
 
 export type TripMode = 'foot' | 'bike' | 'car' | 'moto';
 export type Pace = 'tranquilo' | 'normal' | 'intenso';
@@ -73,7 +73,7 @@ const LUNCH: [number, number] = [13 * 60 + 15, 15 * 60 + 30], DINNER: [number, n
 /** Cuándo se puede entrar: ahora, tras esperar un poco, o nunca hoy. null si no hay horario. */
 function opening(s: Sight, at: number, stay: number): { wait: number } | false | null {
   if (!s.hours) return null;
-  const w = whereOf(s.at), ok = (t: number) => { const a = openState(s.hours!, new Date(t), w), b = openState(s.hours!, new Date(t + (stay - 1) * 60e3), w); return a && b ? a.open && b.open : null; };
+  const w = whereOf(s.at), ok = (t: number) => { const a = openState(s.hours!, new Date(t), w), b = openState(s.hours!, new Date(t + (stay - 1) * 60e3), w); const x = openNow(a), y = openNow(b); return x === null || y === null ? (x === false || y === false ? false : null) : x && y; };
   const now = ok(at);
   if (now === null) return null;
   if (now) return { wait: 0 };

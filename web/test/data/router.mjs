@@ -131,6 +131,18 @@ function leg(g, path, S, T, mode) {
   for (const s of steps) { s.geometry = enc(s.from === s.to ? [coords[s.from], coords[s.from]] : coords.slice(s.from, s.to + 1)); s.distance = an.distance.slice(s.from, s.to).reduce((a, b) => a + b, 0); s.duration = an.duration.slice(s.from, s.to).reduce((a, b) => a + b, 0) + (/turn|end|roundabout/.test(s.maneuver.type) ? 4 : 0); D += s.distance; U += s.duration; delete s.from; delete s.to; }
   return { via_waypoints: [], annotation: an, steps, distance: D, duration: U, weight: U, summary: '' };
 }
+/** Segundos y metros de cada punto a cada punto, por el mismo grafo. */
+export function matrix(g, from, to, mode) {
+  const T = to.map((p) => snap(g, p, mode));
+  return from.map((p) => {
+    const S = snap(g, p, mode), best = new Map(), heap = [], v = (e) => speed(e, mode) / 3.6;
+    const push = (x) => { heap.push(x); let i = heap.length - 1; while (i) { const q = (i - 1) >> 1; if (heap[q][0] <= heap[i][0]) break; [heap[q], heap[i]] = [heap[i], heap[q]]; i = q; } };
+    const pop = () => { const r = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let i = 0; for (;;) { let m = i; for (const c of [2 * i + 1, 2 * i + 2]) if (c < heap.length && heap[c][0] < heap[m][0]) m = c; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return r; };
+    if (S) push([(S.e.len - S.at) / v(S.e), S.e.len - S.at, S.e.b]);
+    while (heap.length) { const [t, m, n] = pop(); if (best.has(n)) continue; best.set(n, [t, m]); for (const e of g.adj.get(n) ?? []) if (allowed(e, mode) && !best.has(e.b)) push([t + e.len / v(e), m + e.len, e.b]); }
+    return T.map((x) => { if (!S || !x) return null; if (x.e === S.e && x.at >= S.at) return [(x.at - S.at) / v(x.e), x.at - S.at]; const b = best.get(x.e.a); return b ? [b[0] + x.at / v(x.e), b[1] + x.at] : null; });
+  });
+}
 export function route(g, q) {
   // Un camión circula por las mismas calles que un coche en este grafo; lo que no puede pasar se le pide que lo evite
   const mode = q.costing === 'truck' ? 'auto' : q.costing, opt = q.costing_options?.[q.costing] ?? {}, o = { noHw: opt.use_highways === 0 };

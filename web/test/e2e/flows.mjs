@@ -208,14 +208,15 @@ await test('perfiles gráficos: ahorro baja la resolución, quita el 3D y se exp
   // Un teléfono de gama media: 8 núcleos y 8 GB (la máquina de pruebas tiene 2 núcleos y el automático lo notaría)
   const p = await open({ dpr: 3, init: () => { Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 }); Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 }); }, store: { ajustes: { theme: 'light' }, camara: { center: [-3.7038, 40.4168], zoom: 16.4 } } });
   const ratio = () => p.evaluate(() => { const c = document.querySelector('.maplibregl-canvas'); return c.width / c.clientWidth; });
-  assert.ok(Math.abs((await ratio()) - 2) < 0.05, `equilibrado usa 2: ${await ratio()}`);
+  const normal = process.env.MOTOR === 'gl1' ? 1.5 : 2; // sin WebGL 2 se empieza por un perfil más ligero
+  assert.ok(Math.abs((await ratio()) - normal) < 0.05, `de partida usa ${normal}: ${await ratio()}`);
   await ajustes(p, 'Pantalla y rendimiento'); await p.click('.radio >> text=Ahorro de batería'); await p.click('[aria-label=Volver]'); await p.click('[aria-label=Volver]');
   await p.waitForTimeout(800); assert.ok(Math.abs((await ratio()) - 1.5) < 0.05, `ahorro usa 1,5: ${await ratio()}`);
   await p.click('[aria-label="Capas del mapa"]'); await p.waitForSelector('text=Pausado por el perfil Ahorro de batería');
   // En automático, con el ahorro de batería de Android, elige Ahorro y dice por qué
   await p.click('[aria-label=Cerrar]'); await p.evaluate(() => window.__atajo('power', { save: true, level: 60, charging: false, thermal: 0 }));
   await ajustes(p, 'Pantalla y rendimiento'); await p.click('[aria-label="Gráficos del mapa"] >> text=Automático'); await p.waitForSelector('text=Ahora: Ahorro de batería. El teléfono está en modo ahorro de batería');
-  await p.evaluate(() => window.__atajo('power', { save: false, level: 60, charging: false, thermal: 0 })); await p.waitForSelector('text=Ahora: Equilibrado');
+  await p.evaluate(() => window.__atajo('power', { save: false, level: 60, charging: false, thermal: 0 })); await p.waitForSelector(`text=Ahora: ${normal === 2 ? 'Equilibrado' : 'Máxima fluidez'}`);
   return p;
 });
 await test('qué ver cerca: el mismo botón en el inicio y en el menú; carruseles, ficha con autor de la foto y guía por voz', async () => {
@@ -460,6 +461,7 @@ await test('qué ver: elegir sitios, itinerario por días con horas y presupuest
   await p.fill('input[placeholder="Sin límite"]', '40'); await p.selectOption('.field:has-text("Cada comida") select', '12');
   await p.click('.btn.main >> text=Preparar el viaje'); await p.waitForSelector('.tl-visit', { timeout: 40000 });
   const t = await p.innerText('.page:last-of-type .page-body').catch(() => p.innerText('.page-body')); assert.match(t, /\d{1,2}:\d\d a \d{1,2}:\d\d/, 'cada visita con su hora'); assert.match(t, /min a pie/); assert.match(t, /Comida/);
+  assert.doesNotMatch(t, /Tiempos de viaje aproximados/, 'con conexión, los trayectos son por calles');
   // Una entrada escrita a mano se suma al total y a lo acumulado, y borrarla la vuelve a dejar sin confirmar
   const entradas = async () => +(/Entradas: ([\d,]+)/.exec(await p.innerText('.page-body'))?.[1] ?? '0').replace(',', '.'), antes = await entradas();
   await p.click('.tl-visit [aria-label^="Cambiar"] >> nth=0'); await p.fill('.tl-price input', '7.5'); await p.keyboard.press('Tab'); await p.waitForTimeout(300);

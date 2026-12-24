@@ -42,12 +42,14 @@ async function resolve(): Promise<string> {
 }
 
 let checked = 0;
-/** Un 404 suele ser que la versión de la semana pasada ya no está. Dice si hay otra nueva. */
-async function newer(): Promise<boolean> {
-  if (Date.now() - checked < 10 * 60e3) return false;
+let checking: Promise<boolean> | null = null;
+/** Un 404 suele ser que la versión de la semana pasada ya no está. Dice si hay otra nueva; las teselas que fallan a la vez esperan la misma respuesta. */
+function newer(): Promise<boolean> {
+  if (checking) return checking;
+  if (Date.now() - checked < 10 * 60e3) return Promise.resolve(false);
   checked = Date.now();
   const old = template;
-  return (await resolve().catch(() => old)) !== old;
+  return (checking = resolve().then((t) => t !== old, () => false).finally(() => (checking = null)));
 }
 
 const read = (k: string) => tx<TileRow | undefined>('tiles', 'readonly', (s) => s.get(k)).catch(() => undefined);

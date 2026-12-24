@@ -1,3 +1,19 @@
 # Países que se generan al cambiar este fichero (uno por línea; «ES 260101» parte de una generación antigua)
-# Lote 18 (24/12): España con la fiabilidad medida, las clases críticas, la consulta nueva de Wikidata y los horarios de museos.
-ES
+# Lote 19 (24/12): los que ya tienen mapa y aún no tenían lugares.
+BO
+PY
+GE
+JO
+QA
+AE
+IL
+CV
+DZ
+KE
+TZ
+MY
+VN
+PH
+ID
+CA
+BR

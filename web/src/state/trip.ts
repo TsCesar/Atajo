@@ -14,7 +14,7 @@ import { CATEGORIES } from '../api/overpass.ts';
 import { candidates, orderOf, planTrip, replan, straight, type DayCost, type Matrix, type Pace, type Trip, type TripEvent, type TripMode, type TripPrefs } from '../explore/planner.ts';
 import { dedupe, getaways, sightsIn } from '../explore/sights.ts';
 import { dist, type LngLat } from '../util/geo.ts';
-import { openState } from '../util/hours.ts';
+import { openNow, openState } from '../util/hours.ts';
 import { conn } from './net.ts';
 import { picks } from './explore.ts';
 import { ofCuisine } from './nearby.ts';
@@ -132,8 +132,8 @@ async function meals(p: Part, g: AbortSignal) {
     const { finder } = await atlas.find(cat, { kind: 'near', at: prev, max: 900 }, g);
     await finder.next(30, { signal: g, budget: 5, dist: (x) => dist(prev, x.at) });
     const best = finder.all.filter((x) => dist(prev, x.at) < 900 && !used.has(x.id)).map((x) => {
-      const oh = x.tags?.opening_hours, o = oh ? openState(oh, new Date(e.from + 15 * 60e3), whereOf(x.at)) : null;
-      return { x, v: (o ? (o.open ? 3 : -9) : 0) + (x.conf ?? 0.5) - dist(prev, x.at) / 600 + (likes.some((c) => ofCuisine(x, c)) ? 1.5 : 0), known: !!o };
+      const oh = x.tags?.opening_hours, o = oh ? openNow(openState(oh, new Date(e.from + 15 * 60e3), whereOf(x.at))) : null;
+      return { x, v: (o === null ? 0 : o ? 3 : -9) + (x.conf ?? 0.5) - dist(prev, x.at) / 600 + (likes.some((c) => ofCuisine(x, c)) ? 1.5 : 0), known: o !== null };
     }).filter((x) => x.v > -4).sort((a, b) => b.v - a.v)[0];
     if (best) { used.add(best.x.id); e.place = { name: best.x.name, at: best.x.at }; if (!best.known) e.unknown = ['horario']; }
   }

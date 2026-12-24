@@ -117,22 +117,28 @@ export interface OpenState {
   open: boolean;
   /** "Abierto, cierra a las 20:00" */
   text: string;
-  /** hoy es fiesta nacional y el horario no dice qué pasa los festivos */
+  /** hoy es fiesta nacional y el horario no dice qué pasa los festivos: lo que diga es de un día normal */
   holiday?: string;
+  /** para la ficha: el festivo de hoy o el del día en que dice que abre */
+  note?: string;
 }
+/** ¿Está abierto? null si no se sabe, también en una fiesta de la que el horario no habla: casi todo cierra. */
+export const openNow = (o: OpenState | null | undefined): boolean | null => (!o || (o.open && o.holiday) ? null : o.open);
 
 export function openState(oh: string, now = new Date(), w: Where = {}): OpenState | null {
   const rules = parse(oh.trim());
   // Sin saber dónde está no se puede calcular la hora del sol
   if (!rules || (!w.at && rules.some((r) => r.spans?.some((s) => 'sun' in s.a || (s.b && 'sun' in s.b))))) return null;
   const on = (i: number) => dayOf(rules, new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12), w), min = now.getHours() * 60 + now.getMinutes(), today = on(0);
-  const name = w.cc ? holidayOf(w.cc, now) : null, holiday = name && !rules.some((r) => r.ph || (r.dates.length && inDates(r.dates, now.getMonth(), now.getDate()))) ? { holiday: name } : {};
+  /** Fiesta nacional de ese día, si el horario no dice nada de ella. */
+  const feast = (i: number) => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12), n = w.cc ? holidayOf(w.cc, d) : null; return n && !rules.some((r) => r.ph || (r.dates.length && inDates(r.dates, d.getMonth(), d.getDate()))) ? n : null; };
+  const name = feast(0), holiday = name ? { holiday: name, note: `Hoy es festivo (${name}): puede que no abra` } : {};
   if (rules.every((r) => r.spans === null && !r.dates.length && !r.days.length)) return { open: true, text: 'Abierto 24 horas' };
   for (const [l, off] of [[today.spans, 0], [on(-1).spans, 1440]] as const)
-    for (const s of l) if (min + off >= s.a && min + off < s.b) return { open: true, text: s.end ? `Abierto desde las ${hm(s.a)}` : s.b - s.a >= 1440 ? 'Abierto todo el día' : `Abierto, cierra a las ${hm(s.b)}`, ...holiday };
+    for (const s of l) if (min + off >= s.a && min + off < s.b) { const t = s.end ? `desde las ${hm(s.a)}` : s.b - s.a >= 1440 ? 'todo el día' : ''; return { open: true, text: name ? `Un día normal, abierto ${t || `hasta las ${hm(s.b)}`}` : t ? `Abierto ${t}` : `Abierto, cierra a las ${hm(s.b)}`, ...holiday }; }
   for (let i = 0; i < 8; i++) {
     const next = (i ? on(i).spans : today.spans).map((s) => s.a).filter((a) => i > 0 || a > min)[0];
-    if (next !== undefined) return { open: false, text: `Cerrado, abre ${i === 0 ? 'hoy' : i === 1 ? 'mañana' : 'el ' + DAY_ES[(((now.getDay() + 6) % 7) + i) % 7]} a las ${hm(next)}`, ...holiday };
+    if (next !== undefined) { const f = i ? feast(i) : null; return { open: false, text: `Cerrado, abre ${i === 0 ? 'hoy' : i === 1 ? 'mañana' : 'el ' + DAY_ES[(((now.getDay() + 6) % 7) + i) % 7]} a las ${hm(next)}`, ...holiday, ...(f ? { note: `${i === 1 ? 'Mañana' : 'Ese día'} es festivo (${f}): puede que no abra` } : {}) }; }
   }
   return { open: false, text: 'Cerrado', ...holiday };
 }

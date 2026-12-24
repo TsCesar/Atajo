@@ -153,7 +153,7 @@ export function WorldPicker() {
         <>
           {conts.map((k) => (
             <section key={k}>
-              <h4>{k}</h4>
+              <h4 class="sec">{k}</h4>
               {list.filter((c) => c.k === k).map((c) => <Row key={c.cc} lead={many.value ? <span class={`check ${many.value.has(c.cc) ? 'on' : ''}`} role="checkbox" aria-checked={many.value.has(c.cc)}>{many.value.has(c.cc) && <Icon n="check" s={14} />}</span> : <i class="dot"><Icon n="map-trifold" s={18} /></i>} title={c.n} sub={`${mb(c.t)}${c.z > 1 ? ` · ${c.z} zonas` : ''}`} end={many.value ? undefined : <Icon n="caret-right" s={18} />} onClick={() => { if (many.value) { const s = new Set(many.value); if (!s.delete(c.cc)) s.add(c.cc); many.value = s; } else pick.value = { k: 'country', c }; }} />)}
             </section>
           ))}

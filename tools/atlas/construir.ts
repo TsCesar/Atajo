@@ -15,10 +15,11 @@ import { createHash } from 'node:crypto';
 import { SRC, type AtlasPlace, type MuniRow } from '../../web/src/atlas/format.ts';
 import { layersOf } from '../../web/src/atlas/kinds.ts';
 import { RULES_V } from '../../web/src/search/categories.ts';
-import { addWikidata, appOf, confirmOfficial, fuse, slim, type FusionStats, type WdRow, type Work } from './fusion.ts';
+import { addWikidata, appOf, confirmOfficial, fuse, slim, uniteSights, uniteTwins, type FusionStats, type WdRow, type Work } from './fusion.ts';
 import { clean, diff, readState, writeState, type Change, type Row } from './estado.ts';
 import { fromOsmFeature, fromOverture, lines, type Ghost } from './leer.ts';
 import { counts } from './informe.ts';
+import { tidy, type CleanStats } from './limpieza.ts';
 import { assigner, locator, cityOfFamous, readMunis, type Muni } from './municipios.ts';
 import { writePack } from './paquete.ts';
 
@@ -70,6 +71,10 @@ for (const [x0, x1] of zones) {
 }
 log(`Oficiales sin posición: ${unplaced.length}`);
 
+// 3 bis. Textos mal codificados, nombres vacíos y los que dicen ellos mismos que el sitio ha cerrado
+const limpio: CleanStats = { textos: 0, sinNombre: 0, cierres: 0, temporales: 0 };
+{ let k = 0; for (const p of places) if (tidy(p, limpio, ymNow)) places[k++] = p; places.length = k; log(`Limpieza: ${JSON.stringify(limpio)}`); }
+
 // 4. Wikidata: importancia (en cuántas Wikipedias está), foto, protección y lo que las demás fuentes no tienen
 const wd: WdRow[] = [];
 if (arg('wd')) for (const f of arg('wd').split(',')) for await (const l of lines(f)) wd.push(JSON.parse(l));
@@ -91,6 +96,7 @@ if (arg('recortar') && munis.length > 3) { const n = places.length, l = places.f
 const muni = assigner(findMuni, counties, (p: AtlasPlace) => p.src === SRC.osm);
 muni.put(places);
 if (cc === 'ZZ') cityOfFamous(places);
+else log(`Repetidos, unidos: ${uniteSights(places)} monumentos y museos, ${uniteTwins(places)} negocios`);
 // Wikidata pone en un país cosas que tienen parte en él (carreteras, ríos): fuera lo que no cae en ninguno de sus municipios
 if (munis.length > 3) {
   const n = places.length, near = (at: [number, number]) => munis.some((m) => at[0] > m.box[0] - 0.02 && at[0] < m.box[2] + 0.02 && at[1] > m.box[1] - 0.02 && at[1] < m.box[3] + 0.02);
@@ -144,7 +150,7 @@ const kinds: Record<string, number> = {};
 for (const c of changes) kinds[c.k] = (kinds[c.k] ?? 0) + 1;
 const informe = {
   cc, version, reglas: RULES_V, fichero: file, bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex'), datos: JSON.parse(arg('datos', '{}')), ...counts(all),
-  fusion: stats, wikidata: wdStats, registros: ofi, comunidad: community, municipios: muniRows.length,
+  fusion: stats, limpieza: limpio, wikidata: wdStats, registros: ofi, comunidad: community, municipios: muniRows.length,
   celdas: Object.fromEntries(Object.entries(pk.dir.layers).map(([l, d]) => [l, { celdas: d!.id.length, mayor: Math.max(...d!.len) }])), nombres: { trozos: pk.dir.names?.p.length, mayor: Math.max(...(pk.dir.names?.len ?? [0])) }, secciones: pk.bySection,
   cambios: { anterior: before, porTipo: kinds, conservados: saved, muestra: Object.fromEntries(Object.keys(kinds).map((k) => [k, changes.filter((c) => c.k === k).slice(0, 12)])) }, segundos: Math.round((Date.now() - t0) / 1000),
 };

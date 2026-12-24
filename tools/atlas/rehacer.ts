@@ -10,8 +10,9 @@ import path from 'node:path';
 import { LAYERS, SRC, type AtlasPlace, type MuniRow } from '../../web/src/atlas/format.ts';
 import { AtlasFile, type ByteSource } from '../../web/src/atlas/reader.ts';
 import { RULES_V } from '../../web/src/search/categories.ts';
-import { reweigh } from './fusion.ts';
+import { reweigh, uniteSights, uniteTwins } from './fusion.ts';
 import { counts } from './informe.ts';
+import { tidy } from './limpieza.ts';
 import { assigner, cityOfFamous, locator, readMunis } from './municipios.ts';
 import { writePack } from './paquete.ts';
 
@@ -26,6 +27,10 @@ log(`${all.length} lugares leídos de ${path.basename(arg('paquete'))} (${old.lu
 if (Math.abs(all.length / old.lugares - 1) > 0.002) throw new Error('El paquete no tiene los lugares que dice su informe');
 
 if ((old.reglas ?? 1) < 2) for (const p of all) reweigh(p, ym);
+// Textos mal codificados, nombres vacíos y los que dicen ellos mismos que el sitio ha cerrado
+const limpio = { textos: 0, sinNombre: 0, cierres: 0, temporales: 0 };
+{ let k = 0; for (const p of all) if (tidy(p, limpio, ym)) all[k++] = p; log(`Limpieza: ${JSON.stringify(limpio)}; fuera ${all.length - k}`); all.length = k; }
+let unidos = 0, gemelos = 0;
 // La localidad que venía del municipio se cambia con él; la que escribió alguien en OpenStreetMap se queda
 let munis: MuniRow[] = [], moved = 0;
 if (cc === 'ZZ') { moved = cityOfFamous(all); log(`${moved} lugares del mundo con su ciudad`); }
@@ -40,6 +45,8 @@ else {
   muni.put(all); munis = muni.rows();
   const now = new Map(munis.map((m) => [m.id, m.name]));
   all.forEach((p, i) => { if ((now.get(p.muni!) ?? '') !== was[i]) moved++; });
+  unidos = uniteSights(all); gemelos = uniteTwins(all);
+  log(`Repetidos, unidos: ${unidos} monumentos y museos, ${gemelos} negocios`);
   log(`${cities} ciudades por su nombre; ${munis.length} municipios con lugares (antes, ${names.size}); ${moved} lugares cambian de municipio`);
 }
 
@@ -52,6 +59,6 @@ const buf = fs.readFileSync(path.join(out, file));
 fs.writeFileSync(path.join(out, `informe-${cc.toLowerCase()}.json`), JSON.stringify({
   ...old, version, reglas: RULES_V, fichero: file, bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex'), ...counts(all), municipios: munis.length,
   celdas: Object.fromEntries(Object.entries(pk.dir.layers).map(([l, d]) => [l, { celdas: d!.id.length, mayor: Math.max(...d!.len) }])), nombres: { trozos: pk.dir.names?.p.length, mayor: Math.max(...(pk.dir.names?.len ?? [0])) }, secciones: pk.bySection,
-  rehecho: { de: old.version, reglas: old.reglas ?? 1, cambianDeMunicipio: moved }, segundos: Math.round((Date.now() - t0) / 1000),
+  rehecho: { de: old.version, reglas: old.reglas ?? 1, cambianDeMunicipio: moved, limpieza: limpio, repetidos: { monumentos: unidos, negocios: gemelos } }, segundos: Math.round((Date.now() - t0) / 1000),
 }, null, 1));
 log(`${file}: ${(buf.length / 1e6).toFixed(1)} MB`);

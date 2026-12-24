@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fromCartoCiudad, fromNominatim, fromPhoton, parseCoords, rank } from '../../src/api/search.ts';
 import { parseStations, title } from '../../src/api/fuel.ts';
-import { openState, prettyHours } from '../../src/util/hours.ts';
+import { openNow, openState, prettyHours } from '../../src/util/hours.ts';
 import { sunAltitude, weatherOf } from '../../src/api/extras.ts';
 import { cellsOf } from '../../src/util/cells.ts';
 
@@ -73,6 +73,10 @@ test('horarios', () => {
   assert.equal(st(oh, new Date(2026, 11, 25, 11)).open, false, 'viernes 25 de diciembre: PH off');
   assert.equal(openState(oh, new Date(2026, 11, 25, 11))!.open, true, 'sin saber el país no se sabe que es fiesta');
   assert.equal(st('Mo-Fr 09:00-14:00', new Date(2026, 11, 25, 11)).holiday, 'Navidad', 'el horario no habla de festivos: se avisa');
+  const xmas = st('Mo-Fr 09:00-14:00', new Date(2026, 11, 25, 11));
+  assert.equal(xmas.text, 'Un día normal, abierto hasta las 14:00'); assert.equal(xmas.note, 'Hoy es festivo (Navidad): puede que no abra'); assert.equal(openNow(xmas), null, 'en fiesta no se da por abierto');
+  assert.equal(st('Mo-Fr 09:00-14:00', new Date(2026, 11, 24, 18)).note, 'Mañana es festivo (Navidad): puede que no abra'); assert.equal(st('Mo-Fr 09:00-14:00; PH off', new Date(2026, 11, 24, 18)).text, 'Cerrado, abre el lunes a las 9:00');
+  assert.equal(openNow(st('Mo-Fr 09:00-14:00', new Date(2026, 11, 23, 11))), true); assert.equal(openNow(st('Mo-Fr 09:00-14:00', new Date(2026, 11, 23, 15))), false); assert.equal(openNow(null), null); assert.equal(openNow(st('24/7', new Date(2026, 11, 25, 11))), true);
   assert.equal(st('Tu-Su 10:00-18:00; Dec 24,25,Jan 1,6 off', new Date(2026, 11, 24, 11)).open, false);
   assert.equal(st('Mo-Fr 08:00-20:00, Sa 09:00-14:00', new Date(2026, 11, 19, 10)).text, 'Abierto, cierra a las 14:00');
   assert.equal(st('Mo-Th 09:00-13:00, Mo-Th 16:00-19:00', wed(17)).open, true);
