@@ -66,25 +66,28 @@ cd web
 export ATAJO_TESTDATA=/ruta/a/datos   # datos de prueba generados con web/test/data/build.py
 node test/e2e/flows.mjs               # navegador: flujos completos con servicios simulados
 bash ../android/simulator/build.sh    # Android simulado
-node test/e2e/native.mjs 24,26,29,30,31,33,35,36   # código Java real en varias versiones de Android
+node test/e2e/native.mjs 24,35        # código Java real en Android 7 y Android 15
 node test/perf/measure.mjs --dist dist --label 2.0 --profile equilibrado --runs 3 --out perf.json
 (cd ../server && node --test)
 ```
 
 Los datos de prueba (calles reales de un extracto de OpenStreetMap trasladado a Madrid) no van en Git por su tamaño: `web/test/data/README.md` explica cómo generarlos.
 
-La prueba de actualización desde la 1.0 y su preparación están en [`pruebas.md`](pruebas.md#6-actualización-desde-la-10); el consumo en reposo se mide con `node test/perf/idle.mjs --dist dist --label 2.0 --runs 3`.
+La prueba de actualización desde la 1.0 y su preparación están en [`pruebas.md`](pruebas.md); el consumo en reposo se mide con `node test/perf/idle.mjs --dist dist --label 2.0 --runs 3`.
 
 ## Dossier en PDF
 
 ```bash
-cd web
-ATAJO_PHOTO=/ruta/foto-de-relleno.jpg node test/harness/dossier-shots.mjs /tmp/capturas   # capturas con datos de prueba
-python3 ../tools/dossier/build.py .. /tmp/capturas /tmp/dossier.html ../tools/dossier/datos.json
+# Capturas de la app con los servicios de verdad: tools/sondas/capturas.sh, en GitHub Actions
+python3 tools/dossier/datos_rc3.py mapas.json lugares.json pasada3.json cobertura.json pruebas.json > datos-rc3.json
+node --experimental-strip-types tools/dossier/mapa.ts mapas.json lugares.json mapa.svg
+python3 tools/dossier/build_rc3.py capturas/ datos-rc3.json mapa.svg dossier.html
+node tools/dossier/imprimir.mjs dossier.html Atajo-2.0.0-RC3-dossier.pdf
 ```
 
-`datos.json` lleva las cifras medidas (pruebas, APK y rendimiento) que se citan en el dossier. El HTML se imprime a PDF A4 con Chrome (en el proyecto, con Playwright: `page.pdf({ preferCSSPageSize: true, printBackground: true })`).
+Las cifras salen de lo publicado y de lo medido; `pruebas.json` lleva el resultado de las pruebas y las huellas de los APK. `imprimir.mjs`
+usa el Chromium de Playwright.
 
 ## Gradle (sin verificar en la 2.0)
 
-`android/app/build.gradle.kts` declara `compileSdk 36`, `targetSdk 35`, `minSdk 24`, `versionCode 20000` y `versionName "2.0.0"`. Faltan los lanzadores y el JAR del wrapper de Gradle; con Gradle 8.13 instalado: `gradle :app:assembleDebug` desde `android/`. Copia antes `web/dist` a `app/src/main/assets/www`.
+`android/app/build.gradle.kts` declara `compileSdk 36`, `targetSdk 35`, `minSdk 24`, `versionCode 20003` y `versionName "2.0.0-RC3"`. Faltan los lanzadores y el JAR del wrapper de Gradle; con Gradle 8.13 instalado: `gradle :app:assembleDebug` desde `android/`. Copia antes `web/dist` a `app/src/main/assets/www`.

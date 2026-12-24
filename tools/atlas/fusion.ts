@@ -560,6 +560,8 @@ export function addWikidata(places: W[], rows: WdRow[]): { completados: number; 
     if (unreadable(p.name) && !unreadable(r.n)) p.alt = cut([r.n, ...(p.alt ?? '').split('|').filter((x) => x && x !== r.n)].join('|'), 200);
   };
   for (const r of rows) {
+    // Está en la Luna: con sus coordenadas lunares caía en Argelia
+    if (r.q === 'Q1161218') continue;
     const mine = byId.get(r.q);
     if (mine) {
       // Varias partes del mismo monumento llevan su Wikidata: se queda con la que se llama igual. La «CN Tower» es la CN Tower, y no el

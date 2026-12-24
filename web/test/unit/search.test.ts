@@ -405,5 +405,9 @@ test('una calle con nombre de ciudad es la calle, y una playa de aquí no es de 
   const beach = photonFeature('Playa de Bolonia', at(-5.7738, 36.0854), 'natural', 'beach', { countrycode: 'ES' }), shop = photonFeature('Playarent', at(11.2726, 44.5294), 'shop', 'rental', { countrycode: 'IT' });
   const b = await runSearch(env([shop, beach]), 'Playa de Bolonia', { near: at(-5.5671, 42.5987), deep: true });
   assert.deepEqual([b.hits[0]?.name, b.hits[0]?.quality, b.hits[0]?.away], ['Playa de Bolonia', 'exact', undefined]);
+  // La de Pontevedra también se llama así y está más cerca, pero hay una que conoce todo el mundo
+  const lady = (id: string, p: [number, number], imp: number, address: string) => ({ id, name: 'Estatua de la Libertad', kind: 'Monumento', at: p, imp, address }) as Place;
+  const l = rankAll(tokens('Estatua de la Libertad'), 'Estatua de la Libertad', [[lady('po', at(-8.6463, 42.4285), 0.14, 'Pontevedra'), lady('ny', at(-74.0444, 40.6892), 1, 'Nueva York')]], at(-5.5671, 42.5987), { name: 'La Libertad', at: at(-80.9, -2.23), cc: 'EC', town: true, strong: true });
+  assert.equal(l[0].id, 'ny');
 });
 

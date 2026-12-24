@@ -147,8 +147,6 @@ export function photoName(v?: string): string | undefined {
 
 /** Limpia un lugar. Devuelve false si no queda nada que enseñar. `now`: AAAAMM. */
 export function tidy(p: AtlasPlace, st: CleanStats, now: number, cc = ''): boolean {
-  // «Fallen Astronaut» está en la Luna, y sus coordenadas lunares caen en el desierto de Argelia
-  if (p.id === 'q1161218') return false;
   if (p.tags && (p.tags.image || p.tags.wikimedia_commons)) { const f = photoName(p.tags.image) ?? photoName(/^File:/i.test(p.tags.wikimedia_commons ?? '') ? p.tags.wikimedia_commons : ''); if (f) p.tags.image = f; else delete p.tags.image; }
   let touched = false;
   const fix = (v: string) => { const t = clean(v); if (t !== v) touched = true; return t; };

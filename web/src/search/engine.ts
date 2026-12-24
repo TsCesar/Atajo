@@ -215,8 +215,9 @@ export function rankAll(q: Tokens, raw: string, lists: Place[][], near: LngLat |
   const found = fits.some((x) => x.here && x.m.complete), generic = !!tailFree && tailFree.key.every((w) => COMMON.has(w));
   const famous = fits.some((x) => x.here && x.m.complete && (x.p.imp ?? 0) >= (generic ? 0.7 : 0.4));
   const local = !!tail && !!near && !tail.inside?.(near) && dist(tail.at, near) > 80000 && !famous;
-  // «Playa de Bolonia», desde España, es la de Tarifa: en la Bolonia de Italia no hay ninguna playa. Solo con una población de otro país
-  const home = near && tail?.cc ? countryAt(near) : null, abroad = !!home && home !== tail!.cc && !fits.some((x) => x.here && x.m.complete && x.solid);
+  // «Playa de Bolonia», desde España, es la de Tarifa: en la Bolonia de Italia no hay ninguna playa. Solo con una población de otro país,
+  // y si nada de lo que se llama así es famoso: la «Estatua de la Libertad» es la de Nueva York, no la de Pontevedra
+  const star = fits.some((x) => x.m.exact && (x.p.imp ?? 0) >= 0.5), home = near && tail?.cc ? countryAt(near) : null, abroad = !star && !!home && home !== tail!.cc && !fits.some((x) => x.here && x.m.complete && x.solid);
   // «Karting GP de León»: si falta una sigla y solo hay un sitio que lleve las demás palabras en el nombre, es ese; con cien
   // peluquerías («M and P Peluqueros») no se sabe
   const like = fits.filter((x) => x.m.complete && x.m.missing.length < 2 && (x.here || x.dMe < 100000)), most = Math.max(0, ...like.map((x) => x.m.inName)), top = like.filter((x) => x.m.inName === most);

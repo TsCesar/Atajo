@@ -163,7 +163,7 @@ como antiguo. Solo después se retira, o antes si en el mismo punto hay otro neg
 | Periódica | `atlas.yml` por países. **Falta activarla**: GitHub solo ejecuta tareas programadas desde la rama principal y eso necesita autorización |
 | Incremental | Solo los países de la tanda. El teléfono lee trozos, no el paquete entero |
 | Diferencias | `estado-xx.ndjson.gz` y `cambios-xx.ndjson` de cada generación |
-| Índices | Se rehacen con cada paquete: celdas por capa e índice de nombres por sonido |
+| Índices | Se rehacen con cada paquete: celdas por capa e índice de nombres por sonido. En escrituras con miles de letras, las poco usadas comparten trozo: Japón pasó de 125.000 a 26.000 |
 | Invalidar la caché | La clave lleva el nombre del fichero, que incluye una huella del contenido |
 | Reintentos | Esperas crecientes. Si un servicio público no atiende, el país se queda como estaba hasta la próxima vez |
 | Integridad | SHA-256 en el puntero y suma de comprobación por trozo |

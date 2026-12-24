@@ -49,6 +49,8 @@ export function visitKind(p: AtlasPlace): SightKind | null {
   if (!p.name || p.state === 'cerrado' || NOT_VISITED.test(p.cat) || (p.tags?.historic && !p.imp && NOT_VISITED.test(`historic:${p.tags.historic}`))) return null;
   // Rutas y caminos enteros, peregrinaciones y provincias: no están en un punto al que ir
   const about = p.tags?.description ?? '';
+  // «Fallen Astronaut» está en la Luna: sus coordenadas lunares caen en el desierto de Argelia
+  if (p.wd === 'Q1161218') return null;
   // Ni un poema del siglo XIV guardado en un museo, ni Constantinopla, que es la propia ciudad
   if (/^peregrinaci[oó]n\b/i.test(about) || (p.id[0] === 'q' && (ABSTRACT.test(about) || (SHIP.test(about) && !/museo/i.test(about)) || (aboutTown(about) && p.tags?.visita === 'otro' && p.tags.heritage !== 'unesco')))) return null;
   // La sede de un club de fútbol protegida como patrimonio no es más visita que el Cristo Redentor: es el club el que es conocido

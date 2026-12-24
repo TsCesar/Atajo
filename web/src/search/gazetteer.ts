@@ -14,6 +14,8 @@ export interface Tail { town: Town; /** lo buscado sin la población */ head: st
 const squash = (s: string) => bare(s).replace(/[^a-z0-9ñ|\n]+/g, ' ');
 const ARTICLES = ['', 'la ', 'el ', 'los ', 'las ', 'a ', 'o ', 'l '];
 
+/** Lo que va detrás es el nombre de un santo, y no una ciudad. */
+const SAINT = /^(san|santa|santo|sant|sao|saint|sainte|sankt|sveti|sveta|ste?)$/;
 export class Gazetteer {
   private r: Raw;
   private cc: string[];
@@ -77,6 +79,8 @@ export class Gazetteer {
       const name = tail.join(' '), before = words.slice(0, -n), prep = /^(en|de|del)$/i.test(before[before.length - 1] ?? '');
       const head = (prep ? before.slice(0, -1) : before).join(' ').replace(/[,;]+$/, '');
       if (fold(head).replace(/[^a-z0-9ñ]/g, '').length < 2) continue;
+      // «Catedral de Santa Sofía» no es una catedral de Sofía
+      if (!prep && SAINT.test(fold(before[before.length - 1] ?? ''))) continue;
       const town = this.best(name, near, country);
       if (!town) continue;
       const home = town.cc === (nearCc ?? 'ES');

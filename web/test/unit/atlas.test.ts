@@ -121,6 +121,7 @@ test('nomenclátor: reconoce la población escrita, con y sin preposición, en c
   assert.equal(t('restaurante San Andrés del Rabanedo'), 'San Andrés del Rabanedo/ES/restaurante');
   assert.equal(t('Santiago de Compostela'), null, 'es la población entera');
   assert.equal(t('Mercadona'), null);
+  assert.deepEqual([t('Catedral de Santa Sofía'), t('Iglesia de San Sebastián'), t('hoteles en Sofía')], [null, 'San Sebastián/ES/Iglesia', 'Sofía/BG/hoteles'], '«Santa Sofía» es una santa');
   assert.equal(G.suggest('ponfe', LEON)[0].name, 'Ponferrada');
 });
 
