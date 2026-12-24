@@ -87,6 +87,10 @@ export class Gazetteer {
     }
     return null;
   }
+  /** Otra con el mismo nombre que también podría ser la que se quiere decir, a más de 30 km. */
+  other(t: Town, near: LngLat | null, home: string): Town | null {
+    return this.named(t.name).filter((x) => dist(x.at, t.at) > 30000 && (x.cc === home || x.cc === t.cc || x.pop >= 200000)).sort((a, b) => weight(b, near) - weight(a, near)).filter((x) => weight(x, null) > 2.8)[0] ?? null;
+  }
   /**
    * La población que se está terminando de escribir al final («Las Andaluzas Mad», «Sagrada Familia Barce»): solo una
    * de por aquí, porque tres letras empiezan muchas.

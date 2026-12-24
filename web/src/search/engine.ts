@@ -82,6 +82,8 @@ export interface TailPlace {
   cc?: string;
   /** se ha escrito esa población con seguridad (es grande o conocida, o se ha puesto el país) */
   strong?: boolean;
+  /** hasta dónde llega, en metros: un pueblo, 5 km; Madrid, 16; Londres, 27 */
+  r?: number;
   /** «Valsalobre, Cuenca»: la población da también nombre a la provincia, y lo buscado puede estar en cualquier sitio de ella */
   inside?: (at: LngLat) => boolean;
 }
@@ -90,6 +92,7 @@ export const PHOTON = 'https://photon.komoot.io';
 export const CARTO = 'https://www.cartociudad.es/geocoder/api/geocoder';
 export const NOMINATIM = 'https://nominatim.openstreetmap.org';
 
+const reachOf = (pop: number) => Math.min(30000, Math.max(5000, 9000 * Math.sqrt(pop / 1e6)));
 const PLACE_KINDS = new Set(['Ciudad', 'Municipio', 'Pueblo', 'Aldea', 'Distrito', 'Barrio', 'Provincia', 'Comunidad autónoma']);
 const TOWNS = new Set(['Ciudad', 'Municipio']);
 const ADDRESS_KINDS = new Set(['Dirección', 'Calle', 'Código postal']);
@@ -109,6 +112,10 @@ function merge(a: Place, b: Place): Place {
 }
 /** Palabras que dicen qué es y no cuál: «Iglesia de San Sebastián» no es «algo conocido» de San Sebastián. */
 const COMMON = new Set(['iglesia', 'parroquia', 'ermita', 'capilla', 'bar', 'cafe', 'cafeteria', 'restaurante', 'hotel', 'hostal', 'pension', 'farmacia', 'tienda', 'parque', 'jardin', 'plaza', 'calle', 'avenida', 'estacion', 'mercado', 'colegio', 'instituto', 'hospital', 'clinica', 'taller', 'supermercado', 'casa', 'edificio', 'centro', 'puente', 'fuente', 'monumento', 'museo', 'teatro', 'pizzeria', 'cerveceria', 'panaderia', 'peluqueria', 'libreria', 'optica', 'banco']);
+/** Las de arriba y las que dicen qué monumento es: si es lo único que sobra, el nombre es ese («Santiago Bernabéu» y su estadio). */
+const WHAT = new Set([...COMMON, 'estadio', 'convento', 'monasterio', 'basilica', 'catedral', 'palacio', 'castillo', 'torre', 'santuario', 'colegiata', 'alcazar', 'real', 'antiguo', 'antigua', 'aeropuerto', 'universidad', 'playa', 'auditorio', 'biblioteca', 'parador', 'mirador', 'faro', 'muralla', 'murallas', 'muelle', 'puerto', 'galeria', 'hacienda', 'conjunto', 'yacimiento']);
+/** Portal de una dirección: el primer número que va detrás de la calle («C/ Gran Vía, 40, 6º1» es el 40). */
+const doorOf = (a: string) => fold(a).match(/(?:^| )(\d+)(?= |$|[a-z])/)?.[1];
 /** Otros nombres del mismo sitio («Mezquita-Catedral de Córdoba» también es «Mezquita de Córdoba»). */
 const namesOf = (p: Place) => [p.name, ...(p.tags?.alt_name ? p.tags.alt_name.split('|') : [])];
 
@@ -120,6 +127,11 @@ const sameAddress = (a?: string, b?: string) => {
   return x.length >= 4 && x === y;
 };
 
+/** Un bar que se llama como la plaza en la que está no es la plaza, ni la estación de metro es el estadio. */
+const TRADE = /^(restaurant|fast-food|cafe|bar|ice-cream|beer|bakery|shop|grocery|convenience|clothing-store|hairdresser|bank|pharmacy|commercial|car-repair|jewelry-store|shoe|furniture|alcohol-shop)$/;
+const SIGHT = /^(Plaza|Atracción|Monumento|Edificio histórico|Patrimonio protegido|Lugar histórico|Castillo|Palacio|Catedral|Basílica|Iglesia|Lugar de culto|Estadio|Parque|Jardín|Mirador|Calle|Museo|Puente|Torre)$/;
+const groupOf = (p: Place) => (TRADE.test(p.icon ?? '') ? 1 : /^(rail|bus)/.test(p.icon ?? '') ? 2 : SIGHT.test(p.kind ?? '') ? 3 : 0);
+
 /**
  * ¿Son la misma ficha dos resultados cercanos? Una ciudad no es la catedral que lleva su nombre, ni el bar que se llama
  * como ella; y que un nombre contenga a otro solo vale si el corto dice bastante («Casa Botines») o son del mismo tipo.
@@ -127,6 +139,8 @@ const sameAddress = (a?: string, b?: string) => {
 function sameThing(a: Place, b: Place, d: number): boolean {
   const x = fold(a.name), y = fold(b.name);
   if (PLACE_KINDS.has(a.kind ?? '') !== PLACE_KINDS.has(b.kind ?? '')) return false;
+  const ga = groupOf(a), gb = groupOf(b);
+  if (ga && gb && ga !== gb) return false;
   if (x === y && PLACE_KINDS.has(a.kind ?? '')) return d < 8000;
   if (x === y) return d < 150 || (d < 600 && sameAddress(a.address, b.address)) || (d < 400 && (a.kind === 'Lugar' || b.kind === 'Lugar') && tokens(a.name).key.length > 1);
   const [s, l] = x.length < y.length ? [x, y] : [y, x];
@@ -142,39 +156,62 @@ interface Scored {
  * Puntúa y ordena. `q` son las palabras buscadas; `tail` el sitio de la coletilla («de León»): lo que
  * está cerca de él da por buenas esas palabras aunque no estén en el nombre.
  */
-export function rankAll(q: Tokens, raw: string, lists: Place[][], near: LngLat | null, tail?: TailPlace, addressLike = false): Place[] {
+export function rankAll(q: Tokens, raw: string, lists: Place[][], near: LngLat | null, tails?: TailPlace | TailPlace[], addressLike = false): Place[] {
+  const options = Array.isArray(tails) ? tails : tails ? [tails] : [];
+  let tail: TailPlace | undefined = options[0];
   const tailWords = tail ? new Set(tokens(tail.name).key) : null;
   const tailFree = tailWords ? { ...q, key: q.key.filter((w) => !tailWords.has(w)) } : null;
-  const full = fold(raw), nums = q.nums;
+  const full = fold(raw), nums = q.nums, numbered = addressLike && nums.length > 0;
   // 1. Cómo encaja cada uno, y si está donde se ha dicho
-  interface Fit { p: Place; i: number; n: number; m: Match; more: number; here: boolean; dMe: number; dTail: number; named: boolean }
+  interface Fit { p: Place; i: number; n: number; m: Match; more: number; here: boolean; inTown: boolean; dMe: number; dTail: number; named: boolean; almost: boolean }
   const fits: Fit[] = [];
-  for (const l of lists)
-    l.forEach((p, i) => {
-      const extra = [p.address ?? '', p.kind ?? '', p.tags?.brand ?? ''].join(' '), all = namesOf(p);
-      const bestOf = (t: Tokens) => all.map((n) => match(t, n, extra)).reduce((a, b) => (b.score > a.score + 1e-6 || (b.exact && !a.exact) ? b : a));
-      const dTail = tail ? dist(tail.at, p.at) : Infinity, here = !!tail && (dTail < 30000 || !!tail.inside?.(p.at));
-      let m = bestOf(q);
-      const named = all.some((n) => fold(n) === full);
-      // Cerca del sitio de la coletilla, basta con que encaje el resto
-      if (tailFree?.key.length && here) {
-        const m2 = bestOf(tailFree);
-        if (m2.complete && (!m.complete || m2.score > m.score)) m = { ...m2, exact: m.exact || (!!tail?.town && m2.exact), score: Math.max(m.score, m2.score * 0.97) };
-      }
-      if (m.score < 0.45 || (!m.complete && m.score < 0.55)) return;
-      fits.push({ p, i, n: l.length, m, here, dTail, dMe: near ? dist(near, p.at) : Infinity, named, more: Math.max(0, Math.min(...all.map((n) => tokens(n).key.length)) - q.key.length) });
-    });
+  const raws = lists.flatMap((l) => l.map((p, i) => {
+    const extra = [p.address ?? '', p.kind ?? '', p.tags?.brand ?? ''].join(' '), all = namesOf(p);
+    const bestOf = (t: Tokens) => all.map((n) => match(t, n, extra)).reduce((a, b) => (b.score > a.score + 1e-6 || (b.exact && !a.exact) ? b : a));
+    return { p, i, n: l.length, all, m: bestOf(q), m2: tailFree?.key.length ? bestOf(tailFree) : null };
+  }));
+  // Un aeropuerto o un parque natural son «de» una ciudad aunque estén a una hora
+  const span = (t: TailPlace, p: Place) => Math.max(t.r ?? 6000, p.kind === 'Aeropuerto' ? 70000 : p.kind === 'Espacio natural' ? 40000 : 0);
+  const isHere = (t: TailPlace, p: Place, d: number) => d < Math.max(30000, span(t, p)) || !!t.inside?.(p.at);
+  // «Plaza Mayor Salamanca»: ¿la ciudad o el distrito de Madrid? La que de verdad tiene una Plaza Mayor
+  if (options.length > 1 && tailFree?.key.length) {
+    const worth = (t: TailPlace) => Math.max(0, ...raws.map((x) => { const d = dist(t.at, x.p.at); return x.m2?.complete && isHere(t, x.p, d) ? (x.m2.exact ? 1 : 0.6) + 0.6 / (1 + d / (t.r ?? 6000)) + 0.5 * (x.p.imp ?? 0) : 0; }));
+    const w = options.map((t, k) => worth(t) - k * 0.08);
+    tail = options[w.indexOf(Math.max(...w))];
+  }
+  for (const { p, i, n, all, m: whole, m2 } of raws) {
+    const dTail = tail ? dist(tail.at, p.at) : Infinity, here = !!tail && isHere(tail, p, dTail);
+    let m = whole, inTown = true;
+    const named = all.some((x) => fold(x) === full);
+    // Cerca del sitio de la coletilla, basta con que encaje el resto
+    if (m2 && here && m2.complete && (!m.complete || m2.score > m.score)) {
+      // …pero «Moda Peña» en San Fernando de Henares no está «en Madrid»: se enseña diciendo a qué distancia queda
+      // (si la dirección nombra otro municipio, tiene que estar bien dentro para darlo por bueno)
+      if (!m.complete) inTown = (!!tail!.inside?.(p.at) && PLACE_KINDS.has(p.kind ?? '')) || fold(p.address ?? '').endsWith(fold(tail!.name)) || dTail < span(tail!, p) * (p.address ? 0.7 : 1.1);
+      m = { ...m2, exact: m.exact || (!!tail?.town && inTown && m2.exact), score: Math.max(m.score, m2.score * 0.97) };
+    }
+    if (m.score < 0.45 || (!m.complete && m.score < 0.55)) continue;
+    // «Santiago Bernabéu» para el Estadio Santiago Bernabéu: lo único que sobra es la palabra que dice qué es
+    const almost = m.complete && !m.exact && all.some((x) => { const t = tokens(x).key; return t.length > q.key.length && q.key.every((w) => t.includes(w)) && t.every((w) => q.key.includes(w) || WHAT.has(w)); });
+    fits.push({ p, i, n, m, here, inTown, almost, dTail, dMe: near ? dist(near, p.at) : Infinity, named, more: Math.max(0, Math.min(...all.map((x) => tokens(x).key.length)) - q.key.length) });
+  }
   // 2. «Mezquita de Córdoba»: ¿hay algo así en Córdoba?, ¿y es algo conocido? Si no lo es y aquí al lado hay un sitio que
   // se llama exactamente como se ha escrito («Cafetería Múnich», «Iglesia de San Sebastián»), la coletilla era su nombre
   const found = fits.some((x) => x.here && x.m.complete), generic = !!tailFree && tailFree.key.every((w) => COMMON.has(w));
   const famous = fits.some((x) => x.here && x.m.complete && (x.p.imp ?? 0) >= (generic ? 0.7 : 0.4));
   const local = !!tail && !!near && !tail.inside?.(near) && dist(tail.at, near) > 80000 && !famous;
+  // «Karting GP de León»: si falta una sigla y solo hay un sitio que lleve las demás palabras en el nombre, es ese; con cien
+  // peluquerías («M and P Peluqueros») no se sabe
+  const like = fits.filter((x) => x.m.complete && x.m.missing.length < 2 && (x.here || x.dMe < 100000)), most = Math.max(0, ...like.map((x) => x.m.inName)), top = like.filter((x) => x.m.inName === most);
+  const alone = top.length > 0 && top.every((x) => dist(x.p.at, top[0].p.at) < 500);
   const scored: (Scored & { near: boolean; own: boolean })[] = [];
-  for (const { p, i, n, m, more, here, dMe, dTail, named } of fits) {
-      let s = m.score * 4 + (m.exact ? 1.6 : m.complete ? 0.9 : 0);
+  for (const { p, i, n, m, more, here, inTown, dMe, dTail, named, almost } of fits) {
+      const street = numbered ? { ...(tailFree?.key.length ? tailFree : q), key: (tailFree?.key.length ? tailFree : q).key.filter((w) => !/^\d+$/.test(w)) } : null;
+      const atDoor = !!street?.key.length && !!p.address && doorOf(p.address) === nums[0] && match(street, p.address).complete;
+      let s = m.score * 4 + (m.exact ? 1.6 : almost && (p.imp ?? 0) >= 0.35 ? 1.9 : m.complete ? 0.9 : 0);
       if (named) s += 0.6;
       // Palabras de más en el nombre («Hostal Alhambra Suites» para «Alhambra») restan un poco
-      if (!m.exact) s -= Math.min(0.5, more * 0.12);
+      if (!m.exact && !almost) s -= Math.min(0.5, more * 0.12);
       if (near) {
         // Por nombre, la cercanía ayuda a desempatar pero no gana a un nombre exacto lejano
         s += 0.9 / (1 + dMe / 15000) + 0.4 / (1 + dMe / 150000);
@@ -183,22 +220,27 @@ export function rankAll(q: Tokens, raw: string, lists: Place[][], near: LngLat |
       // antes que un bar «Alhambra» a dos calles. Con coletilla («Mezquita de Córdoba») solo cuenta cerca del
       // sitio nombrado; en direcciones no cuenta.
       // Casi cualquier pueblo está en cincuenta Wikipedias: eso no lo hace más conocido que la Alhambra
-      const fame = (p.imp ?? 0) * (p.kind === 'Ciudad' ? 0.9 : PLACE_KINDS.has(p.kind ?? '') ? 0.45 : 1);
-      if (fame && !addressLike && (!tail || here)) s += Math.min(1.6, fame * 2.4);
+      // (ni a una estación de metro, más que el estadio que le da nombre)
+      const fame = (p.imp ?? 0) * (p.kind === 'Ciudad' ? 0.9 : PLACE_KINDS.has(p.kind ?? '') ? 0.45 : /^(rail|bus)/.test(p.icon ?? '') ? 0.6 : 1);
+      if (fame && !numbered && (!tail || here)) s += Math.min(1.6, fame * 2.4);
       // «… de Córdoba»: lejos de Córdoba casi no vale aunque el nombre encaje. Si el nombre completo es
       // exactamente lo escrito («Casa de Campo»), la coletilla era parte del nombre y no resta… salvo que lo
       // escrito sea una población de verdad: «Mezquita de Córdoba» no es un restaurante de Madrid.
       const own = m.exact && ((p.imp ?? 0) >= 0.35 || (local && named && dMe < 40000) || (!tail?.strong && !found));
       if (tail) {
-        if (here) s += 0.7 + 0.8 / (1 + dTail / 5000);
+        if (here) s += (inTown ? 0.7 : 0.3) + 0.8 / (1 + dTail / Math.max(5000, tail.r ?? 0));
         else if (own) s += local && dMe < 40000 ? 1.4 : (p.imp ?? 0) >= 0.35 && tail.strong ? -0.4 : 0;
         else s += (tail.town ? (tail.strong || found ? -3 : -2.6) : -1.2) + 2.4 / (1 + dTail / 40000);
       }
-      if (PLACE_KINDS.has(p.kind ?? '') && (m.exact || (m.complete && m.fuzzy && !more))) s += p.kind === 'Ciudad' || dMe < 60000 || tail ? 0.8 : 0.4;
+      // Una población que se llama así, si es de por aquí o muy conocida: la Alhambra de California puede esperar
+      if (PLACE_KINDS.has(p.kind ?? '') && (m.exact || (m.complete && m.fuzzy && !more))) s += dMe < 60000 || tail || (p.imp ?? 0) >= 0.85 ? 0.8 : p.kind === 'Ciudad' && dMe < 1.2e6 ? 0.6 : dMe < 1.2e6 ? 0.4 : -1;
       if (m.exact && p.src?.includes('osm')) s += 0.3;
       // El número de portal solo cuenta en direcciones (no en «Expendeduría número 1»)
       if (nums.length && ADDRESS_KINDS.has(p.kind ?? '') && new RegExp(`(^|\\D)${nums[nums.length - 1]}(\\D|$)`).test(p.name)) s += 1.2;
       if (addressLike && p.kind === 'Dirección') s += 0.8;
+      else if (atDoor) s += 1.4;
+      // Sin callejero a mano, lo que mejor sitúa el portal es lo que hay en esa misma calle con el número más parecido
+      else if (street?.key.length && p.address && match(street, p.address).complete) s += 0.4 + 1 / (1 + Math.abs(+(doorOf(p.address) ?? 999) - +nums[0]) / 6);
       // La fuente: el orden que da cada buscador y, en los datos abiertos, su confianza
       s += 0.5 * (1 - i / Math.max(8, n));
       if (p.src?.includes('overture')) s += ((p.conf ?? 0.5) - 0.65) * 1.2;
@@ -206,7 +248,14 @@ export function rankAll(q: Tokens, raw: string, lists: Place[][], near: LngLat |
       // Lo que ha cerrado se enseña, porque es lo que se ha buscado, pero detrás de lo abierto
       if (p.live?.state === 'cerrado') s -= 1.6;
       if (m.fuzzy) s -= 0.25;
-      scored.push({ p: { ...p, quality: m.exact ? 'exact' : m.complete ? 'complete' : 'partial' }, s, near: here, own });
+      // Lo que se presenta como «es esto»: están todas las palabras (también las siglas) y, si ha habido que adivinar
+      // una o corregir erratas, es de por aquí o conocido. Lo demás se enseña como parecido.
+      const known = (p.imp ?? 0) >= 0.35 || here || dMe < 100000;
+      const missed = m.missing.length > 0 && !(alone && known && m.missing.length < 2 && m.inName === most);
+      // «Gran Vía 1»: un hotel en otra calle con un 1 no es esa dirección; el que está justo en ese portal, sí
+      const what = tailFree?.key.length ? tailFree : q, door = !numbered || ADDRESS_KINDS.has(p.kind ?? '') || atDoor || match(what, p.name).missing.length === 0;
+      const sure = (m.complete || atDoor) && door && !missed && (known || !(m.fuzzy || m.guess));
+      scored.push({ p: { ...p, quality: m.exact ? 'exact' : sure ? 'complete' : 'partial' }, s: sure || m.exact ? s : s - 0.4, near: here && inTown, own });
   }
   // Coincidencia geográfica: con una población escrita, lo que está lejos de ella no es «exacto»
   if (tail?.town)
@@ -327,6 +376,8 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
   const pending = new Set<string>(), failed: string[] = [], filled = new Map<string, Place>();
   const online = env.online();
   const addressLike = /\d/.test(text) || q.key.some((w) => STREET.includes(w));
+  // «Plaza Mayor Salamanca» puede ser una calle o un sitio con ese nombre: se busca de las dos maneras
+  const named = !/\d/.test(text);
 
   // ¿Se ha escrito una población? El nomenclátor de la app lo sabe sin preguntar a nadie
   const here = near ? countriesNear(near, 3000, 2) : [], home = here[0] ?? 'ES';
@@ -339,9 +390,15 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
     if (pr && fold(pr.name).split(' ').includes(fold(tail.name).split(' ')[0])) tail.inside = (at) => env.provinceAt!(at)?.name === pr.name;
   }
 
+  if (tail && written) tail.r = reachOf(written.town.pop);
+  // Dos poblaciones con ese nombre (la ciudad y un distrito, Córdoba de aquí y la argentina): se miran las dos
+  const second = tail && whole && !whole.country ? towns!.other(whole.town, near, home) : null;
+  const twin: TailPlace | undefined = second ? { name: second.name, at: second.at, cc: second.cc, town: true, strong: tail!.strong, r: reachOf(second.pop) } : undefined;
+  const tails = () => (tail && twin && tail.cc && fold(twin.name) === fold(tail.name) ? [tail, twin] : tail);
+
   const state = (done: boolean): Progress => ({
     intent, pending: [...pending], failed: [...new Set(failed)], place: tail, done,
-    hits: rankAll(q, intent.text, lists, near, tail, addressLike).map((p) => { const f = filled.get(p.id); return f ? { ...p, address: f.address || p.address, tags: { ...(f.tags ?? {}), ...(p.tags ?? {}) }, osm: f.osm ?? p.osm, live: { ...f.live!, ...(p.live ?? {}), date: f.live!.date } } : p; }),
+    hits: rankAll(q, intent.text, lists, near, tails(), addressLike).map((p) => { const f = filled.get(p.id); return f ? { ...p, address: f.address || p.address, tags: { ...(f.tags ?? {}), ...(p.tags ?? {}) }, osm: f.osm ?? p.osm, live: { ...f.live!, ...(p.live ?? {}), date: f.live!.date } } : p; }),
   });
   const emit = () => !signal?.aborted && onProgress?.(state(false));
 
@@ -395,7 +452,7 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
     await Promise.all(l.map(async (p) => { const f = await env.atlas!.full(p, signal).catch(() => null); if (f) filled.set(p.id, f); }));
     if (l.length) emit();
   };
-  const hasComplete = () => rankAll(q, intent.text, lists, near, tail, addressLike).some((p) => p.quality !== 'partial');
+  const hasComplete = () => rankAll(q, intent.text, lists, near, tails(), addressLike).some((p) => p.quality !== 'partial');
 
   if (!online) {
     const l: Promise<unknown>[] = [];
@@ -415,11 +472,11 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
   if (addressLike) for (const cc of new Set([tail?.cc, home])) { const g = cc ? officialGeocoder(cc) : null; if (g) first.push(ask('oficial', () => g(env.get, intent.text, tail?.at ?? near, signal))); }
   if (env.atlas && intent.kind !== 'postcode') {
     first.push(packs(q, [...new Set([...here, tail?.cc, home].filter((x): x is string => !!x))].slice(0, 3), near ?? tail?.at ?? null));
-    if (tail && !addressLike) first.push(packs(tokens(written!.head), [tail.cc!], tail.at, 15000));
+    if (tail && written && named) for (const t of twin ? [tail, twin] : [tail]) first.push(packs(tokens(written.head), [t.cc!], t.at, 15000));
   } else if (near && env.index) first.push(ask('overture', () => openIndex(env, q, near, 30000, intent.category, signal)));
   if (env.atlas && intent.kind === 'name' && !addressLike) first.push(world());
-  if (tail && !addressLike) {
-    first.push(ask('osm', () => photon(env, written!.head, tail!.at, 0.6, signal)));
+  if (tail && named) {
+    for (const t of twin ? [tail, twin] : [tail]) first.push(ask('osm', () => photon(env, written!.head, t.at, 0.6, signal)));
     // El callejero oficial también tiene lugares con nombre: «Karting Gp León (Villaturiel)»
     if (tail.cc === 'ES' && intent.kind === 'name') first.push(ask('cartociudad', () => carto(env, `${written!.head} ${tail!.name}`, tail!.at, signal)));
   }

@@ -133,7 +133,13 @@ test('texto: tildes, erratas, sonidos y siglas', () => {
   assert.equal(wordScore('gp', 'gran'), 0);
   const m = match(tokens('Karting GP'), 'Karting León');
   assert.ok(m.complete);
-  assert.deepEqual(m.missing, []);
+  assert.deepEqual(m.missing, ['gp'], 'se sabe que falta la sigla');
+  // Cada palabra del nombre responde por una sola de las buscadas, un número es ese número y el tipo vale en otros idiomas
+  assert.ok(!match(tokens('Artve Art Gallery'), 'Marlyn Gallery · Galería de Arte').complete);
+  assert.equal(wordScore('1', '15'), 0);
+  assert.ok(match(tokens('Pinner station'), 'Pinner', 'Estación de tren').complete);
+  assert.ok(match(tokens('gare de Gullerval'), 'Gullerval', 'Estación de tren').complete);
+  assert.ok(match(tokens('Vals'), 'J Luque Peluqueros Valsequillo').guess);
   assert.ok(match(tokens('avda ordoño ii 10'), 'Avenida Ordoño II, 10').complete);
 });
 

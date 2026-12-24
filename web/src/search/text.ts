@@ -21,6 +21,7 @@ export function fold(s: string): string {
 /** Palabras que no ayudan a distinguir un sitio de otro. */
 export const STOP = new Set([
   'de', 'del', 'la', 'las', 'los', 'el', 'en', 'a', 'al', 'y', 'e', 'o', 'u', 'con', 'por', 'para', 'un', 'una', 'the', 'of',
+  'and', 'et', 'und', 'du', 'des', 'les', 'der', 'van', 'i',
 ]);
 
 /** Abreviaturas habituales → palabra completa. */
@@ -37,10 +38,12 @@ const CANON: Record<string, string> = {
   karting: 'kart', kartings: 'kart', karts: 'kart', gokart: 'kart', gokarts: 'kart', cart: 'kart',
   aparcamiento: 'parking', aparcamientos: 'parking', parkings: 'parking', estacionamiento: 'parking',
   gasolineras: 'gasolinera', farmacias: 'farmacia', hospitales: 'hospital', restaurantes: 'restaurante', hoteles: 'hotel',
+  // Tipos de vía en las otras lenguas de aquí: «Passeig de Gràcia» es el Paseo de Gracia
+  carrer: 'calle', kalea: 'calle', avinguda: 'avenida', etorbidea: 'avenida', passeig: 'paseo', pasealekua: 'paseo', placa: 'plaza', praza: 'plaza', cami: 'camino', travessera: 'travesia', passatge: 'pasaje',
   supermercados: 'supermercado', cafeterias: 'cafeteria', talleres: 'taller', museos: 'museo', iglesias: 'iglesia',
 };
 
-const CANON_WORDS = new Set(Object.values(CANON));
+const CANON_WORDS = new Set(Object.values(CANON).filter((w) => !['calle', 'avenida', 'paseo', 'plaza', 'camino', 'travesia', 'pasaje'].includes(w)));
 
 /** Palabras de tipo de vía: ayudan si coinciden, pero no deben pesar como un nombre. */
 export const STREET_WORDS = new Set(['calle', 'avenida', 'plaza', 'paseo', 'carretera', 'glorieta', 'travesia', 'camino', 'pasaje', 'ronda', 'urbanizacion', 'poligono', 'industrial']);
@@ -58,7 +61,8 @@ export interface Tokens {
 
 export function tokens(s: string): Tokens {
   const all: string[] = [];
-  for (const w of fold(s).split(' ')) {
+  // «P. I. de Benetússer» es un polígono industrial; «P.I.» en medio de un nombre también
+  for (const w of fold(s.replace(/(^|[\s,(])P\.?\s?I\.(?=\s|,|\)|$)/gi, '$1poligono industrial')).split(' ')) {
     if (!w) continue;
     const x = own(ABBR, w);
     if (x) all.push(...x.split(' '));
@@ -125,9 +129,10 @@ export const tolerance = (len: number) => (len <= 3 ? 0 : len <= 5 ? 1 : len <= 
  */
 export function wordScore(q: string, t: string, prefix = true): number {
   if (q === t) return 1;
+  // Un número es ese número: el portal 1 no es el 15
+  if (/^\d+$/.test(q) || /^\d+$/.test(t)) return 0;
   // Principio de palabra: la que se está escribiendo, o una larga; nunca una forma normalizada («kart»)
   if (t.startsWith(q) && (t.length === q.length + 1 || (!CANON_WORDS.has(q) && ((prefix && q.length >= 2) || q.length >= 5)))) return q.length >= 4 ? 0.92 : 0.8;
-  if (/^\d+$/.test(q) || /^\d+$/.test(t)) return 0;
   // La palabra del sitio es la raíz de la buscada («cafetería» → «Café Bar»)
   if (t.length >= 4 && q.startsWith(t) && q.length - t.length <= 4) return 0.8;
   const sq = sound(q), st = sound(t);
@@ -147,6 +152,17 @@ export function wordScore(q: string, t: string, prefix = true): number {
   return 0;
 }
 
+/** Qué es, dicho en otros idiomas: «gare de X», «X station» y «Bahnhof X» son la estación de X. */
+const TYPES: Record<string, string> = Object.fromEntries(Object.entries({
+  estacion: 'station gare bahnhof hauptbahnhof stazione estacio estacao stasjon stacja nadrazi', aeropuerto: 'airport aeroport flughafen aeroporto lufthavn flygplats lotnisko luchthaven', iglesia: 'church eglise kirche chiesa igreja esglesia kerk', catedral: 'cathedral cathedrale dom duomo se',
+  museo: 'museum musee museu muzeum', restaurante: 'restaurant ristorante', farmacia: 'pharmacy pharmacie apotheke', hospital: 'hopital krankenhaus ospedale', colegio: 'school ecole schule scuola escola', biblioteca: 'library bibliotheque bibliothek', parque: 'park parc parco',
+  playa: 'beach plage strand spiaggia platja praia', castillo: 'castle chateau schloss castello castell castelo', puente: 'bridge pont brucke ponte', supermercado: 'supermarket supermarche supermarkt supermercat', panaderia: 'bakery boulangerie', mezquita: 'mosque mosquee moschee', teatro: 'theatre theater teatre',
+  mercado: 'market marche markt mercato mercat', plaza: 'square platz piazza praca placa', torre: 'tower tour turm', universidad: 'university universite universitat universita', estadio: 'stadium stade stadion stadio', peluqueria: 'hairdresser coiffeur friseur', palacio: 'palace palais palazzo palau',
+}).flatMap(([es, l]) => [[es, es], ...l.split(' ').map((w) => [w, es])]));
+
+/** Formas de sociedad y rellenos: nadie echa en falta «S. L.» ni «nº» en un nombre. */
+const NOISE = new Set(['sl', 'sa', 'slu', 'sll', 'cb', 'sc', 'sca', 'srl', 'sas', 'bv', 'nv', 'ag', 'kg', 'co', 'inc', 'ltd', 'llc', 'n', 'no', 'num', 's', 'd', 'l']);
+
 export interface Match {
   /** 0-1: qué parte de lo buscado aparece en el nombre (y algo en la dirección) */
   score: number;
@@ -158,6 +174,10 @@ export interface Match {
   fuzzy: boolean;
   /** palabras buscadas que no aparecen */
   missing: string[];
+  /** cuántas de las que distinguen están en el nombre */
+  inName: number;
+  /** alguna palabra se ha dado por buena a medio escribir («Vals» → «Valsequillo») */
+  guess: boolean;
 }
 
 /** Siglas y palabras de una o dos letras («GP», «SL»): ayudan si están, pero su falta no descarta. */
@@ -173,35 +193,43 @@ export function match(q: Tokens, name: string | string[], extra: string | (() =>
   const nt = typeof name === 'string' ? tokens(name).all : name;
   let et: string[] | null = null;
   const side = () => (et ??= typeof extra === 'string' ? tokens(extra).all : extra());
-  if (!q.key.length) return { score: 0, complete: false, exact: false, fuzzy: false, missing: [] };
-  let got = 0, total = 0, inName = 0, fuzzy = false;
+  if (!q.key.length) return { score: 0, complete: false, exact: false, fuzzy: false, guess: false, inName: 0, missing: [] };
+  let got = 0, total = 0, inName = 0, fuzzy = false, guess = false;
   const missing: string[] = [];
-  for (const w of q.key) {
-    const weight = STREET_WORDS.has(w) ? 0.5 : minor(w) ? 0.4 : /^\d+$/.test(w) ? 0.8 : 1;
+  // Cada palabra del nombre responde por una sola de las buscadas: «Artve Art Gallery» no es «Galería de Arte»
+  const used = new Set<number>(), pick = new Map<string, number>();
+  q.key.forEach((w, i) => { const k = nt.findIndex((t, j) => t === w && !used.has(j)); if (k >= 0) { used.add(k); pick.set(`${i}`, k); } });
+  q.key.forEach((w, i) => {
+    const weight = STREET_WORDS.has(w) ? 0.5 : minor(w) ? 0.4 : /^\d+$/.test(w) ? 0.8 : 1, type = own(TYPES, w);
     total += weight;
-    let best = 0;
+    let best = pick.has(`${i}`) ? 1 : 0, at = -1;
     const pre = w === q.open;
-    for (const t of nt) best = Math.max(best, wordScore(w, t, pre));
+    if (!best) for (let j = 0; j < nt.length; j++) {
+      if (used.has(j)) continue;
+      const x = Math.max(wordScore(w, nt[j], pre), type && own(TYPES, nt[j]) === type ? 0.9 : 0);
+      if (x > best) { best = x; at = j; }
+    }
     if (best >= 0.6) {
       got += weight * best;
+      if (at >= 0) { used.add(at); if (nt[at].length > w.length + 2 && nt[at].startsWith(w.slice(0, 3)) && pre) guess = true; }
       if (best < 0.85) fuzzy = true;
       // Una errata de dos letras («concha»/«contra») suma, pero no basta para dar el nombre por completo
       if (best >= 0.75) {
         if (!minor(w) && !STREET_WORDS.has(w)) inName++;
       } else if (!minor(w)) missing.push(w);
-      continue;
+      return;
     }
     let sd = 0;
-    for (const t of side()) sd = Math.max(sd, wordScore(w, t, pre));
+    for (const t of side()) sd = Math.max(sd, wordScore(w, t, pre), type && own(TYPES, t) === type ? 0.9 : 0);
     if (sd >= 0.6) {
       got += weight * sd * 0.55;
       if (sd < 0.85) fuzzy = true;
-    } else if (!minor(w)) missing.push(w);
-  }
+    } else if (!NOISE.has(w)) missing.push(w);
+  });
   const nk = nt.filter((w) => !STOP.has(w));
   const exact = nk.length === q.key.length && q.key.every((w, i) => nk[i] === w);
   const significant = q.key.some((w) => !minor(w) && !STREET_WORDS.has(w));
-  return { score: total ? got / total : 0, complete: !missing.length && (inName > 0 || !significant), exact, fuzzy, missing };
+  return { score: total ? got / total : 0, complete: !missing.some((w) => !minor(w)) && (inName > 0 || !significant), exact, fuzzy, guess, inName, missing };
 }
 
 /** «Karting GP de León» → variantes para preguntar a un servicio que no tolera palabras de más. */

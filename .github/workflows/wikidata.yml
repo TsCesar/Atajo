@@ -1,0 +1,30 @@
+# Wikidata para los paquetes de lugares: todos los países en unas pocas consultas, de una en una y con pausa, a la Release
+# de datos intermedios «fuentes». Así los trabajos de cada país no preguntan todos a la vez a un servicio público.
+# Se ejecuta al cambiar tools/atlas/wikidata.txt en la rama de la RC3 o a mano. Periódico: solo desde la rama principal,
+# a la espera de autorización.
+name: Wikidata
+on:
+  push:
+    branches: [develop/v2.0-rc3]
+    paths: ['tools/atlas/wikidata.txt']
+  workflow_dispatch:
+  # schedule:
+  #   - cron: '7 2 2 * *'
+permissions:
+  contents: write
+concurrency: wikidata
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Consultar y guardar
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          set -o pipefail
+          dias=$(sed -n 's/^dias=//p' tools/atlas/wikidata.txt); l=$(grep -E '^[A-Z]{2}$' tools/atlas/wikidata.txt | paste -sd,)
+          python3 tools/atlas/wikidata.py --publicar "${dias:-20}" "$l" 2>&1 | tee registro.txt || {
+            echo "::error title=Registro::$(tail -c 3500 registro.txt | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }

@@ -22,7 +22,7 @@ import type { Place } from '../../web/src/types.ts';
 
 interface Case { id: string; conjunto: 'desarrollo' | 'validacion'; tipo: string; variante?: string; pais: string; q: string; desde: LngLat; nombre?: string; nombres?: string[]; en: LngLat; km: number; fuente: string }
 const [out, rc2dir, from = '0', to = '1e9'] = process.argv.slice(2), UA = 'Atajo-banco-busqueda/3.0 (+https://github.com/TsCesar/Atajo)';
-const cases = (JSON.parse(fs.readFileSync(new URL('./casos-500.json', import.meta.url), 'utf8')).casos as Case[]).slice(+from, +to);
+const cases = (JSON.parse(fs.readFileSync(new URL('./casos-500.json', import.meta.url), 'utf8')).casos as Case[]).slice(+from, +to).filter((c) => !process.env.CONJUNTO || c.conjunto === process.env.CONJUNTO);
 const BASE = 'https://github.com/TsCesar/Atajo/releases/download/lugares/';
 
 // --- red, con repetición para la segunda versión --------------------------------------------------------------------
@@ -59,7 +59,8 @@ const overpass = async (q: string, signal?: AbortSignal) => {
 };
 
 // --- paquetes de lugares, por trozos y sin caché entre casos (como un teléfono recién abierto) -------------------------
-const pointer = JSON.parse(new TextDecoder().decode((await fetchOnce(BASE + 'lugares.json', {})).bytes!)).paises as Record<string, { f: string; v: string }>;
+// PUNTERO=fichero: otro puntero que el publicado (pruebas locales)
+const pointer = (process.env.PUNTERO ? JSON.parse(fs.readFileSync(process.env.PUNTERO, 'utf8')) : JSON.parse(new TextDecoder().decode((await fetchOnce(BASE + 'lugares.json', {})).bytes!))).paises as Record<string, { f: string; v: string }>;
 const finals = new Map<string, string>();
 const source = (f: string): ByteSource => ({
   read: async (off, len, signal) => {

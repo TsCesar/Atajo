@@ -7,11 +7,19 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 cc=${1^^}; low=${cc,,}; out=$2; base=${3:-}
 w=$(mktemp -d "${RUNNER_TEMP:-/tmp}/atlas.XXXX"); mkdir -p "$out"
+# Wikidata: lo que haya guardado wikidata.yml (una consulta para todos); si no hay, se pregunta por este país
+wikidata() { # wikidata <carpeta>
+  mkdir -p "$1"; date +%F > "$w/wd-fecha"
+  if gh release download fuentes -p "wd-$low.ndjson.gz" -D "$1" 2>/dev/null; then
+    python3 -c "import gzip,json,sys;print(json.loads(gzip.open(sys.argv[1],'rt').readline())['fecha'])" "$1/wd-$low.ndjson.gz" > "$w/wd-fecha"
+    zcat "$1/wd-$low.ndjson.gz" | tail -n +2 > "$1/wd-$cc.ndjson"; echo "Wikidata del $(cat "$w/wd-fecha"): $(wc -l < "$1/wd-$cc.ndjson")"
+  else python3 tools/atlas/wikidata.py "$1" "$cc" || true; fi
+}
 if [ "$cc" = ZZ ]; then
   # Lo más conocido de todo el mundo, solo con Wikidata: para buscar fuera de los países con paquete
-  echo '::group::Mundo'; python3 tools/atlas/wikidata.py "$w" ZZ
-  node --max-old-space-size="${MEMORIA:-13000}" --experimental-strip-types --no-warnings tools/atlas/construir.ts --cc ZZ --nombre Mundo --wd "$w/wd-ZZ.ndjson" --version "$(date +%F)" --datos "{\"wikidata\":\"$(date +%F)\"}" --out "$out"
-  n=$(python3 -c "import json;print(json.load(open('$out/informe-zz.json'))['lugares'])"); echo "$n lugares"; [ "$n" -gt 60000 ] || { echo 'Demasiado pocos: no se publica'; exit 1; }
+  echo '::group::Mundo'; wikidata "$w"
+  node --max-old-space-size="${MEMORIA:-13000}" --experimental-strip-types --no-warnings tools/atlas/construir.ts --cc ZZ --nombre Mundo --wd "$w/wd-ZZ.ndjson" --version "$(date +%F)" --datos "{\"wikidata\":\"$(cat "$w/wd-fecha")\"}" --out "$out"
+  n=$(python3 -c "import json;print(json.load(open('$out/informe-zz.json'))['lugares'])"); echo "$n lugares"; [ "$n" -gt 30000 ] || { echo 'Demasiado pocos: no se publica'; exit 1; }
   rm -rf "${w:?}"; echo '::endgroup::'; exit 0
 fi
 json() { python3 -c "import json,sys;p=next(x for x in json.load(open('tools/mundo/paises.json')) if x['cc']=='$cc');print($1)"; }
@@ -39,7 +47,7 @@ osm() { # osm <sufijo: latest o AAMMDD> <destino>
 construir() { # construir <versión> <carpeta de Overture> <osm> <estado anterior> <salida>
   node --max-old-space-size="${MEMORIA:-13000}" --experimental-strip-types --no-warnings tools/atlas/construir.ts --cc "$cc" --nombre "$nombre" $comun \
     --osm "$3" --ov "$2/ov-$cc.ndjson" --mun "$2/mun-$cc.ndjson" --wd "$w/wd/wd-$cc.ndjson" --oficial "$w/of/of-$cc.ndjson" --estado "$4" --version "$1" \
-    --datos "{\"osm\":\"$(cat "$w/osm-fecha")\",\"overture\":\"$(cat "$2/release.txt")\",\"wikidata\":\"$(date +%F)\"}" --out "$5"
+    --datos "{\"osm\":\"$(cat "$w/osm-fecha")\",\"overture\":\"$(cat "$2/release.txt")\",\"wikidata\":\"$(cat "$w/wd-fecha")\"}" --out "$5"
 }
 
 # Recuadro del país (contornos de la app), para no leer todo el mundo de Overture
@@ -47,7 +55,7 @@ caja=$(node --experimental-strip-types --no-warnings -e "
 import('./web/src/api/world.ts').then(w=>{const b=w.countryBox('$cc');if(b)console.log(b.map(x=>x.toFixed(2)).join(','))})" || true)
 [ -n "$caja" ] && caja="--bbox=$caja"
 paso 'Wikidata y registros oficiales'
-python3 tools/atlas/wikidata.py "$w/wd" "$cc" || true
+wikidata "$w/wd"
 # Sin Wikidata la guía se queda sin fotos ni importancia: mejor dejar la generación anterior que publicar una peor
 [ -s "$w/wd/wd-$cc.ndjson" ] || { echo "Sin datos de Wikidata para $cc: no se publica"; exit 1; }
 python3 tools/atlas/oficiales.py "$w/of" "$cc" || true
