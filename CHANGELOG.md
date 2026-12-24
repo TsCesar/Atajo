@@ -62,7 +62,7 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
 - **Trip Planner**: los tiempos entre visitas eran siempre aproximados, porque el servidor público no admite tantos sitios en una
   consulta. Ahora salen de otro que sí, por calles reales.
 - **Negocios cerrados que lo dicen en su nombre** («Burton - CLOSED», «Bar X (cerrado)») salían como abiertos.
-- **El mismo negocio dos veces** con el punto en dos sitios: 42.571 en España, y 1.140 monumentos y museos.
+- **El mismo negocio dos veces** con el punto en dos sitios: 44.397 en España, y 1.140 monumentos y museos.
 - **En una fiesta nacional** nada se da por abierto si el horario no habla de festivos.
 - Nombres y direcciones con las tildes rotas o con códigos de página web.
 - Huecos en el mapa el día que cambia la versión semanal.

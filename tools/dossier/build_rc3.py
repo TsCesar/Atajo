@@ -52,7 +52,7 @@ G.page(f'''
   <h2>Live Places: sitios que no se quedan viejos</h2>
   <p class="lead">Un paquete por país que se rehace, se compara con el anterior y se publica solo si pasa las comprobaciones. El teléfono lee el trozo que necesita.</p>
   {diagram(560, 172, 'De las fuentes al teléfono', d)}
-  <div class="cols even"><div><h3>Qué detecta</h3><ul><li>Aperturas, sucursales, traslados y cambios de nombre, dirección, horario, teléfono o servicios.</li><li>Cierres, también los que solo dice el nombre: «Burton - CLOSED».</li><li>El mismo negocio dos veces. En España sobraban 42.571.</li></ul>
+  <div class="cols even"><div><h3>Qué detecta</h3><ul><li>Aperturas, sucursales, traslados y cambios de nombre, dirección, horario, teléfono o servicios.</li><li>Cierres, también los que solo dice el nombre: «Burton - CLOSED».</li><li>El mismo negocio dos veces. En España sobraban 44.397.</li></ul>
   <h3>Qué no hace</h3><ul><li>No borra un sitio porque falte una vez en una fuente.</li><li>No da por abierto lo que no sabe, ni un festivo.</li><li>No afirma tener todos los sitios.</li></ul></div>
   <div><h3>Cuánto encuentra, contra registros oficiales</h3>{table(['Registro', 'Encontrados'], [[n, f'{es(v)} %'] for n, v in C['filas']], 'tight', (1,))}<p class="fine">{e(C['nota'])}</p></div></div>
   <div class="note"><b>Sin edición a mano.</b> Quien usa la app puede avisar de un cierre, un traslado o un horario. En su teléfono se aplica al momento; para los demás, cuando alguien lo revise.</div>''')

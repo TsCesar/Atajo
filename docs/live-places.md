@@ -51,9 +51,22 @@ salieron de errores reales de esta versión:
 - Un pueblo, una playa o una estación no es el negocio que lleva su nombre.
 - «Tienda Librería de la Alhambra» no es la Alhambra, ni el bar que se llama igual.
 - «Fonda de San Sebastián» no es «Iglesia de San Sebastián»: si las dos llevan palabra de tipo, tiene que ser la misma.
-- Dos sucursales a más de 150 m son dos sitios.
+- Dos sucursales a más de 150 m son dos sitios. **Salvo que tengan el mismo nombre y el mismo portal**, o el mismo teléfono y la
+  misma calle: entonces es un solo negocio que cada proveedor ha colocado con su callejero. En España había 44.397 así.
+- Un museo del registro y el del mapa son el mismo si comparten uno de sus nombres en el mismo municipio, aunque el registro lo
+  ponga en el centro del pueblo.
 - La entrada libre del Paseo del Prado no es la del museo de al lado: precio, horario y teléfono solo pasan entre fichas del
   mismo sitio.
+
+### Lo que dice el propio nombre
+
+«Burton - CLOSED», «Boulangerie (fermée)» o «Tejidos J. M. Cerrado por jubilación» son cierres que alguien ha escrito donde ha
+podido. `tools/atlas/limpieza.ts` los entiende en más de veinte idiomas, quita la coletilla del nombre y marca el estado. Usa frases
+cerradas, no palabras sueltas: una *ferme* es una granja y la Cerrada de los Valles, un paraje. Un «cerrado temporalmente» de hace
+más de un año pasa a información antigua.
+
+También arregla tildes rotas («CÃ³rdoba»), códigos de página web y letras de fantasía («𝐁𝐀𝐑»), que hacían imposible encontrar el
+sitio escribiendo su nombre, y retira fichas que se llaman «Rótulo no informado», «-» o «test».
 
 ### En qué municipio está cada sitio
 
@@ -69,7 +82,7 @@ salieron de errores reales de esta versión:
    porque dentro tiene ciudades más conocidas.
 4. **Ciudades que solo tienen encima un condado enorme** (Norwich, Exeter): lo que las rodea, según su población.
 
-Comprobado con los contornos reales de los 65 países publicados: el 95 % de las 3.665 poblaciones de 40.000 habitantes o más cae
+Comprobado con los contornos reales de los 65 países publicados esa mañana: el 95 % de las 3.665 poblaciones de 40.000 habitantes o más cae
 en un municipio con su nombre, y casi todas las demás, en uno que se llama de otra manera (Pattaya es Bang Lamung). Antes se
 elegía el último contorno usado, para ir más deprisa: Alicante, Murcia o Málaga salían en su comarca y Berlín era un barrio. En
 España cambió de municipio el 19 % de los sitios.

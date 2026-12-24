@@ -2,7 +2,7 @@
  * Casos obligatorios del encargo (Fase 12) que se pueden comprobar sin un teléfono: con los ficheros publicados y el
  * mismo código que lleva la app. Escribe la tabla de resultados; lo que falla sale como fallo.
  *
- *   DATOS=/tmp/real PACKS=/tmp/packs.json RELEASE=/tmp/ficheros.json CAMBIOS=/tmp/cambios-es.ndjson.gz \
+ *   DATOS=/tmp/real PACKS=/tmp/packs.json RELEASE=/tmp/ficheros.json CAMBIOS=/tmp/cambios-es.ndjson INFORME=/tmp/informe-es.json \
  *     node --experimental-strip-types --no-warnings tools/informes/casos.ts > docs/casos-obligatorios.md
  *
  * DATOS: mapas.json, zonas-*.json y z/<zona>-<fecha>-routing.gz · PACKS: { CC: fichero .atl } · RELEASE: nombre → bytes
@@ -85,9 +85,15 @@ for (const name of ['León', 'Astorga', 'Ponferrada', 'Villaturiel', 'Madrid', '
 if (process.env.CAMBIOS && fs.existsSync(process.env.CAMBIOS)) {
   const raw = fs.readFileSync(process.env.CAMBIOS), txt = (process.env.CAMBIOS.endsWith('.gz') ? zlib.gunzipSync(raw) : raw).toString('utf8'), by = new Map<string, any[]>();
   for (const l of txt.split('\n')) if (l) { const j = JSON.parse(l); (by.get(j.k) ?? by.set(j.k, []).get(j.k)!).push(j); }
-  h('Negocios nuevos, trasladados, cerrados y horarios', ['Cambio detectado entre generaciones reales', 'Cuántos', 'Un ejemplo']);
-  const T: Record<string, string> = { nuevo: 'Nuevo', sucursal: 'Sucursal nueva de una marca', cerrado: 'Cierre', 'cerrado-temporal': 'Cierre temporal', reabierto: 'Reapertura', renombrado: 'Cambio de nombre', trasladado: 'Traslado', punto: 'Punto corregido en el mapa', direccion: 'Dirección', horario: 'Horario', telefono: 'Teléfono', servicios: 'Servicios', desaparecido: 'Ya no está en las fuentes (se conserva)', retirado: 'Retirado' };
-  for (const [k, t] of Object.entries(T)) { const l = by.get(k); if (!l) continue; const e = l.find((x) => x.a && x.b && String(x.n).length < 40) ?? l[0]; rows.push(`| ${t} | ${n(l.length)} | ${[e.n, e.m].filter(Boolean).join(', ')}${e.a || e.b ? `: ${[e.a, e.b].filter(Boolean).map((x: string) => String(x).slice(0, 60).replace(/\|/g, '/')).join(' → ')}` : ''} |`); }
+  h('Negocios nuevos, trasladados, cerrados y horarios', ['Cambio detectado entre dos generaciones reales de España', 'Cuántos', 'Un ejemplo']);
+  const T: Record<string, string> = { sucursal: 'Sucursal nueva de una marca', cerrado: 'Cierre', 'cerrado-temporal': 'Cierre temporal', reabierto: 'Reapertura', renombrado: 'Cambio de nombre', trasladado: 'Traslado', punto: 'Punto corregido en el mapa', direccion: 'Cambio de dirección', horario: 'Cambio de horario', telefono: 'Cambio de teléfono', servicios: 'Cambio de servicios', desaparecido: 'Ya no está en las fuentes: se conserva', retirado: 'Sale: ya estaba cerrado, lo sustituye otro en el mismo punto o falta por tercera vez' };
+  const inf = process.env.INFORME ? json(process.env.INFORME) : null, nice = (x: any) => typeof x === 'string' && x.length < 70 && !/https?:|[{|]/.test(x);
+  if (inf?.cambios?.porTipo?.nuevo) rows.push(`| Sitio nuevo | ${n(inf.cambios.porTipo.nuevo)} | ${(inf.cambios.muestra?.nuevo ?? []).filter((x: any) => nice(x.name) && x.town).slice(0, 1).map((x: any) => `${x.name}, ${x.town}`).join('')} |`);
+  for (const [k, t] of Object.entries(T)) {
+    const l = by.get(k); if (!l) continue;
+    const pair = l.some((x) => x.antes && x.ahora), e = l.find((x) => nice(x.name) && x.name && x.town && x.name.length < 40 && (!pair || (nice(x.antes) && nice(x.ahora) && x.antes.toLowerCase() !== x.ahora.toLowerCase()))) ?? l[0], v = ['cerrado', 'reabierto', 'cerrado-temporal', 'sucursal'].includes(k) ? [] : [e.antes, e.ahora].filter(Boolean);
+    rows.push(`| ${t} | ${n(l.length)} | ${[e.name, e.town].filter(Boolean).join(', ')}${v.length ? `: ${v.join(' → ')}` : ''} |`);
+  }
 }
 
 // --- Estados: información antigua y lo que no se sabe --------------------------------------------------------------------
