@@ -9,8 +9,8 @@ Toca **¿Adónde vamos?** y escribe como hablas, o dilo con el micrófono:
 - Un tipo de sitio: «farmacias en Astorga», «restaurante italiano abierto», «gasolinera barata».
 - Un sitio de otro país: «Brandenburger Tor», «Tower Bridge».
 
-Si escribes una población, Atajo busca allí. Lo que está en otra ciudad o solo se parece sale aparte, en **Coinciden solo en
-parte**, y dice a qué distancia está.
+Si escribes una población, Atajo busca allí. Lo que está en otra ciudad o solo se parece sale aparte, en **Otros resultados
+parecidos**, y dice a qué distancia está.
 
 **Dónde buscar.** En una lista puedes elegir **Cerca de mí**, **Todo el municipio**, **Provincia**, **Zona visible**, **En mi
 ruta**, **Alrededor del destino**, **Otro municipio** u **Otro país**. Con el mapa movido, **Buscar aquí** repite la búsqueda en
@@ -27,10 +27,11 @@ Dirección, teléfono, web, horario de hoy y de la semana, y si está abierto. D
 | Información contrastada | Lo confirman varias fuentes o un registro oficial |
 | Información sin contrastar | Lo dice una sola fuente |
 | Información antigua | Hace años que nadie la revisa |
-| Puede haber cerrado | Las fuentes no se ponen de acuerdo |
-| Cerrado definitivamente | Consta su cierre |
+| Información contradictoria | Las fuentes no se ponen de acuerdo: puede haber cerrado |
+| Consta como cerrado | Cerró, según alguna fuente fiable |
 
-Si no se sabe el horario, lo dice: nunca pone «abierto» por suponer. Al abrir la ficha, Atajo comprueba por detrás si algo ha
+Si no se sabe el horario, lo dice: nunca pone «abierto» por suponer. En una fiesta nacional enseña el horario de un día normal y
+avisa de que puede que no abra. Al abrir la ficha, Atajo comprueba por detrás si algo ha
 cambiado y, si es así, te enseña qué.
 
 **Sugerir un cambio**: ha cerrado, se ha trasladado, el horario o la dirección están mal, no está en ese punto, la entrada está en
@@ -47,6 +48,8 @@ En marcha:
 - Arriba, la próxima maniobra; abajo, la hora de llegada.
 - **Sin GPS** (túneles, garajes): la posición se calcula y se enseña con su margen. No te fíes de las distancias exactas hasta salir.
 - **Sin internet**: la ruta, la voz y el mapa guardado siguen. Con el mapa de la zona descargado, también busca y recalcula.
+- **Radares**: los fijos que publican la DGT, el SCT y OpenStreetMap. En Alemania, Suiza y Francia no salen, porque allí no está
+  permitido avisar de ellos.
 - **Por voz**: con el micrófono del menú del viaje o con el botón de voz del manos libres. «Busca una gasolinera», «para a comer»,
   «cuánto falta», «llévame a casa», «repite», «silencio». Para terminar la ruta pregunta antes.
 
@@ -70,7 +73,8 @@ el ritmo, cómo os movéis y qué os interesa. Atajo propone cada día con:
 - Tiempos de verdad entre visitas, calculados por la calle.
 - Los horarios de apertura del día de la visita. Avisa de los festivos.
 - Comida y cena a su hora, descansos, aparcamiento y alojamiento.
-- El **gasto que se va acumulando**. Si el precio de una entrada no se conoce, lo dice y no lo da por gratis.
+- El **gasto que se va acumulando**. Si el precio de una entrada no se conoce, lo dice y no lo da por gratis; puedes escribirlo tú
+  y se suma.
 
 Puedes cambiar un sitio por otro, quitarlo, moverlo de día, compartir el viaje como texto, llevarlo a otra app (GPX) o guardarlo
 para usarlo sin conexión.
