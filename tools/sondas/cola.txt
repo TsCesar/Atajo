@@ -1,1 +1,1 @@
-poblaciones.py
+capturas.sh
