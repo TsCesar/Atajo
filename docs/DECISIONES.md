@@ -358,11 +358,14 @@ perdía una de cada cuatro. Esas palabras de un solo país se resuelven al prepa
 
 La lista de poblaciones que la app reconoce sin red salía solo de Wikidata, pidiendo «asentamientos humanos». Los municipios de
 Francia, Italia, Portugal, Brasil o Colombia no están en esa clase, y los de los Países Bajos no tienen código de país: faltaban
-7.799 poblaciones de más de 15.000 habitantes, entre ellas Bolonia, Nantes, Coímbra, Managua y Ámsterdam. «Farmacias en Ámsterdam»
+7.821 poblaciones de más de 15.000 habitantes, entre ellas Bolonia, Nantes, Coímbra, Managua y Ámsterdam. «Farmacias en Ámsterdam»
 buscaba en el estado de Nueva York. Se añaden desde los paquetes de lugares (`tools/mundo/ciudades_osm.ts`), y en cuántas Wikipedias
-está cada una, de Wikidata. Salen 2.345 que no son poblaciones (áreas metropolitanas, distritos de Roma o Milán, cuadrículas del
-catastro de Illinois) y 130 repetidas («Ciudad de Cádiz», «Gran Londres»), y se corrige el país de 78 (Leópolis constaba en la Unión
+está cada una, de Wikidata. Salen 2.356 que no son poblaciones (áreas metropolitanas, distritos de Roma o Milán, cuadrículas del
+catastro de Illinois) y 203 repetidas («Ciudad de Cádiz», «Gran Londres»), y se corrige el país de 78 (Leópolis constaba en la Unión
 Soviética; San Juan de Puerto Rico, en Estados Unidos).
+
+El punto de cada ciudad es el que alguien puso en su centro en OpenStreetMap, y no el de Wikidata, que a veces es el centro del
+término: el de Ciudad de México caía a nueve kilómetros del Zócalo, y el de Tokio, a siete de la estación. Se corrigen 5.848.
 
 Con más ciudades hay más nombres repetidos. Dos reglas lo ordenan: «Calle Toledo» es una calle, porque delante de la ciudad no hay
 más que «calle», y «Playa de Bolonia», desde España, es la de Tarifa, porque en la Bolonia italiana no hay ninguna playa.
@@ -397,5 +400,11 @@ un entrenador personal, y «Siracusa», un club de piragüismo, los tres con la 
 - Los que ya estaban mal pegados se sueltan al rehacer los datos (286 en España, 1.806 en el Reino Unido): el negocio se queda con lo
   suyo y el artículo pasa a tener ficha propia si habla de algo que se visita y nadie más la tenía.
 
-En lo que ya venía de OpenStreetMap con su código de Wikidata no se toca nada: lo puso una persona.
+- El artículo de una población tampoco es de su biblioteca, su plaza o su oficina de turismo: la de Cham pasaba por lo más destacado de
+  Suiza. Una población solo sale en la guía si es Patrimonio Mundial; para lo demás está el mapa.
+
+En lo que ya venía de OpenStreetMap con su código de Wikidata no se toca nada más: lo puso una persona.
+
+La guía deja fuera, además, lo que Wikidata pone en un punto sin que se pueda ir a verlo: una lengua, una región, una carretera, una base
+militar o un barco hundido. Y «Fallen Astronaut», que está en la Luna y con sus coordenadas lunares caía en Argelia.
 

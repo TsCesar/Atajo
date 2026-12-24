@@ -107,7 +107,7 @@ El nombre es el de siempre, no el de registro: «Sintra», no «Municipio de Sin
 principal: «Rodas», no «Δήμος Ρόδου», que queda como otro nombre para poder buscarlo. Eran ilegibles las direcciones de 1.082.000
 sitios en 17 países. No se traduce ni se translitera nada (D63).
 
-Comprobado con los contornos reales de los 87 países publicados: el 95 % de las 9.138 poblaciones de 40.000 habitantes o más cae
+Comprobado con los contornos reales de los 87 países publicados: el 96 % de las 9.147 poblaciones de 40.000 habitantes o más cae
 en un municipio con su nombre, y casi todas las demás, en uno que se llama de otra manera (Pattaya es Bang Lamung). Antes se
 elegía el último contorno usado, para ir más deprisa: Alicante, Murcia o Málaga salían en su comarca y Berlín era un barrio. En
 España cambió de municipio el 19 % de los sitios.

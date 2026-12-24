@@ -124,6 +124,9 @@ test('un artículo de Wikidata es del sitio del que habla, no del negocio que to
   const gym = place('Metropolitan Torre de Cristal', 'gym', { src: SRC.meta | SRC.wikidata, wd: 'Q1137166', imp: 0.7, alt: 'Torre de Cristal', phone: '+34910000000', tags: { visita: 'otro', image: 'Torre de Cristal.jpg', wikipedia: 'es:Torre de Cristal', description: 'rascacielos de Madrid' } });
   const battle = place('Battle of Naseby', 'historic_site', { src: SRC.meta | SRC.wikidata, wd: 'Q1', imp: 0.7, tags: { visita: 'historia', wikipedia: 'es:Batalla de Naseby' } }), l: Work[] = [gym, battle];
   assert.deepEqual(freeArticles(l), { sueltos: 1, propios: 1 });
+  // El artículo de un pueblo no es de su biblioteca, aunque lo diga OpenStreetMap; el de un hotel con otro nombre, si lo puso alguien, se respeta
+  const lib = place('Gemeindebibliothek Cham', 'amenity:library', { src: SRC.osm | SRC.wikidata, wd: 'Q69235', imp: 0.8, alt: 'Cham', tags: { visita: 'otro', wikipedia: 'es:Cham (Zug)', description: 'ciudad y comuna suiza', heritage: 'si' } }), ritz = place('Mandarin Oriental', 'tourism:hotel', { src: SRC.osm | SRC.wikidata, wd: 'Q2', imp: 0.6, tags: { visita: 'otro', wikipedia: 'es:Hotel Ritz (Madrid)', description: 'hotel de Madrid' } });
+  assert.equal(freeArticles([lib, ritz]).sueltos, 1); assert.deepEqual([lib.imp, ritz.imp], [undefined, 0.6]);
   assert.deepEqual([gym.wd, gym.imp, gym.tags, gym.alt, gym.src, gym.phone], [undefined, undefined, undefined, undefined, SRC.meta, '+34910000000']);
   assert.deepEqual([l[2].id, l[2].name, l[2].imp, l[2].tags!.image, l[2].src], ['q1137166', 'Torre de Cristal', 0.7, 'Torre de Cristal.jpg', SRC.wikidata]); assert.equal(battle.wd, 'Q1');
 });

@@ -77,7 +77,7 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
 - **En qué país está cada sitio**: el norte de Noruega, Suecia, Finlandia y Alaska salía ruso y el norte de Australia, de Fiyi. En
   Capri, Lampedusa, Sérifos, Isla Mujeres o Cayo Hueso no salía ninguno, y Melilla caía en Marruecos: se buscaba en los lugares de
   otro país.
-- **7.799 ciudades que la app no conocía**: Bolonia, Nantes, Coímbra, Managua, todas las neerlandesas… «Farmacias en Ámsterdam»
+- **7.821 ciudades que la app no conocía**: Bolonia, Nantes, Coímbra, Managua, todas las neerlandesas… «Farmacias en Ámsterdam»
   buscaba en el Amsterdam de Nueva York.
 - **Municipios con el nombre de siempre**: «Rodas», no «Δήμος Ρόδου»; «Sintra», no «Municipio de Sintra». Un millón de direcciones de
   Grecia, Túnez, Bulgaria, Ucrania, Israel… no se podían leer. Y la ciudad y el concejo que se llaman igual ya no son dos listas.

@@ -6,7 +6,7 @@
 import { classify, heritageOf, parseCharge, sightsNear, type Sight, type SightKind } from '../api/explore.ts';
 import { countriesAround, countriesNear } from '../api/world.ts';
 import { commonsThumb } from './media.ts';
-import { legible, regionName, unreadable } from '../atlas/names.ts';
+import { aboutTown, legible, regionName, unreadable } from '../atlas/names.ts';
 import { atlas } from '../atlas/live.ts';
 import { tagsOf } from '../atlas/kinds.ts';
 import { CATEGORIES } from '../api/overpass.ts';
@@ -39,6 +39,10 @@ const NOT_VISITED = /^historic:(boundary_stone|milestone|charcoal_pile|no|yes|ci
 const ENTITY = /^(fundaci|asociaci|federaci|sindicat|hermandad|cofrad|club|colegio oficial|instituto|consejo|c[aá]mara)|\b(s\.?l\.?u?|s\.?a\.?)$/i;
 /** Lo que es famoso como institución y no como sitio al que ir: la universidad o la academia salen, pero no las primeras. */
 const BODY = /^(universidad|instituci[oó]n|academia|escuela|sociedad|organizaci[oó]n|agencia|empresa|compañ[ií]a)\b/i;
+/** Lo que Wikidata pone en un punto sin que se pueda ir a verlo: divisiones, caminos, bases, documentos, lenguas y costumbres. */
+const ABSTRACT = /^((antigua )?capital del?|patrimonio documental|manuscrito|poema|libro|texto|c[oó]dice|lengua|idioma|dialecto|alfabeto|danza|baile|m[uú]sica|canto|fiesta|festival|carnaval|tradici[oó]n|costumbre|ruta|itinerario|camino|sendero|red|l[ií]nea|canal|r[ií]o|regi[oó]n|prefectura|provincia|departamento|condado|gobernaci[oó]n|autopista|autov[ií]a|carretera|base (a[eé]rea|naval|militar|conjunta)|central (nuclear|t[eé]rmica|hidroel[eé]ctrica)|planta (nuclear|petroqu[ií]mica))\b/i;
+/** Barcos hundidos, con el punto en alta mar. Los que son museo se visitan. */
+const SHIP = /^(acorazado|crucero|destructor|portaaviones|submarino|buque|barco|nav[ií]o|fragata|corbeta|transatl[aá]ntico)\b/i;
 const TEAM = /^(club|equipo|asociaci[oó]n|federaci[oó]n)\b/i;
 /** Tipo de visita de un lugar, o null si no es para visitar. */
 export function visitKind(p: AtlasPlace): SightKind | null {
@@ -46,7 +50,7 @@ export function visitKind(p: AtlasPlace): SightKind | null {
   // Rutas y caminos enteros, peregrinaciones y provincias: no están en un punto al que ir
   const about = p.tags?.description ?? '';
   // Ni un poema del siglo XIV guardado en un museo, ni Constantinopla, que es la propia ciudad
-  if (/^peregrinaci[oó]n\b/i.test(about) || (p.id[0] === 'q' && /^((antigua )?capital del?|patrimonio documental|manuscrito|poema|libro|texto|c[oó]dice|ruta|itinerario|camino|sendero|red|l[ií]nea|canal|r[ií]o|prefectura|provincia|departamento|condado|gobernaci[oó]n)\b/i.test(about))) return null;
+  if (/^peregrinaci[oó]n\b/i.test(about) || (p.id[0] === 'q' && (ABSTRACT.test(about) || (SHIP.test(about) && !/museo/i.test(about)) || (aboutTown(about) && p.tags?.visita === 'otro' && p.tags.heritage !== 'unesco')))) return null;
   // La sede de un club de fútbol protegida como patrimonio no es más visita que el Cristo Redentor: es el club el que es conocido
   if (p.id[0] === 'q' && TEAM.test(about)) return null;
   // «Tiráspol», en Tiráspol, es el cartel de la estación; Pompeya, en Pompeya, sí es lo que se va a ver
@@ -79,7 +83,7 @@ export function sightOf(p: AtlasPlace, cc: string, ver: string): Sight | null {
   const t = tagsOf(p), kind: SightKind = own === 'otro' && t.heritage ? 'historia' : own, fee = parseCharge(t.charge) ?? (t.fee && !/^(yes|no)$/.test(t.fee) ? parseCharge(t.fee) : null), price = t.fee === 'no' || (fee === null && !t.fee && OPEN_AIR.test(p.cat) && !/^(private|no|customers|permit)$/.test(t.access ?? '') && !t.building && (!t.opening_hours || t.opening_hours === '24/7')) ? 0 : fee ?? undefined;
   const heritage = t.heritage === 'bic' ? 'Bien de Interés Cultural' : t.heritage === 'unesco' ? 'Patrimonio Mundial (UNESCO)' : t.heritage === 'si' ? 'Patrimonio protegido' : heritageOf(t);
   // Importancia: en cuántas Wikipedias está, y algo más si está protegido, tiene foto o texto
-  const importance = Math.min(1, (p.imp ?? 0) * (/stadium/.test(p.cat) || BODY.test(t.description ?? '') || /^(antiguo )?(estadio|campo de f[uú]tbol)\b/i.test(t.description ?? '') ? 0.5 : 0.85) + (heritage ? (heritage.includes('UNESCO') ? 0.2 : 0.1) : 0) + (t.image ? 0.05 : 0) + (t.wikipedia ? 0.05 : 0) + (kind === 'cultura' && p.cat === 'tourism:museum' ? 0.05 : 0) + 0.05);
+  const importance = Math.min(1, (p.imp ?? 0) * (/stadium/.test(p.cat) || BODY.test(t.description ?? '') || t.leisure === 'stadium' || /^(antiguo )?(estadio|campo de f[uú]tbol|recinto deportivo)\b/i.test(t.description ?? '') ? 0.5 : 0.85) + (heritage ? (heritage.includes('UNESCO') ? 0.2 : 0.1) : 0) + (t.image ? 0.05 : 0) + (t.wikipedia ? 0.05 : 0) + (kind === 'cultura' && p.cat === 'tourism:museum' ? 0.05 : 0) + 0.05);
   const said = legible(p.name, p.alt, t.wikipedia);
   return {
     id: /^[nwr]\d/.test(p.id) ? `osm:${p.id}` : `lp:${p.id}`, name: said.name, ...(said.local ? { local: said.local } : {}), at: p.at, kind, importance, description: t.description && t.description.length < 160 ? t.description : undefined, summary: t.description && t.description.length >= 160 ? t.description : undefined,
@@ -94,17 +98,20 @@ const CENTER = /\b(centro de interpretaci[oó]n|aula arqueol[oó]gica)\b/i;
 const norm = (s: string) => fold(s).replace(/\b(de|del|la|el|los|las|san|santa|real|iglesia|museo)\b/g, ' ').replace(/\s+/g, ' ').trim();
 /** Quita repetidos: el mismo monumento como edificio, como sitio histórico y como atracción. */
 export function dedupe(l: Sight[]): Sight[] {
-  const out: Sight[] = [], named = new Map<string, Sight>(), grid = new Map<string, Sight[]>(), key = (x: number, y: number) => `${Math.floor(x * 300)},${Math.floor(y * 300)}`;
+  const out: Sight[] = [], named = new Map<string, Sight>(), entry = new Map<string, Sight>(), grid = new Map<string, Sight[]>(), key = (x: number, y: number) => `${Math.floor(x * 300)},${Math.floor(y * 300)}`;
   for (const s of [...l].sort((a, b) => b.importance - a.importance)) {
     const x = Math.floor(s.at[0] * 300), y = Math.floor(s.at[1] * 300), n = norm(s.name);
     let twin: Sight | undefined;
     for (let i = -1; i <= 1 && !twin; i++) for (let j = -1; j <= 1 && !twin; j++) twin = grid.get(`${x + i},${y + j}`)?.find((o) => { const m = norm(o.name); if (/\bmuseo\b/i.test(o.name) !== /\bmuseo\b/i.test(s.name) && s.kind !== o.kind && s.importance >= 0.2) return false; if (CENTER.test(o.name) !== CENTER.test(s.name) && s.kind !== o.kind) return false; return dist(o.at, s.at) < 180 && (m === n || (n.length > 4 && m.length > 4 && (m.includes(n) || n.includes(m)))); });
     // Solo se completan entre sí si son lo mismo: la entrada libre del Paseo del Prado no es la del museo de al lado
     if (twin) { if (fold(twin.name) === fold(s.name) || (s.wd && s.wd === twin.wd)) for (const k of ['hours', 'website', 'phone', 'image', 'summary', 'description', 'heritage', 'article', 'price', 'fee', 'wheelchair'] as const) if (twin[k] === undefined && s[k] !== undefined && !(k === 'fee' && twin.price !== undefined)) (twin as any)[k] = s[k]; continue; }
+    // La Quebrada de Humahuaca, con el mismo artículo y el punto en dos pueblos, es una
+    if (s.wd) { const o = entry.get(s.wd); if (o && dist(o.at, s.at) < 60000) { if (!o.image && s.image) o.image = s.image; continue; } }
     // «Muralla romana» en tres puntos de la misma ciudad es una sola visita
     // Y un paraje grande está dos veces con el punto en sitios distintos: el Palmeral de Elche, como parque y como patrimonio
-    if (!twin && n.length > 4) { const o = named.get(n); if (o && dist(o.at, s.at) < (s.kind === 'naturaleza' && o.kind === 'naturaleza' ? 3500 : s.importance < 0.3 ? 1500 : 0)) continue; }
+    if (!twin && n.length > 4) { const o = named.get(n); if (o && dist(o.at, s.at) < (s.importance >= 0.5 && fold(o.name) === fold(s.name) && (s.kind === 'naturaleza' || /UNESCO/.test(`${o.heritage}${s.heritage}`)) ? 40000 : s.kind === 'naturaleza' && o.kind === 'naturaleza' ? 3500 : s.importance < 0.3 ? 1500 : 0)) continue; }
     const c = { ...s };
+    if (s.wd && !entry.has(s.wd)) entry.set(s.wd, c);
     if (!named.has(n)) named.set(n, c);
     out.push(c);
     (grid.get(key(s.at[0], s.at[1])) ?? grid.set(key(s.at[0], s.at[1]), []).get(key(s.at[0], s.at[1]))!).push(c);

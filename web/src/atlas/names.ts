@@ -47,3 +47,8 @@ export function regionName(name?: string, cc?: string | null): string {
   if (/^(distrito|subdistrito|condado|departamento|estado|cant[oó]n|gobernaci[oó]n|[oó]blast)\b/i.test(name)) return `el ${name[0].toLowerCase()}${name.slice(1)}`;
   return `la ${regionWord(cc)} de ${name}`;
 }
+
+const TOWN = /^(((gran|peque[ñn]a) )?(ciudad|poblaci[oó]n|municipio|comuna|localidad|pueblo|villa(?=,| capital| espa[ñn]ola| y (?:municipio|capital))|aldea|asentamiento|barrio|parroquia civil|freguesia|city|town|village|municipality|commune|human settlement|hamlet|suburb))\b/i;
+const ANCIENT = /roman|etrusc|grec|griega|antig|medieval|celt|[ií]ber|fenici|p[uú]nic|\bmaya|\binca|azteca|abandonad|ruina|arqueol|hist[oó]ric|palladian/i;
+/** ¿Habla de una población de hoy? «Ciudad de Malta» o «comuna suiza», sí; «ciudad romana en Hispania» es un yacimiento. */
+export const aboutTown = (description?: string) => !!description && TOWN.test(description) && !ANCIENT.test(description);

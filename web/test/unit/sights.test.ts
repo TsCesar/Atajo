@@ -22,6 +22,10 @@ test('qué se visita: lo notable sí, lo corriente no', () => {
   assert.equal(visitKind(pl('historic:heritage', { id: 'q120730', name: 'Prefectura de Kioto', imp: 0.97, tags: { visita: 'otro', heritage: 'unesco', description: 'prefectura de Japón' } })), null, 'una provincia entera no se visita');
   assert.equal(visitKind(pl('historic:building', { name: 'ruta europea E25', imp: 0.7, tags: { visita: 'otro' } })), null, 'una carretera no es un monumento');
   assert.equal(visitKind(pl('amenity:pharmacy')), null);
+  // Ni una lengua, ni una región, ni un barco hundido; un barco museo, sí. Y una población, solo si es Patrimonio Mundial
+  const wiki = (description: string, o = {}) => visitKind(pl('historic:heritage', { id: 'q1', name: 'X', imp: 0.8, tags: { visita: 'otro', description, ...o } }));
+  assert.deepEqual([wiki('lengua eslava de los Balcanes', { heritage: 'si' }), wiki('región de Chile'), wiki('crucero ligero de la Marina Real Australiana'), wiki('municipio de Alemania'), wiki('base aérea de Turquía')], [null, null, null, null, null]);
+  assert.deepEqual([wiki('portaaviones de Estados Unidos, hoy museo'), wiki('ciudad de Italia', { heritage: 'unesco' }), wiki('antigua ciudad griega')].map(Boolean), [true, true, true]);
   // La propia ciudad no es un sitio de la ciudad; una ciudad antigua, sí
   assert.equal(visitKind(pl('historic:archaeological_site', { id: 'q16869', name: 'Constantinopla', town: 'Estambul', imp: 1, tags: { visita: 'historia', description: 'capital del Imperio Romano de Oriente' } })), null);
   assert.equal(visitKind(pl('historic:memorial', { name: 'Tiráspol', town: 'Tiráspol', imp: 0.5, tags: { visita: 'otro' } })), null);
@@ -104,6 +108,9 @@ test('un paraje grande que está dos veces con el punto en sitios distintos sale
   const mk = (id: string, at: [number, number], o = {}) => ({ id, name: 'Palmeral de Elche', at, kind: 'naturaleza' as const, importance: 0.9, sources: ['datos' as const], ...o });
   assert.equal(dedupe([mk('a', [-0.7, 38.27], { heritage: 'Patrimonio Mundial (UNESCO)' }), mk('b', [-0.69, 38.275], { importance: 0.7 })]).length, 1);
   assert.equal(dedupe([mk('a', [-0.7, 38.27], { name: 'Plaza Mayor', kind: 'historia' }), mk('b', [-0.69, 38.275], { name: 'Plaza Mayor', kind: 'historia' })]).length, 2, 'dos plazas conocidas con el mismo nombre son dos');
+  // La Quebrada de Humahuaca tiene el punto en dos pueblos, con el mismo artículo; los arrozales de Filipinas, dos fichas de la UNESCO
+  assert.equal(dedupe([mk('a', [-65.42, -23.29], { wd: 'Q28061' }), mk('b', [-65.33, -23.1], { wd: 'Q28061', name: 'Quebrada', kind: 'historia' })]).length, 1);
+  assert.equal(dedupe([mk('a', [121.13, 16.93], { heritage: 'Patrimonio Mundial (UNESCO)', kind: 'historia' }), mk('b', [121.05, 16.9], { kind: 'historia', importance: 0.8 })]).length, 1);
 });
 
 test('un centro de interpretación es otra visita que el palacio en el que está', () => {

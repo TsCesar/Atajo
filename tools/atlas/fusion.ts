@@ -4,7 +4,7 @@
  */
 import { SRC, type AtlasPlace } from '../../web/src/atlas/format.ts';
 import { layersOf, tagsOf } from '../../web/src/atlas/kinds.ts';
-import { unreadable } from '../../web/src/atlas/names.ts';
+import { aboutTown, unreadable } from '../../web/src/atlas/names.ts';
 import { appCategoryOfPlace } from '../../web/src/search/categories.ts';
 import { fold, match, sound, tokens, STOP, type Tokens } from '../../web/src/search/text.ts';
 import type { LngLat } from '../../web/src/util/geo.ts';
@@ -481,6 +481,8 @@ const NAMELESS = new Set('historic historical old town centre center city distri
 const BUSINESS = /^(?:shop|office|craft|healthcare):|^tourism:(?:hotel|hostel|guest_house|apartment|motel|chalet|camp_site|caravan_site|information)|^amenity:(?:restaurant|bar|cafe|pub|fast_food|bank|atm|pharmacy|parking|fuel|school|kindergarten|clinic|dentist|doctors|veterinary|car_)|(?:^|_)(?:stores?|shops?|restaurant|bar|pub|cafe|coffee|hotel|hostel|motel|inn|lodging|gym|fitness|club|league|school|preschool|agency|agent|services?|contractor|company|apartments?|condominium|rental|nursery|dealer|salon|beer_garden|playground|office|clinic|dentist|parking|supplier|manufacturer|operator|venue)(?:$|_)/;
 /** Y las palabras que lo delatan en el nombre: «63 Wall Street Apartments», «Welldone Sierpes Boutique». */
 const TRADE = /^(?:apartments?|apartamentos?|suites?|hotel|hostal|hostel|pension|residences?|boutique|shop|store|tienda|restaurante?|bar|cafe|cafeteria|pub|gym|fitness|club|tours?|parking|rent|rentals?|realty|inmobiliaria|clinic|clinica|dental|school|nursery|playground|gift|tickets?|souvenirs?|lounge|spa|salon|studios?|coworking|offices?|taxi)$/;
+/** Lo que puede ser el propio pueblo, o lo que tiene de famoso. Lo demás que lleva su nombre detrás es suyo: su biblioteca, su plaza, su oficina de turismo. */
+const ITSELF = /^(?:natural|waterway|aeroway|geological|boundary|place(?!:square)):|^historic:(?:archaeological_site|ruins|castle|fort|city|town|village|district|quarter|heritage|yes)$|^leisure:nature_reserve$|^tourism:attraction$/;
 const numbers = (k: string[]) => k.filter((w) => /\d/.test(w)).sort().join();
 /**
  * ¿Un artículo con estos nombres habla de este sitio? Un negocio, solo si se llama igual, quitando «museo», «iglesia» o la ciudad. Lo
@@ -505,17 +507,18 @@ const namesOf = (r: { n: string; alt?: string[]; a?: string }) => [r.n, ...(r.al
  */
 export function freeArticles(places: W[]): { sueltos: number; propios: number } {
   const own: W[] = [], have = new Set(places.map((p) => p.id)), uses = new Map<string, number>();
-  for (const p of places) if (p.wd) uses.set(p.wd, (uses.get(p.wd) ?? 0) + 1);
+  for (const p of places) if (p.wd && (!p.cat.startsWith('place:') || p.cat === 'place:square')) uses.set(p.wd, (uses.get(p.wd) ?? 0) + 1);
   let n = 0;
   for (const p of places) {
     const t = p.tags;
-    if (!p.wd || p.src & SRC.osm || p.id[0] === 'q' || !t?.visita) continue;
+    if (!p.wd || p.id[0] === 'q' || !t?.visita || (p.cat.startsWith('place:') && p.cat !== 'place:square')) continue;
     const title = (t.wikipedia ?? '').replace(/^\w+:/, '').replace(/\s*\(.*\)$/, ''), alt = (p.alt ?? '').split('|').filter(Boolean), names = [title, ...alt].filter(Boolean);
     // «Battle of Naseby» y «Batalla de Naseby» son lo mismo: solo se duda de un negocio, o de quien lleva un número o un oficio de más
-    const k = tk(p).key, told = names.map((n) => tokens(n).key), odd = BUSINESS.test(p.cat) || k.some((w) => TRADE.test(w) && !told.some((t) => t.includes(w))) || told.every((t) => numbers(t) !== numbers(k));
-    if (!names.length || !odd || ownArticle(p, names)) continue;
+    const k = tk(p).key, told = names.map((n) => tokens(n).key), city = aboutTown(t.description) && !ITSELF.test(p.cat) && !names.some((n) => fold(n) === fold(p.name)) && told.some((w) => w.length > 0 && w.length < k.length && w.every((x) => k.includes(x))), odd = BUSINESS.test(p.cat) || k.some((w) => TRADE.test(w) && !told.some((t) => t.includes(w))) || told.every((t) => numbers(t) !== numbers(k));
+    // La biblioteca municipal de Cham no es Cham. En lo demás, si el código lo puso alguien en OpenStreetMap, se respeta
+    if (!names.length || !(city || (odd && (!(p.src & SRC.osm) || /^(tourism:information|shop:(?!mall|department_store))/.test(p.cat)) && !ownArticle(p, names)))) continue;
     const name = title || alt[alt.length - 1], id = p.wd.toLowerCase(), links = Math.round(10 ** ((p.imp ?? 0) * 2.1) - 1);
-    if (uses.get(p.wd) === 1 && !have.has(id) && !(t.visita === 'otro' && (PLAIN.test(`${name} ${t.description ?? ''}`) || !(t.heritage || t.image)))) {
+    if (uses.get(p.wd) === 1 && !have.has(id) && !(aboutTown(t.description) && t.heritage !== 'unesco') && !(t.visita === 'otro' && (PLAIN.test(`${name} ${t.description ?? ''}`) || !(t.heritage || t.image)))) {
       const tags: Record<string, string> = {};
       for (const x of ['image', 'wikipedia', 'description', 'heritage', 'visita']) if (t[x]) tags[x] = t[x];
       have.add(id); own.push({ id, name: name[0].toUpperCase() + name.slice(1), at: p.at, cat: 'historic:heritage', q: 60 + Math.min(30, links), state: 'confirmado', date: 0, src: SRC.wikidata, imp: p.imp, wd: p.wd, tags, groups: new Set(['wikidata']), ...(p.town ? { town: p.town } : {}), ...(alt.length ? { alt: alt.filter((a) => a !== name).join('|') || undefined } : {}) });
@@ -570,8 +573,10 @@ export function addWikidata(places: W[], rows: WdRow[]): { completados: number; 
       }
       put(best, r); done++; continue;
     }
+    // Un artículo sobre una población no es de la biblioteca ni de la bodega que se llaman como ella
+    const names = namesOf(r), city = aboutTown(r.d);
     let hit: W | null = null, bd = 1e9;
-    for (const [p, d] of g.near([r.x, r.y], 250)) if (d < bd && !p.wd && ownArticle(p, namesOf(r))) { hit = p; bd = d; }
+    for (const [p, d] of g.near([r.x, r.y], 250)) if (d < bd && !p.wd && (city ? names.some((n) => fold(n) === fold(p.name)) : ownArticle(p, names))) { hit = p; bd = d; }
     if (hit) { put(hit, r); done++; continue; }
     // Edificios y estructuras sin más clase: ni carreteras, ni estadios, ni presas, ni oficinas
     if (r.k === 'otro' && (PLAIN.test(`${r.n} ${r.d ?? ''}`) || !(r.h || r.img))) continue;

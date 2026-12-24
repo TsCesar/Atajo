@@ -52,7 +52,7 @@ G.page(f'''
   <h2>Live Places: sitios que no se quedan viejos</h2>
   <p class="lead">Un paquete por país que se rehace, se compara con el anterior y se publica solo si pasa las comprobaciones. El teléfono lee el trozo que necesita.</p>
   {diagram(560, 172, 'De las fuentes al teléfono', d)}
-  <div class="cols even"><div><h3>Qué detecta</h3><ul><li>Aperturas, sucursales, traslados y cambios de nombre, dirección, horario, teléfono o servicios.</li><li>Cierres, también los que solo dice el nombre: «Burton - CLOSED».</li><li>El mismo negocio dos veces. En España sobraban 44.397.</li></ul>
+  <div class="cols even"><div><h3>Qué detecta</h3><ul><li>Aperturas, sucursales, traslados y cambios de nombre, dirección, horario, teléfono o servicios.</li><li>Cierres, también los que solo dice el nombre: «Burton - CLOSED».</li><li>El mismo negocio dos veces. En España sobraban 38.900 fichas.</li></ul>
   <h3>Qué no hace</h3><ul><li>No borra un sitio porque falte una vez en una fuente.</li><li>No da por abierto lo que no sabe, ni un festivo.</li><li>No afirma tener todos los sitios.</li></ul></div>
   <div><h3>Cuánto encuentra, contra registros oficiales</h3>{table(['Registro', 'Encontrados'], [[n, f'{es(v)} %'] for n, v in C['filas']], 'tight', (1,))}<p class="fine">{e(C['nota'])}</p></div></div>
   <div class="note"><b>Sin edición a mano.</b> Quien usa la app puede avisar de un cierre, un traslado o un horario. En su teléfono se aplica al momento; para los demás, cuando alguien lo revise.</div>''')
@@ -75,7 +75,7 @@ G.page(f'''
 G.page(f'''
   <h2>Mapas de medio mundo, sin conexión</h2>
   <p class="lead">{M['paises']} países y territorios en {es(M['zonas'], 0)} zonas, {es(M['gb'], 0)} GB: mapa, rutas y búsqueda. Una comunidad autónoma o un país entero es una sola descarga.</p>
-  <figure class="diagram" style="margin:0">{open(mapa, encoding='utf-8').read()}<p class="fine"><svg width="9" height="9"><rect width="9" height="9" rx="2" fill="{ROAD}"/></svg> Mapa y lugares &nbsp; <svg width="9" height="9"><rect width="9" height="9" rx="2" fill="#e59cc4"/></svg> Solo mapa &nbsp; <svg width="9" height="9"><rect width="9" height="9" rx="2" fill="#d5dbd9"/></svg> Todavía no: la app lo dice y no pone botón</p></figure>
+  <figure class="diagram" style="margin:0">{open(mapa, encoding='utf-8').read()}<p class="fine"><svg width="9" height="9"><rect width="9" height="9" rx="2" fill="{ROAD}"/></svg> Mapa y lugares &nbsp; <svg width="9" height="9"><rect width="9" height="9" rx="2" fill="#d5dbd9"/></svg> Todavía no: la app lo dice y no pone botón</p></figure>
   <div class="cols"><div>{table(['Continente', 'Países', 'Zonas', 'GB', 'Con lugares', 'Sitios (M)'], [[k, n, es(z, 0), es(g), l, es(s)] for k, n, z, g, l, s in D['continentes']], 'tight', (1, 2, 3, 4, 5))}
   <h3>De un país a otro, sin internet</h3><p>{M['redes']} redes de carreteras principales unen las zonas descargadas. Madrid–París o León–Oporto–Lisboa se calculan en el teléfono, con paradas en regiones distintas. No cruza el mar entre zonas.</p>
   <h3>Descargas</h3><p>Se pausan, siguen con la pantalla apagada, comprueban cada fichero y, al actualizar, solo bajan lo que ha cambiado.</p></div>{G.phone('17-mapas', 'Catálogo de mapas')}</div>''')

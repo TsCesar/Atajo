@@ -11,4 +11,5 @@
 # 24/12 (10): la fama de Wikidata, en el sitio del que habla y no en el negocio que toma su nombre («Wall Street» era un edificio de
 #             apartamentos, y «Siracusa», un club de piragüismo); fotos de Commons escritas como dirección; los parques empresariales
 #             no son parques; Malta por pueblos; Belgrado y Edirne con su nombre; el centro de las ciudades, donde está (TODOS).
+# 24/12 (11): el artículo de un pueblo no es de su biblioteca ni de su oficina de turismo; Matosiños y Matosinhos son uno (TODOS).
 TODOS
