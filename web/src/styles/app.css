@@ -570,7 +570,7 @@ small.src { color: var(--ink-2); font-size: 0.92em; }
 /* --- piezas comunes --- */
 .btn.small { min-height: 36px; padding: 0 12px; font-size: calc(14px * var(--ts, 1)); border-radius: 10px; }
 .btn:disabled { opacity: 0.5; }
-.btn.sticky { position: sticky; bottom: calc(10px + var(--sab)); z-index: 3; width: calc(100% - 32px); margin: 12px 16px; min-height: 52px; box-shadow: var(--shade); }
+.btn.sticky { position: sticky; bottom: calc(10px + var(--sab)); z-index: 3; width: calc(100% - 32px); margin: 12px 16px; min-height: 52px; box-shadow: 0 0 0 10px var(--panel), 0 30px 0 10px var(--panel), var(--shade); }
 .btn.on { color: var(--road-ink); background: var(--road-soft); }
 .link { color: var(--road-ink); font-weight: 700; padding: 10px 0; min-height: 44px; }
 .fail { margin: 10px 16px; padding: 14px 16px; border-radius: 16px; background: var(--panel-2); }
@@ -698,4 +698,12 @@ small.src { color: var(--ink-2); font-size: 0.92em; }
   .gallery button { width: 46%; }
   .xcard { width: 196px; }
 }
+/* Tablet en horizontal: las páginas de tarjetas usan el ancho */
+@media (min-width: 1100px) {
+  .page.wide .page-body { max-width: 1160px; }
+  .page.wide .srows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+}
+/* Móvil en horizontal: queda poco alto, y un botón fijo taparía lo que se está rellenando */
+@media (max-height: 480px) { .btn.sticky { position: static; } }
+
 @media (prefers-reduced-motion: reduce) { .carousel, .gallery, .viewer-s { scroll-behavior: auto; } }

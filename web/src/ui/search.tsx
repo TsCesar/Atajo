@@ -17,6 +17,7 @@ import { addRecent, saved } from '../state/settings.ts';
 import { addStop } from '../state/nav.ts';
 import type { Place } from '../types.ts';
 import { dist, type LngLat } from '../util/geo.ts';
+import { nearestOf } from '../state/nearby.ts';
 import { quickCats, SightsHero } from './explore.tsx';
 import { Btn, Icon, PlaceIcon, Row } from './kit.tsx';
 
@@ -110,10 +111,20 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
 
   const s = saved.value, m = me(), r = prog.value;
   const typed = q.value.trim();
+  const action = r ? categoryAction(r.intent) : null;
+  // «gasolinera», «farmacias»: lo que se quiere es la de aquí al lado, no las que llevan esa palabra en el nombre
+  const kind = action?.scope?.kind === 'near' && !action.pre.brand && m ? action.cat.id : '';
+  const nearest = useSignal<{ id: string; l: Place[] } | null>(null);
+  useEffect(() => {
+    if (!kind || !m) return void (nearest.value = null);
+    const c = new AbortController();
+    void nearestOf(kind, m, 6, c.signal).then((l) => { if (!c.signal.aborted) nearest.value = { id: kind, l }; }).catch(() => {});
+    return () => c.abort();
+  }, [kind]);
+  const close = kind && nearest.value?.id === kind ? nearest.value.l : [];
   const local = typed.length >= 2 ? [...s.favs, ...s.recents, ...myPlaces(typed)].filter((p, i, a) => plain(p.name).includes(plain(typed)) && a.findIndex((x) => x.id === p.id) === i).slice(0, 2) : [];
-  const hits = r ? r.hits.filter((p) => !local.some((l) => l.id === p.id || (l.name === p.name && dist(l.at, p.at) < 150))) : [];
+  const hits = r ? [...close, ...r.hits.filter((p) => !close.length || (p.quality === 'exact' && !!m && dist(m, p.at) < 25000 && !close.some((x) => x.id === p.id || (x.name === p.name && dist(x.at, p.at) < 200))))].filter((p) => !local.some((l) => l.id === p.id || (l.name === p.name && dist(l.at, p.at) < 150))) : [];
   const good = hits.filter((p) => p.quality !== 'partial'), part = hits.filter((p) => p.quality === 'partial');
-  const action = why === 'go' && r ? categoryAction(r.intent) : null;
   const visit = why === 'go' && r?.intent.visit;
   const shown = [...local, ...good];
   const away = part[0]?.away;
@@ -135,7 +146,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
           onInput={(e) => run((q.value = e.currentTarget.value))}
           onKeyDown={(e) => {
             if (e.key !== 'Enter') return;
-            if (action) return goCategory(action);
+            if (why === 'go' && action) return goCategory(action);
             if (shown[0] && !busy.value && (shown[0].quality === 'exact' || local.length)) pick(shown[0]);
             else run(q.value, 0, true);
           }}
@@ -167,7 +178,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
         {!q.value && [...s.favs, ...s.recents.filter((r) => !s.favs.some((f) => f.id === r.id))].slice(0, 20).map((p) => (
           <Row key={p.id} lead={<i class="dot"><Icon n={s.favs.includes(p) ? 'star' : 'clock-counter-clockwise'} s={18} /></i>} title={p.name} sub={p.address || p.kind} end={m && fmtDist(dist(m, p.at))} onClick={() => pick(p)} />
         ))}
-        {q.value && action && <Row lead={<i class="dot pink"><PlaceIcon n={action.cat.icon} /></i>} title={action.label} sub="Todos, ordenados por cercanía; puedes cambiar a todo el municipio o a tu ruta" end={<Icon n="caret-right" s={18} />} onClick={() => goCategory(action)} />}
+        {q.value && why === 'go' && action && <Row lead={<i class="dot pink"><PlaceIcon n={action.cat.icon} /></i>} title={action.label} sub="Todos, ordenados por cercanía; puedes cambiar a todo el municipio o a tu ruta" end={<Icon n="caret-right" s={18} />} onClick={() => goCategory(action)} />}
         {q.value && visit && enabled('explore') && <Row lead={<i class="dot pink"><Icon n="binoculars" s={18} /></i>} title={r?.intent.family ? 'Qué ver cerca, en familia' : 'Qué ver cerca'} sub="Monumentos, museos, naturaleza y planes cerca de ti" end={<Icon n="caret-right" s={18} />} onClick={() => { stack.value = stack.value.slice(0, -1); openSights({ family: r?.intent.family }); }} />}
         {q.value && shown.map((p) => <HitRow key={p.id} p={p} at={m} onClick={() => pick(p)} />)}
         {q.value && part.length > 0 && <p class="s-sep">{away && !good.length ? `No aparece en ${away.town}. En otros sitios:` : 'Otros resultados parecidos'}</p>}

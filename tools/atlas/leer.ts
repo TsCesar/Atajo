@@ -90,6 +90,15 @@ export function fromOsmFeature(f: any, ghosts?: Ghost[]): AtlasPlace | null {
 }
 
 const OV_SRC: Record<string, number> = { meta: SRC.meta, msft: SRC.microsoft, microsoft: SRC.microsoft, foursquare: SRC.foursquare, alltheplaces: SRC.alltheplaces, brightquery: SRC.brightquery };
+/** Categorías que se ven equivocadas por el propio nombre: un cargador o una distribuidora de butano no son una gasolinera. */
+export function sane(cat: string, name: string): string {
+  if (/gas_station|fuel_station/.test(cat)) {
+    if (/recarg|cargador|charging|electrolinera|\bev\b|ladestation|borne de/i.test(name)) return 'ev_charging_station';
+    if (/\b(butano|propano|gas natural|servicios? de gas|gas ciudad|instalaci[oó]n(es)? de gas|calderas?)\b/i.test(name)) return 'gas_company';
+  }
+  return cat;
+}
+
 /** Huella corta y estable del identificador de Overture (GERS): 48 bits en base64. */
 export const gers = (id: string) => 'g' + Buffer.from(id.replace(/-/g, '').slice(-12), 'hex').toString('base64url');
 
@@ -98,7 +107,7 @@ export function fromOverture(r: any): (AtlasPlace & { conf: number; closed?: 'ce
   const src = (r.f ?? []).reduce((s: number, d: string) => s | (OV_SRC[String(d).toLowerCase().split(/[_ ]/)[0]] ?? SRC.otras), 0);
   const st = String(r.s ?? '').toLowerCase();
   return {
-    id: gers(r.id), name: clip(r.n, 120)!, at: [r.x, r.y], cat: r.c || '', q: 0, state: 'unico', date: r.d ? Number(String(r.d).replace('-', '')) || 0 : 0, src, conf: r.q ?? 0.5,
+    id: gers(r.id), name: clip(r.n, 120)!, at: [r.x, r.y], cat: sane(r.c || '', r.n), q: 0, state: 'unico', date: r.d ? Number(String(r.d).replace('-', '')) || 0 : 0, src, conf: r.q ?? 0.5,
     addr: clip(r.a, 100), town: clip(r.l, 60), pc: clip(r.pc, 12), phone: clip(r.p, 24), web: clip(r.w?.replace(/^https?:\/\//i, '').replace(/\/$/, ''), 120), brand: clip(r.b, 60),
     // Un registro mercantil sabe si la empresa se disolvió, no si el local está abierto: es un indicio, no una prueba
     weak: /^brightquery$/i.test(r.sd ?? '') || undefined,

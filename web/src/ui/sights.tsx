@@ -80,7 +80,7 @@ export const SightRow = ({ s }: { s: Sight }) => {
 export function SightList({ list }: { list: Sight[] }) {
   const n = useSignal(30);
   useEffect(() => { n.value = 30; }, [list[0]?.id, list.length]);
-  return <>{list.slice(0, n.value).map((s) => <SightRow key={s.id} s={s} />)}{list.length > n.value && <Btn n="caret-down" label={`Mostrar más (${list.length - n.value})`} class="more" onClick={() => (n.value += 40)} />}</>;
+  return <><div class="srows">{list.slice(0, n.value).map((s) => <SightRow key={s.id} s={s} />)}</div>{list.length > n.value && <Btn n="caret-down" label={`Mostrar más (${list.length - n.value})`} class="more" onClick={() => (n.value += 40)} />}</>;
 }
 const DAY = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
 const EventRow = ({ e }: { e: Happening }) => {
@@ -115,7 +115,7 @@ export function SightsPage({ scope }: { scope?: SightScope }) {
   const save = () => { const id = `g${t.at.map((x) => x.toFixed(2)).join('_')}${t.scope.k}`; void saveGuide(id, name || 'Alrededores', t.at, all, t.ver).then((g) => say(`Guía guardada: ${g.n} sitios y ${g.photos} fotos`)).catch((e) => e?.name !== 'AbortError' && say('No se ha podido guardar la guía')); };
   const job = guideJob.value;
   return (
-    <Page title={name ? `Qué ver en ${name}` : 'Qué ver cerca'}>
+    <Page wide title={name ? `Qué ver en ${name}` : 'Qué ver cerca'}>
       <div class="scopes" role="radiogroup" aria-label="Dónde">
         {scopes.map((s) => <button type="button" key={s.k} role="radio" aria-checked={s.k === 'other' ? other.value : t.scope.k === s.k && !other.value} class={(s.k === 'other' ? other.value : t.scope.k === s.k && !other.value) ? 'on' : ''} onClick={() => (s.k === 'other' ? (other.value = !other.value) : go(s.k as SightScope['k']))}><Icon n={s.n} s={17} />{s.label}</button>)}
       </div>
@@ -160,7 +160,7 @@ export function SightListPage({ section }: { section: string }) {
   if (!t) return null;
   if (section === 'agenda') return <Page title="Estos días">{t.events.map((e) => <EventRow key={e.id} e={e} />)}<p class="fine">Agenda: {t.eventsCredit}. Confirma fecha y hora en la página de cada acto.</p></Page>;
   const l = section === 'todo' ? t.list : section === 'escapadas' ? t.away : x ? [...x.pick(t.list), ...(section === 'gastronomia' ? t.food : [])] : [];
-  return <Page title={section === 'todo' ? 'Todos los sitios' : section === 'escapadas' ? 'Escapadas' : x?.label ?? ''}>{x && <p class="fine">{x.about}.</p>}{t.loading && !l.length ? <Spinner label="Buscando" /> : l.length ? <SightList list={l} /> : <p class="empty">No hay sitios de este tipo aquí.</p>}</Page>;
+  return <Page wide title={section === 'todo' ? 'Todos los sitios' : section === 'escapadas' ? 'Escapadas' : x?.label ?? ''}>{x && <p class="fine">{x.about}.</p>}{t.loading && !l.length ? <Spinner label="Buscando" /> : l.length ? <SightList list={l} /> : <p class="empty">No hay sitios de este tipo aquí.</p>}</Page>;
 }
 
 /** Los sitios de la guía en el mapa, con sus tarjetas debajo. */
@@ -183,7 +183,7 @@ export function MySights() {
   const l = marks.value.filter((m) => m.k === tab.value).map((m) => m.s), n = (k: string) => marks.value.filter((m) => m.k === k).length;
   const tabs: { k: typeof tab.value; label: string }[] = [{ k: 'pendiente', label: `Pendientes (${n('pendiente')})` }, { k: 'visitado', label: `Visitados (${n('visitado')})` }, { k: 'colecciones', label: `Colecciones (${collections.value.length})` }, { k: 'guias', label: `Guías (${guides.value.length})` }];
   return (
-    <Page title="Mis sitios">
+    <Page wide title="Mis sitios">
       <div class="scopes" role="tablist">{tabs.map((x) => <button type="button" role="tab" key={x.k} aria-selected={tab.value === x.k} class={tab.value === x.k ? 'on' : ''} onClick={() => (tab.value = x.k)}>{x.label}</button>)}</div>
       {(tab.value === 'pendiente' || tab.value === 'visitado') && (l.length ? <><SightList list={l} />{tab.value === 'pendiente' && l.length > 1 && <Btn n="path" label="Crear un itinerario con ellos" class="more" onClick={() => { setPicks(l); push({ id: 'itinerary' }); }} />}</> : <p class="empty">{tab.value === 'pendiente' ? 'Marca «Quiero ir» en la ficha de un sitio y aparecerá aquí.' : 'Marca «Ya he estado» en la ficha de un sitio para llevar la cuenta.'}</p>)}
       {tab.value === 'colecciones' && (

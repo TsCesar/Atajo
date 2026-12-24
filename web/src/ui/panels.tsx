@@ -68,8 +68,9 @@ export function CameraSheet({ c }: { c: Camera }) {
   );
 }
 
-export const Page = ({ title, children }: { title: string; children: preact.ComponentChildren }) => (
-  <div class="page">
+/** `wide`: páginas de tarjetas, que en una tablet aprovechan el ancho; las de texto se quedan estrechas para leerse bien. */
+export const Page = ({ title, wide, children }: { title: string; wide?: boolean; children: preact.ComponentChildren }) => (
+  <div class={`page${wide ? ' wide' : ''}`}>
     <div class="page-head"><Btn n="arrow-left" label="Volver" hideLabel kind="plain" onClick={back} /><h1>{title}</h1></div>
     <div class="page-body">{children}<div class="sab" /></div>
   </div>

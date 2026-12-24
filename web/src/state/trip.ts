@@ -8,6 +8,7 @@ import { matrixFor, serverMatrix } from '../api/matrix.ts';
 import { stationsIn } from '../api/fuel.ts';
 import { provinceAt } from '../api/spain.ts';
 import { atlas } from '../atlas/live.ts';
+import { gazetteer } from '../search/gazetteer.ts';
 import { CATEGORIES } from '../api/overpass.ts';
 import { candidates, orderOf, planTrip, replan, straight, type DayCost, type Matrix, type Pace, type Trip, type TripEvent, type TripMode, type TripPrefs } from '../explore/planner.ts';
 import { dedupe, getaways, sightsIn } from '../explore/sights.ts';
@@ -71,12 +72,15 @@ async function fuelPerKm(at: LngLat, mode: TripMode): Promise<{ perKm: number; f
 }
 const spentOf = (t: Trip) => t.total;
 
+export const HERE = ['Mi ubicación', 'Centro del mapa'];
 /** Calcula un viaje entero. Lanza si no hay nada que ver en ninguna etapa. */
 export async function buildTrip(f: TripForm, id = `v${Date.now().toString(36)}`): Promise<SavedTrip> {
   ctl?.abort();
   const c = (ctl = new AbortController()), g = c.signal, parts: Part[] = [];
   try {
     building.value = { step: 'Preparando el viaje' };
+    // «Viaje a León», no «Viaje a Mi ubicación»
+    f = { ...f, stages: await Promise.all(f.stages.map(async (x) => (HERE.includes(x.name) ? { ...x, name: (await atlas.muniAt(x.at, g).catch(() => null))?.name.split('/')[0].trim() || (await gazetteer())?.nearest(x.at)?.name || x.name } : x))) };
     const { perKm, from } = await fuelPerKm(f.stages[0].at, f.mode), [y, m, d] = f.date.split('-').map(Number);
     let day = 0, money = f.budget;
     for (let i = 0; i < f.stages.length; i++) {

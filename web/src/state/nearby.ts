@@ -19,6 +19,7 @@ import { view } from '../map/view.ts';
 import { detourEstimate } from '../nav/smartstops.ts';
 import { muniAt, muniNamed, sameMuni } from '../search/area.ts';
 import { gazetteer } from '../search/gazetteer.ts';
+import { closest } from '../explore/sights.ts';
 import { fold } from '../search/text.ts';
 import type { FuelStation, Place } from '../types.ts';
 import { noFilters, passes, type Facets, type Filters } from '../util/facts.ts';
@@ -272,6 +273,14 @@ async function liveSearch(cat: Category, scope: Scope, at: LngLat, line: Line | 
 }
 
 /** Gasolineras del Ministerio en cada ámbito. */
+/** Las más cercanas de un tipo, para enseñarlas al escribir. Las gasolineras de España, del registro oficial (con precio). */
+export async function nearestOf(id: string, at: LngLat, n: number, sig: AbortSignal): Promise<Place[]> {
+  if (id === 'fuel' && inSpain(at)) {
+    const l = await fuelNear(at, null, null).catch(() => [] as Place[]);
+    if (l.length) return l.map((p) => ({ p, d: dist(at, p.at) })).sort((a, b) => a.d - b.d).slice(0, n).map((x) => x.p);
+  }
+  return closest(id, at, 25000, n, sig);
+}
 async function fuelIn(scope: Scope, at: LngLat, line: Line | null, from: number, sig: AbortSignal): Promise<{ list: Place[]; area?: string; box?: BBox; radius?: number } | null> {
   if (scope.kind === 'route') return { list: await fuelNear(at, null, line!.slice(from, from + 120000)) };
   if (!inSpain(at) && !(scope.kind === 'muni' && scope.name)) return null;
