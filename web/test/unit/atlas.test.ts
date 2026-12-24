@@ -212,6 +212,17 @@ test('cambios entre generaciones: apertura, cierre, traslado, horario y desapari
   assert.equal(r.kept.length, 1); assert.equal(r.kept[0].p.state, 'antiguo', 'se conserva marcado como antiguo');
 });
 
+test('cambios entre generaciones: sucursales nuevas de una marca y cambios en lo que ofrece un sitio', () => {
+  const prev = new Map<string, Row>(), add = (p: Work) => prev.set(p.id, { p, ids: [p.id], miss: 0 });
+  add(W('n1', 'Mercadona', [-5.57, 42.6], 'shop:supermarket', { brand: 'Mercadona', src: SRC.osm })); add(W('n2', 'Taller Paco', [-5.58, 42.6], 'shop:car_repair', { web: 'tallerpaco.es/astorga', src: SRC.osm }));
+  add(W('n3', 'Repsol', [-5.59, 42.6], 'amenity:fuel', { src: SRC.osm, tags: { 'fuel:diesel': 'yes', operator: 'A' } })); add(W('n4', 'Café Mar', [-5.6, 42.6], 'amenity:cafe', { src: SRC.meta, tags: { takeaway: 'yes' } }));
+  const now = [W('n1', 'Mercadona', [-5.57, 42.6], 'shop:supermarket', { brand: 'Mercadona', src: SRC.osm }), W('n2', 'Taller Paco', [-5.58, 42.6], 'shop:car_repair', { web: 'tallerpaco.es/astorga', src: SRC.osm }),
+    W('n3', 'Repsol', [-5.59, 42.6], 'amenity:fuel', { src: SRC.osm, tags: { 'fuel:diesel': 'yes', 'fuel:adblue': 'yes', operator: 'B' } }), W('n4', 'Café Mar', [-5.6, 42.6], 'amenity:cafe', { src: SRC.meta }),
+    W('n7', 'Mercadona', [-5.5, 42.7], 'shop:supermarket', { brand: 'Mercadona', src: SRC.osm }), W('n8', 'Taller Paco', [-5.4, 42.5], 'shop:car_repair', { web: 'www.tallerpaco.es', src: SRC.osm }), W('n9', 'Taller Luis', [-5.3, 42.5], 'shop:car_repair', { src: SRC.osm })];
+  const l = diff(prev, now, 202612).changes.map((c) => `${c.k}:${c.id}${c.k === 'servicios' ? `:${c.ahora}` : ''}`).sort();
+  assert.deepEqual(l, ['nuevo:n9', 'servicios:n3:fuel:adblue=yes', 'sucursal:n7', 'sucursal:n8']);
+});
+
 // --- comprobar en el momento -----------------------------------------------------------------------------------
 test('horario de la web del negocio (schema.org) al formato de la app', () => {
   const html = `<script type="application/ld+json">{"@graph":[{"@type":["Restaurant"],"name":"X","telephone":"+34 987 1","openingHoursSpecification":[{"dayOfWeek":["Monday","Tuesday","Wednesday"],"opens":"09:00","closes":"14:00"},{"dayOfWeek":"https://schema.org/Monday","opens":"17:00:00","closes":"20:00:00"},{"dayOfWeek":"Sunday","opens":"00:00","closes":"23:59"}]}]}</script>`;

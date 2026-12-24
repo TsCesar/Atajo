@@ -1,1 +1,1 @@
-calibrar.sh
+osmfr.sh

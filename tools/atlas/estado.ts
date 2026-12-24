@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import { createGunzip, createGzip } from 'node:zlib';
 import readline from 'node:readline';
-import type { AtlasPlace } from '../../web/src/atlas/format.ts';
+import { SRC, type AtlasPlace } from '../../web/src/atlas/format.ts';
 import { appOf, Grid, meters, months, sameName, type Work } from './fusion.ts';
 
 export interface Row { p: AtlasPlace; ids: string[]; miss: number }
@@ -30,9 +30,13 @@ export function writeState(file: string, l: Row[]): Promise<void> {
   });
 }
 
-export type ChangeKind = 'nuevo' | 'cerrado' | 'cerrado-temporal' | 'reabierto' | 'renombrado' | 'trasladado' | 'direccion' | 'horario' | 'telefono' | 'desaparecido' | 'retirado';
+export type ChangeKind = 'nuevo' | 'sucursal' | 'cerrado' | 'cerrado-temporal' | 'reabierto' | 'renombrado' | 'trasladado' | 'direccion' | 'horario' | 'telefono' | 'servicios' | 'desaparecido' | 'retirado';
 export interface Change { k: ChangeKind; id: string; name: string; at: [number, number]; cat: string; town?: string; antes?: string; ahora?: string }
 const norm = (s?: string) => (s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/** Etiquetas que dicen qué ofrece un sitio. Solo se comparan entre dos versiones de OpenStreetMap: las demás fuentes no las traen. */
+const OFFERS = /^(wheelchair|internet_access|takeaway|delivery|outdoor_seating|drive_through|toilets|changing_table|atm|self_service|reservation|air_conditioning|fee|charge|capacity(:.*)?|supervised|covered|compressed_air|car_wash|shower|fuel:.*|socket:.*|payment:.*|diet:.*|cuisine)$/;
+const offers = (p: AtlasPlace) => Object.entries(p.tags ?? {}).filter(([k, v]) => OFFERS.test(k) && v).map(([k, v]) => `${k}=${v}`).sort();
+const host = (w?: string) => (w ?? '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[/?#].*$/, '');
 /** Cuántas generaciones se conserva un sitio que ya no trae ninguna fuente. */
 export const KEEP_MISSING = 2;
 
@@ -65,6 +69,10 @@ export function diff(prev: Map<string, Row>, now: Work[], ymNow: number, o: { be
     if (d > 150 && !/^(place|natural|landuse|leisure):/.test(p.cat)) add('trasladado', p, `${o.addr ?? ''} (${o.at.join(', ')})`, `${p.addr ?? ''} a ${Math.round(d)} m`);
     else if (o.addr && p.addr && norm(o.addr) !== norm(p.addr)) add('direccion', p, o.addr, p.addr);
     if (o.hours && p.hours && o.hours !== p.hours) add('horario', p, o.hours, p.hours);
+    if (o.src & p.src & SRC.osm) {
+      const x = offers(o), y = offers(p), less = x.filter((v) => !y.includes(v)), more = y.filter((v) => !x.includes(v));
+      if (less.length || more.length) add('servicios', p, less.join('; ').slice(0, 160) || undefined, more.join('; ').slice(0, 160) || undefined);
+    }
     if (o.phone && p.phone && o.phone.replace(/\D/g, '').slice(-9) !== p.phone.replace(/\D/g, '').slice(-9)) add('telefono', p, o.phone, p.phone);
   }
   if (!prev.size) return { changes, kept, rows };
@@ -74,12 +82,16 @@ export function diff(prev: Map<string, Row>, now: Work[], ymNow: number, o: { be
   const g = new Map<string, Row[]>();
   const key = (p: AtlasPlace) => { const t = (p.phone ?? '').replace(/\D/g, '').slice(-9); return t.length >= 8 ? `t${t}` : p.web ? `w${p.web.toLowerCase().replace(/^www\./, '')}` : ''; };
   for (const r of [...gone, ...[...used].filter((x) => x.p.phone || x.p.web)]) { const k = key(r.p); if (k) (g.get(k) ?? g.set(k, []).get(k)!).push(r); }
+  // Marcas y webs que ya estaban: lo nuevo con esa marca, o con ese nombre y esa web, es otra sucursal
+  const chain = new Set<string>();
+  for (const r of prev.values()) { if (r.p.brand) chain.add(`b${norm(r.p.brand)}`); if (r.p.web && r.p.name) chain.add(`w${host(r.p.web)} ${norm(r.p.name)}`); }
   const moved = new Set<Row>();
   const row = new Map(rows.map((r) => [r.p.id, r]));
   for (const p of fresh) {
     const k = key(p), from = k ? g.get(k)?.find((r) => { const d = meters(r.p.at, p.at); return d > 60 && d < 20000 && (gone.includes(r) || row.get(r.p.id)?.p.state === 'cerrado') && sameName({ ...r.p } as Work, p) >= 0.8; }) : undefined;
     row.get(p.id)!.p.since = ymNow;
     if (from) { moved.add(from); add('trasladado', p, `${from.p.addr ?? ''} (${from.p.at.join(', ')})`, p.addr); }
+    else if ((p.brand && chain.has(`b${norm(p.brand)}`)) || (p.web && p.name && chain.has(`w${host(p.web)} ${norm(p.name)}`))) add('sucursal', p, undefined, p.brand ?? p.name);
     else add('nuevo', p);
   }
   // Lo que ha desaparecido no se borra a la primera: se conserva con menos fiabilidad y marcado como antiguo
