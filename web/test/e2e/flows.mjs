@@ -10,6 +10,8 @@ let fails = 0;
 async function open(o = {}) {
   const c = await b.newContext({ viewport: { width: o.w ?? 393, height: o.h ?? 830 }, deviceScaleFactor: o.dpr ?? 1, hasTouch: true, isMobile: true, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
   await world(c, o.world); if (o.route) await c.route(...o.route); const p = await c.newPage(); p.errs = []; if (o.init) await p.addInitScript(o.init); if (o.clock) await p.clock.install({ time: o.clock });
+  // MOTOR=gl1: todos los recorridos con la compilación para equipos sin WebGL 2
+  if (process.env.MOTOR === 'gl1') await p.addInitScript(() => localStorage.setItem('motor', 'gl1'));
   await fakeAndroid(p, { at: [-3.7038, 40.4168], store: { ajustes: { theme: 'light' } }, ...o });
   p.on('pageerror', (e) => { p.errs.push(e.message); console.log('   ERROR', e.stack.slice(0, 600)); });
   await p.goto(s.url); await p.waitForSelector('.find-box'); await p.waitForTimeout(600); return p;
@@ -470,6 +472,23 @@ await test('tu plan: todo incluido y sin precios; un ajuste remoto apaga una fun
   assert.match(t, /Qué ver cerca\s+Desactivada temporalmente/); assert.match(t, /No hay compras: esta versión no tiene ningún sistema de cobro/);
   return p;
 });
+await test('sin WebGL 2: arranca con el motor de mapa anterior, dibuja, busca y navega', async () => {
+  // El equipo solo sabe WebGL 1, como muchas tablets y radios de coche baratas
+  const init = () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return t === 'webgl2' ? null : g.call(this, t, ...a); }; };
+  const p = await open({ init });
+  assert.equal(await p.evaluate(() => localStorage.getItem('motor')), 'gl1'); assert.ok(await p.evaluate(() => [...document.scripts].some((x) => /app-gl1\.js$/.test(x.src))), 'no ha cargado el motor anterior');
+  await p.waitForTimeout(2500);
+  // El mapa se ha dibujado de verdad: hay muchos colores distintos, no un lienzo vacío
+  const shot = await p.locator('#map canvas').first().screenshot(), colors = await p.evaluate(async (b) => { const i = await createImageBitmap(await (await fetch(`data:image/png;base64,${b}`)).blob()), c = new OffscreenCanvas(i.width, i.height), x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, i.width, i.height).data, s = new Set(); for (let k = 0; k < d.length; k += 4 * 97) s.add(`${d[k] >> 3},${d[k + 1] >> 3},${d[k + 2] >> 3}`); return s.size; }, shot.toString('base64'));
+  assert.ok(colors > 12, `mapa casi vacío: ${colors} colores`);
+  await plan(p, [-3.6907, 40.4235]); await p.click('text=Simular'); await p.waitForSelector('.sign'); await p.waitForTimeout(1500); assert.ok((await log(p)).said.length > 0);
+  await p.evaluate(() => window.__atajo('back')); return p;
+});
+await test('sin ningún WebGL: lo explica en vez de quedarse en blanco', async () => {
+  const c = await b.newContext({ viewport: { width: 393, height: 830 } }); await world(c); const p = await c.newPage(); p.errs = [];
+  await p.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; });
+  await fakeAndroid(p, { at: [-3.7038, 40.4168] }); await p.goto(s.url); await p.waitForSelector('.fatal', { timeout: 15000 }); assert.match(await p.textContent('.fatal'), /no puede dibujar el mapa/); return p;
+});
 // --- Atajo Hybrid: rutas, búsqueda y descargas sin conexión -------------------------------------------
 
 await test('sin conexión: busca, calcula la ruta y navega con la región descargada', async () => {
@@ -567,12 +586,6 @@ await test('mapa por partes: respeta 4 peticiones a la vez y descarga la parte e
   assert.ok(n > 10, `${n} teselas pedidas`);
   assert.ok(peak <= 4, `${peak} peticiones a la vez`);
   return p;
-});
-await test('sin WebGL 2 en la GPU lo explica en vez de quedarse en blanco', async () => {
-  const c = await b.newContext({ viewport: { width: 393, height: 830 }, locale: 'es-ES' }); await world(c); const p = await c.newPage(); p.errs = [];
-  await p.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; });
-  await fakeAndroid(p, { at: [-3.7038, 40.4168] }); await p.goto(s.url);
-  await p.waitForSelector('text=no admite WebGL 2', { timeout: 15000 }); return p;
 });
 await test('descargar una zona del mapa y borrarla', async () => {
   const p = await open({ regions: { installed: [] } });

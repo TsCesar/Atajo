@@ -3,6 +3,7 @@ import { getJson, HttpError, request } from '../api/http.ts';
 import { host } from '../native/bridge.ts';
 import type { BBox, LngLat } from '../util/geo.ts';
 import { kvGet, kvSet, tx, type TileRow } from './db.ts';
+import { GL1 } from '../util/gl1.ts';
 import { regionTile } from './pmtiles.ts';
 import { installed } from './regions.ts';
 
@@ -92,6 +93,8 @@ async function prune() {
   }).catch(() => {});
 }
 
+/** El motor de mapa anterior se queda con los datos que recibe: se le da una copia, porque también se guardan. */
+const give = (b: ArrayBuffer) => ({ data: GL1 ? b.slice(0) : b });
 export function installProtocols() {
   addProtocol('ofm', async (q, ctl) => {
     const k = q.url.slice(6);
@@ -99,14 +102,14 @@ export function installProtocols() {
     const [z, x, y] = k.split('/').map(Number);
     if (Number.isFinite(z)) {
       const t = await regionTile(installed.peek(), z, x, y, ctl.signal).catch(() => null);
-      if (t) return { data: t };
+      if (t) return give(t);
     }
     const old = await read(k);
-    if (old && Date.now() - old.t < 21 * DAY) return { data: old.b };
+    if (old && Date.now() - old.t < 21 * DAY) return give(old.b);
     try {
-      return { data: await download(k, old?.p ?? 0, ctl.signal) };
+      return give(await download(k, old?.p ?? 0, ctl.signal));
     } catch (e) {
-      if (old) return { data: old.b };
+      if (old) return give(old.b);
       throw e;
     }
   });
@@ -117,12 +120,12 @@ export function installProtocols() {
     const font = stack.split(',')[0];
     if (/^(0|256|8192|8448)-/.test(range)) return { data: await (await fetch(`glyphs/${font}/${range}.pbf`)).arrayBuffer() };
     const key = `glyph:${range}`, old = await kvGet<ArrayBuffer>(key);
-    if (old) return { data: old.v };
+    if (old) return give(old.v);
     const r = await fetch(`${HOST}/fonts/Noto Sans Regular/${range}.pbf`);
     if (!r.ok) throw new HttpError('http', r.status);
     const b = await r.arrayBuffer();
     kvSet(key, b);
-    return { data: b };
+    return give(b);
   });
 
   // Ortofoto, relieve y tráfico: por la parte nativa, porque no todos permiten CORS

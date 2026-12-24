@@ -77,12 +77,13 @@ export interface Decision {
  * temperatura, poca batería), luego lo medido (tirones reales del mapa) y por último el tipo de
  * teléfono. Nunca sube por sí solo a alta calidad: más calor y más gasto no compensan en el coche.
  */
-export function decide(setting: GraphicsSetting, device: Device, power: Power | null, slow: boolean): Decision {
+export function decide(setting: GraphicsSetting, device: Device, power: Power | null, slow: boolean, oldGpu = false): Decision {
   if (setting !== 'auto') return { profile: setting, why: '' };
   if (power?.save) return { profile: 'ahorro', why: 'El teléfono está en modo ahorro de batería' };
   if (power && power.thermal >= 3) return { profile: 'ahorro', why: 'El teléfono está muy caliente' };
   if (power && power.level >= 0 && power.level <= 15 && !power.charging) return { profile: 'ahorro', why: `Queda poca batería (${power.level} %)` };
   if (power && power.thermal === 2) return { profile: 'rendimiento', why: 'El teléfono se está calentando' };
+  if (oldGpu) return { profile: 'rendimiento', why: 'Este equipo tiene gráficos antiguos: el mapa va simplificado' };
   if (slow) return { profile: 'rendimiento', why: 'El mapa iba a tirones en este teléfono' };
   if ((device.memory !== undefined && device.memory <= 2) || (device.cores !== undefined && device.cores <= 4)) return { profile: 'rendimiento', why: 'Teléfono con pocos recursos' };
   // Tablet grande sin mucha memoria: muchos píxeles para su GPU

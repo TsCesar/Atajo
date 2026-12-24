@@ -1,3 +1,4 @@
+import { GL1 } from '../util/gl1.ts';
 import { computed, signal } from '@preact/signals';
 import { on } from '../native/bridge.ts';
 import { decide, qualityFor, type Decision, type Power, type Quality } from '../map/quality.ts';
@@ -21,6 +22,6 @@ const device = {
 };
 
 /** Perfil gráfico en uso y, en automático, por qué. */
-export const graphics = computed<Decision>(() => decide(settings.value.graphics, device, power.value, mapSlow.value));
+export const graphics = computed<Decision>(() => decide(settings.value.graphics, device, power.value, mapSlow.value, GL1));
 /** Lo que significa ese perfil para el mapa. */
 export const gfx = computed<Quality>(() => qualityFor(graphics.value.profile, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, area.value));

@@ -7,6 +7,7 @@ import { installProtocols } from '../offline/tiles.ts';
 import { installImages, pinSvg } from './images.ts';
 import { buildStyle, type StyleOptions } from './style.ts';
 import { fmtDur } from '../nav/phrases.ts';
+import { GL1 } from '../util/gl1.ts';
 import { qualityFor, Smoothness, type Quality } from './quality.ts';
 
 type FC = { type: 'FeatureCollection'; features: any[] };
@@ -61,7 +62,7 @@ class MapView {
 
   init(el: HTMLElement, opts: Partial<StyleOptions>, at: { center: LngLat; zoom: number }, h: MapHandlers, q?: Quality) {
     if (q) this.q = q;
-    setWorkerUrl(URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' })));
+    if (workerCode) setWorkerUrl(URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' })));
     installProtocols();
     this.opts = { ...this.opts, ...opts };
     this.h = h;
@@ -75,7 +76,7 @@ class MapView {
       maxZoom: 20,
       attributionControl: false,
       fadeDuration: this.q.fade,
-      dragRotate: { around: 'pointer' },
+      dragRotate: GL1 ? (true as never) : { around: 'pointer' },
       // Más allá de 2,4 la nitidez extra no se aprecia y el coste se dispara (ver quality.ts)
       pixelRatio: this.q.pixelRatio,
       maxTileCacheZoomLevels: 4,

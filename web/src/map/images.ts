@@ -1,4 +1,5 @@
 import type { Map as GlMap } from 'maplibre-gl';
+import { GL1 } from '../util/gl1.ts';
 import type { HazardKind } from '../types.ts';
 import { TILE_ICON } from '../api/kinds.ts';
 import { ICONS } from '../ui/icons.gen.ts';
@@ -101,7 +102,7 @@ export async function rasterize(code: string, ratio: number): Promise<ImageData>
 /** Fabrica bajo demanda cualquier icono que pida el estilo. */
 export function installImages(map: GlMap, isDark: () => boolean) {
   const ratio = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 2)));
-  map.setMissingStyleImageResolver(async (id) => {
+  const make = async (id: string) => {
     const i = id.indexOf('-'), type = id.slice(0, i), arg = id.slice(i + 1);
     let code: string | null = null, opts: Parameters<GlMap['addImage']>[2] = { pixelRatio: ratio };
     if (type === 'poi') code = arg === 'peak' ? svg(14, 14, `<path d="M7 1.5 13 12H1Z" fill="${isDark() ? '#93A0A7' : '#7B858B'}"/>`) : poiSvg(arg, TILE_ICON[arg] ?? 'marker', isDark());
@@ -123,5 +124,8 @@ export function installImages(map: GlMap, isDark: () => boolean) {
     if (!code) return;
     const data = await rasterize(code, ratio);
     if (!map.hasImage(id)) map.addImage(id, data, opts);
-  });
+  };
+  // El motor anterior (equipos sin WebGL 2) avisa con un suceso en lugar de preguntar
+  if (GL1) (map as unknown as { on(t: string, f: (e: { id: string }) => void): void }).on('styleimagemissing', (e) => void make(e.id));
+  else map.setMissingStyleImageResolver(make);
 }

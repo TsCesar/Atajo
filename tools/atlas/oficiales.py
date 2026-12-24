@@ -257,7 +257,59 @@ def andalucia(out):
     print('Andalucía:', n)
 
 
-SOURCES = {'ES': [jcyl, catalunya, madrid, barcelona, euskadi, andalucia]}
+MESES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+DIAS = {'lunes': 'Mo', 'martes': 'Tu', 'miercoles': 'We', 'jueves': 'Th', 'viernes': 'Fr', 'sabado': 'Sa', 'sabados': 'Sa', 'domingo': 'Su', 'domingos': 'Su', 'festivo': 'PH', 'festivos': 'PH'}
+
+
+def horario_jcyl(h):
+    """«<li>Del 01/09 al 19/07 - De Viernes a Domingo y Festivos - De 11:00 a 14:00 y de 16:00 a 19:00</li>» → formato de
+    OpenStreetMap. Si alguna línea no se entiende, nada: medio horario es peor que ninguno."""
+    out = []
+    for li in re.findall(r'<li>(.*?)</li>', h or '', re.S):
+        t = fold(html.unescape(re.sub(r'<[^>]+>', ' ', li)))
+        p = [x.strip() for x in re.split(r'\s+-\s+', t) if x.strip()]
+        fechas = ''
+        if p and (m := re.fullmatch(r'del (\d\d)/(\d\d) al (\d\d)/(\d\d)', p[0])):
+            a, b, c, d = map(int, m.groups())
+            if not (1 <= b <= 12 and 1 <= d <= 12 and 1 <= a <= 31 and 1 <= c <= 31):
+                return None
+            fechas = '' if (a, b, c, d) == (1, 1, 31, 12) else f'{MESES[b - 1]} {a:02d}-{MESES[d - 1]} {c:02d}: '
+            p = p[1:]
+        if len(p) != 2:
+            return None
+        dias = []
+        for x in re.split(r'\s*,\s*|\s+y\s+', re.sub(r'^de (?!.* a )', '', p[0])):
+            r = re.fullmatch(r'(?:de )?(\w+) a (\w+)', x)
+            if r and r[1] in DIAS and r[2] in DIAS:
+                dias.append(f'{DIAS[r[1]]}-{DIAS[r[2]]}')
+            elif x in DIAS:
+                dias.append(DIAS[x])
+            else:
+                return None
+        horas = re.findall(r'de (\d\d?:\d\d) a (\d\d?:\d\d)', p[1])
+        if not horas or re.sub(r'de \d\d?:\d\d a \d\d?:\d\d|\s|y|,', '', p[1]):
+            return None
+        out.append(f"{fechas}{','.join(dias)} " + ','.join(f'{a.zfill(5)}-{b.zfill(5)}' for a, b in horas))
+    return '; '.join(out) or None
+
+
+def jcyl_museos(out):
+    """Museos y centros de interpretación de Castilla y León, con su horario oficial."""
+    n = m = 0
+    for line in get(f'{JCYL}/museos/exports/jsonl'):
+        r = json.loads(line)
+        g, name = r.get('posicion') or {}, limpio(r.get('nombre_entidad'))
+        if isinstance(g, str) and re.match(r'-?\d+\.\d+, ?-?\d+\.\d+$', g):
+            g = dict(zip(('lat', 'lon'), map(float, g.split(','))))
+        if not name or not isinstance(g, dict) or not g.get('lon'):
+            continue
+        h = horario_jcyl(r.get('horario_de_apertura'))
+        yield {k: v for k, v in {'id': 'jcylu' + re.sub(r'\W', '', str(r.get('identificador'))), 'name': name[:120], 'at': [round(float(g['lon']), 5), round(float(g['lat']), 5)], 'cat': 'tourism:museum', 'hours': h, 'date': HOY, 'tags': {}}.items() if v}
+        n += 1; m += bool(h)
+    print('Castilla y León, museos:', n, 'con horario', m)
+
+
+SOURCES = {'ES': [jcyl, jcyl_museos, catalunya, madrid, barcelona, euskadi, andalucia]}
 AQUI = os.path.dirname(os.path.abspath(__file__))
 
 

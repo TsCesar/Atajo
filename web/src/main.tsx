@@ -302,14 +302,23 @@ async function openLink(raw: string) {
 }
 on('link', openLink);
 
-/** El mapa necesita WebGL 2. Algunas tablets y radios de coche baratas tienen gráficos que no lo admiten. */
 /**
- * El mapa necesita WebGL 2. Si el navegador ni lo conoce, la WebView está anticuada. Si lo conoce
- * pero el procesador gráfico no lo admite, lo dirá MapLibre al crear el mapa (ver App): crear aquí
- * un contexto de prueba costaba un contexto gráfico de más en cada arranque.
+ * El mapa normal necesita WebGL 2. Algunas tablets y radios de coche baratas tienen gráficos que no lo admiten: si MapLibre no
+ * puede crear el mapa, se apunta y se arranca la compilación con el motor anterior, que dibuja con WebGL 1 (arranque.js). Aquí no
+ * se crea un contexto de prueba: costaba un contexto gráfico de más en cada arranque de todos los demás.
  */
-const GPU_FAIL = '<p class="fatal">Este equipo no puede dibujar el mapa: su procesador gráfico no admite WebGL 2. Actualiza Android System WebView en Play Store; si ya está al día, el equipo no es compatible con Atajo.</p>';
-export const gpuFail = () => void (document.body.innerHTML = GPU_FAIL);
+const GPU_FAIL = '<p class="fatal">Este equipo no puede dibujar el mapa. Actualiza Android System WebView en Play Store y vuelve a abrir Atajo. Si ya está al día, sus gráficos no son compatibles.</p>';
+export function gpuFail() {
+  try {
+    if (!__GL1__) {
+      localStorage.setItem('motor', 'gl1');
+      return void location.reload();
+    }
+  } catch { /* sin almacenamiento no se puede recordar: se explica */ }
+  document.body.innerHTML = GPU_FAIL;
+}
+// Con el motor anterior, si una actualización ha traído WebGL 2 se vuelve al normal en el próximo arranque
+if (__GL1__) try { if (document.createElement('canvas').getContext('webgl2')) localStorage.removeItem('motor'); } catch { /* sigue igual */ }
 const gl: 'ok' | 'old' = typeof WebGL2RenderingContext === 'undefined' ? 'old' : 'ok';
 if (gl !== 'ok') {
   document.body.innerHTML = '<p class="fatal">Tu móvil tiene una versión antigua de Android System WebView. Actualízala en Play Store y vuelve a abrir Atajo.</p>';
