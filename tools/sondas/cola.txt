@@ -1,2 +1,1 @@
 cobertura.sh
-capturas.sh

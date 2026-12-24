@@ -1,3 +1,4 @@
 # Pasada del banco: desde hasta [solo]. «solo» mide solo la RC3. Pasada 1: referencia RC2 frente a RC3 antes de ajustar nada.
 # Pasada 2 (24/12, 13:22 UTC): con los paquetes finales (registros, municipios, cierres por el nombre y repetidos).
+# Pasada 3 (24/12): código y paquetes de la entrega; Photon descansa si no contesta.
 0 500
