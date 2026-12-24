@@ -1,6 +1,6 @@
 import type { Place } from '../types.ts';
 import type { LngLat } from '../util/geo.ts';
-import { getJson, HttpError, isAbort } from './http.ts';
+import { getJson, health, HttpError, isAbort } from './http.ts';
 import { describe } from './kinds.ts';
 import { overpass } from './overpass.ts';
 import { provinceAt } from './spain.ts';
@@ -59,6 +59,7 @@ const env: Env = {
   atlas,
   towns: gazetteer,
   provinceAt,
+  resting: (h) => health.resting(h),
   nominatimTurn,
   overpass: (q, signal) => overpass(q, signal),
 };
@@ -92,7 +93,11 @@ export async function searchLive(text: string, near: LngLat | null, deep: boolea
     onProgress(hit);
     return hit;
   }
-  const r = await runSearch(env, text.trim(), { near, signal, deep }, onProgress);
+  const r = await runSearch(env, text.trim(), { near, signal, deep }, (p) => {
+    // Lo que llega cuando ya se había terminado también se recuerda
+    if (p.done && memo.has(key)) memo.set(key, p);
+    onProgress(p);
+  });
   if (!signal.aborted) {
     if (r.hits.length && env.online()) memo.set(key, r);
     if (memo.size > 60) memo.delete(memo.keys().next().value!);

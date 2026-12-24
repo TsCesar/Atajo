@@ -1,0 +1,55 @@
+{
+ "resultados": [
+  {
+   "label": "RC1",
+   "profile": "por defecto",
+   "throttle": 1,
+   "blank": [
+    0,
+    0.4,
+    0
+   ],
+   "app": [
+    0.2,
+    0.1,
+    0.4
+   ],
+   "blank_med": 0,
+   "app_med": 0.2
+  },
+  {
+   "label": "RC2",
+   "profile": "por defecto",
+   "throttle": 1,
+   "blank": [
+    0.1,
+    0.1,
+    0
+   ],
+   "app": [
+    0.2,
+    0.2,
+    0.1
+   ],
+   "blank_med": 0.1,
+   "app_med": 0.2
+  },
+  {
+   "label": "RC3",
+   "profile": "por defecto",
+   "throttle": 1,
+   "blank": [
+    0,
+    0.2,
+    0
+   ],
+   "app": [
+    0.2,
+    0.1,
+    0.2
+   ],
+   "blank_med": 0,
+   "app_med": 0.2
+  }
+ ]
+}

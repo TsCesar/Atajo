@@ -226,11 +226,19 @@ export function match(q: Tokens, name: string | string[], extra: string | (() =>
       if (sd < 0.85) fuzzy = true;
     } else if (!NOISE.has(w)) missing.push(w);
   });
-  const nk = nt.filter((w) => !STOP.has(w));
-  const exact = nk.length === q.key.length && q.key.every((w, i) => nk[i] === w);
+  // «Deutsche Bank, S. A.» es Deutsche Bank, y «Alhama de Murcia, Murcia», Alhama de Murcia: ni la forma jurídica ni una palabra dicha dos veces lo cambian
+  const nk = [...new Set(nt.filter((w) => !STOP.has(w)))], qk = [...new Set(q.key)], a = qk.filter((w) => !NOISE.has(w) || nk.includes(w)), b = nk.filter((w) => !NOISE.has(w) || qk.includes(w));
+  const exact = a.length > 0 && a.length === b.length && a.every((w, i) => b[i] === w);
   const significant = q.key.some((w) => !minor(w) && !STREET_WORDS.has(w));
   return { score: total ? got / total : 0, complete: !missing.some((w) => !minor(w)) && (inName > 0 || !significant), exact, fuzzy, guess, inName, missing };
 }
+
+/** «estación», «gare», «airport»: una palabra que dice qué es. */
+export const isTypeWord = (w: string) => !!own(TYPES, w);
+/** ¿Dice esa palabra qué es el sitio? «station», de una estación de tren; «gare», también. */
+export const sameKind = (w: string, kind: string) => { const t = own(TYPES, w); return !!t && tokens(kind).all.some((x) => own(TYPES, x) === t); };
+/** «Edgware station» es la estación que se llama Edgware: del nombre solo falta la palabra que dice qué es, y lo es. */
+export const typedAs = (q: Tokens, name: string, kind: string) => { const rest = [...new Set(q.key)].filter((w) => !sameKind(w, kind)), n = [...new Set(tokens(name).key)]; return rest.length > 0 && rest.length < new Set(q.key).size && rest.length === n.length && rest.every((w) => n.includes(w)); };
 
 /** «Karting GP de León» → variantes para preguntar a un servicio que no tolera palabras de más. */
 export function variants(q: string): string[] {

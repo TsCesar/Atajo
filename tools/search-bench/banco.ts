@@ -12,6 +12,7 @@
  */
 import fs from 'node:fs';
 import { runSearch, type Env } from '../../web/src/search/engine.ts';
+import { Health } from '../../web/src/api/health.ts';
 import { AtlasSet } from '../../web/src/atlas/set.ts';
 import { AtlasFile, type ByteSource } from '../../web/src/atlas/reader.ts';
 import { Gazetteer } from '../../web/src/search/gazetteer.ts';
@@ -43,10 +44,13 @@ async function fetchOnce(url: string, o: any): Promise<Hit> {
   memo.set(key, p);
   return p;
 }
+/** Como en la app: el servidor que falla tres veces seguidas descansa un minuto (solo lo tiene en cuenta la RC3) */
+const health = new Health();
 async function get(url: string, o: any = {}): Promise<any> {
   const h = new URL(url).hostname, n = (counts[h] ??= [0, 0]);
   n[0]++;
   const r = await fetchOnce(url, o);
+  health.record(h, r.status > 0, r.ms, Date.now(), r.status > 0 && r.status < 500 && r.status !== 429);
   if (o.signal?.aborted) throw new Error('abort');
   if (r.status < 200 || r.status > 299) { n[1]++; throw Object.assign(new Error(`http ${r.status}`), { kind: 'http', status: r.status }); }
   return JSON.parse(new TextDecoder().decode(r.bytes!));
@@ -97,7 +101,7 @@ async function measure(c: Case, v: 'rc2' | 'rc3') {
   counts = {}; logs.length = 0;
   let first = 0, useful = 0, hits: Place[] = [], error = '';
   const part = (p: { hits: Place[] }) => { hits = p.hits; const t = Date.now() - t0; if (!first && hits.length) first = t; if (!useful && hits.slice(0, 5).some((x) => good(c, x))) useful = t; };
-  const env = { ...envBase(v), ...(v === 'rc3' ? { atlas: newAtlas(), towns: async () => towns } : { index: new old!.Index(get) }) } as unknown as Env;
+  const env = { ...envBase(v), ...(v === 'rc3' ? { atlas: newAtlas(), towns: async () => towns, resting: (h: string) => health.resting(h) } : { index: new old!.Index(get) }) } as unknown as Env;
   try { hits = (await (v === 'rc3' ? runSearch : old!.run)(env, c.q, { near: c.desde, deep: true, signal: ctl.signal }, part as never)).hits; }
   catch (e: any) { error = ctl.signal.aborted ? 'tope de 25 s' : String(e?.message ?? e).slice(0, 120); }
   clearTimeout(timer);

@@ -7,7 +7,7 @@ import type { Place } from '../types.ts';
 import type { Category } from '../api/overpass.ts';
 import { countriesNear } from '../api/world.ts';
 import { dist, type BBox, type Line, type LngLat } from '../util/geo.ts';
-import { fold, match, type Tokens } from '../search/text.ts';
+import { fold, match, type Tokens, isTypeWord, typedAs } from '../search/text.ts';
 import type { AtlasPlace, Layer, MuniRow, NameRow } from './format.ts';
 import { categoryTest, isOsmCat, kindOfCat, layersOfApp, tagsOf } from './kinds.ts';
 import { boxAround, type AtlasFile } from './reader.ts';
@@ -206,16 +206,18 @@ export class AtlasSet {
   async byName(q: Tokens, o: { ccs: string[]; at?: LngLat | null; radius?: number; signal?: AbortSignal; limit?: number; layers?: Layer[] }): Promise<{ places: Place[]; missing: string[] }> {
     const { packs, missing } = await this.packs(o.ccs, o.signal), out: { p: Place; s: number }[] = [], got = new Set<string>();
     await Promise.all(packs.map(async (k) => {
-      const words = q.key.filter((w) => !/^\d+$/.test(w));
+      const words = q.key.filter((w) => !/^\d+$/.test(w)), typed = q.key.some(isTypeWord);
       let whole = false;
       const add = (name: string, alt: string | undefined, extra: string, mk: () => Place, at: LngLat, imp: number, state: string) => {
-        let m = match(q, name, extra);
+        let m = match(q, name, extra), p: Place | undefined;
         if (alt) for (const a of alt.split('|')) { const x = match(q, a, extra); if (x.score > m.score + 0.01) m = x; }
+        // «Edgware station»: la estación se llama «Edgware» a secas, y cien negocios de Edgware Road la tapaban
+        if (typed && !m.exact && m.inName && typedAs(q, name, (p = mk()).kind ?? '')) m = { ...m, score: Math.max(m.score, 0.97), complete: true };
         if (m.score < 0.5) return;
         if (m.complete && state !== 'cerrado') whole = true;
         const d = o.at ? dist(o.at, at) : 0;
         const s = m.score * 4 + (m.exact ? 1.2 : 0) + (m.complete ? 1 : 0) + imp * 2 + (o.at ? 1.4 / (1 + d / 20000) + 0.5 / (1 + d / 150000) : 0) - (state === 'cerrado' ? 1.2 : 0);
-        out.push({ p: mk(), s });
+        out.push({ p: p ?? mk(), s });
       };
       // Por la palabra más rara. Si nada lleva todas, esa palabra puede no estar en el nombre registrado («Karting GP de
       // León» consta como «Indoor Kart León»): se sigue con la siguiente

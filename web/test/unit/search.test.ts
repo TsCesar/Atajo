@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { runSearch, rankAll, type Env } from '../../src/search/engine.ts';
 import { parseIntent } from '../../src/search/intent.ts';
 import { OpenIndex } from '../../src/search/openindex.ts';
-import { edits, match, sound, tokens, wordScore } from '../../src/search/text.ts';
+import { fromPhoton } from '../../src/search/parse.ts';
+import { edits, match, sound, tokens, typedAs, wordScore } from '../../src/search/text.ts';
 import type { Place } from '../../src/types.ts';
 
 // Respuestas de prueba con la forma de cada servicio. El caso del karting reproduce lo que pasa de verdad:
@@ -282,4 +283,75 @@ test('banco real (5.ª pasada): «Karting GP de León» también en CartoCiudad 
   const d = (a: [number, number], b: [number, number]) => Math.hypot((a[0] - b[0]) * 82, (a[1] - b[1]) * 111);
   assert.ok(d(r.hits[0].at, VALDESOGO) < 1, `primero ${r.hits[0].name} en ${r.hits[0].at}`);
   assert.equal(r.hits[0].src?.[0], 'cartociudad');
+});
+
+test('banco de 500 (2.ª pasada): el nombre repetido en la dirección y la forma jurídica no impiden que sea exacto', () => {
+  // «Alhama de Murcia, Murcia»: el municipio y su provincia. «Deutsche Bank, S.A»: así la llama el registro
+  assert.equal(match(tokens('Alhama de Murcia, Murcia'), 'Alhama de Murcia').exact, true);
+  assert.equal(match(tokens('Deutsche Bank, S.A'), 'Deutsche Bank').exact, true);
+  assert.equal(match(tokens('Deutsche Bank, S.A'), 'Deutsche Bank Park').exact, false);
+});
+
+test('banco de 500 (2.ª pasada): «Edgware station» es la estación que se llama Edgware, no «Edgware Road»', () => {
+  const q = tokens('Edgware station');
+  assert.equal(typedAs(q, 'Edgware', 'Estación de tren'), true);
+  assert.equal(typedAs(q, 'Edgware', 'Municipio'), false, 'un pueblo no es una estación');
+  assert.equal(typedAs(q, 'Edgware Road', 'Estación de tren'), false);
+  assert.equal(typedAs(tokens('Edgware'), 'Edgware', 'Estación de tren'), false, 'sin decir el tipo, no aplica');
+  const l = rankAll(tokens('Edgware station London'), 'Edgware station London', [[
+    { id: 'a', name: 'Edgware Road Station (Bakerloo)', kind: 'Edificio', icon: 'building', address: 'Edgware Road, Londres', at: [-0.1701, 51.5203], src: ['atlas'], imp: 0.67, conf: 0.85 },
+    { id: 'b', name: 'Edgware', kind: 'Estación de tren', icon: 'rail', address: 'Londres', at: [-0.2750, 51.6137], src: ['atlas'], imp: 0.64, conf: 0.85 },
+  ]], [-0.1276, 51.5072], { name: 'Londres', at: [-0.1276, 51.5072], town: true, strong: true, r: 27000, said: ['london'] });
+  assert.equal(l[0].id, 'b');
+});
+
+test('lo que solo encaja por otro de sus nombres lo dice y va detrás de lo que se llama así', () => {
+  const l = rankAll(tokens('Mezquita de Córdoba'), 'Mezquita de Córdoba', [[
+    { id: 'alias', name: 'Sabor a España', kind: 'Tienda', address: 'Calle Deanes, 2, Córdoba', at: [-4.7805, 37.8797], src: ['atlas'], conf: 0.84, tags: { alt_name: 'Mezquita-Córdoba' } },
+    { id: 'm', name: 'Mezquita-Catedral de Córdoba', kind: 'Atracción', address: 'Calle del Cardenal Herrero, 1, Córdoba', at: [-4.7796, 37.8790], src: ['atlas'], imp: 0.86, conf: 0.98 },
+  ]], [-3.7038, 40.4168], { name: 'Córdoba', at: [-4.7794, 37.8847], town: true, strong: true });
+  assert.equal(l[0].id, 'm');
+  assert.equal(l[0].as, undefined);
+  assert.equal(l.find((p) => p.id === 'alias')?.as, 'Mezquita-Córdoba');
+});
+
+test('Photon colgado: no se le espera más de lo normal, y lo que trae tarde se añade', async () => {
+  const waiting: ((v: unknown) => void)[] = [];
+  const place = { id: 'lp:ES:0:1:1', name: 'Casa Botines', kind: 'Museo', at: [-5.5703, 42.5985], address: 'Plaza de San Marcelo, 5, León', src: ['atlas'], conf: 0.95 } as Place;
+  const env = fakeEnv([[/photon/, () => new Promise((ok) => { waiting.push(ok); })]], {
+    index: null, atlas: { byName: async (_q: unknown, o: { ccs: string[] }) => ({ places: o.ccs.includes('ES') ? [place] : [], missing: [] }), full: async () => null } as unknown as Env['atlas'],
+  });
+  const seen: { n: number; done: boolean }[] = [], t0 = Date.now();
+  const r = await runSearch(env, 'Casa Botines', { near: LEON, deep: true }, (p) => seen.push({ n: p.hits.length, done: p.done }));
+  const ms = Date.now() - t0;
+  assert.ok(ms > 2000 && ms < 4000, `ha tardado ${ms} ms`);
+  assert.equal(r.done, true);
+  assert.equal(r.hits[0].name, 'Casa Botines');
+  assert.deepEqual(r.pending, [], 'nada queda dando vueltas en la pantalla');
+  assert.ok(r.failed.includes('osm'), 'se sabe que ha faltado uno');
+  assert.ok(!env.calls.some((u) => /nominatim/.test(u)), 'con algo que encaja no se molesta a Nominatim');
+  for (const answer of waiting) answer({ features: [photonFeature('Parada Casa Botines', [-5.5711, 42.5990], 'highway', 'bus_stop', { city: 'León' })] });
+  await new Promise((ok) => setTimeout(ok, 20));
+  assert.deepEqual(seen.at(-1), { n: 2, done: true }, 'lo que llega tarde se añade y la búsqueda sigue terminada');
+  assert.equal(fromPhoton({ features: [photonFeature('Parada Casa Botines', [-5.5711, 42.5990], 'highway', 'bus_stop')] })[0].kind, 'Parada de autobús', 'una parada no es una calle');
+});
+
+test('Photon colgado y nada que encaje: se tira de Nominatim sin esperar a que se rinda', async () => {
+  const env = fakeEnv([
+    [/photon/, () => new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('tiempo'), { kind: 'timeout' })), 4000))],
+    [/nominatim/, [{ osm_type: 'node', osm_id: 5, lat: '42.6', lon: '-5.57', name: 'Taller Zurbano', category: 'shop', type: 'car_repair', importance: 0.0001, address: { city: 'León' } }]],
+    [/cartociudad/, []],
+  ], { index: null, atlas: { byName: async () => ({ places: [], missing: [] }), full: async () => null } as unknown as Env['atlas'] });
+  let first = 0;
+  const t0 = Date.now(), r = await runSearch(env, 'Taller Zurbano', { near: LEON, deep: true }, (p) => { if (!first && p.hits.length) first = Date.now() - t0; });
+  assert.equal(r.hits[0].name, 'Taller Zurbano');
+  assert.ok(first > 0 && first < 3500, `primer resultado a los ${first} ms`);
+});
+
+test('un servidor que descansa no se pregunta ni se espera', async () => {
+  const env = fakeEnv([[/photon/, () => { throw new Error('no debería preguntarse'); }], [/nominatim/, []], [/cartociudad/, []]], { index: null, resting: (h) => h === 'photon.komoot.io' });
+  const t0 = Date.now(), r = await runSearch(env, 'Casa Botines', { near: LEON, deep: true });
+  assert.ok(Date.now() - t0 < 1000);
+  assert.ok(!env.calls.some((u) => /photon/.test(u)));
+  assert.ok(r.failed.includes('osm'));
 });

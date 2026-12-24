@@ -17,9 +17,12 @@ const uniq = (a: (string | undefined)[]) => a.filter((x, i): x is string => !!x 
 
 // --- --------------------------------------------------------------------
 
+/** En OpenStreetMap también son `highway` cosas que no son calles. */
+const ON_ROAD = /^(bus_stop|services|rest_area)$/;
+
 export function fromPhoton(j: any): Place[] {
   return (j?.features ?? []).map((f: any) => {
-    const p = f.properties ?? {}, street = p.osm_key === 'highway' || p.type === 'street';
+    const p = f.properties ?? {}, street = (p.osm_key === 'highway' && !ON_ROAD.test(p.osm_value ?? '')) || (p.osm_key !== 'highway' && p.type === 'street');
     const k = p.housenumber && !p.name ? { kind: 'Dirección', icon: 'marker' } : street ? { kind: 'Calle', icon: 'road' } : kindOf(p.osm_key ?? '', p.osm_value ?? '');
     const line = p.street ? (p.housenumber ? `${p.street}, ${p.housenumber}` : p.street) : undefined;
     const name = p.name ?? line ?? p.city ?? 'Sin nombre';
@@ -69,7 +72,7 @@ export function fromNominatim(j: any): Place[] {
       id: `osm:${r.osm_type?.[0] ?? 'n'}${r.osm_id}`,
       osm: r.osm_id ? `${r.osm_type[0]}${r.osm_id}` : undefined,
       name,
-      ...(r.category === 'highway' || r.category === 'building' ? { kind: 'Dirección', icon: 'marker' } : kindOf(r.category ?? '', r.type ?? '')),
+      ...((r.category === 'highway' && !ON_ROAD.test(r.type ?? '')) || r.category === 'building' ? { kind: 'Dirección', icon: 'marker' } : kindOf(r.category ?? '', r.type ?? '')),
       address: uniq([name === line ? undefined : line, town === name ? undefined : town, a.province ?? a.state]).join(', '),
       at: [+r.lon, +r.lat] as LngLat,
       tags: r.extratags ?? undefined,
