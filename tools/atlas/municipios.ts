@@ -191,19 +191,22 @@ export async function readMunis(file: string, cc = '', towns = townsOf(cc)): Pro
  * Pone a cada lugar su municipio y prepara la tabla del paquete. El nombre del municipio manda sobre la localidad que dice la
  * fuente, salvo en las direcciones de OpenStreetMap (`keep`).
  */
-export function assigner<P extends { at: LngLat; muni?: number; town?: string }>(find: (p: LngLat) => Muni | null, counties: Muni[], keep: (p: P) => boolean) {
-  const used = new Map<Muni, number>(), findCounty = locator(counties);
+export function assigner<P extends { at: LngLat; muni?: number; town?: string }>(find: (p: LngLat) => Muni | null, counties: Muni[], keep: (p: P) => boolean, regions = new Map<string, string>()) {
+  const used = new Map<Muni, number>(), findCounty = locator(counties), votes = new Map<Muni, Map<string, number>>();
   const mid = (m: Muni): LngLat => { if (m.at) return m.at; const c: LngLat = [(m.box[0] + m.box[2]) / 2, (m.box[1] + m.box[3]) / 2]; return inRings(m.rings, c) ? c : m.rings[0][0]; };
+  // La provincia la dicen sus sitios. El centro del contorno no vale: el de Almería cae en el mar, por la isla de Alborán, y se quedaba en «ES-AN»
+  const province = (m: Muni) => [...(votes.get(m) ?? [])].sort((a, b) => b[1] - a[1])[0]?.[0] ?? findCounty(mid(m))?.name ?? regions.get(m.region) ?? m.region;
   return {
     put(places: P[]) {
       for (const p of places) {
         const m = find(p.at);
         if (!m) { p.muni = undefined; continue; }
         if (!p.town || !keep(p)) p.town = m.name;
-        p.muni = m.id; used.set(m, (used.get(m) ?? 0) + 1);
+        const n = used.get(m) ?? 0; p.muni = m.id; used.set(m, n + 1);
+        if (n < 15) { const c = findCounty(p.at)?.name; if (c) { const v = votes.get(m) ?? votes.set(m, new Map()).get(m)!; v.set(c, (v.get(c) ?? 0) + 1); } }
       }
     },
-    rows: (): MuniRow[] => [...used].sort((a, b) => a[0].id - b[0].id).map(([m, n]) => ({ id: m.id, name: m.name, region: findCounty(mid(m))?.name ?? m.region, box: m.box, n, ...(m.alt ? { alt: m.alt } : {}) })),
+    rows: (): MuniRow[] => [...used].sort((a, b) => a[0].id - b[0].id).map(([m, n]) => ({ id: m.id, name: m.name, region: province(m), box: m.box, n, ...(m.alt ? { alt: m.alt } : {}) })),
   };
 }
 

@@ -1,23 +1,22 @@
-import { bboxOf, decodePolyline, inBbox, pointInPolygon, type BBox, type LngLat } from '../util/geo.ts';
-import { ARCS, PROVINCES } from './spain.gen.ts';
+import { decodePolyline, inBbox, pointInPolygon, type BBox, type LngLat } from '../util/geo.ts';
+import { ARCS, BOXES, PROVINCES } from './spain.gen.ts';
 
 interface Province {
   id: string;
   name: string;
   box: BBox;
-  rings: LngLat[][];
+  readonly rings: LngLat[][];
 }
 
 let provinces: Province[] | null = null;
+const arcs: LngLat[][] = [], arc = (i: number) => (arcs[i] ??= decodePolyline(ARCS[i], 3));
 
+/** Las provincias, con el contorno de cada una sin preparar hasta que se mira. */
 function load(): Province[] {
-  if (provinces) return provinces;
-  const arcs = ARCS.map((a) => decodePolyline(a, 3));
-  provinces = PROVINCES.filter(([id]) => id !== '54').map(([id, name, rs]) => {
-    const rings = rs.map((r) => r.flatMap((i) => (i < 0 ? arcs[~i].slice().reverse() : arcs[i])));
-    return { id, name: name.split('/')[0], box: bboxOf(rings.flat()), rings };
-  });
-  return provinces;
+  return (provinces ??= PROVINCES.map(([id, name, rs], k) => {
+    let rings: LngLat[][] | undefined;
+    return { id, name: name.split('/')[0], box: [0, 1, 2, 3].map((n) => BOXES[k * 4 + n] / 1000) as BBox, get rings() { return (rings ??= rs.map((r) => r.flatMap((i) => (i < 0 ? arc(~i).slice().reverse() : arc(i))))); } };
+  }).filter((x) => x.id !== '54'));
 }
 
 /** Provincia española que contiene el punto (contorno simplificado: ~1 km de margen). */

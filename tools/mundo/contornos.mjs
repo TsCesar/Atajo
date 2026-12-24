@@ -37,3 +37,4 @@ const COUNTRIES = [...by].sort((a, b) => a[0].localeCompare(b[0])).map(([cc, r])
 const s = `// Generado con tools/mundo/contornos.mjs a partir de Natural Earth 1:10m (dominio público), simplificado (~1 km).\n/** Tramos de frontera y costa como polilíneas codificadas (precisión 2). */\nexport const ARCS: string[] = ${JSON.stringify(enc)};\n/** [código, nombre, contornos como índices de ARCS (negativo = al revés)] */\nexport const COUNTRIES: [string, string, number[][]][] = ${JSON.stringify(COUNTRIES)};\n`;
 fs.writeFileSync('web/src/api/world.gen.ts', s);
 console.log(s.length, 'bytes', COUNTRIES.length, 'países', enc.length, 'arcos; sin código:', miss.join(', '));
+console.log('Falta: node --experimental-strip-types tools/mundo/recuadros.ts');

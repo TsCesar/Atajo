@@ -57,9 +57,10 @@ export function diff(prev: Map<string, Row>, now: Work[], ymNow: number, o: { be
     const ids = [...new Set(p.ids ?? [p.id])];
     rows.push({ p: clean(p), ids, miss: 0 });
     if (!prev.size) continue;
-    const old = ids.map((i) => byAlias.get(i)).find((r): r is Row => !!r);
+    const was = ids.map((i) => byAlias.get(i)).filter((r): r is Row => !!r), old = was[0];
     if (!old) { fresh.push(p); continue; }
-    used.add(old);
+    // Todas: dos fichas de antes que ahora son una no han desaparecido. Con solo la primera, los repetidos ya unidos volvían como «información antigua»
+    for (const r of was) used.add(r);
     const o = old.p;
     if (o.since && months(o.since, ymNow) <= 6) rows[rows.length - 1].p.since = o.since;
     if (o.state !== 'cerrado' && p.state === 'cerrado') add('cerrado', p, o.state);

@@ -58,7 +58,7 @@ async function bands(): Promise<[number, number][]> {
 }
 
 // 2. Municipios (antes de fundir: Overture trae a veces la localidad de otra provincia)
-const { munis, counties, find, cities } = arg('mun') ? await readMunis(arg('mun'), cc) : { munis: [] as Muni[], counties: [] as Muni[], find: () => null, cities: 0 };
+const { munis, counties, regions, find, cities } = arg('mun') ? await readMunis(arg('mun'), cc) : { munis: [] as Muni[], counties: [] as Muni[], regions: new Map<string, string>(), find: () => null, cities: 0 };
 let findMuni: (p: [number, number]) => Muni | null = find;
 log(`Municipios: ${munis.length}, ${cities} reconocidos por el nombre de su ciudad; provincias: ${counties.length}`);
 
@@ -102,7 +102,7 @@ if (arg('recortar') && munis.length > 3) { const n = places.length, l = places.f
     log(`Fuera de un municipio con contorno: ${((miss / seen) * 100).toFixed(0)} %; ahí se usan las ${counties.length} divisiones mayores`);
   }
 }
-const muni = assigner(findMuni, counties, (p: AtlasPlace) => p.src === SRC.osm);
+const muni = assigner(findMuni, counties, (p: AtlasPlace) => p.src === SRC.osm, regions);
 muni.put(places);
 if (cc === 'ZZ') cityOfFamous(places);
 else log(`Repetidos, unidos: ${uniteSights(places)} monumentos y museos, ${uniteTwins(places)} negocios`);

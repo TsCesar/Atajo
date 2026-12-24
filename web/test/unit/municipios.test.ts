@@ -45,6 +45,14 @@ test('municipio: los lugares llevan el nombre bueno y la dirección que escribi�
   assert.deepEqual([r.length, r[0].name, r[0].alt, r[0].region, r[0].n], [1, 'Santiago de Compostela', 'Santiago', 'La Coruña', 2]);
 });
 
+test('provincia: la dicen los sitios del municipio, no el centro de su contorno', async () => {
+  // El contorno de Almería llega a la isla de Alborán y su centro cae en el mar: se quedaba en «ES-AN», ella sola
+  const P: LngLat = [-2.46, 36.84], { find, counties, regions } = await prepare([{ ...row('region', 'Andalucía', P, 200), r: 'ES-AN' }, ...Array.from({ length: 16 }, (_, i) => row('county', i ? `Provincia ${i}` : 'Almería', i ? [-7 + (i % 4) * 0.3, 41 + Math.floor(i / 4) * 0.3] : P, i ? 20 : 60)),
+    { ...row('locality', 'Almería', P, 10), r: 'ES-AN', g: JSON.stringify({ type: 'MultiPolygon', coordinates: [sq([-3.03, 35.94], 1).coordinates, sq(P, 10).coordinates] }) }, { ...row('locality', 'Ceuta', [-5.32, 35.89], 5), r: 'ES-CE' }, { ...row('region', 'Ceuta', [-5.32, 35.89], 5), r: 'ES-CE' }]);
+  const m = assigner(find, counties, () => false, regions); m.put([{ at: P }, { at: [-2.45, 36.85] as LngLat }, { at: [-5.32, 35.89] as LngLat }]);
+  assert.deepEqual(m.rows().map((r) => [r.name, r.region]).sort(), [['Almería', 'Almería'], ['Ceuta', 'Ceuta']]);
+});
+
 test('nomenclátor: los municipios de España están, y lo conocido del mundo sabe en qué ciudad está', () => {
   assert.ok(townsOf('ES').length > 8000);
   const famous = [{ at: [2.2945, 48.8584] as LngLat, town: 'Francia' }, { at: [139.7798, 35.5494] as LngLat, town: 'Tokyo, Japón' }, { at: [-72.545, -13.1631] as LngLat, town: 'Perú' }];

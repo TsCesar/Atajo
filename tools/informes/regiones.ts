@@ -26,15 +26,16 @@ for (const l of LAYERS) {
 const g = JSON.parse(fs.readFileSync(new URL('../../web/public/ciudades.json', import.meta.url), 'utf8')) as { n: string[]; x: number[]; y: number[]; c: string; p: number[] }, gcc = g.c.split(' ');
 const scale = Math.max(...g.x.map(Math.abs)) > 360 ? 1000 : 1, plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim();
 const byName = new Map<string, typeof munis>(); for (const m of munis) for (const n of [m.name, m.alt ?? ''].filter(Boolean)) (byName.get(plain(n)) ?? byName.set(plain(n), []).get(plain(n))!).push(m);
-let lost = 0;
+// De cada municipio, la población que se llama como él (el nomenclátor trae además barrios y pedanías, que ya están contados en ella)
+const pop = new Map<number, number>();
 g.n.forEach((n, i) => {
   if (gcc[i] !== cc || !g.p[i]) return;
-  const at = [g.x[i] / scale, g.y[i] / scale], inside = (m: (typeof munis)[number], e = 0.02) => at[0] >= m.box[0] - e && at[0] <= m.box[2] + e && at[1] >= m.box[1] - e && at[1] <= m.box[3] + e;
-  const m = n.split('|').flatMap((x) => byName.get(plain(x)) ?? []).find((m) => inside(m)) ?? munis.filter((m) => inside(m, 0)).sort((a, b) => (a.box[2] - a.box[0]) * (a.box[3] - a.box[1]) - (b.box[2] - b.box[0]) * (b.box[3] - b.box[1]))[0];
-  if (m) row(m.region).pop += g.p[i]; else lost += g.p[i];
+  const at = [g.x[i] / scale, g.y[i] / scale], m = n.split('|').flatMap((x) => byName.get(plain(x)) ?? []).find((m) => at[0] >= m.box[0] - 0.02 && at[0] <= m.box[2] + 0.02 && at[1] >= m.box[1] - 0.02 && at[1] <= m.box[3] + 0.02);
+  if (m) pop.set(m.id, Math.max(pop.get(m.id) ?? 0, g.p[i] * 1000));
 });
+for (const m of munis) row(m.region).pop += pop.get(m.id) ?? 0;
 for (const m of munis) { const x = R.get(m.region); if (x) { x.munis++; if ((per.get(m.id) ?? 0) < 10) x.sparse++; } }
-const es = (n: number, d = 0) => n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: true }), rows = [...R].filter(([, x]) => x.n > 500 && x.pop > 1000).sort((a, b) => a[0].localeCompare(b[0], 'es'));
+const es = (n: number, d = 0) => n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: true }), rows = [...R].filter(([, x]) => x.n > 500 && x.pop > 20000).sort((a, b) => a[0].localeCompare(b[0], 'es'));
 const mil = (x: Row, k?: string) => ((k ? x.k[k] ?? 0 : x.n) / x.pop) * 1000, sum = (h: (x: Row) => number) => rows.reduce((s, [, x]) => s + h(x), 0);
 console.log(`Sitios que no constan cerrados, por provincia. «Por mil» es por cada mil habitantes.
 
@@ -47,4 +48,4 @@ const sparse = sum((x) => x.sparse), total = sum((x) => x.munis);
 console.log(`
 **Dónde falta más.** Con menos sitios por habitante: ${low((x) => mil(x))}. Con menos bares y restaurantes por habitante: ${low((x) => mil(x, 'comer'))}. Con menos
 información contrastada: ${low((x) => x.ok / x.n)}. En ${es(sparse)} de ${es(total)} municipios hay menos de diez sitios: casi todos son pueblos muy pequeños.`);
-console.error(`habitantes ${es(sum((x) => x.pop))}, sin provincia ${es(lost)}`);
+console.error(`habitantes ${es(sum((x) => x.pop))} en ${pop.size} municipios`);

@@ -1,16 +1,21 @@
 /** En qué país está un punto, sin red (contornos simplificados de Natural Earth, unos 2 km de margen). */
-import { bboxOf, decodePolyline, pointInPolygon, type BBox, type LngLat } from '../util/geo.ts';
-import { ARCS, COUNTRIES } from './world.gen.ts';
+import { decodePolyline, pointInPolygon, type BBox, type LngLat } from '../util/geo.ts';
+import { ARCS, BOXES, COUNTRIES } from './world.gen.ts';
 
-interface Country { cc: string; name: string; parts: { box: BBox; ring: LngLat[] }[] }
+/** Tramos ya descodificados. Son 80.000 puntos en todo el mundo: solo se preparan los de los países que se miran. */
+const arcs: LngLat[][] = [], arc = (i: number) => (arcs[i] ??= decodePolyline(ARCS[i], 2));
+class Part {
+  box: BBox;
+  private ids: number[];
+  private pts?: LngLat[];
+  constructor(ids: number[], k: number) { this.ids = ids; this.box = [BOXES[k * 4] / 100, BOXES[k * 4 + 1] / 100, BOXES[k * 4 + 2] / 100, BOXES[k * 4 + 3] / 100]; }
+  get ring(): LngLat[] { return (this.pts ??= this.ids.flatMap((i) => (i < 0 ? arc(~i).slice().reverse() : arc(i)))); }
+}
+interface Country { cc: string; name: string; parts: Part[] }
 let list: Country[] | null = null;
 function load(): Country[] {
-  if (list) return list;
-  const arcs = ARCS.map((a) => decodePolyline(a, 2));
-  return (list = COUNTRIES.map(([cc, name, rs]) => ({
-    cc, name,
-    parts: rs.map((r) => { const ring = r.flatMap((i) => (i < 0 ? arcs[~i].slice().reverse() : arcs[i])); return { box: bboxOf(ring), ring }; }),
-  })));
+  let k = 0;
+  return (list ??= COUNTRIES.map(([cc, name, rs]) => ({ cc, name, parts: rs.map((r) => new Part(r, k++)) })));
 }
 const names = new Map(COUNTRIES.map(([cc, n]) => [cc, n]));
 export const countryName = (cc: string) => names.get(cc) ?? cc;

@@ -83,6 +83,8 @@ class MapView {
       // Perfiles ligeros (teléfonos y tablets con poca memoria): menos teselas guardadas en memoria
       maxTileCacheSize: this.q.lite ? LITE_TILE_CACHE : null,
       localIdeographFontFamily: 'sans-serif',
+      // El estilo lo escribe la app y lo comprueba test/unit/style.test.ts: repasarlo en cada arranque retrasa el mapa para nada
+      validateStyle: __DEV__,
     } as ConstructorParameters<typeof GlMap>[0]));
     installImages(map, () => this.opts.dark);
     map.touchPitch.enable();
@@ -143,7 +145,7 @@ class MapView {
       return;
     }
     this.ready = false;
-    this.map.setStyle(this.style(), { diff: false });
+    this.map.setStyle(this.style(), { diff: false, validate: __DEV__ });
   }
 
   get dark() {

@@ -245,6 +245,13 @@ test('cambios entre generaciones: apertura, cierre, traslado, horario y desapari
   assert.equal(r.kept.length, 1); assert.equal(r.kept[0].p.state, 'antiguo', 'se conserva marcado como antiguo');
 });
 
+test('dos fichas repetidas que ahora son una no vuelven como información antigua', () => {
+  const prev = new Map<string, Row>(), add = (p: Work) => prev.set(p.id, { p, ids: [p.id], miss: 0 });
+  add(W('g1', 'Break Thyme', [-3.68, 40.43], 'restaurant', { src: SRC.meta })); add(W('g2', 'Break Thyme', [-3.679, 40.4306], 'restaurant', { src: SRC.meta }));
+  const r = diff(prev, [W('g1', 'Break Thyme', [-3.68, 40.43], 'restaurant', { src: SRC.meta, ids: ['g1', 'g2'] })], 202612);
+  assert.deepEqual([r.rows.length, r.kept.length, r.changes.length], [1, 0, 0]);
+});
+
 test('cambios entre generaciones: sucursales nuevas de una marca y cambios en lo que ofrece un sitio', () => {
   const prev = new Map<string, Row>(), add = (p: Work) => prev.set(p.id, { p, ids: [p.id], miss: 0 });
   add(W('n1', 'Mercadona', [-5.57, 42.6], 'shop:supermarket', { brand: 'Mercadona', src: SRC.osm })); add(W('n2', 'Taller Paco', [-5.58, 42.6], 'shop:car_repair', { web: 'tallerpaco.es/astorga', src: SRC.osm }));
