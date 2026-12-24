@@ -1,10 +1,7 @@
 # Países que se generan al cambiar este fichero (uno por línea; «ES 260101» parte de una generación antigua)
-# Lote 16 (24/12): los que no se pudieron descargar o no pasaron la comprobación. Desde este lote lo leído de cada fuente se
-# guarda, y rehacer un país con reglas nuevas ya no vuelve a pedirlo.
-ES
-DE
+# Lote 17 (24/12): con las clases críticas por nombre y la fiabilidad medida. Usan lo ya leído de cada fuente.
+SI
 PT
 EE
-SI
 MT
-ZZ
+DE
