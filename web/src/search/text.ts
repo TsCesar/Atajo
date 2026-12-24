@@ -11,24 +11,51 @@ const pairs = (from: string, to: string): Record<string, string> => { const t = 
 /** Griego y cirílico se pasan a nuestras letras: «Μυκήνες» y «Mykines», «Београд» y «Beograd» son lo mismo. */
 const GREEK = pairs('αβγδεζηθικλμνξοπρσςτυφχψω', 'a v g d e z i th i k l m n x o p r s s t y f ch ps o');
 const CYRILLIC = pairs('абвгґдђежзѕиіјклљмнњопрстћуфхцчџшщъыьэюяє', 'a b v g g d d e zh z dz i i j k l l m n n o p r s t c u f h ts ch dzh sh sht a y  e yu ya ie');
-/** Escrituras que se comparan tal cual: chino, japonés, coreano, árabe, hebreo, tailandés, georgiano, hindi… El alargamiento «ー» también es suyo. */
-const KEPT = String.raw`(?![\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}])[\p{L}\p{M}]|ー`;
-const APART = new RegExp(`(?:(?![a-z0-9ñ]|${KEPT})[^])+`, 'gu'), HAN = String.raw`\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー\p{Script=Hangul}\p{Script=Thai}`;
-/** Donde acaba una palabra aunque no haya espacio: «JR京都駅», «京都タワー» (un solo katakana, como en «関ヶ原», va dentro). */
-const SEAM = new RegExp(`(?<=[a-z0-9ñ])(?=[${HAN}])|(?<=[${HAN}])(?=[a-z0-9ñ])|(?<=[\\p{Script=Han}\\p{Script=Hiragana}])(?=[\\p{Script=Katakana}ー]{2})|(?<=[\\p{Script=Katakana}ー]{2})(?=[\\p{Script=Han}\\p{Script=Hiragana}])`, 'gu');
+/**
+ * Qué es cada signo de lo que no es latino, por bloques de 256 y solo los que aparecen: 0 separa palabras, 1 es letra nuestra o cifra,
+ * 2 letra de una escritura con espacios (árabe, hebreo, georgiano, hindi), 3 de las que van seguidas (chino, japonés, coreano, tailandés)
+ * y 4 katakana. Con una tabla, porque preguntarlo con expresiones regulares tarda diez veces más.
+ */
+const BLOCKS: (Uint8Array | undefined)[] = [];
+function block(b: number): Uint8Array {
+  const t = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) {
+    const c = String.fromCharCode(b * 256 + i);
+    t[i] = /[a-z0-9ñ]/.test(c) ? 1 : /[\p{Script=Katakana}ー]/u.test(c) ? 4 : /(?=[\p{L}\p{M}])[\p{Script=Han}\p{Script=Hiragana}\p{Script=Hangul}\p{Script=Thai}]/u.test(c) ? 3 : /(?![\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}])[\p{L}\p{M}]/u.test(c) ? 2 : 0;
+  }
+  return (BLOCKS[b] = t);
+}
+/** Separa las palabras: por los signos y donde cambia la escritura aunque no haya espacio («JR京都駅», «京都タワー»; un solo katakana, como en «関ヶ原», va dentro). */
+function apart(s: string): string {
+  let out = '', last = 0, run = 0, from = 0;
+  for (let i = 0; i < s.length; i++) {
+    const n = s.charCodeAt(i);
+    // Los caracteres chinos poco usados van en dos mitades (D840–D88F y DC00–DFFF); los emoji, también, y esos separan
+    const k = n >= 0xd840 && n <= 0xd88f ? 3 : n >= 0xdc00 && n <= 0xdfff ? (last === 3 && s.charCodeAt(i - 1) >= 0xd840 && s.charCodeAt(i - 1) <= 0xd88f ? 3 : 0) : (BLOCKS[n >> 8] ?? block(n >> 8))[n & 255];
+    if (!k) { if (last) out += s.slice(from, i) + ' '; last = 0; run = 0; continue; }
+    if (!last) from = i;
+    else if (k !== last) {
+      const two = (x: number) => { const m = s.charCodeAt(x); return !(m >= 0xd800 && m <= 0xdfff) && (BLOCKS[m >> 8] ?? block(m >> 8))[m & 255] === 4; };
+      if ((last === 1 && k > 2) || (k === 1 && last > 2) || (last === 3 && k === 4 && i + 1 < s.length && two(i + 1)) || (last === 4 && k === 3 && run > 1)) { out += s.slice(from, i) + ' '; from = i; }
+    }
+    run = k === 4 ? (last === 4 ? run + 1 : 1) : 0;
+    last = k;
+  }
+  return last ? out + s.slice(from) : out;
+}
 const DIGITS = [0x660, 0x6f0, 0x966, 0x9e6, 0xe50, 0xff10];
 
 /** Las letras de `s` como se comparan: minúsculas, sin tildes ni diéresis (la ñ se conserva), y los signos aún en su sitio. */
 export function bare(s: string): string {
   const t = s.toLowerCase();
   if (!/[^\x00-\x7f]/.test(t)) return t.replace(/['`]/g, '');
-  let u = t.replace(/ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05c7\u0640\u064b-\u065f\u0670\u200b-\u200f\u2060\ufeff]/g, '').replace(/\u0001/g, 'ñ')
+  let u = t.replace(/ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u0640\u064b-\u065f\u0670\u200b-\u200f\u2060\ufeff]/g, '').replace(/\u0001/g, 'ñ')
     .replace(/[ßøłđðþæœıħŋŧəĸſ]/g, (c) => LETTER[c]).replace(/[’'`´‘ʼʻʿʾ]/g, '');
   if (/[\u0370-\u04ff]/.test(u)) u = u.replace(/ου/g, 'ou').replace(/([αεη])υ/g, '$1v').replace(/γ(?=[γκξχ])/g, 'n').replace(/(?<!\p{L})μπ/gu, 'b').replace(/(?<!\p{L})ντ/gu, 'd').replace(/[α-ω]/g, (c) => GREEK[c] ?? c).replace(/[а-џґ]/g, (c) => CYRILLIC[c] ?? c);
   // Lo que queda con letras de otra escritura: anchura completa, cifras de cada país y variantes de la misma letra árabe
   if (/[^\x00-\u036f\u2000-\u206f]/.test(u)) u = u.normalize('NFC').replace(/[\uff01-\uff5e]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0).toLowerCase())
     .replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f\u09e6-\u09ef\u0e50-\u0e59\uff10-\uff19]/g, (c) => { const n = c.charCodeAt(0); return String(n - DIGITS.find((z) => n >= z && n < z + 10)!); })
-    .replace(/[ىی]/g, 'ي').replace(/ک/g, 'ك').replace(/ة/g, 'ه').replace(SEAM, ' ');
+    .replace(/[ىی]/g, 'ي').replace(/ک/g, 'ك').replace(/ة/g, 'ه');
   return u;
 }
 /** ¿Hay letras que no son de las nuestras? Ahí no se perdonan erratas: 東大寺 y 西大寺 son dos templos. */
@@ -37,7 +64,7 @@ const exotic = (w: string) => /[^a-z0-9ñ]/.test(w);
 /** Minúsculas, sin tildes ni diéresis (la ñ se conserva) y sin signos. */
 export function fold(s: string): string {
   const t = bare(s);
-  return (/[^\x00-\x7fñ]/.test(t) ? t.replace(APART, ' ') : t.replace(/[^a-z0-9ñ]+/g, ' ')).trim();
+  return /[^\x00-\u036f\u2000-\u206f]/.test(t) ? apart(t).trimEnd() : t.replace(/[^a-z0-9ñ]+/g, ' ').trim();
 }
 
 /** Palabras que no ayudan a distinguir un sitio de otro. */

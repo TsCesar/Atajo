@@ -4,11 +4,13 @@
  * versión; lo que no se reconoce se muestra como «Lugar» y nunca se inventa una categoría.
  */
 
+import { AIRPORT, BUS, FIRE, HOSPITAL, POLICE, POST, TRAIN } from './critical.ts';
+
 /**
  * Versión de estas reglas. Se sube al cambiar qué cuenta como hospital, taller, estación…: al comparar dos generaciones de un
  * país hechas con reglas distintas, una caída en esas categorías es lo que se busca y no un fallo de los datos.
  */
-export const RULES_V = 2;
+export const RULES_V = 3;
 
 type Rule = [RegExp, string, string, string?];
 
@@ -127,33 +129,25 @@ const BY_NAME: [RegExp, string][] = [
   [/\bparking\b|\baparcamiento\b/i, 'parking'],
   [/\bfarmacia\b/i, 'pharmacy'],
 ];
-/**
- * Donde equivocarse se paga caro (una urgencia, un tren), la clase no basta: los datos abiertos llaman «hospital» a
- * consultas de fisioterapia, «fire_station» a tiendas de extintores y «bus_station» a empresas de autocares. Lo que no
- * lleva en el nombre la palabra que toca pierde la categoría y queda con una más prudente. Los de verdad que no la llevan
- * están en OpenStreetMap, que no pasa por aquí.
- */
+/** Las clases en las que hace falta que lo diga también el nombre (critical.ts). */
 const MUST: Record<string, { yes: RegExp; no?: RegExp; else: Rule }> = {
-  hospital: {
-    yes: /\bhospi(?!ce|talet|tality)|h[oô]pital|ospedale|policlinico universitario|policl[ií]nico san|krankenhaus|klinikum|uniklinik|ziekenhuis|medisch centrum|sygehus|sjukhus|sykehus|sairaala|szpital|nemocni[cč]|bolni[cč]|bolnișnic|\bspital(?!er)|k[oó]rh[aá]z|haigla|slimn[iī]c|ligonin|hastane|\bmedical cent(er|re)\b|infirmary|rumah sakit|b[eệ]nh vi[eệ]n|νοσοκομε|больниц|болниц|госпитал|лікарн|מרכז רפואי|בית.?חולים|مستشفى|医院|醫院|病院|병원|โรงพยาบาล|अस्पताल/i,
-    no: /veterin|animal|mascota|hospital de d[ií]a\b|hospitales? (s\.?l|s\.?a)|peluche|m[oó]vil|calzado|\bbar\b|tanatorio|sindica|\bugt\b|ccoo|farmacia|pharmac|laborator|\btram|parada|\bmetro\b|parking|aparcam|equin|hermanas|germanes|fundaci|peregrin|\bciber\b|residencia|capilla|cafeter|asociaci|associaci|helip/i,
-    else: [/./, 'Centro médico', 'doctor', 'clinic'],
-  },
+  hospital: { ...HOSPITAL, else: [/./, 'Centro médico', 'doctor', 'clinic'] },
   // «Pharmacy» y «drugstore» son también las droguerías alemanas y las tiendas de cosmética: allí no venden medicinas
   pharmacy: { yes: /./, no: /^(?!.*(farm[aàáâ]|pharm|apothe|apoth[eé]|apte[kc]|aptiek|apoteek|apotek|apteek|ljekarn|lekar|l[eé]k[aá]r|botika|eczane|vaistin|gy[oó]gyszer|patika|parafarm|chemist)).*(body shop|l.?occitane|\bdm\b|dm.drogerie|rossmann|\bm[uü]ller( deutschland| drogerie.*| ltd.*)?$|\bdouglas$|sephora|rituals|\bkiko\b|yves rocher|\blush\b|\bsally\b|drogeri|droguer|drogheri|drogaria e perf|perfum|parf[uü]m|cosm[eéè]ti|kosmeti|est[eé]tic|\bbeauty|belleza|\bnails?\b|nagelst|tattoo|herbolari|erboristeria|reformhaus|veterinari|tierarzt|dent(al|ist)|zahnarzt|peluquer|friseur|coiffeur|salon)/i, else: [/./, 'Salud y belleza', 'shop'] },
-  fire: { yes: /bomb(er|eir)|pompier|pompieri|vigili del fuoco|feuerwehr|brandweer|brand(v[aæ]|stat|k[aå]r)|r[aä]ddning|palo(asema|laitos)|stra[zż]|hasi[cč]|t[űu]zolt|pompieri|vatrogas|gasilsk|itfaiye|pumpur|πυροσβ|пожар|пожеж|消防|소방|\bfire\b.*\b(station|dept|department|rescue|brigade|house|hall|district)|\b(cfa|rfs)\b|إطفاء|מכבי/i, no: /extint|extinct|extincteur|estintor|fire ?(fox|protection|safety)|academia|oposi|asociaci|bicentenario|museo/i, else: FIRM_RULE() },
-  police: { yes: /polic|pol[ií]zia|polizei|politi|polis\b|polis[ií]|guardia (civil|urbana|di finanza)|guarda (nacional|municipal)|\bgnr\b|\bpsp\b|mossos|ertzain|gendarmer|carabinier|questura|comisar|comissar|commissariat|rend[őo]r|jandarm|sheriff|garda\b|αστυνομ|полиц|поліц|警察|경찰|shurta|شرطة|משטרה/i, no: /sindicat|asociaci|juzgado|academia|oposi|liceo|hermandad|uniform/i, else: FIRM_RULE() },
-  train: { yes: /estaci|estaç|station|(^|[^\p{L}])gare([^\p{L}]|$)|geltoki|bahnhof|stazione|apeader|\brenfe\b|\badif\b|\bfeve\b|cercan[ií]as|rodalies|euskotren|\bfgc\b|tren\b|train|rail|dworzec|stacja|n[aá]dra[zž]|p[aá]lyaudvar|kolodv|gar[aă]\b|jernban|asema|σταθμ|вокзал|станц|гара\b|駅|站|역|สถานี|محطة|תחנת/iu, no: /servicio|gasolin|taxi|estanco|\bbar\b|hotel|caf[eé]|restaur|metro\b|tranv|modelismo|juguet/i, else: [/./, 'Transporte', 'rail'] },
-  bus: { yes: /(estaci|estaç|station|terminal|(^|[^\p{L}])gare([^\p{L}]|$)|geltoki|bahnhof|stazione|autostazione|dworzec|n[aá]dra[zž]|intercambiador|interchange|p[aá]lyaudvar|kolodv|autogar|otogar|garaj[iı]|автовокзал|автостанц|автогара|バスターミナル|客运|터미널|ขนส่ง)/iu, no: /servicio|gasolin|taxi|metro|ferry|villa|vacacion|hotel|apartament|\bbar\b|caf[eé]|restaur|carga|mercanc|transportes? de|\bparada\b|bus stop/i, else: [/./, 'Transporte', 'bus'] },
-  airport: { yes: /aer[oò]p[uo]|aeroport|a[eé]r[oô]port|airport|airfield|aerodrom|a[eé]r[oó]drom|air ?strip|air ?base|base a[eé]rea|helip|h[eé]liport|flughafen|flugplatz|fliegerhorst|luchthaven|vliegveld|lufthavn|flygplats|flyplass|lentoas|lotnisko|leti[sš]|letali|zra[cč]n|rep[uü]l[oő]t|lennuj|lidosta|oro uostas|havaliman|αερολιμ|аэропорт|аеропорт|летищ|空港|机场|機場|공항|สนามบิน|ท่าอากาศ|مطار|sân bay|bandar(a| udara)/i, no: /parking|transfer|taxi|shuttle|hotel|traslad|alquiler|rent a car|aparca/i, else: [/./, 'Lugar', 'marker'] },
-  post: { yes: /corre[uo]s|correios|\bpost|la poste|poste\b|\bposte|usps|royal mail|poczta|po[sš]ta|csekk|\bctt\b|sda\b|bpost|kargo|почт|пошт|пощ|ταχυδρ|邮|郵|우체국|ไปรษณีย์|بريد|דואר/i, no: /\bseur\b|\bmrw\b|nacex|tipsa|envial|\bups\b|\bdhl\b|fedex|mailbox|mail boxes|postal(es)?\b.*(tarjet|recuerd)/i, else: [/./, 'Paquetería', 'post'] },
+  fire: { ...FIRE, else: FIRM_RULE() },
+  police: { ...POLICE, else: FIRM_RULE() },
+  train: { ...TRAIN, else: [/./, 'Transporte', 'rail'] },
+  bus: { ...BUS, else: [/./, 'Transporte', 'bus'] },
+  airport: { ...AIRPORT, else: [/./, 'Lugar', 'marker'] },
+  post: { ...POST, else: [/./, 'Paquetería', 'post'] },
   atm: { yes: /./, no: /bitcoin|cripto|crypto|\bbtc\b/i, else: FIRM_RULE() },
 };
 function FIRM_RULE(): Rule { return [/./, 'Empresa y servicios', 'commercial']; }
 /** Clase que le toca de verdad a un lugar por su categoría de origen y su nombre. */
 const placed = (cat: string, name: string): Rule | undefined => {
-  const r = find(cat), m = r?.[3] ? MUST[r[3]] : undefined;
-  return m && name && (!m.yes.test(name) || m.no?.test(name)) ? m.else : r;
+  // La «İ» turca no es la «i» para las expresiones regulares: «İtfaiye» se quedaba sin ser un parque de bomberos
+  const r = find(cat), m = r?.[3] ? MUST[r[3]] : undefined, n = m && name.replace(/İ/g, 'I');
+  return m && n && (!m.yes.test(n) || m.no?.test(n)) ? m.else : r;
 };
 
 export const appCategoryOfPlace = (cat: string, name: string) => {

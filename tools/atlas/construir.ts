@@ -82,7 +82,7 @@ log(`Oficiales sin posición: ${unplaced.length}`);
 
 // 3 bis. Textos mal codificados, nombres vacíos y los que dicen ellos mismos que el sitio ha cerrado
 const limpio: CleanStats = { textos: 0, sinNombre: 0, cierres: 0, temporales: 0 };
-{ let k = 0; for (const p of places) if (tidy(p, limpio, ymNow)) places[k++] = p; places.length = k; log(`Limpieza: ${JSON.stringify(limpio)}`); }
+{ let k = 0; for (const p of places) if (tidy(p, limpio, ymNow, cc)) places[k++] = p; places.length = k; log(`Limpieza: ${JSON.stringify(limpio)}`); }
 
 // 4. Wikidata: importancia (en cuántas Wikipedias está), foto, protección y lo que las demás fuentes no tienen
 const wd: WdRow[] = [];

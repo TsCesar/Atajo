@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import { door, uniteSights, uniteTwins, type Work } from '../../../tools/atlas/fusion.ts';
 import { cut, address, quiet, clean, nameSays, tidy } from '../../../tools/atlas/limpieza.ts';
 import { SRC } from '../../src/atlas/format.ts';
+import { CATEGORIES } from '../../src/api/overpass.ts';
+import { categoryTest } from '../../src/atlas/kinds.ts';
 
 const st = () => ({ textos: 0, sinNombre: 0, cierres: 0, temporales: 0 });
 const place = (name: string, cat = 'restaurant', o: Partial<Work> = {}): Work => ({ id: name, name, at: [-5.57, 42.6], cat, q: 80, state: 'unico', date: 202611, src: SRC.meta, ...o });
@@ -82,3 +84,10 @@ test('direcciones de los registros, como las escribiría una persona', () => {
 test('nombres escritos a gritos', () => {
   for (const [a, b] of [['PISTA POLIESPORTIVA LA PAU', 'Pista Poliesportiva la Pau'], ["PORT DE L'AMPOLLA", "Port de l'Ampolla"], ['CAP DR. JOSEP TORNER', 'CAP Dr. Josep Torner'], ['BIBLIOTECA I AULA ANTONI JONCH', 'Biblioteca i Aula Antoni Jonch'], ['INSTITUT JAUME I', 'Institut Jaume I'], ['ZINEMA7 HOTEL', 'ZINEMA7 Hotel'], ['MUSAC', 'MUSAC'], ['Bar MAMBO', 'Bar MAMBO']] as const) assert.equal(quiet(a), b, a);
 });
+
+test('en Colombia la droguería es la farmacia; en España, no', () => {
+  const st = { textos: 0, sinNombre: 0, cierres: 0, temporales: 0 }, pharmacy = categoryTest(CATEGORIES.find((c) => c.id === 'pharmacy')!), of = (cc: string, name: string) => { const p = place(name, 'pharmacy'); tidy(p, st, 202612, cc); return pharmacy(p) ? 'pharmacy' : ''; };
+  for (const n of ['Droguería La Rebaja', 'DROGUERIAS CRUZ VERDE', 'Drogas La Economía', 'Farmatodo']) assert.equal(of('CO', n), 'pharmacy', n);
+  assert.notEqual(of('ES', 'Droguería Alonso'), 'pharmacy'); assert.equal(of('ES', 'Farmacia Alonso'), 'pharmacy');
+});
+

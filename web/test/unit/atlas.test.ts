@@ -402,3 +402,18 @@ test('islas pequeñas, Ceuta, Melilla y otros territorios separados: también ti
   asked.length = 0; assert.equal((await only(true).packs(['PT'], undefined, [-7.5, 41])).packs.length, 0); assert.deepEqual(asked, ['PT']);
 });
 
+
+test('hospitales, policía, bomberos y estaciones se reconocen por su nombre en todos los países publicados', () => {
+  const app = appCategoryOfPlace, L: Record<string, [string, string[]]> = {
+    hospital: ['hospital', ['Landspítali', 'Sjúkrahúsið á Akureyri', 'RSUD Kota Bogor', 'Bệnh viện Bạch Mai', 'مستشفي الجامعة', 'თბილისის საავადმყოფო', 'Kauno ligoninė', 'Isptar'.replace('Isptar', 'Sptar Mater Dei')]],
+    fire: ['fire_station', ['Tuletõrje depoo', 'Ugunsdzēsības depo', 'Priešgaisrinė gelbėjimo tarnyba', 'Slökkvilið Akureyrar', 'Balai Bomba dan Penyelamat', 'İtfaiye Müdürlüğü', 'สถานีดับเพลิงบางรัก', 'الحماية المدنية', 'כיבוי אש', 'სახანძრო სამსახური']],
+    police: ['police_station', ['Põhja prefektuuri politseijaoskond', 'Helsingin poliisilaitos', 'Poliția Sector 1', 'Lögreglustöðin', 'Il-Pulizija', 'Công an phường 5', 'สถานีตำรวจนครบาล', 'პოლიციის განყოფილება', '交番', 'İlçe Emniyet Müdürlüğü']],
+    train: ['train_station', ['Tartu raudteejaam', 'Oslo sentralstasjon', 'Cēsu stacija', 'Kauno geležinkelio stotis', 'Debrecen vasútállomás', 'Stasiun Gambir', 'Ga Hà Nội', 'Haydarpaşa İstasyonu', 'ბათუმის სადგური']],
+    bus: ['bus_station', ['Tallinna bussijaam', 'Rīgas autoosta', 'Vilniaus autobusų stotis', 'Autobusová stanica Nivy', 'Bến xe Miền Đông', 'バスセンター']],
+    airport: ['airport', ['Akureyrarflugvöllur', 'תל אביב שדה תעופה', 'თბილისის აეროპორტი']],
+    post: ['post_office', ['Latvijas Pasts', 'Lietuvos paštas', 'PTT Merkez', 'Bưu điện Thành phố', 'Kantor Pos Besar', 'Pósturinn', 'საქართველოს ფოსტა']],
+  };
+  for (const [want, [cat, names]] of Object.entries(L)) for (const n of names) assert.equal(app(cat, n), want, n);
+  // Y lo que no lo es sigue sin serlo
+  for (const [c, n] of [['police_station', 'Comunidad Ganadera'], ['train_station', 'Gasolinera Repsol'], ['bus_station', 'Autocares Torres'], ['post_office', 'Regalos Marta'], ['fire_station', 'Extintores Castilla'], ['train_station', 'Agencia Viajes Gala']]) assert.ok(!['police', 'train', 'bus', 'post', 'fire'].includes(app(c, n) ?? ''), n);
+});

@@ -124,9 +124,12 @@ export function address(raw: string, ca = false, town = ''): string | undefined 
   return s.replace(/^(Calle|Plaza|Avenida|Paseo) (?:C\/|Cl\.?|Pl\.?|Av\.?|Avda\.?|Ps\.?)\s+/, '$1 ').replace(/^((?:Calle|Plaza|Avenida|Paseo|Carretera|Camino|Travesía) )(?!(?:de|del|la|las|los|el) )(\p{Ll})/u, (_, w: string, c: string) => w + c.toUpperCase());
 }
 
+/** Palabras que en un país quieren decir otra cosa: en Colombia, «droguería» es la farmacia (en España, no), y son una de cada dos. */
+const LOCAL: Record<string, [cat: RegExp, name: RegExp, to: string][]> = { CO: [[/^(pharmacy|drugstore)$/, /(?<!\p{L})(droguer[ií]as?|drogas)(?!\p{L})/iu, 'amenity:pharmacy']] };
+
 export interface CleanStats { textos: number; sinNombre: number; cierres: number; temporales: number }
 /** Limpia un lugar. Devuelve false si no queda nada que enseñar. `now`: AAAAMM. */
-export function tidy(p: AtlasPlace, st: CleanStats, now: number): boolean {
+export function tidy(p: AtlasPlace, st: CleanStats, now: number, cc = ''): boolean {
   let touched = false;
   const fix = (v: string) => { const t = clean(v); if (t !== v) touched = true; return t; };
   // «Galería_Nacional_de_Escocia»: el título de un artículo copiado tal cual
@@ -136,6 +139,7 @@ export function tidy(p: AtlasPlace, st: CleanStats, now: number): boolean {
   for (const k of ['alt', 'addr', 'town', 'brand'] as const) if (p[k]) p[k] = fix(p[k]!) || undefined;
   if (p.tags) for (const k of ['description', 'operator', 'heritage', 'charge', 'visita', 'cuisine'] as const) { const v = p.tags[k]; if (typeof v === 'string' && v) p.tags[k] = fix(v); }
   if (touched) st.textos++;
+  for (const [cat, name, to] of LOCAL[cc] ?? []) if (cat.test(p.cat) && name.test(p.name)) p.cat = to;
   if (p.name && NOTHING.test(p.name)) { st.sinNombre++; if (!FACILITY.test(p.cat)) return false; p.name = ''; }
   const s = p.name ? nameSays(p.name, p.cat) : null;
   if (s?.state && p.state !== 'cerrado') {

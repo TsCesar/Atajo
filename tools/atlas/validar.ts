@@ -59,4 +59,4 @@ if (fs.existsSync(cases)) {
 }
 void boxAround;
 console.log(ok.map((s) => 'bien  ' + s).join('\n'));
-if (bad.length) { console.log(bad.slice(0, 30).map((s) => 'MAL   ' + s).join('\n')); console.log(`${bad.length} comprobaciones fallidas`); if (!force) process.exit(1); }
+if (bad.length) { console.log(bad.slice(0, 30).map((s) => 'MAL   ' + s).join('\n')); console.log(`${bad.length} comprobaciones fallidas`); if (process.env.GITHUB_ACTIONS) console.log(`::error title=Comprobación::${bad.slice(0, 5).join('; ')}`); if (!force) process.exit(1); }

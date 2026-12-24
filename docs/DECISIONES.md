@@ -342,3 +342,14 @@ borde como -180 y su recuadro daba la vuelta al mundo: se cuentan en grados este
 municipios isleños (`tools/mundo/islas.ts`, 35 kB) dicen de quién es cada una. Y Ceuta, Melilla, Llívia y Büsingen van con su propio
 contorno. Fuera de todo eso vale el país más cercano. Donde el país no tiene paquete de lugares se abren los de los vecinos, que a
 veces traen ese territorio: así la app no tiene que decidir de quién es uno en disputa.
+
+## D61 · Lo que es una urgencia o una estación lo confirma el nombre, en la lengua de cada país
+
+En hospitales, bomberos, policía, estaciones, aeropuertos y correos no basta con la clase que traen los datos abiertos: hace falta
+que lo diga el nombre. Las palabras cubrían Europa occidental y poco más. Mirando en cada país qué nombres se quedaban fuera salieron
+3.401 oficinas de correos polacas («Placówka pocztowa»), 751 parques de bomberos voluntarios («OSP»), 1.442 comisarías tailandesas,
+603 turcas y casi todas las suecas. Ahora van por lenguas en `search/critical.ts`, con 200 nombres reales de prueba, y también lo
+que no lo es en cada una: la parada de autobús, el hospital de animales o la sala VIP del aeropuerto.
+
+En Colombia, «droguería» es la farmacia; en España, no. La comprobación previa a publicar lo vio: con la regla española, el país
+perdía una de cada cuatro. Esas palabras de un solo país se resuelven al preparar los datos (`tools/atlas/limpieza.ts`).

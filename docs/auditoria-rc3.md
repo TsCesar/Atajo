@@ -55,6 +55,7 @@ en el remoto.
 | Al comparar nombres solo contaban las letras de la «a» a la «z» | Buscar en griego, japonés o árabe no daba nada, y dos sitios vecinos con el nombre en esas letras se fundían en uno: la guía de Atenas enseñaba 766 de 1.208 | Cada alfabeto se compara como toca y los paquetes se rehacen (D59) |
 | El contorno de Rusia y el de Fiyi daban la vuelta al mundo | El norte de Noruega, Suecia, Finlandia, Groenlandia y Alaska contaba como Rusia, y el norte de Australia, como Fiyi: sin lugares, festivos de otro país | Los anillos que tocan el antimeridiano se cuentan bien, con pruebas en veinte ciudades (D60) |
 | Las islas pequeñas y Melilla no estaban en los contornos | En Capri, Sérifos o Cayo Hueso se buscaba en los lugares de España; en Melilla, en los de Marruecos | Islas y territorios separados, a partir de los límites municipales (D60) |
+| Las palabras que confirman una comisaría, un hospital o una estación estaban en pocas lenguas | En Polonia salían 68 oficinas de correos de 3.608; en Tailandia, 121 comisarías de 1.563; en Suecia, 2 de 49 | Revisadas con los nombres de cada país, en cuarenta lenguas y con pruebas (D61) |
 | Las búsquedas esperaban a Photon | Con Photon caído, siete segundos cada una, y la app podía creerse sin cobertura | Se le esperan 2,5 s, descansa si falla, y un servidor caído ya no cuenta como quedarse sin red |
 | Una docena de trabajos preguntando a la vez a la copia pública de Wikidata | El servicio limitó las consultas | Una sola consulta para todos, despacio, y los países usan lo guardado |
 

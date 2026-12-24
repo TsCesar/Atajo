@@ -27,32 +27,32 @@ export function writePack(file: string, o: PackInput): { dir: AtlasDir; bytes: n
   let bb = o.bbox;
   if (!bb) { bb = [180, 90, -180, -90]; for (const p of o.places) { bb[0] = Math.min(bb[0], p.at[0]); bb[1] = Math.min(bb[1], p.at[1]); bb[2] = Math.max(bb[2], p.at[0]); bb[3] = Math.max(bb[3], p.at[1]); } }
   // Capas
-  const per = new Map<Layer, AtlasPlace[]>(LAYERS.map((l) => [l, []]));
-  for (const p of o.places) for (const l of layersOf(p.cat, p.name, p.tags ?? {})) per.get(l)!.push(p);
-  const where = new Map<AtlasPlace, [Layer, number, number]>();
+  // (los lugares van por su número de orden: con un objeto por cada uno, los países de más de cinco millones no caben en la memoria)
+  const P = o.places, per = new Map<Layer, number[]>(LAYERS.map((l) => [l, []])), inLayer = new Uint8Array(P.length).fill(255), inCell = new Uint32Array(P.length), inPos = new Uint32Array(P.length);
+  P.forEach((p, k) => { for (const l of layersOf(p.cat, p.name, p.tags ?? {})) per.get(l)!.push(k); });
   const layers: AtlasDir['layers'] = {};
   const X0 = Math.floor(bb[0] * 10) / 10, Y0 = Math.floor(bb[1] * 10) / 10, S = Math.max(bb[2] - X0, bb[3] - Y0) + 0.1;
   for (const l of LAYERS) {
     const list = per.get(l)!;
     if (!list.length) continue;
     const d = { id: [] as string[], box: [] as number[], n: [] as number[], len: [] as number[], off };
-    const split = (items: AtlasPlace[], x: number, y: number, s: number, id: string) => {
+    const split = (items: number[], x: number, y: number, s: number, id: string) => {
       if (!items.length) return;
       if (items.length > MAX[l] && id.length < 17) {
-        const h = s / 2, q: AtlasPlace[][] = [[], [], [], []];
-        for (const p of items) q[(p.at[0] >= x + h ? 1 : 0) + (p.at[1] >= y + h ? 2 : 0)].push(p);
+        const h = s / 2, q: number[][] = [[], [], [], []];
+        for (const k of items) q[(P[k].at[0] >= x + h ? 1 : 0) + (P[k].at[1] >= y + h ? 2 : 0)].push(k);
         for (let k = 0; k < 4; k++) split(q[k], x + (k & 1 ? h : 0), y + (k & 2 ? h : 0), h, id + k);
         return;
       }
-      items.sort((a, b) => a.at[1] - b.at[1] || a.at[0] - b.at[0]);
+      items.sort((a, b) => P[a].at[1] - P[b].at[1] || P[a].at[0] - P[b].at[0]);
       // Recuadro ajustado a lo que hay dentro: menos celdas que leer
       let x0 = 180, y0 = 90, x1 = -180, y1 = -90;
-      for (const p of items) { x0 = Math.min(x0, p.at[0]); y0 = Math.min(y0, p.at[1]); x1 = Math.max(x1, p.at[0]); y1 = Math.max(y1, p.at[1]); }
+      for (const k of items) { const at = P[k].at; x0 = Math.min(x0, at[0]); y0 = Math.min(y0, at[1]); x1 = Math.max(x1, at[0]); y1 = Math.max(y1, at[1]); }
       const b4 = [Math.floor(x0 * 1e4), Math.floor(y0 * 1e4), Math.ceil(x1 * 1e4), Math.ceil(y1 * 1e4)];
       const cell = d.id.length;
-      items.forEach((p, i) => { if (!where.has(p)) where.set(p, [l, cell, i]); });
+      items.forEach((k, i) => { if (inLayer[k] === 255) { inLayer[k] = LAYERS.indexOf(l); inCell[k] = cell; inPos[k] = i; } });
       d.id.push(id); d.box.push(...b4); d.n.push(items.length);
-      d.len.push(put(gz(encodeCell(items, b4[0], b4[1], catIx)), l));
+      d.len.push(put(gz(encodeCell(items.map((k) => P[k]), b4[0], b4[1], catIx)), l));
     };
     split(list, X0, Y0, S, '');
     layers[l] = d;
@@ -107,7 +107,7 @@ export function writePack(file: string, o: PackInput): { dir: AtlasDir; bytes: n
     }
     if (big) for (let j = start[from]; j < start[to]; j++) set.add(who[j]);
     const all = [...set].sort((a, b) => score[b] - score[a]), list = all.slice(0, SHARD);
-    const rows: NameRow[] = list.map((k) => { const p = o.places[k], [layer, cell, i] = where.get(p)!; return { name: p.name, alt: [p.brand && !p.name.toLowerCase().includes(p.brand.toLowerCase()) ? p.brand : '', p.alt ?? ''].filter(Boolean).join('|') || undefined, at: p.at, cat: p.cat, town: p.town ?? '', q: p.q, state: p.state, imp: p.imp ?? 0, layer, cell, i }; });
+    const rows: NameRow[] = list.map((k) => { const p = P[k], layer = LAYERS[inLayer[k]], cell = inCell[k], i = inPos[k]; return { name: p.name, alt: [p.brand && !p.name.toLowerCase().includes(p.brand.toLowerCase()) ? p.brand : '', p.alt ?? ''].filter(Boolean).join('|') || undefined, at: p.at, cat: p.cat, town: p.town ?? '', q: p.q, state: p.state, imp: p.imp ?? 0, layer, cell, i }; });
     nm.p.push(pre); nm.n.push(all.length);
     nm.len.push(put(gz(encodeShard(rows, catIx, all.length > SHARD ? all.length : 0)), 'nombres'));
   };
