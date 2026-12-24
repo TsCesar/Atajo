@@ -7,12 +7,12 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { LAYERS, SRC, type AtlasPlace } from '../../web/src/atlas/format.ts';
+import { LAYERS, SRC, type AtlasPlace, type MuniRow } from '../../web/src/atlas/format.ts';
 import { AtlasFile, type ByteSource } from '../../web/src/atlas/reader.ts';
 import { RULES_V } from '../../web/src/search/categories.ts';
 import { reweigh } from './fusion.ts';
 import { counts } from './informe.ts';
-import { assigner, locator, readMunis } from './municipios.ts';
+import { assigner, locator, readMunis, townNear } from './municipios.ts';
 import { writePack } from './paquete.ts';
 
 const arg = (k: string, d = '') => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
@@ -27,16 +27,21 @@ if (Math.abs(all.length / old.lugares - 1) > 0.002) throw new Error('El paquete 
 
 if ((old.reglas ?? 1) < 2) for (const p of all) reweigh(p, ym);
 // La localidad que venía del municipio se cambia con él; la que escribió alguien en OpenStreetMap se queda
-const { find, counties, cities } = await readMunis(arg('mun'), cc);
-let miss = 0, seenN = 0, moved = 0;
-for (let i = 0; i < all.length; i += Math.max(1, Math.floor(all.length / 20000))) { seenN++; if (!find(all[i].at)) miss++; }
-const up = locator(counties), own = counties.length && miss / Math.max(1, seenN) > 0.08 ? (p: [number, number]) => find(p) ?? up(p) : find;
-const was = new Map(all.map((p) => [p.id, names.get(p.muni!) ?? '']));
-const muni = assigner(own, counties, (p: AtlasPlace) => p.src === SRC.osm && p.town !== was.get(p.id));
-muni.put(all);
-const munis = muni.rows(), now = new Map(munis.map((m) => [m.id, m.name]));
-for (const p of all) if ((now.get(p.muni!) ?? '') !== was.get(p.id)) moved++;
-log(`${cities} ciudades por su nombre; ${munis.length} municipios con lugares (antes, ${names.size}); ${moved} lugares cambian de municipio`);
+let munis: MuniRow[] = [], moved = 0;
+if (cc === 'ZZ') { const near = townNear(); for (const p of all) if (!p.town) { p.town = near(p.at); if (p.town) moved++; } log(`${moved} lugares del mundo con su ciudad`); }
+else {
+  const { find, counties, cities } = await readMunis(arg('mun'), cc);
+  let miss = 0, seenN = 0;
+  for (let i = 0; i < all.length; i += Math.max(1, Math.floor(all.length / 20000))) { seenN++; if (!find(all[i].at)) miss++; }
+  const up = locator(counties), own = counties.length && miss / Math.max(1, seenN) > 0.08 ? (p: [number, number]) => find(p) ?? up(p) : find;
+  const was = all.map((p) => names.get(p.muni!) ?? ''), keep = new Set<AtlasPlace>();
+  all.forEach((p, i) => { if (p.src === SRC.osm && p.town && p.town !== was[i]) keep.add(p); });
+  const muni = assigner(own, counties, (p: AtlasPlace) => keep.has(p));
+  muni.put(all); munis = muni.rows();
+  const now = new Map(munis.map((m) => [m.id, m.name]));
+  all.forEach((p, i) => { if ((now.get(p.muni!) ?? '') !== was[i]) moved++; });
+  log(`${cities} ciudades por su nombre; ${munis.length} municipios con lugares (antes, ${names.size}); ${moved} lugares cambian de municipio`);
+}
 
 fs.mkdirSync(out, { recursive: true });
 // Varias el mismo día se distinguen con una letra

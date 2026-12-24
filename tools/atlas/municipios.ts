@@ -11,8 +11,8 @@ import { fold } from '../../web/src/search/text.ts';
 import type { LngLat } from '../../web/src/util/geo.ts';
 import { lines } from './leer.ts';
 
-export interface Muni { id: number; name: string; alt?: string; region: string; box: [number, number, number, number]; rings: LngLat[][]; /** km², a grandes rasgos */ km2: number; level: string }
-export interface Town { names: string[]; label: string; at: LngLat; pop: number }
+export interface Muni { id: number; name: string; alt?: string; region: string; box: [number, number, number, number]; rings: LngLat[][]; /** km², a grandes rasgos */ km2: number; level: string; /** punto de referencia, si no hay contorno propio */ at?: LngLat; /** habitantes de la ciudad que le da nombre */ pop?: number }
+export interface Town { names: string[]; label: string; at: LngLat; pop: number; /** en cuántas Wikipedias está */ links: number }
 
 export const inRings = (rings: LngLat[][], [x, y]: LngLat) => {
   let c = false;
@@ -22,19 +22,19 @@ export const inRings = (rings: LngLat[][], [x, y]: LngLat) => {
 const inside = (m: Muni, p: LngLat) => p[0] >= m.box[0] && p[0] <= m.box[2] && p[1] >= m.box[1] && p[1] <= m.box[3] && inRings(m.rings, p);
 
 /** Agrupaciones de municipios que Overture mezcla con ellos: solo valen donde no hay otro contorno. */
-const GROUP = /\b(comarca|metropolitana?|mancomunidad|mancomunitat|campina|campiña|area|agglomeration|region metropolitana)\b/;
+const GROUP = /\b(comarca|metropolitana?|metropoli|metropole|mancomunidad|mancomunitat|campina|campiña|area|agglomeration|aglomeracion|conurbacion|region)\b/;
 /** Lo que se le pone delante o detrás al nombre de una ciudad en los nombres oficiales. */
 const HEAD = /^(ciudad autonoma|ciudad|municipio|municipalidad|municipality|city and county|city|comuna|commune|comune|partido|distrito capital|distrito|departamento|prefectura|concelho|stadt|landeshauptstadt|hansestadt|kreisfreie stadt|grad|opstina|obcina|obec|hlavni mesto|gmina|miasto|bashkia|komuna|provincia|capital|gran)( (de la|de el|del|de|of the|of|e|i|d) | )/;
 const TAIL = / (kommun|kommune|municipality|city|shi|belediyesi|ilcesi|savivaldybe|novads|valstspilseta|pilseta|kaupunki|stadt|district|kreisfreie stadt|metropolitan municipality|local municipality|municipality city|urban)$/;
 export const core = (s: string) => { let t = fold(s); if (HEAD.test(t) && t.replace(HEAD, '').length > 1) t = t.replace(HEAD, ''); return t.replace(TAIL, '').trim(); };
 const coresOf = (n: string) => [n, ...n.split(/\s*\/\s*|\s+-\s+/)].map(core).filter((x) => x.length > 1);
 
-let gaz: { n: string[]; x: number[]; y: number[]; cc: string[]; p: number[] } | null = null;
+let gaz: { n: string[]; x: number[]; y: number[]; cc: string[]; p: number[]; l: number[] } | null = null;
 /** Poblaciones conocidas de un país: las de 15.000 habitantes o más y, en España, todos los municipios. */
 export function townsOf(cc: string): Town[] {
-  if (!gaz) { const c = JSON.parse(fs.readFileSync(new URL('../../web/public/ciudades.json', import.meta.url), 'utf8')); gaz = { n: c.n, x: c.x, y: c.y, cc: c.c.split(' '), p: c.p }; }
+  if (!gaz) { const c = JSON.parse(fs.readFileSync(new URL('../../web/public/ciudades.json', import.meta.url), 'utf8')); gaz = { n: c.n, x: c.x, y: c.y, cc: c.c.split(' '), p: c.p, l: c.l }; }
   const out: Town[] = [];
-  for (let i = 0; i < gaz.n.length; i++) if (gaz.cc[i] === cc) { const l = gaz.n[i].split('|'); out.push({ names: [...new Set(l.flatMap(coresOf))], label: l[0], at: [gaz.x[i] / 1000, gaz.y[i] / 1000], pop: gaz.p[i] * 1000 }); }
+  for (let i = 0; i < gaz.n.length; i++) if (gaz.cc[i] === cc) { const l = gaz.n[i].split('|'); out.push({ names: [...new Set(l.flatMap(coresOf))], label: l[0], at: [gaz.x[i] / 1000, gaz.y[i] / 1000], pop: gaz.p[i] * 1000, links: gaz.l[i] }); }
   return out;
 }
 
@@ -66,8 +66,59 @@ export function locator(ms: Muni[], order = (m: Muni) => m.km2): (p: LngLat) => 
   return (p) => { for (const m of g.get(`${Math.floor(p[0] * 10)},${Math.floor(p[1] * 10)}`) ?? []) if (inside(m, p)) return m; return null; };
 }
 
-/** Hasta qué tamaño se acepta como ciudad un contorno que no es del nivel municipal: Berlín tiene 891 km²; Bangkok, 1.569. */
-const CITY = 1650;
+/** Nombres del nomenclátor que no son una población: provincias, comunidades urbanas, conurbaciones con todos sus nombres. */
+const NOTOWN = /^(provincia|departamento|municipio|municipalidad|comunidad|territorio|prefectura|distrito|greater|gran|mexiquense)\b|\b(prefecture|province|municipality|county|district|sector|community|new town)\b|\//;
+/** Hasta qué tamaño se acepta como ciudad un contorno que no es del nivel municipal: Berlín tiene 891 km²; Bangkok, 1.569; Tokio, 2.194. */
+const CITY = 1650, cityMax = (t: Town) => Math.max(CITY, t.pop / 1800);
+/** «Ouled Teima ⴰⵡⵍⴰⴷ ⵜⴰⵢⵎⴰ أولاد تايمة»: si el nombre trae varias escrituras, la nuestra. */
+const latin = (s: string) => { const t = s.replace(/[^\p{Script=Latin}\p{Script=Common}\p{M}]+/gu, ' ').replace(/\s+/g, ' ').replace(/^[\s\-/]+|[\s\-/]+$/g, ''); return /\p{Script=Latin}{3}/u.test(t) ? t : s; };
+const steps = (a: string, b: string) => { const d = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; };
+/** «Numadu» y «Numazu», «Isna» y «Esna»: el mismo nombre pasado a nuestro alfabeto de otra manera. */
+const alike = (a: string, b: string) => Math.min(a.length, b.length) >= 4 && steps(a, b) <= (Math.min(a.length, b.length) >= 7 ? 2 : 1);
+const km = (a: LngLat, b: LngLat) => Math.hypot((b[0] - a[0]) * 111.32 * Math.cos((a[1] * Math.PI) / 180), (b[1] - a[1]) * 110.57);
+/** El punto de una población de costa cae a veces en el agua: se prueba también a kilómetro y medio alrededor. */
+const holds = (m: Muni, p: LngLat) => { if (inside(m, p)) return true; const dy = 0.0135, dx = dy / Math.cos((p[1] * Math.PI) / 180); for (let i = 0; i < 8; i++) if (inside(m, [p[0] + dx * Math.cos((i * Math.PI) / 4), p[1] + dy * Math.sin((i * Math.PI) / 4)])) return true; return false; };
+
+/** Puntos repartidos por dentro de un contorno, para saber si dos son el mismo. */
+const inner = (m: Muni): LngLat[] => { const out: LngLat[] = [], [a, b, c, d] = m.box; for (let n = 6; out.length < 12 && n < 40; n += 6) { out.length = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const p: LngLat = [a + ((c - a) * (i + 0.5)) / n, b + ((d - b) * (j + 0.5)) / n]; if (inRings(m.rings, p)) out.push(p); } } return out; };
+/**
+ * España: Overture se queda a veces con la comarca y pierde el municipio que se llama igual (Santiago, Vigo, Ourense, Tarragona,
+ * Ibiza…) y mezcla con los municipios medio millar de comarcas y pedanías. El mapa municipal del IGN (paquete es-atlas) dice
+ * cuáles son municipios y pone los que faltan.
+ */
+function official(base: Muni[], id: () => number): Muni[] {
+  const f = new URL('../../web/node_modules/es-atlas/es/municipalities.json', import.meta.url);
+  if (!fs.existsSync(f)) { console.warn('Sin el mapa municipal de España: se usan los contornos de Overture tal cual'); return base; }
+  const t = JSON.parse(fs.readFileSync(f, 'utf8')), { scale: [sx, sy], translate: [tx, ty] } = t.transform;
+  const arcs: LngLat[][] = t.arcs.map((a: number[][]) => { let x = 0, y = 0; return a.map(([dx, dy]) => { x += dx; y += dy; return [x * sx + tx, y * sy + ty] as LngLat; }); });
+  const ring = (r: number[]): LngLat[] => r.flatMap((i, k) => (i >= 0 ? arcs[i] : [...arcs[~i]].reverse()).slice(k ? 1 : 0));
+  const grid = new Map<string, Muni[]>(), cell = (x: number, y: number) => `${Math.floor(x * 5)},${Math.floor(y * 5)}`;
+  for (const m of base) for (let x = Math.floor(m.box[0] * 5); x <= Math.floor(m.box[2] * 5); x++) for (let y = Math.floor(m.box[1] * 5); y <= Math.floor(m.box[3] * 5); y++) { const k = `${x},${y}`; (grid.get(k) ?? grid.set(k, []).get(k)!).push(m); }
+  const keep = new Set<Muni>(), extra: Muni[] = [];
+  for (const g of t.objects.municipalities.geometries) {
+    const polys: number[][][] = g.type === 'Polygon' ? [g.arcs] : g.type === 'MultiPolygon' ? g.arcs : [], rings = polys.flat().map(ring).filter((r) => r.length > 3), code = String(g.id), name = String(g.properties?.name ?? '').split('/').pop()!;
+    if (!rings.length || code.startsWith('53') || code.startsWith('54') || !name) continue; // 53 y 54: territorios comunes de varios municipios
+    const m = shapeOf(id(), name, '', rings, 'locality'), pts = inner(m), near = new Set(pts.length ? pts.flatMap((p) => grid.get(cell(p[0], p[1])) ?? []) : grid.get(cell((m.box[0] + m.box[2]) / 2, (m.box[1] + m.box[3]) / 2)) ?? []);
+    let best: Muni | null = null, score = 0;
+    for (const c of near) {
+      const q = c.km2 > m.km2 * 2.5 && m.km2 > 4 ? [] : inner(c), both = q.length && pts.length ? (pts.filter((p) => inside(c, p)).length / pts.length) * (q.filter((p) => inRings(m.rings, p)).length / q.length) : 0;
+      // El mapa del IGN va redondeado a unos 200 m: en los municipios diminutos manda el nombre
+      const same = [c.name, c.alt ?? ''].flatMap(coresOf).some((x) => coresOf(name).includes(x)) && c.km2 < Math.max(6, m.km2 * 2.2) && c.km2 > m.km2 / 2.5 - 1;
+      const v = both + (same ? 0.4 : 0);
+      if (v > score) { score = v; best = c; }
+    }
+    if (best && score >= 0.4) keep.add(best); else extra.push(m);
+  }
+  console.log(`Municipios de España: ${keep.size} de Overture y ${extra.length} del IGN que allí faltan (${extra.slice(0, 40).map((m) => m.name).join(', ')}…); ${base.length - keep.size} contornos no son un municipio`);
+  return [...keep, ...extra];
+}
+/** Contorno con su recuadro y su superficie. */
+function shapeOf(id: number, name: string, region: string, rings: LngLat[][], level: string, alt?: string): Muni {
+  const box: Muni['box'] = [180, 90, -180, -90];
+  let sum = 0;
+  for (const ring of rings) { let a = 0; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [x, y] = ring[i]; a += (ring[j][0] + x) * (ring[j][1] - y); box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y); } sum += Math.abs(a / 2); }
+  return { id, name, alt, region, box, rings, km2: sum * 12_365 * Math.cos((((box[1] + box[3]) / 2) * Math.PI) / 180), level };
+}
 
 /**
  * Lee los contornos de un país (overture.py) y prepara el buscador de municipio: primero la ciudad por su nombre; luego, el
@@ -81,41 +132,59 @@ export async function readMunis(file: string, cc = '', towns = townsOf(cc)): Pro
   for (const r of rows) {
     const g = typeof r.g === 'string' ? JSON.parse(r.g) : r.g, rings: LngLat[][] = (g?.type === 'Polygon' ? [g.coordinates] : g?.type === 'MultiPolygon' ? g.coordinates : []).flat();
     if (!rings.length || !r.n) continue;
-    const box: Muni['box'] = [180, 90, -180, -90];
-    let sum = 0;
-    for (const ring of rings) { let a = 0; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [x, y] = ring[i]; a += (ring[j][0] + x) * (ring[j][1] - y); box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y); } sum += Math.abs(a / 2); }
     // «Santiago» y «Vitoria» son Santiago de Compostela y Vitoria-Gasteiz: si el oficial lo completa, el oficial
-    const long = r.n0 && r.n0.length > r.n.length && r.n0.startsWith(r.n) && /^( de | del |-)/.test(r.n0.slice(r.n.length)), name: string = long ? r.n0 : r.n, alt: string = long ? r.n : r.n0;
-    by[r.k].push({ id: ++id, name, alt: alt && alt !== name ? alt : undefined, region: r.r ?? '', box, rings, km2: sum * 12_365 * Math.cos((((box[1] + box[3]) / 2) * Math.PI) / 180), level: r.k });
+    const long = r.n0 && r.n0.length > r.n.length && r.n0.startsWith(r.n) && /^( de | del |-)/.test(r.n0.slice(r.n.length)), name = latin(long ? r.n0 : r.n), alt = latin(long ? r.n : r.n0);
+    by[r.k].push(shapeOf(++id, name, r.r ?? '', rings, r.k, alt && alt !== name ? alt : undefined));
     if (r.k === 'region') regions.set(r.r, r.n);
   }
-  const base = level(cc, by), inBase = new Set(base), all = [...by.locality, ...by.localadmin, ...by.county, ...by.region];
+  const base = cc === 'ES' ? official(level(cc, by), () => ++id) : level(cc, by), inBase = new Set(base), all = [...new Set([...base, ...(cc === 'ES' ? [] : by.locality), ...by.localadmin, ...by.county, ...by.region])];
   const counties = base.some((m) => m.level === 'county' || m.level === 'region') || by.county.length < 2 ? by.region : by.county;
 
   // Ciudades por su nombre
   const named = new Map<string, Muni[]>();
   for (const m of all) if (!GROUP.test(fold(m.name))) for (const c of new Set([m.name, m.alt ?? ''].filter(Boolean).flatMap(coresOf))) (named.get(c) ?? named.set(c, []).get(c)!).push(m);
-  const city = new Map<Muni, Town>();
+  const city = new Map<Muni, Town>(), lost: Town[] = [], first = locator(base);
   for (const t of [...towns].sort((a, b) => b.pop - a.pop)) {
     if (GROUP.test(fold(t.label))) continue;
-    const c = [...new Set(t.names.flatMap((n) => named.get(n) ?? []))].filter((m) => (inBase.has(m) || m.km2 <= CITY) && inside(m, t.at)).sort((a, b) => a.km2 - b.km2)[0];
+    let c: Muni | null = [...new Set(t.names.flatMap((n) => named.get(n) ?? []))].filter((m) => (inBase.has(m) || m.km2 <= cityMax(t)) && m.km2 > t.pop / 60_000 && holds(m, t.at)).sort((a, b) => a.km2 - b.km2)[0] ?? null;
+    if (!c) { const b = first(t.at); if (b && !city.has(b) && [b.name, b.alt ?? ''].filter(Boolean).flatMap(coresOf).some((x) => t.names.some((n) => alike(n, x)))) c = b; }
     if (c && !city.has(c)) city.set(c, t);
+    if (!c) lost.push(t);
   }
   // Un distrito con nombre de población (Žižkov, Mitte) dentro de una ciudad mayor es parte de ella
   const list = [...city].sort((a, b) => b[0].km2 - a[0].km2);
   for (const [m, t] of list) if (list.some(([d, u]) => d !== m && city.has(d) && u.pop > t.pop && d.km2 > m.km2 && inside(d, t.at))) city.delete(m);
   for (const [m, t] of city) {
     const other = [m.name, m.alt].filter((x): x is string => !!x && x !== t.label && core(x) !== core(t.label));
-    m.name = t.label; m.alt = other.length ? [...new Set(other)].join('|') : undefined;
+    m.name = t.label; m.pop = t.pop; m.alt = other.length ? [...new Set(other)].join('|') : undefined;
   }
 
   const last = (m: Muni) => (GROUP.test(fold(m.name)) ? 1e7 : 0), findCity = locator([...city.keys()]);
   // Un barrio con contorno propio cuenta como su municipio donde eso es lo normal; en España, al revés, lo de fuera es una comarca
   const findBase = locator(base, (m) => last(m) + (PARTS.has(cc) && m.km2 <= CITY ? 1e6 - m.km2 : m.km2 + (PARTS.has(cc) ? 1e6 : 0)));
+  // Ciudades grandes sin contorno propio (Londres, Ankara, Durban): sus municipios o distritos, juntos
+  const joint = new Map<Muni, Muni>(), mid = (m: Muni): LngLat => [(m.box[0] + m.box[2]) / 2, (m.box[1] + m.box[3]) / 2], own: Muni[] = [];
+  const plain = lost.filter((t) => !NOTOWN.test(fold(t.label)) && !t.label.includes('/'));
+  for (const t of plain) {
+    // También cuando su punto cae en un distrito que ya tiene nombre de población (Çankaya, en Ankara) o en un barrio diminuto (Derry)
+    const c = findCity(t.at), b = c && (c.pop ?? 0) >= t.pop ? null : c ?? findBase(t.at);
+    if (!b || joint.has(b) || b.km2 > cityMax(t) * 4 || !(t.pop >= 300_000 || b.km2 < t.pop / 5000)) continue;
+    const rad = Math.sqrt(t.pop / 4500 / Math.PI);
+    // «Rin-Ruhr» o «Triciudad» no son una ciudad: dentro tienen otra más conocida
+    if (towns.some((u) => u !== t && u.links > t.links && km(u.at, t.at) < Math.max(3, rad))) continue;
+    const l = [b, ...base.filter((m) => m !== b && !joint.has(m) && m.level === b.level && m.km2 <= CITY && (m.pop ?? 0) < t.pop && km(mid(m), t.at) < rad)];
+    const g: Muni = { id: ++id, name: t.label, pop: t.pop, alt: core(b.name) !== core(t.label) ? b.name : undefined, region: b.region, rings: [], km2: l.reduce((s, m) => s + m.km2, 0), level: 'ciudad', at: t.at, box: l.reduce<Muni['box']>((x, m) => [Math.min(x[0], m.box[0]), Math.min(x[1], m.box[1]), Math.max(x[2], m.box[2]), Math.max(x[3], m.box[3])], [180, 90, -180, -90]) };
+    for (const m of l) joint.set(m, g);
+    own.push(g);
+  }
+  // Y las que solo tienen por encima un condado o un distrito enorme (Norwich, Exeter, Pucallpa), o nada: lo que las rodea
+  const alone = plain.filter((t) => t.pop > 0 && !findCity(t.at) && !own.some((g) => g.name === t.label)).map((t) => ({ t, b: findBase(t.at), rad: 1.5 + Math.sqrt(t.pop / 2500 / Math.PI) })).filter((x) => !x.b || (x.b.km2 > CITY && !joint.has(x.b)))
+    .map((x) => { const dy = x.rad / 110.57, dx = dy / Math.cos((x.t.at[1] * Math.PI) / 180), g: Muni = { id: ++id, name: x.t.label, pop: x.t.pop, region: x.b?.region ?? '', rings: [], km2: Math.PI * x.rad ** 2, level: 'ciudad', at: x.t.at, box: [x.t.at[0] - dx, x.t.at[1] - dy, x.t.at[0] + dx, x.t.at[1] + dy] }; own.push(g); return { ...x, g }; });
+  const around = (p: LngLat, b: Muni | null) => { let best: Muni | null = null, d = Infinity; for (const x of alone) if (x.b === b && p[0] >= x.g.box[0] && p[0] <= x.g.box[2] && p[1] >= x.g.box[1] && p[1] <= x.g.box[3]) { const k = km(p, x.t.at); if (k <= x.rad && k < d) { d = k; best = x.g; } } return best; };
   const up = by.county.filter((m) => !inBase.has(m)), out = towns.filter((t) => !findCity(t.at) && !findBase(t.at)), findUp = locator(up.length ? up : by.region.filter((m) => !inBase.has(m)));
   const needUp = out.length > Math.max(2, towns.length * 0.02) && out.filter((t) => findUp(t.at)).length > out.length / 2;
-  const find = (p: LngLat) => findCity(p) ?? findBase(p) ?? (needUp ? findUp(p) : null);
-  return { munis: [...new Set([...city.keys(), ...base, ...(needUp ? up : [])])], regions, counties, find, cities: city.size };
+  const find = (p: LngLat) => { const c = findCity(p); if (c) return joint.get(c) ?? c; const b = findBase(p); return (b && joint.get(b)) || ((!b || b.km2 > CITY) && around(p, b)) || b || (needUp ? findUp(p) : null); };
+  return { munis: [...new Set([...city.keys(), ...base, ...own, ...(needUp ? up : [])])], regions, counties, find, cities: city.size };
 }
 
 /**
@@ -124,7 +193,7 @@ export async function readMunis(file: string, cc = '', towns = townsOf(cc)): Pro
  */
 export function assigner<P extends { at: LngLat; muni?: number; town?: string }>(find: (p: LngLat) => Muni | null, counties: Muni[], keep: (p: P) => boolean) {
   const used = new Map<Muni, number>(), findCounty = locator(counties);
-  const mid = (m: Muni): LngLat => { const c: LngLat = [(m.box[0] + m.box[2]) / 2, (m.box[1] + m.box[3]) / 2]; return inRings(m.rings, c) ? c : m.rings[0][0]; };
+  const mid = (m: Muni): LngLat => { if (m.at) return m.at; const c: LngLat = [(m.box[0] + m.box[2]) / 2, (m.box[1] + m.box[3]) / 2]; return inRings(m.rings, c) ? c : m.rings[0][0]; };
   return {
     put(places: P[]) {
       for (const p of places) {
@@ -135,5 +204,24 @@ export function assigner<P extends { at: LngLat; muni?: number; town?: string }>
       }
     },
     rows: (): MuniRow[] => [...used].sort((a, b) => a[0].id - b[0].id).map(([m, n]) => ({ id: m.id, name: m.name, region: findCounty(mid(m))?.name ?? m.region, box: m.box, n, ...(m.alt ? { alt: m.alt } : {}) })),
+  };
+}
+
+/** Lo más conocido del mundo no lleva municipio: la población conocida de al lado, para que ponga «París» y no solo «Francia». */
+export function townNear(): (p: LngLat) => string | undefined {
+  townsOf('ES');
+  const g = new Map<string, number[]>(), { n, x, y, p: pop, l } = gaz!;
+  for (let i = 0; i < n.length; i++) if (!GROUP.test(fold(n[i].split('|')[0])) && !NOTOWN.test(fold(n[i].split('|')[0]))) { const k = `${Math.floor(x[i] / 250)},${Math.floor(y[i] / 250)}`; (g.get(k) ?? g.set(k, []).get(k)!).push(i); }
+  return (at) => {
+    let best = -1, score = 0;
+    const X = Math.floor(at[0] * 4), Y = Math.floor(at[1] * 4);
+    for (let a = X - 2; a <= X + 2; a++) for (let b = Y - 1; b <= Y + 1; b++) for (const i of g.get(`${a},${b}`) ?? []) {
+      const d = km(at, [x[i] / 1000, y[i] / 1000]), size = 3 + Math.sqrt((pop[i] * 1000) / 3000 / Math.PI);
+      // Dentro de lo que ocupa una ciudad manda la más conocida (el Louvre está en París, no en Levallois)
+      if (d > size) continue;
+      const s = (1 + l[i]) / (1 + d / size);
+      if (s > score) { score = s; best = i; }
+    }
+    return best < 0 ? undefined : n[best].split('|')[0];
   };
 }

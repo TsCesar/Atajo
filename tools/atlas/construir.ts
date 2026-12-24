@@ -19,7 +19,7 @@ import { addWikidata, appOf, confirmOfficial, fuse, slim, type FusionStats, type
 import { clean, diff, readState, writeState, type Change, type Row } from './estado.ts';
 import { fromOsmFeature, fromOverture, lines, type Ghost } from './leer.ts';
 import { counts } from './informe.ts';
-import { assigner, locator, readMunis, type Muni } from './municipios.ts';
+import { assigner, locator, readMunis, townNear, type Muni } from './municipios.ts';
 import { writePack } from './paquete.ts';
 
 const arg = (k: string, d = '') => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
@@ -90,6 +90,7 @@ if (arg('recortar') && munis.length > 3) { const n = places.length, l = places.f
 }
 const muni = assigner(findMuni, counties, (p: AtlasPlace) => p.src === SRC.osm);
 muni.put(places);
+if (cc === 'ZZ') { const near = townNear(); for (const p of places) p.town ??= near(p.at); }
 // Wikidata pone en un país cosas que tienen parte en él (carreteras, ríos): fuera lo que no cae en ninguno de sus municipios
 if (munis.length > 3) {
   const n = places.length, near = (at: [number, number]) => munis.some((m) => at[0] > m.box[0] - 0.02 && at[0] < m.box[2] + 0.02 && at[1] > m.box[1] - 0.02 && at[1] < m.box[3] + 0.02);

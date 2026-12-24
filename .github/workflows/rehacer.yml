@@ -1,0 +1,67 @@
+# Live Places: rehace con las reglas de hoy (municipios, clases, fiabilidad) los paquetes ya publicados, sin volver a pedir los
+# datos a sus fuentes. Se ejecuta al cambiar tools/atlas/rehacer.txt en la rama de la RC3. No publica versiones de la app.
+name: Rehacer lugares
+on:
+  push:
+    branches: [develop/v2.0-rc3]
+    paths: ['tools/atlas/rehacer.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      grupos: ${{ steps.p.outputs.grupos }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        name: Repartir los países en grupos de peso parecido
+        run: |
+          curl -fsSL -o lugares.json https://github.com/${{ github.repository }}/releases/download/lugares/lugares.json
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          pub = json.load(open('lugares.json'))['paises']
+          w = [x.strip().upper() for x in open('tools/atlas/rehacer.txt') if x.strip() and not x.startswith('#')]
+          l = sorted(pub if 'TODOS' in w else [c for c in w if c in pub], key=lambda c: -pub[c]['n'])
+          g = [[0, []] for _ in range(min(10, max(1, len(l))))]
+          for c in l:
+              m = min(g, key=lambda x: x[0]); m[0] += pub[c]['n'] + 150000; m[1].append(c)
+          print('grupos=' + json.dumps([' '.join(x[1]) for x in g if x[1]]))
+          PY
+  grupo:
+    needs: plan
+    if: needs.plan.outputs.grupos != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        g: ${{ fromJSON(needs.plan.outputs.grupos) }}
+    name: ${{ matrix.g }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      # Con las de desarrollo: ahí está el mapa municipal de España (es-atlas)
+      - run: cd web && npm ci --ignore-scripts --silent
+      - name: Rehacer, comprobar y publicar
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: tools/atlas/rehacer.sh fichas ${{ matrix.g }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ficha-${{ strategy.job-index }}
+          path: fichas/
+          retention-days: 5
+  puntero:
+    needs: [plan, grupo]
+    if: always() && needs.plan.outputs.grupos != '[]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: fichas, pattern: 'ficha-*' }
+      - name: Actualizar el puntero que lee la app
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: python3 tools/atlas/publicar.py puntero fichas
