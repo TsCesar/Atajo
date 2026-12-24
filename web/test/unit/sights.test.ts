@@ -99,3 +99,11 @@ test('un paraje grande que está dos veces con el punto en sitios distintos sale
   assert.equal(dedupe([mk('a', [-0.7, 38.27], { heritage: 'Patrimonio Mundial (UNESCO)' }), mk('b', [-0.69, 38.275], { importance: 0.7 })]).length, 1);
   assert.equal(dedupe([mk('a', [-0.7, 38.27], { name: 'Plaza Mayor', kind: 'historia' }), mk('b', [-0.69, 38.275], { name: 'Plaza Mayor', kind: 'historia' })]).length, 2, 'dos plazas conocidas con el mismo nombre son dos');
 });
+
+test('un centro de interpretación es otra visita que el palacio en el que está', () => {
+  const pal = sightOf(pl('historic:castle', { id: 'w1', name: 'Palacio del Conde Luna', at: [-5.5693, 42.5973], imp: 0.3, tags: { visita: 'historia', heritage: 'bic' } }), 'ES', '1')!;
+  const cen = sightOf(pl('tourism:museum', { id: 'j1', name: 'Centro de Interpretación del Reino de León (Palacio del Conde Luna)', at: [-5.56934, 42.59729], imp: 0.05, tags: { visita: 'cultura' } }), 'ES', '1')!;
+  assert.equal(dedupe([pal, cen]).length, 2);
+  // El mismo palacio escrito dos veces sigue siendo uno
+  assert.equal(dedupe([pal, { ...pal, id: 'x', name: 'Palacio Conde Luna', importance: 0.1 }]).length, 1);
+});

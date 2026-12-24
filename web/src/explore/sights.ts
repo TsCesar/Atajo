@@ -79,6 +79,8 @@ export function sightOf(p: AtlasPlace, cc: string, ver: string): Sight | null {
   };
 }
 
+/** Un centro de interpretación es otra visita que el palacio en el que está. */
+const CENTER = /\b(centro de interpretaci[oó]n|aula arqueol[oó]gica)\b/i;
 const norm = (s: string) => fold(s).replace(/\b(de|del|la|el|los|las|san|santa|real|iglesia|museo)\b/g, ' ').replace(/\s+/g, ' ').trim();
 /** Quita repetidos: el mismo monumento como edificio, como sitio histórico y como atracción. */
 export function dedupe(l: Sight[]): Sight[] {
@@ -86,7 +88,7 @@ export function dedupe(l: Sight[]): Sight[] {
   for (const s of [...l].sort((a, b) => b.importance - a.importance)) {
     const x = Math.floor(s.at[0] * 300), y = Math.floor(s.at[1] * 300), n = norm(s.name);
     let twin: Sight | undefined;
-    for (let i = -1; i <= 1 && !twin; i++) for (let j = -1; j <= 1 && !twin; j++) twin = grid.get(`${x + i},${y + j}`)?.find((o) => { const m = norm(o.name); if (/\bmuseo\b/i.test(o.name) !== /\bmuseo\b/i.test(s.name) && s.kind !== o.kind && s.importance >= 0.2) return false; return dist(o.at, s.at) < 180 && (m === n || (n.length > 4 && m.length > 4 && (m.includes(n) || n.includes(m)))); });
+    for (let i = -1; i <= 1 && !twin; i++) for (let j = -1; j <= 1 && !twin; j++) twin = grid.get(`${x + i},${y + j}`)?.find((o) => { const m = norm(o.name); if (/\bmuseo\b/i.test(o.name) !== /\bmuseo\b/i.test(s.name) && s.kind !== o.kind && s.importance >= 0.2) return false; if (CENTER.test(o.name) !== CENTER.test(s.name) && s.kind !== o.kind) return false; return dist(o.at, s.at) < 180 && (m === n || (n.length > 4 && m.length > 4 && (m.includes(n) || n.includes(m)))); });
     // Solo se completan entre sí si son lo mismo: la entrada libre del Paseo del Prado no es la del museo de al lado
     if (twin) { if (fold(twin.name) === fold(s.name) || (s.wd && s.wd === twin.wd)) for (const k of ['hours', 'website', 'phone', 'image', 'summary', 'description', 'heritage', 'article', 'price', 'fee', 'wheelchair'] as const) if (twin[k] === undefined && s[k] !== undefined && !(k === 'fee' && twin.price !== undefined)) (twin as any)[k] = s[k]; continue; }
     // «Muralla romana» en tres puntos de la misma ciudad es una sola visita
