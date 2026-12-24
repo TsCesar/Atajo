@@ -1,5 +1,5 @@
 {
- "nota": "Redes de carreteras principales que unen países, para rutas sin conexión internacionales. Se construyen con las red-<cc>.osm.pbf publicadas: un país que todavía no está no entra. Por grupos de vecinos, para que quepan en la memoria de un móvil; la app elige la más pequeña que lleve todos los países del viaje. Construcción 5.",
+ "nota": "Redes de carreteras principales que unen países, para rutas sin conexión internacionales. Se construyen con las red-<cc>.osm.pbf publicadas: un país que todavía no está no entra. Por grupos de vecinos, para que quepan en la memoria de un móvil; la app elige la más pequeña que lleve todos los países del viaje. Construcción 6: entran Turquía, Ucrania, Argelia, México, Colombia, Venezuela, Bolivia, Paraguay, Brasil, Estados Unidos y Canadá, y hay grupos nuevos.",
  "redes": [
   {
    "id": "red-iberia",
@@ -218,6 +218,75 @@
     "DZ",
     "TN",
     "LY"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
+  },
+  {
+   "id": "red-europa-este",
+   "n": "Carreteras de Ucrania y sus vecinos",
+   "ccs": [
+    "UA",
+    "PL",
+    "SK",
+    "HU",
+    "RO",
+    "MD"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link"
+  },
+  {
+   "id": "red-caucaso",
+   "n": "Carreteras de Turquía y Georgia",
+   "ccs": [
+    "TR",
+    "GE",
+    "AM",
+    "AZ"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
+  },
+  {
+   "id": "red-norteamerica",
+   "n": "Grandes carreteras de Norteamérica",
+   "ccs": [
+    "US",
+    "CA",
+    "MX"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link"
+  },
+  {
+   "id": "red-indochina",
+   "n": "Carreteras de Tailandia, Malasia y sus vecinos",
+   "ccs": [
+    "TH",
+    "MY",
+    "SG",
+    "LA",
+    "KH",
+    "VN"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
+  },
+  {
+   "id": "red-levante",
+   "n": "Carreteras de Israel y Jordania",
+   "ccs": [
+    "IL",
+    "JO",
+    "PS"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
+  },
+  {
+   "id": "red-africa-este",
+   "n": "Carreteras de Kenia y Tanzania",
+   "ccs": [
+    "KE",
+    "TZ",
+    "UG",
+    "RW",
+    "BI"
    ],
    "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
   }

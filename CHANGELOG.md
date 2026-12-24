@@ -47,6 +47,8 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
 - Los mensajes ya no nombran proveedores. «No hay resultados» y «no se ha podido buscar» son mensajes distintos y se puede
   reintentar.
 - Las listas por tipo apartan los sitios sin confirmar y los enseñan si se piden.
+- «Qué ver cerca» pone antes lo que está al lado que algo un poco más conocido a 20 km.
+- **Radares y controles**: en Alemania, Suiza y Francia dejan de salir solos, porque allí no está permitido avisar de ellos.
 - Overpass queda como respaldo, en dos servidores de la Unión Europea (se retira el de `maps.mail.ru`).
 
 ### Corregido
@@ -57,6 +59,13 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
   fisioterapia, entre los hospitales; tiendas de extintores, entre los bomberos; empresas de autocares, entre las estaciones.
 - **«Todo el municipio»** en el sitio que toca: Alicante, Murcia, Málaga o Vigo salían en su comarca, y Berlín, Viena o Londres
   eran un barrio. En España cambió de municipio el 19 % de los sitios.
+- **Trip Planner**: los tiempos entre visitas eran siempre aproximados, porque el servidor público no admite tantos sitios en una
+  consulta. Ahora salen de otro que sí, por calles reales.
+- **Negocios cerrados que lo dicen en su nombre** («Burton - CLOSED», «Bar X (cerrado)») salían como abiertos.
+- **El mismo negocio dos veces** con el punto en dos sitios: 42.571 en España, y 1.140 monumentos y museos.
+- **En una fiesta nacional** nada se da por abierto si el horario no habla de festivos.
+- Nombres y direcciones con las tildes rotas o con códigos de página web.
+- Huecos en el mapa el día que cambia la versión semanal.
 - **Camiones**: la comprobación daba por imposible una ruta por los carriles de peaje o las rampas de al lado (ocho de diez rutas
   reales). Ahora cierra el paso lo de la propia vía y avisa de lo de al lado.
 - La tecla Buscar del teclado abre la categoría escrita («farmacias») sin esperar a las sugerencias.

@@ -48,6 +48,8 @@ en el remoto.
 | La fusión absorbía negocios | «Tienda de la Alhambra» se tragaba a la Alhambra; una farmacia, al pueblo | Reglas por tipo, por palabras de más y por clase de sitio |
 | Datos que pasaban al vecino | El Prado salía «gratis» por el Paseo del Prado | Solo se completan fichas del mismo sitio |
 | Dos tandas a la vez | El puntero se quedó con 14 de 65 países durante unas horas | El puntero se rehace desde todos los informes, con pruebas |
+| La matriz de tiempos del viaje superaba el límite del servidor público | Los itinerarios se hacían siempre en línea recta y las pruebas simuladas no lo veían | Otro servicio que admite tantos sitios; la prueba simulada tiene ahora el mismo límite |
+| Nadie leía los nombres que dicen que un sitio ha cerrado | Cientos de cierres por país salían como abiertos | Se leen, con frases cerradas en más de veinte idiomas |
 | Una docena de trabajos preguntando a la vez a la copia pública de Wikidata | El servicio limitó las consultas | Una sola consulta para todos, despacio, y los países usan lo guardado |
 
 ## Arquitectura

@@ -63,7 +63,8 @@ está en la [matriz](matriz.md).
 - Los umbrales del acelerómetro, del filtro de saltos y de la voz prudente se han ajustado con simulaciones.
 - Algunas marcas cortan las apps en segundo plano: hay que darle permiso a Atajo, y la app lo explica.
 - Los atascos en directo necesitan una clave propia de TomTom. Sin ella, la hora de llegada no los tiene en cuenta.
-- Los radares son los que publican la DGT, el SCT y OpenStreetMap, con su fecha.
+- Los radares son los que publican la DGT, el SCT y OpenStreetMap, con su fecha. **En Alemania, Suiza y Francia no salen**, ni
+  se pueden marcar controles: allí no está permitido avisar de ellos. En los demás países, comprueba la norma antes de viajar.
 - Smart ETA necesita al menos tres viajes en cada tipo de vía. No se ha probado con viajes reales.
 
 ## Rendimiento

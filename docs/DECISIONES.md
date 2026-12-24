@@ -261,3 +261,34 @@ ciudades y dónde están; el contorno que coincide con las dos cosas es la ciuda
 La comprobación de camiones aceptaba lo que hubiera a menos de 9 m, por prudencia. Medido con rutas reales, lo de la propia vía
 está a centímetros y lo de al lado, a más de dos metros. Bloquear por lo de al lado dejaba sin ruta a ocho de cada diez camiones;
 callarlo sería peor. Lo propio bloquea y lo de al lado se avisa.
+
+## D49 · Los tiempos entre visitas salen de un servicio de tablas, no de Valhalla
+
+El servidor público de Valhalla admite cien parejas por consulta y un viaje de un día compara 29 sitios. La app probada contra los
+servicios de verdad enseñó que contestaba siempre que no y que los itinerarios se hacían en línea recta. El servicio de tablas de
+OpenStreetMap Alemania (OSRM) admite ochenta sitios y más, con tiempos y distancias a pie, en bici y en coche. Los camiones siguen
+con Valhalla, por bloques de diez, porque es el único que conoce sus medidas.
+
+## D50 · Lo que dice el nombre también es un dato
+
+«Burton - CLOSED» es un cierre escrito por quien estuvo allí, aunque la ficha diga que opera. Se lee en más de veinte idiomas con
+frases cerradas, no con palabras sueltas: una *ferme* es una granja y la Cerrada de los Valles es un paraje. Un «cerrado
+temporalmente» de hace más de un año no dice nada de hoy y pasa a información antigua.
+
+## D51 · Dos fichas son el mismo negocio si comparten nombre y portal
+
+El límite de 150 m para juntar fichas dejaba fuera a los que cada proveedor coloca con su propio callejero. Subirlo sin más
+juntaría sucursales. Con el nombre idéntico, el portal (o el teléfono y la calle) distingue los dos casos.
+
+## D52 · Los radares se callan donde la ley lo exige, sin preguntar
+
+Hasta ahora era un consejo en Ajustes. La ley alemana (StVO, § 23, 1c) prohíbe usar esa función aunque la app sirva para más
+cosas, y la suiza (LCR, art. 98a) incluso avisar en público. Con Atajo en todo el mundo, quien cruza la frontera no tiene por qué
+saberlo: allí y en Francia (código de la ruta, R413-15) no se enseñan, no se cantan y no se pueden marcar. Los textos alemán y
+suizo se han leído en su fuente oficial el 24/12/2026; la francesa no admite lectura automática y conviene que la revise un
+abogado.
+
+## D53 · En una fiesta nacional nada se da por abierto
+
+Un horario de lunes a viernes no dice si ese viernes es Navidad. Si no habla de festivos, ese día el estado es «no se sabe»: la
+ficha enseña el horario normal y avisa, y el filtro «Abierto ahora» no lo cuenta.
