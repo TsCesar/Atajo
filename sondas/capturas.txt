@@ -1,0 +1,51 @@
+
+  dist/app.js     2.5mb ⚠️
+  dist/app.css  115.0kb
+
+⚡ Done in 317ms
+  guía de León en 1438 ms
+  tarjetas con foto cargada: 16 de 40
+  ficha: Catedral de León | Foto: David Jiménez Llanes · CC BY-SA 3.0 · 12 fotos | Religioso · León · a 90 m | Cómo llegar | Al itinerario | Quiero ir | Ya he estado | Favorito | Colección | Compartir | Por qué visitarlo | Bien de Interés Cultural | Entre lo más conocido de la zona | Cerrado, abre mañana a las 9:30 | Accesible en silla de ruedas | A 90 m | Qué es | La catedral de Santa María de Regla de León es un templo de culto católico, sede episcopal de la diócesis de León, España, consagrada bajo la advocación de la Virgen María. Fue el primer edificio declarado monumento en España, mediante Real Orden de 28 de agosto del año 1844. | Historia | Originariamente, en la actual ubicación de la catedral, la Legio VII Gemina había construido unas termas, con un tamaño superior al del actual edificio. Durante la gran restauración del edificio que se llevó a cabo en el siglo xix se descubrieron sus 
+bien leon-ver 31 s []
+  París: Qué ver cerca | Alrededor | Todo el municipio | Provincia | País | Otro lugar | Crear itinerario | Mapa | Mis sitios | Imprescindibles | Ver todo (24) | Lo más conocido y lo protegido | Catedral de Notre Dame | Religioso · 0 m | Centro Pompidou | Cultura · 850 m | Museo del Louvre | Cultura · 1,3 km | Conciergerie | Cultura · 450 m | Museo de Orsay | Cultura · 1,9 km | UNESCO | Tour Saint-Jacques | Historia · 550 m | Palais de l'Élysée | Historia · 3,1 km | Palais Royal | Historia · 1,5 km | Tor
+bien paris-ver 22 s []
+  «Karting GP de León»: primer resultado en 1335 ms · Karting Gp León (villaturiel), Lugar, 24226, Villaturiel, León, 6,8 km | Indoor Kart Leon, Karting, Carretera Villarroañe, Km 2700, Villaturiel, 11 km | Circuito Benamariel Karting El Silvar, Karting, Cam. Nuevo, 1, Villamañán · a 26 km de León, 26 km | Karting Vidanes (El Pinar), Karting, Cistierna · a 40 km de León, 40 km
+  «Mezquita de Córdoba»: primer resultado en 857 ms · Mezquita-Catedral de Córdoba, Lugar de culto, Calle del Cardenal Herrero, 1, Córdoba, Andalucía, 529 km | Mezquita Al-Morabito, Lugar de culto, Jardines de la Merced, Córdoba, Andalucía, 528 km | Mezquita de los Andaluces, Lugar de culto, Calleja de la Hoguera, 3, Córdoba, 529 km | Sabor a España, Tienda, C. Deanes, 2, Córdoba, 529 km
+  «Torre Eiffel»: primer resultado en 780 ms · Torre Eiffel, Mirador, Francia, 925 km | Torre Eiffel, Atracción, Paseo de la Chopera, Fuentepelayo, Castilla y León, 191 km | Torre Eiffel, Atracción, Calle de Antonio de Solís, Torrejón de Ardoz, Comunidad de Madrid, 297 km | Torre Eiffel, Obra de arte, Rua da Bajouca, Leiria, Portugal, 406 km
+  «farmacias en Santiago de Compostela»: primer resultado en 780 ms · Farmacias en Santiago de Compostela, Todos, ordenados por cercanía; puedes cambiar a todo el municipio o a tu ruta | Farmacia Rosa Vázquez, Farmacia, Avenida de Rosalía de Castro, 23, Santiago de Compostela, 246 km | Farmacia Bescansa, Farmacia, Cantón do Toural, 11, Santiago de Compostela, 245 km | Farmacia Martínez, Farmacia, Rúa da Caldeirería, 2, Santiago de Compostela, 245 km
+   Farmacias | 81 sitios en Santiago de Compostela | Cerca de mí | Todo el municipio | Provincia | Zona visible | Otro municipio | Otro país | Filtros | Buscar aquí | Farmasoluciones | Rúa De Amio 130, Santiago de Compostela | 243 km | Farmacia Meixonfrío | Abierto Rúa Do Tambre 95, Santiago de Compost
+bien buscar 42 s []
+  «Casa Botines»: primer resultado en 1283 ms · Casa Botines, Museo, calle de los Museos, León, Castilla y León, 300 m | Museo Casa Botines Gaudí, Museo, León, 200 m | Casa de Botines, Paraje, Alcázar de San Juan, Castilla-La Mancha, 406 km | Casa de Botines, Paraje, Villarrobledo, Castilla-La Mancha, 439 km
+  ficha: Casa Botines | Museo, a 300 m | Cómo llegar | calle de los Museos, León, Castilla y León | 42.59849, -5.57068 | Toca para copiar las coordenadas | Información contrastada | Comprobar | Sugerir un cambio | Ha cerrado, se ha trasladado, horario o ubicación incorrectos | Guardar como casa | Guardar como trabajo
+bien negocio 16 s []
+  camión: Coche | Moto | Bici | A pie | Camión | Tráiler | 4 m de alto · 16,5 m · 38 de 40 t | 1 h 57 min | Llegas a las 15:30 | 119 km | Por N-630 y A-66 | La más rápida | Restricciones comprobadas | 1 radar | 1 incidencia | 1 obra | 2 h 7 min | Llegas a las 15:40 | 128 km | Por LE-20 y AP-66 | Peaje: 61 km | Restricciones comprobadas | 1 radar | 1 incidencia | Cumple las restricciones registradas | 69 restricciones registradas en el recorrido, cruzadas con tu vehículo (datos del 22/12/2026). | Ver 1 avisos | La ruta acaba a 100 m del destino | En Calle Mendizábal. Las calles que quedan no admiten tu vehículo según el mapa. Pregunta por el acceso de mercancías. | No sustituye a la señalización ni a l
+bien camion 14 s []
+  viaje: Viaje a León | 1 | día | 8 | visitas | 2 | km | 15 € | por persona, al menos | Comidas: 15 € | Es fiesta nacional: viernes, 25 de diciembre (Navidad). Muchos museos, monumentos y restaurantes cierran: confirma antes de ir. | Tiempos de viaje aproximados: con conexión se calculan por calles reales. | 7 visitas no tienen precio confirmado: no están en el total. | 6 visitas no tienen horario confirmado: compruébalo antes de ir. | Guardar | Compartir | Llevar sin conexión | GPX | Día 1 | viernes, 25 de diciembre · 15 €, 15 € acumulados | Empezar | 2 min a pie · 150 m | Catedral de León | 10:01 a 11:01 · Religioso | Precio sin confirmar | 4 min a pie · 300 m | Iglesia de Palat del Rey | 11:10 a 11:30 · Religioso | Precio sin confirmar · horario sin confirmar | 3 min a pie · 250 m | Palacio de los Guzmanes | 11:37 a 12:37 · Historia | Precio sin confirmar · horario sin confirmar | 1 min a pie 
+bien viaje 21 s []
+  mapas: Mapas sin conexión | Mapas: 1 kB · Libre en el teléfono: 8,0 GB | Descargado | Todavía no has descargado nada. | Añadir | Donde estás: León | España · 54 MB | Lo que se ve en el mapa | Acerca o aleja el mapa antes de entrar | África | Egipto | 440 MB · 9 zonas | Marruecos | 490 MB · 13 zonas | Senegal | 193 MB · 14 zonas | Sudáfrica | 816 MB · 12 zonas | Túnez | 198 MB · 24 zonas | América Central y Caribe | Costa Rica | 79 MB | Cuba | 119 MB | El Salvador | 48 MB | Guatemala | 205 MB · 22 zonas
+bien mapas 8 s []
+bien madrid 9 s []
+bien tablet 15 s []
+
+Servicio: peticiones, fallidas, la más lenta (ms)
+  github.com: 190, 0, 372
+  tiles.openfreemap.org: 113, 0, 200
+  commons.wikimedia.org: 35, 0, 5443
+  nap.dgt.es: 32, 0, 642
+  api.open-meteo.com: 14, 6, 10494
+  photon.komoot.io: 12, 0, 608
+  overpass-api.de: 11, 8, 30002
+  overpass.private.coffee: 8, 7, 30001
+  raw.githubusercontent.com: 5, 0, 97
+  www.cartociudad.es: 4, 0, 956
+  analisis.datosabiertos.jcyl.es: 3, 0, 677
+  www.wikidata.org: 3, 0, 166
+  valhalla1.openstreetmap.de: 3, 1, 967
+  es.wikipedia.org: 2, 0, 115
+  upload.wikimedia.org: 1, 0, 19
+  thumb.wikimedia.org: 1, 0, 75
+  tipi.bison-fute.gouv.fr: 1, 0, 830
+  sedeaplicaciones.minetur.gob.es: 1, 1, 423
+  energia.serviciosmin.gob.es: 1, 1, 10073
+  informo.madrid.es: 1, 0, 225
+guardadas
