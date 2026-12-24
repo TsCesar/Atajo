@@ -6,7 +6,7 @@ import { SRC, type AtlasPlace } from '../../web/src/atlas/format.ts';
 import { layersOf, tagsOf } from '../../web/src/atlas/kinds.ts';
 import { unreadable } from '../../web/src/atlas/names.ts';
 import { appCategoryOfPlace } from '../../web/src/search/categories.ts';
-import { match, sound, tokens, STOP, type Tokens } from '../../web/src/search/text.ts';
+import { fold, match, sound, tokens, STOP, type Tokens } from '../../web/src/search/text.ts';
 import type { LngLat } from '../../web/src/util/geo.ts';
 import type { Ghost } from './leer.ts';
 import { cut } from './limpieza.ts';
@@ -100,6 +100,10 @@ function typesClash(a: string[], b: string[]): boolean {
   return x.length > 0 && y.length > 0 && !x.some((g) => y.includes(g));
 }
 
+/** Un pueblo solo se junta con otra ficha del propio pueblo: ni con el negocio que se llama igual ni con la escuela que comparte la web del ayuntamiento. */
+const isTown = (p: W) => p.cat.startsWith('place:') || /(^|_)(city|town|village|locality|municipality|neighbou?rhood|region)($|_)/.test(p.cat);
+const isGeo = (p: W) => !p.cat || p.cat.includes(':') || GEO.test(p.cat);
+
 /**
  * ¿Es el mismo sitio? 0 si no; si lo es, tanto mayor cuanto más se parecen y más cerca están, para quedarse con el
  * mejor de varios vecinos. Que el nombre de uno contenga el del otro no basta: «Zara» no es «Zara Home», ni «Parking
@@ -109,16 +113,13 @@ function typesClash(a: string[], b: string[]): boolean {
 export function same(a: W, b: W, d: number): number {
   const n = sameName(a, b), A = appOf(a), B = appOf(b), cat = !!A && A === B, rate = (x: number) => x + (cat ? 0.25 : 0) - d / 400 + 0.5;
   const ph = digits(a.phone), w = domain(a.web);
+  if ((isTown(a) && !isGeo(b)) || (isTown(b) && !isGeo(a))) return 0;
   if (n >= 0.35 && ((ph.length >= 8 && ph === digits(b.phone) && d <= 300) || (w && !SHARED.test(w) && w === domain(b.web) && d <= 120))) return rate(n + 0.6);
   if (cat && UNIQUE.has(A) && d <= 35) return rate(Math.max(0.2, n));
   if (n >= 0.6 && d <= 150) {
     const ka = tk(a).key, kb = tk(b).key, [s, l] = ka.length <= kb.length ? [ka, kb] : [kb, ka], town = [...ka, ...kb].length ? new Set(tokens(`${a.town ?? ''} ${b.town ?? ''}`).key) : new Set<string>();
     if (typesClash(ka, kb)) return 0;
     const extra = l.filter((x) => !s.includes(x)), core = s.filter((x) => !GENERIC.has(x)), topo = TOPO.test(a.cat) || TOPO.test(b.cat);
-    const geo = (x: W) => !x.cat || x.cat.includes(':') || GEO.test(x.cat);
-    // Un pueblo solo se junta con otra ficha del propio pueblo, aunque el negocio se llame igual
-    const town_ = (x: W) => x.cat.startsWith('place:') || /(^|_)(city|town|village|locality|municipality|neighbou?rhood|region)($|_)/.test(x.cat);
-    if ((town_(a) && !geo(b)) || (town_(b) && !geo(a))) return 0;
     if (!cat) {
       if (topo && ((A || B) && groupOf(A) !== groupOf(B) || extra.some((x) => !TOPO_ADDS.has(x)))) return 0;
       if (A && B && groupOf(A) !== groupOf(B) && extra.length) return 0;
@@ -271,6 +272,24 @@ export function uniteSights(places: W[]): number {
   return drop(places, gone);
 }
 
+/**
+ * Funchal no se llama también «Funchal Ink Tattoo Studio»: es el nombre de un negocio del centro que una generación antigua le pegó y
+ * que ha ido pasando de una a otra. Si alguien de al lado se llama justo así y no es una población, ese otro nombre es suyo.
+ */
+export function townNames(places: W[]): number {
+  const by = new Map<string, W[]>();
+  for (const p of places) if (p.alt && p.cat.startsWith('place:')) for (const a of p.alt.split('|')) if (tokens(a).key.length > 1) put(by, fold(a), p);
+  const drop_ = new Map<W, Set<string>>();
+  for (const p of places) {
+    if (!p.name || p.cat.startsWith('place:')) continue;
+    const k = fold(p.name), l = by.get(k);
+    for (const t of l ?? []) if (fold(t.name) !== k && meters(t.at, p.at) < 1500) (drop_.get(t) ?? drop_.set(t, new Set()).get(t)!).add(k);
+  }
+  let n = 0;
+  for (const [t, s] of drop_) { const l = t.alt!.split('|'), keep = l.filter((a) => !s.has(fold(a))); n += l.length - keep.length; t.alt = keep.join('|') || undefined; }
+  return n;
+}
+
 const rank = (p: W) => (p.src & SRC.osm ? 3 : p.src & SRC.wikidata ? 2 : p.src & SRC.oficial ? 0 : 1);
 function put<K, V>(m: Map<K, V[]>, k: K, v: V) { const l = m.get(k); if (l) l.push(v); else m.set(k, [v]); }
 /** Los de cada municipio, de uno en uno: comparar un país entero de golpe no cabe en memoria. */
@@ -420,10 +439,10 @@ export const layersFor = (p: AtlasPlace) => layersOf(p.cat, p.name, p.tags ?? {}
  * el mismo nombre y tipo). Lo que no se encuentra se cuenta, pero no se le inventa una posición.
  */
 export function confirmOfficial(places: W[], official: W[], now: number): { confirmados: number; sinSitio: number; porTipo: Record<string, [number, number]> } {
-  const fold = (s?: string) => (s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-  const phone = new Map<string, W[]>(), town = new Map<string, W[]>(), towns = new Set(official.map((p) => fold(p.town)));
+  const town_ = (s?: string) => fold(s ?? '');
+  const phone = new Map<string, W[]>(), town = new Map<string, W[]>(), towns = new Set(official.map((p) => town_(p.town)));
   for (const p of places) {
-    const t = fold(p.town);
+    const t = town_(p.town);
     if (!towns.has(t)) continue;
     const ph = digits(p.phone);
     if (ph.length === 9) (phone.get(ph) ?? phone.set(ph, []).get(ph)!).push(p);
@@ -432,7 +451,7 @@ export function confirmOfficial(places: W[], official: W[], now: number): { conf
   const porTipo: Record<string, [number, number]> = {};
   let ok = 0;
   for (const o of official) {
-    const t = fold(o.town), A = appOf(o), s = (porTipo[o.cat] ??= [0, 0]);
+    const t = town_(o.town), A = appOf(o), s = (porTipo[o.cat] ??= [0, 0]);
     s[1]++;
     let hit = digits(o.phone).length === 9 ? phone.get(digits(o.phone))?.find((p) => sameName(o, p) >= 0.35) : undefined;
     if (!hit) {

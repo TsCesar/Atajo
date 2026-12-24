@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { door, uniteSights, uniteTwins, type Work } from '../../../tools/atlas/fusion.ts';
+import { door, townNames, uniteSights, uniteTwins, type Work } from '../../../tools/atlas/fusion.ts';
 import { cut, address, quiet, clean, nameSays, tidy } from '../../../tools/atlas/limpieza.ts';
 import { SRC } from '../../src/atlas/format.ts';
 import { CATEGORIES } from '../../src/api/overpass.ts';
@@ -89,5 +89,10 @@ test('en Colombia la droguería es la farmacia; en España, no', () => {
   const st = { textos: 0, sinNombre: 0, cierres: 0, temporales: 0 }, pharmacy = categoryTest(CATEGORIES.find((c) => c.id === 'pharmacy')!), of = (cc: string, name: string) => { const p = place(name, 'pharmacy'); tidy(p, st, 202612, cc); return pharmacy(p) ? 'pharmacy' : ''; };
   for (const n of ['Droguería La Rebaja', 'DROGUERIAS CRUZ VERDE', 'Drogas La Economía', 'Farmatodo']) assert.equal(of('CO', n), 'pharmacy', n);
   assert.notEqual(of('ES', 'Droguería Alonso'), 'pharmacy'); assert.equal(of('ES', 'Farmacia Alonso'), 'pharmacy');
+});
+
+test('el nombre de un negocio del centro no es otro nombre del pueblo', () => {
+  const town = place('Funchal', 'place:city', { at: [-16.9087, 32.6496], alt: 'Funchal Ink Tattoo Studio|Funchau|Cidade do Funchal' }), shop = place('Funchal Ink Tattoo Studio', 'tattoo_and_piercing', { at: [-16.9074, 32.6502] }), far = place('Funchau', 'restaurant', { at: [-8.6, 41.1] });
+  assert.equal(townNames([town, shop, far]), 1); assert.equal(town.alt, 'Funchau|Cidade do Funchal'); assert.equal(shop.name, 'Funchal Ink Tattoo Studio');
 });
 
