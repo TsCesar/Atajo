@@ -17,11 +17,11 @@ usan servicios y datos reales; **ninguna se ha hecho en un teléfono físico ni 
 | Android simulado | `node test/e2e/native.mjs 24,35` (el código Java no cambia desde la RC1, que pasó en 8 niveles de API) | 29 ejecuciones de 17 pruebas (12 en API 24 y 17 en API 35): todas superadas | simulada |
 | Actualización 1.0 → RC2 | `upgrade.mjs` con la 1.0 compilada | 4 de 4 | simulada |
 | Actualización RC1 → RC2 | `upgrade-rc1.mjs` (nuevo) con los recursos web del APK de la RC1: casa, favorito, reciente, ajustes (también el perfil «Rendimiento», que ahora se llama «Máxima fluidez») y región descargada | 3 de 3 | simulada |
-| Banco de búsquedas | 55 búsquedas y 3 categorías con servicios reales desde GitHub Actions, RC1 frente a RC2, seis pasadas | RC2 92,7 % a la primera (RC1 74,5 %), 96,4 % entre los cinco primeros, 3 falsos exactos (en la entrega de la RC2 se dijo 0, por error) (6.ª pasada) ([`busqueda.md`](busqueda.md)) | **real** |
+| Banco de búsquedas | 55 búsquedas y 3 categorías con servicios reales desde GitHub Actions, RC1 frente a RC2, seis pasadas | RC2 92,7 % a la primera (RC1 74,5 %), 96,4 % entre los cinco primeros, 3 falsos exactos (en la entrega de la RC2 se dijo 0, por error) (6.ª pasada) ([`busqueda.md`](busqueda-rc2.md)) | **real** |
 | Regiones de España | Generación real en GitHub Actions y comprobación del catálogo publicado | 19 mapas, 52 provincias y red principal; 2,54 GB; SHA-256 de cada fichero en el catálogo ([`mapas-sin-conexion.md`](mapas-sin-conexion.md)) | **real** |
-| Rendimiento | `measure.mjs` y `idle.mjs`, RC1 y RC2 en la misma sesión | sin diferencias que se puedan afirmar ([`rendimiento.md`](rendimiento.md)) | simulada |
+| Rendimiento | `measure.mjs` y `idle.mjs`, RC1 y RC2 en la misma sesión | sin diferencias que se puedan afirmar ([`rendimiento.md`](rendimiento-rc2.md)) | simulada |
 | APK | `apkcheck.py`, `aapt2 dump badging`, certificados v2 con androguard | correctos (abajo) | — |
-| Teléfonos, tablets y carretera | [`protocolo-dispositivos.md`](protocolo-dispositivos.md), S.1-S.16 | **sin ejecutar** | física |
+| Teléfonos, tablets y carretera | [`protocolo-dispositivos.md`](../protocolo-dispositivos.md), S.1-S.16 | **sin ejecutar** | física |
 
 ### Pruebas nuevas de la RC2
 
@@ -79,7 +79,7 @@ Resultados de la **2.0.0-RC1** (`versionCode` 20001) en la rama `develop/v2.0`, 
 | Contrato con servicios reales | respuesta real de Valhalla guardada (`fixtures/valhalla-osrm-real.json`) | 1 | superada |
 | Servicios reales | [`servicios-reales.md`](servicios-reales.md) | 19 servicios | 13 responden con el formato esperado; 1 con límite superado; 4 no comprobables desde el entorno; TomTom sin clave |
 | APK | `android/tools/apkcheck.py` y `aapt2 dump badging` | oficial y evaluación | correctos (ver abajo) |
-| Teléfonos físicos y carretera | [`protocolo-dispositivos.md`](protocolo-dispositivos.md) | — | **sin ejecutar** |
+| Teléfonos físicos y carretera | [`protocolo-dispositivos.md`](../protocolo-dispositivos.md) | — | **sin ejecutar** |
 
 **Notas de la ejecución.**
 - Navegador: en la pasada completa, 45 de 46 pasaron; «privacidad: exportar mis datos…» falló porque la prueba esperaba una descarga del navegador y, con el puente de Android de pruebas (que ahora tiene `saveFile` para los GPX), la exportación usa el selector de archivos como en el teléfono. Se corrigió **la prueba** (no la app) y se repitió: pasa.
@@ -214,11 +214,11 @@ ATAJO_DIST_1_0=/tmp/atajo-1.0/web/dist node test/e2e/upgrade.mjs
 
 ### Rendimiento
 
-El banco de medida y sus resultados están en [`rendimiento.md`](rendimiento.md).
+El banco de medida y sus resultados están en [`rendimiento.md`](rendimiento-rc2.md).
 
 ## Lo que no cubren
 
-- **Teléfonos físicos, tablets y coches reales.** Ninguna prueba se ha hecho en un dispositivo. El protocolo para hacerlas está en [`protocolo-dispositivos.md`](protocolo-dispositivos.md).
+- **Teléfonos físicos, tablets y coches reales.** Ninguna prueba se ha hecho en un dispositivo. El protocolo para hacerlas está en [`protocolo-dispositivos.md`](../protocolo-dispositivos.md).
 - **Servicios reales.** Las pruebas automáticas usan imitaciones, salvo la de contrato con una respuesta real de Valhalla. La comprobación con peticiones reales está en [`servicios-reales.md`](servicios-reales.md); Photon, Overpass, Ministerio y Nominatim no se pudieron comprobar desde el entorno. Antes decía: los formatos imitados siguen la documentación de cada servicio, pero no se ha comprobado en estas pruebas que respondan hoy igual ni con qué límites.
 - **GPS, brújula y acelerómetro reales.** Los túneles y la estima de posición se prueban con datos simulados; los umbrales están sin calibrar con datos de un coche.
 - **Smart ETA con viajes reales.** El aprendizaje se prueba con viajes sintéticos.

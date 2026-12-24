@@ -11,23 +11,23 @@ nada se ha fusionado en `main` ni se ha publicado como versión estable.
 | 4 | Documentación | `Atajo-2.0.0-RC2-documentacion.zip` (esta carpeta `docs/`, README y CHANGELOG) |
 | 5 | Dossier | `Atajo-2.0.0-RC2-dossier.pdf` |
 | 6 | Sumas de comprobación | `SHA256SUMS.txt` |
-| 7 | README | [`README.md`](../README.md) |
-| 8 | Registro de cambios | [`CHANGELOG.md`](../CHANGELOG.md), apartado 2.0.0-RC2 |
+| 7 | README | [`README.md`](README-rc2.md) |
+| 8 | Registro de cambios | [`CHANGELOG.md`](../../CHANGELOG.md), apartado 2.0.0-RC2 |
 | 9 | Informe de auditoría | [`auditoria-rc2.md`](auditoria-rc2.md) |
-| 10 | Informe de rendimiento comparativo | [`rendimiento.md`](rendimiento.md) (apartado RC2) y datos en [`rendimiento/rc2/`](rendimiento/rc2/) |
-| 11 | Cobertura y calidad del buscador | [`busqueda.md`](busqueda.md) |
-| 12 | Costes operativos | [`costes.md`](costes.md) |
-| 13 | Seguridad | [`seguridad.md`](seguridad.md) |
-| 14 | Pruebas | [`pruebas.md`](pruebas.md) |
+| 10 | Informe de rendimiento comparativo | [`rendimiento.md`](rendimiento-rc2.md) (apartado RC2) y datos en [`rendimiento/rc2/`](../) |
+| 11 | Cobertura y calidad del buscador | [`busqueda.md`](busqueda-rc2.md) |
+| 12 | Costes operativos | [`costes.md`](costes-rc2.md) |
+| 13 | Seguridad | [`seguridad.md`](seguridad-rc2.md) |
+| 14 | Pruebas | [`pruebas.md`](pruebas-rc2.md) |
 | 15 | Generación de mapas | [`mapas-sin-conexion.md`](mapas-sin-conexion.md) y formato de los paquetes en [`regiones.md`](regiones.md) |
-| 16 | Navigation API | [`api-navegacion.md`](api-navegacion.md) |
-| 17 | Matriz de funcionalidades | [`matriz.md`](matriz.md) |
-| 18 | Inventario de limitaciones | [`limitaciones.md`](limitaciones.md) |
-| 19 | Protocolo de pruebas físicas | [`protocolo-dispositivos.md`](protocolo-dispositivos.md) (casos S.1-S.16) |
-| 20 | Hoja de ruta | [`hoja-de-ruta.md`](hoja-de-ruta.md) |
+| 16 | Navigation API | [`api-navegacion.md`](../api-navegacion.md) |
+| 17 | Matriz de funcionalidades | [`matriz.md`](matriz-rc2.md) |
+| 18 | Inventario de limitaciones | [`limitaciones.md`](limitaciones-rc2.md) |
+| 19 | Protocolo de pruebas físicas | [`protocolo-dispositivos.md`](../protocolo-dispositivos.md) (casos S.1-S.16) |
+| 20 | Hoja de ruta | [`hoja-de-ruta.md`](hoja-de-ruta-rc2.md) |
 
-Otros documentos útiles: [`manual-usuario.md`](manual-usuario.md), [`DECISIONES.md`](DECISIONES.md)
-(decisiones técnicas D1-D33), [`dependencias.md`](dependencias.md), [`ios-carplay.md`](ios-carplay.md)
+Otros documentos útiles: [`manual-usuario.md`](../manual-usuario.md), [`DECISIONES.md`](../DECISIONES.md)
+(decisiones técnicas D1-D33), [`dependencias.md`](../dependencias.md), [`ios-carplay.md`](../integraciones.md)
 y [`PROGRESO.md`](PROGRESO.md).
 
 Datos generados para la RC2 (no van en el APK):

@@ -1,7 +1,7 @@
 # Universal Search: cobertura y calidad del buscador (RC2)
 
 Informe de la Fase 1 del encargo de la RC2. Todas las cifras salen del banco de búsquedas reales
-([`tools/search-bench/`](../tools/search-bench/)), que se ejecuta en GitHub Actions contra los
+([`tools/search-bench/`](../)), que se ejecuta en GitHub Actions contra los
 servicios de verdad y guarda cada resultado, caso a caso, en la rama `datos-lugares`
 (`banco-busqueda/`). No hay porcentajes estimados.
 
@@ -59,7 +59,7 @@ León», «Karting Leon» y «Karting Leom» son casos del banco; el primero es 
 
 ## Cómo funciona
 
-Módulo puro [`web/src/search/`](../web/src/search/), aparte de la interfaz, con la red inyectada (se
+Módulo puro [`web/src/search/`](../), aparte de la interfaz, con la red inyectada (se
 prueba sin servicios):
 
 | Pieza | Qué hace |
@@ -82,11 +82,11 @@ aparecer, se ofrece marcarlo en el mapa o avisar en OpenStreetMap.
 
 ## Banco de búsquedas reales
 
-[`tools/search-bench/casos.json`](../tools/search-bench/casos.json): 55 búsquedas de España con el sitio
+[`tools/search-bench/casos.json`](../../tools/search-bench/casos.json): 55 búsquedas de España con el sitio
 correcto y la distancia admitida (negocios, monumentos, direcciones, erratas, abreviaturas, códigos
 postales, pueblos y coordenadas), desde el punto de partida indicado (León, Madrid, Valencia…), y 3
 búsquedas por categoría en todo el municipio de León. Cada búsqueda se hace con la RC1 (copia exacta de
-su algoritmo, [`rc1.ts`](../tools/search-bench/rc1.ts)) y con la RC2, en la misma ejecución y contra los
+su algoritmo, [`rc1.ts`](../../tools/search-bench/rc1.ts)) y con la RC2, en la misma ejecución y contra los
 mismos servicios. Un acierto «a la primera» es que el sitio correcto salga el primero; «top 5», entre los
 cinco primeros. «Falso exacto» es un primer resultado marcado como exacto o completo que no es el sitio
 buscado.
@@ -175,7 +175,7 @@ municipio, y la lista oficial del Ministerio, que la app usa para gasolineras, n
 | Regiones descargadas | Búsqueda sin conexión | 0 € | ODbL |
 
 Proveedores comerciales (Google Places, TomTom, Foursquare): estudiados con precios oficiales en
-[`costes.md`](costes.md), no activados. Atajo funciona sin ellos.
+[`costes.md`](costes-rc2.md), no activados. Atajo funciona sin ellos.
 
 ## Cómo repetirlo
 

@@ -93,7 +93,7 @@ Revisión de lo nuevo:
 
 - Ajustes, sitios, historial, lo aprendido y el uso por servicio se guardan **solo en el teléfono**. Sin cuentas, sin analítica, sin servidor obligatorio.
 - **Privacidad y datos** permite: activar o desactivar el aprendizaje de la hora de llegada (desactivado por defecto) y de las paradas; borrar lo aprendido; borrar el historial; borrar favoritos, casa y trabajo; borrar el coche aparcado; exportar todo a un archivo (sin la clave de TomTom); importar favoritos (validando cada sitio); restablecer la app.
-- Cada servicio externo solo recibe lo necesario para responder ([`proveedores.md`](proveedores.md)).
+- Cada servicio externo solo recibe lo necesario para responder ([`proveedores.md`](../proveedores.md)).
 
 ## Claves y firma
 

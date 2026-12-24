@@ -4,7 +4,7 @@ La sección de la RC2 va primero; el resto del documento es la medición de la R
 
 ## RC2: RC1 y RC2 en la misma sesión
 
-Medidas del 23 de diciembre de 2026, una compilación detrás de otra en la misma máquina, perfil por defecto (Automático), **una ejecución por versión y dispositivo**, sin GPU (el dibujo del mapa lo hace la CPU). La RC1 es la entregada (los recursos web de su APK). Datos: [`rendimiento/rc2/`](rendimiento/rc2/).
+Medidas del 23 de diciembre de 2026, una compilación detrás de otra en la misma máquina, perfil por defecto (Automático), **una ejecución por versión y dispositivo**, sin GPU (el dibujo del mapa lo hace la CPU). La RC1 es la entregada (los recursos web de su APK). Datos: [`rendimiento/rc2/`](../).
 
 | Móvil (393×830, densidad 2,75) | RC1 | RC2 |
 | --- | ---: | ---: |
@@ -26,7 +26,7 @@ Medidas del 23 de diciembre de 2026, una compilación detrás de otra en la mism
 | Imágenes por segundo navegando | 4,2 | 4,4 |
 | Memoria viva tras recoger la basura (MB) | 16,7 | 16,8 |
 
-| Mapa quieto, sin freno de CPU ([`idle.mjs`](../web/test/perf/idle.mjs), mediana de 3) | RC1 | RC2 |
+| Mapa quieto, sin freno de CPU ([`idle.mjs`](../../web/test/perf/idle.mjs), mediana de 3) | RC1 | RC2 |
 | --- | ---: | ---: |
 | CPU de todo Chrome (% de un núcleo) | 0,3 | 0,2 |
 | Página en blanco de referencia | 0,2 | 0,1 |
@@ -37,7 +37,7 @@ Medidas del 23 de diciembre de 2026, una compilación detrás de otra en la mism
 
 ### Qué cambia la RC2 en tablets
 
-- **Presupuesto de píxeles por perfil** ([`quality.ts`](../web/src/map/quality.ts)): Alta 7, Equilibrado 4, Máxima fluidez 2,4 y Ahorro 2 millones de píxeles como máximo. La densidad de dibujo del mapa baja hasta caber en el presupuesto, nunca por debajo de 1. En un móvil normal no cambia nada (393×830 a densidad 2 son 1,3 millones).
+- **Presupuesto de píxeles por perfil** ([`quality.ts`](../../web/src/map/quality.ts)): Alta 7, Equilibrado 4, Máxima fluidez 2,4 y Ahorro 2 millones de píxeles como máximo. La densidad de dibujo del mapa baja hasta caber en el presupuesto, nunca por debajo de 1. En un móvil normal no cambia nada (393×830 a densidad 2 son 1,3 millones).
 - **Automático en tablets grandes con poca memoria** elige «Máxima fluidez» (antes «Rendimiento») desde el arranque, sin esperar a medir tirones.
 - **Menú inferior en horizontal**: el panel lateral mide `min(440px, 42vw)` y las filas de accesos rápidos bajan de línea en lugar de desplazarse; en la RC1 el tercer botón quedaba cortado. Comprobado con capturas a 1280×800 (dossier, página de diseño).
 
@@ -52,7 +52,7 @@ El efecto real sobre las imágenes por segundo depende de la GPU de cada tablet 
 
 ## RC1: medidas del 22 de diciembre de 2026
 
-Medidas del 22 de diciembre de 2026 en un banco de pruebas reproducible, sin teléfono. Todas las cifras salen de los ficheros de [`docs/rendimiento/`](rendimiento/); no hay porcentajes estimados. Lo que no se ha podido medir está al final.
+Medidas del 22 de diciembre de 2026 en un banco de pruebas reproducible, sin teléfono. Todas las cifras salen de los ficheros de [`docs/rendimiento/`](../); no hay porcentajes estimados. Lo que no se ha podido medir está al final.
 
 ## Resumen
 
@@ -64,7 +64,7 @@ Medidas del 22 de diciembre de 2026 en un banco de pruebas reproducible, sin tel
 
 ## 1.0, 2.0.0 y RC1 en la misma sesión
 
-Las tres compilaciones medidas seguidas en la misma máquina el 22-23 de diciembre de 2026, con el perfil por defecto (Automático) y **una ejecución por versión y dispositivo** (el banco tarda varios minutos por ejecución). La 2.0.0 es exactamente la entregada (los recursos web del APK). Datos: [`rendimiento/rc1/`](rendimiento/rc1/).
+Las tres compilaciones medidas seguidas en la misma máquina el 22-23 de diciembre de 2026, con el perfil por defecto (Automático) y **una ejecución por versión y dispositivo** (el banco tarda varios minutos por ejecución). La 2.0.0 es exactamente la entregada (los recursos web del APK). Datos: [`rendimiento/rc1/`](../).
 
 | Móvil (393×830, densidad 2,75) | 1.0 | 2.0.0 | RC1 |
 | --- | ---: | ---: | ---: |
@@ -99,7 +99,7 @@ Las tres compilaciones medidas seguidas en la misma máquina el 22-23 de diciemb
 
 ## RC1: la memoria de la tablet, explicada
 
-La 2.0.0 se entregó con una cifra preocupante: en la tablet, la memoria JS tras los gestos subía de 20,9 MB (1.0) a 39,3 MB. Para la RC1 se midió de otra forma: además de la memoria usada en ese momento, la **memoria viva** después de forzar la recolección de basura (`heap_live_mb`, nueva en `measure.mjs`), y una sonda aparte sin freno de CPU ([`web/test/perf/memory.mjs`](../web/test/perf/memory.mjs)) que repite gestos en la tablet (1280×800, densidad 1,5) y mide ambas cosas.
+La 2.0.0 se entregó con una cifra preocupante: en la tablet, la memoria JS tras los gestos subía de 20,9 MB (1.0) a 39,3 MB. Para la RC1 se midió de otra forma: además de la memoria usada en ese momento, la **memoria viva** después de forzar la recolección de basura (`heap_live_mb`, nueva en `measure.mjs`), y una sonda aparte sin freno de CPU ([`web/test/perf/memory.mjs`](../../web/test/perf/memory.mjs)) que repite gestos en la tablet (1280×800, densidad 1,5) y mide ambas cosas.
 
 | Sonda de memoria en tablet (MB, dos tandas de gestos) | 1.0 | 2.0 |
 | --- | ---: | ---: |
@@ -110,9 +110,9 @@ Con el mismo código (perfil Ahorro), la memoria «usada» varió entre 17,8 y 5
 
 ## Método
 
-**Banco de gestos y navegación** ([`web/test/perf/measure.mjs`](../web/test/perf/measure.mjs)). Abre la compilación web en Chromium sin ventana, con la GPU por software (SwiftShader) y la CPU frenada 4 veces, sobre los mismos datos de prueba locales (teselas, lugares y rutas del centro de Madrid, sin red). Mide el arranque, mueve el mapa con gestos reales de rueda y arrastre durante unos 40 s y simula una navegación. Cada medida es la mediana de 3 ejecuciones. Dispositivos: móvil de 393×830 con densidad 2,75 y tablet de 1280×800 con densidad 1,5.
+**Banco de gestos y navegación** ([`web/test/perf/measure.mjs`](../../web/test/perf/measure.mjs)). Abre la compilación web en Chromium sin ventana, con la GPU por software (SwiftShader) y la CPU frenada 4 veces, sobre los mismos datos de prueba locales (teselas, lugares y rutas del centro de Madrid, sin red). Mide el arranque, mueve el mapa con gestos reales de rueda y arrastre durante unos 40 s y simula una navegación. Cada medida es la mediana de 3 ejecuciones. Dispositivos: móvil de 393×830 con densidad 2,75 y tablet de 1280×800 con densidad 1,5.
 
-**Reposo** ([`web/test/perf/idle.mjs`](../web/test/perf/idle.mjs)). Con la posición puesta y el mapa quieto, suma durante 10 s la CPU de todos los procesos de Chrome leyendo `/proc`, sin freno de CPU, y mide `about:blank` como referencia del propio navegador. Tres ejecuciones.
+**Reposo** ([`web/test/perf/idle.mjs`](../../web/test/perf/idle.mjs)). Con la posición puesta y el mapa quieto, suma durante 10 s la CPU de todos los procesos de Chrome leyendo `/proc`, sin freno de CPU, y mide `about:blank` como referencia del propio navegador. Tres ejecuciones.
 
 **Por qué el reposo se mide aparte.** El freno de CPU de Chrome consume por sí solo un 92 % de un núcleo, incluso en una página en blanco. Con el freno puesto, la diferencia entre 8 % y 0 % desaparece bajo ese ruido. Por la misma razón, la columna «CPU navegando» del banco (alrededor del 157 % en todas las versiones) no sirve para comparar.
 
@@ -120,7 +120,7 @@ Con el mismo código (perfil Ahorro), la memoria «usada» varió entre 17,8 y 5
 
 ## 1.0 frente a 2.0.0
 
-Compilaciones: la 1.0 desde la etiqueta `v1.0.0`; la 2.0.0 es la entregada, con el perfil Equilibrado. Datos: [`v1.0.json`](rendimiento/v1.0.json), [`v2.0.0.json`](rendimiento/v2.0.0.json) y [`reposo.json`](rendimiento/reposo.json).
+Compilaciones: la 1.0 desde la etiqueta `v1.0.0`; la 2.0.0 es la entregada, con el perfil Equilibrado. Datos: [`v1.0.json`](../rendimiento/v1.0.json), [`v2.0.0.json`](../rendimiento/v2.0.0.json) y [`reposo.json`](../rendimiento/reposo.json).
 
 ### Móvil (393×830, densidad 2,75)
 
@@ -160,7 +160,7 @@ Distinta disposición en cada versión (ver el resumen): sirve para vigilar que 
 
 ## Perfiles gráficos
 
-Medidos con la compilación del commit `15e551b`, que ya tenía los perfiles; las funciones añadidas después no cambian el dibujo del mapa. Equilibrado con 3 ejecuciones y el resto con 2. Datos en [`rendimiento/perfiles/`](rendimiento/perfiles/).
+Medidos con la compilación del commit `15e551b`, que ya tenía los perfiles; las funciones añadidas después no cambian el dibujo del mapa. Equilibrado con 3 ejecuciones y el resto con 2. Datos en [`rendimiento/perfiles/`](../).
 
 | Perfil | Qué cambia |
 | --- | --- |
@@ -187,7 +187,7 @@ En la tablet (densidad 1,5) los perfiles apenas cambian la densidad de dibujo y 
 ## Qué cambió en el código
 
 - **El bucle de animación se duerme.** En la 1.0, el bucle que anima el marcador de tu posición corría en cada refresco de pantalla (hasta 60 veces por segundo) aunque nada se moviera. En la 2.0 solo corre mientras algo se mueve, y navegando no se redibuja si nada ha cambiado. Lo comprueba una prueba de navegador que falla con la 1.0 (120 llamadas en 2 segundos) y pasa con la 2.0.
-- **Perfiles gráficos** con densidad de dibujo, tope de imágenes por segundo y adornos según el perfil ([`web/src/map/quality.ts`](../web/src/map/quality.ts)).
+- **Perfiles gráficos** con densidad de dibujo, tope de imágenes por segundo y adornos según el perfil ([`web/src/map/quality.ts`](../../web/src/map/quality.ts)).
 - **Automático sin vaivenes.** Si el mapa va lento, baja de perfil y no vuelve a subir en ese uso, para no alternar entre dos perfiles.
 - **Arranque sin contexto gráfico de más.** La comprobación de WebGL 2 ya no crea un contexto propio: el fallo se detecta al crear el mapa.
 
@@ -198,4 +198,4 @@ En la tablet (densidad 1,5) los perfiles apenas cambian la densidad de dibujo y 
 - Datos móviles reales: el banco usa datos de prueba locales.
 - La memoria de la tablet en una tablet real.
 
-El protocolo para medirlo en dispositivos está en [`protocolo-dispositivos.md`](protocolo-dispositivos.md).
+El protocolo para medirlo en dispositivos está en [`protocolo-dispositivos.md`](../protocolo-dispositivos.md).

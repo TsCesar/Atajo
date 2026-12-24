@@ -17,7 +17,7 @@
 </div>
 
 > [!IMPORTANT]
-> **Versión preliminar para evaluación.** La versión publicada es la 1.0.0. La **2.0.0-RC1** (candidata) está en la rama [`develop/v2.0`](https://github.com/TsCesar/Atajo/tree/develop/v2.0): sus pruebas automáticas pasan (unitarias, navegador, Android simulado en 8 niveles de API y actualización desde 1.0 y 2.0.0), pero **no se ha probado en teléfonos físicos ni en carretera** y no se publica como estable. Estado real de cada función: [matriz de seguimiento](docs/matriz.md).
+> **Versión preliminar para evaluación.** La versión publicada es la 1.0.0. La **2.0.0-RC1** (candidata) está en la rama [`develop/v2.0`](https://github.com/TsCesar/Atajo/tree/develop/v2.0): sus pruebas automáticas pasan (unitarias, navegador, Android simulado en 8 niveles de API y actualización desde 1.0 y 2.0.0), pero **no se ha probado en teléfonos físicos ni en carretera** y no se publica como estable. Estado real de cada función: [matriz de seguimiento](matriz-rc2.md).
 >
 > **Evaluation build.** The published version is 1.0.0. **2.0.0-RC1** (release candidate) lives on the [`develop/v2.0`](https://github.com/TsCesar/Atajo/tree/develop/v2.0) branch: its automated tests pass, but it has **not been tested on physical phones or on the road** and is not released as stable.
 
@@ -28,7 +28,7 @@ Atajo permite buscar una dirección, comparar rutas y ensayar el trayecto con in
 Candidata **2.0.0-RC2** (rama `develop/v2.0-rc2`, sin publicar como estable ni fusionar en `main`).
 Todo lo de esta tabla pasa las pruebas automáticas; la búsqueda y los datos se han comprobado además
 con servicios y datos reales. Falta la validación en teléfonos y en carretera (protocolo S.1-S.16 en
-[docs/protocolo-dispositivos.md](docs/protocolo-dispositivos.md)).
+[docs/protocolo-dispositivos.md](../protocolo-dispositivos.md)).
 
 | Área | Qué cambia | Medido |
 | --- | --- | --- |
@@ -39,28 +39,28 @@ con servicios y datos reales. Falta la validación en teléfonos y en carretera 
 | Qué ver cerca | Un solo módulo desde todos los accesos; secciones; planificador con ritmo y pausa para comer | — |
 | Voz e integraciones | Órdenes de voz en ruta (terminar la ruta pide un «sí»); `avoid` en la Navigation API | — |
 
-Informes: [auditoría](docs/auditoria-rc2.md), [buscador](docs/busqueda.md),
-[mapas sin conexión](docs/mapas-sin-conexion.md), [rendimiento](docs/rendimiento.md),
-[pruebas](docs/pruebas.md), [costes](docs/costes.md), [seguridad](docs/seguridad.md),
-[limitaciones](docs/limitaciones.md), [matriz](docs/matriz.md) y [hoja de ruta](docs/hoja-de-ruta.md);
-lista de entregables en [docs/entregables-rc2.md](docs/entregables-rc2.md) y cambios en
-[CHANGELOG.md](CHANGELOG.md).
+Informes: auditoría, [buscador](busqueda-rc2.md),
+mapas sin conexión, [rendimiento](rendimiento-rc2.md),
+[pruebas](pruebas-rc2.md), [costes](costes-rc2.md), [seguridad](seguridad-rc2.md),
+[limitaciones](limitaciones-rc2.md), [matriz](matriz-rc2.md) y [hoja de ruta](hoja-de-ruta-rc2.md);
+lista de entregables en docs/entregables-rc2.md y cambios en
+[CHANGELOG.md](../../CHANGELOG.md).
 
 ## Novedades de la 2.0 (RC1)
 
 | Área | Qué añade |
 | --- | --- |
-| Sin conexión (Hybrid) | **Rutas, recálculo y búsqueda sin conexión** con regiones descargadas (motor en el teléfono con giros prohibidos y sentidos únicos); paso automático entre conexión y sin conexión sin perder la ruta; gestor de descargas reanudable, en segundo plano, solo con wifi y con comprobación de integridad; búsqueda de comunidades, provincias y municipios ([regiones](docs/regiones.md)). |
+| Sin conexión (Hybrid) | **Rutas, recálculo y búsqueda sin conexión** con regiones descargadas (motor en el teléfono con giros prohibidos y sentidos únicos); paso automático entre conexión y sin conexión sin perder la ruta; gestor de descargas reanudable, en segundo plano, solo con wifi y con comprobación de integridad; búsqueda de comunidades, provincias y municipios (regiones). |
 | Ubicación | Estimación en túneles con margen y voz prudente cuando el margen crece; diagnóstico de ubicación (proveedor, precisión, satélites, permisos, conexión). |
 | Paradas inteligentes | Propone parar solo cuando tiene sentido, con el desvío real; «Ver detalles», respuesta de palabra, gasolineras por ahorro real con los precios del Ministerio, aparcamiento, supermercados y alojamiento; nada a destiempo si se desactivan o cambia la ruta. |
 | Llegada según tus viajes | Aprende en el teléfono cuánto tardas, se ajusta durante el viaje y enseña el error medido frente al del servidor, con gráficos e historial privado. |
 | Qué ver cerca | Wikipedia y OpenStreetMap con el motivo de cada recomendación; intereses, presupuesto, horarios, varios días, selección libre y guía guardada sin conexión. |
 | Búsqueda y rutas | Filtros (abierto, accesible, precio, desvío, hora de llegada, conector y potencia), fichas con datos comprobables, ordenar paradas, GPX de ida y vuelta, peajes y calles de acceso restringido. |
-| Navigation API | `atajo://navigate`, `add-stop`, `plan` y `search` validados; gana la última petición ([documentación](docs/api-navegacion.md)). |
+| Navigation API | `atajo://navigate`, `add-stop`, `plan` y `search` validados; gana la última petición ([documentación](../api-navegacion.md)). |
 | Rendimiento y Android | El mapa no dibuja si nada se mueve; perfiles gráficos; nada bajo las barras del sistema; panel lateral en tablets. |
-| Free/Premium | Todo incluido y sin cobros; registro de funciones, ajustes remotos que solo apagan y facturación preparada sin transacciones ([freemium](docs/freemium.md)). |
+| Free/Premium | Todo incluido y sin cobros; registro de funciones, ajustes remotos que solo apagan y facturación preparada sin transacciones ([freemium](../freemium.md)). |
 
-Detalle en el [registro de cambios](CHANGELOG.md), las [limitaciones reales](docs/limitaciones.md) y lo [pendiente](docs/pendiente.md).
+Detalle en el [registro de cambios](../../CHANGELOG.md), las [limitaciones reales](limitaciones-rc2.md) y lo [pendiente](pendiente-rc2.md).
 
 ## Funcionalidades
 
@@ -121,18 +121,18 @@ flowchart TD
 
 | Código | Responsabilidad |
 | --- | --- |
-| [`android/app/src/main/java`](android/app/src/main/java/app/atajo) · [`assets/www`](android/app/src/main/assets/www) | Android, localización, voz, notificaciones y recursos web empaquetados. |
-| [`bridge.ts`](web/src/native/bridge.ts) ↔ [`Bridge.java`](android/app/src/main/java/app/atajo/Bridge.java) | Contrato entre la interfaz web y las funciones nativas. |
-| [`web/src/ui`](web/src/ui) · [`state`](web/src/state) | Componentes Preact y gestión del estado con Signals. |
-| [`web/src/nav`](web/src/nav) · [`api/routing.ts`](web/src/api/routing.ts) | Progreso, maniobras, simulación y adaptación de respuestas de Valhalla y OSRM. |
-| [`web/src/map`](web/src/map) · [`offline`](web/src/offline) | Renderizado del mapa y almacenamiento de teselas por zona. |
-| [`web/src/api`](web/src/api) · [`server`](server) | Integraciones externas y API opcional de avisos con votación y caducidad. |
+| [`android/app/src/main/java`](../../android/app/src/main/java/app/atajo) · [`assets/www`](../../android/app/src/main/assets/www) | Android, localización, voz, notificaciones y recursos web empaquetados. |
+| [`bridge.ts`](../../web/src/native/bridge.ts) ↔ [`Bridge.java`](../../android/app/src/main/java/app/atajo/Bridge.java) | Contrato entre la interfaz web y las funciones nativas. |
+| [`web/src/ui`](../../web/src/ui) · [`state`](../../web/src/state) | Componentes Preact y gestión del estado con Signals. |
+| [`web/src/nav`](../../web/src/nav) · [`api/routing.ts`](../../web/src/api/routing.ts) | Progreso, maniobras, simulación y adaptación de respuestas de Valhalla y OSRM. |
+| [`web/src/map`](../../web/src/map) · [`offline`](../../web/src/offline) | Renderizado del mapa y almacenamiento de teselas por zona. |
+| [`web/src/api`](../../web/src/api) · [`server`](../../server) | Integraciones externas y API opcional de avisos con votación y caducidad. |
 
 ## Desarrollo local
 
 ### Interfaz web
 
-Usa Git, npm y Node.js 24 para reproducir el entorno de las pruebas unitarias. El [proyecto web](web/package.json) usa esbuild para empaquetar la interfaz y TypeScript para comprobar los tipos.
+Usa Git, npm y Node.js 24 para reproducir el entorno de las pruebas unitarias. El [proyecto web](../../web/package.json) usa esbuild para empaquetar la interfaz y TypeScript para comprobar los tipos.
 
 ```bash
 git clone https://github.com/TsCesar/Atajo.git
@@ -151,11 +151,11 @@ npm run build
 
 ### Compilación Android
 
-El [módulo Android](android/app/build.gradle.kts) copia `web/dist/` a `app/src/main/assets/www/` antes de compilar. Genera primero la web. Trabaja en una copia local porque la compilación puede modificar los recursos empaquetados que están bajo control de versiones.
+El [módulo Android](../../android/app/build.gradle.kts) copia `web/dist/` a `app/src/main/assets/www/` antes de compilar. Genera primero la web. Trabaja en una copia local porque la compilación puede modificar los recursos empaquetados que están bajo control de versiones.
 
 - **Entorno Gradle.** JDK 17, Android SDK 36, [Android Gradle Plugin 8.13.0](https://developer.android.com/build/releases/agp-8-13-0-release-notes) y Gradle 8.13. El proyecto declara `compileSdk 36` y `targetSdk 35`.
 - **Depuración.** Desde `Atajo/android`, con el SDK configurado y Gradle instalado, ejecuta `gradle :app:assembleDebug`. El repositorio incluye `gradle-wrapper.properties`, pero faltan los lanzadores y el JAR del wrapper. La compilación con Gradle y Android Studio sigue pendiente de validación.
-- **Firma local.** El procedimiento alternativo [`android/build.sh`](android/build.sh) usa Bash, Android Build Tools, Java, Python 3 y `cryptography`. Desde la raíz se ejecuta con `bash android/build.sh`. Requiere `ANDROID_HOME` o `ANDROID_SDK_ROOT`, un almacén PKCS#12 propio y `android/keystore.properties` local. El script regenera recursos y escribe en `android/build/`.
+- **Firma local.** El procedimiento alternativo [`android/build.sh`](../../android/build.sh) usa Bash, Android Build Tools, Java, Python 3 y `cryptography`. Desde la raíz se ejecuta con `bash android/build.sh`. Requiere `ANDROID_HOME` o `ANDROID_SDK_ROOT`, un almacén PKCS#12 propio y `android/keystore.properties` local. El script regenera recursos y escribe en `android/build/`.
 
 Mantén el material de firma y las credenciales fuera de Git. Una compilación local firmada con otra clave no sirve como actualización directa del APK distribuido.
 
@@ -180,7 +180,7 @@ Para compartir avisos, configura HTTPS delante del servicio. Introduce en la apl
 | Información vial | DGT y Servei Català de Trànsit (DATEX II), OpenStreetMap y TomTom para tráfico opcional. |
 | Precios y meteorología | Geoportal de Gasolineras del Gobierno de España y [Open-Meteo](https://open-meteo.com/en/terms). |
 
-La aplicación reúne las fuentes en **Ajustes → De dónde salen los datos**. Los [avisos de terceros](web/public/licencias.txt) incluyen MapLibre GL JS, Preact, Signals, los iconos Phosphor y Maki, la tipografía Overpass y es-atlas. También se incluyen en los [recursos de Android](android/app/src/main/assets/www/licencias.txt).
+La aplicación reúne las fuentes en **Ajustes → De dónde salen los datos**. Los [avisos de terceros](../../web/public/licencias.txt) incluyen MapLibre GL JS, Preact, Signals, los iconos Phosphor y Maki, la tipografía Overpass y es-atlas. También se incluyen en los [recursos de Android](../../android/app/src/main/assets/www/licencias.txt).
 
 Antes de una distribución comercial, revisa los límites, la atribución y las condiciones de uso y redistribución de cada proveedor. La API gratuita de Open-Meteo se limita a usos no comerciales.
 
@@ -188,19 +188,19 @@ Antes de una distribución comercial, revisa los límites, la atribución y las 
 
 | Documento | Contenido |
 | --- | --- |
-| [Arquitectura](docs/arquitectura.md) | Módulos, diagramas, contrato Java–web, datos guardados |
-| [Navigation API](docs/api-navegacion.md) | Enlaces `atajo://` con ejemplos en Java, Kotlin, JavaScript e Intents |
-| [Compilación](docs/compilacion.md) · [Instalación](docs/instalacion.md) · [Manual de uso](docs/manual-usuario.md) | Cómo construir, instalar y usar la app |
-| [Rendimiento](docs/rendimiento.md) · [Pruebas](docs/pruebas.md) · [Protocolo en dispositivos](docs/protocolo-dispositivos.md) | Medidas, resultados y lo que falta por probar en teléfonos |
-| [Seguridad](docs/seguridad.md) · [Dependencias](docs/dependencias.md) · [Proveedores](docs/proveedores.md) · [Costes](docs/costes.md) | Revisión, licencias, condiciones y escenarios de coste |
-| [Free y Premium](docs/freemium.md) · [Decisiones](docs/DECISIONES.md) · [Progreso](docs/PROGRESO.md) | Planes futuros (todo gratis hoy), decisiones técnicas y estado |
-| [Matriz de seguimiento](docs/matriz.md) · [Regiones sin conexión](docs/regiones.md) · [Servicios reales](docs/servicios-reales.md) · [Limitaciones](docs/limitaciones.md) · [Pendiente](docs/pendiente.md) | Estado real de cada requisito de la RC1, formato y publicación de regiones, comprobación de servicios |
+| [Arquitectura](../arquitectura.md) | Módulos, diagramas, contrato Java–web, datos guardados |
+| [Navigation API](../api-navegacion.md) | Enlaces `atajo://` con ejemplos en Java, Kotlin, JavaScript e Intents |
+| [Compilación](../compilacion.md) · [Instalación](../instalacion.md) · [Manual de uso](../manual-usuario.md) | Cómo construir, instalar y usar la app |
+| [Rendimiento](rendimiento-rc2.md) · [Pruebas](pruebas-rc2.md) · [Protocolo en dispositivos](../protocolo-dispositivos.md) | Medidas, resultados y lo que falta por probar en teléfonos |
+| [Seguridad](seguridad-rc2.md) · [Dependencias](../dependencias.md) · [Proveedores](../proveedores.md) · [Costes](costes-rc2.md) | Revisión, licencias, condiciones y escenarios de coste |
+| [Free y Premium](../freemium.md) · [Decisiones](../DECISIONES.md) · Progreso | Planes futuros (todo gratis hoy), decisiones técnicas y estado |
+| [Matriz de seguimiento](matriz-rc2.md) · Regiones sin conexión · Servicios reales · [Limitaciones](limitaciones-rc2.md) · [Pendiente](pendiente-rc2.md) | Estado real de cada requisito de la RC1, formato y publicación de regiones, comprobación de servicios |
 
 ## Pruebas y hoja de ruta
 
-**2.0.0-RC1 (rama `develop/v2.0`, 22-23 de diciembre de 2026).** Pasan las 113 pruebas unitarias web, las 9 del servidor, 46 ejecuciones de 40 pruebas de navegador sobre la app compilada, la actualización desde la 1.0 y desde la 2.0.0 publicada (casa, favoritos, ajustes y zonas se conservan) y 53 ejecuciones de 17 pruebas de Android simulado en ocho niveles de API, del 24 al 36. Los servicios externos se comprobaron con peticiones reales ([`docs/servicios-reales.md`](docs/servicios-reales.md)). Falta probarla en teléfonos físicos y en carretera. Detalle, incidencias de la ejecución y lo que no cubren: [`docs/pruebas.md`](docs/pruebas.md); protocolo para dispositivos: [`docs/protocolo-dispositivos.md`](docs/protocolo-dispositivos.md).
+**2.0.0-RC1 (rama `develop/v2.0`, 22-23 de diciembre de 2026).** Pasan las 113 pruebas unitarias web, las 9 del servidor, 46 ejecuciones de 40 pruebas de navegador sobre la app compilada, la actualización desde la 1.0 y desde la 2.0.0 publicada (casa, favoritos, ajustes y zonas se conservan) y 53 ejecuciones de 17 pruebas de Android simulado en ocho niveles de API, del 24 al 36. Los servicios externos se comprobaron con peticiones reales (`docs/servicios-reales.md`). Falta probarla en teléfonos físicos y en carretera. Detalle, incidencias de la ejecución y lo que no cubren: [`docs/pruebas.md`](pruebas-rc2.md); protocolo para dispositivos: [`docs/protocolo-dispositivos.md`](../protocolo-dispositivos.md).
 
-**1.0.** En [`610e966`](https://github.com/TsCesar/Atajo/commit/610e96664e9c6828e5fbf7c0233ada0025222d1e), con Node.js 24.24.0, pasaron las **27 pruebas web** y las **6 del servidor**. La [suite web](web/test/unit) cubre, entre otros casos, recorridos simulados, desvíos, indicaciones de carril y lectura de datos DATEX II. Las [pruebas del servidor](server/server.test.mjs) cubren la caducidad de avisos, votos, validación y persistencia local.
+**1.0.** En [`610e966`](https://github.com/TsCesar/Atajo/commit/610e96664e9c6828e5fbf7c0233ada0025222d1e), con Node.js 24.24.0, pasaron las **27 pruebas web** y las **6 del servidor**. La [suite web](../../web/test/unit) cubre, entre otros casos, recorridos simulados, desvíos, indicaciones de carril y lectura de datos DATEX II. Las [pruebas del servidor](../../server/server.test.mjs) cubren la caducidad de avisos, votos, validación y persistencia local.
 
 La versión 1.0 carece de transporte público, iOS, Apple CarPlay y Android Auto. Los siguientes objetivos están pendientes y no tienen fecha de lanzamiento.
 
@@ -238,7 +238,7 @@ Under **Ajustes → Servicios opcionales**, enter your own TomTom key for live t
 
 ### Architecture and development
 
-The [Android WebView bridge](android/app/src/main/java/app/atajo/Bridge.java) connects location, speech and notifications to a Preact interface. A [TypeScript engine](web/src/nav/engine.ts) processes real or simulated positions. Valhalla provides routes, with OSRM as a fallback. MapLibre GL JS renders the map and IndexedDB stores tiles. The optional [Node.js service](server/server.mjs) handles shared reports, votes and expiry.
+The [Android WebView bridge](../../android/app/src/main/java/app/atajo/Bridge.java) connects location, speech and notifications to a Preact interface. A [TypeScript engine](../../web/src/nav/engine.ts) processes real or simulated positions. Valhalla provides routes, with OSRM as a fallback. MapLibre GL JS renders the map and IndexedDB stores tiles. The optional [Node.js service](../../server/server.mjs) handles shared reports, votes and expiry.
 
 - **Web** — From `web/`, run `npm ci` and `npm run dev`. Use `npm run typecheck`, `npm test` and `npm run build` to check types, run tests and build web assets.
 - **Android** — Build the web assets first. The [Gradle setup](#compilación-android) requires JDK 17, Android SDK 36 and a local Gradle 8.13 installation. The wrapper is incomplete and this build path still needs validation.
@@ -246,14 +246,14 @@ The [Android WebView bridge](android/app/src/main/java/app/atajo/Bridge.java) co
 
 ### What's new in 2.0 (in development)
 
-Smart Stops (stops suggested only when useful, with the real detour), Smart ETA (on-device learning of your actual travel times, never assuming illegal speeds), Explore (nearby sights from Wikipedia and OpenStreetMap, attributed photos, itineraries and a voice guide), Hybrid connectivity handling, the `atajo://` Navigation API, adaptive graphics profiles, Android fixes for system bars and tablet scrolling, clearer location quality, 25 new place categories, and privacy controls. See the [changelog](CHANGELOG.md), [known limitations](docs/limitaciones.md) and [documentation table](#documentación-de-la-20) (in Spanish).
+Smart Stops (stops suggested only when useful, with the real detour), Smart ETA (on-device learning of your actual travel times, never assuming illegal speeds), Explore (nearby sights from Wikipedia and OpenStreetMap, attributed photos, itineraries and a voice guide), Hybrid connectivity handling, the `atajo://` Navigation API, adaptive graphics profiles, Android fixes for system bars and tablet scrolling, clearer location quality, 25 new place categories, and privacy controls. See the [changelog](../../CHANGELOG.md), [known limitations](limitaciones-rc2.md) and [documentation table](#documentación-de-la-20) (in Spanish).
 
 ### Validation and roadmap
 
-**2.0.0 (`develop/v2.0` branch, 22 December 2026).** 78 web unit tests, 9 server tests, 32 browser tests on the built app, an upgrade test from 1.0 (home, favourites, settings and offline areas are kept) and 51 runs of 16 simulated-Android tests across eight API levels (24 to 36) pass. Physical-device and on-road testing are still pending. Details: [`docs/pruebas.md`](docs/pruebas.md) (in Spanish).
+**2.0.0 (`develop/v2.0` branch, 22 December 2026).** 78 web unit tests, 9 server tests, 32 browser tests on the built app, an upgrade test from 1.0 (home, favourites, settings and offline areas are kept) and 51 runs of 16 simulated-Android tests across eight API levels (24 to 36) pass. Physical-device and on-road testing are still pending. Details: [`docs/pruebas.md`](pruebas-rc2.md) (in Spanish).
 
 **1.0.** At [`610e966`](https://github.com/TsCesar/Atajo/commit/610e96664e9c6828e5fbf7c0233ada0025222d1e), all 27 web tests and 6 server tests passed on Node.js 24.24.0. These include simulated routes and local server tests. Physical device testing, on-road evaluation, full live-service validation and a security audit remain pending.
 
 Future work includes more automated tests, performance improvements, better navigation and traffic data, iOS, Apple CarPlay, Android Auto and distribution through Google Play and the App Store. Version 1.0 does not include public transit.
 
-**Rights and credits.** This README grants no open-source license for Atajo’s own code. [Third-party notices](web/public/licencias.txt) and [data provider terms](#datos-y-atribuciones) apply separately. Review commercial use and redistribution terms before deployment.
+**Rights and credits.** This README grants no open-source license for Atajo’s own code. [Third-party notices](../../web/public/licencias.txt) and [data provider terms](#datos-y-atribuciones) apply separately. Review commercial use and redistribution terms before deployment.

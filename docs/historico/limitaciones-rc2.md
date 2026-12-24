@@ -41,8 +41,8 @@ Lo que la RC1 no hace, o hace con condiciones. Se mantiene al día con cada camb
 
 ## Validación
 
-- **No se ha probado en un teléfono ni en carretera.** Todo lo verificado se ha hecho en el entorno de desarrollo: pruebas unitarias, navegador con servicios simulados y el código Java real ejecutado sobre un Android simulado en ocho versiones (7.0 a 16). El protocolo para teléfonos físicos está en [`pruebas.md`](pruebas.md). Por eso la 2.0 no se presenta como estable.
-- **Las cifras de rendimiento son relativas.** Se miden con dibujo por software y CPU frenada para comparar versiones y perfiles en la misma máquina; no son las de ningún teléfono ([`rendimiento.md`](rendimiento.md)).
+- **No se ha probado en un teléfono ni en carretera.** Todo lo verificado se ha hecho en el entorno de desarrollo: pruebas unitarias, navegador con servicios simulados y el código Java real ejecutado sobre un Android simulado en ocho versiones (7.0 a 16). El protocolo para teléfonos físicos está en [`pruebas.md`](pruebas-rc2.md). Por eso la 2.0 no se presenta como estable.
+- **Las cifras de rendimiento son relativas.** Se miden con dibujo por software y CPU frenada para comparar versiones y perfiles en la misma máquina; no son las de ningún teléfono ([`rendimiento.md`](rendimiento-rc2.md)).
 - Los umbrales del acelerómetro (coche parado en un túnel) y del filtro de saltos de posición necesitan calibrarse en carretera.
 
 ## Mapa y gráficos
@@ -62,7 +62,7 @@ Lo que la RC1 no hace, o hace con condiciones. Se mantiene al día con cada camb
 
 - Los datos de lugares son los de OpenStreetMap: horarios, teléfonos o accesibilidad solo aparecen si alguien los ha añadido. No hay valoraciones ni fotos de establecimientos.
 - **No hay farmacias de guardia**: no existe una fuente abierta, fiable y actualizada para toda España.
-- La búsqueda usa servicios públicos de uso razonable; con muchos usuarios habría que alojarlos ([`costes.md`](costes.md)).
+- La búsqueda usa servicios públicos de uso razonable; con muchos usuarios habría que alojarlos ([`costes.md`](costes-rc2.md)).
 
 ## Atajo Explore
 
@@ -99,7 +99,7 @@ Lo que la RC1 no hace, o hace con condiciones. Se mantiene al día con cada camb
 
 ## Planes y monetización
 
-- No hay cobros ni planes activos: todo está incluido ([`freemium.md`](freemium.md)). La facturación está preparada sin transacciones. Business solo está documentado.
+- No hay cobros ni planes activos: todo está incluido ([`freemium.md`](../freemium.md)). La facturación está preparada sin transacciones. Business solo está documentado.
 
 ## Servicios
 

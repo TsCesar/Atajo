@@ -70,7 +70,7 @@ Las paradas inteligentes proponen descansar a las dos horas **o** a los 200 km, 
 
 ## D16 · Tarjeta de parada sin «Ver detalles» (sustituida por D23 en la RC1)
 
-El documento de requisitos pedía tres botones (Añadir parada, Descartar, Ver detalles). La tarjeta se queda con dos y lleva los detalles dentro: qué ofrece el sitio, el desvío (real si se pudo calcular, «unos» si es estimado), la distancia y el motivo («Llevas 2 h al volante», «Es hora de comer»). Abrir una ficha completa mientras se conduce obliga a leer y a tocar más, justo lo que la tarjeta intenta evitar. Se puede revisar tras las pruebas en carretera; el botón queda anotado en [`pendiente.md`](pendiente.md).
+El documento de requisitos pedía tres botones (Añadir parada, Descartar, Ver detalles). La tarjeta se queda con dos y lleva los detalles dentro: qué ofrece el sitio, el desvío (real si se pudo calcular, «unos» si es estimado), la distancia y el motivo («Llevas 2 h al volante», «Es hora de comer»). Abrir una ficha completa mientras se conduce obliga a leer y a tocar más, justo lo que la tarjeta intenta evitar. Se puede revisar tras las pruebas en carretera; el botón queda anotado en la hoja de ruta.
 
 ## D17 · Desvío máximo en minutos, no en kilómetros
 
