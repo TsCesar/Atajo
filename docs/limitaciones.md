@@ -19,6 +19,8 @@ está en la [matriz](matriz.md).
 - Un nombre muy repetido y sin población puede dar otro sitio con el mismo nombre. Con la población escrita, lo que está fuera
   de ella se marca.
 - El punto de un sitio es a veces el del edificio y no el de la entrada.
+- En japonés, chino, coreano, árabe, hebreo o tailandés no se perdonan erratas: hay que escribir el principio del nombre tal cual. Y
+  si los datos no traen otro nombre, se enseña el del cartel, sin traducir.
 
 ## Live Places
 

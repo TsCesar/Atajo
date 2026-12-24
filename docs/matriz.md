@@ -31,6 +31,7 @@ verdad, `banco` 500 búsquedas reales, `datos` ejecutado con los ficheros public
 | Karting GP de León, Sagrada Famila, Burger King Astorga, nombres repetidos | Validado | Ver casos en [`pruebas.md`](pruebas.md) | u, banco | El punto exacto del karting debe verse sobre el terreno |
 | Ámbitos: cerca, municipio, provincia, zona visible, ruta, destino, otro municipio, otro país | Validado | Límite real del municipio, no un radio | u, e2e, datos | — |
 | «Buscar aquí», páginas y ampliación | Implementado | — | e2e | — |
+| Nombres en otros alfabetos y con letras que no están en el teclado | Validado | Griego y cirílico pasan a nuestras letras; el resto se compara tal cual. Se enseña un nombre que se puede leer y el del cartel | u (6), datos, red | Sin erratas en japonés, chino, árabe… |
 | Tipos de sitio en otros idiomas y en catalán, gallego y euskera | Implementado | «Apotheke», «gas station», «farmàcies a prop» | u | Con un tipo de sitio y un lugar; no son frases enteras |
 | 500 búsquedas con validación aparte | Validado | 189 para mejorar y 311 que no se miran al ajustar | banco | — |
 

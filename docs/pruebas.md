@@ -25,6 +25,7 @@ Compilación final: `versionCode` 20003, ⟦P_FECHA⟧, rama `develop/v2.0-rc3`,
 | **Banco del buscador** | 500 búsquedas, RC2 y RC3 a la vez | [`busqueda.md`](busqueda.md) | **Reales** |
 | **Casos obligatorios** | [`casos.ts`](../tools/informes/casos.ts) con los ficheros publicados | ⟦P_CASOS⟧ | **Reales** |
 | **Cobertura de lugares** | 15 registros oficiales de cuatro países y la lista del Patrimonio Mundial | [`informe-live-places.md`](informe-live-places.md) | **Reales** |
+| **Todos los países publicados** | [`mundo.ts`](../tools/informes/mundo.ts): el código de la app en las ciudades más conocidas de cada país y en sus islas | ⟦P_MUNDO⟧ | **Reales** |
 | **Rutas de camión** | Diez rutas del servidor de Valhalla contra las restricciones publicadas | [`camiones-tecnico.md`](camiones-tecnico.md) | **Reales** |
 | **Tráfico de cada autoridad** | Sondas con la respuesta del momento | [`integraciones.md`](integraciones.md) | **Reales** |
 | Rendimiento | RC1, RC2 y RC3 alternadas en la misma máquina | [`rendimiento.md`](rendimiento.md) | Simulados |
@@ -61,6 +62,11 @@ Las pruebas con datos y servicios reales han encontrado casi todos los errores i
 | Error | Quién lo encontró | Qué pasaba | Arreglo |
 | --- | --- | --- | --- |
 | **Los tiempos entre visitas salían siempre aproximados** | App contra los servicios de verdad | El servidor público de rutas admite cien parejas por consulta (diez sitios) y se le pedían 29 sitios. Contestaba que no y el viaje usaba distancias en línea recta | Otro servicio público que admite muchos más y, si falla, por bloques de diez. La prueba simulada ahora tiene el mismo límite y exige tiempos reales |
+| **Media Escandinavia era Rusia** | Repaso de los límites de cada país | El contorno de Rusia que llega al antimeridiano daba la vuelta al mundo: en Tromsø, Kiruna o el norte de Alaska la app buscaba en un país sin datos; en Cairns, en Fiyi | Los contornos se cuentan bien. Islas pequeñas, Ceuta y Melilla, que no estaban, también tienen país |
+| **Buscar «Μυκήνες» o «東大寺» no daba nada** | Revisión de treinta destinos | Al comparar nombres se tiraba lo que no fuera de la «a» a la «z», y dos sitios vecinos con el nombre en griego se fundían en uno | Cada alfabeto se compara como toca, y los 87 países se han rehecho |
+| **Siete segundos por búsqueda** | Banco de 500 búsquedas | Con Photon caído se esperaba a que caducara su petición, y la app podía creerse sin cobertura | Se le esperan 2,5 s y descansa si falla |
+| El Rijksmuseum, detrás de cualquier patio de Ámsterdam | Informe de turismo | Siete países no sabían qué es lo conocido: su consulta a Wikidata había fallado | Se completan con lo más conocido del mundo, por su posición |
+| The Body Shop entre las farmacias | App contra los servicios de verdad | «Pharmacy» en los datos abiertos también es droguería y cosmética | Lo decide además el nombre |
 | Huecos en el mapa al cambiar la versión semanal | Navegador sin WebGL 2 | De las teselas que fallaban a la vez, solo la primera se volvía a pedir | Todas esperan la misma respuesta |
 | Sitios abiertos en Navidad | App contra los servicios de verdad, el 24/12 | Un horario que no habla de festivos daba «Abierto» el 25 | En una fiesta nacional no se da nada por abierto, y la ficha lo dice |
 | Negocios cerrados con fiabilidad alta | Revisión de los paquetes | «Bar X (cerrado)» o «Burton - CLOSED» salían como abiertos: nadie leía el propio nombre | Se entiende en más de veinte idiomas, sin confundir una *ferme* francesa ni la Cerrada de los Valles |

@@ -127,3 +127,14 @@ test('nombres que se puedan leer: en otro alfabeto se enseña el nuestro y se gu
   const s = sightOf(pl('tourism:attraction', { id: 'w9', name: '東大寺', alt: 'Tōdai-ji', imp: 0.9 }), 'JP', '1')!;
   assert.deepEqual([s.name, s.local], ['Tōdai-ji', '東大寺']);
 });
+
+test('un club o una academia famosos no van delante de lo que se visita', () => {
+  const place = (o: Partial<AtlasPlace>) => sightOf(pl('historic:building', { q: 90, ...o }), 'BR', '')!;
+  assert.equal(visitKind(pl('historic:heritage', { id: 'q80958', name: 'Botafogo de Futebol e Regatas', imp: 0.86, tags: { visita: 'otro', heritage: 'si', description: 'club deportivo de Río de Janeiro, Brasil' } })), null);
+  const academy = place({ name: 'Real Academia de las Ciencias de Suecia', imp: 0.86, tags: { visita: 'historia', heritage: 'si', description: 'institución sueca' } }), museum = place({ name: 'Museo Vasa', cat: 'tourism:museum', imp: 0.8, tags: { description: 'museo marítimo de Estocolmo' } });
+  assert.ok(academy && museum && museum.importance > academy.importance + 0.1);
+  // La Universidad de Salamanca sigue siendo una visita: está protegida
+  const usal = place({ name: 'Universidad de Salamanca', imp: 0.85, tags: { visita: 'historia', heritage: 'bic', image: 'a.jpg', wikipedia: 'es:Universidad de Salamanca', description: 'universidad pública española' } });
+  assert.ok(usal.importance > 0.6 && usal.importance < 0.8, String(usal.importance));
+});
+

@@ -41,6 +41,15 @@ const pasos = {
     const p = await abre({ at: LEON }); await busca(p, 'Karting GP de León'); await p.foto('07-karting'); await p.click('[aria-label=Volver]'); await busca(p, 'Mezquita de Córdoba'); await p.foto('08-mezquita'); await p.click('[aria-label=Volver]');
     await busca(p, 'Torre Eiffel'); await p.foto('09-eiffel'); await p.click('[aria-label=Volver]'); await busca(p, 'farmacias en Santiago de Compostela'); await p.keyboard.press('Enter'); await p.waitForSelector('.place-kind', { timeout: 20000 }); await p.waitForTimeout(5000); console.log('  ', (await p.texto('.sheet')).slice(0, 300)); await p.foto('10-farmacias'); return p;
   },
+  // Otros alfabetos, el norte de Noruega (salía ruso) y Ceuta (no tenía país)
+  lejos: async () => {
+    const guia = async (p, foto, n) => { const t = Date.now(); await p.click('.hero-sights'); await p.waitForSelector('.xcard', { timeout: 60000 }); console.log(`  guía de ${n} en`, Date.now() - t, 'ms'); await p.waitForTimeout(8000); if (foto) await p.foto(foto); console.log(`  ${n}:`, (await p.evaluate(() => [...document.querySelectorAll('.xcard')].slice(0, 9).map((x) => x.innerText.split('\n')[0]).join(' · ')))); };
+    const p = await abre({ at: [23.7275, 37.9755], tz: 'Europe/Athens' }); await guia(p, '31-atenas', 'Atenas'); await p.click('[aria-label=Volver]');
+    await busca(p, 'Μυκήνες'); await p.foto('32-micenas'); await p.click('.page.search .row >> nth=0'); await p.waitForSelector('.place h1'); await p.waitForTimeout(5000); console.log('  ficha:', (await p.texto('.sheet')).slice(0, 300)); await p.foto('33-micenas-ficha');
+    const k = await abre({ at: [135.7682, 35.0116], tz: 'Asia/Tokyo' }); await guia(k, '34-kioto', 'Kioto'); await k.click('[aria-label=Volver]'); await busca(k, '清水寺'); await k.foto('35-kiyomizu');
+    const n = await abre({ at: [18.9553, 69.6492], tz: 'Europe/Oslo' }); await guia(n, '36-tromso', 'Tromsø');
+    const c = await abre({ at: [-5.3162, 35.8883] }); await busca(c, 'farmacias'); await c.keyboard.press('Enter'); await c.waitForSelector('.sheet .row', { timeout: 30000 }); await c.waitForTimeout(3000); await c.foto('37-ceuta'); console.log('  Ceuta:', (await c.texto('.sheet')).slice(0, 260)); return p;
+  },
   negocio: async () => { const p = await abre({ at: LEON }); await busca(p, 'Casa Botines', 4000); await p.click('.page.search .row >> nth=0'); await p.waitForSelector('.place h1'); await p.waitForTimeout(5000); console.log('  ficha:', (await p.texto('.sheet')).slice(0, 500)); await p.foto('11-negocio'); return p; },
   camion: async () => {
     const p = await abre({ at: LEON, store: { camiones: { list: [TRUCK], active: 'c1' } } }); await p.evaluate(() => window.__atajo('link', 'geo:43.3603,-5.8448')); await p.waitForSelector('text=Cómo llegar'); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card', { timeout: 40000 });

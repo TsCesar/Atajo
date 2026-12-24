@@ -1,6 +1,7 @@
 import { whereOf } from './world.ts';
 import { dist, type LngLat } from '../util/geo.ts';
 import { openNow, openState } from '../util/hours.ts';
+import { fold } from '../search/text.ts';
 import { getJson } from './http.ts';
 import { overpass, type OsmElement } from './overpass.ts';
 
@@ -115,7 +116,7 @@ export function classify(text: string, tags: Record<string, string> = {}): Sight
 /** Lo conocido que es un sitio según el tamaño de su artículo (1.000 bytes ≈ 0,1; 100.000 ≈ 1). */
 export const importanceOf = (bytes: number) => Math.min(1, Math.max(0.1, (Math.log10(Math.max(1, bytes)) - 2.8) / 2.2));
 
-const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const norm = (s: string) => fold(s).replace(/ñ/g, 'n');
 
 export function fromWikipedia(j: any): Sight[] {
   const pages: any[] = j?.query?.pages ?? [];

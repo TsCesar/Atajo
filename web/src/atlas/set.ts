@@ -124,7 +124,7 @@ export class AtlasSet {
   async packs(ccs: string[], signal?: AbortSignal, at?: LngLat | null): Promise<{ packs: Pack[]; missing: string[] }> {
     const read = (l: string[]) => Promise.all([...new Set(l)].map(async (cc) => { try { const p = await this.open(cc, signal); if (p) await p.file.dir(signal); return { cc, p, none: !p }; } catch (e) { if (signal?.aborted) throw e; return { cc, p: null, none: false }; } }));
     const l = await read(ccs);
-    if (at && l.every((x) => x.none)) l.push(...(await read(countriesNear(at, 300000, 4).filter((c) => !ccs.includes(c)))).filter((x) => x.p));
+    if (at && l.every((x) => x.none)) l.push(...(await read(countriesNear(at, 200000, 2).filter((c) => !ccs.includes(c)))).filter((x) => x.p));
     return { packs: l.flatMap((x) => (x.p ? [x.p] : [])), missing: l.filter((x) => !x.p).map((x) => x.cc) };
   }
   countriesOf(a: Area): string[] {

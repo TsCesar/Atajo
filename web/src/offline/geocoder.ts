@@ -6,6 +6,7 @@ import type { Place } from '../types.ts';
 import { meters, snap } from './router.ts';
 import type { Graph } from './graph.ts';
 import { nameOf } from './graph.ts';
+import { fold } from '../search/text.ts';
 import { own } from '../util/own.ts';
 
 type P = [number, number];
@@ -25,15 +26,11 @@ const ABBR: Record<string, string> = {
   ctra: 'carretera', cra: 'carretera', po: 'paseo', pso: 'paseo', ps: 'paseo', glta: 'glorieta', trav: 'travesia', cmno: 'camino', str: 'strasse',
 };
 
-/** Palabras sin tildes ni signos, en minúsculas: «Avda. de la Constitución» → ['avenida', 'constitucion']. */
+/** Palabras sin tildes ni signos, en minúsculas: «Avda. de la Constitución» → ['avenida', 'constitucion']; «ulica Łódzka», 'lodzka'. */
 export function words(s: string): string[] {
-  return s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/ß/g, 'ss')
-    .replace(/[^a-z0-9 ]+/g, ' ')
-    .split(/\s+/)
+  return fold(s.replace(/['’´`]/g, ' '))
+    .replace(/ñ/g, 'n')
+    .split(' ')
     .filter(Boolean)
     .map((w) => own(ABBR, w) ?? w)
     .filter((w) => !STOP.has(w));

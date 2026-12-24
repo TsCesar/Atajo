@@ -162,3 +162,11 @@ test('ruta entre regiones: las etapas se unen en una sola, sin llegadas intermed
   assert.deepEqual(j.waypoints[0], p1.waypoints[0]);
   assert.deepEqual(j.waypoints[1], p2.waypoints[1]);
 });
+
+test('calles sin conexión con letras de otros países', () => {
+  const names = ['Łódź', 'ulica Łódzka', 'Αθήνα', 'Οδός Ερμού', "Carrer de l'Hospital", 'Vestergade på Ærø', 'Calle Muñoz'];
+  const ix = parseIndex({ v: 1, names, places: [[0, 0, 1945500, 5177000, 680000], [2, 0, 2372700, 3797500, 650000]], streets: [[1, 1945600, 5177100, 0], [3, 2372800, 3797600, 2], [4, 216900, 4138000, 0], [5, 1040000, 5489000, 0], [6, -556000, 4260000, 0]], addresses: [], pois: [] });
+  const first = (q: string) => searchOffline(ix, q, null, 'x')[0]?.name;
+  assert.equal(first('Lodz'), 'Łódź'); assert.equal(first('ul Lodzka') ?? first('Lodzka'), 'ulica Łódzka'); assert.equal(first('Ερμου'), 'Οδός Ερμού'); assert.equal(first('Ermou'), 'Οδός Ερμού');
+  assert.equal(first('carrer hospital'), "Carrer de l'Hospital"); assert.equal(first("l'hospital"), "Carrer de l'Hospital"); assert.equal(first('vestergade aero'), 'Vestergade på Ærø'); assert.equal(first('munoz'), 'Calle Muñoz'); assert.equal(first('Muñoz'), 'Calle Muñoz');
+});

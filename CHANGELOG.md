@@ -72,7 +72,7 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
 - **Negocios cerrados que lo dicen en su nombre** («Burton - CLOSED», «Bar X (cerrado)») salían como abiertos.
 - **El mismo negocio dos veces** con el punto en dos sitios: 192.000 en los 87 países, 38.900 de ellos en España.
 - **Buscar con otras letras**: «Μυκήνες», «東大寺» o «ساحة جامع الفنا» no encontraban nada, ni «Lodz», «Tromso», «Da Nang» o «Sacre
-  Coeur» escritos sin sus letras especiales. Además, dos sitios vecinos con el nombre en griego o en japonés se tomaban por uno.
+  Coeur» escritos sin sus letras especiales; tampoco las calles, sin conexión. Además, dos sitios vecinos con el nombre en griego o en japonés se tomaban por uno.
 - **En qué país está cada sitio**: el norte de Noruega, Suecia, Finlandia y Alaska salía ruso y el norte de Australia, de Fiyi. En
   Capri, Lampedusa, Sérifos, Isla Mujeres o Cayo Hueso no salía ninguno, y Melilla caía en Marruecos: buscaba en los lugares de otro
   país.
