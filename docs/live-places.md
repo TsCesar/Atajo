@@ -1,0 +1,138 @@
+# Atajo Live Places
+
+Lugares que se actualizan solos: de dónde salen, cómo se juntan, cómo se sabe si han cambiado y cómo llegan al teléfono sin
+publicar un APK. Los resultados de cobertura están en [`informe-live-places.md`](informe-live-places.md).
+
+## 1. La idea en una página
+
+```
+OpenStreetMap ─┐
+Overture ──────┤   juntar      fiabilidad     comparar con     comprobar     publicar
+Registros ─────┼─► duplicados ─► y estado ───► la generación ──► y validar ──► paquete + puntero ─► app
+Wikidata ──────┤   y sucursales  (1–99)        anterior
+Comunidad ─────┘
+```
+
+Cada país es **un fichero** (`lugares-xx-AAAA-MM-DD-huella.atl`) en la Release `lugares`. La app no lo descarga entero: lee por
+trozos lo que necesita (la celda del mapa, el trozo del índice de nombres) y lo guarda. Quien descarga un país para usarlo sin
+conexión se lleva el mismo fichero, aparte de los mapas.
+
+El **puntero** (`lugares.json`) dice qué versión vale en cada país. La app lo consulta cada seis horas sin hacer esperar: con
+una versión nueva, lo siguiente que se lea ya sale de ella.
+
+## 2. Fuentes y licencias
+
+| Fuente | Qué aporta | Licencia | Cada cuánto cambia |
+| --- | --- | --- | --- |
+| OpenStreetMap (extractos de Geofabrik y OpenStreetMap Francia) | Nombres, categorías, horarios, accesibilidad, entradas; lo cerrado o en desuso | ODbL 1.0 | A diario |
+| Overture Maps, tema «places» (Meta, Microsoft, Foursquare, AllThePlaces y otros) | Negocios que no están en OpenStreetMap, marcas, teléfonos, webs, si operan o han cerrado | CDLA-Permissive-2.0; Foursquare, Apache-2.0 | Cada mes |
+| Registro de Turismo y monumentos de Castilla y León | Alojamientos, restaurantes y BIC | CC BY 4.0 | Semanal |
+| Equipamientos de Cataluña | Servicios públicos y turismo | CC BY 4.0 | Semanal |
+| Censo de locales de Madrid | Locales abiertos **y cerrados**, con actividad | CC BY 4.0 | A diario |
+| Censo comercial de Barcelona (2024) | Locales en activo | CC BY 4.0 | Por ediciones |
+| Restaurantes y alojamientos de Euskadi | Turismo | CC BY 4.0 | Periódica |
+| Registro de Turismo de Andalucía | Turismo, sin las viviendas turísticas | CC BY 4.0 | Periódica |
+| Wikidata | Importancia, foto, descripción, protección | CC0 | Continua |
+| OurAirports | Aeropuertos con código IATA y ciudad | Dominio público | A diario |
+
+El resultado es una base de datos derivada bajo **ODbL**. Las atribuciones están en Acerca de Atajo y en la ficha de cada
+paquete. No se lee ninguna web que no lo permita ni se usa Google Places.
+
+## 3. Juntar sin confundir
+
+Dos fichas son el mismo sitio si se parecen el nombre, el tipo y el punto, o comparten teléfono o web y están al lado
+(`tools/atlas/fusion.ts`). Lo delicado es no pasarse: un negocio pequeño absorbido por otro desaparece del buscador. Reglas que
+salieron de errores reales de esta versión:
+
+- Un pueblo, una playa o una estación no es el negocio que lleva su nombre.
+- «Tienda Librería de la Alhambra» no es la Alhambra, ni el bar que se llama igual.
+- «Fonda de San Sebastián» no es «Iglesia de San Sebastián»: si las dos llevan palabra de tipo, tiene que ser la misma.
+- Dos sucursales a más de 150 m son dos sitios.
+- La entrada libre del Paseo del Prado no es la del museo de al lado: precio, horario y teléfono solo pasan entre fichas del
+  mismo sitio.
+
+## 4. Fiabilidad y estado
+
+Cada sitio lleva un número de 1 a 99: la probabilidad de que exista tal como se describe, juntando pruebas independientes. Pesa
+más lo editado hace poco, lo que dicen dos fuentes que no se copian y lo que está en un registro oficial; pesa menos el
+domicilio de una sociedad mercantil.
+
+| Estado | Cuándo | Qué enseña la app |
+| --- | --- | --- |
+| Confirmado | Registro oficial, o dos fuentes con datos de menos de tres años | «Información contrastada» |
+| Una sola fuente | Una fuente, sin contradicciones | «Información sin contrastar» |
+| Contradictorio | Una dice abierto y otra cerrado | «Puede haber cerrado» |
+| Cerrado | Cierre confirmado y sin nadie más reciente que lo desmienta | «Cerrado definitivamente», y detrás de lo abierto |
+| Cerrado temporalmente | Lo dice la fuente | «Cerrado temporalmente» |
+| Antiguo | Hace más de cinco años que nadie lo toca, o ha desaparecido de las fuentes | «Información antigua» |
+
+El número se queda en el diagnóstico avanzado. La ficha solo dice lo que ayuda a decidir.
+
+## 5. Detectar cambios
+
+Cada generación se compara con la anterior, sitio a sitio, por los identificadores de las fuentes (`tools/atlas/estado.ts`).
+Detecta aperturas, cierres definitivos y temporales, reaperturas, cambios de nombre, traslados (también cuando el sitio
+nuevo aparece con otra ficha pero el mismo teléfono o web), direcciones, horarios, teléfonos y desapariciones.
+
+**Desaparecer no es cerrar.** Un sitio que falta en las fuentes se conserva dos generaciones, con menos fiabilidad y marcado
+como antiguo. Solo después se retira, o antes si en el mismo punto hay otro negocio del mismo tipo.
+
+## 6. Actualizar sin romper
+
+| Requisito | Cómo |
+| --- | --- |
+| Periódica | `atlas.yml` por países. **Falta activarla**: GitHub solo ejecuta tareas programadas desde la rama principal y eso necesita autorización |
+| Incremental | Solo los países de la tanda. El teléfono lee trozos, no el paquete entero |
+| Diferencias | `estado-xx.ndjson.gz` y `cambios-xx.ndjson` de cada generación |
+| Índices | Se rehacen con cada paquete: celdas por capa e índice de nombres por sonido |
+| Invalidar la caché | La clave lleva el nombre del fichero, que incluye una huella del contenido |
+| Reintentos | Esperas crecientes. Si un servicio público no atiende, el país se queda como estaba hasta la próxima vez |
+| Integridad | SHA-256 en el puntero y suma de comprobación por trozo |
+| Volver atrás | El puntero guarda la versión anterior: `publicar.py revertir ES` |
+| Validación | 20 comprobaciones con el mismo lector de la app; con una caída rara o una búsqueda de referencia perdida, no se publica |
+| Frecuencias distintas | Overture, mensual; OpenStreetMap y registros, cada generación; Wikidata, mensual y en una sola consulta para todos |
+
+Dos generaciones pueden acabar a la vez: el puntero se rehace siempre con los informes de todos los países publicados, no
+solo con los de la tanda. Se añadió después de que dos tandas simultáneas dejaran fuera 51 países durante unas horas.
+
+## 7. En el teléfono
+
+- **Al buscar**: primero lo publicado; no se espera a servidores de terceros.
+- **Al abrir una ficha**: se enseña lo que hay y, por detrás, se mira la versión de ese momento en OpenStreetMap. Si ha
+  cambiado, se actualiza la ficha y se dice qué. A petición, se lee lo que el propio negocio publica en su web para los
+  buscadores.
+- **Sin conexión**: se usa el paquete descargado y se dice su fecha. Lo guardado no se presenta como información en directo.
+
+## 8. Avisos de la comunidad
+
+Ocho tipos: ha cerrado, se ha trasladado, horario, dirección, punto equivocado, entrada en otro sitio, repetido y «falta este
+sitio». Se aplican al momento **solo en el teléfono de quien avisa**. Con un servidor propio (`server/lugares.mjs`, sin
+contratar) pasan a moderación: nadie más los ve hasta que una persona los aprueba, y entonces entran en la siguiente
+generación (`tools/atlas/comunidad.ts`) si el sitio se identifica sin dudas y ninguna fuente posterior lo contradice.
+
+El servidor guarda una huella de la clave de la instalación, no quién es. Hay límites por teléfono y por dirección.
+
+## 9. Reclamar un negocio: estudio
+
+Para que un propietario gestione su ficha hace falta comprobar que lo es. Opciones, de menos a más coste:
+
+| Método | A favor | En contra |
+| --- | --- | --- |
+| Llamada o SMS al teléfono publicado | Rápido | Coste por SMS; no vale si el teléfono está mal |
+| Correo al dominio de la web, o un fichero o registro DNS | Gratis y fuerte | Solo para quien tiene web propia |
+| Documento de la actividad (licencia, alta censal) | Vale para todos | Revisión a mano y datos personales que proteger |
+| Carta con código a la dirección | Fuerte | Lento, con coste de envío |
+
+Propuesta: dominio web primero, teléfono después y documento como último recurso. Lo que cambie el propietario entraría como una
+fuente más, con fecha, y nunca borraría los avisos de otras personas. Necesita cuentas, un servidor y tratamiento de datos
+personales: **no se ha hecho nada de esto en la app**, y forma parte del estudio de Atajo Business.
+
+## 10. Límites
+
+1. **No están todos los negocios.** Los porcentajes medidos, por tipo y por país, están en el informe. Los locales pequeños sin
+   web son lo más débil.
+2. Un cierre reciente puede tardar una generación en verse, y en los negocios sin huella en la red, más.
+3. Fuera de España no hay registros oficiales entre las fuentes: dependen de OpenStreetMap y Overture.
+4. No hay valoraciones: ninguna fuente que permita reutilizarlas gratis las ofrece. Google las permite solo de pago y sin
+   guardarlas.
+5. La actualización automática está escrita y probada, pero hoy se lanza a mano.
