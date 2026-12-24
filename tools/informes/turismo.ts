@@ -108,4 +108,6 @@ P(`1. **Eventos y agenda**: no hay una fuente abierta común. Hay agenda en Cast
    Turquía, India, Estados Unidos, Brasil, Canadá, Suecia…) solo tienen foto, texto y fama los sitios más conocidos del mundo: la
    consulta completa a Wikidata queda para la siguiente generación ([lista](informe-live-places.md)).
 5. **Fotos de sitios menores**: Commons tiene lo que alguien ha subido.`);
+// La tabla la pone mundo_tabla.py, con lo que ha leído mundo.ts de los 87 países
+P('\n## 6. Todos los países publicados\n\n<!-- mundo -->\n<!-- /mundo -->');
 console.log(out.join('\n'));
