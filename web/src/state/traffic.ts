@@ -5,6 +5,7 @@ import { worldIncidents } from '../api/worldtraffic.ts';
 import { inSpain } from '../api/spain.ts';
 import { cellsOf } from '../util/cells.ts';
 import { dist, type LngLat } from '../util/geo.ts';
+import { bannedHere } from '../nav/radars.ts';
 import { hazardsOnRoute, type KmRef, type RouteHazard } from '../nav/hazards.ts';
 import { settings } from './settings.ts';
 import { reports } from './reports.ts';
@@ -28,6 +29,7 @@ function mergeRadars() {
   const k = (p: LngLat) => `${Math.round(p[0] * 200)}:${Math.round(p[1] * 200)}`;
   for (const r of dgt) grid.set(k(r.at), [...(grid.get(k(r.at)) ?? []), r]);
   const extra = [...osm.values()].filter((o) => {
+    if (bannedHere('radar', o.at)) return false;
     const [x, y] = k(o.at).split(':').map(Number);
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const r of grid.get(`${x + i}:${y + j}`) ?? []) if (dist(r.at, o.at) < 180) return false;
     return true;

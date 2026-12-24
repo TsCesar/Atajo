@@ -70,7 +70,7 @@ function Navegacion() {
   return (
     <Page title="Navegación">
       <h3 class="sec">Avisos en marcha</h3>
-      <Toggle on={s.alertRadars} label="Radares" sub="En Alemania, Francia y Suiza la ley no permite usarlos conduciendo: desactívalos allí" onChange={(v) => set({ alertRadars: v })} />
+      <Toggle on={s.alertRadars} label="Radares" sub="En Alemania, Francia y Suiza no salen: allí la ley no lo permite" onChange={(v) => set({ alertRadars: v })} />
       <Toggle on={s.alertIncidents} label="Incidencias" sub="Accidentes, obras, cortes y vehículos detenidos" onChange={(v) => set({ alertIncidents: v })} />
       <Select label="Avisar al pasar del límite en" v={s.tolerance} options={[0, 5, 10, 15].map((k) => [k, k ? `${k} km/h` : 'En cuanto lo supere'])} onChange={(v) => set({ tolerance: +v })} />
       <h3 class="sec">Evitar siempre</h3>

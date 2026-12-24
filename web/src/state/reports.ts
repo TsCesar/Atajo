@@ -2,6 +2,7 @@ import { signal } from '@preact/signals';
 import type { Hazard, HazardKind } from '../types.ts';
 import type { BBox, LngLat } from '../util/geo.ts';
 import { getJson, request } from '../api/http.ts';
+import { bannedHere } from '../nav/radars.ts';
 import { kvGet, kvSet } from '../offline/db.ts';
 import { settings } from './settings.ts';
 import { REPORTS, validRows, type ReportKind, type Row } from './reportRows.ts';
@@ -23,7 +24,7 @@ function publish() {
   own = own.filter(alive);
   const ids = new Set(own.map((r) => r.id));
   const all = [...own, ...shared.filter((r) => alive(r) && !ids.has(r.id))];
-  reports.value = all.map((r) => ({
+  reports.value = all.filter((r) => !bannedHere(r.kind, [r.lng, r.lat])).map((r) => ({
     id: `rep:${r.id}`, kind: r.kind, at: [r.lng, r.lat], label: REPORTS.find((x) => x.kind === r.kind)?.label ?? 'Aviso', since: r.t, src: r.mine ? 'user' : 'shared', mine: r.mine, votes: r.votes,
   }));
 }

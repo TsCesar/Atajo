@@ -4,6 +4,7 @@ import { CATEGORIES } from '../api/overpass.ts';
 import { host } from '../native/bridge.ts';
 import { view } from '../map/view.ts';
 import { hazardName } from '../nav/hazards.ts';
+import { bannedHere } from '../nav/radars.ts';
 import { fmtClock, fmtDist, fmtDur, heading, target } from '../nav/phrases.ts';
 import { clearResults, endTrip, online, openCategory, push, results, resort, say, sheet } from '../state/app.ts';
 import { fix } from '../state/location.ts';
@@ -229,7 +230,7 @@ export function ReportSheet() {
   return (
     <Modal title="¿Qué hay en la carretera?" onClose={() => (sheet.value = null)}>
       <div class="reports">
-        {REPORTS.map((k) => (
+        {REPORTS.filter((k) => !fix.value || !bannedHere(k.kind, [fix.value.lng, fix.value.lat])).map((k) => (
           <button type="button" key={k.kind} onClick={() => send(k)}>
             <HazardSign h={{ kind: k.kind }} s={58} />
             {k.label}
