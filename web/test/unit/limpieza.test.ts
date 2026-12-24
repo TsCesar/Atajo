@@ -37,6 +37,7 @@ test('un nombre que dice que ha cerrado', () => {
 test('limpiar un lugar: qué se queda, qué se marca y qué sale', () => {
   const c = st(), a = place('Royal Hotel [Closed]', 'tourism:hotel', { q: 75 }); assert.equal(tidy(a, c, 202612), true); assert.deepEqual([a.name, a.state, a.q], ['Royal Hotel', 'cerrado', 38]);
   assert.equal(tidy(place('Rã³tulo No Informado', 'shop:greengrocer'), c, 202612), false); assert.equal(tidy(place('.', 'nail_salon'), c, 202612), false); assert.equal(tidy(place('Cerrado', 'restaurant'), c, 202612), false);
+  const g = place('Galería_Nacional_de_Escocia', 'tourism:gallery', { alt: 'National|Scottish_National_Gallery' }); tidy(g, c, 202612); assert.deepEqual([g.name, g.alt], ['Galería Nacional de Escocia', 'National|Scottish National Gallery']);
   const wc = place('-', 'amenity:toilets', { src: SRC.osm }); assert.equal(tidy(wc, c, 202612), true); assert.equal(wc.name, '');
   const old = place('Filiale München derzeit vorsorglich geschlossen', 'bank', { date: 202009 }); tidy(old, c, 202612); assert.deepEqual([old.name, old.state], ['Filiale München', 'antiguo'], 'lo temporal de hace años es información antigua');
   const two = place('Deutsche Bank', 'amenity:bank', { alt: 'Deutsche Bank - CERRADO', state: 'confirmado' }); tidy(two, c, 202612); assert.deepEqual([two.state, two.alt], ['contradictorio', undefined]);

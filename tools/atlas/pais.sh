@@ -18,16 +18,11 @@ wikidata() { # wikidata <carpeta>
     f=$(python3 -c "import json,sys;d=json.loads(sys.argv[1]);print(d['fichero']);print(d['datos'].get('wikidata') or d['version'],file=open(sys.argv[2],'w'))" "$i" "$w/wd-fecha")
     gh release download lugares -p "$f" -D "$1" && node --max-old-space-size=6000 --experimental-strip-types --no-warnings tools/atlas/wd_previo.ts "$1/$f" "$1/wd-$cc.ndjson"; rm -f "${1:?}/$f"
   fi
-  # País nuevo y todavía sin consulta propia: al menos lo más conocido, que ya está en la del mundo
-  if [ ! -s "$1/wd-$cc.ndjson" ] && gh release download fuentes -p wd-zz.ndjson.gz -D "$1" 2>/dev/null; then
-    python3 - "$1/wd-zz.ndjson.gz" "$cc" > "$1/wd-$cc.ndjson" 2> "$w/wd-fecha" <<'PY'
-import gzip, json, sys
-pais = next(p['nombre'] for p in json.load(open('tools/mundo/paises.json', encoding='utf-8')) if p['cc'] == sys.argv[2])
-f = gzip.open(sys.argv[1], 'rt', encoding='utf-8'); print(json.loads(f.readline())['fecha'], end='', file=sys.stderr)
-for l in f:
-    if json.loads(l).get('t') == pais: r = json.loads(l); r.pop('t'); print(json.dumps(r, ensure_ascii=False))
-PY
-    rm -f "${1:?}/wd-zz.ndjson.gz"; echo 'Aún no hay consulta de este país: se usa lo más conocido de la del mundo'
+  # Lo más conocido del mundo, que ya está guardado, completa lo que falte: un país nuevo o con la consulta a medias
+  if [ "$cc" != ZZ ] && gh release download fuentes -p wd-zz.ndjson.gz -D "$1" 2>/dev/null; then
+    [ -s "$w/wd-fecha" ] && [ -n "$(tr -d '[:space:]' < "$w/wd-fecha")" ] || python3 -c "import gzip,json,sys;print(json.loads(gzip.open(sys.argv[1],'rt').readline())['fecha'])" "$1/wd-zz.ndjson.gz" > "$w/wd-fecha"
+    touch "$1/wd-$cc.ndjson"; node --experimental-strip-types --no-warnings tools/atlas/wd_mundo.ts "$1/wd-zz.ndjson.gz" "$cc" "$1/wd-$cc.ndjson" > "$1/mas.ndjson" && cat "$1/mas.ndjson" >> "$1/wd-$cc.ndjson"
+    rm -f "${1:?}/wd-zz.ndjson.gz" "${1:?}/mas.ndjson"
   fi
   touch "$1/wd-$cc.ndjson"; echo "Wikidata: $(wc -l < "$1/wd-$cc.ndjson") fichas del $(cat "$w/wd-fecha")"
 }

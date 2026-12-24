@@ -17,6 +17,8 @@ test('qué se visita: lo notable sí, lo corriente no', () => {
   assert.equal(visitKind(pl('leisure:park')), null);
   assert.equal(visitKind(pl('leisure:park', { tags: { wikipedia: 'es:Parque' } })), 'naturaleza');
   assert.equal(visitKind(pl('historic:castle', { state: 'cerrado' })), null, 'lo cerrado no se recomienda');
+  assert.equal(visitKind(pl('historic_site', { name: 'El Camino', q: 70, imp: 0.9, tags: { visita: 'naturaleza', description: 'peregrinación al sepulcro del apóstol Santiago el Mayor' } })), null, 'una peregrinación no está en un punto');
+  assert.equal(visitKind(pl('historic:heritage', { id: 'q120730', name: 'Prefectura de Kioto', imp: 0.97, tags: { visita: 'otro', heritage: 'unesco', description: 'prefectura de Japón' } })), null, 'una provincia entera no se visita');
   assert.equal(visitKind(pl('historic:building', { name: 'ruta europea E25', imp: 0.7, tags: { visita: 'otro' } })), null, 'una carretera no es un monumento');
   assert.equal(visitKind(pl('amenity:pharmacy')), null);
   assert.equal(visitKind(pl('leisure:stadium', { imp: 0.3, tags: { visita: 'ocio' } })), null);

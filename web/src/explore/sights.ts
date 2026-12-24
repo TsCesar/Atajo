@@ -39,8 +39,9 @@ const ENTITY = /^(fundaci|asociaci|federaci|sindicat|hermandad|cofrad|club|coleg
 /** Tipo de visita de un lugar, o null si no es para visitar. */
 export function visitKind(p: AtlasPlace): SightKind | null {
   if (!p.name || p.state === 'cerrado' || NOT_VISITED.test(p.cat) || (p.tags?.historic && !p.imp && NOT_VISITED.test(`historic:${p.tags.historic}`))) return null;
-  // Rutas y caminos enteros: no están en un punto al que ir
-  if (p.id[0] === 'q' && /^(ruta|itinerario|camino|sendero|red|l[ií]nea|canal|r[ií]o)\b/i.test(p.tags?.description ?? '')) return null;
+  // Rutas y caminos enteros, peregrinaciones y provincias: no están en un punto al que ir
+  const about = p.tags?.description ?? '';
+  if (/^peregrinaci[oó]n\b/i.test(about) || (p.id[0] === 'q' && /^(ruta|itinerario|camino|sendero|red|l[ií]nea|canal|r[ií]o|prefectura|provincia|departamento|condado|gobernaci[oó]n)\b/i.test(about))) return null;
   const v = p.tags?.visita as SightKind | undefined, k = KIND.find(([re]) => re.test(p.cat))?.[1];
   if (k) {
     if (COMMON.test(p.cat) && !(p.imp || p.tags?.heritage || p.tags?.wikipedia || p.wd)) return null;

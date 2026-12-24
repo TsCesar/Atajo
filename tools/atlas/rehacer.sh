@@ -9,6 +9,8 @@ w=$(mktemp -d "${RUNNER_TEMP:-/tmp}/rehacer.XXXX"); mal=0
 gh release download fuentes -p contornos.tar.zst -D "$w" && mkdir "$w/cont" && zstd -dc "$w/contornos.tar.zst" | tar -C "$w/cont" -xf - || { echo 'Sin contornos'; exit 1; }
 rm -f "$w/contornos.tar.zst"
 gh release download lugares -p lugares.json -D "$w"
+# Lo más conocido del mundo, de la consulta de Wikidata ya guardada: completa los países que no tienen una propia entera
+gh release download fuentes -p wd-zz.ndjson.gz -D "$w" || echo 'Sin la lista de lo más conocido: se sigue sin ella'
 for cc in "$@"; do
   antes=''; case $cc in *:antes) antes=1; cc=${cc%:antes};; esac
   low=${cc,,}; d="$w/$low"; mkdir -p "$d/out"; echo "::group::$cc"; date +%T
@@ -17,7 +19,8 @@ for cc in "$@"; do
 i=json.load(open(sys.argv[1])); a=json.load(open(sys.argv[2]))['paises'][i['cc']]['antes'] if sys.argv[3:] else {'f':i['fichero'],'n':i['lugares']}
 print(a['f'],a['n'])" "$d/informe-$low.json" "$w/lugares.json" $antes) &&
   gh release download lugares -p "$f" -D "$d" &&
-  node --max-old-space-size="${MEMORIA:-14000}" --experimental-strip-types --no-warnings tools/atlas/rehacer.ts --cc "$cc" --paquete "$d/$f" --informe "$d/informe-$low.json" --n "$n" --mun "$w/cont/mun-$cc.ndjson" --out "$d/out" &&
+  { [ "$cc" = ZZ ] || [ ! -f "$w/wd-zz.ndjson.gz" ] || node --experimental-strip-types --no-warnings tools/atlas/wd_mundo.ts "$w/wd-zz.ndjson.gz" "$cc" > "$d/conocidos.ndjson"; } &&
+  node --max-old-space-size="${MEMORIA:-14000}" --experimental-strip-types --no-warnings tools/atlas/rehacer.ts --cc "$cc" --wd "$d/conocidos.ndjson" --paquete "$d/$f" --informe "$d/informe-$low.json" --n "$n" --mun "$w/cont/mun-$cc.ndjson" --out "$d/out" &&
   { [ "$cc" = ZZ ] || node --max-old-space-size="${MEMORIA:-14000}" --experimental-strip-types --no-warnings tools/atlas/validar.ts "$d"/out/lugares-"$low"-*.atl "$d/out/informe-$low.json" "$d/informe-$low.json"; } &&
   python3 tools/atlas/publicar.py subir "$d/out" && cp "$d/out/ficha-$low.json" "$fichas/" || { mal=1; echo "::error title=Registro::$cc no se ha podido rehacer: sigue la versión publicada"; }
   rm -rf "${d:?}"; echo '::endgroup::'

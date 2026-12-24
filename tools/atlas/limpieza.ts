@@ -129,7 +129,10 @@ export interface CleanStats { textos: number; sinNombre: number; cierres: number
 export function tidy(p: AtlasPlace, st: CleanStats, now: number): boolean {
   let touched = false;
   const fix = (v: string) => { const t = clean(v); if (t !== v) touched = true; return t; };
-  if (p.name) p.name = fix(p.name);
+  // «Galería_Nacional_de_Escocia»: el título de un artículo copiado tal cual
+  const bars = (v: string) => { if (!/[\p{L}\d]_[\p{L}\d]/u.test(v)) return v; touched = true; return v.replace(/_+/g, ' ').trim(); };
+  if (p.name) p.name = bars(fix(p.name));
+  if (p.alt) p.alt = bars(p.alt);
   for (const k of ['alt', 'addr', 'town', 'brand'] as const) if (p[k]) p[k] = fix(p[k]!) || undefined;
   if (p.tags) for (const k of ['description', 'operator', 'heritage', 'charge', 'visita', 'cuisine'] as const) { const v = p.tags[k]; if (typeof v === 'string' && v) p.tags[k] = fix(v); }
   if (touched) st.textos++;

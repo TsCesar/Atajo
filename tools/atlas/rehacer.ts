@@ -3,7 +3,7 @@
  * los lugares son los mismos y cambian de fecha solo el paquete y su informe. El estado para comparar generaciones no se toca.
  * Con --n (cuántos lugares tiene) se parte de un paquete que no es el del informe: la versión anterior, si una regla quitó de más.
  *
- *   node --experimental-strip-types tools/atlas/rehacer.ts --cc DE --paquete X.atl --informe informe-de.json --mun mun-DE.ndjson --out out
+ *   node --experimental-strip-types tools/atlas/rehacer.ts --cc DE --paquete X.atl --informe informe-de.json --mun mun-DE.ndjson [--wd conocidos-DE.ndjson] --out out
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -11,7 +11,7 @@ import path from 'node:path';
 import { LAYERS, SRC, type AtlasPlace, type MuniRow } from '../../web/src/atlas/format.ts';
 import { AtlasFile, type ByteSource } from '../../web/src/atlas/reader.ts';
 import { RULES_V } from '../../web/src/search/categories.ts';
-import { reweigh, uniteSights, uniteTwins } from './fusion.ts';
+import { addWikidata, reweigh, uniteSights, uniteTwins, type WdRow, type Work } from './fusion.ts';
 import { counts } from './informe.ts';
 import { tidy } from './limpieza.ts';
 import { assigner, cityOfFamous, locator, readMunis } from './municipios.ts';
@@ -31,6 +31,9 @@ if ((old.reglas ?? 1) < 2) for (const p of all) reweigh(p, ym);
 // Textos mal codificados, nombres vacíos y los que dicen ellos mismos que el sitio ha cerrado
 const limpio = { textos: 0, sinNombre: 0, cierres: 0, temporales: 0 };
 { let k = 0; for (const p of all) if (tidy(p, limpio, ym)) all[k++] = p; log(`Limpieza: ${JSON.stringify(limpio)}; fuera ${all.length - k}`); all.length = k; }
+// Lo más conocido del mundo (wd_mundo.ts), para los países cuya consulta de Wikidata no llegó o se quedó a medias
+const fama = arg('wd') && fs.existsSync(arg('wd')) ? addWikidata(all as Work[], fs.readFileSync(arg('wd'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as WdRow)) : null;
+if (fama) log(`De los más conocidos del mundo: ${JSON.stringify(fama)}`);
 let unidos = 0, gemelos = 0;
 // La localidad que venía del municipio se cambia con él; la que escribió alguien en OpenStreetMap se queda
 let munis: MuniRow[] = [], moved = 0;
@@ -52,6 +55,9 @@ else {
 }
 
 fs.mkdirSync(out, { recursive: true });
+// Al rehacer dos veces seguidas, lo que se quitó la primera ya no está: las cuentas se suman. Al volver a la versión anterior, no
+const again = Number(arg('n', String(old.lugares))) === old.lugares ? old.rehecho : null;
+const more = <T extends Record<string, number>>(x: T, k: 'limpieza' | 'repetidos'): T => Object.fromEntries(Object.entries(x).map(([a, v]) => [a, v + (again?.[k]?.[a] ?? 0)])) as T;
 // Varias el mismo día se distinguen con una letra
 const m = /^(\d{4}-\d\d-\d\d)([a-z]?)$/.exec(old.version), version = m?.[1] === today ? today + String.fromCharCode((m[2] || 'a').charCodeAt(0) + 1) : today;
 const file = `lugares-${cc.toLowerCase()}-${version}.atl`;
@@ -60,6 +66,6 @@ const buf = fs.readFileSync(path.join(out, file));
 fs.writeFileSync(path.join(out, `informe-${cc.toLowerCase()}.json`), JSON.stringify({
   ...old, version, reglas: RULES_V, fichero: file, bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex'), ...counts(all), municipios: munis.length,
   celdas: Object.fromEntries(Object.entries(pk.dir.layers).map(([l, d]) => [l, { celdas: d!.id.length, mayor: Math.max(...d!.len) }])), nombres: { trozos: pk.dir.names?.p.length, mayor: Math.max(...(pk.dir.names?.len ?? [0])) }, secciones: pk.bySection,
-  rehecho: { de: old.version, reglas: old.reglas ?? 1, cambianDeMunicipio: moved, limpieza: limpio, repetidos: { monumentos: unidos, negocios: gemelos } }, segundos: Math.round((Date.now() - t0) / 1000),
+  rehecho: { de: old.version, reglas: old.reglas ?? 1, cambianDeMunicipio: moved, limpieza: more(limpio, 'limpieza'), repetidos: more({ monumentos: unidos, negocios: gemelos }, 'repetidos'), ...(fama ? { conocidos: fama } : {}) }, segundos: Math.round((Date.now() - t0) / 1000),
 }, null, 1));
 log(`${file}: ${(buf.length / 1e6).toFixed(1)} MB`);

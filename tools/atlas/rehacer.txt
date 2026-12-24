@@ -1,3 +1,12 @@
 # Países que se rehacen con las reglas de hoy al cambiar este fichero (TODOS o uno por línea; «# 24/12 (5): la provincia la dicen los sitios de cada municipio: Almería, Palma, Castellón, Cannes o Funchal se quedaban solas con un
 #            código («ES-AN») porque el centro de su contorno cae en el mar. Y fuera los repetidos que volvían como antiguos (TODOS).
-TODOS
+# 24/12 (6): siete países sin su consulta de Wikidata no sabían qué es lo conocido (el Rijksmuseum, detrás de cualquier patio de Ámsterdam):
+#            se completan con la consulta mundial ya guardada. Y nombres con barras bajas («Galería_Nacional_de_Escocia»).
+IN
+CO
+SN
+UA
+NL
+TR
+SE
+GB
