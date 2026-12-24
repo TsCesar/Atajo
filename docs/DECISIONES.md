@@ -249,3 +249,15 @@ sin mapas descargados, sin girar ni inclinar), quedarse en MapLibre 5 para todos
 que sí pueden) y llevar los dos. Se eligió la tercera: el mismo código compilado dos veces, y al arrancar se usa el que el
 equipo admite. Cuesta 0,75 MB de APK y nada en el resto de equipos, que no llegan a cargar ese fichero. Los recorridos
 automáticos se pasan con los dos motores.
+
+## D47 · El municipio se reconoce por el nombre de la ciudad, no por el nivel administrativo
+
+Ningún nivel de Overture es «el municipio» en todos los países. Hacer una tabla con el nivel bueno de cada uno no basta: dentro
+de un mismo país cambia (Viena es una región y Linz un condado). El nomenclátor que la app ya lleva sabe cómo se llaman las
+ciudades y dónde están; el contorno que coincide con las dos cosas es la ciudad. En España manda el mapa municipal del IGN.
+
+## D48 · Una restricción solo cierra el paso si es de la vía por la que se va
+
+La comprobación de camiones aceptaba lo que hubiera a menos de 9 m, por prudencia. Medido con rutas reales, lo de la propia vía
+está a centímetros y lo de al lado, a más de dos metros. Bloquear por lo de al lado dejaba sin ruta a ocho de cada diez camiones;
+callarlo sería peor. Lo propio bloquea y lo de al lado se avisa.

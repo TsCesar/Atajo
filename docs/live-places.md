@@ -55,6 +55,25 @@ salieron de errores reales de esta versión:
 - La entrada libre del Paseo del Prado no es la del museo de al lado: precio, horario y teléfono solo pasan entre fichas del
   mismo sitio.
 
+### En qué municipio está cada sitio
+
+«Todo el municipio» y la localidad de la ficha dependen de esto, y no hay un nivel administrativo que valga en todas partes.
+`tools/atlas/municipios.ts` lo decide así:
+
+1. **La ciudad por su nombre**: de los contornos de Overture que contienen una población conocida, el que se llama como ella.
+   Así Viena, Praga o Berlín son la ciudad entera aunque su contorno sea de provincia, y Mitte o Žižkov son parte de ella.
+2. **El contorno municipal más pequeño** que contiene el punto. En España lo corrige el mapa municipal del IGN: Overture mezcla
+   con los municipios 556 comarcas y pedanías, y le faltan 22 municipios que se llaman como su comarca (Santiago, Vigo, Ourense,
+   Lugo, Tarragona, Ibiza…).
+3. **Grandes ciudades sin contorno propio** (Londres, Ankara, Durban): sus distritos, juntos. Una conurbación (Rin-Ruhr) no lo es,
+   porque dentro tiene ciudades más conocidas.
+4. **Ciudades que solo tienen encima un condado enorme** (Norwich, Exeter): lo que las rodea, según su población.
+
+Comprobado con los contornos reales de los 65 países publicados: el 95 % de las 3.665 poblaciones de 40.000 habitantes o más cae
+en un municipio con su nombre, y casi todas las demás, en uno que se llama de otra manera (Pattaya es Bang Lamung). Antes se
+elegía el último contorno usado, para ir más deprisa: Alicante, Murcia o Málaga salían en su comarca y Berlín era un barrio. En
+España cambió de municipio el 19 % de los sitios.
+
 ## 4. Fiabilidad y estado
 
 Cada sitio lleva un número de 1 a 99: la probabilidad de que exista tal como se describe, juntando pruebas independientes. Lo
@@ -111,6 +130,7 @@ como antiguo. Solo después se retira, o antes si en el mismo punto hay otro neg
 | Reintentos | Esperas crecientes. Si un servicio público no atiende, el país se queda como estaba hasta la próxima vez |
 | Integridad | SHA-256 en el puntero y suma de comprobación por trozo |
 | Volver atrás | El puntero guarda la versión anterior: `publicar.py revertir ES` |
+| Reglas nuevas sin datos nuevos | `rehacer.yml` rehace los paquetes publicados (municipio, clase, fiabilidad) sin volver a pedir nada a OpenStreetMap ni a los registros |
 | Validación | 20 comprobaciones con el mismo lector de la app; con una caída rara o una búsqueda de referencia perdida, no se publica |
 | Frecuencias distintas | Overture, mensual; OpenStreetMap y registros, cada generación; Wikidata, mensual y en una sola consulta para todos |
 

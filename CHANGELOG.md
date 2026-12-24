@@ -34,6 +34,7 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
 - **Tráfico** de Francia, Alemania, Países Bajos, Finlandia, Londres, País Vasco y Madrid.
 - **Voz**: botón del manos libres, contestar a una parada sin tocar la pantalla (opcional), «llévame a casa» y «silencio».
 - **Smart Stops**: presupuesto, tiempo disponible y preferencias de comida.
+- **Precio de la entrada escrito a mano** en el viaje, porque en los datos abiertos casi ninguna está.
 - **Navigation API**: vehículo con sus medidas y paradas con nombre o dirección.
 - **Equipos sin WebGL 2**: el mapa arranca con un motor anterior y perfil sencillo, en vez de no abrir la app.
 - **Modalidades** Free, Premium, Truck y Business preparadas y todas incluidas, sin cobros.
@@ -54,6 +55,11 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
 - **«Mezquita de Córdoba»** y otros nombres con población: lo que está fuera de ella nunca se presenta como exacto.
 - **Clases equivocadas en los datos abiertos**: 3.300 residencias de mayores salían entre los talleres; consultas de
   fisioterapia, entre los hospitales; tiendas de extintores, entre los bomberos; empresas de autocares, entre las estaciones.
+- **«Todo el municipio»** en el sitio que toca: Alicante, Murcia, Málaga o Vigo salían en su comarca, y Berlín, Viena o Londres
+  eran un barrio. En España cambió de municipio el 19 % de los sitios.
+- **Camiones**: la comprobación daba por imposible una ruta por los carriles de peaje o las rampas de al lado (ocho de diez rutas
+  reales). Ahora cierra el paso lo de la propia vía y avisa de lo de al lado.
+- La tecla Buscar del teclado abre la categoría escrita («farmacias») sin esperar a las sugerencias.
 - Monumentos que salían «gratis» por el precio de otro sitio, y negocios absorbidos por el vecino de nombre parecido.
 - Horarios con temporadas, festivos y puesta de sol que no se entendían.
 - **GPS**: tras una parada larga sin señal recalculaba sin que el coche se hubiera movido de la ruta (6 de 20 simulaciones; ahora,
