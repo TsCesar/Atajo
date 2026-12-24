@@ -39,7 +39,7 @@ PY
   rm -rf "${w:?}"; echo '::endgroup::'; exit 0
 fi
 json() { python3 -c "import json,sys;p=next(x for x in json.load(open('tools/mundo/paises.json')) if x['cc']=='$cc');print($1)"; }
-nombre=$(json "p['nombre']"); extractos=$(json "' '.join(p['extractos'])"); comun=$(json "'--recortar 1' if p.get('comun') else ''")
+nombre=$(json "p['nombre']"); extractos=$(json "' '.join(p['extractos'])"); comun=$(json "('--recortar 1 ' if p.get('comun') else '') + ('--varios 1' if len(p['extractos']) > 1 else '')")
 paso() { echo "::group::$1"; date +%T; }
 fin() { echo '::endgroup::'; }
 

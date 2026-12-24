@@ -54,7 +54,9 @@ log(`Municipios: ${munis.length}; provincias: ${counties.length}`);
 const places: Work[] = [], stats: FusionStats = { osm: 0, overture: 0, unidos: 0, repetidos: 0, cerradosOsm: 0, reaperturas: 0 }, MARGIN = 0.012, zones = await bands();
 for (const [x0, x1] of zones) {
   const osm: Work[] = [], over: Work[] = [], official: Work[] = [], ghosts: Ghost[] = [], mine = (p: { at: [number, number] }) => p.at[0] >= x0 - MARGIN && p.at[0] < x1 + MARGIN;
-  for (const f of files('osm')) for await (const l of lines(f)) { const g: Ghost[] = [], p = fromOsmFeature(JSON.parse(l), g); if (p && mine(p)) osm.push(p); for (const x of g) if (mine(x)) ghosts.push(x); }
+  // Con dos extractos (Portugal y Azores) hay objetos que vienen en los dos
+  const got = arg('varios') ? new Set<string>() : null;
+  for (const f of files('osm')) for await (const l of lines(f)) { const g: Ghost[] = [], p = fromOsmFeature(JSON.parse(l), g); if (p && mine(p) && !got?.has(p.id)) { got?.add(p.id); osm.push(p); } for (const x of g) if (mine(x)) ghosts.push(x); }
   log(`${zones.length > 1 ? `Franja ${zones.findIndex((z) => z[0] === x0) + 1} de ${zones.length}. ` : ''}OpenStreetMap: ${osm.length} lugares, ${ghosts.length} cerrados`);
   for (const f of files('ov')) for await (const l of lines(f)) { const p = fromOverture(JSON.parse(l)); if (p && worth(p) && mine(p)) over.push(p); }
   log(`Overture: ${over.length}`);

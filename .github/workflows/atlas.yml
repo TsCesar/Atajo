@@ -44,11 +44,12 @@ jobs:
     timeout-minutes: 300
     strategy:
       fail-fast: false
-      max-parallel: 12
+      # Pocos a la vez: Geofabrik y OpenStreetMap Francia son servicios gratuitos
+      max-parallel: 6
       matrix:
         p: ${{ fromJSON(needs.plan.outputs.lote) }}
     name: ${{ matrix.p.cc }}
-    steps: &pasos
+    steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
@@ -65,52 +66,18 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}', ATAJO_COMUNIDAD: '${{ vars.ATAJO_COMUNIDAD }}' }
         run: |
           set -o pipefail
-          tools/atlas/pais.sh '${{ matrix.p.cc }}' out '${{ matrix.p.base }}' 2>&1 | tee registro.txt || { c=$?; mkdir -p out; [ $c = 29 ] && touch out/negado.txt
+          tools/atlas/pais.sh '${{ matrix.p.cc }}' out '${{ matrix.p.base }}' 2>&1 | tee registro.txt || {
             echo "::error title=Registro::$(tail -c 3500 registro.txt | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
       - name: Publicar los ficheros
         env: { GH_TOKEN: '${{ github.token }}' }
         run: python3 tools/atlas/publicar.py subir out
       - uses: actions/upload-artifact@v4
-        if: success() || (failure() && hashFiles('out/negado.txt') != '')
         with:
           name: ficha-${{ matrix.p.cc }}
-          path: |
-            out/ficha-*.json
-            out/negado.txt
+          path: out/ficha-*.json
           retention-days: 5
-  # Lo que haya fallado porque la máquina se quedó sin red o sin tiempo se repite una vez. Si un servidor ha dicho que no
-  # (403 o 429, salida 29) no se repite: su límite se respeta y se deja para otro día.
-  faltan:
-    needs: [plan, pais]
-    if: always() && needs.pais.result == 'failure'
-    runs-on: ubuntu-latest
-    outputs:
-      lote: ${{ steps.p.outputs.lote }}
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { path: fichas, pattern: 'ficha-*' }
-      - id: p
-        env: { LOTE: '${{ needs.plan.outputs.lote }}' }
-        run: |
-          python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import glob, json, os
-          ya = {os.path.basename(d)[6:] for d in glob.glob('fichas/ficha-*')}
-          print('lote=' + json.dumps([p for p in json.loads(os.environ['LOTE']) if p['cc'] not in ya]))
-          PY
-  otra-vez:
-    needs: faltan
-    if: always() && needs.faltan.result == 'success' && needs.faltan.outputs.lote != '[]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 300
-    strategy:
-      fail-fast: false
-      max-parallel: 8
-      matrix:
-        p: ${{ fromJSON(needs.faltan.outputs.lote) }}
-    name: ${{ matrix.p.cc }} (segundo intento)
-    steps: *pasos
   puntero:
-    needs: [plan, pais, otra-vez]
+    needs: [plan, pais]
     if: always() && needs.plan.outputs.lote != '[]'
     runs-on: ubuntu-latest
     steps:

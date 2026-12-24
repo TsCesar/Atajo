@@ -53,7 +53,7 @@ jobs:
       matrix:
         p: ${{ fromJSON(needs.plan.outputs.lote) }}
     name: ${{ matrix.p.cc }}
-    steps: &pasos
+    steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
@@ -82,7 +82,7 @@ jobs:
           export FUENTES=$HOME/fuentes RUNNER_TEMP=$TRABAJO
           # Si la máquina se queda sin memoria la apagan y se pierde el registro: se va dejando una copia
           ( while sleep 60; do { date -u +%T; free -m; ps -eo rss,etimes,args --sort=-rss | head -4 | cut -c1-150; df -h $TRABAJO | tail -1; tail -c 1500 registro.txt; } > vigia-${{ matrix.p.cc }}.txt 2>/dev/null; gh release upload mapas vigia-${{ matrix.p.cc }}.txt --clobber > /dev/null 2>&1 || true; done ) &
-          tools/mundo/pais.sh '${{ matrix.p.cc }}' "$TRABAJO/out" ${{ matrix.p.o }} 2>&1 | tee registro.txt || { c=$?; kill %1 2>/dev/null || true; mkdir -p ficha; [ $c = 29 ] && touch ficha/negado.txt
+          tools/mundo/pais.sh '${{ matrix.p.cc }}' "$TRABAJO/out" ${{ matrix.p.o }} 2>&1 | tee registro.txt || { kill %1 2>/dev/null || true
             echo "::error title=Registro::$(tail -c 3500 registro.txt | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
       - name: Publicar los ficheros
         env: { GH_TOKEN: '${{ github.token }}' }
@@ -92,44 +92,12 @@ jobs:
           [ -d "$TRABAJO/out/lugares" ] && python3 tools/atlas/publicar.py subir "$TRABAJO/out/lugares" && cp "$TRABAJO"/out/lugares/ficha-*.json "$TRABAJO/out/ficha/" || true
           mv "$TRABAJO/out/ficha" ficha; cp registro.txt ficha/registro-${{ matrix.p.cc }}.txt; ls ficha
       - uses: actions/upload-artifact@v4
-        if: success() || (failure() && hashFiles('ficha/negado.txt') != '')
         with:
           name: ficha-${{ matrix.p.cc }}
           path: ficha/
           retention-days: 10
-  # Lo que haya fallado porque la máquina se quedó sin red o sin tiempo se repite una vez. Si un servidor ha dicho que no
-  # (403 o 429, salida 29) no se repite: su límite se respeta y se deja para otro día.
-  faltan:
-    needs: [plan, pais]
-    if: always() && needs.pais.result == 'failure'
-    runs-on: ubuntu-latest
-    outputs:
-      lote: ${{ steps.p.outputs.lote }}
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { path: fichas, pattern: 'ficha-*' }
-      - id: p
-        env: { LOTE: '${{ needs.plan.outputs.lote }}' }
-        run: |
-          python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import glob, json, os
-          ya = {os.path.basename(d)[6:] for d in glob.glob('fichas/ficha-*')}
-          print('lote=' + json.dumps([p for p in json.loads(os.environ['LOTE']) if p['cc'] not in ya]))
-          PY
-  otra-vez:
-    needs: [plan, faltan]
-    if: always() && needs.faltan.result == 'success' && needs.faltan.outputs.lote != '[]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 350
-    strategy:
-      fail-fast: false
-      max-parallel: ${{ fromJSON(needs.plan.outputs.paralelo) }}
-      matrix:
-        p: ${{ fromJSON(needs.faltan.outputs.lote) }}
-    name: ${{ matrix.p.cc }} (segundo intento)
-    steps: *pasos
   catalogo:
-    needs: [plan, pais, otra-vez]
+    needs: [plan, pais]
     if: always() && needs.plan.outputs.lote != '[]'
     runs-on: ubuntu-latest
     concurrency: mundo-catalogo
