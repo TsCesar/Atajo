@@ -1,0 +1,36 @@
+valhalla pedestrian 10 url 1185 -> 200 0.75 s 20651  {}
+osrm     pedestrian 10 -> 200 0.67 s 5330  {}
+valhalla pedestrian 25 url 2801 -> 400 0.48 s 104 b'{"error_code":150,"error":"Exceeded max locations: 100.000000","status_code":400,"status":"Bad Request"}' {}
+osrm     pedestrian 25 -> 200 5.67 s 17980  {}
+valhalla pedestrian 40 url 4419 -> 400 0.79 s 104 b'{"error_code":150,"error":"Exceeded max locations: 100.000000","status_code":400,"status":"Bad Request"}' {}
+osrm     pedestrian 40 -> 200 5.27 s 36534  {}
+valhalla pedestrian 50 url 5483 -> 400 0.47 s 104 b'{"error_code":150,"error":"Exceeded max locations: 100.000000","status_code":400,"status":"Bad Request"}' {}
+osrm     pedestrian 50 -> 200 5.66 s 52048  {}
+valhalla pedestrian 60 url 6559 -> 400 0.50 s 104 b'{"error_code":150,"error":"Exceeded max locations: 100.000000","status_code":400,"status":"Bad Request"}' {}
+osrm     pedestrian 60 -> 200 5.53 s 70596  {}
+valhalla pedestrian 80 url 8719 -> 414 0.71 s 170 b'<html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n' {}
+osrm     pedestrian 80 -> 200 5.44 s 114441  {}
+valhalla auto 10 url 1185 -> 200 0.50 s 20534  {}
+osrm     auto 10 -> 200 4.98 s 5499  {}
+valhalla auto 25 url 2799 -> 400 0.51 s 104 b'{"error_code":150,"error":"Exceeded max locations: 100.000000","status_code":400,"status":"Bad Request"}' {}
+osrm     auto 25 -> 200 5.61 s 18386  {}
+valhalla auto 40 url 4415 -> 400 0.30 s 104 b'{"error_code":150,"error":"Exceeded max locations: 100.000000","status_code":400,"status":"Bad Request"}' {}
+osrm     auto 40 -> 200 5.70 s 36671  {}
+valhalla auto 50 url 5491 -> 400 0.61 s 104 b'{"error_code":150,"error":"Exceeded max locations: 100.000000","status_code":400,"status":"Bad Request"}' {}
+osrm     auto 50 -> 200 5.49 s 51883  {}
+valhalla auto 60 url 6575 -> 400 0.60 s 104 b'{"error_code":150,"error":"Exceeded max locations: 100.000000","status_code":400,"status":"Bad Request"}' {}
+osrm     auto 60 -> 200 5.43 s 69941  {}
+valhalla auto 80 url 8707 -> 414 0.30 s 170 b'<html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n' {}
+osrm     auto 80 -> 200 5.81 s 112978  {}
+valhalla bicycle 10 url 1192 -> 200 0.45 s 20624  {}
+osrm     bicycle 10 -> 200 5.23 s 5308  {}
+valhalla bicycle 25 url 2804 -> 400 0.40 s 104 b'{"error_code":150,"error":"Exceeded max locations: 100.000000","status_code":400,"status":"Bad Request"}' {}
+osrm     bicycle 25 -> 200 5.73 s 17698  {}
+valhalla bicycle 40 url 4412 -> 400 0.81 s 104 b'{"error_code":150,"error":"Exceeded max locations: 100.000000","status_code":400,"status":"Bad Request"}' {}
+osrm     bicycle 40 -> 200 5.31 s 35673  {}
+valhalla bicycle 50 url 5472 -> 400 0.70 s 104 b'{"error_code":150,"error":"Exceeded max locations: 100.000000","status_code":400,"status":"Bad Request"}' {}
+osrm     bicycle 50 -> 200 5.33 s 50613  {}
+valhalla bicycle 60 url 6570 -> 400 0.79 s 104 b'{"error_code":150,"error":"Exceeded max locations: 100.000000","status_code":400,"status":"Bad Request"}' {}
+osrm     bicycle 60 -> 200 5.22 s 68194  {}
+valhalla bicycle 80 url 8710 -> 414 0.78 s 170 b'<html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n' {}
+osrm     bicycle 80 -> 200 5.32 s 110915  {}
