@@ -18,16 +18,19 @@ cinco primeros en el 86 %**. La RC2, en el mismo momento y contra los mismos ser
 | Búsqueda entera (mediana) | 9,55 s | **1,09 s** |
 | Búsquedas que no acaban en 25 s | 39 | 0 |
 
+Con los datos y el buscador definitivos se repitió a las 23:22 UTC, solo la RC3: **82,6 % a la primera y 86,2 % entre cinco**, 25
+falsos exactos, 15 sin resultado y 0,22 segundos hasta el primer resultado útil.
+
 Cuatro cosas que hay que saber para leerlo bien:
 
 1. **Photon, el buscador público, estaba caído**: a la RC2 le falló el 89 % de las peticiones. La RC2 dependía de él y la RC3 no,
    así que la distancia de ese día es mayor que la de un día bueno. Con Photon contestando a casi ocho de cada diez peticiones
    (la primera pasada), la RC2 acertaba a la primera el 56 %.
 2. **Parte de los registros del banco alimenta ya los paquetes.** En los 185 casos de registros que Atajo no usa, la RC3 acierta a
-   la primera el 76 % y la RC2, el 40 %. Esa es la cifra que vale para una ciudad cualquiera.
-3. **Los falsos exactos no han bajado**: son 26, una de cada doce búsquedas. La RC2 da los mismos callándose en 121; la RC3
+   la primera el 77 % y la RC2, el 40 %. Esa es la cifra que vale para una ciudad cualquiera.
+3. **Los falsos exactos no han bajado**: son 25 o 26, una de cada doce búsquedas. La RC2 da los mismos callándose en 121; la RC3
    contesta a casi todo. Es el fallo que más importa y el que queda por reducir.
-4. Fuera de España, Francia, Reino Unido y Países Bajos se acierta menos: 62 % a la primera en Estados Unidos y 57 % en el resto.
+4. Fuera de España, Francia, Reino Unido y Países Bajos se acierta menos: 62 % a la primera en Estados Unidos y 61 % en el resto.
 
 ## 2. Cómo se mide
 
@@ -149,20 +152,23 @@ Pasada del 2026-12-24 a las 18:18 UTC. Paquetes de lugares: DE 2026-12-24d, FR 2
 La primera pasada (23/12, 19:23 UTC) se hizo antes de ajustar nada con el banco. Sirve para ver qué ha aportado el trabajo de
 la RC3 y cuánto se debe solo a los datos.
 
-| Validación (311) | 1.ª, 23/12 19:23 UTC | 2.ª, 24/12 15:58 | 3.ª, 24/12 18:18 |
-| --- | ---: | ---: | ---: |
-| Photon sin contestar (a la RC2) | 22 % | 97 % | 89 % |
-| **RC2**: primero · entre cinco | 56,3 % · 63,0 % | 43,4 % · 47,6 % | 43,1 % · 47,3 % |
-| **RC3**: primero · entre cinco | 61,1 % · 68,2 % | 79,7 % · 83,6 % | **82,0 % · 85,9 %** |
-| RC2: falsos exactos · sin resultado | 48 · 48 | 26 · 117 | 26 · 121 |
-| RC3: falsos exactos · sin resultado | 49 · 36 | 29 · 25 | **26 · 17** |
-| RC2: primer resultado útil · total | 1,11 s · 3,56 s | 2,85 s · 9,73 s | 1,56 s · 9,55 s |
-| RC3: primer resultado útil · total | 0,28 s · 1,48 s | 0,27 s · 7,23 s | **0,26 s · 1,09 s** |
+| Validación (311) | 1.ª, 23/12 19:23 UTC | 2.ª, 24/12 15:58 | 3.ª, 24/12 18:18 | 4.ª, 24/12 23:33 |
+| --- | ---: | ---: | ---: | ---: |
+| Photon sin contestar (a la RC2) | 22 % | 97 % | 89 % | — |
+| **RC2**: primero · entre cinco | 56,3 % · 63,0 % | 43,4 % · 47,6 % | 43,1 % · 47,3 % | no se midió |
+| **RC3**: primero · entre cinco | 61,1 % · 68,2 % | 79,7 % · 83,6 % | 82,0 % · 85,9 % | **82,6 % · 86,2 %** |
+| RC2: falsos exactos · sin resultado | 48 · 48 | 26 · 117 | 26 · 121 | — |
+| RC3: falsos exactos · sin resultado | 49 · 36 | 29 · 25 | 26 · 17 | **25 · 15** |
+| RC2: primer resultado útil · total | 1,11 s · 3,56 s | 2,85 s · 9,73 s | 1,56 s · 9,55 s | — |
+| RC3: primer resultado útil · total | 0,28 s · 1,48 s | 0,27 s · 7,23 s | 0,26 s · 1,09 s | **0,22 s · 1,01 s** |
 
 - **De la 1.ª a la 2.ª**: registros oficiales y municipios bien puestos en los paquetes, repetidos y cierres, y las reglas del
   buscador ajustadas con los casos de desarrollo.
 - **De la 2.ª a la 3.ª**: dejar de esperar a Photon (la búsqueda entera baja de 7,2 a 1,1 segundos) y las reglas de «Edgware
   station», nombres repetidos y otros nombres.
+- **De la 3.ª a la 4.ª**: los paquetes definitivos (nombres de municipio legibles, población y ayuntamiento juntos, la fama en el
+  lugar y no en el negocio de al lado) y el nomenclátor corregido. Después de la 4.ª solo ha cambiado cómo se clasifican unos
+  negocios (qué es una farmacia); repetido el banco sin red con el código final, da lo mismo caso a caso en los totales.
 
 ## 4. «El buscador de sitios no responde»
 
@@ -180,7 +186,7 @@ misma consulta pesada y también caducaba. Cambiar el aviso no habría arreglado
 4. Cada búsqueda nueva cancela la anterior, y una respuesta que llega tarde no pisa a la actual.
 5. «No hay resultados» y «no se ha podido buscar» son mensajes distintos. El segundo ofrece reintentar.
 
-En la última pasada, los paquetes contestaron a 23.677 de 23.700 (99,9 %) de las peticiones. La app compilada se ha probado además contra los
+En la tercera pasada, los paquetes contestaron a 23.677 de 23.700 peticiones; en la cuarta, a las 23.840. La app compilada se ha probado además contra los
 servicios de verdad ([`tools/sondas/capturas.sh`](../tools/sondas/capturas.sh)): con los dos servidores de Overpass fallando,
 ninguna pantalla se ha quedado sin contestar.
 
@@ -189,7 +195,7 @@ ninguna pantalla se ha quedado sin contestar.
 | Se escribe | Qué pasa ahora |
 | --- | --- |
 | **Mezquita de Córdoba** | La Mezquita-Catedral de Córdoba, la primera, desde León y desde Madrid. «La Mezquita», el bar de Madrid, no sale como exacto |
-| **Karting GP de León** | «Karting Gp León (villaturiel)», del callejero oficial del IGN, a 0,4 km de Valdesogo de Arriba. Los demás kartings de la zona, aparte, en «Otros resultados parecidos», con su distancia. Sin internet, con el paquete de España, sale el de Villaturiel, a 3,9 km de ese punto |
+| **Karting GP de León** | «Karting Gp León (Villaturiel)», del callejero oficial del IGN, a 0,4 km de Valdesogo de Arriba. Los demás kartings de la zona, aparte, en «Otros resultados parecidos», con su distancia. Sin internet, con el paquete de España, sale el de Villaturiel, a 3,9 km de ese punto |
 | **Karting León** | Los kartings de la zona de León, por cercanía. No se da ninguno por exacto si el nombre no lo dice |
 | **Sagrada Familia**, **Sagrada Famila** | La basílica de Barcelona, con la errata y sin ella |
 | **Burger King Astorga** | Ninguna fuente tiene un Burger King en Astorga. Salen los de León como parecidos y a su distancia: no se presenta ninguno como si estuviera en Astorga |
@@ -219,7 +225,22 @@ lo único escrito, o si detrás va «cerca» o «en tal sitio»: «Apotheke am M
 aunque falte «en»; «Farmacia León» puede ser un nombre, y se busca como tal.
 
 **Y el nombre, con las letras de allí.** «Μυκήνες», «Mykines» y «Micenas» llevan al mismo sitio, igual que «Łódź» y «Lodz». El griego
-y el cirílico se pasan a nuestras letras; el resto de escrituras se compara tal cual, sin perdonar erratas.
+y el cirílico se pasan a nuestras letras; el resto de escrituras se compara tal cual, sin perdonar erratas. Con 300 nombres al azar de cada paquete, escritos con sus letras y
+buscados sin red desde 3 km ([`alfabetos.ts`](../tools/search-bench/alfabetos.ts)):
+
+| Paquete | Sale el primero | Entre los cinco primeros | No sale |
+| --- | ---: | ---: | ---: |
+| Grecia | 252 | 288 | 0 |
+| Bulgaria | 273 | 293 | 0 |
+| Ucrania | 253 | 279 | 1 |
+| Israel | 285 | 298 | 0 |
+| Egipto | 283 | 294 | 0 |
+| Corea del Sur | 290 | 295 | 0 |
+| Tailandia | 273 | 292 | 0 |
+| Japón | 266 | 283 | 0 |
+
+Mide que el buscador sabe leer esas letras, no la cobertura: los nombres salen del propio paquete. Lo que no sale el primero suele quedar
+detrás de otro sitio que se llama igual: una cadena, otra iglesia de la misma advocación.
 
 | Pieza | Qué hace |
 | --- | --- |
@@ -244,13 +265,13 @@ Por tipo, de más a menos flojo. Las causas salen de los casos de desarrollo, qu
 | Qué | Entre cinco | Por qué |
 | --- | ---: | --- |
 | **Polígonos industriales** | 33 % | El registro los llama por su nombre urbanístico («Sector 1 y Ctra. Circunvalación»), que no está en ningún mapa |
-| **Patrimonio mundial** de otros países | 59 % | Nombres oficiales largos en español que nadie usa allí, y parques enormes: «Parque Nacional de Yellowstone» sale bien, pero a 26 km del punto de la UNESCO, y cuenta como fallo |
+| **Patrimonio mundial** de otros países | 61 % | Nombres oficiales largos en español que nadie usa allí, y parques enormes: «Parque Nacional de Yellowstone» sale bien, pero a 26 km del punto de la UNESCO, y cuenta como fallo |
 | **Monumentos** de Madrid | 67 % | «Viviendas para el marqués de…» es como los llama el catálogo, no la gente |
 | **Restaurantes** | 82 % | Los pequeños de Estados Unidos, sin presencia en datos abiertos |
 | **Con errata** | 74 % | Una errata en un nombre propio corto cambia la palabra entera |
 
-De los 11 falsos exactos de desarrollo, cinco son el sitio que se pedía, con el punto de referencia en otra parte del mismo parque o
-con otro nombre; dos, otra sucursal o un negocio que se llama igual; y cuatro, un error de verdad. Los 26 de validación no se han
+De los 12 falsos exactos de desarrollo, seis son el sitio que se pedía, con el punto de referencia en otra parte del mismo parque o
+con otro nombre; dos, otra sucursal o un negocio que se llama igual; y cuatro, un error de verdad. Los 25 de validación no se han
 abierto, y así debe ser para que la siguiente medida valga.
 
 Lo que más ayudaría: más censos municipales abiertos, el registro francés de establecimientos y un servidor de búsqueda propio
@@ -258,7 +279,8 @@ Lo que más ayudaría: más censos municipales abiertos, el registro francés de
 
 ## 9. Repetirlo
 
-El banco se lanza al cambiar [`tools/search-bench/pasada.txt`](../tools/search-bench/pasada.txt) y tarda algo más de dos horas.
+El banco se lanza al cambiar [`tools/search-bench/pasada.txt`](../tools/search-bench/pasada.txt) y tarda algo más de dos horas (diez minutos si
+solo se mide la RC3).
 Cada resultado, caso a caso, queda en la rama `datos-lugares` (`banco-busqueda/`).
 
 ```bash

@@ -94,6 +94,8 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
   reales). Ahora cierra el paso lo de la propia vía y avisa de lo de al lado.
 - La tecla Buscar del teclado abre la categoría escrita («farmacias») sin esperar a las sugerencias.
 - **Droguerías y tiendas de cosmética entre las farmacias**: en Alemania, casi una de cada cuatro que no venían de OpenStreetMap.
+- **Colegios profesionales, ópticas y clínicas entre las farmacias y los colegios**: en Ceuta la primera farmacia era el Colegio Oficial
+  de Aparejadores, y en España había más de 300 colegios profesionales como centros de enseñanza.
 - Lo conocido de Ámsterdam, Estambul, Delhi, Bogotá, Kiev o Estocolmo salía detrás de cualquier sitio menor.
 - Monumentos que salían «gratis» por el precio de otro sitio, y negocios absorbidos por el vecino de nombre parecido.
 - Horarios con temporadas, festivos y puesta de sol que no se entendían.

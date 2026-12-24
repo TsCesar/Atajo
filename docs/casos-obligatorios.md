@@ -11,35 +11,35 @@ Solo con los paquetes publicados, sin ningún servidor de búsqueda: es lo míni
 
 | Se escribe | Desde | Primer resultado | A qué distancia de donde está | Otros «exactos» fuera de sitio | Tiempo |  |
 | --- | --- | --- | --- | --- | --- | --- |
-| «Karting GP de León» | León | Indoor Kart Leon, Carretera Villarroañe, Km 2700, Villaturiel | 3,9 km | ninguno | 370 ms | Bien |
-| «Karting León» | León | Indoor Kart Leon, Carretera Villarroañe, Km 2700, Villaturiel | 3,9 km | ninguno | 137 ms | Bien |
-| «Mezquita de Córdoba» | León | Mezquita-Catedral de Córdoba, Calle del Cardenal Herrero, 1, Córdoba | 20 m | ninguno | 292 ms | Bien |
-| «Mezquita de Córdoba» | Madrid | Mezquita-Catedral de Córdoba, Calle del Cardenal Herrero, 1, Córdoba | 20 m | ninguno | 196 ms | Bien |
-| «Sagrada Familia Barcelona» | León | Basílica de la Sagrada Familia, Mallorca, 401, Barcelona | 10 m | Sagrada Família (45 km), Sagrada Familia Barcelona (34 km) | 270 ms | Bien |
-| «Sagrada Famila» | León | Basílica de la Sagrada Familia, Mallorca, 401, Barcelona | 10 m | ninguno | 392 ms | Bien |
-| «Alhambra» | León | Alhambra, Granada | 90 m | Alhambra (626 km), Alhambra (197 km), Alhambra (235 km) | 107 ms | Bien |
-| «Burger King Astorga» (no consta en ninguna fuente) | León | Burger King, Calle San Francisco, 18, León (parecido) | 43 km | ninguno | 468 ms | Bien |
-| «Iglesia de San Sebastián Madrid» | León | Parroquia de San Sebastián, Calle de Atocha, 39, Madrid | 170 m | ninguno | 779 ms | Bien |
-| «Torre Eiffel» | León | Torre Eiffel, París, Francia | 10 m | Torre Eiffel (989 km), Torre Eiffel (1040 km), La torre Eiffel (1077 km) | 60 ms | Bien |
-| «Coliseo Roma» | León | Coliseo, Roma, Italia | 10 m | ninguno | 97 ms | Bien |
-| «Museo Británico» | León | Museo Británico, Londres, Reino Unido | 0 m | ninguno | 192 ms | Bien |
-| «Estatua de la Libertad» | León | Estatua de la Libertad, Nueva York, Estados Unidos | 10 m | Estatua de la Libertad (7013 km) | 85 ms | Bien |
-| «Machu Picchu» | León | Machu Picchu, Perú | 70 m | Machu Picchu (9240 km), Machu Picchu (9629 km) | 50 ms | Bien |
-| «Taj Mahal» | León | Taj Mahal, Agra, India | 20 m | Taj Mahal de Bangladés (1313 km), Taj Mahal (7474 km), Taj Mahal (7369 km) | 52 ms | Bien |
-| «Aeropuerto de Tokio Haneda» | León | Aeropuerto Internacional de Haneda, Tokio, Japón | 450 m | ninguno | 168 ms | Bien |
-| «Aeropuerto JFK» | León | Aeropuerto Internacional John F. Kennedy, Nueva York, Estados Unidos | 220 m | ninguno | 164 ms | Bien |
+| «Karting GP de León» | León | Indoor Kart Leon, Carretera Villarroañe, Km 2700, Villaturiel | 3,9 km | ninguno | 349 ms | Bien |
+| «Karting León» | León | Indoor Kart Leon, Carretera Villarroañe, Km 2700, Villaturiel | 3,9 km | ninguno | 136 ms | Bien |
+| «Mezquita de Córdoba» | León | Mezquita-Catedral de Córdoba, Calle del Cardenal Herrero, 1, Córdoba | 20 m | ninguno | 286 ms | Bien |
+| «Mezquita de Córdoba» | Madrid | Mezquita-Catedral de Córdoba, Calle del Cardenal Herrero, 1, Córdoba | 20 m | ninguno | 219 ms | Bien |
+| «Sagrada Familia Barcelona» | León | Basílica de la Sagrada Familia, Mallorca, 401, Barcelona | 10 m | Sagrada Família (45 km), Sagrada Familia Barcelona (34 km) | 266 ms | Bien |
+| «Sagrada Famila» | León | Basílica de la Sagrada Familia, Mallorca, 401, Barcelona | 10 m | ninguno | 481 ms | Bien |
+| «Alhambra» | León | Alhambra, Granada | 90 m | Alhambra (626 km), Alhambra (197 km), Alhambra (235 km) | 112 ms | Bien |
+| «Burger King Astorga» (no consta en ninguna fuente) | León | Burger King, Calle San Francisco, 18, León (parecido) | 43 km | ninguno | 484 ms | Bien |
+| «Iglesia de San Sebastián Madrid» | León | Parroquia de San Sebastián, Calle de Atocha, 39, Madrid | 170 m | ninguno | 756 ms | Bien |
+| «Torre Eiffel» | León | Torre Eiffel, París, Francia | 10 m | Torre Eiffel (989 km), Torre Eiffel (1040 km), La torre Eiffel (1077 km) | 58 ms | Bien |
+| «Coliseo Roma» | León | Coliseo, Roma, Italia | 10 m | ninguno | 100 ms | Bien |
+| «Museo Británico» | León | Museo Británico, Londres, Reino Unido | 0 m | ninguno | 231 ms | Bien |
+| «Estatua de la Libertad» | León | Estatua de la Libertad, Nueva York, Estados Unidos | 10 m | Estatua de la Libertad (7013 km) | 94 ms | Bien |
+| «Machu Picchu» | León | Machu Picchu, Perú | 70 m | Machu Picchu (9240 km), Machu Picchu (9629 km) | 53 ms | Bien |
+| «Taj Mahal» | León | Taj Mahal, Agra, India | 20 m | Taj Mahal de Bangladés (1313 km), Taj Mahal (7474 km), Taj Mahal (7369 km) | 55 ms | Bien |
+| «Aeropuerto de Tokio Haneda» | León | Aeropuerto Internacional de Haneda, Tokio, Japón | 450 m | ninguno | 184 ms | Bien |
+| «Aeropuerto JFK» | León | Aeropuerto Internacional John F. Kennedy, Nueva York, Estados Unidos | 220 m | ninguno | 178 ms | Bien |
 
 ## Búsqueda por municipios
 
 | Municipio | Farmacias | Restaurantes | Gasolineras | Supermercados | Talleres | Fuera del municipio |  |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| León | 94 | 481 | 28 | 184 | 155 | 0 | Bien |
+| León | 93 | 481 | 28 | 184 | 155 | 0 | Bien |
 | Astorga | 9 | 70 | 4 | 25 | 23 | 0 | Bien |
 | Ponferrada | 46 | 250 | 28 | 122 | 100 | 0 | Bien |
 | Villaturiel | 2 | 7 | 2 | 2 | 8 | 0 | Bien |
-| Madrid | 725 | 11.829 | 125 | 964 | 692 | 0 | Bien |
-| Córdoba | 258 | 1.234 | 82 | 426 | 451 | 0 | Bien |
-| Santiago de Compostela | 93 | 695 | 40 | 204 | 167 | 0 | Bien |
+| Madrid | 723 | 11.829 | 125 | 964 | 692 | 0 | Bien |
+| Córdoba | 253 | 1.234 | 82 | 426 | 451 | 0 | Bien |
+| Santiago de Compostela | 92 | 695 | 40 | 204 | 167 | 0 | Bien |
 
 ## Negocios nuevos, trasladados, cerrados y horarios
 
@@ -170,12 +170,12 @@ Con horario conocido, 565 de 9.487 (6 %). En los demás la ficha dice «Horario 
 
 | Ruta | Etapas | Distancia | Tiempo al volante | Indicaciones | Cálculo |  |
 | --- | --- | --- | --- | --- | --- | --- |
-| León – Oviedo | 1 | 131 km | 1 h 27 min | 38 | 0,9 s | Bien |
-| León – Madrid | 1 | 343 km | 3 h 36 min | 53 | 0,6 s | Bien |
-| León – Barcelona – Valencia – Sevilla | 3 | 1.815 km | 18 h 33 min | 152 | 2,4 s | Bien |
-| León – Oporto – Lisboa | 2 | 721 km | 7 h 19 min | 106 | 1,4 s | Bien |
-| Lisboa – Madrid – París | 2 | 1.909 km | 18 h 37 min | 91 | 3,1 s | Bien |
-| Barcelona – Niza – Milán – Zúrich | 3 | 1.323 km | 14 h 21 min | 229 | 4,4 s | Bien |
+| León – Oviedo | 1 | 131 km | 1 h 27 min | 38 | 1,2 s | Bien |
+| León – Madrid | 1 | 343 km | 3 h 36 min | 53 | 0,7 s | Bien |
+| León – Barcelona – Valencia – Sevilla | 3 | 1.815 km | 18 h 33 min | 152 | 2,6 s | Bien |
+| León – Oporto – Lisboa | 2 | 721 km | 7 h 19 min | 106 | 1,6 s | Bien |
+| Lisboa – Madrid – París | 2 | 1.909 km | 18 h 37 min | 91 | 3,3 s | Bien |
+| Barcelona – Niza – Milán – Zúrich | 3 | 1.323 km | 14 h 21 min | 229 | 4,3 s | Bien |
 
 ## Camiones: altura, peso, mercancías peligrosas y rutas imposibles
 
