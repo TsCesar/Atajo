@@ -1,6 +1,6 @@
 /**
- * Nomenclátor de la app: 39.600 poblaciones (las de 15.000 habitantes o más de todo el mundo y todos los
- * municipios de España; Wikidata, CC0). Reconoce sin red «… de Córdoba», «Burger King Astorga» u «hoteles en
+ * Nomenclátor de la app: 47.800 poblaciones (las de 15.000 habitantes o más de todo el mundo y todos los
+ * municipios de España; Wikidata, CC0, y las que allí faltaban, de los paquetes de lugares, ODbL). Reconoce sin red «… de Córdoba», «Burger King Astorga» u «hoteles en
  * Lisboa», y sirve para proponer otro municipio u otro país al escribir.
  */
 import { countryName, countryNamed } from '../api/world.ts';
@@ -143,7 +143,7 @@ export const townLabel = (t: Town) => `${t.name}, ${countryName(t.cc)}`;
 
 let loading: Promise<Gazetteer | null> | null = null;
 let ready: Gazetteer | null = null;
-/** Se carga la primera vez que se busca (unos 540 KB dentro del APK). */
+/** Se carga la primera vez que se busca (unos 700 KB dentro del APK). */
 export function gazetteer(): Promise<Gazetteer | null> {
   return (loading ??= fetch('ciudades.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))).then((j) => (ready = new Gazetteer(j))).catch(() => { loading = null; return null; }));
 }

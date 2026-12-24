@@ -20,7 +20,7 @@ verdad, `banco` 500 búsquedas reales, `datos` ejecutado con los ficheros public
 | Requisito | Estado | Cómo | Pruebas | Límite |
 | --- | --- | --- | --- | --- |
 | «El buscador de sitios no responde» | Validado | Los lugares se leen de paquetes propios; ningún servidor de terceros es imprescindible | e2e «lugares publicados», red, banco | Donde un país no tiene paquete se usa Overpass, que sí puede fallar |
-| Búsqueda en cualquier país | Validado | Paquetes por país, paquete mundial de lo más conocido, 39.600 poblaciones sin red, Photon, Nominatim, CartoCiudad y direcciones oficiales de seis países | banco (nacional e internacional) | La calidad depende del país: [`busqueda.md`](busqueda.md) |
+| Búsqueda en cualquier país | Validado | Paquetes por país, paquete mundial de lo más conocido, 47.800 poblaciones sin red, Photon, Nominatim, CartoCiudad y direcciones oficiales de seis países | banco (nacional e internacional) | La calidad depende del país: [`busqueda.md`](busqueda.md) |
 | Elegir proveedor y seguir si uno falla | Implementado | Por país y tipo de consulta; las fuentes van a la vez y lo que falla no se ve | u «Photon caído» | — |
 | Google Places, TomTom, Foursquare (API), Geoapify, Pelias | Bloqueado | Estudiados, con precios y condiciones | — | Contrato y autorización ([`costes.md`](costes.md)) |
 | Nombres, direcciones, portales, códigos postales, coordenadas, erratas, abreviaturas, alias, lenguaje natural | Implementado | `search/text.ts`, `intent.ts`, `engine.ts` | u (18), banco | Portales oficiales solo en seis países |

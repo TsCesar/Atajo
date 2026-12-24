@@ -203,7 +203,7 @@ entrada del circuito ([protocolo](protocolo-dispositivos.md)).
 **Que coincida el nombre no es que coincida el sitio.** El buscador responde a dos preguntas por separado:
 
 1. *¿Se llama así?* Palabra por palabra, con erratas, siglas, abreviaturas, plurales, otros nombres del mismo sitio y el sonido.
-2. *¿Está donde se ha dicho?* La población se reconoce sin red entre 39.600, cada una con su alcance (un pueblo, 5 km; Madrid, 16;
+2. *¿Está donde se ha dicho?* La población se reconoce sin red entre 47.800, cada una con su alcance (un pueblo, 5 km; Madrid, 16;
    Londres, 27). «Santa María», «Toledo» o «Salamanca» pueden ser parte del nombre, y se prueban las dos lecturas.
 
 Solo lo que cumple las dos se presenta como resultado directo. Lo que se llama igual y está lejos de la población escrita va

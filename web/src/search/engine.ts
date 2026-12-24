@@ -174,7 +174,7 @@ export function rankAll(q: Tokens, raw: string, lists: Place[][], near: LngLat |
   const tailFree = tailWords ? { ...q, key: q.key.filter((w) => !tailWords.has(w)) } : null;
   const full = fold(raw), nums = q.nums, numbered = addressLike && nums.length > 0;
   // 1. Cómo encaja cada uno, y si está donde se ha dicho
-  interface Fit { p: Place; i: number; n: number; m: Match; more: number; here: boolean; inTown: boolean; dMe: number; dTail: number; named: boolean; almost: boolean; typed: boolean; alias?: string }
+  interface Fit { p: Place; i: number; n: number; m: Match; more: number; here: boolean; inTown: boolean; dMe: number; dTail: number; named: boolean; almost: boolean; typed: boolean; alias?: string; /** palabras enteras: «Playarent» no es una playa */ solid: boolean }
   const fits: Fit[] = [];
   const raws = lists.flatMap((l) => l.map((p, i) => {
     const extra = [p.address ?? '', p.kind ?? '', p.tags?.brand ?? ''].join(' '), all = namesOf(p);
@@ -208,13 +208,15 @@ export function rankAll(q: Tokens, raw: string, lists: Place[][], near: LngLat |
     // Solo encaja por otro de sus nombres (una sucursal «Mezquita-Córdoba» de «Sabor a España»): se dice cuál, o no se entiende por qué sale
     const w2 = m2 && here && m2.complete ? tailFree! : q, alias = all.length > 1 && m.complete && !match(w2, p.name, `${p.address ?? ''} ${p.kind ?? ''}`).complete ? all.slice(1).find((x) => match(w2, x).complete) : undefined;
     const almost = m.complete && !m.exact && all.some((x) => { const t = tokens(x).key; return t.length > q.key.length && q.key.every((w) => t.includes(w)) && t.every((w) => q.key.includes(w) || WHAT.has(w)); });
-    fits.push({ p, i, n, m, here, inTown, almost, typed, alias, dTail, dMe: near ? dist(near, p.at) : Infinity, named, more: Math.max(0, Math.min(...all.map((x) => tokens(x).key.length)) - q.key.length) });
+    fits.push({ p, i, n, m, here, inTown, almost, typed, alias, solid: (m2 && here ? m2 : m).score >= 0.97, dTail, dMe: near ? dist(near, p.at) : Infinity, named, more: Math.max(0, Math.min(...all.map((x) => tokens(x).key.length)) - q.key.length) });
   }
   // 2. «Mezquita de Córdoba»: ¿hay algo así en Córdoba?, ¿y es algo conocido? Si no lo es y aquí al lado hay un sitio que
   // se llama exactamente como se ha escrito («Cafetería Múnich», «Iglesia de San Sebastián»), la coletilla era su nombre
   const found = fits.some((x) => x.here && x.m.complete), generic = !!tailFree && tailFree.key.every((w) => COMMON.has(w));
   const famous = fits.some((x) => x.here && x.m.complete && (x.p.imp ?? 0) >= (generic ? 0.7 : 0.4));
   const local = !!tail && !!near && !tail.inside?.(near) && dist(tail.at, near) > 80000 && !famous;
+  // «Playa de Bolonia», desde España, es la de Tarifa: en la Bolonia de Italia no hay ninguna playa. Solo con una población de otro país
+  const home = near && tail?.cc ? countryAt(near) : null, abroad = !!home && home !== tail!.cc && !fits.some((x) => x.here && x.m.complete && x.solid);
   // «Karting GP de León»: si falta una sigla y solo hay un sitio que lleve las demás palabras en el nombre, es ese; con cien
   // peluquerías («M and P Peluqueros») no se sabe
   const like = fits.filter((x) => x.m.complete && x.m.missing.length < 2 && (x.here || x.dMe < 100000)), most = Math.max(0, ...like.map((x) => x.m.inName)), top = like.filter((x) => x.m.inName === most);
@@ -242,7 +244,7 @@ export function rankAll(q: Tokens, raw: string, lists: Place[][], near: LngLat |
       // «… de Córdoba»: lejos de Córdoba casi no vale aunque el nombre encaje. Si el nombre completo es
       // exactamente lo escrito («Casa de Campo»), la coletilla era parte del nombre y no resta… salvo que lo
       // escrito sea una población de verdad: «Mezquita de Córdoba» no es un restaurante de Madrid.
-      const own = m.exact && ((p.imp ?? 0) >= 0.35 || (local && named && dMe < 40000) || (!tail?.strong && !found));
+      const own = m.exact && ((p.imp ?? 0) >= 0.35 || (local && named && dMe < 40000) || (abroad && named && (p.live?.cc ?? countryAt(p.at)) === home) || (!tail?.strong && !found));
       if (tail) {
         if (here) s += (inTown ? 0.7 : 0.3) + 0.8 / (1 + dTail / Math.max(5000, tail.r ?? 0));
         else if (own) s += local && dMe < 40000 ? 1.4 : (p.imp ?? 0) >= 0.35 && tail.strong ? -0.4 : 0;
@@ -405,7 +407,9 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
   // ¿Se ha escrito una población? El nomenclátor de la app lo sabe sin preguntar a nadie
   const here = near ? countriesAround(near, 3000, 2) : [], home = here[0] ?? 'ES';
   const towns = env.towns ? await env.towns().catch(() => null) : null;
-  const whole = towns && intent.kind !== 'postcode' ? towns.tail(intent.text, near, home) : null;
+  const last = towns && intent.kind !== 'postcode' ? towns.tail(intent.text, near, home) : null;
+  // «Calle Toledo», «Plaza de Salamanca»: la ciudad es el nombre de la calle, no dónde está
+  const whole = last && !tokens(last.head).key.every((w) => STREET.includes(w)) ? last : null;
   const written: Tail | null = whole ?? (towns && intent.kind === 'name' && !addressLike ? towns.unfinished(intent.text, near) : null);
   let tail: TailPlace | undefined = written ? { name: written.town.name, at: written.town.at, cc: written.town.cc, town: true, strong: !!whole && (!!written.country || written.town.pop >= 5000 || written.town.links >= 80) } : undefined;
   if (tail?.cc === 'ES' && env.provinceAt) {

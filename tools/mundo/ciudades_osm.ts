@@ -35,12 +35,9 @@ const grid = new Map<string, Row[]>(), key = (x: number, y: number) => `${Math.f
 const around = (at: LngLat, m: number) => { const out: Row[] = []; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const r of grid.get(key(at[0] + a / 4, at[1] + b / 4)) ?? []) if (dist(r.at, at) < m) out.push(r); return out; };
 const put = (r: Row) => { const k = key(...r.at); (grid.get(k) ?? grid.set(k, []).get(k)!).push(r); };
 rows.forEach(put);
-// «San Juan urban area», «Área metropolitana de Madrid»: la ciudad ya está
-const AREA = /^(?:[aá]rea (?:metropolitana|urbana) de |ciudad metropolitana de |regi[oó]n metropolitana (?:de )?|aglomeraci[oó]n (?:urbana )?de |greater |metropolitan (?:city|area) of )|(?: (?:urban|metropolitan|micropolitan|statistical) area| metropolitan municipality| urban agglomeration| area urbana)$/i;
-const before = rows.length;
-rows = rows.filter((r) => { const area = r.n.find((n) => AREA.test(n)); if (!area) return true; const city = fold(area.replace(AREA, '')); return !around(r.at, 40000).some((o) => o !== r && !o.n.some((n) => AREA.test(n)) && o.n.some((n) => fold(n) === city)); });
-console.error(`${moved} cambian de país; fuera ${before - rows.length} áreas que repiten una ciudad`);
-grid.clear(); rows.forEach(put);
+// «San Juan urban area», «Área metropolitana de Madrid»: no son poblaciones, sino la suma de varias
+const AREA = /^(?:[aá]rea (?:metropolitana|urbana) de |ciudad metropolitana de |regi[oó]n metropolitana (?:de )?|aglomeraci[oó]n (?:urbana )?de |metropolitan (?:city|area) of )|(?: (?:urban|metropolitan|micropolitan|statistical) area| urban agglomeration| area urbana)$/i;
+console.error(`${moved} cambian de país`);
 
 // --- lo que falta ------------------------------------------------------------------------------------------------------
 const pointer = packs.length ? {} : (await (await fetch(`${BASE}lugares.json?x=${Date.now()}`)).json()).paises as Record<string, { f: string }>, signed = new Map<string, string>();
@@ -68,8 +65,9 @@ await Promise.all([0, 1, 2, 3].map(async () => {
       const pop = people(p.tags?.population);
       if (!/^place:(city|town|village)$/.test(p.cat) || pop < MIN) continue;
       const own = legible(p.name, p.alt, p.tags?.wikipedia), n = [own.name, ...(own.local ? [own.local] : []), p.name, ...(p.alt ?? '').split('|')].map((x) => x.replace(/\s*\(.*\)$/, '').trim()).filter(Boolean), seen = new Set<string>();
-      // El que se enseña y hasta tres más que se escriban de otra manera, sin los que solo sirven allí («Mokum»)
-      const names = n.filter((x) => { const k = fold(x); return k.length > 1 && !seen.has(k) && !!seen.add(k); }).filter((x, i) => i < 1 || !unreadable(x) || x === own.local).slice(0, 4);
+      // El que se enseña y hasta tres más que se escriban de otra manera; «Amsterdam Holanda» no es otro nombre, sino el mismo con algo detrás
+      const words = (x: string) => fold(x).split(' '), names: string[] = [];
+      for (const x of n) { const k = fold(x), w = words(x); if (k.length < 2 || seen.has(k) || names.length > 3 || (names.length && unreadable(x) && x !== own.local) || names.some((y) => words(y).every((z) => w.includes(z)))) continue; seen.add(k); names.push(x); }
       if (names.length) fresh.push({ n: names, at: p.at, cc: j[0], pop, links: -1, q: p.wd });
     }
   }
@@ -89,8 +87,12 @@ const size = (p: number) => Math.round(Math.log10(p) * 4), by = new Map<number, 
 for (const r of rows) if (r.pop >= MIN && r.links > 0) (by.get(size(r.pop)) ?? by.set(size(r.pop), []).get(size(r.pop))!).push(r.links);
 const usual = (p: number) => { for (let k = size(p); k > 10; k--) { const l = by.get(k); if (l && l.length > 20) return l.sort((a, b) => a - b)[l.length >> 1]; } return 10; };
 let guess = 0;
-for (const r of added) { const n = r.q ? links.get(r.q) : undefined; r.links = Math.min(400, n ?? usual(r.pop)); if (n === undefined) guess++; }
-rows = [...rows, ...added].sort((a, b) => b.links - a.links || b.pop - a.pop || a.n[0].localeCompare(b.n[0]));
+// Una ciudad de un millón en una sola Wikipedia es que el mapa apunta a otra ficha: tampoco se sabe
+for (const r of added) { const n = r.q ? links.get(r.q) : undefined, ok = n !== undefined && (n >= 10 || r.pop < 60000); r.links = Math.min(400, ok ? n : usual(r.pop)); if (!ok) guess++; }
+rows = [...rows, ...added];
+const before = rows.length;
+rows = rows.filter((r) => !AREA.test(r.n[0]) && !(r.n[1] && AREA.test(r.n[1]) && r.links < 60));
+rows.sort((a, b) => b.links - a.links || b.pop - a.pop || a.n[0].localeCompare(b.n[0]));
 const o = { n: rows.map((r) => r.n.join('|')), x: rows.map((r) => Math.round(r.at[0] * 1000)), y: rows.map((r) => Math.round(r.at[1] * 1000)), c: rows.map((r) => r.cc).join(' '), p: rows.map((r) => Math.round(r.pop / 1000)), l: rows.map((r) => r.links) };
 fs.writeFileSync(FILE, JSON.stringify(o));
-console.error(`${rows.length} poblaciones, ${added.length} nuevas (${guess} con la fama estimada por su tamaño), ${fs.statSync(FILE).size} bytes`);
+console.error(`fuera ${before - rows.length} áreas de varias ciudades; ${rows.length} poblaciones, ${added.length} nuevas (${guess} con la fama estimada por su tamaño), ${fs.statSync(FILE).size} bytes`);

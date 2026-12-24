@@ -353,3 +353,15 @@ que no lo es en cada una: la parada de autobús, el hospital de animales o la sa
 
 En Colombia, «droguería» es la farmacia; en España, no. La comprobación previa a publicar lo vio: con la regla española, el país
 perdía una de cada cuatro. Esas palabras de un solo país se resuelven al preparar los datos (`tools/atlas/limpieza.ts`).
+
+## D62 · El nomenclátor se completa con lo publicado
+
+La lista de poblaciones que la app reconoce sin red salía solo de Wikidata, pidiendo «asentamientos humanos». Los municipios de
+Francia, Italia, Portugal, Brasil o Colombia no están en esa clase, y los de los Países Bajos no tienen código de país: faltaban
+7.786 poblaciones de más de 15.000 habitantes, entre ellas Bolonia, Nantes, Coímbra, Managua y Ámsterdam. «Farmacias en Ámsterdam»
+buscaba en el estado de Nueva York. Se añaden desde los paquetes de lugares (`tools/mundo/ciudades_osm.ts`), y en cuántas Wikipedias
+está cada una, de Wikidata. Salen las 1.628 «áreas metropolitanas» y se corrige el país de 78 (Leópolis constaba en la Unión
+Soviética; San Juan de Puerto Rico, en Estados Unidos).
+
+Con más ciudades hay más nombres repetidos. Dos reglas lo ordenan: «Calle Toledo» es una calle, porque delante de la ciudad no hay
+más que «calle», y «Playa de Bolonia», desde España, es la de Tarifa, porque en la Bolonia italiana no hay ninguna playa.
