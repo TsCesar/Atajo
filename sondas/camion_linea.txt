@@ -1,0 +1,54 @@
+
+León – Oviedo: 119 km (valhalla), datos del 2026-12-22
+  en la vía: 69 (separación mediana 0.14 m, p95 0.29 m); al lado: 5 (de 3.9 a 5.7 m)
+  la comprobación: 69 cruzadas, 0 impiden el paso, 1 avisos, de ellos 0 de la vía de al lado
+
+León – Madrid: 333 km (valhalla), datos del 2026-12-22
+  en la vía: 267 (separación mediana 0.17 m, p95 0.34 m); al lado: 31 (de 2.3 a 8.8 m)
+  la comprobación: 267 cruzadas, 0 impiden el paso, 3 avisos, de ellos 3 de la vía de al lado
+  al lado 279.4 km N-6 · Carretera Madrid - A Coruña Junto a la ruta: prohibido el paso a camiones. Fíjate en la señal -4.13061,40.69857
+  al lado 330.6 km Paseo de la Virgen del Puerto Junto a la ruta: altura máxima 2,8 m (tu vehículo: 4 m). Fíjate en la señal -3.72023,40.41939
+  al lado 331.4 km Cuesta de la Vega Junto a la ruta: prohibido el paso a camiones. Fíjate en la señal -3.71680,40.41487
+
+Madrid – Valencia: 418 km (valhalla), datos del 2026-12-22
+  en la vía: 491 (separación mediana 0.18 m, p95 0.33 m); al lado: 37 (de 2.3 a 7.8 m)
+  la comprobación: 491 cruzadas, 0 impiden el paso, 3 avisos, de ellos 2 de la vía de al lado
+  al lado 3.6 km Calle de María de Molina Junto a la ruta: altura máxima 3,5 m (tu vehículo: 4 m). Fíjate en la señal; Junto a la ruta: prohibido el paso a camiones. Fíjate en la señal -3.68818,40.43781
+  al lado 5.3 km  Junto a la ruta: altura máxima 3,5 m (tu vehículo: 4 m). Fíjate en la señal; Junto a la ruta: prohibido el paso a camiones. Fíjate en la señal -3.66939,40.44040
+
+Barcelona – Zaragoza: 318 km (valhalla), datos del 2026-12-22
+  en la vía: 71 (separación mediana 0.18 m, p95 0.27 m); al lado: 16 (de 2.3 a 7.6 m)
+  la comprobación: 71 cruzadas, 0 impiden el paso, 1 avisos, de ellos 1 de la vía de al lado
+  al lado 127.2 km  Junto a la ruta: masa en carga máxima 3,5 t (tu vehículo: 38 t). Fíjate en la señal 1.06121,41.40251
+
+Bilbao – Santander: 105 km (valhalla), datos del 2026-12-22
+  en la vía: 187 (separación mediana 0.18 m, p95 0.31 m); al lado: 9 (de 4.1 a 8.7 m)
+  la comprobación: 187 cruzadas, 0 impiden el paso, 2 avisos, de ellos 2 de la vía de al lado
+  al lado 2.9 km BI-10 · Bilboko hegoaldeko ingurabidea Junto a la ruta: masa en carga máxima 3,5 t (tu vehículo: 38 t). Fíjate en la señal -2.96343,43.26642
+  al lado 95.3 km S-10 Junto a la ruta: prohibido el paso a camiones. Fíjate en la señal -3.83725,43.43670
+
+Madrid – Sevilla: 515 km (valhalla), datos del 2026-12-22
+  en la vía: 464 (separación mediana 0.17 m, p95 0.32 m); al lado: 54 (de 2.3 a 8.7 m)
+  la comprobación: 464 cruzadas, 0 impiden el paso, 1 avisos, de ellos 1 de la vía de al lado
+  al lado 15.9 km  Junto a la ruta: masa en carga máxima 3,5 t (tu vehículo: 38 t). Fíjate en la señal -3.73788,40.29821
+
+Lisboa – Oporto: 326 km (valhalla), datos del 2026-12-22
+  en la vía: 6 (separación mediana 0.21 m, p95 0.34 m); al lado: 2 (de 6.2 a 6.3 m)
+  la comprobación: 6 cruzadas, 0 impiden el paso, 1 avisos, de ellos 1 de la vía de al lado
+  al lado 160.0 km  Junto a la ruta: prohibido el paso a camiones. Fíjate en la señal -8.63333,39.91595
+
+París – Lille: 221 km (valhalla), datos del 2026-12-22
+  en la vía: 36 (separación mediana 0.15 m, p95 0.25 m); al lado: 13 (de 2.5 a 7.6 m)
+  la comprobación: 36 cruzadas, 0 impiden el paso, 1 avisos, de ellos 1 de la vía de al lado
+  al lado 7.9 km  Junto a la ruta: masa en carga máxima 3,5 t (tu vehículo: 38 t). Fíjate en la señal 2.35794,48.91416
+
+Berlín – Leipzig: 169 km (valhalla), datos del 2026-12-23
+  en la vía: 287 (separación mediana 0.14 m, p95 0.31 m); al lado: 23 (de 2.3 a 8.5 m)
+  la comprobación: 287 cruzadas, 0 impiden el paso, 5 avisos, de ellos 3 de la vía de al lado
+  al lado 0.2 km City Quartier Dom-Aquarée Berlin Radisson Collection Junto a la ruta: altura máxima 2,1 m (tu vehículo: 4 m). Fíjate en la señal 13.40289,52.51905
+  al lado 9.3 km A 100 Junto a la ruta: masa en carga máxima 3,5 t (tu vehículo: 38 t). Fíjate en la señal; Junto a la ruta: prohibido el paso a camiones. Fíjate en la señal 13.28217,52.50675
+  al lado 10.1 km  Junto a la ruta: anchura máxima 2,2 m (tu vehículo: 2,55 m). Fíjate en la señal; Junto a la ruta: masa en carga máxima 3,5 t (tu vehículo: 38 t). Fíjate en la señal 13.27667,52.50204
+
+Milán – Bolonia: 211 km (valhalla), datos del 2026-12-22
+  en la vía: 3 (separación mediana 0.07 m, p95 0.23 m); al lado: 0 (de Infinity a -Infinity m)
+  la comprobación: 3 cruzadas, 0 impiden el paso, 0 avisos, de ellos 0 de la vía de al lado
