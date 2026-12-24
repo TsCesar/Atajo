@@ -1,1 +1,2 @@
 monumentos.py
+cobertura.sh
