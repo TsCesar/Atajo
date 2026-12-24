@@ -41,7 +41,8 @@ function center(g: any): LngLat | null {
 export const osmId = (id: string) => { if (id[0] !== 'a') return id; const n = Number(id.slice(1)); return n % 2 ? `r${(n - 1) / 2}` : `w${n / 2}`; };
 export const ym = (t: unknown): number => {
   const d = typeof t === 'number' ? new Date(t * (t > 1e11 ? 1 : 1000)) : new Date(String(t));
-  return Number.isNaN(+d) ? 0 : d.getUTCFullYear() * 100 + d.getUTCMonth() + 1;
+  // Una fecha que aún no ha llegado («check_date=2071-03-02») es una errata: no puede ganar a las demás
+  return Number.isNaN(+d) || +d > Date.now() + 86400e3 ? 0 : d.getUTCFullYear() * 100 + d.getUTCMonth() + 1;
 };
 
 /** Prueba de que un sitio cerró: OpenStreetMap conserva lo que había («disused:shop», «was:amenity»). */

@@ -13,6 +13,9 @@ const dist = path.resolve(arg('dist', 'dist')), label = arg('label', path.basena
 const DEVICES = {
   movil: { w: 393, h: 830, dpr: 2.75, cpu: 4, at: [196, 330], tablet: false },
   tablet: { w: 1280, h: 800, dpr: 1.5, cpu: 4, at: [860, 380], tablet: true },
+  // Lo que dice tener el aparato cambia el perfil que elige «Automático»: tablet grande de 4 GB y móvil básico de 2 GB
+  tablet12: { w: 1920, h: 1200, dpr: 1.5, cpu: 4, at: [1200, 560], tablet: true, mem: 4, cores: 8 },
+  basico: { w: 360, h: 740, dpr: 2, cpu: 6, at: [180, 300], tablet: false, mem: 2, cores: 4 },
 };
 const devices = arg('device', 'movil,tablet').split(',');
 const profile = arg('profile', '');
@@ -82,6 +85,7 @@ async function once(s, b, name) {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: d.cpu });
   const metrics = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
   await p.addInitScript(INSTRUMENT);
+  if (d.mem) await p.addInitScript(([m, c]) => { Object.defineProperty(navigator, 'deviceMemory', { get: () => m }); Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => c }); }, [d.mem, d.cores]);
   await fakeAndroid(p, { at: [-3.7038, 40.4168], store: { ajustes: { theme: 'light', ...(profile ? { graphics: profile } : {}) }, camara: { center: [-3.7038, 40.4168], zoom: 15.2 } } });
   const c0 = chromeCpu();
   await p.goto(s.url);

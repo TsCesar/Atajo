@@ -81,9 +81,10 @@ export function layersOf(cat: string, name: string, tags: Tags = {}): Layer[] {
     const app = appCategoryOfPlace(cat, name);
     const kind = kindForPlace(cat, name);
     if (app) out.add(LAYER_OF_APP[app] ?? 'empresas');
-    else if (/^(Dentista|Veterinario|Autoescuela)$/.test(kind)) out.add('servicios');
-    else if (/^(Lugar de culto|Galería|Ruta a pie|Montaña|Bodega|Lugar histórico)$/.test(kind)) out.add('turismo');
-    else if (/^(Tienda|Ferretería|Ropa y calzado|Muebles|Peluquería y estética|Concesionario)$/.test(kind)) out.add('tiendas');
+    else if (/^(Dentista|Veterinario|Veterinario y mascotas|Autoescuela|Oficina pública|Paquetería|Transporte|Aparcamiento de)/.test(kind)) out.add('servicios');
+    else if (kind === 'Heladería') out.add('comida');
+    else if (/^(Lugar de culto|Galería|Ruta a pie|Montaña|Bodega|Lugar histórico|Ocio)$/.test(kind)) out.add('turismo');
+    else if (/_store$/.test(cat) || /^(Tienda|Alimentación|Ferretería|Ropa y calzado|Muebles|Peluquería y estética|Concesionario)$/.test(kind)) out.add('tiendas');
     else out.add('empresas');
     if (/truck_(stop|repair|dealer|wash|rental|parking)|freight|logistic|trucking|weigh_station|industrial_(park|estate)|distribution_(center|service)|warehous/.test(cat)) out.add('camion');
   }
@@ -115,5 +116,5 @@ export function categoryTest(c: { id: string; filter: string[] }): (p: AtlasPlac
 export function kindOfCat(cat: string, name: string): { kind: string; icon: string } {
   const i = cat.indexOf(':');
   if (i > 0) return kindOf(cat.slice(0, i), cat.slice(i + 1));
-  return { kind: kindForPlace(cat, name), icon: iconForOverture(cat) };
+  return { kind: kindForPlace(cat, name), icon: iconForOverture(cat, name) };
 }

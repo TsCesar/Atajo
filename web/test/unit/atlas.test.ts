@@ -13,6 +13,7 @@ import { AtlasSet, toPlace } from '../../src/atlas/set.ts';
 import { CATEGORIES } from '../../src/api/overpass.ts';
 import { countriesNear, countryAt, countryNamed } from '../../src/api/world.ts';
 import { readSchema, schemaHours, compare } from '../../src/atlas/verify.ts';
+import { appCategoryOfPlace, kindForPlace } from '../../src/search/categories.ts';
 import { Gazetteer } from '../../src/search/gazetteer.ts';
 import { rankAll, runSearch, type Env } from '../../src/search/engine.ts';
 import { tokens } from '../../src/search/text.ts';
@@ -245,4 +246,28 @@ test('correcciones de la comunidad: solo las aprobadas que encajan sin dudas', a
   assert.ok(l.some((p) => p.name === 'Frutería Nueva' && p.id === 'ca5'));
   assert.ok(!l.some((p) => p.id === 'n2') && l.some((p) => p.id === 'n3' && p.state === 'unico'), 'quita el repetido y no cierra a ciegas uno de dos iguales');
   assert.equal(s.recibidas, 7); assert.equal(s.aplicadas, 4); assert.deepEqual(s.revisar.map((x) => x.id).sort(), ['a2', 'a4', 'a7']);
+});
+
+test('clases: lo que solo se parece a un hospital, un taller o una estación no lo es', () => {
+  const app = (cat: string, name = 'Sitio') => appCategoryOfPlace(cat, name) ?? '';
+  // Casos reales del paquete de España
+  assert.equal(app('retirement_home', 'Residencia La Paz'), ''); assert.equal(kindForPlace('retirement_home', 'Residencia La Paz'), 'Residencia de mayores');
+  assert.equal(app('animal_hospital', 'Hospital Veterinario Puchol'), ''); assert.equal(app('b2b_hospital_equipment_and_supplies', 'Alliance Healthcare'), '');
+  assert.equal(app('nursery_and_gardening_store', 'Vivero El Olivar'), ''); assert.equal(app('gardener', 'Jardines Luis'), ''); assert.equal(app('amusement_park', 'Parque de bolas'), '');
+  assert.equal(app('motorsports_store', 'Motos Pk11'), ''); assert.equal(app('motorsport_vehicle_dealer', 'Simplycar'), '');
+  assert.equal(app('food_bank'), ''); assert.equal(app('bankruptcy_law'), ''); assert.equal(app('restaurant_equipment_and_supply'), ''); assert.equal(app('vacation_rental_agent'), '');
+  assert.equal(app('golf_instructor'), ''); assert.equal(app('educational_supply_store'), ''); assert.equal(app('internet_cafe'), ''); assert.equal(app('bike_parking'), '');
+  // Lo que sí lo es
+  for (const [c, a] of [['tire_dealer_and_repair', 'repair'], ['automotive_service', 'repair'], ['tire_shop', 'repair'], ['auto_body_shop', 'repair'], ['car_rental_service', 'rental'], ['laundry_service', 'laundry'], ['pizza_delivery_service', 'fastfood'], ['grocery_store', 'market'], ['convenience_store', 'market'],
+    ['bank_or_credit_union', 'bank'], ['national_park', 'park'], ['dog_park', 'park'], ['park_and_ride', 'parking'], ['beer_garden', 'bar'], ['race_track', 'sport'], ['go_kart_club', 'karting'], ['truck_gas_station', 'fuel'], ['beach', 'beach'], ['bar_and_grill_restaurant', 'food'], ['coffee_shop', 'cafe'], ['drugstore', 'pharmacy']])
+    assert.equal(app(c), a, c);
+  assert.equal(app('race_track', 'Karting Zuera'), 'karting'); assert.equal(app('sport_or_recreation_club', 'Karting Los Pedroches'), 'karting');
+  // Urgencias y transporte: además, el nombre tiene que decirlo
+  assert.equal(app('hospital', 'Hospital Universitario Río Hortega'), 'hospital'); assert.equal(app('hospital', "Hospital General de l'Hospitalet"), 'hospital'); assert.equal(app('hospital', 'Cedars-Sinai Medical Center'), 'hospital');
+  assert.equal(app('hospital', 'Universitätsklinikum Leipzig'), 'hospital'); assert.equal(app('hospital', '東京大学医学部附属病院'), 'hospital'); assert.equal(app('hospital', 'Hospital de Diagnóstico'), 'hospital');
+  for (const n of ['Fisiokinex', 'Unidad De Apoyo Al Duelo.', "Fisioterapia L'Hospitalet", 'Clínica Dental Santa Marina', 'Hospital de Día Fogar', 'Tanatorio Hospital Gomez Ulla']) assert.equal(app('hospital', n), 'clinic', n);
+  assert.equal(app('fire_station', 'Parque de Bomberos Fuencarral'), 'fire'); assert.equal(app('fire_station', 'Extintores Castilla'), ''); assert.equal(app('police_station', 'Comisaría de Vigo'), 'police'); assert.equal(app('police_station', 'Notaria Jose Andres Va'), '');
+  assert.equal(app('bus_station', 'Estación de Autobuses de Conil'), 'bus'); assert.equal(app('bus_station', 'Autocares Torres'), ''); assert.equal(app('bus_station', 'Casa de vacaciones hogareñas'), ''); assert.equal(app('bus_station', 'Gare routière de Pau'), 'bus');
+  assert.equal(app('train_station', 'Estación de Curtis'), 'train'); assert.equal(app('train_station', 'Estanco Entrena'), ''); assert.equal(app('airport', 'Aeroporto de Lisboa'), 'airport'); assert.equal(app('airport', 'Alojamientos Juframar'), '');
+  assert.equal(app('atm', 'Cajero Bitcoin Gandia | Weex'), ''); assert.equal(app('atm', 'Cajero Euro Automatic Cash'), 'atm'); assert.equal(app('post_office', 'Correos'), 'post'); assert.equal(app('post_office', 'MRW'), '');
 });
