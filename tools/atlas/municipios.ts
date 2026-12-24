@@ -29,18 +29,20 @@ const HEAD = /^(municipio metropolitano de la ciudad|municipio metropolitano|ciu
 const TAIL = / (kommun|kommune|municipality|city|shi|belediyesi|ilcesi|savivaldybe|novads|valstspilseta|pilseta|kaupunki|stadt|district|kreisfreie stadt|metropolitan municipality|local municipality|municipality city|urban|linn|council|ward|sub district)$/;
 export const core = (s: string) => { let t = fold(s); if (HEAD.test(t) && t.replace(HEAD, '').length > 1) t = t.replace(HEAD, ''); return t.replace(TAIL, '').trim(); };
 /** Lo que un traductor le puso delante al nombre de siempre: «Municipio de Sintra» es Sintra; «Communauté rurale de Fimela», Fimela. */
-const LEGAL = /^(?:Municipio Metropolitano de (?:la Ciudad de )?|Municipio (?:del |de )(?=[\p{Lu}\d]|l[ao]s? \p{Lu})|Municipio (?:de |del )?(?=\p{Lu})|Communauté rurale (?:de |d['’]|du )|Commune (?:de |d['’]|du ))/u;
+const LEGAL = /^(?:Municipalidad (?:del |de )(?=\p{Lu})|Municipio Metropolitano de (?:la Ciudad de )?|Municipio (?:del |de )(?=[\p{Lu}\d]|l[ao]s? \p{Lu})|Municipio (?:de |del )?(?=\p{Lu})|Communauté rurale (?:de |d['’]|du )|Commune (?:de |d['’]|du ))/u;
 /** En Canadá y Australia, el nombre registrado de cada ayuntamiento. En Estados Unidos no se toca: «Town of Islip» y el pueblo de Islip son dos. */
 const REGISTERED = /^(?:(?:Town|Village|City|Shire|Municipality|Hamlet|District|County|Township) of (?:the )?|(?:Paroisse|Ville) (?:de |d['’]))(?=\p{Lu})/u;
-export const plainName = (s: string, cc = '') => { const t = s.replace(cc === 'VE' ? /^Municipio (?:de |del )(?=\p{Lu})/u : LEGAL, '').replace(cc === 'CA' || cc === 'AU' ? REGISTERED : /^$/, ''); return t.length > 1 ? t[0].toUpperCase() + t.slice(1) : s; };
+export const plainName = (s: string, cc = '') => { const t = s.replace(/(?<=\p{L}{3}) (?:Local |Metropolitan |Rural )?Municipality$/u, '').replace(cc === 'VE' ? /^Municipio (?:de |del )(?=\p{Lu})/u : LEGAL, '').replace(cc === 'CA' || cc === 'AU' ? REGISTERED : /^$/, ''); return t.length > 1 ? t[0].toUpperCase() + t.slice(1) : s; };
 const coresOf = (n: string) => [n, ...n.split(/\s*\/\s*|\s+-\s+/)].map(core).filter((x) => x.length > 1);
 
 let gaz: { n: string[]; x: number[]; y: number[]; cc: string[]; p: number[]; l: number[] } | null = null;
+/** Territorios diminutos sin paquete propio: sus sitios vienen en el del vecino, con su nombre (Gibraltar no es La Línea). */
+const TINY: Record<string, string[]> = { ES: ['GI'], FR: ['MC'], IT: ['SM', 'VA'], CH: ['LI'] };
 /** Poblaciones conocidas de un país: las de 15.000 habitantes o más y, en España, todos los municipios. */
 export function townsOf(cc: string): Town[] {
   if (!gaz) { const c = JSON.parse(fs.readFileSync(new URL('../../web/public/ciudades.json', import.meta.url), 'utf8')); gaz = { n: c.n, x: c.x, y: c.y, cc: c.c.split(' '), p: c.p, l: c.l }; }
-  const out: Town[] = [];
-  for (let i = 0; i < gaz.n.length; i++) if (gaz.cc[i] === cc) { const l = gaz.n[i].split('|'); out.push({ names: [...new Set(l.flatMap(coresOf))], label: l[0], at: [gaz.x[i] / 1000, gaz.y[i] / 1000], pop: gaz.p[i] * 1000, links: gaz.l[i] }); }
+  const out: Town[] = [], here = new Set([cc, ...(TINY[cc] ?? [])]);
+  for (let i = 0; i < gaz.n.length; i++) if (here.has(gaz.cc[i])) { const l = gaz.n[i].split('|'); out.push({ names: [...new Set(l.flatMap(coresOf))], label: l[0], at: [gaz.x[i] / 1000, gaz.y[i] / 1000], pop: gaz.p[i] * 1000, links: gaz.l[i] }); }
   return out;
 }
 
