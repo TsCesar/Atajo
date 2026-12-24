@@ -10,6 +10,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { applyCorrections, type Correction } from './comunidad.ts';
 import { createHash } from 'node:crypto';
 import { SRC, type AtlasPlace, type MuniRow } from '../../web/src/atlas/format.ts';
 import { layersOf } from '../../web/src/atlas/kinds.ts';
@@ -107,6 +108,12 @@ if (unplaced.length) log(`Registros sin posición: ${ofi.confirmados} confirman 
 for (const m of munis) { const c: [number, number] = inRings(m.rings, [(m.box[0] + m.box[2]) / 2, (m.box[1] + m.box[3]) / 2]) ? [(m.box[0] + m.box[2]) / 2, (m.box[1] + m.box[3]) / 2] : m.rings[0][0]; countyOf.set(m.id, findCounty(c)?.name ?? m.region); }
 const muniRows: MuniRow[] = munis.filter((m) => m.box && (count.get(m.id) ?? 0) > 0).map((m) => ({ id: m.id, name: m.name, region: countyOf.get(m.id) ?? '', box: m.box, n: count.get(m.id) ?? 0 }));
 
+// 5 bis. Avisos de la comunidad que ya ha aprobado una persona
+const notes: Correction[] = [];
+for (const f of files('correcciones')) for (const x of [JSON.parse(fs.readFileSync(f, 'utf8'))].flat()) notes.push(x);
+const community = applyCorrections(places, notes, cc, ymNow);
+if (notes.length) log(`Comunidad: ${community.aplicadas} de ${community.recibidas} correcciones aplicadas; ${community.revisar.length} por revisar`);
+
 // 6. Qué ha cambiado
 const prev = await readState(arg('estado'));
 const { changes, kept, rows } = diff(prev, places, ymNow);
@@ -127,7 +134,7 @@ for (const c of changes) kinds[c.k] = (kinds[c.k] ?? 0) + 1;
 const informe = {
   cc, version, fichero: file, bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex'), datos: JSON.parse(arg('datos', '{}')), lugares: all.length,
   fusion: stats, estado: tally((p) => p.state), capas: tally((p) => layersOf(p.cat, p.name, p.tags ?? {})), categorias: tally((p) => appOf(p as Work)), fuentes: tally((p) => srcNames.filter(([, b]) => p.src & b).map(([n]) => n)),
-  conHorario: all.filter((p) => p.hours).length, conTelefono: all.filter((p) => p.phone).length, conWeb: all.filter((p) => p.web).length, conDireccion: all.filter((p) => p.addr).length, wikidata: wdStats, registros: ofi, conImportancia: all.filter((p) => p.imp).length, conFoto: all.filter((p) => p.tags?.image).length, conMunicipio: all.filter((p) => p.muni).length,
+  conHorario: all.filter((p) => p.hours).length, conTelefono: all.filter((p) => p.phone).length, conWeb: all.filter((p) => p.web).length, conDireccion: all.filter((p) => p.addr).length, wikidata: wdStats, registros: ofi, comunidad: community, conImportancia: all.filter((p) => p.imp).length, conFoto: all.filter((p) => p.tags?.image).length, conMunicipio: all.filter((p) => p.muni).length,
   antiguedad: tally((p) => (p.date ? String(Math.floor(p.date / 100)) : 'sin fecha')), municipios: muniRows.length, municipiosConLugares: count.size,
   celdas: Object.fromEntries(Object.entries(pk.dir.layers).map(([l, d]) => [l, { celdas: d!.id.length, mayor: Math.max(...d!.len) }])), nombres: { trozos: pk.dir.names?.p.length, mayor: Math.max(...(pk.dir.names?.len ?? [0])) }, secciones: pk.bySection,
   cambios: { anterior: prev.size, porTipo: kinds, conservados: kept.length, muestra: Object.fromEntries(Object.keys(kinds).map((k) => [k, changes.filter((c) => c.k === k).slice(0, 12)])) }, segundos: Math.round((Date.now() - t0) / 1000),

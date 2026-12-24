@@ -29,3 +29,8 @@ export async function matrixFor(pts: LngLat[], mode: TripMode, signal?: AbortSig
   const { offlineMatrix } = await import('../offline/regions.ts');
   return (await offlineMatrix(pts, mode).catch(() => null)) ?? straight(pts, mode);
 }
+/** Lo mismo para el camión que se está usando, con sus medidas. Sin servidor no hay matriz de camión: antes null que la de un coche. */
+export async function matrixOf(pts: LngLat[], mode: string, truck: Truck | null, signal?: AbortSignal): Promise<Matrix | null> {
+  if (mode === 'truck') return truck && conn.value !== 'offline' ? serverMatrix(pts, 'truck', signal, truck).catch((e) => { if (signal?.aborted) throw e; return null; }) : null;
+  return matrixFor(pts, mode as TripMode, signal);
+}

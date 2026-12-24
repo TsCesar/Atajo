@@ -62,7 +62,7 @@ jobs:
           (cd web && npm ci --omit=dev --ignore-scripts --silent)
           wait
       - name: Construir y comprobar
-        env: { GH_TOKEN: '${{ github.token }}' }
+        env: { GH_TOKEN: '${{ github.token }}', ATAJO_COMUNIDAD: '${{ vars.ATAJO_COMUNIDAD }}' }
         run: |
           set -o pipefail
           tools/atlas/pais.sh '${{ matrix.p.cc }}' out '${{ matrix.p.base }}' 2>&1 | tee registro.txt || { c=$?; mkdir -p out; [ $c = 29 ] && touch out/negado.txt

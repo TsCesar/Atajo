@@ -7,7 +7,8 @@ import { fmtClock, fmtDist, fmtDur, heading } from '../nav/phrases.ts';
 import { back, choose, compute, editPlan, go, me, plan, push, say } from '../state/app.ts';
 import { host } from '../native/bridge.ts';
 import { toGpx } from '../api/gpx.ts';
-import { lineMeters, orderStops } from '../util/order.ts';
+import { matrixOf } from '../api/matrix.ts';
+import { bestOrder, lineMeters, orderMinutes, orderStops } from '../util/order.ts';
 import { set, settings } from '../state/settings.ts';
 import { motorized, type Maneuver, type Mode, type Route } from '../types.ts';
 import { activeTruck, physical } from '../state/truck.ts';
@@ -31,14 +32,25 @@ function Stops() {
     [l[i], l[j]] = [l[j], l[i]];
     editPlan({ stops: l });
   };
-  // Ordenar las paradas intermedias para recorrer menos (el destino sigue siendo el último)
-  const optimize = () => {
+  // Ordenar las paradas intermedias para tardar menos (el destino sigue siendo el último), con tiempos por carretera
+  const sorting = useSignal(false);
+  const optimize = async () => {
     const start = p.from?.at ?? me();
     if (!start) return say('Hace falta saber dónde estás o elegir una salida');
+    sorting.value = true;
+    const mx = await matrixOf([start, ...p.stops.map((s) => s.at)], p.mode, activeTruck.value).catch(() => null), b = mx && bestOrder(mx.min);
+    sorting.value = false;
+    if (plan.value.stops !== p.stops) return;
+    if (b) {
+      const now = orderMinutes(mx.min, p.stops.map((_, i) => i)), saved = now - b.minutes;
+      if (saved < 1) return say('Las paradas ya están en el mejor orden');
+      editPlan({ stops: b.order.map((i) => p.stops[i]) });
+      return say(Number.isFinite(saved) ? `Paradas ordenadas: ${mx.real ? '' : 'unos '}${fmtDur(saved * 60)} menos` : 'Paradas ordenadas');
+    }
     const l = orderStops(start, p.stops, true);
     if (lineMeters(start, l) >= lineMeters(start, p.stops) - 1) return say('Las paradas ya están en el mejor orden');
     editPlan({ stops: l });
-    say('Paradas ordenadas para recorrer menos');
+    say('Paradas ordenadas por cercanía: sin conexión no se conocen los tiempos');
   };
   return (
     <div class="stops">
@@ -57,7 +69,7 @@ function Stops() {
       <div class="stops-acts">
         {p.stops.length < 8 && <Btn n="plus" label="Añadir parada" hideLabel kind="plain" onClick={() => push({ id: 'search', for: 'stop' })} />}
         {p.stops.length === 1 && p.from && <Btn n="arrows-down-up" label="Invertir" hideLabel kind="plain" onClick={() => editPlan({ from: p.stops[0], stops: [p.from!] })} />}
-        {p.stops.length >= 3 && <Btn n="path" label="Ordenar paradas" hideLabel kind="plain" onClick={optimize} />}
+        {p.stops.length >= 3 && <Btn n="path" label="Ordenar paradas" hideLabel kind="plain" disabled={sorting.value} onClick={() => void optimize()} />}
       </div>
     </div>
   );

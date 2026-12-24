@@ -38,3 +38,27 @@ export function orderStops<T extends { at: LngLat }>(start: LngLat, list: T[], k
 
 /** Metros en línea recta del recorrido salida → paradas. */
 export const lineMeters = (start: LngLat, list: { at: LngLat }[]) => list.reduce((s, x, i) => s + dist(i ? list[i - 1].at : start, x.at), 0);
+
+/**
+ * El mejor orden según una matriz de tiempos (el 0 es la salida). Con `keepLast`, la última no se mueve: es el destino.
+ * Exacto hasta nueve paradas. Devuelve índices de las paradas (0 = la primera), o null si alguna no tiene camino.
+ */
+export function bestOrder(min: number[][], keepLast = true): { order: number[]; minutes: number } | null {
+  const n = min.length - 1, free = keepLast ? n - 1 : n;
+  if (n < 1 || free > 9) return null;
+  // Programación dinámica: por qué conjunto se ha pasado y dónde se está
+  const full = 1 << free, cost = Array.from({ length: full }, () => new Float64Array(free).fill(Infinity)), prev = Array.from({ length: full }, () => new Int8Array(free).fill(-1));
+  for (let i = 0; i < free; i++) cost[1 << i][i] = min[0][i + 1];
+  for (let s = 1; s < full; s++) for (let i = 0; i < free; i++) {
+    if (!(s & (1 << i)) || cost[s][i] === Infinity) continue;
+    for (let j = 0; j < free; j++) { if (s & (1 << j)) continue; const t = s | (1 << j), c = cost[s][i] + min[i + 1][j + 1]; if (c < cost[t][j]) { cost[t][j] = c; prev[t][j] = i; } }
+  }
+  let end = -1, best = free ? Infinity : min[0][n];
+  for (let i = 0; i < free; i++) { const c = cost[full - 1][i] + (keepLast ? min[i + 1][n] : 0); if (c < best) { best = c; end = i; } }
+  if (!Number.isFinite(best)) return null;
+  const order: number[] = [];
+  for (let s = full - 1, i = end; i >= 0 && s; ) { order.unshift(i); const p = prev[s][i]; s &= ~(1 << i); i = p; }
+  if (keepLast) order.push(n - 1);
+  return { order, minutes: best };
+}
+export const orderMinutes = (min: number[][], order: number[]) => order.reduce((t, x, i) => t + min[i ? order[i - 1] + 1 : 0][x + 1], 0);

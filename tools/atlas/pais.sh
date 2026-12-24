@@ -62,7 +62,7 @@ osm() { # osm <sufijo: latest o AAMMDD> <destino>
 }
 construir() { # construir <versión> <carpeta de Overture> <osm> <estado anterior> <salida>
   node --max-old-space-size="${MEMORIA:-13000}" --experimental-strip-types --no-warnings tools/atlas/construir.ts --cc "$cc" --nombre "$nombre" $comun \
-    --osm "$3" --ov "$2/ov-$cc.ndjson" --mun "$2/mun-$cc.ndjson" --wd "$w/wd/wd-$cc.ndjson" --oficial "$w/of/of-$cc.ndjson" --estado "$4" --version "$1" \
+    --osm "$3" --ov "$2/ov-$cc.ndjson" --mun "$2/mun-$cc.ndjson" --wd "$w/wd/wd-$cc.ndjson" --oficial "$w/of/of-$cc.ndjson" $([ -s "$w/of/comunidad.json" ] && echo "--correcciones $w/of/comunidad.json") --estado "$4" --version "$1" \
     --datos "{\"osm\":\"$(cat "$w/osm-fecha")\",\"overture\":\"$(cat "$2/release.txt")\",\"wikidata\":\"$(cat "$w/wd-fecha")\"}" --out "$5"
 }
 
@@ -75,6 +75,8 @@ wikidata "$w/wd"
 # Sin Wikidata la guía se queda sin fotos ni importancia: si ya hay una generación publicada, no se cambia por una peor
 if [ ! -s "$w/wd/wd-$cc.ndjson" ] && gh release view lugares --json assets -q '.assets[].name' | grep -q "^informe-$low.json$"; then echo "Sin datos de Wikidata para $cc: no se publica"; exit 1; fi
 python3 tools/atlas/oficiales.py "$w/of" "$cc" || true
+# Avisos de la comunidad ya aprobados, si hay un servidor de Atajo (variable ATAJO_COMUNIDAD del repositorio; sin ella, nada)
+[ -n "${ATAJO_COMUNIDAD:-}" ] && { curl -fsS --max-time 60 "${ATAJO_COMUNIDAD%/}/lugares/correcciones" -o "$w/of/comunidad.json" || echo 'El servidor de la comunidad no contesta: se sigue sin sus avisos'; }
 fin
 prev="$w/previo"; mkdir -p "$prev"
 if [ -n "$base" ]; then

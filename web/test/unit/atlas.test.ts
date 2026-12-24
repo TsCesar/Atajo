@@ -227,3 +227,22 @@ test('lo que no se sabe no se presenta como abierto', () => {
   assert.equal(stateOf({ ...l, state: 'contradictorio' }).tone, 'doubt');
   assert.match(stateOf({ ...l, state: 'antiguo' }).sub, /marzo de 2019/);
 });
+
+test('correcciones de la comunidad: solo las aprobadas que encajan sin dudas', async () => {
+  const { applyCorrections } = await import('../../../tools/atlas/comunidad.ts');
+  const P = (id: string, name: string, dx: number, o: Record<string, unknown> = {}) => ({ id, name, at: [-5.57 + dx / 82000, 42.6] as [number, number], cat: 'amenity:bar', q: 80, state: 'unico' as const, date: 202610, src: 1, ...o });
+  const l: any[] = [P('n1', 'Bar Uno', 0), P('n2', 'Bar Dos', 100), P('n3', 'Bar Dos', 140), P('n4', 'Farmacia', 300, { date: 202612 }), P('n5', 'Kiosco', 500), P('n6', 'Zapatería', 900)], t = Date.UTC(2026, 10, 15);
+  const c = (id: string, kind: string, name: string, dx: number, o: Record<string, unknown> = {}) => ({ id, kind, t, place: { name, lng: -5.57 + dx / 82000, lat: 42.6, cc: 'ES' }, ...o });
+  const s = applyCorrections(l, [
+    c('a1', 'cerrado', 'Bar Uno', 5), c('a2', 'cerrado', 'Bar Dos', 120), c('a3', 'horario', 'Kiosco', 500, { text: 'Mo-Fr 09:00-14:00' }), c('a4', 'horario', 'Zapatería', 900, { text: 'abre cuando quiere' }),
+    c('a5', 'falta', 'Frutería Nueva', 0, { at: [-5.575, 42.601] }), c('a6', 'cerrado', 'Bar Uno', 5, { place: { name: 'Bar Uno', lng: 2, lat: 41, cc: 'FR' } }), { ...c('a7', 'cerrado', 'Farmacia', 300), t: Date.UTC(2026, 8, 1) },
+    { ...c('a8', 'duplicado', 'Bar Dos', 100), place: { id: 'osm:n2', name: 'Bar Dos', lng: -5.57 + 100 / 82000, lat: 42.6, cc: 'ES' } },
+  ] as any, 'ES', 202612);
+  assert.equal(l.find((p) => p.id === 'n1').state, 'cerrado');
+  assert.equal(l.find((p) => p.id === 'n5').hours, 'Mo-Fr 09:00-14:00');
+  assert.equal(l.find((p) => p.id === 'n6').hours, undefined, 'un horario que no se entiende no se aplica');
+  assert.equal(l.find((p) => p.id === 'n4').state, 'unico', 'una fuente posterior al aviso lo ha visto abierto');
+  assert.ok(l.some((p) => p.name === 'Frutería Nueva' && p.id === 'ca5'));
+  assert.ok(!l.some((p) => p.id === 'n2') && l.some((p) => p.id === 'n3' && p.state === 'unico'), 'quita el repetido y no cierra a ciegas uno de dos iguales');
+  assert.equal(s.recibidas, 7); assert.equal(s.aplicadas, 4); assert.deepEqual(s.revisar.map((x) => x.id).sort(), ['a2', 'a4', 'a7']);
+});

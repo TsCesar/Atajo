@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseGpx, stopsFromGpx, toGpx } from '../../src/api/gpx.ts';
-import { lineMeters, orderStops } from '../../src/util/order.ts';
+import { bestOrder, lineMeters, orderMinutes, orderStops } from '../../src/util/order.ts';
 
 test('GPX: exportar y volver a leer (nombres escapados, puntos y trazado)', () => {
   const x = toGpx('Casa & "trabajo" <1>', [{ name: 'Salida', at: [-3.7038, 40.4168] }, { name: 'Bar <Pepe> & Co', at: [-3.69, 40.42] }], [[-3.7038, 40.4168], [-3.7, 40.418], [-3.69, 40.42]], new Date('2026-12-22T10:00:00Z'));
@@ -40,4 +40,23 @@ test('ordenar paradas: menos recorrido, y el destino se queda al final', () => {
   assert.deepEqual(o.map((x) => x.name), ['a', 'b', 'c', 'd', 'destino']);
   assert.ok(lineMeters(S, o) < lineMeters(S, l));
   assert.deepEqual(orderStops(S, [P(5, 0, 'x'), P(1, 0, 'dest')], true).map((x) => x.name), ['x', 'dest'], 'con una parada y el destino no hay nada que cambiar');
+});
+
+test('ordenar paradas con tiempos reales: la que está al lado puede ser la que más tarda', () => {
+  // 0 = salida; A está pegada, pero al otro lado de un río; B y C, por la misma carretera; D es el destino
+  const T = [[0, 40, 10, 20, 50], [40, 0, 35, 25, 12], [10, 35, 0, 9, 45], [20, 25, 9, 0, 40], [50, 12, 45, 40, 0]];
+  const b = bestOrder(T)!;
+  assert.deepEqual(b.order, [1, 2, 0, 3], 'B, C, A y el destino');
+  assert.equal(b.minutes, 10 + 9 + 25 + 12);
+  assert.equal(orderMinutes(T, [0, 1, 2, 3]), 40 + 35 + 9 + 40);
+  // Fuerza bruta contra matrices al azar
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const perms = (l: number[]): number[][] => (l.length < 2 ? [l] : l.flatMap((x, i) => perms([...l.slice(0, i), ...l.slice(i + 1)]).map((p) => [x, ...p])));
+  for (let k = 0; k < 25; k++) {
+    const n = 5, m = Array.from({ length: n + 1 }, () => Array.from({ length: n + 1 }, () => Math.round(rnd() * 90) + 1)), r = bestOrder(m)!;
+    const brute = Math.min(...perms([0, 1, 2, 3]).map((p) => orderMinutes(m, [...p, 4])));
+    assert.equal(r.minutes, brute); assert.equal(orderMinutes(m, r.order), brute);
+    assert.equal(bestOrder(m, false)!.minutes, Math.min(...perms([0, 1, 2, 3, 4]).map((p) => orderMinutes(m, p))));
+  }
+  assert.equal(bestOrder([[0, Infinity, 5], [5, 0, Infinity], [5, 5, 0]]), null, 'sin camino no hay orden que valga');
 });
