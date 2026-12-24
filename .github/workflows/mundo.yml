@@ -53,7 +53,7 @@ jobs:
       matrix:
         p: ${{ fromJSON(needs.plan.outputs.lote) }}
     name: ${{ matrix.p.cc }}
-    steps:
+    steps: &pasos
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
@@ -96,8 +96,38 @@ jobs:
           name: ficha-${{ matrix.p.cc }}
           path: ficha/
           retention-days: 10
-  catalogo:
+  # Lo que haya fallado se intenta otra vez en otras máquinas: a veces la que toca no llega a Geofabrik
+  faltan:
     needs: [plan, pais]
+    if: always() && needs.pais.result == 'failure'
+    runs-on: ubuntu-latest
+    outputs:
+      lote: ${{ steps.p.outputs.lote }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: fichas, pattern: 'ficha-*' }
+      - id: p
+        env: { LOTE: '${{ needs.plan.outputs.lote }}' }
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import glob, json, os
+          ya = {os.path.basename(d)[6:] for d in glob.glob('fichas/ficha-*')}
+          print('lote=' + json.dumps([p for p in json.loads(os.environ['LOTE']) if p['cc'] not in ya]))
+          PY
+  otra-vez:
+    needs: [plan, faltan]
+    if: always() && needs.faltan.result == 'success' && needs.faltan.outputs.lote != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.plan.outputs.paralelo) }}
+      matrix:
+        p: ${{ fromJSON(needs.faltan.outputs.lote) }}
+    name: ${{ matrix.p.cc }} (segundo intento)
+    steps: *pasos
+  catalogo:
+    needs: [plan, pais, otra-vez]
     if: always() && needs.plan.outputs.lote != '[]'
     runs-on: ubuntu-latest
     concurrency: mundo-catalogo
