@@ -52,11 +52,18 @@ for (const layer of ['comida', 'tiendas', 'servicios', 'alojamiento'] as const) 
     add('todo', 'todo', s); add('fuentes', f, s); add('estado', p.state, s); add('tipo', appOf(p as never) || p.cat.replace(/:.*/, ''), s);
     if (!f.includes('+')) { add('fuente y año', `${f} ${year || 'sin fecha'}`, s); add('fuente y fiabilidad', `${f} ${Math.floor(p.q / 10) * 10}`, s); }
     add('fiabilidad', String(Math.floor(p.q / 10) * 10), s);
+    // Bares y restaurantes: todos tienen licencia y rótulo a la calle, así que cuántos aparecen en el censo con su nombre
+    // dice cuántos existen hoy. El listón es lo editado hace poco en OpenStreetMap: lo que falta ahí es por el rótulo
+    if (layer === 'comida') {
+      const age = !year ? 'sin fecha' : year >= 2025 ? '2025-26' : year >= 2022 ? '2022-24' : year >= 2019 ? '2019-21' : 'antes de 2019';
+      add('hostelería: fuentes', f, s); if (!f.includes('+')) { add('hostelería: fuente y antigüedad', `${f} ${age}`, s); add('hostelería: fuente y fiabilidad', `${f} ${Math.floor(p.q / 10) * 10}`, s); }
+      add('hostelería: fiabilidad', String(Math.floor(p.q / 10) * 10), s); add('hostelería: estado', p.state, s);
+    }
   }
 }
 fs.writeFileSync(out, JSON.stringify({ generado: new Date().toISOString(), paquete: pack, tabla: table }, null, 1));
 for (const [g, l] of Object.entries(table)) {
   console.log(`\n== ${g}`);
   for (const [k, t] of Object.entries(l).filter(([, t]) => t.abiertos + t.cerrados >= 25).sort((a, b) => (g === 'fuentes' ? b[1].sitios - a[1].sitios : a[0] < b[0] ? -1 : 1)))
-    console.log(`${k.padEnd(40)} ${String(t.sitios).padStart(6)} sitios · en el censo ${String(t.abiertos + t.cerrados).padStart(5)} · abiertos ${((100 * t.abiertos) / (t.abiertos + t.cerrados)).toFixed(1).padStart(5)} %`);
+    console.log(`${k.padEnd(40)} ${String(t.sitios).padStart(6)} sitios · en el censo ${String(t.abiertos + t.cerrados).padStart(5)} (${((100 * (t.abiertos + t.cerrados)) / t.sitios).toFixed(1)} %) · abiertos ${((100 * t.abiertos) / (t.abiertos + t.cerrados)).toFixed(1).padStart(5)} %`);
 }

@@ -5,3 +5,4 @@ f=$(curl -sL https://github.com/TsCesar/Atajo/releases/download/lugares/lugares.
 echo "paquete $f"
 curl -sL "https://github.com/TsCesar/Atajo/releases/download/lugares/$f" -o /tmp/es.atl
 node --max-old-space-size=4000 --experimental-strip-types --no-warnings calibrar.ts /tmp/censo.jsonl /tmp/es.atl /tmp/calibracion.json 2>&1
+# hostelería
