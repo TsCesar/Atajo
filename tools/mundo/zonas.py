@@ -16,6 +16,7 @@ from shapely.prepared import prep
 from shapely import make_valid, STRtree
 
 MAX = 560_000   # cruces por zona: unos 1,5 millones de tramos, 100-130 MB en memoria
+KM2 = 450_000   # y, en el norte, superficie: allí pesan los lagos, no las calles (Nunavut entero pasaba de los 2 GB de un fichero publicado)
 MARGIN = 0.03   # unos 3 km: las vías de la frontera quedan enteras en las dos zonas
 PROVINCES = {'ES'}  # el nivel habitual es la provincia
 
@@ -40,6 +41,10 @@ def outline(g):
     g = g.simplify(0.01)
     ps = sorted([g] if g.geom_type == 'Polygon' else list(g.geoms), key=lambda p: -p.area)
     return [enc(p.exterior.coords) for p in ps[:25] if p.area > 0.0004 or p is ps[0]]
+
+
+def km2(g):
+    return g.area * 12_365 * math.cos(math.radians((g.bounds[1] + g.bounds[3]) / 2))
 
 
 def polys(g):
@@ -91,7 +96,8 @@ def main():
 
     def split(g, c, label, parent, depth=0, tag=''):
         w = sum(x[2] for x in c)
-        if w <= MAX or depth > 6 or len(c) < 4:
+        vast = total > MAX and g.bounds[1] > 48 and km2(g) > KM2
+        if (w <= MAX and not vast) or depth > 6 or len(c) < 4:
             zones.append({'name': f'{label}{" " + tag if tag else ""}', 'parent': parent, 'g': g, 'w': w}); return
         x0, y0, x1, y1 = g.bounds
         k = math.cos(math.radians((y0 + y1) / 2)); ax = 0 if (x1 - x0) * k >= y1 - y0 else 1
@@ -100,6 +106,8 @@ def main():
             acc += p[2]
             if acc >= w / 2:
                 cut = round(p[ax] * 20) / 20; break
+        if w <= MAX:  # se parte por tamaño, no por calles
+            cut = round((x0 + x1 if ax == 0 else y0 + y1) * 10) / 20
         a = g.intersection(box(x0 - 1, y0 - 1, cut, y1 + 1) if ax == 0 else box(x0 - 1, y0 - 1, x1 + 1, cut))
         b = g.intersection(box(cut, y0 - 1, x1 + 1, y1 + 1) if ax == 0 else box(x0 - 1, cut, x1 + 1, y1 + 1))
         n = ('oeste', 'este') if ax == 0 else ('sur', 'norte')

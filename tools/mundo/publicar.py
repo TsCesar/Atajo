@@ -32,6 +32,7 @@ def upload(tag, files):
             print('  reintento', os.path.basename(f), r.stderr[-200:])
             time.sleep(20 * (t + 1))
         else:
+            print(f'::error title=Registro::No se ha podido subir {os.path.basename(f)} ({os.path.getsize(f) / 1e6:.0f} MB): {r.stderr[-300:]}')
             raise SystemExit(f'No se ha podido subir {f}')
 
 

@@ -25,6 +25,8 @@ def pack(i, d, names):
                 while b := r.read(1 << 22):
                     o.write(b); h.update(b); size += len(b)
             files[n] = [off, size, h.hexdigest()]; off += size
+    if off > 2_000_000_000:
+        sys.exit(f'{f}: {off / 1e6:.0f} MB, más de lo que admite un fichero publicado; hay que partir la zona')
     return f, files, off
 
 
