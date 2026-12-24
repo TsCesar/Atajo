@@ -1,1 +1,2 @@
-radares_ley.py
+cobertura.sh
+capturas.sh
