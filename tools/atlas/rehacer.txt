@@ -2,11 +2,6 @@
 #            código («ES-AN») porque el centro de su contorno cae en el mar. Y fuera los repetidos que volvían como antiguos (TODOS).
 # 24/12 (6): siete países sin su consulta de Wikidata no sabían qué es lo conocido (el Rijksmuseum, detrás de cualquier patio de Ámsterdam):
 #            se completan con la consulta mundial ya guardada. Y nombres con barras bajas («Galería_Nacional_de_Escocia»).
-IN
-CO
-SN
-UA
-NL
-TR
-SE
-GB
+# 24/12 (7): el índice de nombres entiende cualquier alfabeto («Μυκήνες», «東大寺») y letras como ø, ł, đ, ı o œ; de lo que no se puede leer
+#            va primero su nombre en español. Y el país de lo más conocido, también al norte del círculo polar y en las islas (TODOS).
+TODOS
