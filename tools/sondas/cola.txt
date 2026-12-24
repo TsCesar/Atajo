@@ -1,1 +1,1 @@
-capturas.sh
+matriz.py
