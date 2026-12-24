@@ -1,15 +1,123 @@
-['registro-de-centrales-de-reserva', 'principales-variables-turisticas', 'datos-visitantes-centro-fundacion-siglo', 'oferta-boletin-coyuntura-turistica', 'bienes-inmuebles-cedidos-a-terceros', 'catalogo-de-la-red-regional-de-carreteras-tramificada', 'museos', 'inmuebles-arrendados', 'apertura-monumentos', 'visitantes-museos-anual-tipo-entrada', 'red_teatros', 'espacios-circuitos-escenicos', 'proyectos-eia-ordinaria', 'demanda-boletin-coyuntura-turistica', 'registro-de-infraestructuras-culturales', 'relacion-monumentos', 'catalogo-de-hospitales-hospitales-y-camas-por-finalidad-y-dependencia', 'catalogo-de-carreteras-sin-clasificar', 'fondos-documentales-fichas-isad', 'vehiculos-de-la-administracion-general-de-la-comunidad-y-sus-organismos-autonomo', 'catalogo-colectivo-patrimonio-bibliografico', 'registro-de-fundaciones-de-castilla-y-leon', 'visitantes-oficinas-regionales-de-turismo', 'visitantes-museos-mensuales', 'expropiaciones-forzosas-en-materia-de-desarrollo-rural', 'proyectos-eia-simplificada', 'calendario-de-promocion-y-comercializacion-turistica', 'registro-de-turismo-de-castilla-y-leon', 'inventario-de-bienes-y-derechos', 'calendario-de-promocion-del-espanol-como-lengua-extranjera', 'registro-de-reglas-de-conservacion']
+{"descripcionblob": null, "nombre_entidad": "Museo Histórico Castillo de La Adrada. Centro de Interpretación Histórica Valle del Tiétar.", "directorio_relacionado": "Museo Histórico Castillo de La Adrada. Centro de Interpretación Histórica Valle del Tiétar.", "id_directorio_relacionado": "1284809659492", "localidad": "Adrada (La)", "id_localidad": "1179297188033", "posicion": {"lon": -4.6395048, "lat": 40.2989052}, "solo_clasificar": null, "tipo_de_gestion": null, "horario_de_apertura": "<ul><li>Del 01/01 al 31/12 - De Martes a Jueves - De 10:00 a 14:00</li><li>Del 01/01 al 31/12 - Viernes y Domingo - De 10:00 a 15:00</li><li>Del 01/01 al 31/12 - Sábado - De 10:00 a 15:00 y de 16:00 a 19:00</li></ul><p>Solo se permitirá el acceso al Castillo hasta 40 minutos antes de la hora de cierre. Cerrado por las tardes martes, miércoles, jueves, viernes y domingo. Días festivos, se atenderá en el mismo horario. Cerrado: diciembre, días 24, 25 y 31; enero, días 1, 5 y 6. Reserva de entradas (puede incluir gastos de gestión) en: https://spainheritagenetwork.com/castillos/tarifas/castillo-de-la-adrada</p>", "requisitos_especificos_para_el_acceso": "1. Alimentos: Figuran dentro del Castillo carteles que informan de la prohibición de comer y beber dentro del recinto.<br/>2. Alimentos: Prohibición de fumar.<br/>3. Mascotas: Se permite el acceso con mascotas<br/>", "accesibilidad": null, "servicios_disponibles": "<ul><li>Alquiler de espacios</li><li>Aparcamiento</li><li>Sala de Expos. Temporales</li><li>Salón de Actos</li><li>Tienda</li><li>Visitas Guiadas</li></ul>", "informacion_adicional": "<strong>Director o administrador del centro:</strong> María del Pilar Martínez Saguar<br/><br/><strong>Titular del centro:</strong> Ayuntamiento de La Adrada<br/><br/><strong>Responsable de la gestión del centro:</strong> Ayuntamiento de La Adrada<br/><br/><strong>Tipología del centro museístico:</strong> Histórico<br/><br/><strong>Ámbito del centro museístico:</strong> Internacional<br/><br/><strong>Tipología de los fondos</strong><br/><ol><li>Arte</li><li>Artes decorativas</li><li>Arqueología</li><li>Etnología y Antropología</li><li>Historia</li><li>Biográfico</li><li>Indumentaria</li></ol><strong>Tarifas</strong><br/><ol><li><strong>Tipo:</strong> General<br/><strong>Importe:</strong> 3,00euros<ul></ul></li><li><strong>Tipo:</strong> Gratuita<br/><strong>Descripción:</strong> empadronados en La Adrada y menores de 6 años<ul></ul></li><li><strong>Tipo:</strong> Gratuita<br/><strong>Descripción:</strong> los miercoles<ul></ul></li><li><strong>Tipo:</strong> Grupos<br/><strong>Descripción:</strong> mas de 25 personas<br/><strong>Importe:</strong> 2,00euros<ul></ul></li><li><strong>Tipo:</strong> Reducida<br/><strong>Descripción:</strong> desempleados, familias numerosas, discapacidad<br/><strong>Importe:</strong> 2,00euros<ul></ul></li><li><strong>Tipo:</strong> Reducida<br/><strong>Descripción:</strong> pensionistas, niños (de 6 a 17 años)<br/><strong>Importe:</strong> 2,00euros<ul></ul></li></ol>", "codigo": null, "directorio_superior": "Colecciones Museográficas", "identificador_directorio_superior": "1284809772922", "identificador": "1284809940368", "actualizacion_metadatos": "2026-04-27", "enlace_al_contenido": "https://museoscastillayleon.jcyl.es/web/jcyl/MuseosCastillayLeon/es/Plantilla100Detalle/1258100892610/Institucion/1284809940368/DirectorioPadre"} 
 
-### relacion-monumentos 1378 {'identificador': 1378, 'nombre': 1378, 'tipomonumento': 1378, 'identificadorbieninterescultural': 1112, 'calle': 886, 'clasificacion': 1185, 'tipoconstruccion': 1260, 'codigopostal': 1274, 'descripcion': 1368, 'periodohistorico': 1260, 'coordenadas_latitud': 1378, 'coordenadas_longitud': 1378, 'poblacion_provincia': 1377, 'poblacion_municipio': 1377, 'poblacion_localidad': 1377, 'pto_geolocalizado': 1378, 'poblacion': 1377, 'coordenadas': 1378}
+{"descripcionblob": null, "nombre_entidad": "Museo de Arte Sacro \"Nuestra Señora de la Peña\" de Ágreda", "directorio_relacionado": "Museo de Arte Sacro de Ágreda", "id_directorio_relacionado": "1261041426116", "localidad": "Ágreda", "id_localidad": "1179469097333", "posicion": {"lon": -1.9190669059753418, "lat": 41.85385173305279}, "solo_clasificar": null, "tipo_de_gestion": null, "horario_de_apertura": "<ul><li>Del 20/07 al 31/08 - De Martes a Domingo y Festivos - De 11:00 a 14:00 y de 16:00 a 20:00</li><li>Del 01/09 al 19/07 - De Viernes a Domingo y Festivos - De 11:00 a 14:00 y de 16:00 a 19:00</li></ul><p>Abierto en Semana Santa</p>", "requisitos_especificos_para_el_acceso": null, "accesibilidad": null, "servicios_disponibles": "<ul><li>Visitas Guiadas</li></ul>", "informacion_adicional": "<strong>Director o administrador del centro:</strong> Dirección General de Políticas Culturales<br/><br/><strong>Titular del centro:</strong> Parroquia Nuestra Señora de los Milagros<br/><br/><strong>Responsable de la gestión del centro:</strong> Ayuntamiento de Ágreda<br/><br/><strong>Tipología del centro museístico:</strong> Bellas Artes<br/><br/><strong>Ámbito del centro museístico:</strong> Nacional<br/><br/><strong>Tipología de los fondos</strong><br/><ol><li>Arte Sacro</li></ol><strong>Tarifas</strong><br/><ol><li><strong>Tipo:</strong> General<br/><strong>Importe:</strong> 1,50euros<ul><li>Grupos (Tercera Edad)</li></ul></li></ol>", "codigo": null, "directorio_superior": "Museos", "identificador_directorio_superior": "1284809773374", "identificador": "1284809939876", "actualizacion_metadatos": "2019-01-25", "enlace_al_contenido": "https://museoscastillayleon.jcyl.es/web/jcyl/MuseosCastillayLeon/es/Plantilla100Detalle/1258100892610/Institucion/1284809939876/DirectorioPadre"} 
 
-### museos 172 {'nombre_entidad': 172, 'directorio_relacionado': 172, 'id_directorio_relacionado': 172, 'localidad': 172, 'id_localidad': 172, 'posicion': 172, 'horario_de_apertura': 171, 'requisitos_especificos_para_el_acceso': 91, 'servicios_disponibles': 147, 'informacion_adicional': 172, 'directorio_superior': 172, 'identificador_directorio_superior': 172, 'identificador': 172, 'actualizacion_metadatos': 172, 'enlace_al_contenido': 172, 'descripcionblob': 7}
-horario_de_apertura ['<ul><li>Del 01/01 al 31/12 - De Martes a Jueves - De 10:00 a 14:00</li><li>Del 01/01 al 31/12 - Viernes y Domingo - De 10:00 a 15:00</li><li>Del 01/01 al 31/12 - Sábado - De 10:00 a 15:00 y de 16:00 a 19:00</li></ul><p>Solo se permitirá el acceso al Castillo hasta 40 minutos antes de la hora de cier', '<ul><li>Del 20/07 al 31/08 - De Martes a Domingo y Festivos - De 11:00 a 14:00 y de 16:00 a 20:00</li><li>Del 01/09 al 19/07 - De Viernes a Domingo y Festivos - De 11:00 a 14:00 y de 16:00 a 19:00</li></ul><p>Abierto en Semana Santa</p>', '<ul><li>De Viernes a Domingo - De 12:00 a 14:00 y de 17:00 a 20:00</li></ul>', '<ul><li>Del 16/09 al 22/06 - De Martes a Viernes - De 16:00 a 19:00</li><li>Del 23/06 al 15/09 - De Lunes a Domingo - De 10:30 a 14:00 y de 16:30 a 20:00</li><li>Del 16/09 al 22/06 - De Sábado, Domingo y Festivos - De 10:30 a 14:00 y de 16:30 a 19:30</li></ul><strong>Información sobre los días de ci']
-requisitos_especificos_para_el_acceso ['1. Alimentos: Figuran dentro del Castillo carteles que informan de la prohibición de comer y beber dentro del recinto.<br/>2. Alimentos: Prohibición de fumar.<br/>3. Mascotas: Se permite el acceso con mascotas<br/>', '1. Guias<br/>', '1. Guias: visitas guiadas, talleres educativos. visitas teatralizadas<br/>', '1. Aforo: grupos máximo de 50 personas<br/>2. Grupos: salas a nivel de calle, no tiene asistencia mecánica ni rampas<br/>3. Grupos: existe una visita denominada Recorridos secretos, máximo 25 personas, inculye visita a otras estancias del castillo<br/>4. Guias: todas las visitas son guiadas<br/>']
+567
 
-### visitantes-museos-anual-tipo-entrada 347 {'ano': 347, 'museo': 347, 'visitantes_de_pago': 347, 'visitantes_con_reduccion': 347, 'visitantes_de_entrada_gratuita': 347}
-visitantes_de_pago ['1749', '2970', '2692', '482']
-visitantes_con_reduccion ['53', '370', '1906', '221']
-visitantes_de_entrada_gratuita ['29888', '16405', '29735', '48282']
-
-### visitantes-museos-mensuales 3003 {'ano': 3003, 'mes': 3003, 'fecha': 3003, 'museo': 3003, 'visitas': 3003}
-visitas ['4300', '2239', '2731', '5804']
+, ,
+Cerrado por las tardes: Domingos
+Cerrado: Lunes
+DM
+DM, DM
+DM, DM, DM
+DM, DM, DM, DM
+DM, DM, DM, DM, DM
+DM, DM, DM, DM, DM, DM
+DM, DM, DM, DM, DM, DM, DM
+DM, DM, DM, DM, DM, DM, DM, DM
+DM, DM, DM, DM, DM, DM, DM, DM, DM, DM
+DM, DM, DM, DM, DM, DM, DM, DM, DM, DM, DM
+DM, DM, DM, DM, DM, DM, DM, DM, DM, DM, DM, DM, DM, DM
+De Jueves a Domingo - De HH a HH
+De Jueves a Domingo - De HH a HH y de HH a HH
+De Lunes a Domingo y Festivos - De HH a HH
+De Lunes a Sábado -
+De Lunes a Sábado - De HH a HH
+De Lunes a Sábado - De HH a HH y de HH a HH
+De Lunes a Viernes: HH - HH
+De Martes a Domingo - De HH a HH
+De Martes a Domingo y Festivos -
+De Martes a Domingo y Festivos - De HH a HH y de HH a HH
+De Martes a Sábado - De HH a HH y de HH a HH
+De Martes a Sábado: Visitas guiadas: HH,HH,HH, HH,HH y HHh
+De Martes a Viernes - De HH a HH
+De Martes a Viernes - De HH a HH y de HH a HH
+De Miercoles a Domingo - De HH a HH
+De Miercoles a Domingo - De HH a HH y de HH a HH
+De Miercoles a Sábado - De HH a HH
+De Sábado, Domingo y Festivos - De HH a HH
+De Viernes a Domingo - De HH a HH y de HH a HH
+Del DM al DM -  De HH a HH y de HH a HH
+Del DM al DM - De HH a HH
+Del DM al DM - De HH a HH y de HH a HH
+Del DM al DM - De Jueves a Domingo - De HH a HH
+Del DM al DM - De Jueves a Domingo y Festivos - De HH a HH y de HH a HH
+Del DM al DM - De Jueves a Sábado -  De HH a HH
+Del DM al DM - De Lunes a Domingo - De HH a HH y de HH a HH
+Del DM al DM - De Lunes a Domingo y Festivos -
+Del DM al DM - De Lunes a Domingo y Festivos - De HH a HH
+Del DM al DM - De Lunes a Domingo y Festivos - De HH a HH y de HH a HH
+Del DM al DM - De Lunes a Miercoles - De HH a HH
+Del DM al DM - De Lunes a Sábado - De HH a HH
+Del DM al DM - De Lunes a Sábado - De HH a HH y de HH a HH
+Del DM al DM - De Lunes a Viernes - De HH a HH
+Del DM al DM - De Lunes a Viernes - De HH a HH y de HH a HH
+Del DM al DM - De Martes a Domingo -  De HH a HH
+Del DM al DM - De Martes a Domingo - De HH a HH y de HH a HH
+Del DM al DM - De Martes a Domingo y Festivos -  De HH a HH y de HH a HH
+Del DM al DM - De Martes a Domingo y Festivos - De HH a HH
+Del DM al DM - De Martes a Domingo y Festivos - De HH a HH y de HH a HH
+Del DM al DM - De Martes a Jueves - De HH a HH
+Del DM al DM - De Martes a Sábado -  De HH a HH y de HH a HH
+Del DM al DM - De Martes a Sábado - De HH a HH
+Del DM al DM - De Martes a Sábado - De HH a HH y de HH a HH
+Del DM al DM - De Martes a Viernes -  De HH a HH y de HH a HH
+Del DM al DM - De Martes a Viernes - De HH a HH
+Del DM al DM - De Martes a Viernes - De HH a HH y de HH a HH
+Del DM al DM - De Miercoles a Domingo - De HH a HH
+Del DM al DM - De Miercoles a Domingo - De HH a HH y de HH a HH
+Del DM al DM - De Miercoles a Domingo y Festivos - De HH a HH
+Del DM al DM - De Miercoles a Domingo y Festivos - De HH a HH y de HH a HH
+Del DM al DM - De Miercoles a Sábado - De HH a HH y de HH a HH
+Del DM al DM - De Miercoles a Viernes - De HH a HH
+Del DM al DM - De Miercoles a Viernes - De HH a HH y de HH a HH
+Del DM al DM - De Sábado, Domingo y Festivos -
+Del DM al DM - De Sábado, Domingo y Festivos - De HH a HH
+Del DM al DM - De Sábado, Domingo y Festivos - De HH a HH y de HH a HH
+Del DM al DM - De Viernes a Domingo - De HH a HH y de HH a HH
+Del DM al DM - De Viernes a Domingo y Festivos - De HH a HH y de HH a HH
+Del DM al DM - Domingo -  De HH a HH
+Del DM al DM - Domingo - De HH a HH
+Del DM al DM - Domingo - De HH a HH y de HH a HH
+Del DM al DM - Domingo - De HH a null:00
+Del DM al DM - Domingo y Festivos -  De HH a HH
+Del DM al DM - Domingo y Festivos - De HH a HH
+Del DM al DM - Domingo y Festivos - De HH a HH y de HH a HH
+Del DM al DM - Festivos - De HH a HH
+Del DM al DM - Jueves y Viernes - De HH a HH y de HH a HH
+Del DM al DM - Lunes - De HH a HH
+Del DM al DM - Lunes, Domingo y Festivos - De HH a HH
+Del DM al DM - Lunes, Miercoles y Jueves - De HH a HH
+Del DM al DM - Lunes, Sábado, Domingo y Festivos - De HH a HH y de HH a HH
+Del DM al DM - Martes - De HH a HH
+Del DM al DM - Martes y Miercoles -  De HH a HH
+Del DM al DM - Miercoles y Viernes - De HH a HH
+Del DM al DM - Sábado - De HH a HH
+<p>Solo se permitirá el acceso al Castillo hasta 40 minutos antes de la hora de cierre. Cerrado por las tardes martes, miércoles, jueves, viernes y domingo. Día
+<p>Abierto en Semana Santa</p>
+<strong>Información sobre los días de cierre</strong><br/>
+<p>Cierra los días 1 de enero, 5 de enero por la tarde, 6 de enero, Festividad del Lunes de Aguas, 22 de mayo, 24, 25 y 31 de diciembre. Existe una tarifa gener
+<p>Abierto excepcionalmente algunos festivos.</p><strong>Información sobre los días de cierre</strong><br/>
+<p>Visitas guiadas a las horas en punto. Lunes cerrado, excepto festivos. 24 y 31 de diciembre, cerrado por la tarde. Grupos todos los días del año concertando 
+<p>Puede reservarse la visita guiada en otros horarios solicitándolo previamente en en sus canales de contacto o en la Oficina de Turismo.</p>
+<strong>Información sobre los días de cierre</strong><br/>
+<p>Para recibir atención personalizada o realizar reservas, poneos en contacto con el Centro de Gestión de Reservas: 987616882 o visitas@palaciodegaudi.es.</p>
+<strong>Información sobre los días de cierre</strong><br/>
+<p>horario de verano 11 a 13 y de 17 a 19 horario de invierno: 11 a 13 y de 16,30 a 18,00</p>
+<p>Es necesario reservar para visitar los yacimientos y el CAREX. Los teléfonos de información y reservas son: 947 421 000 - 902 024 246</p><strong>Información 
+<p>En los días festivos de carácter nacional o autonómico que se celebren en martes o miércoles, el museo permanecerá abierto por la mañana de las 10 a las 14 h
+<p>las Tenerias de" San Segundo" abriran las puertas los días que a continuacion se detallan: Jueves y Viernes Santo (Según calendario) Día de la Comunidad Auto
+<p>lunes cerrado, excepto julio y agosto y festivos  unes cerrado, excepto Julio y Agosto y festivos.</p><strong>Información sobre los días de cierre</strong><b
+<p>En la actualidad se encuentra cerrado por obras.</p>
+<p>Imprescindible solicitud previa de las visitas. visita guiada reserva de entradas</p><strong>Información sobre los días de cierre</strong><br/>
+<p>Resto de días de la semana en invierno, abierto a demanda.</p>
+<p>Para grupos de más de 10 personas pueden concertar la visita fuera del horario general. Posibilidad de que investigadores, público especializado u otro perso
+<p>Además estará cerrado el martes de carnaval. El acceso se permite hasta media hora antes del cierre.</p><strong>Información sobre los días de cierre</strong>
+<p>Este museo se encuentra actualmente cerrado y sin sede.</p>
+<strong>Información sobre los días de cierre</strong><br/>
+<p>Visitas de grupos cualquier día en horas concertadas.</p>
+<p>A las horas en punto visitas guiadas gratuitas</p>
+<strong>Información sobre los días de cierre</strong><br/>
+<p>Se organizan visitas guiadas para grupos concertados de más de 10 personas</p>
+<p>Sólo se realizan visitas guiadas previa reserva en la Oficina de Turismo (947 580 815) para grupos de seis personas mínimo a las 12 H. y a las 16 H. todos lo
+<strong>Información sobre los 
