@@ -49,8 +49,10 @@ const DIGITS = [0x660, 0x6f0, 0x966, 0x9e6, 0xe50, 0xff10];
 export function bare(s: string): string {
   const t = s.toLowerCase();
   if (!/[^\x00-\x7f]/.test(t)) return t.replace(/['`]/g, '');
-  let u = t.replace(/ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u0640\u064b-\u065f\u0670\u200b-\u200f\u2060\ufeff]/g, '').replace(/\u0001/g, 'ñ')
-    .replace(/[ßøłđðþæœıħŋŧəĸſ]/g, (c) => LETTER[c]).replace(/[’'`´‘ʼʻʿʾ]/g, '');
+  let u = t.replace(/ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u0640\u064b-\u065f\u0670\u200b-\u200f\u2060\ufeff]/g, '');
+  // Lo normal en España: quitadas las tildes, ya son nuestras letras
+  if (!/[^\x00-\x7f]/.test(u)) return u.replace(/['`]/g, '').replace(/\u0001/g, 'ñ');
+  u = u.replace(/\u0001/g, 'ñ').replace(/[ßøłđðþæœıħŋŧəĸſ]/g, (c) => LETTER[c]).replace(/[’'`´‘ʼʻʿʾ]/g, '');
   if (/[\u0370-\u04ff]/.test(u)) u = u.replace(/ου/g, 'ou').replace(/([αεη])υ/g, '$1v').replace(/γ(?=[γκξχ])/g, 'n').replace(/(?<!\p{L})μπ/gu, 'b').replace(/(?<!\p{L})ντ/gu, 'd').replace(/[α-ω]/g, (c) => GREEK[c] ?? c).replace(/[а-џґ]/g, (c) => CYRILLIC[c] ?? c);
   // Lo que queda con letras de otra escritura: anchura completa, cifras de cada país y variantes de la misma letra árabe
   if (/[^\x00-\u036f\u2000-\u206f]/.test(u)) u = u.normalize('NFC').replace(/[\uff01-\uff5e]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0).toLowerCase())
