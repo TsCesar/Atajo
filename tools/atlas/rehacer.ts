@@ -11,7 +11,7 @@ import path from 'node:path';
 import { LAYERS, SRC, type AtlasPlace, type MuniRow } from '../../web/src/atlas/format.ts';
 import { AtlasFile, type ByteSource } from '../../web/src/atlas/reader.ts';
 import { RULES_V } from '../../web/src/search/categories.ts';
-import { addWikidata, reweigh, uniteSights, uniteTwins, type WdRow, type Work } from './fusion.ts';
+import { addWikidata, reweigh, townNames, uniteSights, uniteTwins, type WdRow, type Work } from './fusion.ts';
 import { counts } from './informe.ts';
 import { tidy } from './limpieza.ts';
 import { assigner, cityOfFamous, locator, readMunis } from './municipios.ts';
@@ -50,6 +50,7 @@ else {
   const now = new Map(munis.map((m) => [m.id, m.name]));
   all.forEach((p, i) => { if ((now.get(p.muni!) ?? '') !== was[i]) moved++; });
   unidos = uniteSights(all); gemelos = uniteTwins(all);
+  log(`Nombres de negocios que llevaban los pueblos: ${townNames(all)}`);
   log(`Repetidos, unidos: ${unidos} monumentos y museos, ${gemelos} negocios`);
   log(`${cities} ciudades por su nombre; ${munis.length} municipios con lugares (antes, ${names.size}); ${moved} lugares cambian de municipio`);
 }
@@ -65,7 +66,7 @@ const pk = writePack(path.join(out, file), { cc, name: dir.name, version, data: 
 const buf = fs.readFileSync(path.join(out, file));
 fs.writeFileSync(path.join(out, `informe-${cc.toLowerCase()}.json`), JSON.stringify({
   ...old, version, reglas: RULES_V, fichero: file, bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex'), ...counts(all), municipios: munis.length,
-  celdas: Object.fromEntries(Object.entries(pk.dir.layers).map(([l, d]) => [l, { celdas: d!.id.length, mayor: Math.max(...d!.len) }])), nombres: { trozos: pk.dir.names?.p.length, mayor: Math.max(...(pk.dir.names?.len ?? [0])) }, secciones: pk.bySection,
+  celdas: Object.fromEntries(Object.entries(pk.dir.layers).map(([l, d]) => [l, { celdas: d!.id.length, mayor: d!.len.reduce((a, b) => Math.max(a, b), 0) }])), nombres: { trozos: pk.dir.names?.p.length, mayor: (pk.dir.names?.len ?? []).reduce((a, b) => Math.max(a, b), 0) }, secciones: pk.bySection,
   rehecho: { de: old.version, reglas: old.reglas ?? 1, cambianDeMunicipio: moved, limpieza: more(limpio, 'limpieza'), repetidos: more({ monumentos: unidos, negocios: gemelos }, 'repetidos'), ...(fama ? { conocidos: fama } : {}) }, segundos: Math.round((Date.now() - t0) / 1000),
 }, null, 1));
 log(`${file}: ${(buf.length / 1e6).toFixed(1)} MB`);

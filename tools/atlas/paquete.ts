@@ -10,6 +10,8 @@ const MAX: Record<Layer, number> = { servicios: 1500, comida: 1500, alojamiento:
 const gz = (o: unknown) => gzipSync(Buffer.from(JSON.stringify(o)), { level: 9 });
 /** Entradas por trozo del índice de nombres y largo máximo del prefijo. */
 export const SHARD = 1400, PREFIX = 7;
+/** En una escritura con miles de letras, las que tienen menos entradas que esto van juntas en un trozo («東~京都»: de 東京 a 東都). */
+const FEW = 500;
 
 export interface PackInput { cc: string; name: string; version: string; data: Record<string, string>; places: AtlasPlace[]; munis: MuniRow[]; license: string; bbox?: [number, number, number, number] }
 
@@ -88,22 +90,13 @@ export function writePack(file: string, o: PackInput): { dir: AtlasDir; bytes: n
   const next = start.slice();
   for (let k = 0; k < pairs; k++) who[next[pos[word[k]]]++] = of[k];
   const nm = { p: [] as string[], n: [] as number[], len: [] as number[], off };
-  const emit = (from: number, to: number, pre: string) => {
+  const emit = (from: number, to: number, pre: string): void => {
     // Lugares distintos que tienen alguna palabra con este prefijo
     const set = new Set<number>();
     let big = false;
     for (let i = from; i < to && !big; i++) for (let j = start[i]; j < start[i + 1]; j++) { set.add(who[j]); if (set.size > SHARD * 40) { big = true; break; } }
     if ((set.size > SHARD || big) && pre.length < PREFIX && to - from > 1) {
-      let i = from;
-      // La palabra que es justo el prefijo va sola («kart» frente a «karting»)
-      while (i < to) {
-        const ch = sorted[i].slice(0, pre.length + 1);
-        let j = i + 1;
-        while (j < to && sorted[j].slice(0, pre.length + 1) === ch) j++;
-        emit(i, j, ch.length === pre.length ? pre + '$' : ch);
-        i = j;
-      }
-      return;
+      return children(from, to, pre);
     }
     if (big) for (let j = start[from]; j < start[to]; j++) set.add(who[j]);
     const all = [...set].sort((a, b) => score[b] - score[a]), list = all.slice(0, SHARD);
@@ -111,8 +104,24 @@ export function writePack(file: string, o: PackInput): { dir: AtlasDir; bytes: n
     nm.p.push(pre); nm.n.push(all.length);
     nm.len.push(put(gz(encodeShard(rows, catIx, all.length > SHARD ? all.length : 0)), 'nombres'));
   };
-  let i = 0;
-  while (i < sorted.length) { const ch = sorted[i][0]; let j = i + 1; while (j < sorted.length && sorted[j][0] === ch) j++; emit(i, j, ch); i = j; }
+  /** Reparte las palabras que empiezan por `pre` según la letra siguiente. */
+  function children(from: number, to: number, pre: string): void {
+    const d = pre.length;
+    let g0 = 0, g1 = 0, a = '', b = '', n = 0, many = 0;
+    const flush = () => { if (many) emit(g0, g1, many === 1 ? pre + a : `${pre}~${a}${b}`); many = 0; n = 0; };
+    for (let i = from, j = from; i < to; i = j) {
+      const ch = sorted[i].slice(0, d + 1);
+      for (j = i + 1; j < to && sorted[j].slice(0, d + 1) === ch; ) j++;
+      const own = ch.length === d, size = start[j] - start[i];
+      // La palabra que es justo el prefijo va sola («kart» frente a «karting»)
+      if (own || ch.charCodeAt(d) < 256 || size > FEW) { flush(); emit(i, j, own ? pre + '$' : ch); continue; }
+      if (many && n + size > FEW * 2) flush();
+      if (!many) { g0 = i; a = ch[d]; }
+      g1 = j; b = ch[d]; n += size; many++;
+    }
+    flush();
+  }
+  children(0, sorted.length, '');
   // Lo más destacado para visitar: importancia, protección y foto; hasta 4.000 por país
   const notable = o.places.filter((p) => p.state !== 'cerrado' && p.name && (p.imp ?? 0) >= 0.12 && /^(tourism|historic|building|natural|waterway|man_made|leisure|bridge|heritage|geological|place:square|amenity:(place_of_worship|theatre|marketplace|fountain|library|arts_centre)|landuse:winter_sports|craft:winery)/.test(p.cat) && !/^(natural:(water|peak)|leisure:(stadium|sports_centre|pitch|marina|golf_course))$/.test(p.cat) || ((p.imp ?? 0) >= 0.45 && /^(natural|leisure):/.test(p.cat)));
   const top = notable.map((p) => ({ p, s: (p.imp ?? 0) + (p.tags?.heritage ? 0.08 : 0) + (p.tags?.image ? 0.06 : 0) + (p.tags?.wikipedia ? 0.04 : 0) })).sort((a, b) => b.s - a.s).slice(0, 4000).map((x) => x.p);

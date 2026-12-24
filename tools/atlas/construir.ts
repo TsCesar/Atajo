@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
 import { SRC, type AtlasPlace, type MuniRow } from '../../web/src/atlas/format.ts';
 import { layersOf } from '../../web/src/atlas/kinds.ts';
 import { RULES_V } from '../../web/src/search/categories.ts';
-import { addWikidata, appOf, confirmOfficial, fuse, overtureWeight, slim, uniteSights, uniteTwins, type FusionStats, type WdRow, type Work } from './fusion.ts';
+import { addWikidata, appOf, confirmOfficial, fuse, type FusionStats, overtureWeight, slim, townNames, uniteSights, uniteTwins, type WdRow, type Work } from './fusion.ts';
 import { clean, diff, readState, writeState, type Change, type Row } from './estado.ts';
 import { fromOsmFeature, fromOverture, lines, type Ghost } from './leer.ts';
 import { counts } from './informe.ts';
@@ -105,7 +105,7 @@ if (arg('recortar') && munis.length > 3) { const n = places.length, l = places.f
 const muni = assigner(findMuni, counties, (p: AtlasPlace) => p.src === SRC.osm, regions);
 muni.put(places);
 if (cc === 'ZZ') cityOfFamous(places);
-else log(`Repetidos, unidos: ${uniteSights(places)} monumentos y museos, ${uniteTwins(places)} negocios`);
+else log(`Repetidos, unidos: ${uniteSights(places)} monumentos y museos, ${uniteTwins(places)} negocios; fuera ${townNames(places)} nombres de negocios que llevaban los pueblos`);
 // Wikidata pone en un país cosas que tienen parte en él (carreteras, ríos): fuera lo que no cae en ninguno de sus municipios
 if (munis.length > 3) {
   const n = places.length, near = (at: [number, number]) => munis.some((m) => at[0] > m.box[0] - 0.02 && at[0] < m.box[2] + 0.02 && at[1] > m.box[1] - 0.02 && at[1] < m.box[3] + 0.02);
@@ -160,7 +160,7 @@ for (const c of changes) kinds[c.k] = (kinds[c.k] ?? 0) + 1;
 const informe = {
   cc, version, reglas: RULES_V, fichero: file, bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex'), datos: JSON.parse(arg('datos', '{}')), ...counts(all),
   fusion: stats, limpieza: limpio, wikidata: wdStats, registros: ofi, comunidad: community, municipios: muniRows.length,
-  celdas: Object.fromEntries(Object.entries(pk.dir.layers).map(([l, d]) => [l, { celdas: d!.id.length, mayor: Math.max(...d!.len) }])), nombres: { trozos: pk.dir.names?.p.length, mayor: Math.max(...(pk.dir.names?.len ?? [0])) }, secciones: pk.bySection,
+  celdas: Object.fromEntries(Object.entries(pk.dir.layers).map(([l, d]) => [l, { celdas: d!.id.length, mayor: d!.len.reduce((a, b) => Math.max(a, b), 0) }])), nombres: { trozos: pk.dir.names?.p.length, mayor: (pk.dir.names?.len ?? []).reduce((a, b) => Math.max(a, b), 0) }, secciones: pk.bySection,
   cambios: { anterior: before, porTipo: kinds, conservados: saved, muestra: Object.fromEntries(Object.keys(kinds).map((k) => [k, changes.filter((c) => c.k === k).slice(0, 12)])) }, segundos: Math.round((Date.now() - t0) / 1000),
 };
 fs.writeFileSync(path.join(out, `informe-${cc.toLowerCase()}.json`), JSON.stringify(informe, null, 1));

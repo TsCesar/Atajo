@@ -18,6 +18,10 @@ const json = (b: Uint8Array) => JSON.parse(dec.decode(gunzipSync(b)));
 type Box = [number, number, number, number];
 const K = 1e4;
 
+/** Qué palabras hay en un trozo del índice: 0, las que empiezan por `k`; 1, justo esa («kart$»); 2, las de `k` seguidas de una letra entre `a` y `b` («東~京都»). */
+interface Prefix { k: string; kind: 0 | 1 | 2; a: number; b: number }
+const prefix = (p: string): Prefix => { const g = p.indexOf('~'); return g >= 0 ? { k: p.slice(0, g), kind: 2, a: p.charCodeAt(g + 1), b: p.charCodeAt(g + 2) } : p.endsWith('$') ? { k: p.slice(0, -1), kind: 1, a: 0, b: 0 } : { k: p, kind: 0, a: 0, b: 0 }; };
+
 /** Trozos seguidos (o casi) se piden juntos: menos peticiones. */
 export function merge(parts: { off: number; len: number }[], gap = 24_000, max = 1_500_000): { off: number; len: number; items: number[] }[] {
   const order = parts.map((_, i) => i).sort((a, b) => parts[a].off - parts[b].off);
@@ -35,6 +39,7 @@ export class AtlasFile {
   private d: Promise<{ dir: AtlasDir; base: number }> | null = null;
   private cellsMem = new Map<string, Promise<AtlasPlace[]>>();
   private shardMem = new Map<number, Promise<{ rows: NameRow[]; total: number }>>();
+  private pre: Prefix[] | null = null;
   private muniMem: Promise<MuniRow[]> | null = null;
   private starts = new Map<string, number[]>();
   constructor(src: ByteSource) {
@@ -150,13 +155,13 @@ export class AtlasFile {
    * palabra corriente («king») son miles de fichas, y las de «kingpool» no la sustituyen.
    */
   shardsFor(dir: AtlasDir, word: string, fuzzy: boolean): { i: number; n: number; e: number }[] {
-    const p = dir.names?.p ?? [], w = sound(word), out: { i: number; n: number; e: number }[] = [];
+    const p = (this.pre ??= (dir.names?.p ?? []).map(prefix)), w = sound(word), out: { i: number; n: number; e: number }[] = [], other = /[^a-z0-9ñ]/.test(w);
     for (let i = 0; i < p.length; i++) {
-      const exact = p[i].endsWith('$'), k = exact ? p[i].slice(0, -1) : p[i], n = dir.names!.n[i];
-      if (exact ? k === w : w.startsWith(k)) { out.push({ i, n, e: 0 }); continue; }
-      if (k.startsWith(w) && w.length >= 3) { out.push({ i, n, e: 1 }); continue; }
-      // Errata: el principio de la palabra se parece al prefijo
-      if (fuzzy && w.length >= 5 && k.length >= 3 && k[0] === w[0]) { const e = Math.min(edits(k, w.slice(0, k.length), 1), edits(k, w.slice(0, k.length + 1), 1), edits(k, w.slice(0, k.length - 1), 1)); if (e <= 1) out.push({ i, n, e: 2 }); }
+      const { k, kind, a, b } = p[i], n = dir.names!.n[i], c = kind === 2 && w.length > k.length && w.startsWith(k) ? w.charCodeAt(k.length) : -1;
+      if (kind === 1 ? k === w : kind === 2 ? c >= a && c <= b : w.startsWith(k)) { out.push({ i, n, e: 0 }); continue; }
+      if (k.startsWith(w) && (w.length >= 3 || other)) { out.push({ i, n, e: 1 }); continue; }
+      // Errata: el principio de la palabra se parece al prefijo (en japonés o en árabe, otra letra es otra palabra)
+      if (fuzzy && !other && w.length >= 5 && k.length >= 3 && k[0] === w[0]) { const e = Math.min(edits(k, w.slice(0, k.length), 1), edits(k, w.slice(0, k.length + 1), 1), edits(k, w.slice(0, k.length - 1), 1)); if (e <= 1) out.push({ i, n, e: 2 }); }
     }
     return out.sort((a, b) => a.e - b.e || b.n - a.n);
   }
