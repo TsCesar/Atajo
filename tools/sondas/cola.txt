@@ -1,1 +1,1 @@
-camion_linea.sh
+capturas.sh

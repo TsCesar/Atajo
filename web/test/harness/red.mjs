@@ -1,0 +1,65 @@
+// La app compilada contra los servicios de verdad (sin nada simulado salvo el teléfono): recorre las pantallas, guarda una
+// captura de cada una y apunta lo que ha tardado y lo que ha fallado. Pensado para GitHub Actions, que sí llega a ellos.
+//   node test/harness/red.mjs <salida> [filtro]
+import fs from 'node:fs';
+import { browser, serve } from './serve.mjs';
+import { fakeAndroid } from '../e2e/android.mjs';
+const [out = '/tmp/red', only] = process.argv.slice(2), want = (n) => !only || new RegExp(only).test(n);
+fs.mkdirSync(out, { recursive: true });
+const s = await serve(process.env.ATAJO_DIST ?? process.cwd() + '/dist'), b = await browser(), UA = 'Atajo-pruebas/2.0 (+https://github.com/TsCesar/Atajo)';
+const stat = new Map(), note = (h, ok, ms) => { const x = stat.get(h) ?? [0, 0, 0]; x[0]++; if (!ok) x[1]++; x[2] = Math.max(x[2], ms); stat.set(h, x); };
+/** Todo lo que pide la app sale por Node con el nombre de estas pruebas; un Android de verdad tampoco tiene CORS. */
+async function abre(o = {}) {
+  const c = await b.newContext({ viewport: { width: o.w ?? 393, height: o.h ?? 830 }, deviceScaleFactor: o.dpr ?? 2, hasTouch: true, isMobile: true, locale: 'es-ES', timezoneId: o.tz ?? 'Europe/Madrid', colorScheme: o.dark ? 'dark' : 'light' });
+  await c.route(/^https:/, async (r) => {
+    const q = r.request(), u = new URL(q.url()), t = Date.now(), h = Object.fromEntries(Object.entries(q.headers()).filter(([k]) => /^(range|accept|content-type)$/.test(k)));
+    try {
+      const x = await fetch(u, { method: q.method(), headers: { ...h, 'user-agent': UA }, body: q.postDataBuffer() ?? undefined, signal: AbortSignal.timeout(30000) }), body = Buffer.from(await x.arrayBuffer());
+      note(u.host, x.ok, Date.now() - t);
+      await r.fulfill({ status: x.status, body, headers: { 'content-type': x.headers.get('content-type') ?? 'application/octet-stream', 'access-control-allow-origin': '*', 'access-control-expose-headers': '*' } }).catch(() => {});
+    } catch { note(u.host, false, Date.now() - t); await r.abort().catch(() => {}); }
+  });
+  const p = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message));
+  await fakeAndroid(p, { at: o.at, store: { ajustes: { theme: o.dark ? 'dark' : 'light', ...o.settings }, ...o.store }, insets: { top: 30, right: 0, bottom: 18, left: 0 }, ...(o.regions ? { regions: { installed: [] } } : {}) });
+  await p.goto(s.url); await p.waitForSelector('.find-box'); await p.waitForTimeout(3500);
+  p.foto = async (n) => { await p.waitForTimeout(900); await p.screenshot({ path: `${out}/${n}.png` }); };
+  p.texto = (sel = '.page:last-of-type, .sheet') => p.evaluate((q) => [...document.querySelectorAll(q)].at(-1)?.innerText.replace(/\n+/g, ' | ').slice(0, 900) ?? '', sel);
+  return p;
+}
+const LEON = [-5.5671, 42.5987], PARIS = [2.3499, 48.853], MADRID = [-3.7038, 40.4168];
+const TRUCK = { id: 'c1', name: 'Tráiler', kind: 'articulado', height: 4, width: 2.55, length: 16.5, weight: 38, mma: 40, axle: 11.5, axles: 5, trailer: true, adr: { on: false, code: '', water: false }, euro: 'euro6', consumption: 31 };
+const busca = async (p, q, ms = 6000) => { await p.click('.find-box'); await p.fill('input[type=search]', q); const t = Date.now(); await p.waitForSelector('.page.search .row .row-title', { timeout: 20000 }); const first = Date.now() - t; await p.waitForTimeout(ms); console.log(`  «${q}»: primer resultado en ${first} ms · ${(await p.locator('.page.search .row').allInnerTexts()).slice(0, 4).map((x) => x.replace(/\n+/g, ', ')).join(' | ')}`); };
+const pasos = {
+  'leon-ver': async () => {
+    const p = await abre({ at: LEON }); await p.foto('01-inicio'); const t = Date.now(); await p.click('.hero-sights'); await p.waitForSelector('.xcard', { timeout: 40000 }); console.log('  guía de León en', Date.now() - t, 'ms');
+    await p.waitForTimeout(6000); await p.foto('02-que-ver'); await p.evaluate(() => (document.querySelector('.page-body').scrollTop = 560)); await p.waitForTimeout(3500); await p.foto('03-que-ver-b');
+    const im = await p.evaluate(() => { const l = [...document.querySelectorAll('.xcard')].slice(0, 40); return [l.length, l.filter((x) => { const i = x.querySelector('img'); return i && i.naturalWidth > 1; }).length]; }); console.log(`  tarjetas con foto cargada: ${im[1]} de ${im[0]}`);
+    await p.evaluate(() => (document.querySelector('.page-body').scrollTop = 0)); await p.click('.xcard >> nth=0'); await p.waitForTimeout(7000); await p.foto('04-ficha'); console.log('  ficha:', await p.texto('.page')); await p.evaluate(() => { const l = [...document.querySelectorAll('.page-body')]; l.at(-1).scrollTop = 620; }); await p.foto('05-ficha-b'); return p;
+  },
+  'paris-ver': async () => { const p = await abre({ at: PARIS, tz: 'Europe/Paris' }); await p.click('.hero-sights'); await p.waitForSelector('.xcard', { timeout: 60000 }); await p.waitForTimeout(9000); await p.foto('06-paris'); console.log('  París:', (await p.texto('.page')).slice(0, 500)); return p; },
+  buscar: async () => {
+    const p = await abre({ at: LEON }); await busca(p, 'Karting GP de León'); await p.foto('07-karting'); await p.click('[aria-label=Volver]'); await busca(p, 'Mezquita de Córdoba'); await p.foto('08-mezquita'); await p.click('[aria-label=Volver]');
+    await busca(p, 'Torre Eiffel'); await p.foto('09-eiffel'); await p.click('[aria-label=Volver]'); await busca(p, 'farmacias en Santiago de Compostela'); await p.keyboard.press('Enter'); await p.waitForSelector('.place-kind', { timeout: 20000 }); await p.waitForTimeout(5000); console.log('  ', (await p.texto('.sheet')).slice(0, 300)); await p.foto('10-farmacias'); return p;
+  },
+  negocio: async () => { const p = await abre({ at: LEON }); await busca(p, 'Casa Botines', 4000); await p.click('.page.search .row >> nth=0'); await p.waitForSelector('.place h1'); await p.waitForTimeout(5000); console.log('  ficha:', (await p.texto('.sheet')).slice(0, 500)); await p.foto('11-negocio'); return p; },
+  camion: async () => {
+    const p = await abre({ at: LEON, store: { camiones: { list: [TRUCK], active: 'c1' } } }); await p.evaluate(() => window.__atajo('link', 'geo:43.3603,-5.8448')); await p.waitForSelector('text=Cómo llegar'); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card', { timeout: 40000 });
+    await p.click('.modes button >> nth=4'); await p.waitForSelector('.route-card em', { timeout: 60000 }); await p.waitForTimeout(3500); console.log('  camión:', (await p.texto('.sheet')).slice(0, 700)); await p.foto('12-camion'); await p.evaluate(() => { const x = document.querySelector('.sheet-body'); if (x) x.scrollTop = 330; }); await p.foto('13-camion-b'); return p;
+  },
+  viaje: async () => {
+    const p = await abre({ at: LEON }); await p.click('.hero-sights'); await p.waitForSelector('.xcard', { timeout: 40000 }); await p.waitForTimeout(3000); await p.click('.xtools .btn >> nth=0'); await p.waitForSelector('text=Preparar el viaje'); await p.selectOption('.field:has-text("Cada comida") select', '15');
+    await p.click('.btn.main >> text=Preparar el viaje'); await p.waitForSelector('.tl-visit', { timeout: 90000 }); await p.waitForTimeout(6000); await p.foto('14-viaje'); console.log('  viaje:', await p.texto('.page')); await p.evaluate(() => { const l = [...document.querySelectorAll('.page-body')]; l.at(-1).scrollTop = 420; }); await p.waitForTimeout(3000); await p.foto('15-viaje-b'); return p;
+  },
+  mapas: async () => { const p = await abre({ at: LEON, regions: true }); await p.click('[aria-label=Ajustes]'); await p.foto('16-ajustes'); await p.click('.page-body .row:has-text("Mapas offline")'); await p.waitForSelector('text=Europa', { timeout: 30000 }); await p.waitForTimeout(1500); await p.foto('17-mapas'); console.log('  mapas:', (await p.texto('.page')).slice(0, 500)); return p; },
+  madrid: async () => { const p = await abre({ at: MADRID, dark: true }); await p.waitForTimeout(4000); await p.foto('18-madrid'); return p; },
+  tablet: async () => { const p = await abre({ at: LEON, w: 1280, h: 800, dpr: 1.5 }); await p.foto('19-tablet'); await p.click('.hero-sights'); await p.waitForSelector('.xcard', { timeout: 40000 }); await p.waitForTimeout(7000); await p.foto('20-tablet-ver'); return p; },
+};
+for (const [k, f] of Object.entries(pasos)) {
+  if (!want(k)) continue;
+  const t = Date.now();
+  try { const p = await f(); console.log(`${p.errs.length ? 'MAL ' : 'bien'} ${k} ${((Date.now() - t) / 1000).toFixed(0)} s`, p.errs.slice(0, 3)); }
+  catch (e) { console.log('MAL ', k, e.message.split('\n').slice(0, 4).join(' | ')); const p = b.contexts().at(-1)?.pages()[0]; await p?.screenshot({ path: `${out}/MAL-${k}.png` }).catch(() => {}); }
+  for (const c of b.contexts()) await c.close();
+}
+console.log('\nServicio: peticiones, fallidas, la más lenta (ms)'); for (const [h, x] of [...stat].sort((a, b) => b[1][0] - a[1][0])) console.log(`  ${h}: ${x.join(', ')}`);
+await b.close(); s.close();

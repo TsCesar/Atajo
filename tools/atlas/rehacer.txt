@@ -1,3 +1,7 @@
 # Países que se rehacen con las reglas de hoy al cambiar este fichero (TODOS o uno por línea).
-# 24/12: municipios de verdad, clases críticas y fiabilidad medida en todo lo publicado.
-TODOS
+# 24/12: municipios de verdad, clases críticas y fiabilidad medida en todo lo publicado (TODOS).
+# 24/12 (2): lo conocido del mundo dice su ciudad, y los países que salieron con el mapa del lote 17.
+ZZ
+IN
+SN
+UA

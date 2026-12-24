@@ -24,7 +24,7 @@ const LEON: LngLat = [-5.5667, 42.5994], CORDOBA: LngLat = [-4.7794, 37.8789], M
 const place = (id: string, name: string, at: LngLat, cat: string, o: Partial<AtlasPlace> = {}): AtlasPlace => ({ id, name, at, cat, q: 80, state: 'confirmado', date: 202611, src: 1, ...o });
 const munis = [
   { id: 1, name: 'León', region: 'León', box: [-5.7, 42.55, -5.5, 42.65] as [number, number, number, number], n: 0 },
-  { id: 2, name: 'Villaturiel', region: 'León', box: [-5.55, 42.45, -5.4, 42.56] as [number, number, number, number], n: 0 },
+  { id: 2, name: 'Villaturiel', alt: 'Villaturiel de Arriba|Vila Turiel/Vilaturiel', region: 'León', box: [-5.55, 42.45, -5.4, 42.56] as [number, number, number, number], n: 0 },
   { id: 3, name: 'Córdoba', region: 'Córdoba', box: [-4.95, 37.8, -4.6, 38] as [number, number, number, number], n: 0 },
 ];
 const PLACES: AtlasPlace[] = [
@@ -71,6 +71,7 @@ test('categoría cerca: de cerca a lejos, sin cerrados, y se sabe hasta dónde e
 test('todo el municipio y la provincia usan el límite real, no un radio', async () => {
   const m = await set.muniNamed('villaturiel', 'ES', LEON);
   assert.equal(m?.id, 2);
+  for (const n of ['Villaturiel de Arriba', 'Vila Turiel', 'vilaturiel']) assert.equal((await set.muniNamed(n, 'ES', LEON))?.id, 2, `también por ${n}`);
   const one = await set.find(cat('pharmacy'), { kind: 'muni', muni: m!, at: LEON });
   await one.finder.next(Infinity, {});
   assert.deepEqual(one.finder.all.map((p) => p.name), ['Farmacia Villaturiel']);
