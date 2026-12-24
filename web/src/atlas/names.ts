@@ -36,3 +36,14 @@ export function legible(name: string, alt?: string, article?: string): { name: s
     ?? l.find((x) => ENGLISH.test(x) && !OTHER.test(x)) ?? l[0];
   return best ? { name: big(best), local: name } : { name: plain };
 }
+
+/** Donde la división mayor se llama provincia; en los demás países, «región» vale para estados, óblast, prefecturas y condados. */
+const PROVINCES = new Set(['ES', 'AR', 'BE', 'CA', 'CR', 'CU', 'DO', 'EC', 'IT', 'NL', 'PA', 'PH', 'TH', 'TR', 'VN', 'ZA']);
+export const regionWord = (cc?: string | null) => (!cc || PROVINCES.has(cc) ? 'provincia' : 'región');
+/** «la provincia de León», «el distrito de Braga», «la región de Toscana»; un nombre que no se puede leer se calla. */
+export function regionName(name?: string, cc?: string | null): string {
+  if (!name || unreadable(name)) return `la ${regionWord(cc)}`;
+  if (/^(provincia|regi[oó]n|prefectura|comunidad|comarca)\b/i.test(name)) return `la ${name[0].toLowerCase()}${name.slice(1)}`;
+  if (/^(distrito|subdistrito|condado|departamento|estado|cant[oó]n|gobernaci[oó]n|[oó]blast)\b/i.test(name)) return `el ${name[0].toLowerCase()}${name.slice(1)}`;
+  return `la ${regionWord(cc)} de ${name}`;
+}

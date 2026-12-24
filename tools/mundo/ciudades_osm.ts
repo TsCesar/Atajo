@@ -17,6 +17,7 @@ import { COUNTRIES } from '../../web/src/api/world.gen.ts';
 import { countriesNear, countryAt } from '../../web/src/api/world.ts';
 import { fold } from '../../web/src/search/text.ts';
 import { dist, type LngLat } from '../../web/src/util/geo.ts';
+import { core, plainName } from '../atlas/municipios.ts';
 
 const MIN = 15000, BASE = 'https://github.com/TsCesar/Atajo/releases/download/lugares/', FILE = new URL('../../web/public/ciudades.json', import.meta.url).pathname;
 const [mode, file, ...packs] = process.argv.slice(2);
@@ -26,8 +27,12 @@ let rows: Row[] = codes.map((cc, i) => ({ n: raw.n[i].split('|'), at: [raw.x[i] 
 
 // --- lo que ya había ---------------------------------------------------------------------------------------------------
 const known = new Set(COUNTRIES.map(([cc]) => cc)), APART: Record<string, string[]> = { US: ['PR', 'GU', 'MP', 'VI', 'AS'], RS: ['XK'], FR: ['PF', 'NC'] };
+// Gibraltar es Gibraltar, aunque en el mapa simplificado su punto caiga al otro lado de la verja
+const self = new Map(COUNTRIES.map(([cc, name]) => [fold(name), cc]));
 let moved = 0;
 for (const r of rows) {
+  const own = self.get(fold(r.n[0]));
+  if (own && own !== r.cc && countriesNear(r.at, 5000, 6).includes(own)) { r.cc = own; moved++; continue; }
   const k = countryAt(r.at);
   if (k && k !== r.cc && (!known.has(r.cc) || APART[r.cc]?.includes(k) || (r.cc !== 'UA' && !countriesNear(r.at, 400000, 12).includes(r.cc)))) { r.cc = k; moved++; }
 }
@@ -36,7 +41,7 @@ const around = (at: LngLat, m: number) => { const out: Row[] = []; for (let a = 
 const put = (r: Row) => { const k = key(...r.at); (grid.get(k) ?? grid.set(k, []).get(k)!).push(r); };
 rows.forEach(put);
 // «San Juan urban area», «Área metropolitana de Madrid»: no son poblaciones, sino la suma de varias
-const AREA = /^(?:[aá]rea (?:metropolitana|urbana) de |ciudad metropolitana de |regi[oó]n metropolitana (?:de )?|aglomeraci[oó]n (?:urbana )?de |metropolitan (?:city|area) of )|(?: (?:urban|metropolitan|micropolitan|statistical) area| urban agglomeration| area urbana)$/i;
+const AREA = /^(?:Greater |Metro |Municipio (?:Roma )?(?:[IVX]+|\d+)\b|Zone \d+ of |[aá]rea (?:metropolitana|urbana) de |ciudad metropolitana de |regi[oó]n metropolitana (?:de )?|aglomeraci[oó]n (?:urbana )?de |metropolitan (?:city|area) of )|(?: (?:urban|metropolitan|micropolitan|statistical) area| urban agglomeration| area urbana| metroplex)$/i;
 console.error(`${moved} cambian de país`);
 
 // --- lo que falta ------------------------------------------------------------------------------------------------------
@@ -67,7 +72,9 @@ await Promise.all([0, 1, 2, 3].map(async () => {
       const own = legible(p.name, p.alt, p.tags?.wikipedia), n = [own.name, ...(own.local ? [own.local] : []), p.name, ...(p.alt ?? '').split('|')].map((x) => x.replace(/\s*\(.*\)$/, '').trim()).filter(Boolean), seen = new Set<string>();
       // El que se enseña y hasta tres más que se escriban de otra manera; «Amsterdam Holanda» no es otro nombre, sino el mismo con algo detrás
       const words = (x: string) => fold(x).split(' '), names: string[] = [];
-      for (const x of n) { const k = fold(x), w = words(x); if (k.length < 2 || seen.has(k) || names.length > 3 || (names.length && unreadable(x) && x !== own.local) || names.some((y) => words(y).every((z) => w.includes(z)))) continue; seen.add(k); names.push(x); }
+      // Ni «Power Plate Center Fürstenwalde», que es un gimnasio de Fürstenwalde
+      const head = words(own.name).find((z) => z.length > 3) ?? fold(own.name);
+      for (const x of n) { const k = fold(x), w = words(x); if (k.length < 2 || (names.length && w.length > 1 && w.includes(head)) || seen.has(k) || names.length > 3 || (names.length && unreadable(x) && x !== own.local) || names.some((y) => words(y).every((z) => w.includes(z)))) continue; seen.add(k); names.push(x); }
       if (names.length) fresh.push({ n: names, at: p.at, cc: j[0], pop, links: -1, q: p.wd });
     }
   }
@@ -91,8 +98,34 @@ let guess = 0;
 for (const r of added) { const n = r.q ? links.get(r.q) : undefined, ok = n !== undefined && (n >= 10 || r.pop < 60000); r.links = Math.min(400, ok ? n : usual(r.pop)); if (!ok) guess++; }
 rows = [...rows, ...added];
 const before = rows.length;
-rows = rows.filter((r) => !AREA.test(r.n[0]) && !(r.n[1] && AREA.test(r.n[1]) && r.links < 60));
+// Tampoco los «townships» de Illinois o Misuri, que son cuadrículas del catastro: nadie dice que vive en «North» o en «Blue»
+rows = rows.filter((r) => !AREA.test(r.n[0]) && !(r.n[1] && AREA.test(r.n[1]) && r.links < 60) && !(r.cc === 'US' && r.links < 20 && r.n.some((x) => / Township$/.test(x))));
+
+// --- cada población, una vez y con su nombre de siempre -------------------------------------------------------------------
+/** Sin nombre en nuestras letras ni en Wikidata ni en OpenStreetMap: como los escribe el Atlas de la ONU o la prensa en español. */
+const BY_HAND: Record<string, string> = { 'רמת גן': 'Ramat Gan', Хмельницький: 'Jmelnitski|Khmelnytskyi', الابراهيمية: 'Ibrahimiya', البرلس: 'Burullus', 'হোসেনপুর': 'Hossainpur', 'Haj قمحانة': 'Qamhana' };
+for (const r of rows) {
+  const l = BY_HAND[r.n[0]]?.split('|') ?? r.n;
+  // «Cuartu Sant'Aleni/Quartu Sant'Elena»: el nombre italiano, que es por el que se conoce, va detrás
+  const it = r.cc === 'IT' && l[0].includes('/') ? l[0].split('/').pop()! : '', ok = l.findIndex((x) => /\p{Script=Latin}/u.test(x) && !/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(x) && !x.includes('ـ'));
+  const first = it || plainName(ok > 0 ? l[ok] : l[0], r.cc);
+  r.n = [...new Set([first, ...l.filter((x) => x !== l[0] || it || unreadable(x))])].filter((x) => x === first || fold(x) !== fold(first));
+}
+const DECO = /^(?:Gran|Greater|Metro|Ciudad|Municipio|Comuna|Distrito|Provincia|Departamento|ciudad|municipio)\b|\b(?:Township|City|city|County|Province|Municipality|Commune|Microdistrict)$/, nameKey = (r: Row) => core(r.n[0].replace(/(?<=[a-z]{3})\/.*/i, '')), lookup = new Map<string, Row[]>();
+for (const r of rows) for (const k of new Set([nameKey(r), ...r.n.map(fold)])) (lookup.get(r.cc + k) ?? lookup.set(r.cc + k, []).get(r.cc + k)!).push(r);
+const gone = new Set<Row>(), close = (k: string, r: Row, m: number) => (lookup.get(r.cc + k) ?? []).filter((o) => o !== r && !gone.has(o) && dist(o.at, r.at) < m);
+for (const r of [...rows].sort((a, b) => a.links - b.links || a.pop - b.pop)) {
+  // «Stavanger/Sandnes» son dos ciudades, y ya están las dos
+  const parts = r.n[0].split('/').map((x) => fold(x)).filter((x) => x.length > 2);
+  if (parts.length > 1 && parts.every((x) => close(x, r, 60000).length)) { gone.add(r); continue; }
+  // «Gran Londres», «Ciudad de Cádiz» o «Springfield Township», al lado de Londres, Cádiz y Springfield
+  const twin = close(nameKey(r), r, 15000).filter((o) => nameKey(o) === nameKey(r) && (r.n.some((x) => DECO.test(x)) || o.n.some((x) => DECO.test(x)) || dist(o.at, r.at) < 3000)).sort((a, b) => b.links - a.links || b.pop - a.pop)[0];
+  if (!twin || (twin.links < r.links)) continue;
+  gone.add(r);
+  for (const x of r.n) if (twin.n.length < 5 && !DECO.test(x) && !twin.n.some((y) => { const w = fold(x).split(' '); return fold(y).split(' ').every((z) => w.includes(z)); })) twin.n.push(x);
+}
+rows = rows.filter((r) => !gone.has(r));
 rows.sort((a, b) => b.links - a.links || b.pop - a.pop || a.n[0].localeCompare(b.n[0]));
 const o = { n: rows.map((r) => r.n.join('|')), x: rows.map((r) => Math.round(r.at[0] * 1000)), y: rows.map((r) => Math.round(r.at[1] * 1000)), c: rows.map((r) => r.cc).join(' '), p: rows.map((r) => Math.round(r.pop / 1000)), l: rows.map((r) => r.links) };
 fs.writeFileSync(FILE, JSON.stringify(o));
-console.error(`fuera ${before - rows.length} áreas de varias ciudades; ${rows.length} poblaciones, ${added.length} nuevas (${guess} con la fama estimada por su tamaño), ${fs.statSync(FILE).size} bytes`);
+console.error(`fuera ${before - rows.length - gone.size} áreas de varias ciudades y ${gone.size} repetidas; ${rows.length} poblaciones, ${added.length} nuevas (${guess} con la fama estimada por su tamaño), ${fs.statSync(FILE).size} bytes`);

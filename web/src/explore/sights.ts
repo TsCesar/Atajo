@@ -6,7 +6,7 @@
 import { classify, heritageOf, parseCharge, sightsNear, type Sight, type SightKind } from '../api/explore.ts';
 import { countriesAround, countriesNear } from '../api/world.ts';
 import { commonsThumb } from './media.ts';
-import { legible } from '../atlas/names.ts';
+import { legible, regionName, unreadable } from '../atlas/names.ts';
 import { atlas } from '../atlas/live.ts';
 import { tagsOf } from '../atlas/kinds.ts';
 import { CATEGORIES } from '../api/overpass.ts';
@@ -135,11 +135,11 @@ export async function sightsIn(s: SightScope, signal?: AbortSignal, onPart?: (l:
     if (s.k === 'muni' || s.k === 'region') {
       muni = (s.k === 'muni' && s.name ? await atlas.muniNamed(s.name, s.cc ?? 'ES', at, signal) : null) ?? (await atlas.muniAt(at, signal));
       if (muni && s.k === 'region') {
-        const reg = await atlas.regionOf(muni, signal), ids = new Set(reg?.munis.map((m) => m.id));
+        const reg = await atlas.regionOf(muni, signal), ids = new Set(reg?.munis.map((m) => m.id)), called = (n: string) => (unreadable(n) ? regionName(undefined, muni!.cc) : n);
         const r = reg && (await read(muni.cc, (p) => p.muni !== undefined && ids.has(p.muni)));
         // Lo destacado de la provincia sale al momento; si es poco, se sigue leyendo celda a celda
-        if (r?.l.length) { const first: SightList = { list: dedupe(r.l), area: reg!.name, at, ver: r.ver, live: false, muni }; if (first.list.length >= 300) return first; seed.push(...r.l); onPart?.(first); }
-        if (reg) { area = { kind: 'region', cc: muni.cc, region: reg.name, munis: reg.munis, box: reg.box, at }; name = reg.name; }
+        if (r?.l.length) { const first: SightList = { list: dedupe(r.l), area: called(reg!.name), at, ver: r.ver, live: false, muni }; if (first.list.length >= 300) return first; seed.push(...r.l); onPart?.(first); }
+        if (reg) { area = { kind: 'region', cc: muni.cc, region: reg.name, munis: reg.munis, box: reg.box, at }; name = called(reg.name); }
       } else if (muni) { area = { kind: 'muni', muni, at }; name = muni.name; }
     }
     if (s.k === 'near' || s.k === 'dest' || ((s.k === 'muni' || s.k === 'region') && !area)) area = { kind: 'near', at, max: s.k === 'dest' ? 12000 : 25000 };

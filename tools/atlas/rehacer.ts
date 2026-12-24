@@ -14,7 +14,7 @@ import { RULES_V } from '../../web/src/search/categories.ts';
 import { addWikidata, reweigh, townNames, uniteSights, uniteTwins, type WdRow, type Work } from './fusion.ts';
 import { counts } from './informe.ts';
 import { tidy } from './limpieza.ts';
-import { assigner, cityOfFamous, locator, readMunis } from './municipios.ts';
+import { assigner, cityOfFamous, joinTwins, locator, nameByTown, readMunis } from './municipios.ts';
 import { writePack } from './paquete.ts';
 
 const arg = (k: string, d = '') => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
@@ -39,10 +39,12 @@ let unidos = 0, gemelos = 0;
 let munis: MuniRow[] = [], moved = 0;
 if (cc === 'ZZ') { moved = cityOfFamous(all); log(`${moved} lugares del mundo con su ciudad`); }
 else {
-  const { find, counties, cities, regions } = await readMunis(arg('mun'), cc);
+  const { munis: limits, find, counties, cities, regions } = await readMunis(arg('mun'), cc);
+  log(`${nameByTown(limits, all)} municipios con el nombre en otro alfabeto se llaman como su población principal`);
   let miss = 0, seenN = 0;
   for (let i = 0; i < all.length; i += Math.max(1, Math.floor(all.length / 20000))) { seenN++; if (!find(all[i].at)) miss++; }
-  const up = locator(counties), own = counties.length && miss / Math.max(1, seenN) > 0.08 ? (p: [number, number]) => find(p) ?? up(p) : find;
+  const up = locator(counties), upper = counties.length > 0 && miss / Math.max(1, seenN) > 0.08, own = upper ? (p: [number, number]) => find(p) ?? up(p) : find;
+  log(`${joinTwins(limits, upper ? counties : [])} contornos eran el mismo municipio que otro`);
   const was = all.map((p) => names.get(p.muni!) ?? ''), keep = new Set<AtlasPlace>();
   all.forEach((p, i) => { if (p.src === SRC.osm && p.town && p.town !== was[i]) keep.add(p); });
   const muni = assigner(own, counties, (p: AtlasPlace) => keep.has(p), regions);

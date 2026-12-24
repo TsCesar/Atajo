@@ -8,6 +8,7 @@ import { aheadOf, back, checkNow, countriesWithPlaces, directions, editPlan, fac
 import { fixesOf } from '../state/corrections.ts';
 import { gazetteer, type Town } from '../search/gazetteer.ts';
 import { countryName, whereOf } from '../api/world.ts';
+import { regionName, regionWord } from '../atlas/names.ts';
 import { isWeak, monthText, recent, stateOf } from '../util/live.ts';
 import { facts, filterCount, noFilters } from '../util/facts.ts';
 import { fmtClock } from '../nav/phrases.ts';
@@ -146,8 +147,8 @@ export function Results() {
   if (!r) return null;
   const m = me(), f = settings.value.fuel, fl = FUELS.find((x) => x.id === f)!;
   const priced = r.list.some((p) => p.fuel);
-  const sc = r.scope;
-  const where = sc.kind === 'muni' ? (r.area ? `en ${r.area}` : 'en el municipio') : sc.kind === 'region' ? (r.area ? `en la provincia de ${r.area}` : 'en la provincia') : sc.kind === 'country' ? `en ${r.area ?? countryName(sc.cc)}` : sc.kind === 'view' ? 'en la zona visible' : sc.kind === 'route' ? 'en tu ruta' : sc.kind === 'dest' ? 'alrededor del destino' : sc.kind === 'place' ? `cerca de ${sc.name}` : r.radius && Number.isFinite(r.radius) && r.radius > 0 ? `a menos de ${fmtDist(r.radius)}` : 'cerca';
+  const sc = r.scope, land = whereOf(r.at ?? m).cc;
+  const where = sc.kind === 'muni' ? (r.area ? `en ${r.area}` : 'en el municipio') : sc.kind === 'region' ? `en ${regionName(r.area, r.muni?.cc ?? land)}` : sc.kind === 'country' ? `en ${r.area ?? countryName(sc.cc)}` : sc.kind === 'view' ? 'en la zona visible' : sc.kind === 'route' ? 'en tu ruta' : sc.kind === 'dest' ? 'alrededor del destino' : sc.kind === 'place' ? `cerca de ${sc.name}` : r.radius && Number.isFinite(r.radius) && r.radius > 0 ? `a menos de ${fmtDist(r.radius)}` : 'cerca';
   const count = r.all.length ? `${r.list.length < r.all.length ? `${fmtN(r.list.length)} de ${fmtN(r.all.length)}` : fmtN(r.list.length)}${r.more ? ' o más' : ''} ${r.all.length === 1 ? 'sitio' : 'sitios'} ${where}${priced ? `, precio de ${fl.label.toLowerCase()}` : ''}` : r.loading ? `Buscando ${where}…` : r.error ? 'Búsqueda sin completar' : `Nada ${where}`;
   const pick = (k: Scope['kind']) => {
     other.value = null;
@@ -172,7 +173,7 @@ export function Results() {
             {SCOPES.filter((x) => (x.k !== 'route' || r.route || sc.kind === 'route' || plan.value.routes.length) && (x.k !== 'dest' || plan.value.stops.length)).map((x) => (
               <button type="button" role="tab" aria-selected={sc.kind === x.k && !(sc.kind === 'muni' && sc.name)} class={sc.kind === x.k && !(sc.kind === 'muni' && sc.name) ? 'on' : ''} key={x.k} onClick={() => pick(x.k)}>
                 <Icon n={x.n} s={16} />
-                {x.label}
+                {x.k === 'region' && regionWord(land) === 'región' ? 'Región' : x.label}
               </button>
             ))}
             <button type="button" role="tab" aria-selected={sc.kind === 'place' || (sc.kind === 'muni' && !!sc.name)} class={other.value === 'town' || sc.kind === 'place' || (sc.kind === 'muni' && sc.name) ? 'on' : ''} onClick={() => (other.value = other.value === 'town' ? null : 'town')}>
@@ -198,7 +199,7 @@ export function Results() {
       {!r.loading && !r.error && !r.all.length && (
         <div class="hint">
           <p>{r.route ? `No hay ${what} junto a la ruta en los próximos 150 km.` : sc.kind === 'muni' ? `No consta ningún resultado de «${what}» en ${r.area ?? 'este municipio'}.` : sc.kind === 'view' ? `No consta ningún resultado de «${what}» en la zona visible.` : `No consta ningún resultado de «${what}» ${where}.`}</p>
-          {sc.kind === 'muni' && <Btn n="map-trifold" label="Buscar en la provincia" onClick={() => openCategory(r.cat, { kind: 'region' }, r.pre)} />}
+          {sc.kind === 'muni' && <Btn n="map-trifold" label={`Buscar en la ${regionWord(land)}`} onClick={() => openCategory(r.cat, { kind: 'region' }, r.pre)} />}
           {(sc.kind === 'view' || sc.kind === 'region') && <Btn n="navigation-arrow" label="Buscar cerca" onClick={() => openCategory(r.cat, { kind: 'near' }, r.pre)} />}
         </div>
       )}

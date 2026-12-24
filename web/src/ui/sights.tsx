@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import { KIND_NAMES, stayOf, whyVisit, type Sight, type SightKind } from '../api/explore.ts';
 import type { Happening } from '../api/events.ts';
 import { countryName, whereOf } from '../api/world.ts';
+import { regionWord } from '../atlas/names.ts';
 import { cancelGuide, deleteGuide, guideJob, guides, loadGuides, photoUrl, saveGuide } from '../explore/guides.ts';
 import { commonsThumb, deepStory, factsOf, photosOf, storyOf, type Photo, type Story } from '../explore/media.ts';
 import { isFree, SECTIONS } from '../explore/sections.ts';
@@ -117,7 +118,7 @@ export function SightsPage({ scope }: { scope?: SightScope }) {
   return (
     <Page wide title={name ? `Qué ver en ${name}` : 'Qué ver cerca'}>
       <div class="scopes" role="radiogroup" aria-label="Dónde">
-        {scopes.map((s) => <button type="button" key={s.k} role="radio" aria-checked={s.k === 'other' ? other.value : t.scope.k === s.k && !other.value} class={(s.k === 'other' ? other.value : t.scope.k === s.k && !other.value) ? 'on' : ''} onClick={() => (s.k === 'other' ? (other.value = !other.value) : go(s.k as SightScope['k']))}><Icon n={s.n} s={17} />{s.label}</button>)}
+        {scopes.map((s) => <button type="button" key={s.k} role="radio" aria-checked={s.k === 'other' ? other.value : t.scope.k === s.k && !other.value} class={(s.k === 'other' ? other.value : t.scope.k === s.k && !other.value) ? 'on' : ''} onClick={() => (s.k === 'other' ? (other.value = !other.value) : go(s.k as SightScope['k']))}><Icon n={s.n} s={17} />{s.k === 'region' && regionWord(whereOf(at).cc) === 'región' ? 'Región' : s.label}</button>)}
       </div>
       {other.value && (
         <div class="other">
@@ -128,7 +129,7 @@ export function SightsPage({ scope }: { scope?: SightScope }) {
       {t.saved && <p class="note">Sin conexión: guía guardada el {new Date(t.saved).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}. Comprueba los horarios cuando puedas.</p>}
       {t.error && <div class="fail"><p>{t.error}</p><Btn n="arrows-clockwise" label="Volver a intentarlo" onClick={() => void loadTour(t.scope, true)} /></div>}
       {t.loading && !all.length && <Spinner label="Buscando qué ver" />}
-      {!t.loading && !t.error && !all.length && <p class="empty">No hay sitios destacados aquí. Prueba con la provincia o con otro lugar.</p>}
+      {!t.loading && !t.error && !all.length && <p class="empty">No hay sitios destacados aquí. {`Prueba con la ${regionWord(whereOf(at).cc)} o con otro lugar.`}</p>}
       {all.length > 0 && (
         <>
           <div class="xtools">

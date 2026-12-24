@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { assigner, cityOfFamous, core, readMunis, townNear, townsOf, type Town } from '../../../tools/atlas/municipios.ts';
+import { assigner, cityOfFamous, core, joinTwins, nameByTown, plainName, readMunis, townNear, townsOf, type Town } from '../../../tools/atlas/municipios.ts';
 import type { LngLat } from '../../src/util/geo.ts';
 
 /** Cuadrado de `km` de lado alrededor de un punto. */
@@ -60,3 +60,34 @@ test('nomenclátor: los municipios de España están, y lo conocido del mundo sa
   const near = townNear();
   assert.deepEqual([near([2.2945, 48.8584]), near([-0.1269, 51.5194]), near([-74.0445, 40.6892]), near([-72.545, -13.1631])], ['París', 'Londres', 'Nueva York', undefined]);
 });
+
+test('municipio: se llama como lo llama la gente, no como lo registra el ayuntamiento', () => {
+  assert.deepEqual(['Municipio de Sintra', 'Municipio del Funchal', 'Municipio de La Unión', 'Municipio de los Remedios', 'Municipio Kalampaka', 'Communauté rurale de Fimela', 'Municipio Metropolitano de la Ciudad de Johannesburgo'].map((x) => plainName(x)), ['Sintra', 'Funchal', 'La Unión', 'Los Remedios', 'Kalampaka', 'Fimela', 'Johannesburgo']);
+  // En Venezuela se dice «el municipio Libertador»; «Town of Islip» y el pueblo de Islip son dos; «City of London» es un barrio de Londres
+  assert.deepEqual([plainName('Municipio Libertador', 'VE'), plainName('Town of Islip', 'US'), plainName('City of London', 'GB'), plainName('City of Fremantle', 'AU'), plainName('Ville de Dieppe', 'CA'), plainName("Ville d'Anaunia", 'IT')], ['Municipio Libertador', 'Town of Islip', 'City of London', 'Fremantle', 'Dieppe', "Ville d'Anaunia"]);
+});
+
+test('municipio: con el nombre en otro alfabeto, se llama como su población principal; un número no es un nombre', async () => {
+  const R: LngLat = [28.1, 36.2], far = (i: number): LngLat => [22 + (i % 6) * 0.3, 39 + Math.floor(i / 6) * 0.3];
+  const rows = [row('region', 'Νότιο Αιγαίο', R, 300), row('county', 'Δήμος Ρόδου', R, 36), row('county', '55', [28.6, 36.2], 6), ...Array.from({ length: 30 }, (_, i) => row('county', `Dimos ${i}`, far(i), 12))];
+  const { munis, find } = await prepare(rows, [], 'GR'), places = [
+    { at: R, name: 'Rodas', cat: 'place:city', alt: 'Ρόδος', tags: { population: '49541' } }, { at: [28.12, 36.25] as LngLat, name: 'Lindos', cat: 'place:village' }, { at: [28.09, 36.19] as LngLat, name: 'Hotel Atlantis', cat: 'tourism:hotel' }];
+  assert.equal(nameByTown(munis, places), 1); assert.deepEqual([find(R)!.name, find(R)!.alt, find([28.6, 36.2])?.name], ['Rodas', 'Δήμος Ρόδου', undefined]);
+  // El que lleva su nombre antes que el más grande, y los sectores de una ciudad cuentan con ella
+  const H: LngLat = [25.4, 35.3], h = await prepare([row('county', 'Δήμος Χερσονήσου', H, 20), ...Array.from({ length: 30 }, (_, i) => row('county', `Dimos ${i}`, far(i), 12))], [], 'GR');
+  nameByTown(h.munis, [{ at: H, name: 'Malia', cat: 'place:town', alt: 'Μάλια' }, { at: [25.38, 35.31], name: 'Hersonissos', cat: 'place:village', alt: 'Χερσόνησος' }]);
+  assert.equal(h.find(H)!.name, 'Hersonissos');
+  const N: LngLat = [10.73, 36.45], n = await prepare([row('county', 'المدينة', N, 3), row('county', 'نيابوليس', [10.77, 36.45], 3), ...Array.from({ length: 30 }, (_, i) => row('county', `Dimos ${i}`, far(i), 12))], [], 'TH'), l = [{ at: N }, { at: [10.77, 36.45] as LngLat }] as { at: LngLat; muni?: number; town?: string }[];
+  nameByTown(n.munis, [{ at: N, name: 'Nabeul', cat: 'place:city' }, { at: [10.771, 36.451], name: 'Nabeul', cat: 'place:village' }]);
+  const m = assigner(n.find, n.counties, () => false); m.put(l);
+  assert.deepEqual([l[0].town, l[1].town, l[0].muni === l[1].muni, m.rows().length], ['Nabeul', 'Nabeul', true, 1]);
+});
+
+test('municipio: la ciudad y el concejo que se llaman igual son uno; dos pueblos tocayos y lejanos, dos', async () => {
+  const G: LngLat = [-7.27, 40.54], rows = [row('region', 'Distrito', G, 300), row('county', 'Municipio de Guarda', G, 30, 'Guarda'), row('locality', 'Guarda', G, 6), row('county', 'Lagoa', [-8.45, 37.13], 10), row('county', 'Lagoa', [-25.57, 37.75], 10), ...Array.from({ length: 30 }, (_, i) => row('county', `Concelho ${i}`, [-8 + (i % 6) * 0.3, 41 + Math.floor(i / 6) * 0.3], 12))];
+  const { munis, find, counties } = await prepare(rows, [town('Guarda', G, 26000)], 'PT'), l = [{ at: G }, { at: [-7.15, 40.6] as LngLat }, { at: [-8.45, 37.13] as LngLat }, { at: [-25.57, 37.75] as LngLat }] as { at: LngLat; muni?: number; town?: string }[];
+  assert.equal(joinTwins(munis), 1);
+  const m = assigner(find, counties, () => false); m.put(l);
+  assert.deepEqual([l.map((p) => p.town), l[0].muni === l[1].muni, l[2].muni === l[3].muni, m.rows().find((r) => r.name === 'Guarda')!.n], [['Guarda', 'Guarda', 'Lagoa', 'Lagoa'], true, false, 2]);
+});
+

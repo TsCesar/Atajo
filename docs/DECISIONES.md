@@ -358,10 +358,28 @@ perdía una de cada cuatro. Esas palabras de un solo país se resuelven al prepa
 
 La lista de poblaciones que la app reconoce sin red salía solo de Wikidata, pidiendo «asentamientos humanos». Los municipios de
 Francia, Italia, Portugal, Brasil o Colombia no están en esa clase, y los de los Países Bajos no tienen código de país: faltaban
-7.786 poblaciones de más de 15.000 habitantes, entre ellas Bolonia, Nantes, Coímbra, Managua y Ámsterdam. «Farmacias en Ámsterdam»
+7.799 poblaciones de más de 15.000 habitantes, entre ellas Bolonia, Nantes, Coímbra, Managua y Ámsterdam. «Farmacias en Ámsterdam»
 buscaba en el estado de Nueva York. Se añaden desde los paquetes de lugares (`tools/mundo/ciudades_osm.ts`), y en cuántas Wikipedias
-está cada una, de Wikidata. Salen las 1.628 «áreas metropolitanas» y se corrige el país de 78 (Leópolis constaba en la Unión
+está cada una, de Wikidata. Salen 2.345 que no son poblaciones (áreas metropolitanas, distritos de Roma o Milán, cuadrículas del
+catastro de Illinois) y 130 repetidas («Ciudad de Cádiz», «Gran Londres»), y se corrige el país de 78 (Leópolis constaba en la Unión
 Soviética; San Juan de Puerto Rico, en Estados Unidos).
 
 Con más ciudades hay más nombres repetidos. Dos reglas lo ordenan: «Calle Toledo» es una calle, porque delante de la ciudad no hay
 más que «calle», y «Playa de Bolonia», desde España, es la de Tarifa, porque en la Bolonia italiana no hay ninguna playa.
+
+## D63 · Un municipio se llama como lo llama la gente
+
+Los contornos oficiales traen nombres de registro: «Municipio de Sintra», «Communauté rurale de Fimela», «Majlis Bandaraya Subang
+Jaya». Y donde nadie los ha traducido, el del cartel: «Δήμος Ρόδου», «الخليج التجاري». Un millón de sitios de diecisiete países (tres de
+cada cuatro de Grecia y de Túnez) tenían una dirección que quien viaja desde España no puede leer; en Catar, un número.
+
+- Fuera lo que el traductor puso delante. En Venezuela se deja, porque allí se dice «el municipio Libertador», y en Estados Unidos
+  también: «Town of Islip» y el pueblo de Islip son dos.
+- Un nombre en otro alfabeto se cambia por el de la población que se llama igual dentro del municipio o, si no hay, por la más
+  importante; un barrio sin población propia toma el de su ciudad (Business Bay es Dubái) y cuenta con ella. El nombre del cartel queda
+  como otro nombre, para buscarlo.
+- La ciudad y el concejo que se llaman igual son un solo municipio. Guarda, Coímbra o Setúbal eran dos, y «farmacias en Guarda» daba
+  las de uno.
+- La división mayor se llama «provincia» donde se llama así y «región» en los demás países; si no se puede leer, no se enseña.
+
+No se traduce ni se translitera nada: todos los nombres salen de los datos.

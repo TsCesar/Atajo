@@ -1,5 +1,5 @@
 /**
- * Nomenclátor de la app: 47.800 poblaciones (las de 15.000 habitantes o más de todo el mundo y todos los
+ * Nomenclátor de la app: 47.000 poblaciones (las de 15.000 habitantes o más de todo el mundo y todos los
  * municipios de España; Wikidata, CC0, y las que allí faltaban, de los paquetes de lugares, ODbL). Reconoce sin red «… de Córdoba», «Burger King Astorga» u «hoteles en
  * Lisboa», y sirve para proponer otro municipio u otro país al escribir.
  */

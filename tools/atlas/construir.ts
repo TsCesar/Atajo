@@ -20,7 +20,7 @@ import { clean, diff, readState, writeState, type Change, type Row } from './est
 import { fromOsmFeature, fromOverture, lines, type Ghost } from './leer.ts';
 import { counts } from './informe.ts';
 import { address, quiet, tidy, type CleanStats } from './limpieza.ts';
-import { assigner, locator, cityOfFamous, readMunis, type Muni } from './municipios.ts';
+import { assigner, cityOfFamous, joinTwins, locator, type Muni, nameByTown, readMunis } from './municipios.ts';
 import { writePack } from './paquete.ts';
 
 const arg = (k: string, d = '') => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
@@ -93,6 +93,7 @@ log(`Wikidata: ${JSON.stringify(wdStats)}`);
 // 5. Municipio de cada lugar
 // Un extracto con varios países (Senegal y Gambia, los Estados del Golfo…): solo lo que cae en este
 if (arg('recortar') && munis.length > 3) { const n = places.length, l = places.filter((p) => (p.groups?.has('overture') ?? false) || findMuni(p.at)); places.length = 0; for (const p of l) places.push(p); log(`Fuera del país: ${n - places.length}`); }
+if (cc !== 'ZZ') log(`${nameByTown(munis, places)} municipios con el nombre en otro alfabeto se llaman como su población principal`);
 // Donde los contornos finos son solo ciudades (Irlanda, Eslovenia, Estados Unidos), el resto cae en su condado o concejo
 {
   let miss = 0, seen = 0;
@@ -100,7 +101,8 @@ if (arg('recortar') && munis.length > 3) { const n = places.length, l = places.f
   if (counties.length && miss / Math.max(1, seen) > 0.08) {
     const up = locator(counties); findMuni = (p) => find(p) ?? up(p);
     log(`Fuera de un municipio con contorno: ${((miss / seen) * 100).toFixed(0)} %; ahí se usan las ${counties.length} divisiones mayores`);
-  }
+    log(`${joinTwins(munis, counties)} contornos eran el mismo municipio que otro`);
+  } else log(`${joinTwins(munis)} contornos eran el mismo municipio que otro`);
 }
 const muni = assigner(findMuni, counties, (p: AtlasPlace) => p.src === SRC.osm, regions);
 muni.put(places);

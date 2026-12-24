@@ -12,6 +12,7 @@ import { AtlasFile, fromBuffer, merge } from '../../src/atlas/reader.ts';
 import { AtlasSet, toPlace } from '../../src/atlas/set.ts';
 import { CATEGORIES } from '../../src/api/overpass.ts';
 import { countriesAround, countriesNear, countryAt, countryNamed, whereOf } from '../../src/api/world.ts';
+import { regionName, regionWord } from '../../src/atlas/names.ts';
 import { readSchema, schemaHours, compare } from '../../src/atlas/verify.ts';
 import { appCategoryOfPlace, kindForPlace } from '../../src/search/categories.ts';
 import { Gazetteer } from '../../src/search/gazetteer.ts';
@@ -420,3 +421,9 @@ test('hospitales, policía, bomberos y estaciones se reconocen por su nombre en 
   // Y lo que no lo es sigue sin serlo
   for (const [c, n] of [['police_station', 'Comunidad Ganadera'], ['train_station', 'Gasolinera Repsol'], ['bus_station', 'Autocares Torres'], ['post_office', 'Regalos Marta'], ['fire_station', 'Extintores Castilla'], ['train_station', 'Agencia Viajes Gala']]) assert.ok(!['police', 'train', 'bus', 'post', 'fire'].includes(app(c, n) ?? ''), n);
 });
+
+test('región: cada país la llama a su manera, y un nombre que no se puede leer se calla', () => {
+  assert.deepEqual([regionName('León', 'ES'), regionName(undefined, 'ES'), regionName('Toscana', 'IT'), regionName('Provincia de Cuneo', 'IT'), regionName('Distrito de Braga', 'PT'), regionName('Baviera', 'DE'), regionName('Κρήτης', 'GR'), regionWord('GR'), regionWord()],
+    ['la provincia de León', 'la provincia', 'la provincia de Toscana', 'la provincia de Cuneo', 'el distrito de Braga', 'la región de Baviera', 'la región', 'región', 'provincia']);
+});
+

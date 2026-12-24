@@ -6,4 +6,6 @@
 #            va primero su nombre en español. Y el país de lo más conocido, también al norte del círculo polar y en las islas (TODOS).
 # 24/12 (8): policía, bomberos, hospitales, estaciones y correos por su nombre en cuarenta lenguas (critical.ts, reglas 3), y la
 #            «droguería» de Colombia, que es la farmacia. Colombia y Japón no habían pasado la comprobación en la (7) (TODOS).
+# 24/12 (9): los municipios se llaman como los llama la gente (Rodas, Sintra) y la ciudad y su concejo son uno; el índice de nombres
+#            junta las letras poco usadas (Japón no cabía); un pueblo no lleva el nombre de un negocio del centro (TODOS).
 TODOS
