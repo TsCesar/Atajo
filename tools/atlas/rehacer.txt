@@ -4,4 +4,6 @@
 #            se completan con la consulta mundial ya guardada. Y nombres con barras bajas («Galería_Nacional_de_Escocia»).
 # 24/12 (7): el índice de nombres entiende cualquier alfabeto («Μυκήνες», «東大寺») y letras como ø, ł, đ, ı o œ; de lo que no se puede leer
 #            va primero su nombre en español. Y el país de lo más conocido, también al norte del círculo polar y en las islas (TODOS).
+# 24/12 (8): policía, bomberos, hospitales, estaciones y correos por su nombre en cuarenta lenguas (critical.ts, reglas 3), y la
+#            «droguería» de Colombia, que es la farmacia. Colombia y Japón no habían pasado la comprobación en la (7) (TODOS).
 TODOS
