@@ -12,8 +12,8 @@ teléfono**: eso se mide con el [protocolo físico](protocolo-dispositivos.md).
 
 - **La interfaz aparece antes**: en el móvil modesto, 0,48 segundos frente a 0,85 de la RC2; en el normal, 0,36 frente a 0,50; en
   la tablet de 10", 0,35 frente a 0,59. El mapa termina de asentarse en un tiempo parecido.
-- **Mover el mapa va igual que en la RC2.** En la tablet de 12" se mantiene lo ganado en
-  la RC2: el doble de imágenes por segundo que la RC1 (7,9 frente a 3,7).
+- **Mover el mapa va parecido a la RC2**: las diferencias caben en lo que varía cada medida. En la tablet de 12" se mantiene lo
+  ganado en la RC2: el doble de imágenes por segundo que la RC1 (7,9 frente a 3,7).
 - **La memoria casi no crece**: medio megabyte más que la RC2, con todo lo que se ha añadido.
 - **Con el mapa quieto no gasta**: un 0,2 % de un núcleo.
 - **GPS**: tras perder la señal, ningún recálculo equivocado (la RC2, en 6 de 20 viajes simulados).

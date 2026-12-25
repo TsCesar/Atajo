@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="104" height="104" alt="Atajo" />
+  <img src="../../android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="104" height="104" alt="Atajo" />
   <h1>Atajo</h1>
   <p><strong>Navegación GPS para Android diseñada para España</strong><br />
   GPS navigation for Android, built for Spain</p>

@@ -94,7 +94,9 @@ p {{ margin: 0 0 2.6mm; }}
 .phone {{ width: 58mm; border-radius: 6mm; border: 1.4mm solid {INK}; display: block; }}
 .phones {{ display: flex; gap: 6mm; justify-content: center; margin: 3mm 0; }}
 .phones figure {{ margin: 0; flex: 1; }} .phones img {{ width: 100%; border-radius: 5mm; border: 1.2mm solid {INK}; display: block; }}
-.phones figcaption, .shot figcaption {{ font-size: 8.5pt; color: {INK2}; margin-top: 1.6mm; line-height: 1.35; }}
+.phones.grandes {{ gap: 14mm; }} .phones.grandes figure {{ flex: 0 0 60mm; }}
+.trio {{ display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6mm; align-items: start; }} .trio figure {{ margin: 0; }} .trio img {{ width: 100%; border-radius: 5mm; border: 1.2mm solid {INK}; display: block; }} .trio > div > :first-child {{ margin-top: 0; }} .trio ul, .trio ol {{ padding-left: 4.5mm; }}
+.phones figcaption, .trio figcaption, .shot figcaption {{ font-size: 8.5pt; color: {INK2}; margin-top: 1.6mm; line-height: 1.35; }}
 .shot {{ margin: 2mm 0 4mm; }} .shot img {{ width: 100%; border-radius: 3mm; border: 1mm solid {INK}; display: block; }}
 ul, ol {{ margin: 0 0 3mm; padding-left: 5mm; }} li {{ margin: 0 0 1.2mm; }}
 table {{ border-collapse: collapse; width: 100%; font-size: 9pt; margin: 1mm 0 4mm; }}
