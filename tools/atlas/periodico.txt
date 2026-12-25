@@ -1,0 +1,5 @@
+# Países que la tarea programada rehace cada lunes. Los demás, una vez al mes (tools/programadas/datos-al-dia.yml).
+# Pocos a propósito: cada país son una descarga de Geofabrik y varias consultas a servicios gratuitos.
+ES
+PT
+AD

@@ -1,0 +1,30 @@
+# Mantiene al día los sitios de Atajo (Live Places). NO ESTÁ ACTIVO: para activarlo hay que copiarlo, tal cual, en
+# .github/workflows/datos-al-dia.yml de la rama principal, porque GitHub solo ejecuta tareas programadas desde ella.
+#
+# Es lo único que hace falta añadir. No cambia la aplicación ni publica versiones: usa las herramientas de la rama de
+# desarrollo y publica en la Release de datos «lugares», que es donde la app mira cada seis horas. Para pararlo, se
+# borra este fichero o se desactiva en la pestaña Actions.
+name: Datos al día
+on:
+  schedule:
+    - cron: '17 3 * * 1'     # lunes: los países de tools/atlas/periodico.txt
+    - cron: '7 2 2 * *'      # día 2: Wikidata, todos los países en unas pocas consultas, de una en una
+    - cron: '17 3 3 * *'     # día 3: los demás países publicados
+  workflow_dispatch:
+    inputs:
+      tanda: { description: 'SEMANA, RESTO o códigos de país (ES,PT)', default: 'SEMANA' }
+permissions:
+  contents: write
+concurrency: datos-al-dia
+jobs:
+  lugares:
+    if: github.event.schedule != '7 2 2 * *'
+    uses: TsCesar/Atajo/.github/workflows/atlas.yml@develop/v2.0-rc3
+    with:
+      rama: develop/v2.0-rc3
+      paises: ${{ github.event.schedule == '17 3 3 * *' && 'RESTO' || inputs.tanda || 'SEMANA' }}
+  wikidata:
+    if: github.event.schedule == '7 2 2 * *'
+    uses: TsCesar/Atajo/.github/workflows/wikidata.yml@develop/v2.0-rc3
+    with:
+      rama: develop/v2.0-rc3

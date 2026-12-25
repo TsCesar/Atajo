@@ -1,15 +1,16 @@
 # Wikidata para los paquetes de lugares: todos los países en unas pocas consultas, de una en una y con pausa, a la Release
 # de datos intermedios «fuentes». Así los trabajos de cada país no preguntan todos a la vez a un servicio público.
-# Se ejecuta al cambiar tools/atlas/wikidata.txt en la rama de la RC3 o a mano. Periódico: solo desde la rama principal,
-# a la espera de autorización.
+# Se ejecuta al cambiar tools/atlas/wikidata.txt en la rama de la RC3, a mano, o llamado por la tarea programada
+# (tools/programadas/datos-al-dia.yml), que espera autorización.
 name: Wikidata
 on:
   push:
     branches: [develop/v2.0-rc3]
     paths: ['tools/atlas/wikidata.txt']
   workflow_dispatch:
-  # schedule:
-  #   - cron: '7 2 2 * *'
+  workflow_call:
+    inputs:
+      rama: { description: 'Rama con las herramientas', type: string, required: true }
 permissions:
   contents: write
 concurrency: wikidata
@@ -19,6 +20,7 @@ jobs:
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.rama }}' }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - name: Consultar y guardar

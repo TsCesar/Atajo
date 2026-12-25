@@ -1,7 +1,7 @@
 # Live Places: genera, comprueba y publica los paquetes de lugares por país (Release «lugares»).
-# Se ejecuta al cambiar tools/atlas/lote.txt en la rama de la RC3 o a mano. La ejecución periódica
-# (schedule) solo funciona en la rama principal: el bloque está preparado y comentado, a la espera de la
-# autorización del propietario. No publica versiones de la app ni toca main.
+# Se ejecuta al cambiar tools/atlas/lote.txt en la rama de la RC3, a mano, o llamado por la tarea programada
+# (tools/programadas/datos-al-dia.yml). Esa solo funciona desde la rama principal y espera la autorización del
+# propietario. No publica versiones de la app ni toca main.
 name: Live Places
 on:
   push:
@@ -9,10 +9,11 @@ on:
     paths: ['tools/atlas/lote.txt']
   workflow_dispatch:
     inputs:
-      paises: { description: 'Códigos separados por comas (ES,PT,FR)', required: true, default: 'ES' }
-  # schedule:
-  #   - cron: '17 3 * * 1'     # lunes: España y los países de más uso
-  #   - cron: '17 3 1 * *'     # cada mes, después de la versión nueva de Overture: el resto
+      paises: { description: 'Códigos separados por comas (ES,PT,FR), SEMANA o RESTO', required: true, default: 'ES' }
+  workflow_call:
+    inputs:
+      paises: { description: 'Códigos separados por comas, SEMANA (tools/atlas/periodico.txt) o RESTO', type: string, required: true }
+      rama: { description: 'Rama con las herramientas', type: string, required: true }
 permissions:
   contents: write
 jobs:
@@ -22,14 +23,20 @@ jobs:
       lote: ${{ steps.p.outputs.lote }}
     steps:
       - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.rama }}' }
       - id: p
         env:
           PAISES: ${{ inputs.paises }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json, os, re
+          import json, os, re, urllib.request
           ok = {p['cc'] for p in json.load(open('tools/mundo/paises.json'))} | {'ZZ'}
-          src = os.environ['PAISES'].replace(',', '\n') if os.environ.get('PAISES') else open('tools/atlas/lote.txt').read()
+          que = os.environ.get('PAISES', '')
+          semana = [x.strip() for x in open('tools/atlas/periodico.txt') if re.fullmatch(r'[A-Z]{2}', x.strip())]
+          if que == 'RESTO':
+              with urllib.request.urlopen('https://github.com/TsCesar/Atajo/releases/download/lugares/lugares.json', timeout=60) as r:
+                  que = ','.join(c for c in json.load(r)['paises'] if c not in semana)
+          src = '\n'.join(semana) if que == 'SEMANA' else que.replace(',', '\n') if que else open('tools/atlas/lote.txt').read()
           l = [re.split(r'\s+', x.strip()) for x in src.splitlines() if x.strip() and not x.startswith('#')]
           l = [{'cc': x[0].upper(), 'base': x[1] if len(x) > 1 and re.fullmatch(r'\d{6}', x[1]) else ''} for x in l if x[0].upper() in ok]
           print('lote=' + json.dumps(l))
@@ -51,6 +58,7 @@ jobs:
     name: ${{ matrix.p.cc }}
     steps:
       - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.rama }}' }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - uses: actions/setup-python@v5
@@ -85,6 +93,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.rama }}' }
       - uses: actions/download-artifact@v4
         with: { path: fichas, pattern: 'ficha-*' }
       - name: Actualizar el puntero que lee la app

@@ -1,6 +1,6 @@
 # Mapas sin conexión de todo el mundo, país a país: mapa, rutas y búsqueda por zonas, y los lugares (Live
-# Places) con la misma descarga. Se ejecuta al cambiar tools/mundo/lote.txt en la rama de la RC3 o a mano; la
-# ejecución periódica necesita estar en la rama principal y queda a la espera de autorización.
+# Places) con la misma descarga. Se ejecuta al cambiar tools/mundo/lote.txt en la rama de la RC3 o a mano. No hay
+# ejecución periódica: rehacer 87 países son muchas horas y muchas descargas a servidores gratuitos.
 # Publica en Releases de datos (preliminares). No toca main ni publica versiones de la app.
 name: Mapas del mundo
 on:
