@@ -23,7 +23,7 @@
 | | |
 | --- | --- |
 | **Navigation** | Coche, moto, bici, a pie y vehículos grandes. Voz, carriles, límites, radares e incidencias. Estima la posición en túneles y sigue sin internet |
-| **Universal Search** | Negocios, direcciones y monumentos de cualquier país, con erratas, abreviaturas o por voz. Lo que está en otra ciudad nunca se presenta como exacto |
+| **Universal Search** | Negocios, direcciones y monumentos de cualquier país, con erratas, abreviaturas o por voz. Si escribes la población, lo de fuera sale aparte y con su distancia. Acierta a la primera [8 de cada 10](docs/busqueda.md) |
 | **Live Places** | 102 millones de sitios de 87 países que se actualizan sin cambiar de versión. Cada ficha dice si la información está contrastada, es antigua o puede haber cerrado |
 | **Explore** | Guía turística con fotos, historia, horarios y colecciones, de tu ciudad o de otro país, también para llevar sin conexión |
 | **Trip Planner** | Viajes de varios días y ciudades con tiempos reales, horarios, comidas y un presupuesto que se va gastando |
@@ -117,7 +117,8 @@ navegadores comerciales.
 candidate on [`develop/v2.0-rc3`](https://github.com/TsCesar/Atajo/tree/develop/v2.0-rc3). Its automated tests pass and it has been
 checked against real data, but **it has not been tested on a phone, in a car or in a truck**.
 
-- **Search** businesses, addresses and landmarks in any country. A result in another city is never shown as an exact match.
+- **Search** businesses, addresses and landmarks in any country. The first result is right in 8 out of 10 of our
+  [validation searches](docs/busqueda.md); matches outside the town you typed are listed apart, with their distance.
 - **Live Places**: 102 million places in 87 countries, updated without a new APK, each with how reliable it is.
 - **Explore and Trip Planner**: a travel guide with photos, opening hours and multi-day plans with a running budget.
 - **Offline** maps, routing and search for 87 countries, including cross-border routes.

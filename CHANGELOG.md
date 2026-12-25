@@ -62,7 +62,7 @@ teléfonos, coches y camiones** ([protocolo](docs/protocolo-dispositivos.md)). `
 ### Corregido
 
 - **«El buscador de sitios no responde»**: dependía de un servidor público saturado.
-- **«Mezquita de Córdoba»** y otros nombres con población: lo que está fuera de ella nunca se presenta como exacto.
+- **«Mezquita de Córdoba»** y otros nombres con población: lo que está fuera de ella sale aparte y con su distancia.
 - **Clases equivocadas en los datos abiertos**: 3.300 residencias de mayores salían entre los talleres; consultas de
   fisioterapia, entre los hospitales; tiendas de extintores, entre los bomberos; empresas de autocares, entre las estaciones.
 - **«Todo el municipio»** en el sitio que toca: Alicante, Murcia, Málaga o Vigo salían en su comarca, y Berlín, Viena o Londres

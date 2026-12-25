@@ -41,7 +41,7 @@ const OFICIAL: [string, string][] = [
   ['Palacio de los Guzmanes', 'guzmanes'], ['Palacio del Conde Luna', 'conde luna|condes de luna'], ['Murallas', 'muralla'], ['Cripta de Puerta Obispo', 'puerta obispo'], ['Iglesia de San Marcelo', 'san marcelo'], ['Iglesia de Santa Ana', 'santa ana'],
   ['Casa Museo Sierra-Pambley', 'sierra.?pambley'], ['Centro del León Romano', 'romano'], ['Centro del Reino de León', 'reino de leon'], ['Fundación Vela Zanetti', 'vela zanetti'], ['Museo Diocesano y de Semana Santa', 'diocesano|semana santa'],
   ['MUSAC', 'musac|arte contemporaneo'], ['Museo de la Emigración Leonesa', 'emigracion'], ['Museo de León', 'museo de leon'], ['Museo Liceo Egipcio', 'egipcio'],
-  ['Plaza del Grano', 'grano'], ['Seminario Mayor', 'seminario'], ['Palacio de Gaviria', 'gaviria'], ['Paseo de Papalaginda', 'papalaginda'], ['Farmacia Merino', 'merino'],
+  ['Plaza del Grano', 'grano'], ['Seminario Mayor', 'seminario'], ['Palacio de Gaviria', 'gaviria'], ['Paseo de Papalaguinda', 'papalagu?inda'], ['Farmacia Merino', 'merino'],
 ];
 const DEST: [string, string, LngLat, number][] = [
   ['León', 'ES', [-5.5667, 42.5994], 0], ['Astorga', 'ES', [-6.0564, 42.4579], 0], ['Ponferrada', 'ES', [-6.5906, 42.5466], 0], ['Madrid', 'ES', [-3.7038, 40.4168], 0], ['Granada', 'ES', [-3.5986, 37.1773], 0], ['Santiago de Compostela', 'ES', [-8.5449, 42.8805], 0],
@@ -64,6 +64,9 @@ P('### Contraste con la lista oficial\n');
 P(`La [página oficial de turismo de León](https://leon.es/en/what-to-see/monuments/) y sus [museos](https://leon.es/en/museums/), más la\nguía de la [Junta](https://www.turismocastillayleon.com), nombran estos ${OFICIAL.length} sitios. Están **${found.filter((x) => x.s).length}**.\n`);
 P('| Lista oficial | En Atajo | Puesto |\n| --- | --- | ---: |');
 for (const x of found) P(`| ${x.n} | ${x.s ? x.s.name : '**No sale**'} | ${x.s ? x.i + 1 : '—'} |`);
+// Por qué faltan, mirado a mano el 25/12/2026. Si algún día faltan otros, no se dice nada
+if (found.filter((x) => !x.s).map((x) => x.n).join() === 'Casa de la Poridad,Paseo de Papalaguinda,Farmacia Merino')
+  P('\nLa Casa de la Poridad y la Farmacia Merino no están en ninguna fuente abierta. El paseo de Papalaguinda está como un parque más, sin nada\nque diga que merece la visita: sale al buscarlo, pero no en la guía.');
 P('\nPor secciones en la app:\n');
 P('| Sección | León | Qué recoge |\n| --- | ---: | --- |');
 for (const s of SECTIONS) { const n = s.pick(leon.l).length; if (n) P(`| ${s.label} | ${n} | ${s.about} |`); }

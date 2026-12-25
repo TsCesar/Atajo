@@ -14,7 +14,8 @@ TIPOS = {'pharmacy': 'farmacia', 'fuel': 'gasolinera', 'food': 'restaurante', 'h
 paises = sorted({f['cc'] for f in ciudades}, key=lambda c: nombres.get(c, c))
 primera = sum(f['busca'] == 'primero' for f in ciudades if f['sitios']); con = sum(f['sitios'] > 0 for f in ciudades); completas = sum(not f['faltan'] for f in ciudades); bien = sum(bool(f['paises']) for f in filas)
 if len(sys.argv) > 2:
-    print(f'{len(paises)} países, {len(ciudades)} ciudades y {len(islas)} islas. En todas las ciudades hay guía y en {completas}, los siete tipos de sitio probados; el primer sitio de la guía sale el primero al buscarlo en {primera} de {con}')
+    tipos = 'los siete tipos de sitio probados' if completas == len(ciudades) else f'en {completas}, los siete tipos de sitio probados'
+    print(f'{len(paises)} países, {len(ciudades)} ciudades y {len(islas)} islas. En todas las ciudades hay guía y {tipos}; el primer sitio de la guía sale el primero al buscarlo en {primera} de {con}')
     raise SystemExit
 print(f'''Las dos ciudades más conocidas de cada país, según el nomenclátor de la app: no se han elegido a mano. Son los sitios a menos de 8 km del
 centro, leídos de lo publicado con el código de la app el {d['fecha'][8:10]}/{d['fecha'][5:7]}/{d['fecha'][:4]}.

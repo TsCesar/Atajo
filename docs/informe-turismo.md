@@ -50,8 +50,11 @@ guía de la [Junta](https://www.turismocastillayleon.com), nombran estos 26 siti
 | Plaza del Grano | Fuente de la Plaza del Grano | 26 |
 | Seminario Mayor | Seminario Conciliar de León | 47 |
 | Palacio de Gaviria | Palacio de Gaviria | 93 |
-| Paseo de Papalaginda | **No sale** | — |
+| Paseo de Papalaguinda | **No sale** | — |
 | Farmacia Merino | **No sale** | — |
+
+La Casa de la Poridad y la Farmacia Merino no están en ninguna fuente abierta. El paseo de Papalaguinda está como un parque más, sin nada
+que diga que merece la visita: sale al buscarlo, pero no en la guía.
 
 Por secciones en la app:
 

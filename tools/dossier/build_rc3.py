@@ -27,7 +27,7 @@ G.page(f'''
   <p class="lead">La RC2 buscaba en España y dependía de servidores ajenos. La RC3 tiene sus propios datos de lugares, en {L['paises']} países, y los usa para todo: buscar, visitar, parar y conducir un camión.</p>
   <div class="big"><div><b>{mill(L['n'])} M</b>de sitios publicados, con su estado y su fecha</div><div><b>{M['paises']}</b>países con mapa y rutas sin conexión</div><div><b>{es(b3['top5'], 0)} %</b>de {B['n']} búsquedas reales, bien entre las cinco primeras</div><div><b>0 €</b>al mes y ningún servicio de pago</div></div>
   <div class="two">
-    <div><b>Universal Search</b>Busca en cualquier país. Si se escribe una población, lo de fuera nunca sale como exacto.</div>
+    <div><b>Universal Search</b>Busca en cualquier país. Si se escribe una población, lo de fuera sale aparte y con su distancia.</div>
     <div><b>Live Places</b>Junta fuentes abiertas y registros oficiales, detecta cierres y traslados y se actualiza sin publicar otro APK.</div>
     <div><b>Explore</b>Guía con fotos, historia y horarios en cualquier destino, no solo en España.</div>
     <div><b>Trip Planner</b>Itinerarios de varios días y países con tiempos por calles reales y el dinero que se va gastando.</div>
@@ -42,7 +42,7 @@ G.page(f'''
   <p class="lead">«Mezquita de Córdoba» llevaba a un bar de Madrid. Que un nombre coincida no quiere decir que el sitio coincida: ahora son dos preguntas distintas.</p>
   <div class="cols even"><div class="phones" style="margin:0">{shot('08-mezquita', 'Mezquita de Córdoba', 'Todo lo que sale está en Córdoba.')}{shot('07-karting', 'Karting GP de León', 'El karting del IGN, primero. Los demás, aparte y con su distancia.')}</div>
   <div>{table(['Validación', 'RC2', 'RC3'], [['El primero es el bueno', f"{es(b2['top1'])} %", f"{es(b3['top1'])} %"], ['Está entre los cinco primeros', f"{es(b2['top5'])} %", f"{es(b3['top5'])} %"], ['Falsos exactos', b2['falsos'], b3['falsos']], ['Mismo nombre, otro lugar, sin avisar', b2['lejos'], b3['lejos']], ['Sin ningún resultado', b2['nada'], b3['nada']], ['Primer resultado útil', f"{es(b2['util'], 2)} s", f"{es(b3['util'], 2)} s"], ['Búsquedas con error', b2['error'], b3['error']]], 'tight', (1, 2))}
-  <p class="fine">{B['n']} búsquedas que no se han mirado para ajustar, de un banco de {B['total']}. Las dos versiones, a la vez y contra los mismos servicios.</p>
+  <p class="fine">{B['n']} búsquedas que no se han mirado para ajustar, de un banco de {B['total']}. Las dos versiones, a la vez y contra los mismos servicios. {e(T.get('banco_final', ''))}</p>
   <h3>«El buscador no responde»</h3><p>Dependía de un servidor público saturado. Ahora los sitios se leen de paquetes propios y los demás servicios contestan sin hacer esperar.</p></div></div>
   {bars('Aciertos entre los cinco primeros, por tipo de sitio (casos)', B['tipos'], ('RC2', 'RC3'), ' %', 100, 175)}''')
 
