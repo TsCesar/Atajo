@@ -29,7 +29,8 @@ está en la [matriz](matriz.md).
   oficial lo corrige; en casi todo el resto no hay censo.
 - Los registros oficiales que se usan son de Castilla y León, Cataluña, Madrid, Barcelona, Euskadi y Andalucía.
 - La fiabilidad se ha calibrado con una sola ciudad.
-- **La actualización se lanza a mano** hasta que se autorice poner las tareas programadas en la rama principal.
+- **La actualización se lanza a mano** hasta que se autorice poner la tarea programada en la rama principal. Los mapas se rehacen
+  siempre a mano.
 - Los avisos de los usuarios se quedan en su teléfono: el servidor de moderación existe, pero no está desplegado.
 - No hay valoraciones de usuarios.
 

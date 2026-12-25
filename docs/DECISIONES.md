@@ -239,8 +239,9 @@ Pascua) en vez de depender de otro servicio. Los autonómicos y locales no se sa
 
 ## D45 · Sin tareas programadas hasta tener autorización
 
-La actualización periódica está escrita, pero GitHub solo la ejecuta desde la rama principal. Añadir esos ficheros a `main` es
-decisión del propietario, así que hoy se lanza a mano.
+GitHub solo ejecuta tareas periódicas desde la rama principal, y añadir algo a `main` es decisión del propietario, así que hoy la
+actualización se lanza a mano. En `main` está el código de la 1.0, sin las herramientas de datos: por eso la tarea es un único fichero
+que llama a los flujos de la rama de la RC3, y no una copia de ellos.
 
 ## D46 · Un segundo motor de mapa para los equipos sin WebGL 2
 

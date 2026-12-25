@@ -45,7 +45,7 @@ verdad, `banco` 500 búsquedas reales, `datos` ejecutado con los ficheros public
 | No borrar por desaparecer | Implementado | Se conserva dos generaciones, marcado | u | — |
 | Fiabilidad interna | Validado | Pesos medidos con el censo de Madrid | u, datos | Medida en una sola ciudad |
 | No dar por abierto lo que no se sabe | Implementado | «Horario sin confirmar» | u «lo que no se sabe…» | — |
-| Actualización automática | Parcial | Escrita y probada a mano: tandas, diferencias, validación, vuelta atrás | u, datos | **Falta autorizar las tareas programadas en `main`** |
+| Actualización automática | Parcial | Tandas, diferencias, validación y vuelta atrás; una tarea programada, ensayada desde una copia de `main` | u, datos | **Falta autorizar que ese fichero entre en `main`** |
 | Actualizar al buscar y al abrir la ficha | Implementado | Primero lo publicado; por detrás, la versión del momento | u | — |
 | Ocho tipos de aviso y moderación | Implementado | En el teléfono al momento; en el de los demás, tras revisión | u, e2e, servidor (11) | El servidor no está desplegado |
 | Propietarios que reclaman su negocio | Estudiado | [`live-places.md`](live-places.md) § 9 | — | Necesita cuentas y servidor |

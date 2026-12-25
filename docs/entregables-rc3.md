@@ -41,6 +41,7 @@ licencias](proveedores.md) y [dependencias](dependencias.md). Lo de versiones an
 
 ## Lo que necesita tu autorización
 
-1. Añadir a `main` los ficheros que actualizan los datos solos. GitHub no ejecuta tareas programadas desde otra rama.
+1. Añadir a `main` un solo fichero, [`datos-al-dia.yml`](../tools/programadas/datos-al-dia.yml), que pone los sitios al día cada
+   semana. GitHub no ejecuta tareas programadas desde otra rama. No cambia la app 1.0, y se puede quitar cuando se quiera.
 2. Fusionar la RC3 en `main` y publicarla como versión estable, después de las pruebas físicas.
 3. Cualquier servicio de pago, cuenta de tienda o cobro. Nada de eso está activado.

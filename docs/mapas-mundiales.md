@@ -73,7 +73,9 @@ Cada fichero lleva la fecha en el nombre y el anterior sigue disponible mientras
 con lo instalado y baja solo lo que ha cambiado: lugares, rutas y mapa por separado. Lo instalado funciona hasta que lo nuevo
 está entero y comprobado.
 
-La generación periódica está escrita, pero **no activada**: GitHub solo ejecuta tareas programadas desde la rama principal.
+Los mapas se rehacen a mano, país a país, cambiando `tools/mundo/lote.txt`: 87 países son muchas horas y muchas descargas de servidores
+gratuitos, y las carreteras cambian despacio. Los lugares, que cambian más, sí tienen su tarea programada
+([`live-places.md`](live-places.md)), a la espera de autorización.
 
 ## 6. Límites de lo que se usa y cómo ampliarlo
 

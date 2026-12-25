@@ -355,7 +355,8 @@ verdad se comparó España con datos de enero y de diciembre de 2026: 315.536 si
 | Monumentos, museos, naturaleza | OpenStreetMap y Wikidata | Cada mes o dos |
 | Poblaciones y municipios | Overture | Cada seis meses |
 
-**Hoy se lanza a mano.** Está todo programado, pero GitHub solo ejecuta tareas periódicas desde la rama principal, y añadirlas ahí
+**Hoy se lanza a mano.** La tarea programada es un solo fichero y está ensayada, pero GitHub solo ejecuta tareas periódicas desde la
+rama principal, y añadirla ahí
 necesita la autorización del propietario. La app mira si hay versión nueva cada seis horas; no hace falta otro APK.
 
 ## 8. Lo que falta y cómo crecer

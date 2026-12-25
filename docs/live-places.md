@@ -160,7 +160,7 @@ como antiguo. Solo después se retira, o antes si en el mismo punto hay otro neg
 
 | Requisito | Cómo |
 | --- | --- |
-| Periódica | `atlas.yml` por países. **Falta activarla**: GitHub solo ejecuta tareas programadas desde la rama principal y eso necesita autorización |
+| Periódica | Un solo fichero, [`datos-al-dia.yml`](../tools/programadas/datos-al-dia.yml): cada lunes, los países de [`periodico.txt`](../tools/atlas/periodico.txt); una vez al mes, Wikidata y los demás. Ensayado con Andorra desde una copia de `main`. **Falta activarlo**: GitHub solo ejecuta tareas programadas desde la rama principal, y añadirlo ahí necesita autorización |
 | Incremental | Solo los países de la tanda. El teléfono lee trozos, no el paquete entero |
 | Diferencias | `estado-xx.ndjson.gz` y `cambios-xx.ndjson` de cada generación |
 | Índices | Se rehacen con cada paquete: celdas por capa e índice de nombres por sonido. En escrituras con miles de letras, las poco usadas comparten trozo: Japón pasó de 125.000 a 26.000 |

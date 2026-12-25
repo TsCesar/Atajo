@@ -689,7 +689,7 @@
    "No hay Android Auto, iPhone ni CarPlay, ni plan de carga para eléctricos, ni valoraciones de sitios."
   ],
   "decisiones": [
-   "<b>Añadir a main las tareas que actualizan los datos solos.</b> GitHub no las ejecuta desde otra rama. Son ficheros de datos: la app publicada no cambia.",
+   "<b>Añadir a main el fichero que pone los sitios al día cada semana.</b> Es uno solo y está ensayado; GitHub no lo ejecuta desde otra rama. La app 1.0 no cambia.",
    "<b>Quién hace las pruebas físicas</b>, con qué teléfonos y con qué transportista. El protocolo está escrito.",
    "<b>Fusionar en main y publicar la 2.0.0</b>, después de esas pruebas.",
    "<b>Dónde vivirán los datos</b> cuando haya usuarios. Hoy están en GitHub, gratis y sin garantías."

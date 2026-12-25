@@ -8,7 +8,7 @@ Por orden. Cada punto dice qué hace falta para empezarlo.
 | --- | --- |
 | Pasar el [protocolo físico](protocolo-dispositivos.md): teléfonos de tres marcas, tablet horizontal, coche con túneles y viaje sin conexión | Una persona con los aparatos. Dos o tres jornadas |
 | Revisar con transportistas diez rutas que conozcan, con sus gálibos y sus prohibiciones | Uno o dos transportistas |
-| Activar las tareas programadas que actualizan los lugares y los mapas | **Autorización** para añadir esos ficheros a `main` |
+| Activar la tarea programada que actualiza los lugares | **Autorización** para añadir [un fichero](../tools/programadas/datos-al-dia.yml) a `main` |
 | Fusionar en `main` y publicar la Release 2.0.0 | **Autorización**, después de lo anterior |
 | Revisar los textos de privacidad y condiciones | Asesoría legal |
 
