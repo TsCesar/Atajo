@@ -15,7 +15,7 @@ import { dist, type LngLat } from '../util/geo.ts';
 const KEY = 'camiones';
 interface Store { list: Truck[]; active: string; driver: DriverState; work: number; hour: number; perKm: number; tolls: number }
 const DEF: Store = { list: [], active: '', driver: freshDriver(), work: 0, hour: 0, perKm: 0, tolls: 0 };
-const load = (): Store => { try { const o = JSON.parse(localStorage.getItem(KEY) ?? 'null'); return o ? { ...DEF, ...o, driver: { ...DEF.driver, ...o.driver }, list: (Array.isArray(o.list) ? o.list : []).filter((t: Truck) => t?.id && KINDS[t.kind]) } : DEF; } catch { return DEF; } };
+const load = (): Store => { try { const o = JSON.parse(localStorage.getItem(KEY) ?? 'null'); return o ? { ...DEF, ...o, driver: { ...DEF.driver, ...o.driver }, list: (Array.isArray(o.list) ? o.list : []).filter((t: Truck) => t?.id && KINDS[t.kind]).map((t: Truck) => ({ ...KINDS[t.kind].make, ...t })) } : DEF; } catch { return DEF; } };
 export const truckStore = signal<Store>(typeof localStorage === 'undefined' ? DEF : load());
 export const putTruck = (p: Partial<Store>) => { truckStore.value = { ...truckStore.value, ...p }; try { localStorage.setItem(KEY, JSON.stringify(truckStore.value)); } catch { /* sin espacio */ } };
 export const activeTruck = computed<Truck | null>(() => truckStore.value.list.find((t) => t.id === truckStore.value.active) ?? truckStore.value.list[0] ?? null);

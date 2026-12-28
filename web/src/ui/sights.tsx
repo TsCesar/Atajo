@@ -30,6 +30,7 @@ import { Btn, Icon, Modal, Row, Sheet, Spinner, type IconName } from './kit.tsx'
 import { Page } from './panels.tsx';
 import { openUrl } from './place.tsx';
 import { Scene } from './scene.tsx';
+import { KeptTrips } from './trip.tsx';
 
 export const KIND_ICON: Record<SightKind, IconName> = { historia: 'castle-turret', cultura: 'book-open', religioso: 'church', naturaleza: 'tree', mirador: 'binoculars', ocio: 'star', gastronomia: 'fork-knife', sendero: 'person-simple-walk', otro: 'map-pin' };
 const here = (): LngLat => me() ?? view.center;
@@ -136,6 +137,12 @@ export function SightsPage({ scope }: { scope?: SightScope }) {
       {t.error && <div class="fail"><p>{t.error}</p><Btn n="arrows-clockwise" label="Volver a intentarlo" onClick={() => void loadTour(t.scope, true)} /></div>}
       {t.loading && !all.length && <Spinner label="Buscando qué ver" />}
       {!t.loading && !t.error && !all.length && <p class="empty">No hay sitios destacados aquí. {`Prueba con la ${regionWord(whereOf(at).cc)} o con otro lugar.`}</p>}
+      {!t.loading && !all.length && (
+        <>
+          <KeptTrips />
+          {(guides.value.length > 0 || picks.value.length > 0 || marks.value.length > 0) && <Row lead={<i class="dot"><Icon n="bookmark-simple" s={18} /></i>} title="Mis sitios" sub="Pendientes, visitados, colecciones y guías guardadas" onClick={() => push({ id: 'mysights' })} />}
+        </>
+      )}
       {all.length > 0 && (
         <>
           <div class="xtools">

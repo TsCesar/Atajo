@@ -34,6 +34,11 @@ const Money = ({ label, v, options, onChange }: { label: string; v: number; opti
   <label class="field"><span>{label}</span><select value={String(v)} onChange={(e) => onChange(+e.currentTarget.value)}><option value="0">No lo cuentes</option>{options.map((x) => <option key={x} value={x}>{x} €</option>)}</select></label>
 );
 
+/** Los viajes guardados: se abren también sin conexión. */
+export function KeptTrips() {
+  return trips.value.length > 0 ? <><h3 class="sec">Tus viajes</h3>{trips.value.map((t) => <Row key={t.id} lead={<i class="dot"><Icon n="suitcase-rolling" s={18} /></i>} title={t.name} sub={`${t.form.stages.reduce((n, s) => n + s.days, 0)} ${t.form.stages.reduce((n, s) => n + s.days, 0) === 1 ? 'día' : 'días'} · desde el ${new Date(`${t.form.date}T12:00`).toLocaleDateString('es-ES')}`} end={<Btn n="trash" label={`Borrar ${t.name}`} hideLabel kind="plain" onClick={(e) => { e.stopPropagation(); dropTrip(t.id); say('Viaje borrado', 'Deshacer', () => keepTrip(t)); }} />} onClick={() => { trip.value = openKept(t); push({ id: 'trip' }); }} />)}</> : null;
+}
+
 /** Preparar un viaje: dónde, cuántos días, cómo y con cuánto dinero. */
 export function ItineraryPage() {
   const start = (): TripForm => draft ?? defaultForm([{ name: tour.value?.area || (me() ? 'Mi ubicación' : 'Centro del mapa'), at: tour.value?.at ?? me() ?? view.center, days: 1 }]);
@@ -48,7 +53,7 @@ export function ItineraryPage() {
   const kinds = (k: SightKind[]) => k.every((x) => v.kinds.includes(x));
   return (
     <Page title="Preparar un viaje">
-      {trips.value.length > 0 && <><h3 class="sec">Tus viajes</h3>{trips.value.map((t) => <Row key={t.id} lead={<i class="dot"><Icon n="suitcase-rolling" s={18} /></i>} title={t.name} sub={`${t.form.stages.reduce((n, s) => n + s.days, 0)} ${t.form.stages.reduce((n, s) => n + s.days, 0) === 1 ? 'día' : 'días'} · desde el ${new Date(`${t.form.date}T12:00`).toLocaleDateString('es-ES')}`} end={<Btn n="trash" label={`Borrar ${t.name}`} hideLabel kind="plain" onClick={(e) => { e.stopPropagation(); dropTrip(t.id); say('Viaje borrado', 'Deshacer', () => keepTrip(t)); }} />} onClick={() => { trip.value = openKept(t); push({ id: 'trip' }); }} />)}</>}
+      <KeptTrips />
       <h3 class="sec">Dónde</h3>
       {v.stages.map((s, i) => (
         <div class="stage" key={`${s.name}${i}`}>
