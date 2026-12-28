@@ -1,5 +1,6 @@
 import { fold } from '../search/text.ts';
 import { typeOf } from '../search/words.ts';
+import type { HazardKind } from '../types.ts';
 
 /**
  * Órdenes de voz durante la conducción: se pulsa el micrófono o el botón de voz del coche, se dicta y se hace. Sin escucha
@@ -16,6 +17,10 @@ export type VoiceCmd =
   | { kind: 'sights' }
   | { kind: 'home' | 'work' }
   | { kind: 'mute' | 'unmute' }
+  | { kind: 'limit' }
+  | { kind: 'battery' }
+  | { kind: 'avoid'; what: 'tolls' | 'motorways' | 'ferries'; on: boolean }
+  | { kind: 'report'; what: HazardKind }
   | { kind: 'unknown'; text: string };
 
 /** Categorías que se pueden pedir de palabra → categoría de la app. */
@@ -33,6 +38,11 @@ const CATS: [RegExp, string][] = [
   [/\b(hotel|dormir|alojamiento)\b/, 'hotel'],
   [/\b(cajero)\b/, 'atm'],
 ];
+/** Lo que se puede avisar de palabra: hace falta decir que se avisa o que lo hay («hay un accidente», «avisa de un atasco»). */
+const SEEN: [RegExp, HazardKind][] = [
+  [/\b(radar movil|radar)\b/, 'radar'], [/\b(control|policia|guardia civil)\b/, 'police'], [/\b(accidente|choque|siniestro)\b/, 'accident'], [/\b(atasco|caravana|retencion|trafico parado)\b/, 'jam'],
+  [/\b(calle|carretera) cortada\b|\bcorte\b/, 'closed'], [/\b(obstaculo|objeto|peligro|animal|coche parado|mancha de aceite)\b/, 'object'],
+];
 const catOf = (s: string) => CATS.find(([re]) => re.test(s))?.[1];
 /** Cualquier otro tipo de sitio que conozca el buscador, si es justo lo que se ha dicho: «una ferretería», «el veterinario». */
 const anyKind = (s: string) => typeOf(s.replace(/^(un|una|unos|unas|el|la|los|las|algun|alguna|en un|en una|en el|en la)\s+/, ''))?.cat.id;
@@ -46,6 +56,11 @@ export function parseVoice(raw: string): VoiceCmd {
   if (/\b(que (puedo )?(ver|visitar)|sitios (para )?visitar|que hay (para ver|interesante))\b/.test(s)) return { kind: 'sights' };
   if (/^(silencio|callate|calla)\b|\b(quita|apaga|desactiva|baja) la voz\b|\b(no hables|deja de hablar)\b/.test(s)) return { kind: 'mute' };
   if (/\b(activa|enciende|pon|vuelve a poner|sube) (de nuevo )?la voz\b|\b(vuelve a hablar|habla de nuevo)\b/.test(s)) return { kind: 'unmute' };
+  if (/\b(que|cual es el) (limite|velocidad maxima)\b|\ba cuanto (se )?puedo ir\b|\blimite de velocidad\b/.test(s)) return { kind: 'limit' };
+  if (/\bcuanta bateria\b|\bcomo va la bateria\b|\bllega la bateria\b/.test(s)) return { kind: 'battery' };
+  const av = /^(?:(evita|evitar|sin|no quiero|quita)|(vuelve a usar|usa|permite|con)) (?:los |las |el |la )?(peajes?|autopistas?|autovias?|ferris?|ferrys?|barcos?)$/.exec(s);
+  if (av) return { kind: 'avoid', what: /^peaje/.test(av[3]) ? 'tolls' : /^auto/.test(av[3]) ? 'motorways' : 'ferries', on: !!av[1] };
+  if (/^(hay|avisa|avisar|aviso|informa|informar|reporta|marca|acabo de ver)\b/.test(s)) { const k = SEEN.find(([re]) => re.test(s)); if (k) return { kind: 'report', what: k[1] }; }
   const go = /^(?:llevame|vamos|volver|vuelve|navega|ir|quiero ir)(?: de vuelta)? (?:a |al |a mi )?(casa|trabajo|curro|oficina)$/.exec(s);
   if (go) return { kind: go[1] === 'casa' ? 'home' : 'work' };
   // «Añade una parada para comer», «para en una gasolinera»
@@ -56,8 +71,9 @@ export function parseVoice(raw: string): VoiceCmd {
   const m = /^(?:busca(?:me)?|buscar|encuentra|donde (?:hay|esta)|llevame a|ir a|navega a|vamos a)\s+(.+)$/.exec(s);
   if (m) {
     const what = m[1].replace(/^(un|una|unos|unas|el|la|los|las|algun|alguna)\s+/, '').trim();
-    const c = catOf(what);
-    if (c && what.split(' ').length <= 3 && !/\b(de|del|en)\s+[a-zñ]{3,}/.test(what.replace(/^(estacion|area) de (servicio|descanso)/, ''))) return { kind: 'category', cat: c };
+    // Solo si no queda nada más por decir: «un hotel» es un tipo de sitio; «Hotel Infanta Leonor», un sitio, y «hoteles baratos en Astorga» lo entiende el buscador
+    const c = catOf(what), left = c && CATS.find(([re]) => re.test(what))![0], more = left ? what.replace(new RegExp(left.source, 'g'), ' ').replace(/\b(de|del|la|el|lo|los|las|un|una|para|mi|cerca|cercan[oa]|mas|aqui|por|servicio|descanso)\b/g, ' ').trim() : '';
+    if (c && !more) return { kind: 'category', cat: c };
     // El texto original, sin la orden, conserva mayúsculas y tildes para el buscador
     const orig = raw.trim().replace(/^\s*(?:oye\s+|atajo\s+)?(?:b[uú]sca(?:me)?|buscar|encuentra|d[oó]nde (?:hay|est[aá])|ll[eé]vame a|ir a|navega a|vamos a)\s+/i, '').trim();
     return { kind: 'search', text: orig || what };

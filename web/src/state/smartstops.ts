@@ -9,6 +9,7 @@ import { choose, emptyMemory, fuelSavings, interpret, quietBeforeTurn, reasonFor
 import { fmtDist, fmtDur } from '../nav/phrases.ts';
 import type { Place, Route } from '../types.ts';
 import { dist, simplify } from '../util/geo.ts';
+import { compatible, maxPower } from '../util/facts.ts';
 import { openNow, openState } from '../util/hours.ts';
 import { atlas } from '../atlas/live.ts';
 import type { Layer } from '../atlas/format.ts';
@@ -18,6 +19,7 @@ import { activeTruck, truckRoutes } from './truck.ts';
 import { ofCuisine } from './nearby.ts';
 import { host, on } from '../native/bridge.ts';
 import { addStop, hooks, nav, prompt, session, stopsWith, type Session } from './nav.ts';
+import { evNow } from './ev.ts';
 import { settings } from './settings.ts';
 import { say } from './speaker.ts';
 import { enabled } from './features.ts';
@@ -51,6 +53,9 @@ export const forgetStops = () => {
 export const CAT_ICON: Record<StopCat, string> = { rest: 'coffee', fuel: 'gas-pump', charge: 'charging-station', food: 'fork-knife', cafe: 'coffee', wc: 'toilet', sight: 'binoculars', parking: 'letter-circle-p', market: 'shopping-cart', hotel: 'bed' };
 export const CAT_SHORT: Record<StopCat, string> = { rest: 'Área de descanso', fuel: 'Gasolinera', charge: 'Recarga', food: 'Restaurante', cafe: 'Cafetería', wc: 'Aseos', sight: 'Qué ver', parking: 'Aparcamiento', market: 'Supermercado', hotel: 'Alojamiento' };
 
+const camper = () => settings.value.mode === 'truck' && activeTruck.value?.kind === 'autocaravana', electric = () => settings.value.mode === 'car' && settings.value.motor === 'electrico';
+/** Tipos de parada que valen para el vehículo: a un eléctrico no se le propone repostar, y las recargas van aunque no se hayan marcado. */
+const wanted = (): Record<StopCat, boolean> => { const c = settings.value.stopsCats; return electric() ? { ...c, fuel: false, charge: true } : c; };
 /** Qué ofrece un sitio de OpenStreetMap, según sus etiquetas. */
 export function catsOf(t: Record<string, string>): StopCat[] {
   const c = new Set<StopCat>();
@@ -63,14 +68,17 @@ export function catsOf(t: Record<string, string>): StopCat[] {
   if (/^(viewpoint|attraction|museum)$/.test(t.tourism ?? '') || /^(castle|monument)$/.test(t.historic ?? '')) c.add('sight');
   if (t.amenity === 'parking' && !/^(private|no|customers)$/.test(t.access ?? '')) c.add('parking');
   if (t.shop === 'supermarket') c.add('market');
-  if (/^(hotel|motel|guest_house|hostel)$/.test(t.tourism ?? '')) c.add('hotel');
+  // Con una autocaravana se duerme en ella: áreas y campings, no hoteles
+  if ((camper() ? /^(caravan_site|camp_site)$/ : /^(hotel|motel|guest_house|hostel)$/).test(t.tourism ?? '')) c.add('hotel');
   return [...c];
 }
 
 /** Sitios a menos de 250 m entre sí son la misma parada (un área de servicio con su gasolinera y su bar). */
 export function toCandidates(els: OsmElement[], route: Route, from: number, to: number, now = new Date()): Candidate[] {
   const raw = els.flatMap((e) => {
-    const cats = catsOf(e.tags);
+    let cats = catsOf(e.tags);
+    // Un cargador sin el conector del coche o de los lentos no saca de un apuro en mitad de un viaje
+    if (electric() && cats.includes('charge') && (compatible(e.tags, settings.value.evConnector) === false || (maxPower(e.tags) ?? 50) < 20)) cats = cats.filter((c) => c !== 'charge');
     const pr = route.line.project(e.at, from, to);
     if (!cats.length || !pr) return [];
     const oh = e.tags.opening_hours ? openState(e.tags.opening_hours, now, whereOf(e.at)) : null;
@@ -100,8 +108,11 @@ const FILTERS: Partial<Record<StopCat, string>> & { base: string } = {
   wc: 'nwr[amenity=toilets][access!~"private|no"]', sight: 'nwr[tourism~"^(viewpoint|attraction|museum)$"][name][~"^(wikipedia|wikidata)$"~"."]',
   parking: 'nwr[amenity=parking][access!~"private|no|customers"]', market: 'nwr[shop=supermarket][name]', hotel: 'nwr[tourism~"^(hotel|motel|guest_house|hostel)$"][name]',
 };
+const CAMPER: typeof FILTERS = {
+  ...FILTERS, hotel: 'nwr[tourism~"^(caravan_site|camp_site)$"]',
+};
 /** Solo se pregunta por lo que está activado: menos datos y menos carga para Overpass. */
-const filtersFor = (cats: Record<StopCat, boolean>) => [FILTERS.base, ...STOP_CATS.filter((c) => cats[c.id] && FILTERS[c.id]).map((c) => FILTERS[c.id]!)].filter((f, i, a) => a.indexOf(f) === i);
+const filtersFor = (cats: Record<StopCat, boolean>) => [FILTERS.base, ...STOP_CATS.filter((c) => cats[c.id] && FILTERS[c.id]).map((c) => (camper() ? CAMPER : FILTERS)[c.id]!)].filter((f, i, a) => a.indexOf(f) === i);
 
 let cands: Candidate[] = [];
 let span = { route: '', from: -1, to: -1, at: 0 };
@@ -114,7 +125,7 @@ let busy = false;
 
 /** Lo que hay a pie de ruta según los paquetes de lugares. null si no hay paquete de ese país. */
 async function fromPacks(r: Route, from: number, to: number, signal: AbortSignal): Promise<OsmElement[] | null> {
-  const on = settings.value.stopsCats, truck = r.mode === 'truck', out: OsmElement[] = [];
+  const on = wanted(), truck = r.mode === 'truck', out: OsmElement[] = [];
   const layers: Layer[] = [truck ? 'camion' : 'servicios', ...(truck ? ['servicios' as const] : []), ...(on.food || on.cafe ? ['comida' as const] : []), ...(on.market ? ['tiendas' as const] : []), ...(on.hotel ? ['alojamiento' as const] : []), ...(on.sight ? ['turismo' as const] : [])];
   const { finder, missing } = await atlas.scan(layers, (p) => {
     if (!p.name && !/services|rest_area|fuel|toilets|parking/.test(p.cat)) return false;
@@ -140,7 +151,7 @@ async function fetchAhead(ses: Session, d: number) {
   const around = pts.map((p) => `${p[1].toFixed(5)},${p[0].toFixed(5)}`).join(',');
   try {
     // Los paquetes de lugares; la consulta en vivo, solo donde no los hay
-    const els = (await fromPacks(r, from, to, c.signal).catch((e) => { if (c.signal.aborted) throw e; return null; })) ?? (await overpass(`[out:json][timeout:25];(${filtersFor(settings.value.stopsCats).map((f) => `${f}(around:600,${around});`).join('')});out center tags 200;`, c.signal));
+    const els = (await fromPacks(r, from, to, c.signal).catch((e) => { if (c.signal.aborted) throw e; return null; })) ?? (await overpass(`[out:json][timeout:25];(${filtersFor(wanted()).map((f) => `${f}(around:600,${around});`).join('')});out center tags 200;`, c.signal));
     if (c.signal.aborted || !active()) return;
     const list = await withPrices(toCandidates(els, r, from, to), c.signal);
     // Los precios llegan después: la ruta puede haber cambiado entretanto
@@ -165,7 +176,7 @@ const active = () => settings.value.stopsFreq !== 'off' && !stopsPaused.value &&
  */
 async function withPrices(list: Candidate[], signal: AbortSignal): Promise<Candidate[]> {
   const fuel = list.filter((c) => c.cats.includes('fuel'));
-  if (fuel.length < 3 || !settings.value.stopsCats.fuel || !enabled('smart-stops-fuel')) return list;
+  if (fuel.length < 3 || !wanted().fuel || !enabled('smart-stops-fuel')) return list;
   const provs = [...new Set(fuel.map((c) => provinceAt(c.at)?.id).filter((x): x is string => !!x))];
   if (!provs.length) return list;
   const st = await stations(provs).catch(() => []);
@@ -200,7 +211,7 @@ async function propose(p: Pick, ses: Session, here: [number, number], left: numb
   }
   // Mientras se calculaba: el viaje puede haber terminado o cambiado de ruta, las recomendaciones pueden
   // estar ya desactivadas, o puede haber salido otro aviso más importante
-  if (c.signal.aborted || session.value !== ses || prompt.value || !active() || !settings.value.stopsCats[p.cat]) return;
+  if (c.signal.aborted || session.value !== ses || prompt.value || !active() || !wanted()[p.cat]) return;
   // Ni a punto de hacer una maniobra (puede haber llegado mientras se calculaba el desvío)
   const n = nav.value;
   if (n?.next && n.toNext < quietBeforeTurn(n.speed)) return;
@@ -275,8 +286,8 @@ hooks.push({
     if (stale && now - span.at > 5 * 60e3) void fetchAhead(ses, s.d);
     if (busy || prompt.value || now - lastCheck < 20_000) return;
     lastCheck = now;
-    const ctx: Context = { now, hour: new Date(now).getHours() + new Date(now).getMinutes() / 60, driven: (now - driving.since) / 1000, drivenM: driving.m, leftS: s.left, leftM: s.remaining, d: s.d, toNext: s.next ? s.toNext : Infinity, speed: s.speed, truck: ses.route.mode === 'truck' && (activeTruck.value?.mma ?? 0) > 3.5 };
-    const pick = choose(cands, ctx, { freq: st.stopsFreq, cats: st.stopsCats, learn: st.stopsLearn && enabled('smart-stops-learning'), maxDetour: st.stopsMaxDetour, minutes: st.stopsMinutes, cheap: st.stopsBudget === 'bajo' }, stopsMemory.value);
+    const ctx: Context = { now, hour: new Date(now).getHours() + new Date(now).getMinutes() / 60, driven: (now - driving.since) / 1000, drivenM: driving.m, leftS: s.left, leftM: s.remaining, d: s.d, toNext: s.next ? s.toNext : Infinity, speed: s.speed, truck: ses.route.mode === 'truck' && (activeTruck.value?.mma ?? 0) > 3.5 && !camper(), ...(evNow.value ? { battery: { ...evNow.value, end: st.ev.end } } : {}) };
+    const pick = choose(cands, ctx, { freq: st.stopsFreq, cats: wanted(), learn: st.stopsLearn && enabled('smart-stops-learning'), maxDetour: st.stopsMaxDetour, minutes: st.stopsMinutes, cheap: st.stopsBudget === 'bajo' }, stopsMemory.value);
     if (pick) void propose(pick, ses, s.at, s.left, s.d, reasonFor(pick, ctx));
   },
 });

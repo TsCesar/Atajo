@@ -4,8 +4,13 @@ import { fmtClock, fmtDist, fmtDur, heading, sayDist } from '../nav/phrases.ts';
 import { isYes, parseVoice, type VoiceCmd } from '../nav/voicecmd.ts';
 import { directions, openCategory, openSights, push, say as toast, sheet } from './app.ts';
 import { isKind, openAsk, readAsk, sayAsk } from './ask.ts';
-import { addStop, nav, prompt, session, stop } from './nav.ts';
-import { saved, set } from './settings.ts';
+import { bannedHere } from '../nav/radars.ts';
+import { evNow } from './ev.ts';
+import { fix } from './location.ts';
+import { addStop, free, nav, prompt, reroute, session, stop } from './nav.ts';
+import { removeReport, report, REPORTS } from './reports.ts';
+import { saved, set, settings } from './settings.ts';
+import { limitHere } from './truck.ts';
 import { listenAnswer } from './smartstops.ts';
 import { say } from './speaker.ts';
 
@@ -73,6 +78,27 @@ export async function runCommand(c: VoiceCmd): Promise<string> {
       prompt.value = { id: `voz:${p.id}`, title: p.name, detail: p.address, yes: 'Ir ahora', no: 'Añadir parada', until: Date.now() + 30000, onYes: () => { stop(); directions(p); }, onNo: () => void addStop(p) };
       return speak('Ya tienes una ruta en marcha. Elige si vas ahora o lo añades como parada.');
     }
+    case 'limit': {
+      const v = s?.limit ?? limitHere(free.value?.road ?? null, fix.value ? [fix.value.lng, fix.value.lat] : null, settings.value.mode === 'truck').v;
+      return speak(v ? `${s?.limitOwn ? 'El límite para tu vehículo es' : 'El límite aquí es'} ${v}.` : 'No sé el límite de esta vía: fíjate en la señal.');
+    }
+    case 'battery':
+      return speak(evNow.value ? `Según el cálculo, te queda un ${Math.round(evNow.value.now)} por ciento y ${evNow.value.arrive > 0 ? `llegarías con un ${Math.round(evNow.value.arrive)}` : 'no te llega hasta el destino'}.` : 'No tengo los datos de tu batería. Puedes ponerlos en Ajustes, Vehículo.');
+    case 'avoid': {
+      const what = { tolls: 'los peajes', motorways: 'las autopistas', ferries: 'los ferris' }[c.what];
+      set({ avoid: { ...settings.value.avoid, [c.what]: c.on } });
+      // Con una ruta en marcha se calcula otra desde aquí; si no, vale para la siguiente
+      if (ses && fix.value && ses.route.source !== 'sendero') void reroute(fix.value);
+      return speak(`${c.on ? 'Evitando' : 'Vuelvo a usar'} ${what}.${ses ? ' Calculo otra ruta.' : ''}`);
+    }
+    case 'report': {
+      const k = REPORTS.find((x) => x.kind === c.what), f = fix.value;
+      if (!k || !f) return speak('Todavía no sé dónde estás.');
+      if (bannedHere(k.kind, [f.lng, f.lat])) return speak('En este país no se puede avisar de eso.');
+      const id = report(k.kind, [f.lng, f.lat]);
+      toast(settings.value.server ? `${k.label}: avisado` : `${k.label}: guardado en tu mapa`, 'Deshacer', () => removeReport(id));
+      return speak(`${k.label}, anotado.`);
+    }
     case 'mute':
       set({ voice: 'off' }); toast('En silencio');
       return 'En silencio';
@@ -104,6 +130,6 @@ export async function runCommand(c: VoiceCmd): Promise<string> {
       return speak(`Buscando ${c.text}.`);
     }
     default:
-      return speak('No te he entendido. Puedes decir: busca una gasolinera, añade una parada para comer o cuánto falta.');
+      return speak('No te he entendido. Puedes decir: busca una gasolinera, añade una parada para comer, hay un accidente o cuánto falta.');
   }
 }

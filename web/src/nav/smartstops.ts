@@ -69,6 +69,8 @@ export interface Context {
   avgPrice?: number;
   /** camión sujeto a tiempos de conducción: la pausa toca a las 4 h 30 min */
   truck?: boolean;
+  /** coche eléctrico con la batería puesta: cuánto queda, con cuánto se llegaría y cuánto se quiere tener al llegar (%) */
+  battery?: { now: number; arrive: number; end: number };
 }
 
 export interface Prefs {
@@ -124,7 +126,8 @@ export function needs(c: Context): Record<StopCat, number> {
     cafe: c.driven >= 1.5 * H ? 0.45 : 0,
     food: meal && c.leftS > 0.5 * H ? 0.8 : 0,
     fuel: c.leftM > 250_000 ? 0.5 : 0,
-    charge: c.leftM > 150_000 ? 0.5 : 0,
+    // Con la batería conocida no hay que suponer: solo si no llega, y con más prisa cuanto menos queda
+    charge: c.battery ? (c.battery.arrive >= c.battery.end ? 0 : c.battery.now < 35 ? 1 : c.battery.now < 60 ? 0.75 : 0.4) : c.leftM > 150_000 ? 0.5 : 0,
     sight: c.leftS > 0.5 * H ? 0.35 : 0,
     // Aparcamiento: solo al acercarse al destino (y el sitio tiene que estar cerca de él, ver choose)
     parking: c.leftM < 3000 && c.leftM > 250 ? 0.7 : 0,
@@ -145,7 +148,7 @@ export function reason(cat: StopCat, c: Context): string {
     case 'cafe': return `Llevas ${time} al volante`;
     case 'food': return c.hour >= 20.5 ? 'Es hora de cenar' : 'Es hora de comer';
     case 'fuel':
-    case 'charge': return `Quedan ${Math.round(c.leftM / 1000)} km de viaje`;
+    case 'charge': if (cat === 'charge' && c.battery) return `Te queda un ${Math.max(0, Math.round(c.battery.now))} % de batería, según el cálculo: no llega al destino`; return `Quedan ${Math.round(c.leftM / 1000)} km de viaje`;
     case 'sight': return 'Merece la pena y está casi de camino';
     case 'parking': return 'Para aparcar al llegar a tu destino';
     case 'market': return 'Supermercado casi de camino';

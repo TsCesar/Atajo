@@ -80,10 +80,10 @@ export function verdict(z: LezZone, e: Emitter, at: Date): Verdict {
   for (const r of mine) {
     let bad: boolean | null = null, why = '';
     if (r.dgt) { const l = dgtLabel(e); bad = l === null ? null : !r.dgt.includes(l); why = l === null ? '' : LABEL[l]; }
-    else if (r.crit) { const c = critair(e); bad = c === null ? null : CRIT.indexOf(c) >= CRIT.indexOf(r.crit); why = c === null ? '' : critName(c); }
+    else if (r.crit) { const c = critair(e); bad = c === null ? null : CRIT.indexOf(c) >= CRIT.indexOf(r.crit); why = c === null ? '' : critName(c); if (bad === false) why = `le corresponde la viñeta ${why}, que hay que llevar puesta`; }
     // Las motos no necesitan pegatina en Alemania (35. BImSchV, anexo 3)
     else if (r.de && e.who === 'moto') bad = false;
-    else if (r.de) { const p = plakette(e); bad = p === null ? null : p < r.de; why = p === null ? '' : p >= 4 ? 'pegatina verde' : 'sin pegatina verde'; }
+    else if (r.de) { const p = plakette(e); bad = p === null ? null : p < r.de; why = p === null ? '' : p >= 4 ? 'con la pegatina verde alemana puesta' : 'sin pegatina verde'; }
     else if (r.euro !== undefined) {
       const fuel = e.power === 'diesel' ? 'diesel' : 'petrol';
       if (e.power === 'electrico' || (r.fuel && r.fuel !== fuel)) bad = false;

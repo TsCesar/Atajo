@@ -117,6 +117,23 @@ function badge(): string | null {
   return `Le corresponde ${l ? `la etiqueta ${l} en España` : 'circular sin etiqueta ambiental en España'} y ${c === 'NC' ? 'ninguna viñeta Crit’Air' : `la viñeta Crit’Air ${c === 'EL' ? 'E' : c.slice(1)}`} en Francia. Es orientativo: manda la que tenga tu vehículo.`;
 }
 
+/** Lo que hace falta para saber si llega la batería y qué cargadores sirven. */
+function Electrico() {
+  const s = settings.value, e = s.ev, put = (p: Partial<typeof e>) => set({ ev: { ...settings.value.ev, ...p } });
+  const num = (label: string, unit: string, v: number, max: number, on: (x: number) => void, step = 1) => <label class="field"><span>{label}</span><span class="unit"><input type="number" inputmode="decimal" min="0" max={max} step={step} value={v || ''} placeholder="—" onChange={(x) => { const n = parseFloat(x.currentTarget.value.replace(',', '.')); on(Number.isFinite(n) ? Math.min(max, Math.max(0, n)) : 0); }} /><small>{unit}</small></span></label>;
+  return (
+    <>
+      {num('Batería útil', 'kWh', e.kwh, 250, (x) => put({ kwh: x }), 0.5)}
+      {num('Consumo medio', 'kWh/100 km', e.use, 80, (x) => put({ use: x || 17 }), 0.5)}
+      {num('Potencia máxima de carga', 'kW', e.kw, 400, (x) => put({ kw: x || 50 }))}
+      <Select label="Conector" v={s.evConnector} options={CONNECTORS.map((c) => [c.id, c.id ? c.label : 'No lo sé'])} onChange={(v) => set({ evConnector: v as Connector })} />
+      <Select label="Llegar a cada cargador con" v={e.min} options={[5, 10, 15, 20, 25].map((k) => [k, `${k} % o más`])} onChange={(v) => put({ min: +v })} />
+      <Select label="Llegar al destino con" v={e.end} options={[5, 10, 15, 20, 30, 50].map((k) => [k, `${k} % o más`])} onChange={(v) => put({ end: +v })} />
+      <p class="fine">Con esto, al planificar una ruta verás con cuánta batería llegas y dónde cargar. {badge()}</p>
+    </>
+  );
+}
+
 function Vehiculo() {
   const s = settings.value, t = activeTruck.value;
   return (
@@ -124,12 +141,14 @@ function Vehiculo() {
       <h3 class="sec">Cómo sueles moverte</h3>
       <Choice label="Modo por defecto" value={s.mode} options={MODES.map((m) => (m.v === 'truck' && t ? { ...m, label: modeName(t), n: VEHICLE_ICON[t.kind] } : m))} onChange={(v) => set({ mode: v as Mode })} />
       <h3 class="sec">Coche o moto</h3>
-      <Select label="Combustible" v={s.fuel} options={FUELS.map((f) => [f.id, f.label])} onChange={(v) => set({ fuel: v as 'g95' })} />
       <Select label="Tipo de motor" v={s.motor} options={[['', 'El del combustible elegido'], ...POWERS]} onChange={(v) => set({ motor: v as typeof s.motor })} />
-      {s.motor !== 'electrico' && <Select label="Norma de emisiones" v={s.euro} options={[[0, 'No lo sé'], ...[1, 2, 3, 4, 5, 6].map((k): [number, string] => [k, `Euro ${k}`])]} onChange={(v) => set({ euro: +v })} />}
+      {s.motor === 'electrico' ? <Electrico /> : <>
+      <Select label="Combustible" v={s.fuel} options={FUELS.map((f) => [f.id, f.label])} onChange={(v) => set({ fuel: v as 'g95' })} />
+      <Select label="Norma de emisiones" v={s.euro} options={[[0, 'No lo sé'], ...[1, 2, 3, 4, 5, 6].map((k): [number, string] => [k, `Euro ${k}`])]} onChange={(v) => set({ euro: +v })} />
       <p class="fine">{badge() ?? 'La norma Euro está en la ficha técnica y en el permiso de circulación, en el apartado V.9. Con ella te avisamos de las zonas de bajas emisiones donde no puedes entrar.'}</p>
       <Select label="Consumo cada 100 km" v={s.consumption} options={[[0, 'No calcular el gasto'], ...[4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 9, 10, 12].map((k): [number, string] => [k, `${String(k).replace('.', ',')} litros`])]} onChange={(v) => set({ consumption: +v })} />
-      <Select label="Conector, si es eléctrico" v={s.evConnector} options={CONNECTORS.map((c) => [c.id, c.label])} onChange={(v) => set({ evConnector: v as Connector })} />
+      {s.motor === 'enchufable' && <Select label="Conector" v={s.evConnector} options={CONNECTORS.map((c) => [c.id, c.label])} onChange={(v) => set({ evConnector: v as Connector })} />}
+      </>}
       <h3 class="sec">Camión, autocaravana o furgoneta</h3>
       <Link n="truck" title={t ? t.name : 'Añadir un vehículo grande'} sub={t ? truckLine(t) : 'Para evitar puentes bajos, límites de peso y zonas prohibidas'} onClick={() => push({ id: 'trucks' })} />
     </Page>

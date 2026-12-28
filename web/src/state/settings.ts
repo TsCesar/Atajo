@@ -67,13 +67,15 @@ export interface Settings {
   euro: number;
   /** conector del coche eléctrico, para decir qué cargadores sirven ('' = no se sabe) */
   evConnector: Connector;
+  /** coche eléctrico: batería útil (kWh, 0 = no se sabe), consumo (kWh/100 km), carga máxima (kW), batería ahora, y márgenes al llegar a un cargador y al destino (%) */
+  ev: { kwh: number; use: number; kw: number; now: number; min: number; end: number };
 }
 
 const DEFAULTS: Settings = {
   theme: 'auto', textScale: 1, contrast: false, voice: 'all', voiceName: '', voiceRate: 1, mode: 'car',
   avoid: { tolls: false, motorways: false, ferries: false, unpaved: true },
   satellite: false, relief: false, buildings3d: true, graphics: 'auto', showIncidents: true, showRadars: true, showCameras: false,
-  alertRadars: true, alertIncidents: true, tolerance: 5, fuel: 'g95', motor: '', euro: 0, consumption: 6.5, cursor: 'arrow', rememberParking: true, trafficKey: '', server: '',
+  alertRadars: true, alertIncidents: true, tolerance: 5, fuel: 'g95', motor: '', euro: 0, ev: { kwh: 0, use: 17, kw: 100, now: 80, min: 10, end: 15 }, consumption: 6.5, cursor: 'arrow', rememberParking: true, trafficKey: '', server: '',
   etaLearn: false, stopsFreq: defaultPrefs().freq, stopsCats: defaultPrefs().cats, stopsLearn: true, stopsMaxDetour: 0, stopsVoice: true, stopsReply: false, offlineWifiOnly: true, fuelLiters: 40, foodLikes: [], stopsMinutes: 0, stopsBudget: '', photosWifi: false, trip: { pace: 'normal', minutes: 480, leave: 600, people: 1, meal: 0, night: 0, parking: 0, rest: true, access: false }, evConnector: '',
 };
 

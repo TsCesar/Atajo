@@ -12,6 +12,7 @@ import { conn } from '../state/net.ts';
 import type { NavState } from '../nav/engine.ts';
 import { bearing, dist as metres } from '../util/geo.ts';
 import { addStop, arrived, canReroute, free, nav, prompt, rerouting, session, simSpeed } from '../state/nav.ts';
+import { evNow } from '../state/ev.ts';
 import { limitHere } from '../state/truck.ts';
 import { removeReport, report, REPORTS } from '../state/reports.ts';
 import { set, settings } from '../state/settings.ts';
@@ -327,6 +328,7 @@ export function NavMenu() {
           {settings.value.stopsFreq !== 'off' && (
             <Toggle on={!stopsPaused.value} label="Proponer paradas en este viaje" sub="Paradas inteligentes: descansos, comida, gasolina…" onChange={(v) => (stopsPaused.value = !v)} />
           )}
+          {evNow.value && <Row lead={<i class="dot"><Icon n="lightning" s={18} /></i>} title={`Batería: ${Math.max(0, Math.round(evNow.value.now))} %`} sub={evNow.value.arrive > 0 ? `Llegarías con un ${Math.round(evNow.value.arrive)} %, según el cálculo` : 'Según el cálculo, no llega al destino: busca un cargador'} />}
           <div class="menu-acts">
             <Btn n="plus" label="Añadir parada" onClick={() => { close(); push({ id: 'search', for: 'detour' }); }} />
             {host?.dictate && <Btn n="microphone" label="Pedir por voz" onClick={() => { close(); listenCommand(); }} />}

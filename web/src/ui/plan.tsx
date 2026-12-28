@@ -16,6 +16,7 @@ import { countryName } from '../api/world.ts';
 import { modeName } from '../truck/profiles.ts';
 import { zonesOf } from '../state/zones.ts';
 import { Zones } from './zones.tsx';
+import { EvCard } from './ev.tsx';
 import { TruckCard, truckLine, VEHICLE_ICON } from './truck.tsx';
 import { enabled } from '../state/features.ts';
 import { Btn, Icon, landscape, Row, Shield, Sheet, Spinner, Toggle, type IconName } from './kit.tsx';
@@ -91,7 +92,7 @@ const count = (r: Route) => {
 };
 
 function RouteCard({ r, on, onClick }: { r: Route; on: boolean; onClick: () => void }) {
-  const c = count(r), motor = motorized(r.mode), truck = r.mode === 'truck' ? activeTruck.value : null, fuel = truck ? 'diesel' : settings.value.fuel, use = truck ? truck.consumption : settings.value.consumption;
+  const c = count(r), ev = r.mode === 'car' && settings.value.motor === 'electrico', motor = motorized(r.mode) && !ev, truck = r.mode === 'truck' ? activeTruck.value : null, fuel = truck ? 'diesel' : settings.value.fuel, use = truck ? truck.consumption : settings.value.consumption;
   const cost = useSignal<number | null>(null);
   const prov = provinceAt(r.line.coords[0])?.id;
   useEffect(() => {
@@ -172,6 +173,7 @@ export function Planner() {
           <>
             {r.truck && <TruckCard r={r} />}
             <Zones r={r} />
+            {r.mode === 'car' && s.motor === 'electrico' && <EvCard r={r} />}
             {!!r.truck?.blocks.length && !physical(r) && <Toggle on={sure.value} label="Tengo autorización para esos tramos" sub="O voy a cargar, descargar o a mi base" onChange={(b) => (sure.value = b)} />}
             <div class="start">
               {p.from ? <Btn n="play" label="Ver el recorrido" kind="main" onClick={() => go(true)} /> : <Btn n="navigation-arrow" label="Iniciar" kind="main" disabled={blocked} onClick={() => go()} />}

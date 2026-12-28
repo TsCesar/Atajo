@@ -1,7 +1,7 @@
 /** Zonas de bajas emisiones, límites de velocidad de los vehículos pesados y lo que se conserva de una ruta de camión. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { euroRules, rulesOf } from '../../../tools/camion/zonas.ts';
+import { euroRules, nameFrom, rulesOf } from '../../../tools/camion/zonas.ts';
 import { critair, crossed, dgtLabel, plakette, ringsOf, verdict, zoneName, type Emitter, type LezZone } from '../../src/nav/lez.ts';
 import { hazardPhrase } from '../../src/nav/sayings.ts';
 import { capOf, capRoute, capsOf } from '../../src/truck/speeds.ts';
@@ -40,7 +40,7 @@ test('zonas: se afirma que no se puede entrar solo cuando la norma y el vehícul
   assert.equal(verdict(zone(), car('diesel', 3), NOW).can, 'norma', 'sin norma conocida no se dice que se pueda entrar');
   const fr = zone({ cc: 'FR', r: [{ who: 'car', crit: 'V3' }, { who: 'truck', crit: 'V4' }] });
   assert.deepEqual([4, 5].map((n) => verdict(fr, car('diesel', n), NOW).can), ['no', 'si']);
-  assert.equal(verdict(fr, car('diesel', 5, 'truck'), NOW).can, 'si');
+  assert.equal(verdict(fr, car('diesel', 5, 'truck'), NOW).can, 'si'); assert.match(verdict(fr, car('diesel', 5), NOW).why, /viñeta Crit'Air 2, que hay que llevar puesta/);
   assert.equal(verdict(zone({ r: [{ who: 'truck', crit: 'V3' }] }), car('diesel', 1), NOW).can, 'si', 'solo limita a los de mercancías');
   const de = zone({ cc: 'DE', r: [{ who: 'all', de: 4 }] });
   assert.deepEqual([verdict(de, car('diesel', 3), NOW).can, verdict(de, car('gasolina', 2), NOW).can], ['no', 'si']);
@@ -73,6 +73,7 @@ test('zonas: lo que dice OpenStreetMap se lee como norma solo si se entiende', (
   assert.deepEqual(euroRules({ 'motor_vehicle:conditional': 'no @ (fuel=diesel AND emissions<euro_5; fuel=petrol AND emissions<euro_2)' }), [{ who: 'all', fuel: 'diesel', euro: 5 }, { who: 'all', fuel: 'petrol', euro: 2 }]);
   assert.deepEqual(rulesOf({ name: 'Zona de Bajas Emisiones', 'access:note': 'consultar ordenanza' }), []);
   assert.equal(zoneName(zone({ n: '' })), 'una zona de bajas emisiones');
+  assert.equal(nameFrom({ name: 'Umweltzone' }), ''); assert.equal(nameFrom({ name: 'Umweltzone Berlin', 'name:es': 'Zona de baja emisión' }), 'Umweltzone Berlin'); assert.equal(nameFrom({ name: 'Μικρός Δακτύλιος', 'name:en': 'Little Ring' }), 'Little Ring');
 });
 
 test('camión: el límite que vale es el menor entre la señal y el del vehículo', () => {

@@ -926,6 +926,17 @@ await test('zonas de bajas emisiones: si el vehículo puede, no molesta; si no s
   await q.locator('label:has-text("Norma de emisiones") select').selectOption('6'); await q.waitForSelector('text=/etiqueta C en España/');
   return q;
 });
+await test('eléctrico: dice con cuánta batería se llega, busca dónde cargar y pone la carga en la ruta', async () => {
+  // Un cargador en mitad del camino, otro sin el conector del coche; la batería es de juguete para que en tres kilómetros haga falta
+  const at = puente(), pt = (id, d, o) => ({ type: 'node', id, lat: at[1] + d, lon: at[0], tags: { amenity: 'charging_station', name: `Cargador ${id}`, ...o } });
+  const p = await open({ at: DESDE, store: { ajustes: { theme: 'light', motor: 'electrico', evConnector: 'ccs', ev: { kwh: 1, use: 17, kw: 100, now: 95, min: 10, end: 15 } } }, route: [/interpreter/, (r) => (/charging_station/.test(decodeURIComponent(r.request().postData() ?? r.request().url())) ? r.fulfill({ json: { elements: [pt(901, 0.0002, { 'socket:type2_combo': '2', 'socket:type2_combo:output': '50 kW' }), pt(902, 0.0001, { 'socket:chademo': '1', 'socket:chademo:output': '150 kW' })] }, headers: cors }) : r.fallback())] });
+  await plan(p, HASTA); await p.waitForSelector('.ev', { timeout: 15000 }); assert.match(await p.innerText('.ev'), /Llegas con un \d+ % de batería/);
+  assert.ok(!/combustible/.test(await p.locator('.route-card').first().innerText()), 'cuenta gasolina a un eléctrico');
+  await p.locator('.ev input[type=range]').fill('60'); await p.waitForSelector('.ev:has-text("Hace falta cargar una vez")', { timeout: 20000 });
+  const t = await p.innerText('.ev'); assert.match(t, /Cargador 901/); assert.doesNotMatch(t, /Cargador 902/); assert.match(t, /50 kW/); assert.match(t, /orientativo/);
+  await p.click('text=Añadir la carga a la ruta'); await p.waitForSelector('.stops-list:has-text("Cargador 901")'); await p.waitForSelector('.ev:has-text("Una carga puesta en la ruta")', { timeout: 15000 });
+  return p;
+});
 await test('camión: el calendario oficial y su velocidad llegan a la ruta que se ve y se sigue', async () => {
   const cal = { v: 1, anio: 2026, norma: { id: 'BOE-prueba', fecha: '2026-01-20', url: 'https://www.boe.es/' }, festivos: [], tramos: [{ r: '*', h: [[0, 1440]], w: 'mma7.5', d: 'siempre', m: 'prueba', n: 'de la prueba' }] }, y = new Date().getFullYear();
   const p = await conCamion([-3.9, 40.1], { world: { datos: { ...restricciones([{ at: [-3.9, 40.2], tags: { maxheight: '3.0' } }]), [`camion-calendario-es-${y}.json`]: Buffer.from(JSON.stringify({ ...cal, anio: y })) } } });

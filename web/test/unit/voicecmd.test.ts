@@ -32,3 +32,13 @@ test('terminar la ruta por voz solo con un sí claro', () => {
   for (const y of ['Sí', 'sí, termina', 'Vale', 'de acuerdo', 'Confirmo']) assert.equal(isYes(y), true, y);
   for (const n of ['No', 'no, sigue', 'sí no', 'espera', 'qué', '', 'simplemente sigue']) assert.equal(isYes(n), false, n);
 });
+test('órdenes de voz: límite, batería, evitar y avisar', () => {
+  assert.deepEqual(parseVoice('¿Cuál es el límite de velocidad?'), { kind: 'limit' }); assert.deepEqual(parseVoice('¿a cuánto puedo ir?'), { kind: 'limit' });
+  assert.deepEqual(parseVoice('¿Cuánta batería me queda?'), { kind: 'battery' });
+  assert.deepEqual(parseVoice('Evita los peajes'), { kind: 'avoid', what: 'tolls', on: true }); assert.deepEqual(parseVoice('sin autopistas'), { kind: 'avoid', what: 'motorways', on: true });
+  assert.deepEqual(parseVoice('vuelve a usar las autopistas'), { kind: 'avoid', what: 'motorways', on: false });
+  assert.deepEqual(parseVoice('Hay un accidente'), { kind: 'report', what: 'accident' }); assert.deepEqual(parseVoice('avisa de un control de la guardia civil'), { kind: 'report', what: 'police' });
+  assert.deepEqual(parseVoice('hay una carretera cortada'), { kind: 'report', what: 'closed' });
+  // Buscar algo que se llama parecido no es avisar
+  assert.equal(parseVoice('Busca Hotel Accidente').kind, 'search'); assert.equal(parseVoice('hay sitio para aparcar').kind, 'unknown');
+});

@@ -25,15 +25,18 @@ const rings = (l: LngLat[][]) => l.map((r) => simplify(r, area(r) > 2e7 ? 20 : 1
 const CRIT = ['EL', 'V1', 'V2', 'V3', 'V4', 'V5', 'NC'], FR = 'https://transport.data.gouv.fr/resources/79567/download';
 async function france(today: string): Promise<LezZone[]> {
   const g = await json(FR), by = new Map<string, LezZone>(), names = new Map<string, string>();
-  // La base no trae nombres: el de la metrópoli que la publica, por su número (geo.api.gouv.fr, Licence Ouverte)
-  const nameOf = async (id: string) => { const n = /^\d{9}/.exec(id)?.[0]; if (!n) return ''; if (!names.has(n)) names.set(n, await json(`https://geo.api.gouv.fr/epcis/${n}?fields=nom`).then((x) => String(x.nom ?? '')).catch(() => '')); return names.get(n)!; };
+  // La base no trae nombres: el de la metrópoli o el municipio que la publica, por su número, o el municipio donde cae (geo.api.gouv.fr, Licence Ouverte)
+  const ask = async (k: string, u: string) => { if (!names.has(k)) names.set(k, await json(`https://geo.api.gouv.fr/${u}`).then((x) => String((Array.isArray(x) ? x[0] : x)?.nom ?? '')).catch(() => '')); return names.get(k)!; };
+  const nameOf = async (id: string, p: LngLat) => { const n = /^(\d{9})\D/.exec(id)?.[1], m = /^(\d{5})\D/.exec(id)?.[1]; return (n && (await ask(n, `epcis/${n}?fields=nom`))) || (m && (await ask(m, `communes/${m}?fields=nom`))) || ask(id, `communes?lat=${p[1]}&lon=${p[0]}&fields=nom`); };
+  /** Horario; vacío si rige siempre («Mo-Su : 00:00-00:00») o si no se entiende lo que han puesto («NC»). */
+  const hours = (h: unknown) => { const x = String(h ?? '').replace(/\s*:\s+/g, ' ').trim(); return !x || x === 'NC' || /^(24\/7|Mo-Su 0?0:00-(0?0:00|23:59|24:00))$/.test(x) ? {} : { when: x }; };
   for (const f of g.features) {
     if (!f.geometry) continue;
     const p = f.properties, end = String(p.date_fin ?? ''), start = String(p.date_debut ?? '');
     if (end && end < today) continue;
     const poly: LngLat[][][] = f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : [f.geometry.coordinates], rules: LezRule[] = [];
-    for (const [k, who] of [['vp', 'car'], ['vul', 'van'], ['pl', 'truck'], ['autobus_autocars', 'bus'], ['deux_rm', 'moto']] as const) if (CRIT.includes(p[`${k}_critair`])) rules.push({ who, crit: p[`${k}_critair`], ...(p[`${k}_horaires`] ? { when: String(p[`${k}_horaires`]) } : {}) });
-    const z: LezZone = { id: `fr:${p.id}`, n: await nameOf(String(p.id)), cc: 'FR', src: 'fr', p: rings(poly.map((x) => x[0])), ...(rules.length ? { r: rules } : {}), ...(p.url_site_information ? { web: p.url_site_information } : p.url_arrete ? { web: p.url_arrete } : {}), ...(start > today ? { from: start } : {}), ...(end ? { to: end } : {}) };
+    for (const [k, who] of [['vp', 'car'], ['vul', 'van'], ['pl', 'truck'], ['autobus_autocars', 'bus'], ['deux_rm', 'moto']] as const) if (CRIT.includes(p[`${k}_critair`])) rules.push({ who, crit: p[`${k}_critair`], ...hours(p[`${k}_horaires`]) });
+    const z: LezZone = { id: `fr:${p.id}`, n: await nameOf(String(p.id), poly[0][0][Math.floor(poly[0][0].length / 2)]), cc: 'FR', src: 'fr', p: rings(poly.map((x) => x[0])), ...(rules.length ? { r: rules } : {}), ...(p.url_site_information ? { web: p.url_site_information } : p.url_arrete ? { web: p.url_arrete } : {}), ...(start > today ? { from: start } : {}), ...(end ? { to: end } : {}) };
     if (z.p.length) by.set(z.id, z);
   }
   return [...by.values()];
@@ -69,6 +72,11 @@ export function euroRules(t: Record<string, string>): LezRule[] {
   }
   return l;
 }
+/** Nombre que se pueda leer; los que solo dicen «Umweltzone» no dicen nada. */
+export const nameFrom = (t: Record<string, string>): string => {
+  const n = [t.name, t['name:es'], t['name:en'], t.int_name, t.official_name, t.short_name].find((x) => x && /^[\u0000-\u024f\u2010-\u2027]+$/.test(x)) ?? t.name ?? '';
+  return /^(umweltzone|milieuzone|zona de bajas emisiones|zona de baixes emissions|zones? à faibles [ée]missions|(ultra )?low emission zone|zbe|lez|zfe|sct|strefa czystego transportu)$/i.test(n.trim()) ? '' : n.trim();
+};
 export function rulesOf(t: Record<string, string>): LezRule[] {
   const note = t['access:note'] ?? '', when = t.opening_hours ? { when: t.opening_hours } : {}, l: LezRule[] = [];
   if (/^\s*(B|C|ECO|0)(\s*,\s*(B|C|ECO|0))*\s*$/i.test(note)) l.push({ who: 'all', dgt: note.toUpperCase().split(/\s*,\s*/).map((x) => x.trim()), ...when });
@@ -83,12 +91,15 @@ async function osm(today: string): Promise<LezZone[]> {
   for (const e of els.sort((a, b) => (a.type < b.type ? -1 : 1))) {
     const t = e.tags, parts = e.type === 'relation' ? (e.members ?? []).filter((m) => m.type === 'way' && m.role !== 'inner').map((m) => at(m.geometry)) : [at(e.geometry)], big = join(parts).filter((r) => area(r) > 40000);
     // Terminada o de otra cosa («zona sin ondas electromagnéticas»)
-    if (!big.length || (t.end_date && /^\d{4}-\d\d-\d\d$/.test(t.end_date) && t.end_date < today) || /electromagnetic|wave/i.test(`${t.description ?? ''} ${t.name ?? ''}`)) continue;
+    if (!big.length || (t.end_date && /^\d{4}-\d\d-\d\d$/.test(t.end_date) && t.end_date < today) || /electromagnetic|wave|LKW-Fahrverbot/i.test(`${t.description ?? ''} ${t.name ?? ''}`)) continue;
     const main = big.sort((a, b) => area(b) - area(a))[0], mid = main[Math.floor(main.length / 3)], cc = countryAt(mid) ?? '', start = t.start_date ?? t.opening_date ?? '';
     // Francia sale de su base oficial
     if (cc === 'FR' || !cc) continue;
-    const r = rulesOf(t), web = t.website ?? t['contact:website'] ?? t.url;
-    zones.push({ id: `${e.type[0]}${e.id}`, n: t['name:es'] ?? t.name ?? t.short_name ?? '', cc, src: 'osm', p: rings(big), ...(r.length ? { r } : {}), ...(web && /^https?:/.test(web) ? { web } : {}), ...(/^\d{4}-\d\d-\d\d$/.test(start) && start > today ? { from: start } : {}) });
+    const r = rulesOf(t);
+    // En Alemania todas piden la pegatina verde (Umweltbundesamt, «Umweltzonen in Deutschland», consultado el 28/12/2026)
+    if (cc === 'DE' && !r.some((x) => x.de)) r.unshift({ who: 'all', de: 4 });
+    const web = t.website ?? t['contact:website'] ?? t.url;
+    zones.push({ id: `${e.type[0]}${e.id}`, n: nameFrom(t), cc, src: 'osm', p: rings(big), ...(r.length ? { r } : {}), ...(web && /^https?:/.test(web) ? { web } : {}), ...(/^\d{4}-\d\d-\d\d$/.test(start) && start > today ? { from: start } : {}) });
   }
   return zones;
 }

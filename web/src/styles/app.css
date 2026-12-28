@@ -251,6 +251,9 @@ button.row:active, .row.tap:active:not(:has(.row-end button:active)) { backgroun
 .shield { display: inline-block; padding: 0.16em 0.42em 0.1em; border-radius: 0.28em; box-shadow: inset 0 0 0 0.09em currentColor, 0 0 0 1px rgb(255 255 255 / 0.85); font-weight: 800; line-height: 1.12; white-space: nowrap; border: 0.09em solid transparent; }
 .limit { display: inline-grid; place-items: center; flex: none; width: 58px; height: 58px; border-radius: 50%; background: #fff; border: 7px solid var(--sign-red); box-shadow: 0 0 0 1.5px #fff; color: #16191b; font-weight: 800; font-size: calc(25px * var(--ts, 1)); letter-spacing: -0.02em; }
 .limit.three { font-size: calc(20px * var(--ts, 1)); }
+/* Es el límite del vehículo (un camión en una autovía), no el de la señal */
+.limit { position: relative; }
+.limit > i { position: absolute; right: -11px; bottom: -9px; display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: #16191b; color: #fff; }
 .hz-sign { display: block; flex: none; }
 .hz-sign svg { width: 100%; height: 100%; display: block; }
 
@@ -715,6 +718,10 @@ i.dot.warn { background: color-mix(in srgb, var(--warn) 18%, var(--panel)); colo
 .truck-card.bad .truck-h svg, .truck-card.bad .truck-h b { color: var(--bad); }
 .truck-card.doubt .truck-h svg { color: var(--warn); }
 .truck-card .link { padding: 6px 12px; }
+.truck-card .dl-acts { padding: 4px 12px 8px; }
+.truck-card .field.range { min-height: 48px; padding: 4px 12px; font-size: calc(15px * var(--ts, 1)); }
+.ev-n { display: grid; justify-items: end; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ev-n small { font-weight: 500; color: var(--ink-2); }
 .modes { overflow-x: auto; scrollbar-width: none; }
 
 /* Horizontal: las páginas en dos columnas no caben; se limita el ancho para que las líneas se lean bien */
