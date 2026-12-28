@@ -14,15 +14,141 @@ ERROR HTTPError HTTP Error 502: Bad Gateway
 ### OpenStreetMap
 537 Counter({'way': 408, 'relation': 129})
 [('boundary', 537), ('name', 273), ('type', 158), ('source', 106), ('start_date', 85), ('website', 71), ('short_name', 63), ('int_name', 48), ('access:note', 48), ('name:en', 39), ('motor_vehicle:conditional', 28), ('opening_hours', 27), ('note', 25), ('access', 24), ('name:ca', 24), ('osmwiki', 19), ('description', 18), ('surface', 16), ('traffic_sign', 16), ('hgv:conditional', 16), ('name:zh', 16), ('alt_name', 14), ('barrier', 13), ('ref', 13), ('low_emission_zone:bus', 13), ('low_emission_zone:coach', 13), ('low_emission_zone:minibus', 13), ('low_emission_zone:motor_vehicle', 13), ('low_emission_zone:tourist_bus', 13), ('highway', 10), ('motor_vehicle', 10), ('wikipedia', 9), ('bus', 9), ('wikidata', 9), ('lanes', 8), ('lit', 8), ('bus:conditional', 7), ('fixme', 7), ('minibus', 7), ('operator', 7), ('url', 7), ('contact:website', 7), ('emergency', 7), ('maxspeed', 6), ('alt_name:en', 6), ('oneway', 5), ('sidewalk', 5), ('goods:conditional', 5), ('motorcycle', 5), ('name:el', 5), ('name:es', 5), ('toll:motorcycle', 5), ('maxspeed:type', 4), ('source:maxspeed', 4), ('zone:maxspeed', 4), ('name:prefix', 4), ('smoothness', 4), ('access:conditional', 4), ('moped:conditional', 4), ('toll:bus:conditional', 4), ('toll:coach:conditional', 4), ('toll:hgv:conditional', 4), ('toll:motor_vehicle:conditional', 4), ('name:da', 4), ('name:de', 4), ('motorcycle:conditional', 4), ('related_law', 4), ('moped', 3), ('toll:moped', 3), ('opening_date', 3)]
-w 23364770 [51.52, 7.52, 51.52, 7.52] {'highway': 'residential', 'lanes': '2', 'lit': 'yes', 'maxspeed': '30', 'maxspeed:type': 'DE:zone30', 'name': 'Akazienstraße', 'oneway': 'yes', 'oneway:bicycle': 'yes', 'sidewalk': 'separate', 'source:maxspeed': 'DE:zone30', 'surface': 'asphalt', 'zone:maxspeed': 'DE:30'}
+r 14980 [52.46, 13.28, 52.55, 13.48] {'access': 'green_sticker_germany', 'name': 'Umweltzone Berlin', 'name:cs': 'Nízkoemisní zóna Berlín', 'name:de': 'Umweltzone Berlin', 'name:en': 'Berlin Environmental Zone', 'name:es': 'Zona de baja emisión', 'name:sv': 'Miljözon', 'note': 'Sehr ungenau. Quelle mit Karten https://www.berlin.de/senuvk/umwelt/luftqualitae', 'osmwiki': 'http://wiki.openstreetmap.org/wiki/LEZ#Germany'}
+r 83302 [48.89, 8.67, 48.9, 8.72] {'access': 'green_sticker_germany', 'name': 'Umweltzone Pforzheim', 'osmwiki': 'http://wiki.openstreetmap.org/wiki/LEZ#Germany'}
+r 113379 [51.45, 7.1, 51.53, 7.35] {'access': 'green_sticker_germany', 'name': 'Umweltzone Bochum', 'note': 'http://www.bezreg-arnsberg.nrw.de/presse/2011/10/187_11/index.php', 'note:de': 'Neue Umweltzone ab 01.01.2012', 'osmwiki': 'http://wiki.openstreetmap.org/wiki/LEZ#Germany'}
+r 271888 [48.69, 9.04, 48.87, 9.32] {'access': 'green_sticker_germany', 'motor_vehicle:conditional': 'no @ (fuel=diesel AND emissions<euro_5)', 'name': 'Umweltzone Stuttgart', 'osmwiki': 'http://wiki.openstreetmap.org/wiki/LEZ#Germany'}
+r 308968 [51.5, 6.9, 51.56, 6.99] {'name': 'Umweltzone Bottrop', 'note': 'inluced in Umweltzone Ruhrgebiet', 'osmwiki': 'https://wiki.openstreetmap.org/wiki/Low_emission_zone#Germany'}
+r 374352 [48.35, 10.88, 48.39, 10.91] {'access': 'permit', 'name': 'Umweltzone', 'osmwiki': 'http://wiki.openstreetmap.org/wiki/LEZ#Germany'}
+r 1015916 [48.67, 9.04, 48.87, 9.41] {'fixme': 'Überarbeitung Stuttgart Zentrum Leuze / Wilhelme', 'hgv': 'delivery', 'name': 'LKW-Fahrverbot Stuttgart'}
+r 1462106 [51.26, 12.24, 51.42, 12.51] {'access': 'green_sticker_germany', 'fixme': 'korrekte lage anpassen', 'motor_vehicle:conditional': 'no @ (fuel=diesel AND emissions<euro_4)', 'name': 'Umweltzone Leipzig', 'osmwiki': 'http://wiki.openstreetmap.org/wiki/LEZ#Germany'}
+r 1631028 [51.31, 6.53, 51.36, 6.59] {'access': 'green_sticker_germany', 'name': 'Umweltzone Krefeld', 'osmwiki': 'http://wiki.openstreetmap.org/wiki/LEZ#Germany'}
+r 2045639 [51.33, 6.63, 51.63, 7.53] {'access': 'green_sticker_germany', 'name': 'Umweltzone Ruhrgebiet', 'osmwiki': 'https://wiki.openstreetmap.org/wiki/Low_emission_zone#Germany'}
+r 2461289 [41.8, 12.38, 41.99, 12.58] {'car_sharing': 'yes', 'name': 'Fascia Verde', 'website': 'https://romamobilita.it/it/servizi/ztl/fascia-verde-anello-ferroviario'}
+r 2573011 [44.62, 10.9, 44.66, 10.96] {'name': 'Zona Verde Modena con limitazioni alla circolazione', 'website': 'https://www.comune.modena.it/liberiamolaria/mappa'}
+r 2724570 [51.17, 6.69, 51.29, 6.88] {'access': 'green_sticker_germany', 'name': 'Umweltzone Düsseldorf', 'osmwiki': 'http://wiki.openstreetmap.org/wiki/LEZ#Germany'}
+r 2915341 [51.95, 7.62, 51.97, 7.64] {'access': 'green_sticker_germany', 'name': 'Umweltzone Münster', 'osmwiki': 'http://wiki.openstreetmap.org/wiki/LEZ#Germany'}
+r 3937563 [51.29, -0.5, 51.69, 0.3] {'alt_name': 'London LEZ', 'charge:bus:conditional': '£200 per day @ (emissions<euro_4)', 'charge:coach:conditional': '£200 per day @ (emissions<euro_4)', 'charge:goods:conditional': '£100 per day @ (emissions<euro_3 AND weight>1.205)', 'charge:hgv:conditional': '£200 per day @ (emissions<euro_4)', 'charge:minibus:conditional': '£100 per day @ (emissions<euro_3)', 'charge:motor_vehicle:conditional': '£200 per day @ (emissions<euro_4 and weight>3.5)', 'contact:website': 'https://tfl.gov.uk/modes/driving/low-emission-zone', 'name': 'London Low Emission Zone', 'operator': 'Transport for London', 'short_name': 'LEZ', 'start_date': '2008-02-04', 'toll:bus:conditional': 'yes @ (emissions<euro_4)', 'toll:coach:conditional': 'yes @ (emissions<euro_4)', 'toll:goods:conditional': 'yes @ (emissions<euro_3 AND weight>1.205)', 'toll:hgv:conditional': 'yes @ (emissions<euro_4)', 'toll:minibus:conditional': 'yes @ (emissions<euro_3)', 'toll:motor_vehicle:conditional': 'yes @ (emissions<euro_4 and weight>3.5)'}
+r 3996816 [50.0, 8.17, 50.13, 8.32] {'name': 'Umweltzone Wiesbaden'}
+r 4012591 [52.24, 8.0, 52.29, 8.09] {'access': 'green_sticker_germany', 'name': 'Umweltzone Osnabrück', 'name:de': 'Umweltzone Osnabrück', 'name:en': 'Osnabrück Environmental Zone', 'osmwiki': 'http://wiki.openstreetmap.org/wiki/LEZ#Germany'}
+r 4016166 [48.1, 11.52, 48.18, 11.62] {'access': 'green_sticker_germany', 'contact:website': 'https://stadt.muenchen.de/infos/umweltzone-muenchen.html', 'name': 'Umweltzone München', 'name:ca': 'Zona de baixes emissions de Munic', 'osmwiki': 'https://wiki.openstreetmap.org/wiki/Low_emission_zone#Germany'}
+r 4019761 [51.14, 6.39, 51.21, 6.47] {'name': 'Umweltzone Mönchengladbach', 'name:cs': 'Nízkoemisní zóny', 'name:de': 'Umweltzone Mönchengladbach', 'name:en': 'Mönchengladbach Environmental Zone', 'name:es': 'Zona de baja emisión', 'name:sv': 'Miljözon'}
+r 4453659 [50.87, 8.0, 50.9, 8.03] {'access': 'green_sticker_germany', 'name': 'Umweltzone Siegen', 'osmwiki': 'https://wiki.openstreetmap.org/wiki/Low_emission_zone#Germany'}
+r 4496501 [53.06, 8.78, 53.09, 8.84] {'access': 'green_sticker_germany', 'name': 'Umweltzone Bremen', 'osmwiki': 'https://wiki.openstreetmap.org/wiki/Low_emission_zone#Germany'}
+r 5524890 [52.11, 11.6, 52.14, 11.65] {'name': 'Umweltzone Magdeburg', 'note': 'osm_id=39931 (can be removed)'}
+r 6661692 [37.96, 23.7, 37.99, 23.76] {'alt_name:el': 'Μικρός Δακτύλιος', 'alt_name:en': 'Little Ring', 'bus': 'yes', 'description': 'Restricted area for private motor vehicles. Access restricted to private vehicle', 'emergency': 'yes', 'motor_vehicle:conditional': 'no @ (Mo-Th 07:00-20:00; Fr 07:00-15:00)', 'motorcycle': 'yes', 'name': 'Δακτύλιος Αθηνών', 'name:el': 'Δακτύλιος Αθηνών', 'name:en': 'Athens Ring', 'taxi': 'yes'}
+r 6903343 [37.91, 23.61, 38.05, 23.82] {'alt_name': 'Μεγάλος Δακτύλιος', 'alt_name:en': 'Big Ring', 'description': 'Restricted area for motor vehicles during times of very high pollution.', 'name': 'Μεγάλος Δακτύλιος Αθηνών', 'name:en': 'Big Athens Ring', 'website': 'https://www.odigostoupoliti.eu/daktilios/', 'wikipedia:el': 'Δακτύλιος Αθηνών'}
+r 6950174 [35.64, 51.38, 35.76, 51.49] {'name': 'طرح کنترل آلودگی هوای تهران', 'name:en': 'Tehran Low Emission Zone', 'note': 'رابطه طبق مستندات او.اس.ام برای low_emission_zone تعریف شده. برای طرح ترافیک راب'}
+r 7538499 [50.06, 8.59, 50.19, 8.74] {'name': 'Umweltzone Frankfurt am Main', 'name:de': 'Umweltzone Frankfurt am Main', 'name:en': 'Low Emission Zone Frankfurt'}
+r 7538500 [50.06, 8.73, 50.14, 8.84] {'name': 'Umweltzone Offenbach', 'note': '1:1 identisch zur Stadtgrenze Offenbach'}
+r 7544432 [34.3, 47.06, 34.32, 47.08] {'name': 'طرح زوج و فرد کرمانشاه', 'name:en': 'Kermanshah Low Emission Zone', 'note': 'طرح زوج و فرد کرمانشاه ورود خودروها را به داخل محدوده برحسب پلاک خودرو محدود می\u200c'}
+r 7811907 [50.37, 8.04, 50.4, 8.08] {'access': 'green_sticker_germany', 'name': 'Umweltzone Limburg an der Lahn', 'note': 'In source ist eindeutig geschildert, dass die angrenzenden Straßen nicht Teil de'}
+r 7926895 [50.89, 6.82, 51.0, 7.06] {'access': 'green_sticker_germany', 'name': 'Umweltzone Köln', 'osmwiki': 'https://wiki.openstreetmap.org/wiki/Low_emission_zone#Germany'}
+r 7966939 [50.77, 4.24, 50.91, 4.47] {'access': 'yes', 'fixme': "There are parts in the relation that don't belong in it. Official map on lez.bru", 'heavy_quadricycle:conditional': 'yes @ (fuel=electric OR fuel=hydrogen); permit @ (fuel=diesel OR fuel=diesel_hyb', 'microcar:conditional': 'yes @ (fuel=electric OR fuel=hydrogen); permit @ (fuel=diesel OR fuel=diesel_hyb', 'moped:conditional': 'yes @ (fuel=electric OR fuel=hydrogen); permit @ (fuel=diesel OR fuel=diesel_hyb', 'motor_vehicle:conditional': 'yes @ (fuel=electric OR fuel=hydrogen); permit @ (((fuel=diesel OR fuel=diesel_h', 'motorcycle:conditional': 'yes @ (fuel=electric OR fuel=hydrogen); permit @ ((fuel=diesel OR fuel=diesel_hy', 'name': 'Zone de basses émissions Bruxelles - Lage-emissiezone Brussel', 'name:fr': 'Zone de basses émissions Bruxelles', 'name:nl': 'Lage-emissiezone Brussel', 'note': 'Brussels labels Motorbike (L6–L7), but L6/L7 are quadricycles (L6e/L7e), not 2-w', 'short_name': 'Bruxelles LEZ - Brussel LEZ', 'short_name:fr': 'Bruxelles LEZ', 'short_name:nl': 'Brussel LEZ', 'source:access': 'https://lez.brussels/mytax/en/practical?tab=Agenda', 'start_date': '2018-01-01', 'website': 'https://lez.brussels/'}
+r 7966961 [51.19, 4.36, 51.24, 4.45] {'motor_vehicle:conditional': 'no @ (fuel=diesel AND emissions<euro_5; fuel=petrol AND emissions<euro_2)', 'name': 'Lage-emissiezone Antwerpen', 'start_date': '2017-02-01', 'website': 'https://www.slimnaarantwerpen.be/nl/lez'}
+r 8972953 [41.34, 2.09, 41.47, 2.24] {'access:note': 'B,C,ECO,0', 'alt_name:ca': 'ZBE Barcelona', 'name': 'Zona de Baixes Emissions Rondes de Barcelona', 'name:ca': 'Zona de Baixes Emissions Rondes de Barcelona', 'opening_hours': 'Mo-Fr 07:00-20:00', 'short_name': 'ZBE Rondes de Barcelona', 'start_date': '2020-01-01', 'website': 'https://www.zbe.barcelona/'}
+r 9385717 [51.52, -0.09, 51.53, -0.08] {'contact:website': 'https://www.islington.gov.uk/roads/ultra-low-emissions-vehicle', 'motor_vehicle:conditional': 'no @ (Mo-Fr 07:00-10:00,16:00-19:00); yes @ (fuel=electric OR permit_holder)', 'name': 'Hackney and Islington Zero Emission Zone', 'start_date': '2018-09-03'}
+r 9626436 [51.04, 3.69, 51.07, 3.75] {'motor_vehicle:conditional': 'no @ (fuel=diesel AND emissions<euro_5; fuel=petrol AND emissions<euro_2)', 'name': 'Lage-emissiezone Gent', 'start_date': '2020-01-01', 'website': 'https://stad.gent/nl/mobiliteit-openbare-werken/lage-emissiezone'}
+r 9633879 [45.4, 9.07, 45.53, 9.26] {'alt_name': 'ZTL Milano - Area B', 'alt_name:en': 'Limited Traffic Zone Milan - Area B', 'alt_name:it': 'Zona Traffico Limitato Milano - Area B', 'description': 'Milano Area B, Zona a Traffico Limitato (ZTL)', 'fee': 'no', 'motorcar:conditional': 'no @ (fuel = diesel AND emissions < euro_6; fuel=petrol AND emissions < euro_3; ', 'motorcycle:conditional': 'no @ (emissions < euro_2)', 'name': 'Area B', 'opening_hours': 'Mo-Fr 07:30-19:30; PH off'}
+r 9975922 [48.82, 2.25, 48.9, 2.42] {'alt_name': 'ZCR de Paris', 'name': 'Zone à Circulation Restreinte de la Ville de Paris'}
+r 9979634 [48.73, 2.15, 48.95, 2.57] {'access:note': "crit'air>=2", 'alt_name': 'Zone Environnementale du Grand Paris', 'name': 'Zone Environnementale Grand Paris', 'short_name': 'ZFE Grand Paris', 'start_date': '2019-07-01', 'website': 'https://www.zonefaiblesemissionsmetropolitaine.fr/'}
+r 10416492 [22.28, 114.18, 22.28, 114.19] {'bus': 'private', 'bus:conditional': 'yes @ (franchised)', 'minibus': 'no', 'motor_vehicle': 'no', 'name': '銅鑼灣專營巴士低排放區 Causeway Bay Franchised Bus Low Emission Zone', 'name:en': 'Causeway Bay Franchised Bus Low Emission Zone', 'name:zh': '銅鑼灣專營巴士低排放區'}
+r 10753747 [22.32, 114.17, 22.32, 114.17] {'bus': 'yes', 'coach': 'no', 'minibus': 'no', 'motor_vehicle': 'no', 'name': '旺角專營巴士低排放區 Mong Kok Franchised Bus Low Emission Zone', 'name:en': 'Mong Kok Franchised Bus Low Emission Zone', 'name:zh': '旺角專營巴士低排放區', 'tourist_bus': 'no'}
+r 10758169 [22.28, 114.16, 22.28, 114.16] {'bus': 'yes', 'coach': 'no', 'minibus': 'no', 'motor_vehicle': 'no', 'name': '中環專營巴士低排放區 Central Franchised Bus Low Emission Zone', 'name:en': 'Central Franchised Bus Low Emission Zone', 'name:zh': '中環專營巴士低排放區', 'tourist_bus': 'no'}
+r 10982157 [37.96, 23.7, 37.98, 23.74] {'name': 'Athens Ring - Residential Zone C'}
+r 10982158 [37.96, 23.72, 37.98, 23.75] {'name': 'Athens Ring - Residential Zone D'}
+r 10982159 [37.98, 23.71, 37.99, 23.73] {'name': 'Athens Ring - Residential Zone B'}
+r 10982160 [37.97, 23.73, 37.99, 23.76] {'name': 'Athens Ring - Residential Zone A'}
+r 12483711 [52.42, 4.87, 52.42, 4.88] {'motor_vehicle:conditional': 'no @ (fuel=diesel AND emissions<euro_4)', 'name': 'Milieuzone Amsterdam', 'website': 'https://www.amsterdam.nl/parkeren-verkeer/milieuzone-amsterdam/'}
+r 13592966 [52.29, 4.73, 52.43, 5.04] {'mofa:conditional': 'no @ (engine=ice AND det<2011)', 'moped:conditional': 'no @ (engine=ice AND det<2011)', 'name': 'Milieuzone Amsterdam brom- en snorfietsen', 'note': 'ice = internal combustion engine, det = datum eerste toelating', 'website': 'https://www.amsterdam.nl/parkeren-verkeer/milieuzone-amsterdam/informatie-per-vo'}
+r 13902330 [40.41, -3.72, 40.43, -3.69] {'description': 'Zona de bajas emisiones. Área central de acceso restringido.', 'name': 'Zona de Bajas Emisiones de Especial Protección Distrito Centro', 'name:en': 'Specially Protected Low Emission Zone (ZBEDEP) Center District', 'old_name': 'Madrid Central', 'short_name': 'ZBEDEP Distrito Centro', 'start_date': '2018-11-30', 'url': 'https://www.madrid.es/portales/munimadrid/es/Inicio/Movilidad-y-transportes/Zona'}
+r 14355023 [59.31, 18.03, 59.32, 18.07] {'moped': 'yes', 'motor_vehicle:conditional': 'no @ ((fuel=diesel AND emissions<euro_6) OR (fuel=petrol AND emissions<euro_5))', 'motorcycle': 'yes', 'name': 'Miljözon Hornsgatan', 'note': 'Miljözon klass 2 på Hornsgatan. Områden inritade efter bästa förmåga från STFS.'}
+r 15049309 [41.33, 2.02, 41.36, 2.05] {'access:note': 'B,C,ECO,0', 'name': 'Zona de Baixes Emissions de Sant Boi de Llobregat', 'name:ca': 'Zona de Baixes Emissions de Sant Boi de Llobregat', 'opening_hours': 'Mo-Fr 07:00-20:00; PH off', 'short_name': 'ZBE Sant Boi de Llobregat', 'start_date': '2024-09-01', 'website': 'https://santboi.cat/zonabaixesemissions'}
+r 15049752 [41.97, 2.81, 41.99, 2.83] {'access:note': 'B,C,ECO,0', 'name': 'Zona de Baixes Emissions de Girona', 'name:ca': 'Zona de Baixes Emissions de Girona', 'opening_hours': 'Mo-Fr 07:00-20:00; PH off', 'short_name': 'ZBE Girona', 'start_date': '2025-09-15', 'website': 'https://web.girona.cat/zbe'}
+r 15050129 [41.36, 2.04, 41.38, 2.08] {'access:note': 'B,C,ECO,0', 'name': 'Zona de Baixes Emissions de Sant Joan Despí', 'name:ca': 'Zona de Baixes Emissions de Sant Joan Despí', 'opening_hours': 'Mo-Fr 07:00-20:00', 'short_name': 'ZBE Sant Joan Despí', 'start_date': '2022-01-01', 'website': 'https://sjdespi.cat/la-ciutat-per-temes/medi-ambient/zbe'}
+r 15050292 [41.54, 2.1, 41.55, 2.12] {'access:note': 'B,C,ECO,0', 'name': 'Zona de Baixes Emissions de Sabadell', 'name:ca': 'Zona de Baixes Emissions de Sabadell', 'opening_hours': 'Mo-Fr 07:00-20:00', 'short_name': 'ZBE Sabadell', 'start_date': '2025-09-15', 'website': 'https://web.sabadell.cat/zbe'}
+r 15050602 [41.56, 2.0, 41.57, 2.02] {'access:note': 'B,C,ECO,0', 'name': 'Zona de Baixes Emissions de Terrassa', 'name:ca': 'Zona de Baixes Emissions de Terrassa', 'opening_hours': 'Mo-Fr 07:00-20:00; PH off', 'short_name': 'ZBE Terrassa', 'start_date': '2025-05-01', 'website': 'https://www.terrassa.cat/zbe'}
+r 15050786 [41.54, 2.44, 41.54, 2.45] {'access:note': 'B,C,ECO,0', 'alt_name:ca': 'Illa de vianants del Centre', 'name': 'Zona de Baixes Emissions de Mataró', 'name:ca': 'Zona de Baixes Emissions de Mataró', 'opening_hours': 'Mo-Fr 07:00-20:00; PH off', 'short_name': 'ZBE Mataró', 'start_date': '2025-12-09', 'website': 'https://www.mataro.cat/sites/zbe/'}
+r 15050896 [41.6, 2.28, 41.61, 2.29] {'access:note': 'B,C,ECO,0', 'name': 'Zona de Baixes Emissions de Granollers', 'name:ca': 'Zona de Baixes Emissions de Granollers', 'opening_hours': 'Mo-Fr 07:00-20:00; PH off', 'short_name': 'ZBE Granollers', 'start_date': '2025-12-31', 'website': 'https://www.granollers.cat/zbe'}
+r 15051133 [41.49, 2.03, 41.49, 2.04] {'access:note': 'B,C,ECO,0', 'name': 'Zona de Baixes Emissions de Rubí', 'name:ca': 'Zona de Baixes Emissions de Rubí', 'opening_hours': 'Mo-Fr 07:00-20:00; PH off', 'short_name': 'ZBE Rubí', 'start_date': '2025-12-31', 'website': 'https://www.rubi.cat/ca/temes/mobilitat/zbe'}
+r 15051254 [41.22, 1.72, 41.23, 1.73] {'access:note': 'B,C,ECO,0', 'name': 'Zona de Baixes Emissions de Vilanova i la Geltrú', 'name:ca': 'Zona de Baixes Emissions de Vilanova i la Geltrú', 'opening_hours': 'Mo-Fr 08:00-21:00', 'short_name': 'ZBE Vilanova i la Geltrú', 'start_date': '2026', 'website': 'https://www.vilanova.cat/mobilitat/zbe'}
+r 15051470 [41.11, 1.24, 41.12, 1.26] {'access:note': 'B,C,ECO,0', 'name': 'Zona de Baixes Emissions de Tarragona', 'name:ca': 'Zona de Baixes Emissions de Tarragona', 'opening_hours': 'Mo-Fr 07:00-19:00;PH off', 'related_law': '2023/1-G216_8', 'short_name': 'ZBE Tarragona', 'start_date': '2025-12-31', 'website': 'https://zbe.tarragona.cat/'}
+r 15052225 [41.14, 1.1, 41.16, 1.12] {'access:note': 'B,C,ECO,0', 'name': 'Zona de Baixes Emissions de Reus', 'name:ca': 'Zona de Baixes Emissions de Reus', 'name:en': 'Low Emission Zone of Reus', 'name:es': 'Zona de Bajas Emisiones de Reus', 'opening_hours': 'Mo-Fr 07:00-19:00;PH off', 'related_law': '2025-04328', 'short_name': 'ZBE Reus', 'start_date': '2025-12-01', 'website': 'https://mobilitat.reus.cat/zbe'}
+r 15052307 [41.28, 1.97, 41.29, 1.99] {'access:note': 'B,C,ECO,0', 'name': 'Zona de Baixes Emissions de Castelldefels', 'name:ca': 'Zona de Baixes Emissions de Castelldefels', 'opening_hours': 'Mo-Fr 07:00-20:00; PH off', 'short_name': 'ZBE Castelldefels', 'start_date': '2026-01-01'}
+r 15052609 [41.43, 2.21, 41.47, 2.27] {'access:note': 'B,C,ECO,0', 'name': 'Zona de Baixes Emissions de Badalona', 'name:ca': 'Zona de Baixes Emissions de Badalona', 'opening_date': '2027-01-01', 'opening_hours': 'Mo-Fr 07:00-20:00; PH off', 'short_name': 'ZBE Badalona', 'website': 'https://www.badalona.cat/ca/serveis-ajuntament/transports-i-mobilitat/programes-'}
+r 15052861 [41.44, 2.24, 41.45, 2.25] {'access:note': 'B,C,ECO,0', 'name': "Zona d'Ultra Baixes Emissions de Badalona", 'name:ca': "Zona d'Ultra Baixes Emissions de Badalona", 'opening_date': '2027-01-01', 'short_name': 'ZUBE Badalona'}
+r 15088783 [43.56, 1.36, 43.65, 1.5] {'access:note': "crit'air>=3", 'name': 'ZFEm de Toulouse Métropole', 'ref': '243100518-ZFE-001;243100518-ZFE-002;243100518-ZFE-003;243100518-ZFE-004'}
+r 15282798 [-17.41, -66.16, -17.38, -66.15] {'bus': 'yes', 'charge': '100 BOB', 'description': 'Área restringida para vehículos motorizados privados según terminación de placas', 'description:en': 'This area is restricted to private motor vehicles based on license plate numbers', 'emergency': 'yes', 'loc_name': 'Restricción Vehicular Cochabamba', 'minibus': 'yes', 'motor_vehicle:conditional': 'no @ (Mo-Fr 07:30-19:00)', 'name': 'Restricción Vehicular al Área Central de Cochabamba', 'related_law': 'OM 4394/2012', 'share_taxi': 'yes', 'small_electric_vehicle': 'yes', 'source:url': 'https://biblioteca.concejocbba.gob.bo/ORDENANZA/OM_4394_2012.pdf', 'start_date': '2012-04-04'}
+r 15479588 [51.44, -2.63, 51.46, -2.58] {'lez:class': 'D', 'name': 'Bristol Clean Air Zone', 'short_name': 'Bristol CAZ'}
+r 15532412 [43.47, 3.74, 43.69, 3.97] {'access:note': "crit'air>=2", 'name': 'Zone a faibles emission Montpellier', 'ref': '243400017-ZFE-001'}
+r 15582656 [49.39, 1.01, 49.51, 1.19] {'access:note': "crit'air>=3", 'motor_vehicle': 'permit', 'name': 'ZFE Métropole Rouen Normandie', 'ref': '2000234140-ZFE-003', 'start_date': '2022-09-01', 'website': 'https://zfe.metropole-rouen-normandie.fr/'}
+r 15883541 [57.03, 9.9, 57.06, 9.95] {'name': 'Aalborg Miljøzone', 'name:da': 'Aalborg Miljøzone', 'name:en': 'Aalborg Low-Emission Zone', 'note': 'the boundary is somewhat complicated due to bridges - see notes on the individua'}
+r 16020484 [48.43, 7.54, 48.7, 7.9] {'access:note': "crit'air>=3", 'alt_name': 'ZFE de Strasbourg', 'name': "Zone à faibles émissions de l'Eurométropole de Strasbourg", 'name:fr': "Zone à faibles émissions de l'Eurométropole de Strasbourg", 'ref': '246700488-ZFE-001;246700488-ZFE-002;246700488-ZFE-003', 'start_date': '2023-01-01'}
+r 16330776 [48.85, 9.04, 48.98, 9.33] {'access': 'green_sticker_germany', 'name': 'Umweltzone Ludwigsburg und Umgebung'}
+r 16389126 [53.37, -1.48, 53.39, -1.45] {'alt_name': 'Sheffield CAZ', 'fixme': 'detach from highways', 'name': 'Sheffield Clean Air Zone', 'start_date': '2023-02-27', 'toll:motorcycle': 'no', 'website': 'https://www.sheffield.gov.uk/clean-air-zone-sheffield'}
+r 16683153 [42.69, 23.31, 42.71, 23.34] {'name': 'Нискоемисионна зона "Малък ринг"', 'note': 'Важи от 01 дек. до 28/29 фев.;Важи за бензин<=евро 2 и дизел <=евро 3, от 01.12.'}
+r 17139028 [43.67, 7.22, 43.71, 7.28] {'access:note': "crit'air>=4; hgv @ crit'air>=3", 'name': 'Zone à Faibles Emissions', 'ref': '200030195-ZFE-001;200030195-ZFE-002;200030195-ZFE-003'}
+r 17164990 [43.26, 5.35, 43.33, 5.41] {'access:note': "crit'air>=3", 'name': 'ZFE-m de Marseille', 'ref': '200054807-ZFE-001;200054807-ZFE-002;200054807-ZFE-003'}
+r 17211921 [41.48, 2.08, 41.51, 2.16] {'access:note': 'B,C,ECO,0', 'name': 'Zona de Baixes Emissions de Cerdanyola del Vallès', 'name:ca': 'Zona de Baixes Emissions de Cerdanyola del Vallès', 'opening_hours': 'Mo-Fr 07:00-20:00; PH off', 'short_name': 'ZBE Cerdanyola del Vallès', 'start_date': '2024-07-01', 'website': 'https://www.cerdanyola.cat/mobilitat/zones-de-baixes-emissions-zbe'}
+r 17296491 [55.94, -3.22, 55.96, -3.17] {'operator': 'City of Edinburgh Council', 'start_date': '2024-06-01'}
+r 17558121 [42.34, -3.71, 42.34, -3.7] {'name': 'Zona de Bajas Emisiones de Burgos'}
+r 17654053 [54.89, 23.88, 54.9, 23.9] {'access': 'yes', 'charge': '2 EUR', 'fee': 'yes'}
+r 17748798 [51.75, -1.26, 51.75, -1.26] {'contact:website': 'https://www.oxfordshire.gov.uk/zez', 'fee:conditional': 'yes @ (Mo-Su 07:00-19:00); no @ (fuel=electric OR permit_holder)', 'name': 'Oxford Zero Emission Zone', 'start_date': '2022-02-28'}
+r 17790109 [41.3, 1.99, 41.31, 2.01] {'access:note': 'B,C,ECO,0', 'name': 'Zona de Baixes Emissions de Gavà', 'name:ca': 'Zona de Baixes Emissions de Gavà', 'opening_hours': 'Mo-Fr 07:00-20:00; PH off', 'short_name': 'ZBE Gavà', 'start_date': '2024-07-01', 'website': 'https://www.gavaciutat.cat/zones-baixes-emissions'}
+r 17790285 [41.31, 1.99, 41.33, 2.03] {'access:note': 'B,C,ECO,0', 'name': 'Zona de Baixes Emissions de Viladecans', 'name:ca': 'Zona de Baixes Emissions de Viladecans', 'opening_hours': 'Mo-Fr 07:00-20:00; PH off', 'short_name': 'ZBE Viladecans', 'start_date': '2024-09-01', 'website': 'https://www.viladecans.cat/ca/zbe'}
+r 17792822 [52.22, 20.96, 52.27, 21.08] {'motor_vehicle:conditional': 'no @ (fuel=diesel AND emissions<euro_4; fuel=petrol AND emissions<euro_2)', 'name': 'Strefa Czystego Transportu', 'short_name': 'SCT', 'start_date': '2024-07-01', 'website': 'https://transport.um.warszawa.pl/sct'}
+r 17878642 [57.14, -2.11, 57.15, -2.09] {'contact:website': 'https://www.aberdeencity.gov.uk/services/roads-transport-and-parking/low-emissio', 'name': 'Aberdeen Low Emission Zone', 'operator': 'Aberdeen City Council', 'short_name': 'LEZ', 'start_date': '2022-05-30', 'toll:bus:conditional': 'yes @ (emissions<euro_6)', 'toll:coach:conditional': 'yes @ (emissions<euro_6)', 'toll:hgv:conditional': 'yes @ (emissions<euro_6)', 'toll:moped': 'no', 'toll:motor_vehicle:conditional': 'yes @ (fuel=petrol AND emissions<euro_4); yes @ (fuel=diesel AND emissions<euro_', 'toll:motorcycle': 'no'}
+r 17878889 [55.85, -4.27, 55.87, -4.24] {'alt_name': 'Glasgow LEZ', 'contact:website': 'https://www.glasgow.gov.uk/LEZ', 'name': 'Glasgow Low Emission Zone', 'short_name': 'LEZ', 'start_date': '2023-06-01', 'toll:bus:conditional': 'yes @ (emissions<euro_6)', 'toll:coach:conditional': 'yes @ (emissions<euro_6)', 'toll:hgv:conditional': 'yes @ (emissions<euro_6)', 'toll:moped': 'no', 'toll:motor_vehicle:conditional': 'yes @ (fuel=petrol AND emissions<euro_4); yes @ (fuel=diesel AND emissions<euro_', 'toll:motorcycle': 'no'}
+r 17998541 [40.3, -3.74, 40.31, -3.72] {'description': 'Zona de bajas emisiones. Área central de acceso restringido.', 'motor_vehicle:conditional': 'no @ ((fuel=diesel AND emissions<euro_4) OR (fuel=petrol AND emissions<euro_3))', 'name': 'Zona de Bajas Emisiones de Getafe', 'name:en': 'Low Emission Zone Getafe', 'short_name': 'ZBE Getafe', 'start_date': '2025-01-01'}
+r 18092918 [43.47, 11.15, 43.47, 11.16] {}
+r 18111920 [41.65, -4.73, 41.66, -4.72] {'name': 'Zona de Bajas Emisiones de Valladolid', 'short_name': 'ZBE de Valladolid', 'start_date': '2025-01-01'}
+r 18423990 [44.78, -0.68, 44.89, -0.5] {'access:note': "crit'air>=5"}
+r 18435358 [45.68, 2.94, 45.87, 3.29] {'access:note': "goods,hgv @ crit'air>=5"}
+r 18444514 [48.6, 6.07, 48.74, 6.29] {'access:note': "goods,hgv @ crit'air>=4"}
+r 18456531 [45.36, 4.25, 45.55, 4.66] {'access:note': "goods,hgv @ crit'air>=3", 'ref': '244200770-ZFE-002'}
+r 18459676 [50.5, 2.79, 50.79, 3.27] {'access:note': "crit'air>=5", 'name': 'ZFE Lille Métropole'}
+r 18463714 [45.7, 4.76, 45.82, 4.91] {'access:note': "crit'air>=2", 'ref': '200046977-ZFE-001'}
+r 18482171 [49.22, 3.97, 49.26, 4.07] {'access:note': "crit'air>=3", 'ref': '200067213-ZFE-001'}
+r 18510651 [43.28, -0.41, 43.34, -0.3] {'access:note': "crit'air>=5 de 9h à 18h, du lundi au vendredi"}
+r 18531283 [46.17, 6.19, 46.21, 6.31] {'access:note': "crit'air>=5", 'ref': '200011773-ZFE-001', 'start_date': '2025-01-01'}
+r 18531643 [45.87, 6.08, 45.94, 6.18] {'access:note': "crit'air>=5", 'start_date': '2025-01-01'}
+r 18543739 [41.65, -0.89, 41.66, -0.87] {'alt_name': 'Zona de Bajas Emisiones de Zaragoza', 'name': 'Zona de Bajas Emisiones Casco Histórico', 'short_name': 'ZBE Casco Histórico', 'website': 'https://www.zaragoza.es/sede/portal/movilidad/bajas-emisiones/'}
+r 18572209 [45.1, 5.64, 45.25, 5.82] {'access:note': "crit'air>=3", 'name': 'ZFE Grenoble', 'note': 'tracé "au mieux" en attendant les données en OpenData de la Métropole de Grenobl', 'start_date': '2025-01-01'}
+r 18573545 [49.48, 0.07, 49.54, 0.2] {'access:note': "crit'air>=5", 'start_date': '2025-01-01'}
+r 18589804 [49.14, -0.43, 49.2, -0.3] {'access:note': "crit'air>=5", 'name': 'ZFE Caen', 'start_date': '2025-01-01', 'website': 'https://caenlamer.fr/zone-faibles-emissions#galery;https://caenlamer.fr/sites/ca'}
+r 18591802 [47.44, -0.61, 47.5, -0.51] {'access:note': "crit'air>=5", 'start_date': '2025-01-01'}
+r 18642041 [45.05, 5.57, 45.3, 5.83] {'access:note': "crit'air>=3", 'alt_name': 'ZFE Grenoble VUT PL', 'end_date': '01/07/2030', 'name': 'ZFE Grenoble utilitaires et poids lourds', 'note': 'Tracé "au mieux" en attendant les données en OpenData de la Métropole de Grenobl', 'start_date': '01/07/2022'}
+r 18781011 [37.15, -3.63, 37.21, -3.57] {'name': 'Zona de Bajas Emisiones de Granada', 'short_name': 'ZBE Granada', 'start_date': '2025-10-01'}
+r 18957600 [45.45, 9.16, 45.48, 9.21] {'alt_name': 'ZTL Milano - Area C', 'alt_name:en': 'Limited Traffic Zone Milan - Area C', 'alt_name:it': 'Zona Traffico Limitato Milano - Area C', 'description': 'Milano Area C, ZTL, Zona a Traffico Limitato, Zona a Pedaggio,', 'motor_vehicle:electric': 'yes', 'motorcar:conditional': 'no @ (fuel = diesel AND emissions < euro_6; fuel=petrol AND emissions < euro_4; ', 'motorcycle:conditional': 'no @ (emissions < euro_3)', 'name': 'Area C', 'toll:motorcar:conditional': 'yes @ (Mo-Fr 7:30-19:30; PH off)', 'toll:motorcycle': 'no', 'toll:psv': 'no'}
+r 19100581 [52.06, 4.28, 52.1, 4.34] {'hgv:conditional': 'no @ (fuel=diesel AND emissions<euro_4)', 'name': 'Milieuzone Den Haag', 'traffic_sign': 'NL:C22a', 'website': 'https://www.denhaag.nl/nl/in-de-stad/verkeer-en-vervoer/milieuzone-den-haag.htm'}
+r 19205738 [43.74, 11.19, 43.81, 11.3] {'alt_name': 'ZTL Firenze - Scudo Verde', 'alt_name:en': 'Limited Traffic Zone Florence - Green Shield', 'alt_name:it': 'Zona Traffico Limitato Firenze - Scudo Verde', 'check_date': '2025-06-03', 'contact:email': 'sit@cittametropolitana.fi.it', 'description': 'Zona a Basse Emissioni - Divieto di accesso a:\n- Ciclomotori, Motocicli e Autove', 'name': 'ZTL Scudo Verde', 'note': '- Tracciato sulla base del dataset PUMS convertito da Monte Mario:\n- Corretto pe', 'source:url': 'https://geodati.gov.it/geoportale/visualizzazione-metadati/scheda-metadati/?uuid', 'source_ref:url': 'http://pubblicazioni.cittametropolitana.fi.it/geoserver/pian_pums_2021/pums_prog', 'start_date': '2025-04-01'}
+r 19245491 [43.35, -4.05, 43.35, -4.04] {'access:conditional': 'no @ Mo-Sa 08:00-14:00', 'description': 'Zona de bajas emisiones. Área central de acceso restringido para vehculos sin di', 'motor_vehicle:conditional': 'yes @ Mo-Sa 14:00-24:00, Su, PH', 'name': 'Zona de Bajas Emisiones de Torrelavega', 'short_name': 'ZBE Torrelavega', 'start_date': '2025-06-10', 'website': 'https://www.zbetorrelavega.com'}
+r 19270488 [13.69, 100.47, 13.83, 100.58] {'name': 'เขตควบคุมมลพิษต่ำวงแหวนรัชดาภิเษก', 'name:en': 'Ratchadaphisek Ring Low Emission Zone', 'name:th': 'เขตควบคุมมลพิษต่ำวงแหวนรัชดาภิเษก', 'website': 'https://greener.bangkok.go.th/lez2024/'}
+r 19270576 [13.62, 100.4, 13.96, 100.7] {'name': 'เขตควบคุมมลพิษต่ำวงแหวนกาญจนาภิเษก', 'name:en': 'Kanchanaphisek Ring Low Emission Zone', 'name:th': 'เขตควบคุมมลพิษต่ำวงแหวนกาญจนาภิเษก', 'website': 'https://greener.bangkok.go.th/lez2024/'}
+r 19274185 [45.76, 4.83, 45.77, 4.84] {'motor_vehicle': 'permit', 'name': "Zone à trafic limité de la Presqu'ile", 'start_date': '2025-06-21'}
+r 19296768 [42.59, -5.58, 42.6, -5.57] {'name': 'Zona de Bajas Emisiones de León', 'short_name': 'ZBE de León', 'start_date': '2025-11-07'}
+r 19881405 [42.66, 23.29, 42.71, 23.36] {'name': 'Нискоемисионна зона "Голям ринг"'}
+r 20019840 [43.46, -3.81, 43.47, -3.8] {'access:conditional': 'no @ Mo-Sa 08:00-19:00', 'description': 'Zona de bajas emisiones. Área central de acceso restringido para vehculos sin di', 'hgv:conditional': 'no @ (fuel=diesel AND emissions<euro_4)', 'motor_vehicle:conditional': 'no @ ((fuel=diesel AND emissions<euro_4) OR (fuel=gasoline AND emissions<euro_3)', 'motorcycle:conditional': 'no @ (emissions<euro_2)', 'name': 'Zona de Bajas Emisiones de Santander', 'note': 'Actualizar etiquetado tras 2 años de su implantación. Fase 2: se prohibirán tamb', 'psv:conditional': 'no @ (fuel=diesel AND emissions<euro_4)', 'short_name': 'ZBE Santander', 'start_date': '2026-01-01'}
+r 20050039 [49.99, 19.8, 50.12, 20.07] {'motor_vehicle:conditional': 'no @ (fuel=petrol AND emissions<euro_4; fuel=diesel AND emissions<euro_6)', 'name': 'Strefa Czystego Transportu w Krakowie', 'short_name': 'SCT', 'source:geometry': 'https://ztpk-gmk-2.hub.arcgis.com/datasets/f582ade825ed4c65827c926fe50526bd_0/ex', 'start_date': '2026-01-01', 'website': 'https://sct.zdmk.krakow.pl/'}
+r 20085030 [43.53, 10.3, 43.56, 10.33] {'carpool': 'yes', 'description': 'divieto di circolazione 24/7 per alcuni veicoli di classe EURO 0 ed EURO 1; vede', 'disabled': 'yes', 'electric_vehicle': 'yes', 'emergency': 'yes', 'hgv:conditional': 'no @ (emissions<euro_1)', 'moped:conditional': 'no @ (emissions<euro_2)', 'motor_vehicle': 'yes', 'motorcar:conditional': 'no @ ((fuel:gasoline AND emissions<euro_1) OR (fuel:diesel AND emissions<euro_2)', 'name': 'Delimitazione area urbana ai fini del contenimento delle emissioni delle PM10', 'related_law': 'Ordinanza № 87776 del 02/11/2009 del Comune di Livorno', 'start_date': '2009-11-02', 'url': 'https://wiki.openstreetmap.org/wiki/Livorno#Zona_a_basse_emissioni'}
+r 20501499 [53.42, 14.55, 53.43, 14.56] {'motor_vehicle:conditional': 'no @ (fuel=diesel AND emissions<euro_4; fuel=petrol AND emissions<euro_3)', 'name': 'Strefa Czystego Transportu w Szczecinie', 'short_name': 'SCT Szczecin', 'start_date': '2026-04-17', 'website': 'https://spp.szczecin.pl/informacja/o-sct'}
+r 20736632 [44.4, 8.91, 44.43, 8.97] {'access:conditional': 'yes @ (Mo -Th 19:00-07:00; Sa-Su)', 'emergency': 'yes', 'fixme': 'aggiungere conditional per diesel e altri veicoli, attualmante è impostato per s', 'url': 'https://www.comune.genova.it/tutti-gli-argomenti/ambiente/aria/limitazione-alla-', 'vehicle:conditional': 'no @ (emissions < euro_2)'}
+r 21169532 [29.39, 106.44, 29.63, 106.62] {'emergency': 'yes', 'goods:conditional': 'no @ (7:00-22:00 OR (fuel=diesel AND emissions<china_5))', 'name': '重庆中心城区内环快速路限行区', 'psv': 'yes'}
+r 21448062 [30.57, 103.93, 30.79, 104.21] {'emergency': 'yes', 'goods:conditional': 'no @ (7:30-22:00 OR (fuel=diesel AND emissions<china_5))', 'name': '成都中心城区限行区', 'psv': 'yes'}
+r 21458898 [39.96, -4.84, 39.96, -4.83] {'name': 'Zona de Bajas Emisiones 2 de Talavera de la Reina', 'official_name': 'Zona de Bajas Emisiones 2: Casco Histórico, de Talavera de la Reina', 'short_name': 'ZBE 2 Talavera de la Reina', 'start_date': '2026-10-14'}
+r 21458899 [39.96, -4.83, 39.96, -4.83] {'name': 'Zona de Bajas Emisiones 1 de Talavera de la Reina', 'official_name': 'Zona de Bajas Emisiones 1: Trinidad, de Talavera de la Reina', 'short_name': 'ZBE 1 Talavera de la Reina', 'start_date': '2026-10-14'}
+r 21478256 [42.14, 24.74, 42.15, 24.75] {'bus': 'yes', 'motor_vehicle': 'private @ (Oct 01-Apr 30 AND emissions < euro_2); private @ (Oct 01-Apr 30 AND f', 'motorcycle': 'yes', 'name': 'Малкия ринг'}
+r 21645317 [40.31, -3.89, 40.64, -3.52] {'name': 'Madrid Zona de Bajas Emisiones', 'name:en': 'Madrid Low Emission Zone', 'short_name': 'Madrid ZBE', 'start_date': '2025-01-01', 'url': 'https://www.madrid.es/portales/munimadrid/es/Inicio/Movilidad-y-transportes/Zona'}
+r 21911779 [42.22, -8.76, 42.24, -8.7] {'name': 'Zonas de Baixas Emisións do Concello de Vigo', 'related_law:url': 'https://gaia.xunta.gal/sites/default/files/lexislacion/or.mu_.baixas-emisions-vi', 'short_name': 'ZBE Vigo', 'start_date': '2026-09-10'}
+r 23104229 [41.46, 2.07, 41.48, 2.1] {'access:note': 'B,C,ECO,0', 'name': 'Zona de Baixes Emissions de Sant Cugat del Vallès', 'name:ca': 'Zona de Baixes Emissions de Sant Cugat del Vallès', 'opening_hours': 'Mo-Fr 07:00-20:00; PH off', 'short_name': 'ZBE Sant Cugat del Vallès', 'start_date': '2021-05-01', 'website': 'https://www.santcugat.cat/web/zona-baixes-emissions'}
+r 23135166 [42.23, -8.72, 42.24, -8.72] {'name': 'Zona de Baixas Emisións Praza de Portugal', 'short_name': 'ZBE Praza de Portugal'}
+r 23161705 [50.26, 19.02, 50.26, 19.04] {'motor_vehicle:conditional': 'no @ (fuel=diesel AND emissions<euro_5; fuel=petrol AND emissions<euro_3)', 'name': 'Strefa Czystego Transportu w Katowicach', 'short_name': 'SCT', 'start_date': '2026-06-29', 'website': 'https://katowice.eu/strefa-czystego-transportu'}
 w 23474164 [48.37, 10.88, 48.38, 10.88] {}
-w 34822213 [51.52, 7.52, 51.52, 7.52] {'highway': 'residential', 'lanes': '2', 'lit': 'yes', 'maxspeed': '30', 'maxspeed:type': 'DE:zone30', 'name': 'Akazienstraße', 'oneway': 'no', 'sidewalk': 'separate', 'source:maxspeed': 'DE:zone30', 'surface': 'asphalt', 'zone:maxspeed': 'DE:30'}
 w 43622198 [51.54, 6.92, 51.55, 6.93] {}
 w 88432808 [37.96, 23.74, 37.97, 23.75] {'int_name': 'Imittou', 'name': 'Υμηττού'}
 w 146717687 [50.7, 7.07, 50.76, 7.14] {'name': 'Umweltzone Bonn', 'start_date': '2010-01-01'}
 w 151324201 [51.51, 6.93, 51.56, 6.99] {}
 w 151324203 [51.52, 6.91, 51.54, 6.92] {}
-w 284415939 [51.54, 7.13, 51.54, 7.13] {'destination:arrow:lanes': 'right', 'destination:colour:lanes': ';white;white', 'destination:lanes': 'Gelsenkirchen-Bismarck;Ahlmannshof;Schalke', 'destination:symbol:lanes': ';industrial;industrial', 'highway': 'motorway_link', 'lanes': '1', 'oneway': 'yes', 'surface': 'asphalt', 'turn:lanes': 'right'}
 w 296091965 [51.64, -0.27, 51.64, -0.27] {}
 w 296091967 [51.62, -0.32, 51.64, -0.26] {}
 w 300438293 [51.48, 11.95, 51.51, 11.99] {}
@@ -57,360 +183,3 @@ w 448949623 [37.98, 23.76, 37.99, 23.76] {'int_name': 'Mesogeion', 'name': 'Με
 w 448949624 [37.97, 23.75, 37.99, 23.76] {'int_name': 'Michalakopoulou', 'name': 'Μιχαλακοπούλου'}
 w 448949625 [37.97, 23.7, 37.98, 23.72] {'int_name': 'Peiraios', 'name': 'Πειραιώς'}
 w 448949626 [37.99, 23.72, 37.99, 23.72] {'int_name': 'Plateia Karaiskaki', 'name': 'Πλατεία Καραϊσκάκη'}
-w 448949627 [37.97, 23.75, 37.97, 23.75] {'int_name': 'Spyrou Merkouri', 'name': 'Σπύρου Μερκούρη'}
-w 448949628 [37.99, 23.76, 37.99, 23.76] {'int_name': 'Feidippidou', 'name': 'Φειδιππίδου'}
-w 448949629 [37.96, 23.7, 37.97, 23.72] {'int_name': 'Chamosternas', 'name': 'Χαμοστέρνας'}
-w 464309371 [45.72, 4.77, 45.82, 4.91] {}
-w 467986112 [37.97, 23.78, 37.99, 23.79] {'int_name': 'Katechaki', 'name': 'Κατεχάκη'}
-w 467986113 [37.95, 23.77, 37.97, 23.79] {'int_name': 'Perimetriki Ymittou', 'name': 'Περιμετρική Υμηττού'}
-w 467986114 [37.92, 23.75, 37.95, 23.77] {'int_name': 'Eleftheriou Venizelou', 'name': 'Ελευθερίου Βενιζέλου'}
-w 467986115 [37.92, 23.75, 37.92, 23.75] {'int_name': 'Kritis', 'name': 'Κρήτης'}
-w 467986116 [37.91, 23.74, 37.92, 23.74] {'int_name': 'Vouliagmenis', 'name': 'Βουλιαγμένης'}
-w 467986119 [37.91, 23.72, 37.91, 23.74] {'int_name': 'Alimou', 'name': 'Αλίμου'}
-w 467988589 [38.02, 23.77, 38.03, 23.79] {'int_name': 'Kapodistriou', 'name': 'Καποδιστρίου'}
-w 467988590 [38.04, 23.76, 38.04, 23.77] {'int_name': 'Kastamonis', 'name': 'Κασταμονής'}
-w 467988591 [38.03, 23.77, 38.04, 23.77] {'int_name': 'Kymis', 'name': 'Κύμης'}
-w 467988592 [38.05, 23.75, 38.05, 23.75] {'int_name': 'Anagenniseos', 'name': 'Αναγεννήσεως'}
-w 467992722 [38.0, 23.69, 38.05, 23.75] {'int_name': 'Ethniki Odos Athinon-Lamias', 'name': 'Εθνική Οδός Αθηνών-Λαμίας'}
-w 467992723 [38.0, 23.69, 38.0, 23.69] {'int_name': 'Athinon', 'name': 'Αθηνών'}
-w 468006008 [37.91, 23.61, 37.96, 23.72] {'int_name': 'Paraliaki Leoforos', 'name': 'Παραλιακή λεωφόρος'}
-w 468006025 [37.96, 23.61, 37.98, 23.67] {'int_name': 'Grigoriou Lampraki', 'name': 'Γρηγορίου Λαμπράκη', 'name:etymology:wikidata': 'Q700611'}
-w 468012116 [37.92, 23.74, 37.92, 23.75] {'int_name': 'Anexartisias', 'name': 'Ανεξαρτησίας'}
-w 468014603 [38.02, 23.81, 38.02, 23.82] {'int_name': 'Agias Paraskevis', 'name': 'Αγίας Παρασκευής'}
-w 468014604 [38.01, 23.82, 38.02, 23.82] {'int_name': 'Chalandriou', 'name': 'Χαλανδρίου'}
-w 468014605 [37.99, 23.78, 38.0, 23.78] {'int_name': 'Mesogeion', 'name': 'Μεσογείων', 'name:el': 'Μεσογείων', 'name:prefix': 'Λεωφόρος', 'smoothness': 'excellent', 'surface': 'asphalt'}
-w 468015644 [38.02, 23.8, 38.02, 23.81] {'int_name': 'Papanikoli', 'name': 'Παπανικολή', 'surface': 'asphalt'}
-w 468019014 [38.04, 23.75, 38.05, 23.76] {'int_name': 'Alekou Panagouli', 'name': 'Αλέκου Παναγούλη'}
-w 495061298 [38.0, 23.78, 38.0, 23.78] {'int_name': 'Mesogeion', 'name': 'Μεσογείων', 'name:el': 'Μεσογείων', 'name:prefix': 'Λεωφόρος', 'smoothness': 'excellent', 'surface': 'asphalt'}
-w 495061300 [38.0, 23.78, 38.01, 23.82] {'int_name': 'Mesogeion', 'name': 'Μεσογείων', 'name:el': 'Μεσογείων', 'name:prefix': 'Λεωφόρος', 'smoothness': 'excellent', 'surface': 'asphalt'}
-w 521526351 [34.31, 47.06, 34.32, 47.08] {'name': 'Restricted Traffic Boundary'}
-w 546913664 [50.38, 8.07, 50.38, 8.08] {'note': 'sowohl Karte als auch beschreibender Text im Luftreinhalteplan, die die LEZ besc'}
-w 546913665 [50.38, 8.05, 50.38, 8.05] {'note': 'hier passt die Karte im Luftreinhalteplan nicht zum Text, der den Verlauf der LE'}
-w 546913668 [50.37, 8.06, 50.38, 8.08] {}
-w 546913669 [50.38, 8.05, 50.4, 8.08] {}
-w 548753619 [51.52, 7.51, 51.52, 7.52] {'highway': 'residential', 'incline': 'down', 'lanes': '2', 'lit': 'yes', 'maxspeed': '30', 'maxspeed:type': 'DE:zone30', 'name': 'Akazienstraße', 'sidewalk': 'separate', 'source:maxspeed': 'DE:zone30', 'surface': 'asphalt', 'zone:maxspeed': 'DE:30'}
-w 552906279 [51.52, 7.52, 51.52, 7.52] {'highway': 'residential', 'lane_markings': 'no', 'lanes': '2', 'lit': 'yes', 'maxspeed': '30', 'maxspeed:type': 'DE:zone30', 'name': 'Akazienstraße', 'sidewalk': 'separate', 'source:maxspeed': 'DE:zone30', 'surface': 'asphalt', 'zone:maxspeed': 'DE:30'}
-w 553353158 [49.01, 12.08, 49.02, 12.11] {'name': 'Umweltzone Regensburg', 'start_date': '2018-01-15'}
-w 607449488 [38.41, -79.88, 38.46, -79.8] {'description': 'Low emission zone of electromagnetic waves due to the existance of a very sensit', 'name': 'No electromagnetic waves zone'}
-w 612660038 [51.67, -0.18, 51.67, -0.17] {'fixme': 'Historic boundary of what administrations?'}
-w 649611583 [51.5, 6.9, 51.52, 6.94] {}
-w 657045593 [51.54, 7.13, 51.54, 7.13] {'cycleway:right': 'track', 'highway': 'tertiary', 'lanes': '1', 'maxspeed': '50', 'name': 'Reckfeldstraße', 'oneway': 'yes', 'ref': 'K 9', 'surface': 'asphalt'}
-w 673998956 [51.64, -0.25, 51.66, -0.22] {}
-w 674002696 [51.44, 0.15, 51.45, 0.18] {}
-w 674005533 [51.41, 0.11, 51.41, 0.12] {}
-w 674005534 [51.37, 0.11, 51.41, 0.15] {}
-w 674007378 [51.41, 0.13, 51.42, 0.15] {}
-w 674009826 [51.68, -0.16, 51.69, -0.01] {}
-w 674010899 [51.63, -0.01, 51.65, -0.01] {}
-w 674257700 [51.42, -0.44, 51.44, -0.4] {}
-w 674274895 [51.48, -0.5, 51.5, -0.41] {}
-w 674274964 [51.49, -0.47, 51.5, -0.47] {'ref': 'Hillingdon'}
-w 674277024 [51.56, -0.47, 51.56, -0.47] {}
-w 674277025 [51.56, -0.49, 51.59, -0.46] {}
-w 674310538 [51.63, -0.5, 51.63, -0.49] {}
-w 674442046 [51.51, 0.18, 51.51, 0.19] {}
-w 674442047 [51.51, 0.22, 51.6, 0.29] {}
-w 674442048 [51.58, 0.26, 51.58, 0.26] {}
-w 674442052 [51.6, 0.22, 51.63, 0.26] {}
-w 674532543 [51.3, -0.16, 51.32, -0.1] {}
-w 674532555 [51.31, -0.14, 51.32, -0.14] {}
-w 674532559 [51.32, -0.14, 51.32, -0.14] {}
-w 674542684 [51.39, -0.25, 51.39, -0.25] {}
-w 674542688 [51.37, -0.32, 51.39, -0.23] {}
-w 674542690 [51.39, -0.26, 51.39, -0.25] {}
-w 674654091 [51.34, -0.33, 51.34, -0.31] {}
-w 674654097 [51.36, -0.31, 51.36, -0.29] {}
-w 674654122 [51.37, -0.31, 51.38, -0.27] {}
-w 674692922 [51.44, 0.18, 51.45, 0.19] {}
-w 675320854 [51.44, -0.46, 51.45, -0.44] {}
-w 675320864 [51.4, -0.39, 51.41, -0.34] {'ref': 'Richmond upon Thames'}
-w 675715269 [51.6, 0.01, 51.6, 0.02] {}
-w 675715270 [51.59, 0.04, 51.6, 0.05] {}
-w 675715273 [51.59, 0.03, 51.6, 0.04] {}
-w 675715274 [51.59, 0.04, 51.59, 0.04] {}
-w 675715275 [51.59, 0.04, 51.59, 0.04] {}
-w 675715276 [51.58, 0.04, 51.59, 0.04] {}
-w 675715281 [51.62, 0.02, 51.63, 0.03] {}
-w 675715291 [51.62, 0.04, 51.62, 0.04] {}
-w 675715299 [51.62, 0.05, 51.62, 0.05] {}
-w 675715306 [51.61, 0.06, 51.61, 0.06] {}
-w 675715319 [51.6, 0.07, 51.61, 0.08] {}
-w 675715320 [51.59, 0.07, 51.61, 0.09] {}
-w 675715323 [51.61, 0.12, 51.62, 0.13] {}
-w 675715343 [51.54, 0.29, 51.57, 0.3] {}
-w 675715346 [51.53, 0.28, 51.56, 0.29] {}
-w 675718345 [51.43, 0.16, 51.43, 0.16] {}
-w 675718347 [51.43, 0.15, 51.44, 0.17] {}
-w 675785404 [51.31, -0.12, 51.34, -0.08] {}
-w 675785407 [51.32, -0.08, 51.34, -0.05] {}
-w 675785410 [51.33, -0.04, 51.35, -0.01] {}
-w 675785417 [51.32, -0.01, 51.34, 0.01] {}
-w 675785420 [51.3, 0.02, 51.31, 0.03] {}
-w 675785423 [51.29, 0.04, 51.32, 0.09] {}
-w 675791131 [51.37, -0.32, 51.37, -0.32] {}
-w 675791137 [51.34, -0.22, 51.36, -0.19] {}
-w 675791138 [51.33, -0.17, 51.33, -0.17] {}
-w 675800554 [51.52, -0.09, 51.53, -0.08] {}
-w 675800556 [51.52, -0.09, 51.53, -0.08] {}
-w 675816726 [51.62, -0.37, 51.63, -0.33] {}
-w 675816729 [51.61, -0.45, 51.62, -0.41] {}
-w 675816732 [51.6, -0.48, 51.62, -0.46] {}
-w 675816748 [51.54, -0.49, 51.55, -0.48] {}
-w 675816750 [51.53, -0.49, 51.53, -0.48] {}
-w 675816757 [51.47, -0.5, 51.48, -0.49] {}
-w 675816758 [51.46, -0.49, 51.46, -0.49] {}
-w 675816760 [51.46, -0.48, 51.46, -0.48] {}
-w 675816762 [51.46, -0.48, 51.46, -0.48] {'name': 'Longford River', 'waterway': 'river'}
-w 675816764 [51.45, -0.46, 51.46, -0.45] {}
-w 675831803 [51.67, -0.17, 51.68, -0.16] {}
-w 675831808 [51.67, -0.18, 51.67, -0.18] {}
-w 675831810 [51.66, -0.21, 51.67, -0.2] {}
-w 675831818 [51.66, -0.23, 51.66, -0.23] {}
-w 675831821 [51.64, -0.26, 51.66, -0.22] {}
-w 691009811 [51.56, -0.48, 51.56, -0.47] {}
-w 693742224 [51.19, 6.68, 51.21, 6.71] {'access': 'green_sticker_germany', 'name': 'Umweltzone Neuss'}
-w 727409601 [51.63, -0.01, 51.64, 0.03] {}
-w 741733678 [37.98, 23.67, 38.0, 23.69] {'int_name': 'Thivon'}
-w 755927448 [22.28, 114.18, 22.28, 114.18] {'bus': 'private', 'bus:conditional': 'yes @ (franchised)', 'minibus': 'no', 'motor_vehicle': 'no'}
-w 755927449 [22.28, 114.19, 22.28, 114.19] {'bus': 'private', 'bus:conditional': 'yes @ (franchised)', 'minibus': 'no', 'motor_vehicle': 'no'}
-w 755927450 [22.28, 114.18, 22.28, 114.18] {'bus': 'private', 'bus:conditional': 'yes @ (franchised)', 'minibus': 'no', 'motor_vehicle': 'no'}
-w 770591846 [52.46, -1.93, 52.49, -1.88] {'charge:bus:conditional': '£50 per day @(fuel=diesel AND emissions<euro_6)', 'charge:coach:conditional': '£50 per day @(fuel=diesel AND emissions<euro_6)', 'charge:conditional': 'no @ (permit OR fuel=lpg)', 'charge:emergency': 'no', 'charge:hgv:conditional': '£50 per day @(fuel=diesel AND emissions<euro_6)', 'charge:motor_vehicle:conditional': '£8 per day @ (fuel=petrol AND emissions<euro_4);£8 per day @ (fuel=diesel AND em', 'charge:motorcycle': 'no', 'name': 'Birmingham Clean Air Zone', 'note': 'hybrid vehicles are permitted as long as ICE component meets emission standards', 'opening_hours': '24/7', 'operator': 'Birmingham City Council', 'start_date': '01/06/2021'}
-w 776240908 [22.32, 114.17, 22.32, 114.17] {'barrier': 'entrance', 'low_emission_zone:bus': 'yes', 'low_emission_zone:coach': 'no', 'low_emission_zone:minibus': 'no', 'low_emission_zone:motor_vehicle': 'no', 'low_emission_zone:tourist_bus': 'no', 'name': '旺角專營巴士低排放區 Mong Kok Franchised Bus Low Emission Zone', 'name:en': 'Mong Kok Franchised Bus Low Emission Zone', 'name:zh': '旺角專營巴士低排放區'}
-w 776240910 [22.32, 114.17, 22.32, 114.17] {'barrier': 'entrance', 'low_emission_zone:bus': 'yes', 'low_emission_zone:coach': 'no', 'low_emission_zone:minibus': 'no', 'low_emission_zone:motor_vehicle': 'no', 'low_emission_zone:tourist_bus': 'no', 'name': '旺角專營巴士低排放區 Mong Kok Franchised Bus Low Emission Zone', 'name:en': 'Mong Kok Franchised Bus Low Emission Zone', 'name:zh': '旺角專營巴士低排放區'}
-w 776240921 [22.32, 114.17, 22.32, 114.17] {'barrier': 'entrance', 'low_emission_zone:bus': 'yes', 'low_emission_zone:coach': 'no', 'low_emission_zone:minibus': 'no', 'low_emission_zone:motor_vehicle': 'no', 'low_emission_zone:tourist_bus': 'no', 'name': '旺角專營巴士低排放區 Mong Kok Franchised Bus Low Emission Zone', 'name:en': 'Mong Kok Franchised Bus Low Emission Zone', 'name:zh': '旺角專營巴士低排放區'}
-w 776240939 [22.32, 114.17, 22.32, 114.17] {'barrier': 'entrance', 'low_emission_zone:bus': 'yes', 'low_emission_zone:coach': 'no', 'low_emission_zone:minibus': 'no', 'low_emission_zone:motor_vehicle': 'no', 'low_emission_zone:tourist_bus': 'no', 'name': '旺角專營巴士低排放區 Mong Kok Franchised Bus Low Emission Zone', 'name:en': 'Mong Kok Franchised Bus Low Emission Zone', 'name:zh': '旺角專營巴士低排放區'}
-w 776477703 [22.32, 114.17, 22.32, 114.17] {'barrier': 'entrance', 'low_emission_zone:bus': 'yes', 'low_emission_zone:coach': 'no', 'low_emission_zone:minibus': 'no', 'low_emission_zone:motor_vehicle': 'no', 'low_emission_zone:tourist_bus': 'no', 'name': '旺角專營巴士低排放區 Mong Kok Franchised Bus Low Emission Zone', 'name:en': 'Mong Kok Franchised Bus Low Emission Zone', 'name:zh': '旺角專營巴士低排放區'}
-w 776477704 [22.32, 114.17, 22.32, 114.17] {'barrier': 'entrance', 'low_emission_zone:bus': 'yes', 'low_emission_zone:coach': 'no', 'low_emission_zone:minibus': 'no', 'low_emission_zone:motor_vehicle': 'no', 'low_emission_zone:tourist_bus': 'no', 'name': '旺角專營巴士低排放區 Mong Kok Franchised Bus Low Emission Zone', 'name:en': 'Mong Kok Franchised Bus Low Emission Zone', 'name:zh': '旺角專營巴士低排放區'}
-w 776477713 [22.32, 114.17, 22.32, 114.17] {'barrier': 'entrance', 'low_emission_zone:bus': 'yes', 'low_emission_zone:coach': 'no', 'low_emission_zone:minibus': 'no', 'low_emission_zone:motor_vehicle': 'no', 'low_emission_zone:tourist_bus': 'no', 'name': '旺角專營巴士低排放區 Mong Kok Franchised Bus Low Emission Zone', 'name:en': 'Mong Kok Franchised Bus Low Emission Zone', 'name:zh': '旺角專營巴士低排放區'}
-w 776477719 [22.32, 114.17, 22.32, 114.17] {'barrier': 'entrance', 'low_emission_zone:bus': 'yes', 'low_emission_zone:coach': 'no', 'low_emission_zone:minibus': 'no', 'low_emission_zone:motor_vehicle': 'no', 'low_emission_zone:tourist_bus': 'no', 'name': '旺角專營巴士低排放區 Mong Kok Franchised Bus Low Emission Zone', 'name:en': 'Mong Kok Franchised Bus Low Emission Zone', 'name:zh': '旺角專營巴士低排放區'}
-w 776477723 [22.32, 114.17, 22.32, 114.17] {'barrier': 'entrance', 'low_emission_zone:bus': 'yes', 'low_emission_zone:coach': 'no', 'low_emission_zone:minibus': 'no', 'low_emission_zone:motor_vehicle': 'no', 'low_emission_zone:tourist_bus': 'no', 'name': '旺角專營巴士低排放區 Mong Kok Franchised Bus Low Emission Zone', 'name:en': 'Mong Kok Franchised Bus Low Emission Zone', 'name:zh': '旺角專營巴士低排放區'}
-w 776477725 [22.32, 114.17, 22.32, 114.17] {'barrier': 'entrance', 'low_emission_zone:bus': 'yes', 'low_emission_zone:coach': 'no', 'low_emission_zone:minibus': 'no', 'low_emission_zone:motor_vehicle': 'no', 'low_emission_zone:tourist_bus': 'no', 'name': '旺角專營巴士低排放區 Mong Kok Franchised Bus Low Emission Zone', 'name:en': 'Mong Kok Franchised Bus Low Emission Zone', 'name:zh': '旺角專營巴士低排放區'}
-w 776477729 [22.32, 114.17, 22.32, 114.17] {'barrier': 'entrance', 'low_emission_zone:bus': 'yes', 'low_emission_zone:coach': 'no', 'low_emission_zone:minibus': 'no', 'low_emission_zone:motor_vehicle': 'no', 'low_emission_zone:tourist_bus': 'no', 'name': '旺角專營巴士低排放區 Mong Kok Franchised Bus Low Emission Zone', 'name:en': 'Mong Kok Franchised Bus Low Emission Zone', 'name:zh': '旺角專營巴士低排放區'}
-w 776477743 [22.32, 114.17, 22.32, 114.17] {'barrier': 'entrance', 'low_emission_zone:bus': 'yes', 'low_emission_zone:coach': 'no', 'low_emission_zone:minibus': 'no', 'low_emission_zone:motor_vehicle': 'no', 'low_emission_zone:tourist_bus': 'no', 'name': '旺角專營巴士低排放區 Mong Kok Franchised Bus Low Emission Zone', 'name:en': 'Mong Kok Franchised Bus Low Emission Zone', 'name:zh': '旺角專營巴士低排放區'}
-w 776839397 [22.28, 114.16, 22.28, 114.16] {'low_emission_zone:bus': 'yes', 'low_emission_zone:coach': 'no', 'low_emission_zone:minibus': 'no', 'low_emission_zone:motor_vehicle': 'no', 'low_emission_zone:tourist_bus': 'no', 'name': '中環專營巴士低排放區 Central Franchised Bus Low Emission Zone', 'name:en': 'Central Franchised Bus Low Emission Zone', 'name:zh': '中環專營巴士低排放區', 'name:zh-Hans': '中环专营巴士低排放区', 'name:zh-Hant': '中環專營巴士低排放區', 'note': 'Refine following other 2 LEZs; need to fix surrounding object alignment/offset i'}
-w 790400746 [37.97, 23.73, 37.97, 23.74] {}
-w 790400747 [37.97, 23.73, 37.97, 23.73] {}
-w 790400749 [37.96, 23.72, 37.96, 23.72] {'int_name': 'Amvrosiou Frantzi', 'name': 'Αμβροσίου Φραντζή'}
-w 790400750 [37.98, 23.72, 37.98, 23.72] {'int_name': 'Peiraios', 'name': 'Πειραιώς'}
-w 790400751 [37.99, 23.73, 37.99, 23.73] {'int_name': 'Marni', 'name': 'Μάρνη'}
-w 790400752 [37.99, 23.73, 37.99, 23.73] {}
-w 790400753 [37.97, 23.75, 37.97, 23.75] {'int_name': 'Spyrou Merkouri', 'name': 'Σπύρου Μερκούρη'}
-w 817889069 [50.81, 6.25, 50.83, 6.28] {'access': 'green_sticker_germany', 'name': 'Umweltzone Eschweiler', 'osmwiki': 'https://wiki.openstreetmap.org/wiki/Low_emission_zone#Germany'}
-w 822967110 [51.61, 0.18, 51.62, 0.22] {}
-w 838948004 [38.02, 23.79, 38.02, 23.8] {'int_name': 'Papanikoli', 'name': 'Παπανικολή', 'surface': 'asphalt'}
-w 840712942 [51.62, 0.04, 51.62, 0.05] {}
-w 843163245 [35.64, 51.38, 35.76, 51.49] {'name': 'محدوده طرح آلودگی هوا', 'name:en': 'Low Emission Boundary'}
-w 846203303 [51.34, 7.45, 51.38, 7.51] {'name': 'Umweltzone Hagen', 'osmwiki': 'http://wiki.openstreetmap.org/wiki/LEZ#Germany', 'start_date': '2012-01-01'}
-w 856544757 [50.93, 7.28, 50.94, 7.29] {'description:de': 'Umweltzone, nur mit grüner Plakette', 'name': 'Umweltzone Overath', 'traffic_sign': 'DE:270.1,1031-51'}
-w 895208789 [50.85, 5.68, 50.85, 5.68] {'hgv:conditional': 'no @ (fuel=diesel AND emissions<euro_6)', 'name': 'Milieuzone Maastricht', 'traffic_sign': 'NL:C22a,C22a5', 'website': 'https://www.gemeentemaastricht.nl/milieuzone-ontheffing'}
-w 895311304 [51.98, 5.9, 51.99, 5.92] {'bus:conditional': 'no @ (fuel=diesel AND emissions<euro_6)', 'hgv:conditional': 'no @ (fuel=diesel AND emissions<euro_6)', 'mofa': 'yes', 'moped': 'yes', 'motor_vehicle:conditional': 'no @ (fuel=diesel AND emissions<euro_4)', 'motorcycle': 'yes', 'name': 'Milieuzone Arnhem', 'traffic_sign': 'NL:C22a,C22a2,C22a9', 'website': 'https://www.arnhem.nl/stad_en_wijken/Wegen_en_vervoer/milieuzone'}
-w 897558319 [51.42, 5.45, 51.45, 5.5] {'bus:conditional': 'no @ (fuel=diesel AND emissions<euro_6)', 'hgv:conditional': 'no @ (fuel=diesel AND emissions<euro_6)', 'name': 'Milieuzone Eindhoven', 'start_date': '2021-01-01', 'traffic_sign': 'NL:C22a,C22a9'}
-w 903295554 [52.15, 4.48, 52.17, 4.51] {'goods:conditional': 'no @ (fuel!=zero_emissions AND (emissions<euro_5 OR first_authorisation >= 2025-', 'hgv:conditional': 'no @ (fuel!=zero_emissions AND (emissions<euro_6 OR first_authorisation >= 2025-', 'name': 'Milieuzone Leiden', 'traffic_sign': 'NL:C22c,C22c1', 'website': 'https://gemeente.leiden.nl/projecten/zero-emissiezone/'}
-w 903406340 [51.68, 5.29, 51.7, 5.32] {'hgv:conditional': 'no @ (fuel=diesel AND emissions<euro_6)', 'name': "Milieuzone 's-Hertogenbosch", 'traffic_sign': 'NL:C22a,C22a5', 'website': 'https://www.s-hertogenbosch.nl/ondernemer/milieu-en-afval/ontheffing-milieuzone/'}
-w 903409711 [51.54, 5.06, 51.58, 5.11] {'hgv:conditional': 'no @ (fuel=diesel AND emissions<euro_6)', 'name': 'Milieuzone Tilburg', 'traffic_sign': 'NL:C22a,C22a5', 'website': 'https://www.tilburg.nl/ondernemers/milieu/ontheffing-milieuzone/'}
-w 903424990 [51.58, 4.76, 51.59, 4.79] {'hgv:conditional': 'no @ (fuel=diesel AND emissions<euro_6)', 'name': 'Milieuzone Breda', 'traffic_sign': 'NL:C22a,C22a5', 'website': 'https://www.breda.nl/ontheffing-milieuzone'}
-w 903430558 [52.04, 4.33, 52.06, 4.35] {'hgv:conditional': 'no @ (fuel=diesel AND emissions<euro_6)', 'name': 'Milieuzone Rijswijk', 'traffic_sign': 'NL:C22a,C22a5', 'website': 'https://www.rijswijk.nl/ondernemers/producten/milieuzone'}
-w 903743457 [52.33, 4.84, 52.42, 4.97] {'motor_vehicle:conditional': 'no @ (fuel=diesel AND emissions<euro_4)', 'name': 'Milieuzone Amsterdam', 'traffic_sign': 'NL:C22a', 'website': 'https://www.amsterdam.nl/parkeren-verkeer/milieuzone-amsterdam/'}
-w 903746971 [52.37, 4.97, 52.37, 4.98] {'motor_vehicle:conditional': 'no @ (fuel=diesel AND emissions<euro_4)', 'name': 'Milieuzone Amsterdam', 'website': 'https://www.amsterdam.nl/parkeren-verkeer/milieuzone-amsterdam/'}
-w 905061142 [51.9, 4.43, 51.95, 4.53] {'hgv:conditional': 'no @ (fuel=diesel AND emissions<euro_6)', 'name': 'Milieuzone Rotterdam', 'traffic_sign': 'NL:C22a,C22a5', 'website': 'https://www.rotterdam.nl/wonen-leven/milieuzone/'}
-w 905070564 [51.94, 4.45, 51.94, 4.46] {'hgv:conditional': 'no @ (fuel=diesel AND emissions<euro_4)', 'name': 'Milieuzone Rotterdam', 'website': 'https://www.rotterdam.nl/wonen-leven/milieuzone/'}
-w 916452610 [37.97, 23.74, 37.98, 23.74] {}
-w 924953719 [51.58, -0.49, 51.59, -0.49] {}
-w 924953721 [51.59, -0.49, 51.59, -0.49] {}
-w 930777338 [50.03, 8.18, 50.13, 8.32] {'note': 'Umfang der Umweltzone: https://www.wiesbaden.de/leben-in-wiesbaden/verkehr/auto/'}
-w 943302890 [51.54, 7.13, 51.54, 7.13] {'destination:arrow:lanes': 'left|through', 'destination:colour:lanes': 'white|;white', 'destination:lanes': 'Autobahnmeisterei|Gelsenkirchen-Erle;Zoom-Erlebniswelt', 'destination:symbol:lanes': '|;industrial', 'highway': 'motorway_link', 'lanes': '2', 'lit': 'no', 'maxheight': 'default', 'oneway': 'yes', 'surface': 'asphalt', 'turn:lanes': 'left|through'}
-w 963717929 [34.3, 47.06, 34.31, 47.07] {'name': 'Restricted Traffic Boundary'}
-w 963717931 [34.31, 47.07, 34.31, 47.07] {'name': 'Restricted Traffic Boundary'}
-w 965876421 [51.5, -0.49, 51.5, -0.48] {}
-w 978027485 [51.53, -0.09, 51.53, -0.09] {}
-w 995220463 [51.58, 0.04, 51.61, 0.05] {}
-w 995220464 [51.58, 0.04, 51.59, 0.04] {'name': 'Low Emission and Ultra Low Emission Zone (Redbridge section)', 'start_date': '2008-02-04'}
-w 996515113 [51.59, 0.01, 51.6, 0.02] {'name': 'Low Emission and Ultra Low Emission Zone (Redbridge section)', 'start_date': '2008-02-04'}
-w 996515114 [51.59, 0.03, 51.6, 0.04] {'name': 'Low Emission Zone (Redbridge section)', 'start_date': '2008-02-04'}
-w 996515116 [51.59, 0.04, 51.59, 0.04] {'name': 'Low Emission and Ultra Low Emission Zone (Redbridge section)', 'start_date': '2008-02-04'}
-w 1006588263 [51.6, 0.02, 51.6, 0.02] {'name': 'Low Emission Zone (Redbridge section)', 'start_date': '2008-02-04'}
-w 1006588264 [51.6, 0.02, 51.6, 0.03] {'name': 'Low Emission and Ultra Low Emission Zone (Redbridge section)', 'start_date': '2008-02-04'}
-w 1015050138 [52.37, 4.61, 52.4, 4.66] {'hgv:conditional': 'no @ (fuel=diesel AND emissions<euro_6)', 'name': 'Milieuzone Haarlem', 'traffic_sign': 'NL:C22a,C22a5', 'website': 'https://haarlem.nl/nul-emissiezone-voor-vracht-en-bestelautos'}
-w 1015056083 [52.0, 4.36, 52.02, 4.38] {'hgv:conditional': 'no @ (fuel=diesel AND emissions<euro_6)', 'name': 'Milieuzone Delft', 'traffic_sign': 'NL:C22a,C22a5', 'website': 'https://www.delft.nl/wonen/parkeren-en-verkeer/vrachtverkeer/milieuzone'}
-w 1015330705 [52.36, 4.97, 52.36, 4.98] {'motor_vehicle:conditional': 'no @ (fuel=diesel AND emissions<euro_4)', 'name': 'Milieuzone Amsterdam', 'website': 'https://www.amsterdam.nl/parkeren-verkeer/milieuzone-amsterdam/'}
-w 1015330706 [52.34, 4.87, 52.34, 4.87] {'motor_vehicle:conditional': 'no @ (fuel=diesel AND emissions<euro_4)', 'name': 'Milieuzone Amsterdam', 'website': 'https://www.amsterdam.nl/parkeren-verkeer/milieuzone-amsterdam/'}
-w 1015330707 [52.33, 4.83, 52.34, 4.85] {'motor_vehicle:conditional': 'no @ (fuel=diesel AND emissions<euro_4)', 'name': 'Milieuzone Amsterdam', 'website': 'https://www.amsterdam.nl/parkeren-verkeer/milieuzone-amsterdam/'}
-w 1015330708 [52.42, 4.87, 52.42, 4.88] {'motor_vehicle:conditional': 'no @ (fuel=diesel AND emissions<euro_4)', 'name': 'Milieuzone Amsterdam', 'website': 'https://www.amsterdam.nl/parkeren-verkeer/milieuzone-amsterdam/'}
-w 1020577658 [-6.14, 106.81, -6.13, 106.81] {'landuse': 'residential', 'name': 'Zona Emisi Rendah Kota Tua', 'name:en': 'Kota Tua Low Emission Zone', 'operator': 'Pemerintah Provinsi DKI Jakarta'}
-w 1054494706 [41.34, 2.09, 41.38, 2.18] {}
-w 1068919577 [38.7, -9.18, 38.75, -9.1] {'motor_vehicle:conditional': 'no @ (fuel=diesel AND emissions<euro_2; fuel=petrol AND emissions<euro_2)', 'name': 'Zona 2'}
-w 1068923907 [38.71, -9.15, 38.72, -9.13] {'motor_vehicle:conditional': 'no @ (fuel=diesel AND emissions<euro_3; fuel=petrol AND emissions<euro_3)', 'name': 'Zona 1'}
-w 1100974527 [40.38, -3.73, 40.39, -3.71] {'description': 'Zona de bajas emisiones. Área central de acceso restringido.', 'name': 'Zona de Bajas Emisiones de Especial Protección Plaza Elíptica', 'name:en': 'Specially Protected Low Emission Zone (ZBEDEP) Plaza Eliptica', 'short_name': 'ZBEDEP Plaza Elíptica', 'start_date': '2021-12-22'}
-w 1124954370 [41.36, 2.03, 41.36, 2.03] {}
-w 1125054277 [41.49, 2.03, 41.49, 2.03] {}
-w 1125054281 [41.49, 2.03, 41.49, 2.03] {}
-w 1125056010 [41.49, 2.03, 41.49, 2.03] {}
-w 1125075601 [41.11, 1.24, 41.11, 1.25] {}
-w 1125075603 [41.11, 1.25, 41.11, 1.25] {}
-w 1125147048 [41.28, 1.97, 41.28, 1.99] {}
-w 1125257814 [41.24, 1.82, 41.24, 1.82] {}
-w 1125257815 [41.24, 1.82, 41.24, 1.82] {}
-w 1125257816 [41.23, 1.8, 41.23, 1.8] {}
-w 1125257818 [41.24, 1.81, 41.24, 1.81] {}
-w 1127501850 [43.56, 1.49, 43.56, 1.49] {'name': 'ZFEm Toulouse métropole', 'url': 'https://www.toulouse-metropole.fr/documents/10180/26927841/arrete_perimetre_ZFE.'}
-w 1127501851 [43.56, 1.39, 43.65, 1.5] {'name': 'ZFEm Toulouse Métropole', 'url': 'https://www.toulouse-metropole.fr/documents/10180/26927841/arrete_perimetre_ZFE.'}
-w 1138440357 [42.54, -6.6, 42.55, -6.59] {'name': 'Zona de Bajas Emisiones de Ponferrada', 'name:es': 'Zona de Bajas Emisiones de Ponferrada', 'name:gl': 'Zona de Baixas Emisións de Ponferrada', 'short_name': 'ZBE de Ponferrada', 'start_date': '2025', 'website': 'https://zbe.ponferrada.org/'}
-w 1146120795 [51.37, -2.38, 51.39, -2.34] {'description': 'Bath Clear Air Zone', 'lez:class': 'C', 'name': 'Bath Clean Air Zone', 'short_name': 'CAZ'}
-w 1207890768 [48.89, 8.71, 48.9, 8.72] {'description': 'Umweltzone Pforzheim'}
-w 1207890769 [48.89, 8.67, 48.9, 8.7] {'description': 'Umweltzone Pforzheim'}
-w 1207890770 [48.89, 8.69, 48.89, 8.71] {'description': 'Umweltzone Pforzheim'}
-w 1207890771 [48.89, 8.7, 48.9, 8.72] {'description': 'Umweltzone Pforzheim'}
-w 1211362137 [53.38, -1.48, 53.39, -1.48] {'name': 'Sheffield Clean Air Zone (Netherthorpe Road)', 'note': "Boundary for Sheffield CAZ on Netherthorpe Road. I'm modeling it on the ULEZ whi", 'start_date': '2023-02-27'}
-w 1211362138 [53.39, -1.48, 53.39, -1.48] {'alt_name': 'Sheffield CAZ', 'name': 'Sheffield Clean Air Zone (Shalesmoor Roundabout)', 'start_date': '2023-02-27'}
-w 1211367811 [53.39, -1.48, 53.39, -1.47] {'name': 'Sheffield Clean Air Zone (Shalesmoor to Central Quay)'}
-w 1211370450 [53.39, -1.47, 53.39, -1.46] {'fixme': 'unsnap from highway', 'name': 'Sheffield Clean Air Zone (Central Quay to Wicker)'}
-w 1211372713 [53.38, -1.46, 53.39, -1.45] {'name': 'Sheffield Clean Air Zone (Wicker to Park Square Roundabout)'}
-w 1211673128 [53.37, -1.47, 53.38, -1.46] {'name': 'Sheffield Clean Air Zone (Park Square to Bramall Lane)'}
-w 1212624645 [53.37, -1.48, 53.38, -1.47] {'name': 'Sheffield Clean Air Zone (Bramall Lane to Glossop Road)'}
-w 1212626209 [53.38, -1.48, 53.38, -1.48] {'name': 'Sheffield Clean Air Zone (Glossop Road to University Roundabout)'}
-w 1259312606 [36.71, -4.44, 36.73, -4.4] {'name': 'Zona de Bajas Emisiones de la Ciudad de Málaga', 'start_date': '2024-01-01', 'status': 'supended', 'temporary:date_off': '2026-10-14'}
-w 1298091351 [41.31, 2.01, 41.31, 2.01] {}
-w 1298091357 [41.3, 2.01, 41.3, 2.01] {}
-w 1298091358 [41.3, 2.01, 41.3, 2.01] {}
-w 1298094606 [41.31, 1.99, 41.31, 1.99] {}
-w 1298094609 [41.31, 1.99, 41.31, 1.99] {}
-w 1298095324 [41.33, 2.01, 41.33, 2.01] {}
-w 1298099591 [41.61, 0.62, 41.62, 0.63] {'access:note': 'B,C,ECO,0', 'name': 'Zona de Baixes Emissions de Lleida', 'name:ca': 'Zona de Baixes Emissions de Lleida', 'opening_hours': 'Mo-Fr 07:00-20:00; PH off', 'short_name': 'ZBE Lleida', 'start_date': '2025-11-01', 'website': 'https://www.paeria.cat/ca/serveis/zona-de-baixes-emissions-de-lleida'}
-w 1338896773 [54.96, -1.63, 54.98, -1.6] {'name': 'Newcastle Gateshead Clean Air Zone', 'short_name': 'Newcastle CAZ'}
-w 1344382521 [48.08, -1.72, 48.14, -1.61] {'access:note': "crit'air>=5", 'website': 'https://metropole.rennes.fr/la-zone-faibles-emissions-de-rennes-metropole'}
-w 1347760008 [43.56, 1.36, 43.65, 1.43] {'name': 'ZFEm Toulouse Métropole', 'url': 'https://www.toulouse-metropole.fr/documents/10180/26927841/arrete_perimetre_ZFE.'}
-w 1348013595 [47.16, -1.63, 47.27, -1.47] {'access:note': "crit'air>=5 de 7h à 9h et 16h à 19h, du lundi au vendredi", 'opening_hours': 'Mo-Fr 07:00-09:00,16:00-19:00; PH off', 'start_date': '2025-01-01'}
-w 1350013114 [46.17, 6.28, 46.21, 6.31] {'name': 'Route de Thonon'}
-w 1350034576 [45.9, 6.12, 45.94, 6.18] {}
-w 1350034577 [45.89, 6.11, 45.91, 6.15] {}
-w 1350034578 [45.9, 6.09, 45.9, 6.09] {}
-w 1350034579 [45.89, 6.09, 45.9, 6.11] {}
-w 1350034580 [45.88, 6.08, 45.89, 6.11] {}
-w 1350034581 [45.87, 6.08, 45.9, 6.11] {}
-w 1350034582 [45.89, 6.11, 45.9, 6.13] {}
-w 1350034583 [45.89, 6.13, 45.9, 6.14] {}
-w 1350034584 [45.91, 6.08, 45.93, 6.11] {}
-w 1350039458 [45.9, 6.09, 45.93, 6.13] {}
-w 1350041217 [46.18, 6.2, 46.19, 6.22] {}
-w 1350041219 [46.18, 6.2, 46.19, 6.22] {}
-w 1352366351 [45.24, 5.67, 45.25, 5.69] {}
-w 1353554924 [45.18, 5.69, 45.18, 5.7] {}
-w 1353554925 [45.15, 5.75, 45.15, 5.77] {}
-w 1354911823 [36.74, -3.52, 36.75, -3.52] {'name': 'Zona de Bajas Emisiones de Motril', 'short_name': 'ZBE Motril', 'start_date': '2028'}
-w 1355216216 [37.41, -6.01, 37.41, -6.0] {'name': 'Zona de Bajas Emisiones de Cartuja Norte', 'opening_hours': 'Mo-Fr 07:00-19:00; Sa,Su,PH off', 'short_name': 'ZBE Cartuja Norte', 'start_date': '2024-07-01'}
-w 1355222324 [37.4, -6.01, 37.41, -6.0] {'name': 'Zona de Bajas Emisiones de Cartuja Sur', 'opening_hours': 'Mo-Fr 07:00-19:00; Sa-Su,PH off', 'short_name': 'ZBE Cartuja Sur', 'start_date': '2024-07-01'}
-w 1356187600 [45.17, 5.76, 45.18, 5.8] {}
-w 1356187601 [45.24, 5.66, 45.24, 5.67] {}
-w 1356187603 [45.15, 5.7, 45.15, 5.7] {}
-w 1356187605 [45.15, 5.67, 45.18, 5.7] {}
-w 1356187606 [45.19, 5.7, 45.19, 5.7] {}
-w 1356187607 [45.19, 5.7, 45.19, 5.71] {}
-w 1356187609 [45.08, 5.73, 45.09, 5.75] {}
-w 1356187610 [45.18, 5.78, 45.19, 5.79] {}
-w 1356187611 [45.15, 5.73, 45.2, 5.78] {}
-w 1356187612 [45.24, 5.66, 45.24, 5.66] {}
-w 1356187615 [45.16, 5.65, 45.21, 5.7] {}
-w 1356187617 [45.13, 5.65, 45.18, 5.7] {}
-w 1356187618 [45.07, 5.66, 45.09, 5.68] {}
-w 1356187619 [45.07, 5.67, 45.13, 5.69] {}
-w 1357794486 [28.13, -15.43, 28.13, -15.43] {'name': 'Zona de Bajas Emisiones Alcarabaneras', 'short_name': 'ZBE Alcarabaneras', 'website': 'https://www.laspalmasgc.es/es/ayuntamiento/prensa-y-comunicacion/notas-de-prensa'}
-w 1359824030 [45.18, 5.65, 45.18, 5.65] {}
-w 1359824031 [45.2, 5.64, 45.24, 5.66] {}
-w 1359824032 [45.27, 5.61, 45.29, 5.62] {}
-w 1359824033 [45.2, 5.63, 45.21, 5.64] {}
-w 1359824034 [45.06, 5.72, 45.09, 5.74] {}
-w 1359831503 [45.24, 5.66, 45.24, 5.66] {}
-w 1359831504 [45.24, 5.66, 45.24, 5.67] {}
-w 1359831505 [45.24, 5.67, 45.24, 5.67] {}
-w 1359831506 [45.24, 5.67, 45.24, 5.67] {}
-w 1359831507 [45.24, 5.66, 45.24, 5.66] {}
-w 1359831508 [45.24, 5.67, 45.24, 5.67] {}
-w 1359831509 [45.19, 5.71, 45.19, 5.71] {}
-w 1359831510 [45.15, 5.72, 45.15, 5.72] {}
-w 1359831511 [45.15, 5.72, 45.15, 5.72] {}
-w 1359831512 [45.15, 5.72, 45.15, 5.73] {}
-w 1359831513 [45.19, 5.71, 45.19, 5.71] {}
-w 1359831515 [45.18, 5.7, 45.19, 5.71] {}
-w 1359831516 [45.18, 5.71, 45.18, 5.71] {}
-w 1359831517 [45.2, 5.76, 45.2, 5.76] {}
-w 1359831518 [45.2, 5.74, 45.22, 5.76] {}
-w 1359831519 [45.2, 5.76, 45.2, 5.76] {}
-w 1359831520 [45.2, 5.76, 45.2, 5.76] {}
-w 1359831521 [45.15, 5.73, 45.15, 5.73] {}
-w 1359831522 [45.15, 5.7, 45.18, 5.72] {}
-w 1359831523 [45.15, 5.73, 45.15, 5.73] {}
-w 1359831524 [45.19, 5.7, 45.19, 5.71] {}
-w 1359831525 [45.19, 5.72, 45.19, 5.72] {}
-w 1359831526 [45.19, 5.72, 45.24, 5.73] {}
-w 1359831527 [45.19, 5.68, 45.21, 5.72] {}
-w 1359831528 [45.19, 5.7, 45.2, 5.7] {}
-w 1359831529 [45.19, 5.7, 45.19, 5.7] {}
-w 1359831530 [45.2, 5.72, 45.2, 5.72] {}
-w 1359831531 [45.19, 5.72, 45.2, 5.72] {}
-w 1359831532 [45.19, 5.72, 45.2, 5.72] {}
-w 1359831533 [45.24, 5.66, 45.24, 5.67] {}
-w 1359831534 [45.2, 5.66, 45.24, 5.72] {}
-w 1359831535 [45.24, 5.67, 45.25, 5.7] {}
-w 1359831536 [45.2, 5.72, 45.24, 5.73] {}
-w 1359831542 [45.2, 5.74, 45.22, 5.76] {}
-w 1359831544 [45.2, 5.76, 45.21, 5.81] {}
-w 1359831545 [45.18, 5.79, 45.18, 5.79] {}
-w 1359831546 [45.19, 5.78, 45.21, 5.81] {}
-w 1359831547 [45.19, 5.78, 45.19, 5.78] {}
-w 1359831548 [45.19, 5.78, 45.19, 5.78] {}
-w 1359831550 [45.18, 5.79, 45.18, 5.79] {}
-w 1359831552 [45.17, 5.79, 45.18, 5.8] {}
-w 1359831553 [45.18, 5.79, 45.18, 5.79] {}
-w 1359831555 [45.17, 5.76, 45.17, 5.76] {}
-w 1359831556 [45.16, 5.76, 45.17, 5.76] {}
-w 1359831558 [45.16, 5.76, 45.17, 5.76] {}
-w 1359831562 [45.14, 5.73, 45.15, 5.74] {}
-w 1359831563 [45.15, 5.73, 45.17, 5.76] {}
-w 1359831564 [45.15, 5.73, 45.15, 5.73] {}
-w 1359831565 [45.14, 5.72, 45.15, 5.74] {}
-w 1359831566 [45.14, 5.69, 45.16, 5.73] {}
-w 1359831567 [45.14, 5.69, 45.14, 5.69] {}
-w 1359831568 [45.11, 5.69, 45.14, 5.7] {}
-w 1359831569 [45.08, 5.7, 45.11, 5.76] {}
-w 1359831570 [45.13, 5.69, 45.14, 5.7] {}
-w 1359831575 [45.06, 5.7, 45.11, 5.73] {}
-w 1359831576 [45.11, 5.69, 45.13, 5.7] {}
-w 1359842605 [45.09, 5.67, 45.13, 5.69] {}
-w 1359842606 [45.16, 5.69, 45.17, 5.7] {}
-w 1359842607 [45.16, 5.7, 45.16, 5.7] {}
-w 1359842608 [45.16, 5.7, 45.18, 5.7] {}
-w 1359842610 [45.18, 5.69, 45.18, 5.7] {}
-w 1359842613 [45.2, 5.67, 45.2, 5.68] {}
-w 1359842614 [45.21, 5.68, 45.21, 5.68] {}
-w 1359842615 [45.21, 5.66, 45.24, 5.69] {}
-w 1359842618 [45.2, 5.64, 45.24, 5.66] {}
-w 1359842619 [45.24, 5.66, 45.24, 5.66] {}
-w 1359842620 [45.24, 5.66, 45.24, 5.66] {}
-w 1359842621 [45.24, 5.66, 45.24, 5.66] {}
-w 1359842622 [45.24, 5.66, 45.24, 5.66] {}
-w 1371626021 [40.96, -5.67, 40.97, -5.66] {'name': 'Zona de Bajas Emisiones 1', 'short_name': 'ZBE1', 'website': 'https://www.aytosalamanca.es/w/zona-de-bajas-emisiones'}
-w 1383311187 [47.33, 0.64, 47.43, 0.72] {'access:note': "crit'air>=5", 'name': 'Zone à Faibles Émissions – mobilités de Tours Métropole Val de Loire', 'note': "A l'ouest, le rond-point av. du Colonel Arnaud Beltrame appartient à la ZFE d'ap", 'short_name': 'ZFE-m de Tours Métropole', 'start_date': '2025-01-01'}
-w 1408492742 [37.98, 23.74, 37.98, 23.74] {}
-w 1408838929 [43.26, -2.95, 43.27, -2.92] {'access:conditional': 'no @ (07:00 - 20:00)', 'name': 'Emisio Gutxiko Ermua', 'name:ast': "Zona d'Emisiones Baxes", 'name:en': 'Low Emission Zone', 'name:es': 'Zona de Bajas Emisiones', 'name:eu': 'Emisio Gutxiko Ermua', 'short_name': 'EGE / ZBE', 'short_name:ast': 'ZEB', 'short_name:en': 'LEZ', 'short_name:es': 'ZBE', 'short_name:eu': 'EGE', 'start_date': '2024-06-15', 'website': 'https://www.bilbao.eus/cs/Satellite?cid=1279231359138&language=eu&pagename=Bilba'}
-w 1424402528 [51.82, 5.86, 51.83, 5.88] {'mofa:conditional': 'no @ (engine=ice AND det<2011)', 'moped:conditional': 'no @ (engine=ice AND det<2011)', 'name': 'Milieuzone brom- en snorfietsen - Campus Heijendaal', 'note': 'ice = internal combustion engine, det = datum eerste toelating', 'website': 'https://www.nijmegen.nl/over-de-gemeente/plannen/milieuzone-bromfietsen/'}
-w 1432941996 [56.46, -2.98, 56.46, -2.96] {'contact:website': 'https://www.dundeecity.gov.uk/service-area/city-development/sustainable-transpor', 'name': 'Dundee Low Emission Zone', 'operator': 'Dundee City Council', 'short_name': 'LEZ', 'source:geometry': 'https://data.spatialhub.scot/dataset/low_emission_zones-is', 'start_date': '2022-05-30', 'toll:bus:conditional': 'yes @ (emissions<euro_6)', 'toll:coach:conditional': 'yes @ (emissions<euro_6)', 'toll:hgv:conditional': 'yes @ (emissions<euro_6)', 'toll:moped': 'no', 'toll:motor_vehicle:conditional': 'yes @ (fuel=petrol AND emissions<euro_4); yes @ (fuel=diesel AND emissions<euro_', 'toll:motorcycle': 'no'}
-w 1453326811 [41.31, 2.08, 41.34, 2.11] {'access:note': 'B,C,ECO,0', 'name': 'Zona de Baixes Emissions del Prat de Llobregat', 'name:ca': 'Zona de Baixes Emissions del Prat de Llobregat', 'opening_hours': 'Mo-Fr 07:00-20:00', 'short_name': 'ZBE Prat de Llobregat', 'start_date': '2024-07-01', 'website': 'https://www.amb.cat/web/mobilitat/projectes-oberts/detall/-/projecteobert/zbe-de'}
-w 1462406504 [51.5, 0.18, 51.51, 0.23] {}
-w 1466289363 [44.1, 9.81, 44.11, 9.84] {'alt_name': 'Area Vietata a EURO4 e precedenti - La Spezia', 'alt_name:en': 'Area prohibited to EURO4 and earlier vehicles - La Spezia', 'motor_vehicle:conditional': 'no @ (emissions <= euro_4); yes @ (emissions <= euro_4 AND (emergency OR police '}
-w 1469828208 [51.52, 7.51, 51.52, 7.51] {'highway': 'residential', 'incline': 'down', 'lanes': '2', 'lit': 'yes', 'maxspeed': 'implicit', 'name': 'Akazienstraße', 'sidewalk': 'separate', 'surface': 'asphalt'}
-w 1472673347 [40.65, -4.71, 40.66, -4.69] {'name': 'Zona de Bajas Emisiones de Ávila'}
-w 1491662409 [42.0, 2.27, 42.01, 2.29] {'access:note': 'weight>12 @ ECO, 0', 'name': 'Zona de Baixes Emissions de Manlleu', 'name:ca': 'Zona de Baixes Emissions de Manlleu', 'opening_date': '2026-05-16', 'opening_hours': '24/7', 'short_name': 'ZBE Manlleu', 'website': 'https://www.manlleu.cat/zbe/'}
-w 1494977124 [42.33, -7.87, 42.34, -7.86] {'name': 'Zona de Baixas Emisións', 'name:gl': 'Zona de Baixas Emisións', 'short_name': 'ZBE Ourense', 'start_date': '2025-12-26', 'website': 'https://ourense.gal/gl/zbe-peatonal/'}
-w 1497865777 [37.97, 23.74, 37.97, 23.74] {'highway': 'footway', 'lit': 'yes', 'surface': 'paving_stones'}
-w 1497865778 [37.97, 23.74, 37.97, 23.74] {}
-w 1497865779 [37.97, 23.74, 37.97, 23.74] {'highway': 'footway', 'lit': 'yes', 'surface': 'paving_stones'}
-w 1510142492 [41.37, 1.98, 41.4, 2.02] {'access:note': 'B,C,ECO,0', 'name': 'Zona de Baixes Emissions de Sant Vicenç dels Horts', 'name:ca': 'Zona de Baixes Emissions de Sant Vicenç dels Horts', 'opening_hours': 'Mo-Fr 07:00-20:00', 'short_name': 'ZBE Sant Vicenç dels Horts', 'start_date': '2026-09-01'}
-w 1527636751 [55.73, 24.36, 55.73, 24.36] {'name': 'Mažos taršos zona'}
-w 1547007304 [43.24, 76.94, 43.25, 76.96] {'access': 'yes', 'area': 'yes', 'name': 'Төмен шығарындар аймағы (LEZ)', 'name:en': 'Low emission zone', 'name:kk': 'Төмен шығарындар аймағы', 'name:ru': 'Зона с низким уровнем выбросов', 'operator': 'Алматы Паркинг'}
-w 1548062563 [29.49, 106.63, 29.52, 106.66] {'emergency': 'yes', 'goods:conditional': 'no @ 7:00-22:00', 'name': '南岸区天文街道限行区', 'psv': 'yes'}
-w 1550199722 [38.09, -3.64, 38.1, -3.63] {'name': 'Zona de Bajas Emisiones Linares', 'short_name': 'ZBE Linares', 'website': 'https://www.ciudaddelinares.es/movili'}
-w 1554708813 [56.14, 10.18, 56.18, 10.23] {'name': 'Aarhus Miljøzone', 'name:da': 'Aarhus Miljøzone', 'name:en': 'Aarhus Low-Emission Zone', 'website': 'https://miljoezoner.dk/'}
-w 1554709571 [55.38, 10.34, 55.42, 10.43] {'name': 'Odense Miljøzone', 'name:da': 'Odense Miljøzone', 'name:en': 'Odense Low-Emission Zone', 'website': 'https://miljoezoner.dk/'}
-w 1554722478 [55.63, 12.45, 55.73, 12.66] {'name': 'Københavns og Frederiksbergs Miljøzone', 'name:da': 'Københavns og Frederiksbergs Miljøzone', 'name:en': 'Copenhagen and Frederiksberg Low-Emission Zone', 'website': 'https://miljoezoner.dk/'}
-w 1564933730 [51.59, 0.01, 51.6, 0.01] {'name': 'Low Emission and Ultra Low Emission Zone (Redbridge section)', 'start_date': '2008-02-04'}
-w 1564933731 [51.6, 0.01, 51.6, 0.01] {}
