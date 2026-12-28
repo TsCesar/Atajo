@@ -21,7 +21,7 @@ import { detourEstimate } from '../nav/smartstops.ts';
 import { muniAt, muniNamed, sameMuni } from '../search/area.ts';
 import { gazetteer } from '../search/gazetteer.ts';
 import type { Intent, Need } from '../search/intent.ts';
-import { regionNamed } from '../search/regions.ts';
+import { plainRegion, regionNamed } from '../search/regions.ts';
 import { cuisineOf } from '../search/words.ts';
 import { closest } from '../explore/sights.ts';
 import { fold } from '../search/text.ts';
@@ -363,14 +363,12 @@ async function anchor(cc: string, me: LngLat | null): Promise<LngLat> {
   if (countryAt(c) === cc && view.map.getZoom() > 6) return c;
   return (await gazetteer())?.capital(cc)?.at ?? c;
 }
-/** «Provincia de Braga» y «Distrito de Braga» son el mismo sitio. */
-const plainRegion = (s: string) => fold(s).replace(/^(la |el )?(provincia|distrito|prefectura|region|comunidad|condado|departamento|estado|canton|isla|principado|landkreis|kreis)( autonoma)? (de |del |della |dell |do |da )?(la |el )?/, '');
 /** Una comunidad, una provincia o una isla por su nombre, de España o de otro país. */
 async function regionArea(name: string, cc: string, at: LngLat, sig: AbortSignal): Promise<{ name: string; area: Extract<Area, { kind: 'region' | 'box' }> } | null> {
-  const r = regionNamed(name), from = (b: BBox): LngLat => (toBox(at, b) < 400e3 ? at : mid(b));
-  if (r?.box) return { name: r.name, area: { kind: 'box', box: r.box, at: from(r.box) } };
+  // Las de España, con sus provincias; las del resto del mundo, por su nombre en los paquetes y, si no coincide, por su recuadro
+  const r = (cc === 'ES' ? regionNamed(name) : null) ?? (await gazetteer())?.regions?.named(name, cc, cc)[0] ?? null, from = (b: BBox): LngLat => (toBox(at, b) < 400e3 ? at : mid(b));
   const parts = new Set((r?.parts ?? [name]).map(plainRegion)), munis = (await atlas.munis(r?.cc ?? cc, sig).catch(() => [])).filter((m) => m.region && parts.has(plainRegion(m.region)));
-  if (!munis.length) return null;
+  if (!munis.length) return r?.box ? { name: r.name, area: { kind: 'box', box: r.box, cc: r.cc, at: from(r.box) } } : null;
   const box = munis.reduce<BBox>((b, m) => [Math.min(b[0], m.box[0]), Math.min(b[1], m.box[1]), Math.max(b[2], m.box[2]), Math.max(b[3], m.box[3])], [180, 90, -180, -90]);
   return { name: r?.name ?? munis[0].region, area: { kind: 'region', cc: r?.cc ?? cc, region: name, munis, box, at: from(box) } };
 }

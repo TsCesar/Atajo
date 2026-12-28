@@ -215,7 +215,7 @@ const FIRM_NAME = (id: string) => { const c = catOf(id); return /^(repair|winery
 /** Lo que hace falta del nomenclátor para saber si algo es una población (search/gazetteer.ts). */
 interface Towns {
   best(name: string, near: LngLat | null, cc?: string | null): { name: string; at: LngLat; cc: string; pop: number; links: number } | null;
-  tail(text: string, near: LngLat | null, nearCc?: string | null): { town: { name: string; at: LngLat; cc: string }; head: string; country?: string } | null;
+  tail(text: string, near: LngLat | null, nearCc?: string | null): { town: { name: string; at: LngLat; cc: string; whole?: { name: string } }; head: string; country?: string } | null;
 }
 export interface Geo { towns: Towns | null; country(name: string): string | null; countryName(cc: string): string; /** provincia o comunidad de aquí con ese nombre */ region?(name: string): { name: string; cc: string } | null }
 
@@ -224,7 +224,9 @@ export function placeWhere(name: string, near: LngLat | null, home: string, g: G
   const cc = g.country(name), own = cc && cc !== home ? g.towns?.best(name, near, home) : null;
   // «Restaurantes en México» es el país; «bares en Granada», desde España, la ciudad y no la isla del Caribe
   if (cc && !(own && own.pop >= 20000)) return { kind: 'country', cc, name: g.countryName(cc) };
-  const town = g.towns?.best(name, near, home) ?? null, any = g.towns?.best(name, near) ?? null, reg = g.region?.(name) ?? null;
+  const town = g.towns?.best(name, near, home) ?? null, any = g.towns?.best(name, near) ?? null, found = g.region?.(name) ?? null;
+  // «Toscana» o «Florida» son esas regiones; «Victoria», antes que un estado de Australia, una población de aquí o una ciudad grande
+  const reg = found && found.cc !== home && ((town && (town.pop >= 20000 || fold(town.name) === fold(name))) || (any && any.pop >= 100000)) ? null : found;
   // «Asturias» o «Bizkaia» no son poblaciones; «León» o «Madrid» son, antes que nada, la ciudad
   const city = reg && (reg.cc === home ? town : g.towns?.best(name, near, reg.cc));
   if (reg && !(city && city.pop >= 20000)) return { kind: 'region', name: reg.name, cc: reg.cc };
@@ -233,7 +235,8 @@ export function placeWhere(name: string, near: LngLat | null, home: string, g: G
   if (best) return { kind: 'place', name: best.name, cc: best.cc, at: best.at };
   // «León, México», «Roma Italia»
   const t = g.towns?.tail(`sitio ${name}`, near, home);
-  return t && t.head === 'sitio' ? { kind: 'place', name: t.town.name, cc: t.town.cc, at: t.town.at } : null;
+  if (t?.head !== 'sitio') return null;
+  return t.town.whole ? { kind: 'region', name: t.town.whole.name, cc: t.town.cc } : { kind: 'place', name: t.town.name, cc: t.town.cc, at: t.town.at };
 }
 
 /**

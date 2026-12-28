@@ -19,7 +19,7 @@ export interface AtlasMuni { cc: string; id: number; name: string; region: strin
 
 export type Area =
   | { kind: 'near'; at: LngLat; max?: number }
-  | { kind: 'box'; box: BBox; at: LngLat }
+  | { kind: 'box'; box: BBox; at: LngLat; /** solo de ese país: el recuadro de Toscana coge un trozo de otras regiones, pero no de Córcega */ cc?: string }
   | { kind: 'muni'; muni: AtlasMuni; at: LngLat }
   | { kind: 'region'; cc: string; region: string; munis: AtlasMuni[]; box: BBox; at: LngLat }
   | { kind: 'country'; cc: string; at: LngLat }
@@ -132,7 +132,7 @@ export class AtlasSet {
     if (a.kind === 'near') return countriesAround(a.at, 25000);
     if (a.kind === 'muni') return [a.muni.cc];
     if (a.kind === 'region' || a.kind === 'country') return [a.cc];
-    if (a.kind === 'box') return [...new Set([[a.box[0], a.box[1]], [a.box[2], a.box[1]], [a.box[0], a.box[3]], [a.box[2], a.box[3]], a.at].flatMap((p) => countriesNear(p as LngLat, 1000)))].slice(0, 5);
+    if (a.kind === 'box') return a.cc ? [a.cc] : [...new Set([[a.box[0], a.box[1]], [a.box[2], a.box[1]], [a.box[0], a.box[3]], [a.box[2], a.box[3]], a.at].flatMap((p) => countriesNear(p as LngLat, 1000)))].slice(0, 5);
     const out = new Set<string>();
     for (let d = a.from; d <= a.to; d += 20000) for (const c of countriesNear(a.line.at(d).p, 500)) out.add(c);
     return out.size ? [...out].slice(0, 6) : countriesAround(a.line.at(a.from).p, 500);

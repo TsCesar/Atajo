@@ -13,6 +13,7 @@ import { AtlasSet } from '../../src/atlas/set.ts';
 import { decodeWords, encodeWords, level, WorldWords } from '../../src/atlas/worldwords.ts';
 import { ranked, runSearch, type Env, type TailPlace } from '../../src/search/engine.ts';
 import { Gazetteer } from '../../src/search/gazetteer.ts';
+import { inRegion, regionNamed, WorldRegions } from '../../src/search/regions.ts';
 import { tokens } from '../../src/search/text.ts';
 import type { Place } from '../../src/types.ts';
 import type { LngLat } from '../../src/util/geo.ts';
@@ -111,4 +112,35 @@ test('seguro: una dirección sin su portal, o un nombre lejos de la población e
   assert.deepEqual(ask('Calle Huesca 19', [st('Calle Huesca', 3, 'Calle')], undefined, true).slice(1), [false, 'portal']);
   const leon: TailPlace = { name: 'León', at: [-5.5667, 42.5994], cc: 'ES', town: true, strong: true, r: 6000 };
   assert.equal(ask('Mezquita de León', [hit('Mezquita', 2)], leon)[1], false);
+});
+
+// --- regiones y países detrás del nombre (con el nomenclátor y las regiones de verdad) -----------------------------------------
+const json = (f: string) => JSON.parse(fs.readFileSync(path.join(root, 'web/public', f), 'utf8')), W = new WorldRegions(json('regiones.json')), G = new Gazetteer(json('ciudades.json'), W);
+const tail = (t: string) => { const x = G.tail(t, MADRID, 'ES'); return x && [x.head, x.town.name, x.town.cc, !!x.town.whole]; };
+test('regiones: por cualquiera de sus nombres, y la de un país primero', () => {
+  assert.deepEqual(['Toscana', 'Bayern', 'Florida', 'Normandía', 'Braga', 'Kyoto'].map((n) => W.named(n)[0]?.cc), ['IT', 'DE', 'US', 'FR', 'PT', 'JP']);
+  assert.equal(W.named('Amazonas', 'PE')[0].cc, 'PE'); assert.equal(W.named('Cuartoscuro').length, 0);
+  assert.ok(inRegion(W.named('Toscana')[0], [11.25, 43.77]) && !inRegion(W.named('Toscana')[0], [12.48, 41.9]));
+  assert.ok(inRegion(regionNamed('Gipuzkoa')!, [-1.984, 43.322]), 'San Sebastián, en la orilla');
+});
+test('«Springfield, Illinois», «Petra, Illes Balears», «León, México»: la región o el país dicen cuál', () => {
+  assert.deepEqual(tail('Springfield, Illinois'), ['Springfield', 'Illinois', 'US', true]);
+  assert.deepEqual(tail('Austin TX'), ['Austin', 'Texas', 'US', true]);
+  assert.deepEqual(tail('Petra, Illes Balears')?.slice(0, 1), ['Petra']);
+  assert.deepEqual(tail('León, México'), ['León', 'México', 'MX', true]);
+  assert.deepEqual(tail('Benamaurel, Granada'), ['Benamaurel', 'Granada', 'ES', true]);
+  // Con la población dentro de la región, la población
+  assert.deepEqual(tail('Museo Guggenheim Bilbao, Bizkaia'), ['Museo Guggenheim', 'Bilbao', 'ES', false]);
+  assert.deepEqual(tail('Hotel Ritz París, Francia'), ['Hotel Ritz', 'París', 'FR', false]);
+});
+test('regiones: el nombre de un negocio que acaba en una no es una dirección', () => {
+  for (const t of ['Restaurante México', 'Bar Francia', 'Hotel Portugal']) assert.equal(tail(t), null, t);
+  assert.deepEqual(tail('Centro de Salud Prosperidad Madrid'), ['Centro de Salud Prosperidad', 'Madrid', 'ES', false], 'Madrid es la ciudad, y Prosperidad, uno de sus barrios');
+  assert.notEqual(tail('Hotel Florida')?.[2], 'US');
+});
+test('búsqueda en una región: el de dentro gana al que se llama igual fuera', async () => {
+  const files2: Record<string, string> = { ES: pack('E2', [place('n1', 'Ermita de San Roque', [-3.43, 40.14], 'historic:church', { imp: 0.14 }), place('n2', 'Ermita de San Roque', [-2.67, 42.85], 'historic:church')]) };
+  const e = env({ towns: async () => G, atlas: new AtlasSet(async (cc) => (files2[cc] ? { cc, ver: 'x', file: new AtlasFile(source(files2[cc])) } : null)) });
+  const r = await runSearch(e, 'Ermita de San Roque, Álava', { near: MADRID, deep: true });
+  assert.deepEqual([r.hits[0].at[1], r.sure, r.place?.name, r.hits[1]?.away], [42.85, true, 'Álava', { town: 'Álava', km: 0 }]);
 });

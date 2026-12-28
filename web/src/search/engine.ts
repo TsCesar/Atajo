@@ -3,7 +3,7 @@ import type { LngLat } from '../util/geo.ts';
 import { dist } from '../util/geo.ts';
 import { appCategoryOfPlace } from './categories.ts';
 import { parseIntent, settle, type Geo, type Intent } from './intent.ts';
-import { regionNamed } from './regions.ts';
+import { inRegion, regionNamed } from './regions.ts';
 import { OpenIndex, toPlace as openToPlace } from './openindex.ts';
 import { describe } from '../api/kinds.ts';
 import { fromCartoCiudad, fromNominatim, fromPhoton, parseCoords } from './parse.ts';
@@ -102,6 +102,8 @@ export interface TailPlace {
   r?: number;
   /** «Valsalobre, Cuenca»: la población da también nombre a la provincia, y lo buscado puede estar en cualquier sitio de ella */
   inside?: (at: LngLat) => boolean;
+  /** es una región o un país entero, no una población: cuenta estar dentro, y no a cuánto queda de su centro */
+  wide?: boolean;
 }
 
 export const PHOTON = 'https://photon.komoot.io';
@@ -209,7 +211,7 @@ export function ranked(q: Tokens, raw: string, lists: Place[][], near: LngLat | 
   }));
   // Un aeropuerto o un parque natural son «de» una ciudad aunque estén a una hora
   const span = (t: TailPlace, p: Place) => Math.max(t.r ?? 6000, p.kind === 'Aeropuerto' ? 70000 : p.kind === 'Espacio natural' ? 40000 : 0);
-  const isHere = (t: TailPlace, p: Place, d: number) => d < Math.max(30000, span(t, p)) || !!t.inside?.(p.at);
+  const isHere = (t: TailPlace, p: Place, d: number) => (t.wide ? !!t.inside?.(p.at) : d < Math.max(30000, span(t, p)) || !!t.inside?.(p.at));
   // «Plaza Mayor Salamanca»: ¿la ciudad o el distrito de Madrid? La que de verdad tiene una Plaza Mayor
   if (options.length > 1 && tailFree?.key.length) {
     const worth = (t: TailPlace) => Math.max(0, ...raws.map((x) => { const d = dist(t.at, x.p.at); return x.m2?.complete && isHere(t, x.p, d) ? (x.m2.exact ? 1 : 0.6) + 0.6 / (1 + d / (t.r ?? 6000)) + 0.5 * (x.p.imp ?? 0) : 0; }));
@@ -224,7 +226,7 @@ export function ranked(q: Tokens, raw: string, lists: Place[][], near: LngLat | 
     if (m2 && here && m2.complete && (!m.complete || m2.score > m.score)) {
       // …pero «Moda Peña» en San Fernando de Henares no está «en Madrid»: se enseña diciendo a qué distancia queda
       // (si la dirección nombra otro municipio, tiene que estar bien dentro para darlo por bueno)
-      if (!m.complete) inTown = (!!tail!.inside?.(p.at) && PLACE_KINDS.has(p.kind ?? '')) || fold(p.address ?? '').endsWith(fold(tail!.name)) || dTail < span(tail!, p) * (p.address ? 0.7 : 1.1);
+      if (!m.complete) inTown = tail!.wide || (!!tail!.inside?.(p.at) && PLACE_KINDS.has(p.kind ?? '')) || fold(p.address ?? '').endsWith(fold(tail!.name)) || dTail < span(tail!, p) * (p.address ? 0.7 : 1.1);
       m = { ...m2, exact: m.exact || (!!tail?.town && inTown && m2.exact), score: Math.max(m.score, m2.score * 0.97) };
     }
     if (m.score < 0.45 || (!m.complete && m.score < 0.55)) continue;
@@ -275,7 +277,7 @@ export function ranked(q: Tokens, raw: string, lists: Place[][], near: LngLat | 
       // escrito sea una población de verdad: «Mezquita de Córdoba» no es un restaurante de Madrid.
       const own = m.exact && ((p.imp ?? 0) >= 0.35 || (local && named && dMe < 40000) || (abroad && named && (p.live?.cc ?? countryAt(p.at)) === home) || (!tail?.strong && !found));
       if (tail) {
-        if (here) s += (inTown ? 0.7 : 0.3) + 0.8 / (1 + dTail / Math.max(5000, tail.r ?? 0));
+        if (here) s += (inTown ? 0.7 : 0.3) + (tail.wide ? 0.4 : 0.8 / (1 + dTail / Math.max(5000, tail.r ?? 0)));
         else if (own) s += local && dMe < 40000 ? 1.4 : (p.imp ?? 0) >= 0.35 && tail.strong ? -0.4 : 0;
         else s += (tail.town ? (tail.strong || found ? -3 : -2.6) : -1.2) + 2.4 / (1 + dTail / 40000);
       }
@@ -307,7 +309,7 @@ export function ranked(q: Tokens, raw: string, lists: Place[][], near: LngLat | 
   // Coincidencia geográfica: con una población escrita, lo que está lejos de ella no es «exacto»
   if (tail?.town)
     for (const x of scored)
-      if (!x.near && !x.own && (tail.strong || found) && !PLACE_KINDS.has(x.p.kind ?? '')) x.p = { ...x.p, quality: 'partial', away: { town: tail.name, km: Math.round(dist(tail.at, x.p.at) / 1000) } };
+      if (!x.near && !x.own && (tail.strong || found) && !PLACE_KINDS.has(x.p.kind ?? '')) x.p = { ...x.p, quality: 'partial', away: { town: tail.name, km: tail.wide ? 0 : Math.round(dist(tail.at, x.p.at) / 1000) } };
   scored.sort((a, b) => b.s - a.s);
   // Duplicados: el mismo objeto, o el mismo nombre a menos de 150 m (dos sucursales separadas siguen siendo dos)
   const out: Scored[] = [];
@@ -357,7 +359,7 @@ function verdict(good: Scored[], part: Scored[], tail: TailPlace | undefined, nu
   return rival ? no('varios') : { sure: true };
 }
 
-const townPlace = (t: Town): Place => ({ id: `town:${t.cc}:${Math.round(t.at[0] * 1000)}:${Math.round(t.at[1] * 1000)}`, name: t.name, kind: t.pop >= 50000 ? 'Ciudad' : 'Municipio', icon: t.pop >= 50000 ? 'city' : 'town', at: t.at, address: t.cc === 'ES' ? undefined : countryName(t.cc), src: ['atlas'], imp: Math.min(1, Math.log10(1 + t.links) / 2.1) });
+const townPlace = (t: Town): Place => ({ id: `town:${t.cc}:${Math.round(t.at[0] * 1000)}:${Math.round(t.at[1] * 1000)}`, name: t.name, kind: t.pop >= 50000 ? 'Ciudad' : 'Municipio', icon: t.pop >= 50000 ? 'city' : 'town', at: t.at, address: t.cc === 'ES' ? undefined : countryName(t.cc), ...(t.alt ? { tags: { alt_name: t.alt.join('|') } } : {}), src: ['atlas'], imp: Math.min(1, Math.log10(1 + t.links) / 2.1) });
 
 // --- fuentes -----------------------------------------------------------------------------------------------
 
@@ -443,7 +445,7 @@ export async function placeNamed(env: Env, name: string, near: LngLat | null, si
 // --- búsqueda ----------------------------------------------------------------------------------------------
 
 /** Lo que se sabe sin red de poblaciones, regiones y países. */
-export const geoOf = (towns: Gazetteer | null): Geo => ({ towns, country: countryNamed, countryName, region: (n) => regionNamed(n) });
+export const geoOf = (towns: Gazetteer | null): Geo => ({ towns, country: countryNamed, countryName, region: (n) => regionNamed(n) ?? towns?.regions?.named(n)[0] ?? null });
 /** Lo escrito, ya entendido: un tipo de sitio (y dónde), una dirección o un nombre. Lo mismo para el buscador, la voz y los enlaces. */
 export async function understand(text: string, near: LngLat | null, load: () => Promise<Gazetteer | null>): Promise<Intent> {
   const home = near ? countriesAround(near, 3000, 1)[0] ?? 'ES' : 'ES';
@@ -482,14 +484,19 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
   const whole = last && !tokens(last.head).key.every((w) => STREET.includes(w)) ? last : null;
   const written: Tail | null = whole ?? (towns && intent.kind === 'name' && !addressLike ? towns.unfinished(intent.text, near) : null);
   let tail: TailPlace | undefined = written ? { name: written.town.name, at: written.town.at, cc: written.town.cc, town: true, strong: !!whole && (!!written.country || written.town.pop >= 5000 || written.town.links >= 80) } : undefined;
-  if (tail?.cc === 'ES' && env.provinceAt) {
+  const area = written?.town.whole;
+  if (tail && area) {
+    tail.wide = true;
+    // El recuadro de una región coge un trozo del país de al lado
+    tail.inside = (at) => inRegion(area, at) && (countryAt(at) ?? area.cc) === area.cc;
+  } else if (tail?.cc === 'ES' && env.provinceAt) {
     const pr = env.provinceAt(tail.at);
     if (pr && fold(pr.name).split(' ').includes(fold(tail.name).split(' ')[0])) tail.inside = (at) => env.provinceAt!(at)?.name === pr.name;
   }
 
-  if (tail && written) { const h = new Set(tokens(written.head).key); tail.r = reachOf(written.town.pop); tail.said = q.key.filter((w) => !h.has(w)); }
+  if (tail && written) { const h = new Set(tokens(written.head).key); tail.r = area ? 0 : reachOf(written.town.pop); tail.said = q.key.filter((w) => !h.has(w)); }
   // Dos poblaciones con ese nombre (la ciudad y un distrito, Córdoba de aquí y la argentina): se miran las dos
-  const second = tail && whole && !whole.country ? towns!.other(whole.town, near, home) : null;
+  const second = tail && whole && !whole.country && !area ? towns!.other(whole.town, near, home) : null;
   const twin: TailPlace | undefined = second ? { said: tail!.said, name: second.name, at: second.at, cc: second.cc, town: true, strong: tail!.strong, r: reachOf(second.pop) } : undefined;
   const tails = () => (tail && twin && tail.cc && fold(twin.name) === fold(tail.name) ? [tail, twin] : tail);
 

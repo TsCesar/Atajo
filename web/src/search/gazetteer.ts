@@ -3,12 +3,13 @@
  * municipios de España; Wikidata, CC0, y las que allí faltaban, de los paquetes de lugares, ODbL). Reconoce sin red «… de Córdoba», «Burger King Astorga» u «hoteles en
  * Lisboa», y sirve para proponer otro municipio u otro país al escribir.
  */
-import { countryName, countryNamed } from '../api/world.ts';
+import { countryBox, countryName, countryNamed } from '../api/world.ts';
 import { dist, type LngLat } from '../util/geo.ts';
+import { inRegion, regionNamed, WorldRegions as Regions, type Region, type WorldRegions } from './regions.ts';
 import { bare, edits, fold, STOP } from './text.ts';
 
 interface Raw { n: string[]; x: number[]; y: number[]; c: string; p: number[]; l: number[] }
-export interface Town { name: string; at: LngLat; cc: string; /** habitantes */ pop: number; /** en cuántas Wikipedias está */ links: number }
+export interface Town { name: string; at: LngLat; cc: string; /** habitantes */ pop: number; /** en cuántas Wikipedias está */ links: number; /** otros nombres: Donostia, Napoli */ alt?: string[]; /** no es una población, sino una región o un país entero: «Springfield, Illinois», «León, México» */ whole?: Region }
 export interface Tail { town: Town; /** lo buscado sin la población */ head: string; /** con «de» o «en» delante */ prep: boolean; country?: string }
 
 const squash = (s: string) => bare(s).replace(/[^a-z0-9ñ|\n]+/g, ' ');
@@ -21,8 +22,9 @@ export class Gazetteer {
   private cc: string[];
   private text: string;
   private start: Int32Array;
-  constructor(r: Raw) {
-    this.r = r;
+  readonly regions: WorldRegions | null;
+  constructor(r: Raw, regions: WorldRegions | null = null) {
+    this.r = r; this.regions = regions;
     this.cc = r.c.split(' ');
     // Un solo texto normalizado: buscar un nombre es un indexOf, sin montar un índice de 80.000 claves
     this.text = '\n|' + squash(r.n.join('|\n|')) + '|';
@@ -36,7 +38,8 @@ export class Gazetteer {
     return a;
   }
   town(i: number): Town {
-    return { name: this.r.n[i].split('|')[0], at: [this.r.x[i] / 1000, this.r.y[i] / 1000], cc: this.cc[i], pop: this.r.p[i] * 1000, links: this.r.l[i] };
+    const [name, ...alt] = this.r.n[i].split('|');
+    return { name, ...(alt.length ? { alt } : {}), at: [this.r.x[i] / 1000, this.r.y[i] / 1000], cc: this.cc[i], pop: this.r.p[i] * 1000, links: this.r.l[i] };
   }
   private scan(needle: string, max: number): number[] {
     const out = new Set<number>();
@@ -67,12 +70,21 @@ export class Gazetteer {
    * Rabanedo», «hoteles en Nueva York», «museo Oporto Portugal». Sin preposición se exige que sea conocida o de cerca.
    */
   tail(text: string, near: LngLat | null, nearCc?: string | null): Tail | null {
-    const words = text.trim().split(/[\s,;()]+/).filter(Boolean);
+    const parts = [...text.trim().matchAll(/[^\s,;()]+/g)], words = parts.map((m) => m[0]);
+    /** ¿Hay una coma o un paréntesis justo antes de las `n` últimas? */
+    const cut = (n: number) => { const a = parts[words.length - n - 1], b = parts[words.length - n]; return !!a && !!b && /[,;(]/.test(text.trim().slice(a.index! + a[0].length, b.index)); };
     // «Santiago de Compostela» o «Mansilla de las Mulas» son la población entera, no algo «de» otra
     if (words.length > 1 && this.named(text).length) return null;
-    let country: string | undefined;
+    let country: string | undefined, whole: Region | undefined;
     // «… (España)», «… Portugal»
-    for (const n of [3, 2, 1]) if (words.length > n + 1) { const c = countryNamed(words.slice(-n).join(' ')); if (c) { country = c; words.splice(-n, n); while (words.length > 1 && /^(de|en|del)$/i.test(words[words.length - 1])) words.pop(); break; } }
+    // (con una sola palabra delante, si hay una coma o es una población de allí: «León, México», pero no «Restaurante México»)
+    for (const n of [3, 2, 1]) if (words.length > n) { const c = countryNamed(words.slice(-n).join(' ')); if (c && (words.length > n + 1 || (cut(n) && !this.named(words.slice(-n).join(' ')).some((t) => t.cc === (nearCc ?? 'ES'))) || this.named(words[0]).some((t) => t.cc === c))) { country = c; words.splice(-n, n); while (words.length > 1 && /^(de|en|del)$/i.test(words[words.length - 1])) words.pop(); break; } }
+    const r = this.region(words, cut, country, nearCc ?? 'ES');
+    if (r) { whole = r.region; country = whole.cc; words.splice(r.from); }
+    else if (country) { const box = countryBox(country); if (box) whole = { name: countryName(country), cc: country, box }; }
+    // «Springfield, Illinois», «León, México», «Lion Crep, Francia»: el sitio es toda la región o todo el país
+    const all = (): Tail | null => (whole && fold(words.join('')).length >= 2 ? { town: { name: whole.name, at: whole.box ? [(whole.box[0] + whole.box[2]) / 2, (whole.box[1] + whole.box[3]) / 2] : near ?? [0, 0], cc: whole.cc, pop: 1e6, links: 100, whole }, head: words.join(' '), prep: true, country: whole.cc } : null);
+    if (whole && this.named(words.join(' ')).some((t) => t.cc === whole!.cc && (!r || inRegion(r.region, t.at)))) return all();
     for (let n = Math.min(5, words.length - 1); n >= 1; n--) {
       const tail = words.slice(-n), first = fold(tail[0]);
       if (STOP.has(first) && !/^(la|el|los|las)$/.test(first)) continue;
@@ -81,13 +93,35 @@ export class Gazetteer {
       if (fold(head).replace(/[^a-z0-9ñ]/g, '').length < 2) continue;
       // «Catedral de Santa Sofía» no es una catedral de Sofía
       if (!prep && SAINT.test(fold(before[before.length - 1] ?? ''))) continue;
-      const town = this.best(name, near, country);
+      const town = r ? this.named(name).filter((t) => t.cc === country && inRegion(r.region, t.at)).sort((a, b) => weight(b, near) - weight(a, near))[0] : this.best(name, near, country);
       if (!town) continue;
+      // «Restaurante México» no es uno de México, un pueblo de Filipinas
+      const land = country ? null : countryNamed(name);
+      if (land && land !== town.cc && town.cc !== (nearCc ?? 'ES')) continue;
       const home = town.cc === (nearCc ?? 'ES');
       // Un pueblo pequeño y lejano que se llama como una palabra corriente («Campo», «Mora») no es una pista
       if (!prep && !country && (home ? town.pop < 2000 && town.links < 45 : town.pop < 100000 && town.links < 70)) continue;
       if (prep && !country && !home && town.pop < 50000 && town.links < 50) continue;
       return { town, head, prep, ...(country ? { country } : {}) };
+    }
+    return all();
+  }
+  /**
+   * ¿Acaban esas palabras en una región? Casi todas se llaman como otra cosa («Hotel Florida», «Bar Asturias»): vale si va tras una
+   * coma o un «en», si delante hay una población de allí («Austin TX») o si es de aquí y no es también una población.
+   */
+  private region(words: string[], cut: (n: number) => boolean, cc: string | undefined, home: string): { region: Region; from: number } | null {
+    for (let n = Math.min(4, words.length - 1); n >= 1; n--) {
+      const phrase = words.slice(-n).join(' '), before = words.slice(0, -n), prep = /^(en|in|de|del|da|do|di)$/i.test(before[before.length - 1] ?? ''), rest = prep ? before.slice(0, -1) : before, comma = cut(n);
+      if (!rest.length || (phrase.length <= 3 && !comma && !/^[A-Z]{2,3}$/.test(phrase))) continue;
+      const own = home === 'ES' && (!cc || cc === 'ES') && phrase.length > 3 ? regionNamed(phrase) : null, l = [...(this.regions?.named(phrase, home, cc) ?? []), ...(own ? [own] : [])];
+      if (!l.length) continue;
+      // «Prosperidad Madrid» es la ciudad y uno de sus barrios; «Albany, New York», con la coma, el estado
+      const town = this.named(phrase).some((t) => t.cc === home || t.pop >= 100000);
+      if (!town || comma) for (const region of l) for (let k = Math.min(5, rest.length); k >= 1; k--) if (this.named(rest.slice(-k).join(' ')).some((t) => t.cc === region.cc && inRegion(region, t.at) && (comma || k === rest.length || t.pop >= 20000))) return { region, from: rest.length };
+      // «Valsalobre, Cuenca»: si también es una población, se queda con ella, que ya se sabe que da nombre a su provincia
+      if (town) continue;
+      if (comma || /^(en|in)$/i.test(before[before.length - 1] ?? '') || l[0].cc === home) return { region: l[0], from: rest.length };
     }
     return null;
   }
@@ -147,8 +181,9 @@ export const townLabel = (t: Town) => `${t.name}, ${countryName(t.cc)}`;
 
 let loading: Promise<Gazetteer | null> | null = null;
 let ready: Gazetteer | null = null;
-/** Se carga la primera vez que se busca (unos 700 KB dentro del APK). */
+/** Se cargan la primera vez que se busca: las poblaciones y las regiones de todo el mundo (unos 800 KB dentro del APK). */
 export function gazetteer(): Promise<Gazetteer | null> {
-  return (loading ??= fetch('ciudades.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))).then((j) => (ready = new Gazetteer(j))).catch(() => { loading = null; return null; }));
+  const get = (f: string) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
+  return (loading ??= Promise.all([get('ciudades.json'), get('regiones.json').catch(() => null)]).then(([j, r]) => (ready = new Gazetteer(j, r ? new Regions(r) : null))).catch(() => { loading = null; return null; }));
 }
 export const gazetteerNow = () => ready;

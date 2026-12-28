@@ -7,14 +7,14 @@ import { CATEGORIES, GROUPS, groupOf } from '../../src/search/catalog.ts';
 import { Gazetteer } from '../../src/search/gazetteer.ts';
 import { byCountry } from '../../src/search/groups.ts';
 import type { Intent } from '../../src/search/intent.ts';
-import { regionNamed } from '../../src/search/regions.ts';
+import { regionNamed, WorldRegions } from '../../src/search/regions.ts';
 import { fold } from '../../src/search/text.ts';
 import { CUISINES, typeAt } from '../../src/search/words.ts';
 import { categoryTest, kindOfCat } from '../../src/atlas/kinds.ts';
 import { LAYERS } from '../../src/atlas/format.ts';
 import type { Place } from '../../src/types.ts';
 
-const G = new Gazetteer(JSON.parse(fs.readFileSync(new URL('../../public/ciudades.json', import.meta.url), 'utf8')));
+const json = (f: string) => JSON.parse(fs.readFileSync(new URL(`../../public/${f}`, import.meta.url), 'utf8')), G = new Gazetteer(json('ciudades.json'), new WorldRegions(json('regiones.json')));
 const LEON: [number, number] = [-5.567, 42.5987], PARIS: [number, number] = [2.35, 48.857];
 const ask = (q: string, at = LEON) => understand(q, at, async () => G);
 /** «vet @muni:Astorga/ES [open]» */
@@ -91,3 +91,8 @@ test('resultados por países: los de aquí primero; lo que se pide de fuera, del
   assert.deepEqual(byCountry([p('Lion Crêpe', 'FR'), p('Lion Creperie', 'ES')], 'ES', cc).map((g) => g.cc), ['ES', 'FR'], 'sin encajar del todo, manda lo de aquí');
   assert.deepEqual(byCountry([], 'ES', cc), []);
 });
+
+test('regiones de cualquier país: Toscana, Baviera, Florida o Normandía', () => all([
+  ['restaurantes en Toscana', 'food @region:Toscana/IT'], ['hoteles en Baviera', 'hotel @region:Baviera/DE'], ['playas en Florida', 'beach @region:Florida/US'], ['museos en Normandía', 'museum @region:Normandía/FR'],
+  ['farmacias en Asturias', 'pharmacy @region:Asturias/ES'], ['bares en Bizkaia', 'bar @region:Vizcaya/ES'], ['hoteles en Québec', 'hotel @place:Quebec/CA'], ['restaurantes en Nueva York', 'food @place:Nueva York/US'],
+]));

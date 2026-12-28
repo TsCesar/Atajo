@@ -1,8 +1,12 @@
-/** Comunidades, provincias e islas de España por su nombre, para buscar «gasolineras en Asturias» o «playas en Mallorca». */
-import type { BBox } from '../util/geo.ts';
+/**
+ * Regiones por su nombre, para buscar «gasolineras en Asturias», «playas en Mallorca», «restaurantes en Toscana» o «Springfield,
+ * Illinois». Las comunidades, provincias e islas de España van aquí; las del resto del mundo, en public/regiones.json.
+ */
+import { provinceAt } from '../api/spain.ts';
+import type { BBox, LngLat } from '../util/geo.ts';
 import { fold } from './text.ts';
 
-export interface Region { name: string; cc: string; /** nombres de las provincias en los paquetes de lugares */ parts?: string[]; /** una isla: su recuadro */ box?: BBox }
+export interface Region { name: string; cc: string; /** nombres de las provincias en los paquetes de lugares */ parts?: string[]; /** una isla o una región de otro país: su recuadro */ box?: BBox }
 
 /** Comunidades de varias provincias. Las de una sola van con las provincias. */
 const COMMUNITIES: [string, string][] = [
@@ -34,3 +38,37 @@ const all = () => {
 };
 /** La comunidad, la provincia o la isla con ese nombre. */
 export const regionNamed = (name: string): Region | null => all().get(fold(name).replace(/^(la |el |las |los )?(provincia|comunidad autonoma|comunidad|isla|principado) (de |del )?(la |el )?/, '')) ?? all().get(fold(name)) ?? null;
+
+/** Cómo se llama a las regiones en cada país: «Distrito de Braga» se busca como «Braga», y «Kyoto Prefecture», como «Kyoto». */
+const RANK = /^(la |el )?(provincia|distrito|prefectura|region|comunidad|condado|departamento|estado|canton|isla|principado|gobernacion|voivodato|oblast|raion|landkreis|kreis|state|province|region|district|county|prefecture)( autonoma| autonomo| metropolitana)? (de |del |della |dell |of |do |da )?(la |el |las |los )?| (prefecture|province|region|district|state|county|governorate|oblast|voivodeship|department)$/g;
+export const plainRegion = (s: string) => { const f = fold(s), p = f.replace(RANK, '').trim(); return p || f; };
+
+export interface RawRegions { c: string; n: string[]; b: number[] }
+/** Regiones de todo el mundo: comunidades, provincias, estados… del primer nivel de cada país (tools/mundo/regiones_mundo.py). */
+export class WorldRegions {
+  private r: RawRegions;
+  private cc: string[];
+  private by: Map<string, number[]> | null = null;
+  constructor(r: RawRegions) { this.r = r; this.cc = r.c.split(' '); }
+  private get index() {
+    if (this.by) return this.by;
+    const m = (this.by = new Map<string, number[]>());
+    this.r.n.forEach((x, i) => { for (const k of new Set(x.split('|').flatMap((n) => [fold(n), plainRegion(n)]))) { const l = m.get(k); if (l) l.push(i); else m.set(k, [i]); } });
+    return m;
+  }
+  private at(i: number): Region { const n = this.r.n[i].split('|'); return { name: n[0], cc: this.cc[i], parts: n, box: this.r.b.slice(i * 4, i * 4 + 4).map((v) => v / 100) as BBox }; }
+  /** Las que se llaman así, primero las de un país y después las más grandes («Amazonas», la de Brasil). */
+  named(name: string, home?: string | null, cc?: string | null): Region[] {
+    const area = (r: Region) => (r.box![2] - r.box![0]) * (r.box![3] - r.box![1]);
+    return (this.index.get(fold(name)) ?? this.index.get(plainRegion(name)) ?? []).map((i) => this.at(i)).filter((r) => !cc || r.cc === cc).sort((a, b) => +(b.cc === home) - +(a.cc === home) || area(b) - area(a));
+  }
+}
+/** ¿Cae ahí un punto? Las provincias de España, por su contorno; lo demás, por su recuadro. */
+export function inRegion(r: Region, p: LngLat): boolean {
+  if (r.box) return p[0] >= r.box[0] && p[0] <= r.box[2] && p[1] >= r.box[1] && p[1] <= r.box[3];
+  // El contorno va simplificado: el centro de una ciudad con playa puede caer en el agua
+  let pr = provinceAt(p);
+  for (const [dx, dy] of [[0, -0.02], [0, 0.02], [-0.025, 0], [0.025, 0]]) pr ??= provinceAt([p[0] + dx, p[1] + dy]);
+  const own = pr && regionNamed(pr.name)?.parts?.[0];
+  return !!own && (r.parts ?? [r.name]).includes(own);
+}

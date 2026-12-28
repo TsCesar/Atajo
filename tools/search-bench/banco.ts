@@ -87,9 +87,9 @@ const source = (net: Net, f: string) => ({
 async function load(root: string) {
   const I = (f: string) => import(`${root}/web/src/${f}`), M = {
     ...(await I('search/engine.ts')), ...(await I('atlas/set.ts')), ...(await I('atlas/reader.ts')), ...(await I('search/gazetteer.ts')), ...(await I('api/spain.ts')), ...(await I('api/health.ts')),
-    ...(fs.existsSync(`${root}/web/src/atlas/worldwords.ts`) ? await I('atlas/worldwords.ts') : {}),
-  };
-  return { M, towns: new M.Gazetteer(JSON.parse(fs.readFileSync(`${root}/web/public/ciudades.json`, 'utf8'))), health: new M.Health() };
+    ...(fs.existsSync(`${root}/web/src/atlas/worldwords.ts`) ? await I('atlas/worldwords.ts') : {}), ...(await I('search/regions.ts')), ...(fs.existsSync(`${root}/web/src/search/catalog.ts`) ? await I('search/catalog.ts') : {}),
+  }, json = (f: string) => JSON.parse(fs.readFileSync(`${root}/web/public/${f}`, 'utf8'));
+  return { M, towns: new M.Gazetteer(json('ciudades.json'), M.WorldRegions ? new M.WorldRegions(json('regiones.json')) : undefined), health: new M.Health() };
 }
 const here = new URL('../..', import.meta.url).pathname.replace(/\/$/, ''), vs: Record<string, Awaited<ReturnType<typeof load>>> = { ...(refdir && refdir !== '-' ? { rc3: await load(refdir) } : {}), rc4: await load(here) };
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
@@ -136,6 +136,15 @@ async function measure(c: Case, v: string, net: Net) {
   const part = (p: Progress) => { last = p; const t = Date.now() - t0; if (!first && p.hits.length) first = t; if (!useful && p.hits.slice(0, 5).some((x) => good(c, x))) useful = t; };
   try { last = await M.runSearch(env, c.q, { near: c.desde, deep: true, signal: ctl.signal }, part); }
   catch (e: any) { error = ctl.signal.aborted ? 'tope de 25 s' : String(e?.message ?? e).slice(0, 120); }
+  // «Mercadona Ponferrada»: desde la RC4, Intro abre esos sitios en el mapa y en la lista, de cerca a lejos (state/nearby.ts)
+  const ask = last.intent as any;
+  if (M.CATEGORIES && ask?.kind === 'category' && !ask.visit && M.CATEGORIES.some((x: any) => x.id === ask.category)) try {
+    const w = ask.where, at: LngLat = w?.at ?? c.desde, { finder } = await env.atlas.find(M.CATEGORIES.find((x: any) => x.id === ask.category), w?.kind === 'country' ? { kind: 'country', cc: w.cc, at } : { kind: 'near', at, max: 60000 }, ctl.signal), b = ask.brand && fold(ask.brand);
+    const keep = (p: Place) => !b || [p.name, p.tags?.brand, p.tags?.operator].some((x) => x && fold(x).includes(b)), d = (p: Place) => dist(at, p.at);
+    await finder.next(24, { keep, dist: d, budget: 60 });
+    const l = (finder.all as Place[]).filter(keep).sort((x, y) => d(x) - d(y)).map((p) => ({ ...p, quality: 'complete' as const }));
+    if (l.length) { last = { ...last, hits: l, sure: undefined }; part(last as Progress); }
+  } catch { /* se queda lo encontrado por el nombre */ }
   clearTimeout(timer);
   const hits = last.hits, ms = Date.now() - t0, a = hits[0], shown = !!a && a.quality !== 'partial' && !a.away, i = hits.findIndex((p) => good(c, p));
   // Hasta la RC3 todo lo que encajaba se presentaba igual. En la RC4 el buscador dice además si está seguro (`sure`); si no, avisa

@@ -22,10 +22,10 @@ for cc, iso, prim, es, en, rules, x0, y0, x1, y1 in rows:
     if not cc or x1 - x0 > 180: continue
     names = []
     # En los países que escriben la abreviatura en las direcciones («Austin, TX»), también sirve
-    corto = iso.split('-')[1] if iso and cc in ('US', 'CA', 'AU', 'BR', 'IT') and '-' in iso else None
+    corto = iso.split('-')[1] if iso and cc in ('US', 'CA', 'AU', 'BR') and '-' in iso else None
     for n in [es, prim, en, corto]:
         n = (n or '').strip()
-        if n and fold(n) and fold(n) not in map(fold, names): names.append(n)
+        if n and fold(n) and fold(n) not in map(fold, names): names.append(n[0].upper() + n[1:])
     if not names: continue
     k = (cc, fold(names[0]))
     b = [round(v * 100) for v in (x0, y0, x1, y1)]
