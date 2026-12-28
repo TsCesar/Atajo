@@ -1,5 +1,5 @@
-# Pasada del banco: desde hasta [solo]. «solo» mide solo la RC3. Pasada 1: referencia RC2 frente a RC3 antes de ajustar nada.
-# Pasada 2 (24/12, 13:22 UTC): con los paquetes finales (registros, municipios, cierres por el nombre y repetidos).
-# Pasada 3 (24/12): código y paquetes de la entrega; Photon descansa si no contesta.
-# Pasada 4 (25/12): lo mismo con el código y los datos definitivos (alfabetos, clases críticas, poblaciones y municipios). Solo la RC3.
-0 500 solo
+# Pasada del banco: «casos desde hasta [solo]». «solo» mide solo la RC4; sin él, también la RC3 con las mismas respuestas.
+# RC3: pasadas 1 a 4 (24 y 25/12/2026), en docs/historico/informe-buscador-rc3.md. Los 500 casos de entonces ya se han mirado uno a uno: en la
+# RC4 sirven para ajustar, no para validar. La validación de la RC4 es casos-rc4-precintado.json, del que solo se miran los totales.
+# Pasada 5 (28/12): los 500 con la RC3 y la RC4, para ajustar cuándo el buscador se presenta seguro.
+casos-500.json 0 500
