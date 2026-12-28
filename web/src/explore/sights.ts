@@ -12,7 +12,7 @@ import { tagsOf } from '../atlas/kinds.ts';
 import { CATEGORIES } from '../api/overpass.ts';
 import { KIND_NAMES } from '../api/explore.ts';
 import type { Place } from '../types.ts';
-import type { AtlasPlace, Layer } from '../atlas/format.ts';
+import { SRC, type AtlasPlace, type Layer } from '../atlas/format.ts';
 import type { AtlasMuni, Area } from '../atlas/set.ts';
 import { dist, inBbox, type BBox, type Line, type LngLat } from '../util/geo.ts';
 import { fold } from '../search/text.ts';
@@ -60,7 +60,8 @@ export function visitKind(p: AtlasPlace): SightKind | null {
   if (p.tags?.visita === 'otro' && !p.tags.heritage && p.town && fold(p.name) === fold(p.town)) return null;
   const v = p.tags?.visita as SightKind | undefined, k = KIND.find(([re]) => re.test(p.cat))?.[1];
   if (k) {
-    if (COMMON.test(p.cat) && !(p.imp || p.tags?.heritage || p.tags?.wikipedia || p.wd)) return null;
+    // Una iglesia o una fuente cualquiera no; la que un catálogo oficial de monumentos cuenta con sus palabras, sí
+    if (COMMON.test(p.cat) && !(p.imp || p.tags?.heritage || p.tags?.wikipedia || p.wd || ((p.src & SRC.oficial) && (p.tags?.description?.length ?? 0) >= 120))) return null;
     if (p.cat === 'historic:building' && v === 'otro' && !p.tags?.heritage && ((p.imp ?? 0) < 0.3 || PLAIN.test(`${p.name} ${p.tags?.description ?? ''}`))) return null;
     if (p.cat === 'tourism:attraction') { const c = classify(`${p.name}. ${p.tags?.description ?? ''}`); return c === 'otro' ? v ?? 'otro' : c; }
     return k;
