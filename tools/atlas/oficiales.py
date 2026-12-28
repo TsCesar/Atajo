@@ -21,7 +21,9 @@ def title(s):
     if not s or s != s.upper():
         return s
     w = s.lower().split(' ')
-    return ' '.join(x if i and x in SMALL else x[:1].upper() + x[1:] for i, x in enumerate(w))
+    t = ' '.join(x if i and x in SMALL else x[:1].upper() + x[1:] for i, x in enumerate(w))
+    # «L'Euro-Marché», «D'Angelo», «(El Patio)»; pero «Mario's»
+    return re.sub(r"((?:^|[\s(-])[LlDd]['’]|[-(/&.])([^\W\d_])", lambda m: m[1] + m[2].upper(), t)
 
 
 def tel(*xs):
@@ -318,10 +320,14 @@ def guardado(cmd, nombre, fichero, x):
     return bool(os.environ.get('GH_TOKEN')) and subprocess.run([f'{AQUI}/guardado.sh', cmd, nombre, fichero, str(x)]).returncode == 0
 
 
+# Los que se publican una vez al mes o al semestre no se vuelven a bajar cada semana
+DIAS_DE = {'sirene': 27, 'denue': 60, 'aragon': 25}
+
+
 def leer(s, cc, f, out):
     """Un registro: el guardado si es de esta semana; si no, el de origen; y si no contesta, el último que dio."""
     n = f'of-{cc.lower()}-{s.__name__}'
-    if guardado('baja', n, f, 6):
+    if guardado('baja', n, f, DIAS_DE.get(s.__name__, 6)):
         return
     try:
         with open(f, 'w', encoding='utf-8') as g:
@@ -340,8 +346,10 @@ def leer(s, cc, f, out):
 if __name__ == '__main__':
     out, cc = sys.argv[1], sys.argv[2].upper()
     os.makedirs(out, exist_ok=True)
+    sys.path.insert(0, AQUI)
+    from registros import REGISTROS
     with open(f'{out}/of-{cc}.ndjson', 'w', encoding='utf-8') as f:
-        for s in SOURCES.get(cc, []):
+        for s in SOURCES.get(cc, []) + REGISTROS.get(cc, []):
             leer(s, cc, f'{out}/{s.__name__}.ndjson', out)
             with open(f'{out}/{s.__name__}.ndjson', encoding='utf-8') as g:
                 shutil.copyfileobj(g, f)

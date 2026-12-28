@@ -27,7 +27,7 @@ export class Grid<T extends { at: LngLat }> {
 
 /** Palabras que no distinguen a un negocio de otro («Farmacia», «Bar», «S.L.»). */
 const GENERIC = new Set(['farmacia', 'bar', 'restaurante', 'cafeteria', 'cafe', 'hotel', 'hostal', 'tienda', 'taller', 'talleres', 'clinica', 'dental', 'centro', 'supermercado', 'panaderia', 'peluqueria', 'estanco', 'banco', 'cajero', 'gasolinera', 'estacion', 'servicio', 'parking', 'iglesia', 'parroquia', 'colegio', 'ceip', 'ies', 'sl', 'sa', 'slu', 'sll', 'cb', 'scoop', 'the', 'casa', 'grupo', 'pizzeria', 'cerveceria', 'meson', 'restaurant', 'shop', 'store', 'pharmacie', 'pharmacy', 'eglise', 'hotel']);
-interface W extends AtlasPlace { tk?: Tokens; pre?: string[]; app?: string; ids?: string[]; conf?: number; closed?: 'cerrado' | 'temporal'; weak?: boolean; groups?: Set<string>; ghost?: number; /** cuándo dijo un registro público que ese local estaba cerrado */ shut?: number; ovDate?: number; osmDate?: number }
+interface W extends AtlasPlace { tk?: Tokens; pre?: string[]; app?: string; ids?: string[]; conf?: number; closed?: 'cerrado' | 'temporal'; weak?: boolean; groups?: Set<string>; ghost?: number; /** cuándo dijo un registro público que ese local estaba cerrado */ shut?: number; ovDate?: number; osmDate?: number; /** lo que pesa el registro que lo da de alta, si es de los que tardan en dar de baja */ reg?: number }
 export type Work = W;
 const tk = (p: W) => (p.tk ??= tokens(p.name.replace(/[,;(].*$/, '')));
 /** ¿Se llaman igual? 0-1. Una sola palabra genérica en común no basta. */
@@ -204,7 +204,8 @@ const SIGHT_RANK = (c: string) => (/^(amenity:place_of_worship|tourism:museum|hi
 
 export interface FusionStats { osm: number; overture: number; unidos: number; repetidos: number; cerradosOsm: number; reaperturas: number }
 /** Une OpenStreetMap, Overture y las fuentes oficiales. `now`: AAAAMM de la generación. */
-export function fuse(osm: W[], over: W[], official: W[], ghosts: Ghost[], now: number): { places: W[]; stats: FusionStats } {
+/** `regs`: registros que tardan en dar de baja lo que cierra (Sirene, DENUE). Suman indicios, cada uno con su `conf`, pero no confirman. */
+export function fuse(osm: W[], over: W[], official: W[], ghosts: Ghost[], now: number, regs: W[] = []): { places: W[]; stats: FusionStats } {
   const stats: FusionStats = { osm: osm.length, overture: over.length, unidos: 0, repetidos: 0, cerradosOsm: 0, reaperturas: 0 };
   const ix = new Index(), out: W[] = [];
   // Un monumento suele estar dos veces en OpenStreetMap (el edificio y el punto turístico): uno solo, con lo de los dos
@@ -218,16 +219,18 @@ export function fuse(osm: W[], over: W[], official: W[], ghosts: Ghost[], now: n
     }
     ix.add(p); out.push(p);
   }
-  const sources: [W[], string][] = [[official, 'oficial'], [over.sort((a, b) => (b.conf ?? 0) - (a.conf ?? 0)), 'overture']];
+  const sources: [W[], string][] = [[official, 'oficial'], [over.sort((a, b) => (b.conf ?? 0) - (a.conf ?? 0)), 'overture'], [regs, 'registro']];
   for (const [list, group] of sources)
     for (const p of list) {
       p.groups = new Set([group]);
       if (group === 'overture') p.ovDate = p.date;
+      if (group === 'registro') p.reg = p.conf ?? 0.35;
       let best: W | null = null, bs = 0;
       for (const [o, d] of ix.near(p)) { const x = same(p, o, d); if (x > bs) { best = o; bs = x; } }
       if (best) {
         stats[best.groups!.has(group) ? 'repetidos' : 'unidos']++;
         absorb(best, p);
+        if (p.reg) best.reg = Math.max(best.reg ?? 0, p.reg);
       } else { ix.add(p); out.push(p); }
     }
   // Lo que ha cerrado, según OpenStreetMap (que lo deja apuntado) o según un censo municipal
@@ -400,10 +403,12 @@ export function score(p: W, now: number) {
     const m = p.osmDate ? months(p.osmDate, now) : 99;
     miss *= 1 - (stable ? 0.9 : m <= 36 ? 0.85 : m <= 84 ? 0.72 : 0.62);
   }
-  if (G.has('overture')) miss *= 1 - overtureWeight(p.src & ~(SRC.osm | SRC.oficial | SRC.wikidata), p.conf ?? 0.5);
+  if (G.has('overture')) miss *= 1 - overtureWeight(p.src & ~(SRC.osm | SRC.oficial | SRC.wikidata | (G.has('registro') ? SRC.otras : 0)), p.conf ?? 0.5);
   if (G.has('oficial')) miss *= 1 - 0.85;
+  if (G.has('registro')) miss *= 1 - (p.reg ?? 0.35);
   let q = 1 - miss;
-  const active = G.has('osm') || G.has('oficial'), groups = G.size;
+  // Que siga dado de alta no quiere decir que siga abierto: un registro de esos no confirma
+  const active = G.has('osm') || G.has('oficial'), groups = G.size - (G.has('registro') ? 1 : 0);
   const age = p.date ? months(p.date, now) : 99;
   if (p.closed === 'cerrado') {
     // OpenStreetMap o un registro lo dan por abierto con datos más recientes: hay contradicción

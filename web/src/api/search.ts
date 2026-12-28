@@ -11,6 +11,7 @@ import { OpenIndex } from '../search/openindex.ts';
 import { fromNominatim, fromPhoton } from '../search/parse.ts';
 import { atlas, setOnline, worldWords } from '../atlas/live.ts';
 import { gazetteer } from '../search/gazetteer.ts';
+import { known, remember } from '../state/found.ts';
 
 /** Búsqueda en las regiones descargadas (offline/regions.ts) */
 interface OfflineSearch { search(q: string, near: LngLat | null): Promise<Place[]>; reverse(at: LngLat): Promise<Place | null> }
@@ -58,6 +59,8 @@ const env: Env = {
   index: openIndex,
   atlas,
   words: worldWords,
+  known,
+  found: remember,
   towns: gazetteer,
   provinceAt,
   resting: (h) => health.resting(h),

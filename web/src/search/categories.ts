@@ -10,7 +10,7 @@ import { AIRPORT, BUS, FIRE, HOSPITAL, POLICE, POST, TRAIN } from './critical.ts
  * Versión de estas reglas. Se sube al cambiar qué cuenta como hospital, taller, estación…: al comparar dos generaciones de un
  * país hechas con reglas distintas, una caída en esas categorías es lo que se busca y no un fallo de los datos.
  */
-export const RULES_V = 5;
+export const RULES_V = 6;
 
 type Rule = [RegExp, string, string, string?];
 

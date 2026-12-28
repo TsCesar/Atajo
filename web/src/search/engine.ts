@@ -13,6 +13,7 @@ import type { WorldWords } from '../atlas/worldwords.ts';
 import type { Gazetteer, Tail, Town } from './gazetteer.ts';
 import { countriesAround, countryAt, countryName, countryNamed } from '../api/world.ts';
 import { officialGeocoder } from './official.ts';
+import { discover } from './discover.ts';
 
 /**
  * Universal Search: varias fuentes a la vez, sin depender de ninguna.
@@ -47,6 +48,10 @@ export interface Env {
   atlas?: Pick<AtlasSet, 'byName' | 'full'> | null;
   /** en qué países hay sitios con cada palabra: para encontrar uno de cualquier parte del mundo */
   words?: () => Promise<Pick<WorldWords, 'countries'> | null>;
+  /** sitios recuperados en búsquedas anteriores, que no están en ningún paquete (state/found.ts) */
+  known?: (q: Tokens) => Promise<Place[]>;
+  /** se acaban de recuperar estos: para guardarlos con su origen, o dejarlos por confirmar */
+  found?: (l: Place[]) => unknown;
   /** nomenclátor de la app: reconoce poblaciones sin red */
   towns?: () => Promise<Gazetteer | null>;
   /** provincia en un punto (para afinar CartoCiudad) */
@@ -304,7 +309,7 @@ export function ranked(q: Tokens, raw: string, lists: Place[][], near: LngLat | 
       // «Gran Vía 1»: un hotel en otra calle con un 1 no es esa dirección; el que está justo en ese portal, sí
       const what = tailFree?.key.length ? tailFree : q, door = !numbered || ADDRESS_KINDS.has(p.kind ?? '') || atDoor || match(what, p.name).missing.length === 0;
       const sure = (m.complete || atDoor) && door && !missed && (known || !(m.fuzzy || m.guess));
-      scored.push({ p: { ...p, ...(alias && alias !== p.local ? { as: alias } : {}), quality: m.exact ? 'exact' : sure ? 'complete' : 'partial' }, s: sure || m.exact ? s : s - 0.4, near: here && inTown, own, f: fit });
+      scored.push({ p: { ...p, ...(alias && alias !== p.local ? { as: alias } : {}), quality: p.found && !p.found.ok ? 'partial' : m.exact ? 'exact' : sure ? 'complete' : 'partial' }, s: sure || m.exact ? s : s - 0.4, near: here && inTown, own, f: fit });
   }
   // Coincidencia geográfica: con una población escrita, lo que está lejos de ella no es «exacto»
   if (tail?.town)
@@ -565,11 +570,13 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
    * Un sitio de cualquier parte del mundo: se mira en qué países hay sitios con todas esas palabras en el nombre y se abren los
    * paquetes de los más probables. Así «Lion Crep» o «Kinderdijk» salen desde España sin depender de ningún buscador ajeno.
    */
+  let likely: string[] = [];
   const abroad = async () => {
     const w = await env.words!().catch(() => null);
     if (!w || signal?.aborted) return;
     const l = await w.countries(q.key, new Set([...here, home, 'ZZ', ...(tail?.cc ? [tail.cc] : [])]), signal).catch(() => []);
     const best = l.filter((c) => c.hits === l[0].hits).slice(0, 5);
+    likely = best.map((c) => c.cc);
     await Promise.all(best.map((c) => ask('mundo', async () => (await env.atlas!.byName(q, { ccs: [c.cc], at: null, signal, limit: 30 })).places.filter((p) => fits(q, p)).slice(0, 10))));
   };
   /** Dirección, teléfono y horario de los primeros resultados: el índice de nombres solo trae lo justo. */
@@ -585,6 +592,7 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
     const l: Promise<unknown>[] = [];
     if (env.offline) l.push(ask('offline', () => env.offline!.search(intent.text, near)));
     if (env.atlas) { if (tail) l.push(packs(tokens(written!.head), [tail.cc!], tail.at)); l.push(packs(q, here.length ? here : [home], near)); }
+    if (env.known) l.push(ask('propios', () => env.known!(q)));
     await Promise.all(l);
     if (!lists.flat().length) failed.push('red');
     else await fill();
@@ -597,6 +605,7 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
   /** Photon va aparte: es de otros, y hay días en que no contesta */
   const slow: Promise<unknown>[] = [ask('osm', () => photon(env, intent.text, near ?? tail?.at ?? null, 0.3, signal))];
   if (env.offline) first.push(ask('offline', () => env.offline!.search(intent.text, near)));
+  if (env.known && intent.kind === 'name') first.push(ask('propios', () => env.known!(q)));
   if ((addressLike || intent.kind === 'postcode') && inSpain) first.push(ask('cartociudad', () => carto(env, intent.text, near, signal)));
   if (addressLike) for (const cc of new Set([tail?.cc, home])) { const g = cc ? officialGeocoder(cc) : null; if (g) first.push(ask('oficial', () => g(from(env), intent.text, tail?.at ?? near, signal))); }
   if (env.atlas && intent.kind !== 'postcode') {
@@ -662,6 +671,14 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
     if (signal?.aborted) return state(true);
   }
   if (far) { await far; if (signal?.aborted) return state(true); }
+
+  // Ni en los paquetes ni en los buscadores: se pregunta a otras fuentes que lo permiten, y solo se da por bueno lo comprobado
+  const sofar = state(false);
+  if (opts.deep && intent.kind === 'name' && !addressLike && !sofar.sure && sofar.why !== 'varios') {
+    const l = await ask('descubrir', () => discover(env, tail && written ? written.head : intent.text, { near, tail, ccs: [...here, ...likely.slice(0, 3)], signal }));
+    if (signal?.aborted) return state(true);
+    if (l.length) env.found?.(l);
+  }
 
   // 3. Último recurso, solo a fondo y donde no hay paquete de lugares: nombres que contienen la palabra
   const at = tail?.at ?? near;

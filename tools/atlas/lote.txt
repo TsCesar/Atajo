@@ -1,4 +1,11 @@
 # Países que se generan al cambiar este fichero (uno por línea; «ES 260101» parte de una generación antigua)
-# Lote 24 (28/12): Andorra, para estrenar la rama de la RC4 y que el puntero retire de la Release las generaciones viejas:
-# con los países nuevos se acercaba al límite de 1.000 ficheros por Release.
-AD
+# Lote 25 (28/12): los mercados principales con los registros nuevos (tools/atlas/registros.py), los tipos de sitio que ahora se
+# guardan y las parejas de palabras. OpenStreetMap, el guardado del 24/12: no se vuelve a pedir a Geofabrik.
+ES
+PT
+FR
+GB
+US
+IE
+CA
+MX

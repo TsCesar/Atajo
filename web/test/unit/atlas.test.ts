@@ -447,3 +447,15 @@ test('región: cada país la llama a su manera, y un nombre que no se puede leer
     ['la provincia de León', 'la provincia', 'la provincia de Toscana', 'la provincia de Cuneo', 'el distrito de Braga', 'la región de Baviera', 'la región', 'región', 'provincia']);
 });
 
+test('un registro que tarda en dar de baja suma indicios, pero no confirma ni reabre nada', () => {
+  const at = (m: number): LngLat => [LEON[0] + m / 82000, LEON[1]], reg = (o = {}) => ({ src: SRC.otras, conf: 0.35, date: 202612, ...o });
+  const one = (o: Work[], v: Work[], regs: Work[]) => fuse(o, v, [], [], 202612, regs).places.map((p): [string, string, number] => [p.name, p.state, p.q]);
+  // Solo consta ahí: se encuentra por su nombre, pero no se mezcla con lo comprobado
+  const [[name, state, q]] = one([], [], [W('s1', "Lion Crep'", at(0), 'amenity:restaurant', reg())]); assert.deepEqual([name, state], ["Lion Crep'", 'unico']); assert.ok(q < 40, String(q));
+  assert.ok(isWeak(toPlace({ ...fuse([], [], [], [], 202612, [W('s1', "Lion Crep'", at(0), 'amenity:restaurant', reg())]).places[0] }, 'FR', '1')));
+  // Con otra fuente vieja sube la confianza, y sigue sin estar confirmado
+  const alone = one([], [W('g1', 'Chez Paul', at(0), 'restaurant', { src: SRC.meta, conf: 0.8, date: 202401 })], [])[0], both = one([], [W('g1', 'Chez Paul', at(0), 'restaurant', { src: SRC.meta, conf: 0.8, date: 202401 })], [W('s1', 'Chez Paul', at(12), 'amenity:restaurant', reg())])[0];
+  assert.equal(both[1], 'unico'); assert.ok(both[2] > alone[2], `${both[2]} > ${alone[2]}`);
+  // Lo que OpenStreetMap da por cerrado sigue cerrado
+  const shut = fuse([], [W('g1', 'Bar Uno', at(0), 'bar', { src: SRC.meta, conf: 0.8, closed: 'cerrado' })], [], [], 202612, [W('s1', 'Bar Uno', at(5), 'amenity:bar', reg())]).places; assert.deepEqual(shut.map((p) => p.state), ['cerrado']);
+});

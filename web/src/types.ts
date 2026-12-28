@@ -1,4 +1,5 @@
 import type { Line, LngLat } from './util/geo.ts';
+import type { Origin } from './search/discover.ts';
 
 export type Mode = 'car' | 'moto' | 'bike' | 'foot' | 'truck';
 /** Los que circulan por carretera como un coche: comparten accesos y giros. */
@@ -54,6 +55,8 @@ export interface Place {
   muni?: number;
   /** estado y fecha de los datos (Live Places) */
   live?: LiveInfo;
+  /** recuperado al buscarlo, porque no consta en ningún paquete: de dónde sale y cuánto se puede fiar uno (search/discover.ts) */
+  found?: Origin;
 }
 
 /** Lo que se sabe de la vigencia de un lugar (atlas/format.ts). */
