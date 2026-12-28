@@ -1,11 +1,11 @@
 # Wikidata para los paquetes de lugares: todos los países en unas pocas consultas, de una en una y con pausa, a la Release
 # de datos intermedios «fuentes». Así los trabajos de cada país no preguntan todos a la vez a un servicio público.
-# Se ejecuta al cambiar tools/atlas/wikidata.txt en la rama de la RC3, a mano, o llamado por la tarea programada
+# Se ejecuta al cambiar tools/atlas/wikidata.txt en la rama de la RC4, a mano, o llamado por la tarea programada
 # (tools/programadas/datos-al-dia.yml), que espera autorización.
 name: Wikidata
 on:
   push:
-    branches: [develop/v2.0-rc3]
+    branches: [develop/v2.0-rc4]
     paths: ['tools/atlas/wikidata.txt']
   workflow_dispatch:
   workflow_call:

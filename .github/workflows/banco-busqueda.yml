@@ -4,7 +4,7 @@
 name: Banco de pruebas del buscador
 on:
   push:
-    branches: [develop/v2.0-rc3]
+    branches: [develop/v2.0-rc4]
     paths: ['tools/search-bench/pasada.txt', '.github/workflows/banco-busqueda.yml']
   workflow_dispatch:
 permissions:

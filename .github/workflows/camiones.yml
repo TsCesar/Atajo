@@ -1,10 +1,10 @@
 # Restricciones de tráfico a camiones por calendario (resolución anual de la DGT en el BOE), situadas en el mapa.
 # Publica un JSON pequeño en la Release de datos «mapas»; la app lo lee sin necesidad de un APK nuevo. Se ejecuta al
-# cambiar tools/camion/ en la rama de la RC3 o a mano; cada enero hay que repetirlo cuando salga la resolución nueva.
+# cambiar tools/camion/ en la rama de la RC4 o a mano; cada enero hay que repetirlo cuando salga la resolución nueva.
 name: Restricciones de camiones
 on:
   push:
-    branches: [develop/v2.0-rc3]
+    branches: [develop/v2.0-rc4]
     paths: ['tools/camion/calendario.py', 'tools/camion/lote.txt', '.github/workflows/camiones.yml']
   workflow_dispatch:
 permissions:

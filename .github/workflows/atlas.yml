@@ -1,11 +1,11 @@
 # Live Places: genera, comprueba y publica los paquetes de lugares por país (Release «lugares»).
-# Se ejecuta al cambiar tools/atlas/lote.txt en la rama de la RC3, a mano, o llamado por la tarea programada
+# Se ejecuta al cambiar tools/atlas/lote.txt en la rama de la RC4, a mano, o llamado por la tarea programada
 # (tools/programadas/datos-al-dia.yml). Esa solo funciona desde la rama principal y espera la autorización del
 # propietario. No publica versiones de la app ni toca main.
 name: Live Places
 on:
   push:
-    branches: [develop/v2.0-rc3]
+    branches: [develop/v2.0-rc4]
     paths: ['tools/atlas/lote.txt']
   workflow_dispatch:
     inputs:

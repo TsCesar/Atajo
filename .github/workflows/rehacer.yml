@@ -1,9 +1,9 @@
 # Live Places: rehace con las reglas de hoy (municipios, clases, fiabilidad) los paquetes ya publicados, sin volver a pedir los
-# datos a sus fuentes. Se ejecuta al cambiar tools/atlas/rehacer.txt en la rama de la RC3. No publica versiones de la app.
+# datos a sus fuentes. Se ejecuta al cambiar tools/atlas/rehacer.txt en la rama de la RC4. No publica versiones de la app.
 name: Rehacer lugares
 on:
   push:
-    branches: [develop/v2.0-rc3]
+    branches: [develop/v2.0-rc4]
     paths: ['tools/atlas/rehacer.txt']
   workflow_dispatch:
 permissions:
