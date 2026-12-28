@@ -9,6 +9,8 @@
 #
 #   EVAL=1  APK de evaluación: identificador app.atajo.eval, nombre «Atajo Eval» y firma con la clave
 #           de pruebas de eval.properties. Se instala junto a la versión normal y nunca la actualiza.
+#   AAB=1   además, el Android App Bundle que pide Google Play, firmado con la misma clave. Necesita
+#           BUNDLETOOL (bundletool.jar de github.com/google/bundletool). No publica nada.
 set -euo pipefail
 cd "$(dirname "$0")"
 sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
@@ -35,8 +37,9 @@ if [ "${EVAL:-}" = "1" ]; then
   extra=(--rename-manifest-package app.atajo.eval) keys=eval.properties name="Atajo-$version-eval"
 fi
 "$AAPT2" compile --dir "$res" -o "$out/res.zip"
-"$AAPT2" link -o "$out/base.apk" -I "$ANDROID_JAR" --manifest "$src/AndroidManifest.xml" -A "$src/assets" --java "$out/gen" \
-  --min-sdk-version 24 --target-sdk-version 36 --version-code "$code" --version-name "$version" -0 woff2 -0 ogg "${extra[@]}" "$out/res.zip"
+link=(-I "$ANDROID_JAR" --manifest "$src/AndroidManifest.xml" -A "$src/assets" --min-sdk-version 24 --target-sdk-version 36
+  --version-code "$code" --version-name "$version" "${extra[@]}" "$out/res.zip")
+"$AAPT2" link -o "$out/base.apk" --java "$out/gen" -0 woff2 -0 ogg "${link[@]}"
 
 find "$src/java" "$out/gen" -name '*.java' > "$out/sources.txt"
 javac -nowarn -Xlint:-options -encoding UTF-8 -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d "$out/classes" @"$out/sources.txt"
@@ -49,3 +52,17 @@ fi
 
 python3 tools/apk.py "$out/base.apk" "$out/classes.dex" "$keys" "$out/$name.apk"
 echo "→ android/$out/$name.apk"
+
+if [ "${AAB:-}" = "1" ]; then
+  : "${BUNDLETOOL:?Falta BUNDLETOOL: la ruta de bundletool.jar}"
+  prop() { sed -n "s/^$1=//p" "$keys"; }
+  "$AAPT2" link --proto-format -o "$out/proto.apk" "${link[@]}"
+  python3 tools/aab.py "$out/proto.apk" "$out/classes.dex" "$out/base.zip"
+  # Un solo idioma: no hay nada que repartir por idiomas; las tipografías y los sonidos se leen sin descomprimir
+  echo '{"optimizations":{"splitsConfig":{"splitDimension":[{"value":"LANGUAGE","negate":true}]}},"compression":{"uncompressedGlob":["assets/**.woff2","assets/**.ogg"]}}' > "$out/bundle.json"
+  rm -f "$out/$name.aab"
+  java -jar "$BUNDLETOOL" build-bundle --modules="$out/base.zip" --config="$out/bundle.json" --output="$out/$name.aab"
+  KS="$(prop storePassword)" jarsigner -keystore "$(prop storeFile)" -storetype PKCS12 -storepass:env KS -keypass:env KS -sigalg SHA256withRSA -digestalg SHA-256 "$out/$name.aab" "$(prop keyAlias)" > /dev/null
+  java -jar "$BUNDLETOOL" validate --bundle="$out/$name.aab" > "$out/aab.txt"
+  echo "→ android/$out/$name.aab"
+fi
