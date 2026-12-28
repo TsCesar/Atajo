@@ -1,1 +1,3 @@
-# Al cambiar este fichero, emuladores.yml prueba la aplicación en nueve aparatos virtuales (ver el flujo). Pasada 4 (28/12/2026).
+# Al cambiar este fichero, emuladores.yml prueba la aplicación en nueve aparatos virtuales (ver el flujo). Pasada 5 (28/12/2026).
+# Con una línea «solo nombre nombre» se prueban nada más que esos.
+solo movil-android15 movil-pequeno-basico-android13

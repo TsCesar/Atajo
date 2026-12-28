@@ -59,14 +59,24 @@ jobs:
           - { n: tablet-13-pulgadas-android16, api: 36, w: 2560, h: 1600, dpi: 320, ram: 4096, nav: botones }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # «solo a b» en lote.txt: solo esos aparatos
+      - id: toca
+        run: |
+          solo="$(sed -n 's/^solo //p' tools/emulador/lote.txt)"
+          if [ -z "$solo" ] || [[ " $solo " == *' ${{ matrix.n }} '* ]]; then echo si=1 >> "$GITHUB_OUTPUT"; fi
+      - if: steps.toca.outputs.si
+        uses: actions/setup-node@v4
         with: { node-version: '22' }
-      - uses: actions/setup-java@v4
+      - if: steps.toca.outputs.si
+        uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
-      - uses: actions/download-artifact@v4
+      - if: steps.toca.outputs.si
+        uses: actions/download-artifact@v4
         with: { name: apks, path: apks }
-      - run: cd web && npm ci --no-audit --no-fund --silent
-      - name: Virtualización
+      - if: steps.toca.outputs.si
+        run: cd web && npm ci --no-audit --no-fund --silent
+      - if: steps.toca.outputs.si
+        name: Virtualización
         timeout-minutes: 5
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -74,13 +84,15 @@ jobs:
           which convert > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick; }
           # Sitio para la imagen de Android, sin esperar a que se borre
           (sudo rm -rf /usr/share/dotnet /opt/ghc > /dev/null 2>&1 &)
-      - name: Emulador
+      - if: steps.toca.outputs.si
+        name: Emulador
         timeout-minutes: 22
         run: bash tools/emulador/crear.sh ${{ matrix.n }} ${{ matrix.api }} ${{ matrix.w }} ${{ matrix.h }} ${{ matrix.dpi }} ${{ matrix.ram }} ${{ matrix.nav }}
-      - name: Probar
+      - if: steps.toca.outputs.si
+        name: Probar
         run: export PATH="$ANDROID_HOME/platform-tools:$PATH"; timeout 2700 node tools/emulador/probar.mjs apks resultados ${{ matrix.n }}
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.toca.outputs.si
         with: { name: 'resultado-${{ matrix.n }}', path: resultados, retention-days: 5, if-no-files-found: ignore }
   guardar:
     needs: probar
@@ -98,7 +110,9 @@ jobs:
           for i in 1 2 3; do
             git fetch -q --depth 1 origin datos-lugares
             rm -rf /tmp/datos; git worktree prune; git worktree add -q --detach /tmp/datos FETCH_HEAD
-            rm -rf /tmp/datos/emuladores; mkdir -p /tmp/datos/emuladores && cp -r out/. /tmp/datos/emuladores/
+            # Lo de los aparatos que no se han probado esta vez se queda
+            mkdir -p /tmp/datos/emuladores; for f in out/*-arranque.log; do n="$(basename "$f" -arranque.log)"; rm -f "/tmp/datos/emuladores/$n"[-.]*; done
+            cp -r out/. /tmp/datos/emuladores/
             cd /tmp/datos && git add -A && { git diff --cached --quiet || git commit -qm "datos(emuladores): $(date -u +%Y%m%d-%H%M) (${GITHUB_SHA::7})"; }
             git push -q origin HEAD:datos-lugares && exit 0
             cd "$GITHUB_WORKSPACE"; sleep 5

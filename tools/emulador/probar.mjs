@@ -30,7 +30,7 @@ async function test(title, f, o = {}) {
   shot(title.normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').slice(0, 34).toLowerCase());
   save();
 }
-const save = () => fs.writeFileSync(`${out}/${name}.json`, JSON.stringify({ name, sdk, android: sh('getprop ro.build.version.release').trim(), wm: sh('wm size').trim().split('\n').pop(), density: sh('wm density').trim().split('\n').pop(), webview: (/versionName=(\S+)/.exec(sh('dumpsys package com.google.android.webview')) ?? /versionName=(\S+)/.exec(sh('dumpsys package com.android.webview')) ?? /versionName=(\S+)/.exec(sh('dumpsys package com.android.chrome')))?.[1], ram: sh('cat /proc/meminfo').split('\n')[0], s: Math.round((Date.now() - t00) / 1000), rows }, null, 1));
+const save = () => fs.writeFileSync(`${out}/${name}.json`, JSON.stringify({ name, sdk, android: sh('getprop ro.build.version.release').trim(), wm: sh('wm size').trim().split('\n').pop(), density: sh('wm density').trim().split('\n').pop(), webview: (/versionName=(\S+)/.exec(sh('dumpsys package com.google.android.webview')) ?? /versionName=(\S+)/.exec(sh('dumpsys package com.android.webview')) ?? /versionName=(\S+)/.exec(sh('dumpsys package com.android.chrome')))?.[1], ram: sh('cat /proc/meminfo').split('\n')[0], s: Math.round((Date.now() - t00) / 1000), rows, red: extra }, null, 1));
 const devices = async () => (await _android.devices())[0];
 let dev = null;
 /** Se engancha a la página del proceso que está en marcha ahora (al reinstalar o cerrar la aplicación, la de antes sigue un rato en la lista). */
@@ -40,7 +40,7 @@ async function attach() {
     try {
       const w = await until(() => { const pid = +sh(`pidof ${PKG}`).trim().split(/\s+/)[0]; return pid && dev.webViews().find((x) => x.pkg() === PKG && x.pid() === pid); }, 60000, 'la página de la aplicación');
       page = await w.page(); page.setDefaultTimeout(20000); await page.evaluate(() => 1); return page;
-    } catch (e) { if (k > 3) throw e; await wait(2000); }
+    } catch (e) { if (k > 4) throw e; await dev?.close().catch(() => {}); dev = null; await wait(2000); dev = await until(devices, 30000, 'el emulador'); }
   }
 }
 const launch = (extra = '') => sh(`am start -W -n ${PKG}/app.atajo.MainActivity ${extra}`);
@@ -51,6 +51,21 @@ async function sysTap(id, ms = 15000) { return until(() => { sh('uiautomator dum
 const front = () => /(?:mResumedActivity|topResumedActivity|ResumedActivity).*?u0 (\S+)/.exec(sh('dumpsys activity activities'))?.[1] ?? '';
 const net = async (on) => { cut = !on; if (sdk >= 30) sh(`cmd connectivity airplane-mode ${on ? 'disable' : 'enable'}`); else { sh(`svc wifi ${on ? 'enable' : 'disable'}`); sh(`svc data ${on ? 'enable' : 'disable'}`); } await wait(on ? 9000 : 3000); };
 const home = async () => { for (let i = 0; i < 8; i++) { if (await page.locator('.find-box').isVisible().catch(() => false) && !(await page.locator('.page, .modal').count())) return; await page.evaluate(() => window.__atajo('back')); await wait(400); } };
+/**
+ * Apunta cada petición que la página hace por la parte nativa y lo que tarda: se pone antes de que arranque la aplicación y se vuelve a
+ * cargar. Solo para estas pruebas.
+ */
+const spy = async () => {
+  await page.addInitScript(() => {
+    const real = window.AtajoNative, log = (window.__red = []), by = new Map(); if (!real) return;
+    window.AtajoNative = new Proxy({}, { get: (_, k) => (typeof real[k] !== 'function' ? real[k] : k === 'http' ? (...a) => { const x = { u: String(a[2]).split('?')[0].slice(0, 140), r: (/"Range":"bytes=([^"]*)"/.exec(a[3]) ?? [])[1], a: Math.round(performance.now()) }; by.set(a[0], x); log.push(x); return real.http(...a); } : (...a) => real[k](...a)), has: (_, k) => k in real });
+    let f; Object.defineProperty(window, '__atajo', { configurable: true, get: () => f && ((e, d) => { if (e === 'http' && by.has(d?.id)) Object.assign(by.get(d.id), { b: Math.round(performance.now()), s: d.status, e: d.error }); return f(e, d); }), set: (x) => { f = x; } });
+  });
+  await page.reload(); await page.waitForSelector('.find-box', { timeout: 60000 }); await wait(1500);
+};
+/** Peticiones desde un momento: las más lentas primero. */
+const slow = (from) => page.evaluate((from) => (window.__red ?? []).filter((x) => x.a >= from).map((x) => ({ ...x, ms: x.b ? x.b - x.a : null, a: Math.round(x.a - from), b: undefined })).sort((p, q) => (q.ms ?? 1e6) - (p.ms ?? 1e6)).slice(0, 25), from);
+const extra = {};
 /** Se sale por los lados, queda bajo las barras o se desplaza de lado. */
 const layout = () => page.evaluate(() => {
   const W = innerWidth, H = innerHeight, i = window.__margen ?? { top: 0, right: 0, bottom: 0, left: 0 }, bad = [];
@@ -89,10 +104,11 @@ if (sdk < 33) {
     await page.waitForSelector('.puck', { state: 'visible', timeout: 25000 }); await wait(6000); return (await layout()).join('; ') || 'nada fuera de sitio';
   });
   await test('buscar «farmacias» y pulsar Intro: lista y mapa', async () => {
-    await page.click('.find-box'); await page.fill('input[type=search]', 'farmacias'); const t = Date.now(); await page.keyboard.press('Enter'); await page.waitForSelector('.row[data-id]', { timeout: 45000 }); const ms = Date.now() - t; await wait(5000);
+    await spy(); await wait(4000); const t0 = await page.evaluate(() => performance.now());
+    await page.click('.find-box'); await page.fill('input[type=search]', 'farmacias'); const t = Date.now(); await page.keyboard.press('Enter'); await page.waitForSelector('.row[data-id]', { timeout: 45000 }); const ms = Date.now() - t; extra.arranque = await slow(0); extra.farmacias = await slow(t0); await wait(5000);
     const k = await page.locator('.row[data-id]').count(); if (k < 5) throw new Error(`solo ${k}`); return `${k} farmacias en la lista, la primera a los ${ms} ms; ${await page.locator('.place-kind').first().innerText()}`;
   });
-  await test('buscar un sitio por su nombre', async () => { await home(); await page.click('.find-box'); await page.fill('input[type=search]', 'Karting GP León'); await page.waitForSelector('.search .row:has-text("Karting")', { timeout: 45000 }); return (await page.locator('.search .row').first().innerText()).replace(/\s+/g, ' ').slice(0, 120); });
+  await test('buscar un sitio por su nombre', async () => { await home(); await page.click('.find-box'); await page.fill('input[type=search]', 'Karting GP León'); const t0 = await page.evaluate(() => performance.now()), t = Date.now(); await page.waitForSelector('.search .row:has-text("Karting")', { timeout: 45000 }); const ms = Date.now() - t; await wait(6000); extra.karting = await slow(t0); return `${ms} ms; ${(await page.locator('.search .row').first().innerText()).replace(/\s+/g, ' ').slice(0, 110)}`; });
   await test('qué ver cerca', async () => { await home(); await page.locator('.hero-sights').first().click(); await page.waitForSelector('.xcard', { timeout: 60000 }); await wait(3000); const k = await page.locator('.xcard').count(); if (k < 5) throw new Error(`solo ${k}`); return `${k} fichas: ${(await page.locator('.xcard').first().innerText()).replace(/\s+/g, ' ').slice(0, 60)}…`; });
   let track = [];
   await test('enlace de otra aplicación, ruta y empezar a navegar', async () => {
