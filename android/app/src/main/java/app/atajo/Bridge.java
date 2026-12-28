@@ -213,6 +213,12 @@ final class Bridge {
         return Downloads.get(a).list();
     }
 
+    /** ¿Cerraría algo el gesto «atrás»? Si no, lo hace el sistema (Android 13 y posteriores). */
+    @JavascriptInterface
+    public void backable(final boolean something) {
+        ui(new Runnable() { @Override public void run() { a.backable(something); } });
+    }
+
     @JavascriptInterface
     public void background() {
         ui(new Runnable() { @Override public void run() { a.moveTaskToBack(true); } });

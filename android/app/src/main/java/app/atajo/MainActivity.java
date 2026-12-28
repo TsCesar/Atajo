@@ -77,6 +77,8 @@ public class MainActivity extends Activity {
     /** Texto pendiente de guardar en el fichero que el usuario está eligiendo. */
     private String saving;
     private boolean pageReady;
+    /** BackNav, solo desde Android 13 (sin su tipo aquí: esas clases no existen en los anteriores) */
+    private Object backNav;
     private boolean navigating;
     /** El sistema ha cerrado la página en plena ruta: al recargar, sigue sin preguntar */
     private boolean resume;
@@ -162,6 +164,7 @@ public class MainActivity extends Activity {
 
     private boolean createWeb() {
         pageReady = false;
+        backable(false);
         try {
             web = new WebView(this);
         } catch (Throwable e) { // sin WebView instalado o actualizándose en este momento
@@ -538,11 +541,23 @@ public class MainActivity extends Activity {
         if (started) locator.compass(on);
     }
 
+    /** Hasta Android 12; desde el 13 llega por BackNav. */
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        back();
+    }
+
+    void back() {
         if (pageReady) emit("back", "null");
         else moveTaskToBack(true);
+    }
+
+    /** La página dice si «atrás» cerraría algo suyo. */
+    void backable(boolean something) {
+        if (Build.VERSION.SDK_INT < 33) return;
+        if (backNav == null) backNav = new BackNav(this);
+        ((BackNav) backNav).want(something);
     }
 
     // --- permisos -----------------------------------------------------------------------------------------

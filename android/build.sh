@@ -36,7 +36,7 @@ if [ "${EVAL:-}" = "1" ]; then
 fi
 "$AAPT2" compile --dir "$res" -o "$out/res.zip"
 "$AAPT2" link -o "$out/base.apk" -I "$ANDROID_JAR" --manifest "$src/AndroidManifest.xml" -A "$src/assets" --java "$out/gen" \
-  --min-sdk-version 24 --target-sdk-version 35 --version-code "$code" --version-name "$version" -0 woff2 -0 ogg "${extra[@]}" "$out/res.zip"
+  --min-sdk-version 24 --target-sdk-version 36 --version-code "$code" --version-name "$version" -0 woff2 -0 ogg "${extra[@]}" "$out/res.zip"
 
 find "$src/java" "$out/gen" -name '*.java' > "$out/sources.txt"
 javac -nowarn -Xlint:-options -encoding UTF-8 -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d "$out/classes" @"$out/sources.txt"

@@ -33,7 +33,8 @@ public class Harness {
             case "loc": { Location l = new Location(p.getOrDefault("p", Build.VERSION.SDK_INT >= 31 ? "fused" : "gps")); l.la = Double.parseDouble(p.get("lat")); l.ln = Double.parseDouble(p.get("lng")); l.sp = Float.parseFloat(p.getOrDefault("v", "-1")); l.br = Float.parseFloat(p.getOrDefault("b", "-1")); l.ac = Float.parseFloat(p.getOrDefault("acc", "6")); lm.push(l); break; }
             case "gps": lm.toggle(p.get("on").equals("1")); break;
             case "sensor": { final android.hardware.SensorEvent e = new android.hardware.SensorEvent(); if (sm.l != null) Sys.onMain(() -> { sm.l.onSensorChanged(e); return null; }); break; }
-            case "back": Sys.onMain(() -> { act.onBackPressed(); return null; }); break;
+            // Con API 36 de objetivo, desde Android 13 no se llama a onBackPressed: o hay quien lo escuche, o lo hace el sistema
+            case "back": Sys.onMain(() -> { if (Build.VERSION.SDK_INT < 33) act.onBackPressed(); else if (act.backCb != null) act.backCb.onBackInvoked(); else act.moveTaskToBack(true); return null; }); break;
             case "stop": Sys.onMain(() -> { act.doLeave(); act.doStop(); return null; }); break;
             case "start": Sys.onMain(() -> { act.doStart(); act.doResume(); return null; }); break;
             case "destroy": Sys.onMain(() -> { act.doStop(); act.doDestroy(); return null; }); break;

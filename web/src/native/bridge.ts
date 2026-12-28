@@ -26,6 +26,8 @@ export interface NativeHost {
   dictate(prompt: string): void;
   vibrate(ms: number): void;
   background(): void;
+  /** ¿cerraría algo el gesto «atrás»? Si no, lo hace el sistema, con su animación (RC4) */
+  backable?(something: boolean): void;
   /** abre ajustes del sistema: 'battery' | 'location' | 'tts' | 'notifications' | 'app' (2.0) */
   settings?(which: string): void;
   /** guarda texto en un fichero que elige el usuario (2.0); responde con el evento 'saved' */

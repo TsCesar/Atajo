@@ -21,6 +21,20 @@ public class Activity extends android.view.ContextThemeWrapper {
     public void setPictureInPictureParams(PictureInPictureParams p) { if (Build.VERSION.SDK_INT < 26) throw new NoSuchMethodError(); if (!Sys.features.contains("android.software.picture_in_picture")) throw new IllegalStateException("sin PiP"); pip = p; Sys.log("pip " + (p == null ? null : p.auto)); }
     public boolean enterPictureInPictureMode(PictureInPictureParams p) { if (Build.VERSION.SDK_INT < 26) throw new NoSuchMethodError(); Sys.log("entra en pip"); return true; }
     public void startActivityForResult(Intent i, int code) { Sys.needMain("startActivityForResult"); speechCode = code; Sys.log("abre " + i); }
+    public android.window.OnBackInvokedCallback backCb;
+    public android.window.OnBackInvokedDispatcher getOnBackInvokedDispatcher() {
+        if (Build.VERSION.SDK_INT < 33) throw new NoSuchMethodError();
+        return Back.of(this);
+    }
+    /** Aparte: en las versiones que no tienen esas clases, ni se carga. */
+    static class Back {
+        static android.window.OnBackInvokedDispatcher of(final Activity a) {
+            return new android.window.OnBackInvokedDispatcher() {
+                public void registerOnBackInvokedCallback(int p, android.window.OnBackInvokedCallback c) { Sys.needMain("registerOnBackInvokedCallback"); a.backCb = c; }
+                public void unregisterOnBackInvokedCallback(android.window.OnBackInvokedCallback c) { if (a.backCb == c) a.backCb = null; }
+            };
+        }
+    }
     // accesos para el arnés
     public void doCreate(Bundle b) { onCreate(b); } public void doStart() { onStart(); } public void doResume() { onResume(); } public void doStop() { onStop(); } public void doDestroy() { onDestroy(); } public void doNew(Intent i) { onNewIntent(i); } public void doLeave() { onUserLeaveHint(); } public void doResult(int c, int r, Intent i) { onActivityResult(c, r, i); }
 }

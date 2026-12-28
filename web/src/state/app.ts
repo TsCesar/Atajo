@@ -121,6 +121,8 @@ on('back', () => {
   if (session.value) sheet.value = { id: 'navmenu' };
   else host?.background();
 });
+// Mientras no haya nada que cerrar, el gesto «atrás» es del sistema: enseña el escritorio al deslizar
+if (host?.backable) effect(() => host!.backable!(!!sheet.value || !!arrived.value || stack.value.length > 1 || !!session.value));
 on('endtrip', () => endTrip());
 
 // --- tema ---------------------------------------------------------------------------------------------
