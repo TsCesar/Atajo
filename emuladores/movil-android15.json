@@ -5,104 +5,104 @@
  "wm": "Physical size: 1080x2400",
  "density": "Physical density: 420",
  "webview": "124.0.6367.219",
- "ram": "MemTotal:        3048512 kB",
- "s": 119,
+ "ram": "MemTotal:        3048516 kB",
+ "s": 258,
  "rows": [
   {
    "title": "se pone encima de la RC3 y conserva lo guardado",
-   "ok": false,
-   "s": 23.523,
-   "info": "page.waitForSelector: Target page, context or browser has been closed"
+   "ok": true,
+   "s": 28.976,
+   "info": "casa, favoritos, tema y consumo"
   },
   {
    "title": "primer arranque",
-   "ok": false,
-   "s": 2.984,
-   "info": "page.waitForSelector: Target page, context or browser has been closed"
+   "ok": true,
+   "s": 11.249,
+   "info": "2840 ms hasta la actividad; ventana 412×915, densidad 2.625, WebGL 2"
   },
   {
    "title": "permiso de ubicación y posición en el mapa",
-   "ok": false,
-   "s": 0.005,
-   "info": "locator.click: Target page, context or browser has been closed"
+   "ok": true,
+   "s": 18.543,
+   "info": "nada fuera de sitio"
   },
   {
    "title": "buscar «farmacias» y pulsar Intro: lista y mapa",
-   "ok": false,
-   "s": 0.002,
-   "info": "page.click: Target page, context or browser has been closed"
+   "ok": true,
+   "s": 17.018,
+   "info": "60 farmacias en la lista, la primera a los 10945 ms; 206 o más sitios cerca de ti"
   },
   {
    "title": "buscar un sitio por su nombre",
-   "ok": false,
-   "s": 0.004,
-   "info": "page.evaluate: Target page, context or browser has been closed"
+   "ok": true,
+   "s": 10.692,
+   "info": "Karting Gp León (Villaturiel) Karting, 24226, Villaturiel, León 6,8 km"
   },
   {
    "title": "qué ver cerca",
-   "ok": false,
-   "s": 0.004,
-   "info": "page.evaluate: Target page, context or browser has been closed"
+   "ok": true,
+   "s": 9.154,
+   "info": "104 fichas: Catedral de León Religioso · 90 m…"
   },
   {
    "title": "enlace de otra aplicación, ruta y empezar a navegar",
-   "ok": false,
-   "s": 0.002,
-   "info": "page.evaluate: Target page, context or browser has been closed"
+   "ok": true,
+   "s": 19.205,
+   "info": "9 min Llegas a las 17:55 2,2 km Por Calle la Serna y Avenida Príncipe de Asturias La más rápida (214 puntos)"
   },
   {
    "title": "navegar con el GPS del emulador",
-   "ok": false,
-   "s": 0.003,
-   "info": "locator.innerText: Target page, context or browser has been closed"
+   "ok": true,
+   "s": 41.134,
+   "info": "17:55 9 min 2,2 km → 17:53 6 min 1,6 km; velocidad 33 km/h; con notificación"
   },
   {
    "title": "girar el aparato en plena ruta, y volver",
-   "ok": false,
-   "s": 0.001,
-   "info": "page.evaluate: Target page, context or browser has been closed"
+   "ok": true,
+   "s": 9.121,
+   "info": "girado: 915×412; nada fuera de sitio"
   },
   {
    "title": "pantalla apagada: la ruta sigue",
-   "ok": false,
-   "s": 11.098,
-   "info": "el servicio no estaba en marcha"
+   "ok": true,
+   "s": 11.685,
+   "info": "servicio de ubicación en marcha con la pantalla apagada"
   },
   {
    "title": "sin conexión y de vuelta, sin perder la ruta",
-   "ok": false,
-   "s": 3.065,
-   "info": "page.waitForSelector: Target page, context or browser has been closed"
+   "ok": true,
+   "s": 14.231,
+   "info": "«Sin internet Sigues con la ruta y los mapas guardados»"
   },
   {
    "title": "cerrar la aplicación en plena ruta y retomarla",
-   "ok": false,
-   "s": 52.206,
-   "info": "page.waitForSelector: Timeout 45000ms exceeded."
+   "ok": true,
+   "s": 19.828,
+   "info": "pregunta, y sigue por la misma ruta"
   },
   {
    "title": "atrás: cierra lo que hay abierto y, sin nada, sale al escritorio",
-   "ok": true,
-   "s": 4.994,
-   "info": "al salir queda com.google.android.apps.nexuslauncher"
+   "ok": false,
+   "s": 14.498,
+   "info": "page.evaluate: Target page, context or browser has been closed"
   },
   {
    "title": "ajustes, de pie y tumbado",
    "ok": false,
-   "s": 0.007,
+   "s": 1.776,
    "info": "page.click: Target page, context or browser has been closed"
   },
   {
    "title": "descargar un país y usarlo sin conexión",
    "ok": false,
-   "s": 0.02,
+   "s": 0.822,
    "info": "page.click: Target page, context or browser has been closed"
   },
   {
    "title": "memoria y fallos",
    "ok": true,
-   "s": 0.223,
-   "info": "71 MB de memoria propia; sin cierres en el registro"
+   "s": 0.166,
+   "info": "96 MB de memoria propia; sin cierres en el registro"
   }
  ]
 }
