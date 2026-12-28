@@ -1,1 +1,1 @@
-zbe2.py
+electrico.sh
