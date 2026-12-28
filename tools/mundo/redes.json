@@ -376,7 +376,8 @@
    "id": "red-golfo",
    "n": "Carreteras de la península arábiga, Irak y Jordania",
    "ccs": [
-    "SA", "AE",
+    "SA",
+    "AE",
     "OM",
     "QA",
     "KW",
@@ -389,7 +390,7 @@
   },
   {
    "id": "red-asia-oeste",
-   "n": "Grandes carreteras de Turquía, Irán, Irak y el Cáucaso",
+   "n": "Grandes carreteras de Turquía, el Cáucaso, Irak, Irán, Afganistán y Pakistán",
    "ccs": [
     "TR",
     "IR",
@@ -397,19 +398,22 @@
     "SY",
     "GE",
     "AM",
-    "AZ"
+    "AZ",
+    "AF",
+    "PK"
    ],
    "vias": "motorway,motorway_link,trunk,trunk_link"
   },
   {
    "id": "red-asia-central",
-   "n": "Carreteras de Asia central",
+   "n": "Carreteras de Asia central y Afganistán",
    "ccs": [
     "KZ",
     "UZ",
     "KG",
     "TJ",
-    "TM"
+    "TM",
+    "AF"
    ],
    "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
   },
@@ -421,7 +425,8 @@
     "NP",
     "BD",
     "BT",
-    "PK"
+    "PK",
+    "AF"
    ],
    "vias": "motorway,motorway_link,trunk,trunk_link"
   },
