@@ -130,41 +130,67 @@ export function localSource(url: string): ByteSource {
 /** Paquetes descargados: los pone offline/regions.ts. */
 export interface LocalPack { cc: string; ver: string; url: string }
 let locals: () => LocalPack[] = () => [];
-export const setLocalPacks = (f: () => LocalPack[]) => { locals = f; files.clear(); };
+export const setLocalPacks = (f: () => LocalPack[]) => { locals = f; files.clear(); sources.clear(); heads.clear(); };
 let isOnline: () => boolean = () => true;
 export const setOnline = (f: () => boolean) => { isOnline = f; };
 
 const files = new Map<string, Pack>();
-const pack = (cc: string, ver: string, key: string, src: () => ByteSource): Pack => {
+/** De dónde se lee cada fichero abierto; el buscador, que corre aparte, los pide por esta clave. */
+const sources = new Map<string, ByteSource>();
+interface Choice { cc: string; ver: string; key: string }
+const choice = (cc: string, ver: string, key: string, src: () => ByteSource): Choice => { if (!sources.has(key)) { sources.set(key, src()); while (sources.size > 24) sources.delete(sources.keys().next().value!); } return { cc, ver, key }; };
+const pack = ({ cc, ver, key }: Choice): Pack => {
   let p = files.get(key);
-  if (!p) { p = { cc, ver, file: new AtlasFile(src()) }; files.set(key, p); while (files.size > 8) files.delete(files.keys().next().value!); }
+  if (!p) { p = { cc, ver, file: new AtlasFile(sources.get(key)!) }; files.set(key, p); while (files.size > 8) files.delete(files.keys().next().value!); }
   return p;
 };
 /**
  * Paquete de un país: el descargado si está al día o no hay conexión; si hay uno más nuevo publicado, ese; y
- * si el publicado falla, el descargado o la versión anterior.
+ * si el publicado falla (`test`), el descargado o la versión anterior.
  */
-export async function openPack(cc: string, signal_?: AbortSignal): Promise<Pack | null> {
-  const loc = locals().find((l) => l.cc === cc), L = loc ? pack(cc, loc.ver, `local:${cc}:${loc.ver}`, () => localSource(loc.url)) : null;
+async function choose(cc: string, test: (c: Choice) => Promise<unknown>, signal_?: AbortSignal): Promise<Choice | null> {
+  const loc = locals().find((l) => l.cc === cc), L = loc ? choice(cc, loc.ver, `local:${cc}:${loc.ver}`, () => localSource(loc.url)) : null;
   if (!isOnline()) {
     if (L) return L;
     // Sin conexión queda lo que se haya consultado antes (los trozos guardados)
     const p = pointer.value?.paises[cc] ?? (await getPointer())?.paises[cc];
-    return p ? pack(cc, p.v, p.f, () => remoteSource(p.f)) : null;
+    return p ? choice(cc, p.v, p.f, () => remoteSource(p.f)) : null;
   }
   const info = (await getPointer())?.paises[cc];
   if (!info || (loc && loc.ver >= info.v)) return L;
-  const R = pack(cc, info.v, info.f, () => remoteSource(info.f));
+  const R = choice(cc, info.v, info.f, () => remoteSource(info.f));
   try {
-    await R.file.dir(signal_);
+    await test(R);
     return R;
   } catch (e) {
     if (signal_?.aborted) throw e;
     if (L) return L;
     if (!info.antes) throw e;
     const a = info.antes;
-    return pack(cc, a.v, a.f, () => remoteSource(a.f));
+    return choice(cc, a.v, a.f, () => remoteSource(a.f));
   }
+}
+export async function openPack(cc: string, signal_?: AbortSignal): Promise<Pack | null> {
+  const c = await choose(cc, (x) => pack(x).file.dir(signal_), signal_);
+  return c && pack(c);
+}
+/** Principio de cada fichero publicado, donde va su directorio: dice si se puede leer y es lo primero que pide quien lo abre. */
+const FIRST = 131072, heads = new Map<string, Promise<Uint8Array>>();
+const head = (key: string) => {
+  let p = heads.get(key);
+  if (!p) { p = sources.get(key)!.read(0, FIRST); p.catch(() => heads.delete(key)); heads.set(key, p); while (heads.size > 8) heads.delete(heads.keys().next().value!); }
+  return p;
+};
+/** Lo mismo que `openPack`, sin abrirlo aquí: para el buscador. */
+export async function locate(cc: string, signal_?: AbortSignal): Promise<{ key: string; ver: string } | null> {
+  const c = await choose(cc, (x) => head(x.key), signal_);
+  return c && { key: c.key, ver: c.ver };
+}
+export function sourceOf(key: string): ByteSource | null {
+  // El índice mundial de palabras se pide por su nombre
+  const s = sources.get(key) ?? (key === pointer.value?.palabras?.f ? remoteSource(key) : null);
+  if (!s) return null;
+  return { many: s.many?.bind(s), read: (off, len, signal_) => (off === 0 && len === FIRST && heads.has(key) ? heads.get(key)! : s.read(off, len, signal_)) };
 }
 export const atlas = new AtlasSet(openPack);
 let words: { f: string; w: WorldWords } | null = null;

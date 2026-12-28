@@ -48,16 +48,20 @@ const opts = {
  */
 const old = { ...opts, entryPoints: { 'app-gl1': 'src/main.tsx' }, alias: { 'maplibre-gl': 'maplibre-gl5' }, define: { ...opts.define, __GL1__: 'true' }, plugins: [inline(true)], metafile: false, logLevel: 'warning' };
 
+/** El buscador, que corre en su propio hilo: un fichero aparte que se lee al abrirlo por primera vez (api/search.ts). */
+const finder = { entryPoints: { buscador: 'src/search/search.worker.ts' }, bundle: true, outdir: 'dist', format: 'iife', target, minify: !dev, legalComments: 'none', define: opts.define, logLevel: 'info' };
+
 fs.rmSync('dist', { recursive: true, force: true });
 fs.cpSync('public', 'dist', { recursive: true });
 fs.copyFileSync('index.html', 'dist/index.html');
 if (dev) {
   const c = await context(opts);
   await c.watch();
+  await (await context(finder)).watch();
   const s = await c.serve({ servedir: 'dist', port: 8080 });
   console.log(`http://localhost:${s.port}`);
 } else {
-  const [r] = await Promise.all([build(opts), build(old)]);
+  const [r] = await Promise.all([build(opts), build(old), build(finder)]);
   fs.rmSync('dist/app-gl1.css', { force: true });
   const big = Object.entries(Object.values(r.metafile.outputs).sort((a, b) => b.bytes - a.bytes)[0].inputs).sort((a, b) => b[1].bytesInOutput - a[1].bytesInOutput).slice(0, 6);
   for (const [k, v] of big) console.log(`  ${(v.bytesInOutput / 1024).toFixed(0).padStart(5)} KB  ${k}`);

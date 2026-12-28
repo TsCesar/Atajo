@@ -778,6 +778,17 @@ await test('resultados por países: los de aquí primero y los de fuera, en su p
   const p = await open({ at: [-1.79, 43.34], world: { datos: lugares } }); await buscar(p, 'Lion Crep'); await p.waitForSelector('.search .row:has-text("Lion Crep")', { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.s-status'), null, { timeout: 15000 });
   assert.match(await p.innerText('.page-body'), /Francia[\s\S]*Lion Crep/); return p;
 });
+await test('el buscador corre en su propio hilo; si no se puede leer o se para, se busca igual', async () => {
+  const p = await open({ world: { datos: lugares } });
+  await p.click('.find-box'); await p.waitForFunction(() => performance.getEntriesByName(new URL('buscador.js', location.href).href).length > 0); await p.waitForTimeout(500);
+  await p.fill('input[type=search]', 'Heladería Arlequino'); await p.waitForSelector('.search .row:has-text("Heladería Arlequino")');
+  const w = p.workers().filter((x) => x.url().startsWith('blob:')); assert.ok(w.length >= 1);
+  await p.context().close();
+  // Sin el fichero (o en un equipo que no admite otro hilo) sale lo mismo
+  const q = await open({ world: { datos: lugares }, route: ['**/buscador.js', (r) => r.abort()] });
+  await buscar(q, 'Heladería Arlequino'); await q.waitForSelector('.search .row:has-text("Heladería Arlequino")');
+  return q;
+});
 await test('un sitio de otro país sale desde Madrid al pulsar Buscar, sin buscadores ajenos, y se abre si no hay duda', async () => {
   const p = await open({ world: { datos: lugares } }); await buscar(p, 'Borne Hendaye Gare'); await p.keyboard.press('Enter');
   await p.waitForSelector('.place h1:text-is("Borne Hendaye Gare")', { timeout: 15000 }); return p;

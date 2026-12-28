@@ -1,6 +1,6 @@
 import { useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { plain, searchLive } from '../api/search.ts';
+import { plain, searchLive, warmSearch } from '../api/search.ts';
 import { provinceAt } from '../api/spain.ts';
 import { countriesAround, countryName, whereOf } from '../api/world.ts';
 import type { Doubt, Progress } from '../search/engine.ts';
@@ -42,6 +42,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
 
   useEffect(() => {
     input.current?.focus();
+    warmSearch();
     // Búsqueda que llega de otra app (atajo://search?q=…) o de la voz: como si se hubiera pulsado Buscar
     if (text) void submit(text);
     return on('dictated', (t: string) => { q.value = t; void submit(t); });

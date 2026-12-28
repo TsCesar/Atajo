@@ -6,10 +6,11 @@ import { overpass } from './overpass.ts';
 import { provinceAt } from './spain.ts';
 import { conn } from '../state/net.ts';
 import { NOMINATIM, PHOTON, placeNamed, rankAll, runSearch, type Env, type Progress } from '../search/engine.ts';
+import { connect, type Port, type Remote } from '../search/remote.ts';
 import { tokens } from '../search/text.ts';
 import { OpenIndex } from '../search/openindex.ts';
 import { fromNominatim, fromPhoton } from '../search/parse.ts';
-import { atlas, setOnline, worldWords } from '../atlas/live.ts';
+import { atlas, getPointer, locate, pointer, setOnline, sourceOf, worldWords } from '../atlas/live.ts';
 import { gazetteer } from '../search/gazetteer.ts';
 import { known, remember } from '../state/found.ts';
 
@@ -70,6 +71,38 @@ const env: Env = {
 
 setOnline(() => conn.value !== 'offline');
 
+// --- aparte, sin parar la pantalla ----------------------------------------------------------------------------------------
+
+let remote: Remote | null = null, broken = false, starting = false;
+/**
+ * Pone en marcha el buscador en su propio hilo. Se llama al abrir el buscador: hasta que contesta, o si el equipo no lo
+ * admite, se busca aquí como siempre.
+ */
+export function warmSearch(): void {
+  if (starting || broken || typeof Worker === 'undefined') return;
+  starting = true;
+  const text = (f: string) => fetch(f).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))));
+  // Va en su fichero (buscador.js) y se lee ahora: así no pesa en el arranque de la app
+  void text('buscador.js').then((code) => {
+    const w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+    w.onerror = () => { const r = remote; broken = true; remote = null; w.terminate(); r?.close(); };
+    remote = connect(w as unknown as Port, {
+      // Un servicio que lleva un rato sin contestar no se vuelve a esperar
+      get: (u, o) => (health.resting(new URL(u).hostname) ? Promise.reject(Object.assign(new Error('descansando'), { kind: 'resting' })) : getJson(u, o)),
+      locate, source: sourceOf,
+      words: async () => (pointer.value ?? (await getPointer()))?.palabras?.f ?? null,
+      towns: async () => { const [towns, regions] = await Promise.all([text('ciudades.json'), text('regiones.json')]); return { towns, regions }; },
+      offline: (q, near) => offline!.search(q, near),
+      known, found: remember, turn: nominatimTurn, overpass: (q, signal) => overpass(q, signal),
+    });
+    conn.subscribe((c) => remote?.online(c !== 'offline'));
+  }).catch(() => { broken = true; remote = null; });
+}
+const running = (text: string, o: { near: LngLat | null; deep: boolean; signal: AbortSignal }, onProgress: (p: Progress) => void) =>
+  remote?.ready
+    ? remote.run(text, { ...o, online: env.online(), offline: !!offline }, onProgress).catch((e) => (e?.kind === 'aparte' && !o.signal.aborted ? runSearch(env, text, o, onProgress) : Promise.reject(e)))
+    : runSearch(env, text, o, onProgress);
+
 /** «León», «Ponferrada», «Lisboa»: la población con ese nombre más a mano (o null). Primero, sin red. */
 export async function findPlace(name: string, near: LngLat | null, signal?: AbortSignal): Promise<{ name: string; at: LngLat; town?: boolean } | null> {
   const t = (await gazetteer())?.best(name, near);
@@ -91,13 +124,14 @@ export async function searchLive(text: string, near: LngLat | null, deep: boolea
     onProgress(p);
     return p;
   }
+  warmSearch();
   const key = `${text.trim().toLowerCase()}|${near ? near.map((x) => x.toFixed(2)).join() : ''}|${deep}`;
   const hit = memo.get(key);
   if (hit) {
     onProgress(hit);
     return hit;
   }
-  const r = await runSearch(env, text.trim(), { near, signal, deep }, (p) => {
+  const r = await running(text.trim(), { near, signal, deep }, (p) => {
     // Lo que llega cuando ya se había terminado también se recuerda
     if (p.done && memo.has(key)) memo.set(key, p);
     onProgress(p);
