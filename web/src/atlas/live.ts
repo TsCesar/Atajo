@@ -8,6 +8,7 @@ import { host } from '../native/bridge.ts';
 import { HttpError, request } from '../api/http.ts';
 import { kvGet, kvSet } from '../offline/db.ts';
 import { getMany, prune, putMany } from './store.ts';
+import { SharedMap } from '../util/shared.ts';
 import { AtlasFile, merge, type ByteSource } from './reader.ts';
 import { AtlasSet, type Pack } from './set.ts';
 
@@ -48,18 +49,22 @@ export async function getPointer(force = false): Promise<Pointer | null> {
 
 // --- lectura por rangos ------------------------------------------------------------------------------------
 
-const signed = new Map<string, { u: string; until: number }>();
-/** GitHub redirige a una dirección firmada que caduca: se guarda para no repetir el salto en cada trozo. */
+const signed = new Map<string, { u: string; until: number }>(), signing = new SharedMap<string, string>(16);
+/** GitHub redirige a una dirección firmada que caduca: se guarda para no repetir el salto en cada trozo, y si hacen falta varios a la vez se pide una sola. */
 async function finalUrl(f: string, base: string, signal_?: AbortSignal): Promise<string> {
   const s = signed.get(f);
   if (s && s.until > Date.now()) return s.u;
   if (!host) return base + f;
-  const t = await (await request(base + f, { timeout: 10000, signal: signal_, headers: { 'X-Atajo-Final-Url': '1', Range: 'bytes=0-11', 'Accept-Encoding': 'identity' } })).text();
-  const u = t.split('\n')[0];
-  if (!/^https:\/\//.test(u)) throw new HttpError('http', 502);
-  const se = /[?&]se=([^&]+)/.exec(u), end = se ? Date.parse(decodeURIComponent(se[1])) : 0;
-  signed.set(f, { u, until: Math.min(end ? end - 120e3 : Infinity, Date.now() + 40 * 60e3) });
-  return u;
+  return signing.get(f, async (sig) => {
+    const t = await (await request(base + f, { timeout: 10000, signal: sig, headers: { 'X-Atajo-Final-Url': '1', Range: 'bytes=0-11', 'Accept-Encoding': 'identity' } })).text();
+    const u = t.split('\n')[0];
+    if (!/^https:\/\//.test(u)) throw new HttpError('http', 502);
+    const se = /[?&]se=([^&]+)/.exec(u), end = se ? Date.parse(decodeURIComponent(se[1])) : 0;
+    signed.set(f, { u, until: Math.min(end ? end - 120e3 : Infinity, Date.now() + 40 * 60e3) });
+    // Se guarda en `signed`, con su caducidad: aquí solo mientras está en camino
+    setTimeout(() => signing.delete(f), 0);
+    return u;
+  }, signal_);
 }
 /** Un tramo de un fichero publicado en una Release. */
 export async function range(f: string, off: number, len: number, signal_?: AbortSignal, base = LIVE_BASE): Promise<Uint8Array> {

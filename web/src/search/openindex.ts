@@ -1,6 +1,7 @@
 import type { Place } from '../types.ts';
 import type { LngLat } from '../util/geo.ts';
 import { dist } from '../util/geo.ts';
+import { SharedMap } from '../util/shared.ts';
 import { iconForOverture, kindForPlace } from './categories.ts';
 
 /**
@@ -48,8 +49,8 @@ export interface OpenPlace {
 const MAX_CELLS = 48;
 
 export class OpenIndex {
-  private meta: Promise<IndexMeta> | null = null;
-  private cells = new Map<string, Promise<OpenPlace[]>>();
+  private meta = new SharedMap<string, IndexMeta>(1);
+  private cells = new SharedMap<string, OpenPlace[]>(MAX_CELLS);
   private get: Get;
   private base: string;
   constructor(get: Get, base = OPEN_INDEX_BASE) {
@@ -58,31 +59,15 @@ export class OpenIndex {
   }
 
   index(signal?: AbortSignal): Promise<IndexMeta> {
-    if (!this.meta) {
-      this.meta = this.get(`${this.base}index.json`, { signal, timeout: 12000 }).then((j: any) => ({
-        release: String(j.release ?? ''),
-        built: String(j.built ?? ''),
-        cells: (j.cells ?? []).map((c: any[]) => ({ id: String(c[0]), box: [c[1], c[2], c[3], c[4]] as BBox, n: c[5] })),
-      }));
-      // Si falla, se vuelve a intentar en la próxima búsqueda
-      this.meta.catch(() => (this.meta = null));
-    }
-    return this.meta;
+    return this.meta.get('index', (sig) => this.get(`${this.base}index.json`, { signal: sig, timeout: 12000 }).then((j: any) => ({
+      release: String(j.release ?? ''),
+      built: String(j.built ?? ''),
+      cells: (j.cells ?? []).map((c: any[]) => ({ id: String(c[0]), box: [c[1], c[2], c[3], c[4]] as BBox, n: c[5] })),
+    })), signal);
   }
 
   private cell(id: string, signal?: AbortSignal): Promise<OpenPlace[]> {
-    let p = this.cells.get(id);
-    if (p) {
-      // Recién usada: al final de la cola
-      this.cells.delete(id);
-      this.cells.set(id, p);
-      return p;
-    }
-    p = this.get(`${this.base}c/${id}.json`, { signal, timeout: 15000 }).then((j: any) => parseCell(id, j));
-    p.catch(() => this.cells.delete(id));
-    this.cells.set(id, p);
-    while (this.cells.size > MAX_CELLS) this.cells.delete(this.cells.keys().next().value!);
-    return p;
+    return this.cells.get(id, (sig) => this.get(`${this.base}c/${id}.json`, { signal: sig, timeout: 15000 }).then((j: any) => parseCell(id, j)), signal);
   }
 
   /**
