@@ -27,7 +27,15 @@ una versión nueva, lo siguiente que se lea ya sale de ella.
 | OpenStreetMap (extractos de Geofabrik y OpenStreetMap Francia) | Nombres, categorías, horarios, accesibilidad, entradas; lo cerrado o en desuso | ODbL 1.0 | A diario |
 | Overture Maps, tema «places» (Meta, Microsoft, Foursquare, AllThePlaces y otros) | Negocios que no están en OpenStreetMap, marcas, teléfonos, webs, si operan o han cerrado | CDLA-Permissive-2.0; Foursquare, Apache-2.0 | Cada mes |
 | Registro de Turismo, monumentos y museos de Castilla y León | Alojamientos, restaurantes, BIC y 172 museos con su horario oficial | CC BY 4.0 | Semanal |
-| Equipamientos de Cataluña | Servicios públicos y turismo | CC BY 4.0 | Semanal |
+| Equipamientos, censo de actividades y centros sanitarios de Cataluña | Servicios públicos, turismo y 44.000 locales con rótulo | CC BY 4.0 | A diario |
+| Hostelería de Aragón | Confirma los que ya se conocen (sin posición) | CC BY 4.0 | Periódica |
+| Farmacias de Lisboa | Farmacias | CC0 | Periódica |
+| Food Standards Agency (Reino Unido) | Restaurantes, pubs y tiendas inspeccionados | Open Government Licence 3.0 | A diario |
+| Base Sirene, INSEE (Francia) | Establecimientos en activo con rótulo propio | Licence Ouverte 2.0 | Mensual |
+| Fáilte Ireland | Qué ver, dónde comer y actividades | CC BY 4.0 | A diario |
+| DENUE, INEGI (México) | 5,5 millones de establecimientos | Términos de libre uso, citando la fuente | Dos veces al año |
+| USDA, Nueva York (Estados Unidos) | Tiendas de alimentación de todo el país; restaurantes y tiendas de Nueva York | Dominio público y sin condiciones | Periódica |
+| Montréal, Vancouver y Calgary (Canadá) | Comercios con licencia | CC BY 4.0 y Open Government Licence de cada ciudad | Periódica |
 | Censo de locales de Madrid | Locales abiertos **y cerrados**, con actividad | CC BY 4.0 | A diario |
 | Censo comercial de Barcelona (2024) | Locales en activo | CC BY 4.0 | Por ediciones |
 | Restaurantes y alojamientos de Euskadi | Turismo | CC BY 4.0 | Periódica |
@@ -160,8 +168,8 @@ como antiguo. Solo después se retira, o antes si en el mismo punto hay otro neg
 
 | Requisito | Cómo |
 | --- | --- |
-| Periódica | Un solo fichero, [`datos-al-dia.yml`](../tools/programadas/datos-al-dia.yml): cada lunes, los países de [`periodico.txt`](../tools/atlas/periodico.txt); una vez al mes, Wikidata y los demás. Ensayado con Andorra desde una copia de `main`. **Falta activarlo**: GitHub solo ejecuta tareas programadas desde la rama principal, y añadirlo ahí necesita autorización |
-| Incremental | Solo los países de la tanda. El teléfono lee trozos, no el paquete entero |
+| Periódica | Un solo fichero en `main`, [`datos-al-dia.yml`](../tools/programadas/datos-al-dia.yml), que se activó el 28/12/2026 con autorización. Cada noche, los países a los que les toca: España, Portugal y Andorra una vez a la semana y los demás una vez al mes, repartidos por días ([`turnos.py`](../tools/atlas/turnos.py)). El día 2, Wikidata, las zonas de bajas emisiones y el calendario de camiones. Ensayado con Andorra desde una copia de `main`. **Falta activarlo**: GitHub solo ejecuta tareas programadas desde la rama principal, y añadirlo ahí necesita autorización |
+| Incremental | Solo los países de la tanda. Al buscar, el teléfono lee trozos, no el paquete entero. Quien lo tiene descargado baja solo las partes que han cambiado (apartado 10) |
 | Diferencias | `estado-xx.ndjson.gz` y `cambios-xx.ndjson` de cada generación |
 | Índices | Se rehacen con cada paquete: celdas por capa e índice de nombres por sonido. En escrituras con miles de letras, las poco usadas comparten trozo: Japón pasó de 125.000 a 26.000 |
 | Invalidar la caché | La clave lleva el nombre del fichero, que incluye una huella del contenido |
@@ -207,13 +215,45 @@ Propuesta: dominio web primero, teléfono después y documento como último recu
 fuente más, con fecha, y nunca borraría los avisos de otras personas. Necesita cuentas, un servidor y tratamiento de datos
 personales: **no se ha hecho nada de esto en la app**, y forma parte del estudio de Atajo Business.
 
-## 10. Límites
+## 10. Lo nuevo de la RC4
 
-1. **No están todos los negocios.** Los porcentajes medidos, por tipo y por país, están en el informe. Los locales pequeños sin
-   web son lo más débil.
+### Buscar en todo el mundo sin bajar el mundo
+
+Un fichero de 62 MB dice en qué países hay sitios con cada palabra (`palabras-….atw`, lo hace `tools/atlas/palabras.py` con los paquetes
+publicados). La aplicación lee solo los trozos que necesita, unos kB, y abre los paquetes de esos países. Así «Hierápolis» o «Lion Crep»
+salen sin preguntar a ningún buscador ajeno y sin saber de antemano en qué país están.
+
+### Sitios que no constan en ningún paquete
+
+Si nada encaja, se pregunta a tres fuentes que lo permiten sin cuenta y dejan guardar el resultado: Wikipedia, el registro de
+establecimientos de Francia y el de higiene alimentaria del Reino Unido ([`discover.ts`](../web/src/search/discover.ts)).
+
+- **Coincidir en el nombre no basta.** Tiene que haber un punto, en el país que toca y dentro de la población escrita. Si no lo dice un
+  registro oficial, lo tiene que confirmar otra fuente.
+- Lo comprobado se guarda en el teléfono con su origen, licencia, fecha y confianza: la próxima vez sale al momento y sin conexión.
+- Lo dudoso va a una cola, no se enseña como bueno y se vuelve a mirar a los 20 días. A los 120 se olvida.
+- Se ve, con su origen y su licencia, y se borra en **Ajustes › General › Encontrados al buscar**.
+
+### Actualizar bajando solo lo que cambia
+
+Cada fichero grande se publica con un índice de sus trozos: se corta donde lo dice el contenido, de modo que un trozo igual da la misma
+huella aunque se haya movido de sitio ([`trozos.cpp`](../tools/mundo/trozos.cpp)). El teléfono parte igual lo que tiene
+(`Deltas.java`), compara y baja solo lo que falta. Al final comprueba la huella del fichero entero; si no sale, lo baja completo.
+
+<!-- ahorro -->
+
+### Qué pasa si falla
+
+Cada noche se escribe un informe en la Release `lugares-estado`: países hechos, sitios nuevos, cierres, traslados y lo que ha fallado. Un
+país que no pasa las comprobaciones se queda como estaba. Un «no» de un servidor no se discute: se espera a la siguiente vez.
+
+## 11. Límites
+
+1. **No están todos los negocios.** Los porcentajes medidos, por tipo y por país, están en el informe. Los locales pequeños sin web son lo
+   más débil.
 2. Un cierre reciente puede tardar una generación en verse, y en los negocios sin huella en la red, más.
-3. Fuera de España no hay registros oficiales entre las fuentes: dependen de OpenStreetMap y Overture.
+3. Hay registros oficiales de ocho países (España, Portugal, Francia, Reino Unido, Irlanda, México, Estados Unidos y Canadá), y en varios solo de alguna ciudad o actividad. En los demás se depende de OpenStreetMap y Overture.
 4. La medida de fiabilidad sale de una sola ciudad (Madrid): en otras puede ser distinta.
-5. No hay valoraciones: ninguna fuente que permita reutilizarlas gratis las ofrece. Google las permite solo de pago y sin
-   guardarlas.
-6. La actualización automática está escrita y probada, pero hoy se lanza a mano.
+5. No hay valoraciones: ninguna fuente que permita reutilizarlas gratis las ofrece. Google las permite solo de pago y sin guardarlas.
+6. Turismo de Portugal rechaza las consultas automáticas (403): su registro no se usa.
+7. Las Releases de GitHub no son una red de distribución. Sirven para el proyecto y para unas pruebas, no para mucha gente a la vez.

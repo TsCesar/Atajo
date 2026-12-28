@@ -9,6 +9,8 @@ import { set, settings } from '../state/settings.ts';
 import type { Route } from '../types.ts';
 import { Btn, Icon, Row, Spinner } from './kit.tsx';
 
+/** Redes que en algunos sitios solo cargan los coches de su marca, aunque el conector sea el mismo: los datos no dicen en cuáles. */
+const CLOSED = /supercharger|\btesla\b/i;
 const pct = (x: number) => `${Math.max(0, Math.round(x))} %`;
 export function EvCard({ r }: { r: Route }) {
   const s = settings.value, ev = s.ev, list = useSignal<Charger[] | null | undefined>(undefined), stops = plan.value.stops;
@@ -33,7 +35,7 @@ export function EvCard({ r }: { r: Route }) {
         <p>{p.ok && p.stops.length > 0 ? `${put ? `${put === 1 ? 'Una carga puesta' : `${put} cargas puestas`} en la ruta. ` : ''}Con ${fmtDur(wait)} de carga llegarías hacia las ${fmtClock(Date.now() + (r.duration + wait) * 1000)}, con un ${pct(p.arrive)}.` : p.ok ? `Saliendo con un ${pct(ev.now)}.` : p.stuck ? `A partir del km ${Math.round(p.stuck / 1000)} no encuentro dónde cargar con lo que quedaría.` : `Saliendo con un ${pct(ev.now)} te quedarías antes de llegar.`}</p></div></div>
       <label class="field range"><span>Batería al salir: <b>{pct(ev.now)}</b></span><input type="range" min={5} max={100} step={5} value={ev.now} aria-label="Batería al salir, en porcentaje" onInput={(e) => set({ ev: { ...settings.value.ev, now: +e.currentTarget.value } })} /></label>
       {short && <Spinner label="Buscando cargadores en la ruta" />}
-      {p.stops.map((x) => <Row key={x.c.id} lead={<Icon n="charging-station" s={20} />} title={x.c.name} sub={`En el km ${Math.round(x.d / 1000)}${x.c.off > 150 ? `, a ${fmtDist(x.c.off)} de la ruta` : ''} · ${x.c.kw ? `${String(x.c.kw).replace('.', ',')} kW` : 'potencia sin confirmar'}${x.c.fits === null && s.evConnector ? ' · conector sin confirmar' : ''}`} end={<span class="ev-n">{pct(x.from)} → {pct(x.to)}<small>unos {x.minutes} min</small></span>} />)}
+      {p.stops.map((x) => <Row key={x.c.id} lead={<Icon n="charging-station" s={20} />} title={x.c.name} sub={`En el km ${Math.round(x.d / 1000)}${x.c.off > 150 ? `, a ${fmtDist(x.c.off)} de la ruta` : ''} · ${x.c.kw ? `${String(x.c.kw).replace('.', ',')} kW` : 'potencia sin confirmar'}${x.c.fits === null && s.evConnector ? ' · conector sin confirmar' : ''}${CLOSED.test(x.c.name) && s.evConnector !== 'tesla' ? ' · comprueba que admite tu marca' : ''}`} end={<span class="ev-n">{pct(x.from)} → {pct(x.to)}<small>unos {x.minutes} min</small></span>} />)}
       {fresh.length > 0 && p.ok && <div class="dl-acts"><Btn n="plus" label={fresh.length === 1 ? 'Añadir la carga a la ruta' : 'Añadir las cargas a la ruta'} kind="main" onClick={() => addCharges(r, fresh)} /></div>}
       <p class="fine">Cálculo orientativo con tu consumo medio y la velocidad de cada tramo. No cuenta cuestas, frío, viento ni si el cargador estará libre: deja margen.</p>
     </div>

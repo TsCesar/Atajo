@@ -1,97 +1,100 @@
-# Limitaciones reales de Atajo 2.0.0-RC3
+# Limitaciones reales de Atajo 2.0.0-RC4
 
-Lo que Atajo no hace, o hace con condiciones. Está ordenado por lo que puede afectar a quien conduce. El estado de cada función
-está en la [matriz](matriz.md).
+Lo que Atajo no hace, o hace con condiciones, por orden de lo que puede afectar a quien conduce. El estado de cada incidencia está en
+[`incidencias-rc4.md`](incidencias-rc4.md).
 
 ## Lo primero
 
-- **Nadie ha usado esta versión en un teléfono, un coche ni un camión.** Se ha probado con pruebas automáticas, en un Android
-  simulado (7 y 15) y con los datos publicados. Las posiciones de GPS y los viajes de las pruebas son simulados. Hasta pasar el
-  [protocolo físico](protocolo-dispositivos.md) no es una versión estable.
+- **Nadie ha usado esta versión en un teléfono, una tablet, un coche ni un camión.** Se ha probado con pruebas automáticas, en un Android
+  simulado, en emuladores de Android 7 a 16 y con los datos publicados. Hasta pasar los protocolos de [aparatos](protocolo-dispositivos.md) y
+  de [carretera](protocolo-carretera.md) no es una versión estable.
 - **Las señales mandan.** Los límites, las prohibiciones y los sentidos salen de datos abiertos que pueden estar incompletos.
 
 ## Buscador
 
-- No encuentra lo que no está en ningún dato abierto. Lo más flojo son los negocios pequeños sin web. Las cifras, tipo por tipo,
-  en [`busqueda.md`](busqueda.md) y [`informe-live-places.md`](informe-live-places.md).
-- Portales exactos con fuente oficial solo en España, Francia, Países Bajos, Suiza, Noruega y Estados Unidos (y códigos postales
-  del Reino Unido). En el resto dependen de OpenStreetMap.
-- Un nombre muy repetido y sin población puede dar otro sitio con el mismo nombre. Con la población escrita, lo que está fuera
-  de ella se marca.
+- No encuentra lo que no está en ningún dato abierto. Lo más flojo son los negocios pequeños sin web y los países con pocos datos. Las
+  cifras, por país y tipo de búsqueda, en [`busqueda.md`](busqueda.md).
+- Una cadena con varios locales en la misma ciudad sale entera, y el primero puede no ser el que se buscaba.
+- Portales exactos con fuente oficial solo en España, Francia, Países Bajos, Suiza, Noruega y Estados Unidos (y códigos postales del Reino
+  Unido). En el resto dependen de OpenStreetMap.
 - El punto de un sitio es a veces el del edificio y no el de la entrada.
-- En japonés, chino, coreano, árabe, hebreo o tailandés no se perdonan erratas: hay que escribir el principio del nombre tal cual. Y
-  si los datos no traen otro nombre, se enseña el del cartel, sin traducir.
+- En japonés, chino, coreano, árabe, hebreo o tailandés no se perdonan erratas: hay que escribir el principio del nombre tal cual.
+- «Gasolineras baratas» ordena por precio solo en España, donde hay precios oficiales. «Abierto ahora» quita lo que se sabe cerrado y
+  aparta lo que no dice su horario.
 
-## Live Places
+## Establecimientos
 
-- **No están todos los establecimientos**, ni en España ni fuera.
-- Un cierre reciente tarda en verse: no hay fuente abierta que lo diga al día. En Madrid, donde se ha podido medir, el censo
-  oficial lo corrige; en casi todo el resto no hay censo.
-- Los registros oficiales que se usan son de Castilla y León, Cataluña, Madrid, Barcelona, Euskadi y Andalucía.
-- La fiabilidad se ha calibrado con una sola ciudad.
-- **La actualización se lanza a mano** hasta que se autorice poner la tarea programada en la rama principal. Los mapas se rehacen
-  siempre a mano.
-- Los avisos de los usuarios se quedan en su teléfono: el servidor de moderación existe, pero no está desplegado.
-- No hay valoraciones de usuarios.
+- **No están todos**, ni en España ni fuera.
+- Un cierre reciente tarda en verse. En Madrid, donde hay un censo oficial al día, se corrige antes.
+- Se actualizan solos: España, Portugal y Andorra cada semana y los demás países una vez al mes. **Los mapas y las rutas no**: se rehacen a
+  mano, porque son más de cien gigas.
+- Los registros oficiales cubren ocho países, y en varios solo una ciudad o una actividad.
+- Los avisos de los usuarios se quedan en su teléfono: el servidor para compartirlos existe y no está desplegado.
+- No hay valoraciones de usuarios ni fotos de negocios: no hay fuente gratuita que permita reutilizarlas.
 
-## Explore y Trip Planner
+## Turismo y viajes
 
-- Los monumentos menores no suelen tener foto, texto ni horario. Se dice «sin horario» y no se rellena.
-- En 26 países (Países Bajos, Turquía, India, Estados Unidos, Brasil…) solo tienen foto, texto y fama los sitios más conocidos del
-  mundo ([lista](informe-live-places.md)). Los demás salen, pero sin saber cuáles merecen más la visita.
+- Los monumentos menores no suelen tener foto, texto ni horario. Se dice, y se pone un dibujo propio en vez de una foto de otro sitio.
 - El tiempo de visita es una estimación por tipo de sitio, y se marca como tal.
-- Los precios de comidas, noches y transporte son los que pone quien viaja; las entradas, las que da una fuente.
-- Los festivos son nacionales: los locales y autonómicos no se conocen.
+- Los precios de comidas y noches son los que escribe quien viaja; las entradas, las que da una fuente.
+- Solo se conocen los festivos nacionales.
 - La agenda de actos solo existe en Castilla y León, Euskadi, Cataluña, Madrid y Francia.
+- Las rutas a pie son las señalizadas en OpenStreetMap: no dicen si un sendero está cortado.
 
 ## Mapas y rutas sin conexión
 
-- No están todos los países ([lista real](catalogo-mapas.md)). Los que faltan salen como «todavía no disponible».
 - No se cruza el mar entre zonas (Barcelona–Palma, Calais–Dover).
-- Sin conexión no hay tráfico, incidencias ni precios, y se dice.
+- Entre países sin conexión se va por 30 redes de carreteras principales. Un viaje que cruce tres o cuatro países que no están juntos en
+  ninguna no se calcula. Las parejas que hay, en [`cobertura-mundial.md`](cobertura-mundial.md).
 - La memoria que gastan las zonas más grandes no se ha medido en teléfonos de 2 o 3 GB.
-- Los ficheros están en GitHub: sirve para la evaluación, no es una red de distribución con garantías.
+- Los ficheros están en GitHub: sirve para el proyecto y las pruebas, no es una red de distribución con garantías.
 
-## Atajo Truck
+## Camiones
 
-- No sustituye a la señalización, a la norma ni al tacógrafo.
-- «Restricciones comprobadas» significa que se han cruzado las que están en los datos, con su número y su fecha. Con pocas para
-  la distancia o un país sin datos dice «Comprobación incompleta», y no debe usarse como garantía.
+- **Atajo no es un navegador profesional certificado.** No sustituye a la señalización, a la norma ni al tacógrafo.
+- «Restricciones comprobadas» significa que se han cruzado las que están en los datos. Con pocas para la distancia dice «Comprobación
+  incompleta».
 - Ninguna ruta se ha contrastado con transportistas.
-- El calendario por tramos es el de España sin Cataluña. En Francia, Alemania, Italia y Suiza solo están las prohibiciones
+- El calendario por tramos es el de España, sin Cataluña, y el de 2027 aún no se ha publicado. En otros países solo están las prohibiciones
   generales.
+- Los límites de velocidad de camión son los generales de 31 países y las señales que estén en los datos.
 - Los peajes de camión no tienen datos abiertos: se escriben a mano.
-- Pocos aparcamientos dicen si tienen vigilancia, ducha o sitio libre. La ocupación no se conoce.
+- Pocos aparcamientos dicen si tienen vigilancia, ducha o sitio libre.
 
 ## Navegación y GPS
 
-- Los umbrales del acelerómetro, del filtro de saltos y de la voz prudente se han ajustado con simulaciones.
-- Algunas marcas cortan las apps en segundo plano: hay que darle permiso a Atajo, y la app lo explica.
-- Los atascos en directo necesitan una clave propia de TomTom. Sin ella, la hora de llegada no los tiene en cuenta.
-- Los radares son los que publican la DGT, el SCT y OpenStreetMap, con su fecha. **En Alemania, Suiza y Francia no salen**, ni
-  se pueden marcar controles: allí no está permitido avisar de ellos. En los demás países, comprueba la norma antes de viajar.
-- Smart ETA necesita al menos tres viajes en cada tipo de vía. No se ha probado con viajes reales.
+- En un túnel con salidas dentro no se sabe por cuál se ha ido hasta que vuelve la señal.
+- El margen de la posición calculada, el uso del giroscopio y del acelerómetro se han ajustado con simulaciones.
+- Algunas marcas cortan las aplicaciones en segundo plano: hay que darle permiso a Atajo, y lo explica.
+- Los atascos en directo necesitan una clave propia de TomTom. Sin ella hay incidencias oficiales, pero la hora de llegada no cuenta los
+  atascos.
+- Los radares son los que publican la DGT, el SCT y OpenStreetMap. **En Alemania, Suiza y Francia no salen**, porque allí no está permitido
+  avisar de ellos. En los demás países, comprueba la norma antes de viajar.
+- El aprendizaje de la hora de llegada necesita al menos tres viajes en cada tipo de vía.
+
+## Coche eléctrico y zonas de bajas emisiones
+
+- Pocos cargadores dicen su potencia. No se sabe si están libres, averiados o reservados a una marca.
+- El gasto no cuenta cuestas, viento ni frío.
+- Las zonas de bajas emisiones son las de la base francesa y las de OpenStreetMap. El servidor de la DGT no contesta: faltan zonas
+  españolas, y en 82 de 199 la norma no se puede comprobar.
 
 ## Rendimiento
 
-- Las medidas se hacen en un ordenador sin tarjeta gráfica: sirven para comparar versiones, no dicen los fotogramas por segundo
-  de un teléfono ([`rendimiento.md`](rendimiento.md)).
-- Sin WebGL 2 el mapa usa un motor anterior, más sencillo. Sin ningún WebGL, no hay mapa.
+- Las medidas se hacen en un ordenador sin tarjeta gráfica: sirven para comparar versiones, no dicen los fotogramas por segundo de un
+  teléfono ([`rendimiento.md`](rendimiento.md)).
+- Sin WebGL 2 el mapa usa un motor anterior, más sencillo. Sin ningún WebGL no hay mapa.
 
-## Coche eléctrico
+## Plataformas
 
-- Se enseña el conector y la potencia cuando se conocen. No hay plan de carga: solo el 14 % de los cargadores de España dice su
-  potencia en los datos abiertos.
-
-## Plataformas e integraciones
-
-- Android 7.0 o posterior. No hay Android Auto, iPhone ni CarPlay ([`integraciones.md`](integraciones.md)).
+- Android 7.0 o posterior, con un WebView de finales de 2021 o más nuevo (versión 94). Con uno viejo lo explica y no arranca.
+- No hay Android Auto, iPhone ni CarPlay ([`plataformas.md`](plataformas.md)).
 - El dictado depende del reconocimiento de voz del teléfono.
 - Interfaz en español y unidades métricas.
 - La compilación con Gradle no está verificada; la verificada es `android/build.sh`.
 
 ## Servicios de terceros
 
-- Photon, Nominatim, Valhalla de FOSSGIS, OpenFreeMap y Overpass son servicios públicos de uso razonable. Con muchos usuarios
-  hay que tener los propios ([`costes.md`](costes.md)).
+- Photon, Nominatim, Valhalla de FOSSGIS, OpenFreeMap y Overpass son servicios públicos de uso razonable. Con muchos usuarios hay que tener
+  los propios ([`costes.md`](costes.md)).
 - Open-Meteo gratuito no permite uso comercial.

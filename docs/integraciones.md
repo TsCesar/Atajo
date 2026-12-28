@@ -7,11 +7,12 @@ no se puede probar aquí se dicen como lo que son.
 | --- | --- | --- |
 | Navigation API, enlaces e *intents* de Android | **Funciona**, con pruebas automáticas y en Android simulado | Dominio propio para enlaces `https` verificados |
 | Voz con las manos en el volante | **Funciona** con un toque o con el botón del manos libres | Probar en coche |
-| Autocaravana y furgoneta | **Funciona** con sus medidas y restricciones ([`camiones-tecnico.md`](camiones-tecnico.md)) | Validación en carretera |
-| Coche eléctrico | Conector compatible y potencia en la ficha y los filtros. **Sin plan de carga** | Datos: ver más abajo |
-| Android Auto | Estudiado. **No compatible** | Módulo con la biblioteca de Google, coche o simulador, y su aprobación |
-| iPhone | Estudiado. **No existe** | Una versión propia, un Mac y cuenta de desarrollador de Apple |
-| CarPlay | Estudiado. **No compatible** | La versión de iPhone y el permiso de Apple |
+| Autocaravana y furgoneta | **Funciona** con sus medidas, restricciones y límites de velocidad; áreas con vaciado, agua y pernocta ([`camiones-tecnico.md`](camiones-tecnico.md)) | Validación en carretera |
+| Zonas de bajas emisiones | **Funciona** en 19 países: avisa según el distintivo y el horario, y busca otra ruta o dónde aparcar | Que conteste el servidor de la DGT |
+| Coche eléctrico | **Funciona**: batería, consumo y conector, dónde cargar en la ruta y cargas como paradas. Pocos cargadores dicen su potencia | Mejores datos y prueba en carretera |
+| Android Auto | Estudiado. **No compatible** | Todo en [`plataformas.md`](plataformas.md) |
+| iPhone | Estudiado. **No existe** | Ídem |
+| CarPlay | Estudiado. **No compatible** | Ídem |
 | Empresas (Atajo Business) | Solo los enlaces con paradas y vehículo | Cuentas, servidor, contratos ([`freemium.md`](freemium.md)) |
 
 ## Otras aplicaciones que abren Atajo
@@ -26,56 +27,39 @@ La referencia completa, con ejemplos, está en [`api-navegacion.md`](api-navegac
 
 Todo lo que llega de fuera se comprueba y se limita; una petición rara se rechaza con un mensaje, sin abrir nada a medias.
 
-## Android Auto
+## Coche eléctrico
 
-Fuentes oficiales consultadas el 24/12/2026: [guía de apps de navegación](https://developer.android.com/training/cars/apps/navigation)
-y [requisitos de calidad para coches](https://developer.android.com/docs/quality-guidelines/car-app-quality).
+En Ajustes › Vehículo se escriben la batería útil, el consumo, la carga máxima y el conector. Con una ruta puesta, Atajo dice con cuánta
+batería se llega y, si no alcanza, dónde parar ([`nav/ev.ts`](../web/src/nav/ev.ts)):
 
-| Requisito | Situación de Atajo |
-| --- | --- |
-| Un servicio `CarAppService` con la categoría `NAVIGATION` y el permiso `NAVIGATION_TEMPLATES` | Necesita la biblioteca `androidx.car.app`. Atajo se compila sin Gradle ni bibliotecas de Google |
-| Pantallas con las plantillas de Google (`NavigationTemplate`) | La interfaz de Atajo es web: no se puede enseñar en el coche. Hay que escribir esas pantallas |
-| Mapa dibujado sobre una superficie que da el coche | MapLibre GL JS dibuja en un WebView. Haría falta MapLibre Native o dibujar el WebView fuera de pantalla, que no está garantizado |
-| Tema claro y oscuro, y atender las órdenes de navegación del asistente | La lógica existe; hay que conectarla |
-| Nivel 2 («optimizada para coche») para publicarse en Google Play | Revisión de Google |
+- El gasto de cada tramo tiene en cuenta la velocidad de la vía. No tiene en cuenta el viento, el frío ni las cuestas, y se dice.
+- Solo propone cargadores con el conector del coche. Si un punto no dice su potencia, no se inventa: se avisa de que el tiempo es
+  orientativo.
+- Las cargas se añaden como paradas y la batería se vuelve a calcular con la ruta nueva.
+- Deja margen: 10 % al llegar a un cargador y 15 % al destino, ajustables.
 
-**Plan propuesto**: un módulo aparte (`android/auto/`) que sí use Gradle, con la guía y las maniobras que ya calcula Atajo, y
-MapLibre Native con el mismo estilo de mapa. Se prueba con el simulador de Google (Desktop Head Unit) y después en un coche. La
-app normal seguiría igual de pequeña. Es el trabajo de integración más grande que queda: semanas, no días.
+Comprobado el 28/12/2026 con rutas y cargadores reales, para un coche de 58 kWh:
 
-Hoy, en el coche, Atajo enseña la maniobra en una notificación, que muchos sistemas proyectan.
+| Viaje | Distancia | Cargas |
+| --- | ---: | ---: |
+| Madrid–Barcelona | 623 km | 3 |
+| León–Málaga | 875 km | 5 |
+| París–Lyon | 466 km | 2 |
+| Múnich–Hamburgo | 792 km | 4 |
 
-## Coche eléctrico: por qué no hay plan de carga
+**El límite son los datos.** De los 185 puntos junto a la ruta Madrid–Barcelona, 66 dicen el conector y 29 la potencia. El registro oficial
+español los tiene completos, pero no contesta desde GitHub (502): hay que leerlo desde un servidor en España. Atajo no sabe si un cargador
+está libre o averiado.
 
-Un plan de carga útil necesita saber dónde hay cargadores, con qué conector y **qué potencia dan**. Medido en el paquete de
-España del 24/12/2026: 7.483 puntos, de los que 1.738 dicen el conector y **1.038 (el 14 %) la potencia**. Con eso, un plan
-mandaría a la gente a cargadores lentos o que no le sirven.
+## Zonas de bajas emisiones
 
-La fuente buena es el registro oficial (Punto de Acceso Nacional de la DGT y el Ministerio), con conector y potencia de cada
-punto. Se ha intentado leer el 24/12/2026 y ha contestado con un error 502 desde GitHub. El siguiente paso es leerlo desde un
-servidor en España, añadirlo a Live Places y, con los datos dentro, hacer el plan de carga. Hasta entonces la app dice qué
-conector tiene cada punto cuando se sabe, y nada más.
-
-## iPhone
-
-| Pieza | ¿Sirve tal cual? |
-| --- | --- |
-| Interfaz, mapa, buscador, Live Places, rutas, camiones, guía y viajes (`web/`) | Sí: solo hablan con el teléfono por `web/src/native/bridge.ts` |
-| Rutas y mapas sin conexión | Sí; hay que comprobar la memoria de los iPhone antiguos |
-| GPS, voz, descargas en segundo plano, notificaciones, ficheros (`android/`) | No: hay que escribirlas en Swift |
-
-Sería un `WKWebView` con la misma web y un puente en Swift: Core Location, AVSpeechSynthesizer, descargas con URLSession y un
-`WKURLSchemeHandler` que sirva los mapas por trozos. No se puede compilar ni probar en este entorno: hace falta un Mac.
-
-## CarPlay
-
-CarPlay no enseña páginas web: exige las plantillas de Apple (`CPMapTemplate`, `CPListTemplate`) y el mapa dibujado de forma
-nativa. Apple **concede el permiso de navegación solicitud a solicitud**, con la app ya hecha. Va después de la versión de
-iPhone.
+199 zonas de 19 países, de la base nacional francesa y de OpenStreetMap; en 117 la norma se puede comprobar con el vehículo (distintivo de la
+DGT, Crit'Air, pegatina alemana o norma Euro). Se actualizan solas una vez al mes. En las demás se avisa de que la hay y se pide consultar
+la norma. Por rondas y autovías no se afirma que esté prohibido: muchas quedan fuera de la zona aunque la crucen en el plano. **Nunca desvía
+por su cuenta**: ofrece una ruta que no entre o aparcar antes.
 
 ## Orden propuesto
 
-1. Validar en carretera lo que ya hay.
-2. Registro oficial de recarga en Live Places y plan de carga.
-3. Módulo de Android Auto en una rama propia, con el simulador de Google.
-4. Prototipo de iPhone en una rama propia; con él funcionando, pedir el permiso de CarPlay.
+1. Validar en carretera lo que ya hay ([`protocolo-carretera.md`](protocolo-carretera.md)).
+2. Registro oficial de recarga y zonas de la DGT, leídos desde un servidor en España.
+3. Android Auto, iPhone y CarPlay, como se explica en [`plataformas.md`](plataformas.md).
