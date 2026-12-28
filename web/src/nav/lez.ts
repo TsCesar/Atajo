@@ -8,6 +8,7 @@
  * Se avisa, no se desvía: muchas zonas tienen excepciones (residentes, reparto, permisos) que el teléfono no puede conocer.
  */
 import { getJson } from '../api/http.ts';
+import { fromOrigin } from '../api/origin.ts';
 import { cached } from '../offline/db.ts';
 import { WORLD_BASE } from '../offline/world.ts';
 import type { Route } from '../types.ts';
@@ -183,5 +184,5 @@ const TTL = 7 * 864e5;
 let mem: Promise<LezFile | null> | null = null;
 /** El fichero de zonas; sin conexión vale el último que se leyó. */
 export const loadZones = (): Promise<LezFile | null> =>
-  (mem ??= cached<LezFile>('zonas:emisiones', TTL, () => getJson(`${WORLD_BASE}zonas-emisiones.json`, { timeout: 20000 })).then((r) => (Array.isArray(r.v?.zonas) ? r.v : null)).catch(() => { mem = null; return null; }));
+  (mem ??= cached<LezFile>('zonas:emisiones', TTL, () => fromOrigin(`${WORLD_BASE}zonas-emisiones.json`, (u) => getJson(u, { timeout: 20000 }))).then((r) => (Array.isArray(r.v?.zonas) ? r.v : null)).catch(() => { mem = null; return null; }));
 export const setZones = (f: LezFile | null) => { mem = Promise.resolve(f); };

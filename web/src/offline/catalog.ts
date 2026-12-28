@@ -6,6 +6,7 @@
  *    OpenFreeMap, que permite descargas sin conexión de hasta 3.000 teselas y 50 MB cada una, con 4
  *    peticiones a la vez como mucho y empezadas por la persona: una zona grande se divide en partes.
  */
+import { dataUrl } from '../api/origin.ts';
 import { getJson } from '../api/http.ts';
 import { kvGet, kvSet } from './db.ts';
 import { words } from './geocoder.ts';
@@ -44,7 +45,7 @@ export function validGroup(g: any): g is CatalogGroup {
 
 /** Catálogos por orden: el del flujo de publicación de regiones y el de la región de prueba del repositorio. */
 export const CATALOGS = [
-  'https://github.com/TsCesar/Atajo/releases/download/regiones/catalogo.json',
+  dataUrl('regiones/catalogo.json'),
   'https://raw.githubusercontent.com/TsCesar/Atajo/develop/v2.0/regiones/catalogo.json',
 ];
 

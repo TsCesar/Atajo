@@ -4,6 +4,7 @@
  * país, región, zona, municipio o corredor, aunque por dentro sean varios ficheros.
  */
 import { getJson } from '../api/http.ts';
+import { dataUrl, fromOrigin, hosted } from '../api/origin.ts';
 import { getPointer, LIVE_BASE, type PackInfo } from '../atlas/live.ts';
 import { decodePolyline, pointInPolygon, type BBox, type LngLat } from '../util/geo.ts';
 import type { CatalogEntry, CatalogGroup } from './catalog.ts';
@@ -13,7 +14,7 @@ import { plainRegion, type Region } from '../search/regions.ts';
 import { fold } from '../search/text.ts';
 import { signal } from '@preact/signals';
 
-export const WORLD_BASE = 'https://github.com/TsCesar/Atajo/releases/download/mapas/';
+export const WORLD_BASE = dataUrl('mapas/');
 type FileRow = [number, number, string];
 export interface WorldZone { id: string; n: string; r?: string; b: BBox; p?: string[]; v: string; f: string; files: Record<string, FileRow>; /** índices de trozos: dónde empiezan y cuánto miden */ x?: Record<string, [number, number]>; raw?: number; c: Record<string, number> }
 export interface WorldCountry { cc: string; n: string; k: string; v: string; t: number; z: number; b: BBox; f: string; red?: boolean; camion?: { f: string; v: string; size: number; sha256: string; n: number } }
@@ -34,7 +35,7 @@ export const tooNew = signal(false);
 export async function loadWorld(force = false): Promise<{ world: World | null; cached: boolean }> {
   if (mem && !force && Date.now() - mem.t < 3600e3) return { world: mem.w, cached: false };
   try {
-    const w = await getJson(`${WORLD_BASE}mapas.json`, { timeout: 12000 });
+    const w = await fromOrigin(`${WORLD_BASE}mapas.json`, (u) => getJson(u, { timeout: 12000 }));
     tooNew.value = (w?.v ?? 0) > 2;
     if (!validWorld(w)) throw new Error('catálogo');
     mem = { t: Date.now(), w };
@@ -49,7 +50,7 @@ export async function loadWorld(force = false): Promise<{ world: World | null; c
 export async function loadCountry(p: WorldCountry): Promise<CountryDetail | null> {
   const key = `mundo:${p.f}`, o = await kvGet<CountryDetail>(key);
   if (o && validDetail(o.v)) return o.v;
-  const j = await getJson(WORLD_BASE + p.f, { timeout: 20000 }).catch(() => null);
+  const j = await fromOrigin(WORLD_BASE + p.f, (u) => getJson(u, { timeout: 20000 })).catch(() => null);
   if (!validDetail(j)) return null;
   void kvSet(key, j);
   return j;
@@ -78,13 +79,13 @@ export function zoneGap(z: { p?: string[]; b: BBox }, at: LngLat): number {
 
 /** `only`: solo esos ficheros (rutas y búsqueda, cuando el mapa es el de un municipio). */
 function entry(z: WorldZone, d: Pick<CountryDetail, 'cc' | 'base' | 'n'>, kind: string, only?: RegExp): CatalogEntry {
-  const files = Object.fromEntries(Object.entries(z.files).filter(([n]) => !only || only.test(n)).map(([n, [off, size, sha256]]) => [n, { size, sha256, off, url: d.base + z.f, ...(z.x?.[n] ? { idx: { url: d.base + z.f, off: z.x[n][0], size: z.x[n][1] } } : {}) }]));
+  const files = Object.fromEntries(Object.entries(z.files).filter(([n]) => !only || only.test(n)).map(([n, [off, size, sha256]]) => [n, { size, sha256, off, url: hosted(d.base + z.f), ...(z.x?.[n] ? { idx: { url: hosted(d.base + z.f), off: z.x[n][0], size: z.x[n][1] } } : {}) }]));
   const manifest: RegionManifest = { format: 1, id: z.id, name: z.n, kind, version: z.v, bbox: z.b, modes: ['car', 'moto', 'bike', 'foot', 'truck'], counts: z.c, files, attribution: '© colaboradores de OpenStreetMap (ODbL)', cc: d.cc, ...(z.r ? { region: z.r } : {}), ...(z.p ? { outline: z.p } : {}) };
   return { id: z.id, name: z.n, kind, version: z.v, bbox: z.b, base: d.base, files, manifest };
 }
 /** Lugares de un país para usar sin conexión; se actualizan aparte de los mapas. */
 export function placesEntry(cc: string, name: string, p: PackInfo, b: BBox): CatalogEntry {
-  const files = { 'lugares.atl': { size: p.size, sha256: p.sha256, url: LIVE_BASE + p.f, ...(p.x ? { idx: { url: `${LIVE_BASE}${p.f}.idx`, off: 0, size: p.x } } : {}) } }, id = `lugares-${cc.toLowerCase()}`;
+  const files = { 'lugares.atl': { size: p.size, sha256: p.sha256, url: hosted(LIVE_BASE + p.f), ...(p.x ? { idx: { url: hosted(`${LIVE_BASE}${p.f}.idx`), off: 0, size: p.x } } : {}) } }, id = `lugares-${cc.toLowerCase()}`;
   return { id, name: `Lugares de ${name}`, kind: 'lugares', version: p.v, bbox: b, base: LIVE_BASE, files, manifest: { format: 1, id, name: `Lugares de ${name}`, kind: 'lugares', version: p.v, bbox: b, modes: [], counts: { places: p.n }, files, attribution: '© colaboradores de OpenStreetMap (ODbL), Overture Maps Foundation y registros oficiales', cc } };
 }
 export interface Offer { group: CatalogGroup; entries: CatalogEntry[] }

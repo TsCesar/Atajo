@@ -36,7 +36,7 @@ const opts = {
   jsxImportSource: 'preact',
   loader: { '.woff2': 'copy' },
   external: ['/fonts/*'],
-  define: { __DEV__: String(dev), __VERSION__: JSON.stringify(VERSION), __GL1__: 'false' },
+  define: { __DEV__: String(dev), __VERSION__: JSON.stringify(VERSION), __DATOS__: JSON.stringify(process.env.ATAJO_DATOS ?? ''), __GL1__: 'false' },
   plugins: [inline()],
   metafile: true,
   logLevel: 'info',

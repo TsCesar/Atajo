@@ -1,0 +1,131 @@
+/**
+ * Prueba la aplicación instalada en un emulador de Android de verdad (el del SDK), con su WebView, su GPS, sus permisos y sus botones:
+ *   node tools/emulador/probar.mjs <carpeta con los APK> <carpeta de resultados> <nombre del aparato>
+ *
+ * Se maneja como lo haría una persona: adb para lo del sistema (instalar, permisos, posición, girar, atrás, quitar la red) y la depuración de
+ * WebView para lo de dentro (por eso el APK de estas pruebas se compila depurable, con una clave de usar y tirar que no sale de la máquina).
+ * Los servicios son los reales: por eso hay pocas consultas. No es un teléfono: no dice nada de la señal en un túnel ni de la batería.
+ */
+import { execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+const require = createRequire(new URL('../../web/package.json', import.meta.url)), { _android } = require('playwright-core');
+
+const [apks, out, name] = process.argv.slice(2), PKG = 'app.atajo.eval', rows = [], t00 = Date.now();
+fs.mkdirSync(out, { recursive: true });
+const adb = (...a) => { const r = spawnSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6 }); return (r.stdout ?? '') + (r.status ? r.stderr ?? '' : ''); }, sh = (c) => adb('shell', c), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const sdk = +sh('getprop ro.build.version.sdk').trim();
+const until = async (f, ms, what) => { const t = Date.now(); for (;;) { try { const x = await f(); if (x) return x; } catch { /* todavía no */ } if (Date.now() - t > ms) throw new Error(`tarda más de ${ms / 1000} s: ${what}`); await wait(500); } };
+let page = null, n = 0;
+const shot = (k) => { try { const f = `${out}/${name}-${String(++n).padStart(2, '0')}-${k}.png`; fs.writeFileSync(f, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 })); spawnSync('convert', [f, '-resize', '720x720>', '-quality', '72', f.replace(/png$/, 'jpg')]); fs.rmSync(f); } catch { /* sin captura */ } };
+/** Una prueba: si falla, se apunta y se sigue con la siguiente. */
+async function test(title, f, o = {}) {
+  if (o.min && sdk < o.min) return;
+  const t = Date.now();
+  try { const info = await f(); rows.push({ title, ok: true, s: (Date.now() - t) / 1000, info: info ?? '' }); console.log('ok  ', title, info ?? ''); }
+  catch (e) { rows.push({ title, ok: false, s: (Date.now() - t) / 1000, info: String(e.message).split('\n')[0].slice(0, 300) }); console.log('MAL ', title, '·', String(e.message).split('\n').slice(0, 4).join(' ')); }
+  shot(title.normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').slice(0, 34).toLowerCase());
+  save();
+}
+const save = () => fs.writeFileSync(`${out}/${name}.json`, JSON.stringify({ name, sdk, android: sh('getprop ro.build.version.release').trim(), wm: sh('wm size').trim().split('\n').pop(), density: sh('wm density').trim().split('\n').pop(), webview: (/versionName=(\S+)/.exec(sh('dumpsys package com.google.android.webview')) ?? /versionName=(\S+)/.exec(sh('dumpsys package com.android.webview')) ?? /versionName=(\S+)/.exec(sh('dumpsys package com.android.chrome')))?.[1], ram: sh('cat /proc/meminfo').split('\n')[0], s: Math.round((Date.now() - t00) / 1000), rows }, null, 1));
+const devices = async () => (await _android.devices())[0];
+async function attach() { const d = await until(devices, 30000, 'el emulador'), w = await d.webView({ pkg: PKG }, { timeout: 45000 }); page = await w.page(); page.setDefaultTimeout(20000); return page; }
+const launch = (extra = '') => sh(`am start -W -n ${PKG}/app.atajo.MainActivity ${extra}`);
+const link = (u) => sh(`am start -W -a android.intent.action.VIEW -d '${u}' -n ${PKG}/app.atajo.MainActivity`);
+const geo = (lng, lat, kn = 0) => adb('emu', 'geo', 'fix', String(lng), String(lat), '900', '10', String(kn));
+/** Toca un botón del sistema por su identificador. */
+async function sysTap(id, ms = 15000) { return until(() => { sh('uiautomator dump /sdcard/ui.xml >/dev/null 2>&1'); const x = new RegExp(`resource-id="[^"]*${id}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`).exec(sh('cat /sdcard/ui.xml')); if (!x) return false; sh(`input tap ${(+x[1] + +x[3]) >> 1} ${(+x[2] + +x[4]) >> 1}`); return true; }, ms, `el botón ${id}`); }
+const front = () => /(?:mResumedActivity|topResumedActivity|ResumedActivity).*?u0 (\S+)/.exec(sh('dumpsys activity activities'))?.[1] ?? '';
+const net = async (on) => { if (sdk >= 30) sh(`cmd connectivity airplane-mode ${on ? 'disable' : 'enable'}`); else { sh(`svc wifi ${on ? 'enable' : 'disable'}`); sh(`svc data ${on ? 'enable' : 'disable'}`); } await wait(on ? 9000 : 3000); };
+const home = async () => { for (let i = 0; i < 8; i++) { if (await page.locator('.find-box').isVisible().catch(() => false) && !(await page.locator('.page, .modal').count())) return; await page.evaluate(() => window.__atajo('back')); await wait(400); } };
+/** Se sale por los lados, queda bajo las barras o se desplaza de lado. */
+const layout = () => page.evaluate(() => {
+  const W = innerWidth, H = innerHeight, i = window.__margen ?? { top: 0, right: 0, bottom: 0, left: 0 }, bad = [];
+  if (document.documentElement.scrollWidth > W + 1) bad.push('la página se desplaza de lado');
+  for (const el of document.querySelectorAll('.page-body, .sheet-body')) if (el.scrollWidth > el.clientWidth + 2) bad.push(`${el.className} se desplaza de lado`);
+  for (const el of document.querySelectorAll('button')) { const r = el.getBoundingClientRect(); if (r.width < 2 || r.bottom < 0 || r.top > H) continue; let side = false, roll = false; for (let a = el.parentElement; a; a = a.parentElement) { const c = getComputedStyle(a); if (/(auto|scroll)/.test(c.overflowX) && a.scrollWidth > a.clientWidth + 2) side = true; if (/(auto|scroll|hidden)/.test(c.overflowY) && a.scrollHeight > a.clientHeight + 3) roll = true; } if (!side && (r.left < -1 || r.right > W + 1)) bad.push(`se sale: ${(el.ariaLabel || el.textContent).trim().slice(0, 30)}`); if (!roll && (r.bottom > H - i.bottom + 6 || r.top < i.top - 6)) bad.push(`bajo las barras: ${(el.ariaLabel || el.textContent).trim().slice(0, 30)}`); }
+  return [...new Set(bad)].slice(0, 8);
+});
+
+sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 0'); sh('settings put global window_animation_scale 0'); sh('logcat -c'); geo(-5.5671, 42.5987);
+const rc4 = `${apks}/rc4.apk`, rc3 = `${apks}/rc3.apk`;
+
+if (sdk < 33) {
+  // El WebView de estas imágenes es el de fábrica, anterior al que la app necesita; en un teléfono lo pone al día la tienda
+  await test('se instala y, con un WebView viejo, lo explica en pantalla en vez de quedarse en blanco', async () => {
+    const r = adb('install', '-r', rc4); if (!/Success/.test(r)) throw new Error(r); launch(); await wait(9000); sh('uiautomator dump /sdcard/ui.xml'); const x = sh('cat /sdcard/ui.xml');
+    if (!/WebView|navegador|actualiza/i.test(x)) throw new Error(`no lo explica: ${x.slice(0, 200)}`); if (!front().startsWith(PKG)) throw new Error('se ha cerrado'); return /text="([^"]*(?:WebView|actualiza)[^"]*)"/i.exec(x)?.[1]?.slice(0, 140);
+  });
+} else {
+  if (fs.existsSync(rc3)) await test('se pone encima de la RC3 y conserva lo guardado', async () => {
+    let r = adb('install', '-r', rc3); if (!/Success/.test(r)) throw new Error(`RC3: ${r}`); launch(); await attach(); await page.waitForSelector('.find-box', { timeout: 60000 });
+    await page.evaluate(() => { localStorage.setItem('sitios', JSON.stringify({ home: { id: 'casa', name: 'Mi casa', at: [-5.57, 42.6] }, work: null, favs: [{ id: 'f1', name: 'Taller de prueba', at: [-5.58, 42.61] }], recents: [], parked: null })); localStorage.setItem('ajustes', JSON.stringify({ theme: 'dark', consumption: 5.5 })); }); await wait(1500);
+    sh(`am force-stop ${PKG}`); r = adb('install', '-r', rc4); if (!/Success/.test(r)) throw new Error(`RC4: ${r}`); launch(); await attach(); await page.waitForSelector('.find-box', { timeout: 60000 });
+    const s = await page.evaluate(() => ({ s: JSON.parse(localStorage.getItem('sitios')), a: JSON.parse(localStorage.getItem('ajustes')), t: document.documentElement.dataset.theme })); if (s.s.home?.name !== 'Mi casa' || s.s.favs[0]?.name !== 'Taller de prueba' || s.a.consumption !== 5.5 || s.t !== 'dark') throw new Error(JSON.stringify(s)); return 'casa, favoritos, tema y consumo';
+  });
+  sh(`pm clear ${PKG}`);
+  await test('primer arranque', async () => {
+    if (!/package:/.test(sh(`pm path ${PKG}`))) { const r = adb('install', '-r', rc4); if (!/Success/.test(r)) throw new Error(r); }
+    const w = launch(); await attach(); await page.waitForSelector('.find-box', { timeout: 60000 });
+    const gl = await page.evaluate(() => { const c = document.querySelector('.maplibregl-canvas'); return { gl2: !!c?.getContext('webgl2'), w: c?.width, h: c?.height, dpr: devicePixelRatio, vw: innerWidth, vh: innerHeight }; });
+    if (!gl.w) throw new Error('no hay mapa'); return `${/TotalTime: (\d+)/.exec(w)?.[1]} ms hasta la actividad; ventana ${gl.vw}×${gl.vh}, densidad ${gl.dpr}, WebGL ${gl.gl2 ? 2 : 1}`;
+  });
+  await test('permiso de ubicación y posición en el mapa', async () => {
+    await page.locator('.card-loc .btn, [aria-label="Mi ubicación"]').first().click(); await sysTap('permission_allow_foreground_only_button', 20000);
+    for (let i = 0; i < 20; i++) { geo(-5.5671 + i * 1e-6, 42.5987); await wait(500); if (await page.locator('.puck:visible').count()) break; }
+    await page.waitForSelector('.puck', { state: 'visible', timeout: 25000 }); await wait(6000); return (await layout()).join('; ') || 'nada fuera de sitio';
+  });
+  await test('buscar «farmacias» y pulsar Intro: lista y mapa', async () => {
+    await page.click('.find-box'); await page.fill('input[type=search]', 'farmacias'); const t = Date.now(); await page.keyboard.press('Enter'); await page.waitForSelector('.row[data-id]', { timeout: 45000 }); const ms = Date.now() - t; await wait(5000);
+    const k = await page.locator('.row[data-id]').count(); if (k < 5) throw new Error(`solo ${k}`); return `${k} farmacias en la lista, la primera a los ${ms} ms; ${await page.locator('.place-kind').first().innerText()}`;
+  });
+  await test('buscar un sitio por su nombre', async () => { await home(); await page.click('.find-box'); await page.fill('input[type=search]', 'Karting GP León'); await page.waitForSelector('.search .row:has-text("Karting")', { timeout: 45000 }); return (await page.locator('.search .row').first().innerText()).replace(/\s+/g, ' ').slice(0, 120); });
+  await test('qué ver cerca', async () => { await home(); await page.locator('.hero-sights').first().click(); await page.waitForSelector('.xcard', { timeout: 60000 }); await wait(3000); const k = await page.locator('.xcard').count(); if (k < 5) throw new Error(`solo ${k}`); return `${k} fichas: ${(await page.locator('.xcard').first().innerText()).replace(/\s+/g, ' ').slice(0, 60)}…`; });
+  let track = [];
+  await test('enlace de otra aplicación, ruta y empezar a navegar', async () => {
+    await home(); link('geo:42.6056,-5.5700?q=42.6056,-5.5700(Destino de prueba)'); await page.waitForSelector('text=Cómo llegar', { timeout: 30000 });
+    await page.click('text=Cómo llegar'); await page.waitForSelector('.route-card', { timeout: 45000 }); const card = (await page.locator('.route-card').first().innerText()).replace(/\s+/g, ' ');
+    await page.click('text=Iniciar'); await page.waitForSelector('.sign', { timeout: 20000 }); await wait(2500);
+    // El recorrido, para llevar el emulador por él: el mismo que ha recibido la aplicación
+    track = await page.evaluate(() => new Promise((res) => { const r = indexedDB.open('atajo', 1); r.onerror = () => res([]); r.onsuccess = () => { const q = r.result.transaction('kv').objectStore('kv').get('ruta-en-curso'); q.onsuccess = () => res(q.result?.v?.coords ?? []); q.onerror = () => res([]); }; }));
+    // Un punto cada doce metros
+    const D = (a, b) => Math.hypot((b[0] - a[0]) * Math.cos((a[1] * Math.PI) / 180), b[1] - a[1]) * 111195, l = []; for (let i = 1; i < track.length; i++) { const k = Math.max(1, Math.round(D(track[i - 1], track[i]) / 12)); for (let j = 0; j < k; j++) l.push([track[i - 1][0] + ((track[i][0] - track[i - 1][0]) * j) / k, track[i - 1][1] + ((track[i][1] - track[i - 1][1]) * j) / k]); } track = l; return `${card.slice(0, 110)} (${l.length} puntos)`;
+  });
+  await test('navegar con el GPS del emulador', async () => {
+    const read = () => page.locator('.bar-eta').innerText(), first = await read();
+    // Sin el recorrido exacto, hacia el destino en línea recta: la aplicación tiene que recalcular y seguir
+    const pts = track.length > 2 ? track.slice(0, 55) : Array.from({ length: 40 }, (_, i) => [-5.5671 - (0.0029 * i) / 60, 42.5987 + (0.0069 * i) / 60]);
+    for (const [x, y] of pts) { geo(x, y, 18); await wait(700); }
+    await wait(1500); const last = await read(), speed = await page.locator('.speed').first().innerText(); if (first === last) throw new Error(`no avanza: ${first}`);
+    const note = sh('dumpsys notification --noredact'); if (!note.includes(PKG)) throw new Error('sin notificación de navegación'); return `${first.replace(/\s+/g, ' ')} → ${last.replace(/\s+/g, ' ')}; velocidad ${speed.replace(/\s+/g, ' ')}; con notificación`;
+  });
+  await test('girar el aparato en plena ruta, y volver', async () => {
+    await page.evaluate(() => { const c = getComputedStyle(document.documentElement), g = (k) => parseFloat(c.getPropertyValue(k)) || 0; window.__margen = { top: g('--sat'), right: g('--sar'), bottom: g('--sab'), left: g('--sal') }; });
+    const a = await layout(); sh('settings put system user_rotation 1'); await wait(3500); await page.evaluate(() => { const c = getComputedStyle(document.documentElement), g = (k) => parseFloat(c.getPropertyValue(k)) || 0; window.__margen = { top: g('--sat'), right: g('--sar'), bottom: g('--sab'), left: g('--sal') }; });
+    const w = await page.evaluate(() => [innerWidth, innerHeight]), b = await layout(); shot('girado-navegando'); if (!(await page.locator('.sign').count())) throw new Error('ha perdido la ruta al girar'); sh('settings put system user_rotation 0'); await wait(3000);
+    const bad = [...a, ...b]; if (bad.length) throw new Error(bad.join('; ')); return `girado: ${w.join('×')}; nada fuera de sitio`;
+  });
+  await test('pantalla apagada: la ruta sigue', async () => { sh('input keyevent 223'); for (const [x, y] of (track.length > 70 ? track.slice(55, 63) : Array.from({ length: 8 }, (_, i) => [-5.569, 42.603 + i * 2e-4]))) { geo(x, y, 18); await wait(1000); } const s = sh(`dumpsys activity services ${PKG}`); sh('input keyevent 224'); sh('wm dismiss-keyguard'); await wait(2500); if (!/NavService/.test(s)) throw new Error('el servicio no estaba en marcha'); await attach(); await page.waitForSelector('.sign'); return 'servicio de ubicación en marcha con la pantalla apagada'; });
+  await test('sin conexión y de vuelta, sin perder la ruta', async () => { await net(false); await page.waitForSelector('.nav-status, .offline', { timeout: 20000 }); const t = (await page.locator('.nav-status, .offline').first().innerText()).replace(/\s+/g, ' '); shot('sin-conexion'); if (!(await page.locator('.sign').count())) throw new Error('sin ruta'); await net(true); await until(async () => !(await page.locator('.offline').count()), 40000, 'recuperar la conexión'); return `«${t.slice(0, 100)}»`; });
+  await test('cerrar la aplicación en plena ruta y retomarla', async () => { sh(`am force-stop ${PKG}`); await wait(1500); launch(); await attach(); await page.waitForSelector('text=Ibas hacia', { timeout: 45000 }); await page.click('text=Seguir'); await page.waitForSelector('.sign', { timeout: 20000 }); await page.click('.bar-x'); await page.waitForSelector('.find-box'); return 'pregunta, y sigue por la misma ruta'; });
+  await test('atrás: cierra lo que hay abierto y, sin nada, sale al escritorio', async () => {
+    await page.click('[aria-label=Ajustes]'); await page.waitForSelector('.page-head'); sh('input keyevent 4'); await until(async () => !(await page.locator('.page-head').count()), 6000, 'cerrar ajustes con atrás'); if (!front().startsWith(PKG)) throw new Error('ha salido en vez de cerrar');
+    sh('input keyevent 4'); await wait(2500); const f = front(); if (f.startsWith(PKG)) throw new Error('no sale al escritorio'); launch(); await attach(); return `al salir queda ${f.split('/')[0]}`;
+  });
+  await test('ajustes, de pie y tumbado', async () => {
+    await page.click('[aria-label=Ajustes]'); await page.waitForSelector('.page-head'); await wait(800); const a = await layout(); sh('settings put system user_rotation 1'); await wait(3000); await page.evaluate(() => { const c = getComputedStyle(document.documentElement), g = (k) => parseFloat(c.getPropertyValue(k)) || 0; window.__margen = { top: g('--sat'), right: g('--sar'), bottom: g('--sab'), left: g('--sal') }; }); const b = await layout(); shot('ajustes-girado'); sh('settings put system user_rotation 0'); await wait(2500); await home(); const l = [...a, ...b]; if (l.length) throw new Error(l.join('; ')); return 'nada fuera de sitio';
+  });
+  await test('descargar un país y usarlo sin conexión', async () => {
+    geo(1.5218, 42.5063); await page.click('[aria-label=Ajustes]'); await page.locator('.page-body .row:has-text("Mapas y descargas")').first().click(); await page.locator('.page-body .row:has-text("Mapas sin conexión")').first().click(); await page.fill('input[aria-label="Buscar qué descargar"]', 'Andorra'); await page.locator('.page-body .row:has-text("Andorra")').first().click(); await page.locator('button:has-text("Descargar")').first().click();
+    const t = Date.now(); await page.waitForSelector('.dl-card >> text=/Hecho|instalad/i', { timeout: 420000 }); const s = Math.round((Date.now() - t) / 1000); shot('andorra-descargada'); await home(); for (let i = 0; i < 6; i++) { geo(1.5218, 42.5063); await wait(500); }
+    await net(false); await page.click('.find-box'); await page.fill('input[type=search]', 'farmàcia'); await page.keyboard.press('Enter'); await page.waitForSelector('.row[data-id], .search .row', { timeout: 30000 }); const k = await page.locator('.row[data-id]').count(); await home();
+    link('geo:42.5667,1.5976?q=42.5667,1.5976(Canillo)'); await page.click('text=Cómo llegar'); await page.waitForSelector('.route-card', { timeout: 60000 }); const card = (await page.locator('.route-card').first().innerText()).replace(/\s+/g, ' '); shot('ruta-sin-conexion'); await net(true); if (!/Sin conexión/.test(card)) throw new Error(card); return `${s} s de descarga; sin red, ${k} farmacias y ruta: ${card.slice(0, 90)}`;
+  });
+  if (/sitio-justo|7-pulgadas/.test(name)) await test('sin sitio en el teléfono: lo dice antes de bajar nada', async () => {
+    await home(); const free = +sh('df /data').split('\n')[1].split(/\s+/)[3]; sh(`fallocate -l ${Math.max(0, free - 120000)}K /data/local/tmp/lleno || dd if=/dev/zero of=/data/local/tmp/lleno bs=1M count=${Math.floor((free - 120000) / 1024)}`); await page.click('[aria-label=Ajustes]'); await page.locator('.page-body .row:has-text("Mapas y descargas")').first().click(); await page.locator('.page-body .row:has-text("Mapas sin conexión")').first().click(); await page.fill('input[aria-label="Buscar qué descargar"]', 'Portugal'); await page.locator('.page-body .row:has-text("Portugal")').first().click(); await wait(2500); const x = await page.innerText('.page-body'); sh('rm -f /data/local/tmp/lleno'); if (!/espacio|no cabe|sitio/i.test(x)) throw new Error('no avisa del espacio'); return /[^\n]*(espacio|cabe|sitio)[^\n]*/i.exec(x)?.[0].slice(0, 140);
+  });
+  await test('memoria y fallos', async () => { const m = +(/TOTAL PSS:\s+(\d+)/.exec(sh(`dumpsys meminfo ${PKG}`)) ?? /TOTAL\s+(\d+)/.exec(sh(`dumpsys meminfo ${PKG}`)))?.[1] / 1024, crash = adb('logcat', '-d', '-b', 'crash').split('\n').filter((l) => l.includes(PKG) || /FATAL EXCEPTION/.test(l)); if (crash.length) throw new Error(crash.slice(0, 3).join(' ')); return `${Math.round(m)} MB de memoria propia; sin cierres en el registro`; });
+}
+save(); adb('logcat', '-d', '-v', 'time', '*:W'); fs.writeFileSync(`${out}/${name}-registro.txt`, adb('logcat', '-d', '-v', 'time').split('\n').filter((l) => /atajo|chromium|AndroidRuntime/i.test(l)).slice(-400).join('\n'));
+const bad = rows.filter((r) => !r.ok).length; console.log(`${name}: ${rows.length - bad} de ${rows.length} bien`); process.exit(0);

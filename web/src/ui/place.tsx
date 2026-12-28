@@ -5,11 +5,13 @@ import type { Sight } from '../api/explore.ts';
 import { FUELS, fmtPrice } from '../api/fuel.ts';
 import { sightOfPlace } from '../explore/sights.ts';
 import { host } from '../native/bridge.ts';
-import { fmtDist } from '../nav/phrases.ts';
+import { matrixOf } from '../api/matrix.ts';
+import { fmtDist, fmtDur } from '../nav/phrases.ts';
 import { back, checkNow, clearResults, directions, editPlan, home, me, online, plan, push, say, setHome, setWork, stack } from '../state/app.ts';
 import { fixesOf } from '../state/corrections.ts';
 import { enabled } from '../state/features.ts';
 import { addStop, session } from '../state/nav.ts';
+import { activeTruck } from '../state/truck.ts';
 import { whereOf } from '../api/world.ts';
 import { isWeak, monthText, recent, stateOf } from '../util/live.ts';
 import { facts } from '../util/facts.ts';
@@ -54,6 +56,15 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
   useEffect(() => { const c = new AbortController(); sight.value = null; if (/^(turismo|senderos)$/.test(String(p.live?.ref?.[0] ?? ''))) void sightOfPlace(p, c.signal).then((s) => { if (!c.signal.aborted) sight.value = s; }).catch(() => {}); return () => c.abort(); }, [p.id, p.live?.ver]);
   const fromPlan = stack.value.some((s) => s.id === 'plan');
   const fuel = p.fuel;
+  // Por carretera: una sola consulta, si la ficha se queda abierta y el sitio no está en la otra punta del país
+  const road = useSignal<{ min: number; m: number } | null>(null), far = m ? dist(m, p.at) : 0, mode = settings.value.mode;
+  useEffect(() => {
+    road.value = null;
+    if (!m || session.value || far < 200 || far > 250e3) return;
+    const c = new AbortController(), t = setTimeout(() => void matrixOf([m, p.at], mode, activeTruck.value, c.signal).then((x) => { if (!c.signal.aborted && x?.real && Number.isFinite(x.min[0][1])) road.value = { min: x.min[0][1], m: x.m[0][1] }; }).catch(() => {}), 700);
+    return () => { clearTimeout(t); c.abort(); };
+  }, [p.id, mode]);
+  const by = { car: 'en coche', moto: 'en moto', bike: 'en bici', foot: 'andando', truck: 'con tu vehículo' }[mode];
   return (
     <Sheet
       id={p.id}
@@ -62,7 +73,7 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
           <div class="place-top">
             <div>
               <h1>{p.name}</h1>
-              <p class="place-kind">{[p.kind, m && `a ${fmtDist(dist(m, p.at))}`].filter(Boolean).join(', ')}</p>
+              <p class="place-kind">{[p.kind, m && (road.value ? `a ${fmtDist(road.value.m)} por ${mode === 'foot' ? 'calles y caminos' : 'carretera'}, ${fmtDur(road.value.min * 60)} ${by}` : `a ${fmtDist(far)} en línea recta`)].filter(Boolean).join(', ')}</p>
               {p.local && <p class="place-kind">En el cartel: <b>{p.local}</b></p>}
             </div>
             <Btn n="x" label="Cerrar" hideLabel onClick={back} />

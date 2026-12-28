@@ -6,6 +6,7 @@
 import { signal } from '@preact/signals';
 import { host } from '../native/bridge.ts';
 import { HttpError, request } from '../api/http.ts';
+import { dataUrl, fromOrigin } from '../api/origin.ts';
 import { kvGet, kvSet } from '../offline/db.ts';
 import { getMany, prune, putMany } from './store.ts';
 import { SharedMap } from '../util/shared.ts';
@@ -13,7 +14,7 @@ import { AtlasFile, merge, type ByteSource } from './reader.ts';
 import { AtlasSet, type Pack } from './set.ts';
 import { WorldWords } from './worldwords.ts';
 
-export const LIVE_BASE = 'https://github.com/TsCesar/Atajo/releases/download/lugares/';
+export const LIVE_BASE = dataUrl('lugares/');
 /** `x`: bytes del índice de trozos («<f>.idx»), si lo tiene */
 export interface PackInfo { f: string; v: string; size: number; sha256: string; n: number; x?: number; datos?: Record<string, string>; antes?: { f: string; v: string; size: number; sha256: string; n: number } }
 /** `palabras`: índice mundial (worldwords.ts), en qué países hay sitios con cada palabra. */
@@ -28,8 +29,7 @@ let asking: Promise<Pointer | null> | null = null;
 
 const valid = (p: any): p is Pointer => p?.v === 1 && p.paises && typeof p.paises === 'object';
 async function askPointer(signal_?: AbortSignal): Promise<Pointer | null> {
-  const r = await request(`${LIVE_BASE}lugares.json`, { timeout: 9000, signal: signal_ });
-  const p = await r.json();
+  const p = await fromOrigin(`${LIVE_BASE}lugares.json`, async (u) => (await request(u, { timeout: 9000, signal: signal_ })).json(), () => !!signal_?.aborted);
   if (!valid(p)) return null;
   pointer.value = p;
   pointerState.value = { t: Date.now(), ok: true };
@@ -54,26 +54,27 @@ export async function getPointer(force = false): Promise<Pointer | null> {
 
 const signed = new Map<string, { u: string; until: number }>(), signing = new SharedMap<string, string>(16);
 /** GitHub redirige a una dirección firmada que caduca: se guarda para no repetir el salto en cada trozo, y si hacen falta varios a la vez se pide una sola. */
-async function finalUrl(f: string, base: string, signal_?: AbortSignal): Promise<string> {
-  const s = signed.get(f);
+async function finalUrl(url: string, signal_?: AbortSignal): Promise<string> {
+  const s = signed.get(url);
   if (s && s.until > Date.now()) return s.u;
-  if (!host) return base + f;
-  return signing.get(f, async (sig) => {
-    const t = await (await request(base + f, { timeout: 10000, signal: sig, headers: { 'X-Atajo-Final-Url': '1', Range: 'bytes=0-11', 'Accept-Encoding': 'identity' } })).text();
+  if (!host) return url;
+  return signing.get(url, async (sig) => {
+    const t = await (await request(url, { timeout: 10000, signal: sig, headers: { 'X-Atajo-Final-Url': '1', Range: 'bytes=0-11', 'Accept-Encoding': 'identity' } })).text();
     const u = t.split('\n')[0];
     if (!/^https:\/\//.test(u)) throw new HttpError('http', 502);
     const se = /[?&]se=([^&]+)/.exec(u), end = se ? Date.parse(decodeURIComponent(se[1])) : 0;
-    signed.set(f, { u, until: Math.min(end ? end - 120e3 : Infinity, Date.now() + 40 * 60e3) });
+    signed.set(url, { u, until: Math.min(end ? end - 120e3 : Infinity, Date.now() + 40 * 60e3) });
     // Se guarda en `signed`, con su caducidad: aquí solo mientras está en camino
-    setTimeout(() => signing.delete(f), 0);
+    setTimeout(() => signing.delete(url), 0);
     return u;
   }, signal_);
 }
-/** Un tramo de un fichero publicado en una Release. */
-export async function range(f: string, off: number, len: number, signal_?: AbortSignal, base = LIVE_BASE): Promise<Uint8Array> {
+/** Un tramo de un fichero publicado. */
+export const range = (f: string, off: number, len: number, signal_?: AbortSignal, base = LIVE_BASE): Promise<Uint8Array> => fromOrigin(base + f, (u) => part(u, off, len, signal_), () => !!signal_?.aborted);
+async function part(url: string, off: number, len: number, signal_?: AbortSignal): Promise<Uint8Array> {
   for (let t = 0; ; t++) {
     try {
-      const u = await finalUrl(f, base, signal_);
+      const u = await finalUrl(url, signal_);
       const r = await request(u, { timeout: 8000 + len / 60, signal: signal_, headers: { Range: `bytes=${off}-${off + len - 1}`, 'Accept-Encoding': 'identity' } });
       const b = new Uint8Array(await r.arrayBuffer());
       if (b.length < len) { if (off === 0) return b; throw new HttpError('http', 416); }
@@ -81,7 +82,7 @@ export async function range(f: string, off: number, len: number, signal_?: Abort
       return b.length === len ? b : b.slice(off, off + len);
     } catch (e) {
       if (signal_?.aborted || t >= 1) throw e;
-      signed.delete(f); // firma caducada o conexión cortada: otra dirección y otra vez
+      signed.delete(url); // firma caducada o conexión cortada: otra dirección y otra vez
     }
   }
 }

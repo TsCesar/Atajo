@@ -8,4 +8,6 @@ declare const __DEV__: boolean;
 declare const __GL1__: boolean;
 /** versión de package.json, «2.0.0-RC3» */
 declare const __VERSION__: string;
+/** orígenes de los datos (ATAJO_DATOS); vacío = los del proyecto */
+declare const __DATOS__: string;
 declare module '*.css';

@@ -5,6 +5,7 @@
  */
 import { cached } from '../offline/db.ts';
 import { getJson } from '../api/http.ts';
+import { fromOrigin } from '../api/origin.ts';
 import { countriesNear } from '../api/world.ts';
 import { WORLD_BASE } from '../offline/world.ts';
 import type { Route } from '../types.ts';
@@ -24,7 +25,7 @@ export interface CalendarHit {
   at: number;
   text: string;
 }
-const load = (y: number) => cached<Calendar | null>(`camion:calendario:es:${y}`, 5 * 864e5, () => getJson(`${WORLD_BASE}camion-calendario-es-${y}.json`, { timeout: 15000 })).then((r) => r.v);
+const load = (y: number) => cached<Calendar | null>(`camion:calendario:es:${y}`, 5 * 864e5, () => fromOrigin(`${WORLD_BASE}camion-calendario-es-${y}.json`, (u) => getJson(u, { timeout: 15000 }))).then((r) => r.v);
 const hhmm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 export const hoursText = (h: [number, number][]) => h.map(([a, b]) => `de ${hhmm(a)} a ${hhmm(b)}`).join(' y ');
 /** ¿Afecta esa fila al camión? */

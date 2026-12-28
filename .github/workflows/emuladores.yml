@@ -1,0 +1,103 @@
+# Prueba la aplicación en emuladores de Android de verdad: varias versiones, tamaños, densidades, gestos y tres botones.
+# Compila el APK de evaluación con una clave de usar y tirar que se crea y se pierde en la propia máquina: no usa ni toca las claves del
+# proyecto, y lo que sale de aquí no se publica. Guarda los resultados y las capturas en la rama datos-lugares (emuladores/).
+name: Emuladores Android
+on:
+  push:
+    branches: [develop/v2.0-rc4]
+    paths: ['tools/emulador/lote.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: emuladores, cancel-in-progress: true }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Clave de usar y tirar y compilación
+        run: |
+          set -euo pipefail
+          pip install -q cryptography --break-system-packages
+          yes 2>/dev/null | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-36' 'build-tools;36.0.0' > /dev/null || true
+          pass=$(openssl rand -hex 16); echo "::add-mask::$pass"
+          keytool -genkeypair -storetype PKCS12 -keystore /tmp/prueba.p12 -storepass "$pass" -keypass "$pass" -alias prueba -keyalg RSA -keysize 2048 -validity 30 -dname 'CN=Prueba' 2> /dev/null
+          git worktree add -q /tmp/rc3 "$(git rev-parse 93cb17a)"
+          mkdir -p apks
+          for d in "$PWD" /tmp/rc3; do
+            cp /tmp/prueba.p12 "$d/android/prueba.p12"; printf 'storeFile=prueba.p12\nstorePassword=%s\nkeyAlias=prueba\n' "$pass" > "$d/android/eval.properties"
+            # Depurable: solo así se puede mirar por dentro el WebView
+            sed -i 's/"\$AAPT2" link -o/"$AAPT2" link --debug-mode -o/' "$d/android/build.sh"
+            (cd "$d/web" && npm ci --no-audit --no-fund --silent)
+            EVAL=1 bash "$d/android/build.sh"
+          done
+          cp android/build/*-eval.apk apks/rc4.apk; cp /tmp/rc3/android/build/*-eval.apk apks/rc3.apk; ls -l apks
+      - uses: actions/upload-artifact@v4
+        with: { name: apks, path: apks, retention-days: 1 }
+  probar:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: movil-android7, api: 24, w: 720, h: 1280, dpi: 320, ram: 1536, nav: botones }
+          - { n: movil-android11, api: 30, w: 1080, h: 1920, dpi: 420, ram: 2048, nav: gestos }
+          - { n: movil-pequeno-basico-android13, api: 33, w: 720, h: 1280, dpi: 320, ram: 2048, nav: botones }
+          - { n: tablet-7-pulgadas-android14, api: 34, w: 1200, h: 1920, dpi: 320, ram: 3072, nav: botones }
+          - { n: tablet-8-pulgadas-android14, api: 34, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: gestos }
+          - { n: movil-android15, api: 35, w: 1080, h: 2400, dpi: 420, ram: 3072, nav: gestos }
+          - { n: tablet-10-pulgadas-android15, api: 35, w: 1920, h: 1200, dpi: 240, ram: 3072, nav: botones }
+          - { n: movil-grande-android16, api: 36, w: 1344, h: 2992, dpi: 480, ram: 4096, nav: gestos }
+          - { n: tablet-13-pulgadas-android16, api: 36, w: 2560, h: 1600, dpi: 320, ram: 4096, nav: botones }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/download-artifact@v4
+        with: { name: apks, path: apks }
+      - run: cd web && npm ci --no-audit --no-fund --silent
+      - name: Virtualización
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          which convert > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick; }
+          sudo rm -rf /usr/share/dotnet /opt/ghc || true
+      - name: Emulador
+        run: bash tools/emulador/crear.sh ${{ matrix.n }} ${{ matrix.api }} ${{ matrix.w }} ${{ matrix.h }} ${{ matrix.dpi }} ${{ matrix.ram }} ${{ matrix.nav }}
+      - name: Probar
+        run: export PATH="$ANDROID_HOME/platform-tools:$PATH"; timeout 2700 node tools/emulador/probar.mjs apks resultados ${{ matrix.n }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'resultado-${{ matrix.n }}', path: resultados, retention-days: 5, if-no-files-found: ignore }
+  guardar:
+    needs: probar
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'resultado-*', merge-multiple: true, path: out }
+      - name: Guardar en la rama datos-lugares
+        run: |
+          set -e
+          git config user.name 'atajo-datos'; git config user.email 'atajo-datos@users.noreply.github.com'
+          for i in 1 2 3; do
+            git fetch -q --depth 1 origin datos-lugares
+            rm -rf /tmp/datos; git worktree prune; git worktree add -q --detach /tmp/datos FETCH_HEAD
+            rm -rf /tmp/datos/emuladores; mkdir -p /tmp/datos/emuladores && cp -r out/. /tmp/datos/emuladores/
+            cd /tmp/datos && git add -A && { git diff --cached --quiet || git commit -qm "datos(emuladores): $(date -u +%Y%m%d-%H%M) (${GITHUB_SHA::7})"; }
+            git push -q origin HEAD:datos-lugares && exit 0
+            cd "$GITHUB_WORKSPACE"; sleep 5
+          done
+          exit 1

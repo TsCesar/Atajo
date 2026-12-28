@@ -15,6 +15,8 @@ convertirlo en un producto profesional. La norma está en [`camiones-normativa.m
 | Calendario | Restricciones por tramo, día y hora de la DGT, Navarra y País Vasco; prohibiciones generales de Francia, Alemania, Italia y Suiza | `truck/calendar.ts`, `truck/abroad.ts` |
 | Mercancías peligrosas | Túneles por categoría y parte de la ruta fuera de la red obligatoria (RIMP) | `truck/rules.ts`, `truck/calendar.ts` |
 | Jornada y costes | Reparto con el Reglamento 561/2006, aparcamientos para camiones antes de agotar el tiempo, combustible con el precio oficial del día, conductor, peajes y otros | `truck/hours.ts`, `ui/truck.tsx` |
+| Velocidad | El límite que se enseña y se canta es el menor entre la vía, el que lleve para camiones y el general del vehículo en ese país | `truck/speeds.ts`, `truck/check.ts` |
+| Zonas de bajas emisiones | Cuáles cruza la ruta y si el vehículo puede entrar; ofrece otra ruta o aparcar antes | `nav/lez.ts`, `state/zones.ts` |
 | Varias entregas | Orden de paradas con la matriz de tiempos del camión (exacto hasta nueve paradas) | `util/order.ts`, `api/matrix.ts` |
 | Paradas | Aparcar, aparcamiento vigilado, gasóleo para camiones, AdBlue, duchas, restaurantes con sitio, talleres, básculas y polígonos | `atlas/kinds.ts` |
 
@@ -31,9 +33,11 @@ convertirlo en un producto profesional. La norma está en [`camiones-normativa.m
 | Dato | Fuente | Alcance | Actualización |
 | --- | --- | --- | --- |
 | Gálibos, masas, prohibiciones, túneles | OpenStreetMap (ODbL) | Los países con mapa publicado ([`catalogo-mapas.md`](catalogo-mapas.md)) | Con cada generación del país |
-| Restricciones por fecha | Resoluciones del BOE | España menos Cataluña | Anual; el lector (`tools/camion/calendario.py`) se ejecuta cuando sale la nueva |
+| Restricciones por fecha | Resoluciones del BOE | España menos Cataluña | Anual; el lector (`tools/camion/calendario.py`) mira cada mes si ha salido la nueva |
 | Red de mercancías peligrosas | Anexo de la misma resolución | España | Anual |
 | Prohibiciones generales | Normas nacionales | FR, DE, IT, CH | A mano, al cambiar la norma |
+| Límites generales de velocidad | Tablas cruzadas (ver la norma, apartado 2) | 31 países | A mano, al cambiar la norma |
+| Zonas de bajas emisiones | Base nacional francesa y OpenStreetMap (ODbL) | 19 países, 199 zonas | Mensual, sola |
 | Precio del gasóleo | Ministerio (Geoportal) | España | Diaria |
 
 Las señales se guardan como reglas cortas dentro del grafo de carreteras. Cada tramo apunta a una regla compartida: una
@@ -65,8 +69,19 @@ cuneta de otra calle, rampas de aparcamiento que pasan por debajo. Ahora solo bl
 entera; lo de al lado se enseña como aviso («Junto a la ruta: altura máxima 2,1 m. Fíjate en la señal»), salvo que conste el
 límite del carril por el que se va.
 
+### Lo que la RC4 ha encontrado y arreglado
+
+- **El calendario no llegaba a la pantalla.** Las restricciones por día y hora (España, Francia, Alemania, Italia y Suiza) y la red de
+  mercancías peligrosas se calculaban bien, pero se guardaban aparte de la ruta y se perdían al copiarla para ponerle la
+  etiqueta «La más rápida». En la RC2 y la RC3 no se veían en el planificador ni sonaban en marcha. Ahora van dentro de la
+  ruta, y una prueba de navegador comprueba que se ven (`flows.mjs`, «camión: el calendario oficial y su velocidad…»).
+- **El límite de velocidad era el de los turismos.** Con rutas reales del servidor y un articulado de 40 t, la señal pasa del
+  límite del camión en 210 de los 333 km de León a Madrid, en 338 de los 481 de París a Lyon y en 567 de los 831 de Múnich a Hamburgo
+  (`tools/sondas/electrico.ts`, 28/12/2026). En todos esos kilómetros la RC3 enseñaba 100, 120 o 130.
+
 Pruebas automáticas: reglas por sentido y horario, códigos de túnel, perfiles, calendario, jornadas, costes, prohibiciones
-de otros países y orden de entregas (`web/test/unit/truck.test.ts`, `offline.test.ts`, `gpx.test.ts`).
+de otros países, orden de entregas, límites por país y zonas de bajas emisiones (`web/test/unit/truck.test.ts`, `zonas.test.ts`,
+`offline.test.ts`, `gpx.test.ts`), y siete recorridos de navegador.
 
 **Sin hacer:** ninguna ruta se ha recorrido con un camión real. Antes de ofrecerlo como navegación profesional hay que
 contrastar rutas conocidas con transportistas (ver [`protocolo-dispositivos.md`](protocolo-dispositivos.md)).
@@ -96,6 +111,9 @@ detrás de la misma interfaz (`truckRoutes`) sin tocar pantallas.
 - **Países sin datos o con pocas señales anotadas**: la densidad de restricciones cambia mucho de un país a otro. La app no
   da por buena la comprobación si hay menos de una cada 40 km.
 - **Última milla**: accesos a naves, muelles y polígonos privados.
+- **Zonas de bajas emisiones**: en muchas se conoce el límite pero no la norma, y nunca las excepciones para reparto.
+- **Límites fuera de España**: tablas recopiladas, no la norma de cada país.
+- **Transporte especial**: se avisa de que hace falta autorización, pero no se calcula la ruta del permiso.
 - **Obras y cortes**: solo los que publican las fuentes de tráfico de cada país.
 - **Peajes**: no se conoce el precio para camiones; se escribe a mano.
 - **Conducción en equipo, ferris y trenes con descanso partido**: no se contemplan.

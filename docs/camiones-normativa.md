@@ -1,6 +1,6 @@
 # Estudio normativo de Atajo Truck
 
-Qué dice la norma, desde cuándo, dónde vale y qué hace Atajo con ella. Consultado el **23 y 24 de diciembre de 2026**.
+Qué dice la norma, desde cuándo, dónde vale y qué hace Atajo con ella. Consultado el **23 y 24 de diciembre de 2026** y repasado el **28 de diciembre** (límites fuera de España y zonas de bajas emisiones).
 
 Este estudio separa dos cosas que se confunden a menudo:
 
@@ -41,8 +41,35 @@ la masa de su configuración, y de lo que vale en España y no fuera (44 t, eje 
 Norma: Reglamento General de Circulación, artículo 48, con el RD 518/2026
 ([BOE-A-2026-13889](https://www.boe.es/buscar/doc.php?id=BOE-A-2026-13889)), **vigente desde el 01/10/2026**. Son topes
 generales: manda siempre la señal de la vía. Además, los camiones de más de 3,5 t llevan limitador a 90 km/h (Directiva
-92/6/CEE). Atajo usa estos límites para calcular la duración y para el aviso de velocidad cuando la vía no trae uno propio
-para camiones.
+92/6/CEE).
+
+Atajo enseña y canta el menor de los dos: el de la vía o el del vehículo. En una autovía a 120, un camión ve 90, con un camión
+pequeño junto a la señal para que se sepa de dónde sale; y un radar a 120 se avisa a 90. Si la propia vía tiene una velocidad
+máxima para camiones (`maxspeed:hgv`), manda esa. **Hasta la RC3 esto no era así**: el documento lo decía, pero en pantalla
+salía el límite de los turismos.
+
+### Fuera de España
+
+`web/src/truck/speeds.ts` lleva los límites generales de 31 países para más de 3,5 t, distinguiendo carretera, calzadas separadas
+y autopista, y los tramos de 7,5 y 12 t y los conjuntos con remolque donde la norma los separa. Salen de cruzar dos tablas: la que
+recopila [Student News](https://trip.studentnews.eu/s/4086/77068-Heavy-goods-vehicles-over-35-t-standard-speeds-limits-in-Europe.htm)
+de *Your Europe* y de las webs nacionales (puesta al día en septiembre de 2026) y la de
+[DHL Freight](https://dhl-freight-connections.com/en/business/truck-speed-) (sin fecha). **No son la norma de cada país**: donde no
+coinciden se usa el más bajo, y conviene contrastarlos con cada autoridad antes de un uso profesional. De los países que no
+están no se dice nada y se enseña el límite de la vía.
+
+| Caso | Carretera | Calzadas separadas | Autopista |
+| --- | --- | --- | --- |
+| España, más de 3,5 t (y furgonetas) | 80 | 90 | 90 |
+| Francia, más de 12 t | 80 | 80 | 90 |
+| Alemania, más de 7,5 t o con remolque | 60 | 80 | 80 |
+| Italia, más de 12 t o con remolque | 70 | 70 | 80 |
+| Portugal, sin remolque o articulado | 80 | 80 | 90 |
+| Inglaterra y Gales, más de 7,5 t | 80 | 96 | 96 |
+| Escocia e Irlanda del Norte, más de 7,5 t | 64 | 80 | 96 |
+
+En Francia, los conjuntos de más de 12 t tienen además 60 km/h en las carreteras que no son de gran circulación. El mapa no
+dice cuáles lo son: manda la señal.
 
 ## 3. Cuándo no se puede circular
 
@@ -116,9 +143,37 @@ registra nada, no contempla la conducción en equipo ni las excepciones nacional
 
 ## 6. Zonas de bajas emisiones y accesos urbanos
 
-RD 1052/2022 ([BOE-A-2022-22689](https://www.boe.es/buscar/act.php?id=BOE-A-2022-22689)) y ordenanza de cada municipio. No hay
-una base de datos única con límites, horarios y excepciones para mercancías, así que **Atajo no las calcula**: avisa de los
-accesos solo para reparto que están en el mapa y dice que hay que consultar la ordenanza del destino.
+RD 1052/2022 ([BOE-A-2022-22689](https://www.boe.es/buscar/act.php?id=BOE-A-2022-22689)) y ordenanza de cada municipio.
+
+Desde la RC4, Atajo sabe dónde están y, cuando la norma se puede comprobar, si el vehículo puede entrar. Vale para cualquier
+vehículo de motor, no solo para camiones.
+
+| Dato | Fuente | Licencia |
+| --- | --- | --- |
+| Francia | [Base Nationale des ZFE](https://transport.data.gouv.fr/datasets/base-nationale-des-zones-a-faibles-emissions), nombres de geo.api.gouv.fr | ODbL y Licence Ouverte |
+| Los demás países | OpenStreetMap, `boundary=low_emission_zone` | ODbL |
+| España, oficial | [DGT, «Zonas de bajas emisiones»](https://nap.dgt.es/en/dataset/zonas-de-bajas-emisiones) (DATEX II, CC BY 4.0) | **Sin usar**: su servidor contestó 502 las tres veces que se probó el 28/12/2026 |
+
+El 28/12/2026 salen **199 zonas en 19 países, 117 con norma comprobable** (`tools/camion/zonas.ts`, publicadas como
+`zonas-emisiones.json` en la Release de datos y puestas al día una vez al mes). En España son 54, y solo las del área de Barcelona y
+unas pocas más dicen qué etiquetas entran; de las demás, Madrid incluida, se enseña el límite y se remite a la ordenanza.
+
+**Cómo se decide.** Con el motor y la norma Euro que da el usuario se deduce lo que pide cada norma:
+
+| Sistema | Puede entrar | De dónde sale |
+| --- | --- | --- |
+| Etiqueta de la DGT | C: gasolina Euro 4 o más, diésel Euro 6, pesados Euro VI. B: gasolina Euro 3, diésel Euro 4 y 5, pesados Euro IV y V | [DGT, distintivo C](https://www.dgt.es/nuestros-servicios/tu-vehiculo/tus-vehiculos/distintivo-ambiental/etiqueta-c/index.html) |
+| Crit'Air | De E (eléctrico) a 5; la zona dice desde cuál no se entra | Arrêté du 21 juin 2016 |
+| Pegatina alemana | Verde: diésel Euro 4 o más, gasolina Euro 1 o más. En Alemania todas las zonas piden la verde | [Umweltbundesamt](https://www.umweltbundesamt.de/umweltzonen/) |
+| Norma Euro por combustible | Lo que diga la zona (Bélgica, Italia, Polonia…) | OpenStreetMap |
+
+Las zonas francesas siguen en vigor: el Consejo Constitucional anuló el 21/05/2026 el artículo que las suprimía
+([France 24](https://www.france24.com/fr/france/20260521-loi-simplification-le-conseil-constitutionnel-censure-la-suppression-des-zfe)).
+
+**Lo que no se afirma.** Si falta la norma de la zona o el dato del vehículo, se dice qué falta. Por autopista no se avisa, y por una
+ronda o una vía rápida (70 km/h o más) no se afirma que esté prohibido, porque suelen quedar fuera. No se tienen en cuenta las
+excepciones (residentes, reparto, permisos): Atajo avisa y ofrece buscar una ruta que no entre o aparcar antes, pero no desvía
+por su cuenta.
 
 ## 7. Profesión y empresa
 
