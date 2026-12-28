@@ -61,8 +61,8 @@ struct Load : osmium::handler::Handler {
     vector<vector<P>> join; for (auto& s : seg) { if (!join.empty() && m(join.back().back(), s.front()) < 60) join.back().insert(join.back().end(), s.begin(), s.end()); else join.push_back(s); }
     P a = join.front().front(), b = join.back().back(); bool ring = first == end || m(a, b) < 200;
     double tol = std::max(4.0, len / 2500); vector<vector<P>> t; size_t k = 0;
-    for (;; tol *= 1.6) { t.clear(); k = 0; for (auto& s : join) { t.push_back(thin(s, tol)); k += t.back().size(); } if (k <= 90 || tol > 4000) break; }
-    string geo; for (size_t i = 0; i < t.size() && geo.size() < 900; i++) { if (i) geo += ' '; geo += line(t[i]); }
+    for (;; tol *= 1.6) { t.clear(); k = 0; for (auto& s : join) { t.push_back(thin(s, tol)); k += t.back().size(); } if (k <= 150 || tol > 4000) break; }
+    string geo; for (size_t i = 0; i < t.size() && geo.size() < 1400; i++) { if (i) geo += ' '; geo += line(t[i]); }
     fprintf(out, "{\"type\":\"Feature\",\"id\":\"r%lld\",\"geometry\":{\"type\":\"Point\",\"coordinates\":[%.6f,%.6f]},\"properties\":{\"@timestamp\":%lld", (long long)r.id(), a.x, a.y, (long long)r.timestamp().seconds_since_epoch());
     for (auto& x : r.tags()) { static const char* K[] = {"name", "name:es", "name:en", "name:ca", "name:eu", "name:gl", "name:pt", "name:fr", "name:de", "name:it", "alt_name", "route", "network", "ref", "operator", "osmc:symbol", "ascent", "descent", "sac_scale", "from", "to", "website", "url", "description", "description:es", "wikidata", "wikipedia", "wheelchair", "image", "wikimedia_commons", "check_date"}; for (auto k2 : K) if (!strcmp(k2, x.key())) fprintf(out, ",\"%s\":\"%s\"", k2, esc(x.value()).c_str()); }
     fprintf(out, ",\"atajo:km\":\"%.1f\"%s%s,\"atajo:linea\":\"%s\"}}\n", len / 1000, ring ? ",\"atajo:circular\":\"si\"" : "", lost || t.size() > 3 ? ",\"atajo:cortes\":\"si\"" : "", esc(geo.c_str()).c_str());

@@ -55,6 +55,9 @@ test('senderos: ficha con su longitud, el tiempo andando y lo que falta', () => 
   assert.equal(walkTime({ km: 8 }), 120);
   const half = sightOf(fromOsmFeature(feat('r102', { 'atajo:circular': 'si', 'atajo:cortes': 'si', ascent: '' }))!, 'ES', 'v')!;
   assert.deepEqual(half.trail, { km: 4.6, ring: true, ref: 'PR-LE 1', net: 'lwn', gaps: true });
+  // La subida de una travesía de la que aquí solo hay un trozo, o una que no puede ser, no se cuenta
+  assert.equal(sightOf(fromOsmFeature(feat('r103', { 'atajo:cortes': 'si', ascent: '900' }))!, 'ES', 'v')!.trail!.up, undefined);
+  assert.equal(sightOf(fromOsmFeature(feat('r104', { ascent: '3500' }))!, 'ES', 'v')!.trail!.up, undefined);
 });
 
 test('senderos: no se confunden con lo que hay donde empiezan ni se cuelan en un itinerario', () => {
