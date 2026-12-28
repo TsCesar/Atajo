@@ -1,0 +1,251 @@
+CONJUNTO agregado_certificados_leon ('agregado_certificados_leon', 20000, None, '2021-09-22')
+CONJUNTO apertura-monumentos ('Apertura de Monumentos', 1980, 'CC BY 4.0 ES', '2026-10-16')
+CONJUNTO calendario-de-promocion-del-espanol-como-lengua-extranjera ('Calendario de promoción del Español como lengua extranjera', 173, 'CC BY 4.0 ES', '2026-12-10')
+CONJUNTO calendario-de-promocion-y-comercializacion-turistica ('Calendario de promoción y comercialización turística', 412, 'CC BY 4.0 ES', '2026-10-07')
+CONJUNTO centros-participantes-proa ('Centros participantes en el Programa de orientación, avance y enriquecimiento educativo PROA+', 167, None, '2024-12-10')
+CONJUNTO consumo-de-biomasa-en-centros-de-la-administracion-autonomica-de-castilla-y-leon ('Consumo de biomasa en centros de la administración autonómica de Castilla y León', 2196, 'CC BY 4.0 ES', '2026-12-05')
+CONJUNTO consumo-de-productos-farmaceuticos-por-receta ('Consumo de productos farmacéuticos por receta', 134185, None, '2025-06-02')
+CONJUNTO control-oficial-de-productos-alimenticios-sectorfase ('Control oficial de productos alimenticios - sector/fase', 280, 'CC BY 4.0 ES', '2026-01-12')
+CONJUNTO datos-plantillas-cuerpos-policia-local ('Datos de plantillas de Cuerpos de Policía Local', 820, 'CC BY 4.0 ES', '2026-10-07')
+CONJUNTO datos-visitantes-centro-fundacion-siglo ('Datos de visitantes por centro de la Fundación Siglo', 656, 'CC BY 4.0 ES', '2026-12-16')
+CONJUNTO delegaciones-de-colegios-profesionales-estatales ('Delegaciones de colegios profesionales estatales', 32, 'CC BY 4.0 ES', '2026-08-05')
+CONJUNTO demanda-boletin-coyuntura-turistica ('Boletín de coyuntura turística. Demanda', 17316, 'CC BY 4.0 ES', '2026-09-17')
+CONJUNTO espacios-circuitos-escenicos ('Red de Circuitos escénicos', 127, 'CC BY 4.0 ES', '2026-10-07')
+CONJUNTO estadisticas-de-transporte-a-la-demanda ('Estadísticas de transporte a la demanda', 144, 'CC BY 4.0 ES', '2026-06-16')
+CONJUNTO estadisticas-de-uso-de-redes-sociales ('Estadísticas de uso de redes sociales de la Junta de Castilla y León', 145172, 'CC BY 4.0 ES', '2026-12-28')
+CONJUNTO estadisticas-juntas-arbitrales-transporte ('Estadísticas de las Juntas Arbitrales de Transporte', 9, 'CC BY 4.0 ES', '2026-10-27')
+CONJUNTO estadisticas-web-sistemas-operativos-windows-historico-xi-legislatura ('Estadisticas web - Sistemas operativos Windows - Historico XI Legislatura', 194387, 'CC BY 4.0 ES', '2026-10-07')
+CONJUNTO explotaciones-acuicolas ('Explotaciones acuícolas', 31, 'CC BY 4.0 ES', '2025-02-13')
+CONJUNTO explotaciones-ganaderas-de-cunicola ('Explotaciones ganaderas de cunícola', 733, 'CC BY 4.0 ES', '2025-02-14')
+CONJUNTO fallecimientos-2017-2020-meses ('Mortalidad por meses', 1071, 'CC BY 4.0 ES', '2026-12-09')
+CONJUNTO fiestas-locales-calendario-de-fiestas-de-caracter-local ('Fiestas locales: Calendario de fiestas de caracter local', 15871, 'CC BY 4.0 ES', '2026-02-17')
+CONJUNTO fondos-documentales-fichas-isad ('Fondos documentales fichas isad', 1255, None, '2026-05-05')
+CONJUNTO indicadores-de-riesgo-covid-19-por-provincias-250322 ('Indicadores de riesgo COVID-19 por provincias desde el 25-03-22', 107100, 'CC BY 4.0 ES', '2020-10-30')
+CONJUNTO ingresos-tasas-bocyl ('Ingresos por tasas - BOCYL', 91, 'CC BY 4.0 ES', '2026-08-05')
+CONJUNTO jovenes-inscritos-en-garantia-juvenil ('Jóvenes inscritos en garantía juvenil', 18, 'CC BY 4.0 ES', '2026-12-28')
+CONJUNTO maquinas-recreativas ('Máquinas recreativas', 99, 'CC BY 4.0 ES', '2026-07-29')
+CONJUNTO museos ('Directorio de Museos de Castilla y León', 172, 'CC BY 4.0 ES', '2026-12-22')
+CONJUNTO numero-de-licencias-del-iae-por-epigrafes-de-actividad ('Número de Licencias del I.A.E. por Epígrafes de actividad', 220, 'CC BY 4.0 ES', '2020-03-11')
+CONJUNTO oferta-boletin-coyuntura-turistica ('Boletín de coyuntura turística. Oferta', 44676, 'CC BY 4.0 ES', '2026-09-17')
+CONJUNTO personas-vacunadas-covid ('Personas vacunadas COVID-19 hasta el 23-09-2022', 6450, 'CC BY 4.0 ES', '2022-10-13')
+CONJUNTO personas-vacunadas-covid-19-campana-23-24 ('Personas vacunadas COVID-19 campaña 23/24', 1450, None, '2022-09-30')
+CONJUNTO poblacion-de-referencia-2020 ('Población de referencia - 2020', 49656, 'CC BY 4.0 ES', '2021-12-03')
+CONJUNTO poblacion-de-referencia-2023 ('Población de referencia - 2023', 49822, 'CC BY 4.0 ES', '2021-12-03')
+CONJUNTO poblacion-de-referencia-2025 ('Población de referencia - 2025', 49966, 'CC BY 4.0 ES', '2021-12-03')
+CONJUNTO poblacion-de-referencia-2026 ('Población de referencia - 2026', 50225, 'CC BY 4.0 ES', '2021-12-03')
+CONJUNTO poblacion-total-por-provincias-y-sexo ('Población Total por provincias y sexo', 594, 'CC BY 4.0 ES', '2020-03-16')
+CONJUNTO porcentaje-de-test-de-coronavirus-realizados-a-profesionales-por-categorias ('Porcentaje de test de coronavirus realizados a profesionales por categorías', 6326, 'CC BY 4.0 ES', '2026-07-03')
+CONJUNTO porcentaje-de-test-de-coronavirus-realizados-a-profesionales-por-provincias ('Porcentaje de test de coronavirus realizados a profesionales por provincias', 4787, 'CC BY 4.0 ES', '2026-07-03')
+CONJUNTO prevalencia-de-dislipemia-2025 ('Prevalencia de Dislipemia', 3968, None, '2025-06-02')
+CONJUNTO prevalencia-de-insuficiencia-cardiaca-2025 ('Prevalencia de Insuficiencia Cardiaca', 2900, None, '2025-06-02')
+CONJUNTO prevalencia-de-pacientes-cronicos-complejos ('Prevalencia de pacientes crónicos complejos', 13042, None, '2025-06-02')
+CONJUNTO principales-motivos-de-vacunacion-frente-a-la-gripe-campana-2425 ('Principales motivos de vacunación frente a la gripe. Campaña 24/25', 4125, 'CC BY 4.0 ES', '2023-10-20')
+CONJUNTO principales-motivos-de-vacunacion-frente-a-la-gripe-campana-2526 ('Principales motivos de vacunación frente a la gripe. Campaña 25/26', 3795, 'CC BY 4.0 ES', '2026-10-07')
+CONJUNTO principales-variables-turisticas ('Principales variables turísticas', 378, 'CC BY 4.0 ES', '2026-10-03')
+CONJUNTO programa-pasaporte-de-vuelta-cyl ('Programa Pasaporte de Vuelta Castilla y León', 1635, None, '2026-11-27')
+CONJUNTO rastreadores-covid ('Rastreadores COVID-19', 127, 'CC BY 4.0 ES', '2022-01-11')
+CONJUNTO red_teatros ('Red de Teatros', 31, 'CC BY 4.0 ES', '2026-10-07')
+CONJUNTO registro-de-centrales-de-reserva ('Registro de centrales de reserva', 3, 'CC BY 4.0 ES', '2025-01-30')
+CONJUNTO registro-de-infraestructuras-culturales ('Registro de infraestructuras culturales', 1878, 'CC BY 4.0 ES', '2026-10-06')
+CONJUNTO registro-de-turismo-de-castilla-y-leon ('Registro de Turismo de Castilla y León', 35949, 'CC BY 4.0 ES', '2026-12-25')
+CONJUNTO registro-regional-de-sida ('Registro regional de SIDA', 2697, 'CC BY 4.0 ES', '2026-06-17')
+CONJUNTO relacion-monumentos ('RELACIÓN DE MONUMENTOS', 1378, 'CC BY 4.0 ES', '2026-10-07')
+CONJUNTO situacion-de-solicitudes-de-ertes-coronavirus-febrero ('Situación de solicitudes de ERTEs coronavirus (Febrero 2021-Septiembre 2021)', 300, 'CC BY 4.0 ES', '2021-10-01')
+CONJUNTO sugerencias-y-quejas-de-los-ciudadanos ('Sugerencias y quejas de los ciudadanos', 8216, 'CC BY 4.0 ES', '2026-07-31')
+CONJUNTO sunuc_urb_cyl_recintos ('Límites de entidades de población de Castilla y León: recintos', 8286, 'LICENCIA-IGCYL-NC', '2019-11-04')
+CONJUNTO tratamientos_antibioticos_por_receta_2022_2023 ('Tratamientos antibióticos por receta. Datos de 2022 y 2023', 54527, None, '2025-05-26')
+CONJUNTO tucerticyl-centros-certificadores ('TuCertiCyL – Centros certificadores', 27, 'CC BY 4.0 ES', '2026-08-05')
+CONJUNTO tucerticyl-estadistica-de-certificaciones ('TuCertiCyL – Estadística de certificaciones', 1404, 'CC BY 4.0 ES', '2020-06-04')
+CONJUNTO uao-alumnado-educativamente-vulnerable-cyl ('Unidades de Acompañamiento y Orientación Personal y Familiar del alumnado educativamente vulnerable en Castilla y León', 344, 'CC BY 4.0 ES', '2024-11-15')
+CONJUNTO vacunacion-covid-19-por-edad-sexo-y-provincia ('Vacunación COVID-19 por edad sexo y provincia', 104038, 'CC BY 4.0 ES', '2021-02-02')
+CONJUNTO vacunacion-covid-19-por-grupo-y-criterio ('Vacunación COVID-19 por grupo y criterio', 47679, 'CC BY 4.0 ES', '2021-02-02')
+CONJUNTO vacunacion-covid-19-por-grupo-y-criterio-campana-23-24 ('Vacunación COVID-19 por grupo y criterio Campaña 23/24', 2178, 'CC BY 4.0 ES', '2021-02-02')
+CONJUNTO vacunacion-covid-19-por-grupo-y-criterio-campana-2526 ('Vacunación COVID-19 por grupo y criterio Campaña 25/26', 2277, 'CC BY 4.0 ES', '2021-02-02')
+CONJUNTO vacunas-recibidas-covid-19-campana-23-24 ('Vacunas recibidas COVID-19 Campaña 23-24', 738, 'CC BY 4.0 ES', '2024-03-08')
+CONJUNTO vehiculos-de-la-administracion-general-de-la-comunidad-y-sus-organismos-autonomo ('Vehículos de la Administración General de la Comunidad y sus organismos autónomos', 5773, 'CC BY 4.0 ES', '2026-07-30')
+CONJUNTO visitantes-museos-anual-tipo-entrada ('Visitantes anuales de museos por tipo de entrada', 347, 'CC BY 4.0 ES', '2026-12-02')
+CONJUNTO visitantes-museos-mensuales ('Visitantes mensuales de museos', 3003, 'CC BY 4.0 ES', '2026-12-04')
+CONJUNTO visitantes-oficinas-regionales-de-turismo ('Visitantes Oficinas Regionales de Turismo', 747, 'CC BY 4.0 ES', '2026-12-14')
+CAMPOS relacion-monumentos ['identificador', 'nombre', 'tipomonumento', 'identificadorbieninterescultural', 'calle', 'clasificacion', 'tipoconstruccion', 'codigopostal', 'descripcion', 'periodohistorico', 'coordenadas_latitud', 'coordenadas_longitud', 'poblacion_provincia', 'poblacion_municipio', 'poblacion_localidad', 'pto_geolocalizado', 'poblacion', 'coordenadas']
+SITIO {"c": "relacion-monumentos", "n": "Catedral de Astorga", "t": "Catedrales", "cl": "Arquitectura Religiosa", "m": "Astorga", "x": -6.056899, "y": 42.457966}
+SITIO {"c": "relacion-monumentos", "n": "Ayuntamiento de Astorga", "t": "Casas Consistoriales", "cl": "Arquitectura Civil", "m": "Astorga", "x": -6.052945, "y": 42.454231}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia parroquial de San Martín", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Valderrueda", "x": -4.995504, "y": 42.808384}
+SITIO {"c": "relacion-monumentos", "n": "Monasterio de San Pedro de las Dueñas", "t": "Monasterios", "cl": "Arquitectura Religiosa", "m": "Sahagún", "x": -5.049916, "y": 42.331112}
+SITIO {"c": "relacion-monumentos", "n": "Monasterio Iglesia de Santiago", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Ponferrada", "x": -6.540918, "y": 42.427252}
+SITIO {"c": "relacion-monumentos", "n": "La Judería de Puente Castro", "t": "Otros edificios", "cl": "Arquitectura Civil", "m": "León", "x": -5.547872, "y": 42.588843}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de San Esteban", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Corullón", "x": -6.819427, "y": 42.578055}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de San Andrés Apóstol", "t": "Iglesias y Ermitas", "cl": null, "m": "Villazanzo de Valderaduey", "x": -4.996558, "y": 42.527744}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de San Julián y Santa Basilisa", "t": "Iglesias y Ermitas", "cl": null, "m": "Villaselán", "x": -5.011567, "y": 42.588307}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de San Salvador", "t": "Iglesias y Ermitas", "cl": null, "m": "Ercina (La)", "x": -5.177474, "y": 42.809325}
+SITIO {"c": "relacion-monumentos", "n": "La Lechería Hidráulica", "t": "Conjunto Etnológico", "cl": "Conjunto Etnológico", "m": "Villablino", "x": -6.299942, "y": 42.949178}
+SITIO {"c": "relacion-monumentos", "n": "Castro de Chano. Centro de interpretación", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "Peranzanes", "x": -6.67756, "y": 42.888921}
+SITIO {"c": "relacion-monumentos", "n": "Galería de Orellán", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "Borrenes", "x": -6.752546, "y": 42.460586}
+SITIO {"c": "relacion-monumentos", "n": "Ermita de Santa Cruz", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Ponferrada", "x": -6.569999, "y": 42.446101}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia del Salvador", "t": "Iglesias y Ermitas", "cl": null, "m": "Pozuelo del Páramo", "x": -5.747769, "y": 42.155484}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de Nuestra Señora del Caño", "t": "Iglesias y Ermitas", "cl": null, "m": "Riego de la Vega", "x": -5.981899, "y": 42.388963}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de Santa María", "t": "Iglesias y Ermitas", "cl": null, "m": "Bañeza (La)", "x": -5.897161, "y": 42.299738}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de los santos Justo y Pastor", "t": "Iglesias y Ermitas", "cl": null, "m": "Sahagún", "x": -4.946476, "y": 42.428551}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de los santos Facundo y Primitivo", "t": "Iglesias y Ermitas", "cl": null, "m": "Villaselán", "x": -5.04835515983, "y": 42.5610319112}
+SITIO {"c": "relacion-monumentos", "n": "Castillo de Alcuetas", "t": "Castillos", "cl": null, "m": "Villabraz", "x": -5.432719, "y": 42.271476}
+SITIO {"c": "relacion-monumentos", "n": "Palacio del Conde Luna", "t": "Palacios", "cl": "Arquitectura Civil", "m": "León", "x": -5.569116, "y": 42.597137}
+SITIO {"c": "relacion-monumentos", "n": "Casa Botines", "t": "Palacios", "cl": "Arquitectura Civil", "m": "León", "x": -5.570556, "y": 42.598283}
+SITIO {"c": "relacion-monumentos", "n": "Hórreos de Posada", "t": "Hórreos", "cl": "Arquitectura Popular", "m": "Posada de Valdeón", "x": -4.917968, "y": 43.151417}
+SITIO {"c": "relacion-monumentos", "n": "Hotel Oliden", "t": "Otros edificios", "cl": "Arquitectura Civil", "m": "León", "x": -5.572478, "y": 42.598552}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia parroquial de Suárbol", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Candín", "x": -6.851478, "y": 42.867024}
+SITIO {"c": "relacion-monumentos", "n": "Torre de la iglesia parroquial de Callejo", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Santa María de Ordás", "x": -5.840968, "y": 42.728547}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia San Miguel Arcángel", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Grajal de Campos", "x": -5.020251, "y": 42.320944}
+SITIO {"c": "relacion-monumentos", "n": "La Curia", "t": "Otros edificios", "cl": "Arquitectura Civil", "m": "Astorga", "x": -6.053502, "y": 42.454714}
+SITIO {"c": "relacion-monumentos", "n": "Campo del Agua, El Regueiral y Las Valiñas", "t": "Conjunto Etnológico", "cl": "Conjunto Etnológico", "m": "Villafranca del Bierzo", "x": -6.825351, "y": 42.775142}
+SITIO {"c": "relacion-monumentos", "n": "Minas romanas de la Leitosa", "t": "Paraje pintoresco", "cl": "Paraje Pintoresco", "m": "Villafranca del Bierzo", "x": -6.775746, "y": 42.682246}
+SITIO {"c": "relacion-monumentos", "n": "Aedes Augusti", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "Astorga", "x": -6.053525, "y": 42.453788}
+SITIO {"c": "relacion-monumentos", "n": "Conjunto rupestre esquemático de Librán", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "Toreno", "x": -6.499394, "y": 42.735398}
+SITIO {"c": "relacion-monumentos", "n": "Conjunto rupestre de Peña Piñera", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "Vega de Espinareda", "x": -6.674013, "y": 42.736868}
+SITIO {"c": "relacion-monumentos", "n": "El Foro (Pórtico Sur)", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "Astorga", "x": -6.052748, "y": 42.453436}
+SITIO {"c": "relacion-monumentos", "n": "Monasterio de San Miguel de Escalada", "t": "Monasterios", "cl": "Arquitectura Religiosa", "m": "Gradefes", "x": -5.302909, "y": 42.571433}
+SITIO {"c": "relacion-monumentos", "n": "Castillo de Villanueva de Jamuz", "t": "Castillos", "cl": null, "m": "Santa Elena de Jamuz", "x": -5.858746, "y": 42.232772}
+SITIO {"c": "relacion-monumentos", "n": "Castillo de Laguna de Negrillos", "t": "Castillos", "cl": null, "m": "Laguna de Negrillos", "x": -5.659855, "y": 42.238778}
+SITIO {"c": "relacion-monumentos", "n": "Castillo de Puebla de Lillo", "t": "Castillos", "cl": null, "m": "Puebla de Lillo", "x": -5.275597, "y": 43.007474}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de San Pedro", "t": "Iglesias y Ermitas", "cl": null, "m": "Cimanes de la Vega", "x": -5.605751, "y": 42.08163}
+SITIO {"c": "relacion-monumentos", "n": "Barrio Húmedo", "t": "Otros edificios", "cl": "Arquitectura Civil", "m": "León", "x": -5.567417, "y": 42.596554}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia parroquial de Villacé", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Villamañán", "x": -5.594091, "y": 42.343114}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia parroquial de Valdesaz", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Pajares de los Oteros", "x": -5.42709, "y": 42.323431}
+SITIO {"c": "relacion-monumentos", "n": "Pintura Rupestre La Peña del Pozo Rocebros", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "Castrocontrigo", "x": -6.26912, "y": 42.24457}
+SITIO {"c": "relacion-monumentos", "n": "Monasterio de San Miguel de Las Dueñas", "t": "Monasterios", "cl": "Arquitectura Religiosa", "m": "Congosto", "x": -6.523172, "y": 42.583083}
+SITIO {"c": "relacion-monumentos", "n": "Monasterio de San Pedro de Montes", "t": "Monasterios", "cl": "Arquitectura Religiosa", "m": "Ponferrada", "x": -6.570562, "y": 42.445976}
+SITIO {"c": "relacion-monumentos", "n": "Ruinas Monasterio San Facundo y San Primitivo", "t": "Monasterios", "cl": "Arquitectura Religiosa", "m": "Sahagún", "x": -5.032935, "y": 42.370971}
+SITIO {"c": "relacion-monumentos", "n": "Castillo de Cornatel", "t": "Castillos", "cl": null, "m": "Priaranza del Bierzo", "x": -6.69275, "y": 42.487607}
+SITIO {"c": "relacion-monumentos", "n": "El Castillo", "t": "Castillos", "cl": null, "m": "Ardón", "x": -5.558978, "y": 42.437992}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de San Francisco de Asís", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Villafranca del Bierzo", "x": -6.808738, "y": 42.605792}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de Santa Marina", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Balboa", "x": -6.924004, "y": 42.706907}
+SITIO {"c": "relacion-monumentos", "n": "Palacio de Los Guzmanes", "t": "Palacios", "cl": "Arquitectura Civil", "m": "León", "x": -5.5702, "y": 42.59834}
+SITIO {"c": "relacion-monumentos", "n": "Murallas de León", "t": "Murallas y puertas", "cl": "Arquitectura Militar", "m": "León", "x": -5.568945, "y": 42.600417}
+SITIO {"c": "relacion-monumentos", "n": "Torre del Reloj", "t": "Torres", "cl": "Arquitectura Civil", "m": "Ponferrada", "x": -6.591146, "y": 42.545758}
+SITIO {"c": "relacion-monumentos", "n": "Monolito en memoria de los judíos", "t": "Esculturas", "cl": "Arquitectura Civil", "m": "León", "x": -5.551549, "y": 42.584485}
+SITIO {"c": "relacion-monumentos", "n": "Edificio de la calle Alcázar de Toledo, nº 13", "t": "Otros edificios", "cl": "Arquitectura Civil", "m": "León", "x": -5.576033, "y": 42.598548}
+SITIO {"c": "relacion-monumentos", "n": "Fábrica productos químicos Abelló", "t": "Otros edificios", "cl": "Arquitectura Civil", "m": "León", "x": -5.583473, "y": 42.598488}
+SITIO {"c": "relacion-monumentos", "n": "La Edrada", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "Cacabelos", "x": -6.725361, "y": 42.604794}
+SITIO {"c": "relacion-monumentos", "n": "Palacio de Canedo", "t": "Palacios", "cl": "Arquitectura Civil", "m": "Arganza", "x": -6.705159, "y": 42.645117}
+SITIO {"c": "relacion-monumentos", "n": "Santuario del Buen Suceso", "t": "Santuarios", "cl": "Arquitectura Religiosa", "m": "Pola de Gordón (La)", "x": -5.654396, "y": 42.831241}
+SITIO {"c": "relacion-monumentos", "n": "Plaza cerrada y restos del Alto Horno", "t": "Otros edificios", "cl": "Arquitectura Civil", "m": "Sabero", "x": -5.154143, "y": 42.838294}
+SITIO {"c": "relacion-monumentos", "n": "Galería Minera", "t": "Paraje pintoresco", "cl": "Paraje Pintoresco", "m": "Páramo del Sil", "x": -6.491242, "y": 42.820177}
+SITIO {"c": "relacion-monumentos", "n": "El Castro de San Martín de Torres", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "Cebrones del Río", "x": -5.849152, "y": 42.269897}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia Martirial de Marialba de la Ribera", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "Villaturiel", "x": -5.54384, "y": 42.535492}
+SITIO {"c": "relacion-monumentos", "n": "Castillo de Quintana del Marco", "t": "Castillos", "cl": null, "m": "Quintana del Marco", "x": -5.84887, "y": 42.20805}
+SITIO {"c": "relacion-monumentos", "n": "Castillo de Ponferrada", "t": "Castillos", "cl": null, "m": "Ponferrada", "x": -6.593742, "y": 42.543846}
+SITIO {"c": "relacion-monumentos", "n": "Castillo de Almanza", "t": "Castillos", "cl": null, "m": "Almanza", "x": -5.035673, "y": 42.658278}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de San Tirso", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Sahagún", "x": -5.03253, "y": 42.37092}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de Santiago Apóstol", "t": "Iglesias y Ermitas", "cl": null, "m": "Roperuelos del Páramo", "x": -5.804326, "y": 42.223505}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de San Félix", "t": "Iglesias y Ermitas", "cl": null, "m": "Riego de la Vega", "x": -5.949732, "y": 42.397126}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de Cristo Rey", "t": "Iglesias y Ermitas", "cl": null, "m": "Cistierna", "x": -5.127535, "y": 42.802893}
+SITIO {"c": "relacion-monumentos", "n": "Murallas. La Puerta Romana", "t": "Murallas y puertas", "cl": "Arquitectura Militar", "m": "Astorga", "x": -6.055192, "y": 42.457816}
+SITIO {"c": "relacion-monumentos", "n": "Ergástula", "t": "Otros edificios", "cl": "Arquitectura Civil", "m": "Astorga", "x": -6.052573, "y": 42.454258}
+SITIO {"c": "relacion-monumentos", "n": "Convento de San Nicolás el Real", "t": "Monasterios", "cl": "Arquitectura Religiosa", "m": "Villafranca del Bierzo", "x": -6.80817, "y": 42.60773}
+SITIO {"c": "relacion-monumentos", "n": "Castillo - Palacio de los Marqueses de Villafranca", "t": "Castillos", "cl": "Arquitectura Civil", "m": "Villafranca del Bierzo", "x": -6.810133, "y": 42.604057}
+SITIO {"c": "relacion-monumentos", "n": "Torre de Ordás", "t": "Castillos", "cl": null, "m": "Santa María de Ordás", "x": -5.819409, "y": 42.720412}
+SITIO {"c": "relacion-monumentos", "n": "Consistorio (Ayuntamiento) antiguo o Casa Consistorial", "t": "Casas Consistoriales", "cl": "Arquitectura Civil", "m": "León", "x": -5.566851, "y": 42.597193}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de Santa María del Camino o Mercado", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "León", "x": -5.568923, "y": 42.595025}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de San Andrés", "t": "Iglesias y Ermitas", "cl": null, "m": "Sahagún", "x": -4.968976, "y": 42.424847}
+SITIO {"c": "relacion-monumentos", "n": "Castillo de Grajal", "t": "Castillos", "cl": null, "m": "Grajal de Campos", "x": -5.021083, "y": 42.322014}
+SITIO {"c": "relacion-monumentos", "n": "Plaza Mayor de León", "t": "Plazas Mayores", "cl": "Arquitectura Civil", "m": "León", "x": -5.566655, "y": 42.597517}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de San Julián", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Villablino", "x": -6.273999, "y": 42.940757}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de San Miguel", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Corullón", "x": -6.816856, "y": 42.584075}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de Santa Colomba de la Vega", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Soto de la Vega", "x": -5.909005, "y": 42.323371}
+SITIO {"c": "relacion-monumentos", "n": "Torre de Fresno de la Valduerna", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Villamontán de la Valduerna", "x": -6.02133, "y": 42.328705}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de San Pedro Apóstol", "t": "Iglesias y Ermitas", "cl": null, "m": "Vallecillo", "x": -5.210554, "y": 42.356135}
+SITIO {"c": "relacion-monumentos", "n": "Palacio de Toral de los Guzmanes", "t": "Palacios", "cl": "Arquitectura Civil", "m": "Toral de los Guzmanes", "x": -5.56972, "y": 42.240926}
+SITIO {"c": "relacion-monumentos", "n": "Palacio de los Condes de Grajal", "t": "Palacios", "cl": "Arquitectura Civil", "m": "Grajal de Campos", "x": -5.019602, "y": 42.321278}
+SITIO {"c": "relacion-monumentos", "n": "Recinto amurallado de Mansilla", "t": "Murallas y puertas", "cl": "Arquitectura Militar", "m": "Mansilla de las Mulas", "x": -5.418544, "y": 42.498941}
+SITIO {"c": "relacion-monumentos", "n": "Monasterio de Santa María de Carracedo", "t": "Monasterios", "cl": "Arquitectura Religiosa", "m": "Carracedelo", "x": -6.731318, "y": 42.570947}
+SITIO {"c": "relacion-monumentos", "n": "Convento de San Marcos", "t": "Monasterios", "cl": "Arquitectura Religiosa", "m": "León", "x": -5.581967, "y": 42.601922}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia Santo Tomás de las Ollas", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Ponferrada", "x": -6.579417, "y": 42.554723}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia parroquial de Lois", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Crémenes", "x": -5.146342, "y": 42.982839}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de San Fiz de Visonia o de San Juan", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Villafranca del Bierzo", "x": -6.819428, "y": 42.601974}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de la Asunción", "t": "Iglesias y Ermitas", "cl": null, "m": "Valdefuentes del Páramo", "x": -5.829907, "y": 42.292159}
+SITIO {"c": "relacion-monumentos", "n": "Herrería de Compludo", "t": "Otros edificios", "cl": "Arquitectura Popular", "m": "Ponferrada", "x": -6.459229, "y": 42.486583}
+SITIO {"c": "relacion-monumentos", "n": "Teatro Trianón", "t": "Otros edificios", "cl": "Arquitectura Civil", "m": "León", "x": -5.57187, "y": 42.60038}
+SITIO {"c": "relacion-monumentos", "n": "Cripta romana de Cascalería", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "León", "x": -5.569444, "y": 42.596817}
+SITIO {"c": "relacion-monumentos", "n": "Monasterio de Santa María de Carrizo", "t": "Monasterios", "cl": "Arquitectura Religiosa", "m": "Carrizo", "x": -5.830981, "y": 42.584192}
+SITIO {"c": "relacion-monumentos", "n": "Termas Menores", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "Astorga", "x": -6.055748, "y": 42.455859}
+SITIO {"c": "relacion-monumentos", "n": "Monasterio de Santa María", "t": "Monasterios", "cl": "Arquitectura Religiosa", "m": "Gradefes", "x": -5.225758, "y": 42.625208}
+SITIO {"c": "relacion-monumentos", "n": "Monasterio de Villoria", "t": "Monasterios", "cl": "Arquitectura Religiosa", "m": "Villarejo de Órbigo", "x": -5.879083, "y": 42.412136}
+SITIO {"c": "relacion-monumentos", "n": "Castillo de Corullón", "t": "Castillos", "cl": null, "m": "Corullón", "x": -6.824171, "y": 42.580945}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia parroquial de Grisuela", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Bustillo del Páramo", "x": -5.786409, "y": 42.413021}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia parroquial de la Asunción", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Gradefes", "x": -5.37088, "y": 42.57622}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de Nuestra Señora de Arbás", "t": "Iglesias y Ermitas", "cl": null, "m": "Gordaliza del Pino", "x": -5.157326, "y": 42.343587}
+SITIO {"c": "relacion-monumentos", "n": "La Cerca Legionaria", "t": "Otros edificios", "cl": "Arquitectura Militar", "m": "Astorga", "x": -6.056306, "y": 42.458608}
+SITIO {"c": "relacion-monumentos", "n": "Yacimiento de La Corona de Corporales", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "Barjas", "x": -6.44824, "y": 42.316878}
+SITIO {"c": "relacion-monumentos", "n": "Ruinas Romanas de Navatejera", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "Villaquilambre", "x": -5.561056, "y": 42.631859}
+SITIO {"c": "relacion-monumentos", "n": "Yacimiento Arqueológico de Lancia", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "Villasabariego", "x": -5.428277, "y": 42.529246}
+SITIO {"c": "relacion-monumentos", "n": "Monasterio de San Andrés", "t": "Monasterios", "cl": "Arquitectura Religiosa", "m": "Vega de Espinareda", "x": -6.656359, "y": 42.721871}
+SITIO {"c": "relacion-monumentos", "n": "Monasterio de Santa María de Sandoval", "t": "Monasterios", "cl": "Arquitectura Religiosa", "m": "Mansilla Mayor", "x": -5.459327, "y": 42.499702}
+SITIO {"c": "relacion-monumentos", "n": "Castillo de Coyanza", "t": "Castillos", "cl": null, "m": "Valencia de Don Juan", "x": -5.522501, "y": 42.290405}
+SITIO {"c": "relacion-monumentos", "n": "Torreón de los Osorio", "t": "Castillos", "cl": null, "m": "Santa Colomba de Somoza", "x": -6.261776, "y": 42.449221}
+SITIO {"c": "relacion-monumentos", "n": "Castillo de Alija del Infantado", "t": "Castillos", "cl": null, "m": "Alija del Infantado", "x": -5.830104, "y": 42.141446}
+SITIO {"c": "relacion-monumentos", "n": "Castillo de Boca de Huérgano", "t": "Castillos", "cl": "Arquitectura Civil", "m": "Boca de Huérgano", "x": -4.922439, "y": 42.974253}
+SITIO {"c": "relacion-monumentos", "n": "Catedral de León", "t": "Catedrales", "cl": "Arquitectura Religiosa", "m": "León", "x": -5.566527, "y": 42.599591}
+SITIO {"c": "relacion-monumentos", "n": "Colegiata de Santa María de Cluniaco", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Villafranca del Bierzo", "x": -6.809463, "y": 42.609494}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de Santa María de Vizbayo", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Ponferrada", "x": -6.594421, "y": 42.537391}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia parroquial de la Asunción", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Santa Colomba de Somoza", "x": -6.284878, "y": 42.482267}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de la Asunción", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Ponferrada", "x": -6.584149, "y": 42.488897}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de San Martín", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "León", "x": -5.567236, "y": 42.597191}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de Santa Eulalia", "t": "Iglesias y Ermitas", "cl": null, "m": "Antigua (La)", "x": -5.675747, "y": 42.174879}
+SITIO {"c": "relacion-monumentos", "n": "Pozo de Ibarra", "t": "Conjunto Etnológico", "cl": "Conjunto Etnológico", "m": "Pola de Gordón (La)", "x": -5.614209, "y": 42.880626}
+SITIO {"c": "relacion-monumentos", "n": "La cuenca minera de Fabero", "t": "Paraje pintoresco", "cl": "Paraje Pintoresco", "m": "Fabero", "x": -6.32094639882, "y": 42.9401063948}
+SITIO {"c": "relacion-monumentos", "n": "Plaza de Santa María del Camino", "t": "Plazas Mayores", "cl": "Arquitectura Civil", "m": "León", "x": -5.568444, "y": 42.595306}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de Santa María de Arbas", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Villamanín", "x": -5.7445, "y": 42.99327}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia parroquial de Siero", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Boca de Huérgano", "x": -4.893045, "y": 42.933618}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de San Martín", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Ponferrada", "x": -6.544876, "y": 42.512752}
+SITIO {"c": "relacion-monumentos", "n": "Basílica de Nuestra Señora de la Encina", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Ponferrada", "x": -6.592032, "y": 42.544544}
+SITIO {"c": "relacion-monumentos", "n": "Santuario de la Virgen de la Velilla", "t": "Santuarios", "cl": "Arquitectura Religiosa", "m": "Valderrueda", "x": -5.040825, "y": 42.835392}
+SITIO {"c": "relacion-monumentos", "n": "Puente del Paso Honroso", "t": "Puentes", "cl": "Arquitectura Civil", "m": "Hospital de Órbigo", "x": -5.879354, "y": 42.463932}
+SITIO {"c": "relacion-monumentos", "n": "Edificio de la calle Alcázar de Toledo, nº 11", "t": "Otros edificios", "cl": "Arquitectura Civil", "m": "León", "x": -5.575913, "y": 42.598396}
+SITIO {"c": "relacion-monumentos", "n": "Mina \"Pozo Julia\"", "t": "Paraje pintoresco", "cl": "Paraje Pintoresco", "m": "Fabero", "x": -6.618854, "y": 42.768096}
+SITIO {"c": "relacion-monumentos", "n": "Casa de las Carnicerías", "t": "Otros edificios", "cl": "Arquitectura Civil", "m": "León", "x": -5.567845, "y": 42.596912}
+SITIO {"c": "relacion-monumentos", "n": "Cloacas Romanas", "t": "Otros edificios", "cl": "Arquitectura Civil", "m": "Astorga", "x": -6.052759, "y": 42.452992}
+SITIO {"c": "relacion-monumentos", "n": "Cripta de Puerta Obispo", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "León", "x": -5.565823, "y": 42.598964}
+SITIO {"c": "relacion-monumentos", "n": "Castro Ventosa", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "Cacabelos", "x": -6.756188, "y": 42.597789}
+SITIO {"c": "relacion-monumentos", "n": "La Domus del Mosaico del Oso y los Pájaros", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "Astorga", "x": -6.051605, "y": 42.453494}
+SITIO {"c": "relacion-monumentos", "n": "El Foso del Campamento", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "Astorga", "x": -6.053707, "y": 42.453197}
+SITIO {"c": "relacion-monumentos", "n": "Centro de Interpretación de los Castros", "t": "Yacimientos arqueológicos", "cl": "Yacimiento", "m": "Villablino", "x": -6.288938, "y": 42.932781}
+SITIO {"c": "relacion-monumentos", "n": "Torre de La Vid", "t": "Castillos", "cl": null, "m": "Pola de Gordón (La)", "x": -5.641104, "y": 42.893728}
+SITIO {"c": "relacion-monumentos", "n": "Castillo - Palacio de Los Álvarez Acebedo", "t": "Castillos", "cl": null, "m": "Valdepiélago", "x": -5.395667, "y": 42.856214}
+SITIO {"c": "relacion-monumentos", "n": "Castillo de Cea", "t": "Castillos", "cl": null, "m": "Cea", "x": -5.014607, "y": 42.463501}
+SITIO {"c": "relacion-monumentos", "n": "Real Colegiata de San Isidoro", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "León", "x": -5.570953, "y": 42.600788}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de Santiago", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Villafranca del Bierzo", "x": -6.807746, "y": 42.604017}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de San Lorenzo", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Sahagún", "x": -5.030089, "y": 42.373015}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de la Peregrina", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Sahagún", "x": -5.032418, "y": 42.367771}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de San Salvador de Palat del Rey", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "León", "x": -5.56811, "y": 42.59776}
+SITIO {"c": "relacion-monumentos", "n": "Iglesia de San Esteban", "t": "Iglesias y Ermitas", "cl": "Arquitectura Religiosa", "m": "Alija del Infantado", "x": -5.836735, "y": 42.141161}
+SITIO {"c": "relacion-monumentos", "n": "Casa Palacio", "t": "Palacios", "cl": "Arquitectura Civil", "m": "León", "x": -5.56928, "y": 42.595731}
+SITIO {"c": "relacion-monumentos", "n": "Palacio Episcopal / Palacio de Gaudí", "t": "Palacios", "cl": "Arquitectura Civil", "m": "Astorga", "x": -6.055954, "y": 42.457863}
+TOTAL relacion-monumentos 151
+CAMPOS museos ['descripcionblob', 'nombre_entidad', 'directorio_relacionado', 'id_directorio_relacionado', 'localidad', 'id_localidad', 'posicion', 'solo_clasificar', 'tipo_de_gestion', 'horario_de_apertura', 'requisitos_especificos_para_el_acceso', 'accesibilidad', 'servicios_disponibles', 'informacion_adicional', 'codigo', 'directorio_superior', 'identificador_directorio_superior', 'identificador', 'actualizacion_metadatos', 'enlace_al_contenido']
+Traceback (most recent call last):
+  File "/home/runner/work/Atajo/Atajo/tools/sondas/leon.py", line 22, in <module>
+    for r in filas(ds, f'{prov} like "León" or {prov} like "LEÓN" or {prov} like "LEON"'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Atajo/Atajo/tools/sondas/leon.py", line 15, in filas
+    r = js(f'{B}/{ds}/records?limit=100&offset={off}&where={urllib.parse.quote(where)}')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Atajo/Atajo/tools/sondas/leon.py", line 6, in js
+    with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Atajo (https://github.com/TsCesar/Atajo)'}), timeout=120) as r: return json.load(r)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 521, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 559, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 400: Bad Request
+SALIDA 1
