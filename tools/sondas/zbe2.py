@@ -15,7 +15,7 @@ def osm():
     q = '[out:json][timeout:170];(relation["boundary"="low_emission_zone"];way["boundary"="low_emission_zone"];);out tags bb;'
     r = json.loads(get('https://overpass-api.de/api/interpreter', 200, ('data=' + urllib.parse.quote(q)).encode()))['elements']
     print(len(r), collections.Counter(e['type'] for e in r)); keys = collections.Counter(k for e in r for k in e['tags']); print(keys.most_common(70))
-    for e in r[:400]: print(e['type'][0], e['id'], [round(v, 2) for v in e.get('bounds', {}).values()], {k: v[:80] for k, v in e['tags'].items() if k not in ('boundary', 'type', 'source', 'wikidata', 'wikipedia')})
+    for e in [x for x in r if x['type'] == 'relation'] + [x for x in r if x['type'] == 'way' and 'highway' not in x['tags']][:40]: print(e['type'][0], e['id'], [round(v, 2) for v in e.get('bounds', {}).values()], {k: v[:80] for k, v in e['tags'].items() if k not in ('boundary', 'type', 'source', 'wikidata', 'wikipedia')})
 prueba('Lista', lista)
 for n in ('Madrid', 'Avila', 'Valladolid'): prueba(n, lambda: uno(n)); time.sleep(2)
 prueba('OpenStreetMap', osm)
