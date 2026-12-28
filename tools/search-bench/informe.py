@@ -10,7 +10,7 @@ las dos (cualquier primero que no lleve la marca de parecido, y mirando solo su 
 Con un juego precintado no se enseña ningún caso, tampoco con --fallos."""
 import collections, json, statistics, sys
 
-d = json.load(open(sys.argv[1], encoding='utf8')); C = d['casos']; V = [v for v in ('rc3', 'rc4') if any(v in c for c in C)]
+d = json.load(open(sys.argv[1], encoding='utf8')); CERRADOS = [c for c in d['casos'] if c.get('cerrado')]; C = [c for c in d['casos'] if not c.get('cerrado')]; V = [v for v in ('rc3', 'rc4') if any(v in c for c in C)]
 N = {'rc3': 'RC3', 'rc4': 'RC4'}; PRECINTADO = any(c['conjunto'] == 'precintado' for c in C)
 pct = lambda a, b: '—' if not b else f'{a / b * 100:.1f} %'.replace('.', ',')
 def sec(l, q=.5):
@@ -74,6 +74,9 @@ else:
     tabla('Resultado', [('Validación de la RC3 (ya vista: no es independiente)', val), ('Desarrollo', dev), ('Total', C)])
     cuadros(val, 'validación de la RC3')
     tabla('Según de dónde sale la verdad del caso', [('Registros que Atajo no usa para sus datos', [c for c in val if c['fuente'] not in PROPIAS]), ('Registros que ya están en los paquetes', [c for c in val if c['fuente'] in PROPIAS])])
+if CERRADOS:
+    print(f'\n### Negocios que su registro da por cerrados ({len(CERRADOS)}; no cuentan en los cuadros de arriba)\n\n| | ' + ' | '.join(N[v] for v in V) + ' |\n| --- | ' + ' | '.join('---:' for _ in V) + ' |')
+    for k, n in (('no sale', 'No sale'), ('avisado', 'Sale marcado como cerrado'), ('como abierto', 'Sale como si siguiera abierto')): print(f'| {n} | ' + ' | '.join(str(sum(c[v].get('cerrado') == k for c in CERRADOS)) for v in V) + ' |')
 print('\n### Disponibilidad de los servicios\n\n| Servicio | Peticiones | Sin respuesta o con error |\n| --- | ---: | ---: |')
 tot = collections.defaultdict(lambda: [0, 0])
 for c in C:

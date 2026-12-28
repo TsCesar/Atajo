@@ -5,7 +5,7 @@
 La verdad de cada caso (nombre y posición) sale de registros que Atajo NO usa para construir sus datos: recursos turísticos de València,
 Renfe, IGN y entidades sociales y comercios centenarios de Cataluña; terrazas de París y SNCF; comercios de Milán; farmacias y
 restauración de ciudades alemanas; licencias de ciudades británicas; San Francisco, Nueva Orleans, Austin y Boston; horeca de Ámsterdam;
-Buenos Aires, Recife, Melbourne, Singapur, Kagoshima y Ciudad del Cabo; centros de salud de África; GeoNames, UNESCO y aeropuertos.
+Buenos Aires, Recife, Melbourne, Singapur, Oita y Ciudad del Cabo; centros de salud de África; GeoNames, UNESCO y aeropuertos.
 Las direcciones y los códigos postales, de los callejeros oficiales, que son la única verdad posible de un portal.
 
 Precintado quiere decir que quien programa el buscador no mira los casos ni sus resultados uno a uno: solo los totales. El juego de
@@ -179,6 +179,14 @@ def _():
         while c and isinstance(c[0], list): c = c[0]
         return c and (c[0], c[1])
     if l: print('   campos', list(l[0])[:22])
+    def rd(c):
+        """Coordenadas nacionales (RD) a grados, con la fórmula aproximada del Kadaster: menos de un metro de error."""
+        if not c or c[0] < 1000: return c
+        x, y = (c[0] - 155000) * 1e-5, (c[1] - 463000) * 1e-5
+        la = 3235.65389 * y - 32.58297 * x * x - .2475 * y * y - .84978 * x * x * y - .0655 * y ** 3 - .01709 * x * x * y * y - .00738 * x + .0053 * x ** 4 - .00039 * x * x * y ** 3 + .00033 * x ** 4 * y - .00012 * x * y
+        lo = 5260.52916 * x + 105.94684 * x * y + 2.45656 * x * y * y - .81885 * x ** 3 + .05594 * x * y ** 3 - .05607 * x ** 3 * y + .01199 * y - .00256 * x ** 3 * y * y + .00128 * x * y ** 4 + .00022 * y * y - .00022 * x * x + .00026 * x ** 5
+        return 5.38720621 + lo / 3600, 52.15517440 + la / 3600
+    q = p; p = lambda r: rd(q(r))
     negocios([(r['zaaknaam'], p(r)) for r in l if r.get('zaaknaam') and p(r) and 4 < p(r)[0] < 6], 20, 'Ámsterdam', 'NL', 'Gemeente Amsterdam, exploitatievergunningen', 'restaurante')
 @fuente('Portales de Países Bajos, Noruega y Dinamarca')
 def _():
@@ -192,17 +200,19 @@ def _():
         a = js(f'https://api.dataforsyningen.dk/adgangsadresser/reverse?x={x + R.uniform(-.02, .02):.5f}&y={y + R.uniform(-.01, .01):.5f}&struktur=mini'); caso('direccion', f"{a['vejnavn']} {a['husnr']}, {a['postnr']} {a['postnrnavn']}", [], (a['x'], a['y']), .12, (x, y), 'DK', 'Danmarks Adresser')
 
 # --- América ---------------------------------------------------------------------------------------------------------------------
+SF = "https://data.sfgov.org/resource/g8m3-pdis.json?$limit=%d&$select=dba_name,full_business_address,location,self_reported_naics_code&$where=location IS NOT NULL AND city='San Francisco' AND self_reported_naics_code IS NOT NULL AND %s"
+def sf(n, cuando, sectores):
+    l = js(SF % (n, cuando)); p = lambda r: (r['location'].get('coordinates') or (r['location'].get('longitude'), r['location'].get('latitude')))
+    return [(r, p(r)) for r in l if r.get('dba_name') and r.get('location') and str(r['self_reported_naics_code']).startswith(sectores)]
 @fuente('San Francisco')
 def _():
-    l = []
-    for c in ('Food Services', 'Retail Trade', 'Accommodations', 'Arts, Entertainment, and Recreation'): l += js("https://data.sfgov.org/resource/g8m3-pdis.json?$limit=6000&$select=dba_name,full_business_address,business_zip,location,naic_code_description&$where=location_end_date%20IS%20NULL%20AND%20dba_end_date%20IS%20NULL%20AND%20location%20IS%20NOT%20NULL%20AND%20city%3D'San%20Francisco'%20AND%20naic_code_description%3D'" + urllib.parse.quote(c) + "'")
-    p = lambda r: (r['location'].get('coordinates') or (r['location'].get('longitude'), r['location'].get('latitude')))
-    negocios([(r['dba_name'], p(r)) for r in l if r.get('dba_name')], 34, 'San Francisco', 'US', 'City of San Francisco, registered businesses')
-    for r in toma([r for r in l if re.match(r'\d+ ', r.get('full_business_address') or '')], 8): caso('direccion', f"{tit(r['full_business_address'])}, San Francisco", [], p(r), .12, (-122.4194, 37.7749), 'US', 'City of San Francisco, registered businesses')
+    l = sf(40000, 'location_end_date IS NULL AND dba_end_date IS NULL', ('722', '44', '45', '721', '71')); print('   abiertos', len(l))
+    negocios([(r['dba_name'], at) for r, at in l], 34, 'San Francisco', 'US', 'City of San Francisco, registered businesses')
+    for r, at in toma([x for x in l if re.match(r'\d+ ', x[0].get('full_business_address') or '')], 8): caso('direccion', f"{tit(r['full_business_address'])}, San Francisco", [], at, .12, (-122.4194, 37.7749), 'US', 'City of San Francisco, registered businesses')
 @fuente('San Francisco, cerrados')
 def _():
-    l = js("https://data.sfgov.org/resource/g8m3-pdis.json?$limit=5000&$select=dba_name,location&$where=dba_end_date%20%3E%20'2024-06-01'%20AND%20location%20IS%20NOT%20NULL%20AND%20city%3D'San%20Francisco'%20AND%20naic_code_description%3D'Food%20Services'"); p = lambda r: (r['location'].get('coordinates') or (r['location'].get('longitude'), r['location'].get('latitude')))
-    for n, at in toma(unicos([(r['dba_name'], p(r)) for r in l if r.get('dba_name')], lambda x: x[0]), 10): caso('cerrado', f'{tit(n)} San Francisco', [n], at, .25, cerca(at), 'US', 'City of San Francisco, registered businesses', cerrado=True)
+    l = sf(8000, "location_end_date > '2024-03-01'", ('722', '44', '45')); print('   cerrados', len(l))
+    for n, at in toma(unicos([(r['dba_name'], at) for r, at in l], lambda x: x[0]), 18): caso('cerrado', f'{tit(n)} San Francisco', [n], at, .25, cerca(at), 'US', 'City of San Francisco, registered businesses', cerrado=True)
 @fuente('Austin')
 def _():
     l = js('https://data.austintexas.gov/resource/ecmv-9xxi.json?$limit=20000&$select=restaurant_name,address,lat,lng'); v = {fold(r['restaurant_name']) + r.get('address', ''): (r['restaurant_name'], (float(r['lng']), float(r['lat']))) for r in l if r.get('lat') and r.get('restaurant_name')}; negocios(v.values(), 18, 'Austin', 'US', 'City of Austin, food inspections', 'restaurante')
@@ -227,6 +237,7 @@ def _():
         k = {(a or '').lower(): b or '' for a, b in r.items()}
         try: l.append((k.get('nome') or '', (float(k.get('longitude', '').replace(',', '.')), float(k.get('latitude', '').replace(',', '.')))))
         except ValueError: pass
+    print('   campos', t.splitlines()[0][:200], len(l))
     negocios([x for x in l if x[0] and -35.2 < x[1][0] < -34.7], 14, 'Recife', 'BR', 'Prefeitura do Recife, bares e restaurantes', 'restaurante')
 
 # --- Oceanía, Asia y África ----------------------------------------------------------------------------------------------------
@@ -242,15 +253,15 @@ def _():
         n = f['properties'].get('NAME') or (re.search(r'NAME</th>\s*<td>([^<]+)', f['properties'].get('Description') or '') or [None, None])[1]
         if n: l.append((html.unescape(n), f['geometry']['coordinates'][:2]))
     for n, at in toma([x for x in l if len(x[0]) < 50], 12): caso('mercado', n + ' Singapore', [n], at, .3, R.choice([MAD, (103.85, 1.29)]), 'SG', 'NEA, hawker centres')
-@fuente('Kagoshima')
+@fuente('Oita (Japón), establecimientos de comida')
 def _():
-    r = js('https://data.bodik.jp/api/3/action/package_show?id=46201-027')['result']['resources']; t = txt(rec(r, 'csv')); l = []
+    r = js('https://data.bodik.jp/api/3/action/package_show?id=1b0a322a-6355-4b47-8fe7-478ec1b7d5e9')['result']['resources']; t = txt(rec(r, 'csv')); l = []; vistas = None
     for x in csv.DictReader(io.StringIO(t)):
-        k = {(a or '').strip(): (b or '').strip() for a, b in x.items() if isinstance(b, str)}; n = next((v for a, v in k.items() if ('名称' in a or '店舗名' in a or '施設名' in a) and 'カナ' not in a and v), None); lo, la = next((v for a, v in k.items() if '経度' in a), ''), next((v for a, v in k.items() if '緯度' in a), '')
+        k = {(a or '').strip(): (b or '').strip() for a, b in x.items() if isinstance(b, str)}; vistas = vistas or list(k); n = next((v for a, v in k.items() if ('名称' in a or '屋号' in a or '店舗名' in a or '施設名' in a) and 'カナ' not in a and '法人' not in a and v), None); lo, la = next((v for a, v in k.items() if '経度' in a), ''), next((v for a, v in k.items() if '緯度' in a), '')
         try: l.append((n, (float(lo), float(la)))) if n else None
         except ValueError: pass
-    print('   con posición', len(l)); c = collections.Counter(n for n, _ in l)
-    for n, at in toma([x for x in l if c[x[0]] == 1 and 3 < len(x[0]) < 20], 14): caso('restaurante', n, [n], at, .25, cerca(at), 'JP', 'Kagoshima, establecimientos de restauración')
+    print('   campos', (vistas or [])[:18], 'con posición', len(l)); c = collections.Counter(n for n, _ in l)
+    for n, at in toma([x for x in l if c[x[0]] == 1 and 3 < len(x[0]) < 20 and 130 < x[1][0] < 133], 18): caso('restaurante', n, [n], at, .25, cerca(at), 'JP', 'Prefectura de Oita, establecimientos de alimentación')
 @fuente('Ciudad del Cabo')
 def _():
     p = js('https://odp-cctegis.opendata.arcgis.com/api/search/v1/collections/dataset/items?q=libraries%20museums%20sport&limit=40'); u = [f"https://odp-cctegis.opendata.arcgis.com/api/download/v1/items/{x['id'].split('_')[0]}/geojson?layers={x['id'].split('_')[1] if '_' in x['id'] else 0}" for x in p['features'] if re.search('librar|museum|clinic|heritage', x['properties'].get('title', ''), re.I)][:4]; l = []

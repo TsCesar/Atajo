@@ -23,7 +23,7 @@ import { dist, type LngLat } from '../../web/src/util/geo.ts';
 import type { Place } from '../../web/src/types.ts';
 import type { Progress } from '../../web/src/search/engine.ts';
 
-interface Case { id: string; conjunto: string; tipo: string; variante?: string; pais: string; q: string; desde: LngLat; nombre?: string; nombres?: string[]; en: LngLat; km: number; fuente: string }
+interface Case { id: string; conjunto: string; tipo: string; variante?: string; pais: string; q: string; desde: LngLat; nombre?: string; nombres?: string[]; en: LngLat; km: number; fuente: string; cerrado?: boolean }
 const [out, refdir = '-', from = '0', to = '1e9'] = process.argv.slice(2), UA = 'Atajo-banco-busqueda/4.0 (+https://github.com/TsCesar/Atajo)', E = process.env;
 const cases = (JSON.parse(fs.readFileSync(E.CASOS || new URL('./casos-500.json', import.meta.url), 'utf8')).casos as Case[]).slice(+from, +to).filter((c) => !E.CONJUNTO || c.conjunto === E.CONJUNTO);
 const BASE = 'https://github.com/TsCesar/Atajo/releases/download/lugares/', wait = (ms: number, s?: AbortSignal) => new Promise<void>((ok, no) => { const t = setTimeout(ok, ms); s?.addEventListener('abort', () => { clearTimeout(t); no(new Error('abort')); }); });
@@ -159,13 +159,15 @@ async function measure(c: Case, v: string, net: Net) {
     // Mismo nombre en otro sitio, presentado sin decir que está lejos
     lejos: sure && i !== 0 && !!a && textual(c, a) && dist(a.at, c.en) > Math.max(c.km * 1000, 3000),
     primero: a ? `${a.name} | ${a.kind ?? ''} | ${a.address ?? ''} | ${a.at.map((x) => x.toFixed(4)).join(',')} | ${a.quality}${a.away ? ' lejos' : ''} | ${a.src?.join('+') ?? ''}` : null,
+    // Un negocio que el registro da por cerrado: no sale, sale marcado como cerrado o (mal) sale como si siguiera abierto
+    ...(c.cerrado ? { cerrado: (() => { const p = hits.find((x) => good(c, x)); return !p ? 'no sale' : p.live?.state === 'cerrado' ? 'avisado' : 'como abierto'; })() } : {}),
     peticiones: Object.fromEntries(Object.entries(net.counts).map(([h, [k, f]]) => [h, f ? [k, f] : k])), fuentes: logs,
   };
 }
 const rows: any[] = [], names = Object.keys(vs);
 const save = () => fs.writeFileSync(out, JSON.stringify({ generado: new Date().toISOString(), paquetes: Object.fromEntries(Object.entries(pointer).map(([k, p]) => [k, p.v])), versiones: names, ...(E.REPETIR ? { repetido: true, sin_grabar: untaped } : {}), casos: rows.filter(Boolean) }, null, 1));
 async function one(i: number) {
-  const c = cases[i], net = new Net(), r: any = { id: c.id, conjunto: c.conjunto, tipo: c.tipo, pais: c.pais, variante: c.variante, q: c.q, fuente: c.fuente };
+  const c = cases[i], net = new Net(), r: any = { id: c.id, conjunto: c.conjunto, tipo: c.tipo, pais: c.pais, variante: c.variante, q: c.q, fuente: c.fuente, ...(c.cerrado ? { cerrado: true } : {}) };
   // Se alterna quién va primero: la segunda encuentra las respuestas ya pedidas, con su misma demora
   for (const v of i % 2 ? [...names].reverse() : names) r[v] = await measure(c, v, net);
   rows[i] = r;

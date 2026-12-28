@@ -1,1 +1,1 @@
-extractos4.sh
+precintado.sh
