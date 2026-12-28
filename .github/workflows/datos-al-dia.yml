@@ -1,25 +1,29 @@
-# Mantiene al día los sitios de Atajo (Live Places). NO ESTÁ ACTIVO: para activarlo hay que copiarlo, tal cual, en
-# .github/workflows/datos-al-dia.yml de la rama principal, porque GitHub solo ejecuta tareas programadas desde ella.
+# Mantiene al día los sitios de Atajo (Live Places). Es lo único de la actualización automática que vive en la rama principal,
+# porque GitHub solo ejecuta tareas programadas desde ella.
 #
-# Es lo único que hace falta añadir. No cambia la aplicación ni publica versiones: usa las herramientas de la rama de
-# desarrollo y publica en la Release de datos «lugares», que es donde la app mira cada seis horas. Para pararlo, se
-# borra este fichero o se desactiva en la pestaña Actions.
+# No cambia la aplicación, no publica versiones y no usa servicios de pago. Cada día rehace los países que tocan (los de
+# tools/atlas/periodico.txt, los lunes; los demás, una vez al mes, unos pocos cada día) y los publica en la Release de datos
+# «lugares», que es donde la app mira. Si algo falla, se queda la versión anterior. Las herramientas están en la rama
+# datos/estable. Para pararlo: pestaña Actions › Datos al día › Disable workflow, o borrar este fichero.
 name: Ensayo de datos al día
 on:
   push:
     branches: [prueba/datos-al-dia]
-permissions:
-  contents: write
+permissions: {}
 concurrency: datos-al-dia
 jobs:
   lugares:
-    if: github.event.schedule != '7 2 2 * *'
-    uses: TsCesar/Atajo/.github/workflows/atlas.yml@develop/v2.0-rc3
+    if: github.event.schedule != '7 1 2 * *'
+    permissions:
+      contents: write        # solo para subir ficheros a las Releases de datos
+    uses: TsCesar/Atajo/.github/workflows/atlas.yml@datos/estable
     with:
-      rama: develop/v2.0-rc3
-      paises: ${{ 'AD' }}
+      rama: datos/estable
+      paises: AD
   wikidata:
-    if: github.event.schedule == '7 2 2 * *'
-    uses: TsCesar/Atajo/.github/workflows/wikidata.yml@develop/v2.0-rc3
+    if: github.event.schedule == '7 1 2 * *'
+    permissions:
+      contents: write
+    uses: TsCesar/Atajo/.github/workflows/wikidata.yml@datos/estable
     with:
-      rama: develop/v2.0-rc3
+      rama: datos/estable
