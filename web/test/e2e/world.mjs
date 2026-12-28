@@ -123,7 +123,9 @@ export async function world(ctx, o = {}) {
   await on('https://es.wikipedia.org/**', (r) => json(r, { extract: 'El Museo del Prado, oficialmente Museo Nacional del Prado, es uno de los museos de arte más sobresalientes del mundo. Con sede en Madrid, está considerado la institución cultural más importante del país.', thumbnail: { source: 'https://etraffic.dgt.es/x.jpg' }, content_urls: { mobile: { page: 'https://es.wikipedia.org/wiki/Museo_del_Prado' } } }));
   // Las rutas registradas después mandan: estas van detrás de la genérica de Wikipedia
   // Qué ver cerca: artículos geolocalizados (los museos de los datos de prueba) e imágenes de Commons
+  await on('https://en.wikipedia.org/w/api.php**', (r) => json(r, {}));
   await on('https://es.wikipedia.org/w/api.php**', (r, u) => {
+    if (u.searchParams.get('generator') === 'search') return json(r, o.wiki ?? { query: { search: [] } });
     const [lat, lon] = (u.searchParams.get('ggscoord') ?? '40.4168|-3.7038').split('|').map(Number), R = +(u.searchParams.get('ggsradius') ?? 8000);
     const near = pois.filter((p) => p.v === 'museum' && dist([lon, lat], [p.lon, p.lat]) < R).slice(0, 6);
     return json(r, { query: { pages: near.map((p, i) => ({ pageid: 1000 + i, title: p.name, coordinates: [{ lat: p.lat, lon: p.lon }], description: 'museo de Madrid', extract: `${p.name} es un museo. Tiene una colección importante. Abre casi todos los días.`, length: 60000 - i * 5000, ...(i === 0 ? { thumbnail: { source: 'https://upload.wikimedia.org/prueba.jpg' }, pageimage: 'Prueba.jpg' } : {}) })) } });

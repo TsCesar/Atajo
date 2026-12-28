@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import { plain, searchLive } from '../api/search.ts';
 import { provinceAt } from '../api/spain.ts';
 import { countriesAround, countryName, whereOf } from '../api/world.ts';
-import type { Progress } from '../search/engine.ts';
+import type { Doubt, Progress } from '../search/engine.ts';
 import { byCountry, type Group } from '../search/groups.ts';
 import type { Intent } from '../search/intent.ts';
 import { fold } from '../search/text.ts';
@@ -29,6 +29,8 @@ const HINT: Record<SearchFor, string> = { go: 'Calle, sitio, ciudad o tipo de si
 
 const OFFLINE = 'Sin conexión no aparece nada con ese nombre. Puedes elegir uno de tus sitios guardados o mantener el dedo sobre el mapa.';
 const FAILED = 'No se ha podido completar la búsqueda. Comprueba la conexión y vuelve a intentarlo.';
+/** El primero no es seguro que sea lo que se busca: se enseña, pero diciéndolo. */
+const DOUBT: Record<Doubt, string> = { varios: 'Hay varios que se llaman así. Elige el tuyo:', parecido: 'Puede que busques uno de estos:', portal: 'No consta ese número. Lo más cercano en esa calle:', lejos: 'No aparece donde dices. En otros sitios:' };
 /** Cuántos se ven de cada país que no es este antes de pedir más. */
 const ABROAD = 4;
 
@@ -105,8 +107,8 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
   };
 
   /**
-   * Buscar o Intro, sin elegir ninguna sugerencia: un tipo de sitio («veterinarios») se abre en el mapa con su lista; un nombre que
-   * solo tiene una respuesta exacta, en su ficha; si hay varias o ninguna, se ven todas para elegir.
+   * Buscar o Intro, sin elegir ninguna sugerencia: un tipo de sitio («veterinarios») se abre en el mapa con su lista; un nombre del
+   * que no hay duda, en su ficha; si hay varios que se llaman así, o solo se parecen, se ven todos para elegir.
    */
   const submit = async (t: string) => {
     const text = t.trim();
@@ -116,9 +118,11 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
     if (kinds && isKind(i)) return leave(i);
     const had = prog.value, ready = !busy.value && !!had?.done && had.intent.raw.trim() === text ? had : null, mine = localOf(text);
     if (mine[0] && fold(mine[0].name) === fold(text)) return pick(mine[0]);
-    if (ready && only(ready.hits)) return pick(ready.hits[0]);
+    if (ready?.sure) return pick(ready.hits[0]);
     const r = await run(text, 0, true);
     if (!r || q.value.trim() !== text) return;
+    // Tras mirar a fondo no hay duda: directamente a su ficha
+    if (r.sure && mine.length === 0) return pick(r.hits[0]);
     // «Hotel Madrid»: si nada se llama así, los hoteles de Madrid
     if (kinds && i.also && !r.hits.some((h) => h.quality === 'exact')) leave(i.also);
   };
@@ -144,6 +148,8 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
   const away = part[0]?.away;
   const home = countriesAround(m ?? view.center ?? [-3.7, 40.4], 3000, 1)[0] ?? 'ES';
   const groups = byCountry(good, home, (p) => p.live?.cc ?? whereOf(p.at).cc), split = groups.length > 1 || (groups.length === 1 && !groups[0].home);
+  // Con la búsqueda acabada se sabe si hay duda; antes, el aviso iría y vendría
+  const doubt = r?.done && !busy.value && !r.pending.length && good.length > 0 && !r.sure && !local.length && !action && !close.length ? DOUBT[r.why ?? 'parecido'] : '';
   const nothing = typed && !busy.value && r?.done && !good.length && !local.length && !action && !visit && !err.value;
   const wait = action ? 'Buscando establecimientos cercanos…' : hits.length ? 'Buscando más lugares…' : 'Buscando lugares…';
   const row = (p: Place) => <HitRow key={p.id} p={p} at={m} home={home} onClick={() => pick(p)} />;
@@ -208,6 +214,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
         {q.value && visit && enabled('explore') && <Row lead={<i class="dot pink"><Icon n="binoculars" s={18} /></i>} title={r?.intent.family ? 'Qué ver cerca, en familia' : 'Qué ver cerca'} sub="Monumentos, museos, naturaleza y planes cerca de ti" end={<Icon n="caret-right" s={18} />} onClick={() => { stack.value = stack.value.slice(0, -1); openSights({ family: r?.intent.family }); }} />}
         {q.value && !online.value && hits.length > 0 && <p class="s-note"><Icon n="wifi-slash" s={16} />Mostrando resultados disponibles sin conexión</p>}
         {q.value && local.map(row)}
+        {q.value && doubt && <p class="s-sep" role="status">{doubt}</p>}
         {q.value && lead && <h2 class="s-land">{countryName(lead.cc)}</h2>}
         {q.value && lead && section(lead)}
         {q.value && own && split && <h2 class="s-land">{countryName(home)}</h2>}
@@ -216,7 +223,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
         {q.value && others.map((g) => <section key={g.cc} class="s-country"><h3>{countryName(g.cc)}</h3>{section(g)}</section>)}
         {q.value && part.length > 0 && (good.length > 0 && !alike.value
           ? <Row class="sub" lead={<Icon n="caret-down" s={18} />} title={part.length === 1 ? 'Ver otro parecido' : `Ver otros ${part.length} parecidos`} onClick={() => (alike.value = true)} />
-          : <p class="s-sep">{away && !good.length ? `No aparece en ${away.town}. En otros sitios:` : good.length ? 'Otros resultados parecidos' : 'No se han encontrado coincidencias exactas. Se parecen:'}</p>)}
+          : <p class="s-sep">{away && !good.length ? `No aparece en ${away.town}. En otros sitios:` : good.length ? 'Otros resultados parecidos' : r?.why === 'portal' ? DOUBT.portal : 'No se han encontrado coincidencias exactas. Se parecen:'}</p>)}
         {q.value && (!good.length || alike.value) && part.map(row)}
         {q.value && (busy.value || !!r?.pending.length) && <p class="s-status" aria-live="polite"><i />{wait}</p>}
         {q.value && !busy.value && m && hits.length > 3 && <p class="s-foot">Distancias en línea recta</p>}
@@ -233,9 +240,6 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
     </div>
   );
 }
-
-/** Una sola respuesta exacta, o una muy conocida («Alhambra»): se abre sin preguntar. Con dos iguales en sitios distintos, se elige. */
-const only = (hits: Place[]) => { const l = hits.filter((h) => h.quality === 'exact'); return hits[0]?.quality === 'exact' && (l.length === 1 || (hits[0].imp ?? 0) >= 0.5 || l.every((h) => dist(h.at, l[0].at) < 400)); };
 
 /** Dirección con la provincia, si no la dice ya: «Calle Mayor, 3, Astorga (León)». */
 function whereabouts(p: Place, home: string): string | undefined {

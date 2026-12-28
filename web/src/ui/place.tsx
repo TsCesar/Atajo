@@ -107,6 +107,7 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
         sub="Toca para copiar las coordenadas"
         onClick={() => navigator.clipboard?.writeText(`${p.at[1].toFixed(6)}, ${p.at[0].toFixed(6)}`).then(() => say('Coordenadas copiadas')).catch(() => {})}
       />
+      {p.found && <Row lead={<Icon n={p.found.ok ? 'seal-check' : 'seal-question'} s={22} />} title={p.found.ok ? 'Posición comprobada' : 'Sin confirmar'} sub={p.found.ok ? 'No estaba en los datos de Atajo y se ha recuperado al buscarlo. Confirma el horario antes de ir' : 'Solo lo dice una fuente y no del todo claro: compruébalo antes de ir'} />}
       {live && (
         <Row
           lead={<Icon n={live.icon} s={22} />}

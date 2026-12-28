@@ -30,6 +30,8 @@ export const PLACES = [
   p('g22', 'Centro Veterinario Lavapiés', [-3.7012, 40.4089], 'animal_or_pet_service', { src: 2 | 8 }),
   p('n23', 'Veterinaria Getafe Sur', [-3.728, 40.303], 'amenity:veterinary', { muni: 2, town: 'Getafe' }),
   p('n24', 'Bar El Veterinario', [-3.7049, 40.4151], 'amenity:bar'),
+  // Dos que se llaman igual en la misma ciudad
+  p('n26', 'Heladería Arlequino', [-3.699, 40.42], 'amenity:ice_cream'), p('n27', 'Heladería Arlequino', [-3.71, 40.424], 'amenity:ice_cream'),
   // Restaurantes de Córdoba: dos italianos (uno lo dice la etiqueta y otro, el nombre) y uno que no
   p('n30', 'Trattoria Romana', [-4.7801, 37.8842], 'amenity:restaurant', { muni: 3, town: 'Córdoba' }),
   p('n31', 'Casa Luigi', [-4.7755, 37.8823], 'amenity:restaurant', { muni: 3, town: 'Córdoba', tags: { cuisine: 'italian' } }),
@@ -47,10 +49,15 @@ const q = (id, name, at, cat, o = {}) => p(id, name, at, cat, { town: 'Hendaya',
 export const FRANCIA = [q('n50', 'Borne Hendaye Gare', [-1.7812, 43.3531], 'amenity:charging_station'), q('n51', 'Borne Plage', [-1.775, 43.372], 'amenity:charging_station'), q('n52', "Lion Crep'", [-1.773, 43.36], 'amenity:restaurant', { tags: { cuisine: 'crepe' } })];
 writePack(`${dir}/${fr}`, { cc: 'FR', name: 'Francia', version: ver, data: { osm: ver }, places: FRANCIA, munis: munisFr, license: 'ODbL' });
 const packFr = fs.readFileSync(`${dir}/${fr}`);
+// Índice mundial de palabras, con las herramientas de verdad
+const tool = (t, ...a) => execFileSync(process.execPath, ['--experimental-strip-types', '--no-warnings', new URL(`../../../tools/atlas/${t}`, import.meta.url).pathname, ...a]), sha = (b) => createHash('sha256').update(b).digest('hex');
+for (const [cc, x] of [['es', f], ['fr', fr]]) tool('palabras.ts', `${dir}/${x}`, `${dir}/palabras-${cc}.gz`);
+tool('palabras-unir.ts', dir, `${dir}/palabras-prueba.atw`, ver);
+const words = fs.readFileSync(`${dir}/palabras-prueba.atw`);
 /** Ficheros publicados en la Release de lugares, tal y como los pide la app. */
 export const lugares = {
-  [f]: pack, [fr]: packFr,
-  'lugares.json': Buffer.from(JSON.stringify({ v: 1, actualizado: `${ver}T06:00Z`, paises: { ES: { f, v: ver, size: pack.length, sha256: createHash('sha256').update(pack).digest('hex'), n: PLACES.length, datos: { osm: ver } }, FR: { f: fr, v: ver, size: packFr.length, sha256: createHash('sha256').update(packFr).digest('hex'), n: FRANCIA.length, datos: { osm: ver } } } })),
+  [f]: pack, [fr]: packFr, 'palabras-prueba.atw': words,
+  'lugares.json': Buffer.from(JSON.stringify({ v: 1, actualizado: `${ver}T06:00Z`, palabras: { f: 'palabras-prueba.atw', v: ver, size: words.length, sha256: sha(words), paises: 2 }, paises: { ES: { f, v: ver, size: pack.length, sha256: createHash('sha256').update(pack).digest('hex'), n: PLACES.length, datos: { osm: ver } }, FR: { f: fr, v: ver, size: packFr.length, sha256: createHash('sha256').update(packFr).digest('hex'), n: FRANCIA.length, datos: { osm: ver } } } })),
 };
 /** Restricciones de camión con el generador de verdad: lista de { at, tags, name } → ficheros de la Release de mapas. */
 export function restricciones(list) {

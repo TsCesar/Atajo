@@ -728,6 +728,22 @@ await test('resultados por países: los de aquí primero y los de fuera, en su p
   const p = await open({ at: [-1.79, 43.34], world: { datos: lugares } }); await buscar(p, 'Lion Crep'); await p.waitForSelector('.search .row:has-text("Lion Crep")', { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.s-status'), null, { timeout: 15000 });
   assert.match(await p.innerText('.page-body'), /Francia[\s\S]*Lion Crep/); return p;
 });
+await test('un sitio de otro país sale desde Madrid al pulsar Buscar, sin buscadores ajenos, y se abre si no hay duda', async () => {
+  const p = await open({ world: { datos: lugares } }); await buscar(p, 'Borne Hendaye Gare'); await p.keyboard.press('Enter');
+  await p.waitForSelector('.place h1:text-is("Borne Hendaye Gare")', { timeout: 15000 }); return p;
+});
+await test('dos sitios que se llaman igual: no se elige por ti, se dice', async () => {
+  const p = await open({ world: { datos: lugares } }); await buscar(p, 'Heladería Arlequino'); await p.keyboard.press('Enter');
+  await p.waitForSelector('text=Hay varios que se llaman así', { timeout: 15000 }); assert.equal(await p.locator('.search .row:has-text("Heladería Arlequino")').count(), 2); assert.equal(await p.locator('.place h1').count(), 0); return p;
+});
+await test('lo que no está en ningún paquete se recupera, se comprueba y la próxima vez sale sin conexión', async () => {
+  const wiki = { query: { search: [], pages: [{ pageid: 7, index: 1, title: 'Palacio de Litomyšl', coordinates: [{ lat: 49.873, lon: 16.312, primary: true, globe: 'earth', type: 'landmark' }] }, { pageid: 8, index: 2, title: 'Litomyšl sin punto' }] } };
+  const p = await open({ world: { datos: lugares, wiki } }); await buscar(p, 'Palacio de Litomyšl'); await p.keyboard.press('Enter');
+  await p.waitForSelector('.place h1:text-is("Palacio de Litomyšl")', { timeout: 20000 }); await p.waitForSelector('text=Posición comprobada');
+  await p.evaluate(() => window.__atajo('back')); await net(p, false); await p.waitForTimeout(400);
+  while (!(await p.locator('.find-box').count())) { await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(150); }
+  await buscar(p, 'palacio litomysl'); await p.waitForSelector('.search .row:has-text("Palacio de Litomyšl")', { timeout: 15000 }); return p;
+});
 await test('sitio nuevo y sugerir un cambio: se aplica en este móvil al momento y se puede retirar', async () => {
   const p = await open({ world: { datos: lugares } });
   await buscar(p, 'panadería recién abierta'); await p.locator('.row:has-text("Panadería Recién Abierta")').first().click(); await p.waitForSelector('.place h1');
