@@ -149,7 +149,8 @@ def main():
         i = f'{cc.lower()}-{slug(z["name"]) or "zona"}'; seen[i] = seen.get(i, 0) + 1
         if seen[i] > 1:
             i += f'-{seen[i]}'
-        g = polys(z['g'].simplify(0.002).buffer(MARGIN, quad_segs=2)); x0, y0, x1, y1 = g.bounds
+        # Con el margen, lo que toca el meridiano 180 (Fiyi, Chukotka) se saldría del mapa
+        g = polys(z['g'].simplify(0.002).buffer(MARGIN, quad_segs=2).intersection(box(-180, -90, 180, 90))); x0, y0, x1, y1 = g.bounds
         ps = [g] if g.geom_type == 'Polygon' else list(g.geoms)
         ext.append({'output': f'{i}.osm.pbf', 'output_format': 'pbf', 'multipolygon': [[[[round(x, 5), round(y, 5)] for x, y in r.coords] for r in [p.exterior, *p.interiors]] for p in ps]})
         json.dump({'type': 'FeatureCollection', 'features': [{'type': 'Feature', 'properties': {}, 'geometry': mapping(g)}]}, open(f'{out}/z-{i}.geojson', 'w'))

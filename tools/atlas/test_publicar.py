@@ -66,8 +66,12 @@ class Prueba(unittest.TestCase):
     def test_en_lugares_solo_van_los_paquetes_y_el_puntero(self):
         for cc in ('ES', 'FR'): d = tanda(cc, cc); open(f'{d}/estado-{cc.lower()}.ndjson.gz', 'w').write('x'); self.orden('subir', d)
         self.orden('puntero', tempfile.mkdtemp())
-        self.assertEqual(sorted(n.split('-')[0] for n in self.r.f), ['lugares', 'lugares', 'lugares.json'])
+        self.assertEqual(sorted((n.split('-')[0], n[-4:]) for n in self.r.f), [('lugares', '.atl'), ('lugares', '.atl'), ('lugares', '.idx'), ('lugares', '.idx'), ('lugares.json', 'json')])
         self.assertEqual(sorted(self.r.aux), ['estado-es.ndjson.gz', 'estado-fr.ndjson.gz', 'informe-es.json', 'informe-fr.json'])
+    def test_cada_paquete_lleva_su_indice_de_trozos_y_se_retiran_juntos(self):
+        for v in ('uno', 'dos', 'tres'): d = tanda('ES', v * 20000); self.orden('subir', d); self.r.t = {n: '2026-01-01' for n in self.r.t}; self.orden('puntero', d)
+        p = self.puntero()['ES']; self.assertEqual(p['x'], len(self.r.f[p['f'] + '.idx'])); self.assertIn('x', p['antes'])
+        self.assertEqual({n.removesuffix('.idx') for n in self.r.f if n.endswith('.idx')}, {n for n in self.r.f if n.endswith('.atl')}); self.assertEqual(sum(n.endswith('.atl') for n in self.r.f), 2)
     def test_lo_publicado_por_la_rc3_sigue_valiendo_y_se_retira_cuando_ya_esta_en_su_sitio(self):
         d = tanda('ES', 'vieja', '2026-12-24'); self.orden('subir', d); self.r.f.update(self.r.aux); self.r.aux.clear()
         self.orden('puntero', tempfile.mkdtemp()); self.assertEqual(self.puntero()['ES']['v'], '2026-12-24')

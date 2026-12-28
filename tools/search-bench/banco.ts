@@ -87,7 +87,7 @@ const source = (net: Net, f: string) => ({
 async function load(root: string) {
   const I = (f: string) => import(`${root}/web/src/${f}`), M = {
     ...(await I('search/engine.ts')), ...(await I('atlas/set.ts')), ...(await I('atlas/reader.ts')), ...(await I('search/gazetteer.ts')), ...(await I('api/spain.ts')), ...(await I('api/health.ts')),
-    ...(fs.existsSync(`${root}/web/src/atlas/worldwords.ts`) ? await I('atlas/worldwords.ts') : {}), ...(await I('search/regions.ts')), ...(fs.existsSync(`${root}/web/src/search/catalog.ts`) ? await I('search/catalog.ts') : {}),
+    ...(fs.existsSync(`${root}/web/src/atlas/worldwords.ts`) ? await I('atlas/worldwords.ts') : {}), ...(fs.existsSync(`${root}/web/src/search/regions.ts`) ? await I('search/regions.ts') : {}), ...(fs.existsSync(`${root}/web/src/search/catalog.ts`) ? await I('search/catalog.ts') : {}),
   }, json = (f: string) => JSON.parse(fs.readFileSync(`${root}/web/public/${f}`, 'utf8'));
   return { M, towns: new M.Gazetteer(json('ciudades.json'), M.WorldRegions ? new M.WorldRegions(json('regiones.json')) : undefined), health: new M.Health() };
 }
@@ -143,7 +143,9 @@ async function measure(c: Case, v: string, net: Net) {
     const keep = (p: Place) => !b || [p.name, p.tags?.brand, p.tags?.operator].some((x) => x && fold(x).includes(b)), d = (p: Place) => dist(at, p.at);
     await finder.next(24, { keep, dist: d, budget: 60 });
     const l = (finder.all as Place[]).filter(keep).sort((x, y) => d(x) - d(y)).map((p) => ({ ...p, quality: 'complete' as const }));
-    if (l.length) { last = { ...last, hits: l, sure: undefined }; part(last as Progress); }
+    // La lista separa los del municipio escrito de los de alrededor: si el más cercano es de otro, no se presenta como «el de Astorga»
+    const town = l[0] && fold(l[0].town ?? ''), said = w?.kind === 'place' ? fold(w.name) : '';
+    if (l.length) { last = { ...last, hits: l, sure: !said || !town || town.includes(said) || said.includes(town), why: undefined }; part(last as Progress); }
   } catch { /* se queda lo encontrado por el nombre */ }
   clearTimeout(timer);
   const hits = last.hits, ms = Date.now() - t0, a = hits[0], shown = !!a && a.quality !== 'partial' && !a.away, i = hits.findIndex((p) => good(c, p));

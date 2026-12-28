@@ -63,7 +63,15 @@ def assets(tag=TAG):
     raise SystemExit('GitHub no da la lista de ficheros: el puntero se queda como estaba')
 
 
-ficha = lambda i: {'cc': i['cc'], 'f': i['fichero'], 'v': i['version'], 'size': i['bytes'], 'sha256': i['sha256'], 'n': i['lugares'], 'datos': i['datos']}
+ficha = lambda i: {'cc': i['cc'], 'f': i['fichero'], 'v': i['version'], 'size': i['bytes'], 'sha256': i['sha256'], 'n': i['lugares'], 'datos': i['datos'], **({'x': i['trozos']} if i.get('trozos') else {})}
+
+
+def trozos(f):
+    """Índice de trozos (tools/mundo/trozos.cpp) junto al paquete, para que un teléfono baje solo lo que ha cambiado. Sin compilador, se queda sin él."""
+    exe = os.path.join(tempfile.gettempdir(), 'atajo-trozos')
+    if not os.path.exists(exe) and subprocess.run(['g++', '-std=c++17', '-O2', '-o', exe, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../mundo/trozos.cpp')]).returncode:
+        return 0
+    return 0 if subprocess.run([exe, f, f + '.idx'], capture_output=True).returncode else os.path.getsize(f + '.idx')
 
 
 def published():
@@ -108,12 +116,14 @@ def main():
                 i['fichero'] = name
                 # Media letra suelta en un nombre («𝐁» partida) no puede dejar sin publicar un país entero
                 json.dump(i, open(rep, 'w', encoding='utf-8', errors='replace'), ensure_ascii=False, indent=1)
+            i['trozos'] = trozos(f'{a}/{name}')
+            json.dump(i, open(rep, 'w', encoding='utf-8', errors='replace'), ensure_ascii=False, indent=1)
             # El informe, el último: es el que da el país por publicado
-            for f in [f'{a}/{name}', f'{a}/estado-{cc}.ndjson.gz', f'{a}/cambios-{cc}.ndjson', rep]:
+            for f in [f'{a}/{name}.idx', f'{a}/{name}', f'{a}/estado-{cc}.ndjson.gz', f'{a}/cambios-{cc}.ndjson', rep]:
                 # GitHub no admite ficheros vacíos: en la primera generación no hay cambios que contar
                 if os.path.exists(f) and os.path.getsize(f):
                     for t in range(9):
-                        r = gh('release', 'upload', TAG if f.endswith('.atl') else AUX, f, '--clobber', check=False)
+                        r = gh('release', 'upload', TAG if f.endswith(('.atl', '.idx')) else AUX, f, '--clobber', check=False)
                         if not r.returncode:
                             break
                         print('Reintento de', os.path.basename(f), r.stderr.strip()[:200], file=sys.stderr)
@@ -133,7 +143,7 @@ def main():
             if cur and cur.get('revertido_de') == n['v']:
                 continue  # se volvió atrás a propósito: hasta que haya una versión nueva
             if cur and cur['f'] != n['f']:
-                n['antes'] = {k: cur[k] for k in ('f', 'v', 'size', 'sha256', 'n') if k in cur}
+                n['antes'] = {k: cur[k] for k in ('f', 'v', 'size', 'sha256', 'n', 'x') if k in cur}
             elif cur and cur.get('antes'):
                 n['antes'] = cur['antes']
             p['paises'][cc] = n
@@ -144,7 +154,7 @@ def main():
         viejo = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=8)).strftime('%Y-%m-%dT%H:%M:%SZ')
         lista, otra = assets(), assets(AUX)
         for f, x in lista.items():
-            sobra = f not in keep if f.endswith('.atl') else f != 'lugares.json' and f in otra
+            sobra = f.removesuffix('.idx') not in keep if f.endswith(('.atl', '.idx')) else f != 'lugares.json' and f in otra
             if sobra and x.get('createdAt', '9') < viejo:
                 gh('release', 'delete-asset', TAG, f, '--yes', check=False)
         print(len(p['paises']), 'países en el puntero;', sum(x['n'] for x in p['paises'].values()), 'lugares')
@@ -152,7 +162,7 @@ def main():
         p = pointer(); c = p['paises'].get(a.upper())
         if not c or not c.get('antes'):
             raise SystemExit(f'No hay versión anterior de {a}')
-        b = c.pop('antes'); p['paises'][a.upper()] = {**c, **b, 'revertido_de': c['v'], 'antes': {k: c[k] for k in ('f', 'v', 'size', 'sha256', 'n')}}
+        b = c.pop('antes'); p['paises'][a.upper()] = {**c, **b, 'revertido_de': c['v'], 'antes': {k: c[k] for k in ('f', 'v', 'size', 'sha256', 'n', 'x') if k in c}}
         save(p); print('vuelto a', b['v'])
 
 

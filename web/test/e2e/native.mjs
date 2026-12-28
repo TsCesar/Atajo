@@ -1,7 +1,10 @@
 // La parte nativa de verdad (las clases Java del APK) sobre un Android simulado, unida a la web en Chrome.
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import os from 'node:os';
+import path0 from 'node:path';
 import { browser } from '../harness/serve.mjs';
 import { g, world } from './world.mjs';
 import { route } from '../data/router.mjs';
@@ -29,9 +32,9 @@ async function phone(sdk, o = {}) {
     const [, host, ...rest] = q.url.split('/'), url = `https://${host}/${rest.join('/')}`; let body = ''; for await (const c of q) body += c; seen.push({ url, ua: q.headers['user-agent'], method: q.method, body, range: q.headers.range });
     // Paquetes de región: se sirven por rangos y despacio, para poder pausar a mitad
     if (host === 'github.com') {
-      const name = rest[rest.length - 1], f = `${REGION_DIR}/${name}`;
-      if (name !== 'zona.atz' && !fs.existsSync(f)) return r.writeHead(404).end();
-      const all = name === 'zona.atz' ? zoneFile().all : fs.readFileSync(f), m = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range ?? ''), from = m ? +m[1] : 0, to = m?.[2] ? +m[2] + 1 : all.length;
+      const name = rest[rest.length - 1], f = `${REGION_DIR}/${name}`, own = o.files?.[name];
+      if (name !== 'zona.atz' && !own && !fs.existsSync(f)) return r.writeHead(404).end();
+      const all = own ?? (name === 'zona.atz' ? zoneFile().all : fs.readFileSync(f)), m = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range ?? ''), from = m ? +m[1] : 0, to = m?.[2] ? +m[2] + 1 : all.length;
       r.writeHead(m ? 206 : 200, { 'content-type': 'application/octet-stream', 'content-length': to - from, ...(m ? { 'content-range': `bytes ${from}-${to - 1}/${all.length}` } : {}) });
       for (let i = from; i < to && !r.destroyed; i += 32768) { r.write(all.subarray(i, Math.min(to, i + 32768))); await wait(o.slow ?? 25); }
       return r.end();
@@ -255,5 +258,29 @@ await test('mapas del mundo: una zona por tramos de un solo fichero, con pausa y
   assert.equal(x.seen.filter((q) => q.url.endsWith('zona.atz')).length, n, 'ha vuelto a bajar lo que no ha cambiado'); assert.equal(JSON.parse(await p.evaluate(() => AtajoNative.regions()))[0].version, '2026-12-22');
   await x.sys('stop'); await x.sys('destroy');
 }, { slow: 12 });
+/** Dos versiones de un mapa y el índice de trozos de la segunda, hecho con la herramienta que publica los de verdad. */
+function versions() {
+  const d = fs.mkdtempSync(path0.join(os.tmpdir(), 'trozos-')); execFileSync('g++', ['-std=c++17', '-O2', '-o', `${d}/trozos`, new URL('../../../tools/mundo/trozos.cpp', import.meta.url).pathname]);
+  const a = Buffer.alloc(9_000_000); let s = 1; for (let i = 0; i < a.length; i += 4) { s = (Math.imul(s, 1103515245) + 12345) >>> 0; a.writeUInt32LE(s, i); }
+  // Unas teselas distintas, otra de más al principio (todo lo demás se mueve de sitio) y una menos cerca del final
+  const b = Buffer.concat([a.subarray(0, 5000), Buffer.from('tesela nueva '.repeat(300)), a.subarray(5000, 3_000_000), Buffer.alloc(20_000, 7), a.subarray(3_010_000, 6_500_000), Buffer.alloc(900, 9), a.subarray(6_500_900, 8_000_000), a.subarray(8_030_000)]);
+  fs.writeFileSync(`${d}/b`, b); execFileSync(`${d}/trozos`, [`${d}/b`, `${d}/i`]); const idx = fs.readFileSync(`${d}/i`), sha = (x) => createHash('sha256').update(x).digest('hex');
+  return { a, b, idx, shaA: sha(a), shaB: sha(b), atz: Buffer.concat([b, idx]) };
+}
+const V = only.test('actualizar un mapa') ? versions() : null;
+await test('actualizar un mapa: baja solo los trozos que han cambiado, aguanta una pausa y, si el índice está mal, lo baja entero', (s) => [24, 35].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box');
+  const last = () => p.evaluate(() => (window.__ev ?? []).filter((e) => e[0] === 'download').map((e) => e[1]).at(-1)), until = async (ok, ms = 30000) => { for (let t = Date.now(); Date.now() - t < ms; await wait(60)) { const l = await last(); if (l && ok(l)) return l; } assert.fail(JSON.stringify(await last())); };
+  const go = async (v, f) => { await p.evaluate(() => (window.__ev = [])); await p.evaluate((j) => AtajoNative.download(j), JSON.stringify({ id: 'zona-x', name: 'Zona X', manifest: { ...region, id: 'zona-x', version: v, files: { 'map.pmtiles': { size: f.size, sha256: f.sha256 } } }, files: [{ name: 'map.pmtiles', ...f }], wifiOnly: false })); };
+  const sum = (from = 0) => x.seen.slice(from).filter((q) => /delta/.test(q.url)).reduce((n, q) => { const m = /bytes=(\d+)-(\d+)/.exec(q.range ?? ''); return n + (m ? +m[2] - +m[1] + 1 : V.a.length); }, 0), hash = () => p.evaluate(async () => { const b = await (await fetch('regiones/zona-x/map.pmtiles')).arrayBuffer(); return [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map((n) => n.toString(16).padStart(2, '0')).join(''); });
+  const base = 'https://github.com/TsCesar/Atajo/releases/download/pruebas/', next = { url: base + 'delta2.atz', off: 0, size: V.b.length, sha256: V.shaB, idx: { url: base + 'delta2.atz', off: V.b.length, size: V.idx.length } };
+  await go('2026-11-01', { url: base + 'delta1.atz', off: 0, size: V.a.length, sha256: V.shaA }); await until((l) => l.state === 'done'); assert.equal(await hash(), V.shaA);
+  let n = x.seen.length; await go('2026-12-01', next); const l = await until((l) => l.state === 'downloading' && l.total < V.b.length / 3); await p.evaluate(() => AtajoNative.downloadPause('zona-x')); await until((l) => l.state === 'paused' || l.state === 'done');
+  if ((await last()).state === 'paused') await p.evaluate(() => AtajoNative.download(JSON.stringify({ id: 'zona-x' })));
+  await until((l) => l.state === 'done'); assert.equal(await hash(), V.shaB, 'el fichero que ha salido no es el nuevo'); assert.ok(sum(n) < V.b.length * 0.25, `ha bajado ${sum(n)} de ${V.b.length}`); assert.ok(l.total < V.b.length * 0.15, 'el tamaño que se enseña es lo que hay que bajar');
+  // Con un índice que miente, la comprobación final lo descubre y se baja entero sin que nadie tenga que hacer nada
+  await go('2026-11-02', { url: base + 'delta1.atz', off: 0, size: V.a.length, sha256: V.shaA, idx: { url: base + 'mentira.idx', off: 0, size: V.idx.length } }); n = x.seen.length; await until((l) => l.state === 'done'); assert.equal(await hash(), V.shaA);
+  assert.equal(JSON.parse(await p.evaluate(() => AtajoNative.regions()))[0].version, '2026-11-02');
+}, V ? { slow: 4, files: { 'delta1.atz': V.a, 'delta2.atz': V.atz, 'mentira.idx': V.idx } } : {});
 await test('sin motor de voz sigue funcionando', (s) => s === 35, async (x) => { await x.open(); await x.p.waitForSelector('.find-box'); await wait(300); await x.p.evaluate(() => AtajoNative.speak('hola', false, 'alert')); await wait(1300); const s = await x.sys('state'); assert.ok(s.log.includes('suena 1')); assert.equal(s.ducked, false); }, { props: ['-Dnotts=1'] });
 await b.close(); console.log(fails ? `${fails} fallos` : 'todo bien'); process.exit(fails ? 1 : 0);

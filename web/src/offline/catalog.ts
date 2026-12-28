@@ -22,7 +22,8 @@ export interface CatalogEntry {
   bbox: BBox;
   base: string;
   /** `url` y `off`: el trozo de un fichero mayor (mapas mundiales); sin ellos, `base` + nombre */
-  files: Record<string, { size: number; sha256: string; url?: string; off?: number }>;
+  /** `idx`: índice de trozos, para que una actualización baje solo lo que ha cambiado (Deltas.java) */
+  files: Record<string, { size: number; sha256: string; url?: string; off?: number; idx?: { url: string; off: number; size: number } }>;
   manifest: RegionManifest;
 }
 

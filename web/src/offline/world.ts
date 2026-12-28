@@ -12,7 +12,7 @@ import type { RegionManifest } from './regions.ts';
 
 export const WORLD_BASE = 'https://github.com/TsCesar/Atajo/releases/download/mapas/';
 type FileRow = [number, number, string];
-export interface WorldZone { id: string; n: string; r?: string; b: BBox; p?: string[]; v: string; f: string; files: Record<string, FileRow>; raw?: number; c: Record<string, number> }
+export interface WorldZone { id: string; n: string; r?: string; b: BBox; p?: string[]; v: string; f: string; files: Record<string, FileRow>; /** índices de trozos: dónde empiezan y cuánto miden */ x?: Record<string, [number, number]>; raw?: number; c: Record<string, number> }
 export interface WorldCountry { cc: string; n: string; k: string; v: string; t: number; z: number; b: BBox; f: string; red?: boolean; camion?: { f: string; v: string; size: number; sha256: string; n: number } }
 export interface WorldNet { id: string; n: string; b: BBox; v: string; f: string; base: string; files: Record<string, FileRow>; ccs: string[] }
 export interface World { v: 2; generado: string; paises: WorldCountry[]; redes: WorldNet[] }
@@ -72,13 +72,13 @@ export function zoneGap(z: { p?: string[]; b: BBox }, at: LngLat): number {
 
 /** `only`: solo esos ficheros (rutas y búsqueda, cuando el mapa es el de un municipio). */
 function entry(z: WorldZone, d: Pick<CountryDetail, 'cc' | 'base' | 'n'>, kind: string, only?: RegExp): CatalogEntry {
-  const files = Object.fromEntries(Object.entries(z.files).filter(([n]) => !only || only.test(n)).map(([n, [off, size, sha256]]) => [n, { size, sha256, off, url: d.base + z.f }]));
+  const files = Object.fromEntries(Object.entries(z.files).filter(([n]) => !only || only.test(n)).map(([n, [off, size, sha256]]) => [n, { size, sha256, off, url: d.base + z.f, ...(z.x?.[n] ? { idx: { url: d.base + z.f, off: z.x[n][0], size: z.x[n][1] } } : {}) }]));
   const manifest: RegionManifest = { format: 1, id: z.id, name: z.n, kind, version: z.v, bbox: z.b, modes: ['car', 'moto', 'bike', 'foot', 'truck'], counts: z.c, files, attribution: '© colaboradores de OpenStreetMap (ODbL)', cc: d.cc, ...(z.r ? { region: z.r } : {}), ...(z.p ? { outline: z.p } : {}) };
   return { id: z.id, name: z.n, kind, version: z.v, bbox: z.b, base: d.base, files, manifest };
 }
 /** Lugares de un país para usar sin conexión; se actualizan aparte de los mapas. */
 export function placesEntry(cc: string, name: string, p: PackInfo, b: BBox): CatalogEntry {
-  const files = { 'lugares.atl': { size: p.size, sha256: p.sha256, url: LIVE_BASE + p.f } }, id = `lugares-${cc.toLowerCase()}`;
+  const files = { 'lugares.atl': { size: p.size, sha256: p.sha256, url: LIVE_BASE + p.f, ...(p.x ? { idx: { url: `${LIVE_BASE}${p.f}.idx`, off: 0, size: p.x } } : {}) } }, id = `lugares-${cc.toLowerCase()}`;
   return { id, name: `Lugares de ${name}`, kind: 'lugares', version: p.v, bbox: b, base: LIVE_BASE, files, manifest: { format: 1, id, name: `Lugares de ${name}`, kind: 'lugares', version: p.v, bbox: b, modes: [], counts: { places: p.n }, files, attribution: '© colaboradores de OpenStreetMap (ODbL), Overture Maps Foundation y registros oficiales', cc } };
 }
 export interface Offer { group: CatalogGroup; entries: CatalogEntry[] }

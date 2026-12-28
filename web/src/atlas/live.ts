@@ -14,7 +14,8 @@ import { AtlasSet, type Pack } from './set.ts';
 import { WorldWords } from './worldwords.ts';
 
 export const LIVE_BASE = 'https://github.com/TsCesar/Atajo/releases/download/lugares/';
-export interface PackInfo { f: string; v: string; size: number; sha256: string; n: number; datos?: Record<string, string>; antes?: { f: string; v: string; size: number; sha256: string; n: number } }
+/** `x`: bytes del índice de trozos («<f>.idx»), si lo tiene */
+export interface PackInfo { f: string; v: string; size: number; sha256: string; n: number; x?: number; datos?: Record<string, string>; antes?: { f: string; v: string; size: number; sha256: string; n: number } }
 /** `palabras`: índice mundial (worldwords.ts), en qué países hay sitios con cada palabra. */
 export interface Pointer { v: 1; actualizado: string; paises: Record<string, PackInfo>; palabras?: { f: string; v: string; size: number; sha256: string; paises: number } }
 /** Cada cuánto se mira si hay versión nueva. */

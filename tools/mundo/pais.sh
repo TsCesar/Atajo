@@ -20,7 +20,8 @@ paso 'Descarga'
 n=0; for e in $(json "' '.join(p['extractos'])"); do
   tools/mundo/extracto.sh "$e" latest "$w/e$n.osm.pbf"; n=$((n+1))
 done
-if [ $n -gt 1 ]; then osmium merge "$w"/e?.osm.pbf -o "$w/pais.osm.pbf" --overwrite; else mv "$w/e0.osm.pbf" "$w/pais.osm.pbf"; fi
+# Dos extractos vecinos pueden ser de horas distintas y traer el mismo nodo en dos versiones: se queda la última
+if [ $n -gt 1 ]; then osmium merge -H "$w"/e?.osm.pbf -o "$w/pais.osh.pbf" --overwrite && osmium time-filter "$w/pais.osh.pbf" -o "$w/pais.osm.pbf" --overwrite; rm -f "$w/pais.osh.pbf"; else mv "$w/e0.osm.pbf" "$w/pais.osm.pbf"; fi
 fecha=$(osmium fileinfo -g header.option.osmosis_replication_timestamp "$w/pais.osm.pbf" 2>/dev/null | cut -c1-10); [ -n "$fecha" ] || fecha=$(date -u -d yesterday +%F)
 rm -f "${w:?}"/e?.osm.pbf; ls -lh "$w/pais.osm.pbf" | awk '{print $5}'; echo "datos del $fecha"; fin
 
@@ -31,7 +32,7 @@ else
 fi
 
 paso 'Grafos'
-g++ -std=c++17 -O2 -o "$w/grafo" tools/mundo/grafo.cpp -lz -lpthread -lexpat -lbz2
+g++ -std=c++17 -O2 -o "$w/grafo" tools/mundo/grafo.cpp -lz -lpthread -lexpat -lbz2; g++ -std=c++17 -O2 -o "$w/trozos" tools/mundo/trozos.cpp
 osmium tags-filter "$w/pais.osm.pbf" w/highway w/route=ferry r/type=restriction n/highway n/crossing=traffic_signals n/barrier n/place nw/addr:housenumber \
   nw/amenity=fuel,charging_station,parking,restaurant,fast_food,cafe,bar,pub,pharmacy,hospital,clinic,doctors,police,fire_station,post_office,atm,bank,toilets,car_wash,bus_station \
   nw/shop=supermarket,convenience,bakery,mall,car_repair,tyres nw/tourism=hotel,motel,hostel,guest_house,apartment,camp_site,museum,viewpoint,attraction nw/historic=monument,castle,memorial,ruins,archaeological_site nw/leisure=park n/railway=station n/aeroway=aerodrome \
@@ -69,7 +70,8 @@ if [ -n "$mapa" ]; then
     echo "ef972d7ce4688c182fe05399dbebc877cb23ea38467f91454f61c9d95fb32248  planetiler.jar" | sha256sum -c -
   fi
   if [ ! -x pmtiles ]; then
-    url=$(gh api repos/protomaps/go-pmtiles/releases/latest --jq '.assets[] | select(.name | test("Linux_x86_64.tar.gz$")) | .browser_download_url'); curl -fsSL "$url" | tar xz pmtiles
+    curl -fsSL --retry 4 --retry-all-errors -o pmtiles.tgz https://github.com/protomaps/go-pmtiles/releases/download/v1.31.0/go-pmtiles_1.31.0_Linux_x86_64.tar.gz
+    echo "e80bf5716f45b5330bc1e3037e12f254da89fce23c58b611897fe4a413aee635  pmtiles.tgz" | sha256sum -c -; tar xzf pmtiles.tgz pmtiles
   fi
   mb=$(( $(stat -c %s pais.osm.pbf) / 1000000 )); grande=(); heap=6; [ $mb -gt 1800 ] && heap=9; [ $mb -gt 1800 ] && grande=(--storage=mmap --nodemap-type=sparsearray)
   if ! java -Xmx${heap}g -XX:MaxDirectMemorySize=2g -jar planetiler.jar --osm-path=pais.osm.pbf --output=pais.pmtiles --download --download-dir="${FUENTES:-$w/fuentes}" --tmpdir="$w/temporal" --force "${grande[@]}" > planetiler.log 2>&1; then tail -25 planetiler.log; exit 1; fi

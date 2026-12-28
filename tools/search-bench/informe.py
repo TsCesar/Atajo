@@ -33,6 +33,7 @@ def tabla(titulo, grupos):
 
 def calidad(l):
     print('| | ' + ' | '.join(N[v] for v in V) + ' |\n| --- | ' + ' | '.join('---:' for _ in V) + ' |')
+    if not l: return
     fila = lambda n, f: print(f'| {n} | ' + ' | '.join(f([c[v] for c in l]) for v in V) + ' |')
     con = lambda k: lambda x: f"{sum(bool(c.get(k)) for c in x)} ({pct(sum(bool(c.get(k)) for c in x), len(x))})"
     fila('El primero es el correcto', con('top1')); fila('Está entre los cinco primeros', con('top5'))

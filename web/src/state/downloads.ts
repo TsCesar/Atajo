@@ -53,7 +53,7 @@ export function startPackage(e: CatalogEntry): string | null {
     const c = canAddRegion();
     if (!c.ok) return c.why!;
   }
-  const files = Object.entries(e.files).map(([name, f]) => ({ url: f.url ?? e.base + name, name, size: f.size, sha256: f.sha256, ...(f.off !== undefined ? { off: f.off } : {}) }));
+  const files = Object.entries(e.files).map(([name, f]) => ({ url: f.url ?? e.base + name, name, size: f.size, sha256: f.sha256, ...(f.off !== undefined ? { off: f.off } : {}), ...(f.idx ? { idx: f.idx } : {}) }));
   host.download(JSON.stringify({ id: e.id, name: e.name, manifest: { ...e.manifest, files: e.files }, files, wifiOnly: settings.value.offlineWifiOnly }));
   readJobs();
   return null;

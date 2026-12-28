@@ -13,6 +13,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.RandomAccessFile;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
@@ -28,7 +29,8 @@ import java.util.Locale;
  * - Pausa, reanudación y cancelación en cualquier momento.
  * - Solo con wifi (red no medida) si así se pide: con datos móviles espera sin gastar.
  * - Comprueba el SHA-256 de cada fichero antes de instalar; la región solo aparece completa.
- * - Una actualización sustituye a la región anterior de golpe, sin dejarla a medias.
+ * - Una actualización sustituye a la región anterior de golpe, sin dejarla a medias, y baja solo los trozos que han cambiado.
+ * - Antes de empezar se comprueba que cabe.
  * - Los trabajos se guardan en disco: al volver a abrir la app siguen en pausa donde se quedaron.
  */
 final class Downloads {
@@ -48,6 +50,18 @@ final class Downloads {
         long size;
         /** Dónde empieza dentro de un fichero mayor; -1 si es un fichero entero. */
         long off = -1;
+        /** Índice de trozos (Deltas): dónde está y cuánto mide. Sin él se baja entero. */
+        String idxUrl = "";
+        long idxOff = -1, idxSize;
+        /** Plan para completar el fichero con lo instalado; bytes por bajar y ya bajados con él. */
+        Deltas.Plan plan;
+        long got;
+        /** Con los trozos no ha salido el fichero que tenía que salir: se baja entero. */
+        boolean whole;
+
+        long cost() {
+            return plan != null ? plan.need : size;
+        }
     }
 
     static final class Job {
@@ -106,6 +120,8 @@ final class Downloads {
                 p.off = f.optLong("off", -1);
                 if (!known(p.url) || !Regions.validFile(p.name) || p.size <= 0 || p.size > 8L << 30 || p.off > 64L << 30 || !p.sha256.matches("^[0-9a-f]{64}$"))
                     throw new IllegalArgumentException("fichero no válido: " + p.name);
+                index(p, f);
+                if (p.idxUrl.length() > 0 && !known(p.idxUrl)) p.idxUrl = "";
                 j.files.add(p);
             }
             jobs.put(id, j);
@@ -134,6 +150,15 @@ final class Downloads {
         } catch (java.net.MalformedURLException e) {
             return false;
         }
+    }
+
+    private static void index(Part p, JSONObject f) {
+        JSONObject x = f.optJSONObject("idx");
+        if (x == null) return;
+        p.idxUrl = x.optString("url");
+        p.idxOff = x.optLong("off", -1);
+        p.idxSize = x.optLong("size", 0);
+        if (p.idxSize > 4 << 20) p.idxUrl = "";
     }
 
     synchronized void pause(String id) {
@@ -191,6 +216,16 @@ final class Downloads {
         tmp.mkdirs();
         j.state = "downloading";
         recount(j);
+        // Lo que falta por escribir, más un margen: quedarse sin sitio a mitad estropea también lo demás del teléfono
+        long room = tmp.getUsableSpace(), left = -Regions.size(tmp) + (64L << 20);
+        for (Part f : j.files) left += f.size;
+        if (room > 0 && left > room) {
+            j.state = "error";
+            j.error = "No cabe: hacen falta " + (left - room) / 1000000 + " MB más de espacio libre";
+            save();
+            emit(j, true);
+            return;
+        }
         emit(j, true);
         for (Part f : j.files) {
             File dst = new File(tmp, f.name);
@@ -199,6 +234,7 @@ final class Downloads {
             if (reuse(j, f, dst)) { recount(j); emit(j, true); continue; }
             File part = new File(tmp, f.name + ".part");
             int fails = 0;
+            boolean asked = false;
             for (;;) {
                 if (j.cancel) { finishCancel(j); return; }
                 if (j.pause) { stop(j, "paused"); return; }
@@ -209,7 +245,9 @@ final class Downloads {
                 }
                 if (!"downloading".equals(j.state)) { j.state = "downloading"; emit(j, true); }
                 try {
-                    if (fetch(j, f, part)) break;
+                    // Si ha cambiado, se compara trozo a trozo con lo instalado y se baja solo lo distinto
+                    if (!asked) { asked = true; f.plan = plan(j, f); recount(j); emit(j, true); }
+                    if (f.plan != null ? patch(j, f, part) : fetch(j, f, part)) break;
                     // fetch devuelve false si se ha parado a mitad (pausa, cancelación o sin wifi)
                 } catch (IOException e) {
                     if (++fails >= 6) {
@@ -239,6 +277,12 @@ final class Downloads {
             String got = sha256(dst);
             if (!f.sha256.equals(got)) {
                 dst.delete();
+                if (f.plan != null) { // no ha salido bien con los trozos: entero, sin molestar a nadie
+                    f.plan = null;
+                    f.whole = true;
+                    process(j);
+                    return;
+                }
                 j.state = "error";
                 j.error = "El fichero " + f.name + " no supera la comprobación de integridad: se volverá a descargar";
                 recount(j);
@@ -299,6 +343,108 @@ final class Downloads {
         } catch (Exception e) {
             dst.delete();
             return false;
+        }
+    }
+
+    /** Plan para completar un fichero con lo que hay en la versión instalada, o null si no compensa o no se puede. */
+    private Deltas.Plan plan(Job j, Part f) {
+        File old = new File(new File(Regions.root(ctx), j.id), f.name);
+        if (f.whole || f.idxUrl.length() == 0 || f.idxSize <= 8 || !old.isFile()) return null;
+        try {
+            java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+            range(f, f.idxUrl, f.idxOff < 0 ? 0 : f.idxOff, f.idxSize, b, null);
+            Deltas.Plan p = Deltas.plan(old, b.toByteArray());
+            return p.size == f.size && p.need < f.size * 9 / 10 ? p : null;
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    /** Dirección final de cada fichero (GitHub redirige a otra firmada, que vale unos minutos): así no se da la vuelta en cada trozo. */
+    private final java.util.Map<String, String> direct = new java.util.concurrent.ConcurrentHashMap<String, String>();
+
+    /** Un tramo de un fichero publicado. Con `j`, cuenta lo bajado y se para si se pide. */
+    private boolean range(Part f, String url, long from, long size, OutputStream out, Job j) throws IOException {
+        for (int t = 0; ; t++) {
+            String u = direct.get(url);
+            HttpURLConnection c = (HttpURLConnection) new URL(u == null ? url : u).openConnection();
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(30000);
+            c.setRequestProperty("User-Agent", Http.AGENT);
+            c.setRequestProperty("Accept-Encoding", "identity");
+            c.setRequestProperty("Range", "bytes=" + from + "-" + (from + size - 1));
+            int code = c.getResponseCode();
+            if (code != 206 && u != null && t == 0) { // ha caducado
+                c.disconnect();
+                direct.remove(url);
+                continue;
+            }
+            if (code != 206) {
+                c.disconnect();
+                throw new IOException("HTTP " + code);
+            }
+            if (u == null && known(c.getURL().toString())) direct.put(url, c.getURL().toString());
+            InputStream in = c.getInputStream();
+            try {
+                byte[] b = new byte[64 * 1024];
+                long left = size, mark = SystemClock.elapsedRealtime(), was = j == null ? 0 : j.done;
+                for (int n; left > 0 && (n = in.read(b, 0, (int) Math.min(b.length, left))) > 0; ) {
+                    out.write(b, 0, n);
+                    left -= n;
+                    if (j == null) continue;
+                    j.done += n;
+                    f.got += n;
+                    long now = SystemClock.elapsedRealtime();
+                    if (now - mark >= 500) {
+                        double inst = (j.done - was) * 1000.0 / (now - mark);
+                        j.speed = j.speed == 0 ? inst : j.speed * 0.7 + inst * 0.3;
+                        mark = now;
+                        was = j.done;
+                        emit(j, false);
+                    }
+                    if (j.pause || j.cancel || (j.wifiOnly && metered())) return false;
+                }
+                if (left > 0) throw new IOException("descarga incompleta");
+                return true;
+            } finally {
+                in.close();
+            }
+        }
+    }
+
+    /**
+     * Completa un fichero con los trozos de la versión instalada y los que hay que bajar. Se escribe seguido, así que al volver después de
+     * una pausa se continúa donde se quedó. true: completo; false: se ha parado a propósito.
+     */
+    private boolean patch(Job j, Part f, File part) throws IOException {
+        Deltas.Plan p = f.plan;
+        long have = part.isFile() ? part.length() : 0, at = 0;
+        if (have > f.size) {
+            part.delete();
+            have = 0;
+        }
+        RandomAccessFile old = new RandomAccessFile(new File(new File(Regions.root(ctx), j.id), f.name), "r");
+        OutputStream out = new java.io.BufferedOutputStream(new FileOutputStream(part, have > 0), 256 * 1024);
+        try {
+            for (int i = 0; i < p.len.length; ) {
+                boolean local = p.src[i] >= 0;
+                long n = p.len[i];
+                int k = i + 1;
+                // Los trozos seguidos que hay que bajar se piden juntos
+                if (!local) while (k < p.len.length && p.src[k] < 0 && n < 32 << 20) n += p.len[k++];
+                if (at + n > have) {
+                    long skip = Math.max(0, have - at);
+                    if (local) Deltas.copy(old, p.src[i] + skip, out, n - skip);
+                    else if (!range(f, f.url, Math.max(0, f.off) + at + skip, n - skip, out, j)) return false;
+                }
+                at += n;
+                i = k;
+                if (j.pause || j.cancel) return false;
+            }
+            return at == f.size;
+        } finally {
+            out.close();
+            old.close();
         }
     }
 
@@ -377,12 +523,20 @@ final class Downloads {
         long total = 0, done = 0;
         File tmp = new File(Regions.root(ctx), ".tmp-" + j.id);
         for (Part f : j.files) {
-            total += f.size;
+            total += f.cost();
             File dst = new File(tmp, f.name), part = new File(tmp, f.name + ".part");
-            done += dst.isFile() ? Math.min(f.size, dst.length()) : part.isFile() ? Math.min(f.size, part.length()) : 0;
+            if (f.plan != null) done += dst.isFile() ? f.plan.need : (f.got = fetched(f.plan, part.isFile() ? part.length() : 0));
+            else done += dst.isFile() ? Math.min(f.size, dst.length()) : part.isFile() ? Math.min(f.size, part.length()) : 0;
         }
         j.total = total;
         j.done = done;
+    }
+
+    /** De lo que ya está escrito, cuánto ha habido que bajar. */
+    private static long fetched(Deltas.Plan p, long have) {
+        long at = 0, got = 0;
+        for (int i = 0; i < p.len.length && at < have; at += p.len[i++]) if (p.src[i] < 0) got += Math.min(p.len[i], have - at);
+        return got;
     }
 
     private boolean online() {
@@ -467,6 +621,7 @@ final class Downloads {
                     f.put("sha256", p.sha256);
                     f.put("size", p.size);
                     if (p.off >= 0) f.put("off", p.off);
+                    if (p.idxUrl.length() > 0) f.put("idx", new JSONObject().put("url", p.idxUrl).put("off", p.idxOff).put("size", p.idxSize));
                     fs.put(f);
                 }
                 o.put("files", fs);
@@ -502,7 +657,8 @@ final class Downloads {
                     p.name = f.getString("name");
                     p.sha256 = f.getString("sha256");
                     p.size = f.getLong("size");
-                p.off = f.optLong("off", -1);
+                    p.off = f.optLong("off", -1);
+                    index(p, f);
                     j.files.add(p);
                 }
                 if (Regions.validId(j.id)) {

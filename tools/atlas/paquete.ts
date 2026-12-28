@@ -14,7 +14,7 @@ export const SHARD = 1400, PREFIX = 7;
 /** En una escritura con miles de letras, las que tienen menos entradas que esto van juntas en un trozo («東~京都»: de 東京 a 東都). */
 const FEW = 500;
 
-export interface PackInput { cc: string; name: string; version: string; data: Record<string, string>; places: AtlasPlace[]; munis: MuniRow[]; license: string; bbox?: [number, number, number, number] }
+export interface PackInput { cc: string; name: string; version: string; data: Record<string, string>; places: AtlasPlace[]; munis: MuniRow[]; license: string; bbox?: [number, number, number, number]; /** categorías de la versión anterior, en su orden */ cats?: string[] }
 
 /** Celdas de cada pareja de palabras, para los que no han salido en ningún trozo del índice de nombres. `cell`: número de celda, seguido capa por capa. */
 export function pairIndex(hidden: Iterable<{ names: string[]; cell: number }>, put: (o: unknown) => number, off: number): PairDir | undefined {
@@ -36,7 +36,9 @@ export function writePack(file: string, o: PackInput): { dir: AtlasDir; bytes: n
   for (const p of o.places as (AtlasPlace & { tk?: unknown })[]) if (p.tk) p.tk = undefined;
   const count = new Map<string, number>();
   for (const p of o.places) count.set(p.cat, (count.get(p.cat) ?? 0) + 1);
-  const cats = [...count].sort((a, b) => b[1] - a[1]).map((x) => x[0]), catIx = new Map(cats.map((c, i) => [c, i]));
+  // Cada celda apunta a la categoría por su número: se conservan los de la versión anterior y las nuevas van detrás. Si cambiara el orden,
+  // cambiarían todas las celdas, y al actualizar habría que volver a bajar el paquete entero
+  const old = new Set(o.cats), cats = [...(o.cats ?? []), ...[...count].filter((x) => !old.has(x[0])).sort((a, b) => b[1] - a[1]).map((x) => x[0])], catIx = new Map(cats.map((c, i) => [c, i]));
   let bb = o.bbox;
   if (!bb) { bb = [180, 90, -180, -90]; for (const p of o.places) { bb[0] = Math.min(bb[0], p.at[0]); bb[1] = Math.min(bb[1], p.at[1]); bb[2] = Math.max(bb[2], p.at[0]); bb[3] = Math.max(bb[3], p.at[1]); } }
   // Capas
@@ -44,14 +46,15 @@ export function writePack(file: string, o: PackInput): { dir: AtlasDir; bytes: n
   const P = o.places, per = new Map<Layer, number[]>(LAYERS.map((l) => [l, []])), inLayer = new Uint8Array(P.length).fill(255), inCell = new Uint32Array(P.length), inPos = new Uint32Array(P.length);
   P.forEach((p, k) => { for (const l of layersOf(p.cat, p.name, p.tags ?? {})) per.get(l)!.push(k); });
   const layers: AtlasDir['layers'] = {};
-  const X0 = Math.floor(bb[0] * 10) / 10, Y0 = Math.floor(bb[1] * 10) / 10, S = Math.max(bb[2] - X0, bb[3] - Y0) + 0.1;
+  // La cuadrícula es la misma para todo el mundo y siempre: con la de cada país, un solo sitio nuevo en una punta movía todas las celdas
+  const X0 = -180, Y0 = -90, S = 360;
   for (const l of LAYERS) {
     const list = per.get(l)!;
     if (!list.length) continue;
     const d = { id: [] as string[], box: [] as number[], n: [] as number[], len: [] as number[], off };
     const split = (items: number[], x: number, y: number, s: number, id: string) => {
       if (!items.length) return;
-      if (items.length > MAX[l] && id.length < 17) {
+      if (items.length > MAX[l] && id.length < 22) {
         const h = s / 2, q: number[][] = [[], [], [], []];
         for (const k of items) q[(P[k].at[0] >= x + h ? 1 : 0) + (P[k].at[1] >= y + h ? 2 : 0)].push(k);
         for (let k = 0; k < 4; k++) split(q[k], x + (k & 1 ? h : 0), y + (k & 2 ? h : 0), h, id + k);

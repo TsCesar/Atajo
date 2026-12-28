@@ -158,7 +158,9 @@ log(`Cambios: ${changes.length} (anterior: ${before}); conservados sin fuente: $
 // 7. Paquete
 const all: AtlasPlace[] = rows.map((r) => r.p), muniRows: MuniRow[] = muni.rows();
 const file = `lugares-${cc.toLowerCase()}-${version}.atl`;
-const pk = writePack(path.join(out, file), { cc, name: arg('nombre', cc), version, data: JSON.parse(arg('datos', '{}')), places: all, munis: muniRows, license: 'ODbL 1.0 (OpenStreetMap); CDLA-Permissive-2.0 y Apache-2.0 (Overture); CC BY 4.0 (registros oficiales)' });
+let cats: string[] | undefined;
+try { cats = JSON.parse(fs.readFileSync(path.join(path.dirname(arg('estado')), `informe-${cc.toLowerCase()}.json`), 'utf8')).cats; } catch { /* primera vez, o un informe de antes */ }
+const pk = writePack(path.join(out, file), { cc, name: arg('nombre', cc), version, data: JSON.parse(arg('datos', '{}')), places: all, munis: muniRows, cats, license: 'ODbL 1.0 (OpenStreetMap); CDLA-Permissive-2.0 y Apache-2.0 (Overture); CC BY 4.0 (registros oficiales)' });
 await writeState(path.join(out, `estado-${cc.toLowerCase()}.ndjson.gz`), rows);
 const buf = fs.readFileSync(path.join(out, file));
 
@@ -171,7 +173,7 @@ const informe = {
   celdas: Object.fromEntries(Object.entries(pk.dir.layers).map(([l, d]) => [l, { celdas: d!.id.length, mayor: d!.len.reduce((a, b) => Math.max(a, b), 0) }])), nombres: { trozos: pk.dir.names?.p.length, mayor: (pk.dir.names?.len ?? []).reduce((a, b) => Math.max(a, b), 0) }, secciones: pk.bySection,
   cambios: { anterior: before, porTipo: kinds, conservados: saved, muestra: Object.fromEntries(Object.keys(kinds).map((k) => [k, changes.filter((c) => c.k === k).slice(0, 12)])) }, segundos: Math.round((Date.now() - t0) / 1000),
 };
-fs.writeFileSync(path.join(out, `informe-${cc.toLowerCase()}.json`), JSON.stringify(informe, null, 1));
+fs.writeFileSync(path.join(out, `informe-${cc.toLowerCase()}.json`), JSON.stringify({ ...informe, cats: pk.dir.cats }, null, 1));
 fs.writeFileSync(path.join(out, `cambios-${cc.toLowerCase()}.ndjson`), changes.filter((c) => c.k !== 'nuevo').map((c) => JSON.stringify(c)).join('\n'));
 log(`${file}: ${(buf.length / 1e6).toFixed(1)} MB, ${all.length} lugares`);
 void clean;

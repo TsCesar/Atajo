@@ -56,6 +56,14 @@ test('paquete: se lee lo que se escribió, por trozos y sin bajarlo entero', asy
   await assert.rejects(new AtlasFile(fromBuffer(new Uint8Array(50))).dir(), /No es un paquete/);
 });
 
+test('un sitio nuevo cambia su celda y no las demás: al actualizar no hay que volver a bajar el paquete entero', async () => {
+  const cells = async (f: string) => { const b = new Uint8Array(fs.readFileSync(f)), d = await new AtlasFile(fromBuffer(b)).dir(), out: string[] = [], base = 12 + Buffer.from(b).readUInt32LE(8); for (const l of Object.values(d.layers)) { let o = l!.off; for (const n of l!.len) { out.push(Buffer.from(b.subarray(base + o, base + o + n)).toString('base64')); o += n; } } return { d, out }; };
+  const a = await cells(file), f2 = path.join(dir, 'es2.atl');
+  // Uno en la otra punta del país, de una categoría que no había y que pasa a ser la más repetida
+  writePack(f2, { cc: 'ES', name: 'España', version: '2026-12-30', data: { osm: '2026-12-29' }, places: [...PLACES, ...Array.from({ length: 1900 }, (_, i) => place(`x${i}`, `Taquilla ${i}`, [-17.9 + (i % 50) * 0.001, 27.7 + Math.floor(i / 50) * 0.001], 'amenity:parcel_locker'))], munis, license: 'ODbL', cats: a.d.cats });
+  const b = await cells(f2), had = new Set(a.out); assert.deepEqual(b.d.cats.slice(0, a.d.cats.length), a.d.cats); assert.equal(a.out.filter((x) => !b.out.includes(x)).length, 0, 'han cambiado celdas de sitios que no han cambiado'); assert.ok(b.out.some((x) => !had.has(x)));
+});
+
 test('trozos seguidos se piden juntos; los lejanos, no', () => {
   const g = merge([{ off: 0, len: 100 }, { off: 100, len: 50 }, { off: 900000, len: 10 }]);
   assert.equal(g.length, 2);

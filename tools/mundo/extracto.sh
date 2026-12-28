@@ -18,7 +18,7 @@ if [ "$v" = latest ]; then
   n=0
   for x in $f; do baja "https://download.openstreetmap.fr/extracts/$x-latest.osm.pbf" 2 20 && mv "$o" "$o.$n.osm.pbf" && n=$((n + 1)) || break; done
   if [ "$n" -gt 0 ] && [ "$n" = "$(wc -w <<< "$f")" ]; then
-    if [ "$n" = 1 ]; then mv "$o.0.osm.pbf" "$o"; else osmium merge "$o".[0-9].osm.pbf -o "$o" -f pbf --overwrite; rm -f "$o".[0-9].osm.pbf; fi
+    if [ "$n" = 1 ]; then mv "$o.0.osm.pbf" "$o"; else osmium merge -H "$o".[0-9].osm.pbf -o "$o.osh.pbf" --overwrite && osmium time-filter "$o.osh.pbf" -o "$o" -f pbf --overwrite; rm -f "$o".[0-9].osm.pbf "$o.osh.pbf"; fi
     echo "OpenStreetMap Francia: $f"; exit 0
   fi
   rm -f "$o".[0-9].osm.pbf
