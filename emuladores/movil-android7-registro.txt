@@ -1,0 +1,53 @@
+12-28 17:18:33.104 I/PackageManager.DexOptimizer( 1654): Running dexopt (dex2oat) on: /data/app/vmdl1207602152.tmp/base.apk pkg=app.atajo.eval isa=x86_64 vmSafeMode=false debuggable=true target-filter=interpret-only oatDir = /data/app/vmdl1207602152.tmp/oat sharedLibraries=null
+12-28 17:18:34.199 W/PackageManager( 1654): Unknown permission android.permission.FOREGROUND_SERVICE in package app.atajo.eval
+12-28 17:18:34.199 W/PackageManager( 1654): Unknown permission android.permission.FOREGROUND_SERVICE_LOCATION in package app.atajo.eval
+12-28 17:18:34.199 W/PackageManager( 1654): Unknown permission android.permission.FOREGROUND_SERVICE_DATA_SYNC in package app.atajo.eval
+12-28 17:18:34.199 W/PackageManager( 1654): Unknown permission android.permission.POST_NOTIFICATIONS in package app.atajo.eval
+12-28 17:18:34.199 W/PackageManager( 1654): Unknown permission android.permission.POST_PROMOTED_NOTIFICATIONS in package app.atajo.eval
+12-28 17:18:34.656 W/GCM     ( 1768): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-28 17:18:34.658 W/GCM     ( 1768): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-28 17:18:34.661 I/ChromeSync( 2349): [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-28 17:18:34.662 I/FontLog ( 2349): Package app.atajo.eval has no metadata [CONTEXT service_id=132 ]
+12-28 17:18:34.674 I/ChromeSync( 2349): [Persistence,AffiliationManager] One of affiliation or grouping data for android://PG1e8SZuXSt8gOmth1Si0VGEd4mECWuwQXkK0wobjnSi3V8EHbyASNe2yZB6rQ44AJtxTCqf375VO6GM1FZliQ==@app.atajo.eval/ was not found. Marking affiliation data as stale...
+12-28 17:18:35.017 I/UpdateIcingCorporaServi( 2241): Updating corpora: APPS=app.atajo.eval, CONTACTS=MAYBE
+12-28 17:18:35.028 D/AndroidRuntime( 4174): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 17:18:35.030 D/AndroidRuntime( 4174): CheckJNI is OFF
+12-28 17:18:35.074 D/AndroidRuntime( 4174): Calling main entry com.android.commands.am.Am
+12-28 17:18:35.097 I/ActivityManager( 1654): START u0 {flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000 on display 0
+12-28 17:18:35.133 I/ActivityManager( 1654): Start proc 4197:app.atajo.eval/u0a78 for activity app.atajo.eval/app.atajo.MainActivity
+12-28 17:18:35.170 W/System  ( 4197): ClassLoader referenced unknown path: /data/app/app.atajo.eval-1/lib/x86_64
+12-28 17:18:35.181 I/art     ( 4197): Rejecting re-init on previously-failed class java.lang.Class<app.atajo.BackNav>: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/window/OnBackInvokedCallback;
+12-28 17:18:35.181 I/art     ( 4197): Caused by: java.lang.ClassNotFoundException: Didn't find class "android.window.OnBackInvokedCallback" on path: DexPathList[[zip file "/data/app/app.atajo.eval-1/base.apk"],nativeLibraryDirectories=[/data/app/app.atajo.eval-1/lib/x86_64, /system/lib64, /vendor/lib64]]
+12-28 17:18:35.455 I/art     ( 4197):   at boolean app.atajo.MainActivity.createWeb() (MainActivity.java:169)
+12-28 17:18:35.455 I/art     ( 4197):   at void app.atajo.MainActivity.onCreate(android.os.Bundle) (MainActivity.java:161)
+12-28 17:18:35.455 I/art     ( 4197):   at boolean app.atajo.MainActivity.createWeb() (MainActivity.java:169)
+12-28 17:18:35.455 I/art     ( 4197):   at void app.atajo.MainActivity.onCreate(android.os.Bundle) (MainActivity.java:161)
+12-28 17:18:35.604 E/cr_VariationsUtils( 4197): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed_new": /data/user/0/app.atajo.eval/app_webview/variations_seed_new (No such file or directory)
+12-28 17:18:35.604 E/cr_VariationsUtils( 4197): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed": /data/user/0/app.atajo.eval/app_webview/variations_seed (No such file or directory)
+12-28 17:18:35.625 I/ActivityManager( 1654): Start proc 4254:com.android.chrome:webview_service/u0a37 for service com.android.chrome/org.chromium.android_webview.services.VariationsSeedServer
+12-28 17:18:35.629 I/chromium( 4197): [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-28 17:18:35.755 I/cr_BrowserStartup( 4197): Initializing chromium process, singleProcess=true
+12-28 17:18:36.282 I/ActivityManager( 1654): Displayed app.atajo.eval/app.atajo.MainActivity: +1s159ms
+12-28 17:18:36.286 D/AndroidRuntime( 4174): Shutting down VM
+12-28 17:18:36.306 I/WindowManager( 1654): Destroying surface Surface(name=Starting app.atajo.eval) called by com.android.server.wm.WindowStateAnimator.destroySurface:2016 com.android.server.wm.WindowStateAnimator.destroySurfaceLocked:882 com.android.server.wm.WindowState.destroyOrSaveSurface:2100 com.android.server.wm.AppWindowToken.destroySurfaces:363 com.android.server.wm.WindowStateAnimator.finishExit:565 com.android.server.wm.WindowStateAnimator.stepAnimationLocked:491 com.android.server.wm.WindowAnimator.updateWindowsLocked:303 com.android.server.wm.WindowAnimator.animateLocked:704 
+12-28 17:18:36.366 W/cr_CrashFileManager( 4197): /data/user/0/app.atajo.eval/cache/WebView/Crash Reports does not exist or is not a directory
+12-28 17:18:45.408 D/AndroidRuntime( 4347): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 17:18:45.410 D/AndroidRuntime( 4347): CheckJNI is OFF
+12-28 17:18:45.564 D/AndroidRuntime( 4347): Calling main entry com.android.commands.uiautomator.Launcher
+12-28 17:18:46.636 D/AndroidRuntime( 4347): Shutting down VM
+12-28 17:18:47.021 D/AndroidRuntime( 4374): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 17:18:47.022 D/AndroidRuntime( 4374): CheckJNI is OFF
+12-28 17:18:47.049 D/AndroidRuntime( 4374): Calling main entry com.android.commands.wm.Wm
+12-28 17:18:47.051 D/AndroidRuntime( 4374): Shutting down VM
+12-28 17:18:47.147 D/AndroidRuntime( 4384): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 17:18:47.148 D/AndroidRuntime( 4384): CheckJNI is OFF
+12-28 17:18:47.173 D/AndroidRuntime( 4384): Calling main entry com.android.commands.wm.Wm
+12-28 17:18:47.176 D/AndroidRuntime( 4384): Shutting down VM
+12-28 17:18:47.313 D/AndroidRuntime( 4401): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 17:18:47.314 D/AndroidRuntime( 4401): CheckJNI is OFF
+12-28 17:18:47.339 D/AndroidRuntime( 4401): Calling main entry com.android.commands.wm.Wm
+12-28 17:18:47.341 D/AndroidRuntime( 4401): Shutting down VM
+12-28 17:18:47.437 D/AndroidRuntime( 4411): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 17:18:47.438 D/AndroidRuntime( 4411): CheckJNI is OFF
+12-28 17:18:47.462 D/AndroidRuntime( 4411): Calling main entry com.android.commands.wm.Wm
+12-28 17:18:47.464 D/AndroidRuntime( 4411): Shutting down VM

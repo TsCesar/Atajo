@@ -1,0 +1,108 @@
+{
+ "name": "tablet-8-pulgadas-android14",
+ "sdk": 34,
+ "android": "14",
+ "wm": "Physical size: 1200x1920",
+ "density": "Physical density: 240",
+ "webview": "113.0.5672.136",
+ "ram": "MemTotal:        3050648 kB",
+ "s": 93,
+ "rows": [
+  {
+   "title": "se pone encima de la RC3 y conserva lo guardado",
+   "ok": false,
+   "s": 25.483,
+   "info": "page.waitForSelector: Target page, context or browser has been closed"
+  },
+  {
+   "title": "primer arranque",
+   "ok": false,
+   "s": 8.997,
+   "info": "page.waitForSelector: Target page, context or browser has been closed"
+  },
+  {
+   "title": "permiso de ubicación y posición en el mapa",
+   "ok": false,
+   "s": 0.002,
+   "info": "locator.click: Target page, context or browser has been closed"
+  },
+  {
+   "title": "buscar «farmacias» y pulsar Intro: lista y mapa",
+   "ok": false,
+   "s": 0.001,
+   "info": "page.click: Target page, context or browser has been closed"
+  },
+  {
+   "title": "buscar un sitio por su nombre",
+   "ok": false,
+   "s": 0.004,
+   "info": "page.evaluate: Target page, context or browser has been closed"
+  },
+  {
+   "title": "qué ver cerca",
+   "ok": false,
+   "s": 0.003,
+   "info": "page.evaluate: Target page, context or browser has been closed"
+  },
+  {
+   "title": "enlace de otra aplicación, ruta y empezar a navegar",
+   "ok": false,
+   "s": 0.002,
+   "info": "page.evaluate: Target page, context or browser has been closed"
+  },
+  {
+   "title": "navegar con el GPS del emulador",
+   "ok": false,
+   "s": 0.001,
+   "info": "locator.innerText: Target page, context or browser has been closed"
+  },
+  {
+   "title": "girar el aparato en plena ruta, y volver",
+   "ok": false,
+   "s": 0.002,
+   "info": "page.evaluate: Target page, context or browser has been closed"
+  },
+  {
+   "title": "pantalla apagada: la ruta sigue",
+   "ok": false,
+   "s": 10.803,
+   "info": "el servicio no estaba en marcha"
+  },
+  {
+   "title": "sin conexión y de vuelta, sin perder la ruta",
+   "ok": false,
+   "s": 3.037,
+   "info": "page.waitForSelector: Target page, context or browser has been closed"
+  },
+  {
+   "title": "cerrar la aplicación en plena ruta y retomarla",
+   "ok": false,
+   "s": 16.898,
+   "info": "page.waitForSelector: Target page, context or browser has been closed"
+  },
+  {
+   "title": "atrás: cierra lo que hay abierto y, sin nada, sale al escritorio",
+   "ok": false,
+   "s": 0.003,
+   "info": "page.click: Target page, context or browser has been closed"
+  },
+  {
+   "title": "ajustes, de pie y tumbado",
+   "ok": false,
+   "s": 0.001,
+   "info": "page.click: Target page, context or browser has been closed"
+  },
+  {
+   "title": "descargar un país y usarlo sin conexión",
+   "ok": false,
+   "s": 0.005,
+   "info": "page.click: Target page, context or browser has been closed"
+  },
+  {
+   "title": "memoria y fallos",
+   "ok": true,
+   "s": 0.21,
+   "info": "NaN MB de memoria propia; sin cierres en el registro"
+  }
+ ]
+}

@@ -1,0 +1,108 @@
+{
+ "name": "tablet-13-pulgadas-android16",
+ "sdk": 36,
+ "android": "16",
+ "wm": "Physical size: 2560x1600",
+ "density": "Physical density: 320",
+ "webview": "133.0.6943.137",
+ "ram": "MemTotal:        4014268 kB",
+ "s": 125,
+ "rows": [
+  {
+   "title": "se pone encima de la RC3 y conserva lo guardado",
+   "ok": false,
+   "s": 25.597,
+   "info": "page.waitForSelector: Target page, context or browser has been closed"
+  },
+  {
+   "title": "primer arranque",
+   "ok": false,
+   "s": 4.659,
+   "info": "page.waitForSelector: Target page, context or browser has been closed"
+  },
+  {
+   "title": "permiso de ubicación y posición en el mapa",
+   "ok": false,
+   "s": 0.002,
+   "info": "locator.click: Target page, context or browser has been closed"
+  },
+  {
+   "title": "buscar «farmacias» y pulsar Intro: lista y mapa",
+   "ok": false,
+   "s": 0.006,
+   "info": "page.click: Target page, context or browser has been closed"
+  },
+  {
+   "title": "buscar un sitio por su nombre",
+   "ok": false,
+   "s": 0.006,
+   "info": "page.evaluate: Target page, context or browser has been closed"
+  },
+  {
+   "title": "qué ver cerca",
+   "ok": false,
+   "s": 0.002,
+   "info": "page.evaluate: Target page, context or browser has been closed"
+  },
+  {
+   "title": "enlace de otra aplicación, ruta y empezar a navegar",
+   "ok": false,
+   "s": 0.003,
+   "info": "page.evaluate: Target page, context or browser has been closed"
+  },
+  {
+   "title": "navegar con el GPS del emulador",
+   "ok": false,
+   "s": 0.002,
+   "info": "locator.innerText: Target page, context or browser has been closed"
+  },
+  {
+   "title": "girar el aparato en plena ruta, y volver",
+   "ok": false,
+   "s": 0.001,
+   "info": "page.evaluate: Target page, context or browser has been closed"
+  },
+  {
+   "title": "pantalla apagada: la ruta sigue",
+   "ok": false,
+   "s": 10.933,
+   "info": "el servicio no estaba en marcha"
+  },
+  {
+   "title": "sin conexión y de vuelta, sin perder la ruta",
+   "ok": false,
+   "s": 3.057,
+   "info": "page.waitForSelector: Target page, context or browser has been closed"
+  },
+  {
+   "title": "cerrar la aplicación en plena ruta y retomarla",
+   "ok": false,
+   "s": 52.755,
+   "info": "page.waitForSelector: Timeout 45000ms exceeded."
+  },
+  {
+   "title": "atrás: cierra lo que hay abierto y, sin nada, sale al escritorio",
+   "ok": true,
+   "s": 4.996,
+   "info": "al salir queda com.google.android.apps.nexuslauncher"
+  },
+  {
+   "title": "ajustes, de pie y tumbado",
+   "ok": false,
+   "s": 0.008,
+   "info": "page.click: Target page, context or browser has been closed"
+  },
+  {
+   "title": "descargar un país y usarlo sin conexión",
+   "ok": false,
+   "s": 0.007,
+   "info": "page.click: Target page, context or browser has been closed"
+  },
+  {
+   "title": "memoria y fallos",
+   "ok": true,
+   "s": 0.211,
+   "info": "100 MB de memoria propia; sin cierres en el registro"
+  }
+ ]
+}
