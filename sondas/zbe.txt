@@ -1,0 +1,68 @@
+
+### DGT
+ERROR HTTPError HTTP Error 403: Forbidden
+
+### Francia
+Base Nationale des Zones à Faibles Émissions (BNZFE) odc-odbl 2026-12-17T15:30:06.832000Z 625438b890bf88454b283a55
+    aires.geojson geojson https://transport.data.gouv.fr/resources/79567/download 2026-12-17T15:30:06.020000Z
+    voies.geojson geojson https://transport.data.gouv.fr/resources/79568/download 2026-12-17T15:30:06.832000Z
+    Compléments Vanperience à la BNZFE — rectificatif Rennes du 27 novembre 2026 (fiche 243500139-ZFE-002) geojson https://transport.data.gouv.fr/resources/84329/download 2026-11-27T00:06:39.116000Z
+    Identifiants des ZFE csv https://transport.data.gouv.fr/resources/79760/download 2025-03-31T12:41:48.410623Z
+    Compléments Vanperience à la BNZFE — Bordeaux et Paris, rectificatif du 27 novembre 2026 geojson https://transport.data.gouv.fr/resources/84331/download 2026-11-27T08:07:34.305000Z
+    Compléments Vanperience à la BNZFE — France, version F3 (aires) geojson https://transport.data.gouv.fr/resources/84330/download 2026-11-26T22:40:53.587000Z
+Zone à Faibles Émissions - Ville de Paris odc-odbl 2026-12-11T08:42:18.000000Z 5eeae71835cd2e8a524fc1c2
+    zone-a-faibles-emissions.csv csv https://www.data.gouv.fr/api/1/datasets/r/de1538a2-ae8a-4571-a4b2-368830c76356 2026-12-11T08:42:18.000000Z
+    zone-a-faibles-emissions.zip zip https://www.data.gouv.fr/api/1/datasets/r/ea26c071-110e-4402-88f4-f90f2057d406 2026-12-11T08:42:18.000000Z
+    zone-a-faibles-emissions.geojson geojson https://www.data.gouv.fr/api/1/datasets/r/981ada57-3828-4193-9dc5-20a2b1f5805b 2026-12-11T08:42:18.000000Z
+    zone-a-faibles-emissions.json json https://www.data.gouv.fr/api/1/datasets/r/8a686644-2a16-4470-a8ce-9b9551fd191a 2026-12-11T08:42:18.000000Z
+Zone à Faibles Émissions - Métropole d'Aix-Marseille-Provence lov2 2026-08-07T14:10:44.000000Z 64028c78544a2b2436be3876
+    Arretes-ZFE-Marseille.pdf pdf https://www.data.gouv.fr/api/1/datasets/r/03077533-6c35-4be6-a50e-784bef4f58ba 2024-07-10T00:00:10.996000Z
+    zfe_zone_metropole-aix-marseille-provence.json json https://www.data.gouv.fr/api/1/datasets/r/dccb0adf-9406-4a19-af3b-716a3e967081 2026-08-07T14:10:44.000000Z
+    zfe_zone_metropole-aix-marseille-provence.geojson geojson https://www.data.gouv.fr/api/1/datasets/r/76371a7d-0511-4e8f-bac2-8eaba16e4239 2026-08-07T14:10:44.000000Z
+    zfe_zone_metropole-aix-marseille-provence.zip zip https://www.data.gouv.fr/api/1/datasets/r/a4ccd270-9fb9-40a1-8b10-08ae1e7facd6 2026-08-07T14:10:44.000000Z
+    zfe_zone_metropole-aix-marseille-provence.csv csv https://www.data.gouv.fr/api/1/datasets/r/b7f75f21-8847-4648-b439-6f558d3cd60c 2026-08-07T14:10:44.000000Z
+    Arretes-ZFE-Marseille.pdf pdf https://www.data.gouv.fr/api/1/datasets/r/d1adb793-3881-4523-9728-3f409e1abf16 2024-07-13T00:02:49.628000Z
+Zone à Faibles Émissions - Métropole d'Aix-Marseille-Provence - Voies exceptionnelles lov2 2023-06-27T14:40:55.000000Z 64f66fdcf84a1d0f7ebedb80
+    voies-exceptionnelles-zfe-m-marseille.json json https://www.data.gouv.fr/api/1/datasets/r/ecf1fb75-6b36-41ef-8e0f-12f70d685e60 2023-06-27T14:40:55.000000Z
+    voies-exceptionnelles-zfe-m-marseille.zip zip https://www.data.gouv.fr/api/1/datasets/r/dcfc141b-5e28-486a-b4fb-6d716602c072 2023-06-27T14:40:55.000000Z
+    voies-exceptionnelles-zfe-m-marseille.geojson geojson https://www.data.gouv.fr/api/1/datasets/r/7d162b4d-db84-49e9-b4ab-bd4f9f87b004 2023-06-27T14:40:55.000000Z
+    voies-exceptionnelles-zfe-m-marseille.csv csv https://www.data.gouv.fr/api/1/datasets/r/27660c75-40d2-4266-b9a6-eb27a14b84f0 2023-06-27T14:40:55.000000Z
+Zone à Faibles Émissions - Métropole de Lyon - Aire réglementée lov2 2026-12-15T23:22:14.124397Z 66f531f1e0dc1ba15fef29c9
+    Délibération 2019-3326 ZFE pdf https://www.data.gouv.fr/api/1/datasets/r/6b492213-19cb-4b39-aeeb-dfd99b76abb2 2025-01-22T23:05:27.518000Z
+    Zone à faibles émissions de la Métropole de Lyon - ZFE shp https://www.data.gouv.fr/api/1/datasets/r/dbe6eccc-feeb-486b-ba49-f96a4a6bf466 2026-12-15T23:22:14.124397Z
+    Zone à faible émissions de la Métropole de Lyon - ZFE (respect strict du schéma ZFE national) geojson https://www.data.gouv.fr/api/1/datasets/r/daaed707-5925-42b4-b9d5-eaa0e8ebdabb 2025-05-02T20:56:35.582310Z
+    Zone à faibles émissions de la Métropole de Lyon - ZFE geojson https://www.data.gouv.fr/api/1/datasets/r/b74d6d5b-eaef-423f-88b1-9eefbcf58553 2026-12-15T14:19:12.861229Z
+    Zone à faibles émissions de la Métropole de Lyon - ZFE csv https://www.data.gouv.fr/api/1/datasets/r/01780991-f92e-4dd8-a6d6-85cc236b418e 2025-05-02T20:57:00.850394Z
+Zone à Faibles Emissions - Métropole de Lyon - Voies spéciales lov2 2026-12-15T23:55:15.060221Z 6259ebb6e8129d165afa0eef
+    Délibération 2019-3326 ZFE pdf https://www.data.gouv.fr/api/1/datasets/r/974ad764-818b-404e-b9da-5983c1e802d9 2025-01-22T23:04:41.240000Z
+    Voies spéciales de la ZFE de la Métropole de Lyon shp https://www.data.gouv.fr/api/1/datasets/r/ac29e8ae-99c7-4bf3-9c14-92167ae7232c 2026-12-15T23:55:15.060221Z
+    Voies spéciales de la ZFE de la Métropole de Lyon csv https://www.data.gouv.fr/api/1/datasets/r/6845d89f-eb18-4fa7-ac91-060553c68ec6 2026-05-19T22:08:22.900000Z
+    Voies spéciales de la ZFE de la Métropole de Lyon (respect strict du schéma ZFE national) geojson https://www.data.gouv.fr/api/1/datasets/r/a4d34e6b-ebd2-4adc-b762-187cc5fdd363 2025-05-02T21:03:19.874305Z
+    Voies spéciales de la ZFE de la Métropole de Lyon geojson https://www.data.gouv.fr/api/1/datasets/r/e3fa2c88-64f2-4652-957a-dbd3bdd0a231 2026-12-15T11:30:10.720325Z
+Zone à Faibles Emissions - Bordeaux Métropole - Aire règlementée fr-lo 2026-12-27T05:04:04.000000Z 6888831a0ed6a51590226520
+    ci_zfe_zone_s.csv csv https://www.data.gouv.fr/api/1/datasets/r/eeaed13b-3893-457e-8f59-91b11c020fef 2026-12-27T05:04:04.000000Z
+    ci_zfe_zone_s.geojson geojson https://www.data.gouv.fr/api/1/datasets/r/05ae4721-8786-456a-be63-7e23d22b2c4b 2026-12-27T05:04:04.000000Z
+    ci_zfe_zone_s.json json https://www.data.gouv.fr/api/1/datasets/r/abd9d21e-d1ad-409a-885e-65006ab5d697 2026-12-27T05:04:04.000000Z
+    ci_zfe_zone_s.zip zip https://www.data.gouv.fr/api/1/datasets/r/19432515-dae8-4864-ad3f-52a62ae58097 2026-12-27T05:04:04.000000Z
+Zone à Faibles Emissions - Bordeaux Métropole - Voies exceptionnelles fr-lo 2026-12-27T04:39:24.000000Z 688882ab0ed6a5159022651f
+    ci_zfe_voie_l.geojson geojson https://www.data.gouv.fr/api/1/datasets/r/a85c69d3-0197-43b0-a004-3504fe36335d 2026-12-27T04:39:24.000000Z
+    ci_zfe_voie_l.zip zip https://www.data.gouv.fr/api/1/datasets/r/dd504450-835d-4afd-aeeb-94d23be55086 2026-12-27T04:39:24.000000Z
+    ci_zfe_voie_l.json json https://www.data.gouv.fr/api/1/datasets/r/a87ed7c3-445d-40ad-8c10-cdfc5108393a 2026-12-27T04:39:24.000000Z
+    ci_zfe_voie_l.csv csv https://www.data.gouv.fr/api/1/datasets/r/e6b20361-5fb0-4c85-8424-3269afb6dd21 2026-12-27T04:39:24.000000Z
+Zone à Faibles Émissions - Toulouse Métropole lov2 2026-12-08T13:51:42.000000Z 62218f77f98c8192db3e0c46
+    perimetre_zfem.csv csv https://www.data.gouv.fr/api/1/datasets/r/0bc142b9-b279-4732-8b9c-10560d44e0ba 2026-12-08T13:51:42.000000Z
+    perimetre_zfem.zip zip https://www.data.gouv.fr/api/1/datasets/r/759f2ed6-f1cb-4780-bd02-ac36634c5032 2026-12-08T13:51:42.000000Z
+    perimetre_zfem.json json https://www.data.gouv.fr/api/1/datasets/r/61edadc4-9492-4ed0-a9e8-0d11723bcc63 2026-12-08T13:51:42.000000Z
+    perimetre_zfem.geojson geojson https://www.data.gouv.fr/api/1/datasets/r/c2d189c4-6151-4dd5-8f05-99b912abacac 2026-12-08T13:51:42.000000Z
+Zone à Faibles Emissions - Nantes Métropole lov2 2026-01-22T13:00:00.000000Z 699cecfff538ccdd0cf1e1b1
+    244400404_zfe-nantes.json json https://www.data.gouv.fr/api/1/datasets/r/90a1cced-0e34-4ca0-bb43-97e528d61cda 2026-01-22T13:00:00.000000Z
+    244400404_zfe-nantes.geojson geojson https://www.data.gouv.fr/api/1/datasets/r/cae1c63a-8ffa-4f2e-bcde-c595677791e9 2026-01-22T13:00:00.000000Z
+    244400404_zfe-nantes.csv csv https://www.data.gouv.fr/api/1/datasets/r/fbbd1fe8-6631-4e99-9f39-9acced453c92 2026-01-22T13:00:00.000000Z
+    244400404_zfe-nantes.zip zip https://www.data.gouv.fr/api/1/datasets/r/800cf035-9816-4faa-b8e8-2379d268af2a 2026-01-22T13:00:00.000000Z
+aires 34
+{"autobus_critair": "NC", "autobus_horaires": "Mo-Su 00:00-23:59; PH off", "cdate": "2025-02-17T23:00:00+00:00", "date_debut": "2025-01-01", "date_fin": "2999-12-31", "deux_rm_critair": "NC", "deux_rm_horaires": "Mo-Su 00:00-23:59; PH off", "geo_point_2d": {"lat": 44.83597999895595, "lon": -0.5871811807258179}, "gid": 1, "id": "243300316-ZFE-001", "mdate": "2025-02-17T23:00:00+00:00", "pl_critair": "NC", "pl_horaires": "Mo-Su 00:00-23:59; PH off", "url_arrete": "https://participation.bordeaux-metropole.fr/rails/active_storage/disk/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaDdDVG9JYTJWNVNTSWhaV1poWkRObGJqZHRaRzlyWVRCM2RqSmpiWE00ZHpSdk0ybDRhd1k2QmtWVU9oQmthWE53YjNOcGRHbHZia2tpQVpOcGJteHBibVU3SUdacGJHVnVZVzFsUFNKQ1RWOWFSa1ZmUVhKeVpYUmxJRTRsTTBZeU5FMUZWRUZCU2xCUU1ERXlOREJmTWpCRVJVTXlNREkwTG5Ca1ppSTdJR1pwYkdWdVlXMWxLajFWVkVZdE9DY25RazFmV2taRlgwRnljaVZETXlWQlFYUWxRek1sUVRrbE1qQk9KVU15SlVJd01qUk5SVlJCUVVwUVVEQXhNalF3WHpJd1JFVkRNakF5TkM1d1pHWUdPd1pVT2hGamIyNTBaVzUwWDNSNWNHVkpJaFJoY0hCc2FXTmhkR2x2Ymk5d1pHWUdPd1pVT2hGelpYSjJhV05sWDI1aGJXVTZDbXh2WTJGcyIsImV4cCI6IjQzMjQtMTItMjNUMTA6MzI6NDEuOTIwWiIsInB1ciI6ImJsb2Jfa2V5In19--97c6abd0774486ea17424651933f679db79bdebe/BM_ZFE_Arr%C3%AAt%C3%A9%20N%C2%B024METAAJPP01240_20DEC2024.pdf", "url_site": "https://sedeplacer.bordeaux-metropole.fr/en-voiture/zfe-ce-quil-faut-savoir", "vp_critair": "NC", "vp_horaires": "Mo-Su 00:00-23:59; PH off", "vul_critair": "NC", "vul_horaires": "Mo-Su 00:00-23:59; PH off"}
+[('None', 18), ('2026-12-31', 3), ('2032-08-31', 2), ('2028-12-31', 2), ('2034-12-31', 2), ('2999-12-31', 1), ('2025-12-31', 1), ('2027-12-31', 1)]
+[('243300316-ZFE-001', 'NC', 'NC', '2025-01-01'), ('242100410-ZFE-001', None, None, '2025-01-01'), ('200054807-ZFE-002', 'V4', 'V4', '2023-09-01'), ('200054807-ZFE-001', 'V5', 'V5', '2022-09-01'), ('243500139-ZFE-001', 'NC', 'NC', '2024-12-30'), ('244400404-ZFE-001', 'NC', 'NC', '2025-01-01'), ('243100518-ZFE-002', None, 'V4', '2022-09-01'), ('243100518-ZFE-004', 'V4', 'V4', '2024-01-01'), ('243100518-ZFE-001', None, 'NC', '2022-03-01'), ('243100518-ZFE-003', 'V4', 'V4', '2023-01-01'), ('246300701-ZFE-001', None, 'NC', '2023-07-01'), ('1', 'NC', 'NC', '2025-01-01'), ('2', 'V5', 'V5', '2028-01-01'), ('4', 'V3', 'V3', '2030-01-01'), ('3', 'V4', 'V4', '2029-01-01'), ('200011773-ZFE-001', 'NC', 'NC', '2025-01-01'), ('67482-ZFE-004', 'V2', 'V2', '2028-01-01'), ('246700488-ZFE-001', 'V5', 'V5', '2023-01-01'), ('67212-ZFE-007', 'V2', 'V2', '2028-01-01'), ('246700488-ZFE-003', 'V3', 'V3', '2027-01-01'), ('67447-ZFE-005', 'V2', 'V2', '2028-01-01'), ('67365-ZFE-006', 'V2', 'V2', '2028-01-01'), ('246700488-ZFE-002', 'V4', 'V4', '2024-01-01'), ('2000234140-ZFE-003', 'V4', 'V4', '2022-09-01'), ('244200770-ZFE-001', None, 'NC', '2022-01-31'), ('244200770-ZFE-002', None, 'V4', '2025-01-01'), ('244200770-ZFE-003', None, 'V3', '2027-01-01'), ('200067213-ZFE-001', 'V5', 'V5', '2022-01-01'), ('200067213-ZFE-002', 'V4', 'V4', '2023-01-01'), ('245400676-ZFE-001', 'V5', 'V5', '2025-01-01'), ('243400017-ZFE-001', 'V3', 'V3', '2022-07-01'), ('244900015-ZFE-001', 'NC', 'NC', '2025-01-01'), ('200040715-ZFE-001', None, 'V3', '2019-05-02'), ('200046977-ZFE-001', 'V3', 'V3', '2025-01-01')]
+
+### OpenStreetMap
+ERROR HTTPError HTTP Error 406: Not Acceptable
