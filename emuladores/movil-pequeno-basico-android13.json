@@ -1,0 +1,113 @@
+{
+ "name": "movil-pequeno-basico-android13",
+ "sdk": 33,
+ "android": "13",
+ "wm": "Physical size: 720x1280",
+ "density": "Physical density: 320",
+ "webview": "109.0.5414.123",
+ "ram": "MemTotal:        2013352 kB",
+ "s": 249,
+ "rows": [
+  {
+   "title": "se pone encima de la RC3 y conserva lo guardado",
+   "ok": true,
+   "s": 20.303,
+   "info": "casa, favoritos, tema y consumo"
+  },
+  {
+   "title": "primer arranque",
+   "ok": true,
+   "s": 7.401,
+   "info": "1832 ms hasta la actividad; ventana 360×640, densidad 2, WebGL 2"
+  },
+  {
+   "title": "permiso de ubicación y posición en el mapa",
+   "ok": true,
+   "s": 17.161,
+   "info": "nada fuera de sitio"
+  },
+  {
+   "title": "buscar «farmacias» y pulsar Intro: lista y mapa",
+   "ok": true,
+   "s": 24.94,
+   "info": "60 farmacias en la lista, la primera a los 10972 ms; 98 o más sitios cerca de ti"
+  },
+  {
+   "title": "buscar un sitio por su nombre",
+   "ok": true,
+   "s": 10.345,
+   "info": "3316 ms; Indoor Kart Leon Karting, Carretera Villarroañe, Km 2700, Villaturiel (León) 11 km"
+  },
+  {
+   "title": "qué ver cerca",
+   "ok": true,
+   "s": 12.52,
+   "info": "104 fichas: Catedral de León Religioso · 90 m…"
+  },
+  {
+   "title": "enlace de otra aplicación, ruta y empezar a navegar",
+   "ok": true,
+   "s": 18.703,
+   "info": "9 min Llegas a las 18:11 2,2 km Por Calle la Serna y Avenida Príncipe de Asturias La más rápida (214 puntos)"
+  },
+  {
+   "title": "navegar con el GPS del emulador",
+   "ok": true,
+   "s": 41.056,
+   "info": "18:11 9 min 2,2 km → 18:08 6 min 1,6 km; velocidad 33 km/h; con notificación"
+  },
+  {
+   "title": "girar el aparato en plena ruta, y volver",
+   "ok": true,
+   "s": 7.332,
+   "info": "girado: 640×360; nada fuera de sitio"
+  },
+  {
+   "title": "pantalla apagada: la ruta sigue",
+   "ok": true,
+   "s": 11.082,
+   "info": "servicio de ubicación en marcha con la pantalla apagada"
+  },
+  {
+   "title": "sin conexión y de vuelta, sin perder la ruta",
+   "ok": true,
+   "s": 13.305,
+   "info": "«Sin internet Sigues con la ruta y los mapas guardados»"
+  },
+  {
+   "title": "cerrar la aplicación en plena ruta y retomarla",
+   "ok": true,
+   "s": 11.286,
+   "info": "pregunta, y sigue por la misma ruta"
+  },
+  {
+   "title": "atrás: cierra lo que hay abierto y, sin nada, sale al escritorio",
+   "ok": true,
+   "s": 6.329,
+   "info": "al salir queda com.google.android.permissioncontroller"
+  },
+  {
+   "title": "ajustes, de pie y tumbado",
+   "ok": true,
+   "s": 8.715,
+   "info": "nada fuera de sitio"
+  },
+  {
+   "title": "descargar un país y usarlo sin conexión",
+   "ok": true,
+   "s": 25.05,
+   "info": "1 s de descarga; sin red, 26 farmacias y ruta: 16 min Llegas a las 18:19 11 km Por CG-2 Sin conexión La más rápida 9 radares"
+  },
+  {
+   "title": "memoria y fallos",
+   "ok": true,
+   "s": 0.075,
+   "info": "87 MB de memoria propia; sin cierres en el registro"
+  }
+ ],
+ "red": {
+  "arranque": [],
+  "farmacias": [],
+  "karting": []
+ }
+}

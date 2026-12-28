@@ -1,0 +1,113 @@
+{
+ "name": "movil-android15",
+ "sdk": 35,
+ "android": "15",
+ "wm": "Physical size: 1080x2400",
+ "density": "Physical density: 420",
+ "webview": "124.0.6367.219",
+ "ram": "MemTotal:        3048512 kB",
+ "s": 693,
+ "rows": [
+  {
+   "title": "se pone encima de la RC3 y conserva lo guardado",
+   "ok": true,
+   "s": 30.316,
+   "info": "casa, favoritos, tema y consumo"
+  },
+  {
+   "title": "primer arranque",
+   "ok": true,
+   "s": 10.229,
+   "info": "3614 ms hasta la actividad; ventana 412×915, densidad 2.625, WebGL 2"
+  },
+  {
+   "title": "permiso de ubicación y posición en el mapa",
+   "ok": true,
+   "s": 19.603,
+   "info": "nada fuera de sitio"
+  },
+  {
+   "title": "buscar «farmacias» y pulsar Intro: lista y mapa",
+   "ok": true,
+   "s": 27.672,
+   "info": "51 farmacias en la lista, la primera a los 11263 ms; 51 sitios cerca de ti"
+  },
+  {
+   "title": "buscar un sitio por su nombre",
+   "ok": true,
+   "s": 15.886,
+   "info": "7904 ms; Karting Gp León (Villaturiel) Karting, 24226, Villaturiel, León 6,8 km"
+  },
+  {
+   "title": "qué ver cerca",
+   "ok": true,
+   "s": 7.478,
+   "info": "104 fichas: Catedral de León Religioso · 90 m…"
+  },
+  {
+   "title": "enlace de otra aplicación, ruta y empezar a navegar",
+   "ok": true,
+   "s": 17.712,
+   "info": "9 min Llegas a las 18:11 2,2 km Por Calle la Serna y Avenida Príncipe de Asturias La más rápida (214 puntos)"
+  },
+  {
+   "title": "navegar con el GPS del emulador",
+   "ok": true,
+   "s": 41.046,
+   "info": "18:11 9 min 2,2 km → 18:09 6 min 1,6 km; velocidad 33 km/h; con notificación"
+  },
+  {
+   "title": "girar el aparato en plena ruta, y volver",
+   "ok": true,
+   "s": 9.056,
+   "info": "girado: 915×412; nada fuera de sitio"
+  },
+  {
+   "title": "pantalla apagada: la ruta sigue",
+   "ok": true,
+   "s": 11.66,
+   "info": "servicio de ubicación en marcha con la pantalla apagada"
+  },
+  {
+   "title": "sin conexión y de vuelta, sin perder la ruta",
+   "ok": true,
+   "s": 14.274,
+   "info": "«Sin internet Sigues con la ruta y los mapas guardados»"
+  },
+  {
+   "title": "cerrar la aplicación en plena ruta y retomarla",
+   "ok": true,
+   "s": 20.009,
+   "info": "pregunta, y sigue por la misma ruta"
+  },
+  {
+   "title": "atrás: cierra lo que hay abierto y, sin nada, sale al escritorio",
+   "ok": true,
+   "s": 7.821,
+   "info": "al salir queda com.google.android.permissioncontroller"
+  },
+  {
+   "title": "ajustes, de pie y tumbado",
+   "ok": true,
+   "s": 10.894,
+   "info": "nada fuera de sitio"
+  },
+  {
+   "title": "descargar un país y usarlo sin conexión",
+   "ok": false,
+   "s": 425.275,
+   "info": "page.waitForSelector: Timeout 420000ms exceeded."
+  },
+  {
+   "title": "memoria y fallos",
+   "ok": true,
+   "s": 0.176,
+   "info": "111 MB de memoria propia; sin cierres en el registro"
+  }
+ ],
+ "red": {
+  "arranque": [],
+  "farmacias": [],
+  "karting": []
+ }
+}
