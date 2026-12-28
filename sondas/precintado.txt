@@ -1,0 +1,56 @@
+València, recursos y monumentos turísticos: 28
+Cataluña, servicios sociales: 24
+Cataluña, establecimientos rurales: 16
+Estaciones de Renfe: 22
+Municipios y aldeas de España: 24
+Portales de España: 16
+París, terrazas: 46
+SNCF: 14
+Portales de Francia: 8
+   campos ['Codice', 'Ubicazione', 'Area di Competenza', 'DescrizioneVia', 'CodiceVia', 'Civico', 'denominazione_pe', 'insegna', 'superficie_somministrazione', 'tipo_eser_storico_pe', 'CAP', 'MUNICIPIO', 'ID_NIL', 'NIL']
+Milán, comercios y bares: 24
+   apotheken-in-kiel 0
+     gastronomie-in-geldernf06ac http://publications.europa.eu/resource/authority/file-type/JSON HTTPError HTTP Error 404: Not Found
+   gastronomie-in-geldernf06ac 0
+   apotheken-saarland 0
+   apotheken-erkrathc4cb2 0
+     poi-gastronomie8a4bd  HTTPError HTTP Error 400: Bad request
+     poi-gastronomie8a4bd  HTTPError HTTP Error 400: Bad request
+   poi-gastronomie8a4bd 0
+   gewerbe-gastronomie-der-stadt-gelsenkirchen 440
+   rhein-kreis-neuss-biergarten 79
+Ciudades alemanas: 15
+     lambeth-licensing HTTPError HTTP Error 400: Bad Request
+     lambeth-licensing HTTPError HTTP Error 400: Bad Request
+   lambeth-licensing 0
+   licensed-premises-in-plymouth 0
+   licensed-premises1 0
+     premises-licences3 HTTPError HTTP Error 404: Not Found
+   premises-licences3 0
+Reino Unido, locales con licencia: 12
+ERROR Ámsterdam, horeca HTTPError HTTP Error 400: Bad Request
+Ámsterdam, horeca: 0
+ERROR Portales de Países Bajos, Noruega y Dinamarca HTTPError HTTP Error 401: Unauthorized
+Portales de Países Bajos, Noruega y Dinamarca: 7
+ERROR San Francisco HTTPError HTTP Error 400: Bad Request
+San Francisco: 0
+ERROR San Francisco, cerrados HTTPError HTTP Error 400: Bad Request
+San Francisco, cerrados: 0
+Austin: 18
+Boston: 18
+Nueva Orleans: 14
+Buenos Aires: 24
+Recife: 0
+Melbourne: 22
+Singapur: 12
+ERROR Kagoshima HTTPError HTTP Error 404: NOT FOUND
+Kagoshima: 0
+Ciudad del Cabo: 0
+Centros de salud de África: 26
+GeoNames: pueblos, cumbres y lagos: 104
+UNESCO: 40
+Aeropuertos: 24
+Coordenadas: 10
+568 {'restaurante': 135, 'rural': 16, 'municipio': 24, 'servicio': 24, 'direccion': 47, 'aeropuerto': 24, 'lugar': 104, 'salud': 26, 'patrimonio': 40, 'monumento': 28, 'comercio': 30, 'estacion': 36, 'codigo postal': 12, 'coordenadas': 10, 'mercado': 12}
+{'US': 55, 'ES': 142, 'IT': 33, 'AR': 29, 'CA': 3, 'AU': 28, 'IN': 6, 'NG': 13, 'PH': 3, 'ZA': 3, 'FR': 75, 'NL': 5, 'MX': 5, 'DE': 22, 'GB': 18, 'KE': 5, 'NO': 3, 'UZ': 2, 'TZ': 2, 'NZ': 4, 'PT': 8, 'CN': 2, 'MA': 5, '--': 10, 'CO': 4, 'GR': 5, 'ID': 3, 'TR': 3, 'UG': 3, 'CU': 1, 'GH': 2, 'RO': 3, 'DK': 2, 'AT': 1, 'AE': 1, 'SG': 12, 'BR': 3, 'CY': 1, 'SE': 1, 'PL': 5, 'VN': 4, 'CR': 1, 'MZ': 2, 'CZ': 1, 'ER': 1, 'IL': 1, 'RU': 1, 'CM': 1, 'QA': 1, 'DZ': 1, 'CL': 3, 'AD': 1, 'ET': 1, 'BQ': 1, 'TH': 3, 'IE': 1, 'IR': 1, 'CI': 1, 'MG': 2, 'TJ': 1, 'CV': 1, 'JP': 1, 'TN': 1, 'EG': 1, 'MN': 1, 'SN': 1, 'JO': 1, 'EC': 1}
+{'incompleto': 45, 'frase': 47, 'normal': 364, 'errata': 47, 'abreviatura': 7, 'sin tildes': 47, 'otro idioma': 11}

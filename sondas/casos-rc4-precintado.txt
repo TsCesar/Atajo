@@ -1,0 +1,12400 @@
+{
+"semilla": 20261228,
+"generado": "2026-12-28",
+"casos": [
+{
+"tipo": "restaurante",
+"q": "LW - Live Oak Country Club Aus",
+"nombres": [
+"LW - Live Oak Country Club"
+],
+"en": [
+-97.99258,
+30.36536
+],
+"km": 0.25,
+"desde": [
+-97.9817,
+30.3665
+],
+"pais": "US",
+"fuente": "City of Austin, food inspections",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "restauran-000"
+},
+{
+"tipo": "rural",
+"q": "quiero ir a Magatzem Gurb Gurb",
+"nombres": [
+"MAGATZEM GURB"
+],
+"en": [
+2.225876,
+41.961954
+],
+"km": 8,
+"desde": [
+2.2279,
+41.9657
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro d'alimentació animal",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "rural-001"
+},
+{
+"tipo": "municipio",
+"q": "Luyego, León",
+"nombres": [
+"Luyego",
+"Luyego"
+],
+"en": [
+-6.236263,
+42.334909
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "municipio-002"
+},
+{
+"tipo": "servicio",
+"q": "Hàbit 2 Mataró",
+"nombres": [
+"Hàbit 2"
+],
+"en": [
+2.446661,
+41.554247
+],
+"km": 8,
+"desde": [
+2.5285,
+41.4235
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "servicio-003"
+},
+{
+"tipo": "direccion",
+"q": "Via Via Imbonati Carlo N. 89 (z.d. 9) 89, Milano",
+"nombres": [],
+"en": [
+9.178987,
+45.50596
+],
+"km": 0.15,
+"desde": [
+9.19,
+45.464
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-004"
+},
+{
+"tipo": "restaurante",
+"q": "Orpheo",
+"nombres": [
+"ORPHEO"
+],
+"en": [
+-58.460046,
+-34.544916
+],
+"km": 0.25,
+"desde": [
+-58.4423,
+-34.5544
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-005"
+},
+{
+"tipo": "aeropuerto",
+"q": "aeropuerto de Nakina",
+"nombres": [
+"Nakina Airport",
+"Nakina airport",
+"aeropuerto de Nakina"
+],
+"en": [
+-86.696404,
+50.1828
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CA",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "aeropuert-006"
+},
+{
+"tipo": "municipio",
+"q": "Vejer de la Frontera, Cádiz",
+"nombres": [
+"Vejer de la Frontera",
+"Vejer de la Frontera"
+],
+"en": [
+-5.941885,
+36.281934
+],
+"km": 9,
+"desde": [
+-5.9845,
+37.3891
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "municipio-007"
+},
+{
+"tipo": "lugar",
+"q": "Killiekrankie Mountain",
+"nombres": [
+"Killiekrankie Mountain",
+"Killiekrankie Mountain",
+"Killiekrankie Mountain",
+"Mount Killiekrankie"
+],
+"en": [
+152.53461,
+-30.5485
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AU",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-008"
+},
+{
+"tipo": "lugar",
+"q": "Domkoka",
+"nombres": [
+"Dokmoka",
+"Dokmoka"
+],
+"en": [
+93.05174,
+26.21026
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "IN",
+"fuente": "GeoNames",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "lugar-009"
+},
+{
+"tipo": "salud",
+"q": "Ofrukama Health Post",
+"nombres": [
+"Ofrukama Health Post"
+],
+"en": [
+5.9648,
+5.2708
+],
+"km": 3,
+"desde": [
+6.1238,
+5.2816
+],
+"pais": "NG",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "salud-010"
+},
+{
+"tipo": "lugar",
+"q": "Fonsagrada",
+"nombres": [
+"Fonsagrada",
+"Fonsagrada"
+],
+"en": [
+-7.0679,
+43.12398
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-011"
+},
+{
+"tipo": "restaurante",
+"q": "PF - Three Legged Goat Austin",
+"nombres": [
+"PF - Three Legged Goat"
+],
+"en": [
+-97.61948,
+30.43967
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "City of Austin, food inspections",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-012"
+},
+{
+"tipo": "servicio",
+"q": "Club Social Arapdis Barcelona",
+"nombres": [
+"Club Social Arapdis"
+],
+"en": [
+2.151225,
+41.399993
+],
+"km": 8,
+"desde": [
+1.9602,
+41.5219
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "servicio-013"
+},
+{
+"tipo": "lugar",
+"q": "Dakit-Dakit Island",
+"nombres": [
+"Dakit-Dakit Island",
+"Dakit-Dakit Island",
+"Dakit-Dakit Island",
+"Daquitdaquit Island"
+],
+"en": [
+124.1081,
+11.3236
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "PH",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-014"
+},
+{
+"tipo": "direccion",
+"q": "V. Piazza Fidia N. 3 (z.d. 9) 3, Milano",
+"nombres": [],
+"en": [
+9.185497,
+45.489369
+],
+"km": 0.15,
+"desde": [
+9.19,
+45.464
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "abreviatura",
+"conjunto": "precintado",
+"id": "direccion-015"
+},
+{
+"tipo": "direccion",
+"q": "C/ Puerta Del Mar 16, Málaga",
+"nombres": [],
+"en": [
+-4.423004,
+36.718615
+],
+"km": 0.12,
+"desde": [
+-4.421,
+36.72
+],
+"pais": "ES",
+"fuente": "CartoCiudad (IGN), portales",
+"variante": "abreviatura",
+"conjunto": "precintado",
+"id": "direccion-016"
+},
+{
+"tipo": "rural",
+"q": "nordlogway manlleu",
+"nombres": [
+"NORDLOGWAY"
+],
+"en": [
+2.279875,
+42.007354
+],
+"km": 8,
+"desde": [
+2.2939,
+42.0632
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro d'alimentació animal",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "rural-017"
+},
+{
+"tipo": "lugar",
+"q": "babirwa",
+"nombres": [
+"Babirwa",
+"Babirwa"
+],
+"en": [
+28.60902,
+-23.42968
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ZA",
+"fuente": "GeoNames",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "lugar-018"
+},
+{
+"tipo": "restaurante",
+"q": "Brasserie Le Net",
+"nombres": [
+"BRASSERIE LE NETTER"
+],
+"en": [
+2.406388,
+48.847086
+],
+"km": 0.25,
+"desde": [
+2.4183,
+48.8348
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "restauran-019"
+},
+{
+"tipo": "patrimonio",
+"q": "Red de molinos de Kinderdijk-Elshout",
+"nombres": [
+"Red de molinos de Kinderdijk-Elshout",
+"Mill Network at Kinderdijk-Elshout",
+"Réseau des moulins de Kinderdijk-Elshout"
+],
+"en": [
+4.649444,
+51.8825
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "NL",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-020"
+},
+{
+"tipo": "servicio",
+"q": "Residència Amavir Teià Teià",
+"nombres": [
+"Residència Amavir Teià"
+],
+"en": [
+2.321671,
+41.500543
+],
+"km": 8,
+"desde": [
+2.382,
+41.3958
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "servicio-021"
+},
+{
+"tipo": "lugar",
+"q": "El Valeerio",
+"nombres": [
+"El Valerio",
+"El Valerio",
+"El Valerio",
+"Valerio"
+],
+"en": [
+-100.10096,
+19.6527
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "MX",
+"fuente": "GeoNames",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "lugar-022"
+},
+{
+"tipo": "monumento",
+"q": "9-VIVIENDAS OBRERAS GRUPO RAMÓN DE CASTRO",
+"nombres": [
+"9-VIVIENDAS OBRERAS  GRUPO RAMÓN DE CASTRO"
+],
+"en": [
+-0.389131,
+39.46336
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "monumento-023"
+},
+{
+"tipo": "rural",
+"q": "dónde está Jaume Mares Exposito Cornellà del Terri",
+"nombres": [
+"JAUME MARES EXPOSITO"
+],
+"en": [
+2.824137,
+42.090599
+],
+"km": 8,
+"desde": [
+2.7256,
+42.158
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro d'alimentació animal",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "rural-024"
+},
+{
+"tipo": "rural",
+"q": "Ceras Industrales Martí Sentmenat",
+"nombres": [
+"CERAS INDUSTRIALES MARTÍ"
+],
+"en": [
+2.130506,
+41.613391
+],
+"km": 8,
+"desde": [
+2.1511,
+41.6493
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro d'alimentació animal",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "rural-025"
+},
+{
+"tipo": "direccion",
+"q": "Via Via Astesani Alessandro N. 16 (z.d. 9) 16, Milano",
+"nombres": [],
+"en": [
+9.171431,
+45.517365
+],
+"km": 0.15,
+"desde": [
+9.19,
+45.464
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-026"
+},
+{
+"tipo": "restaurante",
+"q": "Rio Douro Neuss",
+"nombres": [
+"Rio Douro"
+],
+"en": [
+6.620632,
+51.269221
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "DE",
+"fuente": "GovData, rhein-kreis-neuss-biergarten",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-027"
+},
+{
+"tipo": "municipio",
+"q": "Pozoamargo, Cuenca",
+"nombres": [
+"Pozoamargo",
+"Pozoamargo"
+],
+"en": [
+-2.193924,
+39.331701
+],
+"km": 9,
+"desde": [
+-5.5706,
+42.5987
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "municipio-028"
+},
+{
+"tipo": "aeropuerto",
+"q": "aeropuerto de Weeze",
+"nombres": [
+"Weeze (Niederrhein) Airport",
+"Weeze airport",
+"aeropuerto de Weeze"
+],
+"en": [
+6.141228,
+51.601362
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "DE",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "aeropuert-029"
+},
+{
+"tipo": "restaurante",
+"q": "The Atrium on 35",
+"nombres": [
+"The Atrium on 35"
+],
+"en": [
+144.972628,
+-37.814306
+],
+"km": 0.25,
+"desde": [
+144.9717,
+-37.8288
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-030"
+},
+{
+"tipo": "monumento",
+"q": "cómo llegar a MERCAT D'ABASTOS",
+"nombres": [
+"MERCAT D'ABASTOS"
+],
+"en": [
+-0.388749,
+39.467798
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "monumento-031"
+},
+{
+"tipo": "restaurante",
+"q": "Encuentros Buenos Aires",
+"nombres": [
+"ENCUENTROS"
+],
+"en": [
+-58.450956,
+-34.580693
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-032"
+},
+{
+"tipo": "lugar",
+"q": "Summervale Range",
+"nombres": [
+"Summervale Range",
+"Summervale Range",
+"Somervale Ridge",
+"Summervale Range"
+],
+"en": [
+153.19248,
+-29.6931
+],
+"km": 5,
+"desde": [
+152.8849,
+-29.9708
+],
+"pais": "AU",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-033"
+},
+{
+"tipo": "comercio",
+"q": "el crespin",
+"nombres": [
+"el crespin"
+],
+"en": [
+9.164266,
+45.484573
+],
+"km": 0.25,
+"desde": [
+9.1684,
+45.4977
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "comercio-034"
+},
+{
+"tipo": "restaurante",
+"q": "La Placita Buenos Aires",
+"nombres": [
+"LA PLACITA"
+],
+"en": [
+-58.430436,
+-34.588683
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-035"
+},
+{
+"tipo": "estacion",
+"q": "estación Cellers-L",
+"nombres": [
+"Cellers-Llimiana",
+"Estación de Cellers-Llimiana"
+],
+"en": [
+0.882868,
+42.058699
+],
+"km": 1.2,
+"desde": [
+0.8842,
+42.0622
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "estacion-036"
+},
+{
+"tipo": "lugar",
+"q": "Banstead",
+"nombres": [
+"Banstead",
+"Banstead",
+"Bansted",
+"Банстед"
+],
+"en": [
+-0.20685,
+51.32233
+],
+"km": 6,
+"desde": [
+-0.4636,
+51.6161
+],
+"pais": "GB",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-037"
+},
+{
+"tipo": "estacion",
+"q": "estación de Aubigny-en",
+"nombres": [
+"Aubigny-en-Artois",
+"Gare de Aubigny-en-Artois"
+],
+"en": [
+2.592805,
+50.35297
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "estacion-038"
+},
+{
+"tipo": "lugar",
+"q": "Nyangala",
+"nombres": [
+"Nyangala",
+"Nyangala",
+"Ngasha",
+"Nyangala",
+"Nyangala Hill"
+],
+"en": [
+38.73383,
+-3.628
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "KE",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-039"
+},
+{
+"tipo": "direccion",
+"q": "17 Rue Eugène Duprey 38000 Grenoble",
+"nombres": [],
+"en": [
+5.735606,
+45.198354
+],
+"km": 0.12,
+"desde": [
+5.724,
+45.188
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-040"
+},
+{
+"tipo": "restaurante",
+"q": "quiero ir a Sargon Food And Coffee",
+"nombres": [
+"Sargon Food And Coffee"
+],
+"en": [
+144.956578,
+-37.800094
+],
+"km": 0.25,
+"desde": [
+144.9688,
+-37.8095
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "restauran-041"
+},
+{
+"tipo": "comercio",
+"q": "Eatwell Bar & Grill",
+"nombres": [
+"EATWELL BAR & GRILL"
+],
+"en": [
+-90.026535,
+30.032324
+],
+"km": 0.25,
+"desde": [
+-90.0325,
+30.0408
+],
+"pais": "US",
+"fuente": "City of New Orleans, business licenses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "comercio-042"
+},
+{
+"tipo": "restaurante",
+"q": "Botanial Hotel",
+"nombres": [
+"Botanical Hotel"
+],
+"en": [
+144.9817,
+-37.834317
+],
+"km": 0.25,
+"desde": [
+144.9879,
+-37.8445
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "restauran-043"
+},
+{
+"tipo": "estacion",
+"q": "estación Carrascosa De Henares",
+"nombres": [
+"Carrascosa De Henares",
+"Estación de Carrascosa De Henares"
+],
+"en": [
+-3.014352,
+40.90598
+],
+"km": 1.2,
+"desde": [
+-2.9446,
+40.9217
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-044"
+},
+{
+"tipo": "direccion",
+"q": "elvegata 17, 7012 trondheim",
+"nombres": [],
+"en": [
+10.379919,
+63.429311
+],
+"km": 0.12,
+"desde": [
+10.3951,
+63.4305
+],
+"pais": "NO",
+"fuente": "Kartverket, adresser",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "direccion-045"
+},
+{
+"tipo": "servicio",
+"q": "Llar Sant Gervasi 1 Barcelona",
+"nombres": [
+"Llar Sant Gervasi 1"
+],
+"en": [
+2.151225,
+41.399993
+],
+"km": 8,
+"desde": [
+2.2471,
+41.2568
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "servicio-046"
+},
+{
+"tipo": "patrimonio",
+"q": "Palacio Real de Exposiciones y Jardines Carlton",
+"nombres": [
+"Palacio Real de Exposiciones y Jardines Carlton",
+"Royal Exhibition Building and Carlton Gardens",
+"Palais royal des expositions et jardins Carlton"
+],
+"en": [
+144.971693,
+-37.80446
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AU",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-047"
+},
+{
+"tipo": "lugar",
+"q": "Charras",
+"nombres": [
+"Charras",
+"Charras",
+"Charras"
+],
+"en": [
+-64.04577,
+-33.02374
+],
+"km": 6,
+"desde": [
+-63.6492,
+-32.9572
+],
+"pais": "AR",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-048"
+},
+{
+"tipo": "patrimonio",
+"q": "Centro histórico de Bujara",
+"nombres": [
+"Centro histórico de Bujara",
+"Historic Centre of Bukhara",
+"Centre historique de Boukhara"
+],
+"en": [
+64.42861,
+39.77472
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "UZ",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-049"
+},
+{
+"tipo": "restaurante",
+"q": "Landgasthof „Zum Hasen“",
+"nombres": [
+"Landgasthof „Zum Hasen“"
+],
+"en": [
+6.712258,
+51.317946
+],
+"km": 0.25,
+"desde": [
+6.6993,
+51.3079
+],
+"pais": "DE",
+"fuente": "GovData, rhein-kreis-neuss-biergarten",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-050"
+},
+{
+"tipo": "municipio",
+"q": "Hoyos del Espino, Ávila",
+"nombres": [
+"Hoyos del Espino",
+"Hoyos del Espino"
+],
+"en": [
+-5.175148,
+40.325772
+],
+"km": 9,
+"desde": [
+-5.9845,
+37.3891
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "municipio-051"
+},
+{
+"tipo": "patrimonio",
+"q": "Villa romana de Cas",
+"nombres": [
+"Villa romana de Casale",
+"Villa Romana del Casale",
+"Villa romaine du Casale"
+],
+"en": [
+14.33417,
+37.36611
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "IT",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "patrimoni-052"
+},
+{
+"tipo": "servicio",
+"q": "Servei de Suport Avan Sant Cugat Sant Cugat del Vallès",
+"nombres": [
+"Servei de Suport Avan Sant Cugat"
+],
+"en": [
+2.073057,
+41.461958
+],
+"km": 8,
+"desde": [
+1.971,
+41.5172
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "servicio-053"
+},
+{
+"tipo": "comercio",
+"q": "quiero ir a vizi e sfizi",
+"nombres": [
+"vizi e sfizi"
+],
+"en": [
+9.232306,
+45.466163
+],
+"km": 0.25,
+"desde": [
+9.2485,
+45.4697
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "comercio-054"
+},
+{
+"tipo": "lugar",
+"q": "lindero colorado",
+"nombres": [
+"Lindero Colorado",
+"Lindero Colorado",
+"Cerro Lindero Colorado",
+"Lindero Colorado"
+],
+"en": [
+-98.43554,
+18.50704
+],
+"km": 5,
+"desde": [
+-98.7625,
+18.7952
+],
+"pais": "MX",
+"fuente": "GeoNames",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "lugar-055"
+},
+{
+"tipo": "codigo postal",
+"q": "PR6 7EH",
+"nombres": [],
+"en": [
+-2.641594,
+53.710599
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "codigopo-056"
+},
+{
+"tipo": "restaurante",
+"q": "Mrs Zan's Kitchen Mellbourne",
+"nombres": [
+"Mrs Zan's Kitchen"
+],
+"en": [
+144.966877,
+-37.812594
+],
+"km": 0.25,
+"desde": [
+144.9595,
+-37.8051
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "restauran-057"
+},
+{
+"tipo": "direccion",
+"q": "60 Rue De Caumartin, 75009 Paris",
+"nombres": [],
+"en": [
+2.328508,
+48.874998
+],
+"km": 0.12,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-058"
+},
+{
+"tipo": "aeropuerto",
+"q": "Navoi airp",
+"nombres": [
+"Navoi International Airport",
+"Navoi airport",
+"aeropuerto de Navoi"
+],
+"en": [
+65.172658,
+40.117599
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "UZ",
+"fuente": "OurAirports",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "aeropuert-059"
+},
+{
+"tipo": "codigo postal",
+"q": "nr15 2da",
+"nombres": [],
+"en": [
+1.196693,
+52.424445
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "codigopo-060"
+},
+{
+"tipo": "salud",
+"q": "Likokona Dispensary",
+"nombres": [
+"Likokona Dispensary"
+],
+"en": [
+38.2385,
+-10.8972
+],
+"km": 3,
+"desde": [
+38.2085,
+-11.0082
+],
+"pais": "TZ",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "salud-061"
+},
+{
+"tipo": "servicio",
+"q": "Llar Josep Estivill Barce",
+"nombres": [
+"Llar Josep Estivill"
+],
+"en": [
+2.151225,
+41.399993
+],
+"km": 8,
+"desde": [
+2.2581,
+41.4021
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "servicio-062"
+},
+{
+"tipo": "lugar",
+"q": "Tiritiri Matangi Island",
+"nombres": [
+"Tiritiri Matangi Island",
+"Tiritiri Matangi Island",
+"Maro Tiri Tiri Island",
+"Tiritiri Island"
+],
+"en": [
+174.89055,
+-36.60096
+],
+"km": 5,
+"desde": [
+174.9232,
+-36.2475
+],
+"pais": "NZ",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-063"
+},
+{
+"tipo": "lugar",
+"q": "Ilha de São Jorge",
+"nombres": [
+"Ilha de São Jorge",
+"Ilha de Sao Jorge",
+"Ilha de Sao Jorge",
+"Ilha de São Jorge",
+"Isla de Sao Jorge",
+"Isla de São Jorge",
+"SJZ",
+"San Jorge Island",
+"Sao Jorge",
+"Sao Jorge Island",
+"São Jorge",
+"São Jorge Island",
+"sanjoruje dao",
+"サンジョルジェ島"
+],
+"en": [
+-28.03694,
+38.64101
+],
+"km": 5,
+"desde": [
+-28.3705,
+38.5776
+],
+"pais": "PT",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-064"
+},
+{
+"tipo": "restaurante",
+"q": "Le Bruant",
+"nombres": [
+"LE BRUANT"
+],
+"en": [
+2.335516,
+48.885527
+],
+"km": 0.25,
+"desde": [
+2.3169,
+48.8905
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-065"
+},
+{
+"tipo": "direccion",
+"q": "Keukenstraat 2, 3512NG Utrecht",
+"nombres": [],
+"en": [
+5.126586,
+52.087122
+],
+"km": 0.12,
+"desde": [
+5.1214,
+52.0907
+],
+"pais": "NL",
+"fuente": "PDOK, BAG",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-066"
+},
+{
+"tipo": "municipio",
+"q": "Torreblanca, Castelló",
+"nombres": [
+"Torreblanca",
+"Torreblanca"
+],
+"en": [
+0.201495,
+40.209827
+],
+"km": 9,
+"desde": [
+-5.9845,
+37.3891
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "municipio-067"
+},
+{
+"tipo": "rural",
+"q": "Vidal Gurghian Logistics Lleida",
+"nombres": [
+"VIDAL GURGHIAN LOGISTICS"
+],
+"en": [
+0.581437,
+41.631205
+],
+"km": 8,
+"desde": [
+0.6793,
+41.6879
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro d'alimentació animal",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "rural-068"
+},
+{
+"tipo": "monumento",
+"q": "torres de quart",
+"nombres": [
+"TORRES DE QUART"
+],
+"en": [
+-0.383943,
+39.475712
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "monumento-069"
+},
+{
+"tipo": "patrimonio",
+"q": "Sitio del hombre de Pekí­n en Zhukudian",
+"nombres": [
+"Sitio del hombre de Pekí­n en Zhukudian",
+"Peking Man Site at Zhoukoudian",
+"Site de l'homme de Pékin à Zhoukoudian"
+],
+"en": [
+115.922702,
+39.689449
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CN",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-070"
+},
+{
+"tipo": "lugar",
+"q": "Jebel N’am",
+"nombres": [
+"Jebel N’am",
+"Jebel N'am",
+"Jbel an Naam",
+"Jebel N'am",
+"Jebel N’am"
+],
+"en": [
+-2.89494,
+34.76748
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "MA",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-071"
+},
+{
+"tipo": "direccion",
+"q": "Via Via Bertolazzi Carlo N. 26 , isolato:115, accesso: accesso esterno, (z.d. 3) 26, Milano",
+"nombres": [],
+"en": [
+9.242025,
+45.484406
+],
+"km": 0.15,
+"desde": [
+9.19,
+45.464
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-072"
+},
+{
+"tipo": "monumento",
+"q": "PALAU DEL MARQUÉS DE CASTELLFORT",
+"nombres": [
+"PALAU DEL MARQUÉS DE CASTELLFORT"
+],
+"en": [
+-0.376805,
+39.476552
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "monumento-073"
+},
+{
+"tipo": "coordenadas",
+"q": "geo:1.55053,-99.69339",
+"nombres": [],
+"en": [
+-99.69339,
+1.550534
+],
+"km": 0.1,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "--",
+"fuente": "Punto al azar",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "coordenad-074"
+},
+{
+"tipo": "lugar",
+"q": "Loma La Senda del Diablo",
+"nombres": [
+"Loma La Senda del Diablo",
+"Loma La Senda del Diablo",
+"Loma La Senda del Diablo"
+],
+"en": [
+-74.25917,
+4.01194
+],
+"km": 5,
+"desde": [
+-74.5987,
+4.1365
+],
+"pais": "CO",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-075"
+},
+{
+"tipo": "municipio",
+"q": "Poveda de la Sierra, Guadaajara",
+"nombres": [
+"Poveda de la Sierra",
+"Poveda de la Sierra"
+],
+"en": [
+-2.014158,
+40.628436
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "municipio-076"
+},
+{
+"tipo": "lugar",
+"q": "rincones de la hacienda",
+"nombres": [
+"Rincones de la Hacienda",
+"Rincones de la Hacienda",
+"Rincones de la Hacienda",
+"Rinkones de la As'enda",
+"Ринконес де ла Асьенда"
+],
+"en": [
+-98.40167,
+20.12
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "MX",
+"fuente": "GeoNames",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "lugar-077"
+},
+{
+"tipo": "comercio",
+"q": "al basilico fresco ristor Milano",
+"nombres": [
+"al basilico fresco ristor"
+],
+"en": [
+9.216744,
+45.47673
+],
+"km": 0.25,
+"desde": [
+9.2327,
+45.4915
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "comercio-078"
+},
+{
+"tipo": "municipio",
+"q": "el rafol d'almunia",
+"nombres": [
+"el Ràfol d'Almúnia",
+"el Ràfol d'Almúnia"
+],
+"en": [
+-0.050922,
+38.830798
+],
+"km": 9,
+"desde": [
+-5.5706,
+42.5987
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "municipio-079"
+},
+{
+"tipo": "lugar",
+"q": "Koleos",
+"nombres": [
+"Koleós",
+"Koleos",
+"Koleo",
+"Koleos",
+"Koleós",
+"Koléo"
+],
+"en": [
+21.09083,
+39.99833
+],
+"km": 5,
+"desde": [
+21.3954,
+40.3289
+],
+"pais": "GR",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-080"
+},
+{
+"tipo": "lugar",
+"q": "koukkonisi",
+"nombres": [
+"Koukkonísi",
+"Koukkonisi",
+"Ispatho",
+"Ispatho Island",
+"Ispathó",
+"Koukkonisi",
+"Koukkonísi",
+"Koukonisi",
+"Vrachonisida Koukkonisi",
+"Vrachonisída Koukkonísi",
+"Κουκκονήσι",
+"Κουκονήσι"
+],
+"en": [
+25.26712,
+39.88552
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "GR",
+"fuente": "GeoNames",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "lugar-081"
+},
+{
+"tipo": "municipio",
+"q": "La Herrera",
+"nombres": [
+"La Herrera",
+"La Herrera"
+],
+"en": [
+-2.103128,
+38.944735
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "municipio-082"
+},
+{
+"tipo": "direccion",
+"q": "Via Alzaia Naviglio Grande N. 62 , isolato:050, accesso: accesso esterno, (z.d. 6) 62, Milano",
+"nombres": [],
+"en": [
+9.170038,
+45.450932
+],
+"km": 0.15,
+"desde": [
+9.19,
+45.464
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-083"
+},
+{
+"tipo": "rural",
+"q": "Industrial Quimica Lasem Castellgalí",
+"nombres": [
+"INDUSTRIAL QUIMICA LASEM"
+],
+"en": [
+1.827219,
+41.677413
+],
+"km": 8,
+"desde": [
+1.8138,
+41.6826
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro d'alimentació animal",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "rural-084"
+},
+{
+"tipo": "restaurante",
+"q": "soi 18eme paris",
+"nombres": [
+"SOI 18EME"
+],
+"en": [
+2.355877,
+48.885203
+],
+"km": 0.25,
+"desde": [
+2.3607,
+48.8881
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "restauran-085"
+},
+{
+"tipo": "restaurante",
+"q": "Pretty Thai",
+"nombres": [
+"Pretty Thai"
+],
+"en": [
+-97.69349,
+30.26767
+],
+"km": 0.25,
+"desde": [
+-97.6974,
+30.2661
+],
+"pais": "US",
+"fuente": "City of Austin, food inspections",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-086"
+},
+{
+"tipo": "direccion",
+"q": "Trelastgata 25, 0191 Oslo",
+"nombres": [],
+"en": [
+10.762342,
+59.907869
+],
+"km": 0.12,
+"desde": [
+10.7522,
+59.9139
+],
+"pais": "NO",
+"fuente": "Kartverket, adresser",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-087"
+},
+{
+"tipo": "codigo postal",
+"q": "BD17 7JG",
+"nombres": [],
+"en": [
+-1.75781,
+53.844089
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "codigopo-088"
+},
+{
+"tipo": "coordenadas",
+"q": "51.64358N 57.82138E",
+"nombres": [],
+"en": [
+57.821376,
+51.643584
+],
+"km": 0.1,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "--",
+"fuente": "Punto al azar",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "coordenad-089"
+},
+{
+"tipo": "lugar",
+"q": "Cabeço do Agguilhão",
+"nombres": [
+"Cabeço do Aguilhão",
+"Cabeco do Aguilhao",
+"Cabeco do Aguilhao",
+"Cabeço do Aguilhão"
+],
+"en": [
+-7.78333,
+40.06667
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "PT",
+"fuente": "GeoNames",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "lugar-090"
+},
+{
+"tipo": "lugar",
+"q": "Saal an der Sale",
+"nombres": [
+"Saal an der Saale",
+"Saal an der Saale",
+"Saal",
+"Saal a. d. Saale",
+"Saal an der Saale",
+"Zaal'-an-der-Zaale",
+"Zaal'-na-Zaale",
+"Zaali Zaal",
+"Zal an der Zale",
+"Zal'-an-der-Zale",
+"Зааль-ан-дер-Заале",
+"Зааль-на-Заале",
+"Зал ан дер Зале",
+"Заль-ан-дер-Зале"
+],
+"en": [
+10.35769,
+50.31673
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "DE",
+"fuente": "GeoNames",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "lugar-091"
+},
+{
+"tipo": "restaurante",
+"q": "Fährhaus Zons Neuss",
+"nombres": [
+"Fährhaus Zons"
+],
+"en": [
+6.84905,
+51.127027
+],
+"km": 0.25,
+"desde": [
+6.8416,
+51.1146
+],
+"pais": "DE",
+"fuente": "GovData, rhein-kreis-neuss-biergarten",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-092"
+},
+{
+"tipo": "servicio",
+"q": "Promotor de Beques de Mobilitat Europea Salt",
+"nombres": [
+"Promotor de Beques de Mobilitat Europea"
+],
+"en": [
+2.784743,
+41.973652
+],
+"km": 8,
+"desde": [
+2.6673,
+41.9152
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "servicio-093"
+},
+{
+"tipo": "aeropuerto",
+"q": "aeropuerto de Page",
+"nombres": [
+"Page Municipal Airport",
+"Page airport",
+"aeropuerto de Page"
+],
+"en": [
+-111.447716,
+36.924234
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "aeropuert-094"
+},
+{
+"tipo": "lugar",
+"q": "Ol Olbwa",
+"nombres": [
+"Ol Olbwa",
+"Ol Olbwa",
+"Ol Olbwa",
+"Olalbwa",
+"Ololbwa"
+],
+"en": [
+35.51208,
+-1.67255
+],
+"km": 5,
+"desde": [
+35.2498,
+-2.0269
+],
+"pais": "KE",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-095"
+},
+{
+"tipo": "comercio",
+"q": "gran caffe al foro",
+"nombres": [
+"gran caffe  al foro"
+],
+"en": [
+9.180868,
+45.467859
+],
+"km": 0.25,
+"desde": [
+9.1663,
+45.4567
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "comercio-096"
+},
+{
+"tipo": "rural",
+"q": "Eleuterio Castro Tadeo Castelló d'Empúries",
+"nombres": [
+"ELEUTERIO CASTRO TADEO"
+],
+"en": [
+3.09771,
+42.247622
+],
+"km": 8,
+"desde": [
+3.1539,
+42.2599
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro d'alimentació animal",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "rural-097"
+},
+{
+"tipo": "lugar",
+"q": "busca Freischulzensee",
+"nombres": [
+"Freischulzensee",
+"Freischulzensee",
+"Bentow See",
+"Freischulzensee"
+],
+"en": [
+13.16667,
+53.38333
+],
+"km": 5,
+"desde": [
+13.6015,
+53.3911
+],
+"pais": "DE",
+"fuente": "GeoNames",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "lugar-098"
+},
+{
+"tipo": "lugar",
+"q": "Pulau Diti",
+"nombres": [
+"Pulau Diti",
+"Pulau Diti",
+"Diti Island",
+"Poelau Diti",
+"Pulau Diti"
+],
+"en": [
+127.72012,
+1.9566
+],
+"km": 5,
+"desde": [
+128.0942,
+2.2595
+],
+"pais": "ID",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-099"
+},
+{
+"tipo": "lugar",
+"q": "busca Bozyazı Adası",
+"nombres": [
+"Bozyazı Adası",
+"Bozyazi Adasi",
+"Bozyazi Adasi",
+"Bozyazı Adası"
+],
+"en": [
+32.9756,
+36.09541
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "TR",
+"fuente": "GeoNames",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "lugar-100"
+},
+{
+"tipo": "lugar",
+"q": "Ailsa Craig",
+"nombres": [
+"Ailsa Craig",
+"Ailsa Craig",
+"Ailsa Craig",
+"Creag Ealasaid",
+"Creg Ealish",
+"Ehjlsa-Krejg",
+"Vostrau Ehjlsa-Krehjg",
+"ai er sa yan",
+"arusakureigu dao",
+"aylsa krayj",
+"aylza kryg",
+"Востраў Эйлса-Крэйг",
+"Эйлса-Крейг",
+"ايلسا كرايج"
+],
+"en": [
+-5.11701,
+55.25244
+],
+"km": 5,
+"desde": [
+-5.3254,
+55.5456
+],
+"pais": "GB",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-101"
+},
+{
+"tipo": "lugar",
+"q": "quiero ir a Le Grand Lac (Lac Bramant)",
+"nombres": [
+"Le Grand Lac (Lac Bramant)",
+"Le Grand Lac (Lac Bramant)",
+"Grand Lac",
+"Le Grand Lac"
+],
+"en": [
+6.18333,
+45.2
+],
+"km": 5,
+"desde": [
+6.3487,
+45.1593
+],
+"pais": "FR",
+"fuente": "GeoNames",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "lugar-102"
+},
+{
+"tipo": "estacion",
+"q": "gare Calais - Fréthun",
+"nombres": [
+"Calais - Fréthun",
+"Gare de Calais - Fréthun"
+],
+"en": [
+1.810891,
+50.901221
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-103"
+},
+{
+"tipo": "restaurante",
+"q": "papeterie le bureau de l'etoile paris",
+"nombres": [
+"PAPETERIE LE BUREAU DE L'ETOILE"
+],
+"en": [
+2.294493,
+48.875549
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "restauran-104"
+},
+{
+"tipo": "estacion",
+"q": "railway station La Plana-Picamoixons",
+"nombres": [
+"La Plana-Picamoixons",
+"Estación de La Plana-Picamoixons"
+],
+"en": [
+1.194883,
+41.306199
+],
+"km": 1.2,
+"desde": [
+1.1274,
+41.3295
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "otro idioma",
+"conjunto": "precintado",
+"id": "estacion-105"
+},
+{
+"tipo": "direccion",
+"q": "C/ Carlos Cañal 46, Sevilla",
+"nombres": [],
+"en": [
+-5.998135,
+37.38882
+],
+"km": 0.12,
+"desde": [
+-5.984,
+37.389
+],
+"pais": "ES",
+"fuente": "CartoCiudad (IGN), portales",
+"variante": "abreviatura",
+"conjunto": "precintado",
+"id": "direccion-106"
+},
+{
+"tipo": "estacion",
+"q": "gare Royat - Chamalières",
+"nombres": [
+"Royat - Chamalières",
+"Gare de Royat - Chamalières"
+],
+"en": [
+3.061502,
+45.767649
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-107"
+},
+{
+"tipo": "direccion",
+"q": "58 Boulevard De Sebastopol, 75003 Paris",
+"nombres": [],
+"en": [
+2.351091,
+48.863272
+],
+"km": 0.12,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-108"
+},
+{
+"tipo": "aeropuerto",
+"q": "airport Cincinnati",
+"nombres": [
+"Cincinnati Municipal Airport Lunken Field",
+"Cincinnati airport",
+"aeropuerto de Cincinnati"
+],
+"en": [
+-84.418945,
+39.102357
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "OurAirports",
+"variante": "otro idioma",
+"conjunto": "precintado",
+"id": "aeropuert-109"
+},
+{
+"tipo": "salud",
+"q": "pamaka health centre ii",
+"nombres": [
+"Pamaka Health Centre II"
+],
+"en": [
+31.109,
+2.376
+],
+"km": 3,
+"desde": [
+31.1548,
+2.3071
+],
+"pais": "UG",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "salud-110"
+},
+{
+"tipo": "patrimonio",
+"q": "Historic Centre of Camagüey",
+"nombres": [
+"Centro histórico de Camagüey",
+"Historic Centre of Camagüey",
+"Centre historique de Camagüey"
+],
+"en": [
+-77.918611,
+21.378611
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CU",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-111"
+},
+{
+"tipo": "monumento",
+"q": "BENEFICÈNCIA",
+"nombres": [
+"BENEFICÈNCIA"
+],
+"en": [
+-0.383294,
+39.478463
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "monumento-112"
+},
+{
+"tipo": "lugar",
+"q": "Cerro Las Caballerizas",
+"nombres": [
+"Cerro Las Caballerizas",
+"Cerro Las Caballerizas",
+"Cerro Las Caballerizas"
+],
+"en": [
+-98.24526,
+19.70883
+],
+"km": 5,
+"desde": [
+-98.4382,
+19.6679
+],
+"pais": "MX",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-113"
+},
+{
+"tipo": "salud",
+"q": "Brofoyedru Health Centre",
+"nombres": [
+"Brofoyedru Health Centre"
+],
+"en": [
+-1.3739,
+6.4727
+],
+"km": 3,
+"desde": [
+-1.2608,
+6.4344
+],
+"pais": "GH",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "salud-114"
+},
+{
+"tipo": "restaurante",
+"q": "Expresso",
+"nombres": [
+"EXPRESSO"
+],
+"en": [
+-58.370653,
+-34.608918
+],
+"km": 0.25,
+"desde": [
+-58.3729,
+-34.5983
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-115"
+},
+{
+"tipo": "lugar",
+"q": "Cmoșteni",
+"nombres": [
+"Comoșteni",
+"Comosteni"
+],
+"en": [
+23.86356,
+43.87405
+],
+"km": 6,
+"desde": [
+24.3083,
+43.9411
+],
+"pais": "RO",
+"fuente": "GeoNames",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "lugar-116"
+},
+{
+"tipo": "lugar",
+"q": "busca Pulau Jefdoif",
+"nombres": [
+"Pulau Jefdoif",
+"Pulau Jefdoif",
+"Doif Island",
+"Jef Doif",
+"Pulau Jefdoif",
+"Pulau Senapan",
+"Snapan"
+],
+"en": [
+131.03067,
+-0.88983
+],
+"km": 5,
+"desde": [
+130.7159,
+-0.6127
+],
+"pais": "ID",
+"fuente": "GeoNames",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "lugar-117"
+},
+{
+"tipo": "monumento",
+"q": "2-Iglesia Nuestra Señora de Gra",
+"nombres": [
+"2-Iglesia Nuestra Señora de Gracia"
+],
+"en": [
+-0.391308,
+39.435372
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "monumento-118"
+},
+{
+"tipo": "comercio",
+"q": "llévame a Big Easy Poyboys Seafood & Wings",
+"nombres": [
+"BIG EASY POYBOYS SEAFOOD & WINGS"
+],
+"en": [
+-90.053264,
+29.996751
+],
+"km": 0.25,
+"desde": [
+-90.0699,
+30.0101
+],
+"pais": "US",
+"fuente": "City of New Orleans, business licenses",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "comercio-119"
+},
+{
+"tipo": "servicio",
+"q": "Servei d'atenció precoç de la Noguera Balaguer",
+"nombres": [
+"Servei d'atenció precoç de la Noguera"
+],
+"en": [
+0.791767,
+41.783054
+],
+"km": 8,
+"desde": [
+0.8262,
+41.8259
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "servicio-120"
+},
+{
+"tipo": "restaurante",
+"q": "Hanzade Express Gelsenkirchen",
+"nombres": [
+"Hanzade Express"
+],
+"en": [
+7.103203,
+51.504216
+],
+"km": 0.25,
+"desde": [
+7.1113,
+51.4947
+],
+"pais": "DE",
+"fuente": "GovData, gewerbe-gastronomie-der-stadt-gelsenkirchen",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-121"
+},
+{
+"tipo": "monumento",
+"q": "escorxador municipal valencia",
+"nombres": [
+"ESCORXADOR MUNICIPAL"
+],
+"en": [
+-0.394618,
+39.475491
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "monumento-122"
+},
+{
+"tipo": "codigo postal",
+"q": "quiero ir a B28 0QY",
+"nombres": [],
+"en": [
+-1.836511,
+52.420737
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "codigopo-123"
+},
+{
+"tipo": "restaurante",
+"q": "Da Lorenzo París",
+"nombres": [
+"DA LORENZO"
+],
+"en": [
+2.325763,
+48.873818
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-124"
+},
+{
+"tipo": "estacion",
+"q": "gare Le Plessis Chenet",
+"nombres": [
+"Le Plessis Chenet",
+"Gare de Le Plessis Chenet"
+],
+"en": [
+2.479586,
+48.573565
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-125"
+},
+{
+"tipo": "restaurante",
+"q": "l'alibi paris",
+"nombres": [
+"L'ALIBI"
+],
+"en": [
+2.34286,
+48.892071
+],
+"km": 0.25,
+"desde": [
+2.3399,
+48.8988
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "restauran-126"
+},
+{
+"tipo": "lugar",
+"q": "Serra dos Chães",
+"nombres": [
+"Serra dos Chães",
+"Serra dos Chaes",
+"Serra dos Chaes",
+"Serra dos Chães"
+],
+"en": [
+-7.8,
+40.05
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "PT",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-127"
+},
+{
+"tipo": "coordenadas",
+"q": "-4.90399, -84.09836",
+"nombres": [],
+"en": [
+-84.098356,
+-4.903994
+],
+"km": 0.1,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "--",
+"fuente": "Punto al azar",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "coordenad-128"
+},
+{
+"tipo": "restaurante",
+"q": "Geraldine's Aus",
+"nombres": [
+"Geraldine's"
+],
+"en": [
+-97.73922,
+30.26011
+],
+"km": 0.25,
+"desde": [
+-97.734,
+30.275
+],
+"pais": "US",
+"fuente": "City of Austin, food inspections",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "restauran-129"
+},
+{
+"tipo": "lugar",
+"q": "great ararat",
+"nombres": [
+"Great Ararat",
+"Great Ararat",
+"Buyukaglica Dagi",
+"Buyukagri Dagi",
+"Büyükaglica Dağı",
+"Büyükağrı Dağı",
+"Great Ararat"
+],
+"en": [
+44.30056,
+39.70167
+],
+"km": 5,
+"desde": [
+44.0301,
+39.447
+],
+"pais": "TR",
+"fuente": "GeoNames",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "lugar-130"
+},
+{
+"tipo": "aeropuerto",
+"q": "aeropuerto de Ahl Angad",
+"nombres": [
+"Oujda Angads Airport",
+"Ahl Angad airport",
+"aeropuerto de Ahl Angad"
+],
+"en": [
+-1.926041,
+34.789558
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "MA",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "aeropuert-131"
+},
+{
+"tipo": "restaurante",
+"q": "Noproblemo París",
+"nombres": [
+"NOPROBLEMO"
+],
+"en": [
+2.345024,
+48.885747
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-132"
+},
+{
+"tipo": "lugar",
+"q": "Managpu Peak",
+"nombres": [
+"Mangapu Peak",
+"Mangapu Peak",
+"Mangapu Peak",
+"Mount Mangapu"
+],
+"en": [
+123.9004,
+7.6973
+],
+"km": 5,
+"desde": [
+124.1934,
+7.3517
+],
+"pais": "PH",
+"fuente": "GeoNames",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "lugar-133"
+},
+{
+"tipo": "estacion",
+"q": "train station Santa Lucía",
+"nombres": [
+"Santa Lucía",
+"Estación de Santa Lucía"
+],
+"en": [
+-5.639613,
+42.87515
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "otro idioma",
+"conjunto": "precintado",
+"id": "estacion-134"
+},
+{
+"tipo": "aeropuerto",
+"q": "Odense Hans Christian Andersen Airport",
+"nombres": [
+"Odense Hans Christian Andersen Airport",
+"Odense airport",
+"aeropuerto de Odense"
+],
+"en": [
+10.327206,
+55.475307
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "DK",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "aeropuert-135"
+},
+{
+"tipo": "restaurante",
+"q": "New Ayama París",
+"nombres": [
+"NEW AYAMA"
+],
+"en": [
+2.404511,
+48.836516
+],
+"km": 0.25,
+"desde": [
+2.4139,
+48.8415
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-136"
+},
+{
+"tipo": "direccion",
+"q": "Calle Ganivet, Angel 3, Zaragoza",
+"nombres": [],
+"en": [
+-0.87464,
+41.638544
+],
+"km": 0.12,
+"desde": [
+-0.881,
+41.649
+],
+"pais": "ES",
+"fuente": "CartoCiudad (IGN), portales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-137"
+},
+{
+"tipo": "rural",
+"q": "Frame 50, Sl - Can Serardell Vilamalla",
+"nombres": [
+"FRAME 50, SL - CAN SERRADELL"
+],
+"en": [
+2.972973,
+42.222062
+],
+"km": 8,
+"desde": [
+2.8831,
+42.2967
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro d'alimentació animal",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "rural-138"
+},
+{
+"tipo": "lugar",
+"q": "Punta Ghialla",
+"nombres": [
+"Punta Ghialla",
+"Punta Ghialla",
+"Punta Ghialla",
+"Punta Gialba"
+],
+"en": [
+8.9187,
+42.43174
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-139"
+},
+{
+"tipo": "restaurante",
+"q": "Les Cyclades",
+"nombres": [
+"LES CYCLADES"
+],
+"en": [
+2.350691,
+48.859667
+],
+"km": 0.25,
+"desde": [
+2.3414,
+48.8676
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-140"
+},
+{
+"tipo": "restaurante",
+"q": "seaaor tango",
+"nombres": [
+"SEÃâOR TANGO"
+],
+"en": [
+-58.375788,
+-34.652692
+],
+"km": 0.25,
+"desde": [
+-58.3902,
+-34.6585
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "restauran-141"
+},
+{
+"tipo": "restaurante",
+"q": "Grand Paris",
+"nombres": [
+"GRAND PARIS"
+],
+"en": [
+2.360946,
+48.826186
+],
+"km": 0.25,
+"desde": [
+2.3419,
+48.8207
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-142"
+},
+{
+"tipo": "restaurante",
+"q": "The Jazz Corner Cafe",
+"nombres": [
+"The Jazz Corner Cafe"
+],
+"en": [
+144.956578,
+-37.811244
+],
+"km": 0.25,
+"desde": [
+144.9671,
+-37.8123
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-143"
+},
+{
+"tipo": "patrimonio",
+"q": "Canadian Rocky Mountain Parks",
+"nombres": [
+"Parques de las Montañas Rocosas Canadienses",
+"Canadian Rocky Mountain Parks",
+"Parcs des montagnes Rocheuses canadiennes"
+],
+"en": [
+-116.479722,
+51.424722
+],
+"km": 90,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CA",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-144"
+},
+{
+"tipo": "salud",
+"q": "Kirya Health Post",
+"nombres": [
+"Kirya Health Post"
+],
+"en": [
+8.2257,
+12.0344
+],
+"km": 3,
+"desde": [
+8.3379,
+12.1335
+],
+"pais": "NG",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "salud-145"
+},
+{
+"tipo": "estacion",
+"q": "railway station Vilagarcía De Arousa",
+"nombres": [
+"Vilagarcía De Arousa",
+"Estación de Vilagarcía De Arousa"
+],
+"en": [
+-8.762523,
+42.602189
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "otro idioma",
+"conjunto": "precintado",
+"id": "estacion-146"
+},
+{
+"tipo": "patrimonio",
+"q": "centro historico de viena",
+"nombres": [
+"Centro histórico de Viena",
+"Historic Centre of Vienna",
+"Centre historique de Vienne"
+],
+"en": [
+16.3699,
+48.2094
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AT",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "patrimoni-147"
+},
+{
+"tipo": "patrimonio",
+"q": "Parque Nacional de Mesa Verde",
+"nombres": [
+"Parque Nacional de Mesa Verde",
+"Mesa Verde National Park",
+"Parc national de Mesa Verde"
+],
+"en": [
+-108.485556,
+37.261667
+],
+"km": 15.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-148"
+},
+{
+"tipo": "lugar",
+"q": "Sgor na h-Ulaidh",
+"nombres": [
+"Sgor na h-Ulaidh",
+"Sgor na h-Ulaidh",
+"Sgor na h-Ulaidh",
+"Sgurr na h-Ulaidh",
+"Sgòr na h-Ulaidh",
+"Ulaidh"
+],
+"en": [
+-5.08006,
+56.6198
+],
+"km": 5,
+"desde": [
+-5.0845,
+56.269
+],
+"pais": "GB",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-149"
+},
+{
+"tipo": "estacion",
+"q": "estación Juneda",
+"nombres": [
+"Juneda",
+"Estación de Juneda"
+],
+"en": [
+0.825542,
+41.543933
+],
+"km": 1.2,
+"desde": [
+0.7361,
+41.5577
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-150"
+},
+{
+"tipo": "restaurante",
+"q": "Fitzgerald París",
+"nombres": [
+"FITZGERALD"
+],
+"en": [
+2.309905,
+48.85855
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-151"
+},
+{
+"tipo": "servicio",
+"q": "Servei de tutela dirigit a gent gran Santpedor",
+"nombres": [
+"Servei de tutela dirigit a gent gran"
+],
+"en": [
+1.835818,
+41.783664
+],
+"km": 8,
+"desde": [
+1.7952,
+41.6703
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "servicio-152"
+},
+{
+"tipo": "direccion",
+"q": "C/ Tenerias 2, Huesca",
+"nombres": [],
+"en": [
+-0.404517,
+42.140161
+],
+"km": 0.12,
+"desde": [
+-0.409,
+42.136
+],
+"pais": "ES",
+"fuente": "CartoCiudad (IGN), portales",
+"variante": "abreviatura",
+"conjunto": "precintado",
+"id": "direccion-153"
+},
+{
+"tipo": "lugar",
+"q": "outeiro grande",
+"nombres": [
+"Outeiro Grande",
+"Outeiro Grande"
+],
+"en": [
+-8.51517,
+39.56142
+],
+"km": 6,
+"desde": [
+-8.0999,
+39.7704
+],
+"pais": "PT",
+"fuente": "GeoNames",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "lugar-154"
+},
+{
+"tipo": "lugar",
+"q": "Jebel Imaerne",
+"nombres": [
+"Jebel Imarene",
+"Jebel Imarene",
+"Jebel Imararhen",
+"Jebel Imarene"
+],
+"en": [
+-5.63691,
+33.54219
+],
+"km": 5,
+"desde": [
+-5.1724,
+33.5416
+],
+"pais": "MA",
+"fuente": "GeoNames",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "lugar-155"
+},
+{
+"tipo": "restaurante",
+"q": "Los Amigos De Carlitos Buenos Aires",
+"nombres": [
+"LOS AMIGOS DE CARLITOS"
+],
+"en": [
+-58.374,
+-34.607612
+],
+"km": 0.25,
+"desde": [
+-58.3854,
+-34.5953
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-156"
+},
+{
+"tipo": "direccion",
+"q": "17 Rue Pierre de Fermat 66000 Perpignan",
+"nombres": [],
+"en": [
+2.892456,
+42.708877
+],
+"km": 0.12,
+"desde": [
+2.895,
+42.699
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-157"
+},
+{
+"tipo": "estacion",
+"q": "estción Osorno",
+"nombres": [
+"Osorno",
+"Estación de Osorno"
+],
+"en": [
+-4.357367,
+42.415077
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "estacion-158"
+},
+{
+"tipo": "codigo postal",
+"q": "CV35 7TH",
+"nombres": [],
+"en": [
+-1.630393,
+52.30109
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "codigopo-159"
+},
+{
+"tipo": "restaurante",
+"q": "El Bombon Buenos Aires",
+"nombres": [
+"EL BOMBON"
+],
+"en": [
+-58.436629,
+-34.625936
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-160"
+},
+{
+"tipo": "lugar",
+"q": "Bakewar",
+"nombres": [
+"Bakewar",
+"Bakewar",
+"Bakewar",
+"ba kai wa er",
+"bakeraara",
+"bakevara",
+"باکے وار",
+"बकेवर",
+"बकेवार",
+"বাকেৱার",
+"巴凯瓦尔",
+"巴凱瓦爾"
+],
+"en": [
+79.17625,
+26.66226
+],
+"km": 6,
+"desde": [
+79.0717,
+26.7494
+],
+"pais": "IN",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-161"
+},
+{
+"tipo": "patrimonio",
+"q": "Wadi Wurayah",
+"nombres": [
+"Wadi Wurayah",
+"Wadi Wurayah",
+"Wadi Wurayah"
+],
+"en": [
+56.265792,
+25.482331
+],
+"km": 15.6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AE",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-162"
+},
+{
+"tipo": "mercado",
+"q": "Shunfu Road Blk 320 (Shunfu Mart) Singapore",
+"nombres": [
+"Shunfu Road Blk 320 (Shunfu Mart)"
+],
+"en": [
+103.836965,
+1.352026
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "SG",
+"fuente": "NEA, hawker centres",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "mercado-163"
+},
+{
+"tipo": "patrimonio",
+"q": "Møns Klint",
+"nombres": [
+"Møns Klint",
+"Møns Klint",
+"Møns Klint"
+],
+"en": [
+12.498333,
+54.979167
+],
+"km": 8.4,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "DK",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-164"
+},
+{
+"tipo": "estacion",
+"q": "estación El Pimpollar",
+"nombres": [
+"El Pimpollar",
+"Estación de El Pimpollar"
+],
+"en": [
+-4.283541,
+40.567587
+],
+"km": 1.2,
+"desde": [
+-4.3785,
+40.6289
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-165"
+},
+{
+"tipo": "patrimonio",
+"q": "Central Amazon Conservation Comp",
+"nombres": [
+"Complejo de conservación de la Amazonia Central",
+"Central Amazon Conservation Complex",
+"Complexe de conservation de l’Amazonie centrale"
+],
+"en": [
+-62.068366,
+-2.28817
+],
+"km": 90,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "BR",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "patrimoni-166"
+},
+{
+"tipo": "lugar",
+"q": "Punta Cuntrasta",
+"nombres": [
+"Punta Cuntrasta",
+"Punta Cuntrasta",
+"Punta Cuntralta",
+"Punta Cuntrasta",
+"Punta la Cuntrasta"
+],
+"en": [
+8.67194,
+40.87306
+],
+"km": 5,
+"desde": [
+9.0733,
+41.0594
+],
+"pais": "IT",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-167"
+},
+{
+"tipo": "monumento",
+"q": "cómo llegar a DRASSANES Valencia",
+"nombres": [
+"DRASSANES"
+],
+"en": [
+-0.333591,
+39.461314
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "monumento-168"
+},
+{
+"tipo": "patrimonio",
+"q": "Choirokoitia",
+"nombres": [
+"Choirokoitia",
+"Choirokoitia",
+"Choirokoitia"
+],
+"en": [
+33.343943,
+34.796741
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CY",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-169"
+},
+{
+"tipo": "lugar",
+"q": "O Incio",
+"nombres": [
+"O Incio",
+"O Incio"
+],
+"en": [
+-7.35,
+42.63333
+],
+"km": 6,
+"desde": [
+-7.0124,
+42.812
+],
+"pais": "ES",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-170"
+},
+{
+"tipo": "patrimonio",
+"q": "Forjas de Engels",
+"nombres": [
+"Forjas de Engelsberg",
+"Engelsberg Ironworks",
+"Forges d'Engelsberg"
+],
+"en": [
+16.01,
+59.97
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "SE",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "patrimoni-171"
+},
+{
+"tipo": "lugar",
+"q": "Jezioro Dgał Wielki",
+"nombres": [
+"Jezioro Dgał Wielki",
+"Jezioro Dgal Wielki",
+"Jezioro Dgal Wielki",
+"Jezioro Dgał Wielki"
+],
+"en": [
+21.79325,
+54.10981
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "PL",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-172"
+},
+{
+"tipo": "restaurante",
+"q": "ormond collective",
+"nombres": [
+"Ormond Collective"
+],
+"en": [
+144.981412,
+-37.847525
+],
+"km": 0.25,
+"desde": [
+144.9884,
+-37.846
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "restauran-173"
+},
+{
+"tipo": "municipio",
+"q": "Moixent",
+"nombres": [
+"Moixent",
+"Moixent"
+],
+"en": [
+-0.797709,
+38.86451
+],
+"km": 9,
+"desde": [
+-5.5706,
+42.5987
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "municipio-174"
+},
+{
+"tipo": "restaurante",
+"q": "EL ESTAÃâO Buenos Aires",
+"nombres": [
+"EL ESTAÃâO"
+],
+"en": [
+-58.368201,
+-34.635411
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-175"
+},
+{
+"tipo": "restaurante",
+"q": "Saigon Quan",
+"nombres": [
+"Saigon Quan"
+],
+"en": [
+-97.69824,
+30.40832
+],
+"km": 0.25,
+"desde": [
+-97.705,
+30.4169
+],
+"pais": "US",
+"fuente": "City of Austin, food inspections",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-176"
+},
+{
+"tipo": "lugar",
+"q": "Núi Pho Thống",
+"nombres": [
+"Núi Pho Thống",
+"Nui Pho Thong",
+"Nui Pho Thong",
+"Núi Pho Thống"
+],
+"en": [
+103.10839,
+21.57166
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "VN",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-177"
+},
+{
+"tipo": "codigo postal",
+"q": "ng3 1je",
+"nombres": [],
+"en": [
+-1.135558,
+52.955384
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "codigopo-178"
+},
+{
+"tipo": "patrimonio",
+"q": "Old City of Zamość",
+"nombres": [
+"Ciudad vieja de Zamość",
+"Old City of Zamość",
+"Vieille ville de Zamość"
+],
+"en": [
+23.252778,
+50.716944
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "PL",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-179"
+},
+{
+"tipo": "restaurante",
+"q": "Ritual",
+"nombres": [
+"RITUAL"
+],
+"en": [
+-58.435627,
+-34.619857
+],
+"km": 0.25,
+"desde": [
+-58.4459,
+-34.6248
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-180"
+},
+{
+"tipo": "lugar",
+"q": "punta di serradu",
+"nombres": [
+"Punta di Serradu",
+"Punta di Serradu",
+"Punta di Serradu",
+"Torre di Sari"
+],
+"en": [
+9.09118,
+41.71105
+],
+"km": 5,
+"desde": [
+9.2565,
+41.6845
+],
+"pais": "FR",
+"fuente": "GeoNames",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "lugar-181"
+},
+{
+"tipo": "servicio",
+"q": "Assiscat Salut Barcelona",
+"nombres": [
+"Assiscat Salut"
+],
+"en": [
+2.151225,
+41.399993
+],
+"km": 8,
+"desde": [
+2.2285,
+41.271
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "servicio-182"
+},
+{
+"tipo": "lugar",
+"q": "Roche de Méubio",
+"nombres": [
+"Roche de Méubio",
+"Roche de Meubio",
+"Roche de Meubio",
+"Roche de Méubio"
+],
+"en": [
+6.87959,
+44.02304
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-183"
+},
+{
+"tipo": "restaurante",
+"q": "Axil Coffee Roasters",
+"nombres": [
+"Axil Coffee Roasters"
+],
+"en": [
+144.970109,
+-37.812815
+],
+"km": 0.25,
+"desde": [
+144.9503,
+-37.8073
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-184"
+},
+{
+"tipo": "comercio",
+"q": "focolare del garg",
+"nombres": [
+"focolare del gargano"
+],
+"en": [
+9.161256,
+45.462761
+],
+"km": 0.25,
+"desde": [
+9.1613,
+45.4662
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "comercio-185"
+},
+{
+"tipo": "restaurante",
+"q": "La Cremerie Du 17 Eme",
+"nombres": [
+"LA CREMERIE DU 17 EME"
+],
+"en": [
+2.320697,
+48.887864
+],
+"km": 0.25,
+"desde": [
+2.3091,
+48.8957
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-186"
+},
+{
+"tipo": "lugar",
+"q": "pico da catarina vieira",
+"nombres": [
+"Pico da Catarina Vieira",
+"Pico da Catarina Vieira",
+"Pico da Catarina Vieira",
+"Pico de Catharina Vieira"
+],
+"en": [
+-27.31667,
+38.71667
+],
+"km": 5,
+"desde": [
+-27.6494,
+38.4404
+],
+"pais": "PT",
+"fuente": "GeoNames",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "lugar-187"
+},
+{
+"tipo": "comercio",
+"q": "red sea americano bar Milano",
+"nombres": [
+"red sea americano bar"
+],
+"en": [
+9.137882,
+45.473155
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "comercio-188"
+},
+{
+"tipo": "direccion",
+"q": "Rua Fermin Rivera 7, Lugo",
+"nombres": [],
+"en": [
+-7.568508,
+43.000418
+],
+"km": 0.12,
+"desde": [
+-7.556,
+43.012
+],
+"pais": "ES",
+"fuente": "CartoCiudad (IGN), portales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-189"
+},
+{
+"tipo": "restaurante",
+"q": "Anush",
+"nombres": [
+"ANUSH"
+],
+"en": [
+-58.432047,
+-34.592514
+],
+"km": 0.25,
+"desde": [
+-58.4346,
+-34.5979
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-190"
+},
+{
+"tipo": "restaurante",
+"q": "Frizz Et Flame París",
+"nombres": [
+"FRIZZ ET FLAME"
+],
+"en": [
+2.399003,
+48.874491
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-191"
+},
+{
+"tipo": "restaurante",
+"q": "Tassicna",
+"nombres": [
+"TASSINCA"
+],
+"en": [
+2.290805,
+48.842329
+],
+"km": 0.25,
+"desde": [
+2.2762,
+48.8327
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "restauran-192"
+},
+{
+"tipo": "restaurante",
+"q": "My French Buenos Aires",
+"nombres": [
+"MY FRENCH"
+],
+"en": [
+-58.404983,
+-34.587552
+],
+"km": 0.25,
+"desde": [
+-58.4076,
+-34.5818
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-193"
+},
+{
+"tipo": "estacion",
+"q": "gare Seugy",
+"nombres": [
+"Seugy",
+"Gare de Seugy"
+],
+"en": [
+2.398912,
+49.118992
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-194"
+},
+{
+"tipo": "restaurante",
+"q": "Hey! I am Yogost Boston",
+"nombres": [
+"Hey! I am Yogost"
+],
+"en": [
+-71.13174,
+42.35317
+],
+"km": 0.25,
+"desde": [
+-71.1428,
+42.3489
+],
+"pais": "US",
+"fuente": "City of Boston, active food licenses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-195"
+},
+{
+"tipo": "patrimonio",
+"q": "Archaeological Area of Agrigento",
+"nombres": [
+"Zona arqueológica de Agrigento",
+"Archaeological Area of Agrigento",
+"Zone archéologique d’Agrigente"
+],
+"en": [
+13.593333,
+37.289722
+],
+"km": 5.6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "IT",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-196"
+},
+{
+"tipo": "mercado",
+"q": "Dunman Food Centre Singapore",
+"nombres": [
+"Dunman Food Centre"
+],
+"en": [
+103.901825,
+1.309418
+],
+"km": 0.3,
+"desde": [
+103.85,
+1.29
+],
+"pais": "SG",
+"fuente": "NEA, hawker centres",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "mercado-197"
+},
+{
+"tipo": "restaurante",
+"q": "Molinari's",
+"nombres": [
+"Molinari's"
+],
+"en": [
+-71.055947,
+42.283224
+],
+"km": 0.25,
+"desde": [
+-71.0484,
+42.2803
+],
+"pais": "US",
+"fuente": "City of Boston, active food licenses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-198"
+},
+{
+"tipo": "restaurante",
+"q": "Decker Middle Sch",
+"nombres": [
+"Decker Middle School"
+],
+"en": [
+-97.61814,
+30.30742
+],
+"km": 0.25,
+"desde": [
+-97.6103,
+30.2963
+],
+"pais": "US",
+"fuente": "City of Austin, food inspections",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "restauran-199"
+},
+{
+"tipo": "codigo postal",
+"q": "G72 7AH",
+"nombres": [],
+"en": [
+-4.188647,
+55.818613
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "codigopo-200"
+},
+{
+"tipo": "direccion",
+"q": "3 rue francoeur, 75018 paris",
+"nombres": [],
+"en": [
+2.342232,
+48.89011
+],
+"km": 0.12,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "direccion-201"
+},
+{
+"tipo": "salud",
+"q": "Adobu Primary Health Centre",
+"nombres": [
+"Adobu Primary Health Centre"
+],
+"en": [
+6.0021,
+5.1191
+],
+"km": 3,
+"desde": [
+6.1695,
+4.9871
+],
+"pais": "NG",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "salud-202"
+},
+{
+"tipo": "comercio",
+"q": "Kenny Hoots New Orleans",
+"nombres": [
+"KENNY HOOTS"
+],
+"en": [
+-90.05398,
+29.966639
+],
+"km": 0.25,
+"desde": [
+-90.0357,
+29.9553
+],
+"pais": "US",
+"fuente": "City of New Orleans, business licenses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "comercio-203"
+},
+{
+"tipo": "municipio",
+"q": "tordehumos",
+"nombres": [
+"Tordehumos",
+"Tordehumos"
+],
+"en": [
+-5.161322,
+41.805726
+],
+"km": 9,
+"desde": [
+-5.9845,
+37.3891
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "municipio-204"
+},
+{
+"tipo": "coordenadas",
+"q": "58°49'33.1\"N 16°58'38.8\"W",
+"nombres": [],
+"en": [
+-16.977456,
+58.825857
+],
+"km": 0.1,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "--",
+"fuente": "Punto al azar",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "coordenad-205"
+},
+{
+"tipo": "patrimonio",
+"q": "busca Parque Nacional Isla del Coco",
+"nombres": [
+"Parque Nacional Isla del Coco",
+"Cocos Island National Park",
+"Parc national de l'île Cocos"
+],
+"en": [
+-87.066667,
+5.533333
+],
+"km": 40.8,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CR",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "patrimoni-206"
+},
+{
+"tipo": "aeropuerto",
+"q": "Stockton airport",
+"nombres": [
+"Stockton Metropolitan Airport",
+"Stockton airport",
+"aeropuerto de Stockton"
+],
+"en": [
+-121.238079,
+37.893279
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "aeropuert-207"
+},
+{
+"tipo": "aeropuerto",
+"q": "Nampula Airp",
+"nombres": [
+"Nampula Airport",
+"Nampula airport",
+"aeropuerto de Nampula"
+],
+"en": [
+39.281799,
+-15.1056
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "MZ",
+"fuente": "OurAirports",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "aeropuert-208"
+},
+{
+"tipo": "patrimonio",
+"q": "Lednice-Valtice Cultural Lands",
+"nombres": [
+"Paisaje cultural de Lednice-Valtice",
+"Lednice-Valtice Cultural Landscape",
+"Paysage culturel de Lednice-Valtice"
+],
+"en": [
+16.803386,
+48.799944
+],
+"km": 13.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CZ",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "patrimoni-209"
+},
+{
+"tipo": "restaurante",
+"q": "Supersede Coffee",
+"nombres": [
+"Supersede Coffee"
+],
+"en": [
+144.957205,
+-37.807657
+],
+"km": 0.25,
+"desde": [
+144.9373,
+-37.8072
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-210"
+},
+{
+"tipo": "aeropuerto",
+"q": "Sta Cruz de la Palma, La Palma Island airport",
+"nombres": [
+"La Palma Airport",
+"Sta Cruz de la Palma, La Palma Island airport",
+"aeropuerto de Sta Cruz de la Palma, La Palma Island"
+],
+"en": [
+-17.7556,
+28.626499
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "aeropuert-211"
+},
+{
+"tipo": "restaurante",
+"q": "New Concepttion París",
+"nombres": [
+"NEW CONCEPTION"
+],
+"en": [
+2.346409,
+48.86563
+],
+"km": 0.25,
+"desde": [
+2.3297,
+48.8581
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "restauran-212"
+},
+{
+"tipo": "patrimonio",
+"q": "Palmeral of Elche",
+"nombres": [
+"Palmeral de Elche",
+"Palmeral of Elche",
+"Palmeraie d’Elche"
+],
+"en": [
+-0.716667,
+38.266667
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-213"
+},
+{
+"tipo": "lugar",
+"q": "Vârful Brăneasa",
+"nombres": [
+"Vârful Brăneasa",
+"Varful Braneasa",
+"Varful Braneasa",
+"Vârful Brăneasa"
+],
+"en": [
+24.04236,
+45.57811
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "RO",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-214"
+},
+{
+"tipo": "restaurante",
+"q": "Musti Döner Gelsenkirchen",
+"nombres": [
+"Musti Döner"
+],
+"en": [
+7.118412,
+51.58087
+],
+"km": 0.25,
+"desde": [
+7.1134,
+51.5698
+],
+"pais": "DE",
+"fuente": "GovData, gewerbe-gastronomie-der-stadt-gelsenkirchen",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-215"
+},
+{
+"tipo": "aeropuerto",
+"q": "aeropuerto de Asmara",
+"nombres": [
+"Asmara International Airport",
+"Asmara airport",
+"aeropuerto de Asmara"
+],
+"en": [
+38.910702,
+15.2919
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ER",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "aeropuert-216"
+},
+{
+"tipo": "lugar",
+"q": "Pematang Genting Kayu Aro",
+"nombres": [
+"Pematang Genting Kayu Aro",
+"Pematang Genting Kayu Aro",
+"Pematang Genting Kayu Aro"
+],
+"en": [
+101.9291,
+-2.6944
+],
+"km": 5,
+"desde": [
+101.5725,
+-2.9036
+],
+"pais": "ID",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-217"
+},
+{
+"tipo": "restaurante",
+"q": "Giulio Rebellato",
+"nombres": [
+"GIULIO REBELLATO"
+],
+"en": [
+2.281631,
+48.868574
+],
+"km": 0.25,
+"desde": [
+2.2831,
+48.8743
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-218"
+},
+{
+"tipo": "restaurante",
+"q": "madero city",
+"nombres": [
+"MADERO CITY"
+],
+"en": [
+-58.370627,
+-34.60311
+],
+"km": 0.25,
+"desde": [
+-58.3605,
+-34.606
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "restauran-219"
+},
+{
+"tipo": "restaurante",
+"q": "Villa Sombrero Resstaurant",
+"nombres": [
+"Villa Sombrero Restaurant"
+],
+"en": [
+-71.07551,
+42.32487
+],
+"km": 0.25,
+"desde": [
+-71.0716,
+42.3397
+],
+"pais": "US",
+"fuente": "City of Boston, active food licenses",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "restauran-220"
+},
+{
+"tipo": "restaurante",
+"q": "Naoko",
+"nombres": [
+"NAOKO"
+],
+"en": [
+2.333334,
+48.886284
+],
+"km": 0.25,
+"desde": [
+2.3487,
+48.8804
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-221"
+},
+{
+"tipo": "restaurante",
+"q": "Bella Roma",
+"nombres": [
+"BELLA ROMA"
+],
+"en": [
+-58.503919,
+-34.564192
+],
+"km": 0.25,
+"desde": [
+-58.5015,
+-34.55
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-222"
+},
+{
+"tipo": "comercio",
+"q": "bar trattoria bocciofila",
+"nombres": [
+"bar trattoria bocciofila"
+],
+"en": [
+9.216999,
+45.449064
+],
+"km": 0.25,
+"desde": [
+9.2289,
+45.4358
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "comercio-223"
+},
+{
+"tipo": "estacion",
+"q": "estación Plasencia De Jalón",
+"nombres": [
+"Plasencia De Jalón",
+"Estación de Plasencia De Jalón"
+],
+"en": [
+-1.234237,
+41.68935
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-224"
+},
+{
+"tipo": "restaurante",
+"q": "Amicus Espresso Melbourne",
+"nombres": [
+"Amicus Espresso"
+],
+"en": [
+144.960034,
+-37.80241
+],
+"km": 0.25,
+"desde": [
+144.9505,
+-37.8137
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-225"
+},
+{
+"tipo": "restaurante",
+"q": "Doubletree Club Hotel Aus",
+"nombres": [
+"Doubletree Club Hotel"
+],
+"en": [
+-97.72908,
+30.27764
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "City of Austin, food inspections",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "restauran-226"
+},
+{
+"tipo": "patrimonio",
+"q": "Old City of Acre",
+"nombres": [
+"Ciudad vieja de Acre",
+"Old City of Acre",
+"Vieille ville d’Acre"
+],
+"en": [
+35.068889,
+32.921667
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "IL",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-227"
+},
+{
+"tipo": "restaurante",
+"q": "Hitonigiri",
+"nombres": [
+"HITONIGIRI"
+],
+"en": [
+2.292374,
+48.83535
+],
+"km": 0.25,
+"desde": [
+2.2872,
+48.8315
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-228"
+},
+{
+"tipo": "direccion",
+"q": "16 Rue Duguesclin 59000 Lille",
+"nombres": [],
+"en": [
+3.057114,
+50.618859
+],
+"km": 0.12,
+"desde": [
+3.057,
+50.629
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-229"
+},
+{
+"tipo": "monumento",
+"q": "4-Alquería de Alba y Ermita",
+"nombres": [
+"4-Alquería de Alba y Ermita"
+],
+"en": [
+-0.402279,
+39.437402
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "monumento-230"
+},
+{
+"tipo": "restaurante",
+"q": "Le Nesle París",
+"nombres": [
+"LE NESLE"
+],
+"en": [
+2.339577,
+48.855147
+],
+"km": 0.25,
+"desde": [
+2.3252,
+48.8506
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-231"
+},
+{
+"tipo": "restaurante",
+"q": "Sindbad Gelsenk",
+"nombres": [
+"Sindbad"
+],
+"en": [
+7.10248,
+51.507155
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "DE",
+"fuente": "GovData, gewerbe-gastronomie-der-stadt-gelsenkirchen",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "restauran-232"
+},
+{
+"tipo": "lugar",
+"q": "llévame a Nisida Trachilos",
+"nombres": [
+"Nisída Tráchilos",
+"Nisida Trachilos",
+"Nisida Trachilos",
+"Nisis Trachilos",
+"Nisis Trakhilos",
+"Nisída Tráchilos",
+"Nisís Tráchilos",
+"Nisís Trákhilos",
+"Trachilo",
+"Trachilos",
+"Νησίδα Τράχηλος",
+"Νησίς Τράχηλος",
+"Τράχηλος"
+],
+"en": [
+26.13098,
+34.92036
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "GR",
+"fuente": "GeoNames",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "lugar-233"
+},
+{
+"tipo": "direccion",
+"q": "Hochterppoort 3, 6211BT Maastricht",
+"nombres": [],
+"en": [
+5.69037,
+50.853994
+],
+"km": 0.12,
+"desde": [
+5.6909,
+50.8514
+],
+"pais": "NL",
+"fuente": "PDOK, BAG",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "direccion-234"
+},
+{
+"tipo": "aeropuerto",
+"q": "Chokurdah airport",
+"nombres": [
+"Chokurdakh Airport",
+"Chokurdah airport",
+"aeropuerto de Chokurdah"
+],
+"en": [
+147.901993,
+70.6231
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "RU",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "aeropuert-235"
+},
+{
+"tipo": "restaurante",
+"q": "chez hong",
+"nombres": [
+"CHEZ HONG"
+],
+"en": [
+2.386417,
+48.85916
+],
+"km": 0.25,
+"desde": [
+2.3834,
+48.852
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "restauran-236"
+},
+{
+"tipo": "lugar",
+"q": "Midland Isle",
+"nombres": [
+"Midland Isle",
+"Midland Isle",
+"Middleholm",
+"Midland Isle"
+],
+"en": [
+-5.26441,
+51.73518
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "GB",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-237"
+},
+{
+"tipo": "direccion",
+"q": "Nina Griegs gate 6, 5015 Bergen",
+"nombres": [],
+"en": [
+5.326635,
+60.389112
+],
+"km": 0.12,
+"desde": [
+5.3221,
+60.3913
+],
+"pais": "NO",
+"fuente": "Kartverket, adresser",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-238"
+},
+{
+"tipo": "municipio",
+"q": "La Peña, Salamanca",
+"nombres": [
+"La Peña",
+"La Peña"
+],
+"en": [
+-6.522555,
+41.174023
+],
+"km": 9,
+"desde": [
+-5.9845,
+37.3891
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "municipio-239"
+},
+{
+"tipo": "rural",
+"q": "Bioiberica Olèr",
+"nombres": [
+"BIOIBERICA"
+],
+"en": [
+1.724473,
+41.319289
+],
+"km": 8,
+"desde": [
+1.7449,
+41.2807
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro d'alimentació animal",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "rural-240"
+},
+{
+"tipo": "comercio",
+"q": "bar droia",
+"nombres": [
+"bar doria"
+],
+"en": [
+9.218419,
+45.47598
+],
+"km": 0.25,
+"desde": [
+9.2121,
+45.4889
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "comercio-241"
+},
+{
+"tipo": "salud",
+"q": "Iro Model Health Clinic",
+"nombres": [
+"Iro Model Health Clinic"
+],
+"en": [
+3.3667,
+6.8833
+],
+"km": 3,
+"desde": [
+3.6664,
+6.9318
+],
+"pais": "NG",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "salud-242"
+},
+{
+"tipo": "restaurante",
+"q": "MassMutual Bos",
+"nombres": [
+"MassMutual"
+],
+"en": [
+-71.044996,
+42.353768
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "City of Boston, active food licenses",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "restauran-243"
+},
+{
+"tipo": "estacion",
+"q": "estación Poo",
+"nombres": [
+"Poo",
+"Estación de Poo"
+],
+"en": [
+-4.78189,
+43.42429
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-244"
+},
+{
+"tipo": "lugar",
+"q": "llévame a Rio Salso-Case Bernardi",
+"nombres": [
+"Rio Salso-Case Bernardi",
+"Rio Salso-Case Bernardi",
+"Rio Salso-Case Bernardi"
+],
+"en": [
+12.69031,
+43.83439
+],
+"km": 6,
+"desde": [
+12.4205,
+43.8323
+],
+"pais": "IT",
+"fuente": "GeoNames",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "lugar-245"
+},
+{
+"tipo": "salud",
+"q": "St Marc Centre de Sant├⌐",
+"nombres": [
+"St Marc Centre de Sant├⌐"
+],
+"en": [
+11.5236,
+4.225
+],
+"km": 3,
+"desde": [
+11.7027,
+4.3768
+],
+"pais": "CM",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "salud-246"
+},
+{
+"tipo": "direccion",
+"q": "Pasaje, Pasadizo Joan Xxiii 2, Palma",
+"nombres": [],
+"en": [
+2.652391,
+39.574385
+],
+"km": 0.12,
+"desde": [
+2.65,
+39.57
+],
+"pais": "ES",
+"fuente": "CartoCiudad (IGN), portales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-247"
+},
+{
+"tipo": "direccion",
+"q": "17 avenue de lattre de tassigny 64100 bayonne",
+"nombres": [],
+"en": [
+-1.47116,
+43.502761
+],
+"km": 0.12,
+"desde": [
+-1.475,
+43.493
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "direccion-248"
+},
+{
+"tipo": "aeropuerto",
+"q": "Ushuaia - Malvinas Argentinas International Airport",
+"nombres": [
+"Ushuaia - Malvinas Argentinas International Airport",
+"Ushuaia airport",
+"aeropuerto de Ushuaia"
+],
+"en": [
+-68.2958,
+-54.8433
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AR",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "aeropuert-249"
+},
+{
+"tipo": "direccion",
+"q": "quiero ir a Zumardi Mazarredo 9, Bilbao",
+"nombres": [],
+"en": [
+-2.929157,
+43.263241
+],
+"km": 0.12,
+"desde": [
+-2.935,
+43.263
+],
+"pais": "ES",
+"fuente": "CartoCiudad (IGN), portales",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "direccion-250"
+},
+{
+"tipo": "monumento",
+"q": "ESGLÉSIA PARROQUIAL DE LA PASSIÓ DEL SENYOR Valencia",
+"nombres": [
+"ESGLÉSIA PARROQUIAL DE LA PASSIÓ DEL SENYOR"
+],
+"en": [
+-0.400588,
+39.466835
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "monumento-251"
+},
+{
+"tipo": "restaurante",
+"q": "Puerto Deseado",
+"nombres": [
+"PUERTO DESEADO"
+],
+"en": [
+-58.48743,
+-34.629991
+],
+"km": 0.25,
+"desde": [
+-58.4743,
+-34.6245
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-252"
+},
+{
+"tipo": "direccion",
+"q": "Via Via Anfossi Augusto N. 28 , isolato:059, accesso: accesso esterno, (z.d. 4) 28, Milano",
+"nombres": [],
+"en": [
+9.213508,
+45.459192
+],
+"km": 0.15,
+"desde": [
+9.19,
+45.464
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-253"
+},
+{
+"tipo": "restaurante",
+"q": "Crystal Hotel París",
+"nombres": [
+"CRYSTAL HOTEL"
+],
+"en": [
+2.332752,
+48.854371
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-254"
+},
+{
+"tipo": "monumento",
+"q": "BANCAIXA - CAIXA D'ESTALVIS DE VALÈNCIA",
+"nombres": [
+"BANCAIXA - CAIXA D'ESTALVIS DE VALÈNCIA"
+],
+"en": [
+-0.370122,
+39.473172
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "monumento-255"
+},
+{
+"tipo": "patrimonio",
+"q": "Sitio arqueológico de Al Zubarah",
+"nombres": [
+"Sitio arqueológico de Al Zubarah",
+"Al Zubarah Archaeological Site",
+"Site archéologique d’Al Zubarah"
+],
+"en": [
+51.029722,
+25.978056
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "QA",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-256"
+},
+{
+"tipo": "lugar",
+"q": "monte rudedu",
+"nombres": [
+"Monte Rudedu",
+"Monte Rudedu",
+"Monte Rudedo",
+"Monte Rudedu",
+"Punta del Rumani"
+],
+"en": [
+8.22222,
+40.57222
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "IT",
+"fuente": "GeoNames",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "lugar-257"
+},
+{
+"tipo": "lugar",
+"q": "Frankton",
+"nombres": [
+"Frankton",
+"Frankton",
+"Frankton Wharf"
+],
+"en": [
+168.73361,
+-45.02125
+],
+"km": 6,
+"desde": [
+168.4247,
+-44.6884
+],
+"pais": "NZ",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-258"
+},
+{
+"tipo": "restaurante",
+"q": "From Scratch",
+"nombres": [
+"From Scratch"
+],
+"en": [
+-71.168372,
+42.35049
+],
+"km": 0.25,
+"desde": [
+-71.1583,
+42.3402
+],
+"pais": "US",
+"fuente": "City of Boston, active food licenses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-259"
+},
+{
+"tipo": "restaurante",
+"q": "Malay Momma Melbourne",
+"nombres": [
+"Malay Momma"
+],
+"en": [
+144.963729,
+-37.824093
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-260"
+},
+{
+"tipo": "comercio",
+"q": "llévame a Mardi Gras Zone Grocery New Orleans",
+"nombres": [
+"MARDI GRAS ZONE GROCERY"
+],
+"en": [
+-90.050346,
+29.964497
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "City of New Orleans, business licenses",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "comercio-261"
+},
+{
+"tipo": "aeropuerto",
+"q": "Sardar Vallabh Patel International Airp",
+"nombres": [
+"Sardar Vallabh Patel International Airport",
+"Ahmedabad airport",
+"aeropuerto de Ahmedabad"
+],
+"en": [
+72.634697,
+23.0772
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "IN",
+"fuente": "OurAirports",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "aeropuert-262"
+},
+{
+"tipo": "comercio",
+"q": "Catalog Collection - C Collection",
+"nombres": [
+"CATALOG COLLECTION - C COLLECTION"
+],
+"en": [
+-90.089461,
+29.922501
+],
+"km": 0.25,
+"desde": [
+-90.0827,
+29.9198
+],
+"pais": "US",
+"fuente": "City of New Orleans, business licenses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "comercio-263"
+},
+{
+"tipo": "estacion",
+"q": "estación La Mothe-Achard",
+"nombres": [
+"La Mothe-Achard",
+"Gare de La Mothe-Achard"
+],
+"en": [
+-1.659636,
+46.606865
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "otro idioma",
+"conjunto": "precintado",
+"id": "estacion-264"
+},
+{
+"tipo": "rural",
+"q": "Mercedes Bistuer Puyuelo Pont de Suert, el",
+"nombres": [
+"MERCEDES BISTUER PUYUELO"
+],
+"en": [
+0.800379,
+42.393987
+],
+"km": 8,
+"desde": [
+0.8996,
+42.37
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro d'alimentació animal",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "rural-265"
+},
+{
+"tipo": "direccion",
+"q": "17 Avenue George V, 75008 Paris",
+"nombres": [],
+"en": [
+2.301023,
+48.866826
+],
+"km": 0.12,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-266"
+},
+{
+"tipo": "lugar",
+"q": "Campos y Salave",
+"nombres": [
+"Campos y Salave",
+"Campos y Salave",
+"Campos y Salave",
+"Santa Maria",
+"Santa María"
+],
+"en": [
+-6.88333,
+43.55
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-267"
+},
+{
+"tipo": "restaurante",
+"q": "Le Pelleport París",
+"nombres": [
+"LE PELLEPORT"
+],
+"en": [
+2.401446,
+48.868496
+],
+"km": 0.25,
+"desde": [
+2.4144,
+48.8768
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-268"
+},
+{
+"tipo": "municipio",
+"q": "Ateca, Zaragoza",
+"nombres": [
+"Ateca",
+"Ateca"
+],
+"en": [
+-1.810115,
+41.346735
+],
+"km": 9,
+"desde": [
+-5.9845,
+37.3891
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "municipio-269"
+},
+{
+"tipo": "coordenadas",
+"q": "36.95379N 122.02372E",
+"nombres": [],
+"en": [
+122.023716,
+36.953793
+],
+"km": 0.1,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "--",
+"fuente": "Punto al azar",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "coordenad-270"
+},
+{
+"tipo": "direccion",
+"q": "Calle Carrera De Jesus 49, Jaén",
+"nombres": [],
+"en": [
+-3.794606,
+37.76291
+],
+"km": 0.12,
+"desde": [
+-3.79,
+37.77
+],
+"pais": "ES",
+"fuente": "CartoCiudad (IGN), portales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-271"
+},
+{
+"tipo": "comercio",
+"q": "caffe della piazzetta Milano",
+"nombres": [
+"caffe della piazzetta"
+],
+"en": [
+9.224509,
+45.499732
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "comercio-272"
+},
+{
+"tipo": "patrimonio",
+"q": "Tippasa",
+"nombres": [
+"Tipasa",
+"Tipasa",
+"Tipasa"
+],
+"en": [
+2.483722,
+36.587222
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "DZ",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "patrimoni-273"
+},
+{
+"tipo": "monumento",
+"q": "4-LA ACEQUIA DE FAVARA Valencia",
+"nombres": [
+"4-LA ACEQUIA DE FAVARA"
+],
+"en": [
+-0.391714,
+39.461371
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "monumento-274"
+},
+{
+"tipo": "servicio",
+"q": "llar residencia verdaguer igualada",
+"nombres": [
+"Llar residència Verdaguer"
+],
+"en": [
+1.614514,
+41.585945
+],
+"km": 8,
+"desde": [
+1.5097,
+41.6544
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "servicio-275"
+},
+{
+"tipo": "restaurante",
+"q": "La Galeria Cafe And Tapas",
+"nombres": [
+"La Galeria Cafe And Tapas"
+],
+"en": [
+144.929929,
+-37.79361
+],
+"km": 0.25,
+"desde": [
+144.947,
+-37.784
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-276"
+},
+{
+"tipo": "restaurante",
+"q": "Bombona",
+"nombres": [
+"BOMBONA"
+],
+"en": [
+2.312832,
+48.851698
+],
+"km": 0.25,
+"desde": [
+2.3137,
+48.8452
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-277"
+},
+{
+"tipo": "comercio",
+"q": "Two Sisters On Bourbon New Orle",
+"nombres": [
+"TWO SISTERS ON BOURBON"
+],
+"en": [
+-90.066017,
+29.958067
+],
+"km": 0.25,
+"desde": [
+-90.0801,
+29.9613
+],
+"pais": "US",
+"fuente": "City of New Orleans, business licenses",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "comercio-278"
+},
+{
+"tipo": "monumento",
+"q": "COL·LEGI DEL SAGRAT COR DE JESÚS Vale",
+"nombres": [
+"COL·LEGI DEL SAGRAT COR DE JESÚS"
+],
+"en": [
+-0.374818,
+39.478511
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "monumento-279"
+},
+{
+"tipo": "servicio",
+"q": "Servei prelaboral Associació Alba Tàrrega",
+"nombres": [
+"Servei prelaboral Associació Alba"
+],
+"en": [
+1.141666,
+41.67267
+],
+"km": 8,
+"desde": [
+1.3262,
+41.8128
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "servicio-280"
+},
+{
+"tipo": "estacion",
+"q": "train station Cuevas",
+"nombres": [
+"Cuevas",
+"Estación de Cuevas"
+],
+"en": [
+-5.073302,
+43.431144
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "otro idioma",
+"conjunto": "precintado",
+"id": "estacion-281"
+},
+{
+"tipo": "restaurante",
+"q": "haley house boston",
+"nombres": [
+"HALEY HOUSE"
+],
+"en": [
+-71.082521,
+42.332035
+],
+"km": 0.25,
+"desde": [
+-71.0964,
+42.3377
+],
+"pais": "US",
+"fuente": "City of Boston, active food licenses",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "restauran-282"
+},
+{
+"tipo": "servicio",
+"q": "cómo llegar a Residència Sant Salvador Sant Cugat del Vallès",
+"nombres": [
+"Residència Sant Salvador"
+],
+"en": [
+2.073057,
+41.461958
+],
+"km": 8,
+"desde": [
+2.1807,
+41.5154
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "servicio-283"
+},
+{
+"tipo": "lugar",
+"q": "Wylewa",
+"nombres": [
+"Wylewa",
+"Wylewa"
+],
+"en": [
+22.62257,
+50.19152
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "PL",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-284"
+},
+{
+"tipo": "lugar",
+"q": "Mar de Cristal",
+"nombres": [
+"Mar de Cristal",
+"Mar de Cristal"
+],
+"en": [
+-0.76349,
+37.64074
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-285"
+},
+{
+"tipo": "lugar",
+"q": "dónde está Alto del Chamizal",
+"nombres": [
+"Alto del Chamizal",
+"Alto del Chamizal",
+"Alto del Chamizal",
+"Alto del Chamizo"
+],
+"en": [
+-72.18708,
+-35.35723
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CL",
+"fuente": "GeoNames",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "lugar-286"
+},
+{
+"tipo": "lugar",
+"q": "quiero ir a Serra da Gávea",
+"nombres": [
+"Serra da Gávea",
+"Serra da Gavea",
+"Serra da Gavea",
+"Serra da Gávea"
+],
+"en": [
+-8.71667,
+41.93333
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "PT",
+"fuente": "GeoNames",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "lugar-287"
+},
+{
+"tipo": "lugar",
+"q": "cómo llegar a Cerro Gandí",
+"nombres": [
+"Cerro Gandí",
+"Cerro Gandi",
+"Cerro Gandi",
+"Cerro Gandí"
+],
+"en": [
+-77.45659,
+8.50804
+],
+"km": 5,
+"desde": [
+-77.6512,
+8.2533
+],
+"pais": "CO",
+"fuente": "GeoNames",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "lugar-288"
+},
+{
+"tipo": "estacion",
+"q": "estación de tren de Linares-Congostinas",
+"nombres": [
+"Linares-Congostinas",
+"Estación de Linares-Congostinas"
+],
+"en": [
+-5.772162,
+43.101743
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-289"
+},
+{
+"tipo": "direccion",
+"q": "V. Via Solferino N. 29 (z.d. 1) 29, Milano",
+"nombres": [],
+"en": [
+9.188315,
+45.47877
+],
+"km": 0.15,
+"desde": [
+9.19,
+45.464
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "abreviatura",
+"conjunto": "precintado",
+"id": "direccion-290"
+},
+{
+"tipo": "monumento",
+"q": "5-Alquerías de la huerta de Faitanar",
+"nombres": [
+"5-Alquerías de la huerta de Faitanar"
+],
+"en": [
+-0.40775,
+39.444358
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "monumento-291"
+},
+{
+"tipo": "estacion",
+"q": "estación de La Trinité Victor",
+"nombres": [
+"La Trinité Victor",
+"Gare de La Trinité Victor"
+],
+"en": [
+7.31146,
+43.742785
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-292"
+},
+{
+"tipo": "estacion",
+"q": "estacion de tren de cerdido",
+"nombres": [
+"Cerdido",
+"Estación de Cerdido"
+],
+"en": [
+-7.93431,
+43.587343
+],
+"km": 1.2,
+"desde": [
+-7.9329,
+43.522
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "estacion-293"
+},
+{
+"tipo": "lugar",
+"q": "Lakhyabad",
+"nombres": [
+"Lakhyabad",
+"Lakhyabad",
+"Lakhyabad",
+"Lakhyābād",
+"Lakkhjabad",
+"Layabad",
+"Loyabad",
+"loyabada",
+"luo ye ba de",
+"Лакхябад",
+"लोयाबाद",
+"লোয়াবাদ",
+"洛耶巴德"
+],
+"en": [
+86.66667,
+23.66667
+],
+"km": 6,
+"desde": [
+86.9814,
+23.9422
+],
+"pais": "IN",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-294"
+},
+{
+"tipo": "lugar",
+"q": "Monut De Salis",
+"nombres": [
+"Mount De Salis",
+"Mount De Salis",
+"De Salis Hill",
+"Mount De Salis"
+],
+"en": [
+149.1012,
+-35.6318
+],
+"km": 5,
+"desde": [
+149.5496,
+-35.9139
+],
+"pais": "AU",
+"fuente": "GeoNames",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "lugar-295"
+},
+{
+"tipo": "estacion",
+"q": "estación de Porchefontaine",
+"nombres": [
+"Porchefontaine",
+"Gare de Porchefontaine"
+],
+"en": [
+2.154016,
+48.796938
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-296"
+},
+{
+"tipo": "rural",
+"q": "Juan García Galindo Lleida",
+"nombres": [
+"JUAN GARCÍA GALINDO"
+],
+"en": [
+0.581437,
+41.631205
+],
+"km": 8,
+"desde": [
+0.613,
+41.6062
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro d'alimentació animal",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "rural-297"
+},
+{
+"tipo": "servicio",
+"q": "La llar del Bisaura Sant Quirze de Besora",
+"nombres": [
+"La llar del Bisaura"
+],
+"en": [
+2.229789,
+42.102797
+],
+"km": 8,
+"desde": [
+2.2459,
+42.2211
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "servicio-298"
+},
+{
+"tipo": "rural",
+"q": "Baucells Alibes Masies de Voltregà, les",
+"nombres": [
+"BAUCELLS ALIBES"
+],
+"en": [
+2.226563,
+42.023623
+],
+"km": 8,
+"desde": [
+2.2969,
+42.0427
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro d'alimentació animal",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "rural-299"
+},
+{
+"tipo": "restaurante",
+"q": "Burger Brothers",
+"nombres": [
+"Burger Brothers"
+],
+"en": [
+7.053124,
+51.576931
+],
+"km": 0.25,
+"desde": [
+7.0416,
+51.5683
+],
+"pais": "DE",
+"fuente": "GovData, gewerbe-gastronomie-der-stadt-gelsenkirchen",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-300"
+},
+{
+"tipo": "patrimonio",
+"q": "Valle del Madriu-Perafi",
+"nombres": [
+"Valle del Madriu-Perafita-Claror",
+"Madriu-Perafita-Claror Valley",
+"La Vallée du Madriu-Perafita-Claror"
+],
+"en": [
+1.595556,
+42.494722
+],
+"km": 8.5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AD",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "patrimoni-301"
+},
+{
+"tipo": "monumento",
+"q": "1-Núcleo primitvo casas de Bárcena Valencia",
+"nombres": [
+"1-Núcleo primitivo casas de Bárcena"
+],
+"en": [
+-0.358529,
+39.520856
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "monumento-302"
+},
+{
+"tipo": "monumento",
+"q": "2-La creu de la Conca Valencia",
+"nombres": [
+"2-La creu de la Conca"
+],
+"en": [
+-0.334291,
+39.421869
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "monumento-303"
+},
+{
+"tipo": "restaurante",
+"q": "Campo Bravo Bueons Aires",
+"nombres": [
+"CAMPO BRAVO"
+],
+"en": [
+-58.431053,
+-34.57217
+],
+"km": 0.25,
+"desde": [
+-58.4377,
+-34.5765
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "restauran-304"
+},
+{
+"tipo": "restaurante",
+"q": "Berklee Noodles Bos",
+"nombres": [
+"Berklee Noodles"
+],
+"en": [
+-71.08739,
+42.34589
+],
+"km": 0.25,
+"desde": [
+-71.1015,
+42.3408
+],
+"pais": "US",
+"fuente": "City of Boston, active food licenses",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "restauran-305"
+},
+{
+"tipo": "direccion",
+"q": "56 Avenue De Flandre, 75019 Paris",
+"nombres": [],
+"en": [
+2.37374,
+48.887896
+],
+"km": 0.12,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-306"
+},
+{
+"tipo": "patrimonio",
+"q": "llévame a Tiya",
+"nombres": [
+"Tiya",
+"Tiya",
+"Tiya"
+],
+"en": [
+38.6121,
+8.43491
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ET",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "patrimoni-307"
+},
+{
+"tipo": "restaurante",
+"q": "quiero ir a Manes am Bösch",
+"nombres": [
+"Manes am Bösch"
+],
+"en": [
+6.753357,
+51.110431
+],
+"km": 0.25,
+"desde": [
+6.7515,
+51.1038
+],
+"pais": "DE",
+"fuente": "GovData, rhein-kreis-neuss-biergarten",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "restauran-308"
+},
+{
+"tipo": "servicio",
+"q": "Residència Geriàtrica Indalo Sabadell",
+"nombres": [
+"Residència Geriàtrica Indalo"
+],
+"en": [
+2.101643,
+41.555201
+],
+"km": 8,
+"desde": [
+1.9052,
+41.6004
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "servicio-309"
+},
+{
+"tipo": "patrimonio",
+"q": "piazza del duomo, pisa",
+"nombres": [
+"Piazza del Duomo en Pisa",
+"Piazza del Duomo, Pisa",
+"Piazza del Duomo à Pise"
+],
+"en": [
+10.396389,
+43.723056
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "IT",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "patrimoni-310"
+},
+{
+"tipo": "restaurante",
+"q": "Le Cafe Du Commerce",
+"nombres": [
+"LE CAFE DU COMMERCE"
+],
+"en": [
+2.377036,
+48.853111
+],
+"km": 0.25,
+"desde": [
+2.3682,
+48.8637
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-311"
+},
+{
+"tipo": "monumento",
+"q": "ESGLÉSIA PAROQUIAL DE SANT ANDREU APÒSTOL Valencia",
+"nombres": [
+"ESGLÉSIA PARROQUIAL DE SANT ANDREU APÒSTOL"
+],
+"en": [
+-0.374245,
+39.467363
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "monumento-312"
+},
+{
+"tipo": "restaurante",
+"q": "Pain De Sucre París",
+"nombres": [
+"PAIN DE SUCRE"
+],
+"en": [
+2.35585,
+48.860481
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-313"
+},
+{
+"tipo": "direccion",
+"q": "C/ Guadalete 3, Valladolid",
+"nombres": [],
+"en": [
+-4.712407,
+41.654363
+],
+"km": 0.12,
+"desde": [
+-4.728,
+41.652
+],
+"pais": "ES",
+"fuente": "CartoCiudad (IGN), portales",
+"variante": "abreviatura",
+"conjunto": "precintado",
+"id": "direccion-314"
+},
+{
+"tipo": "restaurante",
+"q": "Church's Chicken Store No. 765",
+"nombres": [
+"Church's Chicken Store No. 765"
+],
+"en": [
+-97.71696,
+30.36204
+],
+"km": 0.25,
+"desde": [
+-97.7232,
+30.3706
+],
+"pais": "US",
+"fuente": "City of Austin, food inspections",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-315"
+},
+{
+"tipo": "restaurante",
+"q": "Iberico Buenos Aires",
+"nombres": [
+"IBERICO"
+],
+"en": [
+-58.386698,
+-34.599203
+],
+"km": 0.25,
+"desde": [
+-58.3759,
+-34.6052
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-316"
+},
+{
+"tipo": "restaurante",
+"q": "busca Sam Dis",
+"nombres": [
+"SAM DIS"
+],
+"en": [
+2.3502,
+48.858776
+],
+"km": 0.25,
+"desde": [
+2.3349,
+48.8665
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "restauran-317"
+},
+{
+"tipo": "servicio",
+"q": "Llar-Residéncia \"El Racó\" Cardedeu",
+"nombres": [
+"Llar-Residéncia \"El Racó\""
+],
+"en": [
+2.355126,
+41.645957
+],
+"km": 8,
+"desde": [
+2.2488,
+41.5741
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "servicio-318"
+},
+{
+"tipo": "comercio",
+"q": "bar tratt. da roberto Milano",
+"nombres": [
+"bar tratt. da roberto"
+],
+"en": [
+9.221111,
+45.490933
+],
+"km": 0.25,
+"desde": [
+9.234,
+45.4969
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "comercio-319"
+},
+{
+"tipo": "patrimonio",
+"q": "parque nacional de uluru-kata tjuta",
+"nombres": [
+"Parque Nacional de Uluru-Kata Tjuta",
+"Uluru-Kata Tjuta National Park",
+"Parc national d'Uluru-Kata Tjuta"
+],
+"en": [
+131.0,
+-25.333333
+],
+"km": 33.8,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AU",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "patrimoni-320"
+},
+{
+"tipo": "rural",
+"q": "Dietas Animales Borges del Camp, les",
+"nombres": [
+"DIETAS ANIMALES"
+],
+"en": [
+1.017194,
+41.178121
+],
+"km": 8,
+"desde": [
+1.1169,
+41.1667
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro d'alimentació animal",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "rural-321"
+},
+{
+"tipo": "aeropuerto",
+"q": "Kralendijk airport",
+"nombres": [
+"Flamingo International Airport",
+"Kralendijk airport",
+"aeropuerto de Kralendijk"
+],
+"en": [
+-68.268501,
+12.131
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "BQ",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "aeropuert-322"
+},
+{
+"tipo": "mercado",
+"q": "holland village market and food centre singapore",
+"nombres": [
+"Holland Village Market and Food Centre"
+],
+"en": [
+103.794876,
+1.311073
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "SG",
+"fuente": "NEA, hawker centres",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "mercado-323"
+},
+{
+"tipo": "lugar",
+"q": "Étang de Prizac",
+"nombres": [
+"Étang de Priziac",
+"Etang de Priziac",
+"Etang de Priziac",
+"Etang de Priziac de la Lande",
+"Étang de Priziac",
+"Étang de Priziac de la Lande"
+],
+"en": [
+-3.41667,
+48.06667
+],
+"km": 5,
+"desde": [
+-3.7817,
+47.9526
+],
+"pais": "FR",
+"fuente": "GeoNames",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "lugar-324"
+},
+{
+"tipo": "coordenadas",
+"q": "geo:-20.10138,100.31505",
+"nombres": [],
+"en": [
+100.315053,
+-20.101383
+],
+"km": 0.1,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "--",
+"fuente": "Punto al azar",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "coordenad-325"
+},
+{
+"tipo": "lugar",
+"q": "holzheim bei oder",
+"nombres": [
+"Holzheim bei Oder",
+"Holzheim bei Oder",
+"Holzheim",
+"Holzheim an der Oder",
+"Holzheim bei Oder"
+],
+"en": [
+12.16667,
+49.26667
+],
+"km": 6,
+"desde": [
+11.989,
+49.4174
+],
+"pais": "DE",
+"fuente": "GeoNames",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "lugar-326"
+},
+{
+"tipo": "monumento",
+"q": "5-CEMENTERIO ROMANO ORRIOLS Valencia",
+"nombres": [
+"5-CEMENTERIO ROMANO ORRIOLS"
+],
+"en": [
+-0.37081,
+39.496886
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "monumento-327"
+},
+{
+"tipo": "estacion",
+"q": "railway station Manzanos",
+"nombres": [
+"Manzanos",
+"Estación de Manzanos"
+],
+"en": [
+-2.867501,
+42.742899
+],
+"km": 1.2,
+"desde": [
+-2.89,
+42.7109
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "otro idioma",
+"conjunto": "precintado",
+"id": "estacion-328"
+},
+{
+"tipo": "lugar",
+"q": "Jochspitz",
+"nombres": [
+"Jochspitz",
+"Jochspitz",
+"Hollhorner",
+"Höllhörner"
+],
+"en": [
+10.38352,
+47.35427
+],
+"km": 5,
+"desde": [
+10.8471,
+47.4566
+],
+"pais": "DE",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-329"
+},
+{
+"tipo": "direccion",
+"q": "Buitenzorggplein 14, 7512ZB Enschede",
+"nombres": [],
+"en": [
+6.901639,
+52.212113
+],
+"km": 0.12,
+"desde": [
+6.89,
+52.2215
+],
+"pais": "NL",
+"fuente": "PDOK, BAG",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "direccion-330"
+},
+{
+"tipo": "lugar",
+"q": "Khao Thamnop Si Thanon Chai",
+"nombres": [
+"Khao Thamnop Si Thanon Chai",
+"Khao Thamnop Si Thanon Chai",
+"Khao Thamnop Si Thanon Chai",
+"khea thanb sri thnn chiy",
+"เขาทำนบศรีทนนไชย"
+],
+"en": [
+100.81017,
+14.70339
+],
+"km": 5,
+"desde": [
+101.2617,
+14.4802
+],
+"pais": "TH",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-331"
+},
+{
+"tipo": "estacion",
+"q": "gare Ingrandes sur Vie",
+"nombres": [
+"Ingrandes sur Vienne",
+"Gare de Ingrandes sur Vienne"
+],
+"en": [
+0.569116,
+46.874628
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "estacion-332"
+},
+{
+"tipo": "comercio",
+"q": "833 Conti St New Orle",
+"nombres": [
+"833 CONTI ST"
+],
+"en": [
+-90.068385,
+29.956807
+],
+"km": 0.25,
+"desde": [
+-90.0527,
+29.9659
+],
+"pais": "US",
+"fuente": "City of New Orleans, business licenses",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "comercio-333"
+},
+{
+"tipo": "lugar",
+"q": "Csette Verdini",
+"nombres": [
+"Casette Verdini",
+"Casette Verdini",
+"Casette Verdini"
+],
+"en": [
+13.40156,
+43.25104
+],
+"km": 6,
+"desde": [
+13.6207,
+43.6105
+],
+"pais": "IT",
+"fuente": "GeoNames",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "lugar-334"
+},
+{
+"tipo": "direccion",
+"q": "Calle Maestrazgo 1, Teruel",
+"nombres": [],
+"en": [
+-1.106979,
+40.347286
+],
+"km": 0.12,
+"desde": [
+-1.107,
+40.345
+],
+"pais": "ES",
+"fuente": "CartoCiudad (IGN), portales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-335"
+},
+{
+"tipo": "lugar",
+"q": "Kabalaktaş Tepesi",
+"nombres": [
+"Kabalaktaş Tepesi",
+"Kabalaktas Tepesi",
+"Kabalaktas Tepesi",
+"Kabalaktaş Tepesi"
+],
+"en": [
+32.53297,
+36.61654
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "TR",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-336"
+},
+{
+"tipo": "patrimonio",
+"q": "Skellig Mich",
+"nombres": [
+"Skellig Michael",
+"Sceilg Mhichíl",
+"Sceilg Mhichíl"
+],
+"en": [
+-10.53861,
+51.77194
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "IE",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "patrimoni-337"
+},
+{
+"tipo": "restaurante",
+"q": "Mosbachers Gelsenkirchen",
+"nombres": [
+"Mosbachers"
+],
+"en": [
+7.092523,
+51.543146
+],
+"km": 0.25,
+"desde": [
+7.1069,
+51.5292
+],
+"pais": "DE",
+"fuente": "GovData, gewerbe-gastronomie-der-stadt-gelsenkirchen",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-338"
+},
+{
+"tipo": "lugar",
+"q": "Bellshill",
+"nombres": [
+"Bellshill",
+"Bellshill",
+"Bellshill"
+],
+"en": [
+-4.01667,
+55.81667
+],
+"km": 6,
+"desde": [
+-3.9963,
+55.4739
+],
+"pais": "GB",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-339"
+},
+{
+"tipo": "municipio",
+"q": "Castañares de Rioja",
+"nombres": [
+"Castañares de Rioja",
+"Castañares de Rioja"
+],
+"en": [
+-2.920661,
+42.511664
+],
+"km": 9,
+"desde": [
+-5.5706,
+42.5987
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "municipio-340"
+},
+{
+"tipo": "lugar",
+"q": "Ko Fan Noi",
+"nombres": [
+"Ko Fan Noi",
+"Ko Fan Noi",
+"Ko Fan Noi",
+"keaa fan nxy",
+"เกาะฟานน้อย"
+],
+"en": [
+100.0871,
+9.57489
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "TH",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-341"
+},
+{
+"tipo": "lugar",
+"q": "llévame a Elmley Island",
+"nombres": [
+"Elmley Island",
+"Elmley Island",
+"Elmley Island",
+"Isle of Elmley"
+],
+"en": [
+0.8,
+51.38333
+],
+"km": 5,
+"desde": [
+0.3544,
+51.3526
+],
+"pais": "GB",
+"fuente": "GeoNames",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "lugar-342"
+},
+{
+"tipo": "restaurante",
+"q": "busca Bojangles",
+"nombres": [
+"Bojangles"
+],
+"en": [
+-97.56604,
+30.34814
+],
+"km": 0.25,
+"desde": [
+-97.5619,
+30.3596
+],
+"pais": "US",
+"fuente": "City of Austin, food inspections",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "restauran-343"
+},
+{
+"tipo": "direccion",
+"q": "6 Rue Saint-Aloïse 67100 Strasbourg",
+"nombres": [],
+"en": [
+7.762091,
+48.564954
+],
+"km": 0.12,
+"desde": [
+7.752,
+48.573
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-344"
+},
+{
+"tipo": "salud",
+"q": "Basau Health Clinic",
+"nombres": [
+"Basau Health Clinic"
+],
+"en": [
+7.6211,
+12.8301
+],
+"km": 3,
+"desde": [
+7.5481,
+12.793
+],
+"pais": "NG",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "salud-345"
+},
+{
+"tipo": "comercio",
+"q": "Loisiana Running + Walking Co. New Orleans",
+"nombres": [
+"LOUISIANA RUNNING + WALKING CO."
+],
+"en": [
+-90.101544,
+29.975585
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "City of New Orleans, business licenses",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "comercio-346"
+},
+{
+"tipo": "restaurante",
+"q": "dónde está Betwixt Cafe & Bar Melbourne",
+"nombres": [
+"Betwixt Cafe & Bar"
+],
+"en": [
+144.967545,
+-37.825193
+],
+"km": 0.25,
+"desde": [
+144.9813,
+-37.8161
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "restauran-347"
+},
+{
+"tipo": "lugar",
+"q": "aguelmam ticharat",
+"nombres": [
+"Aguelmam Ticharat",
+"Aguelmam Ticharat",
+"Aguelmam Ticharat",
+"Aguelmam n' Tichrat",
+"Aguelmam n’ Tichrat",
+"Aguelman n' Tichart",
+"Aguelman n’ Tichart",
+"Aguelmane n' Cherat",
+"Aguelmane n’ Cherat"
+],
+"en": [
+-5.13149,
+33.00353
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "MA",
+"fuente": "GeoNames",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "lugar-348"
+},
+{
+"tipo": "servicio",
+"q": "Ssapll Mm Aprodissca Montblanc",
+"nombres": [
+"SSAPLL MM APRODISCA"
+],
+"en": [
+1.15449,
+41.361393
+],
+"km": 8,
+"desde": [
+1.1122,
+41.433
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "servicio-349"
+},
+{
+"tipo": "restaurante",
+"q": "Sarl Jessy París",
+"nombres": [
+"SARL JESSY"
+],
+"en": [
+2.349637,
+48.840685
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-350"
+},
+{
+"tipo": "municipio",
+"q": "Gurb",
+"nombres": [
+"Gurb",
+"Gurb"
+],
+"en": [
+2.225876,
+41.961954
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "municipio-351"
+},
+{
+"tipo": "direccion",
+"q": "V. Via Imbonati Carlo N. 52 (z.d. 9) 52, Milano",
+"nombres": [],
+"en": [
+9.18157,
+45.502784
+],
+"km": 0.15,
+"desde": [
+9.19,
+45.464
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "abreviatura",
+"conjunto": "precintado",
+"id": "direccion-352"
+},
+{
+"tipo": "aeropuerto",
+"q": "Nanded airport",
+"nombres": [
+"Nanded Airport",
+"Nanded airport",
+"aeropuerto de Nanded"
+],
+"en": [
+77.316704,
+19.1833
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "IN",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "aeropuert-353"
+},
+{
+"tipo": "restaurante",
+"q": "Sammy Carlo's Delicatessan",
+"nombres": [
+"Sammy Carlo's Delicatessan"
+],
+"en": [
+-71.01815,
+42.382499
+],
+"km": 0.25,
+"desde": [
+-71.0171,
+42.3792
+],
+"pais": "US",
+"fuente": "City of Boston, active food licenses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-354"
+},
+{
+"tipo": "restaurante",
+"q": "Tribon",
+"nombres": [
+"TRIBON"
+],
+"en": [
+-58.389564,
+-34.600415
+],
+"km": 0.25,
+"desde": [
+-58.3893,
+-34.6036
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-355"
+},
+{
+"tipo": "lugar",
+"q": "Isla Baarrancón",
+"nombres": [
+"Isla Barrancón",
+"Isla Barrancon",
+"Isla Barrancon",
+"Isla Barrancón"
+],
+"en": [
+-72.58234,
+2.63718
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CO",
+"fuente": "GeoNames",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "lugar-356"
+},
+{
+"tipo": "mercado",
+"q": "Ang Mo Kio Ave 4 Blk 628 (Ang Mo Kio 628 Market) Singa",
+"nombres": [
+"Ang Mo Kio Ave 4 Blk 628 (Ang Mo Kio 628 Market)"
+],
+"en": [
+103.840628,
+1.380988
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "SG",
+"fuente": "NEA, hawker centres",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "mercado-357"
+},
+{
+"tipo": "restaurante",
+"q": "Scola'S Cafe",
+"nombres": [
+"SCOLA'S CAFE"
+],
+"en": [
+-71.02251,
+42.3439
+],
+"km": 0.25,
+"desde": [
+-71.034,
+42.3525
+],
+"pais": "US",
+"fuente": "City of Boston, active food licenses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-358"
+},
+{
+"tipo": "municipio",
+"q": "busca Los Corrales, Sevilla",
+"nombres": [
+"Los Corrales",
+"Los Corrales"
+],
+"en": [
+-5.014544,
+37.110354
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "municipio-359"
+},
+{
+"tipo": "lugar",
+"q": "busca Rongena Island",
+"nombres": [
+"Rongena Island",
+"Rongena Island",
+"Rongena",
+"Rongena Island"
+],
+"en": [
+36.03359,
+0.68854
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "KE",
+"fuente": "GeoNames",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "lugar-360"
+},
+{
+"tipo": "mercado",
+"q": "One Punggol Hawker Centre Singapore",
+"nombres": [
+"One Punggol Hawker Centre"
+],
+"en": [
+103.905169,
+1.408748
+],
+"km": 0.3,
+"desde": [
+103.85,
+1.29
+],
+"pais": "SG",
+"fuente": "NEA, hawker centres",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "mercado-361"
+},
+{
+"tipo": "restaurante",
+"q": "At Union Boston",
+"nombres": [
+"At Union"
+],
+"en": [
+-71.127879,
+42.364301
+],
+"km": 0.25,
+"desde": [
+-71.1447,
+42.3677
+],
+"pais": "US",
+"fuente": "City of Boston, active food licenses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-362"
+},
+{
+"tipo": "servicio",
+"q": "Rectoria de la Selva i Càmping-Masia Navès",
+"nombres": [
+"Rectoria de la Selva i Càmping-Masia"
+],
+"en": [
+1.634869,
+42.047415
+],
+"km": 8,
+"desde": [
+1.6983,
+41.9987
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "servicio-363"
+},
+{
+"tipo": "lugar",
+"q": "Étang de Scamandre",
+"nombres": [
+"Étang de Scamandre",
+"Etang de Scamandre",
+"Etang de Scamandre",
+"Etang des Iscles",
+"Étang de Scamandre",
+"Étang des Iscles"
+],
+"en": [
+4.35884,
+43.62183
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-364"
+},
+{
+"tipo": "lugar",
+"q": "Núi Khuổi Nhòa",
+"nombres": [
+"Núi Khuổi Nhòa",
+"Nui Khuoi Nhoa",
+"Nui Khuoi Nhoa",
+"Núi Khuổi Nhòa"
+],
+"en": [
+105.90996,
+22.17401
+],
+"km": 5,
+"desde": [
+106.0809,
+22.3336
+],
+"pais": "VN",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-365"
+},
+{
+"tipo": "restaurante",
+"q": "Buenro",
+"nombres": [
+"BUERNO"
+],
+"en": [
+7.051333,
+51.58071
+],
+"km": 0.25,
+"desde": [
+7.07,
+51.5841
+],
+"pais": "DE",
+"fuente": "GovData, gewerbe-gastronomie-der-stadt-gelsenkirchen",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "restauran-366"
+},
+{
+"tipo": "lugar",
+"q": "Jezioro Łasińskie",
+"nombres": [
+"Jezioro Łasińskie",
+"Jezioro Lasinskie",
+"Jezioro Lasinskie",
+"Jezioro Zamkowe",
+"Jezioro Łasińskie"
+],
+"en": [
+19.10812,
+53.51679
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "PL",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-367"
+},
+{
+"tipo": "restaurante",
+"q": "Mercure North Melbo",
+"nombres": [
+"Mercure North Melbourne"
+],
+"en": [
+144.95027,
+-37.796818
+],
+"km": 0.25,
+"desde": [
+144.959,
+-37.7963
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "restauran-368"
+},
+{
+"tipo": "restaurante",
+"q": "Pippo 3 Buenos Aires",
+"nombres": [
+"PIPPO 3"
+],
+"en": [
+-58.387948,
+-34.60468
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-369"
+},
+{
+"tipo": "aeropuerto",
+"q": "aeropuerto de Isfahan",
+"nombres": [
+"Isfahan Shahid Beheshti International Airport",
+"Isfahan airport",
+"aeropuerto de Isfahan"
+],
+"en": [
+51.883877,
+32.755142
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "IR",
+"fuente": "OurAirports",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "aeropuert-370"
+},
+{
+"tipo": "salud",
+"q": "Jiruwa Health Clinic",
+"nombres": [
+"Jiruwa Health Clinic"
+],
+"en": [
+7.2998,
+11.5238
+],
+"km": 3,
+"desde": [
+7.2331,
+11.7219
+],
+"pais": "NG",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "salud-371"
+},
+{
+"tipo": "patrimonio",
+"q": "Sitio arqueológico de Filipos",
+"nombres": [
+"Sitio arqueológico de Filipos",
+"Archaeological Site of Philippi",
+"Site archéologique de Philippes"
+],
+"en": [
+24.285278,
+41.014722
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "GR",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-372"
+},
+{
+"tipo": "comercio",
+"q": "bar spartaco tavola calda Mil",
+"nombres": [
+"bar spartaco tavola calda"
+],
+"en": [
+9.210466,
+45.458321
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "comercio-373"
+},
+{
+"tipo": "restaurante",
+"q": "Shanghai Flower Melbourne",
+"nombres": [
+"Shanghai Flower"
+],
+"en": [
+144.962639,
+-37.814114
+],
+"km": 0.25,
+"desde": [
+144.9488,
+-37.8165
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-374"
+},
+{
+"tipo": "patrimonio",
+"q": "Central Sector of the Imperial Citadel of Thang Long - Hanoi",
+"nombres": [
+"Ciudad imperial de Thang Long-Hanoi",
+"Central Sector of the Imperial Citadel of Thang Long - Hanoi",
+"Secteur central de la cité impériale de Thang Long-Hanoï"
+],
+"en": [
+105.838623,
+21.03752
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "VN",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-375"
+},
+{
+"tipo": "servicio",
+"q": "Llars Can Cabassa Sant Cugat del Vallès",
+"nombres": [
+"Llars Can Cabassa"
+],
+"en": [
+2.073057,
+41.461958
+],
+"km": 8,
+"desde": [
+2.0115,
+41.5048
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "servicio-376"
+},
+{
+"tipo": "restaurante",
+"q": "The Nautilus",
+"nombres": [
+"The Nautilus"
+],
+"en": [
+-71.042286,
+42.35258
+],
+"km": 0.25,
+"desde": [
+-71.0269,
+42.3489
+],
+"pais": "US",
+"fuente": "City of Boston, active food licenses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-377"
+},
+{
+"tipo": "restaurante",
+"q": "Capitol Coffee House Boston",
+"nombres": [
+"CAPITOL COFFEE HOUSE"
+],
+"en": [
+-71.062751,
+42.358886
+],
+"km": 0.25,
+"desde": [
+-71.0817,
+42.3456
+],
+"pais": "US",
+"fuente": "City of Boston, active food licenses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-378"
+},
+{
+"tipo": "restaurante",
+"q": "Fischhandel Tidili OHG",
+"nombres": [
+"Fischhandel Tidili OHG"
+],
+"en": [
+7.083129,
+51.486131
+],
+"km": 0.25,
+"desde": [
+7.0648,
+51.4816
+],
+"pais": "DE",
+"fuente": "GovData, gewerbe-gastronomie-der-stadt-gelsenkirchen",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-379"
+},
+{
+"tipo": "restaurante",
+"q": "Theory Melbourne",
+"nombres": [
+"Theory"
+],
+"en": [
+144.972108,
+-37.812152
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-380"
+},
+{
+"tipo": "salud",
+"q": "Siasso Centre de Sant├⌐ Rural",
+"nombres": [
+"Siasso Centre de Sant├⌐ Rural"
+],
+"en": [
+-3.2336,
+7.9102
+],
+"km": 3,
+"desde": [
+-3.1832,
+8.1151
+],
+"pais": "CI",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "salud-381"
+},
+{
+"tipo": "codigo postal",
+"q": "dónde está HU16 5PF",
+"nombres": [],
+"en": [
+-0.423449,
+53.78058
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "codigopo-382"
+},
+{
+"tipo": "salud",
+"q": "Ankazotsifantra Health Cen",
+"nombres": [
+"Ankazotsifantra Health Centre"
+],
+"en": [
+48.499,
+-19.984
+],
+"km": 3,
+"desde": [
+48.7499,
+-19.8534
+],
+"pais": "MG",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "salud-383"
+},
+{
+"tipo": "restaurante",
+"q": "Pondok Rempah Melbourne",
+"nombres": [
+"Pondok Rempah"
+],
+"en": [
+144.959792,
+-37.807603
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-384"
+},
+{
+"tipo": "mercado",
+"q": "Bedok North Street 1 Blk 216 Singapore",
+"nombres": [
+"Bedok North Street 1 Blk 216"
+],
+"en": [
+103.933218,
+1.327063
+],
+"km": 0.3,
+"desde": [
+103.85,
+1.29
+],
+"pais": "SG",
+"fuente": "NEA, hawker centres",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "mercado-385"
+},
+{
+"tipo": "estacion",
+"q": "estación de tren de Torrelavega",
+"nombres": [
+"Torrelavega",
+"Estación de Torrelavega"
+],
+"en": [
+-4.042687,
+43.327678
+],
+"km": 1.2,
+"desde": [
+-4.1195,
+43.2785
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-386"
+},
+{
+"tipo": "lugar",
+"q": "lago tannhauser",
+"nombres": [
+"Lago Tannhäuser",
+"Lago Tannhauser",
+"Lago Tannhauser",
+"Lago Tannhäuser",
+"Laguna Tannhauser",
+"Laguna Tannhäuser"
+],
+"en": [
+-72.99703,
+-49.91836
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AR",
+"fuente": "GeoNames",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "lugar-387"
+},
+{
+"tipo": "servicio",
+"q": "SAD Tarragona Tarragona",
+"nombres": [
+"SAD Tarragona"
+],
+"en": [
+1.269023,
+41.132104
+],
+"km": 8,
+"desde": [
+1.401,
+41.0133
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "servicio-388"
+},
+{
+"tipo": "lugar",
+"q": "Lago Arvo",
+"nombres": [
+"Lago Arvo",
+"Lago Arvo",
+"Lago Arvo",
+"Lago Arvo Nocelle"
+],
+"en": [
+16.48333,
+39.23333
+],
+"km": 5,
+"desde": [
+16.7554,
+39.3351
+],
+"pais": "IT",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-389"
+},
+{
+"tipo": "restaurante",
+"q": "Joann's Fine Foods Austin",
+"nombres": [
+"Joann's Fine Foods"
+],
+"en": [
+-97.74917,
+30.25158
+],
+"km": 0.25,
+"desde": [
+-97.7449,
+30.2382
+],
+"pais": "US",
+"fuente": "City of Austin, food inspections",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-390"
+},
+{
+"tipo": "municipio",
+"q": "cómo llegar a Aldaia",
+"nombres": [
+"Aldaia",
+"Aldaia"
+],
+"en": [
+-0.488401,
+39.459876
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "municipio-391"
+},
+{
+"tipo": "lugar",
+"q": "Seraray Island",
+"nombres": [
+"Seraray Island",
+"Seraray Island",
+"Sara Ara Island",
+"Sararay Island",
+"Seraray Island"
+],
+"en": [
+122.6455,
+10.4513
+],
+"km": 5,
+"desde": [
+122.7907,
+10.6001
+],
+"pais": "PH",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-392"
+},
+{
+"tipo": "monumento",
+"q": "3-LAGO DE EL SALER",
+"nombres": [
+"3-LAGO DE EL SALER"
+],
+"en": [
+-0.316382,
+39.349188
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "monumento-393"
+},
+{
+"tipo": "codigo postal",
+"q": "CF39 8UR",
+"nombres": [],
+"en": [
+-3.463383,
+51.585569
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "codigopo-394"
+},
+{
+"tipo": "lugar",
+"q": "Costa Teguise",
+"nombres": [
+"Costa Teguise",
+"Costa Teguise",
+"Costa Teguise",
+"コスタ・テギセ"
+],
+"en": [
+-13.49911,
+28.99838
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-395"
+},
+{
+"tipo": "lugar",
+"q": "Chaironiea",
+"nombres": [
+"Chairóneia",
+"Chaironeia",
+"Chaeronea",
+"Chaironeia",
+"Chairóneia",
+"Kapraina",
+"Khaironia",
+"Khairónia",
+"Kápraina",
+"Χαιρώνεια"
+],
+"en": [
+22.84424,
+38.49551
+],
+"km": 6,
+"desde": [
+23.2198,
+38.3111
+],
+"pais": "GR",
+"fuente": "GeoNames",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "lugar-396"
+},
+{
+"tipo": "servicio",
+"q": "servei llar-residencia josep pla reus",
+"nombres": [
+"Servei Llar-Residència Josep Pla"
+],
+"en": [
+1.120103,
+41.148726
+],
+"km": 8,
+"desde": [
+1.1918,
+41.0009
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "servicio-397"
+},
+{
+"tipo": "rural",
+"q": "Juan Maria Secases Artal Lleida",
+"nombres": [
+"JUAN MARIA SECASES ARTAL"
+],
+"en": [
+0.581437,
+41.631205
+],
+"km": 8,
+"desde": [
+0.4893,
+41.6654
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro d'alimentació animal",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "rural-398"
+},
+{
+"tipo": "lugar",
+"q": "Dziećmorowice",
+"nombres": [
+"Dziećmorowice",
+"Dziecmorowice"
+],
+"en": [
+16.35212,
+50.76947
+],
+"km": 6,
+"desde": [
+16.3577,
+51.053
+],
+"pais": "PL",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-399"
+},
+{
+"tipo": "restaurante",
+"q": "T D Garden Premium Club Boston",
+"nombres": [
+"T D Garden Premium Club"
+],
+"en": [
+-71.061941,
+42.366163
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "City of Boston, active food licenses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-400"
+},
+{
+"tipo": "direccion",
+"q": "busca 6 Rue De Montfaucon, 75006 Paris",
+"nombres": [],
+"en": [
+2.335802,
+48.852675
+],
+"km": 0.12,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "direccion-401"
+},
+{
+"tipo": "comercio",
+"q": "bar tabacchi luce Milano",
+"nombres": [
+"bar tabacchi luce"
+],
+"en": [
+9.174775,
+45.496972
+],
+"km": 0.25,
+"desde": [
+9.1565,
+45.5079
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "comercio-402"
+},
+{
+"tipo": "codigo postal",
+"q": "TF3 1LD",
+"nombres": [],
+"en": [
+-2.435197,
+52.649453
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "codigopo-403"
+},
+{
+"tipo": "salud",
+"q": "quiero ir a Pwani TongarenDispensary",
+"nombres": [
+"Pwani TongarenDispensary"
+],
+"en": [
+34.9033,
+0.7027
+],
+"km": 3,
+"desde": [
+34.8706,
+0.72
+],
+"pais": "KE",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "salud-404"
+},
+{
+"tipo": "restaurante",
+"q": "cómo llegar a Carobel",
+"nombres": [
+"CAROBEL"
+],
+"en": [
+-58.380494,
+-34.604942
+],
+"km": 0.25,
+"desde": [
+-58.3849,
+-34.5991
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "restauran-405"
+},
+{
+"tipo": "restaurante",
+"q": "PF - Red Rooster's Austin",
+"nombres": [
+"PF - Red Rooster's"
+],
+"en": [
+-97.62057,
+30.43954
+],
+"km": 0.25,
+"desde": [
+-97.6338,
+30.4437
+],
+"pais": "US",
+"fuente": "City of Austin, food inspections",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-406"
+},
+{
+"tipo": "coordenadas",
+"q": "-38.2286 97.5642",
+"nombres": [],
+"en": [
+97.564234,
+-38.2286
+],
+"km": 0.1,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "--",
+"fuente": "Punto al azar",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "coordenad-407"
+},
+{
+"tipo": "aeropuerto",
+"q": "Ontario airp",
+"nombres": [
+"Ontario International Airport",
+"Ontario airport",
+"aeropuerto de Ontario"
+],
+"en": [
+-117.600998,
+34.056
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "OurAirports",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "aeropuert-408"
+},
+{
+"tipo": "municipio",
+"q": "Mislata",
+"nombres": [
+"Mislata",
+"Mislata"
+],
+"en": [
+-0.421466,
+39.476005
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "municipio-409"
+},
+{
+"tipo": "restaurante",
+"q": "Sahara Restaurant",
+"nombres": [
+"Sahara Restaurant"
+],
+"en": [
+144.931523,
+-37.794845
+],
+"km": 0.25,
+"desde": [
+144.947,
+-37.7944
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-410"
+},
+{
+"tipo": "monumento",
+"q": "MUSEU DEL COL·LEGI DE L'ART MAJOR DE LA SEDA",
+"nombres": [
+"MUSEU DEL COL·LEGI DE L'ART MAJOR DE LA SEDA"
+],
+"en": [
+-0.380908,
+39.470796
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "monumento-411"
+},
+{
+"tipo": "restaurante",
+"q": "busca Avana Sushi",
+"nombres": [
+"Avana Sushi"
+],
+"en": [
+-71.058451,
+42.355796
+],
+"km": 0.25,
+"desde": [
+-71.0481,
+42.3416
+],
+"pais": "US",
+"fuente": "City of Boston, active food licenses",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "restauran-412"
+},
+{
+"tipo": "estacion",
+"q": "estación Lieres",
+"nombres": [
+"Lieres",
+"Estación de Lieres"
+],
+"en": [
+-5.582623,
+43.380583
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-413"
+},
+{
+"tipo": "aeropuerto",
+"q": "Beira airp",
+"nombres": [
+"Beira International Airport",
+"Beira airport",
+"aeropuerto de Beira"
+],
+"en": [
+34.9076,
+-19.7964
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "MZ",
+"fuente": "OurAirports",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "aeropuert-414"
+},
+{
+"tipo": "lugar",
+"q": "Isla Chaculay",
+"nombres": [
+"Isla Chaculay",
+"Isla Chaculay",
+"Isla Chacalai",
+"Isla Chaculay",
+"Isla Chagulay"
+],
+"en": [
+-73.53068,
+-45.27798
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CL",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-415"
+},
+{
+"tipo": "restaurante",
+"q": "Harmmony Cafe",
+"nombres": [
+"HARMONY CAFE"
+],
+"en": [
+2.339768,
+48.838685
+],
+"km": 0.25,
+"desde": [
+2.3517,
+48.8523
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "restauran-416"
+},
+{
+"tipo": "estacion",
+"q": "estación de tren de Campomanes",
+"nombres": [
+"Campomanes",
+"Estación de Campomanes"
+],
+"en": [
+-5.816447,
+43.110068
+],
+"km": 1.2,
+"desde": [
+-5.783,
+43.0558
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-417"
+},
+{
+"tipo": "lugar",
+"q": "Isola di San Pietro",
+"nombres": [
+"Isola di San Pietro",
+"Isola di San Pietro",
+"Isola San Pietro",
+"Isola di San Pietro",
+"Isoladi Santo Pietro",
+"San Pietro Island",
+"Ìsola di San Pietro"
+],
+"en": [
+8.27593,
+39.14106
+],
+"km": 5,
+"desde": [
+7.9309,
+38.8229
+],
+"pais": "IT",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-418"
+},
+{
+"tipo": "restaurante",
+"q": "quiero ir a Vertigo París",
+"nombres": [
+"VERTIGO"
+],
+"en": [
+2.377912,
+48.861846
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "restauran-419"
+},
+{
+"tipo": "restaurante",
+"q": "Gillott Espresso Melbo",
+"nombres": [
+"Gillott Espresso"
+],
+"en": [
+144.972058,
+-37.810128
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "restauran-420"
+},
+{
+"tipo": "servicio",
+"q": "Centre de dia Can Serra Sant Esteve Sesrovires",
+"nombres": [
+"Centre de dia Can Serra"
+],
+"en": [
+1.876328,
+41.486546
+],
+"km": 8,
+"desde": [
+1.9103,
+41.3387
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "servicio-421"
+},
+{
+"tipo": "salud",
+"q": "Kefi Health Centre",
+"nombres": [
+"Kefi Health Centre"
+],
+"en": [
+8.3,
+11.0333
+],
+"km": 3,
+"desde": [
+8.1843,
+11.1255
+],
+"pais": "NG",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "salud-422"
+},
+{
+"tipo": "comercio",
+"q": "Viking Leisure New Orleans",
+"nombres": [
+"VIKING LEISURE"
+],
+"en": [
+-90.13335,
+29.950103
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "City of New Orleans, business licenses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "comercio-423"
+},
+{
+"tipo": "mercado",
+"q": "New Upper Changi Road Blk 58 Singapore",
+"nombres": [
+"New Upper Changi Road Blk 58"
+],
+"en": [
+103.941125,
+1.324201
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "SG",
+"fuente": "NEA, hawker centres",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "mercado-424"
+},
+{
+"tipo": "restaurante",
+"q": "Bon Appetit- Res. Hall IV Dining Austin",
+"nombres": [
+"Bon Appetit- Res. Hall IV Dining"
+],
+"en": [
+-97.75714,
+30.2321
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "City of Austin, food inspections",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-425"
+},
+{
+"tipo": "restaurante",
+"q": "Little Bang Espresso Melbourne",
+"nombres": [
+"Little Bang Espresso"
+],
+"en": [
+144.972721,
+-37.815462
+],
+"km": 0.25,
+"desde": [
+144.9765,
+-37.8221
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-426"
+},
+{
+"tipo": "direccion",
+"q": "Calle Berlin 4, Cáceres",
+"nombres": [],
+"en": [
+-6.385521,
+39.469704
+],
+"km": 0.12,
+"desde": [
+-6.372,
+39.476
+],
+"pais": "ES",
+"fuente": "CartoCiudad (IGN), portales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-427"
+},
+{
+"tipo": "lugar",
+"q": "Cerro Cueros de Purulla",
+"nombres": [
+"Cerro Cueros de Purulla",
+"Cerro Cueros de Purulla",
+"Cerro Cueros de Purulla",
+"Cueros de Purulla"
+],
+"en": [
+-67.82104,
+-26.55617
+],
+"km": 5,
+"desde": [
+-67.5581,
+-26.854
+],
+"pais": "AR",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-428"
+},
+{
+"tipo": "restaurante",
+"q": "Agostino",
+"nombres": [
+"Agostino"
+],
+"en": [
+144.967041,
+-37.798388
+],
+"km": 0.25,
+"desde": [
+144.9509,
+-37.7864
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-429"
+},
+{
+"tipo": "municipio",
+"q": "Comunidad de Bascuñana y Viloria de Rioja, Burgos",
+"nombres": [
+"Comunidad de Bascuñana y Viloria de Rioja",
+"Comunidad de Bascuñana y Viloria de Rioja"
+],
+"en": [
+-3.099395,
+42.422959
+],
+"km": 9,
+"desde": [
+-5.5706,
+42.5987
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "municipio-430"
+},
+{
+"tipo": "restaurante",
+"q": "Inchu Boston",
+"nombres": [
+"INCHU"
+],
+"en": [
+-71.101605,
+42.344862
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "City of Boston, active food licenses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-431"
+},
+{
+"tipo": "estacion",
+"q": "railway station de Bagneaux-sur-Loing",
+"nombres": [
+"Bagneaux-sur-Loing",
+"Gare de Bagneaux-sur-Loing"
+],
+"en": [
+2.703333,
+48.23048
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "otro idioma",
+"conjunto": "precintado",
+"id": "estacion-432"
+},
+{
+"tipo": "mercado",
+"q": "Bukit Panjang Hawker Centre Singapore",
+"nombres": [
+"Bukit Panjang Hawker Centre"
+],
+"en": [
+103.772492,
+1.377597
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "SG",
+"fuente": "NEA, hawker centres",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "mercado-433"
+},
+{
+"tipo": "patrimonio",
+"q": "Parque Nacional Tayiko (Cordillera del Pamir)",
+"nombres": [
+"Parque Nacional Tayiko (Cordillera del Pamir)",
+"Tajik National Park (Mountains of the Pamirs)",
+"Parc national tadjik (montagnes du Pamir)"
+],
+"en": [
+72.305278,
+38.765
+],
+"km": 90,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "TJ",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-434"
+},
+{
+"tipo": "servicio",
+"q": "Residència La Teva Llar Lleida",
+"nombres": [
+"Residència La Teva Llar"
+],
+"en": [
+0.581437,
+41.631205
+],
+"km": 8,
+"desde": [
+0.4428,
+41.5089
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "servicio-435"
+},
+{
+"tipo": "direccion",
+"q": "Kruissplein 19, Rotterdam",
+"nombres": [],
+"en": [
+4.470026,
+51.921758
+],
+"km": 0.12,
+"desde": [
+4.4777,
+51.9244
+],
+"pais": "NL",
+"fuente": "PDOK, BAG",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "direccion-436"
+},
+{
+"tipo": "restaurante",
+"q": "Mmas Momo",
+"nombres": [
+"MAMAS MOMO"
+],
+"en": [
+-97.71324,
+30.27708
+],
+"km": 0.25,
+"desde": [
+-97.7002,
+30.2647
+],
+"pais": "US",
+"fuente": "City of Austin, food inspections",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "restauran-437"
+},
+{
+"tipo": "direccion",
+"q": "dónde está 16 Rue Luflade 33000 Bordeaux",
+"nombres": [],
+"en": [
+-0.586214,
+44.848657
+],
+"km": 0.12,
+"desde": [
+-0.579,
+44.838
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "direccion-438"
+},
+{
+"tipo": "comercio",
+"q": "gioco tutto caffetteria Milano",
+"nombres": [
+"gioco tutto caffetteria"
+],
+"en": [
+9.142299,
+45.517482
+],
+"km": 0.25,
+"desde": [
+9.1566,
+45.526
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "comercio-439"
+},
+{
+"tipo": "monumento",
+"q": "CASA DEL CARRER DE LA CONCÒRDIA, 6",
+"nombres": [
+"CASA DEL CARRER DE LA CONCÒRDIA, 6"
+],
+"en": [
+-0.377261,
+39.477356
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "monumento-440"
+},
+{
+"tipo": "restaurante",
+"q": "Marientor Gelsenk",
+"nombres": [
+"Marientor"
+],
+"en": [
+7.053878,
+51.580266
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "DE",
+"fuente": "GovData, gewerbe-gastronomie-der-stadt-gelsenkirchen",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "restauran-441"
+},
+{
+"tipo": "servicio",
+"q": "Residència assistida Pere Badia Torredembarra",
+"nombres": [
+"Residència assistida Pere Badia"
+],
+"en": [
+1.408194,
+41.15104
+],
+"km": 8,
+"desde": [
+1.2545,
+41.2
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro de servicios sociales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "servicio-442"
+},
+{
+"tipo": "restaurante",
+"q": "Brauereigaststätte Frankenheim",
+"nombres": [
+"Brauereigaststätte Frankenheim"
+],
+"en": [
+6.619033,
+51.225854
+],
+"km": 0.25,
+"desde": [
+6.6118,
+51.2367
+],
+"pais": "DE",
+"fuente": "GovData, rhein-kreis-neuss-biergarten",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-443"
+},
+{
+"tipo": "aeropuerto",
+"q": "Maio Airp",
+"nombres": [
+"Maio Airport",
+"Vila do Maio airport",
+"aeropuerto de Vila do Maio"
+],
+"en": [
+-23.213699,
+15.1559
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CV",
+"fuente": "OurAirports",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "aeropuert-444"
+},
+{
+"tipo": "restaurante",
+"q": "Blend",
+"nombres": [
+"Blend"
+],
+"en": [
+-71.0586,
+42.305909
+],
+"km": 0.25,
+"desde": [
+-71.0423,
+42.293
+],
+"pais": "US",
+"fuente": "City of Boston, active food licenses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-445"
+},
+{
+"tipo": "direccion",
+"q": "116 Rue du Clos de la Cerisaie 34000 Montpellier",
+"nombres": [],
+"en": [
+3.896239,
+43.615577
+],
+"km": 0.12,
+"desde": [
+3.877,
+43.611
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-446"
+},
+{
+"tipo": "monumento",
+"q": "MUSEU DE LA CIUTAT Valencia",
+"nombres": [
+"MUSEU DE LA CIUTAT"
+],
+"en": [
+-0.373818,
+39.476042
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "monumento-447"
+},
+{
+"tipo": "restaurante",
+"q": "the langham club boston",
+"nombres": [
+"The Langham Club"
+],
+"en": [
+-71.054279,
+42.35663
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "City of Boston, active food licenses",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "restauran-448"
+},
+{
+"tipo": "estacion",
+"q": "estación de tren de Altsasu-Pueblo",
+"nombres": [
+"Altsasu-Pueblo",
+"Estación de Altsasu-Pueblo"
+],
+"en": [
+-2.167429,
+42.893283
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-449"
+},
+{
+"tipo": "restaurante",
+"q": "dónde está Sho Kut París",
+"nombres": [
+"SHO KUT"
+],
+"en": [
+2.400865,
+48.848822
+],
+"km": 0.25,
+"desde": [
+2.4146,
+48.8617
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "restauran-450"
+},
+{
+"tipo": "comercio",
+"q": "busca Papa Johns",
+"nombres": [
+"PAPA JOHNS"
+],
+"en": [
+-90.094188,
+29.963754
+],
+"km": 0.25,
+"desde": [
+-90.0747,
+29.959
+],
+"pais": "US",
+"fuente": "City of New Orleans, business licenses",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "comercio-451"
+},
+{
+"tipo": "lugar",
+"q": "Maud Island",
+"nombres": [
+"Maud Island",
+"Maud Island",
+"Orieri Island",
+"Te Hoiere"
+],
+"en": [
+173.88333,
+-41.03333
+],
+"km": 5,
+"desde": [
+173.3962,
+-41.1842
+],
+"pais": "NZ",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-452"
+},
+{
+"tipo": "patrimonio",
+"q": "Lake Turkana Nattional Parks",
+"nombres": [
+"Parques nacionales del Lago Turkana",
+"Lake Turkana National Parks",
+"Parcs nationaux du Lac Turkana"
+],
+"en": [
+36.331574,
+3.374722
+],
+"km": 37.0,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "KE",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "patrimoni-453"
+},
+{
+"tipo": "direccion",
+"q": "Calle Rio Eo 57, Gijón",
+"nombres": [],
+"en": [
+-5.66997,
+43.520741
+],
+"km": 0.12,
+"desde": [
+-5.661,
+43.532
+],
+"pais": "ES",
+"fuente": "CartoCiudad (IGN), portales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-454"
+},
+{
+"tipo": "restaurante",
+"q": "OOB - Hideaway Kitchen & Bar Austin",
+"nombres": [
+"OOB - Hideaway Kitchen & Bar"
+],
+"en": [
+-97.75292,
+30.21261
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "US",
+"fuente": "City of Austin, food inspections",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-455"
+},
+{
+"tipo": "comercio",
+"q": "new caffet",
+"nombres": [
+"new caffetteria"
+],
+"en": [
+9.136659,
+45.46653
+],
+"km": 0.25,
+"desde": [
+9.1193,
+45.4617
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "comercio-456"
+},
+{
+"tipo": "patrimonio",
+"q": "Minas de oro de la isla de Sado",
+"nombres": [
+"Minas de oro de la isla de Sado",
+"Sado Island Gold Mines",
+"Mines d’or de l’île de Sado"
+],
+"en": [
+138.282963,
+37.992222
+],
+"km": 5.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "JP",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-457"
+},
+{
+"tipo": "salud",
+"q": "Gyasalodi Dispensary",
+"nombres": [
+"Gyasalodi Dispensary"
+],
+"en": [
+5.0385,
+12.4577
+],
+"km": 3,
+"desde": [
+5.3023,
+12.4664
+],
+"pais": "NG",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "salud-458"
+},
+{
+"tipo": "restaurante",
+"q": "mamos cafe",
+"nombres": [
+"Mamos Café"
+],
+"en": [
+7.093689,
+51.557677
+],
+"km": 0.25,
+"desde": [
+7.1121,
+51.5453
+],
+"pais": "DE",
+"fuente": "GovData, gewerbe-gastronomie-der-stadt-gelsenkirchen",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "restauran-459"
+},
+{
+"tipo": "mercado",
+"q": "Eunos Crescent Blk 4A Singapore",
+"nombres": [
+"Eunos Crescent Blk 4A"
+],
+"en": [
+103.904256,
+1.320331
+],
+"km": 0.3,
+"desde": [
+103.85,
+1.29
+],
+"pais": "SG",
+"fuente": "NEA, hawker centres",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "mercado-460"
+},
+{
+"tipo": "salud",
+"q": "Ndekeli Dispensary",
+"nombres": [
+"Ndekeli Dispensary"
+],
+"en": [
+33.2823,
+-4.6559
+],
+"km": 3,
+"desde": [
+33.0189,
+-4.4511
+],
+"pais": "TZ",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "salud-461"
+},
+{
+"tipo": "lugar",
+"q": "Lago Verde de Santa Helena",
+"nombres": [
+"Lago Verde de Santa Helena",
+"Lago Verde de Santa Helena",
+"Lago Verde de Santa Helena"
+],
+"en": [
+-73.73114,
+4.48602
+],
+"km": 5,
+"desde": [
+-73.9626,
+4.1819
+],
+"pais": "CO",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-462"
+},
+{
+"tipo": "patrimonio",
+"q": "Ciudad púnica de Kerkuán y su necrópolis",
+"nombres": [
+"Ciudad púnica de Kerkuán y su necrópolis",
+"Punic Town of Kerkuane and its Necropolis",
+"Cité punique de Kerkouane et sa nécropole"
+],
+"en": [
+11.092653,
+36.951264
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "TN",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-463"
+},
+{
+"tipo": "rural",
+"q": "Nutrirram Castelldans",
+"nombres": [
+"NUTRIRRAM"
+],
+"en": [
+0.760792,
+41.49264
+],
+"km": 8,
+"desde": [
+0.8158,
+41.5016
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro d'alimentació animal",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "rural-464"
+},
+{
+"tipo": "municipio",
+"q": "Alfoz de Lloerdo",
+"nombres": [
+"Alfoz de Lloredo",
+"Alfoz de Lloredo"
+],
+"en": [
+-4.182953,
+43.376422
+],
+"km": 9,
+"desde": [
+-5.5706,
+42.5987
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "municipio-465"
+},
+{
+"tipo": "estacion",
+"q": "estación Avilés",
+"nombres": [
+"Avilés",
+"Estación de Avilés"
+],
+"en": [
+-5.922833,
+43.561339
+],
+"km": 1.2,
+"desde": [
+-5.8419,
+43.5382
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-466"
+},
+{
+"tipo": "direccion",
+"q": "Terrenos Diseminados 6020, Albacete",
+"nombres": [],
+"en": [
+-1.850996,
+39.004126
+],
+"km": 0.12,
+"desde": [
+-1.857,
+38.995
+],
+"pais": "ES",
+"fuente": "CartoCiudad (IGN), portales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-467"
+},
+{
+"tipo": "restaurante",
+"q": "3 LT Monkeys Melbo",
+"nombres": [
+"3 LT Monkeys"
+],
+"en": [
+144.965597,
+-37.816603
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "restauran-468"
+},
+{
+"tipo": "municipio",
+"q": "El Poal, Lleda",
+"nombres": [
+"El Poal",
+"El Poal"
+],
+"en": [
+0.871368,
+41.675666
+],
+"km": 9,
+"desde": [
+-5.9845,
+37.3891
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "municipio-469"
+},
+{
+"tipo": "direccion",
+"q": "95 Avenue De Villers, 75017 Paris",
+"nombres": [],
+"en": [
+2.30084,
+48.884367
+],
+"km": 0.12,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "direccion-470"
+},
+{
+"tipo": "estacion",
+"q": "estación de Savy-Berlette",
+"nombres": [
+"Savy-Berlette",
+"Gare de Savy-Berlette"
+],
+"en": [
+2.557732,
+50.353876
+],
+"km": 1.2,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-471"
+},
+{
+"tipo": "codigo postal",
+"q": "cómo llegar a BS22 9JH",
+"nombres": [],
+"en": [
+-2.928118,
+51.363372
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "codigopo-472"
+},
+{
+"tipo": "lugar",
+"q": "Lac d’Ifni",
+"nombres": [
+"Lac d’Ifni",
+"Lac d'Ifni",
+"Lac d' Ifni",
+"Lac d'Ifni",
+"Lac d’ Ifni",
+"Lac d’Ifni"
+],
+"en": [
+-7.88327,
+31.03092
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "MA",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-473"
+},
+{
+"tipo": "patrimonio",
+"q": "Zona de Santa Catalina",
+"nombres": [
+"Zona de Santa Catalina",
+"Saint Catherine Area",
+"Zone Sainte-Catherine"
+],
+"en": [
+33.97543,
+28.55623
+],
+"km": 23.7,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "EG",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-474"
+},
+{
+"tipo": "mercado",
+"q": "Redhill Lane Blk 85 (Redhill Food Centre) Singapore",
+"nombres": [
+"Redhill Lane Blk 85 (Redhill Food Centre)"
+],
+"en": [
+103.818311,
+1.287308
+],
+"km": 0.3,
+"desde": [
+103.85,
+1.29
+],
+"pais": "SG",
+"fuente": "NEA, hawker centres",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "mercado-475"
+},
+{
+"tipo": "monumento",
+"q": "PARRÒQUIA DE SANT JAUME DE BENIFERRI",
+"nombres": [
+"PARRÒQUIA DE SANT JAUME DE BENIFERRI"
+],
+"en": [
+-0.405038,
+39.496664
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "monumento-476"
+},
+{
+"tipo": "restaurante",
+"q": "New Speedway",
+"nombres": [
+"New Speedway"
+],
+"en": [
+-97.73348,
+30.30017
+],
+"km": 0.25,
+"desde": [
+-97.7306,
+30.2966
+],
+"pais": "US",
+"fuente": "City of Austin, food inspections",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-477"
+},
+{
+"tipo": "salud",
+"q": "Mudawa Health Post",
+"nombres": [
+"Mudawa Health Post"
+],
+"en": [
+8.4529,
+11.7335
+],
+"km": 3,
+"desde": [
+8.2829,
+11.6805
+],
+"pais": "NG",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "salud-478"
+},
+{
+"tipo": "comercio",
+"q": "singha thai cafe",
+"nombres": [
+"SINGHA THAI CAFE"
+],
+"en": [
+-90.072054,
+29.952201
+],
+"km": 0.25,
+"desde": [
+-90.0761,
+29.9553
+],
+"pais": "US",
+"fuente": "City of New Orleans, business licenses",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "comercio-479"
+},
+{
+"tipo": "restaurante",
+"q": "Kopster Porte De Versailles",
+"nombres": [
+"KOPSTER PORTE DE VERSAILLES"
+],
+"en": [
+2.278862,
+48.836159
+],
+"km": 0.25,
+"desde": [
+2.2589,
+48.8424
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-480"
+},
+{
+"tipo": "estacion",
+"q": "estación Magenta",
+"nombres": [
+"Magenta",
+"Gare de Magenta"
+],
+"en": [
+2.35835,
+48.87986
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "otro idioma",
+"conjunto": "precintado",
+"id": "estacion-481"
+},
+{
+"tipo": "comercio",
+"q": "bar paperoga",
+"nombres": [
+"bar paperoga"
+],
+"en": [
+9.229954,
+45.464689
+],
+"km": 0.25,
+"desde": [
+9.2439,
+45.4762
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "comercio-482"
+},
+{
+"tipo": "lugar",
+"q": "Hirschbühel",
+"nombres": [
+"Hirschbühel",
+"Hirschbuhel",
+"Hirschbuhel",
+"Hirschbühel"
+],
+"en": [
+11.01231,
+47.51433
+],
+"km": 5,
+"desde": [
+11.4876,
+47.3138
+],
+"pais": "DE",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-483"
+},
+{
+"tipo": "patrimonio",
+"q": "cómo llegar a El Monte Saint Michel y su bahía",
+"nombres": [
+"El Monte Saint Michel y su bahía",
+"Mont-Saint-Michel and its Bay",
+"Mont-Saint-Michel et sa baie"
+],
+"en": [
+-1.508349,
+48.610405
+],
+"km": 9.9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "patrimoni-484"
+},
+{
+"tipo": "estacion",
+"q": "estación de tren de Espelúy",
+"nombres": [
+"Espelúy",
+"Estación de Espelúy"
+],
+"en": [
+-3.832726,
+38.010247
+],
+"km": 1.2,
+"desde": [
+-3.8315,
+37.984
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-485"
+},
+{
+"tipo": "aeropuerto",
+"q": "Tabatinga International Airp",
+"nombres": [
+"Tabatinga International Airport",
+"Tabatinga airport",
+"aeropuerto de Tabatinga"
+],
+"en": [
+-69.935799,
+-4.25567
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "BR",
+"fuente": "OurAirports",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "aeropuert-486"
+},
+{
+"tipo": "codigo postal",
+"q": "hu11 5jx",
+"nombres": [],
+"en": [
+-0.288109,
+53.861612
+],
+"km": 1.2,
+"desde": [
+-0.1276,
+51.5072
+],
+"pais": "GB",
+"fuente": "ONS, códigos postales (postcodes.io)",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "codigopo-487"
+},
+{
+"tipo": "monumento",
+"q": "cómo llegar a ASIL DE SANT JOAN DE DÉU",
+"nombres": [
+"ASIL DE SANT JOAN DE DÉU"
+],
+"en": [
+-0.33138,
+39.476894
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "monumento-488"
+},
+{
+"tipo": "restaurante",
+"q": "P.F.Chang'S China Bistro",
+"nombres": [
+"P.F.CHANG'S CHINA BISTRO"
+],
+"en": [
+-71.066998,
+42.351884
+],
+"km": 0.25,
+"desde": [
+-71.0736,
+42.3552
+],
+"pais": "US",
+"fuente": "City of Boston, active food licenses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-489"
+},
+{
+"tipo": "patrimonio",
+"q": "Conjuntos de petroglifos del Altái mongol",
+"nombres": [
+"Conjuntos de petroglifos del Altái mongol",
+"Petroglyphic Complexes of the Mongolian Altai",
+"Ensembles de pétroglyphes de l'Altaï mongol"
+],
+"en": [
+88.266839,
+49.05595
+],
+"km": 12.0,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "MN",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-490"
+},
+{
+"tipo": "patrimonio",
+"q": "Puente de Vizcaya",
+"nombres": [
+"Puente de Vizcaya",
+"Vizcaya Bridge",
+"Pont Vizcaya"
+],
+"en": [
+-3.016833,
+43.323175
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-491"
+},
+{
+"tipo": "restaurante",
+"q": "Adll",
+"nombres": [
+"ADELL"
+],
+"en": [
+2.338224,
+48.839431
+],
+"km": 0.25,
+"desde": [
+2.3352,
+48.838
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "restauran-492"
+},
+{
+"tipo": "municipio",
+"q": "busca La Vellés",
+"nombres": [
+"La Vellés",
+"La Vellés"
+],
+"en": [
+-5.56822,
+41.078869
+],
+"km": 9,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "municipio-493"
+},
+{
+"tipo": "comercio",
+"q": "cafe degas",
+"nombres": [
+"CAFE DEGAS"
+],
+"en": [
+-90.084205,
+29.980355
+],
+"km": 0.25,
+"desde": [
+-90.0878,
+29.9881
+],
+"pais": "US",
+"fuente": "City of New Orleans, business licenses",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "comercio-494"
+},
+{
+"tipo": "salud",
+"q": "Moroto Hospital",
+"nombres": [
+"Moroto Hospital"
+],
+"en": [
+34.7666,
+2.5333
+],
+"km": 3,
+"desde": [
+34.4757,
+2.6921
+],
+"pais": "UG",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "salud-495"
+},
+{
+"tipo": "restaurante",
+"q": "La Scala",
+"nombres": [
+"La Scala"
+],
+"en": [
+7.041703,
+51.58182
+],
+"km": 0.25,
+"desde": [
+7.0264,
+51.5845
+],
+"pais": "DE",
+"fuente": "GovData, gewerbe-gastronomie-der-stadt-gelsenkirchen",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-496"
+},
+{
+"tipo": "restaurante",
+"q": "Hassoun",
+"nombres": [
+"HASSOUN"
+],
+"en": [
+2.265337,
+48.841058
+],
+"km": 0.25,
+"desde": [
+2.2748,
+48.8541
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-497"
+},
+{
+"tipo": "restaurante",
+"q": "Le Saint Marcel París",
+"nombres": [
+"LE SAINT MARCEL"
+],
+"en": [
+2.360531,
+48.838662
+],
+"km": 0.25,
+"desde": [
+2.3647,
+48.8267
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-498"
+},
+{
+"tipo": "lugar",
+"q": "timaru",
+"nombres": [
+"Timaru",
+"Timaru",
+"Distretto di Timaru",
+"TIU",
+"Te Tihi-o-Maru",
+"Timaru",
+"Timaru City",
+"Timaru-Distrikt",
+"ti ma lu",
+"tim-alu",
+"timaru",
+"Тимару",
+"Тімару",
+"ضلع تیمارو"
+],
+"en": [
+171.25364,
+-44.39672
+],
+"km": 6,
+"desde": [
+170.8803,
+-44.0294
+],
+"pais": "NZ",
+"fuente": "GeoNames",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "lugar-499"
+},
+{
+"tipo": "patrimonio",
+"q": "Head-Smashed-In Buffalo Jump",
+"nombres": [
+"Despeñadero de bisontes Head-Smashed-In",
+"Head-Smashed-In Buffalo Jump",
+"Le précipice à bisons Head-Smashed-In"
+],
+"en": [
+-113.652053,
+49.708406
+],
+"km": 8.1,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CA",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-500"
+},
+{
+"tipo": "salud",
+"q": "Louly Mbentenier Poste de Sant├⌐",
+"nombres": [
+"Louly Mbentenier Poste de Sant├⌐"
+],
+"en": [
+-16.8688,
+14.4312
+],
+"km": 3,
+"desde": [
+-16.6371,
+14.4856
+],
+"pais": "SN",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "salud-501"
+},
+{
+"tipo": "mercado",
+"q": "Marine Terrace Blk 50A (50A Marine Terrace) Singapore",
+"nombres": [
+"Marine Terrace Blk 50A (50A Marine Terrace)"
+],
+"en": [
+103.915737,
+1.30573
+],
+"km": 0.3,
+"desde": [
+103.85,
+1.29
+],
+"pais": "SG",
+"fuente": "NEA, hawker centres",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "mercado-502"
+},
+{
+"tipo": "monumento",
+"q": "REIAL MONESTIR DE LA TRINITAT",
+"nombres": [
+"REIAL MONESTIR DE LA TRINITAT"
+],
+"en": [
+-0.372155,
+39.479856
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "monumento-503"
+},
+{
+"tipo": "lugar",
+"q": "llévame a La Savina",
+"nombres": [
+"La Savina",
+"La Savina",
+"La Savina",
+"la sawyna",
+"لا ساوینا",
+"ラ・サビーナ"
+],
+"en": [
+1.41827,
+38.73099
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "GeoNames",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "lugar-504"
+},
+{
+"tipo": "direccion",
+"q": "Calle Robles 1, Murcia",
+"nombres": [],
+"en": [
+-1.121653,
+37.977093
+],
+"km": 0.12,
+"desde": [
+-1.13,
+37.987
+],
+"pais": "ES",
+"fuente": "CartoCiudad (IGN), portales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-505"
+},
+{
+"tipo": "patrimonio",
+"q": "Mount Wuyi",
+"nombres": [
+"Monte Wuyi",
+"Mount Wuyi",
+"Mont Wuyi"
+],
+"en": [
+117.884167,
+27.640417
+],
+"km": 30.7,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CN",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-506"
+},
+{
+"tipo": "aeropuerto",
+"q": "Trombetas Airp",
+"nombres": [
+"Trombetas Airport",
+"Oriximiná airport",
+"aeropuerto de Oriximiná"
+],
+"en": [
+-56.396801,
+-1.4896
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "BR",
+"fuente": "OurAirports",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "aeropuert-507"
+},
+{
+"tipo": "restaurante",
+"q": "Lvedlp París",
+"nombres": [
+"LVEDLP"
+],
+"en": [
+2.306643,
+48.841299
+],
+"km": 0.25,
+"desde": [
+2.2907,
+48.8458
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-508"
+},
+{
+"tipo": "estacion",
+"q": "estación Virxe Do Mar",
+"nombres": [
+"Virxe Do Mar",
+"Estación de Virxe Do Mar"
+],
+"en": [
+-8.204875,
+43.496525
+],
+"km": 1.2,
+"desde": [
+-8.2329,
+43.4469
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-509"
+},
+{
+"tipo": "direccion",
+"q": "Rua Instituto Oceanografico 5, Vigo",
+"nombres": [],
+"en": [
+-8.732171,
+42.232927
+],
+"km": 0.12,
+"desde": [
+-8.72,
+42.232
+],
+"pais": "ES",
+"fuente": "CartoCiudad (IGN), portales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-510"
+},
+{
+"tipo": "lugar",
+"q": "busca Hon Yen",
+"nombres": [
+"Hòn Yến",
+"Hon Yen",
+"Hon Yen",
+"Hòn Yen",
+"Hòn Yến",
+"Ile aux Nids",
+"Nids Island",
+"Île aux Nids"
+],
+"en": [
+109.28078,
+13.38032
+],
+"km": 5,
+"desde": [
+109.2521,
+13.0247
+],
+"pais": "VN",
+"fuente": "GeoNames",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "lugar-511"
+},
+{
+"tipo": "monumento",
+"q": "PALAU DE LA BATLIA O PALAU DELS JÀUUDENES Valencia",
+"nombres": [
+"PALAU DE LA BATLIA O PALAU DELS JÀUDENES"
+],
+"en": [
+-0.376685,
+39.477021
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "monumento-512"
+},
+{
+"tipo": "direccion",
+"q": "Diseminados Vegas Merida 8, Badajoz",
+"nombres": [],
+"en": [
+-6.953696,
+38.885015
+],
+"km": 0.12,
+"desde": [
+-6.97,
+38.879
+],
+"pais": "ES",
+"fuente": "CartoCiudad (IGN), portales",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-513"
+},
+{
+"tipo": "salud",
+"q": "Antindra Health Centre",
+"nombres": [
+"Antindra Health Centre"
+],
+"en": [
+49.8122,
+-14.1346
+],
+"km": 3,
+"desde": [
+49.7273,
+-14.2169
+],
+"pais": "MG",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "salud-514"
+},
+{
+"tipo": "monumento",
+"q": "12-PARROQUIA SANTIAGO APÓSTOL Vale",
+"nombres": [
+"12-PARROQUIA SANTIAGO APÓSTOL"
+],
+"en": [
+-0.40512,
+39.496664
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "monumento-515"
+},
+{
+"tipo": "coordenadas",
+"q": "50.80404, 21.88974",
+"nombres": [],
+"en": [
+21.889738,
+50.804042
+],
+"km": 0.1,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "--",
+"fuente": "Punto al azar",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "coordenad-516"
+},
+{
+"tipo": "lugar",
+"q": "Monte de Gibralafro",
+"nombres": [
+"Monte de Gibralfaro",
+"Monte de Gibralfaro",
+"Falda de Gibralfaro",
+"Monte Gibralfaro"
+],
+"en": [
+-4.41264,
+36.72244
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "GeoNames",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "lugar-517"
+},
+{
+"tipo": "lugar",
+"q": "Gușiței",
+"nombres": [
+"Gușiței",
+"Gusitei"
+],
+"en": [
+28.02786,
+46.45894
+],
+"km": 6,
+"desde": [
+28.211,
+46.493
+],
+"pais": "RO",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-518"
+},
+{
+"tipo": "restaurante",
+"q": "Bonneterie Ceve",
+"nombres": [
+"BONNETERIE CEVENOLE"
+],
+"en": [
+2.331391,
+48.866514
+],
+"km": 0.25,
+"desde": [
+2.3317,
+48.8728
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "restauran-519"
+},
+{
+"tipo": "lugar",
+"q": "busca Cayo Arcas del Oeste",
+"nombres": [
+"Cayo Arcas del Oeste",
+"Cayo Arcas del Oeste",
+"Cayo Arcas del Oeste",
+"Cayo del Oeste"
+],
+"en": [
+-91.97723,
+20.20301
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "MX",
+"fuente": "GeoNames",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "lugar-520"
+},
+{
+"tipo": "comercio",
+"q": "rist. le pietre cavate Milano",
+"nombres": [
+"rist. le pietre cavate"
+],
+"en": [
+9.163781,
+45.484076
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "IT",
+"fuente": "Comune di Milano, attività commerciali",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "comercio-521"
+},
+{
+"tipo": "patrimonio",
+"q": "Petra",
+"nombres": [
+"Petra",
+"Petra",
+"Petra"
+],
+"en": [
+35.44333,
+30.33056
+],
+"km": 16.7,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "JO",
+"fuente": "UNESCO, lista del patrimonio mundial",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "patrimoni-522"
+},
+{
+"tipo": "restaurante",
+"q": "La Bonne Ecole",
+"nombres": [
+"LA BONNE ECOLE"
+],
+"en": [
+2.340128,
+48.892561
+],
+"km": 0.25,
+"desde": [
+2.3406,
+48.8849
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-523"
+},
+{
+"tipo": "lugar",
+"q": "Salzmüünde",
+"nombres": [
+"Salzmünde",
+"Salzmuende",
+"Salzmunde",
+"Salzmünde"
+],
+"en": [
+11.8265,
+51.52662
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "DE",
+"fuente": "GeoNames",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "lugar-524"
+},
+{
+"tipo": "restaurante",
+"q": "LA PEÃâA DEL COYA Buenos Aires",
+"nombres": [
+"LA PEÃâA DEL COYA"
+],
+"en": [
+-58.425945,
+-34.631138
+],
+"km": 0.25,
+"desde": [
+-58.4451,
+-34.6269
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-525"
+},
+{
+"tipo": "estacion",
+"q": "railway station Nulles-Bràfim",
+"nombres": [
+"Nulles-Bràfim",
+"Estación de Nulles-Bràfim"
+],
+"en": [
+1.297503,
+41.250319
+],
+"km": 1.2,
+"desde": [
+1.2857,
+41.2224
+],
+"pais": "ES",
+"fuente": "Renfe, estaciones",
+"variante": "otro idioma",
+"conjunto": "precintado",
+"id": "estacion-526"
+},
+{
+"tipo": "monumento",
+"q": "CASA SENYORIAL AL CARRER DE ROTEROS Valencia",
+"nombres": [
+"CASA SENYORIAL AL CARRER DE ROTEROS"
+],
+"en": [
+-0.378126,
+39.478973
+],
+"km": 0.4,
+"desde": [
+-0.3763,
+39.4699
+],
+"pais": "ES",
+"fuente": "Ajuntament de València, recursos turísticos",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "monumento-527"
+},
+{
+"tipo": "coordenadas",
+"q": "3°44'2.0\"N 90°46'3.8\"E",
+"nombres": [],
+"en": [
+90.767727,
+3.733886
+],
+"km": 0.1,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "--",
+"fuente": "Punto al azar",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "coordenad-528"
+},
+{
+"tipo": "lugar",
+"q": "Sandstone Krans",
+"nombres": [
+"Sandstone Krans",
+"Sandstone Krans",
+"Sandstone Krans",
+"Sandstone Krantz"
+],
+"en": [
+27.41667,
+-30.58333
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ZA",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-529"
+},
+{
+"tipo": "restaurante",
+"q": "YUP Lou",
+"nombres": [
+"YUP Lounge"
+],
+"en": [
+-97.74007,
+30.26776
+],
+"km": 0.25,
+"desde": [
+-97.7316,
+30.2758
+],
+"pais": "US",
+"fuente": "City of Austin, food inspections",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "restauran-530"
+},
+{
+"tipo": "direccion",
+"q": "20 Canal Saint-Martin 35000 Rennes",
+"nombres": [],
+"en": [
+-1.680646,
+48.121676
+],
+"km": 0.12,
+"desde": [
+-1.678,
+48.117
+],
+"pais": "FR",
+"fuente": "Base Adresse Nationale",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-531"
+},
+{
+"tipo": "salud",
+"q": "Ikot Eko Ibon Cottage Hosp",
+"nombres": [
+"Ikot Eko Ibon Cottage Hospital"
+],
+"en": [
+7.8079,
+4.6071
+],
+"km": 3,
+"desde": [
+7.6132,
+4.6877
+],
+"pais": "NG",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "salud-532"
+},
+{
+"tipo": "rural",
+"q": "Juan García Galindo Lleida",
+"nombres": [
+"JUAN GARCÍA GALINDO"
+],
+"en": [
+0.581437,
+41.631205
+],
+"km": 8,
+"desde": [
+0.5213,
+41.6763
+],
+"pais": "ES",
+"fuente": "Generalitat de Catalunya, registro d'alimentació animal",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "rural-533"
+},
+{
+"tipo": "estacion",
+"q": "estación de La Verrière",
+"nombres": [
+"La Verrière",
+"Gare de La Verrière"
+],
+"en": [
+1.943674,
+48.755695
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-534"
+},
+{
+"tipo": "salud",
+"q": "Obube Ekeobi Health Centre",
+"nombres": [
+"Obube Ekeobi Health Centre"
+],
+"en": [
+7.1408,
+5.4162
+],
+"km": 3,
+"desde": [
+7.2989,
+5.2775
+],
+"pais": "NG",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "salud-535"
+},
+{
+"tipo": "municipio",
+"q": "Carucedo",
+"nombres": [
+"Carucedo",
+"Carucedo"
+],
+"en": [
+-6.789228,
+42.485409
+],
+"km": 9,
+"desde": [
+-5.5706,
+42.5987
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "municipio-536"
+},
+{
+"tipo": "aeropuerto",
+"q": "airport Valladolid",
+"nombres": [
+"Valladolid Airport",
+"Valladolid airport",
+"aeropuerto de Valladolid"
+],
+"en": [
+-4.85194,
+41.7061
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "OurAirports",
+"variante": "otro idioma",
+"conjunto": "precintado",
+"id": "aeropuert-537"
+},
+{
+"tipo": "salud",
+"q": "Kargo Heatlh Post",
+"nombres": [
+"Kargo Health Post"
+],
+"en": [
+8.9746,
+11.496
+],
+"km": 3,
+"desde": [
+9.0479,
+11.287
+],
+"pais": "NG",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "salud-538"
+},
+{
+"tipo": "direccion",
+"q": "80 Rue La Fayette, 75009 Paris",
+"nombres": [],
+"en": [
+2.346121,
+48.87636
+],
+"km": 0.12,
+"desde": [
+2.3488,
+48.8534
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "direccion-539"
+},
+{
+"tipo": "lugar",
+"q": "Mount Wycheproof",
+"nombres": [
+"Mount Wycheproof",
+"Mount Wycheproof",
+"Mount Wycheproof",
+"jbl mwnt wytshyprwf",
+"جبل مونت ويتشيپروف"
+],
+"en": [
+143.23347,
+-36.07708
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AU",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-540"
+},
+{
+"tipo": "restaurante",
+"q": "Culpa Espresso Melbourne",
+"nombres": [
+"Culpa Espresso"
+],
+"en": [
+144.958519,
+-37.817119
+],
+"km": 0.25,
+"desde": [
+144.9712,
+-37.8168
+],
+"pais": "AU",
+"fuente": "City of Melbourne, cafés and restaurants",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-541"
+},
+{
+"tipo": "mercado",
+"q": "Redhill Lane Blk 79 (Redhill Market) Singapore",
+"nombres": [
+"Redhill Lane Blk 79 (Redhill Market)"
+],
+"en": [
+103.818352,
+1.287843
+],
+"km": 0.3,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "SG",
+"fuente": "NEA, hawker centres",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "mercado-542"
+},
+{
+"tipo": "comercio",
+"q": "Boutique Du Vampyre'S Apothhecary",
+"nombres": [
+"BOUTIQUE DU VAMPYRE'S APOTHECARY"
+],
+"en": [
+-90.065187,
+29.958388
+],
+"km": 0.25,
+"desde": [
+-90.0637,
+29.9647
+],
+"pais": "US",
+"fuente": "City of New Orleans, business licenses",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "comercio-543"
+},
+{
+"tipo": "salud",
+"q": "Adkalu Ahunda Health Centre",
+"nombres": [
+"Adaklu Ahunda Health Centre"
+],
+"en": [
+0.5447,
+6.288
+],
+"km": 3,
+"desde": [
+0.6517,
+6.4435
+],
+"pais": "GH",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "salud-544"
+},
+{
+"tipo": "restaurante",
+"q": "Tamiris",
+"nombres": [
+"TAMIRIS"
+],
+"en": [
+-58.38626,
+-34.613365
+],
+"km": 0.25,
+"desde": [
+-58.3978,
+-34.6093
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-545"
+},
+{
+"tipo": "salud",
+"q": "wari health post",
+"nombres": [
+"Wari Health Post"
+],
+"en": [
+8.1889,
+11.9132
+],
+"km": 3,
+"desde": [
+8.4157,
+12.1302
+],
+"pais": "NG",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "salud-546"
+},
+{
+"tipo": "salud",
+"q": "dónde está Nabuli Health Centre III",
+"nombres": [
+"Nabuli Health Centre III"
+],
+"en": [
+33.8207,
+1.0973
+],
+"km": 3,
+"desde": [
+33.8472,
+0.9746
+],
+"pais": "UG",
+"fuente": "KEMRI-Wellcome, centros públicos de salud",
+"variante": "frase",
+"conjunto": "precintado",
+"id": "salud-547"
+},
+{
+"tipo": "lugar",
+"q": "Bantvāl",
+"nombres": [
+"Bantvāl",
+"Bantval",
+"Bantval",
+"Bantvāl",
+"Bantwall",
+"Bantyal",
+"Bartval"
+],
+"en": [
+75.03489,
+12.8905
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "IN",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-548"
+},
+{
+"tipo": "restaurante",
+"q": "Extra Old Cafe París",
+"nombres": [
+"EXTRA OLD CAFE"
+],
+"en": [
+2.392829,
+48.848985
+],
+"km": 0.25,
+"desde": [
+2.3998,
+48.8504
+],
+"pais": "FR",
+"fuente": "Ville de Paris, autorisations de terrasses",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-549"
+},
+{
+"tipo": "restaurante",
+"q": "SV - Tony Burger Center Austin",
+"nombres": [
+"SV - Tony Burger Center"
+],
+"en": [
+-97.80935,
+30.22842
+],
+"km": 0.25,
+"desde": [
+-97.82,
+30.2153
+],
+"pais": "US",
+"fuente": "City of Austin, food inspections",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-550"
+},
+{
+"tipo": "lugar",
+"q": "Isla Maacsas",
+"nombres": [
+"Isla Macsas",
+"Isla Macsas",
+"Isla Macias",
+"Isla Macsas",
+"Isla Macías"
+],
+"en": [
+-71.52619,
+-54.70308
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "CL",
+"fuente": "GeoNames",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "lugar-551"
+},
+{
+"tipo": "restaurante",
+"q": "Bar Sin Nombre Buenos Aires",
+"nombres": [
+"BAR SIN NOMBRE"
+],
+"en": [
+-58.374853,
+-34.611011
+],
+"km": 0.25,
+"desde": [
+-58.3929,
+-34.5983
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-552"
+},
+{
+"tipo": "coordenadas",
+"q": "13.5632 21.7928",
+"nombres": [],
+"en": [
+21.792839,
+13.563184
+],
+"km": 0.1,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "--",
+"fuente": "Punto al azar",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "coordenad-553"
+},
+{
+"tipo": "municipio",
+"q": "Miralrío, Guadalajara",
+"nombres": [
+"Miralrío",
+"Miralrío"
+],
+"en": [
+-2.936613,
+40.889313
+],
+"km": 9,
+"desde": [
+-5.9845,
+37.3891
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "municipio-554"
+},
+{
+"tipo": "lugar",
+"q": "Laguna La Gallega",
+"nombres": [
+"Laguna La Gallega",
+"Laguna La Gallega",
+"Laguna La Gallega",
+"Laguna del Gallego",
+"Laguna del Ramon",
+"Laguna del Ramón"
+],
+"en": [
+-58.04381,
+-36.31846
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AR",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-555"
+},
+{
+"tipo": "restaurante",
+"q": "Mi Ranchito",
+"nombres": [
+"Mi Ranchito"
+],
+"en": [
+-97.82884,
+30.14009
+],
+"km": 0.25,
+"desde": [
+-97.8268,
+30.1257
+],
+"pais": "US",
+"fuente": "City of Austin, food inspections",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-556"
+},
+{
+"tipo": "restaurante",
+"q": "Para Gourmet Kirin Buenos Aires",
+"nombres": [
+"PARA GOURMET KIRIN"
+],
+"en": [
+-58.433611,
+-34.602734
+],
+"km": 0.25,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-557"
+},
+{
+"tipo": "aeropuerto",
+"q": "Lieutenant Colonel Luis A. Mantilla International Airp",
+"nombres": [
+"Lieutenant Colonel Luis A. Mantilla International Airport",
+"Tulcán airport",
+"aeropuerto de Tulcán"
+],
+"en": [
+-77.708099,
+0.809506
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "EC",
+"fuente": "OurAirports",
+"variante": "incompleto",
+"conjunto": "precintado",
+"id": "aeropuert-558"
+},
+{
+"tipo": "lugar",
+"q": "Lelikstad se Berg",
+"nombres": [
+"Lelikstad se Berg",
+"Lelikstad se Berg",
+"Lelikstad se Berg",
+"Lelikstade se Berg"
+],
+"en": [
+22.29461,
+-29.17336
+],
+"km": 5,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ZA",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-559"
+},
+{
+"tipo": "lugar",
+"q": "Bico Sacho",
+"nombres": [
+"Bico Sacho",
+"Bico Sacho"
+],
+"en": [
+-8.81984,
+39.67848
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "PT",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-560"
+},
+{
+"tipo": "lugar",
+"q": "khao tamao yai",
+"nombres": [
+"Khao Tamao Yai",
+"Khao Tamao Yai",
+"Khao Tamao Yai",
+"Khao Tamo Yai",
+"Khao Tamohyai",
+"เขาตะเมาใหญ่"
+],
+"en": [
+99.61783,
+12.62006
+],
+"km": 5,
+"desde": [
+99.9873,
+12.4546
+],
+"pais": "TH",
+"fuente": "GeoNames",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "lugar-561"
+},
+{
+"tipo": "lugar",
+"q": "El Viso del Alcor",
+"nombres": [
+"El Viso del Alcor",
+"El Viso del Alcor",
+"El Viso del Alcor",
+"Viso del Alcor"
+],
+"en": [
+-5.71993,
+37.39106
+],
+"km": 6,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "ES",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-562"
+},
+{
+"tipo": "comercio",
+"q": "Grab A Green New Oleans",
+"nombres": [
+"GRAB A GREEN"
+],
+"en": [
+-90.008683,
+29.920099
+],
+"km": 0.25,
+"desde": [
+-90.011,
+29.9268
+],
+"pais": "US",
+"fuente": "City of New Orleans, business licenses",
+"variante": "errata",
+"conjunto": "precintado",
+"id": "comercio-563"
+},
+{
+"tipo": "lugar",
+"q": "Mem Martins",
+"nombres": [
+"Mem Martins",
+"Mem Martins",
+"Mem Martim",
+"Mem Martins"
+],
+"en": [
+-9.34284,
+38.79443
+],
+"km": 6,
+"desde": [
+-9.5439,
+38.5371
+],
+"pais": "PT",
+"fuente": "GeoNames",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "lugar-564"
+},
+{
+"tipo": "municipio",
+"q": "mejorada del campo",
+"nombres": [
+"Mejorada del Campo",
+"Mejorada del Campo"
+],
+"en": [
+-3.475094,
+40.400224
+],
+"km": 9,
+"desde": [
+-5.5706,
+42.5987
+],
+"pais": "ES",
+"fuente": "IGN, municipios",
+"variante": "sin tildes",
+"conjunto": "precintado",
+"id": "municipio-565"
+},
+{
+"tipo": "restaurante",
+"q": "Casitas Ii",
+"nombres": [
+"CASITAS II"
+],
+"en": [
+-58.397434,
+-34.612004
+],
+"km": 0.25,
+"desde": [
+-58.3853,
+-34.6009
+],
+"pais": "AR",
+"fuente": "Gobierno de la Ciudad de Buenos Aires, oferta gastronómica",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "restauran-566"
+},
+{
+"tipo": "estacion",
+"q": "estación de Sées",
+"nombres": [
+"Sées",
+"Gare de Sées"
+],
+"en": [
+0.166185,
+48.5999
+],
+"km": 1.2,
+"desde": [
+-3.7038,
+40.4168
+],
+"pais": "FR",
+"fuente": "SNCF, gares de voyageurs",
+"variante": "normal",
+"conjunto": "precintado",
+"id": "estacion-567"
+}
+]
+}
