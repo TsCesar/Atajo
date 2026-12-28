@@ -8,6 +8,9 @@ on:
     branches: [develop/v2.0-rc4]
     paths: ['tools/camion/calendario.py', 'tools/camion/zonas.ts', 'tools/camion/zonas.sh', 'tools/camion/lote.txt', '.github/workflows/camiones.yml']
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      rama: { description: 'Rama con las herramientas', type: string, required: true }
 permissions:
   contents: write
 jobs:
@@ -16,6 +19,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.rama }}' }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: bash tools/camion/zonas.sh
@@ -25,6 +29,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.rama }}' }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
       - name: Carreteras de España
         run: |
