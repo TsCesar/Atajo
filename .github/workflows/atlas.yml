@@ -9,16 +9,17 @@ on:
     paths: ['tools/atlas/lote.txt']
   workflow_dispatch:
     inputs:
-      paises: { description: 'Códigos separados por comas (ES,PT,FR), SEMANA o RESTO', required: true, default: 'ES' }
+      paises: { description: 'Códigos separados por comas (ES,PT,FR) o TURNO: los que tocan hoy', required: true, default: 'TURNO' }
   workflow_call:
     inputs:
-      paises: { description: 'Códigos separados por comas, SEMANA (tools/atlas/periodico.txt) o RESTO', type: string, required: true }
+      paises: { description: 'Códigos separados por comas o TURNO (tools/atlas/turnos.py)', type: string, required: true }
       rama: { description: 'Rama con las herramientas', type: string, required: true }
-permissions:
-  contents: write
+# Cada trabajo pide lo justo: escribir en las Releases de datos, y nada más
+permissions: {}
 jobs:
   plan:
     runs-on: ubuntu-latest
+    permissions: { contents: read }
     outputs:
       lote: ${{ steps.p.outputs.lote }}
     steps:
@@ -29,25 +30,23 @@ jobs:
           PAISES: ${{ inputs.paises }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json, os, re, urllib.request
+          import datetime, json, os, re, sys, urllib.request
           ok = {p['cc'] for p in json.load(open('tools/mundo/paises.json'))} | {'ZZ'}
           que = os.environ.get('PAISES', '')
-          semana = [x.strip() for x in open('tools/atlas/periodico.txt') if re.fullmatch(r'[A-Z]{2}', x.strip())]
-          if que == 'RESTO':
+          if que == 'TURNO':
+              sys.path.insert(0, 'tools/atlas'); from turnos import de_la_semana, turno
               with urllib.request.urlopen('https://github.com/TsCesar/Atajo/releases/download/lugares/lugares.json', timeout=60) as r:
-                  que = ','.join(c for c in json.load(r)['paises'] if c not in semana)
-          src = '\n'.join(semana) if que == 'SEMANA' else que.replace(',', '\n') if que else open('tools/atlas/lote.txt').read()
+                  que = ','.join(turno(json.load(r)['paises'], datetime.datetime.now(datetime.timezone.utc).date(), de_la_semana())) or '-'
+          src = que.replace(',', '\n') if que else open('tools/atlas/lote.txt').read()
           l = [re.split(r'\s+', x.strip()) for x in src.splitlines() if x.strip() and not x.startswith('#')]
           l = [{'cc': x[0].upper(), 'base': x[1] if len(x) > 1 and re.fullmatch(r'\d{6}', x[1]) else ''} for x in l if x[0].upper() in ok]
           print('lote=' + json.dumps(l))
           PY
-      - name: Crear la Release de datos si no existe
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: python3 -c "import sys; sys.path.insert(0,'tools/atlas'); import publicar; publicar.ensure()"
   pais:
     needs: plan
     if: needs.plan.outputs.lote != '[]'
     runs-on: ubuntu-latest
+    permissions: { contents: write }
     timeout-minutes: 300
     strategy:
       fail-fast: false
@@ -91,6 +90,7 @@ jobs:
     needs: [plan, pais]
     if: always() && needs.plan.outputs.lote != '[]'
     runs-on: ubuntu-latest
+    permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
         with: { ref: '${{ inputs.rama }}' }
@@ -99,3 +99,6 @@ jobs:
       - name: Actualizar el puntero que lee la app
         env: { GH_TOKEN: '${{ github.token }}' }
         run: python3 tools/atlas/publicar.py puntero fichas
+      - name: Informe de la tanda
+        env: { GH_TOKEN: '${{ github.token }}', LOTE: '${{ needs.plan.outputs.lote }}' }
+        run: python3 tools/atlas/informe_dia.py fichas "$LOTE"

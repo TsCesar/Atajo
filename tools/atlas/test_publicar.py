@@ -4,24 +4,26 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import publicar as P
 
 class Release:
-    def __init__(self): self.f, self.t, self.falla, self.corte, self.creada = {}, {}, 0, 0, 0
+    """Las dos Releases: `f` es la de los paquetes y `aux`, la del estado."""
+    def __init__(self): self.f, self.aux, self.t, self.falla, self.corte, self.creada = {}, {}, {}, 0, 0, 0
     def __call__(self, *a, **k):
         r = types.SimpleNamespace(returncode=0, stdout='', stderr='')
         if self.corte: self.corte -= 1; r.returncode = 1; r.stderr = 'HTTP 502: Bad Gateway'; return r
         if a[:2] == ('release', 'create'): self.creada += 1
+        q = self.aux if a[2] == 'lugares-estado' else self.f
         if a[:2] == ('release', 'upload'):
             for f in a[3:]:
-                if not f.startswith('--'): self.f[os.path.basename(f)] = open(f, 'rb').read(); self.t.setdefault(os.path.basename(f), '2099')
+                if not f.startswith('--'): q[os.path.basename(f)] = open(f, 'rb').read(); self.t.setdefault(os.path.basename(f), '2099')
         elif a[:2] == ('release', 'download'):
             p = a[a.index('-p') + 1]
             if self.falla and p == 'lugares.json': self.falla -= 1; r.returncode = 1; return r
-            l = [n for n in self.f if n == p or ('*' in p and n.startswith(p.split('*')[0]) and n.endswith(p.split('*')[1]))]
+            l = [n for n in q if n == p or ('*' in p and n.startswith(p.split('*')[0]) and n.endswith(p.split('*')[1]))]
             if not l: r.returncode = 1
-            elif '-O' in a: r.stdout = self.f[l[0]].decode()
+            elif '-O' in a: r.stdout = q[l[0]].decode()
             else:
-                for n in l: open(os.path.join(a[a.index('-D') + 1], n), 'wb').write(self.f[n])
-        elif a[:2] == ('release', 'view'): r.stdout = json.dumps({'assets': [{'name': n, 'size': len(b), 'createdAt': self.t[n]} for n, b in self.f.items()]})
-        elif a[:2] == ('release', 'delete-asset'): self.f.pop(a[3], None)
+                for n in l: open(os.path.join(a[a.index('-D') + 1], n), 'wb').write(q[n])
+        elif a[:2] == ('release', 'view'): r.stdout = json.dumps({'assets': [{'name': n, 'size': len(b), 'createdAt': self.t[n]} for n, b in q.items()]})
+        elif a[:2] == ('release', 'delete-asset'): q.pop(a[3], None)
         return r
 
 def tanda(cc, contenido, version='2026-12-23'):
@@ -60,5 +62,17 @@ class Prueba(unittest.TestCase):
     def test_un_informe_sin_su_paquete_no_entra(self):
         d = tanda('ES', 'uno'); self.orden('subir', d); self.r.f = {n: b for n, b in self.r.f.items() if not n.endswith('.atl')}
         self.orden('puntero', tempfile.mkdtemp()); self.assertEqual(self.puntero(), {})
+
+    def test_en_lugares_solo_van_los_paquetes_y_el_puntero(self):
+        for cc in ('ES', 'FR'): d = tanda(cc, cc); open(f'{d}/estado-{cc.lower()}.ndjson.gz', 'w').write('x'); self.orden('subir', d)
+        self.orden('puntero', tempfile.mkdtemp())
+        self.assertEqual(sorted(n.split('-')[0] for n in self.r.f), ['lugares', 'lugares', 'lugares.json'])
+        self.assertEqual(sorted(self.r.aux), ['estado-es.ndjson.gz', 'estado-fr.ndjson.gz', 'informe-es.json', 'informe-fr.json'])
+    def test_lo_publicado_por_la_rc3_sigue_valiendo_y_se_retira_cuando_ya_esta_en_su_sitio(self):
+        d = tanda('ES', 'vieja', '2026-12-24'); self.orden('subir', d); self.r.f.update(self.r.aux); self.r.aux.clear()
+        self.orden('puntero', tempfile.mkdtemp()); self.assertEqual(self.puntero()['ES']['v'], '2026-12-24')
+        self.orden('subir', tanda('ES', 'nueva', '2026-12-28')); self.r.t = {n: '2026-01-01' for n in self.r.t}
+        self.orden('puntero', tempfile.mkdtemp()); self.assertEqual(self.puntero()['ES']['v'], '2026-12-28')
+        self.assertNotIn('informe-es.json', self.r.f); self.assertIn('informe-es.json', self.r.aux)
 
 if __name__ == '__main__': unittest.main()

@@ -14,7 +14,7 @@ gh release download fuentes -p wd-zz.ndjson.gz -D "$w" || echo 'Sin la lista de 
 for cc in "$@"; do
   antes=''; case $cc in *:antes) antes=1; cc=${cc%:antes};; esac
   low=${cc,,}; d="$w/$low"; mkdir -p "$d/out"; echo "::group::$cc"; date +%T
-  gh release download lugares -p "informe-$low.json" -D "$d" &&
+  tools/atlas/previo.sh "$d" "informe-$low.json" &&
   read -r f n < <(python3 -c "import json,sys
 i=json.load(open(sys.argv[1])); a=json.load(open(sys.argv[2]))['paises'][i['cc']]['antes'] if sys.argv[3:] else {'f':i['fichero'],'n':i['lugares']}
 print(a['f'],a['n'])" "$d/informe-$low.json" "$w/lugares.json" $antes) &&

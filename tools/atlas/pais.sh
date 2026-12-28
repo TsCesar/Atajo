@@ -14,7 +14,7 @@ wikidata() { # wikidata <carpeta>
   if gh release download fuentes -p "wd-$low.ndjson.gz" -D "$1" 2>/dev/null; then
     python3 -c "import gzip,json,sys;print(json.loads(gzip.open(sys.argv[1],'rt').readline())['fecha'])" "$1/wd-$low.ndjson.gz" > "$w/wd-fecha"
     zcat "$1/wd-$low.ndjson.gz" | tail -n +2 > "$1/wd-$cc.ndjson"; rm -f "$1/wd-$low.ndjson.gz"
-  elif i=$(gh release download lugares -p "informe-$low.json" -O - 2>/dev/null) && [ -n "$i" ]; then
+  elif tools/atlas/previo.sh "$w" "informe-$low.json" && i=$(cat "$w/informe-$low.json"); then
     f=$(python3 -c "import json,sys;d=json.loads(sys.argv[1]);print(d['fichero']);print(d['datos'].get('wikidata') or d['version'],file=open(sys.argv[2],'w'))" "$i" "$w/wd-fecha")
     gh release download lugares -p "$f" -D "$1" && node --max-old-space-size=6000 --experimental-strip-types --no-warnings tools/atlas/wd_previo.ts "$1/$f" "$1/wd-$cc.ndjson"; rm -f "${1:?}/$f"
   fi
@@ -40,7 +40,7 @@ with open(f'{w}/mundo.ndjson', 'w', encoding='utf-8') as f:
 PY
   node --max-old-space-size="${MEMORIA:-13000}" --experimental-strip-types --no-warnings tools/atlas/construir.ts --cc ZZ --nombre Mundo --wd "$w/mundo.ndjson" --version "$(date +%F)" --datos "{\"wikidata\":\"$(cat "$w/wd-fecha")\",\"ourairports\":\"$(date +%F)\"}" --out "$out"
   n=$(python3 -c "import json;print(json.load(open('$out/informe-zz.json'))['lugares'])")
-  antes=$(gh release download lugares -p informe-zz.json -O - 2>/dev/null | python3 -c "import json,sys;print(json.load(sys.stdin)['lugares'])" 2>/dev/null || echo 0)
+  tools/atlas/previo.sh "$w" informe-zz.json || true; antes=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['lugares'])" "$w/informe-zz.json" 2>/dev/null || echo 0)
   echo "$n lugares (antes, $antes)"; [ "$n" -ge 8000 ] && [ "$n" -ge $((antes * 7 / 10)) ] || { echo 'Demasiado pocos: no se publica'; exit 1; }
   rm -rf "${w:?}"; echo '::endgroup::'; exit 0
 fi
@@ -88,7 +88,7 @@ import('./web/src/api/world.ts').then(w=>{const b=w.countryBox('$cc');if(b)conso
 paso 'Wikidata y registros oficiales'
 wikidata "$w/wd"
 # Sin Wikidata la guía se queda sin fotos ni importancia: si ya hay una generación publicada, no se cambia por una peor
-if [ ! -s "$w/wd/wd-$cc.ndjson" ] && gh release view lugares --json assets -q '.assets[].name' | grep -q "^informe-$low.json$"; then echo "Sin datos de Wikidata para $cc: no se publica"; exit 1; fi
+if [ ! -s "$w/wd/wd-$cc.ndjson" ] && tools/atlas/previo.sh "$w" "informe-$low.json"; then echo "Sin datos de Wikidata para $cc: no se publica"; exit 1; fi
 python3 tools/atlas/oficiales.py "$w/of" "$cc" || true
 # Avisos de la comunidad ya aprobados, si hay un servidor de Atajo (variable ATAJO_COMUNIDAD del repositorio; sin ella, nada)
 [ -n "${ATAJO_COMUNIDAD:-}" ] && { curl -fsS --max-time 60 "${ATAJO_COMUNIDAD%/}/lugares/correcciones" -o "$w/of/comunidad.json" || echo 'El servidor de la comunidad no contesta: se sigue sin sus avisos'; }
@@ -101,7 +101,7 @@ if [ -n "$base" ]; then
   construir "20${base:0:2}-${base:2:2}-${base:4:2}" "$w/ov0" "$w/base.geojsonseq" "" "$prev"
   rm -rf "${w:?}/base.geojsonseq" "${w:?}/ov0"; rm -f "${prev:?}"/*.atl; fin
 else
-  gh release download lugares -p "estado-$low.ndjson.gz" -p "informe-$low.json" -D "$prev" 2>/dev/null || echo 'Primera generación de este país'
+  tools/atlas/previo.sh "$prev" "informe-$low.json" "estado-$low.ndjson.gz" || echo 'Primera generación de este país'
 fi
 paso 'Overture'; python3 tools/atlas/overture.py "$w/ov" "$cc" $caja; fin
 paso 'OpenStreetMap'; osm latest "$w/osm.geojsonseq"; fin

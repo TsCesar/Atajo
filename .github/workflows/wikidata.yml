@@ -11,12 +11,12 @@ on:
   workflow_call:
     inputs:
       rama: { description: 'Rama con las herramientas', type: string, required: true }
-permissions:
-  contents: write
+permissions: {}
 concurrency: wikidata
 jobs:
   consultar:
     runs-on: ubuntu-latest
+    permissions: { contents: write }
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4

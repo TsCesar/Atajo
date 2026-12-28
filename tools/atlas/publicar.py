@@ -11,25 +11,29 @@ El puntero se cambia lo último: mientras tanto la app usa lo que había. Se reh
 países que hay en la Release, no solo con los de esta tanda: si dos tandas acaban a la vez, ninguna borra lo de la otra.
 Cada fichero lleva en el nombre una huella de su contenido: la app guarda trozos por nombre, y dos generaciones del mismo
 día no se pueden mezclar. Necesita gh con permiso de escritura.
+
+GitHub admite 1.000 ficheros por Release. En «lugares» van solo los paquetes y el puntero, que es lo que lee la app; lo que hace
+falta para la generación siguiente (estado, cambios e informe de cada país), en «lugares-estado».
 """
 import datetime, glob, json, os, subprocess, sys, tempfile, time
 
-TAG = 'lugares'
+TAG, AUX = 'lugares', 'lugares-estado'
+TITULO = {TAG: 'Live Places: lugares que se actualizan solos', AUX: 'Live Places: estado de cada generación'}
 gh = lambda *a, **k: subprocess.run(['gh', *a], check=k.get('check', True), capture_output=True, text=True)
 
 
-def ensure():
+def ensure(tag=TAG):
     """Crea la Release si no existe. Que GitHub no conteste un momento no es que no exista: por no distinguirlo se perdió una
     generación entera de España ya construida y comprobada."""
     for t in range(8):
-        r = gh('release', 'view', TAG, check=False)
+        r = gh('release', 'view', tag, check=False)
         if not r.returncode:
             return
         if 'not found' in r.stderr.lower():
             break
         print('GitHub no contesta:', r.stderr.strip()[:200], file=sys.stderr)
         time.sleep(15 * (t + 1))
-    r = gh('release', 'create', TAG, '--prerelease', '--title', 'Live Places: lugares que se actualizan solos', '--notes',
+    r = gh('release', 'create', tag, '--prerelease', '--title', TITULO[tag], '--notes',
            'Paquetes de lugares por país para Atajo (datos, no es una versión de la app). Los genera y comprueba .github/workflows/atlas.yml. '
            'Datos © colaboradores de OpenStreetMap (ODbL 1.0); Overture Maps Foundation (CDLA-Permissive-2.0; Foursquare, Apache-2.0); '
            'registros oficiales con su licencia. Detalle en docs/live-places.md.', check=False)
@@ -50,9 +54,9 @@ def pointer():
     return {'v': 1, 'paises': {}}
 
 
-def assets():
+def assets(tag=TAG):
     for t in range(8):
-        r = gh('release', 'view', TAG, '--json', 'assets', check=False)
+        r = gh('release', 'view', tag, '--json', 'assets', check=False)
         if not r.returncode and r.stdout.strip():
             return {a['name']: a for a in json.loads(r.stdout)['assets']}
         time.sleep(15 * (t + 1))
@@ -64,14 +68,17 @@ ficha = lambda i: {'cc': i['cc'], 'f': i['fichero'], 'v': i['version'], 'size': 
 
 def published():
     """Una ficha por país, de los informes publicados, siempre que su paquete esté y pese lo que dice."""
-    d, have, out = tempfile.mkdtemp(), assets(), {}
-    gh('release', 'download', TAG, '-p', 'informe-*.json', '-D', d, check=False)
-    for f in glob.glob(f'{d}/informe-*.json'):
-        n = ficha(json.load(open(f, encoding='utf-8')))
-        if have.get(n['f'], {}).get('size') == n['size']:
-            out[n['cc']] = n
-        else:
-            print('  falta el paquete de', n['cc'], n['f'], file=sys.stderr)
+    have, out = assets(), {}
+    # Hasta la RC3 los informes estaban con los paquetes: si un país tiene los dos, vale el más nuevo
+    for tag in (TAG, AUX):
+        d = tempfile.mkdtemp()
+        gh('release', 'download', tag, '-p', 'informe-*.json', '-D', d, check=False)
+        for f in glob.glob(f'{d}/informe-*.json'):
+            n = ficha(json.load(open(f, encoding='utf-8')))
+            if have.get(n['f'], {}).get('size') != n['size']:
+                print('  falta el paquete de', n['cc'], n['f'], file=sys.stderr)
+            elif n['cc'] not in out or n['v'] >= out[n['cc']]['v']:
+                out[n['cc']] = n
     return out
 
 
@@ -91,6 +98,7 @@ def main():
     cmd, a = sys.argv[1], sys.argv[2]
     ensure()
     if cmd == 'subir':
+        ensure(AUX)
         for rep in glob.glob(f'{a}/informe-*.json'):
             i = json.load(open(rep, encoding='utf-8'))
             cc, name = i['cc'].lower(), i['fichero']
@@ -105,7 +113,7 @@ def main():
                 # GitHub no admite ficheros vacíos: en la primera generación no hay cambios que contar
                 if os.path.exists(f) and os.path.getsize(f):
                     for t in range(9):
-                        r = gh('release', 'upload', TAG, f, '--clobber', check=False)
+                        r = gh('release', 'upload', TAG if f.endswith('.atl') else AUX, f, '--clobber', check=False)
                         if not r.returncode:
                             break
                         print('Reintento de', os.path.basename(f), r.stderr.strip()[:200], file=sys.stderr)
@@ -134,8 +142,10 @@ def main():
         keep = {x[k]['f'] if k == 'antes' else x['f'] for x in p['paises'].values() for k in ('f', 'antes') if k in x}
         # (los recién subidos pueden ser de otra tanda que aún no ha llegado a su puntero)
         viejo = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=8)).strftime('%Y-%m-%dT%H:%M:%SZ')
-        for f, x in assets().items():
-            if f.endswith('.atl') and f not in keep and x.get('createdAt', '9') < viejo:
+        lista, otra = assets(), assets(AUX)
+        for f, x in lista.items():
+            sobra = f not in keep if f.endswith('.atl') else f != 'lugares.json' and f in otra
+            if sobra and x.get('createdAt', '9') < viejo:
                 gh('release', 'delete-asset', TAG, f, '--yes', check=False)
         print(len(p['paises']), 'países en el puntero;', sum(x['n'] for x in p['paises'].values()), 'lugares')
     elif cmd == 'revertir':
