@@ -601,6 +601,28 @@ await test('mapas del mundo: una región con sus provincias, y varios países a 
   await p.waitForSelector('.dl-card >> text=Hecho', { timeout: 20000 }); assert.deepEqual(await p.evaluate(() => window.__regions.map((r) => r.id).sort()), ['es-leon', 'es-madrid', 'es-red', 'es-sevilla', 'es-zamora', 'pt-portugal']);
   return p;
 });
+await test('mapas del mundo: una comunidad por su nombre es una sola descarga; se comprueba, se repara y se borra entera', async () => {
+  const p = await open({ world: { mundo: true }, regions: { installed: [], step: 0.2 } });
+  const maps = async () => { await p.click('.sheet .grab'); await p.waitForTimeout(250); await p.locator('.sheet-body .row', { hasText: 'Mapas sin conexión' }).click(); await p.waitForSelector('h4:text-is("Europa")'); }, find = (t) => p.fill('input[aria-label="Buscar qué descargar"]', t);
+  await maps(); await find('castilla y l'); await p.click('.page-body .row:has-text("Castilla y León")'); await p.waitForSelector('.zone-detail >> text=/Descargar Castilla y León \\(/'); assert.match(await p.innerText('.zone-detail'), /Descargar Castilla y León \(150\sMB\)/);
+  await p.click('.zone-detail >> text=/Descargar Castilla y León \\(/'); await p.waitForSelector('.dl-card'); assert.equal(await p.locator('.dl-card').count(), 1); assert.match(await p.textContent('.dl-card .dl-head b'), /^Castilla y León$/);
+  await p.waitForSelector('.dl-card >> text=Hecho', { timeout: 20000 }); await p.click('.dl-card >> text=Hecho'); assert.deepEqual(await p.evaluate(() => window.__regions.map((r) => r.id).sort()), ['es-leon', 'es-red', 'es-zamora']);
+  // Una provincia, también por su nombre
+  await find('provincia de sevilla'); await p.click('.page-body .row:has-text("Provincia de Sevilla")'); await p.waitForSelector('.zone-detail >> text=/Descargar Sevilla \\(/'); await p.click('.zone-detail [aria-label=Cerrar]'); await find('');
+  // Lo descargado, junto: una fila para España y dentro cada cosa
+  assert.equal(await p.locator('.own-group').count(), 1); assert.match(await p.innerText('.own-group .row'), /España\s+2 zonas · 150\sMB · datos del 22 de diciembre de 2026/);
+  await p.click('[aria-label="Ver qué hay de España"]'); assert.equal(await p.locator('.own-group .row.sub').count(), 3);
+  await p.click('[aria-label="Comprobar León"]'); await p.waitForSelector('text=León: todo en orden');
+  await p.evaluate(() => (window.__broken = ['es-leon'])); await p.click('[aria-label="Comprobar León"]'); await p.waitForSelector('.row:has-text("Dañado: hay que volver a descargarlo")');
+  await p.click('.own-group >> text=Reparar'); await p.waitForSelector('.dl-card'); await p.waitForSelector('.row:has-text("Dañado")', { state: 'detached', timeout: 15000 });
+  // Borrar pide confirmación, no sale de la pantalla y se lo lleva todo
+  await p.click('[aria-label="Borrar todo España"]'); assert.equal(await p.evaluate(() => window.__regions.length), 3); await p.click('[aria-label="Confirmar: borrar todo España"]'); await p.waitForSelector('text=Todavía no has descargado nada.'); assert.equal(await p.evaluate(() => window.__regions.length), 0); return p;
+});
+await test('mapas del mundo: un catálogo de otra versión se explica, y lo descargado para otra versión se puede borrar', async () => {
+  const p = await open({ world: { mundo: { 'mapas.json': { v: 3, paises: [] } } }, regions: { installed: [{ ...region, format: 9, id: 'futura', name: 'Zona futura' }] } });
+  await p.click('.sheet .grab'); await p.waitForTimeout(250); await p.locator('.sheet-body .row', { hasText: 'Mapas sin conexión' }).click();
+  await p.waitForSelector('text=/necesitan una versión más nueva de Atajo/'); await p.waitForSelector('.row:has-text("Zona futura") >> text=Hecho para otra versión de Atajo'); await p.click('[aria-label="Borrar Zona futura"]'); await p.waitForSelector('.row:has-text("Zona futura")', { state: 'detached' }); return p;
+});
 await test('mapas del mundo: lo que no está publicado se dice, y sin conexión se ve la última lista', async () => {
   let off = false; const p = await open({ world: { mundo: true, offline: () => off }, regions: { installed: [] } });
   await p.click('.sheet .grab'); await p.waitForTimeout(250); await p.locator('.sheet-body .row', { hasText: 'Mapas sin conexión' }).click();

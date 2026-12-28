@@ -6,10 +6,11 @@ import { loadCatalog, type CatalogEntry } from '../offline/catalog.ts';
 import { loadCountry, loadWorld, offer, placesEntry, type World } from '../offline/world.ts';
 import { getPointer } from '../atlas/live.ts';
 import { mb, WorldPicker } from './world.tsx';
-import { installed, refreshRegions, unload, type RegionManifest } from '../offline/regions.ts';
+import { checkRegion, damaged, foreign, installed, refreshRegions, unload, type RegionManifest } from '../offline/regions.ts';
+import { countryName } from '../api/world.ts';
 import { deleteRegion, regions as tileZones, type Region } from '../offline/tiles.ts';
 import { back, say } from '../state/app.ts';
-import { cancelGroup, cancelPackage, cancelTiles, dismissGroup, groupJobs, groupState, lastError, pauseGroup, pausePackage, pauseTiles, pkgJobs, resumeGroup, resumeTiles, startGroup, startPackage, tileJob, type GroupJob, type PkgJob, type TileJob } from '../state/downloads.ts';
+import { cancelCombo, cancelGroup, cancelPackage, cancelTiles, comboState, dismissGroup, groupJobs, groupState, lastError, pauseGroup, pauseCombo, pausePackage, pauseTiles, pkgJobs, repair, resumeCombo, resumeGroup, resumeTiles, startGroup, startPackage, tileJob, type GroupJob, type PkgJob, type TileJob } from '../state/downloads.ts';
 import { set, settings } from '../state/settings.ts';
 import { Btn, Icon, Row, Toggle } from './kit.tsx';
 import { Page } from './panels.tsx';
@@ -62,6 +63,16 @@ function GroupRow({ g }: { g: GroupJob }) {
 }
 
 function TileRow({ j }: { j: TileJob }) {
+  const g = j.with ? groupJobs.value.find((x) => x.id === j.with) : undefined;
+  if (g) {
+    const s = comboState(j, g), going = ['downloading', 'queued', 'waiting', 'verifying'].includes(s.state);
+    return (
+      <Progress name={j.name} state={s.state} done={s.done} total={s.total} speed={s.speed} eta={s.eta} error={s.error || undefined} actions={<>
+        {s.state === 'done' ? <Btn n="check" label="Hecho" onClick={() => { cancelTiles(); dismissGroup(g.id); }} /> : going ? <Btn n="pause" label="Pausar" onClick={() => pauseCombo(g)} /> : <Btn n="play" label="Reanudar" kind="main" onClick={() => resumeCombo(g)} />}
+        {s.state !== 'done' && <Btn n="x" label="Cancelar" onClick={() => cancelCombo(g)} />}
+      </>} />
+    );
+  }
   return (
     <Progress name={j.parts > 1 ? `Mapa de ${j.name} · parte ${j.part} de ${j.parts}` : `Mapa de ${j.name}`} state={j.state} done={j.done} total={j.total} speed={j.speed} eta={j.eta} bytes={j.bytes} error={j.error} actions={<>
       {j.state === 'downloading' && <Btn n="pause" label="Pausar" onClick={pauseTiles} />}
@@ -73,7 +84,7 @@ function TileRow({ j }: { j: TileJob }) {
 
 export function Offline() {
   const maps = useSignal<Region[]>([]), space = useSignal<{ free: number; total: number; regions: number } | null>(null), world = useSignal<World | null>(null), old = useSignal<CatalogEntry[]>([]), fresh = useSignal<CatalogEntry[]>([]);
-  const confirm = useSignal('');
+  const confirm = useSignal(''), open = useSignal(''), checking = useSignal(''), every = useSignal<CatalogEntry[]>([]);
   const loadSpace = () => {
     if (host?.storage) try { space.value = JSON.parse(host.storage()); } catch { /* nada */ }
     else navigator.storage?.estimate?.().then((e) => (space.value = { free: (e.quota ?? 0) - (e.usage ?? 0), total: e.quota ?? 0, regions: e.usage ?? 0 })).catch(() => {});
@@ -89,16 +100,17 @@ export function Offline() {
   useEffect(() => {
     void (async () => {
       const mine = installed.value, out: CatalogEntry[] = [], ptr = await getPointer();
-      for (const r of mine) if (r.kind === 'lugares' && r.cc && ptr?.paises[r.cc] && ptr.paises[r.cc].v > (r.version ?? '')) out.push(placesEntry(r.cc, r.name.replace(/^Lugares de /, ''), ptr.paises[r.cc], r.bbox));
+      for (const r of mine) if (r.kind === 'lugares' && r.cc && ptr?.paises[r.cc]) out.push(placesEntry(r.cc, r.name.replace(/^Lugares de /, ''), ptr.paises[r.cc], r.bbox));
       for (const c of world.value?.paises ?? []) {
-        const old = mine.filter((r) => r.cc === c.cc && r.kind !== 'lugares' && (r.version ?? '') < c.v);
-        const d = old.length ? await loadCountry(c) : null;
-        if (d) for (const e of (await offer(d, undefined, { places: false })).entries) if (old.some((r) => r.id === e.id && (r.version ?? '') < e.version)) out.push(e);
+        const own = mine.filter((r) => r.cc === c.cc && r.kind !== 'lugares' && ((r.version ?? '') < c.v || damaged.value.has(r.id)));
+        const d = own.length ? await loadCountry(c) : null;
+        if (d) for (const e of (await offer(d, undefined, { places: false })).entries) if (own.some((r) => r.id === e.id)) out.push(e);
       }
-      fresh.value = out;
+      every.value = out;
+      fresh.value = out.filter((e) => mine.some((r) => r.id === e.id && (r.version ?? '') < e.version));
       if (mine.some((r) => !r.cc)) old.value = (await loadCatalog()).entries;
     })();
-  }, [installed.value, world.value]);
+  }, [installed.value, world.value, damaged.value]);
   const del = async (r: RegionManifest) => {
     if (confirm.value !== r.id) { confirm.value = r.id; return; }
     confirm.value = '';
@@ -108,6 +120,24 @@ export function Offline() {
     loadSpace();
   };
   const update = (r: RegionManifest) => fresh.value.find((e) => e.id === r.id) ?? (r.cc ? undefined : old.value.find((e) => e.id === r.id && (e.version ?? '') > (r.version ?? '')));
+  /** Una zona, la red de carreteras o los lugares de un país. */
+  const one = (r: RegionManifest, sub = false) => {
+    const bad = damaged.value.has(r.id), again = update(r) ?? every.value.find((e) => e.id === r.id);
+    return (
+      <Row key={r.id} class={sub ? 'sub' : ''} lead={<i class="dot"><Icon n={bad ? 'warning-circle' : r.kind === 'lugares' ? 'storefront' : r.kind === 'red' ? 'road-horizon' : 'path'} s={18} /></i>} title={r.name}
+        sub={bad ? 'Dañado: hay que volver a descargarlo' : `${KIND[r.kind] ?? `Rutas, búsqueda${r.files['map.pmtiles'] ? ' y mapa' : ''}`} · ${r.disk ? mb(r.disk) : ''} · datos del ${fmtDate(r.version)}${update(r) ? ' · hay una versión nueva' : ''}`}
+        end={<>
+          {bad ? (again && <Btn n="arrows-clockwise" label="Reparar" kind="main" onClick={() => { const why = repair(again); if (why) say(why); }} />)
+            : update(r) ? <Btn n="arrows-clockwise" label={`Actualizar ${r.name}`} hideLabel kind="plain" onClick={() => { const why = startPackage(update(r)!); if (why) say(why); }} />
+              : sub && host?.regionCheck && <Btn n="shield-check" label={checking.value === r.id ? 'Comprobando' : `Comprobar ${r.name}`} hideLabel={checking.value !== r.id} kind="plain" disabled={!!checking.value} onClick={() => { checking.value = r.id; void checkRegion(r.id).then((ok) => { checking.value = ''; say(ok ? `${r.name}: todo en orden` : ok === false ? `${r.name}: hay un fichero dañado. Pulsa «Reparar»` : 'No se ha podido comprobar'); }); }} />}
+          <Btn n="trash" label={confirm.value === r.id ? `Confirmar: borrar ${r.name}` : `Borrar ${r.name}`} hideLabel={confirm.value !== r.id} kind={confirm.value === r.id ? 'main' : 'plain'} onClick={() => void del(r)} />
+        </>}
+        onClick={() => { back(); view.bounds(r.bbox); }} />
+    );
+  };
+  // Lo de un mismo país va junto: las nueve provincias de Castilla y León y sus carreteras no son diez cosas para quien las usa
+  const groups = new Map<string, RegionManifest[]>();
+  for (const r of installed.value) { const k = r.cc && !(r.ccs && r.ccs.length > 1) ? r.cc : `:${r.id}`, l = groups.get(k); if (l) l.push(r); else groups.set(k, [r]); }
   const KIND: Record<string, string> = { mapa: 'Mapa', red: 'Carreteras principales para unir zonas', lugares: 'Lugares, con sus horarios', prueba: 'Datos de prueba: no sirven para navegar' };
 
   return (
@@ -120,21 +150,30 @@ export function Offline() {
       )}
       {lastError.value && <p class="dl-error">{lastError.value}</p>}
       {(pkgJobs.value.length > 0 || tileJob.value || groupJobs.value.length > 0) && <h3 class="sec">Descargas</h3>}
-      {groupJobs.value.map((g) => <GroupRow key={g.id} g={g} />)}
+      {groupJobs.value.filter((g) => tileJob.value?.with !== g.id).map((g) => <GroupRow key={g.id} g={g} />)}
       {pkgJobs.value.filter((j) => !groupJobs.value.some((g) => g.members.includes(j.id))).map((j) => <PkgRow key={j.id} j={j} />)}
       {tileJob.value && <TileRow j={tileJob.value} />}
 
       <h3 class="sec">Descargado</h3>
       {!installed.value.length && !maps.value.length && <p class="empty">Todavía no has descargado nada.</p>}
-      {installed.value.map((r) => (
-        <Row key={r.id} lead={<i class="dot"><Icon n={r.kind === 'lugares' ? 'storefront' : r.kind === 'red' ? 'road-horizon' : 'path'} s={18} /></i>} title={r.name}
-          sub={`${KIND[r.kind] ?? `Rutas, búsqueda${r.files['map.pmtiles'] ? ' y mapa' : ''}`} · ${r.disk ? mb(r.disk) : ''} · datos del ${fmtDate(r.version)}${update(r) ? ' · hay una versión nueva' : ''}`}
-          end={<>
-            {update(r) && <Btn n="arrows-clockwise" label={`Actualizar ${r.name}`} hideLabel kind="plain" onClick={() => { const why = startPackage(update(r)!); if (why) say(why); }} />}
-            <Btn n="trash" label={confirm.value === r.id ? `Confirmar: borrar ${r.name}` : `Borrar ${r.name}`} hideLabel={confirm.value !== r.id} kind={confirm.value === r.id ? 'main' : 'plain'} onClick={() => void del(r)} />
-          </>}
-          onClick={() => { back(); view.bounds(r.bbox); }} />
-      ))}
+      {[...groups].map(([cc, l]) => {
+        if (l.length === 1) return one(l[0]);
+        const parts = l.filter((r) => r.kind !== 'red' && r.kind !== 'lugares'), size = l.reduce((s, r) => s + (r.disk ?? 0), 0), ups = l.map(update).filter((e): e is CatalogEntry => !!e), key = `grupo:${cc}`, name = countryName(cc), on = open.value === cc, dates = parts.map((r) => r.version ?? '').sort();
+        const what = [parts.length === 1 ? parts[0].name : parts.length ? `${parts.length} zonas` : '', l.some((r) => r.kind === 'lugares') ? 'lugares' : ''].filter(Boolean).join(' y ');
+        return (
+          <div key={cc} class="own-group">
+            <Row lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={name} sub={`${what} · ${mb(size)}${dates[0] ? ` · datos del ${fmtDate(dates[0])}` : ''}${l.some((r) => damaged.value.has(r.id)) ? ' · hay un fichero dañado' : ups.length ? ' · hay una versión nueva' : ''}`}
+              end={<>
+                {ups.length > 0 && <Btn n="arrows-clockwise" label={`Actualizar ${name}`} hideLabel kind="plain" onClick={() => { const why = startGroup({ id: `actualizar-${cc.toLowerCase()}`, name: `Actualización de ${name}`, kind: 'pais', bbox: l[0].bbox, members: ups.map((e) => e.id) }, ups); if (why) say(why); }} />}
+                <Btn n={on ? 'caret-up' : 'caret-down'} label={on ? `Plegar ${name}` : `Ver qué hay de ${name}`} hideLabel kind="plain" onClick={() => (open.value = on ? '' : cc)} />
+                <Btn n="trash" label={confirm.value === key ? `Confirmar: borrar todo ${name}` : `Borrar todo ${name}`} hideLabel={confirm.value !== key} kind={confirm.value === key ? 'main' : 'plain'} onClick={() => { if (confirm.value !== key) return void (confirm.value = key); confirm.value = ''; for (const r of l) { unload(r.id); host?.regionDelete?.(r.id); } say(`${name}: borrado`); void refreshRegions(); loadSpace(); }} />
+              </>}
+              onClick={() => (open.value = on ? '' : cc)} />
+            {on && l.map((r) => one(r, true))}
+          </div>
+        );
+      })}
+      {foreign.value.map((r) => <Row key={r.id} lead={<i class="dot"><Icon n="warning-circle" s={18} /></i>} title={r.name ?? r.id} sub="Hecho para otra versión de Atajo: no se puede usar en esta" end={<Btn n="trash" label={`Borrar ${r.name ?? r.id}`} hideLabel kind="plain" onClick={() => { host?.regionDelete?.(r.id); void refreshRegions(); loadSpace(); }} />} />)}
       {maps.value.map((r) => (
         <Row key={r.id} lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={r.name} sub={`Solo mapa · ${mb(r.bytes)}, del ${new Date(r.t).toLocaleDateString('es-ES')}${Date.now() - r.t > 21 * 864e5 ? ' · conviene actualizarlo' : ''}`}
           end={<Btn n="trash" label={`Borrar ${r.name}`} hideLabel kind="plain" onClick={() => deleteRegion(r.id).then(() => tileZones()).then((l) => (maps.value = l))} />}

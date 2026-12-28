@@ -41,6 +41,12 @@ export class Gazetteer {
     const [name, ...alt] = this.r.n[i].split('|');
     return { name, ...(alt.length ? { alt } : {}), at: [this.r.x[i] / 1000, this.r.y[i] / 1000], cc: this.cc[i], pop: this.r.p[i] * 1000, links: this.r.l[i] };
   }
+  /** Poblaciones de un país dentro de un recuadro. */
+  within(cc: string, b: [number, number, number, number]): Town[] {
+    const out: Town[] = [];
+    for (let i = 0; i < this.cc.length; i++) if (this.cc[i] === cc && this.r.x[i] >= b[0] * 1000 && this.r.x[i] <= b[2] * 1000 && this.r.y[i] >= b[1] * 1000 && this.r.y[i] <= b[3] * 1000) out.push(this.town(i));
+    return out;
+  }
   private scan(needle: string, max: number): number[] {
     const out = new Set<number>();
     for (let k = this.text.indexOf(needle); k >= 0 && out.size < max; k = this.text.indexOf(needle, k + 1)) out.add(this.row(k));

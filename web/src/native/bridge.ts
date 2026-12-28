@@ -36,6 +36,8 @@ export interface NativeHost {
   regions?(): string;
   /** borra una región instalada; avisa con el evento 'regions' */
   regionDelete?(id: string): boolean;
+  /** comprueba los ficheros de una región (RC4); responde con el evento 'regioncheck' {id, bad: [ficheros dañados]} */
+  regionCheck?(id: string): void;
   /** espacio de almacenamiento: JSON {free, total, regions} en bytes */
   storage?(): string;
   /** descarga (o reanuda) una región: JSON {id, name, manifest, files: [{url, name, size, sha256}], wifiOnly} */

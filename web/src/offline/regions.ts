@@ -48,6 +48,21 @@ export interface RegionManifest {
 }
 
 export const installed = signal<RegionManifest[]>([]);
+/** Descargadas que no se pueden usar: hechas para otra versión de la app. */
+export const foreign = signal<RegionManifest[]>([]);
+/** Descargadas con algún fichero dañado: se ofrece repararlas. */
+export const damaged = signal<Set<string>>(new Set());
+const hurt = (id: string, yes = true) => { if (damaged.value.has(id) === yes) return; const s = new Set(damaged.value); if (yes) s.add(id); else s.delete(id); damaged.value = s; };
+/** Se ha vuelto a descargar y su huella está comprobada. */
+export const healed = (id: string) => hurt(id, false);
+/** Lee entera una región y comprueba sus huellas. Devuelve si está bien, o null si no se puede saber. */
+export function checkRegion(id: string): Promise<boolean | null> {
+  if (!host?.regionCheck) return Promise.resolve(null);
+  return new Promise((ok) => {
+    const off = on('regioncheck', (r: { id: string; bad: string[] }) => { if (r.id !== id) return; off(); hurt(id, r.bad.length > 0); ok(!r.bad.length); });
+    host!.regionCheck!(id);
+  });
+}
 /** Para el navegador y las pruebas: regiones que se sirven desde la propia web */
 let webRegions: RegionManifest[] = [];
 
@@ -60,7 +75,11 @@ export async function refreshRegions(): Promise<RegionManifest[]> {
       list = [];
     }
   }
+  const was = new Map(installed.value.map((r) => [r.id, r.version]));
+  foreign.value = list.filter((r) => r && r.format !== 1 && typeof r.id === 'string');
   installed.value = list.filter((r) => r && r.format === 1 && Array.isArray(r.bbox));
+  // Lo que se ha vuelto a descargar ya no está dañado
+  for (const r of installed.value) if (was.has(r.id) && was.get(r.id) !== r.version) hurt(r.id, false);
   // Lugares descargados: se usan sin conexión y también en línea, si están al día
   setLocalPacks(() => installed.value.filter((r) => r.kind === 'lugares' && r.cc && r.files['lugares.atl']).map((r) => ({ cc: r.cc!, ver: r.version ?? '', url: `regiones/${encodeURIComponent(r.id)}/lugares.atl` })));
   return installed.value;
@@ -111,6 +130,14 @@ async function fetchBuf(u: string): Promise<ArrayBuffer> {
   return r.arrayBuffer();
 }
 
+/** No se ha podido leer un fichero instalado: se comprueba, por si está dañado y hay que volver a bajarlo. */
+const suspected = new Set<string>();
+async function suspect(id: string) {
+  if (suspected.has(id) || !installed.value.some((r) => r.id === id)) return;
+  suspected.add(id);
+  await checkRegion(id);
+}
+
 export function graphFor(id: string): Promise<Graph> {
   let g = graphs.get(id);
   if (g) {
@@ -120,7 +147,7 @@ export function graphFor(id: string): Promise<Graph> {
   }
   g = fetchBuf(url(id, 'routing.bin')).then(parseGraph);
   graphs.set(id, g);
-  g.catch(() => { if (graphs.get(id) === g) graphs.delete(id); });
+  g.catch(() => { if (graphs.get(id) === g) graphs.delete(id); void suspect(id); });
   while (graphs.size > KEEP_GRAPHS) graphs.delete(graphs.keys().next().value!);
   return g;
 }
@@ -132,7 +159,7 @@ export function indexFor(id: string): Promise<OfflineIndex> {
       return parseIndex(await r.json());
     });
     indexCache = { id, ix };
-    ix.catch(() => { if (indexCache?.ix === ix) indexCache = null; });
+    ix.catch(() => { if (indexCache?.ix === ix) indexCache = null; void suspect(id); });
   }
   return indexCache.ix;
 }

@@ -278,6 +278,10 @@ await test('actualizar un mapa: baja solo los trozos que han cambiado, aguanta u
   let n = x.seen.length; await go('2026-12-01', next); const l = await until((l) => l.state === 'downloading' && l.total < V.b.length / 3); await p.evaluate(() => AtajoNative.downloadPause('zona-x')); await until((l) => l.state === 'paused' || l.state === 'done');
   if ((await last()).state === 'paused') await p.evaluate(() => AtajoNative.download(JSON.stringify({ id: 'zona-x' })));
   await until((l) => l.state === 'done'); assert.equal(await hash(), V.shaB, 'el fichero que ha salido no es el nuevo'); assert.ok(sum(n) < V.b.length * 0.25, `ha bajado ${sum(n)} de ${V.b.length}`); assert.ok(l.total < V.b.length * 0.15, 'el tamaño que se enseña es lo que hay que bajar');
+  // Un fichero que se estropea sin cambiar de tamaño: la comprobación lo encuentra, y volver a descargar la misma versión lo arregla
+  const check = async () => { const k = (await events(x, 'regioncheck')).length; await p.evaluate(() => AtajoNative.regionCheck('zona-x')); return (await eventsN(x, 'regioncheck', k + 1)).at(-1); };
+  assert.deepEqual(await check(), { id: 'zona-x', bad: [] }); await x.sys('estropea', { f: 'regiones/zona-x/map.pmtiles' }); assert.deepEqual(await check(), { id: 'zona-x', bad: ['map.pmtiles'] });
+  n = x.seen.length; await go('2026-12-01', next); await until((l) => l.state === 'done'); assert.equal(await hash(), V.shaB, 'no se ha reparado'); assert.deepEqual(await check(), { id: 'zona-x', bad: [] });
   // Con un índice que miente, la comprobación final lo descubre y se baja entero sin que nadie tenga que hacer nada
   await go('2026-11-02', { url: base + 'delta1.atz', off: 0, size: V.a.length, sha256: V.shaA, idx: { url: base + 'mentira.idx', off: 0, size: V.idx.length } }); n = x.seen.length; await until((l) => l.state === 'done'); assert.equal(await hash(), V.shaA);
   assert.equal(JSON.parse(await p.evaluate(() => AtajoNative.regions()))[0].version, '2026-11-02');

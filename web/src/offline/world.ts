@@ -9,6 +9,9 @@ import { decodePolyline, pointInPolygon, type BBox, type LngLat } from '../util/
 import type { CatalogEntry, CatalogGroup } from './catalog.ts';
 import { kvGet, kvSet } from './db.ts';
 import type { RegionManifest } from './regions.ts';
+import { plainRegion, type Region } from '../search/regions.ts';
+import { fold } from '../search/text.ts';
+import { signal } from '@preact/signals';
 
 export const WORLD_BASE = 'https://github.com/TsCesar/Atajo/releases/download/mapas/';
 type FileRow = [number, number, string];
@@ -25,11 +28,14 @@ export const validWorld = (j: any): j is World => j?.v === 2 && Array.isArray(j.
 export const validDetail = (j: any): j is CountryDetail => j?.v === 2 && typeof j.base === 'string' && j.base.startsWith('https://') && Array.isArray(j.zonas) && j.zonas.length > 0 && j.zonas.every((z: any) => okId(z.id) && okBox(z.b) && okFiles(z.files));
 
 let mem: { t: number; w: World } | null = null;
+/** El catálogo publicado es de un formato que esta versión no entiende: hay que actualizar la app para descargar más. */
+export const tooNew = signal(false);
 /** Catálogo: al momento lo guardado y, si es viejo, el nuevo. */
 export async function loadWorld(force = false): Promise<{ world: World | null; cached: boolean }> {
   if (mem && !force && Date.now() - mem.t < 3600e3) return { world: mem.w, cached: false };
   try {
     const w = await getJson(`${WORLD_BASE}mapas.json`, { timeout: 12000 });
+    tooNew.value = (w?.v ?? 0) > 2;
     if (!validWorld(w)) throw new Error('catálogo');
     mem = { t: Date.now(), w };
     void kvSet('mundo', w);
@@ -104,6 +110,23 @@ export function regionsOf(d: CountryDetail): { name: string; zones: WorldZone[];
   const m = new Map<string, WorldZone[]>();
   for (const z of d.zonas) (m.get(z.r || z.n) ?? m.set(z.r || z.n, []).get(z.r || z.n)!).push(z);
   return [...m].map(([name, zones]) => ({ name, zones, bytes: zones.reduce((s, z) => s + sizeOf(z), 0) })).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+}
+/**
+ * Zonas que hacen falta para tener una región entera («Castilla y León», «Toscana», «provincia de León»). Primero por su nombre: la zona
+ * lleva el de la región, o el de dos que van juntas. Si el país se ha repartido de otra forma, por dónde caen sus poblaciones.
+ */
+export function zonesOfRegion(d: CountryDetail, r: Region, towns: LngLat[]): WorldZone[] {
+  const names = new Set([r.name, ...(r.parts?.length === 1 || r.box ? r.parts ?? [] : [])].flatMap((n) => [fold(n), plainRegion(n)]));
+  const same = (s?: string) => !!s && (names.has(fold(s)) || s.replace(/ y alrededores$/, '').split(' y ').some((x) => names.has(plainRegion(x.replace(/( (norte|sur|este|oeste))+$/, '')))));
+  const byRegion = d.zonas.filter((z) => same(z.r));
+  if (byRegion.length) return byRegion;
+  const byName = d.zonas.filter((z) => same(z.n));
+  if (byName.length) return byName;
+  const n = new Map<WorldZone, number>();
+  for (const t of towns) { const z = d.zonas.find((x) => zoneHas(x, t)); if (z) n.set(z, (n.get(z) ?? 0) + 1); }
+  // Un recuadro se mete en las regiones de al lado: cuentan las zonas con una parte apreciable de las poblaciones
+  const all = [...n.values()].reduce((a, b) => a + b, 0);
+  return [...n].filter(([, k]) => k >= all * 0.2).map(([z]) => z);
 }
 export const sizeOf = (z: WorldZone) => Object.values(z.files).reduce((s, f) => s + f[1], 0);
 /** País publicado y zona de un punto. */

@@ -84,7 +84,7 @@ export async function world(ctx, o = {}) {
   await on('https://github.com/TsCesar/Atajo/releases/download/**', (r, u) => {
     const n = u.pathname.split('/').pop(), b = o.datos?.[n], m = /bytes=(\d+)-(\d*)/.exec(r.request().headers().range ?? '');
     if (b) return m ? r.fulfill({ status: 206, body: b.subarray(+m[1], m[2] ? +m[2] + 1 : undefined) }) : r.fulfill({ body: b });
-    return o.mundo && mundo[n] ? json(r, mundo[n]) : r.fulfill({ status: 404, body: 'Not Found' });
+    const M = o.mundo === true ? mundo : o.mundo; return M?.[n] ? json(r, M[n]) : r.fulfill({ status: 404, body: 'Not Found' });
   });
   await on('https://raw.githubusercontent.com/TsCesar/Atajo/**', (r, u) => (u.pathname.endsWith('/flags.json') ? json(r, o.flags ?? { v: 1, features: {} }) : json(r, { v: 1, regions: catalogEntry ? [catalogEntry] : [] })));
   await on('https://photon.komoot.io/**', (r, u) => {

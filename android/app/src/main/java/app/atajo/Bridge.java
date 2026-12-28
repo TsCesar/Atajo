@@ -171,6 +171,12 @@ final class Bridge {
         return ok;
     }
 
+    /** Comprueba los ficheros de una región; responde con el evento `regioncheck`. */
+    @JavascriptInterface
+    public void regionCheck(String id) {
+        Regions.check(a, id);
+    }
+
     @JavascriptInterface
     public String storage() {
         return Regions.storage(a);

@@ -57,6 +57,13 @@ export class WorldRegions {
     return m;
   }
   private at(i: number): Region { const n = this.r.n[i].split('|'); return { name: n[0], cc: this.cc[i], parts: n, box: this.r.b.slice(i * 4, i * 4 + 4).map((v) => v / 100) as BBox }; }
+  /** Las que empiezan como lo escrito, o lo llevan: para elegirlas de una lista. */
+  suggest(text: string, home: string | null, max = 5): Region[] {
+    const f = fold(text), hit = new Map<number, number>();
+    if (f.length < 3) return [];
+    for (const [k, l] of this.index) { const w = k === f ? 0 : k.startsWith(f) ? 1 : k.includes(' ' + f) ? 2 : 9; if (w < 9) for (const i of l) hit.set(i, Math.min(w, hit.get(i) ?? 9)); }
+    return [...hit].map(([i, w]) => ({ r: this.at(i), w })).sort((a, b) => a.w - b.w || +(b.r.cc === home) - +(a.r.cc === home) || a.r.name.localeCompare(b.r.name, 'es')).slice(0, max).map((x) => x.r);
+  }
   /** Las que se llaman así, primero las de un país y después las más grandes («Amazonas», la de Brasil). */
   named(name: string, home?: string | null, cc?: string | null): Region[] {
     const area = (r: Region) => (r.box![2] - r.box![0]) * (r.box![3] - r.box![1]);

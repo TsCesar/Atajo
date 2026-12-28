@@ -31,12 +31,13 @@ export async function fakeAndroid(page, o = {}) {
           clearInterval(j.timer);
           j.state = 'verifying';
           emit(j);
-          setTimeout(() => { j.state = 'done'; R.push({ ...j.manifest, disk: j.total }); jobs.delete(j.id); emit(j); window.__atajo('regions', null); }, 150);
+          setTimeout(() => { j.state = 'done'; { const i = R.findIndex((r) => r.id === j.id); if (i >= 0) R.splice(i, 1); } R.push({ ...j.manifest, disk: j.total }); jobs.delete(j.id); emit(j); window.__atajo('regions', null); }, 150);
         }, 120);
       };
       Object.assign(window.AtajoNative, {
         regions: () => JSON.stringify(R),
         regionDelete(id) { const i = R.findIndex((r) => r.id === id); if (i < 0) return false; R.splice(i, 1); setTimeout(() => window.__atajo('regions', null)); return true; },
+        regionCheck(id) { setTimeout(() => { const bad = window.__broken?.includes(id) ? ['routing.bin.gz'] : []; window.__broken = (window.__broken ?? []).filter((x) => x !== id); window.__atajo('regioncheck', { id, bad }); }, 60); },
         storage: () => JSON.stringify({ free: 8e9, total: 32e9, regions: R.reduce((s, r) => s + (r.disk || 0), 0) }),
         download(json) {
           const q = JSON.parse(json);

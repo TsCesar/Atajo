@@ -10,7 +10,7 @@ import { host, on } from '../native/bridge.ts';
 import { netInfo } from './net.ts';
 import { settings } from './settings.ts';
 import { limit } from './features.ts';
-import { installed, refreshRegions } from '../offline/regions.ts';
+import { healed, installed, refreshRegions } from '../offline/regions.ts';
 import { MAX_BYTES, type BBox, type CatalogEntry, type CatalogGroup } from '../offline/catalog.ts';
 import { fetchTiles, pinTile, saveRegion } from '../offline/tiles.ts';
 import { planBytes, planTiles, readTiles, zoneMap } from '../offline/parts.ts';
@@ -56,6 +56,17 @@ export function startPackage(e: CatalogEntry): string | null {
   const files = Object.entries(e.files).map(([name, f]) => ({ url: f.url ?? e.base + name, name, size: f.size, sha256: f.sha256, ...(f.off !== undefined ? { off: f.off } : {}), ...(f.idx ? { idx: f.idx } : {}) }));
   host.download(JSON.stringify({ id: e.id, name: e.name, manifest: { ...e.manifest, files: e.files }, files, wifiOnly: settings.value.offlineWifiOnly }));
   readJobs();
+  return null;
+}
+/** Vuelve a bajar los ficheros dañados de una región instalada: la misma versión u otra más nueva si la hay. */
+export function repair(e: CatalogEntry): string | null {
+  const why = startPackage(e);
+  if (why) return why;
+  let seen = false, off = () => {};
+  off = effect(() => {
+    if (pkgJobs.value.some((j) => j.id === e.id && j.state !== 'done')) seen = true;
+    else if (seen) { seen = false; healed(e.id); queueMicrotask(() => off()); }
+  });
   return null;
 }
 export const pausePackage = (id: string) => { host?.downloadPause?.(id); readJobs(); };
@@ -174,7 +185,17 @@ export interface TileJob {
   error?: string;
   /** trozo de mapas publicados: de qué zonas salen las teselas (sin esto, del servidor de teselas) */
   from?: { base: string; zone: WorldZone }[];
+  /** grupo que se descarga a la vez y forma parte de lo mismo: las rutas y la búsqueda de un municipio */
+  with?: string;
 }
+/** La descarga de un municipio o de un corredor son dos cosas por dentro (su mapa y las rutas de su zona) y una sola por fuera. */
+export function comboState(j: TileJob, g: GroupJob): GroupState {
+  const s = groupState(g), t = j.state === 'capped' ? 'error' : j.state, order: JobState[] = ['error', 'downloading', 'verifying', 'waiting', 'queued', 'paused', 'cancelled', 'done'], state = order.find((x) => x === t || x === s.state)!, speed = j.speed + s.speed, total = j.total + s.total, done = j.done + s.done;
+  return { state, done, total, speed, eta: speed > 1000 ? Math.round((total - done) / speed) : -1, error: j.error ?? s.error, finished: s.finished, parts: s.parts + 1 };
+}
+export const pauseCombo = (g: GroupJob) => { pauseTiles(); pauseGroup(g); };
+export const resumeCombo = (g: GroupJob) => { if (['paused', 'error', 'capped'].includes(tileJob.value?.state ?? '')) resumeTiles(); resumeGroup(g); };
+export const cancelCombo = (g: GroupJob) => { cancelTiles(); cancelGroup(g); };
 export const tileJob = signal<TileJob | null>(null);
 let ctl: AbortController | null = null;
 const metered = computed(() => netInfo.value.metered || netInfo.value.type === 'cell');

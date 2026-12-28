@@ -74,6 +74,37 @@ final class Regions {
         return d.exists() && deleteTree(d);
     }
 
+    /**
+     * Comprueba la huella de cada fichero de una región instalada: un corte de luz al escribir o una memoria gastada pueden estropear uno
+     * sin que cambie de tamaño. Tarda (hay que leerlo todo), así que va en su propio hilo y avisa al acabar.
+     */
+    static void check(final Context c, final String id) {
+        if (!validId(id)) return;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                JSONArray bad = new JSONArray();
+                File d = new File(root(c), id);
+                try {
+                    JSONObject files = new JSONObject(new String(read(new File(d, "region.json")), "UTF-8")).getJSONObject("files");
+                    for (java.util.Iterator<?> k = files.keys(); k.hasNext(); ) {
+                        String n = String.valueOf(k.next());
+                        JSONObject f = files.getJSONObject(n);
+                        File x = new File(d, n);
+                        if (!validFile(n) || !x.isFile() || x.length() != f.getLong("size") || !f.optString("sha256").equalsIgnoreCase(Downloads.sha256(x))) bad.put(n);
+                    }
+                } catch (Exception e) {
+                    bad.put("region.json");
+                }
+                try {
+                    MainActivity.emit("regioncheck", new JSONObject().put("id", id).put("bad", bad).toString());
+                } catch (Exception e) {
+                    Log2.w("comprobación de " + id + ": " + e);
+                }
+            }
+        }, "atajo-comprobar").start();
+    }
+
     static String storage(Context c) {
         try {
             StatFs s = new StatFs(c.getFilesDir().getPath());

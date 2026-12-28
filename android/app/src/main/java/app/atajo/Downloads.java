@@ -56,7 +56,9 @@ final class Downloads {
         /** Plan para completar el fichero con lo instalado; bytes por bajar y ya bajados con él. */
         Deltas.Plan plan;
         long got;
-        /** Con los trozos no ha salido el fichero que tenía que salir: se baja entero. */
+        /** Se ha copiado de lo instalado. */
+        boolean copied;
+        /** Con lo instalado no ha salido el fichero que tenía que salir (estaba dañado): se baja entero. */
         boolean whole;
 
         long cost() {
@@ -231,7 +233,7 @@ final class Downloads {
             File dst = new File(tmp, f.name);
             if (dst.isFile() && dst.length() == f.size) continue;
             // Al actualizar, lo que no ha cambiado se copia de lo instalado en vez de volver a bajarlo
-            if (reuse(j, f, dst)) { recount(j); emit(j, true); continue; }
+            if (reuse(j, f, dst)) { f.copied = true; recount(j); emit(j, true); continue; }
             File part = new File(tmp, f.name + ".part");
             int fails = 0;
             boolean asked = false;
@@ -277,8 +279,9 @@ final class Downloads {
             String got = sha256(dst);
             if (!f.sha256.equals(got)) {
                 dst.delete();
-                if (f.plan != null) { // no ha salido bien con los trozos: entero, sin molestar a nadie
+                if (f.plan != null || f.copied) { // lo instalado no servía: entero, sin molestar a nadie
                     f.plan = null;
+                    f.copied = false;
                     f.whole = true;
                     process(j);
                     return;
@@ -326,7 +329,7 @@ final class Downloads {
     /** El fichero instalado es el mismo (misma huella en su ficha y mismo tamaño): se copia. */
     private boolean reuse(Job j, Part f, File dst) {
         File dir = new File(Regions.root(ctx), j.id), src = new File(dir, f.name), meta = new File(dir, "region.json");
-        if (!src.isFile() || src.length() != f.size || !meta.isFile()) return false;
+        if (f.whole || !src.isFile() || src.length() != f.size || !meta.isFile()) return false;
         try {
             JSONObject o = new JSONObject(new String(Regions.read(meta), "UTF-8")).getJSONObject("files").optJSONObject(f.name);
             if (o == null || !f.sha256.equalsIgnoreCase(o.optString("sha256"))) return false;
@@ -549,7 +552,7 @@ final class Downloads {
         return cm != null && cm.isActiveNetworkMetered();
     }
 
-    private static String sha256(File f) {
+    static String sha256(File f) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             FileInputStream in = new FileInputStream(f);

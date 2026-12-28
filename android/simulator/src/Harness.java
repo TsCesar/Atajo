@@ -51,6 +51,8 @@ public class Harness {
             // Un giro de tantos grados (a la derecha, positivo) con el móvil de pie: la gravedad va por el eje Y
             case "giro": { final double deg = Double.parseDouble(p.get("deg")); Sys.onMain(() -> { android.hardware.SensorEventListener l = sm.on.get(android.hardware.Sensor.TYPE_GYROSCOPE); if (l == null) return null; l.onSensorChanged(new android.hardware.SensorEvent(android.hardware.Sensor.TYPE_GRAVITY, 0f, 9.81f, 0f));
                 for (int i = 0; i <= 50; i++) { android.hardware.SensorEvent e = new android.hardware.SensorEvent(android.hardware.Sensor.TYPE_GYROSCOPE, 0f, (float) (-Math.toRadians(deg)), 0f); e.timestamp = (giro += 20000000L); l.onSensorChanged(e); } return null; }); break; }
+            // Cambia un byte de un fichero instalado sin que cambie de tamaño
+            case "estropea": { RandomAccessFile r = new RandomAccessFile(new File(act.getFilesDir(), p.get("f")), "rw"); r.seek(r.length() / 2); int v = r.read(); r.seek(r.length() / 2); r.write(v ^ 0x55); r.close(); break; }
             case "net": net.change(!"0".equals(p.get("on")), !"0".equals(p.getOrDefault("wifi", "1")), "1".equals(p.get("metered"))); break;
             case "battery": android.os.PowerManager.ignoring = "1".equals(p.get("free")); break;
             case "power": android.os.PowerManager.saver = "1".equals(p.get("save")); android.os.PowerManager.location = Integer.parseInt(p.getOrDefault("location", "0")); android.os.PowerManager.thermal = Integer.parseInt(p.getOrDefault("thermal", "0")); android.os.BatteryManager.level = Integer.parseInt(p.getOrDefault("level", "80")); android.os.BatteryManager.charging = "1".equals(p.get("charging")); break;
