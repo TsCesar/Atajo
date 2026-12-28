@@ -64,16 +64,17 @@ await step('2.0 arranca con los datos de la 1.0', async () => {
 const inside = async (title, f) => { await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head'); await p.locator('.page-body .row', { has: p.locator(`.row-title:text-is("${title}")`) }).first().click(); await p.waitForSelector(`.page-head h1:text-is("${title}")`); await f(); await back(); await p.waitForTimeout(300); await back(); await p.waitForTimeout(300); };
 const checked = async (group, option) => assert.equal(await p.getAttribute(`[role=radiogroup][aria-label="${group}"] >> [role=radio]:has-text("${option}")`, 'aria-checked'), 'true', `${group}: no sigue en «${option}»`);
 await step('2.0 respeta los ajustes de la 1.0 y añade los nuevos con su valor inicial', async () => {
-  await inside('Voz y sonido', () => checked('Voz', 'Solo avisos'));
-  await inside('Vehículos', () => checked('Icono en el mapa', 'Coche'));
+  await inside('Voz y sonidos', () => checked('Voz', 'Solo avisos'));
+  await inside('Apariencia', () => checked('Tu icono', 'Coche'));
   // Ajustes que no existían en la 1.0: con su valor inicial
-  await inside('Pantalla y rendimiento', async () => { await checked('Tema', 'Noche'); await checked('Tamaño del texto', 'Normal'); assert.equal(await p.getAttribute('[role=radiogroup][aria-label="Gráficos del mapa"] >> [role=radio] >> nth=0', 'aria-checked'), 'true', 'gráficos: automático'); });
+  await inside('Apariencia', async () => { await checked('Tema', 'Noche'); await checked('Tamaño del texto', 'Normal'); });
+  await inside('Almacenamiento y rendimiento', async () => { assert.equal(await p.getAttribute('[role=radiogroup][aria-label="Gráficos del mapa"] >> [role=radio] >> nth=0', 'aria-checked'), 'true', 'gráficos: automático'); });
   const a = await p.evaluate(() => JSON.parse(localStorage.getItem('ajustes') ?? '{}'));
   assert.equal(a.voice, 'alerts'); assert.equal(a.cursor, 'car');
 });
 await step('2.0 conserva la zona sin conexión descargada con la 1.0', async () => {
   await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head');
-  await p.locator('.page-body .row', { has: p.locator('.row-title:text-is("Mapas offline")') }).first().click();
+  await p.locator('.page-body .row', { has: p.locator('.row-title:text-is("Mapas y descargas")') }).first().click(); await p.click('.row >> text=Mapas sin conexión');
   await p.waitForSelector('.row:has-text("Centro")', { timeout: 8000 });
 });
 await b.close(); s.close();

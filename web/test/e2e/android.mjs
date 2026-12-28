@@ -7,7 +7,7 @@ export async function fakeAndroid(page, o = {}) {
   await page.addInitScript((o) => {
     const log = (window.__log = { said: [], nav: [], calls: [] }), ctl = new Map();
     window.AtajoNative = {
-      info: () => JSON.stringify({ version: '1.0', sdk: 35, granted: o.granted !== false, insets: o.insets ?? { top: 30, right: 0, bottom: 18, left: 0 } }),
+      info: () => JSON.stringify({ version: '1.0', sdk: 35, granted: o.granted !== false, insets: o.insets ?? { top: 30, right: 0, bottom: 18, left: 0 }, ...o.info }), settings(w) { (log.settings ??= []).push(w); }, clearCache() { log.calls.push('clearCache'); }, ...(o.regions ? {} : { storage: () => JSON.stringify({ free: 8e9, total: 32e9, regions: 0, cache: 3e6 }) }),
       ready() { log.calls.push('ready'); if (o.granted !== false) this.where(); }, requestLocation() { log.calls.push('loc'); this.where(); }, where() { if (o.at) setTimeout(() => window.__atajo('loc', { lat: o.at[1], lng: o.at[0], acc: 8, speed: 0, brg: -1, t: Date.now() }), 30); },
       location(m) { log.calls.push('mode:' + m); }, compass() {}, speak(t, f, c) { log.said.push((c ? `[${c}] ` : '') + t); }, hush() {}, voices: () => JSON.stringify([{ id: 'es-a', region: 'ES', net: false }, { id: 'es-b', region: 'ES', net: false }, { id: 'x', region: 'US', net: true }]), setVoice() {},
       navStart(j) { log.nav.push('start'); }, navUpdate(j) { const x = JSON.parse(j); log.last = x; log.nav.push(x.title); if (x.png) log.png = x.png; }, navStop() { log.nav.push('stop'); }, screenOn(b) { log.calls.push('screen:' + b); }, bars() {},

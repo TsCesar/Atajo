@@ -43,7 +43,7 @@ await step('RC3: arranca con casa, favorito, recientes y ajustes', async () => {
   assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark');
 });
 await step('RC3: lo aprendido de Smart ETA sigue valiendo', async () => {
-  await p.click('[aria-label=Ajustes]'); await p.click('.row >> text=Smart ETA'); await p.waitForSelector('text=5 viajes aprendidos'); await back(); await p.waitForTimeout(200); await back(); await p.waitForSelector('.find-box');
+  await p.click('[aria-label=Ajustes]'); await p.locator('.page-body .row', { has: p.locator('.row-title:text-is("Navegación")') }).first().click(); await p.waitForSelector('text=5 viajes aprendidos'); await back(); await p.waitForTimeout(200); await back(); await p.waitForSelector('.find-box');
 });
 await step('RC3: la región descargada en la RC2 sigue instalada', async () => {
   if (!region) return;

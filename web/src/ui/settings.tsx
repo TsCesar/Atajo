@@ -1,5 +1,5 @@
 import { useSignal } from '@preact/signals';
-import { useRef } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import { FUELS } from '../api/fuel.ts';
 import { usage } from '../api/http.ts';
 import { serviceKind, type ServiceKind } from '../api/health.ts';
@@ -8,54 +8,59 @@ import { PROFILES } from '../map/quality.ts';
 import { STOP_CATS, freqGap, type Frequency } from '../nav/smartstops.ts';
 import { push, say } from '../state/app.ts';
 import { trafficError, incidentsAt } from '../state/traffic.ts';
-import { batteryFree, openBatterySettings } from '../state/location.ts';
+import { batteryFree, locStatus, openBatterySettings } from '../state/location.ts';
 import { canShare, fixes } from '../state/corrections.ts';
 import { etaModel } from '../state/eta.ts';
 import { enabled, LAUNCH_FREE } from '../state/features.ts';
 import { gfx, graphics } from '../state/graphics.ts';
 import { conn } from '../state/net.ts';
-import { set, settings } from '../state/settings.ts';
+import { save, saved, set, settings } from '../state/settings.ts';
+import { foundPlaces } from '../state/found.ts';
+import { freeUp, space, type Space } from '../state/storage.ts';
+import { guides } from '../explore/guides.ts';
 import { forgetStops } from '../state/smartstops.ts';
 import { say as speak, voices } from '../state/speaker.ts';
 import { trips } from '../state/trip.ts';
 import { activeTruck } from '../state/truck.ts';
-import { pointer } from '../atlas/live.ts';
+import { getPointer, pointer } from '../atlas/live.ts';
 import { installed } from '../offline/regions.ts';
 import { CONNECTORS, type Connector } from '../util/facts.ts';
 import type { Mode } from '../types.ts';
 import { Btn, Choice, Icon, Row, Toggle, type IconName } from './kit.tsx';
 import { MODES } from './plan.tsx';
+import { Backup, Privacy } from './data.tsx';
 import { Page } from './panels.tsx';
+import { mb } from './world.tsx';
 import { modeName } from '../truck/profiles.ts';
 import { truckLine, VEHICLE_ICON } from './truck.tsx';
 
-export type SettingsTab = 'navegacion' | 'vehiculos' | 'pantalla' | 'voz' | 'trafico' | 'explore' | 'viajes' | 'paradas' | 'llegada' | 'acerca' | 'conexiones';
+export type SettingsTab = 'general' | 'navegacion' | 'vehiculo' | 'mapas' | 'trafico' | 'voz' | 'paradas' | 'explore' | 'apariencia' | 'privacidad' | 'almacenamiento' | 'acerca' | 'conexiones';
 const go = <Icon n="caret-right" s={18} />;
 const Link = ({ n, title, sub, onClick }: { n: IconName; title: string; sub?: string; onClick: () => void }) => <Row lead={<i class="dot"><Icon n={n} s={19} /></i>} title={title} sub={sub} end={go} onClick={onClick} />;
 const profileName = (id: string) => PROFILES.find((p) => p.id === id)?.name ?? id;
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** Ajustes: un menú corto; cada función tiene su propia pantalla. */
+/** Las doce categorías. Lo que se ve debajo de cada una es cómo está ahora, no una explicación. */
+const AREAS: { id: SettingsTab; title: string; n: IconName; now: () => string }[] = [
+  { id: 'general', title: 'General', n: 'gear-six', now: () => 'Casa, trabajo, copia de seguridad y tu plan' },
+  { id: 'navegacion', title: 'Navegación', n: 'navigation-arrow', now: () => { const l = AVOID.filter(([k]) => settings.value.avoid[k]).map(([, x]) => x.toLowerCase()); return l.length ? `Evitar ${l.join(', ')}` : 'Rutas, hora de llegada y ubicación'; } },
+  { id: 'vehiculo', title: 'Vehículo', n: 'car-profile', now: () => { const s = settings.value, t = activeTruck.value; return [s.mode === 'truck' ? modeName(t) : MODES.find((m) => m.v === s.mode)?.label, t?.name].filter(Boolean).join(' · '); } },
+  { id: 'mapas', title: 'Mapas y descargas', n: 'download-simple', now: () => (installed.value.length ? `${count(installed.value.length, 'descarga', 'descargas')} en el teléfono` : 'Países, regiones y zonas sin conexión') },
+  { id: 'trafico', title: 'Tráfico y alertas', n: 'traffic-signal', now: () => { const s = settings.value, l = [s.alertRadars && 'radares', s.alertIncidents && 'incidencias'].filter(Boolean); return l.length ? `Avisa de ${l.join(' e ')}` : 'Sin avisos en marcha'; } },
+  { id: 'voz', title: 'Voz y sonidos', n: 'speaker-high', now: () => ({ all: 'Indicaciones y avisos', alerts: 'Solo avisos', off: 'En silencio' })[settings.value.voice] },
+  { id: 'paradas', title: 'Paradas inteligentes', n: 'coffee', now: () => (settings.value.stopsFreq === 'off' ? 'Desactivadas' : settings.value.stopsFreq === 'relevant' ? 'Solo si hacen falta' : `Cada ${settings.value.stopsFreq} minutos como mucho`) },
+  { id: 'explore', title: 'Atajo Explore', n: 'binoculars', now: () => 'Qué ver, fotos y cómo te gusta viajar' },
+  { id: 'apariencia', title: 'Apariencia', n: 'sun', now: () => `${{ auto: 'Tema automático', light: 'Tema de día', dark: 'Tema de noche' }[settings.value.theme]} · ${settings.value.satellite ? 'satélite' : 'mapa de calles'}` },
+  { id: 'privacidad', title: 'Privacidad y permisos', n: 'shield-check', now: () => (locStatus.value === 'denied' ? 'Sin permiso de ubicación' : 'Todo se guarda en este teléfono') },
+  { id: 'almacenamiento', title: 'Almacenamiento y rendimiento', n: 'database', now: () => `Gráficos: ${profileName(graphics.value.profile).toLowerCase()}` },
+  { id: 'acerca', title: 'Información de la aplicación', n: 'info', now: () => `Atajo ${__VERSION__}` },
+];
+/** Ajustes: doce categorías; cada una tiene su propia pantalla. */
 export function Settings({ tab }: { tab?: SettingsTab }) {
   if (tab) return TABS[tab]();
-  const s = settings.value, t = activeTruck.value, open = (x: SettingsTab) => () => push({ id: 'settings', tab: x });
   return (
-    <Page title="Ajustes">
-      <h3 class="sec">Conducir</h3>
-      <Link n="navigation-arrow" title="Navegación" sub="Avisos, rutas y ubicación" onClick={open('navegacion')} />
-      <Link n="car-profile" title="Vehículos" sub={[s.mode === 'truck' ? modeName(t) : MODES.find((m) => m.v === s.mode)?.label, t?.name].filter(Boolean).join(' · ')} onClick={open('vehiculos')} />
-      <Link n="speaker-high" title="Voz y sonido" sub={{ all: 'Indicaciones y avisos', alerts: 'Solo avisos', off: 'En silencio' }[s.voice]} onClick={open('voz')} />
-      <Link n="traffic-signal" title="Tráfico" sub="Incidencias, radares, cámaras y atascos" onClick={open('trafico')} />
-      <Link n="coffee" title="Smart Stops" sub={s.stopsFreq === 'off' ? 'Desactivado' : 'Paradas recomendadas en ruta'} onClick={open('paradas')} />
-      <Link n="timer" title="Smart ETA" sub={s.etaLearn ? 'Aprende de tus viajes' : 'Hora de llegada'} onClick={open('llegada')} />
-      <h3 class="sec">Viajar</h3>
-      <Link n="binoculars" title="Explore" sub="Qué ver, tus sitios y guías" onClick={open('explore')} />
-      <Link n="suitcase-rolling" title="Trip Planner" sub="Cómo preparar tus viajes" onClick={open('viajes')} />
-      <Link n="download-simple" title="Mapas offline" sub={installed.value.length ? `${installed.value.length} ${installed.value.length === 1 ? 'descarga' : 'descargas'} en el teléfono` : 'Países, regiones y zonas'} onClick={() => push({ id: 'offline' })} />
-      <h3 class="sec">Atajo</h3>
-      <Link n="sun" title="Pantalla y rendimiento" sub="Tema, texto, mapa y gráficos" onClick={open('pantalla')} />
-      <Link n="shield-check" title="Privacidad" sub="Lo que se guarda en el teléfono y cómo borrarlo" onClick={() => push({ id: 'privacy' })} />
-      <Link n="user-circle" title="Cuenta y plan" sub={LAUNCH_FREE ? 'Todo incluido, sin cobros' : undefined} onClick={() => push({ id: 'myplan' })} />
-      <Link n="info" title="Acerca de Atajo" sub="Versión, servicios, licencias y diagnóstico" onClick={open('acerca')} />
+    <Page title="Ajustes" wide>
+      <nav class="areas" aria-label="Categorías de ajustes">{AREAS.map((x) => <Link key={x.id} n={x.n} title={x.title} sub={x.now()} onClick={() => push({ id: 'settings', tab: x.id })} />)}</nav>
     </Page>
   );
 }
@@ -65,38 +70,72 @@ const Select = ({ label, v, options, onChange }: { label: string; v: string | nu
 );
 const AVOID: [keyof ReturnType<typeof settings.peek>['avoid'], string, string?][] = [['tolls', 'Peajes'], ['motorways', 'Autovías y autopistas'], ['ferries', 'Ferris'], ['unpaved', 'Caminos sin asfaltar']];
 
-function Navegacion() {
-  const s = settings.value;
+function General() {
+  const s = settings.value, sv = saved.value;
+  const place = (k: 'home' | 'work', title: string, n: IconName) => <Row lead={<i class="dot"><Icon n={n} s={19} /></i>} title={title} sub={sv[k] ? [sv[k]!.name, sv[k]!.address].filter(Boolean).join(', ') : 'Sin guardar'}
+    end={sv[k] ? <Btn n="trash" label={`Quitar ${title.toLowerCase()}`} hideLabel kind="plain" onClick={() => { save({ [k]: null }); say(`${title}: quitado`); }} /> : go} onClick={() => push({ id: 'search', for: k })} />;
   return (
-    <Page title="Navegación">
-      <h3 class="sec">Avisos en marcha</h3>
-      <Toggle on={s.alertRadars} label="Radares" sub="En Alemania, Francia y Suiza no salen: allí la ley no lo permite" onChange={(v) => set({ alertRadars: v })} />
-      <Toggle on={s.alertIncidents} label="Incidencias" sub="Accidentes, obras, cortes y vehículos detenidos" onChange={(v) => set({ alertIncidents: v })} />
-      <Select label="Avisar al pasar del límite en" v={s.tolerance} options={[0, 5, 10, 15].map((k) => [k, k ? `${k} km/h` : 'En cuanto lo supere'])} onChange={(v) => set({ tolerance: +v })} />
-      <h3 class="sec">Evitar siempre</h3>
-      {AVOID.map(([k, l]) => <Toggle key={k} on={s.avoid[k]} label={l} onChange={(v) => set({ avoid: { ...s.avoid, [k]: v } })} />)}
-      <h3 class="sec">Al llegar</h3>
+    <Page title="General">
+      <h3 class="sec">Tus sitios de siempre</h3>
+      {place('home', 'Casa', 'house')}
+      {place('work', 'Trabajo', 'briefcase')}
       <Toggle on={s.rememberParking} label="Recordar dónde aparco" sub="Guarda el sitio al llegar en coche" onChange={(v) => set({ rememberParking: v })} />
-      <h3 class="sec">Ubicación</h3>
-      {!batteryFree.value && <Row lead={<i class="dot"><Icon n="lightning" s={18} /></i>} title="El ahorro de batería puede cortar la ruta" sub="Quítaselo a Atajo para que siga guiando con la pantalla apagada" end={go} onClick={openBatterySettings} />}
-      <Link n="gps-fix" title="Diagnóstico de ubicación" sub="Precisión, satélites, permisos y ahorro de energía" onClick={() => push({ id: 'gpsdiag' })} />
+      <h3 class="sec">Sitios que has añadido o corregido</h3>
+      <Link n="pencil-simple" title="Tus correcciones" sub={fixes.value.length ? `${count(fixes.value.length, 'sugerencia', 'sugerencias')}${canShare() ? '' : ', en este teléfono'}` : 'Cambios que has sugerido en los lugares'} onClick={() => push({ id: 'fixes' })} />
+      <Link n="magnifying-glass" title="Encontrados al buscar" sub={foundPlaces.value.length ? `${count(foundPlaces.value.length, 'sitio', 'sitios')} que no estaban en los datos` : 'Ninguno por ahora'} onClick={() => push({ id: 'found' })} />
+      <h3 class="sec">Copia de seguridad</h3>
+      <Backup />
+      <h3 class="sec">Tu plan</h3>
+      <Link n="user-circle" title="Cuenta y plan" sub={LAUNCH_FREE ? 'Todo incluido, sin cobros' : undefined} onClick={() => push({ id: 'myplan' })} />
     </Page>
   );
 }
 
-function Vehiculos() {
+function Navegacion() {
+  const s = settings.value, m = etaModel.value;
+  return (
+    <Page title="Navegación">
+      <h3 class="sec">Evitar siempre</h3>
+      {AVOID.map(([k, l]) => <Toggle key={k} on={s.avoid[k]} label={l} onChange={(v) => set({ avoid: { ...s.avoid, [k]: v } })} />)}
+      <h3 class="sec">Hora de llegada</h3>
+      <Toggle on={s.etaLearn} label="Aprender de mis viajes" sub={m.trips ? `${count(m.trips, 'viaje aprendido', 'viajes aprendidos')}, solo en este teléfono` : 'Compara lo previsto con lo que tardas tú y corrige la hora. Solo en este teléfono'} onChange={(v) => set({ etaLearn: v })} />
+      {enabled('trip-stats') && <Link n="chart-line" title="Cómo aciertan las llegadas" sub="Por tipo de vía y hora, viaje a viaje" onClick={() => push({ id: 'etastats' })} />}
+      <h3 class="sec">Ubicación</h3>
+      {!batteryFree.value && <Row lead={<i class="dot"><Icon n="lightning" s={18} /></i>} title="El ahorro de batería puede cortar la ruta" sub="Quítaselo a Atajo para que siga guiando con la pantalla apagada" end={go} onClick={openBatterySettings} />}
+      <Link n="gps-fix" title="Diagnóstico de ubicación" sub="Precisión, satélites y ahorro de energía" onClick={() => push({ id: 'gpsdiag' })} />
+    </Page>
+  );
+}
+
+function Vehiculo() {
   const s = settings.value, t = activeTruck.value;
   return (
-    <Page title="Vehículos">
+    <Page title="Vehículo">
       <h3 class="sec">Cómo sueles moverte</h3>
       <Choice label="Modo por defecto" value={s.mode} options={MODES.map((m) => (m.v === 'truck' && t ? { ...m, label: modeName(t), n: VEHICLE_ICON[t.kind] } : m))} onChange={(v) => set({ mode: v as Mode })} />
-      <Choice show label="Icono en el mapa" value={s.cursor} options={[{ v: 'arrow', label: 'Flecha', n: 'navigation-arrow' }, { v: 'car', label: 'Coche', n: 'car-profile' }]} onChange={(v) => set({ cursor: v as 'arrow' })} />
       <h3 class="sec">Coche o moto</h3>
       <Select label="Combustible" v={s.fuel} options={FUELS.map((f) => [f.id, f.label])} onChange={(v) => set({ fuel: v as 'g95' })} />
       <Select label="Consumo cada 100 km" v={s.consumption} options={[[0, 'No calcular el gasto'], ...[4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 9, 10, 12].map((k): [number, string] => [k, `${String(k).replace('.', ',')} litros`])]} onChange={(v) => set({ consumption: +v })} />
       <Select label="Conector, si es eléctrico" v={s.evConnector} options={CONNECTORS.map((c) => [c.id, c.label])} onChange={(v) => set({ evConnector: v as Connector })} />
       <h3 class="sec">Camión, autocaravana o furgoneta</h3>
       <Link n="truck" title={t ? t.name : 'Añadir un vehículo grande'} sub={t ? truckLine(t) : 'Para evitar puentes bajos, límites de peso y zonas prohibidas'} onClick={() => push({ id: 'trucks' })} />
+    </Page>
+  );
+}
+
+function Mapas() {
+  const s = settings.value, n = installed.value.length, p = pointer.value;
+  useEffect(() => void getPointer(), []);
+  return (
+    <Page title="Mapas y descargas">
+      <h3 class="sec">Para usar sin conexión</h3>
+      <Link n="download-simple" title="Mapas sin conexión" sub={n ? `${count(n, 'descarga', 'descargas')} en el teléfono` : 'Descarga países, regiones, provincias o la zona que quieras'} onClick={() => push({ id: 'offline' })} />
+      <Link n="binoculars" title="Guías guardadas" sub={guides.value.length ? count(guides.value.length, 'guía', 'guías') : 'Qué ver en un sitio, con textos y fotos'} onClick={() => push({ id: 'mysights' })} />
+      <Toggle on={s.offlineWifiOnly} label="Descargar solo con wifi" sub="Con datos móviles, la descarga espera" onChange={(v) => set({ offlineWifiOnly: v })} />
+      <h3 class="sec">De cuándo son los datos</h3>
+      {p ? <Row lead={<Icon n="storefront" s={20} />} title="Lugares" sub={`${Object.keys(p.paises).filter((c) => c !== 'ZZ').length} países, actualizados el ${new Date(p.actualizado).toLocaleDateString('es-ES')}`} /> : <Row lead={<Icon n="storefront" s={20} />} title="Lugares" sub="Se consulta al buscar" />}
+      {n > 0 && <Row lead={<Icon n="download-simple" s={20} />} title="Mapas descargados" sub={`El más antiguo, del ${new Date([...installed.value].map((r) => r.version ?? '').filter(Boolean).sort()[0] ?? Date.now()).toLocaleDateString('es-ES')}`} />}
+      <p class="fine">Sin conexión funcionan el mapa, las rutas, la búsqueda y los lugares de lo que hayas descargado. El tráfico, los precios de carburante y las fotos necesitan conexión.</p>
     </Page>
   );
 }
@@ -116,18 +155,36 @@ function Graphics() {
     </div>
   );
 }
-function Pantalla() {
+function Apariencia() {
   const s = settings.value, off = gfx.value.extras ? undefined : `Pausado por el perfil ${profileName(graphics.value.profile)}`;
   return (
-    <Page title="Pantalla y rendimiento">
+    <Page title="Apariencia">
       <Choice show label="Tema" value={s.theme} options={[{ v: 'auto', label: 'Automático', n: 'clock' }, { v: 'light', label: 'Día', n: 'sun' }, { v: 'dark', label: 'Noche', n: 'moon' }]} onChange={(v) => set({ theme: v as 'auto' })} />
       <Choice show label="Tamaño del texto" value={s.textScale} options={[{ v: 1, label: 'Normal' }, { v: 1.15, label: 'Grande' }, { v: 1.3, label: 'Muy grande' }]} onChange={(v) => set({ textScale: v })} />
       <Toggle on={s.contrast} label="Contraste alto" sub="Textos y bordes más marcados, para ver mejor al sol" onChange={(v) => set({ contrast: v })} />
       <h3 class="sec">Mapa</h3>
       <Choice label="Tipo de mapa" value={s.satellite ? 'sat' : 'map'} options={[{ v: 'map', label: 'Calles', n: 'map-trifold' }, { v: 'sat', label: 'Satélite', n: 'planet' }]} onChange={(v) => set({ satellite: v === 'sat' })} />
+      <Choice show label="Tu icono" value={s.cursor} options={[{ v: 'arrow', label: 'Flecha', n: 'navigation-arrow' }, { v: 'car', label: 'Coche', n: 'car-profile' }]} onChange={(v) => set({ cursor: v as 'arrow' })} />
       <Toggle on={s.buildings3d} label="Edificios en 3D" sub={off} onChange={(v) => set({ buildings3d: v })} />
       <Toggle on={s.relief} label="Relieve" sub={off} onChange={(v) => set({ relief: v })} />
-      {enabled('graphics-profiles') && <Graphics />}
+    </Page>
+  );
+}
+
+function Almacenamiento() {
+  const x = useSignal<Space | null>(null), busy = useSignal(false), load = () => void space().then((v) => (x.value = v));
+  useEffect(load, [installed.value.length]);
+  const v = x.value, used = v ? v.maps + v.rest : 0, pct = (n: number) => `${Math.max(n > 0 ? 1.5 : 0, Math.min(100, (n / Math.max(1, used + v!.free)) * 100))}%`;
+  return (
+    <Page title="Almacenamiento y rendimiento">
+      <h3 class="sec">Espacio en el teléfono</h3>
+      {v && <div class="space" aria-label="Espacio que ocupa Atajo"><div class="space-bar two"><i style={{ width: pct(v.maps) }} /><i class="b" style={{ width: pct(v.rest) }} /></div></div>}
+      {v && <Row lead={<i class="key" />} title="Mapas y lugares descargados" sub={v.maps ? mb(v.maps) : 'Nada descargado'} end={go} onClick={() => push({ id: 'offline' })} />}
+      {v && <Row lead={<i class="key b" />} title="Lo demás" sub={`${mb(v.rest)}: mapa ya visto, lugares consultados, guías y viajes`} />}
+      {v && <Row lead={<i class="key c" />} title="Libre" sub={mb(v.free)} />}
+      <div class="dl-acts pad"><Btn n="trash" label={busy.value ? 'Vaciando' : 'Vaciar lo guardado de paso'} disabled={busy.value} onClick={() => { busy.value = true; void freeUp().then((n) => { say(n && n > 5e5 ? `Liberados ${mb(n)}` : 'No había casi nada que vaciar'); load(); }).finally(() => (busy.value = false)); }} /></div>
+      <p class="fine">Quita el mapa ya visto, los lugares consultados y las fotos, que se vuelven a guardar al usarlos. No toca tus descargas, tus sitios ni tus viajes.</p>
+      {enabled('graphics-profiles') && <><h3 class="sec">Fluidez y batería</h3><Graphics /></>}
     </Page>
   );
 }
@@ -135,7 +192,7 @@ function Pantalla() {
 function Voz() {
   const s = settings.value, list = useSignal(voices());
   return (
-    <Page title="Voz y sonido">
+    <Page title="Voz y sonidos">
       <Choice label="Voz" value={s.voice} options={[{ v: 'all', label: 'Todo', n: 'speaker-high' }, { v: 'alerts', label: 'Solo avisos', n: 'bell' }, { v: 'off', label: 'Nada', n: 'speaker-slash' }]} onChange={(v) => set({ voice: v as 'all' })} />
       {list.value.length > 1 && <Select label="Quién habla" v={s.voiceName} options={[['', 'La del sistema'], ...list.value.map((v): [string, string] => [v.id, v.label])]} onChange={(v) => { set({ voiceName: v }); host?.setVoice(v, s.voiceRate); speak({ text: 'En 300 metros, gira a la derecha.', prio: 2, chime: undefined }); }} />}
       <label class="field"><span>Velocidad de la voz</span><input type="range" min="0.8" max="1.4" step="0.1" value={s.voiceRate} onChange={(e) => { const r = +e.currentTarget.value; set({ voiceRate: r }); host?.setVoice(s.voiceName, r); speak({ text: 'Sigue recto durante 2 kilómetros.', prio: 2 }); }} /></label>
@@ -149,13 +206,18 @@ function Voz() {
 function Trafico() {
   const s = settings.value;
   return (
-    <Page title="Tráfico">
+    <Page title="Tráfico y alertas">
+      <h3 class="sec">Avisos en marcha</h3>
+      <Toggle on={s.alertRadars} label="Radares" sub="En Alemania, Francia y Suiza no salen: allí la ley no lo permite" onChange={(v) => set({ alertRadars: v })} />
+      <Toggle on={s.alertIncidents} label="Incidencias" sub="Accidentes, obras, cortes y vehículos detenidos" onChange={(v) => set({ alertIncidents: v })} />
+      <Select label="Avisar al pasar del límite en" v={s.tolerance} options={[0, 5, 10, 15].map((k) => [k, k ? `${k} km/h` : 'En cuanto lo supere'])} onChange={(v) => set({ tolerance: +v })} />
       <h3 class="sec">En el mapa</h3>
       <Toggle on={s.showIncidents} label="Incidencias" sub={incidentsAt.value ? `Actualizadas a las ${new Date(incidentsAt.value).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : 'Accidentes, obras y cortes'} onChange={(v) => set({ showIncidents: v })} />
       <Toggle on={s.showRadars} label="Radares" sub="Fijos y de tramo" onChange={(v) => set({ showRadars: v })} />
       <Toggle on={s.showCameras} label="Cámaras" sub="Toca una para ver la carretera en directo" onChange={(v) => set({ showCameras: v })} />
       <p class="fine">Donde una autoridad de carreteras publica sus incidencias, salen en el mapa y en las rutas. Donde no hay datos abiertos, que no aparezca nada no quiere decir que no haya incidencias.</p>
-      <Link n="plugs-connected" title="Conexiones opcionales" sub={s.trafficKey || s.server ? [s.trafficKey && 'Atascos en directo', s.server && 'Avisos compartidos'].filter(Boolean).join(' y ') : 'Atascos en directo y avisos compartidos'} onClick={() => push({ id: 'settings', tab: 'conexiones' })} />
+      <h3 class="sec">Atascos y otros conductores</h3>
+      <Link n="plugs-connected" title="Conexiones opcionales" sub={s.trafficKey || s.server ? [s.trafficKey && 'Atascos en directo', s.server && 'Avisos compartidos'].filter(Boolean).join(' y ') : 'Sin conectar: no se ven atascos en directo'} onClick={() => push({ id: 'settings', tab: 'conexiones' })} />
     </Page>
   );
 }
@@ -182,26 +244,21 @@ function Conexiones() {
 }
 
 function ExploreTab() {
-  return (
-    <Page title="Explore">
-      <Link n="binoculars" title="Qué ver cerca" onClick={() => push({ id: 'sights' })} />
-      <Link n="bookmark-simple" title="Mis sitios" sub="Pendientes, visitados, colecciones y guías descargadas" onClick={() => push({ id: 'mysights' })} />
-      <Toggle on={settings.value.photosWifi} label="Fotos solo con wifi" sub="Con datos móviles se enseñan dibujos en vez de fotos" onChange={(v) => set({ photosWifi: v })} />
-      <p class="fine">Los sitios que marcas y las guías se guardan solo en este teléfono.</p>
-    </Page>
-  );
-}
-function Viajes() {
   const p = settings.value.trip, up = (x: Partial<typeof p>) => set({ trip: { ...p, ...x } });
   return (
-    <Page title="Trip Planner">
-      <Link n="suitcase-rolling" title="Preparar un viaje" sub={trips.value.length ? `${trips.value.length} guardados` : undefined} onClick={() => push({ id: 'itinerary' })} />
+    <Page title="Atajo Explore">
+      <Link n="binoculars" title="Qué ver cerca" onClick={() => push({ id: 'sights' })} />
+      <Link n="bookmark-simple" title="Mis sitios" sub="Pendientes, visitados, colecciones y guías guardadas" onClick={() => push({ id: 'mysights' })} />
+      <Link n="suitcase-rolling" title="Preparar un viaje" sub={trips.value.length ? count(trips.value.length, 'viaje guardado', 'viajes guardados') : 'Itinerarios con horas, visitas y comidas'} onClick={() => push({ id: 'itinerary' })} />
+      <Toggle on={settings.value.photosWifi} label="Fotos solo con wifi" sub="Con datos móviles se enseñan dibujos en vez de fotos" onChange={(v) => set({ photosWifi: v })} />
       <h3 class="sec">Cómo te gusta viajar</h3>
       <p class="fine">Con esto empieza cada viaje nuevo. Se puede cambiar en cada uno.</p>
       <Choice show label="Ritmo" value={p.pace} options={[{ v: 'tranquilo', label: 'Tranquilo' }, { v: 'normal', label: 'Normal' }, { v: 'intenso', label: 'Intenso' }]} onChange={(v) => up({ pace: v as 'normal' })} />
       <Select label="Horas al día" v={p.minutes} options={[[180, '3 horas'], [300, '5 horas'], [480, '8 horas'], [660, '11 horas']]} onChange={(v) => up({ minutes: +v })} />
       <Select label="Salir a las" v={p.leave} options={[[480, '8:00'], [540, '9:00'], [600, '10:00'], [660, '11:00']]} onChange={(v) => up({ leave: +v })} />
       <Select label="Personas" v={p.people} options={[1, 2, 3, 4, 5, 6].map((n) => [n, String(n)])} onChange={(v) => up({ people: +v })} />
+      <Toggle on={p.rest !== false} label="Descansar entre visitas" onChange={(v) => up({ rest: v })} />
+      <Toggle on={!!p.access} label="Accesible en silla de ruedas" sub="Quita lo que consta como no accesible y avisa de lo que no se sabe" onChange={(v) => up({ access: v })} />
       <h3 class="sec">Lo que sueles gastar</h3>
       <Select label="En cada comida, por persona" v={p.meal} options={[[0, 'No lo cuentes'], ...[8, 12, 15, 20, 30, 45].map((n): [number, string] => [n, `${n} €`])]} onChange={(v) => up({ meal: +v })} />
       <Select label="En alojamiento, por noche" v={p.night} options={[[0, 'No lo cuentes'], ...[30, 45, 60, 80, 100, 130, 180].map((n): [number, string] => [n, `${n} €`])]} onChange={(v) => up({ night: +v })} />
@@ -233,7 +290,7 @@ export const FOODS: [string, string][] = [['regional', 'De la zona'], ['tapas', 
 function Paradas() {
   const s = settings.value;
   return (
-    <Page title="Smart Stops">
+    <Page title="Paradas inteligentes">
       <StopsFrequency value={s.stopsFreq} onChange={(v) => set({ stopsFreq: v })} />
       <p class="fine">Solo propone una parada cuando tiene sentido (descanso tras dos horas, hora de comer en un viaje largo…), nunca en mitad de una maniobra ni el mismo sitio dos veces. Si aceptas, la añade y recalcula la ruta.</p>
       {s.stopsFreq !== 'off' && (
@@ -257,23 +314,11 @@ function Paradas() {
     </Page>
   );
 }
-function Llegada() {
-  const s = settings.value, m = etaModel.value;
-  return (
-    <Page title="Smart ETA">
-      <p class="fine">Compara lo que se tarda según el mapa con lo que tardas tú de verdad, por vehículo, tipo de vía y hora, y corrige la hora de llegada.</p>
-      <Toggle on={s.etaLearn} label="Aprender de mis viajes" sub={m.trips ? `${m.trips} viajes aprendidos, solo en este teléfono` : 'Solo en este teléfono; se puede borrar cuando quieras'} onChange={(v) => set({ etaLearn: v })} />
-      {enabled('trip-stats') && <Link n="chart-line" title="Cómo aciertan las llegadas" sub="Por tipo de vía y hora, viaje a viaje" onClick={() => push({ id: 'etastats' })} />}
-    </Page>
-  );
-}
-
 function Acerca() {
   return (
-    <Page title="Acerca de Atajo">
+    <Page title="Información de la aplicación">
       <div class="about"><b>Atajo {__VERSION__}</b><p>Navegador, guía de viaje y planificador, sin cuentas ni anuncios.</p></div>
       <Link n="database" title="Datos y servicios" sub="Qué funciona ahora y de cuándo son los datos" onClick={() => push({ id: 'usage' })} />
-      <Link n="pencil-simple" title="Tus correcciones" sub={fixes.value.length ? `${fixes.value.length} sugerencias${canShare() ? '' : ', en este teléfono'}` : 'Cambios que has sugerido en los lugares'} onClick={() => push({ id: 'fixes' })} />
       <Link n="receipt" title="Atribuciones y licencias de los datos" sub="De dónde salen los mapas, los lugares y las fotos" onClick={() => push({ id: 'about' })} />
       <Link n="book-open" title="Licencias del software" onClick={() => push({ id: 'licenses' })} />
       <h3 class="sec">Diagnóstico</h3>
@@ -282,7 +327,7 @@ function Acerca() {
     </Page>
   );
 }
-const TABS: Record<SettingsTab, () => preact.JSX.Element> = { navegacion: () => <Navegacion />, vehiculos: () => <Vehiculos />, pantalla: () => <Pantalla />, voz: () => <Voz />, trafico: () => <Trafico />, conexiones: () => <Conexiones />, explore: () => <ExploreTab />, viajes: () => <Viajes />, paradas: () => <Paradas />, llegada: () => <Llegada />, acerca: () => <Acerca /> };
+const TABS: Record<SettingsTab, () => preact.JSX.Element> = { general: () => <General />, navegacion: () => <Navegacion />, vehiculo: () => <Vehiculo />, mapas: () => <Mapas />, trafico: () => <Trafico />, voz: () => <Voz />, paradas: () => <Paradas />, explore: () => <ExploreTab />, apariencia: () => <Apariencia />, privacidad: () => <Privacy />, almacenamiento: () => <Almacenamiento />, acerca: () => <Acerca />, conexiones: () => <Conexiones /> };
 
 const KINDS: [ServiceKind, string, IconName][] = [['mapa', 'Mapa', 'map-trifold'], ['rutas', 'Rutas', 'path'], ['busqueda', 'Búsqueda y direcciones', 'magnifying-glass'], ['lugares', 'Lugares y horarios', 'storefront'], ['trafico', 'Tráfico', 'traffic-signal'], ['combustible', 'Precios de carburante', 'gas-pump'], ['fichas', 'Fichas y fotos', 'images'], ['tiempo', 'El tiempo', 'cloud-sun']];
 /** Qué funciona ahora mismo, en claro: sin nombres de proveedores ni detalles técnicos. */

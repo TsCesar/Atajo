@@ -177,6 +177,12 @@ final class Bridge {
         Regions.check(a, id);
     }
 
+    /** Vacía lo que la WebView guarda de paso (fotos y páginas vistas). No toca mapas, ajustes ni sitios. */
+    @JavascriptInterface
+    public void clearCache() {
+        ui(new Runnable() { @Override public void run() { a.clearCache(); } });
+    }
+
     @JavascriptInterface
     public String storage() {
         return Regions.storage(a);

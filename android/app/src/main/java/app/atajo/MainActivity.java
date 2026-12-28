@@ -373,12 +373,23 @@ public class MainActivity extends Activity {
         o.put("granted", locator.granted());
         o.put("fine", locator.fine());
         o.put("battery", locator.batteryFree());
+        o.put("notify", notifies());
         o.put("darkOff", locator.darkOff());
         o.put("resume", resume);
         o.put("net", new JSONObject(net.state()));
         o.put("power", new JSONObject(power.state()));
         o.put("insets", insets.length() > 0 ? insets : JSONObject.NULL);
         return o.toString();
+    }
+
+    void clearCache() {
+        if (web != null) web.clearCache(true);
+    }
+
+    /** ¿Se ven las notificaciones de Atajo? Sin ellas, con la pantalla apagada no sale la siguiente maniobra. */
+    private boolean notifies() {
+        android.app.NotificationManager m = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        return m != null && m.areNotificationsEnabled();
     }
 
     private String getPackageManagerVersion() {
@@ -707,6 +718,7 @@ public class MainActivity extends Activity {
         if ("battery".equals(which)) i = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
         else if ("location".equals(which)) i = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
         else if ("tts".equals(which)) i = new Intent("com.android.settings.TTS_SETTINGS");
+        else if ("notifications".equals(which) && Build.VERSION.SDK_INT >= 26) i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
         else i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null));
         if (!launch(i)) launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)));
     }

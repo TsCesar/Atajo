@@ -41,6 +41,8 @@ export async function known(q: Tokens): Promise<Place[]> {
   await load();
   return foundPlaces.value.filter((p) => [p.name, ...(p.tags?.alt_name?.split('|') ?? [])].some((n) => match(q, n, p.address).complete)).slice(0, 10);
 }
+export const loadFound = load;
+export function dropFound(id: string) { foundPlaces.value = foundPlaces.value.filter((p) => p.id !== id); doubtful.value = doubtful.value.filter((p) => p.id !== id); save(); }
 export function forgetFound() { foundPlaces.value = []; doubtful.value = []; save(); }
 
 /** Repasa unos pocos cada día: el que ya esté en un paquete sobra; el dudoso se vuelve a preguntar. */

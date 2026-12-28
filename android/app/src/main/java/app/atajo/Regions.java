@@ -112,6 +112,7 @@ final class Regions {
             j.put("free", s.getAvailableBytes());
             j.put("total", s.getTotalBytes());
             j.put("regions", size(root(c)));
+            j.put("cache", size(c.getCacheDir()));
             return j.toString();
         } catch (Exception e) {
             return "{}";

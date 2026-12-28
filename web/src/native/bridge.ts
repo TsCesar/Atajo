@@ -26,7 +26,7 @@ export interface NativeHost {
   dictate(prompt: string): void;
   vibrate(ms: number): void;
   background(): void;
-  /** abre ajustes del sistema: 'battery' | 'location' | 'tts' | 'app' (2.0) */
+  /** abre ajustes del sistema: 'battery' | 'location' | 'tts' | 'notifications' | 'app' (2.0) */
   settings?(which: string): void;
   /** guarda texto en un fichero que elige el usuario (2.0); responde con el evento 'saved' */
   saveFile?(name: string, mime: string, text: string): void;
@@ -38,8 +38,10 @@ export interface NativeHost {
   regionDelete?(id: string): boolean;
   /** comprueba los ficheros de una región (RC4); responde con el evento 'regioncheck' {id, bad: [ficheros dañados]} */
   regionCheck?(id: string): void;
-  /** espacio de almacenamiento: JSON {free, total, regions} en bytes */
+  /** espacio de almacenamiento: JSON {free, total, regions, cache} en bytes */
   storage?(): string;
+  /** vacía lo que la página guarda de paso: fotos y consultas (RC4) */
+  clearCache?(): void;
   /** descarga (o reanuda) una región: JSON {id, name, manifest, files: [{url, name, size, sha256}], wifiOnly} */
   download?(json: string): void;
   downloadPause?(id: string): void;

@@ -50,11 +50,11 @@ await step('la versión nueva arranca con todo lo de la RC1', async () => {
 });
 await step('la versión nueva enseña el perfil gráfico elegido y conserva la región descargada', async () => {
   await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head');
-  await p.locator('.page-body .row', { has: p.locator('.row-title:text-is("Pantalla y rendimiento")') }).first().click();
+  await p.locator('.page-body .row', { has: p.locator('.row-title:text-is("Almacenamiento y rendimiento")') }).first().click();
   assert.equal(await p.getAttribute('[role=radiogroup][aria-label="Gráficos del mapa"] >> [role=radio]:has-text("Máxima fluidez")', 'aria-checked'), 'true');
   await back(); await p.waitForTimeout(300);
   if (region) {
-    await p.locator('.page-body .row', { has: p.locator('.row-title:text-is("Mapas offline")') }).first().click();
+    await p.locator('.page-body .row', { has: p.locator('.row-title:text-is("Mapas y descargas")') }).first().click(); await p.click('.row >> text=Mapas sin conexión');
     await p.waitForSelector(`.page-body .row:has-text("${region.name}")`);
   }
 });

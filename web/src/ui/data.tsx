@@ -1,11 +1,14 @@
 import { importGpx } from '../state/app.ts';
 import { enabled } from '../state/features.ts';
 import { useSignal } from '@preact/signals';
+import { useEffect } from 'preact/hooks';
 import { CATEGORIES, GROUPS, groupOf } from '../search/catalog.ts';
 import { fold } from '../search/text.ts';
 import { typeOf } from '../search/words.ts';
 import { host, on } from '../native/bridge.ts';
-import { openAnyCategory, push, say } from '../state/app.ts';
+import { openAnyCategory, openPlace, push, say } from '../state/app.ts';
+import { doubtful, dropFound, forgetFound, foundPlaces, loadFound } from '../state/found.ts';
+import type { Place } from '../types.ts';
 import { SightsHero } from './explore.tsx';
 import { etaModel, forgetEta } from '../state/eta.ts';
 import { save, saved, set, settings } from '../state/settings.ts';
@@ -42,14 +45,8 @@ export function AllCategories() {
   );
 }
 
-export function Privacy() {
-  const st = settings.value, sv = saved.value, sure = useSignal(''), nMarks = marks.value.length;
-  const confirm = (id: string, f: () => void, done: string) => {
-    if (sure.value !== id) return void (sure.value = id);
-    sure.value = '';
-    f();
-    say(done);
-  };
+/** Guardar y recuperar todo lo de uno en un fichero. */
+export function Backup() {
   const exportAll = () => {
     const data = makeBackup();
     if (host?.saveFile) host.saveFile(`atajo-${new Date().toISOString().slice(0, 10)}.json`, 'application/json', data);
@@ -65,8 +62,48 @@ export function Privacy() {
     host.openFile();
   };
   return (
-    <Page title="Privacidad">
+    <>
+      <div class="dl-acts pad">
+        <Btn n="download-simple" label="Exportar mis datos" onClick={exportAll} />
+        <Btn n="upload-simple" label="Importar una copia" onClick={importFavs} />
+      </div>
+      <p class="fine">Incluye ajustes, sitios, viajes, vehículos y lo aprendido. No incluye claves, mapas ni guías descargadas. Al importar se añade a lo que ya tienes.</p>
+    </>
+  );
+}
+
+/** Lo que Android deja hacer a Atajo ahora mismo. Se vuelve a leer al volver de los ajustes del sistema. */
+interface Grants { granted?: boolean; fine?: boolean; battery?: boolean; notify?: boolean }
+const grants = (): Grants | null => { try { return host ? JSON.parse(host.info()) : null; } catch { return null; } };
+function Permissions() {
+  const g = useSignal(grants());
+  useEffect(() => { const f = () => { if (!document.hidden) g.value = grants(); }; document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f); }, []);
+  const x = g.value;
+  if (!x) return null;
+  const row = (n: IconName, title: string, ok: boolean, sub: string, which: string) => <Row lead={<i class={`dot ${ok ? '' : 'warn'}`}><Icon n={n} s={18} /></i>} title={title} sub={sub} end={<Icon n="caret-right" s={18} />} onClick={() => host?.settings?.(which)} />;
+  return (
+    <>
+      <h3 class="sec">Permisos</h3>
+      {row('gps-fix', 'Ubicación', !!x.granted && x.fine !== false, !x.granted ? 'Sin permiso: Atajo no puede guiarte' : x.fine === false ? 'Aproximada: para guiarte hace falta la precisa' : 'Precisa, solo mientras usas la app o navegas', 'app')}
+      {x.notify !== undefined && row('bell', 'Notificaciones', x.notify, x.notify ? 'Permitidas: la ruta se ve con la pantalla apagada' : 'Desactivadas: con la pantalla apagada no verás la siguiente maniobra', 'notifications')}
+      {row('lightning', 'Batería', x.battery !== false, x.battery === false ? 'Con ahorro: el teléfono puede cortar la ruta con la pantalla apagada' : 'Sin restricciones para Atajo', 'battery')}
+      <Row lead={<i class="dot"><Icon n="microphone" s={18} /></i>} title="Micrófono" sub="Atajo no lo usa: al hablarle, escucha el dictado del teléfono" />
+    </>
+  );
+}
+
+export function Privacy() {
+  const st = settings.value, sv = saved.value, sure = useSignal(''), nMarks = marks.value.length;
+  const confirm = (id: string, f: () => void, done: string) => {
+    if (sure.value !== id) return void (sure.value = id);
+    sure.value = '';
+    f();
+    say(done);
+  };
+  return (
+    <Page title="Privacidad y permisos">
       <p class="lead">Lo tuyo se guarda solo en este teléfono. Atajo no tiene cuentas, anuncios ni analítica.</p>
+      <Permissions />
       <h3 class="sec">Qué sale del teléfono</h3>
       <ul class="tips">
         <li>Al buscar, calcular una ruta o ver el mapa, el servicio que lo hace recibe esa búsqueda o ese recorrido, sin tu nombre ni un identificador.</li>
@@ -87,15 +124,9 @@ export function Privacy() {
         ['trips', 'suitcase-rolling', 'Viajes guardados', `${trips.value.length} ${trips.value.length === 1 ? 'viaje' : 'viajes'}`, trips.value.length, () => trips.value.forEach((t) => dropTrip(t.id)), 'Viajes borrados'],
         ['trucks', 'truck', 'Vehículos grandes y jornada', `${truckStore.value.list.length} guardados`, truckStore.value.list.length, () => putTruck({ list: [], active: '', driver: freshDriver() }), 'Vehículos borrados'],
       ] as [string, IconName, string, string, number, () => void, string][]).map(([id, n, title, sub, has, wipeIt, done]) => <Row key={id} lead={<i class="dot"><Icon n={n} s={18} /></i>} title={title} sub={sub} end={has ? <Btn label={sure.value === id ? 'Confirmar' : 'Borrar'} kind={sure.value === id ? 'danger' : 'soft'} onClick={() => confirm(id, wipeIt, done)} /> : undefined} />)}
-      <h3 class="sec">Copia de seguridad</h3>
-      <div class="dl-acts pad">
-        <Btn n="download-simple" label="Exportar mis datos" onClick={exportAll} />
-        <Btn n="upload-simple" label="Importar una copia" onClick={importFavs} />
-      </div>
-      <p class="fine">Incluye ajustes, sitios, viajes, vehículos y lo aprendido. No incluye claves, mapas ni guías descargadas. Al importar se añade a lo que ya tienes.</p>
       <h3 class="sec">Empezar de cero</h3>
       <div class="dl-acts pad"><Btn n="trash" label={sure.value === 'all' ? 'Toca otra vez: se borra todo' : 'Restablecer Atajo'} kind="danger" onClick={() => confirm('all', wipe, 'Atajo restablecido')} /></div>
-      <p class="fine">Los mapas descargados se quitan desde «Mapas offline».</p>
+      <p class="fine">Los mapas descargados se quitan desde «Mapas y descargas».</p>
     </Page>
   );
 }
@@ -108,3 +139,19 @@ on('opened', (text: string | null) => {
   say(b ? restore(b) : 'Ese archivo no es una copia de Atajo');
 });
 on('saved', (ok: boolean) => say(ok ? 'Archivo guardado' : 'No se ha guardado el archivo'));
+
+/** Sitios que no estaban en los datos de Atajo y se han recuperado al buscarlos (state/found.ts). */
+export function FoundPage() {
+  const ok = foundPlaces.value, doubt = doubtful.value, day = (t: number) => new Date(t).toLocaleDateString('es-ES');
+  useEffect(() => void loadFound(), []);
+  const row = (p: Place, sure: boolean) => <Row key={p.id} lead={<i class="dot"><PlaceIcon n={p.icon} s={18} /></i>} title={p.name} sub={[p.kind, p.address, sure ? `añadido el ${day(p.found!.t)}` : 'por confirmar'].filter(Boolean).join(' · ')} end={<Btn n="trash" label={`Borrar ${p.name}`} hideLabel kind="plain" onClick={() => dropFound(p.id)} />} onClick={() => openPlace(p)} />;
+  return (
+    <Page title="Encontrados al buscar">
+      <p class="fine">Cuando buscas un sitio que no está en los datos, Atajo lo busca en fuentes abiertas y lo comprueba. Los que encuentra se quedan aquí, para que la próxima vez salgan también sin conexión.</p>
+      {ok.map((p) => row(p, true))}
+      {doubt.length > 0 && <><h3 class="sec">Por confirmar</h3><p class="fine">No salen en las búsquedas hasta que se confirmen. Atajo los vuelve a mirar cada cierto tiempo.</p>{doubt.map((p) => row(p, false))}</>}
+      {!ok.length && !doubt.length && <p class="empty">Todavía no hay ninguno.</p>}
+      {ok.length + doubt.length > 1 && <div class="dl-acts pad"><Btn n="trash" label="Borrar todos" onClick={() => { forgetFound(); say('Borrados'); }} /></div>}
+    </Page>
+  );
+}

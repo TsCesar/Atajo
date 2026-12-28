@@ -37,7 +37,7 @@ import { ItineraryPage, TripPage } from './ui/trip.tsx';
 import { TruckEdit, TruckHours, truckLine, TrucksPage } from './ui/truck.tsx';
 import { putTruck, saveTruck } from './state/truck.ts';
 import type { Truck } from './truck/rules.ts';
-import { AllCategories, Privacy } from './ui/data.tsx';
+import { AllCategories, FoundPage } from './ui/data.tsx';
 import { parseLink, type AvoidKey, type LinkAction, type Target } from './api/links.ts';
 import { conn } from './state/net.ts';
 import { refreshFlags } from './state/features.ts';
@@ -95,7 +95,7 @@ function App() {
       {s.id === 'trucks' && <TrucksPage />}
       {s.id === 'truckedit' && <TruckEdit key={s.truck.id} truck={s.truck} fresh={s.fresh} />}
       {s.id === 'truckhours' && <TruckHours />}
-      {s.id === 'privacy' && <Privacy />}
+      {s.id === 'found' && <FoundPage />}
       {s.id === 'usage' && <UsagePage />}
       {s.id === 'gpsdiag' && <GpsDiagnostics />}
       {s.id === 'etastats' && <EtaStats />}

@@ -59,7 +59,7 @@ export type Screen =
   | { id: 'trucks' }
   | { id: 'truckedit'; truck: Truck; fresh?: boolean }
   | { id: 'truckhours' }
-  | { id: 'privacy' }
+  | { id: 'found' }
   | { id: 'usage' }
   | { id: 'categories' }
   | { id: 'gpsdiag' }
