@@ -177,6 +177,8 @@ export function edits(a: string, b: string, max = 3): number {
   return prev[m];
 }
 
+/** Lo que cambia entre dos formas de una palabra: «cafetería» y «café», «hoteles» y «hotel». «Mercadona» no es una forma de «mercado». */
+const ENDING = /^(s|es|n|ns|en|e|a|o|er|ers|ing|ings|l|al|als|teria|terias|erias?|rias?|eros?|eras?|istas?|it[oa]s?|ill[oa]s?)$/;
 /** Errores que se toleran en una palabra según su largo (las cortas tienen que ir bien). */
 export const tolerance = (len: number) => (len <= 3 ? 0 : len <= 5 ? 1 : len <= 9 ? 2 : 3);
 
@@ -193,7 +195,7 @@ export function wordScore(q: string, t: string, prefix = true): number {
   // Principio de palabra: la que se está escribiendo, o una larga; nunca una forma normalizada («kart»)
   if (t.startsWith(q) && (t.length === q.length + 1 || (!CANON_WORDS.has(q) && ((prefix && q.length >= 2) || q.length >= 5)))) return q.length >= 4 ? 0.92 : 0.8;
   // La palabra del sitio es la raíz de la buscada («cafetería» → «Café Bar»)
-  if (t.length >= 4 && q.startsWith(t) && q.length - t.length <= 4) return 0.8;
+  if (t.length >= 4 && q.startsWith(t) && ENDING.test(q.slice(t.length))) return 0.8;
   const sq = sound(q), st = sound(t);
   if (sq === st) return 0.85;
   // Erratas: la primera letra (al oído) tiene que coincidir; «kart» no es «art»

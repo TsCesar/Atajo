@@ -10,6 +10,7 @@
  * (quadtree). Buscar farmacias no obliga a bajar los bares.
  */
 import type { LngLat } from '../util/geo.ts';
+import type { PairDir } from './pairs.ts';
 
 export const LAYERS = ['servicios', 'comida', 'alojamiento', 'tiendas', 'turismo', 'empresas', 'poblaciones', 'camion'] as const;
 export type Layer = (typeof LAYERS)[number];
@@ -50,6 +51,8 @@ export interface AtlasDir {
   muni?: { off: number; len: number; n: number };
   /** índice de nombres: prefijos (al oído) ordenados, lugares y bytes de cada trozo */
   names?: { p: string[]; n: number[]; len: number[]; off: number };
+  /** celdas de los que no caben en el índice de nombres, por parejas de palabras (pairs.ts). Las celdas van numeradas seguidas, capa por capa */
+  pairs?: PairDir;
   /** los sitios para visitar más conocidos del país, de más a menos */
   top?: { off: number; len: number; n: number; x: number; y: number };
   license: string;

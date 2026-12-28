@@ -249,16 +249,23 @@ export class AtlasSet {
         if (!r.word) break;
         left = left.filter((w) => w !== r.word);
       }
+      const look = async (layer: Layer, i: number) => (await k.file.cells(layer, [i], o.signal)).forEach((p, j) => {
+        const key = `${k.cc}:${layer}:${i}:${j}`;
+        if (got.has(key) || !p.name) return;
+        got.add(key);
+        add(p.name, p.alt, `${p.town ?? ''} ${p.addr ?? ''} ${p.brand ?? ''}`, () => toPlace(p, k.cc, k.ver, [layer, i, j]), p.at, p.imp ?? 0, p.state);
+      });
+      if (!complete && words.length > 1) {
+        // Todas sus palabras son corrientes («Pizzeria da Michele»): las celdas donde hay alguno que las lleva juntas, de cerca a lejos
+        const dir = await k.file.dir(o.signal), far = (l: Layer, i: number) => { const b = dir.layers[l]!.box; return o.at ? dist(o.at, [Math.min(Math.max(o.at[0], b[i * 4] / 1e4), b[i * 4 + 2] / 1e4), Math.min(Math.max(o.at[1], b[i * 4 + 1] / 1e4), b[i * 4 + 3] / 1e4)]) : 0; };
+        const cells = (await k.file.pairCells(words, o.signal)).map((c) => ({ ...c, d: far(c.layer, c.i) })).sort((a, b) => a.d - b.d).slice(0, 8);
+        await Promise.all(cells.map((c) => look(c.layer, c.i)));
+      }
       if (!complete && o.at) {
         const box = boxAround(o.at, o.radius ?? 12000);
         for (const layer of o.layers ?? (['servicios', 'comida', 'tiendas', 'turismo', 'alojamiento', 'empresas'] as Layer[])) {
           const cells = (await k.file.cellsIn(layer, box, o.signal)).slice(0, 2);
-          for (const c of cells) (await k.file.cells(layer, [c.i], o.signal)).forEach((p, i) => {
-            const key = `${k.cc}:${layer}:${c.i}:${i}`;
-            if (got.has(key) || !p.name) return;
-            got.add(key);
-            add(p.name, p.alt, `${p.town ?? ''} ${p.addr ?? ''} ${p.brand ?? ''}`, () => toPlace(p, k.cc, k.ver, [layer, c.i, i]), p.at, p.imp ?? 0, p.state);
-          });
+          for (const c of cells) await look(layer, c.i);
         }
       }
     }));

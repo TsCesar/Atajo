@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { encodeCell, encodeShard, HEAD, LAYERS, type AtlasDir, type AtlasPlace, type Layer, type MuniRow, type NameRow } from '../../web/src/atlas/format.ts';
 import { layersOf } from '../../web/src/atlas/kinds.ts';
 import { legible, unreadable } from '../../web/src/atlas/names.ts';
+import { encodePairs, PAIRS_PER, pairsOf, pairWords, type PairDir } from '../../web/src/atlas/pairs.ts';
 import { sound, STOP, tokens } from '../../web/src/search/text.ts';
 
 const MAX: Record<Layer, number> = { servicios: 1500, comida: 1500, alojamiento: 1500, tiendas: 1800, turismo: 1500, empresas: 2500, poblaciones: 2500, camion: 1500 };
@@ -14,6 +15,16 @@ export const SHARD = 1400, PREFIX = 7;
 const FEW = 500;
 
 export interface PackInput { cc: string; name: string; version: string; data: Record<string, string>; places: AtlasPlace[]; munis: MuniRow[]; license: string; bbox?: [number, number, number, number] }
+
+/** Celdas de cada pareja de palabras, para los que no han salido en ningún trozo del índice de nombres. `cell`: número de celda, seguido capa por capa. */
+export function pairIndex(hidden: Iterable<{ names: string[]; cell: number }>, put: (o: unknown) => number, off: number): PairDir | undefined {
+  const m = new Map<string, Set<number>>();
+  for (const { names, cell } of hidden) for (const k of new Set(names.flatMap((n) => pairsOf(pairWords(n))))) { const s = m.get(k); if (s) s.add(cell); else m.set(k, new Set([cell])); }
+  if (!m.size) return undefined;
+  const keys = [...m.keys()].sort(), d: PairDir = { p: [], len: [], off };
+  for (let i = 0; i < keys.length; i += PAIRS_PER) { const part = keys.slice(i, i + PAIRS_PER); d.p.push(part[0]); d.len.push(put(encodePairs(part.map((k) => ({ k, c: [...m.get(k)!].sort((a, b) => a - b) }))))); }
+  return d;
+}
 
 export function writePack(file: string, o: PackInput): { dir: AtlasDir; bytes: number; bySection: Record<string, number> } {
   const blobs: Buffer[] = [], bySection: Record<string, number> = {};
@@ -89,7 +100,7 @@ export function writePack(file: string, o: PackInput): { dir: AtlasDir; bytes: n
   for (let i = 0; i < sorted.length; i++) start[i + 1] += start[i];
   const next = start.slice();
   for (let k = 0; k < pairs; k++) who[next[pos[word[k]]]++] = of[k];
-  const nm = { p: [] as string[], n: [] as number[], len: [] as number[], off };
+  const nm = { p: [] as string[], n: [] as number[], len: [] as number[], off }, listed = new Uint8Array(P.length);
   const emit = (from: number, to: number, pre: string): void => {
     // Lugares distintos que tienen alguna palabra con este prefijo
     const set = new Set<number>();
@@ -100,7 +111,7 @@ export function writePack(file: string, o: PackInput): { dir: AtlasDir; bytes: n
     }
     if (big) for (let j = start[from]; j < start[to]; j++) set.add(who[j]);
     const all = [...set].sort((a, b) => score[b] - score[a]), list = all.slice(0, SHARD);
-    const rows: NameRow[] = list.map((k) => { const p = P[k], layer = LAYERS[inLayer[k]], cell = inCell[k], i = inPos[k]; return { name: p.name, alt: [p.brand && !p.name.toLowerCase().includes(p.brand.toLowerCase()) ? p.brand : '', p.alt ?? ''].filter(Boolean).join('|') || undefined, at: p.at, cat: p.cat, town: p.town ?? '', q: p.q, state: p.state, imp: p.imp ?? 0, layer, cell, i }; });
+    const rows: NameRow[] = list.map((k) => { listed[k] = 1; const p = P[k], layer = LAYERS[inLayer[k]], cell = inCell[k], i = inPos[k]; return { name: p.name, alt: [p.brand && !p.name.toLowerCase().includes(p.brand.toLowerCase()) ? p.brand : '', p.alt ?? ''].filter(Boolean).join('|') || undefined, at: p.at, cat: p.cat, town: p.town ?? '', q: p.q, state: p.state, imp: p.imp ?? 0, layer, cell, i }; });
     nm.p.push(pre); nm.n.push(all.length);
     nm.len.push(put(gz(encodeShard(rows, catIx, all.length > SHARD ? all.length : 0)), 'nombres'));
   };
@@ -122,11 +133,16 @@ export function writePack(file: string, o: PackInput): { dir: AtlasDir; bytes: n
     flush();
   }
   children(0, sorted.length, '');
+  // Los que no están en ninguno, por parejas de palabras
+  const first: number[] = [];
+  LAYERS.reduce((a, l, i) => { first[i] = a; return a + (layers[l]?.id.length ?? 0); }, 0);
+  const hidden = function* () { for (let k = 0; k < P.length; k++) if (P[k].name && !listed[k] && inLayer[k] !== 255 && P[k].state !== 'cerrado') yield { names: [P[k].name, ...(P[k].alt?.split('|') ?? [])], cell: first[inLayer[k]] + inCell[k] }; };
+  const pairs2 = pairIndex(hidden(), (o) => put(gz(o), 'parejas'), off);
   // Lo más destacado para visitar: importancia, protección y foto; hasta 4.000 por país
   const notable = o.places.filter((p) => p.state !== 'cerrado' && p.name && (p.imp ?? 0) >= 0.12 && /^(tourism|historic|building|natural|waterway|man_made|leisure|bridge|heritage|geological|place:square|amenity:(place_of_worship|theatre|marketplace|fountain|library|arts_centre)|landuse:winter_sports|craft:winery)/.test(p.cat) && !/^(natural:(water|peak)|leisure:(stadium|sports_centre|pitch|marina|golf_course))$/.test(p.cat) || ((p.imp ?? 0) >= 0.45 && /^(natural|leisure):/.test(p.cat)));
   const top = notable.map((p) => ({ p, s: (p.imp ?? 0) + (p.tags?.heritage ? 0.08 : 0) + (p.tags?.image ? 0.06 : 0) + (p.tags?.wikipedia ? 0.04 : 0) })).sort((a, b) => b.s - a.s).slice(0, 4000).map((x) => x.p);
   const tOff = off, x0 = Math.floor(bb[0] * 1e4), y0 = Math.floor(bb[1] * 1e4), tLen = top.length ? put(gz(encodeCell(top, x0, y0, catIx)), 'destacados') : 0;
-  const dir: AtlasDir = { v: 1, cc: o.cc, name: o.name, version: o.version, built: new Date().toISOString().slice(0, 10), data: o.data, bbox: bb.map((v) => Math.round(v * 1e4) / 1e4) as AtlasDir['bbox'], n: o.places.length, cats, layers, muni: mLen ? { off: mOff, len: mLen, n: o.munis.length } : undefined, names: nm, ...(tLen ? { top: { off: tOff, len: tLen, n: top.length, x: x0, y: y0 } } : {}), license: o.license };
+  const dir: AtlasDir = { v: 1, cc: o.cc, name: o.name, version: o.version, built: new Date().toISOString().slice(0, 10), data: o.data, bbox: bb.map((v) => Math.round(v * 1e4) / 1e4) as AtlasDir['bbox'], n: o.places.length, cats, layers, muni: mLen ? { off: mOff, len: mLen, n: o.munis.length } : undefined, names: nm, ...(pairs2 ? { pairs: pairs2 } : {}), ...(tLen ? { top: { off: tOff, len: tLen, n: top.length, x: x0, y: y0 } } : {}), license: o.license };
   const db = gz(dir), head = Buffer.alloc(HEAD);
   head.write('ATLS', 0, 'latin1'); head[4] = 1; head.writeUInt32LE(db.length, 8);
   const fd = fs.openSync(file, 'w');

@@ -1,0 +1,31 @@
+# Índice mundial de palabras: en qué países hay sitios con cada palabra en el nombre (tools/atlas/palabras.py). Solo lee los paquetes
+# ya publicados y escribe en las Releases de datos. Se lanza al cambiar tools/atlas/palabras.txt o a mano; cada día lo hace además el
+# trabajo del puntero de atlas.yml.
+name: Índice mundial de palabras
+on:
+  push:
+    branches: [develop/v2.0-rc4]
+    paths: ['tools/atlas/palabras.txt', '.github/workflows/palabras.yml']
+  workflow_dispatch:
+permissions: {}
+concurrency: palabras
+jobs:
+  palabras:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Preparar
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          cd web && npm ci --ignore-scripts --silent
+      - name: Palabras
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          set -o pipefail
+          python3 tools/atlas/palabras.py $(grep -v '^#' tools/atlas/palabras.txt | head -1) 2>&1 | tee registro.txt || {
+            echo "::error title=Registro::$(tail -c 3500 registro.txt | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+          echo "::notice title=Palabras::$(tail -c 1500 registro.txt | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"

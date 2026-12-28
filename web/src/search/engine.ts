@@ -9,6 +9,7 @@ import { describe } from '../api/kinds.ts';
 import { fromCartoCiudad, fromNominatim, fromPhoton, parseCoords } from './parse.ts';
 import { fold, match, sound, tokens, variants, type Match, type Tokens, typedAs } from './text.ts';
 import type { AtlasSet } from '../atlas/set.ts';
+import type { WorldWords } from '../atlas/worldwords.ts';
 import type { Gazetteer, Tail, Town } from './gazetteer.ts';
 import { countriesAround, countryAt, countryName, countryNamed } from '../api/world.ts';
 import { officialGeocoder } from './official.ts';
@@ -44,6 +45,8 @@ export interface Env {
   index?: OpenIndex | null;
   /** paquetes de lugares por país (Live Places) */
   atlas?: Pick<AtlasSet, 'byName' | 'full'> | null;
+  /** en qué países hay sitios con cada palabra: para encontrar uno de cualquier parte del mundo */
+  words?: () => Promise<Pick<WorldWords, 'countries'> | null>;
   /** nomenclátor de la app: reconoce poblaciones sin red */
   towns?: () => Promise<Gazetteer | null>;
   /** provincia en un punto (para afinar CartoCiudad) */
@@ -76,7 +79,15 @@ export interface Progress {
   /** sitio de la coletilla («de León») si se ha confirmado */
   place?: TailPlace;
   done: boolean;
+  /**
+   * El primero es lo que se ha pedido, sin duda razonable. Si no, `why` dice por qué, y se enseña así: coincidir en el nombre no
+   * es ser el sitio que se busca.
+   */
+  sure: boolean;
+  why?: Doubt;
 }
+/** Por qué no se da por seguro el primero: hay varios que se llaman así, solo se parece, no consta ese portal o está lejos de lo que se ha dicho. */
+export type Doubt = 'varios' | 'parecido' | 'portal' | 'lejos';
 /** Población (o sitio) que acompaña a lo buscado. */
 export interface TailPlace {
   name: string;
@@ -162,23 +173,34 @@ function sameThing(a: Place, b: Place, d: number): boolean {
   return d < 600 && s.length >= 4 && l.includes(s) && (a.kind === b.kind || tokens(s).key.length > 1) && (d < 150 || sameAddress(a.address, b.address));
 }
 
+/** Cómo encaja un sitio con lo escrito. */
+interface Fit {
+  p: Place; i: number; n: number; m: Match; more: number; here: boolean; inTown: boolean; dMe: number; dTail: number; named: boolean; almost: boolean; typed: boolean; alias?: string;
+  /** palabras enteras: «Playarent» no es una playa */
+  solid: boolean;
+  /** la dirección es la del portal que se ha escrito */
+  door?: boolean;
+}
 interface Scored {
   p: Place;
   s: number;
+  f: Fit;
 }
+export interface Ranked { hits: Place[]; sure: boolean; why?: Doubt }
 
 /**
  * Puntúa y ordena. `q` son las palabras buscadas; `tail` el sitio de la coletilla («de León»): lo que
  * está cerca de él da por buenas esas palabras aunque no estén en el nombre.
  */
-export function rankAll(q: Tokens, raw: string, lists: Place[][], near: LngLat | null, tails?: TailPlace | TailPlace[], addressLike = false): Place[] {
+export const rankAll = (q: Tokens, raw: string, lists: Place[][], near: LngLat | null, tails?: TailPlace | TailPlace[], addressLike = false): Place[] => ranked(q, raw, lists, near, tails, addressLike).hits;
+/** Lo mismo, y además si el primero es de verdad lo que se ha pedido. */
+export function ranked(q: Tokens, raw: string, lists: Place[][], near: LngLat | null, tails?: TailPlace | TailPlace[], addressLike = false): Ranked {
   const options = Array.isArray(tails) ? tails : tails ? [tails] : [];
   let tail: TailPlace | undefined = options[0];
   const tailWords = tail ? new Set([...tokens(tail.name).key, ...(tail.said ?? [])]) : null;
   const tailFree = tailWords ? { ...q, key: q.key.filter((w) => !tailWords.has(w)) } : null;
   const full = fold(raw), nums = q.nums, numbered = addressLike && nums.length > 0;
   // 1. Cómo encaja cada uno, y si está donde se ha dicho
-  interface Fit { p: Place; i: number; n: number; m: Match; more: number; here: boolean; inTown: boolean; dMe: number; dTail: number; named: boolean; almost: boolean; typed: boolean; alias?: string; /** palabras enteras: «Playarent» no es una playa */ solid: boolean }
   const fits: Fit[] = [];
   const raws = lists.flatMap((l) => l.map((p, i) => {
     const extra = [p.address ?? '', p.kind ?? '', p.tags?.brand ?? ''].join(' '), all = namesOf(p);
@@ -227,9 +249,11 @@ export function rankAll(q: Tokens, raw: string, lists: Place[][], near: LngLat |
   const like = fits.filter((x) => x.m.complete && x.m.missing.length < 2 && (x.here || x.dMe < 100000)), most = Math.max(0, ...like.map((x) => x.m.inName)), top = like.filter((x) => x.m.inName === most);
   const alone = top.length > 0 && top.every((x) => dist(x.p.at, top[0].p.at) < 500);
   const scored: (Scored & { near: boolean; own: boolean })[] = [];
-  for (const { p, i, n, m, more, here, inTown, dMe, dTail, named, almost, typed, alias } of fits) {
+  for (const fit of fits) {
+      const { p, i, n, m, more, here, inTown, dMe, dTail, named, almost, typed, alias } = fit;
       const street = numbered ? { ...(tailFree?.key.length ? tailFree : q), key: (tailFree?.key.length ? tailFree : q).key.filter((w) => !/^\d+$/.test(w)) } : null;
       const atDoor = !!street?.key.length && !!p.address && doorOf(p.address) === nums[0] && match(street, p.address).complete;
+      fit.door = atDoor || (numbered && ADDRESS_KINDS.has(p.kind ?? '') && [doorOf(p.name), doorOf(p.address ?? '')].includes(nums[0]) && !m.fuzzy);
       let s = m.score * 4 + (m.exact || typed ? 1.6 : almost && (p.imp ?? 0) >= 0.35 ? 1.9 : m.complete ? 0.9 : 0);
       if (named) s += 0.6;
       // Palabras de más en el nombre («Hostal Alhambra Suites» para «Alhambra») restan un poco
@@ -278,7 +302,7 @@ export function rankAll(q: Tokens, raw: string, lists: Place[][], near: LngLat |
       // «Gran Vía 1»: un hotel en otra calle con un 1 no es esa dirección; el que está justo en ese portal, sí
       const what = tailFree?.key.length ? tailFree : q, door = !numbered || ADDRESS_KINDS.has(p.kind ?? '') || atDoor || match(what, p.name).missing.length === 0;
       const sure = (m.complete || atDoor) && door && !missed && (known || !(m.fuzzy || m.guess));
-      scored.push({ p: { ...p, ...(alias && alias !== p.local ? { as: alias } : {}), quality: m.exact ? 'exact' : sure ? 'complete' : 'partial' }, s: sure || m.exact ? s : s - 0.4, near: here && inTown, own });
+      scored.push({ p: { ...p, ...(alias && alias !== p.local ? { as: alias } : {}), quality: m.exact ? 'exact' : sure ? 'complete' : 'partial' }, s: sure || m.exact ? s : s - 0.4, near: here && inTown, own, f: fit });
   }
   // Coincidencia geográfica: con una población escrita, lo que está lejos de ella no es «exacto»
   if (tail?.town)
@@ -293,12 +317,44 @@ export function rankAll(q: Tokens, raw: string, lists: Place[][], near: LngLat |
       const d = dist(o.p.at, x.p.at);
       return d < 8000 && sameThing(o.p, x.p, d);
     });
-    if (twin >= 0) out[twin] = { p: { ...merge(out[twin].p, x.p), quality: out[twin].p.quality, away: out[twin].p.away }, s: out[twin].s };
+    if (twin >= 0) out[twin] = { p: { ...merge(out[twin].p, x.p), quality: out[twin].p.quality, away: out[twin].p.away }, s: out[twin].s, f: out[twin].f };
     else out.push(x);
   }
   // Primero lo que encaja del todo; lo parcial, después y marcado
   const good = out.filter((x) => x.p.quality !== 'partial'), part = out.filter((x) => x.p.quality === 'partial');
-  return [...good.slice(0, 20), ...part.slice(0, good.length ? 6 : 12)].map((x) => x.p);
+  return { hits: [...good.slice(0, 20), ...part.slice(0, good.length ? 6 : 12)].map((x) => x.p), ...verdict(good, part, tail, numbered, found) };
+}
+
+/** A más de esto, dos fichas con el mismo nombre son dos sitios; las de un parque o un aeropuerto, no. */
+const apartFrom = (p: Place) => (/^(Parque|Espacio natural|Aeropuerto|Reserva|Isla|Lago|Playa|Yacimiento|Sierra|Bosque)/.test(p.kind ?? '') ? 6000 : PLACE_KINDS.has(p.kind ?? '') ? 5000 : 350);
+/**
+ * ¿Es el primero lo que se ha pedido? Hace falta que encaje entero, sin adivinar ni corregir, que esté donde toca y que no haya otro
+ * igual de bueno en otra parte. Con dos «Arlequino» en la misma ciudad no se sabe cuál es, y se dice.
+ */
+function verdict(good: Scored[], part: Scored[], tail: TailPlace | undefined, numbered: boolean, found: boolean): { sure: boolean; why?: Doubt } {
+  const a = good[0];
+  if (!a) return part[0] ? { sure: false, why: part[0].p.away ? 'lejos' : numbered && ADDRESS_KINDS.has(part[0].p.kind ?? '') ? 'portal' : 'parecido' } : { sure: false };
+  if (a.p.away) return { sure: false, why: 'lejos' };
+  const no = (why: Doubt) => ({ sure: false, why }), fame = (x: Scored) => x.p.imp ?? 0, whole = (x: Scored) => (x.f.m.exact || x.f.typed) && !x.f.m.guess && !x.f.m.fuzzy;
+  const placed = tail ? a.f.here && a.f.inTown : true, close = a.f.dMe < 60000;
+  if (numbered && !a.f.door) return no('portal');
+  // Un nombre con palabras de más, o que solo encaja contando la dirección, vale si es de aquí o conocido y no se ha corregido nada
+  const m = a.f.m, slip = m.fuzzy && !m.guess && m.score > 0.9 && (fame(a) >= 0.35 || (close && a.f.more === 0));
+  if (!whole(a) && !a.f.door && ((m.fuzzy && !slip) || m.guess || m.missing.length > 0 || !(fame(a) >= 0.35 || (tail ? placed : close)))) return no('parecido');
+  // «Brauhaus Sion» está en Colonia: si en Sion no hay nada así, la población era parte del nombre
+  if (tail?.strong && !placed && fame(a) < 0.35 && !(a.f.named && !found)) return no('lejos');
+  const gap = apartFrom(a.p), rival = good.slice(1).find((b) => {
+    if (b.p.away || dist(a.p.at, b.p.at) < Math.max(gap, apartFrom(b.p))) return false;
+    // Tiene que encajar tan bien como el primero
+    if (numbered ? !b.f.door : whole(a) ? !whole(b) : b.f.m.fuzzy || b.f.m.guess || b.f.m.missing.length > 0) return false;
+    if (tail && placed && !(b.f.here && b.f.inTown)) return false;
+    // El conocido, o el que está al lado cuando el otro queda muy lejos
+    if (fame(a) >= 0.35 && fame(a) - fame(b) >= 0.2) return false;
+    if (!tail && close && b.f.dMe > 4 * Math.max(a.f.dMe, 8000)) return false;
+    // Se llama así, y el otro solo es conocido también por ese nombre
+    return !(whole(a) && !a.f.alias && b.f.alias);
+  });
+  return rival ? no('varios') : { sure: true };
 }
 
 const townPlace = (t: Town): Place => ({ id: `town:${t.cc}:${Math.round(t.at[0] * 1000)}:${Math.round(t.at[1] * 1000)}`, name: t.name, kind: t.pop >= 50000 ? 'Ciudad' : 'Municipio', icon: t.pop >= 50000 ? 'city' : 'town', at: t.at, address: t.cc === 'ES' ? undefined : countryName(t.cc), src: ['atlas'], imp: Math.min(1, Math.log10(1 + t.links) / 2.1) });
@@ -404,7 +460,7 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
   const { signal, near } = opts;
   const at0 = parseCoords(text);
   if (at0) {
-    const p: Progress = { intent: { raw: text, kind: 'name', text }, hits: [{ id: `pt:${at0.join()}`, name: `${at0[1].toFixed(5)}, ${at0[0].toFixed(5)}`, kind: 'Coordenadas', icon: 'marker', at: at0, quality: 'exact' }], pending: [], failed: [], done: true };
+    const p: Progress = { intent: { raw: text, kind: 'name', text }, hits: [{ id: `pt:${at0.join()}`, name: `${at0[1].toFixed(5)}, ${at0[0].toFixed(5)}`, kind: 'Coordenadas', icon: 'marker', at: at0, quality: 'exact' }], pending: [], failed: [], done: true, sure: true };
     onProgress?.(p);
     return p;
   }
@@ -440,10 +496,13 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
   // Al terminar, quien sigue sin contestar cuenta como que ha fallado (si contesta más tarde, lo suyo se añade)
   const t0 = Date.now();
   let over = false;
-  const state = (done: boolean): Progress => ({
-    intent, pending: done ? [] : [...pending], failed: [...new Set(done ? [...failed, ...pending] : failed)], place: tail, done,
-    hits: rankAll(q, intent.text, lists, near, tails(), addressLike).map((p) => { const f = filled.get(p.id); return f ? { ...p, address: betterAddress(f.address, p.address), tags: { ...(f.tags ?? {}), ...(p.tags ?? {}) }, osm: f.osm ?? p.osm, live: { ...f.live!, ...(p.live ?? {}), date: f.live!.date } } : p; }),
-  });
+  const state = (done: boolean): Progress => {
+    const r = ranked(q, intent.text, lists, near, tails(), addressLike);
+    return {
+      intent, pending: done ? [] : [...pending], failed: [...new Set(done ? [...failed, ...pending] : failed)], place: tail, done, sure: r.sure, ...(r.why ? { why: r.why } : {}),
+      hits: r.hits.map((p) => { const f = filled.get(p.id); return f ? { ...p, address: betterAddress(f.address, p.address), tags: { ...(f.tags ?? {}), ...(p.tags ?? {}) }, osm: f.osm ?? p.osm, live: { ...f.live!, ...(p.live ?? {}), date: f.live!.date } } : p; }),
+    };
+  };
   const emit = () => !signal?.aborted && onProgress?.(state(over));
   const finish = () => { over = true; return state(true); };
 
@@ -483,9 +542,10 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
    * Lo más conocido del mundo y los aeropuertos: «Parque nacional Sangay» o «SVG» desde cualquier sitio, aunque no haya
    * paquete de ese país. Solo lo que encaja del todo, para no llenar de catedrales lejanas la búsqueda de una de aquí.
    */
+  const odd = q.key.filter((w) => !COMMON.has(w) && w.length >= 3);
+  const fits = (t: Tokens, p: Place) => { const l = namesOf(p).map((n) => match(t, n)); return l.some((m) => m.exact) || ((t.key.length > 1 || odd[0]?.length >= 5) && l.some((m) => m.complete)); };
   const world = () => ask('lugares', async () => {
-    const own = new Set([...here, tail?.cc, home]), odd = q.key.filter((w) => !COMMON.has(w) && w.length >= 3);
-    const fits = (t: Tokens, p: Place) => { const l = namesOf(p).map((n) => match(t, n)); return l.some((m) => m.exact) || ((t.key.length > 1 || odd[0]?.length >= 5) && l.some((m) => m.complete)); };
+    const own = new Set([...here, tail?.cc, home]);
     const [a, b] = await Promise.all([
       odd.length ? env.atlas!.byName(q, { ccs: ['ZZ'], at: near, signal, limit: 30 }) : null,
       // «aeropuerto de Londres»: los datos dicen «London», pero se sabe dónde está
@@ -494,6 +554,17 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
     const l = (a?.places ?? []).filter((p) => fits(q, p)), far = (b?.places ?? []).filter((p) => dist(p.at, tail!.at) < 70000 && namesOf(p).some((n) => match(tokens(written!.head), n).complete)).sort((x, y) => (y.imp ?? 0) - (x.imp ?? 0));
     return [...l.slice(0, 10), ...far.filter((p) => !l.some((x) => x.id === p.id)).slice(0, 10)].filter((p) => { const c = countryAt(p.at); return !c || !own.has(c) || noPack.has(c) || p.kind === 'Aeropuerto'; });
   });
+  /**
+   * Un sitio de cualquier parte del mundo: se mira en qué países hay sitios con todas esas palabras en el nombre y se abren los
+   * paquetes de los más probables. Así «Lion Crep» o «Kinderdijk» salen desde España sin depender de ningún buscador ajeno.
+   */
+  const abroad = async () => {
+    const w = await env.words!().catch(() => null);
+    if (!w || signal?.aborted) return;
+    const l = await w.countries(q.key, new Set([...here, home, 'ZZ', ...(tail?.cc ? [tail.cc] : [])]), signal).catch(() => []);
+    const best = l.filter((c) => c.hits === l[0].hits).slice(0, 5);
+    await Promise.all(best.map((c) => ask('mundo', async () => (await env.atlas!.byName(q, { ccs: [c.cc], at: null, signal, limit: 30 })).places.filter((p) => fits(q, p)).slice(0, 10))));
+  };
   /** Dirección, teléfono y horario de los primeros resultados: el índice de nombres solo trae lo justo. */
   const fill = async () => {
     if (!env.atlas) return;
@@ -565,6 +636,7 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
   // 2. Si nada encaja del todo, o Photon no ha contestado: variantes, más radio, el callejero oficial
   // y Nominatim (que tiene lo de OpenStreetMap aunque Photon esté caído)
   const photonDown = failed.includes('osm') || pending.has('osm');
+  const far = opts.deep && env.atlas && env.words && intent.kind === 'name' && !addressLike && !written?.country && !state(false).sure ? abroad().catch((e) => { if (signal?.aborted) throw e; }) : null;
   if (!hasComplete() || (photonDown && !(env.atlas && !noPack.size && !addressLike))) {
     const second: Promise<unknown>[] = [];
     const head = tail ? (written?.head ?? intent.tail?.head ?? intent.bare?.find((b) => fold(tail!.name).includes(b.name))?.head ?? intent.text) : intent.text;
@@ -582,6 +654,7 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
     await Promise.all(second);
     if (signal?.aborted) return state(true);
   }
+  if (far) { await far; if (signal?.aborted) return state(true); }
 
   // 3. Último recurso, solo a fondo y donde no hay paquete de lugares: nombres que contienen la palabra
   const at = tail?.at ?? near;

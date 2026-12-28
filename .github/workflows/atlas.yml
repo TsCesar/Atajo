@@ -102,3 +102,12 @@ jobs:
       - name: Informe de la tanda
         env: { GH_TOKEN: '${{ github.token }}', LOTE: '${{ needs.plan.outputs.lote }}' }
         run: python3 tools/atlas/informe_dia.py fichas "$LOTE"
+      # Índice mundial de palabras: solo con lo ya publicado. Que falle no estropea lo anterior
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Palabras de los países nuevos
+        continue-on-error: true
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          (cd web && npm ci --ignore-scripts --silent)
+          python3 tools/atlas/palabras.py

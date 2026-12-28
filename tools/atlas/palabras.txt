@@ -1,0 +1,2 @@
+# Opciones de la próxima vez (tools/atlas/palabras.py). Pasada 1 (28/12/2026): parejas para los paquetes de la RC3 y primer índice.
+--ya --parejas

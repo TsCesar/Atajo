@@ -6,7 +6,8 @@ import { gunzipSync } from 'fflate';
 import { edits, sound, STOP, tokens } from '../search/text.ts';
 import type { LngLat } from '../util/geo.ts';
 import { Crew, SharedMap } from '../util/shared.ts';
-import { decodeCell, decodeShard, HEAD, headOf, type AtlasDir, type AtlasPlace, type CellJson, type Layer, type MuniRow, type NameRow, type ShardJson } from './format.ts';
+import { decodePairs, pairsOf, pairWords } from './pairs.ts';
+import { decodeCell, decodeShard, HEAD, headOf, LAYERS, type AtlasDir, type AtlasPlace, type CellJson, type Layer, type MuniRow, type NameRow, type ShardJson } from './format.ts';
 
 export interface ByteSource {
   /** Bytes [off, off+len) del fichero. */
@@ -20,8 +21,8 @@ type Box = [number, number, number, number];
 const K = 1e4;
 
 /** Qué palabras hay en un trozo del índice: 0, las que empiezan por `k`; 1, justo esa («kart$»); 2, las de `k` seguidas de una letra entre `a` y `b` («東~京都»). */
-interface Prefix { k: string; kind: 0 | 1 | 2; a: number; b: number }
-const prefix = (p: string): Prefix => { const g = p.indexOf('~'); return g >= 0 ? { k: p.slice(0, g), kind: 2, a: p.charCodeAt(g + 1), b: p.charCodeAt(g + 2) } : p.endsWith('$') ? { k: p.slice(0, -1), kind: 1, a: 0, b: 0 } : { k: p, kind: 0, a: 0, b: 0 }; };
+export interface Prefix { k: string; kind: 0 | 1 | 2; a: number; b: number }
+export const prefix = (p: string): Prefix => { const g = p.indexOf('~'); return g >= 0 ? { k: p.slice(0, g), kind: 2, a: p.charCodeAt(g + 1), b: p.charCodeAt(g + 2) } : p.endsWith('$') ? { k: p.slice(0, -1), kind: 1, a: 0, b: 0 } : { k: p, kind: 0, a: 0, b: 0 }; };
 
 /** Trozos seguidos (o casi) se piden juntos: menos peticiones. */
 export function merge(parts: { off: number; len: number }[], gap = 24_000, max = 1_500_000): { off: number; len: number; items: number[] }[] {
@@ -152,6 +153,28 @@ export class AtlasFile {
       const j = json(await this.many([{ off: base + st[i], len: nm.len[i] }], sig)[0]) as ShardJson;
       return { rows: decodeShard(j, dir.cats), total: j.tr ?? j.n.length };
     }, signal);
+  }
+
+  private pairMem = new SharedMap<number, Map<string, number[]>>(12);
+  /**
+   * Celdas con algún sitio que lleva esas palabras en el nombre, de los que no caben en el índice porque todas son muy corrientes.
+   * Con tres o más, las celdas donde coinciden todas las parejas.
+   */
+  async pairCells(words: string[], signal?: AbortSignal): Promise<{ layer: Layer; i: number }[]> {
+    const { dir, base } = await this.head(signal), d = dir.pairs, keys = pairsOf(pairWords(words.join(' '))).slice(0, 6);
+    if (!d || !keys.length) return [];
+    const st = this.offsets('pairs', d.off, d.len), lists = (await Promise.all(keys.map(async (k) => {
+      if (k < d.p[0]) return [];
+      let a = 0, b = d.p.length - 1;
+      while (a < b) { const m = (a + b + 1) >> 1; if (d.p[m] <= k) a = m; else b = m - 1; }
+      return (await this.pairMem.get(a, async (sig) => decodePairs(json(await this.many([{ off: base + st[a], len: d.len[a] }], sig)[0])), signal)).get(k) ?? [];
+    }))).filter((l) => l.length).sort((a, b) => a.length - b.length);
+    if (!lists.length) return [];
+    const all = lists[0].filter((c) => lists.every((l) => l.includes(c))), use = lists.length === keys.length && all.length ? all : lists[0];
+    let from = 0;
+    const out: { layer: Layer; i: number }[] = [];
+    for (const layer of LAYERS) { const n = dir.layers[layer]?.id.length ?? 0; for (const c of use) if (c >= from && c < from + n) out.push({ layer, i: c - from }); from += n; }
+    return out;
   }
 
   /**

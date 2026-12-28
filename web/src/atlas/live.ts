@@ -11,10 +11,12 @@ import { getMany, prune, putMany } from './store.ts';
 import { SharedMap } from '../util/shared.ts';
 import { AtlasFile, merge, type ByteSource } from './reader.ts';
 import { AtlasSet, type Pack } from './set.ts';
+import { WorldWords } from './worldwords.ts';
 
 export const LIVE_BASE = 'https://github.com/TsCesar/Atajo/releases/download/lugares/';
 export interface PackInfo { f: string; v: string; size: number; sha256: string; n: number; datos?: Record<string, string>; antes?: { f: string; v: string; size: number; sha256: string; n: number } }
-export interface Pointer { v: 1; actualizado: string; paises: Record<string, PackInfo> }
+/** `palabras`: índice mundial (worldwords.ts), en qué países hay sitios con cada palabra. */
+export interface Pointer { v: 1; actualizado: string; paises: Record<string, PackInfo>; palabras?: { f: string; v: string; size: number; sha256: string; paises: number } }
 /** Cada cuánto se mira si hay versión nueva. */
 const TTL = 6 * 3600e3;
 
@@ -31,7 +33,7 @@ async function askPointer(signal_?: AbortSignal): Promise<Pointer | null> {
   pointer.value = p;
   pointerState.value = { t: Date.now(), ok: true };
   void kvSet('lugares:puntero', p);
-  void prune((k) => { const f = k.split(':')[0]; return !f.startsWith('lugares-') || Object.values(p.paises).some((x) => x.f === f || x.antes?.f === f); });
+  void prune((k) => { const f = k.split(':')[0]; return f.startsWith('palabras-') ? f === p.palabras?.f : !f.startsWith('lugares-') || Object.values(p.paises).some((x) => x.f === f || x.antes?.f === f); });
   return p;
 }
 /** El puntero: lo guardado al momento y, si es viejo, se renueva por detrás sin hacer esperar. */
@@ -164,6 +166,14 @@ export async function openPack(cc: string, signal_?: AbortSignal): Promise<Pack 
   }
 }
 export const atlas = new AtlasSet(openPack);
+let words: { f: string; w: WorldWords } | null = null;
+/** El índice mundial de palabras, si está publicado. Se lee por trozos, como los paquetes, y lo leído sirve sin conexión. */
+export async function worldWords(): Promise<WorldWords | null> {
+  const f = (pointer.value ?? (await getPointer()))?.palabras?.f;
+  if (!f) return null;
+  if (words?.f !== f) words = { f, w: new WorldWords(remoteSource(f)) };
+  return words.w;
+}
 /** ¿Hay paquete de ese país? (lo que se sabe ahora mismo, sin preguntar) */
 export const hasCountry = (cc: string) => !!pointer.value?.paises[cc] || locals().some((l) => l.cc === cc);
 export const packInfo = (cc: string) => pointer.value?.paises[cc] ?? null;

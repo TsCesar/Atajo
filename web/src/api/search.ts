@@ -9,7 +9,7 @@ import { NOMINATIM, PHOTON, placeNamed, rankAll, runSearch, type Env, type Progr
 import { tokens } from '../search/text.ts';
 import { OpenIndex } from '../search/openindex.ts';
 import { fromNominatim, fromPhoton } from '../search/parse.ts';
-import { atlas, setOnline } from '../atlas/live.ts';
+import { atlas, setOnline, worldWords } from '../atlas/live.ts';
 import { gazetteer } from '../search/gazetteer.ts';
 
 /** Búsqueda en las regiones descargadas (offline/regions.ts) */
@@ -57,6 +57,7 @@ const env: Env = {
   },
   index: openIndex,
   atlas,
+  words: worldWords,
   towns: gazetteer,
   provinceAt,
   resting: (h) => health.resting(h),
@@ -83,7 +84,7 @@ const memo = new Map<string, Progress>();
 export async function searchLive(text: string, near: LngLat | null, deep: boolean, signal: AbortSignal, onProgress: (p: Progress) => void): Promise<Progress> {
   const at = parseCoords(text);
   if (at) {
-    const p: Progress = { intent: { raw: text, kind: 'name', text }, hits: [{ id: `pt:${at.join()}`, name: `${at[1].toFixed(5)}, ${at[0].toFixed(5)}`, kind: 'Coordenadas', icon: 'marker', at, quality: 'exact' }], pending: [], failed: [], done: true };
+    const p: Progress = { intent: { raw: text, kind: 'name', text }, hits: [{ id: `pt:${at.join()}`, name: `${at[1].toFixed(5)}, ${at[0].toFixed(5)}`, kind: 'Coordenadas', icon: 'marker', at, quality: 'exact' }], pending: [], failed: [], done: true, sure: true };
     onProgress(p);
     return p;
   }
