@@ -45,6 +45,7 @@ const truck = (t: any): Truck | null => {
   if (typeof t.trailer === 'boolean') x.trailer = t.trailer;
   if (t.adr && typeof t.adr.on === 'boolean') x.adr = { on: t.adr.on, code: ['', 'B', 'C', 'D', 'E'].includes(t.adr.code) ? t.adr.code : '', water: !!t.adr.water };
   if (/^(euro[0-6]|cero)$/.test(t.euro)) x.euro = t.euro;
+  if (['diesel', 'gasolina', 'gas', 'hibrido', 'enchufable'].includes(t.fuel)) x.fuel = t.fuel;
   return review(x).some((p) => p.bad) ? null : x;
 };
 /** Los viajes llevan su matriz de tiempos: se comprueba que cuadre con sus sitios. */

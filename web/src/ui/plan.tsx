@@ -14,6 +14,8 @@ import { motorized, type Maneuver, type Mode, type Route } from '../types.ts';
 import { activeTruck, physical } from '../state/truck.ts';
 import { countryName } from '../api/world.ts';
 import { modeName } from '../truck/profiles.ts';
+import { zonesOf } from '../state/zones.ts';
+import { Zones } from './zones.tsx';
 import { TruckCard, truckLine, VEHICLE_ICON } from './truck.tsx';
 import { enabled } from '../state/features.ts';
 import { Btn, Icon, landscape, Row, Shield, Sheet, Spinner, Toggle, type IconName } from './kit.tsx';
@@ -113,6 +115,7 @@ function RouteCard({ r, on, onClick }: { r: Route; on: boolean; onClick: () => v
         {r.tolls.length > 0 && <em title="El importe no se conoce: no hay datos abiertos de tarifas">Peaje: {Math.max(1, Math.round(r.tolls.reduce((s, [a, b]) => s + b - a, 0) / 1000))} km</em>}
         {r.ferry && <em>Con ferry</em>}
         {r.truck && (r.truck.blocks.length ? <em class="bad">No apta para tu vehículo</em> : r.truck.sparse || r.truck.missing.length ? <em class="warn">Comprobación incompleta</em> : <em class="good">Restricciones comprobadas</em>)}
+        {zonesOf(r).some((x) => x.v.can === 'no') && <em class="bad">Entra donde no puedes circular</em>}
         {r.restricted && <em class="warn">Acceso restringido</em>}
         {!!c?.radars && <em>{c.radars} {c.radars === 1 ? 'radar' : 'radares'}</em>}
         {!!c?.jams && <em class="warn">{c.jams} {c.jams === 1 ? 'incidencia' : 'incidencias'}</em>}
@@ -168,6 +171,7 @@ export function Planner() {
         {r && (
           <>
             {r.truck && <TruckCard r={r} />}
+            <Zones r={r} />
             {!!r.truck?.blocks.length && !physical(r) && <Toggle on={sure.value} label="Tengo autorización para esos tramos" sub="O voy a cargar, descargar o a mi base" onChange={(b) => (sure.value = b)} />}
             <div class="start">
               {p.from ? <Btn n="play" label="Ver el recorrido" kind="main" onClick={() => go(true)} /> : <Btn n="navigation-arrow" label="Iniciar" kind="main" disabled={blocked} onClick={() => go()} />}
@@ -175,7 +179,7 @@ export function Planner() {
             </div>
             {r.mode === 'truck' && enabled('truck-plan') && <Row lead={<i class="dot"><Icon n="steering-wheel" s={18} /></i>} title="Tiempos de conducción y costes" sub="Pausas, descansos, dónde parar y gasto del viaje" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'truckhours' })} />}
             {wx.value && <p class={`wx ${wx.value.bad ? 'bad' : ''}`}><Icon n={wx.value.icon as IconName} s={20} />A tu llegada: {wx.value.temp}°, {wx.value.text.toLowerCase()}</p>}
-            {r.restricted && <p class="note">La ruta pasa por calles de acceso restringido (solo residentes, zonas de bajas emisiones, carga y descarga…). Comprueba si tu vehículo puede entrar.</p>}
+            {r.restricted && <p class="note">La ruta pasa por calles de acceso restringido (solo residentes, carga y descarga…). Comprueba si tu vehículo puede entrar.</p>}
             {r.gaps && <p class="note warn">No tienes descargadas las carreteras de {r.gaps.map(countryName).join(' ni las de ')}: esta ruta puede dar un rodeo. Con conexión se calcula por todos los países.</p>}
             {r.source === 'offline' && <p class="note">Ruta calculada en el teléfono con la región descargada: sin tráfico ni cortes recientes. Al volver la conexión se pone al día.</p>}
             {motor && !r.live && r.source !== 'offline' && <p class="note">Los tiempos no incluyen atascos. Puedes verlos en directo desde Ajustes, Tráfico.</p>}

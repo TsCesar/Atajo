@@ -182,9 +182,9 @@ export async function offlineRoute(r: RouteRequest): Promise<unknown | null> {
   if (reg && (reg.modes.includes(r.mode) || r.mode === 'truck')) {
     const g = await graphFor(reg.id);
     try {
-      return routeOffline(g, { stops: pts, mode: r.mode, avoid: r.avoid, brg: r.brg, alternatives: r.alternatives, exclude: r.exclude as P[] | undefined, ...t });
+      return routeOffline(g, { stops: pts, mode: r.mode, avoid: r.avoid, brg: r.brg, alternatives: r.alternatives, exclude: r.exclude as P[] | undefined, areas: r.areas as P[][] | undefined, ...t });
     } catch (e) {
-      if (r.mode === 'truck' && e instanceof OfflineRouteError) { const p2 = await truckEnds(r, pts); if (p2) return routeOffline(g, { stops: p2, mode: r.mode, avoid: r.avoid, exclude: r.exclude as P[] | undefined, ...t }); }
+      if (r.mode === 'truck' && e instanceof OfflineRouteError) { const p2 = await truckEnds(r, pts); if (p2) return routeOffline(g, { stops: p2, mode: r.mode, avoid: r.avoid, exclude: r.exclude as P[] | undefined, areas: r.areas as P[][] | undefined, ...t }); }
       // Cerca del borde de la zona puede haber paso solo por la de al lado
       if (pts.length !== 2 || !(e instanceof OfflineRouteError) || r.mode === 'bike' || r.mode === 'foot') throw e;
       const x = await legBetween(r, pts[0], pts[1], r.brg ?? null, true).catch(() => null);
@@ -254,7 +254,7 @@ export function gapsBetween(a: P, b: P, have: string[]): string[] {
 /** Un tramo entre dos puntos, aunque estén en zonas o países distintos. `force`: por la red aunque compartan zona. */
 async function legBetween(r: RouteRequest, a: P, b: P, brg: number | null, force = false): Promise<any> {
   const t = truckOf(r), base = { mode: r.mode, avoid: r.avoid, ...t }, one = force ? null : regionFor([a, b]);
-  if (one) return routeOffline(await graphFor(one.id), { ...base, stops: [a, b], brg, exclude: r.exclude as P[] | undefined });
+  if (one) return routeOffline(await graphFor(one.id), { ...base, stops: [a, b], brg, exclude: r.exclude as P[] | undefined, areas: r.areas as P[][] | undefined });
   if (r.mode === 'bike' || r.mode === 'foot') throw new OfflineRouteError('Sin conexión, las rutas a pie y en bici solo se calculan dentro de una misma zona descargada.');
   const A = regionsAt(a)[0]?.r, B = regionsAt(b)[0]?.r, net = nets(a, b, A?.cc, B?.cc);
   const lack = [!A && await missingAt(a), !B && await missingAt(b), !net.length && 'las carreteras principales que unen las dos zonas'].filter(Boolean) as string[];

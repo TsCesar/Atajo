@@ -20,6 +20,8 @@ export interface RouteRequest {
   alternatives?: boolean;
   /** puntos que no se pueden atravesar (cortes de carretera) */
   exclude?: LngLat[];
+  /** zonas donde no se puede entrar (anillos cerrados) */
+  areas?: LngLat[][];
   /** se está conduciendo y hace falta ya: con la red floja vale la ruta que calcula el teléfono */
   urgent?: boolean;
   /** vehículo pesado (mode «truck») y hora de salida, para las restricciones con horario */
@@ -77,6 +79,7 @@ export function valhallaUrl(r: RouteRequest): string {
       action: 'include',
     },
     ...(r.exclude?.length ? { exclude_locations: r.exclude.slice(0, 40).map(([lon, lat]) => ({ lat, lon })) } : {}),
+    ...(r.areas?.length ? { exclude_polygons: r.areas.map((a) => a.map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)])) } : {}),
   };
   return `${VALHALLA}?json=${encodeURIComponent(JSON.stringify(q))}`;
 }

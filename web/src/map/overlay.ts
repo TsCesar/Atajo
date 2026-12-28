@@ -13,6 +13,9 @@ const SOURCES: Record<string, object> = { area: {}, alts: {}, route: { tolerance
   // Muchos resultados juntos van en un círculo con cuántos son (y el precio más bajo, en las gasolineras); al acercar el mapa se separan
   places: { cluster: true, clusterRadius: 46, clusterMaxZoom: 14, clusterMinPoints: 6, clusterProperties: { min: ['min', ['get', 'price']] } }, 'place-sel': {} };
 
+/** Qué capas dibujan cada fuente de datos. */
+export const LAYERS_OF: Record<string, string[]> = {};
+
 export function withOverlay(base: StyleSpecification, night: boolean, data: Record<string, FC>): StyleSpecification {
   const main = night ? ROUTE_COLOR.night : ROUTE_COLOR.day, edge = night ? ROUTE_COLOR.nightCase : ROUTE_COLOR.dayCase;
   const gone = night ? '#5C6870' : '#A7AFB2', alt = night ? '#8C7A99' : '#A993B5', altEdge = night ? '#3E3347' : '#7C6889';
@@ -53,6 +56,12 @@ export function withOverlay(base: StyleSpecification, night: boolean, data: Reco
   over.push({ id: 'places-min', type: 'symbol', source: 'places', filter: ['all', group, ['<', ['coalesce', ['get', 'min'], 99], 99]] as any, layout: { 'text-field': ['concat', 'desde ', ['number-format', ['get', 'min'], { locale: 'es', 'min-fraction-digits': 3, 'max-fraction-digits': 3 }]], 'text-font': ['bold'], 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 1.7], 'text-optional': true }, paint: text } as LayerSpecification);
   // El elegido, siempre a la vista y por encima de todo, aunque caiga dentro de un grupo
   over.push({ id: 'place-sel', type: 'symbol', source: 'place-sel', layout: { 'icon-image': ['get', 'icon'], 'icon-anchor': 'bottom', 'icon-size': 1.15, 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'text-field': ['get', 'label'], 'text-font': ['bold'], 'text-size': 13.5, 'text-anchor': 'top', 'text-offset': [0, 0.15], 'text-max-width': 9, 'text-optional': true }, paint: text } as LayerSpecification);
+  // Una capa sin nada que enseñar también costaba: el mapa recorta sus teselas igual, y con once fuentes vacías eran cuatro de cada diez
+  // operaciones de dibujo. Se apagan, y MapView las enciende al poner datos
+  for (const l of [...under, ...over] as { id: string; source: string; layout?: Record<string, unknown> }[]) {
+    if (!(LAYERS_OF[l.source] ??= []).includes(l.id)) LAYERS_OF[l.source].push(l.id);
+    if (!data[l.source]?.features.length) l.layout = { ...l.layout, visibility: 'none' };
+  }
   const sources = Object.fromEntries(Object.entries(SOURCES).map(([id, extra]) => [id, { type: 'geojson', data: data[id] ?? fc(), ...extra }]));
   return {
     ...base,

@@ -12,6 +12,7 @@ import { conn } from '../state/net.ts';
 import type { NavState } from '../nav/engine.ts';
 import { bearing, dist as metres } from '../util/geo.ts';
 import { addStop, arrived, canReroute, free, nav, prompt, rerouting, session, simSpeed } from '../state/nav.ts';
+import { limitHere } from '../state/truck.ts';
 import { removeReport, report, REPORTS } from '../state/reports.ts';
 import { set, settings } from '../state/settings.ts';
 import { hush } from '../state/speaker.ts';
@@ -29,7 +30,8 @@ import { ResultRow } from './results.tsx';
 import { Steps } from './plan.tsx';
 
 /** Señal de límite de velocidad, como la R-301. */
-export const Limit = ({ v }: { v: number }) => <span class={`limit ${v > 99 ? 'three' : ''}`} aria-label={`Límite ${v}`}>{v}</span>;
+/** `own`: es el límite del vehículo (un camión a 90 en una autovía a 120), no el de la señal. */
+export const Limit = ({ v, own }: { v: number; own?: boolean }) => <span class={`limit ${v > 99 ? 'three' : ''}`} aria-label={own ? `Límite de tu vehículo ${v}` : `Límite ${v}`}>{v}{own && <i><Icon n="truck" s={15} /></i>}</span>;
 
 /**
  * El cartel: se ve como el que hay en la carretera. Azul en autovía, blanco en carretera y
@@ -138,12 +140,12 @@ export function NavView() {
           <div class="alert" key={a.x.h.id}>
             <HazardSign h={{ kind: a.x.h.kind }} s={46} />
             <div class="alert-t"><b>{a.x.h.label || hazardName(a.x.h.kind)}</b><span>{a.left < 20 ? 'Aquí' : `A ${fmtDist(a.left)}`}{a.x.h.detail ? `. ${a.x.h.detail}` : ''}</span></div>
-            {(a.x.h.kind === 'radar' || a.x.h.kind === 'tramo') && !!(a.x.h.limit ?? s.limit) && <Limit v={a.x.h.limit ?? s.limit} />}
+            {(a.x.h.kind === 'radar' || a.x.h.kind === 'tramo') && !!(a.x.h.limit ?? s.limit) && <Limit v={s.limitOwn ? Math.min(a.x.h.limit ?? s.limit, s.limit) : a.x.h.limit ?? s.limit} />}
           </div>
         )}
       </div>
 
-      <Speed v={s.speed * 3.6} limit={off ? 0 : s.limit} over={!off && s.speeding} hide={ses.route.mode === 'foot'} road={off ? undefined : s.road?.refs[0] ?? s.road?.name} motorway={s.road?.motorway} />
+      <Speed v={s.speed * 3.6} limit={off ? 0 : s.limit} own={s.limitOwn} over={!off && s.speeding} hide={ses.route.mode === 'foot'} road={off ? undefined : s.road?.refs[0] ?? s.road?.name} motorway={s.road?.motorway} />
       <NavFabs />
 
       <div class="nav-bottom" ref={bottom}>
@@ -170,12 +172,12 @@ export function NavView() {
   );
 }
 
-function Speed({ v, limit, over, hide, road, motorway }: { v: number; limit: number; over: boolean; hide?: boolean; road?: string; motorway?: boolean }) {
+function Speed({ v, limit, own, over, hide, road, motorway }: { v: number; limit: number; own?: boolean; over: boolean; hide?: boolean; road?: string; motorway?: boolean }) {
   if (hide) return null;
   return (
     <div class="speed-box">
       <div class={`speed ${over ? 'over' : ''} ${v >= 99.5 ? 'wide' : ''}`} aria-label={`${Math.round(v)} kilómetros por hora`}><b>{Math.round(v)}</b><span>km/h</span></div>
-      {limit > 0 && <Limit v={limit} />}
+      {limit > 0 && <Limit v={limit} own={own} />}
       {road && <div class="here">{/^[A-Z]{1,3}-?\d/.test(road) ? <Shield r={road} motorway={motorway} /> : road}</div>}
     </div>
   );
@@ -346,7 +348,7 @@ export function FreeView() {
     document.documentElement.style.setProperty('--barh', `${bottom.current?.offsetHeight ?? 90}px`);
     view.insets = side ? { top: safe.value.top + 10, right: safe.value.right + 76, bottom: safe.value.bottom + 16, left: safe.value.left + 300 } : { top: safe.value.top + 60, right: 10, bottom: (bottom.current?.offsetHeight ?? 90) + 12, left: 10 };
   }, [side]);
-  const lim = useComputed(() => free.value?.road?.limit ?? 0);
+  const here = useComputed(() => limitHere(free.value?.road ?? null, fix.value ? [fix.value.lng, fix.value.lat] : null, settings.value.mode === 'truck')), lim = useComputed(() => here.value.v);
   if (!f) return null;
   const over = lim.value > 0 && v > lim.value + settings.value.tolerance;
   return (
@@ -361,7 +363,7 @@ export function FreeView() {
         )}
         <NavStatus sim={false} offline={false} />
       </div>
-      <Speed v={v} limit={lim.value} over={over} road={f.road?.name} />
+      <Speed v={v} limit={lim.value} own={here.value.own} over={over} road={f.road?.name} />
       <NavFabs />
       <div class="nav-bottom" ref={bottom}>
         <div class="bar">

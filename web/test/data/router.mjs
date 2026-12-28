@@ -149,6 +149,9 @@ export function route(g, q) {
   const L = q.locations.map((l, i) => snap(g, [l.lon, l.lat], mode, i === 0 ? l.heading : null));
   if (L.some(x => !x)) return { code: 'NoSegment', message: 'No suitable edges near location' };
   if (q.exclude_locations?.length) { o.ban = new Set(); for (const x of q.exclude_locations) { const s = snap(g, [x.lon, x.lat], mode); if (s) for (const e of g.edges) if (e.w.id === s.e.w.id) o.ban.add(e.id); } }
+  // Zonas donde no se puede entrar: como el servidor, se quitan las calles que las tocan
+  const inside = (p, r) => { let on = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > p[1] !== r[j][1] > p[1] && p[0] < ((r[j][0] - r[i][0]) * (p[1] - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) on = !on; return on; };
+  if (q.exclude_polygons?.length) { o.ban ??= new Set(); for (const e of g.edges) if (q.exclude_polygons.some((r) => e.c.some((p) => inside(p, r)))) o.ban.add(e.id); }
   const penal = new Map(), routes = [];
   for (let k = 0; k <= (q.alternates ?? 0); k++) {
     const legs = [];

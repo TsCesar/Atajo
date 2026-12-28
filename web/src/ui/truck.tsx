@@ -8,7 +8,7 @@ import { countryName } from '../api/world.ts';
 import { closest } from '../explore/sights.ts';
 import { fmtClock, fmtDist, fmtDur } from '../nav/phrases.ts';
 import { back, openCategory, openPlace, plan, push, say } from '../state/app.ts';
-import { activeTruck, calendarOf, rimpOf, dropTruck, newTruck, physical, putTruck, saveTruck, truckStore } from '../state/truck.ts';
+import { activeTruck, dropTruck, newTruck, physical, putTruck, saveTruck, truckStore } from '../state/truck.ts';
 import { freshDriver, planDriving, tripCost, type PlanItem } from '../truck/hours.ts';
 import { KINDS, review, RULES_DATE, speedLimits, yours } from '../truck/profiles.ts';
 import { isLight, type Truck, type TruckKind, type TunnelCode } from '../truck/rules.ts';
@@ -68,6 +68,7 @@ export function TruckEdit({ truck, fresh }: { truck: Truck; fresh?: boolean }) {
       {v.adr.on && <><Choice label="Código de restricción en túneles" value={v.adr.code} options={TUNNEL} onChange={(code) => set({ adr: { ...v.adr, code: code as TunnelCode } })} /><p class="fine">Es el código de túnel de la carga: está en la carta de porte y en la columna 15 de la tabla A del ADR.</p><Toggle on={v.adr.water} label="Puede contaminar el agua" onChange={(water) => set({ adr: { ...v.adr, water } })} /></>}
       </>}
       <h3 class="sec">Motor</h3>
+      {v.euro !== 'cero' && <Choice show label="Combustible" value={v.fuel ?? 'diesel'} options={[{ v: 'diesel', label: 'Diésel' }, { v: 'gasolina', label: 'Gasolina' }, { v: 'gas', label: 'Gas' }, { v: 'hibrido', label: 'Híbrido' }]} onChange={(f) => set({ fuel: f as Truck['fuel'] })} />}
       <label class="field"><span>Norma de emisiones</span><select value={v.euro} onChange={(e) => set({ euro: e.currentTarget.value })}>{[['euro0', 'Anterior a Euro I'], ['euro1', 'Euro I'], ['euro2', 'Euro II'], ['euro3', 'Euro III'], ['euro4', 'Euro IV'], ['euro5', 'Euro V'], ['euro6', 'Euro VI'], ['cero', 'Cero emisiones']].map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select></label>
       <Num label="Consumo cada 100 km" unit="l" step={0.5} v={v.consumption} onChange={(x) => set({ consumption: x })} />
       {l.map((x) => <p key={x.text} class={`note ${x.bad ? 'warn' : ''}`}>{x.text}</p>)}
@@ -82,9 +83,9 @@ export function TruckEdit({ truck, fresh }: { truck: Truck; fresh?: boolean }) {
 
 /** Qué se ha comprobado de una ruta de camión y qué hay que vigilar. */
 export function TruckCard({ r }: { r: Route }) {
-  const t = r.truck, open = useSignal(false), cal = calendarOf.get(r) ?? [], v = activeTruck.value;
+  const t = r.truck, open = useSignal(false), cal = r.cal ?? [], v = activeTruck.value;
   if (!t) return null;
-  const rimp = rimpOf.get(r), now = cal.filter((c) => c.active), later = cal.filter((c) => !c.active), list = [...t.blocks, ...t.warnings];
+  const rimp = r.rimp, now = cal.filter((c) => c.active), later = cal.filter((c) => !c.active), list = [...t.blocks, ...t.warnings];
   const date = t.data ? ` (datos del ${t.data.split('-').reverse().join('/')})` : '';
   const tone = t.blocks.length || now.length ? 'bad' : t.sparse || t.missing.length ? 'doubt' : 'good';
   return (

@@ -3,6 +3,7 @@ import { MyPlan } from './ui/myplan.tsx';
 import './styles/app.css';
 import { effect } from '@preact/signals';
 import { render } from 'preact';
+import { useLayoutEffect } from 'preact/hooks';
 import { host, on } from './native/bridge.ts';
 import { view } from './map/view.ts';
 import { CorrectScreen, FixesScreen, MissingScreen } from './ui/correct.tsx';
@@ -61,6 +62,13 @@ function App() {
   const s = screen.value, o = sheet.value;
   // Conduciendo sin destino se puede buscar y elegir ruta sin dejar de recibir avisos
   const driving = !!session.value || (!!free.value && s.id === 'explore');
+  // Con una pantalla que lo tapa entero, el mapa descansa (cuando ha terminado de entrar: hasta entonces se ve por detrás)
+  useLayoutEffect(() => {
+    const p = document.querySelector('.app > .page');
+    if (!p) return view.cover(false);
+    const t = setTimeout(() => { const r = p.getBoundingClientRect(); view.cover(p.isConnected && r.width >= innerWidth - 1 && r.height >= innerHeight - 1); }, 280);
+    return () => clearTimeout(t);
+  }, [s.id]);
   return (
     <div class={`app ${landscape() ? 'land' : ''} ${driving ? 'driving' : ''}`}>
       <div id="map" />

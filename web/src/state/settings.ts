@@ -2,6 +2,7 @@ import type { Connector } from '../util/facts.ts';
 import { effect, signal, type Signal } from '@preact/signals';
 import type { FuelType, Mode, Place } from '../types.ts';
 import type { Avoid } from '../api/routing.ts';
+import type { Power } from '../nav/lez.ts';
 import type { GraphicsSetting } from '../map/quality.ts';
 import { defaultPrefs, type Frequency, type StopCat } from '../nav/smartstops.ts';
 
@@ -61,6 +62,9 @@ export interface Settings {
   trip: { pace: 'tranquilo' | 'normal' | 'intenso'; minutes: number; leave: number; people: number; meal: number; night: number; parking: number; rest?: boolean; access?: boolean };
   /** cocina preferida para las paradas y los viajes (códigos de cocina: italian, regional…) */
   foodLikes: string[];
+  /** motor del coche o la moto ('' = el del combustible elegido) y norma Euro (0 = no se sabe): deciden dónde se puede entrar */
+  motor: '' | Power;
+  euro: number;
   /** conector del coche eléctrico, para decir qué cargadores sirven ('' = no se sabe) */
   evConnector: Connector;
 }
@@ -69,7 +73,7 @@ const DEFAULTS: Settings = {
   theme: 'auto', textScale: 1, contrast: false, voice: 'all', voiceName: '', voiceRate: 1, mode: 'car',
   avoid: { tolls: false, motorways: false, ferries: false, unpaved: true },
   satellite: false, relief: false, buildings3d: true, graphics: 'auto', showIncidents: true, showRadars: true, showCameras: false,
-  alertRadars: true, alertIncidents: true, tolerance: 5, fuel: 'g95', consumption: 6.5, cursor: 'arrow', rememberParking: true, trafficKey: '', server: '',
+  alertRadars: true, alertIncidents: true, tolerance: 5, fuel: 'g95', motor: '', euro: 0, consumption: 6.5, cursor: 'arrow', rememberParking: true, trafficKey: '', server: '',
   etaLearn: false, stopsFreq: defaultPrefs().freq, stopsCats: defaultPrefs().cats, stopsLearn: true, stopsMaxDetour: 0, stopsVoice: true, stopsReply: false, offlineWifiOnly: true, fuelLiters: 40, foodLikes: [], stopsMinutes: 0, stopsBudget: '', photosWifi: false, trip: { pace: 'normal', minutes: 480, leave: 600, people: 1, meal: 0, night: 0, parking: 0, rest: true, access: false }, evConnector: '',
 };
 

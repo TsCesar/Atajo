@@ -31,6 +31,8 @@ import { MODES } from './plan.tsx';
 import { Backup, Privacy } from './data.tsx';
 import { Page } from './panels.tsx';
 import { mb } from './world.tsx';
+import { critair, dgtLabel } from '../nav/lez.ts';
+import { emitter } from '../state/zones.ts';
 import { modeName } from '../truck/profiles.ts';
 import { truckLine, VEHICLE_ICON } from './truck.tsx';
 
@@ -68,6 +70,7 @@ export function Settings({ tab }: { tab?: SettingsTab }) {
 const Select = ({ label, v, options, onChange }: { label: string; v: string | number; options: [string | number, string][]; onChange: (v: string) => void }) => (
   <label class="field"><span>{label}</span><select value={String(v)} onChange={(e) => onChange(e.currentTarget.value)}>{options.map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select></label>
 );
+const POWERS: [string, string][] = [['gasolina', 'Gasolina'], ['diesel', 'Diésel'], ['gas', 'Gas (GLP o GNC)'], ['hibrido', 'Híbrido'], ['enchufable', 'Híbrido enchufable'], ['electrico', 'Eléctrico']];
 const AVOID: [keyof ReturnType<typeof settings.peek>['avoid'], string, string?][] = [['tolls', 'Peajes'], ['motorways', 'Autovías y autopistas'], ['ferries', 'Ferris'], ['unpaved', 'Caminos sin asfaltar']];
 
 function General() {
@@ -107,6 +110,13 @@ function Navegacion() {
   );
 }
 
+/** Distintivos que le corresponden al coche con lo que se ha dicho de él. */
+function badge(): string | null {
+  const e = emitter(settings.value.mode === 'moto' ? 'moto' : 'car')!, l = dgtLabel(e), c = critair(e);
+  if (l === null || c === null) return null;
+  return `Le corresponde ${l ? `la etiqueta ${l} en España` : 'circular sin etiqueta ambiental en España'} y ${c === 'NC' ? 'ninguna viñeta Crit’Air' : `la viñeta Crit’Air ${c === 'EL' ? 'E' : c.slice(1)}`} en Francia. Es orientativo: manda la que tenga tu vehículo.`;
+}
+
 function Vehiculo() {
   const s = settings.value, t = activeTruck.value;
   return (
@@ -115,6 +125,9 @@ function Vehiculo() {
       <Choice label="Modo por defecto" value={s.mode} options={MODES.map((m) => (m.v === 'truck' && t ? { ...m, label: modeName(t), n: VEHICLE_ICON[t.kind] } : m))} onChange={(v) => set({ mode: v as Mode })} />
       <h3 class="sec">Coche o moto</h3>
       <Select label="Combustible" v={s.fuel} options={FUELS.map((f) => [f.id, f.label])} onChange={(v) => set({ fuel: v as 'g95' })} />
+      <Select label="Tipo de motor" v={s.motor} options={[['', 'El del combustible elegido'], ...POWERS]} onChange={(v) => set({ motor: v as typeof s.motor })} />
+      {s.motor !== 'electrico' && <Select label="Norma de emisiones" v={s.euro} options={[[0, 'No lo sé'], ...[1, 2, 3, 4, 5, 6].map((k): [number, string] => [k, `Euro ${k}`])]} onChange={(v) => set({ euro: +v })} />}
+      <p class="fine">{badge() ?? 'La norma Euro está en la ficha técnica y en el permiso de circulación, en el apartado V.9. Con ella te avisamos de las zonas de bajas emisiones donde no puedes entrar.'}</p>
       <Select label="Consumo cada 100 km" v={s.consumption} options={[[0, 'No calcular el gasto'], ...[4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 9, 10, 12].map((k): [number, string] => [k, `${String(k).replace('.', ',')} litros`])]} onChange={(v) => set({ consumption: +v })} />
       <Select label="Conector, si es eléctrico" v={s.evConnector} options={CONNECTORS.map((c) => [c.id, c.label])} onChange={(v) => set({ evConnector: v as Connector })} />
       <h3 class="sec">Camión, autocaravana o furgoneta</h3>

@@ -110,7 +110,7 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
     layers.push(
       { id: 'landuse', type: 'fill', ...vt, 'source-layer': 'landuse', minzoom: 8, paint: { 'fill-color': byClass({ residential: c.urban, suburb: c.urban, commercial: c.industry, retail: c.industry, industrial: c.industry, railway: c.industry, hospital: c.health, school: c.school, university: c.school, college: c.school, kindergarten: c.school, pitch: c.pitch, stadium: c.pitch, track: c.pitch, playground: c.park, cemetery: c.cemetery, military: c.industry }, 'rgba(0,0,0,0)'), 'fill-antialias': false } },
       { id: 'landcover', type: 'fill', ...vt, 'source-layer': 'landcover', paint: { 'fill-color': ['case', ['==', ['get', 'subclass'], 'park'], c.park, byClass({ wood: c.wood, grass: c.grass, farmland: c.farm, sand: c.sand, ice: o.dark ? '#2B363D' : '#F8FBFC', wetland: c.grass, rock: c.industry }, 'rgba(0,0,0,0)')] as unknown as Ex, 'fill-antialias': false, 'fill-opacity': lin(6, 0.55, 11, 1) } },
-      { id: 'park', type: 'fill', ...vt, 'source-layer': 'park', minzoom: 7, paint: { 'fill-color': c.wood, 'fill-opacity': lin(8, 0.45, 13, 0.16) } },
+      { id: 'park', type: 'fill', ...vt, 'source-layer': 'park', minzoom: 7, paint: { 'fill-antialias': false, 'fill-color': c.wood, 'fill-opacity': lin(8, 0.45, 13, 0.16) } },
     );
     if (o.relief)
       layers.push({ id: 'hills', type: 'hillshade', source: 'dem', paint: { 'hillshade-exaggeration': lin(6, 0.45, 13, 0.28), 'hillshade-shadow-color': o.dark ? '#05080A' : '#6E7C6F', 'hillshade-highlight-color': o.dark ? '#3B474F' : '#FFFFFF', 'hillshade-accent-color': o.dark ? '#0A0F12' : '#8D9B8C' } });
@@ -124,7 +124,7 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
 
   layers.push(
     ...road('tunnel', brunnel('tunnel'), true),
-    { id: 'pedestrian', type: 'fill', ...vt, 'source-layer': 'transportation', minzoom: 14, filter: ['all', ['==', ['geometry-type'], 'Polygon'], cls('path')] as unknown as FilterSpecification, paint: { 'fill-color': c.pedestrian, 'fill-opacity': sat ? 0 : 1 } },
+    { id: 'pedestrian', type: 'fill', ...vt, 'source-layer': 'transportation', minzoom: 14, filter: ['all', ['==', ['geometry-type'], 'Polygon'], cls('path')] as unknown as FilterSpecification, paint: { 'fill-antialias': false, 'fill-color': c.pedestrian, 'fill-opacity': sat ? 0 : 1 } },
     { id: 'path', type: 'line', ...vt, 'source-layer': 'transportation', minzoom: o.lite ? 15.5 : 14.5, filter: ['all', ['==', ['geometry-type'], 'LineString'], cls('path', 'track')] as unknown as FilterSpecification, layout: { 'line-cap': 'round' }, paint: { 'line-color': c.path, 'line-width': z(14.5, 0.7, 17, 2, 20, 7), 'line-dasharray': [2, 1.6], 'line-opacity': lin(14.5, 0, 15.3, o.driving ? 0.35 : 0.85) } },
     ...road('road', ground),
     { id: 'rail', type: 'line', ...vt, 'source-layer': 'transportation', minzoom: 10, filter: ['all', cls('rail', 'transit'), ['!', ['has', 'service']], ['!=', ['get', 'brunnel'], 'tunnel']] as unknown as FilterSpecification, paint: { 'line-color': byClass({ transit: c.transit }, c.rail), 'line-width': z(10, 0.6, 14, byClass({ transit: 0.8 }, 1.4), 17, byClass({ transit: 1.6 }, 3)), 'line-opacity': sat ? 0.5 : (['interpolate', ['linear'], ['zoom'], 14, byClass({ transit: 0 }, 1), 15, byClass({ transit: 0.55 }, 1)] as unknown as Ex) } },

@@ -9,6 +9,7 @@
 import type { Avoid } from '../api/routing.ts';
 import { motorized, type Mode } from '../types.ts';
 import { evaluate, isLight, type Issue, type Truck } from '../truck/rules.ts';
+import { pointInPolygon } from '../util/geo.ts';
 import {
   cls, destOf, edgePoints, F_DESTINATION, F_FERRY, F_LINK, F_MOTORROAD, F_ROUNDABOUT, F_TOLL, F_TUNNEL, F_UNPAVED,
   isNone, lanesOf, maxOf, MODE_BIT, N_BLOCK_BIKE, N_BLOCK_MOTOR, N_SIGNALS, nameOf, refOf, banned, wayFlags, type Graph,
@@ -475,7 +476,7 @@ function legJson(g: Graph, path: number[], A: Snap, B: Snap, mode: Mode) {
     for (let i = 1; i < pts.length - 1; i++) if (cum[i] * scale > from && cum[i] * scale < to) c.push(pts[i]);
     c.push(k === path.length - 1 ? B.q : pts[pts.length - 1]);
     if (k > 0) c = c.slice(1);
-    const v = speedKmh(g, e, mode) / 3.6, max = maxOf(g, e), start = Math.max(0, coords.length - 1);
+    const slow = mode === 'truck' ? g.truck?.rules[g.truck.way[g.edgeWay[e]]]?.v : 0, v = speedKmh(g, e, mode) / 3.6, sign = maxOf(g, e), max = slow ? Math.min(sign || slow, slow) : sign, start = Math.max(0, coords.length - 1);
     for (const p of c) {
       if (!coords.length) { coords.push(p); continue; }
       const d = meters(coords[coords.length - 1], p);
@@ -576,7 +577,7 @@ function legJson(g: Graph, path: number[], A: Snap, B: Snap, mode: Mode) {
   return { steps: out, annotation: an, distance: +D.toFixed(1), duration: +U.toFixed(1), weight: +U.toFixed(1), summary: '', via_waypoints: [] };
 }
 
-export interface OfflineRequest { stops: P[]; mode: Mode; avoid: Avoid; brg?: number | null; alternatives?: boolean; exclude?: P[]; /** vehículo pesado y hora de salida (mode «truck») */ truck?: { t: Truck; when: Date } }
+export interface OfflineRequest { stops: P[]; mode: Mode; avoid: Avoid; brg?: number | null; alternatives?: boolean; exclude?: P[]; /** zonas donde no se puede entrar */ areas?: P[][]; /** vehículo pesado y hora de salida (mode «truck») */ truck?: { t: Truck; when: Date } }
 
 /** Calcula la ruta (y una alternativa si se pide) y la devuelve en formato OSRM. */
 export function routeOffline(g: Graph, r: OfflineRequest) {
@@ -588,6 +589,13 @@ export function routeOffline(g: Graph, r: OfflineRequest) {
   if (bad >= 0) throw new OfflineRouteError(bad === 0 ? 'La salida está lejos de cualquier calle de la región descargada' : 'El destino está lejos de cualquier calle de la región descargada');
   const excluded = new Set<number>();
   for (const p of r.exclude ?? []) for (const s of snap(g, p, null, 40)) { excluded.add(s.e); const tw = g.edgeTwin[s.e]; if (!isNone(tw)) excluded.add(tw); }
+  // Basta con cerrar las entradas: lo de dentro queda aislado
+  for (const a of r.areas ?? []) {
+    let w = 180, s = 90, e = -180, n = -90;
+    for (const [x, y] of a) { w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y); }
+    const inside = (v: number) => { const x = g.nodeLon[v] / 1e6, y = g.nodeLat[v] / 1e6; return x >= w && x <= e && y >= s && y <= n && pointInPolygon([x, y], [a]); };
+    for (let i = 0; i < g.edges; i++) if (inside(g.edgeTo[i]) && !inside(g.edgeFrom[i])) excluded.add(i);
+  }
   const opts = (penalty?: Float32Array): SearchOpts => ({ avoid: r.avoid, excluded, penalty, truck: r.truck });
   const plan = (penalty?: Float32Array) => {
     const legs: { path: number[]; A: Snap; B: Snap }[] = [];

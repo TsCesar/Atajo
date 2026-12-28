@@ -31,6 +31,8 @@ export interface NavState {
   road: RoadSpan | null;
   /** km/h; 0 = desconocido */
   limit: number;
+  /** ese límite es el de tu vehículo, no el de la señal */
+  limitOwn: boolean;
   speeding: boolean;
   /**
    * De dónde sale la posición: medida; todavía ninguna (se espera a la señal); calculada sobre la ruta mientras no hay señal; o la
@@ -385,7 +387,7 @@ export class NavEngine {
       const over = s.limit > 0 && s.speed * 3.6 > s.limit + 2;
       if (done < 1 && left <= lead) {
         this.alerted.set(k, stage);
-        say({ text: hazardPhrase(x.h, left, s.limit), prio: 1, chime: 'alert' });
+        say({ text: hazardPhrase(x.h, left, s.limit, s.limitOwn), prio: 1, chime: 'alert' });
       } else if (done === 1 && stage === 2 && over) {
         this.alerted.set(k, 2);
         say({ text: `Radar. Baja a ${s.limit}.`, prio: 1, chime: 'speed' });
@@ -460,19 +462,20 @@ export class NavEngine {
       lanesBefore,
       road,
       limit,
+      limitOwn: limit > 0 && !!this.route.ownLimit?.[pos.i],
       speeding: limit > 0 && v * 3.6 > limit + (this.o.tolerance ?? 5),
       gps: !this.good ? 'waiting' : this.estimated ? 'estimated' : silent > LOST_MS ? 'lost' : 'ok',
       silent,
       estimated: this.estimated,
       uncertainty: this.estimated ? this.margin() : 0,
       alert,
-      zone: this.zone(t, limit),
+      zone: this.zone(t, limit, !!this.route.ownLimit?.[pos.i]),
       stopsDone: Math.min(this.stopsDone, stops.length - 1),
     };
   }
 
   /** Velocidad media dentro de un radar de tramo. */
-  private zone(t: number, limit: number): NavState['zone'] {
+  private zone(t: number, limit: number, own = false): NavState['zone'] {
     const z = this.zoneIn;
     if (z && (this.d > z.x.end! || this.d < z.x.d - 50)) this.zoneIn = null;
     if (!this.zoneIn) {
@@ -482,7 +485,7 @@ export class NavEngine {
     }
     const { x, t: t0, d: d0 } = this.zoneIn;
     const s = (t - t0) / 1000;
-    return { avg: s > 4 ? ((this.d - d0) / s) * 3.6 : this.v * 3.6, left: x.end! - this.d, limit: x.h.limit ?? limit };
+    return { avg: s > 4 ? ((this.d - d0) / s) * 3.6 : this.v * 3.6, left: x.end! - this.d, limit: own && limit ? Math.min(x.h.limit ?? limit, limit) : x.h.limit ?? limit };
   }
 }
 

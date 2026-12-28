@@ -901,6 +901,38 @@ await test('camión: si no hay ruta válida lo dice y no ofrece la de coche', as
   assert.match(await p.innerText('.sheet, .page'), /No se usa una ruta de coche en su lugar/);
   return p;
 });
+const enc5 = (c) => { let o = '', x = 0, y = 0; const w = (v) => { v = v < 0 ? ~(v << 1) : v << 1; while (v >= 32) { o += String.fromCharCode((32 | (v & 31)) + 63); v >>= 5; } o += String.fromCharCode(v + 63); }; for (const [a, b] of c) { const A = Math.round(a * 1e5), B = Math.round(b * 1e5); w(B - y); w(A - x); x = A; y = B; } return o; };
+/** Zona cuadrada de unos 600 m alrededor de la mitad de la ruta de prueba. */
+const zonaEn = (at, o = {}) => ({ 'zonas-emisiones.json': Buffer.from(JSON.stringify({ v: 1, fecha: '2026-12-28', fuentes: {}, zonas: [{ id: 'r1', n: 'Zona de Bajas Emisiones de prueba', cc: 'ES', src: 'osm', web: 'https://ejemplo.test/zbe', r: [{ who: 'all', dgt: ['C', 'ECO', '0'] }], p: [enc5([[-0.0035, -0.0027], [0.0035, -0.0027], [0.0035, 0.0027], [-0.0035, 0.0027], [-0.0035, -0.0027]].map(([x, y]) => [at[0] + x, at[1] + y]))], ...o }] })) });
+await test('zonas de bajas emisiones: avisa de la que no deja entrar, la rodea si se pide y en marcha lo dice', async () => {
+  const at = puente(), asked = [], store = { ajustes: { theme: 'light', fuel: 'diesel', euro: 4 } };
+  const p = await open({ at: DESDE, world: { datos: zonaEn(at) }, store }); p.on('request', (q) => { const u = new URL(q.url()); if (/\/route$/.test(u.pathname)) asked.push(JSON.parse(u.searchParams.get('json'))); });
+  await plan(p, HASTA); await p.waitForSelector('.zones.bad', { timeout: 15000 });
+  const t = await p.innerText('.zones'); assert.match(t, /no puedes circular/); assert.match(t, /Tu coche no puede entrar \(etiqueta B\)/); assert.match(t, /Zona de Bajas Emisiones de prueba/);
+  assert.match(await p.locator('.route-card').first().innerText(), /Entra donde no puedes circular/);
+  await p.click('text=Buscar una ruta que no entre'); await p.waitForSelector('.route-card:has-text("Evita la zona")', { timeout: 15000 });
+  assert.ok(asked.at(-1).exclude_polygons?.length === 1, 'no ha pedido rodear la zona');
+  assert.ok(!/Entra donde/.test(await p.locator('.route-card').first().innerText())); assert.equal(await p.locator('.zones').count(), 0, 'la ruta que la rodea sigue avisando');
+  // La que entra: el aviso sale en marcha y se dice en voz alta
+  await p.locator('.route-card').nth(1).click(); await p.locator('.sheet button:has-text("Simular")').first().click(); await p.click('.sim button:has-text("×4")');
+  await p.waitForFunction(() => /bajas emisiones donde tu vehículo no puede entrar/i.test(JSON.stringify(window.__log.said ?? window.__log)), null, { timeout: 60000 });
+  return p;
+});
+await test('zonas de bajas emisiones: si el vehículo puede, no molesta; si no se sabe, dice qué falta', async () => {
+  const at = puente(), p = await open({ at: DESDE, world: { datos: zonaEn(at) }, store: { ajustes: { theme: 'light', fuel: 'g95', euro: 6 } } });
+  await plan(p, HASTA); await p.waitForSelector('.zones.good', { timeout: 15000 }); assert.match(await p.innerText('.zones'), /Tu coche puede entrar: etiqueta C/);
+  const q = await open({ at: DESDE, world: { datos: zonaEn(at) } });
+  await plan(q, HASTA); await q.waitForSelector('.zones.doubt', { timeout: 15000 }); await q.click('.zones .row-hit'); await q.waitForSelector('.page-head:has-text("Vehículo")');
+  await q.locator('label:has-text("Norma de emisiones") select').selectOption('6'); await q.waitForSelector('text=/etiqueta C en España/');
+  return q;
+});
+await test('camión: el calendario oficial y su velocidad llegan a la ruta que se ve y se sigue', async () => {
+  const cal = { v: 1, anio: 2026, norma: { id: 'BOE-prueba', fecha: '2026-01-20', url: 'https://www.boe.es/' }, festivos: [], tramos: [{ r: '*', h: [[0, 1440]], w: 'mma7.5', d: 'siempre', m: 'prueba', n: 'de la prueba' }] }, y = new Date().getFullYear();
+  const p = await conCamion([-3.9, 40.1], { world: { datos: { ...restricciones([{ at: [-3.9, 40.2], tags: { maxheight: '3.0' } }]), [`camion-calendario-es-${y}.json`]: Buffer.from(JSON.stringify({ ...cal, anio: y })) } } });
+  await plan(p, HASTA); await p.click('.modes button >> nth=4'); await p.waitForSelector('.truck-card.bad:has-text("Hay restricciones de tráfico a la hora de paso")', { timeout: 20000 });
+  assert.match(await p.innerText('.truck-card'), /Todas las carreteras de la prueba/);
+  return p;
+});
 await test('ajustes: doce categorías, cada una abre lo suyo, y volver no se pierde', async () => {
   const p = await open(); await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head');
   const names = ['General', 'Navegación', 'Vehículo', 'Mapas y descargas', 'Tráfico y alertas', 'Voz y sonidos', 'Paradas inteligentes', 'Atajo Explore', 'Apariencia', 'Privacidad y permisos', 'Almacenamiento y rendimiento', 'Información de la aplicación'];

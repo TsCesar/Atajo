@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { decide, qualityFor, Smoothness, type Power } from '../../src/map/quality.ts';
+import { Adaptive, decide, qualityFor, Smoothness, type Power } from '../../src/map/quality.ts';
 
 const ok: Power = { save: false, level: 80, charging: false, thermal: 0 };
 const strong = { memory: 8, cores: 8 };
@@ -33,7 +33,7 @@ test('un perfil elegido a mano se respeta siempre', () => {
 });
 
 test('qué recorta cada perfil', () => {
-  assert.deepEqual(qualityFor('alta', 3), { pixelRatio: 2.4, maxFps: 60, extras: true, lite: false, fade: 120 }, 'igual que la 1.0');
+  assert.deepEqual(qualityFor('alta', 3), { pixelRatio: 2.4, maxFps: 60, cruiseFps: 60, extras: true, lite: false, fade: 120 }, 'igual que la 1.0');
   assert.equal(qualityFor('equilibrado', 3).pixelRatio, 2);
   assert.equal(qualityFor('equilibrado', 1.5).pixelRatio, 1.5, 'nunca más que la pantalla');
   const r = qualityFor('rendimiento', 2.75), a = qualityFor('ahorro', 2.75);
@@ -76,3 +76,19 @@ test('tablets: tope de píxeles por perfil; en un móvil no cambia nada', () => 
   assert.equal(decide('auto', { memory: 4, cores: 8, pixels: 2560 * 1600 }, null, false).profile, 'rendimiento');
   assert.equal(decide('auto', { memory: 8, cores: 8, pixels: 1080 * 2400 }, null, false).profile, 'equilibrado');
 });
+test('resolución adaptable: donde sobra fuerza no cambia; donde falta, baja al moverse y vuelve entera al parar', () => {
+  const run = (a: Adaptive, dt: number, n: number, goal?: number) => { let k = 0; for (let i = 0; i < n; i++) if (a.frame(dt, goal)) k++; return k; };
+  const fast = new Adaptive(); assert.equal(run(fast, 16.7, 300), 0); assert.equal(fast.scale, 1);
+  const mid = new Adaptive(); assert.equal(run(mid, 38, 5), 1); assert.equal(mid.scale, 0.8, 'un poco lento: un escalón');
+  const slow = new Adaptive(); run(slow, 120, 5); assert.equal(slow.scale, 0.64, 'muy lento: dos de golpe'); run(slow, 120, 20); assert.equal(slow.scale, 0.5, 'y no baja de la mitad');
+  // Ya va bien: se queda, y solo tras un buen rato sobrado se prueba con más al volver a moverlo
+  slow.rest(); run(slow, 17, 20); slow.rest(); assert.equal(slow.scale, 0.5); run(slow, 17, 80); assert.equal(slow.scale, 0.5, 'en medio del gesto no se sube'); slow.rest(); assert.equal(slow.scale, 0.64);
+  // Siguiendo al coche a 30 imágenes por segundo, 33 ms no es ir lento
+  const nav = new Adaptive(); assert.equal(run(nav, 33, 100, 33.3), 0); assert.equal(run(nav, 70, 5, 33.3), 1);
+  // Los parones de carga no cuentan
+  const load = new Adaptive(); for (let i = 0; i < 40; i++) load.frame(i % 4 ? 17 : 900); assert.equal(load.scale, 1);
+});
+test('en recta bastan la mitad de imágenes, salvo en Alta calidad', () => {
+  assert.deepEqual((['alta', 'equilibrado', 'rendimiento', 'ahorro'] as const).map((p) => qualityFor(p, 2).cruiseFps), [60, 30, 24, 15]);
+});
+

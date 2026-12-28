@@ -1,15 +1,25 @@
-# Restricciones de tráfico a camiones por calendario (resolución anual de la DGT en el BOE), situadas en el mapa.
+# Restricciones de tráfico a camiones por calendario (resolución anual de la DGT en el BOE), situadas en el mapa, y zonas de
+# bajas emisiones.
 # Publica un JSON pequeño en la Release de datos «mapas»; la app lo lee sin necesidad de un APK nuevo. Se ejecuta al
 # cambiar tools/camion/ en la rama de la RC4 o a mano; cada enero hay que repetirlo cuando salga la resolución nueva.
 name: Restricciones de camiones
 on:
   push:
     branches: [develop/v2.0-rc4]
-    paths: ['tools/camion/calendario.py', 'tools/camion/lote.txt', '.github/workflows/camiones.yml']
+    paths: ['tools/camion/calendario.py', 'tools/camion/zonas.ts', 'tools/camion/zonas.sh', 'tools/camion/lote.txt', '.github/workflows/camiones.yml']
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
+  zonas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: bash tools/camion/zonas.sh
+        env: { GH_TOKEN: '${{ github.token }}' }
   calendario:
     runs-on: ubuntu-latest
     timeout-minutes: 60

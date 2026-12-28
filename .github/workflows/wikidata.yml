@@ -30,3 +30,16 @@ jobs:
           dias=$(sed -n 's/^dias=//p' tools/atlas/wikidata.txt); l=$(grep -E '^[A-Z]{2}$' tools/atlas/wikidata.txt | paste -sd,)
           python3 tools/atlas/wikidata.py --publicar "${dias:-20}" "$l" 2>&1 | tee registro.txt || {
             echo "::error title=Registro::$(tail -c 3500 registro.txt | sed -e 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; exit 1; }
+  # Una vez al mes, con lo anterior: las zonas de bajas emisiones y el calendario de camiones que haya salido
+  zonas:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.rama }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: bash tools/camion/zonas.sh
+        env: { GH_TOKEN: '${{ github.token }}' }

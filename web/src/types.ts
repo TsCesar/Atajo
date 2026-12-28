@@ -139,6 +139,8 @@ export interface Route {
   roads: RoadSpan[];
   /** límite de velocidad por tramo en km/h; 0 = desconocido */
   limits: Int16Array;
+  /** 1 donde el límite es el del vehículo (camión, furgoneta) y no el de la señal */
+  ownLimit?: Uint8Array;
   /** segundos acumulados en cada vértice */
   times: Float64Array;
   laneHints: { d: number; lanes: Lane[] }[];
@@ -164,12 +166,20 @@ export interface Route {
   ends?: { from?: { m: number; road: string }; to?: { m: number; road: string } };
   /** sin conexión: países del camino cuyas carreteras no están descargadas */
   gaps?: string[];
+  /** camiones: restricciones por día y hora, parte por la red de mercancías peligrosas y países sin límites de velocidad de camión conocidos */
+  cal?: import('./truck/calendar.ts').CalendarHit[];
+  rimp?: import('./truck/calendar.ts').RimpReport;
+  noCaps?: string[];
+  /** zonas de bajas emisiones que cruza (nav/lez.ts) */
+  zones?: import('./nav/lez.ts').LezHit[];
+  /** zonas que esta ruta rodea porque el vehículo no puede entrar: al recalcular en marcha se siguen rodeando */
+  areas?: LngLat[][];
   truckRaw?: { at: LngLat; issues: import('./truck/rules.ts').Issue[]; road: string; way: number }[];
 }
 
 export type HazardKind =
   | 'radar' | 'tramo' | 'police' | 'accident' | 'jam' | 'stopped' | 'works' | 'closed' | 'lane' | 'object'
-  | 'weather' | 'animal' | 'event' | 'truck' | 'other';
+  | 'weather' | 'animal' | 'event' | 'truck' | 'zone' | 'other';
 
 /** Todo lo que se avisa en carretera: radares, incidencias de la DGT y avisos de conductores. */
 export interface Hazard {

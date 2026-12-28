@@ -36,6 +36,8 @@ export interface Truck {
   adr: { on: boolean; code: TunnelCode; water: boolean };
   /** norma de emisiones: euro0 … euro6, o cero */
   euro: string;
+  /** qué quema; sin decirlo, gasóleo */
+  fuel?: 'diesel' | 'gasolina' | 'gas' | 'hibrido' | 'enchufable';
   /** litros cada 100 km, para los costes */
   consumption: number;
 }

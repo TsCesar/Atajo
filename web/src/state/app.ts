@@ -21,6 +21,8 @@ import type { SightScope } from '../explore/sights.ts';
 import type { Truck } from '../truck/rules.ts';
 import type { SettingsTab } from '../ui/settings.tsx';
 import { activeTruck, truckOnRoute, truckRoutes } from './truck.ts';
+import { addZones, zonesOf, zonesOnRoute } from './zones.ts';
+import { ringsOf } from '../nav/lez.ts';
 import { tour } from './explore.ts';
 import type { RouteHazard } from '../nav/hazards.ts';
 import { motorized, type Camera, type Hazard, type Mode, type Place, type Route } from '../types.ts';
@@ -325,13 +327,36 @@ export async function compute() {
     }
     await loadTraffic(routes.flatMap((r) => simplify(r.line.coords, 1500)), undefined, routes.flatMap((r) => r.roads.flatMap((x) => x.refs)));
     if (ctl.signal.aborted) return;
-    const hazards = Object.fromEntries(routes.map((r) => [r.id, [...onRoute(r), ...truckOnRoute(r)].sort((x, y) => x.d - y.d)]));
-    plan.value = { ...plan.value, hazards };
+    // Una copia de cada ruta: las tarjetas solo se vuelven a pintar si cambia el objeto
+    if (await addZones(routes)) routes = routes.map((r) => ({ ...r }));
+    if (ctl.signal.aborted) return;
+    const hazards = Object.fromEntries(routes.map((r) => [r.id, alertsOf(r)]));
+    plan.value = { ...plan.value, routes, hazards };
     await dodge(stops, ctl);
   } catch (e) {
     if (isAbort(e) || ctl.signal.aborted) return;
     plan.value = { ...plan.value, loading: false, error: (e as Error).message || 'No se ha podido calcular la ruta.' };
   }
+}
+
+const alertsOf = (r: Route) => [...onRoute(r), ...truckOnRoute(r), ...zonesOnRoute(r)].sort((x, y) => x.d - y.d);
+
+/** Busca otra ruta que no entre en las zonas de bajas emisiones donde el vehículo no puede circular. Se pide a mano: puede dar mucho rodeo. */
+export async function avoidZones(r: Route) {
+  const p = plan.value, a = p.from?.at ?? me(), areas = zonesOf(r).filter((x) => x.v.can === 'no').flatMap((x) => ringsOf(x.h.z));
+  if (!a || !areas.length || p.loading) return;
+  planCtl?.abort();
+  const ctl = (planCtl = new AbortController());
+  plan.value = { ...p, loading: true };
+  const q = { stops: [a, ...p.stops.map((s) => s.at)], avoid: settings.value.avoid, areas, signal: ctl.signal }, l = await (p.mode === 'truck' ? truckRoutes(q) : fetchRoutes({ ...q, mode: p.mode })).catch(() => []);
+  if (ctl.signal.aborted) return;
+  await addZones(l);
+  const ok = l.find((x) => !zonesOf(x).some((z) => z.v.can === 'no'));
+  plan.value = { ...plan.value, loading: false };
+  if (!ok) return say('No hay otra ruta que evite la zona sin entrar en ella', undefined, undefined, 6000);
+  const x: Route = { ...ok, id: `${ok.id}-z`, tag: 'Evita la zona', areas };
+  plan.value = { ...plan.value, routes: [x, ...p.routes].slice(0, 3), sel: 0, hazards: { ...plan.value.hazards, [x.id]: alertsOf(x) } };
+  drawPlan(true);
 }
 
 /** Si la mejor ruta pasa por una carretera cortada según la DGT, busca otra que la esquive. */
@@ -492,9 +517,22 @@ export function startMap(el: HTMLElement) {
   }, q);
   view.onSlow = (slow) => (mapSlow.value = slow);
   view.cursor('dot');
+  // Siguiendo la posición, la cámara «termina de moverse» en cada imagen: guardar dónde está, buscar avisos y repintar sesenta veces
+  // por segundo no sirve de nada. Se hace al parar, y si no para, cada dos segundos
+  let later = 0, since = 0, hand = false;
   view.map.on('moveend', (e) => {
+    if (view.follow === 'nav' || view.resizing) return;
+    const now = performance.now();
+    hand ||= !!(e as { originalEvent?: Event }).originalEvent;
+    since ||= now;
+    clearTimeout(later);
+    later = window.setTimeout(settle, now - since > 2000 ? 0 : 160);
+  });
+  function settle() {
+    const byHand = hand;
+    since = 0; hand = false;
     if (view.follow === 'nav') return;
-    mapSettled(!!(e as { originalEvent?: Event }).originalEvent);
+    mapSettled(byHand);
     const c = view.center;
     try {
       localStorage.setItem('camara', JSON.stringify({ center: c, zoom: +view.map.getZoom().toFixed(2) }));
@@ -502,7 +540,7 @@ export function startMap(el: HTMLElement) {
     view.set({ spain: inSpain(c) });
     paintTraffic();
     loadAround();
-  });
+  }
   view.map.on('style.load', () => paintTraffic(true));
   view.map.once('load', loadAround);
   effect(() => {

@@ -6,10 +6,10 @@ import { angDiff, bboxOf, bearing, dist, offset, simplify, type BBox, type LngLa
 import { installProtocols } from '../offline/tiles.ts';
 import { installImages, pinSvg } from './images.ts';
 import { buildStyle, type StyleOptions } from './style.ts';
-import { fc, withOverlay, type FC } from './overlay.ts';
+import { fc, LAYERS_OF, withOverlay, type FC } from './overlay.ts';
 import { fmtDur } from '../nav/phrases.ts';
 import { GL1 } from '../util/gl1.ts';
-import { qualityFor, Smoothness, type Quality } from './quality.ts';
+import { Adaptive, qualityFor, Smoothness, type Quality } from './quality.ts';
 
 const line = (coordinates: LngLat[], properties: object = {}, id?: number) => ({ type: 'Feature', id, properties, geometry: { type: 'LineString', coordinates } });
 const point = (at: LngLat, properties: object = {}) => ({ type: 'Feature', properties, geometry: { type: 'Point', coordinates: at } });
@@ -59,6 +59,14 @@ class MapView {
   /** Fluidez medida del mapa; avisa si va a tirones de verdad. */
   onSlow: (slow: boolean) => void = () => {};
   private smooth = new Smoothness((s) => this.onSlow(s));
+  /** Resolución mientras se mueve, y la que hay puesta ahora (ver Adaptive). */
+  private fit = new Adaptive();
+  private ratio = 1;
+  private lastDraw = 0;
+  private sharp = 0;
+  private fingers = false;
+  /** Una pantalla opaca tapa el mapa entero. */
+  private covered = false;
 
   init(el: HTMLElement, opts: Partial<StyleOptions>, at: { center: LngLat; zoom: number }, h: MapHandlers, q?: Quality) {
     if (q) this.q = q;
@@ -79,7 +87,7 @@ class MapView {
       dragRotate: GL1 ? (true as never) : { around: 'pointer' },
       // Más allá de 2,4 la nitidez extra no se aprecia y el coste se dispara (ver quality.ts)
       pixelRatio: this.q.pixelRatio,
-      maxTileCacheZoomLevels: 4,
+      maxTileCacheZoomLevels: 4, zoomLevelsToOverscale: 5,
       // Perfiles ligeros (teléfonos y tablets con poca memoria): menos teselas guardadas en memoria
       maxTileCacheSize: this.q.lite ? LITE_TILE_CACHE : null,
       localIdeographFontFamily: 'sans-serif',
@@ -102,9 +110,51 @@ class MapView {
     this.puck = new Marker({ element: this.puckEl, pitchAlignment: 'map', rotationAlignment: 'map', subpixelPositioning: true });
     this.gestures();
     // Fluidez real: intervalos entre imágenes mientras el mapa se dibuja seguido
-    map.on('render', () => this.smooth.frame(performance.now()));
+    this.ratio = this.q.pixelRatio;
+    map.on('render', () => {
+      const t = performance.now(), dt = t - this.lastDraw;
+      this.lastDraw = t;
+      this.smooth.frame(t);
+      if ((map.isMoving() || this.loop) && !this.covered && this.fit.frame(dt, this.loop && this.follow !== 'none' ? this.pace : 16.7)) this.resolution(this.fit.scale);
+      // Quieto un momento y sin dedos encima: otra vez con todos los puntos
+      clearTimeout(this.sharp);
+      if (this.ratio !== this.q.pixelRatio) this.sharp = window.setTimeout(this.rest, 240);
+    });
+    const touch = (e: TouchEvent) => { this.fingers = e.touches.length > 0; if (this.fingers) { clearTimeout(this.sharp); if (this.fit.scale < 1) this.resolution(this.fit.scale); } else this.sharp = window.setTimeout(this.rest, 240); };
+    for (const k of ['touchstart', 'touchend', 'touchcancel'] as const) map.getCanvasContainer().addEventListener(k, touch, { passive: true });
     document.addEventListener('visibilitychange', () => !document.hidden && this.wake());
     this.wake();
+  }
+
+  /** Lo que se pretende tardar en cada imagen ahora mismo, ms: al seguir al coche manda el tope del perfil. */
+  private pace = 16.7;
+  /** Cambia los puntos que se dibujan y dibuja en el acto: al cambiar de tamaño, el lienzo se vacía y se vería un parpadeo. */
+  private resolution(scale: number) {
+    // Nunca por debajo de tres cuartos de punto por punto de la página: los nombres de las calles se siguen leyendo
+    const r = Math.max(Math.min(this.q.pixelRatio, 0.75), this.q.pixelRatio * scale);
+    if (Math.abs(r - this.ratio) < 0.05) return;
+    this.ratio = r;
+    this.resizing = true;
+    // Fuera de la imagen que se está dibujando
+    requestAnimationFrame(() => { try { this.map.setPixelRatio(this.ratio); this.map.redraw(); } finally { this.resizing = false; } });
+  }
+  /** El cambio de resolución avisa como si el mapa se hubiera movido: no lo ha hecho. */
+  resizing = false;
+  private rest = () => {
+    if (this.fingers || this.map.isMoving() || this.loop) return void (this.sharp = window.setTimeout(this.rest, 240));
+    this.fit.rest();
+    this.resolution(1);
+  };
+  /**
+   * Una pantalla opaca tapa el mapa (los ajustes, la guía, el buscador): no se dibuja hasta que vuelva a verse, y conserva su tamaño
+   * aunque el teclado encoja la página. Antes, abrir el teclado en el buscador rehacía el mapa entero sin que nadie lo viera.
+   */
+  cover(on: boolean) {
+    if (on === this.covered || !this.map) return;
+    this.covered = on;
+    const el = this.map.getContainer();
+    Object.assign(el.style, on ? { width: `${el.clientWidth}px`, height: `${el.clientHeight}px`, visibility: 'hidden' } : { width: '', height: '', visibility: '' });
+    if (!on) { this.map.triggerRepaint(); this.wake(); }
   }
 
   /** Cambia la calidad gráfica sin recargar el mapa (el estilo lo cambia set()). */
@@ -112,7 +162,7 @@ class MapView {
     const old = this.q;
     this.q = q;
     if (!this.map) return;
-    if (q.pixelRatio !== old.pixelRatio) this.map.setPixelRatio(q.pixelRatio);
+    if (q.pixelRatio !== old.pixelRatio) { this.ratio = q.pixelRatio; this.map.setPixelRatio(q.pixelRatio); }
     // Interno de MapLibre (la opción del constructor no tiene método público para cambiarla después)
     if (q.lite !== old.lite && '_maxTileCacheSize' in this.map) (this.map as any)._maxTileCacheSize = q.lite ? LITE_TILE_CACHE : null;
     // Interno de MapLibre: si un día cambia, simplemente no tiene efecto
@@ -157,13 +207,19 @@ class MapView {
 
   /** Al cargar el estilo: los datos que han cambiado mientras se cargaba y lo que ya se ha recorrido. */
   private ensure() {
-    for (const [id, d] of Object.entries(this.data)) if (d !== this.built[id]) (this.map.getSource(id) as GeoJSONSource | undefined)?.setData(d as any);
+    for (const [id, d] of Object.entries(this.data)) if (d !== this.built[id]) { (this.map.getSource(id) as GeoJSONSource | undefined)?.setData(d as any); this.show(id, d.features.length > 0); }
     if (this.route) this.markDone(this.chunk, true);
   }
 
   private put(id: string, features: any[]) {
+    const was = !!this.data[id]?.features.length, is = features.length > 0, src = this.map?.getSource(id) as GeoJSONSource | undefined;
     this.data[id] = fc(features);
-    (this.map?.getSource(id) as GeoJSONSource | undefined)?.setData(this.data[id] as any);
+    src?.setData(this.data[id] as any);
+    if (src && was !== is) this.show(id, is);
+  }
+  /** Las capas de una fuente sin datos se apagan (ver overlay.ts). */
+  private show(id: string, on: boolean) {
+    for (const l of LAYERS_OF[id] ?? []) if (this.map.getLayer(l)) this.map.setLayoutProperty(l, 'visibility', on ? 'visible' : 'none', { validate: __DEV__ });
   }
 
   showHazards(list: Hazard[]) {
@@ -242,6 +298,7 @@ class MapView {
   private drawRoute(r: Route | null) {
     this.route = r;
     this.chunk = -1;
+    this.cutAt = -1e9;
     const src = this.map.getSource('route');
     if (src) this.map.removeFeatureState({ source: 'route' });
     if (!r) {
@@ -264,12 +321,18 @@ class MapView {
     for (let i = from; i < Math.min(n, force ? n : k + 4); i++) this.map.setFeatureState({ source: 'route', id: i + 1 }, { done: i < k, hide: i === k || i === k + 1 });
   }
 
-  /** Recorta la ruta por donde vamos: lo andado en gris, lo que falta en color. */
+  /**
+   * Recorta la ruta por donde vamos: lo andado en gris, lo que falta en color. Cada recorte hace trabajar al mapa: se espera a haber
+   * avanzado ocho puntos de la pantalla, que quedan debajo de la flecha.
+   */
   private lastCut = 0;
+  private cutAt = -1e9;
   private cut(d: number, t: number) {
     const r = this.route;
     if (!r || !this.ready || t - this.lastCut < 180) return;
-    this.lastCut = t;
+    const px = (78271.5 * Math.cos(((this.pos?.[1] ?? 40) * Math.PI) / 180)) / 2 ** this.map.getZoom();
+    if (Math.abs(d - this.cutAt) < 8 * px && t - this.lastCut < 2500) return;
+    this.lastCut = t; this.cutAt = d;
     const k = Math.floor(d / CHUNK), walk = r.mode === 'foot' ? 1 : 0;
     this.put('now', [line(r.line.slice(k * CHUNK, d), { walk, done: 1 }), line(r.line.slice(d, (k + 2) * CHUNK), { walk, done: 0 })]);
     // El trozo fijo se oculta cuando el recortado ya está dibujado: así no parpadea
@@ -399,19 +462,22 @@ class MapView {
   private still = 0;
   wake = () => {
     this.still = 0;
-    if (this.loop || document.hidden || !this.map) return;
+    if (this.loop || document.hidden || !this.map || this.covered) return;
     this.loop = true;
     this.lastFrame = performance.now();
     requestAnimationFrame(this.frame);
   };
 
   private frame = (now: number) => {
-    if (document.hidden || !this.me) return void (this.loop = false);
+    if (document.hidden || !this.me || this.covered) return void (this.loop = false);
     const dt = Math.min(0.25, (now - this.lastFrame) / 1000);
     // En móviles justos se dibuja un fotograma de cada dos: mejor 30 estables que 45 a tirones
     this.slow = this.slow * 0.95 + (dt > 0.024 ? 1 : 0) * 0.05;
     // Tope de imágenes por segundo del perfil (60 en pantallas de 120 Hz: la diferencia no se ve y la batería sí)
-    if ((this.slow > 0.6 && dt < 0.028) || dt < 1 / this.q.maxFps - 0.006) return void requestAnimationFrame(this.frame);
+    // En recta y a velocidad constante bastan menos: solo al girar, al acercarse o al empezar hacen falta todas
+    const cruise = this.follow === 'nav' && this.settled >= 1 && Math.abs(angDiff(this.cam.brg, this.brg)) < 2, fps = cruise ? this.q.cruiseFps : this.q.maxFps;
+    this.pace = 1000 / fps;
+    if ((this.slow > 0.6 && dt < 0.028) || dt < 1 / fps - 0.006) return void requestAnimationFrame(this.frame);
     this.lastFrame = now;
     const n = this.nav, k = (r: number) => 1 - Math.exp(-dt * r);
     const was = this.pos, wasBrg = this.brg;
@@ -499,7 +565,7 @@ class MapView {
   private gestures() {
     const m = this.map;
     const byHand = (e: any) => {
-      if (!e.originalEvent) return;
+      if (!e.originalEvent || this.resizing) return;
       this.h.moved();
       if (this.follow !== 'none') this.setFollow('none');
     };

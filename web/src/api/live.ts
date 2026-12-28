@@ -28,6 +28,8 @@ export async function withTraffic(r: Route, key: string): Promise<Route> {
 export interface RoadHere {
   name: string;
   limit: number;
+  /** autopista o autovía */
+  fast?: boolean;
 }
 
 /** Calle y límite donde estamos, para conducir sin destino. */
@@ -38,5 +40,5 @@ export async function roadAt(at: LngLat, brg: number): Promise<RoadHere | null> 
   if (!e || e.distance > 30) return null;
   const names: string[] = e.edge_info?.names ?? [];
   const ref = names.find((n) => /^[A-Z]{1,3}-?\d/.test(n));
-  return { name: ref ?? names[0] ?? '', limit: typeof e.edge_info?.speed_limit === 'number' ? e.edge_info.speed_limit : 0 };
+  return { name: ref ?? names[0] ?? '', limit: typeof e.edge_info?.speed_limit === 'number' ? e.edge_info.speed_limit : 0, fast: e.edge?.classification?.classification === 'motorway' };
 }

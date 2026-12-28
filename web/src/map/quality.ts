@@ -26,6 +26,8 @@ export interface Quality {
   pixelRatio: number;
   /** Imágenes por segundo como máximo al seguir al coche. */
   maxFps: number;
+  /** Las que bastan en recta: el mapa avanza menos de un punto por imagen, y con la mitad se gasta la mitad. */
+  cruiseFps: number;
   /** Si se permiten edificios en 3D y relieve (además del ajuste del usuario). */
   extras: boolean;
   /** Menos etiquetas: sin números de portal ni iconos de comercios en zoom medio. */
@@ -40,13 +42,13 @@ export function qualityFor(p: Profile, dpr: number, cssPixels = 0): Quality {
   const d = Math.max(1, Math.min(dpr || 1, Math.max(1, budget)));
   switch (p) {
     case 'alta':
-      return { pixelRatio: Math.min(d, 2.4), maxFps: 60, extras: true, lite: false, fade: 120 };
+      return { pixelRatio: Math.min(d, 2.4), maxFps: 60, cruiseFps: 60, extras: true, lite: false, fade: 120 };
     case 'equilibrado':
-      return { pixelRatio: Math.min(d, 2), maxFps: 60, extras: true, lite: false, fade: 120 };
+      return { pixelRatio: Math.min(d, 2), maxFps: 60, cruiseFps: 30, extras: true, lite: false, fade: 120 };
     case 'rendimiento':
-      return { pixelRatio: Math.min(d, 1.5), maxFps: 30, extras: false, lite: true, fade: 0 };
+      return { pixelRatio: Math.min(d, 1.5), maxFps: 30, cruiseFps: 24, extras: false, lite: true, fade: 0 };
     case 'ahorro':
-      return { pixelRatio: Math.min(d, 1.5), maxFps: 20, extras: false, lite: true, fade: 0 };
+      return { pixelRatio: Math.min(d, 1.5), maxFps: 20, cruiseFps: 15, extras: false, lite: true, fade: 0 };
   }
 }
 
@@ -129,5 +131,42 @@ export class Smoothness {
       this.changed = t;
       this.onChange(next);
     }
+  }
+}
+
+/** Parte de los puntos que se dibujan mientras el mapa se mueve, si el equipo no llega. */
+const STEPS = [1, 0.8, 0.64, 0.5];
+/**
+ * Resolución adaptable. Mientras el mapa se mueve y no da tiempo a dibujarlo, se dibuja con menos puntos; al pararse vuelve la
+ * nitidez entera. Donde sobra fuerza no cambia nada. Se recuerda hasta dónde hubo que bajar para no empezar cada gesto a tirones, y
+ * solo se vuelve a probar con más después de varios movimientos holgados: si no, la nitidez iría y vendría.
+ */
+export class Adaptive {
+  private buf: number[] = [];
+  private step = 0;
+  private easy = 0;
+  /** lo que se tarda en saber si va bien, en imágenes */
+  private size: number;
+  constructor(size = 5) { this.size = size; }
+  get scale() { return STEPS[this.step]; }
+  /** Imagen dibujada con el mapa en movimiento: `dt`, lo que ha pasado desde la anterior; `goal`, lo que se pretende (ms). Dice si hay que cambiar de escala. */
+  frame(dt: number, goal = 16.7): boolean {
+    // Un hueco largo es que estaba quieto o que se cargaba algo, no lo que cuesta dibujar
+    if (dt <= 0 || dt > 400) { this.buf = []; return false; }
+    this.buf.push(dt);
+    if (this.buf.length < this.size) return false;
+    const s = [...this.buf].sort((a, b) => a - b), mid = s[Math.floor(s.length / 2)];
+    this.buf = [];
+    if (mid <= Math.max(26, goal * 1.35)) { if (mid <= Math.max(18, goal * 1.1)) this.easy++; return false; }
+    this.easy = 0;
+    if (this.step >= STEPS.length - 1) return false;
+    // Si va muy lejos, de golpe: bajar de uno en uno alarga los tirones
+    this.step = Math.min(STEPS.length - 1, this.step + (mid > Math.max(60, goal * 2.5) ? 2 : 1));
+    return true;
+  }
+  /** Se ha parado. Si el último rato ha ido sobrado, la próxima vez se prueba con más nitidez. */
+  rest() {
+    this.buf = [];
+    if (this.step && this.easy >= 12) { this.step--; this.easy = 0; }
   }
 }

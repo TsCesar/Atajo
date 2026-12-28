@@ -1,6 +1,7 @@
 import { batch, signal } from '@preact/signals';
 import { fetchRoutes as plainRoutes, type RouteRequest } from '../api/routing.ts';
-import { truckOnRoute, truckRoutes } from './truck.ts';
+import { limitHere, truckOnRoute, truckRoutes } from './truck.ts';
+import { addZones, zonesOnRoute } from './zones.ts';
 import { roadAt, withTraffic, type RoadHere } from '../api/live.ts';
 import { host, on } from '../native/bridge.ts';
 import { leadDistance } from '../nav/hazards.ts';
@@ -332,8 +333,13 @@ function askIfStill(s: NavState) {
 }
 let onRouteCache: ReturnType<typeof onRoute> = [];
 /** Un camión nunca se desvía por una ruta de coche: la suya se calcula y se comprueba con su perfil. */
-const fetchRoutes = (r: RouteRequest) => (r.mode === 'truck' ? truckRoutes(r) : plainRoutes(r));
-const alertsOn = (r: Route) => [...onRoute(r), ...truckOnRoute(r)].sort((a, b) => a.d - b.d);
+async function fetchRoutes(q: RouteRequest): Promise<Route[]> {
+  // Si la ruta rodeaba una zona donde no se puede entrar, la nueva también
+  const areas = session.value?.route.areas, r = areas ? { ...q, areas } : q, l = await (r.mode === 'truck' ? truckRoutes(r) : plainRoutes(r));
+  if (areas) for (const x of l) x.areas = areas;
+  return l;
+}
+const alertsOn = (r: Route) => [...onRoute(r), ...truckOnRoute(r), ...zonesOnRoute(r)].sort((a, b) => a.d - b.d);
 
 /** Vuelve a colocar los avisos sobre la ruta y mira si ha aparecido un corte por delante. */
 export function placeHazards() {
@@ -341,6 +347,8 @@ export function placeHazards() {
   if (!engine || !ses) return;
   onRouteCache = alertsOn(ses.route);
   engine.setHazards(audible(onRouteCache));
+  // Las zonas de una ruta recién calculada se buscan una vez, sin hacer esperar
+  if (!ses.route.zones) void addZones([ses.route]).then((some) => some && session.value?.route === ses.route && placeHazards());
   const d = engine.distance;
   const cut = onRouteCache.find((x) => x.h.kind === 'closed' && x.d > d + 800 && !knownClosures.has(x.h.id));
   if (!cut) return;
@@ -583,6 +591,7 @@ function onFree(f: Fix) {
     roadAt(at, f.brg).then((r) => free.value && (free.value = { ...free.value, road: r })).catch(() => {});
   }
   let best: { h: Hazard; d: number } | null = null;
+  const here = limitHere(cur.road, at, settings.value.mode === 'truck');
   if (v > 5 && f.brg !== null) {
     const s = settings.value;
     const pool = [...(s.alertRadars ? radarList.value : []), ...(s.alertIncidents ? incidentList.value : []), ...reports.value];
@@ -594,9 +603,9 @@ function onFree(f: Fix) {
     }
     if (best && now - (cried.get(best.h.id) ?? 0) > 10 * 60e3) {
       cried.set(best.h.id, now);
-      say({ text: hazardPhrase(best.h, best.d, cur.road?.limit ?? 0), prio: 1, chime: 'alert' });
+      say({ text: hazardPhrase(best.h, best.d, here.v, here.own), prio: 1, chime: 'alert' });
     }
-    const lim = cur.road?.limit ?? 0;
+    const lim = here.v;
     if (lim && v * 3.6 > lim + s.tolerance) {
       if (now - overT > 60000) {
         overT = now;
