@@ -4,7 +4,8 @@
  * sobre las etiquetas guardadas, así que una búsqueda da lo mismo con el paquete que con OpenStreetMap en vivo.
  */
 import { kindOf } from '../api/kinds.ts';
-import { appCategoryOfPlace, iconForOverture, kindForPlace } from '../search/categories.ts';
+import { appCategoryOfPlace, iconForOverture, isGuild, kindForPlace } from '../search/categories.ts';
+import { CATEGORIES, type Category } from '../search/catalog.ts';
 import type { AtlasPlace, Layer } from './format.ts';
 
 type Tags = Record<string, string>;
@@ -103,9 +104,16 @@ export function isTruck(cat: string, t: Tags): boolean {
 
 /** Categorías de Overture que corresponden a las de camión y a los polígonos. */
 const TRUCK_OVERTURE: Record<string, RegExp> = { industrial: /(industrial|business|office|technology|science|research|corporate|commerce)_(park|estate)/, 'truck-parking': /truck_(stop|parking)/, 'truck-fuel': /truck_(stop|gas_station)/, 'truck-repair': /truck_repair|truck_tire|commercial_vehicle_repair/, 'truck-wash': /truck_wash/, 'truck-scale': /weigh_station/, 'truck-logistics': /freight|logistic|distribution_(center|service)|warehouse($|_)|trucking/, 'truck-secure': /$^/, 'truck-adblue': /$^/, 'truck-shower': /$^/, 'truck-food': /$^/ };
+/** Fichas que no dicen qué son, o casi: ahí manda lo que pone en el propio nombre («Clínica Veterinaria Sur», en «tiendas»). */
+const VAGUE = /^(|shopping|retail|professional_service|health_care|medical_service_organization|specialized_medical_facility|complementary_and_alternative_medicine|personal_or_beauty_service|wellness_service|corporate_or_business_office|commercial_industrial|business|services_and_business|b2b_service|home_service|housing_or_property_service|rental_service|food_and_drink|food_and_beverage_store|specialty_foods_store|arts_and_entertainment|sports_and_recreation|sport_or_recreation_club|automotive_service|travel_and_transportation|education|educational_service|community_and_government|social_or_community_service|public_health_clinic|historic_site|lodging|religious_organization|animal_or_pet_service|shop:yes|office:(yes|company)|amenity:(yes|clinic|doctors)|healthcare:(yes|clinic|doctor|alternative)|craft:yes|leisure:(yes|sports_centre)|building:yes|tourism:yes)$/;
+/** Quien vende a esos sitios o los fabrica, y las escuelas del oficio: no son el sitio. */
+const NOT_IT = /(^|_)(wholesalers?|manufacturers?|manufacturing|suppliers?|school|class|instructor)$/;
+const SCHOOLS = new Set(['academy', 'driving', 'nursery', 'company', 'martial', 'courier']);
 /** ¿El lugar es de esa categoría de la app? Con las mismas reglas que la consulta a OpenStreetMap. */
-export function categoryTest(c: { id: string; filter: string[] }): (p: AtlasPlace) => boolean {
-  const tests = c.filter.map(compileFilter);
+export function categoryTest(c: Pick<Category, 'id' | 'filter' | 'over' | 'say'>): (p: AtlasPlace) => boolean {
+  const tests = c.filter.map(compileFilter), { over: kind, say } = c;
+  // Los tipos del catálogo: por la etiqueta, por la clase de los datos abiertos o, si la ficha no la trae, por el nombre
+  if (kind || say) return (p) => (isOsmCat(p.cat) ? tests.some((f) => f(tagsOf(p))) : !!kind?.test(p.cat) && (SCHOOLS.has(c.id) || !NOT_IT.test(p.cat)) && !isGuild(p.name)) || (!!say && VAGUE.test(p.cat) && say.test(p.name) && !isGuild(p.name));
   const over = TRUCK_OVERTURE[c.id];
   if (over) return (p) => (isOsmCat(p.cat) ? tests.some((f) => f(tagsOf(p))) : over.test(p.cat));
   const ids = c.id === 'food' ? ['food', 'fastfood'] : c.id === 'er' ? ['er'] : [c.id];
@@ -116,5 +124,16 @@ export function categoryTest(c: { id: string; filter: string[] }): (p: AtlasPlac
 export function kindOfCat(cat: string, name: string): { kind: string; icon: string } {
   const i = cat.indexOf(':');
   if (i > 0) return kindOf(cat.slice(0, i), cat.slice(i + 1));
-  return { kind: kindForPlace(cat, name), icon: iconForOverture(cat, name) };
+  const kind = kindForPlace(cat, name);
+  // «Lugar» o «Empresa y servicios» no dicen nada: si el catálogo sabe qué es, se dice («Fontanero», «Psicólogo»)
+  const c = BLAND.test(kind) ? finer(cat, name) : null;
+  return c ? { kind: c.one ?? c.label, icon: c.icon } : { kind, icon: iconForOverture(cat, name) };
+}
+const BLAND = /^(Lugar|Empresa y servicios|Tienda|Oficina|Servicios|Alimentación|Ocio|Deporte|Lugar de culto|Peluquería y estética|Veterinario y mascotas|Centro educativo|Alojamiento)$/;
+const fine = new Map<string, Category | null>();
+function finer(cat: string, name: string): Category | null {
+  if (!cat || isGuild(name)) return null;
+  let c = fine.get(cat);
+  if (c === undefined) fine.set(cat, (c = CATEGORIES.find((x) => x.over?.test(cat) && x.id !== 'shops' && x.id !== 'company' && (SCHOOLS.has(x.id) || !NOT_IT.test(cat))) ?? null));
+  return c;
 }

@@ -143,6 +143,8 @@ const GUILD = new RegExp([
   '\\bordine (provinciale |regionale |interprovinciale |territoriale |nazionale )?(dei|degli|delle)( dottori)? (medici|avvocati|farmacisti|ingegneri|architetti|infermieri|psicologi|commercialisti|veterinari|notai|geologi|giornalisti|consulenti)',
   '(apotheker|[äa]rzte|rechtsanwalts|architekten|ingenieur|steuerberater|notar|psychotherapeuten)kammer',
 ].join('|'), 'i');
+/** «Colegio Oficial de Veterinarios» no es un veterinario. */
+export const isGuild = (name: string) => GUILD.test(name);
 /** Donde se cuelan, por el oficio de sus miembros. */
 const BY_TRADE = /^(Centro educativo|Farmacia|Centro médico|Hospital|Dentista|Veterinario|Veterinario y mascotas|Museo|Tienda|Oficina pública)$/;
 /** Farmacia, dicho por el nombre en su idioma («medical store» y «medicals», en la India). Manda sobre lo de abajo. */

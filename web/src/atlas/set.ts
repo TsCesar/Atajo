@@ -42,6 +42,7 @@ export function toPlace(p: AtlasPlace, cc: string, ver: string, ref?: [Layer, nu
     ...(OSM.test(p.id) ? { osm: p.id } : {}),
     name: n.name || p.brand || kind, ...(n.local ? { local: n.local } : {}), kind, icon, at: p.at, tags,
     address: [addr, p.town && !(addr && fold(addr).endsWith(fold(p.town))) ? p.town : ''].filter(Boolean).join(', ') || undefined,
+    ...(p.town ? { town: p.town } : {}), ...(p.muni ? { muni: p.muni } : {}),
     src: ['atlas', ...(p.src & 1 ? ['osm'] : [])], conf: p.q / 100, ...(p.imp ? { imp: p.imp } : {}),
     live: { state: p.state, date: p.date, ver, cc, ...(p.since ? { since: p.since } : {}), ...(ref ? { ref } : {}) },
   };
@@ -138,9 +139,9 @@ export class AtlasSet {
   }
 
   /** Busca un tipo de sitio en una zona. */
-  async find(cat: Pick<Category, 'id' | 'filter'>, area: Area, signal?: AbortSignal, more?: (p: AtlasPlace) => boolean): Promise<{ finder: Finder; missing: string[] }> {
+  async find(cat: Pick<Category, 'id' | 'filter' | 'over' | 'say' | 'layers'>, area: Area, signal?: AbortSignal, more?: (p: AtlasPlace) => boolean): Promise<{ finder: Finder; missing: string[] }> {
     const base = categoryTest(cat);
-    return this.scan(layersOfApp(cat.id), (p) => p.state !== 'cerrado' && base(p) && (!more || more(p)), area, signal);
+    return this.scan(cat.layers ?? layersOfApp(cat.id), (p) => p.state !== 'cerrado' && base(p) && (!more || more(p)), area, signal);
   }
   /** Recorre unas capas en una zona, de cerca a lejos, con la condición que sea. */
   async scan(layers: Layer[], test: (p: AtlasPlace) => boolean, area: Area, signal?: AbortSignal): Promise<{ finder: Finder; missing: string[] }> {

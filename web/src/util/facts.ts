@@ -134,6 +134,12 @@ export function facts(t: Record<string, string>, connector: Connector = ''): Fac
 export interface Filters {
   /** solo abiertos ahora (los de horario desconocido no se cuentan como abiertos) */
   open: boolean;
+  /** con `open`, también los que no dicen su horario */
+  unsure: boolean;
+  /** solo los que constan como abiertos las 24 horas */
+  allday: boolean;
+  /** lo que tiene que ofrecer, según su ficha: para llevar, a domicilio, terraza, wifi, perros */
+  offers: Offer[];
   /** solo accesibles en silla de ruedas (etiquetados) */
   access: boolean;
   /** km como mucho (0 = sin límite) */
@@ -152,9 +158,20 @@ export interface Filters {
   services: ('wc' | 'shop' | 'food' | 'charge')[];
 }
 
-export const noFilters = (): Filters => ({ open: false, access: false, maxKm: 0, maxPrice: 0, maxDetour: 0, before: 0, connector: false, minKw: 0, services: [] });
+export type Offer = 'takeaway' | 'delivery' | 'terrace' | 'wifi' | 'dogs';
+export const OFFERS: { id: Offer; label: string; has: (t: Record<string, string>) => boolean }[] = [
+  { id: 'takeaway', label: 'Comida para llevar', has: (t) => /^(yes|only)$/.test(t.takeaway ?? '') },
+  { id: 'delivery', label: 'Reparto a domicilio', has: (t) => /^(yes|only)$/.test(t.delivery ?? '') },
+  { id: 'terrace', label: 'Terraza', has: (t) => !!t.outdoor_seating && t.outdoor_seating !== 'no' },
+  { id: 'wifi', label: 'Wifi', has: (t) => /^(yes|wlan|wifi)$/.test(t.internet_access ?? '') },
+  { id: 'dogs', label: 'Admite perros', has: (t) => /^(yes|leashed|outside)$/.test(t.dog ?? '') },
+];
+/** «24/7» en la etiqueta de horario: abre siempre. */
+export const allDay = (t: Record<string, string>) => /^\s*(24\/7|Mo-Su(,PH)? 00:00-24:00|00:00-24:00)\s*(;|$)/i.test(t.opening_hours ?? '');
+
+export const noFilters = (): Filters => ({ open: false, unsure: false, allday: false, offers: [], access: false, maxKm: 0, maxPrice: 0, maxDetour: 0, before: 0, connector: false, minKw: 0, services: [] });
 export const filterCount = (f: Filters) =>
-  +f.open + +f.access + +(f.maxKm > 0) + +(f.maxPrice > 0) + +(f.maxDetour > 0) + +(f.before > 0) + +f.connector + +(f.minKw > 0) + f.services.length;
+  +f.open + +f.allday + f.offers.length + +f.access + +(f.maxKm > 0) + +(f.maxPrice > 0) + +(f.maxDetour > 0) + +(f.before > 0) + +f.connector + +(f.minKw > 0) + f.services.length;
 
 /** Lo que hace falta saber de cada resultado para filtrarlo (lo calcula quien llama). */
 export interface Facets {

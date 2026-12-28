@@ -8,7 +8,7 @@ const ui = {};
 for (const n of bold) ui[n] = d(new URL(`bold/${n}-bold.svg`, P));
 for (const n of fill) ui[n] = d(new URL(`fill/${n}-fill.svg`, P));
 fs.writeFileSync(new URL('../src/ui/icons.gen.ts', import.meta.url), `// Generado por tools/icons.mjs: Phosphor Icons (MIT), caja de 256\nexport const ICONS = ${JSON.stringify(ui)} as const;\n`);
-const src = ['../src/api/kinds.ts', '../src/api/overpass.ts', '../src/search/categories.ts'].map((f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8')).join('');
+const src = ['../src/api/kinds.ts', '../src/search/catalog.ts', '../src/search/categories.ts'].map((f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8')).join('');
 const names = new Set([...src.matchAll(/'([a-z][a-z-]+)'/g)].map((m) => m[1]).filter((n) => fs.existsSync(new URL(n + '.svg', M))));
 ['marker', 'star', 'home', 'road-accident', 'construction', 'roadblock', 'caution', 'ferry'].forEach((n) => names.add(n));
 const maki = {};

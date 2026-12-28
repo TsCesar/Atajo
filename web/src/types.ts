@@ -49,6 +49,9 @@ export interface Place {
   as?: string;
   /** el nombre encaja, pero está lejos de la población que se ha escrito: kilómetros hasta ella */
   away?: { town: string; km: number };
+  /** población de la ficha y municipio al que pertenece (identificador dentro del paquete de su país) */
+  town?: string;
+  muni?: number;
   /** estado y fecha de los datos (Live Places) */
   live?: LiveInfo;
 }

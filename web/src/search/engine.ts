@@ -2,14 +2,15 @@ import type { Place } from '../types.ts';
 import type { LngLat } from '../util/geo.ts';
 import { dist } from '../util/geo.ts';
 import { appCategoryOfPlace } from './categories.ts';
-import { isPluralKind, parseIntent, type Intent } from './intent.ts';
+import { parseIntent, settle, type Geo, type Intent } from './intent.ts';
+import { regionNamed } from './regions.ts';
 import { OpenIndex, toPlace as openToPlace } from './openindex.ts';
 import { describe } from '../api/kinds.ts';
 import { fromCartoCiudad, fromNominatim, fromPhoton, parseCoords } from './parse.ts';
 import { fold, match, sound, tokens, variants, type Match, type Tokens, typedAs } from './text.ts';
 import type { AtlasSet } from '../atlas/set.ts';
 import type { Gazetteer, Tail, Town } from './gazetteer.ts';
-import { countriesAround, countryAt, countryName } from '../api/world.ts';
+import { countriesAround, countryAt, countryName, countryNamed } from '../api/world.ts';
 import { officialGeocoder } from './official.ts';
 
 /**
@@ -385,6 +386,14 @@ export async function placeNamed(env: Env, name: string, near: LngLat | null, si
 
 // --- búsqueda ----------------------------------------------------------------------------------------------
 
+/** Lo que se sabe sin red de poblaciones, regiones y países. */
+export const geoOf = (towns: Gazetteer | null): Geo => ({ towns, country: countryNamed, countryName, region: (n) => regionNamed(n) });
+/** Lo escrito, ya entendido: un tipo de sitio (y dónde), una dirección o un nombre. Lo mismo para el buscador, la voz y los enlaces. */
+export async function understand(text: string, near: LngLat | null, load: () => Promise<Gazetteer | null>): Promise<Intent> {
+  const home = near ? countriesAround(near, 3000, 1)[0] ?? 'ES' : 'ES';
+  return settle(parseIntent(text), near, home, geoOf(await load().catch(() => null)));
+}
+
 const STREET = ['calle', 'avenida', 'plaza', 'paseo', 'carretera', 'camino', 'ronda', 'travesia', 'glorieta', 'rue', 'rua', 'via', 'street', 'road', 'avenue', 'boulevard', 'strasse', 'straße', 'poligono', 'urbanizacion'];
 
 /**
@@ -399,7 +408,11 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
     onProgress?.(p);
     return p;
   }
-  const intent = parseIntent(text);
+  const here = near ? countriesAround(near, 3000, 2) : [], home = here[0] ?? 'ES';
+  // El nomenclátor de la app sabe sin preguntar a nadie si se ha escrito una población
+  const towns = env.towns ? await env.towns().catch(() => null) : null;
+  // «Farmacias León» son las de León, «Farmacia Gran» es una farmacia y «cargadores en Francia», todo un país
+  const intent = settle(parseIntent(text), near, home, geoOf(towns));
   const q = tokens(intent.kind === 'name' ? intent.text : text);
   const lists: Place[][] = [];
   const pending = new Set<string>(), failed: string[] = [], filled = new Map<string, Place>();
@@ -408,9 +421,6 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
   // «Plaza Mayor Salamanca» puede ser una calle o un sitio con ese nombre: se busca de las dos maneras
   const named = !/\d/.test(text);
 
-  // ¿Se ha escrito una población? El nomenclátor de la app lo sabe sin preguntar a nadie
-  const here = near ? countriesAround(near, 3000, 2) : [], home = here[0] ?? 'ES';
-  const towns = env.towns ? await env.towns().catch(() => null) : null;
   const last = towns && intent.kind !== 'postcode' ? towns.tail(intent.text, near, home) : null;
   // «Calle Toledo», «Plaza de Salamanca»: la ciudad es el nombre de la calle, no dónde está
   const whole = last && !tokens(last.head).key.every((w) => STREET.includes(w)) ? last : null;
@@ -421,10 +431,6 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
     if (pr && fold(pr.name).split(' ').includes(fold(tail.name).split(' ')[0])) tail.inside = (at) => env.provinceAt!(at)?.name === pr.name;
   }
 
-  // «Farmacias León», sin «en»: la lista de ese municipio
-  if (whole && intent.kind === 'name' && isPluralKind(whole.head)) { const c = parseIntent(whole.head); if (c.kind === 'category' && !c.where) Object.assign(intent, { kind: 'category', category: c.category, where: { kind: 'place', name: whole.town.name } }); }
-  // La población, escrita como es: «farmacias en leon» son las de León, y «pharmacies in Cologne», las de Colonia
-  else if (towns && intent.where?.kind === 'place') { const t = towns.best(intent.where.name, near, home) ?? towns.best(intent.where.name, near); if (t) intent.where = { kind: 'place', name: t.name }; }
   if (tail && written) { const h = new Set(tokens(written.head).key); tail.r = reachOf(written.town.pop); tail.said = q.key.filter((w) => !h.has(w)); }
   // Dos poblaciones con ese nombre (la ciudad y un distrito, Córdoba de aquí y la argentina): se miran las dos
   const second = tail && whole && !whole.country ? towns!.other(whole.town, near, home) : null;

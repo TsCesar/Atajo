@@ -134,11 +134,11 @@ test('«Mezquita de Córdoba»: la de Córdoba, y la de Madrid nunca como exacta
   assert.ok(!mad || (mad.quality === 'partial' && mad.away!.town === 'Córdoba' && mad.away!.km > 250));
 });
 test('«Farmacias Ponferrada», sin «en», es la lista de Ponferrada; «Farmacia Ponferrada» puede ser su nombre', async () => {
-  const i = async (q: string) => (await runSearch(env(), q, { near: LEON })).intent;
+  const i = async (q: string) => { const x = (await runSearch(env(), q, { near: LEON })).intent, w = x.where; return { ...x, where: w?.kind === 'place' ? { kind: w.kind, name: w.name } : w }; };
   const a = await i('Farmacias Ponferrada'); assert.deepEqual([a.kind, a.category, a.where], ['category', 'pharmacy', { kind: 'place', name: 'Ponferrada' }]);
   assert.deepEqual((await i('farmacias en leon')).where, { kind: 'place', name: 'León' }, 'con su tilde'); assert.deepEqual((await i('gas stations in Lisbon')).where, { kind: 'place', name: 'Lisboa' });
   const b = await i('Tankstellen Berlin'); assert.equal(b.kind, 'name', 'en otro idioma hace falta la preposición');
-  assert.equal((await i('Farmacia Ponferrada')).kind, 'name'); assert.equal((await i('Hotel Astorga')).kind, 'name');
+  const c = await i('Farmacia Ponferrada'); assert.deepEqual([c.kind, c.also?.kind, c.also?.category, (c.also?.where as any)?.name], ['name', 'category', 'pharmacy', 'Ponferrada'], 'si nada se llama así, las de allí'); assert.equal((await i('Hotel Astorga')).kind, 'name');
 });
 test('si lo de Córdoba no se encuentra, lo de Madrid sigue sin ser exacto', () => {
   const mad = { id: 'x', name: 'La Mezquita de Córdoba', at: [-3.6457, 40.3957] as LngLat, kind: 'Restaurante', src: ['atlas'], conf: 0.6 };
