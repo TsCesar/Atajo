@@ -17,9 +17,9 @@ Milán, comercios y bares: 24
      poi-gastronomie8a4bd  HTTPError HTTP Error 400: Bad request
      poi-gastronomie8a4bd  HTTPError HTTP Error 400: Bad request
    poi-gastronomie8a4bd 0
-   gewerbe-gastronomie-der-stadt-gelsenkirchen 440
-   rhein-kreis-neuss-biergarten 79
-Ciudades alemanas: 15
+   gewerbe-gastronomie-der-stadt-gelsenkirchen URLError <urlopen error [Errno 110] Connection timed out>
+   rhein-kreis-neuss-biergarten URLError <urlopen error [Errno 110] Connection timed out>
+Ciudades alemanas: 0
      lambeth-licensing HTTPError HTTP Error 400: Bad Request
      lambeth-licensing HTTPError HTTP Error 400: Bad Request
    lambeth-licensing 0
@@ -27,30 +27,32 @@ Ciudades alemanas: 15
    licensed-premises1 0
      premises-licences3 HTTPError HTTP Error 404: Not Found
    premises-licences3 0
-Reino Unido, locales con licencia: 12
+ERROR Reino Unido, locales con licencia TypeError float() argument must be a string or a real number, not 'NoneType'
+Reino Unido, locales con licencia: 5
 ERROR Ámsterdam, horeca HTTPError HTTP Error 400: Bad Request
 Ámsterdam, horeca: 0
 ERROR Portales de Países Bajos, Noruega y Dinamarca HTTPError HTTP Error 401: Unauthorized
 Portales de Países Bajos, Noruega y Dinamarca: 7
-ERROR San Francisco HTTPError HTTP Error 400: Bad Request
-San Francisco: 0
-ERROR San Francisco, cerrados HTTPError HTTP Error 400: Bad Request
-San Francisco, cerrados: 0
+   abiertos 7925
+San Francisco: 42
+   cerrados 1298
+San Francisco, cerrados: 18
 Austin: 18
 Boston: 18
 Nueva Orleans: 14
 Buenos Aires: 24
+   campos "nome";"endereco";"telefone";"especialidade";"site";"email" 0
 Recife: 0
 Melbourne: 22
 Singapur: 12
-ERROR Kagoshima HTTPError HTTP Error 404: NOT FOUND
-Kagoshima: 0
+   campos ['全国地方公共団体コード', 'ID', '地方公共団体名', '施設名称', '施設名称_カナ', '施設名称_英字', '営業の種類', '業態', '所在地_全国地方公共団体コード', '町字ID', '所在地_連結表記', '施設所在地_都道府県', '施設所在地_市区町村', '施設所在地_町字', '施設所在地_番地以下', '施設方書', '緯度', '経度'] con posición 12972
+Oita (Japón), establecimientos de comida: 18
 Ciudad del Cabo: 0
 Centros de salud de África: 26
 GeoNames: pueblos, cumbres y lagos: 104
 UNESCO: 40
 Aeropuertos: 24
 Coordenadas: 10
-568 {'restaurante': 135, 'rural': 16, 'municipio': 24, 'servicio': 24, 'direccion': 47, 'aeropuerto': 24, 'lugar': 104, 'salud': 26, 'patrimonio': 40, 'monumento': 28, 'comercio': 30, 'estacion': 36, 'codigo postal': 12, 'coordenadas': 10, 'mercado': 12}
-{'US': 55, 'ES': 142, 'IT': 33, 'AR': 29, 'CA': 3, 'AU': 28, 'IN': 6, 'NG': 13, 'PH': 3, 'ZA': 3, 'FR': 75, 'NL': 5, 'MX': 5, 'DE': 22, 'GB': 18, 'KE': 5, 'NO': 3, 'UZ': 2, 'TZ': 2, 'NZ': 4, 'PT': 8, 'CN': 2, 'MA': 5, '--': 10, 'CO': 4, 'GR': 5, 'ID': 3, 'TR': 3, 'UG': 3, 'CU': 1, 'GH': 2, 'RO': 3, 'DK': 2, 'AT': 1, 'AE': 1, 'SG': 12, 'BR': 3, 'CY': 1, 'SE': 1, 'PL': 5, 'VN': 4, 'CR': 1, 'MZ': 2, 'CZ': 1, 'ER': 1, 'IL': 1, 'RU': 1, 'CM': 1, 'QA': 1, 'DZ': 1, 'CL': 3, 'AD': 1, 'ET': 1, 'BQ': 1, 'TH': 3, 'IE': 1, 'IR': 1, 'CI': 1, 'MG': 2, 'TJ': 1, 'CV': 1, 'JP': 1, 'TN': 1, 'EG': 1, 'MN': 1, 'SN': 1, 'JO': 1, 'EC': 1}
-{'incompleto': 45, 'frase': 47, 'normal': 364, 'errata': 47, 'abreviatura': 7, 'sin tildes': 47, 'otro idioma': 11}
+624 {'patrimonio': 40, 'lugar': 104, 'comercio': 64, 'rural': 16, 'aeropuerto': 24, 'restaurante': 138, 'direccion': 55, 'monumento': 28, 'municipio': 24, 'codigo postal': 5, 'salud': 26, 'cerrado': 18, 'servicio': 24, 'estacion': 36, 'mercado': 12, 'coordenadas': 10}
+{'AT': 1, 'IN': 10, 'US': 116, 'ES': 142, 'DE': 7, 'JP': 18, 'FR': 74, 'PH': 3, 'IT': 33, 'RU': 2, 'GB': 12, 'CA': 1, 'TH': 3, 'AR': 29, 'AU': 28, 'LU': 1, 'NO': 3, 'DZ': 1, 'BR': 4, 'TZ': 3, 'NL': 5, 'RO': 4, 'MX': 7, 'PL': 5, 'SE': 2, 'CO': 5, 'GR': 4, 'VU': 1, 'SG': 12, 'BS': 2, 'MA': 6, 'CI': 1, 'NG': 10, 'CL': 3, 'DK': 1, 'KE': 5, '--': 10, 'TR': 4, 'ZA': 3, 'PT': 9, 'BE': 1, 'NZ': 4, 'YE': 1, 'IL': 3, 'MG': 3, 'UG': 2, 'IS': 1, 'ID': 4, 'BW': 1, 'CM': 4, 'VN': 3, 'JO': 1, 'BJ': 1, 'IE': 1, 'SN': 2, 'PG': 1, 'UZ': 1}
+{'incompleto': 55, 'normal': 384, 'otro idioma': 13, 'frase': 55, 'sin tildes': 55, 'abreviatura': 7, 'errata': 55}
