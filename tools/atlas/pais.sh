@@ -98,9 +98,11 @@ fin
 prev="$w/previo"; mkdir -p "$prev"
 if [ -n "$base" ]; then
   paso "Generación de partida ($base)"
-  python3 tools/atlas/overture.py "$w/ov0" "$cc" --anterior $caja
+  # BASE_OVERTURE=igual: solo cambia OpenStreetMap, como de una semana a otra (Overture sale una vez al mes)
+  python3 tools/atlas/overture.py "$w/ov0" "$cc" $([ "${BASE_OVERTURE:-}" = igual ] || echo --anterior) $caja
   osm "$base" "$w/base.geojsonseq"
   construir "20${base:0:2}-${base:2:2}-${base:4:2}" "$w/ov0" "$w/base.geojsonseq" "" "$prev"
+  [ -n "${BASE_EN:-}" ] && { mkdir -p "$BASE_EN"; cp "$prev"/lugares-*.atl "$BASE_EN/"; }
   rm -rf "${w:?}/base.geojsonseq" "${w:?}/ov0"; rm -f "${prev:?}"/*.atl; fin
 else
   tools/atlas/previo.sh "$prev" "informe-$low.json" "estado-$low.ndjson.gz" || echo 'Primera generación de este país'
