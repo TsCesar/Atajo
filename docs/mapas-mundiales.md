@@ -1,7 +1,9 @@
 # Mapas sin conexión de todo el mundo: cómo se hacen y cómo se usan
 
-La lista real de países, regiones y tamaños se genera desde lo publicado: [`catalogo-mapas.md`](catalogo-mapas.md). Este
-documento explica la cadena que los produce, qué hace el teléfono con ellos y cómo se amplía.
+**Están los 235 países y territorios de la lista de trabajo** (`tools/mundo/paises.json`): los 111 que faltaban en la RC3 y 37 territorios,
+casi todos islas, que no estaban ni en la lista. Qué hay en cada uno, con sus límites, en [`cobertura-mundial.md`](cobertura-mundial.md); los
+tamaños por región, en [`catalogo-mapas.md`](catalogo-mapas.md). Que un país esté no quiere decir que sus datos sean buenos: dependen de lo
+que haya en OpenStreetMap. Este documento explica la cadena que los produce y qué hace el teléfono con ellos.
 
 ## 1. Qué descarga una persona
 
@@ -40,16 +42,19 @@ muy grandes se parten y las pequeñas se juntan con su vecina. En España, provi
 que las carreteras de la frontera estén enteras en las dos.
 
 **Redes internacionales.** Una red une países vecinos con autopistas, autovías y, junto a cada frontera, también carreteras
-de primer orden, porque muchos pasos no son autovía. Los tramos sin cruces se funden en uno: la de los diez países de Europa
-central ocupa 57 MB. El teléfono elige **la más pequeña que tenga los dos países**.
+de primer orden, porque muchos pasos no son autovía. Los tramos sin cruces se funden en uno: la de once países de Europa
+central ocupa 57 MB. Hay 30. El teléfono elige **la más pequeña que tenga todos los países del viaje**.
 
 **Nada se publica a medias.** El catálogo se escribe al final y solo con lo que está subido y pesa lo que dice. Un país que no
 está publicado aparece en la app como «todavía no disponible», sin botón de descarga.
 
 ## 3. En el teléfono
 
+- **Elegir por su nombre**: «Castilla y León», «Toscana» o «provincia de León» son una descarga aunque sean varias zonas.
 - **Descarga** en la parte nativa (`Downloads.java`): sigue con la pantalla apagada, se reanuda donde iba, comprueba el
-  espacio antes de empezar y la huella SHA-256 al terminar. Hay un interruptor para usar solo wifi.
+  espacio antes de empezar y la huella SHA-256 al terminar. Hay un interruptor para usar solo wifi. Si el mapa se vuelve a publicar
+  mientras se baja, sigue con el nuevo y conserva lo que no ha cambiado.
+- **Comprobar y reparar**: en Ajustes se repasan las huellas de lo instalado y se baja otra vez solo lo dañado.
 - **Rutas largas**: zona de salida + red + zona de llegada, con varias paradas en regiones distintas. Si entre medias falta un
   país, se avisa de dónde no habrá mapa ni recálculo.
 - **Recálculo** sin conexión en la zona en la que se está; al volver la red, se pone al día.
@@ -65,7 +70,7 @@ León–Barcelona–Valencia–Sevilla (1.814 km) en 2,3 s; Barcelona–Niza–M
 - **Cruzar el mar entre zonas**: Barcelona–Palma, Nápoles–Palermo, Dublín–Londres o el Eurotúnel. Los ferris están dentro de
   cada zona, pero no en las redes internacionales.
 - **Tráfico, incidencias y precios**: necesitan conexión. No se enseñan los últimos como si fueran de ahora.
-- **Países sin publicar**: la app lo dice.
+- **Viajes por tres o más países que no están juntos en ninguna red**: se avisa y no se calculan.
 
 ## 5. Actualizar
 
@@ -73,9 +78,13 @@ Cada fichero lleva la fecha en el nombre y el anterior sigue disponible mientras
 con lo instalado y baja solo lo que ha cambiado: lugares, rutas y mapa por separado. Lo instalado funciona hasta que lo nuevo
 está entero y comprobado.
 
-Los mapas se rehacen a mano, país a país, cambiando `tools/mundo/lote.txt`: 87 países son muchas horas y muchas descargas de servidores
-gratuitos, y las carreteras cambian despacio. Los lugares, que cambian más, sí tienen su tarea programada
-([`live-places.md`](live-places.md)), a la espera de autorización.
+**Por trozos.** Los ficheros grandes se publican con un índice de sus trozos. Si solo han cambiado unas calles, se bajan esos trozos y los demás
+se copian de lo que ya hay en el teléfono. Los paquetes son estables: los mismos datos dan el mismo fichero, byte a byte, aunque se
+generen otro día. Cuánto se ahorra de verdad, medido, está en [`live-places.md`](live-places.md#10-lo-nuevo-de-la-rc4).
+
+**Los mapas se rehacen a mano**, país a país, cambiando `tools/mundo/lote.txt`: son 139 GB, muchas horas y muchas descargas de servidores
+gratuitos, y las carreteras cambian despacio. Los lugares, que cambian más, se actualizan solos
+([`live-places.md`](live-places.md#6-actualizar-sin-romper)).
 
 ## 6. Límites de lo que se usa y cómo ampliarlo
 
@@ -83,12 +92,13 @@ gratuitos, y las carreteras cambian despacio. Los lugares, que cambian más, sí
 | --- | --- | --- |
 | GitHub Releases | 2 GB por fichero y 1.000 ficheros por Release | Una Release por continente; caben los países de Europa con sus zonas |
 | GitHub Actions | 6 horas por trabajo, 16 GB de memoria, 14 GB libres de disco (más con limpieza) | Los países muy grandes hay que partirlos por regiones |
-| Geofabrik | Servicio gratuito; corta a quien baja demasiado a la vez | Pocos países a la vez y sin insistir. Para el mundo entero, bajar el planeta una vez y recortarlo |
+| Geofabrik | Servicio gratuito; corta a quien baja demasiado a la vez | Pocos países a la vez y sin insistir. Para rehacer el mundo entero con frecuencia, bajar el planeta una vez y recortarlo en un servidor propio |
 | OpenFreeMap (mapa en línea) | Sin garantía de servicio | Las teselas de la app nunca se bajan en masa; los mapas sin conexión son propios |
 
-**Coste de tener el mundo entero.** Con lo publicado se puede estimar el tamaño (ver el catálogo). En GitHub no se paga ni el
-espacio ni la descarga de un proyecto público, pero no es una red de distribución con garantías. Para una versión comercial, lo
-razonable es un almacenamiento con salida gratuita y un servidor que genere: números en [`costes.md`](costes.md).
+**Lo que ocupa el mundo entero**: 139 GB de mapas y rutas en 2.215 zonas, y 25 GB de lugares. En GitHub no se paga ni el espacio ni la
+descarga de un proyecto público, pero no es una red de distribución: vale para generar, comprobar y publicar, no para servir a mucha gente.
+Con `ATAJO_DATOS` se cambia de sitio sin volver a generar nada ([`google-play.md`](google-play.md)); los presupuestos están en
+[`costes.md`](costes.md).
 
-**Orden propuesto**: terminar América y Asia por demanda, después África y Oceanía, y dejar para el final los países enormes con
-extractos partidos por regiones (Rusia, China, India, Estados Unidos y Brasil enteros).
+**Los países enormes** (Rusia, China, India, Estados Unidos, Brasil, Canadá) van partidos por regiones: ninguna descarga obliga a bajar el
+país entero.

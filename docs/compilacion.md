@@ -1,14 +1,15 @@
 # Cómo compilar Atajo
 
-Dos caminos: el script `android/build.sh` (el que se ha usado y verificado para la 2.0, sin Gradle) y el proyecto Gradle (conservado, sin verificar en esta versión).
+El camino comprobado es `android/build.sh`, sin Gradle. El proyecto Gradle se conserva sin verificar.
 
 ## Requisitos
 
 - Node.js 22 o posterior y npm.
 - JDK 11 o posterior (se compila a Java 8).
-- `android.jar` de la plataforma 36, `aapt2`, y `d8` o `dx.jar` (con un Android SDK instalado basta definir `ANDROID_HOME`).
-- Python 3 con el paquete `cryptography` (`pip install cryptography`).
-- Para firmar: un almacén PKCS#12 propio y `android/keystore.properties` (ver abajo). **Nunca se suben a Git.**
+- `android.jar` de la plataforma 36, `aapt2`, y `d8` o `dx.jar`. Con un Android SDK instalado basta `ANDROID_HOME`.
+- Python 3 con `cryptography` (`pip install cryptography`).
+- Para firmar: un almacén PKCS#12 propio y `android/keystore.properties`. **Nunca se suben a Git.**
+- Para el App Bundle: `bundletool.jar` ([publicado por Google](https://github.com/google/bundletool)).
 
 ## Web
 
@@ -20,74 +21,86 @@ npm test            # pruebas unitarias
 node build.mjs      # genera web/dist
 ```
 
-El mismo código se compila dos veces: `app.js`, con MapLibre 6 (WebGL 2), y `app-gl1.js`, con MapLibre 5 (WebGL 1).
-`arranque.js` carga el primero y solo pasa al segundo si el equipo no admite WebGL 2.
+Salen tres programas: `app.js`, con MapLibre 6 (WebGL 2); `app-gl1.js`, con MapLibre 5 (WebGL 1); y `buscador.js`, el buscador en su propio
+hilo. `arranque.js` carga el primero y solo pasa al segundo si el equipo no admite WebGL 2.
 
 ## APK oficial
 
 ```bash
 cd android
-cat > keystore.properties <<'EOF'
+cat > keystore.properties <<'FIN'
 storeFile=atajo.keystore
 keyAlias=atajo
 storePassword=…
-EOF
-bash build.sh               # compila la web, la copia a assets/www, compila y firma
-# → android/build/Atajo-2.0.0.apk
+FIN
+bash build.sh       # compila la web, la copia a assets/www, compila y firma
+# → android/build/Atajo-2.0.0-RC4.apk
 ```
 
-Variables útiles: `ANDROID_JAR`, `AAPT2`, `D8` o `DX_JAR`. Con `bash build.sh --sin-web` no se recompila la web.
+| Variable | Para qué |
+| --- | --- |
+| `ANDROID_JAR`, `AAPT2`, `D8` o `DX_JAR` | Herramientas sueltas, sin SDK |
+| `EVAL=1` | Versión de evaluación, con otra clave y otro identificador |
+| `AAB=1` y `BUNDLETOOL` | Además, el App Bundle para Google Play |
+| `ATAJO_DATOS` | De dónde se bajan mapas y lugares: direcciones `https` separadas por comas. Sin decir nada, las Releases del proyecto |
+| `--sin-web` | No volver a compilar la web |
 
-> **Para que un APK actualice a la versión instalada hace falta la misma clave.** El APK oficial 2.0 se firma con la clave de la 1.0. Un APK firmado con otra clave no se puede instalar encima: Android obliga a desinstalar y se perderían los datos.
+> **Para que un APK actualice al instalado hace falta la misma clave.** El oficial se firma con la de la 1.0. Uno firmado con otra no se
+> puede instalar encima: Android obliga a desinstalar, y se perderían los datos.
 
-## APK de evaluación
-
-Se instala junto a la versión normal (identificador `app.atajo.eval`, nombre «Atajo Eval») y se firma con una clave de pruebas distinta:
+## Versión de evaluación y App Bundle
 
 ```bash
 cd android
-# eval.p12 y eval.properties: clave de pruebas local (fuera de Git)
-EVAL=1 bash build.sh
-# → android/build/Atajo-2.0.0-eval.apk
+EVAL=1 bash build.sh                                   # eval.p12 y eval.properties: clave de pruebas, fuera de Git
+EVAL=1 AAB=1 BUNDLETOOL=/ruta/bundletool.jar bash build.sh   # además, android/build/Atajo-2.0.0-RC4-eval.aab
 ```
+
+Se instala junto a la normal (`app.atajo.eval`, «Atajo Eval»). El App Bundle se valida con `bundletool`; no se publica nada.
 
 ## Verificar un APK
 
 ```bash
 python3 -m venv /tmp/v && /tmp/v/bin/pip install androguard apksigtool
-/tmp/v/bin/python android/tools/apkcheck.py android/build/Atajo-2.0.0.apk   # firma, identificador, versión, permisos
-/tmp/v/bin/python android/tools/apilevel.py android/build/classes "$ANDROID_HOME/platforms/android-24/android.jar"   # API usada por encima de Android 7 sin comprobar la versión
+/tmp/v/bin/python android/tools/apkcheck.py android/build/Atajo-2.0.0-RC4.apk   # firma, identificador, versión, permisos
+/tmp/v/bin/python android/tools/apilevel.py android/build/classes "$ANDROID_HOME/platforms/android-24/android.jar"
 ```
 
-## Pruebas completas
+La segunda orden busca llamadas a Android posteriores a la versión 7 sin comprobar antes la versión.
+
+## Pruebas
 
 ```bash
 cd web
-export ATAJO_TESTDATA=/ruta/a/datos   # datos de prueba generados con web/test/data/build.py
-node test/e2e/flows.mjs               # navegador: flujos completos con servicios simulados
+export ATAJO_TESTDATA=/ruta/a/datos   # datos de prueba, ver web/test/data/README.md
+node test/e2e/flows.mjs               # recorridos en el navegador
+MOTOR=gl1 node test/e2e/flows.mjs     # los mismos, con el motor de mapa anterior
+node test/e2e/pantallas.mjs           # todas las pantallas en siete aparatos: nada fuera de sitio
 bash ../android/simulator/build.sh    # Android simulado
-node test/e2e/native.mjs 24,35        # código Java real en Android 7 y Android 15
-node test/perf/measure.mjs --dist dist --label 2.0 --profile equilibrado --runs 3 --out perf.json
+node test/e2e/native.mjs 24,33,36     # el código Java en Android 7, 13 y 16
+ATAJO_DIST_RC3=<web de la RC3> node test/e2e/upgrade-rc3.mjs   # actualizar sin perder nada
 (cd ../server && node --test)
+(cd .. && python3 -m unittest tools/atlas/test_*.py)
 ```
 
-Los datos de prueba (calles reales de un extracto de OpenStreetMap trasladado a Madrid) no van en Git por su tamaño: `web/test/data/README.md` explica cómo generarlos.
+**Emuladores de Android de verdad**: cambiar `tools/emulador/lote.txt` lanza `.github/workflows/emuladores.yml` en nueve aparatos virtuales.
+En un ordenador con aceleración: `tools/emulador/crear.sh prueba 35 1080 2400 420 3072 gestos` y después
+`node tools/emulador/probar.mjs <carpeta de APK depurables> <resultados> prueba`.
 
-La prueba de actualización desde la 1.0 y su preparación están en [`pruebas.md`](pruebas.md); el consumo en reposo se mide con `node test/perf/idle.mjs --dist dist --label 2.0 --runs 3`.
+**Rendimiento**: `node test/perf/compare.mjs --rounds 5 --out salida RC3=<dir> RC4=dist`; el consumo en reposo, con `test/perf/idle.mjs`, y los
+bloqueos al escribir, con `test/perf/busqueda.mjs`.
 
 ## Dossier en PDF
 
+Las capturas se hacen en GitHub Actions con los servicios de verdad (`tools/sondas/capturas.sh`). Las cifras salen de lo publicado y de lo
+medido.
+
 ```bash
-# Capturas de la app con los servicios de verdad: tools/sondas/capturas.sh, en GitHub Actions
-python3 tools/dossier/datos_rc3.py mapas.json lugares.json pasada3.json cobertura.json pruebas.json > datos-rc3.json
-node --experimental-strip-types tools/dossier/mapa.ts mapas.json lugares.json mapa.svg
-python3 tools/dossier/build_rc3.py capturas/ datos-rc3.json mapa.svg dossier.html
-node tools/dossier/imprimir.mjs dossier.html Atajo-2.0.0-RC3-dossier.pdf
+python3 tools/dossier/build_rc4.py capturas/ datos.json mapa.svg dossier.html
+node tools/dossier/imprimir.mjs dossier.html Atajo-2.0.0-RC4-dossier.pdf
 ```
 
-Las cifras salen de lo publicado y de lo medido; `pruebas.json` lleva el resultado de las pruebas y las huellas de los APK. `imprimir.mjs`
-usa el Chromium de Playwright.
+## Gradle (sin verificar)
 
-## Gradle (sin verificar en la 2.0)
-
-`android/app/build.gradle.kts` declara `compileSdk 36`, `targetSdk 35`, `minSdk 24`, `versionCode 20003` y `versionName "2.0.0-RC3"`. Faltan los lanzadores y el JAR del wrapper de Gradle; con Gradle 8.13 instalado: `gradle :app:assembleDebug` desde `android/`. Copia antes `web/dist` a `app/src/main/assets/www`.
+`android/app/build.gradle.kts` declara `compileSdk 36`, `targetSdk 36`, `minSdk 24`, `versionCode 20004` y `versionName "2.0.0-RC4"`. Faltan
+los lanzadores y el JAR de Gradle; con Gradle 8.13 instalado: `gradle :app:assembleDebug` desde `android/`.
