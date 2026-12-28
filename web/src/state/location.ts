@@ -1,7 +1,7 @@
 import { computed, signal } from '@preact/signals';
 import { host, on } from '../native/bridge.ts';
 import type { Fix } from '../types.ts';
-import { JumpFilter, qualityOf, type LocQuality } from '../nav/fixes.ts';
+import { JumpFilter, qualityOf, usable, type LocQuality } from '../nav/fixes.ts';
 
 export type LocStatus = 'idle' | 'asking' | 'searching' | 'ok' | 'denied' | 'off';
 
@@ -24,11 +24,19 @@ export const muted = { real: false };
 export const gnss = signal<{ used: number; view: number; t: number } | null>(null);
 /** Si el coche se mueve, según el acelerómetro (solo navegando). */
 export const motion = signal<'moving' | 'still' | 'unknown'>('unknown');
+/** Cuánto ha girado el coche desde que empezó la ruta (grados, como las agujas del reloj), según el giroscopio. */
+export const turned = signal<{ v: number; t: number } | null>(null);
 /** false si Android puede dormir la app para ahorrar batería. */
 export const batteryFree = signal(true);
+/** true si el ahorro de batería que hay puesto apaga la ubicación al apagar la pantalla. */
+export const darkOff = signal(false);
+/** Segundos que tardó el receptor en dar la primera posición esta vez. */
+export const firstFix = signal<number | null>(null);
 /** Reloj lento para envejecer la última posición sin redibujar a cada segundo. */
 export const clock = signal(Date.now());
 setInterval(() => !document.hidden && (clock.value = Date.now()), 5000);
+// Al volver a la app, la posición que había puede ser de hace horas: no se enseña como actual ni un instante
+document.addEventListener('visibilitychange', () => !document.hidden && (clock.value = Date.now()));
 
 export type { LocQuality };
 /** Qué se puede decir de la posición ahora mismo (ver qualityOf). */
@@ -38,7 +46,7 @@ const jumps = new JumpFilter();
 
 export function pushFix(f: Fix, simulated = false) {
   if (muted.real && !simulated) return;
-  if (!simulated && !jumps.accept(fix.value, f)) return;
+  if (!simulated && (!usable(f, Date.now()) || !jumps.accept(fix.value, f))) return;
   fix.value = f;
   if (locStatus.value !== 'ok') locStatus.value = 'ok';
   for (const fn of subs) fn(f);
@@ -49,12 +57,15 @@ on('loc', (p: { lat: number; lng: number; acc: number; speed: number; brg: numbe
 );
 on('gnss', (g: { used: number; view: number }) => (gnss.value = { ...g, t: Date.now() }));
 on('motion', (m: { state: 'moving' | 'still' | 'unknown' }) => (motion.value = m.state));
+on('turn', (v: number) => (turned.value = { v, t: Date.now() }));
+on('firstfix', (ms: number) => (firstFix.value = Math.round(ms / 1000)));
 on('heading', (d: number) => (compass.value = d));
 /** false si solo se ha dado permiso para la ubicación aproximada (Android 12+) */
 export const precise = signal(true);
 
-on('locstatus', (s: { granted: boolean; fine?: boolean; enabled: boolean; battery?: boolean }) => {
+on('locstatus', (s: { granted: boolean; fine?: boolean; enabled: boolean; battery?: boolean; darkOff?: boolean }) => {
   precise.value = s.fine !== false;
+  darkOff.value = !!s.darkOff;
   if (s.battery !== undefined) batteryFree.value = s.battery;
   if (!s.granted) locStatus.value = 'denied';
   else if (!s.enabled) locStatus.value = 'off';

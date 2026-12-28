@@ -157,9 +157,37 @@ await test('botón de voz del manos libres: abre el dictado, con la app cerrada 
   await x.sys('grant', { p: FINE }); await x.open({ action: 'android.intent.action.VOICE_COMMAND' }); await x.p.waitForSelector('.find-box'); await wait(500); assert.equal(await heard(), 1, 'al arrancar');
   await x.sys('intent', { action: 'android.intent.action.VOICE_COMMAND' }); await wait(300); assert.equal(await heard(), 1, 'con la app abierta');
 });
-await test('cierre del proceso web: se recarga y ofrece seguir', (s) => s >= 26 && s !== 29, async (x) => {
+await test('el sistema cierra la página en plena ruta: sigue sola, con el servicio y el GPS en marcha', (s) => s >= 26 && s !== 29, async (x) => {
   await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box'); await x.sys('loc', { lat: A[1], lng: A[0], v: 0 }); await x.sys('intent', { data: `geo:${Z[1]},${Z[0]}` }); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card'); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await wait(500);
-  await x.sys('kill'); await p.reload(); await p.waitForSelector('text=Ibas hacia'); const s = await x.sys('state'); assert.equal(s.services, 0); assert.equal(s.wake, false); assert.equal(s.log.filter((l) => /^carga/.test(l)).length, 2);
+  await x.sys('kill'); let s = await x.sys('state'); assert.equal(s.services, 1, 'el servicio no se para mientras se recarga'); assert.match(s.subs, /1000/); await p.reload(); await p.waitForSelector('.sign'); assert.equal(await p.locator('text=Ibas hacia').count(), 0);
+  s = await until(x, (s) => s.log.some((l) => /DICE Sigo con la ruta/.test(l)), 'sigue sola'); assert.equal(s.services, 1); assert.equal(s.wake, true); assert.equal(s.log.filter((l) => /^carga/.test(l)).length, 2);
+  // Dos cierres seguidos no son falta de memoria: se explica, y no se queda el GPS encendido para nadie
+  await x.sys('kill'); s = await until(x, (s) => s.services === 0 && s.log.includes('texto en pantalla'), 'servicio parado'); assert.equal(s.wake, false); assert.match(s.subs, /2000/);
+});
+await test('el sistema cierra la página y no queda viaje que seguir: se para el servicio', (s) => [28, 35].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box'); await p.evaluate(() => { AtajoNative.navStart('{"title":"En ruta","text":""}'); AtajoNative.location('nav'); }); await until(x, (s) => s.services === 1, 'servicio');
+  await x.sys('kill'); await p.reload(); await p.waitForSelector('.find-box'); const s = await until(x, (s) => s.services === 0, 'servicio parado'); assert.equal(s.wake, false);
+});
+await test('la posición buena manda aunque el proveedor combinado dé una mala, y se pide ayuda si tarda', (s) => [24, 31, 35].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box'); const src = async () => (await events(x, 'loc')).map((l) => `${l.src} ${l.acc}`);
+  if (x.sdk >= 31) {
+    await x.sys('loc', { p: 'fused', lat: A[1], lng: A[0], acc: 900 }); await x.sys('loc', { p: 'gps', lat: A[1], lng: A[0], acc: 8 }); await x.sys('loc', { p: 'fused', lat: A[1] + 0.004, lng: A[0], acc: 900 }); await x.sys('loc', { p: 'network', lat: A[1] + 0.01, lng: A[0], acc: 600 }); await x.sys('loc', { p: 'fused', lat: A[1], lng: A[0], acc: 9 });
+    await eventsN(x, 'loc', 3); assert.deepEqual(await src(), ['fused 900', 'gps 8', 'fused 9']);
+  } else {
+    await x.sys('loc', { p: 'network', lat: A[1], lng: A[0], acc: 600 }); await x.sys('loc', { p: 'gps', lat: A[1], lng: A[0], acc: 8 }); await x.sys('loc', { p: 'network', lat: A[1] + 0.01, lng: A[0], acc: 600 });
+    await eventsN(x, 'loc', 2); assert.deepEqual(await src(), ['network 600', 'gps 8']);
+  }
+  // Un cuarto de minuto sin nada reciente: se piden la hora y las órbitas de los satélites
+  await wait(15500); const s = await x.sys('state'); assert.deepEqual(s.log.filter((l) => /^ayuda GPS/.test(l)), ['ayuda GPS force_time_injection', x.sdk >= 31 ? 'ayuda GPS force_psds_injection' : 'ayuda GPS force_xtra_injection']);
+});
+await test('giro del coche en ruta, permiso que llega con la ruta empezada y ahorro de batería que apaga el GPS', (s) => [24, 28, 35].includes(s), async (x) => {
+  await x.sys('power', { save: 1, level: 40, location: 1 }); await x.open(); const p = x.p; await p.waitForSelector('.card-loc');
+  assert.equal(await p.evaluate(() => JSON.parse(AtajoNative.info()).darkOff), x.sdk >= 28);
+  await p.evaluate(() => AtajoNative.navStart('{"title":"En ruta","text":"Casa"}')); await wait(200); assert.equal((await x.sys('state')).services, 0, 'sin permiso no puede haber servicio de ubicación');
+  await p.evaluate(() => { AtajoNative.location('nav'); AtajoNative.requestLocation(); }); await wait(200); if (/POST_NOTIFICATIONS/.test((await x.sys('state')).requested)) { await x.sys('answer', { ok: 1 }); await p.evaluate(() => AtajoNative.requestLocation()); await wait(200); } await x.sys('answer', { ok: 1 });
+  let s = await until(x, (s) => s.services === 1 && /En ruta/.test(s.notification), 'el servicio arranca al dar el permiso'); assert.equal(s.gyro, true);
+  await x.sys('giro', { deg: 90 }); await wait(600); await x.sys('giro', { deg: -30 }); await wait(600); await x.sys('giro', { deg: 0 }); const t = await eventsN(x, 'turn', 3); assert.ok(Math.abs(Math.max(...t) - 90) < 6 && Math.abs(t.at(-1) - 60) < 6, JSON.stringify(t));
+  await p.evaluate(() => { AtajoNative.navStop(); AtajoNative.location('browse'); }); s = await until(x, (s) => !s.gyro && s.services === 0, 'giroscopio apagado al terminar');
 });
 await test('voces, dictado, teclado y llamadas', (s) => [24, 29, 35].includes(s), async (x) => {
   await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await x.sys('loc', { lat: A[1], lng: A[0] }); await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head'); await p.click('.row >> text=Voz y sonido'); await wait(400); const v = await p.evaluate(() => JSON.parse(AtajoNative.voices())); assert.deepEqual(v.map((z) => [z.id, z.region, z.net]), [['es-es-a', 'ES', false], ['es-es-net', 'ES', true], ['spa-b', 'ES', false], ['es-us-x', 'US', false]]);

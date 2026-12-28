@@ -186,7 +186,8 @@ function LocChip() {
 /** Aviso cuando falta el permiso o el GPS está apagado. */
 export function LocationCard() {
   const s = locStatus.value;
-  if (!['idle', 'denied', 'off'].includes(s) || screen.value.id !== 'explore') return null;
+  // En ruta lo dice la pantalla de navegación, junto al cartel
+  if (!['idle', 'denied', 'off'].includes(s) || screen.value.id !== 'explore' || session.value || free.value) return null;
   return (
     <div class="card-loc" role="status">
       <i class="dot pink"><Icon n="navigation-arrow" s={20} /></i>

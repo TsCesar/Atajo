@@ -30,8 +30,9 @@ import java.util.Locale;
  * Posición, satélites, brújula y movimiento.
  *
  * Se escuchan a la vez el proveedor combinado del teléfono (Android 12+), el GPS y la red (antenas y
- * wifi), y se usa el mejor que esté vivo. Cada posición lleva su origen y su antigüedad para que la
- * página no presente nunca una posición vieja o aproximada como si fuera una medida exacta.
+ * wifi), y se usa el mejor que esté vivo: por su precisión, no solo por su nombre. Cada posición lleva su
+ * origen y su antigüedad para que la página no presente nunca una posición vieja o aproximada como si fuera
+ * una medida exacta.
  */
 final class Locator implements LocationListener, SensorEventListener {
     private static final String FUSED = "fused";
@@ -45,7 +46,18 @@ final class Locator implements LocationListener, SensorEventListener {
     private boolean on;
     private boolean nav;
     private int lastRank = 9;
+    private float lastAcc = 9999;
     private long lastAt;
+
+    /** Lo que se espera a la primera posición antes de pedir datos de ayuda al receptor, y cada cuánto como mucho. */
+    private static final long HELP_AFTER = 15000, HELP_EVERY = 30 * 60 * 1000L;
+    private long helpedAt;
+    private final Runnable help = new Runnable() {
+        @Override
+        public void run() {
+            assist();
+        }
+    };
 
     // brújula
     private Sensor rotation;
@@ -67,6 +79,15 @@ final class Locator implements LocationListener, SensorEventListener {
     private String motion = "unknown";
     private int stillWindows;
 
+    // giro del coche (giroscopio y gravedad), solo navegando: en un túnel con curvas dice por cuál se va
+    private Sensor gyro;
+    private Sensor gravity;
+    private final float[] up = new float[3];
+    private boolean upright;
+    private double yaw;
+    private double yawSent;
+    private long gyroAt;
+    private long turnAt;
 
     Locator(Activity a) {
         this.a = a;
@@ -112,8 +133,23 @@ final class Locator implements LocationListener, SensorEventListener {
         }
     }
 
+    /**
+     * ¿Apaga el ahorro de batería la ubicación al apagar la pantalla? En algunos móviles lo hace incluso en plena ruta. Android 9+.
+     */
+    boolean darkOff() {
+        if (Build.VERSION.SDK_INT < 28) return false;
+        PowerManager pm = (PowerManager) a.getSystemService(Context.POWER_SERVICE);
+        try {
+            if (pm == null || !pm.isPowerSaveMode()) return false;
+            int m = pm.getLocationPowerSaveMode();
+            return m == PowerManager.LOCATION_MODE_GPS_DISABLED_WHEN_SCREEN_OFF || m == PowerManager.LOCATION_MODE_ALL_DISABLED_WHEN_SCREEN_OFF || m == PowerManager.LOCATION_MODE_THROTTLE_REQUESTS_WHEN_SCREEN_OFF;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
     void report() {
-        MainActivity.emit("locstatus", "{\"granted\":" + granted() + ",\"fine\":" + fine() + ",\"enabled\":" + enabled() + ",\"battery\":" + batteryFree() + "}");
+        MainActivity.emit("locstatus", "{\"granted\":" + granted() + ",\"fine\":" + fine() + ",\"enabled\":" + enabled() + ",\"battery\":" + batteryFree() + ",\"darkOff\":" + darkOff() + "}");
     }
 
     /** Navegando se pide una posición por segundo; mirando el mapa basta con menos. */
@@ -147,6 +183,24 @@ final class Locator implements LocationListener, SensorEventListener {
         motion(nav);
         recent();
         quick();
+        ui.removeCallbacks(help);
+        ui.postDelayed(help, HELP_AFTER);
+    }
+
+    /**
+     * Sin una posición buena tras un rato, se le piden al receptor la hora y las órbitas de los satélites: con ellas la primera
+     * posición sale en segundos y no en minutos. Android las baja de su propio servidor; sin conexión, no hace nada.
+     */
+    private void assist() {
+        long now = SystemClock.elapsedRealtime();
+        if (!on || !fine() || (lastAt > 0 && now - lastAt < 5000 && lastAcc < 60) || (helpedAt > 0 && now - helpedAt < HELP_EVERY)) return;
+        helpedAt = now;
+        try {
+            lm.sendExtraCommand(LocationManager.GPS_PROVIDER, "force_time_injection", null);
+            lm.sendExtraCommand(LocationManager.GPS_PROVIDER, Build.VERSION.SDK_INT >= 31 ? "force_psds_injection" : "force_xtra_injection", null);
+        } catch (RuntimeException e) { // el receptor no lo admite
+            Log.w(MainActivity.TAG, e);
+        }
     }
 
     private void listen(String provider, long ms) {
@@ -160,6 +214,7 @@ final class Locator implements LocationListener, SensorEventListener {
     void pause() {
         satellites(false);
         motion(false);
+        ui.removeCallbacks(help);
         if (!on) return;
         on = false;
         lm.removeUpdates(this);
@@ -208,13 +263,24 @@ final class Locator implements LocationListener, SensorEventListener {
     public void onLocationChanged(Location l) {
         long at = l.getElapsedRealtimeNanos() / 1000000;
         int rank = rank(l);
-        if (at <= lastAt) return;
-        // La red salta cientos de metros: navegando solo se usa si el GPS lleva medio minuto callado
-        long patience = rank == 2 ? (nav ? 30000 : 10000) : 3500;
-        if (rank > lastRank && at - lastAt < patience) return;
+        if (at <= lastAt || !useful(rank, at - lastAt, l.hasAccuracy() ? l.getAccuracy() : 50f)) return;
         lastRank = rank;
         lastAt = at;
+        lastAcc = l.hasAccuracy() ? l.getAccuracy() : 50f;
         send(l, false);
+    }
+
+    /**
+     * ¿Se usa esta posición o la que ya hay? El proveedor combinado suele ser el mejor, pero en algunos móviles (sin servicios de
+     * Google, o recién encendidos) da la de las antenas cuando el GPS ya tiene la suya: entonces manda la precisa.
+     */
+    private boolean useful(int rank, long quiet, float acc) {
+        if (lastRank == 9) return true;
+        // La red salta cientos de metros: navegando solo se usa si el GPS lleva medio minuto callado
+        if (rank == 2) return lastRank == 2 || quiet >= (nav ? 30000 : 10000);
+        if (rank > lastRank) return quiet >= 3500 || acc * 2 < lastAcc;
+        // El combinado vuelve a mandar en cuanto no sea mucho peor que lo que daba el GPS
+        return lastRank != 1 || rank == 1 || quiet >= 3500 || acc <= Math.max(25, lastAcc * 2);
     }
 
     @SuppressWarnings("deprecation")
@@ -272,6 +338,11 @@ final class Locator implements LocationListener, SensorEventListener {
             }
 
             @Override
+            public void onFirstFix(int ms) {
+                MainActivity.emit("firstfix", String.valueOf(ms));
+            }
+
+            @Override
             public void onStopped() {
                 satsUsed = -1;
                 MainActivity.emit("gnss", "{\"used\":-1,\"view\":0}");
@@ -307,7 +378,9 @@ final class Locator implements LocationListener, SensorEventListener {
         if (sm == null || (accel != null) == want) return;
         if (!want) {
             sm.unregisterListener(this, accel);
-            accel = null;
+            if (gyro != null) sm.unregisterListener(this, gyro);
+            if (gravity != null) sm.unregisterListener(this, gravity);
+            accel = gyro = gravity = null;
             motion = "unknown";
             return;
         }
@@ -315,12 +388,40 @@ final class Locator implements LocationListener, SensorEventListener {
         filled = 0;
         stillWindows = 0;
         if (s != null && sm.registerListener(this, s, SensorManager.SENSOR_DELAY_UI)) accel = s;
+        // El giro solo sirve si se sabe dónde es arriba: el móvil puede ir de pie, tumbado o de lado
+        Sensor g = sm.getDefaultSensor(Sensor.TYPE_GRAVITY), w = sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
+        upright = false;
+        gyroAt = 0;
+        if (g == null || w == null || !sm.registerListener(this, g, SensorManager.SENSOR_DELAY_UI)) return;
+        gravity = g;
+        if (sm.registerListener(this, w, SensorManager.SENSOR_DELAY_GAME)) gyro = w;
     }
 
     @Override
     public void onSensorChanged(SensorEvent e) {
-        if (e.sensor != null && e.sensor.getType() == Sensor.TYPE_ACCELEROMETER) shake(e.values);
-        else turn(e);
+        int type = e.sensor == null ? Sensor.TYPE_ROTATION_VECTOR : e.sensor.getType();
+        if (type == Sensor.TYPE_ACCELEROMETER) shake(e.values);
+        else if (type == Sensor.TYPE_GYROSCOPE) spin(e.values, e.timestamp);
+        else if (type == Sensor.TYPE_GRAVITY) {
+            float n = (float) Math.sqrt(e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2]);
+            if (n < 5) return;
+            for (int i = 0; i < 3; i++) up[i] = e.values[i] / n;
+            upright = true;
+        } else turn(e);
+    }
+
+    /** Cuánto ha girado el coche desde que empezó la ruta, en grados y en el sentido de las agujas del reloj. */
+    private void spin(float[] w, long at) {
+        double dt = gyroAt == 0 ? 0 : (at - gyroAt) / 1e9;
+        gyroAt = at;
+        if (!upright || dt <= 0 || dt > 0.5) return;
+        // Alrededor de la vertical, visto desde arriba: lo positivo es al revés que las agujas del reloj
+        yaw -= Math.toDegrees(w[0] * up[0] + w[1] * up[1] + w[2] * up[2]) * dt;
+        long now = SystemClock.uptimeMillis();
+        if (now - turnAt < 500 || (Math.abs(yaw - yawSent) < 0.5 && now - turnAt < 2000)) return;
+        turnAt = now;
+        yawSent = yaw;
+        MainActivity.emit("turn", String.format(Locale.US, "%.1f", yaw));
     }
 
     /** Vibración en ventanas de unos 3 s: un coche en marcha vibra; parado (o el móvil quieto) casi nada. */

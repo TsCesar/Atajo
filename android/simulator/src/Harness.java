@@ -5,6 +5,7 @@ import android.app.*; import android.content.*; import android.os.*; import andr
 public class Harness {
     static Activity act; static LocationManager lm = new LocationManager(); static android.hardware.SensorManager sm = new android.hardware.SensorManager(); static android.net.ConnectivityManager net = new android.net.ConnectivityManager();
     static final ExecutorService BRIDGE = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "JavaBridge"); t.setDaemon(true); return t; });
+    static long giro = 1000000000L;
     static Object arg(Class<?> t, Object v, String where) {
         if (t == String.class) { if (v == JSONObject.NULL || v instanceof String) return v == JSONObject.NULL ? null : v; throw new IllegalArgumentException(where + ": esperaba texto y llega " + v); }
         if (t == boolean.class) { if (v instanceof Boolean) return v; throw new IllegalArgumentException(where + ": esperaba booleano y llega " + v); }
@@ -47,20 +48,23 @@ public class Harness {
             case "gnss": lm.satellites(Integer.parseInt(p.get("n")), Integer.parseInt(p.get("used"))); break;
             case "accel": { final double sd = Double.parseDouble(p.get("sd")); final int n = Integer.parseInt(p.getOrDefault("n", "96")); final Random rnd = new Random(7);
                 Sys.onMain(() -> { android.hardware.SensorEventListener l = sm.on.get(android.hardware.Sensor.TYPE_ACCELEROMETER); if (l == null) return null; for (int i = 0; i < n; i++) l.onSensorChanged(new android.hardware.SensorEvent(android.hardware.Sensor.TYPE_ACCELEROMETER, 0f, 0f, (float) (9.81 + rnd.nextGaussian() * sd))); return null; }); break; }
+            // Un giro de tantos grados (a la derecha, positivo) con el móvil de pie: la gravedad va por el eje Y
+            case "giro": { final double deg = Double.parseDouble(p.get("deg")); Sys.onMain(() -> { android.hardware.SensorEventListener l = sm.on.get(android.hardware.Sensor.TYPE_GYROSCOPE); if (l == null) return null; l.onSensorChanged(new android.hardware.SensorEvent(android.hardware.Sensor.TYPE_GRAVITY, 0f, 9.81f, 0f));
+                for (int i = 0; i <= 50; i++) { android.hardware.SensorEvent e = new android.hardware.SensorEvent(android.hardware.Sensor.TYPE_GYROSCOPE, 0f, (float) (-Math.toRadians(deg)), 0f); e.timestamp = (giro += 20000000L); l.onSensorChanged(e); } return null; }); break; }
             case "net": net.change(!"0".equals(p.get("on")), !"0".equals(p.getOrDefault("wifi", "1")), "1".equals(p.get("metered"))); break;
             case "battery": android.os.PowerManager.ignoring = "1".equals(p.get("free")); break;
-            case "power": android.os.PowerManager.saver = "1".equals(p.get("save")); android.os.PowerManager.thermal = Integer.parseInt(p.getOrDefault("thermal", "0")); android.os.BatteryManager.level = Integer.parseInt(p.getOrDefault("level", "80")); android.os.BatteryManager.charging = "1".equals(p.get("charging")); break;
+            case "power": android.os.PowerManager.saver = "1".equals(p.get("save")); android.os.PowerManager.location = Integer.parseInt(p.getOrDefault("location", "0")); android.os.PowerManager.thermal = Integer.parseInt(p.getOrDefault("thermal", "0")); android.os.BatteryManager.level = Integer.parseInt(p.getOrDefault("level", "80")); android.os.BatteryManager.charging = "1".equals(p.get("charging")); break;
             case "doc": { final Intent i = new Intent(); if (p.containsKey("name")) i.setData(Uri.parse("content://prueba/" + p.get("name"))); final int code = act.speechCode; Sys.onMain(() -> { act.doResult(code, p.containsKey("name") ? -1 : 0, i); return null; }); break; }
         }
         JSONObject o = new JSONObject(); JSONArray l = new JSONArray(), c = new JSONArray(); synchronized (Sys.log) { for (String s : Sys.log) l.put(s); if (p.containsKey("clear")) Sys.log.clear(); } synchronized (Sys.crashes) { for (String s : Sys.crashes) c.put(s); }
-        o.put("accel", sm.on.containsKey(android.hardware.Sensor.TYPE_ACCELEROMETER)).put("gnssCb", lm.gnss != null);
+        o.put("accel", sm.on.containsKey(android.hardware.Sensor.TYPE_ACCELEROMETER)).put("gyro", sm.on.containsKey(android.hardware.Sensor.TYPE_GYROSCOPE)).put("gnssCb", lm.gnss != null);
         o.put("log", l).put("crashes", c).put("notification", Sys.notification).put("wake", Sys.wake).put("ducked", android.media.AudioManager.ducked).put("requested", Sys.requested).put("subs", lm.subs.toString()).put("services", Service.live.size()).put("onLock", act != null && act.onLock).put("compass", sm.l != null).put("paused", android.webkit.WebView.live != null && android.webkit.WebView.live.paused);
         return o.toString();
     }
     public static void main(String[] a) throws Exception {
         final int proxy = Integer.parseInt(a[1]);
         URL.setURLStreamHandlerFactory(pr -> !pr.equals("https") ? null : new URLStreamHandler() { protected URLConnection openConnection(URL u) throws IOException { return new URL("http://127.0.0.1:" + proxy + "/" + u.getHost() + u.getFile()).openConnection(); } });
-        for (String s : new String[]{"INTERNET", "ACCESS_NETWORK_STATE", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_LOCATION", "FOREGROUND_SERVICE_DATA_SYNC", "WAKE_LOCK", "VIBRATE"}) Sys.granted.add("android.permission." + s);
+        for (String s : new String[]{"INTERNET", "ACCESS_NETWORK_STATE", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_LOCATION", "FOREGROUND_SERVICE_DATA_SYNC", "ACCESS_LOCATION_EXTRA_COMMANDS", "WAKE_LOCK", "VIBRATE"}) Sys.granted.add("android.permission." + s);
         Sys.services.put("location", lm); Sys.services.put("sensor", sm); Sys.services.put("audio", new android.media.AudioManager()); Sys.services.put("notification", new NotificationManager()); Sys.services.put("power", new PowerManager()); Sys.services.put("vibrator", new Vibrator()); Sys.services.put("connectivity", net); Sys.services.put("batterymanager", new android.os.BatteryManager());
         Sys.ttsInstalled = System.getProperty("notts") == null;
         HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", Integer.parseInt(a[0])), 0); s.setExecutor(Executors.newCachedThreadPool(r -> { Thread t = new Thread(r, "red-webview"); t.setDaemon(true); return t; }));

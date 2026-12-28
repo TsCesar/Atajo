@@ -6,7 +6,7 @@ import { host, on } from '../native/bridge.ts';
 import { leadDistance } from '../nav/hazards.ts';
 import { NavEngine, Simulator, type NavState } from '../nav/engine.ts';
 import { insertIndex } from '../nav/smartstops.ts';
-import { onOffline, onReconnect } from './net.ts';
+import { conn, onOffline, onReconnect } from './net.ts';
 import { regionFor } from '../offline/regions.ts';
 import { fmtClock, fmtDist, fmtDur, heading, sayDist, target } from '../nav/phrases.ts';
 import { hazardPhrase } from '../nav/sayings.ts';
@@ -14,9 +14,10 @@ import { maneuverPng } from '../ui/maneuver.ts';
 import { motorized } from '../types.ts';
 import type { Fix, Hazard, Place, Route } from '../types.ts';
 import { view } from '../map/view.ts';
+import { kvDel, kvGet, kvSet } from '../offline/db.ts';
 import { fetchTiles, tilesAlong } from '../offline/tiles.ts';
-import { angDiff, bearing, dist, simplify, type LngLat } from '../util/geo.ts';
-import { fix, locationMode, motion, muted, onFix, pushFix, useCompass } from './location.ts';
+import { angDiff, bearing, dist, Line, simplify, type LngLat } from '../util/geo.ts';
+import { fix, gnss, locationMode, motion, muted, onFix, pushFix, turned, useCompass } from './location.ts';
 import { save, settings } from './settings.ts';
 import { hush, say } from './speaker.ts';
 import { audible, incidentList, loadTraffic, onRoute, radarList } from './traffic.ts';
@@ -81,6 +82,10 @@ export const free = signal<{ road: RoadHere | null; alert: { h: Hazard; d: numbe
 let engine: NavEngine | null = null;
 // El acelerómetro solo habla navegando; se reenvía al motor en cuanto cambia
 motion.subscribe((m) => engine?.setMotion(m));
+turned.subscribe((y) => y && engine?.setTurn(y.v, y.t));
+gnss.subscribe((g) => engine?.setSky(g && g.used >= 0 ? g.used : null, Date.now()));
+/** Una posición de hace más de esto no dice dónde se está al empezar: se espera a otra. */
+const FRESH_MS = 20_000;
 let sim: Simulator | null = null;
 let simTimer = 0;
 export const simSpeed = signal(1);
@@ -90,6 +95,7 @@ let lastRefresh = 0;
 let passed = new Set<string>();
 let knownClosures = new Set<string>();
 let retryAt = 0;
+let upgradeAt = 0;
 
 function makeEngine(route: Route): NavEngine {
   const e = new NavEngine(route, {
@@ -103,14 +109,41 @@ function makeEngine(route: Route): NavEngine {
     },
   });
   e.setHazards(audible(alertsOn(route)));
+  // Lo que dicen los sensores solo llega cuando cambia: un motor nuevo tiene que saber lo que ya se sabía
+  e.setMotion(motion.value);
+  if (turned.value) e.setTurn(turned.value.v, turned.value.t);
+  if (gnss.value && gnss.value.used >= 0) e.setSky(gnss.value.used, gnss.value.t);
   return e;
 }
 
-export function start(route: Route, stops: Place[], simulate = false) {
+/** Desde dónde se pide otra ruta en marcha: la última posición medida o, sin señal, donde se calcula que se va. */
+function origin(): Fix | null {
+  const s = nav.value;
+  return s?.gps === 'estimated' ? { lng: s.at[0], lat: s.at[1], acc: s.uncertainty, speed: s.speed, brg: s.brg, t: Date.now() } : fix.value;
+}
+
+/** Cambia la ruta en marcha sin soltar lo que se sabe de la posición: si se iba calculando, se sigue calculando. */
+function swap(route: Route, ses: Session, stops = ses.stops) {
+  const old = engine, blind = nav.value?.gps === 'estimated' || nav.value?.gps === 'lost', f = fix.value;
+  engine = makeEngine(route);
+  session.value = { ...ses, stops, route };
+  each((h) => h.route?.(route, session.value!));
+  if (sim) {
+    sim = new Simulator(route);
+    muted.real = true;
+  }
+  onRouteCache = alertsOn(route);
+  const now = Date.now();
+  if (old && blind && !sim) publish(engine.adopt(old, now));
+  else if (f) publish(engine.update({ ...f, t: now }));
+}
+
+/** `again`: se retoma un viaje cortado, así que no se está al principio de la ruta. */
+export function start(route: Route, stops: Place[], simulate = false, again = false) {
   stop(false);
   arrived.value = null;
   engine = makeEngine(route);
-  engine.setMotion(motion.value);
+  if (again) engine.resume();
   knownClosures = new Set(onRoute(route).filter((x) => x.h.kind === 'closed').map((x) => x.h.id));
   passed = new Set();
   batch(() => {
@@ -125,20 +158,20 @@ export function start(route: Route, stops: Place[], simulate = false) {
   useCompass(route.mode === 'foot');
   host?.screenOn(true);
   host?.navStart(JSON.stringify({ title: 'Navegando', text: stops[stops.length - 1]?.name ?? '' }));
-  say({ text: engine.intro(), prio: 1 });
+  say({ text: again ? `Sigo con la ruta hacia ${stops[stops.length - 1]?.name ?? 'tu destino'}.` : engine.intro(), prio: 1 });
 
-  const f = fix.value;
-  const c = route.line.coords[0];
-  const first: Fix = simulate || !f ? { lng: c[0], lat: c[1], acc: 5, speed: 0, brg: route.line.segBearing(0), t: Date.now() } : { ...f, t: Date.now() };
+  // Sin una posición de ahora mismo no se da ninguna por buena: el motor espera a que llegue, y la pantalla lo dice
+  const f = fix.value, now = Date.now(), c = route.line.coords[0];
+  const first: Fix | null = simulate ? { lng: c[0], lat: c[1], acc: 5, speed: 0, brg: route.line.segBearing(0), t: now } : f && !f.old && now - f.t < FRESH_MS ? { ...f, t: now } : null;
   if (simulate) {
     sim = new Simulator(route);
-    simLoop(first.t);
+    simLoop(now);
   }
   each((h) => h.start?.(session.value!));
-  publish(engine.update(first));
+  publish(first ? engine.update(first) : engine.tick(now));
   view.set({ driving: true });
   view.cursor(route.mode === 'foot' ? 'arrow' : settings.value.cursor);
-  view.fix(first);
+  view.fix(first ?? { lng: c[0], lat: c[1], acc: 0, speed: 0, brg: route.line.segBearing(0), t: now });
   view.startFollow();
   clock = window.setInterval(tick, 1000);
   lastRefresh = Date.now();
@@ -174,6 +207,11 @@ function tick() {
   const now = Date.now();
   if (!sim) publish(engine.tick(now));
   if (nav.value?.status === 'off' && !rerouting.value && now > retryAt && fix.value) reroute(fix.value);
+  // Una ruta calculada en el teléfono con la conexión floja se cambia por una en línea en cuanto se puede
+  if (session.value.route.source === 'offline' && conn.value === 'online' && !rerouting.value && now > upgradeAt && fix.value && nav.value?.gps === 'ok') {
+    upgradeAt = now + 90e3;
+    void upgradeOnline(session.value, fix.value);
+  }
   if (prompt.value && now > prompt.value.until) prompt.value = null;
   if (now - lastRefresh > 5 * 60e3) refresh();
   else shareIn(nav.value?.at);
@@ -192,8 +230,12 @@ function shareIn(at?: LngLat) {
 on('tick', tick);
 
 function publish(raw: NavState) {
-  const before = nav.value, ses = session.value;
+  const before = nav.value;
+  let ses = session.value;
   if (!ses) return;
+  // Al retomar un viaje puede haberse pasado ya alguna parada
+  const left = ses.route.stops.length - raw.stopsDone;
+  if (left > 0 && ses.stops.length > left) session.value = ses = { ...ses, stops: ses.stops.slice(-left) };
   let s = raw;
   for (const h of hooks) if (h.adjust) s = h.adjust(s, ses);
   nav.value = s;
@@ -204,14 +246,22 @@ function publish(raw: NavState) {
   each((h) => h.state?.(s, ses));
 }
 
-const TRIP = 'viaje';
+const TRIP = 'viaje', LIVE = 'ruta-en-curso';
 let savedStops: Place[] | null = null;
 let savedAt = 0;
+let savedRoute: Route | null = null;
+type Kept = Omit<Route, 'line'> & { coords: LngLat[] };
 
 /** Apunta a dónde íbamos, por si el teléfono cierra la app a medio camino. */
 function remember(ses: Session) {
   const now = Date.now();
-  if (ses.sim || (ses.stops === savedStops && now - savedAt < 30000)) return;
+  if (ses.sim) return;
+  if (ses.route !== savedRoute) {
+    // La ruta entera, para poder seguir por ella también sin conexión
+    const { line, ...rest } = (savedRoute = ses.route);
+    void kvSet(LIVE, { ...rest, coords: line.coords } satisfies Kept);
+  }
+  if (ses.stops === savedStops && now - savedAt < 30000) return;
   savedStops = ses.stops;
   savedAt = now;
   try {
@@ -220,12 +270,28 @@ function remember(ses: Session) {
 }
 
 function forget() {
-  savedStops = null;
+  savedStops = savedRoute = null;
   localStorage.removeItem(TRIP);
+  void kvDel(LIVE);
+}
+
+export interface Unfinished {
+  mode: Route['mode'];
+  stops: Place[];
+}
+
+/** Retoma un viaje cortado por la misma ruta que se llevaba, sin volver a calcularla: sirve igual sin conexión. */
+export async function pickUp(trip: Unfinished): Promise<boolean> {
+  const x = await kvGet<Kept>(LIVE);
+  if (!x || x.v.mode !== trip.mode || session.value || !x.v.coords?.length || x.v.stops.length < trip.stops.length) return false;
+  const { coords, ...rest } = x.v, route: Route = { ...rest, line: new Line(coords) };
+  view.showRoutes([route], 0, trip.stops.map((s, i, a) => ({ at: s.at, icon: i === a.length - 1 ? 'flag-checkered' : 'marker' })));
+  start(route, trip.stops, false, true);
+  return true;
 }
 
 /** Ruta que se quedó a medias hace menos de dos horas. */
-export function unfinished(): { mode: Route['mode']; stops: Place[] } | null {
+export function unfinished(): Unfinished | null {
   try {
     const x = JSON.parse(localStorage.getItem(TRIP) ?? 'null');
     localStorage.removeItem(TRIP);
@@ -300,16 +366,7 @@ export function placeHazards() {
 
 /** Pone una ruta ya calculada como la de la navegación en curso (por ejemplo, la que esquiva un corte). */
 function applyRoute(route: Route, ses: Session) {
-  if (session.value !== ses) return;
-  engine = makeEngine(route);
-  session.value = { ...ses, route };
-  each((h) => h.route?.(route, session.value!));
-  if (sim) {
-    sim = new Simulator(route);
-    muted.real = true;
-  }
-  onRouteCache = alertsOn(route);
-  if (fix.value) publish(engine.update({ ...fix.value, t: Date.now() }));
+  if (session.value === ses) swap(route, ses);
 }
 
 // Sin conexión se sigue con la ruta en memoria y los mapas guardados; al volver, se pone todo al día
@@ -320,12 +377,14 @@ onReconnect.add(() => {
   if (nav.value?.status === 'off' && !rerouting.value && fix.value) void reroute(fix.value);
   else if (ses.route.source === 'offline' && fix.value && !rerouting.value) void upgradeOnline(ses, fix.value);
 });
-onOffline.add(() => {
+/** Sin conexión, ¿puede el teléfono calcular otra ruta si hay un desvío? Lo dice la pantalla de navegación mientras no haya internet. */
+export const canReroute = signal(false);
+const lookBackup = () => {
   const ses = session.value;
-  if (!ses) return;
-  const covered = regionFor([ses.route.line.coords[0], ...ses.stops.map((p) => p.at)]);
-  toastSay(covered ? 'Sin conexión: sigo con la ruta; si te desvías, recalculo con la región descargada' : 'Sin conexión: sigo con la ruta y los mapas guardados');
-});
+  canReroute.value = !!ses && !!regionFor([ses.route.line.coords[0], ...ses.stops.map((p) => p.at)]);
+};
+onOffline.add(lookBackup);
+session.subscribe(() => conn.value === 'offline' && lookBackup());
 
 /** Al volver la conexión, una ruta calculada sin ella se cambia por una en línea (con tráfico si lo hay). */
 async function upgradeOnline(ses: Session, f: Fix) {
@@ -368,18 +427,11 @@ export async function reroute(f: Fix, exclude: LngLat[] = []) {
       avoid: settings.value.avoid,
       brg: f.speed && f.speed > 2 ? f.brg : null,
       exclude: closures,
+      urgent: true,
     });
     if (session.value !== ses && session.value?.stops !== ses.stops) return;
     const route = settings.value.trafficKey ? await withTraffic(r, settings.value.trafficKey).catch(() => r) : r;
-    engine = makeEngine(route);
-    session.value = { ...ses, route };
-    each((h) => h.route?.(route, session.value!));
-    if (sim) {
-      sim = new Simulator(route);
-      muted.real = true;
-    }
-    onRouteCache = alertsOn(route);
-    publish(engine.update({ ...(fix.value ?? f), t: Date.now() }));
+    swap(route, session.value ?? ses);
     loadTraffic(simplify(route.line.coords, 2000), undefined, route.roads.flatMap((x) => x.refs)).then(placeHazards);
   } catch {
     retryAt = Date.now() + 12000;
@@ -405,7 +457,7 @@ export function stopsWith(ses: Session, p: Place): Place[] {
 }
 
 export async function addStop(p: Place): Promise<boolean> {
-  const ses = session.value, f = fix.value;
+  const ses = session.value, f = origin();
   if (!ses || !f) return false;
   const stops = stopsWith(ses, p);
   rerouting.value = true;
@@ -414,16 +466,8 @@ export async function addStop(p: Place): Promise<boolean> {
     if (session.value !== ses) return false;
     const route = settings.value.trafficKey ? await withTraffic(r, settings.value.trafficKey).catch(() => r) : r;
     if (session.value !== ses) return false;
-    engine = makeEngine(route);
-    session.value = { ...ses, stops, route };
-    each((h) => h.route?.(route, session.value!));
-    if (sim) {
-      sim = new Simulator(route);
-      muted.real = true;
-    }
-    onRouteCache = alertsOn(route);
+    swap(route, ses, stops);
     view.showStops(stops.map((x, k, a) => ({ at: x.at, icon: k === a.length - 1 ? 'flag-checkered' : 'marker' })));
-    publish(engine.update({ ...(fix.value ?? f), t: Date.now() }));
     toastSay(`Parada añadida: ${p.name}`);
     return true;
   } catch {

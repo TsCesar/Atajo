@@ -1,7 +1,7 @@
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { host } from '../native/bridge.ts';
-import { batteryFree, clock, fix, gnss, locStatus, motion, precise, quality, requestLocation } from '../state/location.ts';
+import { batteryFree, clock, darkOff, firstFix, fix, gnss, locStatus, motion, precise, quality, requestLocation } from '../state/location.ts';
 import { conn, netInfo } from '../state/net.ts';
 import { nav, session } from '../state/nav.ts';
 import { say } from '../state/app.ts';
@@ -39,7 +39,7 @@ export function GpsDiagnostics() {
     return () => clearInterval(id);
   }, []);
   const f = fix.value, now = clock.value, g = gnss.value, s = nav.value, ses = session.value;
-  const method = ses && s?.estimated ? `Estimada sobre la ruta (sin señal), margen ±${s.uncertainty} m` : ses && s ? 'Ajustada a la ruta' : f ? QUALITY[quality.value] : 'Sin posición';
+  const method = ses && s ? { ok: 'Ajustada a la ruta', waiting: 'Esperando la primera posición buena', estimated: `Calculada sobre la ruta (sin señal), margen ±${s.uncertainty} m`, lost: `Sin señal: la última, de ${age(s.silent)}` }[s.gps] : f ? QUALITY[quality.value] : 'Sin posición';
   const rows: [string, string][] = [
     ['Estado', STATUS[locStatus.value] ?? locStatus.value],
     ['Proveedor', f ? SRC[f.src ?? ''] ?? f.src ?? 'Desconocido' : '—'],
@@ -47,6 +47,7 @@ export function GpsDiagnostics() {
     ['Antigüedad de la posición', f ? `${age(now - f.t)}${f.old ? ' (última conocida guardada)' : ''}` : '—'],
     ['Método', method],
     ['Satélites', g ? `${g.used} usados de ${g.view} a la vista (${age(now - g.t)})` : 'El teléfono no da el dato'],
+    ['Primera posición', firstFix.value !== null ? `A los ${firstFix.value} s de encender el GPS` : '—'],
     ['Velocidad', f?.speed != null ? `${Math.round(f.speed * 3.6)} km/h` : '—'],
     ['Movimiento', motion.value === 'moving' ? 'En marcha' : motion.value === 'still' ? 'Parado' : 'Sin datos del sensor'],
     ['Permiso', info.value.granted === false ? 'Sin permiso de ubicación' : info.value.fine === false || !precise.value ? 'Solo ubicación aproximada' : info.value.granted ? 'Ubicación precisa' : '—'],
@@ -63,6 +64,7 @@ export function GpsDiagnostics() {
   if (g && g.view > 0 && g.used < 4) tips.push('Hay pocos satélites en uso: el techo del coche, un parasol metalizado o estar en interior lo empeoran.');
   if (!g && f && f.src !== 'sim') tips.push('Este teléfono no informa de los satélites (es normal en algunas tablets sin GPS propio).');
   if (!batteryFree.value) tips.push('Quita a Atajo del ahorro de batería para que no se corte la ubicación con la pantalla apagada.');
+  if (darkOff.value) tips.push('El ahorro de batería del móvil está puesto y apaga el GPS al apagar la pantalla: deja la pantalla encendida o quítalo durante el viaje.');
   const mk = makerTip(info.value.maker);
   if (mk) tips.push(mk);
   if (f && now - f.t > 30_000) tips.push('No llegan posiciones nuevas desde hace un rato.');

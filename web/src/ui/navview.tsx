@@ -7,8 +7,11 @@ import { hazardName } from '../nav/hazards.ts';
 import { bannedHere } from '../nav/radars.ts';
 import { fmtClock, fmtDist, fmtDur, heading, target } from '../nav/phrases.ts';
 import { clearResults, endTrip, online, openCategory, push, results, resort, say, sheet } from '../state/app.ts';
-import { fix } from '../state/location.ts';
-import { addStop, arrived, free, nav, prompt, rerouting, session, simSpeed } from '../state/nav.ts';
+import { fix, locStatus, requestLocation } from '../state/location.ts';
+import { conn } from '../state/net.ts';
+import type { NavState } from '../nav/engine.ts';
+import { bearing, dist as metres } from '../util/geo.ts';
+import { addStop, arrived, canReroute, free, nav, prompt, rerouting, session, simSpeed } from '../state/nav.ts';
 import { removeReport, report, REPORTS } from '../state/reports.ts';
 import { set, settings } from '../state/settings.ts';
 import { hush } from '../state/speaker.ts';
@@ -55,6 +58,37 @@ function Sign({ m, dist, blue, children }: { m: Maneuver; dist: number; blue: bo
   );
 }
 
+/**
+ * Qué falla, si falla algo: que no lleguen los satélites y que no haya internet son dos cosas distintas y se dicen por separado, cada
+ * una con lo que se sigue pudiendo hacer.
+ */
+function NavStatus({ s, sim, offline }: { s?: NavState; sim: boolean; offline: boolean }) {
+  if (sim) return null;
+  const loc = locStatus.value, out: { n: IconName; b: string; t: string; act?: string }[] = [];
+  if (loc === 'off') out.push({ n: 'gps-slash', b: 'La ubicación del móvil está apagada', t: 'Sin ella no se te puede guiar', act: 'Encender' });
+  else if (loc === 'denied') out.push({ n: 'gps-slash', b: 'Atajo no tiene permiso de ubicación', t: 'Sin él no se te puede guiar', act: 'Permitir' });
+  else if (s?.gps === 'waiting') out.push({ n: 'gps-slash', b: 'Esperando la señal GPS', t: 'Se empieza en cuanto se sepa dónde estás' });
+  else if (s?.gps === 'estimated' && s.uncertainty > 15) out.push({ n: 'gps-slash', b: 'Sin señal GPS', t: `Posición calculada, ±${fmtDist(s.uncertainty)}` });
+  else if (s?.gps === 'lost') out.push({ n: 'gps-slash', b: 'Sin señal GPS', t: `Última posición, de hace ${s.silent < 60e3 ? `${Math.round(s.silent / 1000)} s` : fmtDur(s.silent / 1000)}` });
+  if (conn.value === 'offline') out.push({ n: 'wifi-slash', b: 'Sin internet', t: s ? (offline ? 'Ruta calculada en el móvil, sin tráfico' : canReroute.value ? 'Si te desvías, el móvil calcula otra ruta' : 'Sigues con la ruta y los mapas guardados') : 'Avisos y mapas guardados, sin tráfico nuevo' });
+  if (!out.length) return null;
+  return (
+    <div class="nav-status" role="status">
+      {out.map((x) => (
+        <div key={x.n + x.b}><Icon n={x.n} s={20} /><span><b>{x.b}</b><i>{x.t}</i></span>{x.act && <button type="button" onClick={requestLocation}>{x.act}</button>}</div>
+      ))}
+    </div>
+  );
+}
+
+/** Fuera de la ruta y sin poder recalcular: a cuánto y hacia qué lado queda la línea. */
+function wayBack(s: NavState, line: { project(p: [number, number], from?: number): { d: number; off: number } | null; at(d: number): { p: [number, number] } }) {
+  const hit = line.project(s.at, s.d);
+  if (!hit) return '';
+  const p = line.at(hit.d).p, turn = ((bearing(s.at, p) - s.brg + 540) % 360) - 180, side = Math.abs(turn) < 45 ? 'delante' : Math.abs(turn) > 135 ? 'detrás' : turn > 0 ? 'a tu derecha' : 'a tu izquierda';
+  return `La ruta está a ${fmtDist(metres(s.at, p))}, ${side}`;
+}
+
 export function NavView() {
   const s = nav.value, ses = session.value;
   const top = useRef<HTMLDivElement>(null), bottom = useRef<HTMLDivElement>(null);
@@ -80,7 +114,7 @@ export function NavView() {
     <div class={`nav ${side ? 'side' : ''}`}>
       <div class="nav-top" ref={top}>
         {off || rerouting.value || !m ? (
-          <div class="sign white"><div class="sign-row"><Spinner label={rerouting.value ? 'Recalculando la ruta' : online.value ? 'Te has salido de la ruta' : 'Sin cobertura. Vuelve a la línea rosa'} /></div></div>
+          <div class="sign white"><div class="sign-row"><Spinner label={rerouting.value ? 'Recalculando la ruta' : online.value ? 'Te has salido de la ruta' : wayBack(s, ses.route.line) || 'Vuelve a la línea rosa'} /></div></div>
         ) : (
           <Sign m={m} dist={s.toNext} blue={blue}>
             {s.lanes && (
@@ -91,6 +125,7 @@ export function NavView() {
             )}
           </Sign>
         )}
+        <NavStatus s={s} sim={ses.sim} offline={ses.route.source === 'offline'} />
         {s.then && !off && <div class={`then ${blue ? 'blue' : 'white'}`}>Luego<i dangerouslySetInnerHTML={{ __html: maneuverSvg(s.then) }} /></div>}
         {s.zone && (
           <div class="alert">
@@ -108,7 +143,7 @@ export function NavView() {
         )}
       </div>
 
-      <Speed v={s.speed * 3.6} limit={off ? 0 : s.limit} over={!off && s.speeding} hide={ses.route.mode === 'foot'} road={off ? undefined : s.road?.refs[0] ?? s.road?.name} motorway={s.road?.motorway} lost={s.estimated ? s.uncertainty : 0} />
+      <Speed v={s.speed * 3.6} limit={off ? 0 : s.limit} over={!off && s.speeding} hide={ses.route.mode === 'foot'} road={off ? undefined : s.road?.refs[0] ?? s.road?.name} motorway={s.road?.motorway} />
       <NavFabs />
 
       <div class="nav-bottom" ref={bottom}>
@@ -128,20 +163,20 @@ export function NavView() {
             <span>{fmtDist(s.remaining)}</span>
             <Icon n="caret-up" s={20} />
           </button>
-          {session.value?.route.source === 'offline' && <span class="offline-route" role="status"><Icon n="wifi-slash" s={14} />Ruta sin conexión · sin tráfico</span>}
+          {session.value?.route.source === 'offline' && conn.value !== 'offline' && <span class="offline-route" role="status"><Icon n="wifi-slash" s={14} />Ruta sin conexión · sin tráfico</span>}
         </div>
       </div>
     </div>
   );
 }
 
-function Speed({ v, limit, over, hide, road, motorway, lost }: { v: number; limit: number; over: boolean; hide?: boolean; road?: string; motorway?: boolean; lost?: number }) {
+function Speed({ v, limit, over, hide, road, motorway }: { v: number; limit: number; over: boolean; hide?: boolean; road?: string; motorway?: boolean }) {
   if (hide) return null;
   return (
     <div class="speed-box">
       <div class={`speed ${over ? 'over' : ''} ${v >= 99.5 ? 'wide' : ''}`} aria-label={`${Math.round(v)} kilómetros por hora`}><b>{Math.round(v)}</b><span>km/h</span></div>
       {limit > 0 && <Limit v={limit} />}
-      {(road || lost) && <div class="here">{lost ? <span class="est">Posición estimada ±{fmtDist(lost)}</span> : /^[A-Z]{1,3}-?\d/.test(road!) ? <Shield r={road!} motorway={motorway} /> : road}</div>}
+      {road && <div class="here">{/^[A-Z]{1,3}-?\d/.test(road) ? <Shield r={road} motorway={motorway} /> : road}</div>}
     </div>
   );
 }
@@ -324,6 +359,7 @@ export function FreeView() {
             {f.alert.h.limit && <Limit v={f.alert.h.limit} />}
           </div>
         )}
+        <NavStatus sim={false} offline={false} />
       </div>
       <Speed v={v} limit={lim.value} over={over} road={f.road?.name} />
       <NavFabs />

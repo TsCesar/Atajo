@@ -44,6 +44,8 @@ export const kvGet = <T>(k: string) => tx<Boxed<T> | undefined>('kv', 'readonly'
 export const kvSet = <T>(k: string, v: T) =>
   tx('kv', 'readwrite', (s) => s.put({ t: Date.now(), v } satisfies Boxed<T>, k)).catch(() => undefined);
 
+export const kvDel = (k: string) => tx('kv', 'readwrite', (s) => s.delete(k)).catch(() => undefined);
+
 const flying = new Map<string, Promise<unknown>>();
 
 /**

@@ -338,6 +338,7 @@ class MapView {
     if (!s || !route) {
       this.nav = null;
       this.arrowFor = -2;
+      this.guess(null);
       return;
     }
     const first = !this.nav || this.nav.route !== route;
@@ -351,7 +352,16 @@ class MapView {
     }
     this.nav = { s, t: performance.now(), route };
     this.turnArrow(s);
+    this.guess(s.gps === 'ok' || s.status !== 'going' ? null : s);
     this.wake();
+  }
+
+  /** Posición calculada: el vehículo se dibuja hueco y se marca el trozo de ruta en el que puede estar. */
+  private guess(s: NavState | null) {
+    this.puckEl?.classList.toggle('guess', !!s);
+    const u = s?.uncertainty ?? 0;
+    if (s && u > 15) this.put('guess', [line(this.route!.line.slice(Math.max(0, s.d - u), Math.min(this.route!.line.length, s.d + u)), {})]);
+    else if (this.data.guess?.features.length) this.put('guess', []);
   }
 
   fix(f: Fix) {

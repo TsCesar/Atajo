@@ -78,6 +78,8 @@ public class MainActivity extends Activity {
     private String saving;
     private boolean pageReady;
     private boolean navigating;
+    /** El sistema ha cerrado la página en plena ruta: al recargar, sigue sin preguntar */
+    private boolean resume;
     private boolean compassWanted;
     private boolean started;
     private boolean skipPip;
@@ -246,14 +248,15 @@ public class MainActivity extends Activity {
             root.removeView(v);
             v.destroy();
             web = null;
-            setNavigating(false);
-            NavService.stop(MainActivity.this);
             // Dos cierres seguidos: no es falta de memoria, el WebView no puede con el mapa
             long now = SystemClock.elapsedRealtime();
             boolean again = lastCrash != 0 && now - lastCrash < 15000;
             lastCrash = now;
+            // En plena ruta, el servicio y el GPS siguen en marcha mientras se recarga; la página retoma el viaje
+            resume = navigating && !again;
             if (again) message();
-            else createWeb();
+            if (again || !createWeb()) resume = false;
+            if (!resume) endTrip();
             return true;
         }
     }
@@ -370,6 +373,8 @@ public class MainActivity extends Activity {
         o.put("granted", locator.granted());
         o.put("fine", locator.fine());
         o.put("battery", locator.batteryFree());
+        o.put("darkOff", locator.darkOff());
+        o.put("resume", resume);
         o.put("net", new JSONObject(net.state()));
         o.put("power", new JSONObject(power.state()));
         o.put("insets", insets.length() > 0 ? insets : JSONObject.NULL);
@@ -384,8 +389,24 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** La página no ha retomado el viaje (no quedaba nada que seguir): que no se quede el GPS encendido para nadie. */
+    private final Runnable orphan = new Runnable() {
+        @Override
+        public void run() {
+            endTrip();
+        }
+    };
+
+    private void endTrip() {
+        setNavigating(false);
+        NavService.stop(this);
+        locator.mode(false);
+        if (!started) locator.pause();
+    }
+
     void onPageReady() {
         pageReady = true;
+        if (resume) root.postDelayed(orphan, 30000);
         if (note != null) root.removeView(note);
         note = null;
         if (locator.granted()) {
@@ -405,6 +426,8 @@ public class MainActivity extends Activity {
 
     void setNavigating(boolean on) {
         navigating = on;
+        resume = false;
+        root.removeCallbacks(orphan);
         if (Build.VERSION.SDK_INT >= 27) setShowWhenLocked(on);
         if (on) askNotifications();
         if (Build.VERSION.SDK_INT >= 31 && hasPip()) {
@@ -547,6 +570,7 @@ public class MainActivity extends Activity {
             if (locator.granted() && !locator.enabled()) launch(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
             locator.resume();
             locator.report();
+            if (navigating && locator.granted()) NavService.ensure(this);
         } else if (code == RC_NOTIFY) NavService.refresh(this);
     }
 

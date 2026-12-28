@@ -9,7 +9,7 @@ export type FC = { type: 'FeatureCollection'; features: any[] };
 export const fc = (features: any[] = []): FC => ({ type: 'FeatureCollection', features });
 
 export const ROUTE_COLOR = { day: '#C4006B', dayCase: '#7C0043', night: '#FF4DA3', nightCase: '#57002F' };
-const SOURCES: Record<string, object> = { area: {}, alts: {}, route: { tolerance: 0.2 }, now: { tolerance: 0 }, arrow: { tolerance: 0 }, 'hz-lines': {}, hz: {}, cams: {},
+const SOURCES: Record<string, object> = { area: {}, alts: {}, route: { tolerance: 0.2 }, now: { tolerance: 0 }, guess: {}, arrow: { tolerance: 0 }, 'hz-lines': {}, hz: {}, cams: {},
   // Muchos resultados juntos van en un círculo con cuántos son (y el precio más bajo, en las gasolineras); al acercar el mapa se separan
   places: { cluster: true, clusterRadius: 46, clusterMaxZoom: 14, clusterMinPoints: 6, clusterProperties: { min: ['min', ['get', 'price']] } }, 'place-sel': {} };
 
@@ -34,6 +34,8 @@ export function withOverlay(base: StyleSpecification, night: boolean, data: Reco
     under.push({ id, type: 'line', source: id, filter: drive, layout: round, paint: { 'line-color': ['case', done, gone, main], 'line-width': W, 'line-opacity': hide } });
     under.push({ id: `${id}-walk`, type: 'line', source: id, filter: walk, layout: { 'line-cap': 'round' }, paint: { 'line-color': ['case', done, gone, main], 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 4.5, 18, 8], 'line-dasharray': [0.01, 1.7], 'line-opacity': hide } });
   }
+  // Sin señal, el trozo de ruta en el que se puede estar: más largo cuanto más tiempo a ciegas
+  under.push({ id: 'guess', type: 'line', source: 'guess', layout: round, paint: { 'line-color': '#F0A500', 'line-width': C, 'line-opacity': 0.55 } });
   under.push({ id: 'arrow-case', type: 'line', source: 'arrow', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': edge, 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 14, 8, 17, 15, 20, 44] } });
   under.push({ id: 'arrow', type: 'line', source: 'arrow', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': '#FFFFFF', 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 14, 5, 17, 10, 20, 32] } });
   under.push({ id: 'arrow-head', type: 'symbol', source: 'arrow', filter: ['==', ['geometry-type'], 'Point'], layout: { 'icon-image': 'arrowhead', 'icon-rotate': ['get', 'brg'], 'icon-rotation-alignment': 'map', 'icon-pitch-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-size': ['interpolate', ['exponential', 1.5], ['zoom'], 14, 0.42, 17, 0.85, 20, 2.4] } });

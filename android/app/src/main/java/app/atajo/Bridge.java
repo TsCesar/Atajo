@@ -80,7 +80,7 @@ final class Bridge {
 
     @JavascriptInterface
     public void navStart(final String json) {
-        ui(new Runnable() { @Override public void run() { a.setNavigating(true); if (loc.granted()) NavService.start(a, json); } });
+        ui(new Runnable() { @Override public void run() { a.setNavigating(true); NavService.prepare(json); if (loc.granted()) NavService.start(a); } });
     }
 
     @JavascriptInterface

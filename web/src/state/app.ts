@@ -26,11 +26,11 @@ import type { RouteHazard } from '../nav/hazards.ts';
 import { motorized, type Camera, type Hazard, type Mode, type Place, type Route } from '../types.ts';
 import { inBbox, padBbox, simplify, bboxOf, type LngLat } from '../util/geo.ts';
 import { view } from '../map/view.ts';
-import { batteryFree, fix, openBatterySettings, precise, quality, requestLocation } from './location.ts';
+import { batteryFree, darkOff, fix, openBatterySettings, precise, quality, requestLocation } from './location.ts';
 import { addRecent, save, saved, set, settings } from './settings.ts';
 import { cameraList, incidentList, loadTraffic, onRoute, radarList } from './traffic.ts';
 import { reports, syncReports } from './reports.ts';
-import { arrived, free, nav, reroute, session, start, startFree, stop, unfinished, setToast } from './nav.ts';
+import { arrived, free, nav, pickUp, reroute, session, start, startFree, stop, unfinished, setToast } from './nav.ts';
 
 // --- pantallas -----------------------------------------------------------------------------------------
 
@@ -389,7 +389,7 @@ export function go(simulate = false) {
     // Algunos fabricantes cierran las apps en segundo plano aunque estén guiando: se avisa una vez
     localStorage.setItem('aviso-bateria', '1');
     say('Para que Android no corte la ruta con la pantalla apagada, quita a Atajo el ahorro de batería.', 'Ajustar', openBatterySettings, 14000);
-  }
+  } else if (!simulate && darkOff.value) say('Tienes puesto el ahorro de batería: en este móvil apaga el GPS al apagar la pantalla. Déjala encendida o quítalo durante el viaje.', undefined, undefined, 12000);
 }
 
 export function drive() {
@@ -528,14 +528,25 @@ export function startMap(el: HTMLElement) {
       loadTraffic([[f.lng, f.lat]]).then(() => paintTraffic());
     }
   });
+}
+
+/**
+ * Viaje que se quedó a medias. Si lo que se cerró fue solo la página (Android recupera memoria en plena ruta), sigue sin preguntar; si
+ * fue la app, se ofrece seguir. En los dos casos por la misma ruta, sin volver a pedirla.
+ */
+export async function takeUpTrip(auto: boolean) {
   const trip = unfinished();
-  if (trip) {
-    say(`Ibas hacia ${trip.stops[trip.stops.length - 1].name}`, 'Seguir', () => {
-      plan.value = { ...plan.value, from: null, stops: trip.stops, mode: trip.mode, routes: [], sel: 0 };
-      stack.value = [{ id: 'explore' }, { id: 'plan' }];
-      compute();
-    }, 15000);
-  }
+  if (!trip) return void (auto && host?.navStop());
+  const again = async () => {
+    stack.value = [{ id: 'explore' }];
+    if (await pickUp(trip).catch(() => false)) return;
+    if (auto) host?.navStop();
+    plan.value = { ...plan.value, from: null, stops: trip.stops, mode: trip.mode, routes: [], sel: 0 };
+    stack.value = [{ id: 'explore' }, { id: 'plan' }];
+    void compute();
+  };
+  if (auto) await again();
+  else say(`Ibas hacia ${trip.stops[trip.stops.length - 1].name}`, 'Seguir', () => void again(), 15000);
 }
 
 export const parkedPlace = (): Place | null => (saved.value.parked ? { id: 'parked', name: 'Tu coche', kind: 'Aparcamiento', icon: 'car', at: saved.value.parked.at, tags: {} } : null);

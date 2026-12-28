@@ -164,9 +164,36 @@ await test('guardar casa desde la búsqueda y ruta a pie', async () => {
 await test('la ruta a medias se puede retomar, y terminarla la olvida', async () => {
   const p = await open(); await plan(p, [-3.62, 40.4522]); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await p.waitForTimeout(300);
   await p.evaluate(() => window.__atajo('back')); await p.waitForSelector('.modal'); await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(300); assert.equal(await p.locator('.modal').count(), 0); assert.ok(await p.locator('.sign').count(), 'atrás no debe cortar la ruta');
-  await p.reload(); await p.waitForSelector('text=Ibas hacia'); await p.click('text=Seguir'); await p.waitForSelector('.route-card'); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await p.waitForTimeout(300);
+  // Sigue por la misma ruta, guardada en el teléfono: sin volver a pedirla
+  const asked = () => calls.filter((x) => /valhalla1.*route/.test(x)).length, n0 = asked();
+  await p.reload(); await p.waitForSelector('text=Ibas hacia'); await p.click('text=Seguir'); await p.waitForSelector('.sign'); await p.waitForTimeout(600); assert.equal(asked(), n0, 'ha vuelto a pedir la ruta'); assert.ok((await log(p)).said.some((x) => /Sigo con la ruta hacia/.test(x)));
   assert.match((await log(p)).last.brief, /\d+ (m|km)/); await p.evaluate(() => window.__atajo('endtrip')); await p.waitForSelector('.find-box'); assert.equal(await p.evaluate(() => localStorage.getItem('viaje')), null);
   await p.click('text=Reanudar'); await p.waitForSelector('.sign'); await p.waitForTimeout(700); assert.ok(await p.evaluate(() => localStorage.getItem('viaje'))); await p.click('.bar-x'); await p.waitForSelector('.find-box'); return p;
+});
+await test('sin señal GPS y sin internet: se dicen por separado, y la posición calculada no parece medida', async () => {
+  const p = await open(), pts = path(A, [-3.62, 40.4522]); await plan(p, [-3.62, 40.4522]); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await drive(p, pts.slice(0, 10), { v: 14, every: 25 });
+  assert.equal(await p.locator('.nav-status').count(), 0, 'con todo bien no se dice nada'); assert.equal(await p.locator('.puck.guess').count(), 0);
+  // Se pierde internet, no el GPS
+  await net(p, false); await p.waitForSelector('.nav-status >> text=Sin internet'); assert.equal(await p.locator('.nav-status >> text=Sin señal GPS').count(), 0);
+  // Y ahora también los satélites: las posiciones dejan de llegar y pasa el tiempo (el pulso lo da el servicio de Android)
+  await p.evaluate(() => { const now = Date.now; window.__mas = Math.max(0, window.__mapa.me.f.t - now()); Date.now = () => now() + window.__mas; });
+  for (let i = 0; i < 14; i++) { await p.evaluate(() => { window.__mas += 1000; window.__atajo('tick'); }); await p.waitForTimeout(40); }
+  await p.waitForSelector('.nav-status >> text=Sin señal GPS'); assert.match(await p.innerText('.nav-status'), /Posición calculada, ±\d+ m/); assert.equal(await p.locator('.nav-status > div').count(), 2); assert.equal(await p.locator('.puck.guess').count(), 1);
+  assert.ok(await p.evaluate(() => window.__mapa.data.guess.features.length === 1), 'no se marca el trozo de ruta posible');
+  assert.deepEqual(await underBars(p, { top: 30, right: 0, bottom: 18, left: 0 }), []);
+  // Vuelven las dos cosas
+  await net(p, true); await drive(p, pts.slice(10, 13), { v: 14, every: 25 }); await p.waitForTimeout(300);
+  await p.waitForSelector('.nav-status', { state: 'detached' }); assert.equal(await p.locator('.puck.guess').count(), 0); return p;
+});
+await test('ubicación apagada a mitad de ruta: se dice y se enciende desde ahí', async () => {
+  const p = await open(); await plan(p, Z); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await drive(p, path(A, Z).slice(0, 4), { every: 25 });
+  await p.evaluate(() => window.__atajo('locstatus', { granted: true, fine: true, enabled: false })); await p.waitForSelector('.nav-status >> text=La ubicación del móvil está apagada'); await p.click('.nav-status >> text=Encender'); assert.ok((await log(p)).calls.includes('loc'), 'no pide encenderla');
+  await drive(p, path(A, Z).slice(4, 6), { every: 25 }); await p.waitForSelector('.nav-status', { state: 'detached' }); return p;
+});
+await test('empezar una ruta sin señal: se espera, sin dar por buena ninguna posición', async () => {
+  const p = await open({ at: null }); await p.evaluate(() => window.__atajo('loc', { lat: 40.4168, lng: -3.7038, acc: 20, speed: -1, brg: -1, t: Date.now() - 3600e3, src: 'network', old: true }));
+  await plan(p, Z); await p.click('text=Iniciar'); await p.waitForSelector('.nav-status >> text=Esperando la señal GPS'); assert.equal(await p.locator('.puck.guess').count(), 1);
+  await drive(p, path(A, Z).slice(0, 4), { every: 25 }); await p.waitForSelector('.nav-status', { state: 'detached' }); assert.equal(await p.locator('.puck.guess').count(), 0); return p;
 });
 for (const [name, w, h] of [['tablet 8" horizontal', 960, 600], ['tablet 10" horizontal', 1280, 800]]) {
   await test(`${name}: el panel lateral se desplaza con el dedo`, async () => {
@@ -527,7 +554,7 @@ await test('se va y vuelve la conexión tres veces en plena ruta: sigue guiando,
   let at = good[9];
   for (let k = 0; k < 3; k++) {
     off = true; await net(p, false);
-    await p.waitForSelector('text=si te desvías, recalculo con la región descargada');
+    await p.waitForSelector('.nav-status >> text=Si te desvías, el móvil calcula otra ruta');
     const n0 = calls.filter((x) => /valhalla1.*route/.test(x)).length;
     // Se sale de la ruta sin conexión: recalcula en el teléfono
     const wrong = path(at, k % 2 ? [-3.70, 40.44] : [-3.73, 40.43]);
@@ -535,11 +562,11 @@ await test('se va y vuelve la conexión tres veces en plena ruta: sigue guiando,
     await p.waitForTimeout(1200);
     assert.equal(calls.filter((x) => /valhalla1.*route/.test(x)).length, n0, 'ha llamado al servidor de rutas sin conexión');
     assert.equal(await p.locator('.sign .busy').count(), 0, 'se ha quedado recalculando');
-    await p.waitForSelector('.offline-route', { timeout: 8000 }); // la ruta nueva es la calculada en el teléfono
+    await p.waitForSelector('.nav-status >> text=Ruta calculada en el móvil', { timeout: 8000 }); // la ruta nueva es la calculada en el teléfono
     at = wrong[23];
     off = false; await net(p, true);
     await p.waitForSelector('text=Conexión recuperada: ruta puesta al día', { timeout: 15000 });
-    await p.waitForSelector('.offline-route', { state: 'detached' });
+    await p.waitForSelector('.nav-status', { state: 'detached' }); await p.waitForSelector('.offline-route', { state: 'detached' });
   }
   const l = await log(p);
   assert.equal(l.nav.filter((x) => x === 'start').length, 1, 'la navegación se ha reiniciado');

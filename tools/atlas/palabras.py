@@ -10,7 +10,7 @@ nada a las fuentes de datos: solo lee y escribe en las Releases del proyecto.
    en «lugares» como «palabras-<fecha>-<huella>.atw». El puntero (campo `palabras`) se cambia lo último, y se conserva el anterior
    unas horas porque hay teléfonos que aún leen el puntero viejo.
 """
-import concurrent.futures, datetime, glob, hashlib, json, os, shutil, struct, subprocess, sys, tempfile, urllib.request, zlib
+import concurrent.futures, datetime, glob, hashlib, json, os, shutil, struct, subprocess, sys, tempfile, time, urllib.request, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import publicar as P
 
@@ -88,12 +88,26 @@ def estado():
     except ValueError: return {'paises': {}}
 
 
+def trae(cc, d):
+    """La lista de un país, por la dirección pública: pedirlas todas de una vez con `gh` choca con el límite de la API."""
+    f = f'palabras-{cc.lower()}.gz'
+    for t in range(4):
+        try:
+            with urllib.request.urlopen(BASE.replace('/lugares/', f'/{P.AUX}/') + f, timeout=60) as r: b = r.read()
+            zlib.decompress(b, 31)
+            open(f'{d}/{f}', 'wb').write(b)
+            return True
+        except (OSError, zlib.error) as e:
+            por = e
+        time.sleep(4 * (t + 1))
+    print(f'{cc}: su lista no se puede bajar ({por})', file=sys.stderr)
+    return False
+
+
 def une(st, p):
     d = tempfile.mkdtemp()
-    P.gh('release', 'download', P.AUX, '-p', 'palabras-*.gz', '-D', d, check=False)
     # Solo los países que están en el puntero y con su lista al día
-    for f in glob.glob(f'{d}/palabras-*.gz'):
-        if f[-5:-3].upper() not in st['paises']: os.remove(f)
+    with concurrent.futures.ThreadPoolExecutor(6) as ex: list(ex.map(lambda cc: trae(cc, d), sorted(set(st['paises']) & set(p['paises']))))
     n = len(glob.glob(f'{d}/palabras-*.gz'))
     if n < 0.9 * len(p['paises']): raise SystemExit(f"Solo hay listas de {n} países de {len(p['paises'])}: el índice se queda como estaba")
     v, tmp = hoy().strftime('%Y-%m-%d'), f'{d}/palabras.atw'
@@ -123,9 +137,9 @@ def main():
     bien, m = a_la_vez(lista, cambia); mal += m
     st['paises'].update({cc: cambia[cc]['f'] for cc in bien}); st['paises'] = {cc: f for cc, f in st['paises'].items() if cc in p['paises']}
     json.dump(st, open('palabras.json', 'w')); P.gh('release', 'upload', P.AUX, 'palabras.json', '--clobber', check=False)
+    if mal: print('Con problemas:\n ' + '\n '.join(map(str, mal)), file=sys.stderr, flush=True)
     x = p.get('palabras'); vieja = not x or (hoy().date() - datetime.date.fromisoformat(x['v'])).days >= DIAS
     if '--ya' in sys.argv or vieja or x.get('paises', 0) < len(p['paises']) - len(mal): une(st, p)
-    if mal: print('Con problemas:\n ' + '\n '.join(map(str, mal)), file=sys.stderr)
     # Que falle un país no estropea la tanda; que fallen muchos, sí
     if len(mal) > max(3, len(p['paises']) // 10): raise SystemExit(1)
 

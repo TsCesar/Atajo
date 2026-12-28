@@ -1,5 +1,6 @@
 import { motorized, type Fix, type Lane, type Maneuver, type Mode, type RoadSpan, type Route } from '../types.ts';
 import { angDiff, dist, offset, type LngLat } from '../util/geo.ts';
+import { alongTurns } from './turns.ts';
 import { timeAt } from '../api/routing.ts';
 import { announce, departure, hazardPhrase, now as sayNow } from './sayings.ts';
 import { leadDistance, type RouteHazard } from './hazards.ts';
@@ -31,6 +32,13 @@ export interface NavState {
   /** km/h; 0 = desconocido */
   limit: number;
   speeding: boolean;
+  /**
+   * De dónde sale la posición: medida; todavía ninguna (se espera a la señal); calculada sobre la ruta mientras no hay señal; o la
+   * última que hubo, sin nada con lo que seguir calculando.
+   */
+  gps: 'ok' | 'waiting' | 'estimated' | 'lost';
+  /** ms desde la última posición de verdad (0 si acaba de llegar o si no ha llegado ninguna) */
+  silent: number;
   /** sin señal GPS: la posición se estima */
   estimated: boolean;
   /** metros de incertidumbre de la posición estimada (0 si es medida) */
@@ -55,6 +63,8 @@ export interface NavOptions {
 
 const MAX_OFF: Record<Mode, number> = { car: 38, moto: 38, bike: 32, foot: 35, truck: 40 };
 const ARRIVE: Record<Mode, number> = { car: 28, moto: 28, bike: 18, foot: 14, truck: 35 };
+/** Sin una posición nueva en este tiempo, lo que hay en pantalla ya no es «dónde estás» sino «dónde estabas». */
+const LOST_MS = 8000;
 
 /**
  * Motor de navegación. Recibe posiciones y devuelve el estado; no toca el mapa ni el altavoz.
@@ -66,7 +76,11 @@ export class NavEngine {
   private voice: VoiceGuide;
   private d = 0;
   private v = 0;
-  private lastFix: Fix | null = null;
+  /** última posición buena, y hora de la última de cualquier clase */
+  private good: Fix | null = null;
+  private seen = 0;
+  /** hora de la última velocidad medida por el receptor */
+  private measured = 0;
   private lastT = 0;
   private offSince = 0;
   private offCount = 0;
@@ -82,6 +96,17 @@ export class NavEngine {
   private estimatedMs = 0;
   /** el acelerómetro dice que el vehículo está parado */
   private still = false;
+  /** giro acumulado según el giroscopio, y cuánto llevaba y dónde estaba al perder la señal */
+  private yaw: { v: number; t: number } | null = null;
+  private yawAt: { v: number; d: number } | null = null;
+  /** el receptor no usa ningún satélite, y desde cuándo */
+  private dark = 0;
+  /** metros que se podrían haber recorrido sin que la posición estimada haya avanzado */
+  private drift = 0;
+  /** viaje retomado: la primera posición dice por dónde se va */
+  private seeking = false;
+  /** margen con el que se quedó la última corrección por el giro, y lo estimado desde ella */
+  private fixedBy: { slack: number; m: number; ms: number } | null = null;
   private hazards: RouteHazard[] = [];
   private alerted = new Map<string, number>();
   private overSince = 0;
@@ -105,8 +130,47 @@ export class NavEngine {
     this.still = m === 'still';
   }
 
+  /** Cuánto ha girado el coche desde que empezó la ruta (grados, como las agujas del reloj). */
+  setTurn(yaw: number, t: number) {
+    this.yaw = { v: yaw, t };
+  }
+
+  /** Satélites en uso (null: el teléfono no lo dice). Sin ninguno, una posición poco precisa es de antenas aunque no lo diga. */
+  setSky(used: number | null, t: number) {
+    if (used !== 0) this.dark = 0;
+    else this.dark ||= t;
+  }
+
+  /** Se retoma un viaje cortado: se busca en toda la ruta con la primera posición que llegue, no solo al principio. */
+  resume() {
+    this.seeking = true;
+  }
+
   setHazards(h: RouteHazard[]) {
     this.hazards = h;
+  }
+
+  /**
+   * Sitúa la navegación en mitad de la ruta: al retomar un viaje que se cortó no se está al principio. Devuelve cuántas paradas
+   * quedan atrás, o null si se está lejos de la ruta.
+   */
+  private seek(fix: Fix): number | null {
+    const hit = this.route.line.project([fix.lng, fix.lat], 0, Infinity, fix.speed && fix.speed > 3 ? fix.brg : null);
+    if (!hit || hit.off > Math.max(60, fix.acc + 40)) return null;
+    this.d = hit.d;
+    this.started = true;
+    const { stops, mode } = this.route;
+    while (this.stopsDone < stops.length - 1 && stops[this.stopsDone] < this.d - ARRIVE[mode]) this.stopsDone++;
+    return this.stopsDone;
+  }
+
+  /** La ruta cambia mientras se va sin señal: la posición sigue siendo la calculada, con la duda que ya llevaba. */
+  adopt(o: NavEngine, t: number): NavState {
+    const hit = this.route.line.project(o.route.line.at(o.d).p, 0, 3000);
+    this.d = hit && hit.off < 80 ? hit.d : 0;
+    this.started = true;
+    for (const k of ['good', 'seen', 'measured', 'lastT', 'v', 'raw', 'rawBrg', 'estimatedM', 'estimatedMs', 'estimated', 'drift', 'dark', 'still', 'roughSaid'] as const) (this as any)[k] = o[k];
+    return this.snapshot(t);
   }
 
   get distance() {
@@ -116,33 +180,47 @@ export class NavEngine {
   update(fix: Fix): NavState {
     const { line, mode } = this.route;
     const motor = motorized(mode);
-    const prev = this.lastFix;
+    if (this.seen && fix.t <= this.seen) return this.snapshot(fix.t);
     const dt = this.lastT ? Math.max(0, Math.min(30, (fix.t - this.lastT) / 1000)) : 0;
-    if (prev && fix.t <= prev.t) return this.snapshot(fix.t);
-    // Sin velocidad del receptor, se calcula con el desplazamiento
+    this.seen = this.lastT = fix.t;
+    // Una posición muy imprecisa (típica dentro de un túnel) no debe mover el ajuste. Tampoco la que da el teléfono con las antenas
+    // cuando ya no ve ningún satélite: en un túnel urbano cae en la calle de al lado y parecería un desvío
+    const dark = motor && this.dark > 0 && fix.acc > 20;
+    if (dark || fix.acc > (motor ? 90 : 60)) {
+      // Sin ninguna buena todavía, no hay desde dónde calcular: se sigue esperando
+      if (!this.good) return this.snapshot(fix.t);
+      // Si el receptor no mide su velocidad, sacarla de dos posiciones así es ruido: se sigue con la que se llevaba
+      if (!dark && fix.speed !== null) this.v = fix.speed;
+      this.advance(this.cruise(this.v), dt);
+      return this.after(fix.t, true);
+    }
+    // Sin velocidad del receptor, se calcula con el desplazamiento. Si hasta hace nada la medía, esta viene de otro sitio (antenas):
+    // el salto entre una y otra no es velocidad, y se sigue con la que se llevaba
+    const prev = this.good;
     let v = fix.speed;
-    if (v === null && prev && fix.t > prev.t) {
+    if (v !== null) this.measured = fix.t;
+    else if (prev && fix.t - this.measured < 10_000) v = this.v;
+    else if (prev) {
       const moved = dist([prev.lng, prev.lat], [fix.lng, fix.lat]);
       v = moved > prev.acc * 0.5 ? moved / ((fix.t - prev.t) / 1000) : 0;
     }
     v = v ?? 0;
     const p: LngLat = [fix.lng, fix.lat];
-    this.lastFix = fix;
-    this.lastT = fix.t;
+    this.good = fix;
     this.v = v;
     this.raw = p;
     if (fix.brg !== null && v > 1) this.rawBrg = fix.brg;
-
-    // Una posición muy imprecisa (típica dentro de un túnel) no debe mover el ajuste
-    if (fix.acc > (motor ? 90 : 60)) {
-      this.advance(v, dt);
-      return this.after(fix.t, true);
+    if (this.seeking) {
+      this.seeking = false;
+      this.seek(fix);
     }
     // Al volver la señal (salida de un túnel, un semáforo bajo un puente), la posición estimada puede ir adelantada o
     // atrasada: se busca en la ruta desde donde se perdió hasta algo más allá, en vez de dar al coche por perdido
     const blind = this.estimatedMs ? this.margin() * 2 : 0, ran = blind ? this.estimatedM : 0;
     this.estimatedM = 0;
     this.estimatedMs = 0;
+    this.fixedBy = null;
+    this.drift = 0;
     const heading = v > (motor ? 3 : 1.2) ? fix.brg : null;
     const back = this.started ? 25 + fix.acc + blind + ran : 0;
     const win = this.started ? Math.max(90, v * dt * 2.5 + 70 + fix.acc) + blind + ran * 0.4 : Math.min(line.length, 1500);
@@ -169,6 +247,7 @@ export class NavEngine {
         this.d = Math.min(line.length, guess + (hit.d - guess) * Math.max(0.3, Math.min(1, 9 / fix.acc)));
       } else this.d = hit.d < this.d ? Math.max(hit.d, this.d - (v > 2 ? 12 : 3)) : hit.d;
       this.settled = true;
+      this.yawAt = this.yaw && fix.t - this.yaw.t < 4000 ? { v: this.yaw.v, d: this.d } : null;
     } else if (this.status !== 'arrived') {
       if (!this.offCount++) {
         this.offSince = fix.t;
@@ -187,20 +266,33 @@ export class NavEngine {
   /** Reloj: mantiene la posición avanzando cuando el GPS calla (túneles, garajes). */
   tick(t: number): NavState {
     const motor = motorized(this.route.mode);
-    const silent = this.lastFix ? t - this.lastFix.t : 0;
+    const silent = this.seen ? t - this.seen : 0;
     if (motor && this.status === 'going' && this.started && silent > 2200 && this.v > 3) {
       const inTunnel = this.route.tunnels.some(([a, b]) => this.d >= a - 60 && this.d <= b + 40);
       if (inTunnel || this.estimatedM < 500) {
-        const dt = (t - this.lastT) / 1000;
+        // Si el teléfono ha tenido la app dormida un rato, no se da por hecho que se haya seguido a la misma velocidad: se avanza
+        // unos segundos y lo demás cuenta como incertidumbre, hasta que haya otra posición
+        const gap = (t - this.lastT) / 1000, dt = Math.min(gap, 10);
         this.lastT = t;
-        // Tras unos segundos a ciegas se supone que se respeta el límite de la vía, no la velocidad de entrada
-        const limit = this.route.limits[this.route.line.indexAt(this.d)] ?? 0;
-        const v = limit > 0 && this.estimatedMs > 8000 ? Math.min(this.v, (limit / 3.6) * 1.05) : this.v;
-        this.advance(this.still ? 0 : v, dt);
+        this.estimatedMs += (gap - dt) * 1000;
+        this.drift += this.still ? 0 : this.v * (gap - dt);
+        this.advance(this.cruise(this.v), dt);
         return this.after(t, true);
       }
+      // Fuera de un túnel no se sigue avanzando a ciegas: la posición se queda donde está y lo que crece es la duda
+      const dt = (t - this.lastT) / 1000;
+      this.lastT = t;
+      this.estimatedMs += dt * 1000;
+      this.drift += this.still ? 0 : this.v * dt;
     }
     return this.snapshot(t);
+  }
+
+  /** Velocidad a la que se supone que se sigue sin señal: parado si el acelerómetro lo dice; si no, la de antes sin pasar del límite. */
+  private cruise(v: number) {
+    // Tras unos segundos a ciegas se supone que se respeta el límite de la vía, no la velocidad de entrada
+    const limit = this.route.limits[this.route.line.indexAt(this.d)] ?? 0;
+    return this.still ? 0 : limit > 0 && this.estimatedMs > 8000 ? Math.min(v, (limit / 3.6) * 1.05) : v;
   }
 
   private advance(v: number, dt: number) {
@@ -208,11 +300,25 @@ export class NavEngine {
     this.estimatedM += step;
     this.estimatedMs += dt * 1000;
     this.d = Math.min(this.route.line.length, this.d + step);
+    this.byTurn();
+  }
+
+  /**
+   * En un túnel con curvas, el giro del coche dice por cuál va: si la carretera ya ha torcido treinta grados y el coche solo quince,
+   * va más atrás de lo que se calculaba. En recta no dice nada y no se toca.
+   */
+  private byTurn() {
+    if (!this.yaw || !this.yawAt || this.lastT - this.yaw.t > 4000) return;
+    const m = this.margin(), hit = alongTurns(this.route.line, this.yawAt.d, this.d, this.yaw.v - this.yawAt.v, m * 2 + 40);
+    if (!hit || hit.slack >= m) return;
+    this.d = Math.max(this.yawAt.d, Math.min(this.route.line.length, hit.d));
+    this.fixedBy = { slack: hit.slack, m: this.estimatedM, ms: this.estimatedMs };
   }
 
   /** Margen de la posición estimada: crece con lo recorrido a ciegas (la velocidad real varía) y con el tiempo. */
   private margin() {
-    return Math.round(12 + 0.12 * this.estimatedM + 0.6 * (this.estimatedMs / 1000));
+    const f = this.fixedBy;
+    return Math.round((f ? f.slack : 12) + 0.12 * (this.estimatedM - (f?.m ?? 0)) + 0.6 * ((this.estimatedMs - (f?.ms ?? 0)) / 1000) + this.drift);
   }
 
   private estimated = false;
@@ -262,7 +368,10 @@ export class NavEngine {
     if (s.estimated && s.uncertainty > 25 && !this.roughSaid) {
       this.roughSaid = true;
       say({ text: 'Sin señal GPS: calculo la posición. Las distancias son aproximadas.', prio: 0 });
-    } else if (!s.estimated) this.roughSaid = false;
+    } else if (!s.estimated && this.roughSaid) {
+      this.roughSaid = false;
+      say({ text: 'Señal GPS recuperada.', prio: 0 });
+    }
     const u = this.voice.update(s.nextIndex, s.toNext, s.speed, t, s.estimated ? s.uncertainty : 0);
     if (u) say(u);
 
@@ -298,7 +407,7 @@ export class NavEngine {
     const arrived = this.status === 'arrived';
     const off = this.status === 'off' || (this.offCount > 1 && !arrived);
     const pos = line.at(this.d);
-    const d = this.d, v = this.v;
+    const d = this.d, v = this.v, silent = this.good ? Math.max(0, t - this.good.t) : 0;
     const remaining = Math.max(0, line.length - d);
     const left = Math.max(0, (times[times.length - 1] - timeAt(this.route, d)) * this.factor);
 
@@ -352,6 +461,8 @@ export class NavEngine {
       road,
       limit,
       speeding: limit > 0 && v * 3.6 > limit + (this.o.tolerance ?? 5),
+      gps: !this.good ? 'waiting' : this.estimated ? 'estimated' : silent > LOST_MS ? 'lost' : 'ok',
+      silent,
       estimated: this.estimated,
       uncertainty: this.estimated ? this.margin() : 0,
       alert,

@@ -6,13 +6,13 @@ import { render } from 'preact';
 import { host, on } from './native/bridge.ts';
 import { view } from './map/view.ts';
 import { CorrectScreen, FixesScreen, MissingScreen } from './ui/correct.tsx';
-import { dark, directions, editPlan, go, home, loadAround, mapUp, me, openCategory, openPlace, plan, push, say, screen, sheet, startMap, toast } from './state/app.ts';
+import { dark, directions, editPlan, go, home, loadAround, mapUp, me, openCategory, openPlace, plan, push, say, screen, sheet, startMap, takeUpTrip, toast } from './state/app.ts';
 import { set } from './state/settings.ts';
 import { CATEGORIES } from './api/overpass.ts';
 import { parseCoords, reverse, search } from './api/search.ts';
 import type { Place } from './types.ts';
 import { request } from './api/http.ts';
-import { batteryFree, compass, locStatus, precise, requestLocation, useCompass } from './state/location.ts';
+import { batteryFree, compass, darkOff, locStatus, precise, requestLocation, useCompass } from './state/location.ts';
 import { power } from './state/graphics.ts';
 import { addStop, arrived, free, prompt, session, stop } from './state/nav.ts';
 import { loadReports } from './state/reports.ts';
@@ -318,12 +318,16 @@ const gl: 'ok' | 'old' = typeof WebGL2RenderingContext === 'undefined' ? 'old' :
 if (gl !== 'ok') {
   document.body.innerHTML = '<p class="fatal">Tu móvil tiene una versión antigua de Android System WebView. Actualízala en Play Store y vuelve a abrir Atajo.</p>';
 } else {
+  /** El sistema cerró la página en plena ruta y la parte nativa sigue en marcha */
+  let midway = false;
   if (host) try {
     const i = JSON.parse(host.info());
     if (i.insets) insets(i.insets);
     if (i.granted) locStatus.value = 'searching'; // la parte nativa empieza a enviar posiciones con ready()
     if (i.fine === false) precise.value = false;
     if (i.battery === false) batteryFree.value = false;
+    if (i.darkOff) darkOff.value = true;
+    midway = !!i.resume;
     if (i.power) power.value = i.power;
     if (settings.value.voiceName || settings.value.voiceRate !== 1) host.setVoice(settings.value.voiceName, settings.value.voiceRate);
   } catch (e) {
@@ -346,6 +350,7 @@ if (gl !== 'ok') {
       useCompass(true);
       host.ready();
     } else if (__DEV__) requestLocation();
+    void takeUpTrip(midway);
     setInterval(() => !session.value && view.map && document.visibilityState === 'visible' && loadAround(), 60e3);
     // Ajustes remotos de funciones: como mucho una vez al día, en segundo plano, para el próximo arranque
     setTimeout(() => void refreshFlags((u) => getJson(u, { timeout: 8000 })), 15000);

@@ -48,9 +48,7 @@ public class NavService extends Service {
         }
     };
 
-    static void start(Context c, String json) {
-        arrow = null;
-        read(json);
+    static void start(Context c) {
         try {
             Intent i = new Intent(c, NavService.class);
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
@@ -58,6 +56,17 @@ public class NavService extends Service {
         } catch (RuntimeException e) { // el sistema no deja arrancar servicios en este momento
             Log.w(MainActivity.TAG, e);
         }
+    }
+
+    /** El permiso de ubicación ha llegado con la ruta ya empezada: el servicio no pudo arrancar entonces, y arranca ahora. */
+    static void ensure(Context c) {
+        if (!running) start(c);
+    }
+
+    /** Lo que dirá la notificación de un viaje que empieza. */
+    static void prepare(String json) {
+        arrow = null;
+        read(json);
     }
 
     static void update(Context c, String json) {

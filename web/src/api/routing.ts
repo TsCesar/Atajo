@@ -20,6 +20,8 @@ export interface RouteRequest {
   alternatives?: boolean;
   /** puntos que no se pueden atravesar (cortes de carretera) */
   exclude?: LngLat[];
+  /** se está conduciendo y hace falta ya: con la red floja vale la ruta que calcula el teléfono */
+  urgent?: boolean;
   /** vehículo pesado (mode «truck») y hora de salida, para las restricciones con horario */
   truck?: Truck;
   when?: Date;
@@ -116,6 +118,41 @@ export async function fetchRoutes(r: RouteRequest): Promise<Route[]> {
     if (routes?.length) return routes;
     throw new RouteError('Sin conexión, y esta ruta no está en ninguna región descargada. Descárgala en «Mapas sin conexión» para calcular rutas sin internet.');
   }
+  const ctl = new AbortController(), stop = () => ctl.abort();
+  if (r.signal?.aborted) stop();
+  r.signal?.addEventListener('abort', stop, { once: true });
+  const net = onlineRoutes({ ...r, signal: ctl.signal });
+  if (r.urgent && offlineRouter) {
+    // En marcha no se puede esperar medio minuto a que un servidor falle: pasados unos segundos vale la calculada en el teléfono
+    let timer = 0;
+    const got = await Promise.race([net.catch(() => null), new Promise<null>((ok) => (timer = setTimeout(ok, conn.value === 'weak' ? HASTE_MS / 2 : HASTE_MS, null) as unknown as number))]);
+    clearTimeout(timer);
+    if (got) return got;
+    const local = r.signal?.aborted ? null : await offlineRoutes(r).catch(() => null);
+    if (local?.length) {
+      net.catch(() => {});
+      stop();
+      return local;
+    }
+  }
+  try {
+    return await net;
+  } catch (e) {
+    if (r.signal?.aborted || isAbort(e)) throw e;
+    // Los dos servidores han fallado (o no hay red de verdad): la región descargada, si cubre la ruta
+    const routes = await offlineRoutes(r).catch(() => null);
+    if (routes?.length) return routes;
+    throw new RouteError(r.mode === 'truck' ? explainTruck(e) : explain(e));
+  } finally {
+    r.signal?.removeEventListener('abort', stop);
+  }
+}
+
+/** Lo que se espera a los servidores al recalcular en marcha, si el teléfono puede calcular la ruta él mismo. */
+export const HASTE_MS = 6000;
+
+/** Valhalla y, si falla, el OSRM de la comunidad. Si fallan los dos, el error del primero. */
+async function onlineRoutes(r: RouteRequest): Promise<Route[]> {
   let first: unknown;
   try {
     const j = await getJson(valhallaUrl(r), { signal: r.signal, timeout: 20000 });
@@ -133,12 +170,7 @@ export async function fetchRoutes(r: RouteRequest): Promise<Route[]> {
     if (isAbort(e)) throw e;
     first ??= e;
   }
-  // Los dos servidores han fallado (o no hay red de verdad): la región descargada, si cubre la ruta
-  if (!r.signal?.aborted) {
-    const routes = await offlineRoutes(r).catch(() => null);
-    if (routes?.length) return routes;
-  }
-  throw new RouteError(r.mode === 'truck' ? explainTruck(first) : explain(first));
+  throw first ?? new HttpError('http', 400, 'NoRoute');
 }
 
 /** Sin ruta de camión se dice, y no se ofrece la de coche: puede llevar a un puente o a una calle por los que no cabe. */

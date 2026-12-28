@@ -1,2 +1,3 @@
-# Opciones de la próxima vez (tools/atlas/palabras.py). Pasada 1 (28/12/2026): parejas para los paquetes de la RC3 y primer índice.
+# Opciones de la próxima vez (tools/atlas/palabras.py). Pasada 1 (28/12/2026): parejas para los paquetes de la RC3; las listas se subieron, pero al
+# bajarlas todas juntas GitHub no las dio y el índice quedó sin hacer. Pasada 2: con los 160 países que ya hay publicados.
 --ya --parejas
