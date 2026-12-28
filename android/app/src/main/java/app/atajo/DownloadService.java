@@ -20,12 +20,16 @@ public class DownloadService extends Service {
     private static final int ID = 8;
     private static final String CHANNEL = "descargas";
     private static boolean running;
+    /** Arranque pedido y aún sin atender: si la descarga acaba en ese hueco, el servicio se para él mismo al arrancar. */
+    private static boolean asked;
+    private static boolean wanted;
     private static String title = "";
     private static int percent;
 
     static void show(Context c, String name, int pct) {
         title = name == null ? "" : name;
         percent = Math.max(0, Math.min(100, pct));
+        wanted = true;
         if (running) {
             try {
                 ((NotificationManager) c.getSystemService(NOTIFICATION_SERVICE)).notify(ID, build(c));
@@ -34,16 +38,20 @@ public class DownloadService extends Service {
             }
             return;
         }
+        if (asked) return;
+        asked = true;
         try {
             Intent i = new Intent(c, DownloadService.class);
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
             else c.startService(i);
         } catch (RuntimeException e) { // sin permiso para arrancar ahora (app en segundo plano): se sigue sin él
+            asked = false;
             Log.w(MainActivity.TAG, e);
         }
     }
 
     static void hide(Context c) {
+        wanted = false;
         if (running) c.stopService(new Intent(c, DownloadService.class));
     }
 
@@ -75,10 +83,12 @@ public class DownloadService extends Service {
 
     @Override
     public int onStartCommand(Intent i, int flags, int startId) {
+        asked = false;
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(ID, build(this), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
             else startForeground(ID, build(this));
             running = true;
+            if (!wanted) stopSelf();
         } catch (RuntimeException e) {
             Log.w(MainActivity.TAG, e);
             stopSelf();

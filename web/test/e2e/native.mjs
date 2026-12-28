@@ -97,6 +97,15 @@ await test('navegar: voz, notificación, pantalla apagada y terminar', all, asyn
   await x.sys('end'); await p.waitForSelector('.find-box'); await until(x, (s) => s.services === 0, 'el servicio sigue en marcha'); s = await x.sys('state'); assert.equal(s.services, 0); assert.equal(s.wake, false); assert.equal(s.notification, ''); assert.equal(s.ducked, false); assert.equal(s.onLock, false); assert.match(s.subs, /2000/); assert.ok(s.log.includes('pantalla normal'));
   await x.sys('stop'); s = await x.sys('state'); assert.equal(s.subs, '{}'); assert.equal(s.paused, true); assert.equal(s.compass, false); await x.sys('destroy');
 });
+await test('terminar la ruta, o que falle una descarga, antes de que arranque su servicio: ni se cierra la app ni queda el aviso', (s) => [24, 33, 36].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box');
+  await x.sys('busy', { ms: 500 }); await p.evaluate(() => { AtajoNative.navStart('{"title":"En 100 m","text":"Gira a la derecha"}'); AtajoNative.navStop(); }); await wait(1200);
+  let s = await x.sys('state'); assert.deepEqual(s.crashes, []); assert.equal(s.services, 0, 'el servicio de la ruta sigue'); assert.equal(s.notification, ''); assert.equal(s.wake, false);
+  await x.sys('busy', { ms: 2500 }); await p.evaluate(() => AtajoNative.download(JSON.stringify({ id: 'nada', name: 'Nada', manifest: { id: 'nada' }, files: [{ url: 'https://github.com/TsCesar/Atajo/releases/download/pruebas/no-existe', name: 'x.bin', size: 10, sha256: '0'.repeat(64) }] })));
+  for (let i = 0; i < 80 && !(await p.evaluate(() => (window.__ev ?? []).some((e) => e[0] === 'download' && e[1].id === 'nada' && e[1].state === 'error'))); i++) await wait(200);
+  await wait(800); s = await x.sys('state'); assert.deepEqual(s.crashes, []); assert.equal(s.services, 0, 'el servicio de descargas sigue'); assert.equal(s.notification, '');
+  await x.sys('stop'); await x.sys('destroy');
+});
 await test('de conducir sin destino a una ruta, sin cortes', (s) => [24, 31, 35].includes(s), async (x) => {
   await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box'); await x.sys('loc', { lat: A[1], lng: A[0], v: 0 }); await p.evaluate(() => document.querySelectorAll('.quick .pill')[2].click()); await p.waitForSelector('.bar-eta.free'); await until(x, (s) => s.services === 1 && s.wake && /Modo conducción/.test(s.notification), 'servicio en modo libre');
   await x.sys('intent', { data: `geo:${Z[1]},${Z[0]}` }); await wait(600); if (await p.locator('.bar-eta.free').count()) await x.sys('end'); await p.waitForSelector('text=Cómo llegar', { timeout: 6000 }).catch(() => {}); if (!(await p.locator('text=Cómo llegar').count())) { await x.sys('intent', { data: `geo:${Z[1]},${Z[0]}` }); await p.waitForSelector('text=Cómo llegar'); }
@@ -258,6 +267,23 @@ await test('mapas del mundo: una zona por tramos de un solo fichero, con pausa y
   assert.equal(x.seen.filter((q) => q.url.endsWith('zona.atz')).length, n, 'ha vuelto a bajar lo que no ha cambiado'); assert.equal(JSON.parse(await p.evaluate(() => AtajoNative.regions()))[0].version, '2026-12-22');
   await x.sys('stop'); await x.sys('destroy');
 }, { slow: 12 });
+await test('una descarga a medias de un mapa que se ha vuelto a publicar sigue sola con el nuevo y conserva lo que no ha cambiado', (s) => [24, 36].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box'); const z = zoneFile(), base = 'https://github.com/TsCesar/Atajo/releases/download/';
+  const files = Object.entries(z.files).map(([name, f], i) => ({ url: `${base}mapas-europa/${i ? 'vieja' : 'zona'}.atz`, name, ...f })); files[1].sha256 = 'a'.repeat(64);
+  await p.evaluate((j) => AtajoNative.download(j), JSON.stringify({ id: 'lu-zona', name: 'Mi zona', manifest: { ...region, id: 'lu-zona', version: '2026-11-22', files: z.files }, files, wifiOnly: false }));
+  const evs = () => p.evaluate(() => (window.__ev ?? []).filter((e) => e[0] === 'download').map((e) => e[1])); let l = [];
+  for (let i = 0; i < 150 && l.at(-1)?.state !== 'done'; i++) { await wait(100); l = await evs(); }
+  assert.equal(l.at(-1)?.state, 'done', JSON.stringify(l.at(-1))); const cut = l.find((e) => e.state === 'error'); assert.equal(cut.gone, true); assert.match(cut.error, /versión más nueva/); assert.doesNotMatch(cut.error, /HTTP|404|\.atz/); assert.equal(l.at(-1).name, 'Mi zona');
+  const have = JSON.parse(await p.evaluate(() => AtajoNative.regions())); assert.equal(have[0].version, '2026-12-22');
+  const first = x.seen.filter((q) => q.url.endsWith('/zona.atz') && +(/bytes=(\d+)-/.exec(q.range ?? '')?.[1] ?? 0) < files[0].off + files[0].size); assert.equal(first.length, 1, 'ha vuelto a bajar lo que ya tenía');
+  await x.sys('stop'); await x.sys('destroy');
+}, { slow: 2, files: (() => { const b = [5.7, 49.4, 6.6, 50.2], z = zoneFile(); return { 'mapas.json': Buffer.from(JSON.stringify({ v: 2, generado: '2026-12-22', paises: [{ cc: 'LU', n: 'Luxemburgo', k: 'Europa', v: '2026-12-22', t: 1, z: 1, b, f: 'zonas-lu-261222.json' }], redes: [] })), 'zonas-lu-261222.json': Buffer.from(JSON.stringify({ v: 2, cc: 'LU', n: 'Luxemburgo', k: 'Europa', datos: '2026-12-21', t: 1, b, base: 'https://github.com/TsCesar/Atajo/releases/download/mapas-europa/', zonas: [{ id: 'lu-zona', n: 'Luxemburgo', b, v: '2026-12-22', f: 'zona.atz', files: Object.fromEntries(Object.entries(z.files).map(([n, f]) => [n, [f.off, f.size, f.sha256]])), c: {} }] })) }; })() });
+await test('compilada con otro servidor de datos (ATAJO_DATOS): baja de él y de GitHub, y de nadie más', (s) => s === 35, async (x) => {
+  await x.open(); const p = x.p; await p.waitForSelector('.find-box');
+  const ok = (url, id) => p.evaluate(([url, id]) => { AtajoNative.download(JSON.stringify({ id, name: 'X', manifest: { id }, files: [{ url, name: 'x.bin', size: 10, sha256: '0'.repeat(64) }] })); return JSON.parse(AtajoNative.downloads()).some((d) => d.id === id); }, [url, id]);
+  const got = []; for (const [i, u] of ['https://datos.example/mapas/a.atz', 'https://github.com/TsCesar/Atajo/releases/download/mapas/a.atz', 'https://otro.example/a.atz', 'https://datos.example.otro.example/a.atz', 'http://datos.example/a.atz'].entries()) got.push(await ok(u, `zona-${i}`));
+  assert.deepEqual(got, [true, true, false, false, false]); await x.sys('stop'); await x.sys('destroy');
+}, { props: [`-Dstrings=${(() => { const f = path0.join(fs.mkdtempSync(path0.join(os.tmpdir(), 'textos-')), 'strings.xml'); fs.writeFileSync(f, fs.readFileSync(`${APP}/app/src/main/res/values/strings.xml`, 'utf8').replace('name="data_hosts"></', 'name="data_hosts">datos.example</')); return f; })()}`] });
 /** Dos versiones de un mapa y el índice de trozos de la segunda, hecho con la herramienta que publica los de verdad. */
 function versions() {
   const d = fs.mkdtempSync(path0.join(os.tmpdir(), 'trozos-')); execFileSync('g++', ['-std=c++17', '-O2', '-o', `${d}/trozos`, new URL('../../../tools/mundo/trozos.cpp', import.meta.url).pathname]);
@@ -275,7 +301,7 @@ await test('actualizar un mapa: baja solo los trozos que han cambiado, aguanta u
   const sum = (from = 0) => x.seen.slice(from).filter((q) => /delta/.test(q.url)).reduce((n, q) => { const m = /bytes=(\d+)-(\d+)/.exec(q.range ?? ''); return n + (m ? +m[2] - +m[1] + 1 : V.a.length); }, 0), hash = () => p.evaluate(async () => { const b = await (await fetch('regiones/zona-x/map.pmtiles')).arrayBuffer(); return [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map((n) => n.toString(16).padStart(2, '0')).join(''); });
   const base = 'https://github.com/TsCesar/Atajo/releases/download/pruebas/', next = { url: base + 'delta2.atz', off: 0, size: V.b.length, sha256: V.shaB, idx: { url: base + 'delta2.atz', off: V.b.length, size: V.idx.length } };
   await go('2026-11-01', { url: base + 'delta1.atz', off: 0, size: V.a.length, sha256: V.shaA }); await until((l) => l.state === 'done'); assert.equal(await hash(), V.shaA);
-  let n = x.seen.length; await go('2026-12-01', next); const l = await until((l) => l.state === 'downloading' && l.total < V.b.length / 3); await p.evaluate(() => AtajoNative.downloadPause('zona-x')); await until((l) => l.state === 'paused' || l.state === 'done');
+  let n = x.seen.length; await go('2026-12-01', next); let l; for (let i = 0; i < 500 && !l; i++) { await wait(20); l = await p.evaluate((max) => (window.__ev ?? []).filter((e) => e[0] === 'download').map((e) => e[1]).find((e) => e.state === 'downloading' && e.total < max), V.b.length / 3); } assert.ok(l, 'no enseña que solo baja lo que cambia'); await p.evaluate(() => AtajoNative.downloadPause('zona-x')); await until((l) => l.state === 'paused' || l.state === 'done');
   if ((await last()).state === 'paused') await p.evaluate(() => AtajoNative.download(JSON.stringify({ id: 'zona-x' })));
   await until((l) => l.state === 'done'); assert.equal(await hash(), V.shaB, 'el fichero que ha salido no es el nuevo'); assert.ok(sum(n) < V.b.length * 0.25, `ha bajado ${sum(n)} de ${V.b.length}`); assert.ok(l.total < V.b.length * 0.15, 'el tamaño que se enseña es lo que hay que bajar');
   // Un fichero que se estropea sin cambiar de tamaño: la comprobación lo encuentra, y volver a descargar la misma versión lo arregla

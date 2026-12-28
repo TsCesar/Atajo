@@ -9,6 +9,8 @@
 #
 #   EVAL=1  APK de evaluación: identificador app.atajo.eval, nombre «Atajo Eval» y firma con la clave
 #           de pruebas de eval.properties. Se instala junto a la versión normal y nunca la actualiza.
+#   ATAJO_DATOS  de dónde se bajan mapas y lugares: direcciones https separadas por comas, por orden de preferencia
+#           (sin decir nada, las Releases del proyecto). Ver web/src/api/origin.ts.
 #   AAB=1   además, el Android App Bundle que pide Google Play, firmado con la misma clave. Necesita
 #           BUNDLETOOL (bundletool.jar de github.com/google/bundletool). No publica nada.
 set -euo pipefail
@@ -30,9 +32,14 @@ fi
 
 rm -rf "$out" && mkdir -p "$out/gen" "$out/classes"
 res="$src/res" extra=() keys=keystore.properties name="Atajo-$version"
+if [ -n "${EVAL:-}${ATAJO_DATOS:-}" ]; then res="$out/res-copia" && cp -r "$src/res" "$res"; fi
+if [ -n "${ATAJO_DATOS:-}" ]; then
+  # La parte nativa solo baja ficheros de los servidores que conoce
+  hosts="$(printf '%s' "$ATAJO_DATOS" | tr ',' '\n' | sed -n 's#^ *https://\([A-Za-z0-9.-]*\)/*.*#\1#p' | sort -u | paste -sd, -)"
+  sed -i "s|name=\"data_hosts\"></string>|name=\"data_hosts\">$hosts</string>|" "$res/values/strings.xml"
+fi
 if [ "${EVAL:-}" = "1" ]; then
-  # Copia de los recursos con otro nombre visible; el código sigue en el paquete Java app.atajo
-  res="$out/res-eval" && cp -r "$src/res" "$res"
+  # Con otro nombre visible; el código sigue en el paquete Java app.atajo
   sed -i 's|<string name="app_name">[^<]*</string>|<string name="app_name">Atajo Eval</string>|' "$res/values/strings.xml"
   extra=(--rename-manifest-package app.atajo.eval) keys=eval.properties name="Atajo-$version-eval"
 fi

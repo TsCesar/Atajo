@@ -11,4 +11,6 @@
     <string name="sc_home">Ir a casa</string>
     <string name="sc_work">Ir al trabajo</string>
     <string name="sc_fuel">Gasolineras</string>
+    <!-- Servidores de datos además de GitHub: los pone build.sh al compilar con ATAJO_DATOS -->
+    <string translatable="false" name="data_hosts"></string>
 </resources>

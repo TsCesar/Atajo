@@ -33,6 +33,12 @@ public class NavService extends Service {
     private static final String END = "app.atajo.END";
 
     private static boolean running;
+    /**
+     * Arranque pedido y aún sin atender. Si en ese hueco se termina la ruta no se puede parar desde fuera (Android cierra la app si
+     * un servicio pedido en primer plano se para antes de estarlo): se para él mismo nada más arrancar.
+     */
+    private static boolean asked;
+    private static boolean wanted;
     private static String title = "";
     private static String text = "";
     private static String brief = "";
@@ -49,11 +55,13 @@ public class NavService extends Service {
     };
 
     static void start(Context c) {
+        wanted = asked = true;
         try {
             Intent i = new Intent(c, NavService.class);
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
             else c.startService(i);
         } catch (RuntimeException e) { // el sistema no deja arrancar servicios en este momento
+            asked = false;
             Log.w(MainActivity.TAG, e);
         }
     }
@@ -85,7 +93,8 @@ public class NavService extends Service {
     }
 
     static void stop(Context c) {
-        c.stopService(new Intent(c, NavService.class));
+        wanted = false;
+        if (!asked) c.stopService(new Intent(c, NavService.class));
     }
 
     private static void read(String json) {
@@ -153,6 +162,7 @@ public class NavService extends Service {
             if (!MainActivity.alive()) stopSelf();
             return START_NOT_STICKY;
         }
+        asked = false;
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(ID, build(this), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
             else startForeground(ID, build(this));
@@ -162,6 +172,10 @@ public class NavService extends Service {
             return START_NOT_STICKY;
         }
         running = true;
+        if (!wanted) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         if (lock == null) {
             lock = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Atajo:nav");
             lock.setReferenceCounted(false);

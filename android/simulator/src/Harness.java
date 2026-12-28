@@ -35,6 +35,8 @@ public class Harness {
             case "sensor": { final android.hardware.SensorEvent e = new android.hardware.SensorEvent(); if (sm.l != null) Sys.onMain(() -> { sm.l.onSensorChanged(e); return null; }); break; }
             // Con API 36 de objetivo, desde Android 13 no se llama a onBackPressed: o hay quien lo escuche, o lo hace el sistema
             case "back": Sys.onMain(() -> { if (Build.VERSION.SDK_INT < 33) act.onBackPressed(); else if (act.backCb != null) act.backCb.onBackInvoked(); else act.moveTaskToBack(true); return null; }); break;
+            // El hilo principal ocupado un rato: lo que se pida mientras tanto se amontona y llega junto, como en un móvil lento
+            case "busy": { final long ms = Long.parseLong(p.get("ms")); Sys.MAIN.execute(() -> { try { Thread.sleep(ms); } catch (InterruptedException e) { /* se acaba la prueba */ } }); break; }
             case "stop": Sys.onMain(() -> { act.doLeave(); act.doStop(); return null; }); break;
             case "start": Sys.onMain(() -> { act.doStart(); act.doResume(); return null; }); break;
             case "destroy": Sys.onMain(() -> { act.doStop(); act.doDestroy(); return null; }); break;

@@ -75,6 +75,15 @@ final class Downloads {
         volatile long done, total;
         volatile double speed;
         volatile String error = "";
+        /** Lo que se estaba bajando ya no está publicado: hay una versión más nueva y la página la pide. */
+        volatile boolean gone;
+    }
+
+    /** El fichero ya no existe en el servidor: repetir no sirve de nada. */
+    private static final class Gone extends IOException {
+        Gone(int code) {
+            super("HTTP " + code);
+        }
     }
 
     private static Downloads instance;
@@ -91,6 +100,8 @@ final class Downloads {
 
     private Downloads(Context c) {
         ctx = c;
+        String l = c.getString(R.string.data_hosts).trim();
+        if (l.length() > 0) hosts = l.toLowerCase(Locale.ROOT).split("[,\\s]+");
         load();
     }
 
@@ -105,6 +116,12 @@ final class Downloads {
         String id = o.getString("id");
         if (!Regions.validId(id)) throw new IllegalArgumentException("identificador no válido");
         Job j = jobs.get(id);
+        // Una descarga a medias de algo que se ha vuelto a publicar: sigue con lo nuevo y conserva lo que no ha cambiado
+        if (j != null && o.has("files") && !busy(j) && changed(j, o.getJSONArray("files"))) {
+            keepSame(j, o.getJSONArray("files"));
+            jobs.remove(id);
+            j = null;
+        }
         if (j == null) {
             j = new Job();
             j.id = id;
@@ -131,6 +148,7 @@ final class Downloads {
         j.wifiOnly = o.optBoolean("wifiOnly", j.wifiOnly);
         j.pause = false;
         j.cancel = false;
+        j.gone = false;
         j.error = "";
         if (!"downloading".equals(j.state) && !"verifying".equals(j.state)) j.state = "queued";
         recount(j);
@@ -139,16 +157,51 @@ final class Downloads {
         kick();
     }
 
+    private static boolean busy(Job j) {
+        return "downloading".equals(j.state) || "verifying".equals(j.state) || "waiting".equals(j.state);
+    }
+
+    private static boolean changed(Job j, JSONArray fs) {
+        if (fs.length() != j.files.size()) return true;
+        for (int i = 0; i < fs.length(); i++) if (find(j, fs.optJSONObject(i)) == null) return true;
+        return false;
+    }
+
+    /** El fichero de la descarga que es exactamente el mismo que se pide ahora. */
+    private static Part find(Job j, JSONObject f) {
+        if (f != null) for (Part p : j.files) if (p.name.equals(f.optString("name")) && p.size == f.optLong("size", -1) && p.sha256.equalsIgnoreCase(f.optString("sha256")) && p.url.equals(f.optString("url"))) return p;
+        return null;
+    }
+
+    /** Borra lo bajado que ya no vale; lo que tiene la misma huella se queda, entero o a medias. */
+    private void keepSame(Job j, JSONArray fs) {
+        File tmp = new File(Regions.root(ctx), ".tmp-" + j.id);
+        for (Part p : j.files) {
+            boolean same = false;
+            for (int i = 0; i < fs.length() && !same; i++) {
+                JSONObject f = fs.optJSONObject(i);
+                same = f != null && p.name.equals(f.optString("name")) && p.size == f.optLong("size", -1) && p.sha256.equalsIgnoreCase(f.optString("sha256"));
+            }
+            if (same) continue;
+            new File(tmp, p.name).delete();
+            new File(tmp, p.name + ".part").delete();
+        }
+    }
+
+    /** Otros servidores de datos con los que se ha compilado la app (ATAJO_DATOS en build.sh). */
+    private static String[] hosts = {};
+
     /**
-     * Solo se descarga de donde Atajo publica sus datos: las Releases de GitHub. Así, ni un catálogo alterado ni un fallo en
-     * la página pueden hacer que el teléfono baje ficheros de otro sitio.
+     * Solo se descarga de donde Atajo publica sus datos: las Releases de GitHub y, si se ha compilado con otros orígenes, esos.
+     * Así, ni un catálogo alterado ni un fallo en la página pueden hacer que el teléfono baje ficheros de otro sitio.
      */
     static boolean known(String url) {
         try {
             URL u = new URL(url);
             String h = u.getHost().toLowerCase(Locale.ROOT);
-            return "https".equals(u.getProtocol()) && u.getUserInfo() == null && (u.getPort() == -1 || u.getPort() == 443)
-                    && ("github.com".equals(h) || h.endsWith(".githubusercontent.com"));
+            if (!"https".equals(u.getProtocol()) || u.getUserInfo() != null || (u.getPort() != -1 && u.getPort() != 443)) return false;
+            for (String x : hosts) if (x.equals(h)) return true;
+            return "github.com".equals(h) || h.endsWith(".githubusercontent.com");
         } catch (java.net.MalformedURLException e) {
             return false;
         }
@@ -252,9 +305,12 @@ final class Downloads {
                     if (f.plan != null ? patch(j, f, part) : fetch(j, f, part)) break;
                     // fetch devuelve false si se ha parado a mitad (pausa, cancelación o sin wifi)
                 } catch (IOException e) {
-                    if (++fails >= 6) {
+                    j.gone = e instanceof Gone;
+                    if (j.gone || ++fails >= 6) {
+                        Regions.Log2.w("descarga " + j.id + "/" + f.name + ": " + e.getMessage());
                         j.state = "error";
-                        j.error = "No se ha podido descargar " + f.name + ": " + e.getMessage();
+                        j.error = j.gone ? "Hay una versión más nueva: pulsa Reanudar para seguir con ella"
+                                : "Se ha cortado la descarga. Pulsa Reanudar cuando haya buena conexión: sigue donde se quedó";
                         j.speed = 0;
                         save();
                         emit(j, true);
@@ -265,7 +321,7 @@ final class Downloads {
             }
             if (!part.renameTo(dst)) {
                 j.state = "error";
-                j.error = "No se ha podido guardar " + f.name;
+                j.error = "El teléfono no ha podido guardar el mapa: comprueba el espacio libre";
                 emit(j, true);
                 return;
             }
@@ -287,7 +343,7 @@ final class Downloads {
                     return;
                 }
                 j.state = "error";
-                j.error = "El fichero " + f.name + " no supera la comprobación de integridad: se volverá a descargar";
+                j.error = "Una parte ha llegado dañada y no pasa la comprobación de integridad: pulsa Reanudar para volver a bajarla";
                 recount(j);
                 save();
                 emit(j, true);
@@ -384,6 +440,7 @@ final class Downloads {
             }
             if (code != 206) {
                 c.disconnect();
+                if (code == 404 || code == 410) throw new Gone(code);
                 throw new IOException("HTTP " + code);
             }
             if (u == null && known(c.getURL().toString())) direct.put(url, c.getURL().toString());
@@ -473,6 +530,7 @@ final class Downloads {
             if (code == 206 && (have > 0 || f.off >= 0)) append = have > 0;
             else if (code == 200 && f.off <= 0) { append = false; have = 0; }
             else if (code == 416) { part.delete(); throw new IOException("el servidor no admite seguir donde se quedó"); }
+            else if (code == 404 || code == 410) throw new Gone(code);
             else throw new IOException("HTTP " + code);
             InputStream in = c.getInputStream();
             OutputStream out = new FileOutputStream(part, append);
@@ -583,6 +641,7 @@ final class Downloads {
             o.put("eta", j.speed > 1 ? Math.round((j.total - j.done) / j.speed) : -1);
             o.put("wifiOnly", j.wifiOnly);
             o.put("error", j.error);
+            if (j.gone) o.put("gone", true);
         } catch (Exception e) {
             // no pasa
         }

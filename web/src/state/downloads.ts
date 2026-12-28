@@ -14,10 +14,10 @@ import { healed, installed, refreshRegions } from '../offline/regions.ts';
 import { MAX_BYTES, type BBox, type CatalogEntry, type CatalogGroup } from '../offline/catalog.ts';
 import { fetchTiles, pinTile, saveRegion } from '../offline/tiles.ts';
 import { planBytes, planTiles, readTiles, zoneMap } from '../offline/parts.ts';
-import type { CountryDetail, WorldZone } from '../offline/world.ts';
+import { published, type CountryDetail, type WorldZone } from '../offline/world.ts';
 
 export type JobState = 'queued' | 'downloading' | 'paused' | 'waiting' | 'verifying' | 'done' | 'error' | 'cancelled';
-export interface PkgJob { id: string; name: string; state: JobState; done: number; total: number; speed: number; eta: number; error: string; wifiOnly: boolean }
+export interface PkgJob { id: string; name: string; state: JobState; done: number; total: number; speed: number; eta: number; error: string; wifiOnly: boolean; /** lo que se bajaba ya no está publicado: hay una versión más nueva */ gone?: boolean }
 
 export const pkgJobs = signal<PkgJob[]>([]);
 export const lastError = signal('');
@@ -38,7 +38,25 @@ on('download', (d) => {
   const rest = pkgJobs.value.filter((x) => x.id !== j.id);
   pkgJobs.value = j.state === 'done' || j.state === 'cancelled' ? rest : [...rest, j];
   if (j.state === 'done') void refreshRegions();
+  // Se empezó con unos datos que ya se han renovado: se sigue solo con los nuevos (una vez, para no dar vueltas)
+  if (j.gone && !renewed.has(j.id)) void renew(j.id);
 });
+
+const renewed = new Set<string>();
+/** Sigue una descarga a medias con lo que hay publicado hoy. La parte nativa conserva los ficheros que no han cambiado. */
+export async function renew(id: string): Promise<boolean> {
+  renewed.add(id);
+  const e = await published(id).catch(() => null), j = pkgJobs.value.find((x) => x.id === id);
+  if (!e || !j) return false;
+  const bytes = Object.values(e.files).reduce((s, f) => s + f.size, 0);
+  groupJobs.value = groupJobs.value.map((g) => (g.members.includes(id) ? { ...g, bytes: g.bytes - (g.sizes[id] ?? 0) + bytes, sizes: { ...g.sizes, [id]: bytes } } : g));
+  return !startPackage({ ...e, name: j.name });
+}
+/** Sigue con una descarga parada: con lo que había o, si ya no está publicado, con lo nuevo. */
+export function resumePackage(id: string) {
+  if (pkgJobs.value.find((j) => j.id === id)?.gone) void renew(id);
+  else host?.download?.(JSON.stringify({ id, wifiOnly: settings.value.offlineWifiOnly }));
+}
 
 /** ¿Se puede descargar otra región? Hoy no hay límite: el registro de funciones decide (ver features.ts). */
 export function canAddRegion(): { ok: boolean; why?: string } {
@@ -154,7 +172,7 @@ export function pauseGroup(g: GroupJob) {
   readJobs();
 }
 export function resumeGroup(g: GroupJob) {
-  for (const id of g.members) if (pkgJobs.value.some((j) => j.id === id && (j.state === 'paused' || j.state === 'error'))) host?.download?.(JSON.stringify({ id, wifiOnly: settings.value.offlineWifiOnly }));
+  for (const id of g.members) if (pkgJobs.value.some((j) => j.id === id && (j.state === 'paused' || j.state === 'error'))) resumePackage(id);
   readJobs();
 }
 export function cancelGroup(g: GroupJob) {

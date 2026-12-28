@@ -106,6 +106,16 @@ export async function offer(d: CountryDetail, zones?: WorldZone[], o: { places?:
 export const netFor = (w: World, ccs: string[]): WorldNet | undefined => w.redes.filter((n) => ccs.every((c) => n.ccs.includes(c))).sort((a, b) => a.files['routing.bin.gz'][1] - b.files['routing.bin.gz'][1])[0];
 export const netEntry = (n: WorldNet): CatalogEntry => { const e = entry({ id: n.id, n: n.n, b: n.b, v: n.v, f: n.f, files: n.files, c: {} }, { cc: '', base: n.base, n: n.n }, 'red'); return { ...e, manifest: { ...e.manifest, ccs: n.ccs } }; };
 
+/** Lo que hay publicado hoy de algo que se estaba bajando, por su identificador: una zona, una red de carreteras o los lugares de un país. */
+export async function published(id: string): Promise<CatalogEntry | null> {
+  const places = /^lugares-([a-z]{2})$/.exec(id)?.[1].toUpperCase();
+  if (places) { const p = (await getPointer(true))?.paises[places], own = (await loadWorld()).world?.paises.find((c) => c.cc === places); return p ? placesEntry(places, own?.n ?? places, p, own?.b ?? [-180, -90, 180, 90]) : null; }
+  const { world } = await loadWorld(true), net = world?.redes.find((n) => n.id === id), c = world?.paises.find((p) => p.cc.toLowerCase() === id.slice(0, 2) && id[2] === '-');
+  if (net) return netEntry(net);
+  const d = c && (await loadCountry(c));
+  return d ? (await offer(d, undefined, { places: false })).entries.find((e) => e.id === id) ?? null : null;
+}
+
 /** Regiones de un país (agrupan zonas): comunidades de España, estados alemanes partidos en dos… */
 export function regionsOf(d: CountryDetail): { name: string; zones: WorldZone[]; bytes: number }[] {
   const m = new Map<string, WorldZone[]>();

@@ -10,7 +10,7 @@ import { checkRegion, damaged, foreign, installed, refreshRegions, unload, type 
 import { countryName } from '../api/world.ts';
 import { deleteRegion, regions as tileZones, type Region } from '../offline/tiles.ts';
 import { back, say } from '../state/app.ts';
-import { cancelCombo, cancelGroup, cancelPackage, cancelTiles, comboState, dismissGroup, groupJobs, groupState, lastError, pauseGroup, pauseCombo, pausePackage, pauseTiles, pkgJobs, repair, resumeCombo, resumeGroup, resumeTiles, startGroup, startPackage, tileJob, type GroupJob, type PkgJob, type TileJob } from '../state/downloads.ts';
+import { cancelCombo, cancelGroup, cancelPackage, cancelTiles, comboState, dismissGroup, groupJobs, groupState, lastError, pauseGroup, pauseCombo, pausePackage, pauseTiles, pkgJobs, repair, resumeCombo, resumeGroup, resumePackage, resumeTiles, startGroup, startPackage, tileJob, type GroupJob, type PkgJob, type TileJob } from '../state/downloads.ts';
 import { set, settings } from '../state/settings.ts';
 import { Btn, Icon, Row, Toggle } from './kit.tsx';
 import { Page } from './panels.tsx';
@@ -45,7 +45,7 @@ function PkgRow({ j }: { j: PkgJob }) {
   const active = j.state === 'downloading' || j.state === 'queued' || j.state === 'waiting' || j.state === 'verifying';
   return (
     <Progress name={j.name} state={j.state} done={j.done} total={j.total} speed={j.speed} eta={j.eta} error={j.error || undefined} actions={<>
-      {active ? <Btn n="pause" label="Pausar" onClick={() => pausePackage(j.id)} /> : <Btn n="play" label="Reanudar" kind="main" onClick={() => host?.download?.(JSON.stringify({ id: j.id, wifiOnly: settings.value.offlineWifiOnly }))} />}
+      {active ? <Btn n="pause" label="Pausar" onClick={() => pausePackage(j.id)} /> : <Btn n="play" label="Reanudar" kind="main" onClick={() => resumePackage(j.id)} />}
       <Btn n="x" label="Cancelar" onClick={() => cancelPackage(j.id)} />
     </>} />
   );
