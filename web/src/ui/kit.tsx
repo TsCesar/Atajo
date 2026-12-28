@@ -130,7 +130,8 @@ export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, 
   const [at, setAt] = useState(start);
   const side = landscape();
   // De lado flota por encima de la barra del sistema; abajo llega al borde y reserva ese margen dentro
-  const H = size.value.h, lift = side ? safe.value.bottom + SIDE_GAP : 0, max = H - safe.value.top - lift - (side ? 24 : 10);
+  // Un móvil tumbado no tiene alto para una cabecera fija y una lista: el panel se desplaza entero
+  const H = size.value.h, low = side && H < 480, lift = side ? safe.value.bottom + SIDE_GAP : 0, max = H - safe.value.top - lift - (side ? 24 : 10);
   // La parte plegada incluye siempre el margen de los botones del sistema: nada queda debajo de ellos
   const peek = headH + (side ? 0 : safe.value.bottom);
   const snaps = [Math.min(peek, max), side ? max : Math.min(max, Math.max(peek, H * half)), full ? max : Math.min(max, Math.max(peek, H * half))];
@@ -152,9 +153,11 @@ export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, 
     document.documentElement.style.setProperty('--sheet', side ? '0px' : `${Math.min(h, H * 0.56)}px`);
   }, [h, side, H, above]);
 
+  // En una pantalla baja, la posición de en medio puede coincidir con la plegada: se pasa a la primera que de verdad enseñe más
+  const toggle = () => setAt((at === 0 ? (snaps[1] - snaps[0] > 40 ? 1 : 2) : 0) as 0 | 1 | 2);
   const drag = useRef<{ y: number; h: number; t: number; live: boolean; inBody: boolean } | null>(null);
   const down = (e: PointerEvent) => {
-    if (e.button) return;
+    if (e.button || low) return;
     const inBody = !!body.current?.contains(e.target as Node);
     if (inBody && (side || (at === 2 && body.current!.scrollTop > 0))) return;
     drag.current = { y: e.clientY, h, t: performance.now(), live: false, inBody };
@@ -192,9 +195,9 @@ export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, 
   };
 
   return (
-    <div ref={box} class={`sheet ${side ? 'side' : ''}`} style={side ? { height: `${h}px`, bottom: `${lift}px`, transform: 'none' } : { height: `${max}px`, transform: `translateY(${max - h}px)` }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-      <div ref={headEl} class="sheet-head" onClick={(e) => (e.target as HTMLElement).classList.contains('grab') && setAt(at === 0 ? 1 : 0)}>
-        <div class="grab" />
+    <div ref={box} class={`sheet ${side ? 'side' : ''} ${low ? 'low' : ''}`} style={side ? { height: low ? 'auto' : `${h}px`, ...(low ? { maxHeight: `${max}px` } : {}), bottom: `${lift}px`, transform: 'none' } : { height: `${max}px`, transform: `translateY(${max - h}px)` }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <div ref={headEl} class="sheet-head" onClick={(e) => (e.target as HTMLElement).classList.contains('grab') && toggle()}>
+        <div class="grab" role="button" tabIndex={0} aria-label={at === 0 ? 'Ampliar el panel' : 'Reducir el panel'} aria-expanded={at > 0} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), toggle())} />
         {head}
       </div>
       {children && (

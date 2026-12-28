@@ -78,7 +78,7 @@ export function ItineraryPage() {
         {INTERESTS.map((i) => { const on = v.kinds.length > 0 && kinds(i.kinds); return <button type="button" key={i.id} aria-pressed={on} class={`pill ${on ? 'on' : ''}`} onClick={() => set({ kinds: on ? v.kinds.filter((k) => !i.kinds.includes(k)) : [...new Set([...v.kinds, ...i.kinds])] })}>{i.label}</button>; })}
       </div>
       {sel.length > 0 && <Toggle on={v.usePicks} label={`Incluir los ${sel.length} sitios que has elegido`} sub={sel.slice(0, 3).map((s) => s.name).join(', ') + (sel.length > 3 ? '…' : '')} onChange={(b) => set({ usePicks: b })} />}
-      {sel.length > 0 && v.usePicks && <div class="chips-row">{sel.map((s) => <button type="button" class="pill" key={s.id} aria-label={`Quitar ${s.name}`} onClick={() => togglePick(s)}>{s.name}<Icon n="x" s={14} /></button>)}</div>}
+      {sel.length > 0 && v.usePicks && <div class="chips-row">{sel.map((s) => <button type="button" class="pill" key={s.id} aria-label={`Quitar ${s.name}`} onClick={() => togglePick(s)}><span>{s.name}</span><Icon n="x" s={14} /></button>)}</div>}
       <h3 class="sec">Dinero, por persona</h3>
       <label class="field"><span>Presupuesto para todo el viaje</span><input type="number" inputmode="numeric" min="0" step="10" placeholder="Sin límite" value={v.budget ?? ''} onInput={(e) => set({ budget: e.currentTarget.value === '' ? null : Math.max(0, +e.currentTarget.value) })} /></label>
       <Toggle on={v.freeOnly} label="Solo sitios gratuitos" sub="Los que se sabe que lo son" onChange={(b) => set({ freeOnly: b })} />

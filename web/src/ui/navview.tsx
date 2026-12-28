@@ -13,6 +13,7 @@ import type { NavState } from '../nav/engine.ts';
 import { bearing, dist as metres } from '../util/geo.ts';
 import { addStop, arrived, canReroute, free, nav, prompt, rerouting, session, simSpeed } from '../state/nav.ts';
 import { evNow } from '../state/ev.ts';
+import { trafficHour, trafficState } from '../state/traffic.ts';
 import { limitHere } from '../state/truck.ts';
 import { removeReport, report, REPORTS } from '../state/reports.ts';
 import { set, settings } from '../state/settings.ts';
@@ -23,7 +24,7 @@ import { fmtPrice } from '../api/fuel.ts';
 import { openState } from '../util/hours.ts';
 import { whereOf } from '../api/world.ts';
 import { facts } from '../util/facts.ts';
-import type { Maneuver } from '../types.ts';
+import { motorized, type Maneuver } from '../types.ts';
 import { Btn, Fab, HazardSign, Icon, landscape, Modal, Row, safe, Shield, size, Spinner, Toggle, type IconName } from './kit.tsx';
 import { listenCommand } from '../state/voicecmd.ts';
 import { laneSvg, maneuverSvg } from './maneuver.ts';
@@ -101,7 +102,7 @@ export function NavView() {
     const upd = () => {
       const t = top.current?.offsetHeight ?? 120, b = bottom.current?.offsetHeight ?? 90;
       document.documentElement.style.setProperty('--barh', `${b}px`);
-      view.insets = side ? { top: safe.value.top + 10, right: safe.value.right + 76, bottom: safe.value.bottom + 16, left: Math.min(430, size.value.w * 0.44) + safe.value.left } : { top: safe.value.top + t + 8, right: 10, bottom: b + 12, left: 10 };
+      view.insets = side ? { top: safe.value.top + 10, right: safe.value.right + 76, bottom: safe.value.bottom + 16, left: Math.min(430, size.value.w * 0.44) + safe.value.left + (size.value.h < 480 ? 110 : 0) } : { top: safe.value.top + t + 8, right: 10, bottom: b + 12, left: 10 };
     };
     upd();
     const ro = new ResizeObserver(upd);
@@ -319,6 +320,7 @@ export function NavMenu() {
         <div class="modal-scroll"><Steps r={ses.route} from={s.d} /></div>
       ) : (
         <>
+          <div class="modal-scroll">
           <h3 class="sec">Parar por el camino</h3>
           <div class="cats">
             {CATEGORIES.filter((c) => ON_WAY.includes(c.id)).map((c) => (
@@ -328,7 +330,9 @@ export function NavMenu() {
           {settings.value.stopsFreq !== 'off' && (
             <Toggle on={!stopsPaused.value} label="Proponer paradas en este viaje" sub="Paradas inteligentes: descansos, comida, gasolina…" onChange={(v) => (stopsPaused.value = !v)} />
           )}
+          {trafficState.value !== 'live' && motorized(ses.route.mode) && <Row lead={<i class="dot"><Icon n="traffic-signal" s={18} /></i>} title={trafficState.value === 'old' ? `Incidencias de las ${trafficHour()}` : 'Sin datos de tráfico ahora'} sub={trafficState.value === 'old' ? 'No se han podido leer otras más recientes' : 'La hora de llegada sale de los tiempos habituales de la ruta'} />}
           {evNow.value && <Row lead={<i class="dot"><Icon n="lightning" s={18} /></i>} title={`Batería: ${Math.max(0, Math.round(evNow.value.now))} %`} sub={evNow.value.arrive > 0 ? `Llegarías con un ${Math.round(evNow.value.arrive)} %, según el cálculo` : 'Según el cálculo, no llega al destino: busca un cargador'} />}
+          </div>
           <div class="menu-acts">
             <Btn n="plus" label="Añadir parada" onClick={() => { close(); push({ id: 'search', for: 'detour' }); }} />
             {host?.dictate && <Btn n="microphone" label="Pedir por voz" onClick={() => { close(); listenCommand(); }} />}

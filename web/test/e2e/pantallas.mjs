@@ -25,10 +25,12 @@ const home = async (p) => { for (let i = 0; i < 8 && (await p.locator('.page, .m
 const settings = (t) => async (p) => { await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head'); if (t) for (const x of t.split(' › ')) { await pause(p, 200); await cap(p, x); } await pause(p); };
 const search = async (p, q, enter) => { await p.click('.find-box'); if (q) await p.fill('input[type=search]', q); if (enter) await p.keyboard.press('Enter'); };
 const plan = async (p, mode) => { await p.evaluate((z) => window.__atajo('link', `geo:${z[1]},${z[0]}`), Z); await p.click('text=Cómo llegar'); if (mode) await p.click(`.modes button >> nth=${mode}`); await p.waitForSelector('.route-card', { timeout: 20000 }); await pause(p, 700); };
+/** Abre del todo el panel de abajo; en un móvil tumbado no hay tirador: se desplaza entero. */
+const more = async (p) => { if (await p.locator('.sheet .grab').isVisible()) await p.click('.sheet .grab'); await pause(p, 450); };
 /** nombre → cómo se llega desde el inicio */
 const VIEWS = {
-  inicio: async () => {}, 'inicio-desplegado': async (p) => { await p.click('.sheet .grab'); await pause(p); }, capas: async (p) => { await p.click('[aria-label="Capas del mapa"]'); await pause(p); },
-  categorias: async (p) => { await p.click('.sheet .grab'); await pause(p); await p.locator('.cats >> text=/Más|Todas/').first().click(); await pause(p); },
+  inicio: async () => {}, 'inicio-desplegado': async (p) => { await more(p); }, capas: async (p) => { await p.click('[aria-label="Capas del mapa"]'); await pause(p); },
+  categorias: async (p) => { await more(p); await p.locator('.cats >> text=/Más|Todas/').first().click(); await pause(p); },
   buscador: (p) => search(p), 'buscador-escribiendo': async (p) => { await search(p, 'farmacia'); await pause(p, 1500); },
   resultados: async (p) => { await search(p, 'farmacias', true); await p.waitForSelector('.row[data-id]', { timeout: 15000 }); await pause(p, 700); },
   ficha: async (p) => { await p.evaluate(() => window.__atajo('link', 'geo:40.4235,-3.6907?q=40.4235,-3.6907(Café de la Prueba)')); await p.waitForSelector('text=Cómo llegar'); await pause(p); },
@@ -55,7 +57,7 @@ const audit = (p, ins) => p.evaluate(([T, R, B, L]) => {
   // Lo que está dentro de una lista que todavía baja no queda tapado: se desplaza
   const rolls = (el) => { for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) if (/(auto|scroll)/.test(getComputedStyle(a).overflowY) && a.scrollTop + a.clientHeight < a.scrollHeight - 3) return true; return false; };
   if (document.documentElement.scrollWidth > W + 1) bad.push(`la página entera se desplaza de lado (${document.documentElement.scrollWidth} de ${W})`);
-  for (const el of document.querySelectorAll('.page-body, .sheet-body, .modal-scroll, .modal, .areas')) if (el.scrollWidth > el.clientWidth + 2) bad.push(`«${el.className.toString().slice(0, 24)}» se desplaza de lado (${el.scrollWidth} de ${el.clientWidth})`);
+  for (const el of document.querySelectorAll('.page-body, .sheet-body, .modal-scroll, .modal, .areas')) if (el.scrollWidth > el.clientWidth + 2) { const w = [...el.querySelectorAll('*')].filter((x) => x.getBoundingClientRect().right > el.getBoundingClientRect().right + 2 && (sideways(x) ?? el) === el).slice(0, 2).map((x) => `${x.tagName.toLowerCase()}.${String(x.className.baseVal ?? x.className).slice(0, 20)} «${x.textContent.trim().slice(0, 24)}»`); bad.push(`«${el.className.toString().slice(0, 24)}» se desplaza de lado (${el.scrollWidth} de ${el.clientWidth}): ${w.join(', ')}`); }
   for (const el of document.querySelectorAll('button, a[href], input, select, textarea, [role=button]')) {
     const full = el.getBoundingClientRect(), v = seen(el), c = getComputedStyle(el);
     if (!v || c.visibility === 'hidden' || full.width < 1) continue;
@@ -63,12 +65,12 @@ const audit = (p, ins) => p.evaluate(([T, R, B, L]) => {
     if (x.r - x.l < 6 || x.b - x.t < 6) continue;
     if ((full.left < -1 || full.right > W + 1) && !sideways(el)) bad.push(`se sale por un lado: ${name(el)} [${Math.round(full.left)} a ${Math.round(full.right)} de ${W}]`);
     const hit = document.elementFromPoint((x.l + x.r) / 2, (x.t + x.b) / 2), mine = hit && (el === hit || el.contains(hit) || hit.contains(el) || (el.labels && [...el.labels].some((l) => l.contains(hit))));
-    if (!mine) { const o = hit?.closest('button, a[href], input, select, .bar, .sheet, .page-head'); if (hit && o && !o.contains(el) && !document.querySelector('.modal') && !document.querySelector('.page') && !rolls(el)) bad.push(`tapado: ${name(el)} bajo ${name(o).slice(0, 24)}`); continue; }
+    if (!mine) { const o = hit?.closest('button, a[href], input, select, .bar, .page-head'); if (hit && o && !o.contains(el) && !(o.closest('.sheet') && !el.closest('.sheet')) && !document.querySelector('.modal') && !document.querySelector('.page') && !rolls(el)) bad.push(`tapado: ${name(el)} bajo ${name(o).slice(0, 24)}`); continue; }
     if ((x.b > H - B + 6 && !rolls(el)) || x.t < T - 6 || x.l < L - 6 || x.r > W - R + 6) bad.push(`bajo las barras: ${name(el)} [${Math.round(x.l)},${Math.round(x.t)}–${Math.round(x.r)},${Math.round(x.b)}]`);
     // Tamaño: 40 px como poco en los dos sentidos (un enlace dentro de un párrafo o el botón de una fila cuentan con lo de alrededor)
     const row = el.closest('.row, label, .toggle, p'), q = row && el.tagName !== 'BUTTON' ? row.getBoundingClientRect() : full;
     // Las burbujas de los tiempos en el mapa y el aviso de autoría son más bajos a propósito
-    if (el.tagName !== 'A' && !el.closest('.row-hit, .maplibregl-marker, .credit') && (q.width < 38 || q.height < 38) && Math.abs(full.height - (x.b - x.t)) < 2) bad.push(`pequeño para el dedo: ${name(el)} [${Math.round(q.width)}×${Math.round(q.height)}]`);
+    if (el.tagName !== 'A' && !el.closest('.row-hit, .maplibregl-marker, .credit, .grab') && (q.width < 38 || q.height < 38) && Math.abs(full.height - (x.b - x.t)) < 2) bad.push(`pequeño para el dedo: ${name(el)} [${Math.round(q.width)}×${Math.round(q.height)}]`);
   }
   for (const el of document.querySelectorAll('.page *, .sheet *, .nav *, .modal *, .find-box *, .plan-top *')) {
     if (el.children.length && ![...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) continue;

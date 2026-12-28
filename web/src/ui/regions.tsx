@@ -125,7 +125,7 @@ export function Offline() {
     const bad = damaged.value.has(r.id), again = update(r) ?? every.value.find((e) => e.id === r.id);
     return (
       <Row key={r.id} class={sub ? 'sub' : ''} lead={<i class="dot"><Icon n={bad ? 'warning-circle' : r.kind === 'lugares' ? 'storefront' : r.kind === 'red' ? 'road-horizon' : 'path'} s={18} /></i>} title={r.name}
-        sub={bad ? 'Dañado: hay que volver a descargarlo' : `${KIND[r.kind] ?? `Rutas, búsqueda${r.files['map.pmtiles'] ? ' y mapa' : ''}`} · ${r.disk ? mb(r.disk) : ''} · datos del ${fmtDate(r.version)}${update(r) ? ' · hay una versión nueva' : ''}`}
+        sub={bad ? 'Dañado: hay que volver a descargarlo' : `${KIND[r.kind] ?? `Rutas, búsqueda${r.files['map.pmtiles'] ? ' y mapa' : ''}`} · ${r.disk ? mb(r.disk) : ''}${r.version ? ` · datos del ${fmtDate(r.version)}` : ""}${update(r) ? ' · hay una versión nueva' : ''}`}
         end={<>
           {bad ? (again && <Btn n="arrows-clockwise" label="Reparar" kind="main" onClick={() => { const why = repair(again); if (why) say(why); }} />)
             : update(r) ? <Btn n="arrows-clockwise" label={`Actualizar ${r.name}`} hideLabel kind="plain" onClick={() => { const why = startPackage(update(r)!); if (why) say(why); }} />

@@ -198,6 +198,8 @@ export interface Hazard {
   dir?: 'up' | 'down' | 'both';
   limit?: number;
   since?: number;
+  /** hora de la lectura de la que sale, si ya no es reciente */
+  stale?: string;
   src: 'dgt' | 'sct' | 'oficial' | 'osm' | 'user' | 'shared';
   mine?: boolean;
   votes?: number;

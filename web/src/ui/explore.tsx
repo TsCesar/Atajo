@@ -10,7 +10,7 @@ import { directions, drive, mapUp, me, openAnyCategory, openPlace, openSights, p
 import { clock, fix, gnss, locStatus, precise, quality, requestLocation } from '../state/location.ts';
 import { save, saved, settings } from '../state/settings.ts';
 import { free, session } from '../state/nav.ts';
-import { incidentsAt, trafficError } from '../state/traffic.ts';
+import { trafficError, trafficHour, trafficState } from '../state/traffic.ts';
 import { dist } from '../util/geo.ts';
 import { Btn, Fab, Icon, PlaceIcon, Row, Sheet } from './kit.tsx';
 import type { Place } from '../types.ts';
@@ -56,7 +56,7 @@ export function Explore() {
               <button type="button" class="pill" onClick={() => go(s.work, 'work')}><Icon n="briefcase" s={19} />{s.work ? 'Trabajo' : 'Añadir trabajo'}</button>
               <button type="button" class="pill" onClick={drive}><Icon n="car-profile" s={19} />Conducir sin destino</button>
               {s.favs.slice(0, 8).map((f) => (
-                <button type="button" class="pill" key={f.id} onClick={() => openPlace(f)}><Icon n="star" s={18} />{f.name}</button>
+                <button type="button" class="pill" key={f.id} onClick={() => openPlace(f)}><Icon n="star" s={18} /><span>{f.name}</span></button>
               ))}
             </div>
             {enabled('explore') && <SightsHero />}
@@ -156,7 +156,7 @@ export function TopChips() {
     <div class="chips-top">
       <LocChip />
       {w.value && <span class="chip-w" aria-label={`${w.value.temp} grados, ${w.value.text}`}><Icon n={w.value.icon as any} s={20} />{w.value.temp}°</span>}
-      {trafficError.value && !incidentsAt.value && <span class="chip-w warn">Sin datos de tráfico</span>}
+      {trafficError.value && trafficState.value === 'none' ? <span class="chip-w warn">Sin datos de tráfico</span> : trafficState.value === 'old' && <span class="chip-w warn">Tráfico de las {trafficHour()}</span>}
     </div>
   );
 }
