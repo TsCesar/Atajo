@@ -63,10 +63,10 @@ export const Fab = ({ n, label, on, onClick, class: c }: { n: IconName; label: s
   </button>
 );
 
-export const Row = ({ lead, title, sub, end, onClick, class: c }: { lead?: ComponentChildren; title: ComponentChildren; sub?: ComponentChildren; end?: ComponentChildren; onClick?: () => void; class?: string }) => {
+export const Row = ({ lead, title, sub, end, onClick, class: c, id }: { /** para encontrar la fila de un sitio */ id?: string; lead?: ComponentChildren; title: ComponentChildren; sub?: ComponentChildren; end?: ComponentChildren; onClick?: () => void; class?: string }) => {
   const T = onClick ? 'button' : 'div';
   return (
-    <T class={`row ${c ?? ''}`} onClick={onClick}>
+    <T class={`row ${c ?? ''}`} data-id={id} aria-current={id && c === 'sel' ? 'true' : undefined} onClick={onClick}>
       {lead && <span class="row-lead">{lead}</span>}
       <span class="row-main">
         <span class="row-title">{title}</span>

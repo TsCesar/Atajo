@@ -3,14 +3,15 @@
  * alrededor del destino o en otro sitio. Salen de los paquetes de lugares (Live Places), que no dependen de
  * que un servidor de consultas esté libre; OpenStreetMap en vivo queda como respaldo donde no hay paquete.
  *
- * Se enseña lo más cercano en cuanto llega y se sigue leyendo hacia fuera. «No hay» y «no se ha podido
- * buscar» son cosas distintas y se dicen de forma distinta.
+ * Se enseña lo más cercano en cuanto llega y se sigue leyendo hacia fuera hasta tener el municipio entero. Cada
+ * sitio sabe de qué municipio es, así que los de los pueblos de al lado salen también, pero distinguidos. «No hay»
+ * y «no se ha podido buscar» son cosas distintas y se dicen de forma distinta.
  */
 import { signal } from '@preact/signals';
 import { alongRoute, around, inArea, overpassRaw, within, type Category } from '../api/overpass.ts';
 import { stations } from '../api/fuel.ts';
 import { inSpain, provincesAlong } from '../api/spain.ts';
-import { countryName, whereOf } from '../api/world.ts';
+import { countryBox, countryName, whereOf } from '../api/world.ts';
 import { timeAt } from '../api/routing.ts';
 import { atlas, getPointer, packInfo } from '../atlas/live.ts';
 import type { AtlasMuni, Area, Finder } from '../atlas/set.ts';
@@ -19,10 +20,13 @@ import { view } from '../map/view.ts';
 import { detourEstimate } from '../nav/smartstops.ts';
 import { muniAt, muniNamed, sameMuni } from '../search/area.ts';
 import { gazetteer } from '../search/gazetteer.ts';
+import type { Intent, Need } from '../search/intent.ts';
+import { regionNamed } from '../search/regions.ts';
+import { cuisineOf } from '../search/words.ts';
 import { closest } from '../explore/sights.ts';
 import { fold } from '../search/text.ts';
 import type { FuelStation, Place } from '../types.ts';
-import { noFilters, passes, type Facets, type Filters } from '../util/facts.ts';
+import { noFilters, passes, type Facets, type Filters, type Offer } from '../util/facts.ts';
 import { Line, bboxOf, dist, inBbox, padBbox, simplify, type BBox, type LngLat } from '../util/geo.ts';
 import { ministryHours, openNow, openState } from '../util/hours.ts';
 import { split } from '../util/live.ts';
@@ -37,20 +41,17 @@ import { plan, push, stack } from './app.ts';
 export type Scope =
   | { kind: 'near' }
   | { kind: 'view' }
-  | { kind: 'muni'; name?: string; cc?: string }
-  | { kind: 'region' }
+  | { kind: 'muni'; name?: string; cc?: string; at?: LngLat }
+  | { kind: 'region'; name?: string; cc?: string }
   | { kind: 'country'; cc: string }
   | { kind: 'route' }
   | { kind: 'dest' }
   | { kind: 'place'; name: string; at: LngLat };
 
-/** Matices que vienen de lo escrito: «Mercadona», «italiano», «abierto», «barata». */
-export interface Pre {
-  brand?: string;
-  cuisine?: string;
-  open?: boolean;
-  cheap?: boolean;
-}
+/** Matices que vienen de lo escrito: «Mercadona», «italiano», «abierto», «barata», «de guardia». */
+export type Pre = Pick<Intent, 'brand' | 'cuisine' | 'open' | 'cheap' | 'allday' | 'guard' | 'best' | 'maxKm'> & { needs?: Need[] };
+/** Municipio donde se busca. Cada sitio del paquete lleva el identificador del suyo. */
+export interface Here { id: number; cc: string; name: string; region?: string }
 export interface Results {
   cat: Category;
   list: Place[];
@@ -71,6 +72,14 @@ export interface Results {
   /** nombre del municipio, la provincia o el país */
   area?: string;
   muni?: { name: string; region?: string; cc?: string } | null;
+  /** municipio de referencia, para separar lo de aquí de lo de los pueblos de al lado */
+  here?: Here;
+  /** se ven todos, los del municipio o los de los demás */
+  who: 'all' | 'here' | 'other';
+  /** con «abierto ahora» puesto, cuántos se quedan fuera porque nadie dice su horario */
+  unsure: number;
+  /** elegido, en la lista y en el mapa a la vez */
+  sel?: string;
   /** hasta qué distancia se ha mirado todo (metros) */
   radius?: number;
   /** quedan zonas por mirar */
@@ -80,11 +89,25 @@ export interface Results {
   /** avisos para el usuario (antigüedad de los datos sin conexión, cobertura parcial) */
   notes: string[];
   pre?: Pre;
-  /** centro de la búsqueda */
+  /** centro de la búsqueda, y si es donde estás */
   at: LngLat;
+  mine: boolean;
 }
 export const results = signal<Results | null>(null);
 let resCtl: AbortController | null = null;
+/** El mapa se ha movido a mano desde la última búsqueda: se ofrece «Buscar aquí». */
+export const mapMoved = signal(false);
+let rest: { at: LngLat; z: number } | null = null;
+/** El último movimiento del mapa lo hizo una persona: está mirando otro sitio, y lo que pida es de allí. */
+let byHand = false;
+/** Lo avisa el mapa cada vez que se para. `hand`: lo ha movido una persona. */
+export function mapSettled(hand: boolean) {
+  byHand = hand;
+  if (!results.value || !view.map) return;
+  const c = view.center, z = view.map.getZoom(), b = view.box, w = dist([b[0], c[1]], [b[2], c[1]]);
+  if (!hand || !rest) rest = { at: c, z };
+  else if (dist(c, rest.at) > w * 0.18 || Math.abs(z - rest.z) > 0.8) mapMoved.value = true;
+}
 /** Lector de la búsqueda en curso, para seguir con «Mostrar más». */
 let finder: Finder | null = null;
 let again: (() => void) | null = null;
@@ -94,7 +117,7 @@ export const retry = () => again?.();
 export const FAIL = 'No se ha podido completar la búsqueda. Comprueba la conexión y vuelve a intentarlo.';
 const PAGE = 60;
 
-const fuelPlace = (s: FuelStation): Place => ({ id: s.id, name: s.name, kind: 'Gasolinera', icon: 'fuel', address: [s.address, s.town].filter(Boolean).join(', '), at: s.at, fuel: s, src: ['ministerio'] });
+const fuelPlace = (s: FuelStation): Place => ({ town: s.town, id: s.id, name: s.name, kind: 'Gasolinera', icon: 'fuel', address: [s.address, s.town].filter(Boolean).join(', '), at: s.at, fuel: s, src: ['ministerio'] });
 
 /** Destino del plan o de la navegación en curso. */
 export function destination(): LngLat | null {
@@ -108,11 +131,27 @@ const ofBrand = (p: Place, brand: string) => {
   return [p.name, p.tags?.brand, p.tags?.operator].some((x) => x && fold(x).includes(b));
 };
 /** ¿Sirve esa cocina? Etiqueta de OSM, categoría de los datos abiertos o el nombre. */
-const CUISINE_WORDS: Record<string, RegExp> = { italian: /ital|pizz|trattoria|pasta/, chinese: /chin|wok/, japanese: /japo|sushi|ramen/, mexican: /mexic|taco/, indian: /indi|hindu|curry/, kebab: /kebab|turc|doner/, burger: /burger|hamburg/, vegetarian: /vegetar|vegan/, seafood: /marisc|pescad|seafood/, grill: /asador|parrill|brasa|grill/, tapas: /tapas/, regional: /tradicional|casera|regional|leones|gallego|asturian|vasc/ };
 export const ofCuisine = (p: Place, c: string) => {
-  const t = p.tags ?? {}, re = CUISINE_WORDS[c];
-  return (t.cuisine ?? '').includes(c) || (t['atajo:cat'] ?? '').includes(c) || (!!re && re.test(fold(p.name)));
+  const t = p.tags ?? {}, x = cuisineOf(c);
+  if (!x) return false;
+  if ((c === 'veggie' && /^(yes|only)$/.test(t['diet:vegetarian'] ?? t['diet:vegan'] ?? '')) || (c === 'glutenfree' && /^(yes|only)$/.test(t['diet:gluten_free'] ?? '')) || (c === 'halal' && /^(yes|only)$/.test(t['diet:halal'] ?? ''))) return true;
+  return x.test.test(fold(t.cuisine ?? '')) || x.test.test((t['atajo:cat'] ?? '').replace(/_/g, ' ')) || x.test.test(fold(p.name));
 };
+/** Lo que pide lo escrito y ninguna fuente abierta sabe: se dice, en vez de hacer como que se ha filtrado. */
+function honest(cat: Category, pre?: Pre): string[] {
+  const l: string[] = [];
+  if (pre?.guard) l.push('Ninguna fuente abierta dice qué farmacia está de guardia. Mira el cartel de cualquier farmacia o la web del colegio de farmacéuticos de la provincia.');
+  if (pre?.cheap && cat.id !== 'fuel') l.push('No hay precios fiables de estos sitios: van por cercanía.');
+  if (pre?.best) l.push('Atajo no tiene valoraciones fiables: van por cercanía.');
+  if (pre?.needs?.includes('parking')) l.push('No consta cuáles tienen aparcamiento propio.');
+  if (pre?.cuisine) l.push('Solo salen los que consta que lo son, por su ficha o por su nombre.');
+  return l;
+}
+const OFFERS_OF: Partial<Record<Need, Offer>> = { takeaway: 'takeaway', delivery: 'delivery', terrace: 'terrace', wifi: 'wifi', dogs: 'dogs' };
+/** Filtros con los que empieza una búsqueda, según lo escrito. */
+const asked = (pre?: Pre): Filters => ({ ...noFilters(), open: !!pre?.open, allday: !!pre?.allday, access: !!pre?.needs?.includes('wheelchair'), maxKm: pre?.maxKm ?? 0, offers: (pre?.needs ?? []).flatMap((n) => OFFERS_OF[n] ?? []) });
+/** Cómo se titula la lista: «Restaurantes italianos», «Repsol: gasolineras». */
+export const titleOf = (cat: Category, pre?: Pre) => (pre?.brand ? `${pre.brand}: ${cat.label.toLowerCase()}` : (pre?.cuisine && cuisineOf(pre.cuisine)?.label) || cat.label);
 
 /** Junta listas de varias fuentes sin repetir el mismo sitio (mismo sitio = muy cerca y del mismo tipo o nombre). */
 export function mergeLists(base: Place[], extra: Place[]): Place[] {
@@ -135,6 +174,25 @@ export function mergeLists(base: Place[], extra: Place[]): Place[] {
 /** «Datos de lugares del 23/12/2026», cuando se usan sin conexión y no son de ahora. */
 const dataNote = (l: Place[]) => { const v = l.find((p) => p.live)?.live?.ver; return v ? [`Sin conexión: datos de lugares del ${v.split('-').reverse().join('/')}.`] : []; };
 
+/** Metros que se leen solos alrededor, como mucho: más allá, a petición («Buscar más lejos»). */
+const REACH = 60000;
+/** Con el municipio a medias, se sigue leyendo sin que lo pidan hasta tener estos: los más cercanos ya están. */
+const ENOUGH = 400;
+/** Una lectura cada vez: «Mostrar más» espera a la que esté en marcha. */
+let turn: Promise<unknown> = Promise.resolve();
+const inTurn = <T>(f: () => Promise<T>): Promise<T> => { const p = turn.then(f, f); turn = p.catch(() => {}); return p; };
+
+/** Vuelve a hacer la lista a partir de todo lo encontrado: filtros, municipio elegido y cuántos no dicen su horario. */
+function relist(r: Results): Results {
+  const side = r.who === 'all' || !r.here ? r.all : r.all.filter((p) => isHere(p, r.here!) === (r.who === 'here'));
+  const fs = side.map((p) => ({ p, x: facetsOf(p, r.at, r.route) })), con = settings.value.evConnector;
+  const list = fs.filter(({ x }) => passes(x, r.filters, con)).map(({ p }) => p);
+  const unsure = r.filters.open && !r.filters.unsure ? fs.filter(({ x }) => x.open === null && passes({ ...x, open: true }, r.filters, con)).length : 0;
+  return { ...r, list, unsure };
+}
+/** ¿Es del municipio de referencia? Sin saberlo (un dato en vivo), undefined. */
+export const isHere = (p: Place, h: Here): boolean | undefined => (p.muni !== undefined && p.live ? p.muni === h.id && p.live.cc === h.cc : p.town ? sameMuni(p.town, h.name) : undefined);
+
 /**
  * Busca sitios de una categoría. `how`: true = zona visible (compatibilidad), o un ámbito. `pre` son los
  * matices de lo escrito (marca, cocina, abierto).
@@ -144,43 +202,57 @@ export async function openCategory(cat: Category, how: boolean | Scope = false, 
   const ctl = (resCtl = new AbortController()), sig = ctl.signal;
   finder = null;
   again = () => void openCategory(cat, how, pre);
+  mapMoved.value = false; rest = view.map ? { at: view.center, z: view.map.getZoom() } : null;
   const ses = session.value, s = nav.value;
   let scope: Scope = typeof how === 'object' ? how : how ? { kind: 'view' } : ses && s ? { kind: 'route' } : { kind: 'near' };
   if (scope.kind === 'route' && !(ses && s) && !plan.value.routes.length) scope = { kind: 'near' };
   if (scope.kind === 'dest' && !destination()) scope = { kind: 'near' };
-  const route = scope.kind === 'route';
+  const route = scope.kind === 'route', around = scope.kind === 'near' || scope.kind === 'dest' || scope.kind === 'place';
   const line = route ? (ses?.route ?? plan.value.routes[plan.value.sel]).line : null, from = route ? (s?.d ?? 0) : 0;
   const me: LngLat | null = fix.value ? [fix.value.lng, fix.value.lat] : null;
   const seen = me && inBbox(me, view.box);
-  let at: LngLat = scope.kind === 'place' ? scope.at : scope.kind === 'dest' ? destination()! : scope.kind === 'view' ? view.center : me && (seen || view.map.getZoom() < 9) ? me : view.center;
-  // Los filtros se mantienen al buscar otra vez la misma categoría
-  const prev = results.value;
-  const filters = prev?.cat.id === cat.id ? prev.filters : { ...noFilters(), open: !!pre?.open };
-  results.value = { cat, list: [], all: [], weak: [], withWeak: false, filters, loading: true, error: '', sort: cat.id === 'fuel' ? 'cheap' : 'near', route: route && !!ses, scope, more: false, shown: PAGE, notes: [], pre, at };
+  let at: LngLat = scope.kind === 'place' ? scope.at : scope.kind === 'dest' ? destination()! : scope.kind === 'view' ? view.center : scope.kind === 'muni' && scope.at ? scope.at : me && (seen || !byHand || view.map.getZoom() < 9) ? me : view.center;
+  // Los filtros se mantienen al buscar otra vez lo mismo en otro sitio
+  const prev = results.value, same = prev?.cat.id === cat.id && JSON.stringify(prev.pre ?? {}) === JSON.stringify(pre ?? {});
+  const said = honest(cat, pre);
+  results.value = {
+    cat, list: [], all: [], weak: [], withWeak: false, filters: same ? prev!.filters : asked(pre), loading: true, error: '', who: 'all', unsure: 0,
+    sort: same ? prev!.sort : pre?.cheap && cat.id === 'fuel' ? 'cheap' : 'near', route: route && !!ses, scope, more: false, shown: PAGE, notes: said, pre, at, mine: at === me,
+  };
   if (!(route && ses) && !stack.value.some((x) => x.id === 'results')) push({ id: 'results' });
-  const keep = (p: Place) => (!pre?.brand || ofBrand(p, pre.brand)) && (!pre?.cuisine || ofCuisine(p, pre.cuisine));
+  const keep = keeper(pre);
   const show = (list: Place[], extra: Partial<Results> = {}, done = false) => {
     if (sig.aborted || !results.value) return;
     const r = results.value, { sure: all, weak } = split(sortResults(list.filter(keep), r.sort, at, route), r.withWeak);
-    results.value = { ...r, ...extra, all, weak, list: filtered(all, r.filters, at, route), loading: !done };
+    results.value = relist({ ...r, ...extra, notes: [...said, ...(extra.notes ?? [])], all, weak, loading: !done });
     paintResults();
   };
   const fail = () => { if (!sig.aborted && results.value) results.value = { ...results.value, loading: false, error: conn.value === 'offline' ? 'Sin conexión y sin datos guardados de esta zona. Descárgala en «Mapas sin conexión» para buscar aquí sin red.' : FAIL }; };
-  const fit = (box?: BBox) => {
-    if (sig.aborted || scope.kind === 'view' || route || !view.map) return;
-    const all = results.value?.all ?? [];
-    if (box) view.bounds(box, { maxZoom: 15 });
-    else if (all.length) view.bounds(bboxOf([at, ...all.slice(0, 14).map((p) => p.at)]), { maxZoom: 15.5 });
+  /** El mapa se mueve una sola vez por búsqueda, y nada si lo más cercano ya se ve. */
+  let fitted = false;
+  const fit = () => {
+    if (fitted || sig.aborted || scope.kind === 'view' || route || !view.map) return;
+    const l = results.value?.list.length ? results.value.list : results.value?.all ?? [];
+    if (!l.length) return;
+    fitted = true;
+    const near = around ? closestGroup(l, at) : l.filter((p) => !results.value!.here || isHere(p, results.value!.here) !== false).slice(0, 300), z = view.map.getZoom();
+    const inside = near.filter((p) => inBbox(p.at, view.box)).length;
+    if (around && z >= 11.5 && z <= 17 && inBbox(at, view.box) && inside >= Math.min(6, near.length)) return;
+    view.bounds(bboxOf([...(around || !near.length ? [at] : []), ...near.map((p) => p.at)]), { maxZoom: 15.5 });
   };
 
   try {
+    // De qué municipio es el punto donde se busca: se averigua a la vez, sin hacer esperar a los resultados
+    const place = around ? atlas.muniAt(at, sig).then((m) => { if (m && !sig.aborted && results.value) results.value = relist({ ...results.value, here: { id: m.id, cc: m.cc, name: m.name, region: m.region } }); return m; }).catch(() => null) : null;
     // Gasolineras de España: del Ministerio, con el precio de hoy
     if (cat.id === 'fuel' && !(scope.kind === 'country' && scope.cc !== 'ES')) {
       const l = await fuelIn(scope, at, line, from, sig).catch(() => null);
       if (sig.aborted) return;
       if (l?.list.length) {
-        show(l.list, { area: l.area, muni: l.area ? { name: l.area } : undefined, radius: l.radius, notes: [] }, true);
-        return fit(l.box);
+        const here = l.muni && { id: l.muni.id, cc: l.muni.cc, name: l.muni.name, region: l.muni.region };
+        show(l.list, { area: l.area, muni: l.area ? { name: l.area } : undefined, radius: l.radius, ...(here ? { here } : {}) }, true);
+        await place;
+        return fit();
       }
     }
     // Zona donde buscar
@@ -188,37 +260,62 @@ export async function openCategory(cat: Category, how: boolean | Scope = false, 
     if (scope.kind === 'route') area = { kind: 'route', line: line!, from, to: Math.min(line!.length, from + 150000), width: 700 };
     else if (scope.kind === 'view') area = { kind: 'box', box: view.box, at };
     else if (scope.kind === 'country') { at = await anchor(scope.cc, me); area = { kind: 'country', cc: scope.cc, at }; name = countryName(scope.cc); }
-    else if (scope.kind === 'muni' || scope.kind === 'region') {
+    else if (scope.kind === 'region' && scope.name) {
+      const r = await regionArea(scope.name, scope.cc ?? 'ES', me && inSpain(me) ? me : at, sig);
+      if (r) { area = r.area; name = r.name; at = r.area.at; }
+    } else if (scope.kind === 'muni' || scope.kind === 'region') {
       muni = await findMuni(scope, at, sig);
       if (muni) {
-        if (scope.kind === 'muni') { if (!inBbox(at, muni.box)) at = mid(muni.box); area = { kind: 'muni', muni, at }; name = muni.name; }
+        // Desde donde estás si es el tuyo; si no, desde el centro del pueblo
+        if (scope.kind === 'muni') { at = me && inBbox(me, muni.box) ? me : inBbox(at, muni.box) ? at : mid(muni.box); area = { kind: 'muni', muni, at }; name = muni.name; }
         else { const r = await atlas.regionOf(muni, sig); if (r) { area = { kind: 'region', cc: muni.cc, region: r.name, munis: r.munis, box: r.box, at }; name = r.name; } }
+      } else if (scope.name) {
+        // Un barrio, una comarca o una zona que no es un municipio («el Barrio Húmedo»): alrededor de ella
+        const p = await findPlace(scope.name, me ?? at, sig).catch(() => null);
+        if (sig.aborted) return;
+        if (p) return void openCategory(cat, { kind: 'place', name: p.name, at: p.at }, pre);
+        results.value = { ...results.value!, loading: false, area: scope.name, error: `No encuentro «${scope.name}». Prueba con el nombre del municipio.` };
+        return;
       }
-    } else area = { kind: 'near', at, max: Math.max(60000, cat.near) };
+    } else area = { kind: 'near', at, max: Math.max(REACH, cat.near) };
     if (sig.aborted) return;
-    if (name) results.value = { ...results.value!, area: name, at, ...(muni ? { muni: { name: muni.name, region: muni.region, cc: muni.cc } } : {}) };
+    if (name) results.value = { ...results.value!, area: name, at, ...(muni ? { muni: { name: muni.name, region: muni.region, cc: muni.cc } } : {}), ...(muni && scope.kind === 'muni' ? { here: { id: muni.id, cc: muni.cc, name: muni.name, region: muni.region } } : {}) };
 
     // Los paquetes de lugares; si en unos segundos no han dado nada, se pregunta también en vivo
     let got = false, live: Promise<Place[] | null> | null = null, liveList: Place[] = [], ok = false;
-    const askLive = () => (live ??= liveSearch(cat, scope, at, line, from, keep, sig).then((l) => { liveList = l; if (!got && l.length) show(l, { notes: [] }); return l; }, (e) => { if (sig.aborted) throw e; return null; }));
-    if (area) {
+    let list = (): Place[] => [];
+    const askLive = () => (live ??= liveSearch(cat, scope, at, line, from, keep, sig).then((l) => { liveList = l; if (l.length) show(mergeLists(list(), l)); return l; }, (e) => { if (sig.aborted) throw e; return null; }));
+    if (cat.live && conn.value !== 'offline') void askLive()?.catch(() => {});
+    if (area && cat.live !== 'only') {
       const patience = setTimeout(() => { if (!got && !sig.aborted && conn.value !== 'offline') void askLive()?.catch(() => {}); }, 6000);
       try {
         const { finder: f, missing } = await atlas.find(cat, area, sig);
         finder = f;
-        const list = () => (route ? alongLine(f.all, line!, from) : f.all);
-        const extra = (): Partial<Results> => ({ radius: scope.kind === 'near' || scope.kind === 'dest' || scope.kind === 'place' ? Math.min(f.complete, 60000) : undefined, more: !f.done });
+        list = () => (route ? alongLine(f.all, line!, from) : f.all);
+        const d = around ? (p: Place) => dist(at, p.at) : undefined;
+        const extra = (): Partial<Results> => ({ radius: around ? Math.min(f.complete, REACH) : undefined, more: !f.done });
         const part = () => { if (list().some(keep)) got = true; show(mergeLists(list(), liveList), extra()); };
         // Municipios y rutas, enteros; lo demás, por entregas desde lo más cercano
         const whole = scope.kind === 'muni' || scope.kind === 'route';
-        do await f.next(whole ? Infinity : 24, { signal: sig, keep, dist: scope.kind === 'near' || scope.kind === 'dest' || scope.kind === 'place' ? (p) => dist(at, p.at) : undefined, onPart: part, budget: whole ? 200 : 36 });
-        while (whole && !f.done && !sig.aborted);
+        await inTurn(async () => {
+          do await f.next(whole ? Infinity : 24, { signal: sig, keep, dist: d, onPart: () => { part(); fit(); }, budget: whole ? 200 : 36 });
+          while (whole && !f.done && !sig.aborted);
+        });
         ok = f.read > 0 && f.failed.length === 0 && !(missing.length && !f.all.length);
-        if (missing.length && !f.all.length) ok = false;
         if (ok || f.all.length) {
           clearTimeout(patience);
-          show(mergeLists(list(), liveList), { ...extra(), notes: conn.value === 'offline' ? dataNote(f.all) : [] }, true);
-          return fit(muni && scope.kind === 'muni' ? muni.box : undefined);
+          part(); fit();
+          // Lo que falta del municipio, sin que haya que pedirlo
+          if (around) await inTurn(async () => {
+            const m = await place, far = m ? Math.max(...corners(m.box).map((c) => dist(at, c))) : 0;
+            while (!f.done && !sig.aborted && f.complete < Math.min(far, REACH) && f.read < 110 && f.all.filter(keep).length < ENOUGH) await f.next(80, { signal: sig, keep, dist: d, onPart: part, budget: 12 });
+          });
+          // Al buscar en un municipio, los pueblos de al lado van detrás
+          let others: Place[] = [];
+          if (scope.kind === 'muni' && muni) others = await outside(cat, muni, at, keep, sig).catch(() => []);
+          const l = live && cat.live ? await live : null;
+          const all = mergeLists(mergeLists(list(), l ?? liveList), others);
+          return void show(all, { ...extra(), notes: conn.value === 'offline' ? dataNote(f.all) : [] }, true), fit();
         }
       } catch (e) {
         if (sig.aborted) return;
@@ -238,23 +335,51 @@ export async function openCategory(cat: Category, how: boolean | Scope = false, 
   }
 }
 
+/** Qué cuenta como resultado de lo escrito: la marca y la cocina. */
+const keeper = (pre?: Pre) => (p: Place) => (!pre?.brand || ofBrand(p, pre.brand)) && (!pre?.cuisine || ofCuisine(p, pre.cuisine));
+const corners = (b: BBox): LngLat[] => [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]];
+/** Los más cercanos que caben juntos en el mapa: uno suelto a 30 km no aleja el zoom de los doce de aquí al lado. */
+function closestGroup(l: Place[], at: LngLat): Place[] {
+  const d = l.map((p) => ({ p, d: dist(at, p.at) })).sort((a, b) => a.d - b.d).slice(0, 14);
+  let n = Math.min(3, d.length);
+  while (n < d.length && d[n].d <= Math.max(1500, d[n - 1].d * 2.5)) n++;
+  return d.slice(0, n).map((x) => x.p);
+}
+/** Los de los municipios de alrededor, de cerca a lejos. */
+async function outside(cat: Category, m: AtlasMuni, at: LngLat, keep: (p: Place) => boolean, sig: AbortSignal): Promise<Place[]> {
+  const { finder: f } = await atlas.find(cat, { kind: 'near', at, max: 40000 }, sig), other = (p: Place) => keep(p) && !(p.muni === m.id && p.live?.cc === m.cc);
+  await f.next(20, { signal: sig, keep: other, dist: (p) => dist(at, p.at), budget: 30 });
+  return f.all.filter(other).map((p) => ({ p, d: dist(at, p.at) })).sort((a, b) => a.d - b.d).slice(0, 30).map((x) => x.p);
+}
+
 const mid = (b: BBox): LngLat => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
-/** Punto de partida para buscar en un país: donde está el usuario si es ese; si no, su ciudad más conocida. */
+/** Metros hasta el borde de un recuadro (0 dentro). */
+const toBox = (p: LngLat, b: BBox) => dist(p, [Math.min(Math.max(p[0], b[0]), b[2]), Math.min(Math.max(p[1], b[1]), b[3])]);
+/** Desde dónde se mide en un país entero: desde aquí si es este o uno cercano; si no, desde su ciudad más conocida. */
 async function anchor(cc: string, me: LngLat | null): Promise<LngLat> {
-  const { countryAt } = await import('../api/world.ts');
-  if (me && countryAt(me) === cc) return me;
+  const { countryAt } = await import('../api/world.ts'), box = countryBox(cc);
+  if (me && (countryAt(me) === cc || (box && toBox(me, box) < 1000e3))) return me;
   const c = view.center;
   if (countryAt(c) === cc && view.map.getZoom() > 6) return c;
   return (await gazetteer())?.capital(cc)?.at ?? c;
 }
+/** «Provincia de Braga» y «Distrito de Braga» son el mismo sitio. */
+const plainRegion = (s: string) => fold(s).replace(/^(la |el )?(provincia|distrito|prefectura|region|comunidad|condado|departamento|estado|canton|isla|principado|landkreis|kreis)( autonoma)? (de |del |della |dell |do |da )?(la |el )?/, '');
+/** Una comunidad, una provincia o una isla por su nombre, de España o de otro país. */
+async function regionArea(name: string, cc: string, at: LngLat, sig: AbortSignal): Promise<{ name: string; area: Extract<Area, { kind: 'region' | 'box' }> } | null> {
+  const r = regionNamed(name), from = (b: BBox): LngLat => (toBox(at, b) < 400e3 ? at : mid(b));
+  if (r?.box) return { name: r.name, area: { kind: 'box', box: r.box, at: from(r.box) } };
+  const parts = new Set((r?.parts ?? [name]).map(plainRegion)), munis = (await atlas.munis(r?.cc ?? cc, sig).catch(() => [])).filter((m) => m.region && parts.has(plainRegion(m.region)));
+  if (!munis.length) return null;
+  const box = munis.reduce<BBox>((b, m) => [Math.min(b[0], m.box[0]), Math.min(b[1], m.box[1]), Math.max(b[2], m.box[2]), Math.max(b[3], m.box[3])], [180, 90, -180, -90]);
+  return { name: r?.name ?? munis[0].region, area: { kind: 'region', cc: r?.cc ?? cc, region: name, munis, box, at: from(box) } };
+}
 async function findMuni(scope: Scope & { kind: 'muni' | 'region' }, at: LngLat, sig: AbortSignal): Promise<AtlasMuni | null> {
   if (scope.kind === 'muni' && scope.name) {
-    const g = await gazetteer(), t = g?.best(scope.name, at, scope.cc) ?? null;
+    const g = await gazetteer(), t = scope.at && scope.cc ? { at: scope.at, cc: scope.cc } : g?.best(scope.name, at, scope.cc) ?? null;
     const m = (await atlas.muniNamed(scope.name, scope.cc ?? t?.cc ?? 'ES', t?.at ?? at, sig).catch(() => null)) ?? (t ? await atlas.muniAt(t.at, sig).catch(() => null) : null);
     if (m) return m;
-    // Una aldea o un barrio: el municipio al que pertenece
-    const p = t ?? (await findPlace(scope.name, at, sig).catch(() => null));
-    return p ? atlas.muniAt(p.at, sig).catch(() => null) : null;
+    return null;
   }
   return atlas.muniAt(at, sig).catch(() => null);
 }
@@ -286,9 +411,9 @@ export async function nearestOf(id: string, at: LngLat, n: number, sig: AbortSig
   }
   return closest(id, at, 25000, n, sig);
 }
-async function fuelIn(scope: Scope, at: LngLat, line: Line | null, from: number, sig: AbortSignal): Promise<{ list: Place[]; area?: string; box?: BBox; radius?: number } | null> {
+async function fuelIn(scope: Scope, at: LngLat, line: Line | null, from: number, sig: AbortSignal): Promise<{ list: Place[]; area?: string; box?: BBox; radius?: number; muni?: AtlasMuni } | null> {
   if (scope.kind === 'route') return { list: await fuelNear(at, null, line!.slice(from, from + 120000)) };
-  if (!inSpain(at) && !(scope.kind === 'muni' && scope.name)) return null;
+  if ((!inSpain(at) && !(scope.kind === 'muni' && scope.name)) || (scope.kind === 'region' && scope.name)) return null;
   if (scope.kind === 'view') return { list: await fuelNear(at, view.box, null) };
   if (scope.kind === 'muni' || scope.kind === 'region') {
     const m = await findMuni(scope, at, sig);
@@ -296,13 +421,14 @@ async function fuelIn(scope: Scope, at: LngLat, line: Line | null, from: number,
     const reg = scope.kind === 'region' ? await atlas.regionOf(m, sig) : null, box = reg?.box ?? m.box, fuel = settings.value.fuel;
     const all = (await stations(provincesAlong([[box[0], box[1]], [box[2], box[3]], [box[0], box[3]], [box[2], box[1]], mid(m.box), at]))).filter((x) => x.prices[fuel]);
     const names = new Set(reg?.munis.map((x) => fold(x.name)));
-    return { list: all.filter((x) => (reg ? names.has(fold(x.town)) || inBbox(x.at, box) && reg.munis.some((y) => sameMuni(x.town, y.name)) : sameMuni(x.town, m.name))).map(fuelPlace), area: reg?.name ?? m.name, box };
+    return { list: all.filter((x) => (reg ? names.has(fold(x.town)) || inBbox(x.at, box) && reg.munis.some((y) => sameMuni(x.town, y.name)) : sameMuni(x.town, m.name))).map(fuelPlace), area: reg?.name ?? m.name, box, ...(reg ? {} : { muni: m }) };
   }
   if (scope.kind === 'country') return null;
-  return { list: await fuelNear(at, null, null), radius: 15000 };
+  return { list: await fuelNear(at, null, null), radius: AROUND };
 }
+const AROUND = 25000;
 export async function fuelNear(at: LngLat, box: BBox | null, line: LngLat[] | null): Promise<Place[]> {
-  const near = padBbox([at[0], at[1], at[0], at[1]], 15000);
+  const near = padBbox([at[0], at[1], at[0], at[1]], AROUND);
   const corners: LngLat[] = line ? simplify(line, 3000) : [at, [near[0], near[1]], [near[2], near[3]], [near[0], near[3]], [near[2], near[1]]];
   const all = await stations(provincesAlong(corners));
   const fuel = settings.value.fuel, ok = all.filter((s) => s.prices[fuel]);
@@ -311,8 +437,7 @@ export async function fuelNear(at: LngLat, box: BBox | null, line: LngLat[] | nu
     return ok.flatMap((s) => { const p = l.passes(s.at, 700)[0]; return p ? [{ ...fuelPlace(s), ahead: p.d } as Place] : []; });
   }
   if (box) return ok.filter((s) => inBbox(s.at, box)).map(fuelPlace);
-  // Todas las de 15 km a la redonda, ordenadas por precio o distancia
-  return ok.filter((s) => dist(at, s.at) < 15000).map(fuelPlace);
+  return ok.filter((s) => dist(at, s.at) < AROUND).map(fuelPlace);
 }
 
 /** Enseña más filas y, si se acaban, sigue buscando más lejos. */
@@ -323,11 +448,11 @@ export async function showMore() {
   const f = finder, sig = resCtl?.signal;
   if (!f || f.done || r.list.length > r.shown + PAGE || !sig) return;
   results.value = { ...results.value!, loading: true };
-  const keep = (p: Place) => (!r.pre?.brand || ofBrand(p, r.pre.brand)) && (!r.pre?.cuisine || ofCuisine(p, r.pre.cuisine));
-  await f.next(PAGE, { signal: sig, keep, budget: 48 }).catch(() => []);
+  const keep = keeper(r.pre), near = r.scope.kind === 'near' || r.scope.kind === 'dest' || r.scope.kind === 'place';
+  await inTurn(() => f.next(PAGE, { signal: sig, keep, budget: 48, dist: near ? (p) => dist(r.at, p.at) : undefined })).catch(() => []);
   if (sig.aborted || !results.value) return;
-  const { sure: all, weak } = split(sortResults(mergeLists(f.all.filter(keep), r.all.filter((p) => !p.live)), results.value.sort, r.at, r.route), results.value.withWeak);
-  results.value = { ...results.value, all, weak, list: filtered(all, results.value.filters, r.at, r.route), shown: results.value.shown + PAGE, loading: false, more: !f.done, radius: r.radius === undefined ? undefined : Math.min(f.complete, 60000) };
+  const now = results.value, { sure: all, weak } = split(sortResults(mergeLists(f.all.filter(keep), now.all.filter((p) => !p.live)), now.sort, r.at, r.route), now.withWeak);
+  results.value = relist({ ...now, all, weak, shown: now.shown + PAGE, loading: false, more: !f.done, radius: r.radius === undefined ? undefined : Math.min(f.complete, REACH) });
   paintResults();
 }
 
@@ -341,16 +466,15 @@ function sortResults(l: Place[], by: Results['sort'], at: LngLat, route: boolean
 export function resort(sort: Results['sort']) {
   const r = results.value;
   if (!r) return;
-  const all = sortResults(r.all, sort, r.at, r.route);
-  results.value = { ...r, sort, all, list: filtered(all, r.filters, r.at, r.route) };
+  results.value = relist({ ...r, sort, all: sortResults(r.all, sort, r.at, r.route) });
+  paintResults();
 }
 
 /** Enseña también los pendientes de confirmar, cada uno en su sitio de la lista. */
 export function showWeak() {
   const r = results.value;
   if (!r) return;
-  const all = sortResults([...r.all, ...r.weak], r.sort, r.at, r.route);
-  results.value = { ...r, all, weak: [], withWeak: true, list: filtered(all, r.filters, r.at, r.route) };
+  results.value = relist({ ...r, all: sortResults([...r.all, ...r.weak], r.sort, r.at, r.route), weak: [], withWeak: true });
   paintResults();
 }
 
@@ -370,30 +494,45 @@ export function facetsOf(p: Place, at: LngLat, route: boolean): Facets {
   }
   return x;
 }
-const filtered = (l: Place[], f: Filters, at: LngLat, route: boolean) => l.filter((p) => passes(facetsOf(p, at, route), f, settings.value.evConnector));
 export function refilter(f: Filters) {
   const r = results.value;
   if (!r) return;
-  results.value = { ...r, filters: f, list: filtered(r.all, f, r.at, r.route) };
+  results.value = relist({ ...r, filters: f, shown: PAGE });
+  paintResults();
+}
+/** Todos, solo los de este municipio o solo los de los demás. */
+export function showWho(who: Results['who']) {
+  const r = results.value;
+  if (!r) return;
+  results.value = relist({ ...r, who, shown: PAGE });
+  paintResults();
+}
+/** Elige un sitio: se marca en el mapa y en la lista, aunque estuviera más abajo de lo que se veía. */
+export function selectResult(id?: string) {
+  const r = results.value;
+  if (!r || r.sel === id) return;
+  const i = id ? r.list.findIndex((p) => p.id === id) : -1;
+  results.value = { ...r, sel: id, shown: i >= r.shown ? i + 20 : r.shown };
   paintResults();
 }
 
-/** Pone los resultados en el mapa. En las gasolineras el color dice si son baratas o caras. */
-export function paintResults(selected?: string) {
+/** Pone los resultados en el mapa. En las gasolineras el color dice si son baratas o caras; los de otros municipios, más apagados. */
+export function paintResults(selected = results.value?.sel) {
   const r = results.value;
   if (!r || !view.map) return;
   const f = settings.value.fuel;
   const prices = r.list.flatMap((p) => p.fuel?.prices[f] ?? []).sort((a, b) => a - b);
   const q = (k: number) => prices[Math.floor((prices.length - 1) * k)];
   view.showPlaces(
-    r.list.slice(0, Math.max(150, r.shown)).map((p) => {
+    r.list.slice(0, 1500).map((p) => {
       const x = p.fuel?.prices[f];
-      if (x === undefined) return { p };
-      return { p, label: x.toFixed(3).replace('.', ','), color: x <= q(0.3) ? '#1E7F3C' : x >= q(0.75) ? '#B3261E' : '#8A6A00' };
+      if (x === undefined) return r.here && r.who === 'all' && isHere(p, r.here) === false ? { p, color: OTHER_TOWN } : { p };
+      return { p, price: x, label: x.toFixed(3).replace('.', ','), color: x <= q(0.3) ? '#1E7F3C' : x >= q(0.75) ? '#B3261E' : '#8A6A00' };
     }),
     selected,
   );
 }
+const OTHER_TOWN = '#7D5A6C';
 export function clearResults() {
   resCtl?.abort();
   finder = null;
@@ -402,3 +541,15 @@ export function clearResults() {
 }
 /** ¿Hay paquete de lugares de ese país? Para ofrecer «Otro país» solo donde se puede buscar. */
 export const countriesWithPlaces = async () => Object.keys((await getPointer())?.paises ?? {}).filter((cc) => cc !== 'ZZ').map((cc) => ({ cc, name: countryName(cc), n: packInfo(cc)?.n ?? 0 })).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+
+/** Dónde hay que buscar según lo escrito. `null`: hace falta encontrar antes un sitio de referencia. */
+export function scopeOf(i: Intent): Scope | null {
+  const w = i.where;
+  if (!w || w.kind === 'me') return { kind: 'near' };
+  if (w.kind === 'view' || w.kind === 'route' || w.kind === 'dest' || w.kind === 'muni') return { kind: w.kind };
+  if (w.kind === 'region') return { kind: 'region', name: w.name, cc: w.cc };
+  if (w.kind === 'country') return { kind: 'country', cc: w.cc };
+  if (w.kind === 'place') return { kind: 'muni', name: w.name, cc: w.cc, at: w.at };
+  return null;
+}
+export const preOf = (i: Intent): Pre => ({ brand: i.brand, cuisine: i.cuisine, open: i.open, cheap: i.cheap, allday: i.allday, guard: i.guard, best: i.best, needs: i.needs, maxKm: i.maxKm });

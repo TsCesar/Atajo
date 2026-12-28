@@ -1,7 +1,9 @@
 import { importGpx } from '../state/app.ts';
 import { enabled } from '../state/features.ts';
 import { useSignal } from '@preact/signals';
-import { CATEGORIES, groupOf } from '../api/overpass.ts';
+import { CATEGORIES, GROUPS, groupOf } from '../search/catalog.ts';
+import { fold } from '../search/text.ts';
+import { typeOf } from '../search/words.ts';
 import { host, on } from '../native/bridge.ts';
 import { openAnyCategory, push, say } from '../state/app.ts';
 import { SightsHero } from './explore.tsx';
@@ -16,19 +18,25 @@ import { freshDriver } from '../truck/hours.ts';
 import { Btn, Icon, PlaceIcon, Row, Toggle, type IconName } from './kit.tsx';
 import { Page } from './panels.tsx';
 
-/** Todas las categorías de lugares, por grupos. */
+/** Todos los tipos de sitio, por grupos y con un buscador: son los mismos que entiende el buscador principal. */
 export function AllCategories() {
+  const q = useSignal(''), f = fold(q.value);
+  const list = CATEGORIES.filter((c) => c.id !== 'sights' && (f.length < 2 ? !c.hidden : fold(c.label).includes(f) || (c.words ?? '').split('|').some((w) => w.startsWith(f) || w.includes(` ${f}`))));
   const groups = new Map<string, typeof CATEGORIES>();
-  for (const c of CATEGORIES) if (c.id !== 'sights') groups.set(groupOf(c), [...(groups.get(groupOf(c)) ?? []), c]);
+  for (const g of GROUPS) { const l = list.filter((c) => groupOf(c) === g); if (l.length) groups.set(g, l); }
   return (
-    <Page title="Categorías">
+    <Page title="Categorías" wide>
       {enabled('explore') && <SightsHero />}
-      {[...groups].map(([g, list]) => (
+      <label class="cat-find"><Icon n="magnifying-glass" s={20} /><input type="search" enterkeyhint="search" placeholder="Busca un tipo de sitio" aria-label="Busca un tipo de sitio" value={q.value} onInput={(e) => (q.value = e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter' && list[0]) openAnyCategory(typeOf(q.value)?.cat ?? list[0]); }} /></label>
+      {[...groups].map(([g, l]) => (
         <section key={g}>
           <h3 class="sec">{g}</h3>
-          {list.map((c) => <Row key={c.id} lead={<i class="dot"><PlaceIcon n={c.icon} s={20} /></i>} title={c.label} onClick={() => openAnyCategory(c)} />)}
+          <div class="cat-grid">
+            {l.map((c) => <button type="button" key={c.id} onClick={() => openAnyCategory(c)}><i class="dot"><PlaceIcon n={c.icon} s={20} /></i><span>{c.label}</span></button>)}
+          </div>
         </section>
       ))}
+      {!groups.size && <p class="hint">Ningún tipo de sitio se llama así. Prueba a escribirlo en el buscador principal: también busca por nombre.</p>}
       <p class="fine">Las farmacias de guardia no aparecen: no hay una fuente abierta y fiable con los turnos de toda España.</p>
     </Page>
   );

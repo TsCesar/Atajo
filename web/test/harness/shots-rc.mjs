@@ -34,7 +34,7 @@ for (const size of Object.keys(SIZES)) {
     await p.click('.sheet .grab').catch(() => {}); await p.waitForTimeout(300);
     await p.click('.cats >> text=Gasolineras'); await p.waitForSelector('.row .price', { timeout: 15000 });
     await shot(p, `${size}-gasolineras`);
-    await p.click('text=Filtros'); await p.waitForTimeout(400); await shot(p, `${size}-filtros`);
+    await p.click('[aria-label^=Filtros]'); await p.waitForTimeout(400); await shot(p, `${size}-filtros`);
     await p.context().close();
   }
   if (which.test(`${size}:plan`)) {

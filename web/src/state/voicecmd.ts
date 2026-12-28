@@ -1,8 +1,9 @@
-import { CATEGORIES } from '../api/overpass.ts';
+import { CATEGORIES } from '../search/catalog.ts';
 import { host, on } from '../native/bridge.ts';
 import { fmtClock, fmtDist, fmtDur, heading, sayDist } from '../nav/phrases.ts';
 import { isYes, parseVoice, type VoiceCmd } from '../nav/voicecmd.ts';
 import { directions, openCategory, openSights, push, say as toast, sheet } from './app.ts';
+import { isKind, openAsk, readAsk, sayAsk } from './ask.ts';
 import { addStop, nav, prompt, session, stop } from './nav.ts';
 import { saved, set } from './settings.ts';
 import { listenAnswer } from './smartstops.ts';
@@ -91,9 +92,17 @@ export async function runCommand(c: VoiceCmd): Promise<string> {
       void openCategory(k, ses ? { kind: 'route' } : { kind: 'near' });
       return speak(ses ? `Buscando ${k.label.toLowerCase()} en tu ruta.` : `Buscando ${k.label.toLowerCase()} cerca.`);
     }
-    case 'search':
+    case 'search': {
+      // «Busca farmacias abiertas en Astorga»: lo mismo que escribirlo en el buscador
+      const i = await readAsk(c.text).catch(() => null);
+      if (i && isKind(i)) {
+        sheet.value = ses && !i.where ? { id: 'navmenu' } : null;
+        void openAsk(i);
+        return speak(`Buscando ${sayAsk(i).replace(/^./, (x) => x.toLowerCase()) || c.text}.`);
+      }
       push({ id: 'search', for: ses ? 'detour' : 'go', text: c.text });
       return speak(`Buscando ${c.text}.`);
+    }
     default:
       return speak('No te he entendido. Puedes decir: busca una gasolinera, añade una parada para comer o cuánto falta.');
   }

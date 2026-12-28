@@ -9,7 +9,9 @@ export type FC = { type: 'FeatureCollection'; features: any[] };
 export const fc = (features: any[] = []): FC => ({ type: 'FeatureCollection', features });
 
 export const ROUTE_COLOR = { day: '#C4006B', dayCase: '#7C0043', night: '#FF4DA3', nightCase: '#57002F' };
-const SOURCES: Record<string, object> = { area: {}, alts: {}, route: { tolerance: 0.2 }, now: { tolerance: 0 }, arrow: { tolerance: 0 }, 'hz-lines': {}, hz: {}, cams: {}, places: {} };
+const SOURCES: Record<string, object> = { area: {}, alts: {}, route: { tolerance: 0.2 }, now: { tolerance: 0 }, arrow: { tolerance: 0 }, 'hz-lines': {}, hz: {}, cams: {},
+  // Muchos resultados juntos van en un círculo con cuántos son (y el precio más bajo, en las gasolineras); al acercar el mapa se separan
+  places: { cluster: true, clusterRadius: 46, clusterMaxZoom: 14, clusterMinPoints: 6, clusterProperties: { min: ['min', ['get', 'price']] } }, 'place-sel': {} };
 
 export function withOverlay(base: StyleSpecification, night: boolean, data: Record<string, FC>): StyleSpecification {
   const main = night ? ROUTE_COLOR.night : ROUTE_COLOR.day, edge = night ? ROUTE_COLOR.nightCase : ROUTE_COLOR.dayCase;
@@ -39,8 +41,16 @@ export function withOverlay(base: StyleSpecification, night: boolean, data: Reco
   over.push({ id: 'hz', type: 'symbol', source: 'hz', minzoom: 6.5, layout: { 'icon-image': ['get', 'icon'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 7, 0.62, 11, 0.8, 15, 1.1], 'symbol-sort-key': ['get', 'p'], 'icon-padding': ['interpolate', ['linear'], ['zoom'], 7, 4, 13, 0], 'icon-allow-overlap': ['step', ['zoom'], false, 13, true] } });
   // Con muchos resultados juntos, los iconos se tapaban unos a otros: se ve el de los más importantes y un punto por
   // cada uno de los demás, que pasan a icono al acercar el mapa
-  over.push({ id: 'places-dot', type: 'circle', source: 'places', paint: { 'circle-radius': 5, 'circle-color': ['get', 'c'], 'circle-stroke-width': 1.5, 'circle-stroke-color': night ? '#12181C' : '#FFFFFF' } });
-  over.push({ id: 'places', type: 'symbol', source: 'places', layout: { 'icon-image': ['get', 'icon'], 'icon-anchor': 'bottom', 'icon-padding': 0, 'symbol-sort-key': ['get', 'p'], 'icon-size': ['case', ['==', ['get', 'sel'], 1], 1.15, 0.86], 'text-field': ['get', 'label'], 'text-font': ['bold'], 'text-size': 12.5, 'text-anchor': 'top', 'text-offset': [0, 0.15], 'text-max-width': 9, 'text-optional': true }, paint: { 'text-color': night ? '#FFFFFF' : '#1C2429', 'text-halo-color': night ? '#12181C' : '#FFFFFF', 'text-halo-width': 1.6 } });
+  const text = { 'text-color': night ? '#FFFFFF' : '#1C2429', 'text-halo-color': night ? '#12181C' : '#FFFFFF', 'text-halo-width': 1.6 };
+  const one: any = ['!', ['has', 'point_count']], group: any = ['has', 'point_count'];
+  over.push({ id: 'places-dot', type: 'circle', source: 'places', filter: one, paint: { 'circle-radius': 5, 'circle-color': ['get', 'c'], 'circle-stroke-width': 1.5, 'circle-stroke-color': night ? '#12181C' : '#FFFFFF' } });
+  over.push({ id: 'places', type: 'symbol', source: 'places', filter: one, layout: { 'icon-image': ['get', 'icon'], 'icon-anchor': 'bottom', 'icon-padding': 0, 'symbol-sort-key': ['get', 'p'], 'icon-size': 0.86, 'text-field': ['get', 'label'], 'text-font': ['bold'], 'text-size': 12.5, 'text-anchor': 'top', 'text-offset': [0, 0.15], 'text-max-width': 9, 'text-optional': true }, paint: text } as LayerSpecification);
+  over.push({ id: 'places-group', type: 'circle', source: 'places', filter: group, paint: { 'circle-radius': ['step', ['get', 'point_count'], 16, 25, 20, 100, 25, 500, 30], 'circle-color': night ? '#FF4DA3' : '#C4006B', 'circle-stroke-width': 3, 'circle-stroke-color': night ? 'rgba(18,24,28,0.85)' : 'rgba(255,255,255,0.9)' } });
+  over.push({ id: 'places-count', type: 'symbol', source: 'places', filter: group, layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['bold'], 'text-size': 14, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': night ? '#12181C' : '#FFFFFF' } });
+  // Precio más bajo del grupo, debajo del círculo
+  over.push({ id: 'places-min', type: 'symbol', source: 'places', filter: ['all', group, ['<', ['coalesce', ['get', 'min'], 99], 99]] as any, layout: { 'text-field': ['concat', 'desde ', ['number-format', ['get', 'min'], { locale: 'es', 'min-fraction-digits': 3, 'max-fraction-digits': 3 }]], 'text-font': ['bold'], 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 1.7], 'text-optional': true }, paint: text } as LayerSpecification);
+  // El elegido, siempre a la vista y por encima de todo, aunque caiga dentro de un grupo
+  over.push({ id: 'place-sel', type: 'symbol', source: 'place-sel', layout: { 'icon-image': ['get', 'icon'], 'icon-anchor': 'bottom', 'icon-size': 1.15, 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'text-field': ['get', 'label'], 'text-font': ['bold'], 'text-size': 13.5, 'text-anchor': 'top', 'text-offset': [0, 0.15], 'text-max-width': 9, 'text-optional': true }, paint: text } as LayerSpecification);
   const sources = Object.fromEntries(Object.entries(SOURCES).map(([id, extra]) => [id, { type: 'geojson', data: data[id] ?? fc(), ...extra }]));
   return {
     ...base,

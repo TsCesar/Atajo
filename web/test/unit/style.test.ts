@@ -20,7 +20,7 @@ test('las rutas van debajo de los rótulos y los avisos encima, con los datos qu
   const s = withOverlay(buildStyle(o), false, { route: fc([{ type: 'Feature', id: 1, properties: {}, geometry: { type: 'LineString', coordinates: [[0, 0], [1, 1]] } }]) }), ids = s.layers.map((l) => l.id);
   const slot = ids.indexOf('slot-route');
   for (const id of ['area', 'hz-lines', 'alt-case', 'alt', 'route-case', 'route', 'route-walk', 'now-case', 'now', 'arrow-case', 'arrow', 'arrow-head']) assert.ok(ids.indexOf(id) >= 0 && ids.indexOf(id) < slot, id);
-  assert.deepEqual(ids.slice(-4), ['cams', 'hz', 'places-dot', 'places']);
+  assert.deepEqual(ids.slice(-8), ['cams', 'hz', 'places-dot', 'places', 'places-group', 'places-count', 'places-min', 'place-sel']);
   assert.equal(new Set(ids).size, ids.length, 'capas repetidas');
   assert.equal((s.sources.route as any).data.features.length, 1);
   assert.equal((s.sources.places as any).data.features.length, 0);

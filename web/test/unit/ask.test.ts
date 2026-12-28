@@ -1,0 +1,93 @@
+/** Qué se entiende de lo escrito en el buscador principal: un tipo de sitio (y dónde), una dirección o un nombre. */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { test } from 'node:test';
+import { understand } from '../../src/search/engine.ts';
+import { CATEGORIES, GROUPS, groupOf } from '../../src/search/catalog.ts';
+import { Gazetteer } from '../../src/search/gazetteer.ts';
+import { byCountry } from '../../src/search/groups.ts';
+import type { Intent } from '../../src/search/intent.ts';
+import { regionNamed } from '../../src/search/regions.ts';
+import { fold } from '../../src/search/text.ts';
+import { CUISINES, typeAt } from '../../src/search/words.ts';
+import { categoryTest, kindOfCat } from '../../src/atlas/kinds.ts';
+import { LAYERS } from '../../src/atlas/format.ts';
+import type { Place } from '../../src/types.ts';
+
+const G = new Gazetteer(JSON.parse(fs.readFileSync(new URL('../../public/ciudades.json', import.meta.url), 'utf8')));
+const LEON: [number, number] = [-5.567, 42.5987], PARIS: [number, number] = [2.35, 48.857];
+const ask = (q: string, at = LEON) => understand(q, at, async () => G);
+/** «vet @muni:Astorga/ES [open]» */
+const say = (i: Intent): string => {
+  const w = i.where, m = [i.open && 'abierto', i.allday && '24h', i.cheap && 'barato', i.best && 'mejores', i.guard && 'guardia', i.maxKm && `${i.maxKm} km`, i.brand, i.cuisine, ...(i.needs ?? [])].filter(Boolean);
+  return `${i.kind === 'category' ? i.category ?? 'visita' : i.kind}${w ? ` @${w.kind}${'name' in w && w.name ? `:${w.name}` : ''}${'cc' in w && w.cc ? `/${w.cc}` : ''}${'to' in w ? `:${w.to}` : ''}` : ''}${m.length ? ` [${m.join(', ')}]` : ''}`;
+};
+const all = async (l: [string, string][], at = LEON) => { for (const [q, want] of l) assert.equal(say(await ask(q, at)), want, q); };
+
+test('los ejemplos del encargo, escritos tal cual y sin elegir sugerencia', () => all([
+  ['veterinarios', 'vet'], ['farmacias', 'pharmacy'], ['restaurantes', 'food'], ['cafeterías', 'cafe'], ['gasolineras', 'fuel'], ['parkings', 'parking'], ['hospitales', 'hospital'], ['supermercados', 'market'],
+  ['Veterinarios cerca de mí', 'vet @me'], ['Farmacias abiertas ahora', 'pharmacy [abierto]'], ['Restaurantes italianos en León', 'food @place:León/ES [italian]'], ['Parkings en Madrid', 'parking @place:Madrid/ES'],
+  ['Gasolineras baratas', 'fuel [barato]'], ['Cargadores eléctricos en Francia', 'charge @country:Francia/FR'], ['Restaurantes en Roma', 'food @place:Roma/IT'],
+]));
+test('cualquier otro tipo de establecimiento, en singular o en plural', () => all([
+  ['veterinario', 'vet'], ['clínicas veterinarias en Astorga', 'vet @place:Astorga/ES'], ['dentista', 'dentist'], ['fontanero', 'plumber'], ['cerrajero 24 horas', 'locksmith [24h]'], ['peluquería canina', 'pets'], ['taller de motos', 'motorbike'], ['tienda de ropa', 'clothes'],
+  ['óptica', 'optician'], ['ITV', 'itv'], ['notarías en Oviedo', 'notary @place:Oviedo/ES'], ['centro de día', 'nursing'], ['ayuda a domicilio', 'homecare'], ['tanatorios', 'funeral'], ['escape room', 'escape'], ['campos de golf en Portugal', 'golf @country:Portugal/PT'],
+  ['pizzerías', 'food [pizza]'], ['creperías en León', 'food @place:León/ES [crepe]'], ['comida china para llevar', 'food [chinese, takeaway]'], ['sitio para comer con terraza', 'food [terrace]'], ['restaurantes sin gluten en Salamanca', 'food @place:Salamanca/ES [glutenfree]'],
+]));
+test('dónde: municipio, provincia, comunidad, isla, país, ruta, zona visible y a menos de tanto', () => all([
+  ['farmacias en la provincia de León', 'pharmacy @region:León/ES'], ['gasolineras en Asturias', 'fuel @region:Asturias/ES'], ['playas en Mallorca', 'beach @region:Mallorca/ES'], ['castillos en Castilla y León', 'castle @region:Castilla y León/ES'],
+  ['hospitales en todo el municipio', 'hospital @muni'], ['cafeterías en la zona visible', 'cafe @view'], ['gasolineras en mi ruta', 'fuel @route'], ['gasolineras de camino a Madrid', 'fuel @along:madrid'], ['restaurantes cerca de la catedral', 'food @landmark:la catedral'],
+  ['gimnasios a menos de 5 km', 'gym @me [5 km]'], ['hoteles en Nueva York', 'hotel @place:Nueva York/US'], ['bares en Granada', 'bar @place:Granada/ES'], ['hoteles Portugal', 'hotel @country:Portugal/PT'], ['restaurantes Gijón', 'food @place:Gijón/ES'], ['supermercados San Andrés del Rabanedo', 'market @place:San Andrés del Rabanedo/ES'],
+]));
+test('lo que se pide y no se sabe se apunta para decirlo, no se filtra a ciegas', () => all([
+  ['farmacia de guardia en Ponferrada', 'pharmacy @place:Ponferrada/ES [guardia]'], ['los mejores restaurantes de León', 'food @place:León/ES [mejores]'], ['restaurantes con parking', 'food [parking]'], ['menú del día barato', 'food [barato]'],
+]));
+test('marcas: la marca sola, con su tipo o con una ciudad', () => all([
+  ['Mercadona', 'market [Mercadona]'], ['Taller BMW', 'repair [BMW]'], ['gasolinera Repsol', 'fuel [Repsol]'], ['Burger King', 'fastfood [Burger King]'], ['Burger King Astorga', 'fastfood @place:Astorga/ES [Burger King]'], ['Ikea Valladolid', 'mall @place:Valladolid/ES [IKEA]'],
+]));
+test('un nombre o una dirección no se toman por una categoría', async () => {
+  for (const q of ['Farmacia Gran', 'Museo del Prado', 'Hospital de Órbigo', 'Hotel Alfonso V', 'Restaurante Casa Botín', 'Bar de Pepe', 'Karting GP de León', 'Teatro de la Zarzuela', 'Calle Farmacia 3, León', 'Plaza Mayor de Salamanca', 'Calle Hospital', 'Lion Crep', 'Torre Eiffel', 'Mercado de San Miguel', 'Casa de Campo', 'Parque Güell',
+    'Bodegas Marqués de Riscal', 'Viajes Halcón', 'Cataratas del Iguazú', 'Cuevas de Altamira', 'Aeropuerto de León', 'Baños de Montemayor', 'Avenida de Portugal', 'farmacia Avenida de Roma 12', 'Zara', 'Santander', 'La Rioja', '24001 León', 'Gare de Lyon', 'Bank of America'])
+    assert.equal((await ask(q)).kind, 'name', q);
+});
+test('lo que puede ser un nombre y también un tipo en un sitio, se busca primero como nombre', async () => {
+  for (const [q, want] of [['hotel Madrid', 'hotel @place:Madrid/ES'], ['Recambios Astorga', 'carparts @place:Astorga/ES'], ['Murallas de Ávila', 'castle @place:Ávila/ES'], ['clínica dental León', 'dentist @place:León/ES'], ['museos de Madrid', 'museum @place:Madrid/ES']] as const) {
+    const i = await ask(q); assert.equal(i.kind, 'name', q); assert.equal(i.also && say(i.also), want, q);
+  }
+});
+test('en la lengua de quien pregunta y desde otro país', async () => {
+  await all([['vets near me', 'vet @me'], ['italian restaurants in Rome', 'food @place:Roma/IT [italian]'], ['pharmacies à Lyon', 'pharmacy @place:Lyon/FR']]);
+  await all([['vétérinaires', 'vet'], ['coiffeur', 'hair'], ['boulangeries', 'bakery'], ['Tierarzt in Berlin', 'vet @place:Berlín/DE'], ['fontaneros', 'plumber'], ['restaurantes en León', 'food @place:León/ES']], PARIS);
+});
+
+test('catálogo: palabras normalizadas y de un solo tipo, y cada tipo con lo que hace falta para encontrarlo', () => {
+  const seen = new Map<string, string>(), ids = new Set<string>();
+  for (const c of CATEGORIES) {
+    assert.ok(!ids.has(c.id), `repetido ${c.id}`); ids.add(c.id);
+    assert.ok(c.label && c.icon && c.near > 0, c.id); assert.ok(GROUPS.includes(groupOf(c)) || c.id === 'sights', `${c.id}: grupo ${groupOf(c)}`);
+    for (const l of c.layers ?? []) assert.ok(LAYERS.includes(l), `${c.id}: capa ${l}`);
+    for (const w of (c.words ?? '').split('|')) if (w) { assert.equal(fold(w), w, `${c.id}: «${w}» sin normalizar`); assert.ok(!seen.has(w) || seen.get(w) === c.id, `«${w}» en ${c.id} y en ${seen.get(w)}`); seen.set(w, c.id); }
+    if (c.id !== 'sights') assert.ok(c.words, `${c.id}: no se puede pedir`);
+  }
+  for (const c of CUISINES) for (const w of (c.solo ?? '').split('|')) if (w) { assert.equal(fold(w), w, `cocina ${c.id}: «${w}»`); assert.equal(typeAt(w)?.cuisine, c.id, w); }
+  assert.ok(ids.size > 150);
+});
+test('cada tipo encuentra lo suyo en las dos fuentes y no lo que se le parece', () => {
+  const is = (id: string, cat: string, name = 'X') => categoryTest(CATEGORIES.find((c) => c.id === id)!)({ id: 'a', name, at: [0, 0], cat, q: 80, state: 'confirmado', date: 0, src: 1 });
+  assert.ok(is('vet', 'amenity:veterinary') && is('vet', 'veterinarian') && is('vet', 'animal_or_pet_service', 'Clínica Veterinaria Sur')); assert.ok(!is('vet', 'veterinary_school') && !is('vet', 'veterinarian', 'Colegio Oficial de Veterinarios de León') && !is('vet', 'amenity:bar', 'Bar El Veterinario'));
+  assert.ok(is('hardware', 'hardware_store') && !is('hardware', 'reptile_store')); assert.ok(is('pets', 'pet_store') && !is('pets', 'carpet_store')); assert.ok(is('taxi', 'taxi_service') && !is('taxi', 'taxidermist'));
+  assert.ok(is('cleaning', 'cleaning_service') && !is('cleaning', 'dry_cleaning')); assert.ok(!is('herbalist', 'health_food_store', 'Farmacia La Villa')); assert.ok(!is('sportshop', 'leisure:sports_centre', 'Pabellón de Deportes'));
+  assert.ok(!is('truck-secure', '', 'Lo que sea') && !is('truck-adblue', ''));
+  assert.deepEqual([kindOfCat('plumbing', 'Hermanos Gil').kind, kindOfCat('psychology', 'Ana').kind, kindOfCat('xyz_abc', 'Z').kind], ['Fontanero', 'Psicólogo', 'Lugar']);
+});
+test('comunidades, provincias e islas por cualquiera de sus nombres', () => {
+  assert.deepEqual(['Euskadi', 'Bizkaia', 'provincia de Lleida', 'Principado de Asturias', 'Castilla y León'].map((x) => regionNamed(x)?.parts?.length), [3, 1, 1, 1, 9]);
+  assert.ok(regionNamed('Ibiza')?.box); assert.equal(regionNamed('Narnia'), null);
+});
+test('resultados por países: los de aquí primero; lo que se pide de fuera, delante; sin grupos vacíos', () => {
+  const p = (name: string, cc: string, quality: Place['quality'] = 'complete'): Place => ({ id: name, name, at: [0, 0], quality, tags: { cc } }), cc = (x: Place) => x.tags!.cc;
+  assert.deepEqual(byCountry([p('Lion Crep', 'ES', 'exact'), p('Lion Crêpe', 'FR'), p('Lion Creperie', 'ES'), p('Lion Crepes', 'GB'), p('Lion', 'FR')], 'ES', cc).map((g) => [g.cc, g.hits.length]), [['ES', 2], ['FR', 2], ['GB', 1]]);
+  assert.deepEqual(byCountry([p('Torre Eiffel', 'FR', 'exact'), p('Bar Torre Eiffel', 'ES')], 'ES', cc).map((g) => g.cc), ['FR', 'ES']);
+  assert.deepEqual(byCountry([p('Lion Crêpe', 'FR'), p('Lion Creperie', 'ES')], 'ES', cc).map((g) => g.cc), ['ES', 'FR'], 'sin encajar del todo, manda lo de aquí');
+  assert.deepEqual(byCountry([], 'ES', cc), []);
+});

@@ -1,18 +1,22 @@
 import { useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { findPlace, plain, searchLive } from '../api/search.ts';
+import { plain, searchLive } from '../api/search.ts';
+import { provinceAt } from '../api/spain.ts';
+import { countriesAround, countryName, whereOf } from '../api/world.ts';
 import type { Progress } from '../search/engine.ts';
-import { parseIntent, type Intent } from '../search/intent.ts';
-import { title } from '../search/parse.ts';
+import { byCountry, type Group } from '../search/groups.ts';
+import type { Intent } from '../search/intent.ts';
+import { fold } from '../search/text.ts';
 import { enabled } from '../state/features.ts';
 import { isWeak, stateOf } from '../util/live.ts';
 import { myPlaces } from '../state/corrections.ts';
 import { isAbort, HttpError } from '../api/http.ts';
-import { CATEGORIES, type Category } from '../api/overpass.ts';
+import { CATEGORIES } from '../search/catalog.ts';
 import { host, on } from '../native/bridge.ts';
 import { view } from '../map/view.ts';
 import { fmtDist } from '../nav/phrases.ts';
-import { back, editPlan, me, openAnyCategory, openCategory, openPlace, openSights, plan, push, say, setHome, setWork, stack, type Pre, type Scope, type SearchFor } from '../state/app.ts';
+import { back, editPlan, me, online, openAnyCategory, openPlace, openSights, plan, push, say, setHome, setWork, stack, type SearchFor } from '../state/app.ts';
+import { isKind, openAsk, readAsk, sayAsk } from '../state/ask.ts';
 import { addRecent, saved } from '../state/settings.ts';
 import { addStop } from '../state/nav.ts';
 import type { Place } from '../types.ts';
@@ -21,70 +25,61 @@ import { nearestOf } from '../state/nearby.ts';
 import { quickCats, SightsHero } from './explore.tsx';
 import { Btn, Icon, PlaceIcon, Row } from './kit.tsx';
 
-const HINT: Record<SearchFor, string> = { go: 'Calle, sitio o ciudad', from: '¿Desde dónde sales?', stop: 'Añadir una parada', home: 'Dirección de tu casa', work: 'Dirección de tu trabajo', detour: 'Parar por el camino' };
+const HINT: Record<SearchFor, string> = { go: 'Calle, sitio, ciudad o tipo de sitio', from: '¿Desde dónde sales?', stop: 'Añadir una parada', last: '¿Y el destino final?', home: 'Dirección de tu casa', work: 'Dirección de tu trabajo', detour: 'Parar por el camino' };
 
 const OFFLINE = 'Sin conexión no aparece nada con ese nombre. Puedes elegir uno de tus sitios guardados o mantener el dedo sobre el mapa.';
 const FAILED = 'No se ha podido completar la búsqueda. Comprueba la conexión y vuelve a intentarlo.';
-
-/** Fila de acción cuando lo escrito es un tipo de sitio («gasolineras», «Mercadona cerca de mí»). */
-function categoryAction(i: Intent): { cat: Category; scope: Scope | null; label: string; pre: Pre } | null {
-  if (i.kind !== 'category' || !i.category) return null;
-  const cat = CATEGORIES.find((c) => c.id === i.category);
-  if (!cat) return null;
-  const pre: Pre = { brand: i.brand, cuisine: i.cuisine, open: i.open, cheap: i.cheap };
-  const w = i.where;
-  const scope: Scope | null = !w || w.kind === 'me' ? { kind: 'near' } : w.kind === 'route' ? { kind: 'route' } : w.kind === 'dest' ? { kind: 'dest' } : w.kind === 'place' ? { kind: 'muni', name: w.name } : null;
-  const what = i.brand ? `${i.brand}` : cat.label.toLowerCase();
-  const where = !w || w.kind === 'me' ? 'cerca de ti' : w.kind === 'route' ? 'en tu ruta' : w.kind === 'dest' ? 'alrededor del destino' : w.kind === 'place' ? `en ${title(w.name)}` : w.kind === 'landmark' ? `cerca de ${w.name}` : `de camino a ${title(w.to)}`;
-  return { cat, scope, label: `${title(what)} ${where}${i.open ? ', abiertos ahora' : ''}${i.cheap ? ', más baratas primero' : ''}`, pre };
-}
+/** Cuántos se ven de cada país que no es este antes de pedir más. */
+const ABROAD = 4;
 
 export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
-  const q = useSignal(text ?? ''), prog = useSignal<Progress | null>(null), busy = useSignal(false), err = useSignal('');
+  const q = useSignal(text ?? ''), prog = useSignal<Progress | null>(null), busy = useSignal(false), err = useSignal(''), alike = useSignal(false), open = useSignal<string[]>([]);
   const input = useRef<HTMLInputElement>(null), ctl = useRef<AbortController | null>(null), timer = useRef(0), deepTimer = useRef(0);
+  /** Se puede pedir un tipo de sitio: al ir a algún lado o al buscar una parada, no al guardar la dirección de casa. */
+  const kinds = why === 'go' || why === 'stop' || why === 'detour';
 
   useEffect(() => {
     input.current?.focus();
-    // Búsqueda que llega de otra app (atajo://search?q=…)
-    if (text) run(text, 0, true);
-    return on('dictated', (t: string) => {
-      q.value = t;
-      run(t, 0, true);
-    });
+    // Búsqueda que llega de otra app (atajo://search?q=…) o de la voz: como si se hubiera pulsado Buscar
+    if (text) void submit(text);
+    return on('dictated', (t: string) => { q.value = t; void submit(t); });
   }, []);
 
   /** Busca al escribir; tras una pausa (o al pulsar Buscar), a fondo: más fuentes y más lejos. */
-  const run = (text: string, wait = 280, deep = false) => {
+  const run = (text: string, wait = 280, deep = false): Promise<Progress | null> => {
     clearTimeout(timer.current);
     clearTimeout(deepTimer.current);
     ctl.current?.abort();
     err.value = '';
+    if (!deep) { alike.value = false; open.value = []; }
     if (text.trim().length < 2) {
       prog.value = null;
       busy.value = false;
-      return;
+      return Promise.resolve(null);
     }
     busy.value = true;
-    timer.current = window.setTimeout(async () => {
+    return new Promise((ok) => { timer.current = window.setTimeout(async () => {
       const c = (ctl.current = new AbortController());
       const near = me() ?? (view.map?.getZoom() > 8 ? view.center : null);
       try {
         const r = await searchLive(text, near, deep, c.signal, (p) => {
           if (!c.signal.aborted) prog.value = p;
         });
-        if (c.signal.aborted) return;
+        if (c.signal.aborted) return ok(null);
         busy.value = false;
         // No encontrar nada no es un fallo: solo se avisa si no ha contestado nadie
         if (!r.hits.length && r.failed.includes('red')) err.value = OFFLINE;
         else if (!r.hits.length && r.failed.includes('osm') && r.failed.includes('lugares')) err.value = FAILED;
         // Si no hay nada que encaje del todo, a fondo tras una pausa
-        if (!deep && !r.hits.some((h) => h.quality !== 'partial')) deepTimer.current = window.setTimeout(() => run(text, 0, true), 900);
+        if (!deep && !r.hits.some((h) => h.quality !== 'partial')) deepTimer.current = window.setTimeout(() => void run(text, 0, true), 900);
+        ok(r);
       } catch (e) {
-        if (isAbort(e) || c.signal.aborted) return;
+        if (isAbort(e) || c.signal.aborted) return ok(null);
         busy.value = false;
         err.value = e instanceof HttpError && e.kind === 'offline' ? OFFLINE : FAILED;
+        ok(null);
       }
-    }, wait);
+    }, wait); });
   };
 
   const pick = (p: Place) => {
@@ -97,23 +92,42 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
     if (why === 'detour') return void addStop(p);
     if (why === 'from') return editPlan({ from: p.id === 'me' ? null : p });
     const s = plan.value.stops;
+    if (why === 'last') return editPlan({ stops: [...s, p] });
     editPlan({ stops: s.length ? [...s.slice(0, -1), p, s[s.length - 1]] : [p] });
   };
 
-  const goCategory = (a: NonNullable<ReturnType<typeof categoryAction>>, i = prog.value?.intent) => {
+  /** Cierra el buscador y enseña lo pedido en el mapa y en la lista a la vez. */
+  const leave = (i: Intent) => {
+    input.current?.blur();
+    clearTimeout(timer.current); clearTimeout(deepTimer.current); ctl.current?.abort();
     stack.value = stack.value.slice(0, -1);
-    if (a.scope) return void openCategory(a.cat, a.scope, a.pre);
-    // «cerca de la catedral», «de camino a Madrid»: primero el sitio de referencia
-    const w = i?.where;
-    const name = w?.kind === 'landmark' ? w.name : w?.kind === 'along' ? w.to : '';
-    void findPlace(name, me() ?? view.center).then((p) => openCategory(a.cat, p ? { kind: 'place', name: p.name, at: p.at } : { kind: 'near' }, a.pre));
+    void openAsk(i);
+  };
+
+  /**
+   * Buscar o Intro, sin elegir ninguna sugerencia: un tipo de sitio («veterinarios») se abre en el mapa con su lista; un nombre que
+   * solo tiene una respuesta exacta, en su ficha; si hay varias o ninguna, se ven todas para elegir.
+   */
+  const submit = async (t: string) => {
+    const text = t.trim();
+    if (text.length < 2) return;
+    const i = await readAsk(text);
+    if (q.value.trim() !== text) return;
+    if (kinds && isKind(i)) return leave(i);
+    const had = prog.value, ready = !busy.value && !!had?.done && had.intent.raw.trim() === text ? had : null, mine = localOf(text);
+    if (mine[0] && fold(mine[0].name) === fold(text)) return pick(mine[0]);
+    if (ready && only(ready.hits)) return pick(ready.hits[0]);
+    const r = await run(text, 0, true);
+    if (!r || q.value.trim() !== text) return;
+    // «Hotel Madrid»: si nada se llama así, los hoteles de Madrid
+    if (kinds && i.also && !r.hits.some((h) => h.quality === 'exact')) leave(i.also);
   };
 
   const s = saved.value, m = me(), r = prog.value;
   const typed = q.value.trim();
-  const action = r ? categoryAction(r.intent) : null;
+  const ask = kinds && r && isKind(r.intent) && !r.intent.visit ? r.intent : null, also = kinds && !ask ? r?.intent.also ?? null : null, action = ask ?? also;
   // «gasolinera», «farmacias»: lo que se quiere es la de aquí al lado, no las que llevan esa palabra en el nombre
-  const kind = action?.scope?.kind === 'near' && !action.pre.brand && m ? action.cat.id : '';
+  const w = ask?.where, kind = ask && (!w || w.kind === 'me') && !ask.brand && !ask.cuisine && m ? ask.category! : '';
   const nearest = useSignal<{ id: string; l: Place[] } | null>(null);
   useEffect(() => {
     if (!kind || !m) return void (nearest.value = null);
@@ -122,13 +136,27 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
     return () => c.abort();
   }, [kind]);
   const close = kind && nearest.value?.id === kind ? nearest.value.l : [];
-  const local = typed.length >= 2 ? [...s.favs, ...s.recents, ...myPlaces(typed)].filter((p, i, a) => plain(p.name).includes(plain(typed)) && a.findIndex((x) => x.id === p.id) === i).slice(0, 2) : [];
+  const localOf = (t: string) => (t.length >= 2 ? [...s.favs, ...s.recents, ...myPlaces(t)].filter((p, i, a) => plain(p.name).includes(plain(t)) && a.findIndex((x) => x.id === p.id) === i).slice(0, 2) : []);
+  const local = localOf(typed);
   const hits = r ? [...close, ...r.hits.filter((p) => !close.length || (p.quality === 'exact' && !!m && dist(m, p.at) < 25000 && !close.some((x) => x.id === p.id || (x.name === p.name && dist(x.at, p.at) < 200))))].filter((p) => !local.some((l) => l.id === p.id || (l.name === p.name && dist(l.at, p.at) < 150))) : [];
   const good = hits.filter((p) => p.quality !== 'partial'), part = hits.filter((p) => p.quality === 'partial');
   const visit = why === 'go' && r?.intent.visit;
-  const shown = [...local, ...good];
   const away = part[0]?.away;
+  const home = countriesAround(m ?? view.center ?? [-3.7, 40.4], 3000, 1)[0] ?? 'ES';
+  const groups = byCountry(good, home, (p) => p.live?.cc ?? whereOf(p.at).cc), split = groups.length > 1 || (groups.length === 1 && !groups[0].home);
   const nothing = typed && !busy.value && r?.done && !good.length && !local.length && !action && !visit && !err.value;
+  const wait = action ? 'Buscando establecimientos cercanos…' : hits.length ? 'Buscando más lugares…' : 'Buscando lugares…';
+  const row = (p: Place) => <HitRow key={p.id} p={p} at={m} home={home} onClick={() => pick(p)} />;
+  const section = (g: Group) => {
+    const all = g.home || open.value.includes(g.cc), l = all ? g.hits : g.hits.slice(0, ABROAD);
+    return (
+      <>
+        {l.map(row)}
+        {l.length < g.hits.length && <Row class="sub" lead={<Icon n="caret-down" s={18} />} title={`Ver ${g.hits.length - l.length} más en ${countryName(g.cc)}`} onClick={() => (open.value = [...open.value, g.cc])} />}
+      </>
+    );
+  };
+  const lead = groups[0] && !groups[0].home ? groups[0] : null, own = groups.find((g) => g.home), others = groups.filter((g) => g !== lead && !g.home);
 
   return (
     <div class="page search">
@@ -143,18 +171,14 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
           placeholder={HINT[why]}
           aria-label={HINT[why]}
           value={q.value}
-          onInput={(e) => run((q.value = e.currentTarget.value))}
-          onKeyDown={(e) => {
-            if (e.key !== 'Enter') return;
-            // Lo escrito ahora mismo, aunque la búsqueda aún no haya arrancado: «farmacias» y Buscar abre las farmacias
-            const i = parseIntent(e.currentTarget.value), a = why === 'go' ? categoryAction(i) : null;
-            if (a) return goCategory(a, i);
-            if (shown[0] && !busy.value && (shown[0].quality === 'exact' || local.length)) pick(shown[0]);
-            else run(q.value, 0, true);
-          }}
+          onInput={(e) => void run((q.value = e.currentTarget.value))}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void submit((q.value = e.currentTarget.value)); } }}
         />
         {q.value ? (
-          <Btn n="x" label="Borrar" hideLabel kind="plain" onClick={() => { q.value = ''; run(''); input.current?.focus(); }} />
+          <>
+            <Btn n="x" label="Borrar" hideLabel kind="plain" onClick={() => { q.value = ''; void run(''); input.current?.focus(); }} />
+            <Btn n="magnifying-glass" label="Buscar" hideLabel kind="main" onClick={() => void submit(q.value)} />
+          </>
         ) : (
           host && <Btn n="microphone" label="Buscar por voz" hideLabel kind="plain" onClick={() => host!.dictate('¿Adónde vamos?')} />
         )}
@@ -180,16 +204,26 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
         {!q.value && [...s.favs, ...s.recents.filter((r) => !s.favs.some((f) => f.id === r.id))].slice(0, 20).map((p) => (
           <Row key={p.id} lead={<i class="dot"><Icon n={s.favs.includes(p) ? 'star' : 'clock-counter-clockwise'} s={18} /></i>} title={p.name} sub={p.address || p.kind} end={m && fmtDist(dist(m, p.at))} onClick={() => pick(p)} />
         ))}
-        {q.value && why === 'go' && action && <Row lead={<i class="dot pink"><PlaceIcon n={action.cat.icon} /></i>} title={action.label} sub="Todos, ordenados por cercanía; puedes cambiar a todo el municipio o a tu ruta" end={<Icon n="caret-right" s={18} />} onClick={() => goCategory(action)} />}
+        {q.value && action && <Row class="ask" lead={<i class="dot pink"><PlaceIcon n={CATEGORIES.find((c) => c.id === action.category)?.icon} /></i>} title={sayAsk(action)} sub="En el mapa y en una lista, de más cerca a más lejos" end={<Icon n="caret-right" s={18} />} onClick={() => leave(action)} />}
         {q.value && visit && enabled('explore') && <Row lead={<i class="dot pink"><Icon n="binoculars" s={18} /></i>} title={r?.intent.family ? 'Qué ver cerca, en familia' : 'Qué ver cerca'} sub="Monumentos, museos, naturaleza y planes cerca de ti" end={<Icon n="caret-right" s={18} />} onClick={() => { stack.value = stack.value.slice(0, -1); openSights({ family: r?.intent.family }); }} />}
-        {q.value && shown.map((p) => <HitRow key={p.id} p={p} at={m} onClick={() => pick(p)} />)}
-        {q.value && part.length > 0 && <p class="s-sep">{away && !good.length ? `No aparece en ${away.town}. En otros sitios:` : 'Otros resultados parecidos'}</p>}
-        {q.value && part.map((p) => <HitRow key={p.id} p={p} at={m} onClick={() => pick(p)} />)}
-        {q.value && (busy.value || !!r?.pending.length) && <p class="s-status" aria-live="polite"><i />{shown.length ? 'Buscando más resultados…' : 'Buscando…'}</p>}
-        {err.value && <div class="hint retry"><p>{err.value}</p><Btn n="arrows-clockwise" label="Reintentar" kind="main" onClick={() => run(q.value, 0, true)} /></div>}
+        {q.value && !online.value && hits.length > 0 && <p class="s-note"><Icon n="wifi-slash" s={16} />Mostrando resultados disponibles sin conexión</p>}
+        {q.value && local.map(row)}
+        {q.value && lead && <h2 class="s-land">{countryName(lead.cc)}</h2>}
+        {q.value && lead && section(lead)}
+        {q.value && own && split && <h2 class="s-land">{countryName(home)}</h2>}
+        {q.value && own && section(own)}
+        {q.value && others.length > 0 && (own || lead) && <h2 class="s-land">Otros países</h2>}
+        {q.value && others.map((g) => <section key={g.cc} class="s-country"><h3>{countryName(g.cc)}</h3>{section(g)}</section>)}
+        {q.value && part.length > 0 && (good.length > 0 && !alike.value
+          ? <Row class="sub" lead={<Icon n="caret-down" s={18} />} title={part.length === 1 ? 'Ver otro parecido' : `Ver otros ${part.length} parecidos`} onClick={() => (alike.value = true)} />
+          : <p class="s-sep">{away && !good.length ? `No aparece en ${away.town}. En otros sitios:` : good.length ? 'Otros resultados parecidos' : 'No se han encontrado coincidencias exactas. Se parecen:'}</p>)}
+        {q.value && (!good.length || alike.value) && part.map(row)}
+        {q.value && (busy.value || !!r?.pending.length) && <p class="s-status" aria-live="polite"><i />{wait}</p>}
+        {q.value && !busy.value && m && hits.length > 3 && <p class="s-foot">Distancias en línea recta</p>}
+        {err.value && <div class="hint retry"><p>{err.value}</p><Btn n="arrows-clockwise" label="Reintentar" kind="main" onClick={() => void run(q.value, 0, true)} /></div>}
         {nothing && (
           <div class="s-help">
-            <p>No encontramos «{typed}»{r?.place && !part.length ? ` en ${r.place.name}` : ''}. Revisa cómo está escrito o prueba con menos palabras.</p>
+            <p><b>No se han encontrado coincidencias</b> con «{typed}»{r?.place && !part.length ? ` en ${r.place.name}` : ''}. Revisa cómo está escrito o prueba con menos palabras.</p>
             <Row lead={<i class="dot"><Icon n="map-pin" s={18} /></i>} title="Marcar el sitio en el mapa" sub="Cierra la búsqueda y mantén el dedo sobre el punto" onClick={() => { back(); say('Mantén el dedo sobre el mapa donde está el sitio'); }} />
             <Row lead={<i class="dot"><Icon n="plus-circle" s={18} /></i>} title="Añadir este sitio" sub="Dinos dónde está y podrás encontrarlo la próxima vez" onClick={() => { back(); push({ id: 'missing', name: typed }); }} />
           </div>
@@ -200,13 +234,23 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
   );
 }
 
-const HitRow = ({ p, at, onClick }: { p: Place; at: LngLat | null; onClick: () => void }) => {
+/** Una sola respuesta exacta, o una muy conocida («Alhambra»): se abre sin preguntar. Con dos iguales en sitios distintos, se elige. */
+const only = (hits: Place[]) => { const l = hits.filter((h) => h.quality === 'exact'); return hits[0]?.quality === 'exact' && (l.length === 1 || (hits[0].imp ?? 0) >= 0.5 || l.every((h) => dist(h.at, l[0].at) < 400)); };
+
+/** Dirección con la provincia, si no la dice ya: «Calle Mayor, 3, Astorga (León)». */
+function whereabouts(p: Place, home: string): string | undefined {
+  if (home !== 'ES' || (p.live?.cc ?? 'ES') !== 'ES' || p.kind === 'Dirección' || p.kind === 'Calle') return p.address;
+  const pr = provinceAt(p.at)?.name;
+  return !pr || fold(p.address ?? '').includes(fold(pr)) ? p.address : p.address ? `${p.address} (${pr})` : pr;
+}
+
+const HitRow = ({ p, at, home, onClick }: { p: Place; at: LngLat | null; home: string; onClick: () => void }) => {
   const what = p.kind !== 'Dirección' && p.kind !== 'Calle' ? p.kind : '', st = p.live ? stateOf(p.live, undefined, isWeak(p)) : null;
   return (
     <Row
       lead={<i class="dot"><PlaceIcon n={p.icon} /></i>}
       title={p.name}
-      sub={<>{st?.short && <em class="no">{st.short} </em>}{[what, p.local, p.as && `también «${p.as}»`, p.address].filter(Boolean).join(', ')}{p.away && p.away.km > 5 && <small class="src"> · a {p.away.km} km de {p.away.town}</small>}</>}
+      sub={<>{st?.short && <em class="no">{st.short} </em>}{[what, p.local, p.as && `también «${p.as}»`, whereabouts(p, home)].filter(Boolean).join(', ')}{p.away && p.away.km > 5 && <small class="src"> · a {p.away.km} km de {p.away.town}</small>}</>}
       end={at && fmtDist(dist(at, p.at))}
       onClick={onClick}
     />

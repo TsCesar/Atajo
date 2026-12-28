@@ -27,7 +27,8 @@ import { Offline } from './ui/regions.tsx';
 import { GpsDiagnostics } from './ui/diagnostics.tsx';
 import { EtaStats } from './ui/etastats.tsx';
 import './state/downloads.ts';
-import { PlaceSheet, Results } from './ui/place.tsx';
+import { PlaceSheet } from './ui/place.tsx';
+import { HereButton, Results } from './ui/results.tsx';
 import { Planner } from './ui/plan.tsx';
 import { SearchScreen } from './ui/search.tsx';
 import { MySights, SightListPage, SightPage, SightsMap, SightsPage } from './ui/sights.tsx';
@@ -65,6 +66,7 @@ function App() {
       {conn.value !== 'online' && !driving && <div class={`offline ${conn.value}`} role="status"><Icon n={conn.value === 'offline' ? 'wifi-slash' : 'wifi-low'} s={18} />{conn.value === 'offline' ? 'Sin conexión: uso lo descargado' : 'Conexión débil'}</div>}
       <TopChips />
       <MapControls />
+      <HereButton />
       <Credit />
       {driving && s.id !== 'search' ? (session.value ? <NavView /> : <FreeView />) : (
         <>
@@ -308,6 +310,8 @@ export function gpuFail() {
   document.body.innerHTML = GPU_FAIL;
 }
 // Con el motor anterior, si una actualización ha traído WebGL 2 se vuelve al normal en el próximo arranque
+// Para las pruebas automáticas del navegador, que miran qué hay dibujado
+if (navigator.webdriver) (window as unknown as { __mapa: unknown }).__mapa = view;
 if (__GL1__) try { if (document.createElement('canvas').getContext('webgl2')) localStorage.removeItem('motor'); } catch { /* sigue igual */ }
 const gl: 'ok' | 'old' = typeof WebGL2RenderingContext === 'undefined' ? 'old' : 'ok';
 if (gl !== 'ok') {

@@ -15,7 +15,7 @@ export function FilterButton() {
   const r = results.value;
   if (!r) return null;
   const n = filterCount(r.filters);
-  return <Btn n="sliders-horizontal" label={n ? `Filtros (${n})` : 'Filtros'} onClick={() => (panel.value = true)} />;
+  return <span class="f-btn"><Btn n="sliders-horizontal" label={n ? `Filtros (${n})` : 'Filtros'} hideLabel onClick={() => (panel.value = true)} />{n > 0 && <b aria-hidden="true">{n}</b>}</span>;
 }
 
 /** Capa del panel de filtros (en la raíz de la app). */

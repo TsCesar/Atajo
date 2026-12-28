@@ -139,7 +139,7 @@ export class AtlasSet {
   }
 
   /** Busca un tipo de sitio en una zona. */
-  async find(cat: Pick<Category, 'id' | 'filter' | 'over' | 'say' | 'layers'>, area: Area, signal?: AbortSignal, more?: (p: AtlasPlace) => boolean): Promise<{ finder: Finder; missing: string[] }> {
+  async find(cat: Pick<Category, 'id' | 'filter' | 'over' | 'say' | 'layers' | 'group'>, area: Area, signal?: AbortSignal, more?: (p: AtlasPlace) => boolean): Promise<{ finder: Finder; missing: string[] }> {
     const base = categoryTest(cat);
     return this.scan(cat.layers ?? layersOfApp(cat.id), (p) => p.state !== 'cerrado' && base(p) && (!more || more(p)), area, signal);
   }

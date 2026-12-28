@@ -175,8 +175,19 @@ class MapView {
     this.put('cams', list.map((c) => point(c.at, { id: c.id })));
   }
 
-  showPlaces(list: { p: Place; color?: string; label?: string }[], selected?: string) {
-    this.put('places', list.map(({ p, color, label }, i) => point(p.at, { id: p.id, icon: `pin-${p.icon ?? 'marker'}:${color ?? '#C4006B'}`, c: color ?? '#C4006B', label: label ?? p.name, sel: p.id === selected ? 1 : 0, p: p.id === selected ? -1 : i })));
+  showPlaces(list: { p: Place; color?: string; label?: string; price?: number }[], selected?: string) {
+    const f = ({ p, color, label, price }: (typeof list)[number], i: number) => point(p.at, { id: p.id, icon: `pin-${p.icon ?? 'marker'}:${color ?? '#C4006B'}`, c: color ?? '#C4006B', label: label ?? p.name, p: i, price: price ?? 99 });
+    this.put('places', list.filter((x) => x.p.id !== selected).map(f));
+    this.put('place-sel', list.filter((x) => x.p.id === selected).map(f));
+  }
+
+  /** Separa los sitios de un grupo acercando el mapa lo justo. */
+  private async openGroup(id: number, at: LngLat) {
+    const src = this.map.getSource('places') as GeoJSONSource | undefined;
+    // El motor de los equipos sin WebGL 2 contesta con una función en lugar de una promesa
+    const z = await new Promise<number>((ok) => { const r = (src as any)?.getClusterExpansionZoom(id, (e: unknown, v: number) => ok(e ? 0 : v)); if (r?.then) r.then(ok, () => ok(0)); });
+    this.setFollow('none');
+    this.map.easeTo({ center: at, zoom: Math.max(z + 0.2, this.map.getZoom() + 1), padding: this.pad(), duration: 500 } as any);
   }
 
   // --- rutas -----------------------------------------------------------------------------------------
@@ -516,13 +527,14 @@ class MapView {
     m.on('click', (e) => {
       if (held) return void (held = false);
       const { x, y } = e.point, r = 12;
-      const layers = ['places', 'places-dot', 'hz', 'cams', 'poi', 'alt'].filter((l) => m.getLayer(l));
+      const layers = ['place-sel', 'places', 'places-dot', 'places-group', 'hz', 'cams', 'poi', 'alt'].filter((l) => m.getLayer(l));
       const hits = m.queryRenderedFeatures([[x - r, y - r], [x + r, y + r]], { layers });
       for (const l of layers) {
         const f = hits.find((h) => h.layer.id === l);
         if (!f) continue;
         const p = f.properties as any;
-        if (l === 'places' || l === 'places-dot') return this.h.place(p.id);
+        if (l === 'place-sel' || l === 'places' || l === 'places-dot') return this.h.place(p.id);
+        if (l === 'places-group') return void this.openGroup(p.cluster_id, (f.geometry as any).coordinates.slice(0, 2) as LngLat);
         if (l === 'hz') return this.h.hazard(p.id);
         if (l === 'cams') return this.h.camera(p.id);
         if (l === 'alt') return this.h.route(this.altIndex(p.i));

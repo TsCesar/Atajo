@@ -24,15 +24,33 @@ export const PLACES = [
   p('n4', 'Farmacia de Getafe', [-3.73, 40.305], 'amenity:pharmacy', { muni: 2, town: 'Getafe' }),
   p('n5', 'Panadería Recién Abierta', [-3.702, 40.4159], 'shop:bakery', { since: ym(25) }),
   p('w9', 'Mezquita-Catedral de Córdoba', [-4.7794, 37.8789], 'building:mosque', { muni: 3, town: 'Córdoba', imp: 0.9, wd: 'Q188697', alt: 'Mezquita de Córdoba', tags: { heritage: 'unesco' } }),
+  // Veterinarios de Madrid, de Getafe y uno que solo se sabe por el nombre
+  p('n20', 'Clínica Veterinaria Sol', [-3.7051, 40.4159], 'amenity:veterinary', { hours: 'Mo-Su 00:00-24:00', phone: '+34910000020' }),
+  p('g21', 'Hospital Veterinario Retiro', [-3.684, 40.411], 'veterinarian', { src: 2 | 8 }),
+  p('g22', 'Centro Veterinario Lavapiés', [-3.7012, 40.4089], 'animal_or_pet_service', { src: 2 | 8 }),
+  p('n23', 'Veterinaria Getafe Sur', [-3.728, 40.303], 'amenity:veterinary', { muni: 2, town: 'Getafe' }),
+  p('n24', 'Bar El Veterinario', [-3.7049, 40.4151], 'amenity:bar'),
+  // Restaurantes de Córdoba: dos italianos (uno lo dice la etiqueta y otro, el nombre) y uno que no
+  p('n30', 'Trattoria Romana', [-4.7801, 37.8842], 'amenity:restaurant', { muni: 3, town: 'Córdoba' }),
+  p('n31', 'Casa Luigi', [-4.7755, 37.8823], 'amenity:restaurant', { muni: 3, town: 'Córdoba', tags: { cuisine: 'italian' } }),
+  p('n32', 'Taberna El Califa', [-4.7768, 37.8811], 'amenity:restaurant', { muni: 3, town: 'Córdoba' }),
+  // Muchos buzones de paquetes juntos, para los grupos del mapa
+  ...Array.from({ length: 60 }, (_, i) => p(`n4${100 + i}`, `Taquilla ${i + 1}`, [-3.71 + (i % 10) * 0.0012, 40.412 + Math.floor(i / 10) * 0.0012], 'amenity:parcel_locker')),
   p('gB', 'La Mezquita de Córdoba', [-3.6457, 40.3957], 'restaurant', { src: 2, q: 45, state: 'unico' }),
 ];
 const ver = day(1).toISOString().slice(0, 10), f = `lugares-es-${ver}.atl`;
 writePack(`${dir}/${f}`, { cc: 'ES', name: 'España', version: ver, data: { osm: ver }, places: PLACES, munis, license: 'ODbL' });
 const pack = fs.readFileSync(`${dir}/${f}`);
+// Francia: otro país con su paquete, para buscar fuera
+const fr = `lugares-fr-${ver}.atl`, munisFr = [{ id: 1, name: 'Hendaya', region: 'Pyrénées-Atlantiques', box: [-1.8, 43.32, -1.72, 43.38], n: 0 }];
+const q = (id, name, at, cat, o = {}) => p(id, name, at, cat, { town: 'Hendaya', ...o });
+export const FRANCIA = [q('n50', 'Borne Hendaye Gare', [-1.7812, 43.3531], 'amenity:charging_station'), q('n51', 'Borne Plage', [-1.775, 43.372], 'amenity:charging_station'), q('n52', "Lion Crep'", [-1.773, 43.36], 'amenity:restaurant', { tags: { cuisine: 'crepe' } })];
+writePack(`${dir}/${fr}`, { cc: 'FR', name: 'Francia', version: ver, data: { osm: ver }, places: FRANCIA, munis: munisFr, license: 'ODbL' });
+const packFr = fs.readFileSync(`${dir}/${fr}`);
 /** Ficheros publicados en la Release de lugares, tal y como los pide la app. */
 export const lugares = {
-  [f]: pack,
-  'lugares.json': Buffer.from(JSON.stringify({ v: 1, actualizado: `${ver}T06:00Z`, paises: { ES: { f, v: ver, size: pack.length, sha256: createHash('sha256').update(pack).digest('hex'), n: PLACES.length, datos: { osm: ver } } } })),
+  [f]: pack, [fr]: packFr,
+  'lugares.json': Buffer.from(JSON.stringify({ v: 1, actualizado: `${ver}T06:00Z`, paises: { ES: { f, v: ver, size: pack.length, sha256: createHash('sha256').update(pack).digest('hex'), n: PLACES.length, datos: { osm: ver } }, FR: { f: fr, v: ver, size: packFr.length, sha256: createHash('sha256').update(packFr).digest('hex'), n: FRANCIA.length, datos: { osm: ver } } } })),
 };
 /** Restricciones de camión con el generador de verdad: lista de { at, tags, name } → ficheros de la Release de mapas. */
 export function restricciones(list) {

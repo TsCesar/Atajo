@@ -54,7 +54,7 @@ const LAYER_OF_APP: Record<string, Layer> = {
   market: 'tiendas', bakery: 'tiendas', mall: 'tiendas', laundry: 'tiendas',
   sights: 'turismo', museum: 'turismo', viewpoint: 'turismo', park: 'turismo', beach: 'turismo', sport: 'turismo', karting: 'turismo', industrial: 'camion',
 };
-export const layersOfApp = (id: string): Layer[] => (id.startsWith('truck') ? ['camion'] : [LAYER_OF_APP[id] ?? 'empresas']);
+export const layersOfApp = (id: string): Layer[] => (id.startsWith('truck') ? ['camion'] : id === 'motorhome' ? ['alojamiento', 'servicios'] : [LAYER_OF_APP[id] ?? 'empresas']);
 
 const SERVICE = /^(amenity:(fuel|charging_station|parking|pharmacy|hospital|clinic|doctors|dentist|veterinary|police|fire_station|atm|bank|bureau_de_change|toilets|post_office|post_depot|bus_station|ferry_terminal|townhall|courthouse|library|school|kindergarten|university|college|language_school|driving_school|music_school|car_rental|car_sharing|taxi|car_wash|vehicle_inspection|drinking_water|shower|embassy|community_centre|social_facility|nursing_home|prison|ranger_station|weighbridge|sanitary_dump_station|crematorium|funeral_hall|childcare|research_institute|training)|healthcare:.*|railway:.*|public_transport:.*|aeroway:.*|highway:(services|rest_area)|shop:(car_repair|tyres|truck_repair|motorcycle_repair)|emergency:.*)$/;
 const FOOD = /^amenity:(restaurant|fast_food|cafe|bar|pub|ice_cream|food_court|biergarten|nightclub|hookah_lounge|casino)$/;
@@ -103,17 +103,19 @@ export function isTruck(cat: string, t: Tags): boolean {
 }
 
 /** Categorías de Overture que corresponden a las de camión y a los polígonos. */
-const TRUCK_OVERTURE: Record<string, RegExp> = { industrial: /(industrial|business|office|technology|science|research|corporate|commerce)_(park|estate)/, 'truck-parking': /truck_(stop|parking)/, 'truck-fuel': /truck_(stop|gas_station)/, 'truck-repair': /truck_repair|truck_tire|commercial_vehicle_repair/, 'truck-wash': /truck_wash/, 'truck-scale': /weigh_station/, 'truck-logistics': /freight|logistic|distribution_(center|service)|warehouse($|_)|trucking/, 'truck-secure': /$^/, 'truck-adblue': /$^/, 'truck-shower': /$^/, 'truck-food': /$^/ };
+const TRUCK_OVERTURE: Record<string, RegExp> = { industrial: /(industrial|business|office|technology|science|research|corporate|commerce)_(park|estate)/, 'truck-parking': /truck_(stop|parking)/, 'truck-fuel': /truck_(stop|gas_station)/, 'truck-repair': /truck_repair|truck_tire|commercial_vehicle_repair/, 'truck-wash': /truck_wash/, 'truck-scale': /weigh_station/, 'truck-logistics': /freight|logistic|distribution_(center|service)|warehouse($|_)|trucking/, 'truck-secure': /(?!)/, 'truck-adblue': /(?!)/, 'truck-shower': /(?!)/, 'truck-food': /(?!)/ };
 /** Fichas que no dicen qué son, o casi: ahí manda lo que pone en el propio nombre («Clínica Veterinaria Sur», en «tiendas»). */
 const VAGUE = /^(|shopping|retail|professional_service|health_care|medical_service_organization|specialized_medical_facility|complementary_and_alternative_medicine|personal_or_beauty_service|wellness_service|corporate_or_business_office|commercial_industrial|business|services_and_business|b2b_service|home_service|housing_or_property_service|rental_service|food_and_drink|food_and_beverage_store|specialty_foods_store|arts_and_entertainment|sports_and_recreation|sport_or_recreation_club|automotive_service|travel_and_transportation|education|educational_service|community_and_government|social_or_community_service|public_health_clinic|historic_site|lodging|religious_organization|animal_or_pet_service|shop:yes|office:(yes|company)|amenity:(yes|clinic|doctors)|healthcare:(yes|clinic|doctor|alternative)|craft:yes|leisure:(yes|sports_centre)|building:yes|tourism:yes)$/;
 /** Quien vende a esos sitios o los fabrica, y las escuelas del oficio: no son el sitio. */
 const NOT_IT = /(^|_)(wholesalers?|manufacturers?|manufacturing|suppliers?|school|class|instructor)$/;
 const SCHOOLS = new Set(['academy', 'driving', 'nursery', 'company', 'martial', 'courier']);
 /** ¿El lugar es de esa categoría de la app? Con las mismas reglas que la consulta a OpenStreetMap. */
-export function categoryTest(c: Pick<Category, 'id' | 'filter' | 'over' | 'say'>): (p: AtlasPlace) => boolean {
+export function categoryTest(c: Pick<Category, 'id' | 'filter' | 'over' | 'say' | 'group'>): (p: AtlasPlace) => boolean {
   const tests = c.filter.map(compileFilter), { over: kind, say } = c;
   // Los tipos del catálogo: por la etiqueta, por la clase de los datos abiertos o, si la ficha no la trae, por el nombre
-  if (kind || say) return (p) => (isOsmCat(p.cat) ? tests.some((f) => f(tagsOf(p))) : !!kind?.test(p.cat) && (SCHOOLS.has(c.id) || !NOT_IT.test(p.cat)) && !isGuild(p.name)) || (!!say && VAGUE.test(p.cat) && say.test(p.name) && !isGuild(p.name));
+  // Una farmacia registrada como «dietética» sigue siendo una farmacia; un «Pabellón de Deportes» no es una tienda
+  const shop = c.group === 'Compras', other = (p: AtlasPlace) => isGuild(p.name) || (c.id !== 'company' && /\bfarmacia\b/i.test(p.name));
+  if (kind || say) return (p) => (isOsmCat(p.cat) ? tests.some((f) => f(tagsOf(p))) : !!kind?.test(p.cat) && (SCHOOLS.has(c.id) || !NOT_IT.test(p.cat)) && !other(p)) || (!!say && VAGUE.test(p.cat) && !(shop && p.cat.startsWith('leisure:')) && say.test(p.name) && !other(p));
   const over = TRUCK_OVERTURE[c.id];
   if (over) return (p) => (isOsmCat(p.cat) ? tests.some((f) => f(tagsOf(p))) : over.test(p.cat));
   const ids = c.id === 'food' ? ['food', 'fastfood'] : c.id === 'er' ? ['er'] : [c.id];

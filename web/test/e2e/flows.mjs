@@ -305,7 +305,7 @@ await test('privacidad: copia con todo lo tuyo, se restaura en otro teléfono y 
 await test('todas las categorías por grupos, con las nuevas', async () => {
   const p = await open(); await p.click('.sheet .grab'); await p.waitForTimeout(300); await p.click('.cats >> text=Más');
   for (const g of ['Transporte', 'Salud y emergencias', 'Turismo y ocio']) await p.waitForSelector(`h3:has-text("${g}")`);
-  await p.click('text=Museos'); await p.waitForSelector('.row', { timeout: 15000 }); return p;
+  await p.click('.cat-grid >> text=Museos'); await p.waitForSelector('.row', { timeout: 15000 }); return p;
 });
 await test('paradas inteligentes: tras horas al volante propone un sitio y lo añade como parada', async () => {
   // Reloj falso: se adelanta 1 h 40 min de conducción sin esperar. A las 11:00 no es hora de comer.
@@ -422,7 +422,7 @@ await test('filtros de búsqueda: precio máximo y abierto ahora; lo que no se s
   const p = await open({ clock: new Date('2026-12-22T23:30:00+01:00') }); await p.click('.sheet .grab'); await p.waitForTimeout(300);
   await p.click('.cats >> text=Gasolineras'); await p.waitForSelector('.row .price', { timeout: 15000 });
   const all = +(await p.innerText('.place-kind')).match(/^(\d+)/)[1];
-  await p.click('text=Filtros'); const m = p.locator('.modal'); await m.waitFor();
+  await p.click('[aria-label=Filtros]'); const m = p.locator('.modal'); await m.waitFor();
   await m.locator('[aria-label="Precio, como mucho"] button >> nth=2').click();
   const cheap = +(await p.innerText('.place-kind')).match(/^(\d+) de (\d+)/)[1];
   assert.ok(cheap > 0 && cheap < all, `precio: ${cheap} de ${all}`);
@@ -431,7 +431,7 @@ await test('filtros de búsqueda: precio máximo y abierto ahora; lo que no se s
   const open24 = +(await p.innerText('.place-kind')).match(/^(\d+) de/)[1];
   assert.ok(open24 > 0 && open24 < cheap, `abiertas: ${open24} de ${cheap}`);
   await m.locator('text=/^Ver \\d+$/').click(); assert.equal(await p.locator('.modal').count(), 0);
-  assert.match(await p.innerText('.acts'), /Filtros \(2\)/);
+  assert.ok(await p.locator('[aria-label="Filtros (2)"]').count(), 'no dice cuántos filtros hay puestos');
   const rows = await p.locator('.sheet .row').allInnerTexts(); assert.ok(rows.length >= open24 && rows.slice(0, open24).every((r) => /Abierto/.test(r)), rows.join(' | '));
   return p;
 });
@@ -640,20 +640,93 @@ await test('lugares publicados: todo el municipio, sin cerrados, lo dudoso apart
   await buscar(p, 'farmacias'); await p.keyboard.press('Enter'); await p.waitForSelector('.sheet .row:has-text("Farmacia del Oso")', { timeout: 15000 });
   let l = await titulos(p);
   assert.ok(!l.some((x) => /cerró/.test(x)), 'enseña una farmacia que ha cerrado'); assert.ok(!l.some((x) => /sin confirmar$/.test(x) && x.startsWith('Farmacia')), 'mezcla lo que nadie confirma');
-  // Todo el municipio: la de Chamartín, a 5 km, sí; la de Getafe, que es otro municipio, no
+  // Todo el municipio: la de Chamartín, a 5 km, sí; la de Getafe, que es otro municipio, detrás y aparte
   await p.click('.scopes >> text=Todo el municipio'); await p.waitForFunction(() => /en Madrid/.test(document.querySelector('.place-kind')?.textContent ?? ''), null, { timeout: 15000 });
-  l = await titulos(p);
-  assert.ok(l.includes('Farmacia de Chamartín') && !l.includes('Farmacia de Getafe'), l.join(' | '));
+  await p.waitForSelector('.sheet h2:text-is("En municipios cercanos")');
+  l = await titulos(p); assert.ok(l.indexOf('Farmacia de Chamartín') >= 0 && l.indexOf('Farmacia de Getafe') > l.indexOf('Farmacia de Chamartín'), l.join(' | '));
+  await p.click('.who >> text=Madrid'); await p.waitForTimeout(200); l = await titulos(p); assert.ok(l.includes('Farmacia de Chamartín') && !l.includes('Farmacia de Getafe'), 'solo el municipio: ' + l.join(' | '));
+  await p.click('.who >> text=Otros municipios'); await p.waitForTimeout(200); l = await titulos(p); assert.ok(l.includes('Farmacia de Getafe') && !l.includes('Farmacia de Chamartín'), 'solo los demás: ' + l.join(' | ')); await p.click('.who >> text=Todos');
   // Lo que solo dice una fuente, a la vista si se pide
   await p.click('text=Ver uno sin confirmar'); await p.waitForSelector('.sheet .row:has-text("Farmacia sin confirmar")');
   assert.match(await p.locator('.sheet .row', { hasText: 'Farmacia sin confirmar' }).innerText(), /Sin confirmar/);
-  // Otra zona del mapa y «Buscar aquí»
+  // Otra zona del mapa y «Buscar aquí», que solo sale cuando se ha movido
   await p.click('.sheet .row:has-text("Farmacia de Chamartín")'); await p.waitForSelector('.place h1:text-is("Farmacia de Chamartín")'); await p.waitForTimeout(1500);
-  await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(400); await p.click('.acts >> text=Buscar aquí');
+  await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(400); assert.equal(await p.locator('.here-btn').count(), 0, 'ofrece buscar aquí sin haber movido el mapa');
+  assert.equal(await p.locator('.row.sel .row-title').innerText(), 'Farmacia de Chamartín', 'al volver no se ve cuál se había elegido');
+  await p.mouse.move(200, 260); await p.mouse.down(); await p.mouse.move(120, 200, { steps: 6 }); await p.waitForTimeout(120); await p.mouse.up(); await p.click('.here-btn', { timeout: 5000 });
   await p.waitForFunction(() => /zona visible/.test(document.querySelector('.place-kind')?.textContent ?? ''), null, { timeout: 15000 }); await p.waitForTimeout(600);
   l = await titulos(p); assert.ok(l.includes('Farmacia de Chamartín') && !l.includes('Farmacia de Getafe'), 'zona visible: ' + l.join(' | '));
   assert.ok(!calls.some((c) => /interpreter/.test(c)), 'ha preguntado a un servidor ajeno teniendo los datos publicados');
   return p;
+});
+/** Lo que el mapa tiene dibujado de los resultados: los sitios, y los grupos que se ven. */
+const enMapa = (p) => p.evaluate(async () => { const m = window.__mapa.map, d = await m.getSource('places').getData?.(); return { puntos: (d?.features ?? m.getSource('places')._data?.features ?? []).map((f) => f.properties.id), elegido: ((await m.getSource('place-sel').getData?.()) ?? m.getSource('place-sel')._data)?.features?.[0]?.properties.id, grupos: m.queryRenderedFeatures({ layers: ['places-group'] }).length, zoom: m.getZoom() }; });
+const pantalla = (p, at) => p.evaluate((c) => { const m = window.__mapa.map, q = m.project(c), r = m.getCanvas().getBoundingClientRect(); return { x: q.x + r.left, y: q.y + r.top }; }, at);
+await test('«veterinarios» e Intro, sin elegir nada: mapa y lista a la vez, de cerca a lejos y con los de al lado distinguidos', async () => {
+  const p = await open({ world: { datos: lugares } }); calls.length = 0;
+  await buscar(p, 'veterinarios'); await p.keyboard.press('Enter');
+  await p.waitForSelector('.sheet .row:has-text("Clínica Veterinaria Sol")', { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.sheet .busy'), null, { timeout: 15000 });
+  const l = await titulos(p);
+  assert.deepEqual(l.slice(0, 4), ['Clínica Veterinaria Sol', 'Centro Veterinario Lavapiés', 'Hospital Veterinario Retiro', 'Veterinaria Getafe Sur'], l.join(' | '));
+  assert.ok(!l.includes('Bar El Veterinario'), 'un bar no es un veterinario');
+  assert.match(await p.locator('.sheet .row', { hasText: 'Getafe Sur' }).locator('.town').innerText(), /Getafe/); assert.equal(await p.locator('.sheet .row', { hasText: 'Veterinaria Sol' }).locator('.town').count(), 0);
+  assert.match(await p.innerText('.who'), /Todos 4[\s\S]*Madrid 3[\s\S]*Otros municipios 1/);
+  // Los mismos, en el mapa
+  let m = await enMapa(p); assert.equal(m.puntos.length, 4, JSON.stringify(m)); assert.ok(m.zoom > 11 && m.zoom < 16.6, `zoom ${m.zoom}`);
+  // Un marcador: su ficha, con cómo llegar y añadirlo a un viaje; al volver, su fila marcada
+  const at = await pantalla(p, [-3.7012, 40.4089]); await p.mouse.click(at.x, at.y - 14); await p.waitForSelector('.place h1:text-is("Centro Veterinario Lavapiés")');
+  await p.waitForSelector('.acts >> text=Cómo llegar'); await p.waitForSelector('.acts [aria-label="Añadir como parada"]'); m = await enMapa(p); assert.equal(m.elegido, 'lp:g22');
+  await p.evaluate(() => window.__atajo('back')); await p.waitForSelector('.row.sel:has-text("Lavapiés")');
+  // De la lista al mapa
+  await p.click('.sheet .row:has-text("Hospital Veterinario Retiro")'); await p.waitForSelector('.place h1:text-is("Hospital Veterinario Retiro")'); assert.equal((await enMapa(p)).elegido, 'lp:g21');
+  assert.ok(!calls.some((c) => /interpreter|photon|nominatim/.test(c)), 'para un tipo de sitio no hace falta preguntar a nadie: ' + calls.join(' '));
+  // Como parada: pide el destino y quedan los dos
+  await p.click('.acts [aria-label="Añadir como parada"]'); await p.waitForSelector('input[placeholder="¿Y el destino final?"]'); await p.fill('input[type=search]', 'Farmacia de Getafe'); await p.click('.search .row:has-text("Farmacia de Getafe")');
+  await p.waitForFunction(() => document.querySelectorAll('.stop').length >= 3); const st = await p.locator('.stop').allInnerTexts(); assert.ok(st.some((x) => /Hospital Veterinario Retiro/.test(x)) && /Farmacia de Getafe/.test(st.at(-1)), st.join(' | '));
+  return p;
+});
+await test('categorías del buscador: el botón Buscar, el menú y la voz dan lo mismo', async () => {
+  const lista = async (go) => { const p = await open({ world: { datos: lugares } }); await go(p); await p.waitForSelector('.sheet .row:has-text("Clínica Veterinaria Sol")', { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.sheet .busy'), null, { timeout: 15000 }); const l = await titulos(p); await p.close(); return l; };
+  const a = await lista(async (p) => { await buscar(p, 'Veterinarios cerca de mí'); await p.click('.search-bar [aria-label=Buscar]'); });
+  const b = await lista(async (p) => { await p.click('.sheet .grab'); await p.waitForTimeout(300); await p.click('.cats >> text=Más'); await p.fill('[aria-label="Busca un tipo de sitio"]', 'veteri'); await p.click('.cat-grid >> text=Veterinarios'); });
+  const c = await lista(async (p) => { await p.click('.find-box'); await p.waitForTimeout(200); await p.evaluate(() => window.__atajo('dictated', 'busca un veterinario')); });
+  assert.deepEqual(b, a, 'menú'); assert.deepEqual(c, a, 'voz'); return null;
+});
+await test('categorías con matices: abiertas ahora, cocina y ciudad, baratas y otro país', async () => {
+  const p = await open({ world: { datos: lugares } }), otra = async (q, fila) => { while (!(await p.locator('.find-box').count())) { await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(150); } await buscar(p, q); await p.keyboard.press('Enter'); await p.waitForSelector(fila[0] === '.' ? fila : `.sheet .row:has-text("${fila}")`, { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.sheet .busy'), null, { timeout: 15000 }); return titulos(p); };
+  let l = await otra('Farmacias abiertas ahora', 'Farmacia del Oso');
+  assert.ok(!l.includes('Farmacia de Vallecas'), 'da por abierta una de la que no se sabe'); assert.ok(await p.locator('text=/no se conoce el horario/').count(), 'no dice que hay otras sin horario');
+  await p.click('text=/no se conoce el horario/'); await p.waitForTimeout(300); assert.ok((await titulos(p)).includes('Farmacia de Vallecas'));
+  l = await otra('Restaurantes italianos en Córdoba', 'Casa Luigi'); assert.deepEqual([l.includes('Trattoria Romana'), l.includes('Taberna El Califa')], [true, false], l.join(' | '));
+  assert.match(await p.innerText('.sheet .place'), /Restaurantes italianos[\s\S]*en Córdoba/); assert.ok(await p.locator('text=Solo salen los que consta que lo son').count());
+  l = await otra('Cargadores eléctricos en Francia', 'Borne Hendaye Gare'); assert.match(await p.innerText('.place-kind'), /2 sitios en Francia/);
+  l = await otra('Gasolineras baratas', '.sheet .row .price'); const eur = (await p.locator('.sheet .row .price').allInnerTexts()).map((x) => parseFloat(x.replace(',', '.'))); assert.ok(eur.length > 1 && eur.every((x, i) => !i || x >= eur[i - 1]), 'no van de más barata a más cara: ' + eur.join(' '));
+  l = await otra('restaurantes baratos en Córdoba', 'Casa Luigi'); assert.ok(await p.locator('text=No hay precios fiables').count(), 'no dice que no sabe los precios');
+  return p;
+});
+await test('un nombre, una dirección o un sitio concreto no se toman por una categoría', async () => {
+  const p = await open({ world: { datos: lugares } });
+  await buscar(p, 'Farmacia de Atocha'); await p.waitForSelector('.search .row:has-text("Farmacia de Atocha")'); await p.waitForFunction(() => !document.querySelector('.s-status')); await p.keyboard.press('Enter');
+  await p.waitForSelector('.place h1:text-is("Farmacia de Atocha")'); assert.ok(await p.locator('.acts >> text=Cómo llegar').count());
+  await p.evaluate(() => window.__atajo('back')); await buscar(p, 'Calle de Alcalá 20'); await p.keyboard.press('Enter'); await p.waitForTimeout(1500); assert.equal(await p.locator('.sheet .scopes').count(), 0, 'una dirección ha abierto una lista de categoría');
+  return p;
+});
+await test('muchos sitios juntos se agrupan en el mapa y se separan al tocar el grupo', async () => {
+  const p = await open({ world: { datos: lugares } }); await buscar(p, 'taquillas'); await p.keyboard.press('Enter'); await p.waitForSelector('.sheet .row:has-text("Taquilla")', { timeout: 15000 });
+  await p.evaluate(() => window.__mapa.map.jumpTo({ center: [-3.7046, 40.415], zoom: 12.5 })); await p.waitForTimeout(900);
+  const m = await enMapa(p); assert.equal(m.puntos.length, 60); assert.ok(m.grupos >= 1, 'sin grupos');
+  const g = await p.evaluate(() => { const m = window.__mapa.map, f = m.queryRenderedFeatures({ layers: ['places-group'] })[0], q = m.project(f.geometry.coordinates), r = m.getCanvas().getBoundingClientRect(); return { x: q.x + r.left, y: q.y + r.top }; });
+  await p.mouse.click(g.x, g.y); await p.waitForTimeout(1200); assert.ok((await enMapa(p)).zoom > 13.4, 'no se acerca'); return p;
+});
+await test('categorías sin conexión: con lo que ya se ha consultado, y dicho', async () => {
+  let off = false; const p = await open({ world: { datos: lugares, offline: () => off } });
+  await buscar(p, 'veterinarios'); await p.keyboard.press('Enter'); await p.waitForSelector('.sheet .row:has-text("Clínica Veterinaria Sol")', { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.sheet .busy'), null, { timeout: 15000 });
+  await p.evaluate(() => window.__atajo('back')); off = true; await net(p, false); await p.waitForTimeout(400);
+  await buscar(p, 'veterinarios'); await p.keyboard.press('Enter'); await p.waitForSelector('.sheet .row:has-text("Clínica Veterinaria Sol")', { timeout: 15000 }); await p.waitForSelector('text=Mostrando resultados disponibles sin conexión'); return p;
+});
+await test('resultados por países: los de aquí primero y los de fuera, en su país', async () => {
+  const p = await open({ at: [-1.79, 43.34], world: { datos: lugares } }); await buscar(p, 'Lion Crep'); await p.waitForSelector('.search .row:has-text("Lion Crep")', { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.s-status'), null, { timeout: 15000 });
+  assert.match(await p.innerText('.page-body'), /Francia[\s\S]*Lion Crep/); return p;
 });
 await test('sitio nuevo y sugerir un cambio: se aplica en este móvil al momento y se puede retirar', async () => {
   const p = await open({ world: { datos: lugares } });

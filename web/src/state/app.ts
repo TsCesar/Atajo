@@ -7,7 +7,7 @@ import { withTraffic } from '../api/live.ts';
 import { detailsAt, type Category } from '../api/overpass.ts';
 import { reverse } from '../api/search.ts';
 import { inSpain } from '../api/spain.ts';
-import { clearResults, openCategory, paintResults, results } from './nearby.ts';
+import { clearResults, mapSettled, openCategory, paintResults, results, selectResult } from './nearby.ts';
 import { atlas } from '../atlas/live.ts';
 import type { Layer } from '../atlas/format.ts';
 import { checkOsm, checkWeb } from '../atlas/verify.ts';
@@ -34,7 +34,7 @@ import { arrived, free, nav, reroute, session, start, startFree, stop, unfinishe
 
 // --- pantallas -----------------------------------------------------------------------------------------
 
-export type SearchFor = 'go' | 'from' | 'stop' | 'home' | 'work' | 'detour';
+export type SearchFor = 'go' | 'from' | 'stop' | 'home' | 'work' | 'detour' | 'last';
 export type Screen =
   | { id: 'explore' }
   | { id: 'search'; for: SearchFor; text?: string }
@@ -233,7 +233,7 @@ export function openPoint(at: LngLat) {
 // --- búsqueda por categoría --------------------------------------------------------------------------------
 // Está en nearby.ts; se reexporta porque la usan todas las pantallas
 
-export { aheadOf, clearResults, countriesWithPlaces, destination, facetsOf, openCategory, paintResults, refilter, resort, results, retry, showMore, showWeak, type Pre, type Results, type Scope } from './nearby.ts';
+export { aheadOf, clearResults, countriesWithPlaces, destination, facetsOf, isHere, openCategory, paintResults, preOf, refilter, resort, results, retry, scopeOf, selectResult, showMore, showWeak, showWho, titleOf, type Pre, type Results, type Scope } from './nearby.ts';
 
 /**
  * «Qué ver cerca»: el mismo módulo (Explore) desde el menú pequeño, el completo, el buscador y la lista
@@ -474,7 +474,7 @@ export function startMap(el: HTMLElement) {
         return;
       }
       const p = id === 'parked' ? parkedPlace() : results.value?.list.find((x) => x.id === id);
-      if (p) openPlace(p, { fly: false });
+      if (p) { if (id !== 'parked') selectResult(id); openPlace(p, { fly: false }); }
     },
     hazard: (id) => {
       const h = [...reports.value, ...incidentList.value, ...radarList.value].find((x) => x.id === id);
@@ -489,8 +489,9 @@ export function startMap(el: HTMLElement) {
   }, q);
   view.onSlow = (slow) => (mapSlow.value = slow);
   view.cursor('dot');
-  view.map.on('moveend', () => {
+  view.map.on('moveend', (e) => {
     if (view.follow === 'nav') return;
+    mapSettled(!!(e as { originalEvent?: Event }).originalEvent);
     const c = view.center;
     try {
       localStorage.setItem('camara', JSON.stringify({ center: c, zoom: +view.map.getZoom().toFixed(2) }));

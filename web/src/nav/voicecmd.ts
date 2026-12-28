@@ -1,4 +1,5 @@
 import { fold } from '../search/text.ts';
+import { typeOf } from '../search/words.ts';
 
 /**
  * Órdenes de voz durante la conducción: se pulsa el micrófono o el botón de voz del coche, se dicta y se hace. Sin escucha
@@ -33,6 +34,8 @@ const CATS: [RegExp, string][] = [
   [/\b(cajero)\b/, 'atm'],
 ];
 const catOf = (s: string) => CATS.find(([re]) => re.test(s))?.[1];
+/** Cualquier otro tipo de sitio que conozca el buscador, si es justo lo que se ha dicho: «una ferretería», «el veterinario». */
+const anyKind = (s: string) => typeOf(s.replace(/^(un|una|unos|unas|el|la|los|las|algun|alguna|en un|en una|en el|en la)\s+/, ''))?.cat.id;
 
 export function parseVoice(raw: string): VoiceCmd {
   const s = fold(raw).replace(/^(oye |atajo |por favor )+/, '').replace(/ por favor$/, '').trim();
@@ -47,7 +50,7 @@ export function parseVoice(raw: string): VoiceCmd {
   if (go) return { kind: go[1] === 'casa' ? 'home' : 'work' };
   // «Añade una parada para comer», «para en una gasolinera»
   const stop = /\b(anade|anadir|pon|haz|hacer|quiero hacer|para en|parar en|parada (en|para))\b/.test(s) && /\b(parada|para|parar)\b/.test(s);
-  const cat = catOf(s);
+  const cat = catOf(s) ?? (stop ? anyKind(s.replace(/^.*\b(?:parada|para|parar) (?:en |para |a )?/, '')) : undefined);
   if (stop && cat) return { kind: 'stop', cat };
   // «Busca una gasolinera» / «busca aparcamiento»: categoría; «busca Karting GP de León»: nombre
   const m = /^(?:busca(?:me)?|buscar|encuentra|donde (?:hay|esta)|llevame a|ir a|navega a|vamos a)\s+(.+)$/.exec(s);

@@ -226,7 +226,8 @@ export function placeWhere(name: string, near: LngLat | null, home: string, g: G
   if (cc && !(own && own.pop >= 20000)) return { kind: 'country', cc, name: g.countryName(cc) };
   const town = g.towns?.best(name, near, home) ?? null, any = g.towns?.best(name, near) ?? null, reg = g.region?.(name) ?? null;
   // «Asturias» o «Bizkaia» no son poblaciones; «León» o «Madrid» son, antes que nada, la ciudad
-  if (reg && !(town && town.pop >= 20000)) return { kind: 'region', name: reg.name, cc: reg.cc };
+  const city = reg && (reg.cc === home ? town : g.towns?.best(name, near, reg.cc));
+  if (reg && !(city && city.pop >= 20000)) return { kind: 'region', name: reg.name, cc: reg.cc };
   // La de aquí manda, salvo que sea una aldea y fuera haya una ciudad de verdad («Roma» no es la pedanía de al lado)
   const best = town && any && any !== town && any.pop > 200000 && town.pop < 5000 && town.links < 60 ? any : town ?? any;
   if (best) return { kind: 'place', name: best.name, cc: best.cc, at: best.at };

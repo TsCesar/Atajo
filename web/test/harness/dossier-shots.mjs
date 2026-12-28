@@ -66,7 +66,7 @@ await p.waitForSelector('text=Lo que se ve en el mapa'); await p.fill('.search-f
 await p.context().close();
 p = await phone({ clock: new Date('2026-12-22T23:30:00+01:00') });
 await p.click('.sheet .grab'); await p.waitForTimeout(300); await p.click('.cats >> text=Gasolineras'); await p.waitForSelector('.row .price', { timeout: 15000 });
-await p.click('text=Filtros'); await p.waitForTimeout(500); await shot(p, '13-filtros');
+await p.click('[aria-label^=Filtros]'); await p.waitForTimeout(500); await shot(p, '13-filtros');
 await p.context().close();
 {
   const t0 = new Date('2026-12-20T10:00:00+01:00').getTime(), trip = (i, base, learned, real, personal) => ({ t: t0 + i * 3600e3 * 26, mode: 'car', km: 18 + i * 3, base, learned, real, personal, longStops: i === 4 ? 1 : 0, longStopS: i === 4 ? 900 : 0 });

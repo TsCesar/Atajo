@@ -197,7 +197,9 @@ const has = (t: Record<string, string>, s: Filters['services'][number]): boolean
  * servicios): mejor no enseñar un sitio que no cumple que prometer lo que no se sabe.
  */
 export function passes(x: Facets, f: Filters, connector: Connector): boolean {
-  if (f.open && x.open !== true) return false;
+  if (f.open && x.open !== true && !(f.unsure && x.open === null)) return false;
+  if (f.allday && !allDay(x.tags)) return false;
+  for (const o of f.offers) if (!OFFERS.find((y) => y.id === o)!.has(x.tags)) return false;
   if (f.access && x.tags.wheelchair !== 'yes') return false;
   if (f.maxKm > 0 && x.meters > f.maxKm * 1000) return false;
   if (f.maxPrice > 0 && (x.price === undefined || x.price > f.maxPrice)) return false;

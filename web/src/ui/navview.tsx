@@ -22,7 +22,7 @@ import type { Maneuver } from '../types.ts';
 import { Btn, Fab, HazardSign, Icon, landscape, Modal, Row, safe, Shield, size, Spinner, Toggle, type IconName } from './kit.tsx';
 import { listenCommand } from '../state/voicecmd.ts';
 import { laneSvg, maneuverSvg } from './maneuver.ts';
-import { ResultRow } from './place.tsx';
+import { ResultRow } from './results.tsx';
 import { Steps } from './plan.tsx';
 
 /** Señal de límite de velocidad, como la R-301. */
