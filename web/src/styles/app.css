@@ -100,6 +100,8 @@ em { font-style: normal; }
 
 .fabs { position: absolute; right: calc(12px + var(--sar)); bottom: calc(var(--sheet) + 14px); display: flex; flex-direction: column; gap: 10px; transition: bottom 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .land .fabs { bottom: calc(14px + var(--sab)); }
+/* Con la tarjeta de la ubicación puesta, los botones van encima de ella (tumbado, están al lado) */
+.app:not(.land) .fabs.up { bottom: calc(var(--sheet) + 26px + var(--card, 170px)); }
 .fab { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 15px; background: var(--panel); box-shadow: var(--shade); transition: transform 0.09s; }
 .fab.on { color: var(--road-ink); }
 .credit { position: absolute; left: calc(10px + var(--sal)); bottom: calc(var(--sheet) + 5px); padding: 4px 6px; font-size: calc(11px * var(--ts, 1)); font-weight: 600; color: var(--ink-2); text-shadow: 0 0 3px var(--panel), 0 0 3px var(--panel), 0 0 2px var(--panel); transition: bottom 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -111,7 +113,7 @@ em { font-style: normal; }
 /* --- arriba --- */
 .chips-top { position: absolute; left: calc(12px + var(--sal)); top: calc(10px + var(--sat)); display: flex; gap: 8px; pointer-events: none; }
 .land .chips-top { left: auto; right: calc(12px + var(--sar)); }
-.chip-w { display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 12px; border-radius: 12px; background: var(--panel); box-shadow: var(--shade); font-weight: 700; }
+.chip-w { display: flex; align-items: center; gap: 7px; min-height: 38px; padding: 6px 12px; border-radius: 12px; background: var(--panel); box-shadow: var(--shade); font-weight: 700; line-height: 1.2; }
 .chip-w.warn { color: var(--warn); font-weight: 600; font-size: calc(14px * var(--ts, 1)); }
 .chips-top { flex-wrap: wrap; max-width: calc(100% - 90px - var(--sal) - var(--sar)); }
 .chip-w.loc { font-size: calc(14px * var(--ts, 1)); font-weight: 650; pointer-events: auto; }
@@ -120,12 +122,14 @@ em { font-style: normal; }
 .chip-w.loc.approx { color: var(--warn); }
 .chip-w .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.25; } }
-.offline { position: absolute; top: calc(10px + var(--sat)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 12px; background: #16191b; color: #fff; font-weight: 600; z-index: 2; }
+.offline { position: absolute; top: calc(10px + var(--sat)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100% - 24px - var(--sal) - var(--sar)); min-height: 38px; padding: 6px 14px; border-radius: 12px; background: #16191b; color: #fff; font-weight: 600; line-height: 1.2; z-index: 2; }
+/* El aviso de que no hay red va arriba del todo: lo demás baja un puesto */
+.cut .chips-top, .cut .here-btn { top: calc(58px + var(--sat)); }
 .card-loc { position: absolute; left: 12px; right: 12px; bottom: calc(var(--sheet) + 14px); display: flex; gap: 14px; padding: 16px; border-radius: 18px; background: var(--panel); box-shadow: var(--shade); z-index: 2; max-width: 460px; }
 .card-loc b { font-size: calc(18px * var(--ts, 1)); }
 .card-loc p { margin: 4px 0 12px; color: var(--ink-2); }
 .card-loc + * { z-index: 3; }
-.land .card-loc { left: auto; bottom: calc(14px + var(--sab)); right: calc(80px + var(--sar)); }
+.land .card-loc { left: auto; bottom: calc(14px + var(--sab)); right: calc(80px + var(--sar)); max-width: min(460px, calc(100vw - min(440px, 42vw) - 108px - var(--sal) - var(--sar))); }
 
 /* --- hoja --- */
 .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--panel); border-radius: 20px 20px 0 0; box-shadow: var(--shade); transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); will-change: transform; z-index: 2; display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; }
@@ -775,7 +779,7 @@ i.dot.warn { background: color-mix(in srgb, var(--warn) 18%, var(--panel)); colo
 .who button.on { box-shadow: inset 0 0 0 2px var(--road); color: var(--ink); background: var(--road-soft); }
 .here-btn { position: absolute; z-index: 3; left: 50%; top: calc(14px + var(--sat)); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: 14px; background: var(--panel); box-shadow: var(--shade); font-weight: 700; }
 .here-btn:active { background: var(--panel-2); }
-.land .here-btn { left: calc(50% + min(210px, 23vw)); }
+.land .here-btn, .land .offline { left: calc(50% + min(210px, 23vw)); }
 .cat-find { display: flex; align-items: center; gap: 10px; margin: 10px 16px 4px; padding: 0 14px; height: 50px; border-radius: 13px; background: var(--panel-2); color: var(--ink-2); }
 .cat-find input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; font-weight: 600; user-select: text; -webkit-user-select: text; }
 .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 164px), 1fr)); gap: 8px; padding: 2px 16px 6px; }

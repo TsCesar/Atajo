@@ -47,7 +47,18 @@ const VIEWS = {
   'vehiculo-editar': async (p) => { await settings('Vehículo')(p); await p.locator('.page-body .row:has-text("Tráiler de la empresa")').first().click(); await pause(p); await p.locator('.page-body .row:has-text("Tráiler de la empresa")').first().locator('button').last().click(); await pause(p); },
   licencias: async (p) => { await settings('Información de la aplicación')(p); await p.locator('.page-body .row:has-text("icencias")').first().click(); await pause(p); },
   ubicacion: settings('Navegación › Diagnóstico de ubicación'),
+  // Lo que solo se ve a veces: sin red, con la red mal, con el mapa movido, con un aviso de dos líneas
+  'sin-conexion': async (p) => { await net(p, 'none'); await p.waitForSelector('.offline'); await pause(p); },
+  'sin-conexion-resultados': async (p) => { await VIEWS.resultados(p); await net(p, 'none'); await p.waitForSelector('.offline'); await moveMap(p); await p.waitForSelector('.here-btn', { timeout: 6000 }).catch(() => {}); await pause(p, 600); },
+  'buscar-aqui': async (p) => { await VIEWS.resultados(p); await moveMap(p); await p.waitForSelector('.here-btn', { timeout: 6000 }); await pause(p, 600); },
+  'ruta-sin-conexion': async (p) => { await plan(p); await net(p, 'none'); await pause(p, 900); }, 'ficha-sin-conexion': async (p) => { await VIEWS.ficha(p); await net(p, 'none'); await pause(p, 700); },
+  'navegando-sin-conexion': async (p) => { await VIEWS.navegando(p); await net(p, 'none'); await pause(p, 1200); },
+  'sin-ubicacion': async (p) => { await p.evaluate(() => window.__atajo('locstatus', { granted: true, fine: true, enabled: false })); await pause(p, 900); },
+  'ubicacion-antigua': async (p) => { await p.evaluate(() => window.__atajo('loc', { lat: 40.4168, lng: -3.7038, acc: 900, speed: 0, brg: -1, t: Date.now() - 40 * 60e3, src: 'last' })); await pause(p, 900); },
 };
+const net = (p, type) => p.evaluate((type) => window.__atajo('net', type === 'none' ? { online: false, type } : { online: true, validated: true, type }), type);
+/** Arrastra el mapa por la parte que se ve. */
+const moveMap = async (p) => { const { x, y } = await p.evaluate(() => { const W = innerWidth, H = innerHeight; for (let y = H * 0.25; y < H * 0.9; y += 12) for (let x = W * 0.92; x > W * 0.3; x -= 12) if (document.elementFromPoint(x, y)?.closest('.maplibregl-canvas-container')) return { x, y }; return { x: W / 2, y: H / 3 }; }); await p.mouse.move(x, y); await p.mouse.down(); const step = await p.evaluate(() => innerWidth * 0.06); for (let i = 1; i <= 6; i++) { await p.mouse.move(x - i * step, y - i * 5); await pause(p, 30); } await p.mouse.up(); };
 
 /** Lo que se puede medir de una pantalla. */
 const audit = (p, ins) => p.evaluate(([T, R, B, L]) => {
@@ -78,6 +89,19 @@ const audit = (p, ins) => p.evaluate(([T, R, B, L]) => {
     if (!t || !/(hidden|clip)/.test(c.overflowX) || c.textOverflow === 'ellipsis' || c.webkitLineClamp !== 'none') continue;
     const v = seen(el); if (!v || v.r - v.l < 4 || v.b - v.t < 4) continue;
     if (el.scrollWidth > el.clientWidth + 2) bad.push(`texto cortado: ${t.slice(0, 40)}`);
+  }
+  // Texto más alto que la caja que lo pinta: se lee por encima y por debajo de ella
+  for (const el of document.querySelectorAll('.app *')) {
+    const own = [...el.childNodes].filter((n) => n.nodeType === 3 && n.data.trim()); if (!own.length || el.closest('svg, .maplibregl-map')) continue;
+    const c = getComputedStyle(el), r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || c.visibility === 'hidden' || (c.backgroundColor === 'rgba(0, 0, 0, 0)' && c.boxShadow === 'none')) continue;
+    const g = document.createRange(); for (const n of own) { g.selectNodeContents(n); const q = g.getBoundingClientRect(); if (q.height && (q.top < r.top - 4 || q.bottom > r.bottom + 4 || q.right > r.right + 3)) { bad.push(`el texto no cabe en su caja: ${name(el)} [${Math.round(q.width)}×${Math.round(q.height)} en ${Math.round(r.width)}×${Math.round(r.height)}]`); break; } }
+  }
+  // Lo que flota sobre el mapa no se pisa entre sí
+  const FLOAT = '.offline, .here-btn, .chip-w, .toast, .plan-top, .recenter, .card-loc, .fabs .fab, .nav-status, .sign, .offline-route, .speed, .lanes, .bar, .voice-pill, .cam, .alert, .land > .sheet', f = document.querySelector('.page, .modal') ? [] : [...document.querySelectorAll(FLOAT)].filter((e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 4 && r.height > 4 && c.visibility !== 'hidden' && +c.opacity > 0.05 && r.bottom > 0 && r.top < H; });
+  for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) {
+    if (f[i].contains(f[j]) || f[j].contains(f[i])) continue;
+    const a = f[i].getBoundingClientRect(), z = f[j].getBoundingClientRect(), w = Math.min(a.right, z.right) - Math.max(a.left, z.left), h = Math.min(a.bottom, z.bottom) - Math.max(a.top, z.top);
+    if (w > 4 && h > 4) bad.push(`se pisan: ${name(f[i])} (.${f[i].className.toString().split(' ')[0]}) y ${name(f[j])} (.${f[j].className.toString().split(' ')[0]}) [${Math.round(w)}×${Math.round(h)}]`);
   }
   return [...new Set(bad)];
 }, ins);

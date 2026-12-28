@@ -1,7 +1,7 @@
 import { host } from '../native/bridge.ts';
 import { enabled } from '../state/features.ts';
-import { useSignal } from '@preact/signals';
-import { useEffect } from 'preact/hooks';
+import { computed, useSignal } from '@preact/signals';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { CATEGORIES } from '../api/overpass.ts';
 import { weather, type Weather } from '../api/extras.ts';
 import { view, type Follow } from '../map/view.ts';
@@ -118,16 +118,17 @@ export function MapControls() {
     <button type="button" class="recenter" onClick={locate}><Icon n="navigation-arrow" s={22} />Centrar</button>
   );
   return (
-    <div class="fabs">
+    <div class={`fabs ${asking.value ? 'up' : ''}`}>
       {Math.abs(rot.value) > 2 && (
         <button type="button" class="fab north" aria-label="Orientar al norte" onClick={() => view.map.easeTo({ bearing: 0, pitch: 0 })}>
           <svg viewBox="0 0 32 32" width="30" height="30" style={{ transform: `rotate(${-rot.value}deg)` }}><path d="M16 3 22 16H10Z" fill="#C8102E" /><path d="M16 29 10 16h12Z" fill="currentColor" opacity=".45" /></svg>
         </button>
       )}
       <Fab n="stack" label="Capas del mapa" onClick={() => (sheet.value = { id: 'layers' })} />
-      <button type="button" class={`fab ${f.value === 'center' || f.value === 'heading' ? 'on' : ''}`} aria-label="Mi ubicación" onClick={locate}>
+      {/* La tarjeta de la ubicación hace lo mismo que este botón */}
+      {!asking.value && <button type="button" class={`fab ${f.value === 'center' || f.value === 'heading' ? 'on' : ''}`} aria-label="Mi ubicación" onClick={locate}>
         <Icon n={f.value === 'heading' ? 'navigation-arrow' : 'gps-fix'} s={25} />
-      </button>
+      </button>}
     </div>
   );
 }
@@ -183,13 +184,15 @@ function LocChip() {
   );
 }
 
+/** ¿Se enseña la tarjeta de la ubicación? En ruta lo dice la pantalla de navegación, junto al cartel. */
+const asking = computed(() => ['idle', 'denied', 'off'].includes(locStatus.value) && screen.value.id === 'explore' && !session.value && !free.value);
 /** Aviso cuando falta el permiso o el GPS está apagado. */
 export function LocationCard() {
-  const s = locStatus.value;
-  // En ruta lo dice la pantalla de navegación, junto al cartel
-  if (!['idle', 'denied', 'off'].includes(s) || screen.value.id !== 'explore' || session.value || free.value) return null;
+  const s = locStatus.value, box = useRef<HTMLDivElement>(null), on = asking.value;
+  useLayoutEffect(() => { if (on && box.current) document.documentElement.style.setProperty('--card', `${Math.round(box.current.offsetHeight)}px`); }, [on, s, settings.value.textScale, innerWidth]);
+  if (!on) return null;
   return (
-    <div class="card-loc" role="status">
+    <div class="card-loc" role="status" ref={box}>
       <i class="dot pink"><Icon n="navigation-arrow" s={20} /></i>
       <div>
         <b>{s === 'off' ? 'La ubicación del móvil está apagada' : 'Activa la ubicación para guiarte'}</b>

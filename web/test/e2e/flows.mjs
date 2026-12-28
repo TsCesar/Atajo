@@ -236,9 +236,11 @@ await test('perfiles gráficos: ahorro baja la resolución, quita el 3D y se exp
   const p = await open({ dpr: 3, init: () => { Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 }); Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 }); }, store: { ajustes: { theme: 'light' }, camara: { center: [-3.7038, 40.4168], zoom: 16.4 } } });
   const ratio = () => p.evaluate(() => { const c = document.querySelector('.maplibregl-canvas'); return c.width / c.clientWidth; });
   const normal = process.env.MOTOR === 'gl1' ? 1.5 : 2; // sin WebGL 2 se empieza por un perfil más ligero
-  assert.ok(Math.abs((await ratio()) - normal) < 0.05, `de partida usa ${normal}: ${await ratio()}`);
+  // Con el mapa en movimiento, si no llega a dibujar a tiempo baja la nitidez un escalón o dos: aquí, sin tarjeta gráfica, puede pasar
+  const near = async (x) => { const v = await ratio(); return [1, 0.8, 0.64, 0.5].some((k) => Math.abs(v - x * k) < 0.05); };
+  assert.ok(await near(normal), `de partida usa ${normal}: ${await ratio()}`);
   await ajustes(p, 'Almacenamiento y rendimiento'); await p.click('.radio >> text=Ahorro de batería'); await p.click('[aria-label=Volver]'); await p.click('[aria-label=Volver]');
-  await p.waitForTimeout(800); assert.ok(Math.abs((await ratio()) - 1.5) < 0.05, `ahorro usa 1,5: ${await ratio()}`);
+  await p.waitForTimeout(800); assert.ok(await near(1.5), `ahorro usa 1,5: ${await ratio()}`);
   await p.click('[aria-label="Capas del mapa"]'); await p.waitForSelector('text=Pausado por el perfil Ahorro de batería');
   // En automático, con el ahorro de batería de Android, elige Ahorro y dice por qué
   await p.click('[aria-label=Cerrar]'); await p.evaluate(() => window.__atajo('power', { save: true, level: 60, charging: false, thermal: 0 }));

@@ -62,6 +62,8 @@ function App() {
   const s = screen.value, o = sheet.value;
   // Conduciendo sin destino se puede buscar y elegir ruta sin dejar de recibir avisos
   const driving = !!session.value || (!!free.value && s.id === 'explore');
+  // Al preparar una ruta lo dice cada ruta: arriba está el cuadro con la salida y el destino
+  const cut = conn.value !== 'online' && !driving && s.id !== 'plan';
   // Con una pantalla que lo tapa entero, el mapa descansa (cuando ha terminado de entrar: hasta entonces se ve por detrás)
   useLayoutEffect(() => {
     const p = document.querySelector('.app > .page');
@@ -70,9 +72,9 @@ function App() {
     return () => clearTimeout(t);
   }, [s.id]);
   return (
-    <div class={`app ${landscape() ? 'land' : ''} ${driving ? 'driving' : ''}`}>
+    <div class={`app ${landscape() ? 'land' : ''} ${driving ? 'driving' : ''} ${cut ? 'cut' : ''}`}>
       <div id="map" />
-      {conn.value !== 'online' && !driving && <div class={`offline ${conn.value}`} role="status"><Icon n={conn.value === 'offline' ? 'wifi-slash' : 'wifi-low'} s={18} />{conn.value === 'offline' ? 'Sin conexión: uso lo descargado' : 'Conexión débil'}</div>}
+      {cut && <div class={`offline ${conn.value}`} role="status"><Icon n={conn.value === 'offline' ? 'wifi-slash' : 'wifi-low'} s={18} />{conn.value === 'offline' ? 'Sin conexión: uso lo descargado' : 'Conexión débil'}</div>}
       <TopChips />
       <MapControls />
       <HereButton />

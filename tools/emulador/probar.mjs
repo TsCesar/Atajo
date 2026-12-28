@@ -17,27 +17,39 @@ fs.mkdirSync(out, { recursive: true });
 const adb = (...a) => { const r = spawnSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6 }); return (r.stdout ?? '') + (r.status ? r.stderr ?? '' : ''); }, sh = (c) => adb('shell', c), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const sdk = +sh('getprop ro.build.version.sdk').trim();
 const until = async (f, ms, what) => { const t = Date.now(); for (;;) { try { const x = await f(); if (x) return x; } catch { /* todavía no */ } if (Date.now() - t > ms) throw new Error(`tarda más de ${ms / 1000} s: ${what}`); await wait(500); } };
-let page = null, n = 0;
+let page = null, n = 0, cut = false;
+/** Tras un fallo, el aparato como estaba: de pie, con red y con la aplicación delante. */
+const tidy = async () => { shot('fallo'); sh('settings put system user_rotation 0'); if (cut) await net(true); };
 const shot = (k) => { try { const f = `${out}/${name}-${String(++n).padStart(2, '0')}-${k}.png`; fs.writeFileSync(f, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 })); spawnSync('convert', [f, '-resize', '720x720>', '-quality', '72', f.replace(/png$/, 'jpg')]); fs.rmSync(f); } catch { /* sin captura */ } };
 /** Una prueba: si falla, se apunta y se sigue con la siguiente. */
 async function test(title, f, o = {}) {
   if (o.min && sdk < o.min) return;
   const t = Date.now();
   try { const info = await f(); rows.push({ title, ok: true, s: (Date.now() - t) / 1000, info: info ?? '' }); console.log('ok  ', title, info ?? ''); }
-  catch (e) { rows.push({ title, ok: false, s: (Date.now() - t) / 1000, info: String(e.message).split('\n')[0].slice(0, 300) }); console.log('MAL ', title, '·', String(e.message).split('\n').slice(0, 4).join(' ')); }
+  catch (e) { await tidy(); rows.push({ title, ok: false, s: (Date.now() - t) / 1000, info: String(e.message).split('\n')[0].slice(0, 300) }); console.log('MAL ', title, '·', String(e.message).split('\n').slice(0, 4).join(' ')); }
   shot(title.normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').slice(0, 34).toLowerCase());
   save();
 }
 const save = () => fs.writeFileSync(`${out}/${name}.json`, JSON.stringify({ name, sdk, android: sh('getprop ro.build.version.release').trim(), wm: sh('wm size').trim().split('\n').pop(), density: sh('wm density').trim().split('\n').pop(), webview: (/versionName=(\S+)/.exec(sh('dumpsys package com.google.android.webview')) ?? /versionName=(\S+)/.exec(sh('dumpsys package com.android.webview')) ?? /versionName=(\S+)/.exec(sh('dumpsys package com.android.chrome')))?.[1], ram: sh('cat /proc/meminfo').split('\n')[0], s: Math.round((Date.now() - t00) / 1000), rows }, null, 1));
 const devices = async () => (await _android.devices())[0];
-async function attach() { const d = await until(devices, 30000, 'el emulador'), w = await d.webView({ pkg: PKG }, { timeout: 45000 }); page = await w.page(); page.setDefaultTimeout(20000); return page; }
+let dev = null;
+/** Se engancha a la página del proceso que está en marcha ahora (al reinstalar o cerrar la aplicación, la de antes sigue un rato en la lista). */
+async function attach() {
+  dev ??= await until(devices, 30000, 'el emulador');
+  for (let k = 0; ; k++) {
+    try {
+      const w = await until(() => { const pid = +sh(`pidof ${PKG}`).trim().split(/\s+/)[0]; return pid && dev.webViews().find((x) => x.pkg() === PKG && x.pid() === pid); }, 60000, 'la página de la aplicación');
+      page = await w.page(); page.setDefaultTimeout(20000); await page.evaluate(() => 1); return page;
+    } catch (e) { if (k > 3) throw e; await wait(2000); }
+  }
+}
 const launch = (extra = '') => sh(`am start -W -n ${PKG}/app.atajo.MainActivity ${extra}`);
 const link = (u) => sh(`am start -W -a android.intent.action.VIEW -d '${u}' -n ${PKG}/app.atajo.MainActivity`);
 const geo = (lng, lat, kn = 0) => adb('emu', 'geo', 'fix', String(lng), String(lat), '900', '10', String(kn));
 /** Toca un botón del sistema por su identificador. */
 async function sysTap(id, ms = 15000) { return until(() => { sh('uiautomator dump /sdcard/ui.xml >/dev/null 2>&1'); const x = new RegExp(`resource-id="[^"]*${id}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`).exec(sh('cat /sdcard/ui.xml')); if (!x) return false; sh(`input tap ${(+x[1] + +x[3]) >> 1} ${(+x[2] + +x[4]) >> 1}`); return true; }, ms, `el botón ${id}`); }
 const front = () => /(?:mResumedActivity|topResumedActivity|ResumedActivity).*?u0 (\S+)/.exec(sh('dumpsys activity activities'))?.[1] ?? '';
-const net = async (on) => { if (sdk >= 30) sh(`cmd connectivity airplane-mode ${on ? 'disable' : 'enable'}`); else { sh(`svc wifi ${on ? 'enable' : 'disable'}`); sh(`svc data ${on ? 'enable' : 'disable'}`); } await wait(on ? 9000 : 3000); };
+const net = async (on) => { cut = !on; if (sdk >= 30) sh(`cmd connectivity airplane-mode ${on ? 'disable' : 'enable'}`); else { sh(`svc wifi ${on ? 'enable' : 'disable'}`); sh(`svc data ${on ? 'enable' : 'disable'}`); } await wait(on ? 9000 : 3000); };
 const home = async () => { for (let i = 0; i < 8; i++) { if (await page.locator('.find-box').isVisible().catch(() => false) && !(await page.locator('.page, .modal').count())) return; await page.evaluate(() => window.__atajo('back')); await wait(400); } };
 /** Se sale por los lados, queda bajo las barras o se desplaza de lado. */
 const layout = () => page.evaluate(() => {
