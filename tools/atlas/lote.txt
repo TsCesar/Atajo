@@ -1,3 +1,33 @@
 # Países que se generan al cambiar este fichero (uno por línea; «ES 260101» parte de una generación antigua)
-# Lote 26 (28/12): ensayo de las rutas a pie (senderos.cpp) con un país pequeño
+# Lote 27 (RC4, 28/12/2026): los países con más uso, para que lleven ya las rutas a pie y los datos nuevos de cargadores y áreas de
+# autocaravanas. Los demás los van recibiendo en su turno mensual (tools/atlas/turnos.py).
+ES
+PT
+FR
+IT
+DE
+GB
+IE
+CH
+AT
+BE
+NL
+LU
 AD
+MA
+GR
+HR
+PL
+CZ
+DK
+SE
+NO
+FI
+IS
+SI
+SK
+HU
+RO
+TR
+NZ
+JP
