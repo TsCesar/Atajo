@@ -226,7 +226,7 @@ export function placeWhere(name: string, near: LngLat | null, home: string, g: G
   if (cc && !(own && own.pop >= 20000)) return { kind: 'country', cc, name: g.countryName(cc) };
   const town = g.towns?.best(name, near, home) ?? null, any = g.towns?.best(name, near) ?? null, found = g.region?.(name) ?? null;
   // «Toscana» o «Florida» son esas regiones; «Victoria», antes que un estado de Australia, una población de aquí o una ciudad grande
-  const reg = found && found.cc !== home && ((town && (town.pop >= 20000 || fold(town.name) === fold(name))) || (any && any.pop >= 100000)) ? null : found;
+  const reg = found && found.cc !== home && ((town && fold(town.name) === fold(name)) || (any && any.pop >= 100000)) ? null : found;
   // «Asturias» o «Bizkaia» no son poblaciones; «León» o «Madrid» son, antes que nada, la ciudad
   const city = reg && (reg.cc === home ? town : g.towns?.best(name, near, reg.cc));
   if (reg && !(city && city.pop >= 20000)) return { kind: 'region', name: reg.name, cc: reg.cc };
