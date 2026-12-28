@@ -1,29 +1,45 @@
-# Países que construye mundo.yml al cambiar este fichero. «paralelo=N» limita cuántos a la vez. Lote 19 (RC4, 28/12/2026): los que fallaron
-# en el lote 18 (sobre todo por agotar el límite de la API de GitHub, además de extractos partidos, el meridiano 180 y descargas que no
-# atendieron) y, los últimos, Rusia y China, mucho más grandes.
-paralelo=4
-NG
-CD
-MG
-UG
-SG
-IR
-MN
-YE
-JM
-GL
-GW
-MV
-FJ
+20
+# Países que construye mundo.yml al cambiar este fichero. «paralelo=N» limita cuántos a la vez. Lote 20 (RC4, 28/12/2026): los tres que
+# quedaban (Islas Salomón y Tuvalu no pasaban la prueba de municipios, pensada para países grandes; Santa Elena no se pudo descargar),
+# Arabia Saudí, que faltaba en la lista porque Geofabrik no la nombra en el extracto del Golfo, y 36 territorios e islas más.
+paralelo=3
 SB
-VI
-SH
-FM
-KI
-MH
-PW
-NR
 TV
-WF
-CN
-RU
+SH
+SA
+RE
+GP
+MQ
+YT
+HK
+MO
+KM
+IM
+GG
+JE
+GU
+MP
+AS
+TT
+BB
+LC
+GD
+VC
+DM
+AG
+KN
+MS
+AI
+VG
+TC
+KY
+AW
+CW
+SX
+MF
+BL
+BM
+PM
+FK
+SM
+GI

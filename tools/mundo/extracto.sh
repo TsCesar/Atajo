@@ -8,6 +8,11 @@ e=$1 v=$2 o=$3 UA='Atajo-datos/4.0 (+https://github.com/TsCesar/Atajo)'
 baja() { curl -fsSL --connect-timeout 20 --speed-limit 20000 --speed-time 90 --retry "$2" --retry-delay "$3" --retry-connrefused --retry-all-errors -A "$UA" -o "$o" "$1"; r=$?; [ $r = 0 ] && osmium fileinfo "$o" > /dev/null 2>&1; }
 # Desde 2026 cada extracto está en su carpeta (index-v1.json); la dirección de antes solo se prueba si la nueva no existe
 geofabrik() { baja "https://download.geofabrik.de/$e/${e##*/}-$v.osm.pbf" "$1" "$2" || { [ $r = 22 ] && baja "https://download.geofabrik.de/$e-$v.osm.pbf" "$1" "$2"; }; }
+# «fr:central-america/barbados»: islas y territorios que Geofabrik solo tiene dentro de un extracto enorme
+if [ "${e#fr:}" != "$e" ]; then
+  baja "https://download.openstreetmap.fr/extracts/${e#fr:}-latest.osm.pbf" 4 30 && { echo "OpenStreetMap Francia: ${e#fr:}"; exit 0; }
+  echo "No se ha podido descargar ${e#fr:}: se intentará en la próxima generación"; exit 1
+fi
 geofabrik 2 20 && { echo "Geofabrik: $e"; exit 0; }
 if [ "$v" = latest ]; then
   f=${e%%/*}/$(tr - _ <<< "${e#*/}")

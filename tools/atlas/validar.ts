@@ -41,7 +41,8 @@ if (prev) {
 }
 check((info.estado.cerrado ?? 0) / info.lugares < 0.2, `cerrados: ${(((info.estado.cerrado ?? 0) / info.lugares) * 100).toFixed(1)} %`);
 // Costas, islas y fronteras dejan sitios fuera de todo contorno; en España, casi ninguno
-if (info.municipios) check(info.conMunicipio / info.lugares > (dir.cc === 'ES' ? 0.95 : 0.7), `con municipio: ${((info.conMunicipio / info.lugares) * 100).toFixed(1)} %`);
+// En los países de unas pocas islas (Tuvalu, Islas Salomón) casi un tercio queda en atolones que no están en los contornos
+if (info.municipios) check(info.conMunicipio / info.lugares > (dir.cc === 'ES' ? 0.95 : info.lugares < 5000 ? 0.5 : 0.7), `con municipio: ${((info.conMunicipio / info.lugares) * 100).toFixed(1)} %`);
 
 // 3. Búsquedas que deben salir (tools/atlas/pruebas/<cc>.json): datos reales, no añadidos a mano
 const cases = `${import.meta.dirname}/pruebas/${dir.cc.toLowerCase()}.json`;

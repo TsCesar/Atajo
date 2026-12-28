@@ -22,11 +22,22 @@ class Part {
 }
 interface Country { cc: string; name: string; parts: Part[] }
 let list: Country[] | null = null;
+/**
+ * Los departamentos franceses de ultramar vienen en los contornos como un trozo más de Francia, pero tienen sus mapas y sus lugares
+ * aparte: en Guadalupe se buscaba en la Francia de Europa y no salía nada de allí.
+ */
+const OVERSEAS: [string, string, BBox][] = [['GP', 'Guadalupe', [-62, 15.7, -60.9, 16.7]], ['MQ', 'Martinica', [-61.4, 14.3, -60.7, 15]], ['GF', 'Guayana Francesa', [-55, 2, -51, 6]], ['RE', 'Reunión', [55, -21.5, 56, -20.7]], ['YT', 'Mayotte', [44.9, -13.2, 45.4, -12.5]]];
 function load(): Country[] {
+  if (list) return list;
   let k = 0;
-  return (list ??= COUNTRIES.map(([cc, name, rs]) => ({ cc, name, parts: rs.map((r) => new Part(r, k++)) })));
+  const l = COUNTRIES.map(([cc, name, rs]) => ({ cc, name, parts: rs.map((r) => new Part(r, k++)) })), fr = l.find((c) => c.cc === 'FR')!;
+  for (const [cc, name, b] of OVERSEAS) {
+    const parts = fr.parts.filter((p) => hit(p.box, b));
+    if (parts.length && !l.some((c) => c.cc === cc)) { l.push({ cc, name, parts }); fr.parts = fr.parts.filter((p) => !parts.includes(p)); }
+  }
+  return (list = l);
 }
-const names = new Map(COUNTRIES.map(([cc, n]) => [cc, n]));
+const names = new Map([...COUNTRIES.map(([cc, n]) => [cc, n] as [string, string]), ...OVERSEAS.map(([cc, n]) => [cc, n] as [string, string])]);
 export const countryName = (cc: string) => names.get(cc) ?? cc;
 const hit = (a: BBox, b: BBox) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
 
@@ -99,6 +110,6 @@ const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u
 let byName: Map<string, string> | null = null;
 /** «Portugal», «Reino Unido», «EE. UU.» → código. */
 export function countryNamed(name: string): string | null {
-  byName ??= new Map([...COUNTRIES.map(([cc, n]) => [fold(n), cc] as [string, string]), ['eeuu', 'US'], ['ee uu', 'US'], ['usa', 'US'], ['inglaterra', 'GB'], ['gran bretana', 'GB'], ['escocia', 'GB'], ['holanda', 'NL'], ['republica checa', 'CZ'], ['emiratos arabes', 'AE'], ['corea', 'KR'], ['turquia', 'TR'], ['costa de marfil', 'CI']]);
+  byName ??= new Map([...COUNTRIES.map(([cc, n]) => [fold(n), cc] as [string, string]), ...OVERSEAS.map(([cc, n]) => [fold(n), cc] as [string, string]), ['eeuu', 'US'], ['ee uu', 'US'], ['usa', 'US'], ['inglaterra', 'GB'], ['gran bretana', 'GB'], ['escocia', 'GB'], ['holanda', 'NL'], ['republica checa', 'CZ'], ['emiratos arabes', 'AE'], ['corea', 'KR'], ['turquia', 'TR'], ['costa de marfil', 'CI']]);
   return byName.get(fold(name).replace(/ñ/g, 'n')) ?? byName.get(fold(name)) ?? null;
 }
