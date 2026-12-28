@@ -85,7 +85,7 @@ const ABBR: Record<string, string> = {
   ps: 'paseo', po: 'paseo', pso: 'paseo', ctra: 'carretera', crta: 'carretera', cra: 'carretera', glta: 'glorieta', trav: 'travesia',
   cmno: 'camino', pje: 'pasaje', ronda: 'ronda', urb: 'urbanizacion', pol: 'poligono', pg: 'poligono', ind: 'industrial',
   hosp: 'hospital', univ: 'universidad', est: 'estacion', aerop: 'aeropuerto', sta: 'santa', sto: 'santo', sn: 'san', ntra: 'nuestra', sra: 'senora',
-  cc: 'centro comercial',
+  cc: 'centro comercial', cdm: 'centro deportivo municipal', pdm: 'polideportivo municipal', ceip: 'colegio', ies: 'instituto',
 };
 
 /** Formas de la misma palabra que se comparan como una sola («karting», «karts» → «kart»). */
@@ -198,12 +198,15 @@ export function wordScore(q: string, t: string, prefix = true): number {
   if (t.length >= 4 && q.startsWith(t) && ENDING.test(q.slice(t.length))) return 0.8;
   const sq = sound(q), st = sound(t);
   if (sq === st) return 0.85;
-  // Erratas: la primera letra (al oído) tiene que coincidir; «kart» no es «art»
-  if (sq[0] !== st[0]) return 0;
+  // Erratas: la primera letra (al oído) tiene que coincidir; «kart» no es «art». Con dos letras cambiadas de orden puede sonar
+  // a otra cosa: «Criuelos» es «Ciruelos»
+  if (sq[0] !== st[0]) return q[0] === t[0] && q.length >= 5 && edits(q, t, 1) <= 1 ? 0.8 : 0;
   if (sq.length >= 4 && st.startsWith(sq) && (prefix || sq.length >= 5)) return 0.75;
   const tol = tolerance(q.length);
   if (!tol) return 0;
-  const e = edits(sq, st, tol);
+  let e = edits(sq, st, tol);
+  // Lo que se junta al oído puede hacer de una errata dos: «reerva» suena «rerba», y a «reserva» solo le falta una letra
+  if (e > 1 && Math.abs(q.length - t.length) <= 1 && edits(q, t, 1) <= 1) e = 1;
   if (e <= tol) return 0.8 - 0.1 * (e - 1);
   // Errata en lo que se lleva escrito de una palabra larga
   if (q.length >= 5 && t.length > q.length) {
@@ -215,9 +218,9 @@ export function wordScore(q: string, t: string, prefix = true): number {
 
 /** Qué es, dicho en otros idiomas: «gare de X», «X station» y «Bahnhof X» son la estación de X. */
 const TYPES: Record<string, string> = Object.fromEntries(Object.entries({
-  estacion: 'station gare bahnhof hauptbahnhof stazione estacio estacao stasjon stacja nadrazi', aeropuerto: 'airport aeroport flughafen aeroporto lufthavn flygplats lotnisko luchthaven', iglesia: 'church eglise kirche chiesa igreja esglesia kerk', catedral: 'cathedral cathedrale dom duomo se',
+  estacion: 'station gare bahnhof hauptbahnhof stazione estacio estacao stasjon stacja nadrazi apeadero apeadeiro baixador halt haltepunkt', aeropuerto: 'airport aeroport flughafen aeroporto lufthavn flygplats lotnisko luchthaven', iglesia: 'church eglise kirche chiesa igreja esglesia kerk', catedral: 'cathedral cathedrale dom duomo se',
   museo: 'museum musee museu muzeum', restaurante: 'restaurant ristorante', farmacia: 'pharmacy pharmacie apotheke', hospital: 'hopital krankenhaus ospedale', colegio: 'school ecole schule scuola escola', biblioteca: 'library bibliotheque bibliothek', parque: 'park parc parco',
-  playa: 'beach plage strand spiaggia platja praia', castillo: 'castle chateau schloss castello castell castelo', puente: 'bridge pont brucke ponte', supermercado: 'supermarket supermarche supermarkt supermercat', panaderia: 'bakery boulangerie', mezquita: 'mosque mosquee moschee', teatro: 'theatre theater teatre',
+  playa: 'beach plage strand spiaggia platja praia', castillo: 'castle chateau schloss castello castell castelo fortaleza fortress festung burg forteresse fortezza alcazaba ciudadela citadel', puente: 'bridge pont brucke ponte', supermercado: 'supermarket supermarche supermarkt supermercat', panaderia: 'bakery boulangerie', mezquita: 'mosque mosquee moschee', teatro: 'theatre theater teatre',
   mercado: 'market marche markt mercato mercat', plaza: 'square platz piazza praca placa', torre: 'tower tour turm', universidad: 'university universite universitat universita', estadio: 'stadium stade stadion stadio', peluqueria: 'hairdresser coiffeur friseur', palacio: 'palace palais palazzo palau',
 }).flatMap(([es, l]) => [[es, es], ...l.split(' ').map((w) => [w, es])]));
 
@@ -233,12 +236,18 @@ export interface Match {
   exact: boolean;
   /** se ha necesitado tolerar erratas */
   fuzzy: boolean;
-  /** palabras buscadas que no aparecen */
+  /** palabras buscadas que no aparecen, o solo se parecen */
   missing: string[];
+  /** de esas, las que no se parecen a nada suyo */
+  lost: string[];
   /** cuántas de las que distinguen están en el nombre */
   inName: number;
   /** alguna palabra se ha dado por buena a medio escribir («Vals» → «Valsequillo») */
   guess: boolean;
+  /** las buscadas que están en el nombre */
+  hit: string[];
+  /** las del nombre que nadie ha pedido («One» y «Vanderbilt», de «Summit One Vanderbilt», al buscar «The Summit») */
+  spare: string[];
 }
 
 /** Siglas y palabras de una o dos letras («GP», «SL»): ayudan si están, pero su falta no descarta. */
@@ -254,7 +263,8 @@ export function match(q: Tokens, name: string | string[], extra: string | (() =>
   const nt = typeof name === 'string' ? tokens(name).all : name;
   let et: string[] | null = null;
   const side = () => (et ??= typeof extra === 'string' ? tokens(extra).all : extra());
-  if (!q.key.length) return { score: 0, complete: false, exact: false, fuzzy: false, guess: false, inName: 0, missing: [] };
+  if (!q.key.length) return { score: 0, complete: false, exact: false, fuzzy: false, guess: false, inName: 0, missing: [], lost: [], hit: [], spare: [] };
+  const hit: string[] = [], lost: string[] = [];
   let got = 0, total = 0, inName = 0, fuzzy = false, guess = false;
   const missing: string[] = [];
   // Cada palabra del nombre responde por una sola de las buscadas: «Artve Art Gallery» no es «Galería de Arte»
@@ -276,7 +286,7 @@ export function match(q: Tokens, name: string | string[], extra: string | (() =>
       if (best < 0.85) fuzzy = true;
       // Una errata de dos letras («concha»/«contra») suma, pero no basta para dar el nombre por completo
       if (best >= 0.75) {
-        if (!minor(w) && !STREET_WORDS.has(w)) inName++;
+        if (!minor(w) && !STREET_WORDS.has(w)) { inName++; hit.push(w); }
       } else if (!minor(w)) missing.push(w);
       return;
     }
@@ -285,13 +295,16 @@ export function match(q: Tokens, name: string | string[], extra: string | (() =>
     if (sd >= 0.6) {
       got += weight * sd * 0.55;
       if (sd < 0.85) fuzzy = true;
-    } else if (!NOISE.has(w)) missing.push(w);
+      // Parecerse un poco a su calle o a su pueblo («Arregi» y «Araquil») suma, pero no es haberlo dicho
+      if (sd < 0.75 && !minor(w)) { missing.push(w); lost.push(w); }
+    } else { lost.push(w); if (!NOISE.has(w)) missing.push(w); }
   });
   // «Deutsche Bank, S. A.» es Deutsche Bank, y «Alhama de Murcia, Murcia», Alhama de Murcia: ni la forma jurídica ni una palabra dicha dos veces lo cambian
   const nk = [...new Set(nt.filter((w) => !STOP.has(w)))], qk = [...new Set(q.key)], a = qk.filter((w) => !NOISE.has(w) || nk.includes(w)), b = nk.filter((w) => !NOISE.has(w) || qk.includes(w));
   const exact = a.length > 0 && a.length === b.length && a.every((w, i) => b[i] === w);
   const significant = q.key.some((w) => !minor(w) && !STREET_WORDS.has(w));
-  return { score: total ? got / total : 0, complete: !missing.some((w) => !minor(w)) && (inName > 0 || !significant), exact, fuzzy, guess, inName, missing };
+  const spare = [...new Set(nt.filter((w, j) => !used.has(j) && !STOP.has(w) && !NOISE.has(w) && !minor(w) && !STREET_WORDS.has(w)))];
+  return { score: total ? got / total : 0, complete: !missing.some((w) => !minor(w)) && (inName > 0 || !significant), exact, fuzzy, guess, inName, missing, lost, hit, spare };
 }
 
 /** «estación», «gare», «airport»: una palabra que dice qué es. */

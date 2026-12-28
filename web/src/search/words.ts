@@ -57,6 +57,8 @@ export interface Found {
   /** lo que queda detrás, sin la preposición */
   rest: string;
   prep: '' | 'en' | 'de';
+  /** la preposición puede ser parte del nombre («Fundación A Moverse»): solo vale si detrás hay un sitio conocido */
+  weak?: boolean;
 }
 interface Entry { cat: Category; cuisine?: string }
 let table: Map<string, Entry> | null = null;
@@ -85,7 +87,7 @@ export function typeAt(s: string): Found | null {
     if (!e) continue;
     const tail = w.slice(n).join(' '), en = EN.exec(tail), de = en ? null : DE.exec(tail);
     // «Area de servicio» no es un «área» más algo; «bar de copas» ya está en la lista: aquí solo quedan sitios u otros nombres
-    return { cat: e.cat, ...(e.cuisine ? { cuisine: e.cuisine } : {}), plural: /s$/.test(w[0]) && !NOT_PLURAL.test(w[0]), words, rest: en ? tail.slice(en[0].length) : de ? tail.slice(de[0].length) : tail, prep: en ? 'en' : de ? 'de' : '' };
+    return { cat: e.cat, ...(e.cuisine ? { cuisine: e.cuisine } : {}), plural: /s$/.test(w[0]) && !NOT_PLURAL.test(w[0]), words, rest: en ? tail.slice(en[0].length) : de ? tail.slice(de[0].length) : tail, prep: en ? 'en' : de ? 'de' : '', ...(en && !/^(en|in)\s/.test(en[0]) ? { weak: true } : {}) };
   }
   return null;
 }

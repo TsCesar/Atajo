@@ -3,7 +3,7 @@
  * fuente de bytes puede ser la red, el fichero descargado o un búfer (pruebas y herramientas).
  */
 import { gunzipSync } from 'fflate';
-import { edits, sound, STOP, tokens } from '../search/text.ts';
+import { edits, sound, STOP, tokens, tolerance } from '../search/text.ts';
 import type { LngLat } from '../util/geo.ts';
 import { Crew, SharedMap } from '../util/shared.ts';
 import { decodePairs, pairsOf, pairWords } from './pairs.ts';
@@ -132,19 +132,27 @@ export class AtlasFile {
   }
   /**
    * Trozos del índice de nombres donde puede estar una palabra (al oído). `e`: 0, el suyo; 1, los de palabras que
-   * empiezan por ella (se está escribiendo); 2, los que se le parecen (errata). Los suyos van siempre primero: en una
+   * empiezan por ella (se está escribiendo); 2, los que se le parecen (errata), de más a menos probables (`r`). Los suyos van siempre primero: en una
    * palabra corriente («king») son miles de fichas, y las de «kingpool» no la sustituyen.
    */
-  shardsFor(dir: AtlasDir, word: string, fuzzy: boolean): { i: number; n: number; e: number }[] {
-    const p = (this.pre ??= (dir.names?.p ?? []).map(prefix)), w = sound(word), out: { i: number; n: number; e: number }[] = [], other = /[^a-z0-9ñ]/.test(w);
+  shardsFor(dir: AtlasDir, word: string, fuzzy: boolean): { i: number; n: number; e: number; r?: number }[] {
+    const p = (this.pre ??= (dir.names?.p ?? []).map(prefix)), w = sound(word), out: { i: number; n: number; e: number; r?: number }[] = [], other = /[^a-z0-9ñ]/.test(w), tol = tolerance(word.length);
+    const swaps = fuzzy && word.length >= 5 ? [1, 2, 3].map((j) => sound(word.slice(0, j) + word[j + 1] + word[j] + word.slice(j + 2))).filter((x) => x !== w) : [];
     for (let i = 0; i < p.length; i++) {
       const { k, kind, a, b } = p[i], n = dir.names!.n[i], c = kind === 2 && w.length > k.length && w.startsWith(k) ? w.charCodeAt(k.length) : -1;
       if (kind === 1 ? k === w : kind === 2 ? c >= a && c <= b : w.startsWith(k)) { out.push({ i, n, e: 0 }); continue; }
       if (k.startsWith(w) && (w.length >= 3 || other)) { out.push({ i, n, e: 1 }); continue; }
-      // Errata: el principio de la palabra se parece al prefijo (en japonés o en árabe, otra letra es otra palabra)
-      if (fuzzy && !other && w.length >= 5 && k.length >= 3 && k[0] === w[0]) { const e = Math.min(edits(k, w.slice(0, k.length), 1), edits(k, w.slice(0, k.length + 1), 1), edits(k, w.slice(0, k.length - 1), 1)); if (e <= 1) out.push({ i, n, e: 2 }); }
+      // Errata (en japonés o en árabe, otra letra es otra palabra)
+      if (!fuzzy || other || w.length < 5 || k.length < 3) continue;
+      if (kind === 1) { if (k[0] === w[0] && edits(k, w, tol) <= tol) out.push({ i, n, e: 2, r: k.length + 2 }); continue; }
+      // Dos letras cambiadas de orden al principio: «criuelos» está en el trozo de «ciruelos»
+      if (swaps.some((x) => x.startsWith(k))) { out.push({ i, n, e: 2, r: k.length + 1 }); continue; }
+      if (k[0] !== w[0]) continue;
+      const e = Math.min(edits(k, w.slice(0, k.length), 1), edits(k, w.slice(0, k.length + 1), 1), edits(k, w.slice(0, k.length - 1), 1));
+      // Si lo único que cambia es la última letra del prefijo, hay otros veinte trozos igual de probables: van detrás
+      if (e <= 1) out.push({ i, n, e: 2, r: k.slice(0, -1) === w.slice(0, k.length - 1) ? 0 : k.length });
     }
-    return out.sort((a, b) => a.e - b.e || b.n - a.n);
+    return out.sort((a, b) => a.e - b.e || (b.r ?? 0) - (a.r ?? 0) || b.n - a.n);
   }
 
   shard(i: number, signal?: AbortSignal): Promise<{ rows: NameRow[]; total: number }> {
@@ -182,13 +190,13 @@ export class AtlasFile {
    * palabra más rara; `complete` dice si el índice los tenía todos (una palabra muy común va recortada a
    * los más conocidos, y para lo de cerca están las celdas).
    */
-  async byName(words: string[], o: { fuzzy?: boolean; signal?: AbortSignal; open?: string } = {}): Promise<{ rows: NameRow[]; complete: boolean; word?: string }> {
+  async byName(words: string[], o: { fuzzy?: boolean; signal?: AbortSignal; open?: string; /** si no hay nada, mirar más trozos por si es una errata */ deep?: boolean } = {}): Promise<{ rows: NameRow[]; complete: boolean; word?: string }> {
     const dir = await this.dir(o.signal);
     if (!dir.names) return { rows: [], complete: false };
     const cand = [...new Set(words)].filter((w) => w.length >= 2 && !STOP.has(w)).map((w) => {
       const all = this.shardsFor(dir, w, !!o.fuzzy), own = all.filter((x) => x.e === 0), n = own.reduce((a, x) => a + x.n, 0);
       // Lo que se está escribiendo puede ser el principio de otra palabra; lo que nadie lleva, una errata
-      const more = all.filter((x) => x.e === 1).slice(0, w === o.open || !n ? 4 : 0), like = n < 40 ? all.filter((x) => x.e === 2).slice(0, 4) : [];
+      const more = all.filter((x) => x.e === 1).slice(0, w === o.open || !n ? 4 : 0), like = n < 40 ? all.filter((x) => x.e === 2).slice(0, o.deep && n < 8 ? 14 : 6) : [];
       return { w, take: [...own, ...more, ...like], cost: n || 1e6 + [...more, ...like].reduce((a, x) => a + x.n, 0) };
     }).filter((x) => x.take.length);
     if (!cand.length) return { rows: [], complete: true };

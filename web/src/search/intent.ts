@@ -67,7 +67,7 @@ export interface Intent {
    * Empieza por un tipo de sitio y sigue con algo que puede ser una población («farmacias Astorga», «veterinario de Mansilla») o
    * parte de un nombre («Farmacia Gran»). Lo decide el nomenclátor: ver settle().
    */
-  typed?: { category: string; cuisine?: string; plural: boolean; prep: '' | 'en' | 'de'; words: string; rest: string; named: boolean };
+  typed?: { category: string; cuisine?: string; plural: boolean; prep: '' | 'en' | 'de'; weak?: boolean; words: string; rest: string; named: boolean };
   /** tipo de sitio en singular y una población («hotel Madrid»): se busca como nombre, y si nada se llama así, los de allí */
   also?: Intent;
 }
@@ -132,7 +132,7 @@ const LEAD = /^\s*(?:por favor,? )?(?:b[uú]sca(?:r|me|nos)?|busco|encuentra(?:m
 
 /** Las últimas `n` palabras de lo escrito, fuera, con la preposición que las une. */
 const cutTail = (clean: string, rest: string) => clean.replace(new RegExp(`[\\s,;]+(?:(?:en|de|del|in|a|à)\\s+)?${rest.split(' ').map(() => '\\S+').join('\\s+')}\\s*$`, 'i'), '').trim();
-const typedOf = (f: Found, named = f.cat.named ?? false): NonNullable<Intent['typed']> => ({ category: f.cat.id, ...(f.cuisine ? { cuisine: f.cuisine } : {}), plural: f.plural, prep: f.prep, words: f.words, rest: f.rest, named });
+const typedOf = (f: Found, named = f.cat.named ?? false): NonNullable<Intent['typed']> => ({ category: f.cat.id, ...(f.cuisine ? { cuisine: f.cuisine } : {}), plural: f.plural, prep: f.prep, ...(f.weak ? { weak: true } : {}), words: f.words, rest: f.rest, named });
 
 export function parseIntent(raw: string): Intent {
   const clean = abroad(raw.trim().replace(/^[¿¡\s]+|[?!\s]+$/g, '').replace(LEAD, '').trim() || raw.trim());
@@ -270,7 +270,7 @@ export function settle(i: Intent, near: LngLat | null, home: string, g: Geo): In
     if (w && t?.prep === 'de' && LANDMARK(t.category)) return { ...i, kind: 'name', where: undefined, text: i.raw.trim(), ...(w.kind === 'place' && w.cc !== home ? {} : { also: { ...i, where: w } }) };
     if (w) return { ...i, where: w };
     // Con «de» y sin que nada se llame así es un nombre propio; con «en», un barrio o una aldea que habrá que buscar
-    return t?.prep === 'de' && g.towns ? { ...i, kind: 'name', where: undefined, text: i.raw.trim() } : i;
+    return (t?.prep === 'de' || t?.weak) && g.towns ? { ...i, kind: 'name', where: undefined, text: i.raw.trim() } : i;
   }
   if (!t || i.where || !g.towns) return i;
   // Sin preposición solo cuenta una población conocida o de cerca: «Bodegas Torres» no son las de un pueblo llamado Torres

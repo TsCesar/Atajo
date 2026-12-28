@@ -7,6 +7,7 @@
  *   CASOS=fichero.json     otros casos (por defecto casos-500.json)       CONJUNTO=validacion   solo esos
  *   GRABAR=fichero.gz      guarda lo que contestan los servicios          REPETIR=fichero.gz    lo usa en vez de la red
  *   PAQUETES=carpeta       lee los paquetes de lugares de ahí             PUNTERO=fichero       otro puntero que el publicado
+ *   VER=8                  guarda también los ocho primeros de cada caso  IDS=a,b               solo esos casos
  *
  * Con REPETIR se puede cambiar el código y volver a medir con las mismas respuestas, con la misma demora y sin molestar a nadie. Lo
  * que no esté grabado cuenta como que el servicio no contesta, y se dice cuántas veces ha pasado.
@@ -25,18 +26,18 @@ import type { Progress } from '../../web/src/search/engine.ts';
 
 interface Case { id: string; conjunto: string; tipo: string; variante?: string; pais: string; q: string; desde: LngLat; nombre?: string; nombres?: string[]; en: LngLat; km: number; fuente: string; cerrado?: boolean }
 const [out, refdir = '-', from = '0', to = '1e9'] = process.argv.slice(2), UA = 'Atajo-banco-busqueda/4.0 (+https://github.com/TsCesar/Atajo)', E = process.env;
-const cases = (JSON.parse(fs.readFileSync(E.CASOS || new URL('./casos-500.json', import.meta.url), 'utf8')).casos as Case[]).slice(+from, +to).filter((c) => !E.CONJUNTO || c.conjunto === E.CONJUNTO);
+const cases = (JSON.parse(fs.readFileSync(E.CASOS || new URL('./casos-500.json', import.meta.url), 'utf8')).casos as Case[]).slice(+from, +to).filter((c) => (!E.CONJUNTO || c.conjunto === E.CONJUNTO) && (!E.IDS || E.IDS.split(',').includes(c.id)));
 const BASE = 'https://github.com/TsCesar/Atajo/releases/download/lugares/', wait = (ms: number, s?: AbortSignal) => new Promise<void>((ok, no) => { const t = setTimeout(ok, ms); s?.addEventListener('abort', () => { clearTimeout(t); no(new Error('abort')); }); });
 
 // --- red: de verdad, grabando o repitiendo --------------------------------------------------------------------------------
-interface Hit { ms: number; bytes?: Uint8Array; status: number }
+interface Hit { ms: number; bytes?: Uint8Array; status: number; /** no estaba grabado: no dice nada de cómo está el servicio */ nuevo?: boolean }
 interface Taped { k: string; s: number; ms: number; b: string }
 const tape = new Map<string, Taped>(E.REPETIR ? zlib.gunzipSync(fs.readFileSync(E.REPETIR), { maxOutputLength: 2 ** 31 - 1 }).toString().split('\n').filter(Boolean).map((l) => { const t = JSON.parse(l) as Taped; return [t.k, t]; }) : []), taped = new Map<string, Taped>();
 let lastNom = 0, untaped = 0;
 async function ask(url: string, o: any, key: string): Promise<Hit> {
   if (E.REPETIR && !url.startsWith('file:')) {
     const t = tape.get(key);
-    if (!t) { untaped++; return { ms: 600, status: 0 }; }
+    if (!t) { untaped++; return { ms: 600, status: 0, nuevo: true }; }
     await wait(t.ms); return { ms: t.ms, status: t.s, bytes: new TextEncoder().encode(t.b) };
   }
   // Nominatim: como mucho una petición por segundo en todo el banco
@@ -115,7 +116,7 @@ async function measure(c: Case, v: string, net: Net) {
     const h = new URL(url).hostname, n = (net.counts[h] ??= [0, 0]);
     n[0]++;
     const r = await net.once(url, o);
-    health.record(h, r.status > 0, r.ms, Date.now(), r.status > 0 && r.status < 500 && r.status !== 429);
+    if (!r.nuevo) health.record(h, r.status > 0, r.ms, Date.now(), r.status > 0 && r.status < 500 && r.status !== 429);
     if (o.signal?.aborted) throw new Error('abort');
     if (r.status < 200 || r.status > 299) { n[1]++; throw Object.assign(new Error(`http ${r.status}`), { kind: 'http', status: r.status }); }
     return JSON.parse(new TextDecoder().decode(r.bytes!));
@@ -161,6 +162,7 @@ async function measure(c: Case, v: string, net: Net) {
     primero: a ? `${a.name} | ${a.kind ?? ''} | ${a.address ?? ''} | ${a.at.map((x) => x.toFixed(4)).join(',')} | ${a.quality}${a.away ? ' lejos' : ''} | ${a.src?.join('+') ?? ''}` : null,
     // Un negocio que el registro da por cerrado: no sale, sale marcado como cerrado o (mal) sale como si siguiera abierto
     ...(c.cerrado ? { cerrado: (() => { const p = hits.find((x) => good(c, x)); return !p ? 'no sale' : p.live?.state === 'cerrado' ? 'avisado' : 'como abierto'; })() } : {}),
+    ...(E.VER ? { lista: hits.slice(0, +E.VER).map((p) => `${good(c, p) ? '*' : ' '} ${p.name}${p.as ? ` (${p.as})` : ''} | ${p.kind ?? ''} | ${p.address ?? ''} | ${p.at.map((x) => x.toFixed(4)).join(',')} | ${p.quality}${p.away ? ` lejos ${p.away.km}` : ''} | ${p.src?.join('+') ?? ''}`) } : {}),
     peticiones: Object.fromEntries(Object.entries(net.counts).map(([h, [k, f]]) => [h, f ? [k, f] : k])), fuentes: logs,
   };
 }

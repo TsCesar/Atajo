@@ -93,6 +93,16 @@ export class WorldWords {
    * Los países donde puede haber algo con esas palabras, del más probable al menos: donde más sitios las llevan, y pesa más una
    * palabra rara («crep») que una corriente («lion»). Un país sin la más rara de todas no cuenta.
    */
+  /** Lo que dice cada palabra: más cuantos menos sitios la llevan en todo el mundo. Una que nadie lleva será una errata, y cuenta como la que más. */
+  async weights(key: string[], signal?: AbortSignal): Promise<Map<string, number>> {
+    const words = [...new Set(key)].filter((w) => !STOP.has(w) && w.length >= 2), out = new Map<string, number>();
+    if (!words.length) return out;
+    const { dir } = await this.open(signal), found = await this.of(words, signal), total = dir.n.reduce((a, b) => a + b, 0);
+    for (const [w, l] of found) out.set(w, Math.log(total / (1 + l.reduce((a, [, n]) => a + n, 0))));
+    const most = Math.max(1, ...out.values());
+    for (const w of words) if (!out.has(w)) out.set(w, most);
+    return out;
+  }
   async countries(key: string[], skip: Set<string>, signal?: AbortSignal): Promise<Country[]> {
     const words = [...new Set(key)].filter((w) => !STOP.has(w) && !/^\d+$/.test(w) && (w.length >= 2 || SOLID.test(w)));
     if (!words.length) return [];
