@@ -7,12 +7,14 @@ import { legible, unreadable } from '../../web/src/atlas/names.ts';
 import { encodePairs, PAIRS_PER, pairsOf, pairWords, type PairDir } from '../../web/src/atlas/pairs.ts';
 import { sound, STOP, tokens } from '../../web/src/search/text.ts';
 
-const MAX: Record<Layer, number> = { servicios: 1500, comida: 1500, alojamiento: 1500, tiendas: 1800, turismo: 1500, empresas: 2500, poblaciones: 2500, camion: 1500 };
+const MAX: Record<Layer, number> = { servicios: 1500, comida: 1500, alojamiento: 1500, tiendas: 1800, turismo: 1500, empresas: 2500, poblaciones: 2500, camion: 1500, senderos: 250 };
 const gz = (o: unknown) => gzipSync(Buffer.from(JSON.stringify(o)), { level: 9 });
 /** Entradas por trozo del índice de nombres y largo máximo del prefijo. */
 export const SHARD = 1400, PREFIX = 7;
 /** En una escritura con miles de letras, las que tienen menos entradas que esto van juntas en un trozo («東~京都»: de 東京 a 東都). */
 const FEW = 500;
+
+const bare = (p: AtlasPlace): AtlasPlace => { if (!p.tags?.linea) return p; const { linea: _l, ...tags } = p.tags; return { ...p, tags }; };
 
 export interface PackInput { cc: string; name: string; version: string; data: Record<string, string>; places: AtlasPlace[]; munis: MuniRow[]; license: string; bbox?: [number, number, number, number]; /** categorías de la versión anterior, en su orden */ cats?: string[] }
 
@@ -68,7 +70,8 @@ export function writePack(file: string, o: PackInput): { dir: AtlasDir; bytes: n
       const cell = d.id.length;
       items.forEach((k, i) => { if (inLayer[k] === 255) { inLayer[k] = LAYERS.indexOf(l); inCell[k] = cell; inPos[k] = i; } });
       d.id.push(id); d.box.push(...b4); d.n.push(items.length);
-      d.len.push(put(gz(encodeCell(items.map((k) => P[k]), b4[0], b4[1], catIx)), l));
+      // El trazado de una ruta a pie pesa: solo va en su capa, que se lee al abrir una
+      d.len.push(put(gz(encodeCell(items.map((k) => (l === 'senderos' ? P[k] : bare(P[k]))), b4[0], b4[1], catIx)), l));
     };
     split(list, X0, Y0, S, '');
     layers[l] = d;

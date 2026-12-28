@@ -14,6 +14,9 @@ const munis = [
   { id: 3, name: 'Córdoba', region: 'Córdoba', box: [-4.95, 37.8, -4.6, 38], n: 0 },
 ];
 const p = (id, name, at, cat, o = {}) => ({ id, name, at, cat, q: 85, state: 'confirmado', date: ym(20), src: 1, muni: 1, town: 'Madrid', ...o });
+/** Una ruta a pie circular junto al río, de unos tres kilómetros. */
+export const RUTA = Array.from({ length: 25 }, (_, i) => [+(-4.785 + 0.0055 * Math.cos((i / 24) * 2 * Math.PI)).toFixed(5), +(37.872 + 0.0045 * Math.sin((i / 24) * 2 * Math.PI)).toFixed(5)]);
+const encode = (l) => { let o = '', x = 0, y = 0; const n = (v) => { v = v < 0 ? ~(v << 1) : v << 1; while (v >= 32) { o += String.fromCharCode((32 | (v & 31)) + 63); v >>= 5; } o += String.fromCharCode(v + 63); }; for (const [a, b] of l) { const p = Math.round(b * 1e5), q = Math.round(a * 1e5); n(p - y); n(q - x); y = p; x = q; } return o; };
 export const PLACES = [
   p('n1', 'Farmacia del Oso', [-3.7031, 40.4171], 'amenity:pharmacy', { hours: '24/7', phone: '+34910000001' }),
   p('n2', 'Farmacia de Chamartín', [-3.678, 40.462], 'amenity:pharmacy'),
@@ -38,6 +41,19 @@ export const PLACES = [
   p('n32', 'Taberna El Califa', [-4.7768, 37.8811], 'amenity:restaurant', { muni: 3, town: 'Córdoba' }),
   // Muchos buzones de paquetes juntos, para los grupos del mapa
   ...Array.from({ length: 60 }, (_, i) => p(`n4${100 + i}`, `Taquilla ${i + 1}`, [-3.71 + (i % 10) * 0.0012, 40.412 + Math.floor(i / 10) * 0.0012], 'amenity:parcel_locker')),
+  // Para visitar: en Madrid (con y sin acceso en silla de ruedas) y en Córdoba, con una ruta a pie
+  p('w60', 'Museo de la Prueba', [-3.6952, 40.4155], 'tourism:museum', { imp: 0.7, hours: 'Mo-Su 10:00-20:00', tags: { wheelchair: 'yes', fee: 'no' } }),
+  p('w61', 'Torre de los Escalones', [-3.7008, 40.4192], 'historic:castle', { imp: 0.8, hours: 'Mo-Su 10:00-20:00', tags: { wheelchair: 'no', heritage: 'bic' } }),
+  p('w62', 'Palacio sin Datos', [-3.6975, 40.4205], 'historic:palace', { imp: 0.6, hours: 'Mo-Su 10:00-20:00', tags: { heritage: 'bic' } }),
+  p('w63', 'Iglesia del Encargo', [-3.7045, 40.4138], 'building:church', { imp: 0.5, hours: 'Mo-Su 09:00-20:00', tags: { heritage: 'bic', wheelchair: 'limited' } }),
+  p('w64', 'Mirador de la Colina', [-3.6925, 40.4215], 'tourism:viewpoint', { imp: 0.4 }),
+  p('n65', 'Café del Descanso', [-3.6985, 40.4181], 'amenity:cafe', { hours: 'Mo-Su 08:00-22:00' }),
+  p('w70', 'Alcázar de la Prueba', [-4.7818, 37.8769], 'historic:castle', { muni: 3, town: 'Córdoba', imp: 0.7, tags: { heritage: 'bic' } }),
+  p('w71', 'Puente de la Prueba', [-4.7778, 37.8767], 'man_made:bridge', { muni: 3, town: 'Córdoba', imp: 0.6, tags: { heritage: 'bic' } }),
+  p('w72', 'Museo de Medina', [-4.7772, 37.8806], 'tourism:museum', { muni: 3, town: 'Córdoba', imp: 0.4 }),
+  p('w73', 'Iglesia de la Prueba', [-4.7731, 37.8841], 'building:church', { muni: 3, town: 'Córdoba', imp: 0.3, tags: { heritage: 'bic' } }),
+  p('w74', 'Jardines de la Prueba', [-4.7842, 37.8855], 'leisure:garden', { muni: 3, town: 'Córdoba', imp: 0.3 }),
+  p('r900', 'Ruta de los Molinos', RUTA[0], 'route:hiking', { muni: 3, town: 'Córdoba', tags: { km: '3.1', circular: 'si', ref: 'PR-A 9', network: 'lwn', ascent: '120', linea: encode(RUTA) } }),
   p('gB', 'La Mezquita de Córdoba', [-3.6457, 40.3957], 'restaurant', { src: 2, q: 45, state: 'unico' }),
 ];
 const ver = day(1).toISOString().slice(0, 10), f = `lugares-es-${ver}.atl`;

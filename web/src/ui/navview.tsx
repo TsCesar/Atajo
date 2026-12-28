@@ -114,7 +114,7 @@ export function NavView() {
     <div class={`nav ${side ? 'side' : ''}`}>
       <div class="nav-top" ref={top}>
         {off || rerouting.value || !m ? (
-          <div class="sign white"><div class="sign-row"><Spinner label={rerouting.value ? 'Recalculando la ruta' : online.value ? 'Te has salido de la ruta' : wayBack(s, ses.route.line) || 'Vuelve a la línea rosa'} /></div></div>
+          <div class="sign white"><div class="sign-row"><Spinner label={rerouting.value ? 'Recalculando la ruta' : online.value && ses.route.source !== 'sendero' ? 'Te has salido de la ruta' : wayBack(s, ses.route.line) || 'Vuelve a la línea rosa'} /></div></div>
         ) : (
           <Sign m={m} dist={s.toNext} blue={blue}>
             {s.lanes && (

@@ -10,9 +10,9 @@ import { overpass, type OsmElement } from './overpass.ts';
  * licencia libre) con los lugares turísticos de OpenStreetMap (horario, precio, accesibilidad).
  * No se inventa nada: si un dato no existe en ninguna de las dos fuentes, no se muestra.
  */
-export type SightKind = 'historia' | 'cultura' | 'religioso' | 'naturaleza' | 'mirador' | 'ocio' | 'gastronomia' | 'otro';
+export type SightKind = 'historia' | 'cultura' | 'religioso' | 'naturaleza' | 'mirador' | 'ocio' | 'gastronomia' | 'sendero' | 'otro';
 export const KIND_NAMES: Record<SightKind, string> = {
-  historia: 'Historia', cultura: 'Cultura', religioso: 'Religioso', naturaleza: 'Naturaleza', mirador: 'Mirador', ocio: 'Ocio', gastronomia: 'Gastronomía', otro: 'Otros',
+  historia: 'Historia', cultura: 'Cultura', religioso: 'Religioso', naturaleza: 'Naturaleza', mirador: 'Mirador', ocio: 'Ocio', gastronomia: 'Gastronomía', sendero: 'Ruta a pie', otro: 'Otros',
 };
 
 /** Qué te interesa: cada perfil son tipos de sitio (los mismos datos, otra selección). */
@@ -22,6 +22,7 @@ export const INTERESTS: { id: string; label: string; kinds: SightKind[] }[] = [
   { id: 'naturaleza', label: 'Naturaleza', kinds: ['naturaleza', 'mirador'] },
   { id: 'familia', label: 'En familia', kinds: ['ocio', 'naturaleza', 'mirador', 'cultura'] },
   { id: 'gastronomia', label: 'Gastronomía', kinds: ['gastronomia'] },
+  { id: 'senderos', label: 'Rutas a pie', kinds: ['sendero'] },
 ];
 
 export interface Sight {
@@ -62,6 +63,8 @@ export interface Sight {
   period?: string;
   architect?: string;
   live?: import('../types.ts').LiveInfo;
+  /** ruta a pie señalizada: el punto es su inicio */
+  trail?: { km: number; ring?: boolean; /** metros de subida, si constan */ up?: number; ref?: string; /** alcance de la red: internacional, nacional, regional o local */ net?: string; from?: string; to?: string; hard?: string; /** al trazado del mapa le faltan trozos */ gaps?: boolean };
   /** categoría de los datos («building:cathedral»), para calcular lo que se tarda en verlo */
   cat?: string;
 }
@@ -199,8 +202,13 @@ export async function sightsNear(at: LngLat, radius = 8000, signal?: AbortSignal
   return list.sort((a, b) => b.importance - a.importance || dist(at, a.at) - dist(at, b.at));
 }
 
+/** Lo que se tarda en andar una ruta: 4 km por hora y, si se sabe la subida, una hora más por cada 600 metros (regla de Naismith, sin paradas). */
+export const walkTime = (t: { km: number; up?: number }) => Math.round((t.km / 4 + (t.up ?? 0) / 600) * 12) * 5;
+/** Dificultad de montaña según la escala del Club Alpino Suizo, en palabras. */
+export const HARD: Record<string, string> = { hiking: 'Camino fácil', mountain_hiking: 'Sendero de montaña', demanding_mountain_hiking: 'Sendero de montaña exigente', alpine_hiking: 'Terreno alpino', demanding_alpine_hiking: 'Terreno alpino exigente', difficult_alpine_hiking: 'Terreno alpino difícil' };
+
 /** Minutos de visita supuestos por tipo de sitio: una estimación, y así se presenta. */
-export const STAY: Record<SightKind, number> = { cultura: 60, historia: 30, religioso: 20, naturaleza: 45, mirador: 15, ocio: 120, gastronomia: 60, otro: 20 };
+export const STAY: Record<SightKind, number> = { cultura: 60, historia: 30, religioso: 20, naturaleza: 45, mirador: 15, ocio: 120, gastronomia: 60, sendero: 120, otro: 20 };
 /** Lo que se tarda en ver cada cosa por dentro, en minutos: es una estimación por lo que es, no un dato del sitio. */
 const STAYS: [RegExp, number][] = [
   [/\b(parque (tem[aá]tico|de atracciones|acu[aá]tico)|zool[oó]gico|acuario|zoo|theme_park|aquarium)\b/, 180], [/\b(parque (natural|nacional|regional)|cascada|waterfall|desfiladero|playa|beach|v[ií]a ferrata)\b/, 90],
@@ -209,7 +217,8 @@ const STAYS: [RegExp, number][] = [
   [/\b(muralla|murallas|citywalls|acueducto|puente|bridge|torre|arco|puerta|city_gate|plaza|square|faro)\b/, 15], [/\b(fuente|fountain|estatua|statue|escultura|memorial|monumento a|busto|crucero|cruz)\b/, 10], [/\b(mirador|viewpoint)\b/, 15],
   [/\b(jard[ií]n|jardines|garden|parque|park)\b/, 35], [/\b(iglesia|parroquia|ermita|capilla|church|chapel)\b/, 20], [/\b(archivo|biblioteca|teatro|auditorio|universidad|instituto|estaci[oó]n|mercado)\b/, 15],
 ];
-export function stayOf(s: Pick<Sight, 'name' | 'kind' | 'importance'> & { cat?: string }): number {
+export function stayOf(s: Pick<Sight, 'name' | 'kind' | 'importance' | 'trail'> & { cat?: string }): number {
+  if (s.trail) return walkTime(s.trail);
   const t = `${s.name} ${(s.cat ?? '').replace(/:/g, ' ')}`.toLowerCase(), base = STAYS.find(([re]) => re.test(t))?.[1] ?? STAY[s.kind];
   // Lo muy conocido se ve con más calma
   return Math.max(5, Math.round((base * (s.importance > 0.9 ? 1.6 : s.importance > 0.75 ? 1.3 : s.importance < 0.25 ? 0.8 : 1)) / 5) * 5);
@@ -230,9 +239,10 @@ export function whyVisit(s: Sight, ctx: { from?: LngLat; now?: number } = {}): s
     if (o && openNow(o)) out.push(o.text);
   }
   if (s.wheelchair === 'sí') out.push('Accesible en silla de ruedas');
-  if (ctx.from) {
+  // Estar cerca no es un motivo por sí solo: solo se añade a los que haya
+  if (ctx.from && out.length) {
     const d = dist(ctx.from, s.at);
-    if (d < 1000) out.push(`A ${Math.round(d / 10) * 10} m`);
+    if (d >= 50 && d < 1000) out.push(`A ${Math.round(d / 10) * 10} m`);
   }
   return out;
 }

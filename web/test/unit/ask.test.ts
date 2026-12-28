@@ -96,3 +96,17 @@ test('regiones de cualquier país: Toscana, Baviera, Florida o Normandía', () =
   ['restaurantes en Toscana', 'food @region:Toscana/IT'], ['hoteles en Baviera', 'hotel @region:Baviera/DE'], ['playas en Florida', 'beach @region:Florida/US'], ['museos en Normandía', 'museum @region:Normandía/FR'],
   ['farmacias en Asturias', 'pharmacy @region:Asturias/ES'], ['bares en Bizkaia', 'bar @region:Vizcaya/ES'], ['hoteles en Québec', 'hotel @place:Quebec/CA'], ['restaurantes en Nueva York', 'food @place:Nueva York/US'],
 ]));
+test('«qué ver en…»: la guía del sitio que se pide, no la de aquí', async () => {
+  await all([
+    ['qué ver', 'visita'], ['qué ver cerca', 'visita @me'], ['que ver en León', 'visita @place:León/ES'], ['qué visitar en Roma', 'visita @place:Roma/IT'], ['turismo en Astorga', 'visita @place:Astorga/ES'], ['León que ver', 'visita @place:León/ES'],
+    ['sitios turísticos en Francia', 'visita @country:Francia/FR'], ['lugares de interés en la provincia de Zamora', 'visita @region:Zamora/ES'], ['qué hacer en Asturias', 'visita @region:Asturias/ES'], ['qué ver cerca de Ponferrada', 'visita @landmark:ponferrada'],
+    ['qué ver en mi ruta', 'visita @route'], ['qué ver de camino a Madrid', 'visita @along:madrid'], ['sitios que ver en Cuenca', 'visita @place:Cuenca/ES'], ['things to do in Paris', 'visita @place:París/FR'], ['planes en Valencia', 'visita @place:Valencia/ES'],
+    ['qué ver en la sierra de Gredos', 'visita @place:sierra de gredos'], ['agenda cultural León', 'visita @place:León/ES'],
+  ]);
+  const kids = await ask('qué hacer en Burgos con niños');
+  assert.ok(kids.family && kids.visit && kids.where?.kind === 'place' && kids.where.name === 'Burgos');
+  for (const q of ['Turismo Rural Los Arcos del Pozo', 'Oficina de turismo de León', 'Viajes Que Ver', 'Excursiones Marítimas Sol']) assert.ok(!(await ask(q)).visit, q);
+});
+test('rutas de senderismo: una categoría más, escrita como sea', () => all([
+  ['rutas de senderismo en León', 'trail @place:León/ES'], ['senderos cerca de mí', 'trail @me'], ['rutas a pie en Asturias', 'trail @region:Asturias/ES'], ['hiking trails in Lisbon', 'trail @place:Lisboa/PT'], ['randonnées', 'trail'], ['senderismo', 'trail'],
+]));

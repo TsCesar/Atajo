@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { browser, serve } from '../harness/serve.mjs';
 import { calls, catalogEntry, fakeAndroid, g, region, world } from './world.mjs';
 import { route } from '../data/router.mjs';
-import { lugares, restricciones } from '../data/lugares.mjs';
+import { lugares, restricciones, RUTA } from '../data/lugares.mjs';
 const only = process.argv[2] ? new RegExp(process.argv[2]) : /./;
 const s = await serve(process.env.ATAJO_DIST ?? process.cwd() + '/dist'), b = await browser();
 let fails = 0;
@@ -792,6 +792,46 @@ await test('lo que no está en ningún paquete se recupera, se comprueba y la pr
   await p.evaluate(() => window.__atajo('back')); await net(p, false); await p.waitForTimeout(400);
   while (!(await p.locator('.find-box').count())) { await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(150); }
   await buscar(p, 'palacio litomysl'); await p.waitForSelector('.search .row:has-text("Palacio de Litomyšl")', { timeout: 15000 }); return p;
+});
+const CORDOBA = [-4.7795, 37.8790];
+await test('«qué ver en Córdoba» desde Madrid abre la guía de Córdoba; por tipos, con dibujo si no hay foto', async () => {
+  const p = await open({ world: { datos: lugares } }); await buscar(p, 'qué ver en Córdoba'); await p.waitForSelector('.search .row:has-text("Qué ver en Córdoba")', { timeout: 15000 });
+  await p.keyboard.press('Enter'); await p.waitForSelector('.page h1:text-is("Qué ver en Córdoba")', { timeout: 20000 }); await p.waitForSelector('.xcard:has-text("Alcázar de la Prueba")');
+  const t = await p.innerText('.page-body'); assert.doesNotMatch(t, /Museo de la Prueba|Palacio sin Datos/, 'mezcla sitios de Madrid');
+  // Sin foto, un dibujo de lo que es; nunca un hueco
+  assert.equal(await p.locator('.xcard:has-text("Alcázar de la Prueba") svg.scene').first().getAttribute('data-scene'), 'castillo');
+  await p.click('.chips-row.scroll >> text=Castillos'); await p.waitForSelector('.page h1:text-is("Castillos y murallas")'); assert.equal(await p.locator('.sight-row').count(), 1);
+  await p.evaluate(() => window.__atajo('back')); await p.waitForSelector('.xsec h2:text-is("Imprescindibles")'); return p;
+});
+await test('una ruta a pie: ficha con su distancia y su tiempo, recorrido en el mapa y seguirla andando', async () => {
+  const p = await open({ at: RUTA[0], world: { datos: lugares, senderos: { 900: RUTA } } }); await p.click('.hero-sights'); await p.waitForSelector('.xsec h2:text-is("Rutas a pie")', { timeout: 20000 });
+  await p.locator('.xsec:has(h2:text-is("Rutas a pie")) .xcard').first().click(); await p.waitForSelector('text=La ruta'); const t = await p.innerText('.page-body');
+  assert.match(t, /3,1 km, circular/); assert.match(t, /Unas 1 h andando/); assert.match(t, /120 m de subida/); assert.doesNotMatch(t, /Precio sin confirmar/);
+  await p.click('text=Ver el recorrido'); await p.waitForSelector('text=manda la señalización', { timeout: 15000 });
+  const pintado = await p.evaluate(async () => { const s = window.__mapa.map.getSource('route'), d = (await s.getData?.()) ?? s._data; return (d.features ?? [d]).flatMap((f) => f.geometry.coordinates.flat(9)).length / 2; }); assert.ok(pintado > 15, `el recorrido tiene ${pintado} puntos`);
+  await p.click('text=Seguirla andando'); await p.waitForSelector('.sign, .nav-bar, .bar-eta', { timeout: 15000 }); await p.waitForTimeout(800);
+  assert.match((await log(p)).said.join(' / '), /Ruta de los Molinos.*andando\. Sigue la línea/);
+  // Fuera del sendero no se inventa otra ruta
+  calls.length = 0; await drive(p, [[RUTA[0][0] + 0.004, RUTA[0][1]], [RUTA[0][0] + 0.0042, RUTA[0][1] + 0.0001], [RUTA[0][0] + 0.0044, RUTA[0][1] + 0.0002], [RUTA[0][0] + 0.0046, RUTA[0][1] + 0.0003], [RUTA[0][0] + 0.0048, RUTA[0][1] + 0.0004]], { v: 1.3, every: 300 }); await p.waitForTimeout(600);
+  assert.ok(!calls.some((c) => /valhalla.*route/.test(c)), 'ha pedido otra ruta'); assert.match((await log(p)).said.join(' / '), /Te has salido del sendero/); return p;
+});
+await test('la ficha de un monumento del buscador lleva a su ficha de la guía', async () => {
+  const p = await open({ world: { datos: lugares } }); await buscar(p, 'Palacio sin Datos'); await p.keyboard.press('Enter'); await p.waitForSelector('.place h1:text-is("Palacio sin Datos")', { timeout: 15000 });
+  await p.click('.place-guide:has-text("Ver en la guía")'); await p.waitForSelector('text=Por qué visitarlo'); assert.match(await p.innerText('.page-body'), /Bien de Interés Cultural/); return p;
+});
+await test('viaje accesible: fuera lo que no lo es, aviso de lo que no se sabe; añadir cualquier sitio, ordenar y cambiar de día', async () => {
+  const p = await open({ world: { datos: lugares } }); await p.click('.hero-sights'); await p.waitForSelector('.xcard:has-text("Museo de la Prueba")', { timeout: 20000 }); await p.click('.xtools .btn >> nth=0');
+  await p.click('.stage [aria-label="Más días"]'); await p.click('.toggle:has-text("Accesible en silla de ruedas")'); await p.click('.btn.main >> text=Preparar el viaje'); await p.waitForSelector('.tl-visit', { timeout: 40000 });
+  let t = await p.innerText('.page-body'); assert.doesNotMatch(t, /Torre de los Escalones/, 'propone un sitio que consta como no accesible'); assert.match(t, /Museo de la Prueba/); assert.match(t, /no dicen? si se puede entrar en silla de ruedas/); assert.match(t, /no consta si es accesible/);
+  // Un sitio que no estaba en la propuesta, por su nombre
+  calls.length = 0; await p.locator('text=Añadir una visita').first().click(); await p.click('text=Buscar otro sitio'); await p.fill('input[type=search]', 'Panadería Recién Abierta'); await p.click('.search .row:has-text("Panadería Recién Abierta") >> nth=0', { timeout: 15000 });
+  await p.waitForSelector('.tl-visit:has-text("Panadería Recién Abierta")', { timeout: 15000 });
+  const tablas = calls.filter((c) => /table|sources_to_targets/.test(c)); assert.ok(tablas.length <= 2, `vuelve a pedir toda la matriz: ${tablas.length} peticiones`);
+  // Se pasa al segundo día y se ordena el primero
+  await p.click('[aria-label="Cambiar Panadería Recién Abierta"]'); await p.selectOption('.field:has-text("otro día") select', '1'); await p.waitForTimeout(300);
+  assert.match(await p.locator('.trip-day').nth(1).innerText(), /Panadería Recién Abierta/); assert.doesNotMatch(await p.locator('.trip-day').nth(0).innerText(), /Panadería Recién Abierta/);
+  const ordenar = p.locator('text=Ordenar el día').first(); if (await ordenar.count()) { await ordenar.click(); await p.waitForSelector('text=/Ya está en el mejor orden|min menos de camino|Ordenado para llegar/'); }
+  return p;
 });
 await test('sitio nuevo y sugerir un cambio: se aplica en este móvil al momento y se puede retirar', async () => {
   const p = await open({ world: { datos: lugares } });

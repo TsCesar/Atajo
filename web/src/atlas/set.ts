@@ -58,14 +58,14 @@ interface Job { k: Pack; layer: Layer; i: number; d: number; n: number }
 export class Finder {
   private jobs: Job[] = [];
   private seen = new Map<string, Place>();
-  private test: (p: AtlasPlace) => boolean;
+  private test: (p: AtlasPlace, k: Pack) => boolean;
   private inside: (p: AtlasPlace, cc: string) => boolean;
   /** hasta qué distancia está completo lo encontrado (metros); infinito al terminar */
   complete = 0;
   /** paquetes que han fallado */
   failed: string[] = [];
   read = 0;
-  constructor(test: (p: AtlasPlace) => boolean, inside: (p: AtlasPlace, cc: string) => boolean, jobs: Job[]) {
+  constructor(test: (p: AtlasPlace, k: Pack) => boolean, inside: (p: AtlasPlace, cc: string) => boolean, jobs: Job[]) {
     this.test = test; this.inside = inside; this.jobs = jobs.sort((a, b) => a.d - b.d);
     if (!jobs.length) this.complete = Infinity;
   }
@@ -105,7 +105,7 @@ export class Finder {
   }
   private take(l: AtlasPlace[], j: Job) {
     l.forEach((p, i) => {
-      if (!this.inside(p, j.k.cc) || !this.test(p)) return;
+      if (!this.inside(p, j.k.cc) || !this.test(p, j.k)) return;
       const x = toPlace(p, j.k.cc, j.k.ver, [j.layer, j.i, i]);
       if (!this.seen.has(x.id)) this.seen.set(x.id, x);
     });
@@ -144,7 +144,7 @@ export class AtlasSet {
     return this.scan(cat.layers ?? layersOfApp(cat.id), (p) => p.state !== 'cerrado' && base(p) && (!more || more(p)), area, signal);
   }
   /** Recorre unas capas en una zona, de cerca a lejos, con la condición que sea. */
-  async scan(layers: Layer[], test: (p: AtlasPlace) => boolean, area: Area, signal?: AbortSignal): Promise<{ finder: Finder; missing: string[] }> {
+  async scan(layers: Layer[], test: (p: AtlasPlace, k: Pack) => boolean, area: Area, signal?: AbortSignal): Promise<{ finder: Finder; missing: string[] }> {
     const { packs, missing } = await this.packs(this.countriesOf(area), signal, area.kind === 'near' || area.kind === 'box' ? area.at : null);
     const jobs: Job[] = [];
     let inside: (p: AtlasPlace, cc: string) => boolean = () => true;

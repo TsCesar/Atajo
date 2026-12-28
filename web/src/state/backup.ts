@@ -29,11 +29,12 @@ const place = (p: any): Place | null => {
   const c = at(p?.at), name = txt(p?.name, 120);
   return c && name ? { id: String(p.id ?? `pt:${c.join()}`).slice(0, 80), name, kind: txt(p.kind, 60), icon: typeof p.icon === 'string' && /^[a-z-]{1,30}$/.test(p.icon) ? p.icon : 'marker', address: txt(p.address, 200), at: c } : null;
 };
+const trail = (t: any): Sight['trail'] => { const km = num(t?.km, 0, 20000); return km === undefined ? undefined : { km, ...(t.ring === true ? { ring: true } : {}), ...(num(t.up, 0, 30000) ? { up: t.up } : {}), ...(txt(t.ref, 40) ? { ref: txt(t.ref, 40) } : {}), ...(/^[a-z]wn$/.test(t.net) ? { net: t.net } : {}), ...(t.gaps === true ? { gaps: true } : {}) }; };
 const sight = (s: any): Sight | null => {
   const c = at(s?.at), name = txt(s?.name, 160), id = txt(s?.id, 80);
   if (!c || !name || !id || !(s.kind in KIND_NAMES)) return null;
   const img = web(s.image?.url);
-  return { id, name, at: c, kind: s.kind, importance: num(s.importance, 0, 1) ?? 0, summary: txt(s.summary, 600), description: txt(s.description, 200), hours: txt(s.hours, 300), website: web(s.website), phone: txt(s.phone, 40), town: txt(s.town, 80), address: txt(s.address, 160), article: txt(s.article, 160), wd: /^Q\d+$/.test(s.wd) ? s.wd : undefined, heritage: txt(s.heritage, 80), price: num(s.price, 0, 5000), fee: s.fee === 'gratis' || s.fee === 'de pago' ? s.fee : undefined, wheelchair: ['sí', 'en parte', 'no'].includes(s.wheelchair) ? s.wheelchair : undefined, image: img && /^https:\/\/(upload|commons)\.wikimedia\.org\//.test(img) ? { url: img, file: txt(s.image.file, 200) } : undefined, sources: ['datos'] };
+  return { id, name, at: c, kind: s.kind, importance: num(s.importance, 0, 1) ?? 0, summary: txt(s.summary, 600), description: txt(s.description, 200), hours: txt(s.hours, 300), website: web(s.website), phone: txt(s.phone, 40), town: txt(s.town, 80), address: txt(s.address, 160), article: txt(s.article, 160), wd: /^Q\d+$/.test(s.wd) ? s.wd : undefined, heritage: txt(s.heritage, 80), price: num(s.price, 0, 5000), fee: s.fee === 'gratis' || s.fee === 'de pago' ? s.fee : undefined, wheelchair: ['sí', 'en parte', 'no'].includes(s.wheelchair) ? s.wheelchair : undefined, image: img && /^https:\/\/(upload|commons)\.wikimedia\.org\//.test(img) ? { url: img, file: txt(s.image.file, 200) } : undefined, cat: txt(s.cat, 60), ...(s.trail && trail(s.trail) ? { trail: trail(s.trail) } : {}), sources: ['datos'] };
 };
 const mark = (m: any): Mark | null => { const s = sight(m?.s); return s && (m.k === 'visitado' || m.k === 'pendiente') ? { s, k: m.k, t: num(m.t, 0, 1e14) ?? 0 } : null; };
 const collection = (c: any): Collection | null => { const name = txt(c?.name, 60), id = txt(c?.id, 40); return name && id ? { id, name, t: num(c.t, 0, 1e14) ?? 0, list: list(c.list, sight, 500) } : null; };
@@ -50,9 +51,9 @@ const truck = (t: any): Truck | null => {
 const trip = (t: any): SavedTrip | null => {
   if (!txt(t?.id, 40) || !Array.isArray(t.parts) || !t.parts.length || t.parts.length > 30 || typeof t.form !== 'object') return null;
   for (const p of t.parts) {
-    const pool = list(p?.pool, sight, 400), n = Array.isArray(p?.mx?.ids) ? p.mx.ids.length : -1;
-    if (!at(p?.stage?.at) || !Array.isArray(p.order) || pool.length !== (p.pool?.length ?? -1) || n < 0) return null;
-    if (![p.mx.min, p.mx.m].every((m: unknown) => Array.isArray(m) && m.length === n && m.every((r) => Array.isArray(r) && r.length === n && r.every((v) => v === null || Number.isFinite(v))))) return null;
+    const pool = list(p?.pool, sight, 400), n = pool.length + 1; // la salida y cada sitio
+    if (!at(p?.stage?.at) || !Array.isArray(p.order) || !p.prefs || pool.length !== (p.pool?.length ?? -1)) return null;
+    if (![p.mx?.min, p.mx?.m].every((m: unknown) => Array.isArray(m) && m.length === n && m.every((r) => Array.isArray(r) && r.length === n && r.every((v) => v === null || Number.isFinite(v))))) return null;
     p.pool = pool;
   }
   return { ...t, id: String(t.id).slice(0, 40), name: txt(t.name, 80) ?? 'Viaje' };

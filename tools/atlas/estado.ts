@@ -27,7 +27,8 @@ export function writeState(file: string, l: Row[]): Promise<void> {
   z.pipe(w);
   return new Promise(async (ok, no) => {
     w.on('close', () => ok()); w.on('error', no);
-    for (const r of l) if (!z.write(JSON.stringify(r) + '\n')) await new Promise((f) => z.once('drain', f));
+    // El trazado de una ruta a pie no hace falta para comparar, y pesa
+    for (const r of l) if (!z.write(JSON.stringify(r, (k, v) => (k === 'linea' ? undefined : v)) + '\n')) await new Promise((f) => z.once('drain', f));
     z.end();
   });
 }

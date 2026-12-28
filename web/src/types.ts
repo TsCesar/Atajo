@@ -151,8 +151,8 @@ export interface Route {
   /** metros de cada parada; la última es el destino */
   stops: number[];
   summary: string;
-  /** offline: calculada en el teléfono con una región descargada (sin tráfico) */
-  source: 'valhalla' | 'osrm' | 'offline';
+  /** offline: calculada en el teléfono con una región descargada (sin tráfico); sendero: el trazado de una ruta a pie señalizada, que no se recalcula */
+  source: 'valhalla' | 'osrm' | 'offline' | 'sendero';
   tag?: string;
   /** cortes de carretera que esta ruta esquiva */
   avoids?: string;

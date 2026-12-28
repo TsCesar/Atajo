@@ -364,7 +364,7 @@ async function anchor(cc: string, me: LngLat | null): Promise<LngLat> {
   return (await gazetteer())?.capital(cc)?.at ?? c;
 }
 /** Una comunidad, una provincia o una isla por su nombre, de España o de otro país. */
-async function regionArea(name: string, cc: string, at: LngLat, sig: AbortSignal): Promise<{ name: string; area: Extract<Area, { kind: 'region' | 'box' }> } | null> {
+export async function regionArea(name: string, cc: string, at: LngLat, sig: AbortSignal): Promise<{ name: string; area: Extract<Area, { kind: 'region' | 'box' }> } | null> {
   // Las de España, con sus provincias; las del resto del mundo, por su nombre en los paquetes y, si no coincide, por su recuadro
   const r = (cc === 'ES' ? regionNamed(name) : null) ?? (await gazetteer())?.regions?.named(name, cc, cc)[0] ?? null, from = (b: BBox): LngLat => (toBox(at, b) < 400e3 ? at : mid(b));
   const parts = new Set((r?.parts ?? [name]).map(plainRegion)), munis = (await atlas.munis(r?.cc ?? cc, sig).catch(() => [])).filter((m) => m.region && parts.has(plainRegion(m.region)));

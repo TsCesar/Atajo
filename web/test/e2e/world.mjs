@@ -99,6 +99,9 @@ export async function world(ctx, o = {}) {
   await on(/\/interpreter/, (r) => {
     const q = decodeURIComponent((r.request().postData() ?? '').replace(/^data=/, ''));
     if (/speed_camera/.test(q)) { const m = /speed_camera\]\((-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)\)/.exec(q).slice(1).map(Number); return json(r, { elements: cams.filter((c) => c.lat >= m[0] && c.lon >= m[1] && c.lat < m[2] && c.lon < m[3]).map((c) => ({ type: 'node', id: c.id, lat: c.lat, lon: c.lon, tags: { highway: 'speed_camera', ...(c.ms ? { maxspeed: c.ms } : {}) } })) }); }
+    // El trazado exacto de una ruta a pie: la relación con sus caminos, el segundo dibujado al revés
+    const rel = /rel\((\d+)\)/.exec(q)?.[1];
+    if (rel) { const l = o.senderos?.[rel]; if (!l) return json(r, { elements: [] }); const k = l.length >> 1, geo = (x) => x.map(([lon, lat]) => ({ lon, lat })); return json(r, { elements: [{ type: 'relation', id: +rel, members: [{ type: 'way', ref: 1, role: '' }, { type: 'way', ref: 2, role: '' }, { type: 'way', ref: 3, role: 'alternative' }], tags: { type: 'route', route: 'hiking' } }, { type: 'way', id: 1, geometry: geo(l.slice(0, k + 1)) }, { type: 'way', id: 2, geometry: geo(l.slice(k).reverse()) }] }); }
     const name = /\[name="([^"]+)"\]/.exec(q)?.[1], ar = /around:(\d+),([-\d.,]+)\)/.exec(q);
     const vals = [...q.matchAll(/\[(amenity|shop|tourism)(?:=|~"\^\()([^\]")]+)/g)].flatMap((m) => m[2].split('|'));
     let pts = null, R = 1e9; if (ar) { R = +ar[1]; const n = ar[2].split(',').map(Number); pts = []; for (let i = 0; i < n.length; i += 2) pts.push([n[i + 1], n[i]]); }

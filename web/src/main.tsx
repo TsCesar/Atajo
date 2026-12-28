@@ -32,7 +32,7 @@ import { PlaceSheet } from './ui/place.tsx';
 import { HereButton, Results } from './ui/results.tsx';
 import { Planner } from './ui/plan.tsx';
 import { SearchScreen } from './ui/search.tsx';
-import { MySights, SightListPage, SightPage, SightsMap, SightsPage } from './ui/sights.tsx';
+import { MySights, SightListPage, SightPage, SightsMap, SightsPage, TrailMap } from './ui/sights.tsx';
 import { ItineraryPage, TripPage } from './ui/trip.tsx';
 import { TruckEdit, TruckHours, truckLine, TrucksPage } from './ui/truck.tsx';
 import { putTruck, saveTruck } from './state/truck.ts';
@@ -76,6 +76,7 @@ function App() {
           {s.id === 'results' && <Results />}
           {s.id === 'plan' && <Planner />}
           {s.id === 'sightsmap' && <SightsMap />}
+          {s.id === 'trail' && <TrailMap s={s.sight} />}
         </>
       )}
       <LocationCard />

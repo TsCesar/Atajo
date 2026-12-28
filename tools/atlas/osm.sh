@@ -39,4 +39,7 @@ nwr/removed:amenity
 F
 osmium tags-filter "$in" -e "$tmp/filtros" -o "$tmp/l.osm.pbf" --overwrite
 osmium export "$tmp/l.osm.pbf" -f geojsonseq -x print_record_separator=false -u type_id -a timestamp --geometry-types=point,polygon -o "$out" --overwrite 2> "$tmp/err" || { tail -5 "$tmp/err"; exit 1; }
+# Rutas a pie señalizadas: con su longitud y su trazado, que `osmium export` no da. Sin compilador se sigue sin ellas
+bin=${SENDEROS:-/tmp/atajo-senderos}; [ -x "$bin" ] || g++ -std=c++17 -O2 -o "$bin" "$(dirname "$0")/senderos.cpp" -lz -lpthread -lexpat -lbz2 || echo 'Sin rutas a pie: no se ha podido compilar'
+[ ! -x "$bin" ] || { osmium tags-filter "$in" r/route=hiking,foot,walking -o "$tmp/s.osm.pbf" --overwrite && "$bin" "$tmp/s.osm.pbf" "$out"; } || echo 'Sin rutas a pie en este extracto'
 wc -l "$out"

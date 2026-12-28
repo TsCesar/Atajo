@@ -34,7 +34,9 @@ import { arrived, free, nav, pickUp, reroute, session, start, startFree, stop, u
 
 // --- pantallas -----------------------------------------------------------------------------------------
 
-export type SearchFor = 'go' | 'from' | 'stop' | 'home' | 'work' | 'detour' | 'last';
+export type SearchFor = 'go' | 'from' | 'stop' | 'home' | 'work' | 'detour' | 'last' | 'visit';
+/** Quién espera el sitio que se elija al añadir una visita, y alrededor de dónde se busca. */
+export const visitTarget = signal<{ at: LngLat; pick: (p: Place) => void } | null>(null);
 export type Screen =
   | { id: 'explore' }
   | { id: 'search'; for: SearchFor; text?: string }
@@ -51,6 +53,7 @@ export type Screen =
   | { id: 'sightsmap' }
   | { id: 'mysights' }
   | { id: 'sight'; sight: Sight }
+  | { id: 'trail'; sight: Sight }
   | { id: 'itinerary' }
   | { id: 'trip' }
   | { id: 'trucks' }

@@ -122,6 +122,9 @@ const QUALIFIERS: [RegExp, (o: Intent, m: RegExpExecArray) => void][] = [
 ];
 
 const FILLER = /\b(busca(r|me)?|quiero|necesito|donde (hay|esta|puedo|encontrar|comprar)|dime|alg[uú]n[oa]?s?|que este|que esten|ahora mismo|ahora|por favor|un sitio (?:para|donde)|sitios donde|hay)\b/g;
+/** «Qué ver en Roma», «sitios que visitar», «turismo en Astorga», «things to do in Paris»: lo contesta la guía. */
+const VISIT = /\b(?:que|q) (?:se puede |hay (?:que|para) |puedo |podemos )?(?:visitar|ver|hacer)\b|\b(?:sitios|lugares|cosas|rincones) (?:para|que|a) (?:visitar|ver|hacer)\b|\b(?:sitios|lugares|puntos) (?:de interes(?: turistico)?|turisticos)\b|\batracciones turisticas\b|\bguia (?:turistica|de viaje)\b|^turismo\b|^agenda cultural\b|^(?:planes|excursiones|escapadas)(?= (?:en|por|desde|cerca|con)\b)|\b(?:things to (?:do|see)|what to (?:see|do|visit)|places to (?:visit|see)|tourist attractions|points of interest|sightseeing)\b|\b(?:que|quoi) (?:faire|voir|visiter)\b|\bsehenswurdigkeiten\b|\bcosa (?:vedere|fare|visitare)\b|\bo que (?:fazer|visitar)\b/;
+const FAMILY = /\b(?:con (?:los |mis )?(?:niños|ninos|crios|peques|hijos|familia)|en familia|para (?:los )?(?:niños|ninos)|infantil(?:es)?)\b/;
 const ARTICLE = /^(?:el|la|los|las|un|una|unos|unas|otro|otra|otros|otras|the|some|any)\s+(?=\S)/;
 
 /** Órdenes al principio, sobre todo al dictar: «busca…», «llévame a…». */
@@ -139,10 +142,11 @@ export function parseIntent(raw: string): Intent {
   const cp = /^(?:cp\s*)?((?:0[1-9]|[1-4]\d|5[0-2])\d{3})$/.exec(s);
   if (cp) return { ...out, kind: 'postcode', postcode: cp[1], text: cp[1] };
 
-  // Explore: «qué visitar/ver/hacer (con niños) (cerca de mí)»
-  if (/\b(que|q) (visitar|ver|hacer)\b|\bsitios para visitar\b|\blugares (para visitar|de interes|turisticos)\b|\bsitios turisticos\b|\bturismo\b/.test(s) && !typeAt(s)) {
+  // Explore: «qué visitar/ver/hacer (con niños) (cerca de mí | en Roma)»
+  if (VISIT.test(s) && !typeAt(s)) {
     out.visit = true;
-    out.family = /\b(con (los )?(niños|ninos|crios|peques|familia)|en familia|para niños|infantil)\b/.test(s);
+    out.family = FAMILY.test(s);
+    s = s.replace(FAMILY, ' ').replace(/\s+/g, ' ').trim();
   }
   /** Hasta dónde llega el tipo de sitio al principio: «centro de día» o «ayuda a domicilio» no llevan matices dentro. */
   const typeEnd = () => { const f = typeAt(s.replace(ARTICLE, '')); return f ? s.indexOf(f.words) + f.words.length : 0; };
@@ -152,6 +156,11 @@ export function parseIntent(raw: string): Intent {
     const m = re.exec(s);
     // «Cerca» o «Alrededor» sueltos no son una coletilla de nada
     if (m && m.index > 0 && m.index + m[0].length > typeEnd()) { out.where = f(m); s = s.slice(0, m.index).trim(); break; }
+  }
+  if (out.visit) {
+    const rest = s.replace(VISIT, ' ').replace(FILLER, ' ').replace(/\s+/g, ' ').trim().replace(/^(?:en|de|del|por|desde|para|a|al|in|around|near|em|dans|nel|nella)\s+/, '');
+    if (!out.where && rest.length > 1) out.where = { kind: 'place', name: rest.replace(ARTICLE, (x) => (rest.length - x.length > 3 ? '' : x)) };
+    return { ...out, kind: 'category', text: clean };
   }
   const words = s.replace(FILLER, ' ').replace(/\s+/g, ' ').trim().replace(ARTICLE, '');
   // Una cocina: «restaurante italiano», «comida china», «Italian food»
@@ -190,7 +199,6 @@ export function parseIntent(raw: string): Intent {
     const m = /^(.+?)\s(en|de|del)\s+((?:la |el |los |las )?[a-zñ][a-zñ]+(?: (?:de |del |la |el )?[a-zñ]+){0,2})$/.exec(words);
     if (m && m[1].length >= 2) out.tail = { name: m[3], head: cutTail(clean, m[3]) || m[1] };
   }
-  if (out.visit) out.kind = 'category';
   if (!out.tail && !out.where && out.kind !== 'postcode') {
     const w = clean.split(/\s+/);
     const l: { name: string; head: string }[] = [];
@@ -244,7 +252,15 @@ export function placeWhere(name: string, near: LngLat | null, home: string, g: G
  * farmacia, «cargadores en Francia» es todo un país y «Bar de Pepe» no es un bar en un sitio llamado Pepe.
  */
 export function settle(i: Intent, near: LngLat | null, home: string, g: Geo): Intent {
-  if (i.kind === 'postcode' || i.visit) return i;
+  if (i.kind === 'postcode') return i;
+  if (i.visit) {
+    const w = i.where;
+    if (w?.kind === 'region' && w.name && !w.cc) { const r = g.region?.(w.name); return { ...i, where: r ? { kind: 'region', ...r } : { kind: 'place', name: w.name } }; }
+    if (w?.kind !== 'place' || w.at || !g.towns) return i;
+    const at = placeWhere(w.name, near, home, g);
+    // «Turismo Rural Los Arcos» no pregunta qué ver en ningún sitio: es un nombre
+    return at ? { ...i, where: at } : /^\s*turismo\b/i.test(i.raw) ? { ...i, visit: undefined, family: undefined, kind: 'name', where: undefined, text: i.raw.trim() } : i;
+  }
   const t = i.typed;
   if (i.kind === 'category') {
     if (i.where?.kind === 'region' && i.where.name && !i.where.cc) { const r = g.region?.(i.where.name); return r ? { ...i, where: { kind: 'region', ...r } } : { ...i, where: { kind: 'place', name: i.where.name } }; }

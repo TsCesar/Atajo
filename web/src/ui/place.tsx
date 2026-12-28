@@ -1,11 +1,14 @@
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { wiki, type Wiki } from '../api/extras.ts';
+import type { Sight } from '../api/explore.ts';
 import { FUELS, fmtPrice } from '../api/fuel.ts';
+import { sightOfPlace } from '../explore/sights.ts';
 import { host } from '../native/bridge.ts';
 import { fmtDist } from '../nav/phrases.ts';
 import { back, checkNow, clearResults, directions, editPlan, home, me, online, plan, push, say, setHome, setWork, stack } from '../state/app.ts';
 import { fixesOf } from '../state/corrections.ts';
+import { enabled } from '../state/features.ts';
 import { addStop, session } from '../state/nav.ts';
 import { whereOf } from '../api/world.ts';
 import { isWeak, monthText, recent, stateOf } from '../util/live.ts';
@@ -46,7 +49,9 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
   const open = oh ? openState(oh, new Date(), whereOf(p.at)) : null, live = p.live ? stateOf(p.live, undefined, isWeak(p)) : null;
   // Un sitio cerrado o en duda no se anuncia como «Abierto»
   const shut = live && (live.tone === 'bad' || live.tone === 'doubt') ? live.text : '';
-  const checking = useSignal(false), mine = fixesOf(p);
+  const checking = useSignal(false), mine = fixesOf(p), sight = useSignal<Sight | null>(null);
+  // Lo que se visita tiene además su ficha de la guía: historia, fotos, por qué ir y cuánto se tarda
+  useEffect(() => { const c = new AbortController(); sight.value = null; if (/^(turismo|senderos)$/.test(String(p.live?.ref?.[0] ?? ''))) void sightOfPlace(p, c.signal).then((s) => { if (!c.signal.aborted) sight.value = s; }).catch(() => {}); return () => c.abort(); }, [p.id, p.live?.ver]);
   const fromPlan = stack.value.some((s) => s.id === 'plan');
   const fuel = p.fuel;
   return (
@@ -80,6 +85,7 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
             {phone && <Btn n="phone" label="Llamar" hideLabel onClick={() => (host ? host.dial(phone.split(';')[0]) : openUrl(`tel:${phone}`))} />}
             <Btn n="share-network" label="Compartir" hideLabel onClick={() => sharePlace(p)} />
           </div>
+          {sight.value && enabled('explore') && <button type="button" class="place-guide" onClick={() => push({ id: 'sight', sight: sight.value! })}><Icon n={sight.value.trail ? 'person-simple-walk' : 'binoculars'} s={18} /><span>{sight.value.trail ? 'Ver la ruta: recorrido y tiempo andando' : 'Ver en la guía: historia, fotos y visita'}</span><Icon n="caret-right" s={16} /></button>}
           {shut ? <p class="open no">{shut}</p> : open && <p class={`open ${openNow(open) === null ? '' : open.open ? 'yes' : 'no'}`}>{open.text}{open.note && <small>. {open.note}</small>}</p>}
           {fuel && (
             <div class="prices">

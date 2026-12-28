@@ -12,7 +12,7 @@ import { tagsOf } from '../atlas/kinds.ts';
 import { CATEGORIES } from '../api/overpass.ts';
 import { KIND_NAMES } from '../api/explore.ts';
 import type { Place } from '../types.ts';
-import type { AtlasPlace } from '../atlas/format.ts';
+import type { AtlasPlace, Layer } from '../atlas/format.ts';
 import type { AtlasMuni, Area } from '../atlas/set.ts';
 import { dist, inBbox, type BBox, type Line, type LngLat } from '../util/geo.ts';
 import { fold } from '../search/text.ts';
@@ -25,6 +25,7 @@ const KIND: [RegExp, SightKind][] = [
   [/^(natural:(waterfall|cave_entrance|beach|gorge|volcano|hot_spring|geyser|arch|glacier|water|peak)|waterway:waterfall|leisure:(nature_reserve|garden|park)|geological:.*)$/, 'naturaleza'],
   [/^(historic:.*|building:(castle|palace)|man_made:(lighthouse|tower|windmill|watermill|bridge|obelisk|observatory)|place:square|amenity:fountain|heritage:.*|bridge:.*|landuse:cemetery)$/, 'historia'],
   [/^(amenity:marketplace|craft:winery|craft:brewery)$/, 'gastronomia'],
+  [/^route:hiking$/, 'sendero'],
   [/^tourism:attraction$/, 'otro'],
 ];
 /** Lo que se visita solo si es de verdad notable: hay miles de parques, iglesias, plazas y picos corrientes. */
@@ -86,8 +87,9 @@ export function sightOf(p: AtlasPlace, cc: string, ver: string): Sight | null {
   const heritage = t.heritage === 'bic' ? 'Bien de Interés Cultural' : t.heritage === 'unesco' ? 'Patrimonio Mundial (UNESCO)' : t.heritage === 'si' ? 'Patrimonio protegido' : heritageOf(t);
   // Importancia: en cuántas Wikipedias está, y algo más si está protegido, tiene foto o texto
   const importance = Math.min(1, (p.imp ?? 0) * (/stadium/.test(p.cat) || BODY.test(t.description ?? '') || t.leisure === 'stadium' || /^(antiguo )?(estadio|campo de f[uú]tbol|recinto deportivo)\b/i.test(t.description ?? '') ? 0.5 : 0.85) + (heritage ? (heritage.includes('UNESCO') ? 0.2 : 0.1) : 0) + (t.image ? 0.05 : 0) + (t.wikipedia ? 0.05 : 0) + (kind === 'cultura' && p.cat === 'tourism:museum' ? 0.05 : 0) + 0.05);
-  const said = legible(p.name, p.alt, t.wikipedia);
+  const said = legible(p.name, p.alt, t.wikipedia), up = Number.parseFloat(t.ascent ?? ''), trail = kind === 'sendero' ? { km: +(t.km ?? 0), ...(t.circular ? { ring: true } : {}), ...(up > 0 && up < 30000 ? { up: Math.round(up) } : {}), ...(t.ref ? { ref: t.ref } : {}), ...(t.network ? { net: t.network } : {}), ...(t.from ? { from: t.from } : {}), ...(t.to ? { to: t.to } : {}), ...(t.sac_scale ? { hard: t.sac_scale } : {}), ...(t.cortes ? { gaps: true } : {}) } : undefined;
   return {
+    ...(trail ? { trail } : {}),
     id: /^[nwr]\d/.test(p.id) ? `osm:${p.id}` : `lp:${p.id}`, name: said.name, ...(said.local ? { local: said.local } : {}), at: p.at, kind, importance, description: t.description && t.description.length < 160 ? t.description : undefined, summary: t.description && t.description.length >= 160 ? t.description : undefined,
     image: t.image && !/^https?:/.test(t.image) ? { url: commonsThumb(t.image, 500), file: t.image.replace(/^(File|Archivo):/, '') } : undefined,
     hours: t.opening_hours, price, fee: price === 0 ? 'gratis' : t.fee === 'yes' || t.charge || price ? 'de pago' : undefined, wheelchair: t.wheelchair === 'yes' ? 'sí' : t.wheelchair === 'limited' ? 'en parte' : t.wheelchair === 'no' ? 'no' : undefined,
@@ -101,7 +103,11 @@ const norm = (s: string) => fold(s).replace(/\b(de|del|la|el|los|las|san|santa|r
 /** Quita repetidos: el mismo monumento como edificio, como sitio histórico y como atracción. */
 export function dedupe(l: Sight[]): Sight[] {
   const out: Sight[] = [], named = new Map<string, Sight>(), entry = new Map<string, Sight>(), grid = new Map<string, Sight[]>(), key = (x: number, y: number) => `${Math.floor(x * 300)},${Math.floor(y * 300)}`;
+  // Una ruta a pie empieza donde otra cosa: solo repite a otra ruta con el mismo nombre, el mismo inicio y casi los mismos kilómetros
+  const walks: Sight[] = [];
+  for (const s of l) if (s.trail) { const n = norm(s.name); if (!walks.some((o) => norm(o.name) === n && (o.trail!.ref ?? '') === (s.trail!.ref ?? '') && dist(o.at, s.at) < 1500 && Math.abs(o.trail!.km - s.trail!.km) <= 0.15 * s.trail!.km)) walks.push(s); }
   for (const s of [...l].sort((a, b) => b.importance - a.importance)) {
+    if (s.trail) continue;
     const x = Math.floor(s.at[0] * 300), y = Math.floor(s.at[1] * 300), n = norm(s.name);
     let twin: Sight | undefined;
     for (let i = -1; i <= 1 && !twin; i++) for (let j = -1; j <= 1 && !twin; j++) twin = grid.get(`${x + i},${y + j}`)?.find((o) => { const m = norm(o.name); if (/\bmuseo\b/i.test(o.name) !== /\bmuseo\b/i.test(s.name) && s.kind !== o.kind && s.importance >= 0.2) return false; if (CENTER.test(o.name) !== CENTER.test(s.name) && s.kind !== o.kind) return false; return dist(o.at, s.at) < 180 && (m === n || (n.length > 4 && m.length > 4 && (m.includes(n) || n.includes(m)))); });
@@ -118,13 +124,14 @@ export function dedupe(l: Sight[]): Sight[] {
     out.push(c);
     (grid.get(key(s.at[0], s.at[1])) ?? grid.set(key(s.at[0], s.at[1]), []).get(key(s.at[0], s.at[1]))!).push(c);
   }
-  return out;
+  return out.concat(walks);
 }
 
 export type SightScope =
   | { k: 'near'; at: LngLat }
   | { k: 'muni'; at: LngLat; name?: string; cc?: string }
-  | { k: 'region'; at: LngLat }
+  /** la provincia de aquí o, con `named`, la región que se haya escrito */
+  | { k: 'region'; at: LngLat; name?: string; named?: (signal?: AbortSignal) => Promise<{ name: string; area: Extract<Area, { kind: 'region' | 'box' }> } | null> }
   | { k: 'country'; cc: string; at: LngLat }
   | { k: 'route'; line: Line; from: number }
   | { k: 'dest'; at: LngLat; name: string };
@@ -144,7 +151,16 @@ export async function sightsIn(s: SightScope, signal?: AbortSignal, onPart?: (l:
       const r = await read(s.cc, () => true);
       if (r?.l.length) return { list: dedupe(r.l), area: '', at, ver: r.ver, live: false };
     }
-    if (s.k === 'muni' || s.k === 'region') {
+    if (s.k === 'region' && s.named) {
+      const g = await s.named(signal);
+      if (g) {
+        area = g.area; name = g.name;
+        if (g.area.kind === 'region') {
+          const ids = new Set(g.area.munis.map((m) => m.id)), r = await read(g.area.cc, (p) => p.muni !== undefined && ids.has(p.muni));
+          if (r?.l.length) { const first: SightList = { list: dedupe(r.l), area: name, at: area.at, ver: r.ver, live: false }; if (first.list.length >= 300) return first; seed.push(...r.l); onPart?.(first); }
+        }
+      }
+    } else if (s.k === 'muni' || s.k === 'region') {
       muni = (s.k === 'muni' && s.name ? await atlas.muniNamed(s.name, s.cc ?? 'ES', at, signal) : null) ?? (await atlas.muniAt(at, signal));
       if (muni && s.k === 'region') {
         const reg = await atlas.regionOf(muni, signal), ids = new Set(reg?.munis.map((m) => m.id)), called = (n: string) => (unreadable(n) ? regionName(undefined, muni!.cc) : n);
@@ -159,7 +175,7 @@ export async function sightsIn(s: SightScope, signal?: AbortSignal, onPart?: (l:
     const found = new Map<string, Sight>(seed.map((x) => [x.id, x]));
     let ver = '';
     // Decide visitKind, no una categoría: el recorrido solo sirve para leer de cerca a lejos
-    const { finder, missing } = await atlas.scan(['turismo'], (p) => { const x = sightOf(p, '', ''); if (x) found.set(x.id, { ...x, live: x.live && { ...x.live, ver } }); return false; }, area!, signal);
+    const { finder, missing } = await atlas.scan(['turismo'], (p, k) => { const x = sightOf(p, k.cc, k.ver); if (x) found.set(x.id, x); return false; }, area!, signal);
     const { packs } = await atlas.packs(atlas.countriesOf(area!), signal, area!.kind === 'near' ? at : null);
     ver = packs[0]?.ver ?? '';
     // «Alrededor» llega a 25 km: lo de aquí al lado va antes que algo un poco más conocido en la otra punta
@@ -200,6 +216,15 @@ export async function getaways(at: LngLat, max = 110000, signal?: AbortSignal): 
 }
 export const inBox = (l: Sight[], b: BBox) => l.filter((s) => inBbox(s.at, b));
 export const homeCountry = (at: LngLat) => countriesAround(at, 3000, 1)[0] ?? 'ES';
+/** La ficha de visita de un lugar de la app («Catedral de León», encontrada en el buscador), o null si no es algo que se visite. */
+export async function sightOfPlace(p: Place, signal?: AbortSignal): Promise<Sight | null> {
+  const l = p.live;
+  if (!l?.ref) return null;
+  const { packs: [k] } = await atlas.packs([l.cc], signal);
+  if (!k || k.ver !== l.ver) return null;
+  const x = await k.file.place(l.ref[0] as Layer, l.ref[1], l.ref[2], signal);
+  return x && dist(x.at, p.at) < 60 ? sightOf(x, k.cc, k.ver) : null;
+}
 /** Lo más cercano de una categoría (aparcar, estación…) alrededor de un sitio. */
 export async function closest(id: string, at: LngLat, max: number, n: number, signal?: AbortSignal): Promise<Place[]> {
   const cat = CATEGORIES.find((c) => c.id === id);
@@ -210,4 +235,4 @@ export async function closest(id: string, at: LngLat, max: number, n: number, si
 }
 /** Un sitio de la guía como lugar de la app (rutas, favoritos, correcciones). */
 export const placeOf = (s: Sight): Place => ({ id: s.id, name: s.name, ...(s.local ? { local: s.local } : {}), kind: KIND_NAMES[s.kind], icon: KIND_PIN[s.kind], at: s.at, address: s.address ?? s.town, ...(s.id.startsWith('osm:') ? { osm: s.id.slice(4) } : {}), ...(s.live ? { live: s.live } : {}), tags: { ...(s.hours ? { opening_hours: s.hours } : {}), ...(s.website ? { website: s.website } : {}), ...(s.phone ? { phone: s.phone } : {}), ...(s.article ? { wikipedia: s.article } : {}), ...(s.wd ? { wikidata: s.wd } : {}) } });
-export const KIND_PIN: Record<SightKind, string> = { historia: 'castle', cultura: 'museum', religioso: 'place-of-worship', naturaleza: 'park', mirador: 'viewpoint', ocio: 'amusement-park', gastronomia: 'restaurant', otro: 'attraction' };
+export const KIND_PIN: Record<SightKind, string> = { historia: 'castle', cultura: 'museum', religioso: 'place-of-worship', naturaleza: 'park', mirador: 'viewpoint', ocio: 'amusement-park', gastronomia: 'restaurant', sendero: 'person-simple-walk', otro: 'attraction' };

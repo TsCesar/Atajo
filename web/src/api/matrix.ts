@@ -50,6 +50,19 @@ export async function matrixFor(pts: LngLat[], mode: TripMode, signal?: AbortSig
   const { offlineMatrix } = await import('../offline/regions.ts');
   return (await offlineMatrix(pts, mode).catch(() => null)) ?? straight(pts, mode);
 }
+/** De un punto a los demás y de los demás a él: para añadir una visita sin volver a pedir toda la matriz. */
+export async function spokes(hub: LngLat, pts: LngLat[], mode: TripMode, signal?: AbortSignal): Promise<{ to: { min: number[]; m: number[] }; from: { min: number[]; m: number[] }; real: boolean }> {
+  const all = [hub, ...pts];
+  if (conn.value !== 'offline') try {
+    const at = all.map((p) => round(p).join()).join(';'), url = (q: string) => `${TABLE}/${PROFILE[mode]}/${at}?annotations=duration,distance&${q}=0`;
+    const [a, b] = await Promise.all([getJson(url('destinations'), { signal, timeout: 15000 }), getJson(url('sources'), { signal, timeout: 15000 })]);
+    if (a?.durations?.length === all.length && b?.durations?.[0]?.length === all.length) return {
+      to: { min: a.durations.slice(1).map((r: unknown[]) => num(r[0], 1 / 60)), m: a.distances.slice(1).map((r: unknown[]) => num(r[0], 1)) },
+      from: { min: b.durations[0].slice(1).map((x: unknown) => num(x, 1 / 60)), m: b.distances[0].slice(1).map((x: unknown) => num(x, 1)) }, real: true };
+  } catch (e) { if (signal?.aborted) throw e; }
+  const m = await matrixFor(all.slice(0, 40), mode, signal).catch(() => straight(all, mode)), x = m.min.length === all.length ? m : straight(all, mode);
+  return { to: { min: x.min.slice(1).map((r) => r[0]), m: x.m.slice(1).map((r) => r[0]) }, from: { min: x.min[0].slice(1), m: x.m[0].slice(1) }, real: x.real };
+}
 /** Lo mismo para el camión que se está usando, con sus medidas. Sin servidor no hay matriz de camión: antes null que la de un coche. */
 export async function matrixOf(pts: LngLat[], mode: string, truck: Truck | null, signal?: AbortSignal): Promise<Matrix | null> {
   if (mode === 'truck') return truck && conn.value !== 'offline' ? serverMatrix(pts, 'truck', signal, truck).catch((e) => { if (signal?.aborted) throw e; return null; }) : null;

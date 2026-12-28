@@ -15,7 +15,7 @@ import { CATEGORIES } from '../search/catalog.ts';
 import { host, on } from '../native/bridge.ts';
 import { view } from '../map/view.ts';
 import { fmtDist } from '../nav/phrases.ts';
-import { back, editPlan, me, online, openAnyCategory, openPlace, openSights, plan, push, say, setHome, setWork, stack, type SearchFor } from '../state/app.ts';
+import { back, editPlan, me, online, openAnyCategory, openPlace, plan, push, say, setHome, setWork, stack, visitTarget, type SearchFor } from '../state/app.ts';
 import { isKind, openAsk, readAsk, sayAsk } from '../state/ask.ts';
 import { addRecent, saved } from '../state/settings.ts';
 import { addStop } from '../state/nav.ts';
@@ -25,7 +25,7 @@ import { nearestOf } from '../state/nearby.ts';
 import { quickCats, SightsHero } from './explore.tsx';
 import { Btn, Icon, PlaceIcon, Row } from './kit.tsx';
 
-const HINT: Record<SearchFor, string> = { go: 'Calle, sitio, ciudad o tipo de sitio', from: '¿Desde dónde sales?', stop: 'Añadir una parada', last: '¿Y el destino final?', home: 'Dirección de tu casa', work: 'Dirección de tu trabajo', detour: 'Parar por el camino' };
+const HINT: Record<SearchFor, string> = { go: 'Calle, sitio, ciudad o tipo de sitio', from: '¿Desde dónde sales?', stop: 'Añadir una parada', last: '¿Y el destino final?', home: 'Dirección de tu casa', work: 'Dirección de tu trabajo', detour: 'Parar por el camino', visit: 'Añadir un sitio al viaje' };
 
 const OFFLINE = 'Sin conexión no aparece nada con ese nombre. Puedes elegir uno de tus sitios guardados o mantener el dedo sobre el mapa.';
 const FAILED = 'No se ha podido completar la búsqueda. Comprueba la conexión y vuelve a intentarlo.';
@@ -62,7 +62,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
     busy.value = true;
     return new Promise((ok) => { timer.current = window.setTimeout(async () => {
       const c = (ctl.current = new AbortController());
-      const near = me() ?? (view.map?.getZoom() > 8 ? view.center : null);
+      const near = (why === 'visit' && visitTarget.value?.at) || (me() ?? (view.map?.getZoom() > 8 ? view.center : null));
       try {
         const r = await searchLive(text, near, deep, c.signal, (p) => {
           if (!c.signal.aborted) prog.value = p;
@@ -91,6 +91,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
     if (why === 'home') return setHome(p);
     if (why === 'work') return setWork(p);
     addRecent(p);
+    if (why === 'visit') return visitTarget.value?.pick(p);
     if (why === 'detour') return void addStop(p);
     if (why === 'from') return editPlan({ from: p.id === 'me' ? null : p });
     const s = plan.value.stops;
@@ -211,7 +212,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
           <Row key={p.id} lead={<i class="dot"><Icon n={s.favs.includes(p) ? 'star' : 'clock-counter-clockwise'} s={18} /></i>} title={p.name} sub={p.address || p.kind} end={m && fmtDist(dist(m, p.at))} onClick={() => pick(p)} />
         ))}
         {q.value && action && <Row class="ask" lead={<i class="dot pink"><PlaceIcon n={CATEGORIES.find((c) => c.id === action.category)?.icon} /></i>} title={sayAsk(action)} sub="En el mapa y en una lista, de más cerca a más lejos" end={<Icon n="caret-right" s={18} />} onClick={() => leave(action)} />}
-        {q.value && visit && enabled('explore') && <Row lead={<i class="dot pink"><Icon n="binoculars" s={18} /></i>} title={r?.intent.family ? 'Qué ver cerca, en familia' : 'Qué ver cerca'} sub="Monumentos, museos, naturaleza y planes cerca de ti" end={<Icon n="caret-right" s={18} />} onClick={() => { stack.value = stack.value.slice(0, -1); openSights({ family: r?.intent.family }); }} />}
+        {q.value && visit && enabled('explore') && <Row lead={<i class="dot pink"><Icon n="binoculars" s={18} /></i>} title={sayAsk(r!.intent)} sub="Monumentos, museos, naturaleza y planes" end={<Icon n="caret-right" s={18} />} onClick={() => leave(r!.intent)} />}
         {q.value && !online.value && hits.length > 0 && <p class="s-note"><Icon n="wifi-slash" s={16} />Mostrando resultados disponibles sin conexión</p>}
         {q.value && local.map(row)}
         {q.value && doubt && <p class="s-sep" role="status">{doubt}</p>}

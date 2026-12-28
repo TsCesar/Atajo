@@ -67,6 +67,8 @@ export function fromOsmFeature(f: any, ghosts?: Ghost[]): AtlasPlace | null {
     cat = `${k}:${v.split(';')[0].trim()}`;
     break;
   }
+  // Rutas a pie señalizadas (senderos.cpp): el punto es su inicio
+  if (t['atajo:linea']) cat = 'route:hiking';
   // Karting: en OpenStreetMap suele ser una pista (leisure=track + sport=karting)
   if (/(^|;)karting(;|$)/.test(t.sport ?? '')) cat = 'sport:karting';
   // Un contenedor de vidrio no es un punto limpio; un campo sin deporte apuntado no dice de qué es
@@ -83,6 +85,10 @@ export function fromOsmFeature(f: any, ghosts?: Ghost[]): AtlasPlace | null {
   if (cat === 'landuse:industrial' && !name) return null;
   const tags: Tags = {};
   for (const k in t) if ((KEEP.has(k) || SOCKET.test(k)) && t[k] && `${k}:${t[k]}` !== cat) tags[k] = cut(String(t[k]), 240);
+  if (cat === 'route:hiking') {
+    for (const k of ['ascent', 'sac_scale', 'from', 'to']) if (t[k]) tags[k] = cut(String(t[k]), 80);
+    for (const k of ['km', 'circular', 'cortes', 'linea']) if (t[`atajo:${k}`]) tags[k] = t[`atajo:${k}`];
+  }
   const street = t['addr:street'] ?? t['addr:place'], num = t['addr:housenumber'];
   const alts = ['name', 'name:en', 'official_name', 'alt_name', 'short_name', 'old_name', 'int_name', 'loc_name', 'name:ca', 'name:eu', 'name:gl', 'name:ast', 'name:pt', 'name:fr', 'name:de', 'name:it'].map((k) => t[k]).filter((x): x is string => !!x && x !== name);
   const web = t.website ?? t['contact:website'] ?? t.url;

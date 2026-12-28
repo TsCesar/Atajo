@@ -69,7 +69,8 @@ export function layersOf(cat: string, name: string, tags: Tags = {}): Layer[] {
     const all = [cat];
     for (const k of ['amenity', 'shop', 'tourism', 'leisure', 'historic', 'healthcare', 'craft', 'office']) if (tags[k] && `${k}:${tags[k]}` !== cat) all.push(`${k}:${tags[k]}`);
     for (const c of all) {
-      if (c.startsWith('place:')) out.add('poblaciones');
+      if (c === 'route:hiking') { out.add('turismo'); out.add('senderos'); }
+      else if (c.startsWith('place:')) out.add('poblaciones');
       else if (SERVICE.test(c)) out.add('servicios');
       else if (FOOD.test(c)) out.add('comida');
       else if (STAY.test(c)) out.add('alojamiento');

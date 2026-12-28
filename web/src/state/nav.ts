@@ -96,6 +96,7 @@ let passed = new Set<string>();
 let knownClosures = new Set<string>();
 let retryAt = 0;
 let upgradeAt = 0;
+let offTold = 0;
 
 function makeEngine(route: Route): NavEngine {
   const e = new NavEngine(route, {
@@ -158,7 +159,7 @@ export function start(route: Route, stops: Place[], simulate = false, again = fa
   useCompass(route.mode === 'foot');
   host?.screenOn(true);
   host?.navStart(JSON.stringify({ title: 'Navegando', text: stops[stops.length - 1]?.name ?? '' }));
-  say({ text: again ? `Sigo con la ruta hacia ${stops[stops.length - 1]?.name ?? 'tu destino'}.` : engine.intro(), prio: 1 });
+  say({ text: route.source === 'sendero' ? `${stops[stops.length - 1]?.name ?? 'Ruta a pie'}: ${fmtDist(route.distance).replace('km', 'kilómetros')}, unas ${fmtDur(route.duration)} andando. Sigue la línea.` : again ? `Sigo con la ruta hacia ${stops[stops.length - 1]?.name ?? 'tu destino'}.` : engine.intro(), prio: 1 });
 
   // Sin una posición de ahora mismo no se da ninguna por buena: el motor espera a que llegue, y la pantalla lo dice
   const f = fix.value, now = Date.now(), c = route.line.coords[0];
@@ -417,6 +418,12 @@ async function refresh() {
 export async function reroute(f: Fix, exclude: LngLat[] = []) {
   const ses = session.value;
   if (!ses || rerouting.value) return;
+  // Un sendero no se cambia por otro camino: se dice, y la pantalla enseña hacia dónde queda
+  if (ses.route.source === 'sendero') {
+    if (Date.now() > offTold) say({ text: 'Te has salido del sendero.', prio: 1, chime: 'alert' });
+    offTold = Date.now() + 90e3;
+    return;
+  }
   rerouting.value = true;
   retryAt = Date.now() + 8000;
   try {
@@ -459,6 +466,7 @@ export function stopsWith(ses: Session, p: Place): Place[] {
 export async function addStop(p: Place): Promise<boolean> {
   const ses = session.value, f = origin();
   if (!ses || !f) return false;
+  if (ses.route.source === 'sendero') { toastSay('A una ruta señalizada no se le pueden añadir paradas: termina la ruta y ve desde aquí'); return false; }
   const stops = stopsWith(ses, p);
   rerouting.value = true;
   try {

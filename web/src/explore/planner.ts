@@ -35,6 +35,10 @@ export interface TripPrefs {
   must?: string[];
   /** minutos que se van en llegar desde la etapa anterior: el primer día empieza más tarde */
   delay?: number;
+  /** en silla de ruedas: fuera lo que consta como no accesible; lo que no se sabe, se avisa */
+  access?: boolean;
+  /** parar un rato cuando se lleva mucho sin sentarse */
+  rest?: boolean;
   /** más de una persona: el combustible, el aparcamiento y el alojamiento se reparten */
   people: number;
 }
@@ -51,8 +55,8 @@ export interface TripEvent {
   wait?: number;
   sight?: Sight;
   cost?: number;
-  /** avisos: sin horario, sin precio */
-  unknown?: ('horario' | 'precio')[];
+  /** avisos: sin horario, sin precio, sin saber si es accesible */
+  unknown?: ('horario' | 'precio' | 'acceso')[];
   place?: { name: string; at: LngLat };
 }
 export interface TripDay { date: number; events: TripEvent[]; cost: DayCost; meters: number; travel: number }
@@ -60,6 +64,8 @@ export interface DayCost { entradas: number; comidas: number; transporte: number
 export interface Trip { days: TripDay[]; total: number; cost: DayCost; /** visitas sin precio conocido: no están en el total */ unpriced: number; unhoured: number; left: Sight[]; real: boolean; warnings: string[] }
 
 const PACE_STAY = { tranquilo: 1.3, normal: 1, intenso: 0.8 } as const, PACE_REST = { tranquilo: 12, normal: 4, intenso: 0 } as const;
+/** Cada cuántos minutos en pie se para, y cuánto. */
+const REST = { tranquilo: [110, 30], normal: [150, 20], intenso: [210, 15] } as const;
 export const stayFor = (s: Sight, p: Pace) => Math.max(5, Math.round((stayOf(s) * PACE_STAY[p]) / 5) * 5);
 const SPEED: Record<TripMode, number> = { foot: 4.3, bike: 13, car: 28, moto: 30 };
 /** Estimación en línea recta para cuando no hay matriz: se marca como tal. */
@@ -90,7 +96,7 @@ interface Sim { events: TripEvent[]; ok: boolean; end: number; cost: DayCost; me
  */
 export function simulate(order: number[], all: Sight[], mx: Matrix, p: TripPrefs, day: number, budget: number, last: boolean, loose = false): Sim {
   const t0 = p.startAt + day * 86400e3, limit = t0 + p.minutes * 60e3, events: TripEvent[] = [], cost: DayCost = { entradas: 0, comidas: 0, transporte: 0, aparcamiento: 0, alojamiento: 0 };
-  let t = t0 + (day === 0 ? (p.delay ?? 0) * 60e3 : 0), at = 0, ok = true, metersAll = 0, travelAll = 0, score = 0, ate = false, dined = false;
+  let t = t0 + (day === 0 ? (p.delay ?? 0) * 60e3 : 0), at = 0, ok = true, metersAll = 0, travelAll = 0, score = 0, ate = false, dined = false, sat = t;
   const same = new Map<string, number>();
   const car = p.mode === 'car' || p.mode === 'moto', spend = () => cost.entradas + cost.comidas + cost.transporte + cost.aparcamiento + cost.alojamiento;
   if (order.length && car) cost.aparcamiento = p.parking / p.people;
@@ -100,19 +106,24 @@ export function simulate(order: number[], all: Sight[], mx: Matrix, p: TripPrefs
     const m = minuteOf(t), len = kind === 'comida' ? 70 : 80, early = next && m >= w[0] - 45 && m < w[0] && minuteOf(next) > w[1] - 15;
     if ((m < w[0] && !early) || m > w[1] || t + len * 60e3 > limit) return false;
     events.push({ kind, from: t, to: t + len * 60e3, travel: 0, meters: 0, cost: p.meal });
-    t += len * 60e3; cost.comidas += p.meal;
+    t += len * 60e3; cost.comidas += p.meal; sat = t;
     return true;
   };
   for (const i of order) {
     const after = t + (mx.min[at][i] + stayFor(all[i - 1], p.pace)) * 60e3;
     if (p.lunch && !ate && minuteOf(t0) < LUNCH[0]) ate = meal('comida', LUNCH, after);
     if (p.dinner && !dined && minuteOf(t0) < DINNER[0]) dined = meal('cena', DINNER, after);
+    // Un descanso, si se lleva mucho en pie y no toca comer enseguida
+    if (p.rest && events.length && t - sat >= REST[p.pace][0] * 60e3) {
+      const m = minuteOf(t), soon = (w: [number, number], done: boolean, on: boolean) => on && !done && m >= w[0] - 50 && m <= w[1];
+      if (!soon(LUNCH, ate, p.lunch) && !soon(DINNER, dined, p.dinner)) { const to = t + REST[p.pace][1] * 60e3; events.push({ kind: 'descanso', from: t, to, travel: 0, meters: 0 }); t = sat = to; }
+    }
     const s = all[i - 1], stay = stayFor(s, p.pace), tr = mx.min[at][i] + (events.length ? PACE_REST[p.pace] : 0), arrive = t + tr * 60e3, o = opening(s, arrive, stay), price = priceOf(s);
     // Si se llega a la hora de comer y el sitio está cerrado hasta la tarde, primero se come
     let wait = 0;
     if (o === false) { ok = false; if (!loose) break; } else if (o) wait = o.wait;
     const from = arrive + wait * 60e3, to = from + stay * 60e3;
-    events.push({ kind: 'visita', from, to, travel: Math.round(mx.min[at][i]), meters: Math.round(mx.m[at][i]), sight: s, ...(wait ? { wait } : {}), ...(price !== undefined ? { cost: price } : {}), ...(o === null || price === undefined ? { unknown: [...(o === null ? ['horario' as const] : []), ...(price === undefined ? ['precio' as const] : [])] } : {}) });
+    events.push({ kind: 'visita', from, to, travel: Math.round(mx.min[at][i]), meters: Math.round(mx.m[at][i]), sight: s, ...(wait ? { wait } : {}), ...(price !== undefined ? { cost: price } : {}), ...(o === null || price === undefined || (p.access && !s.wheelchair) ? { unknown: [...(o === null ? ['horario' as const] : []), ...(price === undefined ? ['precio' as const] : []), ...(p.access && !s.wheelchair ? ['acceso' as const] : [])] } : {}) });
     cost.entradas += price ?? 0;
     if (car) cost.transporte += ((mx.m[at][i] / 1000) * p.perKm) / p.people;
     metersAll += mx.m[at][i]; travelAll += mx.min[at][i]; t = to; at = i;
@@ -120,7 +131,7 @@ export function simulate(order: number[], all: Sight[], mx: Matrix, p: TripPrefs
     // Una visita larga vale más que una parada de diez minutos, y cuatro iglesias seguidas cansan: cada una del mismo
     // tipo aporta menos que la anterior
     const again = same.get(s.kind) ?? 0;
-    same.set(s.kind, again + 1); score += ((0.1 + 1.6 * s.importance ** 2) * Math.sqrt(stay / 30)) / (1 + 0.35 * again);
+    same.set(s.kind, again + 1); score += (((0.1 + 1.6 * s.importance ** 2) * Math.sqrt(stay / 30)) / (1 + 0.35 * again)) * (p.access && !s.wheelchair ? 0.7 : 1);
     if (t + mx.min[at][0] * 60e3 > limit || spend() > budget + 1e-6) { ok = false; if (!loose) break; }
   }
   if (p.lunch && !ate && minuteOf(t0) < LUNCH[0] && order.length) ate = meal('comida', LUNCH);
@@ -139,8 +150,9 @@ export function simulate(order: number[], all: Sight[], mx: Matrix, p: TripPrefs
 export function candidates(all: Sight[], p: TripPrefs, max = 28): Sight[] {
   const must = new Set(p.must ?? []);
   return all
-    .filter((s) => must.has(s.id) || (dist(p.start, s.at) <= p.maxKm * 1000 && (!p.kinds?.length || p.kinds.includes(s.kind)) && (!p.freeOnly || priceOf(s) === 0) && (!p.knownPrice || priceOf(s) !== undefined) && (p.budget === undefined || (priceOf(s) ?? 0) <= p.budget)))
-    .map((s) => ({ s, v: (must.has(s.id) ? 10 : 0) + s.importance - dist(p.start, s.at) / 1000 / Math.max(3, p.maxKm * 3) }))
+    // Una ruta a pie se lleva medio día: solo entra si se ha pedido
+    .filter((s) => must.has(s.id) || ((!s.trail || p.kinds?.includes('sendero')) && dist(p.start, s.at) <= p.maxKm * 1000 && (!p.kinds?.length || p.kinds.includes(s.kind)) && (!p.access || (s.wheelchair !== 'no' && !s.trail)) && (!p.freeOnly || priceOf(s) === 0) && (!p.knownPrice || priceOf(s) !== undefined) && (p.budget === undefined || (priceOf(s) ?? 0) <= p.budget)))
+    .map((s) => ({ s, v: (must.has(s.id) ? 10 : 0) + s.importance - dist(p.start, s.at) / 1000 / Math.max(3, p.maxKm * 3) + (p.access ? (s.wheelchair === 'sí' ? 0.25 : s.wheelchair ? 0.1 : 0) : 0) }))
     .sort((a, b) => b.v - a.v).slice(0, max).map((x) => x.s);
 }
 
@@ -149,6 +161,16 @@ export function candidates(all: Sight[], p: TripPrefs, max = 28): Sight[] {
  * estorba, y después se mejora cambiando el orden y sustituyendo. `list` y la matriz van a la par (la salida es el 0).
  */
 export function planTrip(list: Sight[], mx: Matrix, p: TripPrefs): Trip {
+  const seen = (l: TripDay[]) => l.reduce((n, d) => n + d.events.filter((e) => e.sight).length, 0), idle = (l: TripDay[]) => l.filter((d) => !d.events.length).length;
+  let days = fill(list, mx, p);
+  // Cinco visitas para dos días no van todas el primero: con jornadas más cortas caben las mismas y no queda un día vacío
+  if (p.days > 1 && idle(days) && seen(days) > 1) for (const f of [0.35, 0.5, 0.65, 0.8]) {
+    const l = fill(list, mx, { ...p, minutes: Math.max(150, Math.round(p.minutes * f)) });
+    if (seen(l) >= seen(days) && idle(l) < idle(days)) { days = l; break; }
+  }
+  return summary(days, list, mx.real, p);
+}
+function fill(list: Sight[], mx: Matrix, p: TripPrefs): TripDay[] {
   const free = new Set(list.map((_, i) => i + 1)), must = new Set(list.flatMap((s, i) => (p.must?.includes(s.id) ? [i + 1] : []))), days: TripDay[] = [];
   let money = p.budget ?? Infinity;
   // Lo fijo de los días siguientes (noches y comidas) se reserva antes de gastar en entradas
@@ -189,9 +211,8 @@ export function planTrip(list: Sight[], mx: Matrix, p: TripPrefs): Trip {
     const c = cur.cost, spent = c.entradas + c.comidas + c.transporte + c.aparcamiento + c.alojamiento;
     money -= spent;
     days.push({ date: p.startAt + d * 86400e3, events: cur.events, cost: c, meters: Math.round(cur.meters), travel: Math.round(cur.travel) });
-    if (!order.length && !free.size) break;
   }
-  return summary(days.filter((d, i) => d.events.length || i === 0), list, mx.real, p);
+  return days;
 }
 /** Suma los días y prepara los avisos. */
 export function summary(days: TripDay[], pool: Sight[], real: boolean, p: TripPrefs): Trip {
@@ -205,6 +226,11 @@ export function summary(days: TripDay[], pool: Sight[], real: boolean, p: TripPr
   if (!real) warnings.push('Tiempos de viaje aproximados: con conexión se calculan por calles reales.');
   if (unpriced) warnings.push(`${unpriced} ${unpriced === 1 ? 'visita no tiene precio confirmado: no está' : 'visitas no tienen precio confirmado: no están'} en el total.`);
   if (unhoured) warnings.push(`${unhoured} ${unhoured === 1 ? 'visita no tiene horario confirmado' : 'visitas no tienen horario confirmado'}: compruébalo antes de ir.`);
+  if (p.access) {
+    const dark = visits.filter((e) => e.unknown?.includes('acceso')).length;
+    if (dark) warnings.push(`${dark} ${dark === 1 ? 'visita no dice' : 'visitas no dicen'} si se puede entrar en silla de ruedas: pregúntalo antes de ir.`);
+    for (const e of visits) if (e.sight!.wheelchair === 'no') warnings.push(`«${e.sight!.name}» no es accesible en silla de ruedas.`);
+  }
   if (p.budget !== undefined && total > p.budget + 0.5) warnings.push(`Se pasa del presupuesto en ${Math.round(total - p.budget)} € por persona.`);
   for (const id of p.must ?? []) if (!used.has(id)) { const s = pool.find((x) => x.id === id); if (s) warnings.push(`«${s.name}» no cabe con este tiempo, presupuesto u horario.`); }
   return { days, total: Math.round(total * 100) / 100, cost, unpriced, unhoured, left: pool.filter((s) => !used.has(s.id)), real, warnings };
@@ -223,6 +249,27 @@ export function replan(order: string[][], pool: Sight[], mx: Matrix, p: TripPref
   const t = summary(days, pool, mx.real, p);
   return { ...t, warnings: [...late, ...t.warnings] };
 }
+/** El mejor orden para un día ya elegido: cambia de sitio las visitas mientras se cumplan más horarios o se acabe antes. */
+export function tidy(ids: string[], pool: Sight[], mx: Matrix, p: TripPrefs, day: number, last: boolean): string[] {
+  const ix = new Map(pool.map((s, i) => [s.id, i + 1])), run = (o: string[]) => simulate(o.flatMap((id) => ix.get(id) ?? []), pool, mx, p, day, Infinity, last, true);
+  // Lo primero, no llegar a nada cerrado; después, acabar pronto y andar poco
+  const cost = (o: string[]) => { const s = run(o); return s.events.filter((e) => e.sight?.hours && opening(e.sight, e.from, 5) === false).length * 1e6 + (s.end - p.startAt) / 60e3 + s.travel; };
+  let best = [...ids], v = cost(best);
+  for (let again = true, turn = 0; again && turn < 20; turn++) {
+    again = false;
+    for (let a = 0; a < best.length; a++) for (let b = 0; b < best.length; b++) {
+      if (a === b) continue;
+      const moved = best.filter((_, k) => k !== a); moved.splice(b, 0, best[a]);
+      const turned = a < b ? [...best.slice(0, a), ...best.slice(a, b + 1).reverse(), ...best.slice(b + 1)] : moved;
+      for (const o of [moved, turned]) { const c = cost(o); if (c < v - 0.5) { best = o; v = c; again = true; } }
+    }
+  }
+  return best;
+}
+/** Un punto más en la matriz, sin volver a pedir los demás: `to`, desde cada punto hasta él; `from`, desde él a cada uno. */
+export function widen(mx: Matrix, to: { min: number[]; m: number[] }, from: { min: number[]; m: number[] }, real: boolean): Matrix {
+  return { min: [...mx.min.map((r, i) => [...r, to.min[i]]), [...from.min, 0]], m: [...mx.m.map((r, i) => [...r, to.m[i]]), [...from.m, 0]], real: mx.real && real };
+}
 export const orderOf = (t: Trip) => t.days.map((d) => d.events.flatMap((e) => (e.kind === 'visita' ? [e.sight!.id] : [])));
 
 /** El viaje en texto, para compartirlo. */
@@ -230,6 +277,7 @@ export function tripText(t: Trip, title: string): string {
   const hm = (x: number) => new Date(x).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }), eur = (x: number) => `${x.toFixed(2).replace('.', ',').replace(',00', '')} €`;
   const out = [title];
   t.days.forEach((d, i) => {
+    if (!d.events.length) return;
     out.push('', `${t.days.length > 1 ? `Día ${i + 1}, ` : ''}${new Date(d.date).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}`);
     for (const e of d.events) out.push(e.kind === 'visita' ? `${hm(e.from)} ${e.sight!.name}${e.cost !== undefined ? ` (${e.cost ? eur(e.cost) : 'gratis'})` : ''}` : `${hm(e.from)} ${e.kind === 'comida' ? 'Comida' : e.kind === 'cena' ? 'Cena' : e.kind === 'vuelta' ? 'Vuelta' : 'Descanso'}${e.place ? `: ${e.place.name}` : ''}`);
   });

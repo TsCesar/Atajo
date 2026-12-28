@@ -6,13 +6,14 @@
  *   0  «ATLS»   4  versión (1)   8  longitud del directorio (uint32 LE)   12  directorio (JSON gzip)
  *   …  trozos gzip, en el orden del directorio: celdas de cada capa, tabla de municipios e índice de nombres
  *
+ * «senderos» repite las rutas a pie de «turismo» con su trazado. Va la última: el índice de nombres apunta a la capa por su número.
  * Capas: los lugares se reparten por tipo (servicios, comida, tiendas…), cada una con su rejilla
  * (quadtree). Buscar farmacias no obliga a bajar los bares.
  */
 import type { LngLat } from '../util/geo.ts';
 import type { PairDir } from './pairs.ts';
 
-export const LAYERS = ['servicios', 'comida', 'alojamiento', 'tiendas', 'turismo', 'empresas', 'poblaciones', 'camion'] as const;
+export const LAYERS = ['servicios', 'comida', 'alojamiento', 'tiendas', 'turismo', 'empresas', 'poblaciones', 'camion', 'senderos'] as const;
 export type Layer = (typeof LAYERS)[number];
 
 /** Estado de un lugar según lo que dicen las fuentes y cuándo lo dicen. */
