@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { euroRules, nameFrom, rulesOf } from '../../../tools/camion/zonas.ts';
-import { critair, crossed, dgtLabel, plakette, ringsOf, verdict, zoneName, type Emitter, type LezZone } from '../../src/nav/lez.ts';
+import { critair, crossed, dgtLabel, judge, plakette, ringsOf, verdict, zoneName, type Emitter, type LezZone } from '../../src/nav/lez.ts';
 import { hazardPhrase } from '../../src/nav/sayings.ts';
 import { capOf, capRoute, capsOf } from '../../src/truck/speeds.ts';
 import { KINDS } from '../../src/truck/profiles.ts';
@@ -57,6 +57,9 @@ test('zonas: cuenta entrar, no bordear, ni cruzar por autopista, ni lo que aún 
   assert.equal(crossed(route(across), [zone({ from: '2027-01-01' })], NOW).length, 0);
   assert.equal(crossed(route(across), [zone({ to: '2026-01-01' })], NOW).length, 0);
   assert.equal(crossed(route([[-3.7, 40.4], [-3.6, 40.4]]), [z], NOW).length, 0);
+  // Por una ronda a 80 se cruza, pero no se afirma que esté prohibido
+  const [ring] = crossed(route(across, false, 80), [zone({ r: [{ who: 'all', dgt: ['0'] }] })], NOW), [street] = crossed(route(across), [zone({ r: [{ who: 'all', dgt: ['0'] }] })], NOW);
+  assert.equal(ring.slow, 0); assert.equal(judge(ring, car('diesel', 3), NOW).can, 'norma'); assert.equal(judge(street, car('diesel', 3), NOW).can, 'no');
 });
 
 test('zonas: los anillos para rodearla quedan por dentro del límite', () => {

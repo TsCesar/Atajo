@@ -1,6 +1,6 @@
 /** Zonas de bajas emisiones de una ruta: con qué vehículo se miran, y los avisos que salen de ellas. */
 import type { RouteHazard } from '../nav/hazards.ts';
-import { crossed, loadZones, verdict, zoneName, type Emitter, type LezHit, type Verdict } from '../nav/lez.ts';
+import { crossed, judge, loadZones, zoneName, type Emitter, type LezHit, type Verdict } from '../nav/lez.ts';
 import { secondsAt } from '../truck/calendar.ts';
 import type { Hazard, Mode, Route } from '../types.ts';
 import { settings } from './settings.ts';
@@ -32,7 +32,9 @@ export interface ZoneView { h: LezHit; v: Verdict }
 /** Lo que se sabe de cada zona de la ruta a la hora a la que se llega a ella. */
 export function zonesOf(r: Route, from = Date.now()): ZoneView[] {
   const e = emitter(r.mode);
-  return e ? (r.zones ?? []).map((h) => ({ h, v: verdict(h.z, e, new Date(from + secondsAt(r, h.d) * 1000)) })) : [];
+  // La misma zona publicada en varios trozos sale una vez, con lo más restrictivo que diga alguno
+  const l = e ? (r.zones ?? []).map((h) => ({ h, v: judge(h, e, new Date(from + secondsAt(r, h.d) * 1000)) })) : [], rank = { no: 0, duda: 1, norma: 2, si: 3 };
+  return l.filter((x) => { const same = l.filter((y) => y.h.z.cc === x.h.z.cc && y.h.z.n && y.h.z.n === x.h.z.n).sort((a, b) => rank[a.v.can] - rank[b.v.can] || a.h.d - b.h.d); return !same.length || same[0] === x; });
 }
 /** Avisos en marcha: solo las zonas donde no se puede entrar o no se sabe. */
 export function zonesOnRoute(r: Route): RouteHazard[] {

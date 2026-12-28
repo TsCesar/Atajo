@@ -334,7 +334,7 @@ button.row:active, .row.tap:active:not(:has(.row-end button:active)) { backgroun
 .bar-eta.free { display: flex; gap: 12px; margin-left: 5px; border-radius: 15px; background: var(--panel-2); font-size: calc(19px * var(--ts, 1)); color: var(--ink-2); }
 .bar-eta.free span { font-size: calc(19px * var(--ts, 1)); font-weight: 600; }
 .sim { display: flex; align-items: center; gap: 6px; width: max-content; margin: 0 auto 10px; padding: 5px 6px 5px 15px; border-radius: 13px; background: #16191b; color: #fff; font-weight: 600; }
-.sim button { color: #fff; width: 42px; height: 34px; border-radius: 9px; text-align: center; font-weight: 700; }
+.sim button { color: #fff; width: 44px; height: 40px; border-radius: 9px; text-align: center; font-weight: 700; }
 .sim .on { background: #fff; color: #16191b; }
 .prompt { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 10px 10px; padding: 13px 14px; border-radius: 18px; background: var(--panel); box-shadow: var(--shade); animation: rise 0.22s ease-out; }
 .prompt-acts { display: flex; gap: 8px; width: 100%; }

@@ -71,6 +71,12 @@ export interface Verdict {
 }
 const LABEL: Record<string, string> = { 0: 'etiqueta 0', ECO: 'etiqueta ECO', C: 'etiqueta C', B: 'etiqueta B', '': 'sin etiqueta ambiental' };
 const critName = (c: string) => (c === 'EL' ? "Crit'Air E" : c === 'NC' ? "sin Crit'Air" : `Crit'Air ${c.slice(1)}`);
+/** La norma de la zona y el vehículo; si solo se cruza por vías rápidas, no se afirma que esté prohibido. */
+export function judge(h: LezHit, e: Emitter, at: Date): Verdict {
+  const v = verdict(h.z, e, at);
+  return v.can === 'no' && h.slow < 60 ? { can: 'norma', why: 'la cruzas por vías rápidas, que suelen quedar fuera' } : v;
+}
+const span = (h: string) => prettyHours(h).join('; ').replace(/cerrado/g, 'no');
 export function verdict(z: LezZone, e: Emitter, at: Date): Verdict {
   const all = z.r ?? [];
   if (!all.length) return { can: 'norma', why: '' };
@@ -94,16 +100,18 @@ export function verdict(z: LezZone, e: Emitter, at: Date): Verdict {
     if (!bad) continue;
     const o = r.when ? openState(r.when, at, { cc: z.cc }) : { open: true };
     if (o && !o.open) { off = r.when!; continue; }
-    return { can: o ? 'no' : 'duda', why: `${why}${r.when ? `; rige ${prettyHours(r.when).join('; ')}` : ''}` };
+    return { can: o ? 'no' : 'duda', why: `${why}${r.when ? `; rige ${span(r.when)}` : ''}` };
   }
   if (doubt) return { can: 'duda', why: '' };
-  return { can: 'si', why: off ? `a esa hora no rige (${prettyHours(off).join('; ')})` : ok };
+  return { can: 'si', why: off ? `a esa hora no rige (${span(off)})` : ok };
 }
 
 /** Zonas que cruza una ruta, con el punto de entrada. */
-export interface LezHit { z: LezZone; /** metros desde la salida */ d: number; /** metros dentro, sin contar autopistas */ m: number }
+export interface LezHit { z: LezZone; /** metros desde la salida */ d: number; /** metros dentro, sin contar autopistas */ m: number; /** de ellos, por calles: rondas y vías rápidas suelen quedar fuera de la norma */ slow: number }
 /** Metros que hay que estar metido para contar: los límites van por el eje de calles y rondas que suelen quedar fuera. */
 const DEEP = 30;
+/** km/h a partir de los que una vía dentro de una ciudad es una ronda o una autovía urbana. */
+const FAST = 70;
 const box = new WeakMap<LezZone, { rings: LngLat[][]; boxes: BBox[] }>();
 const shape = (z: LezZone) => { let s = box.get(z); if (!s) { const rings = z.p.map((x) => decodePolyline(x, 5)); box.set(z, (s = { rings, boxes: rings.map((r) => bboxOf(r)) })); } return s; };
 /** ¿Está el punto dentro del anillo y a más de DEEP metros del borde? */
@@ -118,13 +126,13 @@ function deep(p: LngLat, r: LngLat[]): boolean {
   }
   return inside && !near;
 }
-export function crossed(route: Pick<Route, 'line' | 'roads'>, zones: LezZone[], when: Date): LezHit[] {
+export function crossed(route: Pick<Route, 'line' | 'roads' | 'limits'>, zones: LezZone[], when: Date): LezHit[] {
   const { line, roads } = route, rb = bboxOf(line.coords), day = when.toLocaleDateString('sv-SE'), out: LezHit[] = [];
   const fast = (d: number) => { let on = false; for (const x of roads) { if (x.d > d) break; on = x.motorway; } return on; };
   for (const z of zones) {
     if ((z.from && z.from > day) || (z.to && z.to < day)) continue;
     const { rings, boxes } = shape(z);
-    let d0 = -1, m = 0;
+    let d0 = -1, s0 = -1, m = 0, slow = 0;
     rings.forEach((r, k) => {
       const b = boxes[k];
       if (b[0] > rb[2] || b[2] < rb[0] || b[1] > rb[3] || b[3] < rb[1]) return;
@@ -136,12 +144,14 @@ export function crossed(route: Pick<Route, 'line' | 'roads'>, zones: LezZone[], 
           const t = (q + 0.5) / n, d = line.cum[i - 1] + t * len;
           // Las autopistas que cruzan la ciudad no suelen ser vías urbanas: la zona no las incluye
           if (!deep([a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t], r) || fast(d)) continue;
-          if (d0 < 0 || d < d0) d0 = Math.max(0, d - len / n / 2);
+          const at = Math.max(0, d - len / n / 2);
+          if (d0 < 0 || d < d0) d0 = at;
           m += len / n;
+          if ((route.limits[i - 1] ?? 0) < FAST) { slow += len / n; if (s0 < 0 || d < s0) s0 = at; }
         }
       }
     });
-    if (m >= 60) out.push({ z, d: d0, m });
+    if (m >= 60) out.push({ z, d: slow >= 60 ? s0 : d0, m, slow });
   }
   // Una zona dentro de otra del mismo sitio (el centro de Madrid, los dos anillos de Atenas): van las dos, por orden de entrada
   return out.sort((a, b) => a.d - b.d);
