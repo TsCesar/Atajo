@@ -12,7 +12,7 @@ nwr/healthcare
 nwr/tourism
 nwr/historic
 nwr/heritage
-nwr/leisure=sports_centre,fitness_centre,stadium,swimming_pool,golf_course,marina,park,garden,nature_reserve,water_park,sports_hall,escape_game,amusement_arcade,bowling_alley,ice_rink,track,beach_resort,adult_gaming_centre,miniature_golf,horse_riding,dance,hackerspace,playground,pitch
+nwr/leisure=sports_centre,fitness_centre,stadium,swimming_pool,golf_course,marina,park,garden,nature_reserve,water_park,sports_hall,escape_game,amusement_arcade,bowling_alley,ice_rink,track,beach_resort,adult_gaming_centre,miniature_golf,horse_riding,dance,hackerspace,playground,pitch,dog_park,bathing_place,swimming_area,indoor_play,trampoline_park,sauna,fitness_station
 nwr/natural=beach,peak,volcano,cave_entrance,hot_spring,geyser,glacier,arch,rock,cliff,bay,cape
 nwr/waterway=waterfall
 nwr/geological

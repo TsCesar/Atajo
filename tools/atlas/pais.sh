@@ -49,6 +49,8 @@ nombre=$(json "p['nombre']"); extractos=$(json "' '.join(p['extractos'])"); comu
 paso() { echo "::group::$1"; date +%T; }
 fin() { echo '::endgroup::'; }
 
+# Cambia cuando osm.sh lee cosas que antes no leía: lo guardado con las reglas de antes no vale para rehacer el país
+OSM_REGLAS=2 # 2: rutas a pie, parques para perros, zonas de baño
 osm() { # osm <sufijo: latest o AAMMDD> <destino>
   : > "$2"
   # El flujo de mapas ya ha descargado el país: se aprovecha
@@ -58,12 +60,12 @@ osm() { # osm <sufijo: latest o AAMMDD> <destino>
     tools/atlas/osm.sh "$EXTRACTO" "$2"; guarda "$2"; return
   fi
   # Lo leído hace pocos días sirve para rehacer el país con reglas nuevas sin volver a pedirlo
-  if [ "$1" = latest ] && [ -z "${REHACER:-}" ] && tools/atlas/guardado.sh baja "osm-$low" "$2" "${OSM_DIAS:-5}"; then mv "$2.fecha" "$w/osm-fecha"; return; fi
+  if [ "$1" = latest ] && [ -z "${REHACER:-}" ] && tools/atlas/guardado.sh baja "osm-$low" "$2" "${OSM_DIAS:-5}" $OSM_REGLAS; then mv "$2.fecha" "$w/osm-fecha"; return; fi
   bajar "$1" "$2" && { [ "$1" != latest ] || guarda "$2"; return; }
   # Nadie atiende: si hay algo guardado de los últimos dos meses, vale más que no publicar nada
   [ "$1" = latest ] && tools/atlas/guardado.sh baja "osm-$low" "$2" 60 && mv "$2.fecha" "$w/osm-fecha"
 }
-guarda() { tools/atlas/guardado.sh sube "osm-$low" "$1" "$(cat "$w/osm-fecha")" || echo 'No se ha podido guardar la fuente: se sigue'; }
+guarda() { tools/atlas/guardado.sh sube "osm-$low" "$1" "$(cat "$w/osm-fecha")" $OSM_REGLAS || echo 'No se ha podido guardar la fuente: se sigue'; }
 bajar() { # bajar <latest o AAMMDD> <destino>
   : > "$2"
   for e in $extractos; do
