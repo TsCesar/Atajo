@@ -2,4 +2,5 @@
 # RC3: pasadas 1 a 4 (24 y 25/12/2026), en docs/historico/informe-buscador-rc3.md. Los 500 casos de entonces ya se han mirado uno a uno: en la
 # RC4 sirven para ajustar, no para validar. La validación de la RC4 es casos-rc4-precintado.json, del que solo se miran los totales.
 # Pasada 5 (28/12): los 500 con la RC3 y la RC4, para ajustar cuándo el buscador se presenta seguro.
+# Repetida el 28/12 a las 14:10 UTC, ya con el índice mundial de palabras de 186 países y los registros nuevos publicados.
 casos-500.json 0 500
