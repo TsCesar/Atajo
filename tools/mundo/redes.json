@@ -1,5 +1,5 @@
 {
- "nota": "Redes de carreteras principales que unen países, para rutas sin conexión internacionales. Se construyen con las red-<cc>.osm.pbf publicadas: un país que todavía no está no entra. Por grupos de vecinos, para que quepan en la memoria de un móvil; la app elige la más pequeña que lleve todos los países del viaje. Construcción 6: entran Turquía, Ucrania, Argelia, México, Colombia, Venezuela, Bolivia, Paraguay, Brasil, Estados Unidos y Canadá, y hay grupos nuevos.",
+ "nota": "Redes de carreteras principales que unen países, para rutas sin conexión internacionales. Se construyen con las red-<cc>.osm.pbf publicadas: un país que todavía no está no entra. Por grupos de vecinos, para que quepan en la memoria de un móvil; la app elige la más pequeña que lleve todos los países del viaje. Construcción 7 (28/12/2026): con 195 países publicados entran Bielorrusia, Liechtenstein, San Marino, Belice, las Guayanas, Libia, Armenia, Azerbaiyán, Laos, Camboya, Singapur, Palestina, Uganda, Ruanda y Burundi en los grupos que ya había, y hay once grupos nuevos de África, Asia y el este de Europa.",
  "redes": [
   {
    "id": "red-iberia",
@@ -212,31 +212,36 @@
   },
   {
    "id": "red-magreb",
-   "n": "Carreteras de Marruecos, Argelia y Túnez",
+   "n": "Carreteras del Magreb",
    "ccs": [
     "MA",
     "DZ",
     "TN",
-    "LY"
+    "LY",
+    "MR"
    ],
    "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
   },
   {
    "id": "red-europa-este",
-   "n": "Carreteras de Ucrania y sus vecinos",
+   "n": "Carreteras de Ucrania, Bielorrusia y sus vecinos",
    "ccs": [
     "UA",
     "PL",
     "SK",
     "HU",
     "RO",
-    "MD"
+    "MD",
+    "BY",
+    "LT",
+    "LV",
+    "EE"
    ],
    "vias": "motorway,motorway_link,trunk,trunk_link"
   },
   {
    "id": "red-caucaso",
-   "n": "Carreteras de Turquía y Georgia",
+   "n": "Carreteras de Turquía y el Cáucaso",
    "ccs": [
     "TR",
     "GE",
@@ -257,36 +262,219 @@
   },
   {
    "id": "red-indochina",
-   "n": "Carreteras de Tailandia, Malasia y sus vecinos",
+   "n": "Carreteras del Sudeste Asiático",
    "ccs": [
     "TH",
     "MY",
     "SG",
     "LA",
     "KH",
-    "VN"
+    "VN",
+    "MM"
    ],
    "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
   },
   {
    "id": "red-levante",
-   "n": "Carreteras de Israel y Jordania",
+   "n": "Carreteras de Oriente Próximo",
    "ccs": [
     "IL",
     "JO",
-    "PS"
+    "PS",
+    "LB",
+    "SY",
+    "EG"
    ],
    "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
   },
   {
    "id": "red-africa-este",
-   "n": "Carreteras de Kenia y Tanzania",
+   "n": "Carreteras de África oriental",
    "ccs": [
     "KE",
     "TZ",
     "UG",
     "RW",
-    "BI"
+    "BI",
+    "SS",
+    "ET",
+    "SO",
+    "DJ",
+    "ER"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
+  },
+  {
+   "id": "red-africa-austral",
+   "n": "Carreteras del sur de África",
+   "ccs": [
+    "ZA",
+    "NA",
+    "BW",
+    "ZW",
+    "MZ",
+    "LS",
+    "SZ",
+    "ZM",
+    "MW",
+    "AO"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
+  },
+  {
+   "id": "red-africa-occidental",
+   "n": "Carreteras de África occidental",
+   "ccs": [
+    "SN",
+    "GM",
+    "GW",
+    "GN",
+    "SL",
+    "LR",
+    "CI",
+    "ML",
+    "BF",
+    "GH",
+    "TG",
+    "BJ",
+    "NE",
+    "NG",
+    "MR"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
+  },
+  {
+   "id": "red-africa-central",
+   "n": "Carreteras de África central",
+   "ccs": [
+    "CM",
+    "CF",
+    "TD",
+    "GQ",
+    "GA",
+    "CG",
+    "CD",
+    "NG"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
+  },
+  {
+   "id": "red-nilo",
+   "n": "Carreteras de Egipto, Sudán y sus vecinos",
+   "ccs": [
+    "EG",
+    "SD",
+    "LY",
+    "SS",
+    "ET",
+    "ER",
+    "DJ"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
+  },
+  {
+   "id": "red-golfo",
+   "n": "Carreteras de la península arábiga, Irak y Jordania",
+   "ccs": [
+    "SA", "AE",
+    "OM",
+    "QA",
+    "KW",
+    "BH",
+    "YE",
+    "JO",
+    "IQ"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
+  },
+  {
+   "id": "red-asia-oeste",
+   "n": "Grandes carreteras de Turquía, Irán, Irak y el Cáucaso",
+   "ccs": [
+    "TR",
+    "IR",
+    "IQ",
+    "SY",
+    "GE",
+    "AM",
+    "AZ"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link"
+  },
+  {
+   "id": "red-asia-central",
+   "n": "Carreteras de Asia central",
+   "ccs": [
+    "KZ",
+    "UZ",
+    "KG",
+    "TJ",
+    "TM"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
+  },
+  {
+   "id": "red-asia-sur",
+   "n": "Grandes carreteras de la India y sus vecinos",
+   "ccs": [
+    "IN",
+    "NP",
+    "BD",
+    "BT",
+    "PK"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link"
+  },
+  {
+   "id": "red-china",
+   "n": "Grandes carreteras de China y sus vecinos",
+   "ccs": [
+    "CN",
+    "MN",
+    "KG",
+    "KZ",
+    "LA",
+    "VN",
+    "MM",
+    "NP"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link"
+  },
+  {
+   "id": "red-rusia",
+   "n": "Grandes carreteras de Rusia y sus vecinos",
+   "ccs": [
+    "RU",
+    "BY",
+    "UA",
+    "KZ",
+    "EE",
+    "LV",
+    "LT",
+    "FI",
+    "NO",
+    "GE",
+    "AZ",
+    "MN"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link"
+  },
+  {
+   "id": "red-espanola",
+   "n": "Carreteras de la República Dominicana y Haití",
+   "ccs": [
+    "DO",
+    "HT"
+   ],
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
+  },
+  {
+   "id": "red-borneo",
+   "n": "Carreteras de Malasia, Brunéi e Indonesia",
+   "ccs": [
+    "MY",
+    "BN",
+    "ID"
    ],
    "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
   }

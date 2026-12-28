@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import { countryAt } from '../../web/src/api/world.ts';
 import type { LezFile, LezRule, LezZone } from '../../web/src/nav/lez.ts';
-import { dist, encodePolyline, simplify, type LngLat } from '../../web/src/util/geo.ts';
+import { decodePolyline, dist, encodePolyline, pointInPolygon, simplify, type LngLat } from '../../web/src/util/geo.ts';
 
 const [out, before] = process.argv.slice(2), UA = { 'User-Agent': 'Atajo-datos/4.0 (+https://github.com/TsCesar/Atajo)', Accept: '*/*' };
 const json = async (u: string, o: RequestInit = {}) => { const r = await fetch(u, { ...o, headers: { ...UA, ...(o.headers as object) }, signal: AbortSignal.timeout(240000) }); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json() as Promise<any>; };
@@ -93,8 +93,7 @@ async function osm(today: string): Promise<LezZone[]> {
     // Terminada o de otra cosa («zona sin ondas electromagnéticas»)
     if (!big.length || (t.end_date && /^\d{4}-\d\d-\d\d$/.test(t.end_date) && t.end_date < today) || /electromagnetic|wave|LKW-Fahrverbot/i.test(`${t.description ?? ''} ${t.name ?? ''}`)) continue;
     const main = big.sort((a, b) => area(b) - area(a))[0], mid = main[Math.floor(main.length / 3)], cc = countryAt(mid) ?? '', start = t.start_date ?? t.opening_date ?? '';
-    // Francia sale de su base oficial
-    if (cc === 'FR' || !cc) continue;
+    if (!cc) continue;
     const r = rulesOf(t);
     // En Alemania todas piden la pegatina verde (Umweltbundesamt, «Umweltzonen in Deutschland», consultado el 28/12/2026)
     if (cc === 'DE' && !r.some((x) => x.de)) r.unshift({ who: 'all', de: 4 });
@@ -118,6 +117,9 @@ async function main() {
     }
   }
   if (!all.length) { console.log('Sin zonas'); process.exit(1); }
+  // Francia: manda su base oficial. De lo que no está en ella (París, por ejemplo) se da el límite, sin norma: la anotada puede ser vieja
+  const official = all.filter((z) => z.src === 'fr').flatMap((z) => z.p.map((x) => decodePolyline(x, 5))), dup = (z: LezZone) => z.p.some((x) => { const r = decodePolyline(x, 5), n = Math.max(1, Math.floor(r.length / 24)); return r.filter((_, i) => i % n === 0).some((p) => official.some((o) => pointInPolygon(p, [o]))); });
+  for (let i = all.length - 1; i >= 0; i--) if (all[i].src === 'osm' && all[i].cc === 'FR') { if (dup(all[i])) all.splice(i, 1); else delete all[i].r; }
   const file: LezFile = { v: 1, fecha: today, fuentes, zonas: all }, z = JSON.stringify(file);
   fs.writeFileSync(out, z);
   const by = new Map<string, number>(); for (const x of all) by.set(x.cc, (by.get(x.cc) ?? 0) + 1);

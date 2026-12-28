@@ -1,45 +1,4 @@
-20
-# Países que construye mundo.yml al cambiar este fichero. «paralelo=N» limita cuántos a la vez. Lote 20 (RC4, 28/12/2026): los tres que
-# quedaban (Islas Salomón y Tuvalu no pasaban la prueba de municipios, pensada para países grandes; Santa Elena no se pudo descargar),
-# Arabia Saudí, que faltaba en la lista porque Geofabrik no la nombra en el extracto del Golfo, y 36 territorios e islas más.
-paralelo=3
-SB
-TV
-SH
-SA
-RE
-GP
-MQ
-YT
-HK
-MO
-KM
-IM
-GG
-JE
-GU
-MP
+# Países que construye mundo.yml al cambiar este fichero. «paralelo=N» limita cuántos a la vez. Lote 21 (RC4, 28/12/2026): Samoa Americana,
+# el único que queda: en el lote 20, Geofabrik no dejó conectar.
+paralelo=1
 AS
-TT
-BB
-LC
-GD
-VC
-DM
-AG
-KN
-MS
-AI
-VG
-TC
-KY
-AW
-CW
-SX
-MF
-BL
-BM
-PM
-FK
-SM
-GI
