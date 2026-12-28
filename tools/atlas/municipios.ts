@@ -77,6 +77,17 @@ export function locator(ms: Muni[], order = (m: Muni) => m.km2): (p: LngLat) => 
   return (p) => { for (const m of g.get(`${Math.floor(p[0] * 10)},${Math.floor(p[1] * 10)}`) ?? []) if (inside(m, p)) return m; return null; };
 }
 
+/**
+ * Lo que cae fuera de todo contorno por poco: un puerto, una playa o una isla que el contorno no dibuja (en las Maldivas, casi todo).
+ * Es del municipio que haya más cerca, hasta a tres kilómetros.
+ */
+export const ashore = (find: (p: LngLat) => Muni | null) => (p: LngLat): Muni | null => {
+  const m = find(p);
+  if (m) return m;
+  for (const r of [0.6, 1.4, 3]) for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6, x = find([p[0] + (r * Math.cos(a)) / (111.32 * Math.max(0.05, Math.cos((p[1] * Math.PI) / 180))), p[1] + (r * Math.sin(a)) / 110.57]); if (x) return x; }
+  return null;
+};
+
 /** Nombres del nomenclátor que no son una población: provincias, comunidades urbanas, conurbaciones con todos sus nombres. */
 const NOTOWN = /^(provincia|departamento|municipio|municipalidad|comunidad|territorio|prefectura|distrito|greater|gran|mexiquense)\b|\b(prefecture|province|municipality|county|district|sector|community|new town)\b|\//;
 /** Hasta qué tamaño se acepta como ciudad un contorno que no es del nivel municipal: Berlín tiene 891 km²; Bangkok, 1.569; Tokio, 2.194. */

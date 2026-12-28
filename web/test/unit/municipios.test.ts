@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { assigner, cityOfFamous, core, joinTwins, nameByTown, plainName, readMunis, townNear, townsOf, type Town } from '../../../tools/atlas/municipios.ts';
+import { ashore, assigner, cityOfFamous, core, joinTwins, nameByTown, plainName, readMunis, townNear, townsOf, type Town } from '../../../tools/atlas/municipios.ts';
 import type { LngLat } from '../../src/util/geo.ts';
 
 /** Cuadrado de `km` de lado alrededor de un punto. */
@@ -21,6 +21,11 @@ test('municipio: el contorno más pequeño, vengan los puntos en el orden que ve
   assert.equal(find(A)!.name, 'Alicante'); assert.equal(find(B)!.name, 'San Vicente');
 });
 
+test('municipio: lo que cae en el agua por poco es del más cercano; lo de alta mar, de ninguno', async () => {
+  const A: LngLat = [73.5, 4.17], { find } = await prepare([row('locality', 'Malé', A, 2)], []), near = ashore(find);
+  assert.equal(find([73.5 + 2 / 111, 4.17]), null); assert.equal(near([73.5 + 2 / 111, 4.17])?.name, 'Malé', 'a un kilómetro de la orilla');
+  assert.equal(near([73.5 + 6 / 111, 4.17]), null, 'a cinco kilómetros');
+});
 test('municipio: una ciudad se reconoce por su nombre aunque sea de otro nivel, y sus distritos son parte de ella', async () => {
   const C: LngLat = [13.4, 52.52], rows = [row('region', 'Berlin', C, 30), row('locality', 'Mitte', C, 6), row('locality', 'Pankow', [13.42, 52.6], 6), ...Array.from({ length: 30 }, (_, i) => row('locality', `Ort ${i}`, [14 + (i % 6) * 0.2, 52 + Math.floor(i / 6) * 0.12], 12))];
   const { find } = await prepare(rows, [town('Berlín', C, 3700000, 280, ['Berlín', 'Berlin']), town('Mitte', C, 380000, 40), town('Pankow', [13.42, 52.6], 400000, 40)]);

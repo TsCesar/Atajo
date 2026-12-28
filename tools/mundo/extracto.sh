@@ -8,7 +8,7 @@ e=$1 v=$2 o=$3 UA='Atajo-datos/3.0 (+https://github.com/TsCesar/Atajo)'
 baja() { curl -fsSL --connect-timeout 20 --speed-limit 20000 --speed-time 90 --retry "$2" --retry-delay "$3" --retry-all-errors -A "$UA" -o "$o" "$1" && osmium fileinfo "$o" > /dev/null 2>&1; }
 baja "https://download.geofabrik.de/$e-$v.osm.pbf" 2 20 && { echo "Geofabrik: $e"; exit 0; }
 if [ "$v" = latest ]; then
-  f=${e//-/_}
+  f=${e%%/*}/$(tr - _ <<< "${e#*/}")
   # Allí España, Portugal o Senegal van en varios trozos
   case $e in
     europe/great-britain|europe/united-kingdom) f=europe/united_kingdom;; asia/gcc-states) f='asia/saudi_arabia asia/united_arab_emirates asia/qatar asia/kuwait asia/bahrain asia/oman';;

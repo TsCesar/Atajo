@@ -20,7 +20,7 @@ import { clean, diff, readState, writeState, type Change, type Row } from './est
 import { fromOsmFeature, fromOverture, lines, type Ghost } from './leer.ts';
 import { counts } from './informe.ts';
 import { address, quiet, tidy, type CleanStats } from './limpieza.ts';
-import { assigner, cityOfFamous, joinTwins, locator, type Muni, nameByTown, readMunis } from './municipios.ts';
+import { ashore, assigner, cityOfFamous, joinTwins, locator, type Muni, nameByTown, readMunis } from './municipios.ts';
 import { writePack } from './paquete.ts';
 
 const arg = (k: string, d = '') => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
@@ -104,8 +104,13 @@ if (cc !== 'ZZ') log(`${nameByTown(munis, places)} municipios con el nombre en o
     log(`${joinTwins(munis, counties)} contornos eran el mismo municipio que otro`);
   } else log(`${joinTwins(munis)} contornos eran el mismo municipio que otro`);
 }
-const muni = assigner(findMuni, counties, (p: AtlasPlace) => p.src === SRC.osm, regions);
+let muni = assigner(cc === 'ZZ' ? findMuni : ashore(findMuni), counties, (p: AtlasPlace) => p.src === SRC.osm, regions);
 muni.put(places);
+// Con contornos de menos de la mitad del país, «todo el municipio» sería mentira: mejor no decir de cuál es ninguno
+if (cc !== 'ZZ' && munis.length) {
+  const con = places.reduce((n, p) => n + (p.muni ? 1 : 0), 0) / Math.max(1, places.length);
+  if (con < 0.5) { log(`Solo el ${(con * 100).toFixed(0)} % cae en un municipio: este país va sin municipios`); for (const p of places) p.muni = undefined; muni = assigner(() => null, [], () => true); }
+}
 if (cc === 'ZZ') cityOfFamous(places);
 else log(`Repetidos, unidos: ${uniteSights(places)} monumentos y museos, ${uniteTwins(places)} negocios; fuera ${townNames(places)} nombres de negocios que llevaban los pueblos`);
 // Wikidata pone en un país cosas que tienen parte en él (carreteras, ríos): fuera lo que no cae en ninguno de sus municipios
