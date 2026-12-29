@@ -631,6 +631,8 @@ await test('mapas del mundo: lo que no está publicado se dice, y sin conexión 
   await p.click('.sheet .grab'); await p.waitForTimeout(250); await p.locator('.sheet-body .row', { hasText: 'Mapas sin conexión' }).click();
   await p.waitForSelector('h4:text-is("Europa")'); await p.fill('input[aria-label="Buscar qué descargar"]', 'japón'); await p.waitForSelector('text=«japón» no está entre los mapas publicados');
   await p.fill('input[aria-label="Buscar qué descargar"]', 'tokio'); await p.waitForSelector('text=/todavía sin mapas publicados/');
+  // El país que empieza por lo escrito, antes que los municipios que se llaman parecido (Portugalete)
+  await p.fill('input[aria-label="Buscar qué descargar"]', 'portu'); await p.waitForSelector('.page-body .row:has-text("Municipio")'); assert.equal((await p.locator('.page-body .row').first().innerText()).split('\n')[0], 'Portugal');
   // Un país en la lista cuya ficha no se puede leer: se dice, no se queda cargando
   await p.fill('input[aria-label="Buscar qué descargar"]', 'marrue'); await p.click('.page-body .row:has-text("Marruecos")'); await p.waitForSelector('text=No se ha podido leer la lista de zonas');
   off = true; await net(p, false); await p.reload(); await p.waitForSelector('.find-box'); await net(p, false);

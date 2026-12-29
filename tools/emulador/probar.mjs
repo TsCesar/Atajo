@@ -51,20 +51,10 @@ async function sysTap(id, ms = 15000) { return until(() => { sh('uiautomator dum
 const front = () => /(?:mResumedActivity|topResumedActivity|ResumedActivity).*?u0 (\S+)/.exec(sh('dumpsys activity activities'))?.[1] ?? '';
 const net = async (on) => { cut = !on; if (sdk >= 30) sh(`cmd connectivity airplane-mode ${on ? 'disable' : 'enable'}`); else { sh(`svc wifi ${on ? 'enable' : 'disable'}`); sh(`svc data ${on ? 'enable' : 'disable'}`); } await wait(on ? 9000 : 3000); };
 const home = async () => { for (let i = 0; i < 8; i++) { if (await page.locator('.find-box').isVisible().catch(() => false) && !(await page.locator('.page, .modal').count())) return; await page.evaluate(() => window.__atajo('back')); await wait(400); } };
-/**
- * Apunta cada petición que la página hace por la parte nativa y lo que tarda: se pone antes de que arranque la aplicación y se vuelve a
- * cargar. Solo para estas pruebas.
- */
-const spy = async () => {
-  await page.addInitScript(() => {
-    const real = window.AtajoNative, log = (window.__red = []), by = new Map(); if (!real) return;
-    window.AtajoNative = new Proxy({}, { get: (_, k) => (typeof real[k] !== 'function' ? real[k] : k === 'http' ? (...a) => { const x = { u: String(a[2]).split('?')[0].slice(0, 140), r: (/"Range":"bytes=([^"]*)"/.exec(a[3]) ?? [])[1], a: Math.round(performance.now()) }; by.set(a[0], x); log.push(x); return real.http(...a); } : (...a) => real[k](...a)), has: (_, k) => k in real });
-    let f; Object.defineProperty(window, '__atajo', { configurable: true, get: () => f && ((e, d) => { if (e === 'http' && by.has(d?.id)) Object.assign(by.get(d.id), { b: Math.round(performance.now()), s: d.status, e: d.error }); return f(e, d); }), set: (x) => { f = x; } });
-  });
-  await page.reload(); await page.waitForSelector('.find-box', { timeout: 60000 }); await wait(1500);
-};
-/** Peticiones desde un momento: las más lentas primero. */
-const slow = (from) => page.evaluate((from) => (window.__red ?? []).filter((x) => x.a >= from).map((x) => ({ ...x, ms: x.b ? x.b - x.a : null, a: Math.round(x.a - from), b: undefined })).sort((p, q) => (q.ms ?? 1e6) - (p.ms ?? 1e6)).slice(0, 25), from);
+/** Una marca en el registro del sistema, entre las peticiones que la parte nativa apunta ahí en las compilaciones depurables (Http.java). */
+const mark = (t) => sh(`log -t AtajoRed '== ${t}'`);
+/** Las peticiones desde una marca hasta otra, con lo que ha tardado cada una. */
+const trace = (from, to) => { const l = adb('logcat', '-d', '-v', 'time', '-s', 'AtajoRed:I').split('\n').filter((x) => x.includes('AtajoRed')).map((x) => x.replace(/^\S+ (\S+) I\/AtajoRed\s*\(\s*\d+\):/, '$1')), i = l.findLastIndex((x) => x.includes(`== ${from}`)), j = to ? l.findLastIndex((x) => x.includes(`== ${to}`)) : l.length; return l.slice(Math.max(0, i), j < 0 ? undefined : j + 1); };
 const extra = {};
 /** Se sale por los lados, queda bajo las barras o se desplaza de lado. */
 const layout = () => page.evaluate(() => {
@@ -104,11 +94,12 @@ if (sdk < 33) {
     await page.waitForSelector('.puck', { state: 'visible', timeout: 25000 }); await wait(6000); return (await layout()).join('; ') || 'nada fuera de sitio';
   });
   await test('buscar «farmacias» y pulsar Intro: lista y mapa', async () => {
-    await spy(); await wait(4000); const t0 = await page.evaluate(() => performance.now());
-    await page.click('.find-box'); await page.fill('input[type=search]', 'farmacias'); const t = Date.now(); await page.keyboard.press('Enter'); await page.waitForSelector('.row[data-id]', { timeout: 45000 }); const ms = Date.now() - t; extra.arranque = await slow(0); extra.farmacias = await slow(t0); await wait(5000);
+    // Arranque en frío, con las peticiones apuntadas desde el principio
+    sh(`am force-stop ${PKG}`); await wait(800); mark('arranque'); launch(); await attach(); await page.waitForSelector('.find-box', { timeout: 60000 }); await wait(5500);
+    await page.click('.find-box'); await page.fill('input[type=search]', 'farmacias'); mark('farmacias'); const t = Date.now(); await page.keyboard.press('Enter'); await page.waitForSelector('.row[data-id]', { timeout: 45000 }); const ms = Date.now() - t; mark('primera fila'); await wait(5000); extra.farmacias = trace('arranque');
     const k = await page.locator('.row[data-id]').count(); if (k < 5) throw new Error(`solo ${k}`); return `${k} farmacias en la lista, la primera a los ${ms} ms; ${await page.locator('.place-kind').first().innerText()}`;
   });
-  await test('buscar un sitio por su nombre', async () => { await home(); await page.click('.find-box'); await page.fill('input[type=search]', 'Karting GP León'); const t0 = await page.evaluate(() => performance.now()), t = Date.now(); await page.waitForSelector('.search .row:has-text("Karting")', { timeout: 45000 }); const ms = Date.now() - t; await wait(6000); extra.karting = await slow(t0); return `${ms} ms; ${(await page.locator('.search .row').first().innerText()).replace(/\s+/g, ' ').slice(0, 110)}`; });
+  await test('buscar un sitio por su nombre', async () => { await home(); await page.click('.find-box'); mark('karting'); await page.fill('input[type=search]', 'Karting GP León'); const t = Date.now(); await page.waitForSelector('.search .row:has-text("Karting")', { timeout: 45000 }); const ms = Date.now() - t; mark('karting a la vista'); await wait(6000); extra.karting = trace('karting'); return `${ms} ms; ${(await page.locator('.search .row').first().innerText()).replace(/\s+/g, ' ').slice(0, 110)}`; });
   await test('qué ver cerca', async () => { await home(); await page.locator('.hero-sights').first().click(); await page.waitForSelector('.xcard', { timeout: 60000 }); await wait(3000); const k = await page.locator('.xcard').count(); if (k < 5) throw new Error(`solo ${k}`); return `${k} fichas: ${(await page.locator('.xcard').first().innerText()).replace(/\s+/g, ' ').slice(0, 60)}…`; });
   let track = [];
   await test('enlace de otra aplicación, ruta y empezar a navegar', async () => {
@@ -145,7 +136,7 @@ if (sdk < 33) {
     await page.click('[aria-label=Ajustes]'); await page.waitForSelector('.page-head'); await wait(800); const a = await layout(); sh('settings put system user_rotation 1'); await wait(3000); await page.evaluate(() => { const c = getComputedStyle(document.documentElement), g = (k) => parseFloat(c.getPropertyValue(k)) || 0; window.__margen = { top: g('--sat'), right: g('--sar'), bottom: g('--sab'), left: g('--sal') }; }); const b = await layout(); shot('ajustes-girado'); sh('settings put system user_rotation 0'); await wait(2500); await home(); const l = [...a, ...b]; if (l.length) throw new Error(l.join('; ')); return 'nada fuera de sitio';
   });
   await test('descargar un país y usarlo sin conexión', async () => {
-    geo(1.5218, 42.5063); await page.click('[aria-label=Ajustes]'); await page.locator('.page-body .row:has-text("Mapas y descargas")').first().click(); await page.locator('.page-body .row:has-text("Mapas sin conexión")').first().click(); await page.fill('input[aria-label="Buscar qué descargar"]', 'Andorra'); await page.locator('.page-body .row:has-text("Andorra")').first().click(); await page.locator('button:has-text("Descargar")').first().click();
+    geo(1.5218, 42.5063); await page.click('[aria-label=Ajustes]'); await page.locator('.page-body .row:has-text("Mapas y descargas")').first().click(); await page.locator('.page-body .row:has-text("Mapas sin conexión")').first().click(); await page.fill('input[aria-label="Buscar qué descargar"]', 'Andorra'); await page.waitForSelector('.page-body h4.sec, .page-body .row:has-text("Andorra")'); await wait(2500); { const l = page.locator('.page-body .row:has-text("Andorra")'), first = (await l.first().innerText()).split('\n')[0]; if (first !== 'Andorra') throw new Error(`lo primero no es el país, sino «${first}»`); await l.first().click(); } await page.locator('button:has-text("Descargar")').first().click();
     const t = Date.now(); await page.waitForSelector('.dl-card >> text=/Hecho|instalad/i', { timeout: 420000 }); const s = Math.round((Date.now() - t) / 1000); shot('andorra-descargada'); await home(); for (let i = 0; i < 6; i++) { geo(1.5218, 42.5063); await wait(500); }
     await net(false); await page.click('.find-box'); await page.fill('input[type=search]', 'farmàcia'); await page.keyboard.press('Enter'); await page.waitForSelector('.row[data-id], .search .row', { timeout: 30000 }); const k = await page.locator('.row[data-id]').count(); await home();
     link('geo:42.5667,1.5976?q=42.5667,1.5976(Canillo)'); await page.click('text=Cómo llegar'); await page.waitForSelector('.route-card', { timeout: 60000 }); const card = (await page.locator('.route-card').first().innerText()).replace(/\s+/g, ' '); shot('ruta-sin-conexion'); await net(true); if (!/Sin conexión/.test(card)) throw new Error(card); return `${s} s de descarga; sin red, ${k} farmacias y ruta: ${card.slice(0, 90)}`;

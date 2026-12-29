@@ -164,8 +164,10 @@ export function WorldPicker() {
   if (w && pick.value?.k === 'country') return <Country c={pick.value.c} world={w} onClose={() => (pick.value = null)} />;
   if (pick.value?.k === 'region') return <RegionPick r={pick.value.r} c={pick.value.c} onClose={() => (pick.value = null)} />;
   if (pick.value?.k === 'part') return <Part p={pick.value} onClose={() => (pick.value = null)} />;
-  const f = fold(q.value), list = (w?.paises ?? []).filter((c) => !f || fold(c.n).includes(f)), home = here.value?.country, conts = [...new Set(list.map((c) => c.k))].sort((a, b) => Number(b === home?.k) - Number(a === home?.k) || a.localeCompare(b, 'es'));
-  const chosen = many.value ? list.filter((c) => many.value!.has(c.cc)) : [];
+  // Un país que empieza por lo escrito va delante de las regiones y los municipios que se llaman parecido (Andorra, antes que Andorra la Vieja)
+  const f = fold(q.value), hits = (w?.paises ?? []).filter((c) => !f || fold(c.n).includes(f)), first = f.length > 1 ? hits.filter((c) => fold(c.n).startsWith(f)).sort((a, b) => a.n.length - b.n.length) : [], list = hits.filter((c) => !first.includes(c)), home = here.value?.country, conts = [...new Set(list.map((c) => c.k))].sort((a, b) => Number(b === home?.k) - Number(a === home?.k) || a.localeCompare(b, 'es'));
+  const land = (c: WorldCountry) => <Row key={c.cc} lead={many.value ? <span class={`check ${many.value.has(c.cc) ? 'on' : ''}`} role="checkbox" aria-checked={many.value.has(c.cc)}>{many.value.has(c.cc) && <Icon n="check" s={14} />}</span> : <i class="dot"><Icon n="map-trifold" s={18} /></i>} title={c.n} sub={`${mb(c.t)}${c.z > 1 ? ` · ${c.z} zonas` : ''}`} end={many.value ? undefined : <Icon n="caret-right" s={18} />} onClick={() => { if (many.value) { const s = new Set(many.value); if (!s.delete(c.cc)) s.add(c.cc); many.value = s; } else pick.value = { k: 'country', c }; }} />;
+  const chosen = many.value ? (w?.paises ?? []).filter((c) => many.value!.has(c.cc)) : [];
   const several = async () => {
     const ds = (await Promise.all(chosen.map(loadCountry))).filter((d): d is CountryDetail => !!d), os = await Promise.all(ds.map((d) => offer(d)));
     // La red internacional que una los países elegidos va con ellos
@@ -182,6 +184,7 @@ export function WorldPicker() {
       {!q.value && here.value && <Row lead={<i class="dot pink"><Icon n="gps-fix" s={18} /></i>} title={`Donde estás: ${here.value.zone.n}`} sub={`${here.value.country.n === here.value.zone.n ? '' : `${here.value.country.n} · `}${mb(sizeOf(here.value.zone))}`} onClick={() => (pick.value = { k: 'country', c: here.value!.country })} />}
       {!q.value && route && <Row lead={<i class="dot"><Icon n="road-horizon" s={18} /></i>} title="El corredor de tu ruta" sub="Mapa a lo largo del recorrido, con rutas y búsqueda de las zonas por las que pasa" onClick={() => (pick.value = { k: 'part', name: 'Corredor de la ruta', kind: 'Corredor', box: null, keys: tilesAlong(route.line.coords), line: route.line.coords })} />}
       {!q.value && <Row lead={<i class="dot"><Icon n="frame-corners" s={18} /></i>} title="Lo que se ve en el mapa" sub="Acerca o aleja el mapa antes de entrar" onClick={() => { const b = view.box as BBox, keys = tilesOf(b); if (keys.length > 60000) return say('La zona es demasiado grande: acerca el mapa o descarga el país'); pick.value = { k: 'part', name: 'Zona del mapa', kind: 'Zona', box: b, keys }; }} />}
+      {first.map(land)}
       {q.value && w && regs.value.map((r) => { const c = w.paises.find((x) => x.cc === r.cc); return c && <Row key={`r:${r.cc}:${r.name}`} lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={r.parts?.length === 1 && !r.box ? `Provincia de ${r.name}`.replace(/^Provincia de (Comunidad|Región|Principado|Islas|La Rioja|Cantabria|Navarra|Asturias|Ceuta|Melilla)/, '$1') : r.name} sub={`Región · ${c.n}`} onClick={() => (pick.value = { k: 'region', r, c })} />; })}
       {q.value && towns.value.map((t) => <Row key={`${t.name}${t.at}`} lead={<i class="dot"><Icon n="buildings" s={18} /></i>} title={t.name} sub={`Municipio · ${w?.paises.find((c) => c.cc === t.cc)?.n ?? `${countryName(t.cc)}, todavía sin mapas publicados`}`} onClick={() => void town(t)} />)}
       {w === undefined && <Spinner label="Consultando los mapas disponibles" />}
@@ -192,10 +195,10 @@ export function WorldPicker() {
           {conts.map((k) => (
             <section key={k}>
               <h4 class="sec">{k}</h4>
-              {list.filter((c) => c.k === k).sort((a, b) => Number(b.cc === home?.cc) - Number(a.cc === home?.cc)).map((c) => <Row key={c.cc} lead={many.value ? <span class={`check ${many.value.has(c.cc) ? 'on' : ''}`} role="checkbox" aria-checked={many.value.has(c.cc)}>{many.value.has(c.cc) && <Icon n="check" s={14} />}</span> : <i class="dot"><Icon n="map-trifold" s={18} /></i>} title={c.n} sub={`${mb(c.t)}${c.z > 1 ? ` · ${c.z} zonas` : ''}`} end={many.value ? undefined : <Icon n="caret-right" s={18} />} onClick={() => { if (many.value) { const s = new Set(many.value); if (!s.delete(c.cc)) s.add(c.cc); many.value = s; } else pick.value = { k: 'country', c }; }} />)}
+              {list.filter((c) => c.k === k).sort((a, b) => Number(b.cc === home?.cc) - Number(a.cc === home?.cc)).map(land)}
             </section>
           ))}
-          {!list.length && !towns.value.length && !regs.value.length && <p class="hint">«{q.value}» no está entre los mapas publicados.</p>}
+          {!hits.length && !towns.value.length && !regs.value.length && <p class="hint">«{q.value}» no está entre los mapas publicados.</p>}
           {!q.value && w.paises.length > 1 && (many.value ? <><Btn n="download-simple" kind="main" class="sticky" disabled={!chosen.length} label={chosen.length ? `Descargar ${chosen.length} ${chosen.length === 1 ? 'país' : 'países'} (${mb(chosen.reduce((s, c) => s + c.t, 0))})` : 'Elige uno o varios países'} onClick={() => void several()} /><Btn label="Cancelar" onClick={() => (many.value = null)} /></> : <Btn n="check" label="Elegir varios países" onClick={() => (many.value = new Set())} />)}
           <p class="fine">{w.paises.length} países disponibles{cached.value ? ' (lista guardada, sin conexión)' : ''}. Se irán añadiendo más sin tener que actualizar la aplicación.</p>
         </>

@@ -153,6 +153,7 @@ public class MainActivity extends Activity {
         locator = new Locator(this);
         voice = new Voice(this);
         Http.AGENT = Http.agent(getPackageManagerVersion());
+        Http.trace = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         net = new NetWatch(this);
         net.start();
         power = new PowerWatch(this, new Handler(Looper.getMainLooper()));

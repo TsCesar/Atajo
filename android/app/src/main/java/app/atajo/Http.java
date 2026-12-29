@@ -1,5 +1,6 @@
 package app.atajo;
 
+import android.os.SystemClock;
 import android.util.Log;
 
 import org.json.JSONException;
@@ -10,6 +11,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.net.InetAddress;
 import java.net.SocketTimeoutException;
 import java.net.URL;
 import java.util.Collections;
@@ -39,6 +41,30 @@ final class Http {
         return "Atajo/" + version + " (+https://github.com/TsCesar/Atajo; app.atajo)";
     }
     private static final int MAX = 48 * 1024 * 1024;
+    /** Solo en las compilaciones depurables, que no se distribuyen: apunta en el registro del sistema lo que tarda cada petición. */
+    static volatile boolean trace;
+    private final Map<String, Boolean> seen = new ConcurrentHashMap<String, Boolean>();
+
+    private void note(String url, String headers, int status, String error, long asked, long began) {
+        long now = SystemClock.elapsedRealtime();
+        int r = headers.indexOf("bytes=");
+        Log.i("AtajoRed", asked + " cola " + (began - asked) + " tarda " + (now - began) + " estado " + status + (error == null ? "" : " " + error)
+                + " " + url.split("\\?")[0] + (r < 0 ? "" : " " + headers.substring(r, headers.indexOf('"', r))));
+    }
+
+    /** Las direcciones de un servidor y lo que se tarda en saberlas, la primera vez que se le pide algo. */
+    private void resolve(String url) {
+        try {
+            String h = new URL(url).getHost();
+            if (seen.put(h, Boolean.TRUE) != null) return;
+            long t = SystemClock.elapsedRealtime();
+            StringBuilder b = new StringBuilder();
+            for (InetAddress a : InetAddress.getAllByName(h)) b.append(' ').append(a.getHostAddress());
+            Log.i("AtajoRed", "direcciones de " + h + " en " + (SystemClock.elapsedRealtime() - t) + " ms:" + b);
+        } catch (IOException e) {
+            Log.i("AtajoRed", "sin dirección: " + e);
+        }
+    }
 
     static final class Body {
         final byte[] data;
@@ -90,12 +116,15 @@ final class Http {
     }
 
     void request(final int id, final String method, final String url, final String headers, final String body, final int timeout) {
+        final long asked = SystemClock.elapsedRealtime();
         try {
             pool.execute(new Runnable() {
                 @Override
                 public void run() {
                     int status = 0;
                     String error = null;
+                    long began = SystemClock.elapsedRealtime();
+                    if (trace) resolve(url);
                     try {
                         status = run1(id, method, url, headers, body, timeout);
                     } catch (SocketTimeoutException e) {
@@ -106,6 +135,7 @@ final class Http {
                     } finally {
                         live.remove(id);
                     }
+                    if (trace) note(url, headers, status, error, asked, began);
                     if (cancelled.remove(id) != null) {
                         done.remove(String.valueOf(id));
                         return;
