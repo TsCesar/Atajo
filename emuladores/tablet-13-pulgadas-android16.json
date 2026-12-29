@@ -6,165 +6,160 @@
  "density": "Physical density: 320",
  "webview": "133.0.6943.137",
  "ram": "MemTotal:        4014268 kB",
- "s": 456,
+ "s": 397,
  "rows": [
   {
    "title": "se pone encima de la RC3 y conserva lo guardado",
    "ok": true,
-   "s": 44.493,
+   "s": 37.514,
    "info": "casa, favoritos, tema y consumo"
   },
   {
    "title": "primer arranque",
    "ok": true,
-   "s": 12.014,
-   "info": "4668 ms hasta la actividad; ventana 1280×800, densidad 2, WebGL 2"
+   "s": 11.1,
+   "info": "3712 ms hasta la actividad; ventana 1280×800, densidad 2, WebGL 2"
   },
   {
    "title": "permiso de ubicación y posición en el mapa",
    "ok": true,
-   "s": 22.258,
+   "s": 21.302,
    "info": "nada fuera de sitio"
   },
   {
    "title": "buscar «farmacias» y pulsar Intro: lista y mapa",
    "ok": true,
-   "s": 37.547,
-   "info": "60 farmacias en la lista, la primera a los 8096 ms; 210 o más sitios cerca de ti"
+   "s": 31.437,
+   "info": "60 farmacias en la lista, la primera a los 6310 ms; 201 o más sitios cerca de ti"
   },
   {
    "title": "otra vez con la aplicación recién abierta, escribiendo como una persona",
    "ok": true,
-   "s": 45.312,
-   "info": "la primera a los 9372 ms; 50 en la lista"
+   "s": 35.105,
+   "info": "la primera a los 3479 ms; 49 en la lista"
   },
   {
    "title": "buscar un sitio por su nombre",
    "ok": true,
-   "s": 15.402,
-   "info": "5661 ms; Karting Gp León (Villaturiel) Karting, 24226, Villaturiel, León 6,8 km"
+   "s": 11.088,
+   "info": "2899 ms; Karting Gp León (Villaturiel) Karting, 24226, Villaturiel, León 6,8 km"
   },
   {
    "title": "qué ver cerca",
    "ok": true,
-   "s": 7.108,
+   "s": 6.694,
    "info": "109 fichas: Catedral de León Religioso · 90 m…"
   },
   {
    "title": "enlace de otra aplicación, ruta y empezar a navegar",
    "ok": true,
-   "s": 20.674,
-   "info": "9 min Llegas a las 12:20, las 13:20 allí 2,2 km Por Calle la Serna y Avenida Príncipe de Asturias La más rápid (214 puntos)"
+   "s": 16.722,
+   "info": "9 min Llegas a las 12:36, las 13:36 allí 2,2 km Por Calle la Serna y Avenida Príncipe de Asturias La más rápid (214 puntos)"
   },
   {
    "title": "navegar con el GPS del emulador",
    "ok": true,
-   "s": 41.488,
-   "info": "12:20 9 min 2,2 km → 12:18 6 min 1,6 km; velocidad 33 km/h; con notificación"
+   "s": 41.41,
+   "info": "12:36 9 min 2,2 km → 12:34 6 min 1,6 km; velocidad 33 km/h; con notificación"
   },
   {
    "title": "girar el aparato en plena ruta, y volver",
    "ok": true,
-   "s": 10.418,
+   "s": 9.5,
    "info": "girado: 800×1280; nada fuera de sitio"
   },
   {
    "title": "pantalla apagada: la ruta sigue",
    "ok": true,
-   "s": 12.048,
+   "s": 11.886,
    "info": "servicio de ubicación en marcha con la pantalla apagada"
   },
   {
    "title": "sin conexión y de vuelta, sin perder la ruta",
    "ok": true,
-   "s": 16.645,
+   "s": 15.475,
    "info": "«Sin internet Sigues con la ruta y los mapas guardados»"
   },
   {
    "title": "Android cierra la aplicación entera en plena ruta: vuelve a abrirse y sigue sola",
    "ok": true,
-   "s": 13.025,
-   "info": "otra vez guiando a los 11 s"
+   "s": 11.913,
+   "info": "otra vez guiando a los 12 s"
   },
   {
-   "title": "la cierra otra vez con la pantalla apagada: lo avisa, y al encenderla ofrece seguir",
+   "title": "la cierra otra vez enseguida, con la pantalla apagada: lo avisa, y al tocar el aviso sigue",
    "ok": true,
-   "s": 20.929,
-   "info": "avisa y ofrece seguir"
+   "s": 18.456,
+   "info": "avisa, y al encender la pantalla ofrece seguir"
   },
   {
    "title": "cerrar la aplicación en plena ruta y retomarla",
    "ok": true,
-   "s": 24.606,
+   "s": 20.887,
    "info": "pregunta, y sigue por la misma ruta"
   },
   {
    "title": "atrás: cierra lo que hay abierto y, sin nada, sale al escritorio",
    "ok": true,
-   "s": 12.362,
+   "s": 9.234,
    "info": "al salir queda com.google.android.apps.nexuslauncher"
   },
   {
    "title": "ajustes, de pie y tumbado",
    "ok": true,
-   "s": 12.088,
+   "s": 11.353,
    "info": "nada fuera de sitio"
   },
   {
    "title": "descargar un país y usarlo sin conexión",
    "ok": true,
-   "s": 39.407,
-   "info": "0 s de descarga; sin red, 26 farmacias y ruta: 16 min Llegas a las 12:30, las 13:30 allí 11 km Por CG-2 Sin conexión La más rápida 9 rada"
+   "s": 38.456,
+   "info": "0 s de descarga; sin red, 26 farmacias y ruta: 16 min Llegas a las 12:46, las 13:46 allí 11 km Por CG-2 Sin conexión La más rápida 9 rada"
   },
   {
    "title": "memoria y fallos",
    "ok": true,
-   "s": 0.198,
-   "info": "132 MB de memoria propia; sin fallos en el registro"
+   "s": 0.156,
+   "info": "128 MB de memoria propia; sin fallos en el registro"
   }
  ],
  "red": {
   "farmacias": [
-   "12:09:29.248 == arranque",
-   "12:09:40.409 direcciones de api.open-meteo.com en 50 ms: 167.114.211.86",
-   "12:09:43.517 165073 cola 6 tarda 3159 estado 200 https://api.open-meteo.com/v1/forecast",
-   "12:09:52.093 == farmacias",
-   "12:09:53.136 direcciones de github.com en 25 ms: 140.82.112.3",
-   "12:09:54.400 177820 cola 13 tarda 1288 estado 206 https://github.com/TsCesar/Atajo/releases/download/lugares/lugares-es-2026-12-28-e2a10e.atl bytes=168729068-168765124",
-   "12:09:55.257 direcciones de release-assets.githubusercontent.com en 0 ms: 185.199.110.133 185.199.111.133 185.199.108.133 185.199.109.133",
-   "12:09:55.329 179967 cola 11 tarda 73 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=17920773-18003915",
-   "12:09:55.713 180319 cola 2 tarda 113 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=164563306-164598395",
-   "12:09:58.854 183443 cola 64 tarda 69 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=10764763-10823813",
-   "12:09:59.045 183488 cola 30 tarda 249 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=17892295-17920772",
-   "12:09:59.143 183533 cola 15 tarda 317 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=18003916-18015724",
-   "12:10:00.237 == primera fila",
-   "12:10:00.852 185555 cola 4 tarda 14 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=17908379-17916525",
-   "12:10:00.859 185556 cola 5 tarda 19 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=18075083-18084523",
-   "12:10:00.865 185555 cola 5 tarda 26 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=18015725-18031972"
+   "12:25:40.008 == arranque",
+   "12:25:48.955 direcciones de api.open-meteo.com en 6 ms: 167.114.211.86",
+   "12:25:58.248 == farmacias",
+   "12:25:59.194 direcciones de github.com en 15 ms: 140.82.112.4",
+   "12:26:00.675 157792 cola 1 tarda 1496 estado 206 https://github.com/TsCesar/Atajo/releases/download/lugares/mas-es-2026-12-29-40f4f5.atl bytes=79777-82459",
+   "12:26:00.826 157785 cola 8 tarda 1647 estado 206 https://github.com/TsCesar/Atajo/releases/download/lugares/lugares-es-2026-12-28-e2a10e.atl bytes=168729068-168765124",
+   "12:26:01.151 direcciones de release-assets.githubusercontent.com en 0 ms: 185.199.108.133 185.199.109.133 185.199.110.133 185.199.111.133",
+   "12:26:01.245 159764 cola 1 tarda 94 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=17925751-18003915",
+   "12:26:01.460 159935 cola 3 tarda 136 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/f0d59f4a-f800-4dca-9c3c-ca934ff9fccd bytes=562682-568330",
+   "12:26:03.246 161824 cola 1 tarda 35 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=17916526-17925750",
+   "12:26:03.373 161806 cola 30 tarda 151 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=10764763-10823813",
+   "12:26:03.483 161835 cola 0 tarda 261 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=18003916-18015724",
+   "12:26:04.062 147558 cola 5 tarda 15113 estado 0 timeout https://api.open-meteo.com/v1/forecast",
+   "12:26:04.617 == primera fila",
+   "12:26:04.842 163405 cola 14 tarda 37 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=18015725-18031972",
+   "12:26:04.848 163397 cola 8 tarda 57 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=17892295-17908378",
+   "12:26:04.963 163504 cola 44 tarda 29 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/f0d59f4a-f800-4dca-9c3c-ca934ff9fccd bytes=52611-57798"
   ],
   "veterinarios": [
-   "12:10:41.101 == veterinarios",
-   "12:10:44.007 228496 cola 219 tarda 13 estado 0 offline https://photon.komoot.io/api/",
-   "12:10:44.044 228740 cola 1 tarda 24 estado 0 offline https://photon.komoot.io/api/",
-   "12:10:44.051 228766 cola 1 tarda 5 estado 0 offline https://photon.komoot.io/api/",
-   "12:10:44.061 228776 cola 1 tarda 6 estado 0 offline https://photon.komoot.io/api/",
-   "12:10:46.799 direcciones de release-assets.githubusercontent.com en 24 ms: 185.199.110.133 185.199.111.133 185.199.108.133 185.199.109.133",
-   "12:10:46.965 231464 cola 33 tarda 189 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=206414557-206453920",
-   "12:10:50.560 == primera fila"
+   "12:26:41.609 == veterinarios",
+   "12:26:42.320 200036 cola 0 tarda 898 estado 200 https://photon.komoot.io/api/",
+   "12:26:45.094 203503 cola 1 tarda 204 estado 206 https://github.com/TsCesar/Atajo/releases/download/lugares/lugares-es-2026-12-28-e2a10e.atl bytes=206414557-206453920",
+   "12:26:45.175 == primera fila",
+   "12:26:45.640 203543 cola 11 tarda 700 estado 206 https://github.com/TsCesar/Atajo/releases/download/lugares/mas-es-2026-12-29-40f4f5.atl bytes=704805-723297"
   ],
   "karting": [
-   "12:11:05.296 == karting a la vista",
-   "12:11:06.733 251381 cola 34 tarda 40 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/4726c4b0-acff-4265-938e-1cb3fbd53ca5 bytes=233010043-233017906",
-   "12:11:06.807 251490 cola 2 tarda 36 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/2d2881da-82a1-44b1-8be6-a0c2baa3eaf1 bytes=8155728-8169532",
-   "12:11:07.652 252162 cola 98 tarda 113 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=279390619-279406080",
-   "12:11:09.869 254478 cola 6 tarda 107 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/2d2881da-82a1-44b1-8be6-a0c2baa3eaf1 bytes=8673199-8724741",
-   "12:11:10.599 255113 cola 22 tarda 185 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/4726c4b0-acff-4265-938e-1cb3fbd53ca5 bytes=99775364-99791642",
-   "12:11:10.751 255304 cola 81 tarda 87 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=99503859-99516939",
-   "12:11:10.782 255131 cola 5 tarda 368 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/4726c4b0-acff-4265-938e-1cb3fbd53ca5 bytes=99710418-99718465",
-   "12:11:10.857 255170 cola 9 tarda 399 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/4726c4b0-acff-4265-938e-1cb3fbd53ca5 bytes=14092554-14142385",
-   "12:11:10.940 255622 cola 0 tarda 39 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=92383342-92405948",
-   "12:11:11.075 255297 cola 1 tarda 498 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=99406661-99423408",
-   "12:11:11.136 255177 cola 11 tarda 670 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/4726c4b0-acff-4265-938e-1cb3fbd53ca5 bytes=14044236-14066501"
+   "12:26:54.037 == karting a la vista",
+   "12:26:54.242 212806 cola 1 tarda 49 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=265641020-265656490",
+   "12:26:54.737 213313 cola 1 tarda 37 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/df6bafb9-7af6-4638-a4fe-2cfe74303f11 bytes=8673220-8724762",
+   "12:26:54.891 213437 cola 0 tarda 68 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/4726c4b0-acff-4265-938e-1cb3fbd53ca5 bytes=14092554-14142385",
+   "12:26:54.921 213431 cola 2 tarda 101 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=279390619-279406080",
+   "12:26:54.929 213437 cola 9 tarda 96 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/4726c4b0-acff-4265-938e-1cb3fbd53ca5 bytes=14044236-14066501",
+   "12:26:54.971 213435 cola 4 tarda 146 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/4726c4b0-acff-4265-938e-1cb3fbd53ca5 bytes=99775364-99791642",
+   "12:26:54.990 213436 cola 4 tarda 164 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/4726c4b0-acff-4265-938e-1cb3fbd53ca5 bytes=99710418-99718465",
+   "12:26:56.654 215214 cola 1 tarda 53 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=99406661-99423408"
   ]
  }
 }
