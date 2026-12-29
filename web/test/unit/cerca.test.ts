@@ -8,6 +8,7 @@ import { Gazetteer } from '../../src/search/gazetteer.ts';
 import { parseIntent, settle } from '../../src/search/intent.ts';
 import { WorldRegions } from '../../src/search/regions.ts';
 import { match, tokens } from '../../src/search/text.ts';
+import { AtlasSet } from '../../src/atlas/set.ts';
 
 type P = [number, number];
 const json = (f: string) => JSON.parse(fs.readFileSync(new URL(`../../public/${f}`, import.meta.url), 'utf8')), G = new Gazetteer(json('ciudades.json'), new WorldRegions(json('regiones.json')));
@@ -33,7 +34,7 @@ test('el nombre entero de una población no es un tipo de sitio en otra', () => 
   assert.deepEqual(kind('farmacias de Ávila'), ['category', 'Ávila']); assert.deepEqual(kind('veterinario de Mansilla de las Mulas'), ['category', 'Mansilla de las Mulas']);
 });
 test('una población con una errata, por cualquiera de sus nombres', () => {
-  assert.equal(G.like('Llieda', 'ES')[0]?.name, 'Lérida'); assert.equal(G.like('Brcelona', 'ES')[0]?.name, 'Barcelona'); assert.ok(muniTails('x', [], null).length === 0);
+  assert.equal(G.like('Llieda', 'ES')[0]?.name, 'Lérida'); assert.deepEqual([G.like('New Orlens', 'ES').length, G.like('New Orlens', 'ES', undefined, 300000)[0]?.cc], [0, 'US']); assert.equal(G.like('Brcelona', 'ES')[0]?.name, 'Barcelona'); assert.ok(muniTails('x', [], null).length === 0);
 });
 
 test('lo que hay al lado va antes que lo que se llama igual a cientos de kilómetros', () => {
@@ -56,6 +57,8 @@ test('«estación Osorno», «estación de tren de Santa Lucía»: la de aquí, 
   const r = ask('estación Osorno', [st('Estación Osorno', [-73.14, -40.57], 'Osorno'), st('Osorno', [-4.357, 42.414], 'Osorno la Mayor')], MADRID, osorno); assert.deepEqual([r.first.at[1], r.sure], [42.414, true]);
   const lc: TailPlace = { name: 'Santa Lucía', at: [-60.98, 13.9], cc: 'LC', town: true, strong: true, wide: true, r: 0, said: ['santa', 'lucia'], inside: (at) => at[0] < -60 && at[0] > -62 };
   const s = ask('estación de tren de Santa Lucía', [st('Venezia Santa Lucia', [12.32, 45.44], 'Venecia'), st('Santa Lucía', [-5.64, 42.875], 'La Pola de Gordón')], MADRID, lc); assert.equal(s.first.name, 'Santa Lucía');
+  // La de aquí puede constar con su nombre entero
+  const t = ask('estación Osorno', [st('Estación Osorno', [-73.14, -40.57], 'Osorno'), st('Estación de Osorno', [-4.357, 42.414], 'Osorno la Mayor')], MADRID, osorno); assert.deepEqual([t.first.at[1], t.sure], [42.414, true]);
   // Si se ha dicho el país, es allí
   assert.equal(ask('estación Osorno, Chile', [st('Estación Osorno', [-73.14, -40.57], 'Osorno'), st('Osorno', [-4.357, 42.414])], MADRID, { ...osorno, land: true, said: ['osorno', 'chile'] }).first.at[1], -40.57);
 });
@@ -87,4 +90,19 @@ test('parecidos: lo lejano que solo coincide en palabras corrientes no se enseñ
 });
 test('lo que solo se parece cuenta la mitad de lo que dice esa palabra', () => {
   assert.deepEqual(match(tokens('Poal Llieda'), 'Aeropuerto de Yeda').soft, ['llieda']); assert.deepEqual(match(tokens('Poal Lleida'), 'Poal Lleida').soft, []);
+});
+test('…pero una letra de once no lo hace otro, y si su nombre entero está en lo escrito se enseña aunque esté lejos', () => {
+  assert.deepEqual(match(tokens('Conjunto conventual de Novodevichy'), 'Monasterio Novodévichi').soft, []);
+  const w = new Map([['fort', 6], ['john', 5], ['north', 5], ['peace', 6], ['regional', 4], ['aeropuerto', 3], ['airport', 3]]), at: P = [-120.74, 56.24], q = 'Fort St John / North Peace Regional Airport';
+  const r = ranked(tokens(q), q, [[place('North Peace Regional Airport', at, { kind: 'Aeropuerto', icon: 'airport' }), place('Peace Food Mart', at)]], MADRID, undefined, false, w);
+  assert.deepEqual(r.hits.map((p) => p.name), ['North Peace Regional Airport']); assert.equal(r.sure, false);
+});
+test('una aldea que se llama justo así a siete mil kilómetros no tapa el pueblo de aquí con una errata', () => {
+  const padua: P = [11.88, 45.41], town = { kind: 'Pueblo', icon: 'town' };
+  const r = ask('Sarmola', [place('Sarmola', [79.19, 30.29], { ...town, kind: 'Aldea' }), place('Sarmeola', NEAR(padua, 5), town)], padua); assert.equal(r.first.name, 'Sarmeola'); assert.equal(r.sure, false);
+});
+test('nadie lleva esa palabra aunque su trozo del índice esté lleno: se mira donde puede estar bien escrita', async () => {
+  const row = (name: string, i: number) => ({ layer: 'turismo', cell: 0, i, name, at: MADRID, cat: 'peak', q: 80, imp: 0.4, state: 'activo', town: 'Madrid' }), asked: boolean[] = [];
+  const file = { dir: async () => ({}), byName: async (_: string[], o: { slip?: boolean }) => { asked.push(!!o.slip); return { rows: (o.slip ? ['Abantos', 'Abanto'] : Array.from({ length: 80 }, (_x, i) => `Aabenraa ${i}`)).map((n, i) => row(n, i + (o.slip ? 100 : 0))), complete: true, word: 'aabntos' }; } };
+  const l = await new AtlasSet((async () => ({ cc: 'ES', ver: '1', file })) as never).byName(tokens('Aabntos'), { ccs: ['ES'], at: MADRID }); assert.equal(l.places[0]?.name, 'Abantos'); assert.deepEqual(asked, [false, true]);
 });

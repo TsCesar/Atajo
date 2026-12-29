@@ -219,11 +219,12 @@ export class AtlasSet {
   async byName(q: Tokens, o: { ccs: string[]; at?: LngLat | null; radius?: number; signal?: AbortSignal; limit?: number; layers?: Layer[]; /** nada lleva todas las palabras: también vale lo que lleve alguna y nada que no se haya pedido */ loose?: boolean }): Promise<{ places: Place[]; missing: string[] }> {
     const { packs, missing } = await this.packs(o.ccs, o.signal, o.at), out: { p: Place; s: number }[] = [], got = new Set<string>();
     await Promise.all(packs.map(async (k) => {
-      const words = q.key.filter((w) => !/^\d+$/.test(w)), typed = q.key.some(isTypeWord);
+      const words = q.key.filter((w) => !/^\d+$/.test(w)), typed = q.key.some(isTypeWord), seen = new Set<string>();
       let whole = false;
       const add = (name: string, alt: string | undefined, extra: string, mk: () => Place, at: LngLat, imp: number, state: string) => {
         let m = match(q, name, extra), p: Place | undefined;
         if (alt) for (const a of alt.split('|')) { const x = match(q, a, extra); if (x.score > m.score + 0.01) m = x; }
+        for (const w of m.hit) seen.add(w);
         // «Edgware station»: la estación se llama «Edgware» a secas, y cien negocios de Edgware Road la tapaban
         if (typed && !m.exact && m.inName && typedAs(q, name, (p = mk()).kind ?? '')) m = { ...m, score: Math.max(m.score, 0.97), complete: true };
         // De algo conocido vale con la mitad de su nombre: «Casa, talleres y museo Plantin» es el Museo Plantin-Moretus
@@ -233,6 +234,14 @@ export class AtlasSet {
         const s = m.score * 4 + (m.exact ? 1.2 : 0) + (m.complete ? 1 : 0) + imp * 2 + (o.at ? 1.4 / (1 + d / 20000) + 0.5 / (1 + d / 150000) : 0) - (state === 'cerrado' ? 1.2 : 0);
         out.push({ p: p ?? mk(), s });
       };
+      const rows = (l: NameRow[]) => {
+        for (const x of l) {
+          const key = `${k.cc}:${x.layer}:${x.cell}:${x.i}`;
+          if (got.has(key)) continue;
+          got.add(key);
+          add(x.name, x.alt, x.town, () => fromRow(x, k.cc, k.ver), x.at, x.imp, x.state);
+        }
+      };
       // Por la palabra más rara. Si nada lleva todas, esa palabra puede no estar en el nombre registrado («Karting GP de
       // León» consta como «Indoor Kart León»): se sigue con la siguiente
       let left = words.length ? [...words, ...words.flatMap((w) => pairOf(w) ?? [])] : q.key, complete = true;
@@ -241,14 +250,12 @@ export class AtlasSet {
         if (!n) complete = r.complete;
         // Una palabra que casi nadie lleva en el nombre puede ser una errata que también tiene alguna ficha («Sagrada Famila»)
         few = r.rows.length < 60;
-        for (const x of r.rows) {
-          const key = `${k.cc}:${x.layer}:${x.cell}:${x.i}`;
-          if (got.has(key)) continue;
-          got.add(key);
-          add(x.name, x.alt, x.town, () => fromRow(x, k.cc, k.ver), x.at, x.imp, x.state);
-        }
+        rows(r.rows);
         if (!r.word) break;
-        left = left.filter((w) => w !== r.word);
+        const w = r.word;
+        left = left.filter((x) => x !== w);
+        // En su trozo del índice hay muchos nombres y ninguno la lleva: «Aabntos» cae junto a «Aabenraa», y no junto a «Abantos»
+        if (!whole && !seen.has(w) && w.length >= 5) rows((await k.file.byName([w], { fuzzy: true, slip: true, signal: o.signal })).rows);
       }
       const look = async (layer: Layer, i: number) => (await k.file.cells(layer, [i], o.signal)).forEach((p, j) => {
         const key = `${k.cc}:${layer}:${i}:${j}`;

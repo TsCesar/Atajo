@@ -334,8 +334,8 @@ export function ranked(q: Tokens, raw: string, lists: Place[][], near: LngLat | 
     // Una palabra que nadie lleva pesa mucho, y no puede contar igual lo que solo se le parece: «El Poal, Llieda» no es el aeropuerto de Yeda
     for (const x of fits) x.says = x.m.hit.reduce((a, w) => a + (weights.get(w) ?? 0) * (x.m.soft.includes(w) ? 0.5 : 1), 0) / all;
     // Con menos de un tercio de lo que dice la búsqueda no hay parecido: mejor decir que no se ha encontrado. Y cuanto más lejos, más tiene
-    // que parecerse: desde Nigeria, «Gobo Health Clinic» no es un centro de salud de Las Vegas
-    const most = 0.6 * Math.max(0, ...fits.map((x) => x.says!)), least = (x: Fit) => Math.max(most, x.here || x.dMe < 50000 ? 0.33 : (x.p.imp ?? 0) >= 0.5 ? 0.5 : x.dMe < 500000 ? 0.45 : 0.6);
+    // que parecerse: desde Nigeria, «Gobo Health Clinic» no es un centro de salud de Las Vegas. Salvo si su nombre entero está en lo escrito
+    const most = 0.6 * Math.max(0, ...fits.map((x) => x.says!)), least = (x: Fit) => Math.max(most, x.here || x.dMe < 50000 || (!x.extra.length && x.tells > 1) ? 0.33 : (x.p.imp ?? 0) >= 0.5 ? 0.5 : x.dMe < 500000 ? 0.45 : 0.6);
     for (let k = fits.length - 1; k >= 0; k--) if (!fits[k].m.complete && !fits[k].here && fits[k].says! < least(fits[k])) fits.splice(k, 1);
   }
   // Los que solo llevan una parte de lo pedido sobran en cuanto hay alguno que encaja mejor
@@ -348,8 +348,8 @@ export function ranked(q: Tokens, raw: string, lists: Place[][], near: LngLat | 
   // «Estación de tren de Santa Lucía», «estación Osorno»: en el país Santa Lucía no hay ninguna, y la Osorno de Chile queda a diez mil
   // kilómetros. Si por aquí hay una que se llama justo así y es lo que se pide, la coletilla era su nombre
   if (tail && near && !tail.guess && !tail.land && !famous) {
-    const mine = countryAt(near);
-    if (mine && (!found || (tail.cc !== mine && !fits.some((x) => x.here && x.byTown && x.m.exact && !x.typed))) && fits.some((x) => x.typed && !x.here && !x.alias && !x.m.fuzzy && !x.m.guess && countryAt(x.p.at) === mine)) return ranked(q, raw, lists, near, undefined, addressLike, weights);
+    const mine = countryAt(near), away = !!tail.cc && tail.cc !== mine;
+    if (mine && (!found || (away && !fits.some((x) => x.here && x.byTown && x.m.exact && !x.typed))) && fits.some((x) => (x.typed || (away && x.m.exact && !x.other)) && !x.here && !x.alias && !x.m.fuzzy && !x.m.guess && countryAt(x.p.at) === mine)) return ranked(q, raw, lists, near, undefined, addressLike, weights);
   }
   const local = !!tail && !!near && !tail.inside?.(near) && dist(tail.at, near) > 80000 && !famous;
   // «Playa de Bolonia», desde España, es la de Tarifa: en la Bolonia de Italia no hay ninguna playa. Solo con una población de otro país,
@@ -361,7 +361,7 @@ export function ranked(q: Tokens, raw: string, lists: Place[][], near: LngLat | 
   const alone = top.length > 0 && top.every((x) => dist(x.p.at, top[0].p.at) < 500);
   const scored: (Scored & { near: boolean; own: boolean })[] = [], home0 = near && !tail ? countryAt(near) : null;
   /** Hay sitios que se llaman justo así: los que solo se parecen, por conocidos que sean, van detrás. «Porto Fino» no es Porto Alegre-Salgado Filho */
-  const clean = fits.some((x) => (x.m.exact || x.typed) && !x.m.fuzzy && !x.m.guess);
+  const clean = fits.some((x) => (x.m.exact || x.typed) && !x.m.fuzzy && !x.m.guess && (x.here || !near || x.dMe < 1.5e6 || (x.p.imp ?? 0) >= 0.35));
   for (const fit of fits) {
       const { p, i, n, m, more, here, inTown, dMe, dTail, named, almost, typed, alias, byTown } = fit;
       const street = numbered ? { ...(tailFree?.key.length ? tailFree : q), key: (tailFree?.key.length ? tailFree : q).key.filter((w) => !/^\d+$/.test(w)) } : null;
@@ -768,17 +768,17 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
       tail = old;
     }
   };
-  /** «Steak House New Orlens»: la ciudad, con una errata y sin coma. Solo una grande o de por aquí, y solo si allí hay algo que encaje. */
+  /** «Steak House New Orlens»: la ciudad, con una errata y sin coma. Solo una grande (de otro país, muy grande) o de por aquí, y solo si allí hay algo que encaje. */
   const mistyped = async () => {
     if (!towns || !env.atlas || addressLike || intent.kind !== 'name' || tail) return;
     const words = intent.text.trim().split(/[\s,;()]+/).filter(Boolean);
     for (let n = Math.min(3, words.length - 1); n >= 1; n--) {
       const w = words.slice(-n).join(' '), head = words.slice(0, -n).join(' ').replace(/\s+(de|en|del|in)$/i, ''), h = tokens(head);
       if (fold(w).length < 6 || /\d/.test(w) || towns.named(w).length || !h.key.some((x) => x.length >= 3)) continue;
-      const t = towns.like(w, home).find((x) => x.pop >= 50000 || (near && dist(x.at, near) < 100000));
+      const t = towns.like(w, home, undefined, 300000).find((x) => x.pop >= 50000 || (near && dist(x.at, near) < 100000));
       if (!t) continue;
       const r = reachOf(t.pop), seen = new Set(h.key);
-      await packs(h, [home], t.at, r + 5000);
+      await packs(h, [t.cc], t.at, r + 5000);
       if (signal?.aborted) return;
       tail = { name: t.name, at: t.at, cc: t.cc, town: true, guess: true, r, said: q.key.filter((x) => !seen.has(x)) };
       if (rankAll(q, intent.text, lists, near, tail, addressLike).some((p) => p.quality !== 'partial' && dist(p.at, t.at) < r + 5000)) return emit();

@@ -297,7 +297,7 @@ export function match(q: Tokens, name: string | string[], extra: string | (() =>
       if (best < 0.85) fuzzy = true;
       // Una errata de dos letras («concha»/«contra») suma, pero no basta para dar el nombre por completo
       if (best >= 0.75) {
-        if (!minor(w) && !STREET_WORDS.has(w)) { inName++; hit.push(w); if (best < 0.85) soft.push(w); }
+        if (!minor(w) && !STREET_WORDS.has(w)) { inName++; hit.push(w); if (best < 0.85 && !(w.length >= 8 && at >= 0 && edits(w, nt[at], 1) <= 1)) soft.push(w); }
       } else if (!minor(w)) missing.push(w);
       return;
     }

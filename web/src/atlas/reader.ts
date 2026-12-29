@@ -194,11 +194,11 @@ export class AtlasFile {
    * palabra más rara; `complete` dice si el índice los tenía todos (una palabra muy común va recortada a
    * los más conocidos, y para lo de cerca están las celdas).
    */
-  async byName(words: string[], o: { fuzzy?: boolean; signal?: AbortSignal; open?: string; /** si no hay nada, mirar más trozos por si es una errata */ deep?: boolean } = {}): Promise<{ rows: NameRow[]; complete: boolean; word?: string }> {
+  async byName(words: string[], o: { fuzzy?: boolean; signal?: AbortSignal; open?: string; /** si no hay nada, mirar más trozos por si es una errata */ deep?: boolean; /** nadie lleva esa palabra: solo los trozos donde puede estar bien escrita */ slip?: boolean } = {}): Promise<{ rows: NameRow[]; complete: boolean; word?: string }> {
     const dir = await this.dir(o.signal);
     if (!dir.names) return { rows: [], complete: false };
     const cand = [...new Set(words)].filter((w) => w.length >= 2 && !STOP.has(w)).map((w) => {
-      const all = this.shardsFor(dir, w, !!o.fuzzy), own = all.filter((x) => x.e === 0), n = own.reduce((a, x) => a + x.n, 0);
+      const all = this.shardsFor(dir, w, !!o.fuzzy), own = all.filter((x) => x.e === 0 && !o.slip), n = own.reduce((a, x) => a + x.n, 0);
       // Lo que se está escribiendo puede ser el principio de otra palabra; lo que nadie lleva, una errata
       const more = all.filter((x) => x.e === 1).slice(0, w === o.open || !n ? 4 : 0), like = n < 40 ? all.filter((x) => x.e === 2).slice(0, o.deep && n < 8 ? 14 : 6) : [];
       return { w, take: [...own, ...more, ...like], cost: n || 1e6 + [...more, ...like].reduce((a, x) => a + x.n, 0) };

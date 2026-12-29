@@ -171,18 +171,18 @@ export class Gazetteer {
     }
     return null;
   }
-  /** Poblaciones de un país que se llaman casi así, con una errata («Borx» → Borox). */
-  like(name: string, cc: string, ok: (at: LngLat) => boolean = () => true): Town[] {
+  /** Poblaciones de un país que se llaman casi así, con una errata («Borx» → Borox). `big`: y las de cualquier otro con esos habitantes. */
+  like(name: string, cc: string, ok: (at: LngLat) => boolean = () => true, big = Infinity): Town[] {
     const w = fold(name), out: Town[] = [];
     if (w.length < 4) return out;
     for (let i = 0; i < this.cc.length; i++) {
-      if (this.cc[i] !== cc) continue;
+      if (this.cc[i] !== cc && this.r.p[i] * 1000 < big) continue;
       // Con cualquiera de sus nombres: «Llieda» es Lleida, que aquí se llama Lérida
       if (!this.r.n[i].split('|').some((t) => Math.abs(t.length - w.length) <= 1 && edits(fold(t), w, 1) <= 1)) continue;
       const x = this.town(i);
       if (ok(x.at)) out.push(x);
     }
-    return out.sort((a, b) => b.pop - a.pop).slice(0, 5);
+    return out.sort((a, b) => +(b.cc === cc) - +(a.cc === cc) || b.pop - a.pop).slice(0, 5);
   }
   /** Ciudad más conocida de un país. */
   capital(cc: string): Town | null {
