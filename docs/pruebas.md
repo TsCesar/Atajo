@@ -64,7 +64,8 @@ botón atrás; los ajustes de pie y tumbados; descargar Andorra y usarla sin red
 pulgadas, además, descargar sin sitio en el aparato.
 
 **Lo que se repite.** Recién encendido, el emulador actualiza los servicios de Google, y Android cierra entonces las aplicaciones que los usan. Si pasa en mitad de
-una comprobación, se hace otra vez, una sola, y se apunta en el resultado. Así se descubrió que Atajo desaparecía en plena ruta.
+una comprobación, se hace otra vez, una sola, y se apunta en el resultado. Así se descubrió que Atajo desaparecía en plena ruta. También se repite si el
+programa de pruebas pierde la conexión con la página y la aplicación sigue abierta: pasó una vez, en la tablet de 10 pulgadas, con «Qué ver cerca» en pantalla.
 
 **Tiempos.** En estos emuladores, que dibujan el mapa con el procesador, la primera búsqueda pasó de 10–14 s a ⟦emu-mediana⟧. De una pasada a otra cambia sin que
 cambie la aplicación: son máquinas compartidas. En un teléfono será otra cosa, y hay que medirla.

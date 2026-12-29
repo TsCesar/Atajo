@@ -29,15 +29,26 @@ let closed = 0;
 const alive = async () => { if (!page || (await Promise.race([page.evaluate(() => 1).catch(() => 0), wait(8000).then(() => 0)]))) return; closed++; launch(); await attach(); await page.waitForSelector('.find-box', { timeout: 60000 }); await wait(2500); };
 /** Por qué dice Android que se cerró la aplicación la última vez (desde Android 11). */
 const exits = () => (sdk < 30 ? '' : [...sh(`dumpsys activity exit-info ${PKG}`).matchAll(/timestamp=(\S+ \S+)[\s\S]*?reason=(\d+ \([^)]*\))[\s\S]*?description=([^\n]*)/g)].slice(0, 2).map((m) => `${m[1]} ${m[2]} ${m[3].trim()}`).join(' | ').slice(0, 400));
+/** El proceso de la aplicación que está en marcha. */
+const pidOf = () => sh(`pidof ${PKG}`).trim().split(/\s+/)[0] ?? '';
 /** Una prueba: si falla, se apunta y se sigue con la siguiente. */
 async function test(title, f, o = {}) {
   if (o.min && sdk < o.min) return;
   // Un emulador que se queda colgado no se lleva por delante las demás pruebas
   const max = o.max ?? 240, once = () => Promise.race([f(), wait(max * 1000).then(() => { throw new Error(`El emulador lleva ${max / 60} minutos sin contestar`); })]);
   // Al reiniciarse los servicios de Google, Android cierra las aplicaciones que los estaban usando (aquí, el WebView para sus letras). No es un fallo
-  // de Atajo: se repite una vez y se dice en el resultado
-  const run = async () => { try { return await once(); } catch (e) { const why = /has been closed|sin contestar/.test(e.message) ? exits() : ''; if (!/DEPENDENCY DIED[^|]*com\.google\.android\.gms/.test(why)) throw e; await tidy(); await alive(); return `${(await once()) ?? ''} (a la segunda: Android había cerrado la aplicación al reiniciarse los servicios de Google)`; } };
-  if (o.open !== false) await alive().catch(() => {});
+  // de Atajo: se repite una vez y se dice en el resultado. Tampoco lo es que este programa pierda la conexión con la página: si el proceso de la aplicación
+  // es el mismo que al empezar, no se ha cerrado
+  let pid = '';
+  const run = async () => {
+    try { return await once(); } catch (e) {
+      const lost = /has been closed/.test(e.message), why = lost || /sin contestar/.test(e.message) ? exits() : '', google = /DEPENDENCY DIED[^|]*com\.google\.android\.gms/.test(why), same = lost && !!pid && pidOf() === pid;
+      if (!google && !same) throw e;
+      await tidy(); await (same ? attach() : alive());
+      return `${(await once()) ?? ''} (a la segunda: ${same ? 'el programa de pruebas había perdido la conexión con la página, con la aplicación abierta' : 'Android había cerrado la aplicación al reiniciarse los servicios de Google'})`;
+    }
+  };
+  if (o.open !== false) { await alive().catch(() => {}); pid = pidOf(); }
   const t = Date.now();
   try { const info = await run(); rows.push({ title, ok: true, s: (Date.now() - t) / 1000, info: info ?? '' }); console.log('ok  ', title, info ?? ''); }
   catch (e) { const gone = /has been closed|sin contestar/.test(e.message) ? exits() : ''; await tidy(); rows.push({ title, ok: false, s: (Date.now() - t) / 1000, info: String(e.message).split('\n')[0].slice(0, 300) + (gone ? ` · Android dice: ${gone}` : '') }); console.log('MAL ', title, '·', String(e.message).split('\n').slice(0, 4).join(' ')); }
