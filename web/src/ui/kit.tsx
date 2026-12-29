@@ -8,6 +8,7 @@ import { signOf, SIGN } from '../map/signs.ts';
 import { stack } from '../state/app.ts';
 import type { Hazard } from '../types.ts';
 import { ICONS } from './icons.gen.ts';
+import { EASE_IN, leave, move as anim } from './motion.ts';
 
 export type IconName = keyof typeof ICONS;
 
@@ -133,6 +134,9 @@ const was = new Map<string, { at: 0 | 1 | 2; y: number }>();
 stack.subscribe((l) => { for (const k of [...was.keys()]) { const [i, id] = k.split('|'); if (l[+i]?.id !== id) was.delete(k); } });
 const placeIn = (id: string) => { const l = stack.peek(); return `${l.length - 1}|${l[l.length - 1].id}|${id}`; };
 
+/** La última hoja que se ha quitado y lo que enseñaba: la siguiente sale desde ahí, como si fuera la misma. */
+let gone: { h: number; t: number } | null = null, mounted = 0;
+
 export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, above = 66 }: { head: ComponentChildren; children?: ComponentChildren; start?: 0 | 1 | 2; half?: number; full?: boolean; id: string; above?: number }) {
   const box = useRef<HTMLDivElement>(null), headEl = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null);
   const [headH, setHeadH] = useState(140);
@@ -146,8 +150,9 @@ export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, 
   const H = size.value.h, low = side && H < 480, lift = side ? safe.value.bottom + SIDE_GAP : 0, max = H - safe.value.top - lift - (side ? 24 : 10);
   // La parte plegada incluye siempre el margen de los botones del sistema: nada queda debajo de ellos
   const peek = headH + (side ? 0 : safe.value.bottom);
-  const snaps = [Math.min(peek, max), side ? max : Math.min(max, Math.max(peek, H * half)), full ? max : Math.min(max, Math.max(peek, H * half))];
-  const h = snaps[at];
+  const snapsOf = (hh: number) => { const p = hh + (side ? 0 : safe.value.bottom); return [Math.min(p, max), side ? max : Math.min(max, Math.max(p, H * half)), full ? max : Math.min(max, Math.max(p, H * half))]; };
+  const snaps = snapsOf(headH), h = snaps[at], shown = useRef(h);
+  shown.current = h;
   // De lado (horizontal) es un panel: su contenido se desplaza con el dedo en cualquier posición.
   // Abajo (vertical), el dedo mueve la hoja hasta que está abierta del todo, y entonces desplaza.
   const scrolls = side || at === 2;
@@ -156,7 +161,17 @@ export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, 
     const el = headEl.current!;
     const ro = new ResizeObserver(() => setHeadH(el.offsetHeight));
     ro.observe(el);
-    return () => ro.disconnect();
+    // La hoja pasa de la altura de la anterior a la suya, y lo que lleva dentro aparece; si no había ninguna, sube desde abajo o entra de lado
+    const p = gone && performance.now() - gone.t < 250 ? gone : null, real = snapsOf(el.offsetHeight)[now.current.at], b = box.current!;
+    gone = null; mounted++;
+    if (side) void anim(b, p ? [{ opacity: 0.6 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateX(-28px)' }, { opacity: 1, transform: 'none' }], p ? 140 : 240);
+    else if (Math.abs((p?.h ?? 0) - real) > 3) void anim(b, [{ transform: `translateY(${max - (p?.h ?? 0)}px)` }, { transform: `translateY(${max - real}px)` }], 280);
+    if (p) for (const x of [el, body.current]) void anim(x, [{ opacity: 0.15 }, { opacity: 1 }], 170, { easing: 'linear' });
+    return () => {
+      ro.disconnect(); mounted--;
+      const h = shown.current, y = new DOMMatrixReadOnly(getComputedStyle(b).transform).m42; gone = { h, t: performance.now() };
+      leave(b, (n) => [anim(n, side ? [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-28px)' }] : [{ transform: `translateY(${y}px)` }, { transform: `translateY(${y + h + 20}px)` }], 200, { easing: EASE_IN, fill: 'forwards' })], () => mounted > 0);
+    };
   }, []);
   // Otra cosa en la misma hoja (otra ficha, otra lista) empieza desde el principio; la que ya estaba, donde se dejó
   const first = useRef(true);
@@ -232,8 +247,10 @@ export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, 
 
 /** Ventana pequeña que sale desde abajo para una elección rápida. */
 export function Modal({ title, onClose, children, class: c }: { title?: string; onClose: () => void; children: ComponentChildren; class?: string }) {
+  const el = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => () => leave(el.current, (n) => [anim(n, [{ opacity: 1 }, { opacity: 0 }], 170, { easing: 'linear', fill: 'forwards' }), anim(n.firstElementChild, [{ transform: 'none' }, { transform: 'translateY(36px)' }], 170, { easing: EASE_IN, fill: 'forwards' })], () => !!document.querySelector('.app > .modal, .page .modal')), []);
   return (
-    <div class={`modal ${c ?? ''}`} onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div ref={el} class={`modal ${c ?? ''}`} onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div class="modal-box" role="dialog" aria-modal="true" aria-label={title}>
         {title && (
           <div class="modal-head">

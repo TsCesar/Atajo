@@ -629,6 +629,9 @@ class MapView {
   };
 
   /** Entra en el seguimiento de navegación partiendo de donde esté la cámara, sin saltos. */
+  /** Dónde queda el vehículo en la pantalla mientras se guía. */
+  get spot(): { x: number; y: number } { const i = this.insets, b = this.map.getContainer().getBoundingClientRect(), free = b.height - i.top - i.bottom; return { x: b.left + i.left + (b.width - i.left - i.right) / 2, y: b.top + i.top + free * 0.73 }; }
+
   startFollow() {
     this.cam = { zoom: this.map.getZoom(), pitch: this.map.getPitch(), brg: this.map.getBearing() };
     this.follow = 'none';

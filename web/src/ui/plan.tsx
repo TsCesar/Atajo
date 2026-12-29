@@ -21,6 +21,9 @@ import { TruckCard, truckLine, VEHICLE_ICON } from './truck.tsx';
 import { enabled } from '../state/features.ts';
 import { Btn, Icon, landscape, Row, Shield, Sheet, Spinner, Toggle, type IconName } from './kit.tsx';
 import { maneuverSvg } from './maneuver.ts';
+import { shortcut } from './motion.ts';
+import { view } from '../map/view.ts';
+import { session } from '../state/nav.ts';
 import { alsoThere } from '../util/zone.ts';
 
 const ALL_MODES: { v: Mode; label: string; n: IconName }[] = [
@@ -130,6 +133,13 @@ function RouteCard({ r, on, onClick }: { r: Route; on: boolean; onClick: () => v
 
 const AVOID: [keyof typeof settings.value.avoid, string][] = [['tolls', 'Peajes'], ['motorways', 'Autovías'], ['ferries', 'Ferris'], ['unpaved', 'Caminos de tierra']];
 
+/** Empieza ya, y del botón sale el trazo hasta donde está el vehículo en cuanto el mapa sabe dónde lo pone. */
+function begin(e: Event, simulate = false) {
+  const from = (e.currentTarget as Element | null)?.getBoundingClientRect();
+  go(simulate);
+  if (session.value) requestAnimationFrame(() => requestAnimationFrame(() => shortcut(from, view.spot)));
+}
+
 export function Planner() {
   const p = plan.value, r = p.routes[p.sel], s = settings.value;
   const wx = useSignal<Weather | null>(null), more = useSignal(false);
@@ -177,8 +187,8 @@ export function Planner() {
             {r.mode === 'car' && s.motor === 'electrico' && <EvCard r={r} />}
             {!!r.truck?.blocks.length && !physical(r) && <Toggle on={sure.value} label="Tengo autorización para esos tramos" sub="O voy a cargar, descargar o a mi base" onChange={(b) => (sure.value = b)} />}
             <div class="start">
-              {p.from ? <Btn n="play" label="Ver el recorrido" kind="main" onClick={() => go(true)} /> : <Btn n="navigation-arrow" label="Iniciar" kind="main" disabled={blocked} onClick={() => go()} />}
-              {!p.from && <Btn n="play" label="Simular" onClick={() => go(true)} />}
+              {p.from ? <Btn n="play" label="Ver el recorrido" kind="main" onClick={(e) => begin(e, true)} /> : <Btn n="navigation-arrow" label="Iniciar" kind="main" disabled={blocked} onClick={(e) => begin(e)} />}
+              {!p.from && <Btn n="play" label="Simular" onClick={(e) => begin(e, true)} />}
             </div>
             {r.mode === 'truck' && enabled('truck-plan') && <Row lead={<i class="dot"><Icon n="steering-wheel" s={18} /></i>} title="Tiempos de conducción y costes" sub="Pausas, descansos, dónde parar y gasto del viaje" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'truckhours' })} />}
             {wx.value && <p class={`wx ${wx.value.bad ? 'bad' : ''}`}><Icon n={wx.value.icon as IconName} s={20} />A tu llegada: {wx.value.temp}°, {wx.value.text.toLowerCase()}</p>}

@@ -55,3 +55,45 @@ export function cascade(l: ArrayLike<Element>, n = 260, gap = 34): void {
   let k = 0;
   for (const e of Array.from(l)) { if (k > 9 || e.getBoundingClientRect().top > innerHeight) break; void move(e, [{ transform: 'translate3d(0, 16px, 0)', opacity: 0 }, { transform: 'none', opacity: 1 }], n, { delay: k++ * gap, fill: 'backwards' }); }
 }
+
+// --- lo que se va ------------------------------------------------------------------------------------------------
+
+let exits: HTMLElement | null = null;
+/** Dónde se despide lo que se cierra: un sitio aparte, que la interfaz no toca. Se llama una vez. */
+export const exitsIn = (el: HTMLElement | null) => { exits = el; };
+/**
+ * Lo que se cierra se ve irse, sin retrasar nada: la interfaz ya lo ha quitado y lo de debajo ya se puede tocar; lo que se mueve es lo que ha
+ * quedado suelto. `el`: lo que se quita, justo antes de quitarlo. `keep`: si al final hay algo en su sitio, no se despide.
+ */
+export function leave(el: HTMLElement | null | undefined, run: (el: HTMLElement) => Promise<void>[], keep: () => boolean = () => false): void {
+  if (!el || !exits || !ms(1) || document.hidden) return;
+  // Al soltarlo se pierde por dónde iba cada lista
+  const at = [...el.querySelectorAll<HTMLElement>('.modal-scroll, .sheet-body')].flatMap((x) => (x.scrollTop ? [[x, x.scrollTop] as const] : []));
+  queueMicrotask(() => {
+    if (el.isConnected || keep()) return;
+    el.classList.add('leaving'); el.setAttribute('aria-hidden', 'true'); el.inert = true;
+    exits!.append(el);
+    for (const [x, y] of at) x.scrollTop = y;
+    void Promise.all(run(el)).then(() => el.remove());
+  });
+}
+
+/**
+ * Se empieza a navegar: del botón sale el trazo de Atajo, derecho hasta donde está el coche en el mapa, con la flecha en la punta, y se recoge en
+ * él. El mapa, la señal y la voz van a lo suyo desde el primer momento.
+ */
+export function shortcut(from: DOMRect | null | undefined, to: { x: number; y: number }): void {
+  if (!from || !ms(1)) return;
+  const x = from.left + from.width / 2, y = from.top + from.height / 2, dx = to.x - x, dy = to.y - y, len = Math.hypot(dx, dy), box = document.createElement('div');
+  if (len < 40) return;
+  box.className = 'shot'; box.setAttribute('aria-hidden', 'true');
+  box.style.cssText = `left:${x}px;top:${y}px;transform:rotate(${Math.atan2(dy, dx)}rad)`;
+  const line = document.createElement('i'), tip = document.createElement('b');
+  line.style.width = `${len}px`; box.append(line, tip); document.body.append(box);
+  const go = 'cubic-bezier(0.5, 0, 0.2, 1)';
+  void move(tip, [{ transform: 'translateX(0) rotate(45deg)', easing: go }, { transform: `translateX(${len}px) rotate(45deg)`, offset: 0.55 }, { transform: `translateX(${len}px) rotate(45deg) scale(1.25)`, opacity: 1, offset: 0.8 }, { transform: `translateX(${len}px) rotate(45deg) scale(0.4)`, opacity: 0 }], 620, { easing: 'linear' });
+  void move(line, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], 340, { easing: go, fill: 'forwards' }).then(() => {
+    line.style.transformOrigin = 'right';
+    return move(line, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], 240, { easing: go, fill: 'forwards' });
+  }).then(() => box.remove());
+}

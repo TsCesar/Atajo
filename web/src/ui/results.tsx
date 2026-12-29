@@ -1,5 +1,6 @@
 import { useSignal } from '@preact/signals';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { cascade } from './motion.ts';
 import { FUELS, fmtPrice } from '../api/fuel.ts';
 import { countryName, whereOf } from '../api/world.ts';
 import { regionName, regionWord } from '../atlas/names.ts';
@@ -58,6 +59,9 @@ export function Results() {
   const sel = r?.sel;
   // Al volver de una ficha o al tocar un marcador, su fila a la vista
   useEffect(() => { if (sel) box.current?.querySelector(`[data-id="${CSS.escape(sel)}"]`)?.scrollIntoView({ block: 'nearest' }); }, [sel]);
+  // Los primeros en llegar aparecen seguidos; los que se añaden después, sin más
+  const fresh = r?.list.length ? `${r.cat.id}|${r.scope.kind}|${r.at?.join()}` : '';
+  useLayoutEffect(() => { if (fresh) cascade(document.querySelectorAll('.app > .sheet .sheet-body .row')); }, [fresh]);
   if (!r) return null;
   const m = me(), f = settings.value.fuel, fl = FUELS.find((x) => x.id === f)!;
   const priced = r.list.some((p) => p.fuel), title = titleOf(r.cat, r.pre), what = inline(title);

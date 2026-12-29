@@ -20,9 +20,10 @@ import { saved, settings } from './state/settings.ts';
 import { ArrivedCard, FreeView, NavMenu, NavView, ReportSheet } from './ui/navview.tsx';
 import { FilterLayer } from './ui/filters.tsx';
 import { Credit, Explore, LocationCard, MapControls, TopChips } from './ui/explore.tsx';
-import { Icon, landscape, pip, safe, upd as measure } from './ui/kit.tsx';
+import { Icon, landscape, pip, safe, size, upd as measure } from './ui/kit.tsx';
 import { afterPaint } from './util/paint.ts';
 import { mountLayers } from './ui/layers.tsx';
+import { exitsIn, move } from './ui/motion.ts';
 import { CameraSheet, HazardSheet, LayersSheet } from './ui/panels.tsx';
 import './state/downloads.ts';
 import { PlaceSheet } from './ui/place.tsx';
@@ -59,8 +60,8 @@ function App() {
   const driving = !!session.value || (!!free.value && s.id === 'explore');
   // Al preparar una ruta lo dice cada ruta: arriba está el cuadro con la salida y el destino
   const cut = conn.value !== 'online' && !driving && s.id !== 'plan';
-  const pages = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => mountLayers(pages.current!), []);
+  const pages = useRef<HTMLDivElement>(null), exits = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { exitsIn(exits.current); return mountLayers(pages.current!); }, []);
   return (
     <div class={`app ${landscape() ? 'land' : ''} ${driving ? 'driving' : ''} ${cut ? 'cut' : ''}`}>
       <div id="map" />
@@ -80,6 +81,7 @@ function App() {
         </>
       )}
       <LocationCard />
+      <div class="exits" ref={exits} />
       <div class="pages" ref={pages} />
       {o?.id === 'layers' && <LayersSheet />}
       {o?.id === 'report' && <ReportSheet />}
@@ -106,6 +108,13 @@ on('insets', insets);
 const window_ = () => { measure(); view.refit(); };
 on('pip', (b: boolean) => { root.classList.toggle('pip', b); pip.value = b; window_(); });
 on('window', window_);
+// La ventana ha cambiado de forma: lo que se recoloca aparece en su sitio nuevo, en vez de dar un salto
+let shape = '';
+effect(() => {
+  const s = `${landscape()}|${Math.round(size.value.w / 90)}`, was = shape;
+  shape = s;
+  if (was && was !== s) requestAnimationFrame(() => { for (const el of document.querySelectorAll('.app > :is(.sheet, .fabs, .nav, .plan-top), .layer:last-child .page-body')) void move(el, [{ opacity: 0.2 }, { opacity: 1 }], 200, { easing: 'linear' }); });
+});
 
 effect(() => {
   const st = settings.value;

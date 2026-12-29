@@ -1,5 +1,6 @@
 import { useSignal } from '@preact/signals';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { cascade } from './motion.ts';
 import { plain, searchLive, warmSearch } from '../api/search.ts';
 import { countriesAround, countryName } from '../api/world.ts';
 import type { Doubt, Progress } from '../search/engine.ts';
@@ -161,6 +162,9 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
   // Con un tipo de sitio, por nombre solo cuenta lo que se llama justo así y está por aquí
   const hits = r ? r.hits.filter((p) => !ask || (p.quality === 'exact' && !!m && dist(m, p.at) < 25000)).filter((p) => !close.some((x) => x.id === p.id || (x.name === p.name && dist(x.at, p.at) < 200)) && !local.some((l) => l.id === p.id || (l.name === p.name && dist(l.at, p.at) < 150))) : [];
   const good = hits.filter((p) => p.quality !== 'partial'), part = hits.filter((p) => p.quality === 'partial');
+  // Al salir los primeros resultados, uno detrás de otro; mientras se sigue escribiendo cambian en su sitio, sin moverse
+  const some = hits.length > 0 || close.length > 0, list = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { if (some) cascade(list.current!.querySelectorAll('.row')); }, [some]);
   const visit = why === 'go' && r?.intent.visit;
   const away = part[0]?.away;
   const home = countriesAround(m ?? view.center ?? [-3.7, 40.4], 3000, 1)[0] ?? 'ES';
@@ -217,7 +221,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
           host && <Btn n="microphone" label="Buscar por voz" hideLabel kind="plain" onClick={() => host!.dictate('¿Adónde vamos?')} />
         )}
       </div>
-      <div class="page-body">
+      <div class="page-body" ref={list}>
         {!q.value && why === 'from' && <Row lead={<i class="dot pink"><Icon n="navigation-arrow" s={18} /></i>} title="Mi ubicación" onClick={() => pick({ id: 'me', name: 'Mi ubicación', at: m ?? [0, 0] })} />}
         {!q.value && why === 'go' && (
           <>
