@@ -90,5 +90,6 @@ P = [
 def uno(x):
     try: return x[0], x[1]()
     except Exception as e: return x[0], f'NO: {type(e).__name__} {corto(e, 200)}'
-with cf.ThreadPoolExecutor(5) as ex:
-    for n, r in ex.map(uno, P): print(f'== {n}: {r}\n', flush=True)
+if __name__ == '__main__':
+    with cf.ThreadPoolExecutor(5) as ex:
+        for n, r in ex.map(uno, P): print(f'== {n}: {r}\n', flush=True)
