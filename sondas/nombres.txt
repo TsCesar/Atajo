@@ -1,0 +1,19 @@
+2026-12-16.0 [('locality', 1181847), ('macrohood', 39823), ('county', 26274), ('localadmin', 11820), ('region', 3528), ('dependency', 53)]
+23959 de 46972 ciudades, 3528 de 3923 regiones, 337009 nombres
+-rw-r--r-- 1 runner runner 2831478 Dec 29 20:58 /tmp/nombres.tsv.gz
+SUBIDO
+== central-america
+anguilla antigua_and_barbuda aruba bahamas barbados british_virgin_islands caribbean cayman_islands costa_rica curacao dominica dominican_republic el_salvador grenada guadeloupe haiti honduras jamaica martinique montserrat nicaragua panama puerto_rico saint_barthelemy saint_kitts_and_nevis saint_lucia saint_martin saint_vincent_and_the_grenadines sint_maarten trinidad_and_tobago turks_and_caicos_islands united_states_virgin_islands usa_virgin_islands 
+== africa
+algeria angola benin bir_tawil bouvet_island burkina_faso burundi cameroon cape_verde central_african_republic chad comoros congo_brazzaville congo_kinshasa djibouti egypt equatorial_guinea eritrea ethiopia france_taaf gabon gambia ghana guinea ilemi ivory_coast kenya lesotho madagascar malawi mali mauritania mauritius mayotte morocco mozambique namibia niger nigeria reunion rwanda saint_helena_ascension_tristan_da_cunha sao_tome_and_principe senegal seychelles south_africa south_sudan sudan swaziland tanzania togo tunisia uganda western_sahara zambia zimbabwe 
+== asia
+afghanistan armenia bahrain bhutan british_indian_ocean_territory brunei cambodia china east_timor georgia india indonesia israel israel_and_palestine israel_west_bank japan kuwait laos lebanon malaysia maldives myanmar oman palestine philippines qatar saudi_arabia singapore united_arab_emirates 
+== oceania
+american_samoa australia clipperton cook_islands fiji_east fiji_west france_taaf guam kiribati_east kiribati_west marshall-islands marshall_islands micronesia nauru new_caledonia niue northern_mariana_islands palau papua_new_guinea pitcairn polynesie samoa solomon_islands tokelau tonga tuvalu vanuatu wallis_et_futuna 
+== antarctica
+curl: (22) The requested URL returned error: 404
+
+== europe
+andorra austria belgium czech_republic denmark finland france germany gibraltar guernesey ireland italy jersey luxembourg monaco netherlands norway poland portugal san_marino slovakia spain sweden switzerland turkey ukraine united_kingdom vatican_city 
+== south-america
+argentina brazil chile falkland guyana guyane paraguay south_georgia_and_south_sandwich suriname venezuela 
