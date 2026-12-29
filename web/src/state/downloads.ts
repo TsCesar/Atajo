@@ -58,6 +58,13 @@ export function resumePackage(id: string) {
   else host?.download?.(JSON.stringify({ id, wifiOnly: settings.value.offlineWifiOnly }));
 }
 
+/** Lo que esperaba a una wifi sigue con datos móviles: solo estas descargas, sin tocar el ajuste. */
+export function useData(ids: string[]) {
+  for (const id of ids) if (pkgJobs.value.some((j) => j.id === id && ['waiting', 'queued'].includes(j.state))) host?.download?.(JSON.stringify({ id, wifiOnly: false }));
+  if (tileJob.value?.state === 'waiting') void startTiles({ ...tileJob.value, data: true });
+  readJobs();
+}
+
 /** ¿Se puede descargar otra región? Hoy no hay límite: el registro de funciones decide (ver features.ts). */
 export function canAddRegion(): { ok: boolean; why?: string } {
   const max = limit('offline.regions');
@@ -207,6 +214,8 @@ export interface TileJob {
   from?: { base: string; zone: WorldZone }[];
   /** grupo que se descarga a la vez y forma parte de lo mismo: las rutas y la búsqueda de un municipio */
   with?: string;
+  /** ha pedido bajarlo con datos móviles aunque el ajuste diga que solo con wifi */
+  data?: boolean;
 }
 /** La descarga de un municipio o de un corredor son dos cosas por dentro (su mapa y las rutas de su zona) y una sola por fuera. */
 export function comboState(j: TileJob, g: GroupJob): GroupState {
@@ -218,13 +227,13 @@ export const resumeCombo = (g: GroupJob) => { if (['paused', 'error', 'capped'].
 export const cancelCombo = (g: GroupJob) => { cancelTiles(); cancelGroup(g); };
 export const tileJob = signal<TileJob | null>(null);
 let ctl: AbortController | null = null;
-const metered = computed(() => netInfo.value.metered || netInfo.value.type === 'cell');
+export const metered = computed(() => netInfo.value.metered || netInfo.value.type === 'cell');
 
 export async function startTiles(job: Omit<TileJob, 'state' | 'done' | 'total' | 'bytes' | 'speed' | 'eta'>) {
   ctl?.abort();
   const c = (ctl = new AbortController());
   const j: TileJob = { ...job, state: 'downloading', done: 0, total: job.list.length, bytes: 0, speed: 0, eta: -1 };
-  if (settings.value.offlineWifiOnly && metered.value) {
+  if (settings.value.offlineWifiOnly && metered.value && !job.data) {
     tileJob.value = { ...j, state: 'waiting' };
     return;
   }
@@ -321,7 +330,7 @@ export function cancelTiles() {
 effect(() => {
   const m = metered.value, wifiOnly = settings.value.offlineWifiOnly, j = tileJob.peek();
   if (!j) return;
-  if (m && wifiOnly && j.state === 'downloading') {
+  if (m && wifiOnly && !j.data && j.state === 'downloading') {
     tileJob.value = { ...j, state: 'waiting', speed: 0 };
     ctl?.abort();
   } else if ((!m || !wifiOnly) && j.state === 'waiting') void startTiles(j);

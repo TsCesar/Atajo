@@ -7,7 +7,7 @@ import { encodePolyline } from '../../src/util/geo.ts';
 
 const bin = (n: string) => zlib.gunzipSync(fs.readFileSync(new URL(`../fixtures/mar/${n}.bin.gz`, import.meta.url)));
 const files: Record<string, Buffer> = { costa: bin('costa'), isla: bin('isla'), red: bin('costa') };
-(globalThis as any).fetch = async (u: string) => { const f = files[/regiones\/([^/]+)\/routing/.exec(String(u))?.[1] ?? '']; return f ? new Response(f) : new Response('no', { status: 404 }); };
+(globalThis as any).fetch = async (u: string) => { const f = files[/regiones\/([^/]+)\/routing/.exec(String(u))?.[1] ?? '']; return f ? new Response(new Uint8Array(f)) : new Response('no', { status: 404 }); };
 const R = await import('../../src/offline/regions.ts');
 type P = [number, number];
 const ring = (w: number, s: number, e: number, n: number) => encodePolyline([[w, s], [e, s], [e, n], [w, n], [w, s]] as P[], 2);

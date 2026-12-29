@@ -330,6 +330,15 @@ await test('actualizar los lugares de un país: baja solo lo que ha cambiado, y 
   const names = (await p.locator('.row[data-id]').allInnerTexts()).join('\n'); assert.doesNotMatch(names, /Farmacia Vieja|Desaparecida|que cerró/); assert.match(names, /Farmacia de Atocha/);
   await x.sys('stop'); await x.sys('destroy');
 }, M ? { slow: 1, files: M.datos } : {});
+await test('una descarga que espera a la wifi lo dice, y se puede seguir con datos móviles sin tocar el ajuste', (s) => [24, 36].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box');
+  const es = JSON.parse(M.datos['lugares.json']).paises.ES, one = { size: es.size, sha256: es.sha256, url: 'https://github.com/TsCesar/Atajo/releases/download/lugares/' + es.f }, jobs = async () => JSON.parse(await p.evaluate(() => AtajoNative.downloads()));
+  await x.sys('net', { on: 0 }); await p.evaluate((j) => AtajoNative.download(j), JSON.stringify({ id: 'lugares-es', name: 'Lugares de España', wifiOnly: true, manifest: { format: 1, id: 'lugares-es', name: 'Lugares de España', kind: 'lugares', version: '2026-11-20', bbox: [-9.5, 36, 3.4, 43.8], modes: [], cc: 'ES', files: { 'lugares.atl': one } }, files: [{ name: 'lugares.atl', ...one }] }));
+  await p.click('[aria-label=Ajustes]'); await p.click('.row >> text=Mapas y descargas'); await p.click('.page-body .row >> text=Mapas sin conexión'); await p.waitForSelector('.dl-card >> text=Esperando a tener conexión'); assert.equal(await p.locator('.dl-card >> text=Usar datos móviles').count(), 0, 'sin red no hay datos que usar');
+  await x.sys('net', { on: 1, wifi: 0, metered: 1 }); await p.waitForSelector('.dl-card >> text=Esperando a una red wifi'); await wait(1800); assert.equal((await jobs())[0].state, 'waiting', 'ha gastado datos sin permiso');
+  await p.click('.dl-card >> text=Usar datos móviles'); for (let i = 0; i < 200 && (await jobs()).length; i++) await wait(60); assert.deepEqual(await jobs(), []); assert.equal(JSON.parse(await p.evaluate(() => AtajoNative.regions()))[0].id, 'lugares-es');
+  await x.sys('stop'); await x.sys('destroy');
+}, M ? { slow: 1, files: M.datos } : {});
 await test('lo que se pone al día solo va sin servicio ni aviso; si la persona lo para, no sigue por su cuenta', (s) => [24, 36].includes(s), async (x) => {
   // Sin tocar la red: la página tiene que saber desde el principio que hay wifi, aunque Android lo dijera antes de que existiera
   await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box');

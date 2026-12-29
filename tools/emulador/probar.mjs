@@ -27,13 +27,15 @@ const shot = (k) => { try { const f = `${out}/${name}-${String(++n).padStart(2, 
  */
 let closed = 0;
 const alive = async () => { if (!page || (await page.evaluate(() => 1).catch(() => 0))) return; closed++; launch(); await attach(); await page.waitForSelector('.find-box', { timeout: 60000 }); await wait(2500); };
+/** Por qué dice Android que se cerró la aplicación la última vez (desde Android 11). */
+const exits = () => (sdk < 30 ? '' : [...sh(`dumpsys activity exit-info ${PKG}`).matchAll(/timestamp=(\S+ \S+)[\s\S]*?reason=(\d+ \([^)]*\))[\s\S]*?description=([^\n]*)/g)].slice(0, 2).map((m) => `${m[1]} ${m[2]} ${m[3].trim()}`).join(' | ').slice(0, 400));
 /** Una prueba: si falla, se apunta y se sigue con la siguiente. */
 async function test(title, f, o = {}) {
   if (o.min && sdk < o.min) return;
   if (o.open !== false) await alive().catch(() => {});
   const t = Date.now();
   try { const info = await f(); rows.push({ title, ok: true, s: (Date.now() - t) / 1000, info: info ?? '' }); console.log('ok  ', title, info ?? ''); }
-  catch (e) { await tidy(); rows.push({ title, ok: false, s: (Date.now() - t) / 1000, info: String(e.message).split('\n')[0].slice(0, 300) }); console.log('MAL ', title, '·', String(e.message).split('\n').slice(0, 4).join(' ')); }
+  catch (e) { const gone = /has been closed/.test(e.message) ? exits() : ''; await tidy(); rows.push({ title, ok: false, s: (Date.now() - t) / 1000, info: String(e.message).split('\n')[0].slice(0, 300) + (gone ? ` · Android dice: ${gone}` : '') }); console.log('MAL ', title, '·', String(e.message).split('\n').slice(0, 4).join(' ')); }
   shot(title.normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').slice(0, 34).toLowerCase());
   save();
 }
@@ -56,7 +58,7 @@ const geo = (lng, lat, kn = 0) => adb('emu', 'geo', 'fix', String(lng), String(l
 /** Toca un botón del sistema por su identificador. */
 async function sysTap(id, ms = 15000) { return until(() => { sh('uiautomator dump /sdcard/ui.xml >/dev/null 2>&1'); const x = new RegExp(`resource-id="[^"]*${id}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`).exec(sh('cat /sdcard/ui.xml')); if (!x) return false; sh(`input tap ${(+x[1] + +x[3]) >> 1} ${(+x[2] + +x[4]) >> 1}`); return true; }, ms, `el botón ${id}`); }
 const front = () => /(?:mResumedActivity|topResumedActivity|ResumedActivity).*?u0 (\S+)/.exec(sh('dumpsys activity activities'))?.[1] ?? '';
-const net = async (on) => { cut = !on; if (sdk >= 30) sh(`cmd connectivity airplane-mode ${on ? 'disable' : 'enable'}`); else { sh(`svc wifi ${on ? 'enable' : 'disable'}`); sh(`svc data ${on ? 'enable' : 'disable'}`); } await wait(on ? 9000 : 3000); };
+const net = async (on) => { cut = !on; if (sdk >= 30) sh(`cmd connectivity airplane-mode ${on ? 'disable' : 'enable'}`); else { sh(`svc wifi ${on ? 'enable' : 'disable'}`); sh(`svc data ${on ? 'enable' : 'disable'}`); } if (on) sh('svc wifi enable'); await wait(on ? 9000 : 3000); };
 const home = async () => { for (let i = 0; i < 8; i++) { if (await page.locator('.find-box').isVisible().catch(() => false) && !(await page.locator('.page, .modal').count())) return; await page.evaluate(() => window.__atajo('back')); await wait(400); } };
 /** Una marca en el registro del sistema, entre las peticiones que la parte nativa apunta ahí en las compilaciones depurables (Http.java). */
 const mark = (t) => sh(`log -t AtajoRed '== ${t}'`);
@@ -149,9 +151,11 @@ if (sdk < 33) {
   });
   await test('descargar un país y usarlo sin conexión', async () => {
     geo(1.5218, 42.5063); await page.click('[aria-label=Ajustes]'); await page.locator('.page-body .row:has-text("Mapas y descargas")').first().click(); await page.locator('.page-body .row:has-text("Mapas sin conexión")').first().click(); await page.fill('input[aria-label="Buscar qué descargar"]', 'Andorra'); await page.waitForSelector('.page-body h4.sec, .page-body .row:has-text("Andorra")'); await wait(2500); { const l = page.locator('.page-body .row:has-text("Andorra")'), first = (await l.first().innerText()).split('\n')[0]; if (first !== 'Andorra') throw new Error(`lo primero no es el país, sino «${first}»`); await l.first().click(); } await page.locator('button:has-text("Descargar Andorra")').click();
+    // Tras el modo avión, el emulador puede volver solo con datos móviles: entonces la descarga espera, lo dice y deja seguir con ellos
+    await wait(3000); const wait4 = page.locator('.dl-card >> text=Usar datos móviles'); let paid = ''; if (await wait4.count()) { shot('espera-wifi'); await wait4.click(); paid = ' (sin wifi: con datos móviles, tras pedirlo)'; }
     const t = Date.now(); await page.waitForSelector('.dl-card >> text=/Hecho|instalad/i', { timeout: 420000 }); const s = Math.round((Date.now() - t) / 1000); shot('andorra-descargada'); await home(); for (let i = 0; i < 6; i++) { geo(1.5218, 42.5063); await wait(500); }
     await net(false); await page.click('.find-box'); await page.fill('input[type=search]', 'farmàcia'); await page.keyboard.press('Enter'); await page.waitForSelector('.row[data-id], .search .row', { timeout: 30000 }); const k = await page.locator('.row[data-id]').count(); await home();
-    link('geo:42.5667,1.5976?q=42.5667,1.5976(Canillo)'); await page.click('text=Cómo llegar'); await page.waitForSelector('.route-card', { timeout: 60000 }); const card = (await page.locator('.route-card').first().innerText()).replace(/\s+/g, ' '); shot('ruta-sin-conexion'); await net(true); if (!/Sin conexión/.test(card)) throw new Error(card); return `${s} s de descarga; sin red, ${k} farmacias y ruta: ${card.slice(0, 90)}`;
+    link('geo:42.5667,1.5976?q=42.5667,1.5976(Canillo)'); await page.click('text=Cómo llegar'); await page.waitForSelector('.route-card', { timeout: 60000 }); const card = (await page.locator('.route-card').first().innerText()).replace(/\s+/g, ' '); shot('ruta-sin-conexion'); await net(true); if (!/Sin conexión/.test(card)) throw new Error(card); return `${s} s de descarga${paid}; sin red, ${k} farmacias y ruta: ${card.slice(0, 90)}`;
   });
   if (/sitio-justo|7-pulgadas/.test(name)) await test('sin sitio en el teléfono: lo dice antes de bajar nada', async () => {
     await home(); const free = +sh('df /data').split('\n')[1].split(/\s+/)[3]; sh(`fallocate -l ${Math.max(0, free - 120000)}K /data/local/tmp/lleno || dd if=/dev/zero of=/data/local/tmp/lleno bs=1M count=${Math.floor((free - 120000) / 1024)}`); await page.click('[aria-label=Ajustes]'); await page.locator('.page-body .row:has-text("Mapas y descargas")').first().click(); await page.locator('.page-body .row:has-text("Mapas sin conexión")').first().click(); await page.fill('input[aria-label="Buscar qué descargar"]', 'Portugal'); await page.locator('.page-body .row:has-text("Portugal")').first().click();

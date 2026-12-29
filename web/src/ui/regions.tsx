@@ -10,7 +10,8 @@ import { checkRegion, damaged, foreign, installed, refreshRegions, unload, type 
 import { countryName } from '../api/world.ts';
 import { deleteRegion, regions as tileZones, type Region } from '../offline/tiles.ts';
 import { back, say } from '../state/app.ts';
-import { cancelCombo, cancelGroup, cancelPackage, cancelTiles, comboState, dismissGroup, groupJobs, groupState, lastError, pauseGroup, pauseCombo, pausePackage, pauseTiles, pkgJobs, repair, resumeCombo, resumeGroup, resumePackage, resumeTiles, startGroup, startPackage, tileJob, type GroupJob, type PkgJob, type TileJob } from '../state/downloads.ts';
+import { netInfo } from '../state/net.ts';
+import { cancelCombo, cancelGroup, cancelPackage, cancelTiles, comboState, dismissGroup, groupJobs, groupState, lastError, metered, pauseGroup, pauseCombo, pausePackage, pauseTiles, pkgJobs, repair, resumeCombo, resumeGroup, resumePackage, resumeTiles, startGroup, startPackage, tileJob, useData, type GroupJob, type PkgJob, type TileJob } from '../state/downloads.ts';
 import { set, settings } from '../state/settings.ts';
 import { Btn, Icon, Row, Toggle } from './kit.tsx';
 import { Page } from './panels.tsx';
@@ -21,6 +22,9 @@ const STATE: Record<string, string> = {
   queued: 'En cola', downloading: 'Descargando', paused: 'En pausa', waiting: 'Esperando a una red wifi', verifying: 'Comprobando que está completa',
   done: 'Completa', error: 'Error', cancelled: 'Cancelada', capped: 'Parte completa hasta el tope de 50 MB',
 };
+const stateOf = (s: string) => (s === 'waiting' && !netInfo.value.online ? 'Esperando a tener conexión' : STATE[s] ?? s);
+/** Espera a una wifi habiendo datos móviles: se puede seguir con ellos, solo esta descarga. */
+const OnData = ({ state, ids }: { state: string; ids: string[] }) => (state === 'waiting' && netInfo.value.online && metered.value ? <Btn n="download-simple" label="Usar datos móviles" onClick={() => useData(ids)} /> : null);
 /** Lo que hay que bajar para ponerlo al día. De los mapas no se sabe de antemano: se comparan por trozos al empezar. */
 const asked = (l: CatalogEntry[]) => (l.every((e) => e.kind === 'lugares') ? ` (${mb(updateBytes(l))})` : '');
 const fmtDate = (s?: string | null) => (s ? new Date(s).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : 'fecha desconocida');
@@ -32,7 +36,7 @@ function Progress({ name, state, done, total, speed, eta, bytes, error, actions 
       <div class="dl-head"><b>{name}</b><span>{pct} %</span></div>
       <progress max={100} value={pct} aria-label={`${pct} por ciento`} />
       <p class="dl-meta">
-        {STATE[state] ?? state}
+        {stateOf(state)}
         {state === 'downloading' && speed > 0 && ` · ${speedOf(speed)}`}
         {state === 'downloading' && eta >= 0 && ` · quedan ${etaOf(eta)}`}
         {bytes !== undefined ? ` · ${mb(bytes)}` : total > 1000 ? ` · ${mb(done)} de ${mb(total)}` : ''}
@@ -47,6 +51,7 @@ function PkgRow({ j }: { j: PkgJob }) {
   const active = j.state === 'downloading' || j.state === 'queued' || j.state === 'waiting' || j.state === 'verifying';
   return (
     <Progress name={j.name} state={j.state} done={j.done} total={j.total} speed={j.speed} eta={j.eta} error={j.error || undefined} actions={<>
+      <OnData state={j.state} ids={[j.id]} />
       {active ? <Btn n="pause" label="Pausar" onClick={() => pausePackage(j.id)} /> : <Btn n="play" label="Reanudar" kind="main" onClick={() => resumePackage(j.id)} />}
       <Btn n="x" label="Cancelar" onClick={() => cancelPackage(j.id)} />
     </>} />
@@ -58,6 +63,7 @@ function GroupRow({ g }: { g: GroupJob }) {
   const active = st.state === 'downloading' || st.state === 'queued' || st.state === 'waiting' || st.state === 'verifying';
   return (
     <Progress name={g.name} state={st.state} done={st.done} total={st.total} speed={st.speed} eta={st.eta} error={st.error || undefined} actions={<>
+      <OnData state={st.state} ids={g.members} />
       {st.state === 'done' ? <Btn n="check" label="Hecho" onClick={() => dismissGroup(g.id)} /> : active ? <Btn n="pause" label="Pausar" onClick={() => pauseGroup(g)} /> : <Btn n="play" label="Reanudar" kind="main" onClick={() => resumeGroup(g)} />}
       {st.state !== 'done' && <Btn n="x" label="Cancelar" onClick={() => cancelGroup(g)} />}
     </>} />
@@ -70,6 +76,7 @@ function TileRow({ j }: { j: TileJob }) {
     const s = comboState(j, g), going = ['downloading', 'queued', 'waiting', 'verifying'].includes(s.state);
     return (
       <Progress name={j.name} state={s.state} done={s.done} total={s.total} speed={s.speed} eta={s.eta} error={s.error || undefined} actions={<>
+        <OnData state={s.state} ids={g.members} />
         {s.state === 'done' ? <Btn n="check" label="Hecho" onClick={() => { cancelTiles(); dismissGroup(g.id); }} /> : going ? <Btn n="pause" label="Pausar" onClick={() => pauseCombo(g)} /> : <Btn n="play" label="Reanudar" kind="main" onClick={() => resumeCombo(g)} />}
         {s.state !== 'done' && <Btn n="x" label="Cancelar" onClick={() => cancelCombo(g)} />}
       </>} />
@@ -77,6 +84,7 @@ function TileRow({ j }: { j: TileJob }) {
   }
   return (
     <Progress name={j.parts > 1 ? `Mapa de ${j.name} · parte ${j.part} de ${j.parts}` : `Mapa de ${j.name}`} state={j.state} done={j.done} total={j.total} speed={j.speed} eta={j.eta} bytes={j.bytes} error={j.error} actions={<>
+      <OnData state={j.state} ids={[]} />
       {j.state === 'downloading' && <Btn n="pause" label="Pausar" onClick={pauseTiles} />}
       {(j.state === 'paused' || j.state === 'error' || j.state === 'capped') && <Btn n="play" label={j.state === 'capped' ? 'Seguir con lo que falta' : 'Reanudar'} kind="main" onClick={resumeTiles} />}
       {j.state !== 'done' ? <Btn n="x" label="Cancelar" onClick={cancelTiles} /> : <Btn n="check" label="Hecho" onClick={cancelTiles} />}
