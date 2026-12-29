@@ -8,7 +8,13 @@ import { getJson } from '../api/http.ts';
 const COMMONS = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*';
 const bare = (f: string) => f.replace(/^(File|Archivo|Fichier|Datei):/, '');
 /** Miniatura de Commons. Anchos que ya tiene hechos su servidor: 250, 330, 500, 960, 1280. */
-export const commonsThumb = (file: string, width: 250 | 330 | 500 | 960 | 1280) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(bare(file))}?width=${width}`;
+export type ThumbW = 250 | 330 | 500 | 960 | 1280;
+/**
+ * Los tamaños de miniatura que Wikimedia ya tiene hechos. Se pide el que hace falta para esos puntos de pantalla y no más: en una tableta de 1,5×
+ * una tarjeta va bien con 250 píxeles, y son la cuarta parte de datos y de memoria que con 500.
+ */
+export const thumbFor = (css: number, dpr: number): ThumbW => { const need = css * Math.min(dpr, 2) * 0.8; return ([250, 330, 500, 960, 1280] as const).find((w) => w >= need) ?? 1280; };
+export const commonsThumb = (file: string, width: ThumbW) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(bare(file))}?width=${width}`;
 
 export interface Story { text: string; url: string; lang: string; title: string; image?: string }
 const articleOf = (s: Pick<Sight, 'article'>) => { const m = /^([a-z][a-z-]+):(.+)$/.exec(s.article ?? ''); return m ? { lang: m[1], title: m[2] } : null; };

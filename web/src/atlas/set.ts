@@ -216,7 +216,7 @@ export class AtlasSet {
    * Por nombre. Mira el índice del país (donde esté) y, alrededor de `at`, las celdas de cerca: una palabra
    * muy común («farmacia») va recortada en el índice y lo cercano sale de las celdas.
    */
-  async byName(q: Tokens, o: { ccs: string[]; at?: LngLat | null; radius?: number; signal?: AbortSignal; limit?: number; layers?: Layer[]; /** nada lleva todas las palabras: también vale lo que lleve alguna y nada que no se haya pedido */ loose?: boolean }): Promise<{ places: Place[]; missing: string[] }> {
+  async byName(q: Tokens, o: { ccs: string[]; at?: LngLat | null; radius?: number; signal?: AbortSignal; limit?: number; layers?: Layer[]; /** aunque alguien se llame justo así, mirar también lo que se escribe casi igual */ slip?: boolean; /** nada lleva todas las palabras: también vale lo que lleve alguna y nada que no se haya pedido */ loose?: boolean }): Promise<{ places: Place[]; missing: string[] }> {
     const { packs, missing } = await this.packs(o.ccs, o.signal, o.at), out: { p: Place; s: number }[] = [], got = new Set<string>();
     await Promise.all(packs.map(async (k) => {
       const words = q.key.filter((w) => !/^\d+$/.test(w)), typed = q.key.some(isTypeWord), seen = new Set<string>();
@@ -255,7 +255,7 @@ export class AtlasSet {
         const w = r.word;
         left = left.filter((x) => x !== w);
         // En su trozo del índice hay muchos nombres y ninguno la lleva: «Aabntos» cae junto a «Aabenraa», y no junto a «Abantos»
-        if (!whole && !seen.has(w) && w.length >= 5) rows((await k.file.byName([w], { fuzzy: true, slip: true, signal: o.signal })).rows);
+        if ((o.slip || (!whole && !seen.has(w))) && w.length >= 5) rows((await k.file.byName([w], { fuzzy: true, slip: true, signal: o.signal })).rows);
       }
       const look = async (layer: Layer, i: number) => (await k.file.cells(layer, [i], o.signal)).forEach((p, j) => {
         const key = `${k.cc}:${layer}:${i}:${j}`;

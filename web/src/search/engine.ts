@@ -191,7 +191,8 @@ const namesOf = (p: Place) => [p.name, ...(p.tags?.alt_name ? p.tags.alt_name.sp
 
 /** Calle y número iguales («C/ Cardenal Landázuri, 2» y «Calle Cardenal Landazuri 2»). */
 const sameAddress = (a?: string, b?: string) => {
-  if (!a || !b) return false;
+  // Con solo el pueblo no hay dirección que comparar: la hípica y el castillo de Loarre están los dos en «Loarre»
+  if (!a || !b || !/[\d,]/.test(a) || !/[\d,]/.test(b)) return false;
   const k = (s: string) => tokens(s.split(',').slice(0, 2).join(' ')).key.filter((w) => !['calle', 'avenida', 'plaza', 'paseo', 'carretera'].includes(w)).join(' ');
   const x = k(a), y = k(b);
   return x.length >= 4 && x === y;
@@ -224,7 +225,9 @@ function sameThing(a: Place, b: Place, d: number): boolean {
   if (a.kind === 'Aeropuerto' && b.kind === 'Aeropuerto') return d < 4000;
   if (x === y && PLACE_KINDS.has(a.kind ?? '')) return d < 8000;
   if (x === y) return d < 150 || (d < 600 && sameAddress(a.address, b.address)) || (d < 400 && (vague(a) || vague(b)) && tokens(a.name).key.length > 1);
-  const [s, l] = x.length < y.length ? [x, y] : [y, x];
+  const [s, l] = x.length < y.length ? [x, y] : [y, x], [ps, pl] = s === x ? [a, b] : [b, a];
+  // «Museo de la Catedral» y «Hípica Castillo de Loarre» dicen lo que son, y no es lo que es el del nombre corto
+  if (!vague(ps) && ps.kind !== pl.kind && tokens(l).all.some((w) => !tokens(s).all.includes(w) && kindWord(w) && sameKind(w, pl.kind ?? '') && !sameKind(w, ps.kind ?? ''))) return false;
   return d < 600 && s.length >= 4 && l.includes(s) && (a.kind === b.kind || tokens(s).key.length > 1) && (d < 150 || sameAddress(a.address, b.address));
 }
 
@@ -874,6 +877,21 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
     if (now.sure || now.hits.some((p) => p.quality === 'exact' && (dist(p.at, spot) < 30000 || (p.imp ?? 0) >= 0.35))) return;
     await ask('lugares', () => env.atlas!.like!(spot === near ? q : tokens(written?.head ?? intent.tail?.head ?? intent.text), spot, { signal, ...(online ? {} : { cells: 60 }) }));
   };
+  /**
+   * «Alhanbra»: alguna tienda lo escribe así, y casi seguro que se busca la Alhambra. Entre lo más conocido del mundo, lo que se llama casi igual;
+   * de un país con paquete se trae su ficha de allí, que es más completa.
+   */
+  const famous = async () => {
+    if (!env.atlas || addressLike || intent.kind !== 'name' || signal?.aborted) return;
+    if (state(false).hits.some((p) => p.quality !== 'partial' && ((p.imp ?? 0) >= 0.5 || (p.quality === 'exact' && near && dist(p.at, near) < 30000)))) return;
+    await ask('lugares', async () => {
+      const l = (await env.atlas!.byName(q, { ccs: ['ZZ'], at: null, signal, limit: 12, slip: true })).places.filter((p) => (p.imp ?? 0) >= 0.5 && namesOf(p).some((n) => match(q, n).complete)).slice(0, 3);
+      return Promise.all(l.map(async (p) => {
+        const cc = countryAt(p.at), own = cc ? await env.atlas!.byName(tokens(p.name), { ccs: [cc], at: p.at, radius: 2000, signal, limit: 4 }).catch(() => null) : null;
+        return own?.places.find((x) => dist(x.at, p.at) < 1500 && (x.imp ?? 0) >= 0.35) ?? p;
+      }));
+    });
+  };
   const hasComplete = () => rankAll(q, intent.text, lists, near, tails(), addressLike).some((p) => p.quality !== 'partial');
 
   if (!online) {
@@ -882,7 +900,7 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
     if (env.atlas) { if (tail) l.push(packs(tokens(written!.head), [tail.cc!], tail.at)); l.push(packs(q, here.length ? here : [home], near)); }
     if (env.known) l.push(ask('propios', () => env.known!(q)));
     await Promise.all(l);
-    if (opts.deep) { await alike(); if (!hasComplete()) await village(); if (!hasComplete()) await mistyped(); await rescue(); }
+    if (opts.deep) { await alike(); await famous(); if (!hasComplete()) await village(); if (!hasComplete()) await mistyped(); await rescue(); }
     if (!lists.flat().length) failed.push('red');
     else await fill();
     await small;
@@ -939,7 +957,7 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
   // Una errata en el nombre del pueblo («Borx, Toledo»)
   if (towns && intent.kind === 'name' && !addressLike && !state(false).hits.some((p) => p.quality === 'exact')) townHits(tail && written ? towns.like(written.head, tail.cc!, (at) => (tail!.inside ? tail!.inside(at) : dist(at, tail!.at) < 60000)) : near ? towns.like(intent.text, home, (at) => dist(at, near) < 250000) : []);
 
-  if (opts.deep) { await alike(); if (signal?.aborted) return state(true); }
+  if (opts.deep) { await alike(); await famous(); if (signal?.aborted) return state(true); }
 
   // 2. Si nada encaja del todo, o Photon no ha contestado: variantes, más radio, el callejero oficial
   // y Nominatim (que tiene lo de OpenStreetMap aunque Photon esté caído)

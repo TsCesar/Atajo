@@ -177,7 +177,13 @@ export async function sightsIn(s: SightScope, signal?: AbortSignal, onPart?: (l:
     if (s.k === 'near' || s.k === 'dest' || ((s.k === 'muni' || s.k === 'region') && !area)) area = { kind: 'near', at, max: s.k === 'dest' ? 12000 : 25000 };
     if (s.k === 'route') area = { kind: 'route', line: s.line, from: s.from, to: Math.min(s.line.length, s.from + 400000), width: 6000 };
     const found = new Map<string, Sight>(seed.map((x) => [x.id, x]));
-    let ver = '';
+    let ver = '', whole = false;
+    // Lo más conocido del país está en un solo trozo. Si ya se ha leído (otra guía, la provincia), lo de por aquí sale de ahí al momento
+    if (onPart && !seed.length && (s.k === 'near' || s.k === 'dest' || s.k === 'muni')) void (async () => {
+      const { packs } = await atlas.packs(countriesNear(at, 25000, 2), signal, at), l: Sight[] = [], reach = s.k === 'near' ? 25000 : 12000;
+      for (const k of packs) if (k.file.topReady) for (const p of await k.file.top(signal)) if (s.k === 'muni' && muni ? p.muni === muni.id : dist(p.at, at) < reach) { const x = sightOf(p, k.cc, k.ver); if (x) l.push(x); }
+      if (l.length && !whole && !found.size && !signal?.aborted) onPart({ list: dedupe(l).sort((a, b) => b.importance - a.importance), area: name, at, ver: packs[0]?.ver ?? '', live: false, muni });
+    })().catch(() => {});
     // Decide visitKind, no una categoría: el recorrido solo sirve para leer de cerca a lejos
     const { finder, missing } = await atlas.scan(['turismo'], (p, k) => { const x = sightOf(p, k.cc, k.ver); if (x) found.set(x.id, x); return false; }, area!, signal);
     const { packs } = await atlas.packs(atlas.countriesOf(area!), signal, area!.kind === 'near' ? at : null);
@@ -187,7 +193,7 @@ export async function sightsIn(s: SightScope, signal?: AbortSignal, onPart?: (l:
     const make = (): SightList => ({ list: dedupe([...found.values()]).sort((a, b) => rank(b) - rank(a)).filter((x) => s.k !== 'route' || s.line.passes(x.at, 6000).length > 0), area: name, at, ver, live: false, muni });
     while (!finder.done && !signal?.aborted) {
       await finder.next(Infinity, { signal, budget: 10 });
-      if (found.size) onPart?.(make());
+      if (found.size) { whole = true; onPart?.(make()); }
       if (area!.kind === 'near' && finder.complete > 25000) break;
     }
     if (found.size || !missing.length) { const r = make(); if (r.list.length) return r; }

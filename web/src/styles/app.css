@@ -944,3 +944,39 @@ i.dot.warn { background: color-mix(in srgb, var(--warn) 18%, var(--panel)); colo
 .outing-t span { min-width: 0; } .outing-t b { display: block; overflow: hidden; text-overflow: ellipsis; } .outing-t small { color: var(--ink-2); }
 .outing-b { display: flex; gap: 10px; margin-top: 10px; }
 .outing-b .btn.main { flex: 1; justify-content: center; }
+
+/* Atajo Explore: buscar en todo el mundo */
+.search-field.world { position: sticky; top: 0; z-index: 2; margin: 8px 12px 12px; box-shadow: 0 -10px 0 10px var(--panel); }
+.search-field.world input::-webkit-search-cancel-button { display: none; }
+.search-field.world .btn { width: 40px; height: 40px; margin-right: -8px; }
+.finds { padding-top: 4px; }
+.spin { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--panel-3); border-top-color: var(--road-ink); animation: spin 0.8s linear infinite; }
+.pic.hold { display: block; background: var(--panel-2); }
+img.pic { transition: opacity 0.18s linear; }
+img.pic:not(.in) { opacity: 0; }
+.xcard.big .pic.hold { background: transparent; }
+
+/* Entrar en «Qué ver cerca» (ui/discover.tsx): el color y los prismáticos del botón llenan la pantalla y van saliendo sitios */
+.disc { position: fixed; inset: 0; z-index: 44; overflow: hidden; color: #fff; }
+:root.opening .layer:last-child { opacity: 0; }
+.disc-fill { position: absolute; border-radius: 50%; background: #0d5c53; will-change: transform; }
+.disc.now { pointer-events: none; }
+.disc-eye { position: absolute; width: 24px; height: 24px; will-change: transform; }
+.disc-in, .scouting { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; }
+.disc-in { position: absolute; inset: 0; padding: var(--sat) 28px var(--sab); }
+.disc-in p, .scouting p { font-size: calc(19px * var(--ts, 1)); font-weight: 700; line-height: 1.3; }
+.disc-in > * { opacity: 0; transition: opacity 0.16s linear; }
+.disc-in.on > * { opacity: 1; }
+.disc-in:not(.on) .pin, .disc-in:not(.on) .ring { animation-play-state: paused; }
+.scouting { margin: 6px 14px; padding: 18px 18px 26px; border-radius: 20px; background: #0d5c53; color: #fff; }
+[data-theme='dark'] :is(.scouting, .disc-fill) { background: #12746a; }
+.scout { position: relative; width: 250px; height: 250px; }
+.scout b { position: absolute; inset: 0; display: grid; place-items: center; animation: look 3.4s ease-in-out infinite; }
+.scout .ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.85); animation: ring 3.3s cubic-bezier(0.2, 0.6, 0.4, 1) infinite; }
+.scout .r2 { animation-delay: -1.1s; } .scout .r3 { animation-delay: -2.2s; }
+.scout .pin { position: absolute; display: grid; place-items: center; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: #fff; color: #0d5c53; animation: pin 3.4s cubic-bezier(0.3, 1.4, 0.5, 1) infinite both; }
+@keyframes look { 0%, 100% { transform: none; } 25% { transform: translateX(-7px) rotate(-7deg); } 70% { transform: translateX(7px) rotate(7deg); } }
+@keyframes ring { from { transform: scale(0.24); opacity: 0.9; } to { transform: scale(1); opacity: 0; } }
+@keyframes pin { 0% { transform: scale(0); opacity: 0; } 9% { transform: scale(1.14); opacity: 1; } 14%, 78% { transform: scale(1); opacity: 1; } 90%, 100% { transform: scale(0.5); opacity: 0; } }
+:root[data-motion='none'] .scout :is(.ring, .pin, b) { animation: none; }
+:root[data-motion='none'] .scout .r2 { transform: scale(0.66); } :root[data-motion='none'] .scout .r3 { transform: scale(0.34); }

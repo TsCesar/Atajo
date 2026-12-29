@@ -38,7 +38,7 @@ export function VisitPage() {
   const short = /^.{40,260}?[.!?](?=\s|$)/s.exec(text.value)?.[0] ?? text.value.slice(0, 220);
   return (
     <div class={`page visit ${quiet ? 'quiet' : ''}`} role="region" aria-label={`Has llegado a ${v.place.name}`}>
-      {!quiet && s && <div class="visit-pic"><Pic s={s} w={960} /></div>}
+      {!quiet && s && <div class="visit-pic"><Pic s={s} css={420} /></div>}
       <div class="page-body">
         <div class="visit-h">
           <svg class="visit-ok" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="29" /><path d="M19 33.5 28.5 43 46 23.5" pathLength="1" /></svg>

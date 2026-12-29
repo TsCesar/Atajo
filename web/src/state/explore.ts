@@ -1,9 +1,11 @@
 import { signal } from '@preact/signals';
 import type { Sight } from '../api/explore.ts';
-import { isAbort } from '../api/http.ts';
 import { eventsNear, type Happening } from '../api/events.ts';
 import { getaways, regionalFood, sightsIn, type SightScope } from '../explore/sights.ts';
+import { countryAt } from '../api/world.ts';
+import { locate } from '../atlas/live.ts';
 import { guideNear } from '../explore/guides.ts';
+import { forgetSeen, recall, remember, type Seen } from '../explore/recall.ts';
 import { dist, type LngLat } from '../util/geo.ts';
 import { conn } from './net.ts';
 
@@ -61,7 +63,7 @@ export const toggleIn = (id: string, s: Sight) => saveLists(collections.value.ma
 export const deleteCollection = (id: string) => saveLists(collections.value.filter((c) => c.id !== id));
 
 /** Borra seleccionados, visitados, pendientes y colecciones. */
-export const forgetExplore = () => { setPicks([]); marks.value = []; write(MARKS, []); saveLists([]); };
+export const forgetExplore = () => { setPicks([]); marks.value = []; write(MARKS, []); saveLists([]); kept.length = 0; void forgetSeen(); };
 /** Une lo de una copia de seguridad con lo que hay. Devuelve cuántos sitios nuevos. */
 export function restoreExplore(b: { picks: Sight[]; marks: Mark[]; collections: Collection[] }): number {
   const before = marks.value.length + collections.value.reduce((n, c) => n + c.list.length, 0), have = new Set(marks.value.map((m) => m.s.id)), ids = new Set(collections.value.map((c) => c.id));
@@ -93,35 +95,91 @@ export interface Tour {
 }
 export const tour = signal<Tour | null>(null);
 let ctl: AbortController | null = null;
-const same = (a: SightScope, b: SightScope) => a.k === b.k && (a.k === 'route' ? a.from === (b as typeof a).from && a.line === (b as typeof a).line : a.k === 'country' ? a.cc === (b as typeof a).cc : (a as { name?: string }).name === (b as { name?: string }).name && dist((a as { at: LngLat }).at, (b as { at: LngLat }).at) < 1500);
+export const sameScope = (a: SightScope, b: SightScope) => a.k === b.k && (a.k === 'route' ? a.from === (b as typeof a).from && a.line === (b as typeof a).line : a.k === 'country' ? a.cc === (b as typeof a).cc : (a as { name?: string }).name === (b as { name?: string }).name && dist((a as { at: LngLat }).at, (b as { at: LngLat }).at) < 1500);
 export const FAIL = 'No se han podido cargar los sitios. Comprueba la conexión y vuelve a intentarlo.';
+
+/** Las últimas guías que se han visto enteras: volver a una no vuelve a preguntar nada. */
+const kept: Tour[] = [];
+const keepTour = (t: Tour | null) => { if (!t || t.loading || t.error || !t.list.length || t.scope.k === 'route') return; const i = kept.findIndex((x) => sameScope(x.scope, t.scope)); if (i >= 0) kept.splice(i, 1); kept.unshift(t); kept.length = Math.min(kept.length, 6); };
+/** Se puede enseñar ya, sin leer nada. */
+export const haveTour = (scope: SightScope) => { const t = tour.value; return (!!t && !t.loading && !t.error && t.list.length > 0 && sameScope(t.scope, scope)) || kept.some((x) => sameScope(x.scope, scope)); };
+
+/** Cómo se llama una guía entre las guardadas de otras veces (recall.ts). Las de una ruta no se guardan: no se repiten. */
+const idOf = (s: SightScope) => (s.k === 'route' ? null : { k: s.k, name: ('name' in s && s.name) || '', cc: s.k === 'country' ? s.cc : countryAt(s.at) ?? '', at: s.at });
+const asTour = (scope: SightScope, m: Seen): Tour => ({ scope, list: m.list, area: m.area, at: m.at, loading: false, error: '', ver: m.ver, food: m.food, away: m.away, events: [], eventsCredit: '' });
+/** Sin conexión, los sitios que se guardaron a propósito llevan su texto y su foto: esos se ponen en lugar de los de la guía vista. */
+async function offlineToo(t: Tour): Promise<Tour> {
+  const g = conn.value === 'offline' ? await guideNear(t.at).catch(() => null) : null;
+  if (!g) return t;
+  const by = new Map(g.list.map((s) => [s.id, s]));
+  return t.list.some((s) => by.has(s.id)) ? { ...t, list: t.list.map((s) => by.get(s.id) ?? s), saved: g.saved } : t;
+}
+/** ¿Hay datos más nuevos que los de esa guía? Sin poder saberlo, no. */
+const stale = async (m: Seen, sig?: AbortSignal) => { const k = await locate(m.cc, sig).catch(() => null); return !!k && k.ver !== m.ver; };
+/** La de donde se está, si se ha visto otras veces: se trae a la memoria con la aplicación tranquila, y abrirla no espera a nada. */
+export async function warmTour(at: LngLat) {
+  const scope: SightScope = { k: 'near', at };
+  if (haveTour(scope)) return;
+  const m = await recall(idOf(scope)!).catch(() => null);
+  if (m && !haveTour(scope) && !(await stale(m))) kept.push(await offlineToo(asTour(scope, m)));
+}
+let saving = 0;
+/** Se guarda cuando ya está todo y no se está haciendo otra cosa. */
+function store(t: Tour) {
+  const id = idOf(t.scope);
+  if (!id || !t.ver || !t.list.length) return;
+  clearTimeout(saving);
+  saving = window.setTimeout(() => {
+    const go = () => { const n = tour.value; if (n && !n.loading && sameScope(n.scope, t.scope) && n.ver === t.ver) void remember({ ...id, at: n.at, t: Date.now(), ver: n.ver, area: n.area, list: n.list, food: n.food, away: n.away, events: [], eventsCredit: '' }).catch(() => {}); };
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 8000 }); else go();
+  }, 4000);
+}
 
 export async function loadTour(scope: SightScope, force = false) {
   const cur = tour.value;
-  if (!force && cur && !cur.error && same(cur.scope, scope)) return;
+  if (!force && cur && !cur.error && sameScope(cur.scope, scope)) return;
+  keepTour(cur);
+  const old = force ? undefined : kept.find((x) => sameScope(x.scope, scope));
   ctl?.abort();
   const c = (ctl = new AbortController()), sig = c.signal, at: LngLat = scope.k === 'route' ? scope.line.at(scope.from).p : scope.at;
-  tour.value = { scope, list: [], area: scope.k === 'muni' || scope.k === 'dest' ? scope.name ?? '' : '', at, loading: true, error: '', ver: '', food: [], away: [], events: [], eventsCredit: '' };
   const put = (p: Partial<Tour>) => { if (!sig.aborted && tour.value) tour.value = { ...tour.value, ...p }; };
+  const agenda = () => { if (conn.value !== 'offline' && (scope.k === 'near' || scope.k === 'muni' || scope.k === 'dest')) void eventsNear(tour.value!.at, { signal: sig }).then((r) => r && put({ events: r.list, eventsCredit: r.credit })).catch(() => {}); };
+  if (old) { tour.value = old; if (!old.events.length) agenda(); return; }
+  tour.value = { scope, list: [], area: scope.k === 'muni' || scope.k === 'dest' ? scope.name ?? '' : '', at, loading: true, error: '', ver: '', food: [], away: [], events: [], eventsCredit: '' };
   const local = async () => {
     const g = await guideNear(at);
     if (g) put({ list: g.list, saved: g.saved, area: g.name, loading: false, error: '', ver: g.ver });
     return !!g;
   };
+  // La de otra vez sale primero, y si los datos son los mismos, vale tal cual: se deja de calcular
+  const work = new AbortController(), id = force ? null : idOf(scope);
+  sig.addEventListener('abort', () => work.abort());
+  let past: Seen | null = null, done = false;
+  const seen = id && recall(id).then(async (m) => {
+    if (!m || done || sig.aborted) return;
+    const t = await offlineToo(asTour(scope, m));
+    if (done || sig.aborted) return;
+    past = m; tour.value = t; agenda();
+    if (!(await stale(m, sig))) work.abort();
+  }).catch(() => {});
   try {
-    const r = await sightsIn(scope, sig, (l) => put({ list: l.list, area: l.area || tour.value!.area, ver: l.ver, at: l.at }));
-    if (sig.aborted) return;
+    const r = await sightsIn(scope, work.signal, (l) => { if (!past) put({ list: l.list, area: l.area || tour.value!.area, ver: l.ver, at: l.at }); });
+    done = true;
+    if (sig.aborted || work.signal.aborted) return;
+    if (!r.list.length && past) return;
     if (!r.list.length && conn.value === 'offline' && (await local())) return;
     put({ list: r.list, area: r.area || tour.value!.area, at: r.at, ver: r.ver, loading: false });
   } catch (e) {
-    if (isAbort(e) || sig.aborted) return;
+    await seen;
+    if (sig.aborted || past) return;
     if (!(await local())) put({ loading: false, error: conn.value === 'offline' ? 'Sin conexión y sin una guía guardada de esta zona.' : FAIL });
     return;
   }
   // Lo demás llega después y no hace esperar: cocina de la zona, escapadas y agenda
+  const more: Promise<unknown>[] = [];
   if (scope.k === 'near' || scope.k === 'muni' || scope.k === 'dest') {
-    void regionalFood(tour.value!.at, 4000, sig).then((l) => put({ food: l })).catch(() => {});
-    void getaways(tour.value!.at, 110000, sig).then((l) => put({ away: l })).catch(() => {});
-    if (conn.value !== 'offline') void eventsNear(tour.value!.at, { signal: sig }).then((r) => r && put({ events: r.list, eventsCredit: r.credit })).catch(() => {});
+    more.push(regionalFood(tour.value!.at, 4000, sig).then((l) => put({ food: l })).catch(() => {}), getaways(tour.value!.at, 110000, sig).then((l) => put({ away: l })).catch(() => {}));
+    if (!past) agenda();
   }
+  void Promise.all(more).then(() => { if (!sig.aborted) store(tour.value!); });
 }

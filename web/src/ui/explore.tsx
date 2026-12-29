@@ -15,6 +15,7 @@ import { trafficError, trafficHour, trafficState } from '../state/traffic.ts';
 import { dist } from '../util/geo.ts';
 import { conn } from '../state/net.ts';
 import { exploreTrouble } from './where.ts';
+import { discover } from './discover.tsx';
 import { Btn, Fab, Icon, PlaceIcon, Row, Sheet } from './kit.tsx';
 import type { Place } from '../types.ts';
 
@@ -29,7 +30,7 @@ export const quickCats = (n: number) => (settings.value.mode === 'truck' ? TRUCK
 
 /** «Qué ver cerca»: el mismo botón en la pantalla principal, el buscador y la lista de categorías. */
 export const SightsHero = () => (
-  <button type="button" class="hero-sights" onClick={() => openSights()}>
+  <button type="button" class="hero-sights" onClick={(e) => discover(e.currentTarget, openSights)}>
     <i><Icon n="binoculars" s={24} /></i>
     <span><b>Qué ver cerca</b><small>Monumentos, museos, naturaleza y planes en familia</small></span>
     <Icon n="caret-right" s={20} />

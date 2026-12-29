@@ -88,6 +88,6 @@ export function restore(b: Backup): string {
 
 /** Borra todo lo de Atajo en este teléfono, menos los mapas descargados, que se quitan desde su pantalla. */
 export function wipe() {
-  try { localStorage.clear(); for (const n of ['atajo', 'atajo-lugares', 'atajo-guias']) indexedDB.deleteDatabase(n); } catch { /* nada */ }
+  try { localStorage.clear(); for (const n of ['atajo', 'atajo-lugares', 'atajo-guias', 'atajo-vistas']) indexedDB.deleteDatabase(n); } catch { /* nada */ }
   location.reload();
 }

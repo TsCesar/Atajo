@@ -64,9 +64,11 @@ const ver = day(1).toISOString().slice(0, 10), f = `lugares-es-${ver}.atl`;
 writePack(`${dir}/${f}`, { cc: 'ES', name: 'España', version: ver, data: { osm: ver }, places: PLACES, munis, license: 'ODbL' });
 const pack = fs.readFileSync(`${dir}/${f}`);
 // Francia: otro país con su paquete, para buscar fuera
-const fr = `lugares-fr-${ver}.atl`, munisFr = [{ id: 1, name: 'Hendaya', region: 'Pyrénées-Atlantiques', box: [-1.8, 43.32, -1.72, 43.38], n: 0 }];
+const fr = `lugares-fr-${ver}.atl`, munisFr = [{ id: 1, name: 'Hendaya', region: 'Pyrénées-Atlantiques', box: [-1.8, 43.32, -1.72, 43.38], n: 0 }, { id: 2, name: 'Paris', region: 'Île-de-France', box: [2.224, 48.815, 2.47, 48.902], n: 0 }];
 const q = (id, name, at, cat, o = {}) => p(id, name, at, cat, { town: 'Hendaya', ...o });
-export const FRANCIA = [q('n50', 'Borne Hendaye Gare', [-1.7812, 43.3531], 'amenity:charging_station'), q('n51', 'Borne Plage', [-1.775, 43.372], 'amenity:charging_station'), q('n52', "Lion Crep'", [-1.773, 43.36], 'amenity:restaurant', { tags: { cuisine: 'crepe' } })];
+export const FRANCIA = [q('n50', 'Borne Hendaye Gare', [-1.7812, 43.3531], 'amenity:charging_station'), q('n51', 'Borne Plage', [-1.775, 43.372], 'amenity:charging_station'), q('n52', "Lion Crep'", [-1.773, 43.36], 'amenity:restaurant', { tags: { cuisine: 'crepe' } }),
+  // Lo que se ve en París, con nombres de prueba: para abrir la guía de otra ciudad desde Madrid
+  ...[['w951', 'Musée de la Prueba', [2.337, 48.861], 'tourism:museum', 0.92], ['w952', 'Château de la Prueba', [2.345, 48.856], 'historic:castle', 0.85], ['w953', 'Parc de la Prueba', [2.309, 48.852], 'leisure:park', 0.7]].map(([id, name, at, cat, imp]) => ({ ...q(id, name, at, cat, { imp, town: 'Paris', tags: { wikipedia: `fr:${name}` } }), muni: 2 }))];
 writePack(`${dir}/${fr}`, { cc: 'FR', name: 'Francia', version: ver, data: { osm: ver }, places: FRANCIA, munis: munisFr, license: 'ODbL' });
 const packFr = fs.readFileSync(`${dir}/${fr}`);
 // Lo más conocido del mundo, que se publica en un paquete común («ZZ») sin municipios

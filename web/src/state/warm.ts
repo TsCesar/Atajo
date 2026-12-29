@@ -16,6 +16,7 @@ import { gazetteer } from '../search/gazetteer.ts';
 import { dist } from '../util/geo.ts';
 import type { LngLat } from '../util/geo.ts';
 import { me } from './app.ts';
+import { warmTour } from './explore.ts';
 import { fix } from './location.ts';
 import { conn, netInfo } from './net.ts';
 
@@ -24,8 +25,14 @@ const around = () => { const at = me() ?? (view.map && view.map.getZoom() > 5 ? 
 const packs = (spend: boolean) => { for (const cc of around()) void warmPack(cc, spend).catch(() => {}); };
 const free = () => /^(wifi|ethernet)$/.test(netInfo.value.type ?? '') && !netInfo.value.metered;
 
+/** En cuanto se sabe dónde se está, la guía de allí si ya se ha visto otras veces. */
+function lastGuide() {
+  let off = () => {}, seen = false;
+  off = effect(() => { const f = fix.value; if (!f || seen) return; seen = true; queueMicrotask(() => off()); calm(() => void warmTour([f.lng, f.lat])); });
+}
 /** Con la aplicación recién abierta y ya quieta. */
 export function warmStart(): void {
+  lastGuide();
   if (conn.value === 'offline') return calm(() => packs(false));
   void getPointer().then(() => calm(() => packs(free()))).catch(() => {});
 }

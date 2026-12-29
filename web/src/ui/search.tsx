@@ -1,7 +1,6 @@
 import { useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { plain, searchLive, warmSearch } from '../api/search.ts';
-import { provinceAt } from '../api/spain.ts';
 import { countriesAround, countryName } from '../api/world.ts';
 import type { Doubt, Progress } from '../search/engine.ts';
 import { byCountry, landOf, type Group } from '../search/groups.ts';
@@ -24,6 +23,7 @@ import { dist, type LngLat } from '../util/geo.ts';
 import { nearestOf, preOf } from '../state/nearby.ts';
 import { warmFind } from '../state/warm.ts';
 import { quickCats, SightsHero } from './explore.tsx';
+import { whereabouts } from './whereabouts.ts';
 import { Btn, Icon, PlaceIcon, Row } from './kit.tsx';
 
 const HINT: Record<SearchFor, string> = { go: 'Calle, sitio, ciudad o tipo de sitio', from: '¿Desde dónde sales?', stop: 'Añadir una parada', last: '¿Y el destino final?', home: 'Dirección de tu casa', work: 'Dirección de tu trabajo', detour: 'Parar por el camino', visit: 'Añadir un sitio al viaje' };
@@ -146,7 +146,8 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
   /** Cada cosa que puede querer decir: «chinos», los restaurantes y los bazares. */
   const senses: Intent[] = action ? [action, ...(action.others ?? []).map((o, k, l) => ({ ...action, category: o.category, cuisine: o.cuisine, others: [{ category: action.category!, ...(action.cuisine ? { cuisine: action.cuisine } : {}) }, ...l.filter((x) => x !== o)] }))] : [];
   // «gasolinera», «farmacias»: lo que se quiere es la de aquí al lado (o la del sitio que se dice), no las que llevan esa palabra en el nombre
-  const w = action?.where, spot = action && !(also && also.loose && !also.where) ? (!w || w.kind === 'me' ? m : placeAt(action)) : null, key = spot ? senses.map((x) => `${x.category}:${x.cuisine ?? ''}:${x.brand ?? ''}:${x.open ? 1 : 0}${x.needs ?? ''}`).join('|') + `@${spot[0].toFixed(3)},${spot[1].toFixed(3)}` : '';
+  // Los de cerca se enseñan cuando se ha pedido un tipo de sitio; si es solo una posibilidad más («Mezquita de Córdoba»), lo que se llama así va en su fila
+  const lists = !!(ask || also?.guess || also?.loose), w = action?.where, spot = action && lists && !(also && also.loose && !also.where) ? (!w || w.kind === 'me' ? m : placeAt(action)) : null, key = spot ? senses.map((x) => `${x.category}:${x.cuisine ?? ''}:${x.brand ?? ''}:${x.open ? 1 : 0}${x.needs ?? ''}`).join('|') + `@${spot[0].toFixed(3)},${spot[1].toFixed(3)}` : '';
   const nearest = useSignal<{ id: string; l: Place[][] } | null>(null);
   useEffect(() => {
     if (!key || !spot) return void (nearest.value = null);
@@ -176,7 +177,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
     return (
       <section key={`${x.category}${x.cuisine ?? ''}`} class="s-kind">
         <Row class="ask" lead={<i class="dot pink"><PlaceIcon n={c?.icon} /></i>} title={sayAsk(x)} sub={action?.guess ? `Por si querías decir «${action.guess}»` : senses.length > 1 ? 'Verlos todos' : 'En el mapa y en una lista, de más cerca a más lejos'} end={<Icon n="caret-right" s={18} />} onClick={() => leave(x, x.loose ? typed : undefined)} />
-        {(ask || also?.guess || also?.loose) && (groupsOf[k] ?? []).map(row)}
+        {lists && (groupsOf[k] ?? []).map(row)}
       </section>
     );
   });
@@ -269,20 +270,13 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
   );
 }
 
-/** Dirección con la provincia, si no la dice ya: «Calle Mayor, 3, Astorga (León)». */
-function whereabouts(p: Place, home: string): string | undefined {
-  if (home !== 'ES' || landOf(p) !== 'ES' || p.kind === 'Dirección' || p.kind === 'Calle') return p.address;
-  const pr = provinceAt(p.at)?.name;
-  return !pr || fold(p.address ?? '').includes(fold(pr)) ? p.address : p.address ? `${p.address} (${pr})` : pr;
-}
-
 const HitRow = ({ p, at, home, onClick }: { p: Place; at: LngLat | null; home: string; onClick: () => void }) => {
   const what = p.kind !== 'Dirección' && p.kind !== 'Calle' ? p.kind : '', st = p.live ? stateOf(p.live, undefined, isWeak(p)) : null;
   return (
     <Row
       lead={<i class="dot"><PlaceIcon n={p.icon} /></i>}
       title={p.name}
-      sub={<>{st?.short && <em class="no">{st.short} </em>}{[what, p.local, p.as && `también «${p.as}»`, whereabouts(p, home), placedBy(p)?.short].filter(Boolean).join(', ')}{p.away && p.away.km > 5 && <small class="src"> · a {p.away.km} km de {p.away.town}</small>}</>}
+      sub={<>{st?.short && <em class="no">{st.short} </em>}{[what, p.local, p.as && `también «${p.as}»`, home === 'ES' ? whereabouts(p, landOf(p)) : p.address, placedBy(p)?.short].filter(Boolean).join(', ')}{p.away && p.away.km > 5 && <small class="src"> · a {p.away.km} km de {p.away.town}</small>}</>}
       end={at && fmtDist(dist(at, p.at))}
       onClick={onClick}
     />

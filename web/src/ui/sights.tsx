@@ -1,22 +1,25 @@
 import { useSignal } from '@preact/signals';
-import type { ComponentChildren } from 'preact';
+import { Component, type ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { HARD, KIND_NAMES, stayOf, walkTime, whyVisit, type Sight, type SightKind } from '../api/explore.ts';
 import type { Happening } from '../api/events.ts';
-import { countryName, whereOf } from '../api/world.ts';
+import { countryAt, countryName, whereOf } from '../api/world.ts';
 import { regionWord } from '../atlas/names.ts';
 import { cancelGuide, deleteGuide, guideJob, guides, loadGuides, photoUrl, saveGuide } from '../explore/guides.ts';
-import { commonsThumb, deepStory, factsOf, photosOf, storyOf, type Photo, type Story } from '../explore/media.ts';
+import { commonsThumb, thumbFor, deepStory, factsOf, photosOf, storyOf, type Photo, type Story } from '../explore/media.ts';
 import { isFree, SECTIONS, TYPES } from '../explore/sections.ts';
+import { findWorld, type Dest, type Finds } from '../explore/find.ts';
 import { exactLine, joined, roughLine, trailRoute } from '../explore/trails.ts';
 import { closest, homeCountry, placeOf, type SightScope } from '../explore/sights.ts';
 import { view } from '../map/view.ts';
 import { host } from '../native/bridge.ts';
 import { fmtDist, fmtN } from '../nav/phrases.ts';
-import { gazetteer, type Town } from '../search/gazetteer.ts';
+import type { Where } from '../search/intent.ts';
 import { fold } from '../search/text.ts';
-import { back, destination, directions, home, me, openCategory, openPlace, plan, push, say, sightsFamily } from '../state/app.ts';
-import { collections, deleteCollection, inCollection, isPicked, loadTour, marks, markOf, newCollection, picks, setMark, setPicks, toggleIn, togglePick, tour } from '../state/explore.ts';
+import { back, destination, directions, home, me, openCategory, openPlace, plan, push, say, screen, sightsFamily, type Screen } from '../state/app.ts';
+import { regionArea } from '../state/nearby.ts';
+import { visitOf } from '../state/trip.ts';
+import { collections, deleteCollection, inCollection, isPicked, loadTour, marks, markOf, newCollection, picks, sameScope, setMark, setPicks, toggleIn, togglePick, tour } from '../state/explore.ts';
 import { enabled } from '../state/features.ts';
 import { guide, pauseGuide, play, repeatGuide, resumeGuide, stopGuide } from '../state/guide.ts';
 import { addStop, nav, session, start } from '../state/nav.ts';
@@ -27,9 +30,11 @@ import type { Place } from '../types.ts';
 import { bboxOf, dist, type LngLat } from '../util/geo.ts';
 import { prettyHours } from '../util/hours.ts';
 import { openAt } from '../util/zone.ts';
-import { Btn, Icon, Modal, Row, Sheet, Spinner, type IconName } from './kit.tsx';
+import { Btn, Icon, Modal, PlaceIcon, Row, Sheet, Spinner, type IconName } from './kit.tsx';
 import { Page } from './panels.tsx';
 import { openUrl } from './place.tsx';
+import { farabouts } from './whereabouts.ts';
+import { Scout } from './discover.tsx';
 import { Scene } from './scene.tsx';
 import { KeptTrips } from './trip.tsx';
 
@@ -39,13 +44,20 @@ const here = (): LngLat => me() ?? view.center;
 const trailText = (t: NonNullable<Sight['trail']>) => [`${t.km.toFixed(1).replace('.', ',').replace(',0', '')} km`, `unas ${minutes(walkTime(t))}`, t.up ? `${fmtN(t.up)} m de subida` : '', t.ring ? 'circular' : ''].filter(Boolean).join(' · ');
 const where = (s: Sight) => { const m = me(); return m && dist(m, s.at) < 400000 ? fmtDist(dist(m, s.at)) : s.town ?? ''; };
 
-/** Foto de un sitio: de Commons, de una guía guardada o, si no hay o falla, un dibujo de su tipo. */
-export function Pic({ s, w = 500, class: c }: { s: Sight; w?: 330 | 500 | 960; class?: string }) {
-  const bad = useSignal(false), local = useSignal<string | null>(null), url = s.image?.url;
+/** Avisa cuando algo se va a ver. En una fila de tarjetas, avisa también a las dos siguientes: al pasarla, la foto ya está. */
+const shows = new WeakMap<Element, () => void>(), reveal = (el: Element) => { shows.get(el)?.(); shows.delete(el); eye?.unobserve(el); };
+const eye = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver((l) => {
+  for (const x of l) if (x.isIntersecting) for (let c: Element | null = x.target, card = c.closest('.xcard'), n = 0; c; n++) { reveal(c); card = card?.nextElementSibling ?? null; c = n < 2 && card ? card.querySelector('.pic') : null; }
+}, { rootMargin: '360px 120px' });
+/** Foto de un sitio: de Commons, de una guía guardada o, si no hay o falla, un dibujo de su tipo. `css`: lo ancha que se ve. No se pide hasta que hace falta. */
+export function Pic({ s, css = 180, class: c }: { s: Sight; css?: number; class?: string }) {
+  const bad = useSignal(false), local = useSignal<string | null>(null), on = useSignal(!eye), el = useRef<HTMLElement>(null), url = s.image?.url;
   useEffect(() => { bad.value = false; local.value = null; if (url?.startsWith('guia:')) void photoUrl(url.slice(5)).then((u) => (local.value = u)); }, [url]);
   const wait = settings.value.photosWifi && !!netInfo.value.metered;
-  const src = !url || (wait && !url.startsWith('guia:')) ? null : url.startsWith('guia:') ? local.value : s.image!.file ? commonsThumb(s.image!.file, w) : url;
-  return src && !bad.value ? <img class={`pic ${c ?? ''}`} src={src} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onError={() => (bad.value = true)} /> : <Scene s={s} class={c} />;
+  const src = !url || (wait && !url.startsWith('guia:')) ? null : url.startsWith('guia:') ? local.value : s.image!.file ? commonsThumb(s.image!.file, thumbFor(css, devicePixelRatio || 1)) : url;
+  useEffect(() => { const e = el.current; if (on.value || !e || !eye) return; shows.set(e, () => (on.value = true)); eye.observe(e); return () => { shows.delete(e); eye.unobserve(e); }; }, [src, on.value]);
+  if (!src || bad.value) return <Scene s={s} class={c} />;
+  return on.value ? <img class={`pic ${c ?? ''}`} src={src} alt="" decoding="async" referrerpolicy="no-referrer" onLoad={(e) => e.currentTarget.classList.add('in')} onError={() => (bad.value = true)} /> : <i ref={el} class={`pic hold ${c ?? ''}`} />;
 }
 const Tag = ({ s }: { s: Sight }) => {
   const m = markOf(s), t = m === 'visitado' ? 'Visitado' : m === 'pendiente' ? 'Pendiente' : s.heritage?.includes('UNESCO') ? 'UNESCO' : isFree(s) ? 'Gratis' : '';
@@ -53,11 +65,38 @@ const Tag = ({ s }: { s: Sight }) => {
 };
 export const Card = ({ s, big }: { s: Sight; big?: boolean }) => (
   <button type="button" class={`xcard ${big ? 'big' : ''}`} onClick={() => push({ id: 'sight', sight: s })}>
-    <Pic s={s} />
+    <Pic s={s} css={big ? 315 : 180} />
     <Tag s={s} />
     <span class="xcard-t"><b>{s.name}</b><small>{(s.trail ? [`${s.trail.km.toFixed(1).replace('.', ',').replace(',0', '')} km`, s.trail.ring ? 'circular' : '', where(s)] : [KIND_NAMES[s.kind], where(s)]).filter(Boolean).join(' · ')}</small></span>
   </button>
 );
+/** No se vuelve a pintar si lo que enseña es lo mismo (`sig`): la guía llega por partes y casi todo sigue igual. */
+class Keep extends Component<{ sig: string; draw: () => ComponentChildren }> {
+  shouldComponentUpdate(n: { sig: string }) { return n.sig !== this.props.sig; }
+  render() { return this.props.draw(); }
+}
+/**
+ * Lo que queda más abajo se pinta cuando el teléfono no tiene otra cosa que hacer, o antes si se llega a ello. Con cien tarjetas de golpe, la guía
+ * paraba la pantalla más de un segundo en un teléfono modesto.
+ */
+function Later({ k, h, children }: { /** qué turno le toca: 0, ya */ k: number; h: number; children: () => ComponentChildren }) {
+  const on = useSignal(k <= 0), el = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (on.value) return;
+    const go = () => { on.value = true; io.disconnect(); }, io = new IntersectionObserver((l) => { if (l.some((x) => x.isIntersecting)) go(); }, { rootMargin: '600px 0px' });
+    io.observe(el.current!);
+    let id = 0; const t = window.setTimeout(() => { id = typeof requestIdleCallback === 'function' ? requestIdleCallback(go, { timeout: 1500 }) : window.setTimeout(go, 0); }, 60 * k);
+    return () => { io.disconnect(); clearTimeout(t); if (typeof cancelIdleCallback === 'function') cancelIdleCallback(id); };
+  }, []);
+  return <>{on.value ? children() : <div ref={el} style={{ height: `${h}px` }} />}</>;
+}
+/** Las tarjetas de una fila: primero las que caben, y las demás enseguida. */
+function Cards({ list, big }: { list: Sight[]; big?: boolean }) {
+  const all = useSignal(false);
+  useEffect(() => { const t = setTimeout(() => (all.value = true), 350); return () => clearTimeout(t); }, []);
+  const l = list.slice(0, all.value ? 12 : 4);
+  return <Keep sig={l.map((s) => `${s.id}${s.image ? 1 : 0}`).join()} draw={() => l.map((s) => <Card key={s.id} s={s} big={big} />)} />;
+}
 export function Carousel({ title, about, n, onMore, children }: { title: string; about?: string; n?: number; onMore?: () => void; children: ComponentChildren }) {
   return (
     <section class="xsec">
@@ -72,7 +111,7 @@ export const SightRow = ({ s }: { s: Sight }) => {
   return (
     <div class="sight-row">
       <button type="button" class="sight-card" onClick={() => push({ id: 'sight', sight: s })}>
-        <Pic s={s} w={330} />
+        <Pic s={s} css={126} />
         <span class="sight-t">
           <b>{s.name}</b>
           <span>{[KIND_NAMES[s.kind], where(s)].filter(Boolean).join(' · ')}</span>
@@ -95,9 +134,9 @@ const EventRow = ({ e }: { e: Happening }) => {
   return <Row lead={<i class="dot"><Icon n="calendar-blank" s={18} /></i>} title={e.title} sub={[one ? DAY(e.from) : e.from <= today ? `Hasta el ${DAY(e.to)}` : `Del ${DAY(e.from)} al ${DAY(e.to)}`, e.time && e.time.length < 40 ? e.time : '', e.place, e.price && e.price.length < 40 ? e.price : ''].filter(Boolean).join(' · ')} end={e.url ? <Icon n="caret-right" s={18} /> : undefined} onClick={() => push({ id: 'place', loading: false, place: { id: `ev:${e.id}`, name: e.title, kind: [e.kind ?? 'Actividad', one ? DAY(e.from) : `hasta el ${DAY(e.to)}`].join(', '), icon: 'attraction', at: e.at, address: [e.place, e.town].filter(Boolean).join(', ') || undefined, tags: { ...(e.url ? { website: e.url } : {}), ...(e.time ? { 'atajo:hora': e.time } : {}), ...(e.price ? { charge: e.price } : {}) } } })} />;
 };
 
-const SCOPES: { k: SightScope['k'] | 'other'; label: string; n: IconName }[] = [
-  { k: 'near', label: 'Alrededor', n: 'navigation-arrow' }, { k: 'muni', label: 'Todo el municipio', n: 'buildings' }, { k: 'region', label: 'Provincia', n: 'map-trifold' }, { k: 'country', label: 'País', n: 'flag' },
-  { k: 'route', label: 'En mi ruta', n: 'path' }, { k: 'dest', label: 'En el destino', n: 'flag-checkered' }, { k: 'other', label: 'Otro lugar', n: 'globe' },
+const SCOPES: { k: SightScope['k'] | 'map'; label: string; n: IconName }[] = [
+  { k: 'near', label: 'Cerca de ti', n: 'navigation-arrow' }, { k: 'muni', label: 'Todo el municipio', n: 'buildings' }, { k: 'region', label: 'Provincia', n: 'map-trifold' }, { k: 'country', label: 'País', n: 'flag' },
+  { k: 'route', label: 'En mi ruta', n: 'path' }, { k: 'dest', label: 'En el destino', n: 'flag-checkered' }, { k: 'map', label: 'En el mapa', n: 'crosshair-simple' },
 ];
 function scopeFor(k: SightScope['k'], at: LngLat): SightScope | null {
   const route = session.value?.route ?? plan.value.routes[plan.value.sel];
@@ -108,35 +147,37 @@ function scopeFor(k: SightScope['k'], at: LngLat): SightScope | null {
 }
 
 /** «Qué ver cerca»: la guía de un sitio. La misma pantalla desde cualquier acceso. */
-export function SightsPage({ scope }: { scope?: SightScope }) {
-  const other = useSignal(false), q = useSignal(''), towns = useSignal<Town[]>([]), find = useSignal(''), t = tour.value;
-  useEffect(() => { if (scope) void loadTour(scope); else if (!t || (t.scope.k === 'near' && dist(t.at, here()) > 1500)) void loadTour({ k: 'near', at: here() }); void loadGuides(); }, []);
+export function SightsPage({ scope, self }: { scope?: SightScope; /** su sitio en la pila: puede haber varias abiertas, cada una con lo suyo */ self: Screen }) {
+  const q = useSignal(''), t = tour.value, box = useRef<HTMLInputElement>(null), mine = useRef<SightScope | null>(scope ?? null);
+  /** Cada pantalla de estas es la guía de un sitio: al volver a ella, vuelve la suya. */
+  const load = (s: SightScope) => { mine.current = s; void loadTour(s); };
+  useEffect(() => { if (scope) load(scope); else if (t && /^(near|muni|region)$/.test(t.scope.k) && !('name' in t.scope && t.scope.name) && dist(t.at, here()) < 1500 && !t.error) mine.current = t.scope; else load({ k: 'near', at: here() }); void loadGuides(); }, []);
+  const top = screen.value;
+  useEffect(() => { if (top === self && mine.current && tour.value && !sameScope(tour.value.scope, mine.current)) void loadTour(mine.current); }, [top]);
   useEffect(() => { if (sightsFamily.value && t && !t.loading) { sightsFamily.value = false; push({ id: 'sightlist', section: 'familia' }); } }, [t?.loading]);
   const all = t?.list ?? [], food = t?.food;
   const secs = useMemo(() => SECTIONS.map((x) => ({ ...x, l: x.id === 'gastronomia' ? [...x.pick(all), ...(food ?? [])] : x.pick(all) })).filter((x) => x.l.length > (/^(imprescindibles|senderos)$/.test(x.id) ? 0 : 1)), [all, food]);
   const types = useMemo(() => TYPES.map((x) => ({ id: x.id, label: x.label, n: x.pick(all).length })).filter((x) => x.n > 0), [all]);
   if (!t) return <Page title="Qué ver cerca"><Spinner label="Preparando la guía" /></Page>;
   const at = t.scope.k === 'near' ? here() : t.at, name = t.scope.k === 'near' ? '' : t.area || (t.scope.k === 'country' ? countryName(t.scope.cc) : t.scope.k === 'route' ? 'tu ruta' : '');
-  const type = (x: string) => { q.value = x; void gazetteer().then((g) => { if (g && q.value === x) towns.value = x.trim().length > 1 ? g.suggest(x, me(), 6) : []; }); };
-  const go = (k: SightScope['k']) => { other.value = false; const s = scopeFor(k, t.scope.k === 'route' ? here() : t.scope.k === 'near' ? here() : t.at); if (s) void loadTour(s); };
-  const scopes = SCOPES.filter((s) => s.k === 'other' || scopeFor(s.k as SightScope['k'], at));
-  const f = fold(find.value), hits = f.length > 1 ? all.filter((s) => fold(`${s.name} ${s.alt ?? ''}`).includes(f)) : null;
+  const go = (k: SightScope['k'] | 'map') => {
+    const s: SightScope | null = k === 'map' ? { k: 'dest', at: view.center, name: 'esta zona del mapa' } : scopeFor(k, k === 'near' || t.scope.k === 'route' || t.scope.k === 'near' ? here() : t.at);
+    if (s) load(s);
+  };
+  const onMap = (x: SightScope) => x.k === 'dest' && x.name === 'esta zona del mapa', scopes = SCOPES.filter((s) => s.k === 'map' || scopeFor(s.k, at)), is = (k: string) => (k === 'map' ? onMap(t.scope) : t.scope.k === k && !onMap(t.scope));
+  const to = (d: Dest) => { q.value = ''; box.current?.blur(); load(d.k === 'town' ? { k: 'muni', at: d.at, name: d.name, cc: d.cc } : d.k === 'country' ? { k: 'country', cc: d.cc, at: t.at } : { k: 'region', at: t.at, name: d.name, named: (sig) => regionArea(d.name, d.cc, t.at, sig ?? new AbortController().signal) }); };
   const save = () => { const id = `g${t.at.map((x) => x.toFixed(2)).join('_')}${t.scope.k}`; void saveGuide(id, name || 'Alrededores', t.at, all, t.ver).then((g) => say(`Guía guardada: ${g.n} sitios y ${g.photos} fotos`)).catch((e) => e?.name !== 'AbortError' && say('No se ha podido guardar la guía')); };
   const job = guideJob.value;
   return (
     <Page wide title={name ? `Qué ver en ${name}` : 'Qué ver cerca'}>
+      <label class="search-field world"><Icon n="magnifying-glass" s={20} /><input ref={box} type="search" enterkeyhint="search" autocomplete="off" spellcheck={false} placeholder="Ciudad o monumento de cualquier país" aria-label="Buscar qué ver en cualquier lugar del mundo" value={q.value} onInput={(e) => (q.value = e.currentTarget.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />{q.value && <Btn n="x" label="Borrar" hideLabel kind="plain" onClick={() => { q.value = ''; box.current?.focus(); }} />}</label>
+      {q.value.trim().length > 1 ? <WorldFinds q={q.value.trim()} list={all} onDest={to} onKind={(w, type) => { q.value = ''; box.current?.blur(); const s = scopeOfWhere(w, t.at); if (s) { load(s); push({ id: 'sightlist', section: type }); } }} /> : <>
       <div class="scopes" role="radiogroup" aria-label="Dónde">
-        {scopes.map((s) => <button type="button" key={s.k} role="radio" aria-checked={s.k === 'other' ? other.value : t.scope.k === s.k && !other.value} class={(s.k === 'other' ? other.value : t.scope.k === s.k && !other.value) ? 'on' : ''} onClick={() => (s.k === 'other' ? (other.value = !other.value) : go(s.k as SightScope['k']))}><Icon n={s.n} s={17} />{s.k === 'region' && regionWord(whereOf(at).cc) === 'región' ? 'Región' : s.label}</button>)}
+        {scopes.map((s) => <button type="button" key={s.k} role="radio" aria-checked={is(s.k)} class={is(s.k) ? 'on' : ''} onClick={() => go(s.k)}><Icon n={s.n} s={18} />{s.k === 'region' ? ((x) => x[0].toUpperCase() + x.slice(1))(regionWord(whereOf(at).cc)) : s.label}</button>)}
       </div>
-      {other.value && (
-        <div class="other">
-          <div class="other-muni"><input type="search" placeholder="Ciudad o pueblo de cualquier país" aria-label="Dónde quieres ver sitios" value={q.value} onInput={(e) => type(e.currentTarget.value)} autoFocus /></div>
-          {towns.value.map((x) => <Row key={`${x.name}${x.at}`} lead={<Icon n="map-pin-area" s={20} />} title={x.name} sub={countryName(x.cc)} onClick={() => { other.value = false; q.value = ''; towns.value = []; void loadTour({ k: 'muni', at: x.at, name: x.name, cc: x.cc }); }} />)}
-        </div>
-      )}
       {t.saved && <p class="note">Sin conexión: guía guardada el {new Date(t.saved).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}. Comprueba los horarios cuando puedas.</p>}
       {t.error && <div class="fail"><p>{t.error}</p><Btn n="arrows-clockwise" label="Volver a intentarlo" onClick={() => void loadTour(t.scope, true)} /></div>}
-      {t.loading && !all.length && <Spinner label="Buscando qué ver" />}
+      {t.loading && !all.length && <div class="scouting"><Scout /><p role="status">{t.area ? `Descubriendo qué ver en ${t.area}` : 'Descubriendo qué ver'}</p></div>}
       {!t.loading && !t.error && !all.length && <p class="empty">No hay sitios destacados aquí. {`Prueba con la ${regionWord(whereOf(at).cc)} o con otro lugar.`}</p>}
       {!t.loading && !all.length && (
         <>
@@ -151,22 +192,51 @@ export function SightsPage({ scope }: { scope?: SightScope }) {
             <Btn n="map-trifold" label="Mapa" onClick={() => push({ id: 'sightsmap' })} />
             <Btn n="bookmark-simple" label="Mis sitios" onClick={() => push({ id: 'mysights' })} />
           </div>
-          <label class="search-field"><Icon n="magnifying-glass" s={20} /><input type="search" placeholder={`Buscar entre ${fmtN(all.length)} sitios`} aria-label="Buscar en la guía" value={find.value} onInput={(e) => (find.value = e.currentTarget.value)} /></label>
-          {!hits && types.length > 2 && <div class="chips-row scroll" role="group" aria-label="Por tipo de sitio">{types.map((x) => <button type="button" class="pill" key={x.id} onClick={() => push({ id: 'sightlist', section: x.id })}>{x.label} <small>{fmtN(x.n)}</small></button>)}</div>}
-          {hits ? (hits.length ? <SightList list={hits} /> : <p class="empty">Nada con ese nombre en esta guía.</p>) : (
-            <>
-              {secs.map((x, i) => <Carousel key={x.id} title={x.label} about={x.about} n={x.l.length} onMore={() => push({ id: 'sightlist', section: x.id })}>{x.l.slice(0, 12).map((s) => <Card key={s.id} s={s} big={i === 0} />)}</Carousel>)}
+          {types.length > 2 && <div class="chips-row scroll" role="group" aria-label="Por tipo de sitio">{types.map((x) => <button type="button" class="pill" key={x.id} onClick={() => push({ id: 'sightlist', section: x.id })}>{x.label} <small>{fmtN(x.n)}</small></button>)}</div>}
+              {secs.map((x, i) => <Later key={x.id} k={i - 1} h={290}>{() => <Carousel title={x.label} about={x.about} n={x.l.length} onMore={() => push({ id: 'sightlist', section: x.id })}><Cards list={x.l} big={i === 0} /></Carousel>}</Later>)}
               {t.events.length > 0 && <section class="xsec"><div class="xsec-h"><h2>Estos días</h2>{t.events.length > 5 && <button type="button" class="link" onClick={() => push({ id: 'sightlist', section: 'agenda' })}>Ver todo ({t.events.length})</button>}</div>{t.events.slice(0, 5).map((e) => <EventRow key={e.id} e={e} />)}</section>}
-              {t.away.length > 0 && <Carousel title="Escapadas" about="A menos de 110 km" n={t.away.length} onMore={() => push({ id: 'sightlist', section: 'escapadas' })}>{t.away.slice(0, 12).map((s) => <Card key={s.id} s={s} />)}</Carousel>}
+              {t.away.length > 0 && <Carousel title="Escapadas" about="A menos de 110 km" n={t.away.length} onMore={() => push({ id: 'sightlist', section: 'escapadas' })}><Cards list={t.away} /></Carousel>}
               <h3 class="sec">Más</h3>
               <Row lead={<i class="dot"><Icon n="list" s={18} /></i>} title={`Ver los ${fmtN(all.length)} sitios`} sub="De más a menos destacados" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'sightlist', section: 'todo' })} />
               {job ? <Row lead={<i class="dot"><Icon n="download-simple" s={18} /></i>} title={`Guardando la guía: ${Math.round((job.done / Math.max(1, job.total)) * 100)} %`} end={<Btn n="x" label="Cancelar" hideLabel kind="plain" onClick={cancelGuide} />} /> : !t.saved && <Row lead={<i class="dot"><Icon n="download-simple" s={18} /></i>} title="Descargar esta guía" sub="Textos y una foto de cada sitio, para usarla sin conexión" onClick={save} />}
-            </>
-          )}
           <p class="fine">Textos de Wikipedia (CC BY-SA 4.0). El autor y la licencia de cada foto están en su ficha.{t.eventsCredit ? ` Agenda: ${t.eventsCredit}.` : ''}</p>
         </>
       )}
+      </>}
     </Page>
+  );
+}
+
+/** De lo que dice una frase («de Escocia») a la guía que hay que abrir. */
+const scopeOfWhere = (w: Where | null, at: LngLat): SightScope | null => (w?.kind === 'place' && w.at ? { k: 'muni', at: w.at, name: w.name, cc: w.cc } : w?.kind === 'country' ? { k: 'country', cc: w.cc, at } : w?.kind === 'region' ? { k: 'region', at, ...(w.name ? { name: w.name, named: (sig) => regionArea(w.name!, w.cc ?? 'ES', at, sig ?? new AbortController().signal) } : {}) } : null);
+const NOTHING: Finds = { dests: [], known: null, near: [], home: [], abroad: [], done: false, failed: false };
+/** Lo que se encuentra en todo el mundo con lo escrito: primero lo de esta guía, luego ciudades y regiones, y los monumentos por lo lejos que están. */
+function WorldFinds({ q, list, onDest, onKind }: { q: string; list: Sight[]; onDest: (d: Dest) => void; onKind: (w: Where | null, type: string) => void }) {
+  const f = useSignal<Finds>(NOTHING), opening = useSignal(''), at = me() ?? view.center, home = countryAt(at) ?? 'ES';
+  useEffect(() => {
+    const c = new AbortController(), t = setTimeout(() => void findWorld(q, me() ?? view.center, c.signal, (x) => (f.value = x)), 260);
+    return () => { clearTimeout(t); c.abort(); };
+  }, [q]);
+  const x = f.value, w = fold(q), mine = w.length > 1 ? list.filter((s) => fold(`${s.name} ${s.alt ?? ''}`).includes(w)).slice(0, 8) : [], rest = (l: Place[]) => l.filter((p) => !mine.some((s) => s.id === p.id || (s.name === p.name && dist(s.at, p.at) < 300)));
+  const open = async (p: Place) => { if (opening.value) return; opening.value = p.id; const s = await visitOf(p).catch(() => null); opening.value = ''; if (s) push({ id: 'sight', sight: s.town || !p.address ? s : { ...s, address: p.address } }); };
+  const row = (p: Place) => {
+    return <Row key={p.id} lead={<i class="dot"><PlaceIcon n={p.icon} s={20} /></i>} title={p.name} sub={[p.kind, farabouts(p, home)].filter(Boolean).join(' · ')} end={opening.value === p.id ? <i class="spin" /> : dist(at, p.at) < 400000 ? fmtDist(dist(at, p.at)) : <Icon n="caret-right" s={18} />} onClick={() => void open(p)} />;
+  };
+  const near = rest(x.near), own = rest(x.home), away = rest(x.abroad), none = x.done && !mine.length && !x.dests.length && !x.known && !near.length && !own.length && !away.length && !x.kind;
+  const best = x.known && <><h3 class="sec">El más conocido</h3>{row(x.known)}</>;
+  return (
+    <div class="finds">
+      {x.known?.quality === 'exact' && best}
+      {x.kind && <Row class="ask" lead={<i class="dot pink"><Icon n="binoculars" s={18} /></i>} title={`${x.kind.label} en ${(x.kind.where as { name?: string }).name ?? 'ese lugar'}`} sub="Todos los de la guía de allí" end={<Icon n="caret-right" s={18} />} onClick={() => onKind(x.kind!.where, x.kind!.type)} />}
+      {mine.length > 0 && <><h3 class="sec">En esta guía</h3><SightList list={mine} /></>}
+      {x.known && x.known.quality !== 'exact' && best}
+      {x.dests.length > 0 && <><h3 class="sec">Qué ver en</h3>{x.dests.map((d) => <Row key={`${d.k}${d.name}${d.cc}`} lead={<i class="dot"><Icon n={d.k === 'town' ? 'buildings' : d.k === 'country' ? 'flag' : 'map-trifold'} s={18} /></i>} title={d.name} sub={d.sub} end={<Icon n="caret-right" s={18} />} onClick={() => onDest(d)} />)}</>}
+      {near.length > 0 && <><h3 class="sec">Cerca de ti</h3>{near.map(row)}</>}
+      {own.length > 0 && <><h3 class="sec">{near.length || mine.length ? 'En otras ciudades' : `En ${countryName(home)}`}</h3>{own.map(row)}</>}
+      {away.length > 0 && <><h3 class="sec">En otros países</h3>{away.map(row)}</>}
+      {!x.done && <p class="s-status" aria-live="polite"><i />Buscando en todo el mundo</p>}
+      {none && <p class="empty">{x.failed ? 'No se ha podido buscar: comprueba la conexión.' : conn.value === 'offline' ? 'Sin conexión solo se busca en lo que tengas descargado.' : `Nada que ver con el nombre «${q}». Prueba con la ciudad, o con otro nombre.`}</p>}
+    </div>
   );
 }
 
@@ -241,7 +311,7 @@ export function MySights() {
           <form class="other-muni" onSubmit={(e) => { e.preventDefault(); if (!name.value.trim()) return; newCollection(name.value); name.value = ''; }}><input type="text" placeholder="Nombre de una colección nueva" aria-label="Nombre de la colección" value={name.value} onInput={(e) => (name.value = e.currentTarget.value)} /><button type="submit" class="btn main"><span>Crear</span></button></form>
           {collections.value.map((c) => (
             <div key={c.id}>
-              <Row lead={c.list[0] ? <span class="mini"><Pic s={c.list[0]} w={330} /></span> : <i class="dot"><Icon n="bookmark-simple" s={18} /></i>} title={c.name} sub={`${c.list.length} ${c.list.length === 1 ? 'sitio' : 'sitios'}`} end={<Icon n={open.value === c.id ? 'caret-up' : 'caret-down'} s={18} />} onClick={() => (open.value = open.value === c.id ? '' : c.id)} />
+              <Row lead={c.list[0] ? <span class="mini"><Pic s={c.list[0]} css={70} /></span> : <i class="dot"><Icon n="bookmark-simple" s={18} /></i>} title={c.name} sub={`${c.list.length} ${c.list.length === 1 ? 'sitio' : 'sitios'}`} end={<Icon n={open.value === c.id ? 'caret-up' : 'caret-down'} s={18} />} onClick={() => (open.value = open.value === c.id ? '' : c.id)} />
               {open.value === c.id && <>{c.list.length ? <SightList list={c.list} /> : <p class="empty">Añade sitios desde su ficha.</p>}<div class="dl-acts pad">{c.list.length > 1 && <Btn n="path" label="Itinerario" onClick={() => { setPicks(c.list); push({ id: 'itinerary' }); }} />}<Btn n="trash" label="Borrar la colección" onClick={() => { const old = c; deleteCollection(c.id); say(`«${old.name}» borrada`, 'Deshacer', () => { const x = newCollection(old.name); for (const s of old.list) toggleIn(x.id, s); }); }} /></div></>}
             </div>
           ))}
@@ -294,6 +364,8 @@ export function SightPage({ s }: { s: Sight }) {
   }, [s.id]);
   const p = placeOf(s), oh = s.hours ? openAt(s.hours, s.at) : null, g = guide.value?.id === s.id ? guide.value : null, m = markOf(s), why = whyVisit(s, { from: at ?? undefined });
   const text = story.value?.text ?? s.summary, near = (tour.value?.list ?? []).filter((x) => x.id !== s.id && dist(x.at, s.at) < 1200).sort((a, b) => dist(a.at, s.at) - dist(b.at, s.at)).slice(0, 10);
+  // Lo de alrededor tiene su guía; si es la que se está viendo, está justo debajo
+  const here_ = tour.value, around = s.town && !(here_ && (here_.scope.k === 'muni' || here_.scope.k === 'near') && fold(here_.area) === fold(s.town)) ? s.town : '';
   const cred = (s as { credit?: { author: string; license: string; page: string } }).credit, speech = [s.name, text ?? s.description, deep.value?.historia].filter(Boolean).join('. ');
   const share = () => { const t = `${s.name}${s.town ? `, ${s.town}` : ''}\n${story.value?.url ?? s.website ?? `https://www.openstreetmap.org/?mlat=${s.at[1].toFixed(5)}&mlon=${s.at[0].toFixed(5)}#map=17/${s.at[1].toFixed(5)}/${s.at[0].toFixed(5)}`}`; if (host) host.share(s.name, t); else navigator.share?.({ title: s.name, text: t }).catch(() => {}); };
   const mark = (k: 'visitado' | 'pendiente') => { setMark(s, m === k ? null : k); say(m === k ? 'Quitado de tus sitios' : k === 'visitado' ? 'Marcado como visitado' : 'Guardado en pendientes'); };
@@ -301,11 +373,11 @@ export function SightPage({ s }: { s: Sight }) {
     <Page title={s.name}>
       {photos.value.length > 0 ? (
         <div class="gallery">{photos.value.map((x, i) => <button type="button" key={x.file} aria-label={`Foto ${i + 1} de ${photos.value.length}`} onClick={() => (show.value = i)}><img src={x.thumb} alt={x.title || s.name} loading={i < 2 ? 'eager' : 'lazy'} referrerpolicy="no-referrer" /></button>)}</div>
-      ) : <div class="gallery one"><Pic s={s} w={960} /></div>}
+      ) : <div class="gallery one"><Pic s={s} css={420} /></div>}
       {!photos.value.length && !s.image && !busy.value && <p class="credit-line">Dibujo: no hay una foto de este sitio que se pueda usar</p>}
       {photos.value.length > 0 && <p class="credit-line">Foto: {photos.value[0].author} · {photos.value[0].license}{photos.value.length > 1 ? ` · ${photos.value.length} fotos` : ''}</p>}
       {!photos.value.length && cred && <p class="credit-line"><a onClick={() => openUrl(cred.page)}>Foto: {cred.author} · {cred.license}</a></p>}
-      <p class="sight-kind"><Icon n={KIND_ICON[s.kind]} s={18} /> {[KIND_NAMES[s.kind], s.town, at && dist(at, s.at) < 1e6 ? `a ${fmtDist(dist(at, s.at))}` : ''].filter(Boolean).join(' · ')}</p>
+      <p class="sight-kind"><Icon n={KIND_ICON[s.kind]} s={18} /> {[KIND_NAMES[s.kind], farabouts({ address: s.town, at: s.at }, (at && countryAt(at)) || 'ES'), at && dist(at, s.at) < 1e6 ? `a ${fmtDist(dist(at, s.at))}` : ''].filter(Boolean).join(' · ')}</p>
       {s.local && <p class="sight-local">En el cartel: <b>{s.local}</b></p>}
       {s.live?.state === 'temporal' && <p class="note warn">Cerrado temporalmente, según los últimos datos.</p>}
       <div class="acts wrap">
@@ -351,6 +423,8 @@ export function SightPage({ s }: { s: Sight }) {
       {(parking.value.length > 0 || transit.value.length > 0) && <h3 class="sec">Llegar y aparcar</h3>}
       {parking.value.map((x) => <Row key={x.id} lead={<Icon n="letter-circle-p" s={20} />} title={x.name === 'Aparcamiento' || !x.name ? 'Aparcamiento' : x.name} sub={`A ${fmtDist(dist(x.at, s.at))} de aquí${x.tags?.fee === 'no' ? ' · gratis' : x.tags?.fee === 'yes' ? ' · de pago' : ''}`} onClick={() => openPlace(x)} />)}
       {transit.value.slice(0, 3).map((x) => <Row key={x.id} lead={<Icon n="map-pin-area" s={20} />} title={x.name} sub={`${x.kind} · a ${fmtDist(dist(x.at, s.at))} de aquí`} onClick={() => openPlace(x)} />)}
+      <h3 class="sec">Alrededor</h3>
+      {around && <Row lead={<Icon n="binoculars" s={20} />} title={`Qué ver en ${around}`} sub="La guía de la ciudad" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'sights', scope: { k: 'muni', at: s.at, name: around, cc: countryAt(s.at) ?? undefined } })} />}
       <Row lead={<Icon n="fork-knife" s={20} />} title="Dónde comer cerca" end={<Icon n="caret-right" s={18} />} onClick={() => void openCategory(CATEGORIES.find((c) => c.id === 'food')!, { kind: 'place', name: s.name, at: s.at })} />
       {near.length > 0 && <Carousel title="A un paso">{near.map((x) => <Card key={x.id} s={x} />)}</Carousel>}
       <Row lead={<Icon n="pencil-simple" s={20} />} title="Sugerir un cambio" sub="Ha cerrado, horario o ubicación incorrectos" onClick={() => push({ id: 'correct', place: p })} />

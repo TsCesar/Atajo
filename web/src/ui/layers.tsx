@@ -32,7 +32,7 @@ function pageOf(s: Screen): { sub: string; v: VNode } | null {
     case 'offline': return { sub: '', v: <Offline /> };
     case 'about': return { sub: '', v: <About /> };
     case 'licenses': return { sub: '', v: <Licenses /> };
-    case 'sights': return { sub: '', v: <SightsPage scope={s.scope} /> };
+    case 'sights': return { sub: '', v: <SightsPage scope={s.scope} self={s} /> };
     case 'sightlist': return { sub: s.section, v: <SightListPage section={s.section} /> };
     case 'mysights': return { sub: '', v: <MySights /> };
     case 'sight': return { sub: s.sight.id, v: <SightPage s={s.sight} /> };

@@ -36,6 +36,8 @@ const plan = async (p, to) => { await link(p, `geo:${to[1]},${to[0]}`); await p.
 const log = (p) => p.evaluate(() => window.__log);
 /** Mientras una pantalla entra o se va hay dos en el documento: se espera a que quede la que se ve. */
 const quieta = (p) => p.waitForFunction(() => document.querySelectorAll('.layer').length <= 1 && !document.querySelector('.layer.gone'), null, { timeout: 5000 });
+const fila = (p, t) => p.locator('.page-body .row', { has: p.locator(`.row-title:text-is("${t}")`) }).last();
+const atras = async (p, ms = 320) => { await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(ms); };
 /** Ajustes → una de sus pantallas (y, si se dice, una fila de esa pantalla). */
 const ajustes = async (p, ...rows) => { await p.click('[aria-label=Ajustes]'); for (const r of rows) { await p.locator('.page-body .row', { has: p.locator(`.row-title:text-is("${r}")`) }).first().click(); await p.waitForTimeout(40); await quieta(p); } };
 /** Desliza el dedo de verdad (gesto táctil de Chrome) sobre un elemento. */
@@ -541,7 +543,7 @@ await test('qué ver: elegir sitios, itinerario por días con horas y presupuest
   assert.doesNotMatch(t, /Tiempos de viaje aproximados/, 'con conexión, los trayectos son por calles');
   // Una entrada escrita a mano se suma al total y a lo acumulado, y borrarla la vuelve a dejar sin confirmar
   const entradas = async () => +(/Entradas: ([\d,]+)/.exec(await p.innerText('.page-body'))?.[1] ?? '0').replace(',', '.'), antes = await entradas();
-  await p.click('.tl-visit [aria-label^="Cambiar"] >> nth=0'); await p.fill('.tl-price input', '7.5'); await p.keyboard.press('Tab'); await p.waitForTimeout(300);
+  await p.click('.tl-visit .tl-grip >> nth=0'); await p.fill('.tl-price input', '7.5'); await p.keyboard.press('Tab'); await p.waitForTimeout(300);
   assert.equal(Math.round((await entradas() - antes) * 100) / 100, 7.5, 'la entrada escrita a mano no se suma');
   await p.fill('.tl-price input', ''); await p.keyboard.press('Tab'); await p.waitForTimeout(300); assert.equal(await entradas(), antes);
   await p.click('text=Llevar sin conexión'); await p.waitForSelector('text=/Guardado: \\d+ sitios/', { timeout: 20000 });
@@ -970,6 +972,43 @@ await test('«qué ver en Córdoba» desde Madrid abre la guía de Córdoba; por
   await p.click('.chips-row.scroll >> text=Castillos'); await p.waitForSelector('.page h1:text-is("Castillos y murallas")'); assert.equal(await p.locator('.sight-row').count(), 1);
   await p.evaluate(() => window.__atajo('back')); await p.waitForSelector('.xsec h2:text-is("Imprescindibles")'); return p;
 });
+await test('Explore en todo el mundo: Torre Eiffel desde Madrid es la de París, Francia; su ciudad tiene guía y al volver está la de aquí', async () => {
+  const p = await open({ world: { datos: lugares } }); await p.click('.hero-sights'); await p.waitForSelector('.xcard:has-text("Museo de la Prueba")', { timeout: 20000 });
+  const campo = '[aria-label="Buscar qué ver en cualquier lugar del mundo"]';
+  await p.fill(campo, 'Torre Eiffel'); await p.waitForSelector('.finds .row:has-text("Torre Eiffel")', { timeout: 20000 });
+  const fila = await p.innerText('.finds .row:has-text("Torre Eiffel") >> nth=0'); assert.match(fila, /París, Francia/, fila); await p.click('.finds .row:has-text("Torre Eiffel") >> nth=0'); await p.waitForSelector('.page h1:text-is("Torre Eiffel")', { timeout: 20000 }); await quieta(p);
+  assert.match(await p.innerText('.page-body'), /París, Francia/, 'la ficha no dice dónde está'); assert.equal(await p.locator('.sight-kind:has-text("Madrid")').count(), 0);
+  // De la ficha a la guía de su ciudad: es otra pantalla, y la de debajo sigue siendo la de aquí
+  await p.click('.page-body .row:has-text("Qué ver en")'); await p.waitForSelector('.page h1:text-matches("Qué ver en Par[ií]s")', { timeout: 20000 }); await p.waitForSelector('.xcard:has-text("Musée de la Prueba")', { timeout: 20000 }); await quieta(p);
+  assert.doesNotMatch(await p.innerText('.page-body'), /Museo de la Prueba/, 'la pantalla de debajo ha pisado la guía de París'); await atras(p);
+  await atras(p); await p.waitForSelector(campo); assert.equal(await p.inputValue(campo), 'Torre Eiffel', 'al volver se ha perdido lo buscado');
+  // Una ciudad de otro país, elegida a mano: su guía, sin nada de Madrid
+  await p.fill(campo, 'París'); await p.click('.finds .row:has(.row-title:text-is("París")):has-text("Francia") >> nth=0'); await p.waitForSelector('.page h1:text-matches("Qué ver en Par[ií]s")', { timeout: 20000 }); await p.waitForSelector('.xcard:has-text("Musée de la Prueba")', { timeout: 20000 });
+  const t = await p.innerText('.page-body'); assert.match(t, /Château de la Prueba/); assert.doesNotMatch(t, /Museo de la Prueba|Palacio sin Datos/, 'mezcla sitios de Madrid');
+  // Volver a lo de cerca, desde la misma pantalla y desde el botón del inicio
+  await p.click('.scopes >> text=Cerca de ti'); await p.waitForSelector('.xcard:has-text("Museo de la Prueba")', { timeout: 20000 });
+  await p.fill(campo, 'París'); await p.click('.finds .row:has(.row-title:text-is("París")):has-text("Francia") >> nth=0'); await p.waitForSelector('.xcard:has-text("Musée de la Prueba")'); await atras(p); await p.waitForSelector('.find-box');
+  await p.click('.hero-sights'); await p.waitForSelector('.page h1:text-is("Qué ver cerca")'); await p.waitForSelector('.xcard:has-text("Museo de la Prueba")'); assert.equal(await p.locator('.xcard:has-text("Musée de la Prueba")').count(), 0, '«Qué ver cerca» abre la guía de París'); return p;
+});
+await test('Explore: por tipo y lugar («museos de París»), en otra ciudad de España dice la provincia, y lo que no se visita no sale', async () => {
+  const p = await open({ world: { datos: lugares } }); await p.click('.hero-sights'); await p.waitForSelector('.xcard', { timeout: 20000 });
+  const campo = '[aria-label="Buscar qué ver en cualquier lugar del mundo"]';
+  await p.fill(campo, 'museos de París'); await p.click('.finds .row.ask', { timeout: 20000 }); await p.waitForSelector('.page h1:text-is("Museos")'); await quieta(p);
+  await p.waitForSelector('.sight-row:has-text("Musée de la Prueba")', { timeout: 20000 }); assert.equal(await p.locator('.sight-row').count(), 1);
+  await atras(p); await p.fill(campo, 'Mezquita-Catedral de Córdoba'); await p.waitForSelector('.finds .row:has-text("Mezquita-Catedral")', { timeout: 20000 });
+  assert.match(await p.innerText('.finds .row:has-text("Mezquita-Catedral") >> nth=0'), /Córdoba/); assert.doesNotMatch(await p.innerText('.finds'), /En otros países/);
+  await p.fill(campo, 'Farmacia'); await p.waitForSelector('.finds .empty, .finds .row', { timeout: 20000 }); assert.equal(await p.locator('.finds .row:has-text("Farmacia")').count(), 0, 'una farmacia no es algo que ver'); return p;
+});
+await test('Explore: al entrar se ve cómo descubre, sin tapar nada cuando ya hay sitios; la guía vista sale al momento al abrir otra vez, también sin red', async () => {
+  let lento = true;
+  const p = await open({ world: { datos: lugares }, route: ['https://github.com/TsCesar/Atajo/releases/download/lugares/**', async (r) => { if (lento) await new Promise((ok) => setTimeout(ok, 700)); await r.fallback(); }] });
+  await p.click('.hero-sights'); await p.waitForSelector('.disc .scout'); assert.match(await p.innerText('.disc'), /Descubriendo qué ver/);
+  await p.waitForSelector('.xcard', { timeout: 20000 }); await p.waitForSelector('.disc', { state: 'detached', timeout: 1500 }); lento = false;
+  await p.waitForSelector('.xsec h2:text-is("Imprescindibles")'); await p.waitForTimeout(6500);
+  await p.reload(); await p.waitForSelector('.find-box'); await net(p, false); await p.waitForTimeout(2500); calls.length = 0;
+  const ms = await p.evaluate(() => new Promise((ok) => { const t = performance.now(); document.querySelector('.hero-sights').click(); const m = () => (document.querySelector('.xcard') ? ok(performance.now() - t) : requestAnimationFrame(m)); m(); }));
+  assert.ok(ms < 700, `la guía ya vista tarda ${Math.round(ms)} ms`); assert.equal(await p.locator('.disc .scout').count(), 0, 'anima una espera que no hay'); assert.ok(await p.locator('.xcard').count() >= 2); return p;
+});
 await test('una ruta a pie: ficha con su distancia y su tiempo, recorrido en el mapa y seguirla andando', async () => {
   const p = await open({ at: RUTA[0], world: { datos: lugares, senderos: { 900: RUTA } } }); await p.click('.hero-sights'); await p.waitForSelector('.xsec h2:text-is("Rutas a pie")', { timeout: 20000 });
   await p.locator('.xsec:has(h2:text-is("Rutas a pie")) .xcard').first().click(); await p.waitForSelector('text=La ruta'); const t = await p.innerText('.page-body');
@@ -1206,8 +1245,6 @@ await test('un cambio de estilo que llega con el dedo puesto espera a que se lev
 });
 
 // Volver es volver: la pantalla de antes sigue ahí, por donde iba, y no otra igual desde el principio
-const fila = (p, t) => p.locator('.page-body .row', { has: p.locator(`.row-title:text-is("${t}")`) }).last();
-const atras = async (p, ms = 320) => { await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(ms); };
 const alto = (p) => p.evaluate(() => { const l = document.querySelectorAll('.page-body'); return l[l.length - 1].scrollTop; });
 await test('ajustes: al volver de una opción se está donde se estaba, con la misma pantalla y no otra nueva', async () => {
   const p = await open({ h: 560 }); await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head');

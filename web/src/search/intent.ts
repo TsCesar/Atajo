@@ -263,6 +263,9 @@ export interface Geo { towns: Towns | null; country(name: string): string | null
 /** Un sitio donde buscar, por su nombre: una población («Roma», «León, México»), una región o un país. */
 export function placeWhere(name: string, near: LngLat | null, home: string, g: Geo): Where | null {
   const cc = g.country(name), own = cc && cc !== home ? g.towns?.best(name, near, home) : null;
+  // «Castillos de Escocia» no son los de todo el Reino Unido: lo que además de decirse por el país es una región suya, es la región
+  const part = cc ? g.region?.(name) : null;
+  if (part && part.cc === cc && fold(part.name) === fold(name) && fold(g.countryName(cc!)) !== fold(name)) return { kind: 'region', name: part.name, cc: part.cc };
   // «Restaurantes en México» es el país; «bares en Granada», desde España, la ciudad y no la isla del Caribe
   if (cc && !(own && own.pop >= 20000)) return { kind: 'country', cc, name: g.countryName(cc) };
   const town = g.towns?.best(name, near, home) ?? null, any = g.towns?.best(name, near) ?? null, found = g.region?.(name) ?? null;
