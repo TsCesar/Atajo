@@ -53,7 +53,7 @@ def jcyl(out):
             at = None
         if at and not (-7.2 < at[0] < -1.6 and 40 < at[1] < 43.4):
             at = None
-        p = {'id': 'jcyl' + re.sub(r'\W', '', r.get('n_registro') or ''), 'name': title(r['nombre']), 'cat': cat, 'addr': title(r.get('direccion')), 'town': title(r.get('municipio')), 'pc': r.get('c_postal'),
+        p = {'id': 'jcyl' + re.sub(r'\W', '', r.get('n_registro') or ''), 'name': title(r['nombre']), 'cat': cat, 'addr': title(r.get('direccion')), 'town': title(r.get('municipio')), 'nuc': title(r.get('nucleo') or r.get('localidad')), 'pc': r.get('c_postal'),
              'phone': tel(r.get('telefono_1'), r.get('telefono_2')), 'web': re.sub(r'^https?://', '', (r.get('web') or '').strip()).rstrip('/') or None, 'tags': {}}
         if str(r.get('accesible_a_personas_con_discapacidad') or '').lower().startswith('s'):
             p['tags']['wheelchair'] = 'yes'
@@ -321,7 +321,7 @@ def guardado(cmd, nombre, fichero, x):
 
 
 # Los que se publican una vez al mes o al semestre no se vuelven a bajar cada semana
-DIAS_DE = {'sirene': 27, 'denue': 60, 'aragon': 25}
+DIAS_DE = {'sirene': 27, 'denue': 60, 'aragon': 25, 'los_angeles': 27, 'canarias': 25, 'jcyl_escuelas': 60, 'jcyl_sanidad': 25, 'navarra': 60, 'castellon': 60}
 
 
 def leer(s, cc, f, out):
@@ -349,8 +349,9 @@ if __name__ == '__main__':
     sys.path.insert(0, AQUI)
     from ciudades import MAS
     from registros import REGISTROS
+    from espana import ESPANA
     with open(f'{out}/of-{cc}.ndjson', 'w', encoding='utf-8') as f:
-        for s in SOURCES.get(cc, []) + REGISTROS.get(cc, []) + MAS.get(cc, []):
+        for s in SOURCES.get(cc, []) + REGISTROS.get(cc, []) + MAS.get(cc, []) + (ESPANA if cc == 'ES' else []):
             leer(s, cc, f'{out}/{s.__name__}.ndjson', out)
             with open(f'{out}/{s.__name__}.ndjson', encoding='utf-8') as g:
                 shutil.copyfileobj(g, f)

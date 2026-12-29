@@ -92,6 +92,8 @@ wikidata "$w/wd"
 # Sin Wikidata la guía se queda sin fotos ni importancia: si ya hay una generación publicada, no se cambia por una peor
 if [ ! -s "$w/wd/wd-$cc.ndjson" ] && tools/atlas/previo.sh "$w" "informe-$low.json"; then echo "Sin datos de Wikidata para $cc: no se publica"; exit 1; fi
 python3 tools/atlas/oficiales.py "$w/of" "$cc" || true
+# Lo que los registros dan solo con la dirección, a su portal con el callejero oficial
+[ -s "$w/of/of-$cc.ndjson" ] && { python3 tools/atlas/direcciones.py "$w/of/of-$cc.ndjson" "$cc" || true; }
 # Avisos de la comunidad ya aprobados, si hay un servidor de Atajo (variable ATAJO_COMUNIDAD del repositorio; sin ella, nada)
 [ -n "${ATAJO_COMUNIDAD:-}" ] && { curl -fsS --max-time 60 "${ATAJO_COMUNIDAD%/}/lugares/correcciones" -o "$w/of/comunidad.json" || echo 'El servidor de la comunidad no contesta: se sigue sin sus avisos'; }
 fin

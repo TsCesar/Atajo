@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { writePack } from '../../../tools/atlas/paquete.ts';
-import { addWikidata, confirmOfficial, fuse, score, type Work } from '../../../tools/atlas/fusion.ts';
+import { addWikidata, confirmOfficial, fuse, placeLoose, score, type Loose, type Work } from '../../../tools/atlas/fusion.ts';
 import { diff, type Row } from '../../../tools/atlas/estado.ts';
 import { SRC, type AtlasPlace } from '../../src/atlas/format.ts';
 import { categoryTest, compileFilter } from '../../src/atlas/kinds.ts';
@@ -469,4 +469,17 @@ test('un registro que tarda en dar de baja suma indicios, pero no confirma ni re
   assert.equal(both[1], 'unico'); assert.ok(both[2] > alone[2], `${both[2]} > ${alone[2]}`);
   // Lo que OpenStreetMap da por cerrado sigue cerrado
   const shut = fuse([], [W('g1', 'Bar Uno', at(0), 'bar', { src: SRC.meta, conf: 0.8, closed: 'cerrado' })], [], [], 202612, [W('s1', 'Bar Uno', at(5), 'amenity:bar', reg())]).places; assert.deepEqual(shut.map((p) => p.state), ['cerrado']);
+});
+
+test('lo que consta en un registro sin posición y no se conoce: en su portal, en su calle o en su pueblo, y dicho; nunca dos veces', () => {
+  const l = [W('n1', 'Bar Uno', [-5.4, 42.73], 'amenity:bar', { town: 'Santa Colomba' }), W('n2', 'Casa Pepe', [-5.41, 42.74], 'amenity:restaurant', { town: 'Santa Colomba' })]; for (const p of l) p.groups = new Set(['osm']);
+  const reg = (id: string, name: string, x: Partial<Loose>): Loose => ({ ...W(id, name, [0, 0], 'amenity:bar', { town: 'Santa Colomba' }), at: undefined as never, ...x });
+  const towns = (o: Loose) => (o.nuc === 'Barrillos' ? { at: [-5.39, 42.72] as [number, number], people: 60 } : o.nuc === 'León' ? { at: [-5.57, 42.6] as [number, number], people: 120000 } : null);
+  const r = placeLoose(l, [
+    reg('r1', 'BAR ACARI', { cerca: { at: [-5.401, 42.735], p: 'portal' } }), reg('r2', 'BAR UNO', { cerca: { at: [-5.4003, 42.7302], p: 'portal' }, phone: '+34987000001' }), reg('r3', 'BAR LA PEÑA', { cerca: { at: [-5.40002, 42.73003], p: 'portal' } }),
+    reg('r4', 'El Gato Negro', { nuc: 'Barrillos', addr: 'Calle Real, S/N' }), reg('r5', 'Bar Central', { nuc: 'León' }), reg('r6', 'Bar Seis', { cerca: { at: [-5.42, 42.75], p: 'calle' } }),
+  ], 202612, towns);
+  assert.deepEqual(r.puestos.map((p) => [p.name, p.tags!['atajo:pos']]), [['BAR ACARI', 'portal'], ['El Gato Negro', 'pueblo'], ['Bar Seis', 'calle']]);
+  assert.equal(l[0].phone, '+34987000001', 'el que ya estaba gana el teléfono'); assert.equal(r.repetidos, 2, 'el mismo bar, y otro del mismo oficio en su misma puerta'); assert.equal(r.sinSitio, 1, 'el centro de una ciudad no es una ubicación');
+  assert.equal(r.puestos[1].addr, 'Calle Real, S/N, Barrillos'); assert.ok(r.puestos.every((p) => p.state !== 'confirmado' && p.q < 60), 'un registro solo no confirma que siga abierto');
 });

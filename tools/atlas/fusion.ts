@@ -443,7 +443,7 @@ export const layersFor = (p: AtlasPlace) => layersOf(p.cat, p.name, p.tags ?? {}
  * Registros oficiales sin coordenadas: confirman un sitio ya conocido del mismo municipio (mismo teléfono, o
  * el mismo nombre y tipo). Lo que no se encuentra se cuenta, pero no se le inventa una posición.
  */
-export function confirmOfficial(places: W[], official: W[], now: number): { confirmados: number; sinSitio: number; porTipo: Record<string, [number, number]> } {
+export function confirmOfficial(places: W[], official: W[], now: number): { confirmados: number; sinSitio: number; porTipo: Record<string, [number, number]>; sueltos: W[] } {
   const town_ = (s?: string) => fold(s ?? '');
   const phone = new Map<string, W[]>(), town = new Map<string, W[]>(), towns = new Set(official.map((p) => town_(p.town)));
   for (const p of places) {
@@ -453,7 +453,7 @@ export function confirmOfficial(places: W[], official: W[], now: number): { conf
     if (ph.length === 9) (phone.get(ph) ?? phone.set(ph, []).get(ph)!).push(p);
     for (const w of new Set(tk(p).key)) { const k = t + '|' + w; (town.get(k) ?? town.set(k, []).get(k)!).push(p); }
   }
-  const porTipo: Record<string, [number, number]> = {};
+  const porTipo: Record<string, [number, number]> = {}, sueltos: W[] = [];
   let ok = 0;
   for (const o of official) {
     const t = town_(o.town), A = appOf(o), s = (porTipo[o.cat] ??= [0, 0]);
@@ -466,17 +466,54 @@ export function confirmOfficial(places: W[], official: W[], now: number): { conf
       const best = c.filter(([, n]) => n === c[0][1]);
       if (best.length === 1 || best.some(([p]) => appOf(p) === A)) hit = (best.find(([p]) => appOf(p) === A) ?? best[0])?.[0];
     }
-    if (!hit) continue;
+    if (!hit) { sueltos.push(o); continue; }
     s[0]++; ok++;
     const { at: _a, ...rest } = o;
     void _a;
-    hit.groups = new Set([...(hit.groups ?? []), 'oficial']);
-    hit.src |= SRC.oficial;
+    // Un registro que tarda en dar de baja lo que cierra pesa, pero no confirma
+    const loose = o.src === SRC.otras;
+    hit.groups = new Set([...(hit.groups ?? []), loose ? 'registro' : 'oficial']);
+    if (loose) hit.reg = Math.max(hit.reg ?? 0, o.conf ?? 0.35);
+    hit.src |= loose ? SRC.otras : SRC.oficial;
     for (const k of ['addr', 'pc', 'phone', 'web'] as const) if (!hit[k] && rest[k]) (hit as any)[k] = rest[k];
     if (rest.tags) hit.tags = { ...rest.tags, ...(hit.tags ?? {}) };
     score(hit, now);
   }
-  return { confirmados: ok, sinSitio: official.length - ok, porTipo };
+  return { confirmados: ok, sinSitio: official.length - ok, porTipo, sueltos };
+}
+
+/** Lo que direcciones.py sabe de dónde está un registro sin posición, y el núcleo de población que el propio registro dice. */
+export interface Loose extends W { cerca?: { at: [number, number]; p: 'portal' | 'calle' }; nuc?: string }
+/** Hasta cuántos habitantes, decir «en el pueblo» sirve para llegar. */
+const SMALL_TOWN = 1500;
+/**
+ * Lo que consta en un registro y no se parece a nada de lo que se conoce: se publica donde dice su dirección, o en su pueblo si es pequeño, y
+ * siempre diciendo que la ubicación es aproximada (`atajo:pos`). No se pone si en esa misma puerta ya hay otro del mismo oficio: lo más
+ * probable es que sea el mismo con otro nombre, o el que había antes.
+ */
+export function placeLoose(places: W[], loose: Loose[], now: number, towns: (o: Loose) => { at: [number, number]; people?: number } | null): { puestos: W[]; repetidos: number; sinSitio: number; por: Record<string, number> } {
+  const g = new Grid<W>(), por: Record<string, number> = { portal: 0, calle: 0, pueblo: 0 }, puestos: W[] = [];
+  for (const p of places) g.add(p);
+  let repetidos = 0, sinSitio = 0;
+  for (const o of loose) {
+    let at = o.cerca?.at, pos: string | undefined = o.cerca?.p;
+    if (!at) { const t = towns(o); if (t && (t.people ?? 0) <= SMALL_TOWN) { at = t.at; pos = 'pueblo'; } }
+    if (!at || !pos) { sinSitio++; continue; }
+    const kind = groupOf(appOf(o)), wide = pos === 'portal' ? 150 : 400;
+    let twin: W | null = null, door = false;
+    for (const [q, d] of g.near(at, wide)) {
+      const n = sameName(o, q);
+      if (n >= 0.6 && (groupOf(appOf(q)) === kind || n >= 0.85)) { twin = q; break; }
+      if (pos === 'portal' && d <= 18 && groupOf(appOf(q)) === kind) door = true;
+    }
+    if (twin) { twin.groups = new Set([...(twin.groups ?? []), 'registro']); twin.reg = Math.max(twin.reg ?? 0, 0.5); twin.src |= SRC.otras; if (!twin.phone && o.phone) twin.phone = o.phone; if (!twin.addr && o.addr) twin.addr = o.addr; score(twin, now); repetidos++; continue; }
+    if (door) { repetidos++; continue; }
+    const { cerca: _c, nuc: _n, ...rest } = o; void _c; void _n;
+    const p: W = { ...rest, at, src: SRC.otras, groups: new Set(['registro']), reg: Math.max(0.5, o.conf ?? 0), tags: { ...(o.tags ?? {}), 'atajo:pos': pos } };
+    if (pos === 'pueblo' && o.nuc && fold(o.nuc) !== fold(o.town ?? '')) p.addr = [o.addr, o.nuc].filter(Boolean).join(', ');
+    score(p, now); g.add(p); puestos.push(p); por[pos]++;
+  }
+  return { puestos, repetidos, sinSitio, por };
 }
 
 export interface WdRow { q: string; l: number; x: number; y: number; n: string; alt?: string[]; d?: string; w?: string; a?: string; k: string; c: string; h?: string[]; img?: string; /** país, en el paquete del mundo */ t?: string; iata?: string }

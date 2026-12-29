@@ -251,6 +251,31 @@ def san_francisco(out):
     print('San Francisco:', sum(n.values()), n.most_common(6))
 
 
+# Actividad (NAICS, seis cifras) → tipo de sitio: solo lo que tiene la puerta abierta al público
+NAICS6 = {'722511': 'amenity:restaurant', '722110': 'amenity:restaurant', '722513': 'amenity:fast_food', '722211': 'amenity:fast_food', '722515': 'amenity:cafe', '722213': 'amenity:cafe', '722410': 'amenity:bar', '445110': 'shop:supermarket', '445120': 'shop:convenience', '445131': 'shop:convenience',
+          '445210': 'shop:butcher', '445220': 'shop:seafood', '445230': 'shop:greengrocer', '445291': 'shop:bakery', '445310': 'shop:alcohol', '446110': 'amenity:pharmacy', '446130': 'shop:optician', '447110': 'amenity:fuel', '447190': 'amenity:fuel', '448210': 'shop:shoes', '448310': 'shop:jewelry',
+          '451110': 'shop:sports', '451211': 'shop:books', '453110': 'shop:florist', '453910': 'shop:pet', '811111': 'shop:car_repair', '812111': 'shop:hairdresser', '812112': 'shop:hairdresser', '812113': 'shop:beauty', '812310': 'shop:laundry', '812320': 'shop:dry_cleaning', '713940': 'leisure:fitness_centre', '721110': 'tourism:hotel', '444130': 'shop:hardware'}
+
+
+def los_angeles(out):
+    """Negocios en activo de cara al público, con el nombre del cartel (City of Los Angeles, CC0, mensual). Tarda en dar de baja lo que cierra."""
+    n, off = collections.Counter(), 0
+    cond = "dba_name IS NOT NULL AND location_1 IS NOT NULL AND naics in(" + ','.join(f"'{k}'" for k in NAICS6) + ')'
+    while True:
+        l = js(f'https://data.lacity.org/resource/6rrh-rzua.json?$select=location_account,business_name,dba_name,street_address,city,zip_code,naics,location_1&$where={cond}&$order=location_account&$limit=20000&$offset={off}'); off += len(l)
+        for r in l:
+            nom, g, c = sin_sociedad(limpio(r.get('dba_name'))), r.get('location_1') or {}, NAICS6.get(str(r.get('naics')))
+            # Quien trabaja en su casa figura con su nombre: eso no se publica
+            persona = set(re.findall(r'\w+', fold(nom))) <= set(re.findall(r'\w+', fold(r.get('business_name')))) and not re.search(r'\b(inc|llc|corp|co|ltd|lp|company)\b', fold(r.get('business_name')))
+            if not c or not g.get('longitude') or not bueno(nom) or persona or not (-118.8 < float(g['longitude']) < -118.0 and 33.6 < float(g['latitude']) < 34.5) or re.search(r'truck|cart\b|catering|vending', fold(nom)):
+                continue
+            yield fila({'id': 'la' + re.sub(r'\W', '', r['location_account']), 'name': title(nom)[:120], 'at': punto(g['longitude'], g['latitude']), 'cat': c, 'src': OTRAS, 'conf': 0.4, 'addr': title(limpio(r.get('street_address'))), 'pc': (r.get('zip_code') or '')[:5], 'town': title(r.get('city')), 'date': HOY})
+            n[c] += 1
+        if len(l) < 20000:
+            break
+    print('Los Ángeles:', sum(n.values()), n.most_common(6))
+
+
 def austin(out):
     """Restaurantes y tiendas de comida inspeccionados en Austin en los dos últimos años (City of Austin, dominio público)."""
     v = {}
@@ -456,5 +481,5 @@ def print_(s):
     return hashlib.sha1(s.encode()).hexdigest()[:12]
 
 
-MAS = {'FR': [recarga_francia, paris_terrazas], 'DE': [recarga_alemania], 'IT': [gasolineras_italia, milan], 'ES': [valencia], 'US': [san_francisco, austin, boston], 'AU': [melbourne], 'AR': [buenos_aires], 'SG': [singapur], 'JP': [japon],
+MAS = {'FR': [recarga_francia, paris_terrazas], 'DE': [recarga_alemania], 'IT': [gasolineras_italia, milan], 'ES': [valencia], 'US': [san_francisco, los_angeles, austin, boston], 'AU': [melbourne], 'AR': [buenos_aires], 'SG': [singapur], 'JP': [japon],
        **{cc: [salud_africa(cc)] for cc in sorted(set(AFRICA.values()))}}

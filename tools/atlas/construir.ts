@@ -14,8 +14,9 @@ import { applyCorrections, type Correction } from './comunidad.ts';
 import { createHash } from 'node:crypto';
 import { SRC, type AtlasPlace, type MuniRow } from '../../web/src/atlas/format.ts';
 import { layersOf } from '../../web/src/atlas/kinds.ts';
+import { fold } from '../../web/src/search/text.ts';
 import { RULES_V } from '../../web/src/search/categories.ts';
-import { addWikidata, appOf, confirmOfficial, fuse, type FusionStats, offEarth, overtureWeight, slim, townNames, uniteSights, uniteTwins, type WdRow, type Work } from './fusion.ts';
+import { addWikidata, appOf, confirmOfficial, fuse, placeLoose, type Loose, type FusionStats, offEarth, overtureWeight, slim, townNames, uniteSights, uniteTwins, type WdRow, type Work } from './fusion.ts';
 import { clean, diff, readState, writeState, type Change, type Row } from './estado.ts';
 import { elsewhere, fromOsmFeature, fromOverture, lines, type Ghost } from './leer.ts';
 import { counts } from './informe.ts';
@@ -124,6 +125,21 @@ if (munis.length > 3) {
 // Registros sin coordenadas: se comprueban contra lo que hay en su municipio
 const ofi = confirmOfficial(places, unplaced, ymNow);
 if (unplaced.length) log(`Registros sin posición: ${ofi.confirmados} confirman un lugar conocido y ${ofi.sinSitio} no se han encontrado`);
+// Los que no se parecen a nada conocido: donde dice su dirección, o en su pueblo, y dicho
+const { sueltos, ...registros } = ofi, puestos: Record<string, unknown> = {};
+if (sueltos.length) {
+  const pueblos = new Map<string, Work[]>(), clave = (n?: string) => fold(n ?? '').replace(/^(.*) (el|la|los|las)$/, '$2 $1');
+  for (const p of places) if (/^place:(village|hamlet|town|isolated_dwelling|suburb|neighbourhood|locality)$/.test(p.cat)) (pueblos.get(clave(p.name)) ?? pueblos.set(clave(p.name), []).get(clave(p.name))!).push(p);
+  const deMuni = (p: Work, town?: string) => clave(p.town) === clave(town?.replace(/\s*\((el|la|los|las)\)$/i, ' $1'));
+  const r = placeLoose(places, sueltos as Loose[], ymNow, (o) => {
+    const town = o.town?.replace(/\s*\((el|la|los|las)\)$/i, ' $1'), l = (pueblos.get(clave((o as Loose).nuc?.replace(/\s*\((el|la|los|las)\)$/i, ' $1') || town)) ?? []).filter((p) => deMuni(p, town) || clave(p.name) === clave(town));
+    // Dos aldeas con el mismo nombre en el mismo municipio: no se sabe cuál es
+    return l.length === 1 ? { at: l[0].at, people: Number(l[0].tags?.population) || undefined } : null;
+  });
+  muni.put(r.puestos); for (const p of r.puestos) places.push(p);
+  Object.assign(puestos, { nuevos: r.puestos.length, yaEstaban: r.repetidos, sinSitio: r.sinSitio, ...r.por });
+  log(`Registros situados por su dirección: ${JSON.stringify(puestos)}`);
+}
 
 // 5 bis. Avisos de la comunidad que ya ha aprobado una persona
 const notes: Correction[] = [];
@@ -174,7 +190,7 @@ const kinds: Record<string, number> = {};
 for (const c of changes) kinds[c.k] = (kinds[c.k] ?? 0) + 1;
 const informe = {
   cc, version, reglas: RULES_V, fichero: file, bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex'), datos: JSON.parse(arg('datos', '{}')), ...counts(all),
-  fusion: stats, limpieza: limpio, repetidos, wikidata: wdStats, registros: ofi, comunidad: community, municipios: muniRows.length,
+  fusion: stats, limpieza: limpio, repetidos, wikidata: wdStats, registros: { ...registros, puestos }, comunidad: community, municipios: muniRows.length,
   celdas: Object.fromEntries(Object.entries(pk.dir.layers).map(([l, d]) => [l, { celdas: d!.id.length, mayor: d!.len.reduce((a, b) => Math.max(a, b), 0) }])), nombres: { trozos: pk.dir.names?.p.length, mayor: (pk.dir.names?.len ?? []).reduce((a, b) => Math.max(a, b), 0) }, secciones: pk.bySection,
   cambios: { anterior: before, porTipo: kinds, conservados: saved, muestra: Object.fromEntries(Object.keys(kinds).map((k) => [k, changes.filter((c) => c.k === k).slice(0, 12)])) }, segundos: Math.round((Date.now() - t0) / 1000),
 };
