@@ -106,6 +106,12 @@ test('seguro: lo que solo se parece no se da por bueno', () => {
   assert.equal(ask('Kiosko Rosalia', [hit('Quiosco Rosaura', 1)])[1], false);
   assert.deepEqual(ask('Parque Nacional de Yelowstone', [hit('Parque Nacional Yellowstone', 8000, { kind: 'Parque', imp: 0.9 })]).slice(1), [true, undefined], 'una errata en algo muy conocido');
 });
+test('«Lion Crep»: con sitios que se llaman así, la Rue du Lion de Crépy-en-Valois solo se parece', () => {
+  const crep = hit('Lion Crep', 2), rue = hit('Rue du Lion', 985, { kind: 'Calle', address: 'Crépy-en-Valois, Hauts-de-France, France', src: ['photon'] }), say = (l: Place[], q = 'Lion Crep') => ranked(tokens(q), q, [l], MADRID).hits.map((p) => `${p.name}: ${p.quality}`);
+  assert.deepEqual(say([rue, crep]), ['Lion Crep: exact', 'Rue du Lion: partial']);
+  assert.deepEqual(say([rue]), ['Rue du Lion: complete'], 'sin otro, puede ser lo que se está escribiendo');
+  assert.ok(say([rue, crep], 'Lion Crépy').includes('Rue du Lion: complete'), 'con el pueblo escrito entero, vale');
+});
 test('seguro: una dirección sin su portal, o un nombre lejos de la población escrita, no', () => {
   const st = (name: string, km: number, kind = 'Dirección') => hit(name, km, { kind, address: `${name}, Madrid` });
   assert.deepEqual(ask('Calle Huesca 19', [st('Calle Huesca 19', 3)], undefined, true).slice(1), [true, undefined]);

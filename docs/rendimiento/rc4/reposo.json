@@ -1,0 +1,38 @@
+{
+ "resultados": [
+  {
+   "label": "RC3",
+   "profile": "por defecto",
+   "throttle": 1,
+   "blank": [
+    0.1,
+    0.4,
+    0
+   ],
+   "app": [
+    0.1,
+    0.1,
+    0.2
+   ],
+   "blank_med": 0.1,
+   "app_med": 0.1
+  },
+  {
+   "label": "RC4",
+   "profile": "por defecto",
+   "throttle": 1,
+   "blank": [
+    0.1,
+    0.1,
+    0
+   ],
+   "app": [
+    0.1,
+    0,
+    0.1
+   ],
+   "blank_med": 0.1,
+   "app_med": 0.1
+  }
+ ]
+}

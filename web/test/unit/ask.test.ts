@@ -110,3 +110,11 @@ test('«qué ver en…»: la guía del sitio que se pide, no la de aquí', async
 test('rutas de senderismo: una categoría más, escrita como sea', () => all([
   ['rutas de senderismo en León', 'trail @place:León/ES'], ['senderos cerca de mí', 'trail @me'], ['rutas a pie en Asturias', 'trail @region:Asturias/ES'], ['hiking trails in Lisbon', 'trail @place:Lisboa/PT'], ['randonnées', 'trail'], ['senderismo', 'trail'],
 ]));
+
+test('lo que se puede buscar por su tipo se llama por su nombre en la ficha, con su dibujo', () => {
+  const generic = /^(Tienda|Servicio|Lugar|Oficina|Taller|Ocio|Turismo|Zona|Edificio|Naturaleza|Lugar histórico|Salud|Club|Deporte|Industria)$/, bad: string[] = [];
+  for (const c of CATEGORIES) for (const f of c.filter ?? []) { const m = /^\[([a-z_:]+)=([\w-]+)\]/.exec(String(f)); if (!m || c.id === 'shops') continue; const k = kindOfCat(`${m[1]}:${m[2]}`, 'X'); if (generic.test(k.kind) || k.icon === 'marker') bad.push(`${c.id} ${m[1]}=${m[2]}: ${k.kind} ${k.icon}`); }
+  assert.deepEqual(bad, []);
+  assert.deepEqual(kindOfCat('tourism:caravan_site', 'Aparcamiento de La Granja'), { kind: 'Área de autocaravanas', icon: 'campsite' });
+  assert.deepEqual(kindOfCat('healthcare:dentist', 'Pérez'), { kind: 'Dentista', icon: 'dentist' });
+});

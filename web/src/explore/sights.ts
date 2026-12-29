@@ -81,10 +81,12 @@ export function visitKind(p: AtlasPlace): SightKind | null {
 /** Cocina de la zona: entra en «Gastronomía» si su ficha lo dice. */
 const REGIONAL = /regional|spanish|tapas|local|basque|galician|catalan|andalusian|asturian|castilian|traditional|portuguese|french|italian/;
 
+/** «white strip on top of yellow strip»: dice cómo están pintadas las marcas del sendero, no qué es. */
+const BLAZE = /\b(strips?|stripes?|blazes?|waymark\w*|franjas?|rayas?|bandas?|trazos?|balises?|traits?)\b/i, PAINT = /\b(white|yellow|red|green|blue|orange|blanc\w*|amarill\w*|roj\w*|verd\w*|azul\w*|jaune\w*|rouge\w*|bianc\w*|gialle?\w*|ross\w*)\b/i;
 export function sightOf(p: AtlasPlace, cc: string, ver: string): Sight | null {
   const own = visitKind(p);
   if (!own) return null;
-  const t = tagsOf(p), kind: SightKind = own === 'otro' && t.heritage ? 'historia' : own, fee = parseCharge(t.charge) ?? (t.fee && !/^(yes|no)$/.test(t.fee) ? parseCharge(t.fee) : null), price = t.fee === 'no' || (fee === null && !t.fee && OPEN_AIR.test(p.cat) && !/^(private|no|customers|permit)$/.test(t.access ?? '') && !t.building && (!t.opening_hours || t.opening_hours === '24/7')) ? 0 : fee ?? undefined;
+  const raw = tagsOf(p), t = own === 'sendero' && raw.description && BLAZE.test(raw.description) && PAINT.test(raw.description) ? { ...raw, description: '' } : raw, kind: SightKind = own === 'otro' && t.heritage ? 'historia' : own, fee = parseCharge(t.charge) ?? (t.fee && !/^(yes|no)$/.test(t.fee) ? parseCharge(t.fee) : null), price = t.fee === 'no' || (fee === null && !t.fee && OPEN_AIR.test(p.cat) && !/^(private|no|customers|permit)$/.test(t.access ?? '') && !t.building && (!t.opening_hours || t.opening_hours === '24/7')) ? 0 : fee ?? undefined;
   const heritage = t.heritage === 'bic' ? 'Bien de Interés Cultural' : t.heritage === 'unesco' ? 'Patrimonio Mundial (UNESCO)' : t.heritage === 'si' ? 'Patrimonio protegido' : heritageOf(t);
   // Importancia: en cuántas Wikipedias está, y algo más si está protegido, tiene foto o texto
   const importance = Math.min(1, (p.imp ?? 0) * (/stadium/.test(p.cat) || BODY.test(t.description ?? '') || t.leisure === 'stadium' || /^(antiguo )?(estadio|campo de f[uú]tbol|recinto deportivo)\b/i.test(t.description ?? '') ? 0.5 : 0.85) + (heritage ? (heritage.includes('UNESCO') ? 0.2 : 0.1) : 0) + (t.image ? 0.05 : 0) + (t.wikipedia ? 0.05 : 0) + (kind === 'cultura' && p.cat === 'tourism:museum' ? 0.05 : 0) + 0.05);

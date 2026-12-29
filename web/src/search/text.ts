@@ -244,6 +244,8 @@ export interface Match {
   inName: number;
   /** alguna palabra se ha dado por buena a medio escribir («Vals» → «Valsequillo») */
   guess: boolean;
+  /** la que se está escribiendo solo encaja, a medias, con su calle o su pueblo («crep» → «Crépy-en-Valois») */
+  half: boolean;
   /** las buscadas que están en el nombre */
   hit: string[];
   /** las del nombre que nadie ha pedido («One» y «Vanderbilt», de «Summit One Vanderbilt», al buscar «The Summit») */
@@ -263,9 +265,9 @@ export function match(q: Tokens, name: string | string[], extra: string | (() =>
   const nt = typeof name === 'string' ? tokens(name).all : name;
   let et: string[] | null = null;
   const side = () => (et ??= typeof extra === 'string' ? tokens(extra).all : extra());
-  if (!q.key.length) return { score: 0, complete: false, exact: false, fuzzy: false, guess: false, inName: 0, missing: [], lost: [], hit: [], spare: [] };
+  if (!q.key.length) return { score: 0, complete: false, exact: false, fuzzy: false, guess: false, half: false, inName: 0, missing: [], lost: [], hit: [], spare: [] };
   const hit: string[] = [], lost: string[] = [];
-  let got = 0, total = 0, inName = 0, fuzzy = false, guess = false;
+  let got = 0, total = 0, inName = 0, fuzzy = false, guess = false, half = false;
   const missing: string[] = [];
   // Cada palabra del nombre responde por una sola de las buscadas: «Artve Art Gallery» no es «Galería de Arte»
   const used = new Set<number>(), pick = new Map<string, number>();
@@ -290,9 +292,10 @@ export function match(q: Tokens, name: string | string[], extra: string | (() =>
       } else if (!minor(w)) missing.push(w);
       return;
     }
-    let sd = 0;
-    for (const t of side()) sd = Math.max(sd, wordScore(w, t, pre), type && own(TYPES, t) === type ? 0.9 : 0);
+    let sd = 0, by = '';
+    for (const t of side()) { const x = Math.max(wordScore(w, t, pre), type && own(TYPES, t) === type ? 0.9 : 0); if (x > sd) { sd = x; by = t; } }
     if (sd >= 0.6) {
+      if (pre && by !== w && by.startsWith(w)) half = true;
       got += weight * sd * 0.55;
       if (sd < 0.85) fuzzy = true;
       // Parecerse un poco a su calle o a su pueblo («Arregi» y «Araquil») suma, pero no es haberlo dicho
@@ -304,7 +307,7 @@ export function match(q: Tokens, name: string | string[], extra: string | (() =>
   const exact = a.length > 0 && a.length === b.length && a.every((w, i) => b[i] === w);
   const significant = q.key.some((w) => !minor(w) && !STREET_WORDS.has(w));
   const spare = [...new Set(nt.filter((w, j) => !used.has(j) && !STOP.has(w) && !NOISE.has(w) && !minor(w) && !STREET_WORDS.has(w)))];
-  return { score: total ? got / total : 0, complete: !missing.some((w) => !minor(w)) && (inName > 0 || !significant), exact, fuzzy, guess, inName, missing, lost, hit, spare };
+  return { score: total ? got / total : 0, complete: !missing.some((w) => !minor(w)) && (inName > 0 || !significant), exact, fuzzy, guess, half, inName, missing, lost, hit, spare };
 }
 
 /** «estación», «gare», «airport»: una palabra que dice qué es. */

@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """Informe de cobertura y actualización de Live Places, escrito desde lo publicado y lo medido.
 
-  lugares.py <carpeta de informes CC.json> <cobertura.json> <calibracion.json> [cobertura-antes.json] [cierres.json] > docs/informe-live-places.md
+  lugares.py <carpeta de informes CC.json> <cobertura.json> <calibracion.json> [cobertura-antes.json] [cierres.json] [fuentes.json] > docs/informe-live-places.md
 
-Los informes por país son los `informe-xx.json` de la Release «lugares»; la cobertura sale de tools/sondas/cobertura.sh y la
-calibración, de tools/atlas/calibrar.ts; los cierres, de cierres.ts ({"antes": …, "ahora": …}). La tabla por provincias la mete regiones.ts.
+Los informes por país son los `informe-xx.json` de la Release «lugares-estado»; la cobertura sale de tools/sondas/cobertura.sh y la
+calibración, de tools/atlas/calibrar.ts; los cierres, de cierres.ts ({"antes": …, "ahora": …}); fuentes.json es la lista de ficheros de la
+Release «fuentes», para saber qué países tienen la consulta entera a Wikidata. La tabla por provincias la mete regiones.ts.
 """
 import collections, glob, json, os, re, sys, unicodedata
 
 carpeta, cob, cal = sys.argv[1], json.load(open(sys.argv[2], encoding='utf-8')), json.load(open(sys.argv[3], encoding='utf-8'))['tabla']
 antes = {g['registro']: g for g in json.load(open(sys.argv[4], encoding='utf-8'))['registros']} if len(sys.argv) > 4 else {}
-# Países sin una consulta entera a Wikidata: solo tienen lo que hay en la lista mundial (wd_mundo.ts)
-A_MEDIAS = 'AE BO BR CA CO CV DZ GE ID IL IN JO KE MY NL PH PR PY QA SE SN TR TZ UA US VN'.split()
+# Con una consulta entera a Wikidata: los de la RC3 y los que tengan su fichero en «fuentes». Los demás solo tienen lo que hay en la lista mundial (wd_mundo.ts)
+ENTEROS = set('AD AL AR AT AU BA BE BG CH CL CR CU CY CZ DE DK DO EC EE EG ES FI FR GB GR GT HN HR HU IE IS IT JP KR LT LU LV MA MD ME MK MT MX NI NO NZ PA PE PL PT RO RS SI SK SV TH TN UY VE XK ZA CH'.split())
+if len(sys.argv) > 6: ENTEROS |= {m[1].upper() for n in json.load(open(sys.argv[6], encoding='utf-8')) for m in [re.match(r'wd-(..)\.ndjson\.gz$', n)] if m}
 R = {os.path.basename(f)[:-5]: json.load(open(f, encoding='utf-8')) for f in glob.glob(f'{carpeta}/*.json')}
 Z = R.pop('ZZ', None)
 N = {p['cc']: p['nombre'] for p in json.load(open('tools/mundo/paises.json', encoding='utf-8'))}
@@ -25,7 +27,8 @@ cat, est, chg = collections.Counter(), collections.Counter(), collections.Counte
 for r in R.values():
     cat.update(r['categorias']); est.update(r['estado']); chg.update((r.get('cambios') or {}).get('porTipo') or {})
 # Registros que Atajo ya usa como fuente: su porcentaje no es una medida independiente
-PROPIOS = ('Censo de locales de Madrid', 'Censo de locales de Barcelona', 'Euskadi', 'Andalucía')
+PROPIOS = ('Censo de locales de Madrid', 'Censo de locales de Barcelona', 'Euskadi', 'Andalucía', 'Reino Unido, Food Hygiene', 'Nueva York, restaurantes')
+A_MEDIAS = [c for c in R if c not in ENTEROS]
 print(f'''# Cobertura y actualización de Live Places
 
 Informe del {fecha(__import__('datetime').date.today().isoformat())}, con `tools/informes/lugares.py` a partir de lo publicado (comparación con los registros, del {fecha(cob['generado'])}). Cómo funciona el sistema está
@@ -54,7 +57,7 @@ Un rótulo que no es el nombre comercial cuenta como que falta, así que **son c
 
 ### Registros que Atajo no usa como fuente
 
-| Registro | País | Comprobados | Están | Antes de esta versión |
+| Registro | País | Comprobados | Están | En la RC3 |
 | --- | --- | ---: | ---: | ---: |''')
 G = [g for g in cob['registros'] if 'en_la_guia' not in g]
 fila = lambda g: f"| {g['registro']} | {N.get(g['pais'], g['pais'])} | {es(g['comprobados'])} | **{es(g['porcentaje'], 1)} %** | {(es(antes[g['registro']]['porcentaje'], 1) + ' %') if g['registro'] in antes else '—'} |"
@@ -192,20 +195,20 @@ verdad se comparó España con datos de enero y de diciembre de 2026: 315.536 si
 | Monumentos, museos, naturaleza | OpenStreetMap y Wikidata | Cada mes o dos |
 | Poblaciones y municipios | Overture | Cada seis meses |
 
-**Hoy se lanza a mano.** La tarea programada es un solo fichero y está ensayada, pero GitHub solo ejecuta tareas periódicas desde la
-rama principal, y añadirla ahí
-necesita la autorización del propietario. La app mira si hay versión nueva cada seis horas; no hace falta otro APK.
+**Se hace solo.** Una tarea diaria en la rama principal, autorizada para esta versión, rehace los países a los que les toca: España, Portugal y
+Andorra, los lunes; los demás, una vez al mes, repartidos por días. El día 2 de cada mes se consulta Wikidata. Cada país se compara con lo
+anterior y se publica solo si pasa las comprobaciones ([`cambios-github.md`](cambios-github.md)). La app mira si hay versión nueva cada seis horas;
+no hace falta otro APK.
 
 ## 8. Lo que falta y cómo crecer
 
-1. **Negocios pequeños sin presencia en internet.** Es el hueco grande. Lo que más ayuda son los censos municipales abiertos: con
-   el de Madrid y el de Barcelona la mejora es inmediata. Siguientes candidatos: otras ciudades españolas con censo abierto, el
-   registro francés de establecimientos (SIRENE) y las licencias de Nueva York y Chicago.
+1. **Negocios pequeños sin presencia en internet.** Es el hueco grande. Lo que más ayuda son los registros oficiales abiertos. En esta versión
+   se han sumado los de Cataluña, Aragón, Francia, Reino Unido, Irlanda, México, Estados Unidos, tres ciudades de Canadá y Lisboa. Siguientes
+   candidatos: Comunitat Valenciana, Galicia, Canarias, Italia y Alemania.
 2. **Cierres.** Sin censo se escapa uno de cada cinco. Aquí es donde más valen los avisos de la gente, y para eso hace falta
    poner en marcha el servidor de moderación.
 3. **Horarios.** Solo los tiene el ''' + pct(suma('conHorario'), tot, 1) + ''' de los sitios. La ficha lo dice en vez de suponerlo.
-4. **Países sin paquete.** Usan los buscadores públicos y el paquete del mundo: menos negocios y sin garantías.
-5. **Lo conocido, a medias en ''' + str(len(A_MEDIAS)) + ''' países.** La consulta completa a Wikidata tarda horas y el servicio público la limita. En ''' + ', '.join(sorted(N[c] for c in A_MEDIAS)) + ''' la fama, las fotos y los
-   textos salen solo de los ''' + es(Z['lugares']) + ''' sitios más conocidos del mundo. Lo demás está, sin saber cuánto se visita. Se completa en la siguiente
-   generación.
-6. **Valoraciones y fotos de negocios**: no hay fuente abierta ([`costes.md`](costes.md)).''')
+4. **Lo conocido, a medias en ''' + str(len(A_MEDIAS)) + ''' países y territorios.** La consulta completa a Wikidata tarda horas y el servicio público la limita. En ellos la
+   fama, las fotos y los textos salen solo de los ''' + es(Z['lugares']) + ''' sitios más conocidos del mundo; lo demás está, sin foto ni saber cuánto se visita. La tarea del
+   día 2 de cada mes la va completando. Son ''' + ', '.join(sorted(N[c] for c in A_MEDIAS)) + '''.
+5. **Valoraciones y fotos de negocios**: no hay fuente abierta ([`costes.md`](costes.md)).''')

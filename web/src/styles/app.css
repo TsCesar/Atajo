@@ -169,7 +169,7 @@ button.row:active, .row.tap:active:not(:has(.row-end button:active)) { backgroun
 .row-main { flex: 1; min-width: 0; display: block; }
 .row-title { display: block; font-size: calc(17px * var(--ts, 1)); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 .row-sub { display: block; margin-top: 2px; font-size: calc(14.5px * var(--ts, 1)); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.page .row-sub { display: block; }
+.page .row-sub, .truck-card .row-sub { display: block; }
 .row-sub .yes, .open.yes { color: var(--good); font-weight: 700; }
 .row-sub .no, .open.no { color: var(--bad); font-weight: 700; }
 .row-end { flex: none; text-align: right; color: var(--ink-2); font-size: calc(15px * var(--ts, 1)); font-weight: 600; }
@@ -198,7 +198,7 @@ button.row:active, .row.tap:active:not(:has(.row-end button:active)) { backgroun
 
 /* --- ficha --- */
 .place { padding-top: 2px; }
-.place-top { display: flex; gap: 12px; padding: 0 14px 12px 18px; justify-content: space-between; }
+.place-top { display: flex; gap: 12px; padding: 0 14px 12px 18px; justify-content: space-between; align-items: flex-start; }
 .place h1, .hz-card h1, .page-head h1, .arrived h1 { font-size: calc(25px * var(--ts, 1)); font-weight: 800; line-height: 1.16; }
 .place h1 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .place-kind { margin-top: 4px; color: var(--ink-2); }

@@ -1,5 +1,5 @@
 /**
- * Casos obligatorios del encargo (Fase 12) que se pueden comprobar sin un teléfono: con los ficheros publicados y el
+ * Casos obligatorios de los encargos que se pueden comprobar sin un teléfono: con los ficheros publicados y el
  * mismo código que lleva la app. Escribe la tabla de resultados; lo que falla sale como fallo.
  *
  *   DATOS=/tmp/real PACKS=/tmp/packs.json RELEASE=/tmp/ficheros.json CAMBIOS=/tmp/cambios-es.ndjson INFORME=/tmp/informe-es.json \
@@ -17,8 +17,12 @@ import { provinceAt } from '../../web/src/api/spain.ts';
 import { countriesNear } from '../../web/src/api/world.ts';
 import { candidates, planTrip, straight, type TripPrefs } from '../../web/src/explore/planner.ts';
 import { dedupe, sightOf } from '../../web/src/explore/sights.ts';
-import { runSearch } from '../../web/src/search/engine.ts';
+import { runSearch, understand } from '../../web/src/search/engine.ts';
 import { Gazetteer } from '../../web/src/search/gazetteer.ts';
+import { byCountry } from '../../web/src/search/groups.ts';
+import { cuisineOf } from '../../web/src/search/words.ts';
+import { WorldRegions } from '../../web/src/search/regions.ts';
+import { WorldWords } from '../../web/src/atlas/worldwords.ts';
 import type { Truck } from '../../web/src/truck/rules.ts';
 import { decodePolyline, dist, type LngLat } from '../../web/src/util/geo.ts';
 import { stateOf } from '../../web/src/util/live.ts';
@@ -47,9 +51,11 @@ const LEON: LngLat = [-5.5671, 42.5987], MADRID: LngLat = [-3.7038, 40.4168];
 
 // --- Lugares -------------------------------------------------------------------------------------------------------
 const open = (f: string) => { const fd = fs.openSync(f, 'r'); const src: ByteSource = { read: async (off, len) => { const b = Buffer.alloc(len), k = fs.readSync(fd, b, 0, len, off); return new Uint8Array(b.buffer, b.byteOffset, k); } }; return new AtlasFile(src); };
+const disk = (f: string): ByteSource => { const fd = fs.openSync(f, 'r'); return { read: async (off, len) => { const b = Buffer.alloc(len), k = fs.readSync(fd, b, 0, len, off); return new Uint8Array(b.buffer, b.byteOffset, k); } }; };
 const packs = new Map(Object.entries(json(process.env.PACKS ?? '/tmp/packs.json') as Record<string, string>).map(([cc, f]) => [cc, open(f)]));
-const set = new AtlasSet(async (cc) => (packs.has(cc) ? { cc, file: packs.get(cc)!, ver: 'v' } : null)), G = new Gazetteer(json(new URL('../../web/public/ciudades.json', import.meta.url).pathname));
-const find = (q: string, near: LngLat) => runSearch({ get: async () => { throw new Error('sin servidores'); }, online: () => true, atlas: set, towns: async () => G, provinceAt } as any, q, { near });
+const set = new AtlasSet(async (cc) => (packs.has(cc) ? { cc, file: packs.get(cc)!, ver: 'v' } : null)), pub = (f: string) => json(new URL(`../../web/public/${f}`, import.meta.url).pathname), G = new Gazetteer(pub('ciudades.json'), new WorldRegions(pub('regiones.json')));
+const words = process.env.PALABRAS ? new WorldWords(disk(process.env.PALABRAS)) : null, env = { get: async () => { throw new Error('sin servidores'); }, online: () => true, atlas: set, towns: async () => G, provinceAt, ...(words ? { words: async () => words } : {}) } as any;
+const find = (q: string, near: LngLat, deep = false) => runSearch(env, q, { near, deep });
 
 h('Buscador', ['Se escribe', 'Desde', 'Primer resultado', 'A qué distancia de donde está', 'Otros «exactos» fuera de sitio', 'Tiempo', '']);
 rows.splice(rows.length - 2, 0, 'Solo con los paquetes publicados, sin ningún servidor de búsqueda: es lo mínimo que se encuentra.', '');
@@ -67,6 +73,34 @@ for (const [q, near, from, at, r] of CASES) {
   const t0 = performance.now(), x = await find(q, near), ms = performance.now() - t0, f = x.hits[0];
   const wrong = x.hits.filter((p) => p.quality === 'exact' && dist(p.at, at) > Math.max(Math.abs(r) * 4, 15000)).slice(0, 3);
   row(r < 0 ? !x.hits.some((p) => p.quality !== 'partial' && dist(p.at, at) > -r) : !!f && dist(f.at, at) <= r, `«${q}»${r < 0 ? ' (no consta en ninguna fuente)' : ''}`, from, f ? `${f.name}${f.address ? `, ${f.address}` : ''}${f.quality === 'partial' ? ' (parecido)' : ''}` : 'nada', f ? km(dist(f.at, at)) : '—', wrong.length ? wrong.map((p) => `${p.name} (${km(dist(p.at, at))})`).join(', ') : 'ninguno', `${Math.round(ms)} ms`);
+}
+
+// --- Lo que pide el encargo de la RC4 -----------------------------------------------------------------------------------
+h('Otros países, nombres ambiguos, otros idiomas y sitios cerrados', ['Se escribe', 'Desde', 'Lo que sale, por países', '¿Se da por seguro?', '']);
+{
+  const at = (p: any) => p.live?.cc && p.live.cc !== 'ZZ' ? p.live.cc : countriesNear(p.at, 3000)[0] ?? '??', closed: any[] = [];
+  for (const c of await packs.get('ES')!.cellsIn('comida', boxAround(MADRID, 2500))) for (const p of await packs.get('ES')!.cells('comida', [c.i])) if (p.state === 'cerrado' && /^[A-ZÁÉÍÓÚÑ][\wáéíóúñ]+( [\wáéíóúñ]+){1,2}$/.test(p.name)) closed.push(p);
+  const gone = closed.sort((a, b) => a.id.localeCompare(b.id))[0], CASOS: [string, LngLat, string, (x: any, g: any[]) => boolean][] = [
+    ['Lion Crep', LEON, 'León', (_, g) => g[0].cc === 'ES' && g[0].hits[0].name === 'Lion Crep' && dist(g[0].hits[0].at, LEON) < 3000],
+    ['León, México', LEON, 'León', (x) => dist(x.hits[0].at, [-101.6833, 21.1167]) < 15000], ['Plaza Mayor Salamanca', LEON, 'León', (x) => dist(x.hits[0].at, [-5.6639, 40.965]) < 300],
+    ['Colosseo', LEON, 'León', (x) => dist(x.hits[0].at, [12.4922, 41.8902]) < 500], ['Brandenburger Tor', LEON, 'León', (x) => dist(x.hits[0].at, [13.3777, 52.5163]) < 400],
+    ['清水寺', LEON, 'León', (x) => dist(x.hits[0].at, [135.785, 34.9949]) < 1500], ['Μυκήνες', LEON, 'León', (x) => dist(x.hits[0].at, [22.7565, 37.7308]) < 3000],
+    ...(gone ? [[gone.name, MADRID, 'Madrid', (x: any) => x.hits.filter((p: any) => dist(p.at, gone.at) < 60).every((p: any) => p.live?.state === 'cerrado')] as any] : []),
+  ];
+  for (const [q, near, from, ok] of CASOS) {
+    const x = await find(q, near, true), g = byCountry(x.hits.filter((p) => p.quality !== 'partial').length ? x.hits.filter((p) => p.quality !== 'partial') : x.hits, 'ES', at);
+    row(x.hits.length > 0 && ok(x, g), `«${q}»${gone && q === gone.name ? ' (consta cerrado)' : ''}`, from, g.slice(0, 4).map((k) => `**${k.cc}** ${k.hits.slice(0, 2).map((p: any) => `${p.name}${p.address ? `, ${p.address}` : ''}${p.live?.state === 'cerrado' ? ' (cerrado)' : ''}`).join('; ')}${k.hits.length > 2 ? ` y ${k.hits.length - 2} más` : ''}`).join('<br>') || 'nada', x.sure ? 'Sí' : { varios: 'No: hay varios', parecido: 'No: solo se parece', lejos: 'No: está en otro sitio', portal: 'No: falta el portal' }[x.why as string] ?? 'No');
+  }
+}
+h('Tipos de sitio escritos en el buscador, sin elegir ninguna sugerencia', ['Se escribe', 'Dónde busca', 'Sitios', 'El más cercano', 'Tiempo', '']);
+rows.splice(rows.length - 2, 0, 'Desde León. Es lo mismo que hace la app al pulsar Buscar, con los paquetes publicados. «Abierto ahora» y «barato» se aplican después, con el horario de cada ficha y los precios oficiales.', '');
+for (const q of ['veterinarios', 'farmacias', 'restaurantes', 'cafeterías', 'gasolineras', 'parkings', 'hospitales', 'supermercados', 'Veterinarios cerca de mí', 'Farmacias abiertas ahora', 'Restaurantes italianos en León', 'Parkings en Madrid', 'Gasolineras baratas', 'Cargadores eléctricos en Francia', 'Restaurantes en Roma', 'farmacias en Villablino']) {
+  const t0 = performance.now(), i = await understand(q, LEON, async () => G), w: any = i.where, cat = CATEGORIES.find((c) => c.id === i.category), whole = w?.kind === 'country';
+  const m = whole ? null : w?.kind === 'place' ? await set.muniNamed(w.name, w.cc ?? 'ES', LEON) : await set.muniAt(LEON), kind = i.cuisine ? cuisineOf(i.cuisine) : null;
+  if (!cat || (!whole && !m)) { row(false, `«${q}»`, i.kind, '', '', ''); continue; }
+  const { finder } = await set.find(cat, whole ? { kind: 'country', cc: w.cc, at: LEON } : { kind: 'muni', muni: m!, at: w?.kind === 'place' && m ? m.at ?? LEON : LEON } as any, undefined, kind ? (p) => kind.test.test(`${p.tags?.cuisine ?? ''} ${p.cat} ${p.name}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/_/g, ' ')) : undefined);
+  await finder.next(whole ? 60 : Infinity, {}); const near = [...finder.all].sort((a: any, b: any) => dist(a.at, LEON) - dist(b.at, LEON))[0] as any, extra = [i.open && 'abiertos', i.cheap && 'baratos', kind && kind.label.toLowerCase()].filter(Boolean).join(', ');
+  row(finder.all.length > 0, `«${q}»`, `${whole ? w.name : m!.name}${extra ? ` (${extra})` : ''}`, whole ? `${finder.all.length} y siguen por páginas` : n(finder.all.length), near ? `${near.name}, a ${km(dist(near.at, LEON))}` : 'nada', `${Math.round(performance.now() - t0)} ms`);
 }
 
 h('Búsqueda por municipios', ['Municipio', 'Farmacias', 'Restaurantes', 'Gasolineras', 'Supermercados', 'Talleres', 'Fuera del municipio', '']);

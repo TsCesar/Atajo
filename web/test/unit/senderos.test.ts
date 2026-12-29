@@ -60,6 +60,12 @@ test('senderos: ficha con su longitud, el tiempo andando y lo que falta', () => 
   assert.equal(sightOf(fromOsmFeature(feat('r104', { ascent: '3500' }))!, 'ES', 'v')!.trail!.up, undefined);
 });
 
+test('senderos: cómo están pintadas las marcas no es lo que hay que contar de la ruta', () => {
+  const says = (description: string) => { const s = sightOf(fromOsmFeature(feat('r105', { description }))!, 'ES', 'v')!; return s.description ?? s.summary; };
+  for (const x of ['white strip on top of yellow strip', 'Franja blanca y amarilla', 'balises jaunes']) assert.equal(says(x), undefined, x);
+  assert.equal(says('Senda por el cañón, con puentes colgantes'), 'Senda por el cañón, con puentes colgantes');
+});
+
 test('senderos: no se confunden con lo que hay donde empiezan ni se cuelan en un itinerario', () => {
   const at: LngLat = [-5.4993, 42.601], mk = (id: string, name: string, o: Partial<Sight> = {}): Sight => ({ id, name, at, kind: 'religioso', importance: 0.3, sources: ['datos'], ...o });
   const walk = (id: string, name: string, km: number, ref = 'PR 1') => mk(id, name, { kind: 'sendero', importance: 0.05, trail: { km, ref } });

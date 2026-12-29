@@ -1,0 +1,98 @@
+[
+ {
+  "label": "RC3",
+  "cpu": 4,
+  "runs": 3,
+  "bloqueo": 558,
+  "peor": 237,
+  "maximo": 540,
+  "hueco": 250,
+  "primero": 313,
+  "consultas": [
+   {
+    "q": "farmacia san juan",
+    "bloqueo": 1305,
+    "peor": 452,
+    "primero": 455
+   },
+   {
+    "q": "museo del jamon",
+    "bloqueo": 444,
+    "peor": 240,
+    "primero": 459
+   },
+   {
+    "q": "casa rufo",
+    "bloqueo": 61,
+    "peor": 84,
+    "primero": 304
+   },
+   {
+    "q": "restaurante el puente",
+    "bloqueo": 656,
+    "peor": 216,
+    "primero": 308
+   },
+   {
+    "q": "karting de leon",
+    "bloqueo": 0,
+    "peor": 50,
+    "primero": 303
+   },
+   {
+    "q": "hotel reina victoria",
+    "bloqueo": 689,
+    "peor": 342,
+    "primero": 662
+   }
+  ]
+ },
+ {
+  "label": "RC4",
+  "cpu": 4,
+  "runs": 3,
+  "bloqueo": 0,
+  "peor": 0,
+  "maximo": 81,
+  "hueco": 33,
+  "primero": 310,
+  "consultas": [
+   {
+    "q": "farmacia san juan",
+    "bloqueo": 0,
+    "peor": 50,
+    "primero": 463
+   },
+   {
+    "q": "museo del jamon",
+    "bloqueo": 0,
+    "peor": 0,
+    "primero": 456
+   },
+   {
+    "q": "casa rufo",
+    "bloqueo": 0,
+    "peor": 0,
+    "primero": 307
+   },
+   {
+    "q": "restaurante el puente",
+    "bloqueo": 0,
+    "peor": 0,
+    "primero": 304
+   },
+   {
+    "q": "karting de leon",
+    "bloqueo": 0,
+    "peor": 0,
+    "primero": 304
+   },
+   {
+    "q": "hotel reina victoria",
+    "bloqueo": 0,
+    "peor": 0,
+    "primero": null
+   }
+  ]
+ }
+]

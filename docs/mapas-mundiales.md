@@ -103,7 +103,7 @@ gratuitos, y las carreteras cambian despacio. Los lugares, que cambian más, se 
 | Geofabrik | Servicio gratuito; corta a quien baja demasiado a la vez | Pocos países a la vez y sin insistir. Para rehacer el mundo entero con frecuencia, bajar el planeta una vez y recortarlo en un servidor propio |
 | OpenFreeMap (mapa en línea) | Sin garantía de servicio | Las teselas de la app nunca se bajan en masa; los mapas sin conexión son propios |
 
-**Lo que ocupa el mundo entero**: 139 GB de mapas y rutas en 2.215 zonas, y 25 GB de lugares. En GitHub no se paga ni el espacio ni la
+**Lo que ocupa el mundo entero**: 139 GB de mapas y rutas en 2.215 zonas, y 10,6 GB de lugares (26 con la versión anterior de cada país, que se guarda por si hay que volver). En GitHub no se paga ni el espacio ni la
 descarga de un proyecto público, pero no es una red de distribución: vale para generar, comprobar y publicar, no para servir a mucha gente.
 Con `ATAJO_DATOS` se cambia de sitio sin volver a generar nada ([`google-play.md`](google-play.md)); los presupuestos están en
 [`costes.md`](costes.md).

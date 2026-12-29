@@ -162,7 +162,7 @@ function kindWord(w: string): boolean {
   return k;
 }
 /** Fichas que no dicen a qué se dedican. */
-const PLAIN_KIND = /^(Lugar|Oficina|Empresa y servicios|Servicio|Tienda|Edificio)$/;
+const PLAIN_KIND = /^(Lugar|Oficina|Empresa|Empresa y servicios|Servicio|Tienda|Edificio)$/;
 /**
  * Lo que el nombre dice y nadie ha pedido, quitando lo que no lo hace otro sitio: qué es («Hotel», «Clínica dental»), en qué
  * población está («Karting GP León (Villaturiel)») y los enlaces.
@@ -411,6 +411,8 @@ export function ranked(q: Tokens, raw: string, lists: Place[][], near: LngLat | 
       const sure = (m.complete || atDoor) && door && !missed && (known || !(m.fuzzy || m.guess));
       scored.push({ p: { ...p, ...(alias && alias !== p.local ? { as: alias } : {}), quality: p.found && !p.found.ok ? 'partial' : m.exact ? 'exact' : sure ? 'complete' : 'partial' }, s: sure || m.exact ? s : s - 0.4, near: here && inTown, own, f: fit });
   }
+  // «Lion Crep»: hay sitios que se llaman justo así. La Rue du Lion de Crépy-en-Valois, a mil kilómetros, solo se parece
+  if (scored.some((x) => x.f.m.exact && !x.f.m.fuzzy)) for (const x of scored) if (x.f.m.half && x.p.quality !== 'partial' && !x.f.here && x.f.dMe > 100000 && (x.p.imp ?? 0) < 0.35) { x.p = { ...x.p, quality: 'partial' }; x.s -= 0.4; }
   // Coincidencia geográfica: con una población escrita, lo que está lejos de ella no es «exacto»
   if (tail?.town)
     for (const x of scored)
