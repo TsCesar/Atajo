@@ -2,4 +2,6 @@
 # volver a pedir OpenStreetMap aunque haya algo guardado de estos días).
 # Lote 31 (29/12/2026): registros que faltaban (tools/atlas/ciudades.py), 60 países.
 # Lote 32 (29/12/2026): lo más conocido del mundo, ya sin los montes de Marte y de la Luna ni el aeropuerto de Papá Noel.
-ZZ
+# Lote 33 (29/12/2026): ensayo de lo que hará sola la tarea del 4 de enero, con las herramientas definitivas y dos de sus tres países.
+AD
+PT
