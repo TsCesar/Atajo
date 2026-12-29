@@ -17,6 +17,8 @@ Qué encuentra Atajo, cuánto se equivoca, cómo se ha medido y qué sigue falla
 
 ⟦objetivos-causas⟧
 
+⟦sellado-dos⟧
+
 Los mercados principales son España, Portugal, Francia, Italia, Alemania, Reino Unido y Estados Unidos.
 
 ## 2. Cómo se mide
@@ -24,20 +26,24 @@ Los mercados principales son España, Portugal, Francia, Italia, Alemania, Reino
 Búsquedas reales contra los servicios de verdad y con los paquetes de lugares publicados ([`tools/search-bench/`](../tools/search-bench/)). La RC3 y la RC4 responden a
 cada una en el mismo momento, desde la misma máquina y con las mismas respuestas de los servicios.
 
-**Dos juegos.**
+**Tres juegos.**
 
-| | Juego precintado | Banco de la RC3 |
-| --- | --- | --- |
-| Búsquedas | ⟦nsellado⟧, en ⟦psellado⟧ países | 500: 311 de validación y 189 de desarrollo |
-| Quién lo ha visto | **Nadie.** Ni los casos ni los resultados uno a uno: solo los totales. Se pasó una sola vez, con todo terminado | Se ha usado para ajustar la RC4 |
-| De dónde sale la verdad | Registros oficiales que Atajo **no usa** para hacer sus datos | Registros oficiales; cuatro de ellos ya están en los paquetes |
-| Para qué sirve | Saber cuánto acierta con búsquedas nuevas. **Es la cifra que vale** | Comparar con lo que se publicó en la RC3 |
+| | Segundo juego precintado | Primer juego precintado | Banco de la RC3 |
+| --- | --- | --- | --- |
+| Búsquedas | ⟦nsellado2⟧, en ⟦psellado2⟧ países | 606, en 57 países, y 18 negocios cerrados | 500: 311 de validación y 189 de desarrollo |
+| Quién lo ha visto | **Nadie.** Ni los casos ni los resultados uno a uno: solo los totales | Nadie hasta que se pasó, una sola vez. Después se abrió para saber qué fallaba y corregirlo | Se ha usado para ajustar la RC4 |
+| De dónde sale la verdad | Registros oficiales que Atajo **no usa** para hacer sus datos | Los mismos | Registros oficiales; cuatro de ellos ya están en los paquetes |
+| Qué mide | El buscador que se entrega, con búsquedas nuevas. **Es la cifra que vale** | El buscador de esa mañana, con búsquedas nuevas | Comparar con lo que se publicó en la RC3 |
 
-El juego precintado sale de turismo de València, comercios y entidades de Cataluña, terrazas de París, comercios de Milán, farmacias y restaurantes de ciudades alemanas,
+Los juegos precintados salen de turismo de València, comercios y entidades de Cataluña, terrazas de París, comercios de Milán, farmacias y restaurantes de ciudades alemanas,
 licencias de ciudades británicas, San Francisco, Nueva Orleans, Austin y Boston, hostelería de Ámsterdam, Buenos Aires, Recife, Melbourne, Singapur, Japón y Ciudad del
 Cabo, centros de salud de África, GeoNames, UNESCO y aeropuertos ([`generar4.py`](../tools/search-bench/generar4.py)). Son fuentes que no están en los paquetes, elegidas antes
-de empezar a ajustar. La semilla es fija y no se quitó ningún caso por salir mal. Uno de cada tres lleva una errata, va sin tildes, a medio escribir, como frase, abreviado o
+de empezar a ajustar. Cada uno tiene su semilla, fija, y no se quitó ningún caso por salir mal. Uno de cada tres lleva una errata, va sin tildes, a medio escribir, como frase, abreviado o
 en otro idioma.
+
+El segundo solo se diferencia del primero en que no lleva lo que nadie buscaría, visto al abrir aquel: direcciones de Milán con el texto interno del registro
+(«Via Via … N. 16 (z.d. 9)»), centros de salud de África con las letras rotas, monumentos de València con su número de ficha delante, locales de Austin marcados como
+cerrados, y nombres de personas físicas (autónomos de San Francisco y granjas de Cataluña).
 
 | Medida | Qué cuenta |
 | --- | --- |
@@ -49,10 +55,17 @@ en otro idioma.
 **Ningún caso se ha añadido a los datos ni al código para hacerlo pasar.** Los paquetes de lugares se rehicieron antes de la medida final con reglas generales, y se
 publican igual para todos.
 
-## 3. Resultados con búsquedas nuevas (juego precintado)
+## 3. Resultados con búsquedas nuevas
 
-<!-- precintado -->
-<!-- /precintado -->
+### El segundo juego precintado, con el buscador que se entrega
+
+<!-- precintado2 -->
+<!-- /precintado2 -->
+
+### El primer juego precintado, con el buscador de antes de abrirlo
+
+<!-- precintado1 -->
+<!-- /precintado1 -->
 
 ## 4. Resultados con el banco de la RC3
 
@@ -61,11 +74,30 @@ La validación de este banco ya no es ciega. Se da entera para poder comparar co
 <!-- banco -->
 <!-- /banco -->
 
-## 5. Según la conexión
+## 5. Lo que enseñó el primer juego
+
+Al abrirlo se miraron, uno a uno, los casos en los que el sitio correcto no salía entre los cinco primeros o se daba por bueno otro.
+
+| Causa | Ejemplo | Qué se hizo |
+| --- | --- | --- |
+| **El sitio no está en ningún dato abierto que Atajo use**: cerca de la tercera parte de los casos | Restaurantes de Buenos Aires, Oita o San Francisco que solo constan en el registro de su ciudad | Nada que el buscador pueda arreglar. Hacen falta más fuentes |
+| La verdad del caso venía mal escrita o a cientos de metros | «Centre de Sant├⌐», «9-VIVIENDAS…» | Se quita del segundo juego lo que es ilegible. Lo demás se queda como está |
+| Ciudades por su nombre corriente | «hoteles en Talavera», «Castelló», «Jerez» | Se reconocen por la parte del nombre que usa la gente |
+| Un sitio de aquí que se llama como una ciudad lejana | «estación Osorno» es la de Palencia, y no la de Chile | Si aquí hay uno que se llama justo así, va antes. «Osorno, Chile» sigue siendo allí |
+| Un único resultado, muy lejos y poco conocido, se daba por bueno | Un bar «Industry» de Bristol buscado desde Madrid | Se enseña diciendo que está lejos, y no se abre solo |
+| Nadie lleva esa palabra porque está mal escrita | «Aabntos», «New Orlens», «Sarmola» | Se mira donde puede estar bien escrita |
+| Lo que es, en otro idioma | «Jezioro Jamno», «railway station…» | Montes, lagos, islas y estaciones, en las lenguas de Europa |
+| Coordenadas con letras o en grados, minutos y segundos | «40.41N 3.70W» | Se leen |
+
+**Ninguna regla nombra un caso.** Los ejemplos salen de las pruebas, y las reglas se midieron además con el banco de la RC3 para no estropear lo que ya iba bien.
+Después de corregirlas, el primer juego pasa de 58,4 a ⟦p1-despues⟧ (medido otra vez con las mismas respuestas grabadas). **Esa cifra no es una validación**: se corrigió
+mirándolo. La que vale es la del segundo.
+
+## 6. Según la conexión
 
 ⟦red⟧
 
-## 6. Tipos de sitio desde el buscador
+## 7. Tipos de sitio desde el buscador
 
 Escribir «veterinarios» y pulsar Buscar abre el mapa y la lista. No hay que elegir ninguna sugerencia.
 
@@ -90,14 +122,14 @@ Escribir «veterinarios» y pulsar Buscar abre el mapa y la lista. No hay que el
 Pruebas propias: [`ask.test.ts`](../web/test/unit/ask.test.ts), [`municipios.test.ts`](../web/test/unit/municipios.test.ts) y los recorridos de «categorías» y «veterinarios» en
 [`flows.mjs`](../web/test/e2e/flows.mjs).
 
-## 7. Resultados de otros países
+## 8. Resultados de otros países
 
 Cada paquete es de un país. Abrirlos todos para buscar «Lion Crep» sería imposible, así que un índice de 62 MB, que se lee por trozos de unos kB, dice en qué países hay algo con
 esas palabras. Después se abren solo los dos o tres que quedan ([`worldwords.ts`](../web/src/atlas/worldwords.ts)).
 
 Se enseñan **agrupados por país**: primero el de aquí, después cada uno de los demás. Un país sin resultados no sale. Si se escribe un país o una ciudad, manda lo escrito.
 
-## 8. Sitios que no constan
+## 9. Sitios que no constan
 
 Si nada encaja, se pregunta a fuentes que lo permiten sin cuenta, sin coste y con licencia para guardarlo ([`discover.ts`](../web/src/search/discover.ts)): Wikipedia, el registro de
 establecimientos de Francia y el de higiene alimentaria del Reino Unido.
@@ -111,7 +143,7 @@ establecimientos de Francia y el de higiene alimentaria del Reino Unido.
 
 Google Search y Google Places no se usan: no permiten el uso automatizado sin contrato, o cuestan dinero, o no dejan guardar lo que devuelven.
 
-## 9. Cómo decide
+## 10. Cómo decide
 
 **Que coincida el nombre no es que coincida el sitio.** El buscador responde a tres preguntas por separado:
 
@@ -153,7 +185,7 @@ Mide que el buscador sabe leer esas letras, no la cobertura: los nombres salen d
 | `search/official.ts` | Direcciones oficiales de España, Francia, Países Bajos, Suiza, Noruega y Estados Unidos |
 | `atlas/` | Lee los paquetes de lugares y el índice de palabras |
 
-## 10. Los casos de los encargos
+## 11. Los casos de los encargos
 
 | Se escribe | Qué pasa |
 | --- | --- |
@@ -166,21 +198,23 @@ Mide que el buscador sabe leer esas letras, no la cobertura: los nombres salen d
 
 Sale de los datos y de las reglas: ninguno está escrito a mano.
 
-## 11. Lo que sigue fallando
+## 12. Lo que sigue fallando
 
 ⟦sigue-fallando⟧
 
-## 12. Coste y disponibilidad
+## 13. Coste y disponibilidad
 
 El buscador no usa ningún servicio de pago: **0 €** por búsqueda, y ninguna clave en el APK. Photon y Nominatim son servicios públicos de uso razonable; con muchos usuarios hay que tener
 los propios ([`costes.md`](costes.md)). Si un servicio deja de contestar, los demás siguen: los paquetes propios no dependen de ninguno.
 
-## 13. Repetirlo
+## 14. Repetirlo
 
 El banco se lanza al cambiar [`tools/search-bench/pasada.txt`](../tools/search-bench/pasada.txt). Cada resultado queda en la rama `datos-lugares` (`banco-busqueda/`).
 
 ```bash
 python3 tools/search-bench/informe.py <pasada.json> | python3 tools/informes/insertar.py docs/busqueda.md banco
+python3 tools/search-bench/informe.py <pasada.json> --como 'segundo juego' | python3 tools/informes/insertar.py docs/busqueda.md precintado2
+SEMILLA=<otra> python3 tools/search-bench/generar4.py <casos.json>     # un juego nuevo, con la misma receta
 ```
 
-Para la versión siguiente hace falta un juego nuevo: en cuanto se miran los casos de este para corregir, deja de servir como medida independiente.
+Para la versión siguiente hace falta un juego nuevo: en cuanto se miran los casos de uno para corregir, deja de servir como medida independiente.

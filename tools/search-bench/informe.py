@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tablas de docs/informe-buscador.md a partir del resultado del banco (banco.ts; rama datos-lugares, banco-busqueda/).
 
-  informe.py <pasada.json> [--fallos]
+  informe.py <pasada.json> [--fallos] [--como «segundo juego precintado»]
 
 Falso exacto: el buscador se presenta seguro del primero y no es ese. La RC3 no decía si estaba segura: todo lo que encajaba se
 presentaba igual. Por eso cada cuadro lo da de dos maneras: la de cada versión y, para comparar en igualdad, la de la RC3 aplicada a
@@ -68,7 +68,7 @@ def cuadros(l, que):
 
 
 print(f"Pasada del {d['generado'][:16].replace('T', ' a las ')} UTC, {len(C)} casos, {len(d['paquetes'])} países con paquete de lugares{', con respuestas grabadas (' + str(d.get('sin_grabar', 0)) + ' peticiones sin grabar)' if d.get('repetido') else ''}.")
-if PRECINTADO: cuadros(C, 'juego precintado')
+if PRECINTADO: cuadros(C, sys.argv[sys.argv.index('--como') + 1] if '--como' in sys.argv else 'juego precintado')
 else:
     val = [c for c in C if c['conjunto'] == 'validacion']; dev = [c for c in C if c['conjunto'] == 'desarrollo']
     tabla('Resultado', [('Validación de la RC3 (ya vista: no es independiente)', val), ('Desarrollo', dev), ('Total', C)])

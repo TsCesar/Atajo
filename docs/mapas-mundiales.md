@@ -45,6 +45,12 @@ que las carreteras de la frontera estén enteras en las dos.
 de primer orden, porque muchos pasos no son autovía. Los tramos sin cruces se funden en uno: la de once países de Europa
 central ocupa 57 MB. Hay 30. El teléfono elige **la más pequeña que tenga todos los países del viaje**.
 
+**Que una zona esté no basta: tiene que llegar a todo el país.** Al buscar las 39.464 poblaciones de más de 10.000 habitantes en los mapas publicados
+aparecieron islas y ciudades fuera de todas las zonas: en los datos de límites que se usan para repartir el país, algunas regiones no tienen
+contorno (Ceuta, Melilla, Åland, varias islas de las Maldivas, Kiribati o Santo Tomé). `zonas.py` recoge ahora lo que se queda fuera y le hace
+su zona, y [`huecos_zonas.ts`](../tools/informes/huecos_zonas.ts) lo vuelve a comprobar con los ficheros publicados. El resultado, en
+[`cobertura-mundial.md`](cobertura-mundial.md).
+
 **Nada se publica a medias.** El catálogo se escribe al final y solo con lo que está subido y pesa lo que dice. Un país que no
 está publicado aparece en la app como «todavía no disponible», sin botón de descarga.
 
@@ -57,18 +63,20 @@ está publicado aparece en la app como «todavía no disponible», sin botón de
 - **Comprobar y reparar**: en Ajustes se repasan las huellas de lo instalado y se baja otra vez solo lo dañado.
 - **Rutas largas**: zona de salida + red + zona de llegada, con varias paradas en regiones distintas. Si entre medias falta un
   país, se avisa de dónde no habrá mapa ni recálculo.
+- **A una isla, en ferri**: si están descargadas las dos orillas, la ruta usa la línea de barco que haya entre ellas. De León a Palma va por
+  carretera hasta el puerto de Barcelona o de València, y si falta esa zona dice cuál es. No sabe los horarios, lo que se espera en el
+  puerto ni si hay sitio, y lo avisa.
 - **Recálculo** sin conexión en la zona en la que se está; al volver la red, se pone al día.
 - **Paso automático** entre en línea y sin conexión sin tocar nada.
 - **Teléfonos con 2 GB de memoria o menos**: no se carga una red de más de 70 MB; se propone una más pequeña.
 
 Comprobado con el motor de la app y los ficheros publicados: Madrid–París (1.285 km) en 2,8 s;
 León–Barcelona–Valencia–Sevilla (1.814 km) en 2,3 s; Barcelona–Niza–Milán–Zúrich en 5,9 s; Lisboa–Varsovia por la red europea en
-1,2 s. Son tiempos en el ordenador de pruebas, no en un teléfono.
+1,2 s; Barcelona–Palma en ferri, en 2,5 s. Son tiempos en el ordenador de pruebas, no en un teléfono.
 
 ## 4. Qué no se puede hacer sin conexión
 
-- **Cruzar el mar entre zonas**: Barcelona–Palma, Nápoles–Palermo, Dublín–Londres o el Eurotúnel. Los ferris están dentro de
-  cada zona, pero no en las redes internacionales.
+- **Cruzar el mar sin las zonas de los dos puertos.** Los ferris están en el grafo de cada zona, no en las redes internacionales.
 - **Tráfico, incidencias y precios**: necesitan conexión. No se enseñan los últimos como si fueran de ahora.
 - **Viajes por tres o más países que no están juntos en ninguna red**: se avisa y no se calculan.
 

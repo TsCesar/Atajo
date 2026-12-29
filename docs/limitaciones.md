@@ -43,7 +43,7 @@ Lo que Atajo no hace, o hace con condiciones, por orden de lo que puede afectar 
 
 ## Mapas y rutas sin conexión
 
-- No se cruza el mar entre zonas (Barcelona–Palma, Calais–Dover).
+- El mar se cruza en ferri solo si están descargadas las zonas de los dos puertos. No sabe horarios, esperas, precios ni si hay plaza.
 - Entre países sin conexión se va por 30 redes de carreteras principales. Un viaje que cruce tres o cuatro países que no están juntos en
   ninguna no se calcula. Las parejas que hay, en [`cobertura-mundial.md`](cobertura-mundial.md).
 - La memoria que gastan las zonas más grandes no se ha medido en teléfonos de 2 o 3 GB.

@@ -32,12 +32,15 @@ Son errores de la entrega anterior, encontrados al comprobar sus afirmaciones co
 | Nada queda bajo los botones del sistema | En móviles tumbados, con letra grande y en varios tamaños de tablet había campos y botones fuera de sitio. El aviso de «Sin conexión» se cortaba en casi todos los móviles | Repaso automático de 42 pantallas en siete aparatos, y emuladores de Android |
 | Las incidencias de tráfico caducan | Sin conexión se quedaban para siempre | Se avisan como antiguas a los 15 minutos y se quitan a los 60 |
 | Las fotos de la guía y los trozos de mapa, solo con wifi | Al abrir la aplicación no se sabía si había wifi o datos móviles hasta que cambiaba la red, y con datos **se bajaban igual** | Lo lee al empezar. Prueba nativa que falla con el código viejo |
+| Los países publicados están completos | Ceuta y Melilla no tenían mapa, ni tampoco islas y ciudades de otros países: sus regiones no tienen contorno en los datos con los que se reparte el país | Se buscan en los mapas publicados las 39.464 poblaciones de más de 10.000 habitantes; lo que faltaba se ha vuelto a hacer |
+| La ruta se ve entera al calcularla | Con el motor de mapa de los aparatos sin WebGL 2 salía en un cuadrito de 65 × 33 puntos, y en las tablets el panel tapaba una parte | Se mide el hueco que queda en móvil y en tablet, con los dos motores |
 | De un país a otro sin conexión | En las redes hechas solo con autopistas y autovías no se llegaba a Sarajevo, Podgorica, Varna, Cancún o Karachi | Entran las carreteras de primer orden donde hacen falta, y se mide a cuántas ciudades llega cada red |
 
 ## 3. Decisiones de esta fase
 
-- **Una vara independiente.** Los 500 casos de la RC3 ya no son ciegos: se han usado para afinar. Hay un juego nuevo de 624, precintado, de
-  fuentes que Atajo no usa, que se ha pasado una sola vez con todo terminado.
+- **Una vara independiente, y cuando deja de serlo, otra.** Los 500 casos de la RC3 ya no son ciegos: se han usado para afinar. Se hizo un juego
+  precintado de 624, de fuentes que Atajo no usa, y se pasó una sola vez. Como el resultado no llegaba a los objetivos se abrió para saber por
+  qué, se corrigió lo que era del buscador y se hizo un segundo juego con la misma receta para medirlo. **Se cuentan los dos resultados.**
 - **Datos aparte del código.** El tamaño no viene de la aplicación (3,7 MB), sino de los mapas. Se pueden servir desde otro sitio cambiando
   una dirección al compilar ([`google-play.md`](google-play.md)).
 - **Probar en Android de verdad** sin aparatos: nueve emuladores en GitHub Actions, de Android 7 a 16.

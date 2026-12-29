@@ -29,6 +29,7 @@ incidencias del encargo, en [`incidencias-rc4.md`](docs/incidencias-rc4.md).
 - **Coche eléctrico**: con cuánta batería se llega, dónde cargar y cuánto rato, con las cargas como paradas.
 - **Rutas a pie señalizadas** en la guía, con recorrido, distancia y desnivel; viajes accesibles; añadir cualquier sitio y ordenar el día.
 - **Camiones**: límites de velocidad de cada tipo en 31 países y aviso cuando la señal pasa de ellos.
+- **Rutas sin conexión a las islas, en ferri**: si están descargadas las dos orillas, la ruta cruza de una zona a otra. Sin horarios ni esperas, y lo avisa.
 - **Lo descargado se pone al día solo** con wifi (los lugares; de los mapas avisa).
 - Diagnóstico de ubicación, más órdenes de voz y registros oficiales de siete países más.
 - **Preparación para Google Play**: Android 16 como versión objetivo, App Bundle de evaluación, capa de distribución de datos que se puede cambiar de
@@ -54,6 +55,13 @@ incidencias del encargo, en [`incidencias-rc4.md`](docs/incidencias-rc4.md).
   RC3).
 - Sin conexión no se llegaba desde otro país a Sarajevo, Podgorica, Karachi o Cancún: las redes entre países solo llevaban autopistas y autovías
   (también en la RC3).
+- Ceuta, Melilla, Åland, San Andrés y las islas de una treintena de países no tenían mapa sin conexión aunque el país constara como completo (también
+  en la RC3).
+- En los aparatos sin WebGL 2 la ruta calculada se veía diminuta, y en las tablets el panel tapaba una parte (también en la RC3).
+- «Castellón», «Jerez», «Talavera» o «Santiago» se entienden como lo que son; «Granada» es la ciudad y no el país; una estación, una farmacia o un hotel
+  de aquí van antes que los de una ciudad lejana que se llama igual; y las coordenadas valen también con letras (40.41N 3.70W).
+- Una errata en una palabra que nadie lleva («Aabntos») o en una ciudad de otro país («New Orlens») ya no deja la lista vacía.
+- Una descarga que espera la wifi lo dice y ofrece usar los datos móviles.
 - 130 tipos de sitio salían como «Lugar» o «Tienda», con un dibujo que no era el suyo.
 - En la búsqueda de otra ciudad las distancias se contaban desde donde estás («246 km» en todas); ahora, desde su centro.
 - Los departamentos franceses de ultramar tienen su propio código y su propio mapa.

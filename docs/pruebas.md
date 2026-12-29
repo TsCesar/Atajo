@@ -16,7 +16,7 @@ Compilación final: `versionCode` 20004, ⟦fecha⟧, rama `develop/v2.0-rc4`, N
 | Tipos | `npx tsc --noEmit` | Sin errores | Sin errores | — |
 | Unitarias | `npm test` | 279 de 279 | ⟦unit⟧ | De prueba, con muestras reales de cada fuente |
 | Servidor de avisos | `node --test` en `server/` | 11 de 11 | ⟦server⟧ | De prueba |
-| Generación de datos | `python3 -m unittest` en `tools/atlas/` | 8 de 8 | ⟦python⟧ | De prueba |
+| Generación de datos | `python3 -m unittest` en `tools/atlas/` y `tools/mundo/` | 8 de 8 | ⟦python⟧ | De prueba |
 | Navegador | [`flows.mjs`](../web/test/e2e/flows.mjs): la aplicación compilada, con toques reales | 58 de 58 recorridos | ⟦flows⟧ | Simulados |
 | Navegador, sin WebGL 2 | Los mismos recorridos con el motor de mapa anterior | 58 de 58 | ⟦flows1⟧ | Simulados |
 | Navegador, con España publicada en dos partes | Los mismos, leyendo el país de hace un mes y, encima, lo que ha cambiado | — | ⟦flowsmas⟧ | Simulados |
@@ -76,12 +76,18 @@ cosa, y hay que medirla.
 | **Actualizar los lugares de un país bajaba el 91 % otra vez** | Dos generaciones reales, separadas una semana | Al entrar un sitio nuevo se corrían los demás y casi todos los trozos cambiaban | Sale solo lo que ha cambiado: 0,9 MB en vez de 71,7 en Portugal |
 | **«Solo con wifi» no se cumplía** en las fotos y en los trozos de mapa | Una prueba nativa de la puesta al día automática | Android dice qué red hay antes de que exista la página, y no lo repite. También en la RC3 | La página lo pregunta al empezar; prueba que falla con el código viejo |
 | **Sin conexión no se llegaba a Sarajevo, Podgorica, Karachi o Cancún** desde otro país | Contar a cuántas ciudades llega cada red publicada | Esas redes solo llevaban autopistas y autovías. También en la RC3 | Entran las carreteras de primer orden donde hacen falta |
+| **Había ciudades e islas sin mapa en países dados por completos**: Ceuta, Melilla, Åland, San Andrés, medio archipiélago de las Maldivas | Buscar en las zonas publicadas las 39.464 poblaciones de más de 10.000 habitantes | En los datos de límites con los que se reparte cada país, algunas regiones no tienen contorno, y nadie las echaba en falta. También en la RC3 | Lo que se queda fuera tiene su zona; países rehechos y vueltos a comprobar |
+| **De Barcelona a Palma no había ruta sin conexión**, ni con las dos zonas descargadas | Pedir rutas entre islas con los ficheros publicados | Los ferris de cada zona llegaban hasta su borde y no se unían con los de la otra. También en la RC3 | La ruta cruza en barco de una zona a otra |
+| **Con el motor de mapa anterior, la ruta entera ocupaba 65 × 33 puntos** de la pantalla del móvil | Los recorridos, con los dos motores | El margen de los paneles se restaba dos veces. También en la RC3 | Se resta una; recorrido que mide el hueco en móvil y en tablet y falla con el código viejo |
+| Una descarga se quedaba esperando la wifi sin decir qué hacer | Un emulador que volvió de estar sin red solo con datos móviles | Solo decía que esperaba | Lo dice y ofrece «Usar datos móviles» |
+| Al pulsar Intro deprisa se preguntaba dos veces a los servicios | Un recorrido que cuenta las peticiones | La búsqueda del texto a medio escribir seguía adelante | Intro la para |
 | Un dentista o un área de autocaravanas salían como «Lugar», con el dibujo de otra cosa | La aplicación contra los servicios de verdad | A 130 tipos de sitio les faltaba su nombre | Cada tipo del catálogo tiene nombre y dibujo; prueba que lo exige |
 | «Lion Crep» traía la Rue du Lion de Crépy-en-Valois | La aplicación contra los servicios de verdad | «Crep» valía como principio de «Crépy» | Si hay sitios que se llaman justo así, lo que encaja a medias y está lejos va con los parecidos |
 | La interfaz tardaba más en verse que en la RC3 | Comparar las dos versiones alternadas | Un cambio reciente preguntaba el alto de una tarjeta y obligaba a colocar la pantalla dos veces | Lo dice el navegador cuando ya lo sabe |
 | El aviso de «Sin conexión», cortado y encima de «Buscar aquí» | Repaso de pantallas con estados ocasionales | En móviles estrechos no cabía. También en la RC3 | Se ajusta a su texto y aparta lo demás |
 | «Andorra la Vieja» antes que Andorra al descargar | Emuladores | Los municipios salían antes que los países | El país que empieza por lo escrito va delante |
 | El mapa del mundo se pedía dos veces, y el de León empezaba por Francia | Emuladores, con cada petición cronometrada | Dos partes de la pantalla lo pedían a la vez, y el recuadro de Francia, con ultramar, abarca León | Una sola petición, y primero el país donde se está |
+| «Estación Osorno», desde Madrid, llevaba a Chile; «Castellón», «Jerez» o «Talavera» no eran ciudades; «40.41N 3.70W» no era un punto | El primer juego precintado, al abrirlo ([`busqueda.md`](busqueda.md#5-lo-que-enseñó-el-primer-juego)) | El buscador no conocía las ciudades por su nombre corriente ni prefería lo de aquí | Reglas generales, y otro juego nuevo para medirlas |
 | Las cifras de la RC3 estaban mal citadas en la auditoría | Volver a leer su informe | Se decía que la RC3 no había contado sus falsos exactos, y sí: el 8 % | Corregido |
 
 ## 5. Lista de recorridos
@@ -115,6 +121,7 @@ node test/e2e/pantallas.mjs                              # todas las pantallas
 bash ../android/build.sh && bash ../android/simulator/build.sh && node test/e2e/native.mjs 24,33,36
 cd ../server && node --test server.test.mjs
 cd .. && for t in publicar oficiales turnos informe_dia palabras registros; do python3 -m unittest tools/atlas/test_$t.py; done
+python3 -m unittest tools/mundo/test_zonas.py
 ```
 
 Los emuladores se lanzan cambiando [`tools/emulador/lote.txt`](../tools/emulador/lote.txt) en la rama de desarrollo; el banco del buscador, con

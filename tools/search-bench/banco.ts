@@ -8,6 +8,7 @@
  *   GRABAR=fichero.gz      guarda lo que contestan los servicios          REPETIR=fichero.gz    lo usa en vez de la red
  *   PAQUETES=carpeta       lee los paquetes de lugares de ahí             PUNTERO=fichero       otro puntero que el publicado
  *   GUARDADO=carpeta       copia de los trozos de paquetes ya leídos, para no volver a pedirlos al repetir
+ *   RED=sin                sin conexión, con los paquetes de lugares descargados (sin las calles y portales de las zonas de mapas)
  *   VER=8                  guarda también los ocho primeros de cada caso  IDS=a,b               solo esos casos
  *
  *   DATOS=1                apunta también si el sitio está en los paquetes publicados: separa lo que falla el buscador de lo que no se puede encontrar
@@ -137,7 +138,7 @@ async function measure(c: Case, v: string, net: Net) {
   };
   const opened = new Map<string, unknown>(), words = M.WorldWords && pub.palabras ? new M.WorldWords(source(net, pub.palabras.f)) : null;
   const env = {
-    get, online: () => true, provinceAt: M.provinceAt, nominatimTurn: async () => {}, overpass, resting: (h: string) => health.resting(h), towns: async () => towns, words: async () => words,
+    get, online: () => E.RED !== 'sin', provinceAt: M.provinceAt, nominatimTurn: async () => {}, overpass, resting: (h: string) => health.resting(h), towns: async () => towns, words: async () => (E.RED === 'sin' ? null : words),
     // Como en la app: un lector por paquete mientras dura el caso
     atlas: new M.AtlasSet(async (cc: string) => (pointer[cc] ? opened.get(cc) ?? opened.set(cc, { cc, file: M.fileOf ? M.fileOf(M.keyOf(pointer[cc].f, pointer[cc].mas?.f), (k: string) => source(net, k)) : new M.AtlasFile(source(net, pointer[cc].f)), ver: pointer[cc].v }).get(cc) : null)),
     log: (provider: string, ms: number, n: number, error?: string) => void logs.push(`${provider} ${ms} ms ${error ? 'FALLO ' + error.slice(0, 40) : n}`),
