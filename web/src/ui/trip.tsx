@@ -176,7 +176,7 @@ export function TripPage() {
         return (
           <section class="trip-day" key={key}>
             {j === 0 && p.move && <p class="note">Traslado desde {s.parts[k - 1].stage.name}: {p.move.km} km, {p.move.real ? '' : 'unas '}{fmtDur(p.move.min * 60)} por carretera{p.move.cost ? `, ${eur(Math.round(p.move.cost))} de combustible` : ''}.{s.form.mode === 'foot' || s.form.mode === 'bike' ? ' Si vas en tren, avión o autobús, el billete no está en el presupuesto.' : ''}</p>}
-            <div class="trip-day-h"><div><h2>Día {n + 1}{s.parts.length > 1 ? `: ${p.stage.name}` : ''}</h2><p>{longDay(d.date)}{c ? ` · ${eur(Math.round(c))}` : ''}{acc && n ? ` · ${eur(Math.round(acc))} acumulados` : ''}</p></div>{d.events.some((e) => e.sight) && <Btn n="navigation-arrow" label="Empezar" onClick={() => run(d)} />}</div>
+            <div class="trip-day-h"><div><h2>Día {n + 1}{s.parts.length > 1 ? `: ${p.stage.name}` : ''}</h2><p>{longDay(d.date)}{c ? <> · <span class="nb">{eur(Math.round(c))}</span></> : ''}{acc && n ? <> · <span class="nb">{eur(Math.round(acc))}</span> acumulados</> : ''}</p></div>{d.events.some((e) => e.sight) && <Btn n="navigation-arrow" label="Empezar" onClick={() => run(d)} />}</div>
             {d.events.map((e, i) => <Event key={`${e.kind}${e.sight?.id ?? i}`} e={e} k={k} day={j} s={s} open={open.value === `${key}${e.sight?.id}`} onOpen={() => { const id = `${key}${e.sight?.id}`; open.value = open.value === id ? '' : id; }} />)}
             {!d.events.some((e) => e.sight) && <p class="empty">Día libre: añade lo que quieras.</p>}
             {add.value === key ? <div class="other">

@@ -1,5 +1,5 @@
 {
- "nota": "Redes de carreteras principales que unen países, para rutas sin conexión internacionales. Se construyen con las red-<cc>.osm.pbf publicadas: un país que todavía no está no entra. Por grupos de vecinos, para que quepan en la memoria de un móvil; la app elige la más pequeña que lleve todos los países del viaje. Construcción 7 (28/12/2026): con 195 países publicados entran Bielorrusia, Liechtenstein, San Marino, Belice, las Guayanas, Libia, Armenia, Azerbaiyán, Laos, Camboya, Singapur, Palestina, Uganda, Ruanda y Burundi en los grupos que ya había, y hay once grupos nuevos de África, Asia y el este de Europa.",
+ "nota": "Redes de carreteras principales que unen países, para rutas sin conexión internacionales. Se construyen con las red-<cc>.osm.pbf publicadas: un país que todavía no está no entra. Por grupos de vecinos, para que quepan en la memoria de un móvil; la app elige la más pequeña que lleve todos los países del viaje. Construcción 7 (28/12/2026): con 195 países publicados entran Bielorrusia, Liechtenstein, San Marino, Belice, las Guayanas, Libia, Armenia, Azerbaiyán, Laos, Camboya, Singapur, Palestina, Uganda, Ruanda y Burundi en los grupos que ya había, y hay once grupos nuevos de África, Asia y el este de Europa. «vias»: clases que entran enteras; «primarias»: países en los que además entran las de primer orden, porque con autopistas y autovías no se llega a sus ciudades (parejas_redes.ts lo mide).",
  "redes": [
   {
    "id": "red-iberia",
@@ -60,7 +60,11 @@
     "LT",
     "PL"
    ],
-   "vias": "motorway,motorway_link,trunk,trunk_link"
+   "vias": "motorway,motorway_link,trunk,trunk_link",
+   "primarias": [
+    "PL"
+   ],
+   "desde": "2026-12-29"
   },
   {
    "id": "red-europa-centro",
@@ -78,7 +82,12 @@
     "SI",
     "HR"
    ],
-   "vias": "motorway,motorway_link,trunk,trunk_link"
+   "vias": "motorway,motorway_link,trunk,trunk_link",
+   "primarias": [
+    "PL",
+    "HU"
+   ],
+   "desde": "2026-12-29"
   },
   {
    "id": "red-balcanes",
@@ -101,7 +110,8 @@
     "MD",
     "TR"
    ],
-   "vias": "motorway,motorway_link,trunk,trunk_link"
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link",
+   "desde": "2026-12-29"
   },
   {
    "id": "red-europa",
@@ -150,7 +160,18 @@
     "UA",
     "XK"
    ],
-   "vias": "motorway,motorway_link,trunk,trunk_link"
+   "vias": "motorway,motorway_link,trunk,trunk_link",
+   "primarias": [
+    "BA",
+    "ME",
+    "AL",
+    "MK",
+    "XK",
+    "MD",
+    "BG",
+    "RS"
+   ],
+   "desde": "2026-12-29"
   },
   {
    "id": "red-centroamerica",
@@ -238,7 +259,8 @@
     "LV",
     "EE"
    ],
-   "vias": "motorway,motorway_link,trunk,trunk_link"
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link",
+   "desde": "2026-12-29"
   },
   {
    "id": "red-caucaso",
@@ -259,7 +281,11 @@
     "CA",
     "MX"
    ],
-   "vias": "motorway,motorway_link,trunk,trunk_link"
+   "vias": "motorway,motorway_link,trunk,trunk_link",
+   "primarias": [
+    "MX"
+   ],
+   "desde": "2026-12-29"
   },
   {
    "id": "red-indochina",
@@ -403,7 +429,8 @@
     "AF",
     "PK"
    ],
-   "vias": "motorway,motorway_link,trunk,trunk_link"
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link",
+   "desde": "2026-12-29"
   },
   {
    "id": "red-asia-central",
@@ -429,7 +456,8 @@
     "PK",
     "AF"
    ],
-   "vias": "motorway,motorway_link,trunk,trunk_link"
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link",
+   "desde": "2026-12-29"
   },
   {
    "id": "red-china",
@@ -444,7 +472,15 @@
     "MM",
     "NP"
    ],
-   "vias": "motorway,motorway_link,trunk,trunk_link"
+   "vias": "motorway,motorway_link,trunk,trunk_link",
+   "primarias": [
+    "NP",
+    "MM",
+    "LA",
+    "MN",
+    "KG"
+   ],
+   "desde": "2026-12-29"
   },
   {
    "id": "red-rusia",
@@ -463,7 +499,8 @@
     "AZ",
     "MN"
    ],
-   "vias": "motorway,motorway_link,trunk,trunk_link"
+   "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link",
+   "desde": "2026-12-29"
   },
   {
    "id": "red-espanola",

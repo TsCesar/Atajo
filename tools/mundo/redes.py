@@ -20,12 +20,17 @@ def main():
             f = f'red-{c.lower()}.osm.pbf'
             if not os.path.exists(f'{out}/pbf/{f}') and P.gh('release', 'download', P.CAT, '-p', f, '-D', f'{out}/pbf', check=False).returncode: ccs.remove(c); print('  sin red de', c)
         if len(ccs) < 2: print(r['id'], 'aún no hay dos países publicados'); continue
-        # La publicada vale si tiene los mismos países y ninguno ha cambiado después; pidiéndola por su nombre se rehace igual
+        # La publicada vale si tiene los mismos países, ninguno ha cambiado después y es posterior a sus reglas («desde»); pidiéndola por su nombre se rehace igual
         ya = next((x for x in cat.get('redes', []) if x['id'] == r['id']), None)
-        if not only and ya and sorted(ya['ccs']) == sorted(ccs) and ya['v'] >= max(pub[c]['v'] for c in ccs): print(r['id'], 'está al día'); continue
+        if not only and ya and sorted(ya['ccs']) == sorted(ccs) and ya['v'] >= max([pub[c]['v'] for c in ccs] + [r.get('desde', '')]): print(r['id'], 'está al día'); continue
         # Los países pueden venir de días distintos: de cada objeto repetido se queda la versión más nueva
         sh('osmium', 'merge', *[f'{out}/pbf/red-{c.lower()}.osm.pbf' for c in ccs], '-o', f'{out}/todas.osm.pbf', '--overwrite'); sh('osmium', 'time-filter', f'{out}/todas.osm.pbf', '-o', f'{out}/junta.osm.pbf', '--overwrite')
         sh('osmium', 'tags-filter', f'{out}/junta.osm.pbf', f'w/highway={r["vias"]}', 'w/route=ferry', 'r/type=restriction', '-o', f'{out}/red.osm.pbf', '--overwrite')
+        for c in r.get('primarias', []):
+            # Con autopistas y autovías no se llega a Sarajevo, a Podgorica ni a Cancún: de estos países entran también las de primer orden
+            if c not in ccs: continue
+            sh('osmium', 'tags-filter', f'{out}/pbf/red-{c.lower()}.osm.pbf', 'w/highway=primary,primary_link', '-o', f'{out}/mas.osm.pbf', '--overwrite')
+            sh('osmium', 'merge', f'{out}/red.osm.pbf', f'{out}/mas.osm.pbf', '-o', f'{out}/red3.osm.pbf', '--overwrite'); sh('osmium', 'time-filter', f'{out}/red3.osm.pbf', '-o', f'{out}/red.osm.pbf', '--overwrite')
         if 'primary' not in r['vias']:
             # Muchos pasos fronterizos no son autopista ni autovía (Giurgiu-Ruse, La Junquera por la N-II): junto a cada
             # frontera entran también las carreteras de primer orden

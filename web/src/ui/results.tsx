@@ -70,7 +70,9 @@ export function Results() {
   const pick = (k: Scope['kind']) => { other.value = null; if (k !== 'place' && k !== 'country') void openCategory(r.cat, { kind: k } as Scope, r.pre); };
   // En la búsqueda de un municipio, los de fuera van aparte y detrás; cerca de ti, por distancia y con el nombre del pueblo
   const apart = sc.kind === 'muni' && both && r.who === 'all' && r.sort === 'near', rows = r.list.slice(0, r.shown);
-  const row = (p: Place) => <ResultRow key={p.id} p={p} at={m} on={p.id === sel} town={h && !apart && isHere(p, h) === false ? p.town ?? p.tags?.['addr:city'] : undefined} onClick={() => { selectResult(p.id); openPlace(p); }} />;
+  // En otra ciudad, saber que todas están a 246 km no dice cuál está más a mano: allí se cuenta desde el centro, que es como van ordenadas
+  const there = !r.route && r.at && (sc.kind === 'muni' || sc.kind === 'place') && (!m || dist(m, r.at) > 30000) ? r.at : null;
+  const row = (p: Place) => <ResultRow key={p.id} p={p} at={m} from={there} of={sc.kind === 'muni' ? 'del centro' : undefined} on={p.id === sel} town={h && !apart && isHere(p, h) === false ? p.town ?? p.tags?.['addr:city'] : undefined} onClick={() => { selectResult(p.id); openPlace(p); }} />;
   const inside = apart ? rows.filter((p) => isHere(p, h!) !== false) : rows, outside = apart ? rows.filter((p) => isHere(p, h!) === false) : [];
   return (
     <Sheet
@@ -139,13 +141,13 @@ export function Results() {
           <Row class="sub" lead={<Icon n="seal-question" s={20} />} title={r.weak.length === 1 ? 'Ver uno sin confirmar' : `Ver ${r.weak.length} sin confirmar`} sub="Los da una sola fuente: puede que ya no existan" onClick={showWeak} />
         )}
         {!r.loading && r.notes.map((x) => <p class="hint small" key={x}>{x}</p>)}
-        {!r.loading && !r.route && total > 0 && m && <p class="s-foot">Distancias en línea recta. La distancia y el tiempo por carretera salen al pedir «Cómo llegar».</p>}
+        {!r.loading && !r.route && total > 0 && (m || there) && <p class="s-foot">Distancias en línea recta{there ? ` desde ${sc.kind === 'place' ? sc.name : `el centro de ${r.area ?? 'la población'}`}` : ''}. La distancia y el tiempo por carretera salen al pedir «Cómo llegar».</p>}
       </div>
     </Sheet>
   );
 }
 
-export const ResultRow = ({ p, at, on, town, onClick }: { p: Place; at: [number, number] | null; /** elegido */ on?: boolean; /** de otro municipio: su nombre */ town?: string; onClick: () => void }) => {
+export const ResultRow = ({ p, at, from, of, on, town, onClick }: { p: Place; at: [number, number] | null; /** el centro de otra ciudad, si se cuenta desde allí */ from?: [number, number] | null; of?: string; /** elegido */ on?: boolean; /** de otro municipio: su nombre */ town?: string; onClick: () => void }) => {
   const price = p.fuel?.prices[settings.value.fuel], ahead = aheadOf(p);
   const x = facetsOf(p, at ?? p.at, ahead !== undefined), st = p.live ? stateOf(p.live, undefined, isWeak(p)) : null;
   const route = x.arrive !== undefined ? `Llegas a las ${fmtClock(x.arrive)}${x.detour ? `, +${Math.max(1, Math.round(x.detour / 60))} min` : ''}. ` : '';
@@ -156,7 +158,7 @@ export const ResultRow = ({ p, at, on, town, onClick }: { p: Place; at: [number,
       lead={<i class="dot"><PlaceIcon n={p.icon} /></i>}
       title={p.name}
       sub={<>{st && st.tone !== 'ok' && st.short ? <em class="no">{st.short} </em> : x.open !== null && <em class={x.open ? 'yes' : 'no'}>{x.open ? 'Abierto' : 'Cerrado'} </em>}{p.live && recent(p.live) && <em class="yes">Nuevo </em>}{town && <em class="town">{town} </em>}{route}{[p.local, (town && p.address === town ? '' : p.address) || p.kind].filter(Boolean).join(', ')}</>}
-      end={<>{price && <b class="price">{fmtPrice(price)}</b>}<span>{ahead !== undefined ? `en ${fmtDist(ahead)}` : at ? fmtDist(dist(at, p.at)) : ''}</span></>}
+      end={<>{price && <b class="price">{fmtPrice(price)}</b>}<span>{ahead !== undefined ? `en ${fmtDist(ahead)}` : from ? fmtDist(dist(from, p.at)) : at ? fmtDist(dist(at, p.at)) : ''}</span>{from && of && ahead === undefined && <small>{of}</small>}</>}
       onClick={onClick}
     />
   );

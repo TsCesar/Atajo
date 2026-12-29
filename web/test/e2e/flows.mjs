@@ -767,6 +767,8 @@ await test('categorías con matices: abiertas ahora, cocina y ciudad, baratas y 
   assert.ok(!l.includes('Farmacia de Vallecas'), 'da por abierta una de la que no se sabe'); assert.ok(await p.locator('text=/no se conoce el horario/').count(), 'no dice que hay otras sin horario');
   await p.click('text=/no se conoce el horario/'); await p.waitForTimeout(300); assert.ok((await titulos(p)).includes('Farmacia de Vallecas'));
   l = await otra('Restaurantes italianos en Córdoba', 'Casa Luigi'); assert.deepEqual([l.includes('Trattoria Romana'), l.includes('Taberna El Califa')], [true, false], l.join(' | '));
+  // Desde Madrid, todas quedan a 300 km: lo que ayuda es a cuánto están del centro de Córdoba, que es como van ordenadas
+  assert.match(await p.locator('.sheet .row', { hasText: 'Casa Luigi' }).innerText(), /\b\d+(,\d)? k?m\s+del centro/); assert.ok(await p.locator('text=/en línea recta desde el centro de Córdoba/').count());
   assert.match(await p.innerText('.sheet .place'), /Restaurantes italianos[\s\S]*en Córdoba/); assert.ok(await p.locator('text=Solo salen los que consta que lo son').count());
   l = await otra('Cargadores eléctricos en Francia', 'Borne Hendaye Gare'); assert.match(await p.innerText('.place-kind'), /2 sitios en Francia/);
   l = await otra('Gasolineras baratas', '.sheet .row .price'); const eur = (await p.locator('.sheet .row .price').allInnerTexts()).map((x) => parseFloat(x.replace(',', '.'))); assert.ok(eur.length > 1 && eur.every((x, i) => !i || x >= eur[i - 1]), 'no van de más barata a más cara: ' + eur.join(' '));

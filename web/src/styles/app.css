@@ -173,6 +173,8 @@ button.row:active, .row.tap:active:not(:has(.row-end button:active)) { backgroun
 .row-sub .yes, .open.yes { color: var(--good); font-weight: 700; }
 .row-sub .no, .open.no { color: var(--bad); font-weight: 700; }
 .row-end { flex: none; text-align: right; color: var(--ink-2); font-size: calc(15px * var(--ts, 1)); font-weight: 600; }
+.row-end small { display: block; font-size: calc(12px * var(--ts, 1)); font-weight: 500; }
+.nb { white-space: nowrap; }
 .row-end .price { display: block; color: var(--ink); font-size: calc(18px * var(--ts, 1)); }
 .dot { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--panel-2); color: var(--ink); }
 .dot.pink { background: var(--road-soft); color: var(--road-ink); flex: none; }
