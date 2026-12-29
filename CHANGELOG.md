@@ -2,6 +2,60 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones según [SemVer](https://semver.org/lang/es/).
 
+## [2.0.0-RC4] — 29/12/2026 (candidata, rama `develop/v2.0-rc4`, sin publicar)
+
+Candidata: compilada y probada con pruebas automáticas, en un Android simulado, en nueve emuladores de Android 7 a 16 y con datos reales.
+**Pendiente de pruebas en teléfonos, coches y camiones** ([aparatos](docs/protocolo-dispositivos.md), [carretera](docs/protocolo-carretera.md)).
+`versionCode` 20004, firmada con la clave de la 1.0. APK de evaluación aparte (`app.atajo.eval`). No se cobra nada. El estado de las 48
+incidencias del encargo, en [`incidencias-rc4.md`](docs/incidencias-rc4.md).
+
+### Datos publicados (Releases de datos, aparte de la app)
+
+- **Mapas y rutas sin conexión**: los 235 países y territorios del catálogo (en la RC3, 87), en 2.215 zonas, 139 GB, y 30 redes de carreteras que
+  unen países vecinos.
+- **Lugares**: ⟦lugares⟧ millones de sitios de 235 países y territorios (en la RC3, 102 millones de 87), y un índice de palabras de todo el mundo.
+- **Se actualizan solos**: España, Portugal y Andorra cada semana y los demás una vez al mes, con una tarea autorizada en `main`. De una semana a
+  otra sale solo lo que ha cambiado: en Portugal, 0,9 MB en vez de 71,7.
+
+### Añadido
+
+- **Tipos de sitio desde el buscador principal**: «veterinarios», «farmacias abiertas ahora», «restaurantes italianos en León» o «cargadores
+  eléctricos en Francia» y pulsar Buscar abre a la vez el mapa y la lista, sin elegir ninguna sugerencia. Marcadores agrupados, selección sincronizada y
+  los municipios de al lado, detrás y con su nombre. Con y sin conexión, y es el mismo motor que el menú de categorías.
+- **Cualquier sitio del mundo desde donde estés**: un índice dice en qué países hay algo con ese nombre. Los resultados de fuera salen agrupados por
+  país.
+- **Lo que no consta en ningún paquete** se pregunta a fuentes que lo permiten, se comprueba y se guarda con su origen, licencia, fecha y confianza.
+- **Zonas de bajas emisiones**: 199 de 19 países, comparadas con el motor y la norma Euro de cada uno; ruta que no entra o aparcar antes.
+- **Coche eléctrico**: con cuánta batería se llega, dónde cargar y cuánto rato, con las cargas como paradas.
+- **Rutas a pie señalizadas** en la guía, con recorrido, distancia y desnivel; viajes accesibles; añadir cualquier sitio y ordenar el día.
+- **Camiones**: límites de velocidad de cada tipo en 31 países y aviso cuando la señal pasa de ellos.
+- **Lo descargado se pone al día solo** con wifi (los lugares; de los mapas avisa).
+- Diagnóstico de ubicación, más órdenes de voz y registros oficiales de siete países más.
+- **Preparación para Google Play**: Android 16 como versión objetivo, App Bundle de evaluación, capa de distribución de datos que se puede cambiar de
+  servidor, borradores de privacidad y de declaraciones ([`google-play.md`](docs/google-play.md)).
+
+### Cambiado
+
+- **«Exacto» solo cuando no hay duda.** Si hay varios que se llaman igual, o solo se parecen, se dice y se elige.
+- El buscador corre en su propio hilo: escribir ya no para la pantalla.
+- La primera búsqueda ya no encadena siete lecturas: lo que hace falta se prepara al abrir el buscador.
+- **Ajustes** en las doce categorías del encargo.
+- El mapa dibuja menos: capas vacías apagadas, menos teselas y nada debajo de una pantalla opaca.
+- Al actualizar un mapa se bajan solo los trozos que han cambiado, y de los lugares, solo los cambios.
+- Buscar «Andorra» para descargar pone antes el país que «Andorra la Vieja».
+
+### Corregido
+
+- Al pulsar Buscar deprisa, una de cada tres listas salía a medias: cancelar una búsqueda cortaba lecturas que otra compartía (también en la RC3).
+- Android cerraba la aplicación si una ruta terminaba nada más empezar, y una descarga cancelada dejaba su aviso puesto (también en la RC3).
+- Una descarga a medias de un mapa que se había vuelto a publicar no se podía seguir nunca (también en la RC3).
+- El aviso de «Sin conexión» se cortaba en móviles estrechos y pisaba «Buscar aquí», y la tarjeta de la ubicación tapaba botones (también en la RC3).
+- Los departamentos franceses de ultramar tienen su propio código y su propio mapa.
+
+### Retirado
+
+- Las herramientas del banco de la RC2 (`bench.ts`, `rc1.ts`, `stations.ts`), sustituidas por `banco.ts`.
+
 ## [2.0.0-RC3] — 24/12/2026 (candidata, rama `develop/v2.0-rc3`, sin publicar)
 
 Candidata: compilada y probada con pruebas automáticas, en un Android simulado y con datos reales. **Pendiente de pruebas en

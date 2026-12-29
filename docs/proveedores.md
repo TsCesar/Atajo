@@ -1,6 +1,6 @@
 # Proveedores de datos y servicios
 
-Qué usa Atajo, con qué licencia, qué recibe y qué pasa si falla. Condiciones consultadas entre el 22 y el 24 de diciembre de 2026
+Qué usa Atajo, con qué licencia, qué recibe y qué pasa si falla. Condiciones consultadas entre el 22 y el 28 de diciembre de 2026
 en las páginas oficiales; hay que volver a mirarlas antes de una distribución comercial. En la aplicación no se enseñan estos
 nombres durante el uso: solo donde la licencia obliga (el mapa, las fotos y **Acerca de Atajo**) y en el diagnóstico.
 
@@ -10,10 +10,12 @@ Se generan en GitHub Actions y se publican en Releases de datos del repositorio.
 
 | Dato | Fuentes | Licencia del resultado |
 | --- | --- | --- |
-| Lugares por país | OpenStreetMap, Overture Maps (Meta, Microsoft, Foursquare, AllThePlaces y otros), registros oficiales de España, Wikidata, OurAirports | ODbL 1.0 |
+| Lugares por país | OpenStreetMap, Overture Maps (Meta, Microsoft, Foursquare, AllThePlaces y otros), registros oficiales de ocho países, Wikidata, OurAirports | ODbL 1.0 |
+| Índice mundial de palabras | Los nombres de los paquetes de lugares | ODbL 1.0 |
 | Mapas, rutas y búsqueda sin conexión | OpenStreetMap (extractos de Geofabrik y de OpenStreetMap Francia), esquema OpenMapTiles | ODbL 1.0; esquema, CC BY 4.0 |
 | Redes internacionales | OpenStreetMap | ODbL 1.0 |
 | Calendario de restricciones a camiones | Resoluciones de tráfico publicadas en el BOE | Información pública, citando la fuente |
+| Zonas de bajas emisiones | Base nacional francesa ([transport.data.gouv.fr](https://transport.data.gouv.fr)) y OpenStreetMap | ODbL 1.0 |
 
 El detalle de cada fuente de lugares está en [`live-places.md`](live-places.md).
 
@@ -21,11 +23,13 @@ El detalle de cada fuente de lugares está en [`live-places.md`](live-places.md)
 
 | Uso | Servicio | Condiciones | Qué recibe | Si no contesta |
 | --- | --- | --- | --- | --- |
-| Lugares y catálogos | GitHub (Releases del proyecto) | Sin garantía como red de distribución | Qué trozo se lee (una zona o unas letras) | Lo guardado o lo descargado |
+| Lugares y catálogos | GitHub (Releases del proyecto). Se puede cambiar de sitio al compilar, sin tocar la aplicación ([`compilacion.md`](compilacion.md)) | Sin garantía como red de distribución | Qué trozo se lee (una zona o unas letras) | Lo guardado o lo descargado |
 | Mapa en línea | [OpenFreeMap](https://openfreemap.org/tos/) | Gratis, sin límite ni garantía | Zona del mapa | Mapa descargado o ya visto |
 | Rutas de coche, moto, bici, a pie y camión | [Valhalla de FOSSGIS](https://valhalla.openstreetmap.de) | Uno por segundo, sin uso intensivo | Salida, paradas, destino y medidas del vehículo | OSRM de FOSSGIS (no para camión) y motor propio con mapa descargado |
 | Nombres y direcciones | [Photon](https://photon.komoot.io) y [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) | Uso razonable; Nominatim, una petición por segundo entre todos los usuarios | Lo escrito y la zona aproximada | Los demás buscadores y lo publicado |
 | Direcciones oficiales | CartoCiudad (España), Géoplateforme (Francia), PDOK (Países Bajos), swisstopo (Suiza), Kartverket (Noruega), Census (Estados Unidos) | Abiertos | Lo escrito | Los demás buscadores |
+| Sitios que no constan en ningún paquete | Wikipedia, [registro de empresas de Francia](https://recherche-entreprises.api.gouv.fr) y [Food Standards Agency](https://ratings.food.gov.uk) del Reino Unido | Abiertos; permiten guardar el resultado | Lo escrito | Se dice que no se ha encontrado |
+| Tiempos entre visitas | [OSRM de FOSSGIS](https://routing.openstreetmap.de) | Uso moderado | Los sitios del viaje | Valhalla, por bloques, o distancias aproximadas, y se dice |
 | Sitios por tipo donde no hay paquete | Overpass, dos instancias en la Unión Europea | Uso moderado | Zona y tipo | Se dice que no se ha podido buscar |
 | Ficha al día | OpenStreetMap | Uso moderado | Identificador público del sitio | Se queda lo publicado |
 | Precios de combustible | [Ministerio (Geoportal de Gasolineras)](https://geoportalgasolineras.es) | Citar la fuente y la fecha | Provincia | Sin precios; las gasolineras siguen saliendo |
@@ -47,7 +51,9 @@ ellos y no lleva ninguna clave dentro.
 | Pelias | Es un programa para montar un buscador propio, no un servicio gratuito |
 | OpenTripMap | Sus datos salen de OpenStreetMap y Wikidata, que Atajo ya usa directamente, y su servicio exige clave |
 | Wikivoyage | Textos por ciudad, no por sitio: no encaja en una ficha sin copiar párrafos largos |
-| Registro oficial de puntos de recarga | Es el que hace falta para los eléctricos. No ha contestado desde GitHub ([`integraciones.md`](integraciones.md)) |
+| Registro oficial de puntos de recarga y zonas de bajas emisiones de la DGT | Los servidores que los publican no contestan a GitHub (403 y 502). Se respeta y se usa lo de OpenStreetMap ([`integraciones.md`](integraciones.md)) |
+| Registro de turismo de Portugal | Su servidor contesta 403 a la descarga automática: no se usa |
+| Buscadores web (Google, Bing) | Sus condiciones no permiten leer los resultados con un programa, y sus servicios de pago quedan fuera del presupuesto. Para descubrir sitios se usan registros y Wikipedia |
 
 ## 4. Reglas que se cumplen
 
