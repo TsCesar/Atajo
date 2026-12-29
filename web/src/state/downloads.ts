@@ -64,7 +64,9 @@ export function canAddRegion(): { ok: boolean; why?: string } {
   return installed.value.length < max ? { ok: true } : { ok: false, why: `Tu plan permite ${max} ${max === 1 ? 'región' : 'regiones'} sin conexión` };
 }
 
-export function startPackage(e: CatalogEntry): string | null {
+/** Lo que de verdad hay que bajar: los ficheros que no están ya iguales en el teléfono. */
+export const needed = (e: CatalogEntry) => { const own = installed.value.find((r) => r.id === e.id)?.files as Record<string, { sha256?: string }> | undefined; return Object.entries(e.files).reduce((s, [n, f]) => s + (own?.[n]?.sha256 && own[n].sha256 === f.sha256 ? 0 : f.size), 0); };
+export function startPackage(e: CatalogEntry, o: { wifiOnly?: boolean } = {}): string | null {
   if (!host?.download) return 'Las regiones con rutas y búsqueda sin conexión necesitan la app de Android';
   const up = installed.value.some((r) => r.id === e.id);
   if (!up) {
@@ -72,7 +74,7 @@ export function startPackage(e: CatalogEntry): string | null {
     if (!c.ok) return c.why!;
   }
   const files = Object.entries(e.files).map(([name, f]) => ({ url: f.url ?? e.base + name, name, size: f.size, sha256: f.sha256, ...(f.off !== undefined ? { off: f.off } : {}), ...(f.idx ? { idx: f.idx } : {}) }));
-  host.download(JSON.stringify({ id: e.id, name: e.name, manifest: { ...e.manifest, files: e.files }, files, wifiOnly: settings.value.offlineWifiOnly }));
+  host.download(JSON.stringify({ id: e.id, name: e.name, manifest: { ...e.manifest, files: e.files }, files, wifiOnly: o.wifiOnly ?? settings.value.offlineWifiOnly }));
   readJobs();
   return null;
 }
@@ -131,11 +133,11 @@ export function startGroup(g: CatalogGroup, entries: CatalogEntry[]): string | n
     .filter((e): e is CatalogEntry => !!e)
     .filter((e) => { const h = installed.value.find((r) => r.id === e.id); return !h || (h.version ?? '') < (e.version ?? ''); });
   if (!need.length) return `${g.name} ya está descargada y al día`;
-  const sizes = Object.fromEntries(need.map((e) => [e.id, Object.values(e.files).reduce((s, f) => s + f.size, 0)]));
-  const bytes = Object.values(sizes).reduce((a, b) => a + b, 0);
+  const sizes = Object.fromEntries(need.map((e) => [e.id, needed(e)]));
+  const bytes = Object.values(sizes).reduce((a, b) => a + b, 0), room = need.reduce((s, e) => s + Object.values(e.files).reduce((n, f) => n + f.size, 0), 0);
   const free = freeSpace();
-  // Se deja un margen: la instalación se hace por partes y el sistema necesita sitio
-  if (free !== null && free < bytes * 1.05 + 300e6) return `Hace falta ${fmtBytes(bytes)} libres y en el teléfono quedan ${fmtBytes(free)}. Libera espacio o descarga una provincia.`;
+  // Se deja un margen: la instalación se hace por partes, lo que no cambia se copia y el sistema necesita sitio
+  if (free !== null && free < room * 1.05 + 300e6) return `Hace falta ${fmtBytes(room)} libres y en el teléfono quedan ${fmtBytes(free)}. Libera espacio o descarga una provincia.`;
   for (const e of need) {
     const why = startPackage(e);
     if (why) return why;

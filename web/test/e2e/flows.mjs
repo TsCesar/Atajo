@@ -639,6 +639,21 @@ await test('mapas del mundo: lo que no está publicado se dice, y sin conexión 
   await p.click('.sheet .grab'); await p.waitForTimeout(250); await p.locator('.sheet-body .row', { hasText: 'Mapas sin conexión' }).click();
   await p.waitForSelector('text=/lista guardada, sin conexión/'); return p;
 });
+await test('lo descargado se pone al día solo, con wifi: los lugares; los mapas se avisan, y con datos móviles o a mano no se baja nada', async () => {
+  const es = JSON.parse(lugares['lugares.json']).paises.ES, files = { 'lugares.atl': { size: es.size, sha256: es.sha256 } }, box = [-9.5, 36, 3.4, 43.8];
+  const places = { format: 1, id: 'lugares-es', name: 'Lugares de España', kind: 'lugares', version: '2026-10-01', bbox: box, modes: [], cc: 'ES', files, disk: es.size }, zone = { format: 1, id: 'es-leon', name: 'León', kind: 'zona', version: '2026-10-01', bbox: [-7.1, 42, -4.7, 43.3], modes: ['car'], cc: 'ES', files: { 'routing.bin.gz': { size: 9, sha256: 'b'.repeat(64) } }, disk: 9 };
+  const go = async (ajustes, tipo = 'wifi') => {
+    const p = await open({ world: { datos: lugares, mundo: true }, regions: { installed: [places, zone], step: 0.5 }, store: { ajustes } }); await p.evaluate((type) => window.__atajo('net', { online: true, validated: true, type, metered: type !== 'wifi' }), tipo);
+    await p.evaluate(() => window.__al_dia()); await p.waitForTimeout(900); return { p, bajado: await p.evaluate(() => window.__log.calls.filter((c) => c.startsWith('download:'))), hay: await p.evaluate(() => window.__regions.map((r) => [r.id, r.version])) };
+  };
+  const datos = await go({}, 'cell'); assert.deepEqual(datos.bajado, []); await datos.p.context().close();
+  const mano = await go({ keepFresh: 'no' }); assert.deepEqual(mano.bajado, []); await ajustes(mano.p, 'Mapas y descargas'); await mano.p.waitForSelector('text=Hay datos más nuevos de 2 descargas'); await mano.p.context().close();
+  const todo = await go({ keepFresh: 'todo' }); assert.deepEqual(todo.bajado.sort(), ['download:es-leon', 'download:lugares-es']); await todo.p.context().close();
+  const { p, bajado, hay } = await go({}); assert.deepEqual(bajado, ['download:lugares-es']); assert.deepEqual(hay.find(([id]) => id === 'lugares-es')[1], es.v); assert.deepEqual(hay.find(([id]) => id === 'es-leon')[1], '2026-10-01');
+  // Ya se ha mirado: no se vuelve a preguntar hasta dentro de doce horas
+  await p.evaluate(() => { window.__log.calls.length = 0; }); await p.evaluate(() => window.__al_dia()); await p.waitForTimeout(300); assert.deepEqual(await p.evaluate(() => window.__log.calls.filter((c) => c.startsWith('download:'))), []);
+  await ajustes(p, 'Mapas y descargas'); await p.waitForSelector('text=Hay datos más nuevos de 1 descarga'); return p;
+});
 await test('mapa por partes: respeta 4 peticiones a la vez y descarga la parte elegida', async () => {
   const p = await open({ regions: { installed: [] } });
   let live = 0, peak = 0, n = 0;

@@ -107,7 +107,7 @@ las imposibles y los saltos.
 | `Downloads.java` | Sigue con la aplicación en segundo plano; espera a la wifi; se reanuda a mitad de fichero |
 | Comprobación | Tamaño y SHA-256 de cada fichero antes de instalar; se puede repetir desde Ajustes, y reparar solo lo dañado |
 | Cambio de una vez | Lo nuevo se prepara aparte y sustituye a lo anterior al final: nunca hay medio mapa |
-| Actualizar | Se compara por trozos con lo instalado y se baja solo lo que cambia. Si el índice estuviera mal, la huella final lo descubre y se baja entero |
+| Actualizar | Mapas y carreteras: se comparan por trozos con lo instalado y se baja solo lo que cambia. Si el índice estuviera mal, la huella final lo descubre y se baja entero. Lugares: se baja solo el paquete de los cambios, que se lee encima del que ya hay ([medido](live-places.md#actualizar-bajando-solo-lo-que-cambia): 0,9 MB en vez de 71,7 en Portugal) |
 | Republicado a medias | Si el mapa cambia mientras se bajaba, sigue con el nuevo y conserva los ficheros iguales |
 | Espacio | Se calcula antes, con margen; si no cabe, se dice |
 

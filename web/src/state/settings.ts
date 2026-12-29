@@ -51,6 +51,8 @@ export interface Settings {
   stopsReply: boolean;
   /** descargas de mapas solo con wifi (o red no medida) */
   offlineWifiOnly: boolean;
+  /** lo descargado que se pone al día solo, con wifi: los lugares, todo o nada (state/updates.ts) */
+  keepFresh: 'lugares' | 'todo' | 'no';
   /** litros que se suelen repostar: para calcular cuánto se ahorra en una gasolinera más barata */
   fuelLiters: number;
   /** cuánto se quiere parar, en minutos (0: da igual) y si para comer se prefiere algo económico */
@@ -76,7 +78,7 @@ const DEFAULTS: Settings = {
   avoid: { tolls: false, motorways: false, ferries: false, unpaved: true },
   satellite: false, relief: false, buildings3d: true, graphics: 'auto', showIncidents: true, showRadars: true, showCameras: false,
   alertRadars: true, alertIncidents: true, tolerance: 5, fuel: 'g95', motor: '', euro: 0, ev: { kwh: 0, use: 17, kw: 100, now: 80, min: 10, end: 15 }, consumption: 6.5, cursor: 'arrow', rememberParking: true, trafficKey: '', server: '',
-  etaLearn: false, stopsFreq: defaultPrefs().freq, stopsCats: defaultPrefs().cats, stopsLearn: true, stopsMaxDetour: 0, stopsVoice: true, stopsReply: false, offlineWifiOnly: true, fuelLiters: 40, foodLikes: [], stopsMinutes: 0, stopsBudget: '', photosWifi: false, trip: { pace: 'normal', minutes: 480, leave: 600, people: 1, meal: 0, night: 0, parking: 0, rest: true, access: false }, evConnector: '',
+  etaLearn: false, stopsFreq: defaultPrefs().freq, stopsCats: defaultPrefs().cats, stopsLearn: true, stopsMaxDetour: 0, stopsVoice: true, stopsReply: false, offlineWifiOnly: true, keepFresh: 'lugares', fuelLiters: 40, foodLikes: [], stopsMinutes: 0, stopsBudget: '', photosWifi: false, trip: { pace: 'normal', minutes: 480, leave: 600, people: 1, meal: 0, night: 0, parking: 0, rest: true, access: false }, evConnector: '',
 };
 
 export interface Saved {

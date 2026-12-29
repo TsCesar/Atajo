@@ -3,8 +3,8 @@ import { useEffect } from 'preact/hooks';
 import { host } from '../native/bridge.ts';
 import { view } from '../map/view.ts';
 import { loadCatalog, type CatalogEntry } from '../offline/catalog.ts';
-import { loadCountry, loadWorld, offer, placesEntry, type World } from '../offline/world.ts';
-import { getPointer } from '../atlas/live.ts';
+import { loadWorld, type World } from '../offline/world.ts';
+import { lookUpdates, updateBytes } from '../state/updates.ts';
 import { mb, WorldPicker } from './world.tsx';
 import { checkRegion, damaged, foreign, installed, refreshRegions, unload, type RegionManifest } from '../offline/regions.ts';
 import { countryName } from '../api/world.ts';
@@ -21,6 +21,8 @@ const STATE: Record<string, string> = {
   queued: 'En cola', downloading: 'Descargando', paused: 'En pausa', waiting: 'Esperando a una red wifi', verifying: 'Comprobando que está completa',
   done: 'Completa', error: 'Error', cancelled: 'Cancelada', capped: 'Parte completa hasta el tope de 50 MB',
 };
+/** Lo que hay que bajar para ponerlo al día. De los mapas no se sabe de antemano: se comparan por trozos al empezar. */
+const asked = (l: CatalogEntry[]) => (l.every((e) => e.kind === 'lugares') ? ` (${mb(updateBytes(l))})` : '');
 const fmtDate = (s?: string | null) => (s ? new Date(s).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : 'fecha desconocida');
 
 function Progress({ name, state, done, total, speed, eta, bytes, error, actions }: { name: string; state: string; done: number; total: number; speed: number; eta: number; bytes?: number; error?: string; actions: preact.ComponentChildren }) {
@@ -99,15 +101,9 @@ export function Offline() {
   // Versiones nuevas de lo descargado: mapas mundiales y lugares; los paquetes de la RC2, con su catálogo
   useEffect(() => {
     void (async () => {
-      const mine = installed.value, out: CatalogEntry[] = [], ptr = await getPointer();
-      for (const r of mine) if (r.kind === 'lugares' && r.cc && ptr?.paises[r.cc]) out.push(placesEntry(r.cc, r.name.replace(/^Lugares de /, ''), ptr.paises[r.cc], r.bbox));
-      for (const c of world.value?.paises ?? []) {
-        const own = mine.filter((r) => r.cc === c.cc && r.kind !== 'lugares' && ((r.version ?? '') < c.v || damaged.value.has(r.id)));
-        const d = own.length ? await loadCountry(c) : null;
-        if (d) for (const e of (await offer(d, undefined, { places: false })).entries) if (own.some((r) => r.id === e.id)) out.push(e);
-      }
-      every.value = out;
-      fresh.value = out.filter((e) => mine.some((r) => r.id === e.id && (r.version ?? '') < e.version));
+      const mine = installed.value, l = await lookUpdates(world.value);
+      every.value = l.every;
+      fresh.value = l.fresh;
       if (mine.some((r) => !r.cc)) old.value = (await loadCatalog()).entries;
     })();
   }, [installed.value, world.value, damaged.value]);
@@ -125,7 +121,7 @@ export function Offline() {
     const bad = damaged.value.has(r.id), again = update(r) ?? every.value.find((e) => e.id === r.id);
     return (
       <Row key={r.id} class={sub ? 'sub' : ''} lead={<i class="dot"><Icon n={bad ? 'warning-circle' : r.kind === 'lugares' ? 'storefront' : r.kind === 'red' ? 'road-horizon' : 'path'} s={18} /></i>} title={r.name}
-        sub={bad ? 'Dañado: hay que volver a descargarlo' : `${KIND[r.kind] ?? `Rutas, búsqueda${r.files['map.pmtiles'] ? ' y mapa' : ''}`} · ${r.disk ? mb(r.disk) : ''}${r.version ? ` · datos del ${fmtDate(r.version)}` : ""}${update(r) ? ' · hay una versión nueva' : ''}`}
+        sub={bad ? 'Dañado: hay que volver a descargarlo' : `${KIND[r.kind] ?? `Rutas, búsqueda${r.files['map.pmtiles'] ? ' y mapa' : ''}`} · ${r.disk ? mb(r.disk) : ''}${r.version ? ` · datos del ${fmtDate(r.version)}` : ""}${update(r) ? ` · hay una versión nueva${asked([update(r)!])}` : ''}`}
         end={<>
           {bad ? (again && <Btn n="arrows-clockwise" label="Reparar" kind="main" onClick={() => { const why = repair(again); if (why) say(why); }} />)
             : update(r) ? <Btn n="arrows-clockwise" label={`Actualizar ${r.name}`} hideLabel kind="plain" onClick={() => { const why = startPackage(update(r)!); if (why) say(why); }} />
@@ -162,7 +158,7 @@ export function Offline() {
         const what = [parts.length === 1 ? parts[0].name : parts.length ? `${parts.length} zonas` : '', l.some((r) => r.kind === 'lugares') ? 'lugares' : ''].filter(Boolean).join(' y ');
         return (
           <div key={cc} class="own-group">
-            <Row lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={name} sub={`${what} · ${mb(size)}${dates[0] ? ` · datos del ${fmtDate(dates[0])}` : ''}${l.some((r) => damaged.value.has(r.id)) ? ' · hay un fichero dañado' : ups.length ? ' · hay una versión nueva' : ''}`}
+            <Row lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={name} sub={`${what} · ${mb(size)}${dates[0] ? ` · datos del ${fmtDate(dates[0])}` : ''}${l.some((r) => damaged.value.has(r.id)) ? ' · hay un fichero dañado' : ups.length ? ` · hay una versión nueva${asked(ups)}` : ''}`}
               end={<>
                 {ups.length > 0 && <Btn n="arrows-clockwise" label={`Actualizar ${name}`} hideLabel kind="plain" onClick={() => { const why = startGroup({ id: `actualizar-${cc.toLowerCase()}`, name: `Actualización de ${name}`, kind: 'pais', bbox: l[0].bbox, members: ups.map((e) => e.id) }, ups); if (why) say(why); }} />}
                 <Btn n={on ? 'caret-up' : 'caret-down'} label={on ? `Plegar ${name}` : `Ver qué hay de ${name}`} hideLabel kind="plain" onClick={() => (open.value = on ? '' : cc)} />

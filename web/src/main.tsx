@@ -41,7 +41,8 @@ import { putTruck, saveTruck } from './state/truck.ts';
 import type { Truck } from './truck/rules.ts';
 import { AllCategories, FoundPage } from './ui/data.tsx';
 import { parseLink, type AvoidKey, type LinkAction, type Target } from './api/links.ts';
-import { conn } from './state/net.ts';
+import { conn, netInfo } from './state/net.ts';
+import { keepFresh } from './state/updates.ts';
 import { refreshFlags } from './state/features.ts';
 import { getJson } from './api/http.ts';
 import './state/eta.ts';
@@ -323,8 +324,8 @@ export function gpuFail() {
   document.body.innerHTML = GPU_FAIL;
 }
 // Con el motor anterior, si una actualización ha traído WebGL 2 se vuelve al normal en el próximo arranque
-// Para las pruebas automáticas del navegador, que miran qué hay dibujado
-if (navigator.webdriver) (window as unknown as { __mapa: unknown }).__mapa = view;
+// Para las pruebas automáticas del navegador, que miran qué hay dibujado y no esperan a que toque mirar si hay datos nuevos
+if (navigator.webdriver) Object.assign(window, { __mapa: view, __al_dia: keepFresh });
 if (__GL1__) try { if (document.createElement('canvas').getContext('webgl2')) localStorage.removeItem('motor'); } catch { /* sigue igual */ }
 const gl: 'ok' | 'old' = typeof WebGL2RenderingContext === 'undefined' ? 'old' : 'ok';
 if (gl !== 'ok') {
@@ -367,6 +368,8 @@ if (gl !== 'ok') {
     // Ajustes remotos de funciones: como mucho una vez al día, en segundo plano, para el próximo arranque
     setTimeout(() => void refreshFlags((u) => getJson(u, { timeout: 8000 })), 15000);
     setTimeout(() => { if (!session.value) warmStart(); }, 2500);
+    // Lo descargado, al día: con la app ya en marcha, y al volver a una wifi
+    setTimeout(() => { void keepFresh(); netInfo.subscribe((n) => { if (n.type === 'wifi') setTimeout(() => void keepFresh(), 8000); }); }, 20000);
     // Los sitios recuperados en búsquedas anteriores: unos pocos cada vez, con la app ya en marcha y sin estorbar a una ruta
     setTimeout(() => { if (!session.value) void review().catch(() => {}); }, 45000);
   });

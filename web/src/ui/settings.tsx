@@ -23,6 +23,7 @@ import { say as speak, voices } from '../state/speaker.ts';
 import { trips } from '../state/trip.ts';
 import { activeTruck } from '../state/truck.ts';
 import { getPointer, pointer } from '../atlas/live.ts';
+import { updates } from '../state/updates.ts';
 import { installed } from '../offline/regions.ts';
 import { CONNECTORS, type Connector } from '../util/facts.ts';
 import type { Mode } from '../types.ts';
@@ -47,7 +48,7 @@ const AREAS: { id: SettingsTab; title: string; n: IconName; now: () => string }[
   { id: 'general', title: 'General', n: 'gear-six', now: () => 'Casa, trabajo, copia de seguridad y tu plan' },
   { id: 'navegacion', title: 'Navegación', n: 'navigation-arrow', now: () => { const l = AVOID.filter(([k]) => settings.value.avoid[k]).map(([, x]) => x.toLowerCase()); return l.length ? `Evitar ${l.join(', ')}` : 'Rutas, hora de llegada y ubicación'; } },
   { id: 'vehiculo', title: 'Vehículo', n: 'car-profile', now: () => { const s = settings.value, t = activeTruck.value; return [s.mode === 'truck' ? modeName(t) : MODES.find((m) => m.v === s.mode)?.label, t?.name].filter(Boolean).join(' · '); } },
-  { id: 'mapas', title: 'Mapas y descargas', n: 'download-simple', now: () => (installed.value.length ? `${count(installed.value.length, 'descarga', 'descargas')} en el teléfono` : 'Países, regiones y zonas sin conexión') },
+  { id: 'mapas', title: 'Mapas y descargas', n: 'download-simple', now: () => (updates.value.length ? 'Hay datos más nuevos de lo que has descargado' : installed.value.length ? `${count(installed.value.length, 'descarga', 'descargas')} en el teléfono` : 'Países, regiones y zonas sin conexión') },
   { id: 'trafico', title: 'Tráfico y alertas', n: 'traffic-signal', now: () => { const s = settings.value, l = [s.alertRadars && 'radares', s.alertIncidents && 'incidencias'].filter(Boolean); return l.length ? `Avisa de ${l.join(' e ')}` : 'Sin avisos en marcha'; } },
   { id: 'voz', title: 'Voz y sonidos', n: 'speaker-high', now: () => ({ all: 'Indicaciones y avisos', alerts: 'Solo avisos', off: 'En silencio' })[settings.value.voice] },
   { id: 'paradas', title: 'Paradas inteligentes', n: 'coffee', now: () => (settings.value.stopsFreq === 'off' ? 'Desactivadas' : settings.value.stopsFreq === 'relevant' ? 'Solo si hacen falta' : `Cada ${settings.value.stopsFreq} minutos como mucho`) },
@@ -161,9 +162,11 @@ function Mapas() {
   return (
     <Page title="Mapas y descargas">
       <h3 class="sec">Para usar sin conexión</h3>
-      <Link n="download-simple" title="Mapas sin conexión" sub={n ? `${count(n, 'descarga', 'descargas')} en el teléfono` : 'Descarga países, regiones, provincias o la zona que quieras'} onClick={() => push({ id: 'offline' })} />
+      <Link n="download-simple" title="Mapas sin conexión" sub={updates.value.length ? `Hay datos más nuevos de ${count(updates.value.length, 'descarga', 'descargas')}` : n ? `${count(n, 'descarga', 'descargas')} en el teléfono` : 'Descarga países, regiones, provincias o la zona que quieras'} onClick={() => push({ id: 'offline' })} />
       <Link n="binoculars" title="Guías guardadas" sub={guides.value.length ? count(guides.value.length, 'guía', 'guías') : 'Qué ver en un sitio, con textos y fotos'} onClick={() => push({ id: 'mysights' })} />
       <Toggle on={s.offlineWifiOnly} label="Descargar solo con wifi" sub="Con datos móviles, la descarga espera" onChange={(v) => set({ offlineWifiOnly: v })} />
+      <Choice show label="Poner al día lo descargado" value={s.keepFresh} options={[{ v: 'lugares', label: 'Los lugares' }, { v: 'todo', label: 'Todo' }, { v: 'no', label: 'A mano' }]} onChange={(v) => set({ keepFresh: v as 'todo' })} />
+      <p class="fine">{{ lugares: 'Comercios, horarios y sitios para visitar se renuevan solos con wifi, sin ruta en marcha. Suele ser poco: baja solo lo que ha cambiado. De los mapas nuevos se te avisa.', todo: 'Mapas y lugares se renuevan solos con wifi, sin ruta en marcha. Los mapas pueden ocupar cientos de megas.', no: 'Se te avisa cuando hay datos más nuevos y los descargas tú en «Mapas sin conexión».' }[s.keepFresh]}</p>
       <h3 class="sec">De cuándo son los datos</h3>
       {p ? <Row lead={<Icon n="storefront" s={20} />} title="Lugares" sub={`${Object.keys(p.paises).filter((c) => c !== 'ZZ').length} países, actualizados el ${new Date(p.actualizado).toLocaleDateString('es-ES')}`} /> : <Row lead={<Icon n="storefront" s={20} />} title="Lugares" sub="Se consulta al buscar" />}
       {n > 0 && <Row lead={<Icon n="download-simple" s={20} />} title="Mapas descargados" sub={`El más antiguo, del ${new Date([...installed.value].map((r) => r.version ?? '').filter(Boolean).sort()[0] ?? Date.now()).toLocaleDateString('es-ES')}`} />}

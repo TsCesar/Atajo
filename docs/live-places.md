@@ -236,11 +236,42 @@ establecimientos de Francia y el de higiene alimentaria del Reino Unido ([`disco
 
 ### Actualizar bajando solo lo que cambia
 
-Cada fichero grande se publica con un índice de sus trozos: se corta donde lo dice el contenido, de modo que un trozo igual da la misma
-huella aunque se haya movido de sitio ([`trozos.cpp`](../tools/mundo/trozos.cpp)). El teléfono parte igual lo que tiene
-(`Deltas.java`), compara y baja solo lo que falta. Al final comprueba la huella del fichero entero; si no sale, lo baja completo.
+De una semana a otra cambia uno de cada trescientos sitios, pero casi todos los trozos del fichero: al entrar uno nuevo se corren las
+posiciones de los demás. Partir el fichero en trozos y bajar los distintos, que sirve para los mapas, aquí no ahorraba casi nada. Medido el 29
+de diciembre de 2026 con datos reales y las mismas reglas en las dos fechas ([`ahorro.sh`](../tools/sondas/ahorro.sh)):
 
-<!-- ahorro -->
+| País | Entre qué fechas | Sitios nuevos, cambiados y retirados | País entero | Bajando los trozos distintos | Solo lo que ha cambiado |
+| --- | --- | --- | ---: | ---: | ---: |
+| Luxemburgo | una semana | 503 + 31 + 4 de 54.543 | 5,7 MB | 5,14 MB | **0,24 MB** |
+| Portugal | una semana | 1.683 + 523 + 149 de 709.288 | 71,7 MB | 65,30 MB | **0,90 MB** |
+| Portugal | cuatro semanas | 3.608 + 8.369 + 814 de 709.556 | 71,7 MB | 71,11 MB | **2,29 MB** |
+
+Por eso los lugares se publican de otra manera. El país entero sale la primera vez, cuando cambian las reglas o cuando lo que ha cambiado
+pasa de la quinta parte. Las demás veces sale un paquete pequeño («mas»), con los sitios nuevos y los cambiados y con la lista de los que
+dejan de valer en el grande:
+
+- Lo hace [`mas.ts`](../tools/atlas/mas.ts), que compara los dos paquetes sitio a sitio y no lo da por bueno hasta comprobar que, leídos
+  juntos, dan exactamente los mismos sitios que el país nuevo y que se encuentran por su nombre.
+- La aplicación los lee como si fueran uno ([`layered.ts`](../web/src/atlas/layered.ts)), en línea y descargados. Al actualizar un país
+  descargado baja solo el pequeño; el grande se queda.
+- Si el pequeño no se puede leer, se sigue con el grande, que es algo más antiguo, y al minuto se vuelve a intentar.
+- El puntero guarda también la versión anterior, con su pequeño, para poder volver atrás.
+
+Los mapas y las redes de carreteras se siguen comparando por trozos: cada fichero se publica con un índice de sus trozos, cortados donde lo
+dice el contenido ([`trozos.cpp`](../tools/mundo/trozos.cpp)); el teléfono parte igual lo que tiene (`Deltas.java`) y baja lo que falta.
+Al final comprueba la huella del fichero entero; si no sale, lo baja completo. **Lo que se ahorra en los mapas no está medido** con dos
+generaciones reales: hasta ahora solo se ha publicado una de cada zona.
+
+### La primera búsqueda
+
+En los emuladores de Android la primera búsqueda tardaba entre 10 y 14 segundos. No era la red: eran siete lecturas seguidas (qué hay
+publicado, la dirección firmada, el principio del paquete, el resto del directorio, los municipios, los sitios) con trabajo de cálculo
+entre una y otra. Ahora:
+
+- el puntero dice lo que ocupa el directorio de cada país (`h`), y se pide de una vez; esa misma petición trae la dirección firmada;
+- con la aplicación recién abierta y ya quieta se mira qué hay publicado; al tocar el buscador, mientras se escribe, se leen el directorio y los
+  municipios del país donde se está ([`warm.ts`](../web/src/state/warm.ts)). Por adelantado, con datos móviles, no se baja nada más;
+- dos lecturas iguales a la vez, la del buscador y la de la lista, se piden una sola vez.
 
 ### Qué pasa si falla
 
