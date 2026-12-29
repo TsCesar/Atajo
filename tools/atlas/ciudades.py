@@ -5,7 +5,7 @@ Varios sirvieron antes de verdad en los juegos precintados del buscador (docs/bu
 la última medida: en esas ciudades se encuentra más, y aquellos juegos ya no miden nada.
 
 Un permiso o una inspección no dice si el local sigue abierto hoy: salvo donde el registro da de baja lo que cierra, entran como una fuente más (OTRAS)."""
-import collections, csv, html, io, json, re, sys
+import collections, csv, functools, html, io, json, re, sys, unicodedata
 from oficiales import HOY, fold, limpio, title
 import registros as R
 from registros import OTRAS, bueno, fila, js, punto, sin_sociedad, web
@@ -52,6 +52,19 @@ NOMBRE = [(r'farmac|pharmac|apothe', 'amenity:pharmacy'), (r'\bhotel|\bhostal|\b
           (r'gelat|helader|ice cream|glacier', 'amenity:ice_cream'), (r'\bpub\b|tavern|brewpub|irish', 'amenity:pub'), (r'\bbar\b|\bbars\b|cocktail|wine bar|cervec|birr', 'amenity:bar'), (r'pizza|burger|taco|kebab|sandwich|\bdeli\b|chicken|wok|sushi to go', 'amenity:fast_food'),
           (r'supermerc|supermark|\bmarket\b|grocer|supermarche', 'shop:supermarket')]
 por_nombre = lambda n, defecto: next((c for rx, c in NOMBRE if re.search(rx, fold(n))), defecto)
+GENERICO = set('bar cafe caffe caffetteria cafeteria ristorante restaurant restaurante trattoria pizzeria osteria gelateria pasticceria panetteria tavola calda fredda self service pub birreria enoteca paninoteca tabacchi tabac snack e the and il la di da del con cucina hotel shop store'.split())
+propio = lambda n: bueno(n) and any(w not in GENERICO for w in re.findall(r'\w+', fold(n)))
+
+
+def sin_repetir(f):
+    """Un mismo número de registro para dos locales (dos entradas, dos plantas): cada uno con el suyo."""
+    @functools.wraps(f)
+    def g(out):
+        ya = collections.Counter()
+        for p in f(out):
+            ya[p['id']] += 1
+            yield {**p, 'id': f"{p['id']}-{ya[p['id']]}"} if ya[p['id']] > 1 else p
+    return g
 
 
 # --- puntos de recarga y gasolineras ---------------------------------------------------------------------------------------
@@ -77,6 +90,7 @@ def conectores(l):
     return t
 
 
+@sin_repetir
 def recarga_francia(out):
     """Puntos de recarga de acceso libre de Francia (Base nationale des IRVE, data.gouv.fr, Licence Ouverte 2.0, diario), con sus conectores y su potencia."""
     d = js('https://www.data.gouv.fr/api/1/datasets/fichier-consolide-des-bornes-de-recharge-pour-vehicules-electriques/')
@@ -87,7 +101,9 @@ def recarga_francia(out):
         if 'libre' not in fold(r.get('condition_acces')) or si(r.get('station_deux_roues')) or not x or not y or fold(r.get('consolidated_is_lon_lat_correct')) == 'false':
             fuera['reservado, de motos o sin posición'] += 1
             continue
-        at = punto(x, y); e = est.setdefault((r['id_station_itinerance'] if (r.get('id_station_itinerance') or '').startswith('FR') else '', round(at[0], 4), round(at[1], 4)), {'r': r, 'at': at, 'l': [], 'ids': set(), 'f': ''})
+        # Una estación es su número. Si con el mismo hay dos sitios separados, son dos
+        at = punto(x, y); i = r['id_station_itinerance'] if (r.get('id_station_itinerance') or '').startswith('FR') else ''
+        e = est.setdefault((i, round(at[0] / 0.004), round(at[1] / 0.004)) if i else (i, round(at[0], 4), round(at[1], 4)), {'r': r, 'at': at, 'l': [], 'ids': set(), 'f': ''})
         p = r.get('id_pdc_itinerance') or r.get('id_pdc_local') or str(len(e['ids']))
         if p in e['ids']:
             continue
@@ -111,6 +127,7 @@ def recarga_francia(out):
 BNA = [(r'combo|ccs', 'type2_combo'), (r'chademo', 'chademo'), (r'typ 2', 'type2'), (r'schuko', 'schuko')]
 
 
+@sin_repetir
 def recarga_alemania(out):
     """Puntos de recarga públicos de Alemania (Ladesäulenregister, Bundesnetzagentur.de, CC BY 4.0, mensual)."""
     p = R.baja('https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/start.html').decode('utf8', 'replace')
@@ -124,7 +141,8 @@ def recarga_alemania(out):
             continue
         if k.get('status') and 'betrieb' not in fold(k['status']):
             continue
-        e = est.setdefault((k.get('betreiber'), round(at[0], 4), round(at[1], 4)), {'k': k, 'at': at, 'l': [], 'n': 0}); e['n'] += int(k.get('anzahl ladepunkte') or 0) if (k.get('anzahl ladepunkte') or '0').isdigit() else 0
+        # Los postes de un mismo aparcamiento van cada uno por su cuenta: aquí son una estación
+        e = est.setdefault((k.get('betreiber'), k.get('postleitzahl'), fold(k.get('strasse') or k.get('straße')) + fold(k.get('hausnummer')) or f'{at[0]:.4f} {at[1]:.4f}'), {'k': k, 'at': at, 'l': [], 'n': 0}); e['n'] += int(k.get('anzahl ladepunkte') or 0) if (k.get('anzahl ladepunkte') or '0').isdigit() else 0
         for j in range(1, 7):
             tipos, pot = fold(k.get(f'steckertypen{j}')), [kw(x) for x in re.split(r'[;/]', k.get(f'nennleistung stecker{j}') or '')]
             for q, x in enumerate(re.split(r'[;,/]\s*', tipos) if tipos else []):
@@ -137,7 +155,7 @@ def recarga_alemania(out):
         if not bueno(nom):
             continue
         h = fold(k.get('offnungszeiten'))
-        yield fila({'id': 'bna' + (k.get('ladeeinrichtungs-id') or re.sub(r'\W', '', f'{x}{y}')), 'name': nom[:80], 'at': e['at'], 'cat': 'amenity:charging_station', 'addr': ' '.join(v for v in (k.get('strasse') or k.get('straße'), k.get('hausnummer')) if v), 'pc': k.get('postleitzahl'), 'town': k.get('ort'),
+        yield fila({'id': 'bna' + (k.get('ladeeinrichtungs-id') or re.sub(r'\W', '', f'{x}{fold(y)}')[:30]), 'name': nom[:80], 'at': e['at'], 'cat': 'amenity:charging_station', 'addr': ' '.join(v for v in (k.get('strasse') or k.get('straße'), k.get('hausnummer')) if v), 'pc': k.get('postleitzahl'), 'town': k.get('ort'),
                     'hours': '24/7' if re.search(r'24 ?/ ?7|247', h) else None, 'tags': fila({**conectores(e['l']), 'capacity': str(e['n']) if e['n'] else None, 'operator': limpio(b)[:60]}), 'date': HOY})
         n += 1
     print('Alemania, recarga:', n)
@@ -160,6 +178,7 @@ def gasolineras_italia(out):
 
 
 # --- ciudades ----------------------------------------------------------------------------------------------------------------
+@sin_repetir
 def paris_terrazas(out):
     """Locales con terraza o puesto autorizado en París (Ville de Paris, ODbL, diario)."""
     v = {}
@@ -175,7 +194,7 @@ def paris_terrazas(out):
     print('París, terrazas:', len(v))
 
 
-MILAN_PE = {'a': 'amenity:restaurant', 'b': 'amenity:restaurant', 'c': 'amenity:fast_food', 'd': 'amenity:bar', 'e': 'amenity:bar', 'f': 'amenity:cafe', 'g': 'amenity:ice_cream', 'h': 'amenity:bar', 'i': 'amenity:nightclub', 'l': 'amenity:nightclub'}
+MILAN_PE = {'a': 'amenity:restaurant', 'b': 'amenity:restaurant', 'c': 'amenity:fast_food', 'd': 'amenity:restaurant', 'e': 'amenity:bar', 'f': 'amenity:cafe', 'g': 'amenity:ice_cream', 'h': 'amenity:bar', 'i': 'amenity:nightclub', 'l': 'amenity:nightclub'}
 MILAN_TIENDA = [(r'caff|\bbar\b', 'amenity:cafe'), (r'ristor|trattor|osteria', 'amenity:restaurant'), (r'pastic|panett|panif', 'shop:bakery'), (r'farmac', 'amenity:pharmacy'), (r'ottic', 'shop:optician'), (r'gioiel|orolog|argent|oref', 'shop:jewelry'), (r'abbigl|sartor|camic|cappell|guant|pellic|modist|intimo|tessut|merceria|cravat', 'shop:clothes'),
                 (r'calz', 'shop:shoes'), (r'libr', 'shop:books'), (r'cartol|penne', 'shop:stationery'), (r'ferrament|coltell', 'shop:hardware'), (r'fior', 'shop:florist'), (r'fotogr', 'shop:photo'), (r'parrucch|barb', 'shop:hairdresser'), (r'antiqu|restaur|cornic', 'shop:antiques'), (r'aliment|salum|gastron|drogh|formagg', 'shop:deli'),
                 (r'enotec|vini|liquor', 'shop:alcohol'), (r'mobil|arred|lampad|tappez', 'shop:furniture'), (r'giocatt|model', 'shop:toys'), (r'music|strument', 'shop:musical_instrument'), (r'tabac', 'shop:tobacco'), (r'macell', 'shop:butcher'), (r'frutt', 'shop:greengrocer'), (r'gelat', 'amenity:ice_cream')]
@@ -186,8 +205,9 @@ def milan(out):
     B, n = 'https://dati.comune.milano.it', collections.Counter()
     for p, c in rasgos(js(ckan(B, 'ds58_economia_pubblici_esercizi_in_piano', 'geojson'))):
         nom = limpio(p.get('insegna'))
-        if bueno(nom):
-            yield fila({'id': 'mil' + re.sub(r'\W', '', p.get('Codice') or ''), 'name': title(nom)[:120], 'at': punto(*c[:2]), 'cat': MILAN_PE.get((p.get('denominazione_pe') or '')[:1], 'amenity:bar'), 'addr': limpio(f"{title(re.sub(r' ?[(].*', '', p.get('DescrizioneVia') or ''))} {p.get('Civico') or ''}"), 'pc': p.get('CAP') and str(p['CAP']), 'town': 'Milano', 'date': HOY}); n['locales'] += 1
+        # Casi la mitad pone «bar» o «ristorante» en el rótulo: eso no es un nombre
+        if propio(nom):
+            yield fila({'id': 'mil' + re.sub(r'\W', '', p.get('Codice') or ''), 'name': title(nom.upper() if nom == nom.lower() else nom)[:120], 'at': punto(*c[:2]), 'cat': MILAN_PE.get((p.get('denominazione_pe') or '')[:1], 'amenity:bar'), 'addr': limpio(f"{title(re.sub(r' ?[(].*', '', p.get('DescrizioneVia') or ''))} {p.get('Civico') or ''}"), 'pc': p.get('CAP') and str(p['CAP']), 'town': 'Milano', 'date': HOY}); n['locales'] += 1
     for p, c in rasgos(js(ckan(B, 'ds3043-commercio-botteghe-storiche-2026', 'geojson'))):
         nom, k = limpio(p.get('TARGA')), next((c for rx, c in MILAN_TIENDA if re.search(rx, fold(p.get('GENERE MERCEOLOGICO')))), 'shop:yes')
         if bueno(nom) and fold(p.get('STATUS')) == 'attiva':
@@ -213,6 +233,7 @@ NAICS = {'441': 'shop:car', '442': 'shop:furniture', '443': 'shop:electronics', 
          '457': 'amenity:fuel', '458': 'shop:clothes', '459': 'shop:gift', '721': 'tourism:hotel', '722': 'amenity:restaurant'}
 
 
+@sin_repetir
 def san_francisco(out):
     """Comercios, hostelería y alojamiento registrados en San Francisco (City and County of San Francisco, PDDL, diario). Tarda en dar de baja lo que cierra."""
     n, off, B = collections.Counter(), 0, "https://data.sfgov.org/resource/g8m3-pdis.json?$select=certificate_number,uniqueid,dba_name,ownership_name,full_business_address,business_zip,self_reported_naics_code,location&$where=location IS NOT NULL AND city='San Francisco' AND location_end_date IS NULL AND dba_end_date IS NULL AND administratively_closed IS NULL AND (self_reported_naics_code like '44%25' OR self_reported_naics_code like '45%25' OR self_reported_naics_code like '72%25')&$order=uniqueid&$limit=20000&$offset="
@@ -224,7 +245,7 @@ def san_francisco(out):
             persona = set(re.findall(r'\w+', fold(nom))) <= set(re.findall(r'\w+', fold(r.get('ownership_name')))) and not re.search(r'\b(inc|llc|corp|co|ltd|lp|company)\b', fold(r.get('ownership_name')))
             if not c or not g or not bueno(nom) or persona or 'private' in fold(r.get('full_business_address')) or re.search(r'truck|cart\b|catering|vending', fold(nom)):
                 continue
-            yield fila({'id': 'sf' + re.sub(r'\W', '', r['uniqueid']), 'name': title(nom)[:120], 'at': punto(*g[:2]), 'cat': por_nombre(nom, c) if c in ('amenity:restaurant', 'shop:convenience') else c, 'src': OTRAS, 'conf': 0.4, 'addr': title(limpio(r.get('full_business_address'))), 'pc': r.get('business_zip'), 'town': 'San Francisco', 'date': HOY}); n[c] += 1
+            yield fila({'id': 'sf' + re.sub(r'\W', '', r['uniqueid']), 'name': title(nom)[:120], 'at': punto(*g[:2]), 'cat': por_nombre(nom, c) if c in ('amenity:restaurant', 'shop:convenience') else c, 'src': OTRAS, 'conf': 0.45 if c in ('amenity:restaurant', 'tourism:hotel', 'shop:convenience', 'amenity:fuel') else 0.35, 'addr': title(limpio(r.get('full_business_address'))), 'pc': r.get('business_zip'), 'town': 'San Francisco', 'date': HOY}); n[c] += 1
         if len(l) < 20000:
             break
     print('San Francisco:', sum(n.values()), n.most_common(6))
@@ -242,6 +263,7 @@ def austin(out):
     print('Austin:', len(v))
 
 
+@sin_repetir
 def boston(out):
     """Restaurantes con licencia en vigor en Boston (City of Boston, PDDL, diario)."""
     n, off = 0, 0
@@ -262,13 +284,16 @@ ANZSIC = [(r'^cafes and rest', 'amenity:restaurant'), (r'^takeaway', 'amenity:fa
           (r'health and fitness', 'leisure:fitness_centre'), (r'fuel ret', 'amenity:fuel'), (r'travel agency', 'shop:travel_agency'), (r'veterin', 'amenity:veterinary'), (r'laundry', 'shop:laundry'), (r'postal', 'amenity:post_office')]
 
 
+@sin_repetir
 def melbourne(out):
     """Locales a pie de calle del censo de usos del suelo de Melbourne (City of Melbourne, CLUE, CC BY 4.0, anual)."""
     a = js('https://data.melbourne.vic.gov.au/api/explore/v2.1/catalog/datasets/business-establishments-with-address-and-industry-classification/records?select=max(census_year)%20as%20m&limit=1')['results'][0]['m'][:4]
     n = collections.Counter()
     for r in ods('data.melbourne.vic.gov.au', 'business-establishments-with-address-and-industry-classification', f"census_year%3Ddate'{a}'", 'trading_name,business_address,industry_anzsic4_description,longitude,latitude'):
         nom, c = limpio(r.get('trading_name')), next((c for rx, c in ANZSIC if re.search(rx, fold(r.get('industry_anzsic4_description')))), None)
-        if not c or not bueno(nom) or not r.get('longitude') or 'vacant' in fold(nom):
+        nom = title(re.sub(r'(?i)[\s,]+(pty\.?)?\s*(ltd|limited)\.?$', '', nom))
+        # Una tienda en un piso alto es la oficina de la empresa
+        if not c or not bueno(nom) or not r.get('longitude') or 'vacant' in fold(nom) or (c.startswith('shop:') and re.search(r'(?i)\blevel ([2-9]|\d\d)', r.get('business_address') or '')):
             continue
         if c == 'amenity:restaurant':
             c = por_nombre(nom, c)
@@ -365,7 +390,6 @@ JP = [('喫茶|カフェ|珈琲|コーヒー|cafe|coffee', 'amenity:cafe'), ('�
 
 def ancho(s):
     """Letras y cifras de ancho completo, a las de siempre."""
-    import unicodedata
     return re.sub(r'\s+', ' ', unicodedata.normalize('NFKC', s or '')).strip()
 
 
@@ -376,3 +400,61 @@ def anio_jp(s):
         return int(m[1]) * 100 + int(m[2])
     m = re.match(r'(令和|平成|R|H)\.?\s?(\d+|元)[年.](\d{1,2})?', s)
     return ((2018 if m[1] in ('令和', 'R') else 1988) + (1 if m[2] == '元' else int(m[2]))) * 100 + int(m[3] or 1) if m else 0
+
+
+JP_TITULO, JP_LICENCIA = re.compile('(食品|飲食店|食品衛生).{0,14}(営業|許可|届出|施設)'), re.compile(r'cc-by(-(40|21|sa))?|PDL1', re.I)
+
+
+def japon(out):
+    """Locales con permiso de alimentación en vigor de los municipios y prefecturas de Japón que lo publican con su posición (portal BODIK, CC BY). Es el nombre con sus letras, y el
+    mismo formato en todos: el que recomienda el Gobierno de Japón."""
+    l = {}
+    for q in ('食品営業許可', '食品等営業許可・届出一覧', '飲食店営業許可'):
+        for a in range(0, 3000, 1000):
+            r = js(f'https://data.bodik.jp/api/3/action/package_search?q={q}&rows=1000&start={a}', t=200)['result']['results']
+            l.update({p['id']: p for p in r if JP_TITULO.search(p.get('title') or '') and JP_LICENCIA.search(p.get('license_id') or '')})
+            if len(r) < 1000:
+                break
+    # De cada organismo, la lista más reciente de cada clase: las de otros meses repiten los mismos locales
+    clases, n, mal, vistos = {}, collections.Counter(), 0, set()
+    for p in sorted(l.values(), key=lambda p: p.get('metadata_modified') or '', reverse=True):
+        clases.setdefault(((p.get('organization') or {}).get('title'), re.sub(r'[\d０-９]+|令和|平成|年度?|月|末|現在|時点|[（(].*?[）)]|\s', '', p['title'])), p)
+    por = collections.Counter()
+    for (org, _), p in clases.items():
+        por[org] += 1
+        if por[org] > 4:
+            continue
+        for x in [x for x in p['resources'] if (x.get('format') or '').upper() == 'CSV'][:16]:
+            try:
+                t = texto(R.baja(x['url'], n=2, t=120)); d = csv.DictReader(io.StringIO(t)); cab = [ancho(c) for c in d.fieldnames or []]
+            except Exception:  # noqa: BLE001
+                mal += 1; continue
+            col = lambda rx, no='$^': next((o for o, c in zip(d.fieldnames, cab) if re.search(rx, c) and not re.search(no, c)), None)
+            la, lo, nom_, tipo, forma, dire, cierre, fin, tf, pob = col('緯度'), col('経度'), col('(施設|営業所|店舗|屋号).*名称?|^名称$|屋号', 'カナ|英字|法人|団体|都道府県|市区町村|方書'), col('営業の種類|業種|営業種目|許可業種|種類'), col('業態|種目'), col('連結表記|施設所在地$|営業所所在地$|所在地$|住所', '法人|申請|コード|方書'), col('廃業'), col('満了|有効期限|終了'), col('電話', '法人|申請'), col('市区町村$', 'コード')
+            if not la or not lo or not nom_:
+                n['listas sin posición'] += 1; continue
+            for r in d:
+                nom, que = ancho(r.get(nom_)), ancho(f"{r.get(tipo) or ''} {r.get(forma) or ''}")
+                try:
+                    at = punto(ancho(r.get(lo)), ancho(r.get(la)))
+                except ValueError:
+                    continue
+                if not nom or not (122 < at[0] < 154 and 24 < at[1] < 46) or ancho(r.get(cierre)) or 0 < anio_jp(r.get(fin)) < HOY - 100 or JP_FUERA.search(que) or JP_FUERA.search(nom):
+                    continue
+                c = next((c for rx, c in JP if re.search(rx, nom + ' ' + ancho(r.get(forma)), re.I)), None) or next((c for rx, c in JP if re.search(rx, que, re.I)), None)
+                k = (nom, round(at[0], 4), round(at[1], 4))
+                if not c or k in vistos:
+                    continue
+                vistos.add(k); num = re.sub(r'\D', '', ancho(r.get(tf)))
+                yield fila({'id': f"jpf{print_(f'{nom}{at}')}", 'name': nom[:120], 'at': at, 'cat': c, 'src': OTRAS, 'conf': 0.6, 'addr': ancho(r.get(dire))[:120] or None, 'town': ancho(r.get(pob)) or None, 'phone': '+81' + num[1:] if num.startswith('0') and 9 < len(num) < 12 else None, 'date': HOY}); n[c] += 1; n['·' + (org or '')] += 1
+    print('Japón:', len(l), 'listas,', len(clases), 'distintas,', mal, 'sin contestar;', len(vistos), 'locales', [x for x in n.most_common(60)])
+
+
+def print_(s):
+    """Número corto y estable a partir de un texto, para lo que no trae identificador."""
+    import hashlib
+    return hashlib.sha1(s.encode()).hexdigest()[:12]
+
+
+MAS = {'FR': [recarga_francia, paris_terrazas], 'DE': [recarga_alemania], 'IT': [gasolineras_italia, milan], 'ES': [valencia], 'US': [san_francisco, austin, boston], 'AU': [melbourne], 'AR': [buenos_aires], 'SG': [singapur], 'JP': [japon],
+       **{cc: [salud_africa(cc)] for cc in sorted(set(AFRICA.values()))}}
