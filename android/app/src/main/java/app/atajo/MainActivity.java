@@ -11,6 +11,7 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.graphics.Rect;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
@@ -84,6 +85,8 @@ public class MainActivity extends Activity {
     private boolean navigating;
     /** El sistema ha cerrado la página, o la aplicación entera, en plena ruta: al volver, sigue sin preguntar */
     private boolean resume;
+    /** Es la ventana de antes, que Android cerró para recuperar memoria: se vuelve a la pantalla en la que se estaba */
+    private boolean again;
     private boolean compassWanted;
     private boolean started;
     private boolean skipPip;
@@ -180,7 +183,8 @@ public class MainActivity extends Activity {
         listenInsets();
         NavService.seen(this);
         // Al restaurar la app no se repite el enlace con el que se abrió
-        boolean fresh = !recreated() && state == null && asks(getIntent()), tapped = getIntent() != null && getIntent().getBooleanExtra(AGAIN, false);
+        again = recreated();
+        boolean fresh = !again && state == null && asks(getIntent()), tapped = getIntent() != null && getIntent().getBooleanExtra(AGAIN, false);
         resume = !fresh && Trip.resume(this, tapped);
         if (!createWeb()) return;
         if (fresh) link(getIntent());
@@ -295,12 +299,13 @@ public class MainActivity extends Activity {
             web = null;
             // Dos cierres seguidos: no es falta de memoria, el WebView no puede con el mapa
             long now = SystemClock.elapsedRealtime();
-            boolean again = lastCrash != 0 && now - lastCrash < 15000;
+            boolean twice = lastCrash != 0 && now - lastCrash < 15000;
             lastCrash = now;
             // En plena ruta, el servicio y el GPS siguen en marcha mientras se recarga; la página retoma el viaje
-            resume = navigating && !again;
-            if (again) message();
-            if (again || !createWeb()) resume = false;
+            resume = navigating && !twice;
+            again = true;
+            if (twice) message();
+            if (twice || !createWeb()) resume = false;
             if (!resume) endTrip();
             return true;
         }
@@ -422,6 +427,7 @@ public class MainActivity extends Activity {
         o.put("notify", notifies());
         o.put("darkOff", locator.darkOff());
         o.put("resume", resume);
+        o.put("again", again);
         o.put("net", new JSONObject(net.state()));
         o.put("power", new JSONObject(power.state()));
         o.put("insets", insets.length() > 0 ? insets : JSONObject.NULL);
@@ -506,9 +512,18 @@ public class MainActivity extends Activity {
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
-    private static PictureInPictureParams pip(boolean auto) {
-        PictureInPictureParams.Builder b = new PictureInPictureParams.Builder().setAspectRatio(new Rational(3, 4));
-        if (Build.VERSION.SDK_INT >= 31) b.setAutoEnterEnabled(auto);
+    /** La ventana flotante, con la forma de la pantalla: de pie o tumbada. */
+    private PictureInPictureParams pip(boolean auto) {
+        boolean wide = root.getWidth() > root.getHeight();
+        PictureInPictureParams.Builder b = new PictureInPictureParams.Builder().setAspectRatio(wide ? new Rational(4, 3) : new Rational(3, 4));
+        // De dónde sale: así Android la encoge desde el mapa en vez de hacerla aparecer
+        Rect r = new Rect();
+        if (root.getGlobalVisibleRect(r) && r.width() > 0) b.setSourceRectHint(r);
+        if (Build.VERSION.SDK_INT >= 31) {
+            b.setAutoEnterEnabled(auto);
+            // Al estirarla con los dedos, el mapa se vuelve a dibujar a su medida en lugar de verse ampliado
+            b.setSeamlessResizeEnabled(false);
+        }
         return b.build();
     }
 
@@ -529,7 +544,52 @@ public class MainActivity extends Activity {
     public void onPictureInPictureModeChanged(boolean on, Configuration c) {
         super.onPictureInPictureModeChanged(on, c);
         emit("pip", String.valueOf(on));
+        fit();
     }
+
+    @Override
+    public void onMultiWindowModeChanged(boolean on, Configuration c) {
+        super.onMultiWindowModeChanged(on, c);
+        fit();
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        fit();
+        if (navigating && Build.VERSION.SDK_INT >= 31 && hasPip() && !isInPictureInPictureMode()) {
+            try {
+                setPictureInPictureParams(pip(true));
+            } catch (RuntimeException e) {
+                Log.w(TAG, e);
+            }
+        }
+    }
+
+    /**
+     * La ventana ha cambiado de forma: girada, partida, flotante, estirada. Se piden otra vez los márgenes del sistema (los de pantalla completa no valen
+     * en una ventana flotante) y se le dice a la página que se mida, ya y cuando Android haya terminado de colocarla. Antes se quedaba con las medidas
+     * viejas hasta que alguien la tocaba.
+     */
+    private void fit() {
+        root.requestApplyInsets();
+        if (web != null) {
+            web.requestLayout();
+            web.invalidate();
+        }
+        root.removeCallbacks(fitted);
+        root.post(fitted);
+        root.postDelayed(fitted, 300);
+        root.postDelayed(fitted, 1000);
+    }
+
+    private final Runnable fitted = new Runnable() {
+        @Override
+        public void run() {
+            if (web != null) web.invalidate();
+            emit("window", "null");
+        }
+    };
 
     // --- ciclo de vida ----------------------------------------------------------------------------------
 
@@ -542,6 +602,7 @@ public class MainActivity extends Activity {
         if (pageReady) locator.report(); // puede volver de encender la ubicación en los ajustes
         power.start();
         locator.compass(compassWanted);
+        fit();
     }
 
     @Override
@@ -571,6 +632,7 @@ public class MainActivity extends Activity {
         http.close();
         net.stop();
         root.removeCallbacks(stuck);
+        root.removeCallbacks(fitted);
         if (web != null) {
             root.removeView(web);
             web.destroy();

@@ -318,27 +318,41 @@ export async function compute() {
     routes = tag(routes);
     plan.value = { ...plan.value, routes, loading: false };
     drawPlan(true);
-    // Lo que sigue mejora la respuesta sin hacer esperar: tráfico, radares, incidencias y cortes
-    const key = settings.value.trafficKey;
-    if (key) {
-      const live = await Promise.all(routes.map((r) => withTraffic(r, key).catch(() => r)));
-      if (ctl.signal.aborted) return;
-      routes = tag(live.sort((x, y) => x.duration - y.duration));
-      plan.value = { ...plan.value, routes, sel: 0 };
-      drawPlan(false);
-    }
-    await loadTraffic(routes.flatMap((r) => simplify(r.line.coords, 1500)), undefined, routes.flatMap((r) => r.roads.flatMap((x) => x.refs)));
-    if (ctl.signal.aborted) return;
-    // Una copia de cada ruta: las tarjetas solo se vuelven a pintar si cambia el objeto
-    if (await addZones(routes)) routes = routes.map((r) => ({ ...r }));
-    if (ctl.signal.aborted) return;
-    const hazards = Object.fromEntries(routes.map((r) => [r.id, alertsOf(r)]));
-    plan.value = { ...plan.value, routes, hazards };
-    await dodge(stops, ctl);
+    await enrich(routes, stops, ctl);
   } catch (e) {
     if (isAbort(e) || ctl.signal.aborted) return;
     plan.value = { ...plan.value, loading: false, error: (e as Error).message || 'No se ha podido calcular la ruta.' };
   }
+}
+
+/** Lo que mejora unas rutas que ya se están viendo, sin hacer esperar. */
+async function enrich(routes: Route[], stops: LngLat[], ctl: AbortController) {
+  // Lo que sigue mejora la respuesta sin hacer esperar: tráfico, radares, incidencias y cortes
+  const key = settings.value.trafficKey;
+  if (key) {
+    const live = await Promise.all(routes.map((r) => withTraffic(r, key).catch(() => r)));
+    if (ctl.signal.aborted) return;
+    routes = tag(live.sort((x, y) => x.duration - y.duration));
+    plan.value = { ...plan.value, routes, sel: 0 };
+    drawPlan(false);
+  }
+  await loadTraffic(routes.flatMap((r) => simplify(r.line.coords, 1500)), undefined, routes.flatMap((r) => r.roads.flatMap((x) => x.refs)));
+  if (ctl.signal.aborted) return;
+  // Una copia de cada ruta: las tarjetas solo se vuelven a pintar si cambia el objeto
+  if (await addZones(routes)) routes = routes.map((r) => ({ ...r }));
+  if (ctl.signal.aborted) return;
+  const hazards = Object.fromEntries(routes.map((r) => [r.id, alertsOf(r)]));
+  plan.value = { ...plan.value, routes, hazards };
+  await dodge(stops, ctl);
+}
+/** Unas rutas que ya estaban calculadas, puestas otra vez en pantalla: se miran de nuevo el tráfico y los avisos, que sí pueden haber cambiado. */
+export function showPlan(p: Partial<Plan>) {
+  planCtl?.abort();
+  const ctl = (planCtl = new AbortController());
+  plan.value = { ...plan.value, ...p, loading: false, error: '' };
+  drawPlan(true);
+  const x = plan.value, a = x.from?.at ?? me() ?? x.routes[0]?.line.coords[0];
+  if (a && x.routes.length) void enrich(x.routes, [a, ...x.stops.map((s) => s.at)], ctl).catch(() => {});
 }
 
 const alertsOf = (r: Route) => [...onRoute(r), ...truckOnRoute(r), ...zonesOnRoute(r)].sort((x, y) => x.d - y.d);

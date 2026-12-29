@@ -58,6 +58,9 @@
             android:supportsPictureInPicture="true"
             android:windowSoftInputMode="adjustResize">
 
+            <!-- En ventana libre (tablets, plegables, modo escritorio): cómo se abre y hasta dónde se puede encoger -->
+            <layout android:defaultWidth="480dp" android:defaultHeight="720dp" android:gravity="center" android:minWidth="230dp" android:minHeight="260dp" />
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

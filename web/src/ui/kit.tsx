@@ -102,10 +102,13 @@ export function Choice<T extends string | number>({ value, options, onChange, la
 // --- medidas de la ventana ---------------------------------------------------------------------------------
 
 export const size = signal({ w: 0, h: 0 });
+/** En la ventana flotante de Atajo (la que queda al minimizar en ruta) solo se ve el cartel, la velocidad y el mapa. */
+export const pip = signal(false);
+/** Vuelve a mirar cuánto mide la ventana. Solo cambia algo si de verdad ha cambiado. */
+export const upd = () => { if (size.peek().w !== innerWidth || size.peek().h !== innerHeight) size.value = { w: innerWidth, h: innerHeight }; };
 /** márgenes del sistema: barra de estado, barra de gestos, cámara */
 export const safe = signal({ top: 0, right: 0, bottom: 0, left: 0 });
 if (typeof window !== 'undefined') {
-  const upd = () => (size.value = { w: innerWidth, h: innerHeight });
   upd();
   addEventListener('resize', upd);
 }

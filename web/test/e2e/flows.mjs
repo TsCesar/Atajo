@@ -1091,6 +1091,39 @@ await test('ajustes: permisos y espacio tal como los da el teléfono; vaciar lo 
   assert.ok(await filas() > 0, 'la búsqueda no ha guardado nada'); await p.click('text=Vaciar lo guardado de paso'); await p.waitForSelector('text=/Liberados|No había casi nada/', { timeout: 15000 }); assert.equal(await filas(), 0);
   assert.equal(JSON.parse(await p.evaluate(() => localStorage.getItem('sitios'))).home.name, 'Casa'); return p;
 });
+// --- ventanas y volver a la aplicación (RC4-030, 031 y 032) ---
+/** La página se esconde, como al minimizar. */
+const esconde = (p, si = true) => p.evaluate((si) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => si }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (si ? 'hidden' : 'visible') }); document.dispatchEvent(new Event('visibilitychange')); }, si);
+await test('Android cierra la aplicación por detrás mirando una ruta: al volver está la misma ruta, sin volver a pedirla', async () => {
+  const p = await open({ info: { again: true } }); await plan(p, [-3.62, 40.4522]); const card = await p.locator('.route-card').allInnerTexts(), n = calls.filter((x) => /valhalla1.*route/.test(x)).length; assert.ok(card.length);
+  if (card.length > 1) await p.click('.route-card >> nth=1'); await p.waitForTimeout(1500); await esconde(p); await p.waitForTimeout(500);
+  await p.reload(); await p.waitForSelector('.route-card', { timeout: 15000 }); const now = async () => (await p.locator('.route-card').allInnerTexts()).join('|').replace(/a las \d+:\d+/g, ''), was = card.join('|').replace(/a las \d+:\d+/g, ''); for (let i = 0; i < 40 && (await now()) !== was; i++) await p.waitForTimeout(150); assert.equal(await now(), was); assert.equal(calls.filter((x) => /valhalla1.*route/.test(x)).length, n, 'ha vuelto a pedir la ruta');
+  if (card.length > 1) assert.ok(await p.locator('.route-card >> nth=1').evaluate((e) => e.classList.contains('on')), 'no es la que estaba elegida');
+  assert.ok(await p.evaluate(() => window.__mapa.data.route.features.length > 0), 'la ruta no está en el mapa'); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); return p;
+});
+await test('y mirando la ficha de un sitio de una lista: vuelven la lista, el sitio y los marcadores; si la abre la persona de nuevas, empieza limpia', async () => {
+  const p = await open({ world: { datos: lugares }, info: { again: true } }); await buscar(p, 'veterinarios'); await p.keyboard.press('Enter'); await p.waitForSelector('.sheet .row:has-text("Clínica Veterinaria Sol")', { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.sheet .busy'), null, { timeout: 15000 });
+  await p.click('.sheet .row:has-text("Hospital Veterinario Retiro")'); await p.waitForSelector('.place h1:text-is("Hospital Veterinario Retiro")'); await esconde(p); await p.waitForTimeout(400); await p.reload();
+  await p.waitForSelector('.place h1:text-is("Hospital Veterinario Retiro")', { timeout: 15000 }); await p.evaluate(() => window.__atajo('back')); await p.waitForSelector('.sheet .row:has-text("Clínica Veterinaria Sol")', { timeout: 15000 }); await p.waitForFunction(() => window.__mapa.data.places?.features.length >= 3, null, { timeout: 15000 });
+  await esconde(p); await p.waitForTimeout(300); await p.context().addInitScript(() => { const i = window.AtajoNative.info; window.AtajoNative.info = () => JSON.stringify({ ...JSON.parse(i()), again: false }); });
+  await p.reload(); await p.waitForSelector('.find-box'); await p.waitForTimeout(1500); assert.equal(await p.locator('.sheet .row:has-text("Clínica Veterinaria Sol")').count(), 0); assert.equal(await p.evaluate(() => localStorage.getItem('en-pantalla')), null); return p;
+});
+await test('la ventana cambia de tamaño: el mapa y la página se ajustan solos, sin que nadie toque, y con el mapa donde estaba', async () => {
+  const p = await open(); await p.waitForTimeout(1500); const c0 = await p.evaluate(() => { const c = window.__mapa.map.getCenter(); return [c.lng, c.lat, window.__mapa.map.getZoom()]; });
+  for (const [w, h] of [[830, 393], [600, 500], [260, 340], [1280, 800], [393, 830]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.waitForFunction(([w, h]) => { const m = window.__mapa.map, c = m.getCanvas(), r = m.getPixelRatio(), b = c.getBoundingClientRect(); return Math.abs(c.width - w * r) < 2 && Math.abs(c.height - h * r) < 2 && Math.abs(b.width - w) < 1 && Math.abs(b.height - h) < 1; }, [w, h], { timeout: 1500 });
+    const o = await p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, Math.round(document.querySelector('.app').getBoundingClientRect().width)]); assert.ok(o[0] <= 0 && o[1] === w, `${w}×${h}: ${o}`);
+  }
+  const c1 = await p.evaluate(() => { const c = window.__mapa.map.getCenter(); return [c.lng, c.lat, window.__mapa.map.getZoom()]; }); assert.ok(Math.abs(c1[0] - c0[0]) < 0.004 && Math.abs(c1[1] - c0[1]) < 0.004 && Math.abs(c1[2] - c0[2]) < 0.05, `${c0} → ${c1}`);
+  // Arrastrando el borde: veinte medidas seguidas, y la última es la que queda
+  for (let i = 0; i < 20; i++) { await p.setViewportSize({ width: 393 + i * 9, height: 830 - i * 11 }); await p.waitForTimeout(16); } await p.waitForFunction(() => { const m = window.__mapa.map, c = m.getCanvas(); return Math.abs(c.width - 564 * m.getPixelRatio()) < 2 && Math.abs(c.height - 621 * m.getPixelRatio()) < 2; }, null, { timeout: 1500 }); return p;
+});
+await test('minimizar en ruta con los ajustes abiertos: en la ventana flotante se ve la ruta, no una pantalla vacía', async () => {
+  const p = await open(); await plan(p, [-3.62, 40.4522]); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await drive(p, path(A, [-3.62, 40.4522]).slice(0, 6), { v: 14, every: 25 });
+  await p.evaluate(() => window.__atajo('link', 'atajo:gasolineras')).catch(() => {}); await p.waitForTimeout(700); await p.evaluate(() => { window.__atajo('pip', true); }); await p.setViewportSize({ width: 200, height: 266 }); await p.evaluate(() => window.__atajo('window', null)); await p.waitForTimeout(900);
+  const v = await p.evaluate(() => { const m = document.querySelector('#map'), s = document.querySelector('.sign'), r = s?.getBoundingClientRect(); return { oculto: getComputedStyle(m).visibility, hojas: [...document.querySelectorAll('.sheet, .page, .modal')].filter((e) => e.offsetParent || getComputedStyle(e).display !== 'none').length, cartel: r && [r.left, r.right, r.bottom].map(Math.round), w: innerWidth }; });
+  assert.equal(v.oculto, 'visible'); assert.equal(v.hojas, 0); assert.ok(v.cartel && v.cartel[0] >= 0 && v.cartel[1] <= 200 && v.cartel[2] < 133, JSON.stringify(v)); return p;
+});
 // --- el mapa y los dedos (RC4-002, 003, 010 y 016) ---
 /**
  * Dedos de verdad, al ritmo de una mano y sin esperar a que la app conteste. Dice lo que ha hecho el mapa ANTES de levantarlos, que es lo que ve

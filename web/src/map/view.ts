@@ -95,6 +95,8 @@ class MapView {
       minZoom: 2,
       maxZoom: 20,
       attributionControl: false,
+      // Del tamaño se ocupa keepSize(): MapLibre lo cambia en cuanto se entera, y con un dedo puesto eso cancela el gesto
+      trackResize: false,
       fadeDuration: this.q.fade,
       dragRotate: GL1 ? (true as never) : { around: 'pointer' },
       // Más allá de 2,4 la nitidez extra no se aprecia y el coste se dispara (ver quality.ts)
@@ -122,7 +124,8 @@ class MapView {
     this.puck = new Marker({ element: this.puckEl, pitchAlignment: 'map', rotationAlignment: 'map', subpixelPositioning: true });
     this.gestures();
     this.watch(map);
-    document.addEventListener('visibilitychange', () => !document.hidden && this.wake());
+    this.keepSize(map);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) return; this.refit(); this.wake(); });
     this.wake();
   }
 
@@ -146,6 +149,32 @@ class MapView {
 
   /** Con el dedo puesto. Si lo que se tocaba desaparece de la pantalla, el aviso de que se levanta no llega nunca: a los cuatro segundos sin noticias, se da por levantado. */
   private get held() { return this.fingers > 0 && performance.now() - this.touched < 4000; }
+  /**
+   * El mapa, siempre a la medida de su hueco: al girar, al partir la pantalla, al arrastrar el borde de una ventana o al pasar a la flotante. Mientras
+   * se ajusta, lo que ya estaba dibujado cubre el hueco nuevo (app.css), así que no se ven franjas. Se mira también al volver a la aplicación y
+   * cuando avisa Android: en una ventana flotante recién abierta la página podía no enterarse hasta que alguien la tocaba (RC4-030).
+   */
+  private keepSize(map: GlMap) {
+    const el = map.getContainer();
+    let last = 0, timer = 0;
+    const fits = () => { const c = map.getCanvas(), r = map.getPixelRatio(); return Math.abs(c.width - el.clientWidth * r) < 2 && Math.abs(c.height - el.clientHeight * r) < 2; };
+    const go = () => {
+      timer = 0;
+      if (this.covered || !el.clientWidth || !el.clientHeight || fits()) return;
+      if (this.held) return void (timer = window.setTimeout(go, 100));
+      last = performance.now();
+      this.resizing = true;
+      try { map.resize(); map.redraw(); } finally { this.resizing = false; }
+      this.wake();
+    };
+    // Arrastrando el borde de una ventana llegan decenas de medidas por segundo: se rehace el mapa a un ritmo que el equipo aguante, y siempre con la última
+    this.refit = () => { if (timer) return; const wait = Math.max(90, this.cpu * 2.5) - (performance.now() - last); if (wait <= 0) go(); else timer = window.setTimeout(go, wait); };
+    new ResizeObserver(() => this.refit()).observe(el);
+    addEventListener('resize', () => this.refit());
+  }
+  /** Comprueba que el mapa mide lo que tiene que medir, y si no, lo ajusta. */
+  refit: () => void = () => {};
+
   /** ¿Hay un gesto en marcha, o el impulso que deja? */
   private get busy() { return this.held || this.map.isMoving(); }
   /** Hace algo que obliga a rehacer el mapa (otra resolución, otro estilo): ya, o en cuanto acabe el gesto en marcha. */
@@ -193,7 +222,7 @@ class MapView {
     this.covered = on;
     const el = this.map.getContainer();
     Object.assign(el.style, on ? { width: `${el.clientWidth}px`, height: `${el.clientHeight}px`, visibility: 'hidden' } : { width: '', height: '', visibility: '' });
-    if (!on) { this.map.triggerRepaint(); this.wake(); }
+    if (!on) { this.refit(); this.map.triggerRepaint(); this.wake(); }
   }
 
   /** Cambia la calidad gráfica sin recargar el mapa (el estilo lo cambia set()). */

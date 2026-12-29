@@ -22,7 +22,7 @@ import { saved, settings } from './state/settings.ts';
 import { ArrivedCard, FreeView, NavMenu, NavView, ReportSheet } from './ui/navview.tsx';
 import { FilterLayer } from './ui/filters.tsx';
 import { Credit, Explore, LocationCard, MapControls, TopChips } from './ui/explore.tsx';
-import { Icon, landscape, safe } from './ui/kit.tsx';
+import { Icon, landscape, pip, safe, upd as measure } from './ui/kit.tsx';
 import { afterPaint } from './util/paint.ts';
 import { About, CameraSheet, HazardSheet, LayersSheet, Licenses } from './ui/panels.tsx';
 import { Advanced, Settings, UsagePage } from './ui/settings.tsx';
@@ -43,6 +43,7 @@ import { AllCategories, FoundPage } from './ui/data.tsx';
 import { parseLink, type AvoidKey, type LinkAction, type Target } from './api/links.ts';
 import { conn, netInfo, netIs } from './state/net.ts';
 import { keepFresh } from './state/updates.ts';
+import { forgetScreens, keepScreens, reopenScreens } from './state/reopen.ts';
 import { refreshFlags } from './state/features.ts';
 import { getJson } from './api/http.ts';
 import './state/eta.ts';
@@ -69,10 +70,11 @@ function App() {
   // Con una pantalla que lo tapa entero, el mapa descansa (cuando ha terminado de entrar: hasta entonces se ve por detrás)
   useLayoutEffect(() => {
     const p = document.querySelector('.app > .page');
-    if (!p) return view.cover(false);
+    // En la ventana flotante las pantallas se quitan y se ve el mapa, aunque se minimizara con los ajustes abiertos
+    if (!p || pip.value) return view.cover(false);
     const t = setTimeout(() => { const r = p.getBoundingClientRect(); view.cover(p.isConnected && r.width >= innerWidth - 1 && r.height >= innerHeight - 1); }, 280);
     return () => clearTimeout(t);
-  }, [s.id]);
+  }, [s.id, pip.value]);
   return (
     <div class={`app ${landscape() ? 'land' : ''} ${driving ? 'driving' : ''} ${cut ? 'cut' : ''}`}>
       <div id="map" />
@@ -136,7 +138,11 @@ function insets(i: { top: number; right: number; bottom: number; left: number })
   for (const k of ['top', 'right', 'bottom', 'left'] as const) root.style.setProperty(`--sa${k[0]}`, `${i[k]}px`);
 }
 on('insets', insets);
-on('pip', (b: boolean) => root.classList.toggle('pip', b));
+// La ventana ha cambiado: de forma (flotante, partida), de tamaño o de sitio. Android avisa varias veces mientras se coloca; se mira lo que mide y,
+// si el mapa no encaja, se ajusta. Sin esperar a que nadie toque la pantalla
+const window_ = () => { measure(); view.refit(); };
+on('pip', (b: boolean) => { root.classList.toggle('pip', b); pip.value = b; window_(); });
+on('window', window_);
 
 effect(() => {
   const st = settings.value;
@@ -333,6 +339,8 @@ if (gl !== 'ok') {
 } else {
   /** El sistema cerró la página en plena ruta y la parte nativa sigue en marcha */
   let midway = false;
+  /** Es la ventana de antes, que cerró Android: se vuelve a la pantalla en la que se estaba */
+  let before = false;
   if (host) try {
     const i = JSON.parse(host.info());
     if (i.insets) insets(i.insets);
@@ -341,6 +349,7 @@ if (gl !== 'ok') {
     if (i.battery === false) batteryFree.value = false;
     if (i.darkOff) darkOff.value = true;
     midway = !!i.resume;
+    before = !!i.again && !midway;
     if (i.power) power.value = i.power;
     if (i.net) netIs(i.net);
     if (settings.value.voiceName || settings.value.voiceRate !== 1) host.setVoice(settings.value.voiceName, settings.value.voiceRate);
@@ -365,6 +374,8 @@ if (gl !== 'ok') {
       host.ready();
     } else if (__DEV__) requestLocation();
     void takeUpTrip(midway);
+    if (before) void reopenScreens().catch(() => {}); else forgetScreens();
+    document.addEventListener('visibilitychange', () => document.hidden && keepScreens());
     setInterval(() => !session.value && view.map && document.visibilityState === 'visible' && loadAround(), 60e3);
     // Ajustes remotos de funciones: como mucho una vez al día, en segundo plano, para el próximo arranque
     setTimeout(() => void refreshFlags((u) => getJson(u, { timeout: 8000 })), 15000);

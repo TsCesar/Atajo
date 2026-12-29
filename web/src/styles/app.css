@@ -81,6 +81,8 @@ em { font-style: normal; }
 .app { position: fixed; inset: 0; overflow: clip; user-select: none; -webkit-user-select: none; }
 #map { position: absolute; inset: 0; font-family: Overpass, sans-serif; background: #eef0eb; }
 [data-theme='dark'] #map { background: #1a2126; }
+/* Al cambiar la ventana de tamaño, lo ya dibujado llena el hueco nuevo sin deformarse hasta que el mapa se vuelve a dibujar a su medida */
+#map .maplibregl-canvas { width: 100% !important; height: 100% !important; object-fit: cover; }
 
 /* --- botones --- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 0 18px; border-radius: 13px; font-weight: 700; font-size: calc(17px * var(--ts, 1)); white-space: nowrap; transition: transform 0.09s, background 0.15s; }
