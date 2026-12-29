@@ -3,6 +3,7 @@
  * llena la pantalla; ahí siguen, dando vueltas, lo que tarde de verdad en prepararse, con lo que se está haciendo y cuánto queda. Todo eso pasa
  * a la vez que el cálculo, que no lo espera: si acaba antes, el viaje sale antes. Nada de esto vuelve a colocar la página: son transformaciones.
  */
+import { msg } from '../i18n/index.ts';
 import { render } from 'preact';
 import { backers } from '../state/app.ts';
 import { building, cancelTrip } from '../state/trip.ts';
@@ -21,7 +22,7 @@ const after = (a: Animation | undefined) => (a ? a.finished.then(() => {}, () =>
  */
 export async function prepare<T>(from: HTMLElement | null, work: () => Promise<T>, show: (v: T) => void): Promise<T> {
   const btn = from?.getBoundingClientRect(), full = level(), box = document.createElement('div');
-  box.className = 'prep'; box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Preparando el viaje');
+  box.className = 'prep'; box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', msg('viaje.preparando'));
   last = null;
   const task = work();
   document.body.append(box);
@@ -95,9 +96,9 @@ function Panel() {
       <div class="prep-in">
         <div class="prep-sky"><Star c="a" s={76} /><span class="orb o1"><Star c="b" s={30} /></span><span class="orb o2"><Star c="c" s={20} /></span><span class="orb o3"><Star c="d" s={13} /></span></div>
         <div class="prep-text">
-          <p role="status">{b?.step ?? 'Preparando el viaje'}</p>
+          <p role="status">{b?.step ?? msg('viaje.preparando_el_viaje')}</p>
           <span class="prep-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={b ? Math.round((b.done / b.total) * 100) : 0}><i style={{ transform: `scaleX(${b ? Math.max(0.03, b.done / b.total) : 0.03})` }} /></span>
-          <button type="button" onClick={cancelTrip}>Cancelar</button>
+          <button type="button" onClick={cancelTrip}>{msg('comun.cancelar')}</button>
         </div>
       </div>
     </>

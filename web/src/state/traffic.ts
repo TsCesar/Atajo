@@ -1,4 +1,4 @@
-import { clock } from '../i18n/index.ts';
+import { clock, msg } from '../i18n/index.ts';
 import { computed, signal } from '@preact/signals';
 import { motorized, type Camera, type Hazard, type Route } from '../types.ts';
 import { cameras as fetchCameras, dgtRadars, incidents as fetchIncidents, osmRadars } from '../api/feeds.ts';
@@ -98,7 +98,7 @@ export function onRoute(route: Route): RouteHazard[] {
   if (motor) list.push(...radarList.value);
   // Si ya no son recientes, cada una lo dice: en la tarjeta, en la lista y en la voz
   const old = trafficState.value === 'old' ? trafficHour() : '';
-  list.push(...incidentList.value.filter((h) => motor || h.kind === 'closed').map((h) => (old ? { ...h, stale: old, detail: [`Dato de las ${old}`, h.detail].filter(Boolean).join('. ') } : h)));
+  list.push(...incidentList.value.filter((h) => motor || h.kind === 'closed').map((h) => (old ? { ...h, stale: old, detail: [msg('trafico.dato_de_las', { old }), h.detail].filter(Boolean).join('. ') } : h)));
   const box = 0.02;
   let w = 180, s = 90, e = -180, n = -90;
   for (const [x, y] of route.line.coords) {

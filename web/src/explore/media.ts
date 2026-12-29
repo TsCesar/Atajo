@@ -2,7 +2,7 @@
  * Textos, datos y fotos de un sitio para visitar: Wikipedia (CC BY-SA 4.0), Wikidata (CC0) y Wikimedia Commons
  * (la licencia y el autor de cada foto se enseñan con ella). Lo que no exista en las fuentes no se enseña.
  */
-import { num } from '../i18n/index.ts';
+import { msg, num } from '../i18n/index.ts';
 import { unit } from '../i18n/units.ts';
 import type { Sight } from '../api/explore.ts';
 import { getJson } from '../api/http.ts';
@@ -87,15 +87,15 @@ export function readPhotos(j: any): Photo[] {
   return (j?.query?.pages ?? []).flatMap((p: any) => {
     const i = p.imageinfo?.[0], m = i?.extmetadata ?? {}, lic = strip(m.LicenseShortName?.value ?? '');
     if (!i?.thumburl || !/^image\/(jpeg|png|webp|tiff)$/.test(i.mime ?? '') || (i.width ?? 0) < 600 || !FREE.test(lic)) return [];
-    return [{ file: bare(String(p.title)), thumb: i.thumburl, full: i.url, author: strip(m.Artist?.value ?? '').slice(0, 90) || strip(m.Credit?.value ?? '').slice(0, 90) || 'Autor desconocido', license: lic.slice(0, 40), ...(m.LicenseUrl?.value ? { licenseUrl: m.LicenseUrl.value } : {}), page: i.descriptionurl, title: strip(m.ObjectName?.value ?? '').slice(0, 90) }];
+    return [{ file: bare(String(p.title)), thumb: i.thumburl, full: i.url, author: strip(m.Artist?.value ?? '').slice(0, 90) || strip(m.Credit?.value ?? '').slice(0, 90) || msg('guias.autor_desconocido'), license: lic.slice(0, 40), ...(m.LicenseUrl?.value ? { licenseUrl: m.LicenseUrl.value } : {}), page: i.descriptionurl, title: strip(m.ObjectName?.value ?? '').slice(0, 90) }];
   });
 }
 /** Fotos de un sitio: la principal, las de su categoría en Commons y, si faltan, las hechas allí mismo. */
 export async function photosOf(s: Sight, signal?: AbortSignal, max = 12): Promise<Photo[]> {
   const ask = (q: string) => getJson(`${COMMONS}${q}${PROPS}`, { signal, timeout: 10000 }).then(readPhotos).catch((e) => { if (signal?.aborted) throw e; return [] as Photo[]; });
   const cat = s.wd ? getJson(`https://www.wikidata.org/w/api.php?action=wbgetclaims&format=json&origin=*&entity=${s.wd}&property=P373`, { signal, timeout: 8000 }).then((j) => j?.claims?.P373?.[0]?.mainsnak?.datavalue?.value as string | undefined).catch(() => undefined) : Promise.resolve(undefined);
-  const main = s.image?.file ? ask(`&titles=${encodeURIComponent('File:' + s.image.file)}`) : Promise.resolve([]);
-  const c = await cat, more = c ? await ask(`&generator=categorymembers&gcmtype=file&gcmlimit=${max + 10}&gcmtitle=${encodeURIComponent('Category:' + c)}`) : [];
+  const main = s.image?.file ? ask(`&titles=${encodeURIComponent(msg('guias.file') + s.image.file)}`) : Promise.resolve([]);
+  const c = await cat, more = c ? await ask(`&generator=categorymembers&gcmtype=file&gcmlimit=${max + 10}&gcmtitle=${encodeURIComponent(msg('guias.category') + c)}`) : [];
   const out = [...(await main), ...more];
   if (out.length < 4) out.push(...(await ask(`&generator=geosearch&ggsnamespace=6&ggscoord=${s.at[1]}|${s.at[0]}&ggsradius=80&ggslimit=${max}`)));
   return [...new Map(out.map((p) => [p.file, p])).values()].slice(0, max);
@@ -103,7 +103,7 @@ export async function photosOf(s: Sight, signal?: AbortSignal, max = 12): Promis
 /** Autor y licencia de varias fotos a la vez (hasta 50 por petición). */
 export async function credits(files: string[], signal?: AbortSignal): Promise<Map<string, Photo>> {
   const out = new Map<string, Photo>();
-  for (let i = 0; i < files.length; i += 40) for (const p of readPhotos(await getJson(`${COMMONS}&titles=${encodeURIComponent(files.slice(i, i + 40).map((f) => 'File:' + bare(f)).join('|'))}${PROPS}`, { signal, timeout: 15000 }).catch(() => null))) out.set(p.file, p);
+  for (let i = 0; i < files.length; i += 40) for (const p of readPhotos(await getJson(`${COMMONS}&titles=${encodeURIComponent(files.slice(i, i + 40).map((f) => msg('guias.file') + bare(f)).join('|'))}${PROPS}`, { signal, timeout: 15000 }).catch(() => null))) out.set(p.file, p);
   return out;
 }
 
@@ -117,15 +117,15 @@ export async function factsOf(wd: string, signal?: AbortSignal): Promise<{ k: st
   const lab = need.length ? (await getJson(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=labels&languages=es|en&ids=${need.join('|')}`, { signal, timeout: 10000 }).catch(() => null))?.entities ?? {} : {};
   const names = (p: string, n = 3) => items(p, n).map((q) => lab[q]?.labels?.es?.value ?? lab[q]?.labels?.en?.value).filter(Boolean).join(', ');
   const out: { k: string; v: string }[] = [], t = best('P571')[0]?.mainsnak.datavalue.value;
-  if (t) { const y = parseInt(t.time.slice(0, t.time.indexOf('-', 1)), 10), a = Math.abs(y); out.push({ k: 'Época', v: t.precision >= 9 ? `${a}${y < 0 ? ' a. C.' : ''}` : t.precision === 7 ? `Siglo ${roman(Math.ceil(a / 100))}${y < 0 ? ' a. C.' : ''}` : t.precision === 8 ? `Década de ${a}` : `Hacia ${a}${y < 0 ? ' a. C.' : ''}` }); }
-  if (names('P84')) out.push({ k: items('P84').length > 1 ? 'Arquitectos' : 'Arquitecto', v: names('P84') });
-  if (names('P170', 2)) out.push({ k: 'Autor', v: names('P170', 2) });
-  if (names('P149')) out.push({ k: 'Estilo', v: names('P149') });
+  if (t) { const y = parseInt(t.time.slice(0, t.time.indexOf('-', 1)), 10), a = Math.abs(y); out.push({ k: msg('guias.epoca'), v: t.precision >= 9 ? `${a}${y < 0 ? ' a. C.' : ''}` : t.precision === 7 ? msg('guias.siglo', { siglo: roman(Math.ceil(a / 100)), x: y < 0 ? ' a. C.' : '' }) : t.precision === 8 ? msg('guias.decada_de', { a }) : msg('guias.hacia', { a, x: y < 0 ? ' a. C.' : '' }) }); }
+  if (names('P84')) out.push({ k: msg('guias.arquitecto', { n: items('P84').length }), v: names('P84') });
+  if (names('P170', 2)) out.push({ k: msg('guias.autor'), v: names('P170', 2) });
+  if (names('P149')) out.push({ k: msg('guias.estilo'), v: names('P149') });
   const h = best('P2048')[0]?.mainsnak.datavalue.value;
-  if (h?.unit?.endsWith('Q11573')) out.push({ k: 'Altura', v: unit(+h.amount, 'meter', 2) });
+  if (h?.unit?.endsWith('Q11573')) out.push({ k: msg('guias.altura'), v: unit(+h.amount, 'meter', 2) });
   const v = best('P1174').map((x) => ({ n: +x.mainsnak.datavalue.value.amount, y: x.qualifiers?.P585?.[0]?.datavalue?.value?.time?.slice(1, 5) })).filter((x) => x.n > 0 && x.y).sort((a, b) => b.y.localeCompare(a.y))[0];
-  if (v) out.push({ k: 'Visitantes', v: `${num(v.n)} en ${v.y}` });
-  if (names('P1435', 2)) out.push({ k: 'Protección', v: names('P1435', 2) });
+  if (v) out.push({ k: msg('guias.visitantes'), v: msg('guias.en', { n: num(v.n), y: v.y }) });
+  if (names('P1435', 2)) out.push({ k: msg('guias.proteccion'), v: names('P1435', 2) });
   return out;
 }
 const roman = (n: number) => [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce((s, [v, r]) => { while (n >= (v as number)) { s += r; n -= v as number; } return s; }, '');

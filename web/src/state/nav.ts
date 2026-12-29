@@ -1,3 +1,4 @@
+import { msg } from '../i18n/index.ts';
 import { batch, signal } from '@preact/signals';
 import { fetchRoutes as plainRoutes, type RouteRequest } from '../api/routing.ts';
 import { limitHere, truckOnRoute, truckRoutes } from './truck.ts';
@@ -9,7 +10,7 @@ import { NavEngine, Simulator, type NavState } from '../nav/engine.ts';
 import { insertIndex } from '../nav/smartstops.ts';
 import { conn, onOffline, onReconnect } from './net.ts';
 import { regionFor } from '../offline/regions.ts';
-import { fmtClock, fmtDist, fmtDur, heading, sayDist, target } from '../nav/phrases.ts';
+import { fmtClock, fmtDist, fmtDur, heading, sayDist, target, sayDur } from '../nav/phrases.ts';
 import { hazardPhrase } from '../nav/sayings.ts';
 import { maneuverPng } from '../ui/maneuver.ts';
 import { motorized } from '../types.ts';
@@ -160,8 +161,8 @@ export function start(route: Route, stops: Place[], simulate = false, again = fa
   locationMode(simulate ? 'browse' : 'nav');
   useCompass(route.mode === 'foot');
   host?.screenOn(true);
-  host?.navStart(JSON.stringify({ title: 'Navegando', text: stops[stops.length - 1]?.name ?? '' }));
-  say({ text: route.source === 'sendero' ? `${stops[stops.length - 1]?.name ?? 'Ruta a pie'}: ${fmtDist(route.distance).replace('km', 'kilómetros')}, unas ${fmtDur(route.duration)} andando. Sigue la línea.` : again ? `Sigo con la ruta hacia ${stops[stops.length - 1]?.name ?? 'tu destino'}.` : engine.intro(), prio: 1 });
+  host?.navStart(JSON.stringify({ title: msg('ruta.navegando'), text: stops[stops.length - 1]?.name ?? '' }));
+  say({ text: route.source === 'sendero' ? msg('ruta.unas_andando_sigue_la_linea', { nombre: stops[stops.length - 1]?.name ?? msg('ruta.ruta_a_pie'), dist: sayDist(route.distance), dur: sayDur(route.duration) }) : again ? msg('ruta.sigo_con_la_ruta_hacia', { nombre: stops[stops.length - 1]?.name ?? msg('ruta.tu_destino') }) : engine.intro(), prio: 1 });
 
   // Sin una posición de ahora mismo no se da ninguna por buena: el motor espera a que llegue, y la pantalla lo dice
   const f = fix.value, now = gpsNow(), c = route.line.coords[0];
@@ -327,8 +328,8 @@ let lastPng = '';
 function notify(s: NavState, before: NavState | null) {
   if (!host || !session.value) return;
   const m = s.next, t = m ? target(m) : {};
-  const title = rerouting.value ? 'Recalculando la ruta' : m ? `${fmtDist(s.toNext)}  ${t.hacia ?? t.por ?? heading(m)}` : 'Navegando';
-  const text = `${m ? heading(m) + '. ' : ''}Llegada ${fmtClock(s.eta)}, quedan ${fmtDist(s.remaining)} y ${fmtDur(s.left)}`;
+  const title = rerouting.value ? msg('ruta.recalculando_la_ruta') : m ? `${fmtDist(s.toNext)}  ${t.hacia ?? t.por ?? heading(m)}` : msg('ruta.navegando');
+  const text = msg('ruta.llegada_quedan_y', { rumbo: m ? heading(m) + '. ' : '', hora: fmtClock(s.eta), dist: fmtDist(s.remaining), dur: fmtDur(s.left) });
   const key = title + text;
   if (key === lastNote) return;
   lastNote = key;
@@ -343,7 +344,7 @@ function askIfStill(s: NavState) {
     passed.add(x.h.id);
     const h = x.h;
     prompt.value = {
-      id: h.id, title: `${h.label}: ¿sigue ahí?`, hazard: h, yes: 'Sí', no: 'Ya no', until: Date.now() + 9000,
+      id: h.id, title: msg('ruta.sigue_ahi', { que: h.label }), hazard: h, yes: msg('ruta.si'), no: msg('ruta.ya_no'), until: Date.now() + 9000,
       onYes: () => vote(h.id, true),
       onNo: () => vote(h.id, false),
     };
@@ -373,10 +374,10 @@ export function placeHazards() {
   if (!cut) return;
   knownClosures.add(cut.h.id);
   const left = cut.d - d;
-  say({ text: `Atención: ${cut.h.label.toLowerCase()} a ${sayDist(left)}. ¿Quieres esquivarlo?`, prio: 1, chime: 'alert' });
+  say({ text: msg('ruta.atencion_a_quieres_esquivarlo', { que: cut.h.label.toLowerCase(), dist: sayDist(left) }), prio: 1, chime: 'alert' });
   const exclude = [cut.h.at, ...(cut.h.to ? [cut.h.to] : [])];
   const ask = (detail: string, onYes: () => void) => {
-    prompt.value = { id: cut.h.id, title: `${cut.h.label} a ${fmtDist(left)}`, detail, hazard: cut.h, yes: 'Esquivarlo', no: 'Seguir', until: Date.now() + 25000, onYes };
+    prompt.value = { id: cut.h.id, title: msg('ruta.que_a_dist', { que: cut.h.label, dist: fmtDist(left) }), detail, hazard: cut.h, yes: msg('ruta.esquivarlo'), no: msg('ruta.seguir'), until: Date.now() + 25000, onYes };
   };
   const why = [cut.h.road, cut.h.detail].filter(Boolean).join(', ');
   const f = fix.value;
@@ -386,7 +387,7 @@ export function placeHazards() {
     .then(([alt]) => {
       if (session.value !== ses) return;
       const s = nav.value, dt = alt.duration - (s?.left ?? alt.duration), dm = alt.distance - (s?.remaining ?? alt.distance);
-      const cost = `${dt >= 30 ? `${fmtDur(dt)} más` : dt <= -30 ? `${fmtDur(-dt)} menos` : 'Mismo tiempo'} · ${dm >= 0 ? '+' : '−'}${fmtDist(Math.abs(dm))} · llegada ${fmtClock(Date.now() + alt.duration * 1000)}`;
+      const cost = `${dt >= 30 ? msg('ruta.mas', { dur: fmtDur(dt) }) : dt <= -30 ? `${fmtDur(-dt)} menos` : msg('ruta.mismo_tiempo')} · ${dm >= 0 ? '+' : '−'}${fmtDist(Math.abs(dm))} · llegada ${fmtClock(Date.now() + alt.duration * 1000)}`;
       ask(why ? `${why}\n${cost}` : cost, () => applyRoute(alt, ses));
     })
     .catch(() => session.value === ses && ask(why, () => fix.value && reroute(fix.value, exclude)));
@@ -426,7 +427,7 @@ async function upgradeOnline(ses: Session, f: Fix) {
     if (r.source === 'offline' || session.value !== ses || rerouting.value) return;
     const route = settings.value.trafficKey ? await withTraffic(r, settings.value.trafficKey).catch(() => r) : r;
     applyRoute(route, ses);
-    toastSay('Conexión recuperada: ruta puesta al día');
+    toastSay(msg('ruta.conexion_recuperada_ruta_puesta_al_dia'));
   } catch { /* se sigue con la ruta sin conexión */ }
 }
 
@@ -447,7 +448,7 @@ export async function reroute(f: Fix, exclude: LngLat[] = []) {
   if (!ses || rerouting.value) return;
   // Un sendero no se cambia por otro camino: se dice, y la pantalla enseña hacia dónde queda
   if (ses.route.source === 'sendero') {
-    if (Date.now() > offTold) say({ text: 'Te has salido del sendero.', prio: 1, chime: 'alert' });
+    if (Date.now() > offTold) say({ text: msg('ruta.te_has_salido_del_sendero'), prio: 1, chime: 'alert' });
     offTold = Date.now() + 90e3;
     return;
   }
@@ -493,7 +494,7 @@ export function stopsWith(ses: Session, p: Place): Place[] {
 export async function addStop(p: Place): Promise<boolean> {
   const ses = session.value, f = origin();
   if (!ses || !f) return false;
-  if (ses.route.source === 'sendero') { toastSay('A una ruta señalizada no se le pueden añadir paradas: termina la ruta y ve desde aquí'); return false; }
+  if (ses.route.source === 'sendero') { toastSay(msg('ruta.a_una_ruta_senalizada_no_se_le_pueden')); return false; }
   const stops = stopsWith(ses, p);
   rerouting.value = true;
   try {
@@ -503,10 +504,10 @@ export async function addStop(p: Place): Promise<boolean> {
     if (session.value !== ses) return false;
     swap(route, ses, stops);
     view.showStops(stops.map((x, k, a) => ({ at: x.at, icon: k === a.length - 1 ? 'flag-checkered' : 'marker' })));
-    toastSay(`Parada añadida: ${p.name}`);
+    toastSay(msg('comun.parada_anadida', { nombre: p.name }));
     return true;
   } catch {
-    toastSay('No se ha podido añadir la parada: sigues con la ruta de antes');
+    toastSay(msg('ruta.no_se_ha_podido_anadir_la_parada'));
     return false;
   } finally {
     rerouting.value = false;
@@ -585,7 +586,7 @@ export function startFree() {
   stopFix = onFix(onFree);
   locationMode('nav');
   host?.screenOn(true);
-  host?.navStart(JSON.stringify({ title: 'Modo conducción', text: 'Avisos de radares y tráfico activados' }));
+  host?.navStart(JSON.stringify({ title: msg('ruta.modo_conduccion'), text: msg('ruta.avisos_de_radares_y_trafico_activados') }));
   view.set({ driving: true });
   view.cursor(settings.value.cursor);
   view.startFollow();

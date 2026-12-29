@@ -1,4 +1,5 @@
 /** Guías para llevar sin conexión: los sitios de una zona con sus textos y una foto de cada uno (autor y licencia incluidos). */
+import { msg } from '../i18n/index.ts';
 import { signal } from '@preact/signals';
 import type { Sight } from '../api/explore.ts';
 import { request } from '../api/http.ts';
@@ -31,7 +32,7 @@ async function adoptOld() {
     const o = JSON.parse(localStorage.getItem('explore-guia') ?? 'null') as { at: LngLat; saved: number; list: Sight[] } | null;
     if (!o) return;
     const list = (Array.isArray(o.list) ? o.list : []).filter((x) => x?.id && x.name && Array.isArray(x.at)).map((x) => ({ ...x, image: undefined }));
-    if (list.length && Array.isArray(o.at)) await tx('guias', 'readwrite', (s) => s.put({ id: 'rc2', name: 'Guía guardada', at: o.at, saved: o.saved || Date.now(), ver: '', n: list.length, photos: 0, bytes: JSON.stringify(list).length, list } satisfies GuideRow));
+    if (list.length && Array.isArray(o.at)) await tx('guias', 'readwrite', (s) => s.put({ id: 'rc2', name: msg('guides.guia_guardada'), at: o.at, saved: o.saved || Date.now(), ver: '', n: list.length, photos: 0, bytes: JSON.stringify(list).length, list } satisfies GuideRow));
     localStorage.removeItem('explore-guia');
   } catch { /* se intenta otra vez la próxima */ }
 }

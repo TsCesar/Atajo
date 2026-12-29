@@ -3,6 +3,7 @@
  * sitios, cada uno con su dibujo, mientras la guía se carga debajo. En cuanto hay algo que enseñar se abre, haya llegado hasta donde haya llegado:
  * la animación acompaña a la espera, no la hace.
  */
+import { msg } from '../i18n/index.ts';
 import { effect, untracked } from '@preact/signals';
 import { render } from 'preact';
 import { view } from '../map/view.ts';
@@ -37,7 +38,7 @@ export function discover(from: HTMLElement | null, go: () => void) {
   const now = haveTour({ k: 'near', at: me() ?? view.center });
   const box = document.createElement('div'), W = innerWidth, H = innerHeight, cx = tile.left + tile.width / 2, cy = tile.top + tile.height / 2;
   box.className = now ? 'disc now' : 'disc';
-  render(<><i class="disc-fill" />{!now && <div class="disc-in"><Scout /><p role="status">Descubriendo qué ver</p></div>}<span class="disc-eye"><Icon n="binoculars" s={24} /></span></>, box);
+  render(<><i class="disc-fill" />{!now && <div class="disc-in"><Scout /><p role="status">{msg('guias.descubriendo_que_ver')}</p></div>}<span class="disc-eye"><Icon n="binoculars" s={24} /></span></>, box);
   document.body.append(box);
   const fill = box.querySelector<HTMLElement>('.disc-fill')!, eye = box.querySelector<HTMLElement>('.disc-eye')!, d = tile.width, R = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) + 8, big = `scale(${((R * 2) / d).toFixed(2)})`;
   fill.style.cssText = `left:${cx - d / 2}px;top:${cy - d / 2}px;width:${d}px;height:${d}px`;

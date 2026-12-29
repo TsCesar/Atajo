@@ -1,3 +1,4 @@
+import { msg } from '../i18n/index.ts';
 import type { LngLat } from '../util/geo.ts';
 import { getJson } from './http.ts';
 
@@ -12,9 +13,9 @@ export interface Weather {
 }
 
 const WMO: [number[], string, string, boolean][] = [
-  [[0], 'Despejado', 'sun', false], [[1, 2], 'Nubes y claros', 'cloud-sun', false], [[3], 'Nublado', 'cloud', false], [[45, 48], 'Niebla', 'cloud-fog', true],
-  [[51, 53, 55, 61, 80], 'Lluvia débil', 'cloud-rain', false], [[63, 65, 81, 82], 'Lluvia', 'cloud-rain', true], [[56, 57, 66, 67], 'Lluvia helada', 'cloud-snow', true],
-  [[71, 73, 75, 77, 85, 86], 'Nieve', 'cloud-snow', true], [[95, 96, 99], 'Tormenta', 'cloud-lightning', true],
+  [[0], msg('ficha.despejado'), 'sun', false], [[1, 2], msg('ficha.nubes_y_claros'), 'cloud-sun', false], [[3], msg('ficha.nublado'), 'cloud', false], [[45, 48], msg('ficha.niebla'), 'cloud-fog', true],
+  [[51, 53, 55, 61, 80], msg('ficha.lluvia_debil'), 'cloud-rain', false], [[63, 65, 81, 82], msg('ficha.lluvia'), 'cloud-rain', true], [[56, 57, 66, 67], msg('ficha.lluvia_helada'), 'cloud-snow', true],
+  [[71, 73, 75, 77, 85, 86], msg('ficha.nieve'), 'cloud-snow', true], [[95, 96, 99], msg('ficha.tormenta'), 'cloud-lightning', true],
 ];
 export function weatherOf(code: number, temp: number, day: number): Weather {
   const w = WMO.find(([c]) => c.includes(code)) ?? WMO[2];

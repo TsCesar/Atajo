@@ -1,3 +1,4 @@
+import { msg } from '../i18n/index.ts';
 import type { HazardKind } from '../types.ts';
 
 /** Tipos de aviso y validación de lo que manda un servidor (sin dependencias: se prueba aparte). */
@@ -9,12 +10,12 @@ export interface ReportKind {
 }
 
 export const REPORTS: ReportKind[] = [
-  { kind: 'radar', label: 'Radar móvil', ttl: 120 },
-  { kind: 'police', label: 'Control policial', ttl: 60 },
-  { kind: 'accident', label: 'Accidente', ttl: 90 },
-  { kind: 'jam', label: 'Atasco', ttl: 45 },
-  { kind: 'object', label: 'Peligro en la vía', ttl: 180 },
-  { kind: 'closed', label: 'Calle cortada', ttl: 720 },
+  { kind: 'radar', label: msg('avisos.radar_movil'), ttl: 120 },
+  { kind: 'police', label: msg('comun.control_policial'), ttl: 60 },
+  { kind: 'accident', label: msg('avisos.accidente'), ttl: 90 },
+  { kind: 'jam', label: msg('avisos.atasco'), ttl: 45 },
+  { kind: 'object', label: msg('avisos.peligro_en_la_via'), ttl: 180 },
+  { kind: 'closed', label: msg('avisos.calle_cortada'), ttl: 720 },
 ];
 
 export interface Row {

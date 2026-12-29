@@ -211,7 +211,7 @@ export async function freshen(p: Place, signal?: AbortSignal, force = false): Pr
 export async function checkNow(p: Place) {
   const [web, map] = await Promise.all([checkWeb(p).catch(() => null), freshen(p, undefined, true)]);
   if (web) patchPlace(p.id, (x) => ({ ...x, tags: { ...(x.tags ?? {}), ...web.tags }, live: x.live && { ...x.live, checked: Date.now() } }));
-  const news = web?.changed.length ? msg('comprobar.actualizado', { que: listAnd(web.changed) }) : map === 'cambios' ? 'Datos actualizados' : web || map === 'igual' ? 'Comprobado: sin cambios' : 'No hay ninguna fuente en línea donde comprobarlo ahora';
+  const news = web?.changed.length ? msg('comprobar.actualizado', { que: listAnd(web.changed) }) : map === 'cambios' ? msg('app.datos_actualizados') : web || map === 'igual' ? msg('app.comprobado_sin_cambios') : msg('app.no_hay_ninguna_fuente_en_linea_donde');
   say(news);
 }
 
@@ -230,7 +230,7 @@ function fillAddress(p: Place) {
 export function openPoint(at: LngLat) {
   placeCtl?.abort();
   const ctl = (placeCtl = new AbortController());
-  const p: Place = { id: `pt:${at.map((x) => x.toFixed(6)).join()}`, name: 'Punto en el mapa', icon: 'marker', at };
+  const p: Place = { id: `pt:${at.map((x) => x.toFixed(6)).join()}`, name: msg('app.punto_en_el_mapa'), icon: 'marker', at };
   host?.vibrate(18);
   openPlace(p, { fly: false });
   reverse(at, ctl.signal)
@@ -289,9 +289,9 @@ export function directions(to: Place, from: Place | null = null) {
 /** Abre en el planificador una ruta GPX de otra app: sus puntos de ruta o, de un track, puntos repartidos. */
 export function importGpx(text: string) {
   const g = parseGpx(text);
-  if (!g) return say('Ese archivo no tiene una ruta GPX que Atajo entienda');
+  if (!g) return say(msg('app.ese_archivo_no_tiene_una_ruta_gpx_que'));
   const l = stopsFromGpx(g).map((x, i): Place => ({ id: `gpx:${i}:${x.at.join()}`, name: x.name, kind: 'Punto de la ruta GPX', icon: 'marker', at: x.at }));
-  if (session.value) return say('Termina la ruta actual para abrir otra');
+  if (session.value) return say(msg('app.termina_la_ruta_actual_para_abrir_otra'));
   directions(l[l.length - 1]);
   editPlan({ stops: l });
   say(g.points.length > l.length ? msg('gpx.puntos_de', { nombre: g.name, n: l.length, total: g.points.length }) : msg('gpx.puntos', { nombre: g.name, n: l.length }));
@@ -310,7 +310,7 @@ export async function compute() {
   const ctl = (planCtl = new AbortController());
   const p = plan.value, a = p.from?.at ?? me();
   if (!a) {
-    plan.value = { ...p, routes: [], loading: false, error: 'Todavía no sé dónde estás. Activa la ubicación o elige un punto de salida.' };
+    plan.value = { ...p, routes: [], loading: false, error: msg('app.todavia_no_se_donde_estas_activa_la') };
     return;
   }
   if (!p.stops.length) return;
@@ -328,7 +328,7 @@ export async function compute() {
     await enrich(routes, stops, ctl);
   } catch (e) {
     if (isAbort(e) || ctl.signal.aborted) return;
-    plan.value = { ...plan.value, loading: false, error: (e as Error).message || 'No se ha podido calcular la ruta.' };
+    plan.value = { ...plan.value, loading: false, error: (e as Error).message || msg('app.no_se_ha_podido_calcular_la_ruta') };
   }
 }
 
@@ -376,8 +376,8 @@ export async function avoidZones(r: Route) {
   await addZones(l);
   const ok = l.find((x) => !zonesOf(x).some((z) => z.v.can === 'no'));
   plan.value = { ...plan.value, loading: false };
-  if (!ok) return say('No hay otra ruta que evite la zona sin entrar en ella', undefined, undefined, 6000);
-  const x: Route = { ...ok, id: `${ok.id}-z`, tag: 'Evita la zona', areas };
+  if (!ok) return say(msg('app.no_hay_otra_ruta_que_evite_la_zona_sin'), undefined, undefined, 6000);
+  const x: Route = { ...ok, id: `${ok.id}-z`, tag: msg('app.evita_la_zona'), areas };
   plan.value = { ...plan.value, routes: [x, ...p.routes].slice(0, 3), sel: 0, hazards: { ...plan.value.hazards, [x.id]: alertsOf(x) } };
   drawPlan(true);
 }
@@ -398,7 +398,7 @@ async function dodge(stops: LngLat[], ctl: AbortController) {
   if (!alt || ctl.signal.aborted) return;
   const hz = onRoute(alt);
   if (hz.some((x) => x.h.kind === 'closed')) return;
-  const r: Route = { ...alt, id: alt.id + '-d', avoids: cuts[0].h.road ?? 'la carretera cortada' };
+  const r: Route = { ...alt, id: alt.id + '-d', avoids: cuts[0].h.road ?? msg('app.la_carretera_cortada') };
   plan.value = { ...plan.value, routes: [r, ...plan.value.routes].slice(0, 3), sel: 0, hazards: { ...plan.value.hazards, [r.id]: hz } };
   drawPlan(true);
 }
@@ -408,7 +408,7 @@ function tag(routes: Route[]): Route[] {
   const anyToll = routes.some((r) => r.tolls.length);
   return routes.map((r) => ({
     ...r,
-    tag: r.duration === fast ? 'La más rápida' : anyToll && !r.tolls.length ? 'Sin peajes' : r.distance === short ? 'La más corta' : undefined,
+    tag: r.duration === fast ? msg('app.la_mas_rapida') : anyToll && !r.tolls.length ? msg('app.sin_peajes') : r.distance === short ? msg('app.la_mas_corta') : undefined,
   }));
 }
 
@@ -439,12 +439,12 @@ export function go(simulate = false) {
     view.showRoutes([r], 0, planStops().slice(p.from ? 1 : 0));
     start(r, p.stops, simulate);
   }
-  if (!simulate && !precise.value) say('Con la ubicación aproximada no se puede guiar bien.', 'Usar la precisa', requestLocation, 12000);
+  if (!simulate && !precise.value) say(msg('app.con_la_ubicacion_aproximada_no_se'), msg('comun.usar_la_precisa'), requestLocation, 12000);
   else if (!simulate && !batteryFree.value && !localStorage.getItem('aviso-bateria')) {
     // Algunos fabricantes cierran las apps en segundo plano aunque estén guiando: se avisa una vez
     localStorage.setItem('aviso-bateria', '1');
-    say('Para que Android no corte la ruta con la pantalla apagada, quita a Atajo el ahorro de batería.', 'Ajustar', openBatterySettings, 14000);
-  } else if (!simulate && darkOff.value) say('Tienes puesto el ahorro de batería: en este móvil apaga el GPS al apagar la pantalla. Déjala encendida o quítalo durante el viaje.', undefined, undefined, 12000);
+    say(msg('app.para_que_android_no_corte_la_ruta_con'), msg('app.ajustar'), openBatterySettings, 14000);
+  } else if (!simulate && darkOff.value) say(msg('app.tienes_puesto_el_ahorro_de_bateria_en'), undefined, undefined, 12000);
 }
 
 export function drive() {
@@ -459,7 +459,7 @@ export function endTrip() {
   home();
   // Un toque sin querer en marcha no debe dejar a nadie sin ruta
   if (ses && !ses.sim && left > 300) {
-    say('Ruta terminada', 'Reanudar', () => {
+    say(msg('app.ruta_terminada'), msg('app.reanudar'), () => {
       view.showRoutes([ses.route], 0, ses.stops.map((s, i, a) => ({ at: s.at, icon: i === a.length - 1 ? 'flag-checkered' : 'marker' })));
       start(ses.route, ses.stops);
       if (fix.value) reroute(fix.value);
@@ -615,7 +615,7 @@ export async function takeUpTrip(auto: boolean) {
   };
   if (auto) return again();
   offered = () => void again();
-  const ask = () => { if (offered && !session.value) say(`Ibas hacia ${trip.stops[trip.stops.length - 1].name}`, 'Seguir', takeIt, 15000); };
+  const ask = () => { if (offered && !session.value) say(msg('app.ibas_hacia', { nombre: trip.stops[trip.stops.length - 1].name }), msg('app.seguir'), takeIt, 15000); };
   // Android puede haber vuelto a abrir la aplicación con la pantalla apagada: hasta que se encienda no lo vería nadie
   if (document.visibilityState === 'visible') ask();
   else document.addEventListener('visibilitychange', ask, { once: true });
@@ -629,6 +629,6 @@ function takeIt() {
 }
 on('seguir', takeIt);
 
-export const parkedPlace = (): Place | null => (saved.value.parked ? { id: 'parked', name: 'Tu coche', kind: 'Aparcamiento', icon: 'car', at: saved.value.parked.at, tags: {} } : null);
-export const setHome = (p: Place) => batch(() => { save({ home: p }); say('Casa guardada'); });
-export const setWork = (p: Place) => batch(() => { save({ work: p }); say('Trabajo guardado'); });
+export const parkedPlace = (): Place | null => (saved.value.parked ? { id: 'parked', name: msg('app.tu_coche'), kind: 'Aparcamiento', icon: 'car', at: saved.value.parked.at, tags: {} } : null);
+export const setHome = (p: Place) => batch(() => { save({ home: p }); say(msg('app.casa_guardada')); });
+export const setWork = (p: Place) => batch(() => { save({ work: p }); say(msg('app.trabajo_guardado')); });

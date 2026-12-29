@@ -3,6 +3,7 @@
  * el teléfono de quien las hace y, si hay servidor de la comunidad, se envían a moderación: a los demás solo
  * les llegan cuando alguien las aprueba y salen en la siguiente versión de los datos.
  */
+import { msg } from '../i18n/index.ts';
 import { effect, signal } from '@preact/signals';
 import { getJson, request } from '../api/http.ts';
 import { kvGet } from '../offline/db.ts';
@@ -15,13 +16,13 @@ import { settings } from './settings.ts';
 
 export type FixKind = 'cerrado' | 'trasladado' | 'horario' | 'direccion' | 'ubicacion' | 'falta' | 'acceso' | 'duplicado';
 export const FIXES: { k: FixKind; label: string; ask?: string; need?: 'text' | 'at' | 'both'; icon: string }[] = [
-  { k: 'cerrado', label: 'Ha cerrado', ask: 'Desde cuándo, o qué hay ahora (opcional)', icon: 'x-circle' },
-  { k: 'trasladado', label: 'Se ha trasladado', ask: 'Dirección nueva, si la sabes', icon: 'arrows-clockwise' },
-  { k: 'horario', label: 'El horario está mal', ask: 'Horario correcto (p. ej. lunes a viernes de 9 a 14)', need: 'text', icon: 'clock' },
-  { k: 'direccion', label: 'La dirección está mal', ask: 'Dirección correcta', need: 'text', icon: 'map-pin' },
-  { k: 'ubicacion', label: 'No está en ese punto', need: 'at', icon: 'crosshair-simple' },
-  { k: 'acceso', label: 'La entrada está en otro sitio', ask: 'Por dónde se entra', need: 'at', icon: 'sign-in' },
-  { k: 'duplicado', label: 'Está repetido', icon: 'copy' },
+  { k: 'cerrado', label: msg('correccion.ha_cerrado'), ask: msg('correccion.desde_cuando_o_que_hay_ahora_opcional'), icon: 'x-circle' },
+  { k: 'trasladado', label: msg('correccion.se_ha_trasladado'), ask: msg('correccion.direccion_nueva_si_la_sabes'), icon: 'arrows-clockwise' },
+  { k: 'horario', label: msg('correccion.el_horario_esta_mal'), ask: msg('correccion.horario_correcto_p_ej_lunes_a_viernes'), need: 'text', icon: 'clock' },
+  { k: 'direccion', label: msg('correccion.la_direccion_esta_mal'), ask: msg('correccion.direccion_correcta'), need: 'text', icon: 'map-pin' },
+  { k: 'ubicacion', label: msg('correccion.no_esta_en_ese_punto'), need: 'at', icon: 'crosshair-simple' },
+  { k: 'acceso', label: msg('correccion.la_entrada_esta_en_otro_sitio'), ask: msg('correccion.por_donde_se_entra'), need: 'at', icon: 'sign-in' },
+  { k: 'duplicado', label: msg('correccion.esta_repetido'), icon: 'copy' },
 ];
 export interface Fix {
   id: string;

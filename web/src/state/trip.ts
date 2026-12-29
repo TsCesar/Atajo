@@ -75,11 +75,11 @@ async function fuelPerKm(at: LngLat, mode: TripMode): Promise<{ perKm: number; f
   const s = settings.value;
   if ((mode !== 'car' && mode !== 'moto') || !s.consumption) return { perKm: 0, from: '' };
   const prov = provinceAt(at)?.id, l = prov ? (await stationsIn(prov).catch(() => [])).flatMap((x) => x.prices[s.fuel] ?? []).sort((a, b) => a - b) : [];
-  return l.length ? { perKm: (s.consumption / 100) * l[Math.floor(l.length / 2)], from: `${money(l[Math.floor(l.length / 2)], 'EUR', { min: 3, max: 3 })}/l, mediana de hoy en la provincia` } : { perKm: 0, from: '' };
+  return l.length ? { perKm: (s.consumption / 100) * l[Math.floor(l.length / 2)], from: msg('viaje.l_mediana_de_hoy_en_la_provincia', { precio: money(l[Math.floor(l.length / 2)], 'EUR', { min: 3, max: 3 }) }) } : { perKm: 0, from: '' };
 }
 const spentOf = (t: Trip) => t.total;
 
-export const HERE = ['Mi ubicación', 'Centro del mapa'];
+export const HERE = [msg('comun.mi_ubicacion'), msg('viaje.centro_del_mapa')];
 /** Calcula un viaje entero. Lanza si no hay nada que ver en ninguna etapa. */
 export async function buildTrip(f: TripForm, id = `v${Date.now().toString(36)}`): Promise<SavedTrip> {
   ctl?.abort();
@@ -87,14 +87,14 @@ export async function buildTrip(f: TripForm, id = `v${Date.now().toString(36)}`)
   let done = 0;
   const at = (step: string) => { if (!g.aborted) building.value = { step, done: done++, total }; };
   try {
-    at('Preparando el viaje');
+    at(msg('viaje.preparando_el_viaje'));
     // «Viaje a León», no «Viaje a Mi ubicación»
     f = { ...f, stages: await Promise.all(f.stages.map(async (x) => (HERE.includes(x.name) ? { ...x, name: (await atlas.muniAt(x.at, g).catch(() => null))?.name.split('/')[0].trim() || (await gazetteer())?.nearest(x.at)?.name || x.name } : x))) };
     const { perKm, from } = await fuelPerKm(f.stages[0].at, f.mode), [y, m, d] = f.date.split('-').map(Number);
     let day = 0, money = f.budget;
     for (let i = 0; i < f.stages.length; i++) {
       const st = f.stages[i];
-      at(`Buscando qué ver en ${st.name}`);
+      at(msg('viaje.buscando_que_ver_en', { nombre: st.name }));
       let all = (await sightsIn(f.maxKm > 12 ? { k: 'near', at: st.at } : { k: 'dest', at: st.at, name: st.name }, g)).list;
       if (f.maxKm > 15) all = dedupe([...all, ...(await getaways(st.at, f.maxKm * 1000, g).catch(() => []))]);
       const mine = f.usePicks ? picks.value.filter((s) => dist(s.at, st.at) < Math.max(30000, f.maxKm * 1500)) : [];
@@ -106,7 +106,7 @@ export async function buildTrip(f: TripForm, id = `v${Date.now().toString(36)}`)
         freeOnly: f.freeOnly, knownPrice: f.knownPrice, budget: money === null ? undefined : Math.max(0, (money - (move?.cost ?? 0)) * (later ? here : 1)), meal: f.meal, parking: f.parking, night: f.night, perKm, lunch: f.lunch, dinner: f.dinner, access: f.access, rest: f.rest, people: Math.max(1, f.people), must: mine.map((s) => s.id), delay: move ? Math.max(0, Math.min(f.minutes * 0.7, move.min + clockShift(f.stages[i - 1].at, st.at, new Date(y, m - 1, d + day).getTime()))) : 0,
       };
       const cand = candidates(all, prefs);
-      at(`Calculando los trayectos en ${st.name}`);
+      at(msg('viaje.calculando_los_trayectos_en', { nombre: st.name }));
       const mx = cand.length ? await matrixFor([st.at, ...cand.map((s) => s.at)], f.mode, g) : straight([st.at], f.mode);
       // La última noche de una etapa que no es la última también se paga: se cuenta en el traslado
       const t = planTrip(cand, mx, prefs), extra = i < f.stages.length - 1 ? f.night / prefs.people : 0;
@@ -115,8 +115,8 @@ export async function buildTrip(f: TripForm, id = `v${Date.now().toString(36)}`)
       parts.push({ stage: st, prefs, pool: cand, mx, order: orderOf(t), trip: t, ...(move ? { move } : {}) });
       day += st.days;
     }
-    if (!parts.some((p) => p.order.some((o) => o.length))) throw new Error('No cabe ninguna visita con esas condiciones. Prueba con más tiempo, más distancia o menos filtros.');
-    at('Buscando dónde comer');
+    if (!parts.some((p) => p.order.some((o) => o.length))) throw new Error(msg('viaje.no_cabe_ninguna_visita_con_esas'));
+    at(msg('viaje.buscando_donde_comer'));
     await Promise.all(parts.map((p) => meals(p, g).catch(() => {})));
     const s: SavedTrip = { id, name: f.stages.map((x) => x.name).join(', '), t: Date.now(), form: f, parts, fuel: from || undefined };
     if (!g.aborted) trip.value = s;

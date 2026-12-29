@@ -2,6 +2,7 @@
  * Grafo de calles de una región descargada (routing.bin, generado por tools/regiones/build_region.py).
  * Todo va en arrays tipados que apuntan al mismo búfer: cargar una provincia no crea millones de objetos.
  */
+import { msg } from '../i18n/index.ts';
 import type { Mode } from '../types.ts';
 import type { Rule } from '../truck/rules.ts';
 
@@ -76,9 +77,9 @@ export const isNone = (x: number) => x === NONE;
 
 export function parseGraph(buf: ArrayBuffer): Graph {
   const dv = new DataView(buf);
-  if (buf.byteLength < 16 || String.fromCharCode(dv.getUint8(0), dv.getUint8(1), dv.getUint8(2), dv.getUint8(3)) !== 'ATJR') throw new GraphError('No es un grafo de Atajo');
+  if (buf.byteLength < 16 || String.fromCharCode(dv.getUint8(0), dv.getUint8(1), dv.getUint8(2), dv.getUint8(3)) !== 'ATJR') throw new GraphError(msg('mapas.no_es_un_grafo_de_atajo'));
   const format = dv.getUint32(4, true);
-  if (format !== 1) throw new GraphError(`Formato de región ${format} no admitido: actualiza Atajo`);
+  if (format !== 1) throw new GraphError(msg('mapas.formato_de_region_no_admitido', { v: format }));
   const headLen = dv.getUint32(8, true);
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 12, headLen)));
   let p = 12 + headLen;
@@ -92,7 +93,7 @@ export function parseGraph(buf: ArrayBuffer): Graph {
     const i = names.indexOf(name);
     if (i < 0) throw new GraphError(`Falta la sección ${name}`);
     const [off, len] = toc[i];
-    if (body + off + len > buf.byteLength) throw new GraphError('Región dañada: el fichero está incompleto');
+    if (body + off + len > buf.byteLength) throw new GraphError(msg('mapas.region_danada_el_fichero_esta'));
     return [body + off, len] as const;
   };
   const u32 = (s: string) => { const [o, l] = sec(s); return new Uint32Array(buf, o, l / 4); };

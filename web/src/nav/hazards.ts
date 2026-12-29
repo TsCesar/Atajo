@@ -1,3 +1,4 @@
+import { msg } from '../i18n/index.ts';
 import type { Hazard, HazardKind, Route } from '../types.ts';
 import { dist, type LngLat } from '../util/geo.ts';
 
@@ -133,8 +134,8 @@ export function leadDistance(kind: HazardKind, v: number): number {
 }
 
 const NAMES: Record<HazardKind, string> = {
-  radar: 'Radar', tramo: 'Radar de tramo', police: 'Control policial', accident: 'Accidente', jam: 'Retención',
-  stopped: 'Vehículo detenido', works: 'Obras', closed: 'Carretera cortada', lane: 'Carril cortado',
-  object: 'Obstáculo en la calzada', weather: 'Mal tiempo', animal: 'Animales en la calzada', event: 'Evento', truck: 'Restricción para camiones', zone: 'Zona de bajas emisiones', other: 'Incidencia',
+  radar: msg('avisos.radar'), tramo: msg('avisos.radar_de_tramo'), police: msg('comun.control_policial'), accident: msg('avisos.accidente'), jam: msg('avisos.retencion'),
+  stopped: msg('comun.vehiculo_detenido'), works: msg('avisos.obras'), closed: msg('comun.carretera_cortada'), lane: msg('avisos.carril_cortado'),
+  object: msg('comun.obstaculo_en_la_calzada'), weather: msg('avisos.mal_tiempo'), animal: msg('comun.animales_en_la_calzada'), event: msg('avisos.evento'), truck: msg('avisos.restriccion_para_camiones'), zone: msg('comun.zona_de_bajas_emisiones'), other: msg('avisos.incidencia'),
 };
 export const hazardName = (k: HazardKind) => NAMES[k];

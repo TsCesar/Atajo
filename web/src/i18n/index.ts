@@ -26,6 +26,9 @@ function plain(): Pack {
 }
 const pack: Pack = (globalThis as { __textos?: Pack }).__textos ?? plain();
 
+/** Los textos, para ponerlos por delante del código de otro hilo: allí no hay arranque.js que los cargue. */
+export const carry = (): string => `self.__textos=${JSON.stringify(pack)};\n`;
+
 /** Idioma de la interfaz (es, en, pt, zh-Hans…). */
 export const lang = pack.lang;
 export const rtl = pack.dir === 'rtl';

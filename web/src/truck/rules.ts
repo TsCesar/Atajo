@@ -10,7 +10,7 @@
  *   z mercancías peligrosas, za contaminantes del agua: no | destino | ruta · tc categoría del túnel (A-E)
  *   v velocidad máxima para camiones · c condiciones («hgv=no @ (22:00-06:00)») · f / k: solo en un sentido
  */
-import { dec } from '../i18n/index.ts';
+import { dec, msg, weekdays } from '../i18n/index.ts';
 import { openState } from '../util/hours.ts';
 
 export interface Rule {
@@ -61,31 +61,31 @@ const isHgv = (t: Truck) => t.mma > 3.5 && t.kind !== 'autocaravana';
 const joined = (t: Truck) => t.trailer || t.kind === 'articulado' || t.kind === 'trenCarretera' || t.kind === 'remolque';
 
 function basic(r: Rule, t: Truck, out: Issue[]) {
-  const over = (kind: IssueKind, lim: number | undefined, have: number, txt: string, unit: string) => { if (lim !== undefined && have > lim + 1e-6) out.push({ kind, hard: true, limit: lim, have, text: `${txt} máxima ${n1(lim)} ${unit} (tu vehículo: ${n1(have)} ${unit})` }); };
-  over('altura', r.h, t.height, 'Altura', 'm');
-  if (r.h !== undefined && t.height <= r.h && r.h - t.height < TIGHT) out.push({ kind: 'justo', hard: false, limit: r.h, have: t.height, text: `Gálibo muy justo: ${n1(r.h)} m para ${n1(t.height)} m de altura` });
-  over('anchura', r.w, t.width, 'Anchura', 'm');
-  over('longitud', r.l, t.length, 'Longitud', 'm');
-  over('masa', r.t, t.weight, 'Masa en carga', 't');
-  over('eje', r.a, t.axle, 'Masa por eje', 't');
+  const over = (kind: IssueKind, lim: number | undefined, have: number, txt: string, unit: string) => { if (lim !== undefined && have > lim + 1e-6) out.push({ kind, hard: true, limit: lim, have, text: msg('camion.maxima_tu_vehiculo', { que: txt, n1: n1(lim), unidad: unit, n12: n1(have) }) }); };
+  over('altura', r.h, t.height, msg('camion.altura'), 'm');
+  if (r.h !== undefined && t.height <= r.h && r.h - t.height < TIGHT) out.push({ kind: 'justo', hard: false, limit: r.h, have: t.height, text: msg('camion.galibo_muy_justo_m_para_m_de_altura', { n1: n1(r.h), n12: n1(t.height) }) });
+  over('anchura', r.w, t.width, msg('camion.anchura'), 'm');
+  over('longitud', r.l, t.length, msg('camion.longitud'), 'm');
+  over('masa', r.t, t.weight, msg('camion.masa_en_carga'), 't');
+  over('eje', r.a, t.axle, msg('camion.masa_por_eje'), 't');
   // La señal R-107 es para vehículos de mercancías: a una autocaravana se le avisa, no se le cierra
-  if (r.r !== undefined && t.mma > r.r) out.push(t.kind === 'autocaravana' ? { kind: 'mma', hard: false, limit: r.r, have: t.mma, text: `Prohibido a camiones de más de ${n1(r.r)} t: comprueba si la señal también afecta a autocaravanas` } : { kind: 'mma', hard: true, limit: r.r, have: t.mma, text: `Prohibido a vehículos de mercancías de más de ${n1(r.r)} t de masa máxima autorizada` });
+  if (r.r !== undefined && t.mma > r.r) out.push(t.kind === 'autocaravana' ? { kind: 'mma', hard: false, limit: r.r, have: t.mma, text: msg('camion.prohibido_a_camiones_de_mas_de_t', { n1: n1(r.r) }) } : { kind: 'mma', hard: true, limit: r.r, have: t.mma, text: msg('camion.prohibido_a_vehiculos_de_mercancias_de', { n1: n1(r.r) }) });
   if (isHgv(t)) {
-    if (r.g === 'no') out.push({ kind: 'prohibido', hard: true, text: 'Prohibido el paso a camiones' });
-    else if (r.g === 'permiso') out.push({ kind: 'permiso', hard: true, text: 'Camiones solo con autorización' });
-    else if (r.g === 'destino') out.push({ kind: 'destino', hard: false, text: 'Camiones solo para carga, descarga o acceso' });
-    else if (r.g === 'mal') out.push({ kind: 'desaconsejado', hard: false, text: 'Vía desaconsejada para camiones' });
+    if (r.g === 'no') out.push({ kind: 'prohibido', hard: true, text: msg('camion.prohibido_el_paso_a_camiones') });
+    else if (r.g === 'permiso') out.push({ kind: 'permiso', hard: true, text: msg('camion.camiones_solo_con_autorizacion') });
+    else if (r.g === 'destino') out.push({ kind: 'destino', hard: false, text: msg('camion.camiones_solo_para_carga_descarga_o') });
+    else if (r.g === 'mal') out.push({ kind: 'desaconsejado', hard: false, text: msg('camion.via_desaconsejada_para_camiones') });
   }
-  if (r.ga === 'no' && joined(t)) out.push({ kind: 'prohibido', hard: true, text: 'Prohibido a vehículos articulados' });
-  if (r.re === 'no' && joined(t)) out.push({ kind: 'prohibido', hard: true, text: 'Prohibido con remolque' });
+  if (r.ga === 'no' && joined(t)) out.push({ kind: 'prohibido', hard: true, text: msg('camion.prohibido_a_vehiculos_articulados') });
+  if (r.re === 'no' && joined(t)) out.push({ kind: 'prohibido', hard: true, text: msg('camion.prohibido_con_remolque') });
   if (t.adr.on) {
-    if (r.z === 'no') out.push({ kind: 'adr', hard: true, text: 'Prohibido a mercancías peligrosas' });
-    else if (r.z === 'destino') out.push({ kind: 'destino', hard: false, text: 'Mercancías peligrosas solo con destino en la zona' });
-    if (r.za === 'no' && t.adr.water) out.push({ kind: 'agua', hard: true, text: 'Prohibido a cargas que contaminan el agua' });
+    if (r.z === 'no') out.push({ kind: 'adr', hard: true, text: msg('camion.prohibido_a_mercancias_peligrosas') });
+    else if (r.z === 'destino') out.push({ kind: 'destino', hard: false, text: msg('camion.mercancias_peligrosas_solo_con_destino') });
+    if (r.za === 'no' && t.adr.water) out.push({ kind: 'agua', hard: true, text: msg('camion.prohibido_a_cargas_que_contaminan_el') });
     // ADR 8.6.4: el código B no puede pasar por túneles B, C, D ni E; el C, por C, D ni E; el D, por D ni E; el E, solo por E
     if (r.tc && r.tc !== 'A') {
-      if (t.adr.code && r.tc >= t.adr.code) out.push({ kind: 'tunel', hard: true, limit: r.tc, have: t.adr.code, text: `Túnel de categoría ${r.tc}: tu carga (código ${t.adr.code}) no puede pasar` });
-      else if (!t.adr.code) out.push({ kind: 'tunel', hard: false, limit: r.tc, text: `Túnel de categoría ${r.tc}: indica el código de túnel de tu carga para comprobarlo` });
+      if (t.adr.code && r.tc >= t.adr.code) out.push({ kind: 'tunel', hard: true, limit: r.tc, have: t.adr.code, text: msg('camion.tunel_de_categoria_tu_carga_codigo_no', { tc: r.tc, codigo: t.adr.code }) });
+      else if (!t.adr.code) out.push({ kind: 'tunel', hard: false, limit: r.tc, text: msg('camion.tunel_de_categoria_indica_el_codigo_de', { tc: r.tc }) });
     }
   }
 }
@@ -131,12 +131,12 @@ function conditional(list: string[], t: Truck, when: Date, out: Issue[]) {
       if (!hit.some((x) => x.hard)) continue;
       const holds = conditionHolds(m[2], t, when);
       if (holds === true) out.push(...hit.filter((x) => x.hard).map((x) => ({ ...x, text: `${x.text} (${human(m[2])})` })));
-      else if (holds === null || /\d{1,2}:\d{2}/.test(m[2])) out.push({ kind: 'horario', hard: false, text: `Restricción con horario: ${hit[0].text.toLowerCase()} (${human(m[2])})` });
+      else if (holds === null || /\d{1,2}:\d{2}/.test(m[2])) out.push({ kind: 'horario', hard: false, text: msg('camion.restriccion_con_horario', { texto: hit[0].text.toLowerCase(), cuando: human(m[2]) }) });
     }
   }
 }
 /** Condición de OpenStreetMap en español llano. */
-export const human = (c: string) => c.replace(/^\s*\(|\)\s*$/g, '').replace(/\bMo\b/g, 'lun').replace(/\bTu\b/g, 'mar').replace(/\bWe\b/g, 'mié').replace(/\bTh\b/g, 'jue').replace(/\bFr\b/g, 'vie').replace(/\bSa\b/g, 'sáb').replace(/\bSu\b/g, 'dom').replace(/\bPH\b/g, 'festivos').replace(/\bAND\b/g, 'y').replace(/weightrating\s*>\s*/g, 'más de t MMA ').replace(/weight\s*>\s*/g, 'más de t ').trim();
+export const human = (c: string) => c.replace(/^\s*\(|\)\s*$/g, '').replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su)\b/g, (d) => weekdays('short')[['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].indexOf(d)]).replace(/\bPH\b/g, msg('horas.festivos')).replace(/\bAND\b/g, msg('camion.y')).replace(/weightrating\s*>\s*([\d.]*)/g, (_, x: string) => msg('camion.mas_de_t_mma', { n: x })).replace(/weight\s*>\s*([\d.]*)/g, (_, x: string) => msg('camion.mas_de_t', { n: x })).trim();
 
 /** Todo lo que una regla le dice a un camión en un sentido de la marcha (1 el del dibujo, -1 el contrario). */
 export function evaluate(r: Rule, dir: 1 | -1, t: Truck, when = new Date()): Issue[] {

@@ -5,6 +5,7 @@
  *  - Mapa por partes desde OpenFreeMap: aquí, con 4 peticiones a la vez, 3.000 teselas y 50 MB por
  *    parte como mucho; cada parte la empieza la persona.
  */
+import { msg } from '../i18n/index.ts';
 import { unit } from '../i18n/units.ts';
 import { computed, effect, signal } from '@preact/signals';
 import { host, on } from '../native/bridge.ts';
@@ -69,13 +70,13 @@ export function useData(ids: string[]) {
 /** ¿Se puede descargar otra región? Hoy no hay límite: el registro de funciones decide (ver features.ts). */
 export function canAddRegion(): { ok: boolean; why?: string } {
   const max = limit('offline.regions');
-  return installed.value.length < max ? { ok: true } : { ok: false, why: `Tu plan permite ${max} ${max === 1 ? 'región' : 'regiones'} sin conexión` };
+  return installed.value.length < max ? { ok: true } : { ok: false, why: msg('descarga.tu_plan_permite_region_sin_conexion', { max }) };
 }
 
 /** Lo que de verdad hay que bajar: los ficheros que no están ya iguales en el teléfono. */
 export const needed = (e: CatalogEntry) => { const own = installed.value.find((r) => r.id === e.id)?.files as Record<string, { sha256?: string }> | undefined; return Object.entries(e.files).reduce((s, [n, f]) => s + (own?.[n]?.sha256 && own[n].sha256 === f.sha256 ? 0 : f.size), 0); };
 export function startPackage(e: CatalogEntry, o: { wifiOnly?: boolean; /** la empieza la aplicación: sin aviso permanente, y si se sale sigue la próxima vez */ auto?: boolean } = {}): string | null {
-  if (!host?.download) return 'Las regiones con rutas y búsqueda sin conexión necesitan la app de Android';
+  if (!host?.download) return msg('descarga.las_regiones_con_rutas_y_busqueda_sin');
   const up = installed.value.some((r) => r.id === e.id);
   if (!up) {
     const c = canAddRegion();
@@ -135,17 +136,17 @@ export function freeSpace(): number | null {
 
 /** Descarga todo lo que falta de un grupo. Devuelve un aviso si no se puede. */
 export function startGroup(g: CatalogGroup, entries: CatalogEntry[]): string | null {
-  if (!host?.download) return 'Las descargas sin conexión necesitan la app de Android';
+  if (!host?.download) return msg('descarga.las_descargas_sin_conexion_necesitan');
   const need = g.members
     .map((id) => entries.find((e) => e.id === id))
     .filter((e): e is CatalogEntry => !!e)
     .filter((e) => { const h = installed.value.find((r) => r.id === e.id); return !h || (h.version ?? '') < (e.version ?? ''); });
-  if (!need.length) return `${g.name} ya está descargada y al día`;
+  if (!need.length) return msg('descarga.ya_esta_descargada_y_al_dia', { nombre: g.name });
   const sizes = Object.fromEntries(need.map((e) => [e.id, needed(e)]));
   const bytes = Object.values(sizes).reduce((a, b) => a + b, 0), room = need.reduce((s, e) => s + Object.values(e.files).reduce((n, f) => n + f.size, 0), 0);
   const free = freeSpace();
   // Se deja un margen: la instalación se hace por partes, lo que no cambia se copia y el sistema necesita sitio
-  if (free !== null && free < room * 1.05 + 300e6) return `Hace falta ${fmtBytes(room)} libres y en el teléfono quedan ${fmtBytes(free)}. Libera espacio o descarga una provincia.`;
+  if (free !== null && free < room * 1.05 + 300e6) return msg('descarga.hace_falta_libres_y_en_el_telefono', { tam: fmtBytes(room), tam2: fmtBytes(free) });
   for (const e of need) {
     const why = startPackage(e);
     if (why) return why;
@@ -264,10 +265,10 @@ export async function startTiles(job: Omit<TileJob, 'state' | 'done' | 'total' |
     return;
   }
   if (res.failed > job.list.length * 0.02) {
-    tileJob.value = { ...cur, state: 'error', speed: 0, error: `Faltan ${res.failed} de ${job.list.length} teselas: vuelve a intentarlo con conexión (lo ya descargado no se repite)` };
+    tileJob.value = { ...cur, state: 'error', speed: 0, error: msg('descarga.faltan_de_teselas_vuelve_a_intentarlo', { n: res.failed, n2: job.list.length }) };
     return;
   }
-  if (job.box) await saveRegion({ id: job.key, name: job.parts > 1 ? `${job.name} (parte ${job.part} de ${job.parts})` : job.name, box: job.box, tiles: job.list.length, bytes: res.bytes, t: Date.now() });
+  if (job.box) await saveRegion({ id: job.key, name: job.parts > 1 ? msg('descarga.parte_de', { nombre: job.name, parte: job.part, partes: job.parts }) : job.name, box: job.box, tiles: job.list.length, bytes: res.bytes, t: Date.now() });
   tileJob.value = { ...cur, state: 'done', done: job.list.length, speed: 0, eta: 0 };
 }
 
@@ -293,14 +294,14 @@ async function partJob(j: TileJob, c: AbortController) {
       if (c.signal.aborted) throw new Error('parada');
     }
     if (ctl !== c) return;
-    if (failed) { tileJob.value = { ...tileJob.value!, state: 'error', speed: 0, error: 'Falta una parte del mapa. Vuelve a intentarlo con buena conexión.' }; return; }
+    if (failed) { tileJob.value = { ...tileJob.value!, state: 'error', speed: 0, error: msg('descarga.falta_una_parte_del_mapa_vuelve_a') }; return; }
     const box = j.box ?? ([180, 90, -180, -90] as BBox);
     await saveRegion({ id: j.key, name: j.name, box, tiles: count, bytes: total, t: Date.now(), ver: j.from![0].zone.v }, plans.flatMap((p) => p.plan.filter((t) => !p.more.has(t.key)).map((t) => t.key)));
     tileJob.value = { ...j, state: 'done', total, done: total, bytes: total, speed: 0, eta: 0 };
   } catch {
     if (ctl !== c) return;
     const cur = tileJob.value ?? j;
-    tileJob.value = c.signal.aborted ? { ...cur, state: cur.state === 'waiting' ? 'waiting' : 'paused', speed: 0 } : { ...cur, state: 'error', speed: 0, error: 'No se ha podido descargar. Comprueba la conexión y vuelve a intentarlo.' };
+    tileJob.value = c.signal.aborted ? { ...cur, state: cur.state === 'waiting' ? 'waiting' : 'paused', speed: 0 } : { ...cur, state: 'error', speed: 0, error: msg('descarga.no_se_ha_podido_descargar_comprueba_la') };
   }
 }
 
@@ -350,12 +351,12 @@ export const downloads = computed<Download[]>(() => {
   const t = tileJob.value, out: Download[] = [];
   for (const g of groupJobs.value) {
     if (t?.with === g.id) {
-      const s = comboState(t, g), map = { id: t.key, name: `Mapa de ${t.name}`, state: (t.state === 'capped' ? 'error' : t.state) as JobState, frac: t.total ? t.done / t.total : 0 };
+      const s = comboState(t, g), map = { id: t.key, name: msg('descarga.mapa_de', { nombre: t.name }), state: (t.state === 'capped' ? 'error' : t.state) as JobState, frac: t.total ? t.done / t.total : 0 };
       out.push({ key: g.id, ...s, name: t.name, ids: g.members, parts: [map, ...partsOf(g)], pause: () => pauseCombo(g), resume: () => resumeCombo(g), cancel: () => cancelCombo(g), dismiss: () => { cancelTiles(); dismissGroup(g.id); } });
     } else out.push({ key: g.id, ...groupState(g), name: g.name, ids: g.members, parts: g.members.length > 1 ? partsOf(g) : [], pause: () => pauseGroup(g), resume: () => resumeGroup(g), cancel: () => cancelGroup(g), dismiss: () => dismissGroup(g.id) });
   }
   for (const j of pkgJobs.value) if (!groupJobs.value.some((g) => g.members.includes(j.id))) out.push({ key: j.id, name: j.name, state: j.state, done: j.done, total: j.total, speed: j.speed, eta: j.eta, error: j.error, ids: [j.id], parts: [], pause: () => pausePackage(j.id), resume: () => resumePackage(j.id), cancel: () => cancelPackage(j.id), dismiss: () => {} });
-  if (t && !groupJobs.value.some((g) => g.id === t.with)) out.push({ key: t.key, name: t.parts > 1 ? `Mapa de ${t.name} · parte ${t.part} de ${t.parts}` : `Mapa de ${t.name}`, state: t.state, done: t.done, total: t.total, ...(t.from?.length ? {} : { bytes: t.bytes }), speed: t.speed, eta: t.eta, error: t.error ?? '', ids: [], parts: [], pause: pauseTiles, resume: resumeTiles, cancel: cancelTiles, dismiss: cancelTiles });
+  if (t && !groupJobs.value.some((g) => g.id === t.with)) out.push({ key: t.key, name: t.parts > 1 ? msg('descarga.mapa_de_parte_de', { nombre: t.name, parte: t.part, partes: t.parts }) : msg('descarga.mapa_de', { nombre: t.name }), state: t.state, done: t.done, total: t.total, ...(t.from?.length ? {} : { bytes: t.bytes }), speed: t.speed, eta: t.eta, error: t.error ?? '', ids: [], parts: [], pause: pauseTiles, resume: resumeTiles, cancel: cancelTiles, dismiss: cancelTiles });
   return out;
 });
 export const going = (d: Pick<Download, 'state'>) => ['downloading', 'queued', 'waiting', 'verifying'].includes(d.state);

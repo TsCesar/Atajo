@@ -1,3 +1,4 @@
+import { msg } from '../i18n/index.ts';
 import { Line, angDiff, decodePolyline, dist, type LngLat } from '../util/geo.ts';
 import { motorized, type Lane, type Maneuver, type ManeuverType, type Mode, type Modifier, type RoadSpan, type Route } from '../types.ts';
 import { isLight, type Truck } from '../truck/rules.ts';
@@ -109,7 +110,7 @@ async function offlineRoutes(r: RouteRequest): Promise<Route[] | null> {
 }
 
 export async function fetchRoutes(r: RouteRequest): Promise<Route[]> {
-  if (r.mode === 'truck' && !r.truck) throw new RouteError('Elige o crea primero el perfil de tu vehículo.');
+  if (r.mode === 'truck' && !r.truck) throw new RouteError(msg('plan.elige_o_crea_primero_el_perfil_de_tu'));
   // Sin conexión: directamente con la región descargada, sin esperar a que fallen los servidores
   if (conn.value === 'offline' && offlineRouter) {
     let routes: Route[] | null = null;
@@ -119,7 +120,7 @@ export async function fetchRoutes(r: RouteRequest): Promise<Route[]> {
       throw new RouteError(e instanceof Error ? e.message : String(e));
     }
     if (routes?.length) return routes;
-    throw new RouteError('Sin conexión, y esta ruta no está en ninguna región descargada. Descárgala en «Mapas sin conexión» para calcular rutas sin internet.');
+    throw new RouteError(msg('plan.sin_conexion_y_esta_ruta_no_esta_en'));
   }
   const ctl = new AbortController(), stop = () => ctl.abort();
   if (r.signal?.aborted) stop();
@@ -178,20 +179,20 @@ async function onlineRoutes(r: RouteRequest): Promise<Route[]> {
 
 /** Sin ruta de camión se dice, y no se ofrece la de coche: puede llevar a un puente o a una calle por los que no cabe. */
 function explainTruck(e: unknown): string {
-  const s = e instanceof HttpError && /No path|NoRoute|442/.test(e.body) ? 'No hay una ruta apta para tu vehículo entre esos puntos con las restricciones registradas.' : e instanceof HttpError && /No suitable edges|171/.test(e.body) ? 'Ningún acceso apto para tu vehículo cerca de ese punto. Prueba con la entrada de mercancías o una calle más ancha.' : explain(e);
-  return `${s} No se usa una ruta de coche en su lugar.`;
+  const s = e instanceof HttpError && /No path|NoRoute|442/.test(e.body) ? msg('plan.no_hay_una_ruta_apta_para_tu_vehiculo') : e instanceof HttpError && /No suitable edges|171/.test(e.body) ? msg('plan.ningun_acceso_apto_para_tu_vehiculo') : explain(e);
+  return msg('plan.no_se_usa_una_ruta_de_coche_en_su', { s });
 }
 
 function explain(e: unknown): string {
   if (e instanceof HttpError) {
-    if (e.kind === 'offline') return 'Sin conexión. Comprueba los datos móviles o el wifi e inténtalo otra vez.';
-    if (e.kind === 'timeout') return 'El servidor de rutas tarda demasiado. Inténtalo otra vez.';
-    if (e.status === 429) return 'Demasiadas peticiones seguidas. Espera unos segundos.';
-    if (/No path|NoRoute|442/.test(e.body)) return 'No hay ninguna ruta entre esos dos puntos con este medio de transporte.';
-    if (/No suitable edges|171|NoSegment/.test(e.body)) return 'No hay ninguna vía cerca de ese punto.';
-    if (/exceeds the max|154/.test(e.body)) return 'La distancia es demasiado larga para este medio de transporte.';
+    if (e.kind === 'offline') return msg('plan.sin_conexion_comprueba_los_datos');
+    if (e.kind === 'timeout') return msg('plan.el_servidor_de_rutas_tarda_demasiado');
+    if (e.status === 429) return msg('plan.demasiadas_peticiones_seguidas_espera');
+    if (/No path|NoRoute|442/.test(e.body)) return msg('plan.no_hay_ninguna_ruta_entre_esos_dos');
+    if (/No suitable edges|171|NoSegment/.test(e.body)) return msg('plan.no_hay_ninguna_via_cerca_de_ese_punto');
+    if (/exceeds the max|154/.test(e.body)) return msg('plan.la_distancia_es_demasiado_larga_para');
   }
-  return 'No se ha podido calcular la ruta. Inténtalo otra vez.';
+  return msg('plan.no_se_ha_podido_calcular_la_ruta');
 }
 
 // ---------------------------------------------------------------------------------------------

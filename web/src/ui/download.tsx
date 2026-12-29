@@ -17,11 +17,11 @@ export const mb = (b: number) => (b >= 1e9 ? unit(b / 1e9, 'gigabyte', 1) : b >=
 const speedOf = (b: number) => (b >= 1e6 ? unit(b / 1e6, 'megabyte-per-second', 1) : unit(Math.round(b / 1e3), 'kilobyte-per-second'));
 export const etaOf = (s: number) => (s < 0 ? '' : s < 60 ? msg('descarga.menos_de', { dur: unit(1, 'minute') }) : s < 3600 ? msg('descarga.unos', { dur: unit(Math.round(s / 60), 'minute') }) : msg('descarga.unas', { dur: unit(s / 3600, 'hour', 1) }));
 const STATE: Record<Download['state'], string> = {
-  queued: 'En cola', downloading: 'Descargando', paused: 'En pausa', waiting: 'Esperando a una red wifi', verifying: 'Comprobando que está completa',
-  done: 'Lista para usar sin conexión', error: 'Parada', cancelled: 'Cancelada', capped: 'Parte completa hasta el tope de 50\u00a0MB',
+  queued: msg('descarga.en_cola'), downloading: msg('descarga.descargando'), paused: msg('descarga.en_pausa'), waiting: msg('descarga.esperando_a_una_red_wifi'), verifying: msg('descarga.comprobando_que_esta_completa'),
+  done: msg('descarga.lista_para_usar_sin_conexion'), error: msg('descarga.parada'), cancelled: msg('descarga.cancelada'), capped: msg('descarga.parte_completa_hasta_el_tope_de_50_mb'),
 };
 const SIGN: Partial<Record<Download['state'], IconName>> = { paused: 'pause', waiting: 'wifi-slash', verifying: 'shield-check', done: 'check-circle', error: 'warning-circle', capped: 'pause' };
-export const stateOf = (s: Download['state']) => (s === 'waiting' && !netInfo.value.online ? 'Esperando a tener conexión' : STATE[s]);
+export const stateOf = (s: Download['state']) => (s === 'waiting' && !netInfo.value.online ? msg('descarga.esperando_a_tener_conexion') : STATE[s]);
 /** Nunca 100 antes de estar: el último uno por ciento es comprobar que ha llegado bien. */
 export const pctOf = (d: Pick<Download, 'done' | 'total' | 'state'>) => (d.state === 'done' ? 100 : d.total > 0 ? Math.min(99, Math.floor((d.done / d.total) * 100)) : 0);
 
@@ -61,27 +61,27 @@ export function DownloadCard({ d }: { d: Download }) {
   }, []);
   const ready = d.parts.filter((p) => p.state === 'done').length;
   return (
-    <div class={`dl-card ${d.state}`} role="group" aria-label={`Descarga de ${d.name}`} ref={el}>
+    <div class={`dl-card ${d.state}`} role="group" aria-label={msg('descarga.descarga_de', { nombre: d.name })} ref={el}>
       <div class="dl-head"><b>{d.name}</b><span class="dl-pct">{pct}<small> %</small></span></div>
       <p class="dl-state" role="status">{SIGN[d.state] && <Icon n={SIGN[d.state]!} s={17} />}{stateOf(d.state)}</p>
-      <Road pct={d.total > 0 ? (d.state === 'done' ? 100 : (d.done / d.total) * 100) : 0} state={d.state} label={`Descarga de ${d.name}`} />
+      <Road pct={d.total > 0 ? (d.state === 'done' ? 100 : (d.done / d.total) * 100) : 0} state={d.state} label={msg('descarga.descarga_de', { nombre: d.name })} />
       <dl class="dl-nums">
-        <div><dt>Descargado</dt><dd>{d.bytes !== undefined ? mb(d.bytes) : d.total > 1000 ? <Rich k="descarga.de" v={{ hecho: mb(d.done), total: mb(d.total) }} /> : '—'}</dd></div>
-        {live && <div><dt>Velocidad</dt><dd>{d.speed > 0 ? speedOf(d.speed) : '—'}</dd></div>}
-        {live && <div><dt>Queda</dt><dd>{d.eta >= 0 ? etaOf(d.eta) : 'Calculando'}</dd></div>}
+        <div><dt>{msg('descarga.descargado')}</dt><dd>{d.bytes !== undefined ? mb(d.bytes) : d.total > 1000 ? <Rich k="descarga.de" v={{ hecho: mb(d.done), total: mb(d.total) }} /> : '—'}</dd></div>
+        {live && <div><dt>{msg('descarga.velocidad')}</dt><dd>{d.speed > 0 ? speedOf(d.speed) : '—'}</dd></div>}
+        {live && <div><dt>{msg('descarga.queda_2')}</dt><dd>{d.eta >= 0 ? etaOf(d.eta) : msg('descarga.calculando')}</dd></div>}
       </dl>
       {d.error && <p class="dl-error">{d.error}</p>}
       {d.parts.length > 1 && (
         <>
-          <button type="button" class="dl-more" aria-expanded={open.value} onClick={() => (open.value = !open.value)}>{ready} de {d.parts.length} partes listas<Icon n={open.value ? 'caret-up' : 'caret-down'} s={16} /></button>
-          {open.value && <ul class="dl-parts">{d.parts.map((p) => <li key={p.id} class={p.state}><span>{p.name}</span><i>{p.state === 'done' ? <Icon n="check" s={16} /> : p.state === 'error' ? <Icon n="warning-circle" s={16} /> : p.state === 'queued' ? 'En cola' : `${Math.floor(p.frac * 100)}\u00a0%`}</i></li>)}</ul>}
+          <button type="button" class="dl-more" aria-expanded={open.value} onClick={() => (open.value = !open.value)}>{msg('descarga.de_partes_listas', { listas: ready, partes: d.parts.length })}<Icon n={open.value ? 'caret-up' : 'caret-down'} s={16} /></button>
+          {open.value && <ul class="dl-parts">{d.parts.map((p) => <li key={p.id} class={p.state}><span>{p.name}</span><i>{p.state === 'done' ? <Icon n="check" s={16} /> : p.state === 'error' ? <Icon n="warning-circle" s={16} /> : p.state === 'queued' ? msg('descarga.en_cola') : `${Math.floor(p.frac * 100)}\u00a0%`}</i></li>)}</ul>}
         </>
       )}
       <div class="dl-acts">
-        {d.state === 'waiting' && netInfo.value.online && metered.value && <Btn n="download-simple" label="Usar datos móviles" onClick={() => useData(d.ids)} />}
-        {on && d.error && <Btn n="arrows-clockwise" label="Reanudar lo parado" kind="main" onClick={d.resume} />}
-        {d.state === 'done' ? <Btn n="check" label="Hecho" kind="main" onClick={d.dismiss} /> : on ? <Btn n="pause" label="Pausar" onClick={d.pause} /> : <Btn n="play" label={d.state === 'capped' ? 'Seguir con lo que falta' : 'Reanudar'} kind="main" onClick={d.resume} />}
-        {d.state !== 'done' && <Btn n="x" label="Cancelar" onClick={d.cancel} />}
+        {d.state === 'waiting' && netInfo.value.online && metered.value && <Btn n="download-simple" label={msg('descarga.usar_datos_moviles')} onClick={() => useData(d.ids)} />}
+        {on && d.error && <Btn n="arrows-clockwise" label={msg('descarga.reanudar_lo_parado')} kind="main" onClick={d.resume} />}
+        {d.state === 'done' ? <Btn n="check" label={msg('descarga.hecho')} kind="main" onClick={d.dismiss} /> : on ? <Btn n="pause" label={msg('descarga.pausar')} onClick={d.pause} /> : <Btn n="play" label={d.state === 'capped' ? msg('descarga.seguir_con_lo_que_falta') : msg('descarga.reanudar')} kind="main" onClick={d.resume} />}
+        {d.state !== 'done' && <Btn n="x" label={msg('comun.cancelar')} onClick={d.cancel} />}
       </div>
     </div>
   );
@@ -98,7 +98,7 @@ export function DownloadStrip() {
   const l = downloads.value.filter((d) => d.state !== 'done'), d = l.find((x) => x.state === 'downloading') ?? l[0];
   if (!d) return null;
   return (
-    <button type="button" class={`dl-strip ${d.state}`} onClick={() => push({ id: 'offline' })} aria-label={`Mapas sin conexión. ${downloadLine()}`}>
+    <button type="button" class={`dl-strip ${d.state}`} onClick={() => push({ id: 'offline' })} aria-label={msg('descarga.mapas_sin_conexion', { estado: downloadLine() })}>
       <Icon n={d.state === 'downloading' || d.state === 'queued' ? 'download-simple' : SIGN[d.state] ?? 'download-simple'} s={20} />
       <span><b>{d.name}</b><small>{d.state === 'downloading' ? [`${pctOf(d)}\u00a0%`, d.speed > 0 && speedOf(d.speed), d.eta >= 0 && etaOf(d.eta)].filter(Boolean).join(' · ') : stateOf(d.state)}</small></span>
       <Icon n="caret-right" s={18} />

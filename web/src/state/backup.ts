@@ -2,6 +2,7 @@
  * Copia de seguridad de lo que es de la persona: favoritos, sitios de Explore, colecciones, viajes y vehículos.
  * Al leerla se comprueba cada dato: el archivo puede venir de cualquier sitio.
  */
+import { msg } from '../i18n/index.ts';
 import { KIND_NAMES, type Sight } from '../api/explore.ts';
 import { review } from '../truck/profiles.ts';
 import { KINDS } from '../truck/profiles.ts';
@@ -57,7 +58,7 @@ const trip = (t: any): SavedTrip | null => {
     if (![p.mx?.min, p.mx?.m].every((m: unknown) => Array.isArray(m) && m.length === n && m.every((r) => Array.isArray(r) && r.length === n && r.every((v) => v === null || Number.isFinite(v))))) return null;
     p.pool = pool;
   }
-  return { ...t, id: String(t.id).slice(0, 40), name: txt(t.name, 80) ?? 'Viaje' };
+  return { ...t, id: String(t.id).slice(0, 40), name: txt(t.name, 80) ?? msg('copia.viaje') };
 };
 
 export function makeBackup(): string {
@@ -82,8 +83,8 @@ export function restore(b: Backup): string {
   const sites = restoreExplore(b);
   if (tr.length) restoreTrips(tr);
   if (cs.length) putTruck({ list: [...truckStore.peek().list, ...cs] });
-  const parts = [[favs.length, 'favorito', 'favoritos'], [sites, 'sitio', 'sitios'], [tr.length, 'viaje', 'viajes'], [cs.length, 'vehículo', 'vehículos']].filter(([n]) => n).map(([n, a, z]) => `${n} ${n === 1 ? a : z}`);
-  return parts.length ? `Importado: ${parts.join(', ')}` : 'No había nada nuevo en la copia';
+  const parts = [[favs.length, 'favorito', 'favoritos'], [sites, 'sitio', 'sitios'], [tr.length, 'viaje', 'viajes'], [cs.length, msg('copia.vehiculo'), msg('copia.vehiculos')]].filter(([n]) => n).map(([n, a, z]) => `${n} ${n === 1 ? a : z}`);
+  return parts.length ? msg('copia.importado', { partes: parts.join(', ') }) : msg('copia.no_habia_nada_nuevo_en_la_copia');
 }
 
 /** Borra todo lo de Atajo en este teléfono, menos los mapas descargados, que se quitan desde su pantalla. */

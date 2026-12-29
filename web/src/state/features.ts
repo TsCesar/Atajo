@@ -3,6 +3,7 @@
  * todas preguntan aquí. Hoy `launchFree` está activo y todo está incluido para todos; no hay cobros.
  * Ver docs/freemium.md.
  */
+import { msg } from '../i18n/index.ts';
 export type Tier = 'free' | 'premium' | 'truck' | 'business';
 /**
  * Modalidades previstas: Free (navegación y búsqueda), Premium (turismo y funciones avanzadas), Truck (transporte
@@ -22,22 +23,22 @@ export interface Feature {
 }
 
 export const FEATURES: Feature[] = [
-  { id: 'smart-stops', name: 'Paradas inteligentes', tier: 'free', on: true, rollout: 100 },
-  { id: 'smart-stops-learning', name: 'Paradas inteligentes que aprenden de ti', tier: 'premium', on: true, rollout: 100 },
-  { id: 'smart-eta', name: 'Llegada estimada según tus viajes', tier: 'free', on: true, rollout: 100 },
-  { id: 'explore', name: 'Qué ver cerca', tier: 'free', on: true, rollout: 100 },
-  { id: 'explore-itinerary', name: 'Itinerarios de visita', tier: 'premium', on: true, rollout: 100 },
-  { id: 'explore-voice', name: 'Guía por voz', tier: 'free', on: true, rollout: 100 },
-  { id: 'offline-maps', name: 'Mapas sin conexión', tier: 'free', on: true, rollout: 100 },
-  { id: 'graphics-profiles', name: 'Perfiles gráficos', tier: 'free', on: true, rollout: 100 },
-  { id: 'trip-stats', name: 'Estadísticas de viaje', tier: 'premium', on: true, rollout: 100 },
-  { id: 'offline-routing', name: 'Rutas y búsqueda sin conexión', tier: 'free', on: true, rollout: 100 },
-  { id: 'explore-multiday', name: 'Itinerarios de varios días', tier: 'premium', on: true, rollout: 100 },
-  { id: 'smart-stops-fuel', name: 'Gasolineras por ahorro en la ruta', tier: 'free', on: true, rollout: 100 },
-  { id: 'guides', name: 'Guías turísticas descargables', tier: 'premium', on: true, rollout: 100 },
-  { id: 'truck', name: 'Rutas para camión, furgón y autocaravana, con sus restricciones', tier: 'truck', on: true, rollout: 100 },
-  { id: 'truck-plan', name: 'Jornadas, descansos, costes y varias entregas', tier: 'truck', on: true, rollout: 100 },
-  { id: 'business-links', name: 'Rutas con paradas y vehículo desde otras aplicaciones', tier: 'business', on: true, rollout: 100 },
+  { id: 'smart-stops', name: msg('comun.paradas_inteligentes'), tier: 'free', on: true, rollout: 100 },
+  { id: 'smart-stops-learning', name: msg('cuenta.paradas_inteligentes_que_aprenden_de'), tier: 'premium', on: true, rollout: 100 },
+  { id: 'smart-eta', name: msg('cuenta.llegada_estimada_segun_tus_viajes'), tier: 'free', on: true, rollout: 100 },
+  { id: 'explore', name: msg('cuenta.que_ver_cerca'), tier: 'free', on: true, rollout: 100 },
+  { id: 'explore-itinerary', name: msg('cuenta.itinerarios_de_visita'), tier: 'premium', on: true, rollout: 100 },
+  { id: 'explore-voice', name: msg('cuenta.guia_por_voz'), tier: 'free', on: true, rollout: 100 },
+  { id: 'offline-maps', name: msg('comun.mapas_sin_conexion'), tier: 'free', on: true, rollout: 100 },
+  { id: 'graphics-profiles', name: msg('cuenta.perfiles_graficos'), tier: 'free', on: true, rollout: 100 },
+  { id: 'trip-stats', name: msg('cuenta.estadisticas_de_viaje'), tier: 'premium', on: true, rollout: 100 },
+  { id: 'offline-routing', name: msg('cuenta.rutas_y_busqueda_sin_conexion'), tier: 'free', on: true, rollout: 100 },
+  { id: 'explore-multiday', name: msg('cuenta.itinerarios_de_varios_dias'), tier: 'premium', on: true, rollout: 100 },
+  { id: 'smart-stops-fuel', name: msg('cuenta.gasolineras_por_ahorro_en_la_ruta'), tier: 'free', on: true, rollout: 100 },
+  { id: 'guides', name: msg('cuenta.guias_turisticas_descargables'), tier: 'premium', on: true, rollout: 100 },
+  { id: 'truck', name: msg('cuenta.rutas_para_camion_furgon_y'), tier: 'truck', on: true, rollout: 100 },
+  { id: 'truck-plan', name: msg('cuenta.jornadas_descansos_costes_y_varias'), tier: 'truck', on: true, rollout: 100 },
+  { id: 'business-links', name: msg('cuenta.rutas_con_paradas_y_vehiculo_desde'), tier: 'business', on: true, rollout: 100 },
 ];
 
 /**

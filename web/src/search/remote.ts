@@ -5,6 +5,7 @@
  * El worker no toca la red, los ficheros ni lo guardado: se lo pide a la interfaz (`Host`), que ya sabe de permisos, turnos y
  * servicios caídos. Los bytes de los paquetes van sin copiarse. No depende del navegador: las pruebas lo usan con un MessageChannel.
  */
+import { msg } from '../i18n/index.ts';
 import type { Place } from '../types.ts';
 import type { LngLat } from '../util/geo.ts';
 import { fileOf } from '../atlas/layered.ts';
@@ -140,7 +141,7 @@ export function connect(port: Port, host: Host): Remote {
   const me: Remote = {
     ready: false,
     online: (v) => send({ t: 'online', v }),
-    close: () => { me.ready = false; for (const c of calls.values()) c.abort(); calls.clear(); for (const r of [...runs.values()]) r.end(undefined, { name: 'Error', message: 'El buscador se ha parado', kind: 'aparte' }); runs.clear(); },
+    close: () => { me.ready = false; for (const c of calls.values()) c.abort(); calls.clear(); for (const r of [...runs.values()]) r.end(undefined, { name: 'Error', message: msg('buscar.el_buscador_se_ha_parado'), kind: 'aparte' }); runs.clear(); },
     run: (text, o, onProgress) => new Promise((ok, no) => {
       const id = ++seq;
       let last: Progress | null = null;

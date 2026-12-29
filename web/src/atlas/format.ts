@@ -10,6 +10,7 @@
  * Capas: los lugares se reparten por tipo (servicios, comida, tiendas…), cada una con su rejilla
  * (quadtree). Buscar farmacias no obliga a bajar los bares.
  */
+import { msg } from '../i18n/index.ts';
 import type { LngLat } from '../util/geo.ts';
 import type { PairDir } from './pairs.ts';
 
@@ -119,8 +120,8 @@ export const HEAD = 12;
 export class AtlasError extends Error {}
 
 export function headOf(b: Uint8Array): number {
-  if (b.length < HEAD || String.fromCharCode(b[0], b[1], b[2], b[3]) !== 'ATLS') throw new AtlasError('No es un paquete de lugares');
-  if (b[4] !== 1) throw new AtlasError(`Versión ${b[4]} del paquete de lugares: hace falta una versión más nueva de Atajo`);
+  if (b.length < HEAD || String.fromCharCode(b[0], b[1], b[2], b[3]) !== 'ATLS') throw new AtlasError(msg('format.no_es_un_paquete_de_lugares'));
+  if (b[4] !== 1) throw new AtlasError(msg('format.version_del_paquete_de_lugares_hace', { b: b[4] }));
   return new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(8, true);
 }
 
@@ -164,7 +165,7 @@ export function encodeCell(l: AtlasPlace[], x0: number, y0: number, catIx: Map<s
 
 export function decodeCell(j: CellJson, x0: number, y0: number, cats: string[]): AtlasPlace[] {
   const N = j?.n?.length ?? 0;
-  if (!Array.isArray(j?.n) || !Array.isArray(j.x) || !Array.isArray(j.y) || !Array.isArray(j.c) || !Array.isArray(j.id) || j.x.length !== N || j.y.length !== N || j.c.length !== N || j.id.length !== N) throw new AtlasError('Celda dañada');
+  if (!Array.isArray(j?.n) || !Array.isArray(j.x) || !Array.isArray(j.y) || !Array.isArray(j.c) || !Array.isArray(j.id) || j.x.length !== N || j.y.length !== N || j.c.length !== N || j.id.length !== N) throw new AtlasError(msg('format.celda_danada'));
   const X = Math.round(x0 * 10), Y = Math.round(y0 * 10), u = (k: string) => unpack(j[k] as Col, N);
   const q = u('q'), s = u('s'), d = u('d'), f = u('f'), a = u('a'), pc = u('pc'), p = u('p'), w = u('w'), h = u('h'), b = u('b'), o = u('o'), i = u('i'), wd = u('wd'), t = u('t'), e = u('e'), m = j.m as number[];
   const out: AtlasPlace[] = new Array(N);
@@ -199,7 +200,7 @@ export function encodeShard(l: NameRow[], catIx: Map<string, number>, truncated 
 }
 export function decodeShard(j: ShardJson, cats: string[]): NameRow[] {
   const N = j?.n?.length ?? 0;
-  if (!Array.isArray(j?.n) || [j.x, j.y, j.c, j.m, j.L, j.r, j.j].some((a) => !Array.isArray(a) || a.length !== N)) throw new AtlasError('Índice de nombres dañado');
+  if (!Array.isArray(j?.n) || [j.x, j.y, j.c, j.m, j.L, j.r, j.j].some((a) => !Array.isArray(a) || a.length !== N)) throw new AtlasError(msg('format.indice_de_nombres_danado'));
   const q = unpack(j.q as Col, N), s = unpack(j.s as Col, N), i = unpack(j.i as Col, N), o = unpack(j.o as Col, N);
   return j.n.map((name, k) => ({
     name, at: [j.x[k] / 1e4, j.y[k] / 1e4] as LngLat, cat: cats[j.c[k]] ?? '', town: j.T[j.m[k]] ?? '', q: q[k] || 0, state: STATE_NAMES[s[k] || 0] ?? 'unico',

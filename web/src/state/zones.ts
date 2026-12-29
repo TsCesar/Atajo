@@ -1,4 +1,5 @@
 /** Zonas de bajas emisiones de una ruta: con qué vehículo se miran, y los avisos que salen de ellas. */
+import { msg } from '../i18n/index.ts';
 import type { RouteHazard } from '../nav/hazards.ts';
 import { crossed, judge, loadZones, zoneName, type Emitter, type LezHit, type Verdict } from '../nav/lez.ts';
 import { secondsAt } from '../truck/calendar.ts';
@@ -40,7 +41,7 @@ export function zonesOf(r: Route, from = Date.now()): ZoneView[] {
 /** Avisos en marcha: solo las zonas donde no se puede entrar o no se sabe. */
 export function zonesOnRoute(r: Route): RouteHazard[] {
   return zonesOf(r).filter((x) => x.v.can !== 'si' && x.h.d > 150).map(({ h, v }): RouteHazard => {
-    const x: Hazard = { id: `zona:${h.z.id}`, kind: 'zone', at: r.line.at(h.d).p, label: v.can === 'no' ? 'Zona de bajas emisiones donde tu vehículo no puede entrar' : 'Zona de bajas emisiones', detail: [zoneName(h.z), v.can === 'no' ? v.why : 'Comprueba si puedes entrar'].filter(Boolean).join('. '), src: 'oficial' };
+    const x: Hazard = { id: `zona:${h.z.id}`, kind: 'zone', at: r.line.at(h.d).p, label: v.can === 'no' ? msg('zonas.zona_de_bajas_emisiones_donde_tu') : msg('comun.zona_de_bajas_emisiones'), detail: [zoneName(h.z), v.can === 'no' ? v.why : msg('zonas.comprueba_si_puedes_entrar')].filter(Boolean).join('. '), src: 'oficial' };
     return { h: x, d: h.d };
   });
 }

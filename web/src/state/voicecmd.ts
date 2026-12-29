@@ -1,7 +1,10 @@
 import { alsoThere } from '../util/zone.ts';
 import { CATEGORIES } from '../search/catalog.ts';
 import { host, on } from '../native/bridge.ts';
-import { fmtClock, fmtDist, fmtDur, heading, sayDist } from '../nav/phrases.ts';
+import { cap, low, msg } from '../i18n/index.ts';
+import { catName } from '../i18n/kinds.ts';
+import { limitOf } from '../i18n/units.ts';
+import { action, fmtClock, sayDist, sayDur } from '../nav/phrases.ts';
 import { isYes, parseVoice, type VoiceCmd } from '../nav/voicecmd.ts';
 import { directions, openCategory, openSights, push, say as toast, sheet } from './app.ts';
 import { isKind, openAsk, readAsk, sayAsk } from './ask.ts';
@@ -25,9 +28,9 @@ let waiting: false | 'orden' | 'confirmar' = false, until = 0;
 const expect = (w: 'orden' | 'confirmar') => { waiting = w; until = Date.now() + 20000; };
 
 export function listenCommand() {
-  if (!host?.dictate) return toast('El dictado por voz necesita la app de Android');
+  if (!host?.dictate) return toast(msg('mando.solo_app'));
   expect('orden');
-  host.dictate('¿Qué necesitas? Por ejemplo: busca una gasolinera, ¿cuánto falta?');
+  host.dictate(msg('mando.que_necesitas'));
 }
 
 /** Botón de voz del coche o de los auriculares: contesta a lo que se esté proponiendo o escucha una orden. */
@@ -44,11 +47,11 @@ on('dictated', (t: string) => {
 export function confirmCancel(answer: string): string {
   if (session.value && isYes(answer)) {
     stop(false);
-    toast('Ruta terminada por voz');
-    say({ text: 'Ruta terminada.', prio: 1 });
+    toast(msg('mando.terminada_por_voz'));
+    say({ text: msg('mando.terminada'), prio: 1 });
     return 'terminada';
   }
-  say({ text: 'Sigo con la ruta.', prio: 1 });
+  say({ text: msg('mando.sigo'), prio: 1 });
   return 'sigue';
 }
 
@@ -60,64 +63,64 @@ export async function runCommand(c: VoiceCmd): Promise<string> {
   };
   switch (c.kind) {
     case 'left':
-      return s ? speak(`Llegada a las ${fmtClock(s.eta)}${ses?.stops.length ? alsoThere(ses.stops[ses.stops.length - 1].at, s.eta) : ''}. Quedan ${fmtDist(s.remaining)}, unos ${fmtDur(s.left)}.`) : speak('No hay ninguna ruta en marcha.');
+      return s ? speak(msg('mando.cuanto_falta', { hora: fmtClock(s.eta) + (ses?.stops.length ? alsoThere(ses.stops[ses.stops.length - 1].at, s.eta) : ''), dist: sayDist(s.remaining), dur: sayDur(s.left) })) : speak(msg('mando.sin_ruta'));
     case 'repeat':
-      return s?.next ? speak(`${sayDist(s.toNext)}, ${heading(s.next)}`) : speak('Sigue por esta vía.');
+      return s?.next ? speak(cap(msg('guia.en', { dist: sayDist(s.toNext), accion: action(s.next) }))) : speak(msg('mando.sigue_via'));
     case 'cancel':
-      if (!ses) return speak('No hay ninguna ruta en marcha.');
-      if (!host?.dictate) return speak('Para terminar la ruta, toca Terminar.');
+      if (!ses) return speak(msg('mando.sin_ruta'));
+      if (!host?.dictate) return speak(msg('mando.toca_terminar'));
       expect('confirmar');
       // Primero la pregunta y luego el micrófono, para que el reconocimiento no se oiga a sí mismo
-      setTimeout(() => host?.dictate?.('¿Terminar la ruta? Di «sí» para confirmar'), 2200);
-      return speak('¿Terminar la ruta? Di sí para confirmar.');
+      setTimeout(() => host?.dictate?.(msg('mando.confirma')), 2200);
+      return speak(msg('mando.confirma_voz'));
     case 'home':
     case 'work': {
-      const p = c.kind === 'home' ? saved.value.home : saved.value.work, name = c.kind === 'home' ? 'casa' : 'el trabajo';
-      if (!p) return speak(`No tienes guardad${c.kind === 'home' ? 'a tu casa' : 'o tu trabajo'}. Puedes añadir${c.kind === 'home' ? 'la' : 'lo'} en la pantalla de inicio.`);
-      if (!ses) { directions(p); return speak(`Calculando la ruta a ${name}.`); }
+      const p = c.kind === 'home' ? saved.value.home : saved.value.work, home = c.kind === 'home';
+      if (!p) return speak(msg(home ? 'mando.sin_casa' : 'mando.sin_trabajo'));
+      if (!ses) { directions(p); return speak(msg(home ? 'mando.ruta_casa' : 'mando.ruta_trabajo')); }
       // En plena ruta no se cambia el destino sin preguntar
-      prompt.value = { id: `voz:${p.id}`, title: p.name, detail: p.address, yes: 'Ir ahora', no: 'Añadir parada', until: Date.now() + 30000, onYes: () => { stop(); directions(p); }, onNo: () => void addStop(p) };
-      return speak('Ya tienes una ruta en marcha. Elige si vas ahora o lo añades como parada.');
+      prompt.value = { id: `voz:${p.id}`, title: p.name, detail: p.address, yes: msg('mando.ir_ahora'), no: msg('mando.anadir_parada'), until: Date.now() + 30000, onYes: () => { stop(); directions(p); }, onNo: () => void addStop(p) };
+      return speak(msg('mando.ya_en_ruta'));
     }
     case 'limit': {
       const v = s?.limit ?? limitHere(free.value?.road ?? null, fix.value ? [fix.value.lng, fix.value.lat] : null, settings.value.mode === 'truck').v;
-      return speak(v ? `${s?.limitOwn ? 'El límite para tu vehículo es' : 'El límite aquí es'} ${v}.` : 'No sé el límite de esta vía: fíjate en la señal.');
+      return speak(v ? msg(s?.limitOwn ? 'mando.limite_vehiculo' : 'mando.limite', { limite: limitOf(v) }) : msg('mando.limite_no_se'));
     }
     case 'battery':
-      return speak(evNow.value ? `Según el cálculo, te queda un ${Math.round(evNow.value.now)} por ciento y ${evNow.value.arrive > 0 ? `llegarías con un ${Math.round(evNow.value.arrive)}` : 'no te llega hasta el destino'}.` : 'No tengo los datos de tu batería. Puedes ponerlos en Ajustes, Vehículo.');
+      return speak(evNow.value ? msg(evNow.value.arrive > 0 ? 'mando.bateria' : 'mando.bateria_no_llega', { n: Math.round(evNow.value.now), fin: Math.round(evNow.value.arrive) }) : msg('mando.bateria_sin_datos'));
     case 'avoid': {
-      const what = { tolls: 'los peajes', motorways: 'las autopistas', ferries: 'los ferris' }[c.what];
+      const said = { tolls: c.on ? 'mando.evito_peajes' : 'mando.uso_peajes', motorways: c.on ? 'mando.evito_autopistas' : 'mando.uso_autopistas', ferries: c.on ? 'mando.evito_ferris' : 'mando.uso_ferris' } as const;
       set({ avoid: { ...settings.value.avoid, [c.what]: c.on } });
       // Con una ruta en marcha se calcula otra desde aquí; si no, vale para la siguiente
       if (ses && fix.value && ses.route.source !== 'sendero') void reroute(fix.value);
-      return speak(`${c.on ? 'Evitando' : 'Vuelvo a usar'} ${what}.${ses ? ' Calculo otra ruta.' : ''}`);
+      return speak(`${msg(said[c.what])}${ses ? ` ${msg('mando.otra_ruta')}` : ''}`);
     }
     case 'report': {
       const k = REPORTS.find((x) => x.kind === c.what), f = fix.value;
-      if (!k || !f) return speak('Todavía no sé dónde estás.');
-      if (bannedHere(k.kind, [f.lng, f.lat])) return speak('En este país no se puede avisar de eso.');
+      if (!k || !f) return speak(msg('mando.sin_posicion'));
+      if (bannedHere(k.kind, [f.lng, f.lat])) return speak(msg('mando.no_se_puede_avisar'));
       const id = report(k.kind, [f.lng, f.lat]);
-      toast(settings.value.server ? `${k.label}: avisado` : `${k.label}: guardado en tu mapa`, 'Deshacer', () => removeReport(id));
-      return speak(`${k.label}, anotado.`);
+      toast(msg(settings.value.server ? 'mando.avisado' : 'mando.guardado', { que: k.label }), msg('comun.deshacer'), () => removeReport(id));
+      return speak(msg('mando.anotado', { que: k.label }));
     }
     case 'mute':
-      set({ voice: 'off' }); toast('En silencio');
-      return 'En silencio';
+      set({ voice: 'off' }); toast(msg('mando.en_silencio'));
+      return msg('mando.en_silencio');
     case 'unmute':
       set({ voice: 'all' });
-      return speak('Voz activada.');
+      return speak(msg('mando.voz_activada'));
     case 'sights':
       sheet.value = null;
       openSights();
-      return speak('Estos son los sitios para visitar cerca.');
+      return speak(msg('mando.sitios_cerca'));
     case 'stop':
     case 'category': {
       const k = cat(c.cat);
-      if (!k) return speak('No sé buscar eso todavía.');
+      if (!k) return speak(msg('mando.no_se_buscar'));
       sheet.value = ses ? { id: 'navmenu' } : null;
       // En ruta: a pie de ruta, para añadirlo como parada; sin ruta: cerca
       void openCategory(k, ses ? { kind: 'route' } : { kind: 'near' });
-      return speak(ses ? `Buscando ${k.label.toLowerCase()} en tu ruta.` : `Buscando ${k.label.toLowerCase()} cerca.`);
+      return speak(msg(ses ? 'mando.buscando_ruta' : 'mando.buscando_cerca', { que: low(catName(k)) }));
     }
     case 'search': {
       // «Busca farmacias abiertas en Astorga»: lo mismo que escribirlo en el buscador
@@ -125,12 +128,12 @@ export async function runCommand(c: VoiceCmd): Promise<string> {
       if (i && isKind(i)) {
         sheet.value = ses && !i.where ? { id: 'navmenu' } : null;
         void openAsk(i);
-        return speak(`Buscando ${sayAsk(i).replace(/^./, (x) => x.toLowerCase()) || c.text}.`);
+        return speak(msg('mando.buscando', { que: low(sayAsk(i)) || c.text }));
       }
       push({ id: 'search', for: ses ? 'detour' : 'go', text: c.text });
-      return speak(`Buscando ${c.text}.`);
+      return speak(msg('mando.buscando', { que: c.text }));
     }
     default:
-      return speak('No te he entendido. Puedes decir: busca una gasolinera, añade una parada para comer, hay un accidente o cuánto falta.');
+      return speak(msg('mando.no_entendido'));
   }
 }

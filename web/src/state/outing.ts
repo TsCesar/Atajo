@@ -3,6 +3,7 @@
  * mapa) y se enseña el sitio; hasta que no se pide, no se sigue. Al seguir se calcula el tramo desde donde se está, que puede ser otra puerta.
  * Se guarda en el teléfono: si se cierra la aplicación en mitad de una visita, al volver sigue ahí.
  */
+import { msg } from '../i18n/index.ts';
 import { effect, signal } from '@preact/signals';
 import type { Sight } from '../api/explore.ts';
 import { fetchRoutes } from '../api/routing.ts';
@@ -89,7 +90,7 @@ export async function goTo(i: number): Promise<boolean> {
   const o = outing.peek(), to = o?.stops[i];
   if (!o || !to || leaving.peek()) return false;
   const from = me();
-  if (!from) { stuck.value = 'Todavía no sé dónde estás. Espera un momento a que haya señal.'; return false; }
+  if (!from) { stuck.value = msg('visita.todavia_no_se_donde_estas_espera_un'); return false; }
   ctl?.abort();
   const c = (ctl = new AbortController());
   leaving.value = true; stuck.value = '';
@@ -106,7 +107,7 @@ export async function goTo(i: number): Promise<boolean> {
     launch(r, to.place);
     return true;
   } catch (e) {
-    stuck.value = (e as Error).message || 'No se ha podido calcular el tramo. Vuelve a intentarlo.';
+    stuck.value = (e as Error).message || msg('visita.no_se_ha_podido_calcular_el_tramo');
     return false;
   } finally { if (ctl === c) leaving.value = false; }
 }
@@ -125,7 +126,7 @@ export function endOuting(done = false): void {
   ctl?.abort(); leaving.value = false; stuck.value = ''; whole = null;
   put(null);
   view.cover(false);
-  if (done && o) { home(); say(`${o.name}, día ${o.day}: hecho. ${o.stops.length} ${o.stops.length === 1 ? 'visita' : 'visitas'}.`, undefined, undefined, 7000); }
+  if (done && o) { home(); say(msg('visita.dia_hecho_visita', { nombre: o.name, dia: o.day, paradas: o.stops.length }), undefined, undefined, 7000); }
 }
 /** Deja de calcular el tramo: se sigue en la visita. */
 export const stopLeaving = () => { ctl?.abort(); leaving.value = false; };

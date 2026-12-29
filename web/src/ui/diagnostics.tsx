@@ -10,9 +10,9 @@ import { say } from '../state/app.ts';
 import { Btn } from './kit.tsx';
 import { Cards } from './panels.tsx';
 
-const SRC: Record<string, string> = { fused: 'Combinado del teléfono (satélites, wifi y antenas)', gps: 'Satélites (GPS, Galileo…)', network: 'Wifi y antenas de telefonía', sim: 'Simulación' };
-const QUALITY: Record<string, string> = { gps: 'Medida con precisión', approx: 'Aproximada', old: 'Antigua', none: 'Sin posición' };
-const STATUS: Record<string, string> = { idle: 'Sin pedir', asking: 'Pidiendo permiso', searching: 'Buscando señal', ok: 'Recibiendo posiciones', denied: 'Permiso denegado', off: 'Ubicación del teléfono apagada' };
+const SRC: Record<string, string> = { fused: msg('diagnostico.combinado_del_telefono_satelites_wifi'), gps: msg('diagnostico.satelites_gps_galileo'), network: msg('diagnostico.wifi_y_antenas_de_telefonia'), sim: msg('diagnostico.simulacion') };
+const QUALITY: Record<string, string> = { gps: msg('diagnostico.medida_con_precision'), approx: msg('diagnostico.aproximada'), old: msg('diagnostico.antigua'), none: msg('diagnostico.sin_posicion') };
+const STATUS: Record<string, string> = { idle: msg('diagnostico.sin_pedir'), asking: msg('diagnostico.pidiendo_permiso'), searching: msg('diagnostico.buscando_senal'), ok: msg('diagnostico.recibiendo_posiciones'), denied: msg('diagnostico.permiso_denegado'), off: msg('diagnostico.ubicacion_del_telefono_apagada') };
 const age = (ms: number) => (ms < 1500 ? msg('hace.ahora') : ms < 90_000 ? msg('hace.segundos', { n: Math.round(ms / 1000) }) : msg('hace.rato', { dur: fmtDur(ms / 1000) }));
 
 /**
@@ -20,11 +20,11 @@ const age = (ms: number) => (ms < 1500 ? msg('hace.ahora') : ms < 90_000 ? msg('
  * Android no deja abrir a una app: se explican. Pueden llamarse distinto según la versión.
  */
 const MAKER: [RegExp, string][] = [
-  [/xiaomi|redmi|poco/, 'Xiaomi, Redmi y POCO: en la información de la app, activa «Inicio automático» y pon el ahorro de batería en «Sin restricciones».'],
-  [/huawei|honor/, 'Huawei y Honor: en Batería, «Inicio de aplicaciones», pon Atajo en manual y permite que se ejecute en segundo plano.'],
-  [/samsung/, 'Samsung: en Batería, «Límites de uso en segundo plano», añade Atajo a las apps que nunca se suspenden.'],
-  [/oppo|realme|oneplus/, 'OPPO, realme y OnePlus: en Uso de la batería de la app, permite la actividad en segundo plano y el inicio automático.'],
-  [/vivo|iqoo/, 'vivo: en Batería, permite el consumo alto en segundo plano para Atajo.'],
+  [/xiaomi|redmi|poco/, msg('diagnostico.xiaomi_redmi_y_poco_en_la_informacion')],
+  [/huawei|honor/, msg('diagnostico.huawei_y_honor_en_bateria_inicio_de')],
+  [/samsung/, msg('diagnostico.samsung_en_bateria_limites_de_uso_en')],
+  [/oppo|realme|oneplus/, msg('diagnostico.oppo_realme_y_oneplus_en_uso_de_la')],
+  [/vivo|iqoo/, msg('diagnostico.vivo_en_bateria_permite_el_consumo')],
 ];
 export const makerTip = (maker = '') => MAKER.find(([re]) => re.test(maker))?.[1] ?? '';
 
@@ -41,47 +41,47 @@ export function GpsDiagnostics() {
     return () => clearInterval(id);
   }, []);
   const f = fix.value, now = clock.value, g = gnss.value, s = nav.value, ses = session.value;
-  const method = ses && s ? { ok: 'Ajustada a la ruta', waiting: 'Esperando la primera posición buena', estimated: `Calculada sobre la ruta (sin señal), margen ±${s.uncertainty} m`, lost: `Sin señal: la última, de ${age(s.silent)}` }[s.gps] : f ? QUALITY[quality.value] : 'Sin posición';
+  const method = ses && s ? { ok: msg('diagnostico.ajustada_a_la_ruta'), waiting: msg('diagnostico.esperando_la_primera_posicion_buena'), estimated: msg('diagnostico.calculada_sobre_la_ruta_sin_senal', { dist: s.uncertainty }), lost: msg('diagnostico.sin_senal_la_ultima_de', { hace: age(s.silent) }) }[s.gps] : f ? QUALITY[quality.value] : msg('diagnostico.sin_posicion');
   const rows: [string, string][] = [
-    ['Estado', STATUS[locStatus.value] ?? locStatus.value],
-    ['Proveedor', f ? SRC[f.src ?? ''] ?? f.src ?? 'Desconocido' : '—'],
-    ['Precisión', f ? `±${Math.round(f.acc)} m` : '—'],
-    ['Antigüedad de la posición', f ? `${age(now - f.t)}${f.old ? ' (última conocida guardada)' : ''}` : '—'],
-    ['Método', method],
-    ['Satélites', g ? `${g.used} usados de ${g.view} a la vista (${age(now - g.t)})` : 'El teléfono no da el dato'],
-    ['Primera posición', firstFix.value !== null ? `A los ${firstFix.value} s de encender el GPS` : '—'],
-    ['Velocidad', f?.speed != null ? `${Math.round(f.speed * 3.6)} km/h` : '—'],
-    ['Movimiento', motion.value === 'moving' ? 'En marcha' : motion.value === 'still' ? 'Parado' : 'Sin datos del sensor'],
-    ['Permiso', info.value.granted === false ? 'Sin permiso de ubicación' : info.value.fine === false || !precise.value ? 'Solo ubicación aproximada' : info.value.granted ? 'Ubicación precisa' : '—'],
-    ['Ahorro de batería', batteryFree.value ? 'Sin restricciones para Atajo' : 'Restringido: puede cortar la ubicación en segundo plano'],
-    ['Conexión', conn.value === 'offline' ? 'Sin conexión' : conn.value === 'weak' ? 'Débil' : `Conectado${netInfo.value.type ? ` (${netInfo.value.type === 'wifi' ? 'wifi' : netInfo.value.type === 'cell' ? 'datos móviles' : netInfo.value.type})` : ''}`],
-    ['Simulada por otra app', f?.mock ? 'Sí: las opciones de desarrollador fingen la ubicación' : 'No'],
-    ['Android', info.value.sdk ? `API ${info.value.sdk}, Atajo ${info.value.version ?? ''}` : 'Navegador'],
+    [msg('diagnostico.estado'), STATUS[locStatus.value] ?? locStatus.value],
+    [msg('diagnostico.proveedor'), f ? SRC[f.src ?? ''] ?? f.src ?? msg('diagnostico.desconocido') : '—'],
+    [msg('diagnostico.precision'), f ? `±${Math.round(f.acc)} m` : '—'],
+    [msg('diagnostico.antiguedad_de_la_posicion'), f ? msg('diagnostico.ultima_conocida_guardada', { hace: age(now - f.t), old: !!(f.old) }) : '—'],
+    [msg('diagnostico.metodo'), method],
+    [msg('diagnostico.satelites'), g ? msg('diagnostico.usados_de_a_la_vista', { usados: g.used, vistos: g.view, hace: age(now - g.t) }) : msg('diagnostico.el_telefono_no_da_el_dato')],
+    [msg('diagnostico.primera_posicion'), firstFix.value !== null ? msg('diagnostico.a_los_s_de_encender_el_gps', { dur: firstFix.value }) : '—'],
+    [msg('diagnostico.velocidad'), f?.speed != null ? `${Math.round(f.speed * 3.6)} km/h` : '—'],
+    [msg('diagnostico.movimiento'), motion.value === 'moving' ? msg('diagnostico.en_marcha') : motion.value === 'still' ? msg('diagnostico.parado') : msg('diagnostico.sin_datos_del_sensor')],
+    [msg('diagnostico.permiso'), info.value.granted === false ? msg('comun.sin_permiso_de_ubicacion') : info.value.fine === false || !precise.value ? msg('diagnostico.solo_ubicacion_aproximada') : info.value.granted ? msg('diagnostico.ubicacion_precisa') : '—'],
+    [msg('comun.ahorro_de_bateria'), batteryFree.value ? msg('comun.sin_restricciones_para_atajo') : msg('diagnostico.restringido_puede_cortar_la_ubicacion')],
+    [msg('diagnostico.conexion'), conn.value === 'offline' ? msg('diagnostico.sin_conexion') : conn.value === 'weak' ? msg('diagnostico.debil') : msg('diagnostico.conectado', { x: netInfo.value.type ? ` (${netInfo.value.type === 'wifi' ? 'wifi' : netInfo.value.type === 'cell' ? msg('diagnostico.datos_moviles') : netInfo.value.type})` : '' })],
+    [msg('diagnostico.simulada_por_otra_app'), f?.mock ? msg('diagnostico.si_las_opciones_de_desarrollador') : msg('comun.no')],
+    [msg('diagnostico.android'), info.value.sdk ? `API ${info.value.sdk}, Atajo ${info.value.version ?? ''}` : msg('diagnostico.navegador')],
   ];
   const text = rows.map(([k, v]) => `${k}: ${v}`).join('\n');
   const tips: string[] = [];
-  if (locStatus.value === 'off') tips.push('Activa la ubicación del teléfono.');
-  if (info.value.fine === false || !precise.value) tips.push('Da permiso de ubicación precisa: con la aproximada, el error puede ser de cientos de metros.');
-  if (f && f.src === 'network') tips.push('La posición viene de wifi y antenas: sal a cielo abierto para que entren los satélites.');
-  if (g && g.view > 0 && g.used < 4) tips.push('Hay pocos satélites en uso: el techo del coche, un parasol metalizado o estar en interior lo empeoran.');
-  if (!g && f && f.src !== 'sim') tips.push('Este teléfono no informa de los satélites (es normal en algunas tablets sin GPS propio).');
-  if (!batteryFree.value) tips.push('Quita a Atajo del ahorro de batería para que no se corte la ubicación con la pantalla apagada.');
-  if (darkOff.value) tips.push('El ahorro de batería del móvil está puesto y apaga el GPS al apagar la pantalla: deja la pantalla encendida o quítalo durante el viaje.');
+  if (locStatus.value === 'off') tips.push(msg('diagnostico.activa_la_ubicacion_del_telefono'));
+  if (info.value.fine === false || !precise.value) tips.push(msg('diagnostico.da_permiso_de_ubicacion_precisa_con_la'));
+  if (f && f.src === 'network') tips.push(msg('diagnostico.la_posicion_viene_de_wifi_y_antenas'));
+  if (g && g.view > 0 && g.used < 4) tips.push(msg('diagnostico.hay_pocos_satelites_en_uso_el_techo'));
+  if (!g && f && f.src !== 'sim') tips.push(msg('diagnostico.este_telefono_no_informa_de_los'));
+  if (!batteryFree.value) tips.push(msg('diagnostico.quita_a_atajo_del_ahorro_de_bateria'));
+  if (darkOff.value) tips.push(msg('diagnostico.el_ahorro_de_bateria_del_movil_esta'));
   const mk = makerTip(info.value.maker);
   if (mk) tips.push(mk);
-  if (f && now - f.t > 30_000) tips.push('No llegan posiciones nuevas desde hace un rato.');
+  if (f && now - f.t > 30_000) tips.push(msg('diagnostico.no_llegan_posiciones_nuevas_desde_hace'));
   return (
-    <Cards title="Diagnóstico de ubicación">
+    <Cards title={msg('comun.diagnostico_de_ubicacion')}>
       <dl class="diag">
         {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
-      {tips.length > 0 && <><h3 class="sec">Qué se puede hacer</h3><ul class="tips">{tips.map((t) => <li key={t}>{t}</li>)}</ul></>}
+      {tips.length > 0 && <><h3 class="sec">{msg('diagnostico.que_se_puede_hacer')}</h3><ul class="tips">{tips.map((t) => <li key={t}>{t}</li>)}</ul></>}
       <div class="dl-acts pad">
-        <Btn n="gps-fix" label="Pedir la posición ahora" kind="main" onClick={requestLocation} />
-        {host?.settings && <Btn n="gear-six" label="Ajustes de ubicación" onClick={() => host!.settings!('location')} />}
-        <Btn n="copy" label="Copiar el informe" onClick={() => navigator.clipboard?.writeText(text).then(() => say('Informe copiado'), () => say('No se ha podido copiar'))} />
+        <Btn n="gps-fix" label={msg('diagnostico.pedir_la_posicion_ahora')} kind="main" onClick={requestLocation} />
+        {host?.settings && <Btn n="gear-six" label={msg('diagnostico.ajustes_de_ubicacion')} onClick={() => host!.settings!('location')} />}
+        <Btn n="copy" label={msg('diagnostico.copiar_el_informe')} onClick={() => navigator.clipboard?.writeText(text).then(() => say(msg('diagnostico.informe_copiado')), () => say(msg('diagnostico.no_se_ha_podido_copiar')))} />
       </div>
-      <p class="fine">No sale del teléfono: solo lo ves tú. «Sin conexión» se refiere a internet; la señal de los satélites es otra cosa y funciona sin datos.</p>
+      <p class="fine">{msg('diagnostico.no_sale_del_telefono_solo_lo_ves_tu')}</p>
     </Cards>
   );
 }

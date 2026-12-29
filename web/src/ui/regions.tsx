@@ -20,7 +20,7 @@ import { fmtDay } from '../nav/phrases.ts';
 
 /** Lo que hay que bajar para ponerlo al día. De los mapas no se sabe de antemano: se comparan por trozos al empezar. */
 const asked = (l: CatalogEntry[]) => (l.every((e) => e.kind === 'lugares') ? ` (${mb(updateBytes(l))})` : '');
-const fmtDate = (s?: string | null) => (s ? fmtDay(s) : 'fecha desconocida');
+const fmtDate = (s?: string | null) => (s ? fmtDay(s) : msg('mapas.fecha_desconocida'));
 
 export function Offline() {
   const maps = useSignal<Region[]>([]), space = useSignal<{ free: number; total: number; regions: number } | null>(null), world = useSignal<World | null>(null), old = useSignal<CatalogEntry[]>([]), fresh = useSignal<CatalogEntry[]>([]);
@@ -59,12 +59,12 @@ export function Offline() {
     const bad = damaged.value.has(r.id), again = update(r) ?? every.value.find((e) => e.id === r.id);
     return (
       <Row key={r.id} class={sub ? 'sub' : ''} lead={<i class="dot"><Icon n={bad ? 'warning-circle' : r.kind === 'lugares' ? 'storefront' : r.kind === 'red' ? 'road-horizon' : 'path'} s={18} /></i>} title={r.name}
-        sub={bad ? 'Dañado: hay que volver a descargarlo' : `${KIND[r.kind] ?? `Rutas, búsqueda${r.files['map.pmtiles'] ? ' y mapa' : ''}`} · ${r.disk ? mb(r.disk) : ''}${r.version ? ` · datos del ${fmtDate(r.version)}` : ""}${update(r) ? ` · hay una versión nueva${asked([update(r)!])}` : ''}`}
+        sub={bad ? msg('mapas.danado_hay_que_volver_a_descargarlo') : `${KIND[r.kind] ?? msg('mapas.rutas_busqueda_y_mapa', { n: !!(r.files['map.pmtiles']) })} · ${r.disk ? mb(r.disk) : ''}${r.version ? ` · ${msg('mapas.datos_del', { fecha: fmtDate(r.version) })}` : ""}${update(r) ? ` · ${msg('mapas.hay_una_version_nueva', { nombre: asked([update(r)!]) })}` : ''}`}
         end={<>
-          {bad ? (again && <Btn n="arrows-clockwise" label="Reparar" kind="main" onClick={(e) => { const why = repair(again); if (why) say(why); else bornFrom(e.currentTarget as Element); }} />)
-            : update(r) ? <Btn n="arrows-clockwise" label={`Actualizar ${r.name}`} hideLabel kind="plain" onClick={(e) => { const why = startPackage(update(r)!); if (why) say(why); else bornFrom(e.currentTarget as Element); }} />
-              : sub && host?.regionCheck && <Btn n="shield-check" label={checking.value === r.id ? 'Comprobando' : `Comprobar ${r.name}`} hideLabel={checking.value !== r.id} kind="plain" disabled={!!checking.value} onClick={() => { checking.value = r.id; void checkRegion(r.id).then((ok) => { checking.value = ''; say(ok ? `${r.name}: todo en orden` : ok === false ? `${r.name}: hay un fichero dañado. Pulsa «Reparar»` : 'No se ha podido comprobar'); }); }} />}
-          <Btn n="trash" label={confirm.value === r.id ? `Confirmar: borrar ${r.name}` : `Borrar ${r.name}`} hideLabel={confirm.value !== r.id} kind={confirm.value === r.id ? 'main' : 'plain'} onClick={() => void del(r)} />
+          {bad ? (again && <Btn n="arrows-clockwise" label={msg('mapas.reparar')} kind="main" onClick={(e) => { const why = repair(again); if (why) say(why); else bornFrom(e.currentTarget as Element); }} />)
+            : update(r) ? <Btn n="arrows-clockwise" label={msg('mapas.actualizar', { nombre: r.name })} hideLabel kind="plain" onClick={(e) => { const why = startPackage(update(r)!); if (why) say(why); else bornFrom(e.currentTarget as Element); }} />
+              : sub && host?.regionCheck && <Btn n="shield-check" label={checking.value === r.id ? msg('mapas.comprobando') : msg('mapas.comprobar', { nombre: r.name })} hideLabel={checking.value !== r.id} kind="plain" disabled={!!checking.value} onClick={() => { checking.value = r.id; void checkRegion(r.id).then((ok) => { checking.value = ''; say(ok ? msg('mapas.todo_en_orden', { nombre: r.name }) : ok === false ? msg('mapas.hay_un_fichero_danado_pulsa_reparar', { nombre: r.name }) : msg('mapas.no_se_ha_podido_comprobar')); }); }} />}
+          <Btn n="trash" label={confirm.value === r.id ? msg('mapas.confirmar_borrar', { nombre: r.name }) : msg('mapas.borrar', { nombre: r.name })} hideLabel={confirm.value !== r.id} kind={confirm.value === r.id ? 'main' : 'plain'} onClick={() => void del(r)} />
         </>}
         onClick={() => { back(); view.bounds(r.bbox); }} />
     );
@@ -72,51 +72,51 @@ export function Offline() {
   // Lo de un mismo país va junto: las nueve provincias de Castilla y León y sus carreteras no son diez cosas para quien las usa
   const groups = new Map<string, RegionManifest[]>();
   for (const r of installed.value) { const k = r.cc && !(r.ccs && r.ccs.length > 1) ? r.cc : `:${r.id}`, l = groups.get(k); if (l) l.push(r); else groups.set(k, [r]); }
-  const KIND: Record<string, string> = { mapa: 'Mapa', red: 'Carreteras principales para unir zonas', lugares: 'Lugares, con sus horarios', prueba: 'Datos de prueba: no sirven para navegar' };
+  const KIND: Record<string, string> = { mapa: msg('mapas.mapa'), red: msg('mapas.carreteras_principales_para_unir_zonas'), lugares: msg('mapas.lugares_con_sus_horarios'), prueba: msg('mapas.datos_de_prueba_no_sirven_para_navegar') };
 
   const any = installed.value.length > 0 || maps.value.length > 0 || foreign.value.length > 0, sum = fresh.value.reduce((t, e) => t + Object.values(e.files).reduce((x, f) => x + f.size, 0), 0);
   const own = (
     <section class="set">
-      <h3 class="sec">En el teléfono</h3>
+      <h3 class="sec">{msg('mapas.en_el_telefono')}</h3>
       <div class="card">
         {space.value && space.value.total > 0 && (
-          <div class="space" aria-label="Espacio de almacenamiento">
+          <div class="space" aria-label={msg('mapas.espacio_de_almacenamiento')}>
             <div class="space-bar"><i style={{ width: `${Math.min(100, (space.value.regions / Math.max(1, space.value.total)) * 100)}%` }} /></div>
-            <p class="fine">Mapas: {mb(space.value.regions)} · Libre en el teléfono: {mb(space.value.free)}</p>
+            <p class="fine">{msg('mapas.mapas_libre_en_el_telefono', { tam: mb(space.value.regions), tam2: mb(space.value.free) })}</p>
           </div>
         )}
-        {!any && <p class="empty">Todavía no has descargado nada.</p>}
+        {!any && <p class="empty">{msg('mapas.todavia_no_has_descargado_nada')}</p>}
         {[...groups].map(([cc, l]) => {
           if (l.length === 1) return one(l[0]);
           const parts = l.filter((r) => r.kind !== 'red' && r.kind !== 'lugares'), size = l.reduce((s, r) => s + (r.disk ?? 0), 0), ups = l.map(update).filter((e): e is CatalogEntry => !!e), key = `grupo:${cc}`, name = countryName(cc), on = open.value === cc, dates = parts.map((r) => r.version ?? '').sort();
           const what = listAnd([parts.length === 1 ? parts[0].name : parts.length ? msg('mapas.zonas', { n: parts.length }) : '', l.some((r) => r.kind === 'lugares') ? msg('mapas.lugares') : ''].filter(Boolean));
           return (
             <div key={cc} class="own-group">
-              <Row lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={name} sub={`${what} · ${mb(size)}${dates[0] ? ` · datos del ${fmtDate(dates[0])}` : ''}${l.some((r) => damaged.value.has(r.id)) ? ' · hay un fichero dañado' : ups.length ? ` · hay una versión nueva${asked(ups)}` : ''}`}
+              <Row lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={name} sub={`${what} · ${mb(size)}${dates[0] ? ` · ${msg('mapas.datos_del', { fecha: fmtDate(dates[0]) })}` : ''}${l.some((r) => damaged.value.has(r.id)) ? ` · ${msg('mapas.hay_un_fichero_danado')}` : ups.length ? ` · ${msg('mapas.hay_una_version_nueva', { nombre: asked(ups) })}` : ''}`}
                 end={<>
-                  {ups.length > 0 && <Btn n="arrows-clockwise" label={`Actualizar ${name}`} hideLabel kind="plain" onClick={(e) => { const why = startGroup({ id: `actualizar-${cc.toLowerCase()}`, name: `Actualización de ${name}`, kind: 'pais', bbox: l[0].bbox, members: ups.map((e) => e.id) }, ups); if (why) say(why); else bornFrom(e.currentTarget as Element); }} />}
-                  <Btn n={on ? 'caret-up' : 'caret-down'} label={on ? `Plegar ${name}` : `Ver qué hay de ${name}`} hideLabel kind="plain" onClick={() => (open.value = on ? '' : cc)} />
-                  <Btn n="trash" label={confirm.value === key ? `Confirmar: borrar todo ${name}` : `Borrar todo ${name}`} hideLabel={confirm.value !== key} kind={confirm.value === key ? 'main' : 'plain'} onClick={() => { if (confirm.value !== key) return void (confirm.value = key); confirm.value = ''; for (const r of l) { unload(r.id); host?.regionDelete?.(r.id); } say(`${name}: borrado`); void refreshRegions(); loadSpace(); }} />
+                  {ups.length > 0 && <Btn n="arrows-clockwise" label={msg('mapas.actualizar', { nombre: name })} hideLabel kind="plain" onClick={(e) => { const why = startGroup({ id: `actualizar-${cc.toLowerCase()}`, name: msg('mapas.actualizacion_de', { nombre: name }), kind: 'pais', bbox: l[0].bbox, members: ups.map((e) => e.id) }, ups); if (why) say(why); else bornFrom(e.currentTarget as Element); }} />}
+                  <Btn n={on ? 'caret-up' : 'caret-down'} label={on ? msg('mapas.plegar', { nombre: name }) : msg('mapas.ver_que_hay_de', { nombre: name })} hideLabel kind="plain" onClick={() => (open.value = on ? '' : cc)} />
+                  <Btn n="trash" label={confirm.value === key ? msg('mapas.confirmar_borrar_todo', { nombre: name }) : msg('mapas.borrar_todo', { nombre: name })} hideLabel={confirm.value !== key} kind={confirm.value === key ? 'main' : 'plain'} onClick={() => { if (confirm.value !== key) return void (confirm.value = key); confirm.value = ''; for (const r of l) { unload(r.id); host?.regionDelete?.(r.id); } say(`${name}: borrado`); void refreshRegions(); loadSpace(); }} />
                 </>}
                 onClick={() => (open.value = on ? '' : cc)} />
               {on && l.map((r) => one(r, true))}
             </div>
           );
         })}
-        {foreign.value.map((r) => <Row key={r.id} lead={<i class="dot"><Icon n="warning-circle" s={18} /></i>} title={r.name ?? r.id} sub="Hecho para otra versión de Atajo: no se puede usar en esta" end={<Btn n="trash" label={`Borrar ${r.name ?? r.id}`} hideLabel kind="plain" onClick={() => { host?.regionDelete?.(r.id); void refreshRegions(); loadSpace(); }} />} />)}
+        {foreign.value.map((r) => <Row key={r.id} lead={<i class="dot"><Icon n="warning-circle" s={18} /></i>} title={r.name ?? r.id} sub={msg('mapas.hecho_para_otra_version_de_atajo_no_se')} end={<Btn n="trash" label={msg('mapas.borrar', { nombre: r.name ?? r.id })} hideLabel kind="plain" onClick={() => { host?.regionDelete?.(r.id); void refreshRegions(); loadSpace(); }} />} />)}
         {maps.value.map((r) => (
-          <Row key={r.id} lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={r.name} sub={`Solo mapa · ${mb(r.bytes)}, del ${when(r.t)}${Date.now() - r.t > 21 * 864e5 ? ' · conviene actualizarlo' : ''}`}
-            end={<Btn n="trash" label={`Borrar ${r.name}`} hideLabel kind="plain" onClick={() => deleteRegion(r.id).then(() => tileZones()).then((l) => (maps.value = l))} />}
+          <Row key={r.id} lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={r.name} sub={msg('mapas.solo_mapa_del_conviene_actualizarlo', { tam: mb(r.bytes), cuando: when(r.t), ahora: Date.now() - r.t > 21 * 864e5 })}
+            end={<Btn n="trash" label={msg('mapas.borrar', { nombre: r.name })} hideLabel kind="plain" onClick={() => deleteRegion(r.id).then(() => tileZones()).then((l) => (maps.value = l))} />}
             onClick={() => { back(); view.bounds(r.box); }} />
         ))}
-        <Toggle on={settings.value.offlineWifiOnly} label="Descargar solo con wifi" sub="Con datos móviles, las descargas esperan sin gastar" onChange={(v) => set({ offlineWifiOnly: v })} />
+        <Toggle on={settings.value.offlineWifiOnly} label={msg('comun.descargar_solo_con_wifi')} sub={msg('mapas.con_datos_moviles_las_descargas')} onChange={(v) => set({ offlineWifiOnly: v })} />
       </div>
-      {fresh.value.length > 1 && <Btn n="arrows-clockwise" kind="main" class="more" label={`Actualizar todo (${mb(sum)} como mucho)`} onClick={(e) => { const why = startGroup({ id: 'actualizar', name: 'Actualización de mapas', kind: 'zona', bbox: fresh.value[0].bbox, members: fresh.value.map((x) => x.id) }, fresh.value); if (why) say(why); else bornFrom(e.currentTarget as Element); }} />}
-      <p class="fine">Con una zona descargada puedes ver el mapa, calcular y recalcular rutas, añadir paradas y buscar sin conexión. © OpenStreetMap, OpenMapTiles.</p>
+      {fresh.value.length > 1 && <Btn n="arrows-clockwise" kind="main" class="more" label={msg('mapas.actualizar_todo_como_mucho', { tam: mb(sum) })} onClick={(e) => { const why = startGroup({ id: 'actualizar', name: msg('mapas.actualizacion_de_mapas'), kind: 'zona', bbox: fresh.value[0].bbox, members: fresh.value.map((x) => x.id) }, fresh.value); if (why) say(why); else bornFrom(e.currentTarget as Element); }} />}
+      <p class="fine">{msg('mapas.con_una_zona_descargada_puedes_ver_el')}</p>
     </section>
   );
   return (
-    <Page title="Mapas sin conexión" ground>
+    <Page title={msg('comun.mapas_sin_conexion')} ground>
       {(lastError.value || downloads.value.length > 0) && (
         <section class="set dl-set">
           {lastError.value && <p class="dl-error">{lastError.value}</p>}

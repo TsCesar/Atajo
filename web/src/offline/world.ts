@@ -3,6 +3,7 @@
  * que las unen. Solo salen países que de verdad se pueden descargar. Todo se maneja como una descarga por
  * país, región, zona, municipio o corredor, aunque por dentro sean varios ficheros.
  */
+import { msg } from '../i18n/index.ts';
 import { countryAt } from '../api/world.ts';
 import { getJson } from '../api/http.ts';
 import { dataUrl, fromOrigin, hosted } from '../api/origin.ts';
@@ -70,13 +71,13 @@ export { zoneGap, zoneHas };
 /** `only`: solo esos ficheros (rutas y búsqueda, cuando el mapa es el de un municipio). */
 function entry(z: WorldZone, d: Pick<CountryDetail, 'cc' | 'base' | 'n'>, kind: string, only?: RegExp): CatalogEntry {
   const files = Object.fromEntries(Object.entries(z.files).filter(([n]) => !only || only.test(n)).map(([n, [off, size, sha256]]) => [n, { size, sha256, off, url: hosted(d.base + z.f), ...(z.x?.[n] ? { idx: { url: hosted(d.base + z.f), off: z.x[n][0], size: z.x[n][1] } } : {}) }]));
-  const manifest: RegionManifest = { format: 1, id: z.id, name: z.n, kind, version: z.v, bbox: z.b, modes: ['car', 'moto', 'bike', 'foot', 'truck'], counts: z.c, files, attribution: '© colaboradores de OpenStreetMap (ODbL)', cc: d.cc, ...(z.r ? { region: z.r } : {}), ...(z.p ? { outline: z.p } : {}) };
+  const manifest: RegionManifest = { format: 1, id: z.id, name: z.n, kind, version: z.v, bbox: z.b, modes: ['car', 'moto', 'bike', 'foot', 'truck'], counts: z.c, files, attribution: msg('mapas.colaboradores_de_openstreetmap_odbl'), cc: d.cc, ...(z.r ? { region: z.r } : {}), ...(z.p ? { outline: z.p } : {}) };
   return { id: z.id, name: z.n, kind, version: z.v, bbox: z.b, base: d.base, files, manifest };
 }
 /** Lugares de un país para usar sin conexión; se actualizan aparte de los mapas. Si solo hay cambios desde el entero, al actualizar baja solo ese fichero. */
 export function placesEntry(cc: string, name: string, p: PackInfo, b: BBox): CatalogEntry {
   const files = { 'lugares.atl': { size: p.size, sha256: p.sha256, url: hosted(LIVE_BASE + p.f), ...(p.x ? { idx: { url: hosted(`${LIVE_BASE}${p.f}.idx`), off: 0, size: p.x } } : {}) }, ...(p.mas ? { 'cambios.atl': { size: p.mas.size, sha256: p.mas.sha256, url: hosted(LIVE_BASE + p.mas.f) } } : {}) }, id = `lugares-${cc.toLowerCase()}`;
-  return { id, name: `Lugares de ${name}`, kind: 'lugares', version: p.v, bbox: b, base: LIVE_BASE, files, manifest: { format: 1, id, name: `Lugares de ${name}`, kind: 'lugares', version: p.v, bbox: b, modes: [], counts: { places: p.n }, files, attribution: '© colaboradores de OpenStreetMap (ODbL), Overture Maps Foundation y registros oficiales', cc } };
+  return { id, name: msg('mapas.lugares_de', { nombre: name }), kind: 'lugares', version: p.v, bbox: b, base: LIVE_BASE, files, manifest: { format: 1, id, name: msg('mapas.lugares_de', { nombre: name }), kind: 'lugares', version: p.v, bbox: b, modes: [], counts: { places: p.n }, files, attribution: msg('mapas.colaboradores_de_openstreetmap_odbl_2'), cc } };
 }
 export interface Offer { group: CatalogGroup; entries: CatalogEntry[] }
 /**
@@ -88,7 +89,7 @@ export async function offer(d: CountryDetail, zones?: WorldZone[], o: { places?:
   if (d.red && d.zonas.length > 1) entries.push(entry(d.red, d, 'red'));
   if (o.places !== false) { const p = (await getPointer())?.paises[d.cc]; if (p) entries.push(placesEntry(d.cc, d.n, p, d.b)); }
   const box = zs.reduce<BBox>((b, z) => [Math.min(b[0], z.b[0]), Math.min(b[1], z.b[1]), Math.max(b[2], z.b[2]), Math.max(b[3], z.b[3])], [180, 90, -180, -90]);
-  const name = o.name ?? (zones ? (zones.length === 1 ? zones[0].n : `${zones.length} zonas de ${d.n}`) : d.n);
+  const name = o.name ?? (zones ? (zones.length === 1 ? zones[0].n : msg('mapas.zonas_de', { zonas: zones.length, n: d.n })) : d.n);
   return { group: { id: o.id ?? (zones ? `zonas-${d.cc.toLowerCase()}-${zones.map((z) => z.id).join('').length}-${zones.length === 1 ? zones[0].id : zones.length}` : `pais-${d.cc.toLowerCase()}`), name, kind: zones ? 'zona' : 'pais', bbox: box, members: entries.map((e) => e.id) }, entries };
 }
 /** Red de carreteras que une países. */

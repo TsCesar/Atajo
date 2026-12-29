@@ -3,6 +3,7 @@
  * con lo que se visita; lo reparte en lo de cerca, lo de otras ciudades y lo de otros países, y pone aparte las ciudades y regiones con ese
  * nombre, que tienen su propia guía.
  */
+import { msg } from '../i18n/index.ts';
 import { landName, territoriesCalled } from '../api/territories.ts';
 import { countryAt, countryName, countryNamed } from '../api/world.ts';
 import { searchLive } from '../api/search.ts';
@@ -44,11 +45,11 @@ const TYPE: Record<string, string> = { castle: 't-castillos', cathedral: 't-igle
 async function destinations(text: string, near: LngLat | null, home: string): Promise<Dest[]> {
   const g = await gazetteer(), f = fold(text), out: Dest[] = [], cc = countryNamed(text) ?? (await territoriesCalled(text).then((l) => l[0] && fold(landName(l[0])) === f ? l[0] : null).catch(() => null));
   if (!g) return out;
-  if (cc) out.push({ k: 'country', cc, name: countryName(cc), sub: 'País' });
+  if (cc) out.push({ k: 'country', cc, name: countryName(cc), sub: msg('guias.pais') });
   const { towns, regions: regs } = await sitesCalled(g, text, home, near, 5);
   // Lo que se llama justo así, delante; «León» es antes la ciudad que la provincia, y «Toscana» solo es la región
   for (const t of towns) out.push({ k: 'town', name: t.name, at: t.at, cc: t.cc, sub: countryName(t.cc) });
-  for (const r of regs) out.push({ k: 'region', region: r, name: r.name, cc: r.cc, sub: `Región de ${countryName(r.cc)}` });
+  for (const r of regs) out.push({ k: 'region', region: r, name: r.name, cc: r.cc, sub: msg('guias.region_de', { pais: countryName(r.cc) }) });
   const w = (d: Dest) => (fold(d.name) === f ? 0 : 1);
   return out.map((d, i) => ({ d, i })).sort((a, b) => w(a.d) - w(b.d) || a.i - b.i).map((x) => x.d).filter((d, i, l) => l.findIndex((o) => o.k === d.k && o.name === d.name && o.cc === d.cc && (o.k !== 'town' || dist(o.at, (d as typeof o).at) < 30000)) === i).slice(0, 5);
 }

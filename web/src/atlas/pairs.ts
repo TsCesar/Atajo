@@ -3,6 +3,7 @@
  * conocidos, así que «Pizzeria da Michele», hecho solo de palabras corrientes, no salía por ninguna de ellas si quedaba lejos: en
  * España, el 3,7 % de las fichas. Para esos se guarda en qué celdas hay alguno con cada dos de sus palabras.
  */
+import { msg } from '../i18n/index.ts';
 import { sound, STOP, tokens } from '../search/text.ts';
 
 export interface PairDir { /** primera pareja de cada trozo */ p: string[]; len: number[]; off: number }
@@ -25,7 +26,7 @@ export function encodePairs(l: { k: string; c: number[] }[]): PairJson {
   };
 }
 export function decodePairs(j: PairJson): Map<string, number[]> {
-  if (!Array.isArray(j?.w) || !Array.isArray(j.c) || j.w.length !== j.c.length) throw new Error('Índice de parejas dañado');
+  if (!Array.isArray(j?.w) || !Array.isArray(j.c) || j.w.length !== j.c.length) throw new Error(msg('pairs.indice_de_parejas_danado'));
   const out = new Map<string, number[]>();
   let prev = '';
   j.w.forEach((x, i) => { prev = prev.slice(0, parseInt(x[0], 36)) + x.slice(1); let at = 0; out.set(prev, j.c[i].map((d) => (at += d))); });

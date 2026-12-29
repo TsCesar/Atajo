@@ -1,3 +1,4 @@
+import { kindName } from '../i18n/kinds.ts';
 import { Rich } from './rich.tsx';
 import { msg } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
@@ -29,12 +30,12 @@ import { quickCats, SightsHero } from './explore.tsx';
 import { whereabouts } from './whereabouts.ts';
 import { Btn, Icon, PlaceIcon, Row } from './kit.tsx';
 
-const HINT: Record<SearchFor, string> = { go: 'Calle, sitio, ciudad o tipo de sitio', from: '¿Desde dónde sales?', stop: 'Añadir una parada', last: '¿Y el destino final?', home: 'Dirección de tu casa', work: 'Dirección de tu trabajo', detour: 'Parar por el camino', visit: 'Añadir un sitio al viaje' };
+const HINT: Record<SearchFor, string> = { go: msg('buscar.calle_sitio_ciudad_o_tipo_de_sitio'), from: msg('buscar.desde_donde_sales'), stop: msg('buscar.anadir_una_parada'), last: msg('buscar.y_el_destino_final'), home: msg('buscar.direccion_de_tu_casa'), work: msg('buscar.direccion_de_tu_trabajo'), detour: msg('comun.parar_por_el_camino'), visit: msg('buscar.anadir_un_sitio_al_viaje') };
 
-const OFFLINE = 'Sin conexión no aparece nada con ese nombre. Puedes elegir uno de tus sitios guardados o mantener el dedo sobre el mapa.';
-const FAILED = 'No se ha podido completar la búsqueda. Comprueba la conexión y vuelve a intentarlo.';
+const OFFLINE = msg('buscar.sin_conexion_no_aparece_nada_con_ese');
+const FAILED = msg('comun.no_se_ha_podido_completar_la_busqueda');
 /** El primero no es seguro que sea lo que se busca: se enseña, pero diciéndolo. */
-const DOUBT: Record<Doubt, string> = { varios: 'Hay varios que se llaman así. Elige el tuyo:', parecido: 'Puede que busques uno de estos:', portal: 'No consta ese número. Lo más cercano en esa calle:', lejos: 'No aparece donde dices. En otros sitios:', fuera: 'Cerca de ti no hay ninguno con ese nombre. Más lejos:' };
+const DOUBT: Record<Doubt, string> = { varios: msg('buscar.hay_varios_que_se_llaman_asi_elige_el'), parecido: msg('buscar.puede_que_busques_uno_de_estos'), portal: msg('buscar.no_consta_ese_numero_lo_mas_cercano_en'), lejos: msg('buscar.no_aparece_donde_dices_en_otros_sitios'), fuera: msg('buscar.cerca_de_ti_no_hay_ninguno_con_ese') };
 /** Cuántos se ven de cada país que no es este antes de pedir más. */
 const ABROAD = 4;
 
@@ -174,7 +175,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
   // Con la búsqueda acabada se sabe si hay duda; antes, el aviso iría y vendría
   const doubt = r?.done && !busy.value && !r.pending.length && good.length > 0 && !r.sure && !local.length && !ask ? DOUBT[r.why ?? 'parecido'] : '';
   const nothing = typed && !busy.value && r?.done && !good.length && !local.length && !action && !visit && !err.value;
-  const wait = action ? 'Buscando establecimientos cercanos…' : hits.length ? 'Buscando más lugares…' : 'Buscando lugares…';
+  const wait = action ? msg('comun.buscando_establecimientos_cercanos') : hits.length ? msg('comun.buscando_mas_lugares') : msg('buscar.buscando_lugares');
   /** «Restaurante Casa Pepe»: si no se entiende todo, los restaurantes de por aquí van detrás de lo que se llama parecido. */
   const below = !!also && !!also.loose && !also.where && !!r?.hits.some((h) => h.quality === 'exact' || (h.quality !== 'partial' && (!m || dist(h.at, m) < 60000)));
   const row = (p: Place) => <HitRow key={p.id} p={p} at={m} home={home} onClick={() => pick(p)} />;
@@ -182,7 +183,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
     const c = CATEGORIES.find((y) => y.id === x.category);
     return (
       <section key={`${x.category}${x.cuisine ?? ''}`} class="s-kind">
-        <Row class="ask" lead={<i class="dot pink"><PlaceIcon n={c?.icon} /></i>} title={sayAsk(x)} sub={action?.guess ? `Por si querías decir «${action.guess}»` : senses.length > 1 ? 'Verlos todos' : 'En el mapa y en una lista, de más cerca a más lejos'} end={<Icon n="caret-right" s={18} />} onClick={() => leave(x, x.loose ? typed : undefined)} />
+        <Row class="ask" lead={<i class="dot pink"><PlaceIcon n={c?.icon} /></i>} title={sayAsk(x)} sub={action?.guess ? msg('buscar.por_si_querias_decir', { propuesta: action.guess }) : senses.length > 1 ? msg('buscar.verlos_todos') : msg('buscar.en_el_mapa_y_en_una_lista_de_mas_cerca')} end={<Icon n="caret-right" s={18} />} onClick={() => leave(x, x.loose ? typed : undefined)} />
         {lists && (groupsOf[k] ?? []).map(row)}
       </section>
     );
@@ -201,7 +202,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
   return (
     <div class="page search">
       <div class="search-bar">
-        <Btn n="arrow-left" label="Volver" hideLabel kind="plain" onClick={back} />
+        <Btn n="arrow-left" label={msg('buscar.volver')} hideLabel kind="plain" onClick={back} />
         <input
           ref={input}
           type="search"
@@ -216,15 +217,15 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
         />
         {q.value ? (
           <>
-            <Btn n="x" label="Borrar" hideLabel kind="plain" onClick={() => { q.value = ''; void run(''); input.current?.focus(); }} />
-            <Btn n="magnifying-glass" label="Buscar" hideLabel kind="main" onClick={() => void submit(q.value)} />
+            <Btn n="x" label={msg('comun.borrar')} hideLabel kind="plain" onClick={() => { q.value = ''; void run(''); input.current?.focus(); }} />
+            <Btn n="magnifying-glass" label={msg('buscar.buscar')} hideLabel kind="main" onClick={() => void submit(q.value)} />
           </>
         ) : (
-          host && <Btn n="microphone" label="Buscar por voz" hideLabel kind="plain" onClick={() => host!.dictate('¿Adónde vamos?')} />
+          host && <Btn n="microphone" label={msg('buscar.buscar_por_voz')} hideLabel kind="plain" onClick={() => host!.dictate(msg('buscar.adonde_vamos'))} />
         )}
       </div>
       <div class="page-body" ref={list}>
-        {!q.value && why === 'from' && <Row lead={<i class="dot pink"><Icon n="navigation-arrow" s={18} /></i>} title="Mi ubicación" onClick={() => pick({ id: 'me', name: 'Mi ubicación', at: m ?? [0, 0] })} />}
+        {!q.value && why === 'from' && <Row lead={<i class="dot pink"><Icon n="navigation-arrow" s={18} /></i>} title={msg('comun.mi_ubicacion')} onClick={() => pick({ id: 'me', name: msg('comun.mi_ubicacion'), at: m ?? [0, 0] })} />}
         {!q.value && why === 'go' && (
           <>
             {enabled('explore') && <SightsHero />}
@@ -235,39 +236,39 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
                   {c.label}
                 </button>
               ))}
-              <button type="button" onClick={() => push({ id: 'categories' })}><i><Icon n="dots-three-vertical" s={20} /></i>Más</button>
+              <button type="button" onClick={() => push({ id: 'categories' })}><i><Icon n="dots-three-vertical" s={20} /></i>{msg('buscar.mas')}</button>
             </div>
           </>
         )}
-        {!q.value && s.home && why !== 'home' && <Row lead={<i class="dot"><Icon n="house" s={18} /></i>} title="Casa" sub={s.home.address || s.home.name} onClick={() => pick(s.home!)} />}
-        {!q.value && s.work && why !== 'work' && <Row lead={<i class="dot"><Icon n="briefcase" s={18} /></i>} title="Trabajo" sub={s.work.address || s.work.name} onClick={() => pick(s.work!)} />}
+        {!q.value && s.home && why !== 'home' && <Row lead={<i class="dot"><Icon n="house" s={18} /></i>} title={msg('buscar.casa')} sub={s.home.address || s.home.name} onClick={() => pick(s.home!)} />}
+        {!q.value && s.work && why !== 'work' && <Row lead={<i class="dot"><Icon n="briefcase" s={18} /></i>} title={msg('buscar.trabajo')} sub={s.work.address || s.work.name} onClick={() => pick(s.work!)} />}
         {!q.value && [...s.favs, ...s.recents.filter((r) => !s.favs.some((f) => f.id === r.id))].slice(0, 20).map((p) => (
-          <Row key={p.id} lead={<i class="dot"><Icon n={s.favs.includes(p) ? 'star' : 'clock-counter-clockwise'} s={18} /></i>} title={p.name} sub={p.address || p.kind} end={m && fmtDist(dist(m, p.at))} onClick={() => pick(p)} />
+          <Row key={p.id} lead={<i class="dot"><Icon n={s.favs.includes(p) ? 'star' : 'clock-counter-clockwise'} s={18} /></i>} title={p.name} sub={p.address || kindName(p.kind)} end={m && fmtDist(dist(m, p.at))} onClick={() => pick(p)} />
         ))}
         {q.value && senses.length > 0 && !below && kindRows()}
-        {q.value && visit && enabled('explore') && <Row lead={<i class="dot pink"><Icon n="binoculars" s={18} /></i>} title={sayAsk(r!.intent)} sub="Monumentos, museos, naturaleza y planes" end={<Icon n="caret-right" s={18} />} onClick={() => leave(r!.intent)} />}
-        {q.value && !online.value && hits.length > 0 && <p class="s-note"><Icon n="wifi-slash" s={16} />Mostrando resultados disponibles sin conexión</p>}
+        {q.value && visit && enabled('explore') && <Row lead={<i class="dot pink"><Icon n="binoculars" s={18} /></i>} title={sayAsk(r!.intent)} sub={msg('buscar.monumentos_museos_naturaleza_y_planes')} end={<Icon n="caret-right" s={18} />} onClick={() => leave(r!.intent)} />}
+        {q.value && !online.value && hits.length > 0 && <p class="s-note"><Icon n="wifi-slash" s={16} />{msg('comun.mostrando_resultados_disponibles_sin')}</p>}
         {q.value && local.map(row)}
         {q.value && doubt && <p class="s-sep" role="status">{doubt}</p>}
         {q.value && lead && lead.cc && <h2 class="s-land">{countryName(lead.cc)}</h2>}
         {q.value && lead && section(lead)}
         {q.value && own && split && <h2 class="s-land">{countryName(home)}</h2>}
         {q.value && own && section(own)}
-        {q.value && others.length > 0 && (own || lead) && <h2 class="s-land">Otros países</h2>}
-        {q.value && others.map((g) => <section key={g.cc} class="s-country"><h3>{g.cc ? countryName(g.cc) : 'Otros lugares'}</h3>{section(g)}</section>)}
+        {q.value && others.length > 0 && (own || lead) && <h2 class="s-land">{msg('buscar.otros_paises')}</h2>}
+        {q.value && others.map((g) => <section key={g.cc} class="s-country"><h3>{g.cc ? countryName(g.cc) : msg('buscar.otros_lugares')}</h3>{section(g)}</section>)}
         {q.value && part.length > 0 && (good.length > 0 && !alike.value
           ? <Row class="sub" lead={<Icon n="caret-down" s={18} />} title={msg('buscar.ver_parecidos', { n: part.length })} onClick={() => (alike.value = true)} />
-          : <p class="s-sep">{away && !good.length ? `No aparece en ${away.town}. En otros sitios:` : good.length ? 'Otros resultados parecidos' : r?.why === 'portal' ? DOUBT.portal : 'No se han encontrado coincidencias exactas. Se parecen:'}</p>)}
+          : <p class="s-sep">{away && !good.length ? msg('buscar.no_aparece_en_en_otros_sitios', { pueblo: away.town }) : good.length ? msg('buscar.otros_resultados_parecidos') : r?.why === 'portal' ? DOUBT.portal : msg('buscar.no_se_han_encontrado_coincidencias')}</p>)}
         {q.value && (!good.length || alike.value) && part.map(row)}
         {q.value && senses.length > 0 && below && kindRows()}
         {q.value && (busy.value || !!r?.pending.length) && <p class="s-status" aria-live="polite"><i />{wait}</p>}
-        {q.value && !busy.value && m && hits.length > 3 && <p class="s-foot">Distancias en línea recta</p>}
-        {err.value && <div class="hint retry"><p>{err.value}</p><Btn n="arrows-clockwise" label="Reintentar" kind="main" onClick={() => void run(q.value, 0, true)} /></div>}
+        {q.value && !busy.value && m && hits.length > 3 && <p class="s-foot">{msg('buscar.distancias_en_linea_recta')}</p>}
+        {err.value && <div class="hint retry"><p>{err.value}</p><Btn n="arrows-clockwise" label={msg('comun.reintentar')} kind="main" onClick={() => void run(q.value, 0, true)} /></div>}
         {nothing && (
           <div class="s-help">
             <p><Rich k={r?.place && !part.length ? 'buscar.nada_en' : 'buscar.nada'} v={{ texto: typed, sitio: r?.place?.name }} /></p>
-            <Row lead={<i class="dot"><Icon n="map-pin" s={18} /></i>} title="Marcar el sitio en el mapa" sub="Cierra la búsqueda y mantén el dedo sobre el punto" onClick={() => { back(); say('Mantén el dedo sobre el mapa donde está el sitio'); }} />
-            <Row lead={<i class="dot"><Icon n="plus-circle" s={18} /></i>} title="Añadir este sitio" sub="Dinos dónde está y podrás encontrarlo la próxima vez" onClick={() => { back(); push({ id: 'missing', name: typed }); }} />
+            <Row lead={<i class="dot"><Icon n="map-pin" s={18} /></i>} title={msg('buscar.marcar_el_sitio_en_el_mapa')} sub={msg('buscar.cierra_la_busqueda_y_manten_el_dedo')} onClick={() => { back(); say(msg('buscar.manten_el_dedo_sobre_el_mapa_donde')); }} />
+            <Row lead={<i class="dot"><Icon n="plus-circle" s={18} /></i>} title={msg('buscar.anadir_este_sitio')} sub={msg('buscar.dinos_donde_esta_y_podras_encontrarlo')} onClick={() => { back(); push({ id: 'missing', name: typed }); }} />
           </div>
         )}
         <div class="sab" />
@@ -277,12 +278,12 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
 }
 
 const HitRow = ({ p, at, home, onClick }: { p: Place; at: LngLat | null; home: string; onClick: () => void }) => {
-  const what = p.kind !== 'Dirección' && p.kind !== 'Calle' ? p.kind : '', st = p.live ? stateOf(p.live, undefined, isWeak(p)) : null;
+  const what = p.kind !== 'Dirección' && p.kind !== 'Calle' ? kindName(p.kind) : '', st = p.live ? stateOf(p.live, undefined, isWeak(p)) : null;
   return (
     <Row
       lead={<i class="dot"><PlaceIcon n={p.icon} /></i>}
       title={p.name}
-      sub={<>{st?.short && <em class="no">{st.short} </em>}{[what, p.local, p.as && `también «${p.as}»`, home === 'ES' ? whereabouts(p, landOf(p)) : p.address, placedBy(p)?.short].filter(Boolean).join(', ')}{p.away && p.away.km > 5 && <small class="src"> · {msg('buscar.a_dist_de', { dist: fmtDist(p.away.km * 1000), sitio: p.away.town })}</small>}</>}
+      sub={<>{st?.short && <em class="no">{st.short} </em>}{[what, p.local, p.as && msg('buscar.tambien', { nombre: p.as }), home === 'ES' ? whereabouts(p, landOf(p)) : p.address, placedBy(p)?.short].filter(Boolean).join(', ')}{p.away && p.away.km > 5 && <small class="src"> · {msg('buscar.a_dist_de', { dist: fmtDist(p.away.km * 1000), sitio: p.away.town })}</small>}</>}
       end={at && fmtDist(dist(at, p.at))}
       onClick={onClick}
     />

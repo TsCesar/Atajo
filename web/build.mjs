@@ -5,6 +5,9 @@ const dev = process.argv.includes('--dev');
 const target = ['chrome94'];
 const VERSION = JSON.parse(fs.readFileSync('package.json', 'utf8')).version.replace(/-rc\./, '-RC');
 
+/** Los idiomas que hay: un fichero de web/i18n por cada uno. */
+const idiomas = fs.readdirSync('i18n').filter((f) => /^[a-z]{2,3}(-\w+)*\.json$/.test(f)).map((f) => f.slice(0, -5)).sort((a, b) => (a === 'es' ? -1 : b === 'es' ? 1 : a < b ? -1 : 1));
+
 /** `import code from 'inline:./x.ts'` -> el módulo empaquetado como texto, para crear workers desde un Blob. */
 const inline = (gl1 = false) => ({
   name: 'inline',
@@ -16,7 +19,7 @@ const inline = (gl1 = false) => ({
       return { path: r.path, namespace: 'inline' };
     });
     b.onLoad({ filter: /.*/, namespace: 'inline' }, async (a) => {
-      const r = await build({ entryPoints: [a.path], bundle: true, write: false, minify: true, format: 'iife', target, legalComments: 'none' });
+      const r = await build({ entryPoints: [a.path], bundle: true, write: false, minify: true, format: 'iife', target, legalComments: 'none', define: { __NODE__: 'false', 'import.meta.url': '""' } });
       return { contents: r.outputFiles[0].text, loader: 'text', watchFiles: [a.path] };
     });
     b.onLoad({ filter: /.*/, namespace: 'vacio' }, () => ({ contents: '', loader: 'text' }));
@@ -36,7 +39,7 @@ const opts = {
   jsxImportSource: 'preact',
   loader: { '.woff2': 'copy' },
   external: ['/fonts/*'],
-  define: { __DEV__: String(dev), __VERSION__: JSON.stringify(VERSION), __DATOS__: JSON.stringify(process.env.ATAJO_DATOS ?? ''), __GL1__: 'false' },
+  define: { __DEV__: String(dev), __VERSION__: JSON.stringify(VERSION), __DATOS__: JSON.stringify(process.env.ATAJO_DATOS ?? ''), __IDIOMAS__: JSON.stringify(idiomas), __GL1__: 'false', __NODE__: 'false', 'import.meta.url': '""' },
   plugins: [inline()],
   metafile: true,
   logLevel: 'info',
@@ -54,6 +57,20 @@ const finder = { entryPoints: { buscador: 'src/search/search.worker.ts', 'sin-re
 fs.rmSync('dist', { recursive: true, force: true });
 fs.cpSync('public', 'dist', { recursive: true });
 fs.copyFileSync('index.html', 'dist/index.html');
+
+/**
+ * Un fichero por idioma, ya completo: lo que no esté traducido va en su respaldo (la variante general, el inglés y, si tampoco, el español de origen), y así
+ * la aplicación solo lee uno. arranque.js se queda con la lista de los que hay.
+ */
+const textos = (l) => JSON.parse(fs.readFileSync(`i18n/${l}.json`, 'utf8'));
+fs.mkdirSync('dist/i18n', { recursive: true });
+for (const l of idiomas) {
+  const base = l.split('-')[0], m = Object.assign({}, textos('es'), ...[l !== 'es' && idiomas.includes('en') ? 'en' : '', base !== l && idiomas.includes(base) ? base : '', l].filter(Boolean).map(textos));
+  const pack = JSON.stringify({ lang: l, dir: /^(ar|he|fa|ur|ps|ckb|sd|ug|yi|dv)\b/.test(l) ? 'rtl' : 'ltr', m });
+  // Como texto que se analiza: el navegador lo lee bastante antes que un objeto escrito en el código
+  fs.writeFileSync(`dist/i18n/${l}.js`, `self.__textos=JSON.parse(${JSON.stringify(pack).replace(/\u2028|\u2029/g, ' ')});`);
+}
+fs.writeFileSync('dist/arranque.js', fs.readFileSync('public/arranque.js', 'utf8').replace("/*idiomas*/'es'", idiomas.map((l) => `'${l}'`).join(', ')));
 if (dev) {
   const c = await context(opts);
   await c.watch();

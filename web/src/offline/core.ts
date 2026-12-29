@@ -3,6 +3,7 @@
  * ficheros: se los pide a quien lo usa (`Host`). Así puede correr aparte, en un worker (offline/aparte.ts), y calcular una ruta no para el
  * mapa ni la navegación. Las pruebas y las herramientas lo usan sin worker.
  */
+import { msg } from '../i18n/index.ts';
 import type { RouteRequest } from '../api/routing.ts';
 import { provinceAt } from '../api/spain.ts';
 import { countryAt } from '../api/world.ts';
@@ -224,11 +225,11 @@ const nets = (a: P, b: P, ca?: string, cb?: string) => {
 async function legBetween(r: RouteRequest, a: P, b: P, brg: number | null, force = false): Promise<any> {
   const t = truckOf(r), base = { mode: r.mode, avoid: r.avoid, ...t }, one = force ? null : await zoneOfAll([a, b], r.mode);
   if (one) return routeOffline(await graphFor(one.id), { ...base, stops: [a, b], brg, exclude: r.exclude as P[] | undefined, areas: r.areas as P[][] | undefined });
-  if (r.mode === 'bike' || r.mode === 'foot') throw new OfflineRouteError('Sin conexión, las rutas a pie y en bici solo se calculan dentro de una misma zona descargada.');
+  if (r.mode === 'bike' || r.mode === 'foot') throw new OfflineRouteError(msg('mapas.sin_conexion_las_rutas_a_pie_y_en_bici'));
   const A = await zoneOf(a, r.mode), B = await zoneOf(b, r.mode), net = nets(a, b, A?.cc, B?.cc);
-  const lack = [!A && await host.missingAt(a), !B && await host.missingAt(b), !net.length && 'las carreteras principales que unen las dos zonas'].filter(Boolean) as string[];
+  const lack = [!A && await host.missingAt(a), !B && await host.missingAt(b), !net.length && msg('mapas.las_carreteras_principales_que_unen')].filter(Boolean) as string[];
   if (A && B && !net.length && (await host.apart(A.cc, B.cc))) { const sea = await bySea(r, a, b, A, B, brg); if (sea) return sea; }
-  if (lack.length) throw new OfflineRouteError(`Para esta ruta sin conexión falta descargar ${lack.join(' y ')}. Puedes hacerlo en «Mapas sin conexión».`);
+  if (lack.length) throw new OfflineRouteError(msg('mapas.para_esta_ruta_sin_conexion_falta', { zonas: lack.join(' y ') }));
   let why: unknown;
   for (const n of net.slice(0, 2)) {
     try {
@@ -266,7 +267,7 @@ function farPorts(g: Graph, reg: RegionManifest, mode: RouteRequest['mode']): P[
   }
   return l;
 }
-const NO_SEA = 'Por tierra no hay camino con lo que tienes descargado, y has pedido evitar los ferris.';
+const NO_SEA = msg('mapas.por_tierra_no_hay_camino_con_lo_que');
 let atSea = false;
 /**
  * Cuando por tierra no se llega: hasta un puerto, en transbordador y hasta el destino, con las zonas de los dos puertos descargadas. Si solo
@@ -300,7 +301,7 @@ async function bySea(r: RouteRequest, a: P, b: P, A: RegionManifest, B: RegionMa
     for (const x of plans.filter((y) => y.q.every(at)).slice(0, 3)) { try { return joinRoutes(await x.go()); } catch (e) { if (!(e instanceof OfflineRouteError)) throw e; } }
     // Hay transbordador, pero no lo que rodea a su puerto
     const lack = plans.find((y) => y.q.length === 1 && !at(y.q[0]));
-    if (lack && !plans.some((y) => y.q.every(at))) throw new OfflineRouteError(`Por tierra no se llega. Para ir en ferry sin conexión falta descargar ${await host.missingAt(lack.q[0])}, donde está el puerto. Puedes hacerlo en «Mapas sin conexión».`);
+    if (lack && !plans.some((y) => y.q.every(at))) throw new OfflineRouteError(msg('mapas.por_tierra_no_se_llega_para_ir_en', { missingAt: await host.missingAt(lack.q[0]) }));
     return null;
   } finally { atSea = false; }
 }
@@ -331,7 +332,7 @@ async function crossRoute(r: RouteRequest, a: P, b: P, A: RegionManifest, B: Reg
   }
   // 2. Por las carreteras principales. La red de toda Europa ocupa cientos de megas: en un teléfono con poca memoria
   // cerraría la aplicación, y es mejor decirlo
-  if ((net.files['routing.bin.gz']?.size ?? 0) > 70e6 && (host.memory) <= 2) throw new OfflineRouteError('Este teléfono no tiene memoria suficiente para calcular sin conexión un viaje por tantos países. Pon una parada en un país intermedio o calcúlalo con conexión.');
+  if ((net.files['routing.bin.gz']?.size ?? 0) > 70e6 && (host.memory) <= 2) throw new OfflineRouteError(msg('mapas.este_telefono_no_tiene_memoria'));
   const gr = await graphFor(net.id);
   const near = (p: P, reg: RegionManifest, to: P) => { for (const rad of [12000, 45000]) { const l = joinsNear(gr, p, r.mode, rad, (q) => (reg.outline ? zoneHas({ p: reg.outline, b: reg.bbox }, q) : inside(reg.bbox, q, 0)), to); if (l.length >= 2 || (l.length && rad > 12000)) return l; } return []; };
   const ja = near(a, A, b), jb = near(b, B, a), ca = costsTo(ga, a, ja, { ...o, brg }), cb = costsTo(gb, b, jb, o, true);
@@ -339,7 +340,7 @@ async function crossRoute(r: RouteRequest, a: P, b: P, A: RegionManifest, B: Reg
   const mid = from.length && to.length ? routeBetween(gr, from, to, o) : null;
   const best = direct as { q: P; w: number } | null;
   if (best && (!mid || best.w <= mid.json.routes[0].weight)) return joinRoutes([routeOffline(await graphFor(A.id), { ...o, stops: [a, best.q], brg }), routeOffline(await graphFor(B.id), { ...o, stops: [best.q, b] })]);
-  if (!mid) throw new OfflineRouteError(r.mode === 'truck' ? 'No hay una ruta apta para tu camión con los mapas descargados.' : 'No hay una carretera principal descargada que una la salida con el destino. Con conexión se calcula normal.');
+  if (!mid) throw new OfflineRouteError(r.mode === 'truck' ? msg('mapas.no_hay_una_ruta_apta_para_tu_camion') : msg('mapas.no_hay_una_carretera_principal'));
   const q1 = from[mid.from].q, q2 = to[mid.to].q;
   return joinRoutes([routeOffline(await graphFor(A.id), { ...o, stops: [a, q1], brg }), mid.json, routeOffline(await graphFor(B.id), { ...o, stops: [q2, b] })]);
 }

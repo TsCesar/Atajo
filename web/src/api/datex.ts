@@ -1,3 +1,4 @@
+import { msg } from '../i18n/index.ts';
 import type { Camera, Hazard, HazardKind } from '../types.ts';
 import type { LngLat } from '../util/geo.ts';
 import { own } from '../util/own.ts';
@@ -50,46 +51,46 @@ function point(b: string | undefined): { at: LngLat; km?: number; town?: string;
 }
 
 const CAUSE: Record<string, [HazardKind, string]> = {
-  accident: ['accident', 'Accidente'],
-  abnormalTraffic: ['jam', 'Retención'],
-  vehicleObstruction: ['stopped', 'Vehículo detenido'],
-  roadMaintenance: ['works', 'Obras'],
-  constructionWorks: ['works', 'Obras'],
-  infrastructureDamageObstruction: ['object', 'Calzada en mal estado'],
-  generalObstruction: ['object', 'Obstáculo en la calzada'],
-  obstruction: ['object', 'Obstáculo en la calzada'],
-  environmentalObstruction: ['object', 'Obstáculo en la calzada'],
-  animalPresenceObstruction: ['animal', 'Animales en la calzada'],
-  poorEnvironment: ['weather', 'Mal tiempo'],
-  weatherRelatedRoadConditions: ['weather', 'Calzada peligrosa por el tiempo'],
-  nonWeatherRelatedRoadConditions: ['object', 'Calzada deslizante'],
-  roadConditions: ['weather', 'Calzada peligrosa'],
-  publicEvent: ['event', 'Evento'],
-  disturbanceActivity: ['event', 'Altercado'],
-  authorityOperation: ['police', 'Control policial'],
-  roadOrCarriagewayOrLaneManagement: ['lane', 'Tráfico regulado'],
+  accident: ['accident', msg('trafico.accidente')],
+  abnormalTraffic: ['jam', msg('trafico.retencion')],
+  vehicleObstruction: ['stopped', msg('comun.vehiculo_detenido')],
+  roadMaintenance: ['works', msg('trafico.obras')],
+  constructionWorks: ['works', msg('trafico.obras')],
+  infrastructureDamageObstruction: ['object', msg('trafico.calzada_en_mal_estado')],
+  generalObstruction: ['object', msg('comun.obstaculo_en_la_calzada')],
+  obstruction: ['object', msg('comun.obstaculo_en_la_calzada')],
+  environmentalObstruction: ['object', msg('comun.obstaculo_en_la_calzada')],
+  animalPresenceObstruction: ['animal', msg('comun.animales_en_la_calzada')],
+  poorEnvironment: ['weather', msg('trafico.mal_tiempo')],
+  weatherRelatedRoadConditions: ['weather', msg('trafico.calzada_peligrosa_por_el_tiempo')],
+  nonWeatherRelatedRoadConditions: ['object', msg('trafico.calzada_deslizante')],
+  roadConditions: ['weather', msg('trafico.calzada_peligrosa')],
+  publicEvent: ['event', msg('trafico.evento')],
+  disturbanceActivity: ['event', msg('trafico.altercado')],
+  authorityOperation: ['police', msg('comun.control_policial')],
+  roadOrCarriagewayOrLaneManagement: ['lane', msg('trafico.trafico_regulado')],
 };
 
 const DETAIL: Record<string, [HazardKind | null, string]> = {
-  stationaryTraffic: ['jam', 'Tráfico parado'], queuingTraffic: ['jam', 'Retención'], slowTraffic: ['jam', 'Tráfico lento'], heavyTraffic: ['jam', 'Tráfico denso'],
-  vehicleStuck: ['stopped', 'Vehículo detenido'], brokenDownVehicle: ['stopped', 'Vehículo averiado'], brokenDownHeavyLorry: ['stopped', 'Camión averiado'],
-  abandonedVehicle: ['stopped', 'Vehículo abandonado'], vehicleOnFire: ['stopped', 'Vehículo incendiado'], slowVehicle: ['stopped', 'Vehículo lento'],
-  vehicleOnWrongCarriageway: ['object', 'Vehículo en sentido contrario'], damagedVehicle: ['stopped', 'Vehículo averiado'],
-  flooding: ['weather', 'Calzada inundada'], flashFloods: ['weather', 'Calzada inundada'], landslips: ['object', 'Desprendimientos'], rockfalls: ['object', 'Desprendimientos'],
-  mudSlide: ['object', 'Barro en la calzada'], fallenTrees: ['object', 'Árbol caído'], avalanches: ['weather', 'Alud'], seriousFire: ['object', 'Incendio'], grassFire: ['object', 'Incendio'], forestFire: ['object', 'Incendio forestal'],
-  fog: ['weather', 'Niebla'], denseFog: ['weather', 'Niebla densa'], patchyFog: ['weather', 'Bancos de niebla'], rain: ['weather', 'Lluvia'], heavyRain: ['weather', 'Lluvia intensa'],
-  snowfall: ['weather', 'Nieve'], heavySnowfall: ['weather', 'Nevada intensa'], strongWinds: ['weather', 'Viento fuerte'], hail: ['weather', 'Granizo'], smokeHazard: ['weather', 'Humo en la calzada'],
-  ice: ['weather', 'Hielo en la calzada'], blackIce: ['weather', 'Placas de hielo'], snowOnTheRoad: ['weather', 'Nieve en la calzada'], icyPatches: ['weather', 'Placas de hielo'], surfaceWater: ['weather', 'Agua en la calzada'],
-  objectOnTheRoad: ['object', 'Objeto en la calzada'], spillageOccurringFromMovingVehicle: ['object', 'Vertido en la calzada'], spillageOnTheRoad: ['object', 'Vertido en la calzada'],
-  damagedRoadSurface: ['object', 'Firme en mal estado'], sportsMeeting: ['event', 'Prueba deportiva'], marathon: ['event', 'Carrera'], procession: ['event', 'Procesión'],
-  resurfacingWork: ['works', 'Obras de asfaltado'], roadworks: ['works', 'Obras'], maintenanceWork: ['works', 'Trabajos de mantenimiento'],
+  stationaryTraffic: ['jam', msg('trafico.trafico_parado')], queuingTraffic: ['jam', msg('trafico.retencion')], slowTraffic: ['jam', msg('trafico.trafico_lento')], heavyTraffic: ['jam', msg('trafico.trafico_denso')],
+  vehicleStuck: ['stopped', msg('comun.vehiculo_detenido')], brokenDownVehicle: ['stopped', msg('trafico.vehiculo_averiado')], brokenDownHeavyLorry: ['stopped', msg('trafico.camion_averiado')],
+  abandonedVehicle: ['stopped', msg('trafico.vehiculo_abandonado')], vehicleOnFire: ['stopped', msg('trafico.vehiculo_incendiado')], slowVehicle: ['stopped', msg('trafico.vehiculo_lento')],
+  vehicleOnWrongCarriageway: ['object', msg('trafico.vehiculo_en_sentido_contrario')], damagedVehicle: ['stopped', msg('trafico.vehiculo_averiado')],
+  flooding: ['weather', msg('trafico.calzada_inundada')], flashFloods: ['weather', msg('trafico.calzada_inundada')], landslips: ['object', msg('trafico.desprendimientos')], rockfalls: ['object', msg('trafico.desprendimientos')],
+  mudSlide: ['object', msg('trafico.barro_en_la_calzada')], fallenTrees: ['object', msg('trafico.arbol_caido')], avalanches: ['weather', msg('trafico.alud')], seriousFire: ['object', msg('trafico.incendio')], grassFire: ['object', msg('trafico.incendio')], forestFire: ['object', msg('trafico.incendio_forestal')],
+  fog: ['weather', msg('trafico.niebla')], denseFog: ['weather', msg('trafico.niebla_densa')], patchyFog: ['weather', msg('trafico.bancos_de_niebla')], rain: ['weather', msg('trafico.lluvia')], heavyRain: ['weather', msg('trafico.lluvia_intensa')],
+  snowfall: ['weather', msg('trafico.nieve')], heavySnowfall: ['weather', msg('trafico.nevada_intensa')], strongWinds: ['weather', msg('trafico.viento_fuerte')], hail: ['weather', msg('trafico.granizo')], smokeHazard: ['weather', msg('trafico.humo_en_la_calzada')],
+  ice: ['weather', msg('trafico.hielo_en_la_calzada')], blackIce: ['weather', msg('trafico.placas_de_hielo')], snowOnTheRoad: ['weather', msg('trafico.nieve_en_la_calzada')], icyPatches: ['weather', msg('trafico.placas_de_hielo')], surfaceWater: ['weather', msg('trafico.agua_en_la_calzada')],
+  objectOnTheRoad: ['object', msg('trafico.objeto_en_la_calzada')], spillageOccurringFromMovingVehicle: ['object', msg('trafico.vertido_en_la_calzada')], spillageOnTheRoad: ['object', msg('trafico.vertido_en_la_calzada')],
+  damagedRoadSurface: ['object', msg('trafico.firme_en_mal_estado')], sportsMeeting: ['event', msg('trafico.prueba_deportiva')], marathon: ['event', msg('trafico.carrera')], procession: ['event', msg('trafico.procesion')],
+  resurfacingWork: ['works', msg('trafico.obras_de_asfaltado')], roadworks: ['works', msg('trafico.obras')], maintenanceWork: ['works', msg('trafico.trabajos_de_mantenimiento')],
 };
 
 const MANAGE: Record<string, string> = {
-  roadClosed: 'Carretera cortada', carriagewayClosures: 'Calzada cortada', laneClosures: 'Carril cortado', hardShoulderClosures: '', narrowLanes: 'Carriles estrechos',
-  singleAlternateLineTraffic: 'Paso alternativo', lanesDeviated: 'Desvío', contraflow: 'Circulación en doble sentido', newRoadworksLayout: 'Trazado provisional',
-  doNotUseSpecifiedLanesOrCarriageways: 'Carril cortado', keepToTheLeft: 'Circula por la izquierda', keepToTheRight: 'Circula por la derecha', intermittentShortTermClosures: 'Cortes intermitentes',
-  roadLayoutUnchanged: '', obstacleSignalling: 'Obstáculo señalizado',
+  roadClosed: msg('comun.carretera_cortada'), carriagewayClosures: msg('trafico.calzada_cortada'), laneClosures: msg('trafico.carril_cortado'), hardShoulderClosures: '', narrowLanes: msg('trafico.carriles_estrechos'),
+  singleAlternateLineTraffic: msg('trafico.paso_alternativo'), lanesDeviated: msg('trafico.desvio'), contraflow: msg('trafico.circulacion_en_doble_sentido'), newRoadworksLayout: msg('trafico.trazado_provisional'),
+  doNotUseSpecifiedLanesOrCarriageways: msg('trafico.carril_cortado'), keepToTheLeft: msg('trafico.circula_por_la_izquierda'), keepToTheRight: msg('trafico.circula_por_la_derecha'), intermittentShortTermClosures: msg('trafico.cortes_intermitentes'),
+  roadLayoutUnchanged: '', obstacleSignalling: msg('trafico.obstaculo_senalizado'),
 };
 const CLOSED = new Set(['roadClosed', 'carriagewayClosures']);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -113,7 +114,7 @@ export function parseIncidents(xml: string, now = Date.now()): Hazard[] {
       const det = /<(?:\w+:)?detailedCauseType[^>]*>\s*<(?:\w+:)?\w+[^>]*>([^<]+)</.exec(cause)?.[1].trim() ?? '';
       const rest = cause ? r.replace(cause, '') : r;
       const manage = val(rest, 'roadOrCarriagewayOrLaneManagementType') ?? '';
-      const [k0, l0] = own(CAUSE, type) ?? ['other', 'Incidencia'];
+      const [k0, l0] = own(CAUSE, type) ?? ['other', msg('trafico.incidencia')];
       const d = own(DETAIL, det);
       let kind: HazardKind = d?.[0] ?? k0;
       const why = d?.[1] ?? l0, how = own(MANAGE, manage) ?? '';
@@ -121,7 +122,7 @@ export function parseIncidents(xml: string, now = Date.now()): Hazard[] {
       if (CLOSED.has(manage)) {
         kind = 'closed';
         label = how;
-        detail = why !== 'Incidencia' && why !== 'Tráfico regulado' ? `Motivo: ${why.toLowerCase()}` : undefined;
+        detail = why !== msg('trafico.incidencia') && why !== msg('trafico.trafico_regulado') ? msg('trafico.motivo', { motivo: why.toLowerCase() }) : undefined;
       } else if (type === 'roadOrCarriagewayOrLaneManagement' && how) {
         label = how;
         detail = undefined;
@@ -153,11 +154,11 @@ export function parseIncidents(xml: string, now = Date.now()): Hazard[] {
 }
 
 const V1: Record<string, [HazardKind, string]> = {
-  Accident: ['accident', 'Accidente'], AbnormalTraffic: ['jam', 'Retención'], MaintenanceWorks: ['works', 'Obras'], ConstructionWorks: ['works', 'Obras'], Roadworks: ['works', 'Obras'],
-  VehicleObstruction: ['stopped', 'Vehículo detenido'], GeneralObstruction: ['object', 'Obstáculo en la calzada'], EnvironmentalObstruction: ['object', 'Obstáculo en la calzada'],
-  AnimalPresenceObstruction: ['animal', 'Animales en la calzada'], InfrastructureDamageObstruction: ['object', 'Calzada en mal estado'], PoorEnvironmentConditions: ['weather', 'Mal tiempo'],
-  WeatherRelatedRoadConditions: ['weather', 'Calzada peligrosa por el tiempo'], NonWeatherRelatedRoadConditions: ['object', 'Calzada deslizante'], PublicEvent: ['event', 'Evento'],
-  RoadOrCarriagewayOrLaneManagement: ['lane', 'Tráfico regulado'], ReroutingManagement: ['lane', 'Desvío'], AuthorityOperation: ['police', 'Control policial'],
+  Accident: ['accident', msg('trafico.accidente')], AbnormalTraffic: ['jam', msg('trafico.retencion')], MaintenanceWorks: ['works', msg('trafico.obras')], ConstructionWorks: ['works', msg('trafico.obras')], Roadworks: ['works', msg('trafico.obras')],
+  VehicleObstruction: ['stopped', msg('comun.vehiculo_detenido')], GeneralObstruction: ['object', msg('comun.obstaculo_en_la_calzada')], EnvironmentalObstruction: ['object', msg('comun.obstaculo_en_la_calzada')],
+  AnimalPresenceObstruction: ['animal', msg('comun.animales_en_la_calzada')], InfrastructureDamageObstruction: ['object', msg('trafico.calzada_en_mal_estado')], PoorEnvironmentConditions: ['weather', msg('trafico.mal_tiempo')],
+  WeatherRelatedRoadConditions: ['weather', msg('trafico.calzada_peligrosa_por_el_tiempo')], NonWeatherRelatedRoadConditions: ['object', msg('trafico.calzada_deslizante')], PublicEvent: ['event', msg('trafico.evento')],
+  RoadOrCarriagewayOrLaneManagement: ['lane', msg('trafico.trafico_regulado')], ReroutingManagement: ['lane', msg('trafico.desvio')], AuthorityOperation: ['police', msg('comun.control_policial')],
 };
 
 /** Incidencias de Cataluña, DATEX II v1. */
@@ -169,7 +170,7 @@ export function parseIncidentsV1(xml: string, now = Date.now()): Hazard[] {
       const type = /type="(?:\w+:)?(\w+)"/.exec(head)?.[1] ?? '', id = /\sid="([^"]+)"/.exec(head)?.[1] ?? String(out.length);
       const start = time(val(r, 'overallStartTime')), end = time(val(r, 'overallEndTime'));
       if ((start && start > now + 1800e3) || (end && end < now)) continue;
-      const [k0, l0] = own(V1, type) ?? ['other', 'Incidencia'];
+      const [k0, l0] = own(V1, type) ?? ['other', msg('trafico.incidencia')];
       const sub = /<(?:\w+:)?(?:roadMaintenanceType|abnormalTrafficType|vehicleObstructionType|environmentalObstructionType|poorEnvironmentType|obstructionType|weatherRelatedRoadConditionType|constructionWorkType)[^>]*>([^<]+)</.exec(r)?.[1].trim();
       const d = sub ? own(DETAIL, sub) : undefined;
       const effect = val(r, 'effectOnRoadLayout') ?? val(r, 'roadOrCarriagewayOrLaneManagementType') ?? '';
@@ -184,8 +185,8 @@ export function parseIncidentsV1(xml: string, now = Date.now()): Hazard[] {
         kind: closed ? 'closed' : (d?.[0] ?? k0),
         at: p.at,
         to: a && b ? b.at : undefined,
-        label: closed ? 'Carretera cortada' : why,
-        detail: closed ? `Motivo: ${why.toLowerCase()}` : how || undefined,
+        label: closed ? msg('comun.carretera_cortada') : why,
+        detail: closed ? msg('trafico.motivo', { motivo: why.toLowerCase() }) : how || undefined,
         road: val(r, 'roadNumber'),
         km: kms[0],
         kmTo: kms[1],
@@ -210,7 +211,7 @@ export function parseIncidentsX(xml: string, now = Date.now()): Hazard[] {
     if ((start && start > now + 1800e3) || (end && end < now) || status === 'suspended') continue;
     // Solo para camiones: no interesa a un turismo
     if (/<(?:\w+:)?(grossWeight|heightCharacteristic|lengthCharacteristic|widthCharacteristic|heaviestAxle)/.test(r)) continue;
-    const [k0, l0] = own(V1, type) ?? ['other', 'Incidencia'];
+    const [k0, l0] = own(V1, type) ?? ['other', msg('trafico.incidencia')];
     const sub = /<(?:\w+:)?(?:roadMaintenanceType|abnormalTrafficType|vehicleObstructionType|environmentalObstructionType|poorEnvironmentType|obstructionType|weatherRelatedRoadConditionType|constructionWorkType|accidentType)[^>]*>([^<]+)</.exec(r)?.[1].trim(), d = sub ? own(DETAIL, sub) : undefined;
     const effect = val(r, 'roadOrCarriagewayOrLaneManagementType') ?? '', how = own(MANAGE, effect) ?? '', closed = CLOSED.has(effect);
     if (type === 'RoadOrCarriagewayOrLaneManagement' && !how) continue;
@@ -220,7 +221,7 @@ export function parseIncidentsX(xml: string, now = Date.now()): Hazard[] {
     if (!p && line && !/31370/.test(line[1])) { const n = line[2].trim().split(/\s+/).map(Number); if (n.length >= 4 && Math.abs(n[0]) < 90) { a = { at: [n[1], n[0]] }; b = { at: [n[n.length - 1], n[n.length - 2]] }; p = a; } }
     if (!p) continue;
     const link = /<(?:\w+:)?value[^>]*>([^<]{1,12})<\/[^>]+>\s*<\/[^>]+>\s*<\/[^>]+>\s*<(?:\w+:)?tpegOtherPointDescriptorType>linkName/.exec(r)?.[1], why = d?.[1] ?? l0;
-    out.push({ id: `${cc}:${id}`, kind: closed ? 'closed' : (d?.[0] ?? k0), at: p.at, ...(a && b ? { to: b.at } : {}), label: closed ? how : type === 'RoadOrCarriagewayOrLaneManagement' ? how : why, detail: closed && why !== 'Tráfico regulado' ? `Motivo: ${why.toLowerCase()}` : undefined, road: (val(r, 'roadNumber') ?? link)?.replace(/\s+/g, '').replace(/^([A-Z]+)0+(?=\d)/, '$1'), since: start, src: 'oficial' });
+    out.push({ id: `${cc}:${id}`, kind: closed ? 'closed' : (d?.[0] ?? k0), at: p.at, ...(a && b ? { to: b.at } : {}), label: closed ? how : type === 'RoadOrCarriagewayOrLaneManagement' ? how : why, detail: closed && why !== msg('trafico.trafico_regulado') ? msg('trafico.motivo', { motivo: why.toLowerCase() }) : undefined, road: (val(r, 'roadNumber') ?? link)?.replace(/\s+/g, '').replace(/^([A-Z]+)0+(?=\d)/, '$1'), since: start, src: 'oficial' });
   }
   return out;
 }
@@ -244,7 +245,7 @@ export function parseRadars(xml: string): Hazard[] {
         kind: zone ? 'tramo' : 'radar',
         at: p.at,
         to: zone ? b!.at : undefined,
-        label: zone ? 'Radar de tramo' : 'Radar fijo',
+        label: zone ? msg('trafico.radar_de_tramo') : msg('trafico.radar_fijo'),
         road: val(r, 'roadNumber'),
         km: kms[0],
         kmTo: zone ? kms[1] : undefined,

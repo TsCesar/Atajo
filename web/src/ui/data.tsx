@@ -1,4 +1,5 @@
-import { when } from '../i18n/index.ts';
+import { kindName } from '../i18n/kinds.ts';
+import { msg, when } from '../i18n/index.ts';
 import { importGpx } from '../state/app.ts';
 import { enabled } from '../state/features.ts';
 import { useSignal } from '@preact/signals';
@@ -31,9 +32,9 @@ export function AllCategories() {
   const groups = new Map<string, typeof CATEGORIES>();
   for (const g of GROUPS) { const l = list.filter((c) => groupOf(c) === g); if (l.length) groups.set(g, l); }
   return (
-    <Page title="Categorías" wide>
+    <Page title={msg('datos.categorias')} wide>
       <div class="heroes">{enabled('explore') && <SightsHero />}{enabled('offline-maps') && <MapsHero />}</div>
-      <label class="cat-find"><Icon n="magnifying-glass" s={20} /><input type="search" enterkeyhint="search" placeholder="Busca un tipo de sitio" aria-label="Busca un tipo de sitio" value={q.value} onInput={(e) => (q.value = e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter' && list[0]) openAnyCategory(typeOf(q.value)?.cat ?? list[0]); }} /></label>
+      <label class="cat-find"><Icon n="magnifying-glass" s={20} /><input type="search" enterkeyhint="search" placeholder={msg('datos.busca_un_tipo_de_sitio')} aria-label={msg('datos.busca_un_tipo_de_sitio')} value={q.value} onInput={(e) => (q.value = e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter' && list[0]) openAnyCategory(typeOf(q.value)?.cat ?? list[0]); }} /></label>
       {[...groups].map(([g, l]) => (
         <section key={g}>
           <h3 class="sec">{g}</h3>
@@ -42,8 +43,8 @@ export function AllCategories() {
           </div>
         </section>
       ))}
-      {!groups.size && <p class="hint">Ningún tipo de sitio se llama así. Prueba a escribirlo en el buscador principal: también busca por nombre.</p>}
-      <p class="fine">Las farmacias de guardia no aparecen: no hay una fuente abierta y fiable con los turnos de toda España.</p>
+      {!groups.size && <p class="hint">{msg('datos.ningun_tipo_de_sitio_se_llama_asi')}</p>}
+      <p class="fine">{msg('datos.las_farmacias_de_guardia_no_aparecen')}</p>
     </Page>
   );
 }
@@ -61,16 +62,16 @@ export function Backup() {
     }
   };
   const importFavs = () => {
-    if (!host?.openFile) return say('Importar solo está disponible en el teléfono');
+    if (!host?.openFile) return say(msg('datos.importar_solo_esta_disponible_en_el'));
     host.openFile();
   };
   return (
     <>
       <div class="dl-acts pad">
-        <Btn n="download-simple" label="Exportar mis datos" onClick={exportAll} />
-        <Btn n="upload-simple" label="Importar una copia" onClick={importFavs} />
+        <Btn n="download-simple" label={msg('datos.exportar_mis_datos')} onClick={exportAll} />
+        <Btn n="upload-simple" label={msg('datos.importar_una_copia')} onClick={importFavs} />
       </div>
-      <p class="fine">Incluye ajustes, sitios, viajes, vehículos y lo aprendido. No incluye claves, mapas ni guías descargadas. Al importar se añade a lo que ya tienes.</p>
+      <p class="fine">{msg('datos.incluye_ajustes_sitios_viajes')}</p>
     </>
   );
 }
@@ -86,12 +87,12 @@ function Permissions() {
   const row = (n: IconName, title: string, ok: boolean, sub: string, which: string) => <Row lead={<i class={`dot ${ok ? '' : 'warn'}`}><Icon n={n} s={18} /></i>} title={title} sub={sub} end={<Icon n="caret-right" s={18} />} onClick={() => host?.settings?.(which)} />;
   return (
     <section class="set">
-      <h3 class="sec">Permisos</h3>
+      <h3 class="sec">{msg('datos.permisos')}</h3>
       <div class="card">
-      {row('gps-fix', 'Ubicación', !!x.granted && x.fine !== false, !x.granted ? 'Sin permiso: Atajo no puede guiarte' : x.fine === false ? 'Aproximada: para guiarte hace falta la precisa' : 'Precisa, solo mientras usas la app o navegas', 'app')}
-      {x.notify !== undefined && row('bell', 'Notificaciones', x.notify, x.notify ? 'Permitidas: la ruta se ve con la pantalla apagada' : 'Desactivadas: con la pantalla apagada no verás la siguiente maniobra', 'notifications')}
-      {row('lightning', 'Batería', x.battery !== false, x.battery === false ? 'Con ahorro: el teléfono puede cortar la ruta con la pantalla apagada' : 'Sin restricciones para Atajo', 'battery')}
-      <Row lead={<i class="dot"><Icon n="microphone" s={18} /></i>} title="Micrófono" sub="Atajo no lo usa: al hablarle, escucha el dictado del teléfono" />
+      {row('gps-fix', msg('datos.ubicacion'), !!x.granted && x.fine !== false, !x.granted ? msg('datos.sin_permiso_atajo_no_puede_guiarte') : x.fine === false ? msg('datos.aproximada_para_guiarte_hace_falta_la') : msg('datos.precisa_solo_mientras_usas_la_app_o'), 'app')}
+      {x.notify !== undefined && row('bell', msg('datos.notificaciones'), x.notify, x.notify ? msg('datos.permitidas_la_ruta_se_ve_con_la') : msg('datos.desactivadas_con_la_pantalla_apagada'), 'notifications')}
+      {row('lightning', msg('datos.bateria'), x.battery !== false, x.battery === false ? msg('datos.con_ahorro_el_telefono_puede_cortar_la') : msg('comun.sin_restricciones_para_atajo'), 'battery')}
+      <Row lead={<i class="dot"><Icon n="microphone" s={18} /></i>} title={msg('datos.microfono')} sub={msg('datos.atajo_no_lo_usa_al_hablarle_escucha_el')} />
       </div>
     </section>
   );
@@ -107,32 +108,32 @@ export function Privacy() {
     say(done);
   };
   return (
-    <Cards title="Privacidad y permisos">
-      <p class="lead">Lo tuyo se guarda solo en este teléfono. Atajo no tiene cuentas, anuncios ni analítica.</p>
+    <Cards title={msg('comun.privacidad_y_permisos')}>
+      <p class="lead">{msg('datos.lo_tuyo_se_guarda_solo_en_este')}</p>
       <Permissions />
-      <h3 class="sec">Qué sale del teléfono</h3>
+      <h3 class="sec">{msg('datos.que_sale_del_telefono')}</h3>
       <ul class="tips">
-        <li>Al buscar, calcular una ruta o ver el mapa, el servicio que lo hace recibe esa búsqueda o ese recorrido, sin tu nombre ni un identificador.</li>
-        <li>Con un mapa descargado, las rutas y las búsquedas de esa zona no salen del teléfono si no hay conexión.</li>
-        <li>Los avisos y las correcciones solo se envían si configuras un servidor para compartirlos.</li>
+        <li>{msg('datos.al_buscar_calcular_una_ruta_o_ver_el')}</li>
+        <li>{msg('datos.con_un_mapa_descargado_las_rutas_y_las')}</li>
+        <li>{msg('datos.los_avisos_y_las_correcciones_solo_se')}</li>
       </ul>
-      <h3 class="sec">Lo que aprende Atajo</h3>
-      <Toggle on={st.etaLearn} label="Hora de llegada según mis viajes" sub={etaModel.value.trips ? `${etaModel.value.trips} viajes aprendidos` : 'Compara lo previsto con lo que tardas de verdad'} onChange={(v) => set({ etaLearn: v })} />
-      {enabled('trip-stats') && <Row lead={<i class="dot"><Icon n="chart-line" s={18} /></i>} title="Cómo aciertan las llegadas" sub="Por tipo de vía y hora, viaje a viaje" end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'etastats' })} />}
-      <Toggle on={st.stopsLearn} label="Paradas según lo que acepto o descarto" onChange={(v) => set({ stopsLearn: v })} />
-      <div class="dl-acts pad"><Btn n="trash" label={sure.value === 'learn' ? 'Toca otra vez para borrar' : 'Borrar lo aprendido'} kind={sure.value === 'learn' ? 'danger' : 'soft'} onClick={() => confirm('learn', () => { forgetEta(); forgetStops(); }, 'Aprendizaje borrado')} /></div>
-      <h3 class="sec">Tus sitios y viajes</h3>
+      <h3 class="sec">{msg('datos.lo_que_aprende_atajo')}</h3>
+      <Toggle on={st.etaLearn} label={msg('datos.hora_de_llegada_segun_mis_viajes')} sub={etaModel.value.trips ? msg('datos.viajes_aprendidos', { n: etaModel.value.trips }) : msg('datos.compara_lo_previsto_con_lo_que_tardas')} onChange={(v) => set({ etaLearn: v })} />
+      {enabled('trip-stats') && <Row lead={<i class="dot"><Icon n="chart-line" s={18} /></i>} title={msg('comun.como_aciertan_las_llegadas')} sub={msg('comun.por_tipo_de_via_y_hora_viaje_a_viaje')} end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'etastats' })} />}
+      <Toggle on={st.stopsLearn} label={msg('datos.paradas_segun_lo_que_acepto_o_descarto')} onChange={(v) => set({ stopsLearn: v })} />
+      <div class="dl-acts pad"><Btn n="trash" label={sure.value === 'learn' ? msg('datos.toca_otra_vez_para_borrar') : msg('datos.borrar_lo_aprendido')} kind={sure.value === 'learn' ? 'danger' : 'soft'} onClick={() => confirm('learn', () => { forgetEta(); forgetStops(); }, msg('comun.aprendizaje_borrado'))} /></div>
+      <h3 class="sec">{msg('datos.tus_sitios_y_viajes')}</h3>
       {([
-        ['recents', 'clock-counter-clockwise', 'Historial de búsquedas', `${sv.recents.length} ${sv.recents.length === 1 ? 'sitio' : 'sitios'}`, sv.recents.length, () => save({ recents: [] }), 'Historial borrado'],
-        ['favs', 'star', 'Favoritos, casa y trabajo', `${sv.favs.length} ${sv.favs.length === 1 ? 'favorito' : 'favoritos'}`, sv.favs.length + +!!sv.home + +!!sv.work, () => save({ favs: [], home: null, work: null }), 'Favoritos borrados'],
-        ['parked', 'car', 'Dónde aparqué', sv.parked ? 'Guardado' : 'Nada guardado', +!!sv.parked, () => save({ parked: null }), 'Borrado'],
-        ['explore', 'binoculars', 'Visitados, pendientes y colecciones', `${nMarks} ${nMarks === 1 ? 'sitio' : 'sitios'}`, nMarks + collections.value.length, forgetExplore, 'Tus sitios de Explore, borrados'],
-        ['trips', 'suitcase-rolling', 'Viajes guardados', `${trips.value.length} ${trips.value.length === 1 ? 'viaje' : 'viajes'}`, trips.value.length, () => trips.value.forEach((t) => dropTrip(t.id)), 'Viajes borrados'],
-        ['trucks', 'truck', 'Vehículos grandes y jornada', `${truckStore.value.list.length} guardados`, truckStore.value.list.length, () => putTruck({ list: [], active: '', driver: freshDriver() }), 'Vehículos borrados'],
-      ] as [string, IconName, string, string, number, () => void, string][]).map(([id, n, title, sub, has, wipeIt, done]) => <Row key={id} lead={<i class="dot"><Icon n={n} s={18} /></i>} title={title} sub={sub} end={has ? <Btn label={sure.value === id ? 'Confirmar' : 'Borrar'} kind={sure.value === id ? 'danger' : 'soft'} onClick={() => confirm(id, wipeIt, done)} /> : undefined} />)}
-      <h3 class="sec">Empezar de cero</h3>
-      <div class="dl-acts pad"><Btn n="trash" label={sure.value === 'all' ? 'Toca otra vez: se borra todo' : 'Restablecer Atajo'} kind="danger" onClick={() => confirm('all', wipe, 'Atajo restablecido')} /></div>
-      <p class="fine">Los mapas descargados se quitan desde «Mapas y descargas».</p>
+        ['recents', 'clock-counter-clockwise', msg('datos.historial_de_busquedas'), msg('datos.sitio', { recientes: sv.recents.length }), sv.recents.length, () => save({ recents: [] }), msg('datos.historial_borrado')],
+        ['favs', 'star', msg('datos.favoritos_casa_y_trabajo'), msg('datos.favorito', { favoritos: sv.favs.length }), sv.favs.length + +!!sv.home + +!!sv.work, () => save({ favs: [], home: null, work: null }), msg('datos.favoritos_borrados')],
+        ['parked', 'car', msg('datos.donde_aparque'), sv.parked ? msg('datos.guardado') : msg('datos.nada_guardado'), +!!sv.parked, () => save({ parked: null }), msg('datos.borrado')],
+        ['explore', 'binoculars', msg('datos.visitados_pendientes_y_colecciones'), msg('datos.sitio_2', { n: nMarks }), nMarks + collections.value.length, forgetExplore, msg('datos.tus_sitios_de_explore_borrados')],
+        ['trips', 'suitcase-rolling', msg('datos.viajes_guardados'), msg('datos.viaje', { n: trips.value.length }), trips.value.length, () => trips.value.forEach((t) => dropTrip(t.id)), msg('datos.viajes_borrados')],
+        ['trucks', 'truck', msg('datos.vehiculos_grandes_y_jornada'), `${truckStore.value.list.length} guardados`, truckStore.value.list.length, () => putTruck({ list: [], active: '', driver: freshDriver() }), msg('datos.vehiculos_borrados')],
+      ] as [string, IconName, string, string, number, () => void, string][]).map(([id, n, title, sub, has, wipeIt, done]) => <Row key={id} lead={<i class="dot"><Icon n={n} s={18} /></i>} title={title} sub={sub} end={has ? <Btn label={sure.value === id ? msg('datos.confirmar') : msg('comun.borrar')} kind={sure.value === id ? 'danger' : 'soft'} onClick={() => confirm(id, wipeIt, done)} /> : undefined} />)}
+      <h3 class="sec">{msg('datos.empezar_de_cero')}</h3>
+      <div class="dl-acts pad"><Btn n="trash" label={sure.value === 'all' ? msg('datos.toca_otra_vez_se_borra_todo') : msg('datos.restablecer_atajo')} kind="danger" onClick={() => confirm('all', wipe, msg('datos.atajo_restablecido'))} /></div>
+      <p class="fine">{msg('datos.los_mapas_descargados_se_quitan_desde')}</p>
     </Cards>
   );
 }
@@ -142,22 +143,22 @@ on('opened', (text: string | null) => {
   // Una ruta GPX abre el planificador; lo demás se trata como copia de Atajo
   if (/<gpx[\s>]/i.test(text.slice(0, 4000))) return importGpx(text);
   const b = readBackup(text);
-  say(b ? restore(b) : 'Ese archivo no es una copia de Atajo');
+  say(b ? restore(b) : msg('datos.ese_archivo_no_es_una_copia_de_atajo'));
 });
-on('saved', (ok: boolean) => say(ok ? 'Archivo guardado' : 'No se ha guardado el archivo'));
+on('saved', (ok: boolean) => say(ok ? msg('datos.archivo_guardado') : msg('datos.no_se_ha_guardado_el_archivo')));
 
 /** Sitios que no estaban en los datos de Atajo y se han recuperado al buscarlos (state/found.ts). */
 export function FoundPage() {
   const ok = foundPlaces.value, doubt = doubtful.value, day = (t: number) => when(t);
   useEffect(() => void loadFound(), []);
-  const row = (p: Place, sure: boolean) => <Row key={p.id} lead={<i class="dot"><PlaceIcon n={p.icon} s={18} /></i>} title={p.name} sub={[p.kind, p.address, sure ? `añadido el ${day(p.found!.t)}` : 'por confirmar'].filter(Boolean).join(' · ')} end={<Btn n="trash" label={`Borrar ${p.name}`} hideLabel kind="plain" onClick={() => dropFound(p.id)} />} onClick={() => openPlace(p)} />;
+  const row = (p: Place, sure: boolean) => <Row key={p.id} lead={<i class="dot"><PlaceIcon n={p.icon} s={18} /></i>} title={p.name} sub={[kindName(p.kind), p.address, sure ? msg('datos.anadido_el', { dia: day(p.found!.t) }) : msg('datos.por_confirmar')].filter(Boolean).join(' · ')} end={<Btn n="trash" label={msg('datos.borrar', { nombre: p.name })} hideLabel kind="plain" onClick={() => dropFound(p.id)} />} onClick={() => openPlace(p)} />;
   return (
-    <Cards title="Encontrados al buscar">
-      <p class="fine">Cuando buscas un sitio que no está en los datos, Atajo lo busca en fuentes abiertas y lo comprueba. Los que encuentra se quedan aquí, para que la próxima vez salgan también sin conexión.</p>
+    <Cards title={msg('comun.encontrados_al_buscar')}>
+      <p class="fine">{msg('datos.cuando_buscas_un_sitio_que_no_esta_en')}</p>
       {ok.map((p) => row(p, true))}
-      {doubt.length > 0 && <><h3 class="sec">Por confirmar</h3><p class="fine">No salen en las búsquedas hasta que se confirmen. Atajo los vuelve a mirar cada cierto tiempo.</p>{doubt.map((p) => row(p, false))}</>}
-      {!ok.length && !doubt.length && <p class="empty">Todavía no hay ninguno.</p>}
-      {ok.length + doubt.length > 1 && <div class="dl-acts pad"><Btn n="trash" label="Borrar todos" onClick={() => { forgetFound(); say('Borrados'); }} /></div>}
+      {doubt.length > 0 && <><h3 class="sec">{msg('datos.por_confirmar_2')}</h3><p class="fine">{msg('datos.no_salen_en_las_busquedas_hasta_que_se')}</p>{doubt.map((p) => row(p, false))}</>}
+      {!ok.length && !doubt.length && <p class="empty">{msg('datos.todavia_no_hay_ninguno')}</p>}
+      {ok.length + doubt.length > 1 && <div class="dl-acts pad"><Btn n="trash" label={msg('datos.borrar_todos')} onClick={() => { forgetFound(); say(msg('datos.borrados')); }} /></div>}
     </Cards>
   );
 }

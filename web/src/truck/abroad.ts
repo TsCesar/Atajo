@@ -6,7 +6,7 @@
  * No es el detalle por carreteras: cada país publica además un calendario anual con más días (sábados de verano, puentes).
  * Los de un año solo cuentan si está puesto aquí; si no, se avisa de que falta.
  */
-import { dec } from '../i18n/index.ts';
+import { dec, msg } from '../i18n/index.ts';
 import { countriesNear, countryName } from '../api/world.ts';
 import type { Route } from '../types.ts';
 import { isHoliday } from '../util/holidays.ts';
@@ -33,15 +33,15 @@ const next = (d: Date, n = 1) => new Date(d.getFullYear(), d.getMonth(), d.getDa
 const BANS: Record<string, Ban> = {
   // Arrêté du 16 avril 2021 y, para 2026, arrêté du 26 décembre 2025
   FR: {
-    over: 7.5, text: 'del sábado a las 22:00 al domingo a las 22:00, y en festivos desde las 22:00 de la víspera',
+    over: 7.5, text: msg('camion.del_sabado_a_las_22_00_al_domingo_a'),
     on: (d, h) => { const free = d.getDay() !== 0 && !h(d), eve = d.getDay() === 6 || h(next(d)); return [...(free ? [] : [[0, 22 * H] as Span]), ...(eve ? [[22 * H, DAY] as Span] : [])]; },
     extra: { 2026: { days: ['2026-07-11', '2026-07-18', '2026-07-25', '2026-08-01', '2026-08-08'], h: [7 * H, 19 * H] } },
-    yearly: 'Francia añade cada año varios sábados de verano de 7:00 a 19:00', url: 'https://www.bison-fute.gouv.fr/regime-general,10852.html',
+    yearly: msg('camion.francia_anade_cada_ano_varios_sabados'), url: 'https://www.bison-fute.gouv.fr/regime-general,10852.html',
   },
-  DE: { over: 7.5, text: 'domingos y festivos de 0:00 a 22:00', on: (d, h) => (d.getDay() === 0 || h(d) ? [[0, 22 * H]] : []), yearly: 'En julio y agosto Alemania también lo prohíbe los sábados de 7:00 a 20:00 en algunas autopistas', url: 'https://www.bison-fute.gouv.fr/restrictions-pays-limitrophes.html' },
+  DE: { over: 7.5, text: msg('camion.domingos_y_festivos_de_0_00_a_22_00'), on: (d, h) => (d.getDay() === 0 || h(d) ? [[0, 22 * H]] : []), yearly: msg('camion.en_julio_y_agosto_alemania_tambien_lo'), url: 'https://www.bison-fute.gouv.fr/restrictions-pays-limitrophes.html' },
   // Decreto MIT n. 325 del 12/12/2025 (calendario de 2026)
-  IT: { over: 7.5, text: 'domingos y festivos de 9:00 a 22:00 (desde las 7:00 de junio a septiembre)', on: (d, h) => (d.getDay() === 0 || h(d) ? [[d.getMonth() >= 5 && d.getMonth() <= 8 ? 7 * H : 9 * H, 22 * H]] : []), yearly: 'Italia añade cada año viernes y sábados de verano, Semana Santa y Navidad', url: 'https://mit.gov.it/node/21641' },
-  CH: { over: 3.5, text: 'todas las noches de 22:00 a 5:00, y domingos y festivos todo el día', on: (d, h) => (d.getDay() === 0 || h(d) ? [[0, DAY]] : [[0, 5 * H], [22 * H, DAY]]), url: 'https://www.bison-fute.gouv.fr/restrictions-pays-limitrophes.html' },
+  IT: { over: 7.5, text: msg('camion.domingos_y_festivos_de_9_00_a_22_00'), on: (d, h) => (d.getDay() === 0 || h(d) ? [[d.getMonth() >= 5 && d.getMonth() <= 8 ? 7 * H : 9 * H, 22 * H]] : []), yearly: msg('camion.italia_anade_cada_ano_viernes_y'), url: 'https://mit.gov.it/node/21641' },
+  CH: { over: 3.5, text: msg('camion.todas_las_noches_de_22_00_a_5_00_y'), on: (d, h) => (d.getDay() === 0 || h(d) ? [[0, DAY]] : [[0, 5 * H], [22 * H, DAY]]), url: 'https://www.bison-fute.gouv.fr/restrictions-pays-limitrophes.html' },
 };
 /** Países sin prohibición general de fin de semana, comprobado. */
 const NONE = new Set(['BE']);
@@ -71,7 +71,7 @@ export function abroadAlong(route: Route, t: Truck, when: Date): CalendarHit[] {
   // desde el 1/7/2026, llevar tacógrafo si es transporte por cuenta ajena (Reglamento (CE) 561/2006)
   if (isLight(t)) {
     if (t.kind !== 'furgoneta' || t.mma <= 2.5 || new Set(countriesOn(route, 20000).map((x) => x.cc)).size < 2) return [];
-    return [{ row: { r: '*', h: [], w: 'mma7.5', d: [], m: '' }, d: null, active: false, at: when.getTime(), text: 'Viaje a otro país con más de 2,5 t de masa máxima: si transportas mercancías para otros, necesitas tacógrafo y te afectan los tiempos de conducción y descanso.' }];
+    return [{ row: { r: '*', h: [], w: 'mma7.5', d: [], m: '' }, d: null, active: false, at: when.getTime(), text: msg('camion.viaje_a_otro_pais_con_mas_de_2_5_t_de') }];
   }
   const out: CalendarHit[] = [], start = when.getTime(), unknown = new Set<string>();
   const row = (cc: string) => ({ r: countryName(cc), h: [], w: 'mma7.5' as const, d: [], m: '' });
@@ -85,13 +85,13 @@ export function abroadAlong(route: Route, t: Truck, when: Date): CalendarHit[] {
     let hit = 0;
     for (let q = a; q <= z && !hit; q += 6e5) if (banned(s.cc, q)) hit = q;
     const later = !hit && [12, 24].some((h) => banned(s.cc, a + h * 36e5));
-    const more = b.yearly && !b.extra?.[year] ? ` ${b.yearly}: consulta el calendario de ${year}.` : '';
+    const more = b.yearly && !b.extra?.[year] ? ` ${msg('camion.consulta_el_calendario_de', { motivo: b.yearly, ano: year })}` : '';
     if (hit) {
       let d = s.from;
       while (d < s.to && start + secondsAt(route, d) * 1000 < hit) d += 2000;
-      out.push({ row: row(s.cc), d: Math.min(d, s.to), active: true, at: hit, text: `${countryName(s.cc)}: prohibido circular a camiones de más de ${dec(b.over)} t, ${b.text}.${more}` });
-    } else if (later || (b.yearly && !b.extra?.[year] && [5, 6, 7].includes(new Date(a).getMonth()))) out.push({ row: row(s.cc), d: s.from, active: false, at: a, text: `${countryName(s.cc)}: a esa hora puedes circular, pero está prohibido a camiones de más de ${dec(b.over)} t ${b.text}.${more}` });
+      out.push({ row: row(s.cc), d: Math.min(d, s.to), active: true, at: hit, text: msg('camion.prohibido_circular_a_camiones_de_mas', { pais: countryName(s.cc), valor: dec(b.over), texto: b.text, resto: more }) });
+    } else if (later || (b.yearly && !b.extra?.[year] && [5, 6, 7].includes(new Date(a).getMonth()))) out.push({ row: row(s.cc), d: s.from, active: false, at: a, text: msg('camion.a_esa_hora_puedes_circular_pero_esta', { pais: countryName(s.cc), valor: dec(b.over), texto: b.text, resto: more }) });
   }
-  if (unknown.size) out.push({ row: { r: '*', h: [], w: 'mma7.5', d: [], m: '' }, d: null, active: false, at: start, text: `No tenemos el calendario de prohibiciones a camiones de ${[...unknown].map(countryName).join(', ')}: compruébalo antes de salir.` });
+  if (unknown.size) out.push({ row: { r: '*', h: [], w: 'mma7.5', d: [], m: '' }, d: null, active: false, at: start, text: msg('camion.no_tenemos_el_calendario_de', { x: [...unknown].map(countryName).join(', ') }) });
   return out;
 }

@@ -2,6 +2,7 @@
  * El motor sin conexión en su propio hilo. La pantalla solo le pasa la lista de zonas y los ficheros que pide; el mapa de calles de una
  * provincia (40-70 MB) vive allí. Si el aparato no deja poner en marcha el hilo, o se para, se calcula en la pantalla como antes.
  */
+import { carry } from '../i18n/index.ts';
 import type { RouteRequest } from '../api/routing.ts';
 import type { Mode, Place } from '../types.ts';
 import { rpc, type Port } from '../util/rpc.ts';
@@ -37,5 +38,5 @@ export function away(host: Host & { memory: number }, start: () => Promise<(Port
 async function launch(): Promise<(Port & { terminate(): void }) | null> {
   if (typeof Worker === 'undefined' || typeof document === 'undefined') return null;
   const code = await fetch('sin-red.js').then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))));
-  return new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))) as unknown as Port & { terminate(): void };
+  return new Worker(URL.createObjectURL(new Blob([carry(), code], { type: 'text/javascript' }))) as unknown as Port & { terminate(): void };
 }

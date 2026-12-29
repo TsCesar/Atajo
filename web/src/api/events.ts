@@ -3,6 +3,7 @@
  * solo donde existen: Castilla y León, Euskadi, Cataluña, la ciudad de Madrid y Francia. En los demás sitios
  * la app no enseña agenda (no hay datos abiertos equivalentes); no se rellena con nada.
  */
+import { msg } from '../i18n/index.ts';
 import { getJson } from './http.ts';
 import { cached } from '../offline/db.ts';
 import { dist, type LngLat } from '../util/geo.ts';
@@ -30,12 +31,12 @@ export const euskadi = (j: any): Happening[] => (j?.items ?? []).flatMap((x: any
   const at: LngLat = [+x.municipalityLongitude, +x.municipalityLatitude];
   return at[0] && at[1] ? [{ id: `eus:${x.id}`, title: clean(x.nameEs || x.nameEu), at, place: clean(x.placeEs) || undefined, town: x.municipalityEs, from: x.startDate.slice(0, 10), to: (x.endDate ?? x.startDate).slice(0, 10), time: clean(x.openingHoursEs) || undefined, price: clean(x.priceEs) || undefined, free: x.priceEs ? FREE.test(x.priceEs) : undefined, kind: x.typeEs, url: x.sourceUrlEs || x.urlEventEs || undefined }] : [];
 });
-const CAT: Record<string, string> = { teatre: 'Teatro', concerts: 'Conciertos', exposicions: 'Exposiciones', infantil: 'Infantil', nadal: 'Navidad', 'fires-i-mercats': 'Ferias y mercados', festes: 'Fiestas', dansa: 'Danza', cinema: 'Cine', conferencies: 'Conferencias', 'rutes-i-visites': 'Rutas y visitas', gastronomia: 'Gastronomía' };
+const CAT: Record<string, string> = { teatre: msg('agenda.teatro'), concerts: msg('agenda.conciertos'), exposicions: msg('agenda.exposiciones'), infantil: msg('agenda.infantil'), nadal: msg('agenda.navidad'), 'fires-i-mercats': msg('agenda.ferias_y_mercados'), festes: msg('agenda.fiestas'), dansa: msg('agenda.danza'), cinema: msg('agenda.cine'), conferencies: msg('agenda.conferencias'), 'rutes-i-visites': msg('agenda.rutas_y_visitas'), gastronomia: msg('agenda.gastronomia') };
 export const cataluna = (j: any): Happening[] => (Array.isArray(j) ? j : []).flatMap((x: any) => {
   const c = String(x.tags_categor_es ?? '').split(',').map((s) => s.split('/').pop()!).find((s) => CAT[s]);
-  return x.latitud ? [{ id: `cat:${x.codi}`, title: clean(x.denominaci), at: [+x.longitud, +x.latitud] as LngLat, place: clean(x.espai) || undefined, from: x.data_inici.slice(0, 10), to: (x.data_fi ?? x.data_inici).slice(0, 10), time: clean(x.horari) || undefined, price: x.gratuita === 'Sí' ? 'Gratis' : clean(x.entrades) || undefined, free: x.gratuita === 'Sí' ? true : x.gratuita === 'No' ? false : undefined, kind: c ? CAT[c] : undefined, url: x.enlla_os ? String(x.enlla_os).split(',')[0] : undefined }] : [];
+  return x.latitud ? [{ id: `cat:${x.codi}`, title: clean(x.denominaci), at: [+x.longitud, +x.latitud] as LngLat, place: clean(x.espai) || undefined, from: x.data_inici.slice(0, 10), to: (x.data_fi ?? x.data_inici).slice(0, 10), time: clean(x.horari) || undefined, price: x.gratuita === 'Sí' ? msg('agenda.gratis') : clean(x.entrades) || undefined, free: x.gratuita === 'Sí' ? true : x.gratuita === 'No' ? false : undefined, kind: c ? CAT[c] : undefined, url: x.enlla_os ? String(x.enlla_os).split(',')[0] : undefined }] : [];
 });
-export const madrid = (j: any): Happening[] => (j?.['@graph'] ?? []).flatMap((x: any) => (x.location?.latitude ? [{ id: `mad:${x.id}`, title: clean(x.title), at: [x.location.longitude, x.location.latitude] as LngLat, place: clean(x['event-location']) || undefined, town: 'Madrid', from: x.dtstart.slice(0, 10), to: x.dtend.slice(0, 10), time: x.time || undefined, price: x.free ? 'Gratis' : clean(x.price) || undefined, free: !!x.free, url: x.link }] : []));
+export const madrid = (j: any): Happening[] => (j?.['@graph'] ?? []).flatMap((x: any) => (x.location?.latitude ? [{ id: `mad:${x.id}`, title: clean(x.title), at: [x.location.longitude, x.location.latitude] as LngLat, place: clean(x['event-location']) || undefined, town: 'Madrid', from: x.dtstart.slice(0, 10), to: x.dtend.slice(0, 10), time: x.time || undefined, price: x.free ? msg('agenda.gratis') : clean(x.price) || undefined, free: !!x.free, url: x.link }] : []));
 export const francia = (j: any): Happening[] => (j?.results ?? []).map((x: any) => ({ id: `fr:${x.uid}`, title: clean(x.title_fr), at: [x.location_coordinates.lon, x.location_coordinates.lat], place: x.location_name ?? undefined, town: x.location_city ?? undefined, from: x.firstdate_begin.slice(0, 10), to: x.lastdate_end.slice(0, 10), time: x.daterange_fr ?? undefined, price: clean(x.conditions_fr).slice(0, 90) || undefined, free: x.conditions_fr && FREE.test(x.conditions_fr) ? true : undefined, url: x.canonicalurl }));
 
 const SOURCES: Src[] = [

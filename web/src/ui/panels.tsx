@@ -1,4 +1,4 @@
-import { clock, dec, when } from '../i18n/index.ts';
+import { clock, dec, msg, when } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import { Fragment, isValidElement, toChildArray, type ComponentChildren, type VNode } from 'preact';
 import { useEffect } from 'preact/hooks';
@@ -17,20 +17,20 @@ import { openUrl } from './place.tsx';
 export function LayersSheet() {
   const s = settings.value;
   return (
-    <Modal title="Mapa" onClose={() => (sheet.value = null)}>
-      <Choice label="Tipo de mapa" value={s.satellite ? 'sat' : 'map'} options={[{ v: 'map', label: 'Calles', n: 'map-trifold' }, { v: 'sat', label: 'Satélite', n: 'planet' }]} onChange={(v) => set({ satellite: v === 'sat' })} />
-      <Toggle on={s.showIncidents} label="Incidencias de tráfico" sub={incidentsAt.value ? `Actualizadas a las ${clock(incidentsAt.value)}` : 'Accidentes, obras y cortes'} onChange={(v) => set({ showIncidents: v })} />
-      <Toggle on={s.showRadars} label="Radares" sub="Fijos y de tramo" onChange={(v) => set({ showRadars: v })} />
-      <Toggle on={s.showCameras} label="Cámaras de tráfico" sub="Toca una para ver la carretera en directo" onChange={(v) => set({ showCameras: v })} />
-      <Toggle on={s.buildings3d} label="Edificios en 3D" sub={gfx.value.extras ? undefined : `Pausado por el perfil ${profileName(graphics.value.profile)}`} onChange={(v) => set({ buildings3d: v })} />
-      <Toggle on={s.relief} label="Relieve" sub={gfx.value.extras ? undefined : `Pausado por el perfil ${profileName(graphics.value.profile)}`} onChange={(v) => set({ relief: v })} />
+    <Modal title={msg('paneles.mapa')} onClose={() => (sheet.value = null)}>
+      <Choice label={msg('paneles.tipo_de_mapa')} value={s.satellite ? 'sat' : 'map'} options={[{ v: 'map', label: msg('paneles.calles'), n: 'map-trifold' }, { v: 'sat', label: msg('paneles.satelite'), n: 'planet' }]} onChange={(v) => set({ satellite: v === 'sat' })} />
+      <Toggle on={s.showIncidents} label={msg('comun.incidencias_de_trafico')} sub={incidentsAt.value ? msg('comun.actualizadas_a_las', { hora: clock(incidentsAt.value) }) : msg('comun.accidentes_obras_y_cortes')} onChange={(v) => set({ showIncidents: v })} />
+      <Toggle on={s.showRadars} label={msg('paneles.radares')} sub={msg('comun.fijos_y_de_tramo')} onChange={(v) => set({ showRadars: v })} />
+      <Toggle on={s.showCameras} label={msg('paneles.camaras_de_trafico')} sub={msg('comun.toca_una_para_ver_la_carretera_en')} onChange={(v) => set({ showCameras: v })} />
+      <Toggle on={s.buildings3d} label={msg('comun.edificios_en_3d')} sub={gfx.value.extras ? undefined : msg('comun.pausado_por_el_perfil', { perfil: profileName(graphics.value.profile) })} onChange={(v) => set({ buildings3d: v })} />
+      <Toggle on={s.relief} label={msg('paneles.relieve')} sub={gfx.value.extras ? undefined : msg('comun.pausado_por_el_perfil', { perfil: profileName(graphics.value.profile) })} onChange={(v) => set({ relief: v })} />
     </Modal>
   );
 }
 
 export function HazardSheet({ h }: { h: Hazard }) {
   const m = me();
-  const where = [h.km !== undefined && `km ${dec(h.km, 1, 1)}${h.kmTo !== undefined && Math.abs(h.kmTo - h.km) > 0.2 ? ` a ${dec(h.kmTo, 1, 1)}` : ''}`, m && `a ${fmtDist(dist(m, h.at))}`].filter(Boolean).join(', ');
+  const where = [h.km !== undefined && (h.kmTo !== undefined && Math.abs(h.kmTo - h.km) > 0.2 ? msg('paneles.km_a', { desde: dec(h.km, 1, 1), hasta: dec(h.kmTo, 1, 1) }) : msg('paneles.km', { km: dec(h.km, 1, 1) })), m && msg('guia.a_dist', { dist: fmtDist(dist(m, h.at)) })].filter(Boolean).join(', ');
   return (
     <Modal onClose={() => (sheet.value = null)}>
       <div class="hz-card">
@@ -40,14 +40,14 @@ export function HazardSheet({ h }: { h: Hazard }) {
           <p>{h.road && <Shield r={h.road} />} {where}</p>
           {h.detail && <p>{h.detail}</p>}
           {h.since && (h.kind === 'radar' || h.kind === 'tramo')
-            ? <p class="dim">Lista oficial de radares publicada el {when(h.since, { day: 'numeric', month: 'long', year: 'numeric' })}{Date.now() - h.since > 180 * 864e5 ? ': puede haber radares nuevos o retirados que no estén' : ''}</p>
-            : h.since && <p class="dim">Desde {when(h.since, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</p>}
-          {(h.src === 'user' || h.src === 'shared') && <p class="dim">{h.src === 'user' ? 'Lo has avisado tú' : 'Avisado por otro conductor'}</p>}
+            ? <p class="dim">{msg('paneles.lista_oficial_de_radares_publicada_el', { cuando: when(h.since, { day: 'numeric', month: 'long', year: 'numeric' }), ahora: Date.now() - h.since > 180 * 864e5 })}</p>
+            : h.since && <p class="dim">{msg('paneles.desde', { cuando: when(h.since, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) })}</p>}
+          {(h.src === 'user' || h.src === 'shared') && <p class="dim">{h.src === 'user' ? msg('paneles.lo_has_avisado_tu') : msg('paneles.avisado_por_otro_conductor')}</p>}
         </div>
       </div>
       <div class="menu-acts">
-        {(h.src === 'user' || h.src === 'shared') && <Btn n="trash" label="Ya no está" onClick={() => { removeReport(h.id); sheet.value = null; }} />}
-        <Btn n="x" label="Cerrar" onClick={() => (sheet.value = null)} />
+        {(h.src === 'user' || h.src === 'shared') && <Btn n="trash" label={msg('paneles.ya_no_esta')} onClick={() => { removeReport(h.id); sheet.value = null; }} />}
+        <Btn n="x" label={msg('comun.cerrar')} onClick={() => (sheet.value = null)} />
       </div>
     </Modal>
   );
@@ -58,13 +58,13 @@ export function CameraSheet({ c }: { c: Camera }) {
   return (
     <Modal onClose={() => (sheet.value = null)}>
       <div class="cam">
-        <p><Shield r={c.road} /> {c.km !== undefined && `km ${dec(c.km, 1, 1)}`}</p>
-        {bad.value ? <p class="hint">Esta cámara no envía imagen ahora mismo.</p> : <img key={t.value} src={`${c.img}?t=${t.value}`} alt={`Cámara de tráfico en ${c.road}`} onError={() => (bad.value = true)} />}
+        <p><Shield r={c.road} /> {c.km !== undefined && msg('paneles.km', { km: dec(c.km, 1, 1) })}</p>
+        {bad.value ? <p class="hint">{msg('paneles.esta_camara_no_envia_imagen_ahora')}</p> : <img key={t.value} src={`${c.img}?t=${t.value}`} alt={msg('paneles.camara_de_trafico_en', { via: c.road })} onError={() => (bad.value = true)} />}
         <div class="menu-acts">
-          <Btn n="arrows-clockwise" label="Actualizar" onClick={() => { bad.value = false; t.value = Date.now(); }} />
-          <Btn n="x" label="Cerrar" onClick={() => (sheet.value = null)} />
+          <Btn n="arrows-clockwise" label={msg('paneles.actualizar')} onClick={() => { bad.value = false; t.value = Date.now(); }} />
+          <Btn n="x" label={msg('comun.cerrar')} onClick={() => (sheet.value = null)} />
         </div>
-        <p class="dim">La imagen se renueva cada pocos minutos.</p>
+        <p class="dim">{msg('paneles.la_imagen_se_renueva_cada_pocos')}</p>
       </div>
     </Modal>
   );
@@ -73,7 +73,7 @@ export function CameraSheet({ c }: { c: Camera }) {
 /** `wide`: páginas de tarjetas, que en una tablet aprovechan el ancho; las de texto se quedan estrechas para leerse bien. */
 export const Page = ({ title, wide, ground, children }: { title: string; wide?: boolean; ground?: boolean; children: preact.ComponentChildren }) => (
   <div class={`page${wide ? ' wide' : ''}${ground ? ' ground' : ''}`}>
-    <div class="page-head"><Btn n="arrow-left" label="Volver" hideLabel kind="plain" onClick={back} /><h1>{title}</h1></div>
+    <div class="page-head"><Btn n="arrow-left" label={msg('paneles.volver')} hideLabel kind="plain" onClick={back} /><h1>{title}</h1></div>
     <div class="page-body">{children}<div class="sab" /></div>
   </div>
 );
@@ -105,32 +105,32 @@ export function Cards({ title, wide, children }: { title: string; wide?: boolean
 const profileName = (id: string) => PROFILES.find((p) => p.id === id)?.name ?? id;
 
 const SOURCES: [string, string, string][] = [
-  ['Mapa', '© OpenStreetMap, OpenMapTiles y OpenFreeMap. Los mapas sin conexión se generan con Planetiler a partir de OpenStreetMap', 'https://www.openstreetmap.org/copyright'],
-  ['Rutas', 'Valhalla y OSRM, servidores de FOSSGIS. Datos © colaboradores de OpenStreetMap (ODbL)', 'https://valhalla.openstreetmap.de'],
-  ['Lugares y establecimientos', 'Base de datos propia con licencia ODbL a partir de OpenStreetMap, Overture Maps, Wikidata (CC0) y registros públicos', 'https://opendatacommons.org/licenses/odbl/'],
-  ['Búsqueda y direcciones', 'Photon, Nominatim y CartoCiudad © Instituto Geográfico Nacional (CC BY 4.0)', 'https://photon.komoot.io'],
-  ['Registros oficiales de España y Portugal', 'Junta de Castilla y León, Generalitat de Catalunya, Gobierno de Aragón, Gobierno Vasco, Junta de Andalucía, Ayuntamientos de Madrid, Barcelona y València (CC BY 4.0) y Câmara Municipal de Lisboa (CC0). Los datos se han unido y adaptado', 'https://datos.gob.es'],
-  ['Registros oficiales de otros países', 'Francia: INSEE, base Sirene (Licence Ouverte 2.0) y Ville de Paris (ODbL). Italia: Ministero delle Imprese e del Made in Italy (IODL 2.0) y Comune di Milano (CC BY 4.0). Reino Unido: Food Standards Agency; contains public sector information licensed under the Open Government Licence v3.0. Irlanda: Fáilte Ireland (CC BY 4.0). México: INEGI, Directorio Estadístico Nacional de Unidades Económicas, noviembre de 2026. Estados Unidos: USDA, NYC Open Data, Estado de Nueva York, San Francisco (PDDL), Austin y Boston (PDDL). Canadá: Ville de Montréal (CC BY 4.0); contains information licensed under the Open Government Licence – Vancouver and the Open Government Licence – City of Calgary. Argentina: Gobierno de la Ciudad de Buenos Aires (CC BY 2.5 AR). Australia: City of Melbourne (CC BY 4.0). Japón: municipios y prefecturas que publican en BODIK (CC BY). Singapur: National Environment Agency, data.gov.sg (Singapore Open Data Licence). África: centros públicos de salud, KEMRI-Wellcome Trust (CC BY 4.0). Los datos se han unido y adaptado', 'https://github.com/TsCesar/Atajo'],
-  ['Puntos de recarga', 'OpenStreetMap (ODbL). Francia: Base nationale des IRVE, data.gouv.fr (Licence Ouverte 2.0). Alemania: Bundesnetzagentur.de (CC BY 4.0)', 'https://www.data.gouv.fr'],
-  ['Overture Maps', 'Overture Maps Foundation, overturemaps.org. Fuentes: Meta, Microsoft, BrightQuery y otras (CDLA Permissive 2.0); Foursquare (Apache 2.0, Copyright 2024 Foursquare Labs, Inc.); AllThePlaces (CC0)', 'https://docs.overturemaps.org/attribution/'],
-  ['Incidencias, radares y cámaras', 'Dirección General de Tráfico, Servei Català de Trànsit, Open Data Euskadi (CC BY 4.0) y Ayuntamiento de Madrid (origen de los datos: Ayuntamiento de Madrid)', 'https://nap.dgt.es'],
-  ['Incidencias en otros países', 'Francia: Bison Futé (Licence Ouverte 2.0). Países Bajos: NDW. Alemania: Die Autobahn GmbH des Bundes. Finlandia: Fintraffic / digitraffic.fi (CC BY 4.0). Londres: Powered by TfL Open Data. Contains OS data © Crown copyright and database rights 2016 and Geomni UK Map data © and database rights 2019', 'https://transport.data.gouv.fr'],
-  ['Restricciones a camiones', 'Señales registradas en OpenStreetMap (ODbL) y resoluciones anuales de la Dirección General de Tráfico, el País Vasco y Navarra publicadas en el BOE', 'https://www.boe.es'],
-  ['Zonas de bajas emisiones', 'Base nacional francesa (transport.data.gouv.fr, ODbL), nombres de geo.api.gouv.fr (Licence Ouverte) y OpenStreetMap (ODbL)', 'https://transport.data.gouv.fr'],
-  ['Precios de carburante', 'Geoportal de Gasolineras, Gobierno de España', 'https://geoportalgasolineras.es'],
-  ['Satélite', 'PNOA © Instituto Geográfico Nacional. Fuera de España, Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)', 'https://pnoa.ign.es'],
-  ['Relieve', 'Terrain Tiles, Mapzen', 'https://registry.opendata.aws/terrain-tiles/'],
-  ['El tiempo', 'Open-Meteo', 'https://open-meteo.com'],
-  ['Textos de los sitios', 'Wikipedia (CC BY-SA 4.0)', 'https://es.wikipedia.org'],
-  ['Fotos', 'Wikimedia Commons. El autor y la licencia de cada foto se enseñan con ella', 'https://commons.wikimedia.org'],
-  ['Agenda', 'Junta de Castilla y León, Open Data Euskadi, Generalitat de Catalunya, Ayuntamiento de Madrid y OpenAgenda (Licence Ouverte)', 'https://datos.gob.es'],
-  ['Fronteras y ciudades', 'Natural Earth (dominio público) y Wikidata (CC0)', 'https://www.naturalearthdata.com'],
-  ['Husos horarios', 'IANA Time Zone Database (dominio público) y timezone-boundary-builder (ODbL, © colaboradores de OpenStreetMap)', 'https://www.iana.org/time-zones'],
-  ['Programa', 'MapLibre GL JS, PMTiles, Preact, tz-lookup, iconos Phosphor y Maki, letra Overpass', 'https://maplibre.org'],
+  [msg('paneles.mapa'), msg('paneles.openstreetmap_openmaptiles_y'), 'https://www.openstreetmap.org/copyright'],
+  [msg('paneles.rutas'), msg('paneles.valhalla_y_osrm_servidores_de_fossgis'), 'https://valhalla.openstreetmap.de'],
+  [msg('paneles.lugares_y_establecimientos'), msg('paneles.base_de_datos_propia_con_licencia_odbl'), 'https://opendatacommons.org/licenses/odbl/'],
+  [msg('comun.busqueda_y_direcciones'), msg('paneles.photon_nominatim_y_cartociudad'), 'https://photon.komoot.io'],
+  [msg('paneles.registros_oficiales_de_espana_y'), msg('paneles.junta_de_castilla_y_leon_generalitat'), 'https://datos.gob.es'],
+  [msg('paneles.registros_oficiales_de_otros_paises'), msg('paneles.francia_insee_base_sirene_licence'), 'https://github.com/TsCesar/Atajo'],
+  [msg('comun.puntos_de_recarga'), msg('paneles.openstreetmap_odbl_francia_base'), 'https://www.data.gouv.fr'],
+  [msg('paneles.overture_maps'), msg('paneles.overture_maps_foundation_overturemaps'), 'https://docs.overturemaps.org/attribution/'],
+  [msg('paneles.incidencias_radares_y_camaras'), msg('paneles.direccion_general_de_trafico_servei'), 'https://nap.dgt.es'],
+  [msg('paneles.incidencias_en_otros_paises'), msg('paneles.francia_bison_fute_licence_ouverte_2_0'), 'https://transport.data.gouv.fr'],
+  [msg('paneles.restricciones_a_camiones'), msg('paneles.senales_registradas_en_openstreetmap'), 'https://www.boe.es'],
+  [msg('paneles.zonas_de_bajas_emisiones'), msg('paneles.base_nacional_francesa_transport_data'), 'https://transport.data.gouv.fr'],
+  [msg('comun.precios_de_carburante'), msg('paneles.geoportal_de_gasolineras_gobierno_de'), 'https://geoportalgasolineras.es'],
+  [msg('paneles.satelite'), msg('paneles.pnoa_instituto_geografico_nacional'), 'https://pnoa.ign.es'],
+  [msg('paneles.relieve'), msg('paneles.terrain_tiles_mapzen'), 'https://registry.opendata.aws/terrain-tiles/'],
+  [msg('paneles.el_tiempo'), msg('paneles.open_meteo'), 'https://open-meteo.com'],
+  [msg('paneles.textos_de_los_sitios'), msg('paneles.wikipedia_cc_by_sa_4_0'), 'https://es.wikipedia.org'],
+  [msg('paneles.fotos'), msg('paneles.wikimedia_commons_el_autor_y_la'), 'https://commons.wikimedia.org'],
+  [msg('paneles.agenda'), msg('paneles.junta_de_castilla_y_leon_open_data'), 'https://datos.gob.es'],
+  [msg('paneles.fronteras_y_ciudades'), msg('paneles.natural_earth_dominio_publico_y'), 'https://www.naturalearthdata.com'],
+  [msg('paneles.husos_horarios'), msg('paneles.iana_time_zone_database_dominio'), 'https://www.iana.org/time-zones'],
+  [msg('paneles.programa'), msg('paneles.maplibre_gl_js_pmtiles_preact_tz'), 'https://maplibre.org'],
 ];
 export const About = () => (
-  <Page title="Atribuciones y licencias">
-    <p class="hint">Atajo funciona con servicios públicos y datos abiertos. Los radares y límites pueden estar desactualizados: manda siempre la señal de la carretera.</p>
+  <Page title={msg('paneles.atribuciones_y_licencias')}>
+    <p class="hint">{msg('paneles.atajo_funciona_con_servicios_publicos')}</p>
     {SOURCES.map(([a, b, u]) => <Row key={a} title={a} sub={b} end={<Icon n="arrow-square-out" s={18} />} onClick={() => openUrl(u)} />)}
   </Page>
 );
@@ -138,6 +138,6 @@ export const About = () => (
 export function Licenses() {
   const t = useSignal('');
   useEffect(() => void fetch('licencias.txt').then((r) => r.text()).then((x) => (t.value = x)).catch(() => {}), []);
-  return <Page title="Licencias"><pre class="lic">{t.value}</pre></Page>;
+  return <Page title={msg('paneles.licencias')}><pre class="lic">{t.value}</pre></Page>;
 }
 

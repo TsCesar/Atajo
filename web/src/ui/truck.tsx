@@ -1,4 +1,5 @@
-import { dec, money } from '../i18n/index.ts';
+import { unit } from '../i18n/units.ts';
+import { dec, money, msg } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { CATEGORIES } from '../api/overpass.ts';
@@ -20,23 +21,23 @@ import { Page } from './panels.tsx';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const n = (x: number) => dec(x, 2);
-export const truckLine = (t: Truck) => `${n(t.height)} m de alto · ${n(t.length)} m · ${n(t.weight)} de ${n(t.mma)} t${t.adr.on ? ' · ADR' : ''}`;
+export const truckLine = (t: Truck) => msg('camion.m_de_alto_m_de_t_adr', { n: n(t.height), n2: n(t.length), n3: n(t.weight), n4: n(t.mma), on: !!(t.adr.on) });
 export const VEHICLE_ICON: Record<TruckKind, IconName> = { rigido: 'truck', tractora: 'truck', remolque: 'truck', articulado: 'truck-trailer', trenCarretera: 'truck-trailer', cisterna: 'truck-trailer', furgoneta: 'van', autocaravana: 'van' };
 
 /** Camiones, furgonetas y autocaravanas guardados. */
 export function TrucksPage() {
   const st = truckStore.value, add = useSignal(!st.list.length), a = activeTruck.value;
   return (
-    <Page title="Vehículos grandes">
-      <p class="fine">Con estas medidas las rutas evitan puentes bajos, límites de peso, túneles y calles donde no puedes entrar. Mandan siempre las señales y la normativa.</p>
-      {st.list.map((t) => <Row key={t.id} lead={<i class={`dot ${a?.id === t.id ? 'pink' : ''}`}><Icon n={VEHICLE_ICON[t.kind]} s={20} /></i>} title={t.name} sub={truckLine(t)} end={<Btn n="pencil-simple" label={`Cambiar ${t.name}`} hideLabel kind="plain" onClick={(e) => { e.stopPropagation(); push({ id: 'truckedit', truck: t }); }} />} onClick={() => { putTruck({ active: t.id }); say(`Usas ${t.name}`); }} />)}
+    <Page title={msg('camion.vehiculos_grandes')}>
+      <p class="fine">{msg('camion.con_estas_medidas_las_rutas_evitan')}</p>
+      {st.list.map((t) => <Row key={t.id} lead={<i class={`dot ${a?.id === t.id ? 'pink' : ''}`}><Icon n={VEHICLE_ICON[t.kind]} s={20} /></i>} title={t.name} sub={truckLine(t)} end={<Btn n="pencil-simple" label={msg('camion.cambiar', { nombre: t.name })} hideLabel kind="plain" onClick={(e) => { e.stopPropagation(); push({ id: 'truckedit', truck: t }); }} />} onClick={() => { putTruck({ active: t.id }); say(msg('camion.usas', { nombre: t.name })); }} />)}
       {add.value ? (
         <>
-          <h3 class="sec">¿Qué llevas?</h3>
+          <h3 class="sec">{msg('camion.que_llevas')}</h3>
           {(Object.keys(KINDS) as TruckKind[]).map((k) => <Row key={k} lead={<i class="dot"><Icon n={VEHICLE_ICON[k]} s={20} /></i>} title={KINDS[k].label} sub={KINDS[k].about} end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'truckedit', truck: newTruck(k), fresh: true })} />)}
         </>
-      ) : <Btn n="plus" label="Añadir otro vehículo" class="more" onClick={() => (add.value = true)} />}
-      <h3 class="sec">Paradas y servicios para camiones</h3>
+      ) : <Btn n="plus" label={msg('camion.anadir_otro_vehiculo')} class="more" onClick={() => (add.value = true)} />}
+      <h3 class="sec">{msg('camion.paradas_y_servicios_para_camiones')}</h3>
       {CATEGORIES.filter((c) => c.id.startsWith('truck-') || c.id === 'industrial').map((c) => <Row key={c.id} title={c.label} end={<Icon n="caret-right" s={18} />} onClick={() => void openCategory(c)} />)}
     </Page>
   );
@@ -45,38 +46,38 @@ export function TrucksPage() {
 function Num({ label, unit, v, step, onChange }: { label: string; unit: string; v: number; step: number; onChange: (v: number) => void }) {
   return <label class="field"><span>{label}</span><span class="unit"><input type="number" inputmode="decimal" step={step} min="0" value={v} onInput={(e) => { const x = parseFloat(e.currentTarget.value.replace(',', '.')); if (Number.isFinite(x)) onChange(x); }} /><small>{unit}</small></span></label>;
 }
-const TUNNEL: { v: TunnelCode; label: string }[] = [{ v: '', label: 'No lo sé' }, { v: 'B', label: 'B' }, { v: 'C', label: 'C' }, { v: 'D', label: 'D' }, { v: 'E', label: 'E' }];
+const TUNNEL: { v: TunnelCode; label: string }[] = [{ v: '', label: msg('camion.no_lo_se') }, { v: 'B', label: 'B' }, { v: 'C', label: 'C' }, { v: 'D', label: 'D' }, { v: 'E', label: 'E' }];
 
 /** Medidas y carga de un camión, con lo que dice la norma sobre ellas. */
 export function TruckEdit({ truck, fresh }: { truck: Truck; fresh?: boolean }) {
   const t = useSignal<Truck>(truck), set = (p: Partial<Truck>) => (t.value = { ...t.value, ...p }), v = t.value, l = review(v), bad = l.some((x) => x.bad), sp = speedLimits(v);
   return (
     <Page title={fresh ? KINDS[v.kind].label : v.name}>
-      <label class="field"><span>Nombre</span><input type="text" maxLength={40} value={v.name} onInput={(e) => set({ name: e.currentTarget.value })} /></label>
-      <label class="field"><span>Tipo</span><select value={v.kind} onChange={(e) => { const k = e.currentTarget.value as TruckKind; set({ kind: k, trailer: KINDS[k].make.trailer }); }}>{(Object.keys(KINDS) as TruckKind[]).map((k) => <option key={k} value={k}>{KINDS[k].label}</option>)}</select></label>
-      <h3 class="sec">Medidas, con la carga puesta</h3>
-      <Num label="Altura" unit="m" step={0.05} v={v.height} onChange={(x) => set({ height: x })} />
-      <Num label="Anchura" unit="m" step={0.05} v={v.width} onChange={(x) => set({ width: x })} />
-      <Num label="Longitud total" unit="m" step={0.1} v={v.length} onChange={(x) => set({ length: x })} />
-      <h3 class="sec">Peso</h3>
-      <Num label="Masa máxima autorizada del conjunto" unit="t" step={0.5} v={v.mma} onChange={(x) => set({ mma: x })} />
-      <Num label="Masa real de este viaje" unit="t" step={0.5} v={v.weight} onChange={(x) => set({ weight: x })} />
-      <Num label="Número de ejes" unit="" step={1} v={v.axles} onChange={(x) => set({ axles: Math.round(x) })} />
-      <Num label="Eje más cargado" unit="t" step={0.1} v={v.axle} onChange={(x) => set({ axle: x })} />
+      <label class="field"><span>{msg('camion.nombre')}</span><input type="text" maxLength={40} value={v.name} onInput={(e) => set({ name: e.currentTarget.value })} /></label>
+      <label class="field"><span>{msg('camion.tipo')}</span><select value={v.kind} onChange={(e) => { const k = e.currentTarget.value as TruckKind; set({ kind: k, trailer: KINDS[k].make.trailer }); }}>{(Object.keys(KINDS) as TruckKind[]).map((k) => <option key={k} value={k}>{KINDS[k].label}</option>)}</select></label>
+      <h3 class="sec">{msg('camion.medidas_con_la_carga_puesta')}</h3>
+      <Num label={msg('camion.altura')} unit="m" step={0.05} v={v.height} onChange={(x) => set({ height: x })} />
+      <Num label={msg('camion.anchura')} unit="m" step={0.05} v={v.width} onChange={(x) => set({ width: x })} />
+      <Num label={msg('camion.longitud_total')} unit="m" step={0.1} v={v.length} onChange={(x) => set({ length: x })} />
+      <h3 class="sec">{msg('camion.peso')}</h3>
+      <Num label={msg('camion.masa_maxima_autorizada_del_conjunto')} unit="t" step={0.5} v={v.mma} onChange={(x) => set({ mma: x })} />
+      <Num label={msg('camion.masa_real_de_este_viaje')} unit="t" step={0.5} v={v.weight} onChange={(x) => set({ weight: x })} />
+      <Num label={msg('camion.numero_de_ejes')} unit="" step={1} v={v.axles} onChange={(x) => set({ axles: Math.round(x) })} />
+      <Num label={msg('camion.eje_mas_cargado')} unit="t" step={0.1} v={v.axle} onChange={(x) => set({ axle: x })} />
       {v.kind !== 'autocaravana' && <>
-      <h3 class="sec">Mercancía</h3>
-      <Toggle on={v.adr.on} label="Mercancías peligrosas (ADR)" sub="Con paneles naranja" onChange={(on) => set({ adr: { ...v.adr, on } })} />
-      {v.adr.on && <><Choice label="Código de restricción en túneles" value={v.adr.code} options={TUNNEL} onChange={(code) => set({ adr: { ...v.adr, code: code as TunnelCode } })} /><p class="fine">Es el código de túnel de la carga: está en la carta de porte y en la columna 15 de la tabla A del ADR.</p><Toggle on={v.adr.water} label="Puede contaminar el agua" onChange={(water) => set({ adr: { ...v.adr, water } })} /></>}
+      <h3 class="sec">{msg('camion.mercancia')}</h3>
+      <Toggle on={v.adr.on} label={msg('camion.mercancias_peligrosas_adr')} sub={msg('camion.con_paneles_naranja')} onChange={(on) => set({ adr: { ...v.adr, on } })} />
+      {v.adr.on && <><Choice label={msg('camion.codigo_de_restriccion_en_tuneles')} value={v.adr.code} options={TUNNEL} onChange={(code) => set({ adr: { ...v.adr, code: code as TunnelCode } })} /><p class="fine">{msg('camion.es_el_codigo_de_tunel_de_la_carga_esta')}</p><Toggle on={v.adr.water} label={msg('camion.puede_contaminar_el_agua')} onChange={(water) => set({ adr: { ...v.adr, water } })} /></>}
       </>}
-      <h3 class="sec">Motor</h3>
-      {v.euro !== 'cero' && <Choice show label="Combustible" value={v.fuel ?? 'diesel'} options={[{ v: 'diesel', label: 'Diésel' }, { v: 'gasolina', label: 'Gasolina' }, { v: 'gas', label: 'Gas' }, { v: 'hibrido', label: 'Híbrido' }]} onChange={(f) => set({ fuel: f as Truck['fuel'] })} />}
-      <label class="field"><span>Norma de emisiones</span><select value={v.euro} onChange={(e) => set({ euro: e.currentTarget.value })}>{[['euro0', 'Anterior a Euro I'], ['euro1', 'Euro I'], ['euro2', 'Euro II'], ['euro3', 'Euro III'], ['euro4', 'Euro IV'], ['euro5', 'Euro V'], ['euro6', 'Euro VI'], ['cero', 'Cero emisiones']].map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select></label>
-      <Num label="Consumo cada 100 km" unit="l" step={0.5} v={v.consumption} onChange={(x) => set({ consumption: x })} />
+      <h3 class="sec">{msg('camion.motor')}</h3>
+      {v.euro !== 'cero' && <Choice show label={msg('camion.combustible')} value={v.fuel ?? 'diesel'} options={[{ v: 'diesel', label: msg('camion.diesel') }, { v: 'gasolina', label: msg('camion.gasolina') }, { v: 'gas', label: msg('camion.gas') }, { v: 'hibrido', label: msg('camion.hibrido') }]} onChange={(f) => set({ fuel: f as Truck['fuel'] })} />}
+      <label class="field"><span>{msg('comun.norma_de_emisiones')}</span><select value={v.euro} onChange={(e) => set({ euro: e.currentTarget.value })}>{[['euro0', msg('camion.anterior_a_euro_i')], ['euro1', msg('camion.euro_i')], ['euro2', msg('camion.euro_ii')], ['euro3', msg('camion.euro_iii')], ['euro4', msg('camion.euro_iv')], ['euro5', msg('camion.euro_v')], ['euro6', msg('camion.euro_vi')], ['cero', msg('camion.cero_emisiones')]].map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select></label>
+      <Num label={msg('comun.consumo_cada_100_km')} unit="l" step={0.5} v={v.consumption} onChange={(x) => set({ consumption: x })} />
       {l.map((x) => <p key={x.text} class={`note ${x.bad ? 'warn' : ''}`}>{x.text}</p>)}
-      <p class="fine">Límites generales en España para este vehículo: {sp.autopista} km/h en autopista y autovía, {sp.convencional} km/h en carretera convencional. Masas y dimensiones: Reglamento General de Vehículos, anexo IX, vigente desde el {RULES_DATE}.</p>
+      <p class="fine">{msg('camion.limites_generales_en_espana_para_este', { autopista: sp.autopista, convencional: sp.convencional, fecha: RULES_DATE })}</p>
       <div class="dl-acts pad">
-        <Btn n="check" label="Guardar" kind="main" disabled={bad} onClick={() => { saveTruck({ ...v, name: v.name.trim() || KINDS[v.kind].label }); putTruck({ active: v.id }); back(); say('Vehículo guardado'); }} />
-        {!fresh && <Btn n="trash" label="Borrar" onClick={() => { dropTruck(v.id); back(); say('Vehículo borrado', 'Deshacer', () => saveTruck(truck)); }} />}
+        <Btn n="check" label={msg('comun.guardar')} kind="main" disabled={bad} onClick={() => { saveTruck({ ...v, name: v.name.trim() || KINDS[v.kind].label }); putTruck({ active: v.id }); back(); say(msg('camion.vehiculo_guardado')); }} />
+        {!fresh && <Btn n="trash" label={msg('comun.borrar')} onClick={() => { dropTruck(v.id); back(); say(msg('camion.vehiculo_borrado'), msg('comun.deshacer'), () => saveTruck(truck)); }} />}
       </div>
     </Page>
   );
@@ -87,22 +88,22 @@ export function TruckCard({ r }: { r: Route }) {
   const t = r.truck, open = useSignal(false), cal = r.cal ?? [], v = activeTruck.value;
   if (!t) return null;
   const rimp = r.rimp, now = cal.filter((c) => c.active), later = cal.filter((c) => !c.active), list = [...t.blocks, ...t.warnings];
-  const date = t.data ? ` (datos del ${fmtDay(t.data, true)})` : '';
+  const date = t.data ? ` (${msg('camion.datos_del', { dia: fmtDay(t.data, true) })})` : '';
   const tone = t.blocks.length || now.length ? 'bad' : t.sparse || t.missing.length ? 'doubt' : 'good';
   return (
     <div class={`truck-card ${tone}`}>
       <div class="truck-h"><Icon n={tone === 'good' ? 'seal-check' : tone === 'bad' ? 'warning' : 'seal-question'} s={24} />
-        <div><b>{t.blocks.length ? (physical(r) ? `${cap(yours(v))} no cabe por esta ruta` : `Esta ruta tiene tramos prohibidos para ${yours(v)}`) : now.length ? 'Hay restricciones de tráfico a la hora de paso' : tone === 'good' ? 'Cumple las restricciones registradas' : 'Comprobación incompleta'}</b>
-          <p>{t.missing.length ? `Sin datos de restricciones en ${t.missing.map(countryName).join(', ')}. ` : ''}{t.checked ? `${t.checked} restricciones registradas en el recorrido, cruzadas con tu vehículo${date}.` : t.missing.length ? '' : `Ninguna restricción registrada en el recorrido${date}.`}{t.sparse && !t.missing.length ? ' Son pocas para esta distancia: puede haber señales que no estén en los datos.' : ''}</p></div></div>
-      {t.blocks.map((w) => <Row key={`${w.d}b`} lead={<Icon n="x-circle" s={20} />} title={w.issues.filter((i) => i.hard).map((i) => i.text).join('. ')} sub={`${w.road || 'Vía sin nombre'} · en el km ${n(Math.round(w.d / 100) / 10)}`} />)}
-      {now.map((c, i) => <Row key={`c${i}`} lead={<Icon n="clock" s={20} />} title={c.text} sub={c.d === null ? 'Vigente a tu hora de salida o de llegada' : `Pasarías hacia las ${fmtClock(c.at)}`} />)}
-      {(t.warnings.length > 0 || later.length > 0) && <button type="button" class="link" aria-expanded={open.value} onClick={() => (open.value = !open.value)}>{open.value ? 'Ocultar los avisos' : t.warnings.length + later.length === 1 ? 'Ver un aviso' : `Ver ${t.warnings.length + later.length} avisos`}</button>}
-      {open.value && t.warnings.map((w) => <Row key={`${w.d}w`} lead={<Icon n="info" s={20} />} title={w.issues.map((i) => i.text).join('. ')} sub={`${w.road || 'Vía sin nombre'} · en el km ${n(Math.round(w.d / 100) / 10)}`} />)}
-      {open.value && later.map((c, i) => <Row key={`l${i}`} lead={<Icon n="calendar-blank" s={20} />} title={c.text} sub={c.d === null ? undefined : `Pasarías hacia las ${fmtClock(c.at)}, fuera de ese horario`} />)}
-      {r.ends?.to && <Row lead={<Icon n="map-pin" s={20} />} title={`La ruta acaba a ${fmtDist(r.ends.to.m)} del destino`} sub={`${r.ends.to.road ? `En ${r.ends.to.road}. ` : ''}Las calles que quedan no admiten tu vehículo según el mapa. Pregunta por el acceso de mercancías.`} />}
-      {r.ends?.from && <Row lead={<Icon n="map-pin" s={20} />} title={`La ruta empieza a ${fmtDist(r.ends.from.m)} de la salida`} sub={r.ends.from.road ? `En ${r.ends.from.road}` : undefined} />}
-      {rimp && <Row lead={<Icon n="warning-diamond" s={20} />} title={`${Math.round((rimp.on / (rimp.on + rimp.off)) * 100)} % por la red de mercancías peligrosas`} sub={`${rimp.out.length ? `Fuera de ella: ${rimp.out.map((x) => `${x.road} (${fmtDist(x.m)})`).join(', ')}. ` : ''}Fuera de la red solo se puede ir por el recorrido más corto hasta su entrada o salida más próxima, salvo reparto. Comparado por número de carretera.`} />}
-      {!list.length && !cal.length && t.checked === 0 ? null : <p class="fine">No sustituye a la señalización ni a las autorizaciones que necesite tu transporte.</p>}
+        <div><b>{t.blocks.length ? (physical(r) ? msg('camion.no_cabe_por_esta_ruta', { que: cap(yours(v)) }) : msg('camion.esta_ruta_tiene_tramos_prohibidos_para', { vehiculo: yours(v) })) : now.length ? msg('camion.hay_restricciones_de_trafico_a_la_hora') : tone === 'good' ? msg('camion.cumple_las_restricciones_registradas') : msg('comun.comprobacion_incompleta')}</b>
+          <p>{t.missing.length ? `${msg('camion.sin_datos_de_restricciones_en', { faltan: t.missing.map(countryName).join(', ') })} ` : ''}{t.checked ? msg('camion.restricciones_registradas_en_el', { n: t.checked, fecha: date }) : t.missing.length ? '' : msg('camion.ninguna_restriccion_registrada_en_el', { fecha: date })}{t.sparse && !t.missing.length ? ` ${msg('camion.son_pocas_para_esta_distancia_puede')}` : ''}</p></div></div>
+      {t.blocks.map((w) => <Row key={`${w.d}b`} lead={<Icon n="x-circle" s={20} />} title={w.issues.filter((i) => i.hard).map((i) => i.text).join('. ')} sub={msg('camion.en_el_km', { via: w.road || msg('camion.via_sin_nombre'), n: n(Math.round(w.d / 100) / 10) })} />)}
+      {now.map((c, i) => <Row key={`c${i}`} lead={<Icon n="clock" s={20} />} title={c.text} sub={c.d === null ? msg('camion.vigente_a_tu_hora_de_salida_o_de') : msg('camion.pasarias_hacia_las', { hora: fmtClock(c.at) })} />)}
+      {(t.warnings.length > 0 || later.length > 0) && <button type="button" class="link" aria-expanded={open.value} onClick={() => (open.value = !open.value)}>{open.value ? msg('camion.ocultar_los_avisos') : t.warnings.length + later.length === 1 ? msg('camion.ver_un_aviso') : msg('camion.ver_avisos', { n: t.warnings.length + later.length })}</button>}
+      {open.value && t.warnings.map((w) => <Row key={`${w.d}w`} lead={<Icon n="info" s={20} />} title={w.issues.map((i) => i.text).join('. ')} sub={msg('camion.en_el_km', { via: w.road || msg('camion.via_sin_nombre'), n: n(Math.round(w.d / 100) / 10) })} />)}
+      {open.value && later.map((c, i) => <Row key={`l${i}`} lead={<Icon n="calendar-blank" s={20} />} title={c.text} sub={c.d === null ? undefined : msg('camion.pasarias_hacia_las_fuera_de_ese', { hora: fmtClock(c.at) })} />)}
+      {r.ends?.to && <Row lead={<Icon n="map-pin" s={20} />} title={msg('camion.la_ruta_acaba_a_del_destino', { dist: fmtDist(r.ends.to.m) })} sub={msg('camion.las_calles_que_quedan_no_admiten_tu', { via: r.ends.to.road ? `${msg('camion.en', { via: r.ends.to.road })} ` : '' })} />}
+      {r.ends?.from && <Row lead={<Icon n="map-pin" s={20} />} title={msg('camion.la_ruta_empieza_a_de_la_salida', { dist: fmtDist(r.ends.from.m) })} sub={r.ends.from.road ? msg('camion.en_2', { via: r.ends.from.road }) : undefined} />}
+      {rimp && <Row lead={<Icon n="warning-diamond" s={20} />} title={msg('camion.por_la_red_de_mercancias_peligrosas', { on: Math.round((rimp.on / (rimp.on + rimp.off)) * 100) })} sub={msg('camion.fuera_de_la_red_solo_se_puede_ir_por', { que: rimp.out.length ? `${msg('camion.fuera_de_ella', { que: rimp.out.map((x) => `${x.road} (${fmtDist(x.m)})`).join(', ') })} ` : '' })} />}
+      {!list.length && !cal.length && t.checked === 0 ? null : <p class="fine">{msg('camion.no_sustituye_a_la_senalizacion_ni_a')}</p>}
     </div>
   );
 }
@@ -113,9 +114,9 @@ function metersAfter(r: Route, s: number): number {
   for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (timeAt(r, m) < s) a = m; else b = m; }
   return a;
 }
-const HALT: Record<string, [IconName, string]> = { pausa: ['coffee', 'Pausa'], descanso: ['bed', 'Descanso diario'], semanal: ['house', 'Descanso semanal'], entrega: ['package', 'Entrega'], conducir: ['truck', 'Conducir'] };
+const HALT: Record<string, [IconName, string]> = { pausa: ['coffee', msg('camion.pausa')], descanso: ['bed', msg('camion.descanso_diario')], semanal: ['house', msg('camion.descanso_semanal')], entrega: ['package', msg('camion.entrega')], conducir: ['truck', msg('camion.conducir')] };
 const HourSel = ({ label, v, max, step = 0.5, onChange }: { label: string; v: number; max: number; step?: number; onChange: (s: number) => void }) => (
-  <label class="field"><span>{label}</span><select value={String(v)} onChange={(e) => onChange(+e.currentTarget.value)}>{Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step * 3600).map((s) => <option key={s} value={s}>{s ? fmtDur(s) : 'Nada'}</option>)}</select></label>
+  <label class="field"><span>{label}</span><select value={String(v)} onChange={(e) => onChange(+e.currentTarget.value)}>{Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step * 3600).map((s) => <option key={s} value={s}>{s ? fmtDur(s) : msg('camion.nada')}</option>)}</select></label>
 );
 
 /** Reparto del viaje en conducción, pausas y descansos, con sitios para parar y lo que cuesta. */
@@ -135,42 +136,42 @@ export function TruckHours() {
     }
     return () => c.abort();
   }, [r?.id, key]);
-  if (!r || !p || !t) return <Page title="Tiempos y costes"><p class="empty">Calcula antes una ruta con un vehículo grande.</p></Page>;
+  if (!r || !p || !t) return <Page title={msg('camion.tiempos_y_costes')}><p class="empty">{msg('camion.calcula_antes_una_ruta_con_un_vehiculo')}</p></Page>;
   const start = Date.now(), c = tripCost({ meters: r.distance, seconds: p.driving + st.work * Math.max(0, legs.length - 1), consumption: t.consumption, price: price.value, hour: st.hour, perKm: st.perKm, tolls: st.tolls });
   const eur = (x: number) => money(x, 'EUR', { min: 2 });
   const item = (x: PlanItem, i: number) => {
     const [ic, name] = HALT[x.kind], l = spots.value[x.drive];
     return (
       <div key={i}>
-        <Row lead={<span class="tl-h">{fmtClock(start + x.from * 1000)}</span>} title={<><Icon n={ic} s={18} class="inline-ic" /> {name}: {fmtDur(x.to - x.from)}</>} sub={x.kind === 'conducir' ? `${fmtDist(metersAfter(r, x.drive + x.to - x.from) - metersAfter(r, x.drive))}, hasta el km ${Math.round(metersAfter(r, x.drive + x.to - x.from) / 1000)}` : x.kind === 'entrega' ? plan.value.stops[x.stop!]?.name : x.why} />
-        {l?.map((q) => <Row key={q.id} class="sub" lead={<Icon n="letter-circle-p" s={18} />} title={q.name || 'Aparcamiento'} sub={`A ${fmtDist(dist(q.at, r.line.at(metersAfter(r, Math.max(0, x.drive - 600))).p))} de ese punto${q.tags?.['capacity:hgv'] ? ` · ${q.tags['capacity:hgv']} plazas` : ''}${q.tags?.supervised === 'yes' ? ' · vigilado' : ''}`} onClick={() => openPlace(q)} />)}
-        {l && !l.length && <p class="fine">No hay aparcamientos para camiones registrados cerca de ese punto.</p>}
+        <Row lead={<span class="tl-h">{fmtClock(start + x.from * 1000)}</span>} title={<><Icon n={ic} s={18} class="inline-ic" /> {name}: {fmtDur(x.to - x.from)}</>} sub={x.kind === 'conducir' ? msg('camion.hasta_el_km', { dist: fmtDist(metersAfter(r, x.drive + x.to - x.from) - metersAfter(r, x.drive)), km: Math.round(metersAfter(r, x.drive + x.to - x.from) / 1000) }) : x.kind === 'entrega' ? plan.value.stops[x.stop!]?.name : x.why} />
+        {l?.map((q) => <Row key={q.id} class="sub" lead={<Icon n="letter-circle-p" s={18} />} title={q.name || msg('camion.aparcamiento')} sub={msg('camion.a_de_ese_punto_vigilado', { dist: fmtDist(dist(q.at, r.line.at(metersAfter(r, Math.max(0, x.drive - 600))).p)), tags: q.tags?.['capacity:hgv'] ? ` · ${q.tags['capacity:hgv']} plazas` : '', vigilado: q.tags?.supervised === 'yes' })} onClick={() => openPlace(q)} />)}
+        {l && !l.length && <p class="fine">{msg('camion.no_hay_aparcamientos_para_camiones')}</p>}
       </div>
     );
   };
   return (
-    <Page title="Tiempos y costes">
-      {isLight(t) ? <p class="note">{t.kind === 'autocaravana' ? 'Las autocaravanas de uso particular no llevan tacógrafo: estos tiempos son una recomendación para descansar.' : 'En transporte internacional de mercancías, las furgonetas de más de 2,5 t también tienen que cumplir estos tiempos desde el 1 de julio de 2026. En los demás casos son una recomendación.'}</p> : <p class="note">Ayuda para planificar según el Reglamento (CE) 561/2006. No es un tacógrafo ni registra tus tiempos: manda el tuyo.</p>}
-      <div class="trip-sum"><div><b>{fmtDur(p.driving)}</b><small>al volante</small></div><div><b>{fmtDur(p.total)}</b><small>en total</small></div><div><b>{fmtClock(start + p.total * 1000)}</b><small>{p.total > 86400 ? `dentro de ${Math.floor(p.total / 86400)} ${Math.floor(p.total / 86400) === 1 ? 'día' : 'días'}` : 'llegada'}</small></div></div>
+    <Page title={msg('camion.tiempos_y_costes')}>
+      {isLight(t) ? <p class="note">{t.kind === 'autocaravana' ? msg('camion.las_autocaravanas_de_uso_particular_no') : msg('camion.en_transporte_internacional_de')}</p> : <p class="note">{msg('camion.ayuda_para_planificar_segun_el')}</p>}
+      <div class="trip-sum"><div><b>{fmtDur(p.driving)}</b><small>{msg('camion.al_volante')}</small></div><div><b>{fmtDur(p.total)}</b><small>{msg('camion.en_total')}</small></div><div><b>{fmtClock(start + p.total * 1000)}</b><small>{p.total > 86400 ? msg('camion.dentro_de_dia', { total: Math.floor(p.total / 86400) }) : 'llegada'}</small></div></div>
       {p.notes.map((x) => <p class="note warn" key={x}>{x}</p>)}
-      <h3 class="sec">Plan saliendo ahora</h3>
+      <h3 class="sec">{msg('camion.plan_saliendo_ahora')}</h3>
       {p.items.map(item)}
-      <h3 class="sec">Lo que llevas conducido</h3>
-      <HourSel label="Desde la última pausa de 45 minutos" v={d.block} max={4.5} onChange={(block) => set({ block })} />
-      <HourSel label="Hoy" v={d.day} max={10} onChange={(day) => set({ day })} />
-      <HourSel label="Desde que empezaste la jornada, en total" v={d.shift} max={15} onChange={(shift) => set({ shift })} />
-      <HourSel label="Esta semana" v={d.week} max={56} step={1} onChange={(week) => set({ week })} />
-      <HourSel label="La semana pasada" v={d.lastWeek} max={56} step={1} onChange={(lastWeek) => set({ lastWeek })} />
-      <Choice label="Días de 10 horas que te quedan esta semana" value={d.extDays} options={[0, 1, 2].map((v) => ({ v, label: `${v} de 10 h` }))} onChange={(extDays) => set({ extDays })} />
-      <Choice label="Descansos reducidos de 9 horas que te quedan" value={d.shortRests} options={[0, 1, 2, 3].map((v) => ({ v, label: `${v} de 9 h` }))} onChange={(shortRests) => set({ shortRests })} />
-      <Btn n="arrows-clockwise" label="Empiezo descansado" class="more" onClick={() => putTruck({ driver: freshDriver() })} />
-      {legs.length > 1 && <label class="field"><span>Tiempo en cada entrega</span><select value={String(st.work)} onChange={(e) => putTruck({ work: +e.currentTarget.value })}>{[0, 15, 30, 45, 60, 90, 120].map((m) => <option key={m} value={m * 60}>{m ? `${m} min` : 'No contar'}</option>)}</select></label>}
-      <h3 class="sec">Costes del viaje</h3>
-      <Row lead={<Icon n="gas-pump" s={20} />} title={c.fuel === null ? `${Math.round(c.liters)} litros` : `Gasóleo: ${eur(c.fuel)}`} sub={`${Math.round(c.liters)} l a ${n(t.consumption)} l/100 km${price.value ? ` y ${money(price.value, 'EUR', { min: 3, max: 3 })}/l, mediana de hoy en la provincia de salida` : '. No hay precio oficial en la zona de salida'}`} />
-      <Num label="Conductor, por hora" unit="€" step={0.5} v={st.hour} onChange={(hour) => putTruck({ hour })} />
-      <Num label="Mantenimiento y neumáticos, por km" unit="€" step={0.01} v={st.perKm} onChange={(perKm) => putTruck({ perKm })} />
-      <Num label="Peajes de este viaje" unit="€" step={1} v={st.tolls} onChange={(tolls) => putTruck({ tolls })} />
-      <Row lead={<Icon n="receipt" s={20} />} title={`Total: ${eur(c.total)}`} sub={`${eur(c.total / Math.max(1, r.distance / 1000))} por km${r.tolls.length ? '. La ruta tiene peajes: no hay tarifas abiertas, escríbelas tú' : ''}`} />
+      <h3 class="sec">{msg('camion.lo_que_llevas_conducido')}</h3>
+      <HourSel label={msg('camion.desde_la_ultima_pausa_de_45_minutos')} v={d.block} max={4.5} onChange={(block) => set({ block })} />
+      <HourSel label={msg('camion.hoy')} v={d.day} max={10} onChange={(day) => set({ day })} />
+      <HourSel label={msg('camion.desde_que_empezaste_la_jornada_en')} v={d.shift} max={15} onChange={(shift) => set({ shift })} />
+      <HourSel label={msg('camion.esta_semana')} v={d.week} max={56} step={1} onChange={(week) => set({ week })} />
+      <HourSel label={msg('camion.la_semana_pasada')} v={d.lastWeek} max={56} step={1} onChange={(lastWeek) => set({ lastWeek })} />
+      <Choice label={msg('camion.dias_de_10_horas_que_te_quedan_esta')} value={d.extDays} options={[0, 1, 2].map((v) => ({ v, label: msg('camion.de_10_h', { v }) }))} onChange={(extDays) => set({ extDays })} />
+      <Choice label={msg('camion.descansos_reducidos_de_9_horas_que_te')} value={d.shortRests} options={[0, 1, 2, 3].map((v) => ({ v, label: msg('camion.de_9_h', { v }) }))} onChange={(shortRests) => set({ shortRests })} />
+      <Btn n="arrows-clockwise" label={msg('camion.empiezo_descansado')} class="more" onClick={() => putTruck({ driver: freshDriver() })} />
+      {legs.length > 1 && <label class="field"><span>{msg('camion.tiempo_en_cada_entrega')}</span><select value={String(st.work)} onChange={(e) => putTruck({ work: +e.currentTarget.value })}>{[0, 15, 30, 45, 60, 90, 120].map((m) => <option key={m} value={m * 60}>{m ? unit(m, 'minute') : msg('camion.no_contar')}</option>)}</select></label>}
+      <h3 class="sec">{msg('camion.costes_del_viaje')}</h3>
+      <Row lead={<Icon n="gas-pump" s={20} />} title={c.fuel === null ? unit(Math.round(c.liters), 'liter', 0, 'long') : msg('camion.gasoleo', { precio: eur(c.fuel) })} sub={msg('camion.l_a_l_100_km', { litros: Math.round(c.liters), n: n(t.consumption), precio: price.value ? ` ${msg('camion.y_l_mediana_de_hoy_en_la_provincia_de', { precio: money(price.value, 'EUR', { min: 3, max: 3 }) })}` : `. ${msg('camion.no_hay_precio_oficial_en_la_zona_de')}` })} />
+      <Num label={msg('camion.conductor_por_hora')} unit="€" step={0.5} v={st.hour} onChange={(hour) => putTruck({ hour })} />
+      <Num label={msg('camion.mantenimiento_y_neumaticos_por_km')} unit="€" step={0.01} v={st.perKm} onChange={(perKm) => putTruck({ perKm })} />
+      <Num label={msg('camion.peajes_de_este_viaje')} unit="€" step={1} v={st.tolls} onChange={(tolls) => putTruck({ tolls })} />
+      <Row lead={<Icon n="receipt" s={20} />} title={msg('camion.total', { precio: eur(c.total) })} sub={msg('camion.por_km_la_ruta_tiene_peajes_no_hay', { precio: eur(c.total / Math.max(1, r.distance / 1000)), peajes: !!(r.tolls.length) })} />
     </Page>
   );
 }

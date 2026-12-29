@@ -1,4 +1,5 @@
-import { money } from '../i18n/index.ts';
+import { fmtDist } from '../nav/phrases.ts';
+import { money, msg } from '../i18n/index.ts';
 import { dist, type LngLat } from '../util/geo.ts';
 import { openNow } from '../util/hours.ts';
 import { openAt } from '../util/zone.ts';
@@ -13,17 +14,17 @@ import { overpass, type OsmElement } from './overpass.ts';
  */
 export type SightKind = 'historia' | 'cultura' | 'religioso' | 'naturaleza' | 'mirador' | 'ocio' | 'gastronomia' | 'sendero' | 'otro';
 export const KIND_NAMES: Record<SightKind, string> = {
-  historia: 'Historia', cultura: 'Cultura', religioso: 'Religioso', naturaleza: 'Naturaleza', mirador: 'Mirador', ocio: 'Ocio', gastronomia: 'Gastronomía', sendero: 'Ruta a pie', otro: 'Otros',
+  historia: msg('guias.historia'), cultura: msg('guias.cultura'), religioso: msg('guias.religioso'), naturaleza: msg('guias.naturaleza'), mirador: msg('guias.mirador'), ocio: msg('guias.ocio'), gastronomia: msg('guias.gastronomia'), sendero: msg('guias.ruta_a_pie'), otro: msg('guias.otros'),
 };
 
 /** Qué te interesa: cada perfil son tipos de sitio (los mismos datos, otra selección). */
 export const INTERESTS: { id: string; label: string; kinds: SightKind[] }[] = [
-  { id: 'cultura', label: 'Cultura', kinds: ['cultura', 'historia', 'religioso'] },
-  { id: 'monumentos', label: 'Monumentos', kinds: ['historia', 'religioso'] },
-  { id: 'naturaleza', label: 'Naturaleza', kinds: ['naturaleza', 'mirador'] },
-  { id: 'familia', label: 'En familia', kinds: ['ocio', 'naturaleza', 'mirador', 'cultura'] },
-  { id: 'gastronomia', label: 'Gastronomía', kinds: ['gastronomia'] },
-  { id: 'senderos', label: 'Rutas a pie', kinds: ['sendero'] },
+  { id: 'cultura', label: msg('guias.cultura'), kinds: ['cultura', 'historia', 'religioso'] },
+  { id: 'monumentos', label: msg('guias.monumentos'), kinds: ['historia', 'religioso'] },
+  { id: 'naturaleza', label: msg('guias.naturaleza'), kinds: ['naturaleza', 'mirador'] },
+  { id: 'familia', label: msg('guias.en_familia'), kinds: ['ocio', 'naturaleza', 'mirador', 'cultura'] },
+  { id: 'gastronomia', label: msg('guias.gastronomia'), kinds: ['gastronomia'] },
+  { id: 'senderos', label: msg('guias.rutas_a_pie'), kinds: ['sendero'] },
 ];
 
 export interface Sight {
@@ -102,8 +103,8 @@ export function parseCharge(v?: string): number | null {
 
 /** Protección patrimonial dicha en claro (solo lo que está etiquetado en OpenStreetMap). */
 export function heritageOf(t: Record<string, string>): string | undefined {
-  if (t['heritage:operator'] === 'whc' || t.heritage === '1') return 'Patrimonio Mundial (UNESCO)';
-  if (t['ref:bic'] || (t.heritage === '2' && (!t['heritage:operator'] || /^(mecd|mcu|mcd)$/i.test(t['heritage:operator'])))) return 'Bien de Interés Cultural';
+  if (t['heritage:operator'] === 'whc' || t.heritage === '1') return msg('comun.patrimonio_mundial_unesco');
+  if (t['ref:bic'] || (t.heritage === '2' && (!t['heritage:operator'] || /^(mecd|mcu|mcd)$/i.test(t['heritage:operator'])))) return msg('comun.bien_de_interes_cultural');
   return undefined;
 }
 
@@ -206,7 +207,7 @@ export async function sightsNear(at: LngLat, radius = 8000, signal?: AbortSignal
 /** Lo que se tarda en andar una ruta: 4 km por hora y, si se sabe la subida, una hora más por cada 600 metros (regla de Naismith, sin paradas). */
 export const walkTime = (t: { km: number; up?: number }) => Math.round((t.km / 4 + (t.up ?? 0) / 600) * 12) * 5;
 /** Dificultad de montaña según la escala del Club Alpino Suizo, en palabras. */
-export const HARD: Record<string, string> = { hiking: 'Camino fácil', mountain_hiking: 'Sendero de montaña', demanding_mountain_hiking: 'Sendero de montaña exigente', alpine_hiking: 'Terreno alpino', demanding_alpine_hiking: 'Terreno alpino exigente', difficult_alpine_hiking: 'Terreno alpino difícil' };
+export const HARD: Record<string, string> = { hiking: msg('guias.camino_facil'), mountain_hiking: msg('guias.sendero_de_montana'), demanding_mountain_hiking: msg('guias.sendero_de_montana_exigente'), alpine_hiking: msg('guias.terreno_alpino'), demanding_alpine_hiking: msg('guias.terreno_alpino_exigente'), difficult_alpine_hiking: msg('guias.terreno_alpino_dificil') };
 
 /** Minutos de visita supuestos por tipo de sitio: una estimación, y así se presenta. */
 export const STAY: Record<SightKind, number> = { cultura: 60, historia: 30, religioso: 20, naturaleza: 45, mirador: 15, ocio: 120, gastronomia: 60, sendero: 120, otro: 20 };
@@ -231,19 +232,19 @@ export function stayOf(s: Pick<Sight, 'name' | 'kind' | 'importance' | 'trail'> 
 export function whyVisit(s: Sight, ctx: { from?: LngLat; now?: number } = {}): string[] {
   const out: string[] = [];
   if (s.heritage) out.push(s.heritage);
-  if (s.importance >= 0.7) out.push('Entre lo más conocido de la zona');
-  else if ((s.bytes ?? 0) >= 20000) out.push('Muy documentado');
-  if (s.price === 0 || s.fee === 'gratis') out.push('Entrada gratuita');
-  else if (s.price !== undefined) out.push(`Entrada: ${money(s.price)}`);
+  if (s.importance >= 0.7) out.push(msg('guias.entre_lo_mas_conocido_de_la_zona'));
+  else if ((s.bytes ?? 0) >= 20000) out.push(msg('guias.muy_documentado'));
+  if (s.price === 0 || s.fee === 'gratis') out.push(msg('guias.entrada_gratuita'));
+  else if (s.price !== undefined) out.push(msg('guias.entrada', { precio: money(s.price) }));
   if (s.hours) {
     const o = openAt(s.hours, s.at, ctx.now);
     if (o && openNow(o)) out.push(o.text);
   }
-  if (s.wheelchair === 'sí') out.push('Accesible en silla de ruedas');
+  if (s.wheelchair === 'sí') out.push(msg('comun.accesible_en_silla_de_ruedas'));
   // Estar cerca no es un motivo por sí solo: solo se añade a los que haya
   if (ctx.from && out.length) {
     const d = dist(ctx.from, s.at);
-    if (d >= 50 && d < 1000) out.push(`A ${Math.round(d / 10) * 10} m`);
+    if (d >= 50 && d < 1000) out.push(msg('donde.a_dist', { dist: fmtDist(d) }));
   }
   return out;
 }

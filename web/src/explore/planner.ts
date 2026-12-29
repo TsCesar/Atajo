@@ -225,17 +225,17 @@ export function summary(days: TripDay[], pool: Sight[], real: boolean, p: TripPr
   const total = Object.values(cost).reduce((a, b) => a + b, 0), unpriced = visits.filter((e) => e.unknown?.includes('precio')).length, unhoured = visits.filter((e) => e.unknown?.includes('horario')).length, warnings: string[] = [];
   // Un festivo cambia el día entero: se dice, porque casi ningún horario publicado lo aclara
   const { cc } = whereOf(p.start), off = cc ? days.flatMap((d) => { const n = d.events.length ? holidayOf(cc, new Date(d.date)) : null; return n ? [`${when(new Date(d.date), { weekday: 'long', day: 'numeric', month: 'long' })} (${n})`] : []; }) : [];
-  if (off.length) warnings.push(`Es fiesta nacional: ${off.join(', ')}. Muchos museos, monumentos y restaurantes cierran: confirma antes de ir.`);
-  if (!real) warnings.push('Tiempos de viaje aproximados: con conexión se calculan por calles reales.');
-  if (unpriced) warnings.push(`${unpriced} ${unpriced === 1 ? 'visita no tiene precio confirmado: no está' : 'visitas no tienen precio confirmado: no están'} en el total.`);
-  if (unhoured) warnings.push(`${unhoured} ${unhoured === 1 ? 'visita no tiene horario confirmado' : 'visitas no tienen horario confirmado'}: compruébalo antes de ir.`);
+  if (off.length) warnings.push(msg('viaje.es_fiesta_nacional_muchos_museos', { fuera: off.join(', ') }));
+  if (!real) warnings.push(msg('viaje.tiempos_de_viaje_aproximados_con'));
+  if (unpriced) warnings.push(msg('viaje.visita_no_tiene_precio_confirmado_no', { n: unpriced }));
+  if (unhoured) warnings.push(msg('viaje.visita_no_tiene_horario_confirmado', { n: unhoured }));
   if (p.access) {
     const dark = visits.filter((e) => e.unknown?.includes('acceso')).length;
-    if (dark) warnings.push(`${dark} ${dark === 1 ? 'visita no dice' : 'visitas no dicen'} si se puede entrar en silla de ruedas: pregúntalo antes de ir.`);
-    for (const e of visits) if (e.sight!.wheelchair === 'no') warnings.push(`«${e.sight!.name}» no es accesible en silla de ruedas.`);
+    if (dark) warnings.push(msg('viaje.visita_no_dice_si_se_puede_entrar_en', { n: dark }));
+    for (const e of visits) if (e.sight!.wheelchair === 'no') warnings.push(msg('viaje.no_es_accesible_en_silla_de_ruedas', { nombre: e.sight!.name }));
   }
   if (p.budget !== undefined && total > p.budget + 0.5) warnings.push(msg('viaje.se_pasa', { precio: money(Math.round(total - p.budget)) }));
-  for (const id of p.must ?? []) if (!used.has(id)) { const s = pool.find((x) => x.id === id); if (s) warnings.push(`«${s.name}» no cabe con este tiempo, presupuesto u horario.`); }
+  for (const id of p.must ?? []) if (!used.has(id)) { const s = pool.find((x) => x.id === id); if (s) warnings.push(msg('viaje.no_cabe_con_este_tiempo_presupuesto_u', { nombre: s.name })); }
   return { days, total: Math.round(total * 100) / 100, cost, unpriced, unhoured, left: pool.filter((s) => !used.has(s.id)), real, warnings };
 }
 /** Vuelve a calcular un viaje con el orden que ha puesto la persona (o al quitar, añadir o cambiar de día una visita). */
@@ -245,8 +245,8 @@ export function replan(order: string[][], pool: Sight[], mx: Matrix, p: TripPref
   const late: string[] = [], days = order.map((ids, d) => {
     const s = simulate(ids.flatMap((id) => ix.get(id) ?? []), pool, mx, p, d, money, d === order.length - 1, true), c = s.cost;
     money -= c.entradas + c.comidas + c.transporte + c.aparcamiento + c.alojamiento;
-    if (s.end > p.startAt + d * 86400e3 + (p.minutes + 1) * 60e3) late.push(`El día ${d + 1} acaba ${Math.round((s.end - (p.startAt + d * 86400e3 + p.minutes * 60e3)) / 60e3)} min más tarde de lo previsto.`);
-    for (const e of s.events) if (e.sight?.hours) { const o = openState(e.sight.hours, new Date(e.from), whereAt(e.sight.at, e.from)); if (o && !o.open) late.push(`«${e.sight.name}» está cerrado a esa hora.`); }
+    if (s.end > p.startAt + d * 86400e3 + (p.minutes + 1) * 60e3) late.push(msg('viaje.el_dia_acaba_min_mas_tarde_de_lo', { d: d + 1, dur: Math.round((s.end - (p.startAt + d * 86400e3 + p.minutes * 60e3)) / 60e3) }));
+    for (const e of s.events) if (e.sight?.hours) { const o = openState(e.sight.hours, new Date(e.from), whereAt(e.sight.at, e.from)); if (o && !o.open) late.push(msg('viaje.esta_cerrado_a_esa_hora', { nombre: e.sight.name })); }
     return { date: p.startAt + d * 86400e3, events: s.events, cost: c, meters: Math.round(s.meters), travel: Math.round(s.travel) };
   });
   const t = summary(days, pool, mx.real, p);
@@ -282,9 +282,9 @@ export function tripText(t: Trip, title: string): string {
   t.days.forEach((d, i) => {
     if (!d.events.length) return;
     out.push('', `${t.days.length > 1 ? `${msg('viaje.dia_n', { n: i + 1 })}, ` : ''}${when(new Date(d.date), { weekday: 'long', day: 'numeric', month: 'long' })}`);
-    for (const e of d.events) out.push(e.kind === 'visita' ? `${hm(e.from)} ${e.sight!.name}${e.cost !== undefined ? ` (${e.cost ? eur(e.cost) : msg('viaje.gratis')})` : ''}` : `${hm(e.from)} ${e.kind === 'comida' ? 'Comida' : e.kind === 'cena' ? 'Cena' : e.kind === 'vuelta' ? 'Vuelta' : 'Descanso'}${e.place ? `: ${e.place.name}` : ''}`);
+    for (const e of d.events) out.push(e.kind === 'visita' ? `${hm(e.from)} ${e.sight!.name}${e.cost !== undefined ? ` (${e.cost ? eur(e.cost) : msg('viaje.gratis')})` : ''}` : `${hm(e.from)} ${e.kind === 'comida' ? msg('viaje.comida') : e.kind === 'cena' ? msg('viaje.cena') : e.kind === 'vuelta' ? msg('viaje.vuelta') : msg('viaje.descanso')}${e.place ? `: ${e.place.name}` : ''}`);
   });
   if (t.total) out.push('', t.unpriced ? msg('viaje.presupuesto_mas', { precio: eur(t.total), n: t.unpriced }) : msg('viaje.presupuesto', { precio: eur(t.total) }));
-  out.push('', 'Hecho con Atajo');
+  out.push('', msg('viaje.hecho_con_atajo'));
   return out.join('\n');
 }

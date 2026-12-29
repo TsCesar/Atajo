@@ -1,4 +1,4 @@
-import { money } from '../i18n/index.ts';
+import { money, msg } from '../i18n/index.ts';
 import { useComputed, useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { CATEGORIES } from '../api/overpass.ts';
@@ -36,7 +36,7 @@ import { Steps } from './plan.tsx';
 
 /** Señal de límite de velocidad, como la R-301. */
 /** `own`: es el límite del vehículo (un camión a 90 en una autovía a 120), no el de la señal. */
-export const Limit = ({ v, own }: { v: number; own?: boolean }) => <span class={`limit ${v > 99 ? 'three' : ''}`} aria-label={own ? `Límite de tu vehículo ${v}` : `Límite ${v}`}>{v}{own && <i><Icon n="truck" s={15} /></i>}</span>;
+export const Limit = ({ v, own }: { v: number; own?: boolean }) => <span class={`limit ${v > 99 ? 'three' : ''}`} aria-label={own ? msg('ruta.limite_de_tu_vehiculo', { v }) : msg('ruta.limite', { v })}>{v}{own && <i><Icon n="truck" s={15} /></i>}</span>;
 
 /**
  * El cartel: se ve como el que hay en la carretera. Azul en autovía, blanco en carretera y
@@ -51,8 +51,8 @@ function Sign({ m, dist, blue, children }: { m: Maneuver; dist: number; blue: bo
         <i class="sign-arrow" dangerouslySetInnerHTML={{ __html: maneuverSvg(m) }} />
         <div class="sign-text">
           <div class="sign-top">
-            <b>{dist < 15 ? 'Ahora' : fmtDist(dist)}</b>
-            {m.exitRef && <span class="sign-exit">Salida {m.exitRef}</span>}
+            <b>{dist < 15 ? msg('ruta.ahora') : fmtDist(dist)}</b>
+            {m.exitRef && <span class="sign-exit">{msg('ruta.salida', { n: m.exitRef })}</span>}
           </div>
           <div class={`sign-road ${long ? 'long' : ''}`}>
             {m.refs.slice(0, 2).map((r) => <Shield key={r} r={r} motorway={m.motorway} />)}
@@ -73,7 +73,7 @@ function NavStatus({ s, sim, offline }: { s?: NavState; sim: boolean; offline: b
   if (sim) return null;
   const out: (WhereText & { n: IconName })[] = [], bad = navTrouble(s, wrong.value, conn.value === 'offline');
   if (bad) out.push({ n: 'gps-slash', ...bad });
-  if (conn.value === 'offline') out.push({ n: 'wifi-slash', b: 'Sin internet', t: s ? (offline ? 'Ruta calculada en el móvil, sin tráfico' : canReroute.value ? 'Si te desvías, el móvil calcula otra ruta' : 'Sigues con la ruta y los mapas guardados') : 'Avisos y mapas guardados, sin tráfico nuevo' });
+  if (conn.value === 'offline') out.push({ n: 'wifi-slash', b: msg('ruta.sin_internet'), t: s ? (offline ? msg('ruta.ruta_calculada_en_el_movil_sin_trafico') : canReroute.value ? msg('ruta.si_te_desvias_el_movil_calcula_otra') : msg('ruta.sigues_con_la_ruta_y_los_mapas')) : msg('ruta.avisos_y_mapas_guardados_sin_trafico') });
   if (!out.length) return null;
   return (
     <div class="nav-status" role="status">
@@ -88,8 +88,8 @@ function NavStatus({ s, sim, offline }: { s?: NavState; sim: boolean; offline: b
 function wayBack(s: NavState, line: { project(p: [number, number], from?: number): { d: number; off: number } | null; at(d: number): { p: [number, number] } }) {
   const hit = line.project(s.at, s.d);
   if (!hit) return '';
-  const p = line.at(hit.d).p, turn = ((bearing(s.at, p) - s.brg + 540) % 360) - 180, side = Math.abs(turn) < 45 ? 'delante' : Math.abs(turn) > 135 ? 'detrás' : turn > 0 ? 'a tu derecha' : 'a tu izquierda';
-  return `La ruta está a ${fmtDist(metres(s.at, p))}, ${side}`;
+  const p = line.at(hit.d).p, turn = ((bearing(s.at, p) - s.brg + 540) % 360) - 180, side = Math.abs(turn) < 45 ? msg('ruta.delante') : Math.abs(turn) > 135 ? msg('ruta.detras') : turn > 0 ? msg('ruta.a_tu_derecha') : msg('ruta.a_tu_izquierda');
+  return msg('ruta.la_ruta_esta_a', { dist: fmtDist(metres(s.at, p)), lado: side });
 }
 
 export function NavView() {
@@ -117,30 +117,30 @@ export function NavView() {
     <div class={`nav ${side ? 'side' : ''}`}>
       <div class="nav-top" ref={top}>
         {off || rerouting.value || !m ? (
-          <div class="sign white"><div class="sign-row"><Spinner label={rerouting.value ? 'Recalculando la ruta' : online.value && ses.route.source !== 'sendero' ? 'Te has salido de la ruta' : wayBack(s, ses.route.line) || 'Vuelve a la línea rosa'} /></div></div>
+          <div class="sign white"><div class="sign-row"><Spinner label={rerouting.value ? msg('ruta.recalculando_la_ruta') : online.value && ses.route.source !== 'sendero' ? msg('ruta.te_has_salido_de_la_ruta') : wayBack(s, ses.route.line) || msg('ruta.vuelve_a_la_linea_rosa')} /></div></div>
         ) : (
           <Sign m={m} dist={s.toNext} blue={blue}>
             {s.lanes && (
-              <div class="lanes" aria-label="Carriles">
-                {s.lanesBefore && <span>Antes</span>}
+              <div class="lanes" aria-label={msg('ruta.carriles')}>
+                {s.lanesBefore && <span>{msg('ruta.antes')}</span>}
                 {s.lanes.map((l, i) => <i key={i} class={l.ok ? (l.best ? 'ok best' : 'ok') : ''} dangerouslySetInnerHTML={{ __html: laneSvg(l) }} />)}
               </div>
             )}
           </Sign>
         )}
         <NavStatus s={s} sim={ses.sim} offline={ses.route.source === 'offline'} />
-        {s.then && !off && <div class={`then ${blue ? 'blue' : 'white'}`}>Luego<i dangerouslySetInnerHTML={{ __html: maneuverSvg(s.then) }} /></div>}
+        {s.then && !off && <div class={`then ${blue ? 'blue' : 'white'}`}>{msg('ruta.luego')}<i dangerouslySetInnerHTML={{ __html: maneuverSvg(s.then) }} /></div>}
         {s.zone && (
           <div class="alert">
             <HazardSign h={{ kind: 'tramo' }} s={46} />
-            <div class="alert-t"><b>Media {Math.round(s.zone.avg)} km/h</b><span>Radar de tramo, quedan {fmtDist(s.zone.left)}</span></div>
+            <div class="alert-t"><b>{msg('ruta.media_km_h', { media: Math.round(s.zone.avg) })}</b><span>{msg('ruta.radar_de_tramo_quedan', { dist: fmtDist(s.zone.left) })}</span></div>
             {!!s.zone.limit && <Limit v={s.zone.limit} />}
           </div>
         )}
         {showAlert && (
           <div class="alert" key={a.x.h.id}>
             <HazardSign h={{ kind: a.x.h.kind }} s={46} />
-            <div class="alert-t"><b>{a.x.h.label || hazardName(a.x.h.kind)}</b><span>{a.left < 20 ? 'Aquí' : `A ${fmtDist(a.left)}`}{a.x.h.detail ? `. ${a.x.h.detail}` : ''}</span></div>
+            <div class="alert-t"><b>{a.x.h.label || hazardName(a.x.h.kind)}</b><span>{a.left < 20 ? msg('ruta.aqui') : msg('donde.a_dist', { dist: fmtDist(a.left) })}{a.x.h.detail ? `. ${a.x.h.detail}` : ''}</span></div>
             {(a.x.h.kind === 'radar' || a.x.h.kind === 'tramo') && !!(a.x.h.limit ?? s.limit) && <Limit v={s.limitOwn ? Math.min(a.x.h.limit ?? s.limit, s.limit) : a.x.h.limit ?? s.limit} />}
           </div>
         )}
@@ -154,19 +154,19 @@ export function NavView() {
         {stopDetail.value && <StopDetailSheet />}
         {ses.sim && (
           <div class="sim">
-            <span>Simulación</span>
+            <span>{msg('ruta.simulacion')}</span>
             {[1, 2, 4].map((k) => <button type="button" key={k} class={simSpeed.value === k ? 'on' : ''} onClick={() => (simSpeed.value = k)}>×{k}</button>)}
           </div>
         )}
         <div class="bar">
-          <button type="button" class="bar-x" aria-label="Terminar la navegación" onClick={endTrip}><Icon n="x" s={26} /></button>
-          <button type="button" class="bar-eta" aria-label="Más opciones del viaje" onClick={() => (sheet.value = { id: 'navmenu' })}>
-            <b>{fmtClock(s.eta)}{s.learned && <i class="learned" title="Ajustada a cómo conduces: tus viajes anteriores y este" aria-label="según tus viajes"><Icon n="sparkle" s={13} /></i>}</b>
+          <button type="button" class="bar-x" aria-label={msg('ruta.terminar_la_navegacion')} onClick={endTrip}><Icon n="x" s={26} /></button>
+          <button type="button" class="bar-eta" aria-label={msg('ruta.mas_opciones_del_viaje')} onClick={() => (sheet.value = { id: 'navmenu' })}>
+            <b>{fmtClock(s.eta)}{s.learned && <i class="learned" title={msg('ruta.ajustada_a_como_conduces_tus_viajes')} aria-label={msg('ruta.segun_tus_viajes')}><Icon n="sparkle" s={13} /></i>}</b>
             <span>{fmtDur(s.left)}</span>
             <span>{fmtDist(s.remaining)}</span>
             <Icon n="caret-up" s={20} />
           </button>
-          {session.value?.route.source === 'offline' && conn.value !== 'offline' && <span class="offline-route" role="status"><Icon n="wifi-slash" s={14} />Ruta sin conexión · sin tráfico</span>}
+          {session.value?.route.source === 'offline' && conn.value !== 'offline' && <span class="offline-route" role="status"><Icon n="wifi-slash" s={14} />{msg('ruta.ruta_sin_conexion_sin_trafico')}</span>}
         </div>
       </div>
     </div>
@@ -177,14 +177,14 @@ function Speed({ v, limit, own, over, hide, road, motorway }: { v: number; limit
   if (hide) return null;
   return (
     <div class="speed-box">
-      <div class={`speed ${over ? 'over' : ''} ${v >= 99.5 ? 'wide' : ''}`} aria-label={`${Math.round(v)} kilómetros por hora`}><b>{Math.round(v)}</b><span>km/h</span></div>
+      <div class={`speed ${over ? 'over' : ''} ${v >= 99.5 ? 'wide' : ''}`} aria-label={msg('ruta.kilometros_por_hora', { v: Math.round(v) })}><b>{Math.round(v)}</b><span>km/h</span></div>
       {limit > 0 && <Limit v={limit} own={own} />}
       {road && <div class="here">{/^[A-Z]{1,3}-?\d/.test(road) ? <Shield r={road} motorway={motorway} /> : road}</div>}
     </div>
   );
 }
 
-const VOICE = { all: ['speaker-high', 'Voz activada'], alerts: ['bell', 'Solo avisos'], off: ['speaker-slash', 'En silencio'] } as const;
+const VOICE = { all: ['speaker-high', msg('ruta.voz_activada')], alerts: ['bell', msg('ruta.solo_avisos')], off: ['speaker-slash', msg('ruta.en_silencio')] } as const;
 
 function NavFabs() {
   const v = settings.value.voice;
@@ -197,8 +197,8 @@ function NavFabs() {
   return (
     <div class="fabs nav-fabs">
       <Fab n={VOICE[v][0]} label={VOICE[v][1]} onClick={next} />
-      {session.value && <Fab n="path" label="Ver toda la ruta" onClick={() => (view.follow === 'nav' ? view.overview() : view.startFollow())} />}
-      <Fab n="warning" label="Avisar de algo en la carretera" class="report" onClick={() => (sheet.value = { id: 'report' })} />
+      {session.value && <Fab n="path" label={msg('ruta.ver_toda_la_ruta')} onClick={() => (view.follow === 'nav' ? view.overview() : view.startFollow())} />}
+      <Fab n="warning" label={msg('ruta.avisar_de_algo_en_la_carretera')} class="report" onClick={() => (sheet.value = { id: 'report' })} />
     </div>
   );
 }
@@ -216,8 +216,8 @@ function PromptCard() {
       <div class="alert-t"><b>{p.title}</b>{p.detail && p.detail.split('\n').map((l, i) => <span key={i}>{l}</span>)}</div>
       {(p.voice || p.more) && (
         <div class="prompt-more">
-          {p.more && <Btn n="info" label="Ver detalles" kind="plain" onClick={p.more} />}
-          {p.voice && <Btn n="microphone" label="Responder de palabra" kind="plain" onClick={listenAnswer} />}
+          {p.more && <Btn n="info" label={msg('ruta.ver_detalles')} kind="plain" onClick={p.more} />}
+          {p.voice && <Btn n="microphone" label={msg('ruta.responder_de_palabra')} kind="plain" onClick={listenAnswer} />}
         </div>
       )}
       <div class="prompt-acts">
@@ -241,15 +241,15 @@ export function StopDetailSheet() {
   const o = d.tags.opening_hours ? openAt(d.tags.opening_hours, c.at) : null;
   return (
     <Modal title={c.name} onClose={close} class="stop-detail">
-      <Row lead={<Icon n="path" s={22} />} title={`${d.real ? '' : '≈ '}+${Math.max(1, Math.round(d.pick.detour / 60))} min de desvío`} sub={`A ${fmtDist(d.distance)} por delante${d.real ? ', calculado con la ruta real' : ', estimado'}`} />
+      <Row lead={<Icon n="path" s={22} />} title={msg('ruta.min_de_desvio', { x: d.real ? '' : '≈ ', x2: Math.max(1, Math.round(d.pick.detour / 60)) })} sub={msg('ruta.a_por_delante_calculado_con_la_ruta', { dist: fmtDist(d.distance), real: !!(d.real) })} />
       <Row lead={<Icon n="info" s={22} />} title={d.why} sub={c.cats.map((k) => CAT_SHORT[k]).join(', ')} />
-      {c.price && <Row lead={<Icon n="gas-pump" s={22} />} title={`${fmtPrice(c.price)}/l`} sub={c.saving && c.saving >= 0.5 ? `Unos ${money(c.saving)} menos que la media de la ruta con ${settings.value.fuelLiters} l, contando el desvío` : 'Precio del Ministerio para la Transición Ecológica'} />}
-      {o ? <Row lead={<Icon n="clock" s={22} />} title={o.text} sub={o.note} /> : <Row lead={<Icon n="clock" s={22} />} title="Horario sin confirmar" />}
+      {c.price && <Row lead={<Icon n="gas-pump" s={22} />} title={`${fmtPrice(c.price)}/l`} sub={c.saving && c.saving >= 0.5 ? msg('ruta.unos_menos_que_la_media_de_la_ruta_con', { precio: money(c.saving), litros: settings.value.fuelLiters }) : msg('ruta.precio_del_ministerio_para_la')} />}
+      {o ? <Row lead={<Icon n="clock" s={22} />} title={o.text} sub={o.note} /> : <Row lead={<Icon n="clock" s={22} />} title={msg('comun.horario_sin_confirmar')} />}
       {facts(d.tags, settings.value.evConnector).map((f, i) => <Row key={i} lead={<Icon n={f.icon as IconName} s={22} />} title={f.title} sub={f.sub} />)}
-      <p class="fine">Los datos pueden no estar al día.</p>
+      <p class="fine">{msg('ruta.los_datos_pueden_no_estar_al_dia')}</p>
       <div class="prompt-acts">
-        <Btn label="Descartar" onClick={() => act(d.dismiss)} />
-        <Btn label="Añadir parada" kind="main" onClick={() => act(d.accept)} />
+        <Btn label={msg('ruta.descartar')} onClick={() => act(d.dismiss)} />
+        <Btn label={msg('ruta.anadir_parada')} kind="main" onClick={() => act(d.accept)} />
       </div>
     </Modal>
   );
@@ -260,13 +260,13 @@ export function ReportSheet() {
   const send = (k: (typeof REPORTS)[number]) => {
     sheet.value = null;
     const f = fix.value;
-    if (!f) return say('Todavía no sé dónde estás: espera a tener señal GPS.');
+    if (!f) return say(msg('ruta.todavia_no_se_donde_estas_espera_a'));
     const id = report(k.kind, [f.lng, f.lat]);
     host?.vibrate(25);
-    say(settings.value.server ? `${k.label}: avisado` : `${k.label}: guardado en tu mapa`, 'Deshacer', () => removeReport(id));
+    say(settings.value.server ? `${k.label}: avisado` : msg('ruta.guardado_en_tu_mapa', { que: k.label }), msg('comun.deshacer'), () => removeReport(id));
   };
   return (
-    <Modal title="¿Qué hay en la carretera?" onClose={() => (sheet.value = null)}>
+    <Modal title={msg('ruta.que_hay_en_la_carretera')} onClose={() => (sheet.value = null)}>
       <div class="reports">
         {REPORTS.filter((k) => !fix.value || !bannedHere(k.kind, [fix.value.lng, fix.value.lat])).map((k) => (
           <button type="button" key={k.kind} onClick={() => send(k)}>
@@ -294,23 +294,23 @@ export function NavMenu() {
   const jump = outingMenu(outing.value);
   const share = () => {
     const dest = ses.stops[ses.stops.length - 1], [x, y] = s.at;
-    const text = `Voy hacia ${dest.name}. Llego sobre las ${fmtClock(s.eta)}${alsoThere(dest.at, s.eta)} (quedan ${fmtDur(s.left)} y ${fmtDist(s.remaining)}).\nAhora estoy aquí: https://www.openstreetmap.org/?mlat=${y.toFixed(5)}&mlon=${x.toFixed(5)}#map=15/${y.toFixed(5)}/${x.toFixed(5)}`;
-    if (host) host.share('Mi hora de llegada', text);
+    const text = msg('ruta.voy_hacia_llego_sobre_las_quedan_y', { nombre: dest.name, hora: fmtClock(s.eta), alli: alsoThere(dest.at, s.eta), dur: fmtDur(s.left), dist: fmtDist(s.remaining), y: y.toFixed(5), x: x.toFixed(5) });
+    if (host) host.share(msg('ruta.mi_hora_de_llegada'), text);
     else navigator.share?.({ text }).catch(() => {});
   };
   if (r?.route)
     return (
-      <Modal title={`${r.cat.label} en tu ruta`} onClose={close} class="tall">
+      <Modal title={msg('ruta.en_tu_ruta', { que: r.cat.label })} onClose={close} class="tall">
         <div class="acts">{r.all.length > 0 && <FilterButton />}</div>
         {r.list.some((p) => p.fuel) && (
-          <div class="choice"><button type="button" class={r.sort === 'cheap' ? 'on' : ''} onClick={() => resort('cheap')}>Más baratas</button><button type="button" class={r.sort === 'near' ? 'on' : ''} onClick={() => resort('near')}>Más cerca</button></div>
+          <div class="choice"><button type="button" class={r.sort === 'cheap' ? 'on' : ''} onClick={() => resort('cheap')}>{msg('ruta.mas_baratas')}</button><button type="button" class={r.sort === 'near' ? 'on' : ''} onClick={() => resort('near')}>{msg('ruta.mas_cerca')}</button></div>
         )}
         <div class="modal-scroll">
-          {r.loading && <Spinner label="Buscando a pie de ruta" />}
+          {r.loading && <Spinner label={msg('ruta.buscando_a_pie_de_ruta')} />}
           {r.error && <p class="hint">{r.error}</p>}
-          {!r.loading && !r.error && !r.all.length && <p class="hint">No hay nada de esto cerca de lo que te queda de ruta.</p>}
-          {!r.loading && !r.error && r.all.length > 0 && !r.list.length && <p class="hint">Ningún sitio cumple los filtros.</p>}
-          {r.list.slice(0, 40).map((p) => <ResultRow key={p.id} p={p} at={null} onClick={() => { close(); say(`Parada añadida: ${p.name}`); addStop(p); }} />)}
+          {!r.loading && !r.error && !r.all.length && <p class="hint">{msg('ruta.no_hay_nada_de_esto_cerca_de_lo_que_te')}</p>}
+          {!r.loading && !r.error && r.all.length > 0 && !r.list.length && <p class="hint">{msg('comun.ningun_sitio_cumple_los_filtros')}</p>}
+          {r.list.slice(0, 40).map((p) => <ResultRow key={p.id} p={p} at={null} onClick={() => { close(); say(msg('comun.parada_anadida', { nombre: p.name })); addStop(p); }} />)}
         </div>
       </Modal>
     );
@@ -322,24 +322,24 @@ export function NavMenu() {
         <>
           <div class="modal-scroll">
           {jump && <Row lead={<i class="dot pink"><Icon n="skip-forward" s={18} /></i>} title={jump.title} sub={jump.sub} end={<Icon n="caret-right" s={18} />} onClick={() => { close(); jump.run(); }} />}
-          <h3 class="sec">Parar por el camino</h3>
+          <h3 class="sec">{msg('comun.parar_por_el_camino')}</h3>
           <div class="cats">
             {CATEGORIES.filter((c) => ON_WAY.includes(c.id)).map((c) => (
               <button type="button" key={c.id} onClick={() => openCategory(c)}><i><Icon n={({ fuel: 'gas-pump', cafe: 'coffee', food: 'fork-knife', parking: 'letter-circle-p', charge: 'charging-station', wc: 'toilet', sights: 'binoculars' } as const)[c.id as 'fuel']} s={24} /></i>{c.label}</button>
             ))}
           </div>
           {settings.value.stopsFreq !== 'off' && (
-            <Toggle on={!stopsPaused.value} label="Proponer paradas en este viaje" sub="Paradas inteligentes: descansos, comida, gasolina…" onChange={(v) => (stopsPaused.value = !v)} />
+            <Toggle on={!stopsPaused.value} label={msg('ruta.proponer_paradas_en_este_viaje')} sub={msg('ruta.paradas_inteligentes_descansos_comida')} onChange={(v) => (stopsPaused.value = !v)} />
           )}
-          {trafficState.value !== 'live' && motorized(ses.route.mode) && <Row lead={<i class="dot"><Icon n="traffic-signal" s={18} /></i>} title={trafficState.value === 'old' ? `Incidencias de las ${trafficHour()}` : 'Sin datos de tráfico ahora'} sub={trafficState.value === 'old' ? 'No se han podido leer otras más recientes' : 'La hora de llegada sale de los tiempos habituales de la ruta'} />}
-          {evNow.value && <Row lead={<i class="dot"><Icon n="lightning" s={18} /></i>} title={`Batería: ${Math.max(0, Math.round(evNow.value.now))} %`} sub={evNow.value.arrive > 0 ? `Llegarías con un ${Math.round(evNow.value.arrive)} %, según el cálculo` : 'Según el cálculo, no llega al destino: busca un cargador'} />}
+          {trafficState.value !== 'live' && motorized(ses.route.mode) && <Row lead={<i class="dot"><Icon n="traffic-signal" s={18} /></i>} title={trafficState.value === 'old' ? msg('ruta.incidencias_de_las', { hora: trafficHour() }) : msg('ruta.sin_datos_de_trafico_ahora')} sub={trafficState.value === 'old' ? msg('ruta.no_se_han_podido_leer_otras_mas') : msg('ruta.la_hora_de_llegada_sale_de_los_tiempos')} />}
+          {evNow.value && <Row lead={<i class="dot"><Icon n="lightning" s={18} /></i>} title={msg('ruta.bateria', { x: Math.max(0, Math.round(evNow.value.now)) })} sub={evNow.value.arrive > 0 ? msg('ruta.llegarias_con_un_segun_el_calculo', { pct: Math.round(evNow.value.arrive) }) : msg('ruta.segun_el_calculo_no_llega_al_destino')} />}
           </div>
           <div class="menu-acts">
-            <Btn n="plus" label="Añadir parada" onClick={() => { close(); push({ id: 'search', for: 'detour' }); }} />
-            {host?.dictate && <Btn n="microphone" label="Pedir por voz" onClick={() => { close(); listenCommand(); }} />}
-            <Btn n="share-network" label="Compartir llegada" onClick={share} />
-            <Btn n="list" label="Indicaciones" onClick={() => (steps.value = true)} />
-            <Btn n="x" label="Terminar" kind="danger" onClick={endTrip} />
+            <Btn n="plus" label={msg('ruta.anadir_parada')} onClick={() => { close(); push({ id: 'search', for: 'detour' }); }} />
+            {host?.dictate && <Btn n="microphone" label={msg('ruta.pedir_por_voz')} onClick={() => { close(); listenCommand(); }} />}
+            <Btn n="share-network" label={msg('ruta.compartir_llegada')} onClick={share} />
+            <Btn n="list" label={msg('ruta.indicaciones')} onClick={() => (steps.value = true)} />
+            <Btn n="x" label={msg('ruta.terminar')} kind="danger" onClick={endTrip} />
           </div>
         </>
       )}
@@ -364,7 +364,7 @@ export function FreeView() {
         {f.alert && (
           <div class="alert first" key={f.alert.h.id}>
             <HazardSign h={{ kind: f.alert.h.kind }} s={46} />
-            <div class="alert-t"><b>{f.alert.h.label || hazardName(f.alert.h.kind)}</b><span>A {fmtDist(f.alert.d)}</span></div>
+            <div class="alert-t"><b>{f.alert.h.label || hazardName(f.alert.h.kind)}</b><span>{msg('donde.a_dist', { dist: fmtDist(f.alert.d) })}</span></div>
             {f.alert.h.limit && <Limit v={f.alert.h.limit} />}
           </div>
         )}
@@ -374,8 +374,8 @@ export function FreeView() {
       <NavFabs />
       <div class="nav-bottom" ref={bottom}>
         <div class="bar">
-          <button type="button" class="bar-x" aria-label="Salir del modo conducción" onClick={endTrip}><Icon n="x" s={26} /></button>
-          <button type="button" class="bar-eta free" onClick={() => push({ id: 'search', for: 'go' })}><Icon n="magnifying-glass" s={22} /><span>¿Adónde vamos?</span></button>
+          <button type="button" class="bar-x" aria-label={msg('ruta.salir_del_modo_conduccion')} onClick={endTrip}><Icon n="x" s={26} /></button>
+          <button type="button" class="bar-eta free" onClick={() => push({ id: 'search', for: 'go' })}><Icon n="magnifying-glass" s={22} /><span>{msg('ruta.adonde_vamos')}</span></button>
         </div>
       </div>
     </div>
@@ -390,11 +390,11 @@ export function ArrivedCard() {
     <Modal onClose={done}>
       <div class="arrived">
         <i><Icon n="flag-checkered" s={40} /></i>
-        <h1>Has llegado</h1>
+        <h1>{msg('ruta.has_llegado')}</h1>
         <p>{a.place.name}{a.place.address ? `, ${a.place.address}` : ''}</p>
         <div class="menu-acts">
-          {!a.sim && <Btn n="letter-circle-p" label="Buscar parking" onClick={() => { done(); openCategory(CATEGORIES.find((c) => c.id === 'parking')!); }} />}
-          <Btn n="check" label="Hecho" kind="main" onClick={done} />
+          {!a.sim && <Btn n="letter-circle-p" label={msg('ruta.buscar_parking')} onClick={() => { done(); openCategory(CATEGORIES.find((c) => c.id === 'parking')!); }} />}
+          <Btn n="check" label={msg('ruta.hecho')} kind="main" onClick={done} />
         </div>
       </div>
     </Modal>

@@ -1,4 +1,4 @@
-import { money } from '../i18n/index.ts';
+import { money, msg } from '../i18n/index.ts';
 import type { FuelStation, FuelType } from '../types.ts';
 import type { LngLat } from '../util/geo.ts';
 import { cached } from '../offline/db.ts';
@@ -6,13 +6,13 @@ import { request } from './http.ts';
 
 /** Precios oficiales del Ministerio (Geoportal de Gasolineras), por provincia. */
 const HOSTS = ['https://sedeaplicaciones.minetur.gob.es', 'https://energia.serviciosmin.gob.es'];
-const PATH = '/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/';
+const PATH = msg('ficha.serviciosrestcarburantes');
 
 export const FUELS: { id: FuelType; label: string; short: string }[] = [
-  { id: 'g95', label: 'Gasolina 95', short: '95' },
-  { id: 'g98', label: 'Gasolina 98', short: '98' },
-  { id: 'diesel', label: 'Diésel', short: 'Diésel' },
-  { id: 'dieselplus', label: 'Diésel premium', short: 'Diésel+' },
+  { id: 'g95', label: msg('ficha.gasolina_95'), short: '95' },
+  { id: 'g98', label: msg('ficha.gasolina_98'), short: '98' },
+  { id: 'diesel', label: msg('ficha.diesel'), short: msg('ficha.diesel') },
+  { id: 'dieselplus', label: msg('ficha.diesel_premium'), short: msg('ficha.diesel_2') },
   { id: 'glp', label: 'GLP', short: 'GLP' },
 ];
 
@@ -41,7 +41,7 @@ export function parseStations(j: any): FuelStation[] {
       if (t && v > 0.2 && v < 5) prices[t[1]] = v;
     }
     if (!Object.keys(prices).length) continue;
-    out.push({ id: `mitma:${e['ideess']}`, name: title(e['rotulo'] || 'Gasolinera'), at, address: title(e['direccion'] ?? ''), town: e['municipio'] ?? e['localidad'] ?? '', hours: e['horario'] ?? '', updated, prices });
+    out.push({ id: `mitma:${e['ideess']}`, name: title(e['rotulo'] || msg('ficha.gasolinera')), at, address: title(e['direccion'] ?? ''), town: e['municipio'] ?? e['localidad'] ?? '', hours: e['horario'] ?? '', updated, prices });
   }
   return out;
 }
@@ -64,7 +64,7 @@ async function ask(id: string): Promise<FuelStation[]> {
       last = e;
     }
   }
-  throw last ?? new Error('sin datos');
+  throw last ?? new Error(msg('ficha.sin_datos'));
 }
 
 export const stationsIn = (province: string) => cached(`fuel:${province}`, 3 * 3600e3, () => ask(province)).then((r) => r.v);

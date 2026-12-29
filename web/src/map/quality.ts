@@ -3,15 +3,16 @@
  * carreteras, sus nombres y señales, y las indicaciones. Se recorta lo decorativo: resolución
  * extra, edificios en 3D, relieve, iconos de comercios, números de portal y animaciones.
  */
+import { msg } from '../i18n/index.ts';
 export type Profile = 'alta' | 'equilibrado' | 'rendimiento' | 'ahorro';
 export type GraphicsSetting = 'auto' | Profile;
 
 export const PROFILES: { id: GraphicsSetting; name: string; about: string }[] = [
-  { id: 'auto', name: 'Automático', about: 'Elige según el teléfono o la tablet, la batería, la temperatura y la fluidez real del mapa' },
-  { id: 'rendimiento', name: 'Máxima fluidez', about: 'Menos resolución y sin 3D ni relieve: el mapa responde antes al mover y al hacer zoom' },
-  { id: 'equilibrado', name: 'Equilibrado', about: 'Nítido y fluido; respeta tus ajustes de 3D y relieve' },
-  { id: 'alta', name: 'Alta calidad', about: 'Máxima nitidez, edificios en 3D y animaciones a 60 imágenes por segundo' },
-  { id: 'ahorro', name: 'Ahorro de batería', about: 'Lo justo para conducir: menos imágenes por segundo y sin adornos' },
+  { id: 'auto', name: msg('graficos.automatico'), about: msg('graficos.elige_segun_el_telefono_o_la_tablet_la') },
+  { id: 'rendimiento', name: msg('graficos.maxima_fluidez'), about: msg('graficos.menos_resolucion_y_sin_3d_ni_relieve') },
+  { id: 'equilibrado', name: msg('graficos.equilibrado'), about: msg('graficos.nitido_y_fluido_respeta_tus_ajustes_de') },
+  { id: 'alta', name: msg('graficos.alta_calidad'), about: msg('graficos.maxima_nitidez_edificios_en_3d_y') },
+  { id: 'ahorro', name: msg('comun.ahorro_de_bateria'), about: msg('graficos.lo_justo_para_conducir_menos_imagenes') },
 ];
 
 /**
@@ -85,16 +86,16 @@ export interface Decision {
  */
 export function decide(setting: GraphicsSetting, device: Device, power: Power | null, slow: boolean, oldGpu = false): Decision {
   if (setting !== 'auto') return { profile: setting, why: '' };
-  if (power?.save) return { profile: 'ahorro', why: 'El teléfono está en modo ahorro de batería' };
-  if (power && power.thermal >= 3) return { profile: 'ahorro', why: 'El teléfono está muy caliente' };
-  if (power && power.level >= 0 && power.level <= 15 && !power.charging) return { profile: 'ahorro', why: `Queda poca batería (${power.level} %)` };
-  if (power && power.thermal === 2) return { profile: 'rendimiento', why: 'El teléfono se está calentando' };
-  if (oldGpu) return { profile: 'rendimiento', why: 'Este equipo tiene gráficos antiguos: el mapa va simplificado' };
-  if (slow) return { profile: 'rendimiento', why: 'El mapa iba a tirones en este teléfono' };
-  if ((device.memory !== undefined && device.memory <= 2) || (device.cores !== undefined && device.cores <= 4)) return { profile: 'rendimiento', why: 'Teléfono con pocos recursos' };
+  if (power?.save) return { profile: 'ahorro', why: msg('graficos.el_telefono_esta_en_modo_ahorro_de') };
+  if (power && power.thermal >= 3) return { profile: 'ahorro', why: msg('graficos.el_telefono_esta_muy_caliente') };
+  if (power && power.level >= 0 && power.level <= 15 && !power.charging) return { profile: 'ahorro', why: msg('graficos.queda_poca_bateria', { pct: power.level }) };
+  if (power && power.thermal === 2) return { profile: 'rendimiento', why: msg('graficos.el_telefono_se_esta_calentando') };
+  if (oldGpu) return { profile: 'rendimiento', why: msg('graficos.este_equipo_tiene_graficos_antiguos_el') };
+  if (slow) return { profile: 'rendimiento', why: msg('graficos.el_mapa_iba_a_tirones_en_este_telefono') };
+  if ((device.memory !== undefined && device.memory <= 2) || (device.cores !== undefined && device.cores <= 4)) return { profile: 'rendimiento', why: msg('graficos.telefono_con_pocos_recursos') };
   // Tablet grande sin mucha memoria: muchos píxeles para su GPU
-  if ((device.pixels ?? 0) > 2.6e6 && (device.memory === undefined || device.memory <= 4)) return { profile: 'rendimiento', why: 'Pantalla grande: se prioriza la fluidez' };
-  return { profile: 'equilibrado', why: 'Todo en orden' };
+  if ((device.pixels ?? 0) > 2.6e6 && (device.memory === undefined || device.memory <= 4)) return { profile: 'rendimiento', why: msg('graficos.pantalla_grande_se_prioriza_la_fluidez') };
+  return { profile: 'equilibrado', why: msg('graficos.todo_en_orden') };
 }
 
 /**

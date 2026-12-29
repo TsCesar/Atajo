@@ -8,7 +8,7 @@
  * y «no se ha podido buscar» son cosas distintas y se dicen de forma distinta.
  */
 import { fmtDay } from '../nav/phrases.ts';
-import { dec, low } from '../i18n/index.ts';
+import { dec, low, msg } from '../i18n/index.ts';
 import { catName } from '../i18n/kinds.ts';
 import { signal } from '@preact/signals';
 import { alongRoute, around, inArea, overpassRaw, roadLines, within, type Category } from '../api/overpass.ts';
@@ -122,7 +122,7 @@ let again: (() => void) | null = null;
 /** Repite la última búsqueda (botón «Reintentar»). */
 export const retry = () => again?.();
 
-export const FAIL = 'No se ha podido completar la búsqueda. Comprueba la conexión y vuelve a intentarlo.';
+export const FAIL = msg('comun.no_se_ha_podido_completar_la_busqueda');
 const PAGE = 60;
 
 const fuelPlace = (s: FuelStation): Place => ({ town: s.town, id: s.id, name: s.name, kind: 'Gasolinera', icon: 'fuel', address: [s.address, s.town].filter(Boolean).join(', '), at: s.at, fuel: s, src: ['ministerio'] });
@@ -149,15 +149,15 @@ export const ofCuisine = (p: Place, c: string): boolean => {
 /** Lo que pide lo escrito y ninguna fuente abierta sabe: se dice, en vez de hacer como que se ha filtrado. */
 function honest(cat: Category, pre?: Pre): string[] {
   const l: string[] = [];
-  if (pre?.asked) l.push(`No consta ningún sitio que se llame «${pre.asked}». Estos son los de ese tipo que hay por allí.`);
-  if (pre?.needs?.includes('urgent')) l.push('Salen los que dicen que atienden urgencias o que abren las 24 horas, en su ficha o en su nombre. Llama antes de ir.');
-  if (pre?.needs?.includes('fast')) l.push('Solo salen los que consta que llegan a 50 kW.');
-  if (pre?.needs?.includes('simple')) l.push('No hay precios abiertos de alojamientos: salen hostales, pensiones, albergues y hoteles de una o dos estrellas.');
-  if (pre?.guard) l.push('Ninguna fuente abierta dice qué farmacia está de guardia. Mira el cartel de cualquier farmacia o la web del colegio de farmacéuticos de la provincia.');
-  if (pre?.cheap && cat.id !== 'fuel' && !pre.needs?.includes('simple')) l.push('No hay precios fiables de estos sitios: van por cercanía.');
-  if (pre?.best) l.push('Atajo no tiene valoraciones fiables: van por cercanía.');
-  if (pre?.needs?.includes('parking')) l.push('No consta cuáles tienen aparcamiento propio.');
-  if (pre?.cuisine) l.push('Solo salen los que consta que lo son, por su ficha o por su nombre.');
+  if (pre?.asked) l.push(msg('resultados.no_consta_ningun_sitio_que_se_llame', { nombre: pre.asked }));
+  if (pre?.needs?.includes('urgent')) l.push(msg('resultados.salen_los_que_dicen_que_atienden'));
+  if (pre?.needs?.includes('fast')) l.push(msg('resultados.solo_salen_los_que_consta_que_llegan_a'));
+  if (pre?.needs?.includes('simple')) l.push(msg('resultados.no_hay_precios_abiertos_de'));
+  if (pre?.guard) l.push(msg('resultados.ninguna_fuente_abierta_dice_que'));
+  if (pre?.cheap && cat.id !== 'fuel' && !pre.needs?.includes('simple')) l.push(msg('resultados.no_hay_precios_fiables_de_estos_sitios'));
+  if (pre?.best) l.push(msg('resultados.atajo_no_tiene_valoraciones_fiables'));
+  if (pre?.needs?.includes('parking')) l.push(msg('resultados.no_consta_cuales_tienen_aparcamiento'));
+  if (pre?.cuisine) l.push(msg('resultados.solo_salen_los_que_consta_que_lo_son'));
   return l;
 }
 const OFFERS_OF: Partial<Record<Need, Offer>> = { takeaway: 'takeaway', delivery: 'delivery', terrace: 'terrace', wifi: 'wifi', dogs: 'dogs' };
@@ -185,7 +185,7 @@ export function mergeLists(base: Place[], extra: Place[]): Place[] {
 }
 
 /** «Datos de lugares del 23/12/2026», cuando se usan sin conexión y no son de ahora. */
-const dataNote = (l: Place[]) => { const v = l.find((p) => p.live)?.live?.ver; return v ? [`Sin conexión: datos de lugares del ${fmtDay(v, true)}.`] : []; };
+const dataNote = (l: Place[]) => { const v = l.find((p) => p.live)?.live?.ver; return v ? [msg('resultados.sin_conexion_datos_de_lugares_del', { dia: fmtDay(v, true) })] : []; };
 
 /** Metros que se leen solos alrededor, como mucho: más allá, a petición («Buscar más lejos»). */
 const REACH = 60000;
@@ -242,7 +242,7 @@ export async function openCategory(cat: Category, how: boolean | Scope = false, 
     results.value = relist({ ...r, ...extra, notes: [...said, ...(extra.notes ?? [])], all, weak, loading: !done });
     paintResults();
   };
-  const fail = () => { if (!sig.aborted && results.value) results.value = { ...results.value, loading: false, error: conn.value === 'offline' ? 'Sin conexión y sin datos guardados de esta zona. Descárgala en «Mapas sin conexión» para buscar aquí sin red.' : FAIL }; };
+  const fail = () => { if (!sig.aborted && results.value) results.value = { ...results.value, loading: false, error: conn.value === 'offline' ? msg('resultados.sin_conexion_y_sin_datos_guardados_de') : FAIL }; };
   /** El mapa se mueve una sola vez por búsqueda, y nada si lo más cercano ya se ve. */
   let fitted = false;
   const fit = () => {
@@ -291,7 +291,7 @@ export async function openCategory(cat: Category, how: boolean | Scope = false, 
         const p = await findPlace(scope.name, me ?? at, sig).catch(() => null);
         if (sig.aborted) return;
         if (p) return void openCategory(cat, { kind: 'place', name: p.name, at: p.at }, pre);
-        results.value = { ...results.value!, loading: false, area: scope.name, error: `No encuentro «${scope.name}». Prueba con el nombre del municipio.` };
+        results.value = { ...results.value!, loading: false, area: scope.name, error: msg('resultados.no_encuentro_prueba_con_el_nombre_del', { nombre: scope.name }) };
         return;
       }
     } else area = { kind: 'near', at, max: Math.max(REACH, cat.near) };

@@ -1,4 +1,5 @@
-import { money } from '../i18n/index.ts';
+import { unit } from '../i18n/units.ts';
+import { money, msg } from '../i18n/index.ts';
 import type { LngLat } from '../util/geo.ts';
 
 /**
@@ -9,16 +10,16 @@ import type { LngLat } from '../util/geo.ts';
  */
 export type StopCat = 'rest' | 'fuel' | 'charge' | 'food' | 'cafe' | 'wc' | 'sight' | 'parking' | 'market' | 'hotel';
 export const STOP_CATS: { id: StopCat; name: string }[] = [
-  { id: 'rest', name: 'Áreas de descanso y de servicio' },
-  { id: 'fuel', name: 'Gasolineras' },
-  { id: 'charge', name: 'Puntos de recarga' },
-  { id: 'food', name: 'Restaurantes' },
-  { id: 'cafe', name: 'Cafeterías' },
-  { id: 'wc', name: 'Aseos' },
-  { id: 'sight', name: 'Lugares que ver' },
-  { id: 'parking', name: 'Aparcamiento al llegar' },
-  { id: 'market', name: 'Supermercados' },
-  { id: 'hotel', name: 'Hoteles y alojamientos (viajes largos de noche)' },
+  { id: 'rest', name: msg('paradas.areas_de_descanso_y_de_servicio') },
+  { id: 'fuel', name: msg('paradas.gasolineras') },
+  { id: 'charge', name: msg('comun.puntos_de_recarga') },
+  { id: 'food', name: msg('paradas.restaurantes') },
+  { id: 'cafe', name: msg('paradas.cafeterias') },
+  { id: 'wc', name: msg('paradas.aseos') },
+  { id: 'sight', name: msg('paradas.lugares_que_ver') },
+  { id: 'parking', name: msg('paradas.aparcamiento_al_llegar') },
+  { id: 'market', name: msg('paradas.supermercados') },
+  { id: 'hotel', name: msg('paradas.hoteles_y_alojamientos_viajes_largos') },
 ];
 
 /** Nunca, solo si hace falta, o como mucho una propuesta cada N minutos (15, 30, 60 o a medida). */
@@ -142,24 +143,24 @@ export function needs(c: Context): Record<StopCat, number> {
 /** Por qué se propone, en una frase corta para la tarjeta. Sale de la misma necesidad que la eligió. */
 export function reason(cat: StopCat, c: Context): string {
   const h = Math.floor(c.driven / H), m = Math.floor((c.driven % H) / 60);
-  const time = h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`;
+  const time = h ? `${unit(h, 'hour')}${m ? ` ${unit(m, 'minute')}` : ''}` : unit(m, 'minute');
   switch (cat) {
-    case 'rest': if (c.truck && c.driven >= 3.5 * H) return `Llevas ${time} al volante: la pausa de 45 minutos toca a las 4 h 30 min`; return c.driven >= 1.5 * H ? `Llevas ${time} al volante` : `Llevas ${Math.round((c.drivenM ?? 0) / 1000)} km al volante`;
+    case 'rest': if (c.truck && c.driven >= 3.5 * H) return msg('paradas.llevas_al_volante_la_pausa_de_45', { dur: time }); return c.driven >= 1.5 * H ? msg('paradas.llevas_al_volante', { dur: time }) : msg('paradas.llevas_km_al_volante', { n: Math.round((c.drivenM ?? 0) / 1000) });
     case 'wc':
-    case 'cafe': return `Llevas ${time} al volante`;
-    case 'food': return c.hour >= 20.5 ? 'Es hora de cenar' : 'Es hora de comer';
+    case 'cafe': return msg('paradas.llevas_al_volante', { dur: time });
+    case 'food': return c.hour >= 20.5 ? msg('paradas.es_hora_de_cenar') : msg('paradas.es_hora_de_comer');
     case 'fuel':
-    case 'charge': if (cat === 'charge' && c.battery) return `Te queda un ${Math.max(0, Math.round(c.battery.now))} % de batería, según el cálculo: no llega al destino`; return `Quedan ${Math.round(c.leftM / 1000)} km de viaje`;
-    case 'sight': return 'Merece la pena y está casi de camino';
-    case 'parking': return 'Para aparcar al llegar a tu destino';
-    case 'market': return 'Supermercado casi de camino';
-    case 'hotel': return c.driven >= 8 * H ? `Llevas ${time} de viaje` : 'Es tarde y aún queda viaje';
+    case 'charge': if (cat === 'charge' && c.battery) return msg('paradas.te_queda_un_de_bateria_segun_el', { x: Math.max(0, Math.round(c.battery.now)) }); return msg('paradas.quedan_km_de_viaje', { n: Math.round(c.leftM / 1000) });
+    case 'sight': return msg('paradas.merece_la_pena_y_esta_casi_de_camino');
+    case 'parking': return msg('paradas.para_aparcar_al_llegar_a_tu_destino');
+    case 'market': return msg('paradas.supermercado_casi_de_camino');
+    case 'hotel': return c.driven >= 8 * H ? msg('paradas.llevas_de_viaje', { dur: time }) : msg('paradas.es_tarde_y_aun_queda_viaje');
   }
 }
 
 /** El motivo, con el ahorro si es una gasolinera más barata que la media de la ruta. */
 export function reasonFor(p: Pick, c: Context): string {
-  if (p.cat === 'fuel' && p.c.saving && p.c.saving >= 0.5) return `Ahorras unos ${money(p.c.saving)} al repostar`;
+  if (p.cat === 'fuel' && p.c.saving && p.c.saving >= 0.5) return msg('paradas.ahorras_unos_al_repostar', { precio: money(p.c.saving) });
   return reason(p.cat, c);
 }
 

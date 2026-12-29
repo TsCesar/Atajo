@@ -1,3 +1,4 @@
+import { msg } from './i18n/index.ts';
 import { review } from './state/found.ts';
 import { keepWarm, warmStart } from './state/warm.ts';
 import './styles/app.css';
@@ -65,7 +66,7 @@ function App() {
   return (
     <div class={`app ${landscape() ? 'land' : ''} ${driving ? 'driving' : ''} ${cut ? 'cut' : ''}`}>
       <div id="map" />
-      {cut && <div class={`offline ${conn.value}`} role="status"><Icon n={conn.value === 'offline' ? 'wifi-slash' : 'wifi-low'} s={18} />{conn.value === 'offline' ? 'Sin conexión: uso lo descargado' : 'Conexión débil'}</div>}
+      {cut && <div class={`offline ${conn.value}`} role="status"><Icon n={conn.value === 'offline' ? 'wifi-slash' : 'wifi-low'} s={18} />{conn.value === 'offline' ? msg('app.sin_conexion_uso_lo_descargado') : msg('app.conexion_debil')}</div>}
       <TopChips />
       <MapControls />
       <HereButton />
@@ -133,7 +134,7 @@ effect(() => host?.motion?.(settings.value.motion ?? 'auto'));
 function offer(p: Place, go = false) {
   if (!session.value) return go ? directions(p) : openPlace(p);
   prompt.value = {
-    id: `link:${p.id}`, title: p.name, detail: p.address, yes: 'Ir ahora', no: 'Añadir parada', until: Date.now() + 30000,
+    id: `link:${p.id}`, title: p.name, detail: p.address, yes: msg('app.ir_ahora'), no: msg('app.anadir_parada'), until: Date.now() + 30000,
     onYes: () => { stop(); directions(p); },
     onNo: () => void addStop(p),
   };
@@ -143,7 +144,7 @@ function offer(p: Place, go = false) {
 async function resolveTarget(t: Target, quiet = false): Promise<Place | null> {
   if ('at' in t) {
     const p = await reverse(t.at).catch(() => null);
-    return { ...(p ?? { icon: 'marker' }), name: t.name ?? p?.name ?? 'Destino', id: `pt:${t.at.join()}`, at: t.at };
+    return { ...(p ?? { icon: 'marker' }), name: t.name ?? p?.name ?? msg('app.destino'), id: `pt:${t.at.join()}`, at: t.at };
   }
   const [p] = await search(t.address, me()).catch(() => [] as Place[]);
   // Solo coincide en parte: no se navega a ciegas, la persona elige en el buscador
@@ -169,7 +170,7 @@ function startWhenReady(seq: number) {
       dispose();
       if (seq !== linkSeq || !p.routes.length || screen.value.id !== 'plan' || session.value) return;
       // Una ruta con tramos por los que no se cabe no arranca sola: la persona la revisa
-      if (p.routes[p.sel]?.truck?.blocks.length) return say('La ruta tiene tramos no aptos para tu vehículo: revísala antes de empezar', undefined, undefined, 8000);
+      if (p.routes[p.sel]?.truck?.blocks.length) return say(msg('app.la_ruta_tiene_tramos_no_aptos_para_tu'), undefined, undefined, 8000);
       go();
     });
   });
@@ -181,7 +182,7 @@ function startWhenReady(seq: number) {
  */
 async function runLink(a: Exclude<LinkAction, null>) {
   const seq = ++linkSeq, stale = () => seq !== linkSeq;
-  if (a.kind === 'error') return say(`Enlace de Atajo no válido: ${a.why}`, undefined, undefined, 7000);
+  if (a.kind === 'error') return say(msg('app.enlace_de_atajo_no_valido', { motivo: a.why }), undefined, undefined, 7000);
   if (a.kind === 'search') {
     if (!session.value) home();
     return push({ id: 'search', for: 'go', text: a.q });
@@ -191,13 +192,13 @@ async function runLink(a: Exclude<LinkAction, null>) {
     // Mientras se buscaba el destino ha llegado otra petición: esta ya no vale
     if (stale()) return null;
     // Si se ha abierto el buscador para elegir (coincidencia parcial), no hace falta el aviso
-    if (!p && screen.value.id !== 'search') say('No encuentro ese destino');
+    if (!p && screen.value.id !== 'search') say(msg('app.no_encuentro_ese_destino'));
     return p;
   };
   // Preferencias de la ruta que pide la otra app: se aplican a esta ruta y quedan como ajustes visibles
   const prefer = (av?: AvoidKey[]) => av && set({ avoid: { tolls: av.includes('tolls'), motorways: av.includes('motorways'), ferries: av.includes('ferries'), unpaved: av.includes('unpaved') || settings.value.avoid.unpaved } });
   // El vehículo de la otra app se queda en «Vehículos grandes» y se usa en esta ruta: se ve cuál es
-  const load = (t?: Truck) => { if (!t) return; saveTruck(t); putTruck({ active: t.id }); say(`Ruta para ${t.name}: ${truckLine(t)}`, undefined, undefined, 6000); };
+  const load = (t?: Truck) => { if (!t) return; saveTruck(t); putTruck({ active: t.id }); say(msg('app.ruta_para', { nombre: t.name, datos: truckLine(t) }), undefined, undefined, 6000); };
   if (a.kind === 'navigate') {
     const p = await need(a.to);
     if (!p) return;
@@ -217,7 +218,7 @@ async function runLink(a: Exclude<LinkAction, null>) {
       home();
       return openPlace(p);
     }
-    prompt.value = { id: `api:${p.id}`, title: `¿Añadir parada en ${p.name}?`, detail: 'Te lo pide otra app', yes: 'Añadir parada', no: 'Ahora no', until: Date.now() + 30000, onYes: () => void addStop(p) };
+    prompt.value = { id: `api:${p.id}`, title: msg('app.anadir_parada_en', { nombre: p.name }), detail: msg('app.te_lo_pide_otra_app'), yes: msg('app.anadir_parada'), no: msg('app.ahora_no'), until: Date.now() + 30000, onYes: () => void addStop(p) };
     return;
   }
   // plan: se muestra la ruta, no se arranca
@@ -225,7 +226,7 @@ async function runLink(a: Exclude<LinkAction, null>) {
   if (!to) return;
   const via: Place[] = [], lost: string[] = [];
   for (const t of [...a.via.map((at): Target => ({ at })), ...(a.stops ?? [])]) { const p = await resolveTarget(t, true); if (stale()) return; if (p) via.push(p); else lost.push('address' in t ? t.address : ''); }
-  if (lost.length) say(`No encuentro ${lost.length === 1 ? `la parada «${lost[0]}»` : `${lost.length} paradas`}`, undefined, undefined, 7000);
+  if (lost.length) say(msg('app.no_encuentro', { n: lost.length === 1 ? msg('app.la_parada', { n: lost[0] }) : `${lost.length} paradas` }), undefined, undefined, 7000);
   const from = a.from ? await resolveTarget({ at: a.from }) : null;
   if (stale()) return;
   prefer(a.avoid);
@@ -236,7 +237,7 @@ async function runLink(a: Exclude<LinkAction, null>) {
     editPlan({ stops: [...via, to], ...(a.mode ? { mode: a.mode } : {}) });
   };
   if (!session.value) return show();
-  prompt.value = { id: `api-plan:${to.id}`, title: `¿Ver otra ruta hacia ${to.name}?`, detail: 'Terminará la navegación actual', yes: 'Ver la ruta', no: 'Seguir', until: Date.now() + 30000, onYes: () => { stop(); show(); } };
+  prompt.value = { id: `api-plan:${to.id}`, title: msg('app.ver_otra_ruta_hacia', { nombre: to.name }), detail: msg('app.terminara_la_navegacion_actual'), yes: msg('app.ver_la_ruta'), no: msg('app.seguir'), until: Date.now() + 30000, onYes: () => { stop(); show(); } };
 }
 
 /** Enlaces atajo://, geo:, google.navigation: y texto compartido desde otras apps. */
@@ -267,7 +268,7 @@ async function openLink(raw: string) {
   }
   home();
   if (at) {
-    const id = `pt:${at.join()}`, base: Place = { name: label ?? 'Punto compartido', icon: 'marker', id, at };
+    const id = `pt:${at.join()}`, base: Place = { name: label ?? msg('app.punto_compartido'), icon: 'marker', id, at };
     // Fuera de ruta, la ficha sale ya; la dirección llega después (Nominatim admite una petición por segundo)
     if (!session.value) openPlace(base);
     const p = await reverse(at).catch(() => null);
@@ -292,7 +293,7 @@ on('link', openLink);
  * puede crear el mapa, se apunta y se arranca la compilación con el motor anterior, que dibuja con WebGL 1 (arranque.js). Aquí no
  * se crea un contexto de prueba: costaba un contexto gráfico de más en cada arranque de todos los demás.
  */
-const GPU_FAIL = '<p class="fatal">Este equipo no puede dibujar el mapa. Actualiza Android System WebView en Play Store y vuelve a abrir Atajo. Si ya está al día, sus gráficos no son compatibles.</p>';
+const fatal = (text: string) => { const p = document.createElement('p'); p.className = 'fatal'; p.textContent = text; document.body.replaceChildren(p); };
 export function gpuFail() {
   try {
     if (!__GL1__) {
@@ -300,7 +301,7 @@ export function gpuFail() {
       return void location.reload();
     }
   } catch { /* sin almacenamiento no se puede recordar: se explica */ }
-  document.body.innerHTML = GPU_FAIL;
+  fatal(msg('app.sin_graficos'));
 }
 // Con el motor anterior, si una actualización ha traído WebGL 2 se vuelve al normal en el próximo arranque
 // Para las pruebas automáticas del navegador, que miran qué hay dibujado y no esperan a que toque mirar si hay datos nuevos
@@ -308,7 +309,7 @@ if (navigator.webdriver) Object.assign(window, { __mapa: view, __al_dia: keepFre
 if (__GL1__) try { if (document.createElement('canvas').getContext('webgl2')) localStorage.removeItem('motor'); } catch { /* sigue igual */ }
 const gl: 'ok' | 'old' = typeof WebGL2RenderingContext === 'undefined' ? 'old' : 'ok';
 if (gl !== 'ok') {
-  document.body.innerHTML = '<p class="fatal">Tu móvil tiene una versión antigua de Android System WebView. Actualízala en Play Store y vuelve a abrir Atajo.</p>';
+  fatal(msg('app.webview_antigua'));
 } else {
   /** El sistema cerró la página en plena ruta y la parte nativa sigue en marcha */
   let midway = false;

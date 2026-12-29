@@ -9,8 +9,8 @@ import { hazardName } from './hazards.ts';
 export function hazardPhrase(h: Hazard, d: number, limit: number, own = false): string {
   const max = own && limit ? Math.min(h.limit ?? limit, limit) : h.limit ?? limit, lim = max ? limitOf(max) : 0;
   const donde = d < 60 ? msg('guia.aqui_mismo') : msg('guia.a_dist', { dist: sayDist(d) });
-  if (h.kind === 'radar') return lim ? msg('guia.radar_limite', { donde, lim }) : msg('guia.radar', { donde });
-  if (h.kind === 'tramo') return lim ? msg('guia.tramo_limite', { donde, lim }) : msg('guia.tramo', { donde });
+  if (h.kind === 'radar') return lim ? msg('guia.radar_limite', { donde, limite: lim }) : msg('guia.radar', { donde });
+  if (h.kind === 'tramo') return lim ? msg('guia.tramo_limite', { donde, limite: lim }) : msg('guia.tramo', { donde });
   const que = cap(h.label || hazardName(h.kind));
   return h.stale ? msg('guia.peligro_dato', { que, donde, hora: h.stale }) : msg('guia.peligro', { que, donde });
 }

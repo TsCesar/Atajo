@@ -373,10 +373,10 @@ export class NavEngine {
     // Sin GPS (túnel): se avisa una vez de que la posición es una estimación
     if (s.estimated && s.uncertainty > 25 && s.silent > TELL_MS && !this.roughSaid) {
       this.roughSaid = true;
-      say({ text: 'Sin señal GPS: calculo la posición. Las distancias son aproximadas.', prio: 0 });
+      say({ text: msg('ruta.sin_senal_gps_calculo_la_posicion_las'), prio: 0 });
     } else if (!s.estimated && this.roughSaid) {
       this.roughSaid = false;
-      say({ text: 'Señal GPS recuperada.', prio: 0 });
+      say({ text: msg('ruta.senal_gps_recuperada'), prio: 0 });
     }
     const u = this.voice.update(s.nextIndex, s.toNext, s.speed, t, s.estimated ? s.uncertainty : 0);
     if (u) say(u);

@@ -1,4 +1,5 @@
 /** Atajo Truck: los camiones guardados, el que se está usando, y lo que se cuenta de cada viaje. Todo en el teléfono. */
+import { msg } from '../i18n/index.ts';
 import { computed, signal } from '@preact/signals';
 import { fetchRoutes, type RouteRequest } from '../api/routing.ts';
 import { checkRoute, reportOffline } from '../truck/check.ts';
@@ -67,6 +68,6 @@ export function truckOnRoute(r: Route): RouteHazard[] {
   if (!r.truck) return [];
   const mk = (id: string, at: LngLat, label: string, detail: string | undefined, road: string): Hazard => ({ id: `truck:${id}`, kind: 'truck', at, label, detail, road: /^[A-Z]{1,3}-?\d/.test(road) ? road : undefined, src: 'osm' });
   const out = [...r.truck.blocks, ...r.truck.warnings].map((w, i): RouteHazard => ({ h: mk(`${r.id}:${i}`, w.at, w.issues[0].text, w.issues.slice(1).map((x) => x.text).join('. ') || undefined, w.road), d: w.d }));
-  for (const [i, c] of (r.cal ?? []).entries()) if (c.d !== null && c.active) out.push({ h: mk(`${r.id}:c${i}`, r.line.at(c.d).p, 'Restricción horaria para camiones', c.text, c.row.r), d: c.d });
+  for (const [i, c] of (r.cal ?? []).entries()) if (c.d !== null && c.active) out.push({ h: mk(`${r.id}:c${i}`, r.line.at(c.d).p, msg('truck.restriccion_horaria_para_camiones'), c.text, c.row.r), d: c.d });
   return out.sort((a, b) => a.d - b.d);
 }

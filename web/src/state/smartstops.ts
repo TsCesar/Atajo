@@ -1,3 +1,4 @@
+import { msg } from '../i18n/index.ts';
 import { effect, signal } from '@preact/signals';
 import { fetchRoutes } from '../api/routing.ts';
 import { overpass, toPlace, type OsmElement } from '../api/overpass.ts';
@@ -51,7 +52,7 @@ export const forgetStops = () => {
 };
 
 export const CAT_ICON: Record<StopCat, string> = { rest: 'coffee', fuel: 'gas-pump', charge: 'charging-station', food: 'fork-knife', cafe: 'coffee', wc: 'toilet', sight: 'binoculars', parking: 'letter-circle-p', market: 'shopping-cart', hotel: 'bed' };
-export const CAT_SHORT: Record<StopCat, string> = { rest: 'Área de descanso', fuel: 'Gasolinera', charge: 'Recarga', food: 'Restaurante', cafe: 'Cafetería', wc: 'Aseos', sight: 'Qué ver', parking: 'Aparcamiento', market: 'Supermercado', hotel: 'Alojamiento' };
+export const CAT_SHORT: Record<StopCat, string> = { rest: msg('paradas.area_de_descanso'), fuel: msg('paradas.gasolinera'), charge: msg('paradas.recarga'), food: msg('paradas.restaurante'), cafe: msg('paradas.cafeteria'), wc: msg('paradas.aseos'), sight: msg('paradas.que_ver'), parking: msg('paradas.aparcamiento'), market: msg('paradas.supermercado'), hotel: msg('paradas.alojamiento') };
 
 const camper = () => settings.value.mode === 'truck' && activeTruck.value?.kind === 'autocaravana', electric = () => settings.value.mode === 'car' && settings.value.motor === 'electrico';
 /** Tipos de parada que valen para el vehículo: a un eléctrico no se le propone repostar, y las recargas van aunque no se hayan marcado. */
@@ -162,7 +163,7 @@ async function fetchAhead(ses: Session, d: number) {
   }
 }
 
-const label = (p: Pick, real: boolean) => `${real ? '+' : '≈ +'}${Math.max(1, Math.round(p.detour / 60))} min de desvío`;
+const label = (p: Pick, real: boolean) => msg('paradas.min_de_desvio', { x: real ? '+' : '≈ +', x2: Math.max(1, Math.round(p.detour / 60)) });
 
 /** Pausadas en este viaje desde el menú de la ruta (se reactivan al empezar otro). */
 export const stopsPaused = signal(false);
@@ -227,8 +228,8 @@ async function propose(p: Pick, ses: Session, here: [number, number], left: numb
   };
   const dismiss = () => keep(remember(stopsMemory.value, pick, 'dismissed', Date.now()));
   prompt.value = {
-    id: `parada:${p.c.id}`, title: p.c.name, detail: `${what}${priceTxt}\n${label(pick, real)} · A ${fmtDist(Math.max(0, p.c.d - d))}\n${why}`,
-    icons: p.c.cats.map((k) => CAT_ICON[k]), yes: 'Añadir parada', no: 'Descartar', until: Date.now() + 30_000,
+    id: `parada:${p.c.id}`, title: p.c.name, detail: `${what}${priceTxt}\n${label(pick, real)} · ${msg('donde.a_dist', { dist: fmtDist(Math.max(0, p.c.d - d)) })}\n${why}`,
+    icons: p.c.cats.map((k) => CAT_ICON[k]), yes: msg('paradas.anadir_parada'), no: msg('paradas.descartar'), until: Date.now() + 30_000,
     onYes: accept,
     onNo: dismiss,
     more: () => {
@@ -241,7 +242,7 @@ async function propose(p: Pick, ses: Session, here: [number, number], left: numb
   if (settings.value.voice !== 'all' || !settings.value.stopsVoice) return;
   // Con las manos en el volante: se dice, se pregunta y se escucha la respuesta. Solo con la app delante y si se ha pedido
   const ask = settings.value.stopsReply && !!host?.dictate && document.visibilityState === 'visible';
-  const text = `${CAT_SHORT[p.cat]} a ${fmtDist(Math.max(0, p.c.d - d))}, ${real ? '' : 'unos '}${fmtDur(detour)} de desvío.${ask ? ' ¿La añado?' : ''}`;
+  const text = msg('paradas.a_de_desvio_la_anado', { que: CAT_SHORT[p.cat], dist: fmtDist(Math.max(0, p.c.d - d)), real: !!(real), dur: fmtDur(detour), pregunta: !!(ask) });
   say({ text, prio: 0 });
   // El micrófono se abre cuando la voz ha terminado, para que el dictado no se oiga a sí mismo
   if (ask) setTimeout(() => { if (prompt.peek()?.id === `parada:${p.c.id}` && document.visibilityState === 'visible') listenAnswer(); }, 900 + (text.length * 75) / settings.value.voiceRate);
@@ -314,7 +315,7 @@ export function listenAnswer() {
   const p = prompt.value;
   if (!p || !host?.dictate) return;
   listening = p.id;
-  host.dictate('¿Añadir parada o descartar?');
+  host.dictate(msg('paradas.anadir_parada_o_descartar'));
 }
 on('dictated', (t: string) => {
   const p = prompt.peek();
@@ -322,8 +323,8 @@ on('dictated', (t: string) => {
   listening = '';
   const a = interpret(t ?? '');
   if (a === 'yes') { prompt.value = null; p.onYes(); }
-  else if (a === 'no') { prompt.value = null; p.onNo?.(); say({ text: 'Descartada.', prio: 0 }); }
-  else say({ text: 'No te he entendido. Usa los botones.', prio: 0 });
+  else if (a === 'no') { prompt.value = null; p.onNo?.(); say({ text: msg('paradas.descartada'), prio: 0 }); }
+  else say({ text: msg('paradas.no_te_he_entendido_usa_los_botones'), prio: 0 });
 });
 
 export { STOP_CATS };

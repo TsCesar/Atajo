@@ -1,3 +1,4 @@
+import { carry } from '../i18n/index.ts';
 import type { Place } from '../types.ts';
 import type { LngLat } from '../util/geo.ts';
 import { getJson, health, HttpError, isAbort } from './http.ts';
@@ -84,7 +85,7 @@ export function warmSearch(): void {
   const text = (f: string) => fetch(f).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))));
   // Va en su fichero (buscador.js) y se lee ahora: así no pesa en el arranque de la app
   void text('buscador.js').then((code) => {
-    const w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+    const w = new Worker(URL.createObjectURL(new Blob([carry(), code], { type: 'text/javascript' })));
     w.onerror = () => { const r = remote; broken = true; remote = null; w.terminate(); r?.close(); };
     remote = connect(w as unknown as Port, {
       // Un servicio que lleva un rato sin contestar no se vuelve a esperar

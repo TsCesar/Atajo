@@ -1,8 +1,29 @@
-// Carga la app. En un equipo sin WebGL 2, la compilación con el motor de mapa anterior (lo apunta main.tsx al comprobarlo).
+// Elige el idioma y carga sus textos y, detrás, la app. En un equipo sin WebGL 2, la compilación con el motor de mapa anterior (lo apunta main.tsx
+// al comprobarlo). build.mjs pone aquí la lista de idiomas que hay.
 (function () {
-  var old = false;
-  try { old = localStorage.getItem('motor') === 'gl1'; } catch (e) { /* sin almacenamiento: la normal */ }
-  var s = document.createElement('script');
-  s.src = old ? 'app-gl1.js' : 'app.js';
-  document.body.appendChild(s);
+  var HAY = [/*idiomas*/'es'], RTL = /^(ar|he|fa|ur|ps|ckb|sd|ug|yi|dv)\b/;
+  // Los códigos antiguos que todavía da Android y las variantes que comparten textos
+  var IGUAL = { iw: 'he', 'in': 'id', ji: 'yi', no: 'nb', nn: 'nb', tl: 'fil', mo: 'ro', sh: 'hr', 'zh-tw': 'zh-Hant', 'zh-hk': 'zh-Hant', 'zh-mo': 'zh-Hant', 'zh-hant-tw': 'zh-Hant', 'zh-hant-hk': 'zh-Hant', zh: 'zh-Hans' };
+  // Sin sus textos, el idioma que casi seguro se entiende antes que el inglés
+  var CERCA = { ast: 'es', an: 'es', ext: 'es', eu: 'es', ca: 'es', gl: 'es', qu: 'es', gn: 'es', ay: 'es', nah: 'es', yua: 'es', oc: 'fr', br: 'fr', co: 'fr', wa: 'fr', ln: 'fr', wo: 'fr', bm: 'fr', mg: 'fr', ht: 'fr', lb: 'de', gsw: 'de', nds: 'de', hsb: 'de', dsb: 'de', bar: 'de', rm: 'de', fur: 'it', sc: 'it', scn: 'it', vec: 'it', lmo: 'it', nap: 'it', pms: 'it', mwl: 'pt', fy: 'nl', li: 'nl', csb: 'pl', szl: 'pl' };
+  function hay(t) { t = String(t).toLowerCase(); for (var i = 0; i < HAY.length; i++) if (HAY[i].toLowerCase() === t) return HAY[i]; return null; }
+  /** «pt-BR» → pt-BR si está; si no, pt. «zh-TW» → chino tradicional. */
+  function de(t) {
+    var p = String(t || '').replace(/_/g, '-').split('-');
+    for (var n = p.length; n > 0; n--) { var x = p.slice(0, n).join('-'), y = hay(x) || (IGUAL[x.toLowerCase()] && hay(IGUAL[x.toLowerCase()])); if (y) return y; }
+    return null;
+  }
+  var quiere = 'auto', old = false, l = null, i;
+  try { quiere = localStorage.getItem('idioma') || 'auto'; old = localStorage.getItem('motor') === 'gl1'; } catch (e) { /* sin almacenamiento: lo del teléfono y el motor normal */ }
+  var pide = quiere !== 'auto' ? [quiere] : navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+  for (i = 0; i < pide.length && !l; i++) l = de(pide[i]);
+  if (!l) l = hay(CERCA[String(pide[0] || '').toLowerCase().split('-')[0]] || 'en') || hay('en') || 'es';
+  document.documentElement.lang = l;
+  document.documentElement.dir = RTL.test(l) ? 'rtl' : 'ltr';
+  function pon(src) { var s = document.createElement('script'); s.src = src; document.body.appendChild(s); return s; }
+  function app() { pon(old ? 'app-gl1.js' : 'app.js'); }
+  // app.js ya se está leyendo (preload en index.html). Si faltaran los textos (un fichero dañado), los de origen
+  var t = pon('i18n/' + l + '.js');
+  t.onload = app;
+  t.onerror = function () { if (l === 'es') return app(); var e = pon('i18n/es.js'); e.onload = e.onerror = app; };
 })();

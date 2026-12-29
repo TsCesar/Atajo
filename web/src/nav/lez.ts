@@ -7,6 +7,7 @@
  *
  * Se avisa, no se desvía: muchas zonas tienen excepciones (residentes, reparto, permisos) que el teléfono no puede conocer.
  */
+import { msg } from '../i18n/index.ts';
 import { getJson } from '../api/http.ts';
 import { fromOrigin } from '../api/origin.ts';
 import { cached } from '../offline/db.ts';
@@ -70,31 +71,31 @@ export interface Verdict {
   /** por qué, en una frase corta */
   why: string;
 }
-const LABEL: Record<string, string> = { 0: 'etiqueta 0', ECO: 'etiqueta ECO', C: 'etiqueta C', B: 'etiqueta B', '': 'sin etiqueta ambiental' };
-const critName = (c: string) => (c === 'EL' ? "Crit'Air E" : c === 'NC' ? "sin Crit'Air" : `Crit'Air ${c.slice(1)}`);
+const LABEL: Record<string, string> = { 0: 'etiqueta 0', ECO: msg('zonas.etiqueta_eco'), C: 'etiqueta C', B: 'etiqueta B', '': msg('zonas.sin_etiqueta_ambiental') };
+const critName = (c: string) => (c === 'EL' ? msg('zonas.crit_air_e') : c === 'NC' ? msg('zonas.sin_crit_air') : msg('zonas.crit_air', { c: c.slice(1) }));
 /** La norma de la zona y el vehículo; si solo se cruza por vías rápidas, no se afirma que esté prohibido. */
 export function judge(h: LezHit, e: Emitter, at: Date): Verdict {
   const v = verdict(h.z, e, at);
-  return v.can === 'no' && h.slow < 60 ? { can: 'norma', why: 'la cruzas por vías rápidas, que suelen quedar fuera' } : v;
+  return v.can === 'no' && h.slow < 60 ? { can: 'norma', why: msg('zonas.la_cruzas_por_vias_rapidas_que_suelen') } : v;
 }
 const span = (h: string) => prettyHours(h).join('; ').replace(/cerrado/g, 'no');
 export function verdict(z: LezZone, e: Emitter, at: Date): Verdict {
   const all = z.r ?? [];
   if (!all.length) return { can: 'norma', why: '' };
   const mine = all.filter((r) => r.who === 'all' || r.who === e.who);
-  if (!mine.length) return { can: 'si', why: all.every((r) => r.who === 'truck' || r.who === 'van') ? 'solo limita a los vehículos de mercancías' : 'su norma no limita a este tipo de vehículo' };
+  if (!mine.length) return { can: 'si', why: all.every((r) => r.who === 'truck' || r.who === 'van') ? msg('zonas.solo_limita_a_los_vehiculos_de') : msg('zonas.su_norma_no_limita_a_este_tipo_de') };
   let doubt = false, off = '', ok = '';
   for (const r of mine) {
     let bad: boolean | null = null, why = '';
     if (r.dgt) { const l = dgtLabel(e); bad = l === null ? null : !r.dgt.includes(l); why = l === null ? '' : LABEL[l]; }
-    else if (r.crit) { const c = critair(e); bad = c === null ? null : CRIT.indexOf(c) >= CRIT.indexOf(r.crit); why = c === null ? '' : critName(c); if (bad === false) why = `le corresponde la viñeta ${why}, que hay que llevar puesta`; }
+    else if (r.crit) { const c = critair(e); bad = c === null ? null : CRIT.indexOf(c) >= CRIT.indexOf(r.crit); why = c === null ? '' : critName(c); if (bad === false) why = msg('zonas.le_corresponde_la_vineta_que_hay_que', { motivo: why }); }
     // Las motos no necesitan pegatina en Alemania (35. BImSchV, anexo 3)
     else if (r.de && e.who === 'moto') bad = false;
-    else if (r.de) { const p = plakette(e); bad = p === null ? null : p < r.de; why = p === null ? '' : p >= 4 ? 'con la pegatina verde alemana puesta' : 'sin pegatina verde'; }
+    else if (r.de) { const p = plakette(e); bad = p === null ? null : p < r.de; why = p === null ? '' : p >= 4 ? msg('zonas.con_la_pegatina_verde_alemana_puesta') : msg('zonas.sin_pegatina_verde'); }
     else if (r.euro !== undefined) {
       const fuel = e.power === 'diesel' ? 'diesel' : 'petrol';
       if (e.power === 'electrico' || (r.fuel && r.fuel !== fuel)) bad = false;
-      else { bad = e.euro === null ? null : e.euro < r.euro; why = e.euro === null ? '' : `Euro ${e.euro}`; }
+      else { bad = e.euro === null ? null : e.euro < r.euro; why = e.euro === null ? '' : msg('zonas.euro', { n: e.euro }); }
     } else continue;
     if (bad === null) { doubt = true; continue; }
     ok ||= why;
@@ -104,7 +105,7 @@ export function verdict(z: LezZone, e: Emitter, at: Date): Verdict {
     return { can: o ? 'no' : 'duda', why: `${why}${r.when ? `; rige ${span(r.when)}` : ''}` };
   }
   if (doubt) return { can: 'duda', why: '' };
-  return { can: 'si', why: off ? `a esa hora no rige (${span(off)})` : ok };
+  return { can: 'si', why: off ? msg('zonas.a_esa_hora_no_rige', { horario: span(off) }) : ok };
 }
 
 /** Zonas que cruza una ruta, con el punto de entrada. */
@@ -176,8 +177,8 @@ export function ringsOf(z: LezZone): LngLat[][] {
 
 export const zoneName = (z: LezZone): string => {
   const n = z.n.replace(/\s+/g, ' ').trim();
-  if (!n) return 'una zona de bajas emisiones';
-  return /emision|emission|emissie|umweltzone|milj|milieu|zfe|zone |ztl|zona|low|clean air|strefa|ultra/i.test(n) ? n : `la zona de bajas emisiones «${n}»`;
+  if (!n) return msg('zonas.una_zona_de_bajas_emisiones');
+  return /emision|emission|emissie|umweltzone|milj|milieu|zfe|zone |ztl|zona|low|clean air|strefa|ultra/i.test(n) ? n : msg('zonas.la_zona_de_bajas_emisiones', { n });
 };
 
 const TTL = 7 * 864e5;

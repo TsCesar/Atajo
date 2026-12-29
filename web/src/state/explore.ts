@@ -1,3 +1,4 @@
+import { msg } from '../i18n/index.ts';
 import { signal } from '@preact/signals';
 import type { Sight } from '../api/explore.ts';
 import { eventsNear, type Happening } from '../api/events.ts';
@@ -57,7 +58,7 @@ export function setMark(s: Sight, k: Mark['k'] | null) {
 export interface Collection { id: string; name: string; t: number; list: Sight[] }
 export const collections = signal<Collection[]>(read<Collection[]>(LISTS, []).filter((c) => c && c.id && Array.isArray(c.list)));
 const saveLists = (l: Collection[]) => { collections.value = l; return write(LISTS, l); };
-export const newCollection = (name: string, s?: Sight) => { const c = { id: `c${Date.now().toString(36)}`, name: name.trim().slice(0, 60) || 'Mi colección', t: Date.now(), list: s ? [slim(s)] : [] }; saveLists([c, ...collections.value]); return c; };
+export const newCollection = (name: string, s?: Sight) => { const c = { id: `c${Date.now().toString(36)}`, name: name.trim().slice(0, 60) || msg('guias.mi_coleccion'), t: Date.now(), list: s ? [slim(s)] : [] }; saveLists([c, ...collections.value]); return c; };
 export const inCollection = (c: Collection, s: Sight) => c.list.some((x) => x.id === s.id);
 export const toggleIn = (id: string, s: Sight) => saveLists(collections.value.map((c) => (c.id !== id ? c : { ...c, list: inCollection(c, s) ? c.list.filter((x) => x.id !== s.id) : [...c.list, slim(s)] })));
 export const deleteCollection = (id: string) => saveLists(collections.value.filter((c) => c.id !== id));
@@ -96,7 +97,7 @@ export interface Tour {
 export const tour = signal<Tour | null>(null);
 let ctl: AbortController | null = null;
 export const sameScope = (a: SightScope, b: SightScope) => a.k === b.k && (a.k === 'route' ? a.from === (b as typeof a).from && a.line === (b as typeof a).line : a.k === 'country' ? a.cc === (b as typeof a).cc : (a as { name?: string }).name === (b as { name?: string }).name && dist((a as { at: LngLat }).at, (b as { at: LngLat }).at) < 1500);
-export const FAIL = 'No se han podido cargar los sitios. Comprueba la conexión y vuelve a intentarlo.';
+export const FAIL = msg('guias.no_se_han_podido_cargar_los_sitios');
 
 /** Las últimas guías que se han visto enteras: volver a una no vuelve a preguntar nada. */
 const kept: Tour[] = [];
@@ -172,7 +173,7 @@ export async function loadTour(scope: SightScope, force = false) {
   } catch (e) {
     await seen;
     if (sig.aborted || past) return;
-    if (!(await local())) put({ loading: false, error: conn.value === 'offline' ? 'Sin conexión y sin una guía guardada de esta zona.' : FAIL });
+    if (!(await local())) put({ loading: false, error: conn.value === 'offline' ? msg('guias.sin_conexion_y_sin_una_guia_guardada') : FAIL });
     return;
   }
   // Lo demás llega después y no hace esperar: cocina de la zona, escapadas y agenda

@@ -58,7 +58,7 @@ export async function calendarAlong(route: Route, t: Truck, when: Date, _signal?
   for (let d = 0; d <= route.line.length && !spain; d += 25000) spain = countriesNear(route.line.at(d).p, 300, 1)[0] === 'ES';
   if (!spain) return [];
   const y = when.getFullYear(), c = await load(y).catch(() => null);
-  if (!c) return [{ row: { r: '*', h: [], w: 'mma7.5', d: [], m: '' }, d: null, active: false, at: when.getTime(), text: `Todavía no hay calendario oficial de restricciones para ${y}: consulta la web de la DGT antes de salir.` }];
+  if (!c) return [{ row: { r: '*', h: [], w: 'mma7.5', d: [], m: '' }, d: null, active: false, at: when.getTime(), text: msg('camion.todavia_no_hay_calendario_oficial_de', { y }) }];
   const rows = c.tramos.filter((r) => affects(r, t)), limits: Limit[] = [];
   rows.forEach((r, i) => r.g?.forEach((g) => limits.push({ line: decodePolyline(g, 5), rule: {}, name: r.r, id: String(i) })));
   const out: CalendarHit[] = [], seen = new Set<string>(), start = when.getTime();
@@ -68,13 +68,13 @@ export async function calendarAlong(route: Route, t: Truck, when: Date, _signal?
     const r = rows[+h.limit.id], at = passes(h.d), k = `${h.limit.id}|${iso(at)}`;
     if (seen.has(k) || !thatDay(r, at)) continue;
     seen.add(k);
-    out.push({ row: r, d: h.d, active: activeAt(r, c, at), at, text: `${r.r}, de ${r.a![1]} (km ${km(r.a![0])}) a ${r.b![1]} (km ${km(r.b![0])}): ${hoursText(r.h)}` });
+    out.push({ row: r, d: h.d, active: activeAt(r, c, at), at, text: msg('camion.de_km_a_km', { r: r.r, a: r.a![1], km: km(r.a![0]), b: r.b![1], km2: km(r.b![0]), horario: hoursText(r.h) }) });
   }
   const end = passes(route.line.length);
   for (const r of rows) {
-    if (r.r === '*' && (thatDay(r, start) || thatDay(r, end))) out.push({ row: r, d: null, active: activeAt(r, c, start) || activeAt(r, c, end), at: start, text: `Todas las carreteras${r.n ? ` ${r.n}` : ''}: ${hoursText(r.h)}` });
+    if (r.r === '*' && (thatDay(r, start) || thatDay(r, end))) out.push({ row: r, d: null, active: activeAt(r, c, start) || activeAt(r, c, end), at: start, text: msg('camion.todas_las_carreteras', { n: r.n ? ` ${r.n}` : '', horario: hoursText(r.h) }) });
     // Sin situar en el mapa: solo se enseña si la ruta va por esa carretera ese día
-    else if (r.r !== '*' && !r.g && (thatDay(r, start) || thatDay(r, end)) && route.roads.some((x) => x.refs.some((q) => q.replace(/[\s-]/g, '').toUpperCase() === r.r.replace(/[\s-]/g, '').toUpperCase()))) out.push({ row: r, d: null, active: false, at: start, text: `${r.r}, de ${r.a![1]} a ${r.b![1]}: ${hoursText(r.h)}. Comprueba si tu recorrido pasa por ese tramo` });
+    else if (r.r !== '*' && !r.g && (thatDay(r, start) || thatDay(r, end)) && route.roads.some((x) => x.refs.some((q) => q.replace(/[\s-]/g, '').toUpperCase() === r.r.replace(/[\s-]/g, '').toUpperCase()))) out.push({ row: r, d: null, active: false, at: start, text: msg('camion.de_a_comprueba_si_tu_recorrido_pasa', { r: r.r, a: r.a![1], b: r.b![1], horario: hoursText(r.h) }) });
   }
   return out.sort((a, b) => Number(b.active) - Number(a.active) || (a.d ?? 1e12) - (b.d ?? 1e12)).slice(0, 25);
 }
@@ -103,7 +103,7 @@ export async function rimpAlong(route: Route, when: Date): Promise<RimpReport | 
     if (m <= 0 || countriesNear(route.line.at(d + m / 2).p, 300, 1)[0] !== 'ES') return;
     if (x.refs.some((r) => net.has(roadKey(r)))) { out.on += m; return; }
     out.off += m;
-    const road = x.refs[0] ?? x.name ?? 'vías sin número', last = out.out[out.out.length - 1];
+    const road = x.refs[0] ?? x.name ?? msg('camion.vias_sin_numero'), last = out.out[out.out.length - 1];
     if (last && last.road === road && d - (last.d + last.m) < 300) last.m = d + m - last.d; else out.out.push({ road, m, d });
   });
   out.out = out.out.filter((x) => x.m > 2000).sort((a, b) => b.m - a.m).slice(0, 6);

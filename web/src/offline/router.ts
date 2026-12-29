@@ -6,6 +6,7 @@
  * La respuesta imita el formato OSRM que ya entiende la app (api/routing.ts), así que la navegación,
  * la voz, los carriles y los límites de velocidad funcionan igual que con una ruta en línea.
  */
+import { msg } from '../i18n/index.ts';
 import type { Avoid } from '../api/routing.ts';
 import { motorized, type Mode } from '../types.ts';
 import { evaluate, isLight, type Issue, type Truck } from '../truck/rules.ts';
@@ -110,7 +111,7 @@ interface TruckTable { f: Uint8Array; b: Uint8Array }
 const tableCache = new WeakMap<Graph, Map<string, TruckTable>>();
 const truckKey = (t: Truck, when: Date) => `${t.height}/${t.width}/${t.length}/${t.weight}/${t.mma}/${t.axle}/${t.axles}/${+t.trailer}/${t.kind}/${+t.adr.on}${t.adr.code}${+t.adr.water}@${when.getDay()}${when.getHours()}`;
 export function truckTable(g: Graph, t: Truck, when: Date): TruckTable {
-  if (!g.truck) throw new OfflineRouteError('Los mapas descargados de esta zona no llevan las restricciones de altura y peso. Actualízalos para calcular estas rutas sin conexión.');
+  if (!g.truck) throw new OfflineRouteError(msg('mapas.los_mapas_descargados_de_esta_zona_no'));
   let m = tableCache.get(g);
   if (!m) tableCache.set(g, (m = new Map()));
   const k = truckKey(t, when);
@@ -640,12 +641,12 @@ export interface OfflineRequest { stops: P[]; mode: Mode; avoid: Avoid; brg?: nu
 
 /** Calcula la ruta (y una alternativa si se pide) y la devuelve en formato OSRM. */
 export function routeOffline(g: Graph, r: OfflineRequest) {
-  if (r.stops.length < 2) throw new OfflineRouteError('Hace falta una salida y un destino');
+  if (r.stops.length < 2) throw new OfflineRouteError(msg('mapas.hace_falta_una_salida_y_un_destino'));
   // Un camión nunca recibe una ruta de coche: sin restricciones en el mapa o sin perfil, no hay ruta
-  if (r.mode === 'truck') { if (!r.truck) throw new OfflineRouteError('Falta el perfil del camión'); truckTable(g, r.truck.t, r.truck.when); }
+  if (r.mode === 'truck') { if (!r.truck) throw new OfflineRouteError(msg('mapas.falta_el_perfil_del_camion')); truckTable(g, r.truck.t, r.truck.when); }
   const snaps = r.stops.map((p, i) => snap(g, p, r.mode, 600, i === 0 ? r.brg : null));
   const bad = snaps.findIndex((s) => !s.length);
-  if (bad >= 0) throw new OfflineRouteError(bad === 0 ? 'La salida está lejos de cualquier calle de la región descargada' : 'El destino está lejos de cualquier calle de la región descargada');
+  if (bad >= 0) throw new OfflineRouteError(bad === 0 ? msg('mapas.la_salida_esta_lejos_de_cualquier') : msg('mapas.el_destino_esta_lejos_de_cualquier'));
   const excluded = new Set<number>();
   for (const p of r.exclude ?? []) for (const s of snap(g, p, null, 40)) { excluded.add(s.e); const tw = g.edgeTwin[s.e]; if (!isNone(tw)) excluded.add(tw); }
   // Basta con cerrar las entradas: lo de dentro queda aislado
@@ -672,7 +673,7 @@ export function routeOffline(g: Graph, r: OfflineRequest) {
     return { legs, weight };
   };
   const best = plan();
-  if (!best) throw new OfflineRouteError(r.mode === 'truck' ? 'No hay una ruta apta para tu vehículo entre esos puntos con las restricciones registradas en el mapa' : 'No hay ruta entre esos puntos con los datos descargados y este medio de transporte');
+  if (!best) throw new OfflineRouteError(r.mode === 'truck' ? msg('mapas.no_hay_una_ruta_apta_para_tu_vehiculo') : msg('mapas.no_hay_ruta_entre_esos_puntos_con_los'));
   const routes = [best];
   if (r.alternatives && snaps.length === 2) {
     const pen = new Uint8Array(g.edges), used = new Set(best.legs.flatMap((l) => l.path));
@@ -799,7 +800,7 @@ export function violations(g: Graph, path: number[], mode: Mode): string[] {
       while (j + 1 < path.length && g.edgeWay[path[j + 1]] === r.way) j++;
       if (j + 1 >= path.length || g.edgeTo[path[j]] !== r.end) continue;
       const inTo = r.to.includes(path[j + 1]);
-      if (r.only ? !inTo : inTo) out.push(`restricción con vía intermedia incumplida en ${path[i]}`);
+      if (r.only ? !inTo : inTo) out.push(msg('mapas.restriccion_con_via_intermedia', { ruta: path[i] }));
     }
   });
   return out;

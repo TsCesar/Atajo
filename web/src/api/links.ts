@@ -1,3 +1,4 @@
+import { msg } from '../i18n/index.ts';
 import type { LngLat } from '../util/geo.ts';
 import type { Mode } from '../types.ts';
 import { own } from '../util/own.ts';
@@ -51,13 +52,13 @@ function vehicle(q: URLSearchParams): Truck | string | undefined {
   const v = q.get('vehicle'), hz = q.get('hazmat');
   if (v === null && hz === null && !keys.some(([k]) => q.get(k) !== null)) return undefined;
   const kind = v === null ? 'rigido' : own(VEHICLES, v.trim().toLowerCase());
-  if (!kind) return 'Vehículo desconocido: usa rigido, tractora, articulado, tren, remolque, cisterna, furgoneta o autocaravana';
-  const t: Truck = { ...structuredClone(KINDS[kind].make), id: 'api', name: clean(q.get('vehiclename') ?? '', 40) || `${KINDS[kind].label} (de otra app)`, kind };
+  if (!kind) return msg('enlaces.vehiculo_desconocido_usa_rigido');
+  const t: Truck = { ...structuredClone(KINDS[kind].make), id: 'api', name: clean(q.get('vehiclename') ?? '', 40) || msg('enlaces.de_otra_app', { que: KINDS[kind].label }), kind };
   for (const [k, f, max] of keys) {
     const s = q.get(k);
     if (s === null) continue;
     const n = /^\d{1,3}([.]\d{1,3})?$/.test(s.trim()) ? Number(s) : NaN;
-    if (!(n > 0 && n <= max) || (f === 'axles' && !Number.isInteger(n))) return `Valor no válido en ${k}`;
+    if (!(n > 0 && n <= max) || (f === 'axles' && !Number.isInteger(n))) return msg('enlaces.valor_no_valido_en', { k });
     t[f] = n;
   }
   // Si solo llega la masa real o solo la máxima, la otra no puede contradecirla
@@ -66,11 +67,11 @@ function vehicle(q: URLSearchParams): Truck | string | undefined {
   if (q.get('axleload') === null) t.axle = Math.min(Math.max(t.axle, Math.ceil((t.weight / t.axles) * 10) / 10), t.weight);
   if (hz !== null) {
     const c = hz.trim().toUpperCase();
-    if (!/^(YES|SI|B|C|D|E)$/.test(c)) return 'Valor no válido en hazmat: usa yes o el código de túnel (B, C, D o E)';
+    if (!/^(YES|SI|B|C|D|E)$/.test(c)) return msg('enlaces.valor_no_valido_en_hazmat_usa_yes_o_el');
     t.adr = { on: true, code: (/^[BCDE]$/.test(c) ? c : '') as TunnelCode, water: false };
   }
   const bad = review(t).find((x) => x.bad);
-  return bad ? `Vehículo no válido: ${bad.text}` : t;
+  return bad ? msg('enlaces.vehiculo_no_valido', { texto: bad.text }) : t;
 }
 
 /** Quita caracteres de control y espacios sobrantes; recorta a `max`. */
@@ -101,12 +102,12 @@ export function latLng(s: string | null): LngLat | null {
 export function parseLink(raw: string): LinkAction | null {
   const s = raw.trim();
   if (!/^atajo:\/\//i.test(s)) return null;
-  if (s.length > MAX_LINK) return { kind: 'error', why: 'El enlace es demasiado largo' };
+  if (s.length > MAX_LINK) return { kind: 'error', why: msg('enlaces.el_enlace_es_demasiado_largo') };
   let u: URL;
   try {
     u = new URL(s);
   } catch {
-    return { kind: 'error', why: 'El enlace no es válido' };
+    return { kind: 'error', why: msg('enlaces.el_enlace_no_es_valido') };
   }
   // atajo://navigate?…  → host "navigate"; algunos sistemas lo dejan en la ruta (atajo:///navigate)
   const action = (u.hostname || u.pathname.replace(/^\/+/, '').split('/')[0]).toLowerCase();
@@ -116,20 +117,20 @@ export function parseLink(raw: string): LinkAction | null {
   let mode: Mode | undefined;
   if (one('mode') !== null) {
     mode = MODES[one('mode')!.trim().toLowerCase()];
-    if (!mode) return { kind: 'error', why: 'Modo de transporte desconocido: usa car, moto, bike, foot o truck' };
+    if (!mode) return { kind: 'error', why: msg('enlaces.modo_de_transporte_desconocido_usa_car') };
   }
 
   let avoid: AvoidKey[] | undefined;
   if (one('avoid') !== null) {
     const parts = one('avoid')!.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
     const bad = parts.find((x) => !own(AVOID, x));
-    if (bad) return { kind: 'error', why: `Preferencia desconocida en avoid: ${bad.slice(0, 20)} (usa tolls, motorways, ferries o unpaved)` };
+    if (bad) return { kind: 'error', why: msg('enlaces.preferencia_desconocida_en_avoid_usa', { bad: bad.slice(0, 20) }) };
     avoid = [...new Set(parts.map((x) => own(AVOID, x)!))];
   }
 
   const veh = action === 'navigate' || action === 'plan' ? vehicle(q) : undefined;
   if (typeof veh === 'string') return { kind: 'error', why: veh };
-  if (veh && mode && mode !== 'truck') return { kind: 'error', why: 'Con un vehículo grande, el modo tiene que ser truck' };
+  if (veh && mode && mode !== 'truck') return { kind: 'error', why: msg('enlaces.con_un_vehiculo_grande_el_modo_tiene') };
   if (veh) mode = 'truck';
 
   /** Destino: coordenadas (lat y lng, o ll=lat,lng) o una dirección. */
@@ -137,19 +138,19 @@ export function parseLink(raw: string): LinkAction | null {
     const hasLat = one('lat') !== null || one('lng') !== null || one('lon') !== null;
     if (hasLat) {
       const lat = coord(one('lat'), 90), lng = coord(one('lng') ?? one('lon'), 180);
-      if (lat === null || lng === null) return 'Coordenadas no válidas: lat entre -90 y 90, lng entre -180 y 180';
+      if (lat === null || lng === null) return msg('enlaces.coordenadas_no_validas_lat_entre_90_y');
       return { at: [lng, lat], name };
     }
     if (one('ll') !== null) {
       const at = latLng(one('ll'));
-      return at ? { at, name } : 'Coordenadas no válidas en ll';
+      return at ? { at, name } : msg('enlaces.coordenadas_no_validas_en_ll');
     }
     const addr = one('address') ?? one('q');
     if (addr !== null) {
       const a = clean(addr, 200);
-      return a.length >= 2 ? { address: a, name } : 'La dirección está vacía';
+      return a.length >= 2 ? { address: a, name } : msg('enlaces.la_direccion_esta_vacia');
     }
-    return 'Falta el destino: lat y lng, o address';
+    return msg('enlaces.falta_el_destino_lat_y_lng_o_address');
   };
 
   switch (action) {
@@ -166,24 +167,24 @@ export function parseLink(raw: string): LinkAction | null {
       let to: Target | string;
       if (one('to') !== null) {
         const at = latLng(one('to'));
-        to = at ? { at, name } : clean(one('to')!, 200).length >= 2 ? { address: clean(one('to')!, 200), name } : 'Destino no válido';
+        to = at ? { at, name } : clean(one('to')!, 200).length >= 2 ? { address: clean(one('to')!, 200), name } : msg('enlaces.destino_no_valido');
       } else to = target();
       if (typeof to === 'string') return { kind: 'error', why: to };
       let from: LngLat | undefined;
       const f = one('from');
       if (f !== null && f.trim().toLowerCase() !== 'here') {
         const at = latLng(f);
-        if (!at) return { kind: 'error', why: 'Origen no válido: usa lat,lng o here' };
+        if (!at) return { kind: 'error', why: msg('enlaces.origen_no_valido_usa_lat_lng_o_here') };
         from = at;
       }
       const via: LngLat[] = [];
       const v = one('via');
       if (v) {
         const parts = v.split('|');
-        if (parts.length > MAX_VIA) return { kind: 'error', why: `Como mucho ${MAX_VIA} paradas intermedias` };
+        if (parts.length > MAX_VIA) return { kind: 'error', why: msg('enlaces.como_mucho_paradas_intermedias', { max: MAX_VIA }) };
         for (const p of parts) {
           const at = latLng(p);
-          if (!at) return { kind: 'error', why: 'Parada intermedia no válida' };
+          if (!at) return { kind: 'error', why: msg('enlaces.parada_intermedia_no_valida') };
           via.push(at);
         }
       }
@@ -193,16 +194,16 @@ export function parseLink(raw: string): LinkAction | null {
         const m = /^\s*([^,\s]+)\s*,\s*([^,\s]+)\s*(?:,(.*))?$/.exec(s), at = m ? latLng(`${m[1]},${m[2]}`) : null, a = clean(s, 200);
         if (at) stops.push({ at, name: clean(m![3] ?? '', 80) || undefined });
         else if (a.length >= 2 && !/^[+-]?\d+([.]\d+)?\s*,/.test(a)) stops.push({ address: a });
-        else return { kind: 'error', why: 'Parada no válida: usa lat,lng,nombre o una dirección' };
+        else return { kind: 'error', why: msg('enlaces.parada_no_valida_usa_lat_lng_nombre_o') };
       }
-      if (via.length + stops.length > MAX_VIA) return { kind: 'error', why: `Como mucho ${MAX_VIA} paradas intermedias` };
+      if (via.length + stops.length > MAX_VIA) return { kind: 'error', why: msg('enlaces.como_mucho_paradas_intermedias', { max: MAX_VIA }) };
       return { kind: 'plan', from, to, via, mode, ...(stops.length ? { stops } : {}), ...(avoid ? { avoid } : {}), ...(veh ? { truck: veh } : {}) };
     }
     case 'search': {
       const t = clean(one('q') ?? '', 120);
-      return t.length >= 2 ? { kind: 'search', q: t } : { kind: 'error', why: 'Falta lo que hay que buscar (q)' };
+      return t.length >= 2 ? { kind: 'search', q: t } : { kind: 'error', why: msg('enlaces.falta_lo_que_hay_que_buscar_q') };
     }
     default:
-      return { kind: 'error', why: `Acción desconocida: ${clean(action, 30) || '(vacía)'}` };
+      return { kind: 'error', why: msg('enlaces.accion_desconocida', { accion: clean(action, 30) || `(${msg('enlaces.vacia')})` }) };
   }
 }

@@ -307,7 +307,7 @@ await test('qué ver cerca: el mismo botón en el inicio y en el menú; carrusel
   await p.click('.guide >> text=Escuchar'); await p.waitForSelector('text=Pausa'); await p.click('text=Parar'); await p.waitForSelector('.guide >> text=Escuchar');
   await p.click('[aria-label=Volver]'); await p.click('.xtools >> text=Mis sitios'); await p.waitForSelector('text=Pendientes (1)'); await p.click('[aria-label=Volver]'); await p.click('[aria-label=Volver]');
   // Desde el menú de categorías se abre la misma pantalla
-  await p.click('.sheet .grab'); await p.waitForTimeout(300); await p.click('.cats >> text=/Más|Todas/'); await p.click('.hero-sights >> nth=-1'); await p.waitForSelector('.xcard'); return p;
+  await p.click('.sheet .grab'); await p.waitForTimeout(300); await p.click('.cats >> text=/Más|Todas/'); await p.click('.hero-sights:not(.maps) >> nth=-1'); await p.waitForSelector('.xcard'); return p;
 });
 await test('Navigation API: navigate arranca, en ruta pregunta, y lo inválido se rechaza', async () => {
   const p = await open();
@@ -509,7 +509,7 @@ await test('filtros de búsqueda: precio máximo y abierto ahora; lo que no se s
   await m.locator('text=Abierto ahora').click();
   const open24 = +(await p.innerText('.place-kind')).match(/^(\d+) de/)[1];
   assert.ok(open24 > 0 && open24 < cheap, `abiertas: ${open24} de ${cheap}`);
-  await m.locator('text=/^Ver \\d+$/').click(); assert.equal(await p.locator('.modal').count(), 0);
+  await m.locator('text=/^Ver \\d+$/').click(); await p.waitForSelector('.modal', { state: 'detached', timeout: 1500 });
   assert.ok(await p.locator('[aria-label="Filtros (2)"]').count(), 'no dice cuántos filtros hay puestos');
   const rows = await p.locator('.sheet .row').allInnerTexts(); assert.ok(rows.length >= open24 && rows.slice(0, open24).every((r) => /Abierto/.test(r)), rows.join(' | '));
   return p;

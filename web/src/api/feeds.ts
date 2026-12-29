@@ -1,3 +1,4 @@
+import { carry, msg } from '../i18n/index.ts';
 import code from 'inline:./datex.worker.ts';
 import type { Camera, Hazard } from '../types.ts';
 import type { BBox } from '../util/geo.ts';
@@ -15,7 +16,7 @@ const jobs = new Map<number, { ok: (v: any) => void; no: (e: Error) => void }>()
 
 function parse<T>(job: Job, xml: string): Promise<T> {
   if (!worker) {
-    worker = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+    worker = new Worker(URL.createObjectURL(new Blob([carry(), code], { type: 'text/javascript' })));
     worker.onmessage = (e) => {
       const j = jobs.get(e.data.id);
       jobs.delete(e.data.id);
@@ -67,7 +68,7 @@ async function osmCell(x: number, y: number): Promise<Hazard[]> {
     const els = await overpass(`[out:json][timeout:25];node[highway=speed_camera](${y},${x},${y + 1},${x + 1});out;`);
     return els.map((e): [number, number, number, number] => [e.id, e.at[0], e.at[1], parseInt(e.tags.maxspeed ?? '') || 0]);
   });
-  return r.v.map(([id, lng, lat, ms]) => ({ id: `osm:${id}`, kind: 'radar', at: [lng, lat], label: 'Radar fijo', limit: ms || undefined, src: 'osm' }));
+  return r.v.map(([id, lng, lat, ms]) => ({ id: `osm:${id}`, kind: 'radar', at: [lng, lat], label: msg('feeds.radar_fijo'), limit: ms || undefined, src: 'osm' }));
 }
 
 export async function osmRadars(cells: [number, number][]): Promise<Hazard[]> {

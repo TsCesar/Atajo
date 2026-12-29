@@ -1,6 +1,8 @@
+import { unit } from '../i18n/units.ts';
+import { msg } from '../i18n/index.ts';
 import { signal } from '@preact/signals';
 import { fmtPrice } from '../api/fuel.ts';
-import { fmtClock } from '../nav/phrases.ts';
+import { fmtClock, fmtDist } from '../nav/phrases.ts';
 import { refilter, results } from '../state/app.ts';
 import { settings } from '../state/settings.ts';
 import { CONNECTORS, filterCount, noFilters, OFFERS, type Filters } from '../util/facts.ts';
@@ -15,7 +17,7 @@ export function FilterButton() {
   const r = results.value;
   if (!r) return null;
   const n = filterCount(r.filters);
-  return <span class="f-btn"><Btn n="sliders-horizontal" label={n ? `Filtros (${n})` : 'Filtros'} hideLabel onClick={() => (panel.value = true)} />{n > 0 && <b aria-hidden="true">{n}</b>}</span>;
+  return <span class="f-btn"><Btn n="sliders-horizontal" label={n ? msg('filtros.filtros', { n }) : msg('filtros.filtros_2')} hideLabel onClick={() => (panel.value = true)} />{n > 0 && <b aria-hidden="true">{n}</b>}</span>;
 }
 
 /** Capa del panel de filtros (en la raíz de la app). */
@@ -39,48 +41,48 @@ function FilterPanel({ onClose }: { onClose: () => void }) {
     <Toggle on={f.services.includes(k)} label={label} onChange={(v) => set({ services: v ? [...f.services, k] : f.services.filter((x) => x !== k) })} />
   );
   return (
-    <Modal title="Filtros" onClose={onClose}>
-      <p class="fine">{fmtN(r.list.length)} de {fmtN(r.all.length)} {r.all.length === 1 ? 'sitio' : 'sitios'}. Lo que no se sabe (horario, accesos, conectores) no cuenta como cumplido.</p>
-      <Toggle on={f.open} label="Abierto ahora" sub="Solo los que tienen horario y está abierto" onChange={(v) => set({ open: v })} />
-      {/^(?:vet|dentist|clinic|pharmacy|optician)$/.test(cat) && <Toggle on={f.urgent} label="Atiende urgencias" sub="Lo dice su ficha o su nombre, o abre las 24 horas" onChange={(v) => set({ urgent: v })} />}
-      {/^(?:fuel|pharmacy|market|gym|parking|charge|locksmith|tow|laundry)$/.test(cat) && <Toggle on={f.allday} label="Abierto las 24 horas" onChange={(v) => set({ allday: v })} />}
-      {cat === 'hotel' && <Toggle on={f.simple} label="Alojamientos sencillos" sub="Hostales, pensiones, albergues y hoteles de una o dos estrellas. No hay precios abiertos" onChange={(v) => set({ simple: v })} />}
+    <Modal title={msg('filtros.filtros_2')} onClose={onClose}>
+      <p class="fine">{msg('filtros.de_sitio_lo_que_no_se_sabe_horario', { n: fmtN(r.list.length), n2: fmtN(r.all.length), n3: r.all.length })}</p>
+      <Toggle on={f.open} label={msg('filtros.abierto_ahora')} sub={msg('filtros.solo_los_que_tienen_horario_y_esta')} onChange={(v) => set({ open: v })} />
+      {/^(?:vet|dentist|clinic|pharmacy|optician)$/.test(cat) && <Toggle on={f.urgent} label={msg('filtros.atiende_urgencias')} sub={msg('filtros.lo_dice_su_ficha_o_su_nombre_o_abre')} onChange={(v) => set({ urgent: v })} />}
+      {/^(?:fuel|pharmacy|market|gym|parking|charge|locksmith|tow|laundry)$/.test(cat) && <Toggle on={f.allday} label={msg('filtros.abierto_las_24_horas')} onChange={(v) => set({ allday: v })} />}
+      {cat === 'hotel' && <Toggle on={f.simple} label={msg('filtros.alojamientos_sencillos')} sub={msg('filtros.hostales_pensiones_albergues_y_hoteles')} onChange={(v) => set({ simple: v })} />}
       {/^(?:food|bar|cafe|fastfood)$/.test(cat) && OFFERS.filter((o) => f.offers.includes(o.id) || r.all.some((p) => o.has(p.tags ?? {}))).map((o) => (
         <Toggle key={o.id} on={f.offers.includes(o.id)} label={o.label} onChange={(v) => set({ offers: v ? [...f.offers, o.id] : f.offers.filter((x) => x !== o.id) })} />
       ))}
-      <Toggle on={f.access} label="Accesible en silla de ruedas" onChange={(v) => set({ access: v })} />
-      <p class="flabel">{r.route ? 'Por delante, como mucho' : 'Distancia, como mucho'}</p>
-      <Choice label={r.route ? 'Por delante, como mucho' : 'Distancia, como mucho'} value={f.maxKm} options={[{ v: 0, label: 'Cualquiera' }, ...(r.route ? [10, 30, 60] : [1, 5, 15]).map((v) => ({ v, label: `${v} km` }))]} onChange={(v) => set({ maxKm: v })} />
-      {r.route && <p class="flabel">Desvío, como mucho</p>}
-      {r.route && <Choice label="Desvío, como mucho" value={f.maxDetour} options={[{ v: 0, label: 'Cualquiera' }, ...[2, 5, 10].map((v) => ({ v, label: `${v} min` }))]} onChange={(v) => set({ maxDetour: v })} />}
-      {r.route && <p class="flabel">Llegar antes de</p>}
-      {r.route && <Choice label="Llegar antes de" value={f.before} options={[{ v: 0, label: 'Cuando sea' }, ...soon.map((v) => ({ v, label: fmtClock(v) }))]} onChange={(v) => set({ before: v })} />}
-      {fuel && cuts.length > 0 && <p class="flabel">Precio de {s.fuel === 'diesel' ? 'gasóleo' : 'tu combustible'}, como mucho</p>}
-      {fuel && cuts.length > 0 && <Choice label="Precio, como mucho" value={f.maxPrice} options={[{ v: 0, label: 'Cualquiera' }, ...cuts.map((v) => ({ v, label: fmtPrice(v) }))]} onChange={(v) => set({ maxPrice: v })} />}
+      <Toggle on={f.access} label={msg('comun.accesible_en_silla_de_ruedas')} onChange={(v) => set({ access: v })} />
+      <p class="flabel">{r.route ? msg('filtros.por_delante_como_mucho') : msg('filtros.distancia_como_mucho')}</p>
+      <Choice label={r.route ? msg('filtros.por_delante_como_mucho') : msg('filtros.distancia_como_mucho')} value={f.maxKm} options={[{ v: 0, label: msg('filtros.cualquiera') }, ...(r.route ? [10, 30, 60] : [1, 5, 15]).map((v) => ({ v, label: fmtDist(v * 1000) }))]} onChange={(v) => set({ maxKm: v })} />
+      {r.route && <p class="flabel">{msg('filtros.desvio_como_mucho')}</p>}
+      {r.route && <Choice label={msg('filtros.desvio_como_mucho')} value={f.maxDetour} options={[{ v: 0, label: msg('filtros.cualquiera') }, ...[2, 5, 10].map((v) => ({ v, label: unit(v, 'minute') }))]} onChange={(v) => set({ maxDetour: v })} />}
+      {r.route && <p class="flabel">{msg('filtros.llegar_antes_de')}</p>}
+      {r.route && <Choice label={msg('filtros.llegar_antes_de')} value={f.before} options={[{ v: 0, label: msg('filtros.cuando_sea') }, ...soon.map((v) => ({ v, label: fmtClock(v) }))]} onChange={(v) => set({ before: v })} />}
+      {fuel && cuts.length > 0 && <p class="flabel">{msg('filtros.precio_de_gasoleo_como_mucho', { gasoleo: s.fuel === 'diesel' })}</p>}
+      {fuel && cuts.length > 0 && <Choice label={msg('filtros.precio_como_mucho')} value={f.maxPrice} options={[{ v: 0, label: msg('filtros.cualquiera') }, ...cuts.map((v) => ({ v, label: fmtPrice(v) }))]} onChange={(v) => set({ maxPrice: v })} />}
       {charge && (
         <>
           <Toggle
             on={f.connector}
-            label="Con el conector de tu coche"
-            sub={s.evConnector ? CONNECTORS.find((c) => c.id === s.evConnector)!.label : 'Elige el conector en Ajustes › Vehículo'}
+            label={msg('filtros.con_el_conector_de_tu_coche')}
+            sub={s.evConnector ? CONNECTORS.find((c) => c.id === s.evConnector)!.label : msg('filtros.elige_el_conector_en_ajustes_vehiculo')}
             onChange={(v) => s.evConnector && set({ connector: v })}
           />
-          <p class="flabel">Potencia mínima</p>
-          <Choice label="Potencia mínima" value={f.minKw} options={[{ v: 0, label: 'Cualquiera' }, ...[22, 50, 150].map((v) => ({ v, label: `${v} kW` }))]} onChange={(v) => set({ minKw: v })} />
+          <p class="flabel">{msg('filtros.potencia_minima')}</p>
+          <Choice label={msg('filtros.potencia_minima')} value={f.minKw} options={[{ v: 0, label: msg('filtros.cualquiera') }, ...[22, 50, 150].map((v) => ({ v, label: `${v} kW` }))]} onChange={(v) => set({ minKw: v })} />
         </>
       )}
       {services && (
         <>
-          <h3 class="sec">Servicios</h3>
-          {svc('wc', 'Aseos')}
-          {svc('shop', 'Tienda')}
-          {svc('food', 'Restaurante o cafetería')}
-          {svc('charge', 'Recarga eléctrica')}
+          <h3 class="sec">{msg('filtros.servicios')}</h3>
+          {svc('wc', msg('filtros.aseos'))}
+          {svc('shop', msg('filtros.tienda'))}
+          {svc('food', msg('filtros.restaurante_o_cafeteria'))}
+          {svc('charge', msg('filtros.recarga_electrica'))}
         </>
       )}
       <div class="dl-acts pad">
-        <Btn label="Quitar filtros" onClick={() => refilter(noFilters())} />
-        <Btn label={`Ver ${r.list.length}`} kind="main" onClick={onClose} />
+        <Btn label={msg('filtros.quitar_filtros')} onClick={() => refilter(noFilters())} />
+        <Btn label={msg('filtros.ver', { n: r.list.length })} kind="main" onClick={onClose} />
       </div>
     </Modal>
   );

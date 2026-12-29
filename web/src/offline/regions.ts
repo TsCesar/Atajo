@@ -5,6 +5,7 @@
  * `regiones/<id>/<fichero>` (MainActivity los sirve, descomprimiendo los .gz). Solo se mantiene
  * cargada en memoria una región a la vez.
  */
+import { msg } from '../i18n/index.ts';
 import { enabled } from '../state/features.ts';
 import { signal } from '@preact/signals';
 import { setOfflineRouting, type RouteRequest } from '../api/routing.ts';
@@ -94,7 +95,7 @@ export const regionFor = (points: P[], file?: string) => regionIn(installed.valu
 const url = (id: string, f: string) => `regiones/${encodeURIComponent(id)}/${f}`;
 async function fetchBuf(u: string): Promise<ArrayBuffer> {
   const r = await fetch(u);
-  if (!r.ok) throw new Error(`No se ha podido leer ${u} (${r.status})`);
+  if (!r.ok) throw new Error(msg('mapas.no_se_ha_podido_leer', { u, codigo: r.status }));
   return r.arrayBuffer();
 }
 
@@ -111,7 +112,7 @@ async function missingAt(p: P): Promise<string> {
   const z = await zoneAt(p).catch(() => null);
   if (z) return `«${z.zone.n}»${z.zone.n === z.country.n ? '' : ` (${z.country.n})`}`;
   const pr = provinceAt(p);
-  return pr ? `«${pr.name}»` : 'esa zona';
+  return pr ? `«${pr.name}»` : msg('mapas.esa_zona');
 }
 
 /** Dos países que ninguna red de carreteras une (España y Marruecos): faltar la red no es que falte por descargar. */

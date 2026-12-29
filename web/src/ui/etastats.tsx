@@ -10,10 +10,10 @@ import { set, settings } from '../state/settings.ts';
 import { Btn, Row, Toggle } from './kit.tsx';
 import { Cards } from './panels.tsx';
 
-const KINDS: { id: RoadKind; label: string }[] = [{ id: 'urbana', label: 'Ciudad' }, { id: 'carretera', label: 'Carretera' }, { id: 'autovia', label: 'Autovía y autopista' }];
+const KINDS: { id: RoadKind; label: string }[] = [{ id: 'urbana', label: msg('llegada.ciudad') }, { id: 'carretera', label: msg('llegada.carretera') }, { id: 'autovia', label: msg('llegada.autovia_y_autopista') }];
 const BANDS: { id: Band; label: string }[] = [
-  { id: 'madrugada', label: 'Madrugada (0–6 h)' }, { id: 'manana', label: 'Mañana (6–10 h)' }, { id: 'mediodia', label: 'Mediodía (10–16 h)' },
-  { id: 'tarde', label: 'Tarde (16–20 h)' }, { id: 'noche', label: 'Noche (20–24 h)' }, { id: 'finde', label: 'Fin de semana (8–22 h)' },
+  { id: 'madrugada', label: msg('llegada.madrugada_0_6_h') }, { id: 'manana', label: msg('llegada.manana_6_10_h') }, { id: 'mediodia', label: msg('llegada.mediodia_10_16_h') },
+  { id: 'tarde', label: msg('llegada.tarde_16_20_h') }, { id: 'noche', label: msg('llegada.noche_20_24_h') }, { id: 'finde', label: msg('llegada.fin_de_semana_8_22_h') },
 ];
 const pct = (f: number) => `${f >= 1 ? '+' : '−'}${Math.abs(Math.round((f - 1) * 100))} %`;
 const min = (s: number) => Math.max(1, Math.round(s / 60));
@@ -39,14 +39,14 @@ function Diverging({ rows, label }: { rows: { label: string; f: number | null; o
     <figure class="dv" aria-label={label}>
       <dl>
         {rows.map((r) => (
-          <div key={r.label} class="dv-row" title={r.f === null ? undefined : `${r.label}: ${pct(r.f)} frente a lo previsto (${fmtDur(r.obs)} de conducción observadas)`}>
+          <div key={r.label} class="dv-row" title={r.f === null ? undefined : msg('llegada.frente_a_lo_previsto_de_conduccion', { que: r.label, pct: pct(r.f), dur: fmtDur(r.obs) })}>
             <dt>{r.label}</dt>
-            <dd class={r.f === null ? 'none' : ''}>{r.f === null ? 'Pocos datos' : pct(r.f)}</dd>
+            <dd class={r.f === null ? 'none' : ''}>{r.f === null ? msg('llegada.pocos_datos') : pct(r.f)}</dd>
             {r.f !== null && <span class="dv-bar" aria-hidden="true"><i class={r.f >= 1 ? 'slow' : 'fast'} style={{ width: `${Math.max(1, (Math.abs(r.f - 1) / max) * 50).toFixed(1)}%` }} /></span>}
           </div>
         ))}
       </dl>
-      {rows.some((r) => r.f !== null) && <figcaption>Hacia la derecha, tardas más de lo previsto; hacia la izquierda, menos.</figcaption>}
+      {rows.some((r) => r.f !== null) && <figcaption>{msg('llegada.hacia_la_derecha_tardas_mas_de_lo')}</figcaption>}
     </figure>
   );
 }
@@ -56,16 +56,16 @@ function Trips({ list }: { list: TripRecord[] }) {
   const l = list.slice(-10), W = 320, row = 30, max = Math.max(...l.flatMap((t) => [t.base, t.learned, t.real])) || 1;
   const x = (s: number) => 8 + (s / max) * (W - 24);
   return (
-    <figure class="viz" aria-label="Viaje a viaje">
+    <figure class="viz" aria-label={msg('llegada.viaje_a_viaje')}>
       <div class="viz-legend">
-        <span><i class="viz-m base" />Servidor</span><span><i class="viz-m mine" />Tu previsión</span><span><i class="viz-m real" />Real</span>
+        <span><i class="viz-m base" />{msg('llegada.servidor')}</span><span><i class="viz-m mine" />{msg('llegada.tu_prevision')}</span><span><i class="viz-m real" />{msg('llegada.real')}</span>
       </div>
-      <svg viewBox={`0 0 ${W} ${l.length * row + 8}`} role="img" aria-label="Minutos previstos y reales de los últimos viajes">
+      <svg viewBox={`0 0 ${W} ${l.length * row + 8}`} role="img" aria-label={msg('llegada.minutos_previstos_y_reales_de_los')}>
         {l.map((t, i) => {
           const y = i * row + 16, d = new Date(t.t);
           return (
             <g key={t.t}>
-              <title>{`${when(d)}: previsto ${min(t.base)} min, tu previsión ${t.personal ? min(t.learned) + ' min' : 'sin datos'}, real ${min(t.real)} min`}</title>
+              <title>{msg('llegada.previsto_min_tu_prevision_real_min', { cuando: when(d), servidor: min(t.base), tuya: t.personal ? min(t.learned) + ' min' : msg('llegada.sin_datos'), real: min(t.real) })}</title>
               <line x1={x(Math.min(t.base, t.real, t.learned))} x2={x(Math.max(t.base, t.real, t.learned))} y1={y} y2={y} class="viz-grid" />
               <rect x={x(t.base) - 5} y={y - 5} width="10" height="10" class="viz-m base" />
               {t.personal && <path d={`M${x(t.learned)},${y - 6} L${x(t.learned) + 6},${y + 5} L${x(t.learned) - 6},${y + 5} Z`} class="viz-m mine" />}
@@ -92,45 +92,40 @@ export function EtaStats() {
     say(done);
   };
   return (
-    <Cards title="Llegada según tus viajes">
-      <Toggle on={st.etaLearn} label="Aprender de mis viajes" sub="Solo en este teléfono. Compara lo previsto con lo que tardas en coche o moto" onChange={(v) => set({ etaLearn: v })} />
+    <Cards title={msg('llegada.llegada_segun_tus_viajes')}>
+      <Toggle on={st.etaLearn} label={msg('comun.aprender_de_mis_viajes')} sub={msg('llegada.solo_en_este_telefono_compara_lo')} onChange={(v) => set({ etaLearn: v })} />
       <p class="fine">
-        {m.trips ? `${m.trips} ${m.trips === 1 ? 'viaje aprendido' : 'viajes aprendidos'}.` : 'Todavía no hay viajes.'} Con {MIN_TRIPS} viajes o más se corrige la hora de llegada; durante el viaje,
-        además, se ajusta a cómo vas en cada tipo de vía. Las paradas de más de 2 minutos no cuentan. Nunca supone ir por encima del límite.
-      </p>
+        {m.trips ? msg('llegada.viaje_aprendido', { n: m.trips }) : msg('llegada.todavia_no_hay_viajes')}{' '}{msg('llegada.con_viajes_o_mas_se_corrige_la_hora_de', { min: MIN_TRIPS })}</p>
 
-      <h3 class="sec">¿Acierta más?</h3>
+      <h3 class="sec">{msg('llegada.acierta_mas')}</h3>
       {acc.n === 0 ? (
-        <p class="hint">Aún no se puede saber: hace falta terminar viajes con previsión personal (a partir del viaje {MIN_TRIPS + 1}).</p>
+        <p class="hint">{msg('llegada.aun_no_se_puede_saber_hace_falta', { min: MIN_TRIPS + 1 })}</p>
       ) : (
         <>
-          <p class="hint">
-            En {acc.n} {acc.n === 1 ? 'viaje' : 'viajes'} con previsión personal, el error medio fue del {Math.round(acc.learned * 100)} % con tu previsión y del {Math.round(acc.base * 100)} % con la del servidor.
-            {acc.n < 5 ? ' Con tan pocos viajes la comparación no es fiable.' : ''}
-          </p>
-          <p class="fine">Cada previsión se calcula al salir, antes de aprender de ese viaje: se mide con viajes que el modelo no había visto.</p>
+          <p class="hint">{msg('llegada.en_viaje_con_prevision_personal_el', { n: acc.n, tuya: Math.round(acc.learned * 100), servidor: Math.round(acc.base * 100), n2: acc.n < 5 })}</p>
+          <p class="fine">{msg('llegada.cada_prevision_se_calcula_al_salir')}</p>
         </>
       )}
 
-      <h3 class="sec">Por tipo de vía</h3>
-      <Diverging label="Tiempo real frente al previsto, por tipo de vía" rows={KINDS.map((k) => ({ label: k.label, f: f(byKind, k.id)?.f ?? null, obs: f(byKind, k.id)?.obs ?? 0 }))} />
-      <h3 class="sec">Por franja horaria</h3>
-      <Diverging label="Tiempo real frente al previsto, por franja horaria" rows={BANDS.map((b) => ({ label: b.label, f: f(byBand, b.id)?.f ?? null, obs: f(byBand, b.id)?.obs ?? 0 }))} />
-      <p class="fine">Ahora es {BANDS.find((b) => b.id === bandAt(Date.now()))!.label.toLowerCase()}.</p>
+      <h3 class="sec">{msg('llegada.por_tipo_de_via')}</h3>
+      <Diverging label={msg('llegada.tiempo_real_frente_al_previsto_por')} rows={KINDS.map((k) => ({ label: k.label, f: f(byKind, k.id)?.f ?? null, obs: f(byKind, k.id)?.obs ?? 0 }))} />
+      <h3 class="sec">{msg('llegada.por_franja_horaria')}</h3>
+      <Diverging label={msg('llegada.tiempo_real_frente_al_previsto_por_2')} rows={BANDS.map((b) => ({ label: b.label, f: f(byBand, b.id)?.f ?? null, obs: f(byBand, b.id)?.obs ?? 0 }))} />
+      <p class="fine">{msg('llegada.ahora_es', { que: BANDS.find((b) => b.id === bandAt(Date.now()))!.label.toLowerCase() })}</p>
 
-      <h3 class="sec">Viaje a viaje</h3>
-      {trips.length ? <Trips list={trips} /> : <p class="hint">Los viajes terminados aparecerán aquí.</p>}
+      <h3 class="sec">{msg('llegada.viaje_a_viaje')}</h3>
+      {trips.length ? <Trips list={trips} /> : <p class="hint">{msg('llegada.los_viajes_terminados_apareceran_aqui')}</p>}
       {[...trips].reverse().slice(0, 30).map((t) => (
         <Row
           key={t.t}
           title={`${when(t.t, { day: 'numeric', month: 'short' })}, ${clock(t.t)} · ${unit(t.km, 'kilometer', 1)}`}
-          sub={`Servidor ${min(t.base)} min · Tuya ${t.personal ? `${min(t.learned)} min` : 'sin datos'} · Real ${min(t.real)} min${t.longStops ? ` · ${t.longStops} ${t.longStops === 1 ? 'parada larga' : 'paradas largas'} (${fmtDur(t.longStopS)}, no cuentan)` : ''}`}
-          end={<Btn n="trash" label="Borrar este viaje" hideLabel kind="plain" onClick={() => { forgetTrip(t.t); say('Viaje borrado'); }} />}
+          sub={msg('llegada.servidor_min_tuya_real_min', { servidor: min(t.base), tuya: t.personal ? `${min(t.learned)} min` : msg('llegada.sin_datos'), real: min(t.real), n: t.longStops ? ` · ${msg('llegada.parada_larga_no_cuentan', { n: t.longStops, dur: fmtDur(t.longStopS) })}` : '' })}
+          end={<Btn n="trash" label={msg('llegada.borrar_este_viaje')} hideLabel kind="plain" onClick={() => { forgetTrip(t.t); say(msg('llegada.viaje_borrado')); }} />}
         />
       ))}
       <p class="fine">{Number.isFinite(days) ? msg('llegada.guardan_dias', { n: days }) : msg('llegada.guardan_todos')}</p>
       <div class="dl-acts pad">
-        <Btn n="trash" label={sure.value === 'all' ? 'Toca otra vez para borrarlo todo' : 'Borrar lo aprendido y el historial'} kind={sure.value === 'all' ? 'danger' : 'soft'} onClick={() => confirm('all', forgetEta, 'Aprendizaje borrado')} />
+        <Btn n="trash" label={sure.value === 'all' ? msg('llegada.toca_otra_vez_para_borrarlo_todo') : msg('llegada.borrar_lo_aprendido_y_el_historial')} kind={sure.value === 'all' ? 'danger' : 'soft'} onClick={() => confirm('all', forgetEta, msg('comun.aprendizaje_borrado'))} />
       </div>
     </Cards>
   );

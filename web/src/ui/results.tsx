@@ -1,3 +1,4 @@
+import { kindName } from '../i18n/kinds.ts';
 import { Rich } from './rich.tsx';
 import { low, msg } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
@@ -22,12 +23,12 @@ import { Btn, Choice, Icon, PlaceIcon, Row, Sheet, Spinner, type IconName } from
 
 /** Dónde se busca, de lo más usado a lo menos. */
 const SCOPES: { k: Scope['kind']; label: string; n: IconName }[] = [
-  { k: 'near', label: 'Cerca de mí', n: 'navigation-arrow' },
-  { k: 'muni', label: 'Todo el municipio', n: 'buildings' },
-  { k: 'region', label: 'Provincia', n: 'map-trifold' },
-  { k: 'view', label: 'Zona visible', n: 'frame-corners' },
-  { k: 'route', label: 'En mi ruta', n: 'path' },
-  { k: 'dest', label: 'Alrededor del destino', n: 'flag-checkered' },
+  { k: 'near', label: msg('resultados.cerca_de_mi'), n: 'navigation-arrow' },
+  { k: 'muni', label: msg('comun.todo_el_municipio'), n: 'buildings' },
+  { k: 'region', label: msg('resultados.provincia'), n: 'map-trifold' },
+  { k: 'view', label: msg('resultados.zona_visible'), n: 'frame-corners' },
+  { k: 'route', label: msg('resultados.en_mi_ruta'), n: 'path' },
+  { k: 'dest', label: msg('resultados.alrededor_del_destino'), n: 'flag-checkered' },
 ];
 
 /** Elegir otro municipio o ciudad (sin red, del nomenclátor de la app) u otro país. */
@@ -40,8 +41,8 @@ function OtherPlace({ mode, onTown, onCountry }: { mode: 'town' | 'country'; onT
   return (
     <div class="other">
       <form class="other-muni" onSubmit={(e) => { e.preventDefault(); if (mode === 'town') { if (towns.value[0]) onTown(towns.value[0]); else if (q.value.trim()) onTown(q.value.trim()); } else if (list[0]) onCountry(list[0].cc); }}>
-        <input type="search" enterkeyhint="search" placeholder={mode === 'town' ? 'Ciudad o municipio de cualquier país' : 'País'} aria-label={mode === 'town' ? 'Municipio donde buscar' : 'País donde buscar'} value={q.value} onInput={(e) => type(e.currentTarget.value)} autoFocus />
-        <Btn label="Buscar" kind="main" />
+        <input type="search" enterkeyhint="search" placeholder={mode === 'town' ? msg('resultados.ciudad_o_municipio_de_cualquier_pais') : msg('resultados.pais')} aria-label={mode === 'town' ? msg('resultados.municipio_donde_buscar') : msg('resultados.pais_donde_buscar')} value={q.value} onInput={(e) => type(e.currentTarget.value)} autoFocus />
+        <Btn label={msg('resultados.buscar')} kind="main" />
       </form>
       {mode === 'town' && towns.value.map((t) => <Row key={`${t.name}${t.at}`} lead={<Icon n="map-pin-area" s={20} />} title={t.name} sub={countryName(t.cc)} onClick={() => onTown(t)} />)}
       {mode === 'country' && list.map((c) => <Row key={c.cc} lead={<Icon n="globe" s={20} />} title={c.name} onClick={() => onCountry(c.cc)} />)}
@@ -80,7 +81,7 @@ export function Results() {
   const apart = sc.kind === 'muni' && both && r.who === 'all' && r.sort === 'near', rows = r.list.slice(0, r.shown);
   // En otra ciudad, saber que todas están a 246 km no dice cuál está más a mano: allí se cuenta desde el centro, que es como van ordenadas
   const there = !r.route && r.at && (sc.kind === 'muni' || sc.kind === 'place') && (!m || dist(m, r.at) > 30000) ? r.at : null;
-  const row = (p: Place) => <ResultRow key={p.id} p={p} at={m} from={there} of={sc.kind === 'muni' ? 'del centro' : undefined} on={p.id === sel} town={h && !apart && isHere(p, h) === false ? p.town ?? p.tags?.['addr:city'] : undefined} onClick={() => { selectResult(p.id); openPlace(p); }} />;
+  const row = (p: Place) => <ResultRow key={p.id} p={p} at={m} from={there} of={sc.kind === 'muni' ? msg('resultados.del_centro') : undefined} on={p.id === sel} town={h && !apart && isHere(p, h) === false ? p.town ?? p.tags?.['addr:city'] : undefined} onClick={() => { selectResult(p.id); openPlace(p); }} />;
   const inside = apart ? rows.filter((p) => isHere(p, h!) !== false) : rows, outside = apart ? rows.filter((p) => isHere(p, h!) === false) : [];
   return (
     <Sheet
@@ -95,11 +96,11 @@ export function Results() {
               <p class="place-kind" aria-live="polite">{count}</p>
             </div>
             {total > 0 && <FilterButton />}
-            <Btn n="x" label="Cerrar" hideLabel onClick={back} />
+            <Btn n="x" label={msg('comun.cerrar')} hideLabel onClick={back} />
           </div>
           {!!r.pre?.others?.length && (
             <div class="senses">
-              <span>¿O buscabas?</span>
+              <span>{msg('resultados.o_buscabas')}</span>
               {r.pre.others.map((o) => {
                 const c = CATEGORIES.find((x) => x.id === o.category);
                 // Al cambiar, lo que se veía queda como la otra posibilidad
@@ -107,7 +108,7 @@ export function Results() {
               })}
             </div>
           )}
-          <div class="scopes" role="tablist" aria-label="Dónde buscar">
+          <div class="scopes" role="tablist" aria-label={msg('resultados.donde_buscar')}>
             {SCOPES.filter((x) => (x.k !== 'route' || r.route || sc.kind === 'route' || plan.value.routes.length) && (x.k !== 'dest' || plan.value.stops.length)).map((x) => (
               <button type="button" role="tab" aria-selected={sc.kind === x.k && !('name' in sc && sc.name)} class={sc.kind === x.k && !('name' in sc && sc.name) ? 'on' : ''} key={x.k} onClick={() => pick(x.k)}>
                 <Icon n={x.n} s={16} />
@@ -116,47 +117,47 @@ export function Results() {
             ))}
             <button type="button" role="tab" aria-selected={sc.kind === 'place' || ('name' in sc && !!sc.name)} class={other.value === 'town' || ('name' in sc && sc.name) ? 'on' : ''} onClick={() => (other.value = other.value === 'town' ? null : 'town')}>
               <Icon n="map-pin-area" s={16} />
-              {'name' in sc && sc.name && sc.kind !== 'place' ? r.area ?? sc.name : 'Otro municipio'}
+              {'name' in sc && sc.name && sc.kind !== 'place' ? r.area ?? sc.name : msg('resultados.otro_municipio')}
             </button>
             <button type="button" role="tab" aria-selected={sc.kind === 'country'} class={other.value === 'country' || sc.kind === 'country' ? 'on' : ''} onClick={() => (other.value = other.value === 'country' ? null : 'country')}>
               <Icon n="globe" s={16} />
-              {sc.kind === 'country' ? countryName(sc.cc) : 'Otro país'}
+              {sc.kind === 'country' ? countryName(sc.cc) : msg('resultados.otro_pais')}
             </button>
           </div>
           {both && (
-            <div class="who" role="radiogroup" aria-label="De qué municipio">
-              {([['all', 'Todos', total], ['here', h!.name, mine], ['other', 'Otros municipios', near]] as const).map(([k, t, c]) => (
+            <div class="who" role="radiogroup" aria-label={msg('resultados.de_que_municipio')}>
+              {([['all', msg('resultados.todos'), total], ['here', h!.name, mine], ['other', msg('resultados.otros_municipios'), near]] as const).map(([k, t, c]) => (
                 <button type="button" key={k} role="radio" aria-checked={r.who === k} class={r.who === k ? 'on' : ''} onClick={() => showWho(k)}>{t} <b>{fmtN(c)}</b></button>
               ))}
             </div>
           )}
-          {priced && <div class="acts"><Choice label="Orden" value={r.sort} options={[{ v: 'near', label: 'Más cerca' }, { v: 'cheap', label: 'Más baratas' }]} onChange={(v) => resort(v as 'near' | 'cheap')} /></div>}
+          {priced && <div class="acts"><Choice label={msg('resultados.orden')} value={r.sort} options={[{ v: 'near', label: msg('resultados.mas_cerca') }, { v: 'cheap', label: msg('resultados.mas_baratas') }]} onChange={(v) => resort(v as 'near' | 'cheap')} /></div>}
         </div>
       }
     >
       <div ref={box}>
         {other.value && <OtherPlace mode={other.value} onTown={(t) => { other.value = null; void openCategory(r.cat, typeof t === 'string' ? { kind: 'muni', name: t } : { kind: 'muni', name: t.name, cc: t.cc, at: t.at }, r.pre); }} onCountry={(cc) => { other.value = null; void openCategory(r.cat, { kind: 'country', cc }, r.pre); }} />}
-        {!online.value && total > 0 && <p class="s-note"><Icon n="wifi-slash" s={16} />Mostrando resultados disponibles sin conexión</p>}
-        {r.loading && !total && <Spinner label="Buscando establecimientos cercanos…" />}
-        {r.error && <div class="hint retry"><p>{r.error}</p><Btn n="arrows-clockwise" label="Reintentar" kind="main" onClick={retry} /></div>}
+        {!online.value && total > 0 && <p class="s-note"><Icon n="wifi-slash" s={16} />{msg('comun.mostrando_resultados_disponibles_sin')}</p>}
+        {r.loading && !total && <Spinner label={msg('comun.buscando_establecimientos_cercanos')} />}
+        {r.error && <div class="hint retry"><p>{r.error}</p><Btn n="arrows-clockwise" label={msg('comun.reintentar')} kind="main" onClick={retry} /></div>}
         {!r.loading && !r.error && !total && (
           <div class="hint">
             <p>{r.route ? msg('resultados.no_ruta', { que: what, dist: fmtDist(150000) }) : sc.kind === 'muni' ? <Rich k={r.area ? 'resultados.no_municipio' : 'resultados.no_municipio_sin'} v={{ que: what, sitio: r.area }} /> : msg('resultados.no_donde', { que: what, donde: where })}</p>
             {sc.kind === 'muni' && <Btn n="map-trifold" label={msg(isProvince(land) ? 'resultados.buscar_provincia' : 'resultados.buscar_region')} onClick={() => openCategory(r.cat, { kind: 'region' }, r.pre)} />}
-            {(sc.kind === 'view' || sc.kind === 'region') && <Btn n="navigation-arrow" label="Buscar cerca" onClick={() => openCategory(r.cat, { kind: 'near' }, r.pre)} />}
+            {(sc.kind === 'view' || sc.kind === 'region') && <Btn n="navigation-arrow" label={msg('resultados.buscar_cerca')} onClick={() => openCategory(r.cat, { kind: 'near' }, r.pre)} />}
           </div>
         )}
         {!r.loading && !r.error && total > 0 && !n && filterCount(r.filters) > 0 && (
-          <div class="hint"><p>{r.unsure ? `Ninguno consta como abierto ahora.` : 'Ningún sitio cumple los filtros.'}</p><Btn label="Quitar filtros" onClick={() => refilter(noFilters())} /></div>
+          <div class="hint"><p>{r.unsure ? msg('resultados.ninguno_consta_como_abierto_ahora') : msg('comun.ningun_sitio_cumple_los_filtros')}</p><Btn label={msg('resultados.quitar_filtros')} onClick={() => refilter(noFilters())} /></div>
         )}
         {inside.map(row)}
-        {outside.length > 0 && <h2 class="s-land">En municipios cercanos</h2>}
+        {outside.length > 0 && <h2 class="s-land">{msg('resultados.en_municipios_cercanos')}</h2>}
         {outside.map(row)}
-        {r.unsure > 0 && <Row class="sub" lead={<Icon n="clock" s={20} />} title={r.unsure === 1 ? 'De otro no se conoce el horario' : `De otros ${fmtN(r.unsure)} no se conoce el horario`} sub="Toca para verlos también; llama antes de ir" onClick={() => refilter({ ...r.filters, unsure: true })} />}
-        {r.loading && total > 0 && <Spinner label={h && sc.kind !== 'route' ? `Buscando más en ${h.name}…` : 'Buscando más lugares…'} />}
-        {!r.loading && (n > r.shown ? <Btn class="more" label={`Mostrar más (${fmtN(n - r.shown)}${r.more ? ' o más' : ''})`} onClick={() => void showMore()} /> : r.more && total > 0 && <Btn class="more" n="magnifying-glass" label="Buscar más lejos" onClick={() => void showMore()} />)}
+        {r.unsure > 0 && <Row class="sub" lead={<Icon n="clock" s={20} />} title={r.unsure === 1 ? msg('resultados.de_otro_no_se_conoce_el_horario') : msg('resultados.de_otros_no_se_conoce_el_horario', { n: fmtN(r.unsure) })} sub={msg('resultados.toca_para_verlos_tambien_llama_antes')} onClick={() => refilter({ ...r.filters, unsure: true })} />}
+        {r.loading && total > 0 && <Spinner label={h && sc.kind !== 'route' ? msg('resultados.buscando_mas_en', { nombre: h.name }) : msg('comun.buscando_mas_lugares')} />}
+        {!r.loading && (n > r.shown ? <Btn class="more" label={msg('resultados.mostrar_mas_o_mas', { n: fmtN(n - r.shown), resto: !!(r.more) })} onClick={() => void showMore()} /> : r.more && total > 0 && <Btn class="more" n="magnifying-glass" label={msg('resultados.buscar_mas_lejos')} onClick={() => void showMore()} />)}
         {!r.loading && r.weak.length > 0 && (
-          <Row class="sub" lead={<Icon n="seal-question" s={20} />} title={r.weak.length === 1 ? 'Ver uno sin confirmar' : `Ver ${r.weak.length} sin confirmar`} sub="Los da una sola fuente: puede que ya no existan" onClick={showWeak} />
+          <Row class="sub" lead={<Icon n="seal-question" s={20} />} title={r.weak.length === 1 ? msg('resultados.ver_uno_sin_confirmar') : msg('resultados.ver_sin_confirmar', { floja: r.weak.length })} sub={msg('resultados.los_da_una_sola_fuente_puede_que_ya_no')} onClick={showWeak} />
         )}
         {!r.loading && r.notes.map((x) => <p class="hint small" key={x}>{x}</p>)}
         {!r.loading && !r.route && total > 0 && (m || there) && <p class="s-foot">{there ? msg('resultados.recta_desde', { sitio: sc.kind === 'place' ? sc.name : r.area ? msg('resultados.centro_de', { sitio: r.area }) : msg('resultados.centro') }) : msg('resultados.recta')} {msg('resultados.carretera')}</p>}
@@ -175,8 +176,8 @@ export const ResultRow = ({ p, at, from, of, on, town, onClick }: { p: Place; at
       class={on ? 'sel' : ''}
       lead={<i class="dot"><PlaceIcon n={p.icon} /></i>}
       title={p.name}
-      sub={<>{st && st.tone !== 'ok' && st.short ? <em class="no">{st.short} </em> : x.open !== null && <em class={x.open ? 'yes' : 'no'}>{msg(x.open ? 'horas.abierto' : 'horas.cerrado')} </em>}{p.live && recent(p.live) && <em class="yes">{msg('resultados.nuevo')} </em>}{town && <em class="town">{town} </em>}{route}{[p.local, (town && p.address === town ? '' : p.address) || p.kind, placedBy(p)?.short].filter(Boolean).join(', ')}</>}
-      end={<>{price && <b class="price">{fmtPrice(price)}</b>}<span>{ahead !== undefined ? `en ${fmtDist(ahead)}` : from ? fmtDist(dist(from, p.at)) : at ? fmtDist(dist(at, p.at)) : ''}</span>{from && of && ahead === undefined && <small>{of}</small>}</>}
+      sub={<>{st && st.tone !== 'ok' && st.short ? <em class="no">{st.short} </em> : x.open !== null && <em class={x.open ? 'yes' : 'no'}>{msg(x.open ? 'horas.abierto' : 'horas.cerrado')} </em>}{p.live && recent(p.live) && <em class="yes">{msg('resultados.nuevo')} </em>}{town && <em class="town">{town} </em>}{route}{[p.local, (town && p.address === town ? '' : p.address) || kindName(p.kind), placedBy(p)?.short].filter(Boolean).join(', ')}</>}
+      end={<>{price && <b class="price">{fmtPrice(price)}</b>}<span>{ahead !== undefined ? msg('resultados.en', { dist: fmtDist(ahead) }) : from ? fmtDist(dist(from, p.at)) : at ? fmtDist(dist(at, p.at)) : ''}</span>{from && of && ahead === undefined && <small>{of}</small>}</>}
       onClick={onClick}
     />
   );
@@ -186,5 +187,5 @@ export const ResultRow = ({ p, at, from, of, on, town, onClick }: { p: Place; at
 export function HereButton() {
   const r = results.value;
   if (!r || r.route || !mapMoved.value || screen.value.id !== 'results' || !view.map) return null;
-  return <button type="button" class="here-btn" onClick={() => void openCategory(r.cat, { kind: 'view' }, r.pre)}><Icon n="magnifying-glass" s={18} />Buscar aquí</button>;
+  return <button type="button" class="here-btn" onClick={() => void openCategory(r.cat, { kind: 'view' }, r.pre)}><Icon n="magnifying-glass" s={18} />{msg('resultados.buscar_aqui')}</button>;
 }

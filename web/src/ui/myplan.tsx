@@ -1,3 +1,4 @@
+import { msg } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { billing } from '../billing/billing.ts';
@@ -6,10 +7,10 @@ import { Icon, Row } from './kit.tsx';
 import { Cards } from './panels.tsx';
 
 const PLANS: [Tier, string, string][] = [
-  ['free', 'Atajo Free', 'Navegación y búsqueda. Gratis siempre'],
-  ['premium', 'Atajo Premium', 'Turismo y funciones avanzadas. Incluido, sin coste'],
-  ['truck', 'Atajo Truck', 'Transporte profesional. Incluido, sin coste'],
-  ['business', 'Atajo Business', 'Empresas y flotas. Incluido lo que ya existe, sin coste'],
+  ['free', msg('cuenta.atajo_free'), msg('cuenta.navegacion_y_busqueda_gratis_siempre')],
+  ['premium', msg('cuenta.atajo_premium'), msg('cuenta.turismo_y_funciones_avanzadas_incluido')],
+  ['truck', msg('cuenta.atajo_truck'), msg('cuenta.transporte_profesional_incluido_sin')],
+  ['business', msg('cuenta.atajo_business'), msg('cuenta.empresas_y_flotas_incluido_lo_que_ya')],
 ];
 
 /**
@@ -21,20 +22,20 @@ export function MyPlan() {
   useEffect(() => void billing.available().then((v) => (can.value = v)), []);
   const b = bucket();
   return (
-    <Cards title="Tu plan">
-      <p class="lead">{LAUNCH_FREE ? 'Durante el lanzamiento, Atajo es gratis y completo: todas las funciones incluidas, sin anuncios, sin cuentas y sin cobros.' : 'Funciones de tu plan.'}</p>
+    <Cards title={msg('cuenta.tu_plan')}>
+      <p class="lead">{LAUNCH_FREE ? msg('cuenta.durante_el_lanzamiento_atajo_es_gratis') : msg('cuenta.funciones_de_tu_plan')}</p>
       {PLANS.map(([tier, name, about]) => (
         <section class="set" key={tier}>
           <h3 class="sec">{name}</h3>
           <div class="card">{featureList().filter((f) => f.tier === tier).map((f) => {
-            const why = !f.on ? 'Desactivada temporalmente' : b >= f.rollout ? 'Llegará pronto a tu teléfono' : undefined;
+            const why = !f.on ? msg('cuenta.desactivada_temporalmente') : b >= f.rollout ? msg('cuenta.llegara_pronto_a_tu_telefono') : undefined;
             return <Row key={f.id} lead={<Icon n={enabled(f.id) ? 'check' : 'clock'} s={20} />} title={f.name} sub={why} />;
           })}</div>
           <p class="fine">{about}</p>
         </section>
       ))}
-      <h3 class="sec">Compras</h3>
-      <p class="fine">{can.value === false || can.value === null ? 'No hay compras: esta versión no tiene ningún sistema de cobro.' : 'Compras disponibles.'} Nada de lo que usas hoy dejará de funcionar sin avisar antes.</p>
+      <h3 class="sec">{msg('cuenta.compras')}</h3>
+      <p class="fine">{msg('cuenta.no_hay_compras_esta_version_no_tiene', { puede: !!(can.value === false || can.value === null) })}</p>
     </Cards>
   );
 }

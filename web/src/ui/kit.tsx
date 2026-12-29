@@ -1,3 +1,4 @@
+import { msg } from '../i18n/index.ts';
 import { signal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -232,7 +233,7 @@ export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, 
   return (
     <div ref={box} onScroll={seen} class={`sheet ${side ? 'side' : ''} ${low ? 'low' : ''}`} style={side ? { height: low ? 'auto' : `${h}px`, ...(low ? { maxHeight: `${max}px` } : {}), bottom: `${lift}px`, transform: 'none' } : { height: `${max}px`, transform: `translateY(${max - h}px)` }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       <div ref={headEl} class="sheet-head" onClick={(e) => (e.target as HTMLElement).classList.contains('grab') && toggle()}>
-        <div class="grab" role="button" tabIndex={0} aria-label={at === 0 ? 'Ampliar el panel' : 'Reducir el panel'} aria-expanded={at > 0} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), toggle())} />
+        <div class="grab" role="button" tabIndex={0} aria-label={at === 0 ? msg('kit.ampliar_el_panel') : msg('kit.reducir_el_panel')} aria-expanded={at > 0} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), toggle())} />
         {head}
       </div>
       {children && (
@@ -255,7 +256,7 @@ export function Modal({ title, onClose, children, class: c }: { title?: string; 
         {title && (
           <div class="modal-head">
             <h2>{title}</h2>
-            <Btn n="x" label="Cerrar" hideLabel kind="plain" onClick={onClose} />
+            <Btn n="x" label={msg('comun.cerrar')} hideLabel kind="plain" onClick={onClose} />
           </div>
         )}
         {children}

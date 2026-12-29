@@ -55,28 +55,28 @@ function Country({ c, world, onClose }: { c: WorldCountry; world: World; onClose
   const rest = whole.value ? left(whole.value) : 0, nets = world.redes.filter((n) => n.ccs.includes(c.cc) && !has(n.id, n.v));
   return (
     <div class="zone-detail">
-      <div class="dl-head"><b>{c.n}</b><Btn n="x" label="Cerrar" hideLabel kind="plain" onClick={() => onClose()} /></div>
-      <p class="fine">Datos del {fmtDay(c.v)}. Incluye mapa, cálculo y recálculo de rutas y búsqueda de direcciones sin conexión.</p>
-      {det === undefined && <Spinner label="Consultando" />}
-      {det === null && <p class="fine warn">No se ha podido leer la lista de zonas. Comprueba la conexión y vuelve a entrar.</p>}
+      <div class="dl-head"><b>{c.n}</b><Btn n="x" label={msg('comun.cerrar')} hideLabel kind="plain" onClick={() => onClose()} /></div>
+      <p class="fine">{msg('mapas.datos_del_incluye_mapa_calculo_y', { dia: fmtDay(c.v) })}</p>
+      {det === undefined && <Spinner label={msg('mapas.consultando')} />}
+      {det === null && <p class="fine warn">{msg('mapas.no_se_ha_podido_leer_la_lista_de_zonas')}</p>}
       {det && whole.value && (
         <>
-          <Toggle on={places.value} label="Incluir lugares" sub="Comercios, servicios y sitios para visitar, con sus horarios. Se actualizan aparte" onChange={(v) => (places.value = v)} />
-          {rest === 0 ? <p class="fine"><Icon n="check" s={16} /> Ya está todo descargado y al día.</p> : <Btn n="download-simple" kind="main" disabled={running} label={running ? 'Descargando…' : `Descargar ${c.n} (${mb(rest)})`} onClick={(e) => launch(whole.value!, e.currentTarget as Element) && onClose(true)} />}
-          {nets.map((n) => <Row key={n.id} lead={<Icon n="road-horizon" s={20} />} title={n.n} sub={`Para rutas sin conexión entre países · ${mb(Object.values(n.files).reduce((s, f) => s + f[1], 0))}`} end={<Icon n="download-simple" s={18} />} onClick={() => launch({ group: { id: n.id, name: n.n, kind: 'red', bbox: n.b, members: [n.id] }, entries: [netEntry(n)] })} />)}
+          <Toggle on={places.value} label={msg('mapas.incluir_lugares')} sub={msg('mapas.comercios_servicios_y_sitios_para')} onChange={(v) => (places.value = v)} />
+          {rest === 0 ? <p class="fine"><Icon n="check" s={16} />{' '}{msg('mapas.ya_esta_todo_descargado_y_al_dia')}</p> : <Btn n="download-simple" kind="main" disabled={running} label={running ? msg('mapas.descargando') : msg('mapas.descargar', { n: c.n, tam: mb(rest) })} onClick={(e) => launch(whole.value!, e.currentTarget as Element) && onClose(true)} />}
+          {nets.map((n) => <Row key={n.id} lead={<Icon n="road-horizon" s={20} />} title={n.n} sub={msg('mapas.para_rutas_sin_conexion_entre_paises', { tam: mb(Object.values(n.files).reduce((s, f) => s + f[1], 0)) })} end={<Icon n="download-simple" s={18} />} onClick={() => launch({ group: { id: n.id, name: n.n, kind: 'red', bbox: n.b, members: [n.id] }, entries: [netEntry(n)] })} />)}
           {det.zonas.length > 1 && (
             <>
-              <h4>O solo una parte</h4>
+              <h4>{msg('mapas.o_solo_una_parte')}</h4>
               {regionsOf(det).map((r) => {
                 const on = r.zones.every((z) => sel.value.has(z.id)), some = !on && r.zones.some((z) => sel.value.has(z.id));
                 return (
                   <div key={r.name}>
-                    <Row lead={<span class={`check ${on ? 'on' : some ? 'some' : ''}`} role="checkbox" aria-checked={on}>{on && <Icon n="check" s={14} />}</span>} title={r.name} sub={`${r.zones.length > 1 ? `${r.zones.length} zonas · ` : ''}${mb(r.bytes)}${r.zones.every((z) => has(z.id, z.v)) ? ' · descargada' : ''}`} end={r.zones.length > 1 ? <button type="button" class="btn plain only" aria-label={`Ver las zonas de ${r.name}`} onClick={(e) => { e.stopPropagation(); open.value = open.value === r.name ? '' : r.name; }}><Icon n={open.value === r.name ? 'caret-up' : 'caret-down'} s={18} /></button> : undefined} onClick={() => toggle(r.zones)} />
-                    {open.value === r.name && r.zones.map((z) => <Row key={z.id} class="sub" lead={<span class={`check ${sel.value.has(z.id) ? 'on' : ''}`} role="checkbox" aria-checked={sel.value.has(z.id)}>{sel.value.has(z.id) && <Icon n="check" s={14} />}</span>} title={z.n} sub={`${mb(sizeOf(z))}${has(z.id, z.v) ? ' · descargada' : ''}`} onClick={() => toggle([z])} />)}
+                    <Row lead={<span class={`check ${on ? 'on' : some ? 'some' : ''}`} role="checkbox" aria-checked={on}>{on && <Icon n="check" s={14} />}</span>} title={r.name} sub={msg('mapas.descargada', { zonas: r.zones.length > 1 ? `${r.zones.length} zonas · ` : '', tam: mb(r.bytes), dur: r.zones.every((z) => has(z.id, z.v)) })} end={r.zones.length > 1 ? <button type="button" class="btn plain only" aria-label={msg('mapas.ver_las_zonas_de', { nombre: r.name })} onClick={(e) => { e.stopPropagation(); open.value = open.value === r.name ? '' : r.name; }}><Icon n={open.value === r.name ? 'caret-up' : 'caret-down'} s={18} /></button> : undefined} onClick={() => toggle(r.zones)} />
+                    {open.value === r.name && r.zones.map((z) => <Row key={z.id} class="sub" lead={<span class={`check ${sel.value.has(z.id) ? 'on' : ''}`} role="checkbox" aria-checked={sel.value.has(z.id)}>{sel.value.has(z.id) && <Icon n="check" s={14} />}</span>} title={z.n} sub={msg('mapas.descargada_2', { tam: mb(sizeOf(z)), mapa: !!(has(z.id, z.v)) })} onClick={() => toggle([z])} />)}
                   </div>
                 );
               })}
-              {part.value && <Btn n="download-simple" kind="main" class="sticky" label={left(part.value) ? `Descargar ${part.value.group.name} (${mb(left(part.value))})` : 'Ya lo tienes descargado'} disabled={!left(part.value)} onClick={(e) => launch(part.value!, e.currentTarget as Element) && onClose(true)} />}
+              {part.value && <Btn n="download-simple" kind="main" class="sticky" label={left(part.value) ? msg('mapas.descargar_2', { nombre: part.value.group.name, tam: mb(left(part.value)) }) : msg('mapas.ya_lo_tienes_descargado')} disabled={!left(part.value)} onClick={(e) => launch(part.value!, e.currentTarget as Element) && onClose(true)} />}
             </>
           )}
         </>
@@ -98,14 +98,14 @@ function RegionPick({ r, c, only, onClose }: { r: Partial<Region> & { name: stri
   const z = zones.value, rest = o.value ? left(o.value) : 0, running = groupJobs.value.some((g) => g.id === o.value?.group.id && groupState(g).state !== 'done');
   return (
     <div class="zone-detail">
-      <div class="dl-head"><b>{r.name}</b><Btn n="x" label="Cerrar" hideLabel kind="plain" onClick={() => onClose()} /></div>
-      {z === undefined && <Spinner label="Calculando el tamaño" />}
-      {(z === null || (z && !z.length)) && <p class="fine warn">{z ? `Los mapas de ${c.n} no están repartidos por regiones: descarga el país entero.` : 'No se ha podido leer la lista de zonas. Comprueba la conexión y vuelve a entrar.'}</p>}
+      <div class="dl-head"><b>{r.name}</b><Btn n="x" label={msg('comun.cerrar')} hideLabel kind="plain" onClick={() => onClose()} /></div>
+      {z === undefined && <Spinner label={msg('mapas.calculando_el_tamano')} />}
+      {(z === null || (z && !z.length)) && <p class="fine warn">{z ? msg('mapas.los_mapas_de_no_estan_repartidos_por', { n: c.n }) : msg('mapas.no_se_ha_podido_leer_la_lista_de_zonas')}</p>}
       {z && z.length > 0 && (
         <>
-          <p class="fine">Datos del {fmtDay(c.v)}. Incluye mapa, cálculo y recálculo de rutas y búsqueda de direcciones sin conexión.{z.length === 1 && !fold(z[0].n).includes(fold(r.name)) ? ` Va dentro de la zona «${z[0].n}».` : ''}</p>
-          {packs.value > 0 && <Toggle on={places.value} label={`Incluir los lugares de ${c.n}`} sub={`Comercios, servicios y sitios para visitar, con sus horarios. Van juntos los de todo el país: ${mb(packs.value)}`} onChange={(v) => (places.value = v)} />}
-          {o.value && (rest === 0 ? <p class="fine"><Icon n="check" s={16} /> Ya está todo descargado y al día.</p> : <Btn n="download-simple" kind="main" disabled={running} label={running ? 'Descargando…' : `Descargar ${r.name} (${mb(rest)})`} onClick={(e) => launch(o.value!, e.currentTarget as Element) && onClose(true)} />)}
+          <p class="fine">{msg('mapas.datos_del_incluye_mapa_calculo_y', { dia: fmtDay(c.v) })}{z.length === 1 && !fold(z[0].n).includes(fold(r.name)) ? ` ${msg('mapas.va_dentro_de_la_zona', { n: z[0].n })}` : ''}</p>
+          {packs.value > 0 && <Toggle on={places.value} label={msg('mapas.incluir_los_lugares_de', { n: c.n })} sub={msg('mapas.comercios_servicios_y_sitios_para_2', { tam: mb(packs.value) })} onChange={(v) => (places.value = v)} />}
+          {o.value && (rest === 0 ? <p class="fine"><Icon n="check" s={16} />{' '}{msg('mapas.ya_esta_todo_descargado_y_al_dia')}</p> : <Btn n="download-simple" kind="main" disabled={running} label={running ? msg('mapas.descargando') : msg('mapas.descargar_2', { nombre: r.name, tam: mb(rest) })} onClick={(e) => launch(o.value!, e.currentTarget as Element) && onClose(true)} />)}
         </>
       )}
     </div>
@@ -128,14 +128,14 @@ function Part({ p, onClose }: { p: Extract<Pick, { k: 'part' }>; onClose: (began
       // Si el corredor cambia de país, la red que los une va incluida
       const w = by.size > 1 ? (await loadWorld()).world : null, net = w && netFor(w, [...by.keys()]);
       if (net) os[0].entries.push(netEntry(net));
-      extra.value = { group: { id: `rutas-${p.kind}-${u.map((x) => x.zone.id).join('-').slice(0, 40)}`, name: `Rutas de ${p.name}`, kind: 'zona', bbox: p.box ?? u[0].zone.b, members: os.flatMap((o) => o.entries.map((e) => e.id)) }, entries: os.flatMap((o) => o.entries).filter((e) => e.kind !== 'red' || u.length > 1) };
+      extra.value = { group: { id: `rutas-${p.kind}-${u.map((x) => x.zone.id).join('-').slice(0, 40)}`, name: msg('mapas.rutas_de_2', { nombre: p.name }), kind: 'zona', bbox: p.box ?? u[0].zone.b, members: os.flatMap((o) => o.entries.map((e) => e.id)) }, entries: os.flatMap((o) => o.entries).filter((e) => e.kind !== 'red' || u.length > 1) };
       extra.value.group.members = extra.value.entries.map((e) => e.id);
     })().catch(() => (zones.value = null));
   }, [p.name]);
   const z = zones.value, busy = tileJob.value && tileJob.value.state !== 'done', rl = extra.value ? left(extra.value) : 0;
   const go = (from: Element) => {
     const all = bytes.value + (routes.value ? rl : 0), free = freeSpace();
-    if (free !== null && free < all * 1.05 + 100e6) return say(`Hacen falta ${mb(all)} libres y en el teléfono quedan ${mb(free)}. Libera espacio y vuelve a intentarlo.`);
+    if (free !== null && free < all * 1.05 + 100e6) return say(msg('mapas.hacen_falta_libres_y_en_el_telefono', { tam: mb(all), tam2: mb(free) }));
     // El mapa del municipio y las rutas de su zona son una sola descarga: una barra y unos botones
     const both = routes.value && !!extra.value && rl > 0;
     if (both) { const why = startGroup({ ...extra.value!.group, name: p.name }, extra.value!.entries); if (why) return say(why); }
@@ -144,14 +144,14 @@ function Part({ p, onClose }: { p: Extract<Pick, { k: 'part' }>; onClose: (began
   };
   return (
     <div class="zone-detail">
-      <div class="dl-head"><b>{p.name}</b><Btn n="x" label="Cerrar" hideLabel kind="plain" onClick={() => onClose()} /></div>
-      {z === undefined && <Spinner label="Calculando el tamaño" />}
-      {z === null && <><p class="fine">Este sitio no está todavía en los mapas publicados. Se puede guardar el mapa por partes, sin rutas nuevas ni búsqueda sin conexión.</p>{chunk(p.keys).map((l, i, a) => <Btn key={i} n="download-simple" label={a.length > 1 ? `Parte ${i + 1} de ${a.length}` : 'Descargar el mapa'} disabled={!!busy} onClick={(e) => { void startTiles({ key: `${p.kind}:${p.name}:${i}`, name: p.name, part: i + 1, parts: a.length, box: a.length === 1 ? p.box : null, list: l }); bornFrom(e.currentTarget as Element); onClose(true); }} />)}</>}
+      <div class="dl-head"><b>{p.name}</b><Btn n="x" label={msg('comun.cerrar')} hideLabel kind="plain" onClick={() => onClose()} /></div>
+      {z === undefined && <Spinner label={msg('mapas.calculando_el_tamano')} />}
+      {z === null && <><p class="fine">{msg('mapas.este_sitio_no_esta_todavia_en_los')}</p>{chunk(p.keys).map((l, i, a) => <Btn key={i} n="download-simple" label={a.length > 1 ? msg('mapas.parte_de', { i: i + 1, a: a.length }) : msg('mapas.descargar_el_mapa')} disabled={!!busy} onClick={(e) => { void startTiles({ key: `${p.kind}:${p.name}:${i}`, name: p.name, part: i + 1, parts: a.length, box: a.length === 1 ? p.box : null, list: l }); bornFrom(e.currentTarget as Element); onClose(true); }} />)}</>}
       {z && (
         <>
-          <p class="fine">{bytes.value < 0 ? 'Calculando el tamaño del mapa…' : `Mapa: ${mb(bytes.value)}.`} Datos del {fmtDay(z[0].zone.v)}.</p>
-          {rl > 0 && <Toggle on={routes.value} label="Con rutas y búsqueda sin conexión" sub={msg('mapas.rutas_de', { zonas: listAnd([...z.map((x) => x.zone.n).slice(0, 3), ...(z.length > 3 ? [msg('mapas.zonas_mas', { n: z.length - 3 })] : [])]), tam: mb(rl) })} onChange={(v) => (routes.value = v)} />}
-          <Btn n="download-simple" kind="main" disabled={bytes.value < 0 || !!busy} label={busy ? 'Hay otra descarga en marcha' : bytes.value < 0 ? 'Calculando…' : `Descargar (${mb(bytes.value + (routes.value ? rl : 0))})`} onClick={(e) => go(e.currentTarget as Element)} />
+          <p class="fine">{bytes.value < 0 ? msg('mapas.calculando_el_tamano_del_mapa') : msg('mapas.mapa_2', { tam: mb(bytes.value) })}{' '}{msg('mapas.datos_del_2', { dia: fmtDay(z[0].zone.v) })}</p>
+          {rl > 0 && <Toggle on={routes.value} label={msg('mapas.con_rutas_y_busqueda_sin_conexion')} sub={msg('mapas.rutas_de', { zonas: listAnd([...z.map((x) => x.zone.n).slice(0, 3), ...(z.length > 3 ? [msg('mapas.zonas_mas', { n: z.length - 3 })] : [])]), tam: mb(rl) })} onChange={(v) => (routes.value = v)} />}
+          <Btn n="download-simple" kind="main" disabled={bytes.value < 0 || !!busy} label={busy ? msg('mapas.hay_otra_descarga_en_marcha') : bytes.value < 0 ? msg('mapas.calculando') : msg('mapas.descargar_3', { tam: mb(bytes.value + (routes.value ? rl : 0)) })} onClick={(e) => go(e.currentTarget as Element)} />
         </>
       )}
     </div>
@@ -163,9 +163,9 @@ function None({ p, onPart, onClose }: { p: Extract<Pick, { k: 'none' }>; onPart:
   const box: BBox = [p.at[0] - 0.3, p.at[1] - 0.22, p.at[0] + 0.3, p.at[1] + 0.22];
   return (
     <div class="zone-detail">
-      <div class="dl-head"><b>{p.name}</b><Btn n="x" label="Cerrar" hideLabel kind="plain" onClick={() => onClose()} /></div>
-      <p class="fine"><em class="tag">Sin generar</em> Su cartografía todavía no se ha preparado para usarla sin conexión: no hay rutas ni búsqueda que descargar. Cuando se publique aparecerá aquí, sin actualizar la aplicación.</p>
-      <Btn n="download-simple" label="Guardar solo el mapa" onClick={() => onPart({ k: 'part', name: p.name, kind: 'Municipio', box, keys: tilesOf(box), at: p.at })} />
+      <div class="dl-head"><b>{p.name}</b><Btn n="x" label={msg('comun.cerrar')} hideLabel kind="plain" onClick={() => onClose()} /></div>
+      <p class="fine"><em class="tag">{msg('mapas.sin_generar')}</em>{' '}{msg('mapas.su_cartografia_todavia_no_se_ha')}</p>
+      <Btn n="download-simple" label={msg('mapas.guardar_solo_el_mapa')} onClick={() => onPart({ k: 'part', name: p.name, kind: 'Municipio', box, keys: tilesOf(box), at: p.at })} />
     </div>
   );
 }
@@ -177,7 +177,7 @@ function OtherLand({ cc, at, onPick }: { cc: string; at: LngLat; onPick: (p: Pic
   const z = useSignal<Awaited<ReturnType<typeof zoneAt>> | undefined>(undefined), name = landName(cc);
   useEffect(() => void spotOf(at).then((x) => (z.value = x)), [cc]);
   const s = z.value;
-  return <Row class={s === null ? 'off' : ''} lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={name} sub={s === undefined ? 'Consultando' : s ? `En los mapas de ${s.country.n} · ${mb(sizeOf(s.zone))}` : OTHERS.find((o) => o[0] === cc)?.[1]} end={s === null ? <Tag t="Sin generar" /> : <Icon n="caret-right" s={18} />} onClick={() => s !== undefined && onPick(s ? { k: 'inside', name, c: s.country, zone: s.zone } : { k: 'none', name, at })} />;
+  return <Row class={s === null ? 'off' : ''} lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={name} sub={s === undefined ? msg('mapas.consultando') : s ? msg('mapas.en_los_mapas_de', { n: s.country.n, tam: mb(sizeOf(s.zone)) }) : OTHERS.find((o) => o[0] === cc)?.[1]} end={s === null ? <Tag t={msg('mapas.sin_generar')} /> : <Icon n="caret-right" s={18} />} onClick={() => s !== undefined && onPick(s ? { k: 'inside', name, c: s.country, zone: s.zone } : { k: 'none', name, at })} />;
 }
 /** Un pueblo que no está en la lista de la aplicación, encontrado preguntando. */
 interface Found { name: string; at: LngLat; cc: string; sub: string }
@@ -225,7 +225,7 @@ export function WorldPicker({ children }: { children?: ComponentChildren }) {
   if (p?.k === 'none') return box(<None p={p} onPart={(x) => (pick.value = x)} onClose={shut} />);
   const text = q.value.trim(), all = w?.paises ?? [], byCc = new Map(all.map((c) => [c.cc, c])), home = here.value?.country;
   const done = (c: WorldCountry) => installed.value.some((r) => r.cc === c.cc && r.kind !== 'lugares' && r.kind !== 'red');
-  const land = (c: WorldCountry) => <Row key={c.cc} lead={many.value ? <span class={`check ${many.value.has(c.cc) ? 'on' : ''}`} role="checkbox" aria-checked={many.value.has(c.cc)}>{many.value.has(c.cc) && <Icon n="check" s={14} />}</span> : <i class="dot"><Icon n="map-trifold" s={18} /></i>} title={c.n} sub={`${mb(c.t)}${c.z > 1 ? ` · ${c.z} zonas` : ''}${done(c) ? ' · algo descargado' : ''}`} end={many.value ? undefined : <Icon n="caret-right" s={18} />} onClick={() => { if (many.value) { const s = new Set(many.value); if (!s.delete(c.cc)) s.add(c.cc); many.value = s; } else pick.value = { k: 'country', c }; }} />;
+  const land = (c: WorldCountry) => <Row key={c.cc} lead={many.value ? <span class={`check ${many.value.has(c.cc) ? 'on' : ''}`} role="checkbox" aria-checked={many.value.has(c.cc)}>{many.value.has(c.cc) && <Icon n="check" s={14} />}</span> : <i class="dot"><Icon n="map-trifold" s={18} /></i>} title={c.n} sub={msg('mapas.algo_descargado', { tam: mb(c.t), z: c.z > 1 ? ` · ${c.z} zonas` : '', done: !!(done(c)) })} end={many.value ? undefined : <Icon n="caret-right" s={18} />} onClick={() => { if (many.value) { const s = new Set(many.value); if (!s.delete(c.cc)) s.add(c.cc); many.value = s; } else pick.value = { k: 'country', c }; }} />;
   const other = (cc: string) => { const o = OTHERS.find((x) => x[0] === cc); return o && !byCc.has(cc) ? <OtherLand key={cc} cc={cc} at={o[2]} onPick={(x) => (pick.value = x)} /> : null; };
   const chosen = many.value ? all.filter((c) => many.value!.has(c.cc)) : [];
   const several = async (from: Element) => {
@@ -233,13 +233,13 @@ export function WorldPicker({ children }: { children?: ComponentChildren }) {
     // La red internacional que una los países elegidos va con ellos
     const one = w && ds.length > 1 ? netFor(w, ds.map((d) => d.cc)) : undefined, nets = (one ? [one] : (w?.redes ?? []).filter((n) => ds.filter((d) => n.ccs.includes(d.cc)).length > 1)).map(netEntry), entries = [...os.flatMap((o) => o.entries), ...nets];
     const names = ds.map((d) => d.n);
-    if (launch({ group: { id: `paises-${ds.map((d) => d.cc.toLowerCase()).join('-').slice(0, 50)}`, name: names.length > 3 ? `${names.length} países` : names.join(', '), kind: 'pais', bbox: [-180, -85, 180, 85], members: entries.map((e) => e.id) }, entries }, from)) many.value = null;
+    if (launch({ group: { id: `paises-${ds.map((d) => d.cc.toLowerCase()).join('-').slice(0, 50)}`, name: names.length > 3 ? msg('mapas.paises', { nombres: names.length }) : names.join(', '), kind: 'pais', bbox: [-180, -85, 180, 85], members: entries.map((e) => e.id) }, entries }, from)) many.value = null;
   };
   // Primero los territorios que se llaman así, después las regiones, los municipios y lo que se ha encontrado preguntando
   const hits = lands.value, sure = hits.filter((cc) => fold(landName(cc)).startsWith(fold(text)) || hits.length < 3), rest = hits.filter((cc) => !sure.includes(cc)).slice(0, 8);
   const landRow = (cc: string) => {
     const c = byCc.get(cc), b = c ? null : countryBox(cc);
-    return c ? land(c) : other(cc) ?? (b && <Row key={cc} class="off" lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={landName(cc)} end={<Tag t="Sin generar" />} onClick={() => (pick.value = { k: 'none', name: landName(cc), at: [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2] })} />);
+    return c ? land(c) : other(cc) ?? (b && <Row key={cc} class="off" lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={landName(cc)} end={<Tag t={msg('mapas.sin_generar')} />} onClick={() => (pick.value = { k: 'none', name: landName(cc), at: [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2] })} />);
   };
   const nowhere = (cc: string) => !byCc.has(cc) && !OTHERS.some((o) => o[0] === cc);
   const conts = [...new Set(all.map((c) => c.k))].sort((a, b) => Number(b === home?.k) - Number(a === home?.k) || a.localeCompare(b, 'es')), extra = [...new Set(OTHERS.map((o) => o[1]))].filter((k) => !conts.includes(k));
@@ -249,49 +249,49 @@ export function WorldPicker({ children }: { children?: ComponentChildren }) {
       <section class="set">
         <label class="search-field big">
           <Icon n="magnifying-glass" s={20} />
-          <input type="search" enterkeyhint="search" autocomplete="off" spellcheck={false} placeholder="País, región o ciudad del mundo" value={q.value} onInput={(e) => type(e.currentTarget.value)} aria-label="Buscar qué descargar" />
-          {q.value && <Btn n="x" label="Borrar lo escrito" hideLabel kind="plain" onClick={() => type('')} />}
+          <input type="search" enterkeyhint="search" autocomplete="off" spellcheck={false} placeholder={msg('mapas.pais_region_o_ciudad_del_mundo')} value={q.value} onInput={(e) => type(e.currentTarget.value)} aria-label={msg('mapas.buscar_que_descargar')} />
+          {q.value && <Btn n="x" label={msg('mapas.borrar_lo_escrito')} hideLabel kind="plain" onClick={() => type('')} />}
         </label>
-        {w === undefined && <Spinner label="Consultando los mapas disponibles" />}
-        {w === null && tooNew.value && <p class="hint">Los mapas publicados ahora necesitan una versión más nueva de Atajo. Actualiza la aplicación para descargar más; los que ya tienes siguen funcionando.</p>}
-        {w === null && !tooNew.value && <p class="hint">No se ha podido leer la lista de mapas. Comprueba la conexión y vuelve a intentarlo.</p>}
+        {w === undefined && <Spinner label={msg('mapas.consultando_los_mapas_disponibles')} />}
+        {w === null && tooNew.value && <p class="hint">{msg('mapas.los_mapas_publicados_ahora_necesitan')}</p>}
+        {w === null && !tooNew.value && <p class="hint">{msg('mapas.no_se_ha_podido_leer_la_lista_de_mapas')}</p>}
         {!text && (
           <div class="card">
-            {here.value && <Row lead={<i class="dot pink"><Icon n="gps-fix" s={18} /></i>} title={`Donde estás: ${here.value.zone.n}`} sub={`${here.value.country.n === here.value.zone.n ? '' : `${here.value.country.n} · `}${mb(sizeOf(here.value.zone))}`} end={<Icon n="caret-right" s={18} />} onClick={() => (pick.value = { k: 'country', c: here.value!.country })} />}
-            {route && <Row lead={<i class="dot"><Icon n="road-horizon" s={18} /></i>} title="El corredor de tu ruta" sub="Mapa a lo largo del recorrido, con rutas y búsqueda de las zonas por las que pasa" onClick={() => (pick.value = { k: 'part', name: 'Corredor de la ruta', kind: 'Corredor', box: null, keys: tilesAlong(route.line.coords), line: route.line.coords })} />}
-            <Row lead={<i class="dot"><Icon n="frame-corners" s={18} /></i>} title="Lo que se ve en el mapa" sub="Acerca o aleja el mapa antes de entrar" onClick={() => { const b = view.box as BBox, keys = tilesOf(b); if (keys.length > 60000) return say('La zona es demasiado grande: acerca el mapa o descarga el país'); pick.value = { k: 'part', name: 'Zona del mapa', kind: 'Zona', box: b, keys }; }} />
+            {here.value && <Row lead={<i class="dot pink"><Icon n="gps-fix" s={18} /></i>} title={msg('mapas.donde_estas', { n: here.value.zone.n })} sub={`${here.value.country.n === here.value.zone.n ? '' : `${here.value.country.n} · `}${mb(sizeOf(here.value.zone))}`} end={<Icon n="caret-right" s={18} />} onClick={() => (pick.value = { k: 'country', c: here.value!.country })} />}
+            {route && <Row lead={<i class="dot"><Icon n="road-horizon" s={18} /></i>} title={msg('mapas.el_corredor_de_tu_ruta')} sub={msg('mapas.mapa_a_lo_largo_del_recorrido_con')} onClick={() => (pick.value = { k: 'part', name: msg('mapas.corredor_de_la_ruta'), kind: 'Corredor', box: null, keys: tilesAlong(route.line.coords), line: route.line.coords })} />}
+            <Row lead={<i class="dot"><Icon n="frame-corners" s={18} /></i>} title={msg('mapas.lo_que_se_ve_en_el_mapa')} sub={msg('mapas.acerca_o_aleja_el_mapa_antes_de_entrar')} onClick={() => { const b = view.box as BBox, keys = tilesOf(b); if (keys.length > 60000) return say(msg('mapas.la_zona_es_demasiado_grande_acerca_el')); pick.value = { k: 'part', name: msg('mapas.zona_del_mapa'), kind: 'Zona', box: b, keys }; }} />
           </div>
         )}
         {text && w && (sure.length + regs.value.length + towns.value.length + rest.length + found.value.length > 0 || asking.value) && (
           <div class="card">
             {sure.map(landRow)}
-            {regs.value.map((r) => { const c = byCc.get(r.cc); return c && <Row key={`r:${r.cc}:${r.name}`} lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={r.parts?.length === 1 && !r.box ? `Provincia de ${r.name}`.replace(/^Provincia de (Comunidad|Región|Principado|Islas|La Rioja|Cantabria|Navarra|Asturias|Ceuta|Melilla)/, '$1') : r.name} sub={`Región · ${c.n}`} end={<Icon n="caret-right" s={18} />} onClick={() => (pick.value = { k: 'region', r, c })} />; })}
-            {towns.value.map((t) => <Row key={`${t.name}${t.at}`} class={nowhere(t.cc) ? 'off' : ''} lead={<i class="dot"><Icon n="buildings" s={18} /></i>} title={t.name} sub={`Municipio · ${landName(t.cc)}`} end={nowhere(t.cc) ? <Tag t="Sin generar" /> : <Icon n="caret-right" s={18} />} onClick={() => (nowhere(t.cc) ? (pick.value = { k: 'none', name: t.name, at: t.at }) : void town(t))} />)}
+            {regs.value.map((r) => { const c = byCc.get(r.cc); return c && <Row key={`r:${r.cc}:${r.name}`} lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={r.parts?.length === 1 && !r.box ? msg('mapas.provincia_de', { nombre: r.name }).replace(/^Provincia de (Comunidad|Región|Principado|Islas|La Rioja|Cantabria|Navarra|Asturias|Ceuta|Melilla)/, '$1') : r.name} sub={msg('mapas.region', { n: c.n })} end={<Icon n="caret-right" s={18} />} onClick={() => (pick.value = { k: 'region', r, c })} />; })}
+            {towns.value.map((t) => <Row key={`${t.name}${t.at}`} class={nowhere(t.cc) ? 'off' : ''} lead={<i class="dot"><Icon n="buildings" s={18} /></i>} title={t.name} sub={msg('mapas.municipio_2', { pais: landName(t.cc) })} end={nowhere(t.cc) ? <Tag t={msg('mapas.sin_generar')} /> : <Icon n="caret-right" s={18} />} onClick={() => (nowhere(t.cc) ? (pick.value = { k: 'none', name: t.name, at: t.at }) : void town(t))} />)}
             {found.value.map((t) => <Row key={`f:${t.name}${t.at}`} lead={<i class="dot"><Icon n="map-pin" s={18} /></i>} title={t.name} sub={t.sub} end={<Icon n="caret-right" s={18} />} onClick={() => void town(t)} />)}
             {rest.map(landRow)}
-            {asking.value && <p class="s-status" aria-live="polite"><i />Buscando en todo el mundo</p>}
+            {asking.value && <p class="s-status" aria-live="polite"><i />{msg('comun.buscando_en_todo_el_mundo')}</p>}
           </div>
         )}
-        {none && <p class="hint">Ningún país, región ni ciudad se llama «{text}». Prueba con otro nombre o con el sitio más grande que tenga cerca.</p>}
+        {none && <p class="hint">{msg('mapas.ningun_pais_region_ni_ciudad_se_llama', { texto: text })}</p>}
       </section>
       {!text && children}
       {!text && w && (
         <section class="set">
-          <h3 class="sec">Todo el mundo</h3>
+          <h3 class="sec">{msg('mapas.todo_el_mundo')}</h3>
           <div class="card">
             {[...conts, ...extra].map((k) => {
               const l = all.filter((c) => c.k === k).sort((a, b) => Number(b.cc === home?.cc) - Number(a.cc === home?.cc)), o = OTHERS.filter((x) => x[1] === k && !byCc.has(x[0])), on = open.value === k || !!many.value;
               return (
                 <div key={k} class="cont">
-                  <Row lead={<i class="dot"><Icon n="globe" s={18} /></i>} title={k} sub={`${l.length + o.length} países y territorios`} end={<Icon n={on ? 'caret-up' : 'caret-down'} s={18} />} onClick={() => (open.value = on ? '' : k)} expanded={on} />
+                  <Row lead={<i class="dot"><Icon n="globe" s={18} /></i>} title={k} sub={msg('mapas.paises_y_territorios', { l: l.length + o.length })} end={<Icon n={on ? 'caret-up' : 'caret-down'} s={18} />} onClick={() => (open.value = on ? '' : k)} expanded={on} />
                   {on && l.map(land)}
                   {on && !many.value && o.map(([cc]) => other(cc))}
                 </div>
               );
             })}
           </div>
-          {many.value ? <div class="dl-acts pad sticky"><Btn n="download-simple" kind="main" disabled={!chosen.length} label={chosen.length ? `Descargar ${chosen.length} ${chosen.length === 1 ? 'país' : 'países'} (${mb(chosen.reduce((s, c) => s + c.t, 0))})` : 'Elige uno o varios países'} onClick={(e) => void several(e.currentTarget as Element)} /><Btn label="Cancelar" onClick={() => (many.value = null)} /></div> : all.length > 1 && <Btn n="check" label="Elegir varios países" class="more" onClick={() => (many.value = new Set())} />}
-          <p class="fine">{all.length} países y territorios con mapa propio{cached.value ? ' (lista guardada, sin conexión)' : ''}; los demás van dentro del de otro país o están sin generar. Que un país esté no quiere decir que tenga todas sus calles: son las que hay en OpenStreetMap.</p>
+          {many.value ? <div class="dl-acts pad sticky"><Btn n="download-simple" kind="main" disabled={!chosen.length} label={chosen.length ? msg('mapas.descargar_pais', { elegidos: chosen.length, tam: mb(chosen.reduce((s, c) => s + c.t, 0)) }) : msg('mapas.elige_uno_o_varios_paises')} onClick={(e) => void several(e.currentTarget as Element)} /><Btn label={msg('comun.cancelar')} onClick={() => (many.value = null)} /></div> : all.length > 1 && <Btn n="check" label={msg('mapas.elegir_varios_paises')} class="more" onClick={() => (many.value = new Set())} />}
+          <p class="fine">{msg('mapas.paises_y_territorios_con_mapa_propio', { n: all.length, n2: cached.value })}</p>
         </section>
       )}
     </>

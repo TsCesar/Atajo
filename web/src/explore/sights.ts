@@ -3,6 +3,7 @@
  * Wikidata, Overture y registros oficiales de patrimonio: así una ciudad enseña su catedral, sus palacios, sus
  * plazas y sus museos sin que nadie los haya escrito a mano. Donde no hay paquete se usa la consulta en vivo.
  */
+import { msg } from '../i18n/index.ts';
 import { classify, heritageOf, parseCharge, sightsNear, type Sight, type SightKind } from '../api/explore.ts';
 import { countriesAround, countriesNear } from '../api/world.ts';
 import { commonsThumb } from './media.ts';
@@ -87,7 +88,7 @@ export function sightOf(p: AtlasPlace, cc: string, ver: string): Sight | null {
   const own = visitKind(p);
   if (!own) return null;
   const raw = tagsOf(p), t = own === 'sendero' && raw.description && BLAZE.test(raw.description) && PAINT.test(raw.description) ? { ...raw, description: '' } : raw, kind: SightKind = own === 'otro' && t.heritage ? 'historia' : own, fee = parseCharge(t.charge) ?? (t.fee && !/^(yes|no)$/.test(t.fee) ? parseCharge(t.fee) : null), price = t.fee === 'no' || (fee === null && !t.fee && OPEN_AIR.test(p.cat) && !/^(private|no|customers|permit)$/.test(t.access ?? '') && !t.building && (!t.opening_hours || t.opening_hours === '24/7')) ? 0 : fee ?? undefined;
-  const heritage = t.heritage === 'bic' ? 'Bien de Interés Cultural' : t.heritage === 'unesco' ? 'Patrimonio Mundial (UNESCO)' : t.heritage === 'si' ? 'Patrimonio protegido' : heritageOf(t);
+  const heritage = t.heritage === 'bic' ? msg('comun.bien_de_interes_cultural') : t.heritage === 'unesco' ? msg('comun.patrimonio_mundial_unesco') : t.heritage === 'si' ? msg('guias.patrimonio_protegido') : heritageOf(t);
   // Importancia: en cuántas Wikipedias está, y algo más si está protegido, tiene foto o texto
   const importance = Math.min(1, (p.imp ?? 0) * (/stadium/.test(p.cat) || BODY.test(t.description ?? '') || t.leisure === 'stadium' || /^(antiguo )?(estadio|campo de f[uú]tbol|recinto deportivo)\b/i.test(t.description ?? '') ? 0.5 : 0.85) + (heritage ? (heritage.includes('UNESCO') ? 0.2 : 0.1) : 0) + (t.image ? 0.05 : 0) + (t.wikipedia ? 0.05 : 0) + (kind === 'cultura' && p.cat === 'tourism:museum' ? 0.05 : 0) + 0.05);
   const said = legible(p.name, p.alt, t.wikipedia), // La subida es la de la ruta entera: si aquí solo está un trozo, o no cuadra con lo que mide, no se cuenta

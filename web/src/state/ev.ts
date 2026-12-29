@@ -1,4 +1,5 @@
 /** Coche eléctrico en el plan y en marcha: cargadores de la ruta, cargas añadidas como paradas y batería que se calcula que queda. */
+import { msg } from '../i18n/index.ts';
 import { signal } from '@preact/signals';
 import { alongRoute } from '../api/overpass.ts';
 import { atlas } from '../atlas/live.ts';
@@ -42,7 +43,7 @@ export const evPlanOf = (r: Route, stops: Place[], chargers: Charger[]): EvPlan 
 /** Pone las cargas propuestas como paradas de la ruta, cada una en su sitio. */
 export function addCharges(r: Route, list: Charge[]) {
   const marks = [...r.stops], stops = [...plan.value.stops], fresh = list.filter((x) => !stops.some((s) => s.id === x.c.id));
-  if (stops.length + fresh.length > 8) return say('Con tantas paradas no caben las cargas: divide el viaje en dos');
+  if (stops.length + fresh.length > 8) return say(msg('ev.con_tantas_paradas_no_caben_las_cargas'));
   for (const x of fresh) {
     const i = Math.min(insertIndex(marks, x.d), stops.length - 1);
     charging.add(x.c.id);

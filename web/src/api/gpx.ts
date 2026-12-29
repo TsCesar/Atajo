@@ -1,3 +1,4 @@
+import { msg } from '../i18n/index.ts';
 import type { LngLat } from '../util/geo.ts';
 
 /**
@@ -58,7 +59,7 @@ export function parseGpx(text: string): Gpx | null {
   pt('trkpt', (p) => track.push(p.at) < MAX_TRACK);
   if (!points.length && track.length < 2) return null;
   const name = /<(?:metadata|rte|trk)>[\s\S]*?<name>([\s\S]*?)<\/name>/i.exec(text)?.[1];
-  return { name: name ? unesc(name).slice(0, 120) : 'Ruta GPX', points, track };
+  return { name: name ? unesc(name).slice(0, 120) : msg('gpx.ruta_gpx'), points, track };
 }
 
 /**
@@ -68,11 +69,11 @@ export function parseGpx(text: string): Gpx | null {
 export function stopsFromGpx(g: Gpx, max = 9): { name: string; at: LngLat }[] {
   if (g.points.length >= 2 || (g.points.length === 1 && g.track.length < 2)) {
     const l = g.points.length > max ? [...g.points.slice(0, max - 1), g.points[g.points.length - 1]] : g.points;
-    return l.map((p, i) => ({ name: p.name || (i === l.length - 1 ? 'Final de la ruta' : `Punto ${i + 1}`), at: p.at }));
+    return l.map((p, i) => ({ name: p.name || (i === l.length - 1 ? msg('gpx.final_de_la_ruta') : msg('gpx.punto', { i: i + 1 })), at: p.at }));
   }
   const t = g.track, n = Math.min(max, Math.max(2, Math.round(t.length / 50) + 2));
   return Array.from({ length: n }, (_, i) => {
     const p = t[Math.round((i * (t.length - 1)) / (n - 1))];
-    return { name: i === 0 ? 'Inicio del track' : i === n - 1 ? 'Final del track' : `Punto ${i}`, at: p };
+    return { name: i === 0 ? msg('gpx.inicio_del_track') : i === n - 1 ? msg('gpx.final_del_track') : msg('gpx.punto', { i }), at: p };
   });
 }
