@@ -7,7 +7,10 @@
  *   CASOS=fichero.json     otros casos (por defecto casos-500.json)       CONJUNTO=validacion   solo esos
  *   GRABAR=fichero.gz      guarda lo que contestan los servicios          REPETIR=fichero.gz    lo usa en vez de la red
  *   PAQUETES=carpeta       lee los paquetes de lugares de ahí             PUNTERO=fichero       otro puntero que el publicado
+ *   GUARDADO=carpeta       copia de los trozos de paquetes ya leídos, para no volver a pedirlos al repetir
  *   VER=8                  guarda también los ocho primeros de cada caso  IDS=a,b               solo esos casos
+ *
+ *   DATOS=1                apunta también si el sitio está en los paquetes publicados: separa lo que falla el buscador de lo que no se puede encontrar
  *
  * Con REPETIR se puede cambiar el código y volver a medir con las mismas respuestas, con la misma demora y sin molestar a nadie. Lo
  * que no esté grabado cuenta como que el servicio no contesta, y se dice cuántas veces ha pasado.
@@ -35,7 +38,7 @@ interface Taped { k: string; s: number; ms: number; b: string }
 const tape = new Map<string, Taped>(E.REPETIR ? zlib.gunzipSync(fs.readFileSync(E.REPETIR), { maxOutputLength: 2 ** 31 - 1 }).toString().split('\n').filter(Boolean).map((l) => { const t = JSON.parse(l) as Taped; return [t.k, t]; }) : []), taped = new Map<string, Taped>();
 let lastNom = 0, untaped = 0;
 async function ask(url: string, o: any, key: string): Promise<Hit> {
-  if (E.REPETIR && !url.startsWith('file:')) {
+  if (E.REPETIR && !url.startsWith('file:') && !o.headers?.Range) {
     const t = tape.get(key);
     if (!t) { untaped++; return { ms: 600, status: 0, nuevo: true }; }
     await wait(t.ms); return { ms: t.ms, status: t.s, bytes: new TextEncoder().encode(t.b) };
@@ -76,10 +79,14 @@ const source = (net: Net, f: string) => ({
       const fd = fds.get(f) ?? fds.set(f, fs.openSync(`${dir}/${f}`, 'r')).get(f)!, b = Buffer.alloc(len), k = fs.readSync(fd, b, 0, len, off);
       return new Uint8Array(b.buffer, b.byteOffset, k);
     }
+    const copy = E.GUARDADO ? `${E.GUARDADO}/${f}.${off}.${len}` : '';
+    if (copy && fs.existsSync(copy)) return new Uint8Array(fs.readFileSync(copy));
     let u = finals.get(f);
-    if (!u) { const r = await fetch(BASE + f, { method: 'HEAD', redirect: 'follow' }); u = r.url; finals.set(f, u); }
+    // Detrás de algunos proxys la dirección final no admite que se le pregunte antes: entonces, siempre por la publicada
+    if (!u) { const r = await fetch(BASE + f, { method: 'HEAD', redirect: 'follow' }); u = r.ok ? r.url : BASE + f; finals.set(f, u); }
     const r = await net.once(u, { headers: { Range: `bytes=${off}-${off + len - 1}` }, signal, timeout: 20000 });
     if (r.status !== 206 && r.status !== 200) { n[1]++; finals.delete(f); throw new Error(`http ${r.status}`); }
+    if (copy) fs.writeFileSync(copy, r.bytes!);
     return r.bytes!;
   },
 });
@@ -168,19 +175,37 @@ async function measure(c: Case, v: string, net: Net) {
     peticiones: Object.fromEntries(Object.entries(net.counts).map(([h, [k, f]]) => [h, f ? [k, f] : k])), fuentes: logs,
   };
 }
+/**
+ * ¿Está en los paquetes? Se miran una a una las fichas de alrededor, sin pasar por el buscador, con la misma vara que un acierto. En una
+ * dirección, unas coordenadas o un código postal no dice nada (null).
+ */
+async function inData(c: Case): Promise<boolean | null> {
+  if (!c.nombre && !c.nombres?.length) return null;
+  const { M } = vs.rc4, net = new Net(), opened = new Map<string, unknown>(), { LAYERS } = await import('../../web/src/atlas/format.ts');
+  const atlas = new M.AtlasSet(async (cc: string) => (pointer[cc] ? opened.get(cc) ?? opened.set(cc, { cc, file: M.fileOf(M.keyOf(pointer[cc].f, pointer[cc].mas?.f), (k: string) => source(net, k)), ver: pointer[cc].v }).get(cc) : null));
+  const fits = (p: any) => good(c, { name: p.name, at: p.at, tags: { alt_name: p.alt ?? '' } } as unknown as Place);
+  try {
+    const { finder } = await atlas.scan(LAYERS.filter((l) => (l as string) !== 'camion'), fits, { kind: 'near', at: c.en, max: Math.min(30000, c.km * 1000) });
+    await finder.next(1, { budget: 4000 }); if (finder.all.length) return true;
+    return pointer.ZZ && c.pais !== 'ZZ' ? ((await (async () => { const f = M.fileOf(pointer.ZZ.f, (k: string) => source(net, k)); for (const l of LAYERS) for (const x of await f.cellsIn(l, [c.en[0] - 0.3, c.en[1] - 0.3, c.en[0] + 0.3, c.en[1] + 0.3])) if ((await f.cells(l, [x.i])).some(fits)) return true; return false; })())) : false;
+  } catch { return null; }
+}
+// Al pasar del tope, lo que estaba a medias se corta: ya se ha apuntado como sin acabar
+process.on('unhandledRejection', () => {});
 const rows: any[] = [], names = Object.keys(vs);
 const save = () => fs.writeFileSync(out, JSON.stringify({ generado: new Date().toISOString(), paquetes: Object.fromEntries(Object.entries(pointer).map(([k, p]) => [k, p.v])), versiones: names, ...(E.REPETIR ? { repetido: true, sin_grabar: untaped } : {}), casos: rows.filter(Boolean) }, null, 1));
 async function one(i: number) {
   const c = cases[i], net = new Net(), r: any = { id: c.id, conjunto: c.conjunto, tipo: c.tipo, pais: c.pais, variante: c.variante, q: c.q, fuente: c.fuente, ...(c.cerrado ? { cerrado: true } : {}) };
   // Se alterna quién va primero: la segunda encuentra las respuestas ya pedidas, con su misma demora
   for (const v of i % 2 ? [...names].reverse() : names) r[v] = await measure(c, v, net);
+  if (E.DATOS) r.en_datos = await inData(c);
   rows[i] = r;
   const s = (x: any) => `${x.top1 ? 'top1' : x.top5 ? 'top5' : ' -- '}${x.falso ? ' FALSO' : x.seguro ? '' : ' ?'} ${x.ms}ms`;
   // Los casos precintados no se enseñan: solo se miran los totales
   if (!E.CALLADO) console.log(`${String(i + +from).padStart(3)} ${c.id.padEnd(26).slice(0, 26)} ${c.q.slice(0, 44).padEnd(44)} ${names.map((v) => `${v} ${s(r[v]).padEnd(20)}`).join(' ')}`);
 }
 // Repitiendo no se molesta a nadie: varios a la vez. Con la red de verdad, de uno en uno
-const lanes = E.REPETIR ? 16 : 1;
+const lanes = E.REPETIR ? +(E.VIAS ?? 16) : 1;
 let k = 0;
 await Promise.all(Array.from({ length: lanes }, async () => { while (k < cases.length) { await one(k++); if (!E.REPETIR) save(); } }));
 save();
