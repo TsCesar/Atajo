@@ -1,0 +1,166 @@
+--- BNetzA 7356  var calledUrl = window.location.pathname; if(calledUrl.toLowerCase().startsWith("/dsc")){ document.write(' '); } Bundesnetzagentur - E-Mobilität --> // Navigation und Service Springe direkt zu: Inhal
+--- MIMIT 37427 [' Osservatorio prezzi carburanti . Scarica i metadati &nbsp;(pdf - versione aggiornata in vigore dal 10 febbraio 2026) sulle informazioni contenute nei dataset. Licenza: IODL 2.0 Formato dati: comma separated values (.csv) Pubblicato da: Ministero delle Imprese e del Made in Italy Data primo caricamento: &nbsp;3 marzo&nbsp;2015 Frequenza di aggiornamento: &nbsp;quot']
+--- Singapur 55206 ['n the Relevant Websites, you agree to the terms of this Licence. The Agency grants you a worldwide, perpetual, royalty-free, non-exclusive licence to Use the datasets, subject to the terms of this Licence. What you can do You can use, access, download, copy, distribute, transmit, modify and adapt the dataset', 's, or any derived analyses or applications, whether commercially or non-commercially (“Use”). You may grant a sub-licence of the datasets if this is necessary to enable users of your application and/or website (“your Sub-Licensees”), to use your application or access your website. ', 'u agree to the terms of this Licence.\\",[\\"$\\",\\"br\\",null,{}],\\"The Agency grants you a worldwide, perpetual, royalty-free, non-exclusive licence to Use the datasets, subject to the terms of this Licence.\\"]}]]}],[\\"$\\",\\"div\\",null,{\\"className\\":\\"flex-col space-y-6\\",\\"children\\":[[\\"$\\",\\"div\\",null,{\\"']
+GovData [('Bundesnetzagentur Ladesäulenregister (aufbereitet)', '', [], ['http://dcat-ap.de/def/licenses/cc-by/4.0', 'http://dcat-ap.de/def/licenses/cc-by/4.0']), ('Bundesnetzagentur eLadesäulen', '', [], ['http://dcat-ap.de/def/licenses/cc-by/4.0']), ('Ladeinfrastruktur im geographischen Gitter für Essen', '', [], ['http://dcat-ap.de/def/licenses/cc-by/4.0']), ('Ladestationen Stadt Aachen', '', [], ['http://dcat-ap.de/def/licenses/dl-by-de/2.0', 'http://dcat-ap.de/def/licenses/dl-by-de/2.0']), ('Gebündelte Daten E-Ladesäulen Baden-Württemberg', '', [], ['http://dcat-ap.de/def/licenses/dl-by-de/2.0', 'http://dcat-ap.de/def/licenses/dl-by-de/2.0']), ('AFIR-recharging-analysis-reporting-status', '', [], ['http://dcat-ap.de/def/licenses/cc-by/4.0'])]
+
+=== recarga_francia
+Francia, recarga: 29577 {'reservado, de motos o sin posición': 48571}
+29577 [('amenity:charging_station', 29577)] sin punto 0 repetidos 691
+   {"id": "irveFRLDLPLFR4365EVCP", "name": "Lidl", "at": [1.35293, 43.77961], "cat": "amenity:charging_station", "addr": "11 Chemin de la Garrigue", "pc": "31620", "town": "Castelnau-d'Estrétefonds", "hours": "24/7", "tags": {"socket:type2": "2", "socket:type2:output": "22 kW", "socket:typee": "2", "capacity": "6", "operator": "LIDL France", "fee": "yes"}, "date": 202512}
+   {"id": "irveFRLDLPLFR4051EVCP", "name": "Lidl", "at": [-2.73346, 48.49655], "cat": "amenity:charging_station", "addr": "21 rue Jules Verne", "pc": "22360", "town": "Langueux", "hours": "24/7", "tags": {"socket:type2_combo": "2", "socket:type2_combo:output": "120 kW", "capacity": "8", "operator": "LIDL France", "fee": "yes"}, "date": 202512}
+   {"id": "irveFRLDLPLFR4051EVCP", "name": "Lidl", "at": [-2.73333, 48.49656], "cat": "amenity:charging_station", "addr": "21 rue Jules Verne", "pc": "22360", "town": "Langueux", "hours": "24/7", "tags": {"socket:type2": "2", "socket:type2:output": "22 kW", "socket:typee": "2", "capacity": "8", "operator": "LIDL France", "fee": "yes"}, "date": 202512}
+
+=== recarga_alemania
+Alemania, recarga: 72623
+72623 [('amenity:charging_station', 72623)] sin punto 0 repetidos 0
+   {"id": "bna1109067", "name": "E.ON Drive", "at": [13.33424, 52.50222], "cat": "amenity:charging_station", "addr": "Los Angeles Platz 0", "pc": "10789", "town": "Berlin", "tags": {"socket:type2": "10", "socket:type2:output": "11 kW", "capacity": "10", "operator": "E.ON Drive Germany GmbH"}, "date": 202612}
+   {"id": "bna1109055", "name": "E.ON Drive", "at": [13.33416, 52.50214], "cat": "amenity:charging_station", "addr": "Los Angeles Platz 0", "pc": "10789", "town": "Berlin", "tags": {"socket:type2": "1", "socket:type2:output": "22 kW", "capacity": "1", "operator": "E.ON Drive Germany GmbH"}, "date": 202612}
+   {"id": "bna1109054", "name": "E.ON Drive", "at": [13.33414, 52.50213], "cat": "amenity:charging_station", "addr": "Los Angeles Platz 0", "pc": "10789", "town": "Berlin", "tags": {"socket:type2": "1", "socket:type2:output": "22 kW", "capacity": "1", "operator": "E.ON Drive Germany GmbH"}, "date": 202612}
+
+=== gasolineras_italia
+Italia, gasolineras: 23882 [('Eni', 4494), ('IP', 4121), ('sin marca', 3597), ('Q8', 2910), ('Esso', 2286), ('Tamoil', 1592), ('Europam', 227), ('Retitalia', 217)]
+23882 [('amenity:fuel', 23882)] sin punto 0 repetidos 0
+   {"id": "mimit14179", "name": "Esso", "at": [8.98657, 44.40629], "cat": "amenity:fuel", "brand": "Esso", "addr": "Via Posalunga 46 a R", "pc": "16132", "town": "Genova", "date": 202612}
+   {"id": "mimit62318", "name": "Esso", "at": [9.00057, 44.3943], "cat": "amenity:fuel", "brand": "Esso", "addr": "C.so Europa 1085", "pc": "16148", "town": "Genova", "date": 202612}
+   {"id": "mimit46026", "name": "Esso", "at": [8.90458, 44.4644], "cat": "amenity:fuel", "brand": "Esso", "addr": "Via Ezio Faggioni 23", "pc": "16162", "town": "Genova", "date": 202612}
+
+=== paris_terrazas
+París, terrazas: 17182
+17182 [('amenity:restaurant', 11650), ('shop:yes', 3763), ('amenity:cafe', 854), ('amenity:fast_food', 233), ('tourism:hotel', 200), ('amenity:bar', 166), ('shop:bakery', 159), ('shop:supermarket', 99), ('amenity:pub', 47), ('amenity:ice_cream', 8), ('amenity:pharmacy', 3)] sin punto 0 repetidos 2164
+   {"id": "par98416787400010", "name": "Afghane Darbar", "at": [2.35992, 48.8871], "cat": "amenity:restaurant", "src": 64, "conf": 0.6, "addr": "38 Rue Marx Dormoy", "pc": "75018", "town": "Paris", "date": 202612, "tags": {"outdoor_seating": "yes"}}
+   {"id": "par49926996700018", "name": "Jeita", "at": [2.33094, 48.88309], "cat": "amenity:restaurant", "src": 64, "conf": 0.6, "addr": "49 Rue de Douai", "pc": "75009", "town": "Paris", "date": 202612, "tags": {"outdoor_seating": "yes"}}
+   {"id": "par84937603300031", "name": "T&J, Bubble Tea Tang, T&J Gourmet", "at": [2.34213, 48.87531], "cat": "amenity:restaurant", "src": 64, "conf": 0.6, "addr": "56 Rue la Fayette", "pc": "75009", "town": "Paris", "date": 202612, "tags": {"outdoor_seating": "yes"}}
+
+=== milan
+Milán: {'locales': 2097, 'botteghe storiche': 531}
+2628 [('amenity:bar', 1387), ('amenity:restaurant', 457), ('amenity:cafe', 266), ('shop:yes', 101), ('shop:jewelry', 71), ('amenity:fast_food', 54), ('shop:clothes', 50), ('shop:hairdresser', 33), ('shop:bakery', 30), ('amenity:ice_cream', 26), ('shop:optician', 23), ('shop:hardware', 20), ('shop:stationery', 14), ('shop:deli', 14)] sin punto 0 repetidos 0
+   {"id": "milCPE1217", "name": "bar caffetteria", "at": [9.24151, 45.50335], "cat": "amenity:bar", "addr": "Via MONDOVI' 4", "pc": "20132", "town": "Milano", "date": 202612}
+   {"id": "milCPE1202", "name": "bar atai", "at": [9.24298, 45.50532], "cat": "amenity:restaurant", "addr": "Via VERRAZZANO GIOVANNI 1", "pc": "20132", "town": "Milano", "date": 202612}
+   {"id": "milCPE14573", "name": "bar caffe", "at": [9.24551, 45.50389], "cat": "amenity:bar", "addr": "Via BOTTEGO VITTORIO 25", "pc": "20132", "town": "Milano", "date": 202612}
+
+=== valencia
+València: 346
+346 [('historic:monument', 190), ('historic:church', 105), ('historic:castle', 16), ('tourism:museum', 15), ('leisure:park', 14), ('amenity:marketplace', 6)] sin punto 0 repetidos 0
+   {"id": "vlcm36", "name": "Església Parroquial de la Mare de Déu del Rosari (Canyamelar)", "at": [-0.33176, 39.46326], "cat": "historic:church", "town": "València", "phone": "+34963672360", "date": 202612}
+   {"id": "vlcm37", "name": "Església Parroquial de la Mare de Déu del Sagrat Cor", "at": [-0.36606, 39.49487], "cat": "historic:church", "town": "València", "phone": "+34963666465", "date": 202612}
+   {"id": "vlcm38", "name": "Església Parroquial de la Mare de Déu Dels Socors", "at": [-0.38586, 39.46513], "cat": "historic:church", "town": "València", "phone": "+34963854173", "date": 202612}
+
+=== san_francisco
+San Francisco: 10738 [('amenity:restaurant', 5105), ('shop:gift', 1336), ('tourism:hotel', 1013), ('shop:convenience', 980), ('shop:clothes', 738), ('shop:hardware', 425)]
+10738 [('amenity:restaurant', 3950), ('shop:gift', 1336), ('tourism:hotel', 1026), ('shop:clothes', 738), ('shop:convenience', 595), ('amenity:cafe', 543), ('shop:hardware', 425), ('shop:supermarket', 351), ('shop:cosmetics', 304), ('shop:department_store', 297), ('amenity:fast_food', 289), ('shop:furniture', 255), ('amenity:bar', 220), ('shop:car', 144)] sin punto 0 repetidos 0
+   {"id": "sf1121259091610341107", "name": "Makeup Gourmet", "at": [-122.49085, 37.7318], "cat": "shop:cosmetics", "src": 64, "conf": 0.4, "addr": "111 Westmoorland Dr", "pc": "94132", "town": "San Francisco", "date": 202612}
+   {"id": "sf1121262091611058356", "name": "Corks", "at": [-122.46424, 37.7853], "cat": "amenity:restaurant", "src": 64, "conf": 0.4, "addr": "4342 California St", "pc": "94118", "town": "San Francisco", "date": 202612}
+   {"id": "sf1121422091611058428", "name": "Red Sea Pizza And Market", "at": [-122.43996, 37.72873], "cat": "amenity:fast_food", "src": 64, "conf": 0.4, "addr": "1801 San Jose Ave", "pc": "94112", "town": "San Francisco", "date": 202612}
+
+=== austin
+Austin: 5060
+5060 [('amenity:restaurant', 3606), ('amenity:fast_food', 447), ('amenity:cafe', 313), ('shop:supermarket', 274), ('amenity:bar', 158), ('tourism:hotel', 90), ('shop:bakery', 78), ('amenity:pharmacy', 34), ('amenity:ice_cream', 33), ('amenity:pub', 27)] sin punto 0 repetidos 0
+   {"id": "aus10589732", "name": "DoubleDave's Pizzaworks", "at": [-97.83978, 30.22139], "cat": "amenity:fast_food", "src": 64, "conf": 0.6, "addr": "4301 W William Cannon Dr Ste B180", "pc": "78749", "town": "Austin", "date": 202607}
+   {"id": "aus12185776", "name": "Smoothie King", "at": [-97.83978, 30.22139], "cat": "amenity:restaurant", "src": 64, "conf": 0.6, "addr": "4301 W William Cannon Dr # Bunit # 200", "pc": "78749", "town": "Austin", "date": 202604}
+   {"id": "aus12186538", "name": "Thai Taste", "at": [-97.876, 30.23581], "cat": "amenity:restaurant", "src": 64, "conf": 0.6, "addr": "7010 W SH 71 Unit 180", "pc": "78735", "town": "Austin", "date": 202507}
+
+=== boston
+Boston: 3159
+3159 [('amenity:restaurant', 2224), ('amenity:cafe', 412), ('amenity:fast_food', 220), ('amenity:bar', 131), ('tourism:hotel', 58), ('amenity:pub', 54), ('shop:bakery', 27), ('shop:supermarket', 18), ('amenity:ice_cream', 14), ('amenity:pharmacy', 1)] sin punto 0 repetidos 15
+   {"id": "bos70313fanfanrestaurant", "name": "Fan Fan Restaurant", "at": [-71.12202, 42.25638], "cat": "amenity:restaurant", "addr": "15 Harvard", "pc": "02136", "town": "Hyde Park", "date": 202612}
+   {"id": "bos351879farmerhorsecoffee", "name": "Farmer Horse Coffee", "at": [-71.08349, 42.34207], "cat": "amenity:cafe", "addr": "374 Massachusetts", "pc": "02115", "town": "Boston", "date": 202612}
+   {"id": "bos340960farouticecream", "name": "Far Out Ice Cream", "at": [-71.1016, 42.34486], "cat": "amenity:ice_cream", "addr": "201 Brookline", "pc": "02215", "town": "Boston", "date": 202612}
+
+=== melbourne
+Melbourne: 2025 5870 [('amenity:restaurant', 1282), ('amenity:fast_food', 814), ('shop:clothes', 454), ('shop:hairdresser', 450), ('amenity:bar', 361), ('tourism:hotel', 342), ('amenity:cafe', 255), ('amenity:university', 192)]
+5870 [('amenity:restaurant', 1282), ('amenity:fast_food', 814), ('shop:clothes', 454), ('shop:hairdresser', 450), ('amenity:bar', 361), ('tourism:hotel', 342), ('amenity:cafe', 255), ('amenity:university', 192), ('shop:deli', 170), ('amenity:pharmacy', 151), ('amenity:parking', 145), ('shop:jewelry', 137), ('shop:supermarket', 117), ('amenity:dentist', 105)] sin punto 0 repetidos 95
+   {"id": "meljeromeclothiersptyltd4959753781355", "name": "JEROME CLOTHIERS PTY. LTD", "at": [144.95975, -37.81355], "cat": "shop:clothes", "src": 64, "conf": 0.62, "addr": "Unit 705, Level 7 221 Queen Street", "pc": "3000", "town": "Melbourne", "date": 202506}
+   {"id": "meljlmassagetherapy4959643781331", "name": "Jl Massage Therapy", "at": [144.95964, -37.81331], "cat": "shop:hairdresser", "src": 64, "conf": 0.62, "addr": "Shop 3, Ground 235 Queen Street", "pc": "3000", "town": "Melbourne", "date": 202506}
+   {"id": "melfreshairpancake4962283781321", "name": "Fresh Air & Pancake", "at": [144.96228, -37.81321], "cat": "amenity:fast_food", "src": 64, "conf": 0.62, "addr": "Part 231 Elizabeth Street", "pc": "3000", "town": "Melbourne", "date": 202506}
+
+=== buenos_aires
+Buenos Aires: 2818
+2818 [('amenity:restaurant', 2104), ('amenity:cafe', 388), ('amenity:bar', 267), ('amenity:pub', 53), ('amenity:fast_food', 6)] sin punto 0 repetidos 0
+   {"id": "bue2635", "name": "El Plato Volador", "at": [-58.49782, -34.61564], "cat": "amenity:restaurant", "src": 64, "conf": 0.42, "addr": "Alvarez Jonte 4100", "town": "Buenos Aires", "date": 202206}
+   {"id": "bue993", "name": "El Pollo Ricardo", "at": [-58.44329, -34.62406], "cat": "amenity:restaurant", "src": 64, "conf": 0.42, "addr": "Hualfin 1100", "town": "Buenos Aires", "date": 202206}
+   {"id": "bue760", "name": "El Poncho", "at": [-58.39782, -34.6071], "cat": "amenity:restaurant", "src": 64, "conf": 0.42, "addr": "Uriburu 215", "town": "Buenos Aires", "date": 202206}
+
+=== singapur
+Singapur: 129
+129 [('amenity:food_court', 129)] sin punto 0 repetidos 0
+   {"id": "sgh119392", "name": "Toa Payoh Lorong 5 Blk 75", "at": [103.85296, 1.33602], "cat": "amenity:food_court", "addr": "75 Lorong 5 Toa Payoh", "pc": "310075", "town": "Singapore", "date": 202612}
+   {"id": "sgh119377", "name": "Shunfu Road Blk 320 (Shunfu Mart)", "at": [103.83696, 1.35203], "cat": "amenity:food_court", "addr": "320 Shunfu Road", "pc": "570320", "town": "Singapore", "date": 202612}
+   {"id": "sgh119393", "name": "Ang Mo Kio Ave 1 Blk 226D (Kebun Baru Market and Food Centre)", "at": [103.83915, 1.3668], "cat": "amenity:food_court", "addr": "226D Ang Mo Kio Ave 1", "pc": "564226", "town": "Singapore", "date": 202612}
+
+=== salud_africa
+África, salud KE {'amenity:clinic': 5643, 'amenity:hospital': 401}
+6044 [('amenity:clinic', 5643), ('amenity:hospital', 401)] sin punto 0 repetidos 3
+   {"id": "kem34736006099boutidispens", "name": "Bouti Dispensary", "at": [34.736, -0.6099], "cat": "amenity:clinic", "src": 64, "conf": 0.5, "date": 201901, "tags": {"operator:type": "public"}}
+   {"id": "kem34771606795christamaria", "name": "Christamarianne Mission Hospital", "at": [34.7716, -0.6795], "cat": "amenity:hospital", "src": 64, "conf": 0.5, "date": 201901, "tags": {"operator:type": "public"}}
+   {"id": "kem34705906788christamaria", "name": "Christamarianne Suneka Clinic", "at": [34.7059, -0.6788], "cat": "amenity:clinic", "src": 64, "conf": 0.5, "date": 201901, "tags": {"operator:type": "public"}}
+
+=== salud_africa
+África, salud AO {'amenity:hospital': 150, 'amenity:clinic': 1285}
+1435 [('amenity:clinic', 1285), ('amenity:hospital', 150)] sin punto 0 repetidos 0
+   {"id": "kem137549107318sedehealthce", "name": "Sede Health Centre", "at": [13.7549, -10.7318], "cat": "amenity:clinic", "src": 64, "conf": 0.5, "date": 201901, "tags": {"operator:type": "public"}}
+   {"id": "kem140332105040sedehealthce", "name": "Sede Health Centre", "at": [14.0332, -10.504], "cat": "amenity:clinic", "src": 64, "conf": 0.5, "date": 201901, "tags": {"operator:type": "public"}}
+   {"id": "kem148959100016sedehealthce", "name": "Sede Health Centre", "at": [14.8959, -10.0016], "cat": "amenity:clinic", "src": 64, "conf": 0.5, "date": 201901, "tags": {"operator:type": "public"}}
+
+=== Japón
+2924 conjuntos de 171
+[('cc-by-40-intl', 2006), ('cc-by', 770), ('cc-by-21-jp', 51), ('PDL1.0', 42), ('cc-by-21', 26), ('CC-BY-4.0', 13), ('other-copyright', 8), ('Truecc-by-40-intl', 5), ('other-at', 2), ('cc-nc', 1)]
+311 北九州市 | [('北九州市\u3000税務統計', '2026-12-24', 0), ('北九州市\u3000職員の給与等に関する報告及び勧告', '2026-10-01', 0), ('北九州市\u3000食品衛生法等許可施設一覧', '2026-08-17', 11), ('北九州市\u3000おでかけ交通・八幡東区田代・河内地区GTFSデータ', '2026-05-22', 0)]
+264 福岡市 | [('福岡市消防情報メール', '2026-12-29', 11), ('福岡市\u3000介護保険被保険者数、要介護認定者数、要介護認定率（日常生活圏域別）', '2026-12-25', 1), ('福岡市\u3000飲食店営業等営業許可施設一覧', '2026-12-25', 1), ('福岡市\u3000旅館業営業許可施設一覧', '2026-12-08', 1)]
+144 宮崎県 | [('水辺環境調査の普及啓発状況', '2026-11-27', 0), ('窃盗における手口別発生箇所一覧', '2026-08-25', 53), ('小規模保育事業等一覧', '2026-08-17', 0), ('保育所一覧表', '2026-08-17', 0)]
+135 船橋市 | [('食品営業施設一覧', '2026-12-18', 1), ('毎月常住人口情報', '2026-12-16', 1), ('生活衛生関係営業施設一覧（旅館・ホテル・簡易宿所）', '2026-11-18', 1), ('生活衛生関係営業施設一覧（公衆浴場）', '2026-11-18', 1)]
+130 大分県 | [('食品営業許可施設一覧', '2026-12-21', 27), ('県内各市町村の高齢化集落等の状況', '2026-12-03', 0), ('高速バスGTFSデータ', '2026-11-30', 0), ('大交北部バスGTFSデータ', '2026-11-30', 0)]
+119 福岡県 | [('福岡県\u3000福岡県の職員の給与等に関する報告及び勧告', '2026-12-10', 0), ('福岡県\u3000人口移動調査（時系列データ）', '2026-11-30', 0), ('福岡県\u3000土砂災害警戒区域等のshapeデータ', '2026-10-07', 0), ('福岡県\u3000教育委員会の点検・評価', '2026-10-06', 0)]
+116 鹿児島県 | [('鹿児島県内市町村の人事評価', '2026-12-25', 0), ('鹿児島県内市町村等の定員管理', '2026-12-25', 0), ('鹿児島県内市町村のラスパイレス指数', '2026-12-25', 0), ('鹿児島県食品営業届出施設一覧', '2026-12-18', 8)]
+112 都城市 | [('こども家庭・１８歳未満世帯等', '2026-11-25', 0), ('国保・後期高齢者等', '2026-11-24', 0), ('国保・後期高齢者支援金等課税の被保険者数等', '2026-11-24', 0), ('国保・介護納付金課税の被保険者数等', '2026-11-24', 0)]
+102 熊本県 | [('熊本県統計年鑑（令和6年（2024年），令和7年（2025年））', '2026-12-25', 482), ('熊本県旅館業許可施設一覧（熊本市域を除く。）', '2026-12-07', 0), ('令和7年熊本県地価調査（R7.7.1時点）の概要等', '2026-11-12', 0), ('令和８年熊本県地価調査（R8.7.1時点）の概要等', '2026-11-12', 0)]
+102 佐賀県 | [('佐賀県産業廃棄物処理業者名簿', '2026-11-25', 0), ('佐賀県電子申請サービス', '2026-01-28', 1), ('平成27年(2015年)佐賀県統計年鑑(平成27年版)第２４章（温泉の概況等）', '2025-12-18', 2), ('佐賀県ＤＶ防止・被害者等支援基本計画（第４次計画）', '2021-08-05', 0)]
+73 名古屋市 | [('【名古屋市】食品営業許可施設一覧', '2026-12-14', 13), ('【名古屋市】令和7年国勢調査\u3000人口等基本集計結果（名古屋市分）', '2026-11-27', 0), ('【名古屋市】名古屋市健康福祉年報<事業編>', '2026-11-26', 0), ('【名古屋市】教育調査統計', '2026-11-18', 0)]
+72 豊田市 | [('オープンデータ\u3000豊田市開発事業に係る手続等に関する条例第15条第1項の承認を受けた開発事業一覧（2026年10月31日時点）', '2026-12-21', 1), ('オープンデータ\u3000食品営業許可施設一覧（2026年11月30日現在）', '2026-12-10', 0), ('高度管理医療機器等販売業・貸与業一覧（2026年11月30日時点）', '2026-12-10', 0), ('歯科技工所一覧', '2026-12-10', 4)]
+66 沖縄 データプラットフォーム(Okinawa-DPF) | [('社会資本情報プラットフォーム 道路施設（橋梁・トンネル・横断歩道橋等）沖縄県', '2026-12-24', 0), ('住宅・土地統計調査 都道府県編（沖縄県）', '2026-12-24', 0), ('経済センサス‐基礎調査 都道府県別結果（沖縄県）', '2026-12-24', 59), ('経済センサス‐活動調査 都道府県別結果（沖縄県）', '2026-12-24', 126)]
+58 栃木県 | [('指定避難所', '2026-09-29', 1), ('県税決算額等累年比較', '2026-08-26', 1), ('市町村税政の状況', '2026-08-26', 0), ('市町村等公営企業会計決算資料', '2026-08-26', 0)]
+53 石垣市 | [('2026_こども家庭_子ども医療（ひとり親家庭医療①）', '2026-08-10', 3), ('2026_こども家庭_子ども医療（医療受診回数）', '2026-08-10', 2), ('2026_こども家庭_子ども医療（ひとり親家庭医療②）', '2026-08-10', 2), ('2026_こども家庭_児童手当（児童手当）', '2026-08-07', 2)]
+47 静岡市 | [('病院台帳等', '2026-12-14', 19), ('薬事関係台帳', '2026-12-11', 5), ('美容所台帳', '2026-12-08', 90), ('旅館業台帳', '2026-12-08', 56)]
+46 京都府 | [('【京都府】登記事項証明書', '2026-04-16', 2), ('【京都府】不動産登記等', '2026-04-16', 2), ('【京都府】主要河川における水質測定結果（人の健康に関する項目等）', '2026-04-16', 2), ('【京都府】産業廃棄物処理施設許可状況', '2026-04-15', 2)]
+46 泉佐野市 | [('【大阪府泉佐野市】配偶関係,年齢,男女別15歳以上人口', '2026-12-25', 0), ('【大阪府泉佐野市】住宅の所有の関係(2区分)，建て方(6区分)，高齢者等のための設備状況(14区分)別専用住宅に居住する65歳以上の世帯員のいる主世帯数', '2026-12-25', 0), ('【大阪府泉佐野市】住宅の建て方(4区分)，構造(3区分)・世帯の年間収入階級(5区分)，住宅の増改築・改修工事等(8区分)別持ち家数', '2026-12-25', 0), ('【大阪府泉佐野市】建築の時期(7区分)，住宅の購入・新築・建て替え等(8区分)別持ち家数', '2026-12-25', 0)]
+40 和歌山県 | [('【和歌山県】令和7年度\u3000和歌山県公共交通機関等資料集', '2026-12-17', 0), ('【和歌山県】路線バス情報のオープンデータ「標準的なバス情報フォーマット（GTFS-JP）」', '2026-12-02', 0), ('【和歌山県】福祉のまちづくりマップ掲載公共施設一覧', '2026-11-17', 9), ('【和歌山県】推計人口（県人口調査）', '2026-11-16', 0)]
+38 三重県 | [('食品営業許可施設', '2026-12-14', 0), ('理容所届出施設', '2026-12-14', 0), ('美容所届出施設', '2026-12-14', 0), ('旅館業', '2026-12-14', 0)]
+38 宮崎市 | [('食品営業許可・届出・廃止施設一覧', '2026-12-10', 9), ('宮崎市都市計画情報データ(シェープデータ)', '2026-04-03', 0), ('応急給水資機材の配備場所', '2026-03-13', 0), ('浄化槽保守点検業登録業者一覧表', '2026-02-12', 0)]
+38 久留米市 | [('広報久留米', '2026-12-28', 0), ('久留米市の農産物直売所一覧', '2026-12-24', 2), ('農業体験受入先一覧', '2026-12-24', 2), ('農家民泊受入先一覧', '2026-12-24', 2)]
+37 長崎市 | [('小学校区別人口・世帯数（長崎市）', '2026-10-15', 48), ('令和5年漁業センサス調査結果_第13表_漁獲物・収穫物の販売金額規模別経営体数（長崎市）', '2026-03-30', 1), ('令和5年漁業センサス調査結果_第4-3表_販売金額３位の漁獲・収獲魚種別経営体数（長崎市）', '2026-03-30', 1), ('令和5年漁業センサス調査結果_第4-2表_販売金額２位の漁獲・収獲魚種別経営体数（長崎市）', '2026-03-30', 1)]
+37 鹿児島市 | [('あいばす「GTFS-JP」データ', '2026-10-13', 0), ('鹿児島市営バス「GTFS-JP」データ（2026年10月1日改正）', '2026-09-30', 0), ('地域の福祉活動や集いの場（地域資源マップ）', '2026-09-25', 1), ('鹿児島市基本図（SHAPE形式_レベル2500）', '2025-07-31', 0)]
+32 横須賀市 | [('【横須賀市】食品営業許可施設公開情報（食品営業許可を取得した施設（直近３か月））', '2026-12-16', 3), ('【横須賀市】食品営業許可施設公開情報 （食品営業許可を取得している全施設）', '2026-12-16', 1), ('【横須賀市】環境衛生関係営業施設公開情報', '2026-12-10', 0), ('第11回（令和２年度）神奈川県都市計画基礎調査（市調査）', '2026-02-18', 0)]
+29 目黒区 | [('施設データ集', '2026-12-25', 21), ('環境確保条例に基づく工場・指定作業場等届出名簿一覧', '2026-12-22', 0), ('標識設置届', '2026-12-16', 0), ('解体工事等標識設置届出名簿', '2026-12-14', 0)]
+27 四日市市 | [('【三重県四日市市】食品営業許可施設一覧', '2026-12-10', 0), ('食品営業届出施設一覧', '2026-12-10', 0), ('旅館業許可施設一覧', '2026-12-10', 0), ('クリーニング所一覧', '2026-12-10', 0)]
+27 大阪府 | [('大阪府内の保育施設一覧', '2026-12-08', 1), ('旅館業法に基づく営業許可施設一覧', '2026-11-18', 0), ('府内の指定等文化財件数表', '2026-11-12', 0), ('大阪府の住民基本台帳人口', '2026-11-05', 0)]
+27 三田市 | [('令和9年度地域文化財総合活用推進事業（地域伝統行事・民俗芸能等）の募集について', '2026-12-08', 0), ('三田市児童手当等受給者数', '2025-09-05', 0), ('三田市入札等参加資格者名簿', '2023-01-25', 0), ('三田市の下水道への排除基準', '2022-12-22', 0)]
+25 大津市 | [('あん摩マツサージ指圧師、はり師、きゆう師等に関する法律\u3000施術所一覧', '2026-12-04', 0), ('旅館業一覧', '2026-12-04', 1), ('興行場一覧', '2026-12-04', 1), ('文化財の一覧', '2026-12-04', 0)]
+24 厚木市 | [('認可保育所等一覧', '2026-12-02', 0), ('固定資産概要調書', '2026-09-30', 0), ('第11回(令和2年度)神奈川県都市計画基礎調査(市調査)', '2026-07-15', 0), ('厚木市議会議員名簿', '2026-06-23', 0)]
+22 佐世保市 | [('［佐世保市］食品営業許可施設一覧', '2026-12-01', 88), ('（選挙）期日前投票所マップ（佐世保市）', '2026-01-22', 12), ('（選挙）当日投票所マップ（佐世保市）', '2026-01-22', 11), ('宅地造成等工事規制区域・特定盛土等規制区域（佐世保市）', '2025-08-26', 0)]
+20 熊本市 | [('熊本市_高度管理医療機器等販売業貸与業一覧', '2026-12-08', 0), ('熊本市_地番参考図', '2026-11-30', 0), ('熊本市_地下水観測井水位', '2026-11-19', 1), ('熊本市_旅館業許可施設一覧', '2026-06-03', 0)]
+17 長崎県 | [('食品営業許可一覧', '2026-12-23', 0), ('土砂災害警戒区域等', '2026-10-27', 0), ('森林計画図', '2026-01-28', 0), ('洪水浸水想定区域（想定最大規模）', '2025-11-04', 0)]
+16 佐賀市 | [('人流センサーデータ', '2026-12-01', 183), ('佐賀市立公民館_名称・所在地・連絡先等情報', '2026-10-15', 8), ('自動車騒音常時監視結果', '2026-10-06', 0), ('令和8年度\u3000市報さがテキストデータ', '2026-10-01', 0)]
+15 沖縄県 | [('水質汚濁防止法に基づく特定事業場一覧表（令和7年3月31日時点）', '2026-12-18', 5), ('新規食品営業許可・届出一覧（月別）', '2026-12-15', 49), ('地域・年齢別人口', '2026-11-17', 1), ('令和７年労働条件等実態調査報告書', '2026-11-15', 2)]
+15 堺市 | [('中学校給食情報', '2026-12-21', 0), ('小学校給食情報', '2026-12-21', 0), ('介護保険サービス事業所についての情報', '2026-12-08', 4), ('堺市 食品営業許可施設一覧（令和8年4月1日現在）', '2026-05-26', 1)]
+15 草津市 | [('緑化', '2026-12-17', 0), ('路上喫煙防止', '2026-06-03', 0), ('畜犬', '2026-06-03', 0), ('保育所・幼稚園等マップ', '2026-05-21', 8)]
+14 日向市 | [('埋蔵文化財包蔵地', '2026-09-14', 0), ('消防施設等の状況', '2026-09-11', 1), ('火災概況', '2026-09-11', 1), ('財政力', '2026-09-11', 1)]
+13 大分市 | [('保育所の概況', '2026-12-07', 1), ('排水設備工事店', '2026-12-07', 1), ('障害福祉サービス等指定事業', '2026-12-07', 28), ('許可施設', '2026-11-12', 7)]
+13 生駒市 | [('納税者一人当たりの所得', '2026-05-14', 0), ('図書館等の状況', '2026-05-14', 0), ('自動車等登録台数', '2026-05-12', 0), ('農業協同組合勘定', '2026-05-12', 0)]
+13 四條畷市 | [('四條畷市_消防団の人員・設備等の状況', '2026-08-21', 1), ('四條畷市_財政力指数等の推移', '2026-08-21', 1), ('四條畷市_四條畷市議会議員選挙の投票者数、投票率等', '2026-08-21', 1), ('四條畷市_四條畷市長選挙の投票者数、投票率等', '2026-08-21', 1)]
+12 長浜市 | [('平均寿命と健康寿命の比較', '2026-12-10', 0), ('老人クラブ等の数', '2026-10-15', 0), ('認知症高齢者等SOSほんわかネットワーク登録者数・協力者', '2026-09-07', 0), ('図書館の利用状況', '2026-05-22', 4)]
+11 豊中市 | [('下水道情報（地図情報とよなか）', '2026-12-23', 0), ('食品等営業許可一覧（豊中市）', '2026-12-23', 41), ('地番参考図（地図情報とよなか）', '2026-12-18', 0), ('生活衛生営業施設一覧（豊中市）', '2026-12-17', 39)]
+11 延岡市 | [('コミュニティバス・乗合タクシーGTFS-JP情報', '2026-09-17', 0), ('77_自動車臨時運行許可件数', '2026-03-12', 0), ('一般廃棄物（事業系）収集運搬許可業者一覧', '2025-03-05', 0), ('妊婦・乳児等保健相談事業', '2024-09-10', 0)]
+11 宇城市 | [('宇城市_小地域集計', '2026-12-08', 0), ('宇城市_消防水利施設一覧', '2026-11-24', 1), ('宇城市_人口等基本集計', '2026-10-20', 0), ('宇城市_住宅・土地統計調査', '2026-06-19', 0)]
+9 前橋市 | [('【前橋市】国勢調査', '2026-12-25', 9), ('生活衛生営業施設一覧', '2026-12-09', 0), ('水道事業ガイドラインに基づく業務指標(PI)【前橋市】', '2026-11-19', 0), ('食品等営業許可・届出一覧', '2026-10-14', 0)]
+9 海士町 | [('海士町の観光施設一覧', '2024-09-02', 1), ('海士町の医療機関一覧', '2024-09-02', 1), ('海士町の介護サービス事業所一覧', '2024-09-02', 1), ('海士町のAED設置箇所一覧', '2024-09-02', 0)]
+9 滋賀県 | [('滋賀県統計調査一覧', '2024-01-30', 0), ('令和３年度滋賀県統計書', '2024-01-30', 0), ('滋賀県推計人口', '2024-01-30', 1), ('学校保健統計調査', '2024-01-30', 8)]
+8 京丹後市 | [('【京丹後市】葛野浜ライブカメラ画像', '2026-12-28', 0), ('【京丹後市】かぶと山山頂ライブカメラ画像', '2026-12-28', 0), ('【京丹後市】よし野の里ライブカメラ画像', '2026-12-28', 0), ('【京丹後市】立岩ライブカメラ画像', '2026-12-28', 0)]
+7 那覇市 | [('建築物衛生事業登録施設', '2026-12-23', 0), ('（新規）食品営業許可施設', '2026-12-18', 0), ('（継続）食品営業許可施設', '2026-12-18', 0), ('旅館営業施設情報', '2026-09-14', 0)]
+7 直方市 | [('直方市地番対応図', '2026-08-04', 0), ('直方市公共施設等総合管理計画白書データ', '2024-03-27', 1), ('直方市SDGs推進パートナー宣言書一覧', '2024-03-27', 0), ('直方市総合戦略検証結果一覧', '2024-03-27', 0)]
+6 和歌山市 | [('044_食品等営業許可一覧_和歌山市', '2026-12-09', 1), ('037_DX意識調査設問一覧_和歌山市', '2026-11-13', 1), ('043_地番参考図_和歌山市', '2026-07-01', 1), ('009_医療機関一覧_和歌山市', '2026-06-15', 1)]
+6 日南市 | [('日南市集計（教育・文化・スポーツ・生活）', '2025-07-16', 0), ('日南市集計（社会保障・衛生）', '2025-06-30', 0), ('関係機関からの情報提供（企業・家計・経済）', '2025-06-26', 0), ('経済センサス-活動調査結果（企業・家計・経済）', '2025-06-26', 0)]
+6 竹田市 | [('竹田市_消防年報', '2026-07-01', 0), ('竹田市_自治会・小規模集落', '2025-09-09', 0), ('竹田市_文化財一覧', '2025-03-10', 1), ('竹田市_公共施設一覧', '2025-02-05', 1)]
+6 摂津市 | [('土木・建設・住宅', '2026-11-06', 0), ('警察・消防・公害', '2026-11-04', 0), ('工業', '2026-11-04', 0), ('労働・福祉', '2026-11-04', 0)]
+5 真岡市 | [('公害苦情等発生状況', '2026-12-03', 1), ('真岡市公民館等利用状況', '2026-12-03', 1), ('各種学級の状況', '2026-12-03', 1), ('体育館利用状況', '2026-12-03', 1)]
+5 真鶴町 | [('真鶴町空家等対策計画', '2026-08-31', 0), ('都市計画基礎調査データ', '2026-08-20', 9), ('園・学校別児童数・生徒数等', '2026-02-17', 0), ('国民健康保険保険給付等', '2026-02-17', 0)]
+5 大東市 | [('各月保育所（園）等の入所状況', '2026-12-07', 36), ('大東市 公衆無線LANアクセスポイント一覧', '2025-11-21', 1), ('令和7年度_大東市コミュニティバス等のgtfs-jpデータ', '2025-10-21', 0), ('主な施設', '2024-09-30', 0)]
+5 貝塚市 | [('水道料金・下水道使用料2ケ月分早見表', '2026-04-02', 1), ('子育て支援施設一覧', '2026-03-31', 1), ('指定緊急避難場所一覧', '2026-03-31', 1), ('公衆無線LANアクセスポイント一覧', '2026-03-31', 1)]
