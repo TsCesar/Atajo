@@ -60,21 +60,33 @@ async function download(k: string, pin: 0 | 1, signal?: AbortSignal): Promise<Ar
   const [z, x, y] = k.split('/');
   const used = await tileUrl();
   const url = used.replace('{z}', z).replace('{x}', x).replace('{y}', y);
-  // El servidor permite CORS: se pide directamente, sin pasar por la parte nativa
-  let r: Response;
+  // El servidor permite CORS: se pide directamente, sin pasar por la parte nativa. Sin cobertura, una petición a medias puede no acabar nunca:
+  // a los veinte segundos se deja y se vuelve a pedir
+  const cut = new AbortController(), stop = () => cut.abort(), timer = setTimeout(stop, 20000);
+  signal?.addEventListener('abort', stop, { once: true });
+  if (signal?.aborted) stop();
+  let b: ArrayBuffer;
   try {
-    r = await fetch(url, { signal });
+    let r: Response;
+    try {
+      r = await fetch(url, { signal: cut.signal });
+    } catch (e) {
+      if (cut.signal.aborted) throw e;
+      if (!host || !navigator.onLine) throw new HttpError('offline');
+      r = await request(url, { signal: cut.signal });
+    }
+    if (r.status === 404) {
+      if (used !== template || (await newer())) return download(k, pin, signal);
+      return EMPTY; // sin guardar: puede ser un fallo pasajero
+    }
+    if (!r.ok) throw new HttpError('http', r.status);
+    b = r.status === 204 ? EMPTY : await r.arrayBuffer();
   } catch (e) {
-    if ((e as Error).name === 'AbortError') throw e;
-    if (!host || !navigator.onLine) throw new HttpError('offline');
-    r = await request(url, { signal });
+    throw cut.signal.aborted && !signal?.aborted ? new HttpError('timeout') : e;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', stop);
   }
-  if (r.status === 404) {
-    if (used !== template || (await newer())) return download(k, pin, signal);
-    return EMPTY; // sin guardar: puede ser un fallo pasajero
-  }
-  if (!r.ok) throw new HttpError('http', r.status);
-  const b = r.status === 204 ? EMPTY : await r.arrayBuffer();
   tx('tiles', 'readwrite', (s) => s.put({ k, b, t: Date.now(), p: pin } satisfies TileRow)).catch(() => {});
   if (++fresh % 400 === 0) prune();
   return b;
@@ -112,12 +124,29 @@ function complete(k: string, pin: 0 | 1) {
   download(k, pin).then((b) => { if (b.byteLength) again([idOf(k)]); }, () => { halves.set(k, 0); });
 }
 
+/**
+ * Teselas que no han podido llegar. El mapa no las vuelve a pedir mientras sigan a la vista: al recuperar la cobertura quedaba en blanco justo
+ * donde estás hasta salir de ahí. Se piden al volver la conexión, en cuanto llega cualquier otra o pasado un rato.
+ */
+const lost = new Set<string>();
+let retry = 0, tries = 0;
+const askLost = () => { clearTimeout(retry); retry = 0; if (!lost.size || conn.peek() === 'offline') return; const l = [...lost].map(idOf); lost.clear(); again(l); };
+function missed(k: string) {
+  if (lost.size > 200) lost.clear();
+  lost.add(k);
+  if (!retry) retry = window.setTimeout(askLost, Math.min(120e3, 10e3 * 2 ** tries++));
+}
+function arrived(k: string) {
+  tries = 0; lost.delete(k);
+  if (lost.size) { clearTimeout(retry); retry = window.setTimeout(askLost, 400); }
+}
+
 /** El mapa se queda con los datos que recibe y los vacía aquí: se le da una copia, porque también se guardan. Con la tesela vacía, que es siempre la misma, fallaban todas menos la primera. */
 const give = (b: ArrayBuffer) => ({ data: b.slice(0) });
 /** `refresh`: volver a pedir esas teselas del mapa que se está viendo. */
 export function installProtocols(refresh: (l: TileId[]) => void = () => {}) {
   again = refresh;
-  onReconnect.add(() => { const l = [...halves].filter(([, t]) => !t).map(([k]) => idOf(k)); if (l.length) again(l); });
+  onReconnect.add(() => { const l = [...halves].filter(([, t]) => !t).map(([k]) => idOf(k)); if (l.length) again(l); askLost(); });
   addProtocol('ofm', async (q, ctl) => {
     const k = q.url.slice(6);
     // Primero el mapa de las regiones descargadas (PMTiles): no gasta datos y no caduca
@@ -128,9 +157,12 @@ export function installProtocols(refresh: (l: TileId[]) => void = () => {}) {
     // En la frontera, o de lejos, lo descargado deja en blanco al país de al lado: se enseña ya y se completa por detrás
     if (own || old?.h) { complete(k, old?.p ?? 0); return give(old && !old.h ? old.b : own?.b ?? old!.b); }
     try {
-      return give(await download(k, old?.p ?? 0, ctl.signal));
+      const b = await download(k, old?.p ?? 0, ctl.signal);
+      arrived(k);
+      return give(b);
     } catch (e) {
       if (old) return give(old.b);
+      if (!ctl.signal.aborted) missed(k);
       throw e;
     }
   });
@@ -142,11 +174,10 @@ export function installProtocols(refresh: (l: TileId[]) => void = () => {}) {
     if (/^(0|256|8192|8448)-/.test(range)) return { data: await (await fetch(`glyphs/${font}/${range}.pbf`)).arrayBuffer() };
     const key = `glyph:${range}`, old = await kvGet<ArrayBuffer>(key);
     if (old) return give(old.v);
-    const r = await fetch(`${HOST}/fonts/Noto Sans Regular/${range}.pbf`);
-    if (!r.ok) throw new HttpError('http', r.status);
-    const b = await r.arrayBuffer();
-    kvSet(key, b);
-    return give(b);
+    // Mientras no llegan, la tesela entera espera sin dibujarse. Sin red, o si tardan, el mapa pinta esas letras con las del teléfono; lo que llegue tarde queda guardado
+    if (conn.peek() === 'offline') throw new HttpError('offline');
+    const get = fetch(`${HOST}/fonts/Noto Sans Regular/${range}.pbf`).then(async (r) => { if (!r.ok) throw new HttpError('http', r.status); const b = await r.arrayBuffer(); kvSet(key, b); return b; });
+    return give(await Promise.race([get, new Promise<never>((_, no) => setTimeout(() => no(new HttpError('timeout')), 4000))]));
   });
 
   // Ortofoto, relieve y tráfico: por la parte nativa, porque no todos permiten CORS

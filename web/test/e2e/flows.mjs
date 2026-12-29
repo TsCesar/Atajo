@@ -682,6 +682,12 @@ await test('en la frontera, con un solo país descargado: se ve lo que hay y, co
   assert.ok(!(await pueblos(p)).includes('Montesinho'), 'la red aún no ha contestado'); assert.equal(pedidas, 1);
   soltar(); await lado('Montesinho'); await p.waitForTimeout(1200); assert.equal(pedidas, 1, `pedida ${pedidas} veces`); return p;
 });
+await test('al volver la conexión aparece el mapa que faltaba, sin tener que moverlo', async () => {
+  let red = false; const cors = { 'access-control-allow-origin': '*' };
+  const p = await open({ at: frontera.at, route: [/planet\/test\/12\/1972\/1521\.pbf/, (r) => (red ? r.fulfill({ body: frontera.red, headers: cors }) : r.abort('internetdisconnected'))] }), hay = () => p.evaluate(() => window.__mapa.map.querySourceFeatures('osm', { sourceLayer: 'place' }).length);
+  await net(p, false); await p.evaluate((at) => window.__mapa.map.jumpTo({ center: at, zoom: 12.3 }), frontera.at); await p.waitForTimeout(1200); assert.equal(await hay(), 0);
+  red = true; await net(p, true); await p.waitForFunction(() => window.__mapa.map.querySourceFeatures('osm', { sourceLayer: 'place' }).length > 5, undefined, { timeout: 6000 }); return p;
+});
 await test('descargar lo que se ve en una frontera guarda los dos lados', async () => {
   const sha = 'a'.repeat(64), z = (id, n, b, f) => ({ id, n, b, v: '2026-12-22', f, files: { 'map.pmtiles': [0, frontera[id.slice(0, 2)].length, sha] }, c: {} }), base = 'https://github.com/TsCesar/Atajo/releases/download/mapas-europa/', pais = (cc, n, b, zonas) => ({ v: 2, cc, n, k: 'Europa', datos: '2026-12-22', t: 1, b, base, zonas });
   const es = [-9.5, 36, 3.4, 43.8], pt = [-9.6, 36.9, -6.1, 42.2], j = (o) => Buffer.from(JSON.stringify(o));
