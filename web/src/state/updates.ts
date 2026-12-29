@@ -42,11 +42,15 @@ const last = () => { try { return Number(localStorage.getItem(KEY)) || 0; } catc
 let looking = false;
 /** Mira si hay algo más nuevo y baja lo que toque. Como mucho dos veces al día. */
 export async function keepFresh(now = Date.now()): Promise<void> {
-  if (looking || !host?.download || !installed.value.length || session.value || conn.value !== 'online' || !wifi() || power.value?.save || pkgJobs.value.length) return;
+  if (looking || !host?.download || !installed.value.length || session.value || conn.value !== 'online' || !wifi() || power.value?.save) return;
+  // Lo que se quedó a medias la vez anterior, al salir de la aplicación. Lo que ha parado la persona ya no cuenta como automático
+  const half = pkgJobs.value.filter((j) => j.auto && j.state === 'paused');
+  for (const j of half) host.download(JSON.stringify({ id: j.id, wifiOnly: true, auto: true }));
+  if (pkgJobs.value.length) return;
   if (now - last() < EVERY && now >= last()) return;
   looking = true;
   try {
-    const how = settings.value.keepFresh, { fresh } = await lookUpdates((await loadWorld()).world);
+    const how = settings.value.keepFresh, { fresh } = await lookUpdates((await loadWorld().catch(() => null))?.world ?? null);
     try { localStorage.setItem(KEY, String(now)); } catch { /* sin espacio */ }
     // Lo dañado se repara cuando lo pide la persona: aquí solo se cambia lo que está bien por algo más nuevo
     const l = how === 'no' ? [] : fresh.filter((e) => (how === 'todo' || e.kind === 'lugares') && !damaged.value.has(e.id));
@@ -54,7 +58,7 @@ export async function keepFresh(now = Date.now()): Promise<void> {
       const free = freeSpace();
       // Mientras se instala conviven lo viejo y lo nuevo
       if (session.value || !wifi() || (free !== null && free < Object.values(e.files).reduce((s, f) => s + f.size, 0) * 1.1 + 500e6)) break;
-      startPackage(e, { wifiOnly: true });
+      startPackage(e, { wifiOnly: true, auto: true });
     }
   } catch { /* sin conexión o a medias: otra vez será */ } finally { looking = false; }
 }

@@ -313,7 +313,7 @@ await test('actualizar un mapa: baja solo los trozos que han cambiado, aguanta u
   await go('2026-11-02', { url: base + 'delta1.atz', off: 0, size: V.a.length, sha256: V.shaA, idx: { url: base + 'mentira.idx', off: 0, size: V.idx.length } }); n = x.seen.length; await until((l) => l.state === 'done'); assert.equal(await hash(), V.shaA);
   assert.equal(JSON.parse(await p.evaluate(() => AtajoNative.regions()))[0].version, '2026-11-02');
 }, V ? { slow: 4, files: { 'delta1.atz': V.a, 'delta2.atz': V.atz, 'mentira.idx': V.idx } } : {});
-const M = only.test('actualizar los lugares de un país') ? porCambios() : null;
+const M = only.test('actualizar los lugares de un país') || only.test('lo que se pone al día solo') ? porCambios() : null;
 await test('actualizar los lugares de un país: baja solo lo que ha cambiado, y sin conexión se leen juntos', (s) => [24, 36].includes(s), async (x) => {
   await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box');
   const last = () => p.evaluate(() => (window.__ev ?? []).filter((e) => e[0] === 'download').map((e) => e[1]).at(-1)), until = async (ok, ms = 30000) => { for (let t = Date.now(); Date.now() - t < ms; await wait(60)) { const l = await last(); if (l && ok(l)) return l; } assert.fail(JSON.stringify(await last())); };
@@ -329,6 +329,20 @@ await test('actualizar los lugares de un país: baja solo lo que ha cambiado, y 
   await x.sys('loc', { lat: 40.4168, lng: -3.7038 }); await p.click('.find-box'); await p.fill('input[type=search]', 'farmacias'); await p.keyboard.press('Enter'); await p.waitForSelector('.row[data-id]:has-text("Farmacia del Oso")', { timeout: 15000 }); await wait(500);
   const names = (await p.locator('.row[data-id]').allInnerTexts()).join('\n'); assert.doesNotMatch(names, /Farmacia Vieja|Desaparecida|que cerró/); assert.match(names, /Farmacia de Atocha/);
   await x.sys('stop'); await x.sys('destroy');
+}, M ? { slow: 1, files: M.datos } : {});
+await test('lo que se pone al día solo va sin servicio ni aviso; si la persona lo para, no sigue por su cuenta', (s) => [24, 36].includes(s), async (x) => {
+  // Sin tocar la red: la página tiene que saber desde el principio que hay wifi, aunque Android lo dijera antes de que existiera
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box');
+  const es = JSON.parse(M.datos['lugares.json']).paises.ES, base = 'https://github.com/TsCesar/Atajo/releases/download/lugares/', one = { size: es.size, sha256: es.sha256, url: base + es.f }, jobs = async () => JSON.parse(await p.evaluate(() => AtajoNative.downloads())), done = async () => { for (let i = 0; i < 200 && (await jobs()).length; i++) await wait(60); assert.deepEqual(await jobs(), []); };
+  await p.evaluate((j) => AtajoNative.download(j), JSON.stringify({ id: 'lugares-es', name: 'Lugares de España', manifest: { format: 1, id: 'lugares-es', name: 'Lugares de España', kind: 'lugares', version: '2026-11-20', bbox: [-9.5, 36, 3.4, 43.8], modes: [], cc: 'ES', files: { 'lugares.atl': one } }, files: [{ name: 'lugares.atl', ...one }] }));
+  await wait(300); await done(); await wait(400); const fg = async () => (await x.sys('state')).log.filter((l) => /primer plano tipo/.test(l)).length, before = await fg(); assert.equal(before, 1, 'la que pide la persona lleva su aviso');
+  await p.waitForFunction(() => window.__al_dia); await p.evaluate(() => window.__al_dia(Date.now() + 864e5)); await wait(400); await done(); await wait(300);
+  const r = JSON.parse(await p.evaluate(() => AtajoNative.regions()))[0]; assert.equal(r.version, es.v, 'no se ha puesto al día'); assert.equal(await fg(), before, 'ha arrancado un servicio que nadie ha pedido'); assert.equal((await x.sys('state')).notification, '');
+  // Una automática que se para a mano deja de serlo
+  await x.sys('net', { on: 1, wifi: 0, metered: 1 }); await p.evaluate((j) => AtajoNative.download(j), JSON.stringify({ id: 'lugares-pt', name: 'Otra', auto: true, wifiOnly: true, manifest: { format: 1, id: 'lugares-pt', name: 'Otra', kind: 'lugares', version: '2', bbox: [-9.5, 36, 3.4, 43.8], modes: [], cc: 'PT', files: { 'lugares.atl': one } }, files: [{ name: 'lugares.atl', ...one }] }));
+  await wait(500); assert.deepEqual((await jobs()).map((j) => [j.state, j.auto]), [['waiting', true]]); await p.evaluate(() => AtajoNative.downloadPause('lugares-pt')); await wait(400); assert.deepEqual((await jobs()).map((j) => [j.state, j.auto]), [['paused', undefined]]);
+  await x.sys('net', { on: 1, wifi: 1 }); await p.evaluate(() => window.__al_dia(Date.now() + 2 * 864e5)); await wait(400); assert.equal((await jobs())[0].state, 'paused'); await p.evaluate(() => AtajoNative.downloadCancel('lugares-pt')); await wait(300);
+  assert.equal(await fg(), before); await x.sys('stop'); await x.sys('destroy');
 }, M ? { slow: 1, files: M.datos } : {});
 await test('sin motor de voz sigue funcionando', (s) => s === 35, async (x) => { await x.open(); await x.p.waitForSelector('.find-box'); await wait(300); await x.p.evaluate(() => AtajoNative.speak('hola', false, 'alert')); await wait(1300); const s = await x.sys('state'); assert.ok(s.log.includes('suena 1')); assert.equal(s.ducked, false); }, { props: ['-Dnotts=1'] });
 await b.close(); console.log(fails ? `${fails} fallos` : 'todo bien'); process.exit(fails ? 1 : 0);

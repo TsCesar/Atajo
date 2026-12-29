@@ -50,6 +50,12 @@ incidencias del encargo, en [`incidencias-rc4.md`](docs/incidencias-rc4.md).
 - Android cerraba la aplicación si una ruta terminaba nada más empezar, y una descarga cancelada dejaba su aviso puesto (también en la RC3).
 - Una descarga a medias de un mapa que se había vuelto a publicar no se podía seguir nunca (también en la RC3).
 - El aviso de «Sin conexión» se cortaba en móviles estrechos y pisaba «Buscar aquí», y la tarjeta de la ubicación tapaba botones (también en la RC3).
+- «Solo con wifi» no se cumplía en las fotos de la guía ni en los trozos de mapa: al abrir la aplicación no se sabía qué red había (también en la
+  RC3).
+- Sin conexión no se llegaba desde otro país a Sarajevo, Podgorica, Karachi o Cancún: las redes entre países solo llevaban autopistas y autovías
+  (también en la RC3).
+- 130 tipos de sitio salían como «Lugar» o «Tienda», con un dibujo que no era el suyo.
+- En la búsqueda de otra ciudad las distancias se contaban desde donde estás («246 km» en todas); ahora, desde su centro.
 - Los departamentos franceses de ultramar tienen su propio código y su propio mapa.
 
 ### Retirado

@@ -17,7 +17,7 @@ import { planBytes, planTiles, readTiles, zoneMap } from '../offline/parts.ts';
 import { published, type CountryDetail, type WorldZone } from '../offline/world.ts';
 
 export type JobState = 'queued' | 'downloading' | 'paused' | 'waiting' | 'verifying' | 'done' | 'error' | 'cancelled';
-export interface PkgJob { id: string; name: string; state: JobState; done: number; total: number; speed: number; eta: number; error: string; wifiOnly: boolean; /** lo que se bajaba ya no está publicado: hay una versión más nueva */ gone?: boolean }
+export interface PkgJob { id: string; name: string; state: JobState; done: number; total: number; speed: number; eta: number; error: string; wifiOnly: boolean; /** lo que se bajaba ya no está publicado: hay una versión más nueva */ gone?: boolean; /** la empezó la aplicación para poner algo al día */ auto?: boolean }
 
 export const pkgJobs = signal<PkgJob[]>([]);
 export const lastError = signal('');
@@ -66,7 +66,7 @@ export function canAddRegion(): { ok: boolean; why?: string } {
 
 /** Lo que de verdad hay que bajar: los ficheros que no están ya iguales en el teléfono. */
 export const needed = (e: CatalogEntry) => { const own = installed.value.find((r) => r.id === e.id)?.files as Record<string, { sha256?: string }> | undefined; return Object.entries(e.files).reduce((s, [n, f]) => s + (own?.[n]?.sha256 && own[n].sha256 === f.sha256 ? 0 : f.size), 0); };
-export function startPackage(e: CatalogEntry, o: { wifiOnly?: boolean } = {}): string | null {
+export function startPackage(e: CatalogEntry, o: { wifiOnly?: boolean; /** la empieza la aplicación: sin aviso permanente, y si se sale sigue la próxima vez */ auto?: boolean } = {}): string | null {
   if (!host?.download) return 'Las regiones con rutas y búsqueda sin conexión necesitan la app de Android';
   const up = installed.value.some((r) => r.id === e.id);
   if (!up) {
@@ -74,7 +74,7 @@ export function startPackage(e: CatalogEntry, o: { wifiOnly?: boolean } = {}): s
     if (!c.ok) return c.why!;
   }
   const files = Object.entries(e.files).map(([name, f]) => ({ url: f.url ?? e.base + name, name, size: f.size, sha256: f.sha256, ...(f.off !== undefined ? { off: f.off } : {}), ...(f.idx ? { idx: f.idx } : {}) }));
-  host.download(JSON.stringify({ id: e.id, name: e.name, manifest: { ...e.manifest, files: e.files }, files, wifiOnly: o.wifiOnly ?? settings.value.offlineWifiOnly }));
+  host.download(JSON.stringify({ id: e.id, name: e.name, manifest: { ...e.manifest, files: e.files }, files, wifiOnly: o.wifiOnly ?? settings.value.offlineWifiOnly, ...(o.auto ? { auto: true } : {}) }));
   readJobs();
   return null;
 }

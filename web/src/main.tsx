@@ -41,7 +41,7 @@ import { putTruck, saveTruck } from './state/truck.ts';
 import type { Truck } from './truck/rules.ts';
 import { AllCategories, FoundPage } from './ui/data.tsx';
 import { parseLink, type AvoidKey, type LinkAction, type Target } from './api/links.ts';
-import { conn, netInfo } from './state/net.ts';
+import { conn, netInfo, netIs } from './state/net.ts';
 import { keepFresh } from './state/updates.ts';
 import { refreshFlags } from './state/features.ts';
 import { getJson } from './api/http.ts';
@@ -342,6 +342,7 @@ if (gl !== 'ok') {
     if (i.darkOff) darkOff.value = true;
     midway = !!i.resume;
     if (i.power) power.value = i.power;
+    if (i.net) netIs(i.net);
     if (settings.value.voiceName || settings.value.voiceRate !== 1) host.setVoice(settings.value.voiceName, settings.value.voiceRate);
   } catch (e) {
     console.error(e);

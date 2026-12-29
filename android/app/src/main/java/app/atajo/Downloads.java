@@ -70,6 +70,8 @@ final class Downloads {
         String id, name, manifest;
         final List<Part> files = new ArrayList<Part>();
         boolean wifiOnly;
+        /** La ha empezado la aplicación, no la persona: sin servicio ni aviso. Si se sale de la aplicación, sigue la próxima vez. */
+        volatile boolean auto;
         volatile String state = "queued";
         volatile boolean pause, cancel;
         volatile long done, total;
@@ -146,6 +148,7 @@ final class Downloads {
             jobs.put(id, j);
         }
         j.wifiOnly = o.optBoolean("wifiOnly", j.wifiOnly);
+        j.auto = o.optBoolean("auto", false);
         j.pause = false;
         j.cancel = false;
         j.gone = false;
@@ -220,6 +223,7 @@ final class Downloads {
         Job j = jobs.get(id);
         if (j == null) return;
         j.pause = true;
+        j.auto = false; // la ha parado la persona: no se sigue sola
         if ("queued".equals(j.state) || "waiting".equals(j.state) || "error".equals(j.state)) {
             j.state = "paused";
             emit(j, true);
@@ -642,6 +646,7 @@ final class Downloads {
             o.put("wifiOnly", j.wifiOnly);
             o.put("error", j.error);
             if (j.gone) o.put("gone", true);
+            if (j.auto) o.put("auto", true);
         } catch (Exception e) {
             // no pasa
         }
@@ -656,7 +661,7 @@ final class Downloads {
         if (l == null) return;
         l.onJob(state(j).toString());
         boolean active = "downloading".equals(j.state) || "verifying".equals(j.state) || "waiting".equals(j.state);
-        l.onActive(active, j.name, j.total > 0 ? (int) (j.done * 100 / j.total) : 0);
+        if (!j.auto) l.onActive(active, j.name, j.total > 0 ? (int) (j.done * 100 / j.total) : 0);
     }
 
     // --- persistencia ------------------------------------------------------------------------------------
@@ -674,6 +679,7 @@ final class Downloads {
                 o.put("name", j.name);
                 o.put("manifest", j.manifest);
                 o.put("wifiOnly", j.wifiOnly);
+                if (j.auto) o.put("auto", true);
                 o.put("state", "done".equals(j.state) ? "done" : "paused");
                 JSONArray fs = new JSONArray();
                 for (Part p : j.files) {
@@ -709,6 +715,7 @@ final class Downloads {
                 j.name = o.optString("name");
                 j.manifest = o.getString("manifest");
                 j.wifiOnly = o.optBoolean("wifiOnly", false);
+                j.auto = o.optBoolean("auto", false);
                 j.state = "paused";
                 j.pause = true;
                 JSONArray fs = o.getJSONArray("files");

@@ -64,6 +64,9 @@ la posición y la guía se cortaría en marcha.»
 **`dataSync` · Descarga de mapas.** «La persona elige un país o una zona y pulsa Descargar. Los mapas ocupan de decenas de megas a varios
 gigas y tardan minutos. El servicio enseña un aviso con el progreso y se para al acabar, al pausar o al cancelar. Nunca empieza solo.»
 
+Lo que la aplicación pone al día por su cuenta (los lugares ya descargados, con wifi) no usa este servicio: se baja mientras está abierta y, si se
+sale, sigue la próxima vez.
+
 *Vídeo: Ajustes, Mapas sin conexión, elegir una zona, Descargar, salir de la app, ver el aviso avanzar, volver y pausar.*
 
 Android 15 limita este tipo de servicio a seis horas al día en segundo plano: si se agota, la descarga se para y sigue después por donde iba.

@@ -48,12 +48,17 @@ function changed() {
   last = c;
 }
 
-on('net', (n: NetInfo) => {
-  // Si Android dice que vuelve a haber red, las medidas de antes ya no valen
+/**
+ * Lo que dice Android de la red: cada vez que cambia y, al abrir, con los demás datos del teléfono. El primer aviso sale antes de que haya
+ * página que lo oiga, y Android no lo repite si nada cambia: sin leerlo al abrir no se sabría si hay wifi o datos móviles.
+ */
+export function netIs(n: NetInfo) {
+  // Si dice que vuelve a haber red, las medidas de antes ya no valen
   if (n.online && !netInfo.value.online) health.reset();
   netInfo.value = n;
   changed();
-});
+}
+on('net', netIs);
 onHealth.add(changed);
 if (typeof window !== 'undefined') {
   addEventListener('online', () => {

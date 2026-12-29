@@ -31,6 +31,8 @@ Son errores de la entrega anterior, encontrados al comprobar sus afirmaciones co
 | El servicio de navegación aguanta | Terminar la ruta justo al empezarla **cerraba la aplicación** en Android; y una descarga cancelada al momento dejaba el aviso puesto | Se para él mismo al arrancar. Prueba que falla con el código viejo |
 | Nada queda bajo los botones del sistema | En móviles tumbados, con letra grande y en varios tamaños de tablet había campos y botones fuera de sitio. El aviso de «Sin conexión» se cortaba en casi todos los móviles | Repaso automático de 42 pantallas en siete aparatos, y emuladores de Android |
 | Las incidencias de tráfico caducan | Sin conexión se quedaban para siempre | Se avisan como antiguas a los 15 minutos y se quitan a los 60 |
+| Las fotos de la guía y los trozos de mapa, solo con wifi | Al abrir la aplicación no se sabía si había wifi o datos móviles hasta que cambiaba la red, y con datos **se bajaban igual** | Lo lee al empezar. Prueba nativa que falla con el código viejo |
+| De un país a otro sin conexión | En las redes hechas solo con autopistas y autovías no se llegaba a Sarajevo, Podgorica, Varna, Cancún o Karachi | Entran las carreteras de primer orden donde hacen falta, y se mide a cuántas ciudades llega cada red |
 
 ## 3. Decisiones de esta fase
 
