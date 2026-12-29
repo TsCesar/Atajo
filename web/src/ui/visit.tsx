@@ -3,6 +3,7 @@
  * se suele estar) y dos botones. No se sigue hasta que se pide.
  */
 import { money, msg } from '../i18n/index.ts';
+import { kindName } from '../i18n/kinds.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { KIND_NAMES } from '../api/explore.ts';
@@ -45,7 +46,7 @@ export function VisitPage() {
           <svg class="visit-ok" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="29" /><path d="M19 33.5 28.5 43 46 23.5" pathLength="1" /></svg>
           <p>{msg('visita.has_llegado')}</p>
           <h1 tabIndex={-1}>{v.place.name}</h1>
-          <small>{[s ? KIND_NAMES[s.kind] : v.place.kind, v.place.address].filter(Boolean).join(' · ')}</small>
+          <small>{[s ? KIND_NAMES[s.kind] : kindName(v.place.kind), v.place.address].filter(Boolean).join(' · ')}</small>
         </div>
         {!quiet && <div class="visit-f">
           <div><Icon n="hourglass-medium" s={22} /><b>{minutes(v.stay)}</b><small>{msg('visita.de_visita_mas_o_menos')}</small></div>

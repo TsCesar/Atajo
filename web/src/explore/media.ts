@@ -94,8 +94,8 @@ export function readPhotos(j: any): Photo[] {
 export async function photosOf(s: Sight, signal?: AbortSignal, max = 12): Promise<Photo[]> {
   const ask = (q: string) => getJson(`${COMMONS}${q}${PROPS}`, { signal, timeout: 10000 }).then(readPhotos).catch((e) => { if (signal?.aborted) throw e; return [] as Photo[]; });
   const cat = s.wd ? getJson(`https://www.wikidata.org/w/api.php?action=wbgetclaims&format=json&origin=*&entity=${s.wd}&property=P373`, { signal, timeout: 8000 }).then((j) => j?.claims?.P373?.[0]?.mainsnak?.datavalue?.value as string | undefined).catch(() => undefined) : Promise.resolve(undefined);
-  const main = s.image?.file ? ask(`&titles=${encodeURIComponent(msg('guias.file') + s.image.file)}`) : Promise.resolve([]);
-  const c = await cat, more = c ? await ask(`&generator=categorymembers&gcmtype=file&gcmlimit=${max + 10}&gcmtitle=${encodeURIComponent(msg('guias.category') + c)}`) : [];
+  const main = s.image?.file ? ask(`&titles=${encodeURIComponent('File:' + s.image.file)}`) : Promise.resolve([]);
+  const c = await cat, more = c ? await ask(`&generator=categorymembers&gcmtype=file&gcmlimit=${max + 10}&gcmtitle=${encodeURIComponent('Category:' + c)}`) : [];
   const out = [...(await main), ...more];
   if (out.length < 4) out.push(...(await ask(`&generator=geosearch&ggsnamespace=6&ggscoord=${s.at[1]}|${s.at[0]}&ggsradius=80&ggslimit=${max}`)));
   return [...new Map(out.map((p) => [p.file, p])).values()].slice(0, max);
@@ -103,7 +103,7 @@ export async function photosOf(s: Sight, signal?: AbortSignal, max = 12): Promis
 /** Autor y licencia de varias fotos a la vez (hasta 50 por petición). */
 export async function credits(files: string[], signal?: AbortSignal): Promise<Map<string, Photo>> {
   const out = new Map<string, Photo>();
-  for (let i = 0; i < files.length; i += 40) for (const p of readPhotos(await getJson(`${COMMONS}&titles=${encodeURIComponent(files.slice(i, i + 40).map((f) => msg('guias.file') + bare(f)).join('|'))}${PROPS}`, { signal, timeout: 15000 }).catch(() => null))) out.set(p.file, p);
+  for (let i = 0; i < files.length; i += 40) for (const p of readPhotos(await getJson(`${COMMONS}&titles=${encodeURIComponent(files.slice(i, i + 40).map((f) => 'File:' + bare(f)).join('|'))}${PROPS}`, { signal, timeout: 15000 }).catch(() => null))) out.set(p.file, p);
   return out;
 }
 

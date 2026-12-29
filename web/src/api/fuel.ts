@@ -6,7 +6,7 @@ import { request } from './http.ts';
 
 /** Precios oficiales del Ministerio (Geoportal de Gasolineras), por provincia. */
 const HOSTS = ['https://sedeaplicaciones.minetur.gob.es', 'https://energia.serviciosmin.gob.es'];
-const PATH = msg('ficha.serviciosrestcarburantes');
+const PATH = '/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/';
 
 export const FUELS: { id: FuelType; label: string; short: string }[] = [
   { id: 'g95', label: msg('ficha.gasolina_95'), short: '95' },

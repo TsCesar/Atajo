@@ -1,4 +1,5 @@
 import { msg } from '../i18n/index.ts';
+import { kindName } from '../i18n/kinds.ts';
 import { Rich } from './rich.tsx';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
@@ -75,7 +76,7 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
           <div class="place-top">
             <div>
               <h1>{p.name}</h1>
-              <p class="place-kind">{[p.kind, m && (road.value ? msg('ficha.a_por_calles_y_caminos', { dist: fmtDist(road.value.m), andando: mode === 'foot', dur: fmtDur(road.value.min * 60), desde: by }) : msg('comun.a_en_linea_recta', { dist: fmtDist(far) }))].filter(Boolean).join(', ')}</p>
+              <p class="place-kind">{[kindName(p.kind), m && (road.value ? msg('ficha.a_por_calles_y_caminos', { dist: fmtDist(road.value.m), andando: mode === 'foot', dur: fmtDur(road.value.min * 60), desde: by }) : msg('comun.a_en_linea_recta', { dist: fmtDist(far) }))].filter(Boolean).join(', ')}</p>
               {p.local && <p class="place-kind"><Rich k="ficha.cartel" v={{ nombre: p.local }} /></p>}
             </div>
             <Btn n="x" label={msg('comun.cerrar')} hideLabel onClick={back} />

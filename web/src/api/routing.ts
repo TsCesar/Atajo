@@ -70,7 +70,7 @@ export function valhallaUrl(r: RouteRequest): string {
     costing,
     costing_options: { [costing]: opts },
     format: 'osrm',
-    language: 'es-ES',
+    language: 'es-ES', // no se usa: las indicaciones las escribe Atajo a partir de la maniobra, en el idioma de cada uno
     units: 'kilometers',
     alternates: r.alternatives && r.stops.length === 2 ? 2 : 0,
     banner_instructions: false,

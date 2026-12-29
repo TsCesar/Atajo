@@ -177,7 +177,7 @@ function Speed({ v, limit, own, over, hide, road, motorway }: { v: number; limit
   if (hide) return null;
   return (
     <div class="speed-box">
-      <div class={`speed ${over ? 'over' : ''} ${v >= 99.5 ? 'wide' : ''}`} aria-label={msg('ruta.kilometros_por_hora', { v: Math.round(v) })}><b>{Math.round(v)}</b><span>km/h</span></div>
+      <div class={`speed ${over ? 'over' : ''} ${speed(v) > 99 ? 'wide' : ''}`} aria-label={unit(speed(v), miles.value ? 'mile-per-hour' : 'kilometer-per-hour', 0, 'long')}><b>{speed(v)}</b><span>{speedUnit()}</span></div>
       {limit > 0 && <Limit v={limit} own={own} />}
       {road && <div class="here">{/^[A-Z]{1,3}-?\d/.test(road) ? <Shield r={road} motorway={motorway} /> : road}</div>}
     </div>

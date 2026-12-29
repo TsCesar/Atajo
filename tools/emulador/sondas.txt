@@ -4,4 +4,6 @@
 # Pasada 2 (29/12/2026): lo descargado, leído por la WebView de verdad (en las capturas de la pasada 1 el mapa sin conexión sale en blanco, en la RC4 y en
 # la RC5); las ventanas con lo cambiado; y los ratos de 30 y 60 minutos, que se cortaban al llegar por un fallo de la sonda.
 # Pasada 3 (29/12/2026): la animación de entrada y lo que se tarda en abrir, con la RC4 y ahora.
+# Pasada 4 (30/12/2026): otra vez, las dos versiones por turnos en el mismo emulador, con y sin animación: en la 3 lo de ahora tardaba más y la sonda se
+# quedó esperando sin límite.
 solo entrada

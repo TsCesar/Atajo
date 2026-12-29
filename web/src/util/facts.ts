@@ -89,7 +89,7 @@ export function facts(t: Record<string, string>, connector: Connector = ''): Fac
     else out.push({ icon: 'charging-station', title: msg('ficha.conectores_sin_datos'), sub: msg('ficha.openstreetmap_no_dice_que_conectores') });
     const c = compatible(t, connector);
     if (connector) out.push({ icon: c ? 'check' : 'info', title: c === true ? msg('ficha.tiene_el_conector_de_tu_coche') : c === false ? msg('ficha.no_consta_el_conector_de_tu_coche') : msg('ficha.no_se_sabe_si_tiene_el_conector_de_tu') });
-    if (t.capacity) out.push({ icon: 'info', title: msg('ficha.punto_de_carga', { n: t.capacity, varios: t.capacity === '1' }) });
+    if (t.capacity) out.push({ icon: 'info', title: msg('ficha.punto_de_carga', { n: t.capacity, uno: t.capacity === '1' }) });
     if (t.fee === 'no') out.push({ icon: 'ticket', title: msg('ficha.gratis'), sub: msg('ficha.segun_openstreetmap') });
     else if (t.charge || t.fee === 'yes') out.push({ icon: 'ticket', title: t.charge ? msg('ficha.precio', { precio: t.charge }) : msg('ficha.de_pago'), sub: t.charge ? msg('ficha.segun_openstreetmap_puede_no_estar_al') : msg('ficha.el_precio_no_consta') });
     if (t.authentication) out.push({ icon: 'info', title: msg('ficha.acceso', { quien: t.authentication.split(';').map((a) => ({ app: 'app', membership_card: msg('ficha.tarjeta_de_socio'), nfc: 'NFC', none: 'libre', phone_call: 'llamada', short_message: 'SMS' })[a] ?? a).join(', ') }) });
@@ -116,7 +116,7 @@ export function facts(t: Record<string, string>, connector: Connector = ''): Fac
     if (t.supervised === 'yes') out.push({ icon: 'shield-check', title: msg('ficha.vigilado') });
   }
   if (t.tourism && /^(hotel|motel|guest_house|hostel)$/.test(t.tourism)) {
-    if (t.stars) out.push({ icon: 'star', title: msg('ficha.estrella', { n: t.stars.replace(/S$/, ''), varias: t.stars === '1' }) });
+    if (t.stars) out.push({ icon: 'star', title: msg('ficha.estrella', { n: t.stars.replace(/S$/, ''), uno: t.stars === '1' }) });
     if (t.rooms) out.push({ icon: 'bed', title: `${t.rooms} habitaciones` });
   }
   const svc = [t.toilets === 'yes' && 'aseos', t.shop && t.shop !== 'no' && t.amenity === 'fuel' && 'tienda', t.restaurant === 'yes' && 'restaurante', t.car_wash === 'yes' && 'lavado'].filter(Boolean);
