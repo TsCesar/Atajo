@@ -327,8 +327,11 @@ Pasada del 2026-12-29 a las 03:45 UTC, 606 casos, 236 países con paquete de lug
 
 La validación de este banco ya no es ciega. Se da entera para poder comparar con la cifra que publicó la RC3 (82,6 % a la primera, 86,2 % entre cinco y 25 falsos exactos).
 
+Es la última pasada, con el buscador que se entrega y los datos publicados ese día. La anterior había perdido una búsqueda que antes acertaba, «M And P Peluqueros Madrid», y así
+se vio que los cambios de un país tapaban a lo de al lado ([`pruebas.md`](pruebas.md#4-lo-que-han-encontrado)). Corregido, el resultado de las quinientas es el mismo que por la mañana.
+
 <!-- banco -->
-Pasada del 2026-12-29 a las 08:54 UTC, 500 casos, 236 países con paquete de lugares.
+Pasada del 2026-12-29 a las 13:42 UTC, 500 casos, 236 países con paquete de lugares.
 
 ### Resultado
 
@@ -351,12 +354,12 @@ Pasada del 2026-12-29 a las 08:54 UTC, 500 casos, 236 países con paquete de lug
 | Con la vara de la RC3: falsos exactos | 24 (7,7 %) | 23 (7,4 %) |
 | Mismo nombre en otro sitio, sin avisar de que está lejos | 9 (2,9 %) | 2 (0,6 %) |
 | Sin ningún resultado | 15 (4,8 %) | 4 (1,3 %) |
-| Tiempo hasta el primer resultado (mediana) | 0,20 s | 0,24 s |
-| Tiempo hasta el resultado buscado (mediana) | 0,21 s | 0,24 s |
-| Tiempo hasta el resultado buscado (percentil 90) | 0,67 s | 0,71 s |
-| Tiempo total (mediana) | 0,61 s | 0,77 s |
-| Tiempo total (percentil 90) | 1,47 s | 2,01 s |
-| Peticiones por búsqueda (media) | 16,8 | 27,7 |
+| Tiempo hasta el primer resultado (mediana) | 0,20 s | 0,26 s |
+| Tiempo hasta el resultado buscado (mediana) | 0,21 s | 0,27 s |
+| Tiempo hasta el resultado buscado (percentil 90) | 0,69 s | 0,79 s |
+| Tiempo total (mediana) | 0,65 s | 0,88 s |
+| Tiempo total (percentil 90) | 1,91 s | 2,62 s |
+| Peticiones por búsqueda (media) | 17,0 | 33,2 |
 | Búsquedas con error o sin acabar en 25 s | 0 | 0 |
 
 ### Mercados principales y resto del mundo (validación de la RC3)
@@ -429,12 +432,12 @@ Pasada del 2026-12-29 a las 08:54 UTC, 500 casos, 236 países con paquete de lug
 
 | Servicio | Peticiones | Sin respuesta o con error |
 | --- | ---: | ---: |
-| paquetes de lugares | 12727 | 0 (0,0 %) |
-| www.cartociudad.es | 567 | 0 (0,0 %) |
+| paquetes de lugares | 15456 | 1 (0,0 %) |
+| www.cartociudad.es | 560 | 0 (0,0 %) |
 | nominatim.openstreetmap.org | 149 | 0 (0,0 %) |
-| es.wikipedia.org | 79 | 0 (0,0 %) |
-| en.wikipedia.org | 72 | 0 (0,0 %) |
-| photon.komoot.io | 41 | 23 (56,1 %) |
+| photon.komoot.io | 83 | 7 (8,4 %) |
+| es.wikipedia.org | 81 | 0 (0,0 %) |
+| en.wikipedia.org | 74 | 0 (0,0 %) |
 | data.geopf.fr | 16 | 0 (0,0 %) |
 | recherche-entreprises.api.gouv.fr | 15 | 0 (0,0 %) |
 | api.pdok.nl | 12 | 0 (0,0 %) |

@@ -66,8 +66,8 @@ pulgadas, además, descargar sin sitio en el aparato.
 **Lo que se repite.** Recién encendido, el emulador actualiza los servicios de Google, y Android cierra entonces las aplicaciones que los usan. Si pasa en mitad de
 una comprobación, se hace otra vez, una sola, y se apunta en el resultado. Así se descubrió que Atajo desaparecía en plena ruta.
 
-**Tiempos.** La primera búsqueda pasó de 10–14 a ⟦emu-ahora⟧ segundos en estos emuladores, que dibujan el mapa con el procesador. En un teléfono será otra
-cosa, y hay que medirla.
+**Tiempos.** En estos emuladores, que dibujan el mapa con el procesador, la primera búsqueda pasó de 10–14 s a ⟦emu-mediana⟧. De una pasada a otra cambia sin que
+cambie la aplicación: son máquinas compartidas. En un teléfono será otra cosa, y hay que medirla.
 
 ## 4. Lo que han encontrado
 

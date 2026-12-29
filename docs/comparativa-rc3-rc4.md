@@ -43,7 +43,7 @@ Detalle, por países, tipos y fuentes, en [`busqueda.md`](busqueda.md).
 | Pantalla parada mientras se escribe una búsqueda, mediana (CPU frenada, paquetes de verdad) | 558 ms | **0 ms** |
 | La vez que más se para | 540 ms | **81 ms** |
 | Listas que salían a medias al pulsar Buscar deprisa | 1 de cada 3 | Ninguna |
-| Primera búsqueda en emuladores de Android, de la primera pasada a la última de la RC4 | — | De 10–14 a ⟦emu-ahora⟧ s |
+| Primera búsqueda en emuladores de Android, de las primeras pasadas de la RC4 a las últimas | — | De 10–14 s a ⟦emu-mediana⟧ |
 
 ## 3. Cobertura
 
