@@ -183,7 +183,7 @@ export class AtlasSet {
     for (const k of packs) {
       const near: { p: AtlasPlace; d: number }[] = [];
       for (const layer of ['poblaciones', 'servicios', 'comida', 'tiendas'] as Layer[]) {
-        for (const c of (await k.file.cellsIn(layer, boxAround(at, 6000), signal)).slice(0, 2)) for (const p of await k.file.cells(layer, [c.i], signal)) if (p.muni) { const d = dist(at, p.at); if (d < 8000) near.push({ p, d }); }
+        for (const c of k.file.nearest(await k.file.cellsIn(layer, boxAround(at, 6000), signal), 2, () => layer)) for (const p of await k.file.cells(layer, [c.i], signal)) if (p.muni) { const d = dist(at, p.at); if (d < 8000) near.push({ p, d }); }
         if (near.filter((x) => x.d < 1200).length >= 5) break;
       }
       near.sort((a, b) => a.d - b.d);
@@ -266,13 +266,13 @@ export class AtlasSet {
       if (!complete && words.length > 1) {
         // Todas sus palabras son corrientes («Pizzeria da Michele»): las celdas donde hay alguno que las lleva juntas, de cerca a lejos
         const dir = await k.file.dir(o.signal), far = (l: Layer, i: number) => { const b = dir.layers[l]!.box; return o.at ? dist(o.at, [Math.min(Math.max(o.at[0], b[i * 4] / 1e4), b[i * 4 + 2] / 1e4), Math.min(Math.max(o.at[1], b[i * 4 + 1] / 1e4), b[i * 4 + 3] / 1e4)]) : 0; };
-        const cells = (await k.file.pairCells(words, o.signal)).map((c) => ({ ...c, d: far(c.layer, c.i) })).sort((a, b) => a.d - b.d).slice(0, 8);
+        const cells = k.file.nearest((await k.file.pairCells(words, o.signal)).map((c) => ({ ...c, d: far(c.layer, c.i) })).sort((a, b) => a.d - b.d), 8, (c) => c.layer);
         await Promise.all(cells.map((c) => look(c.layer, c.i)));
       }
       if (!complete && o.at) {
         const box = boxAround(o.at, o.radius ?? 12000);
         for (const layer of o.layers ?? (['servicios', 'comida', 'tiendas', 'turismo', 'alojamiento', 'empresas'] as Layer[])) {
-          const cells = (await k.file.cellsIn(layer, box, o.signal)).slice(0, 2);
+          const cells = k.file.nearest(await k.file.cellsIn(layer, box, o.signal), 2, () => layer);
           for (const c of cells) await look(layer, c.i);
         }
       }
@@ -295,7 +295,7 @@ export class AtlasSet {
     const { packs } = await this.packs(countriesAround(at, 500), signal, at), want = fold(name);
     let best: { p: Place; s: number } | null = null;
     for (const k of packs) await Promise.all(layers.map(async (layer) => {
-      for (const c of (await k.file.cellsIn(layer, boxAround(at, 200), signal)).slice(0, 4)) (await k.file.cells(layer, [c.i], signal)).forEach((p, i) => {
+      for (const c of k.file.nearest(await k.file.cellsIn(layer, boxAround(at, 200), signal), 4, () => layer)) (await k.file.cells(layer, [c.i], signal)).forEach((p, i) => {
         const d = dist(at, p.at);
         if (d > 250) return;
         const n = fold(p.name), alt = (p.alt ?? '').split('|').some((x) => fold(x) === want), s = (n === want ? 3 : alt ? 2.5 : want && n && (n.includes(want) || want.includes(n)) ? 1.5 : 0) - d / 150;

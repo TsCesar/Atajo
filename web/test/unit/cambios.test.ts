@@ -44,6 +44,19 @@ test('cambios: en una búsqueda por la zona, ni repetidos ni desaparecidos; un s
   assert.ok(!saved || saved.name === 'Farmacia del Oso', String(saved?.name));
   const line = (await all(open())).m.get('r900')!; assert.ok(String(line.tags!.linea).length > 40, 'la ruta a pie trae su trazado nuevo'); assert.equal(RUTA.length, 25);
 });
+test('cambios: lo que ha cambiado por todo el país no tapa a lo que hay al lado', async () => {
+  // Nueve mil peluquerías: en el índice de nombres no caben todas, y las de aquí se encuentran leyendo las dos celdas más cercanas
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'cerca-')), at: [number, number] = [-3.7038, 40.4168], box: [number, number, number, number] = [at[0] - 0.14, at[1] - 0.108, at[0] + 0.14, at[1] + 0.108], tool = new URL('../../../tools/atlas/mas.ts', import.meta.url).pathname;
+  const pl = (id: string, name: string, at: [number, number], cat: string, q = 80) => ({ id, name, at, cat, q, state: 'confirmado', date: 202612, src: 1, town: 'Madrid' }) as AtlasPlace, pack = (n: string, places: AtlasPlace[]) => { writePack(`${d}/${n}.atl`, { cc: 'ES', name: 'España', version: n, data: {}, places, munis: [], license: '' }); return src(fs.readFileSync(`${d}/${n}.atl`)); };
+  const many = Array.from({ length: 9000 }, (_, i) => pl(`n${i}`, `Peluqueros ${1000 + i}`, [+(-3.95 + (i % 100) * 0.005).toFixed(5), +(40.2 + Math.floor(i / 100) * 0.005).toFixed(5)], 'shop:hairdresser')), far = Array.from({ length: 12 }, (_, i) => pl(`f${i}`, `Bazar ${i}`, [-9 + i, 37 + i * 0.5], 'shop:variety_store'));
+  // Una que se llama así a secas, en la segunda celda
+  const first = fileOf('a', () => pack('a', many)), two = (await first.cellsIn('tiendas', box))[1], [x0, y0, x1, y1] = (await first.dir()).layers.tiendas!.box.slice(two.i * 4, two.i * 4 + 4).map((v) => v / 1e4), into = (v: number, a: number, b: number) => Math.min(Math.max(v, a + 0.004), b - 0.004);
+  const one = pl('x1', 'Peluqueros', [into(at[0], x0, x1), into(at[1], y0, y1)], 'shop:hairdresser', 40), base = pack('2026-12-01', [...many, one]); pack('2026-12-28', [...many, one, ...far]);
+  fs.writeFileSync(`${d}/i.json`, '{"cc":"ES","fichero":"2026-12-28.atl"}'); execFileSync(process.execPath, ['--experimental-strip-types', '--no-warnings', tool, '--cc', 'ES', '--base', `${d}/2026-12-01.atl`, '--nuevo', `${d}/2026-12-28.atl`, '--informe', `${d}/i.json`]);
+  const more = src(fs.readFileSync(`${d}/${JSON.parse(fs.readFileSync(`${d}/i.json`, 'utf8')).mas.fichero}`)), names = async (f: AtlasFile, q: string) => (await new AtlasSet(async (cc) => (cc === 'ES' ? { cc, ver: 'x', file: f } : null)).byName(tokens(q), { ccs: ['ES'], at })).places.map((p) => p.name);
+  assert.equal((await names(fileOf('a', () => base), 'Peluqueros'))[0], 'Peluqueros'); assert.equal((await names(new LayeredFile(base, more), 'Peluqueros'))[0], 'Peluqueros', 'y con lo que ha cambiado encima, también');
+  assert.equal((await names(new LayeredFile(base, more), 'Bazar 3'))[0], 'Bazar 3');
+});
 test('cambios: si no se puede leer lo de encima se sigue con el entero, y al rato se vuelve a intentar sin descolocar nada', async () => {
   let down = true, t = Date.now(); const real = Date.now, more = src(x.mas), f = new LayeredFile(src(x.base), { read: (o, l, s) => (down ? Promise.reject(new Error('sin red')) : more.read(o, l, s)) });
   try {

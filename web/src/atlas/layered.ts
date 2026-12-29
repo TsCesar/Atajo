@@ -74,6 +74,11 @@ export class LayeredFile extends AtlasFile {
   override async place(layer: Layer, cell: number, i: number, signal?: AbortSignal): Promise<AtlasPlace | null> {
     return (await this.cell(layer, cell, signal))[i] ?? null;
   }
+  /** Las del pequeño tienen pocos sitios y abarcan media España: estarían siempre entre las más cercanas y taparían a las de al lado. Van además, sin contar. */
+  override nearest<T extends { i: number }>(l: T[], n: number, layer: (c: T) => Layer): T[] {
+    const big = (c: T) => c.i < (this.both?.n[layer(c)] ?? Infinity);
+    return [...l.filter(big).slice(0, n), ...l.filter((c) => !big(c)).slice(0, n)];
+  }
   override munis(signal?: AbortSignal): Promise<MuniRow[]> {
     return this.low.munis(signal);
   }

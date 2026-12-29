@@ -12,4 +12,19 @@
 #             apartamentos, y «Siracusa», un club de piragüismo); fotos de Commons escritas como dirección; los parques empresariales
 #             no son parques; Malta por pueblos; Belgrado y Edirne con su nombre; el centro de las ciudades, donde está (TODOS).
 # 24/12 (11): el artículo de un pueblo no es de su biblioteca ni de su oficina de turismo; Matosiños y Matosinhos son uno (TODOS).
-TODOS
+# 29/12/2026: los quince que tenían un monte de la Luna, de Marte o de Ío como si fuera suyo.
+ES
+FR
+MA
+DZ
+BR
+ID
+SA
+AO
+CM
+MG
+ML
+NE
+SD
+SO
+TZ

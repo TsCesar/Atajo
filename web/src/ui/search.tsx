@@ -225,7 +225,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
         {q.value && own && split && <h2 class="s-land">{countryName(home)}</h2>}
         {q.value && own && section(own)}
         {q.value && others.length > 0 && (own || lead) && <h2 class="s-land">Otros países</h2>}
-        {q.value && others.map((g) => <section key={g.cc} class="s-country"><h3>{g.cc ? countryName(g.cc) : 'Fuera de cualquier país'}</h3>{section(g)}</section>)}
+        {q.value && others.map((g) => <section key={g.cc} class="s-country"><h3>{g.cc ? countryName(g.cc) : 'Otros lugares'}</h3>{section(g)}</section>)}
         {q.value && part.length > 0 && (good.length > 0 && !alike.value
           ? <Row class="sub" lead={<Icon n="caret-down" s={18} />} title={part.length === 1 ? 'Ver otro parecido' : `Ver otros ${part.length} parecidos`} onClick={() => (alike.value = true)} />
           : <p class="s-sep">{away && !good.length ? `No aparece en ${away.town}. En otros sitios:` : good.length ? 'Otros resultados parecidos' : r?.why === 'portal' ? DOUBT.portal : 'No se han encontrado coincidencias exactas. Se parecen:'}</p>)}

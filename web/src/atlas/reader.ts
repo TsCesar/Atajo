@@ -84,6 +84,11 @@ export class AtlasFile {
     return out.sort((a, b) => a.d - b.d);
   }
 
+  /** Las `n` primeras de unas celdas que van de cerca a lejos. */
+  nearest<T extends { i: number }>(l: T[], n: number, _layer: (c: T) => Layer): T[] {
+    return l.slice(0, n);
+  }
+
   /** Lee celdas (con las que ya hay en memoria). `onPart` avisa según llegan. */
   async cells(layer: Layer, ids: number[], signal?: AbortSignal, onPart?: (l: AtlasPlace[]) => void): Promise<AtlasPlace[]> {
     const { dir, base } = await this.head(signal), l = dir.layers[layer];
