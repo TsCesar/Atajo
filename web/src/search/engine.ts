@@ -460,7 +460,7 @@ export function ranked(q: Tokens, raw: string, lists: Place[][], near: LngLat | 
       // Lo que se presenta como «es esto»: están todas las palabras (también las siglas) y, si ha habido que adivinar
       // una o corregir erratas, es de por aquí o conocido. Lo demás se enseña como parecido.
       // (de lo conocido que queda lejos, una palabra corta con una errata no dice nada: «coreo» no es el Titanic)
-      const vagueSlip = (m.fuzzy || (m.guess && anySlip)) && !here && dMe > 100000 && (!!alias || q.key.join('').length < 8);
+      const vagueSlip = (m.fuzzy || (m.guess && anySlip)) && !here && dMe > 100000 && q.key.join('').length < 8;
       if (vagueSlip) s -= 1;
       const known = ((p.imp ?? 0) >= 0.35 && !vagueSlip) || here || dMe < 100000;
       const missed = m.missing.length > 0 && !slip && !(alone && known && m.missing.length < 2 && m.inName === most);

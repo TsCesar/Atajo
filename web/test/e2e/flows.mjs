@@ -875,6 +875,31 @@ await test('categorías con matices: abiertas ahora, cocina y ciudad, baratas y 
   l = await otra('restaurantes baratos en Córdoba', 'Casa Luigi'); assert.ok(await p.locator('text=No hay precios fiables').count(), 'no dice que no sabe los precios');
   return p;
 });
+await test('«chinos»: los dos sentidos, cada uno con lo que hay al lado; al pulsar Buscar, uno en el mapa y el otro a un toque', async () => {
+  const p = await open({ world: { datos: lugares } }); await buscar(p, 'chinos');
+  await p.waitForSelector('.s-kind:has-text("Restaurantes chinos") .row:has-text("La Gran Muralla de la Prueba")', { timeout: 15000 }); await p.waitForSelector('.s-kind:has-text("Bazares") .row:has-text("Bazar del Encargo")');
+  await p.keyboard.press('Enter'); await p.waitForSelector('.sheet .row:has-text("La Gran Muralla de la Prueba")', { timeout: 15000 }); assert.ok(!(await titulos(p)).includes('Bazar del Encargo'));
+  await p.click('.senses >> text=Bazares'); await p.waitForSelector('.sheet .row:has-text("Bazar del Encargo")', { timeout: 15000 }); assert.ok(!(await titulos(p)).includes('La Gran Muralla de la Prueba')); assert.ok(await p.locator('.senses >> text=Restaurantes chinos').count(), 'no deja volver'); return p;
+});
+await test('erratas, cosas de la calle, una aldea y un nombre que no consta: se llega a lo que se quería', async () => {
+  const p = await open({ world: { datos: lugares } }), otra = async (q, fila) => { while (!(await p.locator('.find-box').count())) { await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(150); } await buscar(p, q); await p.keyboard.press('Enter'); await p.waitForSelector(`.sheet .row:has-text("${fila}")`, { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.sheet .busy'), null, { timeout: 15000 }); return titulos(p); };
+  let l = await otra('farmcia', 'Farmacia del Oso'); assert.match(await p.innerText('.sheet h1'), /Farmacias/);
+  l = await otra('llevar al perro al veterinario', 'Clínica Veterinaria Sol'); assert.match(await p.innerText('.sheet h1'), /Veterinarios/);
+  // La aldea sale de los paquetes: no está en el nomenclátor de la app
+  l = await otra('bar de Molinillo de Arriba', 'La Cantina de la Plaza'); assert.equal(l[0], 'La Cantina de la Plaza', l.join(' | ')); assert.match(await p.innerText('.place-kind'), /Molinillo de Arriba/);
+  // No hay ningún «Karting GP»: los de por allí, y se dice
+  l = await otra('Karting GP Madrid', 'Circuito del Sur'); assert.ok(await p.locator('text=No consta ningún sitio que se llame «Karting GP Madrid»').count(), 'no dice que el nombre no consta');
+  l = await otra('veterinario de urgencias', 'Clínica Veterinaria Sol'); assert.deepEqual(l.includes('Centro Veterinario Lavapiés'), false, 'da por urgencias uno que no lo dice'); assert.ok(await p.locator('text=/Llama antes de ir/').count());
+  return p;
+});
+await test('una errata en el nombre de un sitio de aquí al lado: sale él, y no uno de otro país que se llama justo así', async () => {
+  const p = await open({ world: { datos: lugares } }); await buscar(p, 'panaderia rezien avierta'); await p.keyboard.press('Enter'); await p.waitForSelector('.search .row:has-text("Panadería Recién Abierta"), .place h1:text-is("Panadería Recién Abierta")', { timeout: 15000 }); return p;
+});
+await test('gasolineras de una carretera: las que quedan a pie de ella, y no las demás', async () => {
+  const p = await open({ world: { datos: lugares }, route: [/\/interpreter/, (r) => (/A\[- \]\?42/.test(decodeURIComponent(r.request().postData() ?? '')) ? r.fulfill({ json: { elements: [{ type: 'way', id: 1, geometry: [{ lat: 40.40, lon: -3.72 }, { lat: 40.30, lon: -3.74 }] }] }, headers: { 'access-control-allow-origin': '*' } }) : r.fallback())] });
+  await buscar(p, 'gasolineras en la A-42'); await p.keyboard.press('Enter'); await p.waitForSelector('.sheet h1:text-is("Gasolineras")', { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.sheet .busy'), null, { timeout: 15000 });
+  assert.match(await p.innerText('.place-kind'), /en la A-42/); return p;
+});
 await test('un nombre, una dirección o un sitio concreto no se toman por una categoría', async () => {
   const p = await open({ world: { datos: lugares } });
   await buscar(p, 'Farmacia de Atocha'); await p.waitForSelector('.search .row:has-text("Farmacia de Atocha")'); await p.waitForFunction(() => !document.querySelector('.s-status')); await p.keyboard.press('Enter');

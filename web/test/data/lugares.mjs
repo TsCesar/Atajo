@@ -54,6 +54,10 @@ export const PLACES = [
   p('w73', 'Iglesia de la Prueba', [-4.7731, 37.8841], 'building:church', { muni: 3, town: 'Córdoba', imp: 0.3, tags: { heritage: 'bic' } }),
   p('w74', 'Jardines de la Prueba', [-4.7842, 37.8855], 'leisure:garden', { muni: 3, town: 'Córdoba', imp: 0.3 }),
   p('r900', 'Ruta de los Molinos', RUTA[0], 'route:hiking', { muni: 3, town: 'Córdoba', tags: { km: '3.1', circular: 'si', ref: 'PR-A 9', network: 'lwn', ascent: '120', linea: encode(RUTA) } }),
+  // «Chinos» son restaurantes y bazares; un karting que no está en la ciudad, y una aldea con su bar
+  p('n80', 'La Gran Muralla de la Prueba', [-3.7065, 40.4149], 'amenity:restaurant', { tags: { cuisine: 'chinese' } }), p('n81', 'Bazar del Encargo', [-3.7028, 40.4139], 'shop:variety_store'),
+  p('n82', 'Circuito del Sur', [-3.735, 40.29], 'sport:karting', { muni: 2, town: 'Getafe' }),
+  p('n83', 'Molinillo de Arriba', [-3.78, 40.36], 'place:hamlet', { imp: 0.12 }), p('n84', 'La Cantina de la Plaza', [-3.7815, 40.3608], 'amenity:bar'),
   p('gB', 'La Mezquita de Córdoba', [-3.6457, 40.3957], 'restaurant', { src: 2, q: 45, state: 'unico' }),
 ];
 const ver = day(1).toISOString().slice(0, 10), f = `lugares-es-${ver}.atl`;

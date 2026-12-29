@@ -89,6 +89,7 @@ test('resultados por países: los de aquí primero; lo que se pide de fuera, del
   assert.deepEqual(byCountry([p('Lion Crep', 'ES', 'exact'), p('Lion Crêpe', 'FR'), p('Lion Creperie', 'ES'), p('Lion Crepes', 'GB'), p('Lion', 'FR')], 'ES', cc).map((g) => [g.cc, g.hits.length]), [['ES', 2], ['FR', 2], ['GB', 1]]);
   assert.deepEqual(byCountry([p('Torre Eiffel', 'FR', 'exact'), p('Bar Torre Eiffel', 'ES')], 'ES', cc).map((g) => g.cc), ['FR', 'ES']);
   assert.deepEqual(byCountry([p('Lion Crêpe', 'FR'), p('Lion Creperie', 'ES')], 'ES', cc).map((g) => g.cc), ['ES', 'FR'], 'sin encajar del todo, manda lo de aquí');
+  assert.deepEqual(byCountry([{ ...p('Damisela', 'MX', 'exact'), town: 'Mochitlán' }, p('Damisella', 'ES')], 'ES', cc).map((g) => g.cc), ['ES', 'MX'], 'una tienda de fuera que nadie conoce no tapa a la de aquí que se parece');
   assert.deepEqual(byCountry([], 'ES', cc), []);
 });
 test('lo más conocido del mundo va en un paquete común, pero cada sitio sale en su país; en medio del océano, en ninguno', () => {
