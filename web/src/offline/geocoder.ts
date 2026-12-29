@@ -39,11 +39,13 @@ export function words(s: string): string[] {
 export function parseIndex(j: any): OfflineIndex {
   if (!j || j.v !== 1 || !Array.isArray(j.names)) throw new Error('Índice de búsqueda no válido');
   const byStreet = new Map<number, number[]>();
-  (j.addresses as OfflineIndex['addresses']).forEach((a, i) => byStreet.set(a[0], [...(byStreet.get(a[0]) ?? []), i]));
+  (j.addresses as OfflineIndex['addresses']).forEach((a, i) => { const l = byStreet.get(a[0]); if (l) l.push(i); else byStreet.set(a[0], [i]); });
   return { names: j.names, places: j.places, streets: j.streets, addresses: j.addresses, pois: j.pois, tokens: [], byStreet };
 }
 
 const tok = (ix: OfflineIndex, i: number) => (ix.tokens[i] ??= words(ix.names[i]));
+/** Parte ya en palabras todos los nombres: así la primera búsqueda no paga por las demás. */
+export function warmIndex(ix: OfflineIndex): void { for (let i = 0; i < ix.names.length; i++) tok(ix, i); }
 
 /** Todas las palabras buscadas son el principio de alguna palabra del nombre. Devuelve la calidad (0: no). */
 function matches(q: string[], t: string[], extra?: string[]): number {

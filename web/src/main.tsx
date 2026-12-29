@@ -1,5 +1,5 @@
 import { review } from './state/found.ts';
-import { warmStart } from './state/warm.ts';
+import { keepWarm, warmStart } from './state/warm.ts';
 import { MyPlan } from './ui/myplan.tsx';
 import './styles/app.css';
 import { effect } from '@preact/signals';
@@ -380,6 +380,7 @@ if (gl !== 'ok') {
     // Ajustes remotos de funciones: como mucho una vez al día, en segundo plano, para el próximo arranque
     setTimeout(() => void refreshFlags((u) => getJson(u, { timeout: 8000 })), 15000);
     setTimeout(() => { if (!session.value) warmStart(); }, 2500);
+    setTimeout(keepWarm, 1500);
     // Lo descargado, al día: con la app ya en marcha, y al volver a una wifi
     setTimeout(() => { void keepFresh(); netInfo.subscribe((n) => { if (n.type === 'wifi') setTimeout(() => void keepFresh(), 8000); }); }, 20000);
     // Los sitios recuperados en búsquedas anteriores: unos pocos cada vez, con la app ya en marcha y sin estorbar a una ruta

@@ -48,8 +48,8 @@ const opts = {
  */
 const old = { ...opts, entryPoints: { 'app-gl1': 'src/main.tsx' }, alias: { 'maplibre-gl': 'maplibre-gl5' }, define: { ...opts.define, __GL1__: 'true' }, plugins: [inline(true)], metafile: false, logLevel: 'warning' };
 
-/** El buscador, que corre en su propio hilo: un fichero aparte que se lee al abrirlo por primera vez (api/search.ts). */
-const finder = { entryPoints: { buscador: 'src/search/search.worker.ts' }, bundle: true, outdir: 'dist', format: 'iife', target, minify: !dev, legalComments: 'none', define: opts.define, logLevel: 'info' };
+/** Lo que corre en su propio hilo, en ficheros aparte que se leen la primera vez que hacen falta: el buscador (api/search.ts) y las cuentas sin conexión (offline/aparte.ts). */
+const finder = { entryPoints: { buscador: 'src/search/search.worker.ts', 'sin-red': 'src/offline/offline.worker.ts' }, bundle: true, outdir: 'dist', format: 'iife', target, minify: !dev, legalComments: 'none', define: opts.define, logLevel: 'info' };
 
 fs.rmSync('dist', { recursive: true, force: true });
 fs.cpSync('public', 'dist', { recursive: true });

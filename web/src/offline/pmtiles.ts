@@ -3,7 +3,7 @@ import { countriesIn } from '../api/world.ts';
 import { joinTiles } from './mvt.ts';
 import { slice } from '../util/slice.ts';
 import type { RegionManifest } from './regions.ts';
-import { zoneHas } from './world.ts';
+import { zoneHas } from './shape.ts';
 
 /**
  * Mapa de las regiones descargadas (map.pmtiles, generado con Planetiler en el flujo «Regiones de

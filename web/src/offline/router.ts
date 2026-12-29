@@ -141,7 +141,12 @@ export function truckIssues(g: Graph, path: number[], t: Truck, when: Date): { a
   return out;
 }
 
-interface Costs { w: Float32Array; t: Float32Array }
+/**
+ * Lo que cuesta cada tramo con un modo y unas preferencias. Se calcula la primera vez que hace falta: para cruzar la ciudad se miran unos
+ * miles de tramos, y hacer antes la cuenta del millón que tiene una provincia tardaba más que buscar el camino. `w` solo vale en los tramos
+ * que ya tienen `ok`.
+ */
+interface Costs { w: Float32Array; ok: Uint8Array; fill(e: number): void; /** metros que se hacen, como mucho, por cada segundo de coste */ top: number }
 const costCache = new WeakMap<Graph, Map<string, Costs>>();
 function costs(g: Graph, mode: Mode, avoid: Avoid, truck?: { t: Truck; when: Date }): Costs {
   const key = `${mode}:${+avoid.tolls}${+avoid.motorways}${+avoid.ferries}${+avoid.unpaved}${truck ? truckKey(truck.t, truck.when) : ''}`;
@@ -149,24 +154,36 @@ function costs(g: Graph, mode: Mode, avoid: Avoid, truck?: { t: Truck; when: Dat
   if (!m) costCache.set(g, (m = new Map()));
   let c = m.get(key);
   if (!c) {
-    const w = new Float32Array(g.edges), t = new Float32Array(g.edges), bit = MODE_BIT[mode], tt = truck ? truckTable(g, truck.t, truck.when) : null;
+    const w = new Float32Array(g.edges), ok = new Uint8Array(g.edges), bit = MODE_BIT[mode], tt = truck ? truckTable(g, truck.t, truck.when) : null;
     // Furgonetas y autocaravanas ruedan como un coche, con su límite (Reglamento General de Circulación, art. 48)
     const light = !!truck && isLight(truck.t), pace: Mode = light ? 'car' : mode, top = light && (truck!.t.kind === 'furgoneta' || truck!.t.mma > 3.5) ? 86 : Infinity;
-    for (let e = 0; e < g.edges; e++) {
-      if (!(g.edgeAcc[e] & bit)) continue;
-      t[e] = (g.edgeLen[e] * 3.6) / Math.min(top, speedKmh(g, e, pace));
-      w[e] = t[e] * weightFactor(g, e, pace, avoid);
+    const fill = (e: number) => {
+      ok[e] = 1;
+      if (!(g.edgeAcc[e] & bit)) return;
+      w[e] = ((g.edgeLen[e] * 3.6) / Math.min(top, speedKmh(g, e, pace))) * weightFactor(g, e, pace, avoid);
       if (tt) {
         const rule = g.truck!.way[g.edgeWay[e]], lv = rule ? (g.edgeAcc[e] & 0x80 ? tt.f : tt.b)[rule] : 0, nr = g.truck!.node.get(g.edgeTo[e]);
         // Prohibido es prohibido: no se encarece, se quita
         if (lv === 1 || (nr && tt.f[nr] === 1)) w[e] = Infinity;
         else if (lv === 2) w[e] *= 5;
       }
-    }
+    };
+    // Con un camión se recorre toda la red para ver a dónde llega: ahí hacen falta todos
+    if (truck) for (let e = 0; e < g.edges; e++) fill(e);
     if (truck && m.size > 5) m.clear();
-    m.set(key, (c = { w, t }));
+    m.set(key, (c = { w, ok, fill, top: Math.min(VMAX[mode], fastest(g, pace, top)) }));
   }
   return c;
+}
+/** Lo más deprisa que se va por alguna vía de este mapa: cuanto más justa es la cota, menos calles hay que mirar. */
+function fastest(g: Graph, mode: Mode, top: number): number {
+  if (mode === 'bike' || mode === 'foot') return VMAX[mode];
+  let v = 30;
+  for (const c of g.classes) v = Math.max(v, CAR_KMH[c] ?? 30);
+  for (let i = 0; i < g.ways; i++) { if (g.wayMaxF[i] < 255 && g.wayMaxF[i] * 0.9 > v) v = g.wayMaxF[i] * 0.9; if (g.wayMaxB[i] < 255 && g.wayMaxB[i] * 0.9 > v) v = g.wayMaxB[i] * 0.9; }
+  // Un transbordador anunciado como muy rápido también cuenta
+  for (let e = 0; e < g.ways; e++) if (g.wayFerryMin[e]) { v = Math.max(v, 90); break; }
+  return Math.min(top, v * 1.001) / 3.6;
 }
 
 // --- encontrar la calle más cercana ----------------------------------------------------------------
@@ -237,16 +254,34 @@ function snapIn(g: Graph, p: P, mode: Mode | null, radius: number, heading: numb
 
 // --- búsqueda -------------------------------------------------------------------------------------
 
-interface Scratch { dist: Float64Array; prev: Int32Array; touched: Int32Array; nt: number }
+/** Memoria de trabajo de la búsqueda, una por mapa: pedirla cada vez costaba más que muchas rutas cortas. */
+interface Scratch { dist: Float64Array; prev: Int32Array; done: Uint8Array; goal: Uint8Array; touched: Int32Array; nt: number; heap: Heap }
 const scratchOf = new WeakMap<Graph, Scratch>();
+/** Lo que se sabe de cada tramo y no cambia: rumbos de entrada y de salida, y si tiene giros prohibidos. Se apunta al pasar por él. */
+interface Lore { out: Uint16Array; inn: Uint16Array; ban: Uint8Array; cplx: Uint8Array; small: Uint8Array; /** hay bastantes calles que dejar fuera: en las redes de carreteras principales no se gana nada */ streets: boolean }
+const loreOf = new WeakMap<Graph, Lore>();
+const UNSET = 65535;
+function lore(g: Graph): Lore {
+  let l = loreOf.get(g);
+  if (!l) {
+    const small = Uint8Array.from(g.classes, (c) => (/^(?:motorway|trunk|primary|secondary|tertiary|ferry)/.test(c) ? 0 : 1)); let few = 0; for (let i = 0; i < g.ways; i++) few += small[g.wayCls[i]];
+    l = { out: new Uint16Array(g.edges).fill(UNSET), inn: new Uint16Array(g.edges).fill(UNSET), ban: new Uint8Array(g.edges), cplx: new Uint8Array(g.edges), small, streets: few > g.ways * 0.3 };
+    for (let i = 0; i < g.banFrom.length; i++) l.ban[g.banFrom[i]] = 1;
+    for (const e of g.complexFrom.keys()) l.cplx[e] = 1;
+    loreOf.set(g, l);
+  }
+  return l;
+}
 
+/** Montículo en memoria fija, que crece si hace falta: sin crear un objeto por cada paso. */
 class Heap {
-  k: number[] = [];
-  v: number[] = [];
+  k = new Float64Array(4096);
+  v = new Int32Array(4096);
+  n = 0;
   push(key: number, val: number) {
+    if (this.n === this.k.length) { const k = new Float64Array(this.n * 2), v = new Int32Array(this.n * 2); k.set(this.k); v.set(this.v); this.k = k; this.v = v; }
     const k = this.k, v = this.v;
-    let i = k.push(key) - 1;
-    v.push(val);
+    let i = this.n++;
     while (i > 0) {
       const p = (i - 1) >> 1;
       if (k[p] <= key) break;
@@ -254,51 +289,59 @@ class Heap {
     }
     k[i] = key; v[i] = val;
   }
-  pop(): [number, number] {
-    const k = this.k, v = this.v, top: [number, number] = [k[0], v[0]], lk = k.pop()!, lv = v.pop()!;
-    if (k.length) {
-      let i = 0;
-      const n = k.length;
-      for (;;) {
-        const l = 2 * i + 1, r = l + 1;
-        let m = i, mk = lk;
-        if (l < n && k[l] < mk) { m = l; mk = k[l]; }
-        if (r < n && k[r] < mk) { m = r; }
-        if (m === i) break;
-        k[i] = k[m]; v[i] = v[m]; i = m;
-      }
-      k[i] = lk; v[i] = lv;
+  /** Quita el menor y devuelve su valor. */
+  pop(): number {
+    const k = this.k, v = this.v, top = v[0], n = --this.n, lk = k[n], lv = v[n];
+    let i = 0;
+    for (;;) {
+      const l = 2 * i + 1, r = l + 1;
+      if (l >= n) break;
+      const m = r < n && k[r] < k[l] ? r : l;
+      if (k[m] >= lk) break;
+      k[i] = k[m]; v[i] = v[m]; i = m;
     }
+    k[i] = lk; v[i] = lv;
     return top;
   }
-  get size() { return this.k.length; }
 }
 
-export interface SearchOpts { avoid: Avoid; penalty?: Float32Array; excluded?: Set<number>; startPenalty?: number[]; /** coste que falta después de cada llegada posible */ endPenalty?: number[]; maxSettled?: number; truck?: { t: Truck; when: Date } }
+export interface SearchOpts { avoid: Avoid; /** tramos encarecidos, para que la alternativa vaya por otro lado: un uno en cada uno */ penalty?: Uint8Array; excluded?: Set<number>; startPenalty?: number[]; /** coste que falta después de cada llegada posible */ endPenalty?: number[]; maxSettled?: number; truck?: { t: Truck; when: Date }; /** para las pruebas: mirar todas las calles */ whole?: boolean }
+
+/** Cuánto más cuesta, al buscar la alternativa, lo que ya usa la primera. */
+const DEAR = 1.8;
+/** A más de esto en línea recta, lejos de la salida y de la llegada solo se miran carreteras: nadie cruza una provincia por calles y pistas. */
+const LONG = 30000;
 
 /** Camino de menor coste entre los puntos `from` y `to` ya ajustados a la red. */
 export function shortest(g: Graph, from: Snap[], to: Snap[], mode: Mode, o: SearchOpts): { path: number[]; weight: number } | null {
-  const bit = MODE_BIT[mode], { w } = costs(g, mode, o.avoid, o.truck), E = g.edges;
+  if (!from.length || !to.length) return null;
+  const long = !o.whole && motorized(mode) && lore(g).streets && Math.min(...from.map((a) => Math.min(...to.map((b) => meters(a.q, b.q))))) > LONG;
+  return (long ? seek(g, from, to, mode, o, true) : null) ?? seek(g, from, to, mode, o, false);
+}
+
+function seek(g: Graph, from: Snap[], to: Snap[], mode: Mode, o: SearchOpts, roads: boolean): { path: number[]; weight: number } | null {
+  const bit = MODE_BIT[mode], C = costs(g, mode, o.avoid, o.truck), { w, ok } = C, E = g.edges, L = lore(g), { out, inn, ban, cplx, small } = L;
   let s = scratchOf.get(g);
-  if (!s || s.dist.length !== E) {
-    s = { dist: new Float64Array(E).fill(Infinity), prev: new Int32Array(E), touched: new Int32Array(E), nt: 0 };
-    scratchOf.set(g, s);
-  }
-  for (let i = 0; i < s.nt; i++) s.dist[s.touched[i]] = Infinity;
-  s.nt = 0;
-  const { dist, prev, touched } = s;
+  if (!s) scratchOf.set(g, (s = { dist: new Float64Array(E).fill(Infinity), prev: new Int32Array(E), done: new Uint8Array(E), goal: new Uint8Array(E), touched: new Int32Array(E), nt: 0, heap: new Heap() }));
+  for (let i = 0; i < s.nt; i++) { const e = s.touched[i]; s.dist[e] = Infinity; s.done[e] = 0; }
+  s.nt = 0; s.heap.n = 0;
+  const { dist, prev, touched, done, goal, heap } = s, { nodeLon, nodeLat, nodeFlags, firstOut, edgeTo, edgeAcc, edgeLen, edgeWay, edgeTwin, wayCls } = g;
   // Estados con una restricción de vía intermedia pendiente: pocos, en un mapa aparte
-  const tagged = new Map<number, number>(), tDist: number[] = [], tPrev: number[] = [], tEdge: number[] = [], tTag: number[] = [];
+  const tagged = new Map<number, number>(), tDist: number[] = [], tPrev: number[] = [], tEdge: number[] = [], tTag: number[] = [], tDone: boolean[] = [];
   // Llegadas: coste hasta el punto de destino y estado previo (o salida directa en el mismo tramo)
   const goalCost: number[] = [], goalPrev: number[] = [], goalStart: number[] = [], goalEdge: number[] = [];
-  const pen = o.penalty, ex = o.excluded;
+  const pen = o.penalty, ex = o.excluded?.size ? o.excluded : null, motor = motorized(mode), foot = mode === 'foot', vmax = C.top;
   // Con varias llegadas posibles, la cota es la de la más favorable
-  const goals: { q: P; pen: number }[] = [], vmax = VMAX[mode];
+  const goals: { q: P; pen: number }[] = [];
   to.forEach((t, i) => { const pen = o.endPenalty?.[i] ?? 0, same = goals.find((x) => x.q[0] === t.q[0] && x.q[1] === t.q[1]); if (same) same.pen = Math.min(same.pen, pen); else goals.push({ q: t.q, pen }); });
-  const h = (e: number) => { const p: P = [g.nodeLon[g.edgeTo[e]] / 1e6, g.nodeLat[g.edgeTo[e]] / 1e6]; let b = Infinity; for (const x of goals) b = Math.min(b, meters(p, x.q) / vmax + x.pen); return b; };
-  const cost = (e: number) => w[e] * (pen ? pen[e] : 1);
-  const heap = new Heap();
-  const motor = motorized(mode);
+  const n1 = goals.length, gx = new Float64Array(goals.map((x) => x.q[0])), gy = new Float64Array(goals.map((x) => x.q[1])), gp = new Float64Array(goals.map((x) => x.pen));
+  // El coseno de la latitud media, por lo bajo y uno para toda la búsqueda: así la cota nunca se pasa
+  let yTop = 0; for (const x of [...from, ...to]) yTop = Math.max(yTop, Math.abs(x.q[1])); const kx = Math.max(0.05, Math.cos((yTop + 1.5) * RAD)) * 111195 * 0.999, ky = 111195 * 0.999;
+  const h = (e: number) => { const v = edgeTo[e], x = nodeLon[v] / 1e6, y = nodeLat[v] / 1e6; let b = Infinity; for (let i = 0; i < n1; i++) { const dx = (gx[i] - x) * kx, dy = (gy[i] - y) * ky, d = Math.sqrt(dx * dx + dy * dy) / vmax + gp[i]; if (d < b) b = d; } return b; };
+  const W = (e: number) => { if (!ok[e]) C.fill(e); return pen && pen[e] ? w[e] * DEAR : w[e]; };
+  // Lejos de los extremos, solo carreteras
+  const ends = roads ? [...from, ...to].map((x) => x.q).filter((q, i, l) => l.findIndex((y) => meters(q, y) < 2000) === i) : [], far = 9000 + 0.06 * (roads ? meters(from[0].q, to[0].q) : 0), far2 = far * far;
+  const away = (v: number) => { const x = nodeLon[v] / 1e6, y = nodeLat[v] / 1e6; for (const q of ends) { const dx = (q[0] - x) * kx, dy = (q[1] - y) * ky; if (dx * dx + dy * dy < far2) return false; } return true; };
   // Valores en el montículo: >= 0 tramo; de -2 hacia abajo, estado con restricción pendiente (-2 - índice);
   // desde GOAL0 hacia abajo, una llegada (GOAL0 - índice)
   const GOAL0 = -1_000_000_000;
@@ -308,9 +351,14 @@ export function shortest(g: Graph, from: Snap[], to: Snap[], mode: Mode, o: Sear
     prev[e] = p;
   };
 
+  const targetOf = new Map<number, { t: number; pen: number }>();
+  to.forEach((t, j) => { const pen = o.endPenalty?.[j] ?? 0, old = targetOf.get(t.e); if (W(t.e) !== Infinity && (!old || pen < old.pen)) targetOf.set(t.e, { t: t.t, pen }); });
+  for (const e of targetOf.keys()) goal[e] = 1;
+  const finish = (r: { path: number[]; weight: number } | null) => { for (const e of targetOf.keys()) goal[e] = 0; return r; };
+
   from.forEach((st, i) => {
-    if (ex?.has(st.e) || w[st.e] === Infinity) return;
-    const d = (g.edgeLen[st.e] - st.t) * (cost(st.e) / Math.max(0.01, g.edgeLen[st.e])) + (o.startPenalty?.[i] ?? 0);
+    if (ex?.has(st.e) || W(st.e) === Infinity) return;
+    const d = (edgeLen[st.e] - st.t) * (W(st.e) / Math.max(0.01, edgeLen[st.e])) + (o.startPenalty?.[i] ?? 0);
     if (d < dist[st.e]) {
       setUntagged(st.e, d, -1);
       heap.push(d + h(st.e), st.e);
@@ -318,7 +366,7 @@ export function shortest(g: Graph, from: Snap[], to: Snap[], mode: Mode, o: Sear
     // Salida y llegada en el mismo tramo, en el sentido de la marcha
     to.forEach((t, j) => {
       if (t.e === st.e && t.t >= st.t) {
-        const gc = (t.t - st.t) * (cost(st.e) / Math.max(0.01, g.edgeLen[st.e])) + (o.startPenalty?.[i] ?? 0) + (o.endPenalty?.[j] ?? 0);
+        const gc = (t.t - st.t) * (W(st.e) / Math.max(0.01, edgeLen[st.e])) + (o.startPenalty?.[i] ?? 0) + (o.endPenalty?.[j] ?? 0);
         goalCost.push(gc);
         goalPrev.push(-1);
         goalStart.push(i);
@@ -328,16 +376,14 @@ export function shortest(g: Graph, from: Snap[], to: Snap[], mode: Mode, o: Sear
     });
   });
 
-  const targetOf = new Map<number, { t: number; pen: number }>();
-  to.forEach((t, j) => { const pen = o.endPenalty?.[j] ?? 0, old = targetOf.get(t.e); if (w[t.e] !== Infinity && (!old || pen < old.pen)) targetOf.set(t.e, { t: t.t, pen }); });
   let settled = 0;
   const max = o.maxSettled ?? 3_000_000;
 
-  while (heap.size) {
-    const [f, state] = heap.pop();
+  while (heap.n) {
+    const state = heap.pop();
     if (state <= GOAL0) {
       const gi = GOAL0 - state;
-      if (goalStart[gi] >= 0) return { path: [from[goalStart[gi]].e], weight: goalCost[gi] };
+      if (goalStart[gi] >= 0) return finish({ path: [from[goalStart[gi]].e], weight: goalCost[gi] });
       // Reconstruir: el tramo de llegada y, hacia atrás, los anteriores
       const path: number[] = [goalEdge[gi]];
       let cur = goalPrev[gi];
@@ -345,58 +391,68 @@ export function shortest(g: Graph, from: Snap[], to: Snap[], mode: Mode, o: Sear
         if (cur >= 0) { path.push(cur); cur = prev[cur]; }
         else { const ti = -2 - cur; path.push(tEdge[ti]); cur = tPrev[ti]; }
       }
-      return { path: path.reverse(), weight: goalCost[gi] };
+      return finish({ path: path.reverse(), weight: goalCost[gi] });
     }
+    // La primera vez que sale un tramo ya es por el mejor camino: las demás entradas suyas son viejas
     let e: number, tag: number, ge: number;
     if (state >= 0) {
-      e = state; tag = 0; ge = dist[e];
-      if (f - h(e) > ge + 1e-6) continue; // entrada vieja
+      e = state;
+      if (done[e]) continue;
+      done[e] = 1; tag = 0; ge = dist[e];
     } else {
       const ti = -2 - state;
-      e = tEdge[ti]; tag = tTag[ti]; ge = tDist[ti];
-      if (f - h(e) > ge + 1e-6) continue;
+      if (tDone[ti]) continue;
+      tDone[ti] = true; e = tEdge[ti]; tag = tTag[ti]; ge = tDist[ti];
     }
-    if (++settled > max) return null;
-    const v = g.edgeTo[e], nf = g.nodeFlags[v];
+    if (++settled > max) return finish(null);
+    const v = edgeTo[e], nf = nodeFlags[v];
     if (motor && nf & N_BLOCK_MOTOR) continue; // pivotes, puertas cerradas: no se pasa
-    const inB = inBrg(g, e), tw = g.edgeTwin[e];
+    const tw = edgeTwin[e], a = firstOut[v], z = firstOut[v + 1];
+    let inB = inn[e];
+    if (inB === UNSET) inB = inn[e] = Math.round(inBrg(g, e) * 100) % 36000;
     let outs = 0;
-    for (let n = g.firstOut[v]; n < g.firstOut[v + 1]; n++) if (n !== tw && g.edgeAcc[n] & bit && !ex?.has(n)) outs++;
-    for (let n = g.firstOut[v]; n < g.firstOut[v + 1]; n++) {
-      if (!(g.edgeAcc[n] & bit) || ex?.has(n) || (w[n] === Infinity && !targetOf.has(n))) continue;
+    for (let n = a; n < z; n++) if (n !== tw && edgeAcc[n] & bit && !ex?.has(n)) outs++;
+    const calm = roads && away(v);
+    for (let n = a; n < z; n++) {
+      if (!(edgeAcc[n] & bit)) continue;
+      const g1 = goal[n];
+      // (una rotonda o un enlace sin nombre de carretera pueden unir dos: solo se dejan fuera las calles que salen de una carretera)
+      if (calm && !g1 && small[wayCls[edgeWay[n]]] && (outs > 1 || !small[wayCls[edgeWay[e]]])) continue;
+      if (ex?.has(n) || (W(n) === Infinity && !g1)) continue;
       let extra = 0;
       if (n === tw) {
-        if (outs > 0 && mode !== 'foot') continue; // media vuelta solo en un callejón sin salida
-        extra += mode === 'foot' ? 2 : 30;
+        if (outs > 0 && !foot) continue; // media vuelta solo en un callejón sin salida
+        extra += foot ? 2 : 30;
       }
-      if (banned(g, e, n, bit)) continue;
+      if (ban[e] && banned(g, e, n, bit)) continue;
       let ntag = 0;
       if (tag) {
         const r = g.complex[tag - 1];
-        if (g.edgeWay[n] === r.way && n !== tw) ntag = tag; // sigue por la vía intermedia
+        if (edgeWay[n] === r.way && n !== tw) ntag = tag; // sigue por la vía intermedia
         else if (v === r.end) {
           const inTo = r.to.includes(n);
           if (r.only ? !inTo : inTo) continue;
         }
-      } else {
+      } else if (cplx[e]) {
         const list = g.complexFrom.get(e);
-        if (list) for (const k of list) if (g.complex[k].modes & bit && g.edgeWay[n] === g.complex[k].way) ntag = k + 1;
+        if (list) for (const k of list) if (g.complex[k].modes & bit && edgeWay[n] === g.complex[k].way) ntag = k + 1;
       }
-      extra += turnTime(ad(inB, outBrg(g, n)), mode);
+      let ob = out[n];
+      if (ob === UNSET) ob = out[n] = Math.round(outBrg(g, n) * 100) % 36000;
+      extra += turnTime(((ob - inB + 54000) % 36000) / 100 - 180, mode);
       if (nf & N_SIGNALS) extra += motor ? 10 : mode === 'bike' ? 5 : 3;
       if (mode === 'bike' && nf & N_BLOCK_BIKE) extra += 30;
       const base = ge + extra;
       // ¿Es el tramo de llegada? Se llega al punto, no al final del tramo
-      const t = targetOf.get(n);
-      if (t) {
-        const gc = base + t.t * (cost(n) / Math.max(0.01, g.edgeLen[n])) + t.pen;
+      if (g1) {
+        const t = targetOf.get(n)!, gc = base + t.t * (W(n) / Math.max(0.01, edgeLen[n])) + t.pen;
         goalCost.push(gc);
         goalPrev.push(state);
         goalStart.push(-1);
         goalEdge.push(n);
         heap.push(gc, GOAL0 - (goalCost.length - 1));
       }
-      const nd = base + cost(n);
+      const nd = base + W(n);
       if (!ntag) {
         if (nd < dist[n]) {
           setUntagged(n, nd, state);
@@ -407,7 +463,7 @@ export function shortest(g: Graph, from: Snap[], to: Snap[], mode: Mode, o: Sear
         let ti = tagged.get(key);
         if (ti === undefined) {
           ti = tEdge.push(n) - 1;
-          tTag.push(ntag); tDist.push(Infinity); tPrev.push(-1);
+          tTag.push(ntag); tDist.push(Infinity); tPrev.push(-1); tDone.push(false);
           tagged.set(key, ti);
         }
         if (nd < tDist[ti]) {
@@ -418,7 +474,7 @@ export function shortest(g: Graph, from: Snap[], to: Snap[], mode: Mode, o: Sear
       }
     }
   }
-  return null;
+  return finish(null);
 }
 
 // --- respuesta en formato OSRM ----------------------------------------------------------------------
@@ -599,8 +655,8 @@ export function routeOffline(g: Graph, r: OfflineRequest) {
     const inside = (v: number) => { const x = g.nodeLon[v] / 1e6, y = g.nodeLat[v] / 1e6; return x >= w && x <= e && y >= s && y <= n && pointInPolygon([x, y], [a]); };
     for (let i = 0; i < g.edges; i++) if (inside(g.edgeTo[i]) && !inside(g.edgeFrom[i])) excluded.add(i);
   }
-  const opts = (penalty?: Float32Array): SearchOpts => ({ avoid: r.avoid, excluded, penalty, truck: r.truck });
-  const plan = (penalty?: Float32Array) => {
+  const opts = (penalty?: Uint8Array): SearchOpts => ({ avoid: r.avoid, excluded, penalty, truck: r.truck });
+  const plan = (penalty?: Uint8Array) => {
     const legs: { path: number[]; A: Snap; B: Snap }[] = [];
     let weight = 0;
     for (let i = 1; i < snaps.length; i++) {
@@ -619,9 +675,8 @@ export function routeOffline(g: Graph, r: OfflineRequest) {
   if (!best) throw new OfflineRouteError(r.mode === 'truck' ? 'No hay una ruta apta para tu vehículo entre esos puntos con las restricciones registradas en el mapa' : 'No hay ruta entre esos puntos con los datos descargados y este medio de transporte');
   const routes = [best];
   if (r.alternatives && snaps.length === 2) {
-    const pen = new Float32Array(g.edges).fill(1);
-    const used = new Set(best.legs.flatMap((l) => l.path));
-    for (const e of used) { pen[e] = 1.8; const tw = g.edgeTwin[e]; if (!isNone(tw)) pen[tw] = 1.8; }
+    const pen = new Uint8Array(g.edges), used = new Set(best.legs.flatMap((l) => l.path));
+    for (const e of used) { pen[e] = 1; const tw = g.edgeTwin[e]; if (!isNone(tw)) pen[tw] = 1; }
     const alt = plan(pen);
     if (alt) {
       const altEdges = alt.legs.flatMap((l) => l.path);

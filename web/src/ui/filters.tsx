@@ -3,7 +3,7 @@ import { fmtPrice } from '../api/fuel.ts';
 import { fmtClock } from '../nav/phrases.ts';
 import { refilter, results } from '../state/app.ts';
 import { settings } from '../state/settings.ts';
-import { CONNECTORS, filterCount, noFilters, type Filters } from '../util/facts.ts';
+import { CONNECTORS, filterCount, noFilters, OFFERS, type Filters } from '../util/facts.ts';
 import { fmtN } from '../nav/phrases.ts';
 import { Btn, Choice, Modal, Toggle } from './kit.tsx';
 
@@ -42,6 +42,12 @@ function FilterPanel({ onClose }: { onClose: () => void }) {
     <Modal title="Filtros" onClose={onClose}>
       <p class="fine">{fmtN(r.list.length)} de {fmtN(r.all.length)} {r.all.length === 1 ? 'sitio' : 'sitios'}. Lo que no se sabe (horario, accesos, conectores) no cuenta como cumplido.</p>
       <Toggle on={f.open} label="Abierto ahora" sub="Solo los que tienen horario y está abierto" onChange={(v) => set({ open: v })} />
+      {/^(?:vet|dentist|clinic|pharmacy|optician)$/.test(cat) && <Toggle on={f.urgent} label="Atiende urgencias" sub="Lo dice su ficha o su nombre, o abre las 24 horas" onChange={(v) => set({ urgent: v })} />}
+      {/^(?:fuel|pharmacy|market|gym|parking|charge|locksmith|tow|laundry)$/.test(cat) && <Toggle on={f.allday} label="Abierto las 24 horas" onChange={(v) => set({ allday: v })} />}
+      {cat === 'hotel' && <Toggle on={f.simple} label="Alojamientos sencillos" sub="Hostales, pensiones, albergues y hoteles de una o dos estrellas. No hay precios abiertos" onChange={(v) => set({ simple: v })} />}
+      {/^(?:food|bar|cafe|fastfood)$/.test(cat) && OFFERS.filter((o) => f.offers.includes(o.id) || r.all.some((p) => o.has(p.tags ?? {}))).map((o) => (
+        <Toggle key={o.id} on={f.offers.includes(o.id)} label={o.label} onChange={(v) => set({ offers: v ? [...f.offers, o.id] : f.offers.filter((x) => x !== o.id) })} />
+      ))}
       <Toggle on={f.access} label="Accesible en silla de ruedas" onChange={(v) => set({ access: v })} />
       <p class="flabel">{r.route ? 'Por delante, como mucho' : 'Distancia, como mucho'}</p>
       <Choice label={r.route ? 'Por delante, como mucho' : 'Distancia, como mucho'} value={f.maxKm} options={[{ v: 0, label: 'Cualquiera' }, ...(r.route ? [10, 30, 60] : [1, 5, 15]).map((v) => ({ v, label: `${v} km` }))]} onChange={(v) => set({ maxKm: v })} />

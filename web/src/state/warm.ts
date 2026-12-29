@@ -5,13 +5,18 @@
  * Con la aplicación recién abierta y ya quieta, solo qué hay publicado (unos 90 KB, cada seis horas como mucho) y, si ya está guardado o la
  * red es wifi, el directorio del país donde se está. Lo demás, al abrir el buscador o las categorías, mientras se escribe.
  */
+import { effect } from '@preact/signals';
 import { countriesAround } from '../api/world.ts';
 import { getPointer, warmPack } from '../atlas/live.ts';
 import { view } from '../map/view.ts';
 import { fmtN } from '../nav/phrases.ts';
+import { regionsAt, warmOffline } from '../offline/regions.ts';
 import { warmRules } from '../search/categories.ts';
 import { gazetteer } from '../search/gazetteer.ts';
+import { dist } from '../util/geo.ts';
+import type { LngLat } from '../util/geo.ts';
 import { me } from './app.ts';
+import { fix } from './location.ts';
 import { conn, netInfo } from './net.ts';
 
 const calm = (fn: () => void) => { if (typeof requestIdleCallback === 'function') requestIdleCallback(() => fn(), { timeout: 3000 }); else setTimeout(fn, 150); };
@@ -32,5 +37,22 @@ export function warmFind(): void {
     void gazetteer();
     // Las primeras veces cuestan: las reglas de los nombres y los números en español
     if (!ready) { ready = true; calm(() => { fmtN(12345); warmRules(); }); }
+  });
+}
+
+/**
+ * Sin conexión o con la red floja, las calles y el índice de la zona descargada donde se está quedan leídos antes de que hagan falta: son
+ * 40-70 MB que descomprimir, casi un segundo que si no paga la primera ruta. Con buena red no se gasta esa memoria.
+ */
+export function keepWarm(): () => void {
+  let id = '', at: LngLat | null = null;
+  return effect(() => {
+    if (conn.value === 'online') { id = ''; at = null; return; }
+    const f = fix.value;
+    if (!f || (at && dist(at, [f.lng, f.lat]) < 1000)) return;
+    at = [f.lng, f.lat];
+    const r = regionsAt(at)[0]?.r.id ?? '';
+    if (!r || r === id) return;
+    id = r; const p = at; calm(() => warmOffline(p, { search: true }));
   });
 }

@@ -2,6 +2,7 @@
 // descomprimidos. Con esto se mide el mapa, las rutas y la búsqueda sin conexión con datos reales y sin salir a internet.
 //   ZONAS=/tmp/rc5/zonas (los .atz) FICHAS=/tmp/rc5/zonas-es.json (la ficha del país)
 import fs from 'node:fs';
+import http from 'node:http';
 import zlib from 'node:zlib';
 export const DIR = process.env.ZONAS ?? '/tmp/rc5/zonas', FICHA = process.env.FICHAS ?? '/tmp/rc5/zonas-es.json';
 export function zonas(ids) {
@@ -13,22 +14,25 @@ export function zonas(ids) {
   });
   return { list, files };
 }
-const cache = new Map();
-/** `espera`: milisegundos que se añaden a cada petición, lo que cuesta pasar por la parte nativa. */
+/**
+ * Sirve los ficheros de las zonas como la parte nativa: los .gz, descomprimidos sobre la marcha, y los demás, enteros o a trozos. Por un servidor de
+ * verdad: metidos en la respuesta de Playwright, 40 MB pasaban por la página en base64 y la paraban ellos.
+ * `espera`: milisegundos que se añaden a cada petición, lo que cuesta pasar por la parte nativa.
+ */
 export async function servir(ctx, z, o = {}) {
-  await ctx.route('**/regiones/**', async (r) => {
-    const m = /\/regiones\/([^/]+)\/([^/?]+)/.exec(r.request().url()), id = m && decodeURIComponent(m[1]), n = m?.[2];
-    let f = z.files.get(`${id}/${n}`), gz = false;
-    if (!f) { f = z.files.get(`${id}/${n}.gz`); gz = true; }
-    if (!f) return r.fulfill({ status: 404 });
+  const server = http.createServer((q, r) => {
+    const u = new URL(q.url, 'http://x'), m = /\/regiones\/([^/]+)\/([^/?]+)/.exec(u.pathname), id = m && decodeURIComponent(m[1]), n = m?.[2], H = { 'access-control-allow-origin': '*', 'cache-control': 'no-store', 'content-type': 'application/octet-stream' };
+    const f = z.files.get(`${id}/${n}`), gz = !f && z.files.get(`${id}/${n}.gz`);
+    if (!f && !gz) { r.writeHead(404, H); return r.end(); }
     o.peticiones?.push(`${id}/${n}`);
-    if (o.espera) await new Promise((ok) => setTimeout(ok, o.espera));
-    const read = (from, len) => { const b = Buffer.alloc(len), h = fs.openSync(f.at, 'r'); fs.readSync(h, b, 0, len, f.off + from); fs.closeSync(h); return b; };
-    const H = { 'access-control-allow-origin': '*', 'accept-ranges': 'bytes' };
-    if (gz) { const k = `${id}/${n}`; if (!cache.has(k)) cache.set(k, zlib.gunzipSync(read(0, f.size))); return r.fulfill({ body: cache.get(k), headers: H, contentType: 'application/octet-stream' }); }
-    const g = /trozo=(\d+)-(\d+)/.exec(r.request().url()) ?? /bytes=(\d+)-(\d*)/.exec(r.request().headers().range ?? '');
-    if (!g) return r.fulfill({ body: read(0, f.size), headers: H });
-    const a = +g[1], b = Math.min(f.size - 1, g[2] ? +g[2] : f.size - 1);
-    return r.fulfill({ status: 206, body: read(a, b - a + 1), headers: { ...H, 'content-range': `bytes ${a}-${b}/${f.size}` } });
+    const go = () => {
+      if (gz) { r.writeHead(200, H); return fs.createReadStream(gz.at, { start: gz.off, end: gz.off + gz.size - 1 }).pipe(zlib.createGunzip({ chunkSize: 65536 })).pipe(r); }
+      const g = /^(\d+)-(\d+)$/.exec(u.searchParams.get('trozo') ?? '') ?? /bytes=(\d+)-(\d*)/.exec(q.headers.range ?? ''), a = g ? +g[1] : 0, b = Math.min(f.size - 1, g?.[2] ? +g[2] : f.size - 1);
+      r.writeHead(g && q.headers.range ? 206 : 200, { ...H, 'content-length': b - a + 1, ...(q.headers.range ? { 'content-range': `bytes ${a}-${b}/${f.size}` } : {}) }); fs.createReadStream(f.at, { start: f.off + a, end: f.off + b }).pipe(r);
+    };
+    if (o.espera) setTimeout(go, o.espera); else go();
   });
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok)); server.unref();
+  const base = `http://127.0.0.1:${server.address().port}`;
+  await ctx.route('**/regiones/**', (r) => { const u = new URL(r.request().url()); return r.continue({ url: base + u.pathname + u.search }); });
 }

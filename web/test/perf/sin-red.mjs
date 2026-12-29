@@ -22,6 +22,9 @@ await p.addInitScript(([mem]) => {
   const m = (window.__m = { long: [], est: [], ultimo: 0 });
   // Ratos en que la página no atiende a nada: un latido cada 50 ms que llega tarde
   let last = performance.now(); setInterval(() => { const n = performance.now(); if (n - last > 250) m.long.push([Math.round(last), Math.round(n - last - 50)]); last = n; }, 50);
+  // Cuándo se toca y cuándo aparece cada cosa, visto desde la página: Playwright mira con los fotogramas, y mientras el mapa se mueve llega tarde
+  m.toca = {}; m.sale = {}; addEventListener('click', (e) => { const t = e.target.closest?.('button')?.innerText?.trim(); if (t) m.toca[t] = performance.now(); }, true);
+  new MutationObserver(() => { for (const q of ['.route-card', '.fail', '.sign']) if (!m.sale[q] && document.querySelector(q)) m.sale[q] = performance.now(); }).observe(document, { childList: true, subtree: true });
 }, [mem]);
 await fakeAndroid(p, { at: A, regions: { installed: z.list }, info: { net: { online: false, type: 'none' } }, store: { ajustes: { theme: 'light', mode: 'car' }, camara: { center: A, zoom: 14 } } });
 await p.goto(s.url); await p.waitForSelector('.find-box', { timeout: 60000 });
@@ -34,7 +37,7 @@ await paro();
 let at = A, brg = 0, v = 0, feed = true, sent = 0; const cola = [];
 (async () => { while (feed) { const t = Date.now(); cola.push(p.evaluate((f) => window.__atajo('loc', { ...f }), { lat: at[1], lng: at[0], acc: 6, speed: v, brg, t, src: 'gps' }).catch(() => {})); sent++; await sleep(1000 - ((Date.now() - t) % 1000)); } })();
 const t0 = Date.now(); await p.evaluate((u) => window.__atajo('link', u), `geo:${B[1]},${B[0]}`); await p.waitForSelector('text=Cómo llegar', { timeout: 60000 }); r.ficha = Date.now() - t0; r.fichaParo = await paro();
-const t1 = Date.now(); await p.click('text=Cómo llegar', { timeout: 60000 }); await p.waitForSelector('.route-card, .fail', { timeout: 180000 }).catch(async (e) => { await p.screenshot({ path: '/tmp/rc5/fallo.png' }); throw e; }); r.ruta = Date.now() - t1; r.rutaParo = await paro();
+const t1 = Date.now(); await p.click('text=Cómo llegar', { timeout: 60000 }); await p.waitForSelector('.route-card, .fail', { timeout: 180000 }).catch(async (e) => { await p.screenshot({ path: '/tmp/rc5/fallo.png' }); throw e; }); r.ruta = await p.evaluate(() => { const m = window.__m; return Math.round((m.sale['.route-card'] ?? m.sale['.fail']) - m.toca['Cómo llegar']); }); r.rutaParo = await paro();
 r.texto = (await p.locator('.route-card').first().innerText()).replace(/\n/g, ' · ');
 if (foto) await p.screenshot({ path: foto });
 await p.locator('.start .main, .start button').first().click(); await p.waitForSelector('.sign', { timeout: 60000 });
