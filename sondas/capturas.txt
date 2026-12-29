@@ -1,95 +1,95 @@
 
-  dist/buscador.js  571.5kb
+  dist/buscador.js  603.9kb
 
-⚡ Done in 173ms
+⚡ Done in 157ms
 
-  dist/app.js     2.9mb ⚠️
-  dist/app.css  121.1kb
+  dist/app.js     3.0mb ⚠️
+  dist/app.css  121.3kb
 
-⚡ Done in 295ms
-  guía de León en 872 ms
-  tarjetas con foto cargada: 16 de 40
-  ficha: Catedral de León | Foto: David Jiménez Llanes · CC BY-SA 3.0 · 12 fotos | Religioso · León · a 90 m | Cómo llegar | Al itinerario | Quiero ir | Ya he estado | Favorito | Colección | Compartir | Por qué visitarlo | Bien de Interés Cultural | Entre lo más conocido de la zona | Accesible en silla de ruedas | A 90 m | Qué es | La catedral de Santa María de Regla de León es un templo de culto católico, sede episcopal de la diócesis de León, España, consagrada bajo la advocación de la Virgen María. Fue el primer edificio declarado monumento en España, mediante Real Orden de 28 de agosto del año 1844. | Historia | Originariamente, en la actual ubicación de la catedral, la Legio VII Gemina había construido unas termas, con un tamaño superior al del actual edificio. Durante la gran restauración del edificio que se llevó a cabo en el siglo xix se descubrieron sus restos bajo la catedral, y en el a
-bien leon-ver 27 s []
-  París: Qué ver cerca | Alrededor | Todo el municipio | Región | País | Otro lugar | Crear itinerario | Mapa | Mis sitios | Castillos y murallas | 52 | Iglesias y catedrales | 1358 | Monasterios | 80 | Museos | 1993 | Palacios | 164 | Yacimientos y ruinas | 301 | Espacios naturales | 4 | Parques y jardines | 634 | Miradores | 21 | Ocio y animales | 130 | Imprescindibles | Ver todo (24) | Lo más conocido y lo protegido | Catedral de Notre Dame | Religioso · 0 m | Centro Pompidou | Cultura · 850 m | Museo
-bien paris-ver 19 s []
-  «Karting GP de León»: primer resultado en 823 ms · Karting Gp León (Villaturiel), Karting, 24226, Villaturiel, León, 6,8 km | Ver otros 6 parecidos
-  «Mezquita de Córdoba»: primer resultado en 777 ms · Mezquita-Catedral de Córdoba, Lugar de culto, Calle del Cardenal Herrero, 1, Córdoba, Andalucía, 529 km | Mezquita Al-Morabito, Lugar de culto, Jardines de la Merced, s/n, Córdoba, 528 km | Mezquita de los Andaluces, Lugar de culto, Calleja de la Hoguera, 3, Córdoba, 529 km | La Mezquita, Información antigua Carnicería, Córdoba, 529 km
-  «Torre Eiffel»: primer resultado en 776 ms · Torre Eiffel, Mirador, París, Francia, 925 km | Torre Eiffel, Atracción, Fuentepelayo (Segovia), 191 km | Torre Eiffel, Atracción, Calle Antonio Solís 829b, Torrejón de Ardoz (Madrid), 297 km | La torre Eiffel, Ropa, Avenida de Villamayor, 40, Salamanca, Castilla y León, 181 km
-  «farmacias en Santiago de Compostela»: primer resultado en 777 ms · Farmacias en Santiago de Compostela, En el mapa y en una lista, de más cerca a más lejos | Farmacia Rosa Vázquez, Farmacia, Avenida de Rosalía de Castro, 23, Santiago de Compostela (A Coruña), 246 km | Farmacia Bescansa, Farmacia, Cantón do Toural, 11, Santiago de Compostela (A Coruña), 245 km | Farmacia Martínez, Farmacia, Rúa da Caldeirería, 2, Santiago de Compostela (A Coruña), 245 km
-   Farmacias | 107 sitios en Santiago de Compostela | Cerca de mí | Todo el municipio | Provincia | Zona visible | Santiago de Compostela | Otro país | Todos 107 | Santiago de Compostela 80 | Otros municipios 27 | María Inmaculada Ginarte Val | Cerrado Rúa das Galeras, Santiago de Compostela | 246 km |
-bien buscar 41 s []
-  guía de Atenas en 1309 ms
+⚡ Done in 377ms
+  guía de León en 916 ms
+  tarjetas con foto cargada: 14 de 40
+  ficha: Catedral de León | Foto: David Jiménez Llanes · CC BY-SA 3.0 · 12 fotos | Religioso · León · a 90 m | Cómo llegar | Al itinerario | Quiero ir | Ya he estado | Favorito | Colección | Compartir | Por qué visitarlo | Bien de Interés Cultural | Entre lo más conocido de la zona | Abierto, cierra a las 13:30 | Accesible en silla de ruedas | A 90 m | Qué es | La catedral de Santa María de Regla de León es un templo de culto católico, sede episcopal de la diócesis de León, España, consagrada bajo la advocación de la Virgen María. Fue el primer edificio declarado monumento en España, mediante Real Orden de 28 de agosto del año 1844. | Historia | Originariamente, en la actual ubicación de la catedral, la Legio VII Gemina había construido unas termas, con un tamaño superior al del actual edificio. Durante la gran restauración del edificio que se llevó a cabo en el siglo xix se descubrieron sus rest
+bien leon-ver 30 s []
+  París: Qué ver cerca | Alrededor | Todo el municipio | Región | País | Otro lugar | Crear itinerario | Mapa | Mis sitios | Castillos y murallas | 51 | Iglesias y catedrales | 1356 | Monasterios | 80 | Museos | 1972 | Palacios | 164 | Yacimientos y ruinas | 301 | Espacios naturales | 4 | Parques y jardines | 624 | Miradores | 22 | Ocio y animales | 124 | Imprescindibles | Ver todo (24) | Lo más conocido y lo protegido | Catedral de Notre Dame | Religioso · 0 m | Centro Pompidou | Cultura · 850 m | Museo
+bien paris-ver 22 s []
+  «Karting GP de León»: primer resultado en 874 ms · Karting Gp León (Villaturiel), Karting, 24226, Villaturiel, León, 6,8 km | Ver otros 6 parecidos
+  «Mezquita de Córdoba»: primer resultado en 786 ms · Mezquita-Catedral de Córdoba, Lugar de culto, Calle del Cardenal Herrero, 1, Córdoba, Andalucía, 529 km | Mezquita Al-Morabito, Lugar de culto, Jardines de la Merced, s/n, Córdoba, 528 km | Mezquita de los Andaluces, Lugar de culto, Calleja de la Hoguera, 3, Córdoba, 529 km | La Mezquita, Información antigua Carnicería, Córdoba, 529 km
+  «Torre Eiffel»: primer resultado en 785 ms · Torre Eiffel, Mirador, París, Francia, 925 km | Torre Eiffel, Atracción, Fuentepelayo (Segovia), 191 km | Torre Eiffel, Atracción, Calle Antonio Solís 829b, Torrejón de Ardoz (Madrid), 297 km | La torre Eiffel, Ropa, Avenida de Villamayor, 40, Salamanca, Castilla y León, 181 km
+  «farmacias en Santiago de Compostela»: primer resultado en 784 ms · Farmacias en Santiago de Compostela, En el mapa y en una lista, de más cerca a más lejos | Farmacia Rosa Vázquez, Farmacia, Avenida de Rosalía de Castro, 23, Santiago de Compostela (A Coruña), 246 km | Farmacia Bescansa, Farmacia, Cantón do Toural, 11, Santiago de Compostela (A Coruña), 245 km | Farmacia Martínez, Farmacia, Rúa da Caldeirería, 2, Santiago de Compostela (A Coruña), 245 km
+   Farmacias | 107 sitios en Santiago de Compostela | Cerca de mí | Todo el municipio | Provincia | Zona visible | Santiago de Compostela | Otro país | Todos 107 | Santiago de Compostela 80 | Otros municipios 27 | María Inmaculada Ginarte Val | Abierto Rúa das Galeras, Santiago de Compostela | 300 m | 
+bien buscar 42 s []
+  guía de Atenas en 915 ms
   Atenas: UNESCO · Partenón · Erecteón · Templo de Atenea Niké · Hefestión · Torre de los Vientos · Templo de Zeus Olímpico · Ágora de Atenas · Teatro de Dionisios
-  «Μυκήνες»: primer resultado en 783 ms · Micenas, Atracción, Μυκήνες, Μυκήνες, Argos, 90 km | Museo Arqueológico de Micenas, Museo, Αρχαιολογικό μουσείο Μυκηνών, también «Μυκήνες», Μυκήνες, Argos, 89 km | Μυκήνες, Pueblo, Δημοτική Ενότητα Μυκηναίων, Αποκεντρωμένη Διοίκηση Πελοποννήσου, Δυτικής Ελλάδας και Ιονίου, Ελλάς, 91 km | Micenas, Pueblo, también «Μυκήνες», Argos, 91 km
+  «Μυκήνες»: primer resultado en 809 ms · Micenas, Atracción, Μυκήνες, Μυκήνες, Argos, 90 km | Museo Arqueológico de Micenas, Museo, Αρχαιολογικό μουσείο Μυκηνών, también «Μυκήνες», Μυκήνες, Argos, 89 km | Μυκήνες, Pueblo, Δημοτική Ενότητα Μυκηναίων, Αποκεντρωμένη Διοίκηση Πελοποννήσου, Δυτικής Ελλάδας και Ιονίου, Ελλάς, 91 km | Micenas, Pueblo, también «Μυκήνες», Argos, 91 km
   ficha: Micenas | Atracción, a 90 km en línea recta | En el cartel: Μυκήνες | Cómo llegar | Ver en la guía: historia, fotos y visita | Micenas es un yacimiento arqueológico situado en la península del Peloponeso. Se ha utilizado su nombre para denominar al periodo histórico comprendido entre el 1600 y el 11
-  guía de Kioto en 1313 ms
+  guía de Kioto en 923 ms
   Kioto: UNESCO · UNESCO · UNESCO · UNESCO · UNESCO · UNESCO · UNESCO · UNESCO · UNESCO
-  «清水寺»: primer resultado en 809 ms · Kiyomizu-dera, Atracción, también «清水寺», Kioto, 2,4 km | Kiyomizu-dera, Lugar de culto, 清水寺, 瀬高町本吉1117-4, Miyama, 525 km | 清水寺, Lugar de culto, 京都府京都市東山区清水１丁目２９４, Kioto, 2,4 km | 清水寺, Parada de autobús, 東大路通, 京都市, 京都府, 日本, 1,7 km
-  guía de Tromsø en 801 ms
+  «清水寺»: primer resultado en 813 ms · Kiyomizu-dera, Atracción, también «清水寺», Kioto, 2,4 km | Kiyomizu-dera, Lugar de culto, 清水寺, 瀬高町本吉1117-4, Miyama, 525 km | 清水寺, Lugar de culto, 京都府京都市東山区清水１丁目２９４, Kioto, 2,4 km | 清水寺, Parada de autobús, 東大路通, 京都市, 京都府, 日本, 1,7 km
+  guía de Tromsø en 374 ms
   Tromsø: Gratis · Tromsdalen kirke · Perspektivet museum · Tromsø domkirke · Nordnorsk kunstmuseum · Prestvannet · Vår Frue kirke · Tromsø museum · Polaria
-  «farmacias»: primer resultado en 809 ms · Farmacias cerca de ti, En el mapa y en una lista, de más cerca a más lejos | Farmacia-Ortopedia Ruiz, Farmacia, Calle Jáudenes, 12, Ceuta, 200 m | Ángeles Arcos, Sin confirmar Farmacia, Calle Jaudenes 35, Ceuta, 250 m | Farmacia Pérez Rubio. 12 Horas, Farmacia, Avenida San Juan De Dios 7, Ceuta, 350 m
-  Ceuta: Farmacias | 480 o más sitios cerca de ti | Cerca de mí | Todo el municipio | Provincia | Zona visible | Otro municipio | Otro país | Todos 480 | Ceuta 28 | Otros municipios 452 | Farmacia-Ortopedia Ruiz | Calle Jáudenes, 12, Ceuta | 200 m | Farmacia Pérez Rubi
-bien lejos 80 s []
-  «Casa Botines»: primer resultado en 803 ms · Casa Botines, Museo, Pl. de S. Marcelo, 5, León, 300 m | Casa de Botines, Paraje, Alcázar de San Juan (Ciudad Real), 406 km | Casa de Botines, Paraje, Villarrobledo (Albacete), 439 km | Casa Botines Store, Lugar, Avenida Gran Vía de San Marcos, 4, León, 450 m
+  «farmacias»: primer resultado en 850 ms · Farmacias cerca de ti, En el mapa y en una lista, de más cerca a más lejos | Farmacia-Ortopedia Ruiz, Farmacia, Calle Jáudenes, 12, Ceuta, 200 m | Ángeles Arcos, Sin confirmar Farmacia, Calle Jaudenes 35, Ceuta, 250 m | Farmacia Pérez Rubio. 12 Horas, Farmacia, Avenida San Juan De Dios 7, Ceuta, 350 m
+  Ceuta: Farmacias | 479 o más sitios cerca de ti | Cerca de mí | Todo el municipio | Provincia | Zona visible | Otro municipio | Otro país | Todos 479 | Ceuta 13 | Otros municipios 459 | Farmacia-Ortopedia Ruiz | Farmacia | 200 m | Farmacia | Prefectura de Rincón-Cast
+bien lejos 79 s []
+  «Casa Botines»: primer resultado en 864 ms · Casa Botines, Museo, Pl. de S. Marcelo, 5, León, 300 m | Casa Botines Store, Lugar, Avenida Gran Vía de San Marcos, 4, León, 450 m | Casa de Botines, Paraje, Alcázar de San Juan (Ciudad Real), 406 km | Casa de Botines, Paraje, Villarrobledo (Albacete), 439 km
   ficha: Casa Botines | Museo, a 2 km por carretera, 10 min en coche | Cómo llegar | Ver en la guía: historia, fotos y visita | Cerrado, abre mañana a las 15:00 | La Casa Botines es un edificio de estilo modernista situado en la ciudad española de León, capital de la provincia homónima. Originalmente era un almacén comercial y residencia particular. Construido y diseñado por el arquitecto Antoni Gaudí entre 1891 y 1892, es una de sus tres obras fuera de Cataluña, junto con el Palacio Episcopal de Astorga
 bien negocio 15 s []
-  camión: Coche | Moto | Bici | A pie | Camión | Tráiler | 4 m de alto · 16,5 m · 38 de 40 t | 1 h 57 min | Llegas a las 05:02 | 119 km | Por N-630 y A-66 | La más rápida | Restricciones comprobadas | 4 radares | 1 obra | 2 h 7 min | Llegas a las 05:12 | 128 km | Por LE-20 y AP-66 | Peaje: 61 km | Restricciones comprobadas | 4 radares | 1 incidencia | Cumple las restricciones registradas | 69 restricciones registradas en el recorrido, cruzadas con tu vehículo (datos del 22/12/2026). | Ver un aviso | La ruta acaba a 100 m del destino | En Calle Mendizábal. Las calles que quedan no admiten tu vehículo según el mapa. Pregunta por el acceso de mercancías. | No sustituye a la señalización ni a las autoriza
+  camión: Coche | Moto | Bici | A pie | Camión | Tráiler | 4 m de alto · 16,5 m · 38 de 40 t | 1 h 54 min | Llegas a las 15:19 | 117 km | Por N-630 y A-66 | La más rápida | Restricciones comprobadas | 1 radar | 1 obra | 2 h 4 min | Llegas a las 15:29 | 127 km | Por LE-20 y AP-66 | Peaje: 61 km | Restricciones comprobadas | 1 radar | 1 incidencia | Cumple las restricciones registradas | 66 restricciones registradas en el recorrido, cruzadas con tu vehículo (datos del 28/12/2026). | La ruta acaba a 100 m del destino | En Calle Mendizábal. Las calles que quedan no admiten tu vehículo según el mapa. Pregunta por el acceso de mercancías. | No sustituye a la señalización ni a las autorizaciones que necesite
 bien camion 14 s []
   viaje: Viaje a León | 1 | día | 8 | visitas | 2 | km | 15 € | mínimo | Por persona. Comidas: 15 € | 7 visitas no tienen precio confirmado: no están en el total. | 5 visitas no tienen horario confirmado: compruébalo antes de ir. | Guardar | Compartir | Llevar sin conexión | GPX | Día 1 | miércoles, 30 de diciembre · 15 € | Empezar | 2 min a pie · 150 m | Catedral de León | 10:02 a 11:02 · Religioso | Precio sin confirmar | 7 min a pie · 550 m | Museo de León | 11:13 a 12:23 · Cultura | Precio sin confirmar | 4 min a pie · 250 m | Fuente de la Legión | 12:30 a 12:40 · Historia | Gratis · horario sin confirmar | 1 min a pie · 100 m | Basílica de San Isidoro | 12:46 a 13:46 · Religioso | Precio sin confirmar · horario sin confirmar | 13:46 | Comida | Plan B, abierto a esa hora | 15 € | 1 min a pie · 100 m | Muralla de León | 15:01 a 15:16 · Historia | Precio sin confirmar · horario sin confirmar | 
 bien viaje 20 s []
-  rutas: Coche | Moto | Bici | A pie | Camión | 21 min | Llegas a las 03:27 | 9 km | Por N-601 y LE-5602 | La más rápida | 1 radar | Iniciar | Simular | A tu llegada: 2°, despejado | Los tiempos no incluyen atascos. Puedes verlos en directo desde Ajustes, Tráfico. | Evitar | Peajes | Autovías | Ferris | Caminos de tierra | Indicaciones paso a paso | Guardar la ruta como GPX | Para otra app de mapas o un GPS
+  rutas: Coche | Moto | Bici | A pie | Camión | 21 min | Llegas a las 13:47 | 9 km | Por N-601 y LE-5602 | La más rápida | 1 incidencia | Iniciar | Simular | A tu llegada: 4°, nublado | Los tiempos no incluyen atascos. Puedes verlos en directo desde Ajustes, Tráfico. | Evitar | Peajes | Autovías | Ferris | Caminos de tierra | Indicaciones paso a paso | Guardar la ruta como GPX | Para otra app de mapas o un GPS
   en marcha: Ahora | Calle Panaderos | 
   después: Ahora | Calle de Cantarranas | voz: Sal por la calle Serradores. Tardarás 21 minutos. · En 80 metros, gira a la izquierda por la calle Panaderos. · Gira a la izquierda. · En 70 metros, gira a la derecha por la calle de Cantarranas. · Gira a la derecha.
-bien navegar 48 s []
-  León–Valladolid: Coche | Moto | Bici | A pie | Camión | 1 h 59 min | Llegas a las 05:05 | 139 km | Por A-60 y N-601 | La más rápida | 4 radares | 2 h 1 min | Llegas a las 05:07 | 188 km | Por A-66 y A-6 | 6 radares | 1 incidencia | 2 h 10 min | Llegas a las 05:16 | 207 km | Por A-231 y A-67 | 7 radares | Pasa por una zona de bajas emisiones | Zona de Bajas Emisiones de Valladolid | No tenemos su norma. Consúltala antes de entrar. Ent
+bien navegar 49 s []
+  León–Valladolid: Coche | Moto | Bici | A pie | Camión | 1 h 59 min | Llegas a las 15:25 | 139 km | Por A-60 y N-601 | La más rápida | 1 radar | 2 incidencias | 2 h 1 min | Llegas a las 15:27 | 188 km | Por A-66 y A-6 | 2 radares | 3 incidencias | 2 h 10 min | Llegas a las 15:36 | 207 km | Por A-231 y A-67 | 3 radares | 1 incidencia | Pasa por una zona de bajas emisiones | Zona de Bajas Emisiones de Valladolid | No tenemos su norma. C
 bien ruta 14 s []
-  «Apotheke»: primer resultado en 795 ms · Farmacias cerca de ti, En el mapa y en una lista, de más cerca a más lejos | Apotheke Hackesches Quartier, Farmacia, Henriette-Herz-Platz, 3, Berlín, 300 m | MediosApotheke Hackescher Markt, Farmacia, Rosenthaler Straße, 46-47, Berlín, 550 m | Diptyque Gmbh, Farmacia, Sophienstraße 16, Berlín, 600 m
-  «Brandenburger Tor»: primer resultado en 777 ms · Puerta de Brandeburgo, Atracción, también «Brandenburger Tor», Pariser Platz, 1, Berlín, 1,6 km | Brandenburger Tor, Edificio, Potsdam, 27 km | Brandenburger Tor, Apeadero, Unter den Linden, Friedrichstraße 155, Berlín, 1,3 km | Brandenburger Tor, Edificio, Pariser Platz, 1, Berlin, Deutschland, 1,6 km
-  «farmacias en Lisboa»: primer resultado en 778 ms · Farmacias en Lisboa, En el mapa y en una lista, de más cerca a más lejos | Museu da Farmácia Lisboa, Museo, Rua Marechal Saldanha, 1, Lisboa, 2313 km | Farmácia Sacoor do Chiado, Farmacia, Rua Garrett, 90-92, Lisboa, 2313 km | Farmácia Barral, Farmacia, Rua Augusta, 225, Lisboa, 2313 km
+  «Apotheke»: primer resultado en 834 ms · Farmacias cerca de ti, En el mapa y en una lista, de más cerca a más lejos | Apotheke Hackesches Quartier, Farmacia, Henriette-Herz-Platz, 3, Berlín, 300 m | MediosApotheke Hackescher Markt, Farmacia, Rosenthaler Straße, 46-47, Berlín, 550 m | Diptyque Gmbh, Farmacia, Sophienstraße 16, Berlín, 600 m
+  «Brandenburger Tor»: primer resultado en 786 ms · Puerta de Brandeburgo, Atracción, también «Brandenburger Tor», Pariser Platz, 1, Berlín, 1,6 km | Brandenburger Tor, Edificio, Potsdam, 27 km | Brandenburger Tor, Apeadero, Unter den Linden, Friedrichstraße 155, Berlín, 1,3 km | Brandenburger Tor, Edificio, Pariser Platz, 1, Berlin, Deutschland, 1,6 km
+  «farmacias en Lisboa»: primer resultado en 787 ms · Farmacias en Lisboa, En el mapa y en una lista, de más cerca a más lejos | Museu da Farmácia Lisboa, Museo, Rua Marechal Saldanha, 1, Lisboa, 2313 km | Farmácia Sacoor do Chiado, Farmacia, Rua Garrett, 90-92, Lisboa, 2313 km | Farmácia Barral, Farmacia, Rua Augusta, 225, Lisboa, 2313 km
    Farmacias | 356 sitios en Lisboa | Cerca de mí | Todo el municipio | Región | Zona visible | Lisboa | Otro país | Todos 356 | Lisboa 327 | Otros municipios 29 | Farmácia Privativa Ass. Soc. M. Empregados do Estado | Información antigua Praç
-bien fuera 22 s []
-  mapas: Mapas sin conexión | Mapas: 1 kB · Libre en el teléfono: 8,0 GB | Descargado | Todavía no has descargado nada. | Añadir | Donde estás: León | España · 54 MB | Lo que se ve en el mapa | Acerca o aleja el mapa antes de entrar | Europa | España | 2,7 GB · 52 zonas | Albania | 95 MB | Alemania | 6,2 GB · 67 zonas | Andorra | 5 MB | Austria | 1,1 GB · 12 zonas | Bélgica | 751 MB · 7 zonas | Bielorrusia | 707 MB · 7 zonas | Bosnia y Herzegovina | 257 MB | Bulgaria | 340 MB · 4 zonas | Chequia | 1,1 GB
-bien mapas 14 s []
-  veterinarios: primera fila en 71 ms
-   Veterinarios | 50 o más sitios cerca de ti | Cerca de mí | Todo el municipio | Provincia | Zona visible | Otro municipio | Otro país | Todos 50 | León 26 | Otros municipios 24 | Cv San Pedro | Calle San Pedro 20, León | 300 m | Clínica veterinaria San Isidoro | Cerrado Avenida de Ramón y Cajal, 21, León | 400 m | Clínica Veterinaria Ricardo Díez | Avenida Gran Vía De San Marcos 2, León | 450 m | J
+bien fuera 23 s []
+  mapas: Mapas sin conexión | Mapas: 1 kB · Libre en el teléfono: 8,0 GB | Descargado | Todavía no has descargado nada. | Añadir | Donde estás: León | España · 54 MB | Lo que se ve en el mapa | Acerca o aleja el mapa antes de entrar | Europa | España | 2,7 GB · 54 zonas | Albania | 95 MB | Alemania | 6,2 GB · 67 zonas | Andorra | 5 MB | Austria | 1,1 GB · 12 zonas | Bélgica | 751 MB · 7 zonas | Bielorrusia | 707 MB · 7 zonas | Bosnia y Herzegovina | 257 MB | Bulgaria | 340 MB · 4 zonas | Chequia | 1,1 GB
+bien mapas 15 s []
+  veterinarios: primera fila en 89 ms
+   Veterinarios | 49 o más sitios cerca de ti | Cerca de mí | Todo el municipio | Provincia | Zona visible | Otro municipio | Otro país | Todos 49 | León 26 | Otros municipios 23 | Cv San Pedro | Calle San Pedro 20, León | 300 m | Clínica veterinaria San Isidoro | Abierto Avenida de Ramón y Cajal, 21, León | 400 m | Clínica Veterinaria Ricardo Díez | Avenida Gran Vía De San Marcos 2, León | 450 m | J
 bien categorias 16 s []
-  «Lion Crep»: primer resultado en 783 ms · Lion Crep, Pastelería, Calle Pilotos Regueral, 2, León, 350 m | Lion Crep, Comida rápida, Avenida San Juan de Sahagún, León, 750 m | Lion Crep, Restaurante, Reina Pacha, Riobamba, Chimborazo, Ecuador, 8762 km | Rue du Lion, Crépy-en-Valois, Hauts-de-France, France, 985 km
-  Lion Crep: Hay varios que se llaman así. Elige el tuyo: | España | Lion Crep | Pastelería, Calle Pilotos Regueral, 2, León | 350 m | Lion Crep | Comida rápida, Avenida San Juan de Sahagún, León | 750 m | Otros países | Ecuador | Lion Crep | Restaurante, Reina Pacha, Riobamba, Chimborazo, Ecuador | 8762 km | Francia | Rue du Lion | Crépy-en-Valois, Hauts-de-France, France | 985 km | Ver otros 6 parecidos | Distancias en línea recta
+  «Lion Crep»: primer resultado en 810 ms · Lion Crep, Pastelería, Calle Pilotos Regueral, 2, León, 350 m | Lion Crep, Comida rápida, Avenida San Juan de Sahagún, León, 750 m | Lion Crep, Restaurante, Reina Pacha, Riobamba, Chimborazo, Ecuador, 8762 km | Ver otros 3 parecidos
+  Lion Crep: Hay varios que se llaman así. Elige el tuyo: | España | Lion Crep | Pastelería, Calle Pilotos Regueral, 2, León | 350 m | Lion Crep | Comida rápida, Avenida San Juan de Sahagún, León | 750 m | Otros países | Ecuador | Lion Crep | Restaurante, Reina Pacha, Riobamba, Chimborazo, Ecuador | 8762 km | Ver otros 6 parecidos | Distancias en línea recta
 bien paises 20 s []
-  eléctrico: Hace falta cargar 3 veces | Con 1 h 1 min de carga llegarías hacia las 10:18, con un 17 %. | Batería al salir: 90 % | Ariza Supercharger | En el km 195, a 300 m de la ruta · 150 kW · comprueba que admite tu marca | 18 % → 80 % | unos 24 min | Zaragoza Supercharger | En el km 299 · 250 kW · comprueba que admite tu marca | 40 % → 80 % | unos 17 min | Àrea de servei de Lleida | En el km 454 · 150 kW | 23 % → 72 % | unos 20 min | Añadir las cargas a la ruta | Cálculo orientativo con tu consumo medio y la velocidad de cada tramo. No cuenta cuestas, frío, viento ni si el cargador estará libre: deja margen.
+  eléctrico: Hace falta cargar 3 veces | Con 1 h 1 min de carga llegarías hacia las 20:38, con un 17 %. | Batería al salir: 90 % | Ariza Supercharger | En el km 195, a 300 m de la ruta · 150 kW · comprueba que admite tu marca | 18 % → 80 % | unos 24 min | Zaragoza Supercharger | En el km 299 · 250 kW · comprueba que admite tu marca | 40 % → 80 % | unos 17 min | Àrea de servei de Lleida | En el km 454 · 150 kW | 23 % → 72 % | unos 20 min | Añadir las cargas a la ruta | Cálculo orientativo con tu consumo medio y la velocidad de cada tramo. No cuenta cuestas, frío, viento ni si el cargador estará libre: deja margen.
 bien electrico 32 s []
   zona: Pasa por 2 zonas de bajas emisiones | Madrid Zona de Bajas Emisiones | No tenemos su norma. Consúltala antes de entrar. Entras en el km 11,4 | Zona de Bajas Emisiones de Especial Protección Distrito Centro | No tenemos su norma. Consúltala antes de entrar. Entras en el km 15,1 | Puede haber excepciones para residentes, reparto o personas con movilidad reducida: manda la señalización de la entrada. La ruta recorre 7,3 km dentro.
-bien zona 11 s []
+bien zona 10 s []
   rutas a pie: 12
-   Camarmeña | Foto: Robot8A · CC BY-SA 4.0 · 3 fotos | Ruta a pie · Cabrales · a 1,4 km | Ver el recorrido | Ir al inicio | Al itinerario | Quiero ir | Ya he estado | Favorito | Colección | Compartir | Qué es | white strip on top of yellow strip | La ruta | 1,8 km, solo ida | PR-PNPE 31 · Red regional | Unas 25 min andando | Estimación con la distancia, sin contar cuestas ni paradas | Para la visita
+   Camarmeña | Foto: Robot8A · CC BY-SA 4.0 · 3 fotos | Ruta a pie · Cabrales · a 1,4 km | Ver el recorrido | Ir al inicio | Al itinerario | Quiero ir | Ya he estado | Favorito | Colección | Compartir | La ruta | 1,8 km, solo ida | PR-PNPE 31 · Red regional | Unas 25 min andando | Estimación con la distancia, sin contar cuestas ni paradas | Para la visita | Página oficial | parquesnacionales.cnig.es/
 bien sendero 18 s []
-   Áreas de autocaravanas | 37 o más sitios cerca de ti | Cerca de mí | Todo el municipio | Provincia | Zona visible | Otro municipio | Otro país | Todos 37 | León 6 | Otros municipios 31 | Aparcamiento autocaravanas de La Granja | León | 950 m | Vaciado de autocaravanas | León | 1 km | Aparcamiento de
+   Áreas de autocaravanas | 40 o más sitios cerca de ti | Cerca de mí | Todo el municipio | Provincia | Zona visible | Otro municipio | Otro país | Todos 40 | León 6 | Otros municipios 34 | Aparcamiento autocaravanas de La Granja | León | 950 m | Vaciado de autocaravanas | León | 1 km | Aparcamiento de
 bien autocaravana 11 s []
 bien madrid 9 s []
 bien tablet 14 s []
 
 Servicio: peticiones, fallidas, la más lenta (ms)
-  github.com: 554, 0, 573
-  tiles.openfreemap.org: 514, 0, 204
-  nap.dgt.es: 69, 0, 754
-  commons.wikimedia.org: 57, 0, 1150
-  api.open-meteo.com: 36, 13, 10493
-  overpass-api.de: 36, 3, 30000
-  photon.komoot.io: 27, 0, 838
-  raw.githubusercontent.com: 13, 0, 143
-  valhalla1.openstreetmap.de: 9, 0, 1490
-  www.wikidata.org: 5, 0, 291
-  thumb.wikimedia.org: 5, 0, 861
-  energia.serviciosmin.gob.es: 5, 5, 10491
-  analisis.datosabiertos.jcyl.es: 4, 0, 721
-  es.wikipedia.org: 4, 0, 219
-  www.cartociudad.es: 4, 0, 1090
-  sedeaplicaciones.minetur.gob.es: 4, 4, 595
-  tipi.bison-fute.gouv.fr: 3, 0, 1083
-  informo.madrid.es: 3, 0, 788
-  overpass.private.coffee: 3, 3, 1065
-  upload.wikimedia.org: 1, 0, 31
-  routing.openstreetmap.de: 1, 0, 599
-  public.opendatasoft.com: 1, 0, 526
+  github.com: 650, 0, 251
+  tiles.openfreemap.org: 383, 0, 231
+  nap.dgt.es: 68, 0, 524
+  commons.wikimedia.org: 57, 0, 10241
+  overpass-api.de: 36, 36, 248
+  overpass.private.coffee: 36, 29, 20189
+  api.open-meteo.com: 28, 0, 182
+  photon.komoot.io: 27, 0, 590
+  raw.githubusercontent.com: 13, 0, 92
+  valhalla1.openstreetmap.de: 9, 0, 1062
+  www.wikidata.org: 5, 0, 116
+  thumb.wikimedia.org: 5, 0, 97
+  energia.serviciosmin.gob.es: 5, 5, 10494
+  analisis.datosabiertos.jcyl.es: 4, 0, 400
+  es.wikipedia.org: 4, 0, 100
+  www.cartociudad.es: 4, 0, 830
+  sedeaplicaciones.minetur.gob.es: 4, 4, 515
+  informo.madrid.es: 4, 0, 217
+  tipi.bison-fute.gouv.fr: 3, 0, 678
+  upload.wikimedia.org: 1, 0, 15
+  routing.openstreetmap.de: 1, 0, 421
+  public.opendatasoft.com: 1, 0, 359
 guardadas

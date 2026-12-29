@@ -1,12 +1,12 @@
 == Eléctrico: 58 kWh, 17 kWh/100 km, CCS, sale con el 90 %
 
-Madrid – Barcelona: 623 km. Cargadores a menos de 1,5 km: 185; con potencia 29, con conector 66, CCS 40, CCS de 50 kW o más 22 (2238 ms, 115 celdas)
+Madrid – Barcelona: 623 km. Cargadores a menos de 1,5 km: 185; con potencia 31, con conector 66, CCS 40, CCS de 50 kW o más 23 (780 ms, 129 celdas)
   llega con 17 %
    km 195: Ariza Supercharger, 150 kW, conector true, a 320 m; 18 → 80 %, 29 min
    km 299: Zaragoza Supercharger, 250 kW, conector true, a 121 m; 40 → 80 %, 20 min
    km 454: Àrea de servei de Lleida, 150 kW, conector true, a 101 m; 23 → 72 %, 24 min
 
-León – Málaga: 875 km. Cargadores a menos de 1,5 km: 190; con potencia 26, con conector 44, CCS 30, CCS de 50 kW o más 24 (1231 ms, 84 celdas)
+León – Málaga: 875 km. Cargadores a menos de 1,5 km: 190; con potencia 39, con conector 44, CCS 30, CCS de 50 kW o más 24 (345 ms, 88 celdas)
   llega con 17 %
    km 155: IONITY Tordesillas, 350 kW, conector true, a 364 m; 31 → 80 %, 24 min
    km 322: Majadahonda Supercharger, 250 kW, conector true, a 831 m; 17 → 80 %, 29 min
@@ -14,41 +14,41 @@ León – Málaga: 875 km. Cargadores a menos de 1,5 km: 190; con potencia 26, c
    km 624: Guarromán Supercharger, 250 kW, conector true, a 237 m; 35 → 80 %, 22 min
    km 775: Granada Supercharger, 250 kW, conector true, a 95 m; 26 → 52 %, 15 min
 
-Madrid – Vigo: 596 km. Cargadores a menos de 1,5 km: 97; con potencia 14, con conector 28, CCS 19, CCS de 50 kW o más 13 (690 ms, 70 celdas)
+Madrid – Vigo: 596 km. Cargadores a menos de 1,5 km: 97; con potencia 15, con conector 28, CCS 19, CCS de 50 kW o más 13 (199 ms, 74 celdas)
   llega con 17 %
    km 185: IONITY Tordesillas, 350 kW, conector true, a 344 m; 22 → 80 %, 27 min
    km 354: Puebla de Sanabria Supercharger, 250 kW, conector true, a 173 m; 14 → 80 %, 30 min
    km 462: Xinzo de Limia Supercharger, 250 kW, conector true, a 288 m; 39 → 65 %, 15 min
 
-Lisboa – Oporto: 316 km. Cargadores a menos de 1,5 km: 406; con potencia 222, con conector 223, CCS 92, CCS de 50 kW o más 84 (833 ms, 64 celdas)
+Lisboa – Oporto: 316 km. Cargadores a menos de 1,5 km: 406; con potencia 284, con conector 223, CCS 92, CCS de 50 kW o más 84 (388 ms, 56 celdas)
   llega con 17 %
-   km 135: LRA-00089, 50 kW, conector true, a 71 m; 42 → 83 %, 43 min
+   km 214: CNT-00007/10/23/24, 620 kW, conector null, a 85 m; 12 → 52 %, 21 min
 
-París – Lyon: 466 km. Cargadores a menos de 1,5 km: 336; con potencia 81, con conector 196, CCS 91, CCS de 50 kW o más 54 (2252 ms, 130 celdas)
+París – Lyon: 466 km. Cargadores a menos de 1,5 km: 434; con potencia 248, con conector 328, CCS 151, CCS de 50 kW o más 110 (937 ms, 164 celdas)
   llega con 17 %
    km 220: IONITY Maison Dieu, 600 kW, conector true, a 64 m; 16 → 80 %, 30 min
    km 415: Fastned Aire de Dracé, 150 kW, conector true, a 47 m; 10 → 32 %, 13 min
 
-Múnich – Hamburgo: 792 km. Cargadores a menos de 1,5 km: 659; con potencia 249, con conector 384, CCS 232, CCS de 50 kW o más 200 (2462 ms, 155 celdas)
+Múnich – Hamburgo: 792 km. Cargadores a menos de 1,5 km: 835; con potencia 650, con conector 701, CCS 378, CCS de 50 kW o más 352 (1273 ms, 213 celdas)
   llega con 17 %
    km 192: Fastned Plech, 300 kW, conector true, a 220 m; 21 → 80 %, 28 min
    km 369: Circle K, 175 kW, conector true, a 154 m; 13 → 80 %, 31 min
-   km 529: Hohenwarsleben Supercharger, 150 kW, conector true, a 317 m; 19 → 80 %, 29 min
+   km 529: Hohenwarsleben Supercharger, 250 kW, conector true, a 317 m; 19 → 80 %, 29 min
    km 733: McDonald's Ladestation, 400 kW, conector true, a 58 m; 11 → 35 %, 14 min
 
 == Zonas de bajas emisiones: diésel Euro 3
-Girona – Tarragona (191 km, 29 ms): Zona de Baixes Emissions de Girona [r15049752] entra en el km 0.2, 1.3 km dentro → no (sin etiqueta ambiental; rige L-V 7:00-20:00; festivos cerrado) · Zona de Baixes Emissions de Tarragona [r15051470] entra en el km 190.8, 0.5 km dentro → no (sin etiqueta ambiental; rige L-V 7:00-19:00; festivos cerrado)
-Hospitalet – Badalona (25 km, 22 ms): Zona de Baixes Emissions Rondes de Barcelona [r8972953] entra en el km 0.0, 17.1 km dentro → no (sin etiqueta ambiental; rige L-V 7:00-20:00)
-Girona – Barcelona (107 km, 19 ms): Zona de Baixes Emissions de Girona [r15049752] entra en el km 0.2, 1.3 km dentro → no (sin etiqueta ambiental; rige L-V 7:00-20:00; festivos cerrado) · Zona de Baixes Emissions Rondes de Barcelona [r8972953] entra en el km 91.3, 14.7 km dentro → no (sin etiqueta ambiental; rige L-V 7:00-20:00)
-Alcobendas – Getafe (34 km, 8 ms): Madrid Zona de Bajas Emisiones [r21645317] entra en el km 5.1, 12.0 km dentro → norma · Zona de Bajas Emisiones de Getafe [r17998541] entra en el km 34.1, 0.2 km dentro → no (Euro 3)
-Getafe – Madrid (19 km, 5 ms): Zona de Bajas Emisiones de Getafe [r17998541] entra en el km 0.0, 0.7 km dentro → no (Euro 3) · Madrid Zona de Bajas Emisiones [r21645317] entra en el km 10.3, 6.2 km dentro → norma · Zona de Bajas Emisiones de Especial Protección Distrito Centro [r13902330] entra en el km 18.0, 1.1 km dentro → norma
-Astorga – León (56 km, 0 ms): ninguna
-Potsdam – Berlín (41 km, 3 ms): Umweltzone Berlin [r14980] entra en el km 34.6, 6.3 km dentro → no (sin pegatina verde)
-Dresde – Rostock (452 km, 1 ms): ninguna
-Bérgamo – Milán (53 km, 18 ms): la zona de bajas emisiones «Area B» [r9633879] entra en el km 48.4, 4.6 km dentro → no (Euro 3; rige L-V 7:30-19:30; festivos cerrado) · la zona de bajas emisiones «Area C» [r18957600] entra en el km 51.3, 1.6 km dentro → no (Euro 3)
-Bruselas – Amberes (55 km, 10 ms): Zone de basses émissions Bruxelles - Lage-emissiezone Brussel [r7966939] entra en el km 0.0, 7.1 km dentro → norma · Lage-emissiezone Antwerpen [r7966961] entra en el km 54.3, 1.1 km dentro → no (Euro 3)
-Oxford – Londres (100 km, 84 ms): London Low Emission Zone [r3937563] entra en el km 90.4, 9.8 km dentro → norma
-Lyon – París (465 km, 38 ms): la zona de bajas emisiones «Métropole de Lyon» [fr:200046977-ZFE-001] entra en el km 0.0, 7.1 km dentro → no (Crit'Air 4) · Zone Environnementale Grand Paris [r9979634] entra en el km 458.8, 5.8 km dentro → norma · Zone à Circulation Restreinte de la Ville de Paris [r9975922] entra en el km 459.4, 5.2 km dentro → norma
+Girona – Tarragona (191 km, 381 ms): Zona de Baixes Emissions de Girona [r15049752] entra en el km 0.2, 1.3 km dentro → no (sin etiqueta ambiental; rige L-V 7:00-20:00; festivos no) · Zona de Baixes Emissions de Tarragona [r15051470] entra en el km 190.8, 0.5 km dentro → no (sin etiqueta ambiental; rige L-V 7:00-19:00; festivos no)
+Hospitalet – Badalona (25 km, 19 ms): Zona de Baixes Emissions Rondes de Barcelona [r8972953] entra en el km 0.0, 17.1 km dentro → no (sin etiqueta ambiental; rige L-V 7:00-20:00)
+Girona – Barcelona (107 km, 16 ms): Zona de Baixes Emissions de Girona [r15049752] entra en el km 0.2, 1.3 km dentro → no (sin etiqueta ambiental; rige L-V 7:00-20:00; festivos no) · Zona de Baixes Emissions Rondes de Barcelona [r8972953] entra en el km 102.3, 14.7 km dentro → no (sin etiqueta ambiental; rige L-V 7:00-20:00)
+Alcobendas – Getafe (34 km, 7 ms): Madrid Zona de Bajas Emisiones [r21645317] entra en el km 5.1, 12.0 km dentro → norma · Zona de Bajas Emisiones de Getafe [r17998541] entra en el km 34.1, 0.2 km dentro → no (Euro 3)
+Getafe – Madrid (19 km, 3 ms): Zona de Bajas Emisiones de Getafe [r17998541] entra en el km 0.0, 0.7 km dentro → no (Euro 3) · Madrid Zona de Bajas Emisiones [r21645317] entra en el km 12.4, 6.2 km dentro → norma · Zona de Bajas Emisiones de Especial Protección Distrito Centro [r13902330] entra en el km 18.0, 1.1 km dentro → norma
+Astorga – León (56 km, 1 ms): ninguna
+Potsdam – Berlín (41 km, 2 ms): Umweltzone Berlin [r14980] entra en el km 34.6, 6.3 km dentro → no (sin pegatina verde)
+Dresde – Rostock (452 km, 0 ms): ninguna
+Bérgamo – Milán (53 km, 16 ms): la zona de bajas emisiones «Area B» [r9633879] entra en el km 48.4, 4.6 km dentro → no (Euro 3; rige L-V 7:30-19:30; festivos no) · la zona de bajas emisiones «Area C» [r18957600] entra en el km 51.3, 1.6 km dentro → no (Euro 3)
+Bruselas – Amberes (55 km, 9 ms): Zone de basses émissions Bruxelles - Lage-emissiezone Brussel [r7966939] entra en el km 0.0, 7.1 km dentro → norma · Lage-emissiezone Antwerpen [r7966961] entra en el km 54.3, 1.1 km dentro → no (Euro 3)
+Oxford – Londres (100 km, 65 ms): London Low Emission Zone [r3937563] entra en el km 90.4, 9.8 km dentro → norma
+Lyon – París (465 km, 27 ms): la zona de bajas emisiones «Métropole de Lyon» [fr:200046977-ZFE-001] entra en el km 0.0, 7.1 km dentro → no (Crit'Air 4) · Zone Environnementale Grand Paris [r9979634] entra en el km 458.8, 5.8 km dentro → norma · Zone à Circulation Restreinte de la Ville de Paris [r9975922] entra en el km 459.4, 5.2 km dentro → norma
 
 == Camión articulado de 40 t: límite del vehículo
 León – Madrid: 333 km; límite de la señal mayor que el del camión en 210 km; máximo antes 120, después 90

@@ -1,7 +1,7 @@
 {
- "fecha": "2026-12-29T08:55",
- "lecturas": 7070,
- "bytes": 297144518,
+ "fecha": "2026-12-29T12:33",
+ "lecturas": 7772,
+ "bytes": 304774720,
  "filas": [
   {
    "cc": "AD",
@@ -26,7 +26,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 2340
+   "ms": 1499
   },
   {
    "cc": "AE",
@@ -50,7 +50,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 903
+   "ms": 937
   },
   {
    "cc": "AE",
@@ -74,7 +74,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1147
+   "ms": 1370
   },
   {
    "cc": "AE",
@@ -93,7 +93,7 @@
    "primeros": [],
    "faltan": [],
    "busca": "—",
-   "ms": 884
+   "ms": 935
   },
   {
    "cc": "AF",
@@ -117,7 +117,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 683
+   "ms": 543
   },
   {
    "cc": "AF",
@@ -141,7 +141,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 700
+   "ms": 544
   },
   {
    "cc": "AG",
@@ -165,7 +165,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 944
+   "ms": 225
   },
   {
    "cc": "AL",
@@ -189,7 +189,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 716
+   "ms": 349
   },
   {
    "cc": "AL",
@@ -213,7 +213,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 716
+   "ms": 400
   },
   {
    "cc": "AL",
@@ -238,31 +238,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 576
-  },
-  {
-   "cc": "AM",
-   "ciudad": "Gyumri",
-   "at": [
-    43.833,
-    40.783
-   ],
-   "paises": [
-    "AM"
-   ],
-   "municipio": "Guiumri",
-   "sitios": 233,
-   "fotos": 141,
-   "primeros": [
-    "St. Amenaprkitch",
-    "Sev Berd",
-    "Mother Armenia, Gyumri",
-    "Muttergotteskathedrale",
-    "Gallery of Aslamazyan sisters"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 991
+   "ms": 404
   },
   {
    "cc": "AM",
@@ -286,7 +262,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1006
+   "ms": 605
+  },
+  {
+   "cc": "AM",
+   "ciudad": "Gyumri",
+   "at": [
+    43.833,
+    40.783
+   ],
+   "paises": [
+    "AM"
+   ],
+   "municipio": "Guiumri",
+   "sitios": 233,
+   "fotos": 141,
+   "primeros": [
+    "St. Amenaprkitch",
+    "Sev Berd",
+    "Mother Armenia, Gyumri",
+    "Muttergotteskathedrale",
+    "Gallery of Aslamazyan sisters"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 367
   },
   {
    "cc": "AO",
@@ -310,7 +310,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 653
+   "ms": 631
   },
   {
    "cc": "AO",
@@ -334,7 +334,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 361
+   "ms": 619
   },
   {
    "cc": "AO",
@@ -359,7 +359,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 166
+   "ms": 315
   },
   {
    "cc": "AR",
@@ -383,7 +383,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 919
+   "ms": 853
   },
   {
    "cc": "AR",
@@ -396,8 +396,8 @@
     "AR"
    ],
    "municipio": "Buenos Aires",
-   "sitios": 1537,
-   "fotos": 745,
+   "sitios": 1534,
+   "fotos": 743,
    "primeros": [
     "Teatro Colón",
     "Palacio Barolo",
@@ -407,7 +407,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1863
+   "ms": 1904
   },
   {
    "cc": "AR",
@@ -432,7 +432,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 756
+   "ms": 758
   },
   {
    "cc": "AT",
@@ -445,8 +445,8 @@
     "AT"
    ],
    "municipio": "Viena",
-   "sitios": 5072,
-   "fotos": 4097,
+   "sitios": 5080,
+   "fotos": 4105,
    "primeros": [
     "Belvedere",
     "Museo de Historia del Arte",
@@ -456,7 +456,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 2462
+   "ms": 1917
   },
   {
    "cc": "AT",
@@ -481,7 +481,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 2598
+   "ms": 2184
   },
   {
    "cc": "AU",
@@ -494,8 +494,8 @@
     "AU"
    ],
    "municipio": "Sídney",
-   "sitios": 1848,
-   "fotos": 742,
+   "sitios": 1840,
+   "fotos": 739,
    "primeros": [
     "Casa del Ópera de Sídney",
     "Puente de la bahía de Sídney",
@@ -505,7 +505,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 2386
+   "ms": 2061
   },
   {
    "cc": "AU",
@@ -529,7 +529,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1739
+   "ms": 1494
   },
   {
    "cc": "AU",
@@ -558,7 +558,7 @@
     "hospital"
    ],
    "busca": "primero",
-   "ms": 684
+   "ms": 989
   },
   {
    "cc": "AW",
@@ -582,7 +582,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 535
+   "ms": 328
   },
   {
    "cc": "AW",
@@ -606,7 +606,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 534
+   "ms": 321
   },
   {
    "cc": "AZ",
@@ -630,7 +630,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 598
+   "ms": 357
   },
   {
    "cc": "AZ",
@@ -654,7 +654,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 618
+   "ms": 501
   },
   {
    "cc": "AZ",
@@ -673,7 +673,7 @@
    "primeros": [],
    "faltan": [],
    "busca": "—",
-   "ms": 235
+   "ms": 190
   },
   {
    "cc": "BA",
@@ -697,7 +697,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 633
+   "ms": 446
   },
   {
    "cc": "BA",
@@ -721,7 +721,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 593
+   "ms": 492
   },
   {
    "cc": "BB",
@@ -745,31 +745,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 573
-  },
-  {
-   "cc": "BD",
-   "ciudad": "Daca",
-   "at": [
-    90.394,
-    23.729
-   ],
-   "paises": [
-    "BD"
-   ],
-   "municipio": "Daca",
-   "sitios": 289,
-   "fotos": 110,
-   "primeros": [
-    "Lalbagh Fort",
-    "Monumento al Mártir",
-    "Baitul Mukarram",
-    "Museo nacional de Bangladés",
-    "Ahsan Manzil"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 1347
+   "ms": 321
   },
   {
    "cc": "BD",
@@ -793,7 +769,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 970
+   "ms": 454
+  },
+  {
+   "cc": "BD",
+   "ciudad": "Daca",
+   "at": [
+    90.394,
+    23.729
+   ],
+   "paises": [
+    "BD"
+   ],
+   "municipio": "Daca",
+   "sitios": 289,
+   "fotos": 110,
+   "primeros": [
+    "Lalbagh Fort",
+    "Monumento al Mártir",
+    "Baitul Mukarram",
+    "Museo nacional de Bangladés",
+    "Ahsan Manzil"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 917
   },
   {
    "cc": "BE",
@@ -817,7 +817,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1267
+   "ms": 1059
   },
   {
    "cc": "BE",
@@ -841,7 +841,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1266
+   "ms": 903
   },
   {
    "cc": "BF",
@@ -865,7 +865,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 581
+   "ms": 440
   },
   {
    "cc": "BF",
@@ -889,7 +889,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 581
+   "ms": 666
   },
   {
    "cc": "BG",
@@ -913,7 +913,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 844
+   "ms": 802
   },
   {
    "cc": "BG",
@@ -926,7 +926,7 @@
     "BG"
    ],
    "municipio": "Sofía",
-   "sitios": 1138,
+   "sitios": 1137,
    "fotos": 198,
    "primeros": [
     "Iglesia de Boyana",
@@ -937,7 +937,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 865
+   "ms": 888
   },
   {
    "cc": "BG",
@@ -962,7 +962,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 921
+   "ms": 784
   },
   {
    "cc": "BH",
@@ -1010,7 +1010,35 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 150
+   "ms": 121
+  },
+  {
+   "cc": "BH",
+   "ciudad": "isla",
+   "at": [
+    50.78,
+    25.65
+   ],
+   "isla": true,
+   "paises": [
+    "BH"
+   ],
+   "municipio": "Gobernación Sur",
+   "sitios": 1,
+   "fotos": 1,
+   "primeros": [
+    "Islas Hawar"
+   ],
+   "faltan": [
+    "pharmacy",
+    "fuel",
+    "food",
+    "market",
+    "atm",
+    "hospital"
+   ],
+   "busca": "primero",
+   "ms": 198
   },
   {
    "cc": "BI",
@@ -1034,7 +1062,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 348
+   "ms": 187
   },
   {
    "cc": "BI",
@@ -1058,7 +1086,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 517
+   "ms": 417
   },
   {
    "cc": "BJ",
@@ -1082,7 +1110,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 502
+   "ms": 304
   },
   {
    "cc": "BJ",
@@ -1106,7 +1134,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 518
+   "ms": 391
   },
   {
    "cc": "BN",
@@ -1130,7 +1158,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 550
+   "ms": 214
   },
   {
    "cc": "BN",
@@ -1154,7 +1182,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 590
+   "ms": 408
   },
   {
    "cc": "BN",
@@ -1179,7 +1207,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 420
+   "ms": 213
   },
   {
    "cc": "BO",
@@ -1203,7 +1231,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 312
+   "ms": 223
   },
   {
    "cc": "BO",
@@ -1227,7 +1255,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1933
+   "ms": 1575
   },
   {
    "cc": "BR",
@@ -1251,7 +1279,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1269
+   "ms": 986
   },
   {
    "cc": "BR",
@@ -1275,7 +1303,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1552
+   "ms": 1104
   },
   {
    "cc": "BR",
@@ -1302,7 +1330,7 @@
     "hospital"
    ],
    "busca": "—",
-   "ms": 543
+   "ms": 181
   },
   {
    "cc": "BS",
@@ -1326,7 +1354,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 532
+   "ms": 692
   },
   {
    "cc": "BS",
@@ -1345,28 +1373,31 @@
     "Sinagoga de Luis de Torres",
     "Mary Star of the Sea",
     "Silver Point Beach",
-    "Rand Nature Centre",
-    "Bahamas Maritime Museum"
+    "Bahamas Maritime Museum",
+    "Rand Nature Centre"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 210
+   "ms": 122
   },
   {
    "cc": "BS",
    "ciudad": "isla",
    "at": [
-    -78.09,
-    26.645
+    -79.265,
+    25.53
    ],
    "isla": true,
    "paises": [
     "BS"
    ],
-   "municipio": "Pelican Point",
-   "sitios": 0,
-   "fotos": 0,
-   "primeros": [],
+   "municipio": "Bimini",
+   "sitios": 2,
+   "fotos": 2,
+   "primeros": [
+    "Gun Cay Lighthouse",
+    "North Cat Cay Breakwater Lighthouse"
+   ],
    "faltan": [
     "pharmacy",
     "fuel",
@@ -1375,8 +1406,8 @@
     "atm",
     "hospital"
    ],
-   "busca": "—",
-   "ms": 113
+   "busca": "primero",
+   "ms": 63
   },
   {
    "cc": "BT",
@@ -1400,7 +1431,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 462
+   "ms": 285
   },
   {
    "cc": "BT",
@@ -1421,7 +1452,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 441
+   "ms": 280
   },
   {
    "cc": "BW",
@@ -1445,7 +1476,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 411
+   "ms": 88
   },
   {
    "cc": "BW",
@@ -1461,15 +1492,15 @@
    "sitios": 18,
    "fotos": 0,
    "primeros": [
+    "Three Dikgosi Monument",
     "Philatelic Museum",
     "Botswana National Museum",
-    "Three Dikgosi Monument",
     "Ian's presentation",
     "Exec closet hotel"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 535
+   "ms": 344
   },
   {
    "cc": "BY",
@@ -1493,7 +1524,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 777
+   "ms": 608
   },
   {
    "cc": "BY",
@@ -1517,7 +1548,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 780
+   "ms": 766
   },
   {
    "cc": "BZ",
@@ -1541,7 +1572,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 561
+   "ms": 438
   },
   {
    "cc": "BZ",
@@ -1565,7 +1596,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 647
+   "ms": 482
   },
   {
    "cc": "BZ",
@@ -1590,7 +1621,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 72
+   "ms": 137
   },
   {
    "cc": "CA",
@@ -1614,7 +1645,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1026
+   "ms": 1295
   },
   {
    "cc": "CA",
@@ -1638,7 +1669,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1790
+   "ms": 1542
   },
   {
    "cc": "CA",
@@ -1657,7 +1688,7 @@
    "primeros": [],
    "faltan": [],
    "busca": "—",
-   "ms": 665
+   "ms": 357
   },
   {
    "cc": "CD",
@@ -1676,13 +1707,13 @@
    "primeros": [
     "Torre Nabemba",
     "Stade des Martyrs de la Pentecôte",
-    "Simon Kimbangu",
-    "The Church of Jesus Christ of Latter-day Saints",
-    "Musée des arts congolaise"
+    "Patrice Lumumba",
+    "Place Echangeur",
+    "Mémorial aux anciens combattants de la Force Publique"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 515
+   "ms": 1142
   },
   {
    "cc": "CD",
@@ -1699,38 +1730,13 @@
    "fotos": 0,
    "primeros": [
     "Musée national de Lubumbashi",
-    "Zoo de Lubumbashi",
     "Cathédrale Saints-Pierre-et-Paul",
+    "Zoo de Lubumbashi",
     "Moïse TSHOMBE"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 486
-  },
-  {
-   "cc": "CF",
-   "ciudad": "Bangui",
-   "at": [
-    18.563,
-    4.373
-   ],
-   "paises": [
-    "CF",
-    "CD"
-   ],
-   "municipio": "Bangui",
-   "sitios": 6,
-   "fotos": 0,
-   "primeros": [
-    "Musée National Barthélémy Boganda",
-    "Barthélémy Boganda",
-    "Place des Nations Unies",
-    "Salle omnisports",
-    "Rond-point Abel Goumba (serpent)"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 886
+   "ms": 872
   },
   {
    "cc": "CF",
@@ -1755,7 +1761,32 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 561
+   "ms": 408
+  },
+  {
+   "cc": "CF",
+   "ciudad": "Bangui",
+   "at": [
+    18.563,
+    4.373
+   ],
+   "paises": [
+    "CF",
+    "CD"
+   ],
+   "municipio": "Bangui",
+   "sitios": 6,
+   "fotos": 0,
+   "primeros": [
+    "Musée National Barthélémy Boganda",
+    "Barthélémy Boganda",
+    "Place des Nations Unies",
+    "Salle omnisports",
+    "Rond-point Abel Goumba (serpent)"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 413
   },
   {
    "cc": "CG",
@@ -1773,14 +1804,14 @@
    "fotos": 1,
    "primeros": [
     "Torre Nabemba",
-    "Église Saint-Pierre-Claver de Brazzaville",
     "Manufacture d'Arts et d'Artisanat Congolais",
     "Mémorial Pierre Savorgnan de Brazza",
-    "Musée galerie du bassin du Congo"
+    "Musée galerie du bassin du Congo",
+    "Église Saint-Pierre-Claver de Brazzaville"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 249
+   "ms": 201
   },
   {
    "cc": "CG",
@@ -1804,7 +1835,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 190
+   "ms": 63
   },
   {
    "cc": "CH",
@@ -1828,7 +1859,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1045
+   "ms": 955
   },
   {
    "cc": "CH",
@@ -1845,15 +1876,15 @@
    "sitios": 1087,
    "fotos": 722,
    "primeros": [
-    "El Chorro",
     "Palacio de las Naciones",
+    "El Chorro",
     "Musée d'Art et d'Histoire",
     "Catedral de San Pedro",
     "Muro de los Reformadores"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1948
+   "ms": 1078
   },
   {
    "cc": "CI",
@@ -1876,7 +1907,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 669
+   "ms": 698
   },
   {
    "cc": "CI",
@@ -1894,13 +1925,13 @@
    "primeros": [
     "Parc National du Banco",
     "Stade Félix Houphouët-Boigny",
+    "Fondation Donwahi pour l'Art Contemporain",
     "Palais de la Culture d'Abidjan",
-    "Musée des Civilisations de Côte d’Ivoire",
-    "Fondation Donwahi pour l'Art Contemporain"
+    "Musée des Civilisations de Côte d’Ivoire"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 806
+   "ms": 710
   },
   {
    "cc": "CI",
@@ -1919,7 +1950,7 @@
    "primeros": [],
    "faltan": [],
    "busca": "—",
-   "ms": 298
+   "ms": 197
   },
   {
    "cc": "CK",
@@ -1944,7 +1975,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 353
+   "ms": 177
   },
   {
    "cc": "CL",
@@ -1968,7 +1999,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 781
+   "ms": 581
   },
   {
    "cc": "CL",
@@ -1992,7 +2023,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1050
+   "ms": 796
   },
   {
    "cc": "CL",
@@ -2018,31 +2049,7 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 683
-  },
-  {
-   "cc": "CM",
-   "ciudad": "Duala",
-   "at": [
-    9.7,
-    4.05
-   ],
-   "paises": [
-    "CM"
-   ],
-   "municipio": "Duala",
-   "sitios": 27,
-   "fotos": 8,
-   "primeros": [
-    "Musée Maritime",
-    "Ancien Hôpital Général",
-    "Doual'Art",
-    "Cathédrale St. Pierre et St. Paul",
-    "Chambre de Commerce"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 424
+   "ms": 441
   },
   {
    "cc": "CM",
@@ -2066,7 +2073,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 461
+   "ms": 743
+  },
+  {
+   "cc": "CM",
+   "ciudad": "Duala",
+   "at": [
+    9.7,
+    4.05
+   ],
+   "paises": [
+    "CM"
+   ],
+   "municipio": "Duala",
+   "sitios": 27,
+   "fotos": 8,
+   "primeros": [
+    "Ancien Hôpital Général",
+    "Cathédrale St. Pierre et St. Paul",
+    "Chambre de Commerce",
+    "Villa Mandessi Bell",
+    "Hôpital Laquintinie"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 330
   },
   {
    "cc": "CM",
@@ -2091,7 +2122,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 355
+   "ms": 198
   },
   {
    "cc": "CN",
@@ -2115,31 +2146,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 977
+   "ms": 613
   },
   {
    "cc": "CN",
-   "ciudad": "Hong Kong",
+   "ciudad": "Shanghái",
    "at": [
-    114.159,
-    22.278
+    121.469,
+    31.232
    ],
    "paises": [
-    "HK"
+    "CN"
    ],
-   "municipio": "Distrito Central and Western",
-   "sitios": 1018,
-   "fotos": 0,
+   "municipio": "Shanghái",
+   "sitios": 534,
+   "fotos": 32,
    "primeros": [
-    "Tung Wah Museum",
-    "Béthanie",
-    "Nam Koo Terrace",
-    "Government House",
-    "French Mission Building"
+    "Shanghai World Financial Center",
+    "Torre de Shanghái",
+    "Jin Mao",
+    "The Oriental Pearl Tower, The Bund",
+    "Museo de Shanghái"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1173
+   "ms": 504
   },
   {
    "cc": "CN",
@@ -2160,31 +2191,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 660
-  },
-  {
-   "cc": "CO",
-   "ciudad": "Medellín",
-   "at": [
-    -75.574,
-    6.244
-   ],
-   "paises": [
-    "CO"
-   ],
-   "municipio": "Medellín",
-   "sitios": 221,
-   "fotos": 6,
-   "primeros": [
-    "Basílica Metropolitana de Medellín",
-    "Estadio Atanasio Girardot",
-    "Maríamulata",
-    "Prometeo-Cristo cayendo",
-    "El sembrador de estrellas"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 562
+   "ms": 501
   },
   {
    "cc": "CO",
@@ -2208,7 +2215,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1222
+   "ms": 853
+  },
+  {
+   "cc": "CO",
+   "ciudad": "Medellín",
+   "at": [
+    -75.574,
+    6.244
+   ],
+   "paises": [
+    "CO"
+   ],
+   "municipio": "Medellín",
+   "sitios": 221,
+   "fotos": 6,
+   "primeros": [
+    "Basílica Metropolitana de Medellín",
+    "Estadio Atanasio Girardot",
+    "Maríamulata",
+    "Prometeo-Cristo cayendo",
+    "El sembrador de estrellas"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 365
   },
   {
    "cc": "CO",
@@ -2233,7 +2264,7 @@
    ],
    "faltan": [],
    "busca": "puesto 11: Alessandro Mundo Architetto",
-   "ms": 1650
+   "ms": 1031
   },
   {
    "cc": "CR",
@@ -2257,7 +2288,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 735
+   "ms": 501
   },
   {
    "cc": "CR",
@@ -2281,7 +2312,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 808
+   "ms": 853
   },
   {
    "cc": "CR",
@@ -2306,31 +2337,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 592
-  },
-  {
-   "cc": "CU",
-   "ciudad": "La Habana",
-   "at": [
-    -82.359,
-    23.137
-   ],
-   "paises": [
-    "CU"
-   ],
-   "municipio": "La Habana",
-   "sitios": 617,
-   "fotos": 109,
-   "primeros": [
-    "Castillo de los Tres Reyes del Morro",
-    "Museo de la Revolución",
-    "Castillo de la Real Fuerza",
-    "Castillo del Príncipe",
-    "Catedral de San Cristobal de La Habana"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 945
+   "ms": 648
   },
   {
    "cc": "CU",
@@ -2354,7 +2361,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 803
+   "ms": 693
+  },
+  {
+   "cc": "CU",
+   "ciudad": "La Habana",
+   "at": [
+    -82.359,
+    23.137
+   ],
+   "paises": [
+    "CU"
+   ],
+   "municipio": "La Habana",
+   "sitios": 617,
+   "fotos": 109,
+   "primeros": [
+    "Castillo de los Tres Reyes del Morro",
+    "Museo de la Revolución",
+    "Castillo de la Real Fuerza",
+    "Castillo del Príncipe",
+    "Catedral de San Cristobal de La Habana"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 708
   },
   {
    "cc": "CU",
@@ -2379,7 +2410,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 779
+   "ms": 508
   },
   {
    "cc": "CV",
@@ -2403,7 +2434,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 306
+   "ms": 253
   },
   {
    "cc": "CV",
@@ -2427,7 +2458,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 756
+   "ms": 743
   },
   {
    "cc": "CV",
@@ -2451,7 +2482,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 306
+   "ms": 228
   },
   {
    "cc": "CW",
@@ -2475,7 +2506,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 558
+   "ms": 289
   },
   {
    "cc": "CY",
@@ -2499,7 +2530,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 685
+   "ms": 549
   },
   {
    "cc": "CY",
@@ -2523,7 +2554,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 685
+   "ms": 575
   },
   {
    "cc": "CY",
@@ -2549,7 +2580,7 @@
     "hospital"
    ],
    "busca": "primero",
-   "ms": 684
+   "ms": 539
   },
   {
    "cc": "CZ",
@@ -2573,7 +2604,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 4570
+   "ms": 3430
   },
   {
    "cc": "CZ",
@@ -2597,7 +2628,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 4160
+   "ms": 3881
   },
   {
    "cc": "DE",
@@ -2610,8 +2641,8 @@
     "DE"
    ],
    "municipio": "Múnich",
-   "sitios": 5928,
-   "fotos": 3441,
+   "sitios": 5922,
+   "fotos": 3436,
    "primeros": [
     "Neue Pinakothek",
     "Museo Alemán",
@@ -2621,7 +2652,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 6636
+   "ms": 6402
   },
   {
    "cc": "DE",
@@ -2634,8 +2665,8 @@
     "DE"
    ],
    "municipio": "Berlín",
-   "sitios": 17317,
-   "fotos": 14857,
+   "sitios": 17296,
+   "fotos": 14838,
    "primeros": [
     "Museumsinsel",
     "Berlin Wall",
@@ -2645,7 +2676,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 7004
+   "ms": 6624
   },
   {
    "cc": "DE",
@@ -2672,7 +2703,7 @@
     "hospital"
    ],
    "busca": "primero",
-   "ms": 2849
+   "ms": 3472
   },
   {
    "cc": "DJ",
@@ -2696,7 +2727,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 2828
+   "ms": 2665
   },
   {
    "cc": "DJ",
@@ -2721,7 +2752,7 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 350
+   "ms": 108
   },
   {
    "cc": "DK",
@@ -2745,7 +2776,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 742
+   "ms": 430
   },
   {
    "cc": "DK",
@@ -2769,7 +2800,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 994
+   "ms": 633
   },
   {
    "cc": "DK",
@@ -2794,7 +2825,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 741
+   "ms": 392
   },
   {
    "cc": "DM",
@@ -2818,7 +2849,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 488
+   "ms": 322
   },
   {
    "cc": "DO",
@@ -2842,7 +2873,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 958
+   "ms": 705
   },
   {
    "cc": "DO",
@@ -2866,7 +2897,7 @@
    ],
    "faltan": [],
    "busca": "puesto 5: Fortaleza Ozama",
-   "ms": 889
+   "ms": 840
   },
   {
    "cc": "DO",
@@ -2887,7 +2918,7 @@
    ],
    "faltan": [],
    "busca": "no sale: Villa medicea di Castello",
-   "ms": 2824
+   "ms": 1657
   },
   {
    "cc": "DZ",
@@ -2911,7 +2942,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 953
+   "ms": 1154
   },
   {
    "cc": "DZ",
@@ -2935,7 +2966,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 954
+   "ms": 843
   },
   {
    "cc": "DZ",
@@ -2960,7 +2991,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 688
+   "ms": 679
   },
   {
    "cc": "EC",
@@ -2984,7 +3015,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1109
+   "ms": 863
   },
   {
    "cc": "EC",
@@ -3008,7 +3039,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 776
+   "ms": 795
   },
   {
    "cc": "EC",
@@ -3035,7 +3066,7 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 597
+   "ms": 452
   },
   {
    "cc": "EE",
@@ -3059,7 +3090,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 555
+   "ms": 821
   },
   {
    "cc": "EE",
@@ -3076,14 +3107,14 @@
    "fotos": 174,
    "primeros": [
     "Tartu Tähetorn",
-    "Tartu toomkirik",
     "Jaani kirik",
+    "Tartu toomkirik",
     "Tartu Ülikooli peahoone",
     "Kivisild"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 520
+   "ms": 516
   },
   {
    "cc": "EE",
@@ -3108,31 +3139,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 474
-  },
-  {
-   "cc": "EG",
-   "ciudad": "El Cairo",
-   "at": [
-    31.236,
-    30.044
-   ],
-   "paises": [
-    "EG"
-   ],
-   "municipio": "El Cairo",
-   "sitios": 586,
-   "fotos": 224,
-   "primeros": [
-    "Fostat",
-    "Museo Egipcio",
-    "Mezquita de Ibn Tulun",
-    "Mezquita de El Azhar",
-    "Mezquita del Sultán Hasán"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 555
+   "ms": 366
   },
   {
    "cc": "EG",
@@ -3156,7 +3163,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 552
+   "ms": 350
+  },
+  {
+   "cc": "EG",
+   "ciudad": "El Cairo",
+   "at": [
+    31.236,
+    30.044
+   ],
+   "paises": [
+    "EG"
+   ],
+   "municipio": "El Cairo",
+   "sitios": 586,
+   "fotos": 224,
+   "primeros": [
+    "Fostat",
+    "Museo Egipcio",
+    "Mezquita de Ibn Tulun",
+    "Mezquita de El Azhar",
+    "Mezquita del Sultán Hasán"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 578
   },
   {
    "cc": "EG",
@@ -3179,7 +3210,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 552
+   "ms": 350
   },
   {
    "cc": "ER",
@@ -3192,7 +3223,7 @@
     "ER"
    ],
    "municipio": "Asmara",
-   "sitios": 25,
+   "sitios": 24,
    "fotos": 5,
    "primeros": [
     "Fiat Tagliero",
@@ -3205,7 +3236,7 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 608
+   "ms": 393
   },
   {
    "cc": "ER",
@@ -3233,7 +3264,7 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 66
+   "ms": 43
   },
   {
    "cc": "ER",
@@ -3246,7 +3277,7 @@
    "paises": [
     "ER"
    ],
-   "municipio": "Dahlak Kebir",
+   "municipio": "Dahlak",
    "sitios": 0,
    "fotos": 0,
    "primeros": [],
@@ -3260,7 +3291,7 @@
     "hospital"
    ],
    "busca": "—",
-   "ms": 60
+   "ms": 43
   },
   {
    "cc": "ES",
@@ -3273,18 +3304,18 @@
     "ES"
    ],
    "municipio": "Barcelona",
-   "sitios": 6477,
-   "fotos": 5469,
+   "sitios": 6470,
+   "fotos": 5466,
    "primeros": [
     "Palau de la Música Catalana",
     "Casa Batlló",
-    "Basílica de la Sagrada Familia",
     "La Pedrera - Casa Milà",
-    "Parque Güell"
+    "Parque Güell",
+    "Basílica de la Sagrada Familia"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 3756
+   "ms": 3429
   },
   {
    "cc": "ES",
@@ -3297,8 +3328,8 @@
     "ES"
    ],
    "municipio": "Madrid",
-   "sitios": 2219,
-   "fotos": 1360,
+   "sitios": 2213,
+   "fotos": 1355,
    "primeros": [
     "Museo del Prado",
     "Museo Nacional Centro de Arte Reina Sofía",
@@ -3308,7 +3339,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 4056
+   "ms": 3615
   },
   {
    "cc": "ES",
@@ -3333,7 +3364,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 2299
+   "ms": 2115
   },
   {
    "cc": "ET",
@@ -3357,7 +3388,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 2352
+   "ms": 2686
   },
   {
    "cc": "ET",
@@ -3384,7 +3415,7 @@
     "market"
    ],
    "busca": "primero",
-   "ms": 1191
+   "ms": 1164
   },
   {
    "cc": "FI",
@@ -3408,7 +3439,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 808
+   "ms": 761
   },
   {
    "cc": "FI",
@@ -3432,7 +3463,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 2085
+   "ms": 1447
   },
   {
    "cc": "FI",
@@ -3455,7 +3486,7 @@
     "hospital"
    ],
    "busca": "—",
-   "ms": 542
+   "ms": 611
   },
   {
    "cc": "FJ",
@@ -3479,7 +3510,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 512
+   "ms": 528
   },
   {
    "cc": "FJ",
@@ -3501,32 +3532,34 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 210
+   "ms": 103
   },
   {
    "cc": "FJ",
    "ciudad": "isla",
    "at": [
-    177.375,
-    -17.78
+    177.075,
+    -12.5
    ],
    "isla": true,
    "paises": [
     "FJ"
    ],
-   "municipio": "Ba",
-   "sitios": 6,
+   "municipio": "",
+   "sitios": 0,
    "fotos": 0,
-   "primeros": [
-    "Fiji Culture Village",
-    "Hibiscus Suites and Residences",
-    "Gallery Gondwana Fiji",
-    "Golf Course",
-    "Big Bula Water Park"
+   "primeros": [],
+   "faltan": [
+    "pharmacy",
+    "fuel",
+    "food",
+    "hotel",
+    "market",
+    "atm",
+    "hospital"
    ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 209
+   "busca": "—",
+   "ms": 99
   },
   {
    "cc": "FM",
@@ -3553,7 +3586,7 @@
     "pharmacy"
    ],
    "busca": "primero",
-   "ms": 646
+   "ms": 546
   },
   {
    "cc": "FO",
@@ -3578,7 +3611,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 682
+   "ms": 522
   },
   {
    "cc": "FR",
@@ -3602,7 +3635,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 9586
+   "ms": 1163
   },
   {
    "cc": "FR",
@@ -3615,18 +3648,18 @@
     "FR"
    ],
    "municipio": "París",
-   "sitios": 15153,
-   "fotos": 9984,
+   "sitios": 15150,
+   "fotos": 9987,
    "primeros": [
     "Catedral de Notre Dame",
-    "Museo del Louvre",
     "Centro Pompidou",
+    "Museo del Louvre",
     "Museo de Orsay",
     "Torre Eiffel"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 9663
+   "ms": 9578
   },
   {
    "cc": "FR",
@@ -3651,7 +3684,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 8954
+   "ms": 8745
   },
   {
    "cc": "GA",
@@ -3669,13 +3702,13 @@
    "primeros": [
     "Place RAPONDA-WALKER",
     "Musée National des Arts et Traditions du Gabon",
-    "Témoins de Jéhovah-Ozangue",
-    "Mosquée du CHUL",
-    "Mémorial du Président Léon Mba"
+    "Mémorial du Président Léon Mba",
+    "Arboretum de Sibang",
+    "Temoins de Jéhovah-Nzeng Ayong"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 8854
+   "ms": 8985
   },
   {
    "cc": "GA",
@@ -3699,7 +3732,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 113
+   "ms": 8359
   },
   {
    "cc": "GB",
@@ -3712,8 +3745,8 @@
     "GB"
    ],
    "municipio": "Edimburgo",
-   "sitios": 7223,
-   "fotos": 2686,
+   "sitios": 7232,
+   "fotos": 2687,
    "primeros": [
     "Castillo de Edimburgo",
     "Palace of Holyroodhouse",
@@ -3723,7 +3756,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 4257
+   "ms": 2398
   },
   {
    "cc": "GB",
@@ -3736,7 +3769,7 @@
     "GB"
    ],
    "municipio": "Londres",
-   "sitios": 13041,
+   "sitios": 13042,
    "fotos": 8722,
    "primeros": [
     "Palacio de Westminster",
@@ -3747,7 +3780,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 4821
+   "ms": 4863
   },
   {
    "cc": "GB",
@@ -3772,7 +3805,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 4196
+   "ms": 2223
   },
   {
    "cc": "GD",
@@ -3796,7 +3829,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 524
+   "ms": 1858
   },
   {
    "cc": "GE",
@@ -3820,7 +3853,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 3573
+   "ms": 864
   },
   {
    "cc": "GE",
@@ -3844,7 +3877,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 347
+   "ms": 554
   },
   {
    "cc": "GE",
@@ -3869,7 +3902,83 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 264
+   "ms": 380
+  },
+  {
+   "cc": "GF",
+   "ciudad": "Cayena",
+   "at": [
+    -52.335,
+    4.939
+   ],
+   "paises": [
+    "GF"
+   ],
+   "municipio": "Cayenne",
+   "sitios": 59,
+   "fotos": 0,
+   "primeros": [
+    "Maison Félix Éboué",
+    "Vestige du moulin à vent des jésuites",
+    "Immeuble Vitalo",
+    "Fort Cépérou",
+    "Maison Thémire"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 1643
+  },
+  {
+   "cc": "GF",
+   "ciudad": "Saint-Laurent-du-Maroni",
+   "at": [
+    -54.029,
+    5.504
+   ],
+   "paises": [
+    "GF",
+    "SR"
+   ],
+   "municipio": "San Lorenzo de Maroni",
+   "sitios": 11,
+   "fotos": 0,
+   "primeros": [
+    "Camp de la transportation",
+    "Ancien hôpital André-Bouron",
+    "Maison bleue",
+    "Église Saint-Laurent",
+    "Résidence du Sous-Préfet"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 1643
+  },
+  {
+   "cc": "GG",
+   "ciudad": "isla",
+   "at": [
+    -2.195,
+    49.715
+   ],
+   "isla": true,
+   "paises": [
+    "GG"
+   ],
+   "municipio": "",
+   "sitios": 0,
+   "fotos": 0,
+   "primeros": [],
+   "faltan": [
+    "pharmacy",
+    "fuel",
+    "food",
+    "hotel",
+    "market",
+    "atm",
+    "hospital"
+   ],
+   "busca": "—",
+   "ms": 1329
   },
   {
    "cc": "GH",
@@ -3910,14 +4019,14 @@
    "fotos": 1,
    "primeros": [
     "Baba Yara Sports Stadium",
-    "Opoku Ware II Museum",
-    "Ghana Armed Forces Museum",
     "Saint Peter's Cathedral",
-    "Prempeh II Jubilee Museum"
+    "Manhyia Palace",
+    "Opoku Ware II Museum",
+    "Ghana Armed Forces Museum"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 314
+   "ms": 276
   },
   {
    "cc": "GI",
@@ -3942,7 +4051,33 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 682
+   "ms": 586
+  },
+  {
+   "cc": "GI",
+   "ciudad": "isla",
+   "at": [
+    -5.35,
+    36.15
+   ],
+   "isla": true,
+   "paises": [
+    "ES",
+    "GI"
+   ],
+   "municipio": "Gibraltar",
+   "sitios": 212,
+   "fotos": 13,
+   "primeros": [
+    "Moorish Castle",
+    "Great Synagogue",
+    "Estadio Victoria",
+    "Fuerte de Santa Barbara",
+    "Playa de Santa Bárbara"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 406
   },
   {
    "cc": "GL",
@@ -3966,7 +4101,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 454
+   "ms": 393
   },
   {
    "cc": "GL",
@@ -3993,7 +4128,7 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 450
+   "ms": 312
   },
   {
    "cc": "GM",
@@ -4017,7 +4152,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 210
+   "ms": 339
   },
   {
    "cc": "GM",
@@ -4041,7 +4176,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 578
+   "ms": 341
   },
   {
    "cc": "GM",
@@ -4066,7 +4201,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 192
+   "ms": 339
   },
   {
    "cc": "GN",
@@ -4084,13 +4219,13 @@
    "primeros": [
     "Mosquée Faycale",
     "Musée national de Guinée",
-    "Palais Roi Mohamed V",
     "Cathédrale Sainte-Marie",
-    "Maison des jeunes de Mengue"
+    "Palais Roi Mohamed V",
+    "Monument du 22 novembre 1970"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 415
+   "ms": 334
   },
   {
    "cc": "GN",
@@ -4112,7 +4247,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 518
+   "ms": 476
+  },
+  {
+   "cc": "GP",
+   "ciudad": "Pointe-à-Pitre",
+   "at": [
+    -61.533,
+    16.241
+   ],
+   "paises": [
+    "GP"
+   ],
+   "municipio": "Pointe-à-Pitre",
+   "sitios": 66,
+   "fotos": 0,
+   "primeros": [
+    "Musée Saint-John Perse",
+    "Musée Schoelcher",
+    "Musée L'Herminier",
+    "Fort l'Union",
+    "Mémorial ACTe"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 468
   },
   {
    "cc": "GQ",
@@ -4135,7 +4294,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 502
+   "ms": 314
   },
   {
    "cc": "GQ",
@@ -4159,7 +4318,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 502
+   "ms": 313
   },
   {
    "cc": "GQ",
@@ -4191,7 +4350,7 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 168
+   "ms": 64
   },
   {
    "cc": "GR",
@@ -4215,7 +4374,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 592
+   "ms": 598
   },
   {
    "cc": "GR",
@@ -4235,11 +4394,11 @@
     "Acrópolis",
     "Erecteón",
     "Templo de Atenea Niké",
-    "Templo de Zeus Olímpico"
+    "Hefestión"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 836
+   "ms": 668
   },
   {
    "cc": "GR",
@@ -4257,16 +4416,16 @@
    "fotos": 1,
    "primeros": [
     "Alonissos",
-    "Kouvoúli",
     "Icus",
     "Geladias",
+    "Kouvoúli",
     "Tzortzi Gialos beach"
    ],
    "faltan": [
     "hospital"
    ],
    "busca": "puesto 2: Alonissos",
-   "ms": 592
+   "ms": 508
   },
   {
    "cc": "GT",
@@ -4290,7 +4449,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 830
+   "ms": 681
   },
   {
    "cc": "GT",
@@ -4314,7 +4473,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 350
+   "ms": 214
   },
   {
    "cc": "GU",
@@ -4338,7 +4497,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 352
+   "ms": 297
   },
   {
    "cc": "GU",
@@ -4362,7 +4521,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 483
+   "ms": 303
+  },
+  {
+   "cc": "GW",
+   "ciudad": "Bisáu",
+   "at": [
+    -15.583,
+    11.86
+   ],
+   "paises": [
+    "GW"
+   ],
+   "municipio": "Bisáu",
+   "sitios": 31,
+   "fotos": 1,
+   "primeros": [
+    "Catedral Católica de Nossa Senhora da Candelária",
+    "Museo Ethnográfico",
+    "Museu Etnográfico",
+    "Farol da Ilha do Rei",
+    "Etablissements Ch. Peyrissac"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 313
   },
   {
    "cc": "GW",
@@ -4384,31 +4567,7 @@
     "market"
    ],
    "busca": "primero",
-   "ms": 405
-  },
-  {
-   "cc": "GW",
-   "ciudad": "Bisáu",
-   "at": [
-    -15.583,
-    11.86
-   ],
-   "paises": [
-    "GW"
-   ],
-   "municipio": "Bisáu",
-   "sitios": 31,
-   "fotos": 1,
-   "primeros": [
-    "Catedral Católica de Nossa Senhora da Candelária",
-    "Museo Ethnográfico",
-    "Museu Etnográfico",
-    "Farol do Ilhéu dos Pássaros",
-    "Farol da Ilha do Rei"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 502
+   "ms": 276
   },
   {
    "cc": "GW",
@@ -4434,31 +4593,7 @@
     "atm"
    ],
    "busca": "—",
-   "ms": 271
-  },
-  {
-   "cc": "GY",
-   "ciudad": "Linden",
-   "at": [
-    -58.3,
-    6
-   ],
-   "paises": [
-    "GY"
-   ],
-   "municipio": "Linden",
-   "sitios": 13,
-   "fotos": 0,
-   "primeros": [
-    "Linden Museum",
-    "Coomacka Mines Beach",
-    "Coomacka Mines Resort",
-    "Bosai Road",
-    "Cannabis Farm (2018-11-28)"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 245
+   "ms": 187
   },
   {
    "cc": "GY",
@@ -4482,7 +4617,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 516
+   "ms": 334
+  },
+  {
+   "cc": "GY",
+   "ciudad": "Linden",
+   "at": [
+    -58.3,
+    6
+   ],
+   "paises": [
+    "GY"
+   ],
+   "municipio": "Linden",
+   "sitios": 13,
+   "fotos": 0,
+   "primeros": [
+    "Linden Museum",
+    "Coomacka Mines Beach",
+    "Coomacka Mines Resort",
+    "Bosai Road",
+    "Cannabis Farm (2018-11-28)"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 147
   },
   {
    "cc": "GY",
@@ -4507,7 +4666,55 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 244
+   "ms": 147
+  },
+  {
+   "cc": "HK",
+   "ciudad": "Hong Kong",
+   "at": [
+    114.159,
+    22.278
+   ],
+   "paises": [
+    "HK"
+   ],
+   "municipio": "Distrito Central and Western",
+   "sitios": 1018,
+   "fotos": 0,
+   "primeros": [
+    "Tung Wah Museum",
+    "Béthanie",
+    "Nam Koo Terrace",
+    "Government House",
+    "French Mission Building"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 954
+  },
+  {
+   "cc": "HK",
+   "ciudad": "Kowloon",
+   "at": [
+    114.183,
+    22.317
+   ],
+   "paises": [
+    "HK"
+   ],
+   "municipio": "Distrito Kowloon City",
+   "sitios": 1176,
+   "fotos": 6,
+   "primeros": [
+    "Hong Kong Heritage Museum",
+    "Chi Lin Nunnery",
+    "Wong Tai Sin Temple",
+    "Kowloon Peak",
+    "Ten Thousand Buddha's Monastery"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 807
   },
   {
    "cc": "HN",
@@ -4531,7 +4738,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 382
+   "ms": 813
   },
   {
    "cc": "HN",
@@ -4549,13 +4756,13 @@
    "primeros": [
     "Catedral de San Miguel Arcángel",
     "Cristo del Picacho",
-    "Basílica de Nuestra Señora de Suyapa",
     "Galería Nacional de Arte",
+    "Basílica de Nuestra Señora de Suyapa",
     "Centro de Arte y Cultura de la UNAH"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1242
+   "ms": 1109
   },
   {
    "cc": "HN",
@@ -4577,7 +4784,7 @@
     "hospital"
    ],
    "busca": "—",
-   "ms": 320
+   "ms": 35
   },
   {
    "cc": "HR",
@@ -4602,7 +4809,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 545
+   "ms": 675
   },
   {
    "cc": "HR",
@@ -4626,7 +4833,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1482
+   "ms": 880
   },
   {
    "cc": "HR",
@@ -4649,7 +4856,7 @@
     "hospital"
    ],
    "busca": "primero",
-   "ms": 580
+   "ms": 625
   },
   {
    "cc": "HT",
@@ -4673,7 +4880,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 475
+   "ms": 756
   },
   {
    "cc": "HT",
@@ -4697,7 +4904,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 400
+   "ms": 406
   },
   {
    "cc": "HT",
@@ -4725,7 +4932,7 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 344
+   "ms": 378
   },
   {
    "cc": "HU",
@@ -4749,7 +4956,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 705
+   "ms": 844
   },
   {
    "cc": "HU",
@@ -4773,7 +4980,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1538
+   "ms": 1039
   },
   {
    "cc": "ID",
@@ -4797,7 +5004,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1387
+   "ms": 1089
   },
   {
    "cc": "ID",
@@ -4821,7 +5028,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1659
+   "ms": 1398
   },
   {
    "cc": "ID",
@@ -4848,7 +5055,7 @@
     "hospital"
    ],
    "busca": "—",
-   "ms": 823
+   "ms": 253
   },
   {
    "cc": "IE",
@@ -4872,7 +5079,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 680
+   "ms": 418
   },
   {
    "cc": "IE",
@@ -4896,7 +5103,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 782
+   "ms": 650
   },
   {
    "cc": "IE",
@@ -4921,7 +5128,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 628
+   "ms": 417
   },
   {
    "cc": "IL",
@@ -4945,7 +5152,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 379
+   "ms": 313
   },
   {
    "cc": "IL",
@@ -4969,7 +5176,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 870
+   "ms": 467
   },
   {
    "cc": "IL",
@@ -4994,7 +5201,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 335
+   "ms": 313
   },
   {
    "cc": "IM",
@@ -5018,31 +5225,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 507
-  },
-  {
-   "cc": "IN",
-   "ciudad": "Nueva Delhi",
-   "at": [
-    77.209,
-    28.614
-   ],
-   "paises": [
-    "IN"
-   ],
-   "municipio": "Delhi",
-   "sitios": 318,
-   "fotos": 31,
-   "primeros": [
-    "Tumba de Humayun",
-    "Red Fort",
-    "Jantar Mantar",
-    "Jama Masjid",
-    "Rashtrapati Bhavan"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 1479
+   "ms": 398
   },
   {
    "cc": "IN",
@@ -5066,7 +5249,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1979
+   "ms": 1385
+  },
+  {
+   "cc": "IN",
+   "ciudad": "Nueva Delhi",
+   "at": [
+    77.209,
+    28.614
+   ],
+   "paises": [
+    "IN"
+   ],
+   "municipio": "Delhi",
+   "sitios": 318,
+   "fotos": 31,
+   "primeros": [
+    "Red Fort",
+    "Tumba de Humayun",
+    "Jantar Mantar",
+    "Jama Masjid",
+    "Rashtrapati Bhavan"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 1435
   },
   {
    "cc": "IN",
@@ -5091,7 +5298,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1832
+   "ms": 1137
   },
   {
    "cc": "IQ",
@@ -5115,7 +5322,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 772
+   "ms": 1244
   },
   {
    "cc": "IQ",
@@ -5139,7 +5346,7 @@
    ],
    "faltan": [],
    "busca": "puesto 2: Babilonia",
-   "ms": 331
+   "ms": 266
   },
   {
    "cc": "IR",
@@ -5163,7 +5370,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 812
+   "ms": 420
   },
   {
    "cc": "IR",
@@ -5187,7 +5394,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 974
+   "ms": 692
   },
   {
    "cc": "IR",
@@ -5210,7 +5417,7 @@
     "market"
    ],
    "busca": "—",
-   "ms": 118
+   "ms": 38
   },
   {
    "cc": "IS",
@@ -5234,7 +5441,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 978
+   "ms": 509
   },
   {
    "cc": "IS",
@@ -5254,11 +5461,11 @@
     "Hallgrímskirkja",
     "Museo Nacional de Islandia",
     "Höfði",
-    "Friðarsúlan"
+    "Bessastaðir"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1001
+   "ms": 540
   },
   {
    "cc": "IS",
@@ -5283,7 +5490,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 666
+   "ms": 200
+  },
+  {
+   "cc": "IT",
+   "ciudad": "Venecia",
+   "at": [
+    12.332,
+    45.44
+   ],
+   "paises": [
+    "IT"
+   ],
+   "municipio": "Venecia",
+   "sitios": 1524,
+   "fotos": 1083,
+   "primeros": [
+    "Basílica de San Marcos",
+    "Palacio Ducal",
+    "Galería de la Academia",
+    "Santa Maria della Salute",
+    "Biblioteca Nacional Marciana"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 1997
   },
   {
    "cc": "IT",
@@ -5297,42 +5528,18 @@
     "VA"
    ],
    "municipio": "Roma",
-   "sitios": 3133,
-   "fotos": 1804,
+   "sitios": 3126,
+   "fotos": 1799,
    "primeros": [
     "Coliseo",
     "Foro Romano",
     "Columna de Trajano",
-    "Plaza de España",
-    "Panteón"
+    "Panteón",
+    "Plaza Navona"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1827
-  },
-  {
-   "cc": "IT",
-   "ciudad": "Venecia",
-   "at": [
-    12.332,
-    45.44
-   ],
-   "paises": [
-    "IT"
-   ],
-   "municipio": "Venecia",
-   "sitios": 1533,
-   "fotos": 1088,
-   "primeros": [
-    "Basílica de San Marcos",
-    "Palacio Ducal",
-    "Galería de la Academia",
-    "Santa Maria della Salute",
-    "Biblioteca Nacional Marciana"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 1317
+   "ms": 2146
   },
   {
    "cc": "IT",
@@ -5346,8 +5553,8 @@
     "IT"
    ],
    "municipio": "Venecia",
-   "sitios": 1386,
-   "fotos": 993,
+   "sitios": 1379,
+   "fotos": 988,
    "primeros": [
     "Basílica de San Marcos",
     "Palacio Ducal",
@@ -5357,7 +5564,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1318
+   "ms": 1975
   },
   {
    "cc": "JE",
@@ -5381,7 +5588,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1140
+   "ms": 1240
   },
   {
    "cc": "JM",
@@ -5405,7 +5612,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 420
+   "ms": 914
   },
   {
    "cc": "JM",
@@ -5429,7 +5636,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 357
+   "ms": 197
   },
   {
    "cc": "JM",
@@ -5454,31 +5661,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 244
-  },
-  {
-   "cc": "JO",
-   "ciudad": "Amán",
-   "at": [
-    35.924,
-    31.952
-   ],
-   "paises": [
-    "JO"
-   ],
-   "municipio": "Amán",
-   "sitios": 131,
-   "fotos": 33,
-   "primeros": [
-    "Mezquita del Rey Abdalá I",
-    "'Ain Ghazal",
-    "Museo de Jordania",
-    "Ciudadela de Amán",
-    "Roman Theatre"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 664
+   "ms": 197
   },
   {
    "cc": "JO",
@@ -5503,7 +5686,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 495
+   "ms": 557
+  },
+  {
+   "cc": "JO",
+   "ciudad": "Amán",
+   "at": [
+    35.924,
+    31.952
+   ],
+   "paises": [
+    "JO"
+   ],
+   "municipio": "Amán",
+   "sitios": 131,
+   "fotos": 33,
+   "primeros": [
+    "Mezquita del Rey Abdalá I",
+    "'Ain Ghazal",
+    "Museo de Jordania",
+    "Ciudadela de Amán",
+    "Roman Theatre"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 712
   },
   {
    "cc": "JP",
@@ -5527,7 +5734,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1867
+   "ms": 1283
   },
   {
    "cc": "JP",
@@ -5540,8 +5747,8 @@
     "JP"
    ],
    "municipio": "Tokio",
-   "sitios": 5356,
-   "fotos": 2272,
+   "sitios": 5358,
+   "fotos": 2274,
    "primeros": [
     "Torre de Tokio",
     "Museo Nacional de Tokio",
@@ -5551,7 +5758,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1886
+   "ms": 1559
   },
   {
    "cc": "JP",
@@ -5580,31 +5787,7 @@
     "hospital"
    ],
    "busca": "primero",
-   "ms": 1464
-  },
-  {
-   "cc": "KE",
-   "ciudad": "Nairobi",
-   "at": [
-    36.817,
-    -1.286
-   ],
-   "paises": [
-    "KE"
-   ],
-   "municipio": "Nairobi",
-   "sitios": 118,
-   "fotos": 14,
-   "primeros": [
-    "Nairobi National Museum",
-    "Kenyatta International Conference Centre",
-    "Nairobi Railway Museum",
-    "Holy Family Basilica",
-    "State House"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 1082
+   "ms": 727
   },
   {
    "cc": "KE",
@@ -5628,7 +5811,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 350
+   "ms": 378
+  },
+  {
+   "cc": "KE",
+   "ciudad": "Nairobi",
+   "at": [
+    36.817,
+    -1.286
+   ],
+   "paises": [
+    "KE"
+   ],
+   "municipio": "Nairobi",
+   "sitios": 118,
+   "fotos": 14,
+   "primeros": [
+    "Nairobi National Museum",
+    "Kenyatta International Conference Centre",
+    "Nairobi Railway Museum",
+    "Holy Family Basilica",
+    "State House"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 1067
   },
   {
    "cc": "KE",
@@ -5655,7 +5862,7 @@
     "market"
    ],
    "busca": "primero",
-   "ms": 130
+   "ms": 378
   },
   {
    "cc": "KG",
@@ -5679,7 +5886,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 670
+   "ms": 324
   },
   {
    "cc": "KG",
@@ -5704,31 +5911,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 690
-  },
-  {
-   "cc": "KH",
-   "ciudad": "Nom Pen",
-   "at": [
-    104.921,
-    11.57
-   ],
-   "paises": [
-    "KH"
-   ],
-   "municipio": "Nom Pen",
-   "sitios": 128,
-   "fotos": 7,
-   "primeros": [
-    "Tuol Sleng",
-    "Museo nacional de Camboya",
-    "Palacio Real de Nom Pen",
-    "Wat Phnom",
-    "Independence Monument, Phnom Penh"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 836
+   "ms": 533
   },
   {
    "cc": "KH",
@@ -5752,7 +5935,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 747
+   "ms": 451
+  },
+  {
+   "cc": "KH",
+   "ciudad": "Nom Pen",
+   "at": [
+    104.921,
+    11.57
+   ],
+   "paises": [
+    "KH"
+   ],
+   "municipio": "Nom Pen",
+   "sitios": 128,
+   "fotos": 7,
+   "primeros": [
+    "Tuol Sleng",
+    "Museo nacional de Camboya",
+    "Palacio Real de Nom Pen",
+    "Wat Phnom",
+    "Independence Monument, Phnom Penh"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 535
   },
   {
    "cc": "KH",
@@ -5773,7 +5980,7 @@
     "pharmacy"
    ],
    "busca": "—",
-   "ms": 207
+   "ms": 297
   },
   {
    "cc": "KI",
@@ -5795,7 +6002,7 @@
     "pharmacy"
    ],
    "busca": "primero",
-   "ms": 187
+   "ms": 275
   },
   {
    "cc": "KI",
@@ -5821,7 +6028,7 @@
     "pharmacy"
    ],
    "busca": "primero",
-   "ms": 396
+   "ms": 279
   },
   {
    "cc": "KI",
@@ -5848,7 +6055,7 @@
     "hospital"
    ],
    "busca": "—",
-   "ms": 100
+   "ms": 216
   },
   {
    "cc": "KM",
@@ -5872,7 +6079,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 385
+   "ms": 190
   },
   {
    "cc": "KM",
@@ -5899,7 +6106,7 @@
     "market"
    ],
    "busca": "primero",
-   "ms": 286
+   "ms": 21
   },
   {
    "cc": "KP",
@@ -5925,7 +6132,7 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 428
+   "ms": 302
   },
   {
    "cc": "KP",
@@ -5953,7 +6160,32 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 405
+   "ms": 300
+  },
+  {
+   "cc": "KP",
+   "ciudad": "isla",
+   "at": [
+    124.23,
+    39.86
+   ],
+   "isla": true,
+   "paises": [
+    "KP",
+    "CN"
+   ],
+   "municipio": "Donggang",
+   "sitios": 0,
+   "fotos": 0,
+   "primeros": [],
+   "faltan": [
+    "pharmacy",
+    "market",
+    "atm",
+    "hospital"
+   ],
+   "busca": "—",
+   "ms": 271
   },
   {
    "cc": "KR",
@@ -5977,7 +6209,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1056
+   "ms": 712
   },
   {
    "cc": "KR",
@@ -6001,7 +6233,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1057
+   "ms": 983
   },
   {
    "cc": "KR",
@@ -6028,7 +6260,7 @@
     "pharmacy"
    ],
    "busca": "primero",
-   "ms": 831
+   "ms": 1340
   },
   {
    "cc": "KW",
@@ -6052,7 +6284,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 994
+   "ms": 1348
   },
   {
    "cc": "KW",
@@ -6072,11 +6304,11 @@
     "Our Lady of Arabia Church",
     "Oil and Gas Exhibition",
     "Kuwait Oil Company",
-    "Ahmadi Zoo"
+    "Alkut Fountain"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 193
+   "ms": 783
   },
   {
    "cc": "KW",
@@ -6106,7 +6338,7 @@
     "hospital"
    ],
    "busca": "primero",
-   "ms": 171
+   "ms": 770
   },
   {
    "cc": "KY",
@@ -6130,7 +6362,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 456
+   "ms": 579
   },
   {
    "cc": "KZ",
@@ -6154,7 +6386,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 381
+   "ms": 553
   },
   {
    "cc": "KZ",
@@ -6178,7 +6410,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 571
+   "ms": 423
   },
   {
    "cc": "KZ",
@@ -6203,7 +6435,7 @@
     "atm"
    ],
    "busca": "—",
-   "ms": 273
+   "ms": 416
   },
   {
    "cc": "LA",
@@ -6227,7 +6459,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 643
+   "ms": 637
   },
   {
    "cc": "LA",
@@ -6252,31 +6484,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1487
-  },
-  {
-   "cc": "LB",
-   "ciudad": "Tiro",
-   "at": [
-    35.2,
-    33.267
-   ],
-   "paises": [
-    "LB"
-   ],
-   "municipio": "Tiro",
-   "sitios": 28,
-   "fotos": 14,
-   "primeros": [
-    "Catedral cruzada de Tiro",
-    "Necrópolis de Tiro",
-    "Tyre Hippodrome",
-    "Tyre Coast Nature Reserve",
-    "Phare de Tyr"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 565
+   "ms": 735
   },
   {
    "cc": "LB",
@@ -6300,7 +6508,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 759
+   "ms": 647
+  },
+  {
+   "cc": "LB",
+   "ciudad": "Tiro",
+   "at": [
+    35.2,
+    33.267
+   ],
+   "paises": [
+    "LB"
+   ],
+   "municipio": "Tiro",
+   "sitios": 28,
+   "fotos": 14,
+   "primeros": [
+    "Catedral cruzada de Tiro",
+    "Necrópolis de Tiro",
+    "Tyre Hippodrome",
+    "Tyre Coast Nature Reserve",
+    "Phare de Tyr"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 647
   },
   {
    "cc": "LB",
@@ -6327,7 +6559,7 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 275
+   "ms": 88
   },
   {
    "cc": "LC",
@@ -6351,7 +6583,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 507
+   "ms": 246
   },
   {
    "cc": "LC",
@@ -6375,31 +6607,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 507
-  },
-  {
-   "cc": "LK",
-   "ciudad": "Colombo",
-   "at": [
-    79.861,
-    6.927
-   ],
-   "paises": [
-    "LK"
-   ],
-   "municipio": "Colombo",
-   "sitios": 118,
-   "fotos": 51,
-   "primeros": [
-    "National Museum of Colombo",
-    "Colombo Lotus Tower",
-    "Lago Beira",
-    "Galle Face Green",
-    "Jami Ul Alfar Mosque"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 894
+   "ms": 246
   },
   {
    "cc": "LK",
@@ -6423,7 +6631,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 463
+   "ms": 658
+  },
+  {
+   "cc": "LK",
+   "ciudad": "Colombo",
+   "at": [
+    79.861,
+    6.927
+   ],
+   "paises": [
+    "LK"
+   ],
+   "municipio": "Colombo",
+   "sitios": 118,
+   "fotos": 51,
+   "primeros": [
+    "National Museum of Colombo",
+    "Colombo Lotus Tower",
+    "Lago Beira",
+    "Galle Face Green",
+    "Jami Ul Alfar Mosque"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 668
   },
   {
    "cc": "LK",
@@ -6448,7 +6680,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 463
+   "ms": 499
   },
   {
    "cc": "LR",
@@ -6472,7 +6704,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 427
+   "ms": 87
   },
   {
    "cc": "LR",
@@ -6495,7 +6727,7 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 206
+   "ms": 231
   },
   {
    "cc": "LR",
@@ -6516,7 +6748,7 @@
    ],
    "faltan": [],
    "busca": "puesto 2: Sunset Beach",
-   "ms": 95
+   "ms": 174
   },
   {
    "cc": "LS",
@@ -6538,7 +6770,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 480
+   "ms": 421
   },
   {
    "cc": "LS",
@@ -6551,7 +6783,7 @@
     "LS",
     "ZA"
    ],
-   "municipio": "Maseru",
+   "municipio": "Thabo Mofutsanyana District",
    "sitios": 20,
    "fotos": 3,
    "primeros": [
@@ -6563,7 +6795,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 701
+   "ms": 496
   },
   {
    "cc": "LT",
@@ -6587,7 +6819,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 640
+   "ms": 479
   },
   {
    "cc": "LT",
@@ -6611,7 +6843,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 548
+   "ms": 479
   },
   {
    "cc": "LU",
@@ -6635,7 +6867,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 742
+   "ms": 552
   },
   {
    "cc": "LU",
@@ -6656,11 +6888,11 @@
     "Musée National de la Résistance",
     "Château de Dudelange",
     "Mont Saint Jean",
-    "Musée National des Mines de Fer"
+    "Schloss Differdingen"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1199
+   "ms": 669
   },
   {
    "cc": "LV",
@@ -6684,7 +6916,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 917
+   "ms": 923
   },
   {
    "cc": "LV",
@@ -6708,7 +6940,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1103
+   "ms": 964
   },
   {
    "cc": "LV",
@@ -6736,7 +6968,7 @@
     "hospital"
    ],
    "busca": "primero",
-   "ms": 494
+   "ms": 438
   },
   {
    "cc": "LY",
@@ -6760,7 +6992,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 440
+   "ms": 284
   },
   {
    "cc": "LY",
@@ -6784,7 +7016,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 649
+   "ms": 556
   },
   {
    "cc": "LY",
@@ -6812,31 +7044,7 @@
     "hospital"
    ],
    "busca": "primero",
-   "ms": 832
-  },
-  {
-   "cc": "MA",
-   "ciudad": "Rabat",
-   "at": [
-    -6.841,
-    34.021
-   ],
-   "paises": [
-    "MA"
-   ],
-   "municipio": "Rabat",
-   "sitios": 170,
-   "fotos": 98,
-   "primeros": [
-    "Tour Hassan",
-    "Chellah",
-    "Mausoleum of Mohammed V",
-    "Église orthodoxe russe",
-    "Cathédrale Saint-Pierre"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 853
+   "ms": 692
   },
   {
    "cc": "MA",
@@ -6860,7 +7068,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 506
+   "ms": 426
+  },
+  {
+   "cc": "MA",
+   "ciudad": "Rabat",
+   "at": [
+    -6.841,
+    34.021
+   ],
+   "paises": [
+    "MA"
+   ],
+   "municipio": "Rabat",
+   "sitios": 170,
+   "fotos": 98,
+   "primeros": [
+    "Tour Hassan",
+    "Chellah",
+    "Mausoleum of Mohammed V",
+    "Église orthodoxe russe",
+    "Cathédrale Saint-Pierre"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 755
   },
   {
    "cc": "MA",
@@ -6885,7 +7117,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 402
+   "ms": 341
   },
   {
    "cc": "MC",
@@ -6910,7 +7142,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1064
+   "ms": 762
   },
   {
    "cc": "MD",
@@ -6934,7 +7166,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 730
+   "ms": 692
   },
   {
    "cc": "MD",
@@ -6958,7 +7190,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 699
+   "ms": 675
   },
   {
    "cc": "ME",
@@ -6982,7 +7214,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 713
+   "ms": 608
   },
   {
    "cc": "ME",
@@ -7006,7 +7238,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 287
+   "ms": 145
   },
   {
    "cc": "ME",
@@ -7032,7 +7264,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 307
+   "ms": 216
   },
   {
    "cc": "MG",
@@ -7054,7 +7286,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 218
+   "ms": 311
   },
   {
    "cc": "MG",
@@ -7078,7 +7310,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 498
+   "ms": 326
   },
   {
    "cc": "MG",
@@ -7101,11 +7333,10 @@
     "food",
     "hotel",
     "market",
-    "atm",
-    "hospital"
+    "atm"
    ],
    "busca": "—",
-   "ms": 198
+   "ms": 174
   },
   {
    "cc": "MH",
@@ -7114,29 +7345,27 @@
     171.38,
     7.092
    ],
-   "paises": [],
-   "municipio": "",
-   "sitios": 0,
-   "fotos": 0,
-   "primeros": [],
-   "faltan": [
-    "pharmacy",
-    "fuel",
-    "food",
-    "hotel",
-    "market",
-    "atm",
-    "hospital"
+   "paises": [
+    "MH"
    ],
-   "busca": "—",
-   "ms": 8
+   "municipio": "",
+   "sitios": 3,
+   "fotos": 0,
+   "primeros": [
+    "Alele National Museum",
+    "Marshall Islands War Memorial Park",
+    "Cathedral of the Assumption"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 158
   },
   {
    "cc": "MH",
    "ciudad": "isla",
    "at": [
-    168.55,
-    7.44
+    166.85,
+    11.15
    ],
    "isla": true,
    "paises": [
@@ -7156,7 +7385,7 @@
     "hospital"
    ],
    "busca": "—",
-   "ms": 327
+   "ms": 22
   },
   {
    "cc": "MK",
@@ -7180,7 +7409,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 675
+   "ms": 551
   },
   {
    "cc": "MK",
@@ -7204,7 +7433,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 690
+   "ms": 574
   },
   {
    "cc": "ML",
@@ -7228,7 +7457,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 533
+   "ms": 520
   },
   {
    "cc": "ML",
@@ -7246,13 +7475,13 @@
    "primeros": [
     "Gran Mezquita de Bamako",
     "Museo Nacional",
-    "Maison Africaine de la Photographie",
     "Institut Français du Mali",
-    "Cathédrale du Sacré-Coeur-de-Jesus"
+    "Cathédrale du Sacré-Coeur-de-Jesus",
+    "Maison Africaine de la Photographie"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 660
+   "ms": 553
   },
   {
    "cc": "MM",
@@ -7276,7 +7505,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 755
+   "ms": 572
   },
   {
    "cc": "MM",
@@ -7300,7 +7529,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 795
+   "ms": 648
   },
   {
    "cc": "MM",
@@ -7325,7 +7554,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 580
+   "ms": 482
   },
   {
    "cc": "MN",
@@ -7349,7 +7578,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 610
+   "ms": 456
   },
   {
    "cc": "MN",
@@ -7373,7 +7602,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 212
+   "ms": 184
   },
   {
    "cc": "MO",
@@ -7398,7 +7627,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 496
+   "ms": 422
   },
   {
    "cc": "MO",
@@ -7423,7 +7652,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 639
+   "ms": 522
   },
   {
    "cc": "MP",
@@ -7447,7 +7676,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 588
+   "ms": 411
   },
   {
    "cc": "MP",
@@ -7471,7 +7700,55 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 585
+   "ms": 405
+  },
+  {
+   "cc": "MQ",
+   "ciudad": "Fort-de-France",
+   "at": [
+    -61.067,
+    14.6
+   ],
+   "paises": [
+    "MQ"
+   ],
+   "municipio": "Fort-de-France",
+   "sitios": 59,
+   "fotos": 0,
+   "primeros": [
+    "Musée de l'Impératrice Joséphine",
+    "Église Notre-Dame de la Bonne Délivrance",
+    "Feu à secteurs du Fort Saint-Louis",
+    "La Savane",
+    "Musée Départemental d'Archéologie et de Préhistoire de la Martinique"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 267
+  },
+  {
+   "cc": "MQ",
+   "ciudad": "Le Lamentin",
+   "at": [
+    -61.002,
+    14.615
+   ],
+   "paises": [
+    "MQ"
+   ],
+   "municipio": "Le Lamentin",
+   "sitios": 47,
+   "fotos": 0,
+   "primeros": [
+    "Feu à secteurs du Fort Saint-Louis",
+    "La Savane",
+    "Musée Départemental d'Archéologie et de Préhistoire de la Martinique",
+    "Statue de l'Impératrice Joséphine Monument",
+    "Cathédrale Saint-Louis"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 272
   },
   {
    "cc": "MR",
@@ -7495,7 +7772,7 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 543
+   "ms": 411
   },
   {
    "cc": "MR",
@@ -7514,12 +7791,12 @@
     "Musée National de la Mauritanie",
     "Musée urbain Turkya Daddah",
     "Zein art galerie",
-    "دار أهل محمد سالم باب",
-    "ArtGallé"
+    "Nibrech",
+    "دار أهل محمد سالم باب"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 543
+   "ms": 411
   },
   {
    "cc": "MT",
@@ -7543,7 +7820,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 811
+   "ms": 546
   },
   {
    "cc": "MT",
@@ -7567,7 +7844,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 811
+   "ms": 524
   },
   {
    "cc": "MU",
@@ -7580,18 +7857,18 @@
     "MU"
    ],
    "municipio": "Port Louis",
-   "sitios": 51,
+   "sitios": 50,
    "fotos": 1,
    "primeros": [
     "Aapravasi Ghat",
     "Natural History Museum",
     "Blue Penny Museum",
     "Postal Museum",
-    "Centre Culturel Nelson Mandela"
+    "Four A Chaux De Petit Verger"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 631
+   "ms": 466
   },
   {
    "cc": "MU",
@@ -7604,18 +7881,18 @@
     "MU"
    ],
    "municipio": "Curepipe",
-   "sitios": 35,
+   "sitios": 36,
    "fotos": 1,
    "primeros": [
     "Trou-aux-Cerfs",
-    "Domaine Des Aubineaux - Tea Museum",
     "Jardin botanique de Curepipe",
+    "Domaine Des Aubineaux - Tea Museum",
     "Masonic Lodge",
-    "Un-named monument"
+    "Simonet Mountain"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 641
+   "ms": 466
   },
   {
    "cc": "MU",
@@ -7640,7 +7917,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 233
+   "ms": 130
   },
   {
    "cc": "MV",
@@ -7664,7 +7941,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 400
+   "ms": 221
   },
   {
    "cc": "MV",
@@ -7689,7 +7966,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 168
+   "ms": 91
   },
   {
    "cc": "MW",
@@ -7708,12 +7985,12 @@
     "Museum of Malawi",
     "Kamuzu Stadium",
     "Mandala House",
-    "Malawi Stock Exchange",
-    "St Michaels CCAP Church"
+    "St Michaels CCAP Church",
+    "Malawi Stock Exchange"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 442
+   "ms": 289
   },
   {
    "cc": "MW",
@@ -7737,7 +8014,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 453
+   "ms": 289
   },
   {
    "cc": "MW",
@@ -7762,7 +8039,7 @@
     "hospital"
    ],
    "busca": "—",
-   "ms": 390
+   "ms": 353
   },
   {
    "cc": "MX",
@@ -7780,13 +8057,13 @@
    "primeros": [
     "Casa Luis Barragán",
     "Centro histórico de México",
-    "MODO - Museo del Objeto del Objeto",
-    "Casa de Carranza",
-    "Museo Nacional de la Revolución"
+    "Museo de la Charrería",
+    "Museo de la Ciudad de México",
+    "Antigua Academia de San Carlos"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1584
+   "ms": 1317
   },
   {
    "cc": "MX",
@@ -7810,7 +8087,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1301
+   "ms": 1185
   },
   {
    "cc": "MX",
@@ -7835,7 +8112,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1151
+   "ms": 502
   },
   {
    "cc": "MY",
@@ -7859,7 +8136,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1192
+   "ms": 1312
   },
   {
    "cc": "MY",
@@ -7883,7 +8160,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 859
+   "ms": 1145
   },
   {
    "cc": "MY",
@@ -7908,30 +8185,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 644
-  },
-  {
-   "cc": "MZ",
-   "ciudad": "Beira",
-   "at": [
-    34.85,
-    -19.833
-   ],
-   "paises": [
-    "MZ"
-   ],
-   "municipio": "Beira",
-   "sitios": 4,
-   "fotos": 0,
-   "primeros": [
-    "Casa do Artista",
-    "Praça dos Descobrimentos",
-    "Farol do Macuti",
-    "Monumento aos Heróis Moçambicanos"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 492
+   "ms": 572
   },
   {
    "cc": "MZ",
@@ -7955,7 +8209,30 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 494
+   "ms": 486
+  },
+  {
+   "cc": "MZ",
+   "ciudad": "Beira",
+   "at": [
+    34.85,
+    -19.833
+   ],
+   "paises": [
+    "MZ"
+   ],
+   "municipio": "Beira",
+   "sitios": 4,
+   "fotos": 0,
+   "primeros": [
+    "Casa do Artista",
+    "Praça dos Descobrimentos",
+    "Farol do Macuti",
+    "Monumento aos Heróis Moçambicanos"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 221
   },
   {
    "cc": "MZ",
@@ -7980,31 +8257,7 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 259
-  },
-  {
-   "cc": "NA",
-   "ciudad": "Windhoek",
-   "at": [
-    17.084,
-    -22.57
-   ],
-   "paises": [
-    "NA"
-   ],
-   "municipio": "Windhoek",
-   "sitios": 45,
-   "fotos": 3,
-   "primeros": [
-    "Alte Feste Display Centre",
-    "Christuskirche",
-    "Tintenpalast",
-    "Old Location",
-    "Farm Windhoek"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 452
+   "ms": 70
   },
   {
    "cc": "NA",
@@ -8023,12 +8276,36 @@
     "Rheinische Missionskirche",
     "Walvis Bay Museum",
     "Moth Center",
-    "Lovers Hill",
-    "Flamingo Lagoon"
+    "Flamingo Lagoon",
+    "Lovers Hill"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 330
+   "ms": 395
+  },
+  {
+   "cc": "NA",
+   "ciudad": "Windhoek",
+   "at": [
+    17.084,
+    -22.57
+   ],
+   "paises": [
+    "NA"
+   ],
+   "municipio": "Windhoek",
+   "sitios": 46,
+   "fotos": 3,
+   "primeros": [
+    "Alte Feste Display Centre",
+    "Christuskirche",
+    "Tintenpalast",
+    "Old Location",
+    "Schwerinsburg"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 411
   },
   {
    "cc": "NA",
@@ -8055,7 +8332,7 @@
     "hospital"
    ],
    "busca": "—",
-   "ms": 236
+   "ms": 392
   },
   {
    "cc": "NC",
@@ -8079,7 +8356,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 452
+   "ms": 210
   },
   {
    "cc": "NC",
@@ -8103,7 +8380,7 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 258
+   "ms": 131
   },
   {
    "cc": "NE",
@@ -8120,14 +8397,14 @@
    "fotos": 0,
    "primeros": [
     "Musée Régional de Zinder",
+    "CCFN - Centre Culturel Franco-Nigérien",
     "Sultanat de Zinder",
     "Gida",
-    "Village Artisanal Palami",
-    "CCFN - Centre Culturel Franco-Nigérien"
+    "Village Artisanal Palami"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 490
+   "ms": 379
   },
   {
    "cc": "NE",
@@ -8145,13 +8422,37 @@
    "primeros": [
     "Musée National Boubou Hama",
     "Grande Mosquée de Niamey",
-    "Maison de l'Uranium",
     "Ceinture Verte",
-    "Place Djibo Bakary"
+    "Place Djibo Bakary",
+    "Église Notre-Dame du Perpétuel Secours"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 886
+   "ms": 1090
+  },
+  {
+   "cc": "NG",
+   "ciudad": "Abuya",
+   "at": [
+    7.491,
+    9.056
+   ],
+   "paises": [
+    "NG"
+   ],
+   "municipio": "Abuya",
+   "sitios": 19,
+   "fotos": 3,
+   "primeros": [
+    "Abuja National Mosque",
+    "Aso Rock",
+    "Moshood Abiola National Stadium",
+    "Millennium Tower",
+    "Dunamis International Gospel Centre"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 253
   },
   {
    "cc": "NG",
@@ -8175,31 +8476,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 481
-  },
-  {
-   "cc": "NG",
-   "ciudad": "Abuya",
-   "at": [
-    7.491,
-    9.056
-   ],
-   "paises": [
-    "NG"
-   ],
-   "municipio": "Abuya",
-   "sitios": 19,
-   "fotos": 3,
-   "primeros": [
-    "Abuja National Mosque",
-    "Aso Rock",
-    "Moshood Abiola National Stadium",
-    "Dunamis International Gospel Centre",
-    "Millennium Tower"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 485
+   "ms": 253
   },
   {
    "cc": "NG",
@@ -8225,31 +8502,7 @@
     "atm"
    ],
    "busca": "—",
-   "ms": 225
-  },
-  {
-   "cc": "NI",
-   "ciudad": "Managua",
-   "at": [
-    -86.274,
-    12.155
-   ],
-   "paises": [
-    "NI"
-   ],
-   "municipio": "Managua",
-   "sitios": 91,
-   "fotos": 10,
-   "primeros": [
-    "Catedral de Managua",
-    "Catedral Metropolitana de la Purísima Concepción",
-    "Reserva Natural Laguna de Tiscapa",
-    "Palacio Nacional de la Cultura",
-    "Laguna de Nejapa"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 746
+   "ms": 113
   },
   {
    "cc": "NI",
@@ -8273,7 +8526,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 746
+   "ms": 440
+  },
+  {
+   "cc": "NI",
+   "ciudad": "Managua",
+   "at": [
+    -86.274,
+    12.155
+   ],
+   "paises": [
+    "NI"
+   ],
+   "municipio": "Managua",
+   "sitios": 91,
+   "fotos": 10,
+   "primeros": [
+    "Catedral de Managua",
+    "Catedral Metropolitana de la Purísima Concepción",
+    "Reserva Natural Laguna de Tiscapa",
+    "Palacio Nacional de la Cultura",
+    "Laguna de Nejapa"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 553
   },
   {
    "cc": "NI",
@@ -8298,31 +8575,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 743
-  },
-  {
-   "cc": "NL",
-   "ciudad": "Ámsterdam",
-   "at": [
-    4.892,
-    52.373
-   ],
-   "paises": [
-    "NL"
-   ],
-   "municipio": "Ámsterdam",
-   "sitios": 1700,
-   "fotos": 92,
-   "primeros": [
-    "Rijksmuseum",
-    "Van Gogh Museum",
-    "Casa Anna Frank",
-    "Museo Stedelijk",
-    "Amsterdam Oersoep: Address"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 1879
+   "ms": 428
   },
   {
    "cc": "NL",
@@ -8346,7 +8599,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1280
+   "ms": 625
+  },
+  {
+   "cc": "NL",
+   "ciudad": "Ámsterdam",
+   "at": [
+    4.892,
+    52.373
+   ],
+   "paises": [
+    "NL"
+   ],
+   "municipio": "Ámsterdam",
+   "sitios": 1700,
+   "fotos": 92,
+   "primeros": [
+    "Rijksmuseum",
+    "Van Gogh Museum",
+    "Casa Anna Frank",
+    "Museo Stedelijk",
+    "Amsterdam Oersoep: Address"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 638
   },
   {
    "cc": "NL",
@@ -8365,7 +8642,7 @@
    "primeros": [],
    "faltan": [],
    "busca": "—",
-   "ms": 1280
+   "ms": 370
   },
   {
    "cc": "NO",
@@ -8389,7 +8666,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 422
+   "ms": 589
   },
   {
    "cc": "NO",
@@ -8413,7 +8690,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1734
+   "ms": 702
   },
   {
    "cc": "NO",
@@ -8442,31 +8719,7 @@
     "hospital"
    ],
    "busca": "primero",
-   "ms": 416
-  },
-  {
-   "cc": "NP",
-   "ciudad": "Katmandú",
-   "at": [
-    85.32,
-    27.71
-   ],
-   "paises": [
-    "NP"
-   ],
-   "municipio": "Katmandú",
-   "sitios": 308,
-   "fotos": 9,
-   "primeros": [
-    "Valle de Katmandú",
-    "Boudhanāth Stupa",
-    "Patan Durbar Square",
-    "Old Dharahara Remains",
-    "Swayambhunath"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 713
+   "ms": 334
   },
   {
    "cc": "NP",
@@ -8490,7 +8743,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 377
+   "ms": 254
+  },
+  {
+   "cc": "NP",
+   "ciudad": "Katmandú",
+   "at": [
+    85.32,
+    27.71
+   ],
+   "paises": [
+    "NP"
+   ],
+   "municipio": "Katmandú",
+   "sitios": 308,
+   "fotos": 9,
+   "primeros": [
+    "Valle de Katmandú",
+    "Boudhanāth Stupa",
+    "Patan Durbar Square",
+    "Old Dharahara Remains",
+    "Swayambhunath"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 577
   },
   {
    "cc": "NR",
@@ -8517,7 +8794,7 @@
     "pharmacy"
    ],
    "busca": "primero",
-   "ms": 444
+   "ms": 305
   },
   {
    "cc": "NU",
@@ -8543,31 +8820,7 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 435
-  },
-  {
-   "cc": "NZ",
-   "ciudad": "Auckland",
-   "at": [
-    174.765,
-    -36.849
-   ],
-   "paises": [
-    "NZ"
-   ],
-   "municipio": "Auckland",
-   "sitios": 1345,
-   "fotos": 1110,
-   "primeros": [
-    "Tāmaki Paenga Hira / Auckland War Memorial Museum",
-    "Sky Tower",
-    "Auckland Harbour Bridge",
-    "Saint Patrick’s Cathedral",
-    "Toi o Tāmaki / Auckland Art Gallery"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 775
+   "ms": 301
   },
   {
    "cc": "NZ",
@@ -8591,7 +8844,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 854
+   "ms": 840
+  },
+  {
+   "cc": "NZ",
+   "ciudad": "Auckland",
+   "at": [
+    174.765,
+    -36.849
+   ],
+   "paises": [
+    "NZ"
+   ],
+   "municipio": "Auckland",
+   "sitios": 1345,
+   "fotos": 1110,
+   "primeros": [
+    "Tāmaki Paenga Hira / Auckland War Memorial Museum",
+    "Sky Tower",
+    "Auckland Harbour Bridge",
+    "Saint Patrick’s Cathedral",
+    "Toi o Tāmaki / Auckland Art Gallery"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 839
   },
   {
    "cc": "NZ",
@@ -8619,7 +8896,7 @@
     "hospital"
    ],
    "busca": "primero",
-   "ms": 702
+   "ms": 792
   },
   {
    "cc": "OM",
@@ -8643,7 +8920,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 735
+   "ms": 357
   },
   {
    "cc": "OM",
@@ -8667,7 +8944,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 237
+   "ms": 253
   },
   {
    "cc": "OM",
@@ -8689,7 +8966,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 240
+   "ms": 198
   },
   {
    "cc": "PA",
@@ -8713,7 +8990,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 428
+   "ms": 219
   },
   {
    "cc": "PA",
@@ -8737,7 +9014,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 372
+   "ms": 220
   },
   {
    "cc": "PA",
@@ -8762,7 +9039,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 191
+   "ms": 92
   },
   {
    "cc": "PE",
@@ -8786,7 +9063,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 657
+   "ms": 520
   },
   {
    "cc": "PE",
@@ -8810,7 +9087,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 980
+   "ms": 810
   },
   {
    "cc": "PE",
@@ -8835,7 +9112,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 657
+   "ms": 387
   },
   {
    "cc": "PF",
@@ -8859,7 +9136,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 646
+   "ms": 532
   },
   {
    "cc": "PF",
@@ -8886,7 +9163,7 @@
     "hospital"
    ],
    "busca": "—",
-   "ms": 58
+   "ms": 144
   },
   {
    "cc": "PG",
@@ -8910,7 +9187,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 389
+   "ms": 315
   },
   {
    "cc": "PG",
@@ -8932,7 +9209,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 405
+   "ms": 181
   },
   {
    "cc": "PG",
@@ -8959,7 +9236,7 @@
     "hospital"
    ],
    "busca": "—",
-   "ms": 224
+   "ms": 93
   },
   {
    "cc": "PH",
@@ -8983,7 +9260,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1376
+   "ms": 670
   },
   {
    "cc": "PH",
@@ -9007,7 +9284,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1641
+   "ms": 1146
   },
   {
    "cc": "PH",
@@ -9030,7 +9307,7 @@
     "pharmacy"
    ],
    "busca": "primero",
-   "ms": 735
+   "ms": 323
   },
   {
    "cc": "PK",
@@ -9054,7 +9331,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1013
+   "ms": 872
   },
   {
    "cc": "PK",
@@ -9078,7 +9355,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 403
+   "ms": 553
   },
   {
    "cc": "PK",
@@ -9099,7 +9376,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 187
+   "ms": 288
   },
   {
    "cc": "PL",
@@ -9123,7 +9400,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 2769
+   "ms": 2205
   },
   {
    "cc": "PL",
@@ -9147,7 +9424,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 2874
+   "ms": 2439
   },
   {
    "cc": "PL",
@@ -9172,7 +9449,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 2727
+   "ms": 2169
   },
   {
    "cc": "PR",
@@ -9196,7 +9473,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 2426
+   "ms": 2127
   },
   {
    "cc": "PR",
@@ -9212,40 +9489,46 @@
    "sitios": 42,
    "fotos": 0,
    "primeros": [
+    "Puente La Concepción (Nº 6)",
     "Centro Criollo de Ciencia y Tecnología del Caribe (C3Tec)",
     "Museo de Artes Populares",
     "Museo del Tabaco",
-    "Centro Musical Criollo José Ignacio Quintón",
-    "Museo de Caguas"
+    "Centro Musical Criollo José Ignacio Quintón"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 406
+   "ms": 285
   },
   {
-   "cc": "PS",
-   "ciudad": "Belén",
+   "cc": "PR",
+   "ciudad": "isla",
    "at": [
-    35.206,
-    31.704
+    -67.895,
+    18.085
    ],
+   "isla": true,
    "paises": [
-    "PS",
-    "IL"
+    "PR"
    ],
-   "municipio": "Belén",
-   "sitios": 276,
-   "fotos": 101,
+   "municipio": "Mayagüez",
+   "sitios": 3,
+   "fotos": 0,
    "primeros": [
-    "Basílica de la Natividad",
-    "Museo de Israel",
-    "Museo Tierras de la Biblia",
-    "Santuario del Libro",
-    "Herodión"
+    "Isla de Mona",
+    "Playa Brava",
+    "Playa Sardinera"
    ],
-   "faltan": [],
+   "faltan": [
+    "pharmacy",
+    "fuel",
+    "food",
+    "hotel",
+    "market",
+    "atm",
+    "hospital"
+   ],
    "busca": "primero",
-   "ms": 607
+   "ms": 172
   },
   {
    "cc": "PS",
@@ -9270,7 +9553,32 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 709
+   "ms": 796
+  },
+  {
+   "cc": "PS",
+   "ciudad": "Belén",
+   "at": [
+    35.206,
+    31.704
+   ],
+   "paises": [
+    "PS",
+    "IL"
+   ],
+   "municipio": "Belén",
+   "sitios": 276,
+   "fotos": 101,
+   "primeros": [
+    "Basílica de la Natividad",
+    "Museo de Israel",
+    "Museo Tierras de la Biblia",
+    "Santuario del Libro",
+    "Herodión"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 719
   },
   {
    "cc": "PT",
@@ -9294,7 +9602,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1084
+   "ms": 1034
   },
   {
    "cc": "PT",
@@ -9318,7 +9626,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1438
+   "ms": 1093
   },
   {
    "cc": "PT",
@@ -9343,7 +9651,34 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 711
+   "ms": 393
+  },
+  {
+   "cc": "PW",
+   "ciudad": "isla",
+   "at": [
+    132.22,
+    5.325
+   ],
+   "isla": true,
+   "paises": [
+    "PW"
+   ],
+   "municipio": "",
+   "sitios": 0,
+   "fotos": 0,
+   "primeros": [],
+   "faltan": [
+    "pharmacy",
+    "fuel",
+    "food",
+    "hotel",
+    "market",
+    "atm",
+    "hospital"
+   ],
+   "busca": "—",
+   "ms": 392
   },
   {
    "cc": "PY",
@@ -9368,7 +9703,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1335
+   "ms": 713
   },
   {
    "cc": "PY",
@@ -9390,11 +9725,11 @@
     "Central Hidroeléctrica Acaray",
     "Lago de la República",
     "Catedral de San Juan Bautista",
-    "A casa da piscina"
+    "Saltos del Monday"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1078
+   "ms": 823
   },
   {
    "cc": "QA",
@@ -9418,7 +9753,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 747
+   "ms": 140
   },
   {
    "cc": "QA",
@@ -9442,7 +9777,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 600
+   "ms": 168
   },
   {
    "cc": "QA",
@@ -9466,31 +9801,55 @@
     "market"
    ],
    "busca": "primero",
-   "ms": 282
+   "ms": 297
   },
   {
-   "cc": "RO",
-   "ciudad": "Bucarest",
+   "cc": "RE",
+   "ciudad": "Saint-Denis",
    "at": [
-    26.103,
-    44.436
+    55.448,
+    -20.879
    ],
    "paises": [
-    "RO"
+    "RE"
    ],
-   "municipio": "Bucarest",
-   "sitios": 987,
-   "fotos": 433,
+   "municipio": "Saint-Denis",
+   "sitios": 100,
+   "fotos": 36,
    "primeros": [
-    "Palacio del Parlamento",
-    "Arco de Triunfo",
-    "Parcul Regele Mihai I Al României (Herăstrău)",
-    "Catedrala Patriarhală \"Sfinții Împărați Constantin și Elena\"",
-    "Grădina Botanică"
+    "Muséum d'histoire naturelle",
+    "Maison dite Oudin",
+    "Domaine Bang, à Domenjod",
+    "Lazarets de La Grande Chaloupe",
+    "Maison Fourcade"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 920
+   "ms": 616
+  },
+  {
+   "cc": "RE",
+   "ciudad": "Saint-Paul",
+   "at": [
+    55.27,
+    -21.01
+   ],
+   "paises": [
+    "RE"
+   ],
+   "municipio": "Saint-Paul",
+   "sitios": 59,
+   "fotos": 11,
+   "primeros": [
+    "Musée de Villèle",
+    "Domaine de Villèle à Saint-Gilles-lès-Hauts",
+    "La Chapelle Pointue",
+    "Théâtre de plein air de Saint-Gilles-les-Bains",
+    "Cheminée dite de Bellemène"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 390
   },
   {
    "cc": "RO",
@@ -9514,7 +9873,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 919
+   "ms": 641
+  },
+  {
+   "cc": "RO",
+   "ciudad": "Bucarest",
+   "at": [
+    26.103,
+    44.436
+   ],
+   "paises": [
+    "RO"
+   ],
+   "municipio": "Bucarest",
+   "sitios": 987,
+   "fotos": 433,
+   "primeros": [
+    "Palacio del Parlamento",
+    "Arco de Triunfo",
+    "Parcul Regele Mihai I Al României (Herăstrău)",
+    "Catedrala Patriarhală \"Sfinții Împărați Constantin și Elena\"",
+    "Grădina Botanică"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 752
   },
   {
    "cc": "RO",
@@ -9539,7 +9922,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 740
+   "ms": 637
   },
   {
    "cc": "RS",
@@ -9563,7 +9946,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1324
+   "ms": 1198
   },
   {
    "cc": "RS",
@@ -9587,31 +9970,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 735
-  },
-  {
-   "cc": "RU",
-   "ciudad": "Moscú",
-   "at": [
-    37.618,
-    55.751
-   ],
-   "paises": [
-    "RU"
-   ],
-   "municipio": "Moscú",
-   "sitios": 1817,
-   "fotos": 137,
-   "primeros": [
-    "Kremlin de Moscú",
-    "Plaza Roja",
-    "Monasterio Novodévichi",
-    "Catedral de San Basilio",
-    "Galería Tretiakov"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 1663
+   "ms": 566
   },
   {
    "cc": "RU",
@@ -9635,7 +9994,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1588
+   "ms": 1255
+  },
+  {
+   "cc": "RU",
+   "ciudad": "Moscú",
+   "at": [
+    37.618,
+    55.751
+   ],
+   "paises": [
+    "RU"
+   ],
+   "municipio": "Moscú",
+   "sitios": 1817,
+   "fotos": 137,
+   "primeros": [
+    "Kremlin de Moscú",
+    "Plaza Roja",
+    "Monasterio Novodévichi",
+    "Catedral de San Basilio",
+    "Galería Tretiakov"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 1455
   },
   {
    "cc": "RU",
@@ -9656,7 +10039,7 @@
     "hospital"
    ],
    "busca": "—",
-   "ms": 803
+   "ms": 693
   },
   {
    "cc": "RW",
@@ -9680,7 +10063,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 608
+   "ms": 796
   },
   {
    "cc": "RW",
@@ -9704,7 +10087,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 351
+   "ms": 189
   },
   {
    "cc": "SA",
@@ -9728,7 +10111,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 711
+   "ms": 579
   },
   {
    "cc": "SA",
@@ -9748,11 +10131,11 @@
     "Al Faisaliyah Center",
     "Ciudad Deportiva del Príncipe Faisal bin Fahd",
     "Al Masmak Palace",
-    "القصر الأحمر"
+    "متحف"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 913
+   "ms": 653
   },
   {
    "cc": "SB",
@@ -9776,7 +10159,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 599
+   "ms": 530
   },
   {
    "cc": "SB",
@@ -9806,7 +10189,7 @@
     "hospital"
    ],
    "busca": "primero",
-   "ms": 574
+   "ms": 519
   },
   {
    "cc": "SC",
@@ -9819,31 +10202,31 @@
     "SC"
    ],
    "municipio": "Victoria",
-   "sitios": 61,
+   "sitios": 69,
    "fotos": 1,
    "primeros": [
     "Morne Seychellois",
     "National Museum of History",
+    "Kaz Zanana",
     "Museum of Natural History",
-    "St. Paul's Cathedral",
-    "Kaz Zanana"
+    "St. Paul's Cathedral"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 485
+   "ms": 270
   },
   {
    "cc": "SC",
    "ciudad": "isla",
    "at": [
-    51.165,
-    -10.18
+    52.725,
+    -7
    ],
    "isla": true,
    "paises": [
     "SC"
    ],
-   "municipio": "Farquhar Group",
+   "municipio": "",
    "sitios": 0,
    "fotos": 0,
    "primeros": [],
@@ -9851,13 +10234,12 @@
     "pharmacy",
     "fuel",
     "food",
-    "hotel",
     "market",
     "atm",
     "hospital"
    ],
    "busca": "—",
-   "ms": 381
+   "ms": 125
   },
   {
    "cc": "SD",
@@ -9881,7 +10263,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 364
+   "ms": 640
   },
   {
    "cc": "SD",
@@ -9905,31 +10287,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 673
-  },
-  {
-   "cc": "SE",
-   "ciudad": "Estocolmo",
-   "at": [
-    18.071,
-    59.325
-   ],
-   "paises": [
-    "SE"
-   ],
-   "municipio": "Estocolmo",
-   "sitios": 1226,
-   "fotos": 79,
-   "primeros": [
-    "Museo-Vasa",
-    "Nationalmuseum",
-    "Museo Nobel",
-    "Palacio Real de Estocolmo",
-    "Museo Nórdico"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 980
+   "ms": 681
   },
   {
    "cc": "SE",
@@ -9953,7 +10311,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 895
+   "ms": 642
+  },
+  {
+   "cc": "SE",
+   "ciudad": "Estocolmo",
+   "at": [
+    18.071,
+    59.325
+   ],
+   "paises": [
+    "SE"
+   ],
+   "municipio": "Estocolmo",
+   "sitios": 1226,
+   "fotos": 79,
+   "primeros": [
+    "Museo-Vasa",
+    "Nationalmuseum",
+    "Museo Nobel",
+    "Palacio Real de Estocolmo",
+    "Museo Nórdico"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 658
   },
   {
    "cc": "SE",
@@ -9978,7 +10360,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 688
+   "ms": 291
   },
   {
    "cc": "SG",
@@ -9991,7 +10373,7 @@
     "SG"
    ],
    "municipio": "",
-   "sitios": 869,
+   "sitios": 879,
    "fotos": 43,
    "primeros": [
     "Jardín botánico de Singapur",
@@ -10002,7 +10384,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1136
+   "ms": 993
   },
   {
    "cc": "SG",
@@ -10015,7 +10397,7 @@
     "SG"
    ],
    "municipio": "",
-   "sitios": 763,
+   "sitios": 760,
    "fotos": 37,
    "primeros": [
     "Jardín botánico de Singapur",
@@ -10026,7 +10408,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 448
+   "ms": 892
   },
   {
    "cc": "SG",
@@ -10040,18 +10422,18 @@
     "SG"
    ],
    "municipio": "",
-   "sitios": 32,
+   "sitios": 34,
    "fotos": 1,
    "primeros": [
     "Jurong Bird Park",
     "Singapore Discovery Centre",
     "Jurong Hill Park",
-    "The Army Museum of Singapore",
-    "Jurong Central Park"
+    "Jurong Central Park",
+    "City Harvest Church"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 620
+   "ms": 731
   },
   {
    "cc": "SI",
@@ -10075,7 +10457,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 801
+   "ms": 600
   },
   {
    "cc": "SI",
@@ -10099,7 +10481,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 492
+   "ms": 361
   },
   {
    "cc": "SI",
@@ -10125,7 +10507,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 494
+   "ms": 336
   },
   {
    "cc": "SK",
@@ -10149,7 +10531,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 914
+   "ms": 1474
   },
   {
    "cc": "SK",
@@ -10174,7 +10556,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1352
+   "ms": 1599
   },
   {
    "cc": "SL",
@@ -10192,7 +10574,7 @@
    "primeros": [],
    "faltan": [],
    "busca": "—",
-   "ms": 901
+   "ms": 157
   },
   {
    "cc": "SL",
@@ -10211,12 +10593,12 @@
     "National Museum",
     "National Railway Museum",
     "The Cotton Tree",
-    "Tacaguma Chimpanzee Sanctuary",
-    "Leicester Peak"
+    "Leicester Peak",
+    "St. John's Maroon Church"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 933
+   "ms": 203
   },
   {
    "cc": "SN",
@@ -10240,7 +10622,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 368
+   "ms": 235
   },
   {
    "cc": "SN",
@@ -10265,7 +10647,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 305
+   "ms": 325
   },
   {
    "cc": "SN",
@@ -10290,30 +10672,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 211
-  },
-  {
-   "cc": "SO",
-   "ciudad": "Bosaso",
-   "at": [
-    49.183,
-    11.283
-   ],
-   "paises": [
-    "SO"
-   ],
-   "municipio": "Bosaso",
-   "sitios": 1,
-   "fotos": 0,
-   "primeros": [
-    "Bosaso Range Rear Lighthouse"
-   ],
-   "faltan": [
-    "pharmacy",
-    "atm"
-   ],
-   "busca": "primero",
-   "ms": 392
+   "ms": 367
   },
   {
    "cc": "SO",
@@ -10337,7 +10696,30 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 503
+   "ms": 861
+  },
+  {
+   "cc": "SO",
+   "ciudad": "Bosaso",
+   "at": [
+    49.183,
+    11.283
+   ],
+   "paises": [
+    "SO"
+   ],
+   "municipio": "Bosaso",
+   "sitios": 1,
+   "fotos": 0,
+   "primeros": [
+    "Bosaso Range Rear Lighthouse"
+   ],
+   "faltan": [
+    "pharmacy",
+    "atm"
+   ],
+   "busca": "primero",
+   "ms": 603
   },
   {
    "cc": "SO",
@@ -10362,31 +10744,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 392
-  },
-  {
-   "cc": "SR",
-   "ciudad": "Lelydorp",
-   "at": [
-    -55.217,
-    5.697
-   ],
-   "paises": [
-    "SR"
-   ],
-   "municipio": "Lelydorp",
-   "sitios": 9,
-   "fotos": 0,
-   "primeros": [
-    "Butterfly Plantation",
-    "Willem",
-    "Asmodikromo Giman",
-    "Masdjid Rukun Muljo Islam",
-    "Neotropical Butterfly Park"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 205
+   "ms": 121
   },
   {
    "cc": "SR",
@@ -10410,7 +10768,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 532
+   "ms": 87
+  },
+  {
+   "cc": "SR",
+   "ciudad": "Lelydorp",
+   "at": [
+    -55.217,
+    5.697
+   ],
+   "paises": [
+    "SR"
+   ],
+   "municipio": "Lelydorp",
+   "sitios": 9,
+   "fotos": 0,
+   "primeros": [
+    "Butterfly Plantation",
+    "Willem",
+    "Asmodikromo Giman",
+    "Masdjid Rukun Muljo Islam",
+    "Neotropical Butterfly Park"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 87
   },
   {
    "cc": "SS",
@@ -10434,7 +10816,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 388
+   "ms": 228
   },
   {
    "cc": "SS",
@@ -10460,7 +10842,7 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 388
+   "ms": 224
   },
   {
    "cc": "ST",
@@ -10484,7 +10866,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1054
+   "ms": 795
   },
   {
    "cc": "ST",
@@ -10509,7 +10891,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1054
+   "ms": 795
   },
   {
    "cc": "SV",
@@ -10533,7 +10915,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1136
+   "ms": 1070
   },
   {
    "cc": "SV",
@@ -10557,7 +10939,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1151
+   "ms": 1117
   },
   {
    "cc": "SV",
@@ -10582,7 +10964,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 455
+   "ms": 437
   },
   {
    "cc": "SY",
@@ -10606,7 +10988,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 579
+   "ms": 474
   },
   {
    "cc": "SY",
@@ -10630,7 +11012,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 336
+   "ms": 193
   },
   {
    "cc": "SY",
@@ -10655,31 +11037,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 341
-  },
-  {
-   "cc": "SZ",
-   "ciudad": "Mbabane",
-   "at": [
-    31.133,
-    -26.317
-   ],
-   "paises": [
-    "SZ"
-   ],
-   "municipio": "Inkhundla Mbabane",
-   "sitios": 8,
-   "fotos": 0,
-   "primeros": [
-    "Indingilizi Art & Craft Gallery",
-    "Gobholo Cave",
-    "Art Centre",
-    "Bahle Gallery",
-    "Holy Resurrection church"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 430
+   "ms": 169
   },
   {
    "cc": "SZ",
@@ -10696,14 +11054,38 @@
    "fotos": 0,
    "primeros": [
     "Swaziland National Museum",
+    "Execution Hill",
+    "Mlilwane Wildlife Sanctuary",
     "Mlilwane Wildlife Sanctuary Entrance",
-    "Poacher's Point",
-    "Lozitha Palace",
-    "Bird's Eye"
+    "Poacher's Point"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 306
+   "ms": 279
+  },
+  {
+   "cc": "SZ",
+   "ciudad": "Mbabane",
+   "at": [
+    31.133,
+    -26.317
+   ],
+   "paises": [
+    "SZ"
+   ],
+   "municipio": "Inkhundla Mbabane",
+   "sitios": 8,
+   "fotos": 0,
+   "primeros": [
+    "Indingilizi Art & Craft Gallery",
+    "Holy Resurrection church",
+    "Gobholo Cave",
+    "Art Centre",
+    "Bahle Gallery"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 291
   },
   {
    "cc": "TD",
@@ -10723,7 +11105,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 477
+   "ms": 298
   },
   {
    "cc": "TD",
@@ -10748,7 +11130,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 512
+   "ms": 310
   },
   {
    "cc": "TG",
@@ -10771,7 +11153,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 561
+   "ms": 457
   },
   {
    "cc": "TG",
@@ -10789,14 +11171,14 @@
    "fotos": 0,
    "primeros": [
     "Musée National",
-    "Centre Atebai",
     "Monument de l'Indépendance",
-    "Galerie Coin du Terroir",
-    "Musée International d'Art d'Afrique du Golfe de Guinée (MIAA)"
+    "Marché des Féticheurs",
+    "Centre Atebai",
+    "Galerie Coin du Terroir"
    ],
    "faltan": [],
    "busca": "puesto 2: National Museum",
-   "ms": 662
+   "ms": 535
   },
   {
    "cc": "TH",
@@ -10820,7 +11202,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 794
+   "ms": 607
   },
   {
    "cc": "TH",
@@ -10844,7 +11226,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 996
+   "ms": 929
   },
   {
    "cc": "TH",
@@ -10868,31 +11250,7 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 519
-  },
-  {
-   "cc": "TJ",
-   "ciudad": "Dusambé",
-   "at": [
-    68.786,
-    38.573
-   ],
-   "paises": [
-    "TJ"
-   ],
-   "municipio": "Dusambé",
-   "sitios": 72,
-   "fotos": 2,
-   "primeros": [
-    "Museo nacional de Tayikistán",
-    "Palacio de la Nación",
-    "Dushanbe Flagpole",
-    "Музей музыкальной культуры им. З.Шахиди",
-    "Зоологический музей ИЗИПа"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 615
+   "ms": 487
   },
   {
    "cc": "TJ",
@@ -10916,7 +11274,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 254
+   "ms": 277
+  },
+  {
+   "cc": "TJ",
+   "ciudad": "Dusambé",
+   "at": [
+    68.786,
+    38.573
+   ],
+   "paises": [
+    "TJ"
+   ],
+   "municipio": "Dusambé",
+   "sitios": 72,
+   "fotos": 2,
+   "primeros": [
+    "Museo nacional de Tayikistán",
+    "Palacio de la Nación",
+    "Dushanbe Flagpole",
+    "Музей музыкальной культуры им. З.Шахиди",
+    "Зоологический музей ИЗИПа"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 511
   },
   {
    "cc": "TK",
@@ -10944,7 +11326,7 @@
     "hospital"
    ],
    "busca": "primero",
-   "ms": 373
+   "ms": 145
   },
   {
    "cc": "TL",
@@ -10968,27 +11350,29 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 631
+   "ms": 271
   },
   {
    "cc": "TL",
-   "ciudad": "Maliana",
+   "ciudad": "Lospalos",
    "at": [
-    125.22,
-    -8.992
+    126.997,
+    -8.525
    ],
    "paises": [
     "TL"
    ],
-   "municipio": "Maliana",
-   "sitios": 0,
+   "municipio": "Lospalos",
+   "sitios": 3,
    "fotos": 0,
-   "primeros": [],
-   "faltan": [
-    "atm"
+   "primeros": [
+    "Fataluku House",
+    "Herois",
+    "New market"
    ],
-   "busca": "—",
-   "ms": 564
+   "faltan": [],
+   "busca": "primero",
+   "ms": 271
   },
   {
    "cc": "TM",
@@ -11012,7 +11396,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 236
+   "ms": 420
   },
   {
    "cc": "TM",
@@ -11036,7 +11420,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 413
+   "ms": 427
   },
   {
    "cc": "TM",
@@ -11065,7 +11449,7 @@
     "hospital"
    ],
    "busca": "primero",
-   "ms": 164
+   "ms": 192
   },
   {
    "cc": "TN",
@@ -11089,7 +11473,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 502
+   "ms": 302
   },
   {
    "cc": "TN",
@@ -11113,7 +11497,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 359
+   "ms": 297
   },
   {
    "cc": "TN",
@@ -11138,7 +11522,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 291
+   "ms": 283
   },
   {
    "cc": "TO",
@@ -11162,7 +11546,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 559
+   "ms": 376
   },
   {
    "cc": "TO",
@@ -11195,31 +11579,7 @@
     "hospital"
    ],
    "busca": "primero",
-   "ms": 281
-  },
-  {
-   "cc": "TR",
-   "ciudad": "Estambul",
-   "at": [
-    28.976,
-    41.006
-   ],
-   "paises": [
-    "TR"
-   ],
-   "municipio": "Estambul",
-   "sitios": 1726,
-   "fotos": 153,
-   "primeros": [
-    "Santa Sofía",
-    "Gran Bazar",
-    "Mezquita Azul",
-    "Palacio de Topkapı",
-    "Bizancio"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 945
+   "ms": 266
   },
   {
    "cc": "TR",
@@ -11244,7 +11604,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 937
+   "ms": 686
+  },
+  {
+   "cc": "TR",
+   "ciudad": "Estambul",
+   "at": [
+    28.976,
+    41.006
+   ],
+   "paises": [
+    "TR"
+   ],
+   "municipio": "Estambul",
+   "sitios": 1726,
+   "fotos": 153,
+   "primeros": [
+    "Santa Sofía",
+    "Gran Bazar",
+    "Mezquita Azul",
+    "Palacio de Topkapı",
+    "Bizancio"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 724
   },
   {
    "cc": "TR",
@@ -11271,7 +11655,7 @@
     "hospital"
    ],
    "busca": "primero",
-   "ms": 724
+   "ms": 457
   },
   {
    "cc": "TT",
@@ -11295,7 +11679,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 670
+   "ms": 625
   },
   {
    "cc": "TT",
@@ -11319,7 +11703,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 161
+   "ms": 262
   },
   {
    "cc": "TV",
@@ -11347,7 +11731,7 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 383
+   "ms": 202
   },
   {
    "cc": "TW",
@@ -11371,7 +11755,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 972
+   "ms": 660
   },
   {
    "cc": "TW",
@@ -11395,7 +11779,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1447
+   "ms": 1018
   },
   {
    "cc": "TW",
@@ -11420,7 +11804,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 865
+   "ms": 395
   },
   {
    "cc": "TZ",
@@ -11444,7 +11828,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 686
+   "ms": 836
   },
   {
    "cc": "TZ",
@@ -11468,7 +11852,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 453
+   "ms": 755
   },
   {
    "cc": "TZ",
@@ -11493,7 +11877,7 @@
     "market"
    ],
    "busca": "primero",
-   "ms": 318
+   "ms": 355
   },
   {
    "cc": "UA",
@@ -11517,7 +11901,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 699
+   "ms": 592
   },
   {
    "cc": "UA",
@@ -11541,7 +11925,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1087
+   "ms": 696
   },
   {
    "cc": "UA",
@@ -11562,7 +11946,31 @@
     "hospital"
    ],
    "busca": "—",
-   "ms": 564
+   "ms": 585
+  },
+  {
+   "cc": "UG",
+   "ciudad": "Entebbe",
+   "at": [
+    32.46,
+    0.05
+   ],
+   "paises": [
+    "UG"
+   ],
+   "municipio": "Entebbe",
+   "sitios": 9,
+   "fotos": 0,
+   "primeros": [
+    "Uganda Wildlife Conservation Education Centre (UWEC)",
+    "Entebbe Botanical Gardens",
+    "Horizon Resort",
+    "Uganda Wildlife Conservation Education Centre",
+    "Ndugu Boutique Art Gallery"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 388
   },
   {
    "cc": "UG",
@@ -11581,36 +11989,12 @@
     "Mezquita Nacional de Uganda",
     "Uganda Museum",
     "C.N KIKONYOGO MONEY MUSEUM",
-    "Buganda Kingdom museum",
-    "UGANDA POLICE MUSEUM"
+    "Namirembe Cathedral",
+    "Naguru Hill"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 721
-  },
-  {
-   "cc": "UG",
-   "ciudad": "Entebbe",
-   "at": [
-    32.46,
-    0.05
-   ],
-   "paises": [
-    "UG"
-   ],
-   "municipio": "Entebbe",
-   "sitios": 9,
-   "fotos": 0,
-   "primeros": [
-    "Horizon Resort",
-    "Uganda Wildlife Conservation Education Centre (UWEC)",
-    "Uganda Wildlife Conservation Education Centre",
-    "Ndugu Boutique Art Gallery",
-    "Destroyed Buildings"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 394
+   "ms": 776
   },
   {
    "cc": "US",
@@ -11623,7 +12007,7 @@
     "US"
    ],
    "municipio": "Washington D. C.",
-   "sitios": 2486,
+   "sitios": 2495,
    "fotos": 1079,
    "primeros": [
     "Capitolio de los Estados Unidos",
@@ -11634,7 +12018,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1793
+   "ms": 2605
   },
   {
    "cc": "US",
@@ -11648,7 +12032,7 @@
    ],
    "municipio": "Nueva York",
    "sitios": 4615,
-   "fotos": 1978,
+   "fotos": 1975,
    "primeros": [
     "Brooklyn Bridge",
     "Estatua de la Libertad",
@@ -11658,7 +12042,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 2177
+   "ms": 2809
   },
   {
    "cc": "US",
@@ -11683,7 +12067,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1064
+   "ms": 2071
   },
   {
    "cc": "UY",
@@ -11707,7 +12091,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1702
+   "ms": 2634
   },
   {
    "cc": "UY",
@@ -11732,7 +12116,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1139
+   "ms": 1053
   },
   {
    "cc": "UY",
@@ -11758,31 +12142,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1035
-  },
-  {
-   "cc": "UZ",
-   "ciudad": "Samarcanda",
-   "at": [
-    66.976,
-    39.655
-   ],
-   "paises": [
-    "UZ"
-   ],
-   "municipio": "Samarcanda",
-   "sitios": 83,
-   "fotos": 12,
-   "primeros": [
-    "Registán",
-    "Go'ri Amir",
-    "Bibi Xonim masjidi",
-    "Ulug'bek rasadxonasi",
-    "Shaji Zinda (Complejo monumental)"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 409
+   "ms": 1044
   },
   {
    "cc": "UZ",
@@ -11806,7 +12166,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 509
+   "ms": 683
+  },
+  {
+   "cc": "UZ",
+   "ciudad": "Samarcanda",
+   "at": [
+    66.976,
+    39.655
+   ],
+   "paises": [
+    "UZ"
+   ],
+   "municipio": "Samarcanda",
+   "sitios": 83,
+   "fotos": 12,
+   "primeros": [
+    "Registán",
+    "Go'ri Amir",
+    "Bibi Xonim masjidi",
+    "Ulug'bek rasadxonasi",
+    "Shaji Zinda (Complejo monumental)"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 452
   },
   {
    "cc": "VC",
@@ -11830,7 +12214,32 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 569
+   "ms": 344
+  },
+  {
+   "cc": "VC",
+   "ciudad": "isla",
+   "at": [
+    -61.455,
+    12.6
+   ],
+   "isla": true,
+   "paises": [
+    "VC"
+   ],
+   "municipio": "Grenadines",
+   "sitios": 3,
+   "fotos": 0,
+   "primeros": [
+    "Fort Basin",
+    "Mount Taboi",
+    "Chatham Lookout"
+   ],
+   "faltan": [
+    "hospital"
+   ],
+   "busca": "primero",
+   "ms": 342
   },
   {
    "cc": "VE",
@@ -11854,7 +12263,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 595
+   "ms": 373
   },
   {
    "cc": "VE",
@@ -11878,7 +12287,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 698
+   "ms": 618
   },
   {
    "cc": "VE",
@@ -11897,7 +12306,7 @@
    "primeros": [],
    "faltan": [],
    "busca": "—",
-   "ms": 238
+   "ms": 268
   },
   {
    "cc": "VI",
@@ -11921,7 +12330,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 447
+   "ms": 356
   },
   {
    "cc": "VI",
@@ -11946,31 +12355,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 333
-  },
-  {
-   "cc": "VN",
-   "ciudad": "Ciudad Ho Chi Minh",
-   "at": [
-    106.717,
-    10.774
-   ],
-   "paises": [
-    "VN"
-   ],
-   "municipio": "Ciudad Ho Chi Minh",
-   "sitios": 286,
-   "fotos": 60,
-   "primeros": [
-    "Landmark 81 Luxury",
-    "Palacio de la Reunificacion",
-    "Bitexco Financial Tower",
-    "Opera Saigon",
-    "Ayuntamiento de Ciudad Ho Chi Minh"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 1269
+   "ms": 182
   },
   {
    "cc": "VN",
@@ -11994,7 +12379,31 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 1246
+   "ms": 756
+  },
+  {
+   "cc": "VN",
+   "ciudad": "Ciudad Ho Chi Minh",
+   "at": [
+    106.717,
+    10.774
+   ],
+   "paises": [
+    "VN"
+   ],
+   "municipio": "Ciudad Ho Chi Minh",
+   "sitios": 286,
+   "fotos": 60,
+   "primeros": [
+    "Landmark 81 Luxury",
+    "Palacio de la Reunificacion",
+    "Bitexco Financial Tower",
+    "Opera Saigon",
+    "Ayuntamiento de Ciudad Ho Chi Minh"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 872
   },
   {
    "cc": "VN",
@@ -12015,7 +12424,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 928
+   "ms": 688
   },
   {
    "cc": "VU",
@@ -12039,7 +12448,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 505
+   "ms": 483
   },
   {
    "cc": "VU",
@@ -12063,7 +12472,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 111
+   "ms": 104
   },
   {
    "cc": "VU",
@@ -12089,7 +12498,7 @@
     "hospital"
    ],
    "busca": "—",
-   "ms": 1
+   "ms": 2
   },
   {
    "cc": "WS",
@@ -12113,7 +12522,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 490
+   "ms": 371
   },
   {
    "cc": "WS",
@@ -12143,7 +12552,7 @@
     "atm"
    ],
    "busca": "primero",
-   "ms": 259
+   "ms": 366
   },
   {
    "cc": "XK",
@@ -12167,7 +12576,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 330
+   "ms": 168
   },
   {
    "cc": "XK",
@@ -12191,7 +12600,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 279
+   "ms": 245
   },
   {
    "cc": "YE",
@@ -12215,7 +12624,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 755
+   "ms": 624
   },
   {
    "cc": "YE",
@@ -12239,7 +12648,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 827
+   "ms": 434
   },
   {
    "cc": "YE",
@@ -12264,7 +12673,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 657
+   "ms": 429
   },
   {
    "cc": "ZA",
@@ -12282,13 +12691,13 @@
    "primeros": [
     "Castle of Good Hope",
     "Observatorio Astronómico Sudafricano",
-    "Mostert's Mill",
     "Auwal Masjid",
+    "Mostert's Mill",
     "Groote Schuur"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 613
+   "ms": 533
   },
   {
    "cc": "ZA",
@@ -12301,8 +12710,8 @@
     "ZA"
    ],
    "municipio": "Tshwane",
-   "sitios": 233,
-   "fotos": 48,
+   "sitios": 232,
+   "fotos": 47,
    "primeros": [
     "Voortrekker Monument",
     "Melrose House Museum",
@@ -12312,7 +12721,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 363
+   "ms": 398
   },
   {
    "cc": "ZA",
@@ -12339,7 +12748,7 @@
     "hospital"
    ],
    "busca": "primero",
-   "ms": 313
+   "ms": 244
   },
   {
    "cc": "ZM",
@@ -12356,14 +12765,14 @@
    "fotos": 0,
    "primeros": [
     "Lusaka National Museum",
-    "Embassy Park Presidential Burial Site",
     "Gabon Disaster Memorial",
+    "Embassy Park Presidential Burial Site",
     "Water Trust",
     "Makeni House"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 280
+   "ms": 365
   },
   {
    "cc": "ZM",
@@ -12387,31 +12796,7 @@
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 280
-  },
-  {
-   "cc": "ZW",
-   "ciudad": "Bulawayo",
-   "at": [
-    28.567,
-    -20.167
-   ],
-   "paises": [
-    "ZW"
-   ],
-   "municipio": "Bulawayo",
-   "sitios": 15,
-   "fotos": 0,
-   "primeros": [
-    "The Natural History Museum of Zimbabwe",
-    "Bulawayo Railway Museum",
-    "The Cenotaph",
-    "The Art Grove Coffee Shop",
-    "Bajoy blues"
-   ],
-   "faltan": [],
-   "busca": "primero",
-   "ms": 451
+   "ms": 261
   },
   {
    "cc": "ZW",
@@ -12431,11 +12816,35 @@
     "Zimbabwe Museum of Human Sciences",
     "Museum of African liberation",
     "National Archives of Zimbabwe",
-    "Shona Sculpture Gallery"
+    "Harare Memorial"
    ],
    "faltan": [],
    "busca": "primero",
-   "ms": 452
+   "ms": 350
+  },
+  {
+   "cc": "ZW",
+   "ciudad": "Bulawayo",
+   "at": [
+    28.567,
+    -20.167
+   ],
+   "paises": [
+    "ZW"
+   ],
+   "municipio": "Bulawayo",
+   "sitios": 14,
+   "fotos": 0,
+   "primeros": [
+    "The Natural History Museum of Zimbabwe",
+    "Bulawayo Railway Museum",
+    "The Cenotaph",
+    "The Art Grove Coffee Shop",
+    "Water World Bulawayo"
+   ],
+   "faltan": [],
+   "busca": "primero",
+   "ms": 229
   }
  ]
 }
