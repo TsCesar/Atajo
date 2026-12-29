@@ -16,6 +16,8 @@ async function open(o = {}) {
   if (process.env.MOTOR === 'gl1') await p.addInitScript(() => localStorage.setItem('motor', 'gl1'));
   await fakeAndroid(p, { at: [-3.7038, 40.4168], store: { ajustes: { theme: 'light' } }, ...o });
   p.on('pageerror', (e) => { p.errs.push(e.message); console.log('   ERROR', e.stack.slice(0, 600)); });
+  // Leer una pantalla es leer la que se ve: mientras entra una y se va otra, están las dos
+  const leer = p.innerText.bind(p); p.innerText = async (q, x) => { if (/^\.page/.test(q)) { await p.waitForTimeout(60); await quieta(p); } return leer(q, x); };
   await p.goto(s.url); await p.waitForSelector('.find-box'); await p.waitForTimeout(600); return p;
 }
 /** Lo que no debe leer nadie: valores sin rellenar y códigos internos («ZZ» es el paquete de lo más conocido del mundo). */
@@ -32,8 +34,10 @@ const dec6 = (t) => { const o = []; let i = 0, x = 0, y = 0; const n = () => { l
 const link = (p, u) => p.evaluate((u) => window.__atajo('link', u), u);
 const plan = async (p, to) => { await link(p, `geo:${to[1]},${to[0]}`); await p.waitForSelector('text=Cómo llegar'); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card'); await p.waitForTimeout(700); };
 const log = (p) => p.evaluate(() => window.__log);
+/** Mientras una pantalla entra o se va hay dos en el documento: se espera a que quede la que se ve. */
+const quieta = (p) => p.waitForFunction(() => document.querySelectorAll('.layer').length <= 1 && !document.querySelector('.layer.gone'), null, { timeout: 5000 });
 /** Ajustes → una de sus pantallas (y, si se dice, una fila de esa pantalla). */
-const ajustes = async (p, ...rows) => { await p.click('[aria-label=Ajustes]'); for (const r of rows) await p.locator('.page-body .row', { has: p.locator(`.row-title:text-is("${r}")`) }).first().click(); };
+const ajustes = async (p, ...rows) => { await p.click('[aria-label=Ajustes]'); for (const r of rows) { await p.locator('.page-body .row', { has: p.locator(`.row-title:text-is("${r}")`) }).first().click(); await p.waitForTimeout(40); await quieta(p); } };
 /** Desliza el dedo de verdad (gesto táctil de Chrome) sobre un elemento. */
 /** Arrastre táctil real (eventos de toque de Chrome), por ejemplo para subir una hoja. */
 async function drag(p, x, y0, y1) {
@@ -66,9 +70,9 @@ const underBars = (p, ins) => p.evaluate((ins) => {
 }, ins);
 
 /** Conduce de verdad: posiciones GPS una a una a lo largo de una línea. */
-async function drive(p, pts, { v = 12, every = 90, until } = {}) {
+async function drive(p, pts, { v = 12, every = 90, until, desde = 0 } = {}) {
   const RAD = Math.PI / 180, D = (a, b) => Math.hypot((b[0] - a[0]) * Math.cos(a[1] * RAD), b[1] - a[1]) * 111195, B = (a, b) => (Math.atan2((b[0] - a[0]) * Math.cos(a[1] * RAD), b[1] - a[1]) / RAD + 360) % 360;
-  let t = await p.evaluate(() => Date.now());
+  let t = Math.max(desde, await p.evaluate(() => Date.now()));
   for (let i = 1; i < pts.length; i++) {
     const n = Math.max(1, Math.round(D(pts[i - 1], pts[i]) / v));
     for (let k = 1; k <= n; k++) {
@@ -512,11 +516,11 @@ await test('llegada según tus viajes: gráficos por vía y hora, viaje a viaje 
   const cells = { 'car|urbana|mediodia': { f: 1.18, min: 0.7, obs: 3000 }, 'car|autovia|mediodia': { f: 0.95, min: 0.8, obs: 5000 }, 'car|carretera|tarde': { f: 1.05, min: 0.75, obs: 200 } };
   const t0 = new Date('2026-12-20T10:00:00+01:00').getTime(), trip = (i, base, learned, real, personal) => ({ t: t0 + i * 3600e3, mode: 'car', km: 12.5, base, learned, real, personal, longStops: i === 4 ? 1 : 0, longStopS: i === 4 ? 900 : 0 });
   const p = await open({ store: { ajustes: { theme: 'light', etaLearn: true }, 'eta-modelo': { v: 1, cells, trips: 5, err: { base: 0, learned: 0, n: 0 } }, 'eta-viajes': [trip(0, 1200, 1200, 1500, false), trip(1, 1200, 1200, 1400, false), trip(2, 1200, 1200, 1380, false), trip(3, 1200, 1390, 1420, true), trip(4, 1000, 1150, 1180, true)] } });
-  await ajustes(p, 'Navegación', 'Cómo aciertan las llegadas'); await p.waitForSelector('.viz svg');
+  await ajustes(p, 'Navegación', 'Cómo aciertan las llegadas'); await p.waitForSelector('.dv');
   const t = await p.innerText('.page');
   assert.match(t, /En 2 viajes con previsión personal, el error medio fue del 2 % con tu previsión y del 15 % con la del servidor\. Con tan pocos viajes la comparación no es fiable\./, t.slice(0, 400));
-  const vals = await p.locator('.viz .viz-val').allTextContents(); assert.deepEqual(vals.slice(0, 2), ['+18 %', '−5 %'], 'ciudad y autovía');
-  assert.equal(await p.locator('.viz .viz-note').first().textContent(), 'Pocos datos', 'carretera: menos de 10 minutos observados');
+  const vals = await p.locator('.dv').first().locator('.dv-row').evaluateAll((l) => l.map((r) => { const a = r.querySelector('dt').getBoundingClientRect(), b = r.querySelector('dd').getBoundingClientRect(); return [r.querySelector('dt').innerText, r.querySelector('dd').innerText, Math.abs(a.top + a.height / 2 - (b.top + b.height / 2)) < 3, b.right]; }));
+  assert.deepEqual(vals.map((x) => x.slice(0, 2)), [['Ciudad', '+18 %'], ['Carretera', 'Pocos datos'], ['Autovía y autopista', '−5 %']], 'carretera: menos de 10 minutos observados'); assert.ok(vals.every((x) => x[2]) && new Set(vals.map((x) => Math.round(x[3]))).size === 1, `cada dato en el renglón de su nombre, y todos en la misma columna: ${JSON.stringify(vals)}`);
   assert.equal(await p.locator('.viz circle').count(), 5); assert.equal(await p.locator('.viz path').count(), 2, 'tu previsión solo en los viajes que la tenían');
   assert.match(t, /1 parada larga \(15 min, no cuentan\)/);
   await p.locator('.page .row [aria-label="Borrar este viaje"]').first().click(); await p.waitForSelector('text=Viaje borrado');
@@ -532,8 +536,8 @@ await test('qué ver: elegir sitios, itinerario por días con horas y presupuest
   await p.click('.xtools >> text=Itinerario (3)'); await p.waitForSelector('text=Incluir los 3 sitios que has elegido');
   // A pie y a menos de 4 km: el grafo de prueba es un recorte del centro de Madrid
   await p.fill('input[placeholder="Sin límite"]', '40'); await p.selectOption('.field:has-text("Cada comida") select', '12');
-  await p.click('.btn.main >> text=Preparar el viaje'); await p.waitForSelector('.tl-visit', { timeout: 40000 });
-  const t = await p.innerText('.page:last-of-type .page-body').catch(() => p.innerText('.page-body')); assert.match(t, /\d{1,2}:\d\d a \d{1,2}:\d\d/, 'cada visita con su hora'); assert.match(t, /min a pie/); assert.match(t, /Comida/);
+  await p.click('.btn.main >> text=Preparar el viaje'); await p.waitForSelector('.tl-visit', { timeout: 40000 }); await quieta(p);
+  const t = await p.innerText('.page-body'); assert.match(t, /\d{1,2}:\d\d a \d{1,2}:\d\d/, 'cada visita con su hora'); assert.match(t, /min a pie/); assert.match(t, /Comida/);
   assert.doesNotMatch(t, /Tiempos de viaje aproximados/, 'con conexión, los trayectos son por calles');
   // Una entrada escrita a mano se suma al total y a lo acumulado, y borrarla la vuelve a dejar sin confirmar
   const entradas = async () => +(/Entradas: ([\d,]+)/.exec(await p.innerText('.page-body'))?.[1] ?? '0').replace(',', '.'), antes = await entradas();
@@ -552,7 +556,7 @@ await test('tu plan: todo incluido y sin precios; un ajuste remoto apaga una fun
   assert.equal(await p.locator('.hero-sights').count(), 0, 'la función apagada no aparece');
   await ajustes(p, 'General', 'Cuenta y plan'); await p.waitForSelector('text=Durante el lanzamiento, Atajo es gratis y completo');
   const t = await p.innerText('.page'); assert.doesNotMatch(t, /€|\/mes|suscrib/i, 'ningún precio ni suscripción');
-  assert.match(t, /Qué ver cerca\s+Desactivada temporalmente/); assert.match(t, /No hay compras: esta versión no tiene ningún sistema de cobro/);
+  assert.match(t, /Qué ver cerca\s+Desactivada temporalmente/, t.slice(0, 300)); assert.match(t, /No hay compras: esta versión no tiene ningún sistema de cobro/);
   return p;
 });
 await test('sin WebGL 2: arranca con el motor de mapa anterior, dibuja, busca y navega', async () => {
@@ -580,7 +584,7 @@ await test('sin conexión: busca, calcula la ruta y navega con la región descar
   const p = await open({ world: { offline: () => off }, regions: { installed: [region] } });
   off = true; await net(p, false); await p.waitForSelector('text=Sin conexión: uso lo descargado');
   const before = calls.length;
-  await p.click('.find-box'); await p.fill('input[type=search]', 'museo del ferrocarril'); await p.waitForSelector('.search .row');
+  await p.click('.find-box'); await p.fill('input[type=search]', 'museo del ferrocarril'); await p.waitForSelector('.search .row:has-text("Museo")');
   assert.match(await p.textContent('.search .row >> nth=0'), /Museo del Ferrocarril/);
   await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(300);
   await plan(p, Z);
@@ -991,7 +995,7 @@ await test('viaje accesible: fuera lo que no lo es, aviso de lo que no se sabe; 
   await p.waitForSelector('.tl-visit:has-text("Panadería Recién Abierta")', { timeout: 15000 });
   const tablas = calls.filter((c) => /table|sources_to_targets/.test(c)); assert.ok(tablas.length <= 2, `vuelve a pedir toda la matriz: ${tablas.length} peticiones`);
   // Se pasa al segundo día y se ordena el primero
-  await p.click('[aria-label="Cambiar Panadería Recién Abierta"]'); await p.selectOption('.field:has-text("otro día") select', '1'); await p.waitForTimeout(300);
+  await p.click('[aria-label^="Mover Panadería Recién Abierta"]'); await p.selectOption('.field:has-text("otro día") select', '1'); await p.waitForTimeout(300);
   assert.match(await p.locator('.trip-day').nth(1).innerText(), /Panadería Recién Abierta/); assert.doesNotMatch(await p.locator('.trip-day').nth(0).innerText(), /Panadería Recién Abierta/);
   const ordenar = p.locator('text=Ordenar el día').first(); if (await ordenar.count()) { await ordenar.click(); await p.waitForSelector('text=/Ya está en el mejor orden|min menos de camino|Ordenado para llegar/'); }
   return p;
@@ -1097,7 +1101,8 @@ await test('camión: el calendario oficial y su velocidad llegan a la ruta que s
 });
 await test('ajustes: doce categorías, cada una abre lo suyo, y volver no se pierde', async () => {
   const p = await open(); await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head');
-  const names = ['General', 'Navegación', 'Vehículo', 'Mapas y descargas', 'Tráfico y alertas', 'Voz y sonidos', 'Paradas inteligentes', 'Atajo Explore', 'Apariencia', 'Privacidad y permisos', 'Almacenamiento y rendimiento', 'Información de la aplicación'];
+  const names = ['Navegación', 'Vehículo', 'Tráfico y alertas', 'Voz y sonidos', 'Paradas inteligentes', 'Atajo Explore', 'Mapas y descargas', 'General', 'Apariencia', 'Privacidad y permisos', 'Almacenamiento y rendimiento', 'Información de la aplicación'];
+  assert.deepEqual(await p.locator('.page-body .sec').allInnerTexts(), ['Conducir', 'Viajar', 'Atajo']);
   assert.deepEqual(await p.locator('.page-body .row-title').allInnerTexts(), names, 'las doce y en ese orden');
   for (const n of names) {
     const r = p.locator('.page-body .row', { has: p.locator(`.row-title:text-is("${n}")`) }).first(); assert.ok(await r.count(), `falta el apartado ${n}`);
@@ -1199,4 +1204,98 @@ await test('un cambio de estilo que llega con el dedo puesto espera a que se lev
   sigue(await dedos(p, arrastra(196, 330, 120, 60), 700), 120, 60, 'arrastre'); await p.waitForFunction(() => window.__estilos === 1, null, { timeout: 5000 }); assert.equal(await p.evaluate(() => window.__dedo), 0, 'se ha rehecho el mapa con el dedo puesto');
   await p.waitForFunction(() => window.__mapa.map.isStyleLoaded(), null, { timeout: 10000 }); return p;
 });
-await b.close(); s.close(); console.log(fails ? `${fails} fallos` : 'todo bien'); process.exit(fails ? 1 : 0);
+
+// Volver es volver: la pantalla de antes sigue ahí, por donde iba, y no otra igual desde el principio
+const fila = (p, t) => p.locator('.page-body .row', { has: p.locator(`.row-title:text-is("${t}")`) }).last();
+const atras = async (p, ms = 320) => { await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(ms); };
+const alto = (p) => p.evaluate(() => { const l = document.querySelectorAll('.page-body'); return l[l.length - 1].scrollTop; });
+await test('ajustes: al volver de una opción se está donde se estaba, con la misma pantalla y no otra nueva', async () => {
+  const p = await open({ h: 560 }); await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head');
+  for (const t of ['Mapas y descargas', 'Almacenamiento y rendimiento', 'Información de la aplicación']) {
+    await fila(p, t).scrollIntoViewIfNeeded(); await p.waitForTimeout(80); const y = await alto(p); assert.ok(y > 0, `«${t}» estaba a la vista sin mover la lista`);
+    await p.evaluate(() => { document.querySelector('.page').__misma = true; }); await fila(p, t).click(); await p.waitForFunction((t) => document.querySelector('.page-head h1')?.innerText === t && document.querySelectorAll('.page').length === 1, t);
+    assert.equal(await alto(p), 0, 'la pantalla nueva empieza por arriba'); await atras(p);
+    assert.equal(await p.locator('.page').count(), 1); assert.equal(await alto(p), y, `al volver de «${t}»`); assert.ok(await p.evaluate(() => document.querySelector('.page').__misma), 'la pantalla se ha vuelto a hacer');
+    const r = await fila(p, t).boundingBox(); assert.ok(r.y > 60 && r.y + r.height <= 561, `«${t}» no está a la vista`);
+  }
+  // Tres niveles, y cada uno por donde iba
+  await fila(p, 'Navegación').scrollIntoViewIfNeeded(); await fila(p, 'Navegación').click(); await p.waitForTimeout(320); await fila(p, 'Cómo aciertan las llegadas').scrollIntoViewIfNeeded(); const y1 = await alto(p);
+  await fila(p, 'Cómo aciertan las llegadas').click(); await p.waitForTimeout(320); await p.evaluate(() => { document.querySelector('.page-body').scrollTop = 300; }); await atras(p); assert.equal(await alto(p), y1); await atras(p);
+  assert.equal(await p.locator('.page-head h1').innerText(), 'Ajustes'); await atras(p); assert.equal(await p.locator('.page').count(), 0);
+  // Se cierra del todo y se vuelve a abrir: entonces sí, desde el principio
+  await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head'); assert.equal(await alto(p), 0); return p;
+});
+await test('la lista de resultados y el buscador, al volver de una ficha, siguen por donde iban', async () => {
+  const p = await open({ world: { datos: lugares } }); await buscar(p, 'farmacias'); await p.keyboard.press('Enter'); await p.waitForSelector('.sheet .row[data-id]', { timeout: 15000 }); await p.waitForTimeout(500);
+  const h = () => p.evaluate(() => { const b = document.querySelector('.sheet-body'); return { y: Math.round(b.scrollTop), top: Math.round(document.querySelector('.sheet').getBoundingClientRect().top) }; });
+  await p.evaluate(() => { document.querySelector('.sheet-body').scrollTop = 170; }); await p.waitForTimeout(150); const antes = await h(); assert.ok(antes.y > 60, `la lista no se ha movido: ${antes.y}`);
+  const id = await p.evaluate(() => { const b = document.querySelector('.sheet-body').getBoundingClientRect(); return [...document.querySelectorAll('.sheet .row[data-id]')].find((r) => r.getBoundingClientRect().top > b.top + 8 && r.getBoundingClientRect().bottom < b.bottom).dataset.id; });
+  await p.locator(`.sheet .row[data-id="${id}"] .row-hit`).click(); await p.waitForSelector('text=Cómo llegar'); await atras(p); await p.waitForSelector(`.sheet .row[data-id="${id}"]`); await p.waitForTimeout(400);
+  const luego = await h(); assert.ok(Math.abs(luego.y - antes.y) < 4 && Math.abs(luego.top - antes.top) < 4, `antes ${JSON.stringify(antes)}, después ${JSON.stringify(luego)}`); return p;
+});
+await test('cuánto se mueve la aplicación: lo que diga el teléfono, y se puede elegir', async () => {
+  const p = await open(); const m = () => p.evaluate(() => document.documentElement.dataset.motion); assert.notEqual(await m(), 'none');
+  await p.emulateMedia({ reducedMotion: 'reduce' }); await p.waitForFunction(() => document.documentElement.dataset.motion === 'none');
+  await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head'); assert.equal(await p.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect.target?.closest?.('.page')).length), 0, 'con el movimiento quitado algo se mueve');
+  await fila(p, 'Apariencia').click(); await p.click('.choice button:has-text("Todas")'); await p.waitForFunction(() => document.documentElement.dataset.motion === 'full'); await p.click('.choice button:has-text("Las justas")'); await p.waitForFunction(() => document.documentElement.dataset.motion === 'short'); return p;
+});
+// --- Itinerarios: preparar, cambiar y hacer el día ---------------------------------------------------------------------------
+/** Un viaje de un día por el centro de Madrid, ya preparado. */
+const viaje = async (o = {}) => { const p = await open({ world: { datos: lugares }, ...o }); await p.click('.hero-sights'); await p.waitForSelector('.xtools', { timeout: 20000 }); await p.click('.xtools >> text=Crear itinerario'); await p.waitForSelector('.btn.sticky'); return p; };
+const prepara = async (p) => { await p.click('.btn.sticky'); await p.waitForSelector('.tl-visit', { timeout: 40000 }); await p.waitForFunction(() => !document.querySelector('.prep')); await quieta(p); };
+const dia = (p) => p.locator('.trip-day').first().locator('.tl-visit').evaluateAll((l) => l.map((x) => [x.querySelector('b').innerText, x.querySelector('.sight-t span').innerText.split(' · ')[0]]));
+await test('preparar un viaje: se ve lo que se está haciendo de verdad, se puede cancelar, y en cuanto está listo sale', async () => {
+  const p = await viaje(); let suelta; const espera = new Promise((ok) => (suelta = ok)); await p.route(/sources_to_targets|table\/v1/, async (r) => { await espera; await r.fallback(); });
+  await p.click('.btn.sticky'); await p.waitForSelector('.prep.on', { timeout: 5000 }); await p.waitForFunction(() => /Calculando los trayectos/.test(document.querySelector('.prep')?.innerText ?? ''), null, { timeout: 15000 });
+  const hecho = await p.locator('.prep-bar').getAttribute('aria-valuenow'); assert.ok(+hecho > 0 && +hecho < 100, `progreso ${hecho}`); await p.waitForTimeout(1200); assert.equal(await p.locator('.prep-bar').getAttribute('aria-valuenow'), hecho, 'el progreso avanza sin que se haga nada');
+  assert.equal(await p.evaluate(() => window.__mapa.covered ?? true), true);
+  await p.click('.prep >> text=Cancelar'); await p.waitForFunction(() => !document.querySelector('.prep')); assert.equal(await p.locator('.tl-visit').count(), 0); assert.ok(await p.locator('.btn.sticky').isVisible(), 'el botón no ha vuelto');
+  // Con el gesto de volver, también
+  await p.click('.btn.sticky'); await p.waitForSelector('.prep.on'); await p.evaluate(() => window.__atajo('back')); await p.waitForFunction(() => !document.querySelector('.prep')); assert.match(await p.locator('.page-head h1').innerText(), /Preparar un viaje/);
+  suelta(); const t = Date.now(); await p.click('.btn.sticky'); await p.waitForSelector('.tl-visit', { timeout: 20000 }); const listo = Date.now() - t; await p.waitForFunction(() => !document.querySelector('.prep')); assert.ok(Date.now() - t - listo < 1500, 'la animación hace esperar con el viaje ya listo'); return p;
+});
+await test('cambiar un itinerario: la papelera pregunta y se puede deshacer; arrastrar por el asa cambia el orden y las horas; con teclado, igual', async () => {
+  const p = await viaje({ h: 1100 }); await prepara(p); const antes = await dia(p); assert.ok(antes.length >= 3, JSON.stringify(antes));
+  const bin = p.locator('.tl-visit').first().locator('.tl-bin'), asa = (n) => p.locator('.tl-visit').nth(n).locator('.tl-grip'), a = await bin.boundingBox(), g = await asa(0).boundingBox();
+  assert.ok(g.x - (a.x + a.width) >= 12, `la papelera y el asa están pegadas: ${g.x - (a.x + a.width)}`); assert.ok(Math.min(a.width, a.height, g.width, g.height) >= 44); assert.match(await bin.evaluate((e) => getComputedStyle(e).color), /rgb\(179, 38, 30\)/);
+  await bin.click(); await p.waitForSelector(`.tl-ask:has-text("${antes[0][0]}")`); assert.deepEqual(await dia(p), antes, 'se quita sin preguntar'); await p.click('.tl-ask >> text=No'); assert.equal(await p.locator('.tl-ask').count(), 0);
+  await bin.click(); await p.click('.tl-ask .btn.danger'); await p.waitForFunction((n) => document.querySelector('.trip-day .tl-visit b').innerText !== n, antes[0][0]); assert.equal((await dia(p)).length, antes.length - 1);
+  await p.click('.toast >> text=Deshacer'); await p.waitForFunction((n) => document.querySelector('.trip-day .tl-visit b').innerText === n, antes[0][0]); assert.deepEqual(await dia(p), antes);
+  // Arrastrar: la primera, detrás de la tercera. Mientras se arrastra se ve dónde va a caer y no ha cambiado nada
+  const cdp = await p.context().newCDPSession(p), h = await asa(0).boundingBox(), t3 = await p.locator('.tl-visit').nth(2).boundingBox(), x = h.x + h.width / 2, y0 = h.y + h.height / 2, y1 = t3.y + t3.height - 4;
+  const dedo = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  await dedo('touchStart', y0); await p.waitForTimeout(260); assert.equal(await p.locator('.tl-visit.lift').count(), 1, 'al mantener pulsado no se levanta');
+  for (let i = 1; i <= 10; i++) { await dedo('touchMove', y0 + ((y1 - y0) * i) / 10); await p.waitForTimeout(20); }
+  assert.equal(await p.locator('.drop-line.see').count(), 1); assert.deepEqual(await dia(p), antes); const raya = await p.locator('.drop-line').boundingBox(); assert.ok(Math.abs(raya.y - (t3.y + t3.height)) < 12, `la raya está en ${raya.y} y va a caer en ${t3.y + t3.height}`);
+  await dedo('touchEnd'); await p.waitForTimeout(500); const luego = await dia(p);
+  assert.deepEqual(luego.map((v) => v[0]).slice(0, 3), [antes[1][0], antes[2][0], antes[0][0]]); const min = (h) => { const [a, b] = h.split(' a ')[0].split(':').map(Number); return a * 60 + b; }; assert.ok(luego.every((v, i) => !i || min(v[1]) > min(luego[i - 1][1])), `horas sin orden: ${JSON.stringify(luego)}`); assert.notEqual(luego[2][1], antes[0][1], 'no se han vuelto a calcular las horas');
+  assert.equal(await p.locator('.tl-more').count(), 0, 'soltar el asa ha contado como pulsarla'); assert.match(await p.locator('.sr[role=status]').innerText(), new RegExp(`${antes[0][0]}: puesto 3 de`));
+  // Sin arrastrar: con las flechas del teclado y con botones
+  await asa(2).focus(); await p.keyboard.press('ArrowUp'); await p.waitForTimeout(200); assert.deepEqual((await dia(p)).map((v) => v[0]).slice(0, 3), [antes[1][0], antes[0][0], antes[2][0]]);
+  await asa(1).click(); await p.click('.tl-more >> text=Antes'); await p.waitForTimeout(200); assert.deepEqual((await dia(p)).map((v) => v[0]).slice(0, 3), antes.map((v) => v[0]).slice(0, 3)); return p;
+});
+await test('el día de un viaje, visita a visita: al llegar se para todo y se enseña el sitio; se sigue cuando se pide', async () => {
+  const p = await viaje(); await prepara(p);
+  // El recorte de calles de las pruebas no une los otros tres
+  for (const n of ['Mirador de la Colina', 'Palacio sin Datos', 'Torre de los Escalones']) { await p.click(`[aria-label="Quitar ${n}"]`); await p.click('.tl-ask .btn.danger'); await p.waitForTimeout(250); }
+  const nombres = (await dia(p)).map((v) => v[0]); assert.deepEqual(nombres, ['Iglesia del Encargo', 'Museo de la Prueba']);
+  await p.locator('.trip-day-h >> text=Empezar').first().click(); await p.waitForSelector('.route-card', { timeout: 20000 }); await p.waitForTimeout(400); await p.locator('.start .main, .start button').first().click(); await p.waitForSelector('.sign', { timeout: 20000 });
+  const linea = () => p.evaluate(async () => { const s = window.__mapa.map.getSource('route'), d = (await s.getData?.()) ?? s._data; return (d.features ?? [d]).filter((f) => f.geometry.type === 'LineString').flatMap((f) => f.geometry.coordinates); });
+  // El reloj de las posiciones va por delante del de verdad: se anda a paso de persona sin tardar lo que una persona
+  let reloj = 0; const llega = async () => { const l = await linea(), D = (a, b) => Math.hypot((b[0] - a[0]) * 0.761, b[1] - a[1]) * 111195; reloj = Math.max(reloj, Date.now()); const m = l.reduce((n, q, i) => (i ? n + Math.max(1, Math.round(D(l[i - 1], q) / 1.4)) : 0), 0); await drive(p, l, { v: 1.4, every: 12, desde: reloj }); reloj += m * 1000; const f = l[l.length - 1]; for (let i = 0; i < 6 && !(await p.locator('.page.visit').count()); i++) { reloj += 1000; await p.evaluate(([x, y, t]) => window.__atajo('loc', { lat: y, lng: x, acc: 5, speed: 0, brg: null, t, src: 'gps' }), [...f, reloj]); await p.waitForTimeout(500); } };
+  await llega(); await p.waitForSelector('.page.visit', { timeout: 15000 }); await quieta(p); let t = await p.innerText('.page.visit');
+  assert.match(t, /¡Has llegado!/); assert.match(t, new RegExp(nombres[0])); assert.match(t, /de visita, más o menos/); assert.match(t, new RegExp(`Después: ${nombres[1]}`)); assert.equal(await p.locator('.visit-go .btn').count(), 2); assert.match(t, /Ver información del lugar[\s\S]*Continuar ruta/);
+  assert.equal(await p.locator('.sign').count(), 0, 'la navegación sigue detrás'); assert.equal((await log(p)).ends > 0 || (await p.evaluate(() => document.querySelector('.nav') === null)), true);
+  // Mientras se visita no se calcula nada ni se arranca solo
+  calls.length = 0; for (let i = 0; i < 5; i++) { reloj += 1000; await p.evaluate(([x, y, i, t]) => window.__atajo('loc', { lat: y + i * 0.0003, lng: x, acc: 5, speed: 1, brg: 0, t, src: 'gps' }), [-3.7038, 40.4168, i, reloj]); await p.waitForTimeout(300); }
+  assert.ok(!calls.some((c) => /valhalla.*route|osrm/.test(c)), 'ha calculado rutas durante la visita'); assert.equal(await p.locator('.page.visit').count(), 1, 'ha seguido sola');
+  // La ficha, y de vuelta a la visita
+  await p.click('text=Ver información del lugar'); await p.waitForSelector(`.page-head h1:text-is("${nombres[0]}")`); await atras(p, 400); assert.equal(await p.locator('.page.visit').count(), 1);
+  // Se cierra la aplicación y se vuelve a abrir: el día sigue donde estaba
+  assert.equal((await p.evaluate(() => JSON.parse(localStorage.getItem('recorrido')))).state, 'here'); await atras(p, 400); await p.waitForSelector(`.outing:has-text("Estás en ${nombres[0]}")`);
+  await p.click('.outing >> text=Continuar ruta'); await p.waitForSelector('.sign', { timeout: 20000 }); assert.equal(await p.locator('.page').count(), 0, 'el mapa no ha vuelto'); assert.ok(calls.filter((c) => /valhalla.*route/.test(c)).length >= 1, 'no ha calculado el tramo desde donde se está'); assert.match(await p.innerText('.nav'), /\d{1,2}:\d\d/, 'sin hora de llegada');
+  await llega(); await p.waitForSelector(`.page.visit h1:text-is("${nombres[1]}")`, { timeout: 15000 }); await quieta(p);
+  // Es la última: se acaba el día, y no queda nada en marcha
+  assert.doesNotMatch(await p.innerText('.page.visit'), /Después:|Continuar ruta/); await p.click('text=Terminar el día'); await p.waitForSelector('text=/día 1: hecho\\. 2 visitas/'); await p.waitForFunction(() => !document.querySelector('.page')); assert.equal(await p.evaluate(() => localStorage.getItem('recorrido')), null); assert.equal(await p.locator('.outing').count(), 0); return p;
+});
+await b.close(); s.close(); console.log(fails ? `${fails} fallos` : 'todo bien'); process.exit(fails ? 1 : 0);await p.waitForTimeout(350); 

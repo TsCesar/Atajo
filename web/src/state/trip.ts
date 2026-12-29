@@ -64,7 +64,8 @@ export const isKept = (id: string) => trips.value.some((x) => x.id === id);
 export const openKept = (t: SavedTrip): SavedTrip => rebuild({ ...t, parts: t.parts.map((p) => ({ ...p, mx: fix(p.mx) })) });
 
 export const trip = signal<SavedTrip | null>(null);
-export const building = signal<{ step: string } | null>(null);
+/** Qué se está haciendo y cuántas de las cosas que hay que hacer están hechas: lo que se enseña es lo que pasa. */
+export const building = signal<{ step: string; done: number; total: number } | null>(null);
 let ctl: AbortController | null = null;
 export const cancelTrip = () => { ctl?.abort(); building.value = null; };
 
@@ -81,16 +82,18 @@ export const HERE = ['Mi ubicación', 'Centro del mapa'];
 /** Calcula un viaje entero. Lanza si no hay nada que ver en ninguna etapa. */
 export async function buildTrip(f: TripForm, id = `v${Date.now().toString(36)}`): Promise<SavedTrip> {
   ctl?.abort();
-  const c = (ctl = new AbortController()), g = c.signal, parts: Part[] = [];
+  const c = (ctl = new AbortController()), g = c.signal, parts: Part[] = [], total = 2 + f.stages.length * 2;
+  let done = 0;
+  const at = (step: string) => { if (!g.aborted) building.value = { step, done: done++, total }; };
   try {
-    building.value = { step: 'Preparando el viaje' };
+    at('Preparando el viaje');
     // «Viaje a León», no «Viaje a Mi ubicación»
     f = { ...f, stages: await Promise.all(f.stages.map(async (x) => (HERE.includes(x.name) ? { ...x, name: (await atlas.muniAt(x.at, g).catch(() => null))?.name.split('/')[0].trim() || (await gazetteer())?.nearest(x.at)?.name || x.name } : x))) };
     const { perKm, from } = await fuelPerKm(f.stages[0].at, f.mode), [y, m, d] = f.date.split('-').map(Number);
     let day = 0, money = f.budget;
     for (let i = 0; i < f.stages.length; i++) {
       const st = f.stages[i];
-      building.value = { step: `Buscando qué ver en ${st.name}` };
+      at(`Buscando qué ver en ${st.name}`);
       let all = (await sightsIn(f.maxKm > 12 ? { k: 'near', at: st.at } : { k: 'dest', at: st.at, name: st.name }, g)).list;
       if (f.maxKm > 15) all = dedupe([...all, ...(await getaways(st.at, f.maxKm * 1000, g).catch(() => []))]);
       const mine = f.usePicks ? picks.value.filter((s) => dist(s.at, st.at) < Math.max(30000, f.maxKm * 1500)) : [];
@@ -102,7 +105,7 @@ export async function buildTrip(f: TripForm, id = `v${Date.now().toString(36)}`)
         freeOnly: f.freeOnly, knownPrice: f.knownPrice, budget: money === null ? undefined : Math.max(0, (money - (move?.cost ?? 0)) * (later ? here : 1)), meal: f.meal, parking: f.parking, night: f.night, perKm, lunch: f.lunch, dinner: f.dinner, access: f.access, rest: f.rest, people: Math.max(1, f.people), must: mine.map((s) => s.id), delay: move ? Math.max(0, Math.min(f.minutes * 0.7, move.min + clockShift(f.stages[i - 1].at, st.at, new Date(y, m - 1, d + day).getTime()))) : 0,
       };
       const cand = candidates(all, prefs);
-      building.value = { step: `Calculando los trayectos en ${st.name}` };
+      at(`Calculando los trayectos en ${st.name}`);
       const mx = cand.length ? await matrixFor([st.at, ...cand.map((s) => s.at)], f.mode, g) : straight([st.at], f.mode);
       // La última noche de una etapa que no es la última también se paga: se cuenta en el traslado
       const t = planTrip(cand, mx, prefs), extra = i < f.stages.length - 1 ? f.night / prefs.people : 0;
@@ -112,7 +115,7 @@ export async function buildTrip(f: TripForm, id = `v${Date.now().toString(36)}`)
       day += st.days;
     }
     if (!parts.some((p) => p.order.some((o) => o.length))) throw new Error('No cabe ninguna visita con esas condiciones. Prueba con más tiempo, más distancia o menos filtros.');
-    building.value = { step: 'Buscando dónde comer' };
+    at('Buscando dónde comer');
     await Promise.all(parts.map((p) => meals(p, g).catch(() => {})));
     const s: SavedTrip = { id, name: f.stages.map((x) => x.name).join(', '), t: Date.now(), form: f, parts, fuel: from || undefined };
     if (!g.aborted) trip.value = s;
@@ -172,6 +175,8 @@ const edit = (k: number, f: (o: string[][]) => string[][]) => {
   trip.value = rebuild({ ...s, parts: s.parts.map((p, i) => (i === k ? { ...p, order: f(p.order.map((d) => [...d])) } : p)) });
   if (isKept(s.id)) keepTrip(trip.value!);
 };
+/** Deja las visitas como estaban: para deshacer. */
+export const restoreOrder = (k: number, order: string[][]) => edit(k, () => order.map((d) => [...d]));
 export const removeVisit = (k: number, id: string) => edit(k, (o) => o.map((d) => d.filter((x) => x !== id)));
 export const moveVisit = (k: number, id: string, by: -1 | 1) => edit(k, (o) => {
   const d = o.findIndex((x) => x.includes(id)), i = o[d].indexOf(id), j = i + by;
@@ -179,6 +184,13 @@ export const moveVisit = (k: number, id: string, by: -1 | 1) => edit(k, (o) => {
   // Al llegar al borde del día pasa al anterior o al siguiente
   else if (o[d + by]) { o[d].splice(i, 1); if (by > 0) o[d + by].unshift(id); else o[d + by].push(id); }
   return o;
+});
+/** Deja una visita en un puesto concreto de un día: lo que se hace al arrastrarla. */
+export const placeVisit = (k: number, id: string, day: number, at: number) => edit(k, (o) => {
+  const l = o.map((d) => d.filter((x) => x !== id));
+  while (l.length <= day) l.push([]);
+  l[day].splice(Math.max(0, Math.min(l[day].length, at)), 0, id);
+  return l;
 });
 export const addVisit = (k: number, day: number, id: string) => edit(k, (o) => { while (o.length <= day) o.push([]); o[day].push(id); return o; });
 

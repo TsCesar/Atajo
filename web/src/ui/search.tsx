@@ -8,7 +8,7 @@ import { byCountry, landOf, type Group } from '../search/groups.ts';
 import type { Intent } from '../search/intent.ts';
 import { fold } from '../search/text.ts';
 import { enabled } from '../state/features.ts';
-import { isWeak, stateOf } from '../util/live.ts';
+import { isWeak, stateOf, placedBy } from '../util/live.ts';
 import { myPlaces } from '../state/corrections.ts';
 import { isAbort, HttpError } from '../api/http.ts';
 import { CATEGORIES } from '../search/catalog.ts';
@@ -139,8 +139,9 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
   const s = saved.value, m = me(), r = prog.value;
   const typed = q.value.trim();
   const ask = kinds && r && isKind(r.intent) && !r.intent.visit ? r.intent : null, also = kinds && !ask ? r?.intent.also ?? null : null;
-  // Con algo que se llama justo así, lo de «por si querías decir otra cosa» no hace falta; mientras se busca, se enseña al final
-  const named = !!r?.hits.some((h) => h.quality === 'exact' && (!m || dist(h.at, m) < 60000 || (h.imp ?? 0) >= 0.35)), spare = also && (also.loose || also.guess) && named ? null : also;
+  // Con algo que se llama justo así, lo de «por si querías decir otra cosa» no hace falta. Si no se ha entendido todo («museo del ferrocarril»),
+  // se espera a lo que se llame así: poner «Museos» un momento y quitarlo despista
+  const named = !!r?.hits.some((h) => h.quality === 'exact' && (!m || dist(h.at, m) < 60000 || (h.imp ?? 0) >= 0.35)), spare = also && (also.loose || also.guess) && (named || (also.loose && !also.where && !r?.done && !r?.hits.length)) ? null : also;
   const action = ask ?? spare;
   /** Cada cosa que puede querer decir: «chinos», los restaurantes y los bazares. */
   const senses: Intent[] = action ? [action, ...(action.others ?? []).map((o, k, l) => ({ ...action, category: o.category, cuisine: o.cuisine, others: [{ category: action.category!, ...(action.cuisine ? { cuisine: action.cuisine } : {}) }, ...l.filter((x) => x !== o)] }))] : [];
@@ -281,7 +282,7 @@ const HitRow = ({ p, at, home, onClick }: { p: Place; at: LngLat | null; home: s
     <Row
       lead={<i class="dot"><PlaceIcon n={p.icon} /></i>}
       title={p.name}
-      sub={<>{st?.short && <em class="no">{st.short} </em>}{[what, p.local, p.as && `también «${p.as}»`, whereabouts(p, home)].filter(Boolean).join(', ')}{p.away && p.away.km > 5 && <small class="src"> · a {p.away.km} km de {p.away.town}</small>}</>}
+      sub={<>{st?.short && <em class="no">{st.short} </em>}{[what, p.local, p.as && `también «${p.as}»`, whereabouts(p, home), placedBy(p)?.short].filter(Boolean).join(', ')}{p.away && p.away.km > 5 && <small class="src"> · a {p.away.km} km de {p.away.town}</small>}</>}
       end={at && fmtDist(dist(at, p.at))}
       onClick={onClick}
     />

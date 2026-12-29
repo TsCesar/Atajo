@@ -1,4 +1,5 @@
 import { useSignal } from '@preact/signals';
+import { Fragment, isValidElement, toChildArray, type ComponentChildren, type VNode } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { fmtDist } from '../nav/phrases.ts';
 import { back, me, sheet } from '../state/app.ts';
@@ -69,12 +70,36 @@ export function CameraSheet({ c }: { c: Camera }) {
 }
 
 /** `wide`: páginas de tarjetas, que en una tablet aprovechan el ancho; las de texto se quedan estrechas para leerse bien. */
-export const Page = ({ title, wide, children }: { title: string; wide?: boolean; children: preact.ComponentChildren }) => (
-  <div class={`page${wide ? ' wide' : ''}`}>
+export const Page = ({ title, wide, ground, children }: { title: string; wide?: boolean; ground?: boolean; children: preact.ComponentChildren }) => (
+  <div class={`page${wide ? ' wide' : ''}${ground ? ' ground' : ''}`}>
     <div class="page-head"><Btn n="arrow-left" label="Volver" hideLabel kind="plain" onClick={back} /><h1>{title}</h1></div>
     <div class="page-body">{children}<div class="sab" /></div>
   </div>
 );
+
+type Kid = VNode<any> | string | number;
+const flat = (c: ComponentChildren): Kid[] => toChildArray(c).flatMap((x) => (isValidElement(x) && x.type === Fragment ? flat((x as VNode<any>).props.children) : [x as Kid]));
+const has = (x: Kid, c: RegExp) => isValidElement(x) && typeof x.type === 'string' && c.test(String((x as VNode<any>).props.class ?? ''));
+/**
+ * Una página de ajustes: cada apartado con su nombre y sus opciones en una tarjeta, y las explicaciones fuera, debajo de aquello de lo que
+ * hablan. Se le da la lista seguida, con los títulos (h3.sec) entre medias, y la reparte.
+ */
+export function Cards({ title, wide, children }: { title: string; wide?: boolean; children: ComponentChildren }) {
+  const parts: { head: Kid | null; blocks: { card: boolean; kids: Kid[] }[] }[] = [];
+  for (const x of flat(children)) {
+    if (has(x, /^sec$/)) { parts.push({ head: x, blocks: [] }); continue; }
+    // Los que ya traen sus propias tarjetas
+    if (isValidElement(x) && (has(x, /^set\b/) || (x.type as { own?: boolean }).own)) { parts.push({ head: null, blocks: [{ card: false, kids: [x] }] }); parts.push({ head: null, blocks: [] }); continue; }
+    if (!parts.length) parts.push({ head: null, blocks: [] });
+    const b = parts[parts.length - 1].blocks, card = !has(x, /^(?:fine|hint|empty|about|lead)\b/), l = b[b.length - 1];
+    if (l?.card && card) l.kids.push(x); else b.push({ card, kids: [x] });
+  }
+  return (
+    <Page title={title} wide={wide} ground>
+      {parts.map((p, i) => (!p.head && !p.blocks.length ? null : <section class="set" key={i}>{p.head}{p.blocks.map((b, k) => (b.card ? <div class="card" key={k}>{b.kids}</div> : <Fragment key={k}>{b.kids}</Fragment>))}</section>))}
+    </Page>
+  );
+}
 
 const profileName = (id: string) => PROFILES.find((p) => p.id === id)?.name ?? id;
 

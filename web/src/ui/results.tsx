@@ -13,7 +13,7 @@ import { settings } from '../state/settings.ts';
 import type { Place } from '../types.ts';
 import { filterCount, noFilters } from '../util/facts.ts';
 import { dist } from '../util/geo.ts';
-import { isWeak, recent, stateOf } from '../util/live.ts';
+import { isWeak, placedBy, recent, stateOf } from '../util/live.ts';
 import { FilterButton } from './filters.tsx';
 import { Btn, Choice, Icon, PlaceIcon, Row, Sheet, Spinner, type IconName } from './kit.tsx';
 
@@ -168,7 +168,7 @@ export const ResultRow = ({ p, at, from, of, on, town, onClick }: { p: Place; at
       class={on ? 'sel' : ''}
       lead={<i class="dot"><PlaceIcon n={p.icon} /></i>}
       title={p.name}
-      sub={<>{st && st.tone !== 'ok' && st.short ? <em class="no">{st.short} </em> : x.open !== null && <em class={x.open ? 'yes' : 'no'}>{x.open ? 'Abierto' : 'Cerrado'} </em>}{p.live && recent(p.live) && <em class="yes">Nuevo </em>}{town && <em class="town">{town} </em>}{route}{[p.local, (town && p.address === town ? '' : p.address) || p.kind].filter(Boolean).join(', ')}</>}
+      sub={<>{st && st.tone !== 'ok' && st.short ? <em class="no">{st.short} </em> : x.open !== null && <em class={x.open ? 'yes' : 'no'}>{x.open ? 'Abierto' : 'Cerrado'} </em>}{p.live && recent(p.live) && <em class="yes">Nuevo </em>}{town && <em class="town">{town} </em>}{route}{[p.local, (town && p.address === town ? '' : p.address) || p.kind, placedBy(p)?.short].filter(Boolean).join(', ')}</>}
       end={<>{price && <b class="price">{fmtPrice(price)}</b>}<span>{ahead !== undefined ? `en ${fmtDist(ahead)}` : from ? fmtDist(dist(from, p.at)) : at ? fmtDist(dist(at, p.at)) : ''}</span>{from && of && ahead === undefined && <small>{of}</small>}</>}
       onClick={onClick}
     />

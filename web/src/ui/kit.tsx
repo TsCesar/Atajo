@@ -5,6 +5,7 @@ import { view } from '../map/view.ts';
 import { hazardSvg } from '../map/images.ts';
 import { MAKI } from '../map/maki.gen.ts';
 import { signOf, SIGN } from '../map/signs.ts';
+import { stack } from '../state/app.ts';
 import type { Hazard } from '../types.ts';
 import { ICONS } from './icons.gen.ts';
 
@@ -127,10 +128,18 @@ export const landscape = () => size.value.w > size.value.h && (size.value.h < 62
 /** Separación entre el panel lateral y la barra del sistema (o el borde) en horizontal. */
 const SIDE_GAP = 12;
 
+/** Cómo estaba cada hoja de las que siguen abiertas más abajo: al volver a ella está igual de alta y por el mismo renglón. */
+const was = new Map<string, { at: 0 | 1 | 2; y: number }>();
+stack.subscribe((l) => { for (const k of [...was.keys()]) { const [i, id] = k.split('|'); if (l[+i]?.id !== id) was.delete(k); } });
+const placeIn = (id: string) => { const l = stack.peek(); return `${l.length - 1}|${l[l.length - 1].id}|${id}`; };
+
 export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, above = 66 }: { head: ComponentChildren; children?: ComponentChildren; start?: 0 | 1 | 2; half?: number; full?: boolean; id: string; above?: number }) {
   const box = useRef<HTMLDivElement>(null), headEl = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null);
   const [headH, setHeadH] = useState(140);
-  const [at, setAt] = useState(start);
+  const key = useRef(''), now = useRef<{ at: 0 | 1 | 2; y: number }>({ at: start, y: 0 });
+  if (!key.current) { key.current = placeIn(id); now.current = was.get(key.current) ?? now.current; }
+  const [at, setAt] = useState<0 | 1 | 2>(now.current.at);
+  now.current.at = at;
   const side = landscape();
   // De lado flota por encima de la barra del sistema; abajo llega al borde y reserva ese margen dentro
   // Un móvil tumbado no tiene alto para una cabecera fija y una lista: el panel se desplaza entero
@@ -149,13 +158,21 @@ export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, 
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  useEffect(() => setAt(start), [id, start]);
+  // Otra cosa en la misma hoja (otra ficha, otra lista) empieza desde el principio; la que ya estaba, donde se dejó
+  const first = useRef(true);
+  useEffect(() => { if (first.current) { first.current = false; return; } key.current = placeIn(id); setAt(start); }, [id, start]);
+  useLayoutEffect(() => {
+    const el = low ? box.current : body.current;
+    if (now.current.y && el) el.scrollTop = now.current.y;
+    return () => { const [i, sid] = key.current.split('|'); if (stack.peek()[+i]?.id === sid) was.set(key.current, { ...now.current }); };
+  }, []);
   useEffect(() => {
     // El mapa centra lo que queda a la vista, no lo que tapa la hoja
     view.insets = side ? { top: safe.value.top + 20, right: safe.value.right + 70, bottom: safe.value.bottom + 20, left: safe.value.left + SIDE_GAP + Math.min(440, size.value.w * 0.42) + 6 /* lo que ocupa .sheet.side */ } : { top: safe.value.top + above, right: 14, bottom: Math.min(h, H * 0.56), left: 14 };
     document.documentElement.style.setProperty('--sheet', side ? '0px' : `${Math.min(h, H * 0.56)}px`);
   }, [h, side, H, above]);
 
+  const seen = (e: Event) => { const el = e.currentTarget as HTMLElement; if (e.target === el && el === (low ? box.current : body.current)) now.current.y = el.scrollTop; };
   // En una pantalla baja, la posición de en medio puede coincidir con la plegada: se pasa a la primera que de verdad enseñe más
   const toggle = () => setAt((at === 0 ? (snaps[1] - snaps[0] > 40 ? 1 : 2) : 0) as 0 | 1 | 2);
   const drag = useRef<{ y: number; h: number; t: number; live: boolean; inBody: boolean } | null>(null);
@@ -198,13 +215,13 @@ export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, 
   };
 
   return (
-    <div ref={box} class={`sheet ${side ? 'side' : ''} ${low ? 'low' : ''}`} style={side ? { height: low ? 'auto' : `${h}px`, ...(low ? { maxHeight: `${max}px` } : {}), bottom: `${lift}px`, transform: 'none' } : { height: `${max}px`, transform: `translateY(${max - h}px)` }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+    <div ref={box} onScroll={seen} class={`sheet ${side ? 'side' : ''} ${low ? 'low' : ''}`} style={side ? { height: low ? 'auto' : `${h}px`, ...(low ? { maxHeight: `${max}px` } : {}), bottom: `${lift}px`, transform: 'none' } : { height: `${max}px`, transform: `translateY(${max - h}px)` }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       <div ref={headEl} class="sheet-head" onClick={(e) => (e.target as HTMLElement).classList.contains('grab') && toggle()}>
         <div class="grab" role="button" tabIndex={0} aria-label={at === 0 ? 'Ampliar el panel' : 'Reducir el panel'} aria-expanded={at > 0} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), toggle())} />
         {head}
       </div>
       {children && (
-        <div ref={body} class="sheet-body" style={{ height: `${Math.max(0, h - peek)}px`, overflowY: 'auto', touchAction: scrolls ? 'pan-y' : 'none' }}>
+        <div ref={body} class="sheet-body" onScroll={seen} style={{ height: `${Math.max(0, h - peek)}px`, overflowY: 'auto', touchAction: scrolls ? 'pan-y' : 'none' }}>
           {children}
           <div class="sheet-end" />
         </div>

@@ -20,7 +20,7 @@ import { warmFind } from '../state/warm.ts';
 import { putTruck, truckStore } from '../state/truck.ts';
 import { freshDriver } from '../truck/hours.ts';
 import { Btn, Icon, PlaceIcon, Row, Toggle, type IconName } from './kit.tsx';
-import { Page } from './panels.tsx';
+import { Cards, Page } from './panels.tsx';
 
 /** Todos los tipos de sitio, por grupos y con un buscador: son los mismos que entiende el buscador principal. */
 export function AllCategories() {
@@ -84,15 +84,18 @@ function Permissions() {
   if (!x) return null;
   const row = (n: IconName, title: string, ok: boolean, sub: string, which: string) => <Row lead={<i class={`dot ${ok ? '' : 'warn'}`}><Icon n={n} s={18} /></i>} title={title} sub={sub} end={<Icon n="caret-right" s={18} />} onClick={() => host?.settings?.(which)} />;
   return (
-    <>
+    <section class="set">
       <h3 class="sec">Permisos</h3>
+      <div class="card">
       {row('gps-fix', 'Ubicación', !!x.granted && x.fine !== false, !x.granted ? 'Sin permiso: Atajo no puede guiarte' : x.fine === false ? 'Aproximada: para guiarte hace falta la precisa' : 'Precisa, solo mientras usas la app o navegas', 'app')}
       {x.notify !== undefined && row('bell', 'Notificaciones', x.notify, x.notify ? 'Permitidas: la ruta se ve con la pantalla apagada' : 'Desactivadas: con la pantalla apagada no verás la siguiente maniobra', 'notifications')}
       {row('lightning', 'Batería', x.battery !== false, x.battery === false ? 'Con ahorro: el teléfono puede cortar la ruta con la pantalla apagada' : 'Sin restricciones para Atajo', 'battery')}
       <Row lead={<i class="dot"><Icon n="microphone" s={18} /></i>} title="Micrófono" sub="Atajo no lo usa: al hablarle, escucha el dictado del teléfono" />
-    </>
+      </div>
+    </section>
   );
 }
+Permissions.own = true;
 
 export function Privacy() {
   const st = settings.value, sv = saved.value, sure = useSignal(''), nMarks = marks.value.length;
@@ -103,7 +106,7 @@ export function Privacy() {
     say(done);
   };
   return (
-    <Page title="Privacidad y permisos">
+    <Cards title="Privacidad y permisos">
       <p class="lead">Lo tuyo se guarda solo en este teléfono. Atajo no tiene cuentas, anuncios ni analítica.</p>
       <Permissions />
       <h3 class="sec">Qué sale del teléfono</h3>
@@ -129,7 +132,7 @@ export function Privacy() {
       <h3 class="sec">Empezar de cero</h3>
       <div class="dl-acts pad"><Btn n="trash" label={sure.value === 'all' ? 'Toca otra vez: se borra todo' : 'Restablecer Atajo'} kind="danger" onClick={() => confirm('all', wipe, 'Atajo restablecido')} /></div>
       <p class="fine">Los mapas descargados se quitan desde «Mapas y descargas».</p>
-    </Page>
+    </Cards>
   );
 }
 
@@ -148,12 +151,12 @@ export function FoundPage() {
   useEffect(() => void loadFound(), []);
   const row = (p: Place, sure: boolean) => <Row key={p.id} lead={<i class="dot"><PlaceIcon n={p.icon} s={18} /></i>} title={p.name} sub={[p.kind, p.address, sure ? `añadido el ${day(p.found!.t)}` : 'por confirmar'].filter(Boolean).join(' · ')} end={<Btn n="trash" label={`Borrar ${p.name}`} hideLabel kind="plain" onClick={() => dropFound(p.id)} />} onClick={() => openPlace(p)} />;
   return (
-    <Page title="Encontrados al buscar">
+    <Cards title="Encontrados al buscar">
       <p class="fine">Cuando buscas un sitio que no está en los datos, Atajo lo busca en fuentes abiertas y lo comprueba. Los que encuentra se quedan aquí, para que la próxima vez salgan también sin conexión.</p>
       {ok.map((p) => row(p, true))}
       {doubt.length > 0 && <><h3 class="sec">Por confirmar</h3><p class="fine">No salen en las búsquedas hasta que se confirmen. Atajo los vuelve a mirar cada cierto tiempo.</p>{doubt.map((p) => row(p, false))}</>}
       {!ok.length && !doubt.length && <p class="empty">Todavía no hay ninguno.</p>}
       {ok.length + doubt.length > 1 && <div class="dl-acts pad"><Btn n="trash" label="Borrar todos" onClick={() => { forgetFound(); say('Borrados'); }} /></div>}
-    </Page>
+    </Cards>
   );
 }

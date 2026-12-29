@@ -2,6 +2,7 @@ import { host } from '../native/bridge.ts';
 import { enabled } from '../state/features.ts';
 import { computed, useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
+import { OutingCard } from './visit.tsx';
 import { CATEGORIES } from '../api/overpass.ts';
 import { weather, type Weather } from '../api/extras.ts';
 import { view, type Follow } from '../map/view.ts';
@@ -52,6 +53,7 @@ export function Explore() {
               </button>
               <Btn n="gear-six" label="Ajustes" hideLabel onClick={() => push({ id: 'settings' })} />
             </div>
+            <OutingCard />
             <div class="quick">
               {s.parked && <button type="button" class="pill" onClick={() => openPlace(parkedPlace()!)}><PlaceIcon n="car" s={18} />Tu coche</button>}
               <button type="button" class="pill" onClick={() => go(s.home, 'home')}><Icon n="house" s={19} />{s.home ? 'Casa' : 'Añadir casa'}</button>

@@ -25,6 +25,8 @@ import { fmtPrice } from '../api/fuel.ts';
 import { alsoThere, openAt } from '../util/zone.ts';
 import { facts } from '../util/facts.ts';
 import { motorized, type Maneuver } from '../types.ts';
+import { outing } from '../state/outing.ts';
+import { outingMenu } from './visit.tsx';
 import { Btn, Fab, HazardSign, Icon, landscape, Modal, Row, safe, Shield, size, Spinner, Toggle, type IconName } from './kit.tsx';
 import { listenCommand } from '../state/voicecmd.ts';
 import { laneSvg, maneuverSvg } from './maneuver.ts';
@@ -288,6 +290,7 @@ export function NavMenu() {
     clearResults();
     sheet.value = null;
   };
+  const jump = outingMenu(outing.value);
   const share = () => {
     const dest = ses.stops[ses.stops.length - 1], [x, y] = s.at;
     const text = `Voy hacia ${dest.name}. Llego sobre las ${fmtClock(s.eta)}${alsoThere(dest.at, s.eta)} (quedan ${fmtDur(s.left)} y ${fmtDist(s.remaining)}).\nAhora estoy aquí: https://www.openstreetmap.org/?mlat=${y.toFixed(5)}&mlon=${x.toFixed(5)}#map=15/${y.toFixed(5)}/${x.toFixed(5)}`;
@@ -317,6 +320,7 @@ export function NavMenu() {
       ) : (
         <>
           <div class="modal-scroll">
+          {jump && <Row lead={<i class="dot pink"><Icon n="skip-forward" s={18} /></i>} title={jump.title} sub={jump.sub} end={<Icon n="caret-right" s={18} />} onClick={() => { close(); jump.run(); }} />}
           <h3 class="sec">Parar por el camino</h3>
           <div class="cats">
             {CATEGORIES.filter((c) => ON_WAY.includes(c.id)).map((c) => (

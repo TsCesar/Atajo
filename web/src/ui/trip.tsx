@@ -1,23 +1,24 @@
-import { useSignal } from '@preact/signals';
-import { useEffect } from 'preact/hooks';
+import { signal, useSignal } from '@preact/signals';
+import { useEffect, useRef } from 'preact/hooks';
 import { INTERESTS, KIND_NAMES, type SightKind } from '../api/explore.ts';
 import { toGpx } from '../api/gpx.ts';
 import { countryName } from '../api/world.ts';
 import { saveGuide } from '../explore/guides.ts';
 import { tripText, type DayCost, type Pace, type TripDay, type TripEvent, type TripMode } from '../explore/planner.ts';
-import { placeOf } from '../explore/sights.ts';
 import { view } from '../map/view.ts';
 import { host } from '../native/bridge.ts';
 import { fmtClock, fmtDist, fmtDur } from '../nav/phrases.ts';
 import { gazetteer, type Town } from '../search/gazetteer.ts';
-import { directions, editPlan, me, openCategory, openPlace, push, say, visitTarget } from '../state/app.ts';
+import { me, openCategory, openPlace, push, say, visitTarget } from '../state/app.ts';
 import { picks, togglePick, tour } from '../state/explore.ts';
 import { conn } from '../state/net.ts';
-import { addAny, addVisit, buildTrip, building, cancelTrip, defaultForm, dropTrip, isKept, keepTrip, KM, moveVisit, openKept, priceVisit, removeVisit, tidyDay, totals, trip, trips, visitOf, visitToDay, type SavedTrip, type TripForm } from '../state/trip.ts';
+import { planDay } from '../state/outing.ts';
+import { addAny, addVisit, buildTrip, building, defaultForm, dropTrip, isKept, keepTrip, KM, moveVisit, openKept, placeVisit, priceVisit, removeVisit, restoreOrder, tidyDay, totals, trip, trips, visitOf, visitToDay, type SavedTrip, type TripForm } from '../state/trip.ts';
 import { isAbort } from '../api/http.ts';
 import { CATEGORIES } from '../api/overpass.ts';
-import type { Mode } from '../types.ts';
-import { Btn, Choice, Icon, Row, Spinner, Toggle } from './kit.tsx';
+import { Btn, Choice, Icon, Row, Toggle } from './kit.tsx';
+import { startDrag } from './drag.ts';
+import { prepare } from './prepare.tsx';
 import { Page } from './panels.tsx';
 import { Pic } from './sights.tsx';
 
@@ -46,9 +47,11 @@ export function ItineraryPage() {
   const set = (p: Partial<TripForm>) => { f.value = draft = { ...f.value, ...p }; };
   const v = f.value, busy = building.value, sel = picks.value;
   const type = (x: string) => { q.value = x; void gazetteer().then((g) => { if (g && q.value === x) towns.value = x.trim().length > 1 ? g.suggest(x, me(), 5) : []; }); };
+  const btn = useRef<HTMLButtonElement | null>(null);
   const go = async () => {
     err.value = '';
-    try { await buildTrip(v); push({ id: 'trip' }); } catch (e) { if (!isAbort(e)) err.value = conn.value === 'offline' ? 'Sin conexión solo se pueden preparar viajes donde tengas los lugares descargados.' : (e as Error).message || 'No se ha podido preparar el viaje. Vuelve a intentarlo.'; }
+    btn.current = document.querySelector('.page-body > .btn.sticky');
+    try { await prepare(btn.current, () => buildTrip(v), () => push({ id: 'trip' })); } catch (e) { if (!isAbort(e)) err.value = conn.value === 'offline' ? 'Sin conexión solo se pueden preparar viajes donde tengas los lugares descargados.' : (e as Error).message || 'No se ha podido preparar el viaje. Vuelve a intentarlo.'; }
   };
   const kinds = (k: SightKind[]) => k.every((x) => v.kinds.includes(x));
   return (
@@ -97,7 +100,7 @@ export function ItineraryPage() {
       {v.stages.reduce((n, s) => n + s.days, 0) > 1 && <Money label="Alojamiento, por noche y entre todos" v={v.night} options={[30, 45, 60, 80, 100, 130, 180]} onChange={(x) => set({ night: x })} />}
       {(v.mode === 'car' || v.mode === 'moto') && <Money label="Aparcar, por día y entre todos" v={v.parking} options={[3, 5, 10, 15, 20, 30]} onChange={(x) => set({ parking: x })} />}
       {err.value && <p class="note warn">{err.value}</p>}
-      {busy ? <><Spinner label={busy.step} /><Btn label="Cancelar" class="more" onClick={cancelTrip} /></> : <Btn n="sparkle" label="Preparar el viaje" kind="main" class="sticky" disabled={!v.stages.length} onClick={() => void go()} />}
+      <Btn n="sparkle" label="Preparar el viaje" kind="main" class="sticky" disabled={!v.stages.length || !!busy} onClick={() => void go()} />
     </Page>
   );
 }
@@ -105,41 +108,56 @@ export function ItineraryPage() {
 const COST: [keyof DayCost, string][] = [['entradas', 'Entradas'], ['comidas', 'Comidas'], ['transporte', 'Combustible'], ['aparcamiento', 'Aparcar'], ['alojamiento', 'Alojamiento']];
 const dayCost = (c: DayCost) => Object.values(c).reduce((a, b) => a + b, 0);
 
-function Event({ e, k, day, s, open, onOpen }: { e: TripEvent; k: number; /** día dentro de la etapa */ day: number; s: SavedTrip; open: boolean; onOpen: () => void }) {
+/** Lo que se está tocando de una visita: preguntar si se quita, o las demás formas de cambiarla. */
+type Doing = { id: string; what: 'quitar' | 'cambiar' } | null;
+/**
+ * Una parada del día. A la derecha, la papelera, que pregunta antes, y bien separada el asa: se mantiene pulsada y se arrastra. Tocar el asa sin
+ * arrastrar da lo mismo con botones (antes, después, otro día), y con teclado se mueve con las flechas.
+ */
+function Event({ e, k, day, at, of, s, doing, onDo }: { e: TripEvent; k: number; /** día dentro de la etapa */ day: number; /** qué puesto tiene entre las visitas del día, y cuántas hay */ at: number; of: number; s: SavedTrip; doing: Doing; onDo: (d: Doing) => void }) {
   if (e.kind === 'vuelta') return <Row class="tl-leg" lead={<span class="tl-h">{fmtClock(e.to)}</span>} title={`Vuelta a ${s.parts[k].stage.name}`} sub={`${e.travel} min ${GO[s.form.mode]} · ${fmtDist(e.meters)}`} />;
-  if (e.kind === 'descanso') return <Row lead={<span class="tl-h">{fmtClock(e.from)}</span>} title="Descanso" sub={e.place ? `${e.place.name}${e.unknown ? ' (horario sin confirmar)' : ', abierto a esa hora'}` : `Hasta las ${fmtClock(e.to)}`} onClick={e.place ? () => openPlace({ id: `comer:${e.place!.name}`, name: e.place!.name, icon: 'cafe', at: e.place!.at }) : undefined} />;
-  if (e.kind !== 'visita') return <Row lead={<span class="tl-h">{fmtClock(e.from)}</span>} title={e.kind === 'comida' ? 'Comida' : 'Cena'} sub={e.place ? `${e.place.name}${e.unknown ? ' (horario sin confirmar)' : ', abierto a esa hora'}` : `Hasta las ${fmtClock(e.to)}`} end={e.cost ? eur(e.cost) : undefined} onClick={e.place ? () => openPlace({ id: `comer:${e.place!.name}`, name: e.place!.name, icon: 'restaurant', at: e.place!.at }) : () => void openCategory(CATEGORIES.find((c) => c.id === 'food')!, { kind: 'place', name: s.parts[k].stage.name, at: s.parts[k].stage.at })} />;
-  const x = e.sight!, un = e.unknown ?? [];
+  const spot = e.place ? `${e.place.name}${e.unknown ? ' (horario sin confirmar)' : ', abierto a esa hora'}` : `Hasta las ${fmtClock(e.to)}`, go = e.place ? () => openPlace({ id: `comer:${e.place!.name}`, name: e.place!.name, at: e.place!.at, icon: e.kind === 'descanso' ? 'cafe' : 'restaurant' }) : undefined;
+  if (e.kind !== 'visita') return <Row lead={<span class="tl-h">{fmtClock(e.from)}</span>} title={e.kind === 'descanso' ? 'Descanso' : e.kind === 'comida' ? 'Comida' : 'Cena'} sub={spot} end={e.cost ? eur(e.cost) : undefined} onClick={go} />;
+  const x = e.sight!, un = e.unknown ?? [], asking = doing?.what === 'quitar', open = doing?.what === 'cambiar';
+  const drop = () => { const before = s.parts[k].order.map((d) => [...d]); removeVisit(k, x.id); onDo(null); say(`${x.name}: fuera del viaje`, 'Deshacer', () => restoreOrder(k, before), 7000); };
+  const grip = (p: PointerEvent) => {
+    const row = (p.currentTarget as HTMLElement).closest<HTMLElement>('.tl-visit')!, scroller = row.closest<HTMLElement>('.page-body')!, q = (c: string) => () => [...scroller.querySelectorAll<HTMLElement>(`${c}[data-k="${k}"]`)];
+    startDrag(p, { row, scroller, rows: q('.tl-visit'), days: q('.trip-day'), onDrop: (t) => { onDo(null); placeVisit(k, x.id, t.day, t.at); told(x.id, x.name, k); } });
+  };
+  const keys = (q: KeyboardEvent) => { const by = q.key === 'ArrowUp' ? -1 : q.key === 'ArrowDown' ? 1 : 0; if (!by) return; q.preventDefault(); moveVisit(k, x.id, by); told(x.id, x.name, k); };
   return (
-    <div class="tl-visit">
+    <div class={`tl-visit ${asking ? 'asking' : ''}`} data-k={k} data-day={day} data-at={at} data-id={x.id}>
       {e.travel > 0 && <p class="tl-go">{e.travel} min {GO[s.form.mode]} · {fmtDist(e.meters)}{e.wait ? ` · espera ${e.wait} min a que abra` : ''}</p>}
       <div class="tl-row">
         <button type="button" class="tl-card" onClick={() => push({ id: 'sight', sight: x })}>
           <Pic s={x} w={330} />
-          <span class="sight-t"><b>{x.name}</b><span>{fmtClock(e.from)} a {fmtClock(e.to)} · {KIND_NAMES[x.kind]}</span><span class={e.cost === 0 ? 'why' : 'dim'}>{e.cost === undefined ? 'Precio sin confirmar' : e.cost ? eur(e.cost) : 'Gratis'}{un.includes('horario') ? ' · horario sin confirmar' : ''}{x.wheelchair === 'sí' && s.form.access ? ' · accesible' : un.includes('acceso') ? ' · no consta si es accesible' : ''}</span></span>
+          <span class="sight-t"><b>{x.name}</b><span>{fmtClock(e.from)} a {fmtClock(e.to)} · {KIND_NAMES[x.kind]}</span><span class={e.cost === 0 ? 'why' : 'dim'}>{e.cost === undefined ? 'Precio sin confirmar' : e.cost ? eur(e.cost) : 'Gratis'}{un.includes('horario') ? ' · horario sin confirmar' : ''}{x.wheelchair === 'sí' && s.form.access ? ' · accesible' : ''}</span></span>
         </button>
-        <Btn n="dots-three-vertical" label={`Cambiar ${x.name}`} hideLabel kind="plain" onClick={onOpen} />
+        <Btn n="trash" label={`Quitar ${x.name}`} hideLabel kind="plain" class="tl-bin" aria-expanded={asking} onClick={() => onDo(asking ? null : { id: x.id, what: 'quitar' })} />
+        <button type="button" class="tl-grip" aria-label={`Mover ${x.name}: puesto ${at + 1} de ${of}. Mantén pulsado y arrastra, o usa las flechas`} aria-expanded={open} onPointerDown={grip} onKeyDown={keys} onClick={() => onDo(open ? null : { id: x.id, what: 'cambiar' })}><Icon n="equals" s={24} /></button>
       </div>
-      {open && <div class="dl-acts pad"><Btn n="caret-up" label="Antes" onClick={() => moveVisit(k, x.id, -1)} /><Btn n="caret-down" label="Después" onClick={() => moveVisit(k, x.id, 1)} /><Btn n="trash" label="Quitar" onClick={() => removeVisit(k, x.id)} /></div>}
-      {open && s.parts[k].order.length > 1 && <label class="field tl-price"><span>Pasarla a otro día</span><select value={String(day)} onChange={(i) => visitToDay(k, x.id, +i.currentTarget.value)}>{s.parts[k].order.map((_, d) => <option key={d} value={d}>Día {d + 1}</option>)}</select></label>}
-      {open && <label class="field tl-price"><span>Entrada por persona, si la sabes (€)</span><input type="number" inputMode="decimal" min={0} max={999} step={0.5} placeholder="Sin confirmar" value={e.cost ?? ''} onChange={(i) => { const t = i.currentTarget.value.trim(), v = Number(t.replace(',', '.')); priceVisit(k, x.id, t && Number.isFinite(v) && v >= 0 ? Math.min(999, v) : null); }} /></label>}
+      {asking && <div class="tl-ask" role="alertdialog" aria-label={`Quitar ${x.name}`}><p>¿Quitar <b>{x.name}</b> del viaje?</p><div><Btn label="No" onClick={() => onDo(null)} /><Btn n="trash" label="Quitar" kind="danger" onClick={drop} /></div></div>}
+      {open && <div class="tl-more">
+        <div class="dl-acts pad"><Btn n="caret-up" label="Antes" disabled={at === 0 && day === 0} onClick={() => { moveVisit(k, x.id, -1); told(x.id, x.name, k); }} /><Btn n="caret-down" label="Después" disabled={at === of - 1 && day === s.parts[k].order.length - 1} onClick={() => { moveVisit(k, x.id, 1); told(x.id, x.name, k); }} /></div>
+        {s.parts[k].order.length > 1 && <label class="field tl-price"><span>Pasarla a otro día</span><select value={String(day)} onChange={(i) => visitToDay(k, x.id, +i.currentTarget.value)}>{s.parts[k].order.map((_, d) => <option key={d} value={d}>Día {d + 1}</option>)}</select></label>}
+        <label class="field tl-price"><span>Entrada por persona, si la sabes (€)</span><input type="number" inputMode="decimal" min={0} max={999} step={0.5} placeholder="Sin confirmar" value={e.cost ?? ''} onChange={(i) => { const t = i.currentTarget.value.trim(), v = Number(t.replace(',', '.')); priceVisit(k, x.id, t && Number.isFinite(v) ? Math.max(0, v) : null); }} /></label>
+      </div>}
     </div>
   );
+}
+/** Dice dónde ha quedado una visita y a qué hora, para quien no lo ve. */
+const moved = signal('');
+function told(id: string, name: string, k: number) {
+  const p = trip.value?.parts[k];
+  p?.trip.days.forEach((d, j) => { const v = d.events.filter((e) => e.sight), i = v.findIndex((e) => e.sight!.id === id); if (i >= 0) moved.value = `${name}: puesto ${i + 1} de ${v.length}, día ${j + 1}, de ${fmtClock(v[i].from)} a ${fmtClock(v[i].to)}`; });
 }
 
 /** El viaje por días, con sus horas, trayectos y gastos; se puede cambiar todo. */
 export function TripPage() {
-  const s = trip.value, open = useSignal(''), add = useSignal('');
+  const s = trip.value, doing = useSignal<Doing>(null), add = useSignal('');
   useEffect(() => { add.value = ''; }, [s?.id]);
   if (!s) return <Page title="Tu viaje"><p class="empty">No hay ningún viaje abierto.</p></Page>;
   const t = totals(s), title = `Viaje a ${s.name}`, all: { d: TripDay; k: number; j: number }[] = s.parts.flatMap((p, k) => p.trip.days.map((d, j) => ({ d, k, j })));
-  const run = (d: TripDay) => {
-    // Lo que está a menos de 60 m de la salida ya se está visitando
-    const l = d.events.filter((e) => e.sight).map((e) => placeOf(e.sight!)).slice(0, 8);
-    if (!l.length) return;
-    directions(l[l.length - 1]);
-    editPlan({ stops: l, mode: s.form.mode as Mode });
-  };
   const share = () => { const x = s.parts.map((p) => tripText(p.trip, p.stage.name)).join('\n\n'), txt = `${title}\n${t.total ? `Unos ${eur(t.total)} por persona\n` : ''}\n${x}`; if (host) host.share(title, txt); else navigator.share?.({ title, text: txt }).catch(() => {}); };
   const gpx = () => { const l = all.flatMap(({ d }) => d.events.filter((e) => e.sight).map((e) => ({ name: e.sight!.name, at: e.sight!.at }))), file = 'atajo-viaje.gpx', txt = toGpx(title, l, l.map((x) => x.at)); if (host?.saveFile) host.saveFile(file, 'application/gpx+xml', txt); };
   const off = async () => {
@@ -174,10 +192,10 @@ export function TripPage() {
         const p = s.parts[k], c = dayCost(d.cost) + (j === 0 ? p.move?.cost ?? 0 : 0), left = p.trip.left.slice(0, 40), key = `${k}.${j}`;
         acc += c;
         return (
-          <section class="trip-day" key={key}>
+          <section class="trip-day" key={key} data-k={k} data-day={j}>
             {j === 0 && p.move && <p class="note">Traslado desde {s.parts[k - 1].stage.name}: {p.move.km} km, {p.move.real ? '' : 'unas '}{fmtDur(p.move.min * 60)} por carretera{p.move.cost ? `, ${eur(Math.round(p.move.cost))} de combustible` : ''}.{s.form.mode === 'foot' || s.form.mode === 'bike' ? ' Si vas en tren, avión o autobús, el billete no está en el presupuesto.' : ''}</p>}
-            <div class="trip-day-h"><div><h2>Día {n + 1}{s.parts.length > 1 ? `: ${p.stage.name}` : ''}</h2><p>{longDay(d.date)}{c ? <> · <span class="nb">{eur(Math.round(c))}</span></> : ''}{acc && n ? <> · <span class="nb">{eur(Math.round(acc))}</span> acumulados</> : ''}</p></div>{d.events.some((e) => e.sight) && <Btn n="navigation-arrow" label="Empezar" onClick={() => run(d)} />}</div>
-            {d.events.map((e, i) => <Event key={`${e.kind}${e.sight?.id ?? i}`} e={e} k={k} day={j} s={s} open={open.value === `${key}${e.sight?.id}`} onOpen={() => { const id = `${key}${e.sight?.id}`; open.value = open.value === id ? '' : id; }} />)}
+            <div class="trip-day-h"><div><h2>Día {n + 1}{s.parts.length > 1 ? `: ${p.stage.name}` : ''}</h2><p>{longDay(d.date)}{c ? <> · <span class="nb">{eur(Math.round(c))}</span></> : ''}{acc && n ? <> · <span class="nb">{eur(Math.round(acc))}</span> acumulados</> : ''}</p></div>{d.events.some((e) => e.sight) && <Btn n="navigation-arrow" label="Empezar" onClick={() => planDay(s, k, j, n + 1)} />}</div>
+            {d.events.map((e, i) => <Event key={`${e.kind}${e.sight?.id ?? i}`} e={e} k={k} day={j} at={d.events.slice(0, i).filter((y) => y.sight).length} of={d.events.filter((y) => y.sight).length} s={s} doing={doing.value?.id === e.sight?.id ? doing.value : null} onDo={(x) => (doing.value = x)} />)}
             {!d.events.some((e) => e.sight) && <p class="empty">Día libre: añade lo que quieras.</p>}
             {add.value === key ? <div class="other">
               <Row lead={<i class="dot"><Icon n="magnifying-glass" s={18} /></i>} title="Buscar otro sitio" sub="Cualquier lugar, por su nombre o su dirección" end={<Icon n="caret-right" s={18} />} onClick={() => find(k, j)} />{left.map((x) => <Row key={x.id} lead={<span class="mini"><Pic s={x} w={330} /></span>} title={x.name} sub={KIND_NAMES[x.kind]} end={<Icon n="plus" s={18} />} onClick={() => { addVisit(k, j, x.id); add.value = ''; }} />)}<Btn label="Cerrar" class="more" onClick={() => (add.value = '')} /></div> : <div class="dl-acts pad"><Btn n="plus" label="Añadir una visita" onClick={() => (add.value = key)} />{d.events.filter((e) => e.sight).length > 2 && <Btn n="arrows-down-up" label="Ordenar el día" onClick={() => { const was = d.travel, o = p.order[j]?.join(); tidyDay(k, j); const now = trip.value!.parts[k]; say(now.order[j]?.join() === o ? 'Ya está en el mejor orden' : was - now.trip.days[j].travel >= 1 ? `Ordenado: ${Math.round(was - now.trip.days[j].travel)} min menos de camino` : 'Ordenado para llegar a todo abierto'); }} />}</div>}
@@ -185,6 +203,7 @@ export function TripPage() {
           </section>
         );
       })}
+      <p class="sr" role="status">{moved.value}</p>
       <p class="fine">{s.parts.every((p) => p.mx.real) ? 'Los trayectos son por calles y caminos reales.' : ''} La duración de cada visita es una estimación. Precios y horarios pueden cambiar: confírmalos antes de ir.</p>
     </Page>
   );

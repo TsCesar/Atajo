@@ -1,13 +1,11 @@
 import { review } from './state/found.ts';
 import { keepWarm, warmStart } from './state/warm.ts';
-import { MyPlan } from './ui/myplan.tsx';
 import './styles/app.css';
 import { effect } from '@preact/signals';
 import { render } from 'preact';
-import { useLayoutEffect } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { host, on } from './native/bridge.ts';
 import { view } from './map/view.ts';
-import { CorrectScreen, FixesScreen, MissingScreen } from './ui/correct.tsx';
 import { dark, directions, editPlan, go, home, loadAround, mapUp, me, openCategory, openPlace, plan, push, say, screen, sheet, startMap, takeUpTrip, toast } from './state/app.ts';
 import { set } from './state/settings.ts';
 import { CATEGORIES } from './api/overpass.ts';
@@ -24,22 +22,16 @@ import { FilterLayer } from './ui/filters.tsx';
 import { Credit, Explore, LocationCard, MapControls, TopChips } from './ui/explore.tsx';
 import { Icon, landscape, pip, safe, upd as measure } from './ui/kit.tsx';
 import { afterPaint } from './util/paint.ts';
-import { About, CameraSheet, HazardSheet, LayersSheet, Licenses } from './ui/panels.tsx';
-import { Advanced, Settings, UsagePage } from './ui/settings.tsx';
-import { Offline } from './ui/regions.tsx';
-import { GpsDiagnostics } from './ui/diagnostics.tsx';
-import { EtaStats } from './ui/etastats.tsx';
+import { mountLayers } from './ui/layers.tsx';
+import { CameraSheet, HazardSheet, LayersSheet } from './ui/panels.tsx';
 import './state/downloads.ts';
 import { PlaceSheet } from './ui/place.tsx';
 import { HereButton, Results } from './ui/results.tsx';
 import { Planner } from './ui/plan.tsx';
-import { SearchScreen } from './ui/search.tsx';
-import { MySights, SightListPage, SightPage, SightsMap, SightsPage, TrailMap } from './ui/sights.tsx';
-import { ItineraryPage, TripPage } from './ui/trip.tsx';
-import { TruckEdit, TruckHours, truckLine, TrucksPage } from './ui/truck.tsx';
+import { SightsMap, TrailMap } from './ui/sights.tsx';
+import { truckLine } from './ui/truck.tsx';
 import { putTruck, saveTruck } from './state/truck.ts';
 import type { Truck } from './truck/rules.ts';
-import { AllCategories, FoundPage } from './ui/data.tsx';
 import { parseLink, type AvoidKey, type LinkAction, type Target } from './api/links.ts';
 import { conn, netInfo, netIs } from './state/net.ts';
 import { keepFresh } from './state/updates.ts';
@@ -67,14 +59,8 @@ function App() {
   const driving = !!session.value || (!!free.value && s.id === 'explore');
   // Al preparar una ruta lo dice cada ruta: arriba está el cuadro con la salida y el destino
   const cut = conn.value !== 'online' && !driving && s.id !== 'plan';
-  // Con una pantalla que lo tapa entero, el mapa descansa (cuando ha terminado de entrar: hasta entonces se ve por detrás)
-  useLayoutEffect(() => {
-    const p = document.querySelector('.app > .page');
-    // En la ventana flotante las pantallas se quitan y se ve el mapa, aunque se minimizara con los ajustes abiertos
-    if (!p || pip.value) return view.cover(false);
-    const t = setTimeout(() => { const r = p.getBoundingClientRect(); view.cover(p.isConnected && r.width >= innerWidth - 1 && r.height >= innerHeight - 1); }, 280);
-    return () => clearTimeout(t);
-  }, [s.id, pip.value]);
+  const pages = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => mountLayers(pages.current!), []);
   return (
     <div class={`app ${landscape() ? 'land' : ''} ${driving ? 'driving' : ''} ${cut ? 'cut' : ''}`}>
       <div id="map" />
@@ -94,30 +80,7 @@ function App() {
         </>
       )}
       <LocationCard />
-      {s.id === 'search' && <SearchScreen why={s.for} text={s.text} />}
-      {s.id === 'settings' && <Settings key={s.tab ?? ''} tab={s.tab} />}
-      {s.id === 'advanced' && <Advanced />}
-      {s.id === 'offline' && <Offline />}
-      {s.id === 'about' && <About />}
-      {s.id === 'licenses' && <Licenses />}
-      {s.id === 'sights' && <SightsPage scope={s.scope} />}
-      {s.id === 'sightlist' && <SightListPage section={s.section} />}
-      {s.id === 'mysights' && <MySights />}
-      {s.id === 'sight' && <SightPage key={s.sight.id} s={s.sight} />}
-      {s.id === 'itinerary' && <ItineraryPage />}
-      {s.id === 'trip' && <TripPage />}
-      {s.id === 'trucks' && <TrucksPage />}
-      {s.id === 'truckedit' && <TruckEdit key={s.truck.id} truck={s.truck} fresh={s.fresh} />}
-      {s.id === 'truckhours' && <TruckHours />}
-      {s.id === 'found' && <FoundPage />}
-      {s.id === 'usage' && <UsagePage />}
-      {s.id === 'gpsdiag' && <GpsDiagnostics />}
-      {s.id === 'etastats' && <EtaStats />}
-      {s.id === 'myplan' && <MyPlan />}
-      {s.id === 'categories' && <AllCategories />}
-      {s.id === 'correct' && <CorrectScreen p={s.place} />}
-      {s.id === 'missing' && <MissingScreen name={s.name} />}
-      {s.id === 'fixes' && <FixesScreen />}
+      <div class="pages" ref={pages} />
       {o?.id === 'layers' && <LayersSheet />}
       {o?.id === 'report' && <ReportSheet />}
       {o?.id === 'hazard' && <HazardSheet h={o.h} />}

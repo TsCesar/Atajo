@@ -19,6 +19,15 @@ export function stateOf(l: LiveInfo, now = Date.now(), weak = false): LiveText {
       : { tone: 'plain', text: '', short: '', title: 'Información sin contrastar', sub: checked || 'Confírmala si vas expresamente', icon: 'seal-question' };
   }
 }
+/** Cómo de bien se sabe dónde está, si quien lo da solo dice la dirección o el pueblo. null: tiene su punto en el mapa. */
+export function placedBy(p: Pick<Place, 'tags'>): { short: string; title: string; sub: string } | null {
+  switch (p.tags?.['atajo:pos']) {
+    case 'portal': return { short: '', title: 'Situado por su dirección', sub: 'La puerta puede estar a unos metros' };
+    case 'calle': return { short: 'ubicación aproximada', title: 'Ubicación aproximada', sub: 'Se sabe la calle, no el punto exacto' };
+    case 'pueblo': return { short: 'ubicación aproximada', title: 'Ubicación aproximada', sub: 'Consta en este pueblo, sin el punto exacto' };
+    default: return null;
+  }
+}
 /** Apareció por primera vez en los datos hace tres meses o menos. */
 export const recent = (l: LiveInfo, now = new Date()) => { if (!l.since) return false; const m = (now.getFullYear() - Math.floor(l.since / 100)) * 12 + now.getMonth() + 1 - (l.since % 100); return m >= 0 && m <= 3; };
 /**

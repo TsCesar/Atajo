@@ -58,6 +58,7 @@ export type Screen =
   | { id: 'trail'; sight: Sight }
   | { id: 'itinerary' }
   | { id: 'trip' }
+  | { id: 'visit' }
   | { id: 'trucks' }
   | { id: 'truckedit'; truck: Truck; fresh?: boolean }
   | { id: 'truckhours' }
@@ -92,8 +93,11 @@ export const home = () => {
   stack.value = [{ id: 'explore' }];
 };
 
+/** Lo que está por encima de las pantallas (preparar un viaje, una elección abierta) y se cierra antes que ellas. Devuelve si ha hecho algo. */
+export const backers: (() => boolean)[] = [];
 /** Botón atrás. Devuelve false si no queda nada que cerrar y hay que salir de la app. */
 export function back(): boolean {
+  for (let i = backers.length - 1; i >= 0; i--) if (backers[i]()) return true;
   if (sheet.value) {
     sheet.value = null;
     return true;
@@ -267,13 +271,15 @@ export interface Plan {
   loading: boolean;
   error: string;
   hazards: Record<string, RouteHazard[]>;
+  /** es un día de un viaje (state/outing.ts): se hace visita a visita */
+  day?: { trip: string; name: string; n: number; visits: import('./outing.ts').Visit[] };
 }
 export const plan = signal<Plan>({ from: null, stops: [], mode: 'car', routes: [], sel: 0, loading: false, error: '', hazards: {} });
 let planCtl: AbortController | null = null;
 
 export function directions(to: Place, from: Place | null = null) {
   addRecent(to);
-  plan.value = { ...plan.value, from, stops: [to], mode: settings.value.mode, routes: [], sel: 0 };
+  plan.value = { ...plan.value, from, stops: [to], mode: settings.value.mode, routes: [], sel: 0, day: undefined };
   stack.value = [...stack.value.filter((s) => s.id === 'explore'), { id: 'plan' }];
   clearResults();
   compute();
@@ -422,12 +428,16 @@ export function choose(i: number) {
   drawPlan(false);
 }
 
+/** Quien quiera hacerse cargo de empezar la ruta (los viajes por días). Devuelve si lo ha hecho. */
+export const starters: ((simulate: boolean) => boolean)[] = [];
 export function go(simulate = false) {
   const p = plan.value, r = p.routes[p.sel];
   if (!r) return;
-  stack.value = [{ id: 'explore' }];
-  view.showRoutes([r], 0, planStops().slice(p.from ? 1 : 0));
-  start(r, p.stops, simulate);
+  if (!starters.some((f) => f(simulate))) {
+    stack.value = [{ id: 'explore' }];
+    view.showRoutes([r], 0, planStops().slice(p.from ? 1 : 0));
+    start(r, p.stops, simulate);
+  }
   if (!simulate && !precise.value) say('Con la ubicación aproximada no se puede guiar bien.', 'Usar la precisa', requestLocation, 12000);
   else if (!simulate && !batteryFree.value && !localStorage.getItem('aviso-bateria')) {
     // Algunos fabricantes cierran las apps en segundo plano aunque estén guiando: se avisa una vez

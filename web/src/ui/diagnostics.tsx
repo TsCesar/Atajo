@@ -6,7 +6,7 @@ import { conn, netInfo } from '../state/net.ts';
 import { nav, session } from '../state/nav.ts';
 import { say } from '../state/app.ts';
 import { Btn } from './kit.tsx';
-import { Page } from './panels.tsx';
+import { Cards } from './panels.tsx';
 
 const SRC: Record<string, string> = { fused: 'Combinado del teléfono (satélites, wifi y antenas)', gps: 'Satélites (GPS, Galileo…)', network: 'Wifi y antenas de telefonía', sim: 'Simulación' };
 const QUALITY: Record<string, string> = { gps: 'Medida con precisión', approx: 'Aproximada', old: 'Antigua', none: 'Sin posición' };
@@ -69,7 +69,7 @@ export function GpsDiagnostics() {
   if (mk) tips.push(mk);
   if (f && now - f.t > 30_000) tips.push('No llegan posiciones nuevas desde hace un rato.');
   return (
-    <Page title="Diagnóstico de ubicación">
+    <Cards title="Diagnóstico de ubicación">
       <dl class="diag">
         {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
@@ -80,6 +80,6 @@ export function GpsDiagnostics() {
         <Btn n="copy" label="Copiar el informe" onClick={() => navigator.clipboard?.writeText(text).then(() => say('Informe copiado'), () => say('No se ha podido copiar'))} />
       </div>
       <p class="fine">No sale del teléfono: solo lo ves tú. «Sin conexión» se refiere a internet; la señal de los satélites es otra cosa y funciona sin datos.</p>
-    </Page>
+    </Cards>
   );
 }

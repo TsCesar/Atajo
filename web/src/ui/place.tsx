@@ -12,7 +12,7 @@ import { fixesOf } from '../state/corrections.ts';
 import { enabled } from '../state/features.ts';
 import { addStop, session } from '../state/nav.ts';
 import { activeTruck } from '../state/truck.ts';
-import { isWeak, monthText, recent, stateOf } from '../util/live.ts';
+import { isWeak, monthText, recent, stateOf, placedBy } from '../util/live.ts';
 import { facts } from '../util/facts.ts';
 import { isFav, saved, settings, toggleFav } from '../state/settings.ts';
 import type { Place } from '../types.ts';
@@ -64,7 +64,7 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
     const c = new AbortController(), t = setTimeout(() => void matrixOf([m, p.at], mode, activeTruck.value, c.signal).then((x) => { if (!c.signal.aborted && x?.real && Number.isFinite(x.min[0][1])) road.value = { min: x.min[0][1], m: x.m[0][1] }; }).catch(() => {}), 700);
     return () => { clearTimeout(t); c.abort(); };
   }, [p.id, mode]);
-  const by = { car: 'en coche', moto: 'en moto', bike: 'en bici', foot: 'andando', truck: 'con tu vehículo' }[mode];
+  const placed = placedBy(p), by = { car: 'en coche', moto: 'en moto', bike: 'en bici', foot: 'andando', truck: 'con tu vehículo' }[mode];
   return (
     <Sheet
       id={p.id}
@@ -124,6 +124,7 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
         sub="Toca para copiar las coordenadas"
         onClick={() => navigator.clipboard?.writeText(`${p.at[1].toFixed(6)}, ${p.at[0].toFixed(6)}`).then(() => say('Coordenadas copiadas')).catch(() => {})}
       />
+      {placed && <Row lead={<Icon n="map-pin" s={22} />} title={placed.title} sub={placed.sub} />}
       {p.found && <Row lead={<Icon n={p.found.ok ? 'seal-check' : 'seal-question'} s={22} />} title={p.found.ok ? 'Posición comprobada' : 'Sin confirmar'} sub={p.found.ok ? 'No estaba en los datos de Atajo y se ha recuperado al buscarlo. Confirma el horario antes de ir' : 'Solo lo dice una fuente y no del todo claro: compruébalo antes de ir'} />}
       {live && (
         <Row

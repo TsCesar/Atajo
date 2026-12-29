@@ -6,7 +6,7 @@ import { etaModel, etaTrips, forgetEta, forgetTrip } from '../state/eta.ts';
 import { limit } from '../state/features.ts';
 import { set, settings } from '../state/settings.ts';
 import { Btn, Row, Toggle } from './kit.tsx';
-import { Page } from './panels.tsx';
+import { Cards } from './panels.tsx';
 
 const KINDS: { id: RoadKind; label: string }[] = [{ id: 'urbana', label: 'Ciudad' }, { id: 'carretera', label: 'Carretera' }, { id: 'autovia', label: 'Autovía y autopista' }];
 const BANDS: { id: Band; label: string }[] = [
@@ -28,32 +28,23 @@ function agg(by: 'kind' | 'band'): { id: string; f: number; obs: number }[] {
 }
 
 /**
- * Barras divergentes: a la derecha (rojo) tardas más de lo previsto; a la izquierda (azul), menos.
- * Las filas sin datos suficientes se dicen, no se pintan.
+ * Lo que tardas de más o de menos en cada caso: el nombre y su dato en el mismo renglón, y debajo la barra, que sale del centro hacia la derecha
+ * (tardas más) o hacia la izquierda (menos). Donde no hay datos suficientes se dice, sin barra.
  */
 function Diverging({ rows, label }: { rows: { label: string; f: number | null; obs: number }[]; label: string }) {
-  const W = 320, mid = W / 2, row = 46, max = Math.max(0.15, ...rows.map((r) => (r.f === null ? 0 : Math.abs(r.f - 1))));
-  const H = rows.length * row + 4;
+  const max = Math.max(0.15, ...rows.map((r) => (r.f === null ? 0 : Math.abs(r.f - 1))));
   return (
-    <figure class="viz">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
-        <line x1={mid} x2={mid} y1="2" y2={H} class="viz-axis" />
-        {rows.map((r, i) => {
-          const y = i * row + 4;
-          const head = <text x="0" y={y + 12} class="viz-label">{r.label}</text>;
-          if (r.f === null) return <g key={r.label}>{head}<text x={mid + 8} y={y + 33} class="viz-note">Pocos datos</text></g>;
-          const w = Math.max(2, (Math.abs(r.f - 1) / max) * (mid - 58)), slow = r.f >= 1;
-          return (
-            <g key={r.label}>
-              <title>{`${r.label}: ${pct(r.f)} frente a lo previsto (${fmtDur(r.obs)} de conducción observadas)`}</title>
-              {head}
-              <rect x={slow ? mid + 1 : mid - 1 - w} y={y + 20} width={w} height="16" rx="4" class={slow ? 'viz-slow' : 'viz-fast'} />
-              <text x={slow ? mid + w + 8 : mid - w - 8} y={y + 33} text-anchor={slow ? 'start' : 'end'} class="viz-val">{pct(r.f)}</text>
-            </g>
-          );
-        })}
-      </svg>
-      <figcaption>A la derecha, tardas más de lo previsto; a la izquierda, menos.</figcaption>
+    <figure class="dv" aria-label={label}>
+      <dl>
+        {rows.map((r) => (
+          <div key={r.label} class="dv-row" title={r.f === null ? undefined : `${r.label}: ${pct(r.f)} frente a lo previsto (${fmtDur(r.obs)} de conducción observadas)`}>
+            <dt>{r.label}</dt>
+            <dd class={r.f === null ? 'none' : ''}>{r.f === null ? 'Pocos datos' : pct(r.f)}</dd>
+            {r.f !== null && <span class="dv-bar" aria-hidden="true"><i class={r.f >= 1 ? 'slow' : 'fast'} style={{ width: `${Math.max(1, (Math.abs(r.f - 1) / max) * 50).toFixed(1)}%` }} /></span>}
+          </div>
+        ))}
+      </dl>
+      {rows.some((r) => r.f !== null) && <figcaption>Hacia la derecha, tardas más de lo previsto; hacia la izquierda, menos.</figcaption>}
     </figure>
   );
 }
@@ -99,7 +90,7 @@ export function EtaStats() {
     say(done);
   };
   return (
-    <Page title="Llegada según tus viajes">
+    <Cards title="Llegada según tus viajes">
       <Toggle on={st.etaLearn} label="Aprender de mis viajes" sub="Solo en este teléfono. Compara lo previsto con lo que tardas en coche o moto" onChange={(v) => set({ etaLearn: v })} />
       <p class="fine">
         {m.trips ? `${m.trips} ${m.trips === 1 ? 'viaje aprendido' : 'viajes aprendidos'}.` : 'Todavía no hay viajes.'} Con {MIN_TRIPS} viajes o más se corrige la hora de llegada; durante el viaje,
@@ -139,6 +130,6 @@ export function EtaStats() {
       <div class="dl-acts pad">
         <Btn n="trash" label={sure.value === 'all' ? 'Toca otra vez para borrarlo todo' : 'Borrar lo aprendido y el historial'} kind={sure.value === 'all' ? 'danger' : 'soft'} onClick={() => confirm('all', forgetEta, 'Aprendizaje borrado')} />
       </div>
-    </Page>
+    </Cards>
   );
 }

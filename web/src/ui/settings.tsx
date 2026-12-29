@@ -30,7 +30,7 @@ import type { Mode } from '../types.ts';
 import { Btn, Choice, Icon, Row, Toggle, type IconName } from './kit.tsx';
 import { MODES } from './plan.tsx';
 import { Backup, Privacy } from './data.tsx';
-import { Page } from './panels.tsx';
+import { Cards, Page } from './panels.tsx';
 import { mb } from './world.tsx';
 import { critair, dgtLabel } from '../nav/lez.ts';
 import { emitter } from '../state/zones.ts';
@@ -59,12 +59,25 @@ const AREAS: { id: SettingsTab; title: string; n: IconName; now: () => string }[
   { id: 'almacenamiento', title: 'Almacenamiento y rendimiento', n: 'database', now: () => `Gráficos: ${profileName(graphics.value.profile).toLowerCase()}` },
   { id: 'acerca', title: 'Información de la aplicación', n: 'info', now: () => `Atajo ${__VERSION__}` },
 ];
+/** Las doce, en tres apartados: lo que se usa al volante, lo de viajar y lo de la propia aplicación. Cada uno, del color de las señales de lo suyo. */
+const GROUPS: { id: 'drive' | 'travel' | 'app'; title: string; areas: SettingsTab[] }[] = [
+  { id: 'drive', title: 'Conducir', areas: ['navegacion', 'vehiculo', 'trafico', 'voz', 'paradas'] },
+  { id: 'travel', title: 'Viajar', areas: ['explore', 'mapas'] },
+  { id: 'app', title: 'Atajo', areas: ['general', 'apariencia', 'privacidad', 'almacenamiento', 'acerca'] },
+];
 /** Ajustes: doce categorías; cada una tiene su propia pantalla. */
 export function Settings({ tab }: { tab?: SettingsTab }) {
   if (tab) return TABS[tab]();
   return (
-    <Page title="Ajustes" wide>
-      <nav class="areas" aria-label="Categorías de ajustes">{AREAS.map((x) => <Link key={x.id} n={x.n} title={x.title} sub={x.now()} onClick={() => push({ id: 'settings', tab: x.id })} />)}</nav>
+    <Page title="Ajustes" wide ground>
+      <nav class="areas" aria-label="Categorías de ajustes">
+        {GROUPS.map((g) => (
+          <section class={`set g-${g.id}`} key={g.id}>
+            <h3 class="sec">{g.title}</h3>
+            <div class="card">{g.areas.map((id) => { const x = AREAS.find((a) => a.id === id)!; return <Row key={id} class="area" lead={<i class={`dot g-${g.id}`}><Icon n={x.n} s={21} /></i>} title={x.title} sub={x.now()} end={go} onClick={() => push({ id: 'settings', tab: id })} />; })}</div>
+          </section>
+        ))}
+      </nav>
     </Page>
   );
 }
@@ -80,7 +93,7 @@ function General() {
   const place = (k: 'home' | 'work', title: string, n: IconName) => <Row lead={<i class="dot"><Icon n={n} s={19} /></i>} title={title} sub={sv[k] ? [sv[k]!.name, sv[k]!.address].filter(Boolean).join(', ') : 'Sin guardar'}
     end={sv[k] ? <Btn n="trash" label={`Quitar ${title.toLowerCase()}`} hideLabel kind="plain" onClick={() => { save({ [k]: null }); say(`${title}: quitado`); }} /> : go} onClick={() => push({ id: 'search', for: k })} />;
   return (
-    <Page title="General">
+    <Cards title="General">
       <h3 class="sec">Tus sitios de siempre</h3>
       {place('home', 'Casa', 'house')}
       {place('work', 'Trabajo', 'briefcase')}
@@ -92,14 +105,14 @@ function General() {
       <Backup />
       <h3 class="sec">Tu plan</h3>
       <Link n="user-circle" title="Cuenta y plan" sub={LAUNCH_FREE ? 'Todo incluido, sin cobros' : undefined} onClick={() => push({ id: 'myplan' })} />
-    </Page>
+    </Cards>
   );
 }
 
 function Navegacion() {
   const s = settings.value, m = etaModel.value;
   return (
-    <Page title="Navegación">
+    <Cards title="Navegación">
       <h3 class="sec">Evitar siempre</h3>
       {AVOID.map(([k, l]) => <Toggle key={k} on={s.avoid[k]} label={l} onChange={(v) => set({ avoid: { ...s.avoid, [k]: v } })} />)}
       <h3 class="sec">Hora de llegada</h3>
@@ -108,7 +121,7 @@ function Navegacion() {
       <h3 class="sec">Ubicación</h3>
       {!batteryFree.value && <Row lead={<i class="dot"><Icon n="lightning" s={18} /></i>} title="El ahorro de batería puede cortar la ruta" sub="Quítaselo a Atajo para que siga guiando con la pantalla apagada" end={go} onClick={openBatterySettings} />}
       <Link n="gps-fix" title="Diagnóstico de ubicación" sub="Precisión, satélites y ahorro de energía" onClick={() => push({ id: 'gpsdiag' })} />
-    </Page>
+    </Cards>
   );
 }
 
@@ -139,7 +152,7 @@ function Electrico() {
 function Vehiculo() {
   const s = settings.value, t = activeTruck.value;
   return (
-    <Page title="Vehículo">
+    <Cards title="Vehículo">
       <h3 class="sec">Cómo sueles moverte</h3>
       <Choice label="Modo por defecto" value={s.mode} options={MODES.map((m) => (m.v === 'truck' && t ? { ...m, label: modeName(t), n: VEHICLE_ICON[t.kind] } : m))} onChange={(v) => set({ mode: v as Mode })} />
       <h3 class="sec">Coche o moto</h3>
@@ -153,7 +166,7 @@ function Vehiculo() {
       </>}
       <h3 class="sec">Camión, autocaravana o furgoneta</h3>
       <Link n="truck" title={t ? t.name : 'Añadir un vehículo grande'} sub={t ? truckLine(t) : 'Para evitar puentes bajos, límites de peso y zonas prohibidas'} onClick={() => push({ id: 'trucks' })} />
-    </Page>
+    </Cards>
   );
 }
 
@@ -161,7 +174,7 @@ function Mapas() {
   const s = settings.value, n = installed.value.length, p = pointer.value;
   useEffect(() => void getPointer(), []);
   return (
-    <Page title="Mapas y descargas">
+    <Cards title="Mapas y descargas">
       <h3 class="sec">Para usar sin conexión</h3>
       <Link n="download-simple" title="Mapas sin conexión" sub={updates.value.length ? `Hay datos más nuevos de ${count(updates.value.length, 'descarga', 'descargas')}` : n ? `${count(n, 'descarga', 'descargas')} en el teléfono` : 'Descarga países, regiones, provincias o la zona que quieras'} onClick={() => push({ id: 'offline' })} />
       <Link n="binoculars" title="Guías guardadas" sub={guides.value.length ? count(guides.value.length, 'guía', 'guías') : 'Qué ver en un sitio, con textos y fotos'} onClick={() => push({ id: 'mysights' })} />
@@ -172,7 +185,7 @@ function Mapas() {
       {p ? <Row lead={<Icon n="storefront" s={20} />} title="Lugares" sub={`${Object.keys(p.paises).filter((c) => c !== 'ZZ').length} países, actualizados el ${fmtDay(p.actualizado, true)}`} /> : <Row lead={<Icon n="storefront" s={20} />} title="Lugares" sub="Se consulta al buscar" />}
       {n > 0 && <Row lead={<Icon n="download-simple" s={20} />} title="Mapas descargados" sub={`El más antiguo, del ${fmtDay([...installed.value].map((r) => r.version ?? '').filter(Boolean).sort()[0] ?? Date.now(), true)}`} />}
       <p class="fine">Sin conexión funcionan el mapa, las rutas, la búsqueda y los lugares de lo que hayas descargado. El tráfico, los precios de carburante y las fotos necesitan conexión.</p>
-    </Page>
+    </Cards>
   );
 }
 
@@ -194,16 +207,17 @@ function Graphics() {
 function Apariencia() {
   const s = settings.value, off = gfx.value.extras ? undefined : `Pausado por el perfil ${profileName(graphics.value.profile)}`;
   return (
-    <Page title="Apariencia">
+    <Cards title="Apariencia">
       <Choice show label="Tema" value={s.theme} options={[{ v: 'auto', label: 'Automático', n: 'clock' }, { v: 'light', label: 'Día', n: 'sun' }, { v: 'dark', label: 'Noche', n: 'moon' }]} onChange={(v) => set({ theme: v as 'auto' })} />
       <Choice show label="Tamaño del texto" value={s.textScale} options={[{ v: 1, label: 'Normal' }, { v: 1.15, label: 'Grande' }, { v: 1.3, label: 'Muy grande' }]} onChange={(v) => set({ textScale: v })} />
       <Toggle on={s.contrast} label="Contraste alto" sub="Textos y bordes más marcados, para ver mejor al sol" onChange={(v) => set({ contrast: v })} />
+      <Choice show label="Animaciones" value={s.motion} options={[{ v: 'auto', label: 'Como el teléfono' }, { v: 'full', label: 'Todas' }, { v: 'short', label: 'Las justas' }, { v: 'none', label: 'Ninguna' }]} onChange={(v) => set({ motion: v as 'auto' })} />
       <h3 class="sec">Mapa</h3>
       <Choice label="Tipo de mapa" value={s.satellite ? 'sat' : 'map'} options={[{ v: 'map', label: 'Calles', n: 'map-trifold' }, { v: 'sat', label: 'Satélite', n: 'planet' }]} onChange={(v) => set({ satellite: v === 'sat' })} />
       <Choice show label="Tu icono" value={s.cursor} options={[{ v: 'arrow', label: 'Flecha', n: 'navigation-arrow' }, { v: 'car', label: 'Coche', n: 'car-profile' }]} onChange={(v) => set({ cursor: v as 'arrow' })} />
       <Toggle on={s.buildings3d} label="Edificios en 3D" sub={off} onChange={(v) => set({ buildings3d: v })} />
       <Toggle on={s.relief} label="Relieve" sub={off} onChange={(v) => set({ relief: v })} />
-    </Page>
+    </Cards>
   );
 }
 
@@ -212,7 +226,7 @@ function Almacenamiento() {
   useEffect(load, [installed.value.length]);
   const v = x.value, used = v ? v.maps + v.rest : 0, pct = (n: number) => `${Math.max(n > 0 ? 1.5 : 0, Math.min(100, (n / Math.max(1, used + v!.free)) * 100))}%`;
   return (
-    <Page title="Almacenamiento y rendimiento">
+    <Cards title="Almacenamiento y rendimiento">
       <h3 class="sec">Espacio en el teléfono</h3>
       {v && <div class="space" aria-label="Espacio que ocupa Atajo"><div class="space-bar two"><i style={{ width: pct(v.maps) }} /><i class="b" style={{ width: pct(v.rest) }} /></div></div>}
       {v && <Row lead={<i class="key" />} title="Mapas y lugares descargados" sub={v.maps ? mb(v.maps) : 'Nada descargado'} end={go} onClick={() => push({ id: 'offline' })} />}
@@ -221,28 +235,28 @@ function Almacenamiento() {
       <div class="dl-acts pad"><Btn n="trash" label={busy.value ? 'Vaciando' : 'Vaciar lo guardado de paso'} disabled={busy.value} onClick={() => { busy.value = true; void freeUp().then((n) => { say(n && n > 5e5 ? `Liberados ${mb(n)}` : 'No había casi nada que vaciar'); load(); }).finally(() => (busy.value = false)); }} /></div>
       <p class="fine">Quita el mapa ya visto, los lugares consultados y las fotos, que se vuelven a guardar al usarlos. No toca tus descargas, tus sitios ni tus viajes.</p>
       {enabled('graphics-profiles') && <><h3 class="sec">Fluidez y batería</h3><Graphics /></>}
-    </Page>
+    </Cards>
   );
 }
 
 function Voz() {
   const s = settings.value, list = useSignal(voices());
   return (
-    <Page title="Voz y sonidos">
+    <Cards title="Voz y sonidos">
       <Choice label="Voz" value={s.voice} options={[{ v: 'all', label: 'Todo', n: 'speaker-high' }, { v: 'alerts', label: 'Solo avisos', n: 'bell' }, { v: 'off', label: 'Nada', n: 'speaker-slash' }]} onChange={(v) => set({ voice: v as 'all' })} />
       {list.value.length > 1 && <Select label="Quién habla" v={s.voiceName} options={[['', 'La del sistema'], ...list.value.map((v): [string, string] => [v.id, v.label])]} onChange={(v) => { set({ voiceName: v }); host?.setVoice(v, s.voiceRate); speak({ text: 'En 300 metros, gira a la derecha.', prio: 2, chime: undefined }); }} />}
       <label class="field"><span>Velocidad de la voz</span><input type="range" min="0.8" max="1.4" step="0.1" value={s.voiceRate} onChange={(e) => { const r = +e.currentTarget.value; set({ voiceRate: r }); host?.setVoice(s.voiceName, r); speak({ text: 'Sigue recto durante 2 kilómetros.', prio: 2 }); }} /></label>
       <Btn n="play" label="Probar la voz" class="more" onClick={() => speak({ text: 'En la rotonda, toma la segunda salida.', prio: 2 })} />
       <p class="fine">En ruta puedes hablarle a Atajo con el botón del micrófono: «busca una gasolinera», «cuánto falta», «llévame a casa», «silencio».</p>
       {host?.dictate && <p class="fine">También con el botón de voz del manos libres o de los auriculares. La primera vez, Android pregunta con qué aplicación abrirlo.</p>}
-    </Page>
+    </Cards>
   );
 }
 
 function Trafico() {
   const s = settings.value;
   return (
-    <Page title="Tráfico y alertas">
+    <Cards title="Tráfico y alertas">
       <h3 class="sec">Avisos en marcha</h3>
       <Toggle on={s.alertRadars} label="Radares" sub="En Alemania, Francia y Suiza no salen: allí la ley no lo permite" onChange={(v) => set({ alertRadars: v })} />
       <Toggle on={s.alertIncidents} label="Incidencias" sub="Accidentes, obras, cortes y vehículos detenidos" onChange={(v) => set({ alertIncidents: v })} />
@@ -254,7 +268,7 @@ function Trafico() {
       <p class="fine">Donde una autoridad de carreteras publica sus incidencias, salen en el mapa y en las rutas. Donde no hay datos abiertos, que no aparezca nada no quiere decir que no haya incidencias.</p>
       <h3 class="sec">Atascos y otros conductores</h3>
       <Link n="plugs-connected" title="Conexiones opcionales" sub={s.trafficKey || s.server ? [s.trafficKey && 'Atascos en directo', s.server && 'Avisos compartidos'].filter(Boolean).join(' y ') : 'Sin conectar: no se ven atascos en directo'} onClick={() => push({ id: 'settings', tab: 'conexiones' })} />
-    </Page>
+    </Cards>
   );
 }
 
@@ -262,7 +276,7 @@ function Trafico() {
 function Conexiones() {
   const s = settings.value, key = useRef<HTMLInputElement>(null), srv = useRef<HTMLInputElement>(null);
   return (
-    <Page title="Conexiones opcionales">
+    <Cards title="Conexiones opcionales">
       <p class="fine">Atajo funciona sin nada de esto.</p>
       <h3 class="sec">Atascos en directo</h3>
       <p class="fine">Hace falta una clave gratuita de un proveedor de tráfico. Con ella, las rutas y la hora de llegada cuentan los atascos.</p>
@@ -275,14 +289,14 @@ function Conexiones() {
         <span>Servidor para compartirlos con otros conductores</span>
         <div class="inline"><input ref={srv} type="url" autocomplete="off" spellcheck={false} defaultValue={s.server} placeholder="https://avisos.tudominio.com" /><Btn label="Guardar" onClick={() => srv.current!.form!.requestSubmit()} /></div>
       </form>
-    </Page>
+    </Cards>
   );
 }
 
 function ExploreTab() {
   const p = settings.value.trip, up = (x: Partial<typeof p>) => set({ trip: { ...p, ...x } });
   return (
-    <Page title="Atajo Explore">
+    <Cards title="Atajo Explore">
       <Link n="binoculars" title="Qué ver cerca" onClick={() => push({ id: 'sights' })} />
       <Link n="bookmark-simple" title="Mis sitios" sub="Pendientes, visitados, colecciones y guías guardadas" onClick={() => push({ id: 'mysights' })} />
       <Link n="suitcase-rolling" title="Preparar un viaje" sub={trips.value.length ? count(trips.value.length, 'viaje guardado', 'viajes guardados') : 'Itinerarios con horas, visitas y comidas'} onClick={() => push({ id: 'itinerary' })} />
@@ -299,7 +313,7 @@ function ExploreTab() {
       <Select label="En cada comida, por persona" v={p.meal} options={[[0, 'No lo cuentes'], ...[8, 12, 15, 20, 30, 45].map((n): [number, string] => [n, `${n} €`])]} onChange={(v) => up({ meal: +v })} />
       <Select label="En alojamiento, por noche" v={p.night} options={[[0, 'No lo cuentes'], ...[30, 45, 60, 80, 100, 130, 180].map((n): [number, string] => [n, `${n} €`])]} onChange={(v) => up({ night: +v })} />
       <Select label="En aparcar, por día" v={p.parking} options={[[0, 'No lo cuentes'], ...[3, 5, 10, 15, 20, 30].map((n): [number, string] => [n, `${n} €`])]} onChange={(v) => up({ parking: +v })} />
-    </Page>
+    </Cards>
   );
 }
 
@@ -326,7 +340,7 @@ export const FOODS: [string, string][] = [['regional', 'De la zona'], ['tapas', 
 function Paradas() {
   const s = settings.value;
   return (
-    <Page title="Paradas inteligentes">
+    <Cards title="Paradas inteligentes">
       <StopsFrequency value={s.stopsFreq} onChange={(v) => set({ stopsFreq: v })} />
       <p class="fine">Solo propone una parada cuando tiene sentido (descanso tras dos horas, hora de comer en un viaje largo…), nunca en mitad de una maniobra ni el mismo sitio dos veces. Si aceptas, la añade y recalcula la ruta.</p>
       {s.stopsFreq !== 'off' && (
@@ -347,12 +361,12 @@ function Paradas() {
           <Btn n="trash" label="Olvidar lo aprendido" class="more" onClick={() => { forgetStops(); say('Olvidado'); }} />
         </>
       )}
-    </Page>
+    </Cards>
   );
 }
 function Acerca() {
   return (
-    <Page title="Información de la aplicación">
+    <Cards title="Información de la aplicación">
       <div class="about"><b>Atajo {__VERSION__}</b><p>Navegador, guía de viaje y planificador, sin cuentas ni anuncios.</p></div>
       <Link n="database" title="Datos y servicios" sub="Qué funciona ahora y de cuándo son los datos" onClick={() => push({ id: 'usage' })} />
       <Link n="receipt" title="Atribuciones y licencias de los datos" sub="De dónde salen los mapas, los lugares y las fotos" onClick={() => push({ id: 'about' })} />
@@ -360,7 +374,7 @@ function Acerca() {
       <h3 class="sec">Diagnóstico</h3>
       <Link n="gps-fix" title="Ubicación" sub="Precisión, satélites y permisos" onClick={() => push({ id: 'gpsdiag' })} />
       <Link n="wrench" title="Diagnóstico avanzado" sub="Consultas técnicas de los últimos días" onClick={() => push({ id: 'advanced' })} />
-    </Page>
+    </Cards>
   );
 }
 const TABS: Record<SettingsTab, () => preact.JSX.Element> = { general: () => <General />, navegacion: () => <Navegacion />, vehiculo: () => <Vehiculo />, mapas: () => <Mapas />, trafico: () => <Trafico />, voz: () => <Voz />, paradas: () => <Paradas />, explore: () => <ExploreTab />, apariencia: () => <Apariencia />, privacidad: () => <Privacy />, almacenamiento: () => <Almacenamiento />, acerca: () => <Acerca />, conexiones: () => <Conexiones /> };
@@ -371,27 +385,27 @@ export function UsagePage() {
   const today = usage.total(1), by = (k: ServiceKind) => today.filter(([h]) => serviceKind(h) === k), off = conn.value === 'offline', p = pointer.value;
   const state = (k: ServiceKind) => { if (off) return installed.value.length && /mapa|rutas|busqueda|lugares/.test(k) ? 'Sin conexión: con lo descargado' : 'Sin conexión'; const l = by(k); if (!l.length) return 'Disponible, sin usar hoy'; return k === 'trafico' && trafficError.value ? 'Con problemas ahora mismo' : 'Funcionando'; };
   return (
-    <Page title="Datos y servicios">
+    <Cards title="Datos y servicios">
       {KINDS.map(([k, l, n]) => <Row key={k} lead={<i class="dot"><Icon n={n} s={18} /></i>} title={l} sub={state(k)} />)}
       <h3 class="sec">Antigüedad de los datos</h3>
       {p ? <Row lead={<Icon n="storefront" s={20} />} title="Catálogo de lugares" sub={`${Object.keys(p.paises).filter((c) => c !== 'ZZ').length} países, actualizado el ${fmtDay(p.actualizado, true)}`} /> : <Row lead={<Icon n="storefront" s={20} />} title="Catálogo de lugares" sub="Se consulta al buscar" />}
       {incidentsAt.value > 0 && <Row lead={<Icon n="traffic-signal" s={20} />} title="Incidencias de tráfico" sub={`Leídas a las ${new Date(incidentsAt.value).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`} />}
       {installed.value.length > 0 && <Row lead={<Icon n="download-simple" s={20} />} title="Mapas descargados" sub={`${installed.value.length}, el más antiguo del ${fmtDay([...installed.value].map((r) => r.version ?? '').filter(Boolean).sort()[0] ?? Date.now(), true)}`} end={go} onClick={() => push({ id: 'offline' })} />}
       <p class="fine">No todos los establecimientos del mundo están en los datos, y algunos pueden haber cambiado. En cada ficha se dice de cuándo es la información.</p>
-    </Page>
+    </Cards>
   );
 }
 /** Consultas por dominio: para quien necesite el detalle técnico. */
 export function Advanced() {
   const today = usage.total(1), month = usage.total(30);
   return (
-    <Page title="Diagnóstico avanzado">
+    <Cards title="Diagnóstico avanzado">
       <p class="fine">Cuántas veces ha consultado Atajo cada servicio desde este teléfono. No se envía a nadie.</p>
       <h3 class="sec">Hoy</h3>
       {today.length ? today.map(([h, n]) => <Row key={h} title={h} end={<b>{n}</b>} />) : <p class="empty">Ninguna consulta todavía.</p>}
       <h3 class="sec">Últimos 30 días</h3>
       {month.map(([h, n]) => <Row key={h} title={h} end={<b>{n}</b>} />)}
       <Btn n="copy" label="Copiar" class="more" onClick={() => void navigator.clipboard?.writeText(month.map(([h, n]) => `${h}\t${n}`).join('\n')).then(() => say('Copiado')).catch(() => {})} />
-    </Page>
+    </Cards>
   );
 }
