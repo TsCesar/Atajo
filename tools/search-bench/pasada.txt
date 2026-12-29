@@ -9,4 +9,6 @@
 # Pasada 8 (29/12, 03:45 UTC): el primer juego precintado, una sola vez. Después se abrió para corregir el buscador, y ya no vale como medida.
 # Pasada 9 (29/12): los 500 con el buscador corregido, para ver que con los servicios de verdad no ha empeorado nada.
 # Pasada 10 (29/12): el segundo juego precintado, una sola vez y con el buscador ya cerrado. Lo que salga es lo que se cuenta.
-casos-rc4-precintado-2.json 0 700
+# Pasada 11 (29/12): los 500 conocidos con los datos del lote 31, para ver que los registros nuevos no han estropeado nada. No es una validación: nadie
+# vuelve a medir con los juegos precintados, porque la respuesta ya está en los datos.
+casos-500.json 0 500

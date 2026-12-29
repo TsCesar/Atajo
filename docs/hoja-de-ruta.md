@@ -28,8 +28,8 @@ El detalle, con las fechas de cada requisito, está en [`google-play.md`](google
 | Qué | Por qué | Necesita |
 | --- | --- | --- |
 | Rehacer los mapas cada pocos meses, por continentes | Los lugares ya se actualizan solos; los mapas y las rutas, no | Un servidor propio, o muchas horas de máquinas gratuitas |
-| Más registros oficiales: Comunitat Valenciana, Galicia, Canarias, Portugal, Italia, Alemania | Es lo que más mejora la vigencia | Trabajo por registro y servidores que contesten |
-| Registro oficial de recarga y zonas de bajas emisiones de la DGT | Hoy pocos cargadores dicen su potencia | Leerlos desde una máquina en España: a GitHub no le contestan |
+| Más registros oficiales: Comunitat Valenciana, Galicia, Canarias, el turismo de Portugal y más ciudades de Italia, Alemania, Estados Unidos y Japón | Es lo que más mejora el buscador: donde hay registro, los sitios están; donde no, falta más de la mitad de los negocios pequeños | Trabajo por registro y servidores que contesten |
+| Registro oficial de recarga y zonas de bajas emisiones de la DGT | En España pocos cargadores dicen su potencia; en Francia y Alemania, con su registro, la mayoría | Leerlos desde una máquina en España: a GitHub no le contestan |
 | Actualizar con las diferencias diarias de OpenStreetMap | Cierres y horarios antes de un mes | Un servidor propio con el planeta |
 | Desplegar el servidor de avisos con moderación | Que un cierre avisado lo vean los demás | Servidor (desde unos euros al mes) y una persona que modere |
 | Calendario de camiones de 2027 | Lo publica la DGT entre enero y febrero | La tarea mensual lo mira sola |
