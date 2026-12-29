@@ -55,7 +55,8 @@ Detalle, por países, tipos y fuentes, en [`busqueda.md`](busqueda.md).
 | Países con lugares | 87 | **235** |
 | Lugares | 102 millones | **118 millones** |
 | Redes de carreteras entre países | 18 | **30** |
-| Países con registros oficiales de establecimientos | 1 | **8** |
+| Países con registros oficiales de establecimientos | 1 | **14**, y los centros públicos de salud de otros 49 |
+| Cargadores que dicen su potencia, de París a Lyon y de Múnich a Hamburgo | — | **248 de 434** y **650 de 835** |
 | Zonas de bajas emisiones | 0 | **199, en 19 países** |
 | Países con los límites de velocidad propios de camiones | 0 | **31** |
 

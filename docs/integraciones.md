@@ -9,7 +9,7 @@ no se puede probar aquí se dicen como lo que son.
 | Voz con las manos en el volante | **Funciona** con un toque o con el botón del manos libres | Probar en coche |
 | Autocaravana y furgoneta | **Funciona** con sus medidas, restricciones y límites de velocidad; áreas con vaciado, agua y pernocta ([`camiones-tecnico.md`](camiones-tecnico.md)) | Validación en carretera |
 | Zonas de bajas emisiones | **Funciona** en 19 países: avisa según el distintivo y el horario, y busca otra ruta o dónde aparcar | Que conteste el servidor de la DGT |
-| Coche eléctrico | **Funciona**: batería, consumo y conector, dónde cargar en la ruta y cargas como paradas. Pocos cargadores dicen su potencia | Mejores datos y prueba en carretera |
+| Coche eléctrico | **Funciona**: batería, consumo y conector, dónde cargar en la ruta y cargas como paradas. En España pocos cargadores dicen su potencia | Mejores datos y prueba en carretera |
 | Android Auto | Estudiado. **No compatible** | Todo en [`plataformas.md`](plataformas.md) |
 | iPhone | Estudiado. **No existe** | Ídem |
 | CarPlay | Estudiado. **No compatible** | Ídem |
@@ -38,7 +38,7 @@ batería se llega y, si no alcanza, dónde parar ([`nav/ev.ts`](../web/src/nav/e
 - Las cargas se añaden como paradas y la batería se vuelve a calcular con la ruta nueva.
 - Deja margen: 10 % al llegar a un cargador y 15 % al destino, ajustables.
 
-Comprobado el 28/12/2026 con rutas y cargadores reales, para un coche de 58 kWh:
+Comprobado el 28 y el 29/12/2026 con rutas y cargadores reales, para un coche de 58 kWh:
 
 | Viaje | Distancia | Cargas |
 | --- | ---: | ---: |
@@ -47,9 +47,16 @@ Comprobado el 28/12/2026 con rutas y cargadores reales, para un coche de 58 kWh:
 | París–Lyon | 466 km | 2 |
 | Múnich–Hamburgo | 792 km | 4 |
 
-**El límite son los datos.** De los 185 puntos junto a la ruta Madrid–Barcelona, 66 dicen el conector y 29 la potencia. El registro oficial
-español los tiene completos, pero no contesta desde GitHub (502): hay que leerlo desde un servidor en España. Atajo no sabe si un cargador
-está libre o averiado.
+**El límite son los datos.** El 29/12 entraron los registros oficiales de Francia y Alemania, y se nota en las mismas rutas:
+
+| A menos de 1,5 km de la ruta | París–Lyon, antes | París–Lyon, ahora | Múnich–Hamburgo, antes | Múnich–Hamburgo, ahora |
+| --- | ---: | ---: | ---: | ---: |
+| Cargadores | 336 | **434** | 659 | **835** |
+| Dicen su potencia | 81 | **248** | 249 | **650** |
+| CCS de 50 kW o más | 54 | **110** | 200 | **352** |
+
+En España, de los 185 puntos junto a la ruta Madrid–Barcelona, 66 dicen el conector y 31 la potencia. El registro oficial los tiene completos, pero no contesta desde
+GitHub (502): hay que leerlo desde un servidor en España. Atajo no sabe si un cargador está libre o averiado.
 
 ## Zonas de bajas emisiones
 

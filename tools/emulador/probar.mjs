@@ -104,7 +104,8 @@ if (sdk < 33) {
   }, { open: false });
   await test('permiso de ubicación y posición en el mapa', async () => {
     await page.locator('.card-loc .btn, [aria-label="Mi ubicación"]').first().click(); await sysTap('permission_allow_foreground_only_button', 12000).catch(async () => { await page.locator('.card-loc .btn').first().click(); await sysTap('permission_allow_foreground_only_button', 20000); });
-    for (let i = 0; i < 20; i++) { geo(-5.5671 + i * 1e-6, 42.5987); await wait(500); if (await page.locator('.puck:visible').count()) break; }
+    // Un receptor de verdad no deja de dar posiciones: se siguen mandando hasta que salga, porque recién encendido el emulador va lento
+    for (let i = 0; i < 90; i++) { geo(-5.5671 + (i % 20) * 1e-6, 42.5987); await wait(500); if (await page.locator('.puck:visible').count()) break; }
     await page.waitForSelector('.puck', { state: 'visible', timeout: 25000 }); await wait(6000); return (await layout()).join('; ') || 'nada fuera de sitio';
   });
   await test('buscar «farmacias» y pulsar Intro: lista y mapa', async () => {

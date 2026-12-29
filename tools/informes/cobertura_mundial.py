@@ -77,7 +77,7 @@ sitios y direcciones, tipos de sitio, guía de qué ver, y todo ello también si
 | Función | Dónde |
 | --- | --- |
 | Portales comprobados en un servicio oficial | España, {lista(S['direcciones'])} (en el Reino Unido, códigos postales) |
-| Registros oficiales de establecimientos | España, Portugal (Lisboa), Francia, Reino Unido, Irlanda, Estados Unidos, Canadá (tres ciudades) y México |
+| Registros oficiales de establecimientos | España, Portugal (Lisboa), Francia, Reino Unido, Irlanda, Italia (gasolineras y Milán), Alemania (puntos de recarga), Estados Unidos (alimentación y cuatro ciudades), Canadá (tres ciudades), México, Argentina (Buenos Aires), Japón (los municipios que lo publican), Singapur (centros de comida) y Australia (Melbourne). En 49 países de África, los centros públicos de salud |
 | Precio del combustible | España |
 | Incidencias oficiales en directo | España, Francia, Países Bajos, Alemania (autopistas), Finlandia y Londres |
 | Atascos en directo | Donde llega TomTom, con una clave propia |

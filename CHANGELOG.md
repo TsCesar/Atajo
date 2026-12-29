@@ -31,7 +31,9 @@ incidencias del encargo, en [`incidencias-rc4.md`](docs/incidencias-rc4.md).
 - **Camiones**: límites de velocidad de cada tipo en 31 países y aviso cuando la señal pasa de ellos.
 - **Rutas sin conexión a las islas, en ferri**: si están descargadas las dos orillas, la ruta cruza de una zona a otra. Sin horarios ni esperas, y lo avisa.
 - **Lo descargado se pone al día solo** con wifi (los lugares; de los mapas avisa).
-- Diagnóstico de ubicación, más órdenes de voz y registros oficiales de siete países más.
+- **Registros oficiales de 13 países más**: comercios y restaurantes de una docena de ciudades, puntos de recarga de Francia y Alemania, gasolineras de Italia,
+  permisos de alimentación de Japón y centros públicos de salud de 49 países de África.
+- Diagnóstico de ubicación y más órdenes de voz.
 - **Preparación para Google Play**: Android 16 como versión objetivo, App Bundle de evaluación, capa de distribución de datos que se puede cambiar de
   servidor, borradores de privacidad y de declaraciones ([`google-play.md`](docs/google-play.md)).
 

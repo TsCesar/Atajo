@@ -73,6 +73,14 @@ esperar en una ciudad sin registro abierto. La otra solo dice que la fusión los
 | --- | --- | ---: | ---: | ---: |''')
 for g in G:
     if g['registro'].startswith(PROPIOS) and 'cerrados_que_se_ensenan' not in g: print(fila(g))
+L = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'medidas.json'), encoding='utf-8')).get('antes_de_usarlos', [])
+if L: print(f'''
+Los once últimos, del 29/12/2026, no se han comprobado así. De cada uno se sabe cuántos de los sitios de las [búsquedas de prueba](busqueda.md) estaban ya en los datos
+antes de añadirlo: **{es(sum(x[3] for x in L))} de {es(sum(x[2] for x in L))}**. Son muestras pequeñas, pero dicen lo mismo: donde no hay registro abierto falta más de la mitad.
+
+| Registro | País | Sitios de la muestra | Ya estaban |
+| --- | --- | ---: | ---: |
+''' + '\n'.join(f'| {r} | {p} | {n} | {k} ({k / n * 100:.0f} %) |' for r, p, n, k in L))
 c, a = next((g for g in G if 'cerrados_que_se_ensenan' in g), None), antes.get('Censo de locales de Madrid (cerrados)')
 if len(sys.argv) > 5:
     m = json.load(open(sys.argv[5], encoding='utf-8')); h, v = m['ahora'], m.get('antes')

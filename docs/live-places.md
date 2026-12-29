@@ -227,7 +227,7 @@ personales: **no se ha hecho nada de esto en la app**, y forma parte del estudio
 
 ### Buscar en todo el mundo sin bajar el mundo
 
-Un fichero de 62 MB dice en qué países hay sitios con cada palabra (`palabras-….atw`, lo hace `tools/atlas/palabras.py` con los paquetes
+Un fichero de 65 MB dice en qué países hay sitios con cada palabra (`palabras-….atw`, lo hace `tools/atlas/palabras.py` con los paquetes
 publicados). La aplicación lee solo los trozos que necesita, unos kB, y abre los paquetes de esos países. Así «Hierápolis» o «Lion Crep»
 salen sin preguntar a ningún buscador ajeno y sin saber de antemano en qué país están.
 
@@ -291,7 +291,7 @@ país que no pasa las comprobaciones se queda como estaba. Un «no» de un servi
 1. **No están todos los negocios.** Los porcentajes medidos, por tipo y por país, están en el informe. Los locales pequeños sin web son lo
    más débil.
 2. Un cierre reciente puede tardar una generación en verse, y en los negocios sin huella en la red, más.
-3. Hay registros oficiales de ocho países (España, Portugal, Francia, Reino Unido, Irlanda, México, Estados Unidos y Canadá), y en varios solo de alguna ciudad o actividad. En los demás se depende de OpenStreetMap y Overture.
+3. Hay registros oficiales de 14 países (España, Portugal, Francia, Italia, Alemania, Reino Unido, Irlanda, México, Estados Unidos, Canadá, Argentina, Japón, Singapur y Australia), y en casi todos solo de alguna ciudad o actividad. De otros 49, en África, están los centros públicos de salud, con datos de 2019. En los demás se depende de OpenStreetMap y Overture.
 4. La medida de fiabilidad sale de una sola ciudad (Madrid): en otras puede ser distinta.
 5. No hay valoraciones: ninguna fuente que permita reutilizarlas gratis las ofrece. Google las permite solo de pago y sin guardarlas.
 6. Turismo de Portugal rechaza las consultas automáticas (403): su registro no se usa.

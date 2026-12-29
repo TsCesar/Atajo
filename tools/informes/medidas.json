@@ -1,1 +1,75 @@
-{"horas_lugares": 20.0, "paises_lugares": 91, "horas_mapas": 42.4, "paises_mapas": 235, "fecha": "29/12/2026"}
+{
+ "horas_lugares": 20.0,
+ "paises_lugares": 91,
+ "horas_mapas": 42.4,
+ "paises_mapas": 235,
+ "fecha": "29/12/2026",
+ "antes_de_usarlos": [
+  [
+   "Melbourne, cafés y restaurantes",
+   "Australia",
+   21,
+   17
+  ],
+  [
+   "Austin, restaurantes",
+   "Estados Unidos",
+   15,
+   10
+  ],
+  [
+   "València, monumentos y recursos turísticos",
+   "España",
+   24,
+   15
+  ],
+  [
+   "París, terrazas",
+   "Francia",
+   36,
+   21
+  ],
+  [
+   "Boston, restaurantes",
+   "Estados Unidos",
+   16,
+   8
+  ],
+  [
+   "Singapur, centros de comida",
+   "Singapur",
+   11,
+   4
+  ],
+  [
+   "Buenos Aires, restaurantes",
+   "Argentina",
+   24,
+   8
+  ],
+  [
+   "San Francisco, comercios",
+   "Estados Unidos",
+   33,
+   9
+  ],
+  [
+   "Milán, bares y comercios",
+   "Italia",
+   16,
+   4
+  ],
+  [
+   "Oita, locales de comida",
+   "Japón",
+   18,
+   3
+  ],
+  [
+   "Centros públicos de salud",
+   "África",
+   26,
+   2
+  ]
+ ]
+}

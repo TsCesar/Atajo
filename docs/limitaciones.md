@@ -31,7 +31,8 @@ Lo que Atajo no hace, o hace con condiciones, por orden de lo que puede afectar 
 - La tarea que los actualiza está en `main` y ya salta sola, pero aún no le ha tocado rehacer ningún país: España, Portugal y Andorra, el 4 de enero, y después cada
   semana; los demás, una vez al mes ([cómo comprobarlo](cambios-github.md#2-la-tarea-programada)). **Los mapas y las rutas no**: se rehacen a mano, porque son más de cien
   gigas.
-- Los registros oficiales cubren ocho países, y en varios solo una ciudad o una actividad.
+- Los registros oficiales cubren 14 países, y en casi todos solo una ciudad o una actividad. De otros 49, en África, solo los centros públicos de salud, y son de
+  2019.
 - Los avisos de los usuarios se quedan en su teléfono: el servidor para compartirlos existe y no está desplegado.
 - No hay valoraciones de usuarios ni fotos de negocios: no hay fuente gratuita que permita reutilizarlas.
 - Los horarios se leen con la hora de cada sitio, pero junto al límite de un huso puede tomarse la del otro lado: pasa en 51 de las 46.972 poblaciones que
@@ -81,7 +82,7 @@ Lo que Atajo no hace, o hace con condiciones, por orden de lo que puede afectar 
 
 ## Coche eléctrico y zonas de bajas emisiones
 
-- Pocos cargadores dicen su potencia. No se sabe si están libres, averiados o reservados a una marca.
+- En España pocos cargadores dicen su potencia; en Francia y Alemania, la mayoría. No se sabe si están libres, averiados o reservados a una marca.
 - El gasto no cuenta cuestas, viento ni frío.
 - Las zonas de bajas emisiones son las de la base francesa y las de OpenStreetMap. El servidor de la DGT no contesta: faltan zonas
   españolas, y en 82 de 199 la norma no se puede comprobar.

@@ -431,7 +431,7 @@ sabe de permisos, turnos y servicios caídos. Si el hilo no se puede abrir o se 
 ## D68 · Un índice de palabras para no preguntar a 235 países
 
 Los paquetes van por países y no se sabe en cuál está «Lion Crep». Abrirlos todos es imposible y preguntar a un buscador ajeno es lo que se quería evitar. Un
-fichero de 62 MB, que se lee por trozos de unos kB, dice en qué países hay algún sitio con cada palabra y cuántos: manda la palabra más rara. Después se abren
+fichero de 65 MB, que se lee por trozos de unos kB, dice en qué países hay algún sitio con cada palabra y cuántos: manda la palabra más rara. Después se abren
 solo los dos o tres países que quedan.
 
 ## D69 · Lo que no consta se recupera con pruebas

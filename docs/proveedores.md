@@ -10,7 +10,7 @@ Se generan en GitHub Actions y se publican en Releases de datos del repositorio.
 
 | Dato | Fuentes | Licencia del resultado |
 | --- | --- | --- |
-| Lugares por país | OpenStreetMap, Overture Maps (Meta, Microsoft, Foursquare, AllThePlaces y otros), registros oficiales de ocho países, Wikidata, OurAirports | ODbL 1.0 |
+| Lugares por país | OpenStreetMap, Overture Maps (Meta, Microsoft, Foursquare, AllThePlaces y otros), registros oficiales de 14 países y centros públicos de salud de 49 de África, Wikidata, OurAirports | ODbL 1.0 |
 | Índice mundial de palabras | Los nombres de los paquetes de lugares | ODbL 1.0 |
 | Mapas, rutas y búsqueda sin conexión | OpenStreetMap (extractos de Geofabrik y de OpenStreetMap Francia), esquema OpenMapTiles | ODbL 1.0; esquema, CC BY 4.0 |
 | Redes internacionales | OpenStreetMap | ODbL 1.0 |
