@@ -32,7 +32,7 @@ try {
   v = 25; const end = Date.now() + MIN * 60e3; let next = 0, mem = 0;
   while (Date.now() < end) {
     if (k < pts.length) { at = pts[k++]; await wait(1000); }
-    else { v = 0; await page.waitForSelector('.modal .arrived, .arrived', { timeout: 20000 }).catch(() => {}); for (let i = 0; i < 6 && !(await page.locator('.find-box').isVisible()); i++) { await page.evaluate(() => window.__atajo('back')); await wait(500); } leg = (leg + 1) % DEST.length; pts = await track(DEST[leg]); k = 0; v = 25; res.viajes = (res.viajes ?? 1) + 1; }
+    else { v = 0; await page.waitForSelector('.arrived', { timeout: 20000 }).catch(() => {}); await page.locator('button:has-text("Hecho"), button:has-text("Continuar")').first().click({ timeout: 5000 }).catch(() => {}); await wait(800); for (let i = 0; i < 6 && !(await page.locator('.find-box').isVisible()); i++) { await page.evaluate(() => window.__atajo('back')); await wait(500); } leg = (leg + 1) % DEST.length; pts = await track(DEST[leg]); k = 0; v = 25; res.viajes = (res.viajes ?? 1) + 1; }
     if (Date.now() > next) { next = Date.now() + 5000; const m = await look().catch((e) => ({ error: e.message.slice(0, 80) })); m.s = Math.round((Date.now() - res.sinRed) / 1000); if (Date.now() > mem) { mem = Date.now() + 120e3; m.mb = Math.round(+(/TOTAL PSS:\s+(\d+)/.exec(sh(`dumpsys meminfo ${PKG}`))?.[1] ?? 0) / 1024); } res.muestras.push(m); save(); }
   }
   sigue = false; shot(`${out}/${name}-02-final.png`);

@@ -30,7 +30,9 @@ import java.util.zip.GZIPInputStream;
 final class Regions {
     static final Pattern ID = Pattern.compile("^[a-z0-9][a-z0-9-]{0,63}$");
     static final Pattern FILE = Pattern.compile("^[a-z0-9][a-z0-9._-]{0,63}$");
-    private static final Pattern RANGE = Pattern.compile("^bytes=(\\d+)-(\\d*)$");
+    /** Lo más que se pide de una vez: así un número disparatado no agota la memoria. */
+    private static final long MAX_SLICE = 32L * 1024 * 1024;
+    private static final Pattern SLICE = Pattern.compile("^(\\d+)-(\\d+)$");
 
     private Regions() {}
 
@@ -119,8 +121,12 @@ final class Regions {
         }
     }
 
-    /** Sirve /regiones/&lt;id&gt;/&lt;fichero&gt; a la WebView. */
-    static WebResourceResponse serve(Context c, String path, Map<String, String> req) {
+    /**
+     * Sirve /regiones/&lt;id&gt;/&lt;fichero&gt; a la WebView, entero o un trozo («?trozo=0-99»). El trozo no se pide con la cabecera Range:
+     * la WebView la aplica ella misma sobre lo que se le entrega (lee «available» y salta hasta el principio pedido), así que a un trozo ya
+     * cortado le volvía a quitar el principio o daba error, y los mapas descargados no se veían.
+     */
+    static WebResourceResponse serve(Context c, String path, String slice) {
         Map<String, String> h = new HashMap<String, String>();
         h.put("Cache-Control", "no-store");
         String[] p = path.split("/");
@@ -132,17 +138,11 @@ final class Regions {
         try {
             if (f.isFile()) {
                 long len = f.length();
-                String range = req == null ? null : header(req, "Range");
-                Matcher m = range == null ? null : RANGE.matcher(range.trim());
-                h.put("Accept-Ranges", "bytes");
+                Matcher m = slice == null ? null : SLICE.matcher(slice);
                 if (m != null && m.matches()) {
-                    long a = Long.parseLong(m.group(1));
-                    long b = m.group(2).isEmpty() ? len - 1 : Math.min(len - 1, Long.parseLong(m.group(2)));
-                    if (a > b || a >= len) {
-                        h.put("Content-Range", "bytes */" + len);
-                        return new WebResourceResponse(mime, null, 416, "Range Not Satisfiable", h, new ByteArrayInputStream(new byte[0]));
-                    }
-                    byte[] buf = new byte[(int) Math.min(Integer.MAX_VALUE - 8, b - a + 1)];
+                    long a = Long.parseLong(m.group(1)), b = Math.min(len - 1, Long.parseLong(m.group(2)));
+                    if (a > b) return notFound(h);
+                    byte[] buf = new byte[(int) Math.min(MAX_SLICE, b - a + 1)];
                     RandomAccessFile r = new RandomAccessFile(f, "r");
                     try {
                         r.seek(a);
@@ -150,9 +150,8 @@ final class Regions {
                     } finally {
                         r.close();
                     }
-                    h.put("Content-Range", "bytes " + a + "-" + b + "/" + len);
                     h.put("Content-Length", String.valueOf(buf.length));
-                    return new WebResourceResponse(mime, null, 206, "Partial Content", h, new ByteArrayInputStream(buf));
+                    return new WebResourceResponse(mime, null, 200, "OK", h, new ByteArrayInputStream(buf));
                 }
                 h.put("Content-Length", String.valueOf(len));
                 return new WebResourceResponse(mime, null, 200, "OK", h, new BufferedInputStream(new FileInputStream(f), 65536));
@@ -165,11 +164,6 @@ final class Regions {
             Log2.w("región " + path + ": " + e);
         }
         return notFound(h);
-    }
-
-    private static String header(Map<String, String> h, String name) {
-        for (Map.Entry<String, String> e : h.entrySet()) if (name.equalsIgnoreCase(e.getKey())) return e.getValue();
-        return null;
     }
 
     private static WebResourceResponse notFound(Map<String, String> h) {

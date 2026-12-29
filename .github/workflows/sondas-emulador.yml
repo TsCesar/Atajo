@@ -54,6 +54,10 @@ jobs:
           - { p: ventanas, v: rc4, n: movil-android15, api: 35, w: 1080, h: 2400, dpi: 420, ram: 3072, nav: gestos }
           - { p: ventanas, v: rc5, n: movil-android15, api: 35, w: 1080, h: 2400, dpi: 420, ram: 3072, nav: gestos }
           - { p: ventanas, v: rc5, n: tablet13-android16, api: 36, w: 2560, h: 1600, dpi: 320, ram: 4096, nav: botones }
+          - { p: mapa-descargado, v: rc4, n: tablet8-android13, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
+          - { p: mapa-descargado, v: rc5, n: tablet8-android13, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
+          - { p: mapa-descargado, v: rc4, n: movil-android15, api: 35, w: 1080, h: 2400, dpi: 420, ram: 3072, nav: gestos }
+          - { p: mapa-descargado, v: rc5, n: movil-android15, api: 35, w: 1080, h: 2400, dpi: 420, ram: 3072, nav: gestos }
           - { p: sin-internet, v: rc4, n: tablet8-android13, min: 15, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
           - { p: sin-internet, v: rc4, n: tablet8-android13, min: 60, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
           - { p: sin-internet, v: rc5, n: tablet8-android13, min: 5, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
@@ -62,11 +66,11 @@ jobs:
           - { p: sin-internet, v: rc5, n: tablet8-android13, min: 60, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
     steps:
       - uses: actions/checkout@v4
-      # «solo ventanas» o «solo sin-internet» en sondas.txt: nada más que esa
+      # «solo ventanas» o «solo sin-internet-60 mapa-descargado» en sondas.txt: nada más que esas
       - id: toca
         run: |
           solo="$(sed -n 's/^solo //p' tools/emulador/sondas.txt)"
-          if [ -z "$solo" ] || [[ " $solo " == *' ${{ matrix.p }} '* ]]; then echo si=1 >> "$GITHUB_OUTPUT"; fi
+          if [ -z "$solo" ] || [[ " $solo " == *' ${{ matrix.p }} '* ]] || [[ " $solo " == *' ${{ matrix.p }}-${{ matrix.min }} '* ]]; then echo si=1 >> "$GITHUB_OUTPUT"; fi
       - if: steps.toca.outputs.si
         uses: actions/setup-node@v4
         with: { node-version: '22' }

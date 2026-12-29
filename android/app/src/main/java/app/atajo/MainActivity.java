@@ -279,7 +279,7 @@ public class MainActivity extends Activity {
             Uri u = r.getUrl();
             if (!HOST.equals(u.getHost())) return null;
             String path = u.getPath();
-            if (path != null && path.startsWith("/regiones/")) return Regions.serve(MainActivity.this, path, r.getRequestHeaders());
+            if (path != null && path.startsWith("/regiones/")) return Regions.serve(MainActivity.this, path, u.getQueryParameter("trozo"));
             return local(path);
         }
 

@@ -26,7 +26,7 @@ export async function servir(ctx, z, o = {}) {
     const read = (from, len) => { const b = Buffer.alloc(len), h = fs.openSync(f.at, 'r'); fs.readSync(h, b, 0, len, f.off + from); fs.closeSync(h); return b; };
     const H = { 'access-control-allow-origin': '*', 'accept-ranges': 'bytes' };
     if (gz) { const k = `${id}/${n}`; if (!cache.has(k)) cache.set(k, zlib.gunzipSync(read(0, f.size))); return r.fulfill({ body: cache.get(k), headers: H, contentType: 'application/octet-stream' }); }
-    const g = /bytes=(\d+)-(\d*)/.exec(r.request().headers().range ?? '');
+    const g = /trozo=(\d+)-(\d+)/.exec(r.request().url()) ?? /bytes=(\d+)-(\d*)/.exec(r.request().headers().range ?? '');
     if (!g) return r.fulfill({ body: read(0, f.size), headers: H });
     const a = +g[1], b = Math.min(f.size - 1, g[2] ? +g[2] : f.size - 1);
     return r.fulfill({ status: 206, body: read(a, b - a + 1), headers: { ...H, 'content-range': `bytes ${a}-${b}/${f.size}` } });

@@ -704,7 +704,7 @@ await test('en la frontera, con un solo país descargado: se ve lo que hay y, co
   const zona = { format: 1, id: 'es-zamora', name: 'Zamora', kind: 'zona', version: '2026-12-22', bbox: [-7.1, 41, -5.2, 42.3], modes: ['car'], cc: 'ES', files: { 'map.pmtiles': { size: frontera.es.length, sha256: 'b'.repeat(64) } }, disk: frontera.es.length };
   let pedidas = 0, soltar; const espera = new Promise((ok) => { soltar = ok; }), cors = { 'access-control-allow-origin': '*' };
   // La red tarda: mientras, está lo descargado
-  const servir = [/regiones\/es-zamora\/map\.pmtiles|planet\/test\/12\/1972\/1521\.pbf/, async (r) => { const m = /bytes=(\d+)-(\d+)/.exec(r.request().headers().range ?? ''); if (m) return r.fulfill({ status: 206, body: frontera.es.subarray(+m[1], +m[2] + 1) }); pedidas++; await espera; return r.fulfill({ body: frontera.red, headers: cors }).catch(() => {}); }];
+  const servir = [/regiones\/es-zamora\/map\.pmtiles|planet\/test\/12\/1972\/1521\.pbf/, async (r) => { const m = /trozo=(\d+)-(\d+)/.exec(r.request().url()); if (m) return r.fulfill({ body: frontera.es.subarray(+m[1], +m[2] + 1) }); pedidas++; await espera; return r.fulfill({ body: frontera.red, headers: cors }).catch(() => {}); }];
   const p = await open({ at: frontera.at, regions: { installed: [zona] }, route: servir }), lado = (n) => p.waitForFunction((n) => window.__mapa.map.querySourceFeatures('osm', { sourceLayer: 'place' }).some((f) => f.properties.name === n), n, { timeout: 10000 });
   await p.evaluate((at) => window.__mapa.map.jumpTo({ center: at, zoom: 12.3 }), frontera.at); await lado('Calabor');
   assert.ok(!(await pueblos(p)).includes('Montesinho'), 'la red aún no ha contestado'); assert.equal(pedidas, 1);

@@ -1,6 +1,7 @@
-import { FetchSource, PMTiles } from 'pmtiles';
+import { PMTiles, type Source } from 'pmtiles';
 import { countriesIn } from '../api/world.ts';
 import { joinTiles } from './mvt.ts';
+import { slice } from '../util/slice.ts';
 import type { RegionManifest } from './regions.ts';
 import { zoneHas } from './world.ts';
 
@@ -9,11 +10,12 @@ import { zoneHas } from './world.ts';
  * España»). Mismo esquema OpenMapTiles que OpenFreeMap, así que el estilo no cambia: la tesela sale del
  * fichero del teléfono si una región la tiene y, si no, de la caché o de la red como siempre.
  *
- * El fichero lo sirve la parte nativa con peticiones por rangos (Regions.java), sin cargarlo entero.
+ * El fichero lo sirve la parte nativa a trozos (Regions.java), sin cargarlo entero.
  */
 
 const archives = new Map<string, PMTiles>();
-let open = (id: string) => new PMTiles(new FetchSource(`regiones/${encodeURIComponent(id)}/map.pmtiles`));
+const file = (id: string): Source => { const url = `regiones/${encodeURIComponent(id)}/map.pmtiles`; return { getKey: () => url, getBytes: async (off, len, signal) => ({ data: (await slice(url, off, len, signal)).buffer as ArrayBuffer }) }; };
+let open = (id: string) => new PMTiles(file(id));
 /** Para las pruebas: de dónde se leen los ficheros. */
 export const setOpener = (fn: (id: string) => PMTiles) => {
   open = fn;

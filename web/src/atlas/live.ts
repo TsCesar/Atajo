@@ -3,6 +3,7 @@
  * descargado o red, solo los trozos necesarios) y el aviso de versiones nuevas. El puntero se consulta cada
  * pocas horas: una versión nueva llega a la app sin publicar un APK.
  */
+import { slice } from '../util/slice.ts';
 import { signal } from '@preact/signals';
 import { host } from '../native/bridge.ts';
 import { HttpError, request } from '../api/http.ts';
@@ -133,17 +134,8 @@ export function remoteSource(f: string, base = LIVE_BASE, first?: number): ByteS
     },
   };
 }
-/** Fichero descargado (lo sirve la parte nativa por rangos, como los mapas). */
-export function localSource(url: string): ByteSource {
-  return {
-    async read(off, len, signal_) {
-      const r = await fetch(url, { headers: { Range: `bytes=${off}-${off + len - 1}` }, signal: signal_ });
-      if (!r.ok) throw new HttpError('http', r.status);
-      const b = new Uint8Array(await r.arrayBuffer());
-      return r.status === 206 || b.length <= len ? b : b.slice(off, off + len);
-    },
-  };
-}
+/** Fichero descargado (lo sirve la parte nativa a trozos, como los mapas). */
+export const localSource = (url: string): ByteSource => ({ read: (off, len, signal_) => slice(url, off, len, signal_) });
 
 // --- qué paquete se usa --------------------------------------------------------------------------------------
 

@@ -1,3 +1,6 @@
 # Al cambiar este fichero, sondas-emulador.yml prueba ventanas y ratos largos sin internet, con la RC4 y con lo que hay ahora.
 # Con «solo ventanas» o «solo sin-internet» se hace nada más que esa.
 # Pasada 1 (29/12/2026): cómo está la RC4, antes de tocar las ventanas.
+# Pasada 2 (29/12/2026): lo descargado, leído por la WebView de verdad (en las capturas de la pasada 1 el mapa sin conexión sale en blanco, en la RC4 y en
+# la RC5); las ventanas con lo cambiado; y los ratos de 30 y 60 minutos, que se cortaban al llegar por un fallo de la sonda.
+solo mapa-descargado ventanas sin-internet-30 sin-internet-60

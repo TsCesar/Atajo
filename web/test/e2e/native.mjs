@@ -294,9 +294,9 @@ await test('regiones: descarga reanudable, solo con wifi, comprobación SHA-256,
   }
   const list = JSON.parse(await p.evaluate(() => AtajoNative.regions()));
   assert.equal(list.length, 1); assert.equal(list[0].id, region.id); assert.ok(list[0].disk > 1e6);
-  // La página lee el grafo ya descomprimido y region.json por rangos
-  const got = await p.evaluate(async (id) => { const a = await fetch(`regiones/${id}/routing.bin`); const b = await fetch(`regiones/${id}/region.json`, { headers: { Range: 'bytes=0-9' } }); return [a.status, (await a.arrayBuffer()).byteLength, b.status, (await b.text()).length]; }, region.id);
-  assert.deepEqual(got, [200, region.files['routing.bin.gz'].raw, 206, 10]);
+  // La página lee el grafo ya descomprimido y los demás a trozos, por la dirección: con la cabecera Range, la WebView le quita otra vez el principio
+  const got = await p.evaluate(async (id) => { const a = await fetch(`regiones/${id}/routing.bin`); const all = await (await fetch(`regiones/${id}/region.json`)).text(), b = await fetch(`regiones/${id}/region.json?trozo=40-59`); return [a.status, (await a.arrayBuffer()).byteLength, b.status, (await b.text()) === all.slice(40, 60)]; }, region.id);
+  assert.deepEqual(got, [200, region.files['routing.bin.gz'].raw, 200, true]);
   assert.equal((await p.evaluate(() => fetch('regiones/..%2F..%2Fx/routing.bin').then((r) => r.status))), 404);
   // Un fichero que no coincide con su SHA-256 no se instala
   await p.evaluate((j) => AtajoNative.download(j), JSON.stringify({ id: 'mala', name: 'Mala', manifest: { ...region, id: 'mala' }, files: [{ ...files[1], sha256: '0'.repeat(64) }] }));
