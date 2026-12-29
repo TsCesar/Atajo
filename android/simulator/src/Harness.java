@@ -42,7 +42,7 @@ public class Harness {
             case "stop": Sys.onMain(() -> { act.doLeave(); act.doStop(); return null; }); break;
             case "start": Sys.onMain(() -> { act.doStart(); act.doResume(); return null; }); break;
             case "destroy": Sys.onMain(() -> { act.doStop(); act.doDestroy(); return null; }); break;
-            case "intent": { final Intent i = new Intent(p.getOrDefault("action", Intent.ACTION_VIEW)); if (p.containsKey("data")) i.data = Uri.parse(p.get("data")); if (p.containsKey("text")) i.putExtra(Intent.EXTRA_TEXT, p.get("text")); Sys.onMain(() -> { act.doNew(i); return null; }); break; }
+            case "intent": { final Intent i = new Intent(p.getOrDefault("action", Intent.ACTION_VIEW)); if (p.containsKey("data")) i.data = Uri.parse(p.get("data")); if (p.containsKey("text")) i.putExtra(Intent.EXTRA_TEXT, p.get("text")); if (p.containsKey("again")) { i.action = Intent.ACTION_MAIN; i.putExtra("app.atajo.SEGUIR", true); } Sys.onMain(() -> { act.doNew(i); return null; }); break; }
             case "speech": { final Intent i = new Intent(); i.ex.put(android.speech.RecognizerIntent.EXTRA_RESULTS, new ArrayList<>(Arrays.asList(p.get("text")))); Sys.onMain(() -> { act.doResult(act.speechCode, -1, i); return null; }); break; }
             case "pip": Sys.onMain(() -> { act.onPictureInPictureModeChanged(p.get("on").equals("1"), null); return null; }); break;
             case "insets": insets(Integer.parseInt(p.get("t")), Integer.parseInt(p.get("b")), Integer.parseInt(p.get("ime"))); break;

@@ -61,6 +61,7 @@ public class NavService extends Service {
     static void start(Context c) {
         wanted = asked = true;
         Trip.begin(c, to);
+        seen(c);
         try {
             Intent i = new Intent(c, NavService.class);
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
@@ -173,8 +174,8 @@ public class NavService extends Service {
             return START_NOT_STICKY;
         }
         if (i == null) {
-            // Android cerró la aplicación entera y ha vuelto a levantar el servicio. Si la ventana también ha vuelto, la página sigue la ruta
-            if (!MainActivity.alive()) interrupted();
+            // Android cerró la aplicación entera y ha vuelto a levantar el servicio. Si la ventana también ha vuelto y sigue la ruta, no hay más que hacer
+            if (!MainActivity.takesUp()) interrupted();
             stopSelf(startId);
             return START_NOT_STICKY;
         }
@@ -233,7 +234,7 @@ public class NavService extends Service {
         }
     }
 
-    /** Con la ventana otra vez abierta, el aviso de ruta cortada sobra. */
+    /** Con la ventana otra vez abierta o la ruta en marcha, el aviso de ruta cortada sobra. */
     static void seen(Context c) {
         ((NotificationManager) c.getSystemService(NOTIFICATION_SERVICE)).cancel(CUT);
     }

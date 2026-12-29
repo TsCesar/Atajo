@@ -588,9 +588,21 @@ export async function takeUpTrip(auto: boolean) {
     stack.value = [{ id: 'explore' }, { id: 'plan' }];
     void compute();
   };
-  if (auto) await again();
-  else say(`Ibas hacia ${trip.stops[trip.stops.length - 1].name}`, 'Seguir', () => void again(), 15000);
+  if (auto) return again();
+  offered = () => void again();
+  const ask = () => { if (offered && !session.value) say(`Ibas hacia ${trip.stops[trip.stops.length - 1].name}`, 'Seguir', takeIt, 15000); };
+  // Android puede haber vuelto a abrir la aplicación con la pantalla apagada: hasta que se encienda no lo vería nadie
+  if (document.visibilityState === 'visible') ask();
+  else document.addEventListener('visibilitychange', ask, { once: true });
 }
+/** La ruta que se ofrece seguir. Vale aunque la pregunta ya se haya ido de la pantalla: también se pide tocando la notificación. */
+let offered: (() => void) | null = null;
+function takeIt() {
+  const go = offered;
+  offered = null;
+  if (go && !session.value) go();
+}
+on('seguir', takeIt);
 
 export const parkedPlace = (): Place | null => (saved.value.parked ? { id: 'parked', name: 'Tu coche', kind: 'Aparcamiento', icon: 'car', at: saved.value.parked.at, tags: {} } : null);
 export const setHome = (p: Place) => batch(() => { save({ home: p }); say('Casa guardada'); });

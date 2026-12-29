@@ -199,6 +199,9 @@ await test('Android cierra la aplicación entera en plena ruta: la vuelve a abri
   assert.equal(await x.p.locator('text=Ibas hacia').count(), 0); assert.equal(await x.p.locator('text=Otro sitio').count(), 0, 'ha repetido el enlace'); s = await until(x, (s) => s.services === 1, 'servicio'); assert.equal(s.wake, true);
   // Si se vuelve a cerrar enseguida, algo va mal: se pregunta en vez de insistir
   await x.die(); await x.open({ task: 7 }); await x.p.waitForSelector('text=Ibas hacia Casa de Ana'); await wait(600); s = await x.sys('state'); assert.equal(s.services, 0); assert.equal(await x.p.locator('.sign').count(), 0);
+  // Con la pantalla apagada esa pregunta no la ve nadie: el servicio, que Android también levanta, lo avisa con sonido. Al tocarlo sigue, aunque la pregunta ya no esté
+  await x.sys('servicio'); await until(x, (s) => /Toca para seguir hacia Casa de Ana/.test(s.cut), 'aviso'); await x.p.waitForSelector('text=Ibas hacia', { state: 'detached', timeout: 20000 });
+  await x.sys('intent', { again: 1 }); await x.p.waitForSelector('.sign'); s = await until(x, (s) => s.services === 1 && !s.cut, 'sigue, y el aviso se quita');
 });
 await test('Android cierra la aplicación en segundo plano y en ruta: lo avisa, y al tocar el aviso sigue', (s) => [24, 30, 36].includes(s), async (x) => {
   await enRuta(x, { task: 3 }); await x.sys('stop'); await x.die(); await x.sys('servicio'); let s = await until(x, (s) => s.cut, 'aviso'); assert.equal(s.cut, 'Atajo ha dejado de guiarte | Android ha cerrado la aplicación. Toca para seguir hacia Casa de Ana.');

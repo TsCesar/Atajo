@@ -19,7 +19,7 @@ const sdk = +sh('getprop ro.build.version.sdk').trim();
 const until = async (f, ms, what) => { const t = Date.now(); for (;;) { try { const x = await f(); if (x) return x; } catch { /* todavía no */ } if (Date.now() - t > ms) throw new Error(`tarda más de ${ms / 1000} s: ${what}`); await wait(500); } };
 let page = null, n = 0, cut = false;
 /** Tras un fallo, el aparato como estaba: de pie, con red y con la aplicación delante. */
-const tidy = async () => { shot('fallo'); sh('settings put system user_rotation 0'); if (cut) await net(true); };
+const tidy = async () => { shot('fallo'); sh('input keyevent 224'); sh('wm dismiss-keyguard'); sh('settings put system user_rotation 0'); if (cut) await net(true); };
 const shot = (k) => { try { const f = `${out}/${name}-${String(++n).padStart(2, '0')}-${k}.png`; fs.writeFileSync(f, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6, timeout: 60000 })); spawnSync('convert', [f, '-resize', '720x720>', '-quality', '72', f.replace(/png$/, 'jpg')]); fs.rmSync(f); } catch { /* sin captura */ } };
 /**
  * Las imágenes de Android ponen al día por su cuenta los servicios de Google, y al hacerlo el sistema cierra las aplicaciones que tienen
@@ -149,15 +149,19 @@ if (sdk < 33) {
   await test('pantalla apagada: la ruta sigue', async () => { sh('input keyevent 223'); for (const [x, y] of (track.length > 70 ? track.slice(55, 63) : Array.from({ length: 8 }, (_, i) => [-5.569, 42.603 + i * 2e-4]))) { geo(x, y, 18); await wait(1000); } const s = sh(`dumpsys activity services ${PKG}`); sh('input keyevent 224'); sh('wm dismiss-keyguard'); await wait(2500); if (!/NavService/.test(s)) throw new Error('el servicio no estaba en marcha'); await attach(); await page.waitForSelector('.sign'); return 'servicio de ubicación en marcha con la pantalla apagada'; });
   await test('sin conexión y de vuelta, sin perder la ruta', async () => { await net(false); await page.waitForSelector('.nav-status, .offline', { timeout: 20000 }); const t = (await page.locator('.nav-status, .offline').first().innerText()).replace(/\s+/g, ' '); shot('sin-conexion'); if (!(await page.locator('.sign').count())) throw new Error('sin ruta'); await net(true); await until(async () => !(await page.locator('.offline').count()), 40000, 'recuperar la conexión'); return `«${t.slice(0, 100)}»`; });
   // Android cierra la aplicación entera cuando se actualizan el WebView o los servicios de Google. Aquí se hace matando el proceso, que a la aplicación le llega igual
-  const cut8 = () => sh('cmd notification list').includes(`|${PKG}|8|`), pid = () => sh(`pidof ${PKG}`).trim().split(/\s+/)[0], morir = () => { const p = pid(); sh(`run-as ${PKG} kill -9 ${p}`); return p; };
+  const cut8 = () => sh('cmd notification list').includes(`|${PKG}|8|`), pid = () => sh(`pidof ${PKG}`).trim().split(/\s+/)[0], morir = () => { const p = pid(); sh(`su 0 kill -9 ${p} || run-as ${PKG} kill -9 ${p}`); return p; };
   await test('Android cierra la aplicación entera en plena ruta: vuelve a abrirse y sigue sola', async () => {
     const t = Date.now(), old = morir(); await until(() => { const n = pid(); return n && n !== old; }, 40000, 'que se vuelva a abrir'); await attach(); await page.waitForSelector('.sign', { timeout: 60000 }); const s = ((Date.now() - t) / 1000).toFixed(0);
-    if (await page.locator('text=Ibas hacia').count()) throw new Error('pregunta en vez de seguir'); if (!front().startsWith(PKG)) throw new Error(`delante está ${front()}`); await until(() => /NavService/.test(sh(`dumpsys activity services ${PKG}`)), 15000, 'el servicio de navegación'); return `otra vez guiando a los ${s} s`;
+    if (await page.locator('text=Ibas hacia').count()) throw new Error('pregunta en vez de seguir'); if (!front().startsWith(PKG) && !/permissioncontroller/.test(front())) throw new Error(`delante está ${front()}`); await until(() => /NavService/.test(sh(`dumpsys activity services ${PKG}`)), 15000, 'el servicio de navegación'); return `otra vez guiando a los ${s} s`;
   });
-  await test('la cierra otra vez con la pantalla apagada: lo avisa, y al encenderla ofrece seguir', async () => {
-    sh('input keyevent 223'); await wait(2500); const old = morir(); await until(cut8, 60000, 'el aviso de ruta cortada'); sh('input keyevent 224'); sh('wm dismiss-keyguard'); await until(() => { const n = pid(); return n && n !== old; }, 40000, 'la aplicación'); await attach();
-    // Dos cierres en menos de tres minutos: no insiste, pregunta
-    await page.waitForSelector('text=Ibas hacia', { timeout: 60000 }); await page.click('text=Seguir'); await page.waitForSelector('.sign', { timeout: 20000 }); if (cut8()) throw new Error('el aviso sigue puesto'); return 'avisa y ofrece seguir';
+  await test('la cierra otra vez enseguida, con la pantalla apagada: lo avisa, y al tocar el aviso sigue', async () => {
+    // Dos cierres en menos de tres minutos: no insiste. En el aparato que no contestó al permiso de avisos solo queda la pregunta en pantalla
+    const asks = /POST_NOTIFICATIONS: granted=true/.test(sh(`dumpsys package ${PKG}`)); sh('input keyevent 223'); await wait(2500); const old = morir();
+    if (asks) { await until(cut8, 60000, 'el aviso de ruta cortada'); await wait(1500); } else await wait(6000);
+    sh('input keyevent 224'); sh('wm dismiss-keyguard'); await wait(1500); await until(() => { const n = pid(); return n && n !== old; }, 40000, 'la aplicación');
+    const still = cut8(); if (still) { sh('cmd statusbar expand-notifications'); await until(() => { sh('uiautomator dump /sdcard/ui.xml >/dev/null 2>&1'); const x = /text="[^"]*Toca para seguir[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(sh('cat /sdcard/ui.xml')); if (!x) return false; sh(`input tap ${(+x[1] + +x[3]) >> 1} ${(+x[2] + +x[4]) >> 1}`); return true; }, 25000, 'el aviso en la cortina'); }
+    await attach(); if (!still) { await page.waitForSelector('text=Ibas hacia', { timeout: 60000 }); await page.click('text=Seguir'); } await page.waitForSelector('.sign', { timeout: 40000 }); await until(() => !cut8(), 10000, 'que se quite el aviso');
+    return still ? 'avisa, y sigue al tocar el aviso' : asks ? 'avisa, y al encender la pantalla ofrece seguir' : 'sin permiso para avisar: al encender la pantalla ofrece seguir';
   });
   await test('cerrar la aplicación en plena ruta y retomarla', async () => { sh(`am force-stop ${PKG}`); await wait(1500); launch(); await attach(); await page.waitForSelector('text=Ibas hacia', { timeout: 45000 }); await page.click('text=Seguir'); await page.waitForSelector('.sign', { timeout: 20000 }); await page.click('.bar-x'); await page.waitForSelector('.find-box'); return 'pregunta, y sigue por la misma ruta'; });
   await test('atrás: cierra lo que hay abierto y, sin nada, sale al escritorio', async () => {

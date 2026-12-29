@@ -104,6 +104,11 @@ public class MainActivity extends Activity {
         return current != null && current.web != null;
     }
 
+    /** Hay ventana y va a seguir la ruta cortada, o ya la está siguiendo: no hace falta avisar a nadie. */
+    static boolean takesUp() {
+        return alive() && (current.resume || current.navigating);
+    }
+
     /** Envía un aviso a la página. Se puede llamar desde cualquier hilo. */
     /** Las descargas siguen en su hilo aunque se cierre la ventana; la ventana actual recibe los avisos. */
     private void listenDownloads() {
@@ -768,8 +773,9 @@ public class MainActivity extends Activity {
         super.onNewIntent(i);
         setIntent(i);
         if (i != null && i.getBooleanExtra(AGAIN, false)) {
-            // Se ha tocado el aviso de ruta cortada y la ventana se está volviendo a abrir
-            if (!pageReady) resume = Trip.resume(this, true) || resume;
+            // Se ha tocado el aviso de ruta cortada. Si la ventana se está volviendo a abrir, la página lo sabrá al empezar
+            if (pageReady) emit("seguir", "null");
+            else resume = Trip.resume(this, true) || resume;
             return;
         }
         link(i);
