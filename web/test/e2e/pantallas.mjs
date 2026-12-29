@@ -7,6 +7,7 @@ import { browser, serve } from '../harness/serve.mjs';
 import { lugares, RUTA } from '../data/lugares.mjs';
 import { region, world } from './world.mjs';
 import { fakeAndroid } from './android.mjs';
+import { IDIOMA, K, loose, PSEUDO, setLanguage, T } from '../harness/idioma.mjs';
 
 const [devs = '.', views = '.', out = ''] = process.argv.slice(2), DEV = new RegExp(devs), VIEW = new RegExp(views);
 const s = await serve(process.env.ATAJO_DIST), b = await browser();
@@ -19,33 +20,33 @@ const CAMION = { id: 'c1', name: 'Tráiler de la empresa', kind: 'articulado', h
 const STORE = { sitios: { home: { id: 'h', name: 'Casa', at: [-3.7, 40.42] }, work: null, favs: [{ id: 'f', name: 'Taller de Ana y Compañía, S. L.', at: [-3.69, 40.43], address: 'Calle de prueba, 12' }], recents: [], parked: null }, camiones: { list: [CAMION], active: 'c1' } };
 const Z = [-3.6828, 40.4378];
 
-const cap = (p, t) => p.locator('.page-body .row', { has: p.locator(`.row-title:text-is("${t}")`) }).first().click();
+const cap = (p, t) => p.locator('.page-body .row', { has: p.locator(`.row-title:text-is("${T(t)}")`) }).first().click();
 const back = (p) => p.evaluate(() => window.__atajo('back')), pause = (p, ms = 350) => p.waitForTimeout(ms);
 const home = async (p) => { for (let i = 0; i < 8 && (await p.locator('.page, .modal, .plan-top, .place').count()); i++) { await back(p); await pause(p, 200); } await p.waitForSelector('.find-box'); };
-const settings = (t) => async (p) => { await p.click('[aria-label=Ajustes]'); await p.waitForSelector('.page-head'); if (t) for (const x of t.split(' › ')) { await pause(p, 200); await cap(p, x); } await pause(p); };
+const settings = (t) => async (p) => { await p.click(`[aria-label="${T('Ajustes')}"]`); await p.waitForSelector('.page-head'); if (t) for (const x of t.split(' › ')) { await pause(p, 200); await cap(p, x); } await pause(p); };
 const search = async (p, q, enter) => { await p.click('.find-box'); if (q) await p.fill('input[type=search]', q); if (enter) await p.keyboard.press('Enter'); };
-const plan = async (p, mode) => { await p.evaluate((z) => window.__atajo('link', `geo:${z[1]},${z[0]}`), Z); await p.click('text=Cómo llegar'); if (mode) await p.click(`.modes button >> nth=${mode}`); await p.waitForSelector('.route-card', { timeout: 20000 }); await pause(p, 700); };
+const plan = async (p, mode) => { await p.evaluate((z) => window.__atajo('link', `geo:${z[1]},${z[0]}`), Z); await p.click(`text=${T('Cómo llegar')}`); if (mode) await p.click(`.modes button >> nth=${mode}`); await p.waitForSelector('.route-card', { timeout: 20000 }); await pause(p, 700); };
 /** Abre del todo el panel de abajo; en un móvil tumbado no hay tirador: se desplaza entero. */
 const more = async (p) => { if (await p.locator('.sheet .grab').isVisible()) await p.click('.sheet .grab'); await pause(p, 450); };
 /** nombre → cómo se llega desde el inicio */
 const VIEWS = {
-  inicio: async () => {}, 'inicio-desplegado': async (p) => { await more(p); }, capas: async (p) => { await p.click('[aria-label="Capas del mapa"]'); await pause(p); },
-  categorias: async (p) => { await more(p); await p.locator('.cats >> text=/Más|Todas/').first().click(); await pause(p); },
+  inicio: async () => {}, 'inicio-desplegado': async (p) => { await more(p); }, capas: async (p) => { await p.click(`[aria-label="${T('Capas del mapa')}"]`); await pause(p); },
+  categorias: async (p) => { await more(p); await p.locator('.cats button').last().first().click(); await pause(p); },
   buscador: (p) => search(p), 'buscador-escribiendo': async (p) => { await search(p, 'farmacia'); await pause(p, 1500); },
   resultados: async (p) => { await search(p, 'farmacias', true); await p.waitForSelector('.row[data-id]', { timeout: 15000 }); await pause(p, 700); },
-  ficha: async (p) => { await p.evaluate(() => window.__atajo('link', 'geo:40.4235,-3.6907?q=40.4235,-3.6907(Café de la Prueba)')); await p.waitForSelector('text=Cómo llegar'); await pause(p); },
+  ficha: async (p) => { await p.evaluate(() => window.__atajo('link', 'geo:40.4235,-3.6907?q=40.4235,-3.6907(Café de la Prueba)')); await p.waitForSelector(`text=${T('Cómo llegar')}`); await pause(p); },
   'que-ver': async (p) => { await p.locator('.hero-sights').first().click(); await p.waitForSelector('.xcard', { timeout: 20000 }); await pause(p, 600); },
-  'que-ver-ficha': async (p) => { await p.locator('.hero-sights').first().click(); await p.waitForSelector('.xcard', { timeout: 20000 }); await p.locator('.xcard').first().click(); await p.waitForSelector('text=Cómo llegar'); await pause(p, 600); },
+  'que-ver-ficha': async (p) => { await p.locator('.hero-sights').first().click(); await p.waitForSelector('.xcard', { timeout: 20000 }); await p.locator('.xcard').first().click(); await p.waitForSelector(`text=${T('Cómo llegar')}`); await pause(p, 600); },
   viaje: async (p) => { await p.locator('.hero-sights').first().click(); await p.waitForSelector('.xcard', { timeout: 20000 }); await p.click('.xtools .btn >> nth=0'); await pause(p, 600); },
   'ruta-coche': (p) => plan(p), 'ruta-camion': (p) => plan(p, 4),
-  'camion-jornada': async (p) => { await plan(p, 4); await p.locator('.row:has-text("Tiempos de conducción")').first().click(); await pause(p); },
-  navegando: async (p) => { await plan(p); await p.click('text=Simular'); await p.waitForSelector('.sign'); await pause(p, 900); }, 'navegando-menu': async (p) => { await plan(p); await p.click('text=Simular'); await p.waitForSelector('.sign'); await p.click('.bar-eta'); await pause(p); },
-  'navegando-avisar': async (p) => { await plan(p); await p.click('text=Simular'); await p.waitForSelector('.sign'); await p.locator('[aria-label^="Avisar"]').first().click(); await pause(p); },
+  'camion-jornada': async (p) => { await plan(p, 4); await p.locator(`.row:has-text("${T('Tiempos de conducción y costes')}")`).first().click(); await pause(p); },
+  navegando: async (p) => { await plan(p); await p.click(`text=${T('Simular')}`); await p.waitForSelector('.sign'); await pause(p, 900); }, 'navegando-menu': async (p) => { await plan(p); await p.click(`text=${T('Simular')}`); await p.waitForSelector('.sign'); await p.click('.bar-eta'); await pause(p); },
+  'navegando-avisar': async (p) => { await plan(p); await p.click(`text=${T('Simular')}`); await p.waitForSelector('.sign'); await p.locator(`[aria-label="${T('Avisar de algo en la carretera')}"]`).first().click(); await pause(p); },
   ajustes: settings(''), ...Object.fromEntries(['General', 'Navegación', 'Vehículo', 'Mapas y descargas', 'Tráfico y alertas', 'Voz y sonidos', 'Paradas inteligentes', 'Atajo Explore', 'Apariencia', 'Privacidad y permisos', 'Almacenamiento y rendimiento', 'Información de la aplicación'].map((t) => [`ajustes-${t.toLowerCase().normalize('NFD').replace(/[^a-z]+/g, '-')}`, settings(t)])),
   'mapas-sin-conexion': async (p) => { await settings('Mapas y descargas › Mapas sin conexión')(p); await p.waitForSelector('h4'); await pause(p); },
   vehiculos: async (p) => { await settings('Vehículo')(p); await p.locator('.page-body .row:has-text("Tráiler de la empresa")').first().click(); await pause(p); },
   'vehiculo-editar': async (p) => { await settings('Vehículo')(p); await p.locator('.page-body .row:has-text("Tráiler de la empresa")').first().click(); await pause(p); await p.locator('.page-body .row:has-text("Tráiler de la empresa")').first().locator('button').last().click(); await pause(p); },
-  licencias: async (p) => { await settings('Información de la aplicación')(p); await p.locator('.page-body .row:has-text("icencias")').first().click(); await pause(p); },
+  licencias: async (p) => { await settings('Información de la aplicación')(p); await p.locator(`.page-body .row:has-text("${T('Atribuciones y licencias de los datos')}")`).first().click(); await pause(p); },
   ubicacion: settings('Navegación › Diagnóstico de ubicación'),
   // Lo que solo se ve a veces: sin red, con la red mal, con el mapa movido, con un aviso de dos líneas
   'sin-conexion': async (p) => { await net(p, 'none'); await p.waitForSelector('.offline'); await pause(p); },
@@ -109,25 +110,26 @@ const audit = (p, ins) => p.evaluate(([T, R, B, L]) => {
 }, ins);
 
 if (out) fs.mkdirSync(out, { recursive: true });
-let total = 0, looked = 0;
+let total = 0, looked = 0; const sueltos = new Map();
 for (const [dev, [w, h, ins, ts]] of Object.entries(DEVICES)) {
   if (!DEV.test(dev)) continue;
   const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
   await world(c, { datos: lugares, mundo: true, senderos: { 900: RUTA } });
   const p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message));
-  await fakeAndroid(p, { at: [-3.7038, 40.4168], insets: { top: ins[0], right: ins[1], bottom: ins[2], left: ins[3] }, store: { ajustes: { theme: 'light', textScale: ts }, ...STORE }, regions: { installed: region ? [{ ...region, disk: 9e6 }] : [], step: 0.2 } });
+  await setLanguage(p); await fakeAndroid(p, { at: [-3.7038, 40.4168], insets: { top: ins[0], right: ins[1], bottom: ins[2], left: ins[3] }, store: { ajustes: { theme: 'light', textScale: ts }, ...STORE }, regions: { installed: region ? [{ ...region, disk: 9e6 }] : [], step: 0.2 } });
   for (const [view, go] of Object.entries(VIEWS)) {
     if (!VIEW.test(view)) continue;
     await p.goto(s.url); await p.waitForSelector('.find-box'); await pause(p, 700);
     let l;
     // Arriba del todo y al final de la lista: lo que se queda bajo las barras solo se ve allí
     const twice = async () => { const a = await audit(p, ins); await p.evaluate(() => { for (const e of document.querySelectorAll('.page-body, .sheet-body, .modal-scroll')) e.scrollTop = e.scrollHeight; }); await pause(p, 250); return [...new Set([...a, ...(await audit(p, ins))])]; };
-    try { await go(p); looked++; if (out) await p.screenshot({ path: `${out}/${dev}-${view}.png` }); l = await twice(); } catch (e) { l = [`NO SE HA PODIDO LLEGAR: ${e.message.split('\n')[0]}`]; }
+    try { await go(p); looked++; if (out) await p.screenshot({ path: `${out}/${dev}-${view}.png` }); if (PSEUDO) for (const x of await loose(p)) if (!sueltos.has(x)) sueltos.set(x, view); l = await twice(); } catch (e) { l = [`NO SE HA PODIDO LLEGAR: ${e.message.split('\n')[0]}`]; }
     if (errs.length) l.push(...errs.splice(0).map((x) => `error de JavaScript: ${x}`));
     total += l.length;
     if (l.length) console.log(`${dev} · ${view}\n   ${l.slice(0, 12).join('\n   ')}${l.length > 12 ? `\n   … y ${l.length - 12} más` : ''}`);
   }
   await c.close();
 }
-console.log(`${looked} pantallas miradas, ${total} problemas`);
+if (PSEUDO) console.log(`Fuera de los mensajes:\n   ${[...sueltos].map(([x, v]) => `${v}: ${x}`).join('\n   ')}`);
+console.log(`${looked} pantallas miradas${IDIOMA === 'es' ? '' : ` en ${IDIOMA}`}, ${total} problemas`);
 await b.close(); s.close(); process.exit(total ? 1 : 0);

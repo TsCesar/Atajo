@@ -99,7 +99,7 @@ export function facts(t: Record<string, string>, connector: Connector = ''): Fac
   else if (t['ref:bic'] || t.heritage === '2') out.push({ icon: 'star', title: msg('comun.bien_de_interes_cultural'), sub: msg('ficha.segun_openstreetmap') });
   if (who) out.push({ icon: 'briefcase', title: who, sub: t.operator ? msg('ficha.operador') : t.brand ? msg('ficha.marca') : msg('ficha.red') });
   if (t.amenity === 'fuel') {
-    const f = Object.entries({ 'fuel:diesel': msg('ficha.gasoleo'), 'fuel:octane_95': msg('ficha.gasolina_95'), 'fuel:octane_98': msg('ficha.gasolina_98'), 'fuel:lpg': 'GLP', 'fuel:cng': 'GNC', 'fuel:adblue': 'AdBlue', 'fuel:e85': 'E85', 'fuel:hgv_diesel': msg('ficha.gasoleo_camiones') })
+    const f = Object.entries({ 'fuel:diesel': msg('ficha.gasoleo'), 'fuel:octane_95': msg('ficha.gasolina_95'), 'fuel:octane_98': msg('ficha.gasolina_98'), 'fuel:lpg': msg('ficha.glp'), 'fuel:cng': msg('ficha.gnc'), 'fuel:adblue': 'AdBlue', 'fuel:e85': 'E85', 'fuel:hgv_diesel': msg('ficha.gasoleo_camiones') })
       .filter(([k]) => t[k] === 'yes').map(([, v]) => v);
     if (f.length) out.push({ icon: 'gas-pump', title: f.join(', '), sub: msg('ficha.combustibles_segun_openstreetmap') });
     if (t.self_service === 'yes') out.push({ icon: 'info', title: msg('ficha.autoservicio') });
@@ -117,15 +117,15 @@ export function facts(t: Record<string, string>, connector: Connector = ''): Fac
   }
   if (t.tourism && /^(hotel|motel|guest_house|hostel)$/.test(t.tourism)) {
     if (t.stars) out.push({ icon: 'star', title: msg('ficha.estrella', { n: t.stars.replace(/S$/, ''), uno: t.stars === '1' }) });
-    if (t.rooms) out.push({ icon: 'bed', title: `${t.rooms} habitaciones` });
+    if (t.rooms) out.push({ icon: 'bed', title: /^\d+$/.test(t.rooms) ? msg('ficha.habitaciones', { n: +t.rooms }) : t.rooms });
   }
-  const svc = [t.toilets === 'yes' && 'aseos', t.shop && t.shop !== 'no' && t.amenity === 'fuel' && 'tienda', t.restaurant === 'yes' && 'restaurante', t.car_wash === 'yes' && 'lavado'].filter(Boolean);
+  const svc = [t.toilets === 'yes' && msg('ficha.aseos'), t.shop && t.shop !== 'no' && t.amenity === 'fuel' && msg('ficha.tienda'), t.restaurant === 'yes' && msg('ficha.restaurante'), t.car_wash === 'yes' && msg('ficha.lavado')].filter(Boolean);
   if (svc.length) out.push({ icon: 'check', title: msg('ficha.tambien', { servicios: svc.join(', ') }) });
   if (t.wheelchair === 'yes') out.push({ icon: 'wheelchair', title: msg('comun.accesible_en_silla_de_ruedas') });
   else if (t.wheelchair === 'limited') out.push({ icon: 'wheelchair', title: msg('ficha.accesibilidad_limitada_en_silla_de') });
   else if (t.wheelchair === 'no') out.push({ icon: 'wheelchair', title: msg('comun.no_accesible_en_silla_de_ruedas') });
   if (yes(t['toilets:wheelchair'])) out.push({ icon: 'wheelchair', title: msg('ficha.aseo_adaptado') });
-  const pay = [yes(t['payment:cash']) && 'efectivo', (yes(t['payment:credit_cards']) || yes(t['payment:cards']) || yes(t['payment:debit_cards'])) && 'tarjeta', yes(t['payment:contactless']) && msg('ficha.sin_contacto'), yes(t['payment:app']) && 'app'].filter(Boolean);
+  const pay = [yes(t['payment:cash']) && msg('ficha.efectivo'), (yes(t['payment:credit_cards']) || yes(t['payment:cards']) || yes(t['payment:debit_cards'])) && msg('ficha.tarjeta'), yes(t['payment:contactless']) && msg('ficha.sin_contacto'), yes(t['payment:app']) && msg('ficha.app')].filter(Boolean);
   if (pay.length) out.push({ icon: 'ticket', title: msg('ficha.pago', { medios: pay.join(', ') }) });
   return out;
 }

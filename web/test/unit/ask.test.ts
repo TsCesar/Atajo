@@ -64,7 +64,7 @@ test('catálogo: palabras normalizadas y de un solo tipo, y cada tipo con lo que
   const seen = new Map<string, string>(), ids = new Set<string>();
   for (const c of CATEGORIES) {
     assert.ok(!ids.has(c.id), `repetido ${c.id}`); ids.add(c.id);
-    assert.ok(c.label && c.icon && c.near > 0, c.id); assert.ok(GROUPS.includes(groupOf(c)) || c.id === 'sights', `${c.id}: grupo ${groupOf(c)}`);
+    assert.ok(c.es && c.icon && c.near > 0, c.id); assert.ok(GROUPS.includes(groupOf(c)) || c.id === 'sights', `${c.id}: grupo ${groupOf(c)}`);
     for (const l of c.layers ?? []) assert.ok(LAYERS.includes(l), `${c.id}: capa ${l}`);
     for (const w of (c.words ?? '').split('|')) if (w) { assert.equal(fold(w), w, `${c.id}: «${w}» sin normalizar`); assert.ok(!seen.has(w) || seen.get(w) === c.id, `«${w}» en ${c.id} y en ${seen.get(w)}`); seen.set(w, c.id); }
     if (c.id !== 'sights') assert.ok(c.words, `${c.id}: no se puede pedir`);

@@ -140,7 +140,7 @@ export function parseIncidents(xml: string, now = Date.now()): Hazard[] {
         at: p.at,
         to: a && b ? b.at : undefined,
         label,
-        detail: [detail, dest && `sentido ${cap(dest.toLowerCase())}`].filter(Boolean).join(', ') || undefined,
+        detail: [detail, dest && msg('donde.sentido', { nombre: cap(dest.toLowerCase()) })].filter(Boolean).join(', ') || undefined,
         road: val(loc, 'roadName'),
         km: p.km,
         kmTo: a && b ? b.km : undefined,

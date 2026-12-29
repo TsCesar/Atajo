@@ -1,4 +1,4 @@
-import { kindName } from '../i18n/kinds.ts';
+import { catName, kindName } from '../i18n/kinds.ts';
 import { msg, when } from '../i18n/index.ts';
 import { degrees } from '../i18n/units.ts';
 import { host } from '../native/bridge.ts';
@@ -70,10 +70,10 @@ export function Explore() {
             <OutingCard />
             <DownloadStrip />
             <div class="quick">
-              {s.parked && <button type="button" class="pill" onClick={() => openPlace(parkedPlace()!)}><PlaceIcon n="car" s={18} />{msg('inicio.tu_coche')}</button>}
-              <button type="button" class="pill" onClick={() => go(s.home, 'home')}><Icon n="house" s={19} />{s.home ? msg('inicio.casa') : msg('inicio.anadir_casa')}</button>
-              <button type="button" class="pill" onClick={() => go(s.work, 'work')}><Icon n="briefcase" s={19} />{s.work ? msg('inicio.trabajo') : msg('inicio.anadir_trabajo')}</button>
-              <button type="button" class="pill" onClick={drive}><Icon n="car-profile" s={19} />{msg('inicio.conducir_sin_destino')}</button>
+              {s.parked && <button type="button" class="pill" onClick={() => openPlace(parkedPlace()!)}><PlaceIcon n="car" s={18} /><span>{msg('inicio.tu_coche')}</span></button>}
+              <button type="button" class="pill" onClick={() => go(s.home, 'home')}><Icon n="house" s={19} /><span>{s.home ? msg('inicio.casa') : msg('inicio.anadir_casa')}</span></button>
+              <button type="button" class="pill" onClick={() => go(s.work, 'work')}><Icon n="briefcase" s={19} /><span>{s.work ? msg('inicio.trabajo') : msg('inicio.anadir_trabajo')}</span></button>
+              <button type="button" class="pill" onClick={drive}><Icon n="car-profile" s={19} /><span>{msg('inicio.conducir_sin_destino')}</span></button>
               {s.favs.slice(0, 8).map((f) => (
                 <button type="button" class="pill" key={f.id} onClick={() => openPlace(f)}><Icon n="star" s={18} /><span>{f.name}</span></button>
               ))}
@@ -86,7 +86,7 @@ export function Explore() {
           {quickCats(7).map((c) => (
             <button type="button" key={c.id} onClick={() => openAnyCategory(c)}>
               <i><PlaceIcon n={c.icon} s={20} /></i>
-              {c.label}
+              {catName(c)}
             </button>
           ))}
           <button type="button" onClick={() => push({ id: 'categories' })}>

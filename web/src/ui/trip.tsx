@@ -1,6 +1,6 @@
 import { unit } from '../i18n/units.ts';
 import { Rich } from './rich.tsx';
-import { money, msg, when } from '../i18n/index.ts';
+import { clockOf, money, msg, when } from '../i18n/index.ts';
 import { signal, useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { INTERESTS, KIND_NAMES, type SightKind } from '../api/explore.ts';
@@ -77,10 +77,10 @@ export function ItineraryPage() {
       )}
       <h3 class="sec">{msg('viaje.cuando')}</h3>
       <label class="field"><span>{msg('viaje.primer_dia')}</span><input type="date" value={v.date} onChange={(e) => e.currentTarget.value && set({ date: e.currentTarget.value })} /></label>
-      <label class="field"><span>{msg('viaje.salir_cada_manana_a_las')}</span><select value={String(v.leave)} onChange={(e) => set({ leave: +e.currentTarget.value })}>{[480, 510, 540, 570, 600, 630, 660, 720, 900, 960, 1020].map((m) => <option key={m} value={m}>{`${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`}</option>)}</select></label>
-      <Choice label={msg('viaje.horas_al_dia')} value={v.minutes} options={[{ v: 180, label: '3 h' }, { v: 300, label: '5 h' }, { v: 480, label: '8 h' }, { v: 660, label: '11 h' }]} onChange={(m) => set({ minutes: m })} />
+      <label class="field"><span>{msg('viaje.salir_cada_manana_a_las')}</span><select value={String(v.leave)} onChange={(e) => set({ leave: +e.currentTarget.value })}>{[480, 510, 540, 570, 600, 630, 660, 720, 900, 960, 1020].map((m) => <option key={m} value={m}>{clockOf(m)}</option>)}</select></label>
+      <Choice label={msg('viaje.horas_al_dia')} value={v.minutes} options={[180, 300, 480, 660].map((v) => ({ v, label: fmtDur(v * 60) }))} onChange={(m) => set({ minutes: m })} />
       <h3 class="sec">{msg('viaje.como')}</h3>
-      <Choice label={msg('viaje.como_te_mueves')} value={v.mode} options={[{ v: 'foot', label: 'A pie', n: 'person-simple-walk' }, { v: 'bike', label: msg('viaje.bici'), n: 'bicycle' }, { v: 'car', label: msg('viaje.coche'), n: 'car' }]} onChange={(m) => set({ mode: m as TripMode, maxKm: KM[m as TripMode] })} />
+      <Choice label={msg('viaje.como_te_mueves')} value={v.mode} options={[{ v: 'foot', label: msg('comun.a_pie'), n: 'person-simple-walk' }, { v: 'bike', label: msg('viaje.bici'), n: 'bicycle' }, { v: 'car', label: msg('viaje.coche'), n: 'car' }]} onChange={(m) => set({ mode: m as TripMode, maxKm: KM[m as TripMode] })} />
       <label class="field"><span>{msg('viaje.como_mucho_a')}</span><select value={String(v.maxKm)} onChange={(e) => set({ maxKm: +e.currentTarget.value })}>{[2, 4, 8, 12, 25, 40, 60, 100].map((k) => <option key={k} value={k}>{msg('viaje.km_de_la_salida', { k })}</option>)}</select></label>
       <Choice label={msg('viaje.ritmo')} value={v.pace} options={[{ v: 'tranquilo', label: msg('viaje.tranquilo') }, { v: 'normal', label: msg('viaje.normal') }, { v: 'intenso', label: msg('viaje.intenso') }]} onChange={(p) => set({ pace: p as Pace })} />
       <h3 class="sec">{msg('viaje.que_te_interesa')}</h3>
@@ -99,7 +99,7 @@ export function ItineraryPage() {
       <Toggle on={!!v.rest} label={msg('comun.descansar_entre_visitas')} sub={msg('viaje.un_rato_cada_dos_o_tres_horas_en_pie')} onChange={(b) => set({ rest: b })} />
       <Toggle on={!!v.access} label={msg('comun.accesible_en_silla_de_ruedas')} sub={msg('comun.quita_lo_que_consta_como_no_accesible')} onChange={(b) => set({ access: b })} />
       <Money label={msg('viaje.cada_comida')} v={v.meal} options={[8, 12, 15, 20, 30, 45]} onChange={(x) => set({ meal: x })} />
-      <div class="field"><span>{msg('viaje.personas')}</span><Stepper v={v.people} min={1} max={9} label="personas" onChange={(x) => set({ people: x })} /></div>
+      <div class="field"><span>{msg('viaje.personas')}</span><Stepper v={v.people} min={1} max={9} label={msg('viaje.personas')} onChange={(x) => set({ people: x })} /></div>
       {v.stages.reduce((n, s) => n + s.days, 0) > 1 && <Money label={msg('viaje.alojamiento_por_noche_y_entre_todos')} v={v.night} options={[30, 45, 60, 80, 100, 130, 180]} onChange={(x) => set({ night: x })} />}
       {(v.mode === 'car' || v.mode === 'moto') && <Money label={msg('viaje.aparcar_por_dia_y_entre_todos')} v={v.parking} options={[3, 5, 10, 15, 20, 30]} onChange={(x) => set({ parking: x })} />}
       {err.value && <p class="note warn">{err.value}</p>}

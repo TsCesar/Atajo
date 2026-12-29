@@ -1,5 +1,5 @@
 import { fmtDist } from '../nav/phrases.ts';
-import { money, msg } from '../i18n/index.ts';
+import { cap, money, msg } from '../i18n/index.ts';
 import { dist, type LngLat } from '../util/geo.ts';
 import { openNow } from '../util/hours.ts';
 import { openAt } from '../util/zone.ts';
@@ -244,7 +244,7 @@ export function whyVisit(s: Sight, ctx: { from?: LngLat; now?: number } = {}): s
   // Estar cerca no es un motivo por sí solo: solo se añade a los que haya
   if (ctx.from && out.length) {
     const d = dist(ctx.from, s.at);
-    if (d >= 50 && d < 1000) out.push(msg('donde.a_dist', { dist: fmtDist(d) }));
+    if (d >= 50 && d < 1000) out.push(cap(msg('donde.a_distancia', { dist: fmtDist(d) })));
   }
   return out;
 }

@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { cascade } from './motion.ts';
 import { FUELS, fmtPrice } from '../api/fuel.ts';
 import { countryName, whereOf } from '../api/world.ts';
-import { isProvince, regionName } from '../atlas/names.ts';
+import { isProvince, inRegion } from '../atlas/names.ts';
 import { view } from '../map/view.ts';
 import { fmtClock, fmtDist, fmtDur, fmtN } from '../nav/phrases.ts';
 import { CATEGORIES } from '../search/catalog.ts';
@@ -68,8 +68,8 @@ export function Results() {
   const m = me(), f = settings.value.fuel, fl = FUELS.find((x) => x.id === f)!;
   const priced = r.list.some((p) => p.fuel), title = titleOf(r.cat, r.pre), what = low(title);
   const sc = r.scope, land = whereOf(r.at ?? m).cc, n = r.list.length, total = r.all.length;
-  const inPlace = (sitio: string) => msg('donde.en', { sitio });
-  const where = sc.kind === 'muni' ? (r.area ? inPlace(r.area) : msg('donde.el_municipio')) : sc.kind === 'region' ? inPlace(sc.name ? r.area ?? sc.name : regionName(r.area, r.muni?.cc ?? land)) : sc.kind === 'country' ? inPlace(r.area ?? countryName(sc.cc)) : sc.kind === 'view' ? msg('donde.zona_visible') : sc.kind === 'route' ? msg('donde.tu_ruta') : sc.kind === 'dest' ? msg('donde.alrededor_destino') : sc.kind === 'place' ? msg('donde.cerca_de', { sitio: sc.name }) : sc.kind === 'road' ? msg('donde.carretera', { ref: sc.ref }) : r.mine ? msg('donde.cerca_de_ti') : r.here ? msg('donde.en_alrededores', { sitio: r.here.name }) : msg('donde.en_esta_zona');
+  const inPlace = (sitio: string) => msg('donde.en', { sitio }), inLand = (sitio: string) => msg('donde.en_region', { sitio });
+  const where = sc.kind === 'muni' ? (r.area ? inPlace(r.area) : msg('donde.el_municipio')) : sc.kind === 'region' ? (sc.name ? inLand(r.area ?? sc.name) : inRegion(r.area, r.muni?.cc ?? land)) : sc.kind === 'country' ? inLand(r.area ?? countryName(sc.cc)) : sc.kind === 'view' ? msg('donde.zona_visible') : sc.kind === 'route' ? msg('donde.tu_ruta') : sc.kind === 'dest' ? msg('donde.alrededor_destino') : sc.kind === 'place' ? msg('donde.cerca_de', { sitio: sc.name }) : sc.kind === 'road' ? msg('donde.carretera', { ref: sc.ref }) : r.mine ? msg('donde.cerca_de_ti') : r.here ? msg('donde.en_alrededores', { sitio: r.here.name }) : msg('donde.en_esta_zona');
   // Cuántos son de este municipio y cuántos de los de al lado, si se sabe de todos
   const h = r.here, mine = h ? r.all.filter((p) => isHere(p, h) === true).length : 0, near = h ? r.all.filter((p) => isHere(p, h) === false).length : 0;
   const both = !!h && mine > 0 && near > 0 && sc.kind !== 'region' && sc.kind !== 'country';

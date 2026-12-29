@@ -30,7 +30,7 @@ test('paquete de lugares: pulsar Buscar mientras se lee lo escrito no deja la li
   const go = async () => { for (let i = 0; i < 3; i++) { const l = wait; wait = []; l.forEach((f) => f()); await tick(); } };
   const src: ByteSource = { read: (off, len, s) => new Promise((ok, no) => { reads++; wait.push(() => ok(bytes.slice(off, off + len))); s?.addEventListener('abort', () => no(s.reason)); }) };
   const file = new AtlasFile(src), set = new AtlasSet(async (cc) => (cc === 'ES' ? { cc, file, ver: '1' } : null));
-  const typing = new AbortController(), cat = CATEGORIES.find((c) => /eterinarios/.test(c.label))!, area = { kind: 'near' as const, at: [-3.7038, 40.4168] as [number, number], max: 30000 };
+  const typing = new AbortController(), cat = CATEGORIES.find((c) => /eterinarios/.test(c.es))!, area = { kind: 'near' as const, at: [-3.7038, 40.4168] as [number, number], max: 30000 };
   const old = set.find(cat, area, typing.signal).then(({ finder }) => finder.next(5, { signal: typing.signal })); old.catch(() => {});
   await tick(); assert.equal(reads, 1, 'el directorio'); wait.shift()!(); await tick(); assert.ok(wait.length >= 1, 'no ha pedido las celdas');
   // La lista pide lo mismo, que está en camino, y entonces se cierra el buscador

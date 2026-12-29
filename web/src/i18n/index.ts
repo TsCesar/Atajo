@@ -139,6 +139,9 @@ export function when(t: number | Date, o: Intl.DateTimeFormatOptions = {}): stri
 }
 /** «18:05» o «6:05 PM» */
 export const clock = (t: number | Date): string => when(t, { hour: '2-digit', minute: '2-digit' });
+/** Lo mismo con los minutos desde medianoche: 510 → «8:30» */
+export const clockOf = (min: number): string => (min === 1440 && !/[ap]\.?\s?m/i.test(when(0, SHORT)) ? '24:00' : when(new Date(2024, 0, 1, 0, min), SHORT));
+const SHORT: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit' };
 /** Nombres de los días, empezando por el lunes. */
 export const weekdays = (width: 'long' | 'short' | 'narrow' = 'long'): string[] => Array.from({ length: 7 }, (_, i) => when(new Date(2024, 0, 1 + i, 12), { weekday: width }));
 export const months = (width: 'long' | 'short' = 'long'): string[] => Array.from({ length: 12 }, (_, i) => when(new Date(2024, i, 15, 12), { month: width }));

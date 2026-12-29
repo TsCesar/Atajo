@@ -30,7 +30,7 @@ export function EvCard({ r }: { r: Route }) {
   if (!p) return <Row lead={<i class="dot"><Icon n="lightning" s={18} /></i>} title={msg('ev.llega_la_bateria')} sub={msg('ev.di_la_capacidad_de_tu_coche_en_ajustes')} end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'settings', tab: 'vehiculo' })} />;
   const fresh = p.stops.filter((x) => !charging.has(x.c.id)), put = p.stops.length - fresh.length, wait = p.stops.reduce((t, x) => t + x.minutes, 0) * 60, tone = p.ok ? (fresh.length ? 'doubt' : 'good') : 'bad';
   const head = p.ok
-    ? fresh.length ? msg('ev.hace_falta_cargar', { x: fresh.length === 1 ? msg('ev.una_vez') : `${fresh.length} veces` }) : msg('ev.llegas_con_un_de_bateria', { pct: pct(p.arrive) })
+    ? fresh.length ? msg('ev.hace_falta_cargar', { x: msg('ev.veces', { n: fresh.length }) }) : msg('ev.llegas_con_un_de_bateria', { pct: pct(p.arrive) })
     : list.value === undefined ? msg('ev.la_bateria_no_llega_sin_cargar') : list.value === null ? msg('ev.la_bateria_no_llega_y_no_se_han_podido') : msg('ev.no_hay_cargadores_conocidos_a_tiempo');
   return (
     <div class={`truck-card ev ${tone}`}>

@@ -12,10 +12,12 @@ export function kindName(kind: string | undefined): string {
   let k = known.get(kind); if (k === undefined) known.set(kind, (k = maybe(`tipo.${slug(kind)}`) ?? kind));
   return k;
 }
-type Cat = { id: string; label: string; one?: string };
+type Cat = { id: string; es: string; uno?: string };
 const pair = (c: Cat) => (lang === 'es' ? undefined : maybe(`cat.${c.id}`)?.split('|'));
 /** «Farmacias», para el título de una lista o un botón. */
-export const catName = (c: Cat): string => pair(c)?.[0] ?? c.label;
+export const catName = (c: Cat): string => pair(c)?.[0] ?? c.es;
 /** «Farmacia», para una fila. */
-export const catOne = (c: Cat): string => { const p = pair(c); return p ? p[1] ?? p[0] : c.one ?? c.label; };
+export const catOne = (c: Cat): string => { const p = pair(c); return p ? p[1] ?? p[0] : c.uno ?? c.es; };
+/** «Salud y emergencias»: los grupos de la lista de categorías. */
+export const groupName = (g: string): string => maybe(`grupo.${slug(g)}`) ?? g;
 export const cuisineName = (c: { id: string; label: string }): string => (lang === 'es' ? c.label : maybe(`cocina.${c.id}`) ?? c.label);

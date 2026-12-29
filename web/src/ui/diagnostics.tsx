@@ -55,7 +55,7 @@ export function GpsDiagnostics() {
     [msg('diagnostico.movimiento'), motion.value === 'moving' ? msg('diagnostico.en_marcha') : motion.value === 'still' ? msg('diagnostico.parado') : msg('diagnostico.sin_datos_del_sensor')],
     [msg('diagnostico.permiso'), info.value.granted === false ? msg('comun.sin_permiso_de_ubicacion') : info.value.fine === false || !precise.value ? msg('diagnostico.solo_ubicacion_aproximada') : info.value.granted ? msg('diagnostico.ubicacion_precisa') : '—'],
     [msg('comun.ahorro_de_bateria'), batteryFree.value ? msg('comun.sin_restricciones_para_atajo') : msg('diagnostico.restringido_puede_cortar_la_ubicacion')],
-    [msg('diagnostico.conexion'), conn.value === 'offline' ? msg('diagnostico.sin_conexion') : conn.value === 'weak' ? msg('diagnostico.debil') : msg('diagnostico.conectado', { x: netInfo.value.type ? ` (${netInfo.value.type === 'wifi' ? 'wifi' : netInfo.value.type === 'cell' ? msg('diagnostico.datos_moviles') : netInfo.value.type})` : '' })],
+    [msg('diagnostico.conexion'), conn.value === 'offline' ? msg('diagnostico.sin_conexion') : conn.value === 'weak' ? msg('diagnostico.debil') : msg('diagnostico.conectado', { x: netInfo.value.type ? ` (${netInfo.value.type === 'wifi' ? msg('diagnostico.wifi') : netInfo.value.type === 'cell' ? msg('diagnostico.datos_moviles') : netInfo.value.type})` : '' })],
     [msg('diagnostico.simulada_por_otra_app'), f?.mock ? msg('diagnostico.si_las_opciones_de_desarrollador') : msg('comun.no')],
     [msg('diagnostico.android'), info.value.sdk ? `API ${info.value.sdk}, Atajo ${info.value.version ?? ''}` : msg('diagnostico.navegador')],
   ];

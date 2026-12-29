@@ -1,4 +1,4 @@
-import { kindName } from '../i18n/kinds.ts';
+import { catName, kindName } from '../i18n/kinds.ts';
 import { Rich } from './rich.tsx';
 import { msg } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
@@ -233,7 +233,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
               {quickCats(11).map((c) => (
                 <button type="button" key={c.id} onClick={() => { stack.value = stack.value.slice(0, -1); openAnyCategory(c); }}>
                   <i><PlaceIcon n={c.icon} s={20} /></i>
-                  {c.label}
+                  {catName(c)}
                 </button>
               ))}
               <button type="button" onClick={() => push({ id: 'categories' })}><i><Icon n="dots-three-vertical" s={20} /></i>{msg('buscar.mas')}</button>

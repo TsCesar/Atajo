@@ -3,7 +3,7 @@
  * fichero de datos con cada tramo situado en el mapa: se cruzan con la ruta, con la hora a la que se pasará por allí
  * y con el camión. Si para el año de la ruta no hay resolución publicada, se dice.
  */
-import { dec, listAnd, msg } from '../i18n/index.ts';
+import { clockOf, dec, listAnd, msg } from '../i18n/index.ts';
 import { cached } from '../offline/db.ts';
 import { getJson } from '../api/http.ts';
 import { fromOrigin } from '../api/origin.ts';
@@ -28,8 +28,7 @@ export interface CalendarHit {
   text: string;
 }
 const load = (y: number) => cached<Calendar | null>(`camion:calendario:es:${y}`, 5 * 864e5, () => fromOrigin(`${WORLD_BASE}camion-calendario-es-${y}.json`, (u) => getJson(u, { timeout: 15000 }))).then((r) => r.v);
-const hhmm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
-export const hoursText = (h: [number, number][]) => listAnd(h.map(([a, b]) => msg('horas.de_a', { desde: hhmm(a), hasta: hhmm(b) })));
+export const hoursText = (h: [number, number][]) => listAnd(h.map(([a, b]) => msg('horas.de_a', { desde: clockOf(a), hasta: clockOf(b) })));
 /** ¿Afecta esa fila al camión? */
 export function affects(r: CalRow, t: Truck): boolean {
   // Son para el transporte de mercancías; una furgoneta no llega a 7,5 t

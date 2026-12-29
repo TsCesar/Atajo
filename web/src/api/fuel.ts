@@ -13,7 +13,7 @@ export const FUELS: { id: FuelType; label: string; short: string }[] = [
   { id: 'g98', label: msg('ficha.gasolina_98'), short: '98' },
   { id: 'diesel', label: msg('ficha.diesel'), short: msg('ficha.diesel') },
   { id: 'dieselplus', label: msg('ficha.diesel_premium'), short: msg('ficha.diesel_2') },
-  { id: 'glp', label: 'GLP', short: 'GLP' },
+  { id: 'glp', label: msg('ficha.glp'), short: msg('ficha.glp') },
 ];
 
 const plain = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

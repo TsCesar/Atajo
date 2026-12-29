@@ -29,7 +29,7 @@ import { session } from '../state/nav.ts';
 import { alsoThere } from '../util/zone.ts';
 
 const ALL_MODES: { v: Mode; label: string; n: IconName }[] = [
-  { v: 'car', label: msg('plan.coche'), n: 'car' }, { v: 'moto', label: msg('plan.moto'), n: 'motorcycle' }, { v: 'bike', label: msg('plan.bici'), n: 'bicycle' }, { v: 'foot', label: 'A pie', n: 'person-simple-walk' }, { v: 'truck', label: msg('plan.camion'), n: 'truck' },
+  { v: 'car', label: msg('plan.coche'), n: 'car' }, { v: 'moto', label: msg('plan.moto'), n: 'motorcycle' }, { v: 'bike', label: msg('plan.bici'), n: 'bicycle' }, { v: 'foot', label: msg('comun.a_pie'), n: 'person-simple-walk' }, { v: 'truck', label: msg('plan.camion'), n: 'truck' },
 ];
 /** Con Atajo Truck retirado a distancia (un fallo grave en las restricciones, por ejemplo) no se ofrece ir en camión. */
 export const MODES = ALL_MODES.filter((m) => m.v !== 'truck' || enabled('truck'));
@@ -246,7 +246,7 @@ export function Steps({ r, from = 0 }: { r: Route; from?: number }) {
 export function exportGpx(r: Route) {
   const p = plan.value, dest = p.stops[p.stops.length - 1];
   const start = p.from ?? { name: msg('plan.salida'), at: r.line.coords[0] };
-  const name = msg('plan.atajo', { x: start.name === 'Salida' ? '' : start.name + ' → ', nombre: dest?.name ?? 'ruta' });
+  const name = msg('plan.atajo', { x: start.name === 'Salida' ? '' : start.name + ' → ', nombre: dest?.name ?? msg('plan.ruta') });
   const text = toGpx(name, [{ name: start.name, at: start.at }, ...p.stops.map((x) => ({ name: x.name, at: x.at }))], r.line.coords);
   const file = `atajo-${(dest?.name ?? 'ruta').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'ruta'}.gpx`;
   if (host?.saveFile) host.saveFile(file, 'application/gpx+xml', text);

@@ -102,7 +102,7 @@ export function verdict(z: LezZone, e: Emitter, at: Date): Verdict {
     if (!bad) continue;
     const o = r.when ? openState(r.when, at, { cc: z.cc }) : { open: true };
     if (o && !o.open) { off = r.when!; continue; }
-    return { can: o ? 'no' : 'duda', why: `${why}${r.when ? `; rige ${span(r.when)}` : ''}` };
+    return { can: o ? 'no' : 'duda', why: r.when ? msg('zonas.rige', { motivo: why, horario: span(r.when) }) : why };
   }
   if (doubt) return { can: 'duda', why: '' };
   return { can: 'si', why: off ? msg('zonas.a_esa_hora_no_rige', { horario: span(off) }) : ok };

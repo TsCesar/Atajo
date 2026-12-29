@@ -1,4 +1,5 @@
 import { money, msg, num } from '../i18n/index.ts';
+import { catName } from '../i18n/kinds.ts';
 import { limitOf, speed, speedUnit, velocity } from '../i18n/units.ts';
 import { useComputed, useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
@@ -264,7 +265,7 @@ export function ReportSheet() {
     if (!f) return say(msg('ruta.todavia_no_se_donde_estas_espera_a'));
     const id = report(k.kind, [f.lng, f.lat]);
     host?.vibrate(25);
-    say(settings.value.server ? `${k.label}: avisado` : msg('ruta.guardado_en_tu_mapa', { que: k.label }), msg('comun.deshacer'), () => removeReport(id));
+    say(settings.value.server ? msg('ruta.avisado', { que: k.label }) : msg('ruta.guardado_en_tu_mapa', { que: k.label }), msg('comun.deshacer'), () => removeReport(id));
   };
   return (
     <Modal title={msg('ruta.que_hay_en_la_carretera')} onClose={() => (sheet.value = null)}>
@@ -301,7 +302,7 @@ export function NavMenu() {
   };
   if (r?.route)
     return (
-      <Modal title={msg('ruta.en_tu_ruta', { que: r.cat.label })} onClose={close} class="tall">
+      <Modal title={msg('ruta.en_tu_ruta', { que: catName(r.cat) })} onClose={close} class="tall">
         <div class="acts">{r.all.length > 0 && <FilterButton />}</div>
         {r.list.some((p) => p.fuel) && (
           <div class="choice"><button type="button" class={r.sort === 'cheap' ? 'on' : ''} onClick={() => resort('cheap')}>{msg('ruta.mas_baratas')}</button><button type="button" class={r.sort === 'near' ? 'on' : ''} onClick={() => resort('near')}>{msg('ruta.mas_cerca')}</button></div>
@@ -326,7 +327,7 @@ export function NavMenu() {
           <h3 class="sec">{msg('comun.parar_por_el_camino')}</h3>
           <div class="cats">
             {CATEGORIES.filter((c) => ON_WAY.includes(c.id)).map((c) => (
-              <button type="button" key={c.id} onClick={() => openCategory(c)}><i><Icon n={({ fuel: 'gas-pump', cafe: 'coffee', food: 'fork-knife', parking: 'letter-circle-p', charge: 'charging-station', wc: 'toilet', sights: 'binoculars' } as const)[c.id as 'fuel']} s={24} /></i>{c.label}</button>
+              <button type="button" key={c.id} onClick={() => openCategory(c)}><i><Icon n={({ fuel: 'gas-pump', cafe: 'coffee', food: 'fork-knife', parking: 'letter-circle-p', charge: 'charging-station', wc: 'toilet', sights: 'binoculars' } as const)[c.id as 'fuel']} s={24} /></i>{catName(c)}</button>
             ))}
           </div>
           {settings.value.stopsFreq !== 'off' && (

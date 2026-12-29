@@ -30,7 +30,7 @@ export function LayersSheet() {
 
 export function HazardSheet({ h }: { h: Hazard }) {
   const m = me();
-  const where = [h.km !== undefined && (h.kmTo !== undefined && Math.abs(h.kmTo - h.km) > 0.2 ? msg('paneles.km_a', { desde: dec(h.km, 1, 1), hasta: dec(h.kmTo, 1, 1) }) : msg('paneles.km', { km: dec(h.km, 1, 1) })), m && msg('guia.a_dist', { dist: fmtDist(dist(m, h.at)) })].filter(Boolean).join(', ');
+  const where = [h.km !== undefined && (h.kmTo !== undefined && Math.abs(h.kmTo - h.km) > 0.2 ? msg('paneles.km_a', { desde: dec(h.km, 1, 1), hasta: dec(h.kmTo, 1, 1) }) : msg('paneles.km', { km: dec(h.km, 1, 1) })), m && msg('donde.a_distancia', { dist: fmtDist(dist(m, h.at)) })].filter(Boolean).join(', ');
   return (
     <Modal onClose={() => (sheet.value = null)}>
       <div class="hz-card">

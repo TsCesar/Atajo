@@ -17,7 +17,7 @@ export const euskadi = (j: any, now = Date.now()): Hazard[] => (j?.incidences ??
   const pass = /puerto/i.test(x.incidenceType ?? ''), level = String(x.incidenceLevel ?? '');
   // Sin hora de fin, lo de hace más de ocho horas no se da por vigente (los puertos se publican una vez al día)
   if (Number.isFinite(end) ? end < now : now - t > (pass ? 24 : 8) * 3600e3) return [];
-  const km = parseFloat(x.pkStart), o = { road: x.road?.replace(/\s+/g, ''), km: Number.isFinite(km) && km > 0 && km < 900 ? km : undefined, detail: x.direction && x.road ? `sentido ${x.direction}` : undefined, since: t };
+  const km = parseFloat(x.pkStart), o = { road: x.road?.replace(/\s+/g, ''), km: Number.isFinite(km) && km > 0 && km < 900 ? km : undefined, detail: x.direction && x.road ? msg('donde.sentido', { nombre: x.direction }) : undefined, since: t };
   if (pass) {
     const car = /T: *([^:]+?)(?= [A-Z]:|$)/.exec(level)?.[1] ?? level;
     return /cerrad/i.test(car) ? [mk(`eus:${x.incidenceId}`, 'closed', at, msg('trafico.puerto_cerrado'), o)] : /cadena/i.test(car) ? [mk(`eus:${x.incidenceId}`, 'weather', at, msg('trafico.cadenas_obligatorias'), o)] : /precauci/i.test(car) ? [mk(`eus:${x.incidenceId}`, 'weather', at, msg('trafico.puerto_con_precaucion'), o)] : [];
@@ -44,7 +44,7 @@ export const autobahn = (j: any, road: string, now = Date.now()): Hazard[] => (j
   if (entry) return [];
   const kind: HazardKind = closed ? 'closed' : /unfall/i.test(text) ? 'accident' : /stau|stockend/i.test(text) ? 'jam' : x.display_type === 'ROADWORKS' ? 'works' : /gegenst|hindernis/i.test(text) ? 'object' : 'other';
   const label = { closed: msg('trafico.autopista_cortada'), accident: msg('trafico.accidente'), jam: msg('trafico.retencion'), works: msg('trafico.obras'), object: msg('comun.obstaculo_en_la_calzada'), other: msg('trafico.aviso') }[kind as 'closed'] ?? msg('trafico.aviso');
-  return [mk(`de:${x.identifier}`, kind, at, label, { road, since: t, ...(ext.length === 4 && ext.every(Number.isFinite) ? { at: [ext[1], ext[0]] as LngLat, to: [ext[3], ext[2]] as LngLat } : {}), detail: x.subtitle ? `sentido ${String(x.subtitle).split('->').pop()!.trim()}` : undefined })];
+  return [mk(`de:${x.identifier}`, kind, at, label, { road, since: t, ...(ext.length === 4 && ext.every(Number.isFinite) ? { at: [ext[1], ext[0]] as LngLat, to: [ext[3], ext[2]] as LngLat } : {}), detail: x.subtitle ? msg('donde.sentido', { nombre: String(x.subtitle).split('->').pop()!.trim() }) : undefined })];
 });
 export const finland = (j: any): Hazard[] => (j?.features ?? []).flatMap((f: any) => {
   const p = f.properties ?? {}, c = JSON.stringify(f.geometry ?? '').match(/\[(-?[\d.]+),(-?[\d.]+)/), a = p.announcements?.[0];

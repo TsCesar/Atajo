@@ -1,4 +1,4 @@
-import { kindName } from '../i18n/kinds.ts';
+import { catName, groupName, kindName } from '../i18n/kinds.ts';
 import { msg, when } from '../i18n/index.ts';
 import { importGpx } from '../state/app.ts';
 import { enabled } from '../state/features.ts';
@@ -28,7 +28,7 @@ import { Cards, Page } from './panels.tsx';
 export function AllCategories() {
   const q = useSignal(''), f = fold(q.value);
   useEffect(warmFind, []);
-  const list = CATEGORIES.filter((c) => c.id !== 'sights' && (f.length < 2 ? !c.hidden : fold(c.label).includes(f) || (c.words ?? '').split('|').some((w) => w.startsWith(f) || w.includes(` ${f}`))));
+  const list = CATEGORIES.filter((c) => c.id !== 'sights' && (f.length < 2 ? !c.hidden : fold(catName(c)).includes(f) || fold(c.es).includes(f) || (c.words ?? '').split('|').some((w) => w.startsWith(f) || w.includes(` ${f}`))));
   const groups = new Map<string, typeof CATEGORIES>();
   for (const g of GROUPS) { const l = list.filter((c) => groupOf(c) === g); if (l.length) groups.set(g, l); }
   return (
@@ -37,9 +37,9 @@ export function AllCategories() {
       <label class="cat-find"><Icon n="magnifying-glass" s={20} /><input type="search" enterkeyhint="search" placeholder={msg('datos.busca_un_tipo_de_sitio')} aria-label={msg('datos.busca_un_tipo_de_sitio')} value={q.value} onInput={(e) => (q.value = e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter' && list[0]) openAnyCategory(typeOf(q.value)?.cat ?? list[0]); }} /></label>
       {[...groups].map(([g, l]) => (
         <section key={g}>
-          <h3 class="sec">{g}</h3>
+          <h3 class="sec">{groupName(g)}</h3>
           <div class="cat-grid">
-            {l.map((c) => <button type="button" key={c.id} onClick={() => openAnyCategory(c)}><i class="dot"><PlaceIcon n={c.icon} s={20} /></i><span>{c.label}</span></button>)}
+            {l.map((c) => <button type="button" key={c.id} onClick={() => openAnyCategory(c)}><i class="dot"><PlaceIcon n={c.icon} s={20} /></i><span>{catName(c)}</span></button>)}
           </div>
         </section>
       ))}
@@ -129,7 +129,7 @@ export function Privacy() {
         ['parked', 'car', msg('datos.donde_aparque'), sv.parked ? msg('datos.guardado') : msg('datos.nada_guardado'), +!!sv.parked, () => save({ parked: null }), msg('datos.borrado')],
         ['explore', 'binoculars', msg('datos.visitados_pendientes_y_colecciones'), msg('datos.sitio_2', { n: nMarks }), nMarks + collections.value.length, forgetExplore, msg('datos.tus_sitios_de_explore_borrados')],
         ['trips', 'suitcase-rolling', msg('datos.viajes_guardados'), msg('datos.viaje', { n: trips.value.length }), trips.value.length, () => trips.value.forEach((t) => dropTrip(t.id)), msg('datos.viajes_borrados')],
-        ['trucks', 'truck', msg('datos.vehiculos_grandes_y_jornada'), `${truckStore.value.list.length} guardados`, truckStore.value.list.length, () => putTruck({ list: [], active: '', driver: freshDriver() }), msg('datos.vehiculos_borrados')],
+        ['trucks', 'truck', msg('datos.vehiculos_grandes_y_jornada'), msg('datos.guardados', { n: truckStore.value.list.length }), truckStore.value.list.length, () => putTruck({ list: [], active: '', driver: freshDriver() }), msg('datos.vehiculos_borrados')],
       ] as [string, IconName, string, string, number, () => void, string][]).map(([id, n, title, sub, has, wipeIt, done]) => <Row key={id} lead={<i class="dot"><Icon n={n} s={18} /></i>} title={title} sub={sub} end={has ? <Btn label={sure.value === id ? msg('datos.confirmar') : msg('comun.borrar')} kind={sure.value === id ? 'danger' : 'soft'} onClick={() => confirm(id, wipeIt, done)} /> : undefined} />)}
       <h3 class="sec">{msg('datos.empezar_de_cero')}</h3>
       <div class="dl-acts pad"><Btn n="trash" label={sure.value === 'all' ? msg('datos.toca_otra_vez_se_borra_todo') : msg('datos.restablecer_atajo')} kind="danger" onClick={() => confirm('all', wipe, msg('datos.atajo_restablecido'))} /></div>

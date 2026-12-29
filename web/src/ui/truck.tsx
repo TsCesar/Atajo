@@ -1,5 +1,6 @@
 import { unit } from '../i18n/units.ts';
 import { cap, dec, money, msg } from '../i18n/index.ts';
+import { catName } from '../i18n/kinds.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { CATEGORIES } from '../api/overpass.ts';
@@ -37,7 +38,7 @@ export function TrucksPage() {
         </>
       ) : <Btn n="plus" label={msg('camion.anadir_otro_vehiculo')} class="more" onClick={() => (add.value = true)} />}
       <h3 class="sec">{msg('camion.paradas_y_servicios_para_camiones')}</h3>
-      {CATEGORIES.filter((c) => c.id.startsWith('truck-') || c.id === 'industrial').map((c) => <Row key={c.id} title={c.label} end={<Icon n="caret-right" s={18} />} onClick={() => void openCategory(c)} />)}
+      {CATEGORIES.filter((c) => c.id.startsWith('truck-') || c.id === 'industrial').map((c) => <Row key={c.id} title={catName(c)} end={<Icon n="caret-right" s={18} />} onClick={() => void openCategory(c)} />)}
     </Page>
   );
 }
@@ -143,7 +144,7 @@ export function TruckHours() {
     return (
       <div key={i}>
         <Row lead={<span class="tl-h">{fmtClock(start + x.from * 1000)}</span>} title={<><Icon n={ic} s={18} class="inline-ic" /> {name}: {fmtDur(x.to - x.from)}</>} sub={x.kind === 'conducir' ? msg('camion.hasta_el_km', { dist: fmtDist(metersAfter(r, x.drive + x.to - x.from) - metersAfter(r, x.drive)), km: Math.round(metersAfter(r, x.drive + x.to - x.from) / 1000) }) : x.kind === 'entrega' ? plan.value.stops[x.stop!]?.name : x.why} />
-        {l?.map((q) => <Row key={q.id} class="sub" lead={<Icon n="letter-circle-p" s={18} />} title={q.name || msg('camion.aparcamiento')} sub={msg('camion.a_de_ese_punto_vigilado', { dist: fmtDist(dist(q.at, r.line.at(metersAfter(r, Math.max(0, x.drive - 600))).p)), tags: q.tags?.['capacity:hgv'] ? ` · ${q.tags['capacity:hgv']} plazas` : '', vigilado: q.tags?.supervised === 'yes' })} onClick={() => openPlace(q)} />)}
+        {l?.map((q) => <Row key={q.id} class="sub" lead={<Icon n="letter-circle-p" s={18} />} title={q.name || msg('camion.aparcamiento')} sub={msg('camion.a_de_ese_punto_vigilado', { dist: fmtDist(dist(q.at, r.line.at(metersAfter(r, Math.max(0, x.drive - 600))).p)), tags: q.tags?.['capacity:hgv'] ? ` · ${msg('camion.plazas', { n: +q.tags['capacity:hgv'] })}` : '', vigilado: q.tags?.supervised === 'yes' })} onClick={() => openPlace(q)} />)}
         {l && !l.length && <p class="fine">{msg('camion.no_hay_aparcamientos_para_camiones')}</p>}
       </div>
     );
@@ -151,7 +152,7 @@ export function TruckHours() {
   return (
     <Page title={msg('camion.tiempos_y_costes')}>
       {isLight(t) ? <p class="note">{t.kind === 'autocaravana' ? msg('camion.las_autocaravanas_de_uso_particular_no') : msg('camion.en_transporte_internacional_de')}</p> : <p class="note">{msg('camion.ayuda_para_planificar_segun_el')}</p>}
-      <div class="trip-sum"><div><b>{fmtDur(p.driving)}</b><small>{msg('camion.al_volante')}</small></div><div><b>{fmtDur(p.total)}</b><small>{msg('camion.en_total')}</small></div><div><b>{fmtClock(start + p.total * 1000)}</b><small>{p.total > 86400 ? msg('camion.dentro_de_dia', { total: Math.floor(p.total / 86400) }) : 'llegada'}</small></div></div>
+      <div class="trip-sum"><div><b>{fmtDur(p.driving)}</b><small>{msg('camion.al_volante')}</small></div><div><b>{fmtDur(p.total)}</b><small>{msg('camion.en_total')}</small></div><div><b>{fmtClock(start + p.total * 1000)}</b><small>{p.total > 86400 ? msg('camion.dentro_de_dia', { total: Math.floor(p.total / 86400) }) : msg('camion.llegada')}</small></div></div>
       {p.notes.map((x) => <p class="note warn" key={x}>{x}</p>)}
       <h3 class="sec">{msg('camion.plan_saliendo_ahora')}</h3>
       {p.items.map(item)}

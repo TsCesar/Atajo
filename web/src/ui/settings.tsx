@@ -1,5 +1,5 @@
 import { miles, unit, velocity } from '../i18n/units.ts';
-import { clock, compare, landOf, lang, langName, low, msg } from '../i18n/index.ts';
+import { clock, clockOf, compare, landOf, lang, langName, low, msg } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { FUELS } from '../api/fuel.ts';
@@ -40,7 +40,7 @@ import { critair, dgtLabel } from '../nav/lez.ts';
 import { emitter } from '../state/zones.ts';
 import { modeName } from '../truck/profiles.ts';
 import { truckLine, VEHICLE_ICON } from './truck.tsx';
-import { fmtDay } from '../nav/phrases.ts';
+import { fmtDay, fmtDur } from '../nav/phrases.ts';
 
 export type SettingsTab = 'general' | 'navegacion' | 'vehiculo' | 'mapas' | 'trafico' | 'voz' | 'paradas' | 'explore' | 'apariencia' | 'privacidad' | 'almacenamiento' | 'acerca' | 'conexiones';
 const go = <Icon n="caret-right" s={18} />;
@@ -186,7 +186,7 @@ function Mapas() {
       <Link n="download-simple" title={msg('comun.mapas_sin_conexion')} sub={updates.value.length ? msg('ajustes.hay_datos_mas_nuevos_de_descarga', { n: updates.value.length }) : n ? msg('ajustes.descarga_en_el_telefono_2', { n }) : msg('ajustes.descarga_paises_regiones_provincias_o')} onClick={() => push({ id: 'offline' })} />
       <Link n="binoculars" title={msg('ajustes.guias_guardadas')} sub={guides.value.length ? msg('ajustes.guia', { n: guides.value.length }) : msg('ajustes.que_ver_en_un_sitio_con_textos_y_fotos')} onClick={() => push({ id: 'mysights' })} />
       <Toggle on={s.offlineWifiOnly} label={msg('comun.descargar_solo_con_wifi')} sub={msg('ajustes.con_datos_moviles_la_descarga_espera')} onChange={(v) => set({ offlineWifiOnly: v })} />
-      <Choice show label={msg('ajustes.poner_al_dia_lo_descargado')} value={s.keepFresh} options={[{ v: 'lugares', label: msg('ajustes.los_lugares') }, { v: 'todo', label: msg('ajustes.todo') }, { v: 'no', label: 'A mano' }]} onChange={(v) => set({ keepFresh: v as 'todo' })} />
+      <Choice show label={msg('ajustes.poner_al_dia_lo_descargado')} value={s.keepFresh} options={[{ v: 'lugares', label: msg('ajustes.los_lugares') }, { v: 'todo', label: msg('ajustes.todo') }, { v: 'no', label: msg('ajustes.a_mano') }]} onChange={(v) => set({ keepFresh: v as 'todo' })} />
       <p class="fine">{{ lugares: msg('ajustes.comercios_horarios_y_sitios_para'), todo: msg('ajustes.mapas_y_lugares_se_renuevan_solos_con'), no: msg('ajustes.se_te_avisa_cuando_hay_datos_mas') }[s.keepFresh]}</p>
       <h3 class="sec">{msg('ajustes.de_cuando_son_los_datos')}</h3>
       {p ? <Row lead={<Icon n="storefront" s={20} />} title={msg('ajustes.lugares')} sub={msg('ajustes.paises_actualizados_el', { n: Object.keys(p.paises).filter((c) => c !== 'ZZ').length, dia: fmtDay(p.actualizado, true) })} /> : <Row lead={<Icon n="storefront" s={20} />} title={msg('ajustes.lugares')} sub={msg('ajustes.se_consulta_al_buscar')} />}
@@ -312,8 +312,8 @@ function ExploreTab() {
       <h3 class="sec">{msg('ajustes.como_te_gusta_viajar')}</h3>
       <p class="fine">{msg('ajustes.con_esto_empieza_cada_viaje_nuevo_se')}</p>
       <Choice show label={msg('ajustes.ritmo')} value={p.pace} options={[{ v: 'tranquilo', label: msg('ajustes.tranquilo') }, { v: 'normal', label: msg('ajustes.normal') }, { v: 'intenso', label: msg('ajustes.intenso') }]} onChange={(v) => up({ pace: v as 'normal' })} />
-      <Select label={msg('ajustes.horas_al_dia')} v={p.minutes} options={[[180, '3 horas'], [300, '5 horas'], [480, '8 horas'], [660, '11 horas']]} onChange={(v) => up({ minutes: +v })} />
-      <Select label={msg('ajustes.salir_a_las')} v={p.leave} options={[[480, '8:00'], [540, '9:00'], [600, '10:00'], [660, '11:00']]} onChange={(v) => up({ leave: +v })} />
+      <Select label={msg('ajustes.horas_al_dia')} v={p.minutes} options={[180, 300, 480, 660].map((m) => [m, fmtDur(m * 60)])} onChange={(v) => up({ minutes: +v })} />
+      <Select label={msg('ajustes.salir_a_las')} v={p.leave} options={[480, 540, 600, 660].map((m) => [m, clockOf(m)])} onChange={(v) => up({ leave: +v })} />
       <Select label={msg('ajustes.personas')} v={p.people} options={[1, 2, 3, 4, 5, 6].map((n) => [n, String(n)])} onChange={(v) => up({ people: +v })} />
       <Toggle on={p.rest !== false} label={msg('comun.descansar_entre_visitas')} onChange={(v) => up({ rest: v })} />
       <Toggle on={!!p.access} label={msg('comun.accesible_en_silla_de_ruedas')} sub={msg('comun.quita_lo_que_consta_como_no_accesible')} onChange={(v) => up({ access: v })} />
@@ -338,7 +338,7 @@ function StopsFrequency({ value, onChange }: { value: Frequency; onChange: (v: F
         </button>
       ))}
       <button type="button" role="radio" aria-checked={custom} class={`row radio ${custom ? 'on' : ''}`} onClick={() => !custom && onChange(45)}>
-        <span class="row-main"><span class="row-title">A medida</span><span class="row-sub">{custom ? msg('ajustes.cada_minutos_como_mucho_2', { dur: freqGap(value) }) : msg('ajustes.elige_cada_cuantos_minutos')}</span></span><span class="radio-dot" />
+        <span class="row-main"><span class="row-title">{msg('ajustes.a_medida')}</span><span class="row-sub">{custom ? msg('ajustes.cada_minutos_como_mucho_2', { dur: freqGap(value) }) : msg('ajustes.elige_cada_cuantos_minutos')}</span></span><span class="radio-dot" />
       </button>
       {custom && <Select label={msg('ajustes.minutos_entre_propuestas')} v={freqGap(value)} options={[10, 20, 45, 90, 120, 180, 240].map((m) => [m, unit(m, 'minute')])} onChange={(v) => onChange(+v)} />}
     </div>

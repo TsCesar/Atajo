@@ -49,7 +49,7 @@ export function Offline() {
     if (confirm.value !== r.id) { confirm.value = r.id; return; }
     confirm.value = '';
     unload(r.id);
-    if (host?.regionDelete?.(r.id)) say(`${r.name}: borrada`);
+    if (host?.regionDelete?.(r.id)) say(msg('mapas.borrado_nombre', { nombre: r.name }));
     void refreshRegions();
     loadSpace();
   };
@@ -96,7 +96,7 @@ export function Offline() {
                 end={<>
                   {ups.length > 0 && <Btn n="arrows-clockwise" label={msg('mapas.actualizar', { nombre: name })} hideLabel kind="plain" onClick={(e) => { const why = startGroup({ id: `actualizar-${cc.toLowerCase()}`, name: msg('mapas.actualizacion_de', { nombre: name }), kind: 'pais', bbox: l[0].bbox, members: ups.map((e) => e.id) }, ups); if (why) say(why); else bornFrom(e.currentTarget as Element); }} />}
                   <Btn n={on ? 'caret-up' : 'caret-down'} label={on ? msg('mapas.plegar', { nombre: name }) : msg('mapas.ver_que_hay_de', { nombre: name })} hideLabel kind="plain" onClick={() => (open.value = on ? '' : cc)} />
-                  <Btn n="trash" label={confirm.value === key ? msg('mapas.confirmar_borrar_todo', { nombre: name }) : msg('mapas.borrar_todo', { nombre: name })} hideLabel={confirm.value !== key} kind={confirm.value === key ? 'main' : 'plain'} onClick={() => { if (confirm.value !== key) return void (confirm.value = key); confirm.value = ''; for (const r of l) { unload(r.id); host?.regionDelete?.(r.id); } say(`${name}: borrado`); void refreshRegions(); loadSpace(); }} />
+                  <Btn n="trash" label={confirm.value === key ? msg('mapas.confirmar_borrar_todo', { nombre: name }) : msg('mapas.borrar_todo', { nombre: name })} hideLabel={confirm.value !== key} kind={confirm.value === key ? 'main' : 'plain'} onClick={() => { if (confirm.value !== key) return void (confirm.value = key); confirm.value = ''; for (const r of l) { unload(r.id); host?.regionDelete?.(r.id); } say(msg('mapas.borrado_nombre', { nombre: name })); void refreshRegions(); loadSpace(); }} />
                 </>}
                 onClick={() => (open.value = on ? '' : cc)} />
               {on && l.map((r) => one(r, true))}

@@ -39,7 +39,7 @@ function whereAsk(w: Intent['where'], sights: boolean): string {
   if (w.kind === 'along') return msg('donde.de_camino', { sitio: title(w.to) });
   if (w.kind === 'region' && !w.name) return msg('donde.tu_provincia');
   const sitio = (w.kind === 'place' && !w.at ? title(w.name) : w.name) ?? '';
-  return msg(!sights && w.kind === 'place' && w.small ? 'donde.cerca_de' : 'donde.en', { sitio });
+  return msg(!sights && w.kind === 'place' && w.small ? 'donde.cerca_de' : w.kind === 'place' ? 'donde.en' : 'donde.en_region', { sitio });
 }
 /** «Veterinarios cerca de ti», «Restaurantes italianos en León, abiertos ahora». */
 export function sayAsk(i: Intent): string {

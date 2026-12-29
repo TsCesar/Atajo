@@ -390,7 +390,7 @@ export function placeHazards() {
     .then(([alt]) => {
       if (session.value !== ses) return;
       const s = nav.value, dt = alt.duration - (s?.left ?? alt.duration), dm = alt.distance - (s?.remaining ?? alt.distance);
-      const cost = `${dt >= 30 ? msg('ruta.mas', { dur: fmtDur(dt) }) : dt <= -30 ? `${fmtDur(-dt)} menos` : msg('ruta.mismo_tiempo')} · ${dm >= 0 ? '+' : '−'}${fmtDist(Math.abs(dm))} · llegada ${fmtClock(Date.now() + alt.duration * 1000)}`;
+      const cost = `${dt >= 30 ? msg('ruta.mas', { dur: fmtDur(dt) }) : dt <= -30 ? msg('ruta.menos', { dur: fmtDur(-dt) }) : msg('ruta.mismo_tiempo')} · ${dm >= 0 ? '+' : '−'}${fmtDist(Math.abs(dm))} · ${msg('ruta.llegada_a', { hora: fmtClock(Date.now() + alt.duration * 1000) })}`;
       ask(why ? `${why}\n${cost}` : cost, () => applyRoute(alt, ses));
     })
     .catch(() => session.value === ses && ask(why, () => fix.value && reroute(fix.value, exclude)));

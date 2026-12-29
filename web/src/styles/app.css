@@ -101,7 +101,7 @@ em { font-style: normal; }
 .dl-acts .btn:not(.only), .page-body > .btn:not(.only), .menu-acts .btn:not(.only) { white-space: normal; line-height: 1.18; padding-block: 6px; max-width: 100%; }
 .btn.fav { color: var(--road-ink); }
 .btn:disabled { opacity: 0.45; }
-.pill { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 15px; border-radius: 12px; background: var(--panel-2); font-weight: 600; white-space: nowrap; flex: none; max-width: 230px; overflow: hidden; text-overflow: ellipsis; }
+.pill { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 15px; border-radius: 12px; background: var(--panel-2); font-weight: 600; white-space: nowrap; flex: none; max-width: min(290px, 78vw); overflow: hidden; text-overflow: ellipsis; }
 .pill > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .pill.on { background: var(--road-soft); color: var(--road-ink); }
 

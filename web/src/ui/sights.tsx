@@ -322,7 +322,7 @@ export function MySights() {
           {!collections.value.length && <p class="empty">{msg('guias.agrupa_sitios_fin_de_semana_con_los')}</p>}
         </>
       )}
-      {tab.value === 'guias' && (guides.value.length ? guides.value.map((g) => <Row key={g.id} lead={<i class="dot"><Icon n="book-open" s={18} /></i>} title={g.name} sub={`${g.n} sitios, ${g.photos} fotos · ${unit(g.bytes / 1e6, 'megabyte', 1)} · ${msg('guias.guardada_el', { fecha: when(g.saved) })}`} end={<Btn n="trash" label={msg('guias.borrar_la_guia', { nombre: g.name })} hideLabel kind="plain" onClick={(e) => { e.stopPropagation(); void deleteGuide(g.id); }} />} onClick={() => { void openGuide(g.id); }} />) : <p class="empty">{msg('guias.descarga_una_guia_desde_que_ver_cerca')}</p>)}
+      {tab.value === 'guias' && (guides.value.length ? guides.value.map((g) => <Row key={g.id} lead={<i class="dot"><Icon n="book-open" s={18} /></i>} title={g.name} sub={`${msg('guias.sitios_y_fotos', { n: g.n, f: g.photos })} · ${unit(g.bytes / 1e6, 'megabyte', 1)} · ${msg('guias.guardada_el', { fecha: when(g.saved) })}`} end={<Btn n="trash" label={msg('guias.borrar_la_guia', { nombre: g.name })} hideLabel kind="plain" onClick={(e) => { e.stopPropagation(); void deleteGuide(g.id); }} />} onClick={() => { void openGuide(g.id); }} />) : <p class="empty">{msg('guias.descarga_una_guia_desde_que_ver_cerca')}</p>)}
     </Page>
   );
 }
@@ -378,9 +378,9 @@ export function SightPage({ s }: { s: Sight }) {
         <div class="gallery">{photos.value.map((x, i) => <button type="button" key={x.file} aria-label={msg('guias.foto_de', { i: i + 1, fotos: photos.value.length })} onClick={() => (show.value = i)}><img src={x.thumb} alt={x.title || s.name} loading={i < 2 ? 'eager' : 'lazy'} referrerpolicy="no-referrer" /></button>)}</div>
       ) : <div class="gallery one"><Pic s={s} css={420} /></div>}
       {!photos.value.length && !s.image && !busy.value && <p class="credit-line">{msg('guias.dibujo_no_hay_una_foto_de_este_sitio')}</p>}
-      {photos.value.length > 0 && <p class="credit-line">{msg('guias.foto', { autor: photos.value[0].author, licencia: photos.value[0].license })}{photos.value.length > 1 ? ` · ${photos.value.length} fotos` : ''}</p>}
+      {photos.value.length > 0 && <p class="credit-line">{msg('guias.foto', { autor: photos.value[0].author, licencia: photos.value[0].license })}{photos.value.length > 1 ? ` · ${msg('guias.n_fotos', { n: photos.value.length })}` : ''}</p>}
       {!photos.value.length && cred && <p class="credit-line"><a onClick={() => openUrl(cred.page)}>{msg('guias.foto', { autor: cred.author, licencia: cred.license })}</a></p>}
-      <p class="sight-kind"><Icon n={KIND_ICON[s.kind]} s={18} /> {[KIND_NAMES[s.kind], farabouts({ address: s.town, at: s.at }, (at && countryAt(at)) || 'ES'), at && dist(at, s.at) < 1e6 ? msg('guia.a_dist', { dist: fmtDist(dist(at, s.at)) }) : ''].filter(Boolean).join(' · ')}</p>
+      <p class="sight-kind"><Icon n={KIND_ICON[s.kind]} s={18} /> {[KIND_NAMES[s.kind], farabouts({ address: s.town, at: s.at }, (at && countryAt(at)) || 'ES'), at && dist(at, s.at) < 1e6 ? msg('donde.a_distancia', { dist: fmtDist(dist(at, s.at)) }) : ''].filter(Boolean).join(' · ')}</p>
       {s.local && <p class="sight-local"><Rich k="ficha.cartel" v={{ nombre: s.local }} /></p>}
       {s.live?.state === 'temporal' && <p class="note warn">{msg('guias.cerrado_temporalmente_segun_los')}</p>}
       <div class="acts wrap">
@@ -424,7 +424,7 @@ export function SightPage({ s }: { s: Sight }) {
       {s.address && <Row lead={<Icon n="map-pin" s={20} />} title={s.address} sub={s.town} />}
       {(facts.value.length > 0 || s.period || s.architect) && <><h3 class="sec">{msg('guias.datos')}</h3><dl class="diag">{(facts.value.length ? facts.value : [...(s.period ? [{ k: msg('guias.epoca'), v: s.period }] : []), ...(s.architect ? [{ k: msg('guias.arquitecto_2'), v: s.architect }] : [])]).map((x) => <div key={x.k}><dt>{x.k}</dt><dd>{x.v}</dd></div>)}</dl></>}
       {(parking.value.length > 0 || transit.value.length > 0) && <h3 class="sec">{msg('guias.llegar_y_aparcar')}</h3>}
-      {parking.value.map((x) => <Row key={x.id} lead={<Icon n="letter-circle-p" s={20} />} title={x.name === 'Aparcamiento' || !x.name ? msg('guias.aparcamiento') : x.name} sub={msg('guias.a_de_aqui', { dist: fmtDist(dist(x.at, s.at)), x: x.tags?.fee === 'no' ? ' · gratis' : x.tags?.fee === 'yes' ? ` · ${msg('guias.de_pago_2')}` : '' })} onClick={() => openPlace(x)} />)}
+      {parking.value.map((x) => <Row key={x.id} lead={<Icon n="letter-circle-p" s={20} />} title={x.name === 'Aparcamiento' || !x.name ? msg('guias.aparcamiento') : x.name} sub={msg('guias.a_de_aqui', { dist: fmtDist(dist(x.at, s.at)), x: x.tags?.fee === 'no' ? ` · ${msg('guias.gratis')}` : x.tags?.fee === 'yes' ? ` · ${msg('guias.de_pago_2')}` : '' })} onClick={() => openPlace(x)} />)}
       {transit.value.slice(0, 3).map((x) => <Row key={x.id} lead={<Icon n="map-pin-area" s={20} />} title={x.name} sub={msg('guias.a_de_aqui_2', { que: kindName(x.kind), dist: fmtDist(dist(x.at, s.at)) })} onClick={() => openPlace(x)} />)}
       <h3 class="sec">{msg('guias.alrededor')}</h3>
       {around && <Row lead={<Icon n="binoculars" s={20} />} title={msg('guias.que_ver_en_3', { sitio: around })} sub={msg('guias.la_guia_de_la_ciudad')} end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'sights', scope: { k: 'muni', at: s.at, name: around, cc: countryAt(s.at) ?? undefined } })} />}
@@ -434,7 +434,7 @@ export function SightPage({ s }: { s: Sight }) {
       {show.value >= 0 && <Viewer photos={photos.value} at={show.value} onClose={() => (show.value = -1)} />}
       {lists.value && (
         <Modal title={msg('guias.guardar_en_una_coleccion')} onClose={() => (lists.value = false)}>
-          {collections.value.map((c) => <Row key={c.id} lead={<span class={`check ${inCollection(c, s) ? 'on' : ''}`}>{inCollection(c, s) && <Icon n="check" s={14} />}</span>} title={c.name} sub={`${c.list.length} sitios`} onClick={() => toggleIn(c.id, s)} />)}
+          {collections.value.map((c) => <Row key={c.id} lead={<span class={`check ${inCollection(c, s) ? 'on' : ''}`}>{inCollection(c, s) && <Icon n="check" s={14} />}</span>} title={c.name} sub={msg('resultados.n', { n: c.list.length })} onClick={() => toggleIn(c.id, s)} />)}
           <NewList onAdd={(n) => { newCollection(n, s); lists.value = false; say(msg('guias.guardado_en', { n })); }} />
         </Modal>
       )}

@@ -7,6 +7,7 @@ import { installProtocols } from '../offline/tiles.ts';
 import { installImages, pinSvg } from './images.ts';
 import { buildStyle, type StyleOptions } from './style.ts';
 import { fc, LAYERS_OF, withOverlay, type FC } from './overlay.ts';
+import { msg } from '../i18n/index.ts';
 import { fmtDur } from '../nav/phrases.ts';
 import { GL1 } from '../util/gl1.ts';
 import { Fit, qualityFor, Smoothness, type Quality } from './quality.ts';
@@ -95,6 +96,7 @@ class MapView {
       minZoom: 2,
       maxZoom: 20,
       attributionControl: false,
+      locale: { 'Map.Title': msg('app.mapa') },
       // Del tamaño se ocupa keepSize(): MapLibre lo cambia en cuanto se entera, y con un dedo puesto eso cancela el gesto
       trackResize: false,
       fadeDuration: this.q.fade,

@@ -226,7 +226,7 @@ async function runLink(a: Exclude<LinkAction, null>) {
   if (!to) return;
   const via: Place[] = [], lost: string[] = [];
   for (const t of [...a.via.map((at): Target => ({ at })), ...(a.stops ?? [])]) { const p = await resolveTarget(t, true); if (stale()) return; if (p) via.push(p); else lost.push('address' in t ? t.address : ''); }
-  if (lost.length) say(msg('app.no_encuentro', { n: lost.length === 1 ? msg('app.la_parada', { n: lost[0] }) : `${lost.length} paradas` }), undefined, undefined, 7000);
+  if (lost.length) say(msg('app.no_encuentro', { n: lost.length === 1 ? msg('app.la_parada', { n: lost[0] }) : msg('app.n_paradas', { n: lost.length }) }), undefined, undefined, 7000);
   const from = a.from ? await resolveTarget({ at: a.from }) : null;
   if (stale()) return;
   prefer(a.avoid);

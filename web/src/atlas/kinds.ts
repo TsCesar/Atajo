@@ -130,7 +130,7 @@ export function kindOfCat(cat: string, name: string): { kind: string; icon: stri
   const kind = kindForPlace(cat, name);
   // «Lugar» o «Empresa y servicios» no dicen nada: si el catálogo sabe qué es, se dice («Fontanero», «Psicólogo»)
   const c = BLAND.test(kind) ? finer(cat, name) : null;
-  return c ? { kind: c.one ?? c.label, icon: c.icon } : { kind, icon: iconForOverture(cat, name) };
+  return c ? { kind: c.uno ?? c.es, icon: c.icon } : { kind, icon: iconForOverture(cat, name) };
 }
 const BLAND = /^(Lugar|Empresa y servicios|Tienda|Oficina|Servicios|Alimentación|Ocio|Deporte|Lugar de culto|Peluquería y estética|Veterinario y mascotas|Centro educativo|Alojamiento)$/;
 const fine = new Map<string, Category | null>();
