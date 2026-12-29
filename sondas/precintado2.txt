@@ -1,0 +1,57 @@
+València, recursos y monumentos turísticos: 28
+Cataluña, servicios sociales: 24
+Cataluña, establecimientos rurales: 0
+Estaciones de Renfe: 22
+Municipios y aldeas de España: 24
+Portales de España: 16
+París, terrazas: 46
+SNCF: 14
+Portales de Francia: 8
+   campos ['Codice', 'Ubicazione', 'Area di Competenza', 'DescrizioneVia', 'CodiceVia', 'Civico', 'denominazione_pe', 'insegna', 'superficie_somministrazione', 'tipo_eser_storico_pe', 'CAP', 'MUNICIPIO', 'ID_NIL', 'NIL']
+Milán, comercios y bares: 24
+   apotheken-in-kiel 0
+     gastronomie-in-geldernf06ac http://publications.europa.eu/resource/authority/file-type/JSON URLError <urlopen error [Errno 111] Connection refused>
+   gastronomie-in-geldernf06ac 0
+   apotheken-saarland 0
+   apotheken-erkrathc4cb2 0
+     poi-gastronomie8a4bd  HTTPError HTTP Error 400: Bad request
+     poi-gastronomie8a4bd  HTTPError HTTP Error 400: Bad request
+   poi-gastronomie8a4bd 0
+   gewerbe-gastronomie-der-stadt-gelsenkirchen 440
+   rhein-kreis-neuss-biergarten 79
+Ciudades alemanas: 15
+     lambeth-licensing HTTPError HTTP Error 400: Bad Request
+     lambeth-licensing HTTPError HTTP Error 400: Bad Request
+   lambeth-licensing 0
+   licensed-premises-in-plymouth 0
+   licensed-premises1 0
+     premises-licences3 HTTPError HTTP Error 404: Not Found
+   premises-licences3 0
+Reino Unido, locales con licencia: 12
+ERROR Ámsterdam, horeca HTTPError HTTP Error 400: Bad Request
+Ámsterdam, horeca: 0
+ERROR Portales de Países Bajos, Noruega y Dinamarca HTTPError HTTP Error 401: Unauthorized
+Portales de Países Bajos, Noruega y Dinamarca: 7
+   abiertos 5658
+San Francisco: 42
+   cerrados 944
+San Francisco, cerrados: 18
+Austin: 18
+Boston: 18
+Nueva Orleans: 14
+Buenos Aires: 24
+   campos "nome";"endereco";"telefone";"especialidade";"site";"email" 0
+Recife: 0
+Melbourne: 22
+Singapur: 12
+   campos ['全国地方公共団体コード', 'ID', '地方公共団体名', '施設名称', '施設名称_カナ', '施設名称_英字', '営業の種類', '業態', '所在地_全国地方公共団体コード', '町字ID', '所在地_連結表記', '施設所在地_都道府県', '施設所在地_市区町村', '施設所在地_町字', '施設所在地_番地以下', '施設方書', '緯度', '経度'] con posición 12972
+Oita (Japón), establecimientos de comida: 18
+Ciudad del Cabo: 0
+Centros de salud de África: 26
+GeoNames: pueblos, cumbres y lagos: 104
+UNESCO: 40
+Aeropuertos: 24
+Coordenadas: 10
+630 {'restaurante': 153, 'patrimonio': 40, 'direccion': 55, 'lugar': 104, 'cerrado': 18, 'municipio': 24, 'codigo postal': 12, 'aeropuerto': 24, 'monumento': 28, 'estacion': 36, 'comercio': 64, 'servicio': 24, 'salud': 26, 'mercado': 12, 'coordenadas': 10}
+{'AR': 29, 'NL': 5, 'ES': 125, 'IN': 6, 'LY': 1, 'LV': 1, 'JP': 19, 'US': 113, 'AU': 28, 'FR': 76, 'GB': 19, 'RU': 1, 'ZA': 3, 'DE': 22, 'PT': 10, 'CH': 1, 'MA': 4, 'IT': 33, 'BF': 1, 'KE': 10, 'VN': 3, 'BR': 1, 'NG': 6, 'DZ': 2, 'SG': 13, '--': 10, 'CI': 3, 'RO': 4, 'EG': 1, 'NE': 1, 'NZ': 5, 'PS': 1, 'VE': 1, 'SE': 1, 'CM': 4, 'OM': 1, 'CL': 3, 'TH': 4, 'MX': 5, 'SA': 1, 'BO': 1, 'PL': 5, 'BY': 1, 'CO': 5, 'CR': 1, 'IS': 1, 'NO': 4, 'GE': 1, 'TR': 3, 'AM': 1, 'PG': 1, 'SN': 2, 'PH': 3, 'BS': 1, 'RW': 1, 'TZ': 4, 'GR': 4, 'ER': 1, 'ID': 3, 'MG': 1, 'ET': 1, 'IQ': 1, 'BW': 1, 'CA': 2, 'AT': 1, 'CU': 1, 'TN': 1, 'UG': 1}
+{'errata': 50, 'incompleto': 49, 'normal': 415, 'frase': 49, 'sin tildes': 49, 'otro idioma': 12, 'abreviatura': 6}
