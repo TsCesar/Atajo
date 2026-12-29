@@ -281,6 +281,14 @@ export function match(q: Tokens, name: string | string[], extra: string | (() =>
   // Cada palabra del nombre responde por una sola de las buscadas: «Artve Art Gallery» no es «Galería de Arte»
   const used = new Set<number>(), pick = new Map<string, number>();
   q.key.forEach((w, i) => { const k = nt.findIndex((t, j) => t === w && !used.has(j)); if (k >= 0) { used.add(k); pick.set(`${i}`, k); } });
+  // «burgerking» y «Burger King», «Porto Fino» y «Portofino»: juntas o separadas son las mismas palabras
+  let glued = false;
+  if (pick.size < q.key.length) q.key.forEach((w, i) => {
+    if (pick.has(`${i}`)) return;
+    if (w.length >= 6) for (let j = 0; j + 1 < nt.length; j++) if (nt[j].length + nt[j + 1].length === w.length && !used.has(j) && !used.has(j + 1) && w.startsWith(nt[j]) && w.endsWith(nt[j + 1])) { used.add(j).add(j + 1); pick.set(`${i}`, j); glued = true; return; }
+    const v = q.key[i + 1], j = v && v.length + w.length >= 6 && !pick.has(`${i + 1}`) ? nt.indexOf(w + v) : -1;
+    if (j >= 0 && !used.has(j)) { used.add(j); pick.set(`${i}`, j).set(`${i + 1}`, j); glued = true; }
+  });
   q.key.forEach((w, i) => {
     const weight = STREET_WORDS.has(w) ? 0.5 : minor(w) ? 0.4 : /^\d+$/.test(w) ? 0.8 : 1, type = own(TYPES, w);
     total += weight;
@@ -313,7 +321,7 @@ export function match(q: Tokens, name: string | string[], extra: string | (() =>
   });
   // «Deutsche Bank, S. A.» es Deutsche Bank, y «Alhama de Murcia, Murcia», Alhama de Murcia: ni la forma jurídica ni una palabra dicha dos veces lo cambian
   const nk = [...new Set(nt.filter((w) => !STOP.has(w)))], qk = [...new Set(q.key)], a = qk.filter((w) => !NOISE.has(w) || nk.includes(w)), b = nk.filter((w) => !NOISE.has(w) || qk.includes(w));
-  const exact = a.length > 0 && a.length === b.length && a.every((w, i) => b[i] === w);
+  const exact = (a.length > 0 && a.length === b.length && a.every((w, i) => b[i] === w)) || (glued && a.join('') === b.join(''));
   const significant = q.key.some((w) => !minor(w) && !STREET_WORDS.has(w));
   const spare = [...new Set(nt.filter((w, j) => !used.has(j) && !STOP.has(w) && !NOISE.has(w) && !minor(w) && !STREET_WORDS.has(w)))];
   return { score: total ? got / total : 0, complete: !missing.some((w) => !minor(w)) && (inName > 0 || !significant), exact, fuzzy, guess, half, inName, missing, lost, hit, soft, spare };

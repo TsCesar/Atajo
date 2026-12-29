@@ -106,3 +106,39 @@ test('nadie lleva esa palabra aunque su trozo del índice esté lleno: se mira d
   const file = { dir: async () => ({}), byName: async (_: string[], o: { slip?: boolean }) => { asked.push(!!o.slip); return { rows: (o.slip ? ['Abantos', 'Abanto'] : Array.from({ length: 80 }, (_x, i) => `Aabenraa ${i}`)).map((n, i) => row(n, i + (o.slip ? 100 : 0))), complete: true, word: 'aabntos' }; } };
   const l = await new AtlasSet((async () => ({ cc: 'ES', ver: '1', file })) as never).byName(tokens('Aabntos'), { ccs: ['ES'], at: MADRID }); assert.equal(l.places[0]?.name, 'Abantos'); assert.deepEqual(asked, [false, true]);
 });
+test('juntas o separadas son las mismas palabras: «burgerking», «Porto Fino»', () => {
+  for (const [q, n] of [['burgerking', 'Burger King'], ['mediamarkt', 'Media Markt'], ['Porto Fino', 'Portofino'], ['Annamalainagar', 'Annamalai Nagar'], ['Leroy Merlin', 'LeroyMerlin']]) { const m = match(tokens(q), n); assert.deepEqual([m.complete, m.exact, m.fuzzy, m.missing.length], [true, true, false, 0], q); }
+  assert.equal(match(tokens('burgerking'), 'Burger King Atocha').exact, false); assert.equal(match(tokens('burgerking'), 'Burger King Atocha').complete, true);
+  assert.equal(match(tokens('Sanlucar'), 'San Lucas').complete && match(tokens('Sanlucar'), 'San Lucas').exact, false);
+});
+test('una población supuesta por media palabra no manda si allí no hay nada así: «Criuelos del Pinar»', () => {
+  const rey: TailPlace = { name: 'Pinar del Rey', at: NEAR(MADRID, 7), cc: 'ES', town: true, short: true, strong: true, r: 5000, said: ['pinar'] };
+  const r = ask('Criuelos del Pinar', [place('Los Ciruelos', NEAR(MADRID, 24), { kind: 'Paraje' }), place('Ciruelos del Pinar', [-2.2202, 41.0088], { kind: 'Pueblo', icon: 'town' })], MADRID, rey); assert.equal(r.first.name, 'Ciruelos del Pinar'); assert.equal(r.first.away, undefined);
+});
+test('la que se llama así va antes que la más conocida de por allí: «estación de Pozuelo» no es Atocha', () => {
+  const pozuelo: TailPlace = { name: 'Pozuelo de Alarcón', at: [-3.8139, 40.4329], cc: 'ES', town: true, short: true, strong: true, r: 5000, said: ['pozuelo'] }, rail = { kind: 'Estación de tren', icon: 'rail' };
+  const r = ask('estación de Pozuelo', [place('Estación de Atocha', [-3.6917, 40.4075], { kind: 'Aeropuerto', icon: 'airport', imp: 0.72, address: 'Madrid, España' }), place('Pozuelo', [-3.8001, 40.4474], { ...rail, address: 'C. de la Estación, Pozuelo de Alarcón' }), place('Aravaca', [-3.7855, 40.4486], rail)], MADRID, pozuelo);
+  assert.deepEqual([r.first.name, r.sure], ['Pozuelo', true]);
+});
+test('con sus signos es otro nombre: «Vășad» es el pueblo rumano y no el Vasad de la India', () => {
+  const town = { kind: 'Pueblo', icon: 'town' }, r = ask('Vășad', [place('Vasad', [73.0672, 22.4516], { kind: 'Municipio', icon: 'town', imp: 0.4 }), place('Vășad', [22.2566, 47.5186], town)]); assert.equal(r.first.name, 'Vășad');
+  // Si nadie los lleva, da igual
+  assert.equal(ask('Farmacia Gómez', [place('Farmacia Gomez', NEAR(MADRID, 1), { kind: 'Farmacia' })]).sure, true);
+});
+test('un famoso de otro continente no tapa el de aquí, que se llama justo así: «Monte Pan de Azúcar» desde Punta Arenas', () => {
+  const pa: P = [-71.15, -53.81], hill = { kind: 'Cumbre', icon: 'mountain' }, rio = place('Pan de Azúcar', [-43.1567, -22.9494], { ...hill, imp: 0.85, live: { cc: 'BR', state: 'confirmado', date: 0, src: 0 } as never });
+  assert.equal(ask('Monte Pan de Azúcar', [rio, place('Monte Pan de Azúcar', NEAR(pa, 55), hill)], pa).first.name, 'Monte Pan de Azúcar');
+  assert.equal(ask('Pan de Azúcar', [rio, place('Cerro Pan de Azúcar', NEAR(pa, 400), hill)], pa).why, 'varios');
+  assert.equal(ask('Pan de Azúcar', [rio, place('Bar Pan de Azúcar', NEAR(MADRID, 400), { kind: 'Bar' })]).sure, true);
+});
+test('lo que dice la dirección no lo mete en la ciudad: el Escorxador Municipal de Foios no es el de Valencia', () => {
+  const val: TailPlace = { name: 'Valencia', at: [-0.3763, 39.4699], cc: 'ES', town: true, strong: true, r: 8000, said: ['valencia'] };
+  const r = ask('Escorxador Municipal Valencia', [place('Escorxador Municipal', [-0.3588, 39.5403], { kind: 'Edificio', address: 'Carmí de la Lloma, Foios, Comunitat Valenciana' }), place('Escorxador Municipal', [-0.3510, 39.4650], { kind: 'Edificio', address: 'València' })], MADRID, val); assert.deepEqual(r.first.at, [-0.351, 39.465]); assert.equal(r.sure, true);
+});
+test('no se da por hecho: el artículo que no lleva, el apodo sin más y el que solo contiene el nombre', () => {
+  assert.equal(ask('the franklin', [place('Franklin', NEAR(MADRID, 200), { kind: 'Ciudad', icon: 'city', imp: 0.5 })]).sure, false);
+  assert.equal(ask('El Escorial', [place('El Escorial', NEAR(MADRID, 45), { kind: 'Municipio', icon: 'town', imp: 0.5 })]).sure, true);
+  assert.equal(ask('El Palacio', [place('Estadio Tomás Adolfo Ducó', NEAR(MADRID, 4), { kind: 'Estadio', imp: 0.5, alt: ['El Palacio'] } as never)]).sure, false);
+  assert.equal(ask('Hornby', [place('Hornby España', NEAR(MADRID, 28), { kind: 'Juguetería' }), place('Hornby', [172.52, -43.54], { kind: 'Barrio', icon: 'town' })]).why, 'varios');
+  assert.equal(ask('Bar Trattoria Bocciofila', [place('Bar Trattoria La Bocciofila', NEAR(MADRID, 126), { kind: 'Bar' })]).why, 'fuera');
+});

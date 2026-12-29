@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addWikidata, door, freeArticles, ownArticle, townNames, uniteSights, uniteTwins, type Work } from '../../../tools/atlas/fusion.ts';
+import { addWikidata, onGround, door, freeArticles, ownArticle, townNames, uniteSights, uniteTwins, type Work } from '../../../tools/atlas/fusion.ts';
 import { cut, address, quiet, clean, nameSays, photoName, tidy } from '../../../tools/atlas/limpieza.ts';
 import { SRC } from '../../src/atlas/format.ts';
 import { CATEGORIES } from '../../src/api/overpass.ts';
@@ -136,3 +136,9 @@ test('un parque empresarial no es un parque', () => {
   assert.deepEqual(['business_park', 'industrial_park', 'park', 'dog_park'].map((c) => [park(place('X', c)), estate(place('X', c))]), [[false, true], [false, true], [true, false], [true, false]]);
 });
 
+test('una estación de tren con código de aeropuerto sigue siendo una estación', () => {
+  const r = { q: 'Q1', l: 70, x: 6.9589, y: 50.9431, n: 'Estación Central de Colonia', d: 'estación de ferrocarril en Colonia, Alemania', alt: ['QKL airport', 'Aeropuerto QKL', 'Aeropuerto de Colonia', 'Köln Hauptbahnhof'], k: 'transporte', c: 'aeroway:aerodrome', iata: 'QKL' };
+  const x = onGround(r); assert.deepEqual([x.c, x.iata, x.alt], ['railway:station', undefined, ['Köln Hauptbahnhof']]);
+  assert.equal(onGround({ ...r, n: 'Piccadilly Gardens bus station', d: undefined }).c, 'amenity:bus_station');
+  for (const n of ['Estación Aérea Naval Oceana', 'Cape Canaveral Space Force Station Skid Strip', 'Aeropuerto de Colonia/Bonn', 'Naval Station Norfolk Chambers Field']) assert.equal(onGround({ ...r, n, d: undefined }).c, 'aeroway:aerodrome', n);
+});

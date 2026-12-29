@@ -9,7 +9,7 @@ import { inRegion, regionNamed, WorldRegions as Regions, type Region, type World
 import { bare, edits, fold, STOP } from './text.ts';
 
 interface Raw { n: string[]; x: number[]; y: number[]; c: string; p: number[]; l: number[] }
-export interface Town { name: string; at: LngLat; cc: string; /** habitantes */ pop: number; /** en cuántas Wikipedias está */ links: number; /** otros nombres: Donostia, Napoli */ alt?: string[]; /** no es una población, sino una región o un país entero: «Springfield, Illinois», «León, México» */ whole?: Region }
+export interface Town { name: string; at: LngLat; cc: string; /** habitantes */ pop: number; /** en cuántas Wikipedias está */ links: number; /** otros nombres: Donostia, Napoli */ alt?: string[]; /** no es una población, sino una región o un país entero: «Springfield, Illinois», «León, México» */ whole?: Region; /** se ha dicho solo la primera parte de su nombre: «Pozuelo» */ short?: boolean }
 export interface Tail { town: Town; /** lo buscado sin la población */ head: string; /** con «de» o «en» delante */ prep: boolean; country?: string }
 
 const squash = (s: string) => bare(s).replace(/[^a-z0-9ñ|\n]+/g, ' ');
@@ -86,7 +86,7 @@ export class Gazetteer {
     const home = cc ?? (near ? countryAt(near) : null), w = (t: Town) => weight(t, near) + (t.cc === home ? 1 : 0), top = (l: Town[]) => l.sort((a, b) => w(b) - w(a))[0] ?? null;
     const a = top(this.named(name).filter((t) => !cc || t.cc === cc)), s = home ? top(this.short(name, home)) : null;
     // …salvo que haya otra que se llama justo así y no sea un pueblo a su lado: San Sebastián no es San Sebastián de los Reyes
-    return s && (!a || (w(s) > w(a) && (a.cc !== home || s.pop > 6 * a.pop))) ? s : a;
+    return s && (!a || (w(s) > w(a) && (a.cc !== home || s.pop > 6 * a.pop))) ? { ...s, short: true } : a;
   }
   /** «Granada» es antes la ciudad de aquí que el país del Caribe. */
   private known(name: string, home: string, country: string): boolean {

@@ -536,6 +536,13 @@ export function freeArticles(places: W[]): { sueltos: number; propios: number } 
   for (const p of own) places.push(p);
   return { sueltos: n, propios: own.length };
 }
+/**
+ * Las líneas aéreas venden también billetes de tren, y las estaciones de Atocha, Colonia o Múnich tienen código de tres letras como los
+ * aeropuertos. Siguen siendo estaciones: ni son «Aeropuerto» ni se llaman «Aeropuerto de Colonia».
+ */
+const RAIL = /\b(estaci[oó]n|station|gare|bahnhof|hauptbahnhof|stazione|rail terminal)\b/i, FLY = /\b(aer|air|flug|flyg|heli|hidro|seaplane|skid|naval|space|base)|aeropuerto|airport/i, COACH = /\b(bus|autobus(es)?|coach|autocares)\b/i;
+export const onGround = (r: WdRow): WdRow => (!r.iata || FLY.test(r.n) || !(RAIL.test(r.n) || /^(estaci[oó]n|railway|train|bus) .*/i.test(r.d ?? '')) ? r
+  : { ...r, iata: undefined, c: COACH.test(r.n) ? 'amenity:bus_station' : 'railway:station', alt: r.alt?.filter((n) => !FLY.test(n)) });
 /** Wikidata: completa lo que ya hay (importancia, foto, descripción, protección) y añade lo que falta. */
 export function addWikidata(places: W[], rows: WdRow[]): { completados: number; nuevos: number } {
   const byId = new Map<string, W[]>(), g = new Grid<W>();
@@ -564,7 +571,8 @@ export function addWikidata(places: W[], rows: WdRow[]): { completados: number; 
     // «Μυκήνες» se enseña como «Micenas», su nombre en español, y no como «Mycenae» (atlas/names.ts)
     if (unreadable(p.name) && !unreadable(r.n)) p.alt = cut([r.n, ...(p.alt ?? '').split('|').filter((x) => x && x !== r.n)].join('|'), 200);
   };
-  for (const r of rows) {
+  for (const row of rows) {
+    const r = onGround(row);
     // Está en la Luna: con sus coordenadas lunares caía en Argelia
     if (r.q === 'Q1161218') continue;
     const mine = byId.get(r.q);
