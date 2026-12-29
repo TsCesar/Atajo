@@ -2,3 +2,4 @@
 # Con una línea «solo nombre nombre» se prueban nada más que esos.
 # Pasada 8 (29/12/2026): código final de la RC4.
 # Pasada 9 (29/12/2026): con el buscador cerrado y los países de las islas corregidos.
+# Pasada 10 (29/12/2026): el código que se entrega, con la hora de cada sitio y el mapa guardado que se enseña al momento.
