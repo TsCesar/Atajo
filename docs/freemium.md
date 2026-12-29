@@ -5,7 +5,7 @@ anuncios ni bloqueos. No se activará nada de esto sin autorización expresa del
 
 ## Las cuatro modalidades
 
-| Modalidad | Para quién | Qué reúne | En la RC3 |
+| Modalidad | Para quién | Qué reúne | En la RC4 |
 | --- | --- | --- | --- |
 | **Atajo Free** | Todo el mundo | Navegación, buscador mundial, sitios actualizados, qué ver cerca, guía por voz, mapas y rutas sin conexión, paradas, llegada aprendida | Funciona |
 | **Atajo Premium** | Viajeros | Itinerarios, viajes de varios días, guías descargables, paradas que aprenden, estadísticas | Funciona, incluido |

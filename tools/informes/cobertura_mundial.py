@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Inventario de cobertura por país y territorio, escrito desde lo publicado (no a mano).
 
-  cobertura_mundial.py <mapas.json> <lugares.json> <carpeta con informe-xx.json> <zonas-emisiones.json> <solo_en.json> > docs/cobertura-mundial.md
+  cobertura_mundial.py <mapas.json> <lugares.json> <carpeta con informe-xx.json> <zonas-emisiones.json> <solo_en.json> <parejas.json> > docs/cobertura-mundial.md
 
-Los informes están en la Release «lugares-estado»; solo_en.json lo escribe solo_en.ts a partir del código de la aplicación.
+Los informes están en la Release «lugares-estado»; solo_en.json lo escribe solo_en.ts a partir del código de la aplicación, y parejas.json,
+parejas_redes.ts con las redes publicadas: entre qué países hay de verdad carretera.
 """
 import collections, glob, json, os, re, sys
 
@@ -20,17 +21,19 @@ fecha = lambda v: '/'.join(reversed(v[:10].split('-')))
 paises, lug = M['paises'], L['paises']
 nom = {p['cc']: p['n'] for p in paises}
 lista = lambda l: ', '.join(sorted((nom.get(c, P.get(c, {}).get('nombre', c)) for c in l), key=lambda x: x.lower()))
+R = {r['id']: r for r in json.load(open(sys.argv[6], encoding='utf-8'))}
+if {r['id'] for r in M['redes']} != set(R): raise SystemExit('parejas.json no es de estas redes')
+pares = lambda grupos: {frozenset((a, b)) for g in grupos for a in g for b in g if a != b}
+tierra = set().union(*(pares(r['tierra']) for r in R.values())); barco = set().union(*(pares(r['ferry']) for r in R.values())) - tierra
 redes = collections.defaultdict(set)
-for r in M.get('redes', []):
-    for c in r['ccs']: redes[c].update(r['ccs'])
-parejas = {frozenset((a, b)) for r in M.get('redes', []) for a in r['ccs'] for b in r['ccs'] if a != b}
+for a, b in map(tuple, tierra | barco): redes[a].add(b); redes[b].add(a)
 
 AVISOS = {
     'H': ('Casi ningún sitio dice su horario (menos del 2 %)', lambda p, i: i['lugares'] and i['conHorario'] / i['lugares'] < 0.02),
     'F': ('Casi nada de lo que ver tiene foto (menos del 1 %)', lambda p, i: i['capas'].get('turismo', 0) and i['conFoto'] / i['capas']['turismo'] < 0.01),
     'C': ('Menos de cincuenta restricciones para vehículos grandes registradas: no hay con qué comprobar una ruta de camión, y la aplicación lo dice', lambda p, i: (p.get('camion') or {}).get('n', 0) < 50),
     'M': ('Sin límites de municipios: se busca por cercanía, no por municipio', lambda p, i: not i.get('municipios')),
-    'I': ('Sin carreteras publicadas a otro país: islas, fronteras cerradas o pasos con permiso especial', lambda p, i: len(redes.get(p['cc'], ())) < 2),
+    'I': ('Sin carreteras publicadas a otro país: islas, fronteras cerradas o pasos con permiso especial', lambda p, i: not redes.get(p['cc'])),
 }
 filas, cuenta = collections.defaultdict(list), collections.Counter()
 for p in paises:
@@ -38,7 +41,7 @@ for p in paises:
     if not i or not x: raise SystemExit(f"Falta el informe de {p['cc']}")
     n, t = i['lugares'], i['capas'].get('turismo', 0)
     a = [k for k, (_, f) in AVISOS.items() if f(p, i)]; cuenta.update(a)
-    filas[p['k']].append((p['n'], f"| {p['n']} | {mb(p['t'])} | {len(redes[p['cc']]) - 1 if p['cc'] in redes else 0} | {es(n)} | {es(100 * i['conHorario'] / n, 1) if n else '—'} % | {es(t)} | {es(i['conFoto'])} | {es((p.get('camion') or {}).get('n', 0))} | {fecha(p['v'])} · {fecha(x['v'])} | {' '.join(a)} |"))
+    filas[p['k']].append((p['n'], f"| {p['n']} | {mb(p['t'])} | {len(redes.get(p['cc'], ()))} | {es(n)} | {es(100 * i['conHorario'] / n, 1) if n else '—'} % | {es(t)} | {es(i['conFoto'])} | {es((p.get('camion') or {}).get('n', 0))} | {fecha(p['v'])} · {fecha(x['v'])} | {' '.join(a)} |"))
 tot, sitios = sum(p['t'] for p in paises), sum(x['n'] for c, x in lug.items() if c != 'ZZ')
 falta = [p['nombre'] for c, p in P.items() if c not in nom]
 print(f'''# Cobertura mundial: qué hay en cada país y qué falta
@@ -55,7 +58,7 @@ Escrito desde lo publicado con [`cobertura_mundial.py`](../tools/informes/cobert
 | Lugares | 102 millones | **{es(sitios / 1e6, 1)} millones** |
 | Zonas de mapa | 1.502 | **{es(sum(p['z'] for p in paises))}** |
 | Redes de carreteras entre países | 18 | **{len(M.get('redes', []))}** |
-| Parejas de países entre los que se calcula una ruta sin conexión | — | **{es(len(parejas))}** |
+| Parejas de países entre los que se calcula una ruta sin conexión | — | **{es(len(tierra | barco))}**, {es(len(barco))} de ellas con transbordador |
 
 El catálogo son los países y territorios que tienen datos propios en OpenStreetMap: {len(P)}. {'Están todos.' if not falta else 'Faltan ' + ', '.join(falta) + '.'}
 
@@ -102,14 +105,15 @@ for k in sorted(filas, key=lambda k: (orden.index(k) if k in orden else 99, k)):
     print('\n'.join(x[1] for x in l), '\n')
 print('''## 6. Entre qué países se calcula una ruta sin conexión
 
-Hacen falta los dos países descargados y la red que los une, que la aplicación propone sola. Entre dos países de una misma fila hay ruta,
-con paradas en cualquiera de ellos. Si no comparten ninguna fila se dice que no se puede, y no se dibuja nada en su lugar. No se cruza el
-mar entre zonas.
+Hacen falta los dos países descargados y la red que los une, que la aplicación propone sola. Se ha comprobado en cada red publicada, no en la
+lista de países: dos de un mismo grupo tienen carretera de uno a otro, y vuelta. Si dos países no comparten grupo en ninguna fila se dice que no se
+puede, y no se dibuja nada en su lugar. **Que haya carretera no quiere decir que la frontera esté abierta.**
 
-| Red | Países | Tamaño |
-| --- | --- | ---: |''')
+| Red | Países unidos por carretera | Además, con transbordador | En la red, sin paso | Tamaño |
+| --- | --- | --- | --- | ---: |''')
 for r in sorted(M.get('redes', []), key=lambda r: (len(r['ccs']), r['n'])):
-    print(f"| {r['n']} | {lista(r['ccs'])} | {mb(sum(f[1] for f in r['files'].values()))} |")
+    x = R[r['id']]; t = [set(g) for g in x['tierra']]; f = [set(g) for g in x['ferry'] if set(g) not in t]; dentro = set().union(*t, *f) if t or f else set()
+    print(f"| {r['n']} | {' **/** '.join(lista(g) for g in sorted(t, key=len, reverse=True)) or '—'} | {' **/** '.join(lista(g) for g in f) or '—'} | {lista(set(r['ccs']) - dentro) or '—'} | {mb(sum(f[1] for f in r['files'].values()))} |")
 print('''
 ## 7. Lo que esta tabla no dice
 
