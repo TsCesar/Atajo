@@ -1,0 +1,19 @@
+{
+ "name": "entrada-movil-android15-rc5",
+ "sdk": 35,
+ "webview": "124.0.6367.219",
+ "rows": [
+  {
+   "vez": 1,
+   "quieta": false,
+   "ventana": 4568,
+   "interfaz": 14359
+  },
+  {
+   "vez": 2,
+   "quieta": false,
+   "ventana": 2945,
+   "interfaz": 11346
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "name": "entrada-movil-android15-rc4",
+ "sdk": 35,
+ "webview": "124.0.6367.219",
+ "rows": [
+  {
+   "vez": 1,
+   "quieta": false,
+   "ventana": 3760,
+   "interfaz": 7825
+  },
+  {
+   "vez": 2,
+   "quieta": false,
+   "ventana": 2912,
+   "interfaz": 6933
+  },
+  {
+   "vez": 3,
+   "quieta": false,
+   "ventana": 2176,
+   "interfaz": 5404
+  },
+  {
+   "vez": 4,
+   "quieta": false,
+   "ventana": 2442,
+   "interfaz": 5965
+  },
+  {
+   "vez": 5,
+   "quieta": false,
+   "ventana": 2548,
+   "interfaz": 6799
+  },
+  {
+   "vez": 6,
+   "quieta": true,
+   "ventana": 2082,
+   "interfaz": 5001
+  }
+ ]
+}

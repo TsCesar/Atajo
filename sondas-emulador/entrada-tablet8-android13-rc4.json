@@ -1,0 +1,43 @@
+{
+ "name": "entrada-tablet8-android13-rc4",
+ "sdk": 33,
+ "webview": "109.0.5414.123",
+ "rows": [
+  {
+   "vez": 1,
+   "quieta": false,
+   "ventana": 2600,
+   "interfaz": 7289
+  },
+  {
+   "vez": 2,
+   "quieta": false,
+   "ventana": 1874,
+   "interfaz": 3907
+  },
+  {
+   "vez": 3,
+   "quieta": false,
+   "ventana": 1570,
+   "interfaz": 4869
+  },
+  {
+   "vez": 4,
+   "quieta": false,
+   "ventana": 1991,
+   "interfaz": 5779
+  },
+  {
+   "vez": 5,
+   "quieta": false,
+   "ventana": 1814,
+   "interfaz": 5559
+  },
+  {
+   "vez": 6,
+   "quieta": true,
+   "ventana": 1689,
+   "interfaz": 4779
+  }
+ ]
+}
