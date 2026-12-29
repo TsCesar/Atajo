@@ -1,0 +1,74 @@
+== comercios: 24240 con nombre 24229
+   SUPERMERCADOS Y ALIMENTACIÓN 3411 | PRENDAS DE VESTIR Y TEXTILES 2572 | FARMACIAS Y ÓPTICAS 2130 | CARNICERÍAS 1756 | PANADERÍAS Y CONFITERIAS 1517 | BRICOLAJE 1276 | FRUTERÍAS 1169 | BAZARES Y OTROS ESTABLECIMIENTOS 1167 | MUEBLES 1079 | LIBRERÍAS Y JUGUETES 789 | PLANTAS Y ANIMALES DE COMPAÑÍA 788 | TABACO / ESTANCO 769 | COMBUSTIBLES 702 | VENTA Y REPUESTOS VEHÍCULOS 695 | OTROS-ARTÍCULOS NUEVOS 673 | ELECTRODOMÉSTICOS 641 | PRODUCTOS COSMÉTICOS E HIGIÉNICOS 602 | CALZADO Y CUERO 544 | INFORMÁTICA Y TELECOMUNICACIONES 457 | PESCADERÍAS 418 | RELOJERÍA Y JOYERÍA 385 | KIOSKOS Y PAPELERÍA 382 | ARTÍCULOS DEPORTIVOS 266 | SEGUNDA MANO 52
+   años {'2020': 1, '2021': 1, '2022': 9054, '2023': 1146, '2024': 1357, '2025': 5751, '2026': 5632, 'None': 1298}
+   dudosos TARA ; AIR - TELECOM ; DYNERGY ; SUPERCOR ; ESTANCO N.2 ; ESCUL AN OFIS ; COLCHONERIA DORMIUN ; PINTURAS SETE ; FRUTERÍA CARRERAS ; FEDEMATERIALES DE CONSTRUCCIÓN FEDE ; ********* ; HG MIRANDA REPARACIONES ELECTRO ; FARMACIA TEJARES ; PESCADERIA SARA ; PASTELERÍA BARQUERO ; COMERCIAL ASTUR ; PANADERIA ABAD ; PROMASTER ; LA CIRCULAR DEL MUEBLE ; ALIMENTACIÓN ALTAMIRA ; SPRINT ; PERFUMERÍAS AVENIDA ; FERRETERÍA ALLFERR ; BJ ORDENADORES ; ********* ; ULTRAMARINOS EL RINCON DE PILAR ; *********
+
+== proximidad: 4238 con nombre 4238
+   PELUQUERÍAS Y CENTROS DE ESTÉTICAS 3643 | LAVANDERÍAS 338 | SERVICIOS DE FOTOGRAFÍA 257
+   años {'2026': 922, '2025': 547, '2023': 2769}
+   dudosos PELUQUERÍA BARBERÍA ; PELUQUERIA DE CABALLEROS TIEL ; VIRGINIA HERNANDO MICROPIGMENTACIÓN ; CE COLADA EXPRÉS ; LÁSERUM ÁVILA | DEPILACIÓN LÁSER DIODO
+
+== sanitarios: 10506 con pos 10506
+   CONSULTORIOS DE ATENCION PRIMARIA 3496 | CONSULTAS DE OTROS PROFESIONALES SANITARIOS 1873 | SERVICIOS SANITARIOS INTEGRADOS EN ORGANIZACION NO SANITARIA 1587 | ESPECIALIZADOS: CLINICAS DENTALES 1089 | CONSULTAS MEDICAS 576 | ESTABLECIMIENTOS SANITARIOS (OPTICAS, ORTOPEDIAS, AUDIOPROTESIS) 403 | CENTROS POLIVALENTES 348 | CENTROS DE ATENCION PRIMARIA: CENTROS DE SALUD 248 | CENTROS MOVILES DE ASISTENCIA SANITARIA 176 | ESTABLECIMIENTO DE OPTICA 117 | OTROS PROVEEDORES DE ASIST. SANITARIA SIN INTERNAMIENTO 109 | ESTABLECIMIENTO DE AUDIOPROTESIS 89 | ESTABLECIMIENTO DE ORTOPEDIA 88 | OTROS CENTROS ESPECIALIZADOS 80 | ESPECIALIZADOS: CENTROS DE RECONOCIMIENTO 76 | ESPECIALIZADOS: CENTROS DE DIAGNOSTICO 57 | HOSPITALES GENERALES 34 | ESPECIALIZADOS: CENTROS DE REPRODUCCION HUMANA ASISTIDA 11 | ESPECIALIZADOS: CENTROS DE SALUD MENTAL 11 | ESPECIALIZADOS: CENTROS DE TRANSFUSION 10 | ESPECIALIZADOS: CENTROS DE DIALISIS 9 | None 5 | HOSPITALES DE SALUD MENTAL Y TRATAMIENTO DE TOXICOMANIAS 5 | HOSPITAL DE MEDIA Y LARGA ESTANCIA 5 | ESPECIALIZADOS: BANCOS DE TEJIDOS 1 | ESPECIALIZADOS: CENTROS DE CIRUGIA MAYOR AMBULATORIA 1 | HOSPITALES ESPECIALIZADOS 1 | ESPECIALIZADOS: CENTROS DE INTERRUPCION VOLUNTARIA DEL EMBARAZO 1
+   SONIA MARTINEZ PSICOLOGA ; CENTRO DE SALUD DE AGREDA ; CLINICA DENTAL SANITAS BURGOS ; CONSULTORIO DE ATENCION PRIMARIA DE CARBAJOSA ; CONSULTORIO DE ATENCION PRIMARIA DE URUEÑAS ; CONSULTORIO LOCAL DE VILLABRAGIMA ; OPTICA GARCIA MAZAIRA ; SERVICIOS SANITARIOS DEL CENTRO DE DIA LOS MAYOS DE LA BAÑEZA ; CENTRO DE SALUD DE LA ALBERCA ; CLINICA DENTAL VITALDENT ; CONSULTORIO DE ATENCION PRIMARIA DE CAMPOLARA ; CONSULTORIO DE ATENCION PRIMARIA DE VALDEAJOS ; CONSULTORIO LOCAL DE VILLAMARCIEL ; OPTICA MARTINEZ ; SERVICIOS SANITARIOS DEL CENTRO DE DIA PARA PERSONAS MAYORES AVILA I ; CENTRO OPTICO LA PILARICA ; CONSULTA DE DIGESTIVO Y MEDICINA INTERNA DE D. JUAN DOMINGO DONAIRE PEREZ ; CONSULTORIO DE ATENCION PRIMARIA DE MANZANEDO ; CONSULTORIO LOCAL DE CARRASCOSA DE LA SIERRA ; FISIOTERAPIA SOFIA FORTEZA ; SECCION DE ORTOPEDIA DE LA OFICINA DE FARMACIA D. DACIO NUÑEZ ESCUDERO ; XABIER MEDIAVILLA. PODOLOGO
+
+== Canarias establecimientos-de-restauracion-inscrit: Aviso Legal del Gobierno de Canarias establecimientos-de-restauracion-inscritos-en-el-registro-general-turistico-de-canarias https://datos.canarias.es/catalogos/general/dataset/f7e177cd-1b8a-448e-a37d-94f53fc8205a/resource/18573636-d975-4a1a-ac77-cfa9d8b56b12/download/establecimientos-de-restauracion-inscritos-en-el-registro-general-turistico-de-canarias.csv
+    filas 26566
+    establecimiento_id=B-35-1-0000011 · establecimiento_nombre_comercial=Churreria-Chocolateria Los Angeles-Nazak Kebap & Tandoori Gr · establecimiento_grupo=Bar-Cafeteria · direccion=Colmenares, 023 · direccion_isla_nombre=Gran Canaria · direccion_provincia_nombre=Palmas (Las) · direccion_municipio=Las Palmas De Gran Canaria · direccion_localidad=_U · direccion_codigo_postal=35003 · longitud=-15.419294 · latitud=28.108602
+    establecimiento_id=B-35-1-0000021 · establecimiento_nombre_comercial=Punto-Ca'Patricia, El · establecimiento_grupo=Bar-Cafeteria · direccion=Ruiz Muñiz, 048 Bajo · direccion_isla_nombre=Gran Canaria · direccion_provincia_nombre=Palmas (Las) · direccion_municipio=Telde · direccion_localidad=_U · direccion_codigo_postal=35200 · longitud=-15.42376 · latitud=27.992326
+
+== Canarias establecimientos-hoteleros-inscritos-en-: Aviso Legal del Gobierno de Canarias establecimientos-hoteleros-inscritos-en-el-registro-general-turistico-de-canarias https://datos.canarias.es/catalogos/general/dataset/429db33d-cbce-4920-b1b6-b4dde9e5f90f/resource/87741d75-2ce2-4a45-8131-ad8263257664/download/establecimientos-hoteleros-inscritos-en-el-registro-general-turistico-de-canarias.csv
+    filas 850
+    establecimiento_id=A-38-4-0006100 · establecimiento_nombre_comercial=Pez Azul · establecimiento_modalidad=Hotelera · establecimiento_tipologia=Hotel · establecimiento_clasificacion=Cuatro Estrellas · direccion=C/. Rector Benito Rodriguez Rios, 1 · direccion_isla_nombre=Tenerife · direccion_provincia_nombre=Santa Cruz De Tenerife · direccion_municipio_nombre=Puerto De La Cruz · direccion_localidad_nombre=Puerto De La Cruz · direccion_codigo_postal=38400 · unidades_explotacion=135 · plazas=270 · longitud=-16.542721 · latitud=28.412559
+    establecimiento_id=H-35-1-0000004 · establecimiento_nombre_comercial=Urbansea Atlanta · establecimiento_modalidad=Hotelera · establecimiento_tipologia=Hotel · establecimiento_clasificacion=Tres Estrellas · direccion=Alfredo L Jones, 37 · direccion_isla_nombre=Gran Canaria · direccion_provincia_nombre=Palmas (Las) · direccion_municipio_nombre=Las Palmas De Gran Canaria · direccion_localidad_nombre=Las Palmas De Gran Canaria · direccion_codigo_postal=35008 · unidades_explotacion=64 · plazas=128 · longitud=-15.433318 · latitud=28.14194
+
+== Canarias establecimientos-extrahoteleros-sin-vivi: Aviso Legal del Gobierno de Canarias establecimientos-extrahoteleros-sin-viviendas-vacacionales-inscritos-en-el-registro https://datos.canarias.es/catalogos/general/dataset/1364104c-b86c-4ab9-8ef5-12fdf399aa01/resource/d98c2617-db26-4d15-8ee4-3b2da1130bd0/download/establecimientos-extrahoteleros-sin-viviendas-vacacionales-inscritos-en-el-registro-general-turi.csv
+    filas 2798
+    establecimiento_id=-38-4-0000004 · establecimiento_nombre_comercial=Masca Witch Garden · establecimiento_modalidad=Extrahotelera · establecimiento_tipologia=_U · establecimiento_clasificacion=Categoria Unica · direccion=Lomo De Arriba, · direccion_isla_nombre=Tenerife · direccion_provincia_nombre=Santa Cruz De Tenerife · direccion_municipio_nombre=Buenavista Del Norte · direccion_localidad_nombre=_U · direccion_codigo_postal=_U · unidades_explotacion=0 · plazas=0 · longitud=0 · latitud=0
+    establecimiento_id=A-38-4-0000581 · establecimiento_nombre_comercial=Aguamarina · establecimiento_modalidad=Extrahotelera · establecimiento_tipologia=Apartamento · establecimiento_clasificacion=Tres Estrellas · direccion=Avda Del Atlantico, 6 (Urb. Golf Del Sur), · direccion_isla_nombre=Tenerife · direccion_provincia_nombre=Santa Cruz De Tenerife · direccion_municipio_nombre=San Miguel De Abona · direccion_localidad_nombre=San Miguel De Abona · direccion_codigo_postal=38620 · unidades_explotacion=160 · plazas=320 · longitud=-16.608961 · latitud=28.024132
+
+== Valencia, conjuntos: 
+   tur-gestur-agv | Datos de turismo sobre agencias de viajes en la Comunitat Valenciana | https://dadesobertes.gva.es/dataset/61644465-0612-467c-9c81-63e5e8ce1180/resource/23e56d9e-d31b-4f28-8f5f-3ce45dccdf31/download/lista-de-agencias-de-v
+   tur-gestur-ap | Datos de turismo sobre áreas de pernocta en la Comunitat Valenciana | https://dadesobertes.gva.es/dataset/e825322c-b3cc-47f0-87cc-9d1e2ee16cb5/resource/78bcca14-020a-4219-ac18-e648615e0c2b/download/lista-de-areas-de-pern
+   tur-gestur-alb | Datos de turismo sobre albergues en la Comunitat Valenciana | https://dadesobertes.gva.es/dataset/7b1766e8-cd5a-41fd-8867-825b0d6a74ce/resource/2ccc33a9-0e63-4bcd-a3af-f5b94c5787d0/download/lista-de-albergues.csv
+   tur-gestur-afp | Datos de turismo sobre acampadas en finca particular en la Comunitat Valenciana | https://dadesobertes.gva.es/dataset/8fc1f2c7-6ca5-499f-a37b-e56f918a23bb/resource/ad7e1580-0644-4a33-b440-af994ab476be/download/lista-de-acampadas-en-
+   tur-gestur-vt | Datos de turismo sobre viviendas de uso turístico en la Comunitat Valenciana | https://dadesobertes.gva.es/dataset/758f8f8e-c5af-4622-b268-a6c591710a51/resource/b1bdc28e-9813-422a-ab7a-63c21290493d/download/lista-de-viviendas-tur
+   tur-gestur-cr | Datos de turismo sobre casas rurales en la Comunitat Valenciana | https://dadesobertes.gva.es/dataset/981cda16-b6a5-428e-920a-729cb153f9b8/resource/6b31800d-f2e8-4e99-ad4d-913aa71ad1dc/download/lista-de-casas-rurales
+   tur-gestur-ca | Datos de turismo sobre campings en la Comunitat Valenciana | https://dadesobertes.gva.es/dataset/aef08ab5-c480-46aa-a99b-8d4ab7a1e49e/resource/fd47e816-1c56-49fa-a931-0d64756be3e2/download/lista-de-campings.csv
+
+== Valencia, filas: 
+   tur-gestur-cr: filas 1083
+    categoria=CINCO ESTRELLAS · cod_categoria=5e · cod_estado=A · cod_modalidad=ARU · cod_municipio=007 · cod_provincia=12 · cp=12609 · direccion=C CASTILLO 21 · email=casaruralpipa@gmail.com · estado=ACTIVO · fecha_alta=02/05/2022 · modalidad=CASA RURAL · municipio=ALFONDEGUILLA · nombre=CASA PIPA · periodo=[Anual] · plazas_totales=8 · provincia=CASTELLÓN/CASTELLÓ · regimen=NO COMPARTIDA · signatura=CV-ARU000831-CS · telefono=625650345
+    categoria=CINCO ESTRELLAS · cod_categoria=5e · cod_estado=A · cod_modalidad=ARU · cod_municipio=008 · cod_provincia=03 · cp=03814 · direccion=CARRER NOU, 11 · email=saraperezhernandez92@gmail.com · especialidad=CASA DE PUEBLO · estado=ACTIVO · fecha_alta=03/09/2026 · modalidad=CASA RURAL · municipio=ALCOLEJA · nombre=LA CASA DE L'OBRER · periodo=[Anual] · plazas_totales=12 · provincia=ALICANTE/ALACANT · regimen=NO COMPARTIDA · signatura=CV-
+   tur-gestur-ca: filas 161
+    cp=03130 · categoria=TRES ESTRELLAS · cod_categoria=3e · cod_estado=A · cod_modalidad=CAM · cod_municipio=121 · cod_provincia=03 · direccion=CR Santa Pola - Elx Km. 11 · email=asuncamping@gmail.com · estado=ACTIVO · fecha_alta=04/06/1965 · modalidad=CAMPING · municipio=SANTA POLA · nombre=BAHIA DE SANTA POLA · num_bungalos=11 · num_parcelas=460 · periodo=[Anual] · plaza_bungalos=49 · plazas=1396 · plazas_libre_acampada=1347 · plazas_parcela=0 · provincia=ALICANTE/ALACANT · signatura=CV-CAM000004-A · sup_libre_acampada=0 · telefono=+00 34 965 411 012 · web=https://www.campingbahiasantapola.com
+    cp=03130 · categoria=UNA ESTRELLA · cod_categoria=1e · cod_estado=A · cod_modalidad=CAM · cod_municipio=121 · cod_provincia=03 · direccion=C Los Electricistas (Pol.Industrial 2) 14 · email=camperareasantapola@gmail.com · estado=ACTIVO · fecha_alta=25/05/2018 · modalidad=CAMPING · m
+
+== Castellón: 1765
+   localidad=Albocàsser · nombre=LA PERDIGANA · via=MASIA SAN PAU · no=S/N · cp=12140 · telefono=964428008
+   localidad=Almassora · nombre=LA BARBACOA DE PACO · tipo_via=PO · via=VIA EUROPA NAVE 12 C/ POBLA TORNESA · cp=12550 · telefono=964565433
+
+== Gijón, conjuntos: https://www.gijon.es/es/datos 
+
+== Gijón 810: 59 Lon: -5.6492057490929, Lat: 43.539260840491
+
+== Zaragoza: 1683 {"id": 14, "title": "RESTAURANTE EL CACHIRULO", "streetAddress": "Ctra. de Logroño Km. 1,500", "postalCode": "50011", "addressLocality": "Zaragoza", "tel": {"tel": "976 460 146"}, "email": "mreta@elcachirulo.es", "url": "http://www.elcachirulo.es/restaurante/", "image": "//www.zaragoza.es/cont/paginas/turismo/oficina/rsc/img/empresa/I_Elcachirulo.jpg", "logo": "//www.zaragoza.es/cont/paginas/turismo/oficina/rsc/img/empresa/059-el-cachirulo.gif", "socioHoreca": true, "comment": "Ubicado en un grandioso y elegante edificio de corte aragonés, El Cachirulo tiene varios salones con capacidad de entre 30 y 600 personas. Está rodeado de amplios jardines y ofrece platos como la ensalada de hortalizas asadas sobre salmorejo de tomare, albahaca, láminas de bacalao y aderezadas con aceite de gorbinas.", "tenedores": 2, "capacidad": 1500, "geometry": {"type": "Point", "coordinates": [-0.943917364138
+
+== Vigo, capas: NO: HTTPError HTTP Error 404: Not Found
+
+== CartoCiudad Calle Santa Justa 21 | Santa Colomba de Curueño | León: 0.77 s 
+
+== CartoCiudad Calle La Iglesia 1 | Santa Colomba de Curueño | León: 0.74 s portal CALLE IGLESIA 16, Gallegos de Curueño (Santa Colomba de Curueño) Gallegos de Curueño 24151 n=16 42.73730,-5.40586  // portal CALLE IGLESIA 11 D, La Mata de Curueño (Santa Colomba de Curueño) La Mata de Curueño 24848 n=11 42.77876,-5.41056  // portal CALLE IGLESIA 11 A, La Mata de Curueño (Santa Colomba de Curueño) La Mata de Curueño 24848 n=11 42.77790,-5.41063 
+
+== CartoCiudad Barrillos | Santa Colomba de Curueño | León: 0.62 s poblacion Barrillos de Curueño, Barrillos de Curueño (Santa Colomba de Curueño) Barrillos de Curueño None n=None 0.00000,0.00000  // callejero CALLE IGLESIA (BARRILLOS DE CURUEÑO), Barrillos de Curueño (Santa Colomba de Curueño) Barrillos de Curueño 24151 n=None 0.00000,0.00000  // toponimo CONSULTORIO LOCAL DE BARRILLOS (Santa Colomba de Curueño) None 24151 n=None 42.73079,-5.40534 
+
+== CartoCiudad Plaza Mayor 3 | Boñar | León: 0.72 s 
+
+== CartoCiudad Calle Real 12 | Tiemblo (El) | Ávila: 0.66 s 
+
+== CartoCiudad Calle Real 12 | El Tiemblo | Ávila: 0.67 s 
+
+== CartoCiudad Carretera S/N | Riaño | León: 0.84 s 
+
+== CartoCiudad Cl. Mayor 8, Barrio de Nuestra Señora | Santa Colomba de Curueño | León: 0.72 s 
+
