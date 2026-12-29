@@ -285,7 +285,9 @@ async function legBetween(r: RouteRequest, a: P, b: P, brg: number | null, force
     try {
       const j = await crossRoute(r, a, b, A!, B!, n, brg), gaps = A!.cc && B!.cc && A!.cc !== B!.cc ? gapsBetween(a, b, n.ccs ?? [A!.cc, B!.cc]) : [];
       if (gaps.length) j.routes[0].gaps = gaps;
-      return j;
+      // De Helsinki a Tallin se puede ir rodeando el Báltico, 3.800 km: con un rodeo así se mira si hay un transbordador que tarde menos
+      const line = dist(a, b), by = r.avoid.ferries || atSea || j.routes[0].distance < 2.5 * line + 150000 ? null : await bySea(r, a, b, A!, B!, brg).catch(() => null);
+      return by && by.routes[0].duration < j.routes[0].duration ? by : j;
     } catch (e) {
       why = e;
       if (!(e instanceof OfflineRouteError)) throw e;
@@ -338,7 +340,8 @@ async function bySea(r: RouteRequest, a: P, b: P, A: RegionManifest, B: RegionMa
   // 2. El puerto está en otra zona: hasta él, por tierra
   atSea = true;
   try {
-    const f = near(from, b), t = near(to, a), cf = costsTo(ga, a, f, { ...o, brg }), ct = costsTo(gb, b, t, o, true);
+    // (el muelle propio, si el contorno no llega hasta él, no es la otra orilla)
+    const f = near(from.filter((q) => at(q)?.id !== A.id), b), t = near(to.filter((q) => at(q)?.id !== B.id), a), cf = costsTo(ga, a, f, { ...o, brg }), ct = costsTo(gb, b, t, o, true);
     const plans = best<{ w: number; go: () => Promise<any[]>; q: P[] }>([
       ...t.map((q, i) => ({ w: land(a, q) + ct[i], q: [q], go: async () => [await legBetween(r, a, q, brg), await part(B.id, q, b)] })),
       ...f.map((q, i) => ({ w: cf[i] + land(q, b), q: [q], go: async () => [await part(A.id, a, q, true), await legBetween(r, q, b, null)] })),

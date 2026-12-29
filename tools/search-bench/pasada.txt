@@ -5,5 +5,6 @@
 # Pasada 5 (28/12): los 500 con la RC3 y la RC4, para ajustar cuándo el buscador se presenta seguro.
 # Pasada 6 (28/12, 14:10 UTC): lo mismo, ya con el índice mundial de palabras de 186 países y los registros nuevos publicados.
 # Pasada 7 (29/12, 02:54 UTC): los 500 con el buscador ya terminado.
-# Pasada 8 (29/12): el juego precintado, una sola vez y con el buscador ya terminado. Después de esta pasada no se toca el buscador.
-casos-rc4-precintado.json 0 700
+# Pasada 8 (29/12, 03:45 UTC): el primer juego precintado, una sola vez. Después se abrió para corregir el buscador, y ya no vale como medida.
+# Pasada 9 (29/12): los 500 con el buscador corregido, para ver que con los servicios de verdad no ha empeorado nada.
+casos-500.json 0 500

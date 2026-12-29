@@ -476,3 +476,19 @@ GitHub solo ejecuta tareas periódicas desde la rama principal. Lo que hay en `m
 herramientas de la rama `datos/estable`: así cambiar una herramienta no toca la rama estable. Rehace los países a los que les toca, los comprueba y los publica en
 las Releases de datos. No compila ni publica la aplicación, y cada trabajo tiene solo el permiso de escribir ficheros en esas Releases. Un servidor que dice que no se
 respeta: ese país se queda como estaba hasta la vez siguiente.
+
+## D76 · Un juego precintado que se abre deja de medir
+
+El primer juego de 624 búsquedas nuevas quedó lejos de los objetivos. Sin mirar los casos no se podía saber por qué, y al mirarlos dejaba de ser independiente. Se
+abrió, se corrigió con reglas que no nombran ningún caso y se sacó otro con la misma receta y distinta semilla, que se pasó una sola vez con el buscador ya
+terminado. Los dos resultados están en [`busqueda.md`](busqueda.md), también el que no gustó.
+
+## D77 · Dudar antes que llevar a otro sitio
+
+El encargo pone la fiabilidad por delante. Si hay varios que se llaman igual, si el nombre solo se parece o si el único está lejos y casi nadie lo conoce, se enseña
+la lista y se dice por qué, en vez de abrir el primero. Cuesta una pulsación más en búsquedas que ya acertaban, y a cambio los falsos exactos bajan.
+
+## D78 · El mar se cruza con los ferris de las dos orillas
+
+Las redes entre países son de carreteras y no llevan barcos. En vez de rehacerlas, la ruta busca en la zona de salida, o en la del puerto que le toque, un ferri que
+acabe en la zona de llegada, y une las dos mitades. Solo sirve con las dos zonas descargadas, y no sabe de horarios: el aviso lo dice en la propia ruta.

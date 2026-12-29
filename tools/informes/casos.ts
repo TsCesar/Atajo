@@ -39,7 +39,7 @@ const bufs = new Map<string, Buffer>();
   const q = /bytes=(\d+)-(\d+)/.exec(new Headers(o.headers).get('range') ?? ''), b = fs.readFileSync(f);
   return q ? new Response(b.subarray(+q[1], +q[2] + 1), { status: 206 }) : new Response(b);
 };
-const R = await import('../../web/src/offline/regions.ts'), { zoneHas } = await import('../../web/src/offline/world.ts');
+const R = await import('../../web/src/offline/regions.ts'), { zoneHas, zoneGap } = await import('../../web/src/offline/world.ts');
 
 const rows: string[] = [];
 let bad = 0;
@@ -154,7 +154,7 @@ const AV = { tolls: false, motorways: false, ferries: false, unpaved: false };
 if (process.env.RELEASE) {
   const have = json(process.env.RELEASE) as Record<string, number>;
   h('Descargas', ['Selección', 'Ficheros', 'Tamaño', 'Publicados con el tamaño anunciado', '']);
-  const check = (t: string, l: any[]) => { let b = 0, ok = 0; for (const z of l) { const s = Object.values(z.files as Record<string, [number, number, string]>).reduce((a, f) => Math.max(a, f[0] + f[1]), 0); b += s; if (have[z.f] === s) ok++; } row(l.length > 0 && ok === l.length, t, l.length, b > 1e9 ? `${(b / 1e9).toFixed(2).replace('.', ',')} GB` : `${Math.round(b / 1e6)} MB`, `${ok} de ${l.length}`); };
+  const check = (t: string, l: any[]) => { let b = 0, ok = 0; for (const z of l) { const s = [...Object.values(z.files as Record<string, [number, number]>), ...Object.values((z.x ?? {}) as Record<string, [number, number]>)].reduce((a, f) => Math.max(a, f[0] + f[1]), 0); b += s; if (have[z.f] === s) ok++; } row(l.length > 0 && ok === l.length, t, l.length, b > 1e9 ? `${(b / 1e9).toFixed(2).replace('.', ',')} GB` : `${Math.round(b / 1e6)} MB`, `${ok} de ${l.length}`); };
   const es = detail('ES');
   if (es) { check('Castilla y León (nueve provincias)', es.zonas.filter((z: any) => /Castilla y León/.test(z.r ?? ''))); check('España entera, con su red de carreteras', [...es.zonas, es.red]); }
   for (const p of cat.paises) if (p.cc !== 'ES' && detail(p.cc)) { const d = detail(p.cc); check(p.n, [...d.zonas, ...(d.red ? [d.red] : [])]); }
@@ -223,6 +223,33 @@ rows.splice(rows.length - 2, 0, 'La ruta la calcula el motor sin conexión con l
     const visits = trip.days.flatMap((d) => d.events.filter((e) => e.kind === 'visita')), sum = trip.cost.entradas + trip.cost.comidas + trip.cost.transporte + trip.cost.aparcamiento + trip.cost.alojamiento;
     const walk = trip.days.reduce((s, d) => s + d.travel, 0), st = trip.days.reduce((s, d) => { let a = LEON, m = 0; for (const e of d.events) if (e.sight) { m += dist(a, e.sight.at); a = e.sight.at; } return s + m + dist(a, LEON); }, 0) / 1000 / 4.8 * 60;
     row(!!mx?.real && visits.length > 1 && Math.abs(sum - trip.total) < 0.01 && (!p.budget || trip.total <= p.budget + 0.01) && walk >= st * 0.98, t, visits.length, `${Math.round(walk)} min`, `${Math.round(st)} min`, `${trip.cost.entradas.toFixed(2).replace('.', ',')} €${trip.unpriced ? ` (${trip.unpriced} sin precio conocido)` : ''}`, `${trip.cost.comidas.toFixed(0)} €`, `${trip.cost.alojamiento.toFixed(2).replace('.', ',')} €`, `${trip.total.toFixed(2).replace('.', ',')} €`);
+  }
+}
+
+// --- De una orilla a otra --------------------------------------------------------------------------------------------------------
+// Al final y de una en una: cada caso carga solo las zonas que tendría descargadas quien hace ese viaje
+{
+  type S = [string, string, number, number];
+  const l: [S[], S[], boolean][] = [
+    [[['León', 'ES', -5.5671, 42.5987], ['Palma', 'ES', 2.6502, 39.5696]], [['Barcelona', 'ES', 2.1734, 41.3851]], true], [[['Barcelona', 'ES', 2.1734, 41.3851], ['Palma', 'ES', 2.6502, 39.5696]], [], true],
+    [[['Algeciras', 'ES', -5.4526, 36.1312], ['Ceuta', 'ES', -5.3162, 35.8894]], [], true], [[['Málaga', 'ES', -4.4214, 36.7213], ['Melilla', 'ES', -2.9381, 35.2923]], [['Almería', 'ES', -2.4637, 36.834]], true],
+    [[['Málaga', 'ES', -4.4214, 36.7213], ['Melilla', 'ES', -2.9381, 35.2923]], [], false], [[['Algeciras', 'ES', -5.4526, 36.1312], ['Tánger', 'MA', -5.8126, 35.7673]], [], true],
+    [[['Nápoles', 'IT', 14.2681, 40.8518], ['Palermo', 'IT', 13.3615, 38.1157]], [], true], [[['Calais', 'FR', 1.8587, 50.9513], ['Dover', 'GB', 1.3089, 51.1279]], [], true], [[['Dublín', 'IE', -6.2603, 53.3498], ['Holyhead', 'GB', -4.633, 53.3094]], [], true],
+    [[['Helsinki', 'FI', 24.9384, 60.1699], ['Tallin', 'EE', 24.7536, 59.437]], [], true], [[['Atenas', 'GR', 23.7275, 37.9838], ['Heraclión', 'GR', 25.1442, 35.3387]], [], true],
+  ];
+  const zone = (cc: string, at: LngLat) => { const z = detail(cc)?.zonas ?? []; return z.find((q: any) => zoneHas(q, at)) ?? z.map((q: any) => ({ q, g: zoneGap(q, at) })).filter((x: any) => x.g < 60000).sort((a: any, b: any) => a.g - b.g)[0]?.q; };
+  h('De una orilla a otra, en transbordador y sin conexión', ['Ruta', 'Zonas descargadas', 'Distancia', 'Tiempo', 'En barco', '']);
+  rows.splice(rows.length - 2, 0, 'El tiempo es el de la travesía según OpenStreetMap: no cuenta horarios, embarque ni esperas, y la app lo avisa.', '');
+  for (const [stops, more, ok] of l) {
+    bufs.clear(); man.length = 0; R.unload(); const t = stops.map((x) => x[0]).join(' – '), have: string[] = [];
+    let all = true; for (const [name, cc, x, y] of [...stops, ...more]) { const z = zone(cc, [x, y]); if (!z || !add(z, 'zona', cc)) all = false; else have.push(name); }
+    if (!all) { rows.push(`| ${t} | falta algún fichero en este ordenador | — | — | — | — |`); continue; }
+    const ccs = [...new Set(stops.map((x) => x[1]))], net = ccs.length === 1 ? detail(ccs[0])?.red : cat.redes.filter((q: any) => ccs.every((c) => q.ccs?.includes(c))).sort((a: any, b: any) => a.files['routing.bin.gz'][1] - b.files['routing.bin.gz'][1])[0];
+    if (net) add(net, 'red', ccs.length === 1 ? ccs[0] : ''); R.setWebRegions(man); await new Promise((r) => setTimeout(r, 30));
+    try {
+      const r = (await R.offlineRoute({ stops: stops.map((x): LngLat => [x[2], x[3]]), mode: 'car', avoid: AV } as any) as any).routes[0], sea = r.legs.flatMap((x: any) => x.steps).filter((s: any) => s.mode === 'ferry');
+      row(ok && sea.length > 0, t, have.join(', '), `${n(r.distance / 1000)} km`, `${Math.floor(r.duration / 3600)} h ${Math.round((r.duration % 3600) / 60)} min`, sea.map((s: any) => `${s.name || 'sin nombre'}, ${n(s.distance / 1000)} km`).join('; '));
+    } catch (e) { row(!ok && e instanceof Error && /falta descargar/.test(e.message), t, have.join(', '), 'sin ruta', '—', (e as Error).message.slice(0, 170)); }
   }
 }
 

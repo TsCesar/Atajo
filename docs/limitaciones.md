@@ -28,7 +28,9 @@ Lo que Atajo no hace, o hace con condiciones, por orden de lo que puede afectar 
 
 - **No están todos**, ni en España ni fuera.
 - Un cierre reciente tarda en verse. En Madrid, donde hay un censo oficial al día, se corrige antes.
-- Se actualizan solos: España, Portugal y Andorra cada semana y los demás países una vez al mes. **Los mapas y las rutas no**: se rehacen a
+- La tarea que los actualiza está en `main`, pero GitHub aún no la ha lanzado sola ni una vez: hay que comprobarla
+  ([cómo](cambios-github.md#2-la-tarea-programada)). Cuando funciona, España, Portugal y Andorra se rehacen cada semana y los demás países una
+  vez al mes. **Los mapas y las rutas no**: se rehacen a
   mano, porque son más de cien gigas.
 - Los registros oficiales cubren ocho países, y en varios solo una ciudad o una actividad.
 - Los avisos de los usuarios se quedan en su teléfono: el servidor para compartirlos existe y no está desplegado.

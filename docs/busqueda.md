@@ -43,7 +43,7 @@ en otro idioma.
 
 El segundo solo se diferencia del primero en que no lleva lo que nadie buscaría, visto al abrir aquel: direcciones de Milán con el texto interno del registro
 («Via Via … N. 16 (z.d. 9)»), centros de salud de África con las letras rotas, monumentos de València con su número de ficha delante, locales de Austin marcados como
-cerrados, y nombres de personas físicas (autónomos de San Francisco y granjas de Cataluña).
+cerrados, y nombres de personas físicas (autónomos de San Francisco y granjas de Cataluña). Tampoco lleva los 32 sitios que ya estaban en los otros dos.
 
 | Medida | Qué cuenta |
 | --- | --- |
@@ -80,7 +80,7 @@ Al abrirlo se miraron, uno a uno, los casos en los que el sitio correcto no sal�
 
 | Causa | Ejemplo | Qué se hizo |
 | --- | --- | --- |
-| **El sitio no está en ningún dato abierto que Atajo use**: cerca de la tercera parte de los casos | Restaurantes de Buenos Aires, Oita o San Francisco que solo constan en el registro de su ciudad | Nada que el buscador pueda arreglar. Hacen falta más fuentes |
+| **El sitio no está en ningún dato abierto que Atajo use**: 160 de los 606, uno de cada cuatro | Restaurantes de Buenos Aires, Oita o San Francisco que solo constan en el registro de su ciudad | Nada que el buscador pueda arreglar. Hacen falta más fuentes |
 | La verdad del caso venía mal escrita o a cientos de metros | «Centre de Sant├⌐», «9-VIVIENDAS…» | Se quita del segundo juego lo que es ilegible. Lo demás se queda como está |
 | Ciudades por su nombre corriente | «hoteles en Talavera», «Castelló», «Jerez» | Se reconocen por la parte del nombre que usa la gente |
 | Un sitio de aquí que se llama como una ciudad lejana | «estación Osorno» es la de Palencia, y no la de Chile | Si aquí hay uno que se llama justo así, va antes. «Osorno, Chile» sigue siendo allí |
@@ -92,7 +92,8 @@ Al abrirlo se miraron, uno a uno, los casos en los que el sitio correcto no sal�
 | Coordenadas con letras o en grados, minutos y segundos | «40.41N 3.70W» | Se leen |
 
 **Ninguna regla nombra un caso.** Los ejemplos salen de las pruebas, y las reglas se midieron además con el banco de la RC3 para no estropear lo que ya iba bien.
-Después de corregirlas, el primer juego pasa de 58,4 a ⟦p1-despues⟧ (medido otra vez con las mismas respuestas grabadas). **Esa cifra no es una validación**: se corrigió
+Después de corregirlas, y con las mismas respuestas grabadas, el primer juego pasa de 58,4 a 62,5 % a la primera, de 65,3 a 68,2 % entre cinco y de 28 a 12 falsos
+exactos. Entre los 311 casos cuyo sitio sí está en los datos acierta 85 de cada 100 a la primera y 91 entre los cinco primeros. **Esa cifra no es una validación**: se corrigió
 mirándolo. La que vale es la del segundo.
 
 ## 6. Según la conexión

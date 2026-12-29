@@ -827,9 +827,10 @@ await test('el buscador corre en su propio hilo; si no se puede leer o se para, 
   await buscar(q, 'Heladería Arlequino'); await q.waitForSelector('.search .row:has-text("Heladería Arlequino")');
   return q;
 });
-await test('un sitio de otro país sale desde Madrid al pulsar Buscar, sin buscadores ajenos, y se abre si no hay duda', async () => {
+await test('un sitio de otro país sale desde Madrid al pulsar Buscar, sin buscadores ajenos: se dice que está lejos y no se abre solo', async () => {
   const p = await open({ world: { datos: lugares } }); await buscar(p, 'Borne Hendaye Gare'); await p.keyboard.press('Enter');
-  await p.waitForSelector('.place h1:text-is("Borne Hendaye Gare")', { timeout: 15000 }); return p;
+  await p.waitForSelector('text=Cerca de ti no hay ninguno con ese nombre', { timeout: 15000 }); assert.equal(await p.locator('.place h1').count(), 0);
+  await p.click('.search .row:has-text("Borne Hendaye Gare")'); await p.waitForSelector('.place h1:text-is("Borne Hendaye Gare")', { timeout: 15000 }); return p;
 });
 await test('dos sitios que se llaman igual: no se elige por ti, se dice', async () => {
   const p = await open({ world: { datos: lugares } }); await buscar(p, 'Heladería Arlequino'); await p.keyboard.press('Enter');

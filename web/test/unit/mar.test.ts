@@ -6,7 +6,7 @@ import zlib from 'node:zlib';
 import { encodePolyline } from '../../src/util/geo.ts';
 
 const bin = (n: string) => zlib.gunzipSync(fs.readFileSync(new URL(`../fixtures/mar/${n}.bin.gz`, import.meta.url)));
-const files: Record<string, Buffer> = { costa: bin('costa'), isla: bin('isla'), red: bin('costa') };
+const files: Record<string, Buffer> = { costa: bin('costa'), isla: bin('isla'), red: bin('costa'), rodeo: bin('rodeo') };
 (globalThis as any).fetch = async (u: string) => { const f = files[/regiones\/([^/]+)\/routing/.exec(String(u))?.[1] ?? '']; return f ? new Response(new Uint8Array(f)) : new Response('no', { status: 404 }); };
 const R = await import('../../src/offline/regions.ts');
 type P = [number, number];
@@ -30,6 +30,13 @@ test('entre dos países que ninguna carretera une: hasta el muelle, en transbord
 test('en el mismo país, también cuando la red de carreteras no llega a la isla', async () => {
   setUp([costa('ES'), isla('ES'), red()]);
   const r = (await ask([far, town])).routes[0]; assert.equal(r.legs[0].steps.filter((s: any) => s.mode === 'ferry').length, 1); assert.ok(r.duration > 3600);
+});
+
+test('si por tierra hay que dar un rodeo enorme y el transbordador tarda menos, en transbordador', async () => {
+  const l = () => [costa(), isla(), region('rodeo', '', [-3, 39, 4, 43], [], { kind: 'red', outline: undefined, cc: undefined, ccs: ['ES', 'MA'] })];
+  setUp(l()); const r = (await ask([town, far])).routes[0]; assert.ok(r.distance < 51000, `${Math.round(r.distance / 1000)} km`); assert.ok(r.legs[0].steps.some((s: any) => s.mode === 'ferry'));
+  // Sin ferris, el rodeo
+  setUp(l()); const t = (await ask([town, far], { avoid: { ...avoid, ferries: true } })).routes[0]; assert.ok(t.distance > 9e5, `${Math.round(t.distance / 1000)} km`); assert.ok(!t.legs[0].steps.some((s: any) => s.mode === 'ferry'));
 });
 
 test('sin ferris si se han evitado, y sin inventar: lo dice', async () => {

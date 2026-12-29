@@ -64,6 +64,7 @@ def cuadros(l, que):
     paises = [p for p, _ in collections.Counter(c['pais'] for c in l).most_common()]; otros = [p for p in paises if sum(c['pais'] == p for c in l) < 8]
     tabla(f'Por país ({que})', [(NOMBRE.get(p, p), [c for c in l if c['pais'] == p]) for p in paises if p not in otros] + [(f'Otros {len(otros)} países, con menos de ocho casos cada uno', [c for c in l if c['pais'] in otros])])
     tabla(f'Por tipo ({que})', [(TIPO.get(t, t), [c for c in l if c['tipo'] == t]) for t, _ in collections.Counter(c['tipo'] for c in l).most_common()])
+    if any(c.get('en_datos') is not None for c in l): tabla(f'Según si el sitio está en los paquetes de lugares, con su nombre y en su punto ({que})', [('Está', [c for c in l if c.get('en_datos') is True]), ('No está', [c for c in l if c.get('en_datos') is False]), ('No va en ellos: direcciones, códigos postales y coordenadas', [c for c in l if c.get('en_datos') is None])])
     if any(c.get('variante') for c in l): tabla(f'Por forma de escribirlo ({que})', [(t, [c for c in l if c.get('variante') == t]) for t, _ in collections.Counter(c.get('variante') for c in l).most_common()])
 
 
