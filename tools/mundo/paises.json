@@ -233,5 +233,10 @@
  {"cc":"YT","nombre":"Mayotte","continente":"África","extractos":["europe/france/mayotte"]},
  {"cc":"ZA","nombre":"Sudáfrica","continente":"África","extractos":["africa/south-africa"],"mb":407},
  {"cc":"ZM","nombre":"Zambia","continente":"África","extractos":["africa/zambia"],"mb":241},
- {"cc":"ZW","nombre":"Zimbabue","continente":"África","extractos":["africa/zimbabwe"],"mb":174}
+ {"cc":"ZW","nombre":"Zimbabue","continente":"África","extractos":["africa/zimbabwe"],"mb":174},
+ {"cc":"BQ","nombre":"Caribe neerlandés","continente":"América Central y Caribe","extractos":["fr:central-america/caribbean"]},
+ {"cc":"BV","nombre":"Isla Bouvet","continente":"Antártida","extractos":["fr:africa/bouvet_island"]},
+ {"cc":"GS","nombre":"Georgia del Sur y Sandwich del Sur","continente":"Antártida","extractos":["fr:south-america/south_georgia_and_south_sandwich"]},
+ {"cc":"IO","nombre":"Territorio Británico del Océano Índico","continente":"Asia","extractos":["fr:asia/british_indian_ocean_territory"]},
+ {"cc":"TF","nombre":"Territorios Australes Franceses","continente":"Antártida","extractos":["fr:africa/france_taaf"]}
 ]

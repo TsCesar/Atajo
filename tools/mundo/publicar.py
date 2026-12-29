@@ -11,7 +11,7 @@ import datetime, glob, json, os, subprocess, sys, time, unicodedata
 
 CAT = 'mapas'
 gh = lambda *a, check=True: subprocess.run(['gh', *a], check=check, capture_output=True, text=True)
-REL = {'Europa': 'mapas-europa', 'Asia': 'mapas-asia', 'África': 'mapas-africa', 'Oceanía': 'mapas-oceania', 'Norteamérica': 'mapas-norteamerica', 'Sudamérica': 'mapas-sudamerica', 'América Central y Caribe': 'mapas-centroamerica'}
+REL = {'Europa': 'mapas-europa', 'Asia': 'mapas-asia', 'África': 'mapas-africa', 'Oceanía': 'mapas-oceania', 'Antártida': 'mapas-antartida', 'Norteamérica': 'mapas-norteamerica', 'Sudamérica': 'mapas-sudamerica', 'América Central y Caribe': 'mapas-centroamerica'}
 NOTE = 'Datos para usar Atajo sin conexión (no es una versión de la app). Los genera .github/workflows/mundo.yml. © colaboradores de OpenStreetMap (ODbL 1.0); mapa © OpenMapTiles (CC BY 4.0). Detalle en docs/mapas-mundiales.md.'
 
 
