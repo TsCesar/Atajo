@@ -23,7 +23,7 @@ def filas(fichas, lote, leer):
         i = leer(cc)
         if i:
             c = i.get('cambios') or {}
-            f.update(version=i['version'], lugares=i['lugares'], antes=c.get('anterior'), cambios=c.get('porTipo') or {}, datos=i.get('datos') or {}, mb=round(i['bytes'] / 1e6, 1))
+            f.update(version=i['version'], lugares=i['lugares'], antes=c.get('anterior'), cambios=c.get('porTipo') or {}, datos=i.get('datos') or {}, mb=round((i['mas']['bytes'] if i.get('mas') else i['bytes']) / 1e6, 2 if i.get('mas') else 1), solo=bool(i.get('mas')))
         out.append(f)
     return out
 
@@ -38,7 +38,7 @@ def texto(l, hoy):
         c = x.get('cambios') or {}
         que = ', '.join(f"{es(c[k])} {NOMBRES.get(k, k)}" for k in ('nuevo', 'cerrado', 'cerrado-temporal', 'reabierto', 'trasladado', 'horario', 'telefono', 'direccion', 'renombrado') if c.get(k)) or ('Primera generación' if not x.get('antes') else 'Sin cambios')
         d = x.get('datos') or {}
-        o.append(f"| {x['nombre']} | {es(x['lugares'])} | {es(x['antes']) if x.get('antes') else '—'} | {que} | OpenStreetMap {d.get('osm', '—')}, Overture {str(d.get('overture', '—')).split('.')[0]} | {str(x['mb']).replace('.', ',')} MB |")
+        o.append(f"| {x['nombre']} | {es(x['lugares'])} | {es(x['antes']) if x.get('antes') else '—'} | {que} | OpenStreetMap {d.get('osm', '—')}, Overture {str(d.get('overture', '—')).split('.')[0]} | {str(x['mb']).replace('.', ',')} MB{', solo lo que cambia' if x.get('solo') else ''} |")
     return '\n'.join(o) + '\n'
 
 

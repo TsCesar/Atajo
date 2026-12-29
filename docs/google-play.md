@@ -117,6 +117,11 @@ instalarse en teléfonos certificados: desde el 30/09/2026 en Brasil, Indonesia,
 de GitHub.** Mientras no se registre, hará falta el procedimiento avanzado de instalación. Conviene registrar pronto el nombre `app.atajo`
 con su clave: es una gestión del propietario.
 
+**Lo que cuesta.** La cuenta de Play Console son [25 $, una sola vez](https://support.google.com/googleplay/android-developer/answer/6112435), y sirve
+también para registrar la aplicación que se reparte fuera de la tienda. Para eso solo, sin publicar en Google Play, hay un registro aparte:
+[gratis hasta 50 aparatos y 25 $ sin límite](https://support.google.com/android-developer-console/answer/16604405). **No se ha abierto ninguna
+cuenta ni se ha pagado nada.**
+
 ## 8. Lo que falta para abrirla al público
 
 1. **Servidores.** Hoy las rutas, los nombres y el mapa en línea salen de servidores públicos pensados para uso moderado, y los datos, de

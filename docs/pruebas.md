@@ -1,237 +1,117 @@
-# Pruebas de Atajo 2.0.0-RC3
+# Pruebas de Atajo 2.0.0-RC4
 
-Qué se ha ejecutado, con qué resultado y qué no demuestra. Las de versiones anteriores están en
-[`historico/pruebas-rc2.md`](historico/pruebas-rc2.md). Los casos obligatorios del encargo, uno a uno, en
-[`casos-obligatorios.md`](casos-obligatorios.md).
+Qué se ha ejecutado, con qué resultado y qué no demuestra. Las de la RC3 están en [`historico/pruebas-rc3.md`](historico/pruebas-rc3.md); los casos
+obligatorios, uno a uno, en [`casos-obligatorios.md`](casos-obligatorios.md), y el estado de cada incidencia en
+[`incidencias-rc4.md`](incidencias-rc4.md).
 
-**Ninguna de estas pruebas es física.** Nadie ha usado la RC3 en un teléfono, un coche ni un camión: eso es el
-[protocolo físico](protocolo-dispositivos.md), que está **sin ejecutar**. Por eso es una candidata y no una versión estable.
+**Ninguna de estas pruebas es física.** Nadie ha usado la RC4 en un teléfono, una tablet, un coche ni un camión. Los protocolos de
+[aparatos](protocolo-dispositivos.md) y de [carretera](protocolo-carretera.md) están **sin ejecutar**. Por eso es una candidata y no una versión estable.
 
 ## 1. Resumen
 
-Compilación final: `versionCode` 20003, 25 de diciembre de 2026, rama `develop/v2.0-rc3`, Node.js 22 y Chromium.
+Compilación final: `versionCode` 20004, ⟦fecha⟧, rama `develop/v2.0-rc4`, Node.js 22 y Chromium.
 
-| Conjunto | Qué ejecuta | Resultado | Con qué datos |
-| --- | --- | --- | --- |
-| Tipos | `npx tsc --noEmit` | Sin errores | — |
-| Unitarias | `npm test` | 279 de 279 | De prueba, con muestras reales de cada fuente |
-| Servidor de avisos | `node --test` en `server/` | 11 de 11 | De prueba |
-| Generación de datos | `python3 -m unittest` en `tools/atlas/` | 8 de 8 | De prueba |
-| Navegador | `flows.mjs`: la app compilada, con toques reales | 58 de 58 recorridos | Simulados |
-| Navegador, sin WebGL 2 | Los mismos recorridos con el motor de mapa anterior | 58 de 58 recorridos | Simulados |
-| Android simulado | `native.mjs`: las clases Java del APK en Android 7 y 15 | 33 de 33 | Simulados |
-| Actualizar sin perder nada | Desde la 1.0, la RC1 y la RC2 | 12 de 12 comprobaciones | Guardados por cada versión de verdad |
-| **App contra los servicios de verdad** | [`red.mjs`](../web/test/harness/red.mjs): la app compilada en GitHub Actions, sin nada simulado salvo el teléfono | 13 de 13 recorridos, con Overpass, el tiempo y dos servicios de precios sin contestar a esa máquina | **Reales** |
-| **Banco del buscador** | 500 búsquedas, RC2 y RC3 a la vez | [`busqueda.md`](busqueda.md) | **Reales** |
-| **Casos obligatorios** | [`casos.ts`](../tools/informes/casos.ts) con los ficheros publicados | 130 de 130 | **Reales** |
-| **Cobertura de lugares** | 15 registros oficiales de cuatro países y la lista del Patrimonio Mundial | [`informe-live-places.md`](informe-live-places.md) | **Reales** |
-| **Todos los países publicados** | [`mundo.ts`](../tools/informes/mundo.ts): el código de la app en las ciudades más conocidas de cada país y en sus islas | 87 países, 173 ciudades y 67 islas. En todas las ciudades hay guía y los siete tipos de sitio probados; el primer sitio de la guía sale el primero al buscarlo en 171 de 173 | **Reales** |
-| **Rutas de camión** | Diez rutas del servidor de Valhalla contra las restricciones publicadas | [`camiones-tecnico.md`](camiones-tecnico.md) | **Reales** |
-| **Tráfico de cada autoridad** | Sondas con la respuesta del momento | [`integraciones.md`](integraciones.md) | **Reales** |
-| Rendimiento | RC1, RC2 y RC3 alternadas en la misma máquina | [`rendimiento.md`](rendimiento.md) | Simulados |
-| GPS | 20 viajes simulados con pérdidas de señal, RC2 y RC3 | RC2: 6 recálculos equivocados. RC3: ninguno | Simulados |
-| APK | Paquete, versión, permisos, firma y código | Correcto en los dos | — |
-| Teléfonos, tablets, coche y camión | [Protocolo](protocolo-dispositivos.md) | **Sin ejecutar** | Físicas |
+| Conjunto | Qué ejecuta | RC3 | RC4 | Con qué datos |
+| --- | --- | ---: | ---: | --- |
+| Tipos | `npx tsc --noEmit` | Sin errores | Sin errores | — |
+| Unitarias | `npm test` | 279 de 279 | ⟦unit⟧ | De prueba, con muestras reales de cada fuente |
+| Servidor de avisos | `node --test` en `server/` | 11 de 11 | ⟦server⟧ | De prueba |
+| Generación de datos | `python3 -m unittest` en `tools/atlas/` | 8 de 8 | ⟦python⟧ | De prueba |
+| Navegador | [`flows.mjs`](../web/test/e2e/flows.mjs): la aplicación compilada, con toques reales | 58 de 58 recorridos | ⟦flows⟧ | Simulados |
+| Navegador, sin WebGL 2 | Los mismos recorridos con el motor de mapa anterior | 58 de 58 | ⟦flows1⟧ | Simulados |
+| Navegador, con España publicada en dos partes | Los mismos, leyendo el país de hace un mes y, encima, lo que ha cambiado | — | ⟦flowsmas⟧ | Simulados |
+| Todas las pantallas | [`pantallas.mjs`](../web/test/e2e/pantallas.mjs): nada cortado, tapado, encima de otra cosa ni que se mueva de lado, en siete aparatos, de pie y tumbados | — | ⟦pantallas⟧ | Simulados |
+| Android simulado | [`native.mjs`](../web/test/e2e/native.mjs): las clases Java del APK en Android 7, 13 y 16 | 33 de 33 | ⟦native⟧ | Simulados |
+| Actualizar sin perder nada | Desde la 1.0, la RC1, la RC2 y la RC3 | 12 de 12 | ⟦upgrade⟧ | Guardados por cada versión de verdad |
+| **Emuladores de Android** | [`probar.mjs`](../tools/emulador/probar.mjs): el APK instalado en nueve aparatos virtuales con Android 7 a 16 | — | ⟦emus⟧ | **Servicios reales**, GPS del emulador |
+| **Banco del buscador** | 500 búsquedas conocidas y ⟦nsellado⟧ precintadas, RC3 y RC4 a la vez | [RC3](historico/busqueda-rc3.md) | [`busqueda.md`](busqueda.md) | **Reales** |
+| **Casos obligatorios** | [`casos.ts`](../tools/informes/casos.ts) con los ficheros publicados | 130 de 130 | ⟦casos⟧ | **Reales** |
+| **Carreteras entre países** | [`parejas_redes.ts`](../tools/informes/parejas_redes.ts): si en las redes publicadas se puede ir y volver de un país a otro | — | ⟦parejas⟧ | **Reales** |
+| **Cargas, camiones y zonas** | [`electrico.ts`](../tools/sondas/electrico.ts): rutas, cargadores, límites y zonas de verdad | — | [`integraciones.md`](integraciones.md) | **Reales** |
+| Rendimiento | RC3 y RC4 alternadas en la misma máquina | — | [`rendimiento.md`](rendimiento.md) | Simulados |
+| APK y App Bundle | Paquete, versión, permisos, firma y código | Correcto | ⟦apk⟧ | — |
+| Teléfonos, tablets, coche y camión | [Aparatos](protocolo-dispositivos.md), [carretera](protocolo-carretera.md) | **Sin ejecutar** | **Sin ejecutar** | Físicas |
 
 ## 2. Qué demuestra cada una y qué no
 
-**Unitarias.** Las piezas que deciden, sin pantalla ni red: nombres y poblaciones, fusión de fuentes, cierres y traslados,
-horarios y festivos, itinerarios y presupuesto, restricciones de camión, jornadas, GPS, avisos y enlaces. No dicen nada de cómo
-se ve ni de un aparato concreto.
+**Unitarias.** Las piezas que deciden, sin pantalla ni red: nombres y poblaciones, cuándo un resultado es seguro, fusión de fuentes, cierres y traslados,
+horarios y festivos, itinerarios, restricciones de camión, cargas, zonas de bajas emisiones, GPS, avisos y enlaces.
 
-**Navegador.** La app de verdad, la misma que va dentro del APK, en Chromium sin pantalla y con el dibujo por programa. Los
-servicios están imitados y **con sus límites reales**: la matriz de tiempos, por ejemplo, rechaza más de cien parejas igual que
-el servidor público. Comprueban recorridos enteros, seis tamaños de pantalla, barras del sistema y pérdida de conexión. No
-demuestran la fluidez de un teléfono.
+**Navegador.** La aplicación de verdad, la misma que va dentro del APK, en Chromium sin pantalla y con el dibujo por programa. Los servicios están
+imitados y con sus límites reales. No demuestran la fluidez de un teléfono.
 
-**Sin WebGL 2.** Los mismos recorridos con MapLibre 5. No sustituye a una tableta antigua de verdad.
+**Android simulado.** El código Java del APK sobre un Android imitado (GPS, voz, notificaciones, descargas, WebView). Permite provocar lo que en un
+teléfono no se puede ordenar: que el sistema cierre la página en plena ruta, que un proveedor dé una posición mala o que falte espacio.
 
-**Android simulado.** El código Java del APK sobre un Android imitado (GPS, voz, notificaciones, descargas, WebView). No prueba
-los ahorradores de batería de cada marca ni un GPS real.
+**Emuladores de Android.** Android de verdad, el de Google, con su WebView, sus permisos, su GPS simulado, sus gestos y sus tres botones, y la aplicación
+contra los servicios reales. Es lo más parecido a un teléfono que se puede ejecutar sin uno. **No dicen nada** de la señal en un túnel, de la batería, del
+calor, de las capas de cada fabricante ni de la fluidez, porque dibujan con el procesador.
 
-**App contra los servicios de verdad.** La única que junta la app terminada con internet. Enseña lo que ninguna otra: qué pasa
-cuando un servicio tarda, limita o cambia. Se ejecuta en un centro de datos, no en una red móvil.
+**Con datos publicados.** Lo mismo que descarga quien usa la aplicación: búsquedas, municipios, rutas entre países, camiones e itinerarios.
 
-**Casos con datos publicados.** Lo mismo que descarga quien usa la app: búsqueda, municipios, rutas entre países, camiones e
-itinerarios.
+## 3. Los emuladores, uno a uno
 
-## 3. Lo que han encontrado
+⟦tabla-emus⟧
 
-Las pruebas con datos y servicios reales han encontrado casi todos los errores importantes. Los simulados pasaban:
+Los dos primeros llevan de fábrica un WebView de 2016 y de 2020, más viejo que el que necesita Atajo: lo que se comprueba es que lo explica en vez de quedarse
+en blanco. En un teléfono lo pone al día la tienda.
+
+En los otros siete, en cada uno: se instala encima de la RC3 y conserva lo guardado; primer arranque; permiso y posición; «farmacias» e Intro; otra búsqueda con
+la aplicación recién abierta; un sitio por su nombre; qué ver cerca; un enlace de otra aplicación, la ruta y empezar a navegar; navegar con el GPS del
+emulador y con la notificación; girar el aparato en plena ruta; apagar la pantalla; quitar la red y devolverla; cerrar la aplicación y retomar la ruta; el
+botón atrás; los ajustes de pie y tumbados; descargar Andorra y usarla sin red (buscar y calcular una ruta); memoria y fallos en el registro. En la tablet de 7
+pulgadas, además, descargar sin sitio en el aparato.
+
+**Tiempos.** La primera búsqueda pasó de ⟦emu-antes⟧ a ⟦emu-ahora⟧ segundos en estos emuladores, que dibujan el mapa con el procesador. En un teléfono será otra
+cosa, y hay que medirla.
+
+## 4. Lo que han encontrado
 
 | Error | Quién lo encontró | Qué pasaba | Arreglo |
 | --- | --- | --- | --- |
-| **Los tiempos entre visitas salían siempre aproximados** | App contra los servicios de verdad | El servidor público de rutas admite cien parejas por consulta (diez sitios) y se le pedían 29 sitios. Contestaba que no y el viaje usaba distancias en línea recta | Otro servicio público que admite muchos más y, si falla, por bloques de diez. La prueba simulada ahora tiene el mismo límite y exige tiempos reales |
-| **Media Escandinavia era Rusia** | Repaso de los límites de cada país | El contorno de Rusia que llega al antimeridiano daba la vuelta al mundo: en Tromsø, Kiruna o el norte de Alaska la app buscaba en un país sin datos; en Cairns, en Fiyi | Los contornos se cuentan bien. Islas pequeñas, Ceuta y Melilla, que no estaban, también tienen país |
-| **Buscar «Μυκήνες» o «東大寺» no daba nada** | Revisión de treinta destinos | Al comparar nombres se tiraba lo que no fuera de la «a» a la «z», y dos sitios vecinos con el nombre en griego se fundían en uno | Cada alfabeto se compara como toca, y los 87 países se han rehecho |
-| **«Wall Street» era un edificio de apartamentos** | Repaso de 87 países | Un negocio con el nombre del sitio cerca se quedaba con su artículo de Wikipedia, y con él, la fama: «Siracusa» era un club de piragüismo | El artículo exige el mismo nombre; 1.806 sueltos en el Reino Unido, 286 en España |
-| **La Torre Eiffel, sin foto** | Repaso de 87 países | En los datos, su foto era una dirección web, y la app espera el nombre del fichero | Se saca de la dirección; si es de otra web, manda la de Wikidata |
-| Direcciones de Grecia o Túnez que no se pueden leer | Repaso de 87 países | El municipio llevaba solo el nombre del cartel, y en Portugal, «Municipio de Sintra» | El de su población principal, de los propios datos |
-| Bolonia, Nantes o Ámsterdam, desconocidas | Revisión del nomenclátor | La lista de poblaciones salía de una clase de Wikidata en la que no están | 7.821 poblaciones más, y el punto de 5.848 en su centro de verdad |
-| **Siete segundos por búsqueda** | Banco de 500 búsquedas | Con Photon caído se esperaba a que caducara su petición, y la app podía creerse sin cobertura | Se le esperan 2,5 s y descansa si falla |
-| El Rijksmuseum, detrás de cualquier patio de Ámsterdam | Informe de turismo | Siete países no sabían qué es lo conocido: su consulta a Wikidata había fallado | Se completan con lo más conocido del mundo, por su posición |
-| The Body Shop entre las farmacias; en Ceuta, la primera, el Colegio Oficial de Aparejadores | App contra los servicios de verdad | «Pharmacy» en los datos abiertos también es droguería, óptica o clínica, y un registro clasifica los colegios profesionales por el oficio de sus miembros | Lo decide además el nombre, en el idioma de cada país |
-| Huecos en el mapa al cambiar la versión semanal | Navegador sin WebGL 2 | De las teselas que fallaban a la vez, solo la primera se volvía a pedir | Todas esperan la misma respuesta |
-| Sitios abiertos en Navidad | App contra los servicios de verdad, el 24/12 | Un horario que no habla de festivos daba «Abierto» el 25 | En una fiesta nacional no se da nada por abierto, y la ficha lo dice |
-| Negocios cerrados con fiabilidad alta | Revisión de los paquetes | «Bar X (cerrado)» o «Burton - CLOSED» salían como abiertos: nadie leía el propio nombre | Se entiende en más de veinte idiomas, sin confundir una *ferme* francesa ni la Cerrada de los Valles |
-| El mismo negocio dos veces | Revisión de los paquetes | Cada fuente pone el punto con su callejero, a 200 o 500 m | Se unen por nombre y portal, o nombre, teléfono y calle: 38.900 en España |
-| Alicante en su comarca, Berlín reducido a un barrio | Contornos reales de 87 países | «Todo el municipio» buscaba en otro sitio | Reglas nuevas, comprobadas con 9.147 poblaciones |
-| Ocho de diez rutas de camión, «no aptas» | Rutas reales | La comprobación contaba las señales de los carriles de al lado | Solo cierra el paso lo de la propia vía |
-| Residencias entre los talleres | Revisión de los paquetes | 3.300 fichas mal clasificadas en origen | Las clases críticas exigen que lo diga también el nombre |
-| No poder publicar Canadá | Generación real | Una zona pasaba de 2 GB | Las regiones enormes se parten por superficie |
+| **Una de cada tres listas salía a medias** | Repetir la misma búsqueda muchas veces | Al pulsar Buscar deprisa se cancelaba lo que había pedido el texto a medio escribir, y con ello lecturas que la lista compartía. También en la RC3 | Una lectura se corta solo cuando no la espera nadie; prueba que falla con el código viejo |
+| **Diez segundos hasta la primera farmacia** | Emuladores, con cada petición cronometrada | Siete lecturas seguidas y cálculo entre medias. En el navegador del ordenador no se notaba | Lo que hace falta se prepara al abrir el buscador, y se lee de una vez |
+| **Android cerraba la aplicación** al terminar una ruta nada más empezarla | Repasar qué pasa si un servicio se para antes de arrancar | El sistema lo castiga con un cierre. También en la RC3 | El servicio arranca, avisa y se para; prueba nativa que falla con el código viejo |
+| **Una descarga a medias no se podía seguir nunca** | Republicar mapas mientras se bajaban | El fichero viejo ya no estaba. También en la RC3 | Sigue sola con el nuevo y conserva lo que no ha cambiado |
+| **Actualizar los lugares de un país bajaba el 91 % otra vez** | Dos generaciones reales, separadas una semana | Al entrar un sitio nuevo se corrían los demás y casi todos los trozos cambiaban | Sale solo lo que ha cambiado: 0,9 MB en vez de 71,7 en Portugal |
+| La interfaz tardaba más en verse que en la RC3 | Comparar las dos versiones alternadas | Un cambio reciente preguntaba el alto de una tarjeta y obligaba a colocar la pantalla dos veces | Lo dice el navegador cuando ya lo sabe |
+| El aviso de «Sin conexión», cortado y encima de «Buscar aquí» | Repaso de pantallas con estados ocasionales | En móviles estrechos no cabía. También en la RC3 | Se ajusta a su texto y aparta lo demás |
+| «Andorra la Vieja» antes que Andorra al descargar | Emuladores | Los municipios salían antes que los países | El país que empieza por lo escrito va delante |
+| El mapa del mundo se pedía dos veces, y el de León empezaba por Francia | Emuladores, con cada petición cronometrada | Dos partes de la pantalla lo pedían a la vez, y el recuadro de Francia, con ultramar, abarca León | Una sola petición, y primero el país donde se está |
+| Las cifras de la RC3 estaban mal citadas en la auditoría | Volver a leer su informe | Se decía que la RC3 no había contado sus falsos exactos, y sí: el 8 % | Corregido |
 
-## 4. Lista de recorridos
+## 5. Lista de recorridos
 
 **Navegador** (los mismos con los dos motores de mapa):
 
-- Navegar con GPS hasta llegar
-- Salirse recalcula una sola vez y sigue guiando
-- Parar por el camino y compartir la llegada
-- Corte de carretera: propone una ruta que lo esquiva
-- Conducir sin destino avisa de radares y muestra el límite
-- Sin destino se puede buscar, volver y elegir ruta
-- Un enlace en plena ruta pregunta si parar o ir
-- Avisar de un radar móvil y deshacer
-- Dos móviles comparten un aviso por el servidor propio
-- Si la versión semanal del mapa ya no existe, busca la nueva
-- Sin conexión: el mapa visto sigue y la búsqueda lo explica
-- Botón atrás y enlaces de otras apps
-- Guardar casa desde la búsqueda y ruta a pie
-- La ruta a medias se puede retomar, y terminarla la olvida
-- Tablet 8" horizontal: el panel lateral se desplaza con el dedo
-- Tablet 10" horizontal: el panel lateral se desplaza con el dedo
-- Vertical: se sube la hoja con el dedo y luego se desplaza la lista
-- Nada queda bajo las barras del sistema: móvil, tres botones
-- Nada queda bajo las barras del sistema: móvil horizontal, botones a la derecha
-- Nada queda bajo las barras del sistema: tablet horizontal, barra abajo
-- Nada queda bajo las barras del sistema: coche 1024×600
-- El mapa quieto no gasta: sin bucle de animación con la posición puesta
-- Perfiles gráficos: ahorro baja la resolución, quita el 3D y se explica en ajustes
-- Qué ver cerca: el mismo botón en el inicio y en el menú; carruseles, ficha con autor de la foto y guía por voz
-- Navigation API: navigate arranca, en ruta pregunta, y lo inválido se rechaza
-- Navigation API: peticiones seguidas, gana la última; un plan no arranca solo; add-stop sin ruta enseña el sitio
-- Rutas: abrir un GPX, reordenar y ordenar paradas y guardar como GPX
-- Sin conexión: aviso al perderla y se quita al volver
-- Privacidad: copia con todo lo tuyo, se restaura en otro teléfono y se borra con confirmación
-- Todas las categorías por grupos, con las nuevas
-- Paradas inteligentes: tras horas al volante propone un sitio y lo añade como parada
-- Paradas inteligentes: contestar sin tocar la pantalla, solo si se ha activado
-- Paradas inteligentes: frecuencia a medida en una lista que cabe en el móvil
-- Paradas inteligentes: pausarlas mientras se calcula el desvío no deja ninguna tarjeta
-- Paradas inteligentes: el desvío se calcula con el mismo orden de paradas que al aceptarla
-- Paradas inteligentes: «Ver detalles» enseña lo que se sabe y permite añadirla
-- Diagnóstico de ubicación: proveedor, satélites y la red aparte del GPS
-- Filtros de búsqueda: precio máximo y abierto ahora; lo que no se sabe no pasa
-- Llegada según tus viajes: gráficos por vía y hora, viaje a viaje y borrar uno
-- Qué ver: elegir sitios, itinerario por días con horas y presupuesto, y guía guardada para usarla sin conexión
-- Tu plan: todo incluido y sin precios; un ajuste remoto apaga una función en el arranque siguiente
-- Sin WebGL 2: arranca con el motor de mapa anterior, dibuja, busca y navega
-- Sin ningún WebGL: lo explica en vez de quedarse en blanco
-- Sin conexión: busca, calcula la ruta y navega con la región descargada
-- Se va y vuelve la conexión tres veces en plena ruta: sigue guiando, recalcula sin red y se pone al día
-- Mapas del mundo: un país entero es una sola descarga, con pausa, reanudación y borrado
-- Mapas del mundo: una región con sus provincias, y varios países a la vez
-- Mapas del mundo: lo que no está publicado se dice, y sin conexión se ve la última lista
-- Mapa por partes: respeta 4 peticiones a la vez y descarga la parte elegida
-- Descargar una zona del mapa y borrarla
-- Pedir por voz en ruta: busca en la ruta y terminar la ruta pide un sí
-- Lugares publicados: todo el municipio, sin cerrados, lo dudoso aparte y «Buscar aquí»
-- Sitio nuevo y sugerir un cambio: se aplica en este móvil al momento y se puede retirar
-- «Mezquita de Córdoba»: la de Córdoba primero, y el bar de Madrid nunca como exacto
-- Camión: ruta propia; la que pasa por un puente bajo sale como no apta, detrás, y no se puede empezar
-- Camión: si la única ruta pasa por el puente, se pide otra que lo evite
-- Camión: si no hay ruta válida lo dice y no ofrece la de coche
-- Ajustes: trece apartados, cada uno abre lo suyo, y volver no se pierde
+⟦lista-flows⟧
 
-**Android simulado** (API 24 es Android 7; API 35, Android 15):
+**Android simulado**:
 
-- API 24  primer arranque, permiso y posición
-- API 35  primer arranque, permiso y posición
-- API 35  denegar el permiso dos veces lleva a los ajustes de la app
-- API 24  navegar: voz, notificación, pantalla apagada y terminar
-- API 35  navegar: voz, notificación, pantalla apagada y terminar
-- API 24  de conducir sin destino a una ruta, sin cortes
-- API 35  de conducir sin destino a una ruta, sin cortes
-- API 35  solo ubicación aproximada: avisa y pide la precisa
-- API 24  WebView anticuado o ausente: lo explica en pantalla
-- API 35  WebView anticuado o ausente: lo explica en pantalla
-- API 35  sin WebView: lo explica en pantalla
-- API 24  satélites y movimiento: sin señal se sabe, y parado en un túnel también
-- API 35  satélites y movimiento: sin señal se sabe, y parado en un túnel también
-- API 24  posición guardada antigua: se avisa como antigua; Android 11+ pide una nueva al momento
-- API 35  posición guardada antigua: se avisa como antigua; Android 11+ pide una nueva al momento
-- API 24  red, ficheros, batería y enlaces atajo://
-- API 35  red, ficheros, batería y enlaces atajo://
-- API 24  batería y temperatura para los gráficos automáticos
-- API 35  batería y temperatura para los gráficos automáticos
-- API 24  simular sin permiso de ubicación no rompe nada
-- API 35  simular sin permiso de ubicación no rompe nada
-- API 24  arranque desde un acceso directo y desde un enlace compartido
-- API 35  arranque desde un acceso directo y desde un enlace compartido
-- API 24  botón de voz del manos libres: abre el dictado, con la app cerrada y con ella delante
-- API 35  botón de voz del manos libres: abre el dictado, con la app cerrada y con ella delante
-- API 35  cierre del proceso web: se recarga y ofrece seguir
-- API 24  voces, dictado, teclado y llamadas
-- API 35  voces, dictado, teclado y llamadas
-- API 24  regiones: descarga reanudable, solo con wifi, comprobación SHA-256, servir a la página y borrar
-- API 35  regiones: descarga reanudable, solo con wifi, comprobación SHA-256, servir a la página y borrar
-- API 24  mapas del mundo: una zona por tramos de un solo fichero, con pausa y sin volver a bajar lo que no cambia
-- API 35  mapas del mundo: una zona por tramos de un solo fichero, con pausa y sin volver a bajar lo que no cambia
-- API 35  sin motor de voz sigue funcionando
+⟦lista-native⟧
 
-**Actualizaciones**:
+## 6. APK y App Bundle
 
-- 1.0 guarda casa, favorito, ajustes y una zona sin conexión
-- 2.0 arranca con los datos de la 1.0
-- 2.0 respeta los ajustes de la 1.0 y añade los nuevos con su valor inicial
-- 2.0 conserva la zona sin conexión descargada con la 1.0
-- RC1 guarda casa, favorito, reciente y ajustes
-- La versión nueva arranca con todo lo de la RC1
-- La versión nueva enseña el perfil gráfico elegido y conserva la región descargada
-- RC2: se usa la app y deja sus datos
-- RC3: arranca con casa, favorito, recientes y ajustes
-- RC3: lo aprendido de Smart ETA sigue valiendo
-- RC3: la región descargada en la RC2 sigue instalada
-- RC3: los sitios elegidos y la guía de la RC2 se abren sin conexión
+⟦tabla-apk⟧
 
-## 5. APK
+Los tres llevan el mismo código, el de los recorridos de arriba. Dentro no hay claves de firma, contraseñas ni credenciales de ningún servicio.
 
-| | Oficial | Evaluación |
-| --- | --- | --- |
-| Fichero | `Atajo-2.0.0-RC3.apk` | `Atajo-2.0.0-RC3-eval.apk` |
-| Identificador y nombre | `app.atajo`, «Atajo» | `app.atajo.eval`, «Atajo Eval» |
-| Versión | 2.0.0-RC3 (`versionCode` 20003); la RC2 era 20002 | La misma |
-| Android | Mínimo 7.0 (API 24), objetivo 15 (API 35) | Igual |
-| Tamaño | 3,1 MB | 3,1 MB |
-| Firma v2, SHA-256 del certificado | `A5:8A:82:45:59:90:A3:4A:BC:B6:4E:DA:52:E6:DD:F1:28:98:E6:D5:3B:B3:4B:18:0D:54:CB:E1:E0:E2:0F:3B`, el de la 1.0 | `2A:DA:EE:6D:07:18:0D:22:E1:48:AC:0F:AF:A4:CD:36:A9:B8:DC:79:0E:82:9F:F2:F4:59:8D:C4:46:F3:A1:53` |
-| SHA-256 del fichero | `b8400b6d9d9fb84793f97dd333afcfa8fa586c689b95559194c16e94041e05ca` | `3f07c5cd0147c797a2295e76c9d7f64c592dcd64241c5fe64bb773d7bfacc984` |
-| Permisos | Ubicación, notificaciones, servicio en primer plano (ubicación y descargas), internet, estado de la red, vibrar y mantener la pantalla despierta | Los mismos |
+## 7. Actualización desde versiones anteriores
 
-Los dos llevan el mismo código, el de los recorridos de arriba. Dentro no hay claves de firma, contraseñas ni credenciales de ningún servicio.
+Cada versión anterior, compilada de verdad, guarda con su propia interfaz casa, favoritos, ajustes, mapas o viajes. Después se abre la RC4 sobre ese mismo
+almacenamiento, como al actualizar en el teléfono, y se comprueba que todo sigue ahí. En los emuladores se hace además con la instalación de verdad: el APK de
+la RC4 encima del de la RC3.
 
-## 6. Actualización desde la 1.0
-
-Cada versión anterior, compilada de verdad, guarda con su propia interfaz casa, favoritos, ajustes, mapas o viajes. Después se
-abre la RC3 sobre ese mismo almacenamiento, como al actualizar en el teléfono, y se comprueba que todo sigue ahí:
-
-```bash
-cd web
-ATAJO_DIST_1_0=<www de la 1.0> node test/e2e/upgrade.mjs
-ATAJO_DIST_RC1=<www de la RC1> node test/e2e/upgrade-rc1.mjs
-ATAJO_DIST_RC2=<www de la RC2> node test/e2e/upgrade-rc2.mjs
-```
-
-El `www` de cada una se saca de su rama o de su APK (`assets/www`). Lo que esta prueba no cubre es la instalación en sí: la
-firma y el `versionCode` se comprueban aparte, sobre los APK.
-
-## 7. Repetirlas
+## 8. Repetirlas
 
 ```bash
 cd web && npm ci && npx tsc --noEmit -p . && npm test
-npm run build && node test/e2e/flows.mjs              # MOTOR=gl1 para el motor anterior
-bash ../android/simulator/build.sh && node test/e2e/native.mjs 24,35
+npm run build && node test/e2e/flows.mjs                 # MOTOR=gl1 para el motor anterior; LUGARES_MAS=1 para España en dos partes
+node test/e2e/pantallas.mjs                              # todas las pantallas
+bash ../android/build.sh && bash ../android/simulator/build.sh && node test/e2e/native.mjs 24,33,36
 cd ../server && node --test server.test.mjs
+cd .. && for t in publicar oficiales turnos informe_dia palabras registros; do python3 -m unittest tools/atlas/test_$t.py; done
 ```
 
-Los recorridos necesitan los datos de prueba de [`web/test/data/`](../web/test/data/README.md). La app contra los servicios de
-verdad se lanza con `node test/harness/red.mjs <carpeta>` desde una máquina con salida a internet.
+Los emuladores se lanzan cambiando [`tools/emulador/lote.txt`](../tools/emulador/lote.txt) en la rama de desarrollo; el banco del buscador, con
+[`tools/search-bench/pasada.txt`](../tools/search-bench/pasada.txt).

@@ -24,18 +24,18 @@ alm = lambda g: max(0, g - 10) * 0.015
 lee = lambda m: max(0, m - 10) * 0.36
 # Supuestos por usuario activo y mes
 TES, LUG, RUT, DIR = 2400, 500, 26, 240
-print(f'''# Costes de Atajo (RC3)
+print(f'''# Costes de Atajo (RC4)
 
 Cuánto cuesta hoy, cuánto costaría crecer y qué alternativas hay. Los tamaños son los publicados el {H['fecha']}; los precios, los
-de las páginas oficiales enlazadas, consultadas entre el 22 y el 24 de diciembre de 2026, sin impuestos. Cuando un proveedor no
+de las páginas oficiales enlazadas, consultadas entre el 22 y el 28 de diciembre de 2026, sin impuestos. Cuando un proveedor no
 publica un precio, se dice. **No se ha contratado nada ni se ha activado ningún servicio de pago.** El informe se genera con
 `tools/informes/costes.py`; el estudio de la RC2 está en [`historico/costes-rc2.md`](historico/costes-rc2.md).
 
 ## 1. En una página
 
 - **Hoy: 0 €.** Atajo funciona entero sin ningún servicio de pago.
-- **Lo barato es guardar y repartir datos.** Los mapas y lugares publicados ocupan {es(gm + gl)} GB. En un almacenamiento con
-  salida gratuita serían unos **{eur(alm(gm + gl))} al mes**; con el mundo entero (estimado, {es(mundo)} GB), unos **{eur(alm(mundo))}**.
+- **Lo barato es guardar y repartir datos.** Los mapas y lugares de todo el mundo ocupan {es(gm + gl)} GB. En un almacenamiento con
+  salida gratuita serían unos **{eur(alm(gm + gl))} al mes**, y cambiar de sitio no obliga a rehacerlos ([`compilacion.md`](compilacion.md)).
 - **Lo caro es depender de Google.** Enseñar fotos y valoraciones suyas a 10.000 personas costaría miles de dólares al mes, y sus
   condiciones no dejan guardarlas.
 - **Lo primero que se queda corto son los servidores públicos** de rutas y direcciones: a partir de unos miles de usuarios hace
@@ -123,7 +123,7 @@ print(f'''**Ejemplo con 10.000 usuarios**: diez fotos cada uno son {es(f)} al me
 
 ## 8. Navegación profesional para camiones
 
-| Necesidad | Vía abierta (la de la RC3) | Vía comercial |
+| Necesidad | Vía abierta (la de Atajo) | Vía comercial |
 | --- | --- | --- |
 | Restricciones | OpenStreetMap y calendario oficial: 0 €, incompletas | HERE, TomTom o PTV: a consultar, con contrato |
 | Ruta | Valhalla público: uso moderado. Propio, desde 97,30 € al mes | HERE «Routing Truck»: precio a pedir |
@@ -134,15 +134,16 @@ Para cobrar por Atajo Truck hace falta el servidor propio como mínimo, y casi s
 
 ## 9. Mapas de todo el mundo''')
 print(f'''
-| | Publicado hoy | Mundo entero (estimado) |
-| --- | ---: | ---: |
-| Mapas, rutas y redes | {es(gm)} GB | {es(gm + falta)} GB |
-| Lugares | {es(gl, 1)} GB | {es(gt, 1)} GB |
-| Guardarlo en R2, al mes | {eur(alm(gm + gl))} | {eur(alm(mundo))} |
-| Generarlo una vez | {es(H['horas_mapas'], 0)} horas de máquina ({H['paises_mapas']} países) | Unas {es(H['horas_mapas'] * (gm + falta) / gm, 0)} horas, en proporción |
+| | Publicado hoy: {len(paises)} países y territorios |
+| --- | ---: |
+| Mapas, rutas y redes | {es(gm)} GB |
+| Lugares | {es(gl, 1)} GB |
+| Guardarlo en R2, al mes | {eur(alm(gm + gl))} |
+| Generar los mapas una vez | {es(H['horas_mapas'], 0)} horas de máquina |
+| Generar los lugares una vez | {es(H['horas_lugares'], 0)} horas de máquina |
 
-La estimación sale de lo publicado: los mapas ocupan {es(razon, 2)} veces el extracto de OpenStreetMap. Con un servidor propio, todo
-el mundo se puede regenerar cada mes en una sola máquina, bajando el planeta una vez en lugar de país a país.
+Los mapas ocupan {es(razon, 2)} veces el extracto de OpenStreetMap. Con un servidor propio, todo el mundo se puede regenerar cada mes en una
+sola máquina, bajando el planeta una vez en lugar de país a país.
 
 ## 10. Qué haría falta en cada etapa
 
@@ -154,5 +155,8 @@ el mundo se puede regenerar cada mes en una sola máquina, bajando el planeta un
 | Con ingresos, en cualquier tamaño | Además, el tiempo de pago o propio, revisión legal y alguien que atienda los servidores | El tiempo: precio no publicado |
 | Un millón | Varios servidores y guardias | Miles de euros; el número de máquinas hay que medirlo |
 
-**Necesita tu autorización antes de hacer nada**: contratar almacenamiento o servidores, crear cuentas en Google, TomTom o HERE,
+**Publicar en las tiendas** tiene su propio precio: 25 $ una vez en Google Play y 99 $ al año en Apple
+([`google-play.md`](google-play.md), [`plataformas.md`](plataformas.md)).
+
+**Necesita tu autorización antes de hacer nada**: contratar almacenamiento o servidores, crear cuentas en Google, Apple, TomTom o HERE,
 y cualquier clave de pago. Ninguna clave iría dentro del APK: siempre en un servidor propio.''')

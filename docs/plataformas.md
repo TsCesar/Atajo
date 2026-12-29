@@ -31,7 +31,7 @@ ficheros por rangos para los mapas y enlaces.
 | Hace falta | Coste |
 | --- | --- |
 | Un Mac con Xcode | El del equipo |
-| Cuenta de desarrollador de Apple para instalar en un iPhone y publicar | De pago, cuota anual: **no contratada** |
+| Cuenta de desarrollador de Apple para instalar en un iPhone y publicar | [99 $ al año](https://developer.apple.com/programs/enroll/): **no contratada** |
 | Justificar la ubicación en segundo plano en la revisión | Texto y vídeo |
 | Avisos en directo con ActivityKit en lugar de la notificación de Android | Desarrollo |
 

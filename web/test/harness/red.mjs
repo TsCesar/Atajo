@@ -69,7 +69,29 @@ const pasos = {
     await p.click('.route-top [aria-label*="arada"], .plan-top [aria-label*="arada"], button:has-text("Añadir parada")').catch(() => {}); await p.waitForTimeout(1500); await p.foto('25-parada'); return p;
   },
   fuera: async () => { const p = await abre({ at: [13.4, 52.52], tz: 'Europe/Berlin' }); await busca(p, 'Apotheke', 3000); await p.click('[aria-label=Volver]'); await busca(p, 'Brandenburger Tor', 3000); await p.foto('26-berlin'); await p.click('[aria-label=Volver]'); await busca(p, 'farmacias en Lisboa', 3000); await p.keyboard.press('Enter'); await p.waitForSelector('.place-kind', { timeout: 20000 }); await p.waitForTimeout(4000); console.log('  ', (await p.texto('.sheet')).slice(0, 240)); await p.foto('27-lisboa'); return p; },
-  mapas: async () => { const p = await abre({ at: LEON, regions: true }); await p.click('[aria-label=Ajustes]'); await p.foto('16-ajustes'); await p.click('.page-body .row:has-text("Mapas offline")'); await p.waitForSelector('text=Europa', { timeout: 30000 }); await p.waitForTimeout(1500); await p.foto('17-mapas'); console.log('  mapas:', (await p.texto('.page')).slice(0, 500)); return p; },
+  mapas: async () => { const p = await abre({ at: LEON, regions: true }); await p.click('[aria-label=Ajustes]'); await p.foto('16-ajustes'); await p.locator('.page-body .row:has-text("Mapas y descargas")').first().click(); await p.waitForTimeout(700); await p.foto('16-ajustes-mapas'); await p.locator('.page-body .row:has-text("Mapas sin conexión")').first().click(); await p.waitForSelector('text=Europa', { timeout: 30000 }); await p.waitForTimeout(2500); await p.foto('17-mapas'); console.log('  mapas:', (await p.texto('.page')).slice(0, 500));
+    await p.fill('input[aria-label="Buscar qué descargar"]', 'Castilla y León'); await p.locator('.page-body .row:has-text("Castilla y León")').first().click(); await p.waitForSelector('button:has-text("Descargar")'); await p.waitForTimeout(3000); await p.foto('17-mapas-b'); return p; },
+  // Tipos de sitio desde el buscador, con Intro y sin elegir ninguna sugerencia: el mapa y la lista a la vez
+  categorias: async () => {
+    const p = await abre({ at: LEON }); await p.click('.find-box'); await p.fill('input[type=search]', 'veterinarios'); await p.waitForTimeout(1500); const t = Date.now(); await p.keyboard.press('Enter'); await p.waitForSelector('.row[data-id]', { timeout: 40000 }); console.log('  veterinarios: primera fila en', Date.now() - t, 'ms'); await p.waitForTimeout(6000); console.log('  ', (await p.texto('.sheet')).slice(0, 400)); await p.foto('40-veterinarios');
+    await p.click('.row[data-id] >> nth=1'); await p.waitForTimeout(2500); await p.foto('40-veterinarios-ficha'); return p;
+  },
+  // Un nombre de otro país, desde León: agrupado por países
+  paises: async () => { const p = await abre({ at: LEON }); await busca(p, 'Lion Crep', 2500); await p.keyboard.press('Enter'); await p.waitForTimeout(12000); await p.foto('41-paises'); console.log('  Lion Crep:', (await p.texto('.page, .sheet')).slice(0, 500)); return p; },
+  electrico: async () => {
+    const p = await abre({ at: MADRID, settings: { motor: 'electrico', evConnector: 'ccs', ev: { kwh: 58, use: 17, kw: 150, now: 90, min: 10, end: 15 } } }); await p.evaluate(() => window.__atajo('link', 'geo:41.3851,2.1734?q=41.3851,2.1734(Barcelona)')); await p.waitForSelector('text=Cómo llegar'); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card', { timeout: 60000 }); await p.waitForSelector('.ev', { timeout: 60000 }); await p.waitForTimeout(25000);
+    await p.evaluate(() => document.querySelector('.ev')?.scrollIntoView({ block: 'start' })); await p.foto('42-electrico'); console.log('  eléctrico:', (await p.texto('.ev')).slice(0, 700)); return p;
+  },
+  zona: async () => {
+    const p = await abre({ at: [-3.8245, 40.3457], settings: { motor: 'diesel', euro: 3 } }); await p.evaluate(() => window.__atajo('link', 'geo:40.4169,-3.7035?q=40.4169,-3.7035(Puerta del Sol)')); await p.waitForSelector('text=Cómo llegar'); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card', { timeout: 60000 }); await p.waitForSelector('.zones', { timeout: 40000 }).catch(() => {}); await p.waitForTimeout(3000);
+    await p.evaluate(() => document.querySelector('.zones')?.scrollIntoView({ block: 'center' })); await p.foto('43-zona'); console.log('  zona:', (await p.texto('.zones')).slice(0, 500)); return p;
+  },
+  sendero: async () => {
+    const p = await abre({ at: [-4.8413, 43.2519] }); await p.click('.hero-sights'); await p.waitForSelector('.xcard', { timeout: 60000 }); await p.waitForTimeout(6000); await p.foto('44-picos'); const l = p.locator('.xsec:has(h2:text-is("Rutas a pie")) .xcard'); console.log('  rutas a pie:', await l.count()); await l.first().click(); await p.waitForTimeout(5000); await p.foto('45-ruta-a-pie'); console.log('  ', (await p.texto('.page')).slice(0, 400)); return p;
+  },
+  autocaravana: async () => {
+    const p = await abre({ at: LEON, store: { camiones: { list: [{ ...TRUCK, id: 'a1', name: 'Mi camper', kind: 'autocaravana', height: 3.1, width: 2.35, length: 7.2, weight: 3.4, mma: 3.5, axle: 2, axles: 2, trailer: false, consumption: 11 }], active: 'a1' } } }); await p.click('.find-box'); await p.fill('input[type=search]', 'áreas de autocaravanas'); await p.keyboard.press('Enter'); await p.waitForSelector('.row[data-id]', { timeout: 40000 }); await p.waitForTimeout(5000); await p.foto('46-autocaravanas'); console.log('  ', (await p.texto('.sheet')).slice(0, 300)); return p;
+  },
   madrid: async () => { const p = await abre({ at: MADRID, dark: true }); await p.waitForTimeout(4000); await p.foto('18-madrid'); return p; },
   tablet: async () => { const p = await abre({ at: LEON, w: 1280, h: 800, dpr: 1.5 }); await p.foto('19-tablet'); await p.click('.hero-sights'); await p.waitForSelector('.xcard', { timeout: 40000 }); await p.waitForTimeout(7000); await p.foto('20-tablet-ver'); return p; },
 };

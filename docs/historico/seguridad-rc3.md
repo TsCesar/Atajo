@@ -2,7 +2,7 @@
 
 Revisión de la RC3 (24 de diciembre de 2026) sobre el código, el APK y los flujos de datos. Es una revisión hecha durante el
 desarrollo: **no es una auditoría externa ni una prueba de intrusión**. La de versiones anteriores está en
-[`historico/seguridad-rc2.md`](historico/seguridad-rc2.md).
+[`historico/seguridad-rc2.md`](seguridad-rc2.md).
 
 ## Resumen
 
@@ -47,7 +47,7 @@ desarrollo: **no es una auditoría externa ni una prueba de intrusión**. La de 
 | Navegar sin conexión | Nada | — |
 
 No hay cuentas, analítica, anuncios ni identificador de usuario. El detalle por servicio está en
-[`proveedores.md`](proveedores.md).
+[`proveedores.md`](../proveedores.md).
 
 ## Datos en el teléfono
 

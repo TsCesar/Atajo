@@ -78,7 +78,7 @@ comparar nombres.
 - `npm audit`: 0 vulnerabilidades (24/12/2026). Hay versiones menores más nuevas de MapLibre y TypeScript; se dejan para
   después de la entrega porque no corrigen nada que afecte.
 - Claves: ninguna en el código ni en el APK. Las de firma no están en el repositorio.
-- Detalle en [`seguridad.md`](seguridad.md).
+- Detalle en [`seguridad.md`](seguridad-rc3.md).
 
 ## Componentes obsoletos
 
