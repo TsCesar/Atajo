@@ -2,7 +2,7 @@
 
 Generado desde lo publicado con `tools/informes/catalogo.py`. Catálogo del 29/12/2026.
 
-**235 países y territorios, 2224 zonas, 139,22 GB** de mapas y rutas; 235 países con lugares (117,8 millones, 10,64 GB).
+**235 países y territorios, 2224 zonas, 139,22 GB** de mapas y rutas; 235 países con lugares (117,8 millones, 10,63 GB).
 
 «Zonas» es en cuántas partes se divide el país por dentro; se descarga entero o por regiones. «Restricciones» son las de vehículos grandes registradas en el mapa.
 
@@ -24,10 +24,10 @@ Generado desde lo publicado con `tools/informes/catalogo.py`. Catálogo del 29/1
 | Dinamarca | 548 MB | 7 | 23/12/2026 | 5.761 | 613.507 (54 MB) |
 | Eslovaquia | 469 MB | 8 | 22/12/2026 | 16.924 | 414.055 (35 MB) |
 | Eslovenia | 354 MB | 3 | 22/12/2026 | 3.258 | 148.248 (16 MB) |
-| España | 2,72 GB | 54 | 28/12/2026 | 76.337 | 4.294.199 (376 MB) |
+| España | 2,72 GB | 54 | 28/12/2026 | 76.337 | 4.293.734 (376 MB) |
 | Estonia | 232 MB | 15 | 22/12/2026 | 1.528 | 110.933 (10 MB) |
 | Finlandia | 1,55 GB | 20 | 28/12/2026 | 7.638 | 588.684 (49 MB) |
-| Francia | 6,01 GB | 51 | 22/12/2026 | 122.561 | 7.282.819 (615 MB) |
+| Francia | 6,01 GB | 51 | 22/12/2026 | 122.561 | 7.282.863 (611 MB) |
 | Georgia | 221 MB | 12 | 23/12/2026 | 821 | 123.521 (14 MB) |
 | Gibraltar | 1 MB | 1 | 27/12/2026 | 15 | 2.767 (0 MB) |
 | Grecia | 626 MB | 14 | 22/12/2026 | 5.353 | 674.030 (76 MB) |
@@ -87,7 +87,7 @@ Norteamérica: 8 países, 31,98 GB.
 | --- | ---: | ---: | --- | ---: | ---: |
 | Argentina | 1,04 GB | 25 | 22/12/2026 | 11.726 | 1.236.413 (120 MB) |
 | Bolivia | 425 MB | 9 | 23/12/2026 | 1.171 | 201.749 (19 MB) |
-| Brasil | 4,18 GB | 41 | 23/12/2026 | 26.665 | 6.631.704 (566 MB) |
+| Brasil | 4,18 GB | 41 | 23/12/2026 | 26.665 | 6.630.876 (564 MB) |
 | Chile | 624 MB | 16 | 22/12/2026 | 6.784 | 556.575 (54 MB) |
 | Colombia | 614 MB | 6 | 28/12/2026 | 6.157 | 910.406 (84 MB) |
 | Ecuador | 288 MB | 24 | 22/12/2026 | 814 | 383.666 (38 MB) |
@@ -106,7 +106,7 @@ Sudamérica: 13 países, 8,39 GB.
 | País | Mapas y rutas | Zonas | Datos del mapa | Restricciones | Lugares |
 | --- | ---: | ---: | --- | ---: | ---: |
 | Afganistán | 211 MB | 3 | 27/12/2026 | 171 | 45.616 (4 MB) |
-| Arabia Saudí | 371 MB | 13 | 27/12/2026 | 4.777 | 251.711 (27 MB) |
+| Arabia Saudí | 371 MB | 13 | 27/12/2026 | 4.777 | 251.706 (27 MB) |
 | Armenia | 78 MB | 1 | 27/12/2026 | 293 | 60.178 (6 MB) |
 | Azerbaiyán | 134 MB | 3 | 28/12/2026 | 440 | 91.249 (8 MB) |
 | Bangladés | 367 MB | 8 | 27/12/2026 | 335 | 360.830 (46 MB) |
@@ -123,7 +123,7 @@ Sudamérica: 13 países, 8,39 GB.
 | Filipinas | 748 MB | 18 | 23/12/2026 | 15.790 | 1.561.906 (154 MB) |
 | Hong Kong | 41 MB | 1 | 27/12/2026 | 4.262 | 180.738 (22 MB) |
 | India | 4,21 GB | 67 | 23/12/2026 | 13.670 | 5.614.228 (503 MB) |
-| Indonesia | 2,18 GB | 47 | 23/12/2026 | 2.608 | 2.637.677 (239 MB) |
+| Indonesia | 2,18 GB | 47 | 23/12/2026 | 2.608 | 2.637.417 (239 MB) |
 | Irak | 300 MB | 19 | 27/12/2026 | 983 | 225.323 (32 MB) |
 | Irán | 802 MB | 31 | 27/12/2026 | 3.242 | 383.210 (44 MB) |
 | Israel | 166 MB | 6 | 23/12/2026 | 906 | 234.860 (31 MB) |
@@ -160,14 +160,14 @@ Asia: 48 países, 26,88 GB.
 
 | País | Mapas y rutas | Zonas | Datos del mapa | Restricciones | Lugares |
 | --- | ---: | ---: | --- | ---: | ---: |
-| Angola | 177 MB | 1 | 27/12/2026 | 3.569 | 45.347 (4 MB) |
-| Argelia | 410 MB | 4 | 23/12/2026 | 286 | 236.769 (29 MB) |
+| Angola | 177 MB | 1 | 27/12/2026 | 3.569 | 45.345 (4 MB) |
+| Argelia | 410 MB | 4 | 23/12/2026 | 286 | 236.753 (29 MB) |
 | Benín | 71 MB | 1 | 27/12/2026 | 9 | 38.398 (3 MB) |
 | Botsuana | 109 MB | 1 | 27/12/2026 | 10 | 20.583 (2 MB) |
 | Burkina Faso | 178 MB | 13 | 27/12/2026 | 30 | 47.179 (3 MB) |
 | Burundi | 68 MB | 1 | 27/12/2026 | 1 | 9.459 (1 MB) |
 | Cabo Verde | 16 MB | 1 | 23/12/2026 | 1 | 9.742 (1 MB) |
-| Camerún | 402 MB | 10 | 27/12/2026 | 12 | 71.184 (5 MB) |
+| Camerún | 402 MB | 10 | 27/12/2026 | 12 | 71.181 (5 MB) |
 | Chad | 179 MB | 1 | 27/12/2026 | 1 | 34.336 (2 MB) |
 | Comoras | 4 MB | 1 | 27/12/2026 | 0 | 2.305 (0 MB) |
 | Congo | 59 MB | 1 | 27/12/2026 | 1 | 12.393 (1 MB) |
@@ -186,17 +186,17 @@ Asia: 48 países, 26,88 GB.
 | Lesoto | 116 MB | 1 | 27/12/2026 | 14 | 21.735 (1 MB) |
 | Liberia | 55 MB | 1 | 27/12/2026 | 0 | 42.200 (2 MB) |
 | Libia | 145 MB | 23 | 27/12/2026 | 16 | 68.116 (10 MB) |
-| Madagascar | 639 MB | 24 | 27/12/2026 | 61 | 63.634 (4 MB) |
+| Madagascar | 639 MB | 24 | 27/12/2026 | 61 | 63.628 (4 MB) |
 | Malaui | 189 MB | 3 | 27/12/2026 | 2 | 22.113 (2 MB) |
 | Mali | 365 MB | 20 | 27/12/2026 | 8 | 54.466 (4 MB) |
-| Marruecos | 490 MB | 13 | 22/12/2026 | 235 | 214.708 (24 MB) |
+| Marruecos | 490 MB | 13 | 22/12/2026 | 235 | 214.674 (24 MB) |
 | Mauricio | 13 MB | 1 | 27/12/2026 | 45 | 27.596 (3 MB) |
 | Mauritania | 56 MB | 1 | 27/12/2026 | 1 | 14.464 (1 MB) |
 | Mayotte | 8 MB | 1 | 27/12/2026 | 20 | 6.617 (1 MB) |
 | Mozambique | 308 MB | 11 | 27/12/2026 | 8 | 32.045 (3 MB) |
 | Namibia | 109 MB | 1 | 27/12/2026 | 44 | 27.669 (3 MB) |
 | Nigeria | 829 MB | 10 | 27/12/2026 | 63 | 238.035 (24 MB) |
-| Níger | 156 MB | 1 | 27/12/2026 | 116 | 39.177 (2 MB) |
+| Níger | 156 MB | 1 | 27/12/2026 | 116 | 39.175 (2 MB) |
 | República Centroafricana | 223 MB | 1 | 27/12/2026 | 1 | 10.474 (1 MB) |
 | República Democrática del Congo | 608 MB | 4 | 27/12/2026 | 39 | 79.478 (5 MB) |
 | Reunión | 26 MB | 1 | 27/12/2026 | 126 | 34.653 (3 MB) |
@@ -206,11 +206,11 @@ Asia: 48 países, 26,88 GB.
 | Senegal | 193 MB | 14 | 23/12/2026 | 42 | 45.618 (4 MB) |
 | Seychelles | 3 MB | 1 | 28/12/2026 | 3 | 3.785 (0 MB) |
 | Sierra Leona | 63 MB | 1 | 27/12/2026 | 0 | 19.778 (1 MB) |
-| Somalia | 382 MB | 19 | 27/12/2026 | 2 | 21.846 (2 MB) |
+| Somalia | 382 MB | 19 | 27/12/2026 | 2 | 21.845 (2 MB) |
 | Sudáfrica | 816 MB | 12 | 22/12/2026 | 1.564 | 777.126 (77 MB) |
-| Sudán | 319 MB | 18 | 27/12/2026 | 2 | 49.133 (5 MB) |
+| Sudán | 319 MB | 18 | 27/12/2026 | 2 | 49.128 (5 MB) |
 | Sudán del Sur | 141 MB | 1 | 27/12/2026 | 2 | 13.011 (1 MB) |
-| Tanzania | 924 MB | 31 | 23/12/2026 | 243 | 181.878 (13 MB) |
+| Tanzania | 924 MB | 31 | 23/12/2026 | 243 | 181.875 (13 MB) |
 | Togo | 64 MB | 1 | 27/12/2026 | 13 | 29.001 (2 MB) |
 | Túnez | 198 MB | 24 | 05/12/2026 | 48 | 108.250 (14 MB) |
 | Uganda | 400 MB | 4 | 25/12/2026 | 156 | 187.906 (13 MB) |

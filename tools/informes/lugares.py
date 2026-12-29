@@ -122,20 +122,19 @@ países puede ser distinto.
 
 ### Lo que se ha quitado de en medio
 ''')
-L = [(x.get('rehecho') or {}) | {k: x[k] for k in ('limpieza', 'repetidos') if k in x} for x in R.values()]
-li = lambda k: sum((x.get('limpieza') or {}).get(k, 0) for x in L); rp = lambda k: sum((x.get('repetidos') or {}).get(k, 0) for x in L if isinstance(x.get('repetidos'), dict))
-eli = (R['ES'].get('rehecho') or {}); eli, erp = eli.get('limpieza') or R['ES'].get('limpieza') or {}, eli.get('repetidos') or {}
+# Lo de construir el país y lo de rehacerlo después con reglas nuevas
+de = lambda x, que, k: sum(((y.get(que) or {}) if isinstance(y.get(que), dict) else {}).get(k, 0) for y in (x, x.get('rehecho') or {}))
+li = lambda k: sum(de(x, 'limpieza', k) for x in R.values()); rp = lambda k: sum(de(x, 'repetidos', k) for x in R.values()); eli = lambda k: de(R['ES'], 'limpieza', k)
+contados = all('repetidos' in x for x in R.values())
 print(f'''Los datos abiertos traen el mismo negocio varias veces, cierres que solo dice el nombre («Burton - CLOSED») y textos rotos. Contado en
-los {len(L)} países:
+los {len(R)} países:
 
 | | Todos | España |
 | --- | ---: | ---: |
-| El mismo negocio dos veces, con el punto en dos sitios | {es(rp('negocios'))} | {es(erp.get('negocios', 0))} |
-| El mismo monumento o museo dos veces | {es(rp('monumentos'))} | {es(erp.get('monumentos', 0))} |
-| Cierres que decía el propio nombre | {es(li('cierres') + li('temporales'))} | {es(eli.get('cierres', 0) + eli.get('temporales', 0))} |
-| Nombres y direcciones ilegibles o mal escritos, arreglados | {es(li('textos'))} | {es(eli.get('textos', 0))} |
-| Fichas sin un nombre de verdad («-», «test», «Rótulo no informado») | {es(li('sinNombre'))} | {es(eli.get('sinNombre', 0))} |
-''')
+{f"| El mismo negocio dos veces, con el punto en dos sitios | {es(rp('negocios'))} | {es(de(R['ES'], 'repetidos', 'negocios'))} |{chr(10)}| El mismo monumento o museo dos veces | {es(rp('monumentos'))} | {es(de(R['ES'], 'repetidos', 'monumentos'))} |{chr(10)}" if contados else ''}| Cierres que decía el propio nombre | {es(li('cierres') + li('temporales'))} | {es(eli('cierres') + eli('temporales'))} |
+| Nombres y direcciones ilegibles o mal escritos, arreglados | {es(li('textos'))} | {es(eli('textos'))} |
+| Fichas sin un nombre de verdad («-», «test», «Rótulo no informado») | {es(li('sinNombre'))} | {es(eli('sinNombre'))} |
+{'' if contados else chr(10) + 'Los repetidos se unen al construir cada país, pero en estas generaciones no se apuntó cuántos eran.' + chr(10)}''')
 print('''## 4. Por país
 
 | País | Sitios | Contrastados | Teléfono | Horario | Municipios con algún sitio | Paquete | Datos del |

@@ -11,13 +11,13 @@ comprobar, cuántos sobran y qué parte está al día.
 | | |
 | --- | ---: |
 | Países | 235 y un paquete con lo más conocido del mundo |
-| Sitios | 117.791.769 |
+| Sitios | 117.790.183 |
 | Contrastados (registro oficial o varias fuentes recientes) | 21 % |
 | De una sola fuente | 71 % |
 | Información antigua | 8,0 % |
 | Constan cerrados, contradictorios o cerrados por un tiempo | 0,09 % |
 | Con dirección · teléfono · web · horario | 65 % · 54 % · 33 % · 4 % |
-| Tamaño | 10,62 GB |
+| Tamaño | 10,61 GB |
 
 ## 2. Cuánto falta: comparación con registros independientes
 
@@ -117,11 +117,11 @@ los 235 países:
 
 | | Todos | España |
 | --- | ---: | ---: |
-| El mismo negocio dos veces, con el punto en dos sitios | 15 | 0 |
-| El mismo monumento o museo dos veces | 0 | 0 |
-| Cierres que decía el propio nombre | 3.578 | 183 |
-| Nombres y direcciones ilegibles o mal escritos, arreglados | 179.775 | 4.001 |
-| Fichas sin un nombre de verdad («-», «test», «Rótulo no informado») | 3.683 | 164 |
+| Cierres que decía el propio nombre | 3.616 | 192 |
+| Nombres y direcciones ilegibles o mal escritos, arreglados | 180.187 | 4.386 |
+| Fichas sin un nombre de verdad («-», «test», «Rótulo no informado») | 3.777 | 164 |
+
+Los repetidos se unen al construir cada país, pero en estas generaciones no se apuntó cuántos eran.
 
 ## 4. Por país
 
@@ -129,16 +129,16 @@ los 235 países:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | Estados Unidos | 10.044.818 | 23 % | 42 % | 5,6 % | 34.707 | 720,1 MB | 28/12/2026 |
 | Alemania | 8.641.457 | 24 % | 61 % | 7,7 % | 4.999 | 837,7 MB | 27/12/2026 |
-| Francia | 7.282.819 | 30 % | 50 % | 6,3 % | 36.471 | 615,1 MB | 27/12/2026 |
-| Brasil | 6.631.704 | 9 % | 75 % | 0,8 % | 5.774 | 566,5 MB | 28/12/2026 |
+| Francia | 7.282.863 | 30 % | 50 % | 6,3 % | 36.472 | 611,2 MB | 27/12/2026 |
+| Brasil | 6.630.876 | 9 % | 75 % | 0,8 % | 5.775 | 564,0 MB | 28/12/2026 |
 | Reino Unido | 5.941.486 | 25 % | 64 % | 2,3 % | 20.105 | 514,1 MB | 27/12/2026 |
 | India | 5.614.228 | 11 % | 61 % | 0,8 % | 1.374 | 502,8 MB | 28/12/2026 |
 | Japón | 5.359.863 | 17 % | 51 % | 2,0 % | 1.738 | 454,3 MB | 27/12/2026 |
 | Italia | 5.213.506 | 18 % | 63 % | 2,2 % | 8.393 | 478,6 MB | 27/12/2026 |
-| España | 4.294.199 | 34 % | 53 % | 2,2 % | 8.104 | 375,9 MB | 27/12/2026 |
+| España | 4.293.734 | 34 % | 53 % | 2,2 % | 8.104 | 375,9 MB | 27/12/2026 |
 | México | 3.566.783 | 8 % | 71 % | 0,6 % | 2.512 | 311,3 MB | 27/12/2026 |
 | Rusia | 2.826.067 | 29 % | 28 % | 17,1 % | 122.067 | 214,1 MB | 27/12/2026 |
-| Indonesia | 2.637.677 | 15 % | 56 % | 0,8 % | 646 | 239,1 MB | 28/12/2026 |
+| Indonesia | 2.637.417 | 15 % | 56 % | 0,8 % | 641 | 239,1 MB | 28/12/2026 |
 | Canadá | 2.564.256 | 19 % | 64 % | 2,8 % | 6.841 | 238,6 MB | 27/12/2026 |
 | Tailandia | 2.450.175 | 5 % | 59 % | 0,7 % | 891 | 252,1 MB | 28/12/2026 |
 | Turquía | 2.361.907 | 11 % | 54 % | 1,1 % | 940 | 216,8 MB | 23/12/2026 |
@@ -181,13 +181,13 @@ los 235 países:
 | Croacia | 294.766 | 29 % | 41 % | 5,1 % | 557 | 27,6 MB | 27/12/2026 |
 | Bulgaria | 293.349 | 19 % | 46 % | 8,4 % | 265 | 33,9 MB | 28/12/2026 |
 | Bielorrusia | 278.853 | 39 % | 22 % | 18,6 % | 21.451 | 25,7 MB | 27/12/2026 |
-| Arabia Saudí | 251.711 | 20 % | 34 % | 1,7 % | 302 | 27,2 MB | 27/12/2026 |
+| Arabia Saudí | 251.706 | 20 % | 34 % | 1,7 % | 88 | 27,1 MB | 27/12/2026 |
 | Nigeria | 238.035 | 17 % | 54 % | 0,6 % | 2.979 | 23,9 MB | 28/12/2026 |
-| Argelia | 236.769 | 23 % | 37 % | 5,2 % | 1.559 | 28,8 MB | 28/12/2026 |
+| Argelia | 236.753 | 23 % | 37 % | 5,2 % | 1.559 | 28,8 MB | 28/12/2026 |
 | Israel | 234.860 | 11 % | 62 % | 1,3 % | 1.102 | 31,0 MB | 28/12/2026 |
 | Nepal | 226.840 | 29 % | 41 % | 3,9 % | 912 | 24,4 MB | 27/12/2026 |
 | Irak | 225.323 | 27 % | 31 % | 5,4 % | 376 | 32,3 MB | 27/12/2026 |
-| Marruecos | 214.708 | 21 % | 43 % | 1,1 % | 1.582 | 24,4 MB | 27/12/2026 |
+| Marruecos | 214.674 | 21 % | 43 % | 1,1 % | 1.581 | 24,4 MB | 27/12/2026 |
 | Emiratos Árabes Unidos | 214.173 | 9 % | 59 % | 2,6 % | 234 | 23,5 MB | 28/12/2026 |
 | Birmania (Myanmar) | 212.230 | 52 % | 29 % | 1,7 % | 3.665 | 22,3 MB | 23/12/2026 |
 | Serbia | 203.216 | 22 % | 48 % | 12,0 % | 78 | 23,6 MB | 28/12/2026 |
@@ -197,7 +197,7 @@ los 235 países:
 | Uganda | 187.906 | 55 % | 19 % | 9,3 % | 207 | 12,9 MB | 28/12/2026 |
 | Costa Rica | 186.249 | 19 % | 52 % | 2,0 % | 119 | 18,3 MB | 28/12/2026 |
 | Sri Lanka | 183.000 | 17 % | 63 % | 1,3 % | 44 | 18,3 MB | 28/12/2026 |
-| Tanzania | 181.878 | 44 % | 29 % | 24,3 % | 363 | 12,5 MB | 28/12/2026 |
+| Tanzania | 181.875 | 44 % | 29 % | 24,3 % | 363 | 12,5 MB | 28/12/2026 |
 | Venezuela | 181.763 | 39 % | 29 % | 4,2 % | 447 | 16,0 MB | 28/12/2026 |
 | Hong Kong | 180.738 | 10 % | 63 % | 1,8 % | 56 | 21,9 MB | 27/12/2026 |
 | Kazajistán | 176.426 | 23 % | 31 % | 9,7 % | 3.608 | 15,1 MB | 28/12/2026 |
@@ -228,12 +228,12 @@ los 235 países:
 | Honduras | 76.337 | 21 % | 49 % | 1,2 % | 299 | 7,5 MB | 29/12/2026 |
 | Moldavia | 75.974 | 28 % | 35 % | 7,9 % | 906 | 7,6 MB | 28/12/2026 |
 | Líbano | 72.399 | 12 % | 58 % | 1,1 % | 801 | 7,9 MB | 28/12/2026 |
-| Camerún | 71.184 | 34 % | 24 % | 0,9 % | 386 | 5,5 MB | 28/12/2026 |
+| Camerún | 71.181 | 34 % | 24 % | 0,9 % | 386 | 5,5 MB | 28/12/2026 |
 | Libia | 68.116 | 23 % | 37 % | 3,9 % | 229 | 9,7 MB | 27/12/2026 |
 | Macedonia del Norte | 67.918 | 20 % | 43 % | 2,6 % | 1.715 | 7,6 MB | 28/12/2026 |
 | Etiopía | 64.479 | 52 % | 14 % | 5,0 % | 203 | 4,9 MB | 29/12/2026 |
 | Panamá | 64.430 | 22 % | 38 % | 1,9 % | 90 | 5,9 MB | 28/12/2026 |
-| Madagascar | 63.634 | 51 % | 16 % | 1,1 % | 1.143 | 4,4 MB | 28/12/2026 |
+| Madagascar | 63.628 | 51 % | 16 % | 1,1 % | 1.143 | 4,4 MB | 28/12/2026 |
 | Armenia | 60.178 | 19 % | 47 % | 9,7 % | 1.023 | 6,2 MB | 28/12/2026 |
 | Siria | 57.771 | 38 % | 25 % | 2,1 % | 247 | 7,8 MB | 27/12/2026 |
 | Mongolia | 55.012 | 11 % | 36 % | 3,0 % | 512 | 5,3 MB | 27/12/2026 |
@@ -242,20 +242,20 @@ los 235 países:
 | Mali | 54.466 | 61 % | 7 % | 1,2 % | 76 | 3,6 MB | 28/12/2026 |
 | Laos | 53.929 | 25 % | 36 % | 2,6 % | 190 | 5,9 MB | 28/12/2026 |
 | Montenegro | 49.325 | 37 % | 27 % | 4,9 % | 236 | 3,9 MB | 28/12/2026 |
-| Sudán | 49.133 | 63 % | 9 % | 0,8 % | 266 | 4,7 MB | 28/12/2026 |
+| Sudán | 49.128 | 63 % | 9 % | 0,8 % | 266 | 4,7 MB | 28/12/2026 |
 | Burkina Faso | 47.179 | 47 % | 16 % | 0,7 % | 135 | 2,6 MB | 28/12/2026 |
 | Islandia | 46.742 | 31 % | 32 % | 6,4 % | 62 | 3,3 MB | 27/12/2026 |
 | Senegal | 45.618 | 37 % | 26 % | 3,1 % | 526 | 3,8 MB | 28/12/2026 |
 | Afganistán | 45.616 | 55 % | 13 % | 0,6 % | 491 | 4,5 MB | 28/12/2026 |
 | Territorios Palestinos | 45.519 | 18 % | 43 % | 3,6 % | 60 | 6,7 MB | 27/12/2026 |
-| Angola | 45.347 | 20 % | 29 % | 1,8 % | 204 | 4,3 MB | 28/12/2026 |
+| Angola | 45.345 | 20 % | 29 % | 1,8 % | 204 | 4,3 MB | 28/12/2026 |
 | Kosovo | 44.946 | 19 % | 50 % | 8,6 % | 47 | 4,2 MB | 28/12/2026 |
 | Zimbabue | 43.229 | 18 % | 54 % | 2,1 % | 94 | 4,3 MB | 28/12/2026 |
 | Liberia | 42.200 | 42 % | 11 % | 10,0 % | 182 | 2,1 MB | 28/12/2026 |
 | Kirguistán | 41.732 | 32 % | 21 % | 7,6 % | 1.461 | 4,0 MB | 27/12/2026 |
 | Haití | 40.747 | 39 % | 18 % | 5,3 % | 142 | 3,6 MB | 27/12/2026 |
 | Omán | 40.054 | 25 % | 29 % | 2,3 % | 146 | 4,5 MB | 27/12/2026 |
-| Níger | 39.177 | 65 % | 4 % | 4,2 % | 47 | 2,1 MB | 28/12/2026 |
+| Níger | 39.175 | 65 % | 4 % | 4,2 % | 47 | 2,1 MB | 28/12/2026 |
 | Benín | 38.398 | 50 % | 17 % | 1,0 % | 315 | 2,7 MB | 28/12/2026 |
 | Kuwait | 38.138 | 12 % | 41 % | 1,7 % | 69 | 4,6 MB | 28/12/2026 |
 | Catar | 36.011 | 9 % | 54 % | 1,4 % | 13 | 3,9 MB | 28/12/2026 |
@@ -272,7 +272,7 @@ los 235 países:
 | Mauricio | 27.596 | 14 % | 56 % | 1,4 % | 200 | 2,9 MB | 28/12/2026 |
 | Baréin | 26.203 | 9 % | 43 % | 1,0 % | 13 | 2,6 MB | 28/12/2026 |
 | Malaui | 22.113 | 26 % | 26 % | 3,3 % | 101 | 1,5 MB | 28/12/2026 |
-| Somalia | 21.846 | 63 % | 23 % | 1,0 % | 149 | 1,6 MB | 28/12/2026 |
+| Somalia | 21.845 | 63 % | 23 % | 1,0 % | 149 | 1,6 MB | 28/12/2026 |
 | Lesoto | 21.735 | 53 % | 13 % | 1,8 % | 85 | 1,3 MB | 28/12/2026 |
 | Tayikistán | 20.699 | 40 % | 11 % | 4,5 % | 267 | 1,8 MB | 27/12/2026 |
 | Botsuana | 20.583 | 15 % | 45 % | 1,3 % | 44 | 1,9 MB | 28/12/2026 |
@@ -367,38 +367,38 @@ los 235 países:
 
 | Tipo | Todos los países | España |
 | --- | ---: | ---: |
-| Restaurantes | 6.510.522 | 196.187 |
-| Cafeterías | 2.095.114 | 57.280 |
-| Bares | 1.483.443 | 135.279 |
-| Comida rápida | 1.246.064 | 20.425 |
-| Alojamientos | 3.136.361 | 117.484 |
-| Campings | 283.223 | 5.197 |
-| Supermercados y alimentación | 2.567.993 | 77.109 |
-| Centros comerciales | 194.661 | 2.763 |
-| Panaderías | 722.730 | 26.693 |
-| Farmacias | 812.303 | 29.277 |
-| Hospitales | 346.410 | 1.849 |
-| Centros médicos | 1.789.799 | 42.266 |
-| Gasolineras | 791.299 | 17.587 |
+| Restaurantes | 6.510.439 | 196.163 |
+| Cafeterías | 2.095.103 | 57.278 |
+| Bares | 1.483.427 | 135.275 |
+| Comida rápida | 1.246.060 | 20.424 |
+| Alojamientos | 3.136.023 | 117.167 |
+| Campings | 283.216 | 5.191 |
+| Supermercados y alimentación | 2.567.975 | 77.109 |
+| Centros comerciales | 194.659 | 2.763 |
+| Panaderías | 722.722 | 26.693 |
+| Farmacias | 812.289 | 29.277 |
+| Hospitales | 346.407 | 1.849 |
+| Centros médicos | 1.789.746 | 42.266 |
+| Gasolineras | 791.296 | 17.587 |
 | Cargadores | 303.830 | 7.607 |
 | Aparcamientos | 7.240.082 | 127.671 |
-| Talleres | 1.768.772 | 61.036 |
-| Bancos | 864.630 | 29.943 |
+| Talleres | 1.768.728 | 61.036 |
+| Bancos | 864.628 | 29.943 |
 | Cajeros | 493.605 | 6.296 |
-| Centros educativos | 4.028.569 | 73.206 |
-| Deporte | 1.814.963 | 69.322 |
-| Museos | 201.226 | 7.559 |
-| Monumentos y lugares históricos | 3.372.128 | 127.575 |
+| Centros educativos | 4.028.530 | 73.206 |
+| Deporte | 1.814.926 | 69.301 |
+| Museos | 201.205 | 7.557 |
+| Monumentos y lugares históricos | 3.372.128 | 127.578 |
 | Miradores | 272.864 | 13.590 |
 | Parques | 415.148 | 10.022 |
 | Playas | 175.102 | 11.327 |
 | Policía | 205.924 | 4.383 |
 | Bomberos | 166.487 | 1.077 |
-| Correos | 307.761 | 3.393 |
+| Correos | 307.760 | 3.393 |
 | Estaciones de tren | 147.137 | 2.896 |
-| Estaciones de autobús | 81.230 | 867 |
+| Estaciones de autobús | 81.229 | 867 |
 | Aeropuertos y aeródromos | 76.991 | 899 |
-| Con categoría reconocida o no, en total | 117.791.769 | 4.294.199 |
+| Con categoría reconocida o no, en total | 117.790.183 | 4.293.734 |
 
 ### España, por provincias
 
@@ -534,6 +534,6 @@ no hace falta otro APK.
    poner en marcha el servidor de moderación.
 3. **Horarios.** Solo los tiene el 3,9 % de los sitios. La ficha lo dice en vez de suponerlo.
 4. **Lo conocido, a medias en 141 países y territorios.** La consulta completa a Wikidata tarda horas y el servicio público la limita. En ellos la
-   fama, las fotos y los textos salen solo de los 41.658 sitios más conocidos del mundo; lo demás está, sin foto ni saber cuánto se visita. La tarea del
+   fama, las fotos y los textos salen solo de los 41.600 sitios más conocidos del mundo; lo demás está, sin foto ni saber cuánto se visita. La tarea del
    día 2 de cada mes la va completando. Son Arabia Saudí, Argelia, Belice, Bielorrusia, Birmania (Myanmar), Bolivia, Botsuana, Brasil, Cabo Verde, Camboya, Camerún, Canadá, Catar, Chad, China, Colombia, Congo, Costa de Marfil, Curazao, Dominica, Emiratos Árabes Unidos, Eritrea, Esuatini, Etiopía, Filipinas, Fiyi, Gabón, Gambia, Georgia, Ghana, Gibraltar, Granada (Caribe), Groenlandia, Guadalupe, Guam, Guayana Francesa, Guernsey, Guinea, Guinea Ecuatorial, Guinea-Bisáu, Guyana, Haití, Hong Kong, India, Indonesia, Irak, Irán, Isla de Man, Islas Cook, Islas Feroe, Islas Malvinas, Islas Marianas del Norte, Islas Marshall, Islas Pitcairn, Islas Salomón, Islas Turcas y Caicos, Islas Vírgenes Británicas, Islas Vírgenes de EE. UU., Israel, Jamaica, Jersey, Jordania, Kenia, Kirguistán, Libia, Macao, Madagascar, Malasia, Malaui, Maldivas, Mali, Martinica, Mauricio, Mauritania, Mayotte, Micronesia, Mongolia, Montserrat, Mozambique, Mónaco, Namibia, Nauru, Nepal, Nigeria, Niue, Nueva Caledonia, Níger, Omán, Pakistán, Palaos, Papúa Nueva Guinea, Paraguay, Países Bajos, Polinesia Francesa, Puerto Rico, República Centroafricana, República Democrática del Congo, Reunión, Ruanda, Rusia, Samoa, San Bartolomé, San Marino, San Martín (Francia), San Pedro y Miquelón, San Vicente y las Granadinas, Santa Elena, Santo Tomé y Príncipe, Senegal, Seychelles, Sierra Leona, Singapur, Sint Maarten, Siria, Somalia, Sudán, Sudán del Sur, Suecia, Surinam, Taiwán, Tanzania, Tayikistán, Territorios Palestinos, Timor-Leste, Togo, Tokelau, Tonga, Trinidad y Tobago, Turkmenistán, Turquía, Tuvalu, Ucrania, Uganda, Uzbekistán, Vanuatu, Vietnam, Wallis y Futuna, Yemen, Yibuti, Zambia, Zimbabue.
 5. **Valoraciones y fotos de negocios**: no hay fuente abierta ([`costes.md`](costes.md)).

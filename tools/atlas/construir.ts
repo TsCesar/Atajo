@@ -112,8 +112,9 @@ if (cc !== 'ZZ' && munis.length) {
   const con = places.reduce((n, p) => n + (p.muni ? 1 : 0), 0) / Math.max(1, places.length);
   if (con < 0.5) { log(`Solo el ${(con * 100).toFixed(0)} % cae en un municipio: este país va sin municipios`); for (const p of places) p.muni = undefined; muni = assigner(() => null, [], () => true); }
 }
+const repetidos = { monumentos: 0, negocios: 0 };
 if (cc === 'ZZ') cityOfFamous(places);
-else log(`Repetidos, unidos: ${uniteSights(places)} monumentos y museos, ${uniteTwins(places)} negocios; fuera ${townNames(places)} nombres de negocios que llevaban los pueblos`);
+else { repetidos.monumentos = uniteSights(places); repetidos.negocios = uniteTwins(places); log(`Repetidos, unidos: ${repetidos.monumentos} monumentos y museos, ${repetidos.negocios} negocios; fuera ${townNames(places)} nombres de negocios que llevaban los pueblos`); }
 // Wikidata pone en un país cosas que tienen parte en él (carreteras, ríos): fuera lo que no cae en ninguno de sus municipios
 if (munis.length > 3) {
   const n = places.length, near = (at: [number, number]) => munis.some((m) => at[0] > m.box[0] - 0.02 && at[0] < m.box[2] + 0.02 && at[1] > m.box[1] - 0.02 && at[1] < m.box[3] + 0.02);
@@ -173,7 +174,7 @@ const kinds: Record<string, number> = {};
 for (const c of changes) kinds[c.k] = (kinds[c.k] ?? 0) + 1;
 const informe = {
   cc, version, reglas: RULES_V, fichero: file, bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex'), datos: JSON.parse(arg('datos', '{}')), ...counts(all),
-  fusion: stats, limpieza: limpio, wikidata: wdStats, registros: ofi, comunidad: community, municipios: muniRows.length,
+  fusion: stats, limpieza: limpio, repetidos, wikidata: wdStats, registros: ofi, comunidad: community, municipios: muniRows.length,
   celdas: Object.fromEntries(Object.entries(pk.dir.layers).map(([l, d]) => [l, { celdas: d!.id.length, mayor: d!.len.reduce((a, b) => Math.max(a, b), 0) }])), nombres: { trozos: pk.dir.names?.p.length, mayor: (pk.dir.names?.len ?? []).reduce((a, b) => Math.max(a, b), 0) }, secciones: pk.bySection,
   cambios: { anterior: before, porTipo: kinds, conservados: saved, muestra: Object.fromEntries(Object.keys(kinds).map((k) => [k, changes.filter((c) => c.k === k).slice(0, 12)])) }, segundos: Math.round((Date.now() - t0) / 1000),
 };
