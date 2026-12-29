@@ -18,6 +18,8 @@ falta para la generación siguiente (estado, cambios e informe de cada país), e
 import datetime, glob, json, os, subprocess, sys, tempfile, time
 
 TAG, AUX = 'lugares', 'lugares-estado'
+# De la versión anterior no se guarda el índice de trozos: con él serían cinco ficheros por país y GitHub no admite más de mil por Release
+VERSION = ('f', 'v', 'size', 'sha256', 'n', 'mas')
 TITULO = {TAG: 'Live Places: lugares que se actualizan solos', AUX: 'Live Places: estado de cada generación'}
 gh = lambda *a, **k: subprocess.run(['gh', *a], check=k.get('check', True), capture_output=True, text=True)
 
@@ -63,7 +65,9 @@ def assets(tag=TAG):
     raise SystemExit('GitHub no da la lista de ficheros: el puntero se queda como estaba')
 
 
-ficha = lambda i: {'cc': i['cc'], 'f': i['fichero'], 'v': i['version'], 'size': i['bytes'], 'sha256': i['sha256'], 'n': i['lugares'], 'datos': i['datos'], **({'x': i['trozos']} if i.get('trozos') else {})}
+# `mas`: lo que ha cambiado desde el paquete entero (tools/atlas/mas.ts); el entero sigue siendo el de antes
+mas_de = lambda i: {'mas': {'f': i['mas']['fichero'], 'size': i['mas']['bytes'], 'sha256': i['mas']['sha256']}} if i.get('mas') else {}
+ficha = lambda i: {**mas_de(i), 'cc': i['cc'], 'f': i['fichero'], 'v': i['version'], 'size': i['bytes'], 'sha256': i['sha256'], 'n': i['lugares'], 'datos': i['datos'], **({'x': i['trozos']} if i.get('trozos') else {})}
 
 
 def trozos(f):
@@ -83,7 +87,7 @@ def published():
         gh('release', 'download', tag, '-p', 'informe-*.json', '-D', d, check=False)
         for f in glob.glob(f'{d}/informe-*.json'):
             n = ficha(json.load(open(f, encoding='utf-8')))
-            if have.get(n['f'], {}).get('size') != n['size']:
+            if have.get(n['f'], {}).get('size') != n['size'] or (n.get('mas') and have.get(n['mas']['f'], {}).get('size') != n['mas']['size']):
                 print('  falta el paquete de', n['cc'], n['f'], file=sys.stderr)
             elif n['cc'] not in out or n['v'] >= out[n['cc']]['v']:
                 out[n['cc']] = n
@@ -109,17 +113,23 @@ def main():
         ensure(AUX)
         for rep in glob.glob(f'{a}/informe-*.json'):
             i = json.load(open(rep, encoding='utf-8'))
-            cc, name = i['cc'].lower(), i['fichero']
-            if i['sha256'][:6] not in name:
+            cc, name, mas = i['cc'].lower(), i['fichero'], i.get('mas')
+            if mas and mas['sha256'][:6] not in mas['fichero']:
+                nuevo = f"{mas['fichero'][:-4]}-{mas['sha256'][:6]}.atl"
+                os.rename(f"{a}/{mas['fichero']}", f'{a}/{nuevo}')
+                mas['fichero'] = nuevo
+            if not mas and i['sha256'][:6] not in name:
                 name = f"{name[:-4]}-{i['sha256'][:6]}.atl"
                 os.rename(f"{a}/{i['fichero']}", f'{a}/{name}')
                 i['fichero'] = name
                 # Media letra suelta en un nombre («𝐁» partida) no puede dejar sin publicar un país entero
                 json.dump(i, open(rep, 'w', encoding='utf-8', errors='replace'), ensure_ascii=False, indent=1)
-            i['trozos'] = trozos(f'{a}/{name}')
+            # Con solo lo que cambia, el entero y su índice de trozos ya están publicados
+            if not mas:
+                i['trozos'] = trozos(f'{a}/{name}')
             json.dump(i, open(rep, 'w', encoding='utf-8', errors='replace'), ensure_ascii=False, indent=1)
             # El informe, el último: es el que da el país por publicado
-            for f in [f'{a}/{name}.idx', f'{a}/{name}', f'{a}/estado-{cc}.ndjson.gz', f'{a}/cambios-{cc}.ndjson', rep]:
+            for f in [*([f"{a}/{mas['fichero']}"] if mas else [f'{a}/{name}.idx', f'{a}/{name}']), f'{a}/estado-{cc}.ndjson.gz', f'{a}/cambios-{cc}.ndjson', rep]:
                 # GitHub no admite ficheros vacíos: en la primera generación no hay cambios que contar
                 if os.path.exists(f) and os.path.getsize(f):
                     for t in range(9):
@@ -131,7 +141,7 @@ def main():
                     else:
                         raise SystemExit(f'No se ha podido subir {f}')
             json.dump(ficha(i), open(f'{a}/ficha-{cc}.json', 'w', encoding='utf-8'), ensure_ascii=False)
-            print('subido', name, i['bytes'])
+            print('subido', mas['fichero'] if mas else name, mas['bytes'] if mas else i['bytes'])
     elif cmd == 'puntero':
         p, now = pointer(), published()
         for f in sorted(glob.glob(f'{a}/**/ficha-*.json', recursive=True)):
@@ -142,19 +152,19 @@ def main():
             cur = p['paises'].get(cc)
             if cur and cur.get('revertido_de') == n['v']:
                 continue  # se volvió atrás a propósito: hasta que haya una versión nueva
-            if cur and cur['f'] != n['f']:
-                n['antes'] = {k: cur[k] for k in ('f', 'v', 'size', 'sha256', 'n', 'x') if k in cur}
+            if cur and (cur['f'], cur.get('mas')) != (n['f'], n.get('mas')):
+                n['antes'] = {k: cur[k] for k in VERSION if k in cur}
             elif cur and cur.get('antes'):
                 n['antes'] = cur['antes']
             p['paises'][cc] = n
         save(p)
         # Solo se guardan la versión actual y la anterior de cada país
-        keep = {x[k]['f'] if k == 'antes' else x['f'] for x in p['paises'].values() for k in ('f', 'antes') if k in x}
+        keep = {y[k] if k == 'f' else y['mas']['f'] for x in p['paises'].values() for y in (x, x.get('antes') or {}) for k in ('f', 'mas') if y.get(k)}
         # (los recién subidos pueden ser de otra tanda que aún no ha llegado a su puntero)
         viejo = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=8)).strftime('%Y-%m-%dT%H:%M:%SZ')
-        lista, otra = assets(), assets(AUX)
+        lista, otra, indices = assets(), assets(AUX), {x['f'] for x in p['paises'].values()}
         for f, x in lista.items():
-            sobra = f.removesuffix('.idx') not in keep if f.endswith(('.atl', '.idx')) else f != 'lugares.json' and f in otra
+            sobra = f not in keep if f.endswith('.atl') else f.removesuffix('.idx') not in indices if f.endswith('.idx') else f != 'lugares.json' and f in otra
             if sobra and x.get('createdAt', '9') < viejo:
                 gh('release', 'delete-asset', TAG, f, '--yes', check=False)
         print(len(p['paises']), 'países en el puntero;', sum(x['n'] for x in p['paises'].values()), 'lugares')
@@ -162,7 +172,7 @@ def main():
         p = pointer(); c = p['paises'].get(a.upper())
         if not c or not c.get('antes'):
             raise SystemExit(f'No hay versión anterior de {a}')
-        b = c.pop('antes'); p['paises'][a.upper()] = {**c, **b, 'revertido_de': c['v'], 'antes': {k: c[k] for k in ('f', 'v', 'size', 'sha256', 'n', 'x') if k in c}}
+        b = c.pop('antes'); p['paises'][a.upper()] = {**{k: v for k, v in c.items() if k != 'mas'}, **b, 'revertido_de': c['v'], 'antes': {k: c[k] for k in VERSION if k in c}}
         save(p); print('vuelto a', b['v'])
 
 

@@ -3,14 +3,14 @@
  * los lugares son los mismos y cambian de fecha solo el paquete y su informe. El estado para comparar generaciones no se toca.
  * Con --n (cuántos lugares tiene) se parte de un paquete que no es el del informe: la versión anterior, si una regla quitó de más.
  *
- *   node --experimental-strip-types tools/atlas/rehacer.ts --cc DE --paquete X.atl --informe informe-de.json --mun mun-DE.ndjson [--wd conocidos-DE.ndjson] --out out
+ *   node --experimental-strip-types tools/atlas/rehacer.ts --cc DE --paquete X.atl [--mas mas-X.atl] --informe informe-de.json --mun mun-DE.ndjson [--wd conocidos-DE.ndjson] --out out
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { LAYERS, SRC, type AtlasPlace, type MuniRow } from '../../web/src/atlas/format.ts';
-import { AtlasFile, type ByteSource } from '../../web/src/atlas/reader.ts';
 import { RULES_V } from '../../web/src/search/categories.ts';
+import { abre, enBlanco } from './abre.ts';
 import { addWikidata, freeArticles, reweigh, townNames, uniteSights, uniteTwins, type WdRow, type Work } from './fusion.ts';
 import { counts } from './informe.ts';
 import { tidy } from './limpieza.ts';
@@ -20,9 +20,8 @@ import { writePack } from './paquete.ts';
 const arg = (k: string, d = '') => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const cc = arg('cc').toUpperCase(), out = arg('out', 'out'), old = JSON.parse(fs.readFileSync(arg('informe'), 'utf8')), t0 = Date.now();
 const log = (s: string) => console.log(`[${((Date.now() - t0) / 1000).toFixed(0)} s] ${s}`), today = arg('fecha', new Date().toISOString().slice(0, 10)), ym = Number(today.slice(0, 7).replace('-', ''));
-const fd = fs.openSync(arg('paquete'), 'r'), src: ByteSource = { read: async (off, len) => { const b = Buffer.alloc(len), n = fs.readSync(fd, b, 0, len, off); return new Uint8Array(b.buffer, b.byteOffset, n); } };
-const f = new AtlasFile(src), dir = await f.dir(), names = new Map((await f.munis()).map((m) => [m.id, m.name])), seen = new Set<string>(), all: AtlasPlace[] = [];
-for (const l of LAYERS) { const d = dir.layers[l]; if (d) for (let i = 0; i < d.id.length; i += 20) for (const p of await f.cells(l, d.id.slice(i, i + 20).map((_, k) => i + k))) if (!seen.has(p.id)) { seen.add(p.id); all.push(p); } }
+const f = abre(arg('paquete'), arg('mas')), dir = await f.dir(), names = new Map((await f.munis()).map((m) => [m.id, m.name])), seen = new Set<string>(), all: AtlasPlace[] = [];
+for (const l of LAYERS) { const d = dir.layers[l]; if (d) for (let i = 0; i < d.id.length; i += 20) for (const p of await f.cells(l, d.id.slice(i, i + 20).map((_, k) => i + k))) if (!enBlanco(p) && !seen.has(p.id)) { seen.add(p.id); all.push(p); } }
 seen.clear();
 log(`${all.length} lugares leídos de ${path.basename(arg('paquete'))} (${old.lugares} según su informe)`);
 if (Math.abs(all.length / Number(arg('n', String(old.lugares))) - 1) > 0.002) throw new Error('El paquete no tiene los lugares que dice su informe');
@@ -68,7 +67,7 @@ const file = `lugares-${cc.toLowerCase()}-${version}.atl`;
 const pk = writePack(path.join(out, file), { cc, name: dir.name, version, data: dir.data, places: all, munis, license: dir.license });
 const buf = fs.readFileSync(path.join(out, file));
 fs.writeFileSync(path.join(out, `informe-${cc.toLowerCase()}.json`), JSON.stringify({
-  ...old, version, reglas: RULES_V, fichero: file, bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex'), ...counts(all), municipios: munis.length,
+  ...old, mas: undefined, version, reglas: RULES_V, fichero: file, bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex'), ...counts(all), municipios: munis.length,
   celdas: Object.fromEntries(Object.entries(pk.dir.layers).map(([l, d]) => [l, { celdas: d!.id.length, mayor: d!.len.reduce((a, b) => Math.max(a, b), 0) }])), nombres: { trozos: pk.dir.names?.p.length, mayor: (pk.dir.names?.len ?? []).reduce((a, b) => Math.max(a, b), 0) }, secciones: pk.bySection,
   rehecho: { de: old.version, reglas: old.reglas ?? 1, cambianDeMunicipio: moved, limpieza: more(limpio, 'limpieza'), repetidos: more({ monumentos: unidos, negocios: gemelos }, 'repetidos'), ...(fama ? { conocidos: fama } : {}) }, segundos: Math.round((Date.now() - t0) / 1000),
 }, null, 1));

@@ -63,7 +63,7 @@ class Net {
 }
 
 // --- paquetes de lugares, por trozos y sin caché entre casos (como un teléfono recién abierto) -----------------------------
-type PackRef = { f: string; v: string };
+type PackRef = { f: string; v: string; mas?: { f: string } };
 const dir = E.PAQUETES, files = dir ? fs.readdirSync(dir).filter((f) => f.endsWith('.atl')) : [];
 const pub = E.PUNTERO ? JSON.parse(fs.readFileSync(E.PUNTERO, 'utf8')) : dir ? { paises: Object.fromEntries(files.map((f) => [f.split('-')[1].toUpperCase(), { f, v: f.split('-').slice(2, 5).join('-') }])) } : await (await fetch(BASE + 'lugares.json')).json();
 const pointer = pub.paises as Record<string, PackRef>, finals = new Map<string, string>(), fds = new Map<string, number>();
@@ -89,6 +89,8 @@ async function load(root: string) {
   const I = (f: string) => import(`${root}/web/src/${f}`), M = {
     ...(await I('search/engine.ts')), ...(await I('atlas/set.ts')), ...(await I('atlas/reader.ts')), ...(await I('search/gazetteer.ts')), ...(await I('api/spain.ts')), ...(await I('api/health.ts')),
     ...(fs.existsSync(`${root}/web/src/atlas/worldwords.ts`) ? await I('atlas/worldwords.ts') : {}), ...(fs.existsSync(`${root}/web/src/search/regions.ts`) ? await I('search/regions.ts') : {}), ...(fs.existsSync(`${root}/web/src/search/catalog.ts`) ? await I('search/catalog.ts') : {}),
+    // Lo que ha cambiado desde el país entero va encima, si esa versión de la aplicación sabe leerlo
+    ...(fs.existsSync(`${root}/web/src/atlas/layered.ts`) ? await I('atlas/layered.ts') : {}),
   }, json = (f: string) => JSON.parse(fs.readFileSync(`${root}/web/public/${f}`, 'utf8'));
   return { M, towns: new M.Gazetteer(json('ciudades.json'), M.WorldRegions ? new M.WorldRegions(json('regiones.json')) : undefined), health: new M.Health() };
 }
@@ -130,7 +132,7 @@ async function measure(c: Case, v: string, net: Net) {
   const env = {
     get, online: () => true, provinceAt: M.provinceAt, nominatimTurn: async () => {}, overpass, resting: (h: string) => health.resting(h), towns: async () => towns, words: async () => words,
     // Como en la app: un lector por paquete mientras dura el caso
-    atlas: new M.AtlasSet(async (cc: string) => (pointer[cc] ? opened.get(cc) ?? opened.set(cc, { cc, file: new M.AtlasFile(source(net, pointer[cc].f)), ver: pointer[cc].v }).get(cc) : null)),
+    atlas: new M.AtlasSet(async (cc: string) => (pointer[cc] ? opened.get(cc) ?? opened.set(cc, { cc, file: M.fileOf ? M.fileOf(M.keyOf(pointer[cc].f, pointer[cc].mas?.f), (k: string) => source(net, k)) : new M.AtlasFile(source(net, pointer[cc].f)), ver: pointer[cc].v }).get(cc) : null)),
     log: (provider: string, ms: number, n: number, error?: string) => void logs.push(`${provider} ${ms} ms ${error ? 'FALLO ' + error.slice(0, 40) : n}`),
   };
   let first = 0, useful = 0, last: Partial<Progress> & { hits: Place[] } = { hits: [] }, error = '';

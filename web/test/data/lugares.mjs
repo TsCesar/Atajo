@@ -71,10 +71,26 @@ for (const [cc, x] of [['es', f], ['fr', fr]]) tool('palabras.ts', `${dir}/${x}`
 tool('palabras-unir.ts', dir, `${dir}/palabras-prueba.atw`, ver);
 const words = fs.readFileSync(`${dir}/palabras-prueba.atw`);
 /** Ficheros publicados en la Release de lugares, tal y como los pide la app. */
-export const lugares = {
-  [f]: pack, [fr]: packFr, 'palabras-prueba.atw': words,
-  'lugares.json': Buffer.from(JSON.stringify({ v: 1, actualizado: `${ver}T06:00Z`, palabras: { f: 'palabras-prueba.atw', v: ver, size: words.length, sha256: sha(words), paises: 2 }, paises: { ES: { f, v: ver, size: pack.length, sha256: createHash('sha256').update(pack).digest('hex'), n: PLACES.length, datos: { osm: ver } }, FR: { f: fr, v: ver, size: packFr.length, sha256: createHash('sha256').update(packFr).digest('hex'), n: FRANCIA.length, datos: { osm: ver } } } })),
-};
+const release = (es, files) => ({
+  ...files, [fr]: packFr, 'palabras-prueba.atw': words,
+  'lugares.json': Buffer.from(JSON.stringify({ v: 1, actualizado: `${ver}T06:00Z`, palabras: { f: 'palabras-prueba.atw', v: ver, size: words.length, sha256: sha(words), paises: 2 }, paises: { ES: es, FR: { f: fr, v: ver, size: packFr.length, sha256: sha(packFr), n: FRANCIA.length } } })),
+});
+const entero = release({ f, v: ver, size: pack.length, sha256: sha(pack), n: PLACES.length }, { [f]: pack });
+/** Lo que decía el país hace un mes: sin algunos sitios, con otros cambiados y con dos que ya no están. */
+const ANTES = [...PLACES.filter((x) => !['n5', 'g21', 'w71', 'n31'].includes(x.id)).map((x) => ({
+  n1: { ...x, name: 'Farmacia Vieja', hours: undefined }, w60: { ...x, name: 'Museo de Antes', imp: 0.5 }, n23: { ...x, at: [-3.731, 40.301] }, r900: { ...x, tags: { ...x.tags, linea: encode(RUTA.slice(0, 9)) } },
+}[x.id] ?? x)), p('n90', 'Farmacia Desaparecida', [-3.7033, 40.4169], 'amenity:pharmacy'), p('w91', 'Museo Desaparecido', [-3.6951, 40.4156], 'tourism:museum', { imp: 0.95 })];
+/** Lo mismo, publicado como sale de una semana a otra: aquel país y, aparte, lo que ha cambiado, hecho con la herramienta de verdad. */
+export function porCambios() {
+  const d = fs.mkdtempSync(`${dir}/mas-`), v = day(32).toISOString().slice(0, 10), base = `lugares-es-${v}.atl`, rep = `${d}/informe-es.json`;
+  writePack(`${d}/${base}`, { cc: 'ES', name: 'España', version: v, data: { osm: v }, places: ANTES, munis, license: 'ODbL' }); fs.copyFileSync(`${dir}/${f}`, `${d}/${f}`);
+  fs.writeFileSync(rep, JSON.stringify({ cc: 'ES', fichero: f, version: ver, bytes: pack.length, sha256: sha(pack), lugares: PLACES.length, datos: {} }));
+  tool('mas.ts', '--cc', 'ES', '--base', `${d}/${base}`, '--nuevo', `${d}/${f}`, '--informe', rep, '--tope', '9');
+  const i = JSON.parse(fs.readFileSync(rep, 'utf8')), more = fs.readFileSync(`${d}/${i.mas.fichero}`), whole = fs.readFileSync(`${d}/${base}`);
+  return { informe: i, base: whole, mas: more, datos: release({ f: i.fichero, v: ver, size: i.bytes, sha256: i.sha256, n: PLACES.length, mas: { f: i.mas.fichero, size: i.mas.bytes, sha256: i.mas.sha256 } }, { [i.fichero]: whole, [i.mas.fichero]: more }) };
+}
+/** Con LUGARES_MAS=1, los recorridos leen España de las dos partes: tiene que dar lo mismo. */
+export const lugares = process.env.LUGARES_MAS ? porCambios().datos : entero;
 /** Restricciones de camión con el generador de verdad: lista de { at, tags, name } → ficheros de la Release de mapas. */
 export function restricciones(list) {
   const src = `${dir}/lim.geojsonseq`, out = `${dir}/camion-es-prueba.atl`;

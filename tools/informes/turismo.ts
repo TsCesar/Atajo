@@ -8,6 +8,7 @@
  * está puesto a mano.
  */
 import fs from 'node:fs';
+import { fileOf, keyOf } from '../../web/src/atlas/layered.ts';
 import { AtlasFile, type ByteSource } from '../../web/src/atlas/reader.ts';
 import { AtlasSet } from '../../web/src/atlas/set.ts';
 import { dedupe, sightOf } from '../../web/src/explore/sights.ts';
@@ -17,13 +18,13 @@ import { dist, type LngLat } from '../../web/src/util/geo.ts';
 void classify;
 
 const BASE = 'https://github.com/TsCesar/Atajo/releases/download/lugares/';
-const pointer = (await (await fetch(BASE + 'lugares.json')).json()).paises as Record<string, { f: string; v: string; size: number }>;
+const pointer = (await (await fetch(BASE + 'lugares.json')).json()).paises as Record<string, { f: string; v: string; size: number; mas?: { f: string } }>;
 const local = process.env.PACKS ? JSON.parse(fs.readFileSync(process.env.PACKS, 'utf8')) as Record<string, string> : {};
-const source = (cc: string): ByteSource => {
-  if (local[cc]) { const fd = fs.openSync(local[cc], 'r'); return { read: async (off, len) => { const b = Buffer.alloc(len); const n = fs.readSync(fd, b, 0, len, off); return new Uint8Array(b.buffer, b.byteOffset, n); } }; }
-  return { read: async (off, len) => { for (let k = 0; ; k++) { const r = await fetch(BASE + pointer[cc].f, { headers: { Range: `bytes=${off}-${off + len - 1}` } }).catch(() => null); if (r?.ok) return new Uint8Array(await r.arrayBuffer()); if (k > 4) throw new Error(`${cc}: ${r?.status}`); await new Promise((ok) => setTimeout(ok, 1500 * (k + 1))); } } };
+const disk = (f: string): ByteSource => { const fd = fs.openSync(f, 'r'); return { read: async (off, len) => { const b = Buffer.alloc(len); const n = fs.readSync(fd, b, 0, len, off); return new Uint8Array(b.buffer, b.byteOffset, n); } }; };
+const net = (f: string): ByteSource => {
+  return { read: async (off, len) => { for (let k = 0; ; k++) { const r = await fetch(BASE + f, { headers: { Range: `bytes=${off}-${off + len - 1}` } }).catch(() => null); if (r?.ok) return new Uint8Array(await r.arrayBuffer()); if (k > 4) throw new Error(`${f}: ${r?.status}`); await new Promise((ok) => setTimeout(ok, 1500 * (k + 1))); } } };
 };
-const files = new Map<string, AtlasFile>(), file = (cc: string) => files.get(cc) ?? files.set(cc, new AtlasFile(source(cc))).get(cc)!;
+const files = new Map<string, AtlasFile>(), file = (cc: string) => files.get(cc) ?? files.set(cc, local[cc] ? new AtlasFile(disk(local[cc])) : fileOf(keyOf(pointer[cc].f, pointer[cc].mas?.f), net)).get(cc)!;
 const es = (x: number, d = 0) => x.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: true });
 const pct = (a: number, b: number) => (b ? `${es((100 * a) / b)} %` : '—');
 

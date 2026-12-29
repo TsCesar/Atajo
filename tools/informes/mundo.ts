@@ -6,7 +6,8 @@
  *   node --experimental-strip-types tools/informes/mundo.ts <salida.json> [ciudades por país=2] [CC,CC…]
  */
 import fs from 'node:fs';
-import { AtlasFile, type ByteSource } from '../../web/src/atlas/reader.ts';
+import { fileOf, keyOf } from '../../web/src/atlas/layered.ts';
+import type { AtlasFile, ByteSource } from '../../web/src/atlas/reader.ts';
 import { AtlasSet } from '../../web/src/atlas/set.ts';
 import { CATEGORIES } from '../../web/src/api/overpass.ts';
 import { countriesAround, countryName } from '../../web/src/api/world.ts';
@@ -18,25 +19,25 @@ import { dist, type LngLat } from '../../web/src/util/geo.ts';
 import type { Sight } from '../../web/src/api/explore.ts';
 
 const [out, per = '2', only] = process.argv.slice(2), BASE = 'https://github.com/TsCesar/Atajo/releases/download/lugares/';
-const pointer = (await (await fetch(`${BASE}lugares.json?x=${Date.now()}`)).json()).paises as Record<string, { f: string; v: string }>;
+const pointer = (await (await fetch(`${BASE}lugares.json?x=${Date.now()}`)).json()).paises as Record<string, { f: string; v: string; mas?: { f: string } }>;
 const raw = JSON.parse(fs.readFileSync(new URL('../../web/public/ciudades.json', import.meta.url), 'utf8')), towns = new Gazetteer(raw), CC = String(raw.c).split(' ');
 let reads = 0, bytes = 0;
 /** La dirección firmada a la que lleva GitHub vale unos minutos: se guarda para no pedirla en cada trozo. */
 const signed = new Map<string, { url: string; t: number }>();
-const source = (cc: string): ByteSource => ({
+const source = (f: string): ByteSource => ({
   read: async (off, len) => {
     for (let k = 0; ; k++) {
-      let s = signed.get(cc);
-      if (!s || Date.now() - s.t > 240000) { const r = await fetch(BASE + pointer[cc].f, { headers: { Range: 'bytes=0-0' } }).catch(() => null); if (r?.ok) { await r.arrayBuffer(); signed.set(cc, (s = { url: r.url, t: Date.now() })); } }
+      let s = signed.get(f);
+      if (!s || Date.now() - s.t > 240000) { const r = await fetch(BASE + f, { headers: { Range: 'bytes=0-0' } }).catch(() => null); if (r?.ok) { await r.arrayBuffer(); signed.set(f, (s = { url: r.url, t: Date.now() })); } }
       const r = s && (await fetch(s.url, { headers: { Range: `bytes=${off}-${off + len - 1}` }, signal: AbortSignal.timeout(30000) }).catch(() => null));
       if (r?.status === 206) { const b = new Uint8Array(await r.arrayBuffer()); reads++; bytes += b.length; return b; }
-      signed.delete(cc);
-      if (k > 4) throw new Error(`No se puede leer ${cc}`);
+      signed.delete(f);
+      if (k > 4) throw new Error(`No se puede leer ${f}`);
       await new Promise((ok) => setTimeout(ok, 800 * (k + 1)));
     }
   },
 });
-const files = new Map<string, AtlasFile>(), set = new AtlasSet(async (cc) => (pointer[cc] ? { cc, ver: pointer[cc].v, file: files.get(cc) ?? files.set(cc, new AtlasFile(source(cc))).get(cc)! } : null));
+const files = new Map<string, AtlasFile>(), set = new AtlasSet(async (cc) => (pointer[cc] ? { cc, ver: pointer[cc].v, file: files.get(cc) ?? files.set(cc, fileOf(keyOf(pointer[cc].f, pointer[cc].mas?.f), source)).get(cc)! } : null));
 const env: Env = { get: async () => { throw new Error('sin red'); }, online: () => false, atlas: set, towns: async () => towns, nominatimTurn: async () => {} };
 const KINDS = ['pharmacy', 'fuel', 'food', 'hotel', 'market', 'atm', 'hospital'];
 

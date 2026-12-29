@@ -15,12 +15,12 @@ for cc in "$@"; do
   antes=''; case $cc in *:antes) antes=1; cc=${cc%:antes};; esac
   low=${cc,,}; d="$w/$low"; mkdir -p "$d/out"; echo "::group::$cc"; date +%T
   tools/atlas/previo.sh "$d" "informe-$low.json" &&
-  read -r f n < <(python3 -c "import json,sys
+  read -r f n m < <(python3 -c "import json,sys
 i=json.load(open(sys.argv[1])); a=json.load(open(sys.argv[2]))['paises'][i['cc']]['antes'] if sys.argv[3:] else {'f':i['fichero'],'n':i['lugares']}
-print(a['f'],a['n'])" "$d/informe-$low.json" "$w/lugares.json" $antes) &&
-  gh release download lugares -p "$f" -D "$d" &&
+print(a['f'],a['n'],((a.get('mas') or {}).get('f') or '-') if sys.argv[3:] else (i.get('mas') or {}).get('fichero') or '-')" "$d/informe-$low.json" "$w/lugares.json" $antes) &&
+  gh release download lugares -p "$f" -D "$d" && { [ "$m" = - ] || gh release download lugares -p "$m" -D "$d"; } &&
   { [ "$cc" = ZZ ] || [ ! -f "$w/wd-zz.ndjson.gz" ] || node --experimental-strip-types --no-warnings tools/atlas/wd_mundo.ts "$w/wd-zz.ndjson.gz" "$cc" > "$d/conocidos.ndjson"; } &&
-  node --max-old-space-size="${MEMORIA:-14000}" --experimental-strip-types --no-warnings tools/atlas/rehacer.ts --cc "$cc" --wd "$d/conocidos.ndjson" --paquete "$d/$f" --informe "$d/informe-$low.json" --n "$n" --mun "$w/cont/mun-$cc.ndjson" --out "$d/out" &&
+  node --max-old-space-size="${MEMORIA:-14000}" --experimental-strip-types --no-warnings tools/atlas/rehacer.ts --cc "$cc" --wd "$d/conocidos.ndjson" --paquete "$d/$f" $([ "$m" = - ] || echo "--mas $d/$m") --informe "$d/informe-$low.json" --n "$n" --mun "$w/cont/mun-$cc.ndjson" --out "$d/out" &&
   { [ "$cc" = ZZ ] || node --max-old-space-size="${MEMORIA:-14000}" --experimental-strip-types --no-warnings tools/atlas/validar.ts "$d"/out/lugares-"$low"-*.atl "$d/out/informe-$low.json" "$d/informe-$low.json"; } &&
   python3 tools/atlas/publicar.py subir "$d/out" && cp "$d/out/ficha-$low.json" "$fichas/" || { mal=1; echo "::error title=Registro::$cc no se ha podido rehacer: sigue la versión publicada"; }
   rm -rf "${d:?}"; echo '::endgroup::'

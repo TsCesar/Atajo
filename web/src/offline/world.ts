@@ -83,9 +83,9 @@ function entry(z: WorldZone, d: Pick<CountryDetail, 'cc' | 'base' | 'n'>, kind: 
   const manifest: RegionManifest = { format: 1, id: z.id, name: z.n, kind, version: z.v, bbox: z.b, modes: ['car', 'moto', 'bike', 'foot', 'truck'], counts: z.c, files, attribution: '© colaboradores de OpenStreetMap (ODbL)', cc: d.cc, ...(z.r ? { region: z.r } : {}), ...(z.p ? { outline: z.p } : {}) };
   return { id: z.id, name: z.n, kind, version: z.v, bbox: z.b, base: d.base, files, manifest };
 }
-/** Lugares de un país para usar sin conexión; se actualizan aparte de los mapas. */
+/** Lugares de un país para usar sin conexión; se actualizan aparte de los mapas. Si solo hay cambios desde el entero, al actualizar baja solo ese fichero. */
 export function placesEntry(cc: string, name: string, p: PackInfo, b: BBox): CatalogEntry {
-  const files = { 'lugares.atl': { size: p.size, sha256: p.sha256, url: hosted(LIVE_BASE + p.f), ...(p.x ? { idx: { url: hosted(`${LIVE_BASE}${p.f}.idx`), off: 0, size: p.x } } : {}) } }, id = `lugares-${cc.toLowerCase()}`;
+  const files = { 'lugares.atl': { size: p.size, sha256: p.sha256, url: hosted(LIVE_BASE + p.f), ...(p.x ? { idx: { url: hosted(`${LIVE_BASE}${p.f}.idx`), off: 0, size: p.x } } : {}) }, ...(p.mas ? { 'cambios.atl': { size: p.mas.size, sha256: p.mas.sha256, url: hosted(LIVE_BASE + p.mas.f) } } : {}) }, id = `lugares-${cc.toLowerCase()}`;
   return { id, name: `Lugares de ${name}`, kind: 'lugares', version: p.v, bbox: b, base: LIVE_BASE, files, manifest: { format: 1, id, name: `Lugares de ${name}`, kind: 'lugares', version: p.v, bbox: b, modes: [], counts: { places: p.n }, files, attribution: '© colaboradores de OpenStreetMap (ODbL), Overture Maps Foundation y registros oficiales', cc } };
 }
 export interface Offer { group: CatalogGroup; entries: CatalogEntry[] }

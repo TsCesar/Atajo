@@ -6,6 +6,7 @@ import { layersOf } from '../../web/src/atlas/kinds.ts';
 import { legible, unreadable } from '../../web/src/atlas/names.ts';
 import { encodePairs, PAIRS_PER, pairsOf, pairWords, type PairDir } from '../../web/src/atlas/pairs.ts';
 import { sound, STOP, tokens } from '../../web/src/search/text.ts';
+import type { Over } from '../../web/src/atlas/layered.ts';
 
 const MAX: Record<Layer, number> = { servicios: 1500, comida: 1500, alojamiento: 1500, tiendas: 1800, turismo: 1500, empresas: 2500, poblaciones: 2500, camion: 1500, senderos: 250 };
 const gz = (o: unknown) => gzipSync(Buffer.from(JSON.stringify(o)), { level: 9 });
@@ -16,7 +17,7 @@ const FEW = 500;
 
 const bare = (p: AtlasPlace): AtlasPlace => { if (!p.tags?.linea) return p; const { linea: _l, ...tags } = p.tags; return { ...p, tags }; };
 
-export interface PackInput { cc: string; name: string; version: string; data: Record<string, string>; places: AtlasPlace[]; munis: MuniRow[]; license: string; bbox?: [number, number, number, number]; /** categorías de la versión anterior, en su orden */ cats?: string[] }
+export interface PackInput { cc: string; name: string; version: string; data: Record<string, string>; places: AtlasPlace[]; munis: MuniRow[]; license: string; bbox?: [number, number, number, number]; /** categorías de la versión anterior, en su orden */ cats?: string[]; /** celdas pequeñas: pocos sitios repartidos por todo el país (mas.ts) */ fine?: boolean; /** sitios del país, si no son los del paquete */ n?: number; /** lo que deja de valer en el paquete que tiene debajo */ over?: Over }
 
 /** Celdas de cada pareja de palabras, para los que no han salido en ningún trozo del índice de nombres. `cell`: número de celda, seguido capa por capa. */
 export function pairIndex(hidden: Iterable<{ names: string[]; cell: number }>, put: (o: unknown) => number, off: number): PairDir | undefined {
@@ -56,7 +57,7 @@ export function writePack(file: string, o: PackInput): { dir: AtlasDir; bytes: n
     const d = { id: [] as string[], box: [] as number[], n: [] as number[], len: [] as number[], off };
     const split = (items: number[], x: number, y: number, s: number, id: string) => {
       if (!items.length) return;
-      if (items.length > MAX[l] && id.length < 22) {
+      if (items.length > (o.fine ? MAX[l] / 6 : MAX[l]) && id.length < 22) {
         const h = s / 2, q: number[][] = [[], [], [], []];
         for (const k of items) q[(P[k].at[0] >= x + h ? 1 : 0) + (P[k].at[1] >= y + h ? 2 : 0)].push(k);
         for (let k = 0; k < 4; k++) split(q[k], x + (k & 1 ? h : 0), y + (k & 2 ? h : 0), h, id + k);
@@ -148,7 +149,7 @@ export function writePack(file: string, o: PackInput): { dir: AtlasDir; bytes: n
   const notable = o.places.filter((p) => p.state !== 'cerrado' && p.name && (p.imp ?? 0) >= 0.12 && /^(tourism|historic|building|natural|waterway|man_made|leisure|bridge|heritage|geological|place:square|amenity:(place_of_worship|theatre|marketplace|fountain|library|arts_centre)|landuse:winter_sports|craft:winery)/.test(p.cat) && !/^(natural:(water|peak)|leisure:(stadium|sports_centre|pitch|marina|golf_course))$/.test(p.cat) || ((p.imp ?? 0) >= 0.45 && /^(natural|leisure):/.test(p.cat)));
   const top = notable.map((p) => ({ p, s: (p.imp ?? 0) + (p.tags?.heritage ? 0.08 : 0) + (p.tags?.image ? 0.06 : 0) + (p.tags?.wikipedia ? 0.04 : 0) })).sort((a, b) => b.s - a.s).slice(0, 4000).map((x) => x.p);
   const tOff = off, x0 = Math.floor(bb[0] * 1e4), y0 = Math.floor(bb[1] * 1e4), tLen = top.length ? put(gz(encodeCell(top, x0, y0, catIx)), 'destacados') : 0;
-  const dir: AtlasDir = { v: 1, cc: o.cc, name: o.name, version: o.version, built: new Date().toISOString().slice(0, 10), data: o.data, bbox: bb.map((v) => Math.round(v * 1e4) / 1e4) as AtlasDir['bbox'], n: o.places.length, cats, layers, muni: mLen ? { off: mOff, len: mLen, n: o.munis.length } : undefined, names: nm, ...(pairs2 ? { pairs: pairs2 } : {}), ...(tLen ? { top: { off: tOff, len: tLen, n: top.length, x: x0, y: y0 } } : {}), license: o.license };
+  const dir: AtlasDir = { v: 1, cc: o.cc, name: o.name, version: o.version, built: new Date().toISOString().slice(0, 10), data: o.data, bbox: bb.map((v) => Math.round(v * 1e4) / 1e4) as AtlasDir['bbox'], n: o.n ?? o.places.length, cats, layers, muni: mLen ? { off: mOff, len: mLen, n: o.munis.length } : undefined, names: nm, ...(pairs2 ? { pairs: pairs2 } : {}), ...(tLen ? { top: { off: tOff, len: tLen, n: top.length, x: x0, y: y0 } } : {}), license: o.license, ...(o.over ? { over: o.over } : {}) };
   const db = gz(dir), head = Buffer.alloc(HEAD);
   head.write('ATLS', 0, 'latin1'); head[4] = 1; head.writeUInt32LE(db.length, 8);
   const fd = fs.openSync(file, 'w');

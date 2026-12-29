@@ -111,6 +111,16 @@ paso 'Overture'; python3 tools/atlas/overture.py "$w/ov" "$cc" $caja; fin
 paso 'OpenStreetMap'; osm latest "$w/osm.geojsonseq"; fin
 paso 'Construcción'; construir "$(date +%F)" "$w/ov" "$w/osm.geojsonseq" "$prev/estado-$low.ndjson.gz" "$out"; fin
 paso 'Comprobación'; node --max-old-space-size="${MEMORIA:-13000}" --experimental-strip-types --no-warnings tools/atlas/validar.ts "$out"/lugares-"$low"-*.atl "$out/informe-$low.json" "$prev/informe-$low.json" ${FORZAR:+--forzar}; fin
+# De una semana a otra cambia muy poco: sale solo eso, para leerlo encima del último paquete entero (mas.ts). Si ha cambiado mucho, si es la
+# primera vez o con ENTERO=1, sale el país entero
+if [ -z "$base${ENTERO:-}" ] && [ -f "$prev/informe-$low.json" ]; then
+  paso 'Solo lo que ha cambiado'
+  f=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['fichero'])" "$prev/informe-$low.json")
+  if gh release download lugares -p "$f" -D "$w/entero" && [ "$(sha256sum "$w/entero/$f" | cut -c1-64)" = "$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['sha256'])" "$prev/informe-$low.json")" ]; then
+    node --max-old-space-size="${MEMORIA:-13000}" --experimental-strip-types --no-warnings tools/atlas/mas.ts --cc "$cc" --base "$w/entero/$f" --nuevo "$(ls "$out"/lugares-"$low"-*.atl)" --informe "$out/informe-$low.json" --antes "$prev/informe-$low.json" || echo 'Sale el país entero'
+  fi
+  rm -rf "${w:?}/entero"; fin
+fi
 # Los contornos de municipios y regiones sirven también para repartir los mapas
 if [ -n "${CONSERVAR:-}" ]; then mkdir -p "$CONSERVAR"; cp "$w/ov/mun-$cc.ndjson" "$CONSERVAR/"; fi
 rm -rf "${w:?}"

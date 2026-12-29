@@ -70,8 +70,27 @@ class Prueba(unittest.TestCase):
         self.assertEqual(sorted(self.r.aux), ['estado-es.ndjson.gz', 'estado-fr.ndjson.gz', 'informe-es.json', 'informe-fr.json'])
     def test_cada_paquete_lleva_su_indice_de_trozos_y_se_retiran_juntos(self):
         for v in ('uno', 'dos', 'tres'): d = tanda('ES', v * 20000); self.orden('subir', d); self.r.t = {n: '2026-01-01' for n in self.r.t}; self.orden('puntero', d)
-        p = self.puntero()['ES']; self.assertEqual(p['x'], len(self.r.f[p['f'] + '.idx'])); self.assertIn('x', p['antes'])
-        self.assertEqual({n.removesuffix('.idx') for n in self.r.f if n.endswith('.idx')}, {n for n in self.r.f if n.endswith('.atl')}); self.assertEqual(sum(n.endswith('.atl') for n in self.r.f), 2)
+        p = self.puntero()['ES']; self.assertEqual(p['x'], len(self.r.f[p['f'] + '.idx']))
+        # El de la versión anterior se queda sin índice: con él se pasaría del millar de ficheros que admite una Release
+        self.assertNotIn('x', p['antes']); self.assertEqual([n for n in self.r.f if n.endswith('.idx')], [p['f'] + '.idx']); self.assertEqual({n for n in self.r.f if n.endswith('.atl')}, {p['f'], p['antes']['f']})
+    def test_solo_lo_que_cambia(self):
+        """El entero no se vuelve a subir: el puntero lo conserva y le añade el fichero de los cambios. Cada semana se retira el de hace dos."""
+        d = tanda('ES', 'entero' * 9000, '2026-12-28'); self.orden('subir', d); self.orden('puntero', d); base = self.puntero()['ES']; i = json.load(open(f'{d}/informe-es.json'))
+        def cambios(texto, v):
+            d = tempfile.mkdtemp(); b = texto.encode(); n = f'mas-es-{v}.atl'; open(f'{d}/{n}', 'wb').write(b); import hashlib
+            json.dump({**i, 'version': v, 'lugares': 7, 'mas': {'fichero': n, 'bytes': len(b), 'sha256': hashlib.sha256(b).hexdigest(), 'nuevos': 1, 'cambiados': 2, 'fuera': 0}}, open(f'{d}/informe-es.json', 'w')); return d
+        vistos = []
+        for t, v in (('uno', '2027-01-04'), ('dos', '2027-01-11'), ('tres', '2027-01-18')):
+            self.r.t = {n: '2026-01-01' for n in self.r.t}; d = cambios(t, v); self.orden('subir', d); self.orden('puntero', d); p = self.puntero()['ES']; vistos.append(p['mas']['f'])
+            self.assertEqual([p[k] for k in ('f', 'size', 'sha256', 'x')], [base[k] for k in ('f', 'size', 'sha256', 'x')]); self.assertEqual((p['v'], p['n']), (v, 7)); self.assertEqual(self.r.f[p['mas']['f']], t.encode()); self.assertIn(p['mas']['sha256'][:6], p['mas']['f'])
+        self.assertEqual(p['antes']['mas']['f'], vistos[1]); self.assertEqual(sorted(n for n in self.r.f if n != 'lugares.json'), sorted([base['f'], base['f'] + '.idx', *vistos[1:]]))
+        self.orden('revertir', 'ES'); p = self.puntero()['ES']; self.assertEqual((p['v'], p['mas']['f']), ('2027-01-11', vistos[1]))
+        # Cuando vuelve a salir entero, ya no hay cambios encima; volver atrás los recupera
+        d = tanda('ES', 'otro' * 9000, '2027-02-01'); self.orden('subir', d); self.orden('puntero', d); p = self.puntero()['ES']; self.assertNotIn('mas', p); self.assertEqual(p['antes']['mas']['f'], vistos[1])
+        self.assertIn(base['f'], self.r.f); self.orden('revertir', 'ES'); self.assertEqual(self.puntero()['ES']['f'], base['f']); self.assertEqual(self.puntero()['ES']['mas']['f'], vistos[1]); self.assertNotIn('mas', self.puntero()['ES']['antes'])
+    def test_si_falta_el_fichero_de_los_cambios_no_entra(self):
+        d = tanda('ES', 'uno'); self.orden('subir', d); f = 'informe-es.json'; i = json.loads(self.r.aux[f]); i['version'] = '2027-01-04'; i['mas'] = {'fichero': 'mas-es-x.atl', 'bytes': 3, 'sha256': 'a' * 64}
+        self.orden('puntero', tempfile.mkdtemp()); v = self.puntero()['ES']['v']; self.r.aux[f] = json.dumps(i).encode(); self.orden('puntero', tempfile.mkdtemp()); self.assertEqual(self.puntero()['ES']['v'], v)
     def test_lo_publicado_por_la_rc3_sigue_valiendo_y_se_retira_cuando_ya_esta_en_su_sitio(self):
         d = tanda('ES', 'vieja', '2026-12-24'); self.orden('subir', d); self.r.f.update(self.r.aux); self.r.aux.clear()
         self.orden('puntero', tempfile.mkdtemp()); self.assertEqual(self.puntero()['ES']['v'], '2026-12-24')

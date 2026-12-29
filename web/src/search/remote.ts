@@ -7,7 +7,8 @@
  */
 import type { Place } from '../types.ts';
 import type { LngLat } from '../util/geo.ts';
-import { AtlasFile, type ByteSource } from '../atlas/reader.ts';
+import { fileOf } from '../atlas/layered.ts';
+import type { ByteSource } from '../atlas/reader.ts';
 import { AtlasSet, type Pack } from '../atlas/set.ts';
 import { WorldWords } from '../atlas/worldwords.ts';
 import { provinceAt } from '../api/spain.ts';
@@ -70,7 +71,7 @@ export function serve(port: Port) {
     const at = await call<{ key: string; ver: string } | null>('locate', [cc], signal);
     if (!at) return null;
     let p = files.get(at.key);
-    if (p) files.delete(at.key); else p = { cc, ver: at.ver, file: new AtlasFile(source(at.key)) };
+    if (p) files.delete(at.key); else p = { cc, ver: at.ver, file: fileOf(at.key, source) };
     files.set(at.key, p);
     while (files.size > 6) files.delete(files.keys().next().value!);
     return p;

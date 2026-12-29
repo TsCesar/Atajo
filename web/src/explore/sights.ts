@@ -225,7 +225,7 @@ export async function sightOfPlace(p: Place, signal?: AbortSignal): Promise<Sigh
   const { packs: [k] } = await atlas.packs([l.cc], signal);
   if (!k || k.ver !== l.ver) return null;
   const x = await k.file.place(l.ref[0] as Layer, l.ref[1], l.ref[2], signal);
-  return x && dist(x.at, p.at) < 60 ? sightOf(x, k.cc, k.ver) : null;
+  return x?.id && dist(x.at, p.at) < 60 ? sightOf(x, k.cc, k.ver) : null;
 }
 /** Lo más cercano de una categoría (aparcar, estación…) alrededor de un sitio. */
 export async function closest(id: string, at: LngLat, max: number, n: number, signal?: AbortSignal): Promise<Place[]> {

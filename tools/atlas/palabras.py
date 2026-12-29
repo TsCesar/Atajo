@@ -67,7 +67,8 @@ def lista(cc, x):
     d = tempfile.mkdtemp()
     try:
         f = f'{d}/palabras-{cc.lower()}.gz'
-        if not baja(x['f'], d) or nodo('palabras.ts', f"{d}/{x['f']}", f): return f'{cc}: sin lista de palabras'
+        mas = x.get('mas', {}).get('f')
+        if not baja(x['f'], d) or (mas and not baja(mas, d)) or nodo('palabras.ts', f"{d}/{x['f']}", f, *([f'{d}/{mas}'] if mas else [])): return f'{cc}: sin lista de palabras'
         return True if not P.gh('release', 'upload', P.AUX, f, '--clobber', check=False).returncode else f'{cc}: no se ha podido subir la lista'
     finally:
         shutil.rmtree(d, ignore_errors=True)

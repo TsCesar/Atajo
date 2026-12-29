@@ -281,7 +281,7 @@ export class AtlasSet {
     const { packs: [k] } = await this.packs([l.cc], signal);
     if (!k || k.ver !== l.ver) return null;
     const x = await k.file.place(l.ref[0] as Layer, l.ref[1], l.ref[2], signal);
-    return x && dist(x.at, p.at) < 60 ? { ...toPlace(x, k.cc, k.ver, l.ref as [Layer, number, number]), ...(p.quality ? { quality: p.quality } : {}), ...(p.local ? { name: p.name, local: p.local } : {}) } : null;
+    return x?.id && dist(x.at, p.at) < 60 ? { ...toPlace(x, k.cc, k.ver, l.ref as [Layer, number, number]), ...(p.quality ? { quality: p.quality } : {}), ...(p.local ? { name: p.name, local: p.local } : {}) } : null;
   }
   /** El lugar con ese nombre en ese punto (al tocar un símbolo del mapa). */
   async at(name: string, at: LngLat, layers: Layer[], signal?: AbortSignal): Promise<Place | null> {

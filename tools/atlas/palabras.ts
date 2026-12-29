@@ -1,22 +1,23 @@
 /**
  * Palabras de los nombres de un paquete de lugares, para el índice mundial (web/src/atlas/worldwords.ts):
- *   palabras.ts <lugares-xx-….atl> <palabras-xx.gz>
+ *   palabras.ts <lugares-xx-….atl> <palabras-xx.gz> [mas-xx-….atl]
  * Una línea por palabra (al oído, ordenadas) con cuántos sitios la llevan. La primera línea dice el país, la versión y los sitios.
  */
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-import { AtlasFile, prefix } from '../../web/src/atlas/reader.ts';
+import { prefix } from '../../web/src/atlas/reader.ts';
 import { SOLID } from '../../web/src/atlas/worldwords.ts';
 import { sound, tokens } from '../../web/src/search/text.ts';
+import { abre } from './abre.ts';
 
-const [src, out] = process.argv.slice(2), fd = fs.openSync(src, 'r');
-const f = new AtlasFile({ read: async (off, len) => { const b = Buffer.alloc(len), n = fs.readSync(fd, b, 0, len, off); return new Uint8Array(b.buffer, b.byteOffset, n); } });
-const dir = await f.dir(), count = new Map<string, number>();
+const [src, out, mas] = process.argv.slice(2), count = new Map<string, number>();
+// Lo que ha cambiado desde el paquete entero se suma: las palabras de los que ya no están sobran, y no estorban
+const files = [abre(src), ...(mas ? [abre(mas)] : [])], dir = await files[files.length - 1].dir();
 /** Lo que nadie escribe para buscar un sitio: cifras largas, matrículas y códigos. */
 const code = (w: string) => /^\d{4,}$/.test(w) || (w.length >= 6 && /\d.*[a-z]|[a-z].*\d/.test(w)) || w.length > 28;
 let n = 0;
-for (let i = 0; i < (dir.names?.p.length ?? 0); i++) {
-  const { rows, total } = await f.shard(i), { k, kind, a, b } = prefix(dir.names!.p[i]), mine = new Map<string, number>();
+for (const f of files) for (let d = await f.dir(), i = 0; i < (d.names?.p.length ?? 0); i++) {
+  const { rows, total } = await f.shard(i), { k, kind, a, b } = prefix(d.names!.p[i]), mine = new Map<string, number>();
   // Cada sitio está en el trozo de cada una de sus palabras: en este se cuentan solo las que van en él
   const own = (w: string) => (kind === 1 ? w === k : w.startsWith(k) && (kind === 0 || (w.length > k.length && w.charCodeAt(k.length) >= a && w.charCodeAt(k.length) <= b)));
   for (const r of rows) {

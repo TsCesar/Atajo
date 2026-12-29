@@ -81,7 +81,7 @@ export async function refreshRegions(): Promise<RegionManifest[]> {
   // Lo que se ha vuelto a descargar ya no está dañado
   for (const r of installed.value) if (was.has(r.id) && was.get(r.id) !== r.version) hurt(r.id, false);
   // Lugares descargados: se usan sin conexión y también en línea, si están al día
-  setLocalPacks(() => installed.value.filter((r) => r.kind === 'lugares' && r.cc && r.files['lugares.atl']).map((r) => ({ cc: r.cc!, ver: r.version ?? '', url: `regiones/${encodeURIComponent(r.id)}/lugares.atl` })));
+  setLocalPacks(() => installed.value.filter((r) => r.kind === 'lugares' && r.cc && r.files['lugares.atl']).map((r) => { const at = `regiones/${encodeURIComponent(r.id)}/`; return { cc: r.cc!, ver: r.version ?? '', url: `${at}lugares.atl`, more: r.files['cambios.atl'] && `${at}cambios.atl` }; }));
   return installed.value;
 }
 export const setWebRegions = (l: RegionManifest[]) => {
