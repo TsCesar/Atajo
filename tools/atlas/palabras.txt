@@ -1,4 +1,4 @@
 # Opciones de la próxima vez (tools/atlas/palabras.py). Pasada 1 (28/12/2026): parejas para los paquetes de la RC3; las listas se subieron, pero al
 # bajarlas todas juntas GitHub no las dio y el índice quedó sin hacer. Pasada 2: con los 160 países que ya hay publicados. Pasada 3 (29/12/2026): con el
-# lote 31, los nombres nuevos de 58 países.
+# lote 31, los nombres nuevos de 58 países. Pasada 4 (29/12/2026): sin los sitios de otros astros.
 --ya --parejas

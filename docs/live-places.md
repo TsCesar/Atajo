@@ -98,6 +98,21 @@ condiciones que salieron de mirar los casos uno a uno:
 - Si lo da por cerrado el censo y lo siguen dando dos fuentes más, o alguien lo ha editado en OpenStreetMap hace menos de dos años,
   no se da por cerrado: la ficha avisa de que puede haberlo hecho.
 
+### Lo que no está en la Tierra
+
+En Wikidata también tienen posición los montes de Marte y los cráteres de la Luna. Se leía sin mirar de qué astro era, y con sus
+coordenadas caían en la Tierra: el «Mons Piton», en un pueblo de Teruel; el «Mont Blanc» lunar, cerca de Angulema; el
+monte Hadley, donde bajó el Apolo 15, en Argelia. Eran 88 en la lista mundial y habían pasado a quince países, con su foto y dados por confirmados. Se vio el 29 de
+diciembre al repasar capturas; hasta entonces solo se había quitado uno, a mano. Ahora:
+
+- la consulta descarta lo que no es de la Tierra ([`wikidata.py`](../tools/atlas/wikidata.py)) y, si el servicio dejara de decir de qué astro
+  es cada punto, no guarda nada;
+- la lista de los 1.635 sitios de otros astros quita los ya publicados y sus copias de otras fuentes, que llevan el mismo nombre y casi el mismo
+  punto (`offEarth`, en [`fusion.ts`](../tools/atlas/fusion.ts)). La maqueta de un sistema solar que enlaza con Marte se queda, sin su foto ni
+  su fama.
+
+De la lista de aeropuertos ha salido también el de Papá Noel, en el Polo Norte, que alguien puso con un código de pruebas.
+
 ### Direcciones y nombres de los registros
 
 Cada administración los escribe a su manera: «CT DE GOMBRÈN, 20, 20», «CALLE PARQUE ALBAN Nº S/N Compl.Dom. LOCAL MCD», «PISTA
@@ -254,14 +269,15 @@ de diciembre de 2026 con datos reales y las mismas reglas en las dos fechas ([`a
 | Portugal | una semana | 1.683 + 523 + 149 de 709.288 | 71,7 MB | 65,30 MB | **0,90 MB** |
 | Portugal | cuatro semanas | 3.608 + 8.369 + 814 de 709.556 | 71,7 MB | 71,11 MB | **2,29 MB** |
 
-Por eso los lugares se publican de otra manera. El país entero sale la primera vez, cuando cambian las reglas o cuando lo que ha cambiado
-pasa de la quinta parte. Las demás veces sale un paquete pequeño («mas»), con los sitios nuevos y los cambiados y con la lista de los que
+Por eso los lugares se publican de otra manera. El país entero sale la primera vez o cuando lo que ha cambiado pasa de la quinta parte. Las demás veces sale un paquete pequeño («mas»), con los sitios nuevos y los cambiados y con la lista de los que
 dejan de valer en el grande:
 
 - Lo hace [`mas.ts`](../tools/atlas/mas.ts), que compara los dos paquetes sitio a sitio y no lo da por bueno hasta comprobar que, leídos
   juntos, dan exactamente los mismos sitios que el país nuevo y que se encuentran por su nombre.
 - La aplicación los lee como si fueran uno ([`layered.ts`](../web/src/atlas/layered.ts)), en línea y descargados. Al actualizar un país
   descargado baja solo el pequeño; el grande se queda.
+- Para saber qué hay al lado se leen las celdas más cercanas. Las del pequeño tienen pocos sitios y abarcan regiones enteras, así que van además
+  y no cuentan: al principio ocupaban el sitio de las otras y alguna tienda de la calle de al lado no salía.
 - Si el pequeño no se puede leer, se sigue con el grande, que es algo más antiguo, y al minuto se vuelve a intentar.
 - El puntero guarda también la versión anterior, con su pequeño, para poder volver atrás.
 

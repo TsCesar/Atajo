@@ -65,6 +65,8 @@ incidencias del encargo, en [`incidencias-rc4.md`](docs/incidencias-rc4.md).
   Bragança. Ahora se completa, y si están los dos descargados se juntan (también en la RC3).
 - **Si Android cierra la aplicación entera en plena ruta, vuelve a abrirse y sigue guiando.** Lo hace al actualizarse el WebView o los servicios de Google, y
   Atajo desaparecía sin decir nada. Con la pantalla apagada u otra aplicación delante lo avisa con sonido, y al tocar el aviso sigue (también en la RC3).
+- **Había montes de Marte, de la Luna y de Ío puestos en la Tierra.** El «Mons Piton» lunar salía entre lo que hay que ver en la provincia de Teruel, y un
+  «Mont Blanc» de la Luna, cerca de Angulema. Se han quitado de los datos de los quince países que los tenían y ya no se recogen (también en la RC3).
 - A veces, al quedarse sin red, la aplicación seguía creyendo que había: Android avisa una sola vez, y en ese momento aún puede dar la red de antes como activa
   (también en la RC3).
 - Al recuperar la cobertura, el mapa que no había llegado seguía en blanco hasta salir de esa zona. Ahora se vuelve a pedir solo (también en la RC3).

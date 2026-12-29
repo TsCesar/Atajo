@@ -67,6 +67,8 @@ const audit = (p, ins) => p.evaluate(([T, R, B, L]) => {
   const sideways = (el) => { for (let a = el; a && a !== document.body; a = a.parentElement) if (/(auto|scroll)/.test(getComputedStyle(a).overflowX) && a.scrollWidth > a.clientWidth + 2) return a; return null; };
   // Lo que está dentro de una lista que todavía baja no queda tapado: se desplaza
   const rolls = (el) => { for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) if (/(auto|scroll)/.test(getComputedStyle(a).overflowY) && a.scrollTop + a.clientHeight < a.scrollHeight - 3) return true; return false; };
+  // Valores sin rellenar y códigos internos («ZZ» es el paquete de lo más conocido del mundo)
+  const raro = /(^|[\s(«:,·])(undefined|null|NaN|ZZ|\[object \w+\])(?=$|[\s)»:,.·])/m.exec(document.body.innerText); if (raro) bad.push(`texto que no debería leerse: ${raro[2]}`);
   if (document.documentElement.scrollWidth > W + 1) bad.push(`la página entera se desplaza de lado (${document.documentElement.scrollWidth} de ${W})`);
   for (const el of document.querySelectorAll('.page-body, .sheet-body, .modal-scroll, .modal, .areas')) if (el.scrollWidth > el.clientWidth + 2) { const w = [...el.querySelectorAll('*')].filter((x) => x.getBoundingClientRect().right > el.getBoundingClientRect().right + 2 && (sideways(x) ?? el) === el).slice(0, 2).map((x) => `${x.tagName.toLowerCase()}.${String(x.className.baseVal ?? x.className).slice(0, 20)} «${x.textContent.trim().slice(0, 24)}»`); bad.push(`«${el.className.toString().slice(0, 24)}» se desplaza de lado (${el.scrollWidth} de ${el.clientWidth}): ${w.join(', ')}`); }
   for (const el of document.querySelectorAll('button, a[href], input, select, textarea, [role=button]')) {

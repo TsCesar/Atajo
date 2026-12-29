@@ -18,10 +18,12 @@ async function open(o = {}) {
   p.on('pageerror', (e) => { p.errs.push(e.message); console.log('   ERROR', e.stack.slice(0, 600)); });
   await p.goto(s.url); await p.waitForSelector('.find-box'); await p.waitForTimeout(600); return p;
 }
+/** Lo que no debe leer nadie: valores sin rellenar y códigos internos («ZZ» es el paquete de lo más conocido del mundo). */
+const raro = async (p) => { try { return await p.evaluate(() => /(^|[\s(«:,·])(undefined|null|NaN|ZZ|\[object \w+\])(?=$|[\s)»:,.·])/m.exec(document.body.innerText)?.[2] ?? ''); } catch { return ''; } };
 async function test(name, f) {
   if (!only.test(name)) return;
   const t = Date.now(); let p;
-  try { p = await f(); assert.deepEqual(p?.errs ?? [], []); console.log('ok  ', name, ((Date.now() - t) / 1000).toFixed(1) + ' s'); }
+  try { p = await f(); assert.deepEqual(p?.errs ?? [], []); assert.equal(p?.url ? await raro(p) : '', '', 'texto que no debería leerse'); console.log('ok  ', name, ((Date.now() - t) / 1000).toFixed(1) + ' s'); }
   catch (e) { fails++; console.log('MAL ', name, '\n     ', e.message.split('\n').slice(0, 6).join('\n      ')); }
   for (const c of b.contexts()) await c.close();
 }

@@ -6,4 +6,5 @@
 # Pasada 11 (29/12/2026): con la pérdida de red corregida.
 # Pasada 12 (29/12/2026): si Android cierra la aplicación entera en plena ruta, vuelve sola y sigue.
 # Pasada 13 (29/12/2026): el aviso de ruta cortada también sale si la ventana ha vuelto y no sigue sola.
-# Pasada 14 (29/12/2026): la del código que se entrega. El receptor del emulador da posiciones hasta que la aplicación la enseña.
+# Pasada 14 (29/12/2026): el receptor del emulador da posiciones hasta que la aplicación la enseña.
+# Pasada 15 (29/12/2026): la del código que se entrega, con cada sitio en su país y las celdas de al lado siempre a la vista.
