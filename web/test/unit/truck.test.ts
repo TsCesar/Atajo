@@ -73,14 +73,14 @@ test('costes: sin precio oficial del gasóleo no se inventa', () => {
 
 test('calendario oficial: día, hora y a quién afecta', () => {
   const row: CalRow = { r: 'A-6', a: [22.3, 'Las Rozas'], b: [6.8, 'Madrid'], h: [[1260, 1380]], w: 'mma7.5', d: ['2026-12-27'], m: 'Domingo' }, c = { festivos: ['2026-12-25'] };
-  assert.ok(activeAt(row, c, new Date('2026-12-27T21:30').getTime()));
-  assert.ok(!activeAt(row, c, new Date('2026-12-27T20:30').getTime()));
-  assert.ok(!activeAt(row, c, new Date('2026-12-28T21:30').getTime()));
+  assert.ok(activeAt(row, c, new Date('2026-12-27T21:30+01:00').getTime()));
+  assert.ok(!activeAt(row, c, new Date('2026-12-27T20:30+01:00').getTime()));
+  assert.ok(!activeAt(row, c, new Date('2026-12-28T21:30+01:00').getTime()));
   assert.ok(affects(row, mk()) && !affects(row, mk({ mma: 7.5, weight: 6 })));
   const adr: CalRow = { ...row, w: 'adr', d: 'laborables', h: [[420, 600]] };
   assert.ok(!affects(adr, mk()) && affects(adr, mk({ adr: { on: true, code: '', water: false } })));
-  assert.ok(activeAt(adr, c, new Date('2026-12-28T08:00').getTime()), 'lunes');
-  assert.ok(!activeAt(adr, c, new Date('2026-12-25T08:00').getTime()), 'festivo');
+  assert.ok(activeAt(adr, c, new Date('2026-12-28T08:00+01:00').getTime()), 'lunes');
+  assert.ok(!activeAt(adr, c, new Date('2026-12-25T08:00+01:00').getTime()), 'festivo');
   assert.equal(hoursText([[540, 660], [840, 1200]]), 'de 9:00 a 11:00 y de 14:00 a 20:00');
 });
 
@@ -98,7 +98,7 @@ test('furgoneta y autocaravana: medidas sí, señales de camión no', () => {
 });
 
 test('prohibiciones generales de otros países: fines de semana, festivos y noches', () => {
-  const at = (x: string) => new Date(x).getTime();
+  const at = (x: string) => new Date(`${x}+02:00`).getTime(); // todas las fechas son de horario de verano
   assert.equal(easter(2026).toLocaleDateString('sv-SE'), '2026-04-05');
   assert.equal(easter(2027).toLocaleDateString('sv-SE'), '2027-03-28');
   assert.ok(isHoliday('FR', new Date('2026-05-14T12:00')), 'Ascensión');
@@ -116,17 +116,17 @@ test('prohibiciones en la ruta: solo cuenta la hora a la que se está en ese pa�
   // San Sebastián → Burdeos, 230 km en línea recta, a 80 km/h
   const line = new Line([[-2.0, 43.3], [-1.5, 43.5], [-0.6, 44.8]]), route = { line, times: Array.from(line.cum, (d) => d / 22.2) } as unknown as Route;
   assert.deepEqual(countriesOn(route).map((x) => x.cc), ['ES', 'FR']);
-  const night = abroadAlong(route, mk(), new Date('2026-10-10T20:30')), day = abroadAlong(route, mk(), new Date('2026-10-14T09:00'));
+  const night = abroadAlong(route, mk(), new Date('2026-10-10T20:30+02:00')), day = abroadAlong(route, mk(), new Date('2026-10-14T09:00+02:00'));
   assert.equal(night.length, 1); assert.ok(night[0].active && night[0].d! > 30000, 'entra en la prohibición a las 22:00, ya en Francia');
   assert.equal(day.filter((x) => x.active).length, 0);
-  assert.equal(abroadAlong(route, mk({ mma: 7.5, weight: 7 }), new Date('2026-10-11T10:00')).length, 0, 'hasta 7,5 t puede circular');
+  assert.equal(abroadAlong(route, mk({ mma: 7.5, weight: 7 }), new Date('2026-10-11T10:00+02:00')).length, 0, 'hasta 7,5 t puede circular');
   const van = { ...mk(), kind: 'furgoneta' as const, mma: 3.5, weight: 3 };
-  assert.match(abroadAlong(route, van, new Date('2026-10-11T10:00'))[0].text, /tacógrafo/, 'una furgoneta de más de 2,5 t que cruza la frontera');
-  assert.equal(abroadAlong(route, { ...van, mma: 2.4 }, new Date('2026-10-11T10:00')).length, 0);
+  assert.match(abroadAlong(route, van, new Date('2026-10-11T10:00+02:00'))[0].text, /tacógrafo/, 'una furgoneta de más de 2,5 t que cruza la frontera');
+  assert.equal(abroadAlong(route, { ...van, mma: 2.4 }, new Date('2026-10-11T10:00+02:00')).length, 0);
   // Verano de un año sin calendario publicado: se avisa
-  assert.match(abroadAlong(route, mk(), new Date('2027-07-14T10:00'))[0].text, /calendario de 2027/);
+  assert.match(abroadAlong(route, mk(), new Date('2027-07-14T10:00+02:00'))[0].text, /calendario de 2027/);
   // Portugal: no se tiene, y se dice
-  const pt = new Line([[-7.2, 38.9], [-8.5, 38.7]]), p = abroadAlong({ line: pt, times: Array.from(pt.cum, (d) => d / 22.2) } as unknown as Route, mk(), new Date('2026-10-14T09:00'));
+  const pt = new Line([[-7.2, 38.9], [-8.5, 38.7]]), p = abroadAlong({ line: pt, times: Array.from(pt.cum, (d) => d / 22.2) } as unknown as Route, mk(), new Date('2026-10-14T09:00+02:00'));
   assert.match(p[0].text, /Portugal/); assert.equal(p[0].active, false);
 });
 

@@ -8,7 +8,7 @@ import type { LngLat } from './geo.ts';
 
 const DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAY_ES = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
-export interface Where { /** país, para los festivos */ cc?: string; at?: LngLat }
+export interface Where { /** país, para los festivos */ cc?: string; at?: LngLat; /** minutos que el reloj de allí va por delante de la hora universal, para la salida del sol; sin él, los del teléfono */ off?: number }
 
 type Clock = { m: number } | { sun: 'rise' | 'set'; off: number };
 interface Span { a: Clock; b: Clock | null }
@@ -83,11 +83,11 @@ function read(oh: string): Rule[] | null {
   return out.length ? out : null;
 }
 
-/** Salida y puesta del sol en minutos del día (hora local del teléfono), con error de pocos minutos. */
-export function sunTimes(d: Date, at: LngLat): [number, number] {
+/** Salida y puesta del sol en minutos del día (en la hora de `zone`; sin ella, la del teléfono), con error de pocos minutos. */
+export function sunTimes(d: Date, at: LngLat, zone?: number): [number, number] {
   const day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 864e5), g = (2 * Math.PI * (day - 1)) / 365;
   const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g)), dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g);
-  const la = (at[1] * Math.PI) / 180, c = Math.cos((90.833 * Math.PI) / 180) / (Math.cos(la) * Math.cos(dec)) - Math.tan(la) * Math.tan(dec), h = (Math.acos(Math.max(-1, Math.min(1, c))) * 180) / Math.PI, off = -d.getTimezoneOffset();
+  const la = (at[1] * Math.PI) / 180, c = Math.cos((90.833 * Math.PI) / 180) / (Math.cos(la) * Math.cos(dec)) - Math.tan(la) * Math.tan(dec), h = (Math.acos(Math.max(-1, Math.min(1, c))) * 180) / Math.PI, off = zone ?? -d.getTimezoneOffset();
   return [Math.round(720 - 4 * (at[0] + h) - eq + off), Math.round(720 - 4 * (at[0] - h) - eq + off)];
 }
 
@@ -104,7 +104,7 @@ function dayOf(rules: Rule[], date: Date, w: Where): { spans: Open[]; ph: boolea
     // Una regla de días de la semana no deshace lo que ya se ha dicho para el festivo («PH off; Mo-Fr …» escrito al revés)
     if (hol && ph && !r.ph) continue;
     if (r.ph && hol) ph = true;
-    const sun = (c: Clock) => ('m' in c ? c.m : sunTimes(date, w.at!)[c.sun === 'rise' ? 0 : 1] + c.off);
+    const sun = (c: Clock) => ('m' in c ? c.m : sunTimes(date, w.at!, w.off)[c.sun === 'rise' ? 0 : 1] + c.off);
     const mine: Open[] = r.spans === null ? [{ a: 0, b: 1440 }] : r.spans.map((s) => { const a = sun(s.a), b = s.b ? sun(s.b) : 1440; return { a, b: b <= a ? b + 1440 : b, ...(s.b ? {} : { end: true }) }; });
     spans = r.add && mine.length ? [...spans, ...mine] : mine;
   }
@@ -125,6 +125,7 @@ export interface OpenState {
 /** ¿Está abierto? null si no se sabe, también en una fiesta de la que el horario no habla: casi todo cierra. */
 export const openNow = (o: OpenState | null | undefined): boolean | null => (!o || (o.open && o.holiday) ? null : o.open);
 
+/** `now` es la hora y el día del sitio. Para saber si algo está abierto ahora, openAt() (zone.ts): lee el reloj de allí. */
 export function openState(oh: string, now = new Date(), w: Where = {}): OpenState | null {
   const rules = parse(oh.trim());
   // Sin saber dónde está no se puede calcular la hora del sol

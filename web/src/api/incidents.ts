@@ -4,13 +4,14 @@
  */
 import type { Hazard, HazardKind } from '../types.ts';
 import type { LngLat } from '../util/geo.ts';
+import { momentIn, thereIn } from '../util/zone.ts';
 
 const mk = (id: string, kind: HazardKind, at: LngLat, label: string, o: Partial<Hazard> = {}): Hazard => ({ id, kind, at, label, src: 'oficial', ...o });
 
 const EUS: [RegExp, HazardKind, string][] = [[/accidente/i, 'accident', 'Accidente'], [/retenci|caravana|congesti/i, 'jam', 'Retención'], [/obra|mantenimiento/i, 'works', 'Obras'], [/objeto|obst[aá]culo|vertido/i, 'object', 'Obstáculo en la calzada'], [/aver[ií]a|veh[ií]culo/i, 'stopped', 'Vehículo detenido'], [/nieve|hielo|niebla|viento|meteor/i, 'weather', 'Mal tiempo'], [/cort|cerrad/i, 'closed', 'Carretera cortada']];
 /** Incidencias de Euskadi: las de hoy que siguen abiertas, los puertos con restricciones y las obras urbanas en curso. */
 export const euskadi = (j: any, now = Date.now()): Hazard[] => (j?.incidences ?? []).flatMap((x: any) => {
-  const at: LngLat = [+x.longitude, +x.latitude], t = Date.parse(x.startDate), end = x.endDate ? Date.parse(x.endDate) : NaN;
+  const at: LngLat = [+x.longitude, +x.latitude], t = momentIn('ES', String(x.startDate)), end = x.endDate ? momentIn('ES', String(x.endDate)) : NaN;
   if (!at[0] || !at[1] || !(t <= now)) return [];
   const pass = /puerto/i.test(x.incidenceType ?? ''), level = String(x.incidenceLevel ?? '');
   // Sin hora de fin, lo de hace más de ocho horas no se da por vigente (los puertos se publican una vez al día)
@@ -26,11 +27,11 @@ export const euskadi = (j: any, now = Date.now()): Hazard[] => (j?.incidences ??
 const val = (b: string, t: string) => new RegExp(`<${t}>([^<]*)</${t}>`).exec(b)?.[1]?.trim() ?? '';
 /** Incidencias de la ciudad de Madrid en curso. */
 export const madrid = (xml: string, now = Date.now()): Hazard[] => (xml.match(/<Incidencia>[\s\S]*?<\/Incidencia>/g) ?? []).flatMap((b) => {
-  const at: LngLat = [+val(b, 'longitud'), +val(b, 'latitud')], a = Date.parse(val(b, 'fh_inicio').slice(0, 19)), z = Date.parse(val(b, 'fh_final').slice(0, 19)), text = val(b, 'descripcion');
+  const at: LngLat = [+val(b, 'longitud'), +val(b, 'latitud')], a = momentIn('ES', val(b, 'fh_inicio').slice(0, 19)), z = momentIn('ES', val(b, 'fh_final').slice(0, 19)), text = val(b, 'descripcion');
   if (!at[0] || !at[1] || now < a || (z > a && now > z)) return [];
   const works = val(b, 'es_obras') === 'S', crash = val(b, 'es_accidente') === 'S', cut = /corte total|cortad[ao]/i.test(text) && !/carril/i.test(text);
   // «Previsión de corte total en horario nocturno de 22:00 a 6:00»: solo está cortado a esas horas
-  const h = /de (\d{1,2}):(\d{2}) a (\d{1,2}):(\d{2})/.exec(text), d = new Date(now), m = d.getHours() * 60 + d.getMinutes(), from = h ? +h[1] * 60 + +h[2] : 0, to = h ? +h[3] * 60 + +h[4] : 1440;
+  const h = /de (\d{1,2}):(\d{2}) a (\d{1,2}):(\d{2})/.exec(text), d = thereIn('ES', now), m = d.getHours() * 60 + d.getMinutes(), from = h ? +h[1] * 60 + +h[2] : 0, to = h ? +h[3] * 60 + +h[4] : 1440;
   const closed = cut && (from < to ? m >= from && m < to : m >= from || m < to);
   return [mk(`mad:${val(b, 'id_incidencia')}`, closed ? 'closed' : crash ? 'accident' : works || cut ? 'works' : 'other', at, closed ? 'Calle cortada' : cut ? `Corte previsto de ${h![1]}:${h![2]} a ${h![3]}:${h![4]}` : crash ? 'Accidente' : works ? 'Obras' : 'Incidencia', { detail: text.slice(0, 220) || undefined, since: a || undefined })];
 });

@@ -68,7 +68,7 @@ test('horarios', () => {
   assert.equal(openState('Mo-Su 20:00-02:00', new Date(2026, 11, 17, 1))!.open, true);
   assert.equal(openState('24/7')!.text, 'Abierto 24 horas');
   // Meses, fechas, festivos, «primer domingo», reglas separadas por coma y hora de cierre sin decir
-  const ES = { cc: 'ES', at: [-5.57, 42.6] as [number, number] }, st = (h: string, d: Date) => openState(h, d, ES)!;
+  const ES = { cc: 'ES', at: [-5.57, 42.6] as [number, number], off: 60 }, st = (h: string, d: Date) => openState(h, d, ES)!;
   assert.equal(st('Jan-Mar 10:00-12:00', wed(11)).open, false);
   assert.equal(st('Oct-Apr: Tu-Su 09:30-13:30,16:00-20:00; May-Sep: Mo-Su 09:30-21:00', wed(12)).text, 'Abierto, cierra a las 13:30');
   assert.equal(st('Oct-Apr: Tu-Su 09:30-13:30,16:00-20:00; May-Sep: Mo-Su 09:30-21:00', new Date(2026, 6, 15, 15)).text, 'Abierto, cierra a las 21:00');

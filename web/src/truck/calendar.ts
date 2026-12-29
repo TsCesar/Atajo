@@ -12,6 +12,7 @@ import type { Route } from '../types.ts';
 import { decodePolyline, type LngLat } from '../util/geo.ts';
 import { onLine, type Limit } from './check.ts';
 import { isLight, type Truck } from './rules.ts';
+import { thereIn } from '../util/zone.ts';
 
 export interface CalRow { r: string; a?: [number | null, string]; b?: [number | null, string]; h: [number, number][]; s?: string; w: 'mma7.5' | 'ejes4' | 'adr' | 'especial' | 'adelantar'; d: string[] | 'siempre' | 'laborables'; m: string; n?: string; p?: string; g?: string[] }
 export interface Calendar { v: 1; anio: number; norma: { id: string; fecha: string; url: string; modifican?: string[]; otras?: string[] }; festivos: string[]; /** red de itinerarios para mercancías peligrosas: carretera → recorridos */ rimp?: Record<string, string[]>; tramos: CalRow[] }
@@ -39,10 +40,11 @@ export function affects(r: CalRow, t: Truck): boolean {
   if (r.w === 'especial') return t.height > 4 || t.width > 2.6 || t.length > 18.75 || t.mma > 44;
   return false;
 }
-const iso = (t: number) => new Date(t).toLocaleDateString('sv-SE');
+/** El calendario es el de España: su hora y su día, aunque el camión salga de Portugal. */
+const iso = (t: number) => thereIn('ES', t).toLocaleDateString('sv-SE');
 /** ¿Está activa a esa hora? */
 export function activeAt(r: CalRow, c: Pick<Calendar, 'festivos'>, t: number): boolean {
-  const day = iso(t), d = new Date(t), m = d.getHours() * 60 + d.getMinutes(), w = d.getDay();
+  const day = iso(t), d = thereIn('ES', t), m = d.getHours() * 60 + d.getMinutes(), w = d.getDay();
   const today = r.d === 'siempre' || (r.d === 'laborables' ? w > 0 && w < 6 && !c.festivos.includes(day) : r.d.includes(day));
   return today && r.h.some(([a, b]) => m >= a && m < b);
 }

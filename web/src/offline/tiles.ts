@@ -110,10 +110,10 @@ async function prune() {
 
 export interface TileId { z: number; x: number; y: number }
 const idOf = (k: string): TileId => { const [z, x, y] = k.split('/').map(Number); return { z, x, y }; };
-/** Teselas enseñadas a medias (falta el país de al lado) y cuándo se pidió la entera. */
+/** Teselas enseñadas a medias (falta el país de al lado) o viejas, y cuándo se pidió la buena. */
 const halves = new Map<string, number>();
 let again: (l: TileId[]) => void = () => {};
-/** Se ha enseñado lo descargado, que es de un solo país: con conexión se pide la tesela entera y se cambia en el mapa. */
+/** Se ha enseñado lo que había. Con conexión se pide la tesela entera y al día, y se cambia en el mapa. */
 function complete(k: string, pin: 0 | 1) {
   const asked = halves.get(k) ?? 0;
   if (halves.size > 400) halves.clear();
@@ -154,14 +154,14 @@ export function installProtocols(refresh: (l: TileId[]) => void = () => {}) {
     if (own?.whole) return give(own.b);
     const old = await read(k);
     if (old && !old.h && Date.now() - old.t < 21 * DAY) return give(old.b);
-    // En la frontera, o de lejos, lo descargado deja en blanco al país de al lado: se enseña ya y se completa por detrás
-    if (own || old?.h) { complete(k, old?.p ?? 0); return give(old && !old.h ? old.b : own?.b ?? old!.b); }
+    // Lo de hace semanas, o lo descargado de un solo país (en la frontera, o de lejos, deja en blanco al de al lado), se enseña ya y se cambia por detrás:
+    // con poca cobertura, esperar a la red dejaba el mapa en blanco teniéndolo guardado
+    if (own || old) { complete(k, old?.p ?? 0); return give(old && !old.h ? old.b : own?.b ?? old!.b); }
     try {
-      const b = await download(k, old?.p ?? 0, ctl.signal);
+      const b = await download(k, 0, ctl.signal);
       arrived(k);
       return give(b);
     } catch (e) {
-      if (old) return give(old.b);
       if (!ctl.signal.aborted) missed(k);
       throw e;
     }

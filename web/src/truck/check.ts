@@ -11,6 +11,7 @@ import { AtlasFile, boxAround } from '../atlas/reader.ts';
 import type { Route } from '../types.ts';
 import { bearing, decodePolyline, dist, type Line, type LngLat } from '../util/geo.ts';
 import { evaluate, type Issue, type Rule, type Truck } from './rules.ts';
+import { thereAt } from '../util/zone.ts';
 
 export interface Limit { line: LngLat[]; rule: Rule; name: string; id: string }
 export interface TruckWarning { /** metros desde la salida */ d: number; at: LngLat; road: string; issues: Issue[] }
@@ -121,7 +122,8 @@ export function onLine(list: Limit[], line: Line): Hit[] {
 export function reportOf(hits: { rule: Rule; name: string; d: number; dir: 1 | -1; off?: number }[], line: Line, t: Truck, when: Date, meta: { date: string; missing: string[] }): TruckReport {
   const blocks: TruckWarning[] = [], warnings: TruckWarning[] = [], own = hits.filter((h) => (h.off ?? 0) <= SAME);
   for (const h of hits) {
-    let issues = evaluate(h.rule, h.dir, t, when);
+    // Una señal con horario se lee con el reloj de donde está
+    let issues = evaluate(h.rule, h.dir, t, h.rule.c?.length ? thereAt(line.at(h.d).p, when.getTime()) : when);
     if (!issues.length) continue;
     // De la vía de al lado solo interesa lo que impediría el paso, y como aviso: puede ser otro carril o una señal en la cuneta.
     // Si allí mismo consta el límite del carril por el que se va, ni eso

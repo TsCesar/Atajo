@@ -2,7 +2,6 @@
  * Atajo Trip Planner: de lo que se quiere a un viaje por días. Las etapas pueden estar en países distintos. Los
  * viajes se guardan en el teléfono con todo lo necesario para consultarlos y cambiarlos sin conexión.
  */
-import { whereOf } from '../api/world.ts';
 import { signal } from '@preact/signals';
 import type { Sight, SightKind } from '../api/explore.ts';
 import { matrixFor, serverMatrix, spokes } from '../api/matrix.ts';
@@ -20,6 +19,7 @@ import { conn } from './net.ts';
 import { picks } from './explore.ts';
 import { ofCuisine } from './nearby.ts';
 import { settings } from './settings.ts';
+import { whereAt } from '../util/zone.ts';
 
 export interface Stage { name: string; at: LngLat; days: number }
 export interface TripForm {
@@ -138,7 +138,7 @@ async function meals(p: Part, g: AbortSignal) {
     const { finder } = await atlas.find(cat, { kind: 'near', at: prev, max }, g);
     await finder.next(30, { signal: g, budget: 5, dist: (x) => dist(prev, x.at) });
     const best = finder.all.filter((x) => dist(prev, x.at) < max && !used.has(x.id) && !(access && x.tags?.wheelchair === 'no')).map((x) => {
-      const oh = x.tags?.opening_hours, o = oh ? openNow(openState(oh, new Date(e.from + 15 * 60e3), whereOf(x.at))) : null;
+      const oh = x.tags?.opening_hours, o = oh ? openNow(openState(oh, new Date(e.from + 15 * 60e3), whereAt(x.at, e.from))) : null;
       return { x, v: (o === null ? 0 : o ? 3 : -9) + (x.conf ?? 0.5) - dist(prev, x.at) / 600 + (!sit && likes.some((c) => ofCuisine(x, c)) ? 1.5 : 0) + (access && x.tags?.wheelchair === 'yes' ? 1.5 : 0), known: o !== null };
     }).filter((x) => x.v > -4).sort((a, b) => b.v - a.v)[0];
     if (best) { used.add(best.x.id); e.place = { name: best.x.name, at: best.x.at }; if (!best.known) e.unknown = ['horario']; }

@@ -99,7 +99,8 @@ const SOURCES: [string, string, string][] = [
   ['Fotos', 'Wikimedia Commons. El autor y la licencia de cada foto se enseñan con ella', 'https://commons.wikimedia.org'],
   ['Agenda', 'Junta de Castilla y León, Open Data Euskadi, Generalitat de Catalunya, Ayuntamiento de Madrid y OpenAgenda (Licence Ouverte)', 'https://datos.gob.es'],
   ['Fronteras y ciudades', 'Natural Earth (dominio público) y Wikidata (CC0)', 'https://www.naturalearthdata.com'],
-  ['Programa', 'MapLibre GL JS, PMTiles, Preact, iconos Phosphor y Maki, letra Overpass', 'https://maplibre.org'],
+  ['Husos horarios', 'IANA Time Zone Database (dominio público) y timezone-boundary-builder (ODbL, © colaboradores de OpenStreetMap)', 'https://www.iana.org/time-zones'],
+  ['Programa', 'MapLibre GL JS, PMTiles, Preact, tz-lookup, iconos Phosphor y Maki, letra Overpass', 'https://maplibre.org'],
 ];
 export const About = () => (
   <Page title="Atribuciones y licencias">

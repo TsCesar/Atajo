@@ -21,6 +21,7 @@ import { TruckCard, truckLine, VEHICLE_ICON } from './truck.tsx';
 import { enabled } from '../state/features.ts';
 import { Btn, Icon, landscape, Row, Shield, Sheet, Spinner, Toggle, type IconName } from './kit.tsx';
 import { maneuverSvg } from './maneuver.ts';
+import { alsoThere } from '../util/zone.ts';
 
 const ALL_MODES: { v: Mode; label: string; n: IconName }[] = [
   { v: 'car', label: 'Coche', n: 'car' }, { v: 'moto', label: 'Moto', n: 'motorcycle' }, { v: 'bike', label: 'Bici', n: 'bicycle' }, { v: 'foot', label: 'A pie', n: 'person-simple-walk' }, { v: 'truck', label: 'Camión', n: 'truck' },
@@ -105,7 +106,7 @@ function RouteCard({ r, on, onClick }: { r: Route; on: boolean; onClick: () => v
   return (
     <button type="button" class={`route-card ${on ? 'on' : ''}`} aria-pressed={on} onClick={onClick}>
       <span class="rc-time">{fmtDur(r.duration)}</span>
-      <span class="rc-eta">Llegas a las {fmtClock(Date.now() + r.duration * 1000)}</span>
+      <span class="rc-eta">Llegas a las {fmtClock(Date.now() + r.duration * 1000)}{alsoThere(r.line.coords[r.line.coords.length - 1], Date.now() + r.duration * 1000)}</span>
       <span class="rc-dist">{fmtDist(r.distance)}</span>
       <span class="rc-by">{r.avoids ? `Esquiva el corte de ${r.avoids}` : r.summary ? `Por ${r.summary}` : r.tag}</span>
       <span class="rc-tags">

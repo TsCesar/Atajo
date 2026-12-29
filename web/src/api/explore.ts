@@ -1,6 +1,6 @@
-import { whereOf } from './world.ts';
 import { dist, type LngLat } from '../util/geo.ts';
-import { openNow, openState } from '../util/hours.ts';
+import { openNow } from '../util/hours.ts';
+import { openAt } from '../util/zone.ts';
 import { fold } from '../search/text.ts';
 import { getJson } from './http.ts';
 import { overpass, type OsmElement } from './overpass.ts';
@@ -235,7 +235,7 @@ export function whyVisit(s: Sight, ctx: { from?: LngLat; now?: number } = {}): s
   if (s.price === 0 || s.fee === 'gratis') out.push('Entrada gratuita');
   else if (s.price !== undefined) out.push(`Entrada: ${String(s.price).replace('.', ',')} €`);
   if (s.hours) {
-    const o = openState(s.hours, ctx.now !== undefined ? new Date(ctx.now) : undefined, whereOf(s.at));
+    const o = openAt(s.hours, s.at, ctx.now);
     if (o && openNow(o)) out.push(o.text);
   }
   if (s.wheelchair === 'sí') out.push('Accesible en silla de ruedas');

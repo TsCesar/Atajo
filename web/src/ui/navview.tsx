@@ -21,8 +21,7 @@ import { hush } from '../state/speaker.ts';
 import { CAT_SHORT, listenAnswer, stopDetail, stopsPaused } from '../state/smartstops.ts';
 import { FilterButton } from './filters.tsx';
 import { fmtPrice } from '../api/fuel.ts';
-import { openState } from '../util/hours.ts';
-import { whereOf } from '../api/world.ts';
+import { alsoThere, openAt } from '../util/zone.ts';
 import { facts } from '../util/facts.ts';
 import { motorized, type Maneuver } from '../types.ts';
 import { Btn, Fab, HazardSign, Icon, landscape, Modal, Row, safe, Shield, size, Spinner, Toggle, type IconName } from './kit.tsx';
@@ -239,7 +238,7 @@ export function StopDetailSheet() {
     if (prompt.value?.id === `parada:${c.id}`) prompt.value = null;
     f();
   };
-  const o = d.tags.opening_hours ? openState(d.tags.opening_hours, new Date(), whereOf(c.at)) : null;
+  const o = d.tags.opening_hours ? openAt(d.tags.opening_hours, c.at) : null;
   return (
     <Modal title={c.name} onClose={close} class="stop-detail">
       <Row lead={<Icon n="path" s={22} />} title={`${d.real ? '' : '≈ '}+${Math.max(1, Math.round(d.pick.detour / 60))} min de desvío`} sub={`A ${fmtDist(d.distance)} por delante${d.real ? ', calculado con la ruta real' : ', estimado'}`} />
@@ -294,7 +293,7 @@ export function NavMenu() {
   };
   const share = () => {
     const dest = ses.stops[ses.stops.length - 1], [x, y] = s.at;
-    const text = `Voy hacia ${dest.name}. Llego sobre las ${fmtClock(s.eta)} (quedan ${fmtDur(s.left)} y ${fmtDist(s.remaining)}).\nAhora estoy aquí: https://www.openstreetmap.org/?mlat=${y.toFixed(5)}&mlon=${x.toFixed(5)}#map=15/${y.toFixed(5)}/${x.toFixed(5)}`;
+    const text = `Voy hacia ${dest.name}. Llego sobre las ${fmtClock(s.eta)}${alsoThere(dest.at, s.eta)} (quedan ${fmtDur(s.left)} y ${fmtDist(s.remaining)}).\nAhora estoy aquí: https://www.openstreetmap.org/?mlat=${y.toFixed(5)}&mlon=${x.toFixed(5)}#map=15/${y.toFixed(5)}/${x.toFixed(5)}`;
     if (host) host.share('Mi hora de llegada', text);
     else navigator.share?.({ text }).catch(() => {});
   };

@@ -9,6 +9,7 @@ import { whereOf } from '../api/world.ts';
 import { dist, type LngLat } from '../util/geo.ts';
 import { holidayOf } from '../util/holidays.ts';
 import { openNow, openState } from '../util/hours.ts';
+import { whereAt } from '../util/zone.ts';
 
 export type TripMode = 'foot' | 'bike' | 'car' | 'moto';
 export type Pace = 'tranquilo' | 'normal' | 'intenso';
@@ -79,7 +80,8 @@ const LUNCH: [number, number] = [13 * 60 + 15, 15 * 60 + 30], DINNER: [number, n
 /** Cuándo se puede entrar: ahora, tras esperar un poco, o nunca hoy. null si no hay horario. */
 function opening(s: Sight, at: number, stay: number): { wait: number } | false | null {
   if (!s.hours) return null;
-  const w = whereOf(s.at), ok = (t: number) => { const a = openState(s.hours!, new Date(t), w), b = openState(s.hours!, new Date(t + (stay - 1) * 60e3), w); const x = openNow(a), y = openNow(b); return x === null || y === null ? (x === false || y === false ? false : null) : x && y; };
+  // Las horas del viaje son las de allí: solo la del sol necesita saber el huso
+  const w = whereAt(s.at, at), ok = (t: number) => { const a = openState(s.hours!, new Date(t), w), b = openState(s.hours!, new Date(t + (stay - 1) * 60e3), w); const x = openNow(a), y = openNow(b); return x === null || y === null ? (x === false || y === false ? false : null) : x && y; };
   const now = ok(at);
   if (now === null) return null;
   if (now) return { wait: 0 };
@@ -243,7 +245,7 @@ export function replan(order: string[][], pool: Sight[], mx: Matrix, p: TripPref
     const s = simulate(ids.flatMap((id) => ix.get(id) ?? []), pool, mx, p, d, money, d === order.length - 1, true), c = s.cost;
     money -= c.entradas + c.comidas + c.transporte + c.aparcamiento + c.alojamiento;
     if (s.end > p.startAt + d * 86400e3 + (p.minutes + 1) * 60e3) late.push(`El día ${d + 1} acaba ${Math.round((s.end - (p.startAt + d * 86400e3 + p.minutes * 60e3)) / 60e3)} min más tarde de lo previsto.`);
-    for (const e of s.events) if (e.sight?.hours) { const o = openState(e.sight.hours, new Date(e.from), whereOf(e.sight.at)); if (o && !o.open) late.push(`«${e.sight.name}» está cerrado a esa hora.`); }
+    for (const e of s.events) if (e.sight?.hours) { const o = openState(e.sight.hours, new Date(e.from), whereAt(e.sight.at, e.from)); if (o && !o.open) late.push(`«${e.sight.name}» está cerrado a esa hora.`); }
     return { date: p.startAt + d * 86400e3, events: s.events, cost: c, meters: Math.round(s.meters), travel: Math.round(s.travel) };
   });
   const t = summary(days, pool, mx.real, p);

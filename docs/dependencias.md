@@ -17,11 +17,13 @@
 | [topojson-client](https://github.com/topojson/topojson-client) | 3.1.0 | ISC | Lectura de es-atlas al generar `spain.gen.ts` |
 | [pmtiles](https://github.com/protomaps/PMTiles) | 4.5.0 | BSD-3-Clause | Leer los mapas descargados |
 | [fflate](https://github.com/101arrowz/fflate) | 0.8.4 | MIT | Descompresión que usa pmtiles |
+| [@photostructure/tz-lookup](https://github.com/photostructure/tz-lookup) | 11.8.0 | CC0-1.0 (tabla hecha con [timezone-boundary-builder](https://github.com/evansiroky/timezone-boundary-builder), ODbL) | Qué huso toca en los países que tienen varios, sin red. 72 KB |
+| Lista de husos de la [IANA](https://www.iana.org/time-zones) | 2026f | Dominio público | Huso de cada país (`tools/mundo/husos.mjs` → `zonas.gen.ts`, 7 KB) |
 
 Android no usa bibliotecas: solo el framework de la plataforma (sin AndroidX ni Google Play Services). Los avisos de licencia completos van en `web/public/licencias.txt`, que la app muestra en **Ajustes → De dónde salen los datos → Licencias**.
 
-`npm audit`: 0 vulnerabilidades (28 de diciembre de 2026, RC4), también en las de desarrollo. **La RC4 no añade ninguna biblioteca a la
-aplicación.** Hay versiones menores más nuevas de MapLibre, Playwright y TypeScript; se dejan para después de la entrega porque no
+`npm audit`: 0 vulnerabilidades (28 de diciembre de 2026, RC4), también en las de desarrollo. **La RC4 añade una biblioteca a la
+aplicación, la de los husos horarios:** los horarios de otros países se leían con el reloj del teléfono. Hay versiones menores más nuevas de MapLibre, Playwright y TypeScript; se dejan para después de la entrega porque no
 corrigen nada que afecte a Atajo.
 
 ## Desarrollo y pruebas (no van en el APK)

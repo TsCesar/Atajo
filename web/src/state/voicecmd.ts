@@ -1,3 +1,4 @@
+import { alsoThere } from '../util/zone.ts';
 import { CATEGORIES } from '../search/catalog.ts';
 import { host, on } from '../native/bridge.ts';
 import { fmtClock, fmtDist, fmtDur, heading, sayDist } from '../nav/phrases.ts';
@@ -59,7 +60,7 @@ export async function runCommand(c: VoiceCmd): Promise<string> {
   };
   switch (c.kind) {
     case 'left':
-      return s ? speak(`Llegada a las ${fmtClock(s.eta)}. Quedan ${fmtDist(s.remaining)}, unos ${fmtDur(s.left)}.`) : speak('No hay ninguna ruta en marcha.');
+      return s ? speak(`Llegada a las ${fmtClock(s.eta)}${ses?.stops.length ? alsoThere(ses.stops[ses.stops.length - 1].at, s.eta) : ''}. Quedan ${fmtDist(s.remaining)}, unos ${fmtDur(s.left)}.`) : speak('No hay ninguna ruta en marcha.');
     case 'repeat':
       return s?.next ? speak(`${sayDist(s.toNext)}, ${heading(s.next)}`) : speak('Sigue por esta vía.');
     case 'cancel':

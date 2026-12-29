@@ -15,7 +15,7 @@ test('Euskadi: tipo, carretera y punto kilométrico; lo antiguo sin hora de fin 
     { incidenceId: '389146', incidenceType: 'Accidente', cause: 'Alcance', startDate: '2026-12-23T12:04:41', incidenceLevel: 'Amarillo', road: 'N-633', pkStart: '10.0', direction: 'AEROPUERTO DE LOIU', latitude: '43.28849', longitude: '-2.88083' },
     { incidenceId: '1', incidenceType: 'Accidente', cause: 'Alcance', startDate: '2026-12-22T09:00:00', road: 'N-1', pkStart: '422.0', latitude: '43.05', longitude: '-2.17' },
   ] };
-  const l = euskadi(j, at('2026-12-23T14:00:00'));
+  const l = euskadi(j, at('2026-12-23T14:00:00+01:00'));
   assert.deepEqual(l.map((x) => [x.kind, x.road, x.km]), [['object', 'AP-68', 27], ['accident', 'N-633', 10]]);
   assert.deepEqual(l[0].at, [-2.91325, 43.03225]);
   assert.equal(l[0].src, 'oficial');
@@ -24,16 +24,16 @@ test('Euskadi: tipo, carretera y punto kilométrico; lo antiguo sin hora de fin 
 const mad = (o: { ini: string; fin: string; text: string; obras?: string; acc?: string }) => `<Incidencia><id_incidencia>46098</id_incidencia><fh_inicio>${o.ini}.0000000</fh_inicio><fh_final>${o.fin}.0000000</fh_final><descripcion>${o.text}</descripcion><longitud>-3.71335083332451</longitud><latitud>40.4073154531495</latitud><es_obras>${o.obras ?? 'S'}</es_obras><es_accidente>${o.acc ?? 'N'}</es_accidente></Incidencia>`;
 test('Madrid: un corte nocturno previsto solo cuenta como corte a sus horas', () => {
   const x = mad({ ini: '2026-12-20T22:00:00', fin: '2026-12-24T06:00:00', text: 'Túnel de Puerta de Toledo. Previsión de corte total del túnel en horario nocturno de 22:00 a 6:00 horas por trabajos de mantenimiento.' });
-  const night = madrid(x, new Date(2026, 11, 23, 23, 30).getTime())[0], early = madrid(x, new Date(2026, 11, 23, 5, 0).getTime())[0], day = madrid(x, new Date(2026, 11, 23, 12, 0).getTime())[0];
+  const night = madrid(x, at('2026-12-23T23:30+01:00'))[0], early = madrid(x, at('2026-12-23T05:00+01:00'))[0], day = madrid(x, at('2026-12-23T12:00+01:00'))[0];
   assert.equal(night.kind, 'closed');
   assert.equal(early.kind, 'closed');
   assert.equal(day.kind, 'works');
   assert.match(day.label, /de 22:00 a 6:00/);
-  assert.equal(madrid(x, new Date(2026, 11, 25, 12, 0).getTime()).length, 0, 'acabada');
+  assert.equal(madrid(x, at('2026-12-25T12:00+01:00')).length, 0, 'acabada');
 });
 test('Madrid: carriles cortados no es la calle cortada', () => {
   const x = mad({ ini: '2024-08-20T08:04:50', fin: '2024-08-20T08:04:50', text: 'PASEO DE LAS DELICIAS DOS CARRILES IZQUIERDOS CORTADOS ENTRE LA CALLE VIZCAYA Y LA CALLE CANARIAS. MOTIVO: OBRAS DE METRO.' });
-  assert.equal(madrid(x, at('2026-12-23T12:00:00'))[0].kind, 'works');
+  assert.equal(madrid(x, at('2026-12-23T12:00:00+01:00'))[0].kind, 'works');
 });
 
 test('Alemania: avisos con su tramo; lo futuro y los ramales no se enseñan', () => {

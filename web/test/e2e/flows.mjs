@@ -688,6 +688,28 @@ await test('al volver la conexión aparece el mapa que faltaba, sin tener que mo
   await net(p, false); await p.evaluate((at) => window.__mapa.map.jumpTo({ center: at, zoom: 12.3 }), frontera.at); await p.waitForTimeout(1200); assert.equal(await hay(), 0);
   red = true; await net(p, true); await p.waitForFunction(() => window.__mapa.map.querySourceFeatures('osm', { sourceLayer: 'place' }).length > 5, undefined, { timeout: 6000 }); return p;
 });
+await test('el mapa guardado hace un mes se ve al momento, aunque la red no conteste, y se cambia por el nuevo', async () => {
+  let soltar; const espera = new Promise((ok) => { soltar = ok; }), es = [...zlib.gunzipSync(fs.readFileSync('test/fixtures/frontera-es.mvt.gz'))];
+  const p = await open({ at: frontera.at, route: [/planet\/test\/12\/1972\/1521\.pbf/, async (r) => { await espera; return r.fulfill({ body: frontera.red, headers: { 'access-control-allow-origin': '*' } }).catch(() => {}); }] });
+  await p.evaluate((b) => new Promise((ok) => { const q = indexedDB.open('atajo', 1); q.onsuccess = () => { const tr = q.result.transaction('tiles', 'readwrite'); tr.objectStore('tiles').put({ k: '12/1972/1521', b: new Uint8Array(b).buffer, t: Date.now() - 30 * 864e5, p: 0 }); tr.oncomplete = ok; }; }), es);
+  const hay = (n) => p.waitForFunction((n) => window.__mapa.map.querySourceFeatures('osm', { sourceLayer: 'place' }).some((f) => f.properties.name === n), n, { timeout: 5000 });
+  await p.evaluate((at) => window.__mapa.map.jumpTo({ center: at, zoom: 12.3 }), frontera.at); await hay('Calabor'); soltar(); await hay('Montesinho'); return p;
+});
+/** La ruta de prueba de Madrid, llevada a otros dos puntos: solo cambian las coordenadas. */
+const enc6 = (c) => { let o = '', x = 0, y = 0; const w = (v) => { v = v < 0 ? ~(v << 1) : v << 1; while (v >= 32) { o += String.fromCharCode((32 | (v & 31)) + 63); v >>= 5; } o += String.fromCharCode(v + 63); }; for (const [a, b] of c) { const A = Math.round(a * 1e6), B = Math.round(b * 1e6); w(B - y); w(A - x); x = A; y = B; } return o; };
+const llevada = (q, a, b) => {
+  const A = [-3.7038, 40.4168], B = [-3.62, 40.4522], put = ([x, y]) => [a[0] + ((x - A[0]) * (b[0] - a[0])) / (B[0] - A[0]), a[1] + ((y - A[1]) * (b[1] - a[1])) / (B[1] - A[1])];
+  const walk = (v, k) => (k === 'geometry' && typeof v === 'string' ? enc6(dec6(v).map(put)) : k === 'location' && Array.isArray(v) ? put(v) : Array.isArray(v) ? v.map((x) => walk(x)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([n, x]) => [n, walk(x, n)])) : v);
+  return walk(route(g, { ...q, locations: [{ lon: A[0], lat: A[1] }, { lon: B[0], lat: B[1] }] }));
+};
+await test('otro huso: la llegada se dice en los dos relojes y el horario se lee con el de allí', async () => {
+  const badajoz = [-6.9706, 38.8794], elvas = [-7.163, 38.881], t = new Date('2026-12-29T18:30:00+01:00');
+  const museo = { id: 'osm:w77', name: 'Museo de la Fotografía de Elvas', at: elvas, kind: 'cultura', importance: 0.6, sources: ['datos'], hours: 'Tu-Su 10:00-18:00' };
+  const p = await open({ at: badajoz, clock: t, store: { ajustes: { theme: 'light' }, 'explore-marcas': [{ s: museo, k: 'pendiente', t: 1 }] }, route: ['https://valhalla1.openstreetmap.de/route**', (r) => r.fulfill({ json: llevada(JSON.parse(new URL(r.request().url()).searchParams.get('json')), badajoz, elvas), headers: { 'access-control-allow-origin': '*' } })] });
+  await plan(p, elvas); const card = await p.locator('.route-card').first().innerText(), m = /Llegas a las (\d+):(\d\d), las (\d+):(\d\d) allí/.exec(card); assert.ok(m, card);
+  assert.deepEqual([+m[1] - +m[3], m[2]], [1, m[4]], 'Portugal va una hora por detrás'); if (process.env.FOTOS) await p.screenshot({ path: process.env.FOTOS + '/huso-ruta.png' });
+  await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await p.evaluate(() => window.__atajo('back')); return p;
+});
 await test('descargar lo que se ve en una frontera guarda los dos lados', async () => {
   const sha = 'a'.repeat(64), z = (id, n, b, f) => ({ id, n, b, v: '2026-12-22', f, files: { 'map.pmtiles': [0, frontera[id.slice(0, 2)].length, sha] }, c: {} }), base = 'https://github.com/TsCesar/Atajo/releases/download/mapas-europa/', pais = (cc, n, b, zonas) => ({ v: 2, cc, n, k: 'Europa', datos: '2026-12-22', t: 1, b, base, zonas });
   const es = [-9.5, 36, 3.4, 43.8], pt = [-9.6, 36.9, -6.1, 42.2], j = (o) => Buffer.from(JSON.stringify(o));

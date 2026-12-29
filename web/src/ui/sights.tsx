@@ -25,7 +25,8 @@ import { isFav, settings, toggleFav } from '../state/settings.ts';
 import { CATEGORIES } from '../api/overpass.ts';
 import type { Place } from '../types.ts';
 import { bboxOf, dist, type LngLat } from '../util/geo.ts';
-import { openState, prettyHours } from '../util/hours.ts';
+import { prettyHours } from '../util/hours.ts';
+import { openAt } from '../util/zone.ts';
 import { Btn, Icon, Modal, Row, Sheet, Spinner, type IconName } from './kit.tsx';
 import { Page } from './panels.tsx';
 import { openUrl } from './place.tsx';
@@ -291,7 +292,7 @@ export function SightPage({ s }: { s: Sight }) {
     void Promise.all([closest('train', s.at, 2500, 2, g), closest('bus', s.at, 2500, 2, g)]).then(([x, y]) => (transit.value = [...x, ...y].sort((p, q) => dist(p.at, s.at) - dist(q.at, s.at)))).catch(() => {});
     return () => { c.abort(); if (guide.value?.id === s.id) stopGuide(); };
   }, [s.id]);
-  const p = placeOf(s), oh = s.hours ? openState(s.hours, new Date(), whereOf(s.at)) : null, g = guide.value?.id === s.id ? guide.value : null, m = markOf(s), why = whyVisit(s, { from: at ?? undefined });
+  const p = placeOf(s), oh = s.hours ? openAt(s.hours, s.at) : null, g = guide.value?.id === s.id ? guide.value : null, m = markOf(s), why = whyVisit(s, { from: at ?? undefined });
   const text = story.value?.text ?? s.summary, near = (tour.value?.list ?? []).filter((x) => x.id !== s.id && dist(x.at, s.at) < 1200).sort((a, b) => dist(a.at, s.at) - dist(b.at, s.at)).slice(0, 10);
   const cred = (s as { credit?: { author: string; license: string; page: string } }).credit, speech = [s.name, text ?? s.description, deep.value?.historia].filter(Boolean).join('. ');
   const share = () => { const t = `${s.name}${s.town ? `, ${s.town}` : ''}\n${story.value?.url ?? s.website ?? `https://www.openstreetmap.org/?mlat=${s.at[1].toFixed(5)}&mlon=${s.at[0].toFixed(5)}#map=17/${s.at[1].toFixed(5)}/${s.at[0].toFixed(5)}`}`; if (host) host.share(s.name, t); else navigator.share?.({ title: s.name, text: t }).catch(() => {}); };

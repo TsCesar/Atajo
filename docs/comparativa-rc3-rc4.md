@@ -5,11 +5,35 @@ las de su propio informe o, si pone «hoy», las de su código ejecutado a la ve
 
 ## 1. En una página
 
-⟦resumen⟧
+- **Buscador**: con 582 búsquedas nuevas, el primero es el bueno en el 66,5 % (RC3, 55,5 %) y los falsos exactos bajan del 15,1 al 3,3 %. No llega al 90 % ni al 1 % que
+  pedía el encargo: casi uno de cada tres sitios no estaba en ningún dato abierto de los que usa.
+- **Mapas sin conexión**: de 87 a 235 países y territorios, todos los del catálogo.
+- **Actualizar los lugares** de un país baja solo los cambios: 0,9 MB en vez de 71,7 en Portugal, una semana después.
+- **Mover el mapa** cuesta entre un 14 y un 21 % menos de procesador, y escribir una búsqueda ya no para la pantalla. Medido en un ordenador.
+- **Quince defectos que también tenía la RC3**, corregidos: listas a medias, cierres de la aplicación, islas sin mapa, el país de al lado vacío… Uno a uno, en
+  [`pruebas.md`](pruebas.md#4-lo-que-han-encontrado).
+- **Lo que no ha cambiado**: nadie la ha usado en un teléfono, un coche ni un camión.
 
 ## 2. Buscador
 
-⟦banco⟧
+| | Primero correcto | Entre los cinco | Falsos exactos |
+| --- | ---: | ---: | ---: |
+| **Segundo juego de búsquedas nuevas** (582), RC3 | 55,5 % | 62,0 % | 15,1 % |
+| El mismo, RC4 | **66,5 %** | **73,2 %** | **3,3 %** |
+| Solo los mercados principales (355), RC3 | 61,7 % | 69,9 % | 13,2 % |
+| Los mismos, RC4 | **71,5 %** | **78,9 %** | **1,7 %** |
+| Primer juego de búsquedas nuevas (606), RC3 | 52,8 % | 57,9 % | 15,2 % |
+| El mismo, con la RC4 de esa mañana | 58,6 % | 65,5 % | 4,6 % |
+| Validación de la RC3 (311; ya conocida, no vale como prueba ciega), RC3 | 85,9 % | 89,1 % | 6,1 % |
+| La misma, RC4 | 91,6 % | 93,6 % | 1,3 % |
+
+| Segundo juego | RC3 | RC4 |
+| --- | ---: | ---: |
+| Búsquedas sin ningún resultado | 61 (10,5 %) | **13 (2,2 %)** |
+| Se presenta seguro del primero | 66,5 % | 46,9 % |
+| Cuando está seguro, acierta | 77,3 % | **93,0 %** |
+| Hasta el resultado buscado, mediana | **0,21 s** | 0,25 s |
+| Peticiones por búsqueda | **17,3** | 35,6 |
 
 Detalle, por países, tipos y fuentes, en [`busqueda.md`](busqueda.md).
 
@@ -51,7 +75,14 @@ La columna de la RC3 es lo que baja su forma de actualizar, medida con los mismo
 
 ## 5. Rendimiento
 
-⟦rendimiento⟧
+| Medianas de cinco vueltas | RC3 | RC4 |
+| --- | ---: | ---: |
+| Imágenes por segundo moviendo el mapa: móvil / modesto / tablet 10" / tablet 12" | 31 / 30 / 11 / 10 | **36** / 32 / **15** / **12** |
+| Procesador en los mismos gestos (s) | 16,0 / 15,4 / 36,6 / 43,3 | **13,8** / 13,7 / **28,8** / **34,4** |
+| Memoria viva (MB) | **11,6** / **12,6** / 17,4 / 20,2 | 12,2 / 13,0 / **16,6** / **18,7** |
+| Hasta ver la interfaz (ms) | 337 / **429** / 361 / 345 | 352 / 464 / 362 / 356 |
+
+En negrita, la mejor de las dos cuando los intervalos no se cruzan.
 
 Medido en un ordenador sin tarjeta gráfica, las dos versiones alternadas: **compara versiones, no dice cómo irá en un teléfono**. Detalle, en
 [`rendimiento.md`](rendimiento.md).
@@ -84,7 +115,14 @@ Medido en un ordenador sin tarjeta gráfica, las dos versiones alternadas: **com
 
 ## 8. Lo que ha empeorado o cuesta más
 
-⟦peor⟧
+- **Pregunta más.** Está seguro del primero en el 47 % de las búsquedas nuevas, y la RC3 en el 67 %. Es a propósito: muchas de aquellas seguridades eran falsas. Se paga con
+  una pulsación más en búsquedas que ya acertaban.
+- **Más peticiones por búsqueda**: 36 frente a 17, casi todas lecturas de unos kB de los paquetes propios. La búsqueda completa tarda 0,99 s en vez de 0,72 (mediana), aunque el
+  primer resultado sale casi igual de pronto.
+- **La interfaz aparece un poco más tarde en los móviles**: entre 15 y 35 milésimas.
+- **Medio megabyte más de memoria en los móviles.**
+- **Con un mapa descargado se gasta algo de red** junto a las fronteras y al alejar mucho el mapa, para completar el país de al lado. Antes salía vacío.
+- **Más que mantener**: 235 países y registros de más sitios que actualizar, con máquinas gratuitas que tienen límite de tiempo.
 
 ## 9. Lo que sigue igual
 

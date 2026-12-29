@@ -11,6 +11,7 @@ import type { Route } from '../types.ts';
 import { isHoliday } from '../util/holidays.ts';
 import { secondsAt, type CalendarHit } from './calendar.ts';
 import { isLight, type Truck } from './rules.ts';
+import { thereIn } from '../util/zone.ts';
 
 type Span = [number, number]; // minutos del día
 interface Ban {
@@ -46,7 +47,7 @@ const NONE = new Set(['BE']);
 
 /** ¿Hay prohibición general en ese país en ese momento? */
 export function banned(cc: string, t: number): boolean {
-  const b = BANS[cc], d = new Date(t), m = d.getHours() * 60 + d.getMinutes();
+  const b = BANS[cc], d = thereIn(cc, t), m = d.getHours() * 60 + d.getMinutes();
   if (!b) return false;
   const x = b.extra?.[d.getFullYear()];
   return b.on(d, (q) => isHoliday(cc, q)).some(([a, z]) => m >= a && m < z) || (!!x && x.days.includes(iso(d)) && m >= x.h[0] && m < x.h[1]);

@@ -12,13 +12,13 @@ import { fixesOf } from '../state/corrections.ts';
 import { enabled } from '../state/features.ts';
 import { addStop, session } from '../state/nav.ts';
 import { activeTruck } from '../state/truck.ts';
-import { whereOf } from '../api/world.ts';
 import { isWeak, monthText, recent, stateOf } from '../util/live.ts';
 import { facts } from '../util/facts.ts';
 import { isFav, saved, settings, toggleFav } from '../state/settings.ts';
 import type { Place } from '../types.ts';
 import { dist } from '../util/geo.ts';
-import { openNow, openState, prettyHours } from '../util/hours.ts';
+import { openNow, prettyHours } from '../util/hours.ts';
+import { openAt } from '../util/zone.ts';
 import { Btn, Icon, Row, Sheet, Spinner, type IconName } from './kit.tsx';
 
 export const openUrl = (u: string) => (host ? host.open(u) : void window.open(u, '_blank'));
@@ -48,7 +48,7 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
     if (t.wikipedia) wiki(t).then((w) => (info.value = w)).catch(() => {});
   }, [t.wikipedia]);
   const phone = t.phone ?? t['contact:phone'], web = t.website ?? t['contact:website'], oh = t.opening_hours;
-  const open = oh ? openState(oh, new Date(), whereOf(p.at)) : null, live = p.live ? stateOf(p.live, undefined, isWeak(p)) : null;
+  const open = oh ? openAt(oh, p.at) : null, live = p.live ? stateOf(p.live, undefined, isWeak(p)) : null;
   // Un sitio cerrado o en duda no se anuncia como «Abierto»
   const shut = live && (live.tone === 'bad' || live.tone === 'doubt') ? live.text : '';
   const checking = useSignal(false), mine = fixesOf(p), sight = useSignal<Sight | null>(null);

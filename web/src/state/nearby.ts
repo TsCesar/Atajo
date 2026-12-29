@@ -11,7 +11,7 @@ import { signal } from '@preact/signals';
 import { alongRoute, around, inArea, overpassRaw, within, type Category } from '../api/overpass.ts';
 import { stations } from '../api/fuel.ts';
 import { inSpain, provincesAlong } from '../api/spain.ts';
-import { countryBox, countryName, whereOf } from '../api/world.ts';
+import { countryBox, countryName } from '../api/world.ts';
 import { timeAt } from '../api/routing.ts';
 import { atlas, getPointer, packInfo } from '../atlas/live.ts';
 import type { AtlasMuni, Area, Finder } from '../atlas/set.ts';
@@ -28,7 +28,8 @@ import { fold } from '../search/text.ts';
 import type { FuelStation, Place } from '../types.ts';
 import { noFilters, passes, type Facets, type Filters, type Offer } from '../util/facts.ts';
 import { Line, bboxOf, dist, inBbox, padBbox, simplify, type BBox, type LngLat } from '../util/geo.ts';
-import { ministryHours, openNow, openState } from '../util/hours.ts';
+import { ministryHours, openNow } from '../util/hours.ts';
+import { openAt } from '../util/zone.ts';
 import { split } from '../util/live.ts';
 import { findPlace } from '../api/search.ts';
 import { fix } from './location.ts';
@@ -480,7 +481,7 @@ export function showWeak() {
 export function facetsOf(p: Place, at: LngLat, route: boolean): Facets {
   const t = p.tags ?? {};
   const oh = t.opening_hours ?? (p.fuel?.hours ? ministryHours(p.fuel.hours) ?? undefined : undefined);
-  const x: Facets = { tags: t, open: oh ? openNow(openState(oh, new Date(), whereOf(p.at))) : null, meters: route ? aheadOf(p) ?? 0 : dist(at, p.at), price: p.fuel?.prices[settings.value.fuel] };
+  const x: Facets = { tags: t, open: oh ? openNow(openAt(oh, p.at)) : null, meters: route ? aheadOf(p) ?? 0 : dist(at, p.at), price: p.fuel?.prices[settings.value.fuel] };
   const ses = session.value, s = nav.value;
   if (route && ses && s) {
     const ahead = aheadOf(p) ?? 0, r = ses.route;

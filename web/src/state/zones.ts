@@ -5,6 +5,7 @@ import { secondsAt } from '../truck/calendar.ts';
 import type { Hazard, Mode, Route } from '../types.ts';
 import { settings } from './settings.ts';
 import { activeTruck } from './truck.ts';
+import { thereAt } from '../util/zone.ts';
 
 /** El vehículo con el que se va, visto por lo que contamina; null a pie o en bici. */
 export function emitter(mode: Mode): Emitter | null {
@@ -33,7 +34,7 @@ export interface ZoneView { h: LezHit; v: Verdict }
 export function zonesOf(r: Route, from = Date.now()): ZoneView[] {
   const e = emitter(r.mode);
   // La misma zona publicada en varios trozos sale una vez, con lo más restrictivo que diga alguno
-  const l = e ? (r.zones ?? []).map((h) => ({ h, v: judge(h, e, new Date(from + secondsAt(r, h.d) * 1000)) })) : [], rank = { no: 0, duda: 1, norma: 2, si: 3 };
+  const l = e ? (r.zones ?? []).map((h) => ({ h, v: judge(h, e, thereAt(r.line.at(h.d).p, from + secondsAt(r, h.d) * 1000)) })) : [], rank = { no: 0, duda: 1, norma: 2, si: 3 };
   return l.filter((x) => { const same = l.filter((y) => y.h.z.cc === x.h.z.cc && y.h.z.n && y.h.z.n === x.h.z.n).sort((a, b) => rank[a.v.can] - rank[b.v.can] || a.h.d - b.h.d); return !same.length || same[0] === x; });
 }
 /** Avisos en marcha: solo las zonas donde no se puede entrar o no se sabe. */

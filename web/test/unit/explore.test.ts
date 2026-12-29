@@ -75,8 +75,9 @@ test('precio y protección: solo lo que dicen las etiquetas', () => {
 
 test('por qué visitarlo: hechos de las fuentes, nada inventado', () => {
   const s = mk('Prado', off(300, 0), { kind: 'cultura', bytes: 120000, sources: ['Wikipedia', 'OpenStreetMap'], price: 15, hours: 'Mo-Su 10:00-20:00', wheelchair: 'sí', heritage: 'Bien de Interés Cultural' });
-  const w = whyVisit(s, { from: C, now: new Date('2026-12-22T12:00:00').getTime() });
-  assert.deepEqual(w, ['Bien de Interés Cultural', 'Muy documentado', 'Entrada: 15 €', 'Abierto, cierra a las 20:00', 'Accesible en silla de ruedas', 'A 300 m']);
+  const w = whyVisit(s, { from: C, now: new Date('2026-12-22T12:00:00+01:00').getTime() });
+  // Con el teléfono en otro huso añade «hora de allí»
+  assert.deepEqual(w.map((x) => x.replace(', hora de allí', '')), ['Bien de Interés Cultural', 'Muy documentado', 'Entrada: 15 €', 'Abierto, cierra a las 20:00', 'Accesible en silla de ruedas', 'A 300 m']);
   assert.ok(!/Wikipedia|OpenStreetMap/.test(w.join()), 'los motivos no nombran proveedores');
   assert.deepEqual(whyVisit(mk('x', off(5000, 0))), [], 'sin datos no hay motivo que inventar');
 });
