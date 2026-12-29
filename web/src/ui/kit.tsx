@@ -149,7 +149,7 @@ export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, 
   useEffect(() => setAt(start), [id, start]);
   useEffect(() => {
     // El mapa centra lo que queda a la vista, no lo que tapa la hoja
-    view.insets = side ? { top: safe.value.top + 20, right: safe.value.right + 70, bottom: safe.value.bottom + 20, left: safe.value.left + Math.min(420, size.value.w * 0.46) } : { top: safe.value.top + above, right: 14, bottom: Math.min(h, H * 0.56), left: 14 };
+    view.insets = side ? { top: safe.value.top + 20, right: safe.value.right + 70, bottom: safe.value.bottom + 20, left: safe.value.left + SIDE_GAP + Math.min(440, size.value.w * 0.42) + 6 /* lo que ocupa .sheet.side */ } : { top: safe.value.top + above, right: 14, bottom: Math.min(h, H * 0.56), left: 14 };
     document.documentElement.style.setProperty('--sheet', side ? '0px' : `${Math.min(h, H * 0.56)}px`);
   }, [h, side, H, above]);
 

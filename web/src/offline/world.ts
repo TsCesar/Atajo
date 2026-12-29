@@ -146,15 +146,20 @@ export function zonesOfRegion(d: CountryDetail, r: Region, towns: LngLat[]): Wor
   return [...n].filter(([, k]) => k >= all * 0.2).map(([z]) => z);
 }
 export const sizeOf = (z: WorldZone) => Object.values(z.files).reduce((s, f) => s + f[1], 0);
-/** País publicado y zona de un punto. */
+/**
+ * País publicado y zona de un punto. El contorno va a grandes rasgos y no recoge todos los islotes (Miami Beach, Patmos): si no lo tiene
+ * ninguna, vale la más cercana de las que lo abarcan con su recuadro.
+ */
 export async function zoneAt(at: LngLat): Promise<{ country: WorldCountry; detail: CountryDetail; zone: WorldZone } | null> {
   const { world } = await loadWorld(), own = countryAt(at);
+  let near: { gap: number; z: { country: WorldCountry; detail: CountryDetail; zone: WorldZone } | null } = { gap: 60000, z: null };
   // Primero, el país donde cae el punto: el recuadro de Francia, con ultramar, abarca León
   for (const c of (world?.paises ?? []).filter((p) => at[0] >= p.b[0] && at[0] <= p.b[2] && at[1] >= p.b[1] && at[1] <= p.b[3]).sort((a, b) => Number(b.cc === own) - Number(a.cc === own) || (a.b[2] - a.b[0]) * (a.b[3] - a.b[1]) - (b.b[2] - b.b[0]) * (b.b[3] - b.b[1]))) {
     const d = await loadCountry(c), z = d?.zonas.filter((x) => zoneHas(x, at)).sort((a, b) => (a.b[2] - a.b[0]) - (b.b[2] - b.b[0]))[0];
     if (d && z) return { country: c, detail: d, zone: z };
+    for (const x of z || !d ? [] : d.zonas) if (at[0] >= x.b[0] && at[0] <= x.b[2] && at[1] >= x.b[1] && at[1] <= x.b[3]) { const gap = zoneGap(x, at); if (gap < near.gap) near = { gap, z: { country: c, detail: d!, zone: x } }; }
   }
-  return null;
+  return near.z;
 }
 /** Zonas por las que pasa una línea (corredor de una ruta), de cualquier país publicado. */
 export async function zonesAlong(coords: LngLat[]): Promise<{ detail: CountryDetail; zone: WorldZone }[]> {

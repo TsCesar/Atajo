@@ -217,8 +217,8 @@ function snapIn(g: Graph, p: P, mode: Mode | null, radius: number, heading: numb
           const pr = project(g, e, p);
           if (pr.d > radius) continue;
           const c2 = cls(g, e), motor = !!mode && motorized(mode);
-          // Mejor la calle de verdad que el aparcamiento o la pista de al lado
-          const score = pr.d + (motor && (c2 === 'service' || c2 === 'track') ? 15 : 0) + (motor && c2 === 'motorway' ? 10 : 0);
+          // Mejor la calle de verdad que el aparcamiento o la pista de al lado, y el muelle que la línea del transbordador
+          const score = pr.d + (motor && (c2 === 'service' || c2 === 'track') ? 15 : 0) + (motor && c2 === 'motorway' ? 10 : 0) + (wayFlags(g, e) & F_FERRY ? 60 : 0);
           if (!found.best || score < found.best.score) found.best = { e, ...pr, score };
         }
       }
@@ -463,6 +463,9 @@ interface Piece { e: number; start: number; end: number }
 /** Un tramo de la ruta (entre dos paradas) en formato OSRM. */
 function legJson(g: Graph, path: number[], A: Snap, B: Snap, mode: Mode) {
   const bit = MODE_BIT[mode], motor = motorized(mode);
+  // Salir o llegar justo en un cruce (o en un muelle) no es una etapa de cero metros
+  while (path.length > 1 && g.edgeLen[path[0]] - A.t < 0.5) { path = path.slice(1); A = { ...A, e: path[0], t: 0 }; }
+  while (path.length > 1 && B.t < 0.5) { path = path.slice(0, -1); const e = path[path.length - 1]; B = { ...B, e, t: g.edgeLen[e] }; }
   const coords: P[] = [];
   const an = { maxspeed: [] as object[], duration: [] as number[], distance: [] as number[] };
   const pieces: Piece[] = [];

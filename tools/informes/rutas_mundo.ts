@@ -26,9 +26,9 @@ function detail(cc: string) {
   return det.get(cc);
 }
 /** Las calles de una zona o una red: solo esa parte del fichero publicado, comprobada con su huella. */
-function graph(z: any): Buffer {
+function graph(z: any, base: string): Buffer {
   const [off, len, sha] = z.files['routing.bin.gz'], f = `${dir}/${z.id}-${z.v}-routing.gz`, ok = () => fs.existsSync(f) && createHash('sha256').update(fs.readFileSync(f)).digest('hex') === sha;
-  if (!ok()) curl((z.base ?? BASE) + z.f, f, `${off}-${off + len - 1}`);
+  if (!ok()) curl(base + z.f, f, `${off}-${off + len - 1}`);
   if (!ok()) throw new Error(`${z.id}: no cuadra con su huella`);
   return zlib.gunzipSync(fs.readFileSync(f));
 }
@@ -66,7 +66,7 @@ const n = (x: number) => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, 
 for (const [que, stops, por = []] of ROUTES) {
   const name = stops.map((s) => s[0]).join(' – '); bufs.clear(); R.unload();
   try {
-    const man: any[] = [], add = (z: any, kind: string, cc: string) => { if (man.some((x) => x.id === z.id)) return; bufs.set(`${z.id}/routing.bin`, graph(z)); man.push({ format: 1, id: z.id, name: z.n, kind, cc, bbox: z.b, version: z.v, outline: z.p, modes: ['car', 'moto', 'bike', 'foot'], files: { 'routing.bin.gz': { size: 1, sha256: '' } }, ...(z.ccs ? { ccs: z.ccs } : {}) }); };
+    const man: any[] = [], add = (z: any, kind: string, cc: string) => { if (man.some((x) => x.id === z.id)) return; bufs.set(`${z.id}/routing.bin`, graph(z, cc ? detail(cc).base : z.base)); man.push({ format: 1, id: z.id, name: z.n, kind, cc, bbox: z.b, version: z.v, outline: z.p, modes: ['car', 'moto', 'bike', 'foot'], files: { 'routing.bin.gz': { size: 1, sha256: '' } }, ...(z.ccs ? { ccs: z.ccs } : {}) }); };
     for (const [s, cc, x, y] of stops) { const z = detail(cc).zonas.find((q: any) => zoneHas(q, [x, y])); if (!z) throw new Error(`${s}: ninguna zona la contiene`); add(z, 'zona', cc); }
     const ccs = [...new Set([...stops.map((s) => s[1]), ...por])];
     if (ccs.length === 1 && detail(ccs[0]).red) add(detail(ccs[0]).red, 'red', ccs[0]);

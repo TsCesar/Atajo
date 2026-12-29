@@ -359,6 +359,8 @@ class MapView {
   bounds(b: BBox, o: { animate?: boolean; maxZoom?: number } = {}) {
     const pad = { top: this.insets.top + 34, right: this.insets.right + 30, bottom: this.insets.bottom + 26, left: this.insets.left + 30 };
     this.setFollow('none');
+    // El motor antiguo suma al margen pedido el que ya tiene el mapa: con el panel alto no cabía nada y se quedaba donde estaba
+    if (__GL1__) { const p = this.map.getPadding() as typeof pad; for (const k of ['top', 'right', 'bottom', 'left'] as const) pad[k] -= p[k] ?? 0; }
     this.map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: pad, absolutePadding: true, maxZoom: o.maxZoom ?? 16, pitch: 0, bearing: 0, duration: o.animate === false ? 0 : 700 } as any);
   }
 

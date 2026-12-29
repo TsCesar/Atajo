@@ -107,6 +107,20 @@ await test('parar por el camino y compartir la llegada', async () => {
   await p.click('.modal .cats button >> nth=0'); await p.waitForSelector('.modal .row .price'); const t = await p.innerText('.modal .row >> nth=0'); assert.match(t, /€/); assert.match(t, /en \d/);
   await p.click('.modal .row >> nth=0'); await p.waitForTimeout(1500); assert.equal(await p.locator('.modal').count(), 0); assert.equal(await p.locator('.stop-pin').count(), 2); return p;
 });
+await test('la ruta entera se ve en el hueco que deja el panel, de pie, tumbado y en tablet', async () => {
+  let last;
+  for (const [w, h] of [[360, 740], [740, 360], [1280, 800]]) {
+    const p = await open({ w, h }); await plan(p, [-3.62, 40.4522]); await p.waitForTimeout(1200);
+    const r = await p.evaluate(async () => {
+      const v = window.__mapa, m = v.map, c = m.getCanvas().getBoundingClientRect(); for (let i = 0; i < 80 && m.isMoving(); i++) await new Promise((ok) => setTimeout(ok, 50));
+      const pts = v.route.line.slice(0, v.route.line.length).map((q) => m.project(q)).map((q) => [q.x + c.left, q.y + c.top]), out = pts.filter(([x, y]) => x < 0 || y < 0 || x > innerWidth || y > innerHeight).length, under = pts.filter(([x, y]) => document.elementFromPoint(x, y)?.closest('.sheet')).length;
+      const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]); return { n: pts.length, out, under, w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+    });
+    assert.ok(r.n > 5 && !r.out && !r.under, `${w}×${h}: ${JSON.stringify(r)}`); assert.ok(r.w > 0.25 * Math.min(w, h) || r.h > 0.2 * h, `${w}×${h}: se ve muy pequeña ${JSON.stringify(r)}`);
+    last = p;
+  }
+  return last;
+});
 await test('corte de carretera: propone una ruta que lo esquiva', async () => {
   const good = path(A, [-3.62, 40.4522]), m = Math.floor(good.length * 0.55), cut = good[m], cut2 = good[m + 2];
   const p = await open({ world: { extra: () => [{ start: '2026-12-16T07:00:00+01:00', cause: 'roadMaintenance', det: ['roadMaintenanceType', 'roadworks'], manage: 'roadClosed', road: '', at: { lng: cut[0], lat: cut[1], km: 5 }, to: { lng: cut2[0], lat: cut2[1], km: 5.2 } }] } });
@@ -730,7 +744,8 @@ await test('lugares publicados: todo el municipio, sin cerrados, lo dudoso apart
 });
 /** Lo que el mapa tiene dibujado de los resultados: los sitios, y los grupos que se ven. */
 const enMapa = (p) => p.evaluate(async () => { const m = window.__mapa.map, d = await m.getSource('places').getData?.(); return { puntos: (d?.features ?? m.getSource('places')._data?.features ?? []).map((f) => f.properties.id), elegido: ((await m.getSource('place-sel').getData?.()) ?? m.getSource('place-sel')._data)?.features?.[0]?.properties.id, grupos: m.queryRenderedFeatures({ layers: ['places-group'] }).length, zoom: m.getZoom() }; });
-const pantalla = (p, at) => p.evaluate((c) => { const m = window.__mapa.map, q = m.project(c), r = m.getCanvas().getBoundingClientRect(); return { x: q.x + r.left, y: q.y + r.top }; }, at);
+/** Dónde está un punto del mapa en la pantalla, con el mapa ya quieto: a mitad de un encuadre, el dedo iría a otro sitio. */
+const pantalla = (p, at) => p.evaluate(async (c) => { const m = window.__mapa.map; for (let i = 0; i < 80 && m.isMoving(); i++) await new Promise((ok) => setTimeout(ok, 50)); const q = m.project(c), r = m.getCanvas().getBoundingClientRect(); return { x: q.x + r.left, y: q.y + r.top }; }, at);
 await test('«veterinarios» e Intro, sin elegir nada: mapa y lista a la vez, de cerca a lejos y con los de al lado distinguidos', async () => {
   const p = await open({ world: { datos: lugares } }); calls.length = 0;
   await buscar(p, 'veterinarios'); await p.keyboard.press('Enter');
@@ -742,6 +757,8 @@ await test('«veterinarios» e Intro, sin elegir nada: mapa y lista a la vez, de
   assert.match(await p.innerText('.who'), /Todos 4[\s\S]*Madrid 3[\s\S]*Otros municipios 1/);
   // Los mismos, en el mapa
   let m = await enMapa(p); assert.equal(m.puntos.length, 4, JSON.stringify(m)); assert.ok(m.zoom > 11 && m.zoom < 16.6, `zoom ${m.zoom}`);
+  // Los tres del municipio, a la vista por encima de la lista
+  for (const q of [[-3.7051, 40.4159], [-3.7012, 40.4089], [-3.684, 40.411]]) { const s = await pantalla(p, q), top = (await p.locator('.sheet').boundingBox()).y; assert.ok(s.x > 0 && s.x < 393 && s.y > 30 && s.y < top, `fuera de la vista: ${JSON.stringify(s)}, la lista empieza en ${top}`); }
   // Un marcador: su ficha, con cómo llegar y añadirlo a un viaje; al volver, su fila marcada
   const at = await pantalla(p, [-3.7012, 40.4089]); await p.mouse.click(at.x, at.y - 14); await p.waitForSelector('.place h1:text-is("Centro Veterinario Lavapiés")');
   await p.waitForSelector('.acts >> text=Cómo llegar'); await p.waitForSelector('.acts [aria-label="Añadir como parada"]'); m = await enMapa(p); assert.equal(m.elegido, 'lp:g22');

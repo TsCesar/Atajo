@@ -8,8 +8,11 @@ Uso: zonas.py <CC> <nombre> <mun-CC.ndjson> <densidad.json> <salida>
 
 Un país pequeño es una zona. Uno grande se divide por sus regiones; si una región es demasiado grande se parte por
 donde se reparte la mitad de sus cruces, y si son muchas y pequeñas se juntan las vecinas. En España, provincias.
+
+Las divisiones no siempre cubren el país: Ceuta y Melilla no son provincias, y de Maldivas solo constaban unos atolones, sin la capital. Por eso
+lo que tiene calles y no cae en ninguna se añade después, si es del país (pais-CC.ndjson, junto a los municipios): véase `rescue`.
 """
-import json, math, re, sys, unicodedata
+import json, math, os, re, sys, unicodedata
 from shapely.geometry import shape, mapping, box, MultiPolygon, Point
 from shapely.ops import unary_union
 from shapely.prepared import prep
@@ -19,6 +22,9 @@ MAX = 560_000   # cruces por zona: unos 1,5 millones de tramos, 100-130 MB en me
 KM2 = 450_000   # y, en el norte, superficie: allí pesan los lagos, no las calles (Nunavut entero pasaba de los 2 GB de un fichero publicado)
 MARGIN = 0.03   # unos 3 km: las vías de la frontera quedan enteras en las dos zonas
 PROVINCES = {'ES'}  # el nivel habitual es la provincia
+FAR = 0.35      # más allá de unos 35 km, lo que no cae en ninguna división va en su propia zona y no estira la más cercana
+CELL = 0.025    # media celda de densidad.json
+TOWNS = None
 
 
 def slug(s):
@@ -26,8 +32,9 @@ def slug(s):
     return re.sub(r'[^a-z0-9]+', '-', ''.join(c for c in s if unicodedata.category(c) != 'Mn')).strip('-')[:40]
 
 
-def outline(g):
-    """Contorno a grandes rasgos (1 km), para saber en qué zona está un punto sin cargar su mapa."""
+def outline(g, cells=()):
+    """Contorno a grandes rasgos (1 km), para saber en qué zona está un punto sin cargar su mapa. De un archipiélago van las islas con calles,
+    primero las que más tienen: por superficie se perdían Miami Beach o Patmos detrás de islotes vacíos."""
     def enc(ring):
         o, pa, pb = '', 0, 0
         for x, y in ring:
@@ -38,9 +45,82 @@ def outline(g):
                 o += chr(d + 63)
             pa, pb = round(y * 100), round(x * 100)
         return o
-    g = g.simplify(0.01)
-    ps = sorted([g] if g.geom_type == 'Polygon' else list(g.geoms), key=lambda p: -p.area)
-    return [enc(p.exterior.coords) for p in ps[:25] if p.area > 0.0004 or p is ps[0]]
+    ps = [g] if g.geom_type == 'Polygon' else list(g.geoms)
+    if len(ps) > 1 and cells:
+        w = [0] * len(ps); t = STRtree(ps); c = [Point(x, y) for x, y, _ in cells]
+        a, b = t.query_nearest(c, max_distance=0.05, all_matches=False)
+        for k, i in zip(a, b):
+            w[i] += cells[k][2]
+        top = max(range(len(ps)), key=lambda i: ps[i].area)
+        ps = [ps[i] for i in sorted(range(len(ps)), key=lambda i: (i != top, -w[i], -ps[i].area)) if w[i] or ps[i].area > 0.0004][:80]
+    else:
+        ps = sorted(ps, key=lambda p: -p.area)[:80]
+    out = []
+    for p in ps:
+        q = p.simplify(0.01)
+        if q.geom_type != 'Polygon' or q.area < 0.0002:  # un islote: su recuadro, que un triángulo de 1 km no lo recoge
+            x0, y0, x1, y1 = p.bounds; q = box(x0 - .005, y0 - .005, x1 + .005, y1 + .005)
+        out.append(enc(q.exterior.coords))
+    return out
+
+
+def biggest(g):
+    """La mayor población que hay ahí, del nomenclátor de la aplicación."""
+    global TOWNS
+    if TOWNS is None:
+        c = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../web/public/ciudades.json'), encoding='utf-8')); TOWNS = sorted(zip(c['p'], c['x'], c['y'], c['n']), key=lambda t: -t[0])
+    x0, y0, x1, y1 = g.bounds
+    return next((n.split('|')[0] for _, x, y, n in TOWNS if x0 - .03 <= x / 1000 <= x1 + .03 and y0 - .03 <= y / 1000 <= y1 + .03 and g.distance(Point(x / 1000, y / 1000)) < 0.03), '')
+
+
+def rescue(zones, cells, lev, own):
+    """Lo que tiene calles y no cae en ninguna zona. Si es una región entera (Ceuta), zona propia con su nombre; si queda cerca de una zona, o el
+    país es una sola, se le suma; si no (San Andrés, a 700 km de Colombia), zona propia con el nombre de lo que haya allí."""
+    tree = STRtree([z['g'] for z in zones]); pts = [Point(x, y) for x, y, _ in cells]
+    inside = set(tree.query(pts, predicate='intersects')[0].tolist())
+    out = [k for k in range(len(cells)) if k not in inside]
+    if not out:
+        return []
+    a, d = tree.query_nearest([pts[k] for k in out], return_distance=True, all_matches=False)
+    # El margen de cada zona ya recoge lo que asoma en la costa
+    out = [out[i] for i, x in zip(a[0].tolist(), d.tolist()) if x > 0.02]
+    if own is not None:
+        own = prep(own); out = [k for k in out if own.intersects(pts[k])]
+    left = {(round(cells[k][0] / 0.05 - .5), round(cells[k][1] / 0.05 - .5)): k for k in out}
+    square = lambda k: box(cells[k][0] - CELL - .002, cells[k][1] - CELL - .002, cells[k][0] + CELL + .002, cells[k][1] + CELL + .002)
+    said = []
+    # 1. Regiones enteras que el reparto no tiene
+    for r in lev['region'] + lev.get('country', []):
+        if len(zones) < 2:
+            break
+        hit = tree.query(r['g'], predicate='intersects')
+        if sum(zones[i]['g'].intersection(r['g']).area for i in hit) > 0.2 * r['g'].area:
+            continue
+        pr = prep(r['g'].buffer(0.02)); mine = [c for c, k in left.items() if pr.intersects(pts[k])]
+        w = sum(cells[left[c]][2] for c in mine)
+        if w >= 20:
+            zones.append({'name': r['name'], 'parent': '', 'g': unary_union([r['g'], *[square(left[c]) for c in mine]]), 'w': w}); said.append((r['name'], w, 'zona propia'))
+            for c in mine:
+                del left[c]
+    # 2. Lo demás, por grupos de celdas vecinas
+    n0 = len(zones)
+    while left:
+        todo = [next(iter(left))]; g = []
+        while todo:
+            c = todo.pop()
+            if c not in left:
+                continue
+            g.append(left.pop(c)); todo += [(c[0] + i, c[1] + j) for i in (-2, -1, 0, 1, 2) for j in (-2, -1, 0, 1, 2)]
+        w = sum(cells[k][2] for k in g); shape_ = unary_union([square(k) for k in g])
+        if w < 3:
+            continue
+        i = min(range(len(zones)), key=lambda i: zones[i]['g'].distance(shape_)); far = zones[i]['g'].distance(shape_); z = zones[i]
+        name = next((x['name'] for l in ('region', 'county') for x in lev[l] if x['g'].distance(shape_) < 0.02 and sum(cells[k][2] for k in g if x['g'].distance(pts[k]) < 0.02) > w / 2), '') or biggest(shape_)
+        if n0 == 1 or far <= FAR or w < 20 or not name:
+            z['g'] = unary_union([z['g'], shape_]); z['w'] += w; said.append((name or 'sin nombre', w, f"a {far * 111:.0f} km, con {z['name']}"))
+        else:
+            zones.append({'name': name, 'parent': '', 'g': shape_, 'w': w}); said.append((name, w, 'zona propia'))
+    return said
 
 
 def km2(g):
@@ -144,6 +224,15 @@ def main():
                 parent = regions.get(b['code'], '') if base is lev['county'] else ''
                 split(b['g'], b['c'], b['name'], parent)
     zones = [z for z in zones if z['w'] >= 20 or len(zones) == 1]
+    f = os.path.join(os.path.dirname(mun), os.path.basename(mun).replace('mun-', 'pais-'))
+    if os.path.exists(f):
+        P = [json.loads(l) for l in open(f, encoding='utf-8')]; own = unary_union([polys(shape(json.loads(r['g']) if isinstance(r['g'], str) else r['g'])) for r in P if r.get('g')])
+        # Un territorio con código propio que viene en los datos del país (Åland en los de Finlandia) cuenta como una región más
+        lev['country'] = [{'name': r['n'], 'g': polys(shape(json.loads(r['g']) if isinstance(r['g'], str) else r['g']))} for r in P if r['cc'] != cc and r['c'] == 'land' and r.get('g')]
+        for n, w, how in rescue(zones, cells, lev, own if not own.is_empty else None):
+            print(f'{cc}: fuera de las divisiones, {n}: {w} cruces, {how}')
+    else:
+        print(f'{cc}: sin el contorno del país no se busca lo que queda fuera de sus divisiones')
     seen = {}; ext = []; res = []
     for z in sorted(zones, key=lambda z: (z['parent'], z['name'])):
         i = f'{cc.lower()}-{slug(z["name"]) or "zona"}'; seen[i] = seen.get(i, 0) + 1
@@ -154,7 +243,7 @@ def main():
         ps = [g] if g.geom_type == 'Polygon' else list(g.geoms)
         ext.append({'output': f'{i}.osm.pbf', 'output_format': 'pbf', 'multipolygon': [[[[round(x, 5), round(y, 5)] for x, y in r.coords] for r in [p.exterior, *p.interiors]] for p in ps]})
         json.dump({'type': 'FeatureCollection', 'features': [{'type': 'Feature', 'properties': {}, 'geometry': mapping(g)}]}, open(f'{out}/z-{i}.geojson', 'w'))
-        res.append({'id': i, 'nombre': z['name'], 'region': z['parent'], 'bbox': [round(v, 4) for v in (x0, y0, x1, y1)], 'cruces': z['w'], 'contorno': outline(polys(z['g']))})
+        res.append({'id': i, 'nombre': z['name'], 'region': z['parent'], 'bbox': [round(v, 4) for v in (x0, y0, x1, y1)], 'cruces': z['w'], 'contorno': outline(polys(z['g']), [c for c in cells if x0 <= c[0] <= x1 and y0 <= c[1] <= y1])})
     json.dump({'extracts': ext}, open(f'{out}/osmium.json', 'w'))
     json.dump({'cc': cc, 'nombre': name, 'cruces': total, 'zonas': res}, open(f'{out}/zonas.json', 'w'), ensure_ascii=False, indent=1)
     print(f'{cc}: {total} cruces en {len(res)} zonas; la mayor, {max(r["cruces"] for r in res)}')

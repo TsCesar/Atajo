@@ -11,15 +11,15 @@ import { setOfflineRouting, type RouteRequest } from '../api/routing.ts';
 import { setOfflineSearch } from '../api/search.ts';
 import { host, on } from '../native/bridge.ts';
 import type { Place } from '../types.ts';
-import { parseGraph, type Graph } from './graph.ts';
+import { F_FERRY, MODE_BIT, parseGraph, wayFlags, type Graph } from './graph.ts';
 import { parseIndex, poisNear, reverseOffline, searchOffline, type OfflineIndex } from './geocoder.ts';
-import { approach, costsTo, joinsNear, OfflineRouteError, routeBetween, routeOffline } from './router.ts';
+import { approach, costsTo, joinsNear, OfflineRouteError, routeBetween, routeOffline, snap } from './router.ts';
 import { provinceAt } from '../api/spain.ts';
 import { countryAt } from '../api/world.ts';
 import { dist } from '../util/geo.ts';
 import { provinceSlug } from './espana.ts';
 import { closeMaps } from './pmtiles.ts';
-import { zoneAt, zoneGap, zoneHas } from './world.ts';
+import { loadWorld, netFor, zoneAt, zoneGap, zoneHas } from './world.ts';
 import { setLocalPacks } from '../atlas/live.ts';
 
 type P = [number, number];
@@ -171,6 +171,26 @@ export function unload(id?: string) {
   if (!id || indexCache?.id === id) indexCache = null;
 }
 
+/**
+ * La zona descargada de un punto. El contorno de una zona va a grandes rasgos y puede no recoger un islote aunque su mapa sí lo traiga:
+ * entonces vale la que tenga una calle a su lado.
+ */
+async function zoneOf(p: P, mode: RouteRequest['mode']): Promise<RegionManifest | undefined> {
+  const r = regionsAt(p)[0]?.r;
+  if (r) return r;
+  const l = withFile('routing.bin.gz').filter((x) => x.kind !== 'red' && x.outline && inside(x.bbox, p, 0)).map((x) => ({ x, gap: zoneGap({ p: x.outline, b: x.bbox }, p) })).filter((q) => q.gap < 150000).sort((a, b) => a.gap - b.gap);
+  for (const { x } of l.slice(0, 2)) if (snap(await graphFor(x.id), p, mode).length) return x;
+  return undefined;
+}
+/** La zona que tiene todos los puntos, islotes incluidos. */
+async function zoneOfAll(pts: P[], mode: RouteRequest['mode']): Promise<RegionManifest | null> {
+  const r = regionFor(pts);
+  if (r || pts.every((p) => regionsAt(p).length)) return r;
+  let one: RegionManifest | undefined;
+  for (const p of pts) { const z = await zoneOf(p, mode); if (!z || (one && one.id !== z.id)) return null; one = z; }
+  return one ?? null;
+}
+
 const truckOf = (r: RouteRequest) => (r.mode === 'truck' && r.truck ? { truck: { t: r.truck, when: r.when ?? new Date() } } : {});
 
 /**
@@ -178,7 +198,7 @@ const truckOf = (r: RouteRequest) => (r.mode === 'truck' && r.truck ? { truck: {
  * de salida, carreteras principales y calles de la de llegada. Con paradas, cada tramo por su cuenta.
  */
 export async function offlineRoute(r: RouteRequest): Promise<unknown | null> {
-  const pts = [...r.stops] as P[], reg = regionFor(pts), t = truckOf(r);
+  const pts = [...r.stops] as P[], reg = await zoneOfAll(pts, r.mode), t = truckOf(r);
   if (reg && (reg.modes.includes(r.mode) || r.mode === 'truck')) {
     const g = await graphFor(reg.id);
     try {
@@ -253,11 +273,12 @@ export function gapsBetween(a: P, b: P, have: string[]): string[] {
 
 /** Un tramo entre dos puntos, aunque estén en zonas o países distintos. `force`: por la red aunque compartan zona. */
 async function legBetween(r: RouteRequest, a: P, b: P, brg: number | null, force = false): Promise<any> {
-  const t = truckOf(r), base = { mode: r.mode, avoid: r.avoid, ...t }, one = force ? null : regionFor([a, b]);
+  const t = truckOf(r), base = { mode: r.mode, avoid: r.avoid, ...t }, one = force ? null : await zoneOfAll([a, b], r.mode);
   if (one) return routeOffline(await graphFor(one.id), { ...base, stops: [a, b], brg, exclude: r.exclude as P[] | undefined, areas: r.areas as P[][] | undefined });
   if (r.mode === 'bike' || r.mode === 'foot') throw new OfflineRouteError('Sin conexión, las rutas a pie y en bici solo se calculan dentro de una misma zona descargada.');
-  const A = regionsAt(a)[0]?.r, B = regionsAt(b)[0]?.r, net = nets(a, b, A?.cc, B?.cc);
+  const A = await zoneOf(a, r.mode), B = await zoneOf(b, r.mode), net = nets(a, b, A?.cc, B?.cc);
   const lack = [!A && await missingAt(a), !B && await missingAt(b), !net.length && 'las carreteras principales que unen las dos zonas'].filter(Boolean) as string[];
+  if (A && B && !net.length && (await apart(A, B))) { const sea = await bySea(r, a, b, A, B, brg); if (sea) return sea; }
   if (lack.length) throw new OfflineRouteError(`Para esta ruta sin conexión falta descargar ${lack.join(' y ')}. Puedes hacerlo en «Mapas sin conexión».`);
   let why: unknown;
   for (const n of net.slice(0, 2)) {
@@ -270,9 +291,73 @@ async function legBetween(r: RouteRequest, a: P, b: P, brg: number | null, force
       if (!(e instanceof OfflineRouteError)) throw e;
     }
   }
+  const sea = await bySea(r, a, b, A!, B!, brg);
+  if (sea) return sea;
   throw why;
 }
 
+/**
+ * Muelles al otro lado del mar. Las líneas de transbordador van enteras en las calles de las dos orillas: la de Barcelona a Palma está en la
+ * zona de Barcelona y en la de Mallorca, aunque de la otra orilla solo lleve el punto donde atraca. Uno por puerto.
+ */
+const ports = new WeakMap<Graph, Map<string, P[]>>();
+function farPorts(g: Graph, reg: RegionManifest, mode: RouteRequest['mode']): P[] {
+  const m = ports.get(g) ?? new Map<string, P[]>(); ports.set(g, m);
+  let l = m.get(mode);
+  if (!l) {
+    const bit = MODE_BIT[mode]; l = [];
+    for (let e = 0; e < g.edges; e++) {
+      if (!(wayFlags(g, e) & F_FERRY) || !(g.edgeAcc[e] & bit)) continue;
+      const v = g.edgeTo[e], q: P = [g.nodeLon[v] / 1e6, g.nodeLat[v] / 1e6];
+      if ((reg.outline ? !zoneHas({ p: reg.outline, b: reg.bbox }, q) : !inside(reg.bbox, q, 0)) && !l.some((x) => dist(x, q) < 300)) l.push(q);
+    }
+    m.set(mode, l);
+  }
+  return l;
+}
+const NO_SEA = 'Por tierra no hay camino con lo que tienes descargado, y has pedido evitar los ferris.';
+let atSea = false;
+/**
+ * Cuando por tierra no se llega: hasta un puerto, en transbordador y hasta el destino, con las zonas de los dos puertos descargadas. Si solo
+ * falta la del puerto, el error dice cuál. No sabe de horarios ni de billetes: el tiempo es el de la travesía.
+ */
+async function bySea(r: RouteRequest, a: P, b: P, A: RegionManifest, B: RegionManifest, brg: number | null): Promise<any | null> {
+  if (atSea) return null;
+  const o = { mode: r.mode, avoid: { ...r.avoid, ferries: false }, ...truckOf(r) }, ga = await graphFor(A.id), gb = B.id === A.id ? ga : await graphFor(B.id);
+  const from = farPorts(ga, A, r.mode), to = farPorts(gb, B, r.mode), near = (l: P[], p: P) => [...l].sort((x, y) => dist(x, p) - dist(y, p)).slice(0, 5), at = (q: P) => regionsAt(q)[0]?.r;
+  // Lo que se tarda por tierra hasta un puerto, a ojo: solo sirve para probar primero los que tienen sentido
+  const land = (x: P, y: P) => (dist(x, y) * 1.3) / 22, best = <T extends { w: number }>(l: T[]) => l.filter((x) => Number.isFinite(x.w)).sort((x, y) => x.w - y.w);
+  const part = async (id: string, x: P, y: P, first = false) => routeOffline(await graphFor(id), { ...o, stops: [x, y], ...(first ? { brg } : {}) });
+  // 1. Una línea entre las dos zonas: la que menos tarda en total
+  const all = [...near(to.filter((q) => at(q)?.id === A.id), a), ...near(from.filter((q) => at(q)?.id === B.id), b)];
+  if (all.length) {
+    const ca = costsTo(ga, a, all, { ...o, brg }), cb = costsTo(gb, b, all, o, true), one = best(all.map((q, i) => ({ q, w: ca[i] + cb[i] })))[0];
+    if (one && r.avoid.ferries) throw new OfflineRouteError(NO_SEA);
+    if (one) return joinRoutes([await part(A.id, a, one.q, true), await part(B.id, one.q, b)]);
+  }
+  // 2. El puerto está en otra zona: hasta él, por tierra
+  atSea = true;
+  try {
+    const f = near(from, b), t = near(to, a), cf = costsTo(ga, a, f, { ...o, brg }), ct = costsTo(gb, b, t, o, true);
+    const plans = best<{ w: number; go: () => Promise<any[]>; q: P[] }>([
+      ...t.map((q, i) => ({ w: land(a, q) + ct[i], q: [q], go: async () => [await legBetween(r, a, q, brg), await part(B.id, q, b)] })),
+      ...f.map((q, i) => ({ w: cf[i] + land(q, b), q: [q], go: async () => [await part(A.id, a, q, true), await legBetween(r, q, b, null)] })),
+      ...f.slice(0, 3).flatMap((x, i) => t.slice(0, 3).map((y, k) => ({ w: cf[i] + land(x, y) + ct[k], q: [x, y], go: async () => [await part(A.id, a, x, true), await legBetween(r, x, y, null), await part(B.id, y, b)] }))),
+    ]);
+    if (plans.length && r.avoid.ferries) throw new OfflineRouteError(NO_SEA);
+    for (const x of plans.filter((y) => y.q.every(at)).slice(0, 3)) { try { return joinRoutes(await x.go()); } catch (e) { if (!(e instanceof OfflineRouteError)) throw e; } }
+    // Hay transbordador, pero no lo que rodea a su puerto
+    const lack = plans.find((y) => y.q.length === 1 && !at(y.q[0]));
+    if (lack && !plans.some((y) => y.q.every(at))) throw new OfflineRouteError(`Por tierra no se llega. Para ir en ferry sin conexión falta descargar ${await missingAt(lack.q[0])}, donde está el puerto. Puedes hacerlo en «Mapas sin conexión».`);
+    return null;
+  } finally { atSea = false; }
+}
+/** Dos países que ninguna red de carreteras une (España y Marruecos): faltar la red no es que falte por descargar. */
+async function apart(A: RegionManifest, B: RegionManifest): Promise<boolean> {
+  if (!A.cc || !B.cc || A.cc === B.cc) return false;
+  const { world } = await loadWorld().catch(() => ({ world: null }));
+  return !world || !netFor(world, [A.cc, B.cc]);
+}
 /** Punto de la línea recta donde se sale de la zona. */
 function borderPoint(A: RegionManifest, a: P, b: P): P {
   const has = (p: P) => (A.outline ? zoneHas({ p: A.outline, b: A.bbox }, p) : inside(A.bbox, p, 0));

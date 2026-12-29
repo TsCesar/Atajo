@@ -4,6 +4,7 @@
 Uso: overture.py <carpeta> <CC,CC,…|mundo> [--release AAAA-MM-DD.N] [--anterior]
   <carpeta>/ov-<CC>.ndjson    lugares (con todas las fuentes que los respaldan y su fecha)
   <carpeta>/mun-<CC>.ndjson   municipios con su contorno simplificado
+  <carpeta>/pais-<CC>.ndjson  el país entero con sus aguas (y los territorios de --tambien), a grandes rasgos: para zonas.py
   <carpeta>/release.txt       versión usada
 La copia pública está en S3, sin cuenta ni clave. `--anterior` usa la penúltima versión (para probar la
 detección de cambios con datos reales).
@@ -28,6 +29,7 @@ def main():
     ap.add_argument('--places', default='', help='parquet local (pruebas)'); ap.add_argument('--areas', default='')
     ap.add_argument('--bbox', default='', help='oeste,sur,este,norte: solo se leen los trozos de S3 de esa zona')
     ap.add_argument('--solo-contornos', action='store_true', help='solo municipios y regiones')
+    ap.add_argument('--tambien', default=os.environ.get('TAMBIEN', ''), help='territorios con código propio que van en los datos del país: FI con AX')
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     rel = a.release or ('local' if a.places else releases()[-2 if a.anterior else -1])
@@ -82,6 +84,13 @@ def main():
             con.execute(f"COPY (SELECT * FROM m WHERE cc = '{c}') TO '{a.out}/mun-{c}.ndjson' (FORMAT json)")
     except Exception as e:  # noqa: BLE001
         print('Municipios no disponibles:', str(e)[:300], file=sys.stderr)
+    if a.solo_contornos or os.environ.get('CONSERVAR'):
+        # El país entero, con sus aguas: dice si es suyo lo que no cae en ninguna de sus divisiones
+        also = [c for c in a.tambien.upper().split(',') if re.fullmatch('[A-Z]{2}', c)]
+        for c in cc:
+            con.execute(f"""COPY (SELECT country AS cc, subtype AS k, class AS c, coalesce(map_extract(names.common, 'es')[1], names.primary) AS n,
+              ST_AsGeoJSON(ST_SimplifyPreserveTopology(geometry, 0.002)) AS g FROM read_parquet('{A}', hive_partitioning=1)
+              WHERE subtype IN ('country','dependency') AND country IN ({','.join(repr(x) for x in [c, *also])})) TO '{a.out}/pais-{c}.ndjson' (FORMAT json)""")
     open(f'{a.out}/release.txt', 'w').write(rel)
     print(f'versión {rel}, total {time.time() - t0:.0f} s')
 

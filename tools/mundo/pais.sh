@@ -12,7 +12,7 @@ cc=${1^^}; low=${cc,,}; mkdir -p "$2"; out=$(cd "$2" && pwd); shift 2
 mapa=1; lugares=1; for a in "$@"; do case $a in --sin-mapa) mapa=;; --sin-lugares) lugares=;; esac; done
 w=${TRABAJO:-$(mktemp -d)}; mkdir -p "$w"
 json() { python3 -c "import json;p=next(x for x in json.load(open('tools/mundo/paises.json')) if x['cc']=='$cc');print($1)"; }
-nombre=$(json "p['nombre']")
+nombre=$(json "p['nombre']"); export TAMBIEN=$(json "p.get('tambien','')")  # territorios con código propio que vienen en los datos del país
 paso() { echo "::group::$1"; date +%T; }
 fin() { df -h "$w" | tail -1; echo '::endgroup::'; }
 

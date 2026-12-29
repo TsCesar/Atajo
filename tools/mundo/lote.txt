@@ -1,4 +1,6 @@
-# Países que construye mundo.yml al cambiar este fichero. «paralelo=N» limita cuántos a la vez. Lote 21 (RC4, 28/12/2026): Samoa Americana,
-# el único que queda: en el lote 20, Geofabrik no dejó conectar.
-paralelo=1
-AS
+# Países que construye mundo.yml al cambiar este fichero. «paralelo=N» limita cuántos a la vez.
+# Lote 22 (RC4, 29/12/2026): tools/informes/huecos_zonas.ts encontró ciudades sin mapa en países dados por publicados. Las divisiones de Overture
+# no cubren algunos países: de Santo Tomé solo constaba Príncipe, y de Maldivas, un atolón. Con zonas.py corregido se rehacen. Primero, dos pequeños.
+paralelo=4
+ST --sin-lugares
+MV --sin-lugares

@@ -122,5 +122,5 @@ if [ -z "$base${ENTERO:-}" ] && [ -f "$prev/informe-$low.json" ]; then
   rm -rf "${w:?}/entero"; fin
 fi
 # Los contornos de municipios y regiones sirven también para repartir los mapas
-if [ -n "${CONSERVAR:-}" ]; then mkdir -p "$CONSERVAR"; cp "$w/ov/mun-$cc.ndjson" "$CONSERVAR/"; fi
+if [ -n "${CONSERVAR:-}" ]; then mkdir -p "$CONSERVAR"; cp "$w/ov/mun-$cc.ndjson" "$CONSERVAR/"; cp "$w/ov/pais-$cc.ndjson" "$CONSERVAR/" 2>/dev/null || true; fi
 rm -rf "${w:?}"
