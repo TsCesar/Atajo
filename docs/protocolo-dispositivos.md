@@ -67,6 +67,14 @@ Instala `Atajo-2.0.0-RC4-eval.apk` (va aparte y no toca la tuya) o `Atajo-2.0.0-
 | A22 | Teclado abierto en el buscador, de pie y tumbado | Se ven el campo y los resultados |
 | A23 | Pantalla partida con otra aplicación y ventana flotante | Se recoloca |
 
+### Si Android la cierra
+
+| # | Prueba | Esperado |
+| --- | --- | --- |
+| A24 | Con una ruta simulada en marcha y Atajo a la vista, actualizar «Android System WebView» en Play Store desde otra pantalla partida, o quitarle las actualizaciones en Ajustes › Aplicaciones | Atajo desaparece unos segundos, vuelve solo y sigue la ruta |
+| A25 | Lo mismo con la pantalla apagada | Suena un aviso: «Atajo ha dejado de guiarte». Al tocarlo sigue por la misma ruta. En algunos teléfonos vuelve sola sin aviso |
+| A26 | Modo avión en ruta, diez veces, quitándolo a los pocos segundos | Dice «Sin internet» todas las veces, y se quita al volver |
+
 ## B. Turismo
 
 | # | Prueba | Esperado |
@@ -77,6 +85,7 @@ Instala `Atajo-2.0.0-RC4-eval.apk` (va aparte y no toca la tuya) o `Atajo-2.0.0-
 | B4 | Viaje de dos días con presupuesto; seguir medio día de verdad | Tiempos realistas; se come a su hora |
 | B5 | Guardar una guía y abrirla en modo avión | Están los textos y las fotos |
 | B6 | Compartir un viaje | Se entiende sin tener Atajo |
+| B7 | Desde España, una farmacia de Portugal o de Canarias una hora antes de que cierre | Dice que está abierta, con la «hora de allí» |
 
 ## C. Resto
 

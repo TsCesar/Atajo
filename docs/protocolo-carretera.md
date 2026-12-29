@@ -25,7 +25,7 @@ está en [`protocolo-dispositivos.md`](protocolo-dispositivos.md).
 | R9 | Zona sin cobertura **sin** mapa descargado | Sigue por la ruta que llevaba y dice qué no puede hacer |
 | R10 | Cerrar la aplicación en ruta y volver a abrirla | Ofrece seguir por el mismo camino |
 | R11 | Añadir una parada en marcha y quitarla | Recalcula tiempos y distancia |
-| R12 | Cruzar una frontera sin conexión, con los dos países descargados | Calcula y guía |
+| R12 | Cruzar una frontera sin conexión, con los dos países descargados | Calcula y guía; el mapa se ve entero a los dos lados. Hacia Portugal, la llegada sale en las dos horas |
 
 ## B. Coche: resto
 

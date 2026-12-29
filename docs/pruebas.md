@@ -63,6 +63,9 @@ la ruta en marcha, con la pantalla encendida y apagada; el
 botón atrás; los ajustes de pie y tumbados; descargar Andorra y usarla sin red (buscar y calcular una ruta); memoria y fallos en el registro. En la tablet de 7
 pulgadas, además, descargar sin sitio en el aparato.
 
+**Lo que se repite.** Recién encendido, el emulador actualiza los servicios de Google, y Android cierra entonces las aplicaciones que los usan. Si pasa en mitad de
+una comprobación, se hace otra vez, una sola, y se apunta en el resultado. Así se descubrió que Atajo desaparecía en plena ruta.
+
 **Tiempos.** La primera búsqueda pasó de 10–14 a ⟦emu-ahora⟧ segundos en estos emuladores, que dibujan el mapa con el procesador. En un teléfono será otra
 cosa, y hay que medirla.
 
