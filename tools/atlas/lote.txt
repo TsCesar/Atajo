@@ -1,7 +1,38 @@
 # Países que se construyen al cambiar este fichero: un código por línea (y AAMMDD para partir de datos de esa fecha, o «pedir» para
 # volver a pedir OpenStreetMap aunque haya algo guardado de estos días).
-# Lote 29 (29/12/2026): los tres a los que no contestó el servidor de extractos, y Andorra, para ensayar entera la publicación por cambios.
+# Lote 30 (29/12/2026): lo más conocido del mundo, sin estaciones de tren con pinta de aeropuerto; Bosnia, a la que no contestó el servidor de
+# extractos; y los países cuya consulta a Wikidata ha terminado esta noche (monumentos, fotos y textos de Afganistán, Armenia, Kazajistán…).
+ZZ
 BA
-DO
-MD
-AD pedir
+AF
+AG
+AI
+AM
+AO
+AS
+AW
+AZ
+BB
+BD
+BF
+BH
+BI
+BJ
+BM
+BN
+BS
+BT
+KI
+KM
+KN
+KP
+KW
+KY
+KZ
+LA
+LB
+LC
+LI
+LK
+LR
+LS

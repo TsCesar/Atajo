@@ -84,9 +84,11 @@ Al abrirlo se miraron, uno a uno, los casos en los que el sitio correcto no sal�
 | La verdad del caso venía mal escrita o a cientos de metros | «Centre de Sant├⌐», «9-VIVIENDAS…» | Se quita del segundo juego lo que es ilegible. Lo demás se queda como está |
 | Ciudades por su nombre corriente | «hoteles en Talavera», «Castelló», «Jerez» | Se reconocen por la parte del nombre que usa la gente |
 | Un sitio de aquí que se llama como una ciudad lejana | «estación Osorno» es la de Palencia, y no la de Chile | Si aquí hay uno que se llama justo así, va antes. «Osorno, Chile» sigue siendo allí |
-| Un único resultado, muy lejos y poco conocido, se daba por bueno | Un bar «Industry» de Bristol buscado desde Madrid | Se enseña diciendo que está lejos, y no se abre solo |
+| Se daba por bueno algo que solo se parece, o un único resultado muy lejos y poco conocido | «The Franklin», un restaurante, daba la ciudad de Franklin; «Hornby», una juguetería de Alcalá; un bar de Bristol, buscado desde Madrid | Se enseña diciendo por qué se duda, y no se abre solo |
 | Nadie lleva esa palabra porque está mal escrita | «Aabntos», «New Orlens», «Sarmola» | Se mira donde puede estar bien escrita |
 | Lo que es, en otro idioma | «Jezioro Jamno», «railway station…» | Montes, lagos, islas y estaciones, en las lenguas de Europa |
+| Palabras juntas o separadas | «Annamalainagar» y «Annamalai Nagar», «burgerking» | Son las mismas |
+| Los signos de otras lenguas | «Vășad», en Rumanía, daba un Vasad de la India | Si se escriben, cuentan; en lo de aquí no, porque a muchas fichas les faltan las tildes |
 | Coordenadas con letras o en grados, minutos y segundos | «40.41N 3.70W» | Se leen |
 
 **Ninguna regla nombra un caso.** Los ejemplos salen de las pruebas, y las reglas se midieron además con el banco de la RC3 para no estropear lo que ya iba bien.

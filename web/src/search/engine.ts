@@ -514,7 +514,7 @@ function verdict(good: Scored[], part: Scored[], tail: TailPlace | undefined, nu
   if (tail?.strong && !placed && fame(a) < 0.35 && !(a.f.named && !found)) return no('lejos');
   // «Hornby España», en Alcalá, lleva el nombre pedido, pero hay un pueblo que se llama Hornby y nada más. Y «Avenidas» no tiene por qué ser la
   // estación de Parque de las Avenidas
-  if (!whole(a) && !a.f.door && fame(a) < 0.6 && good.slice(1).some((b) => whole(b) && !b.p.away)) return no('varios');
+  if (!whole(a) && !a.f.door && fame(a) < 0.6 && good.slice(1).some((b) => whole(b) && !b.p.away && dist(a.p.at, b.p.at) > Math.max(apartFrom(a.p), apartFrom(b.p)))) return no('varios');
   const gap = apartFrom(a.p), rival = good.slice(1).find((b) => {
     if (b.p.away || dist(a.p.at, b.p.at) < Math.max(gap, apartFrom(b.p))) return false;
     // Desde la Patagonia, «Pan de Azúcar» puede ser cualquiera de los cerros de allí que se llaman así, y no el de Río de Janeiro

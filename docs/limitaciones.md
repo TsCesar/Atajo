@@ -15,6 +15,8 @@ Lo que Atajo no hace, o hace con condiciones, por orden de lo que puede afectar 
 - No encuentra lo que no está en ningún dato abierto. Lo más flojo son los negocios pequeños sin web y los países con pocos datos. Las
   cifras, por país y tipo de búsqueda, en [`busqueda.md`](busqueda.md).
 - Una cadena con varios locales en la misma ciudad sale entera, y el primero puede no ser el que se buscaba.
+- Cuando hay varios sitios con el mismo nombre, o el único está lejos y casi nadie lo conoce, enseña la lista en vez de abrir uno. Son unas
+  pocas pulsaciones más, a cambio de no llevar a otro sitio.
 - Portales exactos con fuente oficial solo en España, Francia, Países Bajos, Suiza, Noruega y Estados Unidos (y códigos postales del Reino
   Unido). En el resto dependen de OpenStreetMap.
 - El punto de un sitio es a veces el del edificio y no el de la entrada.

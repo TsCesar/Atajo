@@ -60,6 +60,8 @@ incidencias del encargo, en [`incidencias-rc4.md`](docs/incidencias-rc4.md).
 - En los aparatos sin WebGL 2 la ruta calculada se veía diminuta, y en las tablets el panel tapaba una parte (también en la RC3).
 - «Castellón», «Jerez», «Talavera» o «Santiago» se entienden como lo que son; «Granada» es la ciudad y no el país; una estación, una farmacia o un hotel
   de aquí van antes que los de una ciudad lejana que se llama igual; y las coordenadas valen también con letras (40.41N 3.70W).
+- Unas cien estaciones de tren salían como «Aeropuerto» porque las líneas aéreas les dan código: Atocha, Colonia, Múnich o Berlín (también en la RC3).
+- «burgerking» y «Burger King», juntas o separadas, son las mismas palabras.
 - Una errata en una palabra que nadie lleva («Aabntos») o en una ciudad de otro país («New Orlens») ya no deja la lista vacía.
 - Una descarga que espera la wifi lo dice y ofrece usar los datos móviles.
 - 130 tipos de sitio salían como «Lugar» o «Tienda», con un dibujo que no era el suyo.

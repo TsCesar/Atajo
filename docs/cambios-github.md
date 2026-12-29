@@ -36,7 +36,7 @@ Son almacenes de ficheros marcados como preliminares, no versiones de la aplicac
 | [`lugares`](https://github.com/TsCesar/Atajo/releases/tag/lugares) | De 87 a 235 países y territorios, con las reglas nuevas. Índice de palabras. Paquetes de solo lo que cambia |
 | [`lugares-estado`](https://github.com/TsCesar/Atajo/releases/tag/lugares-estado) | Informe de cada país, cola de avisos por revisar, informe del día e historial |
 | [`mapas`](https://github.com/TsCesar/Atajo/releases/tag/mapas) | Catálogo con 235 países. Redes de carreteras entre países, de 18 a 30. Zonas de bajas emisiones |
-| `mapas-europa`, `mapas-asia`, `mapas-africa`, `mapas-norteamerica`, `mapas-centroamerica`, `mapas-sudamerica`, `mapas-oceania` | Los mapas y rutas de 148 países y territorios nuevos. Los 87 que había no se han rehecho |
+| `mapas-europa`, `mapas-asia`, `mapas-africa`, `mapas-norteamerica`, `mapas-centroamerica`, `mapas-sudamerica`, `mapas-oceania` | Los mapas y rutas de 148 países y territorios nuevos. De los 87 que había se han vuelto a hacer los que tenían islas o ciudades fuera de todas las zonas, como España (Ceuta y Melilla) |
 | [`fuentes`](https://github.com/TsCesar/Atajo/releases/tag/fuentes) | Datos intermedios que ahorran repetir descargas y resultados de pruebas |
 | [`v1.0.0`](https://github.com/TsCesar/Atajo/releases/tag/v1.0.0) | **Sin tocar**: el APK de la 1.0 |
 
