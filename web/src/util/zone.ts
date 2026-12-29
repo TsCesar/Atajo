@@ -5,6 +5,7 @@
  * El huso lo da el país. Donde hay varios (España, Portugal, Estados Unidos…) lo dice una tabla del mundo (tz-lookup, CC0) que falla en unos kilómetros
  * junto a los límites: por eso manda el país, y de la tabla solo vale lo que sea suyo.
  */
+import { msg, when } from '../i18n/index.ts';
 import tz from '@photostructure/tz-lookup';
 import { whereOf } from '../api/world.ts';
 import type { LngLat } from './geo.ts';
@@ -73,9 +74,9 @@ function shifted(o: number | null, t: number): Date {
 /** País, punto y huso de un sitio, para leer su horario a una hora que ya es la de allí (la de un viaje). */
 export const whereAt = (at: LngLat, t: number): Where => { const off = offsetAt(at, t); return { ...whereOf(at), ...(off === null ? {} : { off }) }; };
 /** «, las 14:40 allí»: la llegada en el reloj del destino, si no es el del teléfono. */
-export const alsoThere = (at: LngLat, t: number) => (sameClock(at, t) ? '' : `, las ${thereAt(at, t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} allí`);
+export const alsoThere = (at: LngLat, t: number) => (sameClock(at, t) ? '' : `, ${msg('horas.las_alli', { hora: when(thereAt(at, t), { hour: '2-digit', minute: '2-digit' }) })}`);
 /** ¿Está abierto a esa hora (por defecto, ahora) según el reloj de allí? Si no es el del teléfono, lo dice. */
 export function openAt(oh: string, at: LngLat, t = Date.now()): OpenState | null {
   const s = openState(oh, thereAt(at, t), whereAt(at, t));
-  return s && !sameClock(at, t) && /\d:\d\d/.test(s.text) ? { ...s, text: `${s.text}, hora de allí` } : s;
+  return s && !sameClock(at, t) && /\d:\d\d/.test(s.text) ? { ...s, text: msg('horas.hora_alli', { texto: s.text }) } : s;
 }

@@ -3,6 +3,7 @@
  * dice ni se adivina: en los cargadores, además, se dice expresamente lo que no se sabe (si están libres).
  * Sin dependencias, para poder probarlo aparte.
  */
+import { dec } from '../i18n/index.ts';
 
 export interface Fact {
   /** icono (de los de la app) */
@@ -74,7 +75,7 @@ export const maxPower = (t: Record<string, string>): number | null => {
 };
 
 const yes = (v?: string) => v === 'yes' || v === 'designated';
-const fmtKw = (n: number) => `${String(n).replace('.', ',')} kW`;
+const fmtKw = (n: number) => `${dec(n, 2)} kW`;
 
 /** Datos comprobables para la ficha. `connector`: el del coche del usuario, para decir si sirve. */
 export function facts(t: Record<string, string>, connector: Connector = ''): Fact[] {
@@ -110,7 +111,7 @@ export function facts(t: Record<string, string>, connector: Connector = ''): Fac
     if (t.capacity) out.push({ icon: 'car', title: `${t.capacity} plazas${t['capacity:disabled'] && t['capacity:disabled'] !== 'no' ? `, ${t['capacity:disabled'] === 'yes' ? 'con' : t['capacity:disabled']} para personas con movilidad reducida` : ''}` });
     const kind = ({ underground: 'Subterráneo', 'multi-storey': 'De varias plantas', surface: 'En superficie', rooftop: 'En azotea' } as Record<string, string>)[t.parking ?? ''];
     if (kind) out.push({ icon: 'info', title: kind });
-    if (t.maxheight) out.push({ icon: 'info', title: `Altura máxima ${t.maxheight.replace('.', ',')} m` });
+    if (t.maxheight) out.push({ icon: 'info', title: `Altura máxima ${/^[\d.]+$/.test(t.maxheight) ? dec(+t.maxheight, 2) : t.maxheight} m` });
     if (t.maxstay) out.push({ icon: 'clock', title: `Estancia máxima: ${t.maxstay}` });
     if (t.supervised === 'yes') out.push({ icon: 'shield-check', title: 'Vigilado' });
   }

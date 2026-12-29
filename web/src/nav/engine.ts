@@ -1,3 +1,5 @@
+import { msg } from '../i18n/index.ts';
+import { limitOf } from '../i18n/units.ts';
 import { motorized, type Fix, type Lane, type Maneuver, type Mode, type RoadSpan, type Route } from '../types.ts';
 import { angDiff, dist, offset, type LngLat } from '../util/geo.ts';
 import { alongTurns } from './turns.ts';
@@ -392,7 +394,7 @@ export class NavEngine {
         say({ text: hazardPhrase(x.h, left, s.limit, s.limitOwn), prio: 1, chime: 'alert' });
       } else if (done === 1 && stage === 2 && over) {
         this.alerted.set(k, 2);
-        say({ text: `Radar. Baja a ${s.limit}.`, prio: 1, chime: 'speed' });
+        say({ text: msg('guia.radar_baja', { limite: limitOf(s.limit) }), prio: 1, chime: 'speed' });
       }
     }
 

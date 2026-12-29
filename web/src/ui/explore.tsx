@@ -1,3 +1,4 @@
+import { msg, when } from '../i18n/index.ts';
 import { host } from '../native/bridge.ts';
 import { enabled } from '../state/features.ts';
 import { computed, useSignal } from '@preact/signals';
@@ -6,7 +7,7 @@ import { OutingCard } from './visit.tsx';
 import { CATEGORIES } from '../api/overpass.ts';
 import { weather, type Weather } from '../api/extras.ts';
 import { view, type Follow } from '../map/view.ts';
-import { fmtDist } from '../nav/phrases.ts';
+import { fmtDist, fmtDur } from '../nav/phrases.ts';
 import { directions, drive, mapUp, me, openAnyCategory, openPlace, openSights, parkedPlace, push, screen, sheet } from '../state/app.ts';
 import { clock, fix, fixIt, gnss, locStatus, precise, quality, requestLocation, wrong } from '../state/location.ts';
 import { save, saved, settings } from '../state/settings.ts';
@@ -95,7 +96,7 @@ export function Explore() {
           <Row
             lead={<i class="dot blue"><PlaceIcon n="parking" /></i>}
             title="Tu coche"
-            sub={`Aparcado ${new Date(s.parked.t).toLocaleDateString('es-ES', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}`}
+            sub={`Aparcado ${when(s.parked.t, { weekday: 'long', hour: '2-digit', minute: '2-digit' })}`}
             end={<Btn n="x" label="Olvidar el aparcamiento" hideLabel kind="plain" onClick={(e) => { e.stopPropagation(); save({ parked: null }); }} />}
             onClick={() => openPlace(parkedPlace()!)}
           />
@@ -192,7 +193,7 @@ function LocChip() {
     const m = Math.round((clock.value - f.t) / 60000), why = exploreTrouble(wrong.value, conn.value === 'offline');
     return (
       <span class="chip-w loc old">
-        <span>Última posición conocida · {m < 1 ? 'hace un momento' : m < 60 ? `hace ${m} min` : `hace ${Math.round(m / 60)} h`}{why && <i>{why.b || why.t}</i>}</span>
+        <span>{msg('inicio.ultima_posicion', { hace: m < 1 ? msg('hace.momento') : msg('hace.rato', { dur: fmtDur(m * 60) }) })}{why && <i>{why.b || why.t}</i>}</span>
         {why?.act && <button type="button" onClick={() => fixIt(why.go)}>{why.act}</button>}
       </span>
     );

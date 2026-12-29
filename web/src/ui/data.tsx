@@ -1,3 +1,4 @@
+import { when } from '../i18n/index.ts';
 import { importGpx } from '../state/app.ts';
 import { enabled } from '../state/features.ts';
 import { useSignal } from '@preact/signals';
@@ -147,7 +148,7 @@ on('saved', (ok: boolean) => say(ok ? 'Archivo guardado' : 'No se ha guardado el
 
 /** Sitios que no estaban en los datos de Atajo y se han recuperado al buscarlos (state/found.ts). */
 export function FoundPage() {
-  const ok = foundPlaces.value, doubt = doubtful.value, day = (t: number) => new Date(t).toLocaleDateString('es-ES');
+  const ok = foundPlaces.value, doubt = doubtful.value, day = (t: number) => when(t);
   useEffect(() => void loadFound(), []);
   const row = (p: Place, sure: boolean) => <Row key={p.id} lead={<i class="dot"><PlaceIcon n={p.icon} s={18} /></i>} title={p.name} sub={[p.kind, p.address, sure ? `añadido el ${day(p.found!.t)}` : 'por confirmar'].filter(Boolean).join(' · ')} end={<Btn n="trash" label={`Borrar ${p.name}`} hideLabel kind="plain" onClick={() => dropFound(p.id)} />} onClick={() => openPlace(p)} />;
   return (

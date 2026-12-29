@@ -1,3 +1,4 @@
+import { clock, dec, when } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import { Fragment, isValidElement, toChildArray, type ComponentChildren, type VNode } from 'preact';
 import { useEffect } from 'preact/hooks';
@@ -18,7 +19,7 @@ export function LayersSheet() {
   return (
     <Modal title="Mapa" onClose={() => (sheet.value = null)}>
       <Choice label="Tipo de mapa" value={s.satellite ? 'sat' : 'map'} options={[{ v: 'map', label: 'Calles', n: 'map-trifold' }, { v: 'sat', label: 'Satélite', n: 'planet' }]} onChange={(v) => set({ satellite: v === 'sat' })} />
-      <Toggle on={s.showIncidents} label="Incidencias de tráfico" sub={incidentsAt.value ? `Actualizadas a las ${new Date(incidentsAt.value).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : 'Accidentes, obras y cortes'} onChange={(v) => set({ showIncidents: v })} />
+      <Toggle on={s.showIncidents} label="Incidencias de tráfico" sub={incidentsAt.value ? `Actualizadas a las ${clock(incidentsAt.value)}` : 'Accidentes, obras y cortes'} onChange={(v) => set({ showIncidents: v })} />
       <Toggle on={s.showRadars} label="Radares" sub="Fijos y de tramo" onChange={(v) => set({ showRadars: v })} />
       <Toggle on={s.showCameras} label="Cámaras de tráfico" sub="Toca una para ver la carretera en directo" onChange={(v) => set({ showCameras: v })} />
       <Toggle on={s.buildings3d} label="Edificios en 3D" sub={gfx.value.extras ? undefined : `Pausado por el perfil ${profileName(graphics.value.profile)}`} onChange={(v) => set({ buildings3d: v })} />
@@ -29,7 +30,7 @@ export function LayersSheet() {
 
 export function HazardSheet({ h }: { h: Hazard }) {
   const m = me();
-  const where = [h.km !== undefined && `km ${h.km.toFixed(1).replace('.', ',')}${h.kmTo !== undefined && Math.abs(h.kmTo - h.km) > 0.2 ? ` a ${h.kmTo.toFixed(1).replace('.', ',')}` : ''}`, m && `a ${fmtDist(dist(m, h.at))}`].filter(Boolean).join(', ');
+  const where = [h.km !== undefined && `km ${dec(h.km, 1, 1)}${h.kmTo !== undefined && Math.abs(h.kmTo - h.km) > 0.2 ? ` a ${dec(h.kmTo, 1, 1)}` : ''}`, m && `a ${fmtDist(dist(m, h.at))}`].filter(Boolean).join(', ');
   return (
     <Modal onClose={() => (sheet.value = null)}>
       <div class="hz-card">
@@ -39,8 +40,8 @@ export function HazardSheet({ h }: { h: Hazard }) {
           <p>{h.road && <Shield r={h.road} />} {where}</p>
           {h.detail && <p>{h.detail}</p>}
           {h.since && (h.kind === 'radar' || h.kind === 'tramo')
-            ? <p class="dim">Lista oficial de radares publicada el {new Date(h.since).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}{Date.now() - h.since > 180 * 864e5 ? ': puede haber radares nuevos o retirados que no estén' : ''}</p>
-            : h.since && <p class="dim">Desde {new Date(h.since).toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</p>}
+            ? <p class="dim">Lista oficial de radares publicada el {when(h.since, { day: 'numeric', month: 'long', year: 'numeric' })}{Date.now() - h.since > 180 * 864e5 ? ': puede haber radares nuevos o retirados que no estén' : ''}</p>
+            : h.since && <p class="dim">Desde {when(h.since, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</p>}
           {(h.src === 'user' || h.src === 'shared') && <p class="dim">{h.src === 'user' ? 'Lo has avisado tú' : 'Avisado por otro conductor'}</p>}
         </div>
       </div>
@@ -57,7 +58,7 @@ export function CameraSheet({ c }: { c: Camera }) {
   return (
     <Modal onClose={() => (sheet.value = null)}>
       <div class="cam">
-        <p><Shield r={c.road} /> {c.km !== undefined && `km ${c.km.toFixed(1).replace('.', ',')}`}</p>
+        <p><Shield r={c.road} /> {c.km !== undefined && `km ${dec(c.km, 1, 1)}`}</p>
         {bad.value ? <p class="hint">Esta cámara no envía imagen ahora mismo.</p> : <img key={t.value} src={`${c.img}?t=${t.value}`} alt={`Cámara de tráfico en ${c.road}`} onError={() => (bad.value = true)} />}
         <div class="menu-acts">
           <Btn n="arrows-clockwise" label="Actualizar" onClick={() => { bad.value = false; t.value = Date.now(); }} />

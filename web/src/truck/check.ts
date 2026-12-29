@@ -4,6 +4,7 @@
  * servidor haya dado por buena y no lo sea, avisar de lo que viene justo o tiene horario, y decir con honradez
  * cuántas restricciones se han podido comprobar. No sustituye a la señalización.
  */
+import { listAnd, low, msg } from '../i18n/index.ts';
 import { countriesNear } from '../api/world.ts';
 import { loadWorld, WORLD_BASE } from '../offline/world.ts';
 import { remoteSource } from '../atlas/live.ts';
@@ -129,7 +130,7 @@ export function reportOf(hits: { rule: Rule; name: string; d: number; dir: 1 | -
     // Si allí mismo consta el límite del carril por el que se va, ni eso
     if ((h.off ?? 0) > SAME) {
       const l = issues.filter((i) => i.hard);
-      issues = l.length ? [{ ...l[0], hard: false, text: `Junto a la ruta: ${l.map((i) => i.text.charAt(0).toLowerCase() + i.text.slice(1)).join(' y ')}. Fíjate en la señal` }] : [];
+      issues = l.length ? [{ ...l[0], hard: false, text: msg('camion.junto_ruta', { que: listAnd(l.map((i) => low(i.text))) }) }] : [];
       const known = (k: 'h' | 't' | 'w' | 'l') => h.rule[k] !== undefined && own.some((o) => o.rule[k] !== undefined && Math.abs(o.d - h.d) < 150);
       if (!issues.length || known('h') || known('t') || known('w') || known('l')) continue;
     }

@@ -6,6 +6,7 @@
  * No es el detalle por carreteras: cada país publica además un calendario anual con más días (sábados de verano, puentes).
  * Los de un año solo cuentan si está puesto aquí; si no, se avisa de que falta.
  */
+import { dec } from '../i18n/index.ts';
 import { countriesNear, countryName } from '../api/world.ts';
 import type { Route } from '../types.ts';
 import { isHoliday } from '../util/holidays.ts';
@@ -88,8 +89,8 @@ export function abroadAlong(route: Route, t: Truck, when: Date): CalendarHit[] {
     if (hit) {
       let d = s.from;
       while (d < s.to && start + secondsAt(route, d) * 1000 < hit) d += 2000;
-      out.push({ row: row(s.cc), d: Math.min(d, s.to), active: true, at: hit, text: `${countryName(s.cc)}: prohibido circular a camiones de más de ${String(b.over).replace('.', ',')} t, ${b.text}.${more}` });
-    } else if (later || (b.yearly && !b.extra?.[year] && [5, 6, 7].includes(new Date(a).getMonth()))) out.push({ row: row(s.cc), d: s.from, active: false, at: a, text: `${countryName(s.cc)}: a esa hora puedes circular, pero está prohibido a camiones de más de ${String(b.over).replace('.', ',')} t ${b.text}.${more}` });
+      out.push({ row: row(s.cc), d: Math.min(d, s.to), active: true, at: hit, text: `${countryName(s.cc)}: prohibido circular a camiones de más de ${dec(b.over)} t, ${b.text}.${more}` });
+    } else if (later || (b.yearly && !b.extra?.[year] && [5, 6, 7].includes(new Date(a).getMonth()))) out.push({ row: row(s.cc), d: s.from, active: false, at: a, text: `${countryName(s.cc)}: a esa hora puedes circular, pero está prohibido a camiones de más de ${dec(b.over)} t ${b.text}.${more}` });
   }
   if (unknown.size) out.push({ row: { r: '*', h: [], w: 'mma7.5', d: [], m: '' }, d: null, active: false, at: start, text: `No tenemos el calendario de prohibiciones a camiones de ${[...unknown].map(countryName).join(', ')}: compruébalo antes de salir.` });
   return out;

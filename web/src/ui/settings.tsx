@@ -1,3 +1,4 @@
+import { clock, dec } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { FUELS } from '../api/fuel.ts';
@@ -161,7 +162,7 @@ function Vehiculo() {
       <Select label="Combustible" v={s.fuel} options={FUELS.map((f) => [f.id, f.label])} onChange={(v) => set({ fuel: v as 'g95' })} />
       <Select label="Norma de emisiones" v={s.euro} options={[[0, 'No lo sé'], ...[1, 2, 3, 4, 5, 6].map((k): [number, string] => [k, `Euro ${k}`])]} onChange={(v) => set({ euro: +v })} />
       <p class="fine">{badge() ?? 'La norma Euro está en la ficha técnica y en el permiso de circulación, en el apartado V.9. Con ella te avisamos de las zonas de bajas emisiones donde no puedes entrar.'}</p>
-      <Select label="Consumo cada 100 km" v={s.consumption} options={[[0, 'No calcular el gasto'], ...[4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 9, 10, 12].map((k): [number, string] => [k, `${String(k).replace('.', ',')} litros`])]} onChange={(v) => set({ consumption: +v })} />
+      <Select label="Consumo cada 100 km" v={s.consumption} options={[[0, 'No calcular el gasto'], ...[4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 9, 10, 12].map((k): [number, string] => [k, `${dec(k)} litros`])]} onChange={(v) => set({ consumption: +v })} />
       {s.motor === 'enchufable' && <Select label="Conector" v={s.evConnector} options={CONNECTORS.map((c) => [c.id, c.label])} onChange={(v) => set({ evConnector: v as Connector })} />}
       </>}
       <h3 class="sec">Camión, autocaravana o furgoneta</h3>
@@ -262,7 +263,7 @@ function Trafico() {
       <Toggle on={s.alertIncidents} label="Incidencias" sub="Accidentes, obras, cortes y vehículos detenidos" onChange={(v) => set({ alertIncidents: v })} />
       <Select label="Avisar al pasar del límite en" v={s.tolerance} options={[0, 5, 10, 15].map((k) => [k, k ? `${k} km/h` : 'En cuanto lo supere'])} onChange={(v) => set({ tolerance: +v })} />
       <h3 class="sec">En el mapa</h3>
-      <Toggle on={s.showIncidents} label="Incidencias" sub={incidentsAt.value ? `Actualizadas a las ${new Date(incidentsAt.value).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : 'Accidentes, obras y cortes'} onChange={(v) => set({ showIncidents: v })} />
+      <Toggle on={s.showIncidents} label="Incidencias" sub={incidentsAt.value ? `Actualizadas a las ${clock(incidentsAt.value)}` : 'Accidentes, obras y cortes'} onChange={(v) => set({ showIncidents: v })} />
       <Toggle on={s.showRadars} label="Radares" sub="Fijos y de tramo" onChange={(v) => set({ showRadars: v })} />
       <Toggle on={s.showCameras} label="Cámaras" sub="Toca una para ver la carretera en directo" onChange={(v) => set({ showCameras: v })} />
       <p class="fine">Donde una autoridad de carreteras publica sus incidencias, salen en el mapa y en las rutas. Donde no hay datos abiertos, que no aparezca nada no quiere decir que no haya incidencias.</p>
@@ -389,7 +390,7 @@ export function UsagePage() {
       {KINDS.map(([k, l, n]) => <Row key={k} lead={<i class="dot"><Icon n={n} s={18} /></i>} title={l} sub={state(k)} />)}
       <h3 class="sec">Antigüedad de los datos</h3>
       {p ? <Row lead={<Icon n="storefront" s={20} />} title="Catálogo de lugares" sub={`${Object.keys(p.paises).filter((c) => c !== 'ZZ').length} países, actualizado el ${fmtDay(p.actualizado, true)}`} /> : <Row lead={<Icon n="storefront" s={20} />} title="Catálogo de lugares" sub="Se consulta al buscar" />}
-      {incidentsAt.value > 0 && <Row lead={<Icon n="traffic-signal" s={20} />} title="Incidencias de tráfico" sub={`Leídas a las ${new Date(incidentsAt.value).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`} />}
+      {incidentsAt.value > 0 && <Row lead={<Icon n="traffic-signal" s={20} />} title="Incidencias de tráfico" sub={`Leídas a las ${clock(incidentsAt.value)}`} />}
       {installed.value.length > 0 && <Row lead={<Icon n="download-simple" s={20} />} title="Mapas descargados" sub={`${installed.value.length}, el más antiguo del ${fmtDay([...installed.value].map((r) => r.version ?? '').filter(Boolean).sort()[0] ?? Date.now(), true)}`} end={go} onClick={() => push({ id: 'offline' })} />}
       <p class="fine">No todos los establecimientos del mundo están en los datos, y algunos pueden haber cambiado. En cada ficha se dice de cuándo es la información.</p>
     </Cards>

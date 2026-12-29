@@ -1,3 +1,4 @@
+import { money } from '../i18n/index.ts';
 import type { FuelStation, FuelType } from '../types.ts';
 import type { LngLat } from '../util/geo.ts';
 import { cached } from '../offline/db.ts';
@@ -73,4 +74,4 @@ export async function stations(provinces: string[]): Promise<FuelStation[]> {
   return l.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
 }
 
-export const fmtPrice = (p: number) => `${p.toFixed(3).replace('.', ',')} €`;
+export const fmtPrice = (p: number) => money(p, 'EUR', { min: 3, max: 3 });

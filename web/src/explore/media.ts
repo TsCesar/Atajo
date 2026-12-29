@@ -2,6 +2,8 @@
  * Textos, datos y fotos de un sitio para visitar: Wikipedia (CC BY-SA 4.0), Wikidata (CC0) y Wikimedia Commons
  * (la licencia y el autor de cada foto se enseñan con ella). Lo que no exista en las fuentes no se enseña.
  */
+import { num } from '../i18n/index.ts';
+import { unit } from '../i18n/units.ts';
 import type { Sight } from '../api/explore.ts';
 import { getJson } from '../api/http.ts';
 
@@ -120,9 +122,9 @@ export async function factsOf(wd: string, signal?: AbortSignal): Promise<{ k: st
   if (names('P170', 2)) out.push({ k: 'Autor', v: names('P170', 2) });
   if (names('P149')) out.push({ k: 'Estilo', v: names('P149') });
   const h = best('P2048')[0]?.mainsnak.datavalue.value;
-  if (h?.unit?.endsWith('Q11573')) out.push({ k: 'Altura', v: `${String(+h.amount).replace('.', ',')} m` });
+  if (h?.unit?.endsWith('Q11573')) out.push({ k: 'Altura', v: unit(+h.amount, 'meter', 2) });
   const v = best('P1174').map((x) => ({ n: +x.mainsnak.datavalue.value.amount, y: x.qualifiers?.P585?.[0]?.datavalue?.value?.time?.slice(1, 5) })).filter((x) => x.n > 0 && x.y).sort((a, b) => b.y.localeCompare(a.y))[0];
-  if (v) out.push({ k: 'Visitantes', v: `${v.n.toLocaleString('es-ES')} en ${v.y}` });
+  if (v) out.push({ k: 'Visitantes', v: `${num(v.n)} en ${v.y}` });
   if (names('P1435', 2)) out.push({ k: 'Protección', v: names('P1435', 2) });
   return out;
 }

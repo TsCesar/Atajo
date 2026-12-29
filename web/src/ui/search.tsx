@@ -1,3 +1,5 @@
+import { Rich } from './rich.tsx';
+import { msg } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { cascade } from './motion.ts';
@@ -190,7 +192,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
     return (
       <>
         {l.map(row)}
-        {l.length < g.hits.length && <Row class="sub" lead={<Icon n="caret-down" s={18} />} title={`Ver ${g.hits.length - l.length} más${g.cc ? ` en ${countryName(g.cc)}` : ''}`} onClick={() => (open.value = [...open.value, g.cc])} />}
+        {l.length < g.hits.length && <Row class="sub" lead={<Icon n="caret-down" s={18} />} title={g.cc ? msg('buscar.ver_mas_en', { n: g.hits.length - l.length, pais: countryName(g.cc) }) : msg('buscar.ver_mas', { n: g.hits.length - l.length })} onClick={() => (open.value = [...open.value, g.cc])} />}
       </>
     );
   };
@@ -254,7 +256,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
         {q.value && others.length > 0 && (own || lead) && <h2 class="s-land">Otros países</h2>}
         {q.value && others.map((g) => <section key={g.cc} class="s-country"><h3>{g.cc ? countryName(g.cc) : 'Otros lugares'}</h3>{section(g)}</section>)}
         {q.value && part.length > 0 && (good.length > 0 && !alike.value
-          ? <Row class="sub" lead={<Icon n="caret-down" s={18} />} title={part.length === 1 ? 'Ver otro parecido' : `Ver otros ${part.length} parecidos`} onClick={() => (alike.value = true)} />
+          ? <Row class="sub" lead={<Icon n="caret-down" s={18} />} title={msg('buscar.ver_parecidos', { n: part.length })} onClick={() => (alike.value = true)} />
           : <p class="s-sep">{away && !good.length ? `No aparece en ${away.town}. En otros sitios:` : good.length ? 'Otros resultados parecidos' : r?.why === 'portal' ? DOUBT.portal : 'No se han encontrado coincidencias exactas. Se parecen:'}</p>)}
         {q.value && (!good.length || alike.value) && part.map(row)}
         {q.value && senses.length > 0 && below && kindRows()}
@@ -263,7 +265,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
         {err.value && <div class="hint retry"><p>{err.value}</p><Btn n="arrows-clockwise" label="Reintentar" kind="main" onClick={() => void run(q.value, 0, true)} /></div>}
         {nothing && (
           <div class="s-help">
-            <p><b>No se han encontrado coincidencias</b> con «{typed}»{r?.place && !part.length ? ` en ${r.place.name}` : ''}. Revisa cómo está escrito o prueba con menos palabras.</p>
+            <p><Rich k={r?.place && !part.length ? 'buscar.nada_en' : 'buscar.nada'} v={{ texto: typed, sitio: r?.place?.name }} /></p>
             <Row lead={<i class="dot"><Icon n="map-pin" s={18} /></i>} title="Marcar el sitio en el mapa" sub="Cierra la búsqueda y mantén el dedo sobre el punto" onClick={() => { back(); say('Mantén el dedo sobre el mapa donde está el sitio'); }} />
             <Row lead={<i class="dot"><Icon n="plus-circle" s={18} /></i>} title="Añadir este sitio" sub="Dinos dónde está y podrás encontrarlo la próxima vez" onClick={() => { back(); push({ id: 'missing', name: typed }); }} />
           </div>
@@ -280,7 +282,7 @@ const HitRow = ({ p, at, home, onClick }: { p: Place; at: LngLat | null; home: s
     <Row
       lead={<i class="dot"><PlaceIcon n={p.icon} /></i>}
       title={p.name}
-      sub={<>{st?.short && <em class="no">{st.short} </em>}{[what, p.local, p.as && `también «${p.as}»`, home === 'ES' ? whereabouts(p, landOf(p)) : p.address, placedBy(p)?.short].filter(Boolean).join(', ')}{p.away && p.away.km > 5 && <small class="src"> · a {p.away.km} km de {p.away.town}</small>}</>}
+      sub={<>{st?.short && <em class="no">{st.short} </em>}{[what, p.local, p.as && `también «${p.as}»`, home === 'ES' ? whereabouts(p, landOf(p)) : p.address, placedBy(p)?.short].filter(Boolean).join(', ')}{p.away && p.away.km > 5 && <small class="src"> · {msg('buscar.a_dist_de', { dist: fmtDist(p.away.km * 1000), sitio: p.away.town })}</small>}</>}
       end={at && fmtDist(dist(at, p.at))}
       onClick={onClick}
     />

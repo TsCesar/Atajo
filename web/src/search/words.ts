@@ -2,6 +2,8 @@
  * De las palabras a los tipos de sitio: «clínicas veterinarias», «taller de motos», «pizzería», «comida japonesa para llevar».
  * Se reconoce la frase más larga conocida al principio de lo escrito y se dice qué queda detrás («de Astorga», «en Madrid»).
  */
+import { lang, listAnd } from '../i18n/index.ts';
+import { catName, catOne, cuisineName } from '../i18n/kinds.ts';
 import { CATEGORIES, type Category } from './catalog.ts';
 import { fold } from './text.ts';
 
@@ -51,7 +53,8 @@ export const cuisinesOf = (ids: string) => ids.split('+').map(cuisineOf).filter(
 /** Cómo se titulan: «Sushi», «Restaurantes italianos y chinos». */
 export function cuisineLabel(ids: string): string | undefined {
   const l = cuisinesOf(ids);
-  return l.length < 2 ? l[0]?.label : l.map((c, k) => (k ? c.label.replace(/^Restaurantes (?=\S)/, '') : c.label)).join(' y ').replace(/ y (?=[iI](?!e))/, ' e ');
+  if (l.length < 2) return l[0] && cuisineName(l[0]);
+  return listAnd(l.map((c, k) => (k && lang === 'es' ? c.label.replace(/^Restaurantes (?=\S)/, '') : cuisineName(c))));
 }
 
 export interface Found {
@@ -80,7 +83,7 @@ function entries(): Map<string, Entry> {
   for (const c of CUISINES) if (c.solo) put(c.solo, { cat: byId(c.cat ?? 'food'), cuisine: c.id });
   for (const c of CATEGORIES) if (c.words) put(c.words, { cat: c });
   // El nombre con el que sale en el menú también se puede escribir: «peluquerías y barberías», «embajada o consulado»
-  for (const c of CATEGORIES) if (c.id !== 'sights') for (const n of [c.label, c.one ?? '']) if (n) put(fold(n), { cat: c });
+  for (const c of CATEGORIES) if (c.id !== 'sights') for (const n of [c.label, c.one ?? '', catName(c), catOne(c)]) if (n) put(fold(n), { cat: c });
   return t;
 }
 /** Todas las formas de pedir cada tipo de sitio. */

@@ -1,10 +1,13 @@
+import { Rich } from './rich.tsx';
+import { money, msg, when } from '../i18n/index.ts';
+import { unit } from '../i18n/units.ts';
 import { useSignal } from '@preact/signals';
 import { Component, type ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { HARD, KIND_NAMES, stayOf, walkTime, whyVisit, type Sight, type SightKind } from '../api/explore.ts';
 import type { Happening } from '../api/events.ts';
 import { countryAt, countryName, whereOf } from '../api/world.ts';
-import { regionWord } from '../atlas/names.ts';
+import { isProvince } from '../atlas/names.ts';
 import { cancelGuide, deleteGuide, guideJob, guides, loadGuides, photoUrl, saveGuide } from '../explore/guides.ts';
 import { commonsThumb, thumbFor, deepStory, factsOf, photosOf, storyOf, type Photo, type Story } from '../explore/media.ts';
 import { isFree, SECTIONS, TYPES } from '../explore/sections.ts';
@@ -41,7 +44,7 @@ import { KeptTrips } from './trip.tsx';
 export const KIND_ICON: Record<SightKind, IconName> = { historia: 'castle-turret', cultura: 'book-open', religioso: 'church', naturaleza: 'tree', mirador: 'binoculars', ocio: 'star', gastronomia: 'fork-knife', sendero: 'person-simple-walk', otro: 'map-pin' };
 const here = (): LngLat => me() ?? view.center;
 /** «8,4 km · unas 2 h 10 min · circular» */
-const trailText = (t: NonNullable<Sight['trail']>) => [`${t.km.toFixed(1).replace('.', ',').replace(',0', '')} km`, `unas ${minutes(walkTime(t))}`, t.up ? `${fmtN(t.up)} m de subida` : '', t.ring ? 'circular' : ''].filter(Boolean).join(' · ');
+const trailText = (t: NonNullable<Sight['trail']>) => [`${unit(t.km, 'kilometer', 1)}`, `unas ${minutes(walkTime(t))}`, t.up ? `${fmtN(t.up)} m de subida` : '', t.ring ? 'circular' : ''].filter(Boolean).join(' · ');
 const where = (s: Sight) => { const m = me(); return m && dist(m, s.at) < 400000 ? fmtDist(dist(m, s.at)) : s.town ?? ''; };
 
 /** Avisa cuando algo se va a ver. En una fila de tarjetas, avisa también a las dos siguientes: al pasarla, la foto ya está. */
@@ -67,7 +70,7 @@ export const Card = ({ s, big }: { s: Sight; big?: boolean }) => (
   <button type="button" class={`xcard ${big ? 'big' : ''}`} onClick={() => push({ id: 'sight', sight: s })}>
     <Pic s={s} css={big ? 315 : 180} />
     <Tag s={s} />
-    <span class="xcard-t"><b>{s.name}</b><small>{(s.trail ? [`${s.trail.km.toFixed(1).replace('.', ',').replace(',0', '')} km`, s.trail.ring ? 'circular' : '', where(s)] : [KIND_NAMES[s.kind], where(s)]).filter(Boolean).join(' · ')}</small></span>
+    <span class="xcard-t"><b>{s.name}</b><small>{(s.trail ? [unit(s.trail.km, 'kilometer', 1), s.trail.ring ? 'circular' : '', where(s)] : [KIND_NAMES[s.kind], where(s)]).filter(Boolean).join(' · ')}</small></span>
   </button>
 );
 /** No se vuelve a pintar si lo que enseña es lo mismo (`sig`): la guía llega por partes y casi todo sigue igual. */
@@ -128,7 +131,7 @@ export function SightList({ list }: { list: Sight[] }) {
   useEffect(() => { n.value = 30; }, [list[0]?.id, list.length]);
   return <><div class="srows">{list.slice(0, n.value).map((s) => <SightRow key={s.id} s={s} />)}</div>{list.length > n.value && <Btn n="caret-down" label={`Mostrar más (${list.length - n.value})`} class="more" onClick={() => (n.value += 40)} />}</>;
 }
-const DAY = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+const DAY = (d: string) => when(new Date(`${d}T12:00:00`), { weekday: 'short', day: 'numeric', month: 'short' });
 const EventRow = ({ e }: { e: Happening }) => {
   const today = new Date().toLocaleDateString('sv-SE'), one = e.from === e.to;
   return <Row lead={<i class="dot"><Icon n="calendar-blank" s={18} /></i>} title={e.title} sub={[one ? DAY(e.from) : e.from <= today ? `Hasta el ${DAY(e.to)}` : `Del ${DAY(e.from)} al ${DAY(e.to)}`, e.time && e.time.length < 40 ? e.time : '', e.place, e.price && e.price.length < 40 ? e.price : ''].filter(Boolean).join(' · ')} end={e.url ? <Icon n="caret-right" s={18} /> : undefined} onClick={() => push({ id: 'place', loading: false, place: { id: `ev:${e.id}`, name: e.title, kind: [e.kind ?? 'Actividad', one ? DAY(e.from) : `hasta el ${DAY(e.to)}`].join(', '), icon: 'attraction', at: e.at, address: [e.place, e.town].filter(Boolean).join(', ') || undefined, tags: { ...(e.url ? { website: e.url } : {}), ...(e.time ? { 'atajo:hora': e.time } : {}), ...(e.price ? { charge: e.price } : {}) } } })} />;
@@ -173,12 +176,12 @@ export function SightsPage({ scope, self }: { scope?: SightScope; /** su sitio e
       <label class="search-field world"><Icon n="magnifying-glass" s={20} /><input ref={box} type="search" enterkeyhint="search" autocomplete="off" spellcheck={false} placeholder="Ciudad o monumento de cualquier país" aria-label="Buscar qué ver en cualquier lugar del mundo" value={q.value} onInput={(e) => (q.value = e.currentTarget.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />{q.value && <Btn n="x" label="Borrar" hideLabel kind="plain" onClick={() => { q.value = ''; box.current?.focus(); }} />}</label>
       {q.value.trim().length > 1 ? <WorldFinds q={q.value.trim()} list={all} onDest={to} onKind={(w, type) => { q.value = ''; box.current?.blur(); const s = scopeOfWhere(w, t.at); if (s) { load(s); push({ id: 'sightlist', section: type }); } }} /> : <>
       <div class="scopes" role="radiogroup" aria-label="Dónde">
-        {scopes.map((s) => <button type="button" key={s.k} role="radio" aria-checked={is(s.k)} class={is(s.k) ? 'on' : ''} onClick={() => go(s.k)}><Icon n={s.n} s={18} />{s.k === 'region' ? ((x) => x[0].toUpperCase() + x.slice(1))(regionWord(whereOf(at).cc)) : s.label}</button>)}
+        {scopes.map((s) => <button type="button" key={s.k} role="radio" aria-checked={is(s.k)} class={is(s.k) ? 'on' : ''} onClick={() => go(s.k)}><Icon n={s.n} s={18} />{s.k === 'region' ? msg(isProvince(whereOf(at).cc) ? 'guias.provincia' : 'resultados.region') : s.label}</button>)}
       </div>
-      {t.saved && <p class="note">Sin conexión: guía guardada el {new Date(t.saved).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}. Comprueba los horarios cuando puedas.</p>}
+      {t.saved && <p class="note">Sin conexión: guía guardada el {when(t.saved, { day: 'numeric', month: 'long' })}. Comprueba los horarios cuando puedas.</p>}
       {t.error && <div class="fail"><p>{t.error}</p><Btn n="arrows-clockwise" label="Volver a intentarlo" onClick={() => void loadTour(t.scope, true)} /></div>}
       {t.loading && !all.length && <div class="scouting"><Scout /><p role="status">{t.area ? `Descubriendo qué ver en ${t.area}` : 'Descubriendo qué ver'}</p></div>}
-      {!t.loading && !t.error && !all.length && <p class="empty">No hay sitios destacados aquí. {`Prueba con la ${regionWord(whereOf(at).cc)} o con otro lugar.`}</p>}
+      {!t.loading && !t.error && !all.length && <p class="empty">{msg(isProvince(whereOf(at).cc) ? 'guias.nada_provincia' : 'guias.nada_region')}</p>}
       {!t.loading && !all.length && (
         <>
           <KeptTrips />
@@ -318,7 +321,7 @@ export function MySights() {
           {!collections.value.length && <p class="empty">Agrupa sitios: «Fin de semana», «Con los niños», «Verano en Galicia»…</p>}
         </>
       )}
-      {tab.value === 'guias' && (guides.value.length ? guides.value.map((g) => <Row key={g.id} lead={<i class="dot"><Icon n="book-open" s={18} /></i>} title={g.name} sub={`${g.n} sitios, ${g.photos} fotos · ${(g.bytes / 1e6).toFixed(1).replace('.', ',')} MB · guardada el ${new Date(g.saved).toLocaleDateString('es-ES')}`} end={<Btn n="trash" label={`Borrar la guía ${g.name}`} hideLabel kind="plain" onClick={(e) => { e.stopPropagation(); void deleteGuide(g.id); }} />} onClick={() => { void openGuide(g.id); }} />) : <p class="empty">Descarga una guía desde «Qué ver cerca» para llevarla sin conexión.</p>)}
+      {tab.value === 'guias' && (guides.value.length ? guides.value.map((g) => <Row key={g.id} lead={<i class="dot"><Icon n="book-open" s={18} /></i>} title={g.name} sub={`${g.n} sitios, ${g.photos} fotos · ${unit(g.bytes / 1e6, 'megabyte', 1)} · ${msg('guias.guardada_el', { fecha: when(g.saved) })}`} end={<Btn n="trash" label={`Borrar la guía ${g.name}`} hideLabel kind="plain" onClick={(e) => { e.stopPropagation(); void deleteGuide(g.id); }} />} onClick={() => { void openGuide(g.id); }} />) : <p class="empty">Descarga una guía desde «Qué ver cerca» para llevarla sin conexión.</p>)}
     </Page>
   );
 }
@@ -378,7 +381,7 @@ export function SightPage({ s }: { s: Sight }) {
       {photos.value.length > 0 && <p class="credit-line">Foto: {photos.value[0].author} · {photos.value[0].license}{photos.value.length > 1 ? ` · ${photos.value.length} fotos` : ''}</p>}
       {!photos.value.length && cred && <p class="credit-line"><a onClick={() => openUrl(cred.page)}>Foto: {cred.author} · {cred.license}</a></p>}
       <p class="sight-kind"><Icon n={KIND_ICON[s.kind]} s={18} /> {[KIND_NAMES[s.kind], farabouts({ address: s.town, at: s.at }, (at && countryAt(at)) || 'ES'), at && dist(at, s.at) < 1e6 ? `a ${fmtDist(dist(at, s.at))}` : ''].filter(Boolean).join(' · ')}</p>
-      {s.local && <p class="sight-local">En el cartel: <b>{s.local}</b></p>}
+      {s.local && <p class="sight-local"><Rich k="ficha.cartel" v={{ nombre: s.local }} /></p>}
       {s.live?.state === 'temporal' && <p class="note warn">Cerrado temporalmente, según los últimos datos.</p>}
       <div class="acts wrap">
  {s.trail && <Btn n="map-trifold" label="Ver el recorrido" kind="main" onClick={() => push({ id: 'trail', sight: s })} />}
@@ -406,14 +409,14 @@ export function SightPage({ s }: { s: Sight }) {
       )}
       {s.trail && <>
         <h3 class="sec">La ruta</h3>
-        <Row lead={<Icon n="path" s={20} />} title={`${s.trail.km.toFixed(1).replace('.', ',').replace(',0', '')} km${s.trail.ring ? ', circular' : ', solo ida'}`} sub={[s.trail.ref, NET[s.trail.net ?? ''], [s.trail.from, s.trail.to].filter(Boolean).join(' – ')].filter(Boolean).join(' · ') || undefined} />
+        <Row lead={<Icon n="path" s={20} />} title={`${unit(s.trail.km, 'kilometer', 1)}${s.trail.ring ? ', circular' : ', solo ida'}`} sub={[s.trail.ref, NET[s.trail.net ?? ''], [s.trail.from, s.trail.to].filter(Boolean).join(' – ')].filter(Boolean).join(' · ') || undefined} />
         <Row lead={<Icon n="timer" s={20} />} title={`Unas ${minutes(walkTime(s.trail))} andando`} sub={s.trail.up ? 'Estimación con la distancia y la subida, sin paradas' : 'Estimación con la distancia, sin contar cuestas ni paradas'} />
         {(s.trail.up || s.trail.hard) && <Row lead={<Icon n="mountains" s={20} />} title={[s.trail.up ? `${fmtN(s.trail.up)} m de subida` : '', HARD[s.trail.hard ?? ''] ?? ''].filter(Boolean).join(' · ')} />}
         {s.trail.gaps && <p class="note">Al mapa le faltan trozos de esta ruta: la longitud real puede ser mayor.</p>}
       </>}
       <h3 class="sec">Para la visita</h3>
       {s.trail && !s.hours ? null : s.hours ? <Row lead={<Icon n="clock" s={20} />} title={oh ? `${oh.text}${oh.note ? `. ${oh.note}` : ''}` : 'Horario'} sub={<>{prettyHours(s.hours).map((l) => <div key={l}>{l}</div>)}</>} /> : <Row lead={<Icon n="clock" s={20} />} title="Horario sin confirmar" sub={s.website || s.phone ? 'Consúltalo antes de ir' : undefined} />}
-      {!s.trail && <Row lead={<Icon n="ticket" s={20} />} title={isFree(s) ? 'Entrada gratuita' : s.price ? `Entrada: ${String(s.price).replace('.', ',')} €` : s.fee ? 'De pago' : 'Precio sin confirmar'} sub={s.fee || s.price !== undefined ? 'Puede haber cambiado: confírmalo antes de ir' : undefined} />}
+      {!s.trail && <Row lead={<Icon n="ticket" s={20} />} title={isFree(s) ? 'Entrada gratuita' : s.price ? `Entrada: ${money(s.price)}` : s.fee ? 'De pago' : 'Precio sin confirmar'} sub={s.fee || s.price !== undefined ? 'Puede haber cambiado: confírmalo antes de ir' : undefined} />}
       {!s.trail && <Row lead={<Icon n="timer" s={20} />} title={`Visita de unos ${minutes(stayOf(s))}`} sub="Estimación para este tipo de sitio" />}
       {s.wheelchair && <Row lead={<Icon n="wheelchair" s={20} />} title={s.wheelchair === 'sí' ? 'Accesible en silla de ruedas' : s.wheelchair === 'en parte' ? 'Accesible en parte' : 'No accesible en silla de ruedas'} />}
       {s.phone && <Row lead={<Icon n="phone" s={20} />} title={s.phone.split(';')[0]} onClick={() => (host ? host.dial(s.phone!.split(';')[0]) : openUrl(`tel:${s.phone}`))} />}

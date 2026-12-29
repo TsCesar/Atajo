@@ -1,3 +1,5 @@
+import { unit } from '../i18n/units.ts';
+import { clock, msg, when } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import { accuracy, bandAt, MIN_SECONDS, MIN_TRIPS, type Band, type RoadKind, type TripRecord } from '../nav/eta.ts';
 import { fmtDur } from '../nav/phrases.ts';
@@ -63,7 +65,7 @@ function Trips({ list }: { list: TripRecord[] }) {
           const y = i * row + 16, d = new Date(t.t);
           return (
             <g key={t.t}>
-              <title>{`${d.toLocaleDateString('es-ES')}: previsto ${min(t.base)} min, tu previsión ${t.personal ? min(t.learned) + ' min' : 'sin datos'}, real ${min(t.real)} min`}</title>
+              <title>{`${when(d)}: previsto ${min(t.base)} min, tu previsión ${t.personal ? min(t.learned) + ' min' : 'sin datos'}, real ${min(t.real)} min`}</title>
               <line x1={x(Math.min(t.base, t.real, t.learned))} x2={x(Math.max(t.base, t.real, t.learned))} y1={y} y2={y} class="viz-grid" />
               <rect x={x(t.base) - 5} y={y - 5} width="10" height="10" class="viz-m base" />
               {t.personal && <path d={`M${x(t.learned)},${y - 6} L${x(t.learned) + 6},${y + 5} L${x(t.learned) - 6},${y + 5} Z`} class="viz-m mine" />}
@@ -121,12 +123,12 @@ export function EtaStats() {
       {[...trips].reverse().slice(0, 30).map((t) => (
         <Row
           key={t.t}
-          title={`${new Date(t.t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}, ${new Date(t.t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} · ${String(t.km).replace('.', ',')} km`}
+          title={`${when(t.t, { day: 'numeric', month: 'short' })}, ${clock(t.t)} · ${unit(t.km, 'kilometer', 1)}`}
           sub={`Servidor ${min(t.base)} min · Tuya ${t.personal ? `${min(t.learned)} min` : 'sin datos'} · Real ${min(t.real)} min${t.longStops ? ` · ${t.longStops} ${t.longStops === 1 ? 'parada larga' : 'paradas largas'} (${fmtDur(t.longStopS)}, no cuentan)` : ''}`}
           end={<Btn n="trash" label="Borrar este viaje" hideLabel kind="plain" onClick={() => { forgetTrip(t.t); say('Viaje borrado'); }} />}
         />
       ))}
-      <p class="fine">Se guardan {Number.isFinite(days) ? `los viajes de los últimos ${days} días` : 'los últimos 500 viajes'}: fecha, kilómetros y minutos. Ni lugares ni recorridos.</p>
+      <p class="fine">{Number.isFinite(days) ? msg('llegada.guardan_dias', { n: days }) : msg('llegada.guardan_todos')}</p>
       <div class="dl-acts pad">
         <Btn n="trash" label={sure.value === 'all' ? 'Toca otra vez para borrarlo todo' : 'Borrar lo aprendido y el historial'} kind={sure.value === 'all' ? 'danger' : 'soft'} onClick={() => confirm('all', forgetEta, 'Aprendizaje borrado')} />
       </div>

@@ -4,6 +4,7 @@
  * redacción vigente desde el 24/07/2025. En la mayoría de la UE el tráfico internacional se queda en 40 t (Directiva
  * 96/53/CE). Pasar de estos valores exige autorización complementaria de circulación.
  */
+import { dec } from '../i18n/index.ts';
 import { isLight, type Truck, type TruckKind } from './rules.ts';
 
 export const RULES_DATE = '24/07/2025';
@@ -27,7 +28,7 @@ export function maxMass(kind: TruckKind, axles: number): number {
   return axles <= 4 ? 38 : 44;
 }
 export interface Check { text: string; /** no se puede guardar así */ bad: boolean }
-const n = (x: number) => String(x).replace('.', ',');
+const n = (x: number) => dec(x, 3);
 /** Repasa un perfil: errores (no tiene sentido) y avisos (hace falta autorización o conviene mirarlo). */
 export function review(t: Truck): Check[] {
   const out: Check[] = [], k = KINDS[t.kind], bad = (text: string) => out.push({ text, bad: true }), warn = (text: string) => out.push({ text, bad: false });

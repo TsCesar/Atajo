@@ -4,6 +4,7 @@
  * aparcamiento, alojamiento y presupuesto que se va gastando visita a visita. No depende del teléfono: la
  * matriz se inyecta. Un dato que no se sabe (precio, horario) se dice; nunca se rellena.
  */
+import { clock, money, msg, when } from '../i18n/index.ts';
 import { stayOf, type Sight, type SightKind } from '../api/explore.ts';
 import { whereOf } from '../api/world.ts';
 import { dist, type LngLat } from '../util/geo.ts';
@@ -223,7 +224,7 @@ export function summary(days: TripDay[], pool: Sight[], real: boolean, p: TripPr
   const visits = days.flatMap((d) => d.events.filter((e) => e.kind === 'visita')), used = new Set(visits.map((e) => e.sight!.id));
   const total = Object.values(cost).reduce((a, b) => a + b, 0), unpriced = visits.filter((e) => e.unknown?.includes('precio')).length, unhoured = visits.filter((e) => e.unknown?.includes('horario')).length, warnings: string[] = [];
   // Un festivo cambia el día entero: se dice, porque casi ningún horario publicado lo aclara
-  const { cc } = whereOf(p.start), off = cc ? days.flatMap((d) => { const n = d.events.length ? holidayOf(cc, new Date(d.date)) : null; return n ? [`${new Date(d.date).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })} (${n})`] : []; }) : [];
+  const { cc } = whereOf(p.start), off = cc ? days.flatMap((d) => { const n = d.events.length ? holidayOf(cc, new Date(d.date)) : null; return n ? [`${when(new Date(d.date), { weekday: 'long', day: 'numeric', month: 'long' })} (${n})`] : []; }) : [];
   if (off.length) warnings.push(`Es fiesta nacional: ${off.join(', ')}. Muchos museos, monumentos y restaurantes cierran: confirma antes de ir.`);
   if (!real) warnings.push('Tiempos de viaje aproximados: con conexión se calculan por calles reales.');
   if (unpriced) warnings.push(`${unpriced} ${unpriced === 1 ? 'visita no tiene precio confirmado: no está' : 'visitas no tienen precio confirmado: no están'} en el total.`);
@@ -233,7 +234,7 @@ export function summary(days: TripDay[], pool: Sight[], real: boolean, p: TripPr
     if (dark) warnings.push(`${dark} ${dark === 1 ? 'visita no dice' : 'visitas no dicen'} si se puede entrar en silla de ruedas: pregúntalo antes de ir.`);
     for (const e of visits) if (e.sight!.wheelchair === 'no') warnings.push(`«${e.sight!.name}» no es accesible en silla de ruedas.`);
   }
-  if (p.budget !== undefined && total > p.budget + 0.5) warnings.push(`Se pasa del presupuesto en ${Math.round(total - p.budget)} € por persona.`);
+  if (p.budget !== undefined && total > p.budget + 0.5) warnings.push(msg('viaje.se_pasa', { precio: money(Math.round(total - p.budget)) }));
   for (const id of p.must ?? []) if (!used.has(id)) { const s = pool.find((x) => x.id === id); if (s) warnings.push(`«${s.name}» no cabe con este tiempo, presupuesto u horario.`); }
   return { days, total: Math.round(total * 100) / 100, cost, unpriced, unhoured, left: pool.filter((s) => !used.has(s.id)), real, warnings };
 }
@@ -276,14 +277,14 @@ export const orderOf = (t: Trip) => t.days.map((d) => d.events.flatMap((e) => (e
 
 /** El viaje en texto, para compartirlo. */
 export function tripText(t: Trip, title: string): string {
-  const hm = (x: number) => new Date(x).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }), eur = (x: number) => `${x.toFixed(2).replace('.', ',').replace(',00', '')} €`;
+  const hm = clock, eur = (x: number) => money(x);
   const out = [title];
   t.days.forEach((d, i) => {
     if (!d.events.length) return;
-    out.push('', `${t.days.length > 1 ? `Día ${i + 1}, ` : ''}${new Date(d.date).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}`);
-    for (const e of d.events) out.push(e.kind === 'visita' ? `${hm(e.from)} ${e.sight!.name}${e.cost !== undefined ? ` (${e.cost ? eur(e.cost) : 'gratis'})` : ''}` : `${hm(e.from)} ${e.kind === 'comida' ? 'Comida' : e.kind === 'cena' ? 'Cena' : e.kind === 'vuelta' ? 'Vuelta' : 'Descanso'}${e.place ? `: ${e.place.name}` : ''}`);
+    out.push('', `${t.days.length > 1 ? `${msg('viaje.dia_n', { n: i + 1 })}, ` : ''}${when(new Date(d.date), { weekday: 'long', day: 'numeric', month: 'long' })}`);
+    for (const e of d.events) out.push(e.kind === 'visita' ? `${hm(e.from)} ${e.sight!.name}${e.cost !== undefined ? ` (${e.cost ? eur(e.cost) : msg('viaje.gratis')})` : ''}` : `${hm(e.from)} ${e.kind === 'comida' ? 'Comida' : e.kind === 'cena' ? 'Cena' : e.kind === 'vuelta' ? 'Vuelta' : 'Descanso'}${e.place ? `: ${e.place.name}` : ''}`);
   });
-  if (t.total) out.push('', `Presupuesto por persona: ${eur(t.total)}${t.unpriced ? ` y ${t.unpriced} entradas sin precio confirmado` : ''}`);
+  if (t.total) out.push('', t.unpriced ? msg('viaje.presupuesto_mas', { precio: eur(t.total), n: t.unpriced }) : msg('viaje.presupuesto', { precio: eur(t.total) }));
   out.push('', 'Hecho con Atajo');
   return out.join('\n');
 }

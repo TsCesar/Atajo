@@ -2,6 +2,7 @@
  * «¡Has llegado!», en un día de un viaje. La ruta espera y el mapa no está: el sitio, lo que ayuda ahora mismo (hasta qué hora está abierto, cuánto
  * se suele estar) y dos botones. No se sigue hasta que se pide.
  */
+import { money } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { KIND_NAMES } from '../api/explore.ts';
@@ -50,7 +51,7 @@ export function VisitPage() {
           <div><Icon n="hourglass-medium" s={22} /><b>{minutes(v.stay)}</b><small>de visita, más o menos</small></div>
           <div><Icon n="clock" s={22} /><b>{fmtClock(till)}</b><small>saldrías hacia esa hora</small></div>
           {oh ? <div><Icon n="storefront" s={22} /><b class={oh.open ? 'yes' : 'no'}>{oh.open ? 'Abierto' : 'Cerrado'}</b><small>{oh.text.replace(/^(Abierto|Cerrado)[,.:]?\s*/i, '') || 'ahora'}</small></div>
-            : s && (isFree(s) || s.price) ? <div><Icon n="ticket" s={22} /><b>{isFree(s) ? 'Gratis' : `${String(s.price).replace('.', ',')} €`}</b><small>la entrada; confírmalo</small></div> : null}
+            : s && (isFree(s) || s.price) ? <div><Icon n="ticket" s={22} /><b>{isFree(s) ? 'Gratis' : money(s.price!)}</b><small>la entrada; confírmalo</small></div> : null}
         </div>}
         {!quiet && short && <p class="place-text">{short}</p>}
         {!quiet && motorized(o.mode) && <Row lead={<i class="dot"><Icon n="letter-circle-p" s={20} /></i>} title="Buscar parking" sub="Alrededor de aquí" end={<Icon n="caret-right" s={18} />} onClick={() => { back(); openCategory(CATEGORIES.find((c) => c.id === 'parking')!); }} />}

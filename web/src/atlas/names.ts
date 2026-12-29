@@ -2,6 +2,7 @@
  * En Grecia o en Japón los datos llevan el nombre del cartel: «Μυκήνες», «東大寺». Quien viaja necesita uno que pueda leer y
  * también el del cartel, para reconocerlo al llegar. Los otros nombres salen de los propios datos: aquí no se traduce ni se inventa.
  */
+import { lang, msg } from '../i18n/index.ts';
 const LATIN = /\p{Script=Latin}/u, FOREIGN = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
 const word = (l: string) => new RegExp(`(?:^|[\\s'’(-])(?:${l})(?=[\\s'’),-]|$)`, 'i');
 /** Palabras que dicen en qué lengua está un nombre: se prefiere el español; si no, el propio sin traducir; si no, el inglés. */
@@ -39,13 +40,14 @@ export function legible(name: string, alt?: string, article?: string): { name: s
 
 /** Donde la división mayor se llama provincia; en los demás países, «región» vale para estados, óblast, prefecturas y condados. */
 const PROVINCES = new Set(['ES', 'AR', 'BE', 'CA', 'CR', 'CU', 'DO', 'EC', 'IT', 'NL', 'PA', 'PH', 'TH', 'TR', 'VN', 'ZA']);
-export const regionWord = (cc?: string | null) => (!cc || PROVINCES.has(cc) ? 'provincia' : 'región');
+export const isProvince = (cc?: string | null) => !cc || PROVINCES.has(cc);
 /** «la provincia de León», «el distrito de Braga», «la región de Toscana»; un nombre que no se puede leer se calla. */
 export function regionName(name?: string, cc?: string | null): string {
-  if (!name || unreadable(name)) return `la ${regionWord(cc)}`;
+  if (!name || unreadable(name)) return msg(isProvince(cc) ? 'donde.la_provincia' : 'donde.la_region');
+  if (lang !== 'es') return name;
   if (/^(provincia|regi[oó]n|prefectura|comunidad|comarca)\b/i.test(name)) return `la ${name[0].toLowerCase()}${name.slice(1)}`;
   if (/^(distrito|subdistrito|condado|departamento|estado|cant[oó]n|gobernaci[oó]n|[oó]blast)\b/i.test(name)) return `el ${name[0].toLowerCase()}${name.slice(1)}`;
-  return `la ${regionWord(cc)} de ${name}`;
+  return isProvince(cc) ? `la provincia de ${name}` : `la región de ${name}`;
 }
 
 const TOWN = /^(((gran|peque[ñn]a) )?(ciudad|poblaci[oó]n|municipio|comuna|localidad|pueblo|villa(?=,| capital| espa[ñn]ola| y (?:municipio|capital))|aldea|asentamiento|barrio|parroquia civil|freguesia|city|town|village|municipality|commune|human settlement|hamlet|suburb))\b/i;

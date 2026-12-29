@@ -2,6 +2,7 @@
  * Atajo Trip Planner: de lo que se quiere a un viaje por días. Las etapas pueden estar en países distintos. Los
  * viajes se guardan en el teléfono con todo lo necesario para consultarlos y cambiarlos sin conexión.
  */
+import { money, msg } from '../i18n/index.ts';
 import { signal } from '@preact/signals';
 import type { Sight, SightKind } from '../api/explore.ts';
 import { matrixFor, serverMatrix, spokes } from '../api/matrix.ts';
@@ -74,7 +75,7 @@ async function fuelPerKm(at: LngLat, mode: TripMode): Promise<{ perKm: number; f
   const s = settings.value;
   if ((mode !== 'car' && mode !== 'moto') || !s.consumption) return { perKm: 0, from: '' };
   const prov = provinceAt(at)?.id, l = prov ? (await stationsIn(prov).catch(() => [])).flatMap((x) => x.prices[s.fuel] ?? []).sort((a, b) => a - b) : [];
-  return l.length ? { perKm: (s.consumption / 100) * l[Math.floor(l.length / 2)], from: `${l[Math.floor(l.length / 2)].toFixed(3).replace('.', ',')} €/l, mediana de hoy en la provincia` } : { perKm: 0, from: '' };
+  return l.length ? { perKm: (s.consumption / 100) * l[Math.floor(l.length / 2)], from: `${money(l[Math.floor(l.length / 2)], 'EUR', { min: 3, max: 3 })}/l, mediana de hoy en la provincia` } : { perKm: 0, from: '' };
 }
 const spentOf = (t: Trip) => t.total;
 
@@ -238,7 +239,7 @@ export function totals(s: SavedTrip): Totals {
     for (const w of p.trip.warnings) if (!/presupuesto en/.test(w)) warnings.push(s.parts.length > 1 ? `${p.stage.name}: ${w}` : w);
   }
   const total = Object.values(cost).reduce((a, b) => a + b, 0);
-  if (s.form.budget !== null && total > s.form.budget + 0.5) warnings.unshift(`Se pasa del presupuesto en ${Math.round(total - s.form.budget)} € por persona.`);
+  if (s.form.budget !== null && total > s.form.budget + 0.5) warnings.unshift(msg('viaje.se_pasa', { precio: money(Math.round(total - s.form.budget)) }));
   return { total, cost, warnings, unpriced, km: Math.round(km) };
 }
 export type { TripEvent };

@@ -7,6 +7,9 @@
  * sitio sabe de qué municipio es, así que los de los pueblos de al lado salen también, pero distinguidos. «No hay»
  * y «no se ha podido buscar» son cosas distintas y se dicen de forma distinta.
  */
+import { fmtDay } from '../nav/phrases.ts';
+import { dec, low } from '../i18n/index.ts';
+import { catName } from '../i18n/kinds.ts';
 import { signal } from '@preact/signals';
 import { alongRoute, around, inArea, overpassRaw, roadLines, within, type Category } from '../api/overpass.ts';
 import { stations } from '../api/fuel.ts';
@@ -161,7 +164,7 @@ const OFFERS_OF: Partial<Record<Need, Offer>> = { takeaway: 'takeaway', delivery
 /** Filtros con los que empieza una búsqueda, según lo escrito. */
 const asked = (pre?: Pre): Filters => ({ ...noFilters(), open: !!pre?.open, allday: !!pre?.allday, access: !!pre?.needs?.includes('wheelchair'), maxKm: pre?.maxKm ?? 0, minKw: pre?.needs?.includes('fast') ? 50 : 0, urgent: !!pre?.needs?.includes('urgent'), simple: !!pre?.needs?.includes('simple'), offers: (pre?.needs ?? []).flatMap((n) => OFFERS_OF[n] ?? []) });
 /** Cómo se titula la lista: «Restaurantes italianos», «Repsol: gasolineras». */
-export const titleOf = (cat: Category, pre?: Pre) => (pre?.brand ? `${pre.brand}: ${cat.label.toLowerCase()}` : (pre?.cuisine && cuisineLabel(pre.cuisine)) || cat.label);
+export const titleOf = (cat: Category, pre?: Pre) => (pre?.brand ? `${pre.brand}: ${low(catName(cat))}` : (pre?.cuisine && cuisineLabel(pre.cuisine)) || catName(cat));
 
 /** Junta listas de varias fuentes sin repetir el mismo sitio (mismo sitio = muy cerca y del mismo tipo o nombre). */
 export function mergeLists(base: Place[], extra: Place[]): Place[] {
@@ -182,7 +185,7 @@ export function mergeLists(base: Place[], extra: Place[]): Place[] {
 }
 
 /** «Datos de lugares del 23/12/2026», cuando se usan sin conexión y no son de ahora. */
-const dataNote = (l: Place[]) => { const v = l.find((p) => p.live)?.live?.ver; return v ? [`Sin conexión: datos de lugares del ${v.split('-').reverse().join('/')}.`] : []; };
+const dataNote = (l: Place[]) => { const v = l.find((p) => p.live)?.live?.ver; return v ? [`Sin conexión: datos de lugares del ${fmtDay(v, true)}.`] : []; };
 
 /** Metros que se leen solos alrededor, como mucho: más allá, a petición («Buscar más lejos»). */
 const REACH = 60000;
@@ -561,7 +564,7 @@ export function paintResults(selected = results.value?.sel) {
     r.list.slice(0, 1500).map((p) => {
       const x = p.fuel?.prices[f];
       if (x === undefined) return r.here && r.who === 'all' && isHere(p, r.here) === false ? { p, color: OTHER_TOWN } : { p };
-      return { p, price: x, label: x.toFixed(3).replace('.', ','), color: x <= q(0.3) ? '#1E7F3C' : x >= q(0.75) ? '#B3261E' : '#8A6A00' };
+      return { p, price: x, label: dec(x, 3, 3), color: x <= q(0.3) ? '#1E7F3C' : x >= q(0.75) ? '#B3261E' : '#8A6A00' };
     }),
     selected,
   );

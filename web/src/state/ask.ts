@@ -3,6 +3,7 @@
  * «cargadores en Francia», «gasolineras de camino a Madrid». Por aquí pasan todos para que den siempre lo mismo.
  */
 import { effect } from '@preact/signals';
+import { lang, msg } from '../i18n/index.ts';
 import { findPlace, search } from '../api/search.ts';
 import { atlas } from '../atlas/live.ts';
 import { view } from '../map/view.ts';
@@ -12,6 +13,7 @@ import { gazetteer } from '../search/gazetteer.ts';
 import type { Intent } from '../search/intent.ts';
 import { title } from '../search/parse.ts';
 import { typeOf } from '../search/words.ts';
+import { fmtDist } from '../nav/phrases.ts';
 import type { Place } from '../types.ts';
 import { fold } from '../search/text.ts';
 import type { SightScope } from '../explore/sights.ts';
@@ -25,22 +27,29 @@ export const readAsk = (text: string): Promise<Intent> => understand(text, me() 
 /** ¿Pide un tipo de sitio (y no un nombre o una dirección)? */
 export const isKind = (i: Intent) => i.kind === 'category' && (i.visit || CATEGORIES.some((c) => c.id === i.category));
 
-const OPENED: Record<string, string> = { m: 'abiertos ahora', f: 'abiertas ahora' };
+/** «cerca de ti», «en tu ruta», «de camino a Madrid»: el sitio, para rematar una frase. */
+function whereAsk(w: Intent['where'], sights: boolean): string {
+  if (!w || w.kind === 'me') return msg('donde.cerca_de_ti');
+  if (w.kind === 'view') return msg(sights ? 'donde.zona_mapa' : 'donde.zona_visible');
+  if (w.kind === 'muni') return msg(sights ? 'donde.tu_municipio' : 'donde.todo_municipio');
+  if (w.kind === 'route') return msg('donde.tu_ruta');
+  if (w.kind === 'dest') return msg(sights ? 'donde.destino' : 'donde.alrededor_destino');
+  if (w.kind === 'road') return msg('donde.carretera', { ref: w.ref });
+  if (w.kind === 'landmark') return msg('donde.cerca_de', { sitio: sights ? title(w.name) : w.name });
+  if (w.kind === 'along') return msg('donde.de_camino', { sitio: title(w.to) });
+  if (w.kind === 'region' && !w.name) return msg('donde.tu_provincia');
+  const sitio = (w.kind === 'place' && !w.at ? title(w.name) : w.name) ?? '';
+  return msg(!sights && w.kind === 'place' && w.small ? 'donde.cerca_de' : 'donde.en', { sitio });
+}
 /** «Veterinarios cerca de ti», «Restaurantes italianos en León, abiertos ahora». */
 export function sayAsk(i: Intent): string {
   const cat = CATEGORIES.find((c) => c.id === i.category);
-  if (i.visit || cat?.id === 'sights') {
-    const w = i.where, on = !w || w.kind === 'me' ? 'cerca de ti' : w.kind === 'view' ? 'en esta zona del mapa' : w.kind === 'muni' ? 'en tu municipio' : w.kind === 'route' ? 'en tu ruta' : w.kind === 'dest' ? 'en el destino' : w.kind === 'road' ? `en la ${w.ref}` : w.kind === 'landmark' ? `cerca de ${title(w.name)}` : w.kind === 'along' ? `de camino a ${title(w.to)}`
-      : w.kind === 'region' && !w.name ? 'en tu provincia' : `en ${w.kind === 'place' && !w.at ? title(w.name) : w.name}`;
-    return `Qué ver ${on}${i.family ? ', en familia' : ''}`;
-  }
+  if (i.visit || cat?.id === 'sights') return msg(i.family ? 'pide.que_ver_familia' : 'pide.que_ver', { donde: whereAsk(i.where, true) });
   if (!cat) return '';
-  const w = i.where, what = titleOf(cat, preOf(i));
-  const where = !w || w.kind === 'me' ? 'cerca de ti' : w.kind === 'view' ? 'en la zona visible' : w.kind === 'muni' ? 'en todo el municipio' : w.kind === 'route' ? 'en tu ruta' : w.kind === 'dest' ? 'alrededor del destino'
-    : w.kind === 'road' ? `en la ${w.ref}` : w.kind === 'landmark' ? `cerca de ${w.name}` : w.kind === 'along' ? `de camino a ${title(w.to)}` : w.kind === 'region' ? (w.name ? `en ${w.name}` : 'en tu provincia') : `${w.kind === 'place' && w.small ? 'cerca de' : 'en'} ${w.kind === 'place' && !w.at ? title(w.name) : w.name}`;
-  // «Farmacias abiertas», «Restaurantes abiertos»
-  const fem = /(as|ones|ITV|dades)$/.test(what.split(/[ ,:]/)[0]) && !/^(Fisioterapeut|Dentist|Pediatr|Psiquiatr|Electricist|Nutricionist)as$/.test(what.split(' ')[0]);
-  return [`${what} ${where}`, i.allday && (fem ? 'abiertas 24 horas' : 'abiertos 24 horas'), i.open && OPENED[fem ? 'f' : 'm'], i.cheap && cat.id === 'fuel' && 'más baratas primero', i.needs?.includes('urgent') && 'con urgencias', i.needs?.includes('fast') && 'de 50 kW o más', i.needs?.includes('simple') && 'sencillos', i.maxKm && `a menos de ${i.maxKm} km`].filter(Boolean).join(', ');
+  const what = titleOf(cat, preOf(i));
+  // «Farmacias abiertas», «Restaurantes abiertos»: el género solo hace falta en español
+  const g = lang === 'es' && /(as|ones|ITV|dades)$/.test(what.split(/[ ,:]/)[0]) && !/^(Fisioterapeut|Dentist|Pediatr|Psiquiatr|Electricist|Nutricionist)as$/.test(what.split(' ')[0]) ? 'f' : 'm';
+  return [msg('pide.que_donde', { que: what, donde: whereAsk(i.where, false) }), i.allday && msg('pide.24_horas', { g }), i.open && msg('pide.abiertos', { g }), i.cheap && cat.id === 'fuel' && msg('pide.baratas'), i.needs?.includes('urgent') && msg('pide.urgencias'), i.needs?.includes('fast') && msg('pide.rapidos'), i.needs?.includes('simple') && msg('pide.sencillos'), i.maxKm && msg('pide.a_menos', { dist: fmtDist(i.maxKm * 1000) })].filter(Boolean).join(', ');
 }
 
 /** El sitio de referencia: «la catedral» es la más cercana; «Plaza Mayor» o «Madrid», lo que encuentre el buscador. */
@@ -58,19 +67,19 @@ async function reference(name: string, town: boolean): Promise<Place | null> {
 async function openVisit(i: Intent): Promise<void> {
   const w = i.where, at = me() ?? view.center, open = (scope: SightScope) => openSights({ family: i.family, scope });
   if (!w || w.kind === 'me') return open({ k: 'near', at });
-  if (w.kind === 'view') return open({ k: 'dest', at: view.center, name: 'esta zona del mapa' });
+  if (w.kind === 'view') return open({ k: 'dest', at: view.center, name: msg('donde.esta_zona') });
   if (w.kind === 'muni') return open({ k: 'muni', at });
   if (w.kind === 'country') return open({ k: 'country', cc: w.cc, at });
   if (w.kind === 'region') return open({ k: 'region', at, ...(w.name ? { name: w.name, named: (sig) => regionArea(w.name!, w.cc ?? 'ES', at, sig ?? new AbortController().signal) } : {}) });
   if (w.kind === 'place' && w.at) return open({ k: 'muni', at: w.at, name: w.name, cc: w.cc });
-  if (w.kind === 'dest') { const d = destination(); return open(d ? { k: 'dest', at: d, name: plan.value.stops[plan.value.stops.length - 1]?.name ?? 'el destino' } : { k: 'near', at }); }
+  if (w.kind === 'dest') { const d = destination(); return open(d ? { k: 'dest', at: d, name: plan.value.stops[plan.value.stops.length - 1]?.name ?? msg('donde.el_destino') } : { k: 'near', at }); }
   if (w.kind === 'route') {
     const route = session.value?.route ?? plan.value.routes[plan.value.sel];
-    if (!route) say('No tienes ninguna ruta: te enseño lo de cerca');
+    if (!route) say(msg('pide.sin_ruta'));
     return open(route ? { k: 'route', line: route.line, from: session.value ? nav.value?.d ?? 0 : 0 } : { k: 'near', at });
   }
   const name = w.kind === 'along' ? w.to : w.kind === 'road' ? w.ref : w.name, p = await reference(name, w.kind !== 'landmark');
-  if (!p) { say(`No encuentro «${title(name)}»: te enseño lo de cerca`); return open({ k: 'near', at }); }
+  if (!p) { say(msg('pide.no_encuentro', { nombre: title(name) })); return open({ k: 'near', at }); }
   if (w.kind !== 'along') return open({ k: 'dest', at: p.at, name: p.name });
   directions(p);
   onRoute(() => { const r = plan.value.routes[plan.value.sel]; if (r) open({ k: 'route', line: r.line, from: 0 }); });
@@ -97,7 +106,7 @@ export async function openAsk(i: Intent, asked?: string): Promise<boolean> {
   if (scope) { void openCategory(cat, scope.kind === 'near' && !i.where && session.value ? { kind: 'route' } : scope, pre); return true; }
   const w = i.where!, name = w.kind === 'landmark' ? w.name : w.kind === 'along' ? w.to : '';
   const p = await reference(name, w.kind === 'along');
-  if (!p) { say(`No encuentro «${name}»: te enseño lo de cerca`); void openCategory(cat, { kind: 'near' }, pre); return true; }
+  if (!p) { say(msg('pide.no_encuentro', { nombre: name })); void openCategory(cat, { kind: 'near' }, pre); return true; }
   if (w.kind === 'landmark') { void openCategory(cat, { kind: 'place', name: p.name, at: p.at }, pre); return true; }
   // «De camino a Madrid»: hace falta la ruta para saber qué queda en ella
   directions(p);

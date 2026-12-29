@@ -1,3 +1,4 @@
+import { dec, money } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { CATEGORIES } from '../api/overpass.ts';
@@ -6,7 +7,7 @@ import { provinceAt } from '../api/spain.ts';
 import { timeAt } from '../api/routing.ts';
 import { countryName } from '../api/world.ts';
 import { closest } from '../explore/sights.ts';
-import { fmtClock, fmtDist, fmtDur } from '../nav/phrases.ts';
+import { fmtClock, fmtDay, fmtDist, fmtDur } from '../nav/phrases.ts';
 import { back, openCategory, openPlace, plan, push, say } from '../state/app.ts';
 import { activeTruck, dropTruck, newTruck, physical, putTruck, saveTruck, truckStore } from '../state/truck.ts';
 import { freshDriver, planDriving, tripCost, type PlanItem } from '../truck/hours.ts';
@@ -18,7 +19,7 @@ import { Btn, Choice, Icon, Row, Toggle, type IconName } from './kit.tsx';
 import { Page } from './panels.tsx';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const n = (x: number) => String(Math.round(x * 100) / 100).replace('.', ',');
+const n = (x: number) => dec(x, 2);
 export const truckLine = (t: Truck) => `${n(t.height)} m de alto · ${n(t.length)} m · ${n(t.weight)} de ${n(t.mma)} t${t.adr.on ? ' · ADR' : ''}`;
 export const VEHICLE_ICON: Record<TruckKind, IconName> = { rigido: 'truck', tractora: 'truck', remolque: 'truck', articulado: 'truck-trailer', trenCarretera: 'truck-trailer', cisterna: 'truck-trailer', furgoneta: 'van', autocaravana: 'van' };
 
@@ -86,7 +87,7 @@ export function TruckCard({ r }: { r: Route }) {
   const t = r.truck, open = useSignal(false), cal = r.cal ?? [], v = activeTruck.value;
   if (!t) return null;
   const rimp = r.rimp, now = cal.filter((c) => c.active), later = cal.filter((c) => !c.active), list = [...t.blocks, ...t.warnings];
-  const date = t.data ? ` (datos del ${t.data.split('-').reverse().join('/')})` : '';
+  const date = t.data ? ` (datos del ${fmtDay(t.data, true)})` : '';
   const tone = t.blocks.length || now.length ? 'bad' : t.sparse || t.missing.length ? 'doubt' : 'good';
   return (
     <div class={`truck-card ${tone}`}>
@@ -136,7 +137,7 @@ export function TruckHours() {
   }, [r?.id, key]);
   if (!r || !p || !t) return <Page title="Tiempos y costes"><p class="empty">Calcula antes una ruta con un vehículo grande.</p></Page>;
   const start = Date.now(), c = tripCost({ meters: r.distance, seconds: p.driving + st.work * Math.max(0, legs.length - 1), consumption: t.consumption, price: price.value, hour: st.hour, perKm: st.perKm, tolls: st.tolls });
-  const eur = (x: number) => `${x.toLocaleString('es-ES', { maximumFractionDigits: 2, minimumFractionDigits: 2 })} €`;
+  const eur = (x: number) => money(x, 'EUR', { min: 2 });
   const item = (x: PlanItem, i: number) => {
     const [ic, name] = HALT[x.kind], l = spots.value[x.drive];
     return (
@@ -165,7 +166,7 @@ export function TruckHours() {
       <Btn n="arrows-clockwise" label="Empiezo descansado" class="more" onClick={() => putTruck({ driver: freshDriver() })} />
       {legs.length > 1 && <label class="field"><span>Tiempo en cada entrega</span><select value={String(st.work)} onChange={(e) => putTruck({ work: +e.currentTarget.value })}>{[0, 15, 30, 45, 60, 90, 120].map((m) => <option key={m} value={m * 60}>{m ? `${m} min` : 'No contar'}</option>)}</select></label>}
       <h3 class="sec">Costes del viaje</h3>
-      <Row lead={<Icon n="gas-pump" s={20} />} title={c.fuel === null ? `${Math.round(c.liters)} litros` : `Gasóleo: ${eur(c.fuel)}`} sub={`${Math.round(c.liters)} l a ${n(t.consumption)} l/100 km${price.value ? ` y ${price.value.toFixed(3).replace('.', ',')} €/l, mediana de hoy en la provincia de salida` : '. No hay precio oficial en la zona de salida'}`} />
+      <Row lead={<Icon n="gas-pump" s={20} />} title={c.fuel === null ? `${Math.round(c.liters)} litros` : `Gasóleo: ${eur(c.fuel)}`} sub={`${Math.round(c.liters)} l a ${n(t.consumption)} l/100 km${price.value ? ` y ${money(price.value, 'EUR', { min: 3, max: 3 })}/l, mediana de hoy en la provincia de salida` : '. No hay precio oficial en la zona de salida'}`} />
       <Num label="Conductor, por hora" unit="€" step={0.5} v={st.hour} onChange={(hour) => putTruck({ hour })} />
       <Num label="Mantenimiento y neumáticos, por km" unit="€" step={0.01} v={st.perKm} onChange={(perKm) => putTruck({ perKm })} />
       <Num label="Peajes de este viaje" unit="€" step={1} v={st.tolls} onChange={(tolls) => putTruck({ tolls })} />

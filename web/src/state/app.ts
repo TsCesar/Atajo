@@ -1,3 +1,4 @@
+import { listAnd, msg } from '../i18n/index.ts';
 import { parseGpx, stopsFromGpx } from '../api/gpx.ts';
 import { conn, onReconnect } from './net.ts';
 import { gfx, mapIsSlow } from './graphics.ts';
@@ -210,7 +211,7 @@ export async function freshen(p: Place, signal?: AbortSignal, force = false): Pr
 export async function checkNow(p: Place) {
   const [web, map] = await Promise.all([checkWeb(p).catch(() => null), freshen(p, undefined, true)]);
   if (web) patchPlace(p.id, (x) => ({ ...x, tags: { ...(x.tags ?? {}), ...web.tags }, live: x.live && { ...x.live, checked: Date.now() } }));
-  const news = web?.changed.length ? `Actualizado: ${web.changed.join(' y ')} según su web` : map === 'cambios' ? 'Datos actualizados' : web || map === 'igual' ? 'Comprobado: sin cambios' : 'No hay ninguna fuente en línea donde comprobarlo ahora';
+  const news = web?.changed.length ? msg('comprobar.actualizado', { que: listAnd(web.changed) }) : map === 'cambios' ? 'Datos actualizados' : web || map === 'igual' ? 'Comprobado: sin cambios' : 'No hay ninguna fuente en línea donde comprobarlo ahora';
   say(news);
 }
 
@@ -293,7 +294,7 @@ export function importGpx(text: string) {
   if (session.value) return say('Termina la ruta actual para abrir otra');
   directions(l[l.length - 1]);
   editPlan({ stops: l });
-  say(`${g.name}: ${l.length} puntos${g.points.length > l.length ? ` (de ${g.points.length})` : ''}`);
+  say(g.points.length > l.length ? msg('gpx.puntos_de', { nombre: g.name, n: l.length, total: g.points.length }) : msg('gpx.puntos', { nombre: g.name, n: l.length }));
 }
 
 export function editPlan(p: Partial<Pick<Plan, 'from' | 'stops' | 'mode'>>) {

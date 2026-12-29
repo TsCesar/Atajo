@@ -5,6 +5,7 @@
  *  - Mapa por partes desde OpenFreeMap: aquí, con 4 peticiones a la vez, 3.000 teselas y 50 MB por
  *    parte como mucho; cada parte la empieza la persona.
  */
+import { unit } from '../i18n/units.ts';
 import { computed, effect, signal } from '@preact/signals';
 import { host, on } from '../native/bridge.ts';
 import { netInfo } from './net.ts';
@@ -192,7 +193,7 @@ export function cancelGroup(g: GroupJob) {
 /** Quita de la lista un grupo ya terminado. */
 export const dismissGroup = (id: string) => (groupJobs.value = groupJobs.value.filter((x) => x.id !== id));
 
-const fmtBytes = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1).replace('.', ',')} GB` : `${Math.round(b / 1e6)} MB`);
+const fmtBytes = (b: number) => (b >= 1e9 ? unit(b / 1e9, 'gigabyte', 1) : unit(Math.round(b / 1e6), 'megabyte'));
 
 // --- mapa por partes ------------------------------------------------------------------------------------
 

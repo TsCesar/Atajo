@@ -1,3 +1,4 @@
+import { money } from '../i18n/index.ts';
 import { dist, type LngLat } from '../util/geo.ts';
 import { openNow } from '../util/hours.ts';
 import { openAt } from '../util/zone.ts';
@@ -233,7 +234,7 @@ export function whyVisit(s: Sight, ctx: { from?: LngLat; now?: number } = {}): s
   if (s.importance >= 0.7) out.push('Entre lo más conocido de la zona');
   else if ((s.bytes ?? 0) >= 20000) out.push('Muy documentado');
   if (s.price === 0 || s.fee === 'gratis') out.push('Entrada gratuita');
-  else if (s.price !== undefined) out.push(`Entrada: ${String(s.price).replace('.', ',')} €`);
+  else if (s.price !== undefined) out.push(`Entrada: ${money(s.price)}`);
   if (s.hours) {
     const o = openAt(s.hours, s.at, ctx.now);
     if (o && openNow(o)) out.push(o.text);

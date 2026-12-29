@@ -1,3 +1,4 @@
+import { listAnd, msg } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
@@ -149,7 +150,7 @@ function Part({ p, onClose }: { p: Extract<Pick, { k: 'part' }>; onClose: (began
       {z && (
         <>
           <p class="fine">{bytes.value < 0 ? 'Calculando el tamaño del mapa…' : `Mapa: ${mb(bytes.value)}.`} Datos del {fmtDay(z[0].zone.v)}.</p>
-          {rl > 0 && <Toggle on={routes.value} label="Con rutas y búsqueda sin conexión" sub={`De ${z.map((x) => x.zone.n).slice(0, 3).join(', ')}${z.length > 3 ? ` y ${z.length - 3} zonas más` : ''}: ${mb(rl)}`} onChange={(v) => (routes.value = v)} />}
+          {rl > 0 && <Toggle on={routes.value} label="Con rutas y búsqueda sin conexión" sub={msg('mapas.rutas_de', { zonas: listAnd([...z.map((x) => x.zone.n).slice(0, 3), ...(z.length > 3 ? [msg('mapas.zonas_mas', { n: z.length - 3 })] : [])]), tam: mb(rl) })} onChange={(v) => (routes.value = v)} />}
           <Btn n="download-simple" kind="main" disabled={bytes.value < 0 || !!busy} label={busy ? 'Hay otra descarga en marcha' : bytes.value < 0 ? 'Calculando…' : `Descargar (${mb(bytes.value + (routes.value ? rl : 0))})`} onClick={(e) => go(e.currentTarget as Element)} />
         </>
       )}

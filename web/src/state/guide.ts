@@ -1,3 +1,4 @@
+import { locale } from '../i18n/index.ts';
 import { signal } from '@preact/signals';
 import { host, on } from '../native/bridge.ts';
 import { settings } from './settings.ts';
@@ -35,7 +36,7 @@ function speakOne(text: string, done: (cut: boolean) => void) {
   const s = globalThis.speechSynthesis;
   if (!s) return done(false);
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'es-ES';
+  u.lang = locale;
   u.rate = settings.value.voiceRate || 1;
   u.onend = finish;
   u.onerror = () => done(false);

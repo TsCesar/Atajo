@@ -1,3 +1,4 @@
+import { listAnd, msg, when } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { host } from '../native/bridge.ts';
@@ -88,7 +89,7 @@ export function Offline() {
         {[...groups].map(([cc, l]) => {
           if (l.length === 1) return one(l[0]);
           const parts = l.filter((r) => r.kind !== 'red' && r.kind !== 'lugares'), size = l.reduce((s, r) => s + (r.disk ?? 0), 0), ups = l.map(update).filter((e): e is CatalogEntry => !!e), key = `grupo:${cc}`, name = countryName(cc), on = open.value === cc, dates = parts.map((r) => r.version ?? '').sort();
-          const what = [parts.length === 1 ? parts[0].name : parts.length ? `${parts.length} zonas` : '', l.some((r) => r.kind === 'lugares') ? 'lugares' : ''].filter(Boolean).join(' y ');
+          const what = listAnd([parts.length === 1 ? parts[0].name : parts.length ? msg('mapas.zonas', { n: parts.length }) : '', l.some((r) => r.kind === 'lugares') ? msg('mapas.lugares') : ''].filter(Boolean));
           return (
             <div key={cc} class="own-group">
               <Row lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={name} sub={`${what} · ${mb(size)}${dates[0] ? ` · datos del ${fmtDate(dates[0])}` : ''}${l.some((r) => damaged.value.has(r.id)) ? ' · hay un fichero dañado' : ups.length ? ` · hay una versión nueva${asked(ups)}` : ''}`}
@@ -104,7 +105,7 @@ export function Offline() {
         })}
         {foreign.value.map((r) => <Row key={r.id} lead={<i class="dot"><Icon n="warning-circle" s={18} /></i>} title={r.name ?? r.id} sub="Hecho para otra versión de Atajo: no se puede usar en esta" end={<Btn n="trash" label={`Borrar ${r.name ?? r.id}`} hideLabel kind="plain" onClick={() => { host?.regionDelete?.(r.id); void refreshRegions(); loadSpace(); }} />} />)}
         {maps.value.map((r) => (
-          <Row key={r.id} lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={r.name} sub={`Solo mapa · ${mb(r.bytes)}, del ${new Date(r.t).toLocaleDateString('es-ES')}${Date.now() - r.t > 21 * 864e5 ? ' · conviene actualizarlo' : ''}`}
+          <Row key={r.id} lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={r.name} sub={`Solo mapa · ${mb(r.bytes)}, del ${when(r.t)}${Date.now() - r.t > 21 * 864e5 ? ' · conviene actualizarlo' : ''}`}
             end={<Btn n="trash" label={`Borrar ${r.name}`} hideLabel kind="plain" onClick={() => deleteRegion(r.id).then(() => tileZones()).then((l) => (maps.value = l))} />}
             onClick={() => { back(); view.bounds(r.box); }} />
         ))}

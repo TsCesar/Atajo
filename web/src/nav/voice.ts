@@ -1,3 +1,4 @@
+import { msg } from '../i18n/index.ts';
 import type { Maneuver, Mode, Route } from '../types.ts';
 import { announce, announceRough, now as sayNow, sayDist, sayName, withArticle } from './phrases.ts';
 
@@ -62,7 +63,7 @@ export class VoiceGuide {
       if (!first && d > Math.max(3000, th.far * 1.4) && mode !== 'foot' && road) {
         this.lastAt = t;
         this.lastD = d;
-        return { text: `Sigue por ${sayName(withArticle(road))} durante ${sayDist(d)}.`, prio: 0 };
+        return { text: msg('guia.sigue_por', { via: sayName(withArticle(road)), dist: sayDist(d) }), prio: 0 };
       }
     }
 

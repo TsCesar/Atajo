@@ -1,3 +1,4 @@
+import { money } from '../i18n/index.ts';
 import type { LngLat } from '../util/geo.ts';
 
 /**
@@ -158,7 +159,7 @@ export function reason(cat: StopCat, c: Context): string {
 
 /** El motivo, con el ahorro si es una gasolinera más barata que la media de la ruta. */
 export function reasonFor(p: Pick, c: Context): string {
-  if (p.cat === 'fuel' && p.c.saving && p.c.saving >= 0.5) return `Ahorras unos ${p.c.saving.toFixed(2).replace('.', ',')} € al repostar`;
+  if (p.cat === 'fuel' && p.c.saving && p.c.saving >= 0.5) return `Ahorras unos ${money(p.c.saving)} al repostar`;
   return reason(p.cat, c);
 }
 

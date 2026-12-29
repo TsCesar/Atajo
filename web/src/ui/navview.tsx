@@ -1,3 +1,4 @@
+import { money } from '../i18n/index.ts';
 import { useComputed, useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { CATEGORIES } from '../api/overpass.ts';
@@ -242,7 +243,7 @@ export function StopDetailSheet() {
     <Modal title={c.name} onClose={close} class="stop-detail">
       <Row lead={<Icon n="path" s={22} />} title={`${d.real ? '' : '≈ '}+${Math.max(1, Math.round(d.pick.detour / 60))} min de desvío`} sub={`A ${fmtDist(d.distance)} por delante${d.real ? ', calculado con la ruta real' : ', estimado'}`} />
       <Row lead={<Icon n="info" s={22} />} title={d.why} sub={c.cats.map((k) => CAT_SHORT[k]).join(', ')} />
-      {c.price && <Row lead={<Icon n="gas-pump" s={22} />} title={`${fmtPrice(c.price)}/l`} sub={c.saving && c.saving >= 0.5 ? `Unos ${c.saving.toFixed(2).replace('.', ',')} € menos que la media de la ruta con ${settings.value.fuelLiters} l, contando el desvío` : 'Precio del Ministerio para la Transición Ecológica'} />}
+      {c.price && <Row lead={<Icon n="gas-pump" s={22} />} title={`${fmtPrice(c.price)}/l`} sub={c.saving && c.saving >= 0.5 ? `Unos ${money(c.saving)} menos que la media de la ruta con ${settings.value.fuelLiters} l, contando el desvío` : 'Precio del Ministerio para la Transición Ecológica'} />}
       {o ? <Row lead={<Icon n="clock" s={22} />} title={o.text} sub={o.note} /> : <Row lead={<Icon n="clock" s={22} />} title="Horario sin confirmar" />}
       {facts(d.tags, settings.value.evConnector).map((f, i) => <Row key={i} lead={<Icon n={f.icon as IconName} s={22} />} title={f.title} sub={f.sub} />)}
       <p class="fine">Los datos pueden no estar al día.</p>

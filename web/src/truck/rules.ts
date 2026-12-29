@@ -10,6 +10,7 @@
  *   z mercancías peligrosas, za contaminantes del agua: no | destino | ruta · tc categoría del túnel (A-E)
  *   v velocidad máxima para camiones · c condiciones («hgv=no @ (22:00-06:00)») · f / k: solo en un sentido
  */
+import { dec } from '../i18n/index.ts';
 import { openState } from '../util/hours.ts';
 
 export interface Rule {
@@ -51,7 +52,7 @@ export interface Issue {
   have?: number | string;
   text: string;
 }
-const n1 = (x: number) => (Math.round(x * 100) / 100).toLocaleString('es-ES', { maximumFractionDigits: 2 });
+const n1 = (x: number) => dec(x, 2);
 /** Margen con el que un gálibo ya se avisa aunque quepa (metros). */
 export const TIGHT = 0.15;
 

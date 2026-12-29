@@ -1,18 +1,18 @@
 /** Cómo se cuenta en pantalla la vigencia de un sitio: en claro, sin proveedores ni porcentajes. */
+import { when } from '../i18n/index.ts';
 import type { LiveInfo, Place } from '../types.ts';
 
-const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 /** 202611 → «noviembre de 2026» */
-export const monthText = (ym: number) => (ym > 190000 ? `${MONTHS[(ym % 100) - 1] ?? ''} de ${Math.floor(ym / 100)}`.trim() : '');
+export const monthText = (ym: number) => (ym > 190000 ? when(new Date(Math.floor(ym / 100), (ym % 100) - 1, 15), { month: 'long', year: 'numeric' }) : '');
 export interface LiveText { tone: 'ok' | 'plain' | 'doubt' | 'bad'; /** en lugar de «Abierto» */ text: string; /** etiqueta corta en las listas */ short: string; title: string; sub: string; icon: 'seal-check' | 'seal-question' | 'warning-circle' | 'x-circle' }
 export function stateOf(l: LiveInfo, now = Date.now(), weak = false): LiveText {
-  const when = monthText(l.date), checked = l.checked && now - l.checked < 86400e3 ? 'Comprobado ahora' : '';
-  const sub = checked || (when ? `Última actualización: ${when}` : '');
+  const month = monthText(l.date), checked = l.checked && now - l.checked < 86400e3 ? 'Comprobado ahora' : '';
+  const sub = checked || (month ? `Última actualización: ${month}` : '');
   switch (l.state) {
     case 'cerrado': return { tone: 'bad', text: 'Cerrado definitivamente', short: 'Cerrado definitivamente', title: 'Consta como cerrado', sub, icon: 'x-circle' };
     case 'temporal': return { tone: 'bad', text: 'Cerrado temporalmente', short: 'Cerrado temporalmente', title: 'Consta como cerrado temporalmente', sub, icon: 'x-circle' };
     case 'contradictorio': return { tone: 'doubt', text: 'Puede haber cerrado', short: 'Puede haber cerrado', title: 'Información contradictoria', sub: 'Confírmalo antes de ir', icon: 'warning-circle' };
-    case 'antiguo': return { tone: 'plain', text: '', short: 'Información antigua', title: 'Información antigua', sub: when ? `De ${when}: puede haber cambiado` : 'Puede haber cambiado', icon: 'warning-circle' };
+    case 'antiguo': return { tone: 'plain', text: '', short: 'Información antigua', title: 'Información antigua', sub: month ? `De ${month}: puede haber cambiado` : 'Puede haber cambiado', icon: 'warning-circle' };
     case 'confirmado': return { tone: 'ok', text: '', short: '', title: 'Información contrastada', sub, icon: 'seal-check' };
     default: return weak
       ? { tone: 'plain', text: '', short: 'Sin confirmar', title: 'Sin confirmar', sub: checked || 'Lo da una sola fuente y puede que ya no exista: compruébalo antes de ir', icon: 'seal-question' }

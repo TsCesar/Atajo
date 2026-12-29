@@ -12,7 +12,7 @@ import { AtlasFile, fromBuffer, merge } from '../../src/atlas/reader.ts';
 import { AtlasSet, toPlace } from '../../src/atlas/set.ts';
 import { CATEGORIES } from '../../src/api/overpass.ts';
 import { countriesAround, countriesNear, countryAt, countryBox, countryName, countryNamed, whereOf } from '../../src/api/world.ts';
-import { regionName, regionWord } from '../../src/atlas/names.ts';
+import { isProvince, regionName } from '../../src/atlas/names.ts';
 import { readSchema, schemaHours, compare } from '../../src/atlas/verify.ts';
 import { appCategoryOfPlace, iconForOverture, kindForPlace } from '../../src/search/categories.ts';
 import { Gazetteer } from '../../src/search/gazetteer.ts';
@@ -454,8 +454,8 @@ test('hospitales, policía, bomberos y estaciones se reconocen por su nombre en 
 });
 
 test('región: cada país la llama a su manera, y un nombre que no se puede leer se calla', () => {
-  assert.deepEqual([regionName('León', 'ES'), regionName(undefined, 'ES'), regionName('Toscana', 'IT'), regionName('Provincia de Cuneo', 'IT'), regionName('Distrito de Braga', 'PT'), regionName('Baviera', 'DE'), regionName('Κρήτης', 'GR'), regionWord('GR'), regionWord()],
-    ['la provincia de León', 'la provincia', 'la provincia de Toscana', 'la provincia de Cuneo', 'el distrito de Braga', 'la región de Baviera', 'la región', 'región', 'provincia']);
+  assert.deepEqual([regionName('León', 'ES'), regionName(undefined, 'ES'), regionName('Toscana', 'IT'), regionName('Provincia de Cuneo', 'IT'), regionName('Distrito de Braga', 'PT'), regionName('Baviera', 'DE'), regionName('Κρήτης', 'GR'), isProvince('GR'), isProvince()],
+    ['la provincia de León', 'la provincia', 'la provincia de Toscana', 'la provincia de Cuneo', 'el distrito de Braga', 'la región de Baviera', 'la región', false, true]);
 });
 
 test('un registro que tarda en dar de baja suma indicios, pero no confirma ni reabre nada', () => {

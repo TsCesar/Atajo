@@ -1,3 +1,4 @@
+import { listAnd, money, msg } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { weather, type Weather } from '../api/extras.ts';
@@ -125,7 +126,7 @@ function RouteCard({ r, on, onClick }: { r: Route; on: boolean; onClick: () => v
         {!!c?.radars && <em>{c.radars} {c.radars === 1 ? 'radar' : 'radares'}</em>}
         {!!c?.jams && <em class="warn">{c.jams} {c.jams === 1 ? 'incidencia' : 'incidencias'}</em>}
         {!!c?.works && <em>{c.works} {c.works === 1 ? 'obra' : 'obras'}</em>}
-        {cost.value !== null && <em>{cost.value.toFixed(2).replace('.', ',')} € de combustible</em>}
+        {cost.value !== null && <em>{msg('plan.de_combustible', { precio: money(cost.value) })}</em>}
       </span>
     </button>
   );
@@ -194,7 +195,7 @@ export function Planner() {
             {wx.value && <p class={`wx ${wx.value.bad ? 'bad' : ''}`}><Icon n={wx.value.icon as IconName} s={20} />A tu llegada: {wx.value.temp}°, {wx.value.text.toLowerCase()}</p>}
             {r.restricted && <p class="note">La ruta pasa por calles de acceso restringido (solo residentes, carga y descarga…). Comprueba si tu vehículo puede entrar.</p>}
             {r.ferry && <p class="note">Con ferry: el tiempo cuenta la travesía, no la espera ni el embarque. Mira horarios y billetes en la naviera antes de salir.</p>}
-            {r.gaps && <p class="note warn">No tienes descargadas las carreteras de {r.gaps.map(countryName).join(' ni las de ')}: esta ruta puede dar un rodeo. Con conexión se calcula por todos los países.</p>}
+            {r.gaps && <p class="note warn">{msg('plan.sin_carreteras', { paises: listAnd(r.gaps.map(countryName)) })}</p>}
             {r.source === 'offline' && <p class="note">Ruta calculada en el teléfono con la región descargada: sin tráfico ni cortes recientes. Al volver la conexión se pone al día.</p>}
             {motor && !r.live && r.source !== 'offline' && <p class="note">Los tiempos no incluyen atascos. Puedes verlos en directo desde Ajustes, Tráfico.</p>}
           </>

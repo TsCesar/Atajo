@@ -2,6 +2,9 @@
  * Una descarga a la vista: el mismo trazo del icono, la carretera larga en tenue y lo ya hecho encima, con la flecha donde va de verdad. Nada gira
  * por girar: si la línea no avanza es que no está bajando, y se dice por qué.
  */
+import { Rich } from './rich.tsx';
+import { low, msg } from '../i18n/index.ts';
+import { unit } from '../i18n/units.ts';
 import { useSignal } from '@preact/signals';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { push } from '../state/app.ts';
@@ -10,9 +13,9 @@ import { netInfo } from '../state/net.ts';
 import { Btn, Icon, type IconName } from './kit.tsx';
 import { level, move, ms } from './motion.ts';
 
-export const mb = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1).replace('.', ',')}\u00a0GB` : b >= 1e6 ? `${Math.round(b / 1e6)}\u00a0MB` : `${Math.max(1, Math.round(b / 1e3))}\u00a0kB`);
-const speedOf = (b: number) => (b >= 1e6 ? `${(b / 1e6).toFixed(1).replace('.', ',')}\u00a0MB/s` : `${Math.round(b / 1e3)}\u00a0kB/s`);
-export const etaOf = (s: number) => (s < 0 ? '' : s < 60 ? 'menos de 1\u00a0min' : s < 3600 ? `unos ${Math.round(s / 60)}\u00a0min` : `unas ${Math.round(s / 360) / 10}\u00a0h`.replace('.', ','));
+export const mb = (b: number) => (b >= 1e9 ? unit(b / 1e9, 'gigabyte', 1) : b >= 1e6 ? unit(Math.round(b / 1e6), 'megabyte') : unit(Math.max(1, Math.round(b / 1e3)), 'kilobyte'));
+const speedOf = (b: number) => (b >= 1e6 ? unit(b / 1e6, 'megabyte-per-second', 1) : unit(Math.round(b / 1e3), 'kilobyte-per-second'));
+export const etaOf = (s: number) => (s < 0 ? '' : s < 60 ? msg('descarga.menos_de', { dur: unit(1, 'minute') }) : s < 3600 ? msg('descarga.unos', { dur: unit(Math.round(s / 60), 'minute') }) : msg('descarga.unas', { dur: unit(s / 3600, 'hour', 1) }));
 const STATE: Record<Download['state'], string> = {
   queued: 'En cola', downloading: 'Descargando', paused: 'En pausa', waiting: 'Esperando a una red wifi', verifying: 'Comprobando que está completa',
   done: 'Lista para usar sin conexión', error: 'Parada', cancelled: 'Cancelada', capped: 'Parte completa hasta el tope de 50\u00a0MB',
@@ -63,7 +66,7 @@ export function DownloadCard({ d }: { d: Download }) {
       <p class="dl-state" role="status">{SIGN[d.state] && <Icon n={SIGN[d.state]!} s={17} />}{stateOf(d.state)}</p>
       <Road pct={d.total > 0 ? (d.state === 'done' ? 100 : (d.done / d.total) * 100) : 0} state={d.state} label={`Descarga de ${d.name}`} />
       <dl class="dl-nums">
-        <div><dt>Descargado</dt><dd>{d.bytes !== undefined ? mb(d.bytes) : d.total > 1000 ? <>{mb(d.done)} <small>de {mb(d.total)}</small></> : '—'}</dd></div>
+        <div><dt>Descargado</dt><dd>{d.bytes !== undefined ? mb(d.bytes) : d.total > 1000 ? <Rich k="descarga.de" v={{ hecho: mb(d.done), total: mb(d.total) }} /> : '—'}</dd></div>
         {live && <div><dt>Velocidad</dt><dd>{d.speed > 0 ? speedOf(d.speed) : '—'}</dd></div>}
         {live && <div><dt>Queda</dt><dd>{d.eta >= 0 ? etaOf(d.eta) : 'Calculando'}</dd></div>}
       </dl>
@@ -88,7 +91,7 @@ export function DownloadCard({ d }: { d: Download }) {
 export const downloadLine = (): string => {
   const l = downloads.value.filter((d) => d.state !== 'done'), d = l.find((x) => x.state === 'downloading') ?? l[0];
   if (!d) return '';
-  return `${l.length > 1 ? `${l.length} descargas. ` : ''}${d.name}: ${d.state === 'downloading' || d.state === 'verifying' ? `${pctOf(d)}\u00a0%${d.state === 'downloading' && d.eta >= 0 ? `, ${/^menos/.test(etaOf(d.eta)) ? 'queda' : 'quedan'} ${etaOf(d.eta)}` : ''}` : stateOf(d.state).toLowerCase()}`;
+  return `${l.length > 1 ? `${msg('descarga.varias', { n: l.length })} ` : ''}${d.name}: ${d.state === 'downloading' || d.state === 'verifying' ? `${pctOf(d)}\u00a0%${d.state === 'downloading' && d.eta >= 0 ? `, ${d.eta < 60 ? msg('descarga.queda', { eta: etaOf(d.eta) }) : msg('descarga.quedan', { eta: etaOf(d.eta) })}` : ''}` : low(stateOf(d.state))}`;
 };
 /** La descarga que está en marcha, en la pantalla de inicio: se sabe cómo va sin entrar a mirarla. */
 export function DownloadStrip() {

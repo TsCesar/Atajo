@@ -1,3 +1,5 @@
+import { Rich } from './rich.tsx';
+import { money, msg, when } from '../i18n/index.ts';
 import { signal, useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { INTERESTS, KIND_NAMES, type SightKind } from '../api/explore.ts';
@@ -7,7 +9,7 @@ import { saveGuide } from '../explore/guides.ts';
 import { tripText, type DayCost, type Pace, type TripDay, type TripEvent, type TripMode } from '../explore/planner.ts';
 import { view } from '../map/view.ts';
 import { host } from '../native/bridge.ts';
-import { fmtClock, fmtDist, fmtDur } from '../nav/phrases.ts';
+import { fmtClock, fmtDay, fmtDist, fmtDur } from '../nav/phrases.ts';
 import { gazetteer, type Town } from '../search/gazetteer.ts';
 import { me, openCategory, openPlace, push, say, visitTarget } from '../state/app.ts';
 import { picks, togglePick, tour } from '../state/explore.ts';
@@ -22,8 +24,8 @@ import { prepare } from './prepare.tsx';
 import { Page } from './panels.tsx';
 import { Pic } from './sights.tsx';
 
-const eur = (x: number) => `${(Math.round(x * 100) / 100).toLocaleString('es-ES', { minimumFractionDigits: x % 1 ? 2 : 0, maximumFractionDigits: 2 })} €`;
-const longDay = (t: number) => new Date(t).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+const eur = (x: number) => money(x);
+const longDay = (t: number) => when(t, { weekday: 'long', day: 'numeric', month: 'long' });
 const GO: Record<TripMode, string> = { foot: 'a pie', bike: 'en bici', car: 'en coche', moto: 'en moto' };
 /** El borrador sigue ahí al ir a ver un sitio y volver. */
 let draft: TripForm | null = null;
@@ -37,7 +39,7 @@ const Money = ({ label, v, options, onChange }: { label: string; v: number; opti
 
 /** Los viajes guardados: se abren también sin conexión. */
 export function KeptTrips() {
-  return trips.value.length > 0 ? <><h3 class="sec">Tus viajes</h3>{trips.value.map((t) => <Row key={t.id} lead={<i class="dot"><Icon n="suitcase-rolling" s={18} /></i>} title={t.name} sub={`${t.form.stages.reduce((n, s) => n + s.days, 0)} ${t.form.stages.reduce((n, s) => n + s.days, 0) === 1 ? 'día' : 'días'} · desde el ${new Date(`${t.form.date}T12:00`).toLocaleDateString('es-ES')}`} end={<Btn n="trash" label={`Borrar ${t.name}`} hideLabel kind="plain" onClick={(e) => { e.stopPropagation(); dropTrip(t.id); say('Viaje borrado', 'Deshacer', () => keepTrip(t)); }} />} onClick={() => { trip.value = openKept(t); push({ id: 'trip' }); }} />)}</> : null;
+  return trips.value.length > 0 ? <><h3 class="sec">Tus viajes</h3>{trips.value.map((t) => <Row key={t.id} lead={<i class="dot"><Icon n="suitcase-rolling" s={18} /></i>} title={t.name} sub={`${msg('viaje.dias', { n: t.form.stages.reduce((n, s) => n + s.days, 0) })} · ${msg('viaje.desde_el', { fecha: fmtDay(t.form.date, true) })}`} end={<Btn n="trash" label={`Borrar ${t.name}`} hideLabel kind="plain" onClick={(e) => { e.stopPropagation(); dropTrip(t.id); say('Viaje borrado', 'Deshacer', () => keepTrip(t)); }} />} onClick={() => { trip.value = openKept(t); push({ id: 'trip' }); }} />)}</> : null;
 }
 
 /** Preparar un viaje: dónde, cuántos días, cómo y con cuánto dinero. */
@@ -136,7 +138,7 @@ function Event({ e, k, day, at, of, s, doing, onDo }: { e: TripEvent; k: number;
         <Btn n="trash" label={`Quitar ${x.name}`} hideLabel kind="plain" class="tl-bin" aria-expanded={asking} onClick={() => onDo(asking ? null : { id: x.id, what: 'quitar' })} />
         <button type="button" class="tl-grip" aria-label={`Mover ${x.name}: puesto ${at + 1} de ${of}. Mantén pulsado y arrastra, o usa las flechas`} aria-expanded={open} onPointerDown={grip} onKeyDown={keys} onClick={() => onDo(open ? null : { id: x.id, what: 'cambiar' })}><Icon n="equals" s={24} /></button>
       </div>
-      {asking && <div class="tl-ask" role="alertdialog" aria-label={`Quitar ${x.name}`}><p>¿Quitar <b>{x.name}</b> del viaje?</p><div><Btn label="No" onClick={() => onDo(null)} /><Btn n="trash" label="Quitar" kind="danger" onClick={drop} /></div></div>}
+      {asking && <div class="tl-ask" role="alertdialog" aria-label={`Quitar ${x.name}`}><p><Rich k="viaje.quitar_del_viaje" v={{ nombre: x.name }} /></p><div><Btn label="No" onClick={() => onDo(null)} /><Btn n="trash" label="Quitar" kind="danger" onClick={drop} /></div></div>}
       {open && <div class="tl-more">
         <div class="dl-acts pad"><Btn n="caret-up" label="Antes" disabled={at === 0 && day === 0} onClick={() => { moveVisit(k, x.id, -1); told(x.id, x.name, k); }} /><Btn n="caret-down" label="Después" disabled={at === of - 1 && day === s.parts[k].order.length - 1} onClick={() => { moveVisit(k, x.id, 1); told(x.id, x.name, k); }} /></div>
         {s.parts[k].order.length > 1 && <label class="field tl-price"><span>Pasarla a otro día</span><select value={String(day)} onChange={(i) => visitToDay(k, x.id, +i.currentTarget.value)}>{s.parts[k].order.map((_, d) => <option key={d} value={d}>Día {d + 1}</option>)}</select></label>}

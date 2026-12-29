@@ -1,3 +1,4 @@
+import { Rich } from './rich.tsx';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { wiki, type Wiki } from '../api/extras.ts';
@@ -74,7 +75,7 @@ export function PlaceSheet({ p, loading }: { p: Place; loading: boolean }) {
             <div>
               <h1>{p.name}</h1>
               <p class="place-kind">{[p.kind, m && (road.value ? `a ${fmtDist(road.value.m)} por ${mode === 'foot' ? 'calles y caminos' : 'carretera'}, ${fmtDur(road.value.min * 60)} ${by}` : `a ${fmtDist(far)} en línea recta`)].filter(Boolean).join(', ')}</p>
-              {p.local && <p class="place-kind">En el cartel: <b>{p.local}</b></p>}
+              {p.local && <p class="place-kind"><Rich k="ficha.cartel" v={{ nombre: p.local }} /></p>}
             </div>
             <Btn n="x" label="Cerrar" hideLabel onClick={back} />
           </div>

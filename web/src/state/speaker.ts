@@ -1,3 +1,4 @@
+import { landOf, lang, locale, msg } from '../i18n/index.ts';
 import { host } from '../native/bridge.ts';
 import { settings } from './settings.ts';
 
@@ -13,13 +14,15 @@ export function say(u: { text: string; prio: 0 | 1 | 2; chime?: Chime }) {
   if (!s || !u.text) return;
   if (u.prio === 2) s.cancel();
   const x = new SpeechSynthesisUtterance(u.text);
-  x.lang = 'es-ES';
+  x.lang = locale;
   x.rate = voiceRate;
   s.speak(x);
 }
 
 export const hush = () => (host ? host.hush() : globalThis.speechSynthesis?.cancel());
 
+/** La región de siempre de este idioma: esa voz no hace falta decir de dónde es. */
+const HOME = (() => { try { return new Intl.Locale(locale.includes('-') ? locale : lang).maximize().region; } catch { return ''; } })();
 export interface VoiceInfo {
   id: string;
   label: string;
@@ -29,7 +32,7 @@ export function voices(): VoiceInfo[] {
   try {
     return (JSON.parse(host.voices()) as { id: string; region: string; net: boolean }[])
       .filter((v) => !v.net)
-      .map((v, i) => ({ id: v.id, label: `Voz ${i + 1}${v.region === 'ES' ? '' : v.region === 'US' ? ' (EE. UU.)' : v.region === 'MX' ? ' (México)' : v.region ? ` (${v.region})` : ''}` }));
+      .map((v, i) => ({ id: v.id, label: v.region && v.region !== HOME ? msg('voz.n_region', { n: i + 1, region: landOf(v.region) }) : msg('voz.n', { n: i + 1 }) }));
   } catch {
     return [];
   }

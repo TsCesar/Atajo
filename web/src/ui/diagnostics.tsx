@@ -1,3 +1,5 @@
+import { fmtDur } from '../nav/phrases.ts';
+import { msg } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { host } from '../native/bridge.ts';
@@ -11,7 +13,7 @@ import { Cards } from './panels.tsx';
 const SRC: Record<string, string> = { fused: 'Combinado del teléfono (satélites, wifi y antenas)', gps: 'Satélites (GPS, Galileo…)', network: 'Wifi y antenas de telefonía', sim: 'Simulación' };
 const QUALITY: Record<string, string> = { gps: 'Medida con precisión', approx: 'Aproximada', old: 'Antigua', none: 'Sin posición' };
 const STATUS: Record<string, string> = { idle: 'Sin pedir', asking: 'Pidiendo permiso', searching: 'Buscando señal', ok: 'Recibiendo posiciones', denied: 'Permiso denegado', off: 'Ubicación del teléfono apagada' };
-const age = (ms: number) => (ms < 1500 ? 'ahora mismo' : ms < 90_000 ? `hace ${Math.round(ms / 1000)} s` : `hace ${Math.round(ms / 60_000)} min`);
+const age = (ms: number) => (ms < 1500 ? msg('hace.ahora') : ms < 90_000 ? msg('hace.segundos', { n: Math.round(ms / 1000) }) : msg('hace.rato', { dur: fmtDur(ms / 1000) }));
 
 /**
  * Qué hay que tocar en cada marca para que no cierre la app con la pantalla apagada. Son menús del fabricante que

@@ -1,3 +1,4 @@
+import { clock } from '../i18n/index.ts';
 import { computed, signal } from '@preact/signals';
 import { motorized, type Camera, type Hazard, type Route } from '../types.ts';
 import { cameras as fetchCameras, dgtRadars, incidents as fetchIncidents, osmRadars } from '../api/feeds.ts';
@@ -23,7 +24,7 @@ export const OLD_MIN = 15, GONE_MIN = 60;
 const now = signal(Date.now());
 /** Cómo de recientes son las incidencias: al día, antiguas (se dice de qué hora) o ninguna que valga. */
 export const trafficState = computed<'live' | 'old' | 'none'>(() => { const m = (now.value - incidentsAt.value) / 60e3; return !incidentsAt.value || m >= GONE_MIN ? 'none' : m >= OLD_MIN ? 'old' : 'live'; });
-export const trafficHour = () => new Date(incidentsAt.value).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+export const trafficHour = () => clock(incidentsAt.value);
 /** Cada minuto: una incidencia de hace más de una hora ya no dice nada, y se quita aunque no se pueda leer otra. */
 export function ageTraffic(t = Date.now()) {
   now.value = t;

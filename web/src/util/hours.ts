@@ -3,11 +3,11 @@
  * («Oct-Apr: …», «Dec 24 off», «Jun 15-Sep 15»), festivos nacionales, «primer domingo» (Su[1]) y salida o puesta del sol.
  * Lo que no se entiende da null: antes no saberlo que decir «abierto» sin estarlo.
  */
+import { listAnd, msg, several, weekdays, when } from '../i18n/index.ts';
 import { holidayOf } from './holidays.ts';
 import type { LngLat } from './geo.ts';
 
 const DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const DAY_ES = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 export interface Where { /** país, para los festivos */ cc?: string; at?: LngLat; /** minutos que el reloj de allí va por delante de la hora universal, para la salida del sol; sin él, los del teléfono */ off?: number }
 
 type Clock = { m: number } | { sun: 'rise' | 'set'; off: number };
@@ -111,7 +111,8 @@ function dayOf(rules: Rule[], date: Date, w: Where): { spans: Open[]; ph: boolea
   return { spans: spans.sort((x, y) => x.a - y.a), ph };
 }
 
-const hm = (m: number) => `${Math.floor((m % 1440) / 60)}:${String(m % 60).padStart(2, '0')}`;
+/** «9:00», o «9:00 AM» donde se dice así */
+const hm = (m: number) => when(new Date(2024, 0, 1, Math.floor((m % 1440) / 60), m % 60), { hour: 'numeric', minute: '2-digit' });
 
 export interface OpenState {
   open: boolean;
@@ -133,25 +134,31 @@ export function openState(oh: string, now = new Date(), w: Where = {}): OpenStat
   const on = (i: number) => dayOf(rules, new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12), w), min = now.getHours() * 60 + now.getMinutes(), today = on(0);
   /** Fiesta nacional de ese día, si el horario no dice nada de ella. */
   const feast = (i: number) => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12), n = w.cc ? holidayOf(w.cc, d) : null; return n && !rules.some((r) => r.ph || (r.dates.length && inDates(r.dates, d.getMonth(), d.getDate()))) ? n : null; };
-  const name = feast(0), holiday = name ? { holiday: name, note: `Hoy es festivo (${name}): puede que no abra` } : {};
-  if (rules.every((r) => r.spans === null && !r.dates.length && !r.days.length)) return { open: true, text: 'Abierto 24 horas' };
+  const name = feast(0), holiday = name ? { holiday: name, note: msg('horas.festivo_hoy', { fiesta: name }) } : {};
+  if (rules.every((r) => r.spans === null && !r.dates.length && !r.days.length)) return { open: true, text: msg('horas.abierto_24') };
   for (const [l, off] of [[today.spans, 0], [on(-1).spans, 1440]] as const)
-    for (const s of l) if (min + off >= s.a && min + off < s.b) { const t = s.end ? `desde las ${hm(s.a)}` : s.b - s.a >= 1440 ? 'todo el día' : ''; return { open: true, text: name ? `Un día normal, abierto ${t || `hasta las ${hm(s.b)}`}` : t ? `Abierto ${t}` : `Abierto, cierra a las ${hm(s.b)}`, ...holiday }; }
+    for (const s of l) if (min + off >= s.a && min + off < s.b) { const desde = hm(s.a), hasta = hm(s.b), all = s.b - s.a >= 1440; return { open: true, text: name ? msg(s.end ? 'horas.normal_desde' : all ? 'horas.normal_todo' : 'horas.normal_hasta', { desde, hasta }) : msg(s.end ? 'horas.abierto_desde' : all ? 'horas.abierto_todo' : 'horas.abierto_hasta', { desde, hasta }), ...holiday }; }
   for (let i = 0; i < 8; i++) {
     const next = (i ? on(i).spans : today.spans).map((s) => s.a).filter((a) => i > 0 || a > min)[0];
-    if (next !== undefined) { const f = i ? feast(i) : null; return { open: false, text: `Cerrado, abre ${i === 0 ? 'hoy' : i === 1 ? 'mañana' : 'el ' + DAY_ES[(((now.getDay() + 6) % 7) + i) % 7]} a las ${hm(next)}`, ...holiday, ...(f ? { note: `${i === 1 ? 'Mañana' : 'Ese día'} es festivo (${f}): puede que no abra` } : {}) }; }
+    if (next !== undefined) { const f = i ? feast(i) : null; return { open: false, text: msg(i === 0 ? 'horas.abre_hoy' : i === 1 ? 'horas.abre_manana' : 'horas.abre_dia', { hora: hm(next), dia: weekdays()[(((now.getDay() + 6) % 7) + i) % 7] }), ...holiday, ...(f ? { note: msg(i === 1 ? 'horas.festivo_manana' : 'horas.festivo_dia', { fiesta: f }) } : {}) }; }
   }
-  return { open: false, text: 'Cerrado', ...holiday };
+  return { open: false, text: msg('horas.cerrado'), ...holiday };
 }
 
-const ES: Record<string, string> = { Mo: 'L', Tu: 'M', We: 'X', Th: 'J', Fr: 'V', Sa: 'S', Su: 'D', PH: 'festivos', SH: 'vacaciones escolares', off: 'cerrado', closed: 'cerrado', Jan: 'ene', Feb: 'feb', Mar: 'mar', Apr: 'abr', May: 'may', Jun: 'jun', Jul: 'jul', Aug: 'ago', Sep: 'sep', Oct: 'oct', Nov: 'nov', Dec: 'dic', sunrise: 'amanecer', sunset: 'anochecer', dawn: 'el alba', dusk: 'el anochecer' };
-const NTH = ['', 'primer', 'segundo', 'tercer', 'cuarto', 'quinto'];
+const SAY: Record<string, 'horas.festivos' | 'horas.vacaciones' | 'horas.no_abre' | 'horas.amanecer' | 'horas.anochecer' | 'horas.alba' | 'horas.ocaso'> = { ph: 'horas.festivos', sh: 'horas.vacaciones', off: 'horas.no_abre', closed: 'horas.no_abre', sunrise: 'horas.amanecer', sunset: 'horas.anochecer', dawn: 'horas.alba', dusk: 'horas.ocaso' };
+const nice = (h: string, m: string) => (+h > 23 ? `${+h}:${m}` : hm(+h * 60 + +m));
+const monthOf = (x: string) => MONTHS.findIndex((y) => y.toLowerCase() === x.toLowerCase());
 /** Horario legible, una línea por regla. */
 export const prettyHours = (oh: string): string[] =>
-  oh === '24/7' ? ['Todos los días, 24 horas'] : oh.split(/\s*;\s*/).filter(Boolean).map((r) => r
-    .replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su)\[(\d)\]/g, (_, d: string, n: string) => `${NTH[+n]} ${DAY_ES[DAYS.indexOf(d)]}`)
-    .replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|SH|off|closed|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|sunrise|sunset|dawn|dusk)\b/gi, (x) => ES[x] ?? ES[x.toLowerCase()] ?? x)
-    .replace(/\b(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic) (\d{1,2})\b(?!:)/g, '$2 $1').replace(/\b0(\d):/g, '$1:').replace(/(:\d\d)\+/g, '$1 en adelante').replace(/,(?=\d{1,2}:)/g, ' y ').replace(/,(?=\S)/g, ', '));
+  oh === '24/7' ? [msg('horas.siempre')] : oh.split(/\s*;\s*/).filter(Boolean).map((r) => r
+    // Primero las horas, que son lo que lleva comas: «9:00-14:00 y 17:00-20:00»
+    .replace(new RegExp(TIMES, 'g'), (l) => listAnd(l.split(/\s*,\s*/).map((x) => { const t = x.replace(/\b(\d{1,2}):(\d\d)\b/g, (_, h: string, m: string) => nice(h, m)); return t.endsWith('+') ? msg('horas.en_adelante', { hora: t.slice(0, -1) }) : t; })))
+    .replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su)\[(\d)\]/g, (_, d: string, n: string) => msg('horas.enesimo', { n: +n, dia: weekdays()[DAYS.indexOf(d)] }))
+    .replace(new RegExp(`\\b(${MON}) (\\d{1,2})\\b(?!:)`, 'gi'), (_, m: string, d: string) => when(new Date(2024, monthOf(m), +d, 12), { day: 'numeric', month: 'short' }))
+    .replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|SH|off|closed|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|sunrise|sunset|dawn|dusk)\b/gi, (x) => {
+      const d = DAYS.findIndex((y) => y.toLowerCase() === x.toLowerCase()), k = SAY[x.toLowerCase()];
+      return k ? msg(k) : d >= 0 ? several('horas.dias')[d] : when(new Date(2024, monthOf(x), 15, 12), { month: 'short' });
+    }).replace(/,(?=\S)/g, ', '));
 
 /**
  * Horario del Ministerio («L-D: 24H», «L-V: 07:00-22:00; S: 08:00-14:00») en el formato de OpenStreetMap,

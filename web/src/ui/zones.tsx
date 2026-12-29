@@ -1,4 +1,5 @@
 /** Zonas de bajas emisiones que cruza la ruta: si el vehículo puede entrar y qué hacer si no. */
+import { dec } from '../i18n/index.ts';
 import type { Route } from '../types.ts';
 import { avoidZones, push } from '../state/app.ts';
 import { CATEGORIES } from '../search/catalog.ts';
@@ -20,7 +21,7 @@ export function Zones({ r }: { r: Route }) {
   const inside = bad.find((x) => r.line.length - x.h.d <= x.h.m * 1.15 + 120), start = bad.some((x) => x.h.d < 60);
   const edit = () => push(r.mode === 'truck' && activeTruck.value ? { id: 'truckedit', truck: activeTruck.value } : { id: 'settings', tab: 'vehiculo' });
   const row = ({ h, v }: ZoneView) => {
-    const name = cap(zoneName(h.z)), where = `${v.can === 'no' ? 'Entrarías' : 'Entras'} en el km ${(h.d / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })}`;
+    const name = cap(zoneName(h.z)), where = `${v.can === 'no' ? 'Entrarías' : 'Entras'} en el km ${dec(h.d / 1000)}`;
     const sub = v.can === 'no' ? `${cap(mine)} no puede entrar (${v.why}). ${where}` : v.can === 'si' ? `${cap(mine)} puede entrar${v.why ? `: ${v.why}` : ''}` : v.can === 'duda' ? `Dinos el motor y la norma Euro de ${mine} y sabrás si puedes entrar` : `${v.why ? `${cap(v.why)}: compruébalo` : 'No tenemos su norma. Consúltala antes de entrar'}. ${where}`;
     const end = h.z.web ? <Btn n="arrow-square-out" label="Ver la norma" hideLabel onClick={() => openUrl(h.z.web!)} /> : undefined;
     return <Row key={h.z.id} lead={<Icon n={v.can === 'no' ? 'x-circle' : v.can === 'si' ? 'check-circle' : 'info'} s={20} />} title={name} sub={sub} end={end} onClick={v.can === 'duda' ? edit : undefined} />;
