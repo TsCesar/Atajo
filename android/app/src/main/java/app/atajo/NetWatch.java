@@ -64,6 +64,12 @@ final class NetWatch extends ConnectivityManager.NetworkCallback {
         return "{\"online\":" + online + ",\"metered\":" + metered + ",\"validated\":" + validated + ",\"type\":\"" + type + "\"}";
     }
 
+    /** ¿Hay internet de verdad ahora mismo? */
+    synchronized boolean good() {
+        NetworkCapabilities c = cm == null ? null : told ? caps : ask(cm.getActiveNetwork());
+        return c != null && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+    }
+
     private NetworkCapabilities ask(Network n) {
         return n == null ? null : cm.getNetworkCapabilities(n);
     }
@@ -73,6 +79,7 @@ final class NetWatch extends ConnectivityManager.NetworkCallback {
         if (s.equals(last)) return;
         last = s;
         MainActivity.emit("net", s);
+        if (good()) MainActivity.online();
     }
 
     @Override

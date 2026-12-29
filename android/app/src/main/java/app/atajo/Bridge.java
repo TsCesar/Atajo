@@ -38,6 +38,12 @@ final class Bridge {
         }
     }
 
+    /** La hora con la que van fechadas las posiciones: no salta aunque cambie la del teléfono. */
+    @JavascriptInterface
+    public double clock() {
+        return Locator.clock();
+    }
+
     @JavascriptInterface
     public void ready() {
         ui(new Runnable() { @Override public void run() { a.onPageReady(); } });

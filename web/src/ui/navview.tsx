@@ -7,8 +7,9 @@ import { hazardName } from '../nav/hazards.ts';
 import { bannedHere } from '../nav/radars.ts';
 import { fmtClock, fmtDist, fmtDur, heading, target } from '../nav/phrases.ts';
 import { clearResults, endTrip, online, openCategory, push, results, resort, say, sheet } from '../state/app.ts';
-import { fix, locStatus, requestLocation } from '../state/location.ts';
+import { fix, fixIt, wrong } from '../state/location.ts';
 import { conn } from '../state/net.ts';
+import { navTrouble, type WhereText } from './where.ts';
 import type { NavState } from '../nav/engine.ts';
 import { bearing, dist as metres } from '../util/geo.ts';
 import { addStop, arrived, canReroute, free, nav, prompt, rerouting, session, simSpeed } from '../state/nav.ts';
@@ -67,18 +68,14 @@ function Sign({ m, dist, blue, children }: { m: Maneuver; dist: number; blue: bo
  */
 function NavStatus({ s, sim, offline }: { s?: NavState; sim: boolean; offline: boolean }) {
   if (sim) return null;
-  const loc = locStatus.value, out: { n: IconName; b: string; t: string; act?: string }[] = [];
-  if (loc === 'off') out.push({ n: 'gps-slash', b: 'La ubicación del móvil está apagada', t: 'Sin ella no se te puede guiar', act: 'Encender' });
-  else if (loc === 'denied') out.push({ n: 'gps-slash', b: 'Atajo no tiene permiso de ubicación', t: 'Sin él no se te puede guiar', act: 'Permitir' });
-  else if (s?.gps === 'waiting') out.push({ n: 'gps-slash', b: 'Esperando la señal GPS', t: 'Se empieza en cuanto se sepa dónde estás' });
-  else if (s?.gps === 'estimated' && s.uncertainty > 15) out.push({ n: 'gps-slash', b: 'Sin señal GPS', t: `Posición calculada, ±${fmtDist(s.uncertainty)}` });
-  else if (s?.gps === 'lost') out.push({ n: 'gps-slash', b: 'Sin señal GPS', t: `Última posición, de hace ${s.silent < 60e3 ? `${Math.round(s.silent / 1000)} s` : fmtDur(s.silent / 1000)}` });
+  const out: (WhereText & { n: IconName })[] = [], bad = navTrouble(s, wrong.value, conn.value === 'offline');
+  if (bad) out.push({ n: 'gps-slash', ...bad });
   if (conn.value === 'offline') out.push({ n: 'wifi-slash', b: 'Sin internet', t: s ? (offline ? 'Ruta calculada en el móvil, sin tráfico' : canReroute.value ? 'Si te desvías, el móvil calcula otra ruta' : 'Sigues con la ruta y los mapas guardados') : 'Avisos y mapas guardados, sin tráfico nuevo' });
   if (!out.length) return null;
   return (
     <div class="nav-status" role="status">
       {out.map((x) => (
-        <div key={x.n + x.b}><Icon n={x.n} s={20} /><span><b>{x.b}</b><i>{x.t}</i></span>{x.act && <button type="button" onClick={requestLocation}>{x.act}</button>}</div>
+        <div key={x.n + x.b}><Icon n={x.n} s={20} /><span><b>{x.b}</b><i>{x.t}</i></span>{x.act && <button type="button" onClick={() => fixIt(x.go)}>{x.act}</button>}</div>
       ))}
     </div>
   );

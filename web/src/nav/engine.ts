@@ -65,8 +65,10 @@ export interface NavOptions {
 
 const MAX_OFF: Record<Mode, number> = { car: 38, moto: 38, bike: 32, foot: 35, truck: 40 };
 const ARRIVE: Record<Mode, number> = { car: 28, moto: 28, bike: 18, foot: 14, truck: 35 };
-/** Sin una posición nueva en este tiempo, lo que hay en pantalla ya no es «dónde estás» sino «dónde estabas». */
-const LOST_MS = 8000;
+/** Sin una posición nueva en este tiempo, lo que hay en pantalla ya no es «dónde estás» sino «dónde estabas». Parado, tarda más en importar. */
+const LOST_MS = 8000, LOST_STILL_MS = 20_000;
+/** Un hueco más corto entre posiciones es normal (calles estrechas, árboles, un receptor sencillo): se sigue calculando, pero no se alarma a nadie. */
+export const TELL_MS = 6000;
 
 /**
  * Motor de navegación. Recibe posiciones y devuelve el estado; no toca el mapa ni el altavoz.
@@ -367,7 +369,7 @@ export class NavEngine {
     const say = this.o.say;
     if (!say || !this.started) return;
     // Sin GPS (túnel): se avisa una vez de que la posición es una estimación
-    if (s.estimated && s.uncertainty > 25 && !this.roughSaid) {
+    if (s.estimated && s.uncertainty > 25 && s.silent > TELL_MS && !this.roughSaid) {
       this.roughSaid = true;
       say({ text: 'Sin señal GPS: calculo la posición. Las distancias son aproximadas.', prio: 0 });
     } else if (!s.estimated && this.roughSaid) {
@@ -464,7 +466,7 @@ export class NavEngine {
       limit,
       limitOwn: limit > 0 && !!this.route.ownLimit?.[pos.i],
       speeding: limit > 0 && v * 3.6 > limit + (this.o.tolerance ?? 5),
-      gps: !this.good ? 'waiting' : this.estimated ? 'estimated' : silent > LOST_MS ? 'lost' : 'ok',
+      gps: !this.good ? 'waiting' : this.estimated ? 'estimated' : silent > (this.still || v < 1 ? LOST_STILL_MS : LOST_MS) ? 'lost' : 'ok',
       silent,
       estimated: this.estimated,
       uncertainty: this.estimated ? this.margin() : 0,

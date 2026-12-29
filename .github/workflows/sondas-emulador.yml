@@ -1,0 +1,123 @@
+# Dos sondas en emuladores de Android de verdad, con la RC4 y con lo que hay ahora, para comparar en igualdad:
+#  - ventanas.mjs: minimizar, ventana flotante, girar, cambiar de tamaño y volver, sin tocar la pantalla;
+#  - sin-internet.mjs: 5, 15, 30 y 60 minutos en modo avión, en ruta y con el receptor dando posiciones.
+# Los APK se compilan con una clave de usar y tirar que se crea y se pierde aquí: no usa las del proyecto ni publica nada.
+name: Sondas en emulador
+on:
+  push:
+    branches: [develop/v2.0-rc5]
+    paths: ['tools/emulador/sondas.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: sondas-emulador, cancel-in-progress: true }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Clave de usar y tirar y compilación
+        run: |
+          set -euo pipefail
+          pip install -q cryptography --break-system-packages
+          yes 2>/dev/null | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-36' 'build-tools;36.0.0' > /dev/null || true
+          pass=$(openssl rand -hex 16); echo "::add-mask::$pass"
+          keytool -genkeypair -storetype PKCS12 -keystore /tmp/prueba.p12 -storepass "$pass" -keypass "$pass" -alias prueba -keyalg RSA -keysize 2048 -validity 30 -dname 'CN=Prueba' 2> /dev/null
+          git worktree add -q /tmp/rc4 a8345ed
+          mkdir -p apks
+          for d in "$PWD" /tmp/rc4; do
+            cp /tmp/prueba.p12 "$d/android/prueba.p12"; printf 'storeFile=prueba.p12\nstorePassword=%s\nkeyAlias=prueba\n' "$pass" > "$d/android/eval.properties"
+            # Depurable: solo así se puede mirar por dentro el WebView
+            sed -i 's/"\$AAPT2" link -o/"$AAPT2" link --debug-mode -o/' "$d/android/build.sh"
+            (cd "$d/web" && npm ci --no-audit --no-fund --silent)
+            EVAL=1 bash "$d/android/build.sh"
+          done
+          cp android/build/*-eval.apk apks/rc5.apk; cp /tmp/rc4/android/build/*-eval.apk apks/rc4.apk; ls -l apks
+      - uses: actions/upload-artifact@v4
+        with: { name: apks-sondas, path: apks, retention-days: 1 }
+  sonda:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { p: ventanas, v: rc4, n: tablet8-android13, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
+          - { p: ventanas, v: rc5, n: tablet8-android13, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
+          - { p: ventanas, v: rc4, n: movil-android15, api: 35, w: 1080, h: 2400, dpi: 420, ram: 3072, nav: gestos }
+          - { p: ventanas, v: rc5, n: movil-android15, api: 35, w: 1080, h: 2400, dpi: 420, ram: 3072, nav: gestos }
+          - { p: ventanas, v: rc5, n: tablet13-android16, api: 36, w: 2560, h: 1600, dpi: 320, ram: 4096, nav: botones }
+          - { p: sin-internet, v: rc4, n: tablet8-android13, min: 15, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
+          - { p: sin-internet, v: rc4, n: tablet8-android13, min: 60, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
+          - { p: sin-internet, v: rc5, n: tablet8-android13, min: 5, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
+          - { p: sin-internet, v: rc5, n: tablet8-android13, min: 15, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
+          - { p: sin-internet, v: rc5, n: movil-android15, min: 30, api: 35, w: 1080, h: 2400, dpi: 420, ram: 3072, nav: gestos }
+          - { p: sin-internet, v: rc5, n: tablet8-android13, min: 60, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
+    steps:
+      - uses: actions/checkout@v4
+      # «solo ventanas» o «solo sin-internet» en sondas.txt: nada más que esa
+      - id: toca
+        run: |
+          solo="$(sed -n 's/^solo //p' tools/emulador/sondas.txt)"
+          if [ -z "$solo" ] || [[ " $solo " == *' ${{ matrix.p }} '* ]]; then echo si=1 >> "$GITHUB_OUTPUT"; fi
+      - if: steps.toca.outputs.si
+        uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - if: steps.toca.outputs.si
+        uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - if: steps.toca.outputs.si
+        uses: actions/download-artifact@v4
+        with: { name: apks-sondas, path: apks }
+      - if: steps.toca.outputs.si
+        run: cd web && npm ci --no-audit --no-fund --silent
+      - if: steps.toca.outputs.si
+        name: Virtualización
+        timeout-minutes: 5
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          which convert > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick; }
+          (sudo rm -rf /usr/share/dotnet /opt/ghc > /dev/null 2>&1 &)
+      - if: steps.toca.outputs.si
+        name: Emulador
+        timeout-minutes: 22
+        run: bash tools/emulador/crear.sh ${{ matrix.p }}-${{ matrix.n }}-${{ matrix.v }} ${{ matrix.api }} ${{ matrix.w }} ${{ matrix.h }} ${{ matrix.dpi }} ${{ matrix.ram }} ${{ matrix.nav }}
+      - if: steps.toca.outputs.si
+        name: Sonda
+        run: export PATH="$ANDROID_HOME/platform-tools:$PATH"; timeout 5400 node tools/emulador/${{ matrix.p }}.mjs apks/${{ matrix.v }}.apk resultados ${{ matrix.p }}-${{ matrix.n }}-${{ matrix.v }}${{ matrix.min && format('-{0}', matrix.min) || '' }} ${{ matrix.min }}
+      - if: always() && steps.toca.outputs.si
+        run: for f in resultados/*.png; do [ -f "$f" ] && convert "$f" -resize '720x720>' -quality 88 "${f%.png}.jpg" && rm "$f"; done; ls resultados
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.toca.outputs.si
+        with: { name: 'sonda-${{ matrix.p }}-${{ matrix.n }}-${{ matrix.v }}-${{ matrix.min }}', path: resultados, retention-days: 5, if-no-files-found: ignore }
+  guardar:
+    needs: sonda
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'sonda-*', merge-multiple: true, path: out }
+      - name: Guardar en la rama datos-lugares
+        run: |
+          set -e
+          git config user.name 'atajo-datos'; git config user.email 'atajo-datos@users.noreply.github.com'
+          for i in 1 2 3 4; do
+            git fetch -q --depth 1 origin datos-lugares
+            rm -rf /tmp/datos; git worktree prune; git worktree add -q --detach /tmp/datos FETCH_HEAD
+            mkdir -p /tmp/datos/sondas-emulador; for f in out/*-arranque.log; do n="$(basename "$f" -arranque.log)"; rm -f "/tmp/datos/sondas-emulador/$n"[-.]*; done
+            cp -r out/. /tmp/datos/sondas-emulador/
+            cd /tmp/datos && git add -A && { git diff --cached --quiet || git commit -qm "datos(sondas de emulador): $(date -u +%Y%m%d-%H%M) (${GITHUB_SHA::7})"; }
+            git push -q origin HEAD:datos-lugares && exit 0
+            cd "$GITHUB_WORKSPACE"; sleep 7
+          done
+          exit 1

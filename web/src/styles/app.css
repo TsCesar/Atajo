@@ -119,6 +119,7 @@ em { font-style: normal; }
 .chip-w.loc { font-size: calc(14px * var(--ts, 1)); font-weight: 650; pointer-events: auto; }
 .chip-w.loc button { margin-left: 4px; padding: 5px 9px; border-radius: 9px; background: var(--road); color: #fff; font-weight: 700; font-size: calc(13px * var(--ts, 1)); }
 .chip-w.loc.old { color: var(--ink-2); }
+.chip-w.loc i:not(.pulse) { display: block; margin-top: 2px; font-size: calc(13px * var(--ts, 1)); font-weight: 500; line-height: 1.25; }
 .chip-w.loc.approx { color: var(--warn); }
 .chip-w .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.25; } }

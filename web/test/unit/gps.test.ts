@@ -5,6 +5,8 @@ import { fetchRoutes, HASTE_MS, setOfflineRouting } from '../../src/api/routing.
 import { NavEngine } from '../../src/nav/engine.ts';
 import { JumpFilter, qualityOf, usable } from '../../src/nav/fixes.ts';
 import { alongTurns } from '../../src/nav/turns.ts';
+import { trouble, type WhereInput } from '../../src/nav/where.ts';
+import { exploreTrouble, navTrouble } from '../../src/ui/where.ts';
 import { netInfo } from '../../src/state/net.ts';
 import type { Fix, Route } from '../../src/types.ts';
 import { angDiff, Line, offset, type LngLat } from '../../src/util/geo.ts';
@@ -163,4 +165,58 @@ test('recalcular en marcha con la red colgada: a los pocos segundos vale la ruta
   } finally {
     globalThis.fetch = real0; netInfo.value = net0; setOfflineRouting(null); mock.timers.reset();
   }
+});
+
+// --- RC5, §14: el GPS y el internet son dos cosas distintas (RC4-026 y RC4-033) ---
+const FIX: Fix = { lat: 42.6, lng: -5.57, acc: 6, speed: 0, brg: null, t: T0, src: 'gps' };
+const where = (o: Partial<WhereInput> = {}): WhereInput => ({ status: 'ok', fix: FIX, now: T0 + 1000, precise: true, gps: true, sky: { used: 9, view: 20, strong: 11, t: T0 }, saver: false, ...o });
+test('siete causas distintas de no saber dónde se está, y ninguna es el internet', () => {
+  const later = T0 + 90_000, blind = { used: 0, view: 0, strong: 0, t: later };
+  assert.equal(trouble(where()), null, 'una posición de ahora y buena no tiene nada que explicar');
+  assert.equal(trouble(where({ status: 'denied' })), 'denied');
+  assert.equal(trouble(where({ status: 'off' })), 'off');
+  assert.equal(trouble(where({ gps: false, now: later })), 'nets', 'solo redes');
+  assert.equal(trouble(where({ gps: false, fix: { ...FIX, src: 'network', acc: 900 } })), 'nets');
+  assert.equal(trouble(where({ precise: false, fix: { ...FIX, acc: 1500 } })), 'approx');
+  assert.equal(trouble(where({ fix: { ...FIX, acc: 400 } })), 'rough');
+  assert.equal(trouble(where({ now: later, sky: blind })), 'sky');
+  assert.equal(trouble(where({ now: later, sky: { used: 0, view: 9, strong: 2, t: later } })), 'weak');
+  assert.equal(trouble(where({ now: later, sky: { used: 7, view: 18, strong: 9, t: later } })), 'old', 'satélites de sobra y ninguna posición nueva: es el receptor, no el cielo');
+  assert.equal(trouble(where({ fix: null, status: 'searching', sky: blind, now: later })), 'first');
+  assert.equal(trouble(where({ now: later, sky: null, saver: true })), 'saver');
+  // Un recuento viejo no dice nada de ahora
+  assert.equal(trouble(where({ now: later, sky: { used: 9, view: 20, strong: 11, t: T0 } })), 'sky');
+});
+test('lo que se lee en ruta: un hueco corto no alarma, y cada causa dice lo suyo', () => {
+  const r = road([[6000, 0]]), e = new NavEngine(r, {}); let t = T0, d = 0, s = e.update(fixAt(r, 0, t, 22));
+  for (; d < 1000; d += 22, t += 1000) s = e.update(fixAt(r, d, t, 22));
+  // Un receptor sencillo que da una posición cada tres o cinco segundos: se sigue calculando, sin aviso ni voz
+  const said: string[] = []; (e as any).o.say = (u: { text: string }) => said.push(u.text);
+  for (const gap of [3, 5, 4, 3, 5, 5]) {
+    for (let i = 1; i < gap; i++) { t += 1000; d += 22; s = e.tick(t); assert.equal(navTrouble(s, 'weak', true), null, `aviso a los ${i} s`); assert.ok(Math.abs(s.d - d) < 50, `${Math.round(s.d - d)} m`); }
+    t += 1000; d += 22; s = e.update(fixAt(r, d, t, 22));
+  }
+  assert.ok(!said.some((x) => /GPS/.test(x)), said.join(' | '));
+  // Y cuando de verdad falta, se dice, con lo que se sabe y sin nombrar internet
+  for (let i = 0; i < 12; i++) { t += 1000; s = e.tick(t); }
+  assert.deepEqual(navTrouble(s, 'sky', true)?.b, 'Sin señal GPS'); assert.match(navTrouble(s, 'sky', true)!.t, /^Posición calculada, ±/); assert.equal(said.filter((x) => /^Sin señal GPS/.test(x)).length, 1);
+  assert.equal(navTrouble(s, 'weak', false)?.b, 'Señal GPS floja'); assert.equal(navTrouble(s, 'old', false)?.b, 'El GPS no da posiciones nuevas');
+  assert.equal(navTrouble(s, 'nets', true)?.go, 'location'); assert.equal(navTrouble(s, 'saver', true)?.go, 'battery'); assert.equal(navTrouble(undefined, 'denied', true)?.go, 'ask');
+  const wait = new NavEngine(r, {}).tick(T0);
+  assert.match(navTrouble(wait, 'first', true)!.t, /Sin internet tarda más/); assert.doesNotMatch(navTrouble(wait, 'first', false)!.t, /internet/);
+  assert.match(exploreTrouble('sky', true)!.t, /sal a cielo abierto/);
+});
+test('parado, el receptor puede callar un rato sin que eso sea perder la señal', () => {
+  const r = road([[3000, 0]]), e = new NavEngine(r, {}); e.update(fixAt(r, 500, T0, 0));
+  assert.equal(e.tick(T0 + 12_000).gps, 'ok'); assert.equal(e.tick(T0 + 25_000).gps, 'lost');
+});
+for (const min of [5, 15, 30, 60]) test(`${min} minutos sin internet y con satélites: ni un aviso de señal perdida, y la posición no se va`, () => {
+  // El receptor de un equipo sencillo: 5-9 m de error, y de vez en cuando se salta hasta cinco posiciones seguidas
+  const r = road(Array.from({ length: 12 }, (_, i): [number, number] => [9000, i % 2 ? 40 : -40])), e = new NavEngine(r, {}), said: string[] = []; (e as any).o.say = (u: { text: string }) => said.push(u.text);
+  let t = T0, d = 0, off = 0, worst = 0, n = 0, miss = 0; (e as any).o.onOffRoute = () => off++; let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  for (let i = 0; i < min * 60 && d < r.line.length - 200; i++, t += 1000) {
+    d += 25; const skip = miss < 5 && (rnd() < 0.12 || i % 97 > 92); miss = skip ? miss + 1 : 0; const s = skip ? e.tick(t) : e.update(fixAt(r, d, t, 25, { acc: 5 + rnd() * 4, side: (rnd() - 0.5) * 8 }));
+    if (i > 5) { worst = Math.max(worst, Math.abs(s.d - d)); if (navTrouble(s, trouble(where({ fix: FIX, now: T0 })), true)) n++; }
+  }
+  assert.equal(n, 0, `${n} segundos con aviso`); assert.equal(off, 0); assert.ok(worst < 60, `${Math.round(worst)} m de error`); assert.ok(!said.some((x) => /GPS/.test(x)), said.filter((x) => /GPS/.test(x)).join(' | '));
 });

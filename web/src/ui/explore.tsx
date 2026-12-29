@@ -7,11 +7,13 @@ import { weather, type Weather } from '../api/extras.ts';
 import { view, type Follow } from '../map/view.ts';
 import { fmtDist } from '../nav/phrases.ts';
 import { directions, drive, mapUp, me, openAnyCategory, openPlace, openSights, parkedPlace, push, screen, sheet } from '../state/app.ts';
-import { clock, fix, gnss, locStatus, precise, quality, requestLocation } from '../state/location.ts';
+import { clock, fix, fixIt, gnss, locStatus, precise, quality, requestLocation, wrong } from '../state/location.ts';
 import { save, saved, settings } from '../state/settings.ts';
 import { free, session } from '../state/nav.ts';
 import { trafficError, trafficHour, trafficState } from '../state/traffic.ts';
 import { dist } from '../util/geo.ts';
+import { conn } from '../state/net.ts';
+import { exploreTrouble } from './where.ts';
 import { Btn, Fab, Icon, PlaceIcon, Row, Sheet } from './kit.tsx';
 import type { Place } from '../types.ts';
 
@@ -173,8 +175,13 @@ function LocChip() {
     return hunting ? <span class="chip-w loc"><i class="pulse" />Buscando satélites ({g!.view})</span> : null;
   }
   if (q === 'old') {
-    const m = Math.round((clock.value - f.t) / 60000);
-    return <span class="chip-w loc old">Última posición conocida · {m < 1 ? 'hace un momento' : m < 60 ? `hace ${m} min` : `hace ${Math.round(m / 60)} h`}</span>;
+    const m = Math.round((clock.value - f.t) / 60000), why = exploreTrouble(wrong.value, conn.value === 'offline');
+    return (
+      <span class="chip-w loc old">
+        <span>Última posición conocida · {m < 1 ? 'hace un momento' : m < 60 ? `hace ${m} min` : `hace ${Math.round(m / 60)} h`}{why && <i>{why.b || why.t}</i>}</span>
+        {why?.act && <button type="button" onClick={() => fixIt(why.go)}>{why.act}</button>}
+      </span>
+    );
   }
   return (
     <span class="chip-w loc approx">

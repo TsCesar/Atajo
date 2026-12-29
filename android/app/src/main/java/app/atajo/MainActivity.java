@@ -148,6 +148,18 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** Vuelve a haber internet: lo que el receptor pueda guardarse para cuando no lo haya. */
+    static void online() {
+        final MainActivity a = current;
+        if (a == null) return;
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (a.pageReady && a.started) a.locator.stock();
+            }
+        });
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -405,6 +417,7 @@ public class MainActivity extends Activity {
         o.put("maker", Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.toLowerCase(java.util.Locale.ROOT));
         o.put("granted", locator.granted());
         o.put("fine", locator.fine());
+        o.put("gps", locator.satellite());
         o.put("battery", locator.batteryFree());
         o.put("notify", notifies());
         o.put("darkOff", locator.darkOff());
@@ -456,6 +469,7 @@ public class MainActivity extends Activity {
         if (locator.granted()) {
             locator.resume();
             locator.report();
+            if (net.good()) locator.stock();
         }
         if (insets.length() > 0) emit("insets", insets.toString());
         if (pendingLink != null) {

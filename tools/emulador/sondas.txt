@@ -1,0 +1,3 @@
+# Al cambiar este fichero, sondas-emulador.yml prueba ventanas y ratos largos sin internet, con la RC4 y con lo que hay ahora.
+# Con «solo ventanas» o «solo sin-internet» se hace nada más que esa.
+# Pasada 1 (29/12/2026): cómo está la RC4, antes de tocar las ventanas.

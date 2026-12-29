@@ -5,6 +5,8 @@
  */
 export interface NativeHost {
   info(): string;
+  /** hora con la que van fechadas las posiciones; no salta con la del teléfono (RC5) */
+  clock?(): number;
   ready(): void;
   requestLocation(): void;
   location(mode: string): void;

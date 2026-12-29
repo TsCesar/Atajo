@@ -2,6 +2,9 @@ import { computed, signal } from '@preact/signals';
 import { host, on } from '../native/bridge.ts';
 import type { Fix } from '../types.ts';
 import { JumpFilter, qualityOf, usable, type LocQuality } from '../nav/fixes.ts';
+import { trouble, type Sky, type Trouble } from '../nav/where.ts';
+import { gpsNow } from '../util/clock.ts';
+import { power } from './graphics.ts';
 
 export type LocStatus = 'idle' | 'asking' | 'searching' | 'ok' | 'denied' | 'off';
 
@@ -21,7 +24,7 @@ export function onFix(fn: (f: Fix) => void): () => void {
 export const muted = { real: false };
 
 /** Satélites que usa el GPS ahora mismo (-1: GPS parado). null hasta saberlo. */
-export const gnss = signal<{ used: number; view: number; t: number } | null>(null);
+export const gnss = signal<Sky | null>(null);
 /** Si el coche se mueve, según el acelerómetro (solo navegando). */
 export const motion = signal<'moving' | 'still' | 'unknown'>('unknown');
 /** Cuánto ha girado el coche desde que empezó la ruta (grados, como las agujas del reloj), según el giroscopio. */
@@ -33,10 +36,10 @@ export const darkOff = signal(false);
 /** Segundos que tardó el receptor en dar la primera posición esta vez. */
 export const firstFix = signal<number | null>(null);
 /** Reloj lento para envejecer la última posición sin redibujar a cada segundo. */
-export const clock = signal(Date.now());
-setInterval(() => !document.hidden && (clock.value = Date.now()), 5000);
+export const clock = signal(gpsNow());
+setInterval(() => !document.hidden && (clock.value = gpsNow()), 5000);
 // Al volver a la app, la posición que había puede ser de hace horas: no se enseña como actual ni un instante
-document.addEventListener('visibilitychange', () => !document.hidden && (clock.value = Date.now()));
+document.addEventListener('visibilitychange', () => !document.hidden && (clock.value = gpsNow()));
 
 export type { LocQuality };
 /** Qué se puede decir de la posición ahora mismo (ver qualityOf). */
@@ -46,7 +49,7 @@ const jumps = new JumpFilter();
 
 export function pushFix(f: Fix, simulated = false) {
   if (muted.real && !simulated) return;
-  if (!simulated && (!usable(f, Date.now()) || !jumps.accept(fix.value, f))) return;
+  if (!simulated && (!usable(f, gpsNow()) || !jumps.accept(fix.value, f))) return;
   fix.value = f;
   if (locStatus.value !== 'ok') locStatus.value = 'ok';
   for (const fn of subs) fn(f);
@@ -55,22 +58,29 @@ export function pushFix(f: Fix, simulated = false) {
 on('loc', (p: { lat: number; lng: number; acc: number; speed: number; brg: number; t: number; src?: string; old?: boolean; mock?: boolean }) =>
   pushFix({ lat: p.lat, lng: p.lng, acc: p.acc, speed: p.speed >= 0 ? p.speed : null, brg: p.brg >= 0 ? p.brg : null, t: p.t, src: p.src, old: !!p.old, mock: !!p.mock }),
 );
-on('gnss', (g: { used: number; view: number }) => (gnss.value = { ...g, t: Date.now() }));
+on('gnss', (g: { used: number; view: number; strong?: number }) => (gnss.value = { ...g, t: gpsNow() }));
 on('motion', (m: { state: 'moving' | 'still' | 'unknown' }) => (motion.value = m.state));
-on('turn', (v: number) => (turned.value = { v, t: Date.now() }));
+on('turn', (v: number) => (turned.value = { v, t: gpsNow() }));
 on('firstfix', (ms: number) => (firstFix.value = Math.round(ms / 1000)));
 on('heading', (d: number) => (compass.value = d));
 /** false si solo se ha dado permiso para la ubicación aproximada (Android 12+) */
 export const precise = signal(true);
 
-on('locstatus', (s: { granted: boolean; fine?: boolean; enabled: boolean; battery?: boolean; darkOff?: boolean }) => {
+/** false si la ubicación está encendida pero sin el receptor de satélites (solo wifi y antenas), o si el equipo no lleva */
+export const satOn = signal(true);
+
+on('locstatus', (s: { granted: boolean; fine?: boolean; enabled: boolean; gps?: boolean; battery?: boolean; darkOff?: boolean }) => {
   precise.value = s.fine !== false;
+  satOn.value = s.gps !== false;
   darkOff.value = !!s.darkOff;
   if (s.battery !== undefined) batteryFree.value = s.battery;
   if (!s.granted) locStatus.value = 'denied';
   else if (!s.enabled) locStatus.value = 'off';
   else if (locStatus.value !== 'ok') locStatus.value = 'searching';
 });
+
+/** Lo que falla con la posición, y por qué. null si es buena y de ahora. */
+export const wrong = computed<Trouble | null>(() => trouble({ status: locStatus.value, fix: fix.value, now: clock.value, precise: precise.value, gps: satOn.value, sky: gnss.value, saver: darkOff.value || (!!power.value?.save && !batteryFree.value) }));
 
 let watch = 0;
 function web() {
@@ -92,6 +102,9 @@ export function requestLocation() {
     host.requestLocation();
   } else web();
 }
+
+/** Lo que hace el botón del aviso de ubicación. */
+export const fixIt = (go: 'ask' | 'location' | 'battery' | undefined) => (go === 'location' || go === 'battery') && host?.settings ? host.settings(go) : requestLocation();
 
 /** Abre la pantalla del sistema para que Android no duerma Atajo en plena ruta. */
 export const openBatterySettings = () => host?.settings?.('battery');

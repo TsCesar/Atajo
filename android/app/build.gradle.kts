@@ -17,8 +17,8 @@ android {
         applicationId = "app.atajo"
         minSdk = 24
         targetSdk = 36
-        versionCode = 20004
-        versionName = "2.0.0-RC4"
+        versionCode = 20005
+        versionName = "2.0.0-RC5"
     }
 
     compileOptions {

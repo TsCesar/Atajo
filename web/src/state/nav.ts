@@ -19,6 +19,7 @@ import { kvDel, kvGet, kvSet } from '../offline/db.ts';
 import { fetchTiles, tilesAlong } from '../offline/tiles.ts';
 import { angDiff, bearing, dist, Line, simplify, type LngLat } from '../util/geo.ts';
 import { fix, gnss, locationMode, motion, muted, onFix, pushFix, turned, useCompass } from './location.ts';
+import { gpsNow, toWall } from '../util/clock.ts';
 import { save, settings } from './settings.ts';
 import { hush, say } from './speaker.ts';
 import { audible, incidentList, loadTraffic, onRoute, radarList } from './traffic.ts';
@@ -84,7 +85,7 @@ let engine: NavEngine | null = null;
 // El acelerómetro solo habla navegando; se reenvía al motor en cuanto cambia
 motion.subscribe((m) => engine?.setMotion(m));
 turned.subscribe((y) => y && engine?.setTurn(y.v, y.t));
-gnss.subscribe((g) => engine?.setSky(g && g.used >= 0 ? g.used : null, Date.now()));
+gnss.subscribe((g) => engine?.setSky(g && g.used >= 0 ? g.used : null, gpsNow()));
 /** Una posición de hace más de esto no dice dónde se está al empezar: se espera a otra. */
 const FRESH_MS = 20_000;
 let sim: Simulator | null = null;
@@ -121,7 +122,7 @@ function makeEngine(route: Route): NavEngine {
 /** Desde dónde se pide otra ruta en marcha: la última posición medida o, sin señal, donde se calcula que se va. */
 function origin(): Fix | null {
   const s = nav.value;
-  return s?.gps === 'estimated' ? { lng: s.at[0], lat: s.at[1], acc: s.uncertainty, speed: s.speed, brg: s.brg, t: Date.now() } : fix.value;
+  return s?.gps === 'estimated' ? { lng: s.at[0], lat: s.at[1], acc: s.uncertainty, speed: s.speed, brg: s.brg, t: gpsNow() } : fix.value;
 }
 
 /** Cambia la ruta en marcha sin soltar lo que se sabe de la posición: si se iba calculando, se sigue calculando. */
@@ -135,7 +136,7 @@ function swap(route: Route, ses: Session, stops = ses.stops) {
     muted.real = true;
   }
   onRouteCache = alertsOn(route);
-  const now = Date.now();
+  const now = gpsNow();
   if (old && blind && !sim) publish(engine.adopt(old, now));
   else if (f) publish(engine.update({ ...f, t: now }));
 }
@@ -163,7 +164,7 @@ export function start(route: Route, stops: Place[], simulate = false, again = fa
   say({ text: route.source === 'sendero' ? `${stops[stops.length - 1]?.name ?? 'Ruta a pie'}: ${fmtDist(route.distance).replace('km', 'kilómetros')}, unas ${fmtDur(route.duration)} andando. Sigue la línea.` : again ? `Sigo con la ruta hacia ${stops[stops.length - 1]?.name ?? 'tu destino'}.` : engine.intro(), prio: 1 });
 
   // Sin una posición de ahora mismo no se da ninguna por buena: el motor espera a que llegue, y la pantalla lo dice
-  const f = fix.value, now = Date.now(), c = route.line.coords[0];
+  const f = fix.value, now = gpsNow(), c = route.line.coords[0];
   const first: Fix | null = simulate ? { lng: c[0], lat: c[1], acc: 5, speed: 0, brg: route.line.segBearing(0), t: now } : f && !f.old && now - f.t < FRESH_MS ? { ...f, t: now } : null;
   if (simulate) {
     sim = new Simulator(route);
@@ -175,7 +176,8 @@ export function start(route: Route, stops: Place[], simulate = false, again = fa
   view.cursor(route.mode === 'foot' ? 'arrow' : settings.value.cursor);
   view.fix(first ?? { lng: c[0], lat: c[1], acc: 0, speed: 0, brg: route.line.segBearing(0), t: now });
   view.startFollow();
-  clock = window.setInterval(tick, 1000);
+  beat = { native: 0, own: now };
+  clock = window.setInterval(ownBeat, 1000);
   lastRefresh = Date.now();
   // Se guarda el mapa del camino por si se pierde la cobertura
   if (!simulate) fetchTiles(tilesAlong(simplify(route.line.coords, 250)).slice(0, 1600), 0).catch(() => {});
@@ -187,7 +189,7 @@ function simLoop(t: number) {
   simTimer = window.setInterval(() => {
     if (!sim) return;
     view.rate = simSpeed.value;
-    now = Math.max(now + 1000, Date.now());
+    now = Math.max(now + 1000, gpsNow());
     let f: Fix | null = null;
     for (let i = 0; i < simSpeed.value; i++) f = sim.step(1, now) ?? f;
     if (f) pushFix({ ...f, t: now }, true);
@@ -204,10 +206,21 @@ function onPosition(f: Fix) {
   publish(engine.update(f));
 }
 
+/** Última vez que dieron el pulso el servicio nativo y el temporizador de la página. */
+let beat = { native: 0, own: 0 };
+/**
+ * El pulso de la página. Si llega tarde, la página ha estado ocupada (sin internet, las rutas se calculan aquí) o dormida, y las posiciones de ese
+ * rato están en la cola: se atienden antes de decir que no hay señal. La RC4 no lo miraba, y daba el GPS por perdido teniéndolo.
+ */
+function ownBeat() {
+  const now = gpsNow(), late = now - beat.own > 2200;
+  beat.own = now;
+  if (!late && now - beat.native > 3500) tick();
+}
 function tick() {
   if (!engine || !session.value) return;
   const now = Date.now();
-  if (!sim) publish(engine.tick(now));
+  if (!sim) publish(engine.tick(gpsNow()));
   if (nav.value?.status === 'off' && !rerouting.value && now > retryAt && fix.value) reroute(fix.value);
   // Una ruta calculada en el teléfono con la conexión floja se cambia por una en línea en cuanto se puede
   if (session.value.route.source === 'offline' && conn.value === 'online' && !rerouting.value && now > upgradeAt && fix.value && nav.value?.gps === 'ok') {
@@ -228,8 +241,13 @@ function shareIn(at?: LngLat) {
   const [x, y] = at;
   syncReports([x - 0.4, y - 0.3, x + 0.4, y + 0.3]).then(placeHazards);
 }
-// Con la pantalla apagada el navegador frena los temporizadores: el pulso lo da el servicio nativo
-on('tick', tick);
+// Con la pantalla apagada el navegador frena los temporizadores: el pulso lo da el servicio nativo, con la hora a la que lo dio. Si llega con
+// retraso es que la página estaba ocupada y detrás vienen más posiciones: ese no cuenta
+on('tick', (at: number | null) => {
+  const now = gpsNow();
+  if (typeof at === 'number') { beat.native = now; if (now - at > 1200) return; }
+  tick();
+});
 
 function publish(raw: NavState) {
   const before = nav.value;
@@ -238,7 +256,8 @@ function publish(raw: NavState) {
   // Al retomar un viaje puede haberse pasado ya alguna parada
   const left = ses.route.stops.length - raw.stopsDone;
   if (left > 0 && ses.stops.length > left) session.value = ses = { ...ses, stops: ses.stops.slice(-left) };
-  let s = raw;
+  // El motor cuenta con el reloj de las posiciones; la hora de llegada se lee en el del teléfono
+  let s = { ...raw, eta: toWall(raw.eta) };
   for (const h of hooks) if (h.adjust) s = h.adjust(s, ses);
   nav.value = s;
   view.update(s, ses.route);

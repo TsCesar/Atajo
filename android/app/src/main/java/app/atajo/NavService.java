@@ -52,7 +52,7 @@ public class NavService extends Service {
     private final Runnable beat = new Runnable() {
         @Override
         public void run() {
-            MainActivity.emit("tick", "null");
+            MainActivity.emit("tick", String.format(java.util.Locale.US, "%d", Locator.clock()));
             if (++beats % 10 == 0) Trip.beat(NavService.this);
             h.postDelayed(this, 1000);
         }

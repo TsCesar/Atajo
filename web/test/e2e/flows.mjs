@@ -209,8 +209,34 @@ await test('ubicación apagada a mitad de ruta: se dice y se enciende desde ahí
 });
 await test('empezar una ruta sin señal: se espera, sin dar por buena ninguna posición', async () => {
   const p = await open({ at: null }); await p.evaluate(() => window.__atajo('loc', { lat: 40.4168, lng: -3.7038, acc: 20, speed: -1, brg: -1, t: Date.now() - 3600e3, src: 'network', old: true }));
-  await plan(p, Z); await p.click('text=Iniciar'); await p.waitForSelector('.nav-status >> text=Esperando la señal GPS'); assert.equal(await p.locator('.puck.guess').count(), 1);
+  await plan(p, Z); await p.click('text=Iniciar'); await p.waitForSelector('.nav-status >> text=Buscando satélites'); assert.equal(await p.locator('.puck.guess').count(), 1);
   await drive(p, path(A, Z).slice(0, 4), { every: 25 }); await p.waitForSelector('.nav-status', { state: 'detached' }); assert.equal(await p.locator('.puck.guess').count(), 0); return p;
+});
+await test('sin internet y con la página ocupada cinco segundos: las posiciones que esperaban en la cola cuentan, no se da el GPS por perdido', async () => {
+  const p = await open(), pts = path(A, [-3.62, 40.4522]); await plan(p, [-3.62, 40.4522]); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await drive(p, pts.slice(0, 8), { v: 14, every: 25 }); await net(p, false); await p.waitForSelector('.nav-status >> text=Sin internet');
+  // Todo lo que llega a leerse en el aviso, imagen a imagen
+  await p.evaluate(() => { window.__leido = new Set(); new MutationObserver(() => { for (const b of document.querySelectorAll('.nav-status b')) window.__leido.add(b.textContent); }).observe(document.body, { childList: true, subtree: true, characterData: true }); });
+  // El teléfono da una posición y un pulso por segundo, fechados cuando salen; la página está calculando y no los atiende hasta el final
+  await p.evaluate(() => { const s = window.__mapa.nav.s, r = window.__mapa.nav.route, emit = window.__atajo, now = Date.now(); let k = 0; for (let i = 1; i <= 7; i++) { const q = r.line.at(s.d + i * 14), t = now + i * 1000; setTimeout(() => { emit('loc', { lat: q.p[1], lng: q.p[0], acc: 6, speed: 14, brg: q.brg, t, src: 'gps' }); emit('tick', t); k++; }, i * 1000); } setTimeout(() => { const end = performance.now() + 5200; while (performance.now() < end); }, 500); });
+  await p.waitForTimeout(8200); const leido = await p.evaluate(() => [...window.__leido]); assert.deepEqual(leido.filter((x) => x !== 'Sin internet'), [], 'se ha dado por perdida la señal teniéndola'); assert.equal(await p.locator('.puck.guess').count(), 0);
+  assert.ok(!(await log(p)).said.some((x) => /Sin señal GPS/.test(x))); return p;
+});
+await test('sin internet, un receptor que da una posición cada tres o cuatro segundos no es haber perdido el GPS', async () => {
+  // Es lo normal en un equipo sencillo sin ayuda de la red, o dentro de una cabina. La RC4 avisaba a los dos segundos y pico, en cada hueco
+  const p = await open(), pts = path(A, [-3.62, 40.4522]); await plan(p, [-3.62, 40.4522]); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await drive(p, pts.slice(0, 8), { v: 14, every: 25 }); await net(p, false); await p.waitForSelector('.nav-status >> text=Sin internet');
+  await p.evaluate(() => { window.__leido = new Set(); setInterval(() => { for (const b of document.querySelectorAll('.nav-status b')) window.__leido.add(b.textContent); }, 60); });
+  await p.evaluate(async () => { const s = window.__mapa.nav.s, r = window.__mapa.nav.route, emit = window.__atajo; let k = 0; for (const gap of [3, 4, 3, 4]) for (let i = 1; i <= gap; i++) { await new Promise((ok) => setTimeout(ok, 1000)); k++; if (i === gap) { const q = r.line.at(s.d + k * 14); emit('loc', { lat: q.p[1], lng: q.p[0], acc: 9, speed: 14, brg: q.brg, t: Date.now(), src: 'gps' }); } emit('tick', Date.now()); } });
+  assert.deepEqual((await p.evaluate(() => [...window.__leido])).filter((x) => x !== 'Sin internet'), []); assert.ok(!(await log(p)).said.some((x) => /GPS/.test(x)), (await log(p)).said.join(' | ')); return p;
+});
+await test('si la hora del teléfono cambia a media ruta, se sigue sabiendo dónde se está y la hora de llegada es la nueva', async () => {
+  // El puente da la hora de las posiciones con un reloj que no salta (Locator.clock)
+  const p = await open({ init: () => { const t0 = Date.now(); Object.defineProperty(window, '__reloj', { value: () => t0 + performance.now() }); addEventListener('DOMContentLoaded', () => {}); let n; Object.defineProperty(window, 'AtajoNative', { get: () => n, set: (v) => { v.clock = window.__reloj; n = v; }, configurable: true }); } });
+  const pts = path(A, [-3.62, 40.4522]), sigue = async (de, a) => { await p.evaluate(async ([pts, v]) => { for (const q of pts) { window.__atajo('loc', { lat: q[1], lng: q[0], acc: 6, speed: v, brg: -1, t: window.__reloj(), src: 'gps' }); window.__atajo('tick', window.__reloj()); await new Promise((ok) => setTimeout(ok, 350)); } }, [pts.slice(de, a), 12]); };
+  await plan(p, [-3.62, 40.4522]); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await sigue(0, 5); const d0 = await p.evaluate(() => window.__mapa.nav.s.d), eta0 = await p.evaluate(() => window.__mapa.nav.s.eta);
+  // La red corrige la hora: el teléfono iba una hora adelantado
+  await p.evaluate(() => { const now = Date.now; Date.now = () => now() - 3600e3; }); await sigue(5, 12);
+  const s = await p.evaluate(() => ({ d: window.__mapa.nav.s.d, gps: window.__mapa.nav.s.gps, eta: window.__mapa.nav.s.eta })); assert.equal(s.gps, 'ok'); assert.ok(s.d > d0 + 40, `parado en ${Math.round(d0)} m`); assert.equal(await p.locator('.nav-status').count(), 0);
+  assert.ok(Math.abs(s.eta - eta0 + 3600e3) < 10 * 60e3, `llegada mal en ${Math.round((s.eta - eta0) / 60e3)} min`); return p;
 });
 for (const [name, w, h] of [['tablet 8" horizontal', 960, 600], ['tablet 10" horizontal', 1280, 800]]) {
   await test(`${name}: el panel lateral se desplaza con el dedo`, async () => {

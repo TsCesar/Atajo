@@ -50,7 +50,7 @@ public class Harness {
             case "kill": Sys.onMain(() -> { android.webkit.WebView w = android.webkit.WebView.live; w.client.onRenderProcessGone(w, null); return null; }); break;
             case "mode": android.media.AudioManager.mode = Integer.parseInt(p.get("m")); break;
             case "lastknown": { Location l = new Location(p.getOrDefault("p", "network")); l.la = Double.parseDouble(p.get("lat")); l.ln = Double.parseDouble(p.get("lng")); l.ac = 30; l.t = System.nanoTime() - Long.parseLong(p.get("age")) * 1000000000L; lm.last.put(l.p, l); break; }
-            case "gnss": lm.satellites(Integer.parseInt(p.get("n")), Integer.parseInt(p.get("used"))); break;
+            case "gnss": lm.satellites(Integer.parseInt(p.get("n")), Integer.parseInt(p.get("used")), Integer.parseInt(p.getOrDefault("loud", p.get("used")))); break;
             case "accel": { final double sd = Double.parseDouble(p.get("sd")); final int n = Integer.parseInt(p.getOrDefault("n", "96")); final Random rnd = new Random(7);
                 Sys.onMain(() -> { android.hardware.SensorEventListener l = sm.on.get(android.hardware.Sensor.TYPE_ACCELEROMETER); if (l == null) return null; for (int i = 0; i < n; i++) l.onSensorChanged(new android.hardware.SensorEvent(android.hardware.Sensor.TYPE_ACCELEROMETER, 0f, 0f, (float) (9.81 + rnd.nextGaussian() * sd))); return null; }); break; }
             // Un giro de tantos grados (a la derecha, positivo) con el móvil de pie: la gravedad va por el eje Y
