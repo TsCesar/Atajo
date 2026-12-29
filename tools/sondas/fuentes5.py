@@ -1,57 +1,67 @@
 #!/usr/bin/env python3
-"""Campos exactos de los registros que se van a añadir a los paquetes de lugares (tools/atlas/oficiales.py): dos filas de cada uno."""
-import csv, io, json, re, sys, urllib.parse, urllib.request, zipfile
-UA = {'User-Agent': 'Atajo-datos/3.0 (+https://github.com/TsCesar/Atajo)'}
-def get(u, h=None, n=None, t=180):
-    with urllib.request.urlopen(urllib.request.Request(urllib.parse.quote(u, safe=':/?&=%$,()\'*+;@!~[]'), headers={**UA, **(h or {})}), timeout=t) as r: return r.read(n) if n else r.read()
-js = lambda u, **k: json.loads(get(u, **k))
-def ver(t, f):
-    try: r = f()
-    except Exception as e: r = f'NO: {type(e).__name__} {str(e)[:300]}'
-    print(f'== {t}:', r if isinstance(r, str) else json.dumps(r, ensure_ascii=False)[:3500], flush=True)
-FSA = {'x-api-version': '2', 'Accept': 'application/json'}
-ver('GB FSA por autoridad', lambda: (lambda j: {'meta': j.get('meta'), 'n': len(j['establishments']), 'uno': j['establishments'][:2]})(js('https://api.ratings.food.gov.uk/Establishments?localAuthorityId=197&pageNumber=1&pageSize=3', h=FSA)))
-ver('GB FSA por autoridad, grande', lambda: (lambda j: {'meta': j.get('meta'), 'n': len(j['establishments'])})(js('https://api.ratings.food.gov.uk/Establishments?localAuthorityId=197&pageNumber=1&pageSize=5000', h=FSA)))
-ver('GB FSA ficheros', lambda: [x for x in re.findall(r'href="([^"]*(?:xml|json|OpenData)[^"]*)"', get('https://ratings.food.gov.uk/open-data').decode('utf8', 'replace'))][:12])
-ver('GB FSA fichero xml', lambda: get('https://ratings.food.gov.uk/api/open-data-files/FHRS760en-GB.xml', n=1500).decode('utf8', 'replace'))
-ver('GB FSA fichero json', lambda: get('https://ratings.food.gov.uk/api/open-data-files/FHRS760en-GB.json', n=1500).decode('utf8', 'replace'))
-S = 'https://analisi.transparenciacatalunya.cat/resource/'
-for i, c in (('txvw-xc3g', 'cens municipal'), ('nrmq-ytje', 'sanitaris'), ('t2h3-cgys', 'allotjaments')):
-    ver(f'ES Cataluña {c}', lambda: {'n': js(f'{S}{i}.json?$select=count(*)'), 'filas': js(f'{S}{i}.json?$limit=3&$offset=1000')})
-ver('ES Cataluña cens: estados', lambda: js(f'{S}txvw-xc3g.json?$select=tipus_comercial,count(*)&$group=tipus_comercial&$limit=40'))
-ver('ES Cataluña sanitaris: tipos', lambda: js(f'{S}nrmq-ytje.json?$select=establiment_tipus_nom,count(*)&$group=establiment_tipus_nom&$limit=60'))
-def ckan(base, i, fmt='CSV'):
-    r = js(f'{base}/api/3/action/package_show?id={i}')['result']; return [(x['format'], x['url'], x.get('last_modified') or x.get('created')) for x in r['resources']]
-for i in ('establecimientos-de-restauracion-inscritos-en-el-registro-general-turistico-de-la-comunidad-autonoma-de-canarias', 'establecimientos-hoteleros-inscritos-en-el-registro-general-turistico-de-la-comunidad-autonoma-de-canarias', 'establecimientos-extrahoteleros-sin-viviendas-vacacionales-inscritos-en-el-registro-general-turistico'):
-    ver('ES Canarias ' + i[:40], lambda: ckan('https://datos.canarias.es/catalogos/general', i))
-ver('ES Canarias búsqueda', lambda: [(x['name'], [(r['format'], r['url']) for r in x['resources']][:4]) for x in js('https://datos.canarias.es/catalogos/general/api/3/action/package_search?q=registro+general+turistico&rows=20')['result']['results']])
-for i in ('cafeterias-y-restaurantes-en-la-comunidad-autonoma-de-aragon', 'alojamientos-hoteleros-en-la-comunidad-autonoma-de-aragon', 'horarios-de-farmacias-en-aragon'):
-    ver('ES Aragón ' + i[:30], lambda: ckan('https://opendata.aragon.es/ckan', i))
-    ver('ES Aragón api ' + i[:30], lambda: ckan('https://opendata.aragon.es', i))
-def trozo(u, n=1600): return get(u, n=n).decode('utf8', 'replace')
-ver('ES Aragón csv', lambda: trozo(next(u for f, u, _ in ckan('https://opendata.aragon.es/ckan', 'cafeterias-y-restaurantes-en-la-comunidad-autonoma-de-aragon') if f.upper() == 'CSV')))
-import duckdb
-con = duckdb.connect(); con.execute('INSTALL httpfs; LOAD httpfs')
-d = lambda i: js(f'https://www.data.gouv.fr/api/1/datasets/{i}/')['resources']
-def pq(ds, rx):
-    u = next(r['latest'] or r['url'] for r in d(ds) if re.search(rx, r['title'], re.I) and 'parquet' in (r.get('format') or '') + r['title'].lower())
-    c = con.execute(f"DESCRIBE SELECT * FROM read_parquet('{u}')").fetchall(); f = con.execute(f"SELECT * FROM read_parquet('{u}') LIMIT 2").fetchall()
-    return {'u': u, 'col': [x[0] + ' ' + x[1] for x in c], 'filas': [[str(v)[:40] for v in x] for x in f]}
-ver('FR SIRENE establecimientos', lambda: pq('base-sirene-des-entreprises-et-de-leurs-etablissements-siren-siret', r'StockEtablissement\b.*parquet'))
-ver('FR SIRENE posición', lambda: pq('geolocalisation-des-etablissements-du-repertoire-sirene-pour-les-etudes-statistiques', 'parquet'))
-def denue():
-    import tempfile
-    b = get('https://www.inegi.org.mx/contenidos/masiva/denue/denue_01_csv.zip', t=300); z = zipfile.ZipFile(io.BytesIO(b)); n = [x for x in z.namelist() if x.endswith('.csv') and 'conjunto' in x][0]
-    t = z.open(n).read(3000).decode('latin1'); return {'zip': len(b), 'ficheros': z.namelist(), 'csv': t[:2400]}
-ver('MX DENUE Aguascalientes', denue)
-ver('US SNAP', lambda: js('https://services1.arcgis.com/RLQu0rK7h4kbsBq5/arcgis/rest/services/snap_retailer_location_data/FeatureServer/0/query?where=1%3D1&outFields=*&resultRecordCount=2&f=json'))
-ver('CA Montréal locales', lambda: ckan('https://donnees.montreal.ca', 'locaux-commerciaux'))
-ver('CA Montréal alimentación', lambda: ckan('https://donnees.montreal.ca', 'etablissements-alimentaires'))
-for i in ('locaux-commerciaux', 'etablissements-alimentaires'): ver('CA Montréal csv ' + i, lambda: trozo(next(u for f, u, _ in ckan('https://donnees.montreal.ca', i) if f.upper() == 'CSV')))
-ver('CA Vancouver', lambda: js('https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/business-licences/records?limit=2&where=status%3D%22Issued%22%20and%20geom%20is%20not%20null'))
-ver('CA Calgary tipos', lambda: js('https://data.calgary.ca/resource/vdjc-pybd.json?$select=licencetypes,count(*)&$group=licencetypes&$order=count(*)%20desc&$limit=40'))
-ver('PT Turismo', lambda: [(x['title'], x.get('landingPage'), [(z.get('format') or z.get('mediaType'), z.get('accessURL')) for z in x.get('distribution', [])]) for x in js('https://dadosabertos.turismodeportugal.pt/api/feed/dcat-ap/2.1.1.json').get('dcat:dataset', js('https://dadosabertos.turismodeportugal.pt/data.json').get('dataset', []))][:14])
-ver('PT Turismo data.json', lambda: [(x['title'], [(z.get('mediaType'), z.get('accessURL')) for z in x.get('distribution', [])][:5]) for x in js('https://dadosabertos.turismodeportugal.pt/data.json')['dataset']][:20])
-ver('PT farmacias', lambda: (lambda j: {'n': len(j['features']), 'uno': j['features'][:2]})(js('https://services.arcgis.com/1dSrzEWVQn5kHHyK/arcgis/rest/services/POISaude/FeatureServer/1/query?outFields=*&where=1%3D1&f=geojson')))
-ver('IE atracciones', lambda: trozo('https://failteireland.azure-api.net/opendata-api/v2/attractions/csv'))
-ver('US NYC negocios', lambda: js('https://data.cityofnewyork.us/resource/w7w3-xahh.json?$select=business_category,count(*)&$group=business_category&$order=count(*)%20desc&$limit=60'))
+"""RC5, §7.2: qué registros públicos españoles (y de otros países) se pueden leer con licencia abierta, qué campos traen y si dan posición.
+Solo mira: los catálogos por su API y unas filas de cada conjunto. No guarda nada."""
+import concurrent.futures as cf, json, re, sys, urllib.parse, urllib.request
+sys.path.insert(0, '.')
+from fuentes4 import arc, ckan, corto, crudo, fila, get, js, ods, soc  # noqa: E402
+q = urllib.parse.quote
+P = []
+def prueba(n, f): P.append((n, f))
+
+ODS = 'https://analisis.datosabiertos.jcyl.es/api/explore/v2.1/catalog/datasets'
+def jcyl():
+    r = js(f'{ODS}/registro-de-turismo-de-castilla-y-leon/records?limit=30&where=' + q('municipio like "Curueño"'))
+    l = r['results']
+    return 'campos: ' + ', '.join(l[0]) + '\n    ' + '\n    '.join(' | '.join(str(x.get(k)) for k in ('nombre', 'establecimiento', 'direccion', 'localidad', 'nucleo', 'municipio', 'c_postal', 'gps_latitud', 'gps_longitud')) for x in l)
+prueba('JCyL, registro de turismo en Santa Colomba de Curueño', jcyl)
+def jcylcat():
+    o = []
+    for t in ('farmacia', 'taller', 'veterinari', 'sanitario', 'comercio', 'deporte', 'bar', 'estaciones', 'centros docentes', 'gimnasio', 'establecimiento'):
+        r = js(f'{ODS}?limit=20&where=' + q(f'"{t}"'))
+        for d in r['results']: o.append(f"    {t}: {d['dataset_id']} | {corto(d['metas']['default'].get('title'), 80)} | {d['metas']['default'].get('records_count')} | {corto(d['metas']['default'].get('license'), 30)} | {', '.join(f['name'] for f in d.get('fields', []))[:260]}")
+    return '\n' + '\n'.join(dict.fromkeys(o))
+prueba('JCyL, otros conjuntos', jcylcat)
+
+def gob(t, n=50):
+    r = js(f'https://datos.gob.es/apidata/catalog/dataset/title/{q(t)}.json?_pageSize={n}&_page=0')['result']['items']
+    o = []
+    for d in r:
+        tt = d.get('title'); tt = next((x['_value'] for x in tt if x.get('_lang') == 'es'), tt[0]['_value']) if isinstance(tt, list) else (tt or {}).get('_value', tt) if isinstance(tt, dict) else tt
+        ds = d.get('distribution') or []; ds = ds if isinstance(ds, list) else [ds]
+        o.append(f"    {corto(tt, 90)} | {corto(str(d.get('publisher', '')).split('/')[-1], 12)} | {corto(str(d.get('license', '')).split('/')[-1], 30)} | {corto(d.get('modified'), 12)} | " + ' ; '.join(sorted({f"{str((x.get('format') or {}).get('value') if isinstance(x.get('format'), dict) else x.get('format')).split('/')[-1]}={corto(x.get('accessURL'), 150)}" for x in ds}))[:520])
+    return f'{len(r)} conjuntos\n' + '\n'.join(o)
+for t in ('restaurante', 'restaurantes', 'bares', 'cafeterías', 'hostelería', 'registro de turismo', 'empresas turísticas', 'establecimientos turísticos', 'alojamientos turísticos', 'farmacias', 'talleres', 'comercios', 'locales comerciales', 'censo de locales', 'veterinari', 'centros sanitarios', 'gimnasios', 'instalaciones deportivas', 'actividades económicas'):
+    prueba(f'datos.gob.es «{t}»', lambda t=t: gob(t))
+
+prueba('Navarra', lambda: ckan('https://datosabiertos.navarra.es', 'restaurantes bares turismo', 25))
+prueba('Canarias', lambda: ckan('https://datos.canarias.es/catalogos/general', 'restauracion turismo establecimientos', 25))
+prueba('Comunitat Valenciana', lambda: ckan('https://dadesobertes.gva.es', 'turismo restaurantes', 25))
+prueba('Murcia', lambda: ckan('https://datosabiertos.regiondemurcia.es/carm/catalogo', 'restaurantes', 25))
+prueba('Castilla-La Mancha', lambda: ckan('https://datosabiertos.castillalamancha.es', 'restaurantes', 25))
+prueba('Comunidad de Madrid', lambda: ckan('https://datos.comunidad.madrid', 'empresas turisticas restaurantes', 25))
+prueba('Baleares', lambda: '\n' + '\n'.join(f"    {r['resource']['id']} | {corto(r['resource']['name'], 80)} | {', '.join(r['resource'].get('columns_field_name') or [])[:240]}" for r in js('https://catalegdades.caib.cat/api/catalog/v1?q=restaurants&limit=25&domains=catalegdades.caib.cat&search_context=catalegdades.caib.cat')['results']))
+prueba('Zaragoza, restaurantes', lambda: corto(js('https://www.zaragoza.es/sede/servicio/restaurante.json?rows=2&srsname=wgs84'), 900))
+prueba('CartoCiudad, un portal de Barrillos', lambda: '\n    '.join(corto(x, 420) for x in js('https://www.cartociudad.es/geocoder/api/geocoder/candidates?limit=5&q=' + q('Calle Santa Justa 21, Santa Colomba de Curueño'))))
+prueba('CartoCiudad, un portal de Boñar', lambda: '\n    '.join(corto(x, 420) for x in js('https://www.cartociudad.es/geocoder/api/geocoder/candidates?limit=3&q=' + q('Plaza el Negrillón 3, Boñar'))))
+prueba('Catastro, direcciones de León (INSPIRE)', lambda: crudo('https://www.catastro.hacienda.gob.es/INSPIRE/Addresses/24/ES.SDGC.AD.atom_24.xml'))
+prueba('Dinamarca, inspecciones de alimentación', lambda: crudo('https://www.foedevarestyrelsen.dk/Media/638210239823191854/SmileyAllData.xml'))
+prueba('Noruega, Smilefjes', lambda: crudo('https://hotell.difi.no/api/json/mattilsynet/smilefjes/tilsyn?page=1'))
+prueba('Taiwán, restaurantes', lambda: crudo('https://media.taiwan.net.tw/XMLReleaseALL_public/restaurant_C_f.json'))
+prueba('Colombia, registro nacional de turismo', lambda: soc('www.datos.gov.co', 'thwd-ivmp'))
+prueba('Chicago, licencias', lambda: soc('data.cityofchicago.org', 'uupf-x98q'))
+prueba('Los Ángeles, negocios en activo', lambda: soc('data.lacity.org', '6rrh-rzua'))
+prueba('Seattle, licencias', lambda: soc('data.seattle.gov', 'wnbq-64tb'))
+prueba('Flandes, alojamientos', lambda: crudo('https://opendata.visitflanders.org/tourist/accommodation/base-registry.json?limit=2'))
+prueba('Corea, licencias locales', lambda: crudo('https://www.localdata.go.kr/datafile/each/07_24_04_P_CSV.zip'))
+prueba('Hong Kong, restaurantes', lambda: crudo('https://www.fehd.gov.hk/english/licensing/license/text/LP_Restaurants_EN.XML'))
+prueba('Polonia, hoteles', lambda: crudo('https://api.turystyka.gov.pl/registers/open/cwoh?size=2'))
+prueba('Brasil, turismo (Cadastur)', lambda: ckan('https://dados.gov.br', 'cadastur', 8))
+prueba('Chile, turismo', lambda: ckan('https://datos.gob.cl', 'servicios turisticos', 12))
+prueba('Perú, turismo', lambda: ckan('https://www.datosabiertos.gob.pe', 'restaurantes', 10))
+
+def uno(x):
+    n, f = x
+    try: return n, f()
+    except Exception as e: return n, f'NO: {type(e).__name__} {corto(e, 220)}'
+with cf.ThreadPoolExecutor(5) as ex:
+    for n, r in ex.map(uno, P): print(f'== {n}: {r}\n', flush=True)
