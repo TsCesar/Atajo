@@ -56,6 +56,10 @@ export function fmtDur(s: number): string {
 export const fmtClock = (ms: number) =>
   new Date(ms).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
 
+/** Día de unos datos. «2026-12-22» es ese día en cualquier parte: leído como fecha a secas, en América salía el 21. */
+export const fmtDay = (d: string | number, short = false) =>
+  new Date(typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) ? `${d}T12:00` : d).toLocaleDateString('es-ES', short ? undefined : { day: 'numeric', month: 'long', year: 'numeric' });
+
 /** Las siglas se deletrean: "AP-7" -> "A P 7". */
 export const sayRef = (r: string) =>
   r.replace(/^([A-Z]+)[- ]?(\d+)([A-Za-z]?)$/, (_, a: string, n: string, z: string) => `${a.split('').join(' ')} ${n}${z ? ' ' + z : ''}`);

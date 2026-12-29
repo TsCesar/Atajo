@@ -10,6 +10,7 @@ import { openState, sunTimes } from '../../src/util/hours.ts';
 import type { Truck } from '../../src/truck/rules.ts';
 import { KINDS } from '../../src/truck/profiles.ts';
 import { reportOf } from '../../src/truck/check.ts';
+import { fmtDay } from '../../src/nav/phrases.ts';
 import { activeAt, type CalRow } from '../../src/truck/calendar.ts';
 import { banned } from '../../src/truck/abroad.ts';
 import { Line, type LngLat } from '../../src/util/geo.ts';
@@ -84,6 +85,10 @@ test('una fecha sin huso de una fuente española es la hora de España', () => {
     assert.equal(momentIn('ES', '2026-12-23T13:26:07'), at('2026-12-23T13:26:07+01:00'), phone); assert.equal(momentIn('ES', '2026-07-23T13:26'), at('2026-07-23T13:26+02:00'), phone);
     assert.equal(momentIn('ES', '2026-12-23T13:26:07Z'), at('2026-12-23T13:26:07Z'), phone); assert.ok(Number.isNaN(momentIn('ES', 'mañana')), phone);
   });
+});
+
+test('el día de unos datos es el mismo en todas partes', () => {
+  everywhere((phone) => { assert.equal(fmtDay('2026-12-22'), '22 de diciembre de 2026', phone); assert.equal(fmtDay('2026-12-22', true), '22/12/2026', phone); });
 });
 
 test('la llegada a un sitio de otro huso se dice en los dos relojes', () => {

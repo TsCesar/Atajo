@@ -36,6 +36,7 @@ import { critair, dgtLabel } from '../nav/lez.ts';
 import { emitter } from '../state/zones.ts';
 import { modeName } from '../truck/profiles.ts';
 import { truckLine, VEHICLE_ICON } from './truck.tsx';
+import { fmtDay } from '../nav/phrases.ts';
 
 export type SettingsTab = 'general' | 'navegacion' | 'vehiculo' | 'mapas' | 'trafico' | 'voz' | 'paradas' | 'explore' | 'apariencia' | 'privacidad' | 'almacenamiento' | 'acerca' | 'conexiones';
 const go = <Icon n="caret-right" s={18} />;
@@ -168,8 +169,8 @@ function Mapas() {
       <Choice show label="Poner al día lo descargado" value={s.keepFresh} options={[{ v: 'lugares', label: 'Los lugares' }, { v: 'todo', label: 'Todo' }, { v: 'no', label: 'A mano' }]} onChange={(v) => set({ keepFresh: v as 'todo' })} />
       <p class="fine">{{ lugares: 'Comercios, horarios y sitios para visitar se renuevan solos con wifi, sin ruta en marcha. Suele ser poco: baja solo lo que ha cambiado. De los mapas nuevos se te avisa.', todo: 'Mapas y lugares se renuevan solos con wifi, sin ruta en marcha. Los mapas pueden ocupar cientos de megas.', no: 'Se te avisa cuando hay datos más nuevos y los descargas tú en «Mapas sin conexión».' }[s.keepFresh]}</p>
       <h3 class="sec">De cuándo son los datos</h3>
-      {p ? <Row lead={<Icon n="storefront" s={20} />} title="Lugares" sub={`${Object.keys(p.paises).filter((c) => c !== 'ZZ').length} países, actualizados el ${new Date(p.actualizado).toLocaleDateString('es-ES')}`} /> : <Row lead={<Icon n="storefront" s={20} />} title="Lugares" sub="Se consulta al buscar" />}
-      {n > 0 && <Row lead={<Icon n="download-simple" s={20} />} title="Mapas descargados" sub={`El más antiguo, del ${new Date([...installed.value].map((r) => r.version ?? '').filter(Boolean).sort()[0] ?? Date.now()).toLocaleDateString('es-ES')}`} />}
+      {p ? <Row lead={<Icon n="storefront" s={20} />} title="Lugares" sub={`${Object.keys(p.paises).filter((c) => c !== 'ZZ').length} países, actualizados el ${fmtDay(p.actualizado, true)}`} /> : <Row lead={<Icon n="storefront" s={20} />} title="Lugares" sub="Se consulta al buscar" />}
+      {n > 0 && <Row lead={<Icon n="download-simple" s={20} />} title="Mapas descargados" sub={`El más antiguo, del ${fmtDay([...installed.value].map((r) => r.version ?? '').filter(Boolean).sort()[0] ?? Date.now(), true)}`} />}
       <p class="fine">Sin conexión funcionan el mapa, las rutas, la búsqueda y los lugares de lo que hayas descargado. El tráfico, los precios de carburante y las fotos necesitan conexión.</p>
     </Page>
   );
@@ -373,9 +374,9 @@ export function UsagePage() {
     <Page title="Datos y servicios">
       {KINDS.map(([k, l, n]) => <Row key={k} lead={<i class="dot"><Icon n={n} s={18} /></i>} title={l} sub={state(k)} />)}
       <h3 class="sec">Antigüedad de los datos</h3>
-      {p ? <Row lead={<Icon n="storefront" s={20} />} title="Catálogo de lugares" sub={`${Object.keys(p.paises).filter((c) => c !== 'ZZ').length} países, actualizado el ${new Date(p.actualizado).toLocaleDateString('es-ES')}`} /> : <Row lead={<Icon n="storefront" s={20} />} title="Catálogo de lugares" sub="Se consulta al buscar" />}
+      {p ? <Row lead={<Icon n="storefront" s={20} />} title="Catálogo de lugares" sub={`${Object.keys(p.paises).filter((c) => c !== 'ZZ').length} países, actualizado el ${fmtDay(p.actualizado, true)}`} /> : <Row lead={<Icon n="storefront" s={20} />} title="Catálogo de lugares" sub="Se consulta al buscar" />}
       {incidentsAt.value > 0 && <Row lead={<Icon n="traffic-signal" s={20} />} title="Incidencias de tráfico" sub={`Leídas a las ${new Date(incidentsAt.value).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`} />}
-      {installed.value.length > 0 && <Row lead={<Icon n="download-simple" s={20} />} title="Mapas descargados" sub={`${installed.value.length}, el más antiguo del ${new Date([...installed.value].map((r) => r.version ?? '').filter(Boolean).sort()[0] ?? Date.now()).toLocaleDateString('es-ES')}`} end={go} onClick={() => push({ id: 'offline' })} />}
+      {installed.value.length > 0 && <Row lead={<Icon n="download-simple" s={20} />} title="Mapas descargados" sub={`${installed.value.length}, el más antiguo del ${fmtDay([...installed.value].map((r) => r.version ?? '').filter(Boolean).sort()[0] ?? Date.now(), true)}`} end={go} onClick={() => push({ id: 'offline' })} />}
       <p class="fine">No todos los establecimientos del mundo están en los datos, y algunos pueden haber cambiado. En cada ficha se dice de cuándo es la información.</p>
     </Page>
   );

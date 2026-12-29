@@ -16,9 +16,9 @@ import { me, plan, say } from '../state/app.ts';
 import { freeSpace, groupJobs, groupState, startGroup, startTiles, tileJob } from '../state/downloads.ts';
 import { session } from '../state/nav.ts';
 import { Btn, Icon, Row, Spinner, Toggle } from './kit.tsx';
+import { fmtDay } from '../nav/phrases.ts';
 
 export const mb = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1).replace('.', ',')}\u00a0GB` : b >= 1e6 ? `${Math.round(b / 1e6)}\u00a0MB` : `${Math.max(1, Math.round(b / 1e3))}\u00a0kB`);
-const dateOf = (s: string) => new Date(s).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 const has = (id: string, v: string) => { const r = installed.value.find((x) => x.id === id); return !!r && (r.version ?? '') >= v; };
 const left = (o: Offer) => o.entries.filter((e) => !has(e.id, e.version)).reduce((s, e) => s + Object.values(e.files).reduce((a, f) => a + f.size, 0), 0);
 const launch = (o: Offer) => { const why = startGroup(o.group, o.entries); say(why ?? `Descargando ${o.group.name}`); return !why; };
@@ -45,7 +45,7 @@ function Country({ c, world, onClose }: { c: WorldCountry; world: World; onClose
   return (
     <div class="zone-detail">
       <div class="dl-head"><b>{c.n}</b><Btn n="x" label="Cerrar" hideLabel kind="plain" onClick={onClose} /></div>
-      <p class="fine">Datos del {dateOf(c.v)}. Incluye mapa, cálculo y recálculo de rutas y búsqueda de direcciones sin conexión.</p>
+      <p class="fine">Datos del {fmtDay(c.v)}. Incluye mapa, cálculo y recálculo de rutas y búsqueda de direcciones sin conexión.</p>
       {det === undefined && <Spinner label="Consultando" />}
       {det === null && <p class="fine warn">No se ha podido leer la lista de zonas. Comprueba la conexión y vuelve a entrar.</p>}
       {det && whole.value && (
@@ -92,7 +92,7 @@ function RegionPick({ r, c, onClose }: { r: Region; c: WorldCountry; onClose: ()
       {(z === null || (z && !z.length)) && <p class="fine warn">{z ? `Los mapas de ${c.n} no están repartidos por regiones: descarga el país entero.` : 'No se ha podido leer la lista de zonas. Comprueba la conexión y vuelve a entrar.'}</p>}
       {z && z.length > 0 && (
         <>
-          <p class="fine">Datos del {dateOf(c.v)}. Incluye mapa, cálculo y recálculo de rutas y búsqueda de direcciones sin conexión.{z.length === 1 && !fold(z[0].n).includes(fold(r.name)) ? ` Va dentro de la zona «${z[0].n}».` : ''}</p>
+          <p class="fine">Datos del {fmtDay(c.v)}. Incluye mapa, cálculo y recálculo de rutas y búsqueda de direcciones sin conexión.{z.length === 1 && !fold(z[0].n).includes(fold(r.name)) ? ` Va dentro de la zona «${z[0].n}».` : ''}</p>
           {packs.value > 0 && <Toggle on={places.value} label={`Incluir los lugares de ${c.n}`} sub={`Comercios, servicios y sitios para visitar, con sus horarios. Van juntos los de todo el país: ${mb(packs.value)}`} onChange={(v) => (places.value = v)} />}
           {o.value && (rest === 0 ? <p class="fine"><Icon n="check" s={16} /> Ya está todo descargado y al día.</p> : <Btn n="download-simple" kind="main" disabled={running} label={running ? 'Descargando…' : `Descargar ${r.name} (${mb(rest)})`} onClick={() => launch(o.value!) && onClose()} />)}
         </>
@@ -139,7 +139,7 @@ function Part({ p, onClose }: { p: Extract<Pick, { k: 'part' }>; onClose: () => 
       {z === null && <><p class="fine">Este sitio no está todavía en los mapas publicados. Se puede guardar el mapa por partes, sin rutas nuevas ni búsqueda sin conexión.</p>{chunk(p.keys).map((l, i, a) => <Btn key={i} n="download-simple" label={a.length > 1 ? `Parte ${i + 1} de ${a.length}` : 'Descargar el mapa'} disabled={!!busy} onClick={() => { void startTiles({ key: `${p.kind}:${p.name}:${i}`, name: p.name, part: i + 1, parts: a.length, box: a.length === 1 ? p.box : null, list: l }); onClose(); }} />)}</>}
       {z && (
         <>
-          <p class="fine">{bytes.value < 0 ? 'Calculando el tamaño del mapa…' : `Mapa: ${mb(bytes.value)}.`} Datos del {dateOf(z[0].zone.v)}.</p>
+          <p class="fine">{bytes.value < 0 ? 'Calculando el tamaño del mapa…' : `Mapa: ${mb(bytes.value)}.`} Datos del {fmtDay(z[0].zone.v)}.</p>
           {rl > 0 && <Toggle on={routes.value} label="Con rutas y búsqueda sin conexión" sub={`De ${z.map((x) => x.zone.n).slice(0, 3).join(', ')}${z.length > 3 ? ` y ${z.length - 3} zonas más` : ''}: ${mb(rl)}`} onChange={(v) => (routes.value = v)} />}
           <Btn n="download-simple" kind="main" disabled={bytes.value < 0 || !!busy} label={busy ? 'Hay otra descarga en marcha' : bytes.value < 0 ? 'Calculando…' : `Descargar (${mb(bytes.value + (routes.value ? rl : 0))})`} onClick={go} />
         </>

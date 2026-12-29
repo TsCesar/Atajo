@@ -15,6 +15,7 @@ import { cancelCombo, cancelGroup, cancelPackage, cancelTiles, comboState, dismi
 import { set, settings } from '../state/settings.ts';
 import { Btn, Icon, Row, Toggle } from './kit.tsx';
 import { Page } from './panels.tsx';
+import { fmtDay } from '../nav/phrases.ts';
 
 const speedOf = (b: number) => (b >= 1e6 ? `${(b / 1e6).toFixed(1).replace('.', ',')} MB/s` : `${Math.round(b / 1e3)} kB/s`);
 const etaOf = (s: number) => (s < 0 ? '' : s < 60 ? 'menos de un minuto' : s < 3600 ? `unos ${Math.round(s / 60)} min` : `unas ${Math.round(s / 360) / 10} h`.replace('.', ','));
@@ -27,7 +28,7 @@ const stateOf = (s: string) => (s === 'waiting' && !netInfo.value.online ? 'Espe
 const OnData = ({ state, ids }: { state: string; ids: string[] }) => (state === 'waiting' && netInfo.value.online && metered.value ? <Btn n="download-simple" label="Usar datos móviles" onClick={() => useData(ids)} /> : null);
 /** Lo que hay que bajar para ponerlo al día. De los mapas no se sabe de antemano: se comparan por trozos al empezar. */
 const asked = (l: CatalogEntry[]) => (l.every((e) => e.kind === 'lugares') ? ` (${mb(updateBytes(l))})` : '');
-const fmtDate = (s?: string | null) => (s ? new Date(s).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : 'fecha desconocida');
+const fmtDate = (s?: string | null) => (s ? fmtDay(s) : 'fecha desconocida');
 
 function Progress({ name, state, done, total, speed, eta, bytes, error, actions }: { name: string; state: string; done: number; total: number; speed: number; eta: number; bytes?: number; error?: string; actions: preact.ComponentChildren }) {
   const pct = total > 0 ? Math.min(100, Math.floor((done / total) * 100)) : 0;
