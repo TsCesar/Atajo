@@ -7,2469 +7,3909 @@
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:39 16 min 11 km",
+   "eta": "18:47 16 min 11 km",
+   "signo": "2 200 m CG-1Avinguda de Tarragona",
+   "v": "0",
+   "calc": false,
+   "t": 39185,
+   "s": 10,
+   "mb": 77
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:47 16 min 11 km",
    "signo": "2 200 m CG-1Avinguda de Tarragona",
    "v": "46",
    "calc": false,
-   "t": 46644,
-   "s": 11,
-   "mb": 78
+   "t": 44646,
+   "s": 15
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:39 16 min 11 km",
+   "eta": "18:47 16 min 11 km",
    "signo": "2 200 m CG-1Avinguda de Tarragona",
    "v": "46",
    "calc": false,
-   "t": 52308,
-   "s": 17
+   "t": 49766,
+   "s": 20
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:39 16 min 11 km",
+   "eta": "18:47 16 min 11 km",
    "signo": "2 200 m CG-1Avinguda de Tarragona",
    "v": "46",
    "calc": false,
-   "t": 57356,
-   "s": 22
+   "t": 54914,
+   "s": 25
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:39 16 min 11 km",
+   "eta": "18:48 16 min 11 km",
    "signo": "2 200 m CG-1Avinguda de Tarragona",
    "v": "46",
    "calc": false,
-   "t": 62452,
-   "s": 27
+   "t": 60045,
+   "s": 31
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:39 16 min 11 km",
+   "eta": "18:48 16 min 11 km",
    "signo": "2 200 m CG-1Avinguda de Tarragona",
    "v": "46",
    "calc": false,
-   "t": 67552,
-   "s": 32
+   "t": 65084,
+   "s": 36
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:39 16 min 11 km",
+   "eta": "18:48 16 min 11 km",
    "signo": "2 200 m CG-1Avinguda de Tarragona",
    "v": "46",
    "calc": false,
-   "t": 72611,
-   "s": 37
+   "t": 70134,
+   "s": 41
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:39 16 min 12 km",
-   "signo": "4 50 m Toma la cuarta salida",
+   "eta": "18:48 16 min 12 km",
+   "signo": "4 70 m Toma la cuarta salida",
    "v": "46",
    "calc": false,
-   "t": 77728,
-   "s": 42
+   "t": 75149,
+   "s": 46
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:39 16 min 12 km",
-   "signo": "4 150 m Toma la cuarta salida",
-   "v": "46",
-   "calc": false,
-   "t": 82786,
-   "s": 47
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 16 min 12 km",
-   "signo": "4 150 m Toma la cuarta salida",
-   "v": "46",
-   "calc": false,
-   "t": 87826,
-   "s": 52
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 16 min 12 km",
-   "signo": "4 150 m Toma la cuarta salida",
-   "v": "46",
-   "calc": false,
-   "t": 92993,
-   "s": 58
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 16 min 12 km",
-   "signo": "4 150 m Toma la cuarta salida",
-   "v": "46",
-   "calc": false,
-   "t": 98115,
-   "s": 63
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 15 min 11 km",
-   "signo": "Ahora CG-1Avinguda de Tarragona",
-   "v": "46",
-   "calc": false,
-   "t": 103220,
-   "s": 68
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 15 min 11 km",
-   "signo": "Ahora CG-1Avinguda de Tarragona",
-   "v": "46",
-   "calc": false,
-   "t": 108386,
-   "s": 73
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 15 min 11 km",
-   "signo": "Ahora CG-1Avinguda de Tarragona",
-   "v": "46",
-   "calc": false,
-   "t": 113533,
-   "s": 78
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 15 min 11 km",
-   "signo": "2 400 m CG-1Avinguda de Tarragona",
-   "v": "46",
-   "calc": false,
-   "t": 118660,
-   "s": 83
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 15 min 11 km",
-   "signo": "2 300 m CG-1Avinguda de Tarragona",
-   "v": "46",
-   "calc": false,
-   "t": 123818,
-   "s": 88
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 15 min 11 km",
-   "signo": "2 250 m CG-1Avinguda de Tarragona",
-   "v": "46",
-   "calc": false,
-   "t": 128854,
-   "s": 93
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 15 min 11 km",
-   "signo": "2 150 m CG-1Avinguda de Tarragona",
-   "v": "46",
-   "calc": false,
-   "t": 133936,
-   "s": 99
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 15 min 11 km",
-   "signo": "2 100 m CG-1Avinguda de Tarragona",
-   "v": "46",
-   "calc": false,
-   "t": 139053,
-   "s": 104
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 14 min 11 km",
-   "signo": "2 60 m CG-1Avinguda de Tarragona",
-   "v": "46",
-   "calc": false,
-   "t": 144235,
-   "s": 109
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 14 min 11 km",
+   "eta": "18:47 15 min 11 km",
    "signo": "2 Ahora CG-1Avinguda de Tarragona",
    "v": "46",
    "calc": false,
-   "t": 149367,
-   "s": 114
+   "t": 80238,
+   "s": 51
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:39 14 min 11 km",
+   "eta": "18:47 15 min 11 km",
+   "signo": "40 m CG-1Avinguda de Tarragona",
+   "v": "46",
+   "calc": false,
+   "t": 85286,
+   "s": 56
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 15 min 11 km",
    "signo": "Ahora CG-1Avinguda de Tarragona",
    "v": "46",
    "calc": false,
-   "t": 154473,
-   "s": 119
+   "t": 90442,
+   "s": 61
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:39 14 min 11 km",
-   "signo": "1 300 m CG-1",
-   "v": "46",
+   "eta": "18:48 15 min 11 km",
+   "signo": "20 m CG-1Avinguda de Tarragona",
+   "v": "8",
    "calc": false,
-   "t": 159612,
-   "s": 124
+   "t": 95595,
+   "s": 66
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:39 14 min 11 km",
-   "signo": "1 300 m CG-1",
-   "v": "46",
+   "eta": "18:48 15 min 11 km",
+   "signo": "Ahora CG-1Avinguda de Tarragona",
+   "v": "22",
    "calc": false,
-   "t": 164724,
-   "s": 129
+   "t": 100749,
+   "s": 71
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:39 14 min 11 km",
+   "eta": "18:48 15 min 11 km",
+   "signo": "Ahora CG-1Avinguda de Tarragona",
+   "v": "6",
+   "calc": false,
+   "t": 105930,
+   "s": 76
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 15 min 11 km",
+   "signo": "2 400 m CG-1Avinguda de Tarragona",
+   "v": "34",
+   "calc": false,
+   "t": 111038,
+   "s": 82
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 15 min 11 km",
+   "signo": "2 300 m CG-1Avinguda de Tarragona",
+   "v": "64",
+   "calc": false,
+   "t": 116144,
+   "s": 87
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 15 min 11 km",
+   "signo": "2 250 m CG-1Avinguda de Tarragona",
+   "v": "49",
+   "calc": false,
+   "t": 121260,
+   "s": 92
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 15 min 11 km",
+   "signo": "2 150 m CG-1Avinguda de Tarragona",
+   "v": "47",
+   "calc": false,
+   "t": 126342,
+   "s": 97
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 15 min 11 km",
+   "signo": "2 100 m CG-1Avinguda de Tarragona",
+   "v": "48",
+   "calc": false,
+   "t": 131441,
+   "s": 102
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 14 min 11 km",
+   "signo": "2 60 m CG-1Avinguda de Tarragona",
+   "v": "47",
+   "calc": false,
+   "t": 136457,
+   "s": 107
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 14 min 11 km",
+   "signo": "2 Ahora CG-1Avinguda de Tarragona",
+   "v": "19",
+   "calc": false,
+   "t": 141646,
+   "s": 112
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 14 min 11 km",
+   "signo": "1 350 m CG-1",
+   "v": "10",
+   "calc": false,
+   "t": 146746,
+   "s": 117
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 14 min 11 km",
+   "signo": "1 300 m CG-1",
+   "v": "14",
+   "calc": false,
+   "t": 151774,
+   "s": 122
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 14 min 11 km",
+   "signo": "1 300 m CG-1",
+   "v": "11",
+   "calc": false,
+   "t": 156846,
+   "s": 127
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 14 min 11 km",
    "signo": "1 250 m CG-1",
-   "v": "46",
+   "v": "43",
    "calc": false,
-   "t": 169771,
-   "s": 134,
-   "mb": 91
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 14 min 11 km",
-   "signo": "1 200 m CG-1",
-   "v": "46",
-   "calc": false,
-   "t": 175054,
-   "s": 140
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 14 min 11 km",
-   "signo": "1 150 m CG-1",
-   "v": "46",
-   "calc": false,
-   "t": 180159,
-   "s": 145
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 14 min 11 km",
-   "signo": "1 70 m CG-1",
-   "v": "46",
-   "calc": false,
-   "t": 185198,
-   "s": 150
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 14 min 10 km",
-   "signo": "1 Ahora CG-1",
-   "v": "46",
-   "calc": false,
-   "t": 190348,
-   "s": 155
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 14 min 10 km",
-   "signo": "Ahora CG-1",
-   "v": "46",
-   "calc": false,
-   "t": 195401,
-   "s": 160
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 14 min 10 km",
-   "signo": "Ahora CG-1",
-   "v": "46",
-   "calc": false,
-   "t": 200468,
-   "s": 165
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 14 min 10 km",
-   "signo": "1 200 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 205555,
-   "s": 170
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 13 min 10 km",
-   "signo": "1 150 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 210627,
-   "s": 175
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 13 min 10 km",
-   "signo": "1 70 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 215788,
-   "s": 180
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 13 min 10 km",
-   "signo": "1 Ahora CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 220998,
-   "s": 186
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 13 min 10 km",
-   "signo": "Ahora CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 226087,
-   "s": 191
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 13 min 10 km",
-   "signo": "1 150 m CG 2Vial de l'Obac",
-   "v": "46",
-   "calc": false,
-   "t": 231180,
-   "s": 196
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 13 min 10 km",
-   "signo": "1 100 m CG 2Vial de l'Obac",
-   "v": "46",
-   "calc": false,
-   "t": 236272,
-   "s": 201
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 13 min 10 km",
-   "signo": "1 40 m CG 2Vial de l'Obac",
-   "v": "46",
-   "calc": false,
-   "t": 241390,
-   "s": 206
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 13 min 10 km",
-   "signo": "1 Ahora CG 2Vial de l'Obac",
-   "v": "46",
-   "calc": false,
-   "t": 246561,
-   "s": 211
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 13 min 10 km",
-   "signo": "2 1,1 km CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 251669,
-   "s": 216
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 13 min 9,9 km",
-   "signo": "2 1 km CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 256732,
-   "s": 221
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 13 min 9,9 km",
-   "signo": "2 950 m CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 261843,
-   "s": 226
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 13 min 9,8 km",
-   "signo": "2 900 m CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 266917,
-   "s": 232
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 13 min 9,7 km",
-   "signo": "2 850 m CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 272019,
-   "s": 237
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 12 min 9,7 km",
-   "signo": "2 750 m CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 277109,
-   "s": 242
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 12 min 9,6 km",
-   "signo": "2 700 m CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 282249,
-   "s": 247
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 12 min 9,5 km",
-   "signo": "2 650 m CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 287343,
-   "s": 252
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 12 min 9,5 km",
-   "signo": "2 550 m CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 292463,
-   "s": 257,
-   "mb": 95
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 12 min 9,4 km",
-   "signo": "2 500 m CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 297941,
-   "s": 263
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 12 min 9,3 km",
-   "signo": "2 450 m CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 303082,
-   "s": 268
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 12 min 9,3 km",
-   "signo": "2 400 m CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 308160,
-   "s": 273
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 12 min 9,2 km",
-   "signo": "2 350 m CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 313257,
-   "s": 278
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 12 min 9,2 km",
-   "signo": "2 250 m CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 318380,
-   "s": 283
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 11 min 9,1 km",
-   "signo": "2 200 m CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 323545,
-   "s": 288
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 11 min 9,1 km",
-   "signo": "2 150 m CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 328663,
-   "s": 293
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 11 min 9 km",
-   "signo": "2 150 m CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 333724,
-   "s": 298
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 11 min 9 km",
-   "signo": "2 80 m CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 338815,
-   "s": 303
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 11 min 8,9 km",
-   "signo": "2 40 m CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 343854,
-   "s": 308
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 11 min 8,9 km",
-   "signo": "Ahora CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 348978,
-   "s": 314
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 11 min 8,9 km",
-   "signo": "Ahora CG-2Carretera d'Engolasters",
-   "v": "46",
-   "calc": false,
-   "t": 354072,
-   "s": 319
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 11 min 8,9 km",
-   "signo": "1 1,1 km CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 359231,
-   "s": 324
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 11 min 8,8 km",
-   "signo": "1 1,1 km CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 364358,
-   "s": 329
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 11 min 8,8 km",
-   "signo": "1 1 km CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 369464,
-   "s": 334
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 11 min 8,7 km",
-   "signo": "1 950 m CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 374598,
-   "s": 339
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 11 min 8,6 km",
-   "signo": "1 900 m CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 379710,
-   "s": 344
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 11 min 8,6 km",
-   "signo": "1 850 m CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 384835,
-   "s": 349
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 11 min 8,5 km",
-   "signo": "1 800 m CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 389952,
-   "s": 355
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 11 min 8,5 km",
-   "signo": "1 700 m CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 395012,
-   "s": 360
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 10 min 8,4 km",
-   "signo": "1 650 m CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 400075,
-   "s": 365
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 10 min 8,4 km",
-   "signo": "1 600 m CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 405204,
-   "s": 370
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 10 min 8,3 km",
-   "signo": "1 550 m CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 410322,
-   "s": 375
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 10 min 8,2 km",
-   "signo": "1 500 m CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 415449,
-   "s": 380,
-   "mb": 90
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 10 min 8,2 km",
-   "signo": "1 450 m CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 420858,
-   "s": 385
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 10 min 8,1 km",
-   "signo": "1 400 m CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 425921,
-   "s": 391
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 10 min 8,1 km",
-   "signo": "1 300 m CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 431028,
-   "s": 396
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 10 min 8 km",
-   "signo": "1 250 m CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 436092,
-   "s": 401
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:39 10 min 7,9 km",
-   "signo": "1 150 m CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 441205,
-   "s": 406
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 10 min 7,9 km",
-   "signo": "1 100 m CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 446313,
-   "s": 411
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 10 min 7,8 km",
-   "signo": "1 40 m CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 451518,
-   "s": 416
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 10 min 7,8 km",
-   "signo": "40 m CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 456611,
-   "s": 421
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 10 min 7,7 km",
-   "signo": "Ahora CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 461766,
-   "s": 426
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 10 min 7,7 km",
-   "signo": "Ahora CG-2Avinguda Coprincep Épiscopal",
-   "v": "46",
-   "calc": false,
-   "t": 466875,
-   "s": 432
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 10 min 7,7 km",
-   "signo": "1 1,1 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 472048,
-   "s": 437
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 10 min 7,7 km",
-   "signo": "1 1 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 477134,
-   "s": 442
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 9 min 7,6 km",
-   "signo": "1 950 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 482156,
-   "s": 447
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 9 min 7,5 km",
-   "signo": "1 900 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 487294,
-   "s": 452
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 9 min 7,5 km",
-   "signo": "1 800 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 492419,
-   "s": 457
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 9 min 7,4 km",
-   "signo": "1 750 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 497471,
-   "s": 462
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 9 min 7,3 km",
-   "signo": "1 700 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 502568,
-   "s": 467
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 9 min 7,3 km",
-   "signo": "1 650 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 507607,
-   "s": 472
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 9 min 7,2 km",
-   "signo": "1 600 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 512735,
-   "s": 477
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 9 min 7,2 km",
-   "signo": "1 550 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 517852,
-   "s": 483
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 9 min 7,1 km",
-   "signo": "1 450 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 523000,
-   "s": 488
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 9 min 7 km",
-   "signo": "1 400 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 528081,
-   "s": 493
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 9 min 6,9 km",
-   "signo": "1 300 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 533312,
-   "s": 498
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 9 min 6,9 km",
-   "signo": "1 250 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 538391,
-   "s": 503,
-   "mb": 94
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 9 min 6,8 km",
-   "signo": "1 200 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 543629,
-   "s": 508
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 8 min 6,8 km",
-   "signo": "1 150 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 548769,
-   "s": 513
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 8 min 6,7 km",
-   "signo": "1 50 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 553788,
-   "s": 518
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 8 min 6,6 km",
-   "signo": "Ahora CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 558913,
-   "s": 524
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 8 min 6,6 km",
-   "signo": "1 750 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 564084,
-   "s": 529
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 8 min 6,5 km",
-   "signo": "1 650 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 569298,
-   "s": 534
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 8 min 6,5 km",
-   "signo": "1 600 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 574359,
-   "s": 539
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 8 min 6,4 km",
-   "signo": "1 550 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 579479,
-   "s": 544
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 8 min 6,4 km",
-   "signo": "1 500 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 584526,
-   "s": 549
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 8 min 6,3 km",
-   "signo": "1 400 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 589588,
-   "s": 554
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 8 min 6,2 km",
-   "signo": "1 350 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 594654,
-   "s": 559
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 8 min 6,1 km",
-   "signo": "1 250 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 599702,
-   "s": 564
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 8 min 6,1 km",
-   "signo": "1 200 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 604794,
-   "s": 569
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 8 min 6 km",
-   "signo": "1 150 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 609912,
-   "s": 574
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 8 min 6 km",
-   "signo": "1 90 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 614932,
-   "s": 580
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 7 min 5,9 km",
-   "signo": "1 30 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 620071,
-   "s": 585
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 7 min 5,9 km",
-   "signo": "1 750 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 625249,
-   "s": 590
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 7 min 5,8 km",
-   "signo": "1 700 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 630367,
-   "s": 595
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 7 min 5,8 km",
-   "signo": "1 650 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 635515,
-   "s": 600
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 7 min 5,7 km",
-   "signo": "1 600 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 640658,
-   "s": 605
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 7 min 5,6 km",
-   "signo": "1 500 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 645707,
-   "s": 610
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 7 min 5,5 km",
-   "signo": "1 450 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 650824,
-   "s": 615
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 7 min 5,5 km",
-   "signo": "1 350 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 655922,
-   "s": 621
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 7 min 5,4 km",
-   "signo": "1 300 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 661084,
-   "s": 626,
-   "mb": 95
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 7 min 5,4 km",
-   "signo": "1 250 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 666446,
-   "s": 631
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 7 min 5,3 km",
-   "signo": "1 200 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 671552,
-   "s": 636
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 7 min 5,2 km",
-   "signo": "1 150 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 676612,
-   "s": 641
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 7 min 5,2 km",
-   "signo": "1 60 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 681666,
-   "s": 646
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 7 min 5,1 km",
-   "signo": "1 30 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 686822,
-   "s": 651
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 7 min 5,1 km",
-   "signo": "20 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 691930,
-   "s": 657
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 6 min 5 km",
-   "signo": "1 450 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 697044,
-   "s": 662
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 6 min 5 km",
-   "signo": "1 400 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 702105,
-   "s": 667
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 6 min 4,9 km",
-   "signo": "1 350 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 707246,
-   "s": 672
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 6 min 4,8 km",
-   "signo": "1 250 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 712415,
-   "s": 677
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 6 min 4,8 km",
-   "signo": "1 200 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 717516,
-   "s": 682
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 6 min 4,7 km",
-   "signo": "1 150 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 722638,
-   "s": 687
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 6 min 4,6 km",
-   "signo": "1 70 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 727776,
-   "s": 692
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 6 min 4,6 km",
-   "signo": "Ahora CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 732908,
-   "s": 698
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 6 min 4,6 km",
-   "signo": "2 300 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 738022,
-   "s": 703
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 6 min 4,5 km",
-   "signo": "2 250 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 743115,
-   "s": 708
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 6 min 4,5 km",
-   "signo": "2 200 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 748157,
-   "s": 713
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 6 min 4,4 km",
-   "signo": "2 150 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 753249,
-   "s": 718
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 6 min 4,4 km",
-   "signo": "2 100 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 758406,
-   "s": 723
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 6 min 4,3 km",
-   "signo": "2 50 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 763548,
-   "s": 728
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 5 min 4,3 km",
-   "signo": "30 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 768653,
-   "s": 733
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 5 min 4,2 km",
-   "signo": "Ahora CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 773814,
-   "s": 738
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 5 min 4,2 km",
-   "signo": "2 1,9 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 778897,
-   "s": 743
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 5 min 4,2 km",
-   "signo": "2 1,8 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 783979,
-   "s": 749,
-   "mb": 93
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 5 min 4,1 km",
-   "signo": "2 1,8 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 789223,
-   "s": 754
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 5 min 4 km",
-   "signo": "2 1,7 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 794309,
-   "s": 759
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 5 min 4 km",
-   "signo": "2 1,7 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 799406,
-   "s": 764
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 5 min 4 km",
-   "signo": "2 1,6 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 804494,
-   "s": 769
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 5 min 3,9 km",
-   "signo": "2 1,6 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 809609,
-   "s": 774
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 5 min 3,8 km",
-   "signo": "2 1,5 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 814691,
-   "s": 779
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:40 5 min 3,8 km",
-   "signo": "2 1,4 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 819787,
-   "s": 784
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 5 min 3,7 km",
-   "signo": "2 1,4 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 824864,
-   "s": 790
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 5 min 3,6 km",
-   "signo": "2 1,3 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 829945,
-   "s": 795
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 5 min 3,6 km",
-   "signo": "2 1,2 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 835093,
-   "s": 800
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 4 min 3,5 km",
-   "signo": "2 1,2 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 840280,
-   "s": 805
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 4 min 3,5 km",
-   "signo": "2 1,1 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 845409,
-   "s": 810
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 4 min 3,4 km",
-   "signo": "2 1,1 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 850478,
-   "s": 815
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 4 min 3,3 km",
-   "signo": "2 1 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 855552,
-   "s": 820
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 4 min 3,3 km",
-   "signo": "2 950 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 860608,
-   "s": 825
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 4 min 3,2 km",
-   "signo": "2 850 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 865759,
-   "s": 830
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 4 min 3,1 km",
-   "signo": "2 800 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 870906,
-   "s": 836
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 4 min 3,1 km",
-   "signo": "2 750 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 875986,
-   "s": 841
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 4 min 3 km",
-   "signo": "2 700 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 881083,
-   "s": 846
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 4 min 2,9 km",
-   "signo": "2 600 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 886130,
-   "s": 851
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 4 min 2,9 km",
-   "signo": "2 550 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 891300,
-   "s": 856
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 4 min 2,8 km",
-   "signo": "2 500 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 896348,
-   "s": 861
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 4 min 2,7 km",
-   "signo": "2 400 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 901465,
-   "s": 866
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 4 min 2,7 km",
-   "signo": "2 350 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 906554,
-   "s": 871,
-   "mb": 94
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 4 min 2,6 km",
-   "signo": "2 250 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 911945,
-   "s": 877
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 4 min 2,5 km",
-   "signo": "2 200 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 917061,
-   "s": 882
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 4 min 2,5 km",
-   "signo": "2 150 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 922171,
-   "s": 887
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 3 min 2,4 km",
-   "signo": "2 70 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 927254,
-   "s": 892
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 3 min 2,4 km",
-   "signo": "2 30 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 932364,
-   "s": 897
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 3 min 2,3 km",
-   "signo": "20 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 937440,
-   "s": 902
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 3 min 2,3 km",
-   "signo": "Ahora CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 942527,
-   "s": 907
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 3 min 2,3 km",
-   "signo": "1 1,7 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 947614,
-   "s": 912
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 3 min 2,2 km",
-   "signo": "1 1,6 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 952749,
-   "s": 917
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 3 min 2,2 km",
-   "signo": "1 1,6 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 957845,
-   "s": 922
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 3 min 2,1 km",
-   "signo": "1 1,5 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 962956,
-   "s": 928
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 3 min 2 km",
-   "signo": "1 1,4 km CG-2 Antes",
-   "v": "46",
-   "calc": false,
-   "t": 968068,
-   "s": 933
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 3 min 2 km",
-   "signo": "1 1,4 km CG-2 Antes",
-   "v": "46",
-   "calc": false,
-   "t": 973240,
-   "s": 938
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 3 min 1,9 km",
-   "signo": "1 1,3 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 978362,
-   "s": 943
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 3 min 1,9 km",
-   "signo": "1 1,3 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 983528,
-   "s": 948
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 3 min 1,8 km",
-   "signo": "1 1,2 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 988637,
-   "s": 953
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 3 min 1,8 km",
-   "signo": "1 1,2 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 993781,
-   "s": 958
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 3 min 1,7 km",
-   "signo": "1 1,1 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 998911,
-   "s": 964
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 3 min 1,7 km",
-   "signo": "1 1,1 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 1004005,
-   "s": 969
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 2 min 1,6 km",
-   "signo": "1 1 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 1009080,
-   "s": 974
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 2 min 1,6 km",
-   "signo": "1 1 km CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 1014214,
-   "s": 979
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 2 min 1,5 km",
-   "signo": "1 900 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 1019331,
-   "s": 984
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:41 2 min 1,4 km",
-   "signo": "1 800 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 1024472,
-   "s": 989
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:42 2 min 1,4 km",
-   "signo": "1 750 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 1029586,
-   "s": 994,
+   "t": 161945,
+   "s": 133,
    "mb": 96
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 2 min 1,3 km",
+   "eta": "18:48 14 min 11 km",
+   "signo": "1 200 m CG-1",
+   "v": "47",
+   "calc": false,
+   "t": 167360,
+   "s": 138
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 14 min 11 km",
+   "signo": "1 150 m CG-1",
+   "v": "60",
+   "calc": false,
+   "t": 172388,
+   "s": 143
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 14 min 11 km",
+   "signo": "1 80 m CG-1",
+   "v": "45",
+   "calc": false,
+   "t": 177485,
+   "s": 148
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 14 min 10 km",
+   "signo": "1 Ahora CG-1",
+   "v": "49",
+   "calc": false,
+   "t": 182566,
+   "s": 153
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 14 min 10 km",
+   "signo": "Ahora CG-1",
+   "v": "10",
+   "calc": false,
+   "t": 187635,
+   "s": 158
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 14 min 10 km",
+   "signo": "Ahora CG-1",
+   "v": "8",
+   "calc": false,
+   "t": 192736,
+   "s": 163
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 14 min 10 km",
+   "signo": "1 200 m CG-2",
+   "v": "29",
+   "calc": false,
+   "t": 197830,
+   "s": 168
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 13 min 10 km",
+   "signo": "1 150 m CG-2",
+   "v": "11",
+   "calc": false,
+   "t": 202851,
+   "s": 173
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 13 min 10 km",
+   "signo": "1 70 m CG-2",
+   "v": "43",
+   "calc": false,
+   "t": 207942,
+   "s": 178
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 13 min 10 km",
+   "signo": "1 Ahora CG-2",
+   "v": "37",
+   "calc": false,
+   "t": 213103,
+   "s": 184
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 13 min 10 km",
+   "signo": "Ahora CG-2",
+   "v": "24",
+   "calc": false,
+   "t": 218247,
+   "s": 189
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 13 min 10 km",
+   "signo": "1 150 m CG 2Vial de l'Obac",
+   "v": "41",
+   "calc": false,
+   "t": 223361,
+   "s": 194
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 13 min 10 km",
+   "signo": "1 100 m CG 2Vial de l'Obac",
+   "v": "40",
+   "calc": false,
+   "t": 228493,
+   "s": 199
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 13 min 10 km",
+   "signo": "1 50 m CG 2Vial de l'Obac",
+   "v": "30",
+   "calc": false,
+   "t": 233571,
+   "s": 204
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 13 min 10 km",
+   "signo": "1 Ahora CG 2Vial de l'Obac",
+   "v": "46",
+   "calc": false,
+   "t": 238664,
+   "s": 209
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 13 min 10 km",
+   "signo": "2 1,1 km CG-2Carretera d'Engolasters",
+   "v": "47",
+   "calc": false,
+   "t": 243747,
+   "s": 214
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 13 min 9,9 km",
+   "signo": "2 1 km CG-2Carretera d'Engolasters",
+   "v": "60",
+   "calc": false,
+   "t": 248941,
+   "s": 219
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 13 min 9,9 km",
+   "signo": "2 950 m CG-2Carretera d'Engolasters",
+   "v": "50",
+   "calc": false,
+   "t": 253975,
+   "s": 225
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 13 min 9,8 km",
+   "signo": "2 900 m CG-2Carretera d'Engolasters",
+   "v": "56",
+   "calc": false,
+   "t": 259103,
+   "s": 230
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 13 min 9,7 km",
+   "signo": "2 850 m CG-2Carretera d'Engolasters",
+   "v": "53",
+   "calc": false,
+   "t": 264265,
+   "s": 235
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 12 min 9,7 km",
+   "signo": "2 800 m CG-2Carretera d'Engolasters",
+   "v": "48",
+   "calc": false,
+   "t": 269355,
+   "s": 240
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 12 min 9,6 km",
+   "signo": "2 700 m CG-2Carretera d'Engolasters",
+   "v": "31",
+   "calc": false,
+   "t": 274537,
+   "s": 245
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 12 min 9,6 km",
+   "signo": "2 650 m CG-2Carretera d'Engolasters",
+   "v": "34",
+   "calc": false,
+   "t": 279680,
+   "s": 250
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 12 min 9,5 km",
+   "signo": "2 550 m CG-2Carretera d'Engolasters",
+   "v": "69",
+   "calc": false,
+   "t": 284836,
+   "s": 255,
+   "mb": 96
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 12 min 9,4 km",
+   "signo": "2 500 m CG-2Carretera d'Engolasters",
+   "v": "53",
+   "calc": false,
+   "t": 290160,
+   "s": 261
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 12 min 9,4 km",
+   "signo": "2 450 m CG-2Carretera d'Engolasters",
+   "v": "79",
+   "calc": false,
+   "t": 295317,
+   "s": 266
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 12 min 9,3 km",
+   "signo": "2 400 m CG-2Carretera d'Engolasters",
+   "v": "46",
+   "calc": false,
+   "t": 300403,
+   "s": 271
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 12 min 9,2 km",
+   "signo": "2 350 m CG-2Carretera d'Engolasters",
+   "v": "39",
+   "calc": false,
+   "t": 305505,
+   "s": 276
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 12 min 9,2 km",
+   "signo": "2 250 m CG-2Carretera d'Engolasters",
+   "v": "48",
+   "calc": false,
+   "t": 310600,
+   "s": 281
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 12 min 9,1 km",
+   "signo": "2 200 m CG-2Carretera d'Engolasters",
+   "v": "22",
+   "calc": false,
+   "t": 315643,
+   "s": 286
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 11 min 9,1 km",
+   "signo": "2 200 m CG-2Carretera d'Engolasters",
+   "v": "47",
+   "calc": false,
+   "t": 320726,
+   "s": 291
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 11 min 9 km",
+   "signo": "2 150 m CG-2Carretera d'Engolasters",
+   "v": "25",
+   "calc": false,
+   "t": 325792,
+   "s": 296
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 11 min 9 km",
+   "signo": "2 90 m CG-2Carretera d'Engolasters",
+   "v": "46",
+   "calc": false,
+   "t": 330919,
+   "s": 301
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 11 min 8,9 km",
+   "signo": "2 20 m CG-2Carretera d'Engolasters",
+   "v": "66",
+   "calc": false,
+   "t": 336013,
+   "s": 306
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 11 min 8,9 km",
+   "signo": "2 Ahora CG-2Carretera d'Engolasters",
+   "v": "46",
+   "calc": false,
+   "t": 341072,
+   "s": 312
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 11 min 8,9 km",
+   "signo": "Ahora CG-2Carretera d'Engolasters",
+   "v": "13",
+   "calc": false,
+   "t": 346107,
+   "s": 317
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 11 min 8,9 km",
+   "signo": "1 1,1 km CG-2Avinguda Coprincep Épiscopal",
+   "v": "7",
+   "calc": false,
+   "t": 351233,
+   "s": 322
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 11 min 8,8 km",
+   "signo": "1 1,1 km CG-2Avinguda Coprincep Épiscopal",
+   "v": "47",
+   "calc": false,
+   "t": 356302,
+   "s": 327
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 11 min 8,8 km",
+   "signo": "1 1 km CG-2Avinguda Coprincep Épiscopal",
+   "v": "36",
+   "calc": false,
+   "t": 361426,
+   "s": 332
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 11 min 8,7 km",
+   "signo": "1 950 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "56",
+   "calc": false,
+   "t": 366526,
+   "s": 337
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 11 min 8,6 km",
+   "signo": "1 900 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "47",
+   "calc": false,
+   "t": 371630,
+   "s": 342
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 11 min 8,6 km",
+   "signo": "1 850 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "47",
+   "calc": false,
+   "t": 376778,
+   "s": 347
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 11 min 8,5 km",
+   "signo": "1 800 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "47",
+   "calc": false,
+   "t": 381906,
+   "s": 352
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 11 min 8,5 km",
+   "signo": "1 700 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "72",
+   "calc": false,
+   "t": 387113,
+   "s": 358
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 10 min 8,4 km",
+   "signo": "1 650 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "49",
+   "calc": false,
+   "t": 392269,
+   "s": 363
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 10 min 8,4 km",
+   "signo": "1 600 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "60",
+   "calc": false,
+   "t": 397376,
+   "s": 368
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 10 min 8,3 km",
+   "signo": "1 550 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "48",
+   "calc": false,
+   "t": 402453,
+   "s": 373
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 10 min 8,2 km",
+   "signo": "1 500 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "48",
+   "calc": false,
+   "t": 407587,
+   "s": 378,
+   "mb": 90
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 10 min 8,2 km",
+   "signo": "1 450 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "30",
+   "calc": false,
+   "t": 412753,
+   "s": 383
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 10 min 8,1 km",
+   "signo": "1 350 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "48",
+   "calc": false,
+   "t": 417839,
+   "s": 388
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 10 min 8,1 km",
+   "signo": "1 300 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "46",
+   "calc": false,
+   "t": 422944,
+   "s": 393
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 10 min 8 km",
+   "signo": "1 250 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "47",
+   "calc": false,
+   "t": 428041,
+   "s": 399
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 10 min 7,9 km",
+   "signo": "1 150 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "46",
+   "calc": false,
+   "t": 433145,
+   "s": 404
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 10 min 7,9 km",
+   "signo": "1 100 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "38",
+   "calc": false,
+   "t": 438249,
+   "s": 409
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 10 min 7,8 km",
+   "signo": "1 40 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "54",
+   "calc": false,
+   "t": 443364,
+   "s": 414
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 10 min 7,8 km",
+   "signo": "40 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "24",
+   "calc": false,
+   "t": 448442,
+   "s": 419
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 10 min 7,7 km",
+   "signo": "20 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "7",
+   "calc": false,
+   "t": 453503,
+   "s": 424
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 10 min 7,7 km",
+   "signo": "Ahora CG-2Avinguda Coprincep Épiscopal",
+   "v": "46",
+   "calc": false,
+   "t": 458560,
+   "s": 429
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 10 min 7,7 km",
+   "signo": "1 1,1 km CG-2",
+   "v": "61",
+   "calc": false,
+   "t": 463628,
+   "s": 434
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 10 min 7,7 km",
+   "signo": "1 1 km CG-2",
+   "v": "37",
+   "calc": false,
+   "t": 468705,
+   "s": 439
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 9 min 7,6 km",
+   "signo": "1 950 m CG-2",
+   "v": "23",
+   "calc": false,
+   "t": 473781,
+   "s": 444
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 9 min 7,5 km",
+   "signo": "1 900 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 478921,
+   "s": 449
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 9 min 7,5 km",
+   "signo": "1 850 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 484054,
+   "s": 455
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 9 min 7,4 km",
+   "signo": "1 750 m CG-2",
+   "v": "48",
+   "calc": false,
+   "t": 489121,
+   "s": 460
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 9 min 7,3 km",
    "signo": "1 700 m CG-2",
-   "v": "46",
+   "v": "50",
    "calc": false,
-   "t": 1035026,
-   "s": 1000
+   "t": 494175,
+   "s": 465
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 2 min 1,2 km",
+   "eta": "18:48 9 min 7,3 km",
    "signo": "1 650 m CG-2",
-   "v": "46",
+   "v": "47",
    "calc": false,
-   "t": 1040078,
-   "s": 1005
+   "t": 499273,
+   "s": 470
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 2 min 1,2 km",
-   "signo": "1 600 m CG-2",
-   "v": "46",
-   "calc": false,
-   "t": 1045176,
-   "s": 1010
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:42 2 min 1,1 km",
+   "eta": "18:48 9 min 7,2 km",
    "signo": "1 550 m CG-2",
-   "v": "46",
+   "v": "48",
    "calc": false,
-   "t": 1050271,
-   "s": 1015
+   "t": 504394,
+   "s": 475
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 2 min 1,1 km",
+   "eta": "18:48 9 min 7,2 km",
    "signo": "1 500 m CG-2",
-   "v": "46",
+   "v": "48",
    "calc": false,
-   "t": 1055367,
-   "s": 1020
+   "t": 509522,
+   "s": 480
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 2 min 1 km",
+   "eta": "18:48 9 min 7,1 km",
    "signo": "1 450 m CG-2",
-   "v": "46",
+   "v": "43",
    "calc": false,
-   "t": 1060481,
-   "s": 1025
+   "t": 514555,
+   "s": 485
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 2 min 950 m",
+   "eta": "18:48 9 min 7 km",
    "signo": "1 400 m CG-2",
-   "v": "46",
+   "v": "30",
    "calc": false,
-   "t": 1065628,
-   "s": 1030
+   "t": 519654,
+   "s": 490
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 2 min 900 m",
+   "eta": "18:48 9 min 7 km",
    "signo": "1 350 m CG-2",
-   "v": "46",
+   "v": "53",
    "calc": false,
-   "t": 1070750,
-   "s": 1035
+   "t": 524778,
+   "s": 495
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 2 min 850 m",
+   "eta": "18:48 9 min 6,9 km",
    "signo": "1 250 m CG-2",
-   "v": "46",
+   "v": "47",
    "calc": false,
-   "t": 1075871,
-   "s": 1041
+   "t": 529873,
+   "s": 500,
+   "mb": 90
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 2 min 800 m",
+   "eta": "18:48 9 min 6,8 km",
+   "signo": "1 200 m CG-2",
+   "v": "49",
+   "calc": false,
+   "t": 535089,
+   "s": 506
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 8 min 6,8 km",
+   "signo": "1 150 m CG-2",
+   "v": "48",
+   "calc": false,
+   "t": 540189,
+   "s": 511
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 8 min 6,7 km",
+   "signo": "1 50 m CG-2",
+   "v": "50",
+   "calc": false,
+   "t": 545250,
+   "s": 516
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 8 min 6,6 km",
+   "signo": "Ahora CG-2",
+   "v": "24",
+   "calc": false,
+   "t": 550352,
+   "s": 521
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 8 min 6,6 km",
+   "signo": "1 750 m CG-2",
+   "v": "22",
+   "calc": false,
+   "t": 555434,
+   "s": 526
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 8 min 6,6 km",
+   "signo": "1 700 m CG-2",
+   "v": "43",
+   "calc": false,
+   "t": 560525,
+   "s": 531
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 8 min 6,5 km",
+   "signo": "1 600 m CG-2",
+   "v": "35",
+   "calc": false,
+   "t": 565617,
+   "s": 536
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 8 min 6,4 km",
+   "signo": "1 550 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 570734,
+   "s": 541
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 8 min 6,4 km",
+   "signo": "1 500 m CG-2",
+   "v": "49",
+   "calc": false,
+   "t": 575809,
+   "s": 546
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 8 min 6,3 km",
+   "signo": "1 400 m CG-2",
+   "v": "71",
+   "calc": false,
+   "t": 580933,
+   "s": 551
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:48 8 min 6,2 km",
+   "signo": "1 350 m CG-2",
+   "v": "67",
+   "calc": false,
+   "t": 586072,
+   "s": 557
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 8 min 6,1 km",
+   "signo": "1 250 m CG-2",
+   "v": "42",
+   "calc": false,
+   "t": 591207,
+   "s": 562
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 8 min 6,1 km",
    "signo": "1 200 m CG-2",
    "v": "46",
    "calc": false,
-   "t": 1080977,
-   "s": 1046
+   "t": 596323,
+   "s": 567
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 2 min 750 m",
+   "eta": "18:49 8 min 6 km",
    "signo": "1 150 m CG-2",
-   "v": "46",
+   "v": "34",
    "calc": false,
-   "t": 1086008,
-   "s": 1051
+   "t": 601410,
+   "s": 572
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 2 min 700 m",
+   "eta": "18:49 8 min 6 km",
+   "signo": "1 70 m CG-2",
+   "v": "48",
+   "calc": false,
+   "t": 606563,
+   "s": 577
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 7 min 5,9 km",
+   "signo": "1 20 m CG-2",
+   "v": "48",
+   "calc": false,
+   "t": 611669,
+   "s": 582
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 7 min 5,9 km",
+   "signo": "1 750 m CG-2",
+   "v": "49",
+   "calc": false,
+   "t": 616693,
+   "s": 587
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 7 min 5,8 km",
+   "signo": "1 700 m CG-2",
+   "v": "51",
+   "calc": false,
+   "t": 621858,
+   "s": 592
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 7 min 5,8 km",
+   "signo": "1 650 m CG-2",
+   "v": "48",
+   "calc": false,
+   "t": 626952,
+   "s": 597
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 7 min 5,7 km",
+   "signo": "1 600 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 632018,
+   "s": 603
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 7 min 5,6 km",
+   "signo": "1 550 m CG-2",
+   "v": "68",
+   "calc": false,
+   "t": 637122,
+   "s": 608
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 7 min 5,5 km",
+   "signo": "1 450 m CG-2",
+   "v": "60",
+   "calc": false,
+   "t": 642175,
+   "s": 613
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 7 min 5,5 km",
+   "signo": "1 400 m CG-2",
+   "v": "53",
+   "calc": false,
+   "t": 647271,
+   "s": 618
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 7 min 5,4 km",
+   "signo": "1 300 m CG-2",
+   "v": "48",
+   "calc": false,
+   "t": 652393,
+   "s": 623,
+   "mb": 96
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 7 min 5,3 km",
+   "signo": "1 250 m CG-2",
+   "v": "55",
+   "calc": false,
+   "t": 657626,
+   "s": 628
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 7 min 5,3 km",
+   "signo": "1 200 m CG-2",
+   "v": "49",
+   "calc": false,
+   "t": 662701,
+   "s": 633
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 7 min 5,2 km",
    "signo": "1 100 m CG-2",
-   "v": "46",
+   "v": "52",
    "calc": false,
-   "t": 1091152,
-   "s": 1056
+   "t": 667768,
+   "s": 638
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 2 min 650 m",
-   "signo": "1 80 m CG-2",
-   "v": "46",
+   "eta": "18:49 7 min 5,2 km",
+   "signo": "1 70 m CG-2",
+   "v": "39",
    "calc": false,
-   "t": 1096183,
-   "s": 1061
+   "t": 672855,
+   "s": 643
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 1 min 600 m",
-   "signo": "1 30 m CG-2",
-   "v": "46",
+   "eta": "18:49 7 min 5,1 km",
+   "signo": "1 20 m CG-2",
+   "v": "47",
    "calc": false,
-   "t": 1101335,
-   "s": 1066
+   "t": 677913,
+   "s": 648
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 1 min 550 m",
+   "eta": "18:49 7 min 5,1 km",
    "signo": "20 m CG-2",
-   "v": "46",
+   "v": "24",
    "calc": false,
-   "t": 1106396,
-   "s": 1071
+   "t": 683023,
+   "s": 654
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 1 min 550 m",
-   "signo": "20 m CG-2",
-   "v": "46",
+   "eta": "18:49 6 min 5,1 km",
+   "signo": "1 500 m CG-2",
+   "v": "47",
    "calc": false,
-   "t": 1111580,
-   "s": 1076
+   "t": 688178,
+   "s": 659
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 1 min 550 m",
+   "eta": "18:49 6 min 5 km",
+   "signo": "1 400 m CG-2",
+   "v": "56",
+   "calc": false,
+   "t": 693216,
+   "s": 664
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 6 min 4,9 km",
+   "signo": "1 350 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 698299,
+   "s": 669
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 6 min 4,8 km",
+   "signo": "1 250 m CG-2",
+   "v": "53",
+   "calc": false,
+   "t": 703383,
+   "s": 674
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 6 min 4,8 km",
+   "signo": "1 200 m CG-2",
+   "v": "67",
+   "calc": false,
+   "t": 708455,
+   "s": 679
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 6 min 4,7 km",
+   "signo": "1 150 m CG-2",
+   "v": "49",
+   "calc": false,
+   "t": 713503,
+   "s": 684
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 6 min 4,6 km",
+   "signo": "1 60 m CG-2",
+   "v": "73",
+   "calc": false,
+   "t": 718655,
+   "s": 689
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 6 min 4,6 km",
    "signo": "Ahora CG-2",
    "v": "46",
    "calc": false,
-   "t": 1116617,
-   "s": 1081
+   "t": 723779,
+   "s": 694
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 1 min 500 m",
+   "eta": "18:49 6 min 4,5 km",
+   "signo": "2 300 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 728967,
+   "s": 700
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 6 min 4,5 km",
+   "signo": "2 250 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 734129,
+   "s": 705
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 6 min 4,5 km",
+   "signo": "2 200 m CG-2",
+   "v": "25",
+   "calc": false,
+   "t": 739343,
+   "s": 710
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 6 min 4,4 km",
+   "signo": "2 150 m CG-2",
+   "v": "37",
+   "calc": false,
+   "t": 744468,
+   "s": 715
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 6 min 4,4 km",
+   "signo": "2 100 m CG-2",
+   "v": "31",
+   "calc": false,
+   "t": 749620,
+   "s": 720
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 5 min 4,3 km",
+   "signo": "2 40 m CG-2",
+   "v": "50",
+   "calc": false,
+   "t": 754698,
+   "s": 725
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 5 min 4,3 km",
+   "signo": "30 m CG-2",
+   "v": "19",
+   "calc": false,
+   "t": 759801,
+   "s": 730
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 5 min 4,2 km",
+   "signo": "Ahora CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 764926,
+   "s": 735
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 5 min 4,2 km",
+   "signo": "2 1,9 km CG-2",
+   "v": "16",
+   "calc": false,
+   "t": 769994,
+   "s": 741
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 5 min 4,2 km",
+   "signo": "2 1,9 km CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 775053,
+   "s": 746,
+   "mb": 92
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 5 min 4,1 km",
+   "signo": "2 1,8 km CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 780381,
+   "s": 751
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 5 min 4 km",
+   "signo": "2 1,7 km CG-2",
+   "v": "45",
+   "calc": false,
+   "t": 785426,
+   "s": 756
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 5 min 4 km",
+   "signo": "2 1,7 km CG-2",
+   "v": "31",
+   "calc": false,
+   "t": 790530,
+   "s": 761
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 5 min 4 km",
+   "signo": "2 1,6 km CG-2",
+   "v": "48",
+   "calc": false,
+   "t": 795652,
+   "s": 766
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 5 min 3,9 km",
+   "signo": "2 1,6 km CG-2",
+   "v": "49",
+   "calc": false,
+   "t": 800741,
+   "s": 771
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 5 min 3,8 km",
+   "signo": "2 1,5 km CG-2",
+   "v": "49",
+   "calc": false,
+   "t": 805845,
+   "s": 776
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 5 min 3,8 km",
+   "signo": "2 1,4 km CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 810905,
+   "s": 781
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 5 min 3,7 km",
+   "signo": "2 1,4 km CG-2",
+   "v": "62",
+   "calc": false,
+   "t": 815954,
+   "s": 786
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 5 min 3,6 km",
+   "signo": "2 1,3 km CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 821042,
+   "s": 792
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 5 min 3,6 km",
+   "signo": "2 1,2 km CG-2",
+   "v": "55",
+   "calc": false,
+   "t": 826102,
+   "s": 797
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 4 min 3,5 km",
+   "signo": "2 1,2 km CG-2",
+   "v": "35",
+   "calc": false,
+   "t": 831177,
+   "s": 802
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 4 min 3,5 km",
+   "signo": "2 1,1 km CG-2",
+   "v": "27",
+   "calc": false,
+   "t": 836264,
+   "s": 807
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 4 min 3,4 km",
+   "signo": "2 1,1 km CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 841362,
+   "s": 812
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 4 min 3,3 km",
+   "signo": "2 1 km CG-2",
+   "v": "52",
+   "calc": false,
+   "t": 846414,
+   "s": 817
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 4 min 3,3 km",
+   "signo": "2 950 m CG-2",
+   "v": "37",
+   "calc": false,
+   "t": 851521,
+   "s": 822
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 4 min 3,2 km",
+   "signo": "2 850 m CG-2",
+   "v": "78",
+   "calc": false,
+   "t": 856622,
+   "s": 827
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 4 min 3,1 km",
+   "signo": "2 800 m CG-2",
+   "v": "56",
+   "calc": false,
+   "t": 861718,
+   "s": 832
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 4 min 3,1 km",
+   "signo": "2 750 m CG-2",
+   "v": "34",
+   "calc": false,
+   "t": 866757,
+   "s": 837
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:49 4 min 3 km",
+   "signo": "2 650 m CG-2",
+   "v": "48",
+   "calc": false,
+   "t": 871849,
+   "s": 842
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 4 min 2,9 km",
+   "signo": "2 600 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 876904,
+   "s": 847
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 4 min 2,9 km",
+   "signo": "2 550 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 882059,
+   "s": 853
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 4 min 2,8 km",
+   "signo": "2 500 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 887134,
+   "s": 858
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 4 min 2,7 km",
+   "signo": "2 400 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 892208,
+   "s": 863
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 4 min 2,7 km",
+   "signo": "2 350 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 897308,
+   "s": 868,
+   "mb": 89
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 4 min 2,6 km",
+   "signo": "2 250 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 902615,
+   "s": 873
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 4 min 2,5 km",
+   "signo": "2 200 m CG-2",
+   "v": "40",
+   "calc": false,
+   "t": 907750,
+   "s": 878
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 4 min 2,5 km",
+   "signo": "2 150 m CG-2",
+   "v": "32",
+   "calc": false,
+   "t": 912867,
+   "s": 883
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 3 min 2,4 km",
+   "signo": "2 70 m CG-2",
+   "v": "45",
+   "calc": false,
+   "t": 917931,
+   "s": 888
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 3 min 2,3 km",
+   "signo": "2 20 m CG-2",
+   "v": "34",
+   "calc": false,
+   "t": 923069,
+   "s": 894
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 3 min 2,3 km",
+   "signo": "20 m CG-2",
+   "v": "17",
+   "calc": false,
+   "t": 928162,
+   "s": 899
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 3 min 2,3 km",
+   "signo": "Ahora CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 933195,
+   "s": 904
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 3 min 2,3 km",
+   "signo": "1 1,7 km CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 938310,
+   "s": 909
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 3 min 2,2 km",
+   "signo": "1 1,6 km CG-2",
+   "v": "43",
+   "calc": false,
+   "t": 943444,
+   "s": 914
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 3 min 2,2 km",
+   "signo": "1 1,6 km CG-2",
+   "v": "59",
+   "calc": false,
+   "t": 948526,
+   "s": 919
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 3 min 2,1 km",
+   "signo": "1 1,5 km CG-2",
+   "v": "45",
+   "calc": false,
+   "t": 953552,
+   "s": 924
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 3 min 2 km",
+   "signo": "1 1,4 km CG-2 Antes",
+   "v": "60",
+   "calc": false,
+   "t": 958671,
+   "s": 929
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 3 min 2 km",
+   "signo": "1 1,4 km CG-2 Antes",
+   "v": "46",
+   "calc": false,
+   "t": 963811,
+   "s": 934
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 3 min 1,9 km",
+   "signo": "1 1,3 km CG-2",
+   "v": "48",
+   "calc": false,
+   "t": 968905,
+   "s": 939
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 3 min 1,9 km",
+   "signo": "1 1,3 km CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 973995,
+   "s": 944
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 3 min 1,8 km",
+   "signo": "1 1,2 km CG-2",
+   "v": "34",
+   "calc": false,
+   "t": 979035,
+   "s": 950
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 3 min 1,8 km",
+   "signo": "1 1,2 km CG-2",
+   "v": "48",
+   "calc": false,
+   "t": 984086,
+   "s": 955
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 3 min 1,7 km",
+   "signo": "1 1,1 km CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 989162,
+   "s": 960
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 3 min 1,7 km",
+   "signo": "1 1,1 km CG-2",
+   "v": "41",
+   "calc": false,
+   "t": 994303,
+   "s": 965
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 2 min 1,6 km",
+   "signo": "1 1 km CG-2",
+   "v": "53",
+   "calc": false,
+   "t": 999423,
+   "s": 970
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 2 min 1,5 km",
+   "signo": "1 950 m CG-2",
+   "v": "53",
+   "calc": false,
+   "t": 1004537,
+   "s": 975
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 2 min 1,5 km",
+   "signo": "1 900 m CG-2",
+   "v": "58",
+   "calc": false,
+   "t": 1009627,
+   "s": 980
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 2 min 1,4 km",
+   "signo": "1 800 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 1014689,
+   "s": 985
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 2 min 1,4 km",
+   "signo": "1 750 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1019766,
+   "s": 990,
+   "mb": 89
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 2 min 1,3 km",
+   "signo": "1 700 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1024995,
+   "s": 996
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 2 min 1,2 km",
+   "signo": "1 650 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1030084,
+   "s": 1001
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 2 min 1,2 km",
+   "signo": "1 600 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 1035135,
+   "s": 1006
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 2 min 1,1 km",
+   "signo": "1 550 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 1040241,
+   "s": 1011
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 2 min 1,1 km",
+   "signo": "1 500 m CG-2",
+   "v": "42",
+   "calc": false,
+   "t": 1045315,
+   "s": 1016
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 2 min 1 km",
+   "signo": "1 450 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1050455,
+   "s": 1021
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 2 min 950 m",
+   "signo": "1 400 m CG-2",
+   "v": "51",
+   "calc": false,
+   "t": 1055593,
+   "s": 1026
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 2 min 900 m",
+   "signo": "1 300 m CG-2",
+   "v": "54",
+   "calc": false,
+   "t": 1060732,
+   "s": 1031
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 2 min 850 m",
+   "signo": "1 250 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 1065814,
+   "s": 1036
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 2 min 800 m",
+   "signo": "1 200 m CG-2",
+   "v": "27",
+   "calc": false,
+   "t": 1070954,
+   "s": 1042
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:50 2 min 750 m",
+   "signo": "1 150 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 1076079,
+   "s": 1047
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:51 2 min 700 m",
+   "signo": "1 100 m CG-2",
+   "v": "23",
+   "calc": false,
+   "t": 1081178,
+   "s": 1052
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:51 2 min 650 m",
+   "signo": "1 70 m CG-2",
+   "v": "50",
+   "calc": false,
+   "t": 1086263,
+   "s": 1057
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:51 1 min 600 m",
+   "signo": "1 30 m CG-2",
+   "v": "30",
+   "calc": false,
+   "t": 1091384,
+   "s": 1062
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:51 1 min 550 m",
+   "signo": "20 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 1096518,
+   "s": 1067
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:51 1 min 550 m",
+   "signo": "20 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 1101597,
+   "s": 1072
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:51 1 min 550 m",
+   "signo": "Ahora CG-2",
+   "v": "15",
+   "calc": false,
+   "t": 1106695,
+   "s": 1077
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:51 1 min 500 m",
    "signo": "2 400 m CS-240Carretera de Montaup",
-   "v": "46",
+   "v": "24",
    "calc": false,
-   "t": 1121751,
-   "s": 1086
+   "t": 1111755,
+   "s": 1082
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 1 min 500 m",
-   "signo": "2 350 m CS-240Carretera de Montaup",
-   "v": "46",
-   "calc": false,
-   "t": 1126887,
-   "s": 1091
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:42 1 min 450 m",
+   "eta": "18:51 1 min 450 m",
    "signo": "2 300 m CS-240Carretera de Montaup",
    "v": "46",
    "calc": false,
-   "t": 1131904,
-   "s": 1097
+   "t": 1116840,
+   "s": 1087
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 1 min 400 m",
+   "eta": "18:51 1 min 450 m",
+   "signo": "2 300 m CS-240Carretera de Montaup",
+   "v": "21",
+   "calc": false,
+   "t": 1121985,
+   "s": 1093
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:51 1 min 350 m",
    "signo": "2 250 m CS-240Carretera de Montaup",
-   "v": "46",
+   "v": "41",
    "calc": false,
-   "t": 1137066,
-   "s": 1102
+   "t": 1127091,
+   "s": 1098
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 1 min 350 m",
-   "signo": "2 200 m CS-240Carretera de Montaup",
-   "v": "46",
-   "calc": false,
-   "t": 1142156,
-   "s": 1107
-  },
-  {
-   "aviso": [
-    "Sin internet"
-   ],
-   "eta": "17:42 1 min 300 m",
+   "eta": "18:51 1 min 300 m",
    "signo": "2 150 m CS-240Carretera de Montaup",
-   "v": "46",
+   "v": "39",
    "calc": false,
-   "t": 1147271,
-   "s": 1112
+   "t": 1132140,
+   "s": 1103
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 1 min 250 m",
-   "signo": "2 100 m CS-240Carretera de Montaup",
-   "v": "46",
+   "eta": "18:51 1 min 300 m",
+   "signo": "2 150 m CS-240Carretera de Montaup",
+   "v": "48",
    "calc": false,
-   "t": 1152410,
-   "s": 1117,
-   "mb": 95
+   "t": 1137163,
+   "s": 1108
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 1 min 150 m",
-   "signo": "2 20 m CS-240Carretera de Montaup",
-   "v": "46",
+   "eta": "18:51 1 min 200 m",
+   "signo": "2 80 m CS-240Carretera de Montaup",
+   "v": "35",
    "calc": false,
-   "t": 1157680,
-   "s": 1122
+   "t": 1142310,
+   "s": 1113,
+   "mb": 90
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 1 min 100 m",
+   "eta": "18:51 1 min 200 m",
+   "signo": "2 30 m CS-240Carretera de Montaup",
+   "v": "30",
+   "calc": false,
+   "t": 1147557,
+   "s": 1118
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:51 1 min 100 m",
    "signo": "Ahora CS-240Carretera de Montaup",
    "v": "46",
    "calc": false,
-   "t": 1162723,
-   "s": 1127
+   "t": 1152638,
+   "s": 1123
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 1 min 100 m",
+   "eta": "18:51 1 min 150 m",
    "signo": "Ahora CS-240Carretera de Montaup",
-   "v": "46",
+   "v": "11",
    "calc": false,
-   "t": 1167847,
-   "s": 1132
+   "t": 1157710,
+   "s": 1128
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 1 min 100 m",
-   "signo": "Ahora CS-240Carretera de Montaup",
-   "v": "46",
+   "eta": "18:51 1 min 100 m",
+   "signo": "Ahora Callissa de Som",
+   "v": "8",
    "calc": false,
-   "t": 1172929,
+   "t": 1162792,
+   "s": 1133
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "18:51 1 min 100 m",
+   "signo": "100 m Callissa de Som",
+   "v": "16",
+   "calc": false,
+   "t": 1167854,
    "s": 1138
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 1 min 90 m",
-   "signo": "90 m Callissa de Som",
+   "eta": "18:51 1 min 60 m",
+   "signo": "60 m Callissa de Som",
    "v": "46",
    "calc": false,
-   "t": 1178080,
-   "s": 1143
+   "t": 1172979,
+   "s": 1144
   },
   {
    "aviso": [
     "Sin internet"
    ],
-   "eta": "17:42 1 min 40 m",
-   "signo": "40 m Callissa de Som",
+   "eta": "19:17 26 min 18 km",
+   "signo": "90 m CS-240Carretera de Montaup",
+   "v": "0",
+   "calc": false,
+   "t": 1187273,
+   "s": 1158
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 27 min 18 km",
+   "signo": "150 m CG-2Avinguda de Sant Joan de Caselles",
    "v": "46",
    "calc": false,
-   "t": 1183175,
-   "s": 1148
+   "t": 1192431,
+   "s": 1163
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 27 min 18 km",
+   "signo": "150 m CG-2Avinguda de Sant Joan de Caselles",
+   "v": "46",
+   "calc": false,
+   "t": 1197544,
+   "s": 1168
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 26 min 18 km",
+   "signo": "Ahora CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1202667,
+   "s": 1173
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 26 min 18 km",
+   "signo": "Ahora CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1207759,
+   "s": 1178
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 26 min 18 km",
+   "signo": "1 350 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1212947,
+   "s": 1183
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 26 min 18 km",
+   "signo": "1 250 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1218035,
+   "s": 1189
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 25 min 18 km",
+   "signo": "1 250 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1223127,
+   "s": 1194
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 25 min 18 km",
+   "signo": "1 200 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1228191,
+   "s": 1199
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 26 min 18 km",
+   "signo": "3 250 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1233307,
+   "s": 1204
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 25 min 18 km",
+   "signo": "1 80 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1238418,
+   "s": 1209
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 25 min 18 km",
+   "signo": "1 40 m CG-2",
+   "v": "26",
+   "calc": false,
+   "t": 1243545,
+   "s": 1214
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 25 min 18 km",
+   "signo": "1 Ahora CG-2",
+   "v": "6",
+   "calc": false,
+   "t": 1248607,
+   "s": 1219
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 25 min 18 km",
+   "signo": "Ahora CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1253705,
+   "s": 1224
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 25 min 18 km",
+   "signo": "1 1,7 km CG-2",
+   "v": "48",
+   "calc": false,
+   "t": 1258770,
+   "s": 1229
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 25 min 17 km",
+   "signo": "1 1,6 km CG-2",
+   "v": "34",
+   "calc": false,
+   "t": 1263859,
+   "s": 1234,
+   "mb": 91
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 25 min 17 km",
+   "signo": "1 1,6 km CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 1269062,
+   "s": 1240
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 25 min 17 km",
+   "signo": "1 1,6 km CG-2",
+   "v": "24",
+   "calc": false,
+   "t": 1274113,
+   "s": 1245
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 25 min 17 km",
+   "signo": "1 1,5 km CG-2",
+   "v": "26",
+   "calc": false,
+   "t": 1279246,
+   "s": 1250
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 25 min 17 km",
+   "signo": "1 1,5 km CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1284352,
+   "s": 1255
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 25 min 17 km",
+   "signo": "1 1,4 km CG-2",
+   "v": "13",
+   "calc": false,
+   "t": 1289465,
+   "s": 1260
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 25 min 17 km",
+   "signo": "1 1,3 km CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1294558,
+   "s": 1265
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 25 min 17 km",
+   "signo": "1 1,3 km CG-2",
+   "v": "35",
+   "calc": false,
+   "t": 1299696,
+   "s": 1270
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 24 min 17 km",
+   "signo": "1 1,2 km CG-2",
+   "v": "58",
+   "calc": false,
+   "t": 1304809,
+   "s": 1275
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 24 min 17 km",
+   "signo": "1 1,2 km CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1309827,
+   "s": 1280
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 24 min 17 km",
+   "signo": "1 1,1 km CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1314923,
+   "s": 1285
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 24 min 17 km",
+   "signo": "1 1,1 km CG-2",
+   "v": "48",
+   "calc": false,
+   "t": 1319978,
+   "s": 1290
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 24 min 17 km",
+   "signo": "1 1 km CG-2",
+   "v": "27",
+   "calc": false,
+   "t": 1325055,
+   "s": 1296
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 24 min 17 km",
+   "signo": "1 950 m CG-2",
+   "v": "39",
+   "calc": false,
+   "t": 1330168,
+   "s": 1301
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 24 min 17 km",
+   "signo": "1 900 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1335261,
+   "s": 1306
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 24 min 17 km",
+   "signo": "1 800 m CG-2",
+   "v": "27",
+   "calc": false,
+   "t": 1340366,
+   "s": 1311
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 24 min 17 km",
+   "signo": "1 750 m CG-2",
+   "v": "19",
+   "calc": false,
+   "t": 1345468,
+   "s": 1316
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 24 min 17 km",
+   "signo": "1 700 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1350574,
+   "s": 1321
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 24 min 17 km",
+   "signo": "1 650 m CG-2",
+   "v": "29",
+   "calc": false,
+   "t": 1355669,
+   "s": 1326
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 24 min 16 km",
+   "signo": "1 600 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1360753,
+   "s": 1331
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:17 24 min 16 km",
+   "signo": "1 500 m CG-2",
+   "v": "50",
+   "calc": false,
+   "t": 1365872,
+   "s": 1336
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 24 min 16 km",
+   "signo": "1 450 m CG-2",
+   "v": "36",
+   "calc": false,
+   "t": 1370912,
+   "s": 1341
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 24 min 16 km",
+   "signo": "1 450 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1376001,
+   "s": 1347
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 24 min 16 km",
+   "signo": "40 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1381082,
+   "s": 1352
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 24 min 16 km",
+   "signo": "1 300 m CG-2",
+   "v": "28",
+   "calc": false,
+   "t": 1386192,
+   "s": 1357,
+   "mb": 94
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 24 min 16 km",
+   "signo": "1 300 m CG-2",
+   "v": "35",
+   "calc": false,
+   "t": 1391455,
+   "s": 1362
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 24 min 17 km",
+   "signo": "100 m Gira a la izquierda",
+   "v": "52",
+   "calc": false,
+   "t": 1396562,
+   "s": 1367
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 23 min 16 km",
+   "signo": "1 150 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 1401652,
+   "s": 1372
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 24 min 17 km",
+   "signo": "250 m Gira a la izquierda",
+   "v": "47",
+   "calc": false,
+   "t": 1406727,
+   "s": 1377
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 23 min 16 km",
+   "signo": "1 20 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1411841,
+   "s": 1382
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 23 min 16 km",
+   "signo": "20 m CG-2",
+   "v": "21",
+   "calc": false,
+   "t": 1416892,
+   "s": 1387
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 23 min 16 km",
+   "signo": "1 1,9 km CG-2",
+   "v": "23",
+   "calc": false,
+   "t": 1421959,
+   "s": 1393
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 23 min 16 km",
+   "signo": "1 1,8 km CG-2",
+   "v": "39",
+   "calc": false,
+   "t": 1427082,
+   "s": 1398
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 23 min 16 km",
+   "signo": "1 1,8 km CG-2",
+   "v": "14",
+   "calc": false,
+   "t": 1432212,
+   "s": 1403
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 23 min 16 km",
+   "signo": "1 1,7 km CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1437307,
+   "s": 1408
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 23 min 16 km",
+   "signo": "1 1,6 km CG-2",
+   "v": "6",
+   "calc": false,
+   "t": 1442371,
+   "s": 1413
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 23 min 15 km",
+   "signo": "1 1,6 km CG-2",
+   "v": "41",
+   "calc": false,
+   "t": 1447431,
+   "s": 1418
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 23 min 15 km",
+   "signo": "1 1,5 km CG-2",
+   "v": "4",
+   "calc": false,
+   "t": 1452532,
+   "s": 1423
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 23 min 15 km",
+   "signo": "1 1,5 km CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1457618,
+   "s": 1428
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 23 min 15 km",
+   "signo": "1 1,4 km CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1462697,
+   "s": 1433
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 22 min 15 km",
+   "signo": "1 1,3 km CG-2",
+   "v": "49",
+   "calc": false,
+   "t": 1467777,
+   "s": 1438
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 22 min 15 km",
+   "signo": "1 1,2 km CG-2",
+   "v": "60",
+   "calc": false,
+   "t": 1472874,
+   "s": 1443
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 22 min 15 km",
+   "signo": "1 1,2 km CG-2",
+   "v": "23",
+   "calc": false,
+   "t": 1477995,
+   "s": 1449
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 22 min 15 km",
+   "signo": "1 1,1 km CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1483090,
+   "s": 1454
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 22 min 15 km",
+   "signo": "1 1,1 km CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1488205,
+   "s": 1459
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 22 min 15 km",
+   "signo": "1 950 m CG-2",
+   "v": "35",
+   "calc": false,
+   "t": 1493292,
+   "s": 1464
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 22 min 15 km",
+   "signo": "1 900 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1498378,
+   "s": 1469
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 22 min 15 km",
+   "signo": "1 850 m CG-2",
+   "v": "43",
+   "calc": false,
+   "t": 1503432,
+   "s": 1474
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 22 min 15 km",
+   "signo": "1 800 m CG-2",
+   "v": "38",
+   "calc": false,
+   "t": 1508526,
+   "s": 1479,
+   "mb": 96
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 22 min 15 km",
+   "signo": "1 750 m CG-2",
+   "v": "28",
+   "calc": false,
+   "t": 1513777,
+   "s": 1484
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 22 min 15 km",
+   "signo": "1 700 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 1518845,
+   "s": 1489
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 22 min 15 km",
+   "signo": "1 650 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1523907,
+   "s": 1494
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 22 min 14 km",
+   "signo": "1 550 m CG-2",
+   "v": "19",
+   "calc": false,
+   "t": 1529001,
+   "s": 1500
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 22 min 14 km",
+   "signo": "1 500 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1534116,
+   "s": 1505
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 22 min 14 km",
+   "signo": "1 400 m CG-2",
+   "v": "39",
+   "calc": false,
+   "t": 1539196,
+   "s": 1510
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 21 min 14 km",
+   "signo": "1 350 m CG-2",
+   "v": "50",
+   "calc": false,
+   "t": 1544241,
+   "s": 1515
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 21 min 14 km",
+   "signo": "1 300 m CG-2",
+   "v": "33",
+   "calc": false,
+   "t": 1549348,
+   "s": 1520
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 21 min 14 km",
+   "signo": "1 200 m CG-2",
+   "v": "30",
+   "calc": false,
+   "t": 1554406,
+   "s": 1525
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 21 min 14 km",
+   "signo": "1 200 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1559442,
+   "s": 1530
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 21 min 14 km",
+   "signo": "1 150 m CG-2",
+   "v": "14",
+   "calc": false,
+   "t": 1564575,
+   "s": 1535
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 21 min 14 km",
+   "signo": "1 60 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1569645,
+   "s": 1540
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 21 min 14 km",
+   "signo": "30 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1574730,
+   "s": 1545
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 21 min 14 km",
+   "signo": "20 m CG-2",
+   "v": "10",
+   "calc": false,
+   "t": 1579801,
+   "s": 1550
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 21 min 14 km",
+   "signo": "Ahora CG-2",
+   "v": "10",
+   "calc": false,
+   "t": 1584891,
+   "s": 1555
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 21 min 14 km",
+   "signo": "2 300 m CG-2",
+   "v": "8",
+   "calc": false,
+   "t": 1589904,
+   "s": 1560
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 21 min 14 km",
+   "signo": "2 250 m CG-2",
+   "v": "27",
+   "calc": false,
+   "t": 1595004,
+   "s": 1566
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 21 min 14 km",
+   "signo": "2 200 m CG-2",
+   "v": "48",
+   "calc": false,
+   "t": 1600107,
+   "s": 1571
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 21 min 14 km",
+   "signo": "2 150 m CG-2",
+   "v": "42",
+   "calc": false,
+   "t": 1605212,
+   "s": 1576
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 20 min 14 km",
+   "signo": "2 80 m CG-2",
+   "v": "45",
+   "calc": false,
+   "t": 1610241,
+   "s": 1581
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 20 min 14 km",
+   "signo": "2 40 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 1615297,
+   "s": 1586
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 20 min 14 km",
+   "signo": "30 m CG-2",
+   "v": "17",
+   "calc": false,
+   "t": 1620375,
+   "s": 1591
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 20 min 14 km",
+   "signo": "Ahora CG-2",
+   "v": "13",
+   "calc": false,
+   "t": 1625422,
+   "s": 1596
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 20 min 14 km",
+   "signo": "2 500 m CG-2",
+   "v": "26",
+   "calc": false,
+   "t": 1630492,
+   "s": 1601,
+   "mb": 96
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 20 min 13 km",
+   "signo": "2 400 m CG-2",
+   "v": "27",
+   "calc": false,
+   "t": 1635663,
+   "s": 1606
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 20 min 13 km",
+   "signo": "2 300 m CG-2",
+   "v": "27",
+   "calc": false,
+   "t": 1640780,
+   "s": 1611
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 20 min 13 km",
+   "signo": "2 250 m CG-2",
+   "v": "64",
+   "calc": false,
+   "t": 1645877,
+   "s": 1616
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 20 min 13 km",
+   "signo": "2 200 m CG-2",
+   "v": "49",
+   "calc": false,
+   "t": 1650997,
+   "s": 1622
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 20 min 13 km",
+   "signo": "2 150 m CG-2",
+   "v": "54",
+   "calc": false,
+   "t": 1656080,
+   "s": 1627
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 20 min 13 km",
+   "signo": "2 70 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1661191,
+   "s": 1632
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 20 min 13 km",
+   "signo": "30 m CG-2",
+   "v": "50",
+   "calc": false,
+   "t": 1666299,
+   "s": 1637
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 20 min 13 km",
+   "signo": "Ahora CG-2",
+   "v": "16",
+   "calc": false,
+   "t": 1671410,
+   "s": 1642
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 19 min 13 km",
+   "signo": "3 750 m CG-2",
+   "v": "20",
+   "calc": false,
+   "t": 1676521,
+   "s": 1647
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 19 min 13 km",
+   "signo": "3 700 m CG-2",
+   "v": "38",
+   "calc": false,
+   "t": 1681543,
+   "s": 1652
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 19 min 13 km",
+   "signo": "3 600 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 1686655,
+   "s": 1657
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 19 min 13 km",
+   "signo": "3 550 m CG-2",
+   "v": "55",
+   "calc": false,
+   "t": 1691757,
+   "s": 1662
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 19 min 13 km",
+   "signo": "3 500 m CG-2",
+   "v": "54",
+   "calc": false,
+   "t": 1696889,
+   "s": 1667
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 19 min 13 km",
+   "signo": "3 450 m CG-2",
+   "v": "48",
+   "calc": false,
+   "t": 1701929,
+   "s": 1672
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 19 min 13 km",
+   "signo": "3 400 m CG-2",
+   "v": "40",
+   "calc": false,
+   "t": 1707034,
+   "s": 1678
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 19 min 13 km",
+   "signo": "3 300 m CG-2",
+   "v": "48",
+   "calc": false,
+   "t": 1712113,
+   "s": 1683
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 20 min 13 km",
+   "signo": "150 m Camí del riu blanc",
+   "v": "30",
+   "calc": false,
+   "t": 1717193,
+   "s": 1688
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 20 min 13 km",
+   "signo": "250 m Camí del riu blanc",
+   "v": "47",
+   "calc": false,
+   "t": 1722355,
+   "s": 1693
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:20 20 min 13 km",
+   "signo": "250 m Camí del riu blanc",
+   "v": "47",
+   "calc": false,
+   "t": 1727391,
+   "s": 1698
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 19 min 12 km",
+   "signo": "3 40 m CG-2",
+   "v": "47",
+   "calc": false,
+   "t": 1732549,
+   "s": 1703
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:18 19 min 12 km",
+   "signo": "50 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1737679,
+   "s": 1708
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 19 min 12 km",
+   "signo": "30 m CG-2",
+   "v": "12",
+   "calc": false,
+   "t": 1742727,
+   "s": 1713
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 19 min 12 km",
+   "signo": "20 m CG-2",
+   "v": "46",
+   "calc": false,
+   "t": 1747787,
+   "s": 1718
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 18 min 12 km",
+   "signo": "2 750 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "6",
+   "calc": false,
+   "t": 1752907,
+   "s": 1723,
+   "mb": 94
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 18 min 12 km",
+   "signo": "2 700 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "47",
+   "calc": false,
+   "t": 1758123,
+   "s": 1729
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 18 min 12 km",
+   "signo": "2 600 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "44",
+   "calc": false,
+   "t": 1763271,
+   "s": 1734
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 18 min 12 km",
+   "signo": "2 550 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "31",
+   "calc": false,
+   "t": 1768376,
+   "s": 1739
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 18 min 12 km",
+   "signo": "2 500 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "39",
+   "calc": false,
+   "t": 1773469,
+   "s": 1744
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 18 min 12 km",
+   "signo": "2 450 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "50",
+   "calc": false,
+   "t": 1778611,
+   "s": 1749
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 18 min 12 km",
+   "signo": "2 400 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "44",
+   "calc": false,
+   "t": 1783689,
+   "s": 1754
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 18 min 12 km",
+   "signo": "2 300 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "47",
+   "calc": false,
+   "t": 1788814,
+   "s": 1759
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 18 min 12 km",
+   "signo": "2 250 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "34",
+   "calc": false,
+   "t": 1793898,
+   "s": 1764
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 18 min 12 km",
+   "signo": "2 150 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "41",
+   "calc": false,
+   "t": 1799004,
+   "s": 1769
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 18 min 12 km",
+   "signo": "2 150 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "50",
+   "calc": false,
+   "t": 1804071,
+   "s": 1775
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 18 min 12 km",
+   "signo": "2 80 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "48",
+   "calc": false,
+   "t": 1809150,
+   "s": 1780
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 18 min 12 km",
+   "signo": "60 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "46",
+   "calc": false,
+   "t": 1814266,
+   "s": 1785
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 17 min 11 km",
+   "signo": "30 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "18",
+   "calc": false,
+   "t": 1819404,
+   "s": 1790
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 17 min 11 km",
+   "signo": "20 m CG-2Avinguda Coprincep Épiscopal",
+   "v": "46",
+   "calc": false,
+   "t": 1824470,
+   "s": 1795
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 17 min 11 km",
+   "signo": "900 m Toma el acceso",
+   "v": "32",
+   "calc": false,
+   "t": 1829595,
+   "s": 1800
+  },
+  {
+   "aviso": [
+    "Sin internet"
+   ],
+   "eta": "19:19 17 min 11 km",
+   "signo": "850 m Toma el acceso",
+   "v": "43",
+   "calc": false,
+   "t": 1834638,
+   "s": 1805
   }
  ],
- "sinRed": 1798564994330,
+ "sinRed": 1798569117233,
  "rutas": [
-  2952
+  2704,
+  2762
  ],
- "error": "page.click: Timeout 20000ms exceeded."
+ "viajes": 2,
+ "resumen": {
+  "muestras": 351,
+  "conAvisoGPS": 0,
+  "avisos": [],
+  "calculada": 0,
+  "enRuta": 351,
+  "enviadas": 1837,
+  "memoria": [
+   77,
+   96,
+   96,
+   90,
+   90,
+   96,
+   92,
+   89,
+   89,
+   90,
+   91,
+   94,
+   96,
+   96,
+   94
+  ],
+  "errores": 0
+ }
 }

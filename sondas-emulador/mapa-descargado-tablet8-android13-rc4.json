@@ -1,0 +1,111 @@
+{
+ "name": "mapa-descargado-tablet8-android13-rc4",
+ "sdk": 33,
+ "zonas": [
+  {
+   "id": "ad-andorra",
+   "ficheros": {
+    "map.pmtiles": 3175606,
+    "routing.bin.gz": 1530553,
+    "search.json.gz": 59425
+   }
+  },
+  {
+   "id": "lugares-ad",
+   "ficheros": {
+    "lugares.atl": 640792,
+    "cambios.atl": 66631
+   }
+  }
+ ],
+ "trozo": {
+  "principio": {
+   "cabecera": {
+    "estado": 206,
+    "bytes": 1000,
+    "primeros": [
+     80,
+     77,
+     84,
+     105,
+     108,
+     101
+    ]
+   },
+   "direccion": {
+    "estado": 200,
+    "bytes": 3175606,
+    "primeros": [
+     80,
+     77,
+     84,
+     105,
+     108,
+     101
+    ]
+   }
+  },
+  "medio": {
+   "cabecera": {
+    "error": "TypeError: Failed to fetch"
+   },
+   "direccion": {
+    "estado": 200,
+    "bytes": 3175606,
+    "primeros": [
+     80,
+     77,
+     84,
+     105,
+     108,
+     101
+    ]
+   }
+  },
+  "dentro": {
+   "cabecera": {
+    "estado": 206,
+    "bytes": 600,
+    "primeros": [
+     147,
+     170,
+     91,
+     131,
+     250,
+     204
+    ]
+   },
+   "direccion": {
+    "estado": 200,
+    "bytes": 3175606,
+    "primeros": [
+     80,
+     77,
+     84,
+     105,
+     108,
+     101
+    ]
+   }
+  }
+ },
+ "abre": 10090,
+ "consola": [
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED",
+  "Failed to load resource: net::ERR_FAILED"
+ ],
+ "dibujo": 0.0519,
+ "farmacias": {
+  "ms": 5356,
+  "n": 26,
+  "primera": "Guitart"
+ }
+}
