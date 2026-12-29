@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Inventario de cobertura por país y territorio, escrito desde lo publicado (no a mano).
 
-  cobertura_mundial.py <mapas.json> <lugares.json> <carpeta con informe-xx.json> <zonas-emisiones.json> <solo_en.json> <parejas.json> > docs/cobertura-mundial.md
+  cobertura_mundial.py <mapas.json> <lugares.json> <carpeta con informe-xx.json> <zonas-emisiones.json> <solo_en.json> <parejas.json> <huecos.txt> > docs/cobertura-mundial.md
 
 Los informes están en la Release «lugares-estado»; solo_en.json lo escribe solo_en.ts a partir del código de la aplicación, y parejas.json,
-parejas_redes.ts con las redes publicadas: entre qué países hay de verdad carretera.
+parejas_redes.ts con las redes publicadas: entre qué países hay de verdad carretera. huecos.txt es lo que dice huecos_zonas.ts: qué ciudades se
+quedan fuera de las zonas.
 """
 import collections, glob, json, os, re, sys
 
@@ -33,7 +34,7 @@ AVISOS = {
     'F': ('Casi nada de lo que ver tiene foto (menos del 1 %)', lambda p, i: i['capas'].get('turismo', 0) and i['conFoto'] / i['capas']['turismo'] < 0.01),
     'C': ('Menos de cincuenta restricciones para vehículos grandes registradas: no hay con qué comprobar una ruta de camión, y la aplicación lo dice', lambda p, i: (p.get('camion') or {}).get('n', 0) < 50),
     'M': ('Sin límites de municipios: se busca por cercanía, no por municipio', lambda p, i: not i.get('municipios')),
-    'I': ('Sin carreteras publicadas a otro país: islas, fronteras cerradas o pasos con permiso especial', lambda p, i: not redes.get(p['cc'])),
+    'I': ('Sin carreteras publicadas a otro país: islas, fronteras cerradas o pasos con permiso especial (a una isla se llega en transbordador si se descargan las dos orillas, apartado 6)', lambda p, i: not redes.get(p['cc'])),
 }
 filas, cuenta = collections.defaultdict(list), collections.Counter()
 for p in paises:
@@ -114,8 +115,19 @@ puede, y no se dibuja nada en su lugar. **Que haya carretera no quiere decir que
 for r in sorted(M.get('redes', []), key=lambda r: (len(r['ccs']), r['n'])):
     x = R[r['id']]; t = [set(g) for g in x['tierra']]; f = [set(g) for g in x['ferry'] if set(g) not in t]; dentro = set().union(*t, *f) if t or f else set()
     print(f"| {r['n']} | {' **/** '.join(lista(g) for g in sorted(t, key=len, reverse=True)) or '—'} | {' **/** '.join(lista(g) for g in f) or '—'} | {lista(set(r['ccs']) - dentro) or '—'} | {mb(sum(f[1] for f in r['files'].values()))} |")
-print('''
-## 7. Lo que esta tabla no dice
+m = re.match(r'(\d+) ciudades de más de ([\d.]+) habitantes; (\d+) dentro .*?, (\d+) en el borde .*? y (\d+) fuera', open(sys.argv[7], encoding='utf-8').read())
+total, tam, bien, borde, fuera = int(m[1]), m[2], int(m[3]), int(m[4]), int(m[5])
+print(f'''
+**Por mar.** Las redes son de carreteras. A una isla, o a la otra orilla, se va en transbordador si están descargadas las zonas de los dos puertos y la línea
+figura en OpenStreetMap como apta para coches: Barcelona–Palma, Algeciras–Ceuta, Calais–Dover, Helsinki–Tallin o Atenas–Heraclión se han calculado con
+los ficheros publicados ([casos](casos-obligatorios.md)). Si el puerto está en otra zona, la aplicación dice cuál falta. No sabe de horarios.
+
+## 7. Si el mapa llega a todas las ciudades
+
+Se han buscado las {es(total)} poblaciones de más de {tam} habitantes de GeoNames en las zonas publicadas: {es(bien + borde)} están en una zona de su país o en su borde, y {fuera} se quedan a unos
+kilómetros de la más cercana, que es la que se propone. Antes de la RC4 faltaban ciudades enteras, como Ceuta y Melilla.
+''')
+print('''## 8. Lo que esta tabla no dice
 
 - Si las calles y los negocios de un sitio concreto están al día.
 - Si una ruta es buena: eso lo prueban los [casos calculados con lo publicado](casos-obligatorios.md) y, de verdad, conducir

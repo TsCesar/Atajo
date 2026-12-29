@@ -108,10 +108,10 @@ P(`1. **Eventos y agenda**: no hay una fuente abierta común. Hay agenda en Cast
    sus portales de datos; en el resto no sale, y la app no lo rellena con nada.
 2. **Precios**: pocos sitios los publican en datos abiertos.
 3. **Barrios con encanto y rutas**: están los que tienen nombre y ficha propia; el ambiente de una zona no es un dato.
-4. **Países sin paquete**: se usa una consulta en vivo, con menos sitios y más lenta. Y en 26 de los publicados (Países Bajos,
-   Turquía, India, Estados Unidos, Brasil, Canadá, Suecia…) solo tienen foto, texto y fama los sitios más conocidos del mundo: la
-   consulta completa a Wikidata queda para la siguiente generación ([lista](informe-live-places.md)).
+4. **Lo conocido, a medias en 141 países y territorios**, entre ellos Países Bajos, Turquía, India, Estados Unidos, Brasil, Canadá o
+   Suecia: allí solo tienen foto, texto y fama los sitios más conocidos del mundo. La consulta completa a Wikidata tarda horas, el servicio
+   la limita, y se va completando con la tarea mensual ([lista](informe-live-places.md)).
 5. **Fotos de sitios menores**: Commons tiene lo que alguien ha subido.`);
-// La tabla la pone mundo_tabla.py, con lo que ha leído mundo.ts de los 87 países
+// La tabla la pone mundo_tabla.py, con lo que ha leído mundo.ts de todos los países
 P('\n## 6. Todos los países publicados\n\n<!-- mundo -->\n<!-- /mundo -->');
 console.log(out.join('\n'));

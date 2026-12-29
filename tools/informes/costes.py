@@ -140,7 +140,7 @@ print(f'''
 | Lugares | {es(gl, 1)} GB |
 | Guardarlo en R2, al mes | {eur(alm(gm + gl))} |
 | Generar los mapas una vez | {es(H['horas_mapas'], 0)} horas de máquina |
-| Generar los lugares una vez | {es(H['horas_lugares'], 0)} horas de máquina |
+| Generar los lugares de {H['paises_lugares']} países una vez (los de los demás salen al hacer sus mapas) | {es(H['horas_lugares'], 0)} horas de máquina |
 
 Los mapas ocupan {es(razon, 2)} veces el extracto de OpenStreetMap. Con un servidor propio, todo el mundo se puede regenerar cada mes en una
 sola máquina, bajando el planeta una vez en lugar de país a país.

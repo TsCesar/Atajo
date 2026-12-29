@@ -1,15 +1,15 @@
-# Costes de Atajo (RC3)
+# Costes de Atajo (RC4)
 
-Cuánto cuesta hoy, cuánto costaría crecer y qué alternativas hay. Los tamaños son los publicados el 24/12/2026; los precios, los
-de las páginas oficiales enlazadas, consultadas entre el 22 y el 24 de diciembre de 2026, sin impuestos. Cuando un proveedor no
+Cuánto cuesta hoy, cuánto costaría crecer y qué alternativas hay. Los tamaños son los publicados el 29/12/2026; los precios, los
+de las páginas oficiales enlazadas, consultadas entre el 22 y el 28 de diciembre de 2026, sin impuestos. Cuando un proveedor no
 publica un precio, se dice. **No se ha contratado nada ni se ha activado ningún servicio de pago.** El informe se genera con
 `tools/informes/costes.py`; el estudio de la RC2 está en [`historico/costes-rc2.md`](historico/costes-rc2.md).
 
 ## 1. En una página
 
 - **Hoy: 0 €.** Atajo funciona entero sin ningún servicio de pago.
-- **Lo barato es guardar y repartir datos.** Los mapas y lugares publicados ocupan 117 GB. En un almacenamiento con
-  salida gratuita serían unos **1,61 $ al mes**; con el mundo entero (estimado, 137 GB), unos **1,90 $**.
+- **Lo barato es guardar y repartir datos.** Los mapas y lugares de todo el mundo ocupan 151 GB. En un almacenamiento con
+  salida gratuita serían unos **2,11 $ al mes**, y cambiar de sitio no obliga a rehacerlos ([`compilacion.md`](compilacion.md)).
 - **Lo caro es depender de Google.** Enseñar fotos y valoraciones suyas a 10.000 personas costaría miles de dólares al mes, y sus
   condiciones no dejan guardarlas.
 - **Lo primero que se queda corto son los servidores públicos** de rutas y direcciones: a partir de unos miles de usuarios hace
@@ -20,9 +20,9 @@ publica un precio, se dice. **No se ha contratado nada ni se ha activado ningún
 
 | Pieza | Dónde está | Coste | Límite |
 | --- | --- | --- | --- |
-| Mapas del mundo (87 países, 107,9 GB) | GitHub Releases | 0 € | 2 GB por fichero, 1.000 por Release. No es una red de reparto con garantías |
-| Lugares (87 países, 9,3 GB) | GitHub Releases | 0 € | Igual |
-| Generar los datos | GitHub Actions, repositorio público | 0 € | 6 horas por trabajo. Una generación de lugares de 64 países: 9,4 horas de máquina; los mapas de 81 países: 23,2 horas |
+| Mapas del mundo (235 países, 140,1 GB) | GitHub Releases | 0 € | 2 GB por fichero, 1.000 por Release. No es una red de reparto con garantías |
+| Lugares (235 países, 10,6 GB) | GitHub Releases | 0 € | Igual |
+| Generar los datos | GitHub Actions, repositorio público | 0 € | 6 horas por trabajo. Una generación de lugares de 91 países: 20,0 horas de máquina; los mapas de 235 países: 42,4 horas |
 | Mapa en línea | OpenFreeMap | 0 € | Sin garantía |
 | Rutas, direcciones | FOSSGIS, Photon, Nominatim y servicios oficiales | 0 € | Uso moderado |
 | Fotos y textos | Wikimedia | 0 € | Identificarse y no abusar |
@@ -39,10 +39,10 @@ direcciones. Son supuestos: la app cuenta las suyas en el teléfono para poder c
 
 | Usuarios activos al mes | Lecturas (millones) | Lecturas | Guardar lo publicado | Total |
 | --- | ---: | ---: | ---: | ---: |
-| 1.000 | 2,9 | 0 € | 1,61 $ | **1,61 $** |
-| 10.000 | 29,0 | 6,84 $ | 1,61 $ | **8,45 $** |
-| 100.000 | 290 | 101 $ | 1,61 $ | **102 $** |
-| 1.000.000 | 2.900 | 1.040 $ | 1,61 $ | **1.042 $** |
+| 1.000 | 2,9 | 0 € | 2,11 $ | **2,11 $** |
+| 10.000 | 29,0 | 6,84 $ | 2,11 $ | **8,95 $** |
+| 100.000 | 290 | 101 $ | 2,11 $ | **103 $** |
+| 1.000.000 | 2.900 | 1.040 $ | 2,11 $ | **1.043 $** |
 
 Con los mapas descargados se lee menos: es el caso peor.
 
@@ -97,7 +97,7 @@ Lo que cuesta de Live Places no son los servidores, son las personas: moderar av
 
 ## 8. Navegación profesional para camiones
 
-| Necesidad | Vía abierta (la de la RC3) | Vía comercial |
+| Necesidad | Vía abierta (la de Atajo) | Vía comercial |
 | --- | --- | --- |
 | Restricciones | OpenStreetMap y calendario oficial: 0 €, incompletas | HERE, TomTom o PTV: a consultar, con contrato |
 | Ruta | Valhalla público: uso moderado. Propio, desde 97,30 € al mes | HERE «Routing Truck»: precio a pedir |
@@ -108,25 +108,29 @@ Para cobrar por Atajo Truck hace falta el servidor propio como mínimo, y casi s
 
 ## 9. Mapas de todo el mundo
 
-| | Publicado hoy | Mundo entero (estimado) |
-| --- | ---: | ---: |
-| Mapas, rutas y redes | 108 GB | 126 GB |
-| Lugares | 9,3 GB | 11,0 GB |
-| Guardarlo en R2, al mes | 1,61 $ | 1,90 $ |
-| Generarlo una vez | 23 horas de máquina (81 países) | Unas 27 horas, en proporción |
+| | Publicado hoy: 235 países y territorios |
+| --- | ---: |
+| Mapas, rutas y redes | 140 GB |
+| Lugares | 10,6 GB |
+| Guardarlo en R2, al mes | 2,11 $ |
+| Generar los mapas una vez | 42 horas de máquina |
+| Generar los lugares de 91 países una vez (los de los demás salen al hacer sus mapas) | 20 horas de máquina |
 
-La estimación sale de lo publicado: los mapas ocupan 1,71 veces el extracto de OpenStreetMap. Con un servidor propio, todo
-el mundo se puede regenerar cada mes en una sola máquina, bajando el planeta una vez en lugar de país a país.
+Los mapas ocupan 1,66 veces el extracto de OpenStreetMap. Con un servidor propio, todo el mundo se puede regenerar cada mes en una
+sola máquina, bajando el planeta una vez en lugar de país a país.
 
 ## 10. Qué haría falta en cada etapa
 
 | Etapa | Infraestructura | Al mes |
 | --- | --- | --- |
 | Pruebas (hasta 1.000 personas) | La de hoy | 0 € |
-| Lanzamiento gratuito (10.000) | Datos en R2, un servidor de rutas y direcciones | ≈ 97 € y 8,45 $ |
-| Crecimiento (100.000) | Dos servidores, datos en R2 | ≈ 195 € y 102 $ |
+| Lanzamiento gratuito (10.000) | Datos en R2, un servidor de rutas y direcciones | ≈ 97 € y 8,95 $ |
+| Crecimiento (100.000) | Dos servidores, datos en R2 | ≈ 195 € y 103 $ |
 | Con ingresos, en cualquier tamaño | Además, el tiempo de pago o propio, revisión legal y alguien que atienda los servidores | El tiempo: precio no publicado |
 | Un millón | Varios servidores y guardias | Miles de euros; el número de máquinas hay que medirlo |
 
-**Necesita tu autorización antes de hacer nada**: contratar almacenamiento o servidores, crear cuentas en Google, TomTom o HERE,
+**Publicar en las tiendas** tiene su propio precio: 25 $ una vez en Google Play y 99 $ al año en Apple
+([`google-play.md`](google-play.md), [`plataformas.md`](plataformas.md)).
+
+**Necesita tu autorización antes de hacer nada**: contratar almacenamiento o servidores, crear cuentas en Google, Apple, TomTom o HERE,
 y cualquier clave de pago. Ninguna clave iría dentro del APK: siempre en un servidor propio.
