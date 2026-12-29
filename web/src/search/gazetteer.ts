@@ -45,6 +45,7 @@ export class Gazetteer {
     while (a < b) { const m = (a + b + 1) >> 1; if (this.start[m] <= pos) a = m; else b = m - 1; }
     return a;
   }
+  get size() { return this.r.n.length; }
   town(i: number): Town {
     const [name, ...alt] = this.r.n[i].split('|');
     return { name, ...(alt.length ? { alt } : {}), at: [this.r.x[i] / 1000, this.r.y[i] / 1000], cc: this.cc[i], pop: this.r.p[i] * 1000, links: this.r.l[i] };

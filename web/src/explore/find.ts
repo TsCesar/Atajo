@@ -3,11 +3,13 @@
  * con lo que se visita; lo reparte en lo de cerca, lo de otras ciudades y lo de otros países, y pone aparte las ciudades y regiones con ese
  * nombre, que tienen su propia guía.
  */
+import { landName, territoriesCalled } from '../api/territories.ts';
 import { countryAt, countryName, countryNamed } from '../api/world.ts';
 import { searchLive } from '../api/search.ts';
 import type { Intent, Where } from '../search/intent.ts';
 import { gazetteer } from '../search/gazetteer.ts';
 import type { Region } from '../search/regions.ts';
+import { sitesCalled } from '../search/names.ts';
 import { fold } from '../search/text.ts';
 import type { Place } from '../types.ts';
 import { dist, type LngLat } from '../util/geo.ts';
@@ -40,10 +42,10 @@ const TYPE: Record<string, string> = { castle: 't-castillos', cathedral: 't-igle
 
 /** Ciudades, regiones y países que se llaman así (o empiezan así). */
 async function destinations(text: string, near: LngLat | null, home: string): Promise<Dest[]> {
-  const g = await gazetteer(), f = fold(text), out: Dest[] = [], cc = countryNamed(text);
+  const g = await gazetteer(), f = fold(text), out: Dest[] = [], cc = countryNamed(text) ?? (await territoriesCalled(text).then((l) => l[0] && fold(landName(l[0])) === f ? l[0] : null).catch(() => null));
   if (!g) return out;
   if (cc) out.push({ k: 'country', cc, name: countryName(cc), sub: 'País' });
-  const regs = g.regions?.suggest(text, home, 3) ?? [], towns = g.suggest(text, near, 5);
+  const { towns, regions: regs } = await sitesCalled(g, text, home, near, 5);
   // Lo que se llama justo así, delante; «León» es antes la ciudad que la provincia, y «Toscana» solo es la región
   for (const t of towns) out.push({ k: 'town', name: t.name, at: t.at, cc: t.cc, sub: countryName(t.cc) });
   for (const r of regs) out.push({ k: 'region', region: r, name: r.name, cc: r.cc, sub: `Región de ${countryName(r.cc)}` });

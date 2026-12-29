@@ -56,7 +56,8 @@ export class WorldRegions {
     this.r.n.forEach((x, i) => { for (const k of new Set(x.split('|').flatMap((n) => [fold(n), plainRegion(n)]))) { const l = m.get(k); if (l) l.push(i); else m.set(k, [i]); } });
     return m;
   }
-  private at(i: number): Region { const n = this.r.n[i].split('|'); return { name: n[0], cc: this.cc[i], parts: n, box: this.r.b.slice(i * 4, i * 4 + 4).map((v) => v / 100) as BBox }; }
+  /** La que va en esa posición del fichero. */
+  at(i: number): Region { const n = this.r.n[i].split('|'); return { name: n[0], cc: this.cc[i], parts: n, box: this.r.b.slice(i * 4, i * 4 + 4).map((v) => v / 100) as BBox }; }
   /** Las que empiezan como lo escrito, o lo llevan: para elegirlas de una lista. */
   suggest(text: string, home: string | null, max = 5): Region[] {
     const f = fold(text), hit = new Map<number, number>();

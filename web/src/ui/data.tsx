@@ -9,7 +9,7 @@ import { host, on } from '../native/bridge.ts';
 import { openAnyCategory, openPlace, push, say } from '../state/app.ts';
 import { doubtful, dropFound, forgetFound, foundPlaces, loadFound } from '../state/found.ts';
 import type { Place } from '../types.ts';
-import { SightsHero } from './explore.tsx';
+import { MapsHero, SightsHero } from './explore.tsx';
 import { etaModel, forgetEta } from '../state/eta.ts';
 import { save, saved, set, settings } from '../state/settings.ts';
 import { forgetStops } from '../state/smartstops.ts';
@@ -31,7 +31,7 @@ export function AllCategories() {
   for (const g of GROUPS) { const l = list.filter((c) => groupOf(c) === g); if (l.length) groups.set(g, l); }
   return (
     <Page title="Categorías" wide>
-      {enabled('explore') && <SightsHero />}
+      <div class="heroes">{enabled('explore') && <SightsHero />}{enabled('offline-maps') && <MapsHero />}</div>
       <label class="cat-find"><Icon n="magnifying-glass" s={20} /><input type="search" enterkeyhint="search" placeholder="Busca un tipo de sitio" aria-label="Busca un tipo de sitio" value={q.value} onInput={(e) => (q.value = e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter' && list[0]) openAnyCategory(typeOf(q.value)?.cat ?? list[0]); }} /></label>
       {[...groups].map(([g, l]) => (
         <section key={g}>

@@ -23,6 +23,8 @@ export async function fakeAndroid(page, o = {}) {
         clearInterval(j.timer);
         j.timer = setInterval(() => {
           if (j.state !== 'downloading') return clearInterval(j.timer);
+          // Una prueba corta la descarga: window.__corta = 'motivo'
+          if (window.__corta) { j.state = 'error'; j.error = window.__corta; j.speed = 0; window.__corta = ''; clearInterval(j.timer); return emit(j); }
           j.done = Math.min(j.total, j.done + j.total * (o.regions.step ?? 0.05));
           j.speed = 2500000;
           j.eta = Math.round((j.total - j.done) / j.speed);
@@ -43,7 +45,7 @@ export async function fakeAndroid(page, o = {}) {
           const q = JSON.parse(json);
           let j = jobs.get(q.id);
           if (!j) { j = { id: q.id, name: q.name, state: 'queued', done: 0, total: q.files.reduce((s, f) => s + f.size, 0), speed: 0, eta: -1, error: '', wifiOnly: !!q.wifiOnly, manifest: q.manifest }; jobs.set(q.id, j); log.calls.push('download:' + q.id); }
-          j.state = 'downloading';
+          j.state = 'downloading'; j.error = '';
           emit(j);
           tick(j);
         },

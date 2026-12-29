@@ -64,13 +64,13 @@ export const Fab = ({ n, label, on, onClick, class: c }: { n: IconName; label: s
   </button>
 );
 
-export const Row = ({ lead, title, sub, end, onClick, class: c, id }: { /** para encontrar la fila de un sitio */ id?: string; lead?: ComponentChildren; title: ComponentChildren; sub?: ComponentChildren; end?: ComponentChildren; onClick?: () => void; class?: string }) => {
+export const Row = ({ lead, title, sub, end, onClick, class: c, id, expanded }: { /** para encontrar la fila de un sitio */ id?: string; /** despliega algo debajo */ expanded?: boolean; lead?: ComponentChildren; title: ComponentChildren; sub?: ComponentChildren; end?: ComponentChildren; onClick?: () => void; class?: string }) => {
   const main = <>{lead && <span class="row-lead">{lead}</span>}<span class="row-main"><span class="row-title">{title}</span>{sub && <span class="row-sub">{sub}</span>}</span></>;
   if (!onClick) return <div class={`row ${c ?? ''}`} data-id={id}>{main}{end && <span class="row-end">{end}</span>}</div>;
   // Los botones del final van fuera del de la fila: dentro, pulsar «Borrar» pulsaba también la fila, y un lector de pantalla no los encontraba
   return (
     <div class={`row tap ${c ?? ''}`} data-id={id} aria-current={id && c === 'sel' ? 'true' : undefined} onClick={onClick}>
-      <button type="button" class="row-hit">{main}</button>
+      <button type="button" class="row-hit" aria-expanded={expanded}>{main}</button>
       {end && <span class="row-end" onClick={(e) => { if ((e.target as Element).closest('button, a, input, select')) e.stopPropagation(); }}>{end}</span>}
     </div>
   );

@@ -13,23 +13,44 @@ import { fold } from '../../web/src/search/text.ts';
 const [src, out, langs = ''] = process.argv.slice(2);
 const C = JSON.parse(fs.readFileSync(`${out}/ciudades.json`, 'utf8')), R = JSON.parse(fs.readFileSync(`${out}/regiones.json`, 'utf8'));
 interface Row { i: number; own: string; n: Map<string, string> }
-const rows: Record<'c' | 'r', Map<number, Row>> = { c: new Map(), r: new Map() };
+const rows: Record<'c' | 'r' | 'w', Map<number, Row>> = { c: new Map(), r: new Map(), w: new Map() };
 for (const l of zlib.gunzipSync(fs.readFileSync(src)).toString('utf8').split('\n')) {
   const [k, i, lang, v] = l.split('\t');
-  if ((k !== 'c' && k !== 'r') || !v) continue;
+  if ((k !== 'c' && k !== 'r' && k !== 'w') || !v) continue;
   let e = rows[k].get(+i);
   if (!e) rows[k].set(+i, (e = { i: +i, own: '', n: new Map() }));
   if (lang) e.n.set(lang, v); else e.own = v;
 }
-/** «Region of Tuscany», «Provincia di Lucca»: se busca por el nombre suelto. */
-const TYPE = /^(?:region|regione|regiao|région|provincia|provincie|provinz|province|província|state|estado|stato|état|staat|land|autonomous community|comunidad autonoma|comunitat autonoma|comunidade autónoma|department|departement|departamento|dipartimento|prefecture|county|canton|kanton|oblast|voivodeship|governorate|municipality|metropolitan city|citta metropolitana)(?: autonoma)?(?: (?:of|de|di|von|del|della|do|da|du|des|d|van|la))* (?=\S{3})/;
+/** «Region of Tuscany», «Provincia di Lucca»: se busca por el nombre suelto (search/names.ts quita lo mismo de lo escrito). */
+const TYPE = /^(?:periferia|periferie|perifereia|municipalidad|municipalidad ciudad|gobernacion|voivodato|krai|krai de|condado|distrito|distretto|district|atolon|region|regione|regiao|région|provincia|provincie|provinz|province|província|state|estado|stato|état|staat|land|autonomous community|comunidad autonoma|comunitat autonoma|comunidade autónoma|department|departement|departamento|dipartimento|prefecture|county|canton|kanton|oblast|voivodeship|governorate|municipality|metropolitan city|citta metropolitana)(?: autonoma)?(?: (?:of|de|di|von|del|della|do|da|du|des|d|van|la))* (?=\S{3})/;
+const cc = (R.c as string).split(' '), plain = (s: string) => fold(s).replace(TYPE, '').trim();
+/** «Ciudad de México» y «Estado de México» se quedan las dos con los mismos nombres si se cruzan mal: el nombre es de la que ya se llama así aquí. */
+for (const k of ['r', 'w'] as const) {
+  const by = new Map<string, Row[]>();
+  for (const e of rows[k].values()) { const key = `${cc[e.i]}:${fold(e.n.get('es') ?? e.n.get('en') ?? e.own)}`; by.set(key, [...(by.get(key) ?? []), e]); }
+  for (const l of by.values()) if (l.length > 1) { const f = l.map((e) => new Set((R.n[e.i] as string).split('|').map(fold))), say = fold(l[0].n.get('es') ?? l[0].n.get('en') ?? l[0].own), own = l.filter((_, i) => f[i].has(say)); for (const e of l) if (own.length !== 1 || e !== own[0]) rows[k].delete(e.i); }
+}
+// El nombre en español de las regiones que no lo traían, sin el tipo delante: «Creta», y no «Crete» ni «periferia de Creta»
+let better = 0;
+for (const e of rows.w.values()) {
+  const es = e.n.get('es'), have = (R.n[e.i] as string).split('|');
+  // (si las divisiones ya traían uno en español, ese se queda)
+  if (es && es.length < 60 && !rows.r.get(e.i)?.n.has('es')) { const short = es.replace(/^(?:periferia|municipalidad|gobernaci[oó]n|voivodato|regi[oó]n|departamento|provincia|distrito|estado|condado|prefectura|cant[oó]n|atol[oó]n|unidad perif[eé]rica) (?:ciudad )?(?:de |del )?(?:la |el |las |los )?/i, '').replace(/ (?:distrito|provincia|regi[oó]n)$/i, '').trim(), all = new Set(have.flatMap((n) => [fold(n), plain(n)])); if (short.length > 2 && !all.has(fold(short)) && !all.has(plain(es))) { R.n[e.i] = [short[0].toUpperCase() + short.slice(1), ...have].join('|'); better++; } }
+  // Lo demás se suma a lo que traen las divisiones, sin pisarlo
+  const o = rows.r.get(e.i);
+  if (o) { for (const [l, v] of e.n) if (!o.n.has(l)) o.n.set(l, v); else if (fold(o.n.get(l)!) !== fold(v)) o.n.set(`${l}+`, v); } else rows.r.set(e.i, { i: e.i, own: '', n: new Map(e.n) });
+}
+console.error(`regiones con nombre en español nuevo: ${better}`);
+fs.writeFileSync(`${out}/regiones.json`, JSON.stringify(R));
 const bases = { c: C.n as string[], r: R.n as string[] }, known = (i: number) => C.p[i] >= 300 || C.l[i] >= 90;
+/** De las regiones, que son muchas y casi nadie busca desde lejos, en los idiomas más hablados. */
+const WIDE = new Set(' en es fr de it pt ca gl eu nl pl ro ru uk tr sv cs hu el da nb fi ar zh ja ko'.split(' '));
 const pack = (k: 'c' | 'r') => {
   const ids: number[] = [], n: string[] = []; let last = 0, names = 0;
   for (const e of [...rows[k].values()].sort((a, b) => a.i - b.i)) {
     if (k === 'c' && !known(e.i)) continue;
-    const have = new Set(bases[k][e.i].split('|').map(fold)), add = new Set<string>();
-    for (const v of [e.own, ...e.n.values()]) for (const f of k === 'r' ? [fold(v), fold(v).replace(TYPE, '')] : [fold(v)]) if (f.length > 1 && f.length < 48 && !have.has(f)) add.add(f);
+    const have = new Set(bases[k][e.i].split('|').flatMap((n) => [fold(n), plain(n)])), add = new Set<string>();
+    for (const [l, v] of [['', e.own], ...e.n]) if (k === 'c' || WIDE.has(l.replace('+', ''))) for (const f of [k === 'r' ? plain(v) : fold(v)]) if (f.length > 1 && f.length < 48 && !have.has(f)) add.add(f);
     if (!add.size) continue;
     ids.push(e.i - last); last = e.i; n.push([...add].join('|')); names += add.size;
   }

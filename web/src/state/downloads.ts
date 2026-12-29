@@ -172,7 +172,7 @@ export function groupState(g: GroupJob, jobs = pkgJobs.value, have = installed.v
     } else states.add('cancelled');
   }
   const total = g.bytes;
-  const state: JobState = finished === g.members.length ? 'done' : states.has('error') ? 'error' : states.has('downloading') ? 'downloading' : states.has('verifying') ? 'verifying' : states.has('waiting') ? 'waiting' : states.has('queued') ? 'queued' : states.has('paused') ? 'paused' : 'cancelled';
+  const state: JobState = finished === g.members.length ? 'done' : states.has('downloading') ? 'downloading' : states.has('verifying') ? 'verifying' : states.has('error') ? 'error' : states.has('waiting') ? 'waiting' : states.has('queued') ? 'queued' : states.has('paused') ? 'paused' : 'cancelled';
   return { state, done, total, speed, eta: speed > 1000 ? Math.round((total - done) / speed) : -1, error, finished, parts: g.members.length };
 }
 
@@ -219,7 +219,7 @@ export interface TileJob {
 }
 /** La descarga de un municipio o de un corredor son dos cosas por dentro (su mapa y las rutas de su zona) y una sola por fuera. */
 export function comboState(j: TileJob, g: GroupJob): GroupState {
-  const s = groupState(g), t = j.state === 'capped' ? 'error' : j.state, order: JobState[] = ['error', 'downloading', 'verifying', 'waiting', 'queued', 'paused', 'cancelled', 'done'], state = order.find((x) => x === t || x === s.state)!, speed = j.speed + s.speed, total = j.total + s.total, done = j.done + s.done;
+  const s = groupState(g), t = j.state === 'capped' ? 'error' : j.state, order: JobState[] = ['downloading', 'verifying', 'error', 'waiting', 'queued', 'paused', 'cancelled', 'done'], state = order.find((x) => x === t || x === s.state)!, speed = j.speed + s.speed, total = j.total + s.total, done = j.done + s.done;
   return { state, done, total, speed, eta: speed > 1000 ? Math.round((total - done) / speed) : -1, error: j.error ?? s.error, finished: s.finished, parts: s.parts + 1 };
 }
 export const pauseCombo = (g: GroupJob) => { pauseTiles(); pauseGroup(g); };
@@ -318,6 +318,46 @@ export function cancelTiles() {
   ctl = null;
   tileJob.value = null;
 }
+
+// --- cómo se enseña ---------------------------------------------------------------------------------------------
+
+/** Una descarga tal como la ve la persona: un país, una región, un municipio o unos lugares, aunque por dentro sean varios ficheros. */
+export interface Download {
+  key: string;
+  name: string;
+  state: JobState | 'capped';
+  /** bytes; en el mapa por partes del servidor de teselas, teselas, y lo bajado va en `bytes` */
+  done: number;
+  total: number;
+  bytes?: number;
+  speed: number;
+  eta: number;
+  error: string;
+  ids: string[];
+  /** lo que lleva dentro y cómo va cada cosa, 0-1 */
+  parts: { id: string; name: string; state: JobState; frac: number }[];
+  pause: () => void;
+  resume: () => void;
+  cancel: () => void;
+  dismiss: () => void;
+}
+const partsOf = (g: GroupJob): Download['parts'] => g.members.map((id) => {
+  const j = pkgJobs.value.find((x) => x.id === id), own = installed.value.find((r) => r.id === id);
+  return { id, name: j?.name ?? own?.name ?? id, state: j ? j.state : own ? 'done' : 'cancelled', frac: j ? (j.total ? Math.min(1, j.done / j.total) : 0) : own ? 1 : 0 };
+});
+export const downloads = computed<Download[]>(() => {
+  const t = tileJob.value, out: Download[] = [];
+  for (const g of groupJobs.value) {
+    if (t?.with === g.id) {
+      const s = comboState(t, g), map = { id: t.key, name: `Mapa de ${t.name}`, state: (t.state === 'capped' ? 'error' : t.state) as JobState, frac: t.total ? t.done / t.total : 0 };
+      out.push({ key: g.id, ...s, name: t.name, ids: g.members, parts: [map, ...partsOf(g)], pause: () => pauseCombo(g), resume: () => resumeCombo(g), cancel: () => cancelCombo(g), dismiss: () => { cancelTiles(); dismissGroup(g.id); } });
+    } else out.push({ key: g.id, ...groupState(g), name: g.name, ids: g.members, parts: g.members.length > 1 ? partsOf(g) : [], pause: () => pauseGroup(g), resume: () => resumeGroup(g), cancel: () => cancelGroup(g), dismiss: () => dismissGroup(g.id) });
+  }
+  for (const j of pkgJobs.value) if (!groupJobs.value.some((g) => g.members.includes(j.id))) out.push({ key: j.id, name: j.name, state: j.state, done: j.done, total: j.total, speed: j.speed, eta: j.eta, error: j.error, ids: [j.id], parts: [], pause: () => pausePackage(j.id), resume: () => resumePackage(j.id), cancel: () => cancelPackage(j.id), dismiss: () => {} });
+  if (t && !groupJobs.value.some((g) => g.id === t.with)) out.push({ key: t.key, name: t.parts > 1 ? `Mapa de ${t.name} · parte ${t.part} de ${t.parts}` : `Mapa de ${t.name}`, state: t.state, done: t.done, total: t.total, ...(t.from?.length ? {} : { bytes: t.bytes }), speed: t.speed, eta: t.eta, error: t.error ?? '', ids: [], parts: [], pause: pauseTiles, resume: resumeTiles, cancel: cancelTiles, dismiss: cancelTiles });
+  return out;
+});
+export const going = (d: Pick<Download, 'state'>) => ['downloading', 'queued', 'waiting', 'verifying'].includes(d.state);
 
 // Solo con wifi: al pasar a datos móviles se espera; al volver la wifi se sigue
 effect(() => {

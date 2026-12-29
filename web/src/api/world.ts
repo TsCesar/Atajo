@@ -40,6 +40,8 @@ function load(): Country[] {
 // Tokelau son tres atolones que no están en los contornos: su recuadro sale de la lista de islas
 const names = new Map([...COUNTRIES.map(([cc, n]) => [cc, n] as [string, string]), ...OVERSEAS.map(([cc, n]) => [cc, n] as [string, string]), ['TK', 'Tokelau'], ['HK', 'Hong Kong'], ['MO', 'Macao']]);
 export const countryName = (cc: string) => names.get(cc) ?? cc;
+/** Códigos de todos los países y territorios que se conocen por su contorno. */
+export const countryCodes = () => [...names.keys()];
 const hit = (a: BBox, b: BBox) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
 
 /** Ceuta, Melilla, Llívia y Büsingen: pegados a otro país, van por su contorno y antes que nada. */

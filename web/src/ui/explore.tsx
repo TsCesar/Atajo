@@ -16,6 +16,7 @@ import { dist } from '../util/geo.ts';
 import { conn } from '../state/net.ts';
 import { exploreTrouble } from './where.ts';
 import { discover } from './discover.tsx';
+import { downloadLine, DownloadStrip } from './download.tsx';
 import { Btn, Fab, Icon, PlaceIcon, Row, Sheet } from './kit.tsx';
 import type { Place } from '../types.ts';
 
@@ -33,6 +34,15 @@ export const SightsHero = () => (
   <button type="button" class="hero-sights" onClick={(e) => discover(e.currentTarget, openSights)}>
     <i><Icon n="binoculars" s={24} /></i>
     <span><b>Qué ver cerca</b><small>Monumentos, museos, naturaleza y planes en familia</small></span>
+    <Icon n="caret-right" s={20} />
+  </button>
+);
+
+/** «Mapas sin conexión», igual de a mano en el menú completo que en el desplegable: abre el mismo gestor. */
+export const MapsHero = () => (
+  <button type="button" class="hero-sights maps" onClick={() => push({ id: 'offline' })}>
+    <i><Icon n="download-simple" s={24} /></i>
+    <span><b>Mapas sin conexión</b><small>{downloadLine() || 'Descarga un país, una región o una ciudad antes de viajar'}</small></span>
     <Icon n="caret-right" s={20} />
   </button>
 );
@@ -55,6 +65,7 @@ export function Explore() {
               <Btn n="gear-six" label="Ajustes" hideLabel onClick={() => push({ id: 'settings' })} />
             </div>
             <OutingCard />
+            <DownloadStrip />
             <div class="quick">
               {s.parked && <button type="button" class="pill" onClick={() => openPlace(parkedPlace()!)}><PlaceIcon n="car" s={18} />Tu coche</button>}
               <button type="button" class="pill" onClick={() => go(s.home, 'home')}><Icon n="house" s={19} />{s.home ? 'Casa' : 'Añadir casa'}</button>
@@ -94,7 +105,7 @@ export function Explore() {
           <Row key={p.id} lead={<i class="dot"><Icon n="clock-counter-clockwise" s={18} /></i>} title={p.name} sub={p.address || p.kind} end={ago(p)} onClick={() => openPlace(p)} />
         ))}
         {!s.recents.length && <p class="hint">Aquí aparecerán los sitios a los que vayas. También puedes mantener el dedo sobre el mapa para elegir un punto exacto.</p>}
-        {enabled('offline-maps') && <Row lead={<i class="dot"><Icon n="download-simple" s={18} /></i>} title="Mapas sin conexión" sub="Descarga una zona antes de viajar" onClick={() => push({ id: 'offline' })} />}
+        {enabled('offline-maps') && <Row lead={<i class="dot"><Icon n="download-simple" s={18} /></i>} title="Mapas sin conexión" sub={downloadLine() || 'Descarga una zona antes de viajar'} onClick={() => push({ id: 'offline' })} />}
         {host?.openFile && <Row lead={<i class="dot"><Icon n="upload-simple" s={18} /></i>} title="Abrir una ruta GPX" sub="De otra app de mapas, un GPS o una web de rutas" onClick={() => host!.openFile!()} />}
       </Sheet>
     </>
