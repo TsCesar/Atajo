@@ -1,14 +1,18 @@
 /** Lectura de las fuentes de Live Places: OpenStreetMap (osm.sh), Overture y municipios (overture.py). */
 import fs from 'node:fs';
 import readline from 'node:readline';
+import zlib from 'node:zlib';
 import { SRC, type AtlasPlace } from '../../web/src/atlas/format.ts';
 import type { LngLat } from '../../web/src/util/geo.ts';
+import type { Elsewhere } from './fusion.ts';
 import { cut } from './limpieza.ts';
 
 export async function* lines(file: string): AsyncGenerator<string> {
   if (!fs.existsSync(file)) return;
   for await (const l of readline.createInterface({ input: fs.createReadStream(file, { highWaterMark: 1 << 20 }), crlfDelay: Infinity })) if (l) yield l;
 }
+/** Lo que no está en la Tierra: va en la primera línea de la consulta mundial de Wikidata (wd-zz.ndjson.gz). */
+export const elsewhere = (file: string): Elsewhere[] => (file && fs.existsSync(file) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(file)).toString('utf8').split('\n', 1)[0]).fuera ?? [] : []);
 type Tags = Record<string, string>;
 const clip = (s: string | undefined, n: number) => (s ? s.trim().slice(0, n) || undefined : undefined);
 

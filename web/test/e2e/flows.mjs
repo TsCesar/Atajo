@@ -871,6 +871,10 @@ await test('resultados por países: los de aquí primero y los de fuera, en su p
   const p = await open({ at: [-1.79, 43.34], world: { datos: lugares } }); await buscar(p, 'Lion Crep'); await p.waitForSelector('.search .row:has-text("Lion Crep")', { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.s-status'), null, { timeout: 15000 });
   assert.match(await p.innerText('.page-body'), /Francia[\s\S]*Lion Crep/); return p;
 });
+await test('lo más conocido del mundo sale en su país, no en el del paquete común', async () => {
+  const p = await open({ world: { datos: lugares } }); await buscar(p, 'Torre Eiffel'); await p.waitForSelector('.search .row:has-text("Torre Eiffel")', { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.s-status'), null, { timeout: 15000 });
+  assert.deepEqual((await p.locator('.s-land, .s-country h3').allInnerTexts()).slice(0, 1), ['Francia']); assert.doesNotMatch(await p.innerText('.page-body'), /ZZ/); return p;
+});
 await test('el buscador corre en su propio hilo; si no se puede leer o se para, se busca igual', async () => {
   const p = await open({ world: { datos: lugares } });
   await p.click('.find-box'); await p.waitForFunction(() => performance.getEntriesByName(new URL('buscador.js', location.href).href).length > 0); await p.waitForTimeout(500);

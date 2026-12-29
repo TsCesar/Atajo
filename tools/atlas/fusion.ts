@@ -543,6 +543,27 @@ export function freeArticles(places: W[]): { sueltos: number; propios: number } 
 const RAIL = /\b(estaci[oó]n|station|gare|bahnhof|hauptbahnhof|stazione|rail terminal)\b/i, FLY = /\b(aer|air|flug|flyg|heli|hidro|seaplane|skid|naval|space|base)|aeropuerto|airport/i, COACH = /\b(bus|autobus(es)?|coach|autocares)\b/i;
 export const onGround = (r: WdRow): WdRow => (!r.iata || FLY.test(r.n) || !(RAIL.test(r.n) || /^(estaci[oó]n|railway|train|bus) .*/i.test(r.d ?? '')) ? r
   : { ...r, iata: undefined, c: COACH.test(r.n) ? 'amenity:bus_station' : 'railway:station', alt: r.alt?.filter((n) => !FLY.test(n)) });
+/** Un sitio de Marte, de la Luna o de otro astro, con la posición que tiene allí y sus nombres (cabecera de la consulta mundial, wikidata.py). */
+export interface Elsewhere { q: string; x: number; y: number; n: string[] }
+const LAND = /^(natural:|mountain$|volcano$|lake$|beach$|island$|desert$|plain$|valley$|canyon$|crater$|landmark)/;
+/**
+ * Lo que no está en la Tierra y se publicó como si lo estuviera: el «Mons Piton», que es de la Luna, caía en Teruel. Devuelve los que sobran:
+ * los que solo vienen de Wikidata y sus copias de Overture, que llevan el mismo nombre y casi las mismas coordenadas. Un sitio de
+ * OpenStreetMap que enlaza con uno de ellos (la maqueta de un sistema solar) se queda, sin su fama ni su foto.
+ */
+export function offEarth<T extends AtlasPlace>(places: Iterable<T>, list: Elsewhere[]): Set<T> {
+  const ids = new Set(list.map((x) => x.q)), names = new Map<string, LngLat[]>(), out = new Set<T>();
+  for (const x of list) for (const n of new Set(x.n.map(fold))) if (n) (names.get(n) ?? names.set(n, []).get(n)!).push([x.x, x.y]);
+  for (const p of places) {
+    if (p.wd && ids.has(p.wd)) {
+      if (!(p.src & ~SRC.wikidata)) { out.add(p); continue; }
+      p.wd = undefined; p.imp = undefined;
+      if (p.tags) { const { image: _, wikipedia: __, visita: ___, ...t } = p.tags; p.tags = t; }
+    }
+    if (LAND.test(p.cat) && !(p.src & (SRC.osm | SRC.oficial | SRC.wikidata)) && names.get(fold(p.name))?.some((at) => meters(at, p.at) < 150000)) out.add(p);
+  }
+  return out;
+}
 /** Wikidata: completa lo que ya hay (importancia, foto, descripción, protección) y añade lo que falta. */
 export function addWikidata(places: W[], rows: WdRow[]): { completados: number; nuevos: number } {
   const byId = new Map<string, W[]>(), g = new Grid<W>();
@@ -573,8 +594,6 @@ export function addWikidata(places: W[], rows: WdRow[]): { completados: number; 
   };
   for (const row of rows) {
     const r = onGround(row);
-    // Está en la Luna: con sus coordenadas lunares caía en Argelia
-    if (r.q === 'Q1161218') continue;
     const mine = byId.get(r.q);
     if (mine) {
       // Varias partes del mismo monumento llevan su Wikidata: se queda con la que se llama igual. La «CN Tower» es la CN Tower, y no el

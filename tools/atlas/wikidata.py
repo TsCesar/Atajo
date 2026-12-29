@@ -49,6 +49,19 @@ def ask(sparql, tries=9):
 
 
 qid = lambda s: s[s.rfind('/') + 1:-1]
+# Los montes de Marte y los cráteres de la Luna también tienen posición. En Wikidata lleva delante el astro: «<…/entity/Q111> Point(226.2 18.65)»
+POINT = re.compile(r'(.*?)\bpoint\s*\(\s*(-?[\d.]+)\s+(-?[\d.]+)\s*\)', re.I)
+
+
+def point(s):
+    """[longitud, latitud, ¿es de la Tierra?], o None si no es un punto."""
+    m = POINT.match(s)
+    if not m:
+        return None
+    x, y = round(float(m[2]), 5), round(float(m[3]), 5)
+    return x, y, '<' not in m[1] and abs(x) <= 180 and abs(y) <= 90
+
+
 lit = lambda s: re.sub(r'\\(.)', lambda m: {'n': ' ', 't': ' '}.get(m[1], m[1]), s[1:s.rfind('"')]) if s.startswith('"') else s
 
 
@@ -82,10 +95,10 @@ def countries(ccs, out, ent):
         q = qid(r[0])
         if q not in kinds and q not in her:
             continue
-        m = re.search(r'\(([-\d.]+) ([-\d.]+)\)', r[2])
-        if m:
+        m = point(r[2])
+        if m and m[2]:
             where.setdefault(q, set()).add(of[qid(r[3])])
-            it.setdefault(q, {'q': q, 'l': int(lit(r[1]).split('^')[0] or 0), 'x': round(float(m[1]), 5), 'y': round(float(m[2]), 5)})
+            it.setdefault(q, {'q': q, 'l': int(lit(r[1]).split('^')[0] or 0), 'x': m[0], 'y': m[1]})
     for r in ask(f'SELECT ?i ?m WHERE {{ {base} ?i wdt:P18 ?m }}'):
         q = qid(r[0])
         if q in it and 'img' not in it[q]:
@@ -164,7 +177,7 @@ def world(out):
     names = {}
     for r in ask('SELECT ?c ?n WHERE { ?c wdt:P297 ?x . ?c rdfs:label ?n FILTER (lang(?n) = "es") }'):
         names.setdefault(qid(r[0]), lit(r[1]))
-    it, kinds, her = {}, {}, {}
+    it, kinds, her, fuera = {}, {}, {}, {}
     roots = ' '.join('wd:' + q for q, _, _ in CLASSES)
     big = f'?i wikibase:sitelinks ?l . FILTER (?l >= {LINKS})'
     for r in ask(f'SELECT DISTINCT ?i ?root WHERE {{ VALUES ?root {{ {roots} }} ?k wdt:P279* ?root . ?i wdt:P31 ?k . {big} }}'):
@@ -172,30 +185,37 @@ def world(out):
     for r in ask('SELECT ?i WHERE { ?i wdt:P1435 wd:Q9259 }'):
         her.setdefault(qid(r[0]), set()).add('Q9259')
     print(f'  {len(kinds)} con clase, {len(her)} del Patrimonio Mundial, {time.time() - t0:.0f} s', flush=True)
-    point = lambda s: re.search(r'\(([-\d.]+) ([-\d.]+)\)', s)
     for cond in (big, '?i wdt:P1435 wd:Q9259 . ?i wikibase:sitelinks ?l .'):
         for r in ask(f'SELECT ?i ?l ?c ?p WHERE {{ {cond} ?i wdt:P625 ?c . OPTIONAL {{ ?i wdt:P17 ?p }} }}'):
             q = qid(r[0])
             m = point(r[2])
+            if m and not m[2]:
+                fuera.setdefault(q, {'q': q, 'x': m[0], 'y': m[1], 'n': []})
+                continue
             if q in it or not m or (q not in kinds and q not in her):
                 continue
-            it[q] = {'q': q, 'l': int(lit(r[1]).split('^')[0] or 0), 'x': round(float(m[1]), 5), 'y': round(float(m[2]), 5), 't': names.get(qid(r[3]) if len(r) > 3 and r[3] else '', '')}
+            it[q] = {'q': q, 'l': int(lit(r[1]).split('^')[0] or 0), 'x': m[0], 'y': m[1], 't': names.get(qid(r[3]) if len(r) > 3 and r[3] else '', '')}
     air = {}
     for r in ask('SELECT ?i ?a ?c ?l ?p WHERE { ?i wdt:P238 ?a . ?i wdt:P625 ?c . ?i wikibase:sitelinks ?l . OPTIONAL { ?i wdt:P17 ?p } }'):
         q = qid(r[0])
         m = point(r[2])
-        if m and q not in air and re.fullmatch(r'[A-Z]{3}', lit(r[1])):
-            air[q] = {'q': q, 'l': int(lit(r[3]).split('^')[0] or 0), 'x': round(float(m[1]), 5), 'y': round(float(m[2]), 5), 't': names.get(qid(r[4]) if len(r) > 4 and r[4] else '', ''), 'iata': lit(r[1])}
+        if m and m[2] and q not in air and re.fullmatch(r'[A-Z]{3}', lit(r[1])):
+            air[q] = {'q': q, 'l': int(lit(r[3]).split('^')[0] or 0), 'x': m[0], 'y': m[1], 't': names.get(qid(r[4]) if len(r) > 4 and r[4] else '', ''), 'iata': lit(r[1])}
     for r in ask('SELECT ?i ?n WHERE { ?i wdt:P238 ?a . ?i wdt:P931 ?s . ?s rdfs:label ?n FILTER (lang(?n) = "es") }'):
         q = qid(r[0])
         if q in air:
             air[q].setdefault('ciudad', lit(r[1]))
     it.update(air)
-    print(f'  {len(it)} con posición, {len(air)} aeropuertos, {time.time() - t0:.0f} s', flush=True)
+    # El monte Olimpo de Marte y el Hadley de la Luna: si están entre los de la Tierra, el servicio ya no dice de qué astro es cada posición
+    if 'Q520' in it or 'Q499521' in it:
+        raise RuntimeError('hay sitios de otros mundos')
+    print(f'  {len(it)} con posición, {len(air)} aeropuertos, {len(fuera)} de otros mundos, {time.time() - t0:.0f} s', flush=True)
     for cond in (big, '?i wdt:P1435 wd:Q9259 .', '?i wdt:P238 ?a .'):
         for lang in ('es', 'en', 'fr', 'de', 'pt', 'it'):
             for r in ask(f'SELECT ?i ?n WHERE {{ {cond} ?i wdt:P625 ?c . ?i rdfs:label ?n FILTER (lang(?n) = "{lang}") }}'):
                 q = qid(r[0])
+                if q in fuera and lit(r[1]) not in fuera[q]['n']:
+                    fuera[q]['n'].append(lit(r[1])[:80])
                 if q in it:
                     n = lit(r[1])[:120]
                     if 'n' not in it[q]:
@@ -246,6 +266,8 @@ def world(out):
                 v['h'] = ['Q9259']
             f.write(json.dumps(v, ensure_ascii=False) + '\n')
             n += 1
+    # Los que ya se publicaron por error se quitan con esta lista (fusion.ts, offEarth)
+    json.dump([v for q, v in fuera.items() if q not in it], open(f'{out}/fuera-ZZ.json', 'w', encoding='utf-8'), ensure_ascii=False)
     print(f'ZZ: {n} lugares del mundo en {time.time() - t0:.0f} s', flush=True)
 
 
@@ -288,7 +310,8 @@ def publish(days, only):
             if not os.path.exists(src) or os.path.getsize(src) < 50:
                 continue
             with gzip.open(dst, 'wt', encoding='utf-8') as f:
-                f.write(json.dumps({'fecha': datetime.date.today().isoformat(), 'cc': cc}) + '\n')
+                fuera = {'fuera': json.load(open('fuentes/fuera-ZZ.json', encoding='utf-8'))} if cc == 'ZZ' else {}
+                f.write(json.dumps({'fecha': datetime.date.today().isoformat(), 'cc': cc, **fuera}, ensure_ascii=False) + '\n')
                 f.write(open(src, encoding='utf-8').read())
             r = gh('release', 'upload', 'fuentes', dst, '--clobber', check=False)
             print(cc, 'subido' if r.returncode == 0 else r.stderr[:200], flush=True)

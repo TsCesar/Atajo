@@ -77,7 +77,7 @@ node test/e2e/flows.mjs               # recorridos en el navegador
 MOTOR=gl1 node test/e2e/flows.mjs     # los mismos, con el motor de mapa anterior
 node test/e2e/pantallas.mjs           # todas las pantallas en siete aparatos: nada fuera de sitio
 bash ../android/simulator/build.sh    # Android simulado
-node test/e2e/native.mjs 24,33,36     # el código Java en Android 7, 13 y 16
+node test/e2e/native.mjs 24,26,28,29,30,31,33,34,35,36   # el código Java en diez versiones, de Android 7 a 16
 ATAJO_DIST_RC3=<web de la RC3> node test/e2e/upgrade-rc3.mjs   # actualizar sin perder nada
 (cd ../server && node --test)
 (cd .. && python3 -m unittest tools/atlas/test_*.py)

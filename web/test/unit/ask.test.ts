@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { understand } from '../../src/search/engine.ts';
 import { CATEGORIES, GROUPS, groupOf } from '../../src/search/catalog.ts';
 import { Gazetteer } from '../../src/search/gazetteer.ts';
-import { byCountry } from '../../src/search/groups.ts';
+import { byCountry, landOf } from '../../src/search/groups.ts';
 import type { Intent } from '../../src/search/intent.ts';
 import { regionNamed, WorldRegions } from '../../src/search/regions.ts';
 import { fold } from '../../src/search/text.ts';
@@ -90,6 +90,13 @@ test('resultados por países: los de aquí primero; lo que se pide de fuera, del
   assert.deepEqual(byCountry([p('Torre Eiffel', 'FR', 'exact'), p('Bar Torre Eiffel', 'ES')], 'ES', cc).map((g) => g.cc), ['FR', 'ES']);
   assert.deepEqual(byCountry([p('Lion Crêpe', 'FR'), p('Lion Creperie', 'ES')], 'ES', cc).map((g) => g.cc), ['ES', 'FR'], 'sin encajar del todo, manda lo de aquí');
   assert.deepEqual(byCountry([], 'ES', cc), []);
+});
+test('lo más conocido del mundo va en un paquete común, pero cada sitio sale en su país; en medio del océano, en ninguno', () => {
+  const p = (name: string, at: [number, number], pack: string, quality: Place['quality'] = 'complete'): Place => ({ id: name, name, at, quality, live: { state: 'confirmado', date: 0, ver: 'v', cc: pack } });
+  const torre = p('Torre Eiffel', [2.2945, 48.8584], 'ZZ', 'exact'), bar = p('Bar Torre Eiffel', [-3.7, 40.42], 'ES'), alhambra = p('Alhambra', [-3.5886, 37.176], 'ZZ', 'exact'), fosa = p('Fosa de las Marianas', [142.2, 11.35], 'ZZ');
+  assert.deepEqual([torre, bar, alhambra, fosa].map(landOf), ['FR', 'ES', 'ES', undefined]);
+  assert.deepEqual(byCountry([torre, bar], 'ES').map((g) => [g.cc, g.home]), [['FR', false], ['ES', true]]);
+  assert.deepEqual(byCountry([alhambra, bar, fosa], 'ES').map((g) => [g.cc, g.home, g.hits.length]), [['ES', true, 2], ['', false, 1]]);
 });
 
 test('regiones de cualquier país: Toscana, Baviera, Florida o Normandía', () => all([

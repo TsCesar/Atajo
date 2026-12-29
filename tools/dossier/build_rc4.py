@@ -79,7 +79,7 @@ G.page(f'''
   <div><h3>Sin satélites</h3><p>Calcula por dónde se va con la última velocidad, la forma de la ruta y los sensores. Se dibuja de otra forma, dice «calculada» y enseña cuánto puede equivocarse.</p>
   <h3>Al volver la señal</h3><p>Encaja en la ruta sin saltos ni recálculos de más, aunque la primera posición sea mala.</p>
   <h3>Sin internet</h3><p>Rutas, recálculo, voz y buscador salen de lo descargado. Si por el camino falta un mapa, avisa antes de salir.</p>
-  <h3>Si Android cierra la app</h3><p>Ofrece retomar la ruta donde iba.</p></div></div>
+  <h3>Si Android cierra la app</h3><p>Se vuelve a abrir y sigue la ruta sola. Si estaba en segundo plano, suena un aviso y se sigue con un toque.</p></div></div>
   <div class="cols even"><div><h3>Paradas y hora de llegada</h3><p>Tú eliges cada cuánto, qué tipo y cuánto desvío como máximo. La hora de llegada aprende de tus viajes, solo si lo activas, y nunca cuenta con pasar del límite.</p></div>
   <div><h3>Sin manos</h3><p>«Busca una gasolinera», «llévame a casa», «¿cuánto falta?», también con el botón del manos libres.</p></div></div>
   <div class="note"><b>Probado con simulaciones, no en la carretera.</b> El protocolo para túneles, zonas sin cobertura y viajes sin conexión está escrito y listo para usarse.</div>''')

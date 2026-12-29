@@ -3,7 +3,7 @@
  * los lugares son los mismos y cambian de fecha solo el paquete y su informe. El estado para comparar generaciones no se toca.
  * Con --n (cuántos lugares tiene) se parte de un paquete que no es el del informe: la versión anterior, si una regla quitó de más.
  *
- *   node --experimental-strip-types tools/atlas/rehacer.ts --cc DE --paquete X.atl [--mas mas-X.atl] --informe informe-de.json --mun mun-DE.ndjson [--wd conocidos-DE.ndjson] --out out
+ *   node --experimental-strip-types tools/atlas/rehacer.ts --cc DE --paquete X.atl [--mas mas-X.atl] --informe informe-de.json --mun mun-DE.ndjson [--wd conocidos-DE.ndjson] [--fuera wd-zz.ndjson.gz] --out out
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -11,8 +11,9 @@ import path from 'node:path';
 import { LAYERS, SRC, type AtlasPlace, type MuniRow } from '../../web/src/atlas/format.ts';
 import { RULES_V } from '../../web/src/search/categories.ts';
 import { abre, enBlanco } from './abre.ts';
-import { addWikidata, freeArticles, reweigh, townNames, uniteSights, uniteTwins, type WdRow, type Work } from './fusion.ts';
+import { addWikidata, freeArticles, offEarth, reweigh, townNames, uniteSights, uniteTwins, type WdRow, type Work } from './fusion.ts';
 import { counts } from './informe.ts';
+import { elsewhere } from './leer.ts';
 import { tidy } from './limpieza.ts';
 import { assigner, cityOfFamous, joinTwins, locator, nameByTown, readMunis } from './municipios.ts';
 import { writePack } from './paquete.ts';
@@ -30,6 +31,8 @@ if ((old.reglas ?? 1) < 2) for (const p of all) reweigh(p, ym);
 // Textos mal codificados, nombres vacíos y los que dicen ellos mismos que el sitio ha cerrado
 const limpio = { textos: 0, sinNombre: 0, cierres: 0, temporales: 0 };
 { let k = 0; for (const p of all) if (tidy(p, limpio, ym, cc)) all[k++] = p; log(`Limpieza: ${JSON.stringify(limpio)}; fuera ${all.length - k}`); all.length = k; }
+const lejos = offEarth(all, elsewhere(arg('fuera')));
+if (lejos.size) { let k = 0; for (const p of all) if (!lejos.has(p)) all[k++] = p; all.length = k; log(`De otros mundos: ${lejos.size} (${[...lejos].slice(0, 5).map((p) => p.name).join(', ')})`); }
 log(`Artículos de Wikidata pegados a un negocio de al lado: ${JSON.stringify(freeArticles(all as Work[]))}`);
 // Lo más conocido del mundo (wd_mundo.ts), para los países cuya consulta de Wikidata no llegó o se quedó a medias
 const fama = arg('wd') && fs.existsSync(arg('wd')) ? addWikidata(all as Work[], fs.readFileSync(arg('wd'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as WdRow)) : null;

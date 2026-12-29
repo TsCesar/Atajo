@@ -21,7 +21,7 @@ Compilación final: `versionCode` 20004, ⟦fecha⟧, rama `develop/v2.0-rc4`, N
 | Navegador, sin WebGL 2 | Los mismos recorridos con el motor de mapa anterior | 58 de 58 | ⟦flows1⟧ | Simulados |
 | Navegador, con España publicada en dos partes | Los mismos, leyendo el país de hace un mes y, encima, lo que ha cambiado | — | ⟦flowsmas⟧ | Simulados |
 | Todas las pantallas | [`pantallas.mjs`](../web/test/e2e/pantallas.mjs): nada cortado, tapado, encima de otra cosa ni que se mueva de lado, en siete aparatos, de pie y tumbados | — | ⟦pantallas⟧ | Simulados |
-| Android simulado | [`native.mjs`](../web/test/e2e/native.mjs): las clases Java del APK en Android 7, 13 y 16 | 33 de 33 | ⟦native⟧ | Simulados |
+| Android simulado | [`native.mjs`](../web/test/e2e/native.mjs): las clases Java del APK en diez versiones, de Android 7 a 16 | 33 de 33 | ⟦native⟧ | Simulados |
 | Actualizar sin perder nada | Desde la 1.0, la RC1, la RC2 y la RC3 | 12 de 12 | ⟦upgrade⟧ | Guardados por cada versión de verdad |
 | **Emuladores de Android** | [`probar.mjs`](../tools/emulador/probar.mjs): el APK instalado en nueve aparatos virtuales con Android 7 a 16 | — | ⟦emus⟧ | **Servicios reales**, GPS del emulador |
 | **Banco del buscador** | 500 búsquedas conocidas y 1.204 precintadas, RC3 y RC4 a la vez | [RC3](historico/busqueda-rc3.md) | [`busqueda.md`](busqueda.md) | **Reales** |
@@ -132,7 +132,7 @@ la RC4 encima del de la RC3.
 cd web && npm ci && npx tsc --noEmit -p . && npm test    # TZ=America/New_York npm test: con el teléfono en otro huso
 npm run build && node test/e2e/flows.mjs                 # MOTOR=gl1 para el motor anterior; LUGARES_MAS=1 para España en dos partes
 node test/e2e/pantallas.mjs                              # todas las pantallas
-bash ../android/build.sh && bash ../android/simulator/build.sh && node test/e2e/native.mjs 24,33,36
+bash ../android/build.sh && bash ../android/simulator/build.sh && node test/e2e/native.mjs 24,26,28,29,30,31,33,34,35,36
 cd ../server && node --test server.test.mjs
 cd .. && for t in publicar oficiales turnos informe_dia palabras registros ciudades; do python3 -m unittest tools/atlas/test_$t.py; done
 python3 -m unittest tools/mundo/test_zonas.py

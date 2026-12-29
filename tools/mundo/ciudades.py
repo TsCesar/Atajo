@@ -7,7 +7,7 @@ España, con su nombre en español, en inglés y en la lengua del país. Por col
 """
 import collections, json, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'atlas'))
-from wikidata import ask, lit, qid  # noqa: E402
+from wikidata import ask, lit, point, qid  # noqa: E402
 
 MIN = 15000
 it = {}
@@ -16,11 +16,11 @@ num = lambda s: float(lit(s).split('^')[0] or 0)
 
 def rows(where):
     for r in ask('SELECT ?i ?c ?pop ?cc ?l WHERE { ' + where + ' ?i wdt:P625 ?c . ?i wdt:P17 ?p . ?p wdt:P297 ?cc . ?i wikibase:sitelinks ?l . OPTIONAL { ?i wdt:P1082 ?pop } }'):
-        m = re.search(r'\(([-\d.]+) ([-\d.]+)\)', r[1])
-        if not m:
+        m = point(r[1])
+        if not m or not m[2]:
             continue
         q = qid(r[0]); pop = int(num(r[2])) if r[2] else 0
-        o = it.setdefault(q, {'x': float(m[1]), 'y': float(m[2]), 'p': 0, 'cc': lit(r[3]), 'l': int(num(r[4])), 'n': []})
+        o = it.setdefault(q, {'x': m[0], 'y': m[1], 'p': 0, 'cc': lit(r[3]), 'l': int(num(r[4])), 'n': []})
         o['p'] = max(o['p'], pop)
 
 

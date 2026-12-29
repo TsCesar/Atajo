@@ -2,9 +2,9 @@ import { useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { plain, searchLive, warmSearch } from '../api/search.ts';
 import { provinceAt } from '../api/spain.ts';
-import { countriesAround, countryName, whereOf } from '../api/world.ts';
+import { countriesAround, countryName } from '../api/world.ts';
 import type { Doubt, Progress } from '../search/engine.ts';
-import { byCountry, type Group } from '../search/groups.ts';
+import { byCountry, landOf, type Group } from '../search/groups.ts';
 import type { Intent } from '../search/intent.ts';
 import { fold } from '../search/text.ts';
 import { enabled } from '../state/features.ts';
@@ -152,7 +152,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
   const visit = why === 'go' && r?.intent.visit;
   const away = part[0]?.away;
   const home = countriesAround(m ?? view.center ?? [-3.7, 40.4], 3000, 1)[0] ?? 'ES';
-  const groups = byCountry(good, home, (p) => p.live?.cc ?? whereOf(p.at).cc), split = groups.length > 1 || (groups.length === 1 && !groups[0].home);
+  const groups = byCountry(good, home), split = groups.length > 1 || (groups.length === 1 && !groups[0].home);
   // Con la búsqueda acabada se sabe si hay duda; antes, el aviso iría y vendría
   const doubt = r?.done && !busy.value && !r.pending.length && good.length > 0 && !r.sure && !local.length && !action && !close.length ? DOUBT[r.why ?? 'parecido'] : '';
   const nothing = typed && !busy.value && r?.done && !good.length && !local.length && !action && !visit && !err.value;
@@ -163,7 +163,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
     return (
       <>
         {l.map(row)}
-        {l.length < g.hits.length && <Row class="sub" lead={<Icon n="caret-down" s={18} />} title={`Ver ${g.hits.length - l.length} más en ${countryName(g.cc)}`} onClick={() => (open.value = [...open.value, g.cc])} />}
+        {l.length < g.hits.length && <Row class="sub" lead={<Icon n="caret-down" s={18} />} title={`Ver ${g.hits.length - l.length} más${g.cc ? ` en ${countryName(g.cc)}` : ''}`} onClick={() => (open.value = [...open.value, g.cc])} />}
       </>
     );
   };
@@ -220,12 +220,12 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
         {q.value && !online.value && hits.length > 0 && <p class="s-note"><Icon n="wifi-slash" s={16} />Mostrando resultados disponibles sin conexión</p>}
         {q.value && local.map(row)}
         {q.value && doubt && <p class="s-sep" role="status">{doubt}</p>}
-        {q.value && lead && <h2 class="s-land">{countryName(lead.cc)}</h2>}
+        {q.value && lead && lead.cc && <h2 class="s-land">{countryName(lead.cc)}</h2>}
         {q.value && lead && section(lead)}
         {q.value && own && split && <h2 class="s-land">{countryName(home)}</h2>}
         {q.value && own && section(own)}
         {q.value && others.length > 0 && (own || lead) && <h2 class="s-land">Otros países</h2>}
-        {q.value && others.map((g) => <section key={g.cc} class="s-country"><h3>{countryName(g.cc)}</h3>{section(g)}</section>)}
+        {q.value && others.map((g) => <section key={g.cc} class="s-country"><h3>{g.cc ? countryName(g.cc) : 'Fuera de cualquier país'}</h3>{section(g)}</section>)}
         {q.value && part.length > 0 && (good.length > 0 && !alike.value
           ? <Row class="sub" lead={<Icon n="caret-down" s={18} />} title={part.length === 1 ? 'Ver otro parecido' : `Ver otros ${part.length} parecidos`} onClick={() => (alike.value = true)} />
           : <p class="s-sep">{away && !good.length ? `No aparece en ${away.town}. En otros sitios:` : good.length ? 'Otros resultados parecidos' : r?.why === 'portal' ? DOUBT.portal : 'No se han encontrado coincidencias exactas. Se parecen:'}</p>)}
@@ -248,7 +248,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
 
 /** Dirección con la provincia, si no la dice ya: «Calle Mayor, 3, Astorga (León)». */
 function whereabouts(p: Place, home: string): string | undefined {
-  if (home !== 'ES' || (p.live?.cc ?? 'ES') !== 'ES' || p.kind === 'Dirección' || p.kind === 'Calle') return p.address;
+  if (home !== 'ES' || landOf(p) !== 'ES' || p.kind === 'Dirección' || p.kind === 'Calle') return p.address;
   const pr = provinceAt(p.at)?.name;
   return !pr || fold(p.address ?? '').includes(fold(pr)) ? p.address : p.address ? `${p.address} (${pr})` : pr;
 }

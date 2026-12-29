@@ -15,9 +15,9 @@ import { createHash } from 'node:crypto';
 import { SRC, type AtlasPlace, type MuniRow } from '../../web/src/atlas/format.ts';
 import { layersOf } from '../../web/src/atlas/kinds.ts';
 import { RULES_V } from '../../web/src/search/categories.ts';
-import { addWikidata, appOf, confirmOfficial, fuse, type FusionStats, overtureWeight, slim, townNames, uniteSights, uniteTwins, type WdRow, type Work } from './fusion.ts';
+import { addWikidata, appOf, confirmOfficial, fuse, type FusionStats, offEarth, overtureWeight, slim, townNames, uniteSights, uniteTwins, type WdRow, type Work } from './fusion.ts';
 import { clean, diff, readState, writeState, type Change, type Row } from './estado.ts';
-import { fromOsmFeature, fromOverture, lines, type Ghost } from './leer.ts';
+import { elsewhere, fromOsmFeature, fromOverture, lines, type Ghost } from './leer.ts';
 import { counts } from './informe.ts';
 import { address, quiet, tidy, type CleanStats } from './limpieza.ts';
 import { ashore, assigner, cityOfFamous, joinTwins, locator, type Muni, nameByTown, readMunis } from './municipios.ts';
@@ -154,6 +154,10 @@ for (const [x0, x1] of zones) {
   from = to;
 }
 log(`Cambios: ${changes.length} (anterior: ${before}); conservados sin fuente: ${saved}`);
+
+// 6 bis. Lo que está en Marte o en la Luna y se publicó por error: también si solo quedaba en la generación anterior
+const lejos = offEarth(rows.map((r) => r.p), elsewhere(arg('fuera')));
+if (lejos.size) { let k = 0; for (const r of rows) if (!lejos.has(r.p)) rows[k++] = r; rows.length = k; log(`De otros mundos: ${lejos.size} (${[...lejos].slice(0, 5).map((p) => p.name).join(', ')})`); }
 
 // 7. Paquete
 const all: AtlasPlace[] = rows.map((r) => r.p), muniRows: MuniRow[] = muni.rows();

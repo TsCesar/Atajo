@@ -5,16 +5,16 @@
  *   DATOS=/tmp/real PACKS=/tmp/packs.json RELEASE=/tmp/ficheros.json CAMBIOS=/tmp/cambios-es.ndjson INFORME=/tmp/informe-es.json \
  *     node --experimental-strip-types --no-warnings tools/informes/casos.ts > docs/casos-obligatorios.md
  *
- * DATOS: mapas.json, zonas-*.json y z/<zona>-<fecha>-routing.gz · PACKS: { CC: fichero .atl } · RELEASE: nombre → bytes
+ * DATOS: mapas.json, zonas-*.json y z/<zona>-<fecha>-routing.gz · PACKS: { CC: fichero .atl, o «fichero+cambios» } · RELEASE: nombre → bytes
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { AtlasFile, boxAround, type ByteSource } from '../../web/src/atlas/reader.ts';
+import { fileOf } from '../../web/src/atlas/layered.ts';
 import { AtlasSet, toPlace } from '../../web/src/atlas/set.ts';
 import { CATEGORIES } from '../../web/src/api/overpass.ts';
 import { provinceAt } from '../../web/src/api/spain.ts';
-import { countriesNear } from '../../web/src/api/world.ts';
 import { candidates, planTrip, straight, type TripPrefs } from '../../web/src/explore/planner.ts';
 import { dedupe, sightOf } from '../../web/src/explore/sights.ts';
 import { runSearch, understand } from '../../web/src/search/engine.ts';
@@ -52,7 +52,7 @@ const LEON: LngLat = [-5.5671, 42.5987], MADRID: LngLat = [-3.7038, 40.4168];
 // --- Lugares -------------------------------------------------------------------------------------------------------
 const open = (f: string) => { const fd = fs.openSync(f, 'r'); const src: ByteSource = { read: async (off, len) => { const b = Buffer.alloc(len), k = fs.readSync(fd, b, 0, len, off); return new Uint8Array(b.buffer, b.byteOffset, k); } }; return new AtlasFile(src); };
 const disk = (f: string): ByteSource => { const fd = fs.openSync(f, 'r'); return { read: async (off, len) => { const b = Buffer.alloc(len), k = fs.readSync(fd, b, 0, len, off); return new Uint8Array(b.buffer, b.byteOffset, k); } }; };
-const packs = new Map(Object.entries(json(process.env.PACKS ?? '/tmp/packs.json') as Record<string, string>).map(([cc, f]) => [cc, open(f)]));
+const packs = new Map(Object.entries(json(process.env.PACKS ?? '/tmp/packs.json') as Record<string, string>).map(([cc, f]) => [cc, fileOf(f, (part) => disk(part))]));
 const set = new AtlasSet(async (cc) => (packs.has(cc) ? { cc, file: packs.get(cc)!, ver: 'v' } : null)), pub = (f: string) => json(new URL(`../../web/public/${f}`, import.meta.url).pathname), G = new Gazetteer(pub('ciudades.json'), new WorldRegions(pub('regiones.json')));
 const words = process.env.PALABRAS ? new WorldWords(disk(process.env.PALABRAS)) : null, env = { get: async () => { throw new Error('sin servidores'); }, online: () => true, atlas: set, towns: async () => G, provinceAt, ...(words ? { words: async () => words } : {}) } as any;
 const find = (q: string, near: LngLat, deep = false) => runSearch(env, q, { near, deep });
@@ -78,7 +78,7 @@ for (const [q, near, from, at, r] of CASES) {
 // --- Lo que pide el encargo de la RC4 -----------------------------------------------------------------------------------
 h('Otros países, nombres ambiguos, otros idiomas y sitios cerrados', ['Se escribe', 'Desde', 'Lo que sale, por países', '¿Se da por seguro?', '']);
 {
-  const at = (p: any) => p.live?.cc && p.live.cc !== 'ZZ' ? p.live.cc : countriesNear(p.at, 3000)[0] ?? '??', closed: any[] = [];
+  const closed: any[] = [];
   for (const c of await packs.get('ES')!.cellsIn('comida', boxAround(MADRID, 2500))) for (const p of await packs.get('ES')!.cells('comida', [c.i])) if (p.state === 'cerrado' && /^[A-ZÁÉÍÓÚÑ][\wáéíóúñ]+( [\wáéíóúñ]+){1,2}$/.test(p.name)) closed.push(p);
   const gone = closed.sort((a, b) => a.id.localeCompare(b.id))[0], CASOS: [string, LngLat, string, (x: any, g: any[]) => boolean][] = [
     ['Lion Crep', LEON, 'León', (_, g) => g[0].cc === 'ES' && g[0].hits[0].name === 'Lion Crep' && dist(g[0].hits[0].at, LEON) < 3000],
@@ -88,8 +88,8 @@ h('Otros países, nombres ambiguos, otros idiomas y sitios cerrados', ['Se escri
     ...(gone ? [[gone.name, MADRID, 'Madrid', (x: any) => x.hits.filter((p: any) => dist(p.at, gone.at) < 60).every((p: any) => p.live?.state === 'cerrado')] as any] : []),
   ];
   for (const [q, near, from, ok] of CASOS) {
-    const x = await find(q, near, true), g = byCountry(x.hits.filter((p) => p.quality !== 'partial').length ? x.hits.filter((p) => p.quality !== 'partial') : x.hits, 'ES', at);
-    row(x.hits.length > 0 && ok(x, g), `«${q}»${gone && q === gone.name ? ' (consta cerrado)' : ''}`, from, g.slice(0, 4).map((k) => `**${k.cc}** ${k.hits.slice(0, 2).map((p: any) => `${p.name}${p.address ? `, ${p.address}` : ''}${p.live?.state === 'cerrado' ? ' (cerrado)' : ''}`).join('; ')}${k.hits.length > 2 ? ` y ${k.hits.length - 2} más` : ''}`).join('<br>') || 'nada', x.sure ? 'Sí' : { varios: 'No: hay varios', parecido: 'No: solo se parece', lejos: 'No: está en otro sitio', portal: 'No: falta el portal' }[x.why as string] ?? 'No');
+    const x = await find(q, near, true), g = byCountry(x.hits.filter((p) => p.quality !== 'partial').length ? x.hits.filter((p) => p.quality !== 'partial') : x.hits, 'ES');
+    row(x.hits.length > 0 && ok(x, g) && g.every((k) => k.cc !== 'ZZ'), `«${q}»${gone && q === gone.name ? ' (consta cerrado)' : ''}`, from, g.slice(0, 4).map((k) => `**${k.cc}** ${k.hits.slice(0, 2).map((p: any) => `${p.name}${p.address ? `, ${p.address}` : ''}${p.live?.state === 'cerrado' ? ' (cerrado)' : ''}`).join('; ')}${k.hits.length > 2 ? ` y ${k.hits.length - 2} más` : ''}`).join('<br>') || 'nada', x.sure ? 'Sí' : { varios: 'No: hay varios', parecido: 'No: solo se parece', lejos: 'No: está en otro sitio', portal: 'No: falta el portal' }[x.why as string] ?? 'No');
   }
 }
 h('Tipos de sitio escritos en el buscador, sin elegir ninguna sugerencia', ['Se escribe', 'Dónde busca', 'Sitios', 'El más cercano', 'Tiempo', '']);

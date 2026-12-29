@@ -65,6 +65,10 @@ const q = (id, name, at, cat, o = {}) => p(id, name, at, cat, { town: 'Hendaya',
 export const FRANCIA = [q('n50', 'Borne Hendaye Gare', [-1.7812, 43.3531], 'amenity:charging_station'), q('n51', 'Borne Plage', [-1.775, 43.372], 'amenity:charging_station'), q('n52', "Lion Crep'", [-1.773, 43.36], 'amenity:restaurant', { tags: { cuisine: 'crepe' } })];
 writePack(`${dir}/${fr}`, { cc: 'FR', name: 'Francia', version: ver, data: { osm: ver }, places: FRANCIA, munis: munisFr, license: 'ODbL' });
 const packFr = fs.readFileSync(`${dir}/${fr}`);
+// Lo más conocido del mundo, que se publica en un paquete común («ZZ») sin municipios
+const zz = `lugares-zz-${ver}.atl`, MUNDO = [['w5013364', 'Torre Eiffel', [2.2945, 48.8584], 'París, Francia'], ['w9', 'Mezquita-Catedral de Córdoba', [-4.7794, 37.8789], 'Córdoba, España']].map(([id, name, at, town]) => ({ ...p(id, name, at, 'man_made:tower', { imp: 1, town }), muni: undefined }));
+writePack(`${dir}/${zz}`, { cc: 'ZZ', name: 'Mundo', version: ver, data: { wikidata: ver }, places: MUNDO, munis: [], license: 'CC0' });
+const packZz = fs.readFileSync(`${dir}/${zz}`);
 // Índice mundial de palabras, con las herramientas de verdad
 const tool = (t, ...a) => execFileSync(process.execPath, ['--experimental-strip-types', '--no-warnings', new URL(`../../../tools/atlas/${t}`, import.meta.url).pathname, ...a]), sha = (b) => createHash('sha256').update(b).digest('hex');
 for (const [cc, x] of [['es', f], ['fr', fr]]) tool('palabras.ts', `${dir}/${x}`, `${dir}/palabras-${cc}.gz`);
@@ -72,8 +76,8 @@ tool('palabras-unir.ts', dir, `${dir}/palabras-prueba.atw`, ver);
 const words = fs.readFileSync(`${dir}/palabras-prueba.atw`);
 /** Ficheros publicados en la Release de lugares, tal y como los pide la app. */
 const release = (es, files) => ({
-  ...files, [fr]: packFr, 'palabras-prueba.atw': words,
-  'lugares.json': Buffer.from(JSON.stringify({ v: 1, actualizado: `${ver}T06:00Z`, palabras: { f: 'palabras-prueba.atw', v: ver, size: words.length, sha256: sha(words), paises: 2 }, paises: { ES: es, FR: { f: fr, v: ver, size: packFr.length, sha256: sha(packFr), n: FRANCIA.length } } })),
+  ...files, [fr]: packFr, [zz]: packZz, 'palabras-prueba.atw': words,
+  'lugares.json': Buffer.from(JSON.stringify({ v: 1, actualizado: `${ver}T06:00Z`, palabras: { f: 'palabras-prueba.atw', v: ver, size: words.length, sha256: sha(words), paises: 2 }, paises: { ES: es, FR: { f: fr, v: ver, size: packFr.length, sha256: sha(packFr), n: FRANCIA.length }, ZZ: { f: zz, v: ver, size: packZz.length, sha256: sha(packZz), n: MUNDO.length } } })),
 });
 const entero = release({ f, v: ver, size: pack.length, sha256: sha(pack), n: PLACES.length }, { [f]: pack });
 /** Lo que decía el país hace un mes: sin algunos sitios, con otros cambiados y con dos que ya no están. */

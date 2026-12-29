@@ -22,7 +22,7 @@ wikidata() { # wikidata <carpeta>
   if [ "$cc" != ZZ ] && gh release download fuentes -p wd-zz.ndjson.gz -D "$1" 2>/dev/null; then
     [ -s "$w/wd-fecha" ] && [ -n "$(tr -d '[:space:]' < "$w/wd-fecha")" ] || python3 -c "import gzip,json,sys;print(json.loads(gzip.open(sys.argv[1],'rt').readline())['fecha'])" "$1/wd-zz.ndjson.gz" > "$w/wd-fecha"
     touch "$1/wd-$cc.ndjson"; node --experimental-strip-types --no-warnings tools/atlas/wd_mundo.ts "$1/wd-zz.ndjson.gz" "$cc" "$1/wd-$cc.ndjson" > "$1/mas.ndjson" && cat "$1/mas.ndjson" >> "$1/wd-$cc.ndjson"
-    rm -f "${1:?}/wd-zz.ndjson.gz" "${1:?}/mas.ndjson"
+    mv "$1/wd-zz.ndjson.gz" "$w/fuera.gz"; rm -f "${1:?}/mas.ndjson"
   fi
   touch "$1/wd-$cc.ndjson"; echo "Wikidata: $(wc -l < "$1/wd-$cc.ndjson") fichas del $(cat "$w/wd-fecha")"
 }
@@ -79,7 +79,7 @@ bajar() { # bajar <latest o AAMMDD> <destino>
 }
 construir() { # construir <versión> <carpeta de Overture> <osm> <estado anterior> <salida>
   node --max-old-space-size="${MEMORIA:-13000}" --experimental-strip-types --no-warnings tools/atlas/construir.ts --cc "$cc" --nombre "$nombre" $comun \
-    --osm "$3" --ov "$2/ov-$cc.ndjson" --mun "$2/mun-$cc.ndjson" --wd "$w/wd/wd-$cc.ndjson" --oficial "$w/of/of-$cc.ndjson" $([ -s "$w/of/comunidad.json" ] && echo "--correcciones $w/of/comunidad.json") --estado "$4" --version "$1" \
+    --osm "$3" --ov "$2/ov-$cc.ndjson" --mun "$2/mun-$cc.ndjson" --wd "$w/wd/wd-$cc.ndjson" --oficial "$w/of/of-$cc.ndjson" $([ -s "$w/of/comunidad.json" ] && echo "--correcciones $w/of/comunidad.json") --estado "$4" --fuera "$w/fuera.gz" --version "$1" \
     --datos "{\"osm\":\"$(cat "$w/osm-fecha")\",\"overture\":\"$(cat "$2/release.txt")\",\"wikidata\":\"$(cat "$w/wd-fecha")\"}" --out "$5"
 }
 

@@ -11,23 +11,23 @@ Solo con los paquetes publicados, sin ningún servidor de búsqueda: es lo míni
 
 | Se escribe | Desde | Primer resultado | A qué distancia de donde está | Otros «exactos» fuera de sitio | Tiempo |  |
 | --- | --- | --- | --- | --- | --- | --- |
-| «Karting GP de León» | León | Indoor Kart Leon, Carretera Villarroañe, Km 2700, Villaturiel | 3,9 km | ninguno | 633 ms | Bien |
-| «Karting León» | León | Indoor Kart Leon, Carretera Villarroañe, Km 2700, Villaturiel | 3,9 km | ninguno | 284 ms | Bien |
-| «Mezquita de Córdoba» | León | Mezquita-Catedral de Córdoba, Calle del Cardenal Herrero, 1, Córdoba | 20 m | ninguno | 511 ms | Bien |
-| «Mezquita de Córdoba» | Madrid | Mezquita-Catedral de Córdoba, Calle del Cardenal Herrero, 1, Córdoba | 20 m | ninguno | 313 ms | Bien |
-| «Sagrada Familia Barcelona» | León | Basílica de la Sagrada Familia, Mallorca, 401, Barcelona | 10 m | Sagrada Família (45 km), Sagrada Familia Barcelona (34 km) | 410 ms | Bien |
-| «Sagrada Famila» | León | Basílica de la Sagrada Familia, Mallorca, 401, Barcelona | 10 m | ninguno | 402 ms | Bien |
-| «Alhambra» | León | Alhambra, Granada | 90 m | Alhambra (197 km), Alhambra (626 km), Alhambra (9595 km) | 127 ms | Bien |
-| «Burger King Astorga» (no consta en ninguna fuente) | León | Burger King, Calle San Francisco, 18, León (parecido) | 43 km | ninguno | 171 ms | Bien |
-| «Iglesia de San Sebastián Madrid» | León | Parroquia de San Sebastián, Calle de Atocha, 39, Madrid | 170 m | ninguno | 1210 ms | Bien |
-| «Torre Eiffel» | León | Torre Eiffel, París, Francia | 10 m | Torre Eiffel (989 km), Torre Eiffel (1040 km), La torre Eiffel (1077 km) | 92 ms | Bien |
-| «Coliseo Roma» | León | Coliseo, Piazza del Colosseo, Roma | 20 m | ninguno | 354 ms | Bien |
-| «Museo Británico» | León | Museo Británico, Londres, Reino Unido | 0 m | ninguno | 304 ms | Bien |
-| «Estatua de la Libertad» | León | Estatua de la Libertad, Nueva York, Estados Unidos | 10 m | Estatua de la Libertad (7013 km), Estatua de la Libertad (5305 km), Estatua de la Libertad (5774 km) | 237 ms | Bien |
-| «Machu Picchu» | León | Machu Picchu, Perú | 70 m | Machu Picchu (9240 km), Machu Picchu (9629 km) | 85 ms | Bien |
-| «Taj Mahal» | León | Taj Mahal, Agra, India | 20 m | Taj Mahal de Bangladés (1313 km), Taj Mahal (7474 km), Taj Mahal (7369 km) | 84 ms | Bien |
-| «Aeropuerto de Tokio Haneda» | León | Aeropuerto Internacional de Haneda, Tokio, Japón | 450 m | ninguno | 326 ms | Bien |
-| «Aeropuerto JFK» | León | Aeropuerto Internacional John F. Kennedy, Nueva York, Estados Unidos | 220 m | ninguno | 257 ms | Bien |
+| «Karting GP de León» | León | Indoor Kart Leon, Carretera Villarroañe, Km 2700, Villaturiel | 3,9 km | ninguno | 651 ms | Bien |
+| «Karting León» | León | Indoor Kart Leon, Carretera Villarroañe, Km 2700, Villaturiel | 3,9 km | ninguno | 313 ms | Bien |
+| «Mezquita de Córdoba» | León | Mezquita-Catedral de Córdoba, Calle del Cardenal Herrero, 1, Córdoba | 20 m | ninguno | 510 ms | Bien |
+| «Mezquita de Córdoba» | Madrid | Mezquita-Catedral de Córdoba, Calle del Cardenal Herrero, 1, Córdoba | 20 m | ninguno | 337 ms | Bien |
+| «Sagrada Familia Barcelona» | León | Basílica de la Sagrada Familia, Mallorca, 401, Barcelona | 10 m | Sagrada Família (45 km), Sagrada Familia Barcelona (34 km) | 453 ms | Bien |
+| «Sagrada Famila» | León | Basílica de la Sagrada Familia, Mallorca, 401, Barcelona | 10 m | ninguno | 422 ms | Bien |
+| «Alhambra» | León | Alhambra, Granada | 90 m | Alhambra (197 km), Alhambra (626 km), Alhambra (9595 km) | 176 ms | Bien |
+| «Burger King Astorga» (no consta en ninguna fuente) | León | Burger King, Calle San Francisco, 18, León (parecido) | 43 km | ninguno | 190 ms | Bien |
+| «Iglesia de San Sebastián Madrid» | León | Parroquia de San Sebastián, Calle de Atocha, 39, Madrid | 170 m | ninguno | 1351 ms | Bien |
+| «Torre Eiffel» | León | Torre Eiffel, París, Francia | 10 m | Torre Eiffel (989 km), Torre Eiffel (1040 km), La torre Eiffel (1077 km) | 159 ms | Bien |
+| «Coliseo Roma» | León | Coliseo, Piazza del Colosseo, Roma | 20 m | ninguno | 317 ms | Bien |
+| «Museo Británico» | León | Museo Británico, Londres, Reino Unido | 0 m | ninguno | 418 ms | Bien |
+| «Estatua de la Libertad» | León | Estatua de la Libertad, Nueva York, Estados Unidos | 10 m | Estatua de la Libertad (7013 km), Estatua de la Libertad (5305 km), Estatua de la Libertad (5774 km) | 304 ms | Bien |
+| «Machu Picchu» | León | Machu Picchu, Perú | 70 m | Machu Picchu (9240 km), Machu Picchu (9629 km) | 89 ms | Bien |
+| «Taj Mahal» | León | Taj Mahal, Agra, India | 20 m | Taj Mahal de Bangladés (1313 km), Taj Mahal (7474 km), Taj Mahal (7369 km) | 115 ms | Bien |
+| «Aeropuerto de Tokio Haneda» | León | Aeropuerto Internacional de Haneda, Tokio, Japón | 450 m | ninguno | 347 ms | Bien |
+| «Aeropuerto JFK» | León | Aeropuerto Internacional John F. Kennedy, Nueva York, Estados Unidos | 220 m | ninguno | 272 ms | Bien |
 
 ## Otros países, nombres ambiguos, otros idiomas y sitios cerrados
 
@@ -49,46 +49,46 @@ Desde León. Es lo mismo que hace la app al pulsar Buscar, con los paquetes publ
 | Se escribe | Dónde busca | Sitios | El más cercano | Tiempo |  |
 | --- | --- | --- | --- | --- | --- |
 | «veterinarios» | León | 35 | Cv San Pedro, a 280 m | 18 ms | Bien |
-| «farmacias» | León | 93 | Alonso Núñez, a 60 m | 7 ms | Bien |
-| «restaurantes» | León | 482 | Topo, a 10 m | 9 ms | Bien |
-| «cafeterías» | León | 275 | Albany, a 30 m | 7 ms | Bien |
-| «gasolineras» | León | 28 | Estación de servicio Cepsa, a 360 m | 5 ms | Bien |
-| «parkings» | León | 106 | Parking Plaza Mayor, a 180 m | 4 ms | Bien |
-| «hospitales» | León | 7 | Hospital HM Regla, a 210 m | 3 ms | Bien |
-| «supermercados» | León | 184 | ALDI, a 10 m | 14 ms | Bien |
-| «Veterinarios cerca de mí» | León | 35 | Cv San Pedro, a 280 m | 12 ms | Bien |
+| «farmacias» | León | 93 | Alonso Núñez, a 60 m | 8 ms | Bien |
+| «restaurantes» | León | 481 | Topo, a 10 m | 14 ms | Bien |
+| «cafeterías» | León | 275 | Albany, a 30 m | 5 ms | Bien |
+| «gasolineras» | León | 28 | Estación de servicio Cepsa, a 360 m | 7 ms | Bien |
+| «parkings» | León | 106 | Parking Plaza Mayor, a 180 m | 8 ms | Bien |
+| «hospitales» | León | 7 | Hospital HM Regla, a 210 m | 9 ms | Bien |
+| «supermercados» | León | 184 | ALDI, a 10 m | 21 ms | Bien |
+| «Veterinarios cerca de mí» | León | 35 | Cv San Pedro, a 280 m | 4 ms | Bien |
 | «Farmacias abiertas ahora» | León (abiertos) | 93 | Alonso Núñez, a 60 m | 4 ms | Bien |
-| «Restaurantes italianos en León» | León (restaurantes italianos) | 61 | Topo, a 10 m | 71 ms | Bien |
-| «Parkings en Madrid» | Madrid | 978 | Aparcamiento, a 273 km | 154 ms | Bien |
+| «Restaurantes italianos en León» | León (restaurantes italianos) | 61 | Topo, a 10 m | 61 ms | Bien |
+| «Parkings en Madrid» | Madrid | 902 | Aparcamiento, a 273 km | 158 ms | Bien |
 | «Gasolineras baratas» | León (baratos) | 28 | Estación de servicio Cepsa, a 360 m | 4 ms | Bien |
-| «Cargadores eléctricos en Francia» | Francia | 79 y siguen por páginas | Bornes de recharge EFFIA, a 319 km | 40 ms | Bien |
-| «Restaurantes en Roma» | Roma | 11.949 | Ristorante Dell'Agriturismo Casale Delle Ginestre, a 1463 km | 239 ms | Bien |
-| «farmacias en Villablino» | Villablino | 8 | Farmacia Susana Alonso Beltrán, a 68 km | 51 ms | Bien |
+| «Cargadores eléctricos en Francia» | Francia | 72 y siguen por páginas | EFFIA France, a 319 km | 22 ms | Bien |
+| «Restaurantes en Roma» | Roma | 11.559 | Ristorante Dell'Agriturismo Casale Delle Ginestre, a 1463 km | 270 ms | Bien |
+| «farmacias en Villablino» | Villablino | 8 | Farmacia Susana Alonso Beltrán, a 68 km | 57 ms | Bien |
 
 ## Búsqueda por municipios
 
 | Municipio | Farmacias | Restaurantes | Gasolineras | Supermercados | Talleres | Fuera del municipio |  |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| León | 93 | 482 | 28 | 184 | 155 | 0 | Bien |
+| León | 93 | 481 | 28 | 184 | 154 | 0 | Bien |
 | Astorga | 9 | 70 | 4 | 25 | 23 | 0 | Bien |
 | Ponferrada | 46 | 250 | 28 | 122 | 100 | 0 | Bien |
 | Villaturiel | 2 | 7 | 2 | 2 | 8 | 0 | Bien |
-| Madrid | 732 | 9.061 | 117 | 856 | 706 | 0 | Bien |
-| Córdoba | 253 | 1.238 | 82 | 426 | 451 | 0 | Bien |
-| Santiago de Compostela | 92 | 694 | 40 | 204 | 167 | 0 | Bien |
+| Madrid | 702 | 8.905 | 111 | 630 | 692 | 0 | Bien |
+| Córdoba | 253 | 1.235 | 82 | 426 | 451 | 0 | Bien |
+| Santiago de Compostela | 92 | 691 | 40 | 204 | 166 | 0 | Bien |
 
 ## Información antigua o sin confirmar (León y alrededores)
 
 | Estado | Sitios | Lo que dice la app |
 | --- | --- | --- |
-| Una sola fuente | 7.625 | Información sin contrastar |
-| Varias fuentes o un registro | 2.519 | Información contrastada |
-| Hace años que nadie lo revisa | 810 | Información antigua |
-| Cerrado | 23 | Consta como cerrado |
-| Las fuentes no coinciden | 8 | Información contradictoria |
+| Una sola fuente | 7.684 | Información sin contrastar |
+| Varias fuentes o un registro | 2.863 | Información contrastada |
+| Hace años que nadie lo revisa | 828 | Información antigua |
+| Cerrado | 56 | Consta como cerrado |
+| Las fuentes no coinciden | 9 | Información contradictoria |
 | Cerrado por un tiempo | 4 | Consta como cerrado temporalmente |
 
-Con horario conocido, 627 de 10.989 (6 %). En los demás la ficha dice «Horario sin confirmar» y nunca «Abierto».
+Con horario conocido, 735 de 11.444 (6 %). En los demás la ficha dice «Horario sin confirmar» y nunca «Abierto».
 
 ## Descargas
 
@@ -336,11 +336,11 @@ Con horario conocido, 627 de 10.989 (6 %). En los demás la ficha dice «Horario
 
 | Ruta | Etapas | Distancia | Tiempo al volante | Indicaciones | Cálculo |  |
 | --- | --- | --- | --- | --- | --- | --- |
-| León – Oviedo | 1 | 131 km | 1 h 27 min | 38 | 1,2 s | Bien |
-| León – Madrid | 1 | 343 km | 3 h 36 min | 53 | 1,1 s | Bien |
-| León – Barcelona – Valencia – Sevilla | 3 | 1.815 km | 18 h 33 min | 150 | 2,6 s | Bien |
+| León – Oviedo | 1 | 131 km | 1 h 27 min | 38 | 1,3 s | Bien |
+| León – Madrid | 1 | 343 km | 3 h 36 min | 53 | 0,7 s | Bien |
+| León – Barcelona – Valencia – Sevilla | 3 | 1.815 km | 18 h 33 min | 150 | 2,9 s | Bien |
 | León – Oporto – Lisboa | 2 | 721 km | 7 h 19 min | 106 | 2,0 s | Bien |
-| Lisboa – Madrid – París | 2 | 1.909 km | 18 h 37 min | 91 | 3,7 s | Bien |
+| Lisboa – Madrid – París | 2 | 1.909 km | 18 h 37 min | 91 | 3,3 s | Bien |
 | Barcelona – Niza – Milán – Zúrich | 3 | 1.323 km | 14 h 21 min | 226 | 5,1 s | Bien |
 
 ## Camiones: altura, peso, mercancías peligrosas y rutas imposibles

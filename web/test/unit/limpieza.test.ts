@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addWikidata, onGround, door, freeArticles, ownArticle, townNames, uniteSights, uniteTwins, type Work } from '../../../tools/atlas/fusion.ts';
+import { addWikidata, offEarth, onGround, door, freeArticles, ownArticle, townNames, uniteSights, uniteTwins, type Work } from '../../../tools/atlas/fusion.ts';
 import { cut, address, quiet, clean, nameSays, photoName, tidy } from '../../../tools/atlas/limpieza.ts';
 import { SRC } from '../../src/atlas/format.ts';
 import { CATEGORIES } from '../../src/api/overpass.ts';
@@ -18,6 +18,16 @@ test('textos: códigos de página web, alfabetos mal leídos y letras de fantas�
   for (const x of ['São Pedro', 'Constituição', 'Ãngel', 'Peña «El Ñandú»', 'R&B Bar', 'Łódź', 'カフェ', 'Lavander�a', 'AT&T', '5 < 6']) assert.equal(clean(x), x);
 });
 
+test('un monte de la Luna no está en Teruel, ni el de Marte en el Pacífico', () => {
+  const list = [{ q: 'Q500746', x: -0.92, y: 40.72, n: ['Mons Piton', 'Mont Piton'] }, { q: 'Q520', x: 226.2, y: 18.65, n: ['Monte Olimpo', 'Olympus Mons'] }];
+  const luna = place('Mons Piton', 'natural:peak', { id: 'q500746', wd: 'Q500746', src: SRC.wikidata, at: [-0.92, 40.72], imp: 0.55 }), copia = place('Mons Piton', 'mountain', { at: [-1.1, 40.6] });
+  // Lo que se llama igual en la Tierra se queda: el monte de Chipre, un bar y la maqueta de un sistema solar
+  const chipre = place('Monte Olimpo', 'natural:peak', { wd: 'Q212', src: SRC.wikidata, at: [32.86, 34.94], imp: 0.6 }), bar = place('Mons Piton', 'bar', { at: [-1.1, 40.6] }), lejos = place('Mons Piton', 'mountain', { at: [5.1, 45.6] });
+  const maqueta = place('Olympus Mons', 'tourism:artwork', { wd: 'Q520', src: SRC.osm | SRC.wikidata, at: [-3.7, 40.4], imp: 0.93, tags: { image: 'Marte.jpg', wikipedia: 'es:Monte Olimpo (Marte)', visita: 'naturaleza', operator: 'Ayuntamiento' } });
+  assert.deepEqual([...offEarth([luna, copia, chipre, bar, lejos, maqueta], list)], [luna, copia]);
+  assert.deepEqual([maqueta.wd, maqueta.imp, maqueta.tags], [undefined, undefined, { operator: 'Ayuntamiento' }]);
+  assert.equal(offEarth([luna, copia], []).size, 0);
+});
 test('media letra de las que ocupan dos no se queda suelta', () => {
   assert.equal(cut('Bar 𝐁𝐀𝐑', 5), 'Bar '); assert.equal(cut('Bar 𝐁𝐀𝐑', 6), 'Bar 𝐁'); assert.equal(cut('Bar', 9), 'Bar');
   assert.equal(clean('Restaurante \ud835'), 'Restaurante'); assert.equal(clean('El \udc00Rincón 🍕'), 'El Rincón 🍕');

@@ -9,6 +9,7 @@ import { kvGet } from '../offline/db.ts';
 import { kvSet } from '../offline/db.ts';
 import type { Place } from '../types.ts';
 import { dist, type LngLat } from '../util/geo.ts';
+import { landOf } from '../search/groups.ts';
 import { fold } from '../search/text.ts';
 import { settings } from './settings.ts';
 
@@ -59,7 +60,7 @@ async function key(): Promise<string> {
 }
 /** Guarda la corrección y, si hay servidor, la manda a revisar. */
 export function correct(kind: FixKind, p: Place, text = '', at?: LngLat): Fix {
-  const f: Fix = { id: crypto.randomUUID().replace(/-/g, '').slice(0, 14), kind, place: { id: p.id, name: p.name, at: p.at, kind: p.kind, icon: p.icon, cc: p.live?.cc }, text: text.trim().slice(0, 400), at, t: Date.now() };
+  const f: Fix = { id: crypto.randomUUID().replace(/-/g, '').slice(0, 14), kind, place: { id: p.id, name: p.name, at: p.at, kind: p.kind, icon: p.icon, cc: landOf(p) }, text: text.trim().slice(0, 400), at, t: Date.now() };
   fixes.value = [f, ...fixes.value.filter((x) => !(x.place.id === p.id && x.kind === kind))].slice(0, 300);
   void sendFix(f);
   return f;

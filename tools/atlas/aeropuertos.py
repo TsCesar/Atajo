@@ -28,7 +28,8 @@ def main():
     with open(f'{sys.argv[1]}/aeropuertos.ndjson', 'w', encoding='utf-8') as out:
         for r in rows:
             iata, tipo = r['iata_code'].strip(), r['type']
-            if tipo not in PESO or not (re.fullmatch(r'[A-Z]{3}', iata) or r['scheduled_service'] == 'yes'):
+            # «XXX» no es de ningún aeropuerto: IATA lo reserva para pruebas, y en esta lista lo lleva el de Papá Noel, en el Polo Norte
+            if tipo not in PESO or iata == 'XXX' or not (re.fullmatch(r'[A-Z]{3}', iata) or r['scheduled_service'] == 'yes'):
                 continue
             name, city = r['name'].strip(), re.split(r'\s*[(/,]', r['municipality'].strip())[0]
             alt = [*([f'{iata} airport', f'Aeropuerto {iata}'] if iata else []), *([f'Aeropuerto de {city}', f'{city} Airport'] if city else [])]

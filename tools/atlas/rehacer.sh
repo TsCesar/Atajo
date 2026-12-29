@@ -20,8 +20,10 @@ i=json.load(open(sys.argv[1])); a=json.load(open(sys.argv[2]))['paises'][i['cc']
 print(a['f'],a['n'],((a.get('mas') or {}).get('f') or '-') if sys.argv[3:] else (i.get('mas') or {}).get('fichero') or '-')" "$d/informe-$low.json" "$w/lugares.json" $antes) &&
   gh release download lugares -p "$f" -D "$d" && { [ "$m" = - ] || gh release download lugares -p "$m" -D "$d"; } &&
   { [ "$cc" = ZZ ] || [ ! -f "$w/wd-zz.ndjson.gz" ] || node --experimental-strip-types --no-warnings tools/atlas/wd_mundo.ts "$w/wd-zz.ndjson.gz" "$cc" > "$d/conocidos.ndjson"; } &&
-  node --max-old-space-size="${MEMORIA:-14000}" --experimental-strip-types --no-warnings tools/atlas/rehacer.ts --cc "$cc" --wd "$d/conocidos.ndjson" --paquete "$d/$f" $([ "$m" = - ] || echo "--mas $d/$m") --informe "$d/informe-$low.json" --n "$n" --mun "$w/cont/mun-$cc.ndjson" --out "$d/out" &&
+  node --max-old-space-size="${MEMORIA:-14000}" --experimental-strip-types --no-warnings tools/atlas/rehacer.ts --cc "$cc" --wd "$d/conocidos.ndjson" --fuera "$w/wd-zz.ndjson.gz" --paquete "$d/$f" $([ "$m" = - ] || echo "--mas $d/$m") --informe "$d/informe-$low.json" --n "$n" --mun "$w/cont/mun-$cc.ndjson" --out "$d/out" &&
   { [ "$cc" = ZZ ] || node --max-old-space-size="${MEMORIA:-14000}" --experimental-strip-types --no-warnings tools/atlas/validar.ts "$d"/out/lugares-"$low"-*.atl "$d/out/informe-$low.json" "$d/informe-$low.json"; } &&
+  # Si las reglas de hoy cambian poco, sale solo eso (mas.ts), como de una semana a otra: nadie vuelve a bajar el país entero
+  { [ "$cc" = ZZ ] || [ -n "$antes" ] || node --max-old-space-size="${MEMORIA:-14000}" --experimental-strip-types --no-warnings tools/atlas/mas.ts --cc "$cc" --base "$d/$f" --nuevo "$(ls "$d"/out/lugares-"$low"-*.atl)" --informe "$d/out/informe-$low.json" --antes "$d/informe-$low.json" || echo 'Sale el país entero'; } &&
   python3 tools/atlas/publicar.py subir "$d/out" && cp "$d/out/ficha-$low.json" "$fichas/" || { mal=1; echo "::error title=Registro::$cc no se ha podido rehacer: sigue la versión publicada"; }
   rm -rf "${d:?}"; echo '::endgroup::'
 done
