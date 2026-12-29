@@ -20,6 +20,9 @@ def main():
             f = f'red-{c.lower()}.osm.pbf'
             if not os.path.exists(f'{out}/pbf/{f}') and P.gh('release', 'download', P.CAT, '-p', f, '-D', f'{out}/pbf', check=False).returncode: ccs.remove(c); print('  sin red de', c)
         if len(ccs) < 2: print(r['id'], 'aún no hay dos países publicados'); continue
+        # La publicada vale si tiene los mismos países y ninguno ha cambiado después; pidiéndola por su nombre se rehace igual
+        ya = next((x for x in cat.get('redes', []) if x['id'] == r['id']), None)
+        if not only and ya and sorted(ya['ccs']) == sorted(ccs) and ya['v'] >= max(pub[c]['v'] for c in ccs): print(r['id'], 'está al día'); continue
         # Los países pueden venir de días distintos: de cada objeto repetido se queda la versión más nueva
         sh('osmium', 'merge', *[f'{out}/pbf/red-{c.lower()}.osm.pbf' for c in ccs], '-o', f'{out}/todas.osm.pbf', '--overwrite'); sh('osmium', 'time-filter', f'{out}/todas.osm.pbf', '-o', f'{out}/junta.osm.pbf', '--overwrite')
         sh('osmium', 'tags-filter', f'{out}/junta.osm.pbf', f'w/highway={r["vias"]}', 'w/route=ferry', 'r/type=restriction', '-o', f'{out}/red.osm.pbf', '--overwrite')

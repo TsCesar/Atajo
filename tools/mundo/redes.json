@@ -3,12 +3,13 @@
  "redes": [
   {
    "id": "red-iberia",
-   "n": "Carreteras de España, Portugal, Andorra y Francia",
+   "n": "Carreteras de España, Portugal, Andorra, Gibraltar y Francia",
    "ccs": [
     "ES",
     "PT",
     "AD",
-    "FR"
+    "FR",
+    "GI"
    ],
    "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
   },
@@ -475,11 +476,12 @@
   },
   {
    "id": "red-borneo",
-   "n": "Carreteras de Malasia, Brunéi e Indonesia",
+   "n": "Carreteras de Malasia, Brunéi, Indonesia y Timor Oriental",
    "ccs": [
     "MY",
     "BN",
-    "ID"
+    "ID",
+    "TL"
    ],
    "vias": "motorway,motorway_link,trunk,trunk_link,primary,primary_link"
   }
