@@ -1,4 +1,4 @@
-Censo de locales de Madrid: 5000 de 92185
+Censo de locales de Madrid: 5000 de 92187
 Censo de locales de Madrid (cerrados): 2500 de 9860
 Censo de locales de Barcelona: 4000 de 38135
 Euskadi, restaurantes: 709 de 709
@@ -7,12 +7,12 @@ Euskadi, alojamientos: 863 de 863
 Andalucía, registro de turismo: 0 de 0
 Estaciones de Renfe: 1021 de 1021
   campos ['app_libelle_activite_etablissement', 'app_libelle_etablissement', 'code_postal', 'com_name', 'synthese_eval_sanit', 'date_inspection', 'geores', 'agrement', 'contexte_inpection', 'reg_name', 'dep_name', 'filtre', 'enseigne', 'raison_sociale', 'siret', 'libelle_etablissement', 'type_activite', 'code_ua', 'adresse_1_ua', 'adresse_2_ua', 'adresse_3_ua', 'adresse_activite', 'localite', 'code_commune', 'libelle_commune', 'app_id_regroupement_etablissement', 'app_libelle_regroupement_etablissement', 'numero_inspection', 'procede', 'destination', 'lieu', 'app_code_synthese_eval_sanit', 'date_extraction', 'evaluation_globale', 'date_edition_ri', 'type_suite', 'conclusion_suite', 'denree', 'libelle_agrement', 'etat_autorisation', 'secteur_activite', 'date_de_cessation_bdnu', 'geo_resytal', 'geo_ban', 'geo_mobile', 'lieu_intervention', 'lieu_intervention_adresse', 'lieu_intervention_codepostal', 'lieu_intervention_ville', 'ods_type_activite', 'reg_code', 'dep_code', 'com_code']
-Francia, Alim'confiance (inspecciones recientes): 4000 de 9731
+Francia, Alim'confiance (inspecciones recientes): 4000 de 9738
 Estaciones de SNCF: 2789 de 2789
-Reino Unido, Food Hygiene Rating: 4000 de 13099
-Nueva York, restaurantes inspeccionados en 2026: 4000 de 19781
+Reino Unido, Food Hygiene Rating: 4000 de 13098
+Nueva York, restaurantes inspeccionados en 2026: 4000 de 19872
 Chicago, licencias de actividad: 2500 de 4992
-Chicago, aperturas desde julio de 2026: 1232 de 1232
+Chicago, aperturas desde julio de 2026: 1238 de 1238
 Patrimonio Mundial (UNESCO): 11 de 11
 Patrimonio Mundial (UNESCO): 6 de 6
 Patrimonio Mundial (UNESCO): 48 de 48
@@ -114,8 +114,8 @@ Patrimonio Mundial (UNESCO): 13 de 13
 Patrimonio Mundial (UNESCO): 9 de 9
 Patrimonio Mundial (UNESCO): 1 de 1
 Patrimonio Mundial (UNESCO): 1 de 1
-Patrimonio Mundial (UNESCO): 2 de 2
 Patrimonio Mundial (UNESCO): 6 de 6
+Patrimonio Mundial (UNESCO): 2 de 2
 Patrimonio Mundial (UNESCO): 1 de 1
 Patrimonio Mundial (UNESCO): 1 de 1
 Patrimonio Mundial (UNESCO): 8 de 8
@@ -127,8 +127,8 @@ Patrimonio Mundial (UNESCO): 5 de 5
 Patrimonio Mundial (UNESCO): 1 de 1
 Patrimonio Mundial (UNESCO): 1 de 1
 Patrimonio Mundial (UNESCO): 7 de 7
-Patrimonio Mundial (UNESCO): 2 de 2
 Patrimonio Mundial (UNESCO): 1 de 1
+Patrimonio Mundial (UNESCO): 2 de 2
 Patrimonio Mundial (UNESCO): 4 de 4
 Patrimonio Mundial (UNESCO): 3 de 3
 Patrimonio Mundial (UNESCO): 3 de 3
@@ -186,440 +186,440 @@ Monumentos de Madrid (Ayuntamiento): 342 de 342
   campos ['descripcionblob', 'nombre_entidad', 'directorio_relacionado', 'id_directorio_relacionado', 'localidad', 'id_localidad', 'posicion', 'solo_clasificar', 'tipo_de_gestion', 'horario_de_apertura', 'requisitos_especificos_para_el_acceso', 'accesibilidad', 'servicios_disponibles', 'informacion_adicional', 'codigo', 'directorio_superior', 'identificador_directorio_superior', 'identificador', 'actualizacion_metadatos', 'enlace_al_contenido']
 Museos de Castilla y León (Junta, museos): 172 de 172
 ERROR museos_francia JSONDecodeError Expecting value: line 1 column 1 (char 0)
-34417 /tmp/registros.jsonl
-ES 2026-12-24b: 12734 de 14722
-FR 2026-12-24d: 4854 de 6837
-GB 2026-12-24d: 2938 de 4032
-US 2026-12-24b: 4502 de 7756
-DK 2026-12-24d: 7 de 11
-FI 2026-12-24d: 5 de 6
-IN 2026-12-24d: 37 de 44
-IR: sin paquete publicado; 29 registros sin comprobar
-LB: sin paquete publicado; 7 registros sin comprobar
-MN: sin paquete publicado; 5 registros sin comprobar
-PL 2026-12-24d: 12 de 14
-PS: sin paquete publicado; 6 registros sin comprobar
-TH 2026-12-24d: 8 de 9
-UZ: sin paquete publicado; 5 registros sin comprobar
-CN: sin paquete publicado; 60 registros sin comprobar
-IT 2026-12-24d: 47 de 55
-JO 2026-12-24b: 8 de 8
-SS: sin paquete publicado; 1 registros sin comprobar
-TN 2026-12-24d: 10 de 10
-BR 2026-12-24b: 20 de 25
-KM: sin paquete publicado; 1 registros sin comprobar
-GR 2026-12-24e: 20 de 21
-JP 2026-12-24e: 19 de 26
-KZ: sin paquete publicado; 4 registros sin comprobar
-ST: sin paquete publicado; 1 registros sin comprobar
-AE 2026-12-24b: 2 de 3
-AU 2026-12-24d: 13 de 21
-MY 2026-12-24b: 5 de 6
-MX 2026-12-24d: 30 de 36
-PA 2026-12-24d: 3 de 4
-KR 2026-12-24e: 10 de 17
-RU: sin paquete publicado; 29 registros sin comprobar
-SL: sin paquete publicado; 1 registros sin comprobar
-TR 2026-12-24d: 20 de 22
-CM: sin paquete publicado; 2 registros sin comprobar
-DE 2026-12-24d: 41 de 44
-JM: sin paquete publicado; 2 registros sin comprobar
-MW: sin paquete publicado; 3 registros sin comprobar
-TJ: sin paquete publicado; 4 registros sin comprobar
-KH: sin paquete publicado; 5 registros sin comprobar
-KP: sin paquete publicado; 3 registros sin comprobar
-GW: sin paquete publicado; 1 registros sin comprobar
-VN 2026-12-24b: 8 de 8
-ZA 2026-12-24d: 5 de 10
-BA 2026-12-24d: 3 de 3
-ET: sin paquete publicado; 12 registros sin comprobar
-KE 2026-12-24b: 4 de 8
-RO 2026-12-24d: 7 de 10
-BF: sin paquete publicado; 3 registros sin comprobar
-SA: sin paquete publicado; 8 registros sin comprobar
-CA 2026-12-24b: 16 de 20
-CG: sin paquete publicado; 1 registros sin comprobar
-GT 2026-12-24d: 4 de 4
-SR: sin paquete publicado; 3 registros sin comprobar
-UA 2026-12-24d: 4 de 5
-AR 2026-12-24d: 8 de 9
-AZ: sin paquete publicado; 4 registros sin comprobar
-CZ 2026-12-24d: 14 de 14
-ID 2026-12-24b: 6 de 10
-LV 2026-12-24d: 2 de 2
-NL 2026-12-24d: 9 de 10
-LT 2026-12-24d: 3 de 3
-RW: sin paquete publicado; 2 registros sin comprobar
-YE: sin paquete publicado; 5 registros sin comprobar
-GA: sin paquete publicado; 2 registros sin comprobar
-GE 2026-12-24b: 3 de 4
-PE 2026-12-24d: 11 de 12
-CI: sin paquete publicado; 4 registros sin comprobar
-SI 2026-12-24d: 2 de 2
-UY 2026-12-24d: 3 de 3
-CL 2026-12-24d: 5 de 6
-IQ: sin paquete publicado; 6 registros sin comprobar
-LA: sin paquete publicado; 3 registros sin comprobar
-PT 2026-12-24d: 16 de 16
-IS 2026-12-24d: 3 de 3
-BH: sin paquete publicado; 3 registros sin comprobar
-MM: sin paquete publicado; 2 registros sin comprobar
-CO 2026-12-24d: 5 de 8
-OM: sin paquete publicado; 5 registros sin comprobar
-AO: sin paquete publicado; 1 registros sin comprobar
-ER: sin paquete publicado; 1 registros sin comprobar
-SD: sin paquete publicado; 3 registros sin comprobar
-AG: sin paquete publicado; 1 registros sin comprobar
-TD: sin paquete publicado; 2 registros sin comprobar
-FM: sin paquete publicado; 1 registros sin comprobar
-NO 2026-12-24d: 5 de 7
-SG: sin paquete publicado; 1 registros sin comprobar
-IL 2026-12-24b: 8 de 9
-BW: sin paquete publicado; 2 registros sin comprobar
-CR 2026-12-24d: 3 de 3
-PH 2026-12-24b: 6 de 6
-FJ: sin paquete publicado; 1 registros sin comprobar
-NA: sin paquete publicado; 2 registros sin comprobar
-QA 2026-12-24b: 1 de 1
-NE: sin paquete publicado; 2 registros sin comprobar
-BE 2026-12-24d: 9 de 10
-SN 2026-12-24d: 4 de 6
-SE 2026-12-24d: 11 de 13
-MA 2026-12-24d: 9 de 9
-PW: sin paquete publicado; 1 registros sin comprobar
-BB: sin paquete publicado; 1 registros sin comprobar
-NI 2026-12-24d: 2 de 2
-SY: sin paquete publicado; 6 registros sin comprobar
-KI: sin paquete publicado; 1 registros sin comprobar
-MH: sin paquete publicado; 1 registros sin comprobar
-LK: sin paquete publicado; 8 registros sin comprobar
-CV 2026-12-24b: 1 de 1
-KG: sin paquete publicado; 1 registros sin comprobar
-CH 2026-12-24d: 8 de 8
-CU 2026-12-24d: 8 de 9
-SK 2026-12-24d: 4 de 5
-SM: sin paquete publicado; 1 registros sin comprobar
-VU: sin paquete publicado; 1 registros sin comprobar
-HR 2026-12-24d: 7 de 7
-MU: sin paquete publicado; 2 registros sin comprobar
-PG: sin paquete publicado; 1 registros sin comprobar
-RS 2026-12-24d: 3 de 4
-MG: sin paquete publicado; 3 registros sin comprobar
-TM: sin paquete publicado; 3 registros sin comprobar
-TZ 2026-12-24b: 6 de 7
-AL 2026-12-24d: 1 de 2
-BY: sin paquete publicado; 2 registros sin comprobar
-EG 2026-12-24d: 6 de 7
-NG: sin paquete publicado; 2 registros sin comprobar
-AD 2026-12-24d: 1 de 1
-ML: sin paquete publicado; 4 registros sin comprobar
-LC: sin paquete publicado; 1 registros sin comprobar
-AF: sin paquete publicado; 2 registros sin comprobar
-ZW: sin paquete publicado; 4 registros sin comprobar
-GM: sin paquete publicado; 1 registros sin comprobar
-HU 2026-12-24d: 5 de 6
-AT 2026-12-24e: 7 de 7
-UG: sin paquete publicado; 3 registros sin comprobar
-BO 2026-12-24b: 5 de 6
-AM: sin paquete publicado; 3 registros sin comprobar
-VE 2026-12-24d: 2 de 3
-KN: sin paquete publicado; 1 registros sin comprobar
-EC 2026-12-24d: 3 de 4
-SB: sin paquete publicado; 1 registros sin comprobar
-NZ 2026-12-24d: 2 de 3
-CY 2026-12-24e: 3 de 3
-DM: sin paquete publicado; 1 registros sin comprobar
-EE 2026-12-24d: 1 de 1
-BD: sin paquete publicado; 3 registros sin comprobar
-PK: sin paquete publicado; 6 registros sin comprobar
-NP: sin paquete publicado; 4 registros sin comprobar
-IE 2026-12-24d: 2 de 2
-BZ: sin paquete publicado; 1 registros sin comprobar
-CD: sin paquete publicado; 5 registros sin comprobar
-MR: sin paquete publicado; 2 registros sin comprobar
-LU 2026-12-24e: 1 de 1
-PY 2026-12-24b: 1 de 1
-SV 2026-12-24d: 1 de 1
-DZ 2026-12-24b: 7 de 7
-MZ: sin paquete publicado; 1 registros sin comprobar
-DO 2026-12-24d: 1 de 1
-CF: sin paquete publicado; 1 registros sin comprobar
-LY: sin paquete publicado; 5 registros sin comprobar
-BJ: sin paquete publicado; 1 registros sin comprobar
-BG 2026-12-24d: 9 de 9
+34423 /tmp/registros.jsonl
+ES 2026-12-28: 12702 de 14722
+FR 2026-12-28: 5157 de 6837
+GB 2026-12-28: 3989 de 4032
+US 2026-12-28: 5590 de 7762
+DK 2026-12-28: 7 de 11
+FI 2026-12-28: 5 de 6
+IN 2026-12-29: 39 de 44
+IR 2026-12-28: 21 de 29
+LB 2026-12-28p: 6 de 7
+MN 2026-12-28: 2 de 5
+PL 2026-12-28: 13 de 14
+PS 2026-12-28p: 6 de 6
+TH 2026-12-29: 8 de 9
+UZ 2026-12-28p: 5 de 5
+CN 2026-12-28: 45 de 60
+IT 2026-12-28: 47 de 55
+JO 2026-12-29: 8 de 8
+SS 2026-12-28p: 0 de 1
+TN 2026-12-29: 10 de 10
+BR 2026-12-29: 20 de 25
+KM 2026-12-28: 0 de 1
+GR 2026-12-28: 20 de 21
+JP 2026-12-28: 19 de 26
+KZ 2026-12-28p: 2 de 4
+ST 2026-12-28p: 0 de 1
+AE 2026-12-29: 3 de 3
+AU 2026-12-29: 13 de 21
+MY 2026-12-29: 5 de 6
+MX 2026-12-28: 27 de 36
+PA 2026-12-29: 3 de 4
+KR 2026-12-29: 10 de 17
+RU 2026-12-28: 21 de 29
+SL 2026-12-28p: 0 de 1
+TR 2026-12-28: 20 de 22
+CM 2026-12-28p: 2 de 2
+DE 2026-12-28: 41 de 44
+JM 2026-12-28: 2 de 2
+MW 2026-12-28p: 3 de 3
+TJ 2026-12-28p: 2 de 4
+KH 2026-12-28p: 4 de 5
+KP 2026-12-28p: 3 de 3
+GW 2026-12-28: 0 de 1
+VN 2026-12-29: 7 de 8
+ZA 2026-12-29: 5 de 10
+BA 2026-12-24ip: 3 de 3
+ET 2026-12-28p: 10 de 12
+KE 2026-12-29: 4 de 8
+RO 2026-12-28: 7 de 10
+BF 2026-12-28p: 2 de 3
+SA 2026-12-28: 6 de 8
+CA 2026-12-28: 16 de 20
+CG 2026-12-28p: 0 de 1
+GT 2026-12-29: 4 de 4
+SR 2026-12-28p: 3 de 3
+UA 2026-12-29: 5 de 5
+AR 2026-12-29: 8 de 9
+AZ 2026-12-28p: 4 de 4
+CZ 2026-12-28: 14 de 14
+ID 2026-12-29: 6 de 10
+LV 2026-12-29: 2 de 2
+NL 2026-12-28: 9 de 10
+LT 2026-12-29: 3 de 3
+RW 2026-12-28p: 1 de 2
+YE 2026-12-28: 5 de 5
+GA 2026-12-28p: 2 de 2
+GE 2026-12-29: 3 de 4
+PE 2026-12-29: 11 de 12
+CI 2026-12-28p: 2 de 4
+SI 2026-12-28: 2 de 2
+UY 2026-12-29: 3 de 3
+CL 2026-12-29: 5 de 6
+IQ 2026-12-28p: 5 de 6
+LA 2026-12-28p: 3 de 3
+PT 2026-12-28: 16 de 16
+IS 2026-12-28: 3 de 3
+BH 2026-12-28p: 2 de 3
+MM 2026-12-28p: 1 de 2
+CO 2026-12-29: 5 de 8
+OM 2026-12-28p: 3 de 5
+AO 2026-12-28p: 1 de 1
+ER 2026-12-28p: 1 de 1
+SD 2026-12-28p: 1 de 3
+AG 2026-12-28: 1 de 1
+TD 2026-12-28p: 0 de 2
+FM 2026-12-28: 1 de 1
+NO 2026-12-28: 5 de 7
+SG 2026-12-28: 1 de 1
+IL 2026-12-29: 8 de 9
+BW 2026-12-28p: 2 de 2
+CR 2026-12-29: 3 de 3
+PH 2026-12-29: 6 de 6
+FJ 2026-12-28: 1 de 1
+NA 2026-12-28p: 2 de 2
+QA 2026-12-29: 1 de 1
+NE 2026-12-28p: 2 de 2
+BE 2026-12-28: 9 de 10
+SN 2026-12-29: 5 de 6
+SE 2026-12-28: 12 de 13
+MA 2026-12-28: 9 de 9
+PW 2026-12-28: 1 de 1
+BB 2026-12-28: 1 de 1
+SY 2026-12-28p: 5 de 6
+NI 2026-12-29: 2 de 2
+KI 2026-12-28: 1 de 1
+MH 2026-12-28: 0 de 1
+LK 2026-12-28p: 7 de 8
+CV 2026-12-29: 1 de 1
+KG 2026-12-28p: 1 de 1
+CH 2026-12-28: 8 de 8
+CU 2026-12-29: 8 de 9
+SK 2026-12-28: 4 de 5
+SM 2026-12-28: 1 de 1
+VU 2026-12-28p: 1 de 1
+HR 2026-12-28: 7 de 7
+PG 2026-12-28p: 1 de 1
+MU 2026-12-28p: 2 de 2
+RS 2026-12-29: 3 de 4
+MG 2026-12-28: 1 de 3
+TM 2026-12-28p: 2 de 3
+TZ 2026-12-29: 6 de 7
+AL 2026-12-29: 1 de 2
+BY 2026-12-28p: 2 de 2
+EG 2026-12-29: 6 de 7
+NG 2026-12-28: 2 de 2
+AD 2026-12-28: 1 de 1
+ML 2026-12-28p: 4 de 4
+LC 2026-12-28: 0 de 1
+AF 2026-12-28p: 1 de 2
+ZW 2026-12-28p: 3 de 4
+GM 2026-12-28p: 0 de 1
+HU 2026-12-29: 5 de 6
+AT 2026-12-28: 7 de 7
+UG 2026-12-28: 3 de 3
+BO 2026-12-29: 5 de 6
+AM 2026-12-28p: 3 de 3
+VE 2026-12-29: 2 de 3
+KN 2026-12-28: 1 de 1
+EC 2026-12-29: 3 de 4
+SB 2026-12-28: 1 de 1
+NZ 2026-12-28: 2 de 3
+CY 2026-12-29: 3 de 3
+DM 2026-12-28: 1 de 1
+EE 2026-12-29: 1 de 1
+BD 2026-12-28p: 3 de 3
+PK 2026-12-28p: 6 de 6
+NP 2026-12-28p: 3 de 4
+IE 2026-12-28: 2 de 2
+BZ 2026-12-28p: 0 de 1
+CD 2026-12-28: 0 de 5
+MR 2026-12-28p: 0 de 2
+LU 2026-12-28: 1 de 1
+PY 2026-12-29: 1 de 1
+SV 2026-12-29: 1 de 1
+DZ 2026-12-29: 7 de 7
+MZ 2026-12-28p: 1 de 1
+DO 2026-12-24ip: 1 de 1
+CF 2026-12-28p: 1 de 1
+LY 2026-12-28p: 5 de 5
+BJ 2026-12-28p: 1 de 1
+BG 2026-12-29: 9 de 9
 VA: sin paquete publicado; 1 registros sin comprobar
-SC: sin paquete publicado; 2 registros sin comprobar
-HT: sin paquete publicado; 1 registros sin comprobar
-HN 2026-12-24d: 2 de 2
-GH: sin paquete publicado; 2 registros sin comprobar
-MT 2026-12-24e: 3 de 3
-ME 2026-12-24d: 2 de 2
-Censo de locales de Madrid: 4884 de 5000 (97.7 %) · tel 37.9 web 26.5 horario 3.7 confirmados 99.5 dudosos 0 · 0 m · faltan: ROTULO NO INFORMADO | ROTULO NO INFORMADO | EL JARDIN DE MI MADRE | ROTULO NO INFORMADO | RÓTULO NO INFORMADO | ROTULO NO INFORMADO | RÓTULO NO INFORMADO | ROTULO NO INFORMADO | RÃ³TULO NO INFORMADO | PURA VIDA | ROTULO NO INFORMADO | RÓTULO NO INFORMADO
-Censo de locales de Madrid (cerrados): 747 de 2500 (29.9 %), 534 como abiertos · tel 56.2 web 32 horario 2.5 confirmados 52.1 dudosos 7.8 · 27 m · faltan: BALCAN ASOCIACION DE INTEGRACION Y BIENESTAR | OVER TECH | GRUPO RAFAEL | SOL CENTRO MEDICO ESTETICO | BODYBELL | SANITARIOS MADRID | CERVECERIA LA ROCA | GESTORIA-INMOBILIARIA | BERDEJO MARTINEZ MANUELA | FRUTERIA VERDULERIA | CUERPO DEL DESEO 2 | CERVECERIA LA AMISTAD
-Censo de locales de Barcelona: 3987 de 4000 (99.7 %) · tel 47.7 web 34.1 horario 9.2 confirmados 99.2 dudosos 0.2 · 0 m · faltan: LA RONERÍA | FRANKFURT IBERIC | mARTA TALLER BOTIGA | ISACAP | THEROOM | BERDELI | EL PETIT PANDA | BARBER SHOP BY K | GAIA CENTRE VETERINARI | LA FORNERIA | BARRIGÓ | PIÑA COLADA
-Euskadi, restaurantes: 709 de 709 (100 %) · tel 70.7 web 85 horario 8.5 confirmados 98 dudosos 0.4 · 4 m · faltan: 
-Euskadi, alojamientos: 859 de 863 (99.5 %) · tel 65.2 web 78.9 horario 2 confirmados 99 dudosos 0 · 2 m · faltan: SPIRIT APARTAMENTOS ATXURI | ENJOY COMFORT | 7KALE BED & BREAKFAST | PENSION NIÑO JESUS
-Estaciones de Renfe: 995 de 1021 (97.5 %) · tel 38.3 web 40.4 horario 5.1 confirmados 98.4 dudosos 0 · 26 m · faltan: VALENÇA DO MINHO | UNGO NAVA | VEGADEO PUEBLO | PIÑOI | MOECHE | CERBÈRE | DOSANTE CIDAD | PORTAVE.FERRARI | REDONDO | PALAU-PUIGCERCOS | ESPINOSA DE VILLAGONZALO | ANTEQUERA AV
-Francia, Alim'confiance (inspecciones recientes): 2029 de 4000 (50.7 %) · tel 86.6 web 55.4 horario 33 confirmados 54.6 dudosos 0.6 · 10 m · faltan: FOYER LOGEMENT | EARL FERME DE LANAUZE | OGEC AEP CHAMPAGNAT | CHARCUTERIE DECONYNCK SARL | GALZIN | LE BUFFET VIETNAM | BREUIL DIDIER | BOULANGERIE MARIE BLACHERE | STARBUCKS COFFEE | KING BURGER | ATELIER PUYLAURENTAIS DE DECOUPE PORCINE | L AMANDINE
-Estaciones de SNCF: 2787 de 2789 (99.9 %) · tel 43.3 web 53.7 horario 24.6 confirmados 98.5 dudosos 0 · 23 m · faltan: Anse Halte | Torfou-Sèvremoine
-Reino Unido, Food Hygiene Rating: 2912 de 4000 (72.8 %) · tel 79.8 web 70.6 horario 24.8 confirmados 65.4 dudosos 1.5 · 13 m · faltan: The Meadows Farm Village | Bartlett Mitchell | Chrissy Cafe | Four Happiness Restaurant | The Post - Ehcp Special Need CIC | THE 05 KITCHEN | Edin Greenside Kitchen | The Rosebean | Erbil Shawarma | Versa Craft | ROOT & BLOOM | DR, NATURE FOODS LTD
-Nueva York, restaurantes inspeccionados en 2026: 2919 de 4000 (73 %) · tel 88.5 web 82.1 horario 40.7 confirmados 52.8 dudosos 1.2 · 20 m · faltan: BUFFALO WINGS PIZZA & CHICKEN | DALLAS BBQ | CAKE HOUSE WIN | TAQUERIA Y PALETERIA | INTELLIGENTSIA / FAIRWEATHER | GRAND COOK NYC | FUMO | STILL GIN/ROCKEFELLER UNIVERSITY - EMPLOYEE DINING | EMPANADAS RD | FEEL GOOD | XTRA CHEESE PIZZERIA | KIZUNA
-Chicago, licencias de actividad: 1291 de 2500 (51.6 %) · tel 85.7 web 79.9 horario 18.5 confirmados 44 dudosos 1.1 · 17 m · faltan: ASHLAUR CONSTRUCTION INC. | ERM | AMOUR MAGNETIC COMPONENTS, INC. | HDR ARCHITECTURE, INC. | gudelia | SAN SOO KOREAN BBQ | Northcare Home Health Services | RICHARDS BUILDING SUPPLY | CARNICERIA GUANJUATO #3 | Dept of Rehabilitation Svc/VFP | LEON'S BARBER SHOP | PEOPLES TAX SERVICE
-Chicago, aperturas desde julio de 2026: 273 de 1232 (22.2 %) · tel 57.9 web 63.7 horario 17.9 confirmados 28.9 dudosos 0.4 · 17 m · faltan: IDA FOODS LLC | LOTUS FRESH MART | COLORES MEXICANOS | INTERNATIONAL WHOLESALERS | SHELL | UNIFI AVIATION, LLC | AMERICAS FOOD COURT | SG FACIAL PLASTIC SURGERY | TOP TIER HR SERVICES LLC | MR. CLIPPER CLASSIC BARBERSHOP LLC | STERLING CLEANERS | ALMAKRAMI GROUP
-Patrimonio Mundial (UNESCO): 744 de 881 (84.4 %), en la guía 73.1 %, con foto 63.6 %, con texto 77 % · tel 26.6 web 40.7 horario 12.1 confirmados 87.6 dudosos 0.7 · 657 m · faltan: Aasivissuit-Nipisat – Cotos de caza marítimos y glaciares de los inuits | Fortalezas circulares de la era vikinga | Fiordo helado de Ilulissat | Kujataa en Groenlandia: agricultura nórdica e inuit al borde del casquete glaciar | Las obras de Aalto | Fortalezas reales capetianas de Lenguadoc | Taputapuātea | Volcanes y bosques de la Montaña Pelada y pitones del Norte de Martinica | Territorios y mares australes franceses | Pagos de viñedos de Borgoña | Lagunas de Nueva Caledonia: diversidad de los arrecifes y ecosistemas conexos | Pitones, circos y escarpaduras de la Isla de la Reunión
-Museos de Madrid (Ayuntamiento): 65 de 69 (94.2 %), en la guía 91.3 %, con foto 73.8 %, con texto 89.2 % · tel 93.8 web 96.9 horario 83.1 confirmados 96.9 dudosos 0 · 26 m · faltan: Museo del Ferrocarril de Madrid | Galería de la Colecciones Reales | Museo EMT | Museo de Aeronáutica y Astronáutica
-Monumentos de Madrid (Ayuntamiento): 279 de 342 (81.6 %), en la guía 57.6 %, con foto 78.1 %, con texto 80.6 % · tel 63.1 web 62.4 horario 14.3 confirmados 89.2 dudosos 0.4 · 19 m · faltan: Hotel Metropolitano | Viviendas y oficinas para Ramón Saiz de Carlos | Edificio de Oficinas y Apartamentos | Edificio para el Banco Urquijo | Viviendas para Alejandro Santamaría | Viviendas y oficinas | Palacio del conde de Vistahermosa | Viviendas para el marqués de Falces | Reforma del antiguo edificio de Unión Eléctrica | Iglesia de la Milagrosa | Galerías Preciados | Viviendas para el Marqués de Cubas y Fontalba
-Museos de Castilla y León (Junta, museos): 166 de 172 (96.5 %), en la guía 94.8 %, con foto 43.4 %, con texto 47 % · tel 63.3 web 59 horario 41 confirmados 98.2 dudosos 1.2 · 16 m · faltan: Museo Mariemma | Museo de la Industria Chacinera | Museo de Los Fueros | Museo Diocesano de Zamora | MUSAC. Museo de Arte Contemporáneo de Castilla y León | Museo del Chocolate
+SC 2026-12-28p: 2 de 2
+HT 2026-12-28p: 1 de 1
+HN 2026-12-29: 2 de 2
+GH 2026-12-28p: 1 de 2
+MT 2026-12-29: 3 de 3
+ME 2026-12-29: 2 de 2
+Censo de locales de Madrid: 4885 de 5000 (97.7 %) · tel 38.7 web 26.4 horario 4.1 confirmados 99.1 dudosos 0.2 · 0 m · faltan: ROTULO NO INFORMADO | RÓTULO NO INFORMADO | ROTULO NO INFORMADO | ROTULO NO INFORMADO | ALMACEN | OFICINA | ROTULO NO INFORMADO | ROTULO NO INFORMADO | RÓTULO NO INFORMADO | TINTORERIA ROCA | ROTULO NO INFORMADO | ROTULO NO INFORMADO
+Censo de locales de Madrid (cerrados): 715 de 2500 (28.6 %), 510 como abiertos · tel 52.6 web 31 horario 2.8 confirmados 53.1 dudosos 8.1 · 24 m · faltan: LUNAS DEL AUTOMOVIL GUARDIAN EXPRESS | SANEAMIENTOS CESPEDES | SERMORCA | BAR EL CAMIONERO | EXTINTORES BS | ESCUELA DE CINE | PESCADOS GARCIA | ASADOR DE POLLOS | FRUTERIA VERDULERIA | TABACOS | MEDIA SOUND STUDIOS | LIBRERÍA PEGASO
+Censo de locales de Barcelona: 3985 de 4000 (99.6 %) · tel 47.7 web 33 horario 9 confirmados 99.3 dudosos 0.2 · 0 m · faltan: ATELIER NAILS BY GABRIELA MENDOZA | PIÑA COLADA | IKARA SKATES | OPTIM CENTER | LADY DUMPLING | DIONISOS | KRAKATOA | AROGUEIRA | THE KILITE | MÒDUL 4 SOLUCIONS | VIVINOS | EL ARMARIO DE MIMI
+Euskadi, restaurantes: 709 de 709 (100 %) · tel 70.4 web 85 horario 8.5 confirmados 98 dudosos 0.4 · 4 m · faltan: 
+Euskadi, alojamientos: 858 de 863 (99.4 %) · tel 64.6 web 78.8 horario 2 confirmados 99.1 dudosos 0 · 2 m · faltan: APARTHOTEL SALBURUA | SPIRIT APARTAMENTOS ATXURI | ENJOY COMFORT | 7KALE BED & BREAKFAST | PENSION NIÑO JESUS
+Estaciones de Renfe: 997 de 1021 (97.6 %) · tel 38.7 web 40.4 horario 5.4 confirmados 98.3 dudosos 0.1 · 26 m · faltan: VALENÇA DO MINHO | UNGO NAVA | VEGADEO PUEBLO | PIÑOI | CERBÈRE | DOSANTE CIDAD | PORTAVE.FERRARI | REDONDO | PALAU-PUIGCERCOS | ESPINOSA DE VILLAGONZALO | ANTEQUERA AV | EL HIGUERÓN
+Francia, Alim'confiance (inspecciones recientes): 2332 de 4000 (58.3 %) · tel 76.9 web 49.9 horario 29.8 confirmados 49.8 dudosos 0.7 · 10 m · faltan: A CANTINA DI L'ALB'ORU | OXA TRAITEUR | KAYL | MAUBLANC NICOLAS | PUPILLES DE L ENSEIGNEMENT PUBLIC | SOCIETE ALIMENTAIRE DE PROXIMITE | ECOLE PRIMAIRE PUBLIQUE | AGP UZES | EKURII | AUX DELICES DU SAFRAN | DISTRITARBES | RESEAU DES COLLEGES DE PREUILLY-SUR-CLAISE ET DU GRAND-PRESSIGNY
+Estaciones de SNCF: 2787 de 2789 (99.9 %) · tel 49.6 web 55.8 horario 29.7 confirmados 99.1 dudosos 0 · 33 m · faltan: Anse Halte | Torfou-Sèvremoine
+Reino Unido, Food Hygiene Rating: 3963 de 4000 (99.1 %) · tel 55.4 web 49.5 horario 18.2 confirmados 98.8 dudosos 0.5 · 3 m · faltan: The Rosebean | Cafe One | Mai Sushi | Babs' Baps | Shadwell Tandoori | Be At One Limited | Aldi (Seacroft) | KFC (Horsforth) | Nando's | The 7 Steps | Morris Food And Wine | Brandon Golf Course
+Nueva York, restaurantes inspeccionados en 2026: 3980 de 4000 (99.5 %) · tel 99.5 web 60.6 horario 28.8 confirmados 99.4 dudosos 0.1 · 9 m · faltan: KIWI JUICE BAR EMPANADAS | CHUBBY BURGERS & CHICKEN | APPLEBEES NEIGHBORHOOD GRILL AND BAR | STARBUCKS | THAI NARA | FOREST PARK SNACK BAR | NATHAN'S FAMOUS | REGAL CINEMAS | SHANAI RESTAURANT & PARTY HALL | PHO 60 | APPLEBEE'S | DALLAS BBQ
+Chicago, licencias de actividad: 1319 de 2500 (52.8 %) · tel 86.2 web 81 horario 19.2 confirmados 43.8 dudosos 1.7 · 16 m · faltan: LITOS NATURAL | Bark Design, Inc. | PAULINE GRACE INC | SUPER MERCADO LA CHIQUITA | EDWARD D. JONES & CO., L.P. | Revive Skin Care & MedSpa, LLC | GEORGE HOT DOGS | Famous Grill | GMI COMPANIES INC | IIF FINANCIAL SERVICES INC. | PEPE'S TACO | Full Aperture Systems, Inc.
+Chicago, aperturas desde julio de 2026: 272 de 1238 (22 %) · tel 57.7 web 64 horario 18 confirmados 29.8 dudosos 0.4 · 17 m · faltan: PALETA HAUS | SIX SEVEN MINI MART | MiMi Dao | IZAKAYA BY AIYA | THE GREEN STORES | TAQUERIA MISANTLA VER, INC. | Crowe Advisory LLC | MASALA BOWL | GRANDSHIRE GOLF CLUB | BUBBLY DYNAMICS, L.L.C. | KAY PRESS | CHICAGO MOBILE TIRE SERVICE LLC
+Patrimonio Mundial (UNESCO): 1002 de 1219 (82.2 %), en la guía 72.7 %, con foto 68.4 %, con texto 75.6 % · tel 22.8 web 33 horario 10.2 confirmados 87.4 dudosos 0.6 · 703 m · faltan: Kujataa en Groenlandia: agricultura nórdica e inuit al borde del casquete glaciar | Fiordo helado de Ilulissat | Aasivissuit-Nipisat – Cotos de caza marítimos y glaciares de los inuits | Fortalezas circulares de la era vikinga | Las obras de Aalto | Fortificaciones de Vauban | Pagos de viñedos de Borgoña | Taputapuātea | Cuenca minera de la región Nord-Pas de Calais | Pitones, circos y escarpaduras de la Isla de la Reunión | Lagunas de Nueva Caledonia: diversidad de los arrecifes y ecosistemas conexos | Volcanes y bosques de la Montaña Pelada y pitones del Norte de Martinica
+Museos de Madrid (Ayuntamiento): 65 de 69 (94.2 %), en la guía 91.3 %, con foto 73.8 %, con texto 89.2 % · tel 93.8 web 96.9 horario 83.1 confirmados 96.9 dudosos 0 · 26 m · faltan: Museo de Aeronáutica y Astronáutica | Museo EMT | Galería de la Colecciones Reales | Museo del Ferrocarril de Madrid
+Monumentos de Madrid (Ayuntamiento): 279 de 342 (81.6 %), en la guía 57.3 %, con foto 77.8 %, con texto 80.3 % · tel 63.4 web 62.4 horario 14.3 confirmados 89.6 dudosos 0.4 · 20 m · faltan: Instituto Geográfico y Estadístico | Viviendas para la Sociedad Inmobiliaria de Madrid | Viviendas y oficinas para Santos Suárez y Compañía | Reforma del antiguo edificio de Unión Eléctrica | Viviendas para el conde de Godó | Viviendas para el Conde Artaza | Viviendas y oficinas para Rafael Calabuig | Parque Norte del Servicio de Limpiezas | Edificio para el Banco Urquijo | Restos de la Muralla de Madrid | Viviendas para Juan Giralt de la Porta | Viviendas para el Marqués de Cubas y Fontalba
+Museos de Castilla y León (Junta, museos): 166 de 172 (96.5 %), en la guía 94.8 %, con foto 45.2 %, con texto 47 % · tel 63.3 web 59.6 horario 41 confirmados 98.2 dudosos 1.2 · 15 m · faltan: Museo Diocesano de Zamora | MUSAC. Museo de Arte Contemporáneo de Castilla y León | Museo Mariemma | Museo de la Industria Chacinera | Museo de Los Fueros | Museo del Chocolate
 @@JSON
 {
- "generado": "2026-12-24T16:32:55.692Z",
+ "generado": "2026-12-29T02:34:12.647Z",
  "paquetes": {
-  "ES": "2026-12-24b",
-  "FR": "2026-12-24d",
-  "GB": "2026-12-24d",
-  "US": "2026-12-24b",
-  "DK": "2026-12-24d",
-  "FI": "2026-12-24d",
-  "IN": "2026-12-24d",
-  "IR": null,
-  "LB": null,
-  "MN": null,
-  "PL": "2026-12-24d",
-  "PS": null,
-  "TH": "2026-12-24d",
-  "UZ": null,
-  "CN": null,
-  "IT": "2026-12-24d",
-  "JO": "2026-12-24b",
-  "SS": null,
-  "TN": "2026-12-24d",
-  "BR": "2026-12-24b",
-  "KM": null,
-  "GR": "2026-12-24e",
-  "JP": "2026-12-24e",
-  "KZ": null,
-  "ST": null,
-  "AE": "2026-12-24b",
-  "AU": "2026-12-24d",
-  "MY": "2026-12-24b",
-  "MX": "2026-12-24d",
-  "PA": "2026-12-24d",
-  "KR": "2026-12-24e",
-  "RU": null,
-  "SL": null,
-  "TR": "2026-12-24d",
-  "CM": null,
-  "DE": "2026-12-24d",
-  "JM": null,
-  "MW": null,
-  "TJ": null,
-  "KH": null,
-  "KP": null,
-  "GW": null,
-  "VN": "2026-12-24b",
-  "ZA": "2026-12-24d",
-  "BA": "2026-12-24d",
-  "ET": null,
-  "KE": "2026-12-24b",
-  "RO": "2026-12-24d",
-  "BF": null,
-  "SA": null,
-  "CA": "2026-12-24b",
-  "CG": null,
-  "GT": "2026-12-24d",
-  "SR": null,
-  "UA": "2026-12-24d",
-  "AR": "2026-12-24d",
-  "AZ": null,
-  "CZ": "2026-12-24d",
-  "ID": "2026-12-24b",
-  "LV": "2026-12-24d",
-  "NL": "2026-12-24d",
-  "LT": "2026-12-24d",
-  "RW": null,
-  "YE": null,
-  "GA": null,
-  "GE": "2026-12-24b",
-  "PE": "2026-12-24d",
-  "CI": null,
-  "SI": "2026-12-24d",
-  "UY": "2026-12-24d",
-  "CL": "2026-12-24d",
-  "IQ": null,
-  "LA": null,
-  "PT": "2026-12-24d",
-  "IS": "2026-12-24d",
-  "BH": null,
-  "MM": null,
-  "CO": "2026-12-24d",
-  "OM": null,
-  "AO": null,
-  "ER": null,
-  "SD": null,
-  "AG": null,
-  "TD": null,
-  "FM": null,
-  "NO": "2026-12-24d",
-  "SG": null,
-  "IL": "2026-12-24b",
-  "BW": null,
-  "CR": "2026-12-24d",
-  "PH": "2026-12-24b",
-  "FJ": null,
-  "NA": null,
-  "QA": "2026-12-24b",
-  "NE": null,
-  "BE": "2026-12-24d",
-  "SN": "2026-12-24d",
-  "SE": "2026-12-24d",
-  "MA": "2026-12-24d",
-  "PW": null,
-  "BB": null,
-  "NI": "2026-12-24d",
-  "SY": null,
-  "KI": null,
-  "MH": null,
-  "LK": null,
-  "CV": "2026-12-24b",
-  "KG": null,
-  "CH": "2026-12-24d",
-  "CU": "2026-12-24d",
-  "SK": "2026-12-24d",
-  "SM": null,
-  "VU": null,
-  "HR": "2026-12-24d",
-  "MU": null,
-  "PG": null,
-  "RS": "2026-12-24d",
-  "MG": null,
-  "TM": null,
-  "TZ": "2026-12-24b",
-  "AL": "2026-12-24d",
-  "BY": null,
-  "EG": "2026-12-24d",
-  "NG": null,
-  "AD": "2026-12-24d",
-  "ML": null,
-  "LC": null,
-  "AF": null,
-  "ZW": null,
-  "GM": null,
-  "HU": "2026-12-24d",
-  "AT": "2026-12-24e",
-  "UG": null,
-  "BO": "2026-12-24b",
-  "AM": null,
-  "VE": "2026-12-24d",
-  "KN": null,
-  "EC": "2026-12-24d",
-  "SB": null,
-  "NZ": "2026-12-24d",
-  "CY": "2026-12-24e",
-  "DM": null,
-  "EE": "2026-12-24d",
-  "BD": null,
-  "PK": null,
-  "NP": null,
-  "IE": "2026-12-24d",
-  "BZ": null,
-  "CD": null,
-  "MR": null,
-  "LU": "2026-12-24e",
-  "PY": "2026-12-24b",
-  "SV": "2026-12-24d",
-  "DZ": "2026-12-24b",
-  "MZ": null,
-  "DO": "2026-12-24d",
-  "CF": null,
-  "LY": null,
-  "BJ": null,
-  "BG": "2026-12-24d",
+  "ES": "2026-12-28",
+  "FR": "2026-12-28",
+  "GB": "2026-12-28",
+  "US": "2026-12-28",
+  "DK": "2026-12-28",
+  "FI": "2026-12-28",
+  "IN": "2026-12-29",
+  "IR": "2026-12-28",
+  "LB": "2026-12-28p",
+  "MN": "2026-12-28",
+  "PL": "2026-12-28",
+  "PS": "2026-12-28p",
+  "TH": "2026-12-29",
+  "UZ": "2026-12-28p",
+  "CN": "2026-12-28",
+  "IT": "2026-12-28",
+  "JO": "2026-12-29",
+  "SS": "2026-12-28p",
+  "TN": "2026-12-29",
+  "BR": "2026-12-29",
+  "KM": "2026-12-28",
+  "GR": "2026-12-28",
+  "JP": "2026-12-28",
+  "KZ": "2026-12-28p",
+  "ST": "2026-12-28p",
+  "AE": "2026-12-29",
+  "AU": "2026-12-29",
+  "MY": "2026-12-29",
+  "MX": "2026-12-28",
+  "PA": "2026-12-29",
+  "KR": "2026-12-29",
+  "RU": "2026-12-28",
+  "SL": "2026-12-28p",
+  "TR": "2026-12-28",
+  "CM": "2026-12-28p",
+  "DE": "2026-12-28",
+  "JM": "2026-12-28",
+  "MW": "2026-12-28p",
+  "TJ": "2026-12-28p",
+  "KH": "2026-12-28p",
+  "KP": "2026-12-28p",
+  "GW": "2026-12-28",
+  "VN": "2026-12-29",
+  "ZA": "2026-12-29",
+  "BA": "2026-12-24ip",
+  "ET": "2026-12-28p",
+  "KE": "2026-12-29",
+  "RO": "2026-12-28",
+  "BF": "2026-12-28p",
+  "SA": "2026-12-28",
+  "CA": "2026-12-28",
+  "CG": "2026-12-28p",
+  "GT": "2026-12-29",
+  "SR": "2026-12-28p",
+  "UA": "2026-12-29",
+  "AR": "2026-12-29",
+  "AZ": "2026-12-28p",
+  "CZ": "2026-12-28",
+  "ID": "2026-12-29",
+  "LV": "2026-12-29",
+  "NL": "2026-12-28",
+  "LT": "2026-12-29",
+  "RW": "2026-12-28p",
+  "YE": "2026-12-28",
+  "GA": "2026-12-28p",
+  "GE": "2026-12-29",
+  "PE": "2026-12-29",
+  "CI": "2026-12-28p",
+  "SI": "2026-12-28",
+  "UY": "2026-12-29",
+  "CL": "2026-12-29",
+  "IQ": "2026-12-28p",
+  "LA": "2026-12-28p",
+  "PT": "2026-12-28",
+  "IS": "2026-12-28",
+  "BH": "2026-12-28p",
+  "MM": "2026-12-28p",
+  "CO": "2026-12-29",
+  "OM": "2026-12-28p",
+  "AO": "2026-12-28p",
+  "ER": "2026-12-28p",
+  "SD": "2026-12-28p",
+  "AG": "2026-12-28",
+  "TD": "2026-12-28p",
+  "FM": "2026-12-28",
+  "NO": "2026-12-28",
+  "SG": "2026-12-28",
+  "IL": "2026-12-29",
+  "BW": "2026-12-28p",
+  "CR": "2026-12-29",
+  "PH": "2026-12-29",
+  "FJ": "2026-12-28",
+  "NA": "2026-12-28p",
+  "QA": "2026-12-29",
+  "NE": "2026-12-28p",
+  "BE": "2026-12-28",
+  "SN": "2026-12-29",
+  "SE": "2026-12-28",
+  "MA": "2026-12-28",
+  "PW": "2026-12-28",
+  "BB": "2026-12-28",
+  "SY": "2026-12-28p",
+  "NI": "2026-12-29",
+  "KI": "2026-12-28",
+  "MH": "2026-12-28",
+  "LK": "2026-12-28p",
+  "CV": "2026-12-29",
+  "KG": "2026-12-28p",
+  "CH": "2026-12-28",
+  "CU": "2026-12-29",
+  "SK": "2026-12-28",
+  "SM": "2026-12-28",
+  "VU": "2026-12-28p",
+  "HR": "2026-12-28",
+  "PG": "2026-12-28p",
+  "MU": "2026-12-28p",
+  "RS": "2026-12-29",
+  "MG": "2026-12-28",
+  "TM": "2026-12-28p",
+  "TZ": "2026-12-29",
+  "AL": "2026-12-29",
+  "BY": "2026-12-28p",
+  "EG": "2026-12-29",
+  "NG": "2026-12-28",
+  "AD": "2026-12-28",
+  "ML": "2026-12-28p",
+  "LC": "2026-12-28",
+  "AF": "2026-12-28p",
+  "ZW": "2026-12-28p",
+  "GM": "2026-12-28p",
+  "HU": "2026-12-29",
+  "AT": "2026-12-28",
+  "UG": "2026-12-28",
+  "BO": "2026-12-29",
+  "AM": "2026-12-28p",
+  "VE": "2026-12-29",
+  "KN": "2026-12-28",
+  "EC": "2026-12-29",
+  "SB": "2026-12-28",
+  "NZ": "2026-12-28",
+  "CY": "2026-12-29",
+  "DM": "2026-12-28",
+  "EE": "2026-12-29",
+  "BD": "2026-12-28p",
+  "PK": "2026-12-28p",
+  "NP": "2026-12-28p",
+  "IE": "2026-12-28",
+  "BZ": "2026-12-28p",
+  "CD": "2026-12-28",
+  "MR": "2026-12-28p",
+  "LU": "2026-12-28",
+  "PY": "2026-12-29",
+  "SV": "2026-12-29",
+  "DZ": "2026-12-29",
+  "MZ": "2026-12-28p",
+  "DO": "2026-12-24ip",
+  "CF": "2026-12-28p",
+  "LY": "2026-12-28p",
+  "BJ": "2026-12-28p",
+  "BG": "2026-12-29",
   "VA": null,
-  "SC": null,
-  "HT": null,
-  "HN": "2026-12-24d",
-  "GH": null,
-  "MT": "2026-12-24e",
-  "ME": "2026-12-24d"
+  "SC": "2026-12-28p",
+  "HT": "2026-12-28p",
+  "HN": "2026-12-29",
+  "GH": "2026-12-28p",
+  "MT": "2026-12-29",
+  "ME": "2026-12-29"
  },
  "registros": [
   {
    "registro": "Censo de locales de Madrid",
    "pais": "ES",
    "comprobados": 5000,
-   "estan": 4884,
+   "estan": 4885,
    "porcentaje": 97.7,
-   "con_telefono": 37.9,
-   "con_web": 26.5,
-   "con_horario": 3.7,
-   "confirmados": 99.5,
-   "dudosos_o_antiguos": 0,
+   "con_telefono": 38.7,
+   "con_web": 26.4,
+   "con_horario": 4.1,
+   "confirmados": 99.1,
+   "dudosos_o_antiguos": 0.2,
    "metros_mediana": 0,
    "faltan": [
     "ROTULO NO INFORMADO",
-    "ROTULO NO INFORMADO",
-    "EL JARDIN DE MI MADRE",
-    "ROTULO NO INFORMADO",
-    "RÓTULO NO INFORMADO",
-    "ROTULO NO INFORMADO",
-    "RÓTULO NO INFORMADO",
-    "ROTULO NO INFORMADO",
-    "RÃ³TULO NO INFORMADO",
-    "PURA VIDA",
-    "ROTULO NO INFORMADO",
     "RÓTULO NO INFORMADO",
     "ROTULO NO INFORMADO",
     "ROTULO NO INFORMADO",
-    "RÓTULO NO INFORMADO",
+    "ALMACEN",
     "OFICINA",
     "ROTULO NO INFORMADO",
     "ROTULO NO INFORMADO",
+    "RÓTULO NO INFORMADO",
+    "TINTORERIA ROCA",
+    "ROTULO NO INFORMADO",
     "ROTULO NO INFORMADO",
     "ROTULO NO INFORMADO",
     "RÓTULO NO INFORMADO",
     "ROTULO NO INFORMADO",
-    "OFICINA",
     "ROTULO NO INFORMADO",
-    "ROTULO NO INFORMADO"
+    "ROTULO NO INFORMADO",
+    "ROTULO NO INFORMADO",
+    "RÓTULO NO INFORMADO",
+    "ROTULO NO INFORMADO",
+    "ROTULO NO INFORMADO",
+    "ROTULO NO INFORMADO",
+    "RÓTULO NO INFORMADO",
+    "RÓTULO NO INFORMADO",
+    "RÓTULO NO INFORMADO"
    ]
   },
   {
    "registro": "Censo de locales de Madrid (cerrados)",
    "pais": "ES",
    "comprobados": 2500,
-   "estan": 747,
-   "porcentaje": 29.9,
-   "cerrados_que_se_ensenan": 534,
-   "con_telefono": 56.2,
-   "con_web": 32,
-   "con_horario": 2.5,
-   "confirmados": 52.1,
-   "dudosos_o_antiguos": 7.8,
-   "metros_mediana": 27,
+   "estan": 715,
+   "porcentaje": 28.6,
+   "cerrados_que_se_ensenan": 510,
+   "con_telefono": 52.6,
+   "con_web": 31,
+   "con_horario": 2.8,
+   "confirmados": 53.1,
+   "dudosos_o_antiguos": 8.1,
+   "metros_mediana": 24,
    "faltan": [
-    "BALCAN ASOCIACION DE INTEGRACION Y BIENESTAR",
-    "OVER TECH",
-    "GRUPO RAFAEL",
-    "SOL CENTRO MEDICO ESTETICO",
-    "BODYBELL",
-    "SANITARIOS MADRID",
-    "CERVECERIA LA ROCA",
-    "GESTORIA-INMOBILIARIA",
-    "BERDEJO MARTINEZ MANUELA",
+    "LUNAS DEL AUTOMOVIL GUARDIAN EXPRESS",
+    "SANEAMIENTOS CESPEDES",
+    "SERMORCA",
+    "BAR EL CAMIONERO",
+    "EXTINTORES BS",
+    "ESCUELA DE CINE",
+    "PESCADOS GARCIA",
+    "ASADOR DE POLLOS",
     "FRUTERIA VERDULERIA",
-    "CUERPO DEL DESEO 2",
-    "CERVECERIA LA AMISTAD",
-    "ALIMENTACION POLIVALENTE",
+    "TABACOS",
+    "MEDIA SOUND STUDIOS",
+    "LIBRERÍA PEGASO",
+    "CARNES Y FIAMBRES ANGEL",
     "MANICURA & PEDICURA",
-    "GRAFICAS PEREZ",
+    "CLINICA PUERTA DE HIERRO",
     "VENTA DE ARTICULOS DE REGALO PARA EL HOGAR",
     "ALIMENTACION LECHERIA",
+    "AUTOSERVICIO M-KOR",
     "ROTULO NO INFORMADO",
     "LA SELECTA",
-    "DOS BIS",
-    "BAR LOIRA",
-    "SANDWICH HOUSE",
-    "PANADERIA BOLLERIA",
+    "LOCUTORIO BOLDANO",
+    "TODO HOGAR FERNANDEZ",
+    "LOCUTORIO ERI",
     "CERRAJERIA",
     "BICO DE PAN"
    ]
@@ -628,28 +628,30 @@ Museos de Castilla y León (Junta, museos): 166 de 172 (96.5 %), en la guía 94.
    "registro": "Censo de locales de Barcelona",
    "pais": "ES",
    "comprobados": 4000,
-   "estan": 3987,
-   "porcentaje": 99.7,
+   "estan": 3985,
+   "porcentaje": 99.6,
    "con_telefono": 47.7,
-   "con_web": 34.1,
-   "con_horario": 9.2,
-   "confirmados": 99.2,
+   "con_web": 33,
+   "con_horario": 9,
+   "confirmados": 99.3,
    "dudosos_o_antiguos": 0.2,
    "metros_mediana": 0,
    "faltan": [
-    "LA RONERÍA",
-    "FRANKFURT IBERIC",
-    "mARTA TALLER BOTIGA",
-    "ISACAP",
-    "THEROOM",
-    "BERDELI",
-    "EL PETIT PANDA",
-    "BARBER SHOP BY K",
-    "GAIA CENTRE VETERINARI",
-    "LA FORNERIA",
-    "BARRIGÓ",
+    "ATELIER NAILS BY GABRIELA MENDOZA",
     "PIÑA COLADA",
-    "TRICOT"
+    "IKARA SKATES",
+    "OPTIM CENTER",
+    "LADY DUMPLING",
+    "DIONISOS",
+    "KRAKATOA",
+    "AROGUEIRA",
+    "THE KILITE",
+    "MÒDUL 4 SOLUCIONS",
+    "VIVINOS",
+    "EL ARMARIO DE MIMI",
+    "FORBO PAVIMENTOS S.A",
+    "THE MOBILE STORE",
+    "FORBO PAVIMENTOS S.A"
    ]
   },
   {
@@ -658,7 +660,7 @@ Museos de Castilla y León (Junta, museos): 166 de 172 (96.5 %), en la guía 94.
    "comprobados": 709,
    "estan": 709,
    "porcentaje": 100,
-   "con_telefono": 70.7,
+   "con_telefono": 70.4,
    "con_web": 85,
    "con_horario": 8.5,
    "confirmados": 98,
@@ -670,15 +672,16 @@ Museos de Castilla y León (Junta, museos): 166 de 172 (96.5 %), en la guía 94.
    "registro": "Euskadi, alojamientos",
    "pais": "ES",
    "comprobados": 863,
-   "estan": 859,
-   "porcentaje": 99.5,
-   "con_telefono": 65.2,
-   "con_web": 78.9,
+   "estan": 858,
+   "porcentaje": 99.4,
+   "con_telefono": 64.6,
+   "con_web": 78.8,
    "con_horario": 2,
-   "confirmados": 99,
+   "confirmados": 99.1,
    "dudosos_o_antiguos": 0,
    "metros_mediana": 2,
    "faltan": [
+    "APARTHOTEL SALBURUA",
     "SPIRIT APARTAMENTOS ATXURI",
     "ENJOY COMFORT",
     "7KALE BED & BREAKFAST",
@@ -689,20 +692,19 @@ Museos de Castilla y León (Junta, museos): 166 de 172 (96.5 %), en la guía 94.
    "registro": "Estaciones de Renfe",
    "pais": "ES",
    "comprobados": 1021,
-   "estan": 995,
-   "porcentaje": 97.5,
-   "con_telefono": 38.3,
+   "estan": 997,
+   "porcentaje": 97.6,
+   "con_telefono": 38.7,
    "con_web": 40.4,
-   "con_horario": 5.1,
-   "confirmados": 98.4,
-   "dudosos_o_antiguos": 0,
+   "con_horario": 5.4,
+   "confirmados": 98.3,
+   "dudosos_o_antiguos": 0.1,
    "metros_mediana": 26,
    "faltan": [
     "VALENÇA DO MINHO",
     "UNGO NAVA",
     "VEGADEO PUEBLO",
     "PIÑOI",
-    "MOECHE",
     "CERBÈRE",
     "DOSANTE CIDAD",
     "PORTAVE.FERRARI",
@@ -711,7 +713,6 @@ Museos de Castilla y León (Junta, museos): 166 de 172 (96.5 %), en la guía 94.
     "ESPINOSA DE VILLAGONZALO",
     "ANTEQUERA AV",
     "EL HIGUERÓN",
-    "LAGO",
     "BIDUEIROS",
     "SAN PEDRO DO SIL",
     "REQUENA-UTIEL",
@@ -722,47 +723,48 @@ Museos de Castilla y León (Junta, museos): 166 de 172 (96.5 %), en la guía 94.
     "POLIGON INDUSTRIAL DEL SEGRE",
     "BALLOTA",
     "VILLAVERDE DE TRUCIOS",
-    "ARGAÑOSA-LAVAPIÉS"
+    "ARGAÑOSA-LAVAPIÉS",
+    "MONTES CLAROS"
    ]
   },
   {
    "registro": "Francia, Alim'confiance (inspecciones recientes)",
    "pais": "FR",
    "comprobados": 4000,
-   "estan": 2029,
-   "porcentaje": 50.7,
-   "con_telefono": 86.6,
-   "con_web": 55.4,
-   "con_horario": 33,
-   "confirmados": 54.6,
-   "dudosos_o_antiguos": 0.6,
+   "estan": 2332,
+   "porcentaje": 58.3,
+   "con_telefono": 76.9,
+   "con_web": 49.9,
+   "con_horario": 29.8,
+   "confirmados": 49.8,
+   "dudosos_o_antiguos": 0.7,
    "metros_mediana": 10,
    "faltan": [
-    "FOYER LOGEMENT",
-    "EARL FERME DE LANAUZE",
-    "OGEC AEP CHAMPAGNAT",
-    "CHARCUTERIE DECONYNCK SARL",
-    "GALZIN",
-    "LE BUFFET VIETNAM",
-    "BREUIL DIDIER",
-    "BOULANGERIE MARIE BLACHERE",
-    "STARBUCKS COFFEE",
-    "KING BURGER",
-    "ATELIER PUYLAURENTAIS DE DECOUPE PORCINE",
-    "L AMANDINE",
-    "CLINEA",
-    "QUICK MEAL",
-    "U EXPRESS",
-    "J.X",
-    "MEILLORET ALEXANDRE",
-    "LE FRANCE",
-    "LACOSTE GEORGETTE - MAZIERES Georgette",
-    "CHEZ GARLANDE",
+    "A CANTINA DI L'ALB'ORU",
+    "OXA TRAITEUR",
+    "KAYL",
+    "MAUBLANC NICOLAS",
+    "PUPILLES DE L ENSEIGNEMENT PUBLIC",
+    "SOCIETE ALIMENTAIRE DE PROXIMITE",
+    "ECOLE PRIMAIRE PUBLIQUE",
+    "AGP UZES",
+    "EKURII",
+    "AUX DELICES DU SAFRAN",
+    "DISTRITARBES",
+    "RESEAU DES COLLEGES DE PREUILLY-SUR-CLAISE ET DU GRAND-PRESSIGNY",
+    "NRB",
+    "MD63",
     "SUPER U",
-    "SPAR",
-    "RIZO ARANCINI",
-    "KARAKWIZ",
-    "LE KIOSQUE A PIZZAS"
+    "OCTA",
+    "ASEA",
+    "INTERMARCHE",
+    "L'EPAULARD",
+    "ECOLE ELEMENTAIRE PUBLIQUE TONY LAINE",
+    "ORGANISME DE GESTION DES ETABLISSEMENTS PALLOTINS D ENSEIGNEMENT CATHOLIQUE COLLEGE ET LYCEE PROFESSIONNEL ST STANISLAS",
+    "ETOILE CAPRINE",
+    "MAISON JASMINE",
+    "TOPKAPI",
+    "LA FETE, C'EST VOUS"
    ]
   },
   {
@@ -771,12 +773,12 @@ Museos de Castilla y León (Junta, museos): 166 de 172 (96.5 %), en la guía 94.
    "comprobados": 2789,
    "estan": 2787,
    "porcentaje": 99.9,
-   "con_telefono": 43.3,
-   "con_web": 53.7,
-   "con_horario": 24.6,
-   "confirmados": 98.5,
+   "con_telefono": 49.6,
+   "con_web": 55.8,
+   "con_horario": 29.7,
+   "confirmados": 99.1,
    "dudosos_o_antiguos": 0,
-   "metros_mediana": 23,
+   "metros_mediana": 33,
    "faltan": [
     "Anse Halte",
     "Torfou-Sèvremoine"
@@ -786,205 +788,200 @@ Museos de Castilla y León (Junta, museos): 166 de 172 (96.5 %), en la guía 94.
    "registro": "Reino Unido, Food Hygiene Rating",
    "pais": "GB",
    "comprobados": 4000,
-   "estan": 2912,
-   "porcentaje": 72.8,
-   "con_telefono": 79.8,
-   "con_web": 70.6,
-   "con_horario": 24.8,
-   "confirmados": 65.4,
-   "dudosos_o_antiguos": 1.5,
-   "metros_mediana": 13,
+   "estan": 3963,
+   "porcentaje": 99.1,
+   "con_telefono": 55.4,
+   "con_web": 49.5,
+   "con_horario": 18.2,
+   "confirmados": 98.8,
+   "dudosos_o_antiguos": 0.5,
+   "metros_mediana": 3,
    "faltan": [
-    "The Meadows Farm Village",
-    "Bartlett Mitchell",
-    "Chrissy Cafe",
-    "Four Happiness Restaurant",
-    "The Post - Ehcp Special Need CIC",
-    "THE 05 KITCHEN",
-    "Edin Greenside Kitchen",
     "The Rosebean",
-    "Erbil Shawarma",
-    "Versa Craft",
-    "ROOT & BLOOM",
-    "DR, NATURE FOODS LTD",
-    "Nucleus",
-    "The Sweet Shop",
-    "ELIA-GREEK STREET FOOD",
-    "Aldi Stores",
-    "Broadstone Deli",
-    "The Counter",
-    "PORTOFINO BAR RESTAURANT",
-    "Community Cafe",
-    "W H Smith Leeds Bradford Airside CTN",
-    "Hutton's Catering and Cakes",
-    "Industrious LON 15 Fitzroy Street Ltd",
-    "Haldi",
-    "Cachamay Ltd"
+    "Cafe One",
+    "Mai Sushi",
+    "Babs' Baps",
+    "Shadwell Tandoori",
+    "Be At One Limited",
+    "Aldi (Seacroft)",
+    "KFC (Horsforth)",
+    "Nando's",
+    "The 7 Steps",
+    "Morris Food And Wine",
+    "Brandon Golf Course",
+    "Four Square Park Cafe",
+    "The Lodge Coffee House",
+    "Yorkshire Fried Chicken",
+    "Mother Hubbards",
+    "Hyde Park Book Club",
+    "Pit Stop",
+    "The Steading",
+    "Super Farbod",
+    "Ocean Play",
+    "Cantors Fish Bar",
+    "Brunchies",
+    "MCINTOSH GUEST HOUSE",
+    "The Great Northern"
    ]
   },
   {
    "registro": "Nueva York, restaurantes inspeccionados en 2026",
    "pais": "US",
    "comprobados": 4000,
-   "estan": 2919,
-   "porcentaje": 73,
-   "con_telefono": 88.5,
-   "con_web": 82.1,
-   "con_horario": 40.7,
-   "confirmados": 52.8,
-   "dudosos_o_antiguos": 1.2,
-   "metros_mediana": 20,
+   "estan": 3980,
+   "porcentaje": 99.5,
+   "con_telefono": 99.5,
+   "con_web": 60.6,
+   "con_horario": 28.8,
+   "confirmados": 99.4,
+   "dudosos_o_antiguos": 0.1,
+   "metros_mediana": 9,
    "faltan": [
-    "BUFFALO WINGS PIZZA & CHICKEN",
+    "KIWI JUICE BAR EMPANADAS",
+    "CHUBBY BURGERS & CHICKEN",
+    "APPLEBEES NEIGHBORHOOD GRILL AND BAR",
+    "STARBUCKS",
+    "THAI NARA",
+    "FOREST PARK SNACK BAR",
+    "NATHAN'S FAMOUS",
+    "REGAL CINEMAS",
+    "SHANAI RESTAURANT & PARTY HALL",
+    "PHO 60",
+    "APPLEBEE'S",
     "DALLAS BBQ",
-    "CAKE HOUSE WIN",
-    "TAQUERIA Y PALETERIA",
-    "INTELLIGENTSIA / FAIRWEATHER",
-    "GRAND COOK NYC",
-    "FUMO",
-    "STILL GIN/ROCKEFELLER UNIVERSITY - EMPLOYEE DINING",
-    "EMPANADAS RD",
-    "FEEL GOOD",
-    "XTRA CHEESE PIZZERIA",
-    "KIZUNA",
-    "YANGJICHON",
-    "PANDA EXPRESS",
-    "EL GRECO",
-    "SUSHI BY WOO",
-    "TURTLE BAY TAVERN",
-    "OVA CAFE MEZZ",
-    "GUACADO MEXICAN GRILL",
-    "NIC & GAB",
-    "KINSHIP COFFEE ROASTERS",
-    "NY SOHO COFFEE",
-    "DELICIOUS 99",
-    "ELEGANCE LOUNGE",
-    "TAP ROOM, GRAB & GO"
+    "STARBUCKS (7427)",
+    "DAVE & BUSTERS",
+    "SBARRO",
+    "PIZZA STUDIO",
+    "STARBUCKS COFFEE",
+    "KISSENA PARK GOLF CLUB",
+    "MBJ LIC CORP (Coffee, 1 Floor)",
+    "ESS-A-BAGEL"
    ]
   },
   {
    "registro": "Chicago, licencias de actividad",
    "pais": "US",
    "comprobados": 2500,
-   "estan": 1291,
-   "porcentaje": 51.6,
-   "con_telefono": 85.7,
-   "con_web": 79.9,
-   "con_horario": 18.5,
-   "confirmados": 44,
-   "dudosos_o_antiguos": 1.1,
-   "metros_mediana": 17,
+   "estan": 1319,
+   "porcentaje": 52.8,
+   "con_telefono": 86.2,
+   "con_web": 81,
+   "con_horario": 19.2,
+   "confirmados": 43.8,
+   "dudosos_o_antiguos": 1.7,
+   "metros_mediana": 16,
    "faltan": [
-    "ASHLAUR CONSTRUCTION INC.",
-    "ERM",
-    "AMOUR MAGNETIC COMPONENTS, INC.",
-    "HDR ARCHITECTURE, INC.",
-    "gudelia",
-    "SAN SOO KOREAN BBQ",
-    "Northcare Home Health Services",
-    "RICHARDS BUILDING SUPPLY",
-    "CARNICERIA GUANJUATO #3",
-    "Dept of Rehabilitation Svc/VFP",
-    "LEON'S BARBER SHOP",
-    "PEOPLES TAX SERVICE",
-    "RM WAREHOUSING LLC",
-    "PROPELLE + KONNECT",
-    "V. GOMEZ L.L.C.",
-    "MCKISSACK & MCKISSACK MIDWEST, INC.",
-    "OCIENT INC",
-    "ASTARR STUDIO",
-    "Teran's Merchandise",
-    "MARIAM'S HAIR BRAIDING",
-    "A440 INC.",
-    "SPR Consulting",
-    "BLUE SKY ENTERPRISES",
-    "KIFAH FOOD MARKET",
-    "DEAR 72"
+    "LITOS NATURAL",
+    "Bark Design, Inc.",
+    "PAULINE GRACE INC",
+    "SUPER MERCADO LA CHIQUITA",
+    "EDWARD D. JONES & CO., L.P.",
+    "Revive Skin Care & MedSpa, LLC",
+    "GEORGE HOT DOGS",
+    "Famous Grill",
+    "GMI COMPANIES INC",
+    "IIF FINANCIAL SERVICES INC.",
+    "PEPE'S TACO",
+    "Full Aperture Systems, Inc.",
+    "BEST TAX SERVICES, INC.",
+    "AMERICAN ACCORD FOOD CORP",
+    "RED PEPPER'S LOUNGE",
+    "HYDE PARK HOSPITALITY LLC",
+    "FATOU HAIR BRAIDING",
+    "Circle K",
+    "RDI",
+    "LA ESMERALDA DELI",
+    "LIGHTWRITERS NEON CHICAGO",
+    "ADAMS FOOD MART",
+    "Jose coss",
+    "HAIR PLUS",
+    "MITAZI SALON AND BOUTIQUE"
    ]
   },
   {
    "registro": "Chicago, aperturas desde julio de 2026",
    "pais": "US",
-   "comprobados": 1232,
-   "estan": 273,
-   "porcentaje": 22.2,
-   "con_telefono": 57.9,
-   "con_web": 63.7,
-   "con_horario": 17.9,
-   "confirmados": 28.9,
+   "comprobados": 1238,
+   "estan": 272,
+   "porcentaje": 22,
+   "con_telefono": 57.7,
+   "con_web": 64,
+   "con_horario": 18,
+   "confirmados": 29.8,
    "dudosos_o_antiguos": 0.4,
    "metros_mediana": 17,
    "faltan": [
-    "IDA FOODS LLC",
-    "LOTUS FRESH MART",
-    "COLORES MEXICANOS",
-    "INTERNATIONAL WHOLESALERS",
-    "SHELL",
-    "UNIFI AVIATION, LLC",
-    "AMERICAS FOOD COURT",
-    "SG FACIAL PLASTIC SURGERY",
-    "TOP TIER HR SERVICES LLC",
-    "MR. CLIPPER CLASSIC BARBERSHOP LLC",
-    "STERLING CLEANERS",
-    "ALMAKRAMI GROUP",
-    "OESTE WESTERN WEAR",
-    "MINI SUPER MARAVATIO",
-    "EL MERCADITO PRODUCTOS",
-    "168 SPA",
-    "FLATLINE GALLERY LLC",
-    "TORTOISE ATHLETICS",
-    "Sal's On Tap",
-    "Eiffel Scent Bar",
-    "Melissa's Back Office LLC",
-    "BIG DAWG MARKET INC.",
+    "PALETA HAUS",
+    "SIX SEVEN MINI MART",
+    "MiMi Dao",
     "IZAKAYA BY AIYA",
-    "DERPOL STARTERS & ALTERNATORS",
-    "GREEN PAWS CHICAGO"
+    "THE GREEN STORES",
+    "TAQUERIA MISANTLA VER, INC.",
+    "Crowe Advisory LLC",
+    "MASALA BOWL",
+    "GRANDSHIRE GOLF CLUB",
+    "BUBBLY DYNAMICS, L.L.C.",
+    "KAY PRESS",
+    "CHICAGO MOBILE TIRE SERVICE LLC",
+    "MINIMART-SNACK SHOP",
+    "HelO Fit and Training",
+    "Fry N Wings",
+    "EIFFEL WAFFLE HALSTED",
+    "STORE 5218",
+    "TOP NOTCH APPLIANCES SALE AND REPAIR",
+    "JERK FACTORY LLC",
+    "EMSF",
+    "Harebrained Design",
+    "MAMITA HAIR BRAIDING",
+    "3050 DEVON INC.",
+    "CHROMA BEAUTY STUDIO, LLC",
+    "MOTION RECRUITMENT PARTNERS LLC"
    ]
   },
   {
-   "en_la_guia": 644,
-   "porcentaje_guia": 73.1,
-   "con_foto": 63.6,
-   "con_texto": 77,
+   "en_la_guia": 886,
+   "porcentaje_guia": 72.7,
+   "con_foto": 68.4,
+   "con_texto": 75.6,
    "faltan": [
+    "Kujataa en Groenlandia: agricultura nórdica e inuit al borde del casquete glaciar",
+    "Fiordo helado de Ilulissat",
     "Aasivissuit-Nipisat – Cotos de caza marítimos y glaciares de los inuits",
     "Fortalezas circulares de la era vikinga",
-    "Fiordo helado de Ilulissat",
-    "Kujataa en Groenlandia: agricultura nórdica e inuit al borde del casquete glaciar",
     "Las obras de Aalto",
-    "Fortalezas reales capetianas de Lenguadoc",
-    "Taputapuātea",
-    "Volcanes y bosques de la Montaña Pelada y pitones del Norte de Martinica",
-    "Territorios y mares australes franceses",
-    "Pagos de viñedos de Borgoña",
-    "Lagunas de Nueva Caledonia: diversidad de los arrecifes y ecosistemas conexos",
-    "Pitones, circos y escarpaduras de la Isla de la Reunión",
     "Fortificaciones de Vauban",
-    "Te Henua Enata - Las islas Marquesas",
+    "Pagos de viñedos de Borgoña",
+    "Taputapuātea",
     "Cuenca minera de la región Nord-Pas de Calais",
+    "Pitones, circos y escarpaduras de la Isla de la Reunión",
+    "Lagunas de Nueva Caledonia: diversidad de los arrecifes y ecosistemas conexos",
+    "Volcanes y bosques de la Montaña Pelada y pitones del Norte de Martinica",
+    "Fortalezas reales capetianas de Lenguadoc",
+    "Te Henua Enata - Las islas Marquesas",
+    "Territorios y mares australes franceses",
+    "Paisajes militares Maratha de la India",
     "Conjuntos sagrados de los Hoysalas",
     "Ferrocarriles de montaña indios",
     "Fuertes de las colinas del Rajastán",
-    "Moidams – sistema de túmulos funerarios de la dinastía Ahom",
     "Ghats occidentales",
-    "Paisajes militares Maratha de la India",
-    "Santuario de fauna de Manas",
-    "Iglesias de madera del sur de Małopolska",
-    "Iglesias de la Paz en Jawor y Swidnica",
-    "Ciudad Vieja de Si Thep y sus monumentos asociados de Dvaravati"
+    "Paisaje cultural de Hawraman/Uramanat",
+    "Ferrocarril transiraní",
+    "Paisaje arqueológico sasánida de la región del Fars",
+    "El jardín persa",
+    "El qanat persa"
    ],
    "registro": "Patrimonio Mundial (UNESCO)",
-   "pais": "83 países",
-   "comprobados": 881,
-   "estan": 744,
-   "porcentaje": 84.4,
-   "con_telefono": 26.6,
-   "con_web": 40.7,
-   "con_horario": 12.1,
-   "confirmados": 87.6,
-   "dudosos_o_antiguos": 0.7,
-   "metros_mediana": 657
+   "pais": "166 países",
+   "comprobados": 1219,
+   "estan": 1002,
+   "porcentaje": 82.2,
+   "con_telefono": 22.8,
+   "con_web": 33,
+   "con_horario": 10.2,
+   "confirmados": 87.4,
+   "dudosos_o_antiguos": 0.6,
+   "metros_mediana": 703
   },
   {
    "en_la_guia": 63,
@@ -992,10 +989,10 @@ Museos de Castilla y León (Junta, museos): 166 de 172 (96.5 %), en la guía 94.
    "con_foto": 73.8,
    "con_texto": 89.2,
    "faltan": [
-    "Museo del Ferrocarril de Madrid",
-    "Galería de la Colecciones Reales",
+    "Museo de Aeronáutica y Astronáutica",
     "Museo EMT",
-    "Museo de Aeronáutica y Astronáutica"
+    "Galería de la Colecciones Reales",
+    "Museo del Ferrocarril de Madrid"
    ],
    "registro": "Museos de Madrid (Ayuntamiento)",
    "pais": "ES",
@@ -1010,60 +1007,60 @@ Museos de Castilla y León (Junta, museos): 166 de 172 (96.5 %), en la guía 94.
    "metros_mediana": 26
   },
   {
-   "en_la_guia": 197,
-   "porcentaje_guia": 57.6,
-   "con_foto": 78.1,
-   "con_texto": 80.6,
+   "en_la_guia": 196,
+   "porcentaje_guia": 57.3,
+   "con_foto": 77.8,
+   "con_texto": 80.3,
    "faltan": [
-    "Hotel Metropolitano",
-    "Viviendas y oficinas para Ramón Saiz de Carlos",
-    "Edificio de Oficinas y Apartamentos",
-    "Edificio para el Banco Urquijo",
-    "Viviendas para Alejandro Santamaría",
-    "Viviendas y oficinas",
-    "Palacio del conde de Vistahermosa",
-    "Viviendas para el marqués de Falces",
+    "Instituto Geográfico y Estadístico",
+    "Viviendas para la Sociedad Inmobiliaria de Madrid",
+    "Viviendas y oficinas para Santos Suárez y Compañía",
     "Reforma del antiguo edificio de Unión Eléctrica",
-    "Iglesia de la Milagrosa",
-    "Galerías Preciados",
-    "Viviendas para el Marqués de Cubas y Fontalba",
-    "Instituto Católico de Artes e Industrias ICAI-ICADE",
-    "Casa de D. Álvaro de Luján",
+    "Viviendas para el conde de Godó",
+    "Viviendas para el Conde Artaza",
+    "Viviendas y oficinas para Rafael Calabuig",
+    "Parque Norte del Servicio de Limpiezas",
+    "Edificio para el Banco Urquijo",
     "Restos de la Muralla de Madrid",
-    "Restos del Antiguo Palacio del Buen Retiro",
-    "Banco Matritense",
+    "Viviendas para Juan Giralt de la Porta",
     "Viviendas para el Marqués de Cubas y Fontalba",
-    "Antigua Fábrica Martini & Rossi",
-    "Viviendas y oficinas para el vizconde de Escoriaza",
-    "Viviendas para el marqués de Villamayor de Santiago",
-    "Viviendas para el marqués de Urquijo",
-    "Viviendas para Fernando M. Vidales",
+    "Viviendas y oficinas",
+    "Viviendas y oficinas para Seguros La Estrella",
+    "Restos del Antiguo Palacio del Buen Retiro",
+    "Viviendas para el marqués de Falces",
+    "Hotel Metropolitano",
+    "Viviendas y oficinas",
     "Viviendas y oficinas para José María de Antonio Becerril",
-    "Viviendas para Seguros La Estrella"
+    "Viviendas y oficinas para el vizconde de Escoriaza",
+    "Museo Nacional del Prado",
+    "Galerías Preciados",
+    "Grandes Almacenes Madrid-París",
+    "Oficinas para Ramón López-Rumayor Lombera",
+    "Antigua Fábrica Martini & Rossi"
    ],
    "registro": "Monumentos de Madrid (Ayuntamiento)",
    "pais": "ES",
    "comprobados": 342,
    "estan": 279,
    "porcentaje": 81.6,
-   "con_telefono": 63.1,
+   "con_telefono": 63.4,
    "con_web": 62.4,
    "con_horario": 14.3,
-   "confirmados": 89.2,
+   "confirmados": 89.6,
    "dudosos_o_antiguos": 0.4,
-   "metros_mediana": 19
+   "metros_mediana": 20
   },
   {
    "en_la_guia": 163,
    "porcentaje_guia": 94.8,
-   "con_foto": 43.4,
+   "con_foto": 45.2,
    "con_texto": 47,
    "faltan": [
+    "Museo Diocesano de Zamora",
+    "MUSAC. Museo de Arte Contemporáneo de Castilla y León",
     "Museo Mariemma",
     "Museo de la Industria Chacinera",
     "Museo de Los Fueros",
-    "Museo Diocesano de Zamora",
-    "MUSAC. Museo de Arte Contemporáneo de Castilla y León",
     "Museo del Chocolate"
    ],
    "registro": "Museos de Castilla y León (Junta, museos)",
@@ -1072,11 +1069,11 @@ Museos de Castilla y León (Junta, museos): 166 de 172 (96.5 %), en la guía 94.
    "estan": 166,
    "porcentaje": 96.5,
    "con_telefono": 63.3,
-   "con_web": 59,
+   "con_web": 59.6,
    "con_horario": 41,
    "confirmados": 98.2,
    "dudosos_o_antiguos": 1.2,
-   "metros_mediana": 16
+   "metros_mediana": 15
   }
  ]
 }
