@@ -1,58 +1,7 @@
-# Países que se construyen al cambiar este fichero: un código por línea (y AAMMDD para partir de datos de esa fecha).
-# Lote 28 (29/12/2026): los que seguían con las reglas del 24 de diciembre, y Hungría, a la que no contestó el servidor de extractos.
-AE
-AL
-AR
-AU
+# Países que se construyen al cambiar este fichero: un código por línea (y AAMMDD para partir de datos de esa fecha, o «pedir» para
+# volver a pedir OpenStreetMap aunque haya algo guardado de estos días).
+# Lote 29 (29/12/2026): los tres a los que no contestó el servidor de extractos, y Andorra, para ensayar entera la publicación por cambios.
 BA
-BG
-BO
-BR
-CL
-CO
-CR
-CU
-CV
-CY
 DO
-DZ
-EC
-EE
-EG
-GE
-GT
-HN
-HU
-ID
-IL
-IN
-JO
-KE
-KR
-LT
-LV
 MD
-ME
-MK
-MT
-MY
-NI
-PA
-PE
-PH
-PR
-PY
-QA
-RS
-SN
-SV
-TH
-TN
-TZ
-UA
-UY
-VE
-VN
-XK
-ZA
-ZZ
+AD pedir

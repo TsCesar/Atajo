@@ -39,7 +39,7 @@ jobs:
                   que = ','.join(turno(json.load(r)['paises'], datetime.datetime.now(datetime.timezone.utc).date(), de_la_semana())) or '-'
           src = que.replace(',', '\n') if que else open('tools/atlas/lote.txt').read()
           l = [re.split(r'\s+', x.strip()) for x in src.splitlines() if x.strip() and not x.startswith('#')]
-          l = [{'cc': x[0].upper(), 'base': x[1] if len(x) > 1 and re.fullmatch(r'\d{6}', x[1]) else ''} for x in l if x[0].upper() in ok]
+          l = [{'cc': x[0].upper(), 'base': x[1] if len(x) > 1 and re.fullmatch(r'\d{6}', x[1]) else '', 'pedir': '1' if 'pedir' in x[1:] else ''} for x in l if x[0].upper() in ok]
           print('lote=' + json.dumps(l))
           PY
   pais:
@@ -70,7 +70,7 @@ jobs:
           (cd web && npm ci --ignore-scripts --silent)
           wait
       - name: Construir y comprobar
-        env: { GH_TOKEN: '${{ github.token }}', ATAJO_COMUNIDAD: '${{ vars.ATAJO_COMUNIDAD }}' }
+        env: { GH_TOKEN: '${{ github.token }}', ATAJO_COMUNIDAD: '${{ vars.ATAJO_COMUNIDAD }}', REHACER: '${{ matrix.p.pedir }}' }
         run: |
           set -o pipefail
           tools/atlas/pais.sh '${{ matrix.p.cc }}' out '${{ matrix.p.base }}' 2>&1 | tee registro.txt || {
