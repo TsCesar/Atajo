@@ -78,9 +78,17 @@ Cada fichero lleva la fecha en el nombre y el anterior sigue disponible mientras
 con lo instalado y baja solo lo que ha cambiado: lugares, rutas y mapa por separado. Lo instalado funciona hasta que lo nuevo
 está entero y comprobado.
 
-**Por trozos.** Los ficheros grandes se publican con un índice de sus trozos. Si solo han cambiado unas calles, se bajan esos trozos y los demás
-se copian de lo que ya hay en el teléfono. Los paquetes son estables: los mismos datos dan el mismo fichero, byte a byte, aunque se
-generen otro día. Cuánto se ahorra de verdad, medido, está en [`live-places.md`](live-places.md#10-lo-nuevo-de-la-rc4).
+**Los mapas y las rutas, por trozos.** Los ficheros grandes se publican con un índice de sus trozos. Si solo han cambiado unas calles, se bajan
+esos trozos y los demás se copian de lo que ya hay en el teléfono. Los paquetes son estables: los mismos datos dan el mismo fichero, byte a
+byte, aunque se generen otro día. Cuánto se ahorra con un mapa de verdad **no está medido**: haría falta el mismo país generado dos veces con
+semanas de diferencia, y solo se ha generado una.
+
+**Los lugares, por cambios.** Con ellos los trozos no servían: casi todo el fichero se movía. Se baja un paquete pequeño con lo nuevo y lo
+cambiado, que se lee encima del que ya hay. Portugal, una semana después: 0,9 MB en vez de 71,7
+([medidas](live-places.md#actualizar-bajando-solo-lo-que-cambia)).
+
+**Se hace solo.** Con wifi, Atajo pone al día los lugares descargados sin preguntar y avisa cuando hay un mapa más nuevo. En **Ajustes › Mapas y
+descargas › Poner al día lo descargado** se puede pedir que haga también los mapas, o nada.
 
 **Los mapas se rehacen a mano**, país a país, cambiando `tools/mundo/lote.txt`: son 139 GB, muchas horas y muchas descargas de servidores
 gratuitos, y las carreteras cambian despacio. Los lugares, que cambian más, se actualizan solos

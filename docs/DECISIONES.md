@@ -243,6 +243,8 @@ GitHub solo ejecuta tareas periódicas desde la rama principal, y añadir algo a
 actualización se lanza a mano. En `main` está el código de la 1.0, sin las herramientas de datos: por eso la tarea es un único fichero
 que llama a los flujos de la rama de la RC3, y no una copia de ellos.
 
+**RC4:** autorizada el 28/12/2026 con condiciones. Ver D75.
+
 ## D46 · Un segundo motor de mapa para los equipos sin WebGL 2
 
 MapLibre 6 exige WebGL 2 y sin él la app no pasaba de un aviso. Se estudiaron tres salidas: teselas de imagen (otro proveedor,
@@ -409,3 +411,68 @@ En lo que ya venía de OpenStreetMap con su código de Wikidata no se toca nada 
 La guía deja fuera, además, lo que Wikidata pone en un punto sin que se pueda ir a verlo: una lengua, una región, una carretera, una base
 militar o un barco hundido. Y «Fallen Astronaut», que está en la Luna y con sus coordenadas lunares caía en Argelia.
 
+## D65 · «Exacto» es que no haya duda
+
+En la RC3 una de cada doce búsquedas daba por bueno un sitio que no era. El parecido del nombre no basta para decir que es ese: también tiene que
+encajar con la población escrita, no puede haber otro que se llame igual y el nombre no puede traer palabras que nadie ha escrito y que dicen que es otra
+cosa. Cuando falla algo de eso el resultado sale igual, pero sin darlo por bueno y diciendo por qué: «hay varios que se llaman así», «lo más parecido»,
+«en otro sitio». Solo se abre la ficha sola si no hay duda. Se prefiere preguntar de más a llevar a alguien a otro lugar.
+
+## D66 · Dejar de esperar una lectura no se la quita a los demás
+
+El texto a medio escribir, la lista y el mapa piden a menudo los mismos trozos. Al cancelar una búsqueda se cortaba la lectura para todos, y la lista salía a
+medias sin que nada fallara. Una lectura compartida se corta solo cuando se han ido todos los que la esperaban ([`shared.ts`](../web/src/util/shared.ts)).
+
+## D67 · El buscador, en su propio hilo
+
+Comparar miles de nombres mientras se escribe paraba el teclado y el mapa. El motor corre en un *worker* y le pide a la interfaz la red y lo guardado, que ya
+sabe de permisos, turnos y servicios caídos. Si el hilo no se puede abrir o se para, se busca en la interfaz, como antes.
+
+## D68 · Un índice de palabras para no preguntar a 235 países
+
+Los paquetes van por países y no se sabe en cuál está «Lion Crep». Abrirlos todos es imposible y preguntar a un buscador ajeno es lo que se quería evitar. Un
+fichero de 62 MB, que se lee por trozos de unos kB, dice en qué países hay algún sitio con cada palabra y cuántos: manda la palabra más rara. Después se abren
+solo los dos o tres países que quedan.
+
+## D69 · Lo que no consta se recupera con pruebas
+
+Que algo se llame como lo escrito no demuestra que exista ahí. Un sitio recuperado necesita un punto, en el país y la población que tocan, y un registro oficial u
+otra fuente que lo confirme. Se guarda con su origen, licencia, fecha y confianza, en el teléfono de quien lo buscó. Lo dudoso espera en una cola y no se
+enseña como bueno. Nada pasa solo a los paquetes de todos.
+
+## D70 · Los lugares se actualizan por cambios, y los mapas por trozos
+
+Partir un fichero en trozos por su contenido y bajar los distintos funciona cuando los datos no se mueven de sitio. En los lugares un alta corre las
+posiciones de los demás y cambiaba el 91 % en una semana. Ordenarlos de otra forma obligaba a cambiar el formato que leen las versiones ya instaladas. Se
+publica un paquete pequeño con lo nuevo y lo cambiado, que se lee encima del último entero, y se comprueba que juntos dan lo mismo que el país nuevo
+([números](live-places.md#actualizar-bajando-solo-lo-que-cambia)).
+
+## D71 · En una zona de bajas emisiones se avisa y no se desvía
+
+La norma depende del vehículo, de la hora, de permisos que Atajo no conoce y de datos que pueden faltar. La aplicación dice si se puede entrar, con la norma y su
+enlace, y ofrece rodearla o aparcar antes. No cambia la ruta por su cuenta ni da por prohibido lo que no puede comprobar. Por rondas y vías rápidas, que a menudo
+quedan fuera de la norma, no afirma nada.
+
+## D72 · El coche eléctrico, con una cuenta sencilla y dicha
+
+El consumo sale de lo que escribe cada uno, corregido por la velocidad. No se cuentan cuestas, viento ni frío, y se dice. Un cargador sin potencia publicada sirve
+como último recurso y se avisa. Es preferible una cuenta que se entiende a una que parece exacta.
+
+## D73 · Los datos se piden a un sitio lógico
+
+La aplicación nombra los ficheros por su sitio («lugares/lugares.json») y solo una pieza sabe en qué servidor están
+([`origin.ts`](../web/src/api/origin.ts)). Los catálogos ya publicados llevan escrita la dirección con la que se generaron, y se cambia al leerlos. Mudarse a otra
+distribución es copiar las carpetas y compilar con otra dirección. Por ahí solo llegan datos: nada de lo que se descarga se ejecuta.
+
+## D74 · Emuladores de Android en cada tanda, con una clave de usar y tirar
+
+Un Android imitado permite provocar fallos, pero no enseña lo que hace el sistema de verdad. Las pruebas en emuladores compilan la versión de evaluación con una
+clave que se crea y se pierde en la propia máquina, y es depurable para poder mirarla por dentro. Ese APK no sale de allí. Encontraron lo que en el navegador del
+ordenador no se veía: diez segundos hasta el primer resultado.
+
+## D75 · La tarea programada vive en `main` y no sabe hacer nada sola
+
+GitHub solo ejecuta tareas periódicas desde la rama principal. Lo que hay en `main` es un fichero que dice a qué hora y con qué permisos, y llama a las
+herramientas de la rama `datos/estable`: así cambiar una herramienta no toca la rama estable. Rehace los países a los que les toca, los comprueba y los publica en
+las Releases de datos. No compila ni publica la aplicación, y cada trabajo tiene solo el permiso de escribir ficheros en esas Releases. Un servidor que dice que no se
+respeta: ese país se queda como estaba hasta la vez siguiente.

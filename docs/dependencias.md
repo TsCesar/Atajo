@@ -20,9 +20,9 @@
 
 Android no usa bibliotecas: solo el framework de la plataforma (sin AndroidX ni Google Play Services). Los avisos de licencia completos van en `web/public/licencias.txt`, que la app muestra en **Ajustes → De dónde salen los datos → Licencias**.
 
-`npm audit`: 0 vulnerabilidades (24 de diciembre de 2026, RC3), también en las de desarrollo. La RC3 añade una dependencia al
-APK, la rama 5 de MapLibre, para los equipos sin WebGL 2 (decisión D46). Hay versiones menores más nuevas de MapLibre,
-Playwright y TypeScript; se dejan para después de la entrega porque no corrigen nada que afecte a Atajo.
+`npm audit`: 0 vulnerabilidades (28 de diciembre de 2026, RC4), también en las de desarrollo. **La RC4 no añade ninguna biblioteca a la
+aplicación.** Hay versiones menores más nuevas de MapLibre, Playwright y TypeScript; se dejan para después de la entrega porque no
+corrigen nada que afecte a Atajo.
 
 ## Desarrollo y pruebas (no van en el APK)
 
@@ -41,6 +41,8 @@ Playwright y TypeScript; se dejan para después de la entrega porque no corrigen
 | ASM (del JDK) | — | BSD | Android simulado: convertir `android.jar` en clases que se pueden falsear |
 | [pyosmium](https://osmcode.org/pyosmium/) | 4.4.0 | BSD-2-Clause | Generar regiones sin conexión (`tools/regiones/`) y los datos de prueba |
 | PyYAML | — | MIT | Comprobar la sintaxis del flujo de GitHub Actions |
+| [bundletool](https://github.com/google/bundletool) | 1.18.3 | Apache-2.0 | Hacer y comprobar el App Bundle de evaluación |
+| Emulador de Android e imágenes del sistema | Los del SDK de Google, en GitHub Actions | Condiciones del SDK de Android | Probar la aplicación en Android de verdad |
 
 ### Generación de datos en GitHub Actions (no va en el APK)
 
@@ -52,7 +54,7 @@ Playwright y TypeScript; se dejan para después de la entrega porque no corrigen
 | [Shapely](https://shapely.readthedocs.io) | De PyPI | BSD-3-Clause | Contornos con margen |
 | [DuckDB](https://duckdb.org) | 1.x | MIT | Leer Overture (GeoParquet) |
 | zstd | La de Ubuntu | BSD-3-Clause | Guardar lo leído de cada fuente |
-| Node.js | 22 | MIT | Fusión de lugares, con el mismo código de la app |
+| Node.js | 22 | MIT | Fusión de lugares, índice de palabras y paquetes de cambios, con el mismo código de la app |
 
 Los datos tienen su propia licencia ([`proveedores.md`](proveedores.md)).
 

@@ -1,1 +1,1 @@
-ahorro.sh
+capturas.sh
