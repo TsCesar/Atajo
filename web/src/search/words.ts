@@ -79,6 +79,8 @@ function entries(): Map<string, Entry> {
   const put = (words: string, e: Entry) => { for (const x of words.split('|')) { const w = plainN(x); if (w && !t.has(w)) { t.set(w, e); longest = Math.max(longest, w.split(' ').length); } } };
   for (const c of CUISINES) if (c.solo) put(c.solo, { cat: byId(c.cat ?? 'food'), cuisine: c.id });
   for (const c of CATEGORIES) if (c.words) put(c.words, { cat: c });
+  // El nombre con el que sale en el menú también se puede escribir: «peluquerías y barberías», «embajada o consulado»
+  for (const c of CATEGORIES) if (c.id !== 'sights') for (const n of [c.label, c.one ?? '']) if (n) put(fold(n), { cat: c });
   return t;
 }
 /** Todas las formas de pedir cada tipo de sitio. */

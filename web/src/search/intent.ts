@@ -3,7 +3,7 @@ import { abroad } from './abroad.ts';
 import { CATEGORIES } from './catalog.ts';
 import { fold } from './text.ts';
 import { NOT_A_SLIP, roadIn, saidAt, sensesOf, typeLike, type Sense } from './sense.ts';
-import { cuisineBefore, cuisineIn, typeAt, type Found } from './words.ts';
+import { cuisineBefore, cuisineIn, typeAt, typeOf, type Found } from './words.ts';
 
 /**
  * Qué quiere decir lo escrito: coordenadas, código postal, una categoría («gasolineras cerca de mí»,
@@ -150,7 +150,9 @@ const cutTail = (clean: string, rest: string) => clean.replace(new RegExp(`[\\s,
 const typedOf = (f: Found, named = f.cat.named ?? false): NonNullable<Intent['typed']> => ({ category: f.cat.id, ...(f.cuisine ? { cuisine: f.cuisine } : {}), plural: f.plural, prep: f.prep, ...(f.weak ? { weak: true } : {}), words: f.words, rest: f.rest, named });
 
 export function parseIntent(raw: string): Intent {
-  const clean = abroad(raw.trim().replace(/^[¿¡\s]+|[?!\s]+$/g, '').replace(LEAD, '').trim() || raw.trim());
+  const bare0 = raw.trim().replace(/^[¿¡\s]+|[?!\s]+$/g, '');
+  // «Ruta a casa» es una orden; «ruta a pie», un tipo de sitio
+  const said0 = (typeAt(fold(bare0)) ? bare0 : bare0.replace(LEAD, '')).trim() || raw.trim(), clean = typeOf(said0) ? said0 : abroad(said0);
   let s = fold(clean);
   const out: Intent = { raw, kind: 'name', text: clean };
   // Código postal español (01000-52999), solo o con «CP»
@@ -201,7 +203,7 @@ export function parseIntent(raw: string): Intent {
   }
   // Lo que no es el nombre de un tipo de sitio: «una caña», «cortarme el pelo», «chinos», «italianos en Astorga»
   // (con su artículo, si lo lleva: «una caña»)
-  const said = f ? null : saidAt(s.replace(FILLER, ' ').replace(/\s+/g, ' ').trim()) ?? saidAt(words);
+  const said = f && (!f.rest || f.prep || f.cuisine) ? null : saidAt(s.replace(FILLER, ' ').replace(/\s+/g, ' ').trim()) ?? saidAt(words);
   if (said) f = said;
   const others = said?.others ?? (f && (!f.rest || f.prep) && !f.cuisine ? sensesOf(f.words)?.filter((x) => x.category !== f!.cat.id) : undefined);
   if (others?.length) out.others = others;
