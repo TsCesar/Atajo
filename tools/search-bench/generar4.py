@@ -8,11 +8,18 @@ restauración de ciudades alemanas; licencias de ciudades británicas; San Franc
 Buenos Aires, Recife, Melbourne, Singapur, Oita y Ciudad del Cabo; centros de salud de África; GeoNames, UNESCO y aeropuertos.
 Las direcciones y los códigos postales, de los callejeros oficiales, que son la única verdad posible de un portal.
 
+Hay dos. El primero (semilla 20261228) se pasó una vez, el 29/12/2026, con el buscador de 5682ca5; después se abrió para ver las causas y sirvió para
+corregirlo. El segundo (SEMILLA=20261229) se saca con la misma receta y las mismas proporciones, y solo quita lo que en el primero no eran
+búsquedas que haga nadie (`LIMPIO`): direcciones de Milán con el texto interno del registro, centros de salud con las letras rotas, el número de ficha
+delante de los monumentos de València, locales de Austin marcados «OOB» (cerrados) y nombres de personas físicas (autónomos de San Francisco y
+granjas de Cataluña), que además no pintan nada en un banco de pruebas.
+
 Precintado quiere decir que quien programa el buscador no mira los casos ni sus resultados uno a uno: solo los totales. El juego de
 500 de la RC3 (casos-500.json) ya se ha mirado y sirve para ajustar. La semilla es fija y no se quita ningún caso porque salga mal.
 A uno de cada tres se le cambia la escritura: errata, sin tildes, a medio escribir, frase hablada, abreviatura o en otro idioma."""
 import collections, csv, html, io, json, math, os, random, re, sys, unicodedata, urllib.parse, urllib.request, zipfile
-csv.field_size_limit(1 << 30); R = random.Random(20261228); UA = {'User-Agent': 'Atajo-datos/4.0 (+https://github.com/TsCesar/Atajo)'}
+SEMILLA = int(os.environ.get('SEMILLA') or 20261228); LIMPIO = SEMILLA != 20261228
+csv.field_size_limit(1 << 30); R = random.Random(SEMILLA); UA = {'User-Agent': 'Atajo-datos/4.0 (+https://github.com/TsCesar/Atajo)'}
 MAD, LEON, VLC, BCN, SEV = (-3.7038, 40.4168), (-5.5706, 42.5987), (-0.3763, 39.4699), (2.1686, 41.3874), (-5.9845, 37.3891)
 def get(u, t=180, h=None): return urllib.request.urlopen(urllib.request.Request(urllib.parse.quote(u, safe=':/?&=%$,()\'*+;@!~[]#'), headers={**UA, **(h or {})}), timeout=t).read()
 def txt(u, **k):
@@ -59,6 +66,7 @@ def _():
     for i in ('recursos-turisticos', 'monuments-turistics-monumentos-turisticos'):
         try: l += [(n, at) for n, at, _ in rasgos(js(rec(ckan('https://opendata.vlci.valencia.es', i), 'geojson')), 'nombre', 'nom', 'name', 'denominacion', 'titulo')]
         except Exception as e: print('  ', i, str(e)[:120])
+    if LIMPIO: l = [(re.sub(r'^\d+\s*-\s*', '', n), at) for n, at in l]
     vis = {fold(n): (n, at) for n, at in l if -1 < at[0] < 0 and 39 < at[1] < 40}
     for i, (n, at) in enumerate(toma([v for v in vis.values() if 5 < len(v[0]) < 46], 28)): caso('monumento', n + (' Valencia' if i % 2 and 'valencia' not in fold(n) else ''), [n], at, .4, VLC, 'ES', 'Ajuntament de València, recursos turísticos')
 S = 'https://analisi.transparenciacatalunya.cat/resource/'
@@ -75,6 +83,7 @@ def _():
 @fuente('Cataluña, establecimientos rurales')
 def _():
     k = 0
+    if LIMPIO: return  # casi todos son explotaciones con el nombre de su dueño
     for r in toma(js(S + 'm48e-zdz9.json?$limit=20000'), 200):
         n, m = r.get('nom_establiment') or r.get('empresa'), r.get('municipi')
         if not n or not m or k >= 16 or not distinto(re.sub(r'(?i),? s\.?[la]\.?[u]?\.?$', '', n)): continue
@@ -130,6 +139,9 @@ def _():
     j = js(rec(ckan('https://dati.comune.milano.it', 'ds58_economia_pubblici_esercizi_in_piano'), 'geojson')); print('   campos', list((j['features'][0]['properties']))[:20])
     for f in toma([f for f in j['features'] if f.get('geometry')], 60):
         p = {k.lower(): v for k, v in f['properties'].items()}; via, num = p.get('descrizione_via') or p.get('ubicazione') or p.get('nome_via'), p.get('civico')
+        if LIMPIO and via:
+            # «VIA ASTESANI ALESSANDRO N. 16 (z.d. 9)» → «Via Astesani Alessandro»
+            m = re.match(r'(?i)(via|viale|piazza|piazzale|corso|largo|vicolo|foro|ripa|alzaia)\s+(.+?)\s+N\.', str(via)); p['tipo_via'], via = (m[1], m[2]) if m else ('', None)
         if via and num and str(num).split('.')[0].isdigit() and sum(c['tipo'] == 'direccion' and c['pais'] == 'IT' for c in casos) < 8: caso('direccion', f"{tit(str(p.get('tipo_via') or 'Via'))} {tit(str(via))} {str(num).split('.')[0]}, Milano", [], f['geometry']['coordinates'][:2], .15, (9.19, 45.464), 'IT', 'Comune di Milano, attività commerciali')
 @fuente('Ciudades alemanas')
 def _():
@@ -200,10 +212,11 @@ def _():
         a = js(f'https://api.dataforsyningen.dk/adgangsadresser/reverse?x={x + R.uniform(-.02, .02):.5f}&y={y + R.uniform(-.01, .01):.5f}&struktur=mini'); caso('direccion', f"{a['vejnavn']} {a['husnr']}, {a['postnr']} {a['postnrnavn']}", [], (a['x'], a['y']), .12, (x, y), 'DK', 'Danmarks Adresser')
 
 # --- América ---------------------------------------------------------------------------------------------------------------------
-SF = "https://data.sfgov.org/resource/g8m3-pdis.json?$limit=%d&$select=dba_name,full_business_address,location,self_reported_naics_code&$where=location IS NOT NULL AND city='San Francisco' AND self_reported_naics_code IS NOT NULL AND %s"
+SF = "https://data.sfgov.org/resource/g8m3-pdis.json?$limit=%d&$select=dba_name,ownership_name,full_business_address,location,self_reported_naics_code&$where=location IS NOT NULL AND city='San Francisco' AND self_reported_naics_code IS NOT NULL AND %s"
 def sf(n, cuando, sectores):
     l = js(SF % (n, cuando)); p = lambda r: (r['location'].get('coordinates') or (r['location'].get('longitude'), r['location'].get('latitude')))
-    return [(r, p(r)) for r in l if r.get('dba_name') and r.get('location') and str(r['self_reported_naics_code']).startswith(sectores)]
+    # Un autónomo figura con su nombre: el del dueño es el mismo que el del negocio
+    return [(r, p(r)) for r in l if r.get('dba_name') and r.get('location') and str(r['self_reported_naics_code']).startswith(sectores) and not (LIMPIO and set(fold(r['dba_name']).split()) <= set(re.findall(r'\w+', fold(r.get('ownership_name') or ''))))]
 @fuente('San Francisco')
 def _():
     l = sf(40000, 'location_end_date IS NULL AND dba_end_date IS NULL', ('722', '44', '45', '721', '71')); print('   abiertos', len(l))
@@ -215,7 +228,7 @@ def _():
     for n, at in toma(unicos([(r['dba_name'], at) for r, at in l], lambda x: x[0]), 18): caso('cerrado', f'{tit(n)} San Francisco', [n], at, .25, cerca(at), 'US', 'City of San Francisco, registered businesses', cerrado=True)
 @fuente('Austin')
 def _():
-    l = js('https://data.austintexas.gov/resource/ecmv-9xxi.json?$limit=20000&$select=restaurant_name,address,lat,lng'); v = {fold(r['restaurant_name']) + r.get('address', ''): (r['restaurant_name'], (float(r['lng']), float(r['lat']))) for r in l if r.get('lat') and r.get('restaurant_name')}; negocios(v.values(), 18, 'Austin', 'US', 'City of Austin, food inspections', 'restaurante')
+    l = js('https://data.austintexas.gov/resource/ecmv-9xxi.json?$limit=20000&$select=restaurant_name,address,lat,lng'); v = {fold(r['restaurant_name']) + r.get('address', ''): (r['restaurant_name'], (float(r['lng']), float(r['lat']))) for r in l if r.get('lat') and r.get('restaurant_name') and not (LIMPIO and re.match(r'(?i)oob\b|cota\b|pf - ', r['restaurant_name']))}; negocios(v.values(), 18, 'Austin', 'US', 'City of Austin, food inspections', 'restaurante')
 @fuente('Boston')
 def _():
     l = js('https://data.boston.gov/api/3/action/datastore_search?resource_id=f1e13724-284d-478c-b8bc-ef042aa5b70b&limit=5000')['result']['records']; negocios([(r['businessname'], (float(r['longitude']), float(r['latitude']))) for r in l if r.get('licstatus') == 'Active' and r.get('longitude')], 18, 'Boston', 'US', 'City of Boston, active food licenses', 'restaurante')
@@ -274,7 +287,10 @@ def _():
     r = js('https://data.humdata.org/api/3/action/package_show?id=health-facilities-in-sub-saharan-africa')['result']['resources']; u = next(x['url'] for x in r if re.search('xlsx?', x['url'] + (x.get('format') or ''), re.I)); import openpyxl
     w = openpyxl.load_workbook(io.BytesIO(get(u, 300)), read_only=True); s = max(w.worksheets, key=lambda s: s.max_row or 0); f = s.iter_rows(values_only=True); h = [str(x or '').strip().lower() for x in next(f)]; ix = lambda *n: next(i for i, x in enumerate(h) if x in n)
     c, n, la, lo = ix('country'), ix('facility n', 'facility name', 'facility_n'), ix('lat'), ix('long', 'lon'); CC = {'Kenya': 'KE', 'Ghana': 'GH', 'Senegal': 'SN', 'Nigeria': 'NG', 'Tanzania': 'TZ', 'Uganda': 'UG', 'Cameroon': 'CM', 'Mozambique': 'MZ', "Cote d'Ivoire": 'CI', 'Madagascar': 'MG'}
-    l = [(x[c], str(x[n]), float(x[lo]), float(x[la])) for x in f if x[c] in CC and x[n] and x[lo] and x[la]]; v = collections.Counter(fold(x[1]) for x in l)
+    def letras(s):
+        try: return s.encode('cp437').decode('utf8') if LIMPIO and re.search('[├┬]', s) else s
+        except UnicodeError: return s
+    l = [(x[c], re.sub(r'\s+', ' ', letras(str(x[n]))), float(x[lo]), float(x[la])) for x in f if x[c] in CC and x[n] and x[lo] and x[la]]; v = collections.Counter(fold(x[1]) for x in l)
     for p, nom, x, y in toma([x for x in l if v[fold(x[1])] == 1 and distinto(x[1]) and len(x[1]) < 40], 26): caso('salud', nom, [nom], (x, y), 3, cerca((x, y), .3), CC[p], 'KEMRI-Wellcome, centros públicos de salud')
 
 # --- Todo el mundo ---------------------------------------------------------------------------------------------------------------
@@ -330,5 +346,5 @@ for c in casos:
             if q and q != c['q']: c['q'], c['variante'] = q, v; veces[v] += 1; break
 R.shuffle(casos)
 for i, c in enumerate(casos): c['conjunto'] = 'precintado'; c['id'] = f"{c['tipo'][:9].replace(' ', '')}-{i:03d}"
-json.dump({'semilla': 20261228, 'generado': '2026-12-28', 'casos': casos}, open(sys.argv[1], 'w', encoding='utf8'), ensure_ascii=False, indent=0)
+json.dump({'semilla': SEMILLA, 'generado': '2026-12-29' if LIMPIO else '2026-12-28', 'casos': casos}, open(sys.argv[1], 'w', encoding='utf8'), ensure_ascii=False, indent=0)
 print(len(casos), dict(collections.Counter(c['tipo'] for c in casos))); print(dict(collections.Counter(c['pais'] for c in casos))); print(dict(collections.Counter(c['variante'] for c in casos)))

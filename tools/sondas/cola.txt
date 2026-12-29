@@ -1,1 +1,1 @@
-cobertura.sh
+precintado2.sh
