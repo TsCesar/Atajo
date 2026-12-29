@@ -30,7 +30,8 @@ deshacerlo. No se ha borrado ninguna rama, versión ni etiqueta, no se ha reescr
 ([ejecución](https://github.com/TsCesar/Atajo/actions/runs/52505711912)): ese día no le tocaba a ningún país. GitHub avisa de que estas tareas pueden retrasarse o perderse;
 si se pierde la de un lunes, España, Portugal y Andorra se hacen el primer día que salte, y los demás países conservan su sitio en la cola.
 
-**Falta verla rehacer países por su cuenta.** Con el mismo fichero, lanzado desde la rama de ensayo el 25 y el 28/12, los rehízo y los publicó bien. Por calendario, el 2 de enero le
+**Falta verla rehacer países por su cuenta.** Con el mismo fichero, lanzado desde la rama de ensayo el 25 y el 28/12, los rehízo y los publicó bien. Las
+herramientas definitivas se han ensayado el 29/12 con Andorra y Portugal: salieron 67 kB y 3,6 MB de cambios en vez de los dos países enteros. Por calendario, el 2 de enero le
 toca a Wikidata y el 4, a España, Portugal y Andorra. Se mira en *Actions* › *Datos al día*: tiene que salir en verde, y en la Release `lugares-estado`, el informe de ese día. Para
 no esperar, *Run workflow* la arranca a mano; desde esta sesión no se puede, porque el acceso no lo permite.
 
