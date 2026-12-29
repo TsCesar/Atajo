@@ -48,7 +48,7 @@ def rasgos(j):
 
 
 # Lo que dice el nombre, cuando el registro no dice qué es
-NOMBRE = [(r'farmac|pharmac|apothe', 'amenity:pharmacy'), (r'\bhotel|\bhostal|\binn\b|motel', 'tourism:hotel'), (r'cafe|coffee|espresso|cafeteria|tea ?house|tea ?room', 'amenity:cafe'), (r'baker|boulang|patisser|panader|panific|pasticc|konditor|backer', 'shop:bakery'),
+NOMBRE = [(r'farmac|pharmac|apothe', 'amenity:pharmacy'), (r'\bhotel|\bhostal|\binn\b|motel', 'tourism:hotel'), (r'ristorant|trattor|osteria|pizzeria|restaurant|brasserie|bistro', 'amenity:restaurant'), (r'cafe|coffee|espresso|cafeteria|tea ?house|tea ?room', 'amenity:cafe'), (r'baker|boulang|patisser|panader|panific|pasticc|konditor|backer', 'shop:bakery'),
           (r'gelat|helader|ice cream|glacier', 'amenity:ice_cream'), (r'\bpub\b|tavern|brewpub|irish', 'amenity:pub'), (r'\bbar\b|\bbars\b|cocktail|wine bar|cervec|birr', 'amenity:bar'), (r'pizza|burger|taco|kebab|sandwich|\bdeli\b|chicken|wok|sushi to go', 'amenity:fast_food'),
           (r'supermerc|supermark|\bmarket\b|grocer|supermarche', 'shop:supermarket')]
 por_nombre = lambda n, defecto: next((c for rx, c in NOMBRE if re.search(rx, fold(n))), defecto)
@@ -103,7 +103,9 @@ def recarga_francia(out):
             continue
         # Una estación es su número. Si con el mismo hay dos sitios separados, son dos
         at = punto(x, y); i = r['id_station_itinerance'] if (r.get('id_station_itinerance') or '').startswith('FR') else ''
-        e = est.setdefault((i, round(at[0] / 0.004), round(at[1] / 0.004)) if i else (i, round(at[0], 4), round(at[1], 4)), {'r': r, 'at': at, 'l': [], 'ids': set(), 'f': ''})
+        l = est.setdefault(i or f'{at[0]:.4f}{at[1]:.4f}', []); e = next((e for e in l if abs(e['at'][0] - at[0]) < 0.004 and abs(e['at'][1] - at[1]) < 0.003), None)
+        if not e:
+            e = {'r': r, 'at': at, 'l': [], 'ids': set(), 'f': ''}; l.append(e)
         p = r.get('id_pdc_itinerance') or r.get('id_pdc_local') or str(len(e['ids']))
         if p in e['ids']:
             continue
@@ -111,14 +113,14 @@ def recarga_francia(out):
         # Una toma rápida lleva a veces también la de tipo 2, que no da esa potencia
         e['l'] += [(c, w) for k, c in (('prise_type_combo_ccs', 'type2_combo'), ('prise_type_chademo', 'chademo')) if si(r.get(k))] + ([('type2', None if rapido else w)] if si(r.get('prise_type_2')) else []) + ([('typee', None)] if si(r.get('prise_type_ef')) else [])
     n = 0
-    for (i, x, y), e in est.items():
+    for i, e in [(i, e) for i, l in est.items() for e in l]:
         r = e['r']; nom = limpio(r.get('nom_enseigne')) if bueno(limpio(r.get('nom_enseigne'))) else limpio(r.get('nom_station')) or limpio(r.get('nom_operateur'))
         if not bueno(nom):
             continue
         m = re.match(r'^(.*?)[\s,]+(\d{5})[\s,]+(.+)$', limpio(r.get('adresse_station'))); h = (r.get('horaires') or '').strip(); f = re.sub(r'\D', '', e['f'])[:6]
         t = {**conectores(e['l']), 'capacity': str(max(len(e['ids']), int(r['nbre_pdc']) if (r.get('nbre_pdc') or '').isdigit() and int(r['nbre_pdc']) < 200 else 0)), 'operator': title(limpio(r.get('nom_operateur')))[:60], 'fee': 'no' if si(r.get('gratuit')) else 'yes' if fold(r.get('gratuit')) in ('false', '0') else None,
              'wheelchair': 'yes' if fold(r.get('accessibilite_pmr')).startswith('reserve pmr') or 'accessible mais non' in fold(r.get('accessibilite_pmr')) else None}
-        yield fila({'id': 'irve' + re.sub(r'\W', '', i or f'{x}{y}')[:40], 'name': title(nom)[:80], 'at': e['at'], 'cat': 'amenity:charging_station', 'addr': title(m[1] if m else limpio(r.get('adresse_station'))) or None, 'pc': m[2] if m else r.get('consolidated_code_postal'), 'town': r.get('consolidated_commune') or (title(m[3]) if m else None),
+        yield fila({'id': 'irve' + re.sub(r'\W', '', i)[:40], 'name': title(nom)[:80], 'at': e['at'], 'cat': 'amenity:charging_station', 'addr': title(m[1] if m else limpio(r.get('adresse_station'))) or None, 'pc': m[2] if m else r.get('consolidated_code_postal'), 'town': r.get('consolidated_commune') or (title(m[3]) if m else None),
                     'hours': h if re.match(r'^(24/7|(Mo|Tu|We|Th|Fr|Sa|Su))', h) else None, 'tags': fila(t), 'date': int(f) if f.startswith('20') else HOY, **({} if f >= str(HOY - 200) else {'src': OTRAS, 'conf': 0.5})})
         n += 1
     print('Francia, recarga:', n, dict(fuera))
@@ -188,8 +190,6 @@ def paris_terrazas(out):
             v.setdefault((fold(nom), r.get('adresse')), [nom, punto(g['lon'], g['lat']), r, False]); v[(fold(nom), r.get('adresse'))][3] |= 'terrasse' in fold(r.get('typologie'))
     for (_, _), (nom, at, r, terraza) in v.items():
         c = por_nombre(nom, 'amenity:restaurant' if terraza else 'shop:yes')
-        if 'brasserie' in fold(nom) or 'restaurant' in fold(nom):
-            c = 'amenity:restaurant'
         yield fila({'id': 'par' + (r.get('siret') or re.sub(r'\W', '', fold(nom)))[:20], 'name': title(nom)[:120], 'at': at, 'cat': c, 'src': OTRAS, 'conf': 0.6, 'addr': title(limpio(r.get('adresse'))), 'pc': r.get('arrondissement'), 'town': 'Paris', 'date': HOY, 'tags': {'outdoor_seating': 'yes'} if terraza else None})
     print('París, terrazas:', len(v))
 
@@ -207,7 +207,7 @@ def milan(out):
         nom = limpio(p.get('insegna'))
         # Casi la mitad pone «bar» o «ristorante» en el rótulo: eso no es un nombre
         if propio(nom):
-            yield fila({'id': 'mil' + re.sub(r'\W', '', p.get('Codice') or ''), 'name': title(nom.upper() if nom == nom.lower() else nom)[:120], 'at': punto(*c[:2]), 'cat': MILAN_PE.get((p.get('denominazione_pe') or '')[:1], 'amenity:bar'), 'addr': limpio(f"{title(re.sub(r' ?[(].*', '', p.get('DescrizioneVia') or ''))} {p.get('Civico') or ''}"), 'pc': p.get('CAP') and str(p['CAP']), 'town': 'Milano', 'date': HOY}); n['locales'] += 1
+            yield fila({'id': 'mil' + re.sub(r'\W', '', p.get('Codice') or ''), 'name': title(nom.upper() if nom == nom.lower() else nom)[:120], 'at': punto(*c[:2]), 'cat': MILAN_PE.get((p.get('denominazione_pe') or '')[:1]) or por_nombre(nom, 'amenity:bar'), 'addr': limpio(f"{title(re.sub(r' ?[(].*', '', p.get('DescrizioneVia') or ''))} {p.get('Civico') or ''}"), 'pc': p.get('CAP') and str(p['CAP']), 'town': 'Milano', 'date': HOY}); n['locales'] += 1
     for p, c in rasgos(js(ckan(B, 'ds3043-commercio-botteghe-storiche-2026', 'geojson'))):
         nom, k = limpio(p.get('TARGA')), next((c for rx, c in MILAN_TIENDA if re.search(rx, fold(p.get('GENERE MERCEOLOGICO')))), 'shop:yes')
         if bueno(nom) and fold(p.get('STATUS')) == 'attiva':
@@ -384,7 +384,7 @@ def salud_africa(cc):
 
 # --- Japón -------------------------------------------------------------------------------------------------------------------
 JP_FUERA = re.compile('自動車|移動|露店|臨時|仮設|自動販売機|給食|社員食堂|学校|保育|病院|工場|製造業(?!.*(菓子|そうざい))')
-JP = [('喫茶|カフェ|珈琲|コーヒー|cafe|coffee', 'amenity:cafe'), ('居酒屋|バー$|スナック|酒場|ラウンジ|クラブ|キャバレー|ナイト', 'amenity:bar'), ('弁当|仕出し|持ち帰り|テイクアウト|ピザ|バーガー', 'amenity:fast_food'), ('ベーカリー|パン屋|ブーランジェリー|パン製造', 'shop:bakery'), ('菓子', 'shop:confectionery'), ('食肉販売', 'shop:butcher'), ('魚介類販売', 'shop:seafood'),
+JP = [('喫茶|カフェ|珈琲|コーヒー|cafe|coffee', 'amenity:cafe'), ('居酒屋|バー$|スナック|酒場|ラウンジ|クラブ|キャバレー|ナイト', 'amenity:bar'), ('弁当|仕出し|持ち帰り|テイクアウト|ピザ|バーガー', 'amenity:fast_food'), ('ベーカリー|パン屋|ブーランジェリー|パン製造', 'shop:bakery'), ('菓子', 'shop:confectionery'), ('精肉|肉店$|食肉販売', 'shop:butcher'), ('鮮魚|魚店$|魚介類販売', 'shop:seafood'),
       ('コンビニ|セブン.?イレブン|ローソン|ファミリーマート', 'shop:convenience'), ('スーパー|マーケット', 'shop:supermarket'), ('旅館|ホテル', 'tourism:hotel'), ('飲食店|食堂|レストラン|料理|寿司|すし|そば|うどん|ラーメン|焼肉', 'amenity:restaurant')]
 
 

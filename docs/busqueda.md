@@ -5,19 +5,26 @@ Qué encuentra Atajo, cuánto se equivoca, cómo se ha medido y qué sigue falla
 
 ## 1. En una página
 
-⟦sellado-resumen⟧
+**Con 582 búsquedas nuevas, hechas una sola vez y con el buscador ya cerrado, el primer resultado es el bueno en el 66,5 % (55,5 % con la RC3), está entre los
+cinco primeros en el 73,2 % (62,0 %), y se da por bueno uno que no es en el 3,3 % (15,1 %).** Acierta más que la RC3, se equivoca bastante menos y tarda un poco
+más. **No llega a los objetivos del encargo**:
 
 | Objetivo del encargo | Resultado con búsquedas nuevas | |
 | --- | ---: | --- |
-| Mercados principales: el primero es el bueno, 90 % o más (se aspira al 95 %) | ⟦obj1⟧ | ⟦obj1c⟧ |
-| Mercados principales: entre los cinco primeros, 95 % o más | ⟦obj2⟧ | ⟦obj2c⟧ |
-| Falsos exactos por debajo del 1 % | ⟦obj3⟧ | ⟦obj3c⟧ |
-| Mejorar con claridad fuera de esos países | ⟦obj4⟧ | ⟦obj4c⟧ |
-| Respuesta rápida | ⟦obj5⟧ | ⟦obj5c⟧ |
+| Mercados principales: el primero es el bueno, 90 % o más (se aspira al 95 %) | 71,5 % | **No se alcanza.** 89,2 % si el sitio está en los datos o es una dirección |
+| Mercados principales: entre los cinco primeros, 95 % o más | 78,9 % | **No se alcanza.** 95,6 % en ese mismo caso |
+| Falsos exactos por debajo del 1 % | 1,7 % en esos países y 3,3 % en todos | **No se alcanza.** En la RC3, 13,2 % y 15,1 % |
+| Mejorar con claridad fuera de esos países | De 45,8 a 58,6 % el primero; de 49,8 a 64,3 % entre los cinco | Se alcanza |
+| Respuesta rápida | 0,25 s hasta el resultado buscado; 0,85 s en nueve de cada diez | Se alcanza, medido en un servidor y no en un teléfono |
 
-⟦objetivos-causas⟧
+**Por qué no se llega.** Casi uno de cada tres sitios (185 de 582, y 106 de los 355 de los mercados principales) no estaba en ningún dato abierto de los que usa
+Atajo. Son negocios pequeños de San Francisco, Buenos Aires, Nueva Orleans, Oita, Milán o París y centros de salud de África que solo constan en el registro de su
+ciudad o de su país, que es justo de donde salen estas pruebas. **El buscador no puede encontrar lo que no está, y ahí se queda en el 24 %.** De lo que sí está acierta, en los
+mercados principales, 88 de cada 100 a la primera y 95 entre los cinco primeros; en el resto del mundo, 79 y 87.
 
-⟦sellado-dos⟧
+**Hay dos medidas y se dan las dos.** El primer juego, de 606 búsquedas, dio 58,6 % a la primera, 65,5 % entre cinco y 4,6 % de falsos exactos. Se abrió para ver qué
+fallaba, se corrigió con reglas generales y se sacó otro, que es el de arriba. Los dos no se pueden restar: son búsquedas distintas. La RC3 también sale algo mejor en el
+segundo (55,5 % frente a 52,8 %).
 
 Los mercados principales son España, Portugal, Francia, Italia, Alemania, Reino Unido y Estados Unidos.
 
@@ -60,11 +67,260 @@ publican igual para todos.
 ### El segundo juego precintado, con el buscador que se entrega
 
 <!-- precintado2 -->
+Pasada del 2026-12-29 a las 09:36 UTC, 582 casos, 236 países con paquete de lugares.
+
+### Calidad y tiempos (segundo juego)
+
+| | RC3 | RC4 |
+| --- | ---: | ---: |
+| El primero es el correcto | 323 (55,5 %) | 387 (66,5 %) |
+| Está entre los cinco primeros | 361 (62,0 %) | 426 (73,2 %) |
+| El buscador se presenta seguro del primero | 387 (66,5 %) | 273 (46,9 %) |
+| Falsos exactos: seguro del primero, y no es ese | 88 (15,1 %) | 19 (3,3 %) |
+| Cuando se presenta seguro, acierta | 77,3 % | 93,0 % |
+| Con la vara de la RC3: primero correcto por su nombre principal | 315 (54,1 %) | 373 (64,1 %) |
+| Con la vara de la RC3: falsos exactos | 94 (16,2 %) | 92 (15,8 %) |
+| Mismo nombre en otro sitio, sin avisar de que está lejos | 37 (6,4 %) | 8 (1,4 %) |
+| Sin ningún resultado | 61 (10,5 %) | 13 (2,2 %) |
+| Tiempo hasta el primer resultado (mediana) | 0,20 s | 0,23 s |
+| Tiempo hasta el resultado buscado (mediana) | 0,21 s | 0,25 s |
+| Tiempo hasta el resultado buscado (percentil 90) | 0,67 s | 0,85 s |
+| Tiempo total (mediana) | 0,72 s | 0,99 s |
+| Tiempo total (percentil 90) | 2,01 s | 2,71 s |
+| Peticiones por búsqueda (media) | 17,3 | 35,6 |
+| Búsquedas con error o sin acabar en 25 s | 0 | 0 |
+
+### Mercados principales y resto del mundo (segundo juego)
+
+| | Casos | RC3 primero | RC4 primero | RC3 entre 5 | RC4 entre 5 | RC3 falsos exactos | RC4 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| España, Portugal, Francia, Italia, Alemania, Reino Unido y Estados Unidos | 355 | 61,7 % | 71,5 % | 69,9 % | 78,9 % | 47 (13,2 %) | 6 (1,7 %) |
+| Resto del mundo | 227 | 45,8 % | 58,6 % | 49,8 % | 64,3 % | 41 (18,1 %) | 13 (5,7 %) |
+
+### Por continente (segundo juego)
+
+| | Casos | RC3 primero | RC4 primero | RC3 entre 5 | RC4 entre 5 | RC3 falsos exactos | RC4 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Europa | 298 | 67,1 % | 78,9 % | 74,5 % | 85,9 % | 38 (12,8 %) | 5 (1,7 %) |
+| América | 139 | 43,9 % | 49,6 % | 50,4 % | 55,4 % | 31 (22,3 %) | 4 (2,9 %) |
+| Asia | 54 | 42,6 % | 53,7 % | 46,3 % | 57,4 % | 7 (13,0 %) | 4 (7,4 %) |
+| África | 48 | 25,0 % | 45,8 % | 27,1 % | 50,0 % | 5 (10,4 %) | 1 (2,1 %) |
+| Oceanía | 33 | 63,6 % | 66,7 % | 75,8 % | 84,8 % | 7 (21,2 %) | 5 (15,2 %) |
+
+### Por país (segundo juego)
+
+| | Casos | RC3 primero | RC4 primero | RC3 entre 5 | RC4 entre 5 | RC3 falsos exactos | RC4 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| España | 111 | 71,2 % | 76,6 % | 82,9 % | 85,6 % | 12 (10,8 %) | 0 (0,0 %) |
+| Estados Unidos | 89 | 42,7 % | 49,4 % | 50,6 % | 56,2 % | 13 (14,6 %) | 2 (2,2 %) |
+| Francia | 73 | 68,5 % | 86,3 % | 74,0 % | 95,9 % | 9 (12,3 %) | 2 (2,7 %) |
+| Italia | 32 | 43,8 % | 56,2 % | 59,4 % | 62,5 % | 9 (28,1 %) | 0 (0,0 %) |
+| Argentina | 29 | 27,6 % | 31,0 % | 34,5 % | 37,9 % | 16 (55,2 %) | 2 (6,9 %) |
+| Australia | 27 | 63,0 % | 66,7 % | 70,4 % | 81,5 % | 5 (18,5 %) | 3 (11,1 %) |
+| Alemania | 22 | 68,2 % | 77,3 % | 68,2 % | 81,8 % | 2 (9,1 %) | 2 (9,1 %) |
+| Japón | 19 | 10,5 % | 15,8 % | 10,5 % | 15,8 % | 4 (21,1 %) | 3 (15,8 %) |
+| Reino Unido | 18 | 94,4 % | 94,4 % | 94,4 % | 94,4 % | 0 (0,0 %) | 0 (0,0 %) |
+| Singapur | 12 | 75,0 % | 75,0 % | 83,3 % | 83,3 % | 0 (0,0 %) | 0 (0,0 %) |
+| Portugal | 10 | 60,0 % | 100,0 % | 60,0 % | 100,0 % | 2 (20,0 %) | 0 (0,0 %) |
+| Kenia | 10 | 20,0 % | 30,0 % | 30,0 % | 40,0 % | 1 (10,0 %) | 0 (0,0 %) |
+| Sin país (coordenadas) | 10 | 60,0 % | 100,0 % | 60,0 % | 100,0 % | 0 (0,0 %) | 0 (0,0 %) |
+| Otros 52 países, con menos de ocho casos cada uno | 120 | 50,0 % | 67,5 % | 52,5 % | 71,7 % | 15 (12,5 %) | 5 (4,2 %) |
+
+### Por tipo (segundo juego)
+
+| | Casos | RC3 primero | RC4 primero | RC3 entre 5 | RC4 entre 5 | RC3 falsos exactos | RC4 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Restaurantes | 145 | 44,8 % | 54,5 % | 52,4 % | 64,1 % | 37 (25,5 %) | 11 (7,6 %) |
+| Pueblos, cumbres y lagos | 104 | 59,6 % | 69,2 % | 65,4 % | 77,9 % | 19 (18,3 %) | 5 (4,8 %) |
+| Comercios (censos) | 63 | 25,4 % | 33,3 % | 34,9 % | 39,7 % | 15 (23,8 %) | 2 (3,2 %) |
+| Direcciones con portal | 55 | 89,1 % | 90,9 % | 94,5 % | 96,4 % | 3 (5,5 %) | 0 (0,0 %) |
+| Estaciones | 35 | 71,4 % | 94,3 % | 80,0 % | 97,1 % | 2 (5,7 %) | 0 (0,0 %) |
+| Patrimonio mundial | 34 | 61,8 % | 94,1 % | 61,8 % | 94,1 % | 1 (2,9 %) | 0 (0,0 %) |
+| Salud | 26 | 7,7 % | 23,1 % | 7,7 % | 23,1 % | 1 (3,8 %) | 1 (3,8 %) |
+| Municipios | 24 | 83,3 % | 91,7 % | 91,7 % | 95,8 % | 2 (8,3 %) | 0 (0,0 %) |
+| Aeropuertos | 24 | 75,0 % | 87,5 % | 79,2 % | 91,7 % | 2 (8,3 %) | 0 (0,0 %) |
+| Monumentos | 24 | 54,2 % | 62,5 % | 70,8 % | 79,2 % | 5 (20,8 %) | 0 (0,0 %) |
+| Servicios | 15 | 40,0 % | 40,0 % | 46,7 % | 46,7 % | 1 (6,7 %) | 0 (0,0 %) |
+| Códigos postales | 12 | 100,0 % | 100,0 % | 100,0 % | 100,0 % | 0 (0,0 %) | 0 (0,0 %) |
+| Mercados | 11 | 72,7 % | 72,7 % | 81,8 % | 81,8 % | 0 (0,0 %) | 0 (0,0 %) |
+| Coordenadas | 10 | 60,0 % | 100,0 % | 60,0 % | 100,0 % | 0 (0,0 %) | 0 (0,0 %) |
+
+### Según si el sitio está en los paquetes de lugares, con su nombre y en su punto (segundo juego)
+
+| | Casos | RC3 primero | RC4 primero | RC3 entre 5 | RC4 entre 5 | RC3 falsos exactos | RC4 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Está | 320 | 72,8 % | 84,7 % | 80,9 % | 91,9 % | 43 (13,4 %) | 8 (2,5 %) |
+| No está | 185 | 12,4 % | 23,8 % | 17,3 % | 30,8 % | 42 (22,7 %) | 11 (5,9 %) |
+| No va en ellos: direcciones, códigos postales y coordenadas | 77 | 87,0 % | 93,5 % | 90,9 % | 97,4 % | 3 (3,9 %) | 0 (0,0 %) |
+
+### Por forma de escribirlo (segundo juego)
+
+| | Casos | RC3 primero | RC4 primero | RC3 entre 5 | RC4 entre 5 | RC3 falsos exactos | RC4 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| normal | 383 | 57,2 % | 68,7 % | 61,9 % | 75,2 % | 56 (14,6 %) | 13 (3,4 %) |
+| frase | 47 | 57,4 % | 66,0 % | 66,0 % | 74,5 % | 8 (17,0 %) | 3 (6,4 %) |
+| errata | 46 | 47,8 % | 58,7 % | 56,5 % | 63,0 % | 9 (19,6 %) | 2 (4,3 %) |
+| incompleto | 44 | 43,2 % | 54,5 % | 54,5 % | 59,1 % | 7 (15,9 %) | 0 (0,0 %) |
+| sin tildes | 44 | 59,1 % | 63,6 % | 68,2 % | 72,7 % | 6 (13,6 %) | 1 (2,3 %) |
+| otro idioma | 12 | 50,0 % | 83,3 % | 75,0 % | 100,0 % | 1 (8,3 %) | 0 (0,0 %) |
+| abreviatura | 6 | 66,7 % | 66,7 % | 66,7 % | 66,7 % | 1 (16,7 %) | 0 (0,0 %) |
+
+### Negocios que su registro da por cerrados (16; no cuentan en los cuadros de arriba)
+
+| | RC3 | RC4 |
+| --- | ---: | ---: |
+| No sale | 12 | 12 |
+| Sale marcado como cerrado | 0 | 0 |
+| Sale como si siguiera abierto | 4 | 4 |
+
+### Disponibilidad de los servicios
+
+| Servicio | Peticiones | Sin respuesta o con error |
+| --- | ---: | ---: |
+| paquetes de lugares | 18871 | 0 (0,0 %) |
+| photon.komoot.io | 454 | 15 (3,3 %) |
+| www.cartociudad.es | 398 | 0 (0,0 %) |
+| nominatim.openstreetmap.org | 348 | 1 (0,3 %) |
+| es.wikipedia.org | 237 | 0 (0,0 %) |
+| en.wikipedia.org | 195 | 0 (0,0 %) |
+| recherche-entreprises.api.gouv.fr | 68 | 0 (0,0 %) |
+| api.ratings.food.gov.uk | 44 | 0 (0,0 %) |
+| fr.wikipedia.org | 18 | 0 (0,0 %) |
+| data.geopf.fr | 16 | 0 (0,0 %) |
+| geocoding.geo.census.gov | 16 | 0 (0,0 %) |
+| api.postcodes.io | 12 | 0 (0,0 %) |
+| ja.wikipedia.org | 11 | 0 (0,0 %) |
+| it.wikipedia.org | 10 | 0 (0,0 %) |
+| api.pdok.nl | 4 | 0 (0,0 %) |
+| ws.geonorge.no | 3 | 0 (0,0 %) |
+| de.wikipedia.org | 2 | 0 (0,0 %) |
+| ro.wikipedia.org | 1 | 0 (0,0 %) |
 <!-- /precintado2 -->
 
 ### El primer juego precintado, con el buscador de antes de abrirlo
 
 <!-- precintado1 -->
+Pasada del 2026-12-29 a las 03:45 UTC, 606 casos, 236 países con paquete de lugares.
+
+### Calidad y tiempos (primer juego)
+
+| | RC3 | RC4 |
+| --- | ---: | ---: |
+| El primero es el correcto | 320 (52,8 %) | 355 (58,6 %) |
+| Está entre los cinco primeros | 351 (57,9 %) | 397 (65,5 %) |
+| El buscador se presenta seguro del primero | 372 (61,4 %) | 257 (42,4 %) |
+| Falsos exactos: seguro del primero, y no es ese | 92 (15,2 %) | 28 (4,6 %) |
+| Cuando se presenta seguro, acierta | 75,3 % | 89,1 % |
+| Con la vara de la RC3: primero correcto por su nombre principal | 310 (51,2 %) | 340 (56,1 %) |
+| Con la vara de la RC3: falsos exactos | 100 (16,5 %) | 108 (17,8 %) |
+| Mismo nombre en otro sitio, sin avisar de que está lejos | 54 (8,9 %) | 20 (3,3 %) |
+| Sin ningún resultado | 89 (14,7 %) | 29 (4,8 %) |
+| Tiempo hasta el primer resultado (mediana) | 0,21 s | 0,23 s |
+| Tiempo hasta el resultado buscado (mediana) | 0,22 s | 0,26 s |
+| Tiempo hasta el resultado buscado (percentil 90) | 0,73 s | 0,82 s |
+| Tiempo total (mediana) | 0,81 s | 1,25 s |
+| Tiempo total (percentil 90) | 1,92 s | 2,71 s |
+| Peticiones por búsqueda (media) | 18,0 | 35,8 |
+| Búsquedas con error o sin acabar en 25 s | 0 | 0 |
+
+### Mercados principales y resto del mundo (primer juego)
+
+| | Casos | RC3 primero | RC4 primero | RC3 entre 5 | RC4 entre 5 | RC3 falsos exactos | RC4 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| España, Portugal, Francia, Italia, Alemania, Reino Unido y Estados Unidos | 375 | 57,1 % | 61,6 % | 61,9 % | 68,3 % | 48 (12,8 %) | 15 (4,0 %) |
+| Resto del mundo | 231 | 45,9 % | 53,7 % | 51,5 % | 61,0 % | 44 (19,0 %) | 13 (5,6 %) |
+
+### Por continente (primer juego)
+
+| | Casos | RC3 primero | RC4 primero | RC3 entre 5 | RC4 entre 5 | RC3 falsos exactos | RC4 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Europa | 312 | 62,8 % | 67,9 % | 66,7 % | 74,7 % | 32 (10,3 %) | 10 (3,2 %) |
+| América | 149 | 40,3 % | 45,0 % | 46,3 % | 50,3 % | 37 (24,8 %) | 8 (5,4 %) |
+| Asia | 59 | 44,1 % | 52,5 % | 54,2 % | 62,7 % | 11 (18,6 %) | 5 (8,5 %) |
+| África | 42 | 26,2 % | 40,5 % | 28,6 % | 52,4 % | 3 (7,1 %) | 2 (4,8 %) |
+| Oceanía | 34 | 61,8 % | 64,7 % | 70,6 % | 70,6 % | 9 (26,5 %) | 3 (8,8 %) |
+
+### Por país (primer juego)
+
+| | Casos | RC3 primero | RC4 primero | RC3 entre 5 | RC4 entre 5 | RC3 falsos exactos | RC4 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| España | 142 | 65,5 % | 66,9 % | 70,4 % | 73,9 % | 6 (4,2 %) | 4 (2,8 %) |
+| Estados Unidos | 98 | 40,8 % | 43,9 % | 46,9 % | 50,0 % | 18 (18,4 %) | 5 (5,1 %) |
+| Francia | 74 | 66,2 % | 75,7 % | 70,3 % | 82,4 % | 11 (14,9 %) | 1 (1,4 %) |
+| Italia | 33 | 30,3 % | 39,4 % | 33,3 % | 48,5 % | 10 (30,3 %) | 3 (9,1 %) |
+| Argentina | 29 | 20,7 % | 20,7 % | 31,0 % | 27,6 % | 19 (65,5 %) | 3 (10,3 %) |
+| Australia | 28 | 71,4 % | 75,0 % | 75,0 % | 78,6 % | 5 (17,9 %) | 2 (7,1 %) |
+| Japón | 18 | 22,2 % | 22,2 % | 22,2 % | 22,2 % | 6 (33,3 %) | 4 (22,2 %) |
+| Reino Unido | 12 | 91,7 % | 91,7 % | 91,7 % | 91,7 % | 0 (0,0 %) | 0 (0,0 %) |
+| Singapur | 12 | 41,7 % | 50,0 % | 66,7 % | 75,0 % | 1 (8,3 %) | 0 (0,0 %) |
+| India | 10 | 70,0 % | 80,0 % | 70,0 % | 80,0 % | 1 (10,0 %) | 1 (10,0 %) |
+| Nigeria | 10 | 10,0 % | 10,0 % | 10,0 % | 10,0 % | 1 (10,0 %) | 0 (0,0 %) |
+| Sin país (coordenadas) | 10 | 60,0 % | 60,0 % | 60,0 % | 60,0 % | 0 (0,0 %) | 0 (0,0 %) |
+| Portugal | 9 | 44,4 % | 66,7 % | 55,6 % | 77,8 % | 3 (33,3 %) | 2 (22,2 %) |
+| Otros 44 países, con menos de ocho casos cada uno | 121 | 52,9 % | 65,3 % | 57,9 % | 74,4 % | 11 (9,1 %) | 3 (2,5 %) |
+
+### Por tipo (primer juego)
+
+| | Casos | RC3 primero | RC4 primero | RC3 entre 5 | RC4 entre 5 | RC3 falsos exactos | RC4 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Restaurantes | 138 | 42,0 % | 46,4 % | 46,4 % | 52,2 % | 42 (30,4 %) | 11 (8,0 %) |
+| Pueblos, cumbres y lagos | 104 | 56,7 % | 67,3 % | 63,5 % | 76,9 % | 14 (13,5 %) | 5 (4,8 %) |
+| Comercios (censos) | 64 | 28,1 % | 31,2 % | 32,8 % | 34,4 % | 17 (26,6 %) | 5 (7,8 %) |
+| Direcciones con portal | 55 | 80,0 % | 87,3 % | 81,8 % | 89,1 % | 1 (1,8 %) | 1 (1,8 %) |
+| Patrimonio mundial | 40 | 60,0 % | 70,0 % | 67,5 % | 77,5 % | 7 (17,5 %) | 3 (7,5 %) |
+| Estaciones | 36 | 72,2 % | 77,8 % | 77,8 % | 86,1 % | 4 (11,1 %) | 1 (2,8 %) |
+| Monumentos | 28 | 39,3 % | 42,9 % | 53,6 % | 57,1 % | 2 (7,1 %) | 2 (7,1 %) |
+| Salud | 26 | 15,4 % | 23,1 % | 15,4 % | 38,5 % | 1 (3,8 %) | 0 (0,0 %) |
+| Aeropuertos | 24 | 87,5 % | 87,5 % | 91,7 % | 91,7 % | 2 (8,3 %) | 0 (0,0 %) |
+| Municipios | 24 | 87,5 % | 95,8 % | 87,5 % | 95,8 % | 1 (4,2 %) | 0 (0,0 %) |
+| Servicios | 24 | 58,3 % | 58,3 % | 62,5 % | 70,8 % | 0 (0,0 %) | 0 (0,0 %) |
+| Alojamiento rural | 16 | 25,0 % | 25,0 % | 25,0 % | 25,0 % | 0 (0,0 %) | 0 (0,0 %) |
+| Mercados | 12 | 41,7 % | 50,0 % | 66,7 % | 75,0 % | 1 (8,3 %) | 0 (0,0 %) |
+| Coordenadas | 10 | 60,0 % | 60,0 % | 60,0 % | 60,0 % | 0 (0,0 %) | 0 (0,0 %) |
+| Códigos postales | 5 | 100,0 % | 100,0 % | 100,0 % | 100,0 % | 0 (0,0 %) | 0 (0,0 %) |
+
+### Por forma de escribirlo (primer juego)
+
+| | Casos | RC3 primero | RC4 primero | RC3 entre 5 | RC4 entre 5 | RC3 falsos exactos | RC4 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| normal | 370 | 55,1 % | 61,6 % | 60,0 % | 67,3 % | 63 (17,0 %) | 21 (5,7 %) |
+| incompleto | 55 | 38,2 % | 45,5 % | 50,9 % | 58,2 % | 10 (18,2 %) | 1 (1,8 %) |
+| frase | 54 | 40,7 % | 51,9 % | 48,1 % | 63,0 % | 10 (18,5 %) | 2 (3,7 %) |
+| errata | 54 | 46,3 % | 50,0 % | 46,3 % | 53,7 % | 3 (5,6 %) | 0 (0,0 %) |
+| sin tildes | 53 | 66,0 % | 64,2 % | 67,9 % | 71,7 % | 5 (9,4 %) | 3 (5,7 %) |
+| otro idioma | 13 | 69,2 % | 69,2 % | 69,2 % | 76,9 % | 0 (0,0 %) | 0 (0,0 %) |
+| abreviatura | 7 | 57,1 % | 57,1 % | 71,4 % | 71,4 % | 1 (14,3 %) | 1 (14,3 %) |
+
+### Negocios que su registro da por cerrados (18; no cuentan en los cuadros de arriba)
+
+| | RC3 | RC4 |
+| --- | ---: | ---: |
+| No sale | 13 | 13 |
+| Sale marcado como cerrado | 0 | 0 |
+| Sale como si siguiera abierto | 5 | 5 |
+
+### Disponibilidad de los servicios
+
+| Servicio | Peticiones | Sin respuesta o con error |
+| --- | ---: | ---: |
+| paquetes de lugares | 19679 | 6 (0,0 %) |
+| www.cartociudad.es | 497 | 8 (1,6 %) |
+| photon.komoot.io | 455 | 22 (4,8 %) |
+| nominatim.openstreetmap.org | 411 | 0 (0,0 %) |
+| es.wikipedia.org | 246 | 0 (0,0 %) |
+| en.wikipedia.org | 210 | 0 (0,0 %) |
+| recherche-entreprises.api.gouv.fr | 73 | 0 (0,0 %) |
+| api.ratings.food.gov.uk | 65 | 0 (0,0 %) |
+| data.geopf.fr | 18 | 0 (0,0 %) |
+| fr.wikipedia.org | 16 | 0 (0,0 %) |
+| geocoding.geo.census.gov | 14 | 0 (0,0 %) |
+| ja.wikipedia.org | 12 | 0 (0,0 %) |
+| it.wikipedia.org | 6 | 0 (0,0 %) |
+| api.postcodes.io | 5 | 0 (0,0 %) |
+| api.pdok.nl | 4 | 0 (0,0 %) |
+| ws.geonorge.no | 3 | 0 (0,0 %) |
+| sv.wikipedia.org | 1 | 0 (0,0 %) |
+| tr.wikipedia.org | 1 | 0 (0,0 %) |
 <!-- /precintado1 -->
 
 ## 4. Resultados con el banco de la RC3
@@ -72,6 +328,122 @@ publican igual para todos.
 La validación de este banco ya no es ciega. Se da entera para poder comparar con la cifra que publicó la RC3 (82,6 % a la primera, 86,2 % entre cinco y 25 falsos exactos).
 
 <!-- banco -->
+Pasada del 2026-12-29 a las 08:54 UTC, 500 casos, 236 países con paquete de lugares.
+
+### Resultado
+
+| | Casos | RC3 primero | RC4 primero | RC3 entre 5 | RC4 entre 5 | RC3 falsos exactos | RC4 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Validación de la RC3 (ya vista: no es independiente) | 311 | 85,9 % | 91,6 % | 89,1 % | 93,6 % | 19 (6,1 %) | 4 (1,3 %) |
+| Desarrollo | 189 | 88,9 % | 92,1 % | 91,0 % | 94,7 % | 8 (4,2 %) | 3 (1,6 %) |
+| Total | 500 | 87,0 % | 91,8 % | 89,8 % | 94,0 % | 27 (5,4 %) | 7 (1,4 %) |
+
+### Calidad y tiempos (validación de la RC3)
+
+| | RC3 | RC4 |
+| --- | ---: | ---: |
+| El primero es el correcto | 267 (85,9 %) | 285 (91,6 %) |
+| Está entre los cinco primeros | 277 (89,1 %) | 291 (93,6 %) |
+| El buscador se presenta seguro del primero | 273 (87,8 %) | 226 (72,7 %) |
+| Falsos exactos: seguro del primero, y no es ese | 19 (6,1 %) | 4 (1,3 %) |
+| Cuando se presenta seguro, acierta | 93,0 % | 98,2 % |
+| Con la vara de la RC3: primero correcto por su nombre principal | 260 (83,6 %) | 274 (88,1 %) |
+| Con la vara de la RC3: falsos exactos | 24 (7,7 %) | 23 (7,4 %) |
+| Mismo nombre en otro sitio, sin avisar de que está lejos | 9 (2,9 %) | 2 (0,6 %) |
+| Sin ningún resultado | 15 (4,8 %) | 4 (1,3 %) |
+| Tiempo hasta el primer resultado (mediana) | 0,20 s | 0,24 s |
+| Tiempo hasta el resultado buscado (mediana) | 0,21 s | 0,24 s |
+| Tiempo hasta el resultado buscado (percentil 90) | 0,67 s | 0,71 s |
+| Tiempo total (mediana) | 0,61 s | 0,77 s |
+| Tiempo total (percentil 90) | 1,47 s | 2,01 s |
+| Peticiones por búsqueda (media) | 16,8 | 27,7 |
+| Búsquedas con error o sin acabar en 25 s | 0 | 0 |
+
+### Mercados principales y resto del mundo (validación de la RC3)
+
+| | Casos | RC3 primero | RC4 primero | RC3 entre 5 | RC4 entre 5 | RC3 falsos exactos | RC4 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| España, Portugal, Francia, Italia, Alemania, Reino Unido y Estados Unidos | 255 | 88,6 % | 92,2 % | 91,8 % | 93,7 % | 14 (5,5 %) | 2 (0,8 %) |
+| Resto del mundo | 56 | 73,2 % | 89,3 % | 76,8 % | 92,9 % | 5 (8,9 %) | 2 (3,6 %) |
+
+### Por continente (validación de la RC3)
+
+| | Casos | RC3 primero | RC4 primero | RC3 entre 5 | RC4 entre 5 | RC3 falsos exactos | RC4 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Europa | 255 | 89,4 % | 94,5 % | 91,4 % | 95,3 % | 10 (3,9 %) | 2 (0,8 %) |
+| América | 36 | 72,2 % | 77,8 % | 83,3 % | 86,1 % | 6 (16,7 %) | 1 (2,8 %) |
+| Asia | 12 | 75,0 % | 83,3 % | 75,0 % | 83,3 % | 2 (16,7 %) | 1 (8,3 %) |
+| África | 7 | 57,1 % | 85,7 % | 57,1 % | 85,7 % | 0 (0,0 %) | 0 (0,0 %) |
+| Oceanía | 1 | 0,0 % | 0,0 % | 100,0 % | 100,0 % | 1 (100,0 %) | 0 (0,0 %) |
+
+### Por país (validación de la RC3)
+
+| | Casos | RC3 primero | RC4 primero | RC3 entre 5 | RC4 entre 5 | RC3 falsos exactos | RC4 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| España | 190 | 90,0 % | 93,7 % | 92,1 % | 94,2 % | 8 (4,2 %) | 2 (1,1 %) |
+| Estados Unidos | 26 | 73,1 % | 73,1 % | 84,6 % | 84,6 % | 4 (15,4 %) | 0 (0,0 %) |
+| Francia | 26 | 92,3 % | 96,2 % | 96,2 % | 96,2 % | 2 (7,7 %) | 0 (0,0 %) |
+| Países Bajos | 10 | 90,0 % | 90,0 % | 90,0 % | 100,0 % | 0 (0,0 %) | 0 (0,0 %) |
+| Reino Unido | 10 | 100,0 % | 100,0 % | 100,0 % | 100,0 % | 0 (0,0 %) | 0 (0,0 %) |
+| Otros 35 países, con menos de ocho casos cada uno | 49 | 69,4 % | 89,8 % | 73,5 % | 91,8 % | 5 (10,2 %) | 2 (4,1 %) |
+
+### Por tipo (validación de la RC3)
+
+| | Casos | RC3 primero | RC4 primero | RC3 entre 5 | RC4 entre 5 | RC3 falsos exactos | RC4 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Comercios (censos) | 75 | 92,0 % | 92,0 % | 94,7 % | 93,3 % | 3 (4,0 %) | 1 (1,3 %) |
+| Direcciones con portal | 43 | 93,0 % | 100,0 % | 100,0 % | 100,0 % | 2 (4,7 %) | 0 (0,0 %) |
+| Patrimonio mundial | 41 | 68,3 % | 90,2 % | 68,3 % | 92,7 % | 2 (4,9 %) | 2 (4,9 %) |
+| Estaciones | 35 | 91,4 % | 91,4 % | 91,4 % | 91,4 % | 3 (8,6 %) | 1 (2,9 %) |
+| Restaurantes | 27 | 81,5 % | 88,9 % | 92,6 % | 96,3 % | 4 (14,8 %) | 0 (0,0 %) |
+| Municipios | 20 | 90,0 % | 100,0 % | 90,0 % | 100,0 % | 1 (5,0 %) | 0 (0,0 %) |
+| Aeropuertos | 15 | 80,0 % | 86,7 % | 93,3 % | 93,3 % | 3 (20,0 %) | 0 (0,0 %) |
+| Monumentos | 9 | 77,8 % | 77,8 % | 77,8 % | 77,8 % | 1 (11,1 %) | 0 (0,0 %) |
+| Polígonos industriales | 9 | 33,3 % | 33,3 % | 33,3 % | 44,4 % | 0 (0,0 %) | 0 (0,0 %) |
+| Alojamientos | 9 | 88,9 % | 100,0 % | 88,9 % | 100,0 % | 0 (0,0 %) | 0 (0,0 %) |
+| Códigos postales | 7 | 100,0 % | 100,0 % | 100,0 % | 100,0 % | 0 (0,0 %) | 0 (0,0 %) |
+| Museos | 7 | 100,0 % | 100,0 % | 100,0 % | 100,0 % | 0 (0,0 %) | 0 (0,0 %) |
+| Salud | 6 | 100,0 % | 100,0 % | 100,0 % | 100,0 % | 0 (0,0 %) | 0 (0,0 %) |
+| Deporte | 5 | 100,0 % | 100,0 % | 100,0 % | 100,0 % | 0 (0,0 %) | 0 (0,0 %) |
+| Bibliotecas | 3 | 100,0 % | 100,0 % | 100,0 % | 100,0 % | 0 (0,0 %) | 0 (0,0 %) |
+
+### Por forma de escribirlo (validación de la RC3)
+
+| | Casos | RC3 primero | RC4 primero | RC3 entre 5 | RC4 entre 5 | RC3 falsos exactos | RC4 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| normal | 199 | 87,9 % | 91,5 % | 91,0 % | 93,5 % | 12 (6,0 %) | 3 (1,5 %) |
+| sin tildes | 29 | 96,6 % | 96,6 % | 96,6 % | 96,6 % | 1 (3,4 %) | 1 (3,4 %) |
+| frase | 28 | 82,1 % | 89,3 % | 85,7 % | 92,9 % | 1 (3,6 %) | 0 (0,0 %) |
+| incompleto | 26 | 73,1 % | 88,5 % | 76,9 % | 88,5 % | 3 (11,5 %) | 0 (0,0 %) |
+| errata | 23 | 69,6 % | 91,3 % | 78,3 % | 95,7 % | 2 (8,7 %) | 0 (0,0 %) |
+| abreviatura | 6 | 100,0 % | 100,0 % | 100,0 % | 100,0 % | 0 (0,0 %) | 0 (0,0 %) |
+
+### Según de dónde sale la verdad del caso
+
+| | Casos | RC3 primero | RC4 primero | RC3 entre 5 | RC4 entre 5 | RC3 falsos exactos | RC4 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Registros que Atajo no usa para sus datos | 185 | 81,6 % | 88,1 % | 83,8 % | 90,8 % | 12 (6,5 %) | 3 (1,6 %) |
+| Registros que ya están en los paquetes | 126 | 92,1 % | 96,8 % | 96,8 % | 97,6 % | 7 (5,6 %) | 1 (0,8 %) |
+
+### Disponibilidad de los servicios
+
+| Servicio | Peticiones | Sin respuesta o con error |
+| --- | ---: | ---: |
+| paquetes de lugares | 12727 | 0 (0,0 %) |
+| www.cartociudad.es | 567 | 0 (0,0 %) |
+| nominatim.openstreetmap.org | 149 | 0 (0,0 %) |
+| es.wikipedia.org | 79 | 0 (0,0 %) |
+| en.wikipedia.org | 72 | 0 (0,0 %) |
+| photon.komoot.io | 41 | 23 (56,1 %) |
+| data.geopf.fr | 16 | 0 (0,0 %) |
+| recherche-entreprises.api.gouv.fr | 15 | 0 (0,0 %) |
+| api.pdok.nl | 12 | 0 (0,0 %) |
+| api.ratings.food.gov.uk | 11 | 0 (0,0 %) |
+| api.postcodes.io | 9 | 0 (0,0 %) |
+| fr.wikipedia.org | 4 | 0 (0,0 %) |
+| de.wikipedia.org | 1 | 0 (0,0 %) |
+| cs.wikipedia.org | 1 | 0 (0,0 %) |
+| pt.wikipedia.org | 1 | 0 (0,0 %) |
 <!-- /banco -->
 
 ## 5. Lo que enseñó el primer juego
@@ -98,7 +470,17 @@ mirándolo. La que vale es la del segundo.
 
 ## 6. Según la conexión
 
-⟦red⟧
+Las 500 búsquedas conocidas, con los mismos paquetes para las dos versiones:
+
+| | RC3 primero | RC4 primero | RC3 entre 5 | RC4 entre 5 | RC3 falsos exactos | RC4 falsos exactos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Con todos los servicios | 87,0 % | **91,8 %** | 89,8 % | **94,0 %** | 27 (5,4 %) | **7 (1,4 %)** |
+| Con todos los servicios de fuera caídos | 74,6 % | **79,0 %** | 78,0 % | **82,8 %** | 24 (4,8 %) | **6 (1,2 %)** |
+| Sin conexión, con los lugares descargados | 66,8 % | **77,4 %** | 70,0 % | **81,2 %** | 23 (4,6 %) | **7 (1,4 %)** |
+
+**Si se caen todos los servicios de terceros, el buscador sigue**: pierde sobre todo direcciones con portal, que salen de los callejeros oficiales. Sin conexión la aplicación
+las busca en la zona de mapa descargada, y este banco no la incluye: ahí la cifra de verdad es algo mejor que la de la tabla. Se han usado las conocidas, y no las precintadas,
+porque se comparan condiciones, no aciertos.
 
 ## 7. Tipos de sitio desde el buscador
 

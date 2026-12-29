@@ -36,6 +36,14 @@ una versión nueva, lo siguiente que se lea ya sale de ella.
 | DENUE, INEGI (México) | 5,5 millones de establecimientos | Términos de libre uso, citando la fuente | Dos veces al año |
 | USDA, Nueva York (Estados Unidos) | Tiendas de alimentación de todo el país; restaurantes y tiendas de Nueva York | Dominio público y sin condiciones | Periódica |
 | Montréal, Vancouver y Calgary (Canadá) | Comercios con licencia | CC BY 4.0 y Open Government Licence de cada ciudad | Periódica |
+| Puntos de recarga de Francia (IRVE, data.gouv.fr) | Los de acceso libre, con conectores, potencia y horario | Licence Ouverte 2.0 | A diario |
+| Puntos de recarga de Alemania (Bundesnetzagentur) | Los públicos, con conectores y potencia | CC BY 4.0 | Mensual |
+| Gasolineras de Italia (Ministero delle Imprese) | Las que están en activo, con su marca | IODL 2.0 | A diario |
+| París, Milán y València | Locales con terraza; bares, restaurantes y tiendas históricas; monumentos | ODbL, CC BY 4.0 y CC BY 4.0 | De diaria a mensual |
+| San Francisco, Austin y Boston (Estados Unidos) | Comercios y hostelería registrados o inspeccionados | PDDL, dominio público y PDDL | A diario |
+| Melbourne, Buenos Aires y Singapur | Locales del censo de la ciudad; oferta gastronómica; centros de comida | CC BY 4.0, CC BY 2.5 AR y Singapore Open Data Licence | Anual, sin fecha y periódica |
+| Permisos de alimentación de Japón (BODIK) | Restaurantes, cafés y tiendas de los municipios que los publican con su posición | CC BY | Según el municipio |
+| Centros públicos de salud del África subsahariana (KEMRI-Wellcome) | Hospitales y centros de salud de 49 países | CC BY 4.0 | De 2019 |
 | Censo de locales de Madrid | Locales abiertos **y cerrados**, con actividad | CC BY 4.0 | A diario |
 | Censo comercial de Barcelona (2024) | Locales en activo | CC BY 4.0 | Por ediciones |
 | Restaurantes y alojamientos de Euskadi | Turismo | CC BY 4.0 | Periódica |

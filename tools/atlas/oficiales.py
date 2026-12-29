@@ -347,9 +347,10 @@ if __name__ == '__main__':
     out, cc = sys.argv[1], sys.argv[2].upper()
     os.makedirs(out, exist_ok=True)
     sys.path.insert(0, AQUI)
+    from ciudades import MAS
     from registros import REGISTROS
     with open(f'{out}/of-{cc}.ndjson', 'w', encoding='utf-8') as f:
-        for s in SOURCES.get(cc, []) + REGISTROS.get(cc, []):
+        for s in SOURCES.get(cc, []) + REGISTROS.get(cc, []) + MAS.get(cc, []):
             leer(s, cc, f'{out}/{s.__name__}.ndjson', out)
             with open(f'{out}/{s.__name__}.ndjson', encoding='utf-8') as g:
                 shutil.copyfileobj(g, f)

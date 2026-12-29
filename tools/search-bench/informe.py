@@ -52,7 +52,7 @@ def calidad(l):
 
 
 TIPO = {'comercio': 'Comercios (censos)', 'restaurante': 'Restaurantes', 'alojamiento': 'Alojamientos', 'direccion': 'Direcciones con portal', 'estacion': 'Estaciones', 'municipio': 'Municipios', 'poligono': 'Polígonos industriales', 'patrimonio': 'Patrimonio mundial', 'aeropuerto': 'Aeropuertos', 'museo': 'Museos', 'monumento': 'Monumentos', 'salud': 'Salud', 'deporte': 'Deporte', 'biblioteca': 'Bibliotecas', 'codigo postal': 'Códigos postales', 'servicio': 'Servicios', 'rural': 'Alojamiento rural', 'lugar': 'Pueblos, cumbres y lagos', 'mercado': 'Mercados', 'coordenadas': 'Coordenadas', 'cerrado': 'Cerrados'}
-NOMBRE = {'ES': 'España', 'PT': 'Portugal', 'FR': 'Francia', 'IT': 'Italia', 'DE': 'Alemania', 'GB': 'Reino Unido', 'US': 'Estados Unidos', 'NL': 'Países Bajos', 'AR': 'Argentina', 'AU': 'Australia', 'NG': 'Nigeria', 'SG': 'Singapur', 'MX': 'México', 'JP': 'Japón', 'BR': 'Brasil', 'CA': 'Canadá', '--': 'Sin país (coordenadas)'}
+NOMBRE = {'ES': 'España', 'PT': 'Portugal', 'FR': 'Francia', 'IT': 'Italia', 'DE': 'Alemania', 'GB': 'Reino Unido', 'US': 'Estados Unidos', 'NL': 'Países Bajos', 'AR': 'Argentina', 'AU': 'Australia', 'NG': 'Nigeria', 'SG': 'Singapur', 'KE': 'Kenia', 'ZA': 'Sudáfrica', 'IN': 'India', 'GH': 'Ghana', 'TZ': 'Tanzania', 'UG': 'Uganda', 'CO': 'Colombia', 'GR': 'Grecia', 'PL': 'Polonia', 'MA': 'Marruecos', 'TR': 'Turquía', 'NZ': 'Nueva Zelanda', 'MX': 'México', 'JP': 'Japón', 'BR': 'Brasil', 'CA': 'Canadá', '--': 'Sin país (coordenadas)'}
 PROPIAS = {'Censo de locales y actividades, Ayuntamiento de Madrid', 'Censo de locales en planta baja, Ajuntament de Barcelona', 'Open Data Euskadi, recursos turísticos', 'OurAirports'}
 
 
