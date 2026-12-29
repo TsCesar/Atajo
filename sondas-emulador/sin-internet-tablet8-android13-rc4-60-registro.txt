@@ -1,0 +1,200 @@
+12-29 17:41:52.538 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:41:52.775 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:41:53.537 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:41:53.759 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:41:54.555 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:41:54.761 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:41:55.538 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:41:55.758 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:41:56.545 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:41:56.763 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:41:57.542 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:41:57.755 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:41:58.548 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:41:58.763 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:41:59.540 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:41:59.673 I/MediaFocusControl(  480): requestAudioFocus() from uid/pid 10174/3800 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@fd08b92app.atajo.Voice$1@b3e1963 callingPack=app.atajo.eval req=3 flags=0x0 sdk=36
+12-29 17:41:59.762 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:00.543 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:00.762 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:01.547 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:01.762 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:02.547 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:02.757 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:03.541 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:03.759 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:04.550 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:04.759 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:05.593 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:05.762 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:06.554 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:06.757 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:07.544 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:07.764 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:08.545 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:08.773 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:09.463 I/MediaFocusControl(  480): abandonAudioFocus() from uid/pid 10174/3800 clientId=android.media.AudioManager@fd08b92app.atajo.Voice$1@b3e1963
+12-29 17:42:09.545 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:09.755 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:10.550 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:10.765 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:11.555 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:11.776 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:12.546 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:12.764 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:13.542 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:13.766 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:14.542 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:14.766 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:15.545 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:15.760 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:16.548 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:16.769 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:17.543 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:17.779 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:18.547 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:18.761 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:19.563 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:19.772 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:20.552 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:20.684 I/MediaFocusControl(  480): requestAudioFocus() from uid/pid 10174/3800 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@fd08b92app.atajo.Voice$1@b3e1963 callingPack=app.atajo.eval req=3 flags=0x0 sdk=36
+12-29 17:42:20.779 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:21.552 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:21.770 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:22.551 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:22.785 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:23.486 I/app.atajo.eval( 3800): Explicit concurrent copying GC freed 20818(1136KB) AllocSpace objects, 32(656KB) LOS objects, 49% free, 2708KB/5417KB, paused 33us,15us total 13.788ms
+12-29 17:42:23.550 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:23.762 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:24.559 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:24.772 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:25.556 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:25.768 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:26.550 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:26.780 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:26.936 I/MediaFocusControl(  480): abandonAudioFocus() from uid/pid 10174/3800 clientId=android.media.AudioManager@fd08b92app.atajo.Voice$1@b3e1963
+12-29 17:42:27.551 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:27.604 I/MediaFocusControl(  480): requestAudioFocus() from uid/pid 10174/3800 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@fd08b92app.atajo.Voice$1@b3e1963 callingPack=app.atajo.eval req=3 flags=0x0 sdk=36
+12-29 17:42:27.771 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:28.550 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:28.763 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:29.552 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:29.782 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:30.549 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:30.779 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:31.563 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:31.769 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:32.555 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:32.781 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:33.551 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:33.782 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:34.552 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:34.639 I/MediaFocusControl(  480): abandonAudioFocus() from uid/pid 10174/3800 clientId=android.media.AudioManager@fd08b92app.atajo.Voice$1@b3e1963
+12-29 17:42:34.781 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:35.556 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:35.782 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:36.554 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:36.791 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:37.564 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:37.778 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:38.554 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:38.772 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:39.557 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:39.773 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:40.556 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:40.779 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:41.554 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:41.772 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:42.564 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:42.779 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:43.554 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:43.778 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:44.557 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:44.776 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:45.591 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:45.772 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:46.564 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:46.782 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:47.558 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:47.657 I/MediaFocusControl(  480): requestAudioFocus() from uid/pid 10174/3800 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@fd08b92app.atajo.Voice$1@b3e1963 callingPack=app.atajo.eval req=3 flags=0x0 sdk=36
+12-29 17:42:47.803 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:48.572 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:48.781 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:49.576 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:49.785 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:50.570 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:50.787 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:51.082 I/MediaFocusControl(  480): abandonAudioFocus() from uid/pid 10174/3800 clientId=android.media.AudioManager@fd08b92app.atajo.Voice$1@b3e1963
+12-29 17:42:51.567 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:51.797 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:52.573 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:52.780 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:53.575 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:53.783 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:54.571 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:54.781 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:55.577 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:55.735 I/MediaFocusControl(  480): requestAudioFocus() from uid/pid 10174/3800 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@fd08b92app.atajo.Voice$1@b3e1963 callingPack=app.atajo.eval req=3 flags=0x0 sdk=36
+12-29 17:42:55.789 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:56.574 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:56.787 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:57.584 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:57.794 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:58.206 D/CoreBackPreview(  480): Window{573e17e u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@aa710cb, mPriority=-1}
+12-29 17:42:58.288 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:58.301 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:58.323 D/CoreBackPreview(  480): Window{573e17e u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@16987f2, mPriority=0}
+12-29 17:42:58.353 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:58.459 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:58.572 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:58.660 W/Atajo   ( 3800): HTTP java.net.UnknownHostException: Unable to resolve host "tipi.bison-fute.gouv.fr": No address associated with hostname https://tipi.bison-fute.gouv.fr/bison-fute-ouvert/publicationsDIR/Evenementiel-DIR/grt/RRN/content.xml
+12-29 17:42:58.660 I/AtajoRed( 3800): 1244455 cola 5 tarda 1 estado 0 offline https://tipi.bison-fute.gouv.fr/bison-fute-ouvert/publicationsDIR/Evenementiel-DIR/grt/RRN/content.xml
+12-29 17:42:58.791 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:59.217 I/MediaFocusControl(  480): abandonAudioFocus() from uid/pid 10174/3800 clientId=android.media.AudioManager@fd08b92app.atajo.Voice$1@b3e1963
+12-29 17:42:59.360 I/ActivityTaskManager(  480): START u0 {act=android.intent.action.VIEW dat=geo: flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
+12-29 17:42:59.570 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:42:59.697 I/app.atajo.eval( 3800): Background young concurrent copying GC freed 30573(1627KB) AllocSpace objects, 41(848KB) LOS objects, 46% free, 2900KB/5417KB, paused 21us,18us total 132.596ms
+12-29 17:42:59.815 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:00.516 W/Atajo   ( 3800): HTTP java.net.UnknownHostException: Unable to resolve host "tipi.bison-fute.gouv.fr": No address associated with hostname https://tipi.bison-fute.gouv.fr/bison-fute-ouvert/publicationsDIR/Evenementiel-DIR/grt/RRN/content.xml
+12-29 17:43:00.525 I/AtajoRed( 3800): 1246277 cola 39 tarda 10 estado 0 offline https://tipi.bison-fute.gouv.fr/bison-fute-ouvert/publicationsDIR/Evenementiel-DIR/grt/RRN/content.xml
+12-29 17:43:00.570 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:00.787 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:01.571 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:01.788 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:02.572 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:02.788 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:03.573 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:03.788 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:04.572 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:04.787 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:05.572 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:05.787 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:06.572 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:06.786 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:07.573 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:07.789 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:08.572 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:08.787 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:09.573 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:09.787 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:10.576 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:10.787 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:11.573 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:11.789 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:12.573 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:12.786 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:13.573 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:13.786 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:14.573 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:14.787 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:15.575 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:15.786 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:16.575 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:16.789 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:17.574 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:17.787 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:18.575 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:18.789 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:19.575 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:19.789 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
+12-29 17:43:20.577 W/AlarmManager(  480): Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda10@476abf7
