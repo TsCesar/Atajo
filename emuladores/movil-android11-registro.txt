@@ -1,53 +1,74 @@
-12-29 02:56:43.365 I/anhw    ( 1144): Scheduling Phenotype for a PhenotypeSyncImmediately(6, org.chromium.net.cronet) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
-12-29 02:56:45.789 I/MediaProvider( 1627): Invalidating LocalCallingIdentity cache for package app.atajo.eval. Reason: package android.intent.action.PACKAGE_ADDED
-12-29 02:56:45.793 I/GsaVoiceInteractionSrv( 1635): O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 (has extras) }
-12-29 02:56:45.799 D/AvrcpMediaPlayerList(  693): Name of package changed: app.atajo.eval
-12-29 02:56:45.855 W/GCM     ( 1144): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
-12-29 02:56:45.855 W/GCM     ( 1144): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
-12-29 02:56:45.894 D/AvrcpMediaPlayerList(  693): Name of package changed: app.atajo.eval
-12-29 02:56:45.910 I/Fitness ( 1144): OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:app.atajo.eval flg=0x5000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
-12-29 02:56:45.947 I/ActivityTaskManager(  497): START u0 {flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
-12-29 02:56:45.961 I/ActivityManager(  497): Start proc 3181:app.atajo.eval/u0a167 for pre-top-activity {app.atajo.eval/app.atajo.MainActivity}
-12-29 02:56:46.057 I/app.atajo.eval( 3181): Late-enabling -Xcheck:jni
-12-29 02:56:46.067 I/app.atajo.eval( 3181): Unquickening 12 vdex files!
-12-29 02:56:46.074 W/app.atajo.eval( 3181): Unexpected CPU variant for X86 using defaults: x86_64
-12-29 02:56:46.584 I/ChromeSync( 1370): [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
-12-29 02:56:46.589 I/FontsPackageChangeOp( 1370): Package app.atajo.eval has no metadata
-12-29 02:56:46.756 I/TetheringManager( 3181): registerTetheringEventCallback:app.atajo.eval
-12-29 02:56:46.762 W/BroadcastQueue(  497): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
-12-29 02:56:46.763 W/BroadcastQueue(  497): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
-12-29 02:56:46.763 W/BroadcastQueue(  497): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
-12-29 02:56:46.763 W/BroadcastQueue(  497): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
-12-29 02:56:46.763 W/BroadcastQueue(  497): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
-12-29 02:56:46.763 W/BroadcastQueue(  497): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
-12-29 02:56:46.765 D/ConnectivityService(  497): requestNetwork for uid/pid:10167/3181 NetworkRequest [ TRACK_DEFAULT id=27, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ]
-12-29 02:56:46.766 D/WifiNetworkFactory(  497): got request NetworkRequest [ TRACK_DEFAULT id=27, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] with score 60 and providerId 3
-12-29 02:56:46.766 D/UntrustedWifiNetworkFactory(  497): got request NetworkRequest [ TRACK_DEFAULT id=27, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] with score 60 and providerId 3
-12-29 02:56:46.774 D/PhoneSwitcherNetworkRequstListener( 1041): got request NetworkRequest [ TRACK_DEFAULT id=27, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] with score 60 and providerId 3
-12-29 02:56:46.817 I/app.atajo.eval( 3181): The ClassLoaderContext is a special shared library.
-12-29 02:56:46.829 I/app.atajo.eval( 3181): The ClassLoaderContext is a special shared library.
-12-29 02:56:46.865 I/ChromeSync( 1370): [Persistence,AffiliationManager] One of affiliation or grouping data for android://vkht5nDcb1Txq2FA8JgQrrGu1RjM6R1ghMEziZSn_0Wb7Kkz6VqNEBWqF4Mn1oayS5V-AanrWBj4sTTu0KGBfg==@app.atajo.eval/ was not found. Marking affiliation data as stale...
-12-29 02:56:46.983 I/ActivityManager(  497): Start proc 3325:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {app.atajo.eval/org.chromium.content.app.SandboxedProcessService0:0}
-12-29 02:56:46.994 E/chromium( 3181): [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/app.atajo.eval/cache/WebView/Crashpad: No such file or directory (2)
-12-29 02:56:47.139 I/Fitness ( 1144): OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:app.atajo.eval flg=0x5000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
-12-29 02:56:47.172 D/ConnectivityService(  497): requestNetwork for uid/pid:10167/3181 NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ]
-12-29 02:56:47.173 D/WifiNetworkFactory(  497): got request NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] with score 60 and providerId 3
-12-29 02:56:47.173 D/UntrustedWifiNetworkFactory(  497): got request NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] with score 60 and providerId 3
-12-29 02:56:47.173 D/PhoneSwitcherNetworkRequstListener( 1041): got request NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] with score 60 and providerId 3
-12-29 02:56:47.218 D/ConnectivityService(  497): releasing NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] (release request)
-12-29 02:56:47.643 I/chatty  ( 3181): uid=10167(app.atajo.eval) identical 1 line
-12-29 02:56:48.721 I/chatty  ( 3181): uid=10167(app.atajo.eval) identical 1 line
-12-29 02:56:51.471 D/ArtManagerInternalImpl(  497): /data/misc/iorapd/app.atajo.eval/20004/app.atajo.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
-12-29 02:56:51.520 I/ActivityTaskManager(  497): Displayed app.atajo.eval/app.atajo.MainActivity: +1s811ms
-12-29 02:56:52.095 I/AppsFilter(  497): interaction: PackageSetting{548b767 app.atajo.eval/10167} -> PackageSetting{881a914 com.google.android.apps.messaging/10145} BLOCKED
-12-29 02:56:52.095 I/AppsFilter(  497): interaction: PackageSetting{548b767 app.atajo.eval/10167} -> PackageSetting{a3145bd com.android.camera2/10134} BLOCKED
-12-29 02:56:52.095 I/AppsFilter(  497): interaction: PackageSetting{548b767 app.atajo.eval/10167} -> PackageSetting{c72c240 com.google.android.calendar/10147} BLOCKED
-12-29 02:56:57.225 D/AndroidRuntime( 4030): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-29 02:56:57.246 I/AndroidRuntime( 4030): Using default boot image
-12-29 02:56:57.246 I/AndroidRuntime( 4030): Leaving lock profiling enabled
-12-29 02:56:57.612 D/AndroidRuntime( 4030): Calling main entry com.android.commands.uiautomator.Launcher
-12-29 02:56:58.776 D/AndroidRuntime( 4030): Shutting down VM
-12-29 02:57:02.378 I/AppsFilter(  497): interaction: PackageSetting{548b767 app.atajo.eval/10167} -> PackageSetting{881a914 com.google.android.apps.messaging/10145} BLOCKED
-12-29 02:57:02.378 I/AppsFilter(  497): interaction: PackageSetting{548b767 app.atajo.eval/10167} -> PackageSetting{f719afe com.google.android.apps.wellbeing/10113} BLOCKED
-12-29 02:57:02.378 I/AppsFilter(  497): interaction: PackageSetting{548b767 app.atajo.eval/10167} -> PackageSetting{b89cca4 com.google.android.apps.maps/10140} BLOCKED
-12-29 02:57:02.378 I/AppsFilter(  497): interaction: PackageSetting{548b767 app.atajo.eval/10167} -> PackageSetting{f0c925f com.google.android.apps.photos/10135} BLOCKED
+12-29 09:13:51.434 I/anhw    ( 1194): Scheduling Phenotype for a PhenotypeSyncImmediately(6, org.chromium.net.cronet) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-29 09:13:54.673 I/MediaProvider( 1593): Invalidating LocalCallingIdentity cache for package app.atajo.eval. Reason: package android.intent.action.PACKAGE_ADDED
+12-29 09:13:54.675 I/GsaVoiceInteractionSrv( 1621): O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 (has extras) }
+12-29 09:13:54.684 D/AvrcpMediaPlayerList(  727): Name of package changed: app.atajo.eval
+12-29 09:13:54.718 W/GCM     ( 1194): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-29 09:13:54.722 W/GCM     ( 1194): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-29 09:13:54.785 I/ChromeSync( 1468): [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-29 09:13:54.788 I/FontsPackageChangeOp( 1468): Package app.atajo.eval has no metadata
+12-29 09:13:54.859 I/ChromeSync( 1468): [Persistence,AffiliationManager] One of affiliation or grouping data for android://OQaa0a6l9zaZxsFCr0cZcFPEz0fhVDwOKKgUsjt1ON5KNKUEShcI4k7LMFXIk4THTMpKvU6-PBzFGihHDHHJ7g==@app.atajo.eval/ was not found. Marking affiliation data as stale...
+12-29 09:13:54.886 I/ActivityTaskManager(  505): START u0 {flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
+12-29 09:13:54.912 I/ActivityManager(  505): Start proc 3425:app.atajo.eval/u0a167 for pre-top-activity {app.atajo.eval/app.atajo.MainActivity}
+12-29 09:13:54.970 I/app.atajo.eval( 3425): Late-enabling -Xcheck:jni
+12-29 09:13:54.992 I/app.atajo.eval( 3425): Unquickening 12 vdex files!
+12-29 09:13:54.994 W/app.atajo.eval( 3425): Unexpected CPU variant for X86 using defaults: x86_64
+12-29 09:13:55.379 D/AvrcpMediaPlayerList(  727): Name of package changed: app.atajo.eval
+12-29 09:13:55.725 I/TetheringManager( 3425): registerTetheringEventCallback:app.atajo.eval
+12-29 09:13:55.752 D/ConnectivityService(  505): requestNetwork for uid/pid:10167/3425 NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ]
+12-29 09:13:55.753 D/PhoneSwitcherNetworkRequstListener( 1090): got request NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] with score 60 and providerId 3
+12-29 09:13:55.753 D/WifiNetworkFactory(  505): got request NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] with score 60 and providerId 3
+12-29 09:13:55.753 D/UntrustedWifiNetworkFactory(  505): got request NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] with score 60 and providerId 3
+12-29 09:13:55.767 I/chatty  ( 3425): uid=10167(app.atajo.eval) identical 1 line
+12-29 09:13:55.768 I/app.atajo.eval( 3425): The ClassLoaderContext is a special shared library.
+12-29 09:13:55.785 I/app.atajo.eval( 3425): The ClassLoaderContext is a special shared library.
+12-29 09:13:55.850 I/Fitness ( 1194): OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:app.atajo.eval flg=0x5000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-29 09:13:55.971 I/chatty  ( 3425): uid=10167(app.atajo.eval) identical 1 line
+12-29 09:13:55.993 E/chromium( 3425): [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/app.atajo.eval/cache/WebView/Crashpad: No such file or directory (2)
+12-29 09:13:56.035 I/ActivityManager(  505): Start proc 3514:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {app.atajo.eval/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 09:13:56.084 I/chatty  ( 3425): uid=10167(app.atajo.eval) identical 1 line
+12-29 09:13:56.235 W/.apps.messagin( 2499): Verification of org.chromium.net.ExperimentalUrlRequest$Builder dp.newUrlRequestBuilder(java.lang.String, org.chromium.net.UrlRequest$Callback, java.util.concurrent.Executor) took 316.952ms (18.93 bytecodes/s) (896B approximate peak alloc)
+12-29 09:13:56.249 D/ConnectivityService(  505): requestNetwork for uid/pid:10167/3425 NetworkRequest [ TRACK_DEFAULT id=29, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ]
+12-29 09:13:56.250 D/WifiNetworkFactory(  505): got request NetworkRequest [ TRACK_DEFAULT id=29, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] with score 60 and providerId 3
+12-29 09:13:56.250 D/UntrustedWifiNetworkFactory(  505): got request NetworkRequest [ TRACK_DEFAULT id=29, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] with score 60 and providerId 3
+12-29 09:13:56.251 D/PhoneSwitcherNetworkRequstListener( 1090): got request NetworkRequest [ TRACK_DEFAULT id=29, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] with score 60 and providerId 3
+12-29 09:13:56.294 D/ConnectivityService(  505): releasing NetworkRequest [ TRACK_DEFAULT id=29, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] (release request)
+12-29 09:13:56.427 W/BroadcastQueue(  505): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-29 09:13:56.427 W/BroadcastQueue(  505): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-29 09:13:56.427 W/BroadcastQueue(  505): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-29 09:13:56.427 W/BroadcastQueue(  505): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-29 09:13:56.427 W/BroadcastQueue(  505): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-29 09:13:56.427 W/BroadcastQueue(  505): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:app.atajo.eval flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+12-29 09:13:56.624 D/ConnectivityService(  505): releasing NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] (release request)
+12-29 09:13:56.781 D/ConnectivityService(  505): requestNetwork for uid/pid:10167/3425 NetworkRequest [ TRACK_DEFAULT id=31, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ]
+12-29 09:13:56.781 D/PhoneSwitcherNetworkRequstListener( 1090): got request NetworkRequest [ TRACK_DEFAULT id=31, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] with score 60 and providerId 3
+12-29 09:13:56.782 D/WifiNetworkFactory(  505): got request NetworkRequest [ TRACK_DEFAULT id=31, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] with score 60 and providerId 3
+12-29 09:13:56.782 D/UntrustedWifiNetworkFactory(  505): got request NetworkRequest [ TRACK_DEFAULT id=31, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] with score 60 and providerId 3
+12-29 09:13:56.791 D/ConnectivityService(  505): requestNetwork for uid/pid:10167/3425 NetworkRequest [ TRACK_DEFAULT id=32, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ]
+12-29 09:13:56.792 D/WifiNetworkFactory(  505): got request NetworkRequest [ TRACK_DEFAULT id=32, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] with score 60 and providerId 3
+12-29 09:13:56.792 D/UntrustedWifiNetworkFactory(  505): got request NetworkRequest [ TRACK_DEFAULT id=32, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] with score 60 and providerId 3
+12-29 09:13:56.806 D/PhoneSwitcherNetworkRequstListener( 1090): got request NetworkRequest [ TRACK_DEFAULT id=32, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] with score 60 and providerId 3
+12-29 09:13:56.811 D/ConnectivityService(  505): releasing NetworkRequest [ TRACK_DEFAULT id=32, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10167 AdministratorUids: [] RequestorUid: 10167 RequestorPackageName: app.atajo.eval] ] (release request)
+12-29 09:13:56.954 I/Fitness ( 1194): OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:app.atajo.eval flg=0x5000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-29 09:13:57.022 I/chatty  ( 3425): uid=10167(app.atajo.eval) identical 1 line
+12-29 09:13:57.106 I/app.atajo.eval( 3425): Background young concurrent copying GC freed 20471(1375KB) AllocSpace objects, 3(124KB) LOS objects, 91% free, 2167KB/26MB, paused 29us total 109.443ms
+12-29 09:13:57.136 I/chatty  ( 3425): uid=10167(app.atajo.eval) identical 1 line
+12-29 09:13:57.285 I/chatty  ( 3425): uid=10167(app.atajo.eval) identical 1 line
+12-29 09:13:59.693 I/AppsFilter(  505): interaction: PackageSetting{6e00cd4 app.atajo.eval/10167} -> PackageSetting{1463e7d com.google.android.apps.messaging/10147} BLOCKED
+12-29 09:14:01.634 D/ArtManagerInternalImpl(  505): /data/misc/iorapd/app.atajo.eval/20004/app.atajo.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-29 09:14:01.636 I/ActivityTaskManager(  505): Displayed app.atajo.eval/app.atajo.MainActivity: +1s715ms
+12-29 09:14:05.948 D/AndroidRuntime( 4258): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 09:14:05.971 I/AndroidRuntime( 4258): Using default boot image
+12-29 09:14:05.971 I/AndroidRuntime( 4258): Leaving lock profiling enabled
+12-29 09:14:06.317 D/AndroidRuntime( 4258): Calling main entry com.android.commands.uiautomator.Launcher
+12-29 09:14:07.472 D/AndroidRuntime( 4258): Shutting down VM
+12-29 09:14:08.137 I/AppsFilter(  505): interaction: PackageSetting{6e00cd4 app.atajo.eval/10167} -> PackageSetting{4cb7cc4 com.google.android.gm/10138} BLOCKED
+12-29 09:14:08.911 I/ActivityManager(  505): Start proc 4680:com.android.chrome/u0a130 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-29 09:14:10.153 I/AppsFilter(  505): interaction: PackageSetting{6e00cd4 app.atajo.eval/10167} -> PackageSetting{6cb635d com.google.android.youtube/10146} BLOCKED
+12-29 09:14:10.153 I/AppsFilter(  505): interaction: PackageSetting{6e00cd4 app.atajo.eval/10167} -> PackageSetting{1e7c9a3 com.android.camera2/10133} BLOCKED
+12-29 09:14:10.153 I/AppsFilter(  505): interaction: PackageSetting{6e00cd4 app.atajo.eval/10167} -> PackageSetting{4cb7cc4 com.google.android.gm/10138} BLOCKED
+12-29 09:14:10.153 I/AppsFilter(  505): interaction: PackageSetting{6e00cd4 app.atajo.eval/10167} -> PackageSetting{632b4a0 com.google.android.apps.wellbeing/10113} BLOCKED
+12-29 09:14:10.153 I/AppsFilter(  505): interaction: PackageSetting{6e00cd4 app.atajo.eval/10167} -> PackageSetting{8b3aca0 com.google.android.apps.maps/10136} BLOCKED
+12-29 09:14:10.153 I/AppsFilter(  505): interaction: PackageSetting{6e00cd4 app.atajo.eval/10167} -> PackageSetting{7a35cff com.google.android.videos/10143} BLOCKED
+12-29 09:14:10.153 I/AppsFilter(  505): interaction: PackageSetting{6e00cd4 app.atajo.eval/10167} -> PackageSetting{32ca115 com.google.android.apps.photos/10134} BLOCKED
+12-29 09:14:10.153 I/AppsFilter(  505): interaction: PackageSetting{6e00cd4 app.atajo.eval/10167} -> PackageSetting{1bd681f com.google.android.calendar/10145} BLOCKED
+12-29 09:14:10.153 I/AppsFilter(  505): interaction: PackageSetting{6e00cd4 app.atajo.eval/10167} -> PackageSetting{22e22b com.google.android.projection.gearhead/10114} BLOCKED
