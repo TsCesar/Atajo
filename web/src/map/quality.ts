@@ -22,6 +22,7 @@ export const PROFILES: { id: GraphicsSetting; name: string; about: string }[] = 
 const BUDGET = { alta: 7, equilibrado: 4, rendimiento: 2.4, ahorro: 2 } as const;
 
 export interface Quality {
+  id: Profile;
   /** Densidad de píxeles máxima del mapa (la pantalla puede tener más). */
   pixelRatio: number;
   /** Imágenes por segundo como máximo al seguir al coche. */
@@ -32,7 +33,10 @@ export interface Quality {
   extras: boolean;
   /** Menos etiquetas: sin números de portal ni iconos de comercios en zoom medio. */
   lite: boolean;
-  /** Duración del fundido de etiquetas (ms): 0 evita fotogramas de transición. */
+  /**
+   * Cada cuánto se recolocan los rótulos mientras el mapa se mueve, y lo que tardan en aparecer (ms). Nunca 0: con 0 MapLibre los recoloca
+   * todos en cada imagen, y los perfiles ligeros trabajaban más que los demás (15,5 ms por imagen frente a 12,9 en Madrid; docs/rendimiento.md).
+   */
   fade: number;
 }
 
@@ -42,13 +46,13 @@ export function qualityFor(p: Profile, dpr: number, cssPixels = 0): Quality {
   const d = Math.max(1, Math.min(dpr || 1, Math.max(1, budget)));
   switch (p) {
     case 'alta':
-      return { pixelRatio: Math.min(d, 2.4), maxFps: 60, cruiseFps: 60, extras: true, lite: false, fade: 120 };
+      return { id: p, pixelRatio: Math.min(d, 2.4), maxFps: 60, cruiseFps: 60, extras: true, lite: false, fade: 300 };
     case 'equilibrado':
-      return { pixelRatio: Math.min(d, 2), maxFps: 60, cruiseFps: 30, extras: true, lite: false, fade: 120 };
+      return { id: p, pixelRatio: Math.min(d, 2), maxFps: 60, cruiseFps: 30, extras: true, lite: false, fade: 300 };
     case 'rendimiento':
-      return { pixelRatio: Math.min(d, 1.5), maxFps: 30, cruiseFps: 24, extras: false, lite: true, fade: 0 };
+      return { id: p, pixelRatio: Math.min(d, 1.5), maxFps: 30, cruiseFps: 24, extras: false, lite: true, fade: 400 };
     case 'ahorro':
-      return { pixelRatio: Math.min(d, 1.5), maxFps: 20, cruiseFps: 15, extras: false, lite: true, fade: 0 };
+      return { id: p, pixelRatio: Math.min(d, 1.5), maxFps: 20, cruiseFps: 15, extras: false, lite: true, fade: 400 };
   }
 }
 
@@ -94,79 +98,83 @@ export function decide(setting: GraphicsSetting, device: Device, power: Power | 
 }
 
 /**
- * Fluidez medida de verdad: intervalos entre imágenes mientras el mapa se dibuja seguido (gestos,
- * animaciones, navegación). Tirones = el 90 % más rápido tarda más de 50 ms (menos de 20 por
- * segundo). Una vez detectados, se mantienen hasta que se reinicia la app: si no, el perfil más
- * ligero iría fluido, se volvería al pesado y se repetiría el ciclo cada pocos minutos.
+ * Fluidez medida de verdad, para que «Automático» pase al perfil ligero en los equipos justos. Dos señales:
+ *  - con el mapa en movimiento, más de una imagen de cada diez tarda más de 40 ms (menos de 25 por segundo), que ya se nota al arrastrar;
+ *  - preparar una imagen ocupa el procesador más de 24 ms de forma habitual, aunque el mapa esté quieto. Se sabe a los pocos segundos de
+ *    abrir, sin esperar a que la persona sufra los primeros tirones.
+ * Una vez detectado se mantiene: si no, el perfil ligero iría fluido, se volvería al pesado y se repetiría el ciclo cada pocos minutos.
  */
 export class Smoothness {
   private buf: number[] = [];
+  private work: number[] = [];
   private last = 0;
-  private changed = -Infinity;
   slow = false;
 
   private onChange: (slow: boolean) => void;
   private size: number;
 
-  constructor(onChange: (slow: boolean) => void, size = 90) {
+  constructor(onChange: (slow: boolean) => void, size = 60) {
     this.onChange = onChange;
     this.size = size;
   }
 
-  /** Llamar en cada imagen que dibuja el mapa, con su hora (ms). */
-  frame(t: number) {
+  /** Llamar en cada imagen que dibuja el mapa: su hora, lo que ha ocupado el hilo principal y si el mapa se está moviendo. */
+  frame(t: number, cpu = 0, moving = true) {
     const dt = t - this.last;
     this.last = t;
-    // Más de 250 ms de hueco es que el mapa estaba quieto, no un tirón
-    if (dt <= 0 || dt > 250) return;
-    this.buf.push(dt);
-    if (this.buf.length < this.size) return;
-    const sorted = [...this.buf].sort((a, b) => a - b), p90 = sorted[Math.floor(sorted.length * 0.9)];
-    this.buf = [];
-    // Más de un 10 % de imágenes por encima de 40 ms (menos de 25 por segundo) ya se nota al arrastrar
-    if (this.slow || p90 <= 40) return;
-    const next = true;
-    if (t - this.changed > 120_000) {
-      this.slow = next;
-      this.changed = t;
-      this.onChange(next);
+    if (this.slow) return;
+    // El primer dibujo de cada cosa compila y carga: no es lo habitual. Por eso cuenta el de en medio de muchos
+    if (cpu > 0) this.work.push(cpu);
+    // Un hueco largo es que el mapa estaba quieto, no un tirón
+    if (moving && dt > 0 && dt <= 700) this.buf.push(dt);
+    if (this.buf.length >= this.size) {
+      const p90 = nth(this.buf, 0.9);
+      this.buf = [];
+      if (p90 > 40) return this.tell();
+    }
+    if (this.work.length >= this.size) {
+      const mid = nth(this.work, 0.5);
+      this.work = [];
+      if (mid > 24) this.tell();
     }
   }
+  private tell() { this.slow = true; this.onChange(true); }
 }
+const nth = (a: number[], p: number) => [...a].sort((x, y) => x - y)[Math.floor(a.length * p)];
 
-/** Parte de los puntos que se dibujan mientras el mapa se mueve, si el equipo no llega. */
-const STEPS = [1, 0.8, 0.64, 0.5];
+/** Partes de los puntos del perfil que se dibujan, de más a menos. */
+const STEPS = [1, 0.85, 0.72];
+/** Imágenes que hacen falta para juzgar un movimiento, y ms a partir de los que se ve ir a tirones (menos de 24 por segundo). */
+const ENOUGH = 6, HARD = 42;
 /**
- * Resolución adaptable. Mientras el mapa se mueve y no da tiempo a dibujarlo, se dibuja con menos puntos; al pararse vuelve la
- * nitidez entera. Donde sobra fuerza no cambia nada. Se recuerda hasta dónde hubo que bajar para no empezar cada gesto a tirones, y
- * solo se vuelve a probar con más después de varios movimientos holgados: si no, la nitidez iría y vendría.
+ * Resolución que aguanta la gráfica del equipo. Se cambia SIEMPRE con el mapa quieto y sin dedos encima, un escalón como mucho cada vez, y no
+ * vuelve a subir sola: la nitidez no va y viene. La RC4 la bajaba con el dedo puesto, y cambiar el tamaño del lienzo cancela el gesto en
+ * marcha: el mapa se quedaba clavado y los iconos borrosos hasta levantarlo (RC4-002, RC4-003).
+ *
+ * Solo baja cuando lo que tarda es dibujar. Si lo que falta es procesador, con menos puntos iría igual de lento y además borroso.
  */
-export class Adaptive {
-  private buf: number[] = [];
-  private step = 0;
-  private easy = 0;
-  /** lo que se tarda en saber si va bien, en imágenes */
-  private size: number;
-  constructor(size = 5) { this.size = size; }
+export class Fit {
+  private dts: number[] = [];
+  private cpus: number[] = [];
+  private hard = 0;
+  private step: number;
+  constructor(step = 0) { this.step = Math.max(0, Math.min(STEPS.length - 1, step | 0)); }
   get scale() { return STEPS[this.step]; }
-  /** Imagen dibujada con el mapa en movimiento: `dt`, lo que ha pasado desde la anterior; `goal`, lo que se pretende (ms). Dice si hay que cambiar de escala. */
-  frame(dt: number, goal = 16.7): boolean {
+  get level() { return this.step; }
+  /** Imagen dibujada con el mapa en movimiento: `dt`, lo que ha pasado desde la anterior; `cpu`, lo que ha ocupado el hilo principal (ms). */
+  frame(dt: number, cpu: number) {
     // Un hueco largo es que estaba quieto o que se cargaba algo, no lo que cuesta dibujar
-    if (dt <= 0 || dt > 400) { this.buf = []; return false; }
-    this.buf.push(dt);
-    if (this.buf.length < this.size) return false;
-    const s = [...this.buf].sort((a, b) => a - b), mid = s[Math.floor(s.length / 2)];
-    this.buf = [];
-    if (mid <= Math.max(26, goal * 1.35)) { if (mid <= Math.max(18, goal * 1.1)) this.easy++; return false; }
-    this.easy = 0;
-    if (this.step >= STEPS.length - 1) return false;
-    // Si va muy lejos, de golpe: bajar de uno en uno alarga los tirones
-    this.step = Math.min(STEPS.length - 1, this.step + (mid > Math.max(60, goal * 2.5) ? 2 : 1));
-    return true;
+    if (dt <= 0 || dt > 700) return;
+    this.dts.push(dt); this.cpus.push(cpu);
   }
-  /** Se ha parado. Si el último rato ha ido sobrado, la próxima vez se prueba con más nitidez. */
-  rest() {
-    this.buf = [];
-    if (this.step && this.easy >= 12) { this.step--; this.easy = 0; }
+  /** Se ha parado. Dice si hay que bajar un escalón: dos movimientos seguidos a tirones por culpa de la gráfica. */
+  rest(): boolean {
+    const n = this.dts.length, dt = n ? nth(this.dts, 0.5) : 0, cpu = n ? nth(this.cpus, 0.5) : 0;
+    this.dts = []; this.cpus = [];
+    if (n < ENOUGH) return false;
+    this.hard = dt > HARD && cpu < dt * 0.45 ? this.hard + 1 : 0;
+    if (this.hard < 2 || this.step >= STEPS.length - 1) return false;
+    this.hard = 0; this.step++;
+    return true;
   }
 }

@@ -1,6 +1,6 @@
 import { parseGpx, stopsFromGpx } from '../api/gpx.ts';
 import { conn, onReconnect } from './net.ts';
-import { gfx, mapSlow } from './graphics.ts';
+import { gfx, mapIsSlow } from './graphics.ts';
 import { batch, computed, effect, signal } from '@preact/signals';
 import { fetchRoutes } from '../api/routing.ts';
 import { withTraffic } from '../api/live.ts';
@@ -517,7 +517,7 @@ export function startMap(el: HTMLElement) {
     route: (i) => choose(i),
     moved: () => {},
   }, q);
-  view.onSlow = (slow) => (mapSlow.value = slow);
+  view.onSlow = mapIsSlow;
   view.cursor('dot');
   // Siguiendo la posición, la cámara «termina de moverse» en cada imagen: guardar dónde está, buscar avisos y repintar sesenta veces
   // por segundo no sirve de nada. Se hace al parar, y si no para, cada dos segundos

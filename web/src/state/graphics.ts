@@ -6,8 +6,17 @@ import { settings } from './settings.ts';
 
 /** Batería y temperatura que manda Android (null en el navegador o hasta saberlo). */
 export const power = signal<Power | null>(null);
-/** El mapa va a tirones medidos de verdad (ver Smoothness). */
-export const mapSlow = signal(false);
+/**
+ * El mapa va a tirones medidos de verdad (ver Smoothness). Se recuerda hasta la próxima versión de la app: volver a empezar cada vez por el
+ * perfil pesado era sufrir los mismos tirones en cada arranque.
+ */
+const SLOW = 'mapa-lento';
+const knew = () => { try { return localStorage.getItem(SLOW) === __VERSION__; } catch { return false; } };
+export const mapSlow = signal(knew());
+export function mapIsSlow(slow: boolean) {
+  mapSlow.value = slow;
+  try { if (slow) localStorage.setItem(SLOW, __VERSION__); else localStorage.removeItem(SLOW); } catch { /* sin espacio */ }
+}
 
 on('power', (p: Power) => (power.value = p));
 

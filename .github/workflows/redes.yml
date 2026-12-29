@@ -3,7 +3,7 @@
 name: Redes internacionales
 on:
   push:
-    branches: [develop/v2.0-rc4]
+    branches: [develop/v2.0-rc5]
     paths: ['tools/mundo/redes.json', 'tools/mundo/redes.py']
   workflow_dispatch:
 permissions:

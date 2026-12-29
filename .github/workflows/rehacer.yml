@@ -3,7 +3,7 @@
 name: Rehacer lugares
 on:
   push:
-    branches: [develop/v2.0-rc4]
+    branches: [develop/v2.0-rc5]
     paths: ['tools/atlas/rehacer.txt']
   workflow_dispatch:
 permissions:

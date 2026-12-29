@@ -163,7 +163,9 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
           : (['all', ['has', 'name'], ['!=', ['get', 'class'], 'entrance'], ['step', ['zoom'], ['<', ['get', 'rank'], 14], 14, ['<', ['get', 'rank'], 26], 15, ['<', ['get', 'rank'], 46], 16, ['<', ['get', 'rank'], 80], 17, true]] as unknown as FilterSpecification),
       layout: {
         'icon-image': ['concat', 'poi-', ['get', 'class']] as unknown as Ex, 'icon-size': lin(13, 0.82, 17, 1), 'symbol-sort-key': ['get', 'rank'],
-        'text-field': NAME, 'text-font': MED, 'text-size': lin(14, 11, 18, 13), 'text-variable-anchor': ['left', 'right', 'top'], 'text-radial-offset': 1.05, 'text-justify': 'auto', 'text-max-width': 8, 'text-line-height': 1.1, 'text-optional': true, 'text-padding': 4, 'icon-padding': 3,
+        // El nombre, siempre debajo. Dejar que el motor busque a qué lado cabe (text-variable-anchor) obligaba a recalcular la posición de cada
+        // uno en cada imagen: era el 40 % de lo que cuesta mover el mapa en una ciudad (docs/rendimiento.md)
+        'text-field': NAME, 'text-font': MED, 'text-size': lin(14, 11, 18, 13), 'text-anchor': 'top', 'text-offset': [0, 0.95], 'text-max-width': 8, 'text-line-height': 1.1, 'text-optional': true, 'text-padding': 4, 'icon-padding': 3,
       },
       paint: { ...label, 'text-color': sat ? '#FFFFFF' : (['match', ['get', 'class'], ...GROUP.flatMap(([g, l]) => [l, POI_COLOR[g][o.dark ? 1 : 0]]), POI_COLOR.civic[o.dark ? 1 : 0]] as unknown as Ex) },
     },

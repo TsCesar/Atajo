@@ -1065,4 +1065,54 @@ await test('ajustes: permisos y espacio tal como los da el teléfono; vaciar lo 
   assert.ok(await filas() > 0, 'la búsqueda no ha guardado nada'); await p.click('text=Vaciar lo guardado de paso'); await p.waitForSelector('text=/Liberados|No había casi nada/', { timeout: 15000 }); assert.equal(await filas(), 0);
   assert.equal(JSON.parse(await p.evaluate(() => localStorage.getItem('sitios'))).home.name, 'Casa'); return p;
 });
+// --- el mapa y los dedos (RC4-002, 003, 010 y 016) ---
+/**
+ * Dedos de verdad, al ritmo de una mano y sin esperar a que la app conteste. Dice lo que ha hecho el mapa ANTES de levantarlos, que es lo que ve
+ * la persona. Hasta la RC4 el mapa se movía en las pruebas con el ratón, y por eso nadie vio que bajo el dedo se quedaba quieto.
+ */
+async function dedos(p, path, ms = 500) {
+  const cdp = await p.context().newCDPSession(p), at = path(0)[0], pts = (k) => path(k).map(([x, y], id) => ({ x, y, id }));
+  const vista = () => p.evaluate(([x, y]) => { const m = window.__mapa.map; window.__geo ??= m.unproject([x, y]); const q = m.project(window.__geo); return { x: q.x, y: q.y, zoom: m.getZoom(), ancho: m.getCanvas().width }; }, at);
+  await p.evaluate(() => { delete window.__geo; }); const a = await vista(), l = [cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pts(0) })], t0 = Date.now();
+  for (let t = 16; t < ms; t += 16) { const w = t0 + t - Date.now(); if (w > 0) await new Promise((ok) => setTimeout(ok, w)); l.push(cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pts(t / ms) })); }
+  l.push(cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pts(1) })); await Promise.all(l);
+  // Con el dedo aún puesto: lo que el mapa tarda en alcanzarlo en un equipo lento
+  let z = await vista(); for (let i = 0; i < 12; i++) { await p.waitForTimeout(120); const n = await vista(); const same = Math.hypot(n.x - z.x, n.y - z.y) < 0.5 && Math.abs(n.zoom - z.zoom) < 0.002 && i > 2; z = n; if (same) break; }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  return { dx: z.x - a.x, dy: z.y - a.y, zoom: z.zoom - a.zoom, nitidez: z.ancho / a.ancho };
+}
+/** Un equipo justo: el procesador, seis veces más lento. */
+const lento = async (p, n = 6) => (await p.context().newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: n });
+const arrastra = (x, y, dx, dy) => (k) => [[x + dx * k, y + dy * k]];
+const pinza = (x, y, a, b) => (k) => { const h = (a + (b - a) * k) / 2; return [[x - h * 0.8, y + h * 0.6], [x + h * 0.8, y - h * 0.6]]; };
+const sigue = (r, dx, dy, que) => { const L = dx * dx + dy * dy, k = (r.dx * dx + r.dy * dy) / L; assert.ok(k > 0.75 && k < 1.5, `${que}: el mapa ha recorrido el ${Math.round(k * 100)} % de lo que ha recorrido el dedo`); assert.equal(r.nitidez, 1, `${que}: el mapa pierde nitidez con el dedo puesto`); };
+for (const perfil of ['auto', 'ahorro', 'alta']) await test(`el mapa sigue al dedo y se acerca con dos, también en un equipo lento (perfil ${perfil})`, async () => {
+  const p = await open({ store: { ajustes: { theme: 'light', graphics: perfil }, camara: { center: [-3.7038, 40.4168], zoom: 15 } } }); await p.waitForTimeout(1500); await lento(p);
+  // Varios seguidos: la RC4 se atascaba a partir del segundo y ya no salía de ahí
+  for (let i = 0; i < 4; i++) { const s = i % 2 ? -1 : 1; sigue(await dedos(p, arrastra(196, 330, 110 * s, 60 * s)), 110 * s, 60 * s, `arrastre ${i + 1}`); await p.waitForTimeout(500); }
+  const fuera = await dedos(p, pinza(196, 330, 70, 200)); assert.ok(fuera.zoom > 1.0 && fuera.zoom < 1.9, `al separar los dedos el mapa se ha acercado ${fuera.zoom.toFixed(2)} (se pedía 1,51)`); assert.equal(fuera.nitidez, 1); await p.waitForTimeout(500);
+  const dentro = await dedos(p, pinza(196, 330, 200, 70)); assert.ok(dentro.zoom < -1.0 && dentro.zoom > -1.9, `al juntarlos se ha alejado ${dentro.zoom.toFixed(2)}`); assert.equal(dentro.nitidez, 1);
+  return p;
+});
+await test('el mapa sigue al dedo con sitios en el mapa y la lista abierta, y el botón de buscar aquí contesta a la primera', async () => {
+  const p = await open({ world: { datos: lugares } }); await buscar(p, 'veterinarios'); await p.keyboard.press('Enter'); await p.waitForSelector('.sheet .row:has-text("Clínica Veterinaria Sol")', { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.sheet .busy'), null, { timeout: 15000 }); await p.waitForTimeout(900); await lento(p);
+  const y = await p.evaluate(() => { const c = document.querySelector('.maplibregl-canvas'), top = document.querySelector('.sheet').getBoundingClientRect().top; for (let q = top - 40; q > 120; q -= 8) if (document.elementFromPoint(150, q) === c) return q; return 0; }); assert.ok(y > 150, 'no se ve el mapa');
+  for (let i = 0; i < 3; i++) { const s = i % 2 ? -1 : 1; sigue(await dedos(p, arrastra(150, y - 30, 90 * s, -50 * s)), 90 * s, -50 * s, `arrastre ${i + 1}`); await p.waitForTimeout(400); }
+  await p.click('.here-btn', { timeout: 5000 }); await p.waitForFunction(() => !document.querySelector('.here-btn'), null, { timeout: 10000 });
+  return p;
+});
+await test('el mapa sigue al dedo aunque la posición esté llegando y la cámara vaya detrás de ella', async () => {
+  const p = await open(); await p.waitForTimeout(1200); await lento(p, 4);
+  // El coche se mueve hacia el este: la cámara lo sigue sin parar
+  await p.evaluate(() => { let k = 0; window.__mueve = setInterval(() => { k++; window.__atajo('loc', { lat: 40.4168, lng: -3.7038 + k * 0.00012, acc: 6, speed: 11, brg: 90, t: Date.now() }); }, 500); });
+  await p.waitForTimeout(2600); assert.equal(await p.evaluate(() => window.__mapa.follow), 'center', 'no iba detrás de la posición');
+  sigue(await dedos(p, arrastra(196, 330, -120, 90)), -120, 90, 'arrastre'); assert.equal(await p.evaluate(() => window.__mapa.follow), 'none', 'al mover el mapa a mano se deja de seguir');
+  await p.evaluate(() => clearInterval(window.__mueve)); return p;
+});
+await test('un cambio de estilo que llega con el dedo puesto espera a que se levante', async () => {
+  const p = await open(); await p.waitForTimeout(1200);
+  await p.evaluate(() => { window.__estilos = 0; const m = window.__mapa.map, f = m.setStyle; m.setStyle = function (...a) { window.__estilos++; window.__dedo = window.__mapa.fingers; return f.apply(this, a); }; setTimeout(() => window.__mapa.set({ dark: true }), 250); });
+  sigue(await dedos(p, arrastra(196, 330, 120, 60), 700), 120, 60, 'arrastre'); await p.waitForFunction(() => window.__estilos === 1, null, { timeout: 5000 }); assert.equal(await p.evaluate(() => window.__dedo), 0, 'se ha rehecho el mapa con el dedo puesto');
+  await p.waitForFunction(() => window.__mapa.map.isStyleLoaded(), null, { timeout: 10000 }); return p;
+});
 await b.close(); s.close(); console.log(fails ? `${fails} fallos` : 'todo bien'); process.exit(fails ? 1 : 0);

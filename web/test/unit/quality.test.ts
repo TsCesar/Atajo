@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Adaptive, decide, qualityFor, Smoothness, type Power } from '../../src/map/quality.ts';
+import { decide, Fit, qualityFor, Smoothness, type Power } from '../../src/map/quality.ts';
 
 const ok: Power = { save: false, level: 80, charging: false, thermal: 0 };
 const strong = { memory: 8, cores: 8 };
@@ -33,33 +33,34 @@ test('un perfil elegido a mano se respeta siempre', () => {
 });
 
 test('qué recorta cada perfil', () => {
-  assert.deepEqual(qualityFor('alta', 3), { pixelRatio: 2.4, maxFps: 60, cruiseFps: 60, extras: true, lite: false, fade: 120 }, 'igual que la 1.0');
+  assert.deepEqual(qualityFor('alta', 3), { id: 'alta', pixelRatio: 2.4, maxFps: 60, cruiseFps: 60, extras: true, lite: false, fade: 300 });
   assert.equal(qualityFor('equilibrado', 3).pixelRatio, 2);
   assert.equal(qualityFor('equilibrado', 1.5).pixelRatio, 1.5, 'nunca más que la pantalla');
   const r = qualityFor('rendimiento', 2.75), a = qualityFor('ahorro', 2.75);
-  assert.ok(r.pixelRatio <= 1.5 && !r.extras && r.lite && r.maxFps === 30 && r.fade === 0);
+  assert.ok(r.pixelRatio <= 1.5 && !r.extras && r.lite && r.maxFps === 30);
   assert.ok(a.pixelRatio <= 1.5 && !a.extras && a.lite && a.maxFps === 20);
   assert.equal(qualityFor('ahorro', 0).pixelRatio, 1);
+  // Con 0, MapLibre recoloca todos los rótulos en cada imagen: los perfiles ligeros trabajaban más que los demás (RC4)
+  for (const p of ['alta', 'equilibrado', 'rendimiento', 'ahorro'] as const) assert.ok(qualityFor(p, 2).fade >= 200, `${p}: los rótulos no se recolocan en cada imagen`);
 });
 
-test('fluidez: solo cuenta como tirones si el 90 % de las imágenes tarda más de 50 ms, y se mantiene', () => {
-  const seen: boolean[] = [], s = new Smoothness((x) => seen.push(x), 30);
-  let t = 0;
-  const run = (n: number, dt: number) => { for (let i = 0; i < n; i++) s.frame((t += dt)); };
-  run(31, 16);
-  assert.deepEqual(seen, [], '60 por segundo no son tirones');
-  run(31, 40);
-  assert.deepEqual(seen, [], '25 por segundo tampoco');
+test('fluidez: se nota al arrastrar, o el procesador no da abasto aunque el mapa esté quieto; y se mantiene', () => {
+  const make = () => { const seen: boolean[] = [], s = new Smoothness((x) => seen.push(x), 30); let t = 0; return { seen, s, run: (n: number, dt: number, cpu = 0, moving = true) => { for (let i = 0; i < n; i++) s.frame((t += dt), cpu, moving); } }; };
+  const a = make();
+  a.run(31, 16); assert.deepEqual(a.seen, [], '60 por segundo no son tirones');
+  a.run(31, 38); assert.deepEqual(a.seen, [], '26 por segundo tampoco');
   // Pausas largas (mapa quieto) no cuentan como imágenes lentas
-  for (let i = 0; i < 40; i++) { t += 2000; s.frame(t); }
-  assert.deepEqual(seen, []);
-  run(31, 80);
-  assert.deepEqual(seen, [true], '12 por segundo sí');
+  a.run(40, 2000); assert.deepEqual(a.seen, []);
+  a.run(31, 80); assert.deepEqual(a.seen, [true], '12 por segundo sí');
   // Con el perfil ligero irá fluido, pero no se vuelve al pesado: evita el ir y venir
-  t += 300_000;
-  run(91, 16);
-  assert.deepEqual(seen, [true]);
-  assert.equal(s.slow, true);
+  a.run(91, 16); assert.deepEqual(a.seen, [true]); assert.equal(a.s.slow, true);
+  // Un equipo muy lento (tres imágenes por segundo) también es ir a tirones: la RC4 lo tomaba por mapa quieto y no lo veía nunca
+  const b = make(); b.run(31, 330); assert.deepEqual(b.seen, [true]);
+  // Sin haber movido el mapa: si cada imagen ocupa el procesador 40 ms, el equipo es justo y se sabe ya
+  const c = make(); c.run(31, 1000, 40, false); assert.deepEqual(c.seen, [true]);
+  const d = make(); d.run(90, 1000, 9, false); assert.deepEqual(d.seen, []);
+  // Los primeros dibujos compilan y cargan: unos pocos lentos entre muchos normales no dicen nada
+  const e = make(); e.run(10, 100, 90, false); e.run(50, 100, 8, false); assert.deepEqual(e.seen, []);
 });
 
 test('tablets: tope de píxeles por perfil; en un móvil no cambia nada', () => {
@@ -76,17 +77,21 @@ test('tablets: tope de píxeles por perfil; en un móvil no cambia nada', () => 
   assert.equal(decide('auto', { memory: 4, cores: 8, pixels: 2560 * 1600 }, null, false).profile, 'rendimiento');
   assert.equal(decide('auto', { memory: 8, cores: 8, pixels: 1080 * 2400 }, null, false).profile, 'equilibrado');
 });
-test('resolución adaptable: donde sobra fuerza no cambia; donde falta, baja al moverse y vuelve entera al parar', () => {
-  const run = (a: Adaptive, dt: number, n: number, goal?: number) => { let k = 0; for (let i = 0; i < n; i++) if (a.frame(dt, goal)) k++; return k; };
-  const fast = new Adaptive(); assert.equal(run(fast, 16.7, 300), 0); assert.equal(fast.scale, 1);
-  const mid = new Adaptive(); assert.equal(run(mid, 38, 5), 1); assert.equal(mid.scale, 0.8, 'un poco lento: un escalón');
-  const slow = new Adaptive(); run(slow, 120, 5); assert.equal(slow.scale, 0.64, 'muy lento: dos de golpe'); run(slow, 120, 20); assert.equal(slow.scale, 0.5, 'y no baja de la mitad');
-  // Ya va bien: se queda, y solo tras un buen rato sobrado se prueba con más al volver a moverlo
-  slow.rest(); run(slow, 17, 20); slow.rest(); assert.equal(slow.scale, 0.5); run(slow, 17, 80); assert.equal(slow.scale, 0.5, 'en medio del gesto no se sube'); slow.rest(); assert.equal(slow.scale, 0.64);
-  // Siguiendo al coche a 30 imágenes por segundo, 33 ms no es ir lento
-  const nav = new Adaptive(); assert.equal(run(nav, 33, 100, 33.3), 0); assert.equal(run(nav, 70, 5, 33.3), 1);
-  // Los parones de carga no cuentan
-  const load = new Adaptive(); for (let i = 0; i < 40; i++) load.frame(i % 4 ? 17 : 900); assert.equal(load.scale, 1);
+test('resolución: solo se decide al parar, un escalón cada vez, y solo si lo que tarda es dibujar', () => {
+  const move = (f: Fit, dt: number, cpu: number, n = 20) => { for (let i = 0; i < n; i++) f.frame(dt, cpu); return f.rest(); };
+  const fast = new Fit(); assert.ok(!move(fast, 16.7, 6) && !move(fast, 16.7, 6) && !move(fast, 30, 6)); assert.equal(fast.scale, 1);
+  const gpu = new Fit(); assert.equal(move(gpu, 90, 12), false, 'un movimiento malo puede ser casualidad'); assert.equal(gpu.scale, 1);
+  assert.equal(move(gpu, 90, 12), true); assert.equal(gpu.scale, 0.85);
+  assert.equal(move(gpu, 90, 12), false); assert.equal(move(gpu, 90, 12), true); assert.equal(gpu.scale, 0.72);
+  move(gpu, 90, 12); assert.equal(move(gpu, 90, 12), false); assert.equal(gpu.scale, 0.72, 'y de ahí no baja');
+  for (let i = 0; i < 10; i++) move(gpu, 16, 4); assert.equal(gpu.scale, 0.72, 'ni vuelve a subir: la nitidez no va y viene');
+  // Si lo que falta es procesador, con menos puntos iría igual de lento y encima borroso
+  const cpu = new Fit(); for (let i = 0; i < 6; i++) assert.equal(move(cpu, 90, 70), false); assert.equal(cpu.scale, 1);
+  // Un toque corto no da para juzgar, y los parones de carga no cuentan
+  const few = new Fit(); for (let i = 0; i < 6; i++) assert.equal(move(few, 200, 10, 3), false); assert.equal(few.scale, 1);
+  const load = new Fit(); for (let i = 0; i < 6; i++) assert.equal(move(load, 1500, 10), false); assert.equal(load.scale, 1);
+  // La próxima vez empieza por donde se quedó
+  assert.equal(new Fit(1).scale, 0.85); assert.equal(new Fit(9).scale, 0.72); assert.equal(new Fit(NaN).scale, 1);
 });
 test('en recta bastan la mitad de imágenes, salvo en Alta calidad', () => {
   assert.deepEqual((['alta', 'equilibrado', 'rendimiento', 'ahorro'] as const).map((p) => qualityFor(p, 2).cruiseFps), [60, 30, 24, 15]);
