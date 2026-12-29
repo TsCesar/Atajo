@@ -111,6 +111,14 @@ test('juntas o separadas son las mismas palabras: «burgerking», «Porto Fino»
   assert.equal(match(tokens('burgerking'), 'Burger King Atocha').exact, false); assert.equal(match(tokens('burgerking'), 'Burger King Atocha').complete, true);
   assert.equal(match(tokens('Sanlucar'), 'San Lucas').complete && match(tokens('Sanlucar'), 'San Lucas').exact, false);
 });
+test('una palabra a medias no gana a quien se llama justo así, por lejos que esté: «Monte Comán» no es Comanegra', () => {
+  const q = 'Monte Comán', t = { ...tokens(q), open: 'coman' };
+  const r = ranked(t, q, [[place('Comanegra', [2.5278, 42.3333], { kind: 'Cumbre', icon: 'mountain' }), place('Monte Comán', [-67.8762, -34.5945], { kind: 'Pueblo', icon: 'town' })]], MADRID); assert.equal(r.hits[0].name, 'Monte Comán');
+});
+test('una errata delante de media ciudad se busca en la ciudad: «Trreblanca, Castelló»', () => {
+  const cs: TailPlace = { name: 'Castellón de la Plana', at: [-0.037, 39.986], cc: 'ES', town: true, short: true, strong: true, r: 5000, said: ['castello'] };
+  const r = ask('Trreblanca, Castelló', [place('Torreblanca', [0.193, 40.22], { kind: 'Municipio', icon: 'town' }), place('el Castellot de Sant Joan', [1.1605, 41.938], { kind: 'Castillo', alt: ['Castell de Torreblanca'] } as never)], MADRID, cs); assert.equal(r.first.name, 'Torreblanca');
+});
 test('una población supuesta por media palabra no manda si allí no hay nada así: «Criuelos del Pinar»', () => {
   const rey: TailPlace = { name: 'Pinar del Rey', at: NEAR(MADRID, 7), cc: 'ES', town: true, short: true, strong: true, r: 5000, said: ['pinar'] };
   const r = ask('Criuelos del Pinar', [place('Los Ciruelos', NEAR(MADRID, 24), { kind: 'Paraje' }), place('Ciruelos del Pinar', [-2.2202, 41.0088], { kind: 'Pueblo', icon: 'town' })], MADRID, rey); assert.equal(r.first.name, 'Ciruelos del Pinar'); assert.equal(r.first.away, undefined);
@@ -122,7 +130,8 @@ test('la que se llama así va antes que la más conocida de por allí: «estaci�
 });
 test('con sus signos es otro nombre: «Vășad» es el pueblo rumano y no el Vasad de la India', () => {
   const town = { kind: 'Pueblo', icon: 'town' }, r = ask('Vășad', [place('Vasad', [73.0672, 22.4516], { kind: 'Municipio', icon: 'town', imp: 0.4 }), place('Vășad', [22.2566, 47.5186], town)]); assert.equal(r.first.name, 'Vășad');
-  // Si nadie los lleva, da igual
+  // Si nadie los lleva, da igual; y lo de aquí no pierde porque a su ficha le falten las tildes
+  const san = ask('Iglesia de San Julián', [place('Iglesia de San Julian', NEAR(MADRID, 1), { kind: 'Iglesia' }), place('Iglesia de San Julián', NEAR(MADRID, 90), { kind: 'Iglesia' })]); assert.equal(san.first.name, 'Iglesia de San Julian');
   assert.equal(ask('Farmacia Gómez', [place('Farmacia Gomez', NEAR(MADRID, 1), { kind: 'Farmacia' })]).sure, true);
 });
 test('un famoso de otro continente no tapa el de aquí, que se llama justo así: «Monte Pan de Azúcar» desde Punta Arenas', () => {
@@ -140,5 +149,10 @@ test('no se da por hecho: el artículo que no lleva, el apodo sin más y el que 
   assert.equal(ask('El Escorial', [place('El Escorial', NEAR(MADRID, 45), { kind: 'Municipio', icon: 'town', imp: 0.5 })]).sure, true);
   assert.equal(ask('El Palacio', [place('Estadio Tomás Adolfo Ducó', NEAR(MADRID, 4), { kind: 'Estadio', imp: 0.5, alt: ['El Palacio'] } as never)]).sure, false);
   assert.equal(ask('Hornby', [place('Hornby España', NEAR(MADRID, 28), { kind: 'Juguetería' }), place('Hornby', [172.52, -43.54], { kind: 'Barrio', icon: 'town' })]).why, 'varios');
+  assert.equal(ask('Avenidas', [place('Parque de las Avenidas', NEAR(MADRID, 4), { kind: 'Estación de tren', icon: 'rail', imp: 0.4 }), place('Las Avenidas', NEAR(MADRID, 80), { kind: 'Paraje' })]).sure, false);
   assert.equal(ask('Bar Trattoria Bocciofila', [place('Bar Trattoria La Bocciofila', NEAR(MADRID, 126), { kind: 'Bar' })]).why, 'fuera');
+});
+test('un barrio grande de otra ciudad: la dirección dice «Nueva York» y el sitio está en Queens', () => {
+  const queens: TailPlace = { name: 'Queens', at: [-73.87, 40.71], cc: 'US', town: true, strong: true, r: 13800, said: ['queens'] };
+  const r = ask('The Skillman Queens', [place('The Skillman', [-73.9182, 40.7465], { kind: 'Restaurante', address: 'Skillman Avenue, 45-20, Nueva York' })], MADRID, queens); assert.equal(r.sure, true); assert.equal(r.first.away, undefined);
 });
