@@ -1,6 +1,6 @@
 # Cambios hechos en GitHub durante la RC4
 
-Todo lo que se ha tocado en [TsCesar/Atajo](https://github.com/TsCesar/Atajo) entre el 28 y el ⟦fecha-fin⟧ de diciembre de 2026, para poder revisarlo o
+Todo lo que se ha tocado en [TsCesar/Atajo](https://github.com/TsCesar/Atajo) entre el 28 y el 29 de diciembre de 2026, para poder revisarlo o
 deshacerlo. No se ha borrado ninguna rama, versión ni etiqueta, no se ha reescrito historial y no se ha publicado ninguna versión de la aplicación.
 
 ## 1. Ramas
@@ -8,8 +8,8 @@ deshacerlo. No se ha borrado ninguna rama, versión ni etiqueta, no se ha reescr
 | Rama | Qué ha pasado |
 | --- | --- |
 | `main` | **Un solo cambio**, el autorizado en el encargo: el fichero [`.github/workflows/datos-al-dia.yml`](https://github.com/TsCesar/Atajo/blob/main/.github/workflows/datos-al-dia.yml), de 33 líneas (`2971bd6`, 28/12/2026). La aplicación 1.0 y su documentación están como estaban |
-| `develop/v2.0-rc4` | Nueva, desde la RC3 (`93cb17a`). Aquí está todo el trabajo: ⟦commits⟧ cambios |
-| `datos/estable` | Nueva. Las herramientas que usa la tarea programada, ya comprobadas. Se actualiza solo con versiones probadas; hoy, `⟦estable⟧` |
+| `develop/v2.0-rc4` | Nueva, desde la RC3 (`93cb17a`). Aquí está todo el trabajo: 121 cambios |
+| `datos/estable` | Nueva. Las herramientas que usa la tarea programada, ya comprobadas. Se actualiza solo con versiones probadas; hoy, `1951035` |
 | `prueba/datos-al-dia` | De ensayo, para probar la tarea antes de llevarla a `main`. **Ya no sirve para nada.** Desde aquí no se puede borrar (el acceso no lo permite); se borra en la pestaña *Branches* |
 | `datos-lugares` | La rama de resultados que ya existía. Las tareas han añadido las respuestas del banco de búsquedas, las de los emuladores con sus capturas y las de las comprobaciones contra servicios reales. No lleva código de la aplicación |
 | `develop/v2.0`, `develop/v2.0-rc2`, `develop/v2.0-rc3` | Sin tocar |
@@ -63,7 +63,7 @@ Están en la rama de la RC4 y se lanzan al cambiar su fichero de lote, no solos:
 | `camiones.yml`, `sondas.yml` | Señales para camiones; comprobaciones sueltas contra servicios reales |
 | `lugares.yml`, `regiones.yml`, `regiones-espana.yml` | Los de versiones anteriores, sin usar |
 
-Han gastado unas ⟦horas⟧ horas de máquina gratuita. La cuenta, en [`costes.md`](costes.md).
+Han gastado unas 88 horas de máquina gratuita. La cuenta, en [`costes.md`](costes.md).
 
 ## 5. Lo que no se ha hecho
 

@@ -333,6 +333,13 @@ Affirmer's express Statement of Purpose.
 For more information, please see
 <http://creativecommons.org/publicdomain/zero/1.0/>
 
+==================== @photostructure/tz-lookup ====================
+
+CC0 1.0 Universal: el mismo texto que el de @mapbox/maki, justo encima.
+Tabla de husos horarios hecha a partir de timezone-boundary-builder (Open Database License 1.0),
+© colaboradores de OpenStreetMap: https://www.openstreetmap.org/copyright
+Países y nombres de los husos: IANA Time Zone Database (dominio público), https://www.iana.org/time-zones
+
 ==================== @fontsource-variable/overpass ====================
 
 Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass) Overpass-Italic[wght].ttf: Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass)

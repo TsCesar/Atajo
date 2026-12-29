@@ -96,7 +96,7 @@ En los emuladores de Android la primera búsqueda tras instalar tardaba entre 10
 
 | Primera búsqueda después de instalar | Antes | RC4 |
 | --- | ---: | ---: |
-| Emuladores de Android (dibujan y calculan con el procesador) | 10–14 s | ⟦emu-mediana⟧ |
+| Emuladores de Android (dibujan y calculan con el procesador) | 10–14 s | unos 7 s (la mediana de cada una de las ocho últimas pasadas va de 6,0 a 7,7 s; el peor aparato, 16,8 s) |
 | Navegador del ordenador, CPU frenada 6 veces y 250 ms de espera por petición, pulsando Intro al momento | 3,3–3,5 s | **2,2 s** |
 | Lo mismo, escribiendo a velocidad normal | 3,3–3,5 s | **1,3 s** |
 

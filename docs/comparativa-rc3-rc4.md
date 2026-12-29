@@ -43,7 +43,7 @@ Detalle, por países, tipos y fuentes, en [`busqueda.md`](busqueda.md).
 | Pantalla parada mientras se escribe una búsqueda, mediana (CPU frenada, paquetes de verdad) | 558 ms | **0 ms** |
 | La vez que más se para | 540 ms | **81 ms** |
 | Listas que salían a medias al pulsar Buscar deprisa | 1 de cada 3 | Ninguna |
-| Primera búsqueda en emuladores de Android, de las primeras pasadas de la RC4 a las últimas | — | De 10–14 s a ⟦emu-mediana⟧ |
+| Primera búsqueda en emuladores de Android, de las primeras pasadas de la RC4 a las últimas | — | De 10–14 s a unos 7 s (la mediana de cada una de las ocho últimas pasadas va de 6,0 a 7,7 s; el peor aparato, 16,8 s) |
 
 ## 3. Cobertura
 
@@ -106,11 +106,11 @@ Medido en un ordenador sin tarjeta gráfica, las dos versiones alternadas: **com
 
 | | RC3 | RC4 |
 | --- | ---: | ---: |
-| Unitarias | 279 | ⟦unit⟧ |
-| Recorridos en el navegador, con cada motor de mapa | 58 | ⟦flows⟧ |
-| Comprobaciones con el Android simulado | 33 | ⟦native⟧ |
-| Emuladores de Android | 0 | ⟦emus⟧ |
-| Pantallas repasadas automáticamente | 0 | ⟦pantallas⟧ |
+| Unitarias | 279 | 456 |
+| Recorridos en el navegador, con cada motor de mapa | 58 | 91 |
+| Comprobaciones con el Android simulado | 33 | 97 |
+| Emuladores de Android | 0 | 136 de 136 |
+| Pantallas repasadas automáticamente | 0 | 301 |
 | Búsquedas reales del banco | 500 | 500 y 1.204 precintadas |
 | Pruebas en teléfonos, coches o camiones | **0** | **0** |
 

@@ -39,7 +39,7 @@ Son errores de la entrega anterior, encontrados al comprobar sus afirmaciones co
 ## 3. Decisiones de esta fase
 
 - **Una vara independiente, y cuando deja de serlo, otra.** Los 500 casos de la RC3 ya no son ciegos: se han usado para afinar. Se hizo un juego
-  precintado de 624, de fuentes que Atajo no usa, y se pasó una sola vez. Como el resultado no llegaba a los objetivos se abrió para saber por
+  precintado de 624, de fuentes que Atajo no usaba, y se pasó una sola vez. Como el resultado no llegaba a los objetivos se abrió para saber por
   qué, se corrigió lo que era del buscador y se hizo un segundo juego con la misma receta para medirlo. **Se cuentan los dos resultados.**
 - **Datos aparte del código.** El tamaño no viene de la aplicación (3,7 MB), sino de los mapas. Se pueden servir desde otro sitio cambiando
   una dirección al compilar ([`google-play.md`](google-play.md)).

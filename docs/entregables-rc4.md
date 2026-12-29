@@ -35,7 +35,8 @@ También hay [manual de uso](manual-usuario.md), [instalación](instalacion.md),
 - **Para probarla sin tocar la que tienes**, el de evaluación.
 - El AAB solo sirve para Google Play.
 
-⟦comprobado-apk⟧
+Comprobado en los tres: identificador, versión, permisos, firma y que el programa de dentro es el mismo con el que se han pasado las pruebas. Sus huellas, en `SHA256SUMS.txt` y en
+[`pruebas.md`](pruebas.md#6-apk-y-app-bundle).
 
 ## Lo que necesita tu decisión
 

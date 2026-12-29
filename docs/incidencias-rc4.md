@@ -4,11 +4,11 @@ Estado de cada punto de la lista del encargo, con lo que se ha hecho, dónde est
 
 | Estado | Significa | Cuántas |
 | --- | --- | ---: |
-| **Validado** | Solucionado y comprobado con datos, servicios o sistemas Android reales, además de las pruebas automáticas | ⟦V⟧ |
-| **Falta la prueba física** | Solucionado, con pruebas automáticas y simulaciones que pasan; no se da por bueno hasta probarlo en un aparato o en la carretera | ⟦F⟧ |
-| **Parcial** | Una parte funciona y se dice cuál no | ⟦P⟧ |
-| **Pendiente** | Sin hacer | ⟦N⟧ |
-| **Bloqueado** | Depende de un tercero, un pago o una autorización; se dice cuál | ⟦B⟧ |
+| **Validado** | Solucionado y comprobado con datos, servicios o sistemas Android reales, además de las pruebas automáticas | 17 |
+| **Falta la prueba física** | Solucionado, con pruebas automáticas y simulaciones que pasan; no se da por bueno hasta probarlo en un aparato o en la carretera | 16 |
+| **Parcial** | Una parte funciona y se dice cuál no | 12 |
+| **Pendiente** | Sin hacer | 1 |
+| **Bloqueado** | Depende de un tercero, un pago o una autorización; se dice cuál | 2 |
 
 **Nadie ha usado esta versión en un teléfono, un coche ni un camión de verdad.** «Emuladores» son nueve aparatos virtuales con Android de
 verdad, de la versión 7 a la 16 ([`pruebas.md`](pruebas.md)); no dicen nada de la señal en un túnel, de la batería ni de la fluidez.
@@ -71,7 +71,7 @@ verdad, de la versión 7 a la 16 ([`pruebas.md`](pruebas.md)); no dicen nada de 
 | ---: | --- | --- | --- | --- | --- |
 | 29 | Tirones al hacer zoom | Falta la prueba física | Menos trabajo por fotograma, detalle que se adapta y teselas que se reutilizan al ampliar ([`view.ts`](../web/src/map/view.ts), [`quality.ts`](../web/src/map/quality.ts)) | Con el mapa en movimiento, de la RC3 a la RC4: teléfono, de 31 a 36 imágenes por segundo; tablet de 10 pulgadas, de 11 a 15; de 12, de 10 a 12 ([`rendimiento.md`](rendimiento.md)) | Medido en un ordenador sin tarjeta gráfica: compara versiones, no dice los fotogramas de un teléfono |
 | 30 | Rendimiento en aparatos poco potentes | Falta la prueba física | Perfiles gráficos automáticos, buscador en su propio hilo, primera búsqueda sin lecturas en cadena | Teléfono modesto: de 15,4 a 13,7 s de procesador en el mismo recorrido. Al escribir una búsqueda, la pantalla pasa de pararse 558 ms a no pararse (mediana) | Lo mismo |
-| 31 | Desplazamiento horizontal del menú | Validado | Ninguna pantalla se mueve de lado | Repaso automático de ⟦pantallas⟧ pantallas y emuladores | — |
+| 31 | Desplazamiento horizontal del menú | Validado | Ninguna pantalla se mueve de lado | Repaso automático de 301 pantallas y emuladores | — |
 | 32 | Botones tapados por los de Android | Falta la prueba física | Márgenes del sistema en cada pantalla, con gestos y con tres botones | El mismo repaso; emuladores con gestos y con tres botones | Capas propias de cada fabricante |
 | 33 | Adaptación a tamaños de pantalla | Falta la prueba física | De 320 px de ancho a tablets de 13 pulgadas, de pie, tumbadas y con la letra grande | El mismo repaso; emuladores de 7, 8, 10 y 13 pulgadas | — |
 | 34 | Rediseño visual | Validado | Una sola identidad en todas las pantallas, con tema de día y de noche | Repaso de pantallas | — |

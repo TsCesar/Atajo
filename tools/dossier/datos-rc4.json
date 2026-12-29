@@ -1,0 +1,1216 @@
+{
+ "mapas": {
+  "paises": 235,
+  "zonas": 2224,
+  "gb": 139.220417292,
+  "redes": 30
+ },
+ "lugares": {
+  "paises": 235,
+  "n": 117789215
+ },
+ "continentes": [
+  [
+   "Asia",
+   48,
+   572,
+   26.8811129,
+   28.850685
+  ],
+  [
+   "Europa",
+   53,
+   731,
+   56.130771251000006,
+   54.085902
+  ],
+  [
+   "África",
+   57,
+   357,
+   11.981460405,
+   3.933343
+  ],
+  [
+   "América Central y Caribe",
+   32,
+   64,
+   1.0581398149999999,
+   1.116247
+  ],
+  [
+   "Sudamérica",
+   13,
+   134,
+   8.394121858000002,
+   11.085392
+  ],
+  [
+   "Oceanía",
+   24,
+   59,
+   2.7925437790000007,
+   2.382735
+  ],
+  [
+   "Norteamérica",
+   8,
+   307,
+   31.982267284,
+   16.334911
+  ]
+ ],
+ "sellado": {
+  "todo": {
+   "n": 582,
+   "rc3": {
+    "top1": 55.49828178694158,
+    "top5": 62.02749140893471,
+    "falso": 15.120274914089347,
+    "falsos": 88,
+    "nada": 61
+   },
+   "rc4": {
+    "top1": 66.49484536082474,
+    "top5": 73.19587628865979,
+    "falso": 3.264604810996564,
+    "falsos": 19,
+    "nada": 13
+   }
+  },
+  "mercados": {
+   "n": 355,
+   "rc3": {
+    "top1": 61.69014084507042,
+    "top5": 69.85915492957746,
+    "falso": 13.239436619718308,
+    "falsos": 47,
+    "nada": 19
+   },
+   "rc4": {
+    "top1": 71.54929577464789,
+    "top5": 78.87323943661971,
+    "falso": 1.6901408450704223,
+    "falsos": 6,
+    "nada": 8
+   }
+  },
+  "resto": {
+   "n": 227,
+   "rc3": {
+    "top1": 45.81497797356828,
+    "top5": 49.77973568281938,
+    "falso": 18.06167400881057,
+    "falsos": 41,
+    "nada": 42
+   },
+   "rc4": {
+    "top1": 58.590308370044056,
+    "top5": 64.31718061674009,
+    "falso": 5.726872246696035,
+    "falsos": 13,
+    "nada": 5
+   }
+  },
+  "tipos": [
+   [
+    "restaurante",
+    145,
+    {
+     "n": 145,
+     "rc3": {
+      "top1": 44.827586206896555,
+      "top5": 52.41379310344828,
+      "falso": 25.517241379310345,
+      "falsos": 37,
+      "nada": 17
+     },
+     "rc4": {
+      "top1": 54.48275862068965,
+      "top5": 64.13793103448275,
+      "falso": 7.586206896551724,
+      "falsos": 11,
+      "nada": 2
+     }
+    }
+   ],
+   [
+    "lugar",
+    104,
+    {
+     "n": 104,
+     "rc3": {
+      "top1": 59.61538461538461,
+      "top5": 65.38461538461539,
+      "falso": 18.269230769230766,
+      "falsos": 19,
+      "nada": 14
+     },
+     "rc4": {
+      "top1": 69.23076923076923,
+      "top5": 77.88461538461539,
+      "falso": 4.807692307692308,
+      "falsos": 5,
+      "nada": 2
+     }
+    }
+   ],
+   [
+    "comercio",
+    63,
+    {
+     "n": 63,
+     "rc3": {
+      "top1": 25.396825396825395,
+      "top5": 34.92063492063492,
+      "falso": 23.809523809523807,
+      "falsos": 15,
+      "nada": 4
+     },
+     "rc4": {
+      "top1": 33.33333333333333,
+      "top5": 39.682539682539684,
+      "falso": 3.1746031746031744,
+      "falsos": 2,
+      "nada": 4
+     }
+    }
+   ],
+   [
+    "direccion",
+    55,
+    {
+     "n": 55,
+     "rc3": {
+      "top1": 89.0909090909091,
+      "top5": 94.54545454545455,
+      "falso": 5.454545454545454,
+      "falsos": 3,
+      "nada": 1
+     },
+     "rc4": {
+      "top1": 90.9090909090909,
+      "top5": 96.36363636363636,
+      "falso": 0.0,
+      "falsos": 0,
+      "nada": 0
+     }
+    }
+   ],
+   [
+    "estacion",
+    35,
+    {
+     "n": 35,
+     "rc3": {
+      "top1": 71.42857142857143,
+      "top5": 80.0,
+      "falso": 5.714285714285714,
+      "falsos": 2,
+      "nada": 2
+     },
+     "rc4": {
+      "top1": 94.28571428571428,
+      "top5": 97.14285714285714,
+      "falso": 0.0,
+      "falsos": 0,
+      "nada": 0
+     }
+    }
+   ],
+   [
+    "patrimonio",
+    34,
+    {
+     "n": 34,
+     "rc3": {
+      "top1": 61.76470588235294,
+      "top5": 61.76470588235294,
+      "falso": 2.941176470588235,
+      "falsos": 1,
+      "nada": 8
+     },
+     "rc4": {
+      "top1": 94.11764705882352,
+      "top5": 94.11764705882352,
+      "falso": 0.0,
+      "falsos": 0,
+      "nada": 0
+     }
+    }
+   ],
+   [
+    "salud",
+    26,
+    {
+     "n": 26,
+     "rc3": {
+      "top1": 7.6923076923076925,
+      "top5": 7.6923076923076925,
+      "falso": 3.8461538461538463,
+      "falsos": 1,
+      "nada": 5
+     },
+     "rc4": {
+      "top1": 23.076923076923077,
+      "top5": 23.076923076923077,
+      "falso": 3.8461538461538463,
+      "falsos": 1,
+      "nada": 2
+     }
+    }
+   ],
+   [
+    "municipio",
+    24,
+    {
+     "n": 24,
+     "rc3": {
+      "top1": 83.33333333333334,
+      "top5": 91.66666666666666,
+      "falso": 8.333333333333332,
+      "falsos": 2,
+      "nada": 0
+     },
+     "rc4": {
+      "top1": 91.66666666666666,
+      "top5": 95.83333333333334,
+      "falso": 0.0,
+      "falsos": 0,
+      "nada": 0
+     }
+    }
+   ],
+   [
+    "aeropuerto",
+    24,
+    {
+     "n": 24,
+     "rc3": {
+      "top1": 75.0,
+      "top5": 79.16666666666666,
+      "falso": 8.333333333333332,
+      "falsos": 2,
+      "nada": 2
+     },
+     "rc4": {
+      "top1": 87.5,
+      "top5": 91.66666666666666,
+      "falso": 0.0,
+      "falsos": 0,
+      "nada": 0
+     }
+    }
+   ],
+   [
+    "monumento",
+    24,
+    {
+     "n": 24,
+     "rc3": {
+      "top1": 54.166666666666664,
+      "top5": 70.83333333333334,
+      "falso": 20.833333333333336,
+      "falsos": 5,
+      "nada": 0
+     },
+     "rc4": {
+      "top1": 62.5,
+      "top5": 79.16666666666666,
+      "falso": 0.0,
+      "falsos": 0,
+      "nada": 0
+     }
+    }
+   ],
+   [
+    "servicio",
+    15,
+    {
+     "n": 15,
+     "rc3": {
+      "top1": 40.0,
+      "top5": 46.666666666666664,
+      "falso": 6.666666666666667,
+      "falsos": 1,
+      "nada": 3
+     },
+     "rc4": {
+      "top1": 40.0,
+      "top5": 46.666666666666664,
+      "falso": 0.0,
+      "falsos": 0,
+      "nada": 2
+     }
+    }
+   ],
+   [
+    "codigo postal",
+    12,
+    {
+     "n": 12,
+     "rc3": {
+      "top1": 100.0,
+      "top5": 100.0,
+      "falso": 0.0,
+      "falsos": 0,
+      "nada": 0
+     },
+     "rc4": {
+      "top1": 100.0,
+      "top5": 100.0,
+      "falso": 0.0,
+      "falsos": 0,
+      "nada": 0
+     }
+    }
+   ],
+   [
+    "mercado",
+    11,
+    {
+     "n": 11,
+     "rc3": {
+      "top1": 72.72727272727273,
+      "top5": 81.81818181818183,
+      "falso": 0.0,
+      "falsos": 0,
+      "nada": 1
+     },
+     "rc4": {
+      "top1": 72.72727272727273,
+      "top5": 81.81818181818183,
+      "falso": 0.0,
+      "falsos": 0,
+      "nada": 1
+     }
+    }
+   ],
+   [
+    "coordenadas",
+    10,
+    {
+     "n": 10,
+     "rc3": {
+      "top1": 60.0,
+      "top5": 60.0,
+      "falso": 0.0,
+      "falsos": 0,
+      "nada": 4
+     },
+     "rc4": {
+      "top1": 100.0,
+      "top5": 100.0,
+      "falso": 0.0,
+      "falsos": 0,
+      "nada": 0
+     }
+    }
+   ]
+  ],
+  "paises": 65
+ },
+ "vieja": {
+  "todo": {
+   "n": 311,
+   "rc3": {
+    "top1": 85.85209003215434,
+    "top5": 89.06752411575563,
+    "falso": 6.109324758842444,
+    "falsos": 19,
+    "nada": 15
+   },
+   "rc4": {
+    "top1": 91.63987138263666,
+    "top5": 93.56913183279742,
+    "falso": 1.2861736334405145,
+    "falsos": 4,
+    "nada": 4
+   }
+  },
+  "mercados": {
+   "n": 255,
+   "rc3": {
+    "top1": 88.62745098039215,
+    "top5": 91.76470588235294,
+    "falso": 5.490196078431373,
+    "falsos": 14,
+    "nada": 9
+   },
+   "rc4": {
+    "top1": 92.15686274509804,
+    "top5": 93.72549019607843,
+    "falso": 0.7843137254901961,
+    "falsos": 2,
+    "nada": 4
+   }
+  },
+  "resto": {
+   "n": 56,
+   "rc3": {
+    "top1": 73.21428571428571,
+    "top5": 76.78571428571429,
+    "falso": 8.928571428571429,
+    "falsos": 5,
+    "nada": 6
+   },
+   "rc4": {
+    "top1": 89.28571428571429,
+    "top5": 92.85714285714286,
+    "falso": 3.571428571428571,
+    "falsos": 2,
+    "nada": 0
+   }
+  }
+ },
+ "incidencias": {
+  "cuenta": {
+   "Parcial": 12,
+   "Validado": 17,
+   "Falta la prueba física": 16,
+   "Pendiente": 1,
+   "Bloqueado": 2
+  },
+  "lista": [
+   [
+    1,
+    "Ubicaciones desconocidas",
+    "Parcial",
+    "Lo que no está en ningún dato abierto no se encuentra. Los registros que se consultan en vivo son de Francia y del Reino Unido"
+   ],
+   [
+    2,
+    "Resultados exactos incorrectos",
+    "Parcial",
+    "El objetivo era menos del 1 %. Más de la mitad son sitios que no están en los datos, y otro que se llama igual ocupa su lugar"
+   ],
+   [
+    3,
+    "Errores del buscador",
+    "Validado",
+    "—"
+   ],
+   [
+    4,
+    "Cobertura municipal incompleta",
+    "Validado",
+    "Tantos como haya en los datos"
+   ],
+   [
+    5,
+    "Ordenación por cercanía",
+    "Validado",
+    "—"
+   ],
+   [
+    6,
+    "Establecimientos desactualizados",
+    "Parcial",
+    "Un cierre reciente tarda en verse donde no hay un censo al día. En Madrid lo hay"
+   ],
+   [
+    7,
+    "Mensajes técnicos de búsqueda",
+    "Validado",
+    "—"
+   ],
+   [
+    8,
+    "Cobertura turística insuficiente",
+    "Parcial",
+    "Fuera de los países con más datos abiertos hay menos"
+   ],
+   [
+    9,
+    "Diferencias entre menús turísticos",
+    "Validado",
+    "—"
+   ],
+   [
+    10,
+    "Fotografías ausentes",
+    "Parcial",
+    "Tienen foto el 68 % de los sitios del Patrimonio Mundial, el 78 % de los monumentos de Madrid y el 45 % de los museos de Castilla y León. Los demás llevan dibujo"
+   ],
+   [
+    11,
+    "Descripciones turísticas ausentes",
+    "Parcial",
+    "Los monumentos menores no suelen tener texto. Se dice"
+   ],
+   [
+    12,
+    "Itinerarios automáticos incoherentes",
+    "Validado",
+    "El tiempo de cada visita es una estimación, y se marca como tal"
+   ],
+   [
+    13,
+    "Interacción y diseño turístico",
+    "Validado",
+    "—"
+   ],
+   [
+    14,
+    "Botón principal «Qué ver cerca»",
+    "Validado",
+    "—"
+   ],
+   [
+    15,
+    "Mensajes incorrectos sin resultados",
+    "Validado",
+    "—"
+   ],
+   [
+    16,
+    "Descargas fragmentadas visibles",
+    "Validado",
+    "—"
+   ],
+   [
+    17,
+    "Descarga mundial de países",
+    "Validado",
+    "Los datos de cada país valen lo que valga OpenStreetMap allí"
+   ],
+   [
+    18,
+    "Navegación sin conexión entre regiones",
+    "Falta la prueba física",
+    "El mar se cruza en ferri con las zonas de los dos puertos, sin horarios ni esperas. Un viaje por países que no comparten red no se calcula, y se dice"
+   ],
+   [
+    19,
+    "Conmutación entre con y sin conexión",
+    "Falta la prueba física",
+    "—"
+   ],
+   [
+    20,
+    "Actualización automática de mapas",
+    "Parcial",
+    "Los mapas publicados se rehacen a mano: son 139 GB y muchas horas de servidores gratuitos"
+   ],
+   [
+    21,
+    "Fallos de detección de la ubicación",
+    "Falta la prueba física",
+    "Marcas que cortan las aplicaciones en segundo plano"
+   ],
+   [
+    22,
+    "Imprecisión",
+    "Falta la prueba física",
+    "Ajustado con simulaciones"
+   ],
+   [
+    23,
+    "Túneles",
+    "Falta la prueba física",
+    "En un túnel con salidas dentro no se sabe por cuál se ha ido"
+   ],
+   [
+    24,
+    "Recuperación de la señal",
+    "Falta la prueba física",
+    "—"
+   ],
+   [
+    25,
+    "Hora de llegada que aprende",
+    "Falta la prueba física",
+    "Hacen falta tres viajes en cada tipo de vía"
+   ],
+   [
+    26,
+    "Recomendaciones de paradas",
+    "Falta la prueba física",
+    "—"
+   ],
+   [
+    27,
+    "Recálculo al añadir paradas",
+    "Validado",
+    "—"
+   ],
+   [
+    28,
+    "Tráfico en tiempo real",
+    "Parcial",
+    "Los atascos no tienen fuente gratuita que permita usarla en la app. Sin clave, la hora de llegada no los cuenta"
+   ],
+   [
+    29,
+    "Tirones al hacer zoom",
+    "Falta la prueba física",
+    "Medido en un ordenador sin tarjeta gráfica: compara versiones, no dice los fotogramas de un teléfono"
+   ],
+   [
+    30,
+    "Rendimiento en aparatos poco potentes",
+    "Falta la prueba física",
+    "Lo mismo"
+   ],
+   [
+    31,
+    "Desplazamiento horizontal del menú",
+    "Validado",
+    "—"
+   ],
+   [
+    32,
+    "Botones tapados por los de Android",
+    "Falta la prueba física",
+    "Capas propias de cada fabricante"
+   ],
+   [
+    33,
+    "Adaptación a tamaños de pantalla",
+    "Falta la prueba física",
+    "—"
+   ],
+   [
+    34,
+    "Rediseño visual",
+    "Validado",
+    "—"
+   ],
+   [
+    35,
+    "Organización de ajustes",
+    "Validado",
+    "—"
+   ],
+   [
+    36,
+    "Exposición innecesaria de detalles técnicos",
+    "Validado",
+    "—"
+   ],
+   [
+    37,
+    "Restricciones físicas",
+    "Falta la prueba física",
+    "Vale lo que valgan los datos: con pocos, dice «Comprobación incompleta»"
+   ],
+   [
+    38,
+    "Restricciones de circulación",
+    "Parcial",
+    "El calendario de 2027 aún no se ha publicado. Falta Cataluña por tramos"
+   ],
+   [
+    39,
+    "Rutas alternativas",
+    "Falta la prueba física",
+    "—"
+   ],
+   [
+    40,
+    "Rechazo de rutas de coche",
+    "Validado",
+    "—"
+   ],
+   [
+    41,
+    "Validación con transportistas",
+    "Pendiente",
+    "Hacen falta conductores profesionales. Hasta entonces la app no se presenta como navegador certificado"
+   ],
+   [
+    42,
+    "Android Auto",
+    "Bloqueado",
+    "Google solo admite en el coche navegadores publicados en Google Play que pasen su revisión. Necesita autorización para publicar"
+   ],
+   [
+    43,
+    "Asistente de voz",
+    "Falta la prueba física",
+    "Depende del reconocimiento de voz del teléfono"
+   ],
+   [
+    44,
+    "Vehículos eléctricos",
+    "Parcial",
+    "En España pocos cargadores dicen su potencia, y ninguno dice si está libre. No cuenta cuestas ni frío"
+   ],
+   [
+    45,
+    "Autocaravanas",
+    "Falta la prueba física",
+    "Normas de pernocta de cada municipio"
+   ],
+   [
+    46,
+    "Fotografías y valoraciones",
+    "Parcial",
+    "Bloqueadas las valoraciones y las fotos de negocios: ninguna fuente gratuita permite reutilizarlas"
+   ],
+   [
+    47,
+    "Actualización automática de establecimientos",
+    "Parcial",
+    "Ya salta sola (29/12, sin países que tocaran). Falta verla rehacer países por su cuenta: España, Portugal y Andorra, el 4 de enero (cómo mirarlo). Si un servidor de datos falla, ese país se queda como estaba"
+   ],
+   [
+    48,
+    "iPhone y CarPlay",
+    "Bloqueado",
+    "Programa de desarrolladores de Apple (99 $ al año), un Mac y el permiso de Apple para CarPlay. El presupuesto de esta fase es 0 €"
+   ]
+  ]
+ },
+ "rendimiento": {
+  "rc3": {
+   "movil": {
+    "ui_ms": 337,
+    "settled_ms": 3041,
+    "boot_draws": 1538,
+    "boot_requests": 12,
+    "boot_kb": 677,
+    "heap_mb": 16.7,
+    "heap_after_mb": 18.4,
+    "heap_live_mb": 11.6,
+    "gesture_s": 11.7,
+    "frames": 362,
+    "map_frames": 141,
+    "fps": 31.1,
+    "frame_p50_ms": 50,
+    "frame_p95_ms": 83.3,
+    "frame_max_ms": 116.7,
+    "slow_frames_pct": 42.3,
+    "long_tasks": 128,
+    "long_ms": 7867,
+    "cpu_busy_s": 8.9,
+    "draws_per_frame": 134,
+    "boot_cpu_s": 5.8,
+    "gesture_cpu_s": 16,
+    "idle_cpu_pct": 81.5,
+    "idle_map_draws": 0,
+    "nav_map_fps": 12.8,
+    "nav_cpu_pct": 152.5,
+    "nav_frame_p95_ms": 100.1
+   },
+   "tablet": {
+    "ui_ms": 361,
+    "settled_ms": 4764,
+    "boot_draws": 2706,
+    "boot_requests": 17,
+    "boot_kb": 981,
+    "heap_mb": 13.3,
+    "heap_after_mb": 29.7,
+    "heap_live_mb": 17.4,
+    "gesture_s": 24,
+    "frames": 271,
+    "map_frames": 132,
+    "fps": 11.3,
+    "frame_p50_ms": 150,
+    "frame_p95_ms": 216.7,
+    "frame_max_ms": 300,
+    "slow_frames_pct": 100,
+    "long_tasks": 133,
+    "long_ms": 21271,
+    "cpu_busy_s": 22.3,
+    "draws_per_frame": 214,
+    "boot_cpu_s": 8.7,
+    "gesture_cpu_s": 36.6,
+    "idle_cpu_pct": 83.2,
+    "idle_map_draws": 0,
+    "nav_map_fps": 3.9,
+    "nav_cpu_pct": 159.5,
+    "nav_frame_p95_ms": 333.4
+   },
+   "tablet12": {
+    "ui_ms": 345,
+    "settled_ms": 6380,
+    "boot_draws": 6439,
+    "boot_requests": 23,
+    "boot_kb": 1546,
+    "heap_mb": 17.4,
+    "heap_after_mb": 34.6,
+    "heap_live_mb": 20.2,
+    "gesture_s": 27.7,
+    "frames": 271,
+    "map_frames": 128,
+    "fps": 9.8,
+    "frame_p50_ms": 183.4,
+    "frame_p95_ms": 250.1,
+    "frame_max_ms": 350,
+    "slow_frames_pct": 100,
+    "long_tasks": 128,
+    "long_ms": 24850,
+    "cpu_busy_s": 25.8,
+    "draws_per_frame": 406,
+    "boot_cpu_s": 11.3,
+    "gesture_cpu_s": 43.3,
+    "idle_cpu_pct": 83.2,
+    "idle_map_draws": 0,
+    "nav_map_fps": 3.1,
+    "nav_cpu_pct": 157.4,
+    "nav_frame_p95_ms": 366.7
+   },
+   "basico": {
+    "ui_ms": 429,
+    "settled_ms": 3794,
+    "boot_draws": 1298,
+    "boot_requests": 12,
+    "boot_kb": 651,
+    "heap_mb": 15.9,
+    "heap_after_mb": 27.1,
+    "heap_live_mb": 12.6,
+    "gesture_s": 11.5,
+    "frames": 342,
+    "map_frames": 110,
+    "fps": 29.5,
+    "frame_p50_ms": 66.6,
+    "frame_p95_ms": 100.1,
+    "frame_max_ms": 200,
+    "slow_frames_pct": 73.9,
+    "long_tasks": 106,
+    "long_ms": 7370,
+    "cpu_busy_s": 8.3,
+    "draws_per_frame": 138,
+    "boot_cpu_s": 6.7,
+    "gesture_cpu_s": 15.4,
+    "idle_cpu_pct": 89.3,
+    "idle_map_draws": 0,
+    "nav_map_fps": 12.3,
+    "nav_cpu_pct": 144.7,
+    "nav_frame_p95_ms": 116.7
+   }
+  },
+  "rc4": {
+   "movil": {
+    "ui_ms": 352,
+    "settled_ms": 2799,
+    "boot_draws": 599,
+    "boot_requests": 15,
+    "boot_kb": 541,
+    "heap_mb": 17.8,
+    "heap_after_mb": 18.3,
+    "heap_live_mb": 12.2,
+    "gesture_s": 10.5,
+    "frames": 370,
+    "map_frames": 148,
+    "fps": 36.3,
+    "frame_p50_ms": 49.9,
+    "frame_p95_ms": 66.7,
+    "frame_max_ms": 100,
+    "slow_frames_pct": 20.8,
+    "long_tasks": 50,
+    "long_ms": 2990,
+    "cpu_busy_s": 7.3,
+    "draws_per_frame": 90,
+    "boot_cpu_s": 5.3,
+    "gesture_cpu_s": 13.8,
+    "idle_cpu_pct": 81.3,
+    "idle_map_draws": 0,
+    "nav_map_fps": 13.6,
+    "nav_cpu_pct": 150.1,
+    "nav_frame_p95_ms": 100
+   },
+   "tablet": {
+    "ui_ms": 362,
+    "settled_ms": 4226,
+    "boot_draws": 1885,
+    "boot_requests": 20,
+    "boot_kb": 1220,
+    "heap_mb": 17.6,
+    "heap_after_mb": 18.2,
+    "heap_live_mb": 16.6,
+    "gesture_s": 19.3,
+    "frames": 287,
+    "map_frames": 135,
+    "fps": 14.9,
+    "frame_p50_ms": 116.7,
+    "frame_p95_ms": 166.6,
+    "frame_max_ms": 233.3,
+    "slow_frames_pct": 100,
+    "long_tasks": 135,
+    "long_ms": 16497,
+    "cpu_busy_s": 17.4,
+    "draws_per_frame": 110,
+    "boot_cpu_s": 7.9,
+    "gesture_cpu_s": 28.8,
+    "idle_cpu_pct": 83.9,
+    "idle_map_draws": 0,
+    "nav_map_fps": 4.8,
+    "nav_cpu_pct": 157.2,
+    "nav_frame_p95_ms": 250.1
+   },
+   "tablet12": {
+    "ui_ms": 356,
+    "settled_ms": 5231,
+    "boot_draws": 2961,
+    "boot_requests": 26,
+    "boot_kb": 1575,
+    "heap_mb": 22.8,
+    "heap_after_mb": 38.1,
+    "heap_live_mb": 18.7,
+    "gesture_s": 22.7,
+    "frames": 277,
+    "map_frames": 128,
+    "fps": 12.1,
+    "frame_p50_ms": 150,
+    "frame_p95_ms": 233.3,
+    "frame_max_ms": 283.3,
+    "slow_frames_pct": 100,
+    "long_tasks": 129,
+    "long_ms": 20028,
+    "cpu_busy_s": 20.8,
+    "draws_per_frame": 131,
+    "boot_cpu_s": 9.6,
+    "gesture_cpu_s": 34.4,
+    "idle_cpu_pct": 82.2,
+    "idle_map_draws": 0,
+    "nav_map_fps": 3.9,
+    "nav_cpu_pct": 158.4,
+    "nav_frame_p95_ms": 316.7
+   },
+   "basico": {
+    "ui_ms": 464,
+    "settled_ms": 3747,
+    "boot_draws": 722,
+    "boot_requests": 17,
+    "boot_kb": 654,
+    "heap_mb": 17.7,
+    "heap_after_mb": 25.7,
+    "heap_live_mb": 13,
+    "gesture_s": 10.6,
+    "frames": 338,
+    "map_frames": 110,
+    "fps": 32.4,
+    "frame_p50_ms": 50.1,
+    "frame_p95_ms": 100,
+    "frame_max_ms": 200,
+    "slow_frames_pct": 53.2,
+    "long_tasks": 101,
+    "long_ms": 6317,
+    "cpu_busy_s": 7.6,
+    "draws_per_frame": 99,
+    "boot_cpu_s": 6.5,
+    "gesture_cpu_s": 13.7,
+    "idle_cpu_pct": 88.9,
+    "idle_map_draws": 0,
+    "nav_map_fps": 12.5,
+    "nav_cpu_pct": 145.5,
+    "nav_frame_p95_ms": 100.1
+   }
+  }
+ },
+ "pruebas": {
+  "fecha": "29 de diciembre de 2026",
+  "capturas": "29 de diciembre de 2026",
+  "vueltas": "cinco",
+  "objetivos": "El encargo pedía el 90 % a la primera y el 95 % entre cinco en esos mercados, y menos de un 1 % de equivocados: no se llega. Casi uno de cada tres sitios no estaba en ningún dato abierto.",
+  "tipos": {
+   "restaurante": "Restaurantes",
+   "comercio": "Comercios",
+   "direccion": "Direcciones",
+   "estacion": "Estaciones",
+   "patrimonio": "Patrimonio mundial",
+   "municipio": "Municipios",
+   "aeropuerto": "Aeropuertos",
+   "monumento": "Monumentos",
+   "salud": "Centros de salud",
+   "lugar": "Pueblos, montes y lagos",
+   "servicio": "Servicios",
+   "coordenadas": "Coordenadas",
+   "codigo postal": "Códigos postales",
+   "mercado": "Mercados"
+  },
+  "niveles": "Donde OpenStreetMap está completo hay de todo. En otros faltan negocios, horarios o límites de velocidad. El inventario dice qué hay en cada uno.",
+  "leon": "Los 151 monumentos del catálogo oficial de la Junta en el municipio están en la guía. De los 26 que nombran la web de turismo de la ciudad y la guía de la Junta, 23.",
+  "repaso": "Un programa abre 301 pantallas en siete aparatos, de pie y tumbados, y mide que nada quede cortado, tapado ni debajo de los botones de Android. Ningún problema.",
+  "emuladores": "El APK, instalado en nueve aparatos virtuales con Android 7 a 16, contra los servicios reales: 136 de 136 comprobaciones.",
+  "emuladores_vieron": "Que la primera búsqueda encadenaba siete lecturas, que a veces no se enteraba de quedarse sin red y que Android podía cerrarla en plena ruta sin que nadie lo supiera.",
+  "lectura_rendimiento": "Mover el mapa cuesta entre un 14 y un 21 % menos de procesador en el móvil y en las dos tablets. En el móvil modesto los resultados se cruzan y no se puede afirmar. La interfaz tarda unas centésimas más en verse en los móviles.",
+  "tarea": "Ya ha saltado sola por primera vez, el 29 de diciembre, sin países que tocaran. El 4 de enero le toca rehacer España, Portugal y Andorra sin ayuda: hay que mirar que termine bien.",
+  "play": [
+   [
+    "Android 16 como versión objetivo",
+    "Hecho"
+   ],
+   [
+    "App Bundle",
+    "Hecho y validado; sin subir a ningún sitio"
+   ],
+   [
+    "Programa y datos por separado",
+    "Hecho: nada de lo que se descarga se ejecuta"
+   ],
+   [
+    "Permisos justificados",
+    "Hecho"
+   ],
+   [
+    "Textos de ubicación y de servicios en primer plano",
+    "Escritos; faltan los vídeos, con un teléfono"
+   ],
+   [
+    "Seguridad de los datos y privacidad",
+    "Borradores; falta revisión legal y una página donde ponerla"
+   ],
+   [
+    "Cuenta de desarrollador y verificación",
+    "No hay: pide identidad y 25 $"
+   ],
+   [
+    "Prueba cerrada con 12 personas durante 14 días",
+    "Pendiente"
+   ],
+   [
+    "Quién guarda la clave de firma",
+    "Por decidir; no tiene vuelta atrás"
+   ],
+   [
+    "Servidores para el público",
+    "No hay. Es lo que más condiciona la fecha"
+   ]
+  ],
+  "costes": [
+   [
+    "Hasta 1.000",
+    "Lo de hoy",
+    "0 €"
+   ],
+   [
+    "10.000",
+    "Almacenamiento de datos y un servidor",
+    "≈ 97 € y 9 $"
+   ],
+   [
+    "100.000",
+    "Dos servidores",
+    "≈ 195 € y 103 $"
+   ],
+   [
+    "1.000.000",
+    "Varios servidores y guardias",
+    "Miles de euros; hay que medirlo"
+   ]
+  ],
+  "filas": [
+   [
+    "Unitarias",
+    "456 de 456",
+    "De prueba, con muestras reales; con el teléfono en cuatro husos horarios"
+   ],
+   [
+    "Recorridos en el navegador",
+    "91 de 91, con cada motor de mapa",
+    "La aplicación compilada, con servicios imitados"
+   ],
+   [
+    "Todas las pantallas",
+    "301 miradas, 0 problemas",
+    "Siete aparatos, de pie y tumbados"
+   ],
+   [
+    "Android simulado",
+    "97 de 97",
+    "El Java del APK en Android 7 a 16"
+   ],
+   [
+    "Actualizar desde otras versiones",
+    "20 de 20",
+    "Datos guardados por la 1.0, la RC1, la RC2 y la RC3"
+   ],
+   [
+    "Emuladores de Android",
+    "136 de 136",
+    "Android de Google en nueve aparatos, servicios reales"
+   ],
+   [
+    "Casos del encargo",
+    "313 de 313",
+    "Los datos publicados"
+   ],
+   [
+    "Búsquedas",
+    "582 y 606 nuevas, 500 conocidas",
+    "Servicios y datos reales, RC3 y RC4 a la vez"
+   ],
+   [
+    "Teléfonos, coches y camiones",
+    "Sin ejecutar",
+    "Los protocolos están escritos"
+   ]
+  ],
+  "errores": [
+   [
+    "En plena ruta, Android cerraba la aplicación y nadie se enteraba",
+    "Un emulador, al actualizarse los servicios de Google"
+   ],
+   [
+    "Una farmacia de Lisboa salía cerrada una hora antes de cerrar",
+    "Leer cómo se decide «abierto ahora»"
+   ],
+   [
+    "Una de cada tres listas salía a medias",
+    "Repetir la misma búsqueda muchas veces"
+   ],
+   [
+    "Había montes de la Luna y de Marte en el mapa de la Tierra",
+    "Mirar una por una las capturas con datos reales"
+   ],
+   [
+    "Con España descargada, Portugal se veía vacío",
+    "Contar de qué país era cada cosa en las teselas"
+   ],
+   [
+    "Ceuta, Melilla y muchas islas no tenían mapa",
+    "Buscar 39.464 poblaciones en las zonas publicadas"
+   ],
+   [
+    "Al volver la cobertura, el mapa seguía en blanco",
+    "Un recorrido nuevo"
+   ],
+   [
+    "«Solo con wifi» no se cumplía",
+    "Una prueba nativa"
+   ],
+   [
+    "Actualizar un país bajaba el 91 % otra vez",
+    "Dos generaciones reales, separadas una semana"
+   ]
+  ],
+  "limites": [
+   "Nadie la ha usado en un teléfono, un coche ni un camión.",
+   "El buscador no encuentra lo que no está en ningún dato abierto: negocios pequeños y países con pocos datos.",
+   "Sin una clave de TomTom, la hora de llegada no cuenta los atascos.",
+   "Las restricciones de camión son incompletas y ningún transportista ha revisado las rutas.",
+   "No hay valoraciones ni fotos de negocios: ninguna fuente gratuita permite usarlas.",
+   "Los mapas no se ponen al día solos; los lugares, sí.",
+   "No hay Android Auto, iPhone ni CarPlay."
+  ],
+  "decisiones": [
+   "Probarla en aparatos y en carretera, y las rutas de camión con conductores profesionales.",
+   "Fusionarla en main y publicarla. No se ha hecho.",
+   "Google Play: abrir la cuenta, verificar la identidad y elegir quién guarda la clave de firma.",
+   "Servidores propios de rutas, direcciones y datos antes de abrirla al público."
+  ],
+  "apks": [
+   {
+    "file": "Atajo-2.0.0-RC4.apk",
+    "id": "app.atajo",
+    "sha": "aa5da8c0635cde62077d0816dc5209a84a91dfa2c7cb8722c7426cb7a52b032f",
+    "mb": 3.83
+   },
+   {
+    "file": "Atajo-2.0.0-RC4-eval.apk",
+    "id": "app.atajo.eval",
+    "sha": "6b300928a2046906c954b08a425b00e9cb6fa3d0cc9043c3297775a8f5110269",
+    "mb": 3.83
+   },
+   {
+    "file": "Atajo-2.0.0-RC4-eval.aab",
+    "id": "app.atajo.eval",
+    "sha": "af159222e9422afb7390ba06d99699a3279dad684ac1baf1a5aa6334ea43a509",
+    "mb": 3.84
+   }
+  ]
+ }
+}

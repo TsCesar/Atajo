@@ -9,27 +9,27 @@ obligatorios, uno a uno, en [`casos-obligatorios.md`](casos-obligatorios.md), y 
 
 ## 1. Resumen
 
-Compilación final: `versionCode` 20004, ⟦fecha⟧, rama `develop/v2.0-rc4`, Node.js 22 y Chromium.
+Compilación final: `versionCode` 20004, 29/12/2026, rama `develop/v2.0-rc4`, Node.js 22 y Chromium.
 
 | Conjunto | Qué ejecuta | RC3 | RC4 | Con qué datos |
 | --- | --- | ---: | ---: | --- |
 | Tipos | `npx tsc --noEmit` | Sin errores | Sin errores | — |
-| Unitarias | `npm test` | 279 de 279 | ⟦unit⟧ | De prueba, con muestras reales de cada fuente |
-| Servidor de avisos | `node --test` en `server/` | 11 de 11 | ⟦server⟧ | De prueba |
-| Generación de datos | `python3 -m unittest` en `tools/atlas/` y `tools/mundo/` | 8 de 8 | ⟦python⟧ | De prueba |
-| Navegador | [`flows.mjs`](../web/test/e2e/flows.mjs): la aplicación compilada, con toques reales | 58 de 58 recorridos | ⟦flows⟧ | Simulados |
-| Navegador, sin WebGL 2 | Los mismos recorridos con el motor de mapa anterior | 58 de 58 | ⟦flows1⟧ | Simulados |
-| Navegador, con España publicada en dos partes | Los mismos, leyendo el país de hace un mes y, encima, lo que ha cambiado | — | ⟦flowsmas⟧ | Simulados |
-| Todas las pantallas | [`pantallas.mjs`](../web/test/e2e/pantallas.mjs): nada cortado, tapado, encima de otra cosa ni que se mueva de lado, en siete aparatos, de pie y tumbados | — | ⟦pantallas⟧ | Simulados |
-| Android simulado | [`native.mjs`](../web/test/e2e/native.mjs): las clases Java del APK en diez versiones, de Android 7 a 16 | 33 de 33 | ⟦native⟧ | Simulados |
-| Actualizar sin perder nada | Desde la 1.0, la RC1, la RC2 y la RC3 | 12 de 12 | ⟦upgrade⟧ | Guardados por cada versión de verdad |
-| **Emuladores de Android** | [`probar.mjs`](../tools/emulador/probar.mjs): el APK instalado en nueve aparatos virtuales con Android 7 a 16 | — | ⟦emus⟧ | **Servicios reales**, GPS del emulador |
+| Unitarias | `npm test` | 279 de 279 | 456 de 456 | De prueba, con muestras reales de cada fuente |
+| Servidor de avisos | `node --test` en `server/` | 11 de 11 | 11 de 11 | De prueba |
+| Generación de datos | `python3 -m unittest` en `tools/atlas/` y `tools/mundo/` | 8 de 8 | 44 de 44 | De prueba |
+| Navegador | [`flows.mjs`](../web/test/e2e/flows.mjs): la aplicación compilada, con toques reales | 58 de 58 recorridos | 91 de 91 | Simulados |
+| Navegador, sin WebGL 2 | Los mismos recorridos con el motor de mapa anterior | 58 de 58 | 91 de 91 | Simulados |
+| Navegador, con España publicada en dos partes | Los mismos, leyendo el país de hace un mes y, encima, lo que ha cambiado | — | 91 de 91 | Simulados |
+| Todas las pantallas | [`pantallas.mjs`](../web/test/e2e/pantallas.mjs): nada cortado, tapado, encima de otra cosa ni que se mueva de lado, en siete aparatos, de pie y tumbados | — | 301, sin problemas | Simulados |
+| Android simulado | [`native.mjs`](../web/test/e2e/native.mjs): las clases Java del APK en diez versiones, de Android 7 a 16 | 33 de 33 | 97 de 97 | Simulados |
+| Actualizar sin perder nada | Desde la 1.0, la RC1, la RC2 y la RC3 | 12 de 12 | 20 de 20 | Guardados por cada versión de verdad |
+| **Emuladores de Android** | [`probar.mjs`](../tools/emulador/probar.mjs): el APK instalado en nueve aparatos virtuales con Android 7 a 16 | — | 136 de 136 | **Servicios reales**, GPS del emulador |
 | **Banco del buscador** | 500 búsquedas conocidas y 1.204 precintadas, RC3 y RC4 a la vez | [RC3](historico/busqueda-rc3.md) | [`busqueda.md`](busqueda.md) | **Reales** |
 | **Casos obligatorios** | [`casos.ts`](../tools/informes/casos.ts) con los ficheros publicados | 130 de 130 | 313 de 313 | **Reales** |
 | **Carreteras entre países** | [`parejas_redes.ts`](../tools/informes/parejas_redes.ts): si en las redes publicadas se puede ir y volver de un país a otro | — | 1.251 parejas, 18 de ellas en ferri | **Reales** |
 | **Cargas, camiones y zonas** | [`electrico.ts`](../tools/sondas/electrico.ts): rutas, cargadores, límites y zonas de verdad | — | [`integraciones.md`](integraciones.md) | **Reales** |
 | Rendimiento | RC3 y RC4 alternadas en la misma máquina | — | [`rendimiento.md`](rendimiento.md) | Simulados |
-| APK y App Bundle | Paquete, versión, permisos, firma y código | Correcto | ⟦apk⟧ | — |
+| APK y App Bundle | Paquete, versión, permisos, firma y código | Correcto | Correcto | — |
 | Teléfonos, tablets, coche y camión | [Aparatos](protocolo-dispositivos.md), [carretera](protocolo-carretera.md) | **Sin ejecutar** | **Sin ejecutar** | Físicas |
 
 ## 2. Qué demuestra cada una y qué no
@@ -51,7 +51,19 @@ calor, de las capas de cada fabricante ni de la fluidez, porque dibujan con el p
 
 ## 3. Los emuladores, uno a uno
 
-⟦tabla-emus⟧
+| Aparato | Android | WebView | Pantalla | RAM | Comprobaciones | «Farmacias», primera | Recién abierta | Por su nombre | Memoria propia |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Móvil | 7 | 53 | 720 × 1280, 320 ppp | 1,5 GB | 1 de 1 | — | — | — | — |
+| Móvil | 11 | 83 | 1080 × 1920, 420 ppp | 1,9 GB | 1 de 1 | — | — | — | — |
+| Móvil pequeño y modesto | 13 | 109 | 720 × 1280, 320 ppp | 1,9 GB | 19 de 19 | 6,2 s | 3,4 s | 3,1 s | 83 MB |
+| Móvil | 15 | 124 | 1080 × 2400, 420 ppp | 2,9 GB | 19 de 19 | 10,5 s | 3,8 s | 2,4 s | 109 MB |
+| Móvil grande | 16 | 133 | 1344 × 2992, 480 ppp | 3,8 GB | 19 de 19 | 5,4 s | 3,0 s | 2,1 s | 145 MB |
+| Tablet de 7 pulgadas | 14 | 113 | 1200 × 1920, 320 ppp | 2,9 GB | 20 de 20 | 7,8 s | 4,4 s | 1,8 s | 97 MB |
+| Tablet de 8 pulgadas | 14 | 113 | 1200 × 1920, 240 ppp | 2,9 GB | 19 de 19 | 5,8 s | 4,0 s | 2,1 s | 103 MB |
+| Tablet de 10 pulgadas | 15 | 124 | 1920 × 1200, 240 ppp | 2,9 GB | 19 de 19 | 6,7 s | 1,3 s | 2,0 s | 110 MB |
+| Tablet de 13 pulgadas | 16 | 133 | 2560 × 1600, 320 ppp | 3,8 GB | 19 de 19 | 6,0 s | 4,6 s | 4,5 s | 128 MB |
+
+En total, 136 de 136 comprobaciones en 9 aparatos.
 
 Los dos primeros llevan de fábrica un WebView de 2016 y de 2020, más viejo que el que necesita Atajo: lo que se comprueba es que lo explica en vez de quedarse
 en blanco. En un teléfono lo pone al día la tienda.
@@ -67,7 +79,7 @@ pulgadas, además, descargar sin sitio en el aparato.
 una comprobación, se hace otra vez, una sola, y se apunta en el resultado. Así se descubrió que Atajo desaparecía en plena ruta. También se repite si el
 programa de pruebas pierde la conexión con la página y la aplicación sigue abierta: pasó una vez, en la tablet de 10 pulgadas, con «Qué ver cerca» en pantalla.
 
-**Tiempos.** En estos emuladores, que dibujan el mapa con el procesador, la primera búsqueda pasó de 10–14 s a ⟦emu-mediana⟧. De una pasada a otra cambia sin que
+**Tiempos.** En estos emuladores, que dibujan el mapa con el procesador, la primera búsqueda pasó de 10–14 s a unos 7 s (la mediana de cada una de las ocho últimas pasadas va de 6,0 a 7,7 s; el peor aparato, 16,8 s). De una pasada a otra cambia sin que
 cambie la aplicación: son máquinas compartidas. En un teléfono será otra cosa, y hay que medirla.
 
 ## 4. Lo que han encontrado
@@ -113,15 +125,140 @@ cambie la aplicación: son máquinas compartidas. En un teléfono será otra cos
 
 **Navegador** (los mismos con los dos motores de mapa):
 
-⟦lista-flows⟧
+- navegar con GPS hasta llegar
+- salirse recalcula una sola vez y sigue guiando
+- parar por el camino y compartir la llegada
+- la ruta entera se ve en el hueco que deja el panel, de pie, tumbado y en tablet
+- corte de carretera: propone una ruta que lo esquiva
+- conducir sin destino avisa de radares y muestra el límite
+- sin destino se puede buscar, volver y elegir ruta
+- un enlace en plena ruta pregunta si parar o ir
+- avisar de un radar móvil y deshacer
+- dos móviles comparten un aviso por el servidor propio
+- si la versión semanal del mapa ya no existe, busca la nueva
+- sin conexión: el mapa visto sigue y la búsqueda lo explica
+- botón atrás y enlaces de otras apps
+- guardar casa desde la búsqueda y ruta a pie
+- la ruta a medias se puede retomar, y terminarla la olvida
+- sin señal GPS y sin internet: se dicen por separado, y la posición calculada no parece medida
+- ubicación apagada a mitad de ruta: se dice y se enciende desde ahí
+- empezar una ruta sin señal: se espera, sin dar por buena ninguna posición
+- tablet 8" horizontal: el panel lateral se desplaza con el dedo
+- tablet 10" horizontal: el panel lateral se desplaza con el dedo
+- vertical: se sube la hoja con el dedo y luego se desplaza la lista
+- nada queda bajo las barras del sistema: móvil, tres botones
+- nada queda bajo las barras del sistema: móvil horizontal, botones a la derecha
+- nada queda bajo las barras del sistema: tablet horizontal, barra abajo
+- nada queda bajo las barras del sistema: coche 1024×600
+- el mapa quieto no gasta: sin bucle de animación con la posición puesta
+- perfiles gráficos: ahorro baja la resolución, quita el 3D y se explica en ajustes
+- qué ver cerca: el mismo botón en el inicio y en el menú; carruseles, ficha con autor de la foto y guía por voz
+- Navigation API: navigate arranca, en ruta pregunta, y lo inválido se rechaza
+- Navigation API: peticiones seguidas, gana la última; un plan no arranca solo; add-stop sin ruta enseña el sitio
+- rutas: abrir un GPX, reordenar y ordenar paradas y guardar como GPX
+- sin conexión: aviso al perderla y se quita al volver
+- privacidad: copia con todo lo tuyo, se restaura en otro teléfono y se borra con confirmación
+- todas las categorías por grupos, con las nuevas
+- paradas inteligentes: tras horas al volante propone un sitio y lo añade como parada
+- paradas inteligentes: contestar sin tocar la pantalla, solo si se ha activado
+- paradas inteligentes: frecuencia a medida en una lista que cabe en el móvil
+- paradas inteligentes: pausarlas mientras se calcula el desvío no deja ninguna tarjeta
+- paradas inteligentes: el desvío se calcula con el mismo orden de paradas que al aceptarla
+- paradas inteligentes: «Ver detalles» enseña lo que se sabe y permite añadirla
+- diagnóstico de ubicación: proveedor, satélites y la red aparte del GPS
+- filtros de búsqueda: precio máximo y abierto ahora; lo que no se sabe no pasa
+- llegada según tus viajes: gráficos por vía y hora, viaje a viaje y borrar uno
+- qué ver: elegir sitios, itinerario por días con horas y presupuesto, y guía guardada para usarla sin conexión
+- tu plan: todo incluido y sin precios; un ajuste remoto apaga una función en el arranque siguiente
+- sin WebGL 2: arranca con el motor de mapa anterior, dibuja, busca y navega
+- sin ningún WebGL: lo explica en vez de quedarse en blanco
+- sin conexión: busca, calcula la ruta y navega con la región descargada
+- se va y vuelve la conexión tres veces en plena ruta: sigue guiando, recalcula sin red y se pone al día
+- mapas del mundo: un país entero es una sola descarga, con pausa, reanudación y borrado
+- mapas del mundo: una región con sus provincias, y varios países a la vez
+- mapas del mundo: una comunidad por su nombre es una sola descarga; se comprueba, se repara y se borra entera
+- mapas del mundo: un catálogo de otra versión se explica, y lo descargado para otra versión se puede borrar
+- mapas del mundo: lo que no está publicado se dice, y sin conexión se ve la última lista
+- lo descargado se pone al día solo, con wifi: los lugares; los mapas se avisan, y con datos móviles o a mano no se baja nada
+- en la frontera, con un solo país descargado: se ve lo que hay y, con conexión, se completa el otro lado
+- al volver la conexión aparece el mapa que faltaba, sin tener que moverlo
+- el mapa guardado hace un mes se ve al momento, aunque la red no conteste, y se cambia por el nuevo
+- otro huso: la llegada se dice en los dos relojes y el horario se lee con el de allí
+- descargar lo que se ve en una frontera guarda los dos lados
+- mapa por partes: respeta 4 peticiones a la vez y descarga la parte elegida
+- descargar una zona del mapa y borrarla
+- pedir por voz en ruta: busca en la ruta y terminar la ruta pide un sí
+- lugares publicados: todo el municipio, sin cerrados, lo dudoso aparte y «Buscar aquí»
+- «veterinarios» e Intro, sin elegir nada: mapa y lista a la vez, de cerca a lejos y con los de al lado distinguidos
+- categorías del buscador: el botón Buscar, el menú y la voz dan lo mismo
+- categorías con matices: abiertas ahora, cocina y ciudad, baratas y otro país
+- un nombre, una dirección o un sitio concreto no se toman por una categoría
+- muchos sitios juntos se agrupan en el mapa y se separan al tocar el grupo
+- categorías sin conexión: con lo que ya se ha consultado, y dicho
+- resultados por países: los de aquí primero y los de fuera, en su país
+- lo más conocido del mundo sale en su país, no en el del paquete común
+- el buscador corre en su propio hilo; si no se puede leer o se para, se busca igual
+- un sitio de otro país sale desde Madrid al pulsar Buscar, sin buscadores ajenos: se dice que está lejos y no se abre solo
+- dos sitios que se llaman igual: no se elige por ti, se dice
+- lo que no está en ningún paquete se recupera, se comprueba y la próxima vez sale sin conexión
+- «qué ver en Córdoba» desde Madrid abre la guía de Córdoba; por tipos, con dibujo si no hay foto
+- una ruta a pie: ficha con su distancia y su tiempo, recorrido en el mapa y seguirla andando
+- la ficha de un monumento del buscador lleva a su ficha de la guía
+- viaje accesible: fuera lo que no lo es, aviso de lo que no se sabe; añadir cualquier sitio, ordenar y cambiar de día
+- sitio nuevo y sugerir un cambio: se aplica en este móvil al momento y se puede retirar
+- «Mezquita de Córdoba»: la de Córdoba primero, y el bar de Madrid nunca como exacto
+- camión: ruta propia; la que pasa por un puente bajo sale como no apta, detrás, y no se puede empezar
+- camión: si la única ruta pasa por el puente, se pide otra que lo evite
+- camión: si no hay ruta válida lo dice y no ofrece la de coche
+- zonas de bajas emisiones: avisa de la que no deja entrar, la rodea si se pide y en marcha lo dice
+- zonas de bajas emisiones: si el vehículo puede, no molesta; si no se sabe, dice qué falta
+- eléctrico: dice con cuánta batería se llega, busca dónde cargar y pone la carga en la ruta
+- camión: el calendario oficial y su velocidad llegan a la ruta que se ve y se sigue
+- ajustes: doce categorías, cada una abre lo suyo, y volver no se pierde
+- ajustes: permisos y espacio tal como los da el teléfono; vaciar lo guardado de paso no toca lo tuyo
 
 **Android simulado**:
 
-⟦lista-native⟧
+- primer arranque, permiso y posición (Android 7, 8, 9, 10, 11, 12, 13, 14, 15 y 16)
+- denegar el permiso dos veces lleva a los ajustes de la app (Android 15)
+- navegar: voz, notificación, pantalla apagada y terminar (Android 7, 8, 9, 10, 11, 12, 13, 14, 15 y 16)
+- terminar la ruta, o que falle una descarga, antes de que arranque su servicio: ni se cierra la app ni queda el aviso (Android 7, 13 y 16)
+- de conducir sin destino a una ruta, sin cortes (Android 7, 12 y 15)
+- solo ubicación aproximada: avisa y pide la precisa (Android 12 y 15)
+- WebView anticuado o ausente: lo explica en pantalla (Android 7 y 15)
+- sin WebView: lo explica en pantalla (Android 15)
+- satélites y movimiento: sin señal se sabe, y parado en un túnel también (Android 7 y 15)
+- posición guardada antigua: se avisa como antigua; Android 11+ pide una nueva al momento (Android 7, 11 y 15)
+- red, ficheros, batería y enlaces atajo:// (Android 7, 8 y 15)
+- batería y temperatura para los gráficos automáticos (Android 7, 9, 10 y 15)
+- simular sin permiso de ubicación no rompe nada (Android 7, 14, 15 y 16)
+- arranque desde un acceso directo y desde un enlace compartido (Android 7, 11 y 15)
+- botón de voz del manos libres: abre el dictado, con la app cerrada y con ella delante (Android 7, 11 y 15)
+- el sistema cierra la página en plena ruta: sigue sola, con el servicio y el GPS en marcha (Android 8, 9, 11, 12, 13, 14, 15 y 16)
+- el sistema cierra la página y no queda viaje que seguir: se para el servicio (Android 9 y 15)
+- Android cierra la aplicación entera en plena ruta: la vuelve a abrir y sigue sola, sin repetir el enlace (Android 7, 11 y 16)
+- Android cierra la aplicación en segundo plano y en ruta: lo avisa, y al tocar el aviso sigue (Android 7, 11 y 16)
+- si la cerró la persona, o hace rato, no sigue sola: pregunta (Android 11 y 16)
+- la posición buena manda aunque el proveedor combinado dé una mala, y se pide ayuda si tarda (Android 7, 12 y 15)
+- giro del coche en ruta, permiso que llega con la ruta empezada y ahorro de batería que apaga el GPS (Android 7, 9 y 15)
+- voces, dictado, teclado y llamadas (Android 7, 10 y 15)
+- regiones: descarga reanudable, solo con wifi, comprobación SHA-256, servir a la página y borrar (Android 7 y 15)
+- mapas del mundo: una zona por tramos de un solo fichero, con pausa y sin volver a bajar lo que no cambia (Android 7 y 15)
+- una descarga a medias de un mapa que se ha vuelto a publicar sigue sola con el nuevo y conserva lo que no ha cambiado (Android 7 y 16)
+- compilada con otro servidor de datos (ATAJO_DATOS): baja de él y de GitHub, y de nadie más (Android 15)
+- actualizar un mapa: baja solo los trozos que han cambiado, aguanta una pausa y, si el índice está mal, lo baja entero (Android 7 y 15)
+- actualizar los lugares de un país: baja solo lo que ha cambiado, y sin conexión se leen juntos (Android 7 y 16)
+- una descarga que espera a la wifi lo dice, y se puede seguir con datos móviles sin tocar el ajuste (Android 7 y 16)
+- lo que se pone al día solo va sin servicio ni aviso; si la persona lo para, no sigue por su cuenta (Android 7 y 16)
+- sin motor de voz sigue funcionando (Android 15)
 
 ## 6. APK y App Bundle
 
-⟦tabla-apk⟧
+| Fichero | Identificador | Firma | Tamaño | SHA-256 |
+| --- | --- | --- | ---: | --- |
+| `Atajo-2.0.0-RC4.apk` | `app.atajo` | La de la 1.0 | 3,83 MB | `aa5da8c0635cde62077d0816dc5209a84a91dfa2c7cb8722c7426cb7a52b032f` |
+| `Atajo-2.0.0-RC4-eval.apk` | `app.atajo.eval` | De evaluación | 3,83 MB | `6b300928a2046906c954b08a425b00e9cb6fa3d0cc9043c3297775a8f5110269` |
+| `Atajo-2.0.0-RC4-eval.aab` | `app.atajo.eval` | De evaluación | 3,84 MB | `af159222e9422afb7390ba06d99699a3279dad684ac1baf1a5aa6334ea43a509` |
 
 Los tres llevan el mismo código, el de los recorridos de arriba. Dentro no hay claves de firma, contraseñas ni credenciales de ningún servicio.
 
