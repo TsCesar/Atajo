@@ -6,108 +6,104 @@
  "density": "Physical density: 320",
  "webview": "109.0.5414.123",
  "ram": "MemTotal:        2013352 kB",
- "s": 249,
+ "s": 590,
  "rows": [
   {
    "title": "se pone encima de la RC3 y conserva lo guardado",
    "ok": true,
-   "s": 20.303,
+   "s": 20.919,
    "info": "casa, favoritos, tema y consumo"
   },
   {
    "title": "primer arranque",
    "ok": true,
-   "s": 7.401,
-   "info": "1832 ms hasta la actividad; ventana 360×640, densidad 2, WebGL 2"
+   "s": 6.613,
+   "info": "1783 ms hasta la actividad; ventana 360×640, densidad 2, WebGL 2"
   },
   {
    "title": "permiso de ubicación y posición en el mapa",
-   "ok": true,
-   "s": 17.161,
-   "info": "nada fuera de sitio"
+   "ok": false,
+   "s": 22.289,
+   "info": "tarda más de 20 s: el botón permission_allow_foreground_only_button"
   },
   {
    "title": "buscar «farmacias» y pulsar Intro: lista y mapa",
-   "ok": true,
-   "s": 24.94,
-   "info": "60 farmacias en la lista, la primera a los 10972 ms; 98 o más sitios cerca de ti"
+   "ok": false,
+   "s": 14.888,
+   "info": "page.fill: Target page, context or browser has been closed"
   },
   {
    "title": "buscar un sitio por su nombre",
-   "ok": true,
-   "s": 10.345,
-   "info": "3316 ms; Indoor Kart Leon Karting, Carretera Villarroañe, Km 2700, Villaturiel (León) 11 km"
+   "ok": false,
+   "s": 0.87,
+   "info": "page.evaluate: Target page, context or browser has been closed"
   },
   {
    "title": "qué ver cerca",
-   "ok": true,
-   "s": 12.52,
-   "info": "104 fichas: Catedral de León Religioso · 90 m…"
+   "ok": false,
+   "s": 0.92,
+   "info": "page.evaluate: Target page, context or browser has been closed"
   },
   {
    "title": "enlace de otra aplicación, ruta y empezar a navegar",
-   "ok": true,
-   "s": 18.703,
-   "info": "9 min Llegas a las 18:11 2,2 km Por Calle la Serna y Avenida Príncipe de Asturias La más rápida (214 puntos)"
+   "ok": false,
+   "s": 0.724,
+   "info": "page.evaluate: Target page, context or browser has been closed"
   },
   {
    "title": "navegar con el GPS del emulador",
-   "ok": true,
-   "s": 41.056,
-   "info": "18:11 9 min 2,2 km → 18:08 6 min 1,6 km; velocidad 33 km/h; con notificación"
+   "ok": false,
+   "s": 0.54,
+   "info": "locator.innerText: Target page, context or browser has been closed"
   },
   {
    "title": "girar el aparato en plena ruta, y volver",
-   "ok": true,
-   "s": 7.332,
-   "info": "girado: 640×360; nada fuera de sitio"
+   "ok": false,
+   "s": 0.511,
+   "info": "page.evaluate: Target page, context or browser has been closed"
   },
   {
    "title": "pantalla apagada: la ruta sigue",
-   "ok": true,
-   "s": 11.082,
-   "info": "servicio de ubicación en marcha con la pantalla apagada"
+   "ok": false,
+   "s": 11.351,
+   "info": "el servicio no estaba en marcha"
   },
   {
    "title": "sin conexión y de vuelta, sin perder la ruta",
-   "ok": true,
-   "s": 13.305,
-   "info": "«Sin internet Sigues con la ruta y los mapas guardados»"
+   "ok": false,
+   "s": 13.052,
+   "info": "page.waitForSelector: Target page, context or browser has been closed"
   },
   {
    "title": "cerrar la aplicación en plena ruta y retomarla",
-   "ok": true,
-   "s": 11.286,
-   "info": "pregunta, y sigue por la misma ruta"
+   "ok": false,
+   "s": 49.054,
+   "info": "page.waitForSelector: Timeout 45000ms exceeded."
   },
   {
    "title": "atrás: cierra lo que hay abierto y, sin nada, sale al escritorio",
    "ok": true,
-   "s": 6.329,
-   "info": "al salir queda com.google.android.permissioncontroller"
+   "s": 3.561,
+   "info": "al salir queda com.google.android.apps.nexuslauncher"
   },
   {
    "title": "ajustes, de pie y tumbado",
    "ok": true,
-   "s": 8.715,
+   "s": 7.388,
    "info": "nada fuera de sitio"
   },
   {
    "title": "descargar un país y usarlo sin conexión",
-   "ok": true,
-   "s": 25.05,
-   "info": "1 s de descarga; sin red, 26 farmacias y ruta: 16 min Llegas a las 18:19 11 km Por CG-2 Sin conexión La más rápida 9 radares"
+   "ok": false,
+   "s": 424.945,
+   "info": "page.waitForSelector: Timeout 420000ms exceeded."
   },
   {
    "title": "memoria y fallos",
    "ok": true,
-   "s": 0.075,
-   "info": "87 MB de memoria propia; sin cierres en el registro"
+   "s": 0.097,
+   "info": "65 MB de memoria propia; sin cierres en el registro"
   }
  ],
- "red": {
-  "arranque": [],
-  "farmacias": [],
-  "karting": []
- }
+ "red": {}
 }

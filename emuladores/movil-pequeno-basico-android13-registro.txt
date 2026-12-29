@@ -1,400 +1,400 @@
-12-28 18:00:08.093 W/app.atajo.eval( 3609): Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
-12-28 18:00:08.093 W/app.atajo.eval( 3609): Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
-12-28 18:00:08.093 W/app.atajo.eval( 3609): Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
-12-28 18:00:08.093 W/app.atajo.eval( 3609): Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
-12-28 18:00:08.093 W/app.atajo.eval( 3609): Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
-12-28 18:00:08.212 I/cr_VariationsUtils( 3609): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed_new"
-12-28 18:00:08.212 I/cr_VariationsUtils( 3609): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed"
-12-28 18:00:08.510 I/ActivityManager(  485): Start proc 3716:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {app.atajo.eval/org.chromium.content.app.SandboxedProcessService0:0}
-12-28 18:00:08.821 I/cr_WebViewApkApp( 3716): Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
-12-28 18:00:08.959 I/AppsFilter(  485): interaction: PackageSetting{d7710fc app.atajo.eval/10174} -> PackageSetting{1c73385 com.google.android.apps.messaging/10110} BLOCKED
-12-28 18:00:08.959 I/AppsFilter(  485): interaction: PackageSetting{d7710fc app.atajo.eval/10174} -> PackageSetting{161a5da com.google.android.gm/10144} BLOCKED
-12-28 18:00:08.959 I/AppsFilter(  485): interaction: PackageSetting{d7710fc app.atajo.eval/10174} -> PackageSetting{7b83a0b com.google.android.contacts/10121} BLOCKED
-12-28 18:00:08.960 I/AppsFilter(  485): interaction: PackageSetting{d7710fc app.atajo.eval/10174} -> PackageSetting{24c8301 com.google.android.partnersetup/10103} BLOCKED
-12-28 18:00:08.960 I/AppsFilter(  485): interaction: PackageSetting{d7710fc app.atajo.eval/10174} -> PackageSetting{e4445a6 com.android.remoteprovisioner/10151} BLOCKED
-12-28 18:00:08.960 I/AppsFilter(  485): interaction: PackageSetting{d7710fc app.atajo.eval/10174} -> PackageSetting{4ae6be7 com.google.android.cellbroadcastreceiver/10160} BLOCKED
-12-28 18:00:09.286 D/ConnectivityService(  485): requestNetwork for uid/pid:10174/3609 activeRequest: null callbackRequest: 99 [NetworkRequest [ REQUEST id=100, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
-12-28 18:00:09.288 D/WifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=100, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:09.288 D/UntrustedWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=100, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:09.288 D/OemPaidWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=100, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:09.288 D/MultiInternetWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=100, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:09.577 I/AppsFilter(  485): interaction: PackageSetting{d7710fc app.atajo.eval/10174} -> PackageSetting{d0eddc6 com.google.android.as/10117} BLOCKED
-12-28 18:00:09.597 I/ActivityManager(  485): Start proc 3795:com.google.android.webview:webview_apk/u0a123 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
-12-28 18:00:09.747 W/app.atajo.eval( 3609): Accessing hidden method Landroid/media/AudioManager;->getOutputLatency(I)I (unsupported, reflection, allowed)
-12-28 18:00:10.054 D/CoreBackPreview(  485): Window{c61db60 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@41e61cb, mPriority=0}
-12-28 18:00:10.671 W/cr_AWNetworkFetcherTask( 3795): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
-12-28 18:00:10.684 W/ziparchive(  485): Unable to open '/data/app/~~V7AEhTG5etJzLTCLwemzcg==/app.atajo.eval-dPo90qG5uWyOEaVvE1N0jw==/base.dm': No such file or directory
-12-28 18:00:10.749 I/ActivityTaskManager(  485): Displayed app.atajo.eval/app.atajo.MainActivity: +3s276ms
-12-28 18:00:10.759 I/WindowManager(  485): Screen frozen for +5s502ms due to Window{c61db60 u0 app.atajo.eval/app.atajo.MainActivity}
-12-28 18:00:10.812 W/cr_AWNetworkFetcherTask( 3795): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
-12-28 18:00:10.812 W/cr_AWNetworkFetcherTask( 3795): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
-12-28 18:00:10.897 W/cr_AWNetworkFetcherTask( 3795): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
-12-28 18:00:11.458 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-28 18:00:14.075 I/BlockstoreStorage( 1239): Clearing Blockstore Data for package app.atajo.eval [CONTEXT service_id=258 ]
-12-28 18:00:14.119 I/FontLog ( 1043): Package app.atajo.eval has no metadata [CONTEXT service_id=132 ]
-12-28 18:00:18.014 I/app.atajo.eval( 3609): Background concurrent copying GC freed 137308(7077KB) AllocSpace objects, 10(424KB) LOS objects, 49% free, 2592KB/5184KB, paused 21us,9us total 153.525ms
-12-28 18:00:18.891 I/ActivityManager(  485): Force stopping app.atajo.eval appid=10174 user=0: from pid 4495
-12-28 18:00:18.896 I/ActivityManager(  485): Killing 3609:app.atajo.eval/u0a174 (adj 0): stop app.atajo.eval due to from pid 4495
-12-28 18:00:18.919 I/ActivityManager(  485): Killing 3716:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a174i0 (adj 0): isolated not needed
-12-28 18:00:18.940 W/ActivityTaskManager(  485): Force removing ActivityRecord{15a0590 u0 app.atajo.eval/app.atajo.MainActivity} t9 f}}: app died, no saved state
-12-28 18:00:18.954 D/ConnectivityService(  485): releasing NetworkRequest [ REQUEST id=100, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ] (release request)
-12-28 18:00:18.955 D/ConnectivityService(  485): releasing NetworkRequest [ REQUEST id=96, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ] (release request)
-12-28 18:00:19.000 W/WindowManager(  485): Exception thrown during dispatchAppVisibility Window{c61db60 u0 app.atajo.eval/app.atajo.MainActivity}
-12-28 18:00:19.018 W/InputManager-JNI(  485): Input channel object 'c61db60 app.atajo.eval/app.atajo.MainActivity (client)' was disposed without first being removed with the input manager!
-12-28 18:00:19.255 I/AppsFilter(  485): interaction: PackageSetting{6f7d979 app.atajo.eval/10174} -> PackageSetting{860a6be com.google.android.youtube/10138} BLOCKED
-12-28 18:00:19.255 I/AppsFilter(  485): interaction: PackageSetting{6f7d979 app.atajo.eval/10174} -> PackageSetting{8e9131f com.google.android.apps.messaging/10110} BLOCKED
-12-28 18:00:19.255 I/AppsFilter(  485): interaction: PackageSetting{6f7d979 app.atajo.eval/10174} -> PackageSetting{80ac66c com.android.camera2/10142} BLOCKED
-12-28 18:00:19.255 I/AppsFilter(  485): interaction: PackageSetting{6f7d979 app.atajo.eval/10174} -> PackageSetting{9427b86 com.google.android.apps.maps/10143} BLOCKED
-12-28 18:00:19.255 I/AppsFilter(  485): interaction: PackageSetting{6f7d979 app.atajo.eval/10174} -> PackageSetting{88fe62a com.google.android.calendar/10122} BLOCKED
-12-28 18:00:19.255 I/AppsFilter(  485): interaction: PackageSetting{6f7d979 app.atajo.eval/10174} -> PackageSetting{8939435 com.google.android.settings.intelligence/10107} BLOCKED
-12-28 18:00:19.290 D/CarrierSvcBindHelper(  975): onHandleForceStop: [app.atajo.eval]
-12-28 18:00:19.389 V/ActivityManager(  485): Got obituary of 3609:app.atajo.eval
-12-28 18:00:19.879 I/PackageManager(  485): Update package app.atajo.eval code path from /data/app/~~V7AEhTG5etJzLTCLwemzcg==/app.atajo.eval-dPo90qG5uWyOEaVvE1N0jw== to /data/app/~~KRMwUPL9Oc4gMLEjojoOsQ==/app.atajo.eval-XUE8-nZQUz9kwMthfteaFA==; Retain data and using new
-12-28 18:00:20.070 I/ActivityManager(  485): Force stopping app.atajo.eval appid=10174 user=-1: installPackageLI
-12-28 18:00:20.303 I/ActivityManager(  485): Force stopping app.atajo.eval appid=10174 user=0: pkg removed
-12-28 18:00:20.370 I/Telecom (  485): CarModeTracker: Package app.atajo.eval is not tracked.: SSH.oR@Afg
-12-28 18:00:20.385 W/AlarmManager(  485): Package app.atajo.eval, uid 10174 lost permission to set exact alarms!
-12-28 18:00:20.398 I/SdkSandboxManager(  485): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10174, mPackageName='app.atajo.eval'}
-12-28 18:00:20.414 D/MediaPlayerList(  942): Name of package changed: app.atajo.eval
-12-28 18:00:20.428 I/ActivityTaskManager(  485): START u0 {flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
-12-28 18:00:20.431 I/SdkSandboxManager(  485): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10174, mPackageName='app.atajo.eval'}
-12-28 18:00:20.656 I/ActivityManager(  485): Start proc 4620:app.atajo.eval/u0a174 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}
-12-28 18:00:20.674 I/app.atajo.eval( 4620): Late-enabling -Xcheck:jni
-12-28 18:00:20.715 D/CarrierSvcBindHelper(  975): onPackageUpdateFinished: app.atajo.eval
-12-28 18:00:20.715 D/CarrierSvcBindHelper(  975): onPackageModified: app.atajo.eval
-12-28 18:00:20.729 D/ImsResolver(  975): maybeAddedImsService, packageName: app.atajo.eval
-12-28 18:00:20.842 I/app.atajo.eval( 4620): Using CollectorTypeCC GC.
-12-28 18:00:20.849 W/app.atajo.eval( 4620): Unexpected CPU variant for x86: x86_64.
-12-28 18:00:20.849 W/app.atajo.eval( 4620): Known variants: atom, sandybridge, silvermont, kabylake, default
-12-28 18:00:21.028 W/ziparchive( 4620): Unable to open '/data/app/~~KRMwUPL9Oc4gMLEjojoOsQ==/app.atajo.eval-XUE8-nZQUz9kwMthfteaFA==/base.dm': No such file or directory
-12-28 18:00:21.028 W/ziparchive( 4620): Unable to open '/data/app/~~KRMwUPL9Oc4gMLEjojoOsQ==/app.atajo.eval-XUE8-nZQUz9kwMthfteaFA==/base.dm': No such file or directory
-12-28 18:00:21.030 D/nativeloader( 4620): Configuring classloader-namespace for other apk /data/app/~~KRMwUPL9Oc4gMLEjojoOsQ==/app.atajo.eval-XUE8-nZQUz9kwMthfteaFA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~KRMwUPL9Oc4gMLEjojoOsQ==/app.atajo.eval-XUE8-nZQUz9kwMthfteaFA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.atajo.eval
-12-28 18:00:21.038 V/GraphicsEnvironment( 4620): ANGLE Developer option for 'app.atajo.eval' set to: 'default'
-12-28 18:00:21.042 V/GraphicsEnvironment( 4620): ANGLE GameManagerService for app.atajo.eval: false
-12-28 18:00:21.157 D/StrictMode( 2796): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
-12-28 18:00:21.157 D/StrictMode( 2796): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
-12-28 18:00:21.157 D/StrictMode( 2796): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
-12-28 18:00:21.157 D/StrictMode( 2796): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
-12-28 18:00:21.176 D/StrictMode( 2796): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
-12-28 18:00:21.176 D/StrictMode( 2796): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
-12-28 18:00:21.176 D/StrictMode( 2796): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
-12-28 18:00:21.176 D/StrictMode( 2796): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
-12-28 18:00:21.178 D/StrictMode( 2796): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
-12-28 18:00:21.178 D/StrictMode( 2796): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
-12-28 18:00:21.178 D/StrictMode( 2796): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
-12-28 18:00:21.178 D/StrictMode( 2796): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
-12-28 18:00:21.190 D/ConnectivityService(  485): requestNetwork for uid/pid:10174/4620 activeRequest: null callbackRequest: 114 [NetworkRequest [ REQUEST id=115, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
-12-28 18:00:21.203 D/WifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=115, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:21.203 D/UntrustedWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=115, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:21.204 D/OemPaidWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=115, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:21.218 W/app.atajo.eval( 4620): Entry not found
-12-28 18:00:21.219 D/MultiInternetWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=115, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:21.224 D/StrictMode( 2796): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
-12-28 18:00:21.224 D/StrictMode( 2796): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
-12-28 18:00:21.224 D/StrictMode( 2796): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
-12-28 18:00:21.224 D/StrictMode( 2796): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
-12-28 18:00:21.224 D/StrictMode( 2796): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
-12-28 18:00:21.224 D/StrictMode( 2796): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
-12-28 18:00:21.224 D/StrictMode( 2796): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
-12-28 18:00:21.224 D/StrictMode( 2796): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
-12-28 18:00:21.225 D/StrictMode( 2796): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
-12-28 18:00:21.225 D/StrictMode( 2796): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
-12-28 18:00:21.225 D/StrictMode( 2796): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
-12-28 18:00:21.225 D/StrictMode( 2796): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
-12-28 18:00:21.316 W/app.atajo.eval( 4620): Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
-12-28 18:00:21.317 W/app.atajo.eval( 4620): Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
-12-28 18:00:21.317 W/app.atajo.eval( 4620): Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
-12-28 18:00:21.317 W/app.atajo.eval( 4620): Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
-12-28 18:00:21.317 W/app.atajo.eval( 4620): Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
-12-28 18:00:21.809 I/ActivityManager(  485): Start proc 4728:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {app.atajo.eval/org.chromium.content.app.SandboxedProcessService0:0}
-12-28 18:00:21.873 D/ConnectivityService(  485): requestNetwork for uid/pid:10174/4620 activeRequest: null callbackRequest: 121 [NetworkRequest [ REQUEST id=122, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
-12-28 18:00:21.874 D/WifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=122, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:21.874 D/UntrustedWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=122, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:21.874 D/OemPaidWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=122, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:21.874 D/MultiInternetWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=122, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:21.880 I/cr_WebViewApkApp( 4728): Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
-12-28 18:00:21.898 W/app.atajo.eval( 4620): Accessing hidden method Landroid/media/AudioManager;->getOutputLatency(I)I (unsupported, reflection, allowed)
-12-28 18:00:22.039 D/CoreBackPreview(  485): Window{bf12619 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@cfac789, mPriority=-1}
-12-28 18:00:22.610 W/ziparchive(  485): Unable to open '/data/app/~~KRMwUPL9Oc4gMLEjojoOsQ==/app.atajo.eval-XUE8-nZQUz9kwMthfteaFA==/base.dm': No such file or directory
-12-28 18:00:22.621 I/ActivityTaskManager(  485): Displayed app.atajo.eval/app.atajo.MainActivity: +2s151ms
-12-28 18:00:22.769 I/cr_CronetUrlRequestContext( 2796): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@daeb535
-12-28 18:00:23.143 W/InputManager-JNI(  485): Input channel object '3098a32 Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!
-12-28 18:00:23.239 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-28 18:00:23.657 W/SQLiteLog( 1239): (28) double-quoted string literal: "app.atajo.eval"
-12-28 18:00:24.169 I/FontLog ( 1043): Package app.atajo.eval has no metadata [CONTEXT service_id=132 ]
-12-28 18:00:27.558 I/AppsFilter(  485): interaction: PackageSetting{6e0e7f0 app.atajo.eval/10174} -> PackageSetting{80e1169 com.google.android.gm/10144} BLOCKED
-12-28 18:00:27.844 I/ActivityManager(  485): Force stopping app.atajo.eval appid=10174 user=0: clear data
-12-28 18:00:27.859 I/ActivityManager(  485): Killing 4620:app.atajo.eval/u0a174 (adj 0): stop app.atajo.eval due to clear data
-12-28 18:00:27.862 I/ActivityManager(  485): Killing 4728:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a174i1 (adj 0): isolated not needed
-12-28 18:00:27.864 I/AndroidRuntime( 4728): VM exiting with result code 0, cleanup skipped.
-12-28 18:00:27.882 W/ActivityTaskManager(  485): Force removing ActivityRecord{84427c9 u0 app.atajo.eval/app.atajo.MainActivity} t10 f}}: app died, no saved state
-12-28 18:00:27.898 D/ConnectivityService(  485): releasing NetworkRequest [ REQUEST id=115, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ] (release request)
-12-28 18:00:27.898 D/ConnectivityService(  485): releasing NetworkRequest [ REQUEST id=122, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ] (release request)
-12-28 18:00:28.064 W/WindowManager(  485): Exception thrown during dispatchAppVisibility Window{bf12619 u0 app.atajo.eval/app.atajo.MainActivity}
-12-28 18:00:28.069 W/InputManager-JNI(  485): Input channel object 'bf12619 app.atajo.eval/app.atajo.MainActivity (client)' was disposed without first being removed with the input manager!
-12-28 18:00:28.138 V/ActivityManager(  485): Got obituary of 4620:app.atajo.eval
-12-28 18:00:28.155 I/ActivityManager(  485): Force stopping app.atajo.eval appid=10174 user=-1: clearApplicationUserData
-12-28 18:00:28.416 D/CarrierSvcBindHelper(  975): onHandleForceStop: [app.atajo.eval]
-12-28 18:00:28.537 I/ActivityTaskManager(  485): START u0 {flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
-12-28 18:00:28.558 I/ActivityManager(  485): Start proc 5086:app.atajo.eval/u0a174 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}
-12-28 18:00:28.591 I/app.atajo.eval( 5086): Late-enabling -Xcheck:jni
-12-28 18:00:28.851 I/app.atajo.eval( 5086): Using CollectorTypeCC GC.
-12-28 18:00:28.852 W/app.atajo.eval( 5086): Unexpected CPU variant for x86: x86_64.
-12-28 18:00:28.852 W/app.atajo.eval( 5086): Known variants: atom, sandybridge, silvermont, kabylake, default
-12-28 18:00:28.942 W/ziparchive( 5086): Unable to open '/data/app/~~KRMwUPL9Oc4gMLEjojoOsQ==/app.atajo.eval-XUE8-nZQUz9kwMthfteaFA==/base.dm': No such file or directory
-12-28 18:00:28.942 W/ziparchive( 5086): Unable to open '/data/app/~~KRMwUPL9Oc4gMLEjojoOsQ==/app.atajo.eval-XUE8-nZQUz9kwMthfteaFA==/base.dm': No such file or directory
-12-28 18:00:28.949 D/nativeloader( 5086): Configuring classloader-namespace for other apk /data/app/~~KRMwUPL9Oc4gMLEjojoOsQ==/app.atajo.eval-XUE8-nZQUz9kwMthfteaFA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~KRMwUPL9Oc4gMLEjojoOsQ==/app.atajo.eval-XUE8-nZQUz9kwMthfteaFA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.atajo.eval
-12-28 18:00:28.971 V/GraphicsEnvironment( 5086): ANGLE Developer option for 'app.atajo.eval' set to: 'default'
-12-28 18:00:28.972 V/GraphicsEnvironment( 5086): ANGLE GameManagerService for app.atajo.eval: false
-12-28 18:00:29.196 D/ConnectivityService(  485): requestNetwork for uid/pid:10174/5086 activeRequest: null callbackRequest: 139 [NetworkRequest [ REQUEST id=140, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
-12-28 18:00:29.205 D/WifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=140, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:29.205 D/UntrustedWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=140, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:29.205 D/OemPaidWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=140, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:29.205 D/MultiInternetWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=140, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:29.250 W/app.atajo.eval( 5086): Entry not found
-12-28 18:00:29.322 W/app.atajo.eval( 5086): Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
-12-28 18:00:29.322 W/app.atajo.eval( 5086): Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
-12-28 18:00:29.322 W/app.atajo.eval( 5086): Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
-12-28 18:00:29.322 W/app.atajo.eval( 5086): Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
-12-28 18:00:29.322 W/app.atajo.eval( 5086): Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
-12-28 18:00:29.381 I/cr_VariationsUtils( 5086): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed_new"
-12-28 18:00:29.381 I/cr_VariationsUtils( 5086): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed"
-12-28 18:00:29.462 I/ActivityManager(  485): Start proc 5197:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {app.atajo.eval/org.chromium.content.app.SandboxedProcessService0:0}
-12-28 18:00:29.530 I/cr_WebViewApkApp( 5197): Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
-12-28 18:00:29.609 I/AppsFilter(  485): interaction: PackageSetting{6e0e7f0 app.atajo.eval/10174} -> PackageSetting{973151a com.google.android.gm/10144} BLOCKED
-12-28 18:00:29.609 I/AppsFilter(  485): interaction: PackageSetting{6e0e7f0 app.atajo.eval/10174} -> PackageSetting{ef683ac com.google.android.apps.maps/10143} BLOCKED
-12-28 18:00:29.609 I/AppsFilter(  485): interaction: PackageSetting{6e0e7f0 app.atajo.eval/10174} -> PackageSetting{28a184b com.google.android.apps.photos/10139} BLOCKED
-12-28 18:00:29.609 I/AppsFilter(  485): interaction: PackageSetting{6e0e7f0 app.atajo.eval/10174} -> PackageSetting{d356228 com.android.remoteprovisioner/10151} BLOCKED
-12-28 18:00:29.686 D/ConnectivityService(  485): requestNetwork for uid/pid:10174/5086 activeRequest: null callbackRequest: 141 [NetworkRequest [ REQUEST id=142, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
-12-28 18:00:29.705 D/WifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=142, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:29.705 D/UntrustedWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=142, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:29.705 D/OemPaidWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=142, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:29.705 D/MultiInternetWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=142, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:00:29.786 W/app.atajo.eval( 5086): Accessing hidden method Landroid/media/AudioManager;->getOutputLatency(I)I (unsupported, reflection, allowed)
-12-28 18:00:30.004 D/CoreBackPreview(  485): Window{3f40982 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@66d0ccf, mPriority=-1}
-12-28 18:00:30.456 W/ziparchive(  485): Unable to open '/data/app/~~KRMwUPL9Oc4gMLEjojoOsQ==/app.atajo.eval-XUE8-nZQUz9kwMthfteaFA==/base.dm': No such file or directory
-12-28 18:00:30.457 I/ActivityTaskManager(  485): Displayed app.atajo.eval/app.atajo.MainActivity: +1s832ms
-12-28 18:00:30.985 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-28 18:00:31.017 W/InputManager-JNI(  485): Input channel object 'e8f70c5 Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!
-12-28 18:00:34.178 I/AppsFilter(  485): interaction: PackageSetting{6e0e7f0 app.atajo.eval/10174} -> PackageSetting{ce50349 com.google.android.settings.intelligence/10107} BLOCKED
-12-28 18:00:34.179 I/AppsFilter(  485): interaction: PackageSetting{6e0e7f0 app.atajo.eval/10174} -> PackageSetting{7f8d44e com.google.android.settings.intelligence/10107} BLOCKED
-12-28 18:00:34.938 I/HibernationPolicy( 5425): Usage stats for user 0: {com.google.android.networkstack.tethering=Mon Dec 28 17:59:48 UTC 2026, com.android.cts.priv.ctsshim=Thu Jan 01 00:00:00 UTC 1970, com.google.android.youtube=Mon Dec 28 17:59:53 UTC 2026, com.android.internal.display.cutout.emulation.corner=Thu Jan 01 00:00:00 UTC 1970, com.google.android.ext.services=Mon Dec 28 18:00:20 UTC 2026, com.android.internal.display.cutout.emulation.double=Thu Jan 01 00:00:00 UTC 1970, com.android.providers.telephony=Thu Jan 01 00:00:00 UTC 1970, com.android.dynsystem=Thu Jan 01 00:00:00 UTC 1970, com.google.android.googlequicksearchbox=Mon Dec 28 18:00:28 UTC 2026, com.google.android.cellbroadcastservice=Mon Dec 28 17:59:49 UTC 2026, com.android.providers.calendar=Mon Dec 28 18:00:01 UTC 2026, com.android.providers.media=Mon Dec 28 17:59:53 UTC 2026, com.google.android.onetimeinitializer=Thu Jan 01 00:00:00 UTC 1970, com.google.android.ext.shared=Thu Jan 01 00:00:00 UTC 1970, com.android.internal.systemui.navbar.gestural_wide_back=Thu Jan 01 00:00:00 UTC 1970, com.android.wallpapercropper=Thu Jan 01 00:00:00 UTC 1970, com.android.managedprovisioning.auto_generated_rro_product__=Thu Jan 01 00:00:00 UTC 1970, com.android.carrierconfig.auto_generated_rro_vendor__=Thu Jan 01 00:00:00 UTC 1970, com.android.systemui.emulation.pixel_3_xl=Thu Jan 01 00:00:00 UTC 1970, com.android.systemui.emulation.pixel_4_xl=Thu Jan 01 00:00:00 UTC 1970, com.android.simappdialog.auto_generated_rro_product__=Thu Jan 01 00:00:00 UTC 1970, com.android.externalstorage=Thu Jan 01 00:00:00 UTC 1970, com.android.htmlviewer=Thu Jan 01 00:00:00 UTC 1970, com.android.companiondevicemanager=Thu Jan 01 00:00:00 UTC 1970, com.android.mms.service=Thu Jan 01 00:00:00 UTC 1970, com.android.providers.downloads=Thu Jan 01 00:00:00 UTC 1970, com.android.systemui.auto_generated_rro_product__=Thu Jan 01 00:00:00 UTC 1970, com.google.android.apps.messaging=Mon Dec 28 18:00:32 UTC 2026, com.google.android.soundpicker=Thu Jan 01 00:00:00 UTC 1970, com.breel.wallpapers18=Thu Jan 01 00:00:00 UTC 1970, com.google.android.marvin.talkbackoverlay=Thu Jan 01 00:00:00 UTC 1970, com.google.android.configupdater=Thu Jan 01 00:00:00 UTC 1970, com.android.internal.emulation.pixel_3a_xl=Thu Jan 01 00:00:00 UTC 1970, com.android.internal.emulation.pixel_6_pro=Thu Jan 01 00:00:00 UTC 1970, com.android.internal.emulation.pixel_7_pro=Thu Jan 01 00:00:00 UTC 1970, com.google.android.providers.media.module=Mon Dec 28 18:00:14 UTC 2026, com.android.internal.emulation.pixel_3a=Thu Jan 01 00:00:00 UTC 1970, com.android.internal.emulation.pixel_4a=Thu Jan 01 00:00:00 UTC 1970, com.android.internal.emulation.pixel_6a=Thu Jan 01 00:00:00 UTC 1970, com.google.android.overlay.googlewebview=Thu Jan 01 00:00:00 UTC 1970, com.android.systemui.plugin.globalactions.wallet=Thu Jan 01 00:00:00 UTC 1970, com.android.providers.downloads.ui=Thu Jan 01 00:00:00 UTC 1970, com.google.android.hotspot2.osulogin=Thu Jan 01 00:00:00 UTC 1970, com.android.vending=Thu Jan 01 00:00:00 UTC 1970, com.android.pacprocessor=Thu Jan 01 00:00:00 UTC 1970, com.android.simappdialog=Thu Jan 01 00:00:00 UTC 1970, com.google.android.adservices.api=Thu Jan 01 00:00:00 UTC 1970, com.android.internal.display.cutout.emulation.hole=Thu Jan 01 00:00:00 UTC 1970, com.android.internal.display.cutout.emulation.tall=Thu Jan 01 00:00:00 UTC 1970, com.android.certinstaller=Thu Jan 01 00:00:00 UTC 1970, com.android.carrierconfig=Mon Dec 28 17:59:53 UTC 2026, com.google.android.marvin.talkback=Thu Jan 01 00:00:00 UTC 1970, com.android.internal.systemui.navbar.threebutton=Thu Jan 01 00:00:00 UTC 1970, android=Thu Jan 01 00:00:00 UTC 1970, app.atajo.eval=Mon Dec 28 18:00:28 UTC 2026, com.google.android.sdksandbox=Thu Jan 01 00:00:00 UTC 1970, com.android.egg=Thu Jan 01 00:00:00 UTC 1970, com.android.mtp=Thu Jan 01 00:00:00 UTC 1970, com.android.nfc=Thu Jan 01 00:00:00 UTC 1970, com.android.ons=Mon Dec 28 17:59:51 UTC 2026, com.android.stk=Mon Dec 28 17:59:50 UTC 2026, com.android.backupconfirm=Thu Jan 01 00:00:0
-12-28 18:00:38.557 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-28 18:00:39.327 D/AndroidRuntime( 5732): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-28 18:00:39.368 I/AndroidRuntime( 5732): Using default boot image
-12-28 18:00:39.368 I/AndroidRuntime( 5732): Leaving lock profiling enabled
-12-28 18:00:39.913 D/AndroidRuntime( 5732): Calling main entry com.android.commands.uiautomator.Launcher
-12-28 18:00:40.447 I/AppsFilter(  485): interaction: PackageSetting{6e0e7f0 app.atajo.eval/10174} -> PackageSetting{d5bf852 com.google.android.projection.gearhead/10108} BLOCKED
-12-28 18:00:41.176 D/AndroidRuntime( 5732): Shutting down VM
-12-28 18:00:42.108 V/GrantPermissionsViewModel( 5425): Logged buttons presented and clicked permissionGroupName=android.permission-group.LOCATION uid=10174 selectedPrecision=3 package=app.atajo.eval presentedButtons=44 clickedButton=4 sessionId=-5408294481935316585 targetSdk=36
-12-28 18:00:42.125 V/GrantPermissionsViewModel( 5425): Permission grant result requestId=-5408294481935316585 callingUid=10174 callingPackage=app.atajo.eval permission=android.permission.ACCESS_FINE_LOCATION isImplicit=false result=4
-12-28 18:00:42.125 V/GrantPermissionsViewModel( 5425): Permission grant result requestId=-5408294481935316585 callingUid=10174 callingPackage=app.atajo.eval permission=android.permission.ACCESS_COARSE_LOCATION isImplicit=false result=4
-12-28 18:00:42.570 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-28 18:00:43.877 I/app.atajo.eval( 5086): Compiler allocated 4355KB to compile void android.view.ViewRootImpl.performTraversals()
-12-28 18:00:48.001 I/app.atajo.eval( 5086): Background young concurrent copying GC freed 43307(1738KB) AllocSpace objects, 3(108KB) LOS objects, 0% free, 22MB/22MB, paused 43us,21us total 188.205ms
-12-28 18:00:48.164 I/app.atajo.eval( 5086): Background concurrent copying GC freed 2421(201KB) AllocSpace objects, 15(11MB) LOS objects, 49% free, 23MB/46MB, paused 13us,17us total 158.338ms
-12-28 18:00:52.073 D/PersistedStoragePackageUninstalledReceiver( 5425): Received android.intent.action.PACKAGE_DATA_CLEARED for app.atajo.eval for u0
-12-28 18:00:52.097 D/MediaProvider( 1532): Deleted 0 Android/media items belonging to app.atajo.eval on /data/user/0/com.google.android.providers.media.module/databases/external.db
-12-28 18:00:52.103 D/MediaGrants( 1532): Removed 0 media_grants for app.atajo.eval. Reason: Package orphaned
-12-28 18:00:52.120 I/Icing   ( 1239): doRemovePackageData app.atajo.eval
-12-28 18:00:53.736 I/AndroidRuntime( 4817): VM exiting with result code 0, cleanup skipped.
-12-28 18:00:54.129 I/AndroidRuntime( 6118): VM exiting with result code 0, cleanup skipped.
-12-28 18:00:54.300 I/AndroidRuntime( 6139): VM exiting with result code 0, cleanup skipped.
-12-28 18:00:54.446 I/AppsFilter(  485): interaction: PackageSetting{6e0e7f0 app.atajo.eval/10174} -> PackageSetting{a9e6750 com.google.android.as/10117} BLOCKED
-12-28 18:00:54.571 I/AndroidRuntime( 6160): VM exiting with result code 0, cleanup skipped.
-12-28 18:00:54.871 I/AndroidRuntime( 6186): VM exiting with result code 0, cleanup skipped.
-12-28 18:00:55.196 I/AndroidRuntime( 6223): VM exiting with result code 0, cleanup skipped.
-12-28 18:00:55.633 I/AndroidRuntime( 6263): VM exiting with result code 0, cleanup skipped.
-12-28 18:00:55.793 I/AndroidRuntime( 6281): VM exiting with result code 0, cleanup skipped.
-12-28 18:00:55.900 I/AndroidRuntime( 6343): VM exiting with result code 0, cleanup skipped.
-12-28 18:00:56.090 I/AndroidRuntime( 6360): VM exiting with result code 0, cleanup skipped.
-12-28 18:00:56.432 I/AndroidRuntime( 6378): VM exiting with result code 0, cleanup skipped.
-12-28 18:00:56.737 I/AndroidRuntime( 6403): VM exiting with result code 0, cleanup skipped.
-12-28 18:00:56.935 I/AndroidRuntime( 6425): VM exiting with result code 0, cleanup skipped.
-12-28 18:00:57.083 I/AndroidRuntime( 6446): VM exiting with result code 0, cleanup skipped.
-12-28 18:00:57.494 I/AndroidRuntime( 6464): VM exiting with result code 0, cleanup skipped.
-12-28 18:00:57.696 I/AndroidRuntime( 6491): VM exiting with result code 0, cleanup skipped.
-12-28 18:00:57.782 I/AndroidRuntime( 6509): VM exiting with result code 0, cleanup skipped.
-12-28 18:00:57.933 I/AndroidRuntime( 6527): VM exiting with result code 0, cleanup skipped.
-12-28 18:00:58.632 I/AppsFilter(  485): interaction: PackageSetting{6e0e7f0 app.atajo.eval/10174} -> PackageSetting{f13bd33 com.google.android.gm/10144} BLOCKED
-12-28 18:00:59.743 I/AppsFilter(  485): interaction: PackageSetting{6e0e7f0 app.atajo.eval/10174} -> PackageSetting{1642870 com.google.android.gm/10144} BLOCKED
-12-28 18:01:01.162 I/AppsFilter(  485): interaction: PackageSetting{6e0e7f0 app.atajo.eval/10174} -> PackageSetting{29188e6 com.google.android.settings.intelligence/10107} BLOCKED
-12-28 18:01:03.084 D/CoreBackPreview(  485): Window{3f40982 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2ad19cf, mPriority=0}
-12-28 18:01:03.310 D/ContentCapturePerUserService(  485): Notified activity assist data for activity: Token{7fae2d3 ActivityRecord{9210e10 u0 app.atajo.eval/app.atajo.MainActivity} t11}} without a session Id
-12-28 18:01:03.350 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x840a1(WebEditText) imeOptions=0x12000003 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-28 18:01:03.384 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x840a1(WebEditText) imeOptions=0x12000003 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-28 18:01:03.626 I/AndroidIME( 1455): AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x840a1(WebEditText) imeOptions=0x12000003 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
-12-28 18:01:03.670 D/CoreBackPreview(  485): Window{3f40982 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@abd64ee, mPriority=0}
-12-28 18:01:04.470 I/AndroidRuntime( 6734): VM exiting with result code 0, cleanup skipped.
-12-28 18:01:04.975 I/AndroidRuntime( 6757): VM exiting with result code 0, cleanup skipped.
-12-28 18:01:05.090 D/CoreBackPreview(  485): Window{3f40982 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@fda5f74, mPriority=0}
-12-28 18:01:05.821 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-28 18:01:16.706 I/AndroidRuntime( 6986): VM exiting with result code 0, cleanup skipped.
-12-28 18:01:16.920 I/AndroidRuntime( 7010): VM exiting with result code 0, cleanup skipped.
-12-28 18:01:17.065 I/AndroidRuntime( 7028): VM exiting with result code 0, cleanup skipped.
-12-28 18:01:17.194 I/AndroidRuntime( 7046): VM exiting with result code 0, cleanup skipped.
-12-28 18:01:17.280 I/AndroidRuntime( 7063): VM exiting with result code 0, cleanup skipped.
-12-28 18:01:20.976 D/CoreBackPreview(  485): Window{3f40982 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@99ff689, mPriority=-1}
-12-28 18:01:21.555 D/CoreBackPreview(  485): Window{3f40982 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@73e6e2, mPriority=0}
-12-28 18:01:21.639 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x840a1(WebEditText) imeOptions=0x12000003 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-28 18:01:21.656 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x840a1(WebEditText) imeOptions=0x12000003 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-28 18:01:21.674 D/ContentCapturePerUserService(  485): Notified activity assist data for activity: Token{7fae2d3 ActivityRecord{9210e10 u0 app.atajo.eval/app.atajo.MainActivity} t11}} without a session Id
-12-28 18:01:21.705 I/AndroidIME( 1455): AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x840a1(WebEditText) imeOptions=0x12000003 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
-12-28 18:01:22.089 D/CoreBackPreview(  485): Window{3f40982 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4fe3388, mPriority=0}
-12-28 18:01:23.697 W/Atajo   ( 5086): HTTP javax.net.ssl.SSLHandshakeException: java.security.cert.CertPathValidatorException: Trust anchor for certification path not found. https://www.cartociudad.es/geocoder/api/geocoder/candidates
-12-28 18:01:23.699 W/Atajo   ( 5086): HTTP javax.net.ssl.SSLHandshakeException: java.security.cert.CertPathValidatorException: Trust anchor for certification path not found. https://www.cartociudad.es/geocoder/api/geocoder/candidates
-12-28 18:01:24.255 E/chromium( 5086): [ERROR:ssl_client_socket_impl.cc(985)] handshake failed; returned -1, SSL error code 1, net_error -202
-12-28 18:01:24.256 E/chromium( 5086): [ERROR:ssl_client_socket_impl.cc(985)] handshake failed; returned -1, SSL error code 1, net_error -202
-12-28 18:01:32.295 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-28 18:01:32.580 D/CoreBackPreview(  485): Window{3f40982 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ae3baf9, mPriority=-1}
-12-28 18:01:33.285 D/CoreBackPreview(  485): Window{3f40982 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f810637, mPriority=0}
-12-28 18:01:34.116 I/app.atajo.eval( 5086): Background young concurrent copying GC freed 150746(6763KB) AllocSpace objects, 109(14MB) LOS objects, 46% free, 24MB/46MB, paused 36us,23us total 218.275ms
-12-28 18:01:37.404 I/AndroidRuntime( 7802): VM exiting with result code 0, cleanup skipped.
-12-28 18:01:37.616 I/AndroidRuntime( 7825): VM exiting with result code 0, cleanup skipped.
-12-28 18:01:41.541 I/AndroidRuntime( 7882): VM exiting with result code 0, cleanup skipped.
-12-28 18:01:41.655 I/AndroidRuntime( 7907): VM exiting with result code 0, cleanup skipped.
-12-28 18:01:45.433 I/AndroidRuntime( 8020): VM exiting with result code 0, cleanup skipped.
-12-28 18:01:45.446 D/CoreBackPreview(  485): Window{3f40982 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@869fb0f, mPriority=-1}
-12-28 18:01:45.593 I/AndroidRuntime( 8064): VM exiting with result code 0, cleanup skipped.
-12-28 18:01:45.669 I/AndroidRuntime( 8083): VM exiting with result code 0, cleanup skipped.
-12-28 18:01:45.938 I/ActivityTaskManager(  485): START u0 {act=android.intent.action.VIEW dat=geo: flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
-12-28 18:01:46.014 D/CoreBackPreview(  485): Window{3f40982 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2c90ecd, mPriority=0}
-12-28 18:01:47.540 W/Atajo   ( 5086): HTTP java.io.IOException: Canceled https://valhalla1.openstreetmap.de/sources_to_targets
-12-28 18:01:55.812 I/AppsFilter(  485): interaction: PackageSetting{6e0e7f0 app.atajo.eval/10174} -> PackageSetting{535e8fb com.google.android.apps.messaging/10110} BLOCKED
-12-28 18:01:57.103 D/CoreBackPreview(  485): Window{3f40982 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c829896, mPriority=-1}
-12-28 18:01:57.213 D/CoreBackPreview(  485): Window{3f40982 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c0922b3, mPriority=0}
-12-28 18:01:57.479 I/AndroidRuntime( 8244): VM exiting with result code 0, cleanup skipped.
-12-28 18:01:57.797 I/MediaFocusControl(  485): requestAudioFocus() from uid/pid 10174/5086 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@63df097app.atajo.Voice$1@377a284 callingPack=app.atajo.eval req=3 flags=0x0 sdk=36
-12-28 18:02:02.892 I/MediaFocusControl(  485): abandonAudioFocus() from uid/pid 10174/5086 clientId=android.media.AudioManager@63df097app.atajo.Voice$1@377a284
-12-28 18:02:09.976 I/MediaFocusControl(  485): requestAudioFocus() from uid/pid 10174/5086 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@63df097app.atajo.Voice$1@377a284 callingPack=app.atajo.eval req=3 flags=0x0 sdk=36
-12-28 18:02:16.209 I/MediaFocusControl(  485): abandonAudioFocus() from uid/pid 10174/5086 clientId=android.media.AudioManager@63df097app.atajo.Voice$1@377a284
-12-28 18:02:16.313 I/MediaFocusControl(  485): requestAudioFocus() from uid/pid 10174/5086 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@63df097app.atajo.Voice$1@377a284 callingPack=app.atajo.eval req=3 flags=0x0 sdk=36
-12-28 18:02:21.949 I/MediaFocusControl(  485): abandonAudioFocus() from uid/pid 10174/5086 clientId=android.media.AudioManager@63df097app.atajo.Voice$1@377a284
-12-28 18:02:24.860 I/MediaFocusControl(  485): requestAudioFocus() from uid/pid 10174/5086 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@63df097app.atajo.Voice$1@377a284 callingPack=app.atajo.eval req=3 flags=0x0 sdk=36
-12-28 18:02:32.678 I/MediaFocusControl(  485): abandonAudioFocus() from uid/pid 10174/5086 clientId=android.media.AudioManager@63df097app.atajo.Voice$1@377a284
-12-28 18:02:38.499 I/MediaFocusControl(  485): requestAudioFocus() from uid/pid 10174/5086 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@63df097app.atajo.Voice$1@377a284 callingPack=app.atajo.eval req=3 flags=0x0 sdk=36
-12-28 18:02:44.099 I/MediaFocusControl(  485): abandonAudioFocus() from uid/pid 10174/5086 clientId=android.media.AudioManager@63df097app.atajo.Voice$1@377a284
-12-28 18:02:48.020 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-28 18:02:48.271 I/WindowManager(  485): finishDrawing of orientation change: Window{3f40982 u0 app.atajo.eval/app.atajo.MainActivity} 506ms
-12-28 18:02:48.282 I/WindowManager(  485): Screen frozen for +829ms due to Window{3f40982 u0 app.atajo.eval/app.atajo.MainActivity}
-12-28 18:02:51.871 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-28 18:02:52.019 I/WindowManager(  485): finishDrawing of orientation change: Window{3f40982 u0 app.atajo.eval/app.atajo.MainActivity} 262ms
-12-28 18:02:56.494 I/MediaFocusControl(  485): requestAudioFocus() from uid/pid 10174/5086 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@63df097app.atajo.Voice$1@377a284 callingPack=app.atajo.eval req=3 flags=0x0 sdk=36
-12-28 18:03:03.519 W/BroadcastQueue(  485): Background execution not allowed: receiving Intent { act=android.intent.action.USER_PRESENT flg=0x24200010 } to com.android.chrome/org.chromium.chrome.browser.sharing.click_to_call.ClickToCallMessageHandler$PhoneUnlockedReceiver
-12-28 18:03:03.752 I/MediaFocusControl(  485): abandonAudioFocus() from uid/pid 10174/5086 clientId=android.media.AudioManager@63df097app.atajo.Voice$1@377a284
-12-28 18:03:09.251 I/AndroidRuntime(  942): VM exiting with result code 0, cleanup skipped.
-12-28 18:03:21.329 I/ActivityManager(  485): Force stopping app.atajo.eval appid=10174 user=0: from pid 9551
-12-28 18:03:21.341 I/ActivityManager(  485): Killing 5086:app.atajo.eval/u0a174 (adj 50): stop app.atajo.eval due to from pid 9551
-12-28 18:03:21.361 I/ActivityManager(  485): Killing 5197:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a174i2 (adj 0): isolated not needed
-12-28 18:03:21.367 W/ActivityTaskManager(  485): Force removing ActivityRecord{9210e10 u0 app.atajo.eval/app.atajo.MainActivity} t11 f}}: app died, no saved state
-12-28 18:03:21.374 W/UsageStatsService(  485): Unexpected activity event reported! (app.atajo.eval/app.atajo.MainActivity event : 23 instanceId : 133882579)
-12-28 18:03:21.401 D/ConnectivityService(  485): releasing NetworkRequest [ REQUEST id=140, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ] (release request)
-12-28 18:03:21.401 D/ConnectivityService(  485): releasing NetworkRequest [ REQUEST id=142, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ] (release request)
-12-28 18:03:21.444 W/WindowManager(  485): Exception thrown during dispatchAppVisibility Window{3f40982 u0 app.atajo.eval/app.atajo.MainActivity}
-12-28 18:03:21.450 W/InputManager-JNI(  485): Input channel object '3f40982 app.atajo.eval/app.atajo.MainActivity (client)' was disposed without first being removed with the input manager!
-12-28 18:03:21.539 V/ActivityManager(  485): Got obituary of 5086:app.atajo.eval
-12-28 18:03:21.550 D/CarrierSvcBindHelper(  975): onHandleForceStop: [app.atajo.eval]
-12-28 18:03:23.055 I/ActivityTaskManager(  485): START u0 {flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
-12-28 18:03:23.073 I/app.atajo.eval( 9575): Late-enabling -Xcheck:jni
-12-28 18:03:23.074 I/ActivityManager(  485): Start proc 9575:app.atajo.eval/u0a174 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}
-12-28 18:03:23.267 I/app.atajo.eval( 9575): Using CollectorTypeCC GC.
-12-28 18:03:23.273 W/app.atajo.eval( 9575): Unexpected CPU variant for x86: x86_64.
-12-28 18:03:23.273 W/app.atajo.eval( 9575): Known variants: atom, sandybridge, silvermont, kabylake, default
-12-28 18:03:23.323 W/ziparchive( 9575): Unable to open '/data/app/~~KRMwUPL9Oc4gMLEjojoOsQ==/app.atajo.eval-XUE8-nZQUz9kwMthfteaFA==/base.dm': No such file or directory
-12-28 18:03:23.323 W/ziparchive( 9575): Unable to open '/data/app/~~KRMwUPL9Oc4gMLEjojoOsQ==/app.atajo.eval-XUE8-nZQUz9kwMthfteaFA==/base.dm': No such file or directory
-12-28 18:03:23.330 D/nativeloader( 9575): Configuring classloader-namespace for other apk /data/app/~~KRMwUPL9Oc4gMLEjojoOsQ==/app.atajo.eval-XUE8-nZQUz9kwMthfteaFA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~KRMwUPL9Oc4gMLEjojoOsQ==/app.atajo.eval-XUE8-nZQUz9kwMthfteaFA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.atajo.eval
-12-28 18:03:23.338 V/GraphicsEnvironment( 9575): ANGLE Developer option for 'app.atajo.eval' set to: 'default'
-12-28 18:03:23.339 V/GraphicsEnvironment( 9575): ANGLE GameManagerService for app.atajo.eval: false
-12-28 18:03:23.404 D/ConnectivityService(  485): requestNetwork for uid/pid:10174/9575 activeRequest: null callbackRequest: 172 [NetworkRequest [ REQUEST id=173, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
-12-28 18:03:23.416 D/WifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=173, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:03:23.416 D/UntrustedWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=173, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:03:23.416 D/OemPaidWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=173, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:03:23.416 D/MultiInternetWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=173, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:03:23.424 W/app.atajo.eval( 9575): Entry not found
-12-28 18:03:23.477 W/app.atajo.eval( 9575): Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
-12-28 18:03:23.477 W/app.atajo.eval( 9575): Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
-12-28 18:03:23.477 W/app.atajo.eval( 9575): Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
-12-28 18:03:23.477 W/app.atajo.eval( 9575): Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
-12-28 18:03:23.477 W/app.atajo.eval( 9575): Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
-12-28 18:03:23.565 I/ActivityManager(  485): Start proc 9620:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {app.atajo.eval/org.chromium.content.app.SandboxedProcessService0:0}
-12-28 18:03:23.673 I/cr_WebViewApkApp( 9620): Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
-12-28 18:03:23.807 D/ConnectivityService(  485): requestNetwork for uid/pid:10174/9575 activeRequest: null callbackRequest: 174 [NetworkRequest [ REQUEST id=175, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
-12-28 18:03:23.808 D/WifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=175, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:03:23.808 D/UntrustedWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=175, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:03:23.808 D/OemPaidWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=175, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:03:23.808 D/MultiInternetWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=175, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:03:23.864 W/app.atajo.eval( 9575): Accessing hidden method Landroid/media/AudioManager;->getOutputLatency(I)I (unsupported, reflection, allowed)
-12-28 18:03:24.231 D/CoreBackPreview(  485): Window{920bb0e u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@40eeb3b, mPriority=-1}
-12-28 18:03:24.472 W/ziparchive(  485): Unable to open '/data/app/~~KRMwUPL9Oc4gMLEjojoOsQ==/app.atajo.eval-XUE8-nZQUz9kwMthfteaFA==/base.dm': No such file or directory
-12-28 18:03:24.475 I/ActivityTaskManager(  485): Displayed app.atajo.eval/app.atajo.MainActivity: +1s416ms
-12-28 18:03:24.856 W/InputManager-JNI(  485): Input channel object '1db0c9a Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!
-12-28 18:03:24.968 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-28 18:03:28.244 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-28 18:03:28.333 D/CoreBackPreview(  485): Window{920bb0e u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@64c0cef, mPriority=0}
-12-28 18:03:28.376 I/MediaFocusControl(  485): requestAudioFocus() from uid/pid 10174/9575 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@7ab730bapp.atajo.Voice$1@68f85e8 callingPack=app.atajo.eval req=3 flags=0x0 sdk=36
-12-28 18:03:29.352 I/app.atajo.eval( 9575): Compiler allocated 4355KB to compile void android.view.ViewRootImpl.performTraversals()
-12-28 18:03:31.623 D/CoreBackPreview(  485): Window{920bb0e u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a31b05c, mPriority=-1}
-12-28 18:03:32.052 I/MediaFocusControl(  485): abandonAudioFocus() from uid/pid 10174/9575 clientId=android.media.AudioManager@7ab730bapp.atajo.Voice$1@68f85e8
-12-28 18:03:33.393 D/CoreBackPreview(  485): Window{920bb0e u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8486051, mPriority=0}
-12-28 18:03:34.142 D/CoreBackPreview(  485): Window{920bb0e u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ff15242, mPriority=-1}
-12-28 18:03:35.398 D/CoreBackPreview(  485): Window{920bb0e u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback null
-12-28 18:03:35.399 W/InputManager-JNI(  485): Input channel object '920bb0e app.atajo.eval/app.atajo.MainActivity (client)' was disposed without first being removed with the input manager!
-12-28 18:03:35.410 I/ActivityManager(  485): Killing 9620:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a174i3 (adj 0): isolated not needed
-12-28 18:03:36.829 I/ActivityTaskManager(  485): START u0 {flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
-12-28 18:03:36.858 D/ConnectivityService(  485): requestNetwork for uid/pid:10174/9575 activeRequest: null callbackRequest: 177 [NetworkRequest [ REQUEST id=178, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
-12-28 18:03:36.861 D/WifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=178, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:03:36.861 D/UntrustedWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=178, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:03:36.861 D/OemPaidWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=178, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:03:36.861 D/MultiInternetWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=178, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:03:36.864 D/ConnectivityService(  485): requestNetwork for uid/pid:10174/9575 activeRequest: null callbackRequest: 179 [NetworkRequest [ REQUEST id=180, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
-12-28 18:03:36.864 D/WifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=180, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:03:36.864 D/UntrustedWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=180, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:03:36.864 D/OemPaidWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=180, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:03:36.864 D/MultiInternetWifiNetworkFactory(  485): got request NetworkRequest [ REQUEST id=180, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-28 18:03:36.898 I/ActivityManager(  485): Start proc 9867:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0i4 for  {app.atajo.eval/org.chromium.content.app.SandboxedProcessService0:1}
-12-28 18:03:36.925 D/CoreBackPreview(  485): Window{f578ae u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f9f2861, mPriority=-1}
-12-28 18:03:36.983 I/cr_WebViewApkApp( 9867): Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1
-12-28 18:03:37.036 W/ziparchive(  485): Unable to open '/data/app/~~KRMwUPL9Oc4gMLEjojoOsQ==/app.atajo.eval-XUE8-nZQUz9kwMthfteaFA==/base.dm': No such file or directory
-12-28 18:03:37.037 I/ActivityTaskManager(  485): Displayed app.atajo.eval/app.atajo.MainActivity: +206ms
-12-28 18:03:37.365 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-28 18:03:41.070 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-28 18:03:41.082 D/CoreBackPreview(  485): Window{f578ae u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f514f64, mPriority=0}
-12-28 18:03:42.440 I/WindowManager(  485): finishDrawing of orientation change: Window{f578ae u0 app.atajo.eval/app.atajo.MainActivity} 52ms
-12-28 18:03:42.449 I/WindowManager(  485): Screen frozen for +108ms due to Window{f578ae u0 app.atajo.eval/app.atajo.MainActivity}
-12-28 18:03:42.494 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-28 18:03:42.631 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-28 18:03:45.675 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-28 18:03:45.692 I/WindowManager(  485): finishDrawing of orientation change: Window{f578ae u0 app.atajo.eval/app.atajo.MainActivity} 122ms
-12-28 18:03:45.727 I/WindowManager(  485): Screen frozen for +196ms due to Window{f578ae u0 app.atajo.eval/app.atajo.MainActivity}
-12-28 18:03:45.913 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-28 18:03:46.420 W/app.atajo.eval( 9575): Cleared Reference was only reachable from finalizer (only reported once)
-12-28 18:03:48.051 D/CoreBackPreview(  485): Window{f578ae u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9082ed8, mPriority=-1}
-12-28 18:03:49.251 D/CoreBackPreview(  485): Window{f578ae u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@20e3c1c, mPriority=0}
-12-28 18:03:50.616 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x40a1(WebEditText) imeOptions=0x12000003 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-28 18:03:50.633 D/ContentCapturePerUserService(  485): Notified activity assist data for activity: Token{40d346f ActivityRecord{c73557c u0 app.atajo.eval/app.atajo.MainActivity} t11}} without a session Id
-12-28 18:03:51.347 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-28 18:03:53.643 D/CoreBackPreview(  485): Window{f578ae u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@344836f, mPriority=-1}
-12-28 18:03:58.490 I/AndroidRuntime( 9315): VM exiting with result code 0, cleanup skipped.
-12-28 18:04:00.219 D/CoreBackPreview(  485): Window{f578ae u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@815e2c3, mPriority=0}
-12-28 18:04:00.266 D/ContentCapturePerUserService(  485): Notified activity assist data for activity: Token{40d346f ActivityRecord{c73557c u0 app.atajo.eval/app.atajo.MainActivity} t11}} without a session Id
-12-28 18:04:00.272 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x840a1(WebEditText) imeOptions=0x12000003 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-28 18:04:00.283 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x840a1(WebEditText) imeOptions=0x12000003 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-28 18:04:00.426 I/AndroidIME( 1455): AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x840a1(WebEditText) imeOptions=0x12000003 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
-12-28 18:04:00.519 D/CoreBackPreview(  485): Window{f578ae u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6efdfe9, mPriority=0}
-12-28 18:04:00.840 D/CoreBackPreview(  485): Window{f578ae u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@bd828b8, mPriority=0}
-12-28 18:04:00.942 I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-28 18:04:01.297 W/Atajo   ( 9575): HTTP java.net.UnknownHostException: Unable to resolve host "github.com": No address associated with hostname https://github.com/TsCesar/Atajo/releases/download/lugares/lugares-fr-2026-12-28-dc99f5.atl
-12-28 18:04:01.299 W/Atajo   ( 9575): HTTP java.net.UnknownHostException: Unable to resolve host "github.com": No address associated with hostname https://github.com/TsCesar/Atajo/releases/download/lugares/lugares-ad-2026-12-28-2f1d99.atl
-12-28 18:04:01.385 W/Atajo   ( 9575): HTTP java.net.UnknownHostException: Unable to resolve host "github.com": No address associated with hostname https://github.com/TsCesar/Atajo/releases/download/lugares/lugares-fr-2026-12-28-dc99f5.atl
-12-28 18:04:01.397 W/Atajo   ( 9575): HTTP java.net.UnknownHostException: Unable to resolve host "github.com": No address associated with hostname https://github.com/TsCesar/Atajo/releases/download/lugares/lugares-ad-2026-12-28-2f1d99.atl
-12-28 18:04:01.676 W/Atajo   ( 9575): HTTP java.net.UnknownHostException: Unable to resolve host "github.com": No address associated with hostname https://github.com/TsCesar/Atajo/releases/download/lugares/lugares-es-2026-12-28-2380fd.atl
-12-28 18:04:01.718 W/Atajo   ( 9575): HTTP java.net.UnknownHostException: Unable to resolve host "github.com": No address associated with hostname https://github.com/TsCesar/Atajo/releases/download/lugares/lugares-es-2026-12-28-2380fd.atl
-12-28 18:04:01.745 W/Atajo   ( 9575): HTTP java.net.UnknownHostException: Unable to resolve host "github.com": No address associated with hostname https://github.com/TsCesar/Atajo/releases/download/lugares/lugares-es-2026-12-28-2380fd.atl
-12-28 18:04:01.816 W/Atajo   ( 9575): HTTP java.net.UnknownHostException: Unable to resolve host "github.com": No address associated with hostname https://github.com/TsCesar/Atajo/releases/download/lugares/lugares-es-2026-12-28-2380fd.atl
-12-28 18:04:01.834 W/Atajo   ( 9575): HTTP java.net.UnknownHostException: Unable to resolve host "github.com": No address associated with hostname https://github.com/TsCesar/Atajo/releases/download/lugares/lugares-es-2026-12-28-2380fd.atl
-12-28 18:04:01.890 W/Atajo   ( 9575): HTTP java.net.UnknownHostException: Unable to resolve host "github.com": No address associated with hostname https://github.com/TsCesar/Atajo/releases/download/lugares/lugares-es-2026-12-28-2380fd.atl
-12-28 18:04:02.524 D/CoreBackPreview(  485): Window{f578ae u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3553f82, mPriority=-1}
-12-28 18:04:02.959 I/ActivityTaskManager(  485): START u0 {act=android.intent.action.VIEW dat=geo: flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
-12-28 18:04:02.978 D/CoreBackPreview(  485): Window{f578ae u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ea73cda, mPriority=0}
-12-28 18:04:03.799 W/Atajo   ( 9575): HTTP java.net.UnknownHostException: Unable to resolve host "api.open-meteo.com": No address associated with hostname https://api.open-meteo.com/v1/forecast
-12-28 18:04:14.333 I/app.atajo.eval( 9575): Explicit concurrent copying GC freed 30327(1404KB) AllocSpace objects, 39(5084KB) LOS objects, 49% free, 3161KB/6323KB, paused 14us,9us total 10.218ms
+12-29 01:02:31.655 W/InputManager-JNI(  483): Input channel object '7b8a160 Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!
+12-29 01:02:31.673 W/cr_VariationsSeedFetch( 2636): 	at uw0.a(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:72)
+12-29 01:02:31.673 W/cr_VariationsSeedFetch( 2636): 	at Fb.b(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:47)
+12-29 01:02:31.673 W/cr_VariationsSeedFetch( 2636): 	at g7.call(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:10)
+12-29 01:02:31.673 W/cr_VariationsSeedFetch( 2636): 	at h7.run(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:25)
+12-29 01:02:31.673 W/cr_VariationsSeedFetch( 2636): 	at Bq0.g(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:53)
+12-29 01:02:31.673 W/cr_VariationsSeedFetch( 2636): 	at zq0.run(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:3)
+12-29 01:02:31.673 W/cr_VariationsSeedFetch( 2636): 	at dk.run(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:8)
+12-29 01:02:31.986 I/GoogleInputMethodService( 1434): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-29 01:02:37.427 I/ActivityManager(  483): Force stopping app.atajo.eval appid=10174 user=0: from pid 4200
+12-29 01:02:37.454 I/ActivityManager(  483): Killing 3498:app.atajo.eval/u0a174 (adj 0): stop app.atajo.eval due to from pid 4200
+12-29 01:02:37.472 I/ActivityManager(  483): Killing 3664:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a174i0 (adj 0): isolated not needed
+12-29 01:02:37.472 I/AndroidRuntime( 3664): VM exiting with result code 0, cleanup skipped.
+12-29 01:02:37.550 I/WindowManager(  483): WIN DEATH: Window{2eb420d u0 app.atajo.eval/app.atajo.MainActivity}
+12-29 01:02:37.567 W/InputManager-JNI(  483): Input channel object '2eb420d app.atajo.eval/app.atajo.MainActivity (client)' was disposed without first being removed with the input manager!
+12-29 01:02:37.568 D/ConnectivityService(  483): releasing NetworkRequest [ REQUEST id=103, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ] (release request)
+12-29 01:02:37.603 D/ConnectivityService(  483): releasing NetworkRequest [ REQUEST id=99, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ] (release request)
+12-29 01:02:37.753 W/ActivityTaskManager(  483): Force removing ActivityRecord{80d4573 u0 app.atajo.eval/app.atajo.MainActivity} t9 f}}: app died, no saved state
+12-29 01:02:37.829 V/ActivityManager(  483): Got obituary of 3498:app.atajo.eval
+12-29 01:02:38.014 D/CarrierSvcBindHelper(  976): onHandleForceStop: [app.atajo.eval]
+12-29 01:02:38.633 I/AppsFilter(  483): interaction: PackageSetting{b73955c app.atajo.eval/10174} -> PackageSetting{8e0d065 com.google.android.apps.messaging/10114} BLOCKED
+12-29 01:02:38.633 I/AppsFilter(  483): interaction: PackageSetting{b73955c app.atajo.eval/10174} -> PackageSetting{a55b13a com.google.android.settings.intelligence/10107} BLOCKED
+12-29 01:02:38.877 I/PackageManager(  483): Update package app.atajo.eval code path from /data/app/~~Rt-Y8kXWwUWrI2Y_YoB_Qg==/app.atajo.eval-AQMZWFigub-pmIBW8-8gdw== to /data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==; Retain data and using new
+12-29 01:02:38.932 I/AiAiEcho( 1560): EchoSearch: AppFetcherImpl is initialized with [19] apps [time=508, reason=app.atajo.eval is added]
+12-29 01:02:38.973 I/ActivityManager(  483): Force stopping app.atajo.eval appid=10174 user=-1: installPackageLI
+12-29 01:02:39.013 I/ActivityManager(  483): Force stopping app.atajo.eval appid=10174 user=0: pkg removed
+12-29 01:02:39.208 I/SdkSandboxManager(  483): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10174, mPackageName='app.atajo.eval'}
+12-29 01:02:39.222 I/SdkSandboxManager(  483): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10174, mPackageName='app.atajo.eval'}
+12-29 01:02:39.224 D/MediaPlayerList(  947): Name of package changed: app.atajo.eval
+12-29 01:02:39.427 I/ActivityTaskManager(  483): START u0 {flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
+12-29 01:02:39.454 I/Telecom (  483): CarModeTracker: Package app.atajo.eval is not tracked.: SSH.oR@AZc
+12-29 01:02:39.910 I/ActivityManager(  483): Start proc 4311:app.atajo.eval/u0a174 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}
+12-29 01:02:39.954 W/AlarmManager(  483): Package app.atajo.eval, uid 10174 lost permission to set exact alarms!
+12-29 01:02:39.973 I/app.atajo.eval( 4311): Late-enabling -Xcheck:jni
+12-29 01:02:40.049 D/CarrierSvcBindHelper(  976): onPackageUpdateFinished: app.atajo.eval
+12-29 01:02:40.049 D/CarrierSvcBindHelper(  976): onPackageModified: app.atajo.eval
+12-29 01:02:40.142 I/app.atajo.eval( 4311): Using CollectorTypeCC GC.
+12-29 01:02:40.145 W/app.atajo.eval( 4311): Unexpected CPU variant for x86: x86_64.
+12-29 01:02:40.145 W/app.atajo.eval( 4311): Known variants: atom, sandybridge, silvermont, kabylake, default
+12-29 01:02:40.269 W/ziparchive( 1444): Unable to open '/data/app/~~Rt-Y8kXWwUWrI2Y_YoB_Qg==/app.atajo.eval-AQMZWFigub-pmIBW8-8gdw==/base.apk': No such file or directory
+12-29 01:02:40.269 E/.apps.wellbeing( 1444): Failed to open APK '/data/app/~~Rt-Y8kXWwUWrI2Y_YoB_Qg==/app.atajo.eval-AQMZWFigub-pmIBW8-8gdw==/base.apk': I/O error
+12-29 01:02:40.286 W/ResourcesManager( 1444): failed to preload asset path '/data/app/~~Rt-Y8kXWwUWrI2Y_YoB_Qg==/app.atajo.eval-AQMZWFigub-pmIBW8-8gdw==/base.apk'
+12-29 01:02:40.286 W/ResourcesManager( 1444): java.io.IOException: Failed to load asset path /data/app/~~Rt-Y8kXWwUWrI2Y_YoB_Qg==/app.atajo.eval-AQMZWFigub-pmIBW8-8gdw==/base.apk
+12-29 01:02:40.286 W/ziparchive( 1444): Unable to open '/data/app/~~Rt-Y8kXWwUWrI2Y_YoB_Qg==/app.atajo.eval-AQMZWFigub-pmIBW8-8gdw==/base.apk': No such file or directory
+12-29 01:02:40.286 E/.apps.wellbeing( 1444): Failed to open APK '/data/app/~~Rt-Y8kXWwUWrI2Y_YoB_Qg==/app.atajo.eval-AQMZWFigub-pmIBW8-8gdw==/base.apk': I/O error
+12-29 01:02:40.286 E/ResourcesManager( 1444): failed to add asset path '/data/app/~~Rt-Y8kXWwUWrI2Y_YoB_Qg==/app.atajo.eval-AQMZWFigub-pmIBW8-8gdw==/base.apk'
+12-29 01:02:40.286 E/ResourcesManager( 1444): java.io.IOException: Failed to load asset path /data/app/~~Rt-Y8kXWwUWrI2Y_YoB_Qg==/app.atajo.eval-AQMZWFigub-pmIBW8-8gdw==/base.apk
+12-29 01:02:40.286 W/PackageManager( 1444): Failure retrieving resources for app.atajo.eval
+12-29 01:02:40.319 D/ImsResolver(  976): maybeAddedImsService, packageName: app.atajo.eval
+12-29 01:02:40.516 W/ziparchive( 4311): Unable to open '/data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/base.dm': No such file or directory
+12-29 01:02:40.516 W/ziparchive( 4311): Unable to open '/data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/base.dm': No such file or directory
+12-29 01:02:40.518 D/nativeloader( 4311): Configuring classloader-namespace for other apk /data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.atajo.eval
+12-29 01:02:40.522 V/GraphicsEnvironment( 4311): ANGLE Developer option for 'app.atajo.eval' set to: 'default'
+12-29 01:02:40.523 V/GraphicsEnvironment( 4311): ANGLE GameManagerService for app.atajo.eval: false
+12-29 01:02:40.740 D/ConnectivityService(  483): requestNetwork for uid/pid:10174/4311 activeRequest: null callbackRequest: 109 [NetworkRequest [ REQUEST id=110, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-29 01:02:40.761 D/WifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=110, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:02:40.763 D/UntrustedWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=110, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:02:40.763 D/OemPaidWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=110, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:02:40.763 D/MultiInternetWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=110, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:02:40.843 W/app.atajo.eval( 4311): Entry not found
+12-29 01:02:40.988 W/app.atajo.eval( 4311): Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
+12-29 01:02:40.988 W/app.atajo.eval( 4311): Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
+12-29 01:02:40.988 W/app.atajo.eval( 4311): Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
+12-29 01:02:40.988 W/app.atajo.eval( 4311): Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-29 01:02:40.988 W/app.atajo.eval( 4311): Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-29 01:02:41.132 I/cr_VariationsUtils( 4311): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed_new"
+12-29 01:02:41.133 I/cr_VariationsUtils( 4311): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed"
+12-29 01:02:41.258 I/ActivityManager(  483): Start proc 4437:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {app.atajo.eval/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 01:02:41.501 D/ConnectivityService(  483): requestNetwork for uid/pid:10174/4311 activeRequest: null callbackRequest: 111 [NetworkRequest [ REQUEST id=112, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-29 01:02:41.502 D/WifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=112, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:02:41.502 D/UntrustedWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=112, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:02:41.502 D/OemPaidWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=112, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:02:41.502 D/MultiInternetWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=112, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:02:41.542 W/app.atajo.eval( 4311): Accessing hidden method Landroid/media/AudioManager;->getOutputLatency(I)I (unsupported, reflection, allowed)
+12-29 01:02:41.794 D/CoreBackPreview(  483): Window{ee80745 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a5205bb, mPriority=-1}
+12-29 01:02:42.151 I/cr_WebViewApkApp( 4437): Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 01:02:42.167 W/ziparchive(  483): Unable to open '/data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/base.dm': No such file or directory
+12-29 01:02:42.171 I/ActivityTaskManager(  483): Displayed app.atajo.eval/app.atajo.MainActivity: +2s765ms
+12-29 01:02:42.700 W/InputManager-JNI(  483): Input channel object '98c3d8a Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!
+12-29 01:02:42.986 I/GoogleInputMethodService( 1434): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-29 01:02:46.969 I/BlockstoreStorage( 1291): Clearing Blockstore Data for package app.atajo.eval [CONTEXT service_id=258 ]
+12-29 01:02:47.066 I/FontLog ( 1040): Package app.atajo.eval has no metadata [CONTEXT service_id=132 ]
+12-29 01:02:47.224 D/StrictMode( 2974): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-29 01:02:47.224 D/StrictMode( 2974): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-29 01:02:47.224 D/StrictMode( 2974): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-29 01:02:47.224 D/StrictMode( 2974): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-29 01:02:47.234 D/StrictMode( 2974): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-29 01:02:47.234 D/StrictMode( 2974): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-29 01:02:47.234 D/StrictMode( 2974): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-29 01:02:47.234 D/StrictMode( 2974): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-29 01:02:47.234 D/StrictMode( 2974): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-29 01:02:47.234 D/StrictMode( 2974): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-29 01:02:47.234 D/StrictMode( 2974): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-29 01:02:47.234 D/StrictMode( 2974): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-29 01:02:47.236 D/StrictMode( 2974): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-29 01:02:47.236 D/StrictMode( 2974): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-29 01:02:47.236 D/StrictMode( 2974): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-29 01:02:47.236 D/StrictMode( 2974): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-29 01:02:47.236 D/StrictMode( 2974): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-29 01:02:47.236 D/StrictMode( 2974): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-29 01:02:47.236 D/StrictMode( 2974): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-29 01:02:47.236 D/StrictMode( 2974): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-29 01:02:47.236 D/StrictMode( 2974): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-29 01:02:47.236 D/StrictMode( 2974): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-29 01:02:47.236 D/StrictMode( 2974): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-29 01:02:47.236 D/StrictMode( 2974): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-29 01:02:47.886 I/cr_CronetUrlRequestContext( 2974): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@1c1a15f
+12-29 01:02:48.459 I/ActivityManager(  483): Force stopping app.atajo.eval appid=10174 user=0: clear data
+12-29 01:02:48.464 I/ActivityManager(  483): Killing 4311:app.atajo.eval/u0a174 (adj 0): stop app.atajo.eval due to clear data
+12-29 01:02:48.472 I/ActivityManager(  483): Killing 4437:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a174i1 (adj 0): isolated not needed
+12-29 01:02:48.474 W/ActivityTaskManager(  483): Force removing ActivityRecord{4402b84 u0 app.atajo.eval/app.atajo.MainActivity} t10 f}}: app died, no saved state
+12-29 01:02:48.511 D/ConnectivityService(  483): releasing NetworkRequest [ REQUEST id=110, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ] (release request)
+12-29 01:02:48.511 D/ConnectivityService(  483): releasing NetworkRequest [ REQUEST id=112, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ] (release request)
+12-29 01:02:48.614 W/WindowManager(  483): Exception thrown during dispatchAppVisibility Window{ee80745 u0 app.atajo.eval/app.atajo.MainActivity}
+12-29 01:02:48.616 W/InputManager-JNI(  483): Input channel object 'ee80745 app.atajo.eval/app.atajo.MainActivity (client)' was disposed without first being removed with the input manager!
+12-29 01:02:48.649 V/ActivityManager(  483): Got obituary of 4311:app.atajo.eval
+12-29 01:02:48.685 I/ActivityManager(  483): Force stopping app.atajo.eval appid=10174 user=-1: clearApplicationUserData
+12-29 01:02:48.798 D/CarrierSvcBindHelper(  976): onHandleForceStop: [app.atajo.eval]
+12-29 01:02:49.021 I/ActivityTaskManager(  483): START u0 {flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
+12-29 01:02:49.181 I/ActivityManager(  483): Start proc 4973:app.atajo.eval/u0a174 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}
+12-29 01:02:49.216 I/app.atajo.eval( 4973): Late-enabling -Xcheck:jni
+12-29 01:02:49.382 I/app.atajo.eval( 4973): Using CollectorTypeCC GC.
+12-29 01:02:49.383 W/app.atajo.eval( 4973): Unexpected CPU variant for x86: x86_64.
+12-29 01:02:49.383 W/app.atajo.eval( 4973): Known variants: atom, sandybridge, silvermont, kabylake, default
+12-29 01:02:49.413 I/AppsFilter(  483): interaction: PackageSetting{70de264 app.atajo.eval/10174} -> PackageSetting{93c0ccd com.google.android.youtube/10138} BLOCKED
+12-29 01:02:49.413 I/AppsFilter(  483): interaction: PackageSetting{70de264 app.atajo.eval/10174} -> PackageSetting{e061982 com.google.android.apps.messaging/10114} BLOCKED
+12-29 01:02:49.413 I/AppsFilter(  483): interaction: PackageSetting{70de264 app.atajo.eval/10174} -> PackageSetting{eaa893 com.android.camera2/10142} BLOCKED
+12-29 01:02:49.413 I/AppsFilter(  483): interaction: PackageSetting{70de264 app.atajo.eval/10174} -> PackageSetting{f5d746d com.google.android.apps.maps/10139} BLOCKED
+12-29 01:02:49.413 I/AppsFilter(  483): interaction: PackageSetting{70de264 app.atajo.eval/10174} -> PackageSetting{92022a9 com.google.android.calendar/10122} BLOCKED
+12-29 01:02:49.413 I/AppsFilter(  483): interaction: PackageSetting{70de264 app.atajo.eval/10174} -> PackageSetting{7f8c0d0 com.android.remoteprovisioner/10151} BLOCKED
+12-29 01:02:49.588 W/ziparchive( 4973): Unable to open '/data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/base.dm': No such file or directory
+12-29 01:02:49.588 W/ziparchive( 4973): Unable to open '/data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/base.dm': No such file or directory
+12-29 01:02:49.596 D/nativeloader( 4973): Configuring classloader-namespace for other apk /data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.atajo.eval
+12-29 01:02:49.622 V/GraphicsEnvironment( 4973): ANGLE Developer option for 'app.atajo.eval' set to: 'default'
+12-29 01:02:49.623 V/GraphicsEnvironment( 4973): ANGLE GameManagerService for app.atajo.eval: false
+12-29 01:02:49.819 D/ConnectivityService(  483): requestNetwork for uid/pid:10174/4973 activeRequest: null callbackRequest: 129 [NetworkRequest [ REQUEST id=130, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-29 01:02:49.825 D/WifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=130, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:02:49.825 D/UntrustedWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=130, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:02:49.825 D/OemPaidWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=130, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:02:49.825 D/MultiInternetWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=130, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:02:49.871 W/app.atajo.eval( 4973): Entry not found
+12-29 01:02:49.922 W/app.atajo.eval( 4973): Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
+12-29 01:02:49.922 W/app.atajo.eval( 4973): Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
+12-29 01:02:49.923 W/app.atajo.eval( 4973): Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
+12-29 01:02:49.923 W/app.atajo.eval( 4973): Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-29 01:02:49.923 W/app.atajo.eval( 4973): Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-29 01:02:49.943 I/cr_VariationsUtils( 4973): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed_new"
+12-29 01:02:49.944 I/cr_VariationsUtils( 4973): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed"
+12-29 01:02:49.978 I/ActivityManager(  483): Start proc 5063:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {app.atajo.eval/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 01:02:50.137 D/ConnectivityService(  483): requestNetwork for uid/pid:10174/4973 activeRequest: null callbackRequest: 131 [NetworkRequest [ REQUEST id=132, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-29 01:02:50.141 D/WifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=132, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:02:50.141 D/UntrustedWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=132, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:02:50.141 D/OemPaidWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=132, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:02:50.141 D/MultiInternetWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=132, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:02:50.171 W/app.atajo.eval( 4973): Accessing hidden method Landroid/media/AudioManager;->getOutputLatency(I)I (unsupported, reflection, allowed)
+12-29 01:02:50.329 D/CoreBackPreview(  483): Window{896567b u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@3d3e55e, mPriority=-1}
+12-29 01:02:50.492 I/cr_WebViewApkApp( 5063): Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 01:02:50.834 W/ziparchive(  483): Unable to open '/data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/base.dm': No such file or directory
+12-29 01:02:50.842 I/ActivityTaskManager(  483): Displayed app.atajo.eval/app.atajo.MainActivity: +1s783ms
+12-29 01:02:51.216 D/PersistedStoragePackageUninstalledReceiver(  756): Received android.intent.action.PACKAGE_DATA_CLEARED for app.atajo.eval for u0
+12-29 01:02:51.277 W/InputManager-JNI(  483): Input channel object '54239e5 Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!
+12-29 01:02:51.390 I/Icing   ( 1291): doRemovePackageData app.atajo.eval
+12-29 01:02:51.604 W/SQLiteLog( 1291): (28) double-quoted string literal: "app.atajo.eval"
+12-29 01:02:51.615 I/GoogleInputMethodService( 1434): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-29 01:02:51.640 I/FontLog ( 1040): Package app.atajo.eval has no metadata [CONTEXT service_id=132 ]
+12-29 01:02:55.216 I/AppsFilter(  483): interaction: PackageSetting{70de264 app.atajo.eval/10174} -> PackageSetting{1e0994b com.google.android.gm/10144} BLOCKED
+12-29 01:02:55.512 I/AtajoRed( 4973): direcciones de tiles.openfreemap.org en 71 ms: 104.26.6.23 172.67.74.56 104.26.7.23 2606:4700:20::ac43:4a38 2606:4700:20::681a:617 2606:4700:20::681a:717
+12-29 01:02:56.081 I/AtajoRed( 4973): 76132 cola 24 tarda 669 estado 200 https://tiles.openfreemap.org/planet
+12-29 01:02:56.478 I/GoogleInputMethodService( 1434): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-29 01:02:57.000 D/AndroidRuntime( 5452): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 01:02:57.038 I/AndroidRuntime( 5452): Using default boot image
+12-29 01:02:57.038 I/AndroidRuntime( 5452): Leaving lock profiling enabled
+12-29 01:02:57.603 D/AndroidRuntime( 5452): Calling main entry com.android.commands.uiautomator.Launcher
+12-29 01:02:58.350 I/GoogleInputMethodService( 1434): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-29 01:02:59.105 I/AppsFilter(  483): interaction: PackageSetting{70de264 app.atajo.eval/10174} -> PackageSetting{b9bae9a com.google.android.settings.intelligence/10107} BLOCKED
+12-29 01:02:59.106 I/AppsFilter(  483): interaction: PackageSetting{70de264 app.atajo.eval/10174} -> PackageSetting{59873cb com.google.android.settings.intelligence/10107} BLOCKED
+12-29 01:02:59.425 I/AppsFilter(  483): interaction: PackageSetting{70de264 app.atajo.eval/10174} -> PackageSetting{77da6c0 com.google.android.apps.messaging/10114} BLOCKED
+12-29 01:02:59.425 I/AppsFilter(  483): interaction: PackageSetting{70de264 app.atajo.eval/10174} -> PackageSetting{1ceaff9 com.google.android.gm/10144} BLOCKED
+12-29 01:02:59.425 I/AppsFilter(  483): interaction: PackageSetting{70de264 app.atajo.eval/10174} -> PackageSetting{4909381 com.google.android.apps.maps/10139} BLOCKED
+12-29 01:02:59.425 I/AppsFilter(  483): interaction: PackageSetting{70de264 app.atajo.eval/10174} -> PackageSetting{234fb3e com.google.android.apps.photos/10143} BLOCKED
+12-29 01:02:59.425 I/AppsFilter(  483): interaction: PackageSetting{70de264 app.atajo.eval/10174} -> PackageSetting{5100d9f com.google.android.settings.intelligence/10107} BLOCKED
+12-29 01:02:59.425 I/AppsFilter(  483): interaction: PackageSetting{70de264 app.atajo.eval/10174} -> PackageSetting{d1e0b3a com.google.android.projection.gearhead/10108} BLOCKED
+12-29 01:02:59.868 I/app.atajo.eval( 4973): Background concurrent copying GC freed 132683(6899KB) AllocSpace objects, 12(528KB) LOS objects, 49% free, 2628KB/5256KB, paused 50us,8us total 226.988ms
+12-29 01:03:00.236 D/AndroidRuntime( 5452): Shutting down VM
+12-29 01:03:01.892 D/AndroidRuntime( 5723): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 01:03:01.914 I/AndroidRuntime( 5723): Using default boot image
+12-29 01:03:01.914 I/AndroidRuntime( 5723): Leaving lock profiling enabled
+12-29 01:03:02.341 D/AndroidRuntime( 5723): Calling main entry com.android.commands.uiautomator.Launcher
+12-29 01:03:03.402 D/AndroidRuntime( 5723): Shutting down VM
+12-29 01:03:04.301 E/bwfc    ( 1040): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+12-29 01:03:04.880 D/AndroidRuntime( 5817): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 01:03:04.886 I/AndroidRuntime( 5817): Using default boot image
+12-29 01:03:04.886 I/AndroidRuntime( 5817): Leaving lock profiling enabled
+12-29 01:03:05.053 D/AndroidRuntime( 5817): Calling main entry com.android.commands.uiautomator.Launcher
+12-29 01:03:05.630 D/MediaProvider( 1526): Deleted 0 Android/media items belonging to app.atajo.eval on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-29 01:03:05.631 D/MediaGrants( 1526): Removed 0 media_grants for app.atajo.eval. Reason: Package orphaned
+12-29 01:03:06.098 D/AndroidRuntime( 5817): Shutting down VM
+12-29 01:03:07.579 D/AndroidRuntime( 5898): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 01:03:07.588 I/AndroidRuntime( 5898): Using default boot image
+12-29 01:03:07.588 I/AndroidRuntime( 5898): Leaving lock profiling enabled
+12-29 01:03:07.703 D/AndroidRuntime( 5898): Calling main entry com.android.commands.uiautomator.Launcher
+12-29 01:03:08.741 D/AndroidRuntime( 5898): Shutting down VM
+12-29 01:03:09.372 I/AtajoRed( 4973): direcciones de raw.githubusercontent.com en 17 ms: 185.199.109.133 185.199.108.133 185.199.110.133 185.199.111.133 2606:50c0:8000::154 2606:50c0:8001::154 2606:50c0:8002::154 2606:50c0:8003::154
+12-29 01:03:09.585 I/AtajoRed( 4973): 90096 cola 2 tarda 231 estado 200 https://raw.githubusercontent.com/TsCesar/Atajo/develop/v2.0/flags.json
+12-29 01:03:09.597 I/AndroidRuntime( 5029): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:10.020 I/AndroidRuntime( 5947): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:10.282 D/AndroidRuntime( 5979): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 01:03:10.289 I/AndroidRuntime( 5979): Using default boot image
+12-29 01:03:10.289 I/AndroidRuntime( 5979): Leaving lock profiling enabled
+12-29 01:03:10.477 D/AndroidRuntime( 5979): Calling main entry com.android.commands.uiautomator.Launcher
+12-29 01:03:11.528 D/AndroidRuntime( 5979): Shutting down VM
+12-29 01:03:11.844 I/AndroidRuntime( 6001): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:12.025 I/AndroidRuntime( 6040): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:12.525 I/AndroidRuntime( 6071): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:12.734 I/AndroidRuntime( 6094): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:12.982 I/AndroidRuntime( 6114): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:13.074 D/AndroidRuntime( 6130): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 01:03:13.089 I/AndroidRuntime( 6130): Using default boot image
+12-29 01:03:13.089 I/AndroidRuntime( 6130): Leaving lock profiling enabled
+12-29 01:03:13.143 I/AndroidRuntime( 6134): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:13.186 D/AndroidRuntime( 6130): Calling main entry com.android.commands.uiautomator.Launcher
+12-29 01:03:13.301 I/AndroidRuntime( 6165): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:13.463 I/AndroidRuntime( 6184): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:13.598 I/AndroidRuntime( 6202): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:13.691 I/AndroidRuntime( 6224): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:13.792 I/AndroidRuntime( 6244): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:13.929 I/AndroidRuntime( 6261): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:14.017 I/AndroidRuntime( 6279): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:14.189 I/AndroidRuntime( 6297): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:14.353 D/AndroidRuntime( 6130): Shutting down VM
+12-29 01:03:14.411 I/AndroidRuntime( 6322): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:14.576 I/AndroidRuntime( 6341): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:15.835 D/AndroidRuntime( 6385): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 01:03:15.842 I/AndroidRuntime( 6385): Using default boot image
+12-29 01:03:15.842 I/AndroidRuntime( 6385): Leaving lock profiling enabled
+12-29 01:03:16.060 D/AndroidRuntime( 6385): Calling main entry com.android.commands.uiautomator.Launcher
+12-29 01:03:17.136 D/AndroidRuntime( 6385): Shutting down VM
+12-29 01:03:18.134 I/AppsFilter(  483): interaction: PackageSetting{70de264 app.atajo.eval/10174} -> PackageSetting{f8f2d24 com.google.android.settings.intelligence/10107} BLOCKED
+12-29 01:03:18.141 I/AppsFilter(  483): interaction: PackageSetting{70de264 app.atajo.eval/10174} -> PackageSetting{d8f608d com.google.android.as/10118} BLOCKED
+12-29 01:03:19.318 I/ActivityManager(  483): Force stopping app.atajo.eval appid=10174 user=0: from pid 6549
+12-29 01:03:19.320 I/ActivityManager(  483): Killing 4973:app.atajo.eval/u0a174 (adj 0): stop app.atajo.eval due to from pid 6549
+12-29 01:03:19.342 I/WindowManager(  483): WIN DEATH: Window{896567b u0 app.atajo.eval/app.atajo.MainActivity}
+12-29 01:03:19.344 D/ConnectivityService(  483): releasing NetworkRequest [ REQUEST id=130, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ] (release request)
+12-29 01:03:19.344 D/ConnectivityService(  483): releasing NetworkRequest [ REQUEST id=132, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ] (release request)
+12-29 01:03:19.347 W/InputManager-JNI(  483): Input channel object '896567b app.atajo.eval/app.atajo.MainActivity (client)' was disposed without first being removed with the input manager!
+12-29 01:03:19.360 I/ActivityManager(  483): Killing 5063:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a174i2 (adj 0): isolated not needed
+12-29 01:03:19.369 W/ActivityTaskManager(  483): Force removing ActivityRecord{5a2f54f u0 app.atajo.eval/app.atajo.MainActivity} t11 f}}: app died, no saved state
+12-29 01:03:19.445 D/CarrierSvcBindHelper(  976): onHandleForceStop: [app.atajo.eval]
+12-29 01:03:19.474 V/ActivityManager(  483): Got obituary of 4973:app.atajo.eval
+12-29 01:03:20.306 I/AtajoRed( 6618): == arranque
+12-29 01:03:20.400 I/ActivityTaskManager(  483): START u0 {flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
+12-29 01:03:20.553 I/ActivityManager(  483): Start proc 6627:app.atajo.eval/u0a174 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}
+12-29 01:03:20.603 I/app.atajo.eval( 6627): Late-enabling -Xcheck:jni
+12-29 01:03:20.876 I/app.atajo.eval( 6627): Using CollectorTypeCC GC.
+12-29 01:03:20.883 W/app.atajo.eval( 6627): Unexpected CPU variant for x86: x86_64.
+12-29 01:03:20.883 W/app.atajo.eval( 6627): Known variants: atom, sandybridge, silvermont, kabylake, default
+12-29 01:03:20.998 W/ziparchive( 6627): Unable to open '/data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/base.dm': No such file or directory
+12-29 01:03:20.998 W/ziparchive( 6627): Unable to open '/data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/base.dm': No such file or directory
+12-29 01:03:21.008 D/nativeloader( 6627): Configuring classloader-namespace for other apk /data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.atajo.eval
+12-29 01:03:21.024 V/GraphicsEnvironment( 6627): ANGLE Developer option for 'app.atajo.eval' set to: 'default'
+12-29 01:03:21.026 V/GraphicsEnvironment( 6627): ANGLE GameManagerService for app.atajo.eval: false
+12-29 01:03:21.144 D/ConnectivityService(  483): requestNetwork for uid/pid:10174/6627 activeRequest: null callbackRequest: 151 [NetworkRequest [ REQUEST id=152, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-29 01:03:21.145 D/WifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=152, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:03:21.145 D/UntrustedWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=152, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:03:21.145 D/OemPaidWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=152, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:03:21.146 D/MultiInternetWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=152, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:03:21.224 W/app.atajo.eval( 6627): Entry not found
+12-29 01:03:21.297 W/app.atajo.eval( 6627): Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
+12-29 01:03:21.297 W/app.atajo.eval( 6627): Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
+12-29 01:03:21.297 W/app.atajo.eval( 6627): Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
+12-29 01:03:21.297 W/app.atajo.eval( 6627): Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-29 01:03:21.297 W/app.atajo.eval( 6627): Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-29 01:03:21.427 I/cr_VariationsUtils( 6627): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed_new"
+12-29 01:03:21.428 I/cr_VariationsUtils( 6627): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed"
+12-29 01:03:21.494 I/ActivityManager(  483): Start proc 6682:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {app.atajo.eval/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 01:03:21.557 I/cr_WebViewApkApp( 6682): Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 01:03:21.635 D/ConnectivityService(  483): requestNetwork for uid/pid:10174/6627 activeRequest: null callbackRequest: 153 [NetworkRequest [ REQUEST id=154, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-29 01:03:21.644 D/WifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=154, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:03:21.644 D/UntrustedWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=154, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:03:21.644 D/OemPaidWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=154, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:03:21.644 D/MultiInternetWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=154, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:03:21.661 W/app.atajo.eval( 6627): Accessing hidden method Landroid/media/AudioManager;->getOutputLatency(I)I (unsupported, reflection, allowed)
+12-29 01:03:21.787 D/CoreBackPreview(  483): Window{d6c3344 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@664f574, mPriority=-1}
+12-29 01:03:22.099 W/ziparchive(  483): Unable to open '/data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/base.dm': No such file or directory
+12-29 01:03:22.103 I/ActivityTaskManager(  483): Displayed app.atajo.eval/app.atajo.MainActivity: +1s695ms
+12-29 01:03:22.538 W/InputManager-JNI(  483): Input channel object 'd6f7274 Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!
+12-29 01:03:22.636 I/GoogleInputMethodService( 1434): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-29 01:03:26.862 I/AndroidRuntime( 6844): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:27.008 I/AndroidRuntime( 6861): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:27.073 I/AndroidRuntime( 6878): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:27.178 I/AndroidRuntime( 6900): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:27.250 I/AndroidRuntime( 6917): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:27.296 I/AndroidRuntime( 6934): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:29.657 I/AndroidRuntime( 6971): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:29.799 I/AndroidRuntime( 6989): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:29.903 I/AndroidRuntime( 7012): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:31.390 I/AppsFilter(  483): interaction: PackageSetting{910ea6b app.atajo.eval/10174} -> PackageSetting{d6299c8 com.google.android.apps.messaging/10114} BLOCKED
+12-29 01:03:31.893 I/GoogleInputMethodService( 1434): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-29 01:03:31.956 D/CoreBackPreview(  483): Window{d6c3344 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c28ac64, mPriority=0}
+12-29 01:03:32.406 I/app.atajo.eval( 6627): Background concurrent copying GC freed 118898(6229KB) AllocSpace objects, 5(100KB) LOS objects, 49% free, 2481KB/4963KB, paused 35us,13us total 104.533ms
+12-29 01:03:32.508 I/GoogleInputMethodService( 1434): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x840a1(WebEditText) imeOptions=0x12000003 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
+12-29 01:03:32.536 I/GoogleInputMethodService( 1434): GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x840a1(WebEditText) imeOptions=0x12000003 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-29 01:03:32.560 D/ContentCapturePerUserService(  483): Notified activity assist data for activity: Token{b182d4e ActivityRecord{f6d3e6f u0 app.atajo.eval/app.atajo.MainActivity} t12}} without a session Id
+12-29 01:03:32.569 I/ActivityManager(  483): Killing 6627:app.atajo.eval/u0a174 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-29 01:03:32.620 D/ConnectivityService(  483): releasing NetworkRequest [ REQUEST id=152, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ] (release request)
+12-29 01:03:32.626 D/ConnectivityService(  483): releasing NetworkRequest [ REQUEST id=154, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ] (release request)
+12-29 01:03:32.626 D/AutofillSession(  483): handling death of Token{b182d4e ActivityRecord{f6d3e6f u0 app.atajo.eval/app.atajo.MainActivity} t12}} when saving=false
+12-29 01:03:32.631 I/WindowManager(  483): WIN DEATH: Window{d6c3344 u0 app.atajo.eval/app.atajo.MainActivity}
+12-29 01:03:32.640 W/ActivityManager(  483): Exception when unbinding service app.atajo.eval/org.chromium.content.app.SandboxedProcessService0:0
+12-29 01:03:32.640 I/ActivityManager(  483): Killing 6682:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a174i3 (adj 900): isolated not needed
+12-29 01:03:32.643 W/InputManager-JNI(  483): Input channel object 'd6c3344 app.atajo.eval/app.atajo.MainActivity (client)' was disposed without first being removed with the input manager!
+12-29 01:03:32.679 W/ActivityTaskManager(  483): Force removing ActivityRecord{f6d3e6f u0 app.atajo.eval/app.atajo.MainActivity} t12}: app died, no saved state
+12-29 01:03:32.981 I/AndroidIME( 1434): AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x840a1(WebEditText) imeOptions=0x12000003 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
+12-29 01:03:50.640 W/BroadcastQueue(  483): Background execution not allowed: receiving Intent { act=android.intent.action.USER_PRESENT flg=0x24200010 } to com.android.chrome/org.chromium.chrome.browser.sharing.click_to_call.ClickToCallMessageHandler$PhoneUnlockedReceiver
+12-29 01:03:54.285 I/AndroidRuntime( 7995): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:54.450 I/AndroidRuntime( 8014): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:54.531 I/AndroidRuntime( 8031): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:54.608 I/AndroidRuntime( 8049): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:54.686 I/AndroidRuntime( 8066): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:56.833 I/AndroidRuntime(  947): VM exiting with result code 0, cleanup skipped.
+12-29 01:03:57.918 W/HeterodyneSyncer( 7155): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+12-29 01:03:58.248 E/HeterodyneSyncTaskChime( 7155): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+12-29 01:04:08.636 I/ActivityManager(  483): Force stopping app.atajo.eval appid=10174 user=0: from pid 8542
+12-29 01:04:08.644 D/CarrierSvcBindHelper(  976): onHandleForceStop: [app.atajo.eval]
+12-29 01:04:10.163 I/ActivityTaskManager(  483): START u0 {flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
+12-29 01:04:10.220 I/ActivityManager(  483): Start proc 8558:app.atajo.eval/u0a174 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}
+12-29 01:04:10.240 I/app.atajo.eval( 8558): Late-enabling -Xcheck:jni
+12-29 01:04:10.503 I/app.atajo.eval( 8558): Using CollectorTypeCC GC.
+12-29 01:04:10.514 W/app.atajo.eval( 8558): Unexpected CPU variant for x86: x86_64.
+12-29 01:04:10.514 W/app.atajo.eval( 8558): Known variants: atom, sandybridge, silvermont, kabylake, default
+12-29 01:04:10.660 W/ziparchive( 8558): Unable to open '/data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/base.dm': No such file or directory
+12-29 01:04:10.660 W/ziparchive( 8558): Unable to open '/data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/base.dm': No such file or directory
+12-29 01:04:10.664 D/nativeloader( 8558): Configuring classloader-namespace for other apk /data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.atajo.eval
+12-29 01:04:10.669 V/GraphicsEnvironment( 8558): ANGLE Developer option for 'app.atajo.eval' set to: 'default'
+12-29 01:04:10.670 V/GraphicsEnvironment( 8558): ANGLE GameManagerService for app.atajo.eval: false
+12-29 01:04:10.703 D/ConnectivityService(  483): requestNetwork for uid/pid:10174/8558 activeRequest: null callbackRequest: 174 [NetworkRequest [ REQUEST id=175, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-29 01:04:10.705 D/WifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=175, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:04:10.705 D/UntrustedWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=175, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:04:10.705 D/OemPaidWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=175, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:04:10.705 D/MultiInternetWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=175, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:04:10.721 W/app.atajo.eval( 8558): Entry not found
+12-29 01:04:10.765 W/app.atajo.eval( 8558): Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
+12-29 01:04:10.765 W/app.atajo.eval( 8558): Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
+12-29 01:04:10.765 W/app.atajo.eval( 8558): Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
+12-29 01:04:10.765 W/app.atajo.eval( 8558): Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-29 01:04:10.765 W/app.atajo.eval( 8558): Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-29 01:04:10.863 I/cr_VariationsUtils( 8558): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed_new"
+12-29 01:04:10.863 I/cr_VariationsUtils( 8558): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed"
+12-29 01:04:10.898 I/ActivityManager(  483): Start proc 8599:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i4 for  {app.atajo.eval/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 01:04:10.945 I/cr_WebViewApkApp( 8599): Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 01:04:10.997 D/ConnectivityService(  483): requestNetwork for uid/pid:10174/8558 activeRequest: null callbackRequest: 176 [NetworkRequest [ REQUEST id=177, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-29 01:04:10.998 D/WifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=177, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:04:10.998 D/UntrustedWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=177, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:04:10.998 D/OemPaidWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=177, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:04:10.998 D/MultiInternetWifiNetworkFactory(  483): got request NetworkRequest [ REQUEST id=177, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-29 01:04:11.020 W/app.atajo.eval( 8558): Accessing hidden method Landroid/media/AudioManager;->getOutputLatency(I)I (unsupported, reflection, allowed)
+12-29 01:04:11.082 D/CoreBackPreview(  483): Window{c22ae52 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@5e60d4d, mPriority=-1}
+12-29 01:04:11.360 W/ziparchive(  483): Unable to open '/data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/base.dm': No such file or directory
+12-29 01:04:11.368 I/ActivityTaskManager(  483): Displayed app.atajo.eval/app.atajo.MainActivity: +1s193ms
+12-29 01:04:11.790 I/GoogleInputMethodService( 1434): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-29 01:04:11.904 W/InputManager-JNI(  483): Input channel object '91a2339 Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!
+12-29 01:04:58.018 I/GoogleInputMethodService( 1434): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-29 01:04:58.026 D/CoreBackPreview(  483): Window{c22ae52 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ef3b8fd, mPriority=0}
+12-29 01:04:58.635 D/CoreBackPreview(  483): Window{c22ae52 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@fe1d33e, mPriority=-1}
+12-29 01:04:58.824 I/ActivityTaskManager(  483): moveTaskToBack: Task{61f2fa6 #13 type=standard A=10174:app.atajo.eval}
+12-29 01:05:01.350 I/ActivityTaskManager(  483): START u0 {flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
+12-29 01:05:01.435 W/ziparchive(  483): Unable to open '/data/app/~~dMyJOcCTxGVVX4qeKKXWOg==/app.atajo.eval-LZIKzrx_QKGiQZjRy8wxZw==/base.dm': No such file or directory
+12-29 01:05:01.479 I/GoogleInputMethodService( 1434): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-29 01:05:02.063 D/CoreBackPreview(  483): Window{c22ae52 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8adcfcf, mPriority=0}
+12-29 01:05:02.274 I/app.atajo.eval( 8558): Compiler allocated 4355KB to compile void android.view.ViewRootImpl.performTraversals()
+12-29 01:05:03.392 I/WindowManager(  483): finishDrawing of orientation change: Window{c22ae52 u0 app.atajo.eval/app.atajo.MainActivity} 90ms
+12-29 01:05:03.407 I/WindowManager(  483): Screen frozen for +188ms due to Window{c22ae52 u0 app.atajo.eval/app.atajo.MainActivity}
+12-29 01:05:03.453 I/GoogleInputMethodService( 1434): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
+12-29 01:05:03.806 I/GoogleInputMethodService( 1434): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-29 01:05:06.580 I/GoogleInputMethodService( 1434): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
+12-29 01:05:06.588 I/WindowManager(  483): finishDrawing of orientation change: Window{c22ae52 u0 app.atajo.eval/app.atajo.MainActivity} 79ms
+12-29 01:05:06.592 I/WindowManager(  483): Screen frozen for +140ms due to Window{c22ae52 u0 app.atajo.eval/app.atajo.MainActivity}
+12-29 01:05:06.760 I/GoogleInputMethodService( 1434): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-29 01:05:08.959 D/CoreBackPreview(  483): Window{c22ae52 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d98e3de, mPriority=-1}
+12-29 01:05:09.714 D/CoreBackPreview(  483): Window{c22ae52 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@131208d, mPriority=0}
+12-29 01:05:10.233 I/AtajoRed( 8558): direcciones de github.com en 34 ms: 48.202.91.176
+12-29 01:05:10.866 I/AtajoRed( 8558): 210866 cola 1 tarda 743 estado 200 https://github.com/TsCesar/Atajo/releases/download/lugares/lugares.json
+12-29 01:05:11.008 I/AtajoRed( 8558): 211257 cola 4 tarda 491 estado 200 https://github.com/TsCesar/Atajo/releases/download/mapas/mapas.json
+12-29 01:05:11.010 I/AtajoRed( 8558): 211258 cola 2 tarda 494 estado 200 https://github.com/TsCesar/Atajo/releases/download/mapas/mapas.json
+12-29 01:05:11.017 I/GoogleInputMethodService( 1434): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x40a1(WebEditText) imeOptions=0x12000003 privateImeOptions=null actionName=SEARCH actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
+12-29 01:05:11.034 D/ContentCapturePerUserService(  483): Notified activity assist data for activity: Token{c300de7 ActivityRecord{c5c7d94 u0 app.atajo.eval/app.atajo.MainActivity} t13}} without a session Id
+12-29 01:05:14.014 I/GoogleInputMethodService( 1434): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
+12-29 01:05:14.299 I/AtajoRed( 8558): 214787 cola 0 tarda 256 estado 200 https://github.com/TsCesar/Atajo/releases/download/mapas/zonas-ad-261222.json
+12-29 01:08:03.327 W/cr_AWNetworkFetcherTask( 3759): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-29 01:08:03.446 W/cr_AWNetworkFetcherTask( 3759): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-29 01:08:03.587 W/cr_AWNetworkFetcherTask( 3759): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-29 01:08:03.587 W/cr_AWNetworkFetcherTask( 3759): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-29 01:08:55.872 I/AndroidRuntime(11210): VM exiting with result code 0, cleanup skipped.
+12-29 01:08:57.109 I/AndroidRuntime(11250): VM exiting with result code 0, cleanup skipped.
+12-29 01:08:57.277 I/AndroidRuntime(11288): VM exiting with result code 0, cleanup skipped.
+12-29 01:08:57.319 I/AndroidRuntime(11310): VM exiting with result code 0, cleanup skipped.
+12-29 01:08:57.367 I/AndroidRuntime(11327): VM exiting with result code 0, cleanup skipped.
+12-29 01:08:57.408 I/AndroidRuntime(11345): VM exiting with result code 0, cleanup skipped.
+12-29 01:12:13.581 W/ActivityManager(  483): Scheduling restart of crashed service com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService in 1000ms for connection
+12-29 01:12:14.913 I/app.atajo.eval( 8558): Explicit concurrent copying GC freed 24883(965KB) AllocSpace objects, 8(368KB) LOS objects, 24% free, 3018KB/4025KB, paused 17us,8us total 13.700ms
