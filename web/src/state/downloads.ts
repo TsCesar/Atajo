@@ -13,8 +13,8 @@ import { limit } from './features.ts';
 import { healed, installed, refreshRegions } from '../offline/regions.ts';
 import { MAX_BYTES, type BBox, type CatalogEntry, type CatalogGroup } from '../offline/catalog.ts';
 import { fetchTiles, pinTile, saveRegion } from '../offline/tiles.ts';
-import { planBytes, planTiles, readTiles, zoneMap } from '../offline/parts.ts';
-import { published, type CountryDetail, type WorldZone } from '../offline/world.ts';
+import { planBytes, planZones, readTiles } from '../offline/parts.ts';
+import { published, type WorldZone } from '../offline/world.ts';
 
 export type JobState = 'queued' | 'downloading' | 'paused' | 'waiting' | 'verifying' | 'done' | 'error' | 'cancelled';
 export interface PkgJob { id: string; name: string; state: JobState; done: number; total: number; speed: number; eta: number; error: string; wifiOnly: boolean; /** lo que se bajaba ya no está publicado: hay una versión más nueva */ gone?: boolean; /** la empezó la aplicación para poner algo al día */ auto?: boolean }
@@ -275,21 +275,14 @@ async function partJob(j: TileJob, c: AbortController) {
   const done0 = { n: 0, bytes: 0 };
   let total = 0, failed = 0, mark = Date.now(), markBytes = 0, speed = 0;
   try {
-    const plans: { z: NonNullable<ReturnType<typeof zoneMap>>; plan: Awaited<ReturnType<typeof planTiles>> }[] = [], seen = new Set<string>();
-    for (const f of j.from!) {
-      const z = zoneMap({ base: f.base } as CountryDetail, f.zone);
-      if (!z) continue;
-      const plan = (await planTiles(z, j.list.filter((k) => !seen.has(k)), c.signal)).filter((t) => !seen.has(t.key));
-      plan.forEach((t) => seen.add(t.key));
-      plans.push({ z, plan });
-      total += planBytes(plan);
-    }
+    const { parts: plans, half } = await planZones(j.from!, j.list, c.signal);
+    total = plans.reduce((s, p) => s + planBytes(p.plan), 0);
     if (c.signal.aborted) throw new Error('parada');
-    const count = plans.reduce((s, p) => s + p.plan.length, 0);
+    const count = plans.reduce((s, p) => s + p.plan.length - p.more.size, 0);
     tileJob.value = { ...j, total: total || 1, bytes: 0 };
     for (const p of plans) {
       const base = done0.bytes;
-      const r = await readTiles(p.z, p.plan, pinTile, (_n, b) => {
+      const r = await readTiles(p.z, p.plan, (k, b) => pinTile(k, b, p.more.has(k), half.has(k)), (_n, b) => {
         done0.bytes = base + b;
         const now = Date.now();
         if (now - mark > 600) { const inst = ((done0.bytes - markBytes) * 1000) / (now - mark); speed = speed ? speed * 0.7 + inst * 0.3 : inst; mark = now; markBytes = done0.bytes; }
@@ -301,7 +294,7 @@ async function partJob(j: TileJob, c: AbortController) {
     if (ctl !== c) return;
     if (failed) { tileJob.value = { ...tileJob.value!, state: 'error', speed: 0, error: 'Falta una parte del mapa. Vuelve a intentarlo con buena conexión.' }; return; }
     const box = j.box ?? ([180, 90, -180, -90] as BBox);
-    await saveRegion({ id: j.key, name: j.name, box, tiles: count, bytes: total, t: Date.now(), ver: j.from![0].zone.v }, plans.flatMap((p) => p.plan.map((t) => t.key)));
+    await saveRegion({ id: j.key, name: j.name, box, tiles: count, bytes: total, t: Date.now(), ver: j.from![0].zone.v }, plans.flatMap((p) => p.plan.filter((t) => !p.more.has(t.key)).map((t) => t.key)));
     tileJob.value = { ...j, state: 'done', total, done: total, bytes: total, speed: 0, eta: 0 };
   } catch {
     if (ctl !== c) return;

@@ -24,9 +24,9 @@ Compilación final: `versionCode` 20004, ⟦fecha⟧, rama `develop/v2.0-rc4`, N
 | Android simulado | [`native.mjs`](../web/test/e2e/native.mjs): las clases Java del APK en Android 7, 13 y 16 | 33 de 33 | ⟦native⟧ | Simulados |
 | Actualizar sin perder nada | Desde la 1.0, la RC1, la RC2 y la RC3 | 12 de 12 | ⟦upgrade⟧ | Guardados por cada versión de verdad |
 | **Emuladores de Android** | [`probar.mjs`](../tools/emulador/probar.mjs): el APK instalado en nueve aparatos virtuales con Android 7 a 16 | — | ⟦emus⟧ | **Servicios reales**, GPS del emulador |
-| **Banco del buscador** | 500 búsquedas conocidas y ⟦nsellado⟧ precintadas, RC3 y RC4 a la vez | [RC3](historico/busqueda-rc3.md) | [`busqueda.md`](busqueda.md) | **Reales** |
-| **Casos obligatorios** | [`casos.ts`](../tools/informes/casos.ts) con los ficheros publicados | 130 de 130 | ⟦casos⟧ | **Reales** |
-| **Carreteras entre países** | [`parejas_redes.ts`](../tools/informes/parejas_redes.ts): si en las redes publicadas se puede ir y volver de un país a otro | — | ⟦parejas⟧ | **Reales** |
+| **Banco del buscador** | 500 búsquedas conocidas y 1.204 precintadas, RC3 y RC4 a la vez | [RC3](historico/busqueda-rc3.md) | [`busqueda.md`](busqueda.md) | **Reales** |
+| **Casos obligatorios** | [`casos.ts`](../tools/informes/casos.ts) con los ficheros publicados | 130 de 130 | 313 de 313 | **Reales** |
+| **Carreteras entre países** | [`parejas_redes.ts`](../tools/informes/parejas_redes.ts): si en las redes publicadas se puede ir y volver de un país a otro | — | 1.251 parejas, 18 de ellas en ferri | **Reales** |
 | **Cargas, camiones y zonas** | [`electrico.ts`](../tools/sondas/electrico.ts): rutas, cargadores, límites y zonas de verdad | — | [`integraciones.md`](integraciones.md) | **Reales** |
 | Rendimiento | RC3 y RC4 alternadas en la misma máquina | — | [`rendimiento.md`](rendimiento.md) | Simulados |
 | APK y App Bundle | Paquete, versión, permisos, firma y código | Correcto | ⟦apk⟧ | — |
@@ -62,7 +62,7 @@ emulador y con la notificación; girar el aparato en plena ruta; apagar la panta
 botón atrás; los ajustes de pie y tumbados; descargar Andorra y usarla sin red (buscar y calcular una ruta); memoria y fallos en el registro. En la tablet de 7
 pulgadas, además, descargar sin sitio en el aparato.
 
-**Tiempos.** La primera búsqueda pasó de ⟦emu-antes⟧ a ⟦emu-ahora⟧ segundos en estos emuladores, que dibujan el mapa con el procesador. En un teléfono será otra
+**Tiempos.** La primera búsqueda pasó de 10–14 a ⟦emu-ahora⟧ segundos en estos emuladores, que dibujan el mapa con el procesador. En un teléfono será otra
 cosa, y hay que medirla.
 
 ## 4. Lo que han encontrado
@@ -77,6 +77,9 @@ cosa, y hay que medirla.
 | **«Solo con wifi» no se cumplía** en las fotos y en los trozos de mapa | Una prueba nativa de la puesta al día automática | Android dice qué red hay antes de que exista la página, y no lo repite. También en la RC3 | La página lo pregunta al empezar; prueba que falla con el código viejo |
 | **Sin conexión no se llegaba a Sarajevo, Podgorica, Karachi o Cancún** desde otro país | Contar a cuántas ciudades llega cada red publicada | Esas redes solo llevaban autopistas y autovías. También en la RC3 | Entran las carreteras de primer orden donde hacen falta |
 | **Había ciudades e islas sin mapa en países dados por completos**: Ceuta, Melilla, Åland, San Andrés, medio archipiélago de las Maldivas | Buscar en las zonas publicadas las 39.464 poblaciones de más de 10.000 habitantes | En los datos de límites con los que se reparte cada país, algunas regiones no tienen contorno, y nadie las echaba en falta. También en la RC3 | Lo que se queda fuera tiene su zona; países rehechos y vueltos a comprobar |
+| **Con España descargada, Portugal y Francia se veían vacíos** al alejar el mapa y junto a la frontera, aunque hubiera conexión | Leer las teselas publicadas de Zamora y de Braganza y contar de qué país era cada cosa | El mapa de cada país solo trae lo suyo, y se usaba tal cual en las teselas que cogen dos. También en la RC3 | Se juntan las de los dos o se completa con la de la red; pruebas con esas teselas de verdad |
+| **«Lo que se ve en el mapa» se descargaba con huecos** | Comparar, con el catálogo publicado, las zonas que entran en una vista con las que se bajaban | Se miraban las esquinas y el centro: de una vista de Madrid salían 5 zonas de 15. También en la RC3 | Se mira toda la vista |
+| Al empezar una ruta se bajaba otra vez el mapa del camino | Leer el código al arreglar lo anterior | Hasta 1.600 teselas por la red aunque la zona estuviera descargada. También en la RC3 | Lo que ya está no se pide |
 | **En Majuro, la capital de las Islas Marshall, la búsqueda no daba nada**, y los hoteles «en Hong Kong» se buscaban en China | Buscar los sitios de referencia de los 235 países y territorios publicados | Los atolones no salían en los contornos con los que la aplicación sabe en qué país está, y 28 poblaciones constaban en otro país que sus datos. También en la RC3 | Ninguna de las 46.972 poblaciones se queda sin país ni con otro; prueba con los casos que fallaban |
 | **De Barcelona a Palma no había ruta sin conexión**, ni con las dos zonas descargadas | Pedir rutas entre islas con los ficheros publicados | Los ferris de cada zona llegaban hasta su borde y no se unían con los de la otra. También en la RC3 | La ruta cruza en barco de una zona a otra |
 | **Con el motor de mapa anterior, la ruta entera ocupaba 65 × 33 puntos** de la pantalla del móvil | Los recorridos, con los dos motores | El margen de los paneles se restaba dos veces. También en la RC3 | Se resta una; recorrido que mide el hueco en móvil y en tablet y falla con el código viejo |

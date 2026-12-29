@@ -6,6 +6,7 @@ import { findTile, zxyToTileId, PMTiles, type Entry, type RangeResponse, type So
 import { gunzipSync } from 'fflate';
 import { range } from '../atlas/live.ts';
 import { merge } from '../atlas/reader.ts';
+import { landsIn } from './pmtiles.ts';
 import type { CountryDetail, WorldZone } from './world.ts';
 
 /** El mapa de una zona dentro de su fichero publicado. */
@@ -22,19 +23,32 @@ class ZoneSource implements Source {
   }
   bytes(offset: number, length: number, signal?: AbortSignal) { return range(this.f, this.off + offset, length, signal, this.base); }
 }
-export function zoneMap(d: Pick<CountryDetail, 'base'>, z: WorldZone): { map: PMTiles; src: ZoneSource } | null {
+export interface ZoneMap { map: PMTiles; src: ZoneSource; box?: WorldZone['b'] }
+export function zoneMap(d: Pick<CountryDetail, 'base'>, z: WorldZone): ZoneMap | null {
   const m = z.files['map.pmtiles'];
   if (!m) return null;
   const src = new ZoneSource(z.f, d.base, m[0], m[1]);
-  return { map: new PMTiles(src), src };
+  return { map: new PMTiles(src), src, box: z.b };
 }
 
 export interface TilePlan { key: string; off: number; len: number }
+interface Tile { key: string; z: number; w: number; e: number; s: number; n: number; id: number }
+/** La misma lista se mira una vez por cada zona que coge (una vista grande, decenas de miles de teselas y veinte zonas): se prepara una sola. */
+const lists = new WeakMap<string[], Tile[]>();
+function tilesIn(keys: string[]): Tile[] {
+  const old = lists.get(keys);
+  if (old) return old;
+  const rows = new Map<number, number>(), lat = (z: number, y: number) => { const k = z * 1e6 + y; let v = rows.get(k); if (v === undefined) rows.set(k, (v = (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 2 ** z))) * 180) / Math.PI)); return v; };
+  const l = keys.map((key): Tile => { const [z, x, y] = key.split('/').map(Number), n = 2 ** z; return { key, z, w: (x / n) * 360 - 180, e: ((x + 1) / n) * 360 - 180, n: lat(z, y), s: lat(z, y + 1), id: zxyToTileId(z, x, y) }; }).sort((a, b) => a.id - b.id);
+  lists.set(keys, l);
+  return l;
+}
 /** Dónde está cada tesela dentro del fichero (las que no existen, como el mar abierto, no salen). */
-export async function planTiles(z: { map: PMTiles; src: ZoneSource }, keys: string[], signal?: AbortSignal): Promise<TilePlan[]> {
+export async function planTiles(z: ZoneMap, keys: string[], signal?: AbortSignal): Promise<TilePlan[]> {
   const h = await z.map.getHeader(), out: TilePlan[] = [], dirs = new Map<string, Promise<Entry[]>>();
   const dir = (o: number, l: number) => { const k = `${o}:${l}`; let p = dirs.get(k); if (!p) { p = z.map.cache.getDirectory(z.src, o, l, h); dirs.set(k, p); } return p; };
-  const list = keys.map((key) => { const [zz, x, y] = key.split('/').map(Number); return { key, z: zz, id: zz >= h.minZoom && zz <= h.maxZoom ? zxyToTileId(zz, x, y) : -1 }; }).filter((t) => t.id >= 0).sort((a, b) => a.id - b.id);
+  // Solo lo que toca el recuadro de la zona, con un margen
+  const b = z.box, list = tilesIn(keys).filter((t) => t.z >= h.minZoom && t.z <= h.maxZoom && (!b || (t.e >= b[0] - 0.1 && t.w <= b[2] + 0.1 && t.n >= b[1] - 0.1 && t.s <= b[3] + 0.1)));
   for (const t of list) {
     if (signal?.aborted) break;
     let o = h.rootDirectoryOffset, l = h.rootDirectoryLength;
@@ -73,4 +87,26 @@ export async function readTiles(z: { src: ZoneSource }, plan: TilePlan[], each: 
   await Promise.all([run(), run(), run()]);
   return { failed };
 }
+export interface PartPlan { z: ZoneMap; plan: TilePlan[]; /** teselas que ya trae el mapa de otro país: se juntan */ more: Set<string> }
+/**
+ * Qué se lee de cada zona. Las de un mismo país comparten teselas y cada una se baja una vez. En la frontera, el mapa de cada país solo trae lo
+ * suyo: la misma tesela se lee de los dos. `half` son las que se quedan a medias porque el otro país no está publicado o no entra.
+ */
+export async function planZones(from: { base: string; zone: WorldZone }[], keys: string[], signal?: AbortSignal): Promise<{ parts: PartPlan[]; half: Set<string> }> {
+  const got = new Map<string, Set<string>>(), parts: PartPlan[] = [];
+  for (const f of from) {
+    const z = zoneMap(f, f.zone), cc = f.zone.id.slice(0, 2).toUpperCase(), more = new Set<string>();
+    if (!z) continue;
+    const plan = (await planTiles(z, keys, signal)).filter((t) => {
+      const has = got.get(t.key);
+      if (!has) { got.set(t.key, new Set([cc])); return true; }
+      if (has.has(cc) || landsOf(t.key)?.includes(cc) === false) return false;
+      has.add(cc); more.add(t.key);
+      return true;
+    });
+    parts.push({ z, plan, more });
+  }
+  return { parts, half: new Set([...got].filter(([k, has]) => landsOf(k)?.some((c) => !has.has(c)) ?? true).map(([k]) => k)) };
+}
+const landsOf = (k: string) => { const [z, x, y] = k.split('/').map(Number); return landsIn(z, x, y); };
 export const planBytes = (p: TilePlan[]) => p.reduce((s, t) => s + t.len, 0);

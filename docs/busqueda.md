@@ -30,7 +30,7 @@ cada una en el mismo momento, desde la misma máquina y con las mismas respuesta
 
 | | Segundo juego precintado | Primer juego precintado | Banco de la RC3 |
 | --- | --- | --- | --- |
-| Búsquedas | ⟦nsellado2⟧, en ⟦psellado2⟧ países | 606, en 57 países, y 18 negocios cerrados | 500: 311 de validación y 189 de desarrollo |
+| Búsquedas | 598, en 65 países, y 16 negocios cerrados | 606, en 57 países, y 18 negocios cerrados | 500: 311 de validación y 189 de desarrollo |
 | Quién lo ha visto | **Nadie.** Ni los casos ni los resultados uno a uno: solo los totales | Nadie hasta que se pasó, una sola vez. Después se abrió para saber qué fallaba y corregirlo | Se ha usado para ajustar la RC4 |
 | De dónde sale la verdad | Registros oficiales que Atajo **no usa** para hacer sus datos | Los mismos | Registros oficiales; cuatro de ellos ya están en los paquetes |
 | Qué mide | El buscador que se entrega, con búsquedas nuevas. **Es la cifra que vale** | El buscador de esa mañana, con búsquedas nuevas | Comparar con lo que se publicó en la RC3 |
@@ -127,7 +127,7 @@ Pruebas propias: [`ask.test.ts`](../web/test/unit/ask.test.ts), [`municipios.tes
 
 ## 8. Resultados de otros países
 
-Cada paquete es de un país. Abrirlos todos para buscar «Lion Crep» sería imposible, así que un índice de 62 MB, que se lee por trozos de unos kB, dice en qué países hay algo con
+Cada paquete es de un país. Abrirlos todos para buscar «Lion Crep» sería imposible, así que un índice de 65 MB, que se lee por trozos de unos kB, dice en qué países hay algo con
 esas palabras. Después se abren solo los dos o tres que quedan ([`worldwords.ts`](../web/src/atlas/worldwords.ts)).
 
 Se enseñan **agrupados por país**: primero el de aquí, después cada uno de los demás. Un país sin resultados no sale. Si se escribe un país o una ciudad, manda lo escrito.

@@ -110,6 +110,7 @@ Lo que queda en los emuladores es cálculo, no red: van sin aceleración gráfic
 | Mapa al mover y ampliar | Si el aparato no llega, dibuja con menos puntos mientras se mueve y vuelve a la nitidez entera al parar | Más imágenes por segundo en todos los tamaños |
 | Capas | Las que no tienen nada que enseñar están apagadas | Menos operaciones por imagen |
 | Ampliar | Se aprovechan las teselas que ya hay antes de pedir otras | Menos trabajo al acercarse |
+| Empezar una ruta | El mapa del camino solo se guarda si no está ya descargado | Hasta 1.600 teselas menos por la red |
 | Pantallas opacas | Debajo de los ajustes, la guía o el buscador no se dibuja mapa, y abrir el teclado no lo rehace | Menos gasto y menos esperas |
 | Conducir | En recta el mapa avanza menos de un punto por imagen: se dibuja a la mitad de ritmo. La ruta se recorta cada ocho puntos y no en cada posición | Menos procesador en viajes largos |
 | Arranque | La tarjeta de ubicación ya no obliga a recalcular la página entera | Se corrigió un retraso de unos 100 ms que había aparecido en la propia RC4 |

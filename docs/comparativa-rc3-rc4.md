@@ -16,10 +16,10 @@ Detalle, por países, tipos y fuentes, en [`busqueda.md`](busqueda.md).
 | Al usarlo | RC3 | RC4 |
 | --- | ---: | ---: |
 | Escribir un tipo de sitio y pulsar Buscar abre el mapa y la lista | No: había que elegir una sugerencia | Sí |
-| Pantalla parada mientras se escribe una búsqueda, mediana (CPU frenada, paquetes de verdad) | ⟦bloqueo3⟧ | ⟦bloqueo4⟧ |
-| La vez que más se para | ⟦bloqueop3⟧ | ⟦bloqueop4⟧ |
+| Pantalla parada mientras se escribe una búsqueda, mediana (CPU frenada, paquetes de verdad) | 558 ms | **0 ms** |
+| La vez que más se para | 540 ms | **81 ms** |
 | Listas que salían a medias al pulsar Buscar deprisa | 1 de cada 3 | Ninguna |
-| Primera búsqueda en emuladores de Android, de la primera pasada a la última de la RC4 | — | De ⟦emu-antes⟧ a ⟦emu-ahora⟧ s |
+| Primera búsqueda en emuladores de Android, de la primera pasada a la última de la RC4 | — | De 10–14 a ⟦emu-ahora⟧ s |
 
 ## 3. Cobertura
 
@@ -29,7 +29,7 @@ Detalle, por países, tipos y fuentes, en [`busqueda.md`](busqueda.md).
 | Zonas de mapa | 1.502 | **2.224** |
 | Mapas y rutas publicados | 107 GB | **139 GB** |
 | Países con lugares | 87 | **235** |
-| Lugares | 102 millones | **⟦lugares⟧ millones** |
+| Lugares | 102 millones | **118 millones** |
 | Redes de carreteras entre países | 18 | **30** |
 | Países con registros oficiales de establecimientos | 1 | **8** |
 | Zonas de bajas emisiones | 0 | **199, en 19 países** |
@@ -79,7 +79,7 @@ Medido en un ordenador sin tarjeta gráfica, las dos versiones alternadas: **com
 | Comprobaciones con el Android simulado | 33 | ⟦native⟧ |
 | Emuladores de Android | 0 | ⟦emus⟧ |
 | Pantallas repasadas automáticamente | 0 | ⟦pantallas⟧ |
-| Búsquedas reales del banco | 500 | 500 y ⟦nsellado⟧ precintadas |
+| Búsquedas reales del banco | 500 | 500 y 1.204 precintadas |
 | Pruebas en teléfonos, coches o camiones | **0** | **0** |
 
 ## 8. Lo que ha empeorado o cuesta más

@@ -3,8 +3,9 @@ import { getJson, HttpError, request } from '../api/http.ts';
 import { host } from '../native/bridge.ts';
 import type { BBox, LngLat } from '../util/geo.ts';
 import { kvGet, kvSet, tx, type TileRow } from './db.ts';
-import { GL1 } from '../util/gl1.ts';
-import { regionTile } from './pmtiles.ts';
+import { conn, onReconnect } from '../state/net.ts';
+import { joinTiles } from './mvt.ts';
+import { covered, regionTile } from './pmtiles.ts';
 import { installed } from './regions.ts';
 
 /**
@@ -95,19 +96,37 @@ async function prune() {
   }).catch(() => {});
 }
 
-/** El motor de mapa anterior se queda con los datos que recibe: se le da una copia, porque también se guardan. */
-const give = (b: ArrayBuffer) => ({ data: GL1 ? b.slice(0) : b });
-export function installProtocols() {
+export interface TileId { z: number; x: number; y: number }
+const idOf = (k: string): TileId => { const [z, x, y] = k.split('/').map(Number); return { z, x, y }; };
+/** Teselas enseñadas a medias (falta el país de al lado) y cuándo se pidió la entera. */
+const halves = new Map<string, number>();
+let again: (l: TileId[]) => void = () => {};
+/** Se ha enseñado lo descargado, que es de un solo país: con conexión se pide la tesela entera y se cambia en el mapa. */
+function complete(k: string, pin: 0 | 1) {
+  const asked = halves.get(k) ?? 0;
+  if (halves.size > 400) halves.clear();
+  if (conn.peek() === 'offline') return void halves.set(k, 0);
+  if (Date.now() - asked < 60e3) return;
+  halves.set(k, Date.now());
+  // La hora se queda puesta: si no se pudiera guardar, volver a pedirla no se repite sin fin
+  download(k, pin).then((b) => { if (b.byteLength) again([idOf(k)]); }, () => { halves.set(k, 0); });
+}
+
+/** El mapa se queda con los datos que recibe y los vacía aquí: se le da una copia, porque también se guardan. Con la tesela vacía, que es siempre la misma, fallaban todas menos la primera. */
+const give = (b: ArrayBuffer) => ({ data: b.slice(0) });
+/** `refresh`: volver a pedir esas teselas del mapa que se está viendo. */
+export function installProtocols(refresh: (l: TileId[]) => void = () => {}) {
+  again = refresh;
+  onReconnect.add(() => { const l = [...halves].filter(([, t]) => !t).map(([k]) => idOf(k)); if (l.length) again(l); });
   addProtocol('ofm', async (q, ctl) => {
     const k = q.url.slice(6);
     // Primero el mapa de las regiones descargadas (PMTiles): no gasta datos y no caduca
-    const [z, x, y] = k.split('/').map(Number);
-    if (Number.isFinite(z)) {
-      const t = await regionTile(installed.peek(), z, x, y, ctl.signal).catch(() => null);
-      if (t) return give(t);
-    }
+    const { z, x, y } = idOf(k), own = Number.isFinite(z) ? await regionTile(installed.peek(), z, x, y, ctl.signal).catch(() => null) : null;
+    if (own?.whole) return give(own.b);
     const old = await read(k);
-    if (old && Date.now() - old.t < 21 * DAY) return give(old.b);
+    if (old && !old.h && Date.now() - old.t < 21 * DAY) return give(old.b);
+    // En la frontera, o de lejos, lo descargado deja en blanco al país de al lado: se enseña ya y se completa por detrás
+    if (own || old?.h) { complete(k, old?.p ?? 0); return give(old && !old.h ? old.b : own?.b ?? old!.b); }
     try {
       return give(await download(k, old?.p ?? 0, ctl.signal));
     } catch (e) {
@@ -148,8 +167,11 @@ export interface Region {
   /** versión de los datos si sale de un mapa publicado */
   ver?: string;
 }
-/** Guarda una tesela protegida de la limpieza. */
-export const pinTile = (k: string, b: ArrayBuffer) => tx('tiles', 'readwrite', (s) => s.put({ k, b, t: Date.now(), p: 1 } satisfies TileRow)).then(() => {});
+/** Guarda una tesela protegida de la limpieza. `more`: se junta con la que ya se ha guardado del país de al lado; `half`: aún falta el de otro. */
+export async function pinTile(k: string, b: ArrayBuffer, more = false, half = false) {
+  const old = more ? await read(k) : undefined, all = old ? joinTiles([old.b, b]) : b;
+  await tx('tiles', 'readwrite', (s) => s.put({ k, b: all, t: Date.now(), p: 1, ...(half ? { h: 1 } : {}) } satisfies TileRow));
+}
 
 const tx1 = (lng: number, z: number) => Math.floor(((lng + 180) / 360) * 2 ** z);
 const ty1 = (lat: number, z: number) => {
@@ -184,10 +206,12 @@ export async function fetchTiles(list: string[], pin: 0 | 1, onProgress?: (done:
   let i = 0, ok = 0, failed = 0, bytes = 0, row = 0, fresh = 0;
   const run = async () => {
     while (i < list.length && !signal?.aborted && row < 12 && fresh < maxBytes) {
-      const k = list[i++];
+      const k = list[i++], t = idOf(k);
+      // Lo que ya está en un mapa descargado no se vuelve a bajar al empezar una ruta
+      if (!pin && covered(installed.peek(), t.z, t.x, t.y)) { ok++; continue; }
       try {
         const old = await read(k);
-        if (old && Date.now() - old.t < 21 * DAY) {
+        if (old && !old.h && Date.now() - old.t < 21 * DAY) {
           if (pin && !old.p) await tx('tiles', 'readwrite', (s) => s.put({ ...old, p: 1 }));
           bytes += old.b.byteLength;
         } else {

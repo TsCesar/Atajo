@@ -161,6 +161,24 @@ export async function zoneAt(at: LngLat): Promise<{ country: WorldCountry; detai
   }
   return near.z;
 }
+/**
+ * Zonas que entran en lo que se ve del mapa, de cualquier país publicado. Se mira por puntos repartidos por todo el recuadro: con las cuatro
+ * esquinas y el centro, lo de en medio se quedaba sin mapa (de León salían Asturias y Valladolid, pero no Zamora ni Palencia).
+ */
+export async function zonesIn(b: BBox): Promise<{ detail: CountryDetail; zone: WorldZone }[]> {
+  const out = new Map<string, { detail: CountryDetail; zone: WorldZone }>(), N = 24, mid: LngLat = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], pts: LngLat[] = [mid];
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) pts.push([b[0] + ((b[2] - b[0]) * i) / N, b[1] + ((b[3] - b[1]) * j) / N]);
+  for (const p of pts) {
+    // Las zonas de un país se solapan un poco y vale cualquiera; la del país de al lado llega hasta aquí, pero solo trae lo suyo
+    const own = countryAt(p);
+    if (!own || [...out.values()].some((x) => x.detail.cc === own && zoneHas(x.zone, p))) continue;
+    const z = await zoneAt(p);
+    if (z && zoneHas(z.zone, p)) out.set(z.zone.id, z);
+  }
+  // Solo mar o un islote que no sale en los contornos: la zona más cercana
+  if (!out.size) for (const p of [mid, pts[1], pts[N + 1], pts[pts.length - N - 1], pts[pts.length - 1]]) { const z = await zoneAt(p); if (z) out.set(z.zone.id, z); }
+  return [...out.values()];
+}
 /** Zonas por las que pasa una línea (corredor de una ruta), de cualquier país publicado. */
 export async function zonesAlong(coords: LngLat[]): Promise<{ detail: CountryDetail; zone: WorldZone }[]> {
   const out = new Map<string, { detail: CountryDetail; zone: WorldZone }>();

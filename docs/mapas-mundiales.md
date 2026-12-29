@@ -67,6 +67,9 @@ está publicado aparece en la app como «todavía no disponible», sin botón de
   carretera hasta el puerto de Barcelona o de València, y si falta esa zona dice cuál es. No sabe los horarios, lo que se espera en el
   puerto ni si hay sitio, y lo avisa.
 - **Recálculo** sin conexión en la zona en la que se está; al volver la red, se pone al día.
+- **En las fronteras**, el mapa de cada país solo trae lo suyo. Si están descargados los dos, se juntan. Si solo hay uno, se enseña y, con conexión, se
+  completa el otro lado por detrás. Lo mismo de lejos, donde caben varios países.
+- **Lo que se ve en el mapa** se descarga entero: todas las zonas que entran en la vista, también las de otro país.
 - **Paso automático** entre en línea y sin conexión sin tocar nada.
 - **Teléfonos con 2 GB de memoria o menos**: no se carga una red de más de 70 MB; se propone una más pequeña.
 

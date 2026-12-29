@@ -71,7 +71,8 @@ class MapView {
   init(el: HTMLElement, opts: Partial<StyleOptions>, at: { center: LngLat; zoom: number }, h: MapHandlers, q?: Quality) {
     if (q) this.q = q;
     if (workerCode) setWorkerUrl(URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' })));
-    installProtocols();
+    // Una tesela de la frontera, completada ya con la de la red: se cambia en el mapa que se ve
+    installProtocols((l) => { try { if (this.map?.getSource('osm')) this.map.refreshTiles('osm', l); } catch { /* el estilo se está cambiando: la pedirá él */ } });
     this.opts = { ...this.opts, ...opts };
     this.h = h;
     const map = (this.map = new GlMap({

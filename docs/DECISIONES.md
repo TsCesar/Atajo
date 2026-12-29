@@ -492,3 +492,9 @@ la lista y se dice por qué, en vez de abrir el primero. Cuesta una pulsación m
 
 Las redes entre países son de carreteras y no llevan barcos. En vez de rehacerlas, la ruta busca en la zona de salida, o en la del puerto que le toque, un ferri que
 acabe en la zona de llegada, y une las dos mitades. Solo sirve con las dos zonas descargadas, y no sabe de horarios: el aviso lo dice en la propia ruta.
+
+## D79 · En una frontera, el mapa descargado se enseña ya y se completa después
+
+Los mapas se generan país a país, así que la tesela que coge dos tiene en blanco el lado del otro; y de lejos, casi todas cogen dos. Hacer el mapa de cada país con
+una franja del vecino obligaría a rehacer 139 GB y no arreglaría lo que se ve de lejos. En vez de eso, el teléfono sabe qué países toca cada tesela. Si los tiene
+todos, junta las suyas ([`mvt.ts`](../web/src/offline/mvt.ts)); si le falta alguno, enseña lo que hay sin esperar y pide la tesela entera a la red.

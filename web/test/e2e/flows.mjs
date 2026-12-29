@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import zlib from 'node:zlib';
 // Recorridos completos con comprobaciones, sobre la app ya compilada.
 import assert from 'node:assert/strict';
 import { browser, serve } from '../harness/serve.mjs';
@@ -667,6 +668,32 @@ await test('lo descargado se pone al día solo, con wifi: los lugares; los mapas
   // Ya se ha mirado: no se vuelve a preguntar hasta dentro de doce horas
   await p.evaluate(() => { window.__log.calls.length = 0; }); await p.evaluate(() => window.__al_dia()); await p.waitForTimeout(300); assert.deepEqual(await p.evaluate(() => window.__log.calls.filter((c) => c.startsWith('download:'))), []);
   await ajustes(p, 'Mapas y descargas'); await p.waitForSelector('text=Hay datos más nuevos de 1 descarga'); return p;
+});
+// La frontera de Zamora y Braganza, con las teselas publicadas de verdad: cada país solo trae lo suyo
+const frontera = { at: [-6.615, 41.94], es: fs.readFileSync('test/fixtures/frontera-zamora.pmtiles'), pt: fs.readFileSync('test/fixtures/frontera-braganza.pmtiles'), red: zlib.gunzipSync(fs.readFileSync('test/fixtures/frontera-pt.mvt.gz')) };
+const pueblos = (p) => p.evaluate(async () => { const m = window.__mapa.map; for (let i = 0; i < 100 && (m.isMoving() || !m.areTilesLoaded()); i++) await new Promise((ok) => setTimeout(ok, 50)); return [...new Set(m.querySourceFeatures('osm', { sourceLayer: 'place' }).map((f) => f.properties.name))]; });
+await test('en la frontera, con un solo país descargado: se ve lo que hay y, con conexión, se completa el otro lado', async () => {
+  const zona = { format: 1, id: 'es-zamora', name: 'Zamora', kind: 'zona', version: '2026-12-22', bbox: [-7.1, 41, -5.2, 42.3], modes: ['car'], cc: 'ES', files: { 'map.pmtiles': { size: frontera.es.length, sha256: 'b'.repeat(64) } }, disk: frontera.es.length };
+  let pedidas = 0, soltar; const espera = new Promise((ok) => { soltar = ok; }), cors = { 'access-control-allow-origin': '*' };
+  // La red tarda: mientras, está lo descargado
+  const servir = [/regiones\/es-zamora\/map\.pmtiles|planet\/test\/12\/1972\/1521\.pbf/, async (r) => { const m = /bytes=(\d+)-(\d+)/.exec(r.request().headers().range ?? ''); if (m) return r.fulfill({ status: 206, body: frontera.es.subarray(+m[1], +m[2] + 1) }); pedidas++; await espera; return r.fulfill({ body: frontera.red, headers: cors }).catch(() => {}); }];
+  const p = await open({ at: frontera.at, regions: { installed: [zona] }, route: servir }), lado = (n) => p.waitForFunction((n) => window.__mapa.map.querySourceFeatures('osm', { sourceLayer: 'place' }).some((f) => f.properties.name === n), n, { timeout: 10000 });
+  await p.evaluate((at) => window.__mapa.map.jumpTo({ center: at, zoom: 12.3 }), frontera.at); await lado('Calabor');
+  assert.ok(!(await pueblos(p)).includes('Montesinho'), 'la red aún no ha contestado'); assert.equal(pedidas, 1);
+  soltar(); await lado('Montesinho'); await p.waitForTimeout(1200); assert.equal(pedidas, 1, `pedida ${pedidas} veces`); return p;
+});
+await test('descargar lo que se ve en una frontera guarda los dos lados', async () => {
+  const sha = 'a'.repeat(64), z = (id, n, b, f) => ({ id, n, b, v: '2026-12-22', f, files: { 'map.pmtiles': [0, frontera[id.slice(0, 2)].length, sha] }, c: {} }), base = 'https://github.com/TsCesar/Atajo/releases/download/mapas-europa/', pais = (cc, n, b, zonas) => ({ v: 2, cc, n, k: 'Europa', datos: '2026-12-22', t: 1, b, base, zonas });
+  const es = [-9.5, 36, 3.4, 43.8], pt = [-9.6, 36.9, -6.1, 42.2], j = (o) => Buffer.from(JSON.stringify(o));
+  const datos = { 'mapas.json': j({ v: 2, generado: '', redes: [], paises: [{ cc: 'ES', n: 'España', k: 'Europa', v: '2026-12-22', t: 1, z: 1, b: es, f: 'zonas-es.json' }, { cc: 'PT', n: 'Portugal', k: 'Europa', v: '2026-12-22', t: 1, z: 1, b: pt, f: 'zonas-pt.json' }] }), 'zonas-es.json': j(pais('ES', 'España', es, [z('es-zamora', 'Zamora', [-7.1, 41, -5.2, 42.3], 'es-zamora.atz')])), 'zonas-pt.json': j(pais('PT', 'Portugal', pt, [z('pt-braganza', 'Braganza', [-7.4, 40.9, -6.1, 42], 'pt-braganza.atz')])), 'es-zamora.atz': frontera.es, 'pt-braganza.atz': frontera.pt };
+  const p = await open({ at: frontera.at, world: { datos }, regions: { installed: [] } });
+  await p.evaluate((at) => window.__mapa.map.jumpTo({ center: at, zoom: 12.3 }), frontera.at); await p.waitForTimeout(300);
+  await p.click('.sheet .grab'); await p.waitForTimeout(250); await p.locator('.sheet-body .row', { hasText: 'Mapas sin conexión' }).click(); await p.click('text=Lo que se ve en el mapa');
+  const rutas = p.locator('.zone-detail .toggle', { hasText: 'Con rutas y búsqueda' }); if (await rutas.count()) await rutas.click();
+  await p.locator('.zone-detail .btn', { hasText: /^Descargar \(/ }).click(); await p.waitForSelector('.dl-card >> text=Completa', { timeout: 30000 });
+  // Sin conexión y con el mapa vuelto a leer, están los pueblos de los dos lados
+  await net(p, false); await p.click('.page [aria-label=Volver]'); await p.waitForTimeout(400); await p.evaluate(() => window.__mapa.map.refreshTiles('osm')); await p.waitForTimeout(600);
+  const l = await pueblos(p); assert.ok(l.includes('Calabor') && l.includes('Montesinho'), `faltan pueblos: ${l}`); return p;
 });
 await test('mapa por partes: respeta 4 peticiones a la vez y descarga la parte elegida', async () => {
   const p = await open({ regions: { installed: [] } });

@@ -13,7 +13,7 @@ incidencias del encargo, en [`incidencias-rc4.md`](docs/incidencias-rc4.md).
 
 - **Mapas y rutas sin conexión**: los 235 países y territorios del catálogo (en la RC3, 87), en 2.224 zonas, 139 GB, y 30 redes de carreteras que
   unen países vecinos.
-- **Lugares**: ⟦lugares⟧ millones de sitios de 235 países y territorios (en la RC3, 102 millones de 87), y un índice de palabras de todo el mundo.
+- **Lugares**: 118 millones de sitios de 235 países y territorios (en la RC3, 102 millones de 87), y un índice de palabras de todo el mundo.
 - **Se actualizan solos**: España, Portugal y Andorra cada semana y los demás una vez al mes, con una tarea autorizada en `main`. De una semana a
   otra sale solo lo que ha cambiado: en Portugal, 0,9 MB en vez de 71,7.
 
@@ -59,6 +59,11 @@ incidencias del encargo, en [`incidencias-rc4.md`](docs/incidencias-rc4.md).
   en la RC3).
 - En Majuro no se encontraba nada: la aplicación no sabía en qué país estaba. Y 28 poblaciones constaban en otro país que sus datos, como Hong Kong,
   Saint-Denis de la Reunión o Simferópol (también en la RC3).
+- Con un país descargado, el de al lado se veía vacío: junto a la frontera y, al alejar el mapa, entero, aunque hubiera conexión. Con Zamora descargada no salía
+  Bragança. Ahora se completa, y si están los dos descargados se juntan (también en la RC3).
+- «Lo que se ve en el mapa» se descargaba a trozos: solo las zonas de las esquinas y del centro. De una vista de Madrid faltaban Toledo, Segovia y Ávila (también
+  en la RC3).
+- Al empezar una ruta se bajaba por la red el mapa del camino aunque ya estuviera descargado (también en la RC3).
 - En los aparatos sin WebGL 2 la ruta calculada se veía diminuta, y en las tablets el panel tapaba una parte (también en la RC3).
 - «Castellón», «Jerez», «Talavera» o «Santiago» se entienden como lo que son; «Granada» es la ciudad y no el país; una estación, una farmacia o un hotel
   de aquí van antes que los de una ciudad lejana que se llama igual; y las coordenadas valen también con letras (40.41N 3.70W).

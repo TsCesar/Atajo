@@ -60,6 +60,16 @@ export function countryAt(p: LngLat): string | null {
   }
   return islands().find((x) => holds(x.box, p))?.cc ?? null;
 }
+/** Países con tierra en un recuadro, mirando puntos repartidos por él (`n` partes por lado). */
+export function countriesIn(b: BBox, n: number): string[] {
+  const own = plots.filter((x) => hit(x.box, b)), out = new Set<string>(islands().filter((x) => hit(x.box, b)).map((x) => x.cc)), pts: LngLat[] = [];
+  for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) {
+    const p: LngLat = [b[0] + ((b[2] - b[0]) * i) / n, b[1] + ((b[3] - b[1]) * j) / n], plot = own.find((x) => holds(x.box, p) && pointInPolygon(p, [x.ring]));
+    if (plot) out.add(plot.cc); else pts.push(p);
+  }
+  for (const c of load()) { const rings = c.parts.filter((x) => hit(x.box, b)).map((x) => x.ring); if (rings.length && !out.has(c.cc) && pts.some((p) => pointInPolygon(p, rings))) out.add(c.cc); }
+  return [...out];
+}
 const cells = new Map<string, string | null>();
 /** País y posición de un sitio, para leer su horario (festivos, salida del sol). Se recuerda por zonas de unos 5 km. */
 export function whereOf(at: LngLat): { cc?: string; at: LngLat } {

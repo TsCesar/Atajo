@@ -3,10 +3,10 @@ import { useEffect } from 'preact/hooks';
 import type { BBox, LngLat } from '../util/geo.ts';
 import { view } from '../map/view.ts';
 import { chunk, tilesOf } from '../offline/catalog.ts';
-import { planBytes, planTiles, zoneMap } from '../offline/parts.ts';
+import { planBytes, planZones } from '../offline/parts.ts';
 import { installed } from '../offline/regions.ts';
 import { tilesAlong } from '../offline/tiles.ts';
-import { loadCountry, loadWorld, netEntry, tooNew, zonesOfRegion, netFor, offer, regionsOf, sizeOf, zoneAt, zonesAlong, type CountryDetail, type Offer, type World, type WorldCountry, type WorldZone } from '../offline/world.ts';
+import { loadCountry, loadWorld, netEntry, tooNew, zonesOfRegion, netFor, offer, regionsOf, sizeOf, zoneAt, zonesAlong, zonesIn, type CountryDetail, type Offer, type World, type WorldCountry, type WorldZone } from '../offline/world.ts';
 import { gazetteer, type Town } from '../search/gazetteer.ts';
 import { plainRegion, regionNamed, type Region } from '../search/regions.ts';
 import { fold } from '../search/text.ts';
@@ -106,14 +106,11 @@ function Part({ p, onClose }: { p: Extract<Pick, { k: 'part' }>; onClose: () => 
   const zones = useSignal<{ detail: CountryDetail; zone: WorldZone }[] | null | undefined>(undefined), bytes = useSignal(-1), routes = useSignal(true), extra = useSignal<Offer | null>(null);
   useEffect(() => {
     void (async () => {
-      const l = p.line ? await zonesAlong(p.line) : (await Promise.all((p.box ? [[p.box[0], p.box[1]], [p.box[2], p.box[1]], [p.box[0], p.box[3]], [p.box[2], p.box[3]], [(p.box[0] + p.box[2]) / 2, (p.box[1] + p.box[3]) / 2]] : [p.at!]).map((q) => zoneAt(q as LngLat)))).filter((x): x is NonNullable<typeof x> => !!x);
+      const l = p.line ? await zonesAlong(p.line) : p.kind === 'Zona' && p.box ? await zonesIn(p.box) : (await Promise.all((p.box ? [[p.box[0], p.box[1]], [p.box[2], p.box[1]], [p.box[0], p.box[3]], [p.box[2], p.box[3]], [(p.box[0] + p.box[2]) / 2, (p.box[1] + p.box[3]) / 2]] : [p.at!]).map((q) => zoneAt(q as LngLat)))).filter((x): x is NonNullable<typeof x> => !!x);
       const u = [...new Map(l.map((x) => [x.zone.id, { detail: x.detail, zone: x.zone }])).values()];
       zones.value = u.length ? u : null;
       if (!u.length) return;
-      const seen = new Set<string>();
-      let sum = 0;
-      for (const x of u) { const m = zoneMap(x.detail, x.zone); if (m) { const plan = (await planTiles(m, p.keys)).filter((t) => !seen.has(t.key)); plan.forEach((t) => seen.add(t.key)); sum += planBytes(plan); } }
-      bytes.value = sum;
+      bytes.value = (await planZones(u.map((x) => ({ base: x.detail.base, zone: x.zone })), p.keys)).parts.reduce((s, x) => s + planBytes(x.plan), 0);
       const by = new Map<string, { d: CountryDetail; z: WorldZone[] }>();
       for (const x of u) (by.get(x.detail.cc) ?? by.set(x.detail.cc, { d: x.detail, z: [] }).get(x.detail.cc)!).z.push(x.zone);
       const os = await Promise.all([...by.values()].map(({ d, z }) => offer(d, z, { places: false, routing: true })));

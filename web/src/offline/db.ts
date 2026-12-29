@@ -8,6 +8,8 @@ export interface TileRow {
   t: number;
   /** 1 = pertenece a una zona guardada: no se borra al hacer limpieza */
   p: 0 | 1;
+  /** 1 = a medias: sale del mapa de un país y la tesela coge también otro */
+  h?: 0 | 1;
 }
 
 function open(): Promise<IDBDatabase> {
