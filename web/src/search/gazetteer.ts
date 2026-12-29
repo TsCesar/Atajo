@@ -23,14 +23,20 @@ export class Gazetteer {
   private text: string;
   private start: Int32Array;
   readonly regions: WorldRegions | null;
-  constructor(r: Raw, regions: WorldRegions | null = null) {
+  constructor(r: Raw, regions: WorldRegions | null = null, text = '\n|' + squash(r.n.join('|\n|')) + '|') {
     this.r = r; this.regions = regions;
     this.cc = r.c.split(' ');
     // Un solo texto normalizado: buscar un nombre es un indexOf, sin montar un índice de 80.000 claves
-    this.text = '\n|' + squash(r.n.join('|\n|')) + '|';
+    this.text = text;
     this.start = new Int32Array(r.n.length);
     let at = 0;
     for (let i = 0; i < r.n.length; i++) { this.start[i] = at; at = this.text.indexOf('\n', at + 1); }
+  }
+  /** Lo mismo, a trozos: preparar 47.000 nombres de una vez para la pantalla un momento en un teléfono modesto. */
+  static async build(r: Raw, regions: WorldRegions | null): Promise<Gazetteer> {
+    const parts: string[] = [];
+    for (let i = 0; i < r.n.length; i += 4000) { parts.push(squash(r.n.slice(i, i + 4000).join('|\n|'))); await new Promise((ok) => setTimeout(ok)); }
+    return new Gazetteer(r, regions, '\n|' + parts.join('|\n|') + '|');
   }
   private row(pos: number): number {
     let a = 0, b = this.start.length - 1;
@@ -190,6 +196,6 @@ let ready: Gazetteer | null = null;
 /** Se cargan la primera vez que se busca: las poblaciones y las regiones de todo el mundo (unos 800 KB dentro del APK). */
 export function gazetteer(): Promise<Gazetteer | null> {
   const get = (f: string) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
-  return (loading ??= Promise.all([get('ciudades.json'), get('regiones.json').catch(() => null)]).then(([j, r]) => (ready = new Gazetteer(j, r ? new Regions(r) : null))).catch(() => { loading = null; return null; }));
+  return (loading ??= Promise.all([get('ciudades.json'), get('regiones.json').catch(() => null)]).then(async ([j, r]) => (ready = await Gazetteer.build(j, r ? new Regions(r) : null))).catch(() => { loading = null; return null; }));
 }
 export const gazetteerNow = () => ready;

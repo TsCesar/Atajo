@@ -158,11 +158,15 @@ final class Http {
         c.setRequestMethod(method);
         c.setRequestProperty("User-Agent", AGENT);
         c.setRequestProperty("Accept-Language", "es-ES,es;q=0.9");
-        boolean wantUrl = false;
+        // La página puede pedir la dirección final tras las redirecciones: sola («1») o delante de lo pedido («todo»)
+        boolean wantUrl = false, urlOnly = false;
         JSONObject h = new JSONObject(headers);
         for (Iterator<String> it = h.keys(); it.hasNext(); ) {
             String k = it.next();
-            if (k.equals("X-Atajo-Final-Url")) wantUrl = true;
+            if (k.equals("X-Atajo-Final-Url")) {
+                wantUrl = true;
+                urlOnly = "1".equals(h.getString(k));
+            }
             else c.setRequestProperty(k, h.getString(k));
         }
         try {
@@ -183,7 +187,7 @@ final class Http {
                 for (int n; (n = in.read(buf)) > 0; ) {
                     out.write(buf, 0, n);
                     if (out.size() > MAX) throw new IOException("respuesta demasiado grande");
-                    if (wantUrl && out.size() > 4096) break;
+                    if (urlOnly && out.size() > 4096) break;
                 }
                 in.close();
             }

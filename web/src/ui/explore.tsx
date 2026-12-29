@@ -1,7 +1,7 @@
 import { host } from '../native/bridge.ts';
 import { enabled } from '../state/features.ts';
 import { computed, useSignal } from '@preact/signals';
-import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import { CATEGORIES } from '../api/overpass.ts';
 import { weather, type Weather } from '../api/extras.ts';
 import { view, type Follow } from '../map/view.ts';
@@ -189,7 +189,13 @@ const asking = computed(() => ['idle', 'denied', 'off'].includes(locStatus.value
 /** Aviso cuando falta el permiso o el GPS está apagado. */
 export function LocationCard() {
   const s = locStatus.value, box = useRef<HTMLDivElement>(null), on = asking.value;
-  useLayoutEffect(() => { if (on && box.current) document.documentElement.style.setProperty('--card', `${Math.round(box.current.offsetHeight)}px`); }, [on, s, settings.value.textScale, innerWidth]);
+  useEffect(() => {
+    if (!on || !box.current) return;
+    // El alto lo dice el observador cuando ya está todo colocado: preguntarlo aquí obliga a colocar la pantalla dos veces al arrancar
+    const ro = new ResizeObserver(([e]) => document.documentElement.style.setProperty('--card', `${Math.round(e.borderBoxSize?.[0]?.blockSize ?? e.target.clientHeight)}px`));
+    ro.observe(box.current);
+    return () => ro.disconnect();
+  }, [on]);
   if (!on) return null;
   return (
     <div class="card-loc" role="status" ref={box}>

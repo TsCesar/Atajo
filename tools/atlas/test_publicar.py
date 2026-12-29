@@ -33,7 +33,7 @@ def tanda(cc, contenido, version='2026-12-23'):
 
 class Prueba(unittest.TestCase):
     def setUp(self):
-        self.r = Release(); P.gh = self.r; P.time.sleep = lambda s: None; self.cwd = os.getcwd(); os.chdir(tempfile.mkdtemp())
+        self.r = Release(); P.gh = self.r; self.preguntas = []; P.pregunta = lambda f: self.preguntas.append(f) or 0; P.time.sleep = lambda s: None; self.cwd = os.getcwd(); os.chdir(tempfile.mkdtemp())
     def tearDown(self): os.chdir(self.cwd)
     def orden(self, *a): sys.argv = ['publicar.py', *a]; P.main()
     def puntero(self): return json.loads(self.r.f['lugares.json'])['paises']
@@ -88,6 +88,13 @@ class Prueba(unittest.TestCase):
         # Cuando vuelve a salir entero, ya no hay cambios encima; volver atrás los recupera
         d = tanda('ES', 'otro' * 9000, '2027-02-01'); self.orden('subir', d); self.orden('puntero', d); p = self.puntero()['ES']; self.assertNotIn('mas', p); self.assertEqual(p['antes']['mas']['f'], vistos[1])
         self.assertIn(base['f'], self.r.f); self.orden('revertir', 'ES'); self.assertEqual(self.puntero()['ES']['f'], base['f']); self.assertEqual(self.puntero()['ES']['mas']['f'], vistos[1]); self.assertNotIn('mas', self.puntero()['ES']['antes'])
+    def test_lo_que_ocupa_el_principio_va_en_el_puntero(self):
+        """Con ello la app pide el directorio de una vez. De los publicados antes se averigua una sola vez, y si no se puede no pasa nada."""
+        b = b'ATLS\x01\0\0\0' + (5000).to_bytes(4, 'little') + b'x' * 9000; d = tanda('ES', b.decode('latin1').encode().decode())
+        n = f"{d}/{json.load(open(f'{d}/informe-es.json'))['fichero']}"; open(n, 'wb').write(b); i = json.load(open(f'{d}/informe-es.json')); i['bytes'] = len(b); json.dump(i, open(f'{d}/informe-es.json', 'w'))
+        self.orden('subir', d); self.orden('puntero', d); self.assertEqual(self.puntero()['ES']['h'], 5012); self.assertEqual(self.preguntas, [])
+        self.orden('subir', tanda('FR', 'viejo')); self.orden('puntero', tempfile.mkdtemp()); self.assertNotIn('h', self.puntero()['FR']); self.assertEqual(len(self.preguntas), 1)
+        P.pregunta = lambda f: 777; self.orden('puntero', tempfile.mkdtemp()); self.assertEqual(self.puntero()['FR']['h'], 777); P.pregunta = lambda f: 1 / 0; self.orden('puntero', tempfile.mkdtemp()); self.assertEqual((self.puntero()['FR']['h'], self.puntero()['ES']['h']), (777, 5012))
     def test_si_falta_el_fichero_de_los_cambios_no_entra(self):
         d = tanda('ES', 'uno'); self.orden('subir', d); f = 'informe-es.json'; i = json.loads(self.r.aux[f]); i['version'] = '2027-01-04'; i['mas'] = {'fichero': 'mas-es-x.atl', 'bytes': 3, 'sha256': 'a' * 64}
         self.orden('puntero', tempfile.mkdtemp()); v = self.puntero()['ES']['v']; self.r.aux[f] = json.dumps(i).encode(); self.orden('puntero', tempfile.mkdtemp()); self.assertEqual(self.puntero()['ES']['v'], v)

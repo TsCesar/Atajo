@@ -23,7 +23,7 @@ type Overpass = NonNullable<Env['overpass']>;
 export interface Host {
   get(url: string, o: GetOpts): Promise<unknown>;
   /** qué fichero toca leer de un país */
-  locate(cc: string, signal: AbortSignal): Promise<{ key: string; ver: string } | null>;
+  locate(cc: string, signal: AbortSignal): Promise<{ key: string; ver: string; first?: number[] } | null>;
   source(key: string): ByteSource | null;
   /** el índice mundial de palabras, si lo hay */
   words(): Promise<string | null>;
@@ -58,7 +58,8 @@ export function serve(port: Port) {
       say({ t: 'call', call: id, fn, args });
     });
   }
-  const source = (key: string): ByteSource => ({
+  const source = (key: string, first?: number): ByteSource => ({
+    first,
     read: (off, len, signal) => call('read', [key, off, len], signal),
     many(parts, signal) {
       const to: { ok(b: Uint8Array): void; no(e: unknown): void }[] = [], out = parts.map((_, i) => { const p = new Promise<Uint8Array>((ok, no) => { to[i] = { ok, no }; }); p.catch(() => {}); return p; });
@@ -68,10 +69,10 @@ export function serve(port: Port) {
   });
   const files = new Map<string, Pack>();
   const atlas = new AtlasSet(async (cc, signal) => {
-    const at = await call<{ key: string; ver: string } | null>('locate', [cc], signal);
+    const at = await call<{ key: string; ver: string; first?: number[] } | null>('locate', [cc], signal);
     if (!at) return null;
     let p = files.get(at.key);
-    if (p) files.delete(at.key); else p = { cc, ver: at.ver, file: fileOf(at.key, source) };
+    if (p) files.delete(at.key); else p = { cc, ver: at.ver, file: fileOf(at.key, (k, i) => source(k, at.first?.[i])) };
     files.set(at.key, p);
     while (files.size > 6) files.delete(files.keys().next().value!);
     return p;

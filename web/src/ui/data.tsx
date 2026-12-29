@@ -16,6 +16,7 @@ import { forgetStops } from '../state/smartstops.ts';
 import { makeBackup, readBackup, restore, wipe } from '../state/backup.ts';
 import { collections, forgetExplore, marks } from '../state/explore.ts';
 import { dropTrip, trips } from '../state/trip.ts';
+import { warmFind } from '../state/warm.ts';
 import { putTruck, truckStore } from '../state/truck.ts';
 import { freshDriver } from '../truck/hours.ts';
 import { Btn, Icon, PlaceIcon, Row, Toggle, type IconName } from './kit.tsx';
@@ -24,6 +25,7 @@ import { Page } from './panels.tsx';
 /** Todos los tipos de sitio, por grupos y con un buscador: son los mismos que entiende el buscador principal. */
 export function AllCategories() {
   const q = useSignal(''), f = fold(q.value);
+  useEffect(warmFind, []);
   const list = CATEGORIES.filter((c) => c.id !== 'sights' && (f.length < 2 ? !c.hidden : fold(c.label).includes(f) || (c.words ?? '').split('|').some((w) => w.startsWith(f) || w.includes(` ${f}`))));
   const groups = new Map<string, typeof CATEGORIES>();
   for (const g of GROUPS) { const l = list.filter((c) => groupOf(c) === g); if (l.length) groups.set(g, l); }

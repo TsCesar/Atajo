@@ -98,7 +98,7 @@ export class LayeredFile extends AtlasFile {
 /** Un paquete por su clave: «fichero», o «fichero+cambios» si encima va lo que ha cambiado. */
 export const keyOf = (base: string, more?: string) => (more ? `${base}+${more}` : base);
 export const partsOf = (key: string) => key.split('+') as [string, string?];
-export function fileOf(key: string, source: (part: string) => ByteSource): AtlasFile {
+export function fileOf(key: string, source: (part: string, i: number) => ByteSource): AtlasFile {
   const [base, more] = partsOf(key);
-  return more ? new LayeredFile(source(base), source(more)) : new AtlasFile(source(base));
+  return more ? new LayeredFile(source(base, 0), source(more, 1)) : new AtlasFile(source(base, 0));
 }

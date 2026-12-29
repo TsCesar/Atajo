@@ -1,4 +1,5 @@
 import { review } from './state/found.ts';
+import { warmStart } from './state/warm.ts';
 import { MyPlan } from './ui/myplan.tsx';
 import './styles/app.css';
 import { effect } from '@preact/signals';
@@ -365,6 +366,7 @@ if (gl !== 'ok') {
     setInterval(() => !session.value && view.map && document.visibilityState === 'visible' && loadAround(), 60e3);
     // Ajustes remotos de funciones: como mucho una vez al día, en segundo plano, para el próximo arranque
     setTimeout(() => void refreshFlags((u) => getJson(u, { timeout: 8000 })), 15000);
+    setTimeout(() => { if (!session.value) warmStart(); }, 2500);
     // Los sitios recuperados en búsquedas anteriores: unos pocos cada vez, con la app ya en marcha y sin estorbar a una ruta
     setTimeout(() => { if (!session.value) void review().catch(() => {}); }, 45000);
   });

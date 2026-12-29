@@ -8,6 +8,7 @@ import path0 from 'node:path';
 import { browser } from '../harness/serve.mjs';
 import { g, world } from './world.mjs';
 import { route } from '../data/router.mjs';
+import { porCambios } from '../data/lugares.mjs';
 import { ANDROID, SIM } from '../paths.mjs';
 const K = SIM, APP = ANDROID;
 const only = process.argv[3] ? new RegExp(process.argv[3]) : /./, SDKS = (process.argv[2] ?? '24,26,29,30,31,33,35,36').split(',').map(Number);
@@ -312,5 +313,22 @@ await test('actualizar un mapa: baja solo los trozos que han cambiado, aguanta u
   await go('2026-11-02', { url: base + 'delta1.atz', off: 0, size: V.a.length, sha256: V.shaA, idx: { url: base + 'mentira.idx', off: 0, size: V.idx.length } }); n = x.seen.length; await until((l) => l.state === 'done'); assert.equal(await hash(), V.shaA);
   assert.equal(JSON.parse(await p.evaluate(() => AtajoNative.regions()))[0].version, '2026-11-02');
 }, V ? { slow: 4, files: { 'delta1.atz': V.a, 'delta2.atz': V.atz, 'mentira.idx': V.idx } } : {});
+const M = only.test('actualizar los lugares de un país') ? porCambios() : null;
+await test('actualizar los lugares de un país: baja solo lo que ha cambiado, y sin conexión se leen juntos', (s) => [24, 36].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box');
+  const last = () => p.evaluate(() => (window.__ev ?? []).filter((e) => e[0] === 'download').map((e) => e[1]).at(-1)), until = async (ok, ms = 30000) => { for (let t = Date.now(); Date.now() - t < ms; await wait(60)) { const l = await last(); if (l && ok(l)) return l; } assert.fail(JSON.stringify(await last())); };
+  const es = JSON.parse(M.datos['lugares.json']).paises.ES, base = 'https://github.com/TsCesar/Atajo/releases/download/lugares/', one = { size: es.size, sha256: es.sha256, url: base + es.f }, bbox = [-9.5, 36, 3.4, 43.8];
+  await p.evaluate((j) => AtajoNative.download(j), JSON.stringify({ id: 'lugares-es', name: 'Lugares de España', manifest: { format: 1, id: 'lugares-es', name: 'Lugares de España', kind: 'lugares', version: '2026-11-20', bbox, modes: [], cc: 'ES', files: { 'lugares.atl': one } }, files: [{ name: 'lugares.atl', ...one }], wifiOnly: false }));
+  await until((l) => l.state === 'done');
+  await p.click('[aria-label=Ajustes]'); await p.locator('.page-body .row:has-text("Mapas y descargas")').first().click(); await p.locator('.page-body .row:has-text("Mapas sin conexión")').first().click();
+  await p.waitForSelector('.row:has-text("Lugares de España"):has-text("hay una versión nueva")'); const n = x.seen.length; await p.evaluate(() => (window.__ev = [])); await p.click('[aria-label="Actualizar Lugares de España"]'); const l = await until((l) => l.state === 'done');
+  const got = x.seen.slice(n).map((q) => q.url.split('/').pop()); assert.ok(got.includes(es.mas.f), 'no ha bajado los cambios'); assert.ok(!got.includes(es.f), 'ha vuelto a bajar el país entero');
+  const r = JSON.parse(await p.evaluate(() => AtajoNative.regions()))[0]; assert.deepEqual([r.version, Object.keys(r.files).sort()], [es.v, ['cambios.atl', 'lugares.atl']]); assert.ok(l.total >= es.mas.size);
+  // Sin conexión: lo nuevo y lo cambiado, y nada de lo que ya no está
+  await x.sys('net', { on: 0 }); for (let i = 0; i < 6 && !(await p.locator('.find-box').isVisible()); i++) { await p.evaluate(() => window.__atajo('back')); await wait(250); }
+  await x.sys('loc', { lat: 40.4168, lng: -3.7038 }); await p.click('.find-box'); await p.fill('input[type=search]', 'farmacias'); await p.keyboard.press('Enter'); await p.waitForSelector('.row[data-id]:has-text("Farmacia del Oso")', { timeout: 15000 }); await wait(500);
+  const names = (await p.locator('.row[data-id]').allInnerTexts()).join('\n'); assert.doesNotMatch(names, /Farmacia Vieja|Desaparecida|que cerró/); assert.match(names, /Farmacia de Atocha/);
+  await x.sys('stop'); await x.sys('destroy');
+}, M ? { slow: 1, files: M.datos } : {});
 await test('sin motor de voz sigue funcionando', (s) => s === 35, async (x) => { await x.open(); await x.p.waitForSelector('.find-box'); await wait(300); await x.p.evaluate(() => AtajoNative.speak('hola', false, 'alert')); await wait(1300); const s = await x.sys('state'); assert.ok(s.log.includes('suena 1')); assert.equal(s.ducked, false); }, { props: ['-Dnotts=1'] });
 await b.close(); console.log(fails ? `${fails} fallos` : 'todo bien'); process.exit(fails ? 1 : 0);

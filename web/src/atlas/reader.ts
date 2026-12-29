@@ -10,6 +10,8 @@ import { decodePairs, pairsOf, pairWords } from './pairs.ts';
 import { decodeCell, decodeShard, HEAD, headOf, LAYERS, type AtlasDir, type AtlasPlace, type CellJson, type Layer, type MuniRow, type NameRow, type ShardJson } from './format.ts';
 
 export interface ByteSource {
+  /** Cuánto leer de entrada para que el directorio venga entero, si se sabe. */
+  first?: number;
   /** Bytes [off, off+len) del fichero. */
   read(off: number, len: number, signal?: AbortSignal): Promise<Uint8Array>;
   /** Varios trozos de una vez: la fuente decide cuáles tiene guardados y cuáles pide juntos. */
@@ -36,6 +38,8 @@ export function merge(parts: { off: number; len: number }[], gap = 24_000, max =
   return out;
 }
 
+/** Primera lectura de un fichero del que no se sabe lo que ocupa su directorio. */
+export const FIRST = 131072;
 export class AtlasFile {
   private src: ByteSource;
   private once = new SharedMap<string, any>(4);
@@ -50,7 +54,7 @@ export class AtlasFile {
   private head(signal?: AbortSignal): Promise<{ dir: AtlasDir; base: number }> {
     return this.once.get('dir', async (sig) => {
       // Casi todos los directorios caben en la primera lectura
-      let b = await this.src.read(0, 131072, sig);
+      let b = await this.src.read(0, this.src.first ?? FIRST, sig);
       const n = headOf(b);
       if (b.length < HEAD + n) { const more = await this.src.read(b.length, HEAD + n - b.length, sig), all = new Uint8Array(HEAD + n); all.set(b); all.set(more, b.length); b = all; }
       return { dir: json(b.subarray(HEAD, HEAD + n)) as AtlasDir, base: HEAD + n };

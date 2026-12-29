@@ -158,7 +158,8 @@ const NOT_CHEMIST = new RegExp([
   'cl[ií]nic|centro (de|m[eé]dico|mujer)|cabinet m[eé]dical|mat[eé]riels? m[eé]dical|medical (supplies|equipment|devices?|systems?|cent(er|re)|gmbh|group|industrie|technolog)|\\bderma|fisio|physio|rehabilit|ortop|orthop|[oó]ptica|optic|audiolog|podolog|psicolog|logoped|veterinari|tierarzt|dent(al|ist)|zahnarzt',
 ].join('|'), 'i');
 /** Las clases en las que hace falta que lo diga también el nombre (critical.ts). */
-const MUST: Record<string, { yes: RegExp; no?: { test(n: string): boolean }; /** ni tienda ni nada parecido: un almacén, una asociación */ firm?: RegExp; else: Rule }> = {
+interface Says { test(n: string): boolean }
+const MUST: Record<string, { yes: Says; no?: Says; /** ni tienda ni nada parecido: un almacén, una asociación */ firm?: RegExp; else: Rule }> = {
   hospital: { ...HOSPITAL, else: [/./, 'Centro médico', 'doctor', 'clinic'] },
   // «Pharmacy» y «drugstore» son también las droguerías alemanas, la cosmética, las ópticas y las clínicas: allí no venden medicinas
   pharmacy: { yes: /./, no: { test: (n: string) => NOT_CHEMIST.test(n) && !CHEMIST.test(n) }, firm: /asociaci[oó]n|sindicat|federaci[oó]n|hermandad|cofares|mayorista|distribuidora|distribuci|ambulanc|transportes?\b|pinturas|inmobiliari|construccion|developments/i, else: [/./, 'Salud y belleza', 'shop'] },
@@ -170,6 +171,8 @@ const MUST: Record<string, { yes: RegExp; no?: { test(n: string): boolean }; /**
   post: { ...POST, else: [/./, 'Paquetería', 'post'] },
   atm: { yes: /./, no: /bitcoin|cripto|crypto|\bbtc\b/i, else: FIRM_RULE() },
 };
+/** Prepara las listas de palabras antes de que hagan falta: la primera vez se nota en un teléfono modesto. */
+export const warmRules = () => { for (const m of Object.values(MUST)) { m.yes.test(''); m.no?.test(''); } };
 function FIRM_RULE(): Rule { return [/./, 'Empresa y servicios', 'commercial']; }
 /** Clase que le toca de verdad a un lugar por su categoría de origen y su nombre. */
 const placed = (cat: string, name: string): Rule | undefined => {

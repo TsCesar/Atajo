@@ -8,7 +8,8 @@
  */
 /** Palabras enteras: `\b` no sabe dónde acaba una palabra griega, cirílica o turca. */
 const w = (s: string) => `(?<![\\p{L}\\p{N}])(?:${s})(?![\\p{L}\\p{N}])`;
-const any = (...l: string[]) => new RegExp(l.join('|'), 'iu');
+/** Se prepara la primera vez que hace falta: son listas largas, y al abrir la aplicación todavía no hay nada que clasificar. */
+const any = (...l: string[]) => { let re: RegExp | null = null; return { test: (s: string) => (re ??= new RegExp(l.join('|'), 'iu')).test(s) }; };
 
 /** Animales: «동물병원» y «โรงพยาบาลสัตว์» son hospitales veterinarios. */
 const PETS = 'veterin|veterinær|animal|mascota|tier(?:klinik|spital|krankenhaus)|hayvan|állat|zvěř|zwierz|dieren|djursjuk|dyrehos|eläin|κτηνιατρ|ветерин|вет(?:клин|леч)|동물|動物|どうぶつ|สัตว์|בעלי חיים|بيطر';

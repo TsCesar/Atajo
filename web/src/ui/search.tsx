@@ -22,6 +22,7 @@ import { addStop } from '../state/nav.ts';
 import type { Place } from '../types.ts';
 import { dist, type LngLat } from '../util/geo.ts';
 import { nearestOf } from '../state/nearby.ts';
+import { warmFind } from '../state/warm.ts';
 import { quickCats, SightsHero } from './explore.tsx';
 import { Btn, Icon, PlaceIcon, Row } from './kit.tsx';
 
@@ -42,7 +43,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
 
   useEffect(() => {
     input.current?.focus();
-    warmSearch();
+    warmSearch(); warmFind();
     // Búsqueda que llega de otra app (atajo://search?q=…) o de la voz: como si se hubiera pulsado Buscar
     if (text) void submit(text);
     return on('dictated', (t: string) => { q.value = t; void submit(t); });

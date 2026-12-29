@@ -21,9 +21,16 @@ let page = null, n = 0, cut = false;
 /** Tras un fallo, el aparato como estaba: de pie, con red y con la aplicación delante. */
 const tidy = async () => { shot('fallo'); sh('settings put system user_rotation 0'); if (cut) await net(true); };
 const shot = (k) => { try { const f = `${out}/${name}-${String(++n).padStart(2, '0')}-${k}.png`; fs.writeFileSync(f, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 })); spawnSync('convert', [f, '-resize', '720x720>', '-quality', '72', f.replace(/png$/, 'jpg')]); fs.rmSync(f); } catch { /* sin captura */ } };
+/**
+ * Las imágenes de Android ponen al día por su cuenta los servicios de Google, y al hacerlo el sistema cierra las aplicaciones que tienen
+ * abierto un proveedor suyo (WebView usa el de las letras). No es un fallo de la aplicación: se vuelve a abrir y se apunta.
+ */
+let closed = 0;
+const alive = async () => { if (!page || (await page.evaluate(() => 1).catch(() => 0))) return; closed++; launch(); await attach(); await page.waitForSelector('.find-box', { timeout: 60000 }); await wait(2500); };
 /** Una prueba: si falla, se apunta y se sigue con la siguiente. */
 async function test(title, f, o = {}) {
   if (o.min && sdk < o.min) return;
+  if (o.open !== false) await alive().catch(() => {});
   const t = Date.now();
   try { const info = await f(); rows.push({ title, ok: true, s: (Date.now() - t) / 1000, info: info ?? '' }); console.log('ok  ', title, info ?? ''); }
   catch (e) { await tidy(); rows.push({ title, ok: false, s: (Date.now() - t) / 1000, info: String(e.message).split('\n')[0].slice(0, 300) }); console.log('MAL ', title, '·', String(e.message).split('\n').slice(0, 4).join(' ')); }
@@ -89,7 +96,7 @@ if (sdk < 33) {
     if (!gl.w) throw new Error('no hay mapa'); return `${/TotalTime: (\d+)/.exec(w)?.[1]} ms hasta la actividad; ventana ${gl.vw}×${gl.vh}, densidad ${gl.dpr}, WebGL ${gl.gl2 ? 2 : 1}`;
   });
   await test('permiso de ubicación y posición en el mapa', async () => {
-    await page.locator('.card-loc .btn, [aria-label="Mi ubicación"]').first().click(); await sysTap('permission_allow_foreground_only_button', 20000);
+    await page.locator('.card-loc .btn, [aria-label="Mi ubicación"]').first().click(); await sysTap('permission_allow_foreground_only_button', 12000).catch(async () => { await page.locator('.card-loc .btn').first().click(); await sysTap('permission_allow_foreground_only_button', 20000); });
     for (let i = 0; i < 20; i++) { geo(-5.5671 + i * 1e-6, 42.5987); await wait(500); if (await page.locator('.puck:visible').count()) break; }
     await page.waitForSelector('.puck', { state: 'visible', timeout: 25000 }); await wait(6000); return (await layout()).join('; ') || 'nada fuera de sitio';
   });
@@ -98,6 +105,11 @@ if (sdk < 33) {
     sh(`am force-stop ${PKG}`); await wait(800); mark('arranque'); launch(); await attach(); await page.waitForSelector('.find-box', { timeout: 60000 }); await wait(5500);
     await page.click('.find-box'); await page.fill('input[type=search]', 'farmacias'); mark('farmacias'); const t = Date.now(); await page.keyboard.press('Enter'); await page.waitForSelector('.row[data-id]', { timeout: 45000 }); const ms = Date.now() - t; mark('primera fila'); await wait(5000); extra.farmacias = trace('arranque');
     const k = await page.locator('.row[data-id]').count(); if (k < 5) throw new Error(`solo ${k}`); return `${k} farmacias en la lista, la primera a los ${ms} ms; ${await page.locator('.place-kind').first().innerText()}`;
+  });
+  await test('otra vez con la aplicación recién abierta, escribiendo como una persona', async () => {
+    sh(`am force-stop ${PKG}`); await wait(800); launch(); await attach(); await page.waitForSelector('.find-box', { timeout: 60000 }); await wait(4000);
+    await page.click('.find-box'); await wait(400); for (const l of 'veterinarios') { await page.keyboard.type(l); await wait(160); } mark('veterinarios'); const t = Date.now(); await page.keyboard.press('Enter'); await page.waitForSelector('.row[data-id]', { timeout: 45000 }); const ms = Date.now() - t; mark('primera fila'); await wait(2500); extra.veterinarios = trace('veterinarios');
+    return `la primera a los ${ms} ms; ${await page.locator('.row[data-id]').count()} en la lista`;
   });
   await test('buscar un sitio por su nombre', async () => { await home(); await page.click('.find-box'); mark('karting'); await page.fill('input[type=search]', 'Karting GP León'); const t = Date.now(); await page.waitForSelector('.search .row:has-text("Karting")', { timeout: 45000 }); const ms = Date.now() - t; mark('karting a la vista'); await wait(6000); extra.karting = trace('karting'); return `${ms} ms; ${(await page.locator('.search .row').first().innerText()).replace(/\s+/g, ' ').slice(0, 110)}`; });
   await test('qué ver cerca', async () => { await home(); await page.locator('.hero-sights').first().click(); await page.waitForSelector('.xcard', { timeout: 60000 }); await wait(3000); const k = await page.locator('.xcard').count(); if (k < 5) throw new Error(`solo ${k}`); return `${k} fichas: ${(await page.locator('.xcard').first().innerText()).replace(/\s+/g, ' ').slice(0, 60)}…`; });
@@ -136,7 +148,7 @@ if (sdk < 33) {
     await page.click('[aria-label=Ajustes]'); await page.waitForSelector('.page-head'); await wait(800); const a = await layout(); sh('settings put system user_rotation 1'); await wait(3000); await page.evaluate(() => { const c = getComputedStyle(document.documentElement), g = (k) => parseFloat(c.getPropertyValue(k)) || 0; window.__margen = { top: g('--sat'), right: g('--sar'), bottom: g('--sab'), left: g('--sal') }; }); const b = await layout(); shot('ajustes-girado'); sh('settings put system user_rotation 0'); await wait(2500); await home(); const l = [...a, ...b]; if (l.length) throw new Error(l.join('; ')); return 'nada fuera de sitio';
   });
   await test('descargar un país y usarlo sin conexión', async () => {
-    geo(1.5218, 42.5063); await page.click('[aria-label=Ajustes]'); await page.locator('.page-body .row:has-text("Mapas y descargas")').first().click(); await page.locator('.page-body .row:has-text("Mapas sin conexión")').first().click(); await page.fill('input[aria-label="Buscar qué descargar"]', 'Andorra'); await page.waitForSelector('.page-body h4.sec, .page-body .row:has-text("Andorra")'); await wait(2500); { const l = page.locator('.page-body .row:has-text("Andorra")'), first = (await l.first().innerText()).split('\n')[0]; if (first !== 'Andorra') throw new Error(`lo primero no es el país, sino «${first}»`); await l.first().click(); } await page.locator('button:has-text("Descargar")').first().click();
+    geo(1.5218, 42.5063); await page.click('[aria-label=Ajustes]'); await page.locator('.page-body .row:has-text("Mapas y descargas")').first().click(); await page.locator('.page-body .row:has-text("Mapas sin conexión")').first().click(); await page.fill('input[aria-label="Buscar qué descargar"]', 'Andorra'); await page.waitForSelector('.page-body h4.sec, .page-body .row:has-text("Andorra")'); await wait(2500); { const l = page.locator('.page-body .row:has-text("Andorra")'), first = (await l.first().innerText()).split('\n')[0]; if (first !== 'Andorra') throw new Error(`lo primero no es el país, sino «${first}»`); await l.first().click(); } await page.locator('button:has-text("Descargar Andorra")').click();
     const t = Date.now(); await page.waitForSelector('.dl-card >> text=/Hecho|instalad/i', { timeout: 420000 }); const s = Math.round((Date.now() - t) / 1000); shot('andorra-descargada'); await home(); for (let i = 0; i < 6; i++) { geo(1.5218, 42.5063); await wait(500); }
     await net(false); await page.click('.find-box'); await page.fill('input[type=search]', 'farmàcia'); await page.keyboard.press('Enter'); await page.waitForSelector('.row[data-id], .search .row', { timeout: 30000 }); const k = await page.locator('.row[data-id]').count(); await home();
     link('geo:42.5667,1.5976?q=42.5667,1.5976(Canillo)'); await page.click('text=Cómo llegar'); await page.waitForSelector('.route-card', { timeout: 60000 }); const card = (await page.locator('.route-card').first().innerText()).replace(/\s+/g, ' '); shot('ruta-sin-conexion'); await net(true); if (!/Sin conexión/.test(card)) throw new Error(card); return `${s} s de descarga; sin red, ${k} farmacias y ruta: ${card.slice(0, 90)}`;
@@ -144,7 +156,7 @@ if (sdk < 33) {
   if (/sitio-justo|7-pulgadas/.test(name)) await test('sin sitio en el teléfono: lo dice antes de bajar nada', async () => {
     await home(); const free = +sh('df /data').split('\n')[1].split(/\s+/)[3]; sh(`fallocate -l ${Math.max(0, free - 120000)}K /data/local/tmp/lleno || dd if=/dev/zero of=/data/local/tmp/lleno bs=1M count=${Math.floor((free - 120000) / 1024)}`); await page.click('[aria-label=Ajustes]'); await page.locator('.page-body .row:has-text("Mapas y descargas")').first().click(); await page.locator('.page-body .row:has-text("Mapas sin conexión")').first().click(); await page.fill('input[aria-label="Buscar qué descargar"]', 'Portugal'); await page.locator('.page-body .row:has-text("Portugal")').first().click(); await wait(2500); const x = await page.innerText('.page-body'); sh('rm -f /data/local/tmp/lleno'); if (!/espacio|no cabe|sitio/i.test(x)) throw new Error('no avisa del espacio'); return /[^\n]*(espacio|cabe|sitio)[^\n]*/i.exec(x)?.[0].slice(0, 140);
   });
-  await test('memoria y fallos', async () => { const m = +(/TOTAL PSS:\s+(\d+)/.exec(sh(`dumpsys meminfo ${PKG}`)) ?? /TOTAL\s+(\d+)/.exec(sh(`dumpsys meminfo ${PKG}`)))?.[1] / 1024, crash = adb('logcat', '-d', '-b', 'crash').split('\n').filter((l) => l.includes(PKG) || /FATAL EXCEPTION/.test(l)); if (crash.length) throw new Error(crash.slice(0, 3).join(' ')); return `${Math.round(m)} MB de memoria propia; sin cierres en el registro`; });
+  await test('memoria y fallos', async () => { const m = +(/TOTAL PSS:\s+(\d+)/.exec(sh(`dumpsys meminfo ${PKG}`)) ?? /TOTAL\s+(\d+)/.exec(sh(`dumpsys meminfo ${PKG}`)))?.[1] / 1024, crash = adb('logcat', '-d', '-b', 'crash').split('\n').filter((l) => l.includes(PKG) || /FATAL EXCEPTION/.test(l)); if (crash.length) throw new Error(crash.slice(0, 3).join(' ')); return `${Math.round(m)} MB de memoria propia; sin fallos en el registro${closed ? `; Android la ha cerrado ${closed} ${closed === 1 ? 'vez' : 'veces'} al ponerse al día los servicios de Google` : ''}`; });
 }
 save(); adb('logcat', '-d', '-v', 'time', '*:W'); fs.writeFileSync(`${out}/${name}-registro.txt`, adb('logcat', '-d', '-v', 'time').split('\n').filter((l) => /atajo|chromium|AndroidRuntime/i.test(l)).slice(-400).join('\n'));
 const bad = rows.filter((r) => !r.ok).length; console.log(`${name}: ${rows.length - bad} de ${rows.length} bien`); process.exit(0);

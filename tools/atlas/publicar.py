@@ -15,11 +15,11 @@ día no se pueden mezclar. Necesita gh con permiso de escritura.
 GitHub admite 1.000 ficheros por Release. En «lugares» van solo los paquetes y el puntero, que es lo que lee la app; lo que hace
 falta para la generación siguiente (estado, cambios e informe de cada país), en «lugares-estado».
 """
-import datetime, glob, json, os, subprocess, sys, tempfile, time
+import concurrent.futures, datetime, glob, json, os, subprocess, sys, tempfile, time, urllib.request
 
 TAG, AUX = 'lugares', 'lugares-estado'
 # De la versión anterior no se guarda el índice de trozos: con él serían cinco ficheros por país y GitHub no admite más de mil por Release
-VERSION = ('f', 'v', 'size', 'sha256', 'n', 'mas')
+VERSION = ('f', 'v', 'size', 'sha256', 'n', 'h', 'mas')
 TITULO = {TAG: 'Live Places: lugares que se actualizan solos', AUX: 'Live Places: estado de cada generación'}
 gh = lambda *a, **k: subprocess.run(['gh', *a], check=k.get('check', True), capture_output=True, text=True)
 
@@ -66,8 +66,25 @@ def assets(tag=TAG):
 
 
 # `mas`: lo que ha cambiado desde el paquete entero (tools/atlas/mas.ts); el entero sigue siendo el de antes
-mas_de = lambda i: {'mas': {'f': i['mas']['fichero'], 'size': i['mas']['bytes'], 'sha256': i['mas']['sha256']}} if i.get('mas') else {}
-ficha = lambda i: {**mas_de(i), 'cc': i['cc'], 'f': i['fichero'], 'v': i['version'], 'size': i['bytes'], 'sha256': i['sha256'], 'n': i['lugares'], 'datos': i['datos'], **({'x': i['trozos']} if i.get('trozos') else {})}
+mas_de = lambda i: {'mas': {'f': i['mas']['fichero'], 'size': i['mas']['bytes'], 'sha256': i['mas']['sha256'], **h_de(i['mas'])}} if i.get('mas') else {}
+# `h`: lo que ocupa el principio del fichero, con su directorio: la app lo pide de una vez
+h_de = lambda x: {'h': x['cabecera']} if x.get('cabecera') else {}
+ficha = lambda i: {**mas_de(i), 'cc': i['cc'], 'f': i['fichero'], 'v': i['version'], 'size': i['bytes'], 'sha256': i['sha256'], 'n': i['lugares'], **h_de(i), 'datos': i['datos'], **({'x': i['trozos']} if i.get('trozos') else {})}
+
+
+def cabecera(b):
+    """Bytes del principio de un paquete (web/src/atlas/format.ts): cabecera de 12 y directorio."""
+    return 12 + int.from_bytes(b[8:12], 'little') if b[:4] == b'ATLS' and len(b) >= 12 else 0
+
+
+def pregunta(f):
+    """Lo mismo de un fichero ya publicado, leyendo solo sus doce primeros bytes. Si no contesta, la app se apaña sin saberlo."""
+    try:
+        r = urllib.request.Request(f'https://github.com/TsCesar/Atajo/releases/download/{TAG}/{f}', headers={'Range': 'bytes=0-11', 'User-Agent': 'Atajo-datos/4.0 (+https://github.com/TsCesar/Atajo)'})
+        with urllib.request.urlopen(r, timeout=20) as x:
+            return cabecera(x.read(12))
+    except OSError:
+        return 0
 
 
 def trozos(f):
@@ -124,6 +141,10 @@ def main():
                 i['fichero'] = name
                 # Media letra suelta en un nombre («𝐁» partida) no puede dejar sin publicar un país entero
                 json.dump(i, open(rep, 'w', encoding='utf-8', errors='replace'), ensure_ascii=False, indent=1)
+            for x in (mas, None if mas else i):
+                if x:
+                    with open(f"{a}/{x['fichero']}", 'rb') as b:
+                        x['cabecera'] = cabecera(b.read(12))
             # Con solo lo que cambia, el entero y su índice de trozos ya están publicados
             if not mas:
                 i['trozos'] = trozos(f'{a}/{name}')
@@ -152,11 +173,19 @@ def main():
             cur = p['paises'].get(cc)
             if cur and cur.get('revertido_de') == n['v']:
                 continue  # se volvió atrás a propósito: hasta que haya una versión nueva
-            if cur and (cur['f'], cur.get('mas')) != (n['f'], n.get('mas')):
+            if cur and cur['f'] == n['f'] and cur.get('h'):
+                n.setdefault('h', cur['h'])
+            if cur and (cur['f'], (cur.get('mas') or {}).get('f')) != (n['f'], (n.get('mas') or {}).get('f')):
                 n['antes'] = {k: cur[k] for k in VERSION if k in cur}
             elif cur and cur.get('antes'):
                 n['antes'] = cur['antes']
             p['paises'][cc] = n
+        # Los publicados antes de que se apuntara lo que ocupa su principio: se les pregunta una vez
+        faltan = [x for x in p['paises'].values() if not x.get('h')]
+        with concurrent.futures.ThreadPoolExecutor(8) as t:
+            for x, h in zip(faltan, t.map(lambda x: pregunta(x['f']), faltan)):
+                if h:
+                    x['h'] = h
         save(p)
         # Solo se guardan la versión actual y la anterior de cada país
         keep = {y[k] if k == 'f' else y['mas']['f'] for x in p['paises'].values() for y in (x, x.get('antes') or {}) for k in ('f', 'mas') if y.get(k)}
