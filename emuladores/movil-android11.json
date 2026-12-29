@@ -6,12 +6,12 @@
  "density": "Physical density: 420",
  "webview": "83.0.4103.106",
  "ram": "MemTotal:        2028632 kB",
- "s": 17,
+ "s": 21,
  "rows": [
   {
    "title": "se instala y, con un WebView viejo, lo explica en pantalla en vez de quedarse en blanco",
    "ok": true,
-   "s": 14.894,
+   "s": 15.691,
    "info": "Atajo necesita «Android System WebView». Instálalo o actualízalo en Play Store y vuelve a abrir la app."
   }
  ],
