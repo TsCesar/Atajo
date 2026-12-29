@@ -152,6 +152,7 @@ test('no se da por hecho: el artículo que no lleva, el apodo sin más y el que 
   assert.equal(ask('Avenidas', [place('Parque de las Avenidas', NEAR(MADRID, 4), { kind: 'Estación de tren', icon: 'rail', imp: 0.4 }), place('Las Avenidas', NEAR(MADRID, 80), { kind: 'Paraje' })]).sure, false);
   // La iglesia de Peñalba de Santiago está en Peñalba de Santiago: es el mismo sitio
   const p: P = [-6.5412, 42.4275]; assert.equal(ask('Peñalba de Santiago', [place('Iglesia de Santiago', NEAR(p, 0.04), { kind: 'Lugar de culto', imp: 0.5, alt: ['Iglesia de Santiago de Peñalba'] } as never), place('Peñalba de Santiago', p, { kind: 'Aldea', icon: 'town' })]).sure, true);
+  const ck = { kind: 'Patrimonio protegido', imp: 0.6 }; assert.equal(ask('Centro histórico de Český Krumlov', [place('Centro Histórico de Český Krumlov', [14.3167, 48.8167], ck), place('Centro histórico de Český Krumlov', [14.3136, 48.8116], ck)]).sure, true);
   assert.equal(ask('Bar Trattoria Bocciofila', [place('Bar Trattoria La Bocciofila', NEAR(MADRID, 126), { kind: 'Bar' })]).why, 'fuera');
 });
 test('un barrio grande de otra ciudad: la dirección dice «Nueva York» y el sitio está en Queens', () => {

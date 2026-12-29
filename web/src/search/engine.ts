@@ -477,8 +477,8 @@ export function ranked(q: Tokens, raw: string, lists: Place[][], near: LngLat | 
   return { hits: [...good.slice(0, 20), ...part.slice(0, good.length ? 6 : 12)].map((x) => x.p), ...verdict(good, part, tail, numbered, found, /^(the|el|la|los|las|le|les|il|der|die|das) (?=\S)/.exec(full)?.[1]) };
 }
 
-/** A más de esto, dos fichas con el mismo nombre son dos sitios; las de un parque o un aeropuerto, no. */
-const apartFrom = (p: Place) => (/^(Parque|Espacio natural|Aeropuerto|Reserva|Isla|Lago|Playa|Yacimiento|Sierra|Bosque)/.test(p.kind ?? '') ? 6000 : PLACE_KINDS.has(p.kind ?? '') ? 5000 : 350);
+/** A más de esto, dos fichas con el mismo nombre son dos sitios; las de un parque o un aeropuerto, no. Un casco histórico o un paisaje del Patrimonio Mundial puede tener el punto en cualquier parte. */
+const apartFrom = (p: Place) => (/^Patrimonio/.test(p.kind ?? '') ? 30000 : /^(Parque|Espacio natural|Aeropuerto|Reserva|Isla|Lago|Playa|Yacimiento|Sierra|Bosque)/.test(p.kind ?? '') ? 6000 : PLACE_KINDS.has(p.kind ?? '') ? 5000 : 350);
 /**
  * ¿Es el primero lo que se ha pedido? Hace falta que encaje entero, sin adivinar ni corregir, que esté donde toca y que no haya otro
  * igual de bueno en otra parte. Con dos «Arlequino» en la misma ciudad no se sabe cuál es, y se dice.

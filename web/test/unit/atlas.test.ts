@@ -11,7 +11,7 @@ import { categoryTest, compileFilter } from '../../src/atlas/kinds.ts';
 import { AtlasFile, fromBuffer, merge } from '../../src/atlas/reader.ts';
 import { AtlasSet, toPlace } from '../../src/atlas/set.ts';
 import { CATEGORIES } from '../../src/api/overpass.ts';
-import { countriesAround, countriesNear, countryAt, countryNamed, whereOf } from '../../src/api/world.ts';
+import { countriesAround, countriesNear, countryAt, countryBox, countryName, countryNamed, whereOf } from '../../src/api/world.ts';
 import { regionName, regionWord } from '../../src/atlas/names.ts';
 import { readSchema, schemaHours, compare } from '../../src/atlas/verify.ts';
 import { appCategoryOfPlace, iconForOverture, kindForPlace } from '../../src/search/categories.ts';
@@ -421,6 +421,9 @@ test('en qué país está cada sitio: lo que cruza el antimeridiano no da la vue
 });
 
 test('islas pequeñas, Ceuta, Melilla y otros territorios separados: también tienen país y lugares', async () => {
+  assert.deepEqual(['Hong Kong', 'Macao', 'Birmania', 'Myanmar', 'Tokelau', 'Reunión'].map(countryNamed), ['HK', 'MO', 'MM', 'MM', 'TK', 'RE']); assert.equal(countryName('HK'), 'Hong Kong'); assert.ok(countryBox('TK'));
+  // Los atolones no están ni en los contornos ni entre los municipios: salen de las zonas de mapa publicadas. Y Crimea va donde están sus datos
+  for (const [n, cc, p] of [['Majuro', 'MH', [171.38, 7.1]], ['Pukapuka', 'CK', [-165.84, -10.88]], ['Isla de Navidad', 'AU', [105.61, -10.5]], ['Simferópol', 'UA', [34.1, 44.95]], ['Sebastopol', 'UA', [33.52, 44.6]], ['Rostov del Don', 'RU', [39.7, 47.23]]] as [string, string, LngLat][]) assert.equal(countriesAround(p, 3000)[0], cc, n);
   for (const [n, cc, p] of [['Ceuta', 'ES', [-5.3162, 35.8883]], ['Melilla', 'ES', [-2.9385, 35.2923]], ['Llívia', 'ES', [1.9803, 42.4648]], ['Büsingen', 'DE', [8.69, 47.697]], ['Capri', 'IT', [14.2432, 40.5508]], ['Lampedusa', 'IT', [12.606, 35.502]], ['Sérifos', 'GR', [24.505, 37.155]], ['Kastellorizo', 'GR', [29.5925, 36.149]], ['Isla Mujeres', 'MX', [-86.7306, 21.2325]], ['Cayo Hueso', 'US', [-81.7836, 24.5551]], ['Naoshima', 'JP', [133.995, 34.459]]] as [string, string, LngLat][]) assert.equal(countryAt(p), cc, n);
   // Lo de al lado no cambia
   for (const [cc, p] of [['MA', [-2.93, 35.17]], ['MA', [-5.37, 35.57]], ['FR', [2.03, 42.5]], ['CH', [8.64, 47.7]], ['TR', [29.64, 36.21]]] as [string, LngLat][]) assert.equal(countryAt(p), cc);

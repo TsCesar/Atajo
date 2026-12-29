@@ -37,7 +37,8 @@ function load(): Country[] {
   }
   return (list = l);
 }
-const names = new Map([...COUNTRIES.map(([cc, n]) => [cc, n] as [string, string]), ...OVERSEAS.map(([cc, n]) => [cc, n] as [string, string])]);
+// Tokelau son tres atolones que no están en los contornos: su recuadro sale de la lista de islas
+const names = new Map([...COUNTRIES.map(([cc, n]) => [cc, n] as [string, string]), ...OVERSEAS.map(([cc, n]) => [cc, n] as [string, string]), ['TK', 'Tokelau'], ['HK', 'Hong Kong'], ['MO', 'Macao']]);
 export const countryName = (cc: string) => names.get(cc) ?? cc;
 const hit = (a: BBox, b: BBox) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
 
@@ -103,13 +104,13 @@ export function countriesAround(p: LngLat, radius: number, max = 3): string[] {
 }
 /** Recuadro de un país. */
 export function countryBox(cc: string): BBox | null {
-  const c = load().find((x) => x.cc === cc);
-  return c ? c.parts.reduce<BBox>((b, p) => [Math.min(b[0], p.box[0]), Math.min(b[1], p.box[1]), Math.max(b[2], p.box[2]), Math.max(b[3], p.box[3])], [180, 90, -180, -90]) : null;
+  const l = load().find((x) => x.cc === cc)?.parts ?? islands().filter((x) => x.cc === cc);
+  return l.length ? l.reduce<BBox>((b, p) => [Math.min(b[0], p.box[0]), Math.min(b[1], p.box[1]), Math.max(b[2], p.box[2]), Math.max(b[3], p.box[3])], [180, 90, -180, -90]) : null;
 }
 const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim();
 let byName: Map<string, string> | null = null;
 /** «Portugal», «Reino Unido», «EE. UU.» → código. */
 export function countryNamed(name: string): string | null {
-  byName ??= new Map([...COUNTRIES.map(([cc, n]) => [fold(n), cc] as [string, string]), ...OVERSEAS.map(([cc, n]) => [fold(n), cc] as [string, string]), ['eeuu', 'US'], ['ee uu', 'US'], ['usa', 'US'], ['inglaterra', 'GB'], ['gran bretana', 'GB'], ['escocia', 'GB'], ['holanda', 'NL'], ['republica checa', 'CZ'], ['emiratos arabes', 'AE'], ['corea', 'KR'], ['turquia', 'TR'], ['costa de marfil', 'CI']]);
+  byName ??= new Map([...COUNTRIES.map(([cc, n]) => [fold(n), cc] as [string, string]), ...OVERSEAS.map(([cc, n]) => [fold(n), cc] as [string, string]), ['eeuu', 'US'], ['ee uu', 'US'], ['usa', 'US'], ['inglaterra', 'GB'], ['gran bretana', 'GB'], ['escocia', 'GB'], ['holanda', 'NL'], ['republica checa', 'CZ'], ['emiratos arabes', 'AE'], ['corea', 'KR'], ['turquia', 'TR'], ['costa de marfil', 'CI'], ['birmania', 'MM'], ['myanmar', 'MM'], ['hong kong', 'HK'], ['macao', 'MO'], ['macau', 'MO'], ['guernsey', 'GG'], ['guernesey', 'GG'], ['palestina', 'PS'], ['tokelau', 'TK']]);
   return byName.get(fold(name).replace(/ñ/g, 'n')) ?? byName.get(fold(name)) ?? null;
 }
