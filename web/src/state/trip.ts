@@ -19,7 +19,7 @@ import { conn } from './net.ts';
 import { picks } from './explore.ts';
 import { ofCuisine } from './nearby.ts';
 import { settings } from './settings.ts';
-import { whereAt } from '../util/zone.ts';
+import { clockShift, whereAt } from '../util/zone.ts';
 
 export interface Stage { name: string; at: LngLat; days: number }
 export interface TripForm {
@@ -99,7 +99,7 @@ export async function buildTrip(f: TripForm, id = `v${Date.now().toString(36)}`)
       const later = f.stages.slice(i + 1).reduce((n, s) => n + s.days, 0), here = st.days / (st.days + later);
       const prefs: TripPrefs = {
         start: st.at, startAt: new Date(y, m - 1, d + day, Math.floor(f.leave / 60), f.leave % 60).getTime(), days: st.days, minutes: f.minutes, mode: f.mode, pace: f.pace, maxKm: f.maxKm, kinds: f.kinds.length ? f.kinds : undefined,
-        freeOnly: f.freeOnly, knownPrice: f.knownPrice, budget: money === null ? undefined : Math.max(0, (money - (move?.cost ?? 0)) * (later ? here : 1)), meal: f.meal, parking: f.parking, night: f.night, perKm, lunch: f.lunch, dinner: f.dinner, access: f.access, rest: f.rest, people: Math.max(1, f.people), must: mine.map((s) => s.id), delay: move ? Math.min(f.minutes * 0.7, move.min) : 0,
+        freeOnly: f.freeOnly, knownPrice: f.knownPrice, budget: money === null ? undefined : Math.max(0, (money - (move?.cost ?? 0)) * (later ? here : 1)), meal: f.meal, parking: f.parking, night: f.night, perKm, lunch: f.lunch, dinner: f.dinner, access: f.access, rest: f.rest, people: Math.max(1, f.people), must: mine.map((s) => s.id), delay: move ? Math.max(0, Math.min(f.minutes * 0.7, move.min + clockShift(f.stages[i - 1].at, st.at, new Date(y, m - 1, d + day).getTime()))) : 0,
       };
       const cand = candidates(all, prefs);
       building.value = { step: `Calculando los trayectos en ${st.name}` };

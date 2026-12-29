@@ -4,7 +4,7 @@
  */
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { alsoThere, momentIn, offsetAt, openAt, sameClock, thereAt, thereIn, whereAt, zoneOf } from '../../src/util/zone.ts';
+import { alsoThere, clockShift, momentIn, offsetAt, openAt, sameClock, thereAt, thereIn, whereAt, zoneOf } from '../../src/util/zone.ts';
 import { ZONES } from '../../src/util/zonas.gen.ts';
 import { openState, sunTimes } from '../../src/util/hours.ts';
 import type { Truck } from '../../src/truck/rules.ts';
@@ -94,7 +94,8 @@ test('el día de unos datos es el mismo en todas partes', () => {
 test('la llegada a un sitio de otro huso se dice en los dos relojes', () => {
   process.env.TZ = 'Europe/Madrid';
   const t = at('2026-12-29T14:40+01:00');
-  assert.equal(alsoThere(P.lisboa, t), ', las 13:40 allí'); assert.equal(alsoThere(P.badajoz, t), ''); assert.ok(sameClock(P.madrid, t) && !sameClock(P.londres, t));
+  assert.equal(alsoThere(P.lisboa, t), ', las 13:40 allí'); assert.equal(alsoThere(P.badajoz, t), '');
+  assert.deepEqual([clockShift(P.badajoz, P.lisboa, t), clockShift(P.lisboa, P.madrid, t), clockShift(P.madrid, P.tenerife, t), clockShift(P.madrid, P.badajoz, t)], [-60, 60, -60, 0], 'en un viaje por etapas se gana o se pierde esa hora'); assert.ok(sameClock(P.madrid, t) && !sameClock(P.londres, t));
 });
 
 test('camiones: las prohibiciones valen a la hora del país, no a la del teléfono', () => {

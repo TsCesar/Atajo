@@ -498,3 +498,15 @@ acabe en la zona de llegada, y une las dos mitades. Solo sirve con las dos zonas
 Los mapas se generan país a país, así que la tesela que coge dos tiene en blanco el lado del otro; y de lejos, casi todas cogen dos. Hacer el mapa de cada país con
 una franja del vecino obligaría a rehacer 139 GB y no arreglaría lo que se ve de lejos. En vez de eso, el teléfono sabe qué países toca cada tesela. Si los tiene
 todos, junta las suyas ([`mvt.ts`](../web/src/offline/mvt.ts)); si le falta alguno, enseña lo que hay sin esperar y pide la tesela entera a la red.
+
+## D80 · Los horarios, con la hora del sitio, y sin preguntar a nadie
+
+«Lu-Vi 9:00-19:00» son las horas de allí. Preguntar la hora de cada sitio a un servicio no vale sin conexión y le diría a otro qué se está mirando. El teléfono ya sabe en
+qué país está un punto, y casi todos los países tienen una sola hora: con la lista oficial de husos (7 KB) basta. Para España, Portugal, Estados Unidos y los otros 19 que
+tienen varias se usa una tabla pequeña (72 KB) que falla cerca de los límites, y por eso el país manda sobre ella ([`zone.ts`](../web/src/util/zone.ts)). Comparado con los límites
+exactos, que ocupan decenas de megas, acierta en 46.921 de las 46.972 poblaciones que conoce la aplicación.
+
+## D81 · El mapa viejo se enseña ya y se cambia por el nuevo
+
+Una tesela de hace un mes vale casi siempre para no perderse. Esperar a la red para no enseñarla dejaba la pantalla en blanco justo con mala cobertura, que es cuando hace falta.
+Se dibuja lo guardado y, si llega algo más nuevo, se cambia.

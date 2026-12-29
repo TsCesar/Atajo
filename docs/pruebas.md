@@ -79,6 +79,8 @@ cosa, y hay que medirla.
 | **Había ciudades e islas sin mapa en países dados por completos**: Ceuta, Melilla, Åland, San Andrés, medio archipiélago de las Maldivas | Buscar en las zonas publicadas las 39.464 poblaciones de más de 10.000 habitantes | En los datos de límites con los que se reparte cada país, algunas regiones no tienen contorno, y nadie las echaba en falta. También en la RC3 | Lo que se queda fuera tiene su zona; países rehechos y vueltos a comprobar |
 | **Con España descargada, Portugal y Francia se veían vacíos** al alejar el mapa y junto a la frontera, aunque hubiera conexión | Leer las teselas publicadas de Zamora y de Braganza y contar de qué país era cada cosa | El mapa de cada país solo trae lo suyo, y se usaba tal cual en las teselas que cogen dos. También en la RC3 | Se juntan las de los dos o se completa con la de la red; pruebas con esas teselas de verdad |
 | **Al volver la cobertura, el mapa seguía en blanco** justo donde estás | Un recorrido nuevo: sin red, moverse a una zona sin ver y volver a tener red | El mapa no vuelve a pedir una tesela que ha fallado mientras siga a la vista. También en la RC3 | Se piden otra vez al volver la conexión o en cuanto llega otra; el recorrido falla con el código viejo |
+| **Una farmacia de Lisboa salía cerrada una hora antes de cerrar**, y un restaurante de Nueva York, abierto de madrugada | Leer cómo se decide «abierto ahora» | Todos los horarios se leían con el reloj del teléfono, también para las paradas, los festivos, las zonas de bajas emisiones y las prohibiciones a camiones. También en la RC3 | Cada sitio, con su hora: 46.921 de las 46.972 poblaciones la tienen bien (99,89 %; las otras 51 están pegadas a un límite), comprobado con los límites exactos. Las pruebas unitarias se pasan con el teléfono en la hora de Madrid, la universal, la de Nueva York y la de Tokio |
+| Un trozo de mapa guardado hacía más de tres semanas no se veía si la red tardaba | Leer el código al arreglar lo anterior | Se esperaba al nuevo para enseñar el viejo. También en la RC3 | Se ve al momento y se cambia al llegar el nuevo; recorrido con una red que no contesta |
 | **«Lo que se ve en el mapa» se descargaba con huecos** | Comparar, con el catálogo publicado, las zonas que entran en una vista con las que se bajaban | Se miraban las esquinas y el centro: de una vista de Madrid salían 5 zonas de 15. También en la RC3 | Se mira toda la vista |
 | Al empezar una ruta se bajaba otra vez el mapa del camino | Leer el código al arreglar lo anterior | Hasta 1.600 teselas por la red aunque la zona estuviera descargada. También en la RC3 | Lo que ya está no se pide |
 | **En Majuro, la capital de las Islas Marshall, la búsqueda no daba nada**, y los hoteles «en Hong Kong» se buscaban en China | Buscar los sitios de referencia de los 235 países y territorios publicados | Los atolones no salían en los contornos con los que la aplicación sabe en qué país está, y 28 poblaciones constaban en otro país que sus datos. También en la RC3 | Ninguna de las 46.972 poblaciones se queda sin país ni con otro; prueba con los casos que fallaban |
@@ -121,12 +123,12 @@ la RC4 encima del de la RC3.
 ## 8. Repetirlas
 
 ```bash
-cd web && npm ci && npx tsc --noEmit -p . && npm test
+cd web && npm ci && npx tsc --noEmit -p . && npm test    # TZ=America/New_York npm test: con el teléfono en otro huso
 npm run build && node test/e2e/flows.mjs                 # MOTOR=gl1 para el motor anterior; LUGARES_MAS=1 para España en dos partes
 node test/e2e/pantallas.mjs                              # todas las pantallas
 bash ../android/build.sh && bash ../android/simulator/build.sh && node test/e2e/native.mjs 24,33,36
 cd ../server && node --test server.test.mjs
-cd .. && for t in publicar oficiales turnos informe_dia palabras registros; do python3 -m unittest tools/atlas/test_$t.py; done
+cd .. && for t in publicar oficiales turnos informe_dia palabras registros ciudades; do python3 -m unittest tools/atlas/test_$t.py; done
 python3 -m unittest tools/mundo/test_zonas.py
 ```
 

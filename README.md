@@ -23,7 +23,7 @@
 | | |
 | --- | --- |
 | **Navegar** | Coche, moto, bici, a pie y vehículos grandes. Voz, carriles, límites, radares e incidencias. Calcula la posición en los túneles y sigue sin internet |
-| **Buscar** | Un sitio, una dirección o un tipo de sitio («veterinarios», «restaurantes italianos en León») de cualquier país, con erratas o por voz. El mapa y la lista se abren a la vez. ⟦buscador-readme⟧ |
+| **Buscar** | Un sitio, una dirección o un tipo de sitio («veterinarios», «restaurantes italianos en León») de cualquier país, con erratas o por voz. El mapa y la lista se abren a la vez. Con 582 búsquedas nuevas de 65 países, el primero es el bueno en dos de cada tres y se da por bueno otro en tres de cada cien ([medidas](docs/busqueda.md)) |
 | **Lugares que se actualizan solos** | 118 millones de sitios de 235 países y territorios. Cada ficha dice si la información está contrastada, es antigua o puede haber cerrado |
 | **Qué ver cerca** | Guía turística con fotos, historia, horarios y rutas a pie, de tu ciudad o de otro país, también para llevar sin conexión |
 | **Preparar un viaje** | Varios días y ciudades con tiempos reales, horarios, comidas y un presupuesto que se va gastando |
@@ -119,7 +119,7 @@ candidate on [`develop/v2.0-rc4`](https://github.com/TsCesar/Atajo/tree/develop/
 emulators, and it has been checked against real data, but **it has not been tested on a phone, in a car or in a truck**.
 
 - **Search** a place, an address or a kind of place ("vets", "Italian restaurants in León") in any country; the map and the list open together.
-  ⟦buscador-readme-en⟧
+  On 582 new searches in 65 countries the right place comes first two times out of three, and a wrong one is taken as certain three times in a hundred.
 - **Live Places**: 118 million places in 235 countries and territories, updated without a new APK, each with how reliable it is.
 - **Travel guide and trip planner** with photos, opening hours, marked walking routes and multi-day plans with a running budget.
 - **Offline** maps, routing and search for the 235 published countries and territories, including cross-border routes.

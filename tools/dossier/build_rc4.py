@@ -27,7 +27,7 @@ G.page(f'''
 
 PRIO = [['P0', 'Buscador', 'Tipos de sitio desde el buscador, países agrupados y menos resultados equivocados', 'Negocios pequeños sin web y países con pocos datos'],
         ['P0', 'GPS y navegación', 'Distingue quedarse sin satélites de quedarse sin internet, y vuelve sin saltos', 'Probarlo en un coche'],
-        ['P1', 'Mapas sin conexión', f"Los {M['paises']} países y territorios del catálogo", 'Cruzar el mar entre zonas'],
+        ['P1', 'Mapas sin conexión', f"Los {M['paises']} países y territorios del catálogo", 'Horarios de los ferris y memoria en teléfonos modestos'],
         ['P1', 'Explore y viajes', 'Rutas a pie señalizadas, viajes accesibles y a tu manera', 'Fotos y textos de los monumentos menores'],
         ['P1', 'Rendimiento e interfaz', 'Buscador en su propio hilo, doce categorías de ajustes', 'Medirlo en aparatos'],
         ['P1', 'Camiones', 'Sus límites de velocidad en 31 países y el calendario en la ruta', 'Validarlo con transportistas'],
@@ -36,8 +36,8 @@ PRIO = [['P0', 'Buscador', 'Tipos de sitio desde el buscador, países agrupados 
         ['P2–P3', 'Android Auto, iPhone, CarPlay', 'Requisitos oficiales estudiados', 'Publicar en las tiendas y permisos de Google y Apple']]
 G.page(f'''
   <h2>La RC4 en una página</h2>
-  <p class="lead">En la RC3, una de cada doce búsquedas daba por bueno un sitio que no era, y los datos se ponían al día a mano. La RC4 corrige las dos cosas y llega a todo el mundo.</p>
-  <div class="big"><div><b>{p(m4['top1'], 0)}</b>de aciertos a la primera en los mercados principales, con búsquedas nuevas</div><div><b>{M['paises']}</b>países y territorios con mapa y rutas sin conexión</div><div><b>{mill(L['n'])} M</b>de sitios publicados, que se ponen al día solos</div><div><b>0 €</b>gastados: ningún servicio de pago</div></div>
+  <p class="lead">Con búsquedas nuevas, la RC3 daba por bueno un sitio que no era una vez de cada siete; la RC4, una de cada treinta. Y el mapa sin conexión llega ya a todo el mundo.</p>
+  <div class="big"><div><b>{p(m4['top1'], 0)}</b>de aciertos a la primera en los mercados principales, con búsquedas nuevas</div><div><b>{M['paises']}</b>países y territorios con mapa y rutas sin conexión</div><div><b>{mill(L['n'])} M</b>de sitios publicados, con una tarea que los pone al día</div><div><b>0 €</b>gastados: ningún servicio de pago</div></div>
   {table(['', 'Prioridad', 'Lo que hay', 'Lo que falta'], PRIO, 'tight first')}
   <div class="note"><b>Estado: candidata, no estable.</b> Pasan todas las pruebas automáticas y funciona en nueve emuladores con Android de verdad. Nadie la ha usado todavía en un teléfono, un coche ni un camión.</div>
   <p class="fine">Mercados principales: España, Portugal, Francia, Italia, Alemania, Reino Unido y Estados Unidos. Las capturas de este dossier son de la app compilada, con sus datos y servicios reales, el {e(T['capturas'])}; el teléfono es simulado.</p>''')
@@ -64,9 +64,10 @@ d += box(174, 58, 112, 56, ['Juntar', 'y comprobar'], 'fiabilidad 1–99', '#fff
 G.page(f'''
   <h2>Datos que se ponen al día solos</h2>
   <p class="lead">Una tarea diaria rehace los países que tocan, los compara con lo anterior y publica solo si pasan las comprobaciones. España, Portugal y Andorra, cada semana; los demás, cada mes.</p>
+  <div class="note">{e(T['tarea'])}</div>
   {diagram(560, 172, 'De las fuentes al teléfono', d)}
   {bars('Megabytes que baja un teléfono para actualizar Portugal una semana después', [['Entero', 71.7], ['Por trozos', 65.3], ['Solo los cambios', 0.9]], ('Medido con los datos publicados',), ' MB', None, 150, colors=(ROAD,), dec=1)}
-  <div class="cols even"><div><h3>Qué detecta</h3>{li(['Aperturas, cierres, traslados y sucursales.', 'Cambios de nombre, dirección, horario o teléfono.', 'Negocios cerrados según registros oficiales de ocho países.'])}
+  <div class="cols even"><div><h3>Qué detecta</h3>{li(['Aperturas, cierres, traslados y sucursales.', 'Cambios de nombre, dirección, horario o teléfono.', 'Negocios que un registro oficial da por cerrados.', 'Registros oficiales de 14 países, y los centros de salud públicos de otros 49 de África.'])}
   <h3>Lo descargado, también</h3><p>Con wifi, los lugares del teléfono se actualizan solos. De los mapas nuevos, avisa. Se cambia en Ajustes.</p></div>
   <div><h3>Lo que se cuida</h3>{li(['No se borra un sitio porque falte una vez en una fuente.', 'Un horario desconocido se dice; no se inventa.', 'Si un servidor no contesta, queda la versión anterior.', 'Nada de lo descargado es programa: son solo datos.'])}
   <h3>Permisos</h3><p>En la rama principal hay un único fichero, el autorizado. No compila ni publica la aplicación.</p></div></div>''')
@@ -88,7 +89,7 @@ G.page(f'''
   <p class="lead">{M['paises']} países y territorios en {es(M['zonas'], 0)} zonas, {es(M['gb'], 0)} GB: mapa, rutas y búsqueda. Una provincia, una región o un país entero es una sola descarga.</p>
   <figure class="diagram" style="margin:0">{open(mapa, encoding='utf-8').read()}</figure>
   <div class="cols"><div>{table(['Continente', 'Países', 'Zonas', 'GB', 'Sitios (M)'], [[k, n, es(z, 0), es(g), es(s)] for k, n, z, g, s in D['continentes']], 'tight', (1, 2, 3, 4))}
-  <h3>De un país a otro, sin internet</h3><p>{M['redes']} redes de carreteras principales unen las zonas descargadas, con paradas en regiones distintas. No cruzan el mar.</p>
+  <h3>De un país a otro, sin internet</h3><p>{M['redes']} redes de carreteras principales unen las zonas descargadas, con paradas en regiones distintas. El mar se cruza en ferri si están descargados los dos puertos.</p>
   <h3>Descargas que aguantan</h3><p>Se pausan, siguen con la pantalla apagada, comprueban cada fichero y se reparan. Si el mapa cambia a medias, conservan lo que vale.</p>
   <h3>No todos los países son iguales</h3><p>{e(T['niveles'])}</p></div>{G.phone('17-mapas-b', 'Descarga de Castilla y León')}</div>''')
 

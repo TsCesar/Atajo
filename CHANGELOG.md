@@ -62,6 +62,11 @@ incidencias del encargo, en [`incidencias-rc4.md`](docs/incidencias-rc4.md).
 - Con un país descargado, el de al lado se veía vacío: junto a la frontera y, al alejar el mapa, entero, aunque hubiera conexión. Con Zamora descargada no salía
   Bragança. Ahora se completa, y si están los dos descargados se juntan (también en la RC3).
 - Al recuperar la cobertura, el mapa que no había llegado seguía en blanco hasta salir de esa zona. Ahora se vuelve a pedir solo (también en la RC3).
+- **Los horarios se leían con el reloj del teléfono.** Desde León, una farmacia de Lisboa salía cerrada una hora antes de cerrar, y un restaurante de Nueva
+  York, abierto a las cuatro de la madrugada de allí. Cada sitio se lee ya con su hora, y con ella las paradas, los festivos, los viajes por etapas, las zonas
+  de bajas emisiones y las prohibiciones a camiones. Si el destino va con otra hora, la llegada se dice en los dos relojes (también en la RC3).
+- Un trozo de mapa guardado hacía más de tres semanas no se veía hasta que contestaba la red. Ahora se enseña al momento y se cambia cuando llega el nuevo
+  (también en la RC3).
 - «Lo que se ve en el mapa» se descargaba a trozos: solo las zonas de las esquinas y del centro. De una vista de Madrid faltaban Toledo, Segovia y Ávila (también
   en la RC3).
 - Al empezar una ruta se bajaba por la red el mapa del camino aunque ya estuviera descargado (también en la RC3).
@@ -75,6 +80,7 @@ incidencias del encargo, en [`incidencias-rc4.md`](docs/incidencias-rc4.md).
 - 130 tipos de sitio salían como «Lugar» o «Tienda», con un dibujo que no era el suyo.
 - En la búsqueda de otra ciudad las distancias se contaban desde donde estás («246 km» en todas); ahora, desde su centro.
 - Los departamentos franceses de ultramar tienen su propio código y su propio mapa.
+- Con el teléfono en América, la fecha de los datos salía un día antes (también en la RC3).
 
 ### Retirado
 

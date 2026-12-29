@@ -38,7 +38,7 @@ cada una en el mismo momento, desde la misma máquina y con las mismas respuesta
 | | Segundo juego precintado | Primer juego precintado | Banco de la RC3 |
 | --- | --- | --- | --- |
 | Búsquedas | 598, en 65 países, y 16 negocios cerrados | 606, en 57 países, y 18 negocios cerrados | 500: 311 de validación y 189 de desarrollo |
-| Quién lo ha visto | **Nadie.** Ni los casos ni los resultados uno a uno: solo los totales | Nadie hasta que se pasó, una sola vez. Después se abrió para saber qué fallaba y corregirlo | Se ha usado para ajustar la RC4 |
+| Quién lo ha visto | **Nadie antes de medir.** Se abrió después, para contar en qué falla ([aquí](#12-lo-que-sigue-fallando)), sin tocar ya el buscador | Nadie hasta que se pasó, una sola vez. Después se abrió para saber qué fallaba y corregirlo | Se ha usado para ajustar la RC4 |
 | De dónde sale la verdad | Registros oficiales que Atajo **no usa** para hacer sus datos | Los mismos | Registros oficiales; cuatro de ellos ya están en los paquetes |
 | Qué mide | El buscador que se entrega, con búsquedas nuevas. **Es la cifra que vale** | El buscador de esa mañana, con búsquedas nuevas | Comparar con lo que se publicó en la RC3 |
 
@@ -585,7 +585,24 @@ Sale de los datos y de las reglas: ninguno está escrito a mano.
 
 ## 12. Lo que sigue fallando
 
-⟦sigue-fallando⟧
+Después de medir se ha abierto también el segundo juego, para contar en qué falla. **Con él no se ha cambiado nada del buscador.** De los 195 casos en los que el
+primero no es el bueno:
+
+| Qué pasa | Casos | Por ejemplo |
+| --- | ---: | --- |
+| El sitio no está en los datos | 141 | «Kimurgoi Dispensary» (Kenia), «Meauxbar» (Nueva Orleans), «788 Foodbar» (Buenos Aires), «Taqueria El Farolito No. 9» (San Francisco) |
+| Está entre los cinco primeros, con otro delante | 23 | «Coromandel» y «Diamond Harbour», de Nueva Zelanda, dan antes los de Brasil y la India. «Mayflower» y «Thali», otro restaurante que se llama igual. «Plaza de Patraix», la del Ayuntamiento |
+| Está y no sale entre los cinco | 26 | A medio escribir: «Arbil airp», «Monumentos históricos de Mtsk». Cortos y con errata: «Élller», «L'AADDA». Accidentes geográficos pequeños: «Lac d'Izabit», «Cerro Cabrería», «Urquhart Islet» |
+| Es una dirección | 5 | Las de Milán con el nombre de pila detrás («V. Cabella Bartolomeo 6») llevan a la misma calle de un pueblo vecino |
+
+**Los 19 falsos exactos.** En ocho el nombre es el mismo, letra por letra, y lo que no coincide es el sitio: el registro y los datos lo ponen en calles distintas, o es otro
+local de la misma cadena («Scott Richards Contemporary Art», «からあげ屋てるちゃん», «Oli & Levi»). No se sabe cuál de los dos está al día y cuentan como fallo. En los demás, el
+buscador se equivoca: «Buteza Health Centre III» da el centro II, «Big Ben», un restaurante, da una joyería, y «Maison De Van», el Centro Pompidou.
+
+**Los registros de los que salen las pruebas ya están en los datos.** Con la medida cerrada, los que dejan reutilizar lo suyo se han incorporado a los paquetes de lugares: las
+terrazas de París, los locales de Milán, San Francisco, Austin, Boston, Melbourne y Buenos Aires, el turismo de València, los centros de comida de Singapur, los permisos de
+alimentación de Japón y los centros de salud de África. **Desde ese momento los dos juegos ya no miden nada**, porque la respuesta está dentro. No se han vuelto a pasar para dar una cifra
+mejor. Se han quedado fuera Nueva Orleans, que no dice con qué licencia publica, y Recife y Ámsterdam, cuyos servidores no contestaron.
 
 ## 13. Coste y disponibilidad
 

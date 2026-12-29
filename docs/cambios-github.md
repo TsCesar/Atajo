@@ -11,7 +11,8 @@ deshacerlo. No se ha borrado ninguna rama, versión ni etiqueta, no se ha reescr
 | `develop/v2.0-rc4` | Nueva, desde la RC3 (`93cb17a`). Aquí está todo el trabajo: ⟦commits⟧ cambios |
 | `datos/estable` | Nueva. Las herramientas que usa la tarea programada, ya comprobadas. Se actualiza solo con versiones probadas; hoy, `⟦estable⟧` |
 | `prueba/datos-al-dia` | De ensayo, para probar la tarea antes de llevarla a `main`. **Ya no sirve para nada.** Desde aquí no se puede borrar (el acceso no lo permite); se borra en la pestaña *Branches* |
-| `develop/v2.0`, `develop/v2.0-rc2`, `develop/v2.0-rc3`, `datos-lugares` | Sin tocar |
+| `datos-lugares` | La rama de resultados que ya existía. Las tareas han añadido las respuestas del banco de búsquedas, las de los emuladores con sus capturas y las de las comprobaciones contra servicios reales. No lleva código de la aplicación |
+| `develop/v2.0`, `develop/v2.0-rc2`, `develop/v2.0-rc3` | Sin tocar |
 
 ## 2. La tarea programada
 

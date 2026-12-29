@@ -54,6 +54,8 @@ function offsetOf(z: string, t: number): number | null {
 const here = (t: number) => -new Date(t).getTimezoneOffset();
 /** ¿Marcan lo mismo el reloj de allí y el del teléfono? */
 export const sameClock = (at: LngLat, t = Date.now()) => { const o = offsetAt(at, t); return o === null || o === here(t); };
+/** Minutos que se adelanta el reloj al ir de un sitio a otro: de Badajoz a Lisboa, -60. 0 si no se sabe. */
+export const clockShift = (from: LngLat, to: LngLat, t = Date.now()) => { const a = offsetAt(from, t), b = offsetAt(to, t); return a === null || b === null ? 0 : b - a; };
 /** El reloj de allí: una fecha cuyas horas y días, leídos en el teléfono, son los del sitio. */
 export const thereAt = (at: LngLat, t = Date.now()): Date => shifted(offsetAt(at, t), t);
 /** Lo mismo para un país entero, el de la mayoría de sus poblaciones: para normas que valen en todo él. */

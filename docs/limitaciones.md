@@ -35,6 +35,8 @@ Lo que Atajo no hace, o hace con condiciones, por orden de lo que puede afectar 
 - Los registros oficiales cubren ocho países, y en varios solo una ciudad o una actividad.
 - Los avisos de los usuarios se quedan en su teléfono: el servidor para compartirlos existe y no está desplegado.
 - No hay valoraciones de usuarios ni fotos de negocios: no hay fuente gratuita que permita reutilizarlas.
+- Los horarios se leen con la hora de cada sitio, pero junto al límite de un huso puede tomarse la del otro lado: pasa en 51 de las 46.972 poblaciones que
+  conoce la aplicación, como Arbo, en la raya de Portugal.
 
 ## Turismo y viajes
 
@@ -87,7 +89,8 @@ Lo que Atajo no hace, o hace con condiciones, por orden de lo que puede afectar 
 
 - Las medidas se hacen en un ordenador sin tarjeta gráfica: sirven para comparar versiones, no dicen los fotogramas por segundo de un
   teléfono ([`rendimiento.md`](rendimiento.md)).
-- Sin WebGL 2 el mapa usa un motor anterior, más sencillo. Sin ningún WebGL no hay mapa.
+- Sin WebGL 2 el mapa usa un motor anterior, más sencillo: en él los rótulos en árabe y en hebreo salen con las letras sueltas. Sin ningún WebGL no hay
+  mapa.
 
 ## Plataformas
 
