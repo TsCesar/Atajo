@@ -3,18 +3,18 @@
 
   turnos.py <lugares.json> [AAAA-MM-DD]     escribe los códigos separados por comas (vacío si hoy no toca ninguno)
 
-Los lunes, los de periodico.txt. Los demás, uno de cada veintiocho al día, empezando por el más viejo: así todos se rehacen una
+Los lunes, los de periodico.txt; si GitHub se salta un lunes, el primer día que la tarea salte. Los demás, uno de cada veintiocho al día, empezando por el más viejo: así todos se rehacen una
 vez al mes y nunca se pide medio mundo de golpe a servidores gratuitos. Un país que falla vuelve a intentarlo al día siguiente,
 pero los que llevan mucho fallando no pueden ocupar todo el turno.
 """
 import datetime, json, os, re, sys
 
-MINIMO, MB, ATASCADO, HUECOS = 14, 1300, 45, 3
+MINIMO, MB, ATASCADO, HUECOS, SEMANA = 14, 1300, 45, 3, 8
 
 
 def turno(paises, hoy, semana, mb=MB):
     edad = lambda c: (hoy - datetime.date.fromisoformat(paises[c]['v'][:10])).days
-    out = [c for c in semana if c in paises and hoy.weekday() == 0 and edad(c) >= 5]
+    out = [c for c in semana if c in paises and (edad(c) >= 5 if hoy.weekday() == 0 else edad(c) >= SEMANA)]
     otros = [c for c in paises if c not in semana]
     maximo = -(-len(otros) // 28) + (1 if len(otros) > 28 else 0)
     toca = sorted((c for c in otros if edad(c) >= MINIMO), key=lambda c: (paises[c]['v'][:10], paises[c]['size'], c))

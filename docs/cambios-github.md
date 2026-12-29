@@ -26,16 +26,13 @@ deshacerlo. No se ha borrado ninguna rama, versión ni etiqueta, no se ha reescr
 | Cómo pararla | Pestaña *Actions* › *Datos al día* › *Disable workflow*. O borrar el fichero de `main` |
 | Dónde se ve lo que ha hecho | Release [`lugares-estado`](https://github.com/TsCesar/Atajo/releases/tag/lugares-estado): `informe-del-dia.md` y `historial.json` |
 
-**Todavía no ha saltado sola ni una vez.** La primera estaba prevista para el 29/12/2026 a las 03:17 UTC, y cuatro horas después GitHub no la había lanzado
-(⟦tarea-ultima-comprobacion⟧). El fichero funciona: el mismo contenido, lanzado desde la rama de ensayo el 25 y el 28/12, terminó bien. GitHub avisa de que estas
-tareas pueden retrasarse o perderse, y las asocia a la cuenta que cambió por última vez la línea de la hora, que aquí es la del asistente y no la del dueño del
-repositorio. Desde esta sesión no se puede lanzar a mano: el acceso no lo permite. Dos pasos para dejarla andando:
+**Ya salta sola.** La primera vez fue el 29/12/2026 a las 10:56 UTC, siete horas y cuarenta minutos después de lo previsto (03:17), y terminó bien en 23 segundos
+([ejecución](https://github.com/TsCesar/Atajo/actions/runs/52505711912)): ese día no le tocaba a ningún país. GitHub avisa de que estas tareas pueden retrasarse o perderse;
+si se pierde la de un lunes, España, Portugal y Andorra se hacen el primer día que salte, y los demás países conservan su sitio en la cola.
 
-1. *Actions* › *Datos al día* › *Run workflow*. Tiene que terminar en verde en un par de minutos, porque hoy no le toca a ningún país.
-2. Si al día siguiente sigue sin salir ninguna con la etiqueta *Scheduled*, editar el fichero en la web de GitHub, cambiar `17 3 * * *` por `23 3 * * *` y guardar.
-   Así la tarea queda a nombre de la cuenta del dueño.
-
-Mientras tanto no se pierde nada: a ningún país le toca hasta el 4 de enero.
+**Falta verla rehacer países por su cuenta.** Con el mismo fichero, lanzado desde la rama de ensayo el 25 y el 28/12, los rehízo y los publicó bien. Por calendario, el 2 de enero le
+toca a Wikidata y el 4, a España, Portugal y Andorra. Se mira en *Actions* › *Datos al día*: tiene que salir en verde, y en la Release `lugares-estado`, el informe de ese día. Para
+no esperar, *Run workflow* la arranca a mano; desde esta sesión no se puede, porque el acceso no lo permite.
 
 ## 3. Releases de datos
 

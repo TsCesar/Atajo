@@ -65,7 +65,7 @@ Qué hay en cada país y qué falta, en [`cobertura-mundial.md`](cobertura-mundi
 
 | | RC3 | RC4 |
 | --- | --- | --- |
-| Quién la hace | A mano: faltaba permiso para la tarea programada | Una tarea diaria en `main`, autorizada. **Aún no ha saltado sola**: [qué falta](cambios-github.md#2-la-tarea-programada) |
+| Quién la hace | A mano: faltaba permiso para la tarea programada | Una tarea diaria en `main`, autorizada. Ya salta sola; la primera vez que le toca rehacer países es el 4 de enero ([detalle](cambios-github.md#2-la-tarea-programada)) |
 | Lo que baja un teléfono al actualizar Portugal, una semana después | 65,3 MB de 71,7 (91 %) | **0,9 MB** |
 | Lo mismo, cuatro semanas después | 71,1 MB de 71,7 (99 %) | **2,3 MB** |
 | Lo mismo en Luxemburgo, una semana después | 5,1 MB de 5,7 (90 %) | **0,24 MB** |
