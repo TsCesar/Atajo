@@ -56,7 +56,7 @@ public class Harness {
                 for (int i = 0; i <= 50; i++) { android.hardware.SensorEvent e = new android.hardware.SensorEvent(android.hardware.Sensor.TYPE_GYROSCOPE, 0f, (float) (-Math.toRadians(deg)), 0f); e.timestamp = (giro += 20000000L); l.onSensorChanged(e); } return null; }); break; }
             // Cambia un byte de un fichero instalado sin que cambie de tamaño
             case "estropea": { RandomAccessFile r = new RandomAccessFile(new File(act.getFilesDir(), p.get("f")), "rw"); r.seek(r.length() / 2); int v = r.read(); r.seek(r.length() / 2); r.write(v ^ 0x55); r.close(); break; }
-            case "net": net.change(!"0".equals(p.get("on")), !"0".equals(p.getOrDefault("wifi", "1")), "1".equals(p.get("metered"))); break;
+            case "net": net.change(!"0".equals(p.get("on")), !"0".equals(p.getOrDefault("wifi", "1")), "1".equals(p.get("metered")), "1".equals(p.get("late"))); break;
             case "battery": android.os.PowerManager.ignoring = "1".equals(p.get("free")); break;
             case "power": android.os.PowerManager.saver = "1".equals(p.get("save")); android.os.PowerManager.location = Integer.parseInt(p.getOrDefault("location", "0")); android.os.PowerManager.thermal = Integer.parseInt(p.getOrDefault("thermal", "0")); android.os.BatteryManager.level = Integer.parseInt(p.getOrDefault("level", "80")); android.os.BatteryManager.charging = "1".equals(p.get("charging")); break;
             case "doc": { final Intent i = new Intent(); if (p.containsKey("name")) i.setData(Uri.parse("content://prueba/" + p.get("name"))); final int code = act.speechCode; Sys.onMain(() -> { act.doResult(code, p.containsKey("name") ? -1 : 0, i); return null; }); break; }

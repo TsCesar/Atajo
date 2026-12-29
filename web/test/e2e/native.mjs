@@ -136,10 +136,13 @@ await test('posición guardada antigua: se avisa como antigua; Android 11+ pide 
   const s = await x.sys('state'); assert.equal(s.log.some((m) => /posición rápida/.test(m)), x.sdk >= 30);
   await x.sys('loc', { lat: A[1], lng: A[0] }); await p.waitForSelector('text=Última posición conocida', { state: 'detached', timeout: 4000 });
 });
-await test('red, ficheros, batería y enlaces atajo://', (s) => [24, 35].includes(s), async (x) => {
+await test('red, ficheros, batería y enlaces atajo://', (s) => [24, 26, 35].includes(s), async (x) => {
   await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box');
   const info = await p.evaluate(() => JSON.parse(AtajoNative.info())); assert.equal(info.battery, false); assert.deepEqual(info.net, { online: true, metered: false, validated: true, type: 'wifi' });
   await x.sys('net', { on: 0 }); await x.sys('net', { on: 1, wifi: 0, metered: 1 }); assert.deepEqual((await eventsN(x, 'net', 2)).map((n) => [n.online, n.type, n.metered]), [[false, 'none', false], [true, 'cell', true]]);
+  // Al perder la red, Android puede seguir dándola como activa cuando llega el aviso, y no avisa otra vez: hay que creer al aviso
+  await x.sys('net', { on: 0, late: 1 }); assert.deepEqual((await eventsN(x, 'net', 3)).slice(2).map((n) => [n.online, n.type]), [[false, 'none']], 'sigue creyendo que hay conexión'); assert.equal(await p.evaluate(() => JSON.parse(AtajoNative.info()).net.online), false);
+  await x.sys('net', { on: 1, wifi: 1 }); assert.deepEqual((await eventsN(x, 'net', 4)).slice(3).map((n) => [n.online, n.type, n.metered]), [[true, 'wifi', false]]);
   await p.evaluate(() => AtajoNative.settings('battery')); await until(x, (s) => s.log.some((m) => /IGNORE_BATTERY_OPTIMIZATION_SETTINGS/.test(m)), 'ajustes de batería');
   await p.evaluate(() => AtajoNative.saveFile('favoritos.json', 'application/json', '{"sitios":["Casa de Ana ñ €"]}')); await until(x, (s) => s.log.some((m) => /CREATE_DOCUMENT/.test(m)), 'diálogo de guardar');
   await x.sys('doc', { name: 'favoritos.json' }); assert.deepEqual(await eventsN(x, 'saved', 1), [true]);

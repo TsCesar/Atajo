@@ -32,6 +32,10 @@ const exits = () => (sdk < 30 ? '' : [...sh(`dumpsys activity exit-info ${PKG}`)
 /** Una prueba: si falla, se apunta y se sigue con la siguiente. */
 async function test(title, f, o = {}) {
   if (o.min && sdk < o.min) return;
+  const f0 = f;
+  // Al reiniciarse los servicios de Google, Android cierra las aplicaciones que los estaban usando (aquí, el WebView para sus letras). No es un fallo
+  // de Atajo: se repite una vez y se dice en el resultado
+  f = async () => { try { return await f0(); } catch (e) { const why = /has been closed/.test(e.message) ? exits() : ''; if (!/DEPENDENCY DIED[^|]*com\.google\.android\.gms/.test(why)) throw e; await tidy(); await alive(); return `${(await f0()) ?? ''} (a la segunda: Android había cerrado la aplicación al reiniciarse los servicios de Google)`; } };
   if (o.open !== false) await alive().catch(() => {});
   const t = Date.now();
   // Un emulador que se queda colgado no se lleva por delante las demás pruebas
@@ -121,6 +125,8 @@ if (sdk < 33) {
     await home(); link('geo:42.6056,-5.5700?q=42.6056,-5.5700(Destino de prueba)'); await page.waitForSelector('text=Cómo llegar', { timeout: 30000 });
     await page.click('text=Cómo llegar'); await page.waitForSelector('.route-card', { timeout: 45000 }); const card = (await page.locator('.route-card').first().innerText()).replace(/\s+/g, ' ');
     await page.click('text=Iniciar'); await page.waitForSelector('.sign', { timeout: 20000 }); await wait(2500);
+    // Android 13 pregunta aquí si puede avisar. Se contesta en todos menos en uno, que hace la ruta entera con la pregunta delante
+    if (sdk >= 33 && name !== 'movil-android15') await sysTap('permission_allow_button', 9000).catch(() => {});
     // El recorrido, para llevar el emulador por él: el mismo que ha recibido la aplicación
     track = await page.evaluate(() => new Promise((res) => { const r = indexedDB.open('atajo', 1); r.onerror = () => res([]); r.onsuccess = () => { const q = r.result.transaction('kv').objectStore('kv').get('ruta-en-curso'); q.onsuccess = () => res(q.result?.v?.coords ?? []); q.onerror = () => res([]); }; }));
     // Un punto cada doce metros
