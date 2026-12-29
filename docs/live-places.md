@@ -268,6 +268,7 @@ de diciembre de 2026 con datos reales y las mismas reglas en las dos fechas ([`a
 | Luxemburgo | una semana | 503 + 31 + 4 de 54.543 | 5,7 MB | 5,14 MB | **0,24 MB** |
 | Portugal | una semana | 1.683 + 523 + 149 de 709.288 | 71,7 MB | 65,30 MB | **0,90 MB** |
 | Portugal | cuatro semanas | 3.608 + 8.369 + 814 de 709.556 | 71,7 MB | 71,11 MB | **2,29 MB** |
+| Francia | con los cargadores de su registro y otra versión de los contornos | 17.878 + 81.952 + 10.057 de 7.282.863 | 615,1 MB | — | **15,17 MB** |
 
 Por eso los lugares se publican de otra manera. El país entero sale la primera vez o cuando lo que ha cambiado pasa de la quinta parte. Las demás veces sale un paquete pequeño («mas»), con los sitios nuevos y los cambiados y con la lista de los que
 dejan de valer en el grande:
@@ -276,6 +277,8 @@ dejan de valer en el grande:
   juntos, dan exactamente los mismos sitios que el país nuevo y que se encuentran por su nombre.
 - La aplicación los lee como si fueran uno ([`layered.ts`](../web/src/atlas/layered.ts)), en línea y descargados. Al actualizar un país
   descargado baja solo el pequeño; el grande se queda.
+- Los municipios conservan el número que tenían en el grande, y los nuevos van detrás. Al principio se numeraban de nuevo cada vez: con uno más se
+  corrían todos, y en Francia constaban como cambiados siete millones de sitios.
 - Para saber qué hay al lado se leen las celdas más cercanas. Las del pequeño tienen pocos sitios y abarcan regiones enteras, así que van además
   y no cuentan: al principio ocupaban el sitio de las otras y alguna tienda de la calle de al lado no salía.
 - Si el pequeño no se puede leer, se sigue con el grande, que es algo más antiguo, y al minuto se vuelve a intentar.

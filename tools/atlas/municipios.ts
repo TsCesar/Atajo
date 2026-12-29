@@ -10,6 +10,7 @@ import type { MuniRow } from '../../web/src/atlas/format.ts';
 import { legible, unreadable } from '../../web/src/atlas/names.ts';
 import { fold } from '../../web/src/search/text.ts';
 import type { LngLat } from '../../web/src/util/geo.ts';
+import { meters } from './fusion.ts';
 import { lines } from './leer.ts';
 
 export interface Muni { id: number; name: string; alt?: string; /** es una parte de este otro, que lleva su nombre */ as?: Muni; region: string; box: [number, number, number, number]; rings: LngLat[][]; /** km², a grandes rasgos */ km2: number; level: string; /** punto de referencia, si no hay contorno propio */ at?: LngLat; /** habitantes de la ciudad que le da nombre */ pop?: number }
@@ -236,6 +237,22 @@ export function assigner<P extends { at: LngLat; muni?: number; town?: string }>
     },
     rows: (): MuniRow[] => [...used].sort((a, b) => a[0].id - b[0].id).map(([m, n]) => ({ id: m.id, name: m.name, region: province(m), box: m.box, n, ...(m.alt ? { alt: m.alt } : {}) })),
   };
+}
+
+/**
+ * Los municipios de dos generaciones de un país. `to`: el número que tiene en la de antes cada uno de los de ahora; los que no estaban van
+ * detrás, en `fresh`. Es el mismo si se llama igual y cae en el mismo sitio.
+ */
+export function sameMunis(was: MuniRow[], now: MuniRow[]): { to: Map<number, number>; fresh: MuniRow[] } {
+  const by = new Map<string, MuniRow[]>(), used = new Set<number>(), to = new Map<number, number>(), fresh: MuniRow[] = [], mid = (m: MuniRow): LngLat => [(m.box[0] + m.box[2]) / 2, (m.box[1] + m.box[3]) / 2];
+  const wide = (m: MuniRow) => meters([m.box[0], m.box[1]], [m.box[2], m.box[3]]);
+  for (const m of was) put(by, fold(m.name), m);
+  // Los que más se parecen, primero: hay dos «Villanueva» en la misma provincia
+  const pairs = now.flatMap((m) => (by.get(fold(m.name)) ?? []).map((b) => ({ m, b, d: meters(mid(m), mid(b)) + (m.region === b.region ? 0 : 2000) }))).filter((x) => x.d < Math.max(5000, wide(x.b) / 2)).sort((x, y) => x.d - y.d);
+  for (const { m, b } of pairs) if (!to.has(m.id) && !used.has(b.id)) { to.set(m.id, b.id); used.add(b.id); }
+  let next = was.reduce((a, m) => Math.max(a, m.id), 0);
+  for (const m of now) if (!to.has(m.id)) { to.set(m.id, ++next); fresh.push({ ...m, id: next }); }
+  return { to, fresh };
 }
 
 const put = <K, V>(m: Map<K, V[]>, k: K, v: V) => { const l = m.get(k); if (l) l.push(v); else m.set(k, [v]); };

@@ -79,8 +79,11 @@ export class LayeredFile extends AtlasFile {
     const big = (c: T) => c.i < (this.both?.n[layer(c)] ?? Infinity);
     return [...l.filter(big).slice(0, n), ...l.filter((c) => !big(c)).slice(0, n)];
   }
-  override munis(signal?: AbortSignal): Promise<MuniRow[]> {
-    return this.low.munis(signal);
+  /** Los del pequeño son los que no estaban: siguen la numeración del grande. */
+  override async munis(signal?: AbortSignal): Promise<MuniRow[]> {
+    await this.open(signal);
+    const l = await this.low.munis(signal);
+    return this.alone ? l : [...l, ...(await this.more.munis(signal))];
   }
   override async top(signal?: AbortSignal): Promise<AtlasPlace[]> {
     const { top, n } = await this.open(signal), l = await this.low.top(signal);

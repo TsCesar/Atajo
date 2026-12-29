@@ -57,6 +57,19 @@ test('cambios: lo que ha cambiado por todo el país no tapa a lo que hay al lado
   assert.equal((await names(fileOf('a', () => base), 'Peluqueros'))[0], 'Peluqueros'); assert.equal((await names(new LayeredFile(base, more), 'Peluqueros'))[0], 'Peluqueros', 'y con lo que ha cambiado encima, también');
   assert.equal((await names(new LayeredFile(base, more), 'Bazar 3'))[0], 'Bazar 3');
 });
+test('cambios: un municipio nuevo no renumera a los demás: solo sale lo suyo, y se encuentra', async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'munis-')), tool = new URL('../../../tools/atlas/mas.ts', import.meta.url).pathname, m = (id: number, name: string, x: number, y: number) => ({ id, name, region: 'Soria', box: [x - 0.1, y - 0.1, x + 0.1, y + 0.1] as [number, number, number, number], n: 0 });
+  const pl = (id: string, name: string, at: [number, number], muni: number, town: string) => ({ id, name, at, cat: 'amenity:bar', q: 80, state: 'confirmado', date: 202612, src: 1, muni, town }) as AtlasPlace, bars = (n: number, x: number, y: number, muni: number, town: string) => Array.from({ length: 300 }, (_, i) => pl(`n${n + i}`, `Bar ${n + i}`, [+(x - 0.09 + (i % 20) * 0.009).toFixed(4), +(y - 0.09 + Math.floor(i / 20) * 0.012).toFixed(4)], muni, town));
+  const pack = (n: string, places: AtlasPlace[], munis: ReturnType<typeof m>[]) => { writePack(`${d}/${n}.atl`, { cc: 'ES', name: 'España', version: n, data: {}, places, munis, license: '' }); return fs.readFileSync(`${d}/${n}.atl`); };
+  // Hay dos «Villanueva» en la provincia, y el nuevo entra el primero de la lista: todos cambian de número
+  const base = pack('2026-12-01', [...bars(0, -2.5, 41.8, 1, 'Soria'), ...bars(1000, -2.9, 41.5, 2, 'Villanueva'), ...bars(2000, -2, 41.4, 3, 'Villanueva')], [m(1, 'Soria', -2.5, 41.8), m(2, 'Villanueva', -2.9, 41.5), m(3, 'Villanueva', -2, 41.4)]);
+  pack('2026-12-28', [...bars(0, -2.5, 41.8, 2, 'Soria'), ...bars(1000, -2.9, 41.5, 4, 'Villanueva'), ...bars(2000, -2, 41.4, 3, 'Villanueva'), pl('x9', 'Bar Ágreda', [-1.92, 41.85], 1, 'Ágreda')], [m(1, 'Ágreda', -1.92, 41.85), m(2, 'Soria', -2.5, 41.8), m(3, 'Villanueva', -2, 41.4), m(4, 'Villanueva', -2.9, 41.5)]);
+  fs.writeFileSync(`${d}/i.json`, '{"cc":"ES","fichero":"2026-12-28.atl"}'); execFileSync(process.execPath, ['--experimental-strip-types', '--no-warnings', tool, '--cc', 'ES', '--base', `${d}/2026-12-01.atl`, '--nuevo', `${d}/2026-12-28.atl`, '--informe', `${d}/i.json`, '--tope', '9']);
+  const i = JSON.parse(fs.readFileSync(`${d}/i.json`, 'utf8')).mas; assert.deepEqual([i.nuevos, i.cambiados, i.fuera], [1, 0, 0]);
+  const f = new LayeredFile(src(base), src(fs.readFileSync(`${d}/${i.fichero}`))), set = new AtlasSet(async (cc) => (cc === 'ES' ? { cc, ver: 'x', file: f } : null));
+  assert.deepEqual((await f.munis()).map((x) => [x.id, x.name]), [[1, 'Soria'], [2, 'Villanueva'], [3, 'Villanueva'], [4, 'Ágreda']]);
+  assert.equal((await set.muniAt([-1.92, 41.85]))?.name, 'Ágreda'); assert.equal((await set.muniAt([-2.9, 41.5]))?.id, 2); assert.equal((await set.muniNamed('Ágreda', 'ES', null))?.id, 4);
+});
 test('cambios: si no se puede leer lo de encima se sigue con el entero, y al rato se vuelve a intentar sin descolocar nada', async () => {
   let down = true, t = Date.now(); const real = Date.now, more = src(x.mas), f = new LayeredFile(src(x.base), { read: (o, l, s) => (down ? Promise.reject(new Error('sin red')) : more.read(o, l, s)) });
   try {
