@@ -353,8 +353,8 @@ export function ranked(q: Tokens, raw: string, lists: Place[][], near: LngLat | 
   const found = fits.some((x) => x.here && x.m.complete), generic = !!tailFree && tailFree.key.every((w) => COMMON.has(w));
   const famous = fits.some((x) => x.here && x.m.complete && (x.p.imp ?? 0) >= (generic ? 0.7 : 0.4));
   // «Criuelos del Pinar» no está en el Pinar del Rey, un barrio de Madrid: se había supuesto la población por media palabra, allí no hay nada así
-  // y en otra parte hay algo que lleva las dos en su nombre
-  if (tail?.short && !fits.some((x) => x.here && x.m.complete && !x.m.fuzzy && !x.m.guess && (x.tells || !clues.length)) && fits.some((x) => x.dTail > 60000 && x.m.complete && !x.byTown && x.m.hit.some((w) => tailWords!.has(w)))) return ranked(q, raw, lists, near, undefined, addressLike, weights);
+  // y en otra parte hay algo que lleva las dos en su nombre (esa, tal cual: el Castell de Torreblanca no es «Trreblanca, Castelló»)
+  if (tail?.short && !fits.some((x) => x.here && x.m.complete && !x.m.fuzzy && !x.m.guess && (x.tells || !clues.length)) && fits.some((x) => x.dTail > 60000 && x.m.complete && !x.byTown && x.all.some((n) => { const t = tokens(n).all; return q.key.every((w) => !tailWords!.has(w) || t.includes(w)); }))) return ranked(q, raw, lists, near, undefined, addressLike, weights);
   // «Estación de tren de Santa Lucía», «estación Osorno»: en el país Santa Lucía no hay ninguna, y la Osorno de Chile queda a diez mil
   // kilómetros. Si por aquí hay una que se llama justo así y es lo que se pide, la coletilla era su nombre
   if (tail && near && !tail.guess && !tail.land && !famous) {
