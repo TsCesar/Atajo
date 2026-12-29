@@ -62,6 +62,8 @@ async function phone(sdk, o = {}) {
   return { sdk, sys, get p() { return p; }, seen, errs, err, files, open: async (q) => { await sys('launch', q); await p.goto(`http://127.0.0.1:${P}/index.html`); },
     /** Android cierra el proceso entero, sin avisar a nadie. Los ficheros, los ajustes y lo que guarda la página siguen en el teléfono. `why`: el motivo que dará después. */
     async die(why = 12) { j.removeAllListeners('exit'); const gone = new Promise((ok) => j.on('exit', ok)), old = p; old.removeAllListeners('pageerror'); j.kill('SIGKILL'); await gone; p = await page(); void old.close().catch(() => {}); await boot([`-Dcierre=${why}`]); await sys('grant', { p: FINE }); },
+    /** El sistema ha matado solo el proceso de la página: la que había deja de existir y la aplicación abre otra. */
+    async again() { const old = p; old.removeAllListeners('pageerror'); p = await page(); void old.close().catch(() => {}); await p.goto(`http://127.0.0.1:${P}/index.html`); },
     async close() { j.removeAllListeners('exit'); j.kill(); proxy.close(); await c.close(); await pc.close(); fs.rmSync(files, { recursive: true, force: true }); fs.rmSync(`${files}-prefs`, { force: true }); fs.rmSync(`${files}-cache`, { recursive: true, force: true }); } };
 }
 async function test(name, sdks, f, o) {
@@ -182,14 +184,14 @@ await test('botón de voz del manos libres: abre el dictado, con la app cerrada 
 });
 await test('el sistema cierra la página en plena ruta: sigue sola, con el servicio y el GPS en marcha', (s) => s >= 26 && s !== 29, async (x) => {
   await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box'); await x.sys('loc', { lat: A[1], lng: A[0], v: 0 }); await x.sys('intent', { data: `geo:${Z[1]},${Z[0]}` }); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card'); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await wait(500);
-  await x.sys('kill'); let s = await x.sys('state'); assert.equal(s.services, 1, 'el servicio no se para mientras se recarga'); assert.match(s.subs, /1000/); await p.reload(); await p.waitForSelector('.sign'); assert.equal(await p.locator('text=Ibas hacia').count(), 0);
+  await x.sys('kill'); let s = await x.sys('state'); assert.equal(s.services, 1, 'el servicio no se para mientras se recarga'); assert.match(s.subs, /1000/); await x.again(); await x.p.waitForSelector('.sign'); assert.equal(await x.p.locator('text=Ibas hacia').count(), 0);
   s = await until(x, (s) => s.log.some((l) => /DICE Sigo con la ruta/.test(l)), 'sigue sola'); assert.equal(s.services, 1); assert.equal(s.wake, true); assert.equal(s.log.filter((l) => /^carga/.test(l)).length, 2);
   // Dos cierres seguidos no son falta de memoria: se explica, y no se queda el GPS encendido para nadie
   await x.sys('kill'); s = await until(x, (s) => s.services === 0 && s.log.includes('texto en pantalla'), 'servicio parado'); assert.equal(s.wake, false); assert.match(s.subs, /2000/);
 });
 await test('el sistema cierra la página y no queda viaje que seguir: se para el servicio', (s) => [28, 35].includes(s), async (x) => {
   await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box'); await p.evaluate(() => { AtajoNative.navStart('{"title":"En ruta","text":""}'); AtajoNative.location('nav'); }); await until(x, (s) => s.services === 1, 'servicio');
-  await x.sys('kill'); await p.reload(); await p.waitForSelector('.find-box'); const s = await until(x, (s) => s.services === 0, 'servicio parado'); assert.equal(s.wake, false);
+  await x.sys('kill'); await x.again(); await x.p.waitForSelector('.find-box'); const s = await until(x, (s) => s.services === 0, 'servicio parado'); assert.equal(s.wake, false);
 });
 const enRuta = async (x, data) => { await x.sys('grant', { p: FINE }); await x.open(data); await x.p.waitForSelector('.find-box'); await x.sys('loc', { lat: A[1], lng: A[0], v: 0 }); await x.sys('intent', { data: `geo:0,0?q=${Z[1]},${Z[0]}(Casa de Ana)` }); await x.p.click('text=Cómo llegar'); await x.p.waitForSelector('.route-card'); await x.p.click('text=Iniciar'); await x.p.waitForSelector('.sign'); await wait(700); };
 await test('Android cierra la aplicación entera en plena ruta: la vuelve a abrir y sigue sola, sin repetir el enlace', (s) => [24, 30, 36].includes(s), async (x) => {

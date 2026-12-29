@@ -26,14 +26,17 @@ let list: Country[] | null = null;
  * Los departamentos franceses de ultramar vienen en los contornos como un trozo más de Francia, pero tienen sus mapas y sus lugares
  * aparte: en Guadalupe se buscaba en la Francia de Europa y no salía nada de allí.
  */
-const OVERSEAS: [string, string, BBox][] = [['GP', 'Guadalupe', [-62, 15.7, -60.9, 16.7]], ['MQ', 'Martinica', [-61.4, 14.3, -60.7, 15]], ['GF', 'Guayana Francesa', [-55, 2, -51, 6]], ['RE', 'Reunión', [55, -21.5, 56, -20.7]], ['YT', 'Mayotte', [44.9, -13.2, 45.4, -12.5]]];
+/** Territorios que en los contornos van dentro de su país: Francia si no se dice otro. */
+const OVERSEAS: [string, string, BBox, string?][] = [['GP', 'Guadalupe', [-62, 15.7, -60.9, 16.7]], ['MQ', 'Martinica', [-61.4, 14.3, -60.7, 15]], ['GF', 'Guayana Francesa', [-55, 2, -51, 6]], ['RE', 'Reunión', [55, -21.5, 56, -20.7]], ['YT', 'Mayotte', [44.9, -13.2, 45.4, -12.5]], ['BQ', 'Caribe Neerlandés', [-68.5, 11.95, -68.1, 12.4], 'NL'], ['BQ', 'Caribe Neerlandés', [-63.35, 17.4, -62.85, 17.75], 'NL']];
 function load(): Country[] {
   if (list) return list;
   let k = 0;
-  const l = COUNTRIES.map(([cc, name, rs]) => ({ cc, name, parts: rs.map((r) => new Part(r, k++)) })), fr = l.find((c) => c.cc === 'FR')!;
-  for (const [cc, name, b] of OVERSEAS) {
-    const parts = fr.parts.filter((p) => hit(p.box, b));
-    if (parts.length && !l.some((c) => c.cc === cc)) { l.push({ cc, name, parts }); fr.parts = fr.parts.filter((p) => !parts.includes(p)); }
+  const l = COUNTRIES.map(([cc, name, rs]) => ({ cc, name, parts: rs.map((r) => new Part(r, k++)) }));
+  for (const [cc, name, b, of = 'FR'] of OVERSEAS) {
+    const own = l.find((c) => c.cc === cc), from = l.find((c) => c.cc === of)!, parts = from.parts.filter((p) => hit(p.box, b));
+    if (!parts.length || (own && !OVERSEAS.some(([x, , , o]) => x === cc && o))) continue;
+    if (own) own.parts.push(...parts); else l.push({ cc, name, parts });
+    from.parts = from.parts.filter((p) => !parts.includes(p));
   }
   return (list = l);
 }
@@ -47,8 +50,8 @@ const hit = (a: BBox, b: BBox) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] &
 /** Ceuta, Melilla, Llívia y Büsingen: pegados a otro país, van por su contorno y antes que nada. */
 const plots = PLOTS.map(([cc, , v]) => { const ring: LngLat[] = []; for (let i = 0; i < v.length; i += 2) ring.push([v[i] / 1000, v[i + 1] / 1000]); const x = ring.map((p) => p[0]), y = ring.map((p) => p[1]); return { cc, ring, box: [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)] as BBox }; });
 let isles: { cc: string; box: BBox }[] | null = null;
-/** Islas con municipio propio (Capri, Sérifos, Cayo Hueso), por su recuadro. */
-const islands = () => (isles ??= ISLES.flatMap(([cc, l]) => l.split(',').map((b) => { const [w, s, dx, dy] = b.split(' ').map((v) => parseInt(v, 36)); return { cc, box: [w / 100, s / 100, (w + dx) / 100, (s + dy) / 100] as BBox }; })));
+/** Islas con municipio propio (Capri, Sérifos, Cayo Hueso), por su recuadro; Saba y San Eustaquio no están en ninguna de las dos listas. */
+const islands = () => (isles ??= [...ISLES.flatMap(([cc, l]) => l.split(',').map((b) => { const [w, s, dx, dy] = b.split(' ').map((v) => parseInt(v, 36)); return { cc, box: [w / 100, s / 100, (w + dx) / 100, (s + dy) / 100] as BBox }; })), { cc: 'BQ', box: [-63.27, 17.6, -63.2, 17.66] as BBox }, { cc: 'BQ', box: [-63.01, 17.46, -62.93, 17.53] as BBox }]);
 const holds = (b: BBox, p: LngLat) => p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3];
 
 /** País que contiene el punto, o null (en el mar). */
