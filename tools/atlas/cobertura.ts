@@ -8,7 +8,8 @@
  * registro. Un rótulo del censo que no es el nombre comercial cuenta como que no está: es una cuenta a la baja.
  */
 import fs from 'node:fs';
-import { AtlasFile, boxAround, type ByteSource } from '../../web/src/atlas/reader.ts';
+import { fileOf, keyOf } from '../../web/src/atlas/layered.ts';
+import { boxAround, type ByteSource } from '../../web/src/atlas/reader.ts';
 import { LAYERS, type AtlasPlace } from '../../web/src/atlas/format.ts';
 import { match, tokens } from '../../web/src/search/text.ts';
 import { dist, type LngLat } from '../../web/src/util/geo.ts';
@@ -19,13 +20,13 @@ interface Rec { f: string; cc: string; n: string; /** todos los nombres que da e
 /** Hasta dónde se busca: un sitio del Patrimonio Mundial puede ser un valle entero. */
 const reach = (t: string) => (t === 'estacion' ? 400 : t === 'unesco' ? 15000 : t === 'turismo' ? 250 : 150);
 const recs = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as Rec);
-const pointer = (await (await fetch(BASE + 'lugares.json')).json()).paises as Record<string, { f: string; v: string; n: number }>;
+const pointer = (await (await fetch(BASE + 'lugares.json')).json()).paises as Record<string, { f: string; v: string; n: number; mas?: { f: string } }>;
 const source = (f: string): ByteSource => { let u = ''; return { read: async (off, len) => { for (let k = 0; ; k++) { u ||= (await fetch(BASE + f, { method: 'HEAD' })).url; const r = await fetch(u, { headers: { Range: `bytes=${off}-${off + len - 1}` } }).catch(() => null); if (r?.status === 206) return new Uint8Array(await r.arrayBuffer()); u = ''; if (k > 4) throw new Error(`${f}: ${r?.status}`); await new Promise((ok) => setTimeout(ok, 2000)); } } }; };
 
 for (const cc of new Set(recs.map((r) => r.cc))) {
   const p = pointer[cc], mine = recs.filter((r) => r.cc === cc);
   if (!p) { console.log(`${cc}: sin paquete publicado; ${mine.length} registros sin comprobar`); continue; }
-  const atlas = new AtlasFile(source(p.f));
+  const atlas = fileOf(keyOf(p.f, p.mas?.f), source);
   for (const layer of LAYERS) {
     if (layer === 'camion') continue;
     const by = new Map<number, Rec[]>();

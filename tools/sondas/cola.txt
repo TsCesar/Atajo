@@ -1,1 +1,1 @@
-capturas.sh
+cobertura.sh
