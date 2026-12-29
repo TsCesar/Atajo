@@ -46,6 +46,13 @@ export const CUISINES: Cuisine[] = [
   { id: 'glutenfree', label: 'Restaurantes sin gluten', adj: /sin gluten|para celiacos|gluten free|celiacos/, test: /gluten.?free|sin gluten|celiac/ },
 ];
 export const cuisineOf = (id: string) => CUISINES.find((c) => c.id === id);
+/** «Restaurantes chinos e italianos»: varias cocinas van juntas, con un «+». */
+export const cuisinesOf = (ids: string) => ids.split('+').map(cuisineOf).filter((c): c is Cuisine => !!c);
+/** Cómo se titulan: «Sushi», «Restaurantes italianos y chinos». */
+export function cuisineLabel(ids: string): string | undefined {
+  const l = cuisinesOf(ids);
+  return l.length < 2 ? l[0]?.label : l.map((c, k) => (k ? c.label.replace(/^Restaurantes (?=\S)/, '') : c.label)).join(' y ').replace(/ y (?=[iI](?!e))/, ' e ');
+}
 
 export interface Found {
   cat: Category;
@@ -60,20 +67,24 @@ export interface Found {
   /** la preposición puede ser parte del nombre («Fundación A Moverse»): solo vale si detrás hay un sitio conocido */
   weak?: boolean;
 }
-interface Entry { cat: Category; cuisine?: string }
+/** «Baño» y «bano»: en las tablas de palabras, la eñe se guarda como ene, que es como se escribe en medio mundo. */
+export const plainN = (s: string) => s.replace(/ñ/g, 'n');
+export interface Entry { cat: Category; cuisine?: string }
 let table: Map<string, Entry> | null = null;
 let longest = 1;
 const byId = (id: string) => CATEGORIES.find((c) => c.id === id)!;
 function entries(): Map<string, Entry> {
   if (table) return table;
   const t = (table = new Map<string, Entry>());
-  const put = (words: string, e: Entry) => { for (const w of words.split('|')) if (w && !t.has(w)) { t.set(w, e); longest = Math.max(longest, w.split(' ').length); } };
+  const put = (words: string, e: Entry) => { for (const x of words.split('|')) { const w = plainN(x); if (w && !t.has(w)) { t.set(w, e); longest = Math.max(longest, w.split(' ').length); } } };
   for (const c of CUISINES) if (c.solo) put(c.solo, { cat: byId(c.cat ?? 'food'), cuisine: c.id });
   for (const c of CATEGORIES) if (c.words) put(c.words, { cat: c });
   return t;
 }
+/** Todas las formas de pedir cada tipo de sitio. */
+export const phrases = (): Map<string, Entry> => entries();
 /** ¿Lo escrito es, entero, una forma de pedir un tipo de sitio? */
-export const typeOf = (s: string): Entry | null => entries().get(fold(s)) ?? null;
+export const typeOf = (s: string): Entry | null => entries().get(plainN(fold(s))) ?? null;
 
 const EN = /^(?:en|in|a|at|im|nel|nella|em|na|no|bei|au|aux|dans)\s+(?=\S)/, DE = /^(?:de|del|d|di|da|do|von|of)\s+(?=\S)/;
 /** Singulares que acaban en «s»: no piden una lista. */
@@ -83,7 +94,7 @@ const NOT_PLURAL = /^(tenis|bus|autobus|gas|fitness|karts|correos|water|seguros|
 export function typeAt(s: string): Found | null {
   const t = entries(), w = s.split(' ').filter(Boolean);
   for (let n = Math.min(longest, w.length); n >= 1; n--) {
-    const words = w.slice(0, n).join(' '), e = t.get(words);
+    const words = w.slice(0, n).join(' '), e = t.get(plainN(words));
     if (!e) continue;
     const tail = w.slice(n).join(' '), en = EN.exec(tail), de = en ? null : DE.exec(tail);
     // «Area de servicio» no es un «área» más algo; «bar de copas» ya está en la lista: aquí solo quedan sitios u otros nombres
@@ -99,7 +110,15 @@ export function cuisineIn(s: string): { id: string; rest: string } | null {
   for (const c of CUISINES) {
     if (!c.adj) continue;
     const x = new RegExp(`^(?:${c.adj.source})(?=\\s|$)`).exec(m[2]);
-    if (x) return { id: c.id, rest: `${/^restaurant/.test(m[1]) ? m[1] : 'restaurantes'} ${m[2].slice(x[0].length)}`.trim() };
+    if (!x) continue;
+    // «…chinos e italianos», «…chinos o japoneses»
+    let rest = m[2].slice(x[0].length), id = c.id;
+    for (let y = /^ (?:y|e|o|u|and|or|ni) (\S+(?: \S+)?)/.exec(rest); y; y = /^ (?:y|e|o|u|and|or) (\S+(?: \S+)?)/.exec(rest)) {
+      const said = y[1], other = CUISINES.find((o) => o.id !== c.id && o.adj && new RegExp(`^(?:${o.adj.source})(?=\\s|$)`).test(said)), z = other && new RegExp(`^(?:${other.adj!.source})(?=\\s|$)`).exec(said);
+      if (!other || !z) break;
+      id += `+${other.id}`; rest = rest.slice(y[0].length - said.length + z[0].length);
+    }
+    return { id, rest: `${/^restaurant/.test(m[1]) ? m[1] : 'restaurantes'} ${rest}`.trim() };
   }
   // «Italian restaurants», «chinesisches Restaurant»: el adjetivo delante
   return null;

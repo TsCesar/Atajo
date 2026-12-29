@@ -11,7 +11,7 @@ Con un juego precintado no se enseña ningún caso, tampoco con --fallos."""
 import collections, json, statistics, sys
 
 d = json.load(open(sys.argv[1], encoding='utf8')); CERRADOS = [c for c in d['casos'] if c.get('cerrado')]; C = [c for c in d['casos'] if not c.get('cerrado')]; V = [v for v in ('rc3', 'rc4') if any(v in c for c in C)]
-N = {'rc3': 'RC3', 'rc4': 'RC4'}; PRECINTADO = any(c['conjunto'] == 'precintado' for c in C)
+N = {'rc3': 'RC3', 'rc4': 'RC4', 'rc5': 'RC5'}; PRECINTADO = any(c['conjunto'] == 'precintado' for c in C)
 pct = lambda a, b: '—' if not b else f'{a / b * 100:.1f} %'.replace('.', ',')
 def sec(l, q=.5):
     l = sorted(x for x in l if x is not None)

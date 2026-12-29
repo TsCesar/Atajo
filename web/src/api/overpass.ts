@@ -107,3 +107,16 @@ export async function detailsAt(name: string, at: LngLat, signal?: AbortSignal):
   const best = els.sort((a, b) => Object.keys(b.tags).length - Object.keys(a.tags).length)[0];
   return best ? { ...toPlace(best), at } : null;
 }
+
+const roads = new Map<string, Promise<LngLat[][]>>();
+/** Por dónde va una carretera («A-66») en 60 km a la redonda, a trozos. Se recuerda mientras la app esté abierta: las carreteras no se mueven. */
+export function roadLines(ref: string, at: LngLat, signal?: AbortSignal): Promise<LngLat[][]> {
+  const key = `${ref}:${at[0].toFixed(1)}:${at[1].toFixed(1)}`, had = roads.get(key);
+  if (had) return had;
+  // En los mapas, unas veces «A-66», otras «A 66» o «A66»
+  const [a, b] = ref.split('-'), q = `[out:json][timeout:20];way[highway~"^(motorway|trunk|primary|secondary|tertiary|unclassified)$"][ref~"(^|;) ?${a}[- ]?${b}( ?;|$)",i](around:60000,${at[1].toFixed(4)},${at[0].toFixed(4)});out geom qt 4000;`;
+  const p = overpassRaw(q, signal).then((l) => l.map((e) => (e.geometry ?? []).filter(Boolean).map((g: { lon: number; lat: number }) => [g.lon, g.lat] as LngLat)).filter((l) => l.length > 1));
+  roads.set(key, p);
+  p.catch(() => roads.delete(key));
+  return p;
+}

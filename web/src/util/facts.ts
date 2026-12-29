@@ -156,6 +156,10 @@ export interface Filters {
   minKw: number;
   /** servicios que tiene que tener (gasolineras y áreas): aseos, tienda, restaurante, recarga */
   services: ('wc' | 'shop' | 'food' | 'charge')[];
+  /** atiende urgencias o abre las 24 horas, según su ficha o su propio nombre */
+  urgent: boolean;
+  /** alojamientos sencillos: hostales, pensiones, albergues y hoteles de una o dos estrellas. No hay precios abiertos */
+  simple: boolean;
 }
 
 export type Offer = 'takeaway' | 'delivery' | 'terrace' | 'wifi' | 'dogs';
@@ -169,13 +173,19 @@ export const OFFERS: { id: Offer; label: string; has: (t: Record<string, string>
 /** «24/7» en la etiqueta de horario: abre siempre. */
 export const allDay = (t: Record<string, string>) => /^\s*(24\/7|Mo-Su(,PH)? 00:00-24:00|00:00-24:00)\s*(;|$)/i.test(t.opening_hours ?? '');
 
-export const noFilters = (): Filters => ({ open: false, unsure: false, allday: false, offers: [], access: false, maxKm: 0, maxPrice: 0, maxDetour: 0, before: 0, connector: false, minKw: 0, services: [] });
+export const noFilters = (): Filters => ({ open: false, unsure: false, allday: false, offers: [], access: false, maxKm: 0, maxPrice: 0, maxDetour: 0, before: 0, connector: false, minKw: 0, services: [], urgent: false, simple: false });
 export const filterCount = (f: Filters) =>
-  +f.open + +f.allday + f.offers.length + +f.access + +(f.maxKm > 0) + +(f.maxPrice > 0) + +(f.maxDetour > 0) + +(f.before > 0) + +f.connector + +(f.minKw > 0) + f.services.length;
+  +f.open + +f.allday + f.offers.length + +f.access + +(f.maxKm > 0) + +(f.maxPrice > 0) + +(f.maxDetour > 0) + +(f.before > 0) + +f.connector + +(f.minKw > 0) + f.services.length + +f.urgent + +f.simple;
 
 /** Lo que hace falta saber de cada resultado para filtrarlo (lo calcula quien llama). */
+/** Dice que atiende urgencias: su etiqueta, su horario o el nombre con el que se anuncia. */
+export const urgent = (t: Record<string, string>, name = '') => t.emergency === 'yes' || allDay(t) || /\burg[eè]n|\bemergenc|\b24 ?(?:h\b|hs\b|hrs?\b|horas|hours|heures|ore|stunden)|\b24\/7|\bnotdienst|\bnotfall|\bhospital veterinari/i.test(name);
+/** Un alojamiento de los sencillos, por su tipo, sus estrellas o su nombre. */
+export const simple = (t: Record<string, string>, name = '') => /^(?:hostel|guest_house|motel)$/.test(t.tourism ?? '') || /hostel|guest_house|motel|bed_and_breakfast/.test(t['atajo:cat'] ?? '') || /^[12](?:\D|$)/.test(t.stars ?? '') || /\bhostal|\bpensi[oó]n?\b|\balbergue|\bhostel|\bmotel|\bfonda\b|\bposada\b|\bbudget\b|\bb&b\b|\bostello|\bauberge de jeunesse|\bjugendherberge/i.test(name);
+
 export interface Facets {
   tags: Record<string, string>;
+  name?: string;
   /** abierto ahora: true, false o null si no hay horario */
   open: boolean | null;
   /** metros desde donde estás o por delante en la ruta */
@@ -208,5 +218,7 @@ export function passes(x: Facets, f: Filters, connector: Connector): boolean {
   if (f.connector && compatible(x.tags, connector) !== true) return false;
   if (f.minKw > 0 && (maxPower(x.tags) ?? 0) < f.minKw) return false;
   for (const s of f.services) if (has(x.tags, s) !== true) return false;
+  if (f.urgent && !urgent(x.tags, x.name)) return false;
+  if (f.simple && !simple(x.tags, x.name)) return false;
   return true;
 }

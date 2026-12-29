@@ -1,5 +1,5 @@
-# Banco del buscador con servicios reales: las mismas búsquedas nacionales e internacionales con el algoritmo de la RC3 y con el de
-# la RC4, en el mismo momento y con las mismas respuestas (tools/search-bench/banco.ts). Se lanza al cambiar
+# Banco del buscador con servicios reales: las mismas búsquedas nacionales e internacionales con el algoritmo de la RC4 y con el de
+# la RC5, en el mismo momento y con las mismas respuestas (tools/search-bench/banco.ts). Se lanza al cambiar
 # tools/search-bench/pasada.txt o a mano. El resultado y lo que han contestado los servicios (para poder repetir la medida sin volver
 # a preguntarles) van a la rama datos-lugares (banco-busqueda/). No publica nada más.
 name: Banco de pruebas del buscador
@@ -26,16 +26,16 @@ jobs:
           node-version: '22'
       - name: Dependencias
         run: cd web && npm ci --no-audit --no-fund
-      - name: Código de la RC3
+      - name: Código de la RC4
         run: |
-          git worktree add /tmp/rc3 93cb17a
-          ln -s "$GITHUB_WORKSPACE/web/node_modules" /tmp/rc3/web/node_modules
+          git worktree add /tmp/rc4 a8345ed
+          ln -s "$GITHUB_WORKSPACE/web/node_modules" /tmp/rc4/web/node_modules
       - name: Ejecutar las búsquedas
         timeout-minutes: 335
         run: |
-          # pasada.txt: «casos desde hasta [solo]»; «solo» mide solo la RC4. Un juego precintado no se enseña en el registro; de él se apunta si el sitio está en los datos
+          # pasada.txt: «casos desde hasta [solo]»; «solo» mide solo la RC5. Un juego precintado no se enseña en el registro; de él se apunta si el sitio está en los datos
           read -r casos desde hasta modo < <(grep -v '^#' tools/search-bench/pasada.txt | head -1)
-          [ "$modo" = solo ] && ref=- || ref=/tmp/rc3
+          [ "$modo" = solo ] && ref=- || ref=/tmp/rc4
           case "$casos" in *precintado*) export CALLADO=1 DATOS=1;; esac
           CASOS="$PWD/tools/search-bench/$casos" GRABAR="$PWD/out-cinta.gz" node --max-old-space-size=6000 --experimental-strip-types --no-warnings tools/search-bench/banco.ts out-banco.json "$ref" "$desde" "$hasta"
       - name: Resumen
@@ -53,8 +53,8 @@ jobs:
             git fetch --depth 1 origin datos-lugares
             rm -rf /tmp/datos; git worktree prune; git worktree add --detach /tmp/datos FETCH_HEAD
             cd /tmp/datos; mkdir -p banco-busqueda
-            cp "$GITHUB_WORKSPACE/out-banco.json" "banco-busqueda/rc4-$stamp-${GITHUB_SHA::7}.json"
-            cp "$GITHUB_WORKSPACE/out-banco.json" banco-busqueda/rc4-ultimo.json
+            cp "$GITHUB_WORKSPACE/out-banco.json" "banco-busqueda/rc5-$stamp-${GITHUB_SHA::7}.json"
+            cp "$GITHUB_WORKSPACE/out-banco.json" banco-busqueda/rc5-ultimo.json
             [ ! -f "$GITHUB_WORKSPACE/out-cinta.gz" ] || cp "$GITHUB_WORKSPACE/out-cinta.gz" banco-busqueda/cinta-ultima.gz
             git add -A; git commit -qm "datos(banco): búsquedas reales $stamp (${GITHUB_SHA::7})"
             git push origin HEAD:datos-lugares && exit 0

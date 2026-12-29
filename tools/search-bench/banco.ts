@@ -1,5 +1,5 @@
 /**
- * Banco del buscador con servicios reales: la misma consulta, en el mismo momento, con la versión de referencia (la RC3) y con la
+ * Banco del buscador con servicios reales: la misma consulta, en el mismo momento, con la versión de referencia (la RC4) y con la
  * de esta carpeta. Los casos salen de registros oficiales (generar.py, generar4.py).
  *
  *   node --experimental-strip-types tools/search-bench/banco.ts <salida.json> [carpeta de la referencia | -] [desde] [hasta]
@@ -102,7 +102,7 @@ async function load(root: string) {
   }, json = (f: string) => JSON.parse(fs.readFileSync(`${root}/web/public/${f}`, 'utf8'));
   return { M, towns: new M.Gazetteer(json('ciudades.json'), M.WorldRegions ? new M.WorldRegions(json('regiones.json')) : undefined), health: new M.Health() };
 }
-const here = new URL('../..', import.meta.url).pathname.replace(/\/$/, ''), vs: Record<string, Awaited<ReturnType<typeof load>>> = { ...(refdir && refdir !== '-' ? { rc3: await load(refdir) } : {}), rc4: await load(here) };
+const here = new URL('../..', import.meta.url).pathname.replace(/\/$/, ''), vs: Record<string, Awaited<ReturnType<typeof load>>> = { ...(refdir && refdir !== '-' ? { rc4: await load(refdir) } : {}), rc5: await load(here) };
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 
 // --- aciertos --------------------------------------------------------------------------------------------------------------
@@ -182,7 +182,7 @@ async function measure(c: Case, v: string, net: Net) {
  */
 async function inData(c: Case): Promise<boolean | null> {
   if (!c.nombre && !c.nombres?.length) return null;
-  const { M } = vs.rc4, net = new Net(), opened = new Map<string, unknown>(), { LAYERS } = await import('../../web/src/atlas/format.ts');
+  const { M } = vs.rc5, net = new Net(), opened = new Map<string, unknown>(), { LAYERS } = await import('../../web/src/atlas/format.ts');
   const atlas = new M.AtlasSet(async (cc: string) => (pointer[cc] ? opened.get(cc) ?? opened.set(cc, { cc, file: M.fileOf(M.keyOf(pointer[cc].f, pointer[cc].mas?.f), (k: string) => source(net, k)), ver: pointer[cc].v }).get(cc) : null));
   // Con su nombre: que haya un «Food Mart» cerca no es que esté «Choice Food Mart»
   const own = (c.nombres ?? []).map((n) => tokens(n)), fits = (p: any) => good(c, { name: p.name, at: p.at, tags: { alt_name: p.alt ?? '' } } as unknown as Place) && (!!c.nombre || [p.name, ...(p.alt ?? '').split('|')].some((x: string) => x && own.some((t) => { const m = match(t, x, ''); return m.score >= 0.8 && m.missing.length === 0; })));

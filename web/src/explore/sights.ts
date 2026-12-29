@@ -230,12 +230,12 @@ export async function sightOfPlace(p: Place, signal?: AbortSignal): Promise<Sigh
   return x?.id && dist(x.at, p.at) < 60 ? sightOf(x, k.cc, k.ver) : null;
 }
 /** Lo más cercano de una categoría (aparcar, estación…) alrededor de un sitio. */
-export async function closest(id: string, at: LngLat, max: number, n: number, signal?: AbortSignal): Promise<Place[]> {
+export async function closest(id: string, at: LngLat, max: number, n: number, signal?: AbortSignal, keep?: (p: Place) => boolean): Promise<Place[]> {
   const cat = CATEGORIES.find((c) => c.id === id);
   if (!cat) return [];
   const { finder } = await atlas.find(cat, { kind: 'near', at, max }, signal);
-  await finder.next(n, { signal, budget: 5, dist: (p) => dist(at, p.at) });
-  return finder.all.filter((p) => dist(at, p.at) <= max).sort((a, b) => dist(at, a.at) - dist(at, b.at)).slice(0, n);
+  await finder.next(n, { signal, budget: keep ? 14 : 5, dist: (p) => dist(at, p.at), ...(keep ? { keep } : {}) });
+  return finder.all.filter((p) => dist(at, p.at) <= max && (!keep || keep(p))).sort((a, b) => dist(at, a.at) - dist(at, b.at)).slice(0, n);
 }
 /** Un sitio de la guía como lugar de la app (rutas, favoritos, correcciones). */
 export const placeOf = (s: Sight): Place => ({ id: s.id, name: s.name, ...(s.local ? { local: s.local } : {}), kind: KIND_NAMES[s.kind], icon: KIND_PIN[s.kind], at: s.at, address: s.address ?? s.town, ...(s.id.startsWith('osm:') ? { osm: s.id.slice(4) } : {}), ...(s.live ? { live: s.live } : {}), tags: { ...(s.hours ? { opening_hours: s.hours } : {}), ...(s.website ? { website: s.website } : {}), ...(s.phone ? { phone: s.phone } : {}), ...(s.article ? { wikipedia: s.article } : {}), ...(s.wd ? { wikidata: s.wd } : {}) } });

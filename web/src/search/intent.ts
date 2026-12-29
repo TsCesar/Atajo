@@ -2,6 +2,7 @@ import type { LngLat } from '../util/geo.ts';
 import { abroad } from './abroad.ts';
 import { CATEGORIES } from './catalog.ts';
 import { fold } from './text.ts';
+import { NOT_A_SLIP, roadIn, saidAt, sensesOf, typeLike, type Sense } from './sense.ts';
 import { cuisineBefore, cuisineIn, typeAt, type Found } from './words.ts';
 
 /**
@@ -19,8 +20,11 @@ export type Where =
   /** una provincia o región: sin nombre, la de aquí */
   | { kind: 'region'; name?: string; cc?: string }
   | { kind: 'country'; cc: string; name: string }
-  | { kind: 'place'; name: string; cc?: string; at?: LngLat }
+  /** `small`: una aldea o un barrio, que no es un municipio: se busca alrededor de ella */
+  | { kind: 'place'; name: string; cc?: string; at?: LngLat; small?: boolean }
   | { kind: 'landmark'; name: string }
+  /** a pie de una carretera: «A-66», «N-630» */
+  | { kind: 'road'; ref: string }
   | { kind: 'along'; to: string }
   | { kind: 'route' }
   | { kind: 'dest' };
@@ -70,8 +74,16 @@ export interface Intent {
   typed?: { category: string; cuisine?: string; plural: boolean; prep: '' | 'en' | 'de'; weak?: boolean; words: string; rest: string; named: boolean };
   /** tipo de sitio en singular y una población («hotel Madrid»): se busca como nombre, y si nada se llama así, los de allí */
   also?: Intent;
+  /** de `also`: hay palabras que no se han entendido («Karting GP León», «Bar Casa Pepe»): puede ser un nombre que no consta */
+  loose?: boolean;
+  /** se ha corregido una errata del tipo de sitio: lo que se ha entendido («sushi») */
+  guess?: string;
+  /** lo escrito puede querer decir también esto otro («chinos»: restaurantes o bazares) */
+  others?: Sense[];
+  /** lo escrito sin lo que ya se ha entendido (dónde, abierto, barato…), en minúsculas */
+  core?: string;
 }
-export type Need = 'wheelchair' | 'takeaway' | 'delivery' | 'terrace' | 'wifi' | 'dogs' | 'parking';
+export type Need = 'wheelchair' | 'takeaway' | 'delivery' | 'terrace' | 'wifi' | 'dogs' | 'parking' | /** que atiendan urgencias */ 'urgent' | /** cargadores de 50 kW o más */ 'fast' | /** alojamientos sencillos */ 'simple';
 
 /** Marcas frecuentes en España y su categoría (para «Mercadona cerca de mí» o «Taller BMW»). */
 const BRANDS: [RegExp, string, string][] = [
@@ -96,12 +108,14 @@ const WHERE: [RegExp, (m: RegExpExecArray) => Where][] = [
   [/\s*\b(?:en|de|por) (?:la |mi |esta )?(?:comunidad(?: autonoma)?|region|comarca) de(?:l| la)? (.+)$/, (m) => ({ kind: 'region', name: m[1].trim() })],
   [/\s*\b(?:en|por) (?:toda (?:la |mi )?|mi |la |esta )provincia\s*$/, () => ({ kind: 'region' })],
   [/\s*\b(?:en|por|de) (?:todo (?:el |mi )|mi |este |el )(?:municipio|pueblo|ayuntamiento)\s*$|\s*\b(?:en|por|de) (?:toda (?:la |mi )|mi |esta |la )(?:ciudad|localidad|villa)\s*$/, () => ({ kind: 'muni' })],
+  [/\s+del (?:pueblo|municipio)\s*$/, () => ({ kind: 'muni' })],
+  [/\s+(?:del|de mi|en mi|en el|por el|por mi) barrio\s*$|\s*\b(?:por |en )?donde (?:estoy|me encuentro|estamos)\s*$|\s*\ben (?:mi posicion|mi ubicacion|las inmediaciones|las cercanias)\s*$/, () => ({ kind: 'me' })],
   [/\s*\b(?:en|por) (?:la |esta |el )(?:zona|area) (?:visible|del mapa)\s*$|\s*\ben (?:el mapa|esta zona)\s*$/, () => ({ kind: 'view' })],
   [/\s*\b(?:lo |los |las |el |la )?(?:mas )?(?:cerca de (?:mi|aqui|nosotros)|por aqui(?: cerca)?|aqui(?: cerca| al lado| mismo)?|cerca|cercan[oa]s?|proxim[oa]s?|alrededor|a mi alrededor|en los alrededores|por la zona|por mi zona|en mi zona|near me|nearby)\s*$/, () => ({ kind: 'me' })],
   [/\s*\b(de camino a|(?<!el )camino de|camino a|en (la )?ruta (a|hacia)|yendo a|hacia)\s+(.+)$/, (m) => ({ kind: 'along', to: m[4].trim() })],
   [/\s*\b(?:en mi ruta|en la ruta|por el camino|de camino|en el camino|en ruta|durante el viaje|en mi viaje)\s*$/, () => ({ kind: 'route' })],
   [/\s*\b(?:en el destino|cerca del destino|al llegar|en destino)\s*$/, () => ({ kind: 'dest' })],
-  [/\s*\b(?:cerca|al lado|junto a|alrededor|en los alrededores|proxim[oa]s? a|pegad[oa]s? a) ?(?:del|de|a|al)?\s+((?:la |el |los |las )?[a-zñ0-9][a-zñ0-9 ]{2,})$/, (m) => ({ kind: 'landmark', name: m[1].trim() })],
+  [/\s*\b(?:(?:muy |mas |que este |que esten )?(?:cerca|cercan[oa]s?|proxim[oa]s?|al lado|junto|alrededor|en los alrededores|en las inmediaciones|en las cercanias|pegad[oa]s?|frente|enfrente|en frente|detras|delante|a la vera|a un paso|a dos pasos|a la altura|next|close)) ?(?:del|de|a|al|to)?\s+((?:la |el |los |las |the )?[a-zñ0-9][a-zñ0-9 ]{2,})$/, (m) => ({ kind: 'landmark', name: /^(?:el )?(?:mar|agua|oceano)$/.test(m[1].trim()) ? 'playa' : m[1].trim() })],
 ];
 
 /** Matices de lo que se pide. El segundo dato dice qué se apunta. */
@@ -109,6 +123,7 @@ const QUALIFIERS: [RegExp, (o: Intent, m: RegExpExecArray) => void][] = [
   [/\b(?:abiert[oa]s? )?(?:las )?(?:24 ?h(?:oras|rs)?|veinticuatro horas|24 7)\b|\babiert[oa]s? toda la noche\b|\btoda la noche\b/, (o) => { o.allday = true; }],
   [/\b(?:que (?:este|esten) )?abiert[oa]s?\b(?: (?:ahora(?: mismo)?|hoy|ya|a esta hora|todavia))?|\bopen now\b/, (o) => { o.open = true; }],
   [/\bde (?:guardia|turno)\b/, (o) => { o.guard = true; }],
+  [/(?<=\S )(?:de |con |para |que atiendan? )?(?:urgencias?|emergencias?)(?: veterinarias?| dentales?)?$|\b(?:de |con )(?:urgencias?|emergencias?)\b/, (o) => { (o.needs ??= []).push('urgent'); }],
   [/\b(?:l[oa]s? )?(?:mas )?(?:barat[oa]s?|economic[oa]s?)\b|\blow cost\b|\b(?:a |con )?buen precio\b|\bcheap(?:est)?\b/, (o) => { o.cheap = true; }],
   [/^(?:l[oa]s? |el )?mejor(?:es)?\s+(?=\S)|\b(?:mejor |bien )valorad[oa]s?\b|\bcon buenas (?:opiniones|resenas|valoraciones)\b|^best (?=\S)/, (o) => { o.best = true; }],
   [/\baccesibles?(?: (?:en|para) sillas? de ruedas)?\b|\bcon acceso (?:para|en) sillas? de ruedas\b|\badaptad[oa]s? (?:a|para) (?:sillas? de ruedas|discapacitados|minusvalidos)\b/, (o) => { (o.needs ??= []).push('wheelchair'); }],
@@ -162,7 +177,11 @@ export function parseIntent(raw: string): Intent {
     if (!out.where && rest.length > 1) out.where = { kind: 'place', name: rest.replace(ARTICLE, (x) => (rest.length - x.length > 3 ? '' : x)) };
     return { ...out, kind: 'category', text: clean };
   }
+  // «Gasolineras en la A-66», «hotel N-630»: a pie de esa carretera, si delante va un tipo de sitio
+  const road = out.where ? null : roadIn(s);
+  if (road && wholeType(road.before)) { out.where = { kind: 'road', ref: road.ref }; s = road.before; }
   const words = s.replace(FILLER, ' ').replace(/\s+/g, ' ').trim().replace(ARTICLE, '');
+  out.core = words;
   // Una cocina: «restaurante italiano», «comida china», «Italian food»
   const c = cuisineIn(words) ?? cuisineBefore(words);
   // «Burger King» empieza por «burger», pero es una marca
@@ -180,6 +199,15 @@ export function parseIntent(raw: string): Intent {
     f = { cat: cats, plural: true, words: f?.words ?? k?.words ?? fold(name), rest: left, prep: prep ? (prep[1] === 'en' ? 'en' : 'de') : (k && !f ? k.prep : '') };
     break;
   }
+  // Lo que no es el nombre de un tipo de sitio: «una caña», «cortarme el pelo», «chinos», «italianos en Astorga»
+  // (con su artículo, si lo lleva: «una caña»)
+  const said = f ? null : saidAt(s.replace(FILLER, ' ').replace(/\s+/g, ' ').trim()) ?? saidAt(words);
+  if (said) f = said;
+  const others = said?.others ?? (f && (!f.rest || f.prep) && !f.cuisine ? sensesOf(f.words)?.filter((x) => x.category !== f!.cat.id) : undefined);
+  if (others?.length) out.others = others;
+  // «Cargadores rápidos» son los de 50 kW o más; «hoteles baratos», los sencillos: no hay precios abiertos con los que ordenarlos
+  if (f?.cat.id === 'charge' && /\b(?:rapid[oa]s?|ultra ?rapid[oa]s?|fast|rapid|super ?car|super ?char)/.test(s)) { (out.needs ??= []).push('fast'); if (/^(?:ultra ?)?(?:rapid[oa]s?|fast)\b/.test(f.rest)) f = { ...f, rest: f.rest.replace(/^(?:ultra ?)?(?:rapid[oa]s?|fast)\s*/, '') }; }
+  if (f?.cat.id === 'hotel' && out.cheap) (out.needs ??= []).push('simple');
   if (f) {
     out.category = f.cat.id;
     if (f.cuisine) out.cuisine = f.cuisine;
@@ -209,8 +237,10 @@ export function parseIntent(raw: string): Intent {
   return out;
 }
 
+/** ¿Es, entero, una forma de pedir un tipo de sitio? */
+const wholeType = (x: string) => { const w = x.replace(FILLER, ' ').replace(/\s+/g, ' ').trim().replace(ARTICLE, ''), c = cuisineIn(w), f = typeAt(c ? c.rest : w); return (!!f && !f.rest) || !!saidAt(w); };
 /** En singular y con «de» detrás ya se tomaban por un tipo de sitio: «hotel de León», «bar de Astorga». */
-const PLAIN = /^(hotel|hostal|alojamiento|bar|cafeteria|cafe|camping|polideportivo|centro de salud|area de (servicio|descanso)|poligono industrial|polideportivo)$/;
+export const PLAIN = /^(hotel|hostal|alojamiento|bar|cafeteria|cafe|camping|polideportivo|centro de salud|area de (servicio|descanso)|poligono industrial|polideportivo)$/;
 /** Una palabra de cada categoría de las marcas, para sacar el tipo de sitio. */
 const CAT_WORD: Record<string, string> = { market: 'supermercados', fuel: 'gasolineras', repair: 'talleres', charge: 'cargadores', fastfood: 'comida rapida', cafe: 'cafeterias', mall: 'centros comerciales', hotel: 'hoteles' };
 
@@ -253,6 +283,57 @@ export function placeWhere(name: string, near: LngLat | null, home: string, g: G
  * farmacia, «cargadores en Francia» es todo un país y «Bar de Pepe» no es un bar en un sitio llamado Pepe.
  */
 export function settle(i: Intent, near: LngLat | null, home: string, g: Geo): Intent {
+  const r = settled(i, near, home, g);
+  if (r.kind !== 'name' || r.visit || r.also || !g.towns) return r;
+  const also = guessed(r, near, home, g);
+  return also ? { ...r, also } : r;
+}
+
+/**
+ * «Taller de Paco» no son los talleres de Paco, un distrito de Manila: con «de», una población de otro país tiene que ser conocida o
+ * estar cerca. En plural («hoteles de Coimbra») basta con que sea una ciudad.
+ */
+function stray(w: Where | null, t: NonNullable<Intent['typed']>, near: LngLat | null, home: string, g: Geo): boolean {
+  if (w?.kind !== 'place' || !w.cc || w.cc === home || t.prep !== 'de') return false;
+  if (near && w.at && Math.hypot((w.at[0] - near[0]) * Math.cos((near[1] * Math.PI) / 180), w.at[1] - near[1]) < 1.5) return false;
+  return (g.towns!.best(w.name, near, w.cc)?.pop ?? 0) < (t.plural ? 20000 : 200000);
+}
+
+/**
+ * Para un nombre: qué tipo de sitio se pide, por si nada se llama así. «Karting GP León» son kartings en León; «shushi», sushi con una
+ * errata; «indoor karting de la Virgen», kartings. Lo que no se ha entendido se dice (`loose`), y nunca se presenta como lo pedido.
+ */
+function guessed(i: Intent, near: LngLat | null, home: string, g: Geo): Intent | null {
+  const core = i.core ?? '', t = i.typed, rest0 = { raw: i.raw, text: i.raw, kind: 'category' as const, open: i.open, cheap: i.cheap, allday: i.allday, guard: i.guard, best: i.best, needs: i.needs, maxKm: i.maxKm, brand: i.brand };
+  /** La población con la que acaba lo que queda sin entender, y si sobra algo. */
+  const placed = (rest: string): { where?: Where; loose: boolean } => {
+    if (i.where) return { where: i.where, loose: !!rest };
+    if (!rest) return { loose: false };
+    const w = placeWhere(rest, near, home, g);
+    if (w && !(t && stray(w, t, near, home, g))) return { where: w, loose: false };
+    const k = g.towns!.tail(`sitio ${rest}`, near, home);
+    return k && k.head !== 'sitio' && !k.town.whole ? { where: { kind: 'place', name: k.town.name, cc: k.town.cc, at: k.town.at }, loose: true } : { loose: true };
+  };
+  if (t) { const p = placed(t.rest); return { ...rest0, category: t.category, ...(t.cuisine ? { cuisine: t.cuisine } : {}), ...p }; }
+  if (!core || /\d/.test(core)) return null;
+  // El tipo de sitio, dentro: «indoor karting León», «la mejor pizzería italiana de Astorga»
+  const w = core.split(' ');
+  for (let k = 1; k < w.length; k++) {
+    const f = typeAt(w.slice(k).join(' '));
+    if (!f || f.words.length < 5) continue;
+    const p = placed(f.rest);
+    return { ...rest0, category: f.cat.id, ...(f.cuisine ? { cuisine: f.cuisine } : {}), ...p, loose: true };
+  }
+  // Una errata. Si es el nombre de una población, no lo es
+  if (g.towns!.named(core).length || g.country(core) || w.every((x) => NOT_A_SLIP.has(x))) return null;
+  const like = typeLike(core);
+  if (!like) return null;
+  const rest = w.slice(like.words).join(' '), fixed = settled(parseIntent(`${like.phrase}${rest ? ` ${rest}` : ''}`), near, home, g);
+  if (fixed.kind !== 'category' || !fixed.category) return null;
+  return { ...rest0, category: fixed.category, ...(fixed.cuisine ? { cuisine: fixed.cuisine } : {}), ...(i.where ?? fixed.where ? { where: i.where ?? fixed.where } : {}), ...(fixed.others ? { others: fixed.others } : {}), guess: like.phrase };
+}
+
+function settled(i: Intent, near: LngLat | null, home: string, g: Geo): Intent {
   if (i.kind === 'postcode') return i;
   if (i.visit) {
     const w = i.where;
@@ -271,7 +352,7 @@ export function settle(i: Intent, near: LngLat | null, home: string, g: Geo): In
   if (i.kind === 'category') {
     if (i.where?.kind === 'region' && i.where.name && !i.where.cc) { const r = g.region?.(i.where.name); return r ? { ...i, where: { kind: 'region', ...r } } : { ...i, where: { kind: 'place', name: i.where.name } }; }
     if (i.where?.kind !== 'place' || i.where.at) return i;
-    const w = placeWhere(i.where.name, near, home, g);
+    const w0 = placeWhere(i.where.name, near, home, g), w = t && stray(w0, t, near, home, g) ? null : w0;
     // «Cuevas de Altamira», «Murallas de Ávila»: con «de», el sitio con ese nombre; si no lo hay, las de allí
     if (w && t?.prep === 'de' && LANDMARK(t.category)) return { ...i, kind: 'name', where: undefined, text: i.raw.trim(), ...(w.kind === 'place' && w.cc !== home ? {} : { also: { ...i, where: w } }) };
     if (w) return { ...i, where: w };

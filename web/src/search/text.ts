@@ -155,6 +155,9 @@ function hear(w: string): string {
     .replace(/([a-zñ])\1+/g, '$1');
 }
 
+/** Más manga ancha: ese, ce y zeta iguales, y ce y ka también. */
+const loose = (heard: string) => heard.replace(/z/g, 's').replace(/k|c(?!h)/g, 'k');
+
 /** Distancia de edición con transposiciones (Damerau-Levenshtein restringida), con tope. */
 export function edits(a: string, b: string, max = 3): number {
   if (a === b) return 0;
@@ -198,13 +201,16 @@ export function wordScore(q: string, t: string, prefix = true): number {
   if (t.length >= 4 && q.startsWith(t) && ENDING.test(q.slice(t.length))) return 0.8;
   const sq = sound(q), st = sound(t);
   if (sq === st) return 0.85;
+  // Quien sesea o cecea escribe «sepsa» o «perez» de las dos maneras; y la ka de «karnicería» suena igual
+  const oq = loose(sq), ot = loose(st);
+  if (oq === ot) return 0.8;
   // Erratas: la primera letra (al oído) tiene que coincidir; «kart» no es «art». Con dos letras cambiadas de orden puede sonar
   // a otra cosa: «Criuelos» es «Ciruelos»
-  if (sq[0] !== st[0]) return q[0] === t[0] && q.length >= 5 && edits(q, t, 1) <= 1 ? 0.8 : 0;
+  if (oq[0] !== ot[0]) return q[0] === t[0] && q.length >= 5 && edits(q, t, 1) <= 1 ? 0.8 : 0;
   if (sq.length >= 4 && st.startsWith(sq) && (prefix || sq.length >= 5)) return 0.75;
   const tol = tolerance(q.length);
   if (!tol) return 0;
-  let e = edits(sq, st, tol);
+  let e = Math.min(edits(sq, st, tol), sq[0] !== st[0] || /[zsck]/.test(sq + st) ? edits(oq, ot, tol) : tol + 1);
   // Lo que se junta al oído puede hacer de una errata dos: «reerva» suena «rerba», y a «reserva» solo le falta una letra
   if (e > 1 && Math.abs(q.length - t.length) <= 1 && edits(q, t, 1) <= 1) e = 1;
   if (e <= tol) return 0.8 - 0.1 * (e - 1);

@@ -5,6 +5,7 @@ import { countryName, whereOf } from '../api/world.ts';
 import { regionName, regionWord } from '../atlas/names.ts';
 import { view } from '../map/view.ts';
 import { fmtClock, fmtDist, fmtN } from '../nav/phrases.ts';
+import { CATEGORIES } from '../search/catalog.ts';
 import { gazetteer, type Town } from '../search/gazetteer.ts';
 import { aheadOf, back, countriesWithPlaces, facetsOf, isHere, me, online, openCategory, openPlace, plan, refilter, resort, results, retry, screen, selectResult, showMore, showWeak, showWho, titleOf, type Scope } from '../state/app.ts';
 import { mapMoved } from '../state/nearby.ts';
@@ -61,7 +62,7 @@ export function Results() {
   const m = me(), f = settings.value.fuel, fl = FUELS.find((x) => x.id === f)!;
   const priced = r.list.some((p) => p.fuel), title = titleOf(r.cat, r.pre), what = inline(title);
   const sc = r.scope, land = whereOf(r.at ?? m).cc, n = r.list.length, total = r.all.length;
-  const where = sc.kind === 'muni' ? (r.area ? `en ${r.area}` : 'en el municipio') : sc.kind === 'region' ? (sc.name ? `en ${r.area ?? sc.name}` : `en ${regionName(r.area, r.muni?.cc ?? land)}`) : sc.kind === 'country' ? `en ${r.area ?? countryName(sc.cc)}` : sc.kind === 'view' ? 'en la zona visible' : sc.kind === 'route' ? 'en tu ruta' : sc.kind === 'dest' ? 'alrededor del destino' : sc.kind === 'place' ? `cerca de ${sc.name}` : r.mine ? 'cerca de ti' : r.here ? `en ${r.here.name} y alrededores` : 'en esta zona';
+  const where = sc.kind === 'muni' ? (r.area ? `en ${r.area}` : 'en el municipio') : sc.kind === 'region' ? (sc.name ? `en ${r.area ?? sc.name}` : `en ${regionName(r.area, r.muni?.cc ?? land)}`) : sc.kind === 'country' ? `en ${r.area ?? countryName(sc.cc)}` : sc.kind === 'view' ? 'en la zona visible' : sc.kind === 'route' ? 'en tu ruta' : sc.kind === 'dest' ? 'alrededor del destino' : sc.kind === 'place' ? `cerca de ${sc.name}` : sc.kind === 'road' ? `en la ${sc.ref}` : r.mine ? 'cerca de ti' : r.here ? `en ${r.here.name} y alrededores` : 'en esta zona';
   // Cuántos son de este municipio y cuántos de los de al lado, si se sabe de todos
   const h = r.here, mine = h ? r.all.filter((p) => isHere(p, h) === true).length : 0, near = h ? r.all.filter((p) => isHere(p, h) === false).length : 0;
   const both = !!h && mine > 0 && near > 0 && sc.kind !== 'region' && sc.kind !== 'country';
@@ -89,6 +90,16 @@ export function Results() {
             {total > 0 && <FilterButton />}
             <Btn n="x" label="Cerrar" hideLabel onClick={back} />
           </div>
+          {!!r.pre?.others?.length && (
+            <div class="senses">
+              <span>¿O buscabas?</span>
+              {r.pre.others.map((o) => {
+                const c = CATEGORIES.find((x) => x.id === o.category);
+                // Al cambiar, lo que se veía queda como la otra posibilidad
+                return c && <button type="button" key={o.category + o.cuisine} onClick={() => void openCategory(c, r.scope, { ...r.pre, cuisine: o.cuisine, others: [{ category: r.cat.id, ...(r.pre?.cuisine ? { cuisine: r.pre.cuisine } : {}) }, ...r.pre!.others!.filter((x) => x !== o)] })}><PlaceIcon n={c.icon} s={16} />{titleOf(c, { cuisine: o.cuisine })}</button>;
+              })}
+            </div>
+          )}
           <div class="scopes" role="tablist" aria-label="Dónde buscar">
             {SCOPES.filter((x) => (x.k !== 'route' || r.route || sc.kind === 'route' || plan.value.routes.length) && (x.k !== 'dest' || plan.value.stops.length)).map((x) => (
               <button type="button" role="tab" aria-selected={sc.kind === x.k && !('name' in sc && sc.name)} class={sc.kind === x.k && !('name' in sc && sc.name) ? 'on' : ''} key={x.k} onClick={() => pick(x.k)}>

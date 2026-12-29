@@ -7,7 +7,7 @@ import type { Place } from '../types.ts';
 import type { Category } from '../api/overpass.ts';
 import { countriesAround, countriesNear } from '../api/world.ts';
 import { dist, type BBox, type Line, type LngLat } from '../util/geo.ts';
-import { fold, isTypeWord, match, pairOf, type Tokens, typedAs } from '../search/text.ts';
+import { bare, fold, isTypeWord, match, pairOf, type Tokens, typedAs } from '../search/text.ts';
 import type { AtlasPlace, Layer, MuniRow, NameRow } from './format.ts';
 import { categoryTest, isOsmCat, kindOfCat, layersOfApp, tagsOf } from './kinds.ts';
 import { readable } from './names.ts';
@@ -281,6 +281,30 @@ export class AtlasSet {
     return { places: out.slice(0, o.limit ?? 40).map((x) => x.p), missing };
   }
 
+  /**
+   * Lo que se llama casi así alrededor de un punto, aunque la errata esté al principio de la palabra: el índice de nombres va por sus
+   * primeras letras y ahí no lo encuentra. Se leen los trozos del mapa de lo más cercano, que casi siempre ya están guardados.
+   */
+  async like(q: Tokens, at: LngLat, o: { radius?: number; cells?: number; signal?: AbortSignal } = {}): Promise<Place[]> {
+    const radius = o.radius ?? 9000, { packs } = await this.packs(countriesAround(at, radius), o.signal, at), out: { p: Place; s: number }[] = [];
+    const t: Tokens = { ...q, open: undefined }, want = q.key.filter((w) => w.length >= 3), seek = want.length ? want : q.key, all = seek.join('').length;
+    if (!all) return [];
+    // Cuáles son: primero comer, comprar y servicios; de lo demás, lo de al lado
+    const share: [Layer, number][] = [['comida', 0.27], ['tiendas', 0.27], ['servicios', 0.22], ['alojamiento', 0.08], ['turismo', 0.08], ['empresas', 0.08]], budget = o.cells ?? 26;
+    await Promise.all(packs.flatMap((k) => share.map(async ([layer, part]) => {
+      const cells = (await k.file.cellsIn(layer, boxAround(at, radius), o.signal)).slice(0, Math.max(1, Math.round(budget * part)));
+      await Promise.all(cells.map(async ({ i }) => (await k.file.cells(layer, [i], o.signal)).forEach((p, j) => {
+        if (!p.name || p.state === 'cerrado' || !mayBe(seek, p.name, all)) return;
+        const d = dist(at, p.at);
+        if (d > radius) return;
+        const m = match(t, p.name, `${p.town ?? ''} ${p.addr ?? ''} ${p.brand ?? ''}`), n = p.alt ? p.alt.split('|').map((a) => match(t, a)).reduce((a, b) => (b.score > a.score ? b : a), m) : m;
+        if (n.score < 0.6 || n.lost.length || !n.hit.length && n.score < 0.65) return;
+        out.push({ p: toPlace(p, k.cc, k.ver, [layer, i, j]), s: n.score * 4 - n.spare.length * 0.25 + 0.8 / (1 + d / 3000) });
+      })));
+    })));
+    return out.sort((a, b) => b.s - a.s).slice(0, 12).map((x) => x.p);
+  }
+
   /** Ficha completa de un resultado del índice de nombres. */
   async full(p: Place, signal?: AbortSignal): Promise<Place | null> {
     const l = p.live;
@@ -304,4 +328,14 @@ export class AtlasSet {
     }));
     return (best as { p: Place } | null)?.p ?? null;
   }
+}
+
+const mask = (s: string) => { let m = 0; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i) - 97; if (c >= 0 && c < 26) m |= 1 << c; } return m; };
+const bits = (n: number) => { let c = 0; for (; n; n &= n - 1) c++; return c; };
+/** Descarta sin comparar los nombres a los que les faltan más letras de las que explica una errata. */
+function mayBe(words: string[], name: string, all: number): boolean {
+  const n = bare(name);
+  // En otra escritura no hay letras que contar
+  if (/[^\x00-\x7fñ]/.test(n)) return true;
+  return n.length >= all - 4 && bits(mask(words.join('')) & ~mask(n)) <= Math.min(3, 1 + words.length);
 }

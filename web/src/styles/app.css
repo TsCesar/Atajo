@@ -777,6 +777,11 @@ i.dot.warn { background: color-mix(in srgb, var(--warn) 18%, var(--panel)); colo
 .row.sel { background: var(--road-soft); box-shadow: inset 4px 0 0 var(--road); }
 .row-sub .town { padding: 1px 7px 0; border-radius: 6px; background: var(--panel-2); color: var(--ink); font-weight: 600; font-style: normal; }
 .row.sel .row-sub .town { background: var(--panel); }
+/* Una palabra con varios sentidos: el que se ve y los otros, a un toque */
+.senses { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 2px 16px 10px; scrollbar-width: none; }
+.senses span { flex: none; color: var(--ink-2); font-size: 14px; }
+.senses button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 13px; border-radius: 11px; font-weight: 600; color: var(--ink); background: var(--road-soft); white-space: nowrap; }
+.s-kind + .s-kind { margin-top: 10px; }
 .who { display: flex; gap: 8px; overflow-x: auto; padding: 2px 16px 10px; scrollbar-width: none; }
 .who::-webkit-scrollbar { display: none; }
 .who button { flex: none; min-height: 40px; padding: 0 13px; border-radius: 11px; box-shadow: inset 0 0 0 1.5px var(--line); font-weight: 600; color: var(--ink-2); white-space: nowrap; }

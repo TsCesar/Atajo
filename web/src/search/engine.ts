@@ -4,6 +4,7 @@ import { dist } from '../util/geo.ts';
 import { appCategoryOfPlace } from './categories.ts';
 import { typeOf } from './words.ts';
 import { parseIntent, settle, type Geo, type Intent } from './intent.ts';
+import { withHamlet } from './hamlet.ts';
 import { inRegion, regionNamed } from './regions.ts';
 import { OpenIndex, toPlace as openToPlace } from './openindex.ts';
 import { describe } from '../api/kinds.ts';
@@ -46,7 +47,7 @@ export interface Env {
   /** índice antiguo de España: solo se usa si no se puede leer el paquete de lugares */
   index?: OpenIndex | null;
   /** paquetes de lugares por país (Live Places) */
-  atlas?: (Pick<AtlasSet, 'byName' | 'full'> & Partial<Pick<AtlasSet, 'munis'>>) | null;
+  atlas?: (Pick<AtlasSet, 'byName' | 'full'> & Partial<Pick<AtlasSet, 'munis' | 'like'>>) | null;
   /** en qué países hay sitios con cada palabra: para encontrar uno de cualquier parte del mundo */
   words?: () => Promise<(Pick<WorldWords, 'countries'> & Partial<Pick<WorldWords, 'weights'>>) | null>;
   /** sitios recuperados en búsquedas anteriores, que no están en ningún paquete (state/found.ts) */
@@ -370,6 +371,14 @@ export function ranked(q: Tokens, raw: string, lists: Place[][], near: LngLat | 
   const like = fits.filter((x) => x.m.complete && x.m.missing.length < 2 && (x.here || x.dMe < 100000)), most = Math.max(0, ...like.map((x) => x.m.inName)), top = like.filter((x) => x.m.inName === most);
   const alone = top.length > 0 && top.every((x) => dist(x.p.at, top[0].p.at) < 500);
   const scored: (Scored & { near: boolean; own: boolean })[] = [], home0 = near && !tail ? countryAt(near) : null;
+  /**
+   * Una errata con contexto: «perfumeria villalun» es la Perfumería Villalón de esta calle, y no un pueblo de Georgia que se parece. Vale para lo
+   * que está al lado (o en la población dicha), si no sobra ni falta ninguna palabra y no hay aquí, ni es conocido, algo que se llame justo así.
+   */
+  const slipped = (x: Fit) => (x.here || (!tail && x.dMe < 15000)) && !x.m.exact && (x.m.fuzzy || x.m.missing.length > 0) && !x.m.lost.length && !x.extra.length && !x.other && x.m.score >= 0.6, rightHere = fits.some((x) => x.m.exact && !x.m.fuzzy && (x.here || x.dMe < 30000 || (x.p.imp ?? 0) >= 0.35)) || numbered
+    // «Alhanbra» o «Sagrada Famila» son las conocidas, aunque aquí haya un bar que se llame igual
+    || (q.key.join('').length >= 8 && fits.some((x) => (x.p.imp ?? 0) >= 0.6 && x.m.complete && !x.m.guess && !x.m.lost.length && x.m.score >= 0.75 && (!x.extra.length || x.typed || x.almost))), anySlip = !rightHere && fits.some(slipped);
+  const cleanHome = !home0 || fits.some((x) => x.m.exact && !x.m.fuzzy && (x.p.live?.cc && x.p.live.cc !== 'ZZ' ? x.p.live.cc : countryAt(x.p.at) ?? home0) === home0);
   /** Hay sitios que se llaman justo así: los que solo se parecen, por conocidos que sean, van detrás. «Porto Fino» no es Porto Alegre-Salgado Filho */
   const just = fits.filter((x) => (x.m.exact || x.typed) && !x.m.fuzzy && !x.m.guess), clean = just.some((x) => (x.here || !near || x.dMe < 1.5e6 || (x.p.imp ?? 0) >= 0.35));
   /** «estación de Pozuelo»: hay una que se llama así. Las demás que hay por allí también son estaciones, y Atocha es muy conocida, pero no es esa */
@@ -390,12 +399,15 @@ export function ranked(q: Tokens, raw: string, lists: Place[][], near: LngLat | 
       if (told && byTown && !fit.tells && fit.extra.length) s -= 1.5;
       if (beside && typed && !here && dMe > 1e6 && m.inName < clues.length + 1) s -= 0.8;
       if (fit.says && !m.complete) s += fit.says * 2;
+      const slip = !rightHere && slipped(fit);
+      if (slip) s += 1.4;
       // Palabras de más en el nombre («Hostal Alhambra Suites» para «Alhambra») restan un poco
       if (!m.exact && !almost && !typed) s -= Math.min(0.5, more * 0.12);
       if (alias && alias !== p.local && (p.imp ?? 0) < 0.35) s -= 0.5;
       // Se ha dicho qué es, y esto es otra cosa
       if (fit.other && !m.exact) s -= 0.8;
-      if ((m.fuzzy || m.guess) && !m.exact && (clean || (just.length && (m.guess || dMe > 100000)))) s -= 1.6;
+      // (salvo que sea de aquí al lado y el que se llama justo así, de otro país)
+      if ((m.fuzzy || m.guess) && !m.exact && !((slip || (m.fuzzy && (p.imp ?? 0) >= 0.6 && q.key.join('').length >= 8)) && !cleanHome) && (clean || (just.length && (m.guess || dMe > 100000)))) s -= 1.6;
       if (near) {
         // Por nombre, la cercanía ayuda a desempatar pero no gana a un nombre exacto lejano
         s += 0.9 / (1 + dMe / 15000) + 0.4 / (1 + dMe / 150000);
@@ -447,8 +459,11 @@ export function ranked(q: Tokens, raw: string, lists: Place[][], near: LngLat | 
       if (m.fuzzy) s -= 0.25;
       // Lo que se presenta como «es esto»: están todas las palabras (también las siglas) y, si ha habido que adivinar
       // una o corregir erratas, es de por aquí o conocido. Lo demás se enseña como parecido.
-      const known = (p.imp ?? 0) >= 0.35 || here || dMe < 100000;
-      const missed = m.missing.length > 0 && !(alone && known && m.missing.length < 2 && m.inName === most);
+      // (de lo conocido que queda lejos, una palabra corta con una errata no dice nada: «coreo» no es el Titanic)
+      const vagueSlip = (m.fuzzy || (m.guess && anySlip)) && !here && dMe > 100000 && (!!alias || q.key.join('').length < 8);
+      if (vagueSlip) s -= 1;
+      const known = ((p.imp ?? 0) >= 0.35 && !vagueSlip) || here || dMe < 100000;
+      const missed = m.missing.length > 0 && !slip && !(alone && known && m.missing.length < 2 && m.inName === most);
       // «Gran Vía 1»: un hotel en otra calle con un 1 no es esa dirección; el que está justo en ese portal, sí
       const what = tailFree?.key.length ? tailFree : q, door = !numbered || ADDRESS_KINDS.has(p.kind ?? '') || atDoor || match(what, p.name).missing.length === 0;
       const sure = (m.complete || atDoor) && door && !missed && (known || !(m.fuzzy || m.guess));
@@ -499,6 +514,8 @@ function verdict(good: Scored[], part: Scored[], tail: TailPlace | undefined, nu
   // «The Franklin» no es la ciudad de Franklin, y «El Palacio» no tiene por qué ser el estadio al que llaman así
   if (article && PLACE_KINDS.has(a.p.kind ?? '') && !a.f.all.some((n) => fold(n).split(/[^\p{L}\p{N}]+/u).includes(article))) return no('parecido');
   if (a.f.alias && !a.f.tells && !tail) return no('parecido');
+  // «Shushi» es otro nombre de Şuşa, en Azerbaiyán, y también sushi con una letra de más: una palabra corta por la que casi nadie conoce un sitio de fuera
+  if (a.f.alias && !tail && a.f.foreign && fame(a) < 0.87 && /^[\x00-\u024f]{1,7}$/.test(a.f.m.hit.join(''))) return no('fuera');
   const m = a.f.m, slip = m.fuzzy && !m.guess && m.score > 0.9 && (known || (close && !a.f.extra.length));
   if (!whole(a) && !a.f.door) {
     // Un nombre que solo encaja contando la dirección vale si es de aquí o conocido, y no se ha adivinado nada
@@ -651,9 +668,9 @@ export async function placeNamed(env: Env, name: string, near: LngLat | null, si
 /** Lo que se sabe sin red de poblaciones, regiones y países. */
 export const geoOf = (towns: Gazetteer | null): Geo => ({ towns, country: countryNamed, countryName, region: (n) => regionNamed(n) ?? towns?.regions?.named(n)[0] ?? null });
 /** Lo escrito, ya entendido: un tipo de sitio (y dónde), una dirección o un nombre. Lo mismo para el buscador, la voz y los enlaces. */
-export async function understand(text: string, near: LngLat | null, load: () => Promise<Gazetteer | null>): Promise<Intent> {
+export async function understand(text: string, near: LngLat | null, load: () => Promise<Gazetteer | null>, atlas?: Pick<AtlasSet, 'byName'> | null, signal?: AbortSignal): Promise<Intent> {
   const home = near ? countriesAround(near, 3000, 1)[0] ?? 'ES' : 'ES';
-  return settle(parseIntent(text), near, home, geoOf(await load().catch(() => null)));
+  return withHamlet(settle(parseIntent(text), near, home, geoOf(await load().catch(() => null))), near, home, atlas, signal);
 }
 
 /** «avenida», «avnida», «plaza»: una palabra de vía, aunque esté mal escrita. */
@@ -678,6 +695,8 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
   // «Farmacias León» son las de León, «Farmacia Gran» es una farmacia y «cargadores en Francia», todo un país
   const intent = settle(parseIntent(text), near, home, geoOf(towns));
   const q = tokens(intent.kind === 'name' ? intent.text : text);
+  /** Lo mismo, sabiendo además si lo que se ha escrito es una aldea: se averigua a la vez que se busca por nombre. */
+  let shown = intent;
   const lists: Place[][] = [];
   const pending = new Set<string>(), failed: string[] = [], filled = new Map<string, Place>();
   const online = env.online();
@@ -716,12 +735,12 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
   const state = (done: boolean): Progress => {
     const r = ranked(q, intent.text, lists, near, tails(), addressLike, weights);
     return {
-      intent, pending: done ? [] : [...pending], failed: [...new Set(done ? [...failed, ...pending] : failed)], place: tail, done, sure: r.sure, ...(r.why ? { why: r.why } : {}),
+      intent: shown, pending: done ? [] : [...pending], failed: [...new Set(done ? [...failed, ...pending] : failed)], place: tail, done, sure: r.sure, ...(r.why ? { why: r.why } : {}),
       hits: r.hits.map((p) => { const f = filled.get(p.id); return f ? { ...p, address: betterAddress(f.address, p.address), tags: { ...(f.tags ?? {}), ...(p.tags ?? {}) }, osm: f.osm ?? p.osm, live: { ...f.live!, ...(p.live ?? {}), date: f.live!.date } } : p; }),
     };
   };
   const emit = () => !signal?.aborted && onProgress?.(state(over));
-  const finish = () => { over = true; return state(true); };
+  const finish = async () => { await small; over = true; return state(true); };
 
   const ask = (id: string, run: () => Promise<Place[]>): Promise<Place[]> => {
     pending.add(id);
@@ -747,6 +766,7 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
   const townHits = (l: Town[]) => { if (l.length) lists.push(l.slice(0, 4).map(townPlace)); };
   if (towns && intent.kind === 'name' && !addressLike)
     townHits(tail && written ? towns.named(written.head).filter((t) => (tail!.inside ? tail!.inside(t.at) : dist(t.at, tail!.at) < 60000)) : towns.named(intent.text).sort((a, b) => b.pop + b.links * 3000 - a.pop - a.links * 3000));
+  const small = withHamlet(intent, near, home, env.atlas, signal).then((i) => { if (i !== intent) { shown = i; emit(); } }, () => {});
   /** Paquetes de lugares. Si falta el de un país, se dice en `noPack` y se tira de las demás fuentes. */
   const noPack = new Set<string>();
   const packs = (t: Tokens, ccs: string[], at: LngLat | null, radius?: number, loose = false) =>
@@ -846,6 +866,14 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
     await Promise.all(l.map(async (p) => { const f = await env.atlas!.full(p, signal).catch(() => null); if (f) filled.set(p.id, f); }));
     if (l.length) emit();
   };
+  /** Con una errata, lo primero es lo de aquí al lado (o lo de la población que se ha dicho) que se llama casi así. */
+  const alike = async () => {
+    const spot = tail && !tail.guess && !tail.wide ? tail.at : near;
+    if (!env.atlas?.like || !spot || addressLike || intent.kind !== 'name') return;
+    const now = state(false);
+    if (now.sure || now.hits.some((p) => p.quality === 'exact' && (dist(p.at, spot) < 30000 || (p.imp ?? 0) >= 0.35))) return;
+    await ask('lugares', () => env.atlas!.like!(spot === near ? q : tokens(written?.head ?? intent.tail?.head ?? intent.text), spot, { signal, ...(online ? {} : { cells: 60 }) }));
+  };
   const hasComplete = () => rankAll(q, intent.text, lists, near, tails(), addressLike).some((p) => p.quality !== 'partial');
 
   if (!online) {
@@ -854,9 +882,10 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
     if (env.atlas) { if (tail) l.push(packs(tokens(written!.head), [tail.cc!], tail.at)); l.push(packs(q, here.length ? here : [home], near)); }
     if (env.known) l.push(ask('propios', () => env.known!(q)));
     await Promise.all(l);
-    if (opts.deep) { if (!hasComplete()) await village(); if (!hasComplete()) await mistyped(); await rescue(); }
+    if (opts.deep) { await alike(); if (!hasComplete()) await village(); if (!hasComplete()) await mistyped(); await rescue(); }
     if (!lists.flat().length) failed.push('red');
     else await fill();
+    await small;
     return state(true);
   }
 
@@ -909,6 +938,8 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
 
   // Una errata en el nombre del pueblo («Borx, Toledo»)
   if (towns && intent.kind === 'name' && !addressLike && !state(false).hits.some((p) => p.quality === 'exact')) townHits(tail && written ? towns.like(written.head, tail.cc!, (at) => (tail!.inside ? tail!.inside(at) : dist(at, tail!.at) < 60000)) : near ? towns.like(intent.text, home, (at) => dist(at, near) < 250000) : []);
+
+  if (opts.deep) { await alike(); if (signal?.aborted) return state(true); }
 
   // 2. Si nada encaja del todo, o Photon no ha contestado: variantes, más radio, el callejero oficial
   // y Nominatim (que tiene lo de OpenStreetMap aunque Photon esté caído)

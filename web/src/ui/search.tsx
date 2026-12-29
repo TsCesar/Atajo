@@ -16,12 +16,12 @@ import { host, on } from '../native/bridge.ts';
 import { view } from '../map/view.ts';
 import { fmtDist } from '../nav/phrases.ts';
 import { back, editPlan, me, online, openAnyCategory, openPlace, plan, push, say, setHome, setWork, stack, visitTarget, type SearchFor } from '../state/app.ts';
-import { isKind, openAsk, readAsk, sayAsk } from '../state/ask.ts';
+import { isKind, openAsk, placeAt, readAsk, sayAsk } from '../state/ask.ts';
 import { addRecent, saved } from '../state/settings.ts';
 import { addStop } from '../state/nav.ts';
 import type { Place } from '../types.ts';
 import { dist, type LngLat } from '../util/geo.ts';
-import { nearestOf } from '../state/nearby.ts';
+import { nearestOf, preOf } from '../state/nearby.ts';
 import { warmFind } from '../state/warm.ts';
 import { quickCats, SightsHero } from './explore.tsx';
 import { Btn, Icon, PlaceIcon, Row } from './kit.tsx';
@@ -102,11 +102,11 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
   };
 
   /** Cierra el buscador y enseña lo pedido en el mapa y en la lista a la vez. */
-  const leave = (i: Intent) => {
+  const leave = (i: Intent, asked?: string) => {
     input.current?.blur();
     clearTimeout(timer.current); clearTimeout(deepTimer.current); ctl.current?.abort();
     stack.value = stack.value.slice(0, -1);
-    void openAsk(i);
+    void openAsk(i, asked);
   };
 
   /**
@@ -128,36 +128,57 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
     if (!r || q.value.trim() !== text) return;
     // Tras mirar a fondo no hay duda: directamente a su ficha
     if (r.sure && mine.length === 0) return pick(r.hits[0]);
-    // «Hotel Madrid»: si nada se llama así, los hoteles de Madrid
-    if (kinds && i.also && !r.hits.some((h) => h.quality === 'exact')) leave(i.also);
+    // «Hotel Madrid»: si nada se llama así, los hoteles de Madrid. Y si no consta el nombre pedido («Karting GP León»), los de ese tipo de
+    // allí, diciéndolo. Con parecidos a la vista en el mismo sitio, se eligen a mano
+    const a = r.intent.also ?? i.also;
+    if (!kinds || !a) return;
+    const at = placeAt(a) ?? me(), fits = r.hits.filter((h) => h.quality === 'exact' || (h.quality === 'complete' && (!at || dist(h.at, at) < 60000)));
+    if (!(a.loose ? fits.length || !a.where : fits.some((h) => h.quality === 'exact'))) leave(a, a.loose ? text : undefined);
   };
 
   const s = saved.value, m = me(), r = prog.value;
   const typed = q.value.trim();
-  const ask = kinds && r && isKind(r.intent) && !r.intent.visit ? r.intent : null, also = kinds && !ask ? r?.intent.also ?? null : null, action = ask ?? also;
-  // «gasolinera», «farmacias»: lo que se quiere es la de aquí al lado, no las que llevan esa palabra en el nombre
-  const w = ask?.where, kind = ask && (!w || w.kind === 'me') && !ask.brand && !ask.cuisine && m ? ask.category! : '';
-  const nearest = useSignal<{ id: string; l: Place[] } | null>(null);
+  const ask = kinds && r && isKind(r.intent) && !r.intent.visit ? r.intent : null, also = kinds && !ask ? r?.intent.also ?? null : null;
+  // Con algo que se llama justo así, lo de «por si querías decir otra cosa» no hace falta; mientras se busca, se enseña al final
+  const named = !!r?.hits.some((h) => h.quality === 'exact' && (!m || dist(h.at, m) < 60000 || (h.imp ?? 0) >= 0.35)), spare = also && (also.loose || also.guess) && named ? null : also;
+  const action = ask ?? spare;
+  /** Cada cosa que puede querer decir: «chinos», los restaurantes y los bazares. */
+  const senses: Intent[] = action ? [action, ...(action.others ?? []).map((o, k, l) => ({ ...action, category: o.category, cuisine: o.cuisine, others: [{ category: action.category!, ...(action.cuisine ? { cuisine: action.cuisine } : {}) }, ...l.filter((x) => x !== o)] }))] : [];
+  // «gasolinera», «farmacias»: lo que se quiere es la de aquí al lado (o la del sitio que se dice), no las que llevan esa palabra en el nombre
+  const w = action?.where, spot = action && !(also && also.loose && !also.where) ? (!w || w.kind === 'me' ? m : placeAt(action)) : null, key = spot ? senses.map((x) => `${x.category}:${x.cuisine ?? ''}:${x.brand ?? ''}:${x.open ? 1 : 0}${x.needs ?? ''}`).join('|') + `@${spot[0].toFixed(3)},${spot[1].toFixed(3)}` : '';
+  const nearest = useSignal<{ id: string; l: Place[][] } | null>(null);
   useEffect(() => {
-    if (!kind || !m) return void (nearest.value = null);
-    const c = new AbortController();
-    void nearestOf(kind, m, 6, c.signal).then((l) => { if (!c.signal.aborted) nearest.value = { id: kind, l }; }).catch(() => {});
+    if (!key || !spot) return void (nearest.value = null);
+    const c = new AbortController(), n = senses.length > 1 ? 3 : 6, got: Place[][] = senses.map(() => []);
+    senses.forEach((x, k) => void nearestOf(x.category!, spot, n, c.signal, preOf(x)).then((l) => { if (!c.signal.aborted) { got[k] = l; nearest.value = { id: key, l: [...got] }; } }).catch(() => {}));
     return () => c.abort();
-  }, [kind]);
-  const close = kind && nearest.value?.id === kind ? nearest.value.l : [];
+  }, [key]);
+  const groupsOf = key && nearest.value?.id === key ? nearest.value.l : [], close = groupsOf.flat();
   const localOf = (t: string) => (t.length >= 2 ? [...s.favs, ...s.recents, ...myPlaces(t)].filter((p, i, a) => plain(p.name).includes(plain(t)) && a.findIndex((x) => x.id === p.id) === i).slice(0, 2) : []);
   const local = localOf(typed);
-  const hits = r ? [...close, ...r.hits.filter((p) => !close.length || (p.quality === 'exact' && !!m && dist(m, p.at) < 25000 && !close.some((x) => x.id === p.id || (x.name === p.name && dist(x.at, p.at) < 200))))].filter((p) => !local.some((l) => l.id === p.id || (l.name === p.name && dist(l.at, p.at) < 150))) : [];
+  // Con un tipo de sitio, por nombre solo cuenta lo que se llama justo así y está por aquí
+  const hits = r ? r.hits.filter((p) => !ask || (p.quality === 'exact' && !!m && dist(m, p.at) < 25000)).filter((p) => !close.some((x) => x.id === p.id || (x.name === p.name && dist(x.at, p.at) < 200)) && !local.some((l) => l.id === p.id || (l.name === p.name && dist(l.at, p.at) < 150))) : [];
   const good = hits.filter((p) => p.quality !== 'partial'), part = hits.filter((p) => p.quality === 'partial');
   const visit = why === 'go' && r?.intent.visit;
   const away = part[0]?.away;
   const home = countriesAround(m ?? view.center ?? [-3.7, 40.4], 3000, 1)[0] ?? 'ES';
   const groups = byCountry(good, home), split = groups.length > 1 || (groups.length === 1 && !groups[0].home);
   // Con la búsqueda acabada se sabe si hay duda; antes, el aviso iría y vendría
-  const doubt = r?.done && !busy.value && !r.pending.length && good.length > 0 && !r.sure && !local.length && !action && !close.length ? DOUBT[r.why ?? 'parecido'] : '';
+  const doubt = r?.done && !busy.value && !r.pending.length && good.length > 0 && !r.sure && !local.length && !ask ? DOUBT[r.why ?? 'parecido'] : '';
   const nothing = typed && !busy.value && r?.done && !good.length && !local.length && !action && !visit && !err.value;
   const wait = action ? 'Buscando establecimientos cercanos…' : hits.length ? 'Buscando más lugares…' : 'Buscando lugares…';
+  /** «Restaurante Casa Pepe»: si no se entiende todo, los restaurantes de por aquí van detrás de lo que se llama parecido. */
+  const below = !!also && !!also.loose && !also.where && !!r?.hits.some((h) => h.quality === 'exact' || (h.quality !== 'partial' && (!m || dist(h.at, m) < 60000)));
   const row = (p: Place) => <HitRow key={p.id} p={p} at={m} home={home} onClick={() => pick(p)} />;
+  const kindRows = () => senses.map((x, k) => {
+    const c = CATEGORIES.find((y) => y.id === x.category);
+    return (
+      <section key={`${x.category}${x.cuisine ?? ''}`} class="s-kind">
+        <Row class="ask" lead={<i class="dot pink"><PlaceIcon n={c?.icon} /></i>} title={sayAsk(x)} sub={action?.guess ? `Por si querías decir «${action.guess}»` : senses.length > 1 ? 'Verlos todos' : 'En el mapa y en una lista, de más cerca a más lejos'} end={<Icon n="caret-right" s={18} />} onClick={() => leave(x, x.loose ? typed : undefined)} />
+        {(ask || also?.guess || also?.loose) && (groupsOf[k] ?? []).map(row)}
+      </section>
+    );
+  });
   const section = (g: Group) => {
     const all = g.home || open.value.includes(g.cc), l = all ? g.hits : g.hits.slice(0, ABROAD);
     return (
@@ -215,7 +236,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
         {!q.value && [...s.favs, ...s.recents.filter((r) => !s.favs.some((f) => f.id === r.id))].slice(0, 20).map((p) => (
           <Row key={p.id} lead={<i class="dot"><Icon n={s.favs.includes(p) ? 'star' : 'clock-counter-clockwise'} s={18} /></i>} title={p.name} sub={p.address || p.kind} end={m && fmtDist(dist(m, p.at))} onClick={() => pick(p)} />
         ))}
-        {q.value && action && <Row class="ask" lead={<i class="dot pink"><PlaceIcon n={CATEGORIES.find((c) => c.id === action.category)?.icon} /></i>} title={sayAsk(action)} sub="En el mapa y en una lista, de más cerca a más lejos" end={<Icon n="caret-right" s={18} />} onClick={() => leave(action)} />}
+        {q.value && senses.length > 0 && !below && kindRows()}
         {q.value && visit && enabled('explore') && <Row lead={<i class="dot pink"><Icon n="binoculars" s={18} /></i>} title={sayAsk(r!.intent)} sub="Monumentos, museos, naturaleza y planes" end={<Icon n="caret-right" s={18} />} onClick={() => leave(r!.intent)} />}
         {q.value && !online.value && hits.length > 0 && <p class="s-note"><Icon n="wifi-slash" s={16} />Mostrando resultados disponibles sin conexión</p>}
         {q.value && local.map(row)}
@@ -230,6 +251,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
           ? <Row class="sub" lead={<Icon n="caret-down" s={18} />} title={part.length === 1 ? 'Ver otro parecido' : `Ver otros ${part.length} parecidos`} onClick={() => (alike.value = true)} />
           : <p class="s-sep">{away && !good.length ? `No aparece en ${away.town}. En otros sitios:` : good.length ? 'Otros resultados parecidos' : r?.why === 'portal' ? DOUBT.portal : 'No se han encontrado coincidencias exactas. Se parecen:'}</p>)}
         {q.value && (!good.length || alike.value) && part.map(row)}
+        {q.value && senses.length > 0 && below && kindRows()}
         {q.value && (busy.value || !!r?.pending.length) && <p class="s-status" aria-live="polite"><i />{wait}</p>}
         {q.value && !busy.value && m && hits.length > 3 && <p class="s-foot">Distancias en línea recta</p>}
         {err.value && <div class="hint retry"><p>{err.value}</p><Btn n="arrows-clockwise" label="Reintentar" kind="main" onClick={() => void run(q.value, 0, true)} /></div>}
