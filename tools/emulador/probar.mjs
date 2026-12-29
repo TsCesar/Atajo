@@ -14,13 +14,13 @@ const require = createRequire(new URL('../../web/package.json', import.meta.url)
 
 const [apks, out, name] = process.argv.slice(2), PKG = 'app.atajo.eval', rows = [], t00 = Date.now();
 fs.mkdirSync(out, { recursive: true });
-const adb = (...a) => { const r = spawnSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6 }); return (r.stdout ?? '') + (r.status ? r.stderr ?? '' : ''); }, sh = (c) => adb('shell', c), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const adb = (...a) => { const r = spawnSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6, timeout: a[0] === 'install' ? 300000 : 90000 }); return (r.stdout ?? '') + (r.status ? r.stderr ?? '' : ''); }, sh = (c) => adb('shell', c), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const sdk = +sh('getprop ro.build.version.sdk').trim();
 const until = async (f, ms, what) => { const t = Date.now(); for (;;) { try { const x = await f(); if (x) return x; } catch { /* todavía no */ } if (Date.now() - t > ms) throw new Error(`tarda más de ${ms / 1000} s: ${what}`); await wait(500); } };
 let page = null, n = 0, cut = false;
 /** Tras un fallo, el aparato como estaba: de pie, con red y con la aplicación delante. */
 const tidy = async () => { shot('fallo'); sh('settings put system user_rotation 0'); if (cut) await net(true); };
-const shot = (k) => { try { const f = `${out}/${name}-${String(++n).padStart(2, '0')}-${k}.png`; fs.writeFileSync(f, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 })); spawnSync('convert', [f, '-resize', '720x720>', '-quality', '72', f.replace(/png$/, 'jpg')]); fs.rmSync(f); } catch { /* sin captura */ } };
+const shot = (k) => { try { const f = `${out}/${name}-${String(++n).padStart(2, '0')}-${k}.png`; fs.writeFileSync(f, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6, timeout: 60000 })); spawnSync('convert', [f, '-resize', '720x720>', '-quality', '72', f.replace(/png$/, 'jpg')]); fs.rmSync(f); } catch { /* sin captura */ } };
 /**
  * Las imágenes de Android ponen al día por su cuenta los servicios de Google, y al hacerlo el sistema cierra las aplicaciones que tienen
  * abierto un proveedor suyo (WebView usa el de las letras). No es un fallo de la aplicación: se vuelve a abrir y se apunta.
@@ -34,7 +34,8 @@ async function test(title, f, o = {}) {
   if (o.min && sdk < o.min) return;
   if (o.open !== false) await alive().catch(() => {});
   const t = Date.now();
-  try { const info = await f(); rows.push({ title, ok: true, s: (Date.now() - t) / 1000, info: info ?? '' }); console.log('ok  ', title, info ?? ''); }
+  // Un emulador que se queda colgado no se lleva por delante las demás pruebas
+  try { const info = await Promise.race([f(), wait(10 * 60e3).then(() => { throw new Error('El emulador lleva diez minutos sin contestar'); })]); rows.push({ title, ok: true, s: (Date.now() - t) / 1000, info: info ?? '' }); console.log('ok  ', title, info ?? ''); }
   catch (e) { const gone = /has been closed/.test(e.message) ? exits() : ''; await tidy(); rows.push({ title, ok: false, s: (Date.now() - t) / 1000, info: String(e.message).split('\n')[0].slice(0, 300) + (gone ? ` · Android dice: ${gone}` : '') }); console.log('MAL ', title, '·', String(e.message).split('\n').slice(0, 4).join(' ')); }
   shot(title.normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').slice(0, 34).toLowerCase());
   save();
