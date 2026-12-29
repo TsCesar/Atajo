@@ -3,6 +3,7 @@
  * que las unen. Solo salen países que de verdad se pueden descargar. Todo se maneja como una descarga por
  * país, región, zona, municipio o corredor, aunque por dentro sean varios ficheros.
  */
+import { countryAt } from '../api/world.ts';
 import { getJson } from '../api/http.ts';
 import { dataUrl, fromOrigin, hosted } from '../api/origin.ts';
 import { getPointer, LIVE_BASE, type PackInfo } from '../atlas/live.ts';
@@ -31,9 +32,14 @@ export const validDetail = (j: any): j is CountryDetail => j?.v === 2 && typeof 
 let mem: { t: number; w: World } | null = null;
 /** El catálogo publicado es de un formato que esta versión no entiende: hay que actualizar la app para descargar más. */
 export const tooNew = signal(false);
-/** Catálogo: al momento lo guardado y, si es viejo, el nuevo. */
-export async function loadWorld(force = false): Promise<{ world: World | null; cached: boolean }> {
+type Loaded = { world: World | null; cached: boolean };
+let asking: Promise<Loaded> | null = null;
+/** Catálogo: al momento lo guardado y, si es viejo, el nuevo. Lo piden varias partes de una pantalla a la vez: se baja una sola. */
+export async function loadWorld(force = false): Promise<Loaded> {
   if (mem && !force && Date.now() - mem.t < 3600e3) return { world: mem.w, cached: false };
+  return (asking ??= askWorld().finally(() => { asking = null; }));
+}
+async function askWorld(): Promise<Loaded> {
   try {
     const w = await fromOrigin(`${WORLD_BASE}mapas.json`, (u) => getJson(u, { timeout: 12000 }));
     tooNew.value = (w?.v ?? 0) > 2;
@@ -142,8 +148,9 @@ export function zonesOfRegion(d: CountryDetail, r: Region, towns: LngLat[]): Wor
 export const sizeOf = (z: WorldZone) => Object.values(z.files).reduce((s, f) => s + f[1], 0);
 /** País publicado y zona de un punto. */
 export async function zoneAt(at: LngLat): Promise<{ country: WorldCountry; detail: CountryDetail; zone: WorldZone } | null> {
-  const { world } = await loadWorld();
-  for (const c of (world?.paises ?? []).filter((p) => at[0] >= p.b[0] && at[0] <= p.b[2] && at[1] >= p.b[1] && at[1] <= p.b[3]).sort((a, b) => (a.b[2] - a.b[0]) * (a.b[3] - a.b[1]) - (b.b[2] - b.b[0]) * (b.b[3] - b.b[1]))) {
+  const { world } = await loadWorld(), own = countryAt(at);
+  // Primero, el país donde cae el punto: el recuadro de Francia, con ultramar, abarca León
+  for (const c of (world?.paises ?? []).filter((p) => at[0] >= p.b[0] && at[0] <= p.b[2] && at[1] >= p.b[1] && at[1] <= p.b[3]).sort((a, b) => Number(b.cc === own) - Number(a.cc === own) || (a.b[2] - a.b[0]) * (a.b[3] - a.b[1]) - (b.b[2] - b.b[0]) * (b.b[3] - b.b[1]))) {
     const d = await loadCountry(c), z = d?.zonas.filter((x) => zoneHas(x, at)).sort((a, b) => (a.b[2] - a.b[0]) - (b.b[2] - b.b[0]))[0];
     if (d && z) return { country: c, detail: d, zone: z };
   }

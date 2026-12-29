@@ -86,7 +86,7 @@ aparecer, se ofrece marcarlo en el mapa o avisar en OpenStreetMap.
 correcto y la distancia admitida (negocios, monumentos, direcciones, erratas, abreviaturas, códigos
 postales, pueblos y coordenadas), desde el punto de partida indicado (León, Madrid, Valencia…), y 3
 búsquedas por categoría en todo el municipio de León. Cada búsqueda se hace con la RC1 (copia exacta de
-su algoritmo, [`rc1.ts`](../../tools/search-bench/rc1.ts)) y con la RC2, en la misma ejecución y contra los
+su algoritmo, [`rc1.ts`](https://github.com/TsCesar/Atajo/blob/93cb17a/tools/search-bench/rc1.ts)) y con la RC2, en la misma ejecución y contra los
 mismos servicios. Un acierto «a la primera» es que el sitio correcto salga el primero; «top 5», entre los
 cinco primeros. «Falso exacto» es un primer resultado marcado como exacto o completo que no es el sitio
 buscado.
@@ -182,6 +182,7 @@ Proveedores comerciales (Google Places, TomTom, Foursquare): estudiados con prec
 ```bash
 # En GitHub: Actions → «Banco de pruebas del buscador» → Run workflow (o un cambio en web/src/search/)
 # En un ordenador con acceso a los servicios, desde la raíz del repositorio:
+# (retirado en la RC4; está en la rama develop/v2.0-rc3)
 node --experimental-strip-types --no-warnings tools/search-bench/bench.ts banco.json
 # BANCO_MAX=5 para probar solo los primeros casos
 ```
