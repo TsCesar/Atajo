@@ -1,1 +1,3 @@
-registros3.py
+capturas.sh
+electrico.sh
+mundo.sh
