@@ -216,11 +216,18 @@ export function wordScore(q: string, t: string, prefix = true): number {
   return 0;
 }
 
+/** Accidentes del terreno. En el nombre de un negocio son su nombre («Hotel Monte Igueldo»); en el de un monte dicen qué es. */
+const NATURE = {
+  monte: 'mount mont mountain cerro pico cumbre peak gipfel gora tepe tepesi dagi vrh varful varf hill puig cima montana', isla: 'island isle ile isola ilha insel eiland illa ostrov pulau nisida nisi adasi islote islet',
+  lago: 'lake lac jezioro jezero loch lough laguna golu danau estany embalse pantano reservoir stausee', rio: 'river riviere fiume fluss reka nehri sungai oued wadi', cascada: 'waterfall waterfalls wasserfall cascata cachoeira catarata cataratas', cueva: 'cave caves grotte hohle grotta gruta cova', valle: 'valley vallee tal',
+};
 /** Qué es, dicho en otros idiomas: «gare de X», «X station» y «Bahnhof X» son la estación de X. */
 const TYPES: Record<string, string> = Object.fromEntries(Object.entries({
+  ...NATURE,
   estacion: 'station gare bahnhof hauptbahnhof stazione estacio estacao stasjon stacja nadrazi apeadero apeadeiro baixador halt haltepunkt', aeropuerto: 'airport aeroport flughafen aeroporto lufthavn flygplats lotnisko luchthaven', iglesia: 'church eglise kirche chiesa igreja esglesia kerk', catedral: 'cathedral cathedrale dom duomo se',
   museo: 'museum musee museu muzeum', restaurante: 'restaurant ristorante', farmacia: 'pharmacy pharmacie apotheke', hospital: 'hopital krankenhaus ospedale', colegio: 'school ecole schule scuola escola', biblioteca: 'library bibliotheque bibliothek', parque: 'park parc parco',
   playa: 'beach plage strand spiaggia platja praia', castillo: 'castle chateau schloss castello castell castelo fortaleza fortress festung burg forteresse fortezza alcazaba ciudadela citadel', puente: 'bridge pont brucke ponte', supermercado: 'supermarket supermarche supermarkt supermercat', panaderia: 'bakery boulangerie', mezquita: 'mosque mosquee moschee', teatro: 'theatre theater teatre',
+  tren: 'train railway rail ferrocarril ferroviaria ferroviario ferroviaire bahn eisenbahn treno trem jernbane',
   mercado: 'market marche markt mercato mercat', plaza: 'square platz piazza praca placa', torre: 'tower tour turm', universidad: 'university universite universitat universita', estadio: 'stadium stade stadion stadio', peluqueria: 'hairdresser coiffeur friseur', palacio: 'palace palais palazzo palau',
 }).flatMap(([es, l]) => [[es, es], ...l.split(' ').map((w) => [w, es])]));
 
@@ -248,6 +255,8 @@ export interface Match {
   half: boolean;
   /** las buscadas que están en el nombre */
   hit: string[];
+  /** de esas, las que solo se parecen («Llieda» y «Yeda») */
+  soft: string[];
   /** las del nombre que nadie ha pedido («One» y «Vanderbilt», de «Summit One Vanderbilt», al buscar «The Summit») */
   spare: string[];
 }
@@ -265,8 +274,8 @@ export function match(q: Tokens, name: string | string[], extra: string | (() =>
   const nt = typeof name === 'string' ? tokens(name).all : name;
   let et: string[] | null = null;
   const side = () => (et ??= typeof extra === 'string' ? tokens(extra).all : extra());
-  if (!q.key.length) return { score: 0, complete: false, exact: false, fuzzy: false, guess: false, half: false, inName: 0, missing: [], lost: [], hit: [], spare: [] };
-  const hit: string[] = [], lost: string[] = [];
+  if (!q.key.length) return { score: 0, complete: false, exact: false, fuzzy: false, guess: false, half: false, inName: 0, missing: [], lost: [], hit: [], soft: [], spare: [] };
+  const hit: string[] = [], soft: string[] = [], lost: string[] = [];
   let got = 0, total = 0, inName = 0, fuzzy = false, guess = false, half = false;
   const missing: string[] = [];
   // Cada palabra del nombre responde por una sola de las buscadas: «Artve Art Gallery» no es «Galería de Arte»
@@ -288,7 +297,7 @@ export function match(q: Tokens, name: string | string[], extra: string | (() =>
       if (best < 0.85) fuzzy = true;
       // Una errata de dos letras («concha»/«contra») suma, pero no basta para dar el nombre por completo
       if (best >= 0.75) {
-        if (!minor(w) && !STREET_WORDS.has(w)) { inName++; hit.push(w); }
+        if (!minor(w) && !STREET_WORDS.has(w)) { inName++; hit.push(w); if (best < 0.85) soft.push(w); }
       } else if (!minor(w)) missing.push(w);
       return;
     }
@@ -307,13 +316,15 @@ export function match(q: Tokens, name: string | string[], extra: string | (() =>
   const exact = a.length > 0 && a.length === b.length && a.every((w, i) => b[i] === w);
   const significant = q.key.some((w) => !minor(w) && !STREET_WORDS.has(w));
   const spare = [...new Set(nt.filter((w, j) => !used.has(j) && !STOP.has(w) && !NOISE.has(w) && !minor(w) && !STREET_WORDS.has(w)))];
-  return { score: total ? got / total : 0, complete: !missing.some((w) => !minor(w)) && (inName > 0 || !significant), exact, fuzzy, guess, half, inName, missing, lost, hit, spare };
+  return { score: total ? got / total : 0, complete: !missing.some((w) => !minor(w)) && (inName > 0 || !significant), exact, fuzzy, guess, half, inName, missing, lost, hit, soft, spare };
 }
 
 /** «estación», «gare», «airport»: una palabra que dice qué es. */
 export const isTypeWord = (w: string) => !!own(TYPES, w);
+/** «monte», «island», «lago»: también lo dice, pero solo en un monte, una isla o un lago. */
+export const isNature = (w: string) => !!own(TYPES, w) && own(TYPES, w)! in NATURE;
 /** ¿Dice esa palabra qué es el sitio? «station», de una estación de tren; «gare», también. */
-export const sameKind = (w: string, kind: string) => { const t = own(TYPES, w); return !!t && tokens(kind).all.some((x) => own(TYPES, x) === t); };
+export const sameKind = (w: string, kind: string) => { const t = own(TYPES, w), l = tokens(kind).all; return (!!t || w.length > 3) && l.some((x) => x === w || (!!t && own(TYPES, x) === t)); };
 /** «Edgware station» es la estación que se llama Edgware: del nombre solo falta la palabra que dice qué es, y lo es. */
 export const typedAs = (q: Tokens, name: string, kind: string) => { const rest = [...new Set(q.key)].filter((w) => !sameKind(w, kind)), n = [...new Set(tokens(name).key)]; return rest.length > 0 && rest.length < new Set(q.key).size && rest.length === n.length && rest.every((w) => n.includes(w)); };
 

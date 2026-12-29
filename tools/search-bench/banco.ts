@@ -183,7 +183,8 @@ async function inData(c: Case): Promise<boolean | null> {
   if (!c.nombre && !c.nombres?.length) return null;
   const { M } = vs.rc4, net = new Net(), opened = new Map<string, unknown>(), { LAYERS } = await import('../../web/src/atlas/format.ts');
   const atlas = new M.AtlasSet(async (cc: string) => (pointer[cc] ? opened.get(cc) ?? opened.set(cc, { cc, file: M.fileOf(M.keyOf(pointer[cc].f, pointer[cc].mas?.f), (k: string) => source(net, k)), ver: pointer[cc].v }).get(cc) : null));
-  const fits = (p: any) => good(c, { name: p.name, at: p.at, tags: { alt_name: p.alt ?? '' } } as unknown as Place);
+  // Con su nombre: que haya un «Food Mart» cerca no es que esté «Choice Food Mart»
+  const own = (c.nombres ?? []).map((n) => tokens(n)), fits = (p: any) => good(c, { name: p.name, at: p.at, tags: { alt_name: p.alt ?? '' } } as unknown as Place) && (!!c.nombre || [p.name, ...(p.alt ?? '').split('|')].some((x: string) => x && own.some((t) => { const m = match(t, x, ''); return m.score >= 0.8 && m.missing.length === 0; })));
   try {
     const { finder } = await atlas.scan(LAYERS.filter((l) => (l as string) !== 'camion'), fits, { kind: 'near', at: c.en, max: Math.min(30000, c.km * 1000) });
     await finder.next(1, { budget: 4000 }); if (finder.all.length) return true;

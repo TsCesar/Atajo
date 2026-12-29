@@ -85,15 +85,36 @@ export function fromNominatim(j: any): Place[] {
   });
 }
 
-/** "40.4168, -3.7038", "40,4168 -3,7038" o un enlace de mapa con coordenadas. */
+const DEG = String.raw`(\d{1,3}(?:\.\d+)?)\s*°?(?:\s*(\d{1,2}(?:\.\d+)?)\s*')?(?:\s*(\d{1,2}(?:\.\d+)?)\s*")?`, BARE = String.raw`(\d{1,3})\s+(\d{1,2}(?:\.\d+)?)(?:\s+(\d{1,2}(?:\.\d+)?))?`, HEMI = '([NSEWO])';
+const WITH_LETTER = [DEG, BARE].flatMap((d) => [`${d}\\s*${HEMI}[\\s,;/]*${d}\\s*${HEMI}`, `${HEMI}\\s*${d}[\\s,;/]*${HEMI}\\s*${d}`]).map((x) => new RegExp(`^${x}$`));
+/** Grados con su letra (N, S, E, W u O), con minutos y segundos o sin ellos: 48°50'3.6"N 2°20'59"E, N 42.5987 W 5.5671, 42° 35,922' N 5° 34' O. */
+function lettered(s: string): LngLat | null {
+  const t = s.trim().toUpperCase().replace(/[’‘´`′]/g, "'").replace(/[”“″]|''/g, '"').replace(/[º˚]/g, '°').replace(/(\d),(\d)/g, '$1.$2');
+  // «50 S 100 E» también es una dirección de Salt Lake City: sin grados, decimales ni minutos no se toma por coordenadas
+  if (!/[°'"]|\d\.\d|\d\s+\d/.test(t)) return null;
+  for (const [i, re] of WITH_LETTER.entries()) {
+    const m = re.exec(t);
+    if (!m) continue;
+    const two = i % 2 ? [[m[1], m[2], m[3], m[4]], [m[5], m[6], m[7], m[8]]] : [[m[4], m[1], m[2], m[3]], [m[8], m[5], m[6], m[7]]], out: { lat?: number; lng?: number } = {};
+    for (const [h, d, min, sec] of two) {
+      if ((min && (d.includes('.') || +min >= 60)) || (sec && (min?.includes('.') || +sec >= 60))) return null;
+      const v = (+d + +(min ?? 0) / 60 + +(sec ?? 0) / 3600) * (/[SWO]/.test(h) ? -1 : 1);
+      out[/[NS]/.test(h) ? 'lat' : 'lng'] = v;
+    }
+    return out.lat !== undefined && out.lng !== undefined && Math.abs(out.lat) <= 90 && Math.abs(out.lng) <= 180 ? [+out.lng.toFixed(6), +out.lat.toFixed(6)] : null;
+  }
+  return null;
+}
+
+/** "40.4168, -3.7038", "40,4168 -3,7038", con letras y minutos (48°50'3.6"N 2°20'59"E) o un enlace de mapa con coordenadas. */
 export function parseCoords(q: string): LngLat | null {
   const s = decodeURIComponent(q.trim().replace(/%(?![0-9a-f]{2})/gi, '%25'));
   const link =
     /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(s) ?? /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(s) ??
     /[?&](?:q|query|ll|daddr|destination|center|mlat)=(?:loc:)?(-?\d+\.\d+)(?:,\s*|.*?mlon=)(-?\d+\.\d+)/.exec(s) ??
     /^geo:(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/.exec(s);
-  const m = link ?? /^(-?\d{1,2}[.,]\d{2,})\s*[,;\s]\s*(-?\d{1,3}[.,]\d{2,})$/.exec(s);
-  if (!m) return null;
+  const m = link ?? /^(-?\d{1,2}[.,]\d{2,})°?\s*[,;\s]\s*(-?\d{1,3}[.,]\d{2,})°?$/.exec(s);
+  if (!m) return lettered(s);
   const lat = parseFloat(m[1].replace(',', '.')), lng = parseFloat(m[2].replace(',', '.'));
   return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat || lng) ? [lng, lat] : null;
 }

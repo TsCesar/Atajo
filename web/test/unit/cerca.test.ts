@@ -1,0 +1,90 @@
+/** Lo que enseñó el primer juego precintado de la RC4 al abrirlo: cómo se dicen las ciudades, y qué va antes entre lo cercano y lo lejano. */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { test } from 'node:test';
+import type { Place } from '../../src/types.ts';
+import { geoOf, muniTails, ranked, type TailPlace } from '../../src/search/engine.ts';
+import { Gazetteer } from '../../src/search/gazetteer.ts';
+import { parseIntent, settle } from '../../src/search/intent.ts';
+import { WorldRegions } from '../../src/search/regions.ts';
+import { match, tokens } from '../../src/search/text.ts';
+
+type P = [number, number];
+const json = (f: string) => JSON.parse(fs.readFileSync(new URL(`../../public/${f}`, import.meta.url), 'utf8')), G = new Gazetteer(json('ciudades.json'), new WorldRegions(json('regiones.json')));
+const MADRID: P = [-3.7038, 40.4168], PARIS: P = [2.3522, 48.8566], NEAR = (at: P, km: number): P => [at[0] + km / (111.2 * Math.cos((at[1] * Math.PI) / 180)), at[1]];
+const place = (name: string, at: P, o: Partial<Place> = {}): Place => ({ id: `${name}@${at.map((x) => x.toFixed(2))}`, name, at, kind: 'Restaurante', icon: 'restaurant', src: ['atlas'], conf: 0.9, ...o });
+const ask = (q: string, l: Place[], from: P = MADRID, tail?: TailPlace, address = false) => { const r = ranked(tokens(q), q, [l], from, tail, address); return { first: r.hits[0], sure: r.sure, why: r.why, names: r.hits.map((p) => p.name) }; };
+const kind = (q: string) => { const i = settle(parseIntent(q), MADRID, 'ES', geoOf(G)); return [i.kind, i.where && 'name' in i.where ? i.where.name ?? null : null] as const; };
+
+test('las ciudades, como las llama la gente: Castellón, Jerez, Talavera o Santiago', () => {
+  const best = (n: string, at: P = MADRID) => G.best(n, at)?.name;
+  for (const [n, full] of [['Castellón', 'Castellón de la Plana'], ['Castelló', 'Castellón de la Plana'], ['Jerez', 'Jerez de la Frontera'], ['Talavera', 'Talavera de la Reina'], ['Santiago', 'Santiago de Compostela'], ['Alcalá', 'Alcalá de Henares'], ['Aranda', 'Aranda de Duero']]) assert.equal(best(n), full);
+  // Quien se llama justo así y es una ciudad se queda con su nombre; y una palabra corriente no es una ciudad
+  assert.equal(best('San Sebastián'), 'San Sebastián'); assert.notEqual(best('Puerto'), 'Puerto de la Cruz'); assert.equal(best('Roma'), 'Roma'); assert.equal(best('Laredo'), 'Laredo'); assert.equal(G.best('Laredo', MADRID)?.cc, 'ES');
+  // Desde Chile, Santiago es el de Chile
+  assert.equal(G.best('Santiago', [-70.67, -33.45])?.cc, 'CL');
+});
+test('«en Granada» es la ciudad de aquí, y no el país del Caribe; «en Cuba», el país', () => {
+  assert.equal(G.tail('Hospital Real en Granada', MADRID, 'ES')?.town.cc, 'ES'); assert.equal(G.tail('hotel Nacional en Cuba', MADRID, 'ES')?.town.cc, 'CU');
+  assert.deepEqual(kind('restaurantes en Granada'), ['category', 'Granada']); assert.deepEqual(kind('hoteles en Talavera'), ['category', 'Talavera de la Reina']);
+});
+test('el nombre entero de una población no es un tipo de sitio en otra', () => {
+  assert.deepEqual(kind('El Barco de Ávila'), ['name', null]); assert.deepEqual(kind('quiero ir a El Barco de Ávila'), ['name', null]); assert.deepEqual(kind('Puerto de la Cruz'), ['name', null]);
+  assert.deepEqual(kind('farmacias de Ávila'), ['category', 'Ávila']); assert.deepEqual(kind('veterinario de Mansilla de las Mulas'), ['category', 'Mansilla de las Mulas']);
+});
+test('una población con una errata, por cualquiera de sus nombres', () => {
+  assert.equal(G.like('Llieda', 'ES')[0]?.name, 'Lérida'); assert.equal(G.like('Brcelona', 'ES')[0]?.name, 'Barcelona'); assert.ok(muniTails('x', [], null).length === 0);
+});
+
+test('lo que hay al lado va antes que lo que se llama igual a cientos de kilómetros', () => {
+  const near = place('Hassoun Traiteur', NEAR(PARIS, 6)), far = place('Hassoun', [8.26, 49.96], { kind: 'Concesionario', icon: 'car' });
+  assert.equal(ask('hassoun', [far, near], PARIS).first.name, 'Hassoun Traiteur');
+  // Lo conocido no se queda atrás por estar lejos
+  assert.equal(ask('Alhambra', [place('Alhambra', NEAR(MADRID, 3)), place('Alhambra', [-3.588, 37.176], { kind: 'Palacio', imp: 0.95 })]).first.kind, 'Palacio');
+});
+test('el único que se llama así, en otro país o a cientos de kilómetros y sin haber dicho dónde: se enseña y no se da por hecho', () => {
+  assert.deepEqual([ask('Industry', [place('Industry', [-2.59, 51.47])]).why, ask('Industry', [place('Industry', NEAR(MADRID, 5))]).sure], ['fuera', true]);
+  assert.equal(ask('Casa Rufo Llanes', [place('Casa Rufo Llanes', NEAR(MADRID, 320))]).why, 'fuera', 'un negocio a 320 km');
+  // Un pueblo de aquí, un sitio conocido o un código postal de un callejero oficial sí
+  assert.equal(ask('Villaturiel', [place('Villaturiel', [-5.48, 42.53], { kind: 'Pueblo', icon: 'town' })]).sure, true);
+  assert.equal(ask('Alhambra', [place('Alhambra', [-3.588, 37.176], { kind: 'Palacio', imp: 0.95 })]).sure, true);
+  assert.equal(ask('BL6 4HQ', [place('BL6 4HQ', [-2.49, 53.56], { kind: 'Lugar', src: ['oficial'] })]).sure, true);
+});
+test('«estación Osorno», «estación de tren de Santa Lucía»: la de aquí, y no las de una ciudad de Chile o de un país', () => {
+  const st = (name: string, at: P, town = '') => place(name, at, { kind: 'Estación de tren', icon: 'rail', address: town });
+  const osorno: TailPlace = { name: 'Osorno', at: [-73.136, -40.574], cc: 'CL', town: true, strong: true, r: 6000, said: ['osorno'] };
+  const r = ask('estación Osorno', [st('Estación Osorno', [-73.14, -40.57], 'Osorno'), st('Osorno', [-4.357, 42.414], 'Osorno la Mayor')], MADRID, osorno); assert.deepEqual([r.first.at[1], r.sure], [42.414, true]);
+  const lc: TailPlace = { name: 'Santa Lucía', at: [-60.98, 13.9], cc: 'LC', town: true, strong: true, wide: true, r: 0, said: ['santa', 'lucia'], inside: (at) => at[0] < -60 && at[0] > -62 };
+  const s = ask('estación de tren de Santa Lucía', [st('Venezia Santa Lucia', [12.32, 45.44], 'Venecia'), st('Santa Lucía', [-5.64, 42.875], 'La Pola de Gordón')], MADRID, lc); assert.equal(s.first.name, 'Santa Lucía');
+  // Si se ha dicho el país, es allí
+  assert.equal(ask('estación Osorno, Chile', [st('Estación Osorno', [-73.14, -40.57], 'Osorno'), st('Osorno', [-4.357, 42.414])], MADRID, { ...osorno, land: true, said: ['osorno', 'chile'] }).first.at[1], -40.57);
+});
+test('«railway station de Sées», «train station Cuevas»: qué es, en otros idiomas', () => {
+  const st = place('Cuevas', NEAR(MADRID, 30), { kind: 'Estación de tren', icon: 'rail' });
+  for (const q of ['train station Cuevas', 'railway station Cuevas', 'estación de tren de Cuevas', 'gare Cuevas']) { const r = ask(q, [place('Bar Estación', NEAR(MADRID, 2), { kind: 'Bar' }), st]); assert.deepEqual([r.first.name, r.sure], ['Cuevas', true], q); }
+});
+test('un monte, una isla o un lago, con la palabra de cada idioma; en el nombre de un hotel es parte del nombre', () => {
+  const lake = place('Jamno', [16.1, 54.3], { kind: 'Lago', icon: 'water' });
+  for (const q of ['Jezioro Jamno', 'Lago Jamno', 'Lake Jamno']) assert.equal(ask(q, [lake]).first.quality === 'partial', false, q);
+  const r = ask('Pan de Azúcar', [place('Hotel Monte Pan de Azúcar', NEAR(MADRID, 2), { kind: 'Hotel', icon: 'lodging' })]); assert.equal(r.sure, false, '«Monte» también es su nombre');
+});
+test('quien se llama justo así va antes que una errata de algo conocido', () => {
+  const airport = place('Aeropuerto Internacional Salgado Filho', [-51.17, -29.99], { kind: 'Aeropuerto', icon: 'airport', imp: 0.7, address: 'Porto Alegre, Brasil' });
+  assert.equal(ask('Porto Fino', [airport, place('Porto Fino', [3.12, 42.25])]).first.name, 'Porto Fino');
+});
+test('el portal 46 de un callejero no se junta con la calle, aunque diga «46 accB»', () => {
+  const st = (name: string, km: number, k: string, src: string) => place(name, NEAR([-5.997, 37.389], km), { kind: k, address: 'Sevilla', src: [src] });
+  const r = ask('Calle Carlos Cañal 46', [st('Calle Carlos Cañal', 0, 'Calle', 'osm'), st('Calle Carlos Cañal, 46 accB', 0.1, 'Dirección', 'cartociudad')], [-5.99, 37.38], undefined, true); assert.equal(r.first.name, 'Calle Carlos Cañal, 46 accB'); assert.equal(r.sure, true);
+});
+test('un palacio de aquí al lado que lleva el nombre de un pueblo no está en ese pueblo', () => {
+  const tail: TailPlace = { name: 'Castellfort', at: [-0.19, 40.5], cc: 'ES', town: true, r: 5000, said: ['castellfort'] }, V: P = [-0.3763, 39.4699];
+  const r = ask('Palau del Marqués de Castellfort', [place('Palacio del Marqués de la Figuera', [-0.34, 40.64], { kind: 'Castillo' }), place('Palacio del Marqués de Castellfort', NEAR(V, 1), { kind: 'Palacio' })], V, tail); assert.equal(r.first.name, 'Palacio del Marqués de Castellfort');
+});
+test('parecidos: lo lejano que solo coincide en palabras corrientes no se enseña', () => {
+  const w = new Map([['gobo', 14], ['health', 4.7], ['clinic', 5]]), at: P = [3.27, 8.97];
+  const r = ranked(tokens('Gobo Health Clinic'), 'Gobo Health Clinic', [[place('Lou Ruvo Center for Brain Health', [-115.15, 36.17], { kind: 'Clínica', imp: 0.3 }), place('Kaiama Health Clinic', NEAR(at, 30), { kind: 'Clínica' })]], at, undefined, false, w);
+  assert.deepEqual(r.hits.map((p) => p.name), ['Kaiama Health Clinic']); assert.equal(r.sure, false);
+});
+test('lo que solo se parece cuenta la mitad de lo que dice esa palabra', () => {
+  assert.deepEqual(match(tokens('Poal Llieda'), 'Aeropuerto de Yeda').soft, ['llieda']); assert.deepEqual(match(tokens('Poal Lleida'), 'Poal Lleida').soft, []);
+});

@@ -31,7 +31,7 @@ const HINT: Record<SearchFor, string> = { go: 'Calle, sitio, ciudad o tipo de si
 const OFFLINE = 'Sin conexión no aparece nada con ese nombre. Puedes elegir uno de tus sitios guardados o mantener el dedo sobre el mapa.';
 const FAILED = 'No se ha podido completar la búsqueda. Comprueba la conexión y vuelve a intentarlo.';
 /** El primero no es seguro que sea lo que se busca: se enseña, pero diciéndolo. */
-const DOUBT: Record<Doubt, string> = { varios: 'Hay varios que se llaman así. Elige el tuyo:', parecido: 'Puede que busques uno de estos:', portal: 'No consta ese número. Lo más cercano en esa calle:', lejos: 'No aparece donde dices. En otros sitios:' };
+const DOUBT: Record<Doubt, string> = { varios: 'Hay varios que se llaman así. Elige el tuyo:', parecido: 'Puede que busques uno de estos:', portal: 'No consta ese número. Lo más cercano en esa calle:', lejos: 'No aparece donde dices. En otros sitios:', fuera: 'Cerca de ti no hay ninguno con ese nombre. Más lejos:' };
 /** Cuántos se ven de cada país que no es este antes de pedir más. */
 const ABROAD = 4;
 

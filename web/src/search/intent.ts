@@ -222,6 +222,7 @@ const FIRM_NAME = (id: string) => { const c = catOf(id); return /^(repair|winery
 
 /** Lo que hace falta del nomenclátor para saber si algo es una población (search/gazetteer.ts). */
 interface Towns {
+  named(name: string): { cc: string; pop: number }[];
   best(name: string, near: LngLat | null, cc?: string | null): { name: string; at: LngLat; cc: string; pop: number; links: number } | null;
   tail(text: string, near: LngLat | null, nearCc?: string | null): { town: { name: string; at: LngLat; cc: string; whole?: { name: string } }; head: string; country?: string } | null;
 }
@@ -262,6 +263,11 @@ export function settle(i: Intent, near: LngLat | null, home: string, g: Geo): In
     return at ? { ...i, where: at } : /^\s*turismo\b/i.test(i.raw) ? { ...i, visit: undefined, family: undefined, kind: 'name', where: undefined, text: i.raw.trim() } : i;
   }
   const t = i.typed;
+  // «El Barco de Ávila», «Baños de Montemayor»: todo lo escrito es el nombre de una población, y no un tipo de sitio en otra
+  if (i.kind === 'category' && t?.rest && !i.brand && g.towns) {
+    const said = i.raw.trim().replace(/^[¿¡\s]+|[?!\s]+$/g, '').replace(LEAD, '').trim();
+    if (g.towns.named(said).some((x) => x.cc === home || x.pop >= 20000)) return { raw: i.raw, kind: 'name', text: said };
+  }
   if (i.kind === 'category') {
     if (i.where?.kind === 'region' && i.where.name && !i.where.cc) { const r = g.region?.(i.where.name); return r ? { ...i, where: { kind: 'region', ...r } } : { ...i, where: { kind: 'place', name: i.where.name } }; }
     if (i.where?.kind !== 'place' || i.where.at) return i;

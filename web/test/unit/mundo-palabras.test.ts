@@ -57,7 +57,9 @@ test('índice mundial: dice en qué países hay sitios con esas palabras, y la q
 });
 test('búsqueda: un restaurante de Nápoles sale desde Madrid sin ningún buscador ajeno', async () => {
   const r = await runSearch(env({ words: async () => world() }), 'Trattoria Zi Teresa', { near: MADRID, deep: true });
-  assert.equal(r.hits[0]?.name, 'Trattoria Zì Teresa'); assert.equal(r.sure, true);
+  // Es el único que se llama así, pero está a 1.700 km y no se ha dicho dónde: se enseña, y no se abre sin preguntar
+  assert.equal(r.hits[0]?.name, 'Trattoria Zì Teresa'); assert.deepEqual([r.sure, r.why], [false, 'fuera']);
+  const said = await runSearch(env({ words: async () => world() }), 'Trattoria Zi Teresa Napoli', { near: MADRID, deep: true }); assert.equal(said.hits[0]?.name, 'Trattoria Zì Teresa');
   const no = await runSearch(env(), 'Trattoria Zi Teresa', { near: MADRID, deep: true }); assert.ok(!no.hits.some((h) => h.name === 'Trattoria Zì Teresa'), 'sin el índice no debería salir');
 });
 test('búsqueda: escribiendo no se abren paquetes de otros países; al pulsar Buscar, sí', async () => {

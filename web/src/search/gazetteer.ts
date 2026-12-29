@@ -3,7 +3,7 @@
  * municipios de España; Wikidata, CC0, y las que allí faltaban, de los paquetes de lugares, ODbL). Reconoce sin red «… de Córdoba», «Burger King Astorga» u «hoteles en
  * Lisboa», y sirve para proponer otro municipio u otro país al escribir.
  */
-import { countryBox, countryName, countryNamed } from '../api/world.ts';
+import { countryAt, countryBox, countryName, countryNamed } from '../api/world.ts';
 import { dist, type LngLat } from '../util/geo.ts';
 import { inRegion, regionNamed, WorldRegions as Regions, type Region, type WorldRegions } from './regions.ts';
 import { bare, edits, fold, STOP } from './text.ts';
@@ -15,6 +15,8 @@ export interface Tail { town: Town; /** lo buscado sin la población */ head: st
 const squash = (s: string) => bare(s).replace(/[^a-z0-9ñ|\n]+/g, ' ');
 const ARTICLES = ['', 'la ', 'el ', 'los ', 'las ', 'a ', 'o ', 'l '];
 
+/** Palabras por las que empiezan muchos nombres y que solas no son el de ninguna: «Puerto» no es Puerto de la Cruz. */
+const NOUN = new Set('puerto villa pueblo campo casa casas castro costa real rio sierra pena fuente fuentes banos cabeza santo santa nuestra nueva nuevo gran alto alta barrio plaza parque centro estacion mercado torre torres castillo puente playa monte montes isla islas valle lago cueva cuevas hospital iglesia colegio museo palacio teatro estadio molino molinos huerta huertas camino carretera calle avenida paseo venta ventas cabo punta bahia'.split(' '));
 /** Lo que va detrás es el nombre de un santo, y no una ciudad. */
 const SAINT = /^(san|santa|santo|sant|sao|saint|sainte|sankt|sveti|sveta|ste?)$/;
 export class Gazetteer {
@@ -72,10 +74,23 @@ export class Gazetteer {
     const ids = new Set(['', 'la ', 'el ', 'los ', 'las '].flatMap((a) => this.scan(`|${a}${w}`, 400)));
     return [...ids].map((i) => this.town(i)).map((t) => ({ t, s: weight(t, near) + (fold(t.name) === w ? 2 : 0) })).sort((a, b) => b.s - a.s).slice(0, max).map((x) => x.t);
   }
-  /** La población más probable con ese nombre: la conocida, la grande o la de cerca. */
+  /** Las ciudades de un país a las que casi nadie llama por su nombre entero: «Castellón» (de la Plana), «Jerez» (de la Frontera), «Talavera» (de la Reina). */
+  private short(name: string, cc: string): Town[] {
+    const w = fold(name).replace(/^(la|el|los|las) /, '');
+    if (w.length < 4 || NOUN.has(w)) return [];
+    const ids = new Set(ARTICLES.flatMap((a) => [' de ', ' del ', ' d '].flatMap((d) => this.scan(`|${a}${w}${d}`, 120))));
+    return [...ids].filter((i) => this.cc[i] === cc && this.r.p[i] >= 20).map((i) => this.town(i));
+  }
+  /** La población más probable con ese nombre: la conocida, la grande o la de cerca; antes, la del país de quien busca. */
   best(name: string, near: LngLat | null, cc?: string | null): Town | null {
-    const l = this.named(name).filter((t) => !cc || t.cc === cc);
-    return l.sort((a, b) => weight(b, near) - weight(a, near))[0] ?? null;
+    const home = cc ?? (near ? countryAt(near) : null), w = (t: Town) => weight(t, near) + (t.cc === home ? 1 : 0), top = (l: Town[]) => l.sort((a, b) => w(b) - w(a))[0] ?? null;
+    const a = top(this.named(name).filter((t) => !cc || t.cc === cc)), s = home ? top(this.short(name, home)) : null;
+    // …salvo que haya otra que se llama justo así y no sea un pueblo a su lado: San Sebastián no es San Sebastián de los Reyes
+    return s && (!a || (w(s) > w(a) && (a.cc !== home || s.pop > 6 * a.pop))) ? s : a;
+  }
+  /** «Granada» es antes la ciudad de aquí que el país del Caribe. */
+  private known(name: string, home: string, country: string): boolean {
+    return country !== home && this.named(name).some((t) => t.cc === home && t.pop >= 20000);
   }
   /**
    * ¿Acaba lo escrito en una población? Se prueba de más a menos palabras: «restaurante San Andrés del
@@ -90,7 +105,7 @@ export class Gazetteer {
     let country: string | undefined, whole: Region | undefined;
     // «… (España)», «… Portugal»
     // (con una sola palabra delante, si hay una coma o es una población de allí: «León, México», pero no «Restaurante México»)
-    for (const n of [3, 2, 1]) if (words.length > n) { const c = countryNamed(words.slice(-n).join(' ')); if (c && (words.length > n + 1 || (cut(n) && !this.named(words.slice(-n).join(' ')).some((t) => t.cc === (nearCc ?? 'ES'))) || this.named(words[0]).some((t) => t.cc === c))) { country = c; words.splice(-n, n); while (words.length > 1 && /^(de|en|del)$/i.test(words[words.length - 1])) words.pop(); break; } }
+    for (const n of [3, 2, 1]) if (words.length > n) { const c = countryNamed(words.slice(-n).join(' ')); if (c && !this.known(words.slice(-n).join(' '), nearCc ?? 'ES', c) && (words.length > n + 1 || (cut(n) && !this.named(words.slice(-n).join(' ')).some((t) => t.cc === (nearCc ?? 'ES'))) || this.named(words[0]).some((t) => t.cc === c))) { country = c; words.splice(-n, n); while (words.length > 1 && /^(de|en|del)$/i.test(words[words.length - 1])) words.pop(); break; } }
     const r = this.region(words, cut, country, nearCc ?? 'ES');
     if (r) { whole = r.region; country = whole.cc; words.splice(r.from); }
     else if (country) { const box = countryBox(country); if (box) whole = { name: countryName(country), cc: country, box }; }
@@ -162,8 +177,8 @@ export class Gazetteer {
     if (w.length < 4) return out;
     for (let i = 0; i < this.cc.length; i++) {
       if (this.cc[i] !== cc) continue;
-      const t = this.r.n[i].split('|')[0];
-      if (Math.abs(t.length - w.length) > 1 || edits(fold(t), w, 1) > 1) continue;
+      // Con cualquiera de sus nombres: «Llieda» es Lleida, que aquí se llama Lérida
+      if (!this.r.n[i].split('|').some((t) => Math.abs(t.length - w.length) <= 1 && edits(fold(t), w, 1) <= 1)) continue;
       const x = this.town(i);
       if (ok(x.at)) out.push(x);
     }

@@ -33,6 +33,9 @@ test('coordenadas y enlaces pegados', () => {
   assert.deepEqual(parseCoords('https://www.google.com/maps/place/X/@40.41,-3.70,17z/data=!3m1!4b1!4m5!3m4!1s0x0!8m2!3d40.4138!4d-3.6921'), [-3.6921, 40.4138]);
   assert.deepEqual(parseCoords('https://maps.google.com/maps?q=40.4168%2C-3.7038&z=17'), [-3.7038, 40.4168]);
   assert.deepEqual(parseCoords('geo:40.4168,-3.7038?q=Sol'), [-3.7038, 40.4168]);
+  // Con letras, como las copian Google Maps, Wikipedia o un GPS; en español, el oeste es O
+  for (const [q, at] of [['48°50\'3.6"N 50°45\'35.2"W', [-50.759778, 48.834333]], ['58.91243N 119.39817E', [119.39817, 58.91243]], ['42°35′55″N, 5°34′01″O', [-5.566944, 42.598611]], ['N 42.5987 W 5.5671', [-5.5671, 42.5987]], ["42° 35,922' N 5° 34,026' W", [-5.5671, 42.5987]], ["31º35'54.5''S 0º43'16.5''W", [-0.72125, -31.598472]], ['42 35 55 N 5 34 1 W', [-5.566944, 42.598611]], ['5.5671W 42.5987N', [-5.5671, 42.5987]], ['40.4168° -3.7038°', [-3.7038, 40.4168]]] as [string, number[]][]) assert.deepEqual(parseCoords(q), at, q);
+  for (const q of ['50 S 100 E', '91.5N 3.2W', '42°75\'N 3°10\'W', '42.5N 3.2N', 'N-120 km 12', 'calle 5 n 3', '12 E']) assert.equal(parseCoords(q), null, q);
   assert.equal(parseCoords('calle mayor 10'), null);
   assert.equal(parseCoords('28013'), null);
 });
