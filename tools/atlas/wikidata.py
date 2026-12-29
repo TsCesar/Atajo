@@ -252,6 +252,20 @@ def world(out):
 BIG = ['DE', 'FR', 'GB', 'IT', 'ES', 'US', 'PL', 'CH', 'AT', 'JP', 'NL', 'SE', 'CZ', 'CA', 'BR', 'RU', 'IN']
 
 
+def grupos(todo):
+    """Los grandes, de uno en uno; los pequeños, de siete en siete. Manda el orden de la lista: si el tiempo no da para todos, primero lo que más falta."""
+    out, buf = [], None
+    for c in todo:
+        if c in BIG or c == 'ZZ':
+            out.append([c])
+        elif buf is None or len(buf) == 7:
+            buf = [c]
+            out.append(buf)
+        else:
+            buf.append(c)
+    return out
+
+
 def publish(days, only):
     """Todo a la Release «fuentes». Lo que tiene menos de `days` días se deja como está."""
     gh = lambda *a, check=True: subprocess.run(['gh', *a], check=check, capture_output=True, text=True)
@@ -262,8 +276,7 @@ def publish(days, only):
     todo = [c for c in only if have.get(f'wd-{c.lower()}.ndjson.gz', '') < limit]
     print('Por hacer:', len(todo), flush=True)
     ent, bad = entities(), []
-    small = [c for c in todo if c not in BIG and c != 'ZZ']
-    for g in [[c] for c in todo if c in BIG or c == 'ZZ'] + [small[i:i + 7] for i in range(0, len(small), 7)]:
+    for g in grupos(todo):
         try:
             world('fuentes') if g == ['ZZ'] else countries(g, 'fuentes', ent)
         except Exception as e:  # noqa: BLE001
