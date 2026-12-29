@@ -61,6 +61,24 @@ final class Bridge {
         a.getSharedPreferences("intro", android.content.Context.MODE_PRIVATE).edit().putString("motion", level).apply();
     }
 
+    /** «fr|es-ES,en-GB»: el idioma elegido y los del teléfono. */
+    @JavascriptInterface
+    public String locale() {
+        return Lang.all(a);
+    }
+
+    /** Elige el idioma de la aplicación; "" es el del teléfono. Se guarda antes de volver, porque la página se carga otra vez enseguida. */
+    @JavascriptInterface
+    public void language(String tag) {
+        Lang.choose(a, tag);
+    }
+
+    /** En qué idioma habla la página: el de la voz, el dictado y lo que se pide a los servidores. */
+    @JavascriptInterface
+    public void speaks(final String tag) {
+        ui(new Runnable() { @Override public void run() { voice.language(tag); Http.languages = Lang.accept(a); } });
+    }
+
     @JavascriptInterface
     public void requestLocation() {
         ui(new Runnable() { @Override public void run() { a.requestLocation(); } });

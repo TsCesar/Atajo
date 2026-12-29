@@ -1,4 +1,5 @@
-import { money, msg } from '../i18n/index.ts';
+import { money, msg, num } from '../i18n/index.ts';
+import { limitOf, speed, speedUnit, velocity } from '../i18n/units.ts';
 import { useComputed, useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { CATEGORIES } from '../api/overpass.ts';
@@ -36,7 +37,7 @@ import { Steps } from './plan.tsx';
 
 /** Señal de límite de velocidad, como la R-301. */
 /** `own`: es el límite del vehículo (un camión a 90 en una autovía a 120), no el de la señal. */
-export const Limit = ({ v, own }: { v: number; own?: boolean }) => <span class={`limit ${v > 99 ? 'three' : ''}`} aria-label={own ? msg('ruta.limite_de_tu_vehiculo', { v }) : msg('ruta.limite', { v })}>{v}{own && <i><Icon n="truck" s={15} /></i>}</span>;
+export const Limit = ({ v, own }: { v: number; own?: boolean }) => <span class={`limit ${limitOf(v) > 99 ? 'three' : ''}`} aria-label={msg(own ? 'ruta.limite_de_tu_vehiculo' : 'ruta.limite', { v: limitOf(v) })}>{num(limitOf(v))}{own && <i><Icon n="truck" s={15} /></i>}</span>;
 
 /**
  * El cartel: se ve como el que hay en la carretera. Azul en autovía, blanco en carretera y
@@ -133,7 +134,7 @@ export function NavView() {
         {s.zone && (
           <div class="alert">
             <HazardSign h={{ kind: 'tramo' }} s={46} />
-            <div class="alert-t"><b>{msg('ruta.media_km_h', { media: Math.round(s.zone.avg) })}</b><span>{msg('ruta.radar_de_tramo_quedan', { dist: fmtDist(s.zone.left) })}</span></div>
+            <div class="alert-t"><b>{msg('ruta.media_km_h', { media: velocity(s.zone.avg) })}</b><span>{msg('ruta.radar_de_tramo_quedan', { dist: fmtDist(s.zone.left) })}</span></div>
             {!!s.zone.limit && <Limit v={s.zone.limit} />}
           </div>
         )}
@@ -177,7 +178,7 @@ function Speed({ v, limit, own, over, hide, road, motorway }: { v: number; limit
   if (hide) return null;
   return (
     <div class="speed-box">
-      <div class={`speed ${over ? 'over' : ''} ${speed(v) > 99 ? 'wide' : ''}`} aria-label={unit(speed(v), miles.value ? 'mile-per-hour' : 'kilometer-per-hour', 0, 'long')}><b>{speed(v)}</b><span>{speedUnit()}</span></div>
+      <div class={`speed ${over ? 'over' : ''} ${speed(v) > 99 ? 'wide' : ''}`} aria-label={velocity(v, 'long')}><b>{num(speed(v))}</b><span>{speedUnit()}</span></div>
       {limit > 0 && <Limit v={limit} own={own} />}
       {road && <div class="here">{/^[A-Z]{1,3}-?\d/.test(road) ? <Shield r={road} motorway={motorway} /> : road}</div>}
     </div>

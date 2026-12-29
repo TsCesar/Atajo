@@ -280,7 +280,7 @@ final class Downloads {
         for (Part f : j.files) left += f.size;
         if (room > 0 && left > room) {
             j.state = "error";
-            j.error = "No cabe: hacen falta " + (left - room) / 1000000 + " MB más de espacio libre";
+            j.error = "espacio:" + (left - room) / 1000000;
             save();
             emit(j, true);
             return;
@@ -313,8 +313,7 @@ final class Downloads {
                     if (j.gone || ++fails >= 6) {
                         Regions.Log2.w("descarga " + j.id + "/" + f.name + ": " + e.getMessage());
                         j.state = "error";
-                        j.error = j.gone ? "Hay una versión más nueva: pulsa Reanudar para seguir con ella"
-                                : "Se ha cortado la descarga. Pulsa Reanudar cuando haya buena conexión: sigue donde se quedó";
+                        j.error = j.gone ? "nueva" : "cortada";
                         j.speed = 0;
                         save();
                         emit(j, true);
@@ -325,7 +324,7 @@ final class Downloads {
             }
             if (!part.renameTo(dst)) {
                 j.state = "error";
-                j.error = "El teléfono no ha podido guardar el mapa: comprueba el espacio libre";
+                j.error = "guardar";
                 emit(j, true);
                 return;
             }
@@ -347,7 +346,7 @@ final class Downloads {
                     return;
                 }
                 j.state = "error";
-                j.error = "Una parte ha llegado dañada y no pasa la comprobación de integridad: pulsa Reanudar para volver a bajarla";
+                j.error = "danada";
                 recount(j);
                 save();
                 emit(j, true);
@@ -360,7 +359,7 @@ final class Downloads {
             o.close();
         } catch (IOException e) {
             j.state = "error";
-            j.error = "No se ha podido guardar la región";
+            j.error = "region";
             emit(j, true);
             return;
         }
@@ -370,7 +369,7 @@ final class Downloads {
         if (!tmp.renameTo(dst)) {
             if (old.exists()) old.renameTo(dst);
             j.state = "error";
-            j.error = "No se ha podido instalar la región";
+            j.error = "instalar";
             emit(j, true);
             return;
         }

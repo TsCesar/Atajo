@@ -1,5 +1,5 @@
 import { unit } from '../i18n/units.ts';
-import { clock, msg, when } from '../i18n/index.ts';
+import { clock, low, msg, when } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import { accuracy, bandAt, MIN_SECONDS, MIN_TRIPS, type Band, type RoadKind, type TripRecord } from '../nav/eta.ts';
 import { fmtDur } from '../nav/phrases.ts';
@@ -111,7 +111,7 @@ export function EtaStats() {
       <Diverging label={msg('llegada.tiempo_real_frente_al_previsto_por')} rows={KINDS.map((k) => ({ label: k.label, f: f(byKind, k.id)?.f ?? null, obs: f(byKind, k.id)?.obs ?? 0 }))} />
       <h3 class="sec">{msg('llegada.por_franja_horaria')}</h3>
       <Diverging label={msg('llegada.tiempo_real_frente_al_previsto_por_2')} rows={BANDS.map((b) => ({ label: b.label, f: f(byBand, b.id)?.f ?? null, obs: f(byBand, b.id)?.obs ?? 0 }))} />
-      <p class="fine">{msg('llegada.ahora_es', { que: BANDS.find((b) => b.id === bandAt(Date.now()))!.label.toLowerCase() })}</p>
+      <p class="fine">{msg('llegada.ahora_es', { que: low(BANDS.find((b) => b.id === bandAt(Date.now()))!.label) })}</p>
 
       <h3 class="sec">{msg('llegada.viaje_a_viaje')}</h3>
       {trips.length ? <Trips list={trips} /> : <p class="hint">{msg('llegada.los_viajes_terminados_apareceran_aqui')}</p>}

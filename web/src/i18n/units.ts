@@ -21,8 +21,14 @@ export function unit(n: number, name: string, max = 0, display: 'short' | 'narro
 }
 export const pct = (n: number): string => { const k = 'pct'; let f = made.get(k); if (!f) made.set(k, (f = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }))); return f.format(n / 100).replace(/[\u00a0\u202f]/g, ' '); };
 
+/** Grados: Celsius en casi todas partes, Fahrenheit para quien los usa a diario (va con la región del teléfono, no con el sitio). */
+const warm = (() => { try { return /^(US|PR|VI|GU|MP|AS|BS|BZ|KY|PW|LR|FM|MH)$/.test(new Intl.Locale(locale).region ?? ''); } catch { return false; } })();
+export const degrees = (c: number): string => (warm ? unit(c * 1.8 + 32, 'fahrenheit', 0, 'narrow') : unit(c, 'celsius', 0, 'narrow'));
+
 /** Kilómetros por hora → lo que marca la señal de allí. */
 export const speed = (kmh: number): number => Math.round(miles.value ? kmh / 1.609344 : kmh);
 /** Un límite: en millas los hay de cinco en cinco, y el que se guardó en km/h puede venir con decimales. */
 export const limitOf = (kmh: number): number => (miles.value ? Math.round(kmh / 1.609344 / 5) * 5 || speed(kmh) : Math.round(kmh));
 export const speedUnit = (): string => (miles.value ? 'mph' : 'km/h');
+/** Una velocidad con su unidad: «97 km/h», «60 mph»; o dicha entera, para quien la oye. */
+export const velocity = (kmh: number, display: 'short' | 'long' = 'short'): string => unit(speed(kmh), miles.value ? 'mile-per-hour' : 'kilometer-per-hour', 0, display);

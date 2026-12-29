@@ -1,4 +1,4 @@
-import { msg } from './i18n/index.ts';
+import { locale, msg } from './i18n/index.ts';
 import { review } from './state/found.ts';
 import { keepWarm, warmStart } from './state/warm.ts';
 import './styles/app.css';
@@ -326,10 +326,12 @@ if (gl !== 'ok') {
     before = !!i.again && !midway;
     if (i.power) power.value = i.power;
     if (i.net) netIs(i.net);
+    host.speaks?.(locale);
     if (settings.value.voiceName || settings.value.voiceRate !== 1) host.setVoice(settings.value.voiceName, settings.value.voiceRate);
   } catch (e) {
     console.error(e);
   }
+  try { if (sessionStorage.getItem('idioma')) { sessionStorage.removeItem('idioma'); before = !midway; } } catch { /* al inicio */ }
   render(<App />, document.getElementById('app')!);
   performance.mark('interfaz'); // para medir el arranque (tools/emulador/entrada.mjs, web/test/perf)
   // Primero se ve la interfaz y justo después se crea el mapa, que es lo más lento de todo el arranque. Lo que llega de

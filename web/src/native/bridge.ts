@@ -12,6 +12,12 @@ export interface NativeHost {
   opened?(x: number, y: number): void;
   /** cuánto movimiento quiere la persona, para la próxima vez que se abra */
   motion?(level: string): void;
+  /** idioma elegido y los del teléfono: «fr|es-ES,en-GB»; lo lee arranque.js (RC5) */
+  locale?(): string;
+  /** elige el idioma de la aplicación ('' = el del teléfono) */
+  language?(tag: string): void;
+  /** en qué idioma habla la página: el de la voz, el dictado y lo que se pide a los servidores; responde con el evento 'voicelang' (¿hay voz?) */
+  speaks?(tag: string): void;
   requestLocation(): void;
   location(mode: string): void;
   compass(on: boolean): void;

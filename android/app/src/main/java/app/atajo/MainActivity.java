@@ -97,6 +97,8 @@ public class MainActivity extends Activity {
     private TextView note;
     /** La animación de entrada, mientras se ve; y cómo ha pedido la página los iconos de las barras, para cuando acabe. */
     private Intro intro;
+    /** el idioma elegido y los del teléfono, la última vez que se miraron */
+    private String langs = "";
     private boolean darkBars;
     private long lastCrash;
     private final Runnable stuck = new Runnable() {
@@ -167,9 +169,17 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        Configuration o = Lang.override(base);
+        if (o != null) applyOverrideConfiguration(o);
+    }
+
+    @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         current = this;
+        langs = Lang.all(this);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         edgeToEdge();
         root = new FrameLayout(this);
@@ -181,6 +191,7 @@ public class MainActivity extends Activity {
             intro.show();
         } else getWindow().setBackgroundDrawableResource(R.color.land);
         http = new Http();
+        Http.languages = Lang.accept(this);
         locator = new Locator(this);
         voice = new Voice(this);
         Http.AGENT = Http.agent(getPackageManagerVersion());
@@ -603,6 +614,12 @@ public class MainActivity extends Activity {
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         fit();
+        // Han cambiado el idioma del teléfono o, en los ajustes del sistema, el de Atajo: la página decide si le toca otro
+        String now = Lang.all(this);
+        if (!now.equals(langs)) {
+            langs = now;
+            emit("locale", "true");
+        }
         if (navigating && Build.VERSION.SDK_INT >= 31 && hasPip() && !isInPictureInPictureMode()) {
             try {
                 setPictureInPictureParams(pip(true));
@@ -786,7 +803,7 @@ public class MainActivity extends Activity {
     void dictate(String prompt) {
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-ES")
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, Lang.spoken(this).toLanguageTag())
                 .putExtra(RecognizerIntent.EXTRA_PROMPT, prompt);
         try {
             skipPip = true; // el dictado se abre encima: no es salir de la app

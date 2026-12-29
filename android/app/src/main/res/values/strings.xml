@@ -1,20 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Atajo</string>
-    <string name="channel">Navegación</string>
-    <string name="channel_dl">Descargas de mapas</string>
-    <string name="downloading">Descargando %1$s</string>
-    <string name="channel_desc">Próxima maniobra y hora de llegada mientras navegas</string>
-    <string name="channel_cut">Ruta cortada</string>
-    <string name="cut">Atajo ha dejado de guiarte</string>
-    <string name="cut_to">Android ha cerrado la aplicación. Toca para seguir hacia %1$s.</string>
-    <string name="cut_tap">Android ha cerrado la aplicación. Toca para seguir la ruta.</string>
-    <string name="end">Terminar</string>
-    <string name="no_webview">Atajo necesita «Android System WebView». Instálalo o actualízalo en Play Store y vuelve a abrir la app.</string>
-    <string name="no_dictation">Tu móvil no tiene dictado por voz.</string>
-    <string name="sc_home">Ir a casa</string>
-    <string name="sc_work">Ir al trabajo</string>
-    <string name="sc_fuel">Gasolineras</string>
+    <!-- Los textos, en todos los idiomas, los escribe android/tools/textos.mjs al compilar, a partir de web/i18n -->
+    <string translatable="false" name="app_name">Atajo</string>
     <!-- Servidores de datos además de GitHub: los pone build.sh al compilar con ATAJO_DATOS -->
     <string translatable="false" name="data_hosts"></string>
 </resources>

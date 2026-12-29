@@ -1,4 +1,4 @@
-import { msg } from '../i18n/index.ts';
+import { low, msg } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { view } from '../map/view.ts';
@@ -46,7 +46,7 @@ export function CorrectScreen({ p }: { p: Place }) {
             {f.ask && <label class="field"><span>{f.ask}</span><textarea rows={3} maxLength={400} value={text.value} onInput={(e) => (text.value = e.currentTarget.value)} /></label>}
             <Btn kind="main" n={f.need === 'at' ? 'map-pin' : 'paper-plane-tilt'} label={f.need === 'at' ? msg('correccion.elegir_el_punto_en_el_mapa') : msg('comun.guardar')} disabled={f.need === 'text' && text.value.trim().length < 3} onClick={() => (f.need === 'at' ? pick() : send())} />
             <p class="hint small">{canShare() ? msg('correccion.se_envia_sin_tu_nombre_ni_tu_ubicacion') : msg('correccion.el_cambio_se_aplica_en_este_telefono')}</p>
-            {!canShare() && <Btn n="arrow-square-out" label={msg('correccion.avisar_en_openstreetmap')} onClick={() => { void navigator.clipboard?.writeText(`${p.name}: ${f.label.toLowerCase()}. ${text.value}`.trim()).catch(() => {}); openUrl(`https://www.openstreetmap.org/note/new#map=18/${p.at[1].toFixed(5)}/${p.at[0].toFixed(5)}`); }} />}
+            {!canShare() && <Btn n="arrow-square-out" label={msg('correccion.avisar_en_openstreetmap')} onClick={() => { void navigator.clipboard?.writeText(`${p.name}: ${low(f.label)}. ${text.value}`.trim()).catch(() => {}); openUrl(`https://www.openstreetmap.org/note/new#map=18/${p.at[1].toFixed(5)}/${p.at[0].toFixed(5)}`); }} />}
           </section>
         )}
         <div class="sab" />

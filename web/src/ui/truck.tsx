@@ -1,5 +1,5 @@
 import { unit } from '../i18n/units.ts';
-import { dec, money, msg } from '../i18n/index.ts';
+import { cap, dec, money, msg } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { CATEGORIES } from '../api/overpass.ts';
@@ -19,7 +19,6 @@ import { dist } from '../util/geo.ts';
 import { Btn, Choice, Icon, Row, Toggle, type IconName } from './kit.tsx';
 import { Page } from './panels.tsx';
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const n = (x: number) => dec(x, 2);
 export const truckLine = (t: Truck) => msg('camion.m_de_alto_m_de_t_adr', { n: n(t.height), n2: n(t.length), n3: n(t.weight), n4: n(t.mma), on: !!(t.adr.on) });
 export const VEHICLE_ICON: Record<TruckKind, IconName> = { rigido: 'truck', tractora: 'truck', remolque: 'truck', articulado: 'truck-trailer', trenCarretera: 'truck-trailer', cisterna: 'truck-trailer', furgoneta: 'van', autocaravana: 'van' };

@@ -21,6 +21,7 @@ public class Activity extends android.view.ContextThemeWrapper {
     public final void setVolumeControlStream(int s) {}
     public void setShowWhenLocked(boolean b) { if (Build.VERSION.SDK_INT < 27) throw new NoSuchMethodError(); onLock = b; }
     public void setPictureInPictureParams(PictureInPictureParams p) { if (Build.VERSION.SDK_INT < 26) throw new NoSuchMethodError(); if (!Sys.features.contains("android.software.picture_in_picture")) throw new IllegalStateException("sin PiP"); pip = p; Sys.log("pip " + (p == null ? null : p.auto)); }
+    public boolean isInPictureInPictureMode() { return false; }
     public boolean enterPictureInPictureMode(PictureInPictureParams p) { if (Build.VERSION.SDK_INT < 26) throw new NoSuchMethodError(); Sys.log("entra en pip"); return true; }
     public void startActivityForResult(Intent i, int code) { Sys.needMain("startActivityForResult"); speechCode = code; Sys.log("abre " + i); }
     public android.window.OnBackInvokedCallback backCb;
@@ -38,6 +39,6 @@ public class Activity extends android.view.ContextThemeWrapper {
         }
     }
     // accesos para el arnés
-    public void doCreate(Bundle b) { onCreate(b); } public void doStart() { onStart(); } public void doResume() { onResume(); } public void doStop() { onStop(); } public void doDestroy() { onDestroy(); } public void doNew(Intent i) { onNewIntent(i); } public void doLeave() { onUserLeaveHint(); } public void doResult(int c, int r, Intent i) { onActivityResult(c, r, i); }
+    public void doCreate(Bundle b) { attachBaseContext(getApplicationContext()); onCreate(b); } public void onConfigurationChanged(Configuration c) {} public void doStart() { onStart(); } public void doResume() { onResume(); } public void doStop() { onStop(); } public void doDestroy() { onDestroy(); } public void doNew(Intent i) { onNewIntent(i); } public void doLeave() { onUserLeaveHint(); } public void doResult(int c, int r, Intent i) { onActivityResult(c, r, i); }
     public android.window.SplashScreen getSplashScreen() { if (android.os.Build.VERSION.SDK_INT < 31) throw new NoSuchMethodError(); return null; }
 }

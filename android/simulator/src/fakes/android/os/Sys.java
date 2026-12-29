@@ -12,6 +12,9 @@ public class Sys {
     public static final Map<String, String> prefs = new ConcurrentHashMap<String, String>();
     public static volatile boolean locationOn = true, ttsInstalled = true, wake = false;
     public static volatile String notification = "", requested = "";
+    /** Los idiomas del teléfono (-Didiomas=fr-FR,en-GB) y a quién avisar si cambian. */
+    public static volatile String phone = System.getProperty("idiomas", "es-ES"); public static volatile Runnable changed;
+    public static LocaleList languages() { return LocaleList.forLanguageTags(phone); }
     public static void log(String s) { log.add(s); }
     public static boolean isMain() { return Thread.currentThread().getName().equals("main-ui"); }
     public static void needMain(String what) { if (!isMain()) crash(new IllegalStateException(what + " llamado desde " + Thread.currentThread().getName())); }

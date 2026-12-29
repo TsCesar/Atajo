@@ -13,11 +13,24 @@
     for (var n = p.length; n > 0; n--) { var x = p.slice(0, n).join('-'), y = hay(x) || (IGUAL[x.toLowerCase()] && hay(IGUAL[x.toLowerCase()])); if (y) return y; }
     return null;
   }
-  var quiere = 'auto', old = false, l = null, i;
-  try { quiere = localStorage.getItem('idioma') || 'auto'; old = localStorage.getItem('motor') === 'gl1'; } catch (e) { /* sin almacenamiento: lo del teléfono y el motor normal */ }
-  var pide = quiere !== 'auto' ? [quiere] : navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
-  for (i = 0; i < pide.length && !l; i++) l = de(pide[i]);
-  if (!l) l = hay(CERCA[String(pide[0] || '').toLowerCase().split('-')[0]] || 'en') || hay('en') || 'es';
+  // Lo elegido en Ajustes y los idiomas del teléfono, por orden. En Android los dice la parte nativa («fr|es-ES,en-GB»): desde Android 13 el idioma de
+  // cada aplicación se puede cambiar también en los ajustes del sistema
+  function pide() {
+    var q = null, uno = 'auto';
+    try { var N = self.AtajoNative; q = N && N.locale ? String(N.locale()).split('|') : null; } catch (e) { /* sin parte nativa */ }
+    if (q) uno = q[0] || 'auto'; else try { uno = localStorage.getItem('idioma') || 'auto'; } catch (e) { /* sin almacenamiento: lo del teléfono */ }
+    var suyos = q && q[1] ? q[1].split(',') : navigator.languages && navigator.languages.length ? [].slice.call(navigator.languages) : [navigator.language || 'es'];
+    return uno !== 'auto' ? [uno].concat(suyos) : suyos;
+  }
+  function elige(p) {
+    for (var i = 0; i < p.length; i++) { var y = de(p[i]); if (y) return y; }
+    return hay(CERCA[String(p[0] || '').toLowerCase().split('-')[0]] || 'en') || hay('en') || 'es';
+  }
+  var old = false, p = pide(), l = elige(p);
+  try { old = localStorage.getItem('motor') === 'gl1'; } catch (e) { /* sin almacenamiento: el motor normal */ }
+  self.__idiomas = p;
+  // El que tocaría ahora mismo: si el teléfono cambia de idioma con la aplicación abierta (state/language.ts)
+  self.__elige = function () { return elige(pide()); };
   document.documentElement.lang = l;
   document.documentElement.dir = RTL.test(l) ? 'rtl' : 'ltr';
   function pon(src) { var s = document.createElement('script'); s.src = src; document.body.appendChild(s); return s; }

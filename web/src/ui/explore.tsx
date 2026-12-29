@@ -1,5 +1,6 @@
 import { kindName } from '../i18n/kinds.ts';
 import { msg, when } from '../i18n/index.ts';
+import { degrees } from '../i18n/units.ts';
 import { host } from '../native/bridge.ts';
 import { enabled } from '../state/features.ts';
 import { computed, useSignal } from '@preact/signals';
@@ -170,7 +171,7 @@ export function TopChips() {
   return (
     <div class="chips-top">
       <LocChip />
-      {w.value && <span class="chip-w" aria-label={`${w.value.temp} grados, ${w.value.text}`}><Icon n={w.value.icon as any} s={20} />{w.value.temp}°</span>}
+      {w.value && <span class="chip-w" aria-label={`${degrees(w.value.temp)}, ${w.value.text}`}><Icon n={w.value.icon as any} s={20} />{degrees(w.value.temp)}</span>}
       {trafficError.value && trafficState.value === 'none' ? <span class="chip-w warn">{msg('inicio.sin_datos_de_trafico')}</span> : trafficState.value === 'old' && <span class="chip-w warn">{msg('inicio.trafico_de_las', { hora: trafficHour() })}</span>}
     </div>
   );

@@ -10,7 +10,7 @@
  *   z mercancías peligrosas, za contaminantes del agua: no | destino | ruta · tc categoría del túnel (A-E)
  *   v velocidad máxima para camiones · c condiciones («hgv=no @ (22:00-06:00)») · f / k: solo en un sentido
  */
-import { dec, msg, weekdays } from '../i18n/index.ts';
+import { dec, low, msg, weekdays } from '../i18n/index.ts';
 import { openState } from '../util/hours.ts';
 
 export interface Rule {
@@ -131,7 +131,7 @@ function conditional(list: string[], t: Truck, when: Date, out: Issue[]) {
       if (!hit.some((x) => x.hard)) continue;
       const holds = conditionHolds(m[2], t, when);
       if (holds === true) out.push(...hit.filter((x) => x.hard).map((x) => ({ ...x, text: `${x.text} (${human(m[2])})` })));
-      else if (holds === null || /\d{1,2}:\d{2}/.test(m[2])) out.push({ kind: 'horario', hard: false, text: msg('camion.restriccion_con_horario', { texto: hit[0].text.toLowerCase(), cuando: human(m[2]) }) });
+      else if (holds === null || /\d{1,2}:\d{2}/.test(m[2])) out.push({ kind: 'horario', hard: false, text: msg('camion.restriccion_con_horario', { texto: low(hit[0].text), cuando: human(m[2]) }) });
     }
   }
 }

@@ -43,9 +43,11 @@ if [ "${EVAL:-}" = "1" ]; then
   sed -i 's|<string name="app_name">[^<]*</string>|<string name="app_name">Atajo Eval</string>|' "$res/values/strings.xml"
   extra=(--rename-manifest-package app.atajo.eval) keys=eval.properties name="Atajo-$version-eval"
 fi
+node tools/textos.mjs "$out/res-textos"
 "$AAPT2" compile --dir "$res" -o "$out/res.zip"
+"$AAPT2" compile --dir "$out/res-textos" -o "$out/textos.zip"
 link=(-I "$ANDROID_JAR" --manifest "$src/AndroidManifest.xml" -A "$src/assets" --min-sdk-version 24 --target-sdk-version 36
-  --version-code "$code" --version-name "$version" "${extra[@]}" "$out/res.zip")
+  --version-code "$code" --version-name "$version" "${extra[@]}" "$out/res.zip" "$out/textos.zip")
 "$AAPT2" link -o "$out/base.apk" --java "$out/gen" -0 woff2 -0 ogg "${link[@]}"
 
 find "$src/java" "$out/gen" -name '*.java' > "$out/sources.txt"
@@ -65,7 +67,7 @@ if [ "${AAB:-}" = "1" ]; then
   prop() { sed -n "s/^$1=//p" "$keys"; }
   "$AAPT2" link --proto-format -o "$out/proto.apk" "${link[@]}"
   python3 tools/aab.py "$out/proto.apk" "$out/classes.dex" "$out/base.zip"
-  # Un solo idioma: no hay nada que repartir por idiomas; las tipografías y los sonidos se leen sin descomprimir
+  # Los textos nativos van en todos los idiomas: son cuatro líneas, y el idioma se puede cambiar sin internet. Las tipografías y los sonidos se leen sin descomprimir
   echo '{"optimizations":{"splitsConfig":{"splitDimension":[{"value":"LANGUAGE","negate":true}]}},"compression":{"uncompressedGlob":["assets/**.woff2","assets/**.ogg"]}}' > "$out/bundle.json"
   rm -f "$out/$name.aab"
   java -jar "$BUNDLETOOL" build-bundle --modules="$out/base.zip" --config="$out/bundle.json" --output="$out/$name.aab"

@@ -1,5 +1,5 @@
-import { unit } from '../i18n/units.ts';
-import { clock, msg } from '../i18n/index.ts';
+import { miles, unit, velocity } from '../i18n/units.ts';
+import { clock, compare, landOf, lang, langName, low, msg } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { FUELS } from '../api/fuel.ts';
@@ -21,11 +21,13 @@ import { foundPlaces } from '../state/found.ts';
 import { freeUp, space, type Space } from '../state/storage.ts';
 import { guides } from '../explore/guides.ts';
 import { forgetStops } from '../state/smartstops.ts';
-import { say as speak, voices } from '../state/speaker.ts';
+import { hasVoice, say as speak, voices } from '../state/speaker.ts';
 import { trips } from '../state/trip.ts';
 import { activeTruck } from '../state/truck.ts';
 import { getPointer, pointer } from '../atlas/live.ts';
 import { updates } from '../state/updates.ts';
+import { change, chosen, LANGS, ownName, reviewed } from '../state/language.ts';
+import { land } from '../state/units.ts';
 import { installed } from '../offline/regions.ts';
 import { CONNECTORS, type Connector } from '../util/facts.ts';
 import type { Mode } from '../types.ts';
@@ -48,16 +50,16 @@ const profileName = (id: string) => PROFILES.find((p) => p.id === id)?.name ?? i
 /** Las doce categorías. Lo que se ve debajo de cada una es cómo está ahora, no una explicación. */
 const AREAS: { id: SettingsTab; title: string; n: IconName; now: () => string }[] = [
   { id: 'general', title: msg('ajustes.general'), n: 'gear-six', now: () => msg('ajustes.casa_trabajo_copia_de_seguridad_y_tu') },
-  { id: 'navegacion', title: msg('ajustes.navegacion'), n: 'navigation-arrow', now: () => { const l = AVOID.filter(([k]) => settings.value.avoid[k]).map(([, x]) => x.toLowerCase()); return l.length ? msg('ajustes.evitar', { l: l.join(', ') }) : msg('ajustes.rutas_hora_de_llegada_y_ubicacion'); } },
+  { id: 'navegacion', title: msg('ajustes.navegacion'), n: 'navigation-arrow', now: () => { const l = AVOID.filter(([k]) => settings.value.avoid[k]).map(([, x]) => low(x)); return l.length ? msg('ajustes.evitar', { l: l.join(', ') }) : msg('ajustes.rutas_hora_de_llegada_y_ubicacion'); } },
   { id: 'vehiculo', title: msg('ajustes.vehiculo'), n: 'car-profile', now: () => { const s = settings.value, t = activeTruck.value; return [s.mode === 'truck' ? modeName(t) : MODES.find((m) => m.v === s.mode)?.label, t?.name].filter(Boolean).join(' · '); } },
   { id: 'mapas', title: msg('ajustes.mapas_y_descargas'), n: 'download-simple', now: () => (updates.value.length ? msg('ajustes.hay_datos_mas_nuevos_de_lo_que_has') : installed.value.length ? msg('ajustes.descarga_en_el_telefono', { n: installed.value.length }) : msg('ajustes.paises_regiones_y_zonas_sin_conexion')) },
-  { id: 'trafico', title: msg('ajustes.trafico_y_alertas'), n: 'traffic-signal', now: () => { const s = settings.value, l = [s.alertRadars && 'radares', s.alertIncidents && 'incidencias'].filter(Boolean); return l.length ? msg('ajustes.avisa_de', { l: l.join(' e ') }) : msg('ajustes.sin_avisos_en_marcha'); } },
+  { id: 'trafico', title: msg('ajustes.trafico_y_alertas'), n: 'traffic-signal', now: () => { const s = settings.value, l = [s.alertRadars && low(msg('ajustes.radares')), s.alertIncidents && low(msg('ajustes.incidencias'))].filter(Boolean); return l.length ? msg('ajustes.avisa_de', { l: l.join(' e ') }) : msg('ajustes.sin_avisos_en_marcha'); } },
   { id: 'voz', title: msg('ajustes.voz_y_sonidos'), n: 'speaker-high', now: () => ({ all: msg('ajustes.indicaciones_y_avisos'), alerts: msg('ajustes.solo_avisos'), off: msg('ajustes.en_silencio') })[settings.value.voice] },
   { id: 'paradas', title: msg('comun.paradas_inteligentes'), n: 'coffee', now: () => (settings.value.stopsFreq === 'off' ? msg('ajustes.desactivadas') : settings.value.stopsFreq === 'relevant' ? msg('ajustes.solo_si_hacen_falta') : msg('ajustes.cada_minutos_como_mucho', { dur: settings.value.stopsFreq })) },
   { id: 'explore', title: msg('ajustes.atajo_explore'), n: 'binoculars', now: () => msg('ajustes.que_ver_fotos_y_como_te_gusta_viajar') },
   { id: 'apariencia', title: msg('ajustes.apariencia'), n: 'sun', now: () => msg('ajustes.satelite', { x: { auto: msg('ajustes.tema_automatico'), light: msg('ajustes.tema_de_dia'), dark: msg('ajustes.tema_de_noche') }[settings.value.theme], satelite: !!(settings.value.satellite) }) },
   { id: 'privacidad', title: msg('comun.privacidad_y_permisos'), n: 'shield-check', now: () => (locStatus.value === 'denied' ? msg('comun.sin_permiso_de_ubicacion') : msg('ajustes.todo_se_guarda_en_este_telefono')) },
-  { id: 'almacenamiento', title: msg('ajustes.almacenamiento_y_rendimiento'), n: 'database', now: () => msg('ajustes.graficos', { perfil: profileName(graphics.value.profile).toLowerCase() }) },
+  { id: 'almacenamiento', title: msg('ajustes.almacenamiento_y_rendimiento'), n: 'database', now: () => msg('ajustes.graficos', { perfil: low(profileName(graphics.value.profile)) }) },
   { id: 'acerca', title: msg('ajustes.informacion_de_la_aplicacion'), n: 'info', now: () => msg('ajustes.atajo', { version: __VERSION__ }) },
 ];
 /** Las doce, en tres apartados: lo que se usa al volante, lo de viajar y lo de la propia aplicación. Cada uno, del color de las señales de lo suyo. */
@@ -92,9 +94,13 @@ const AVOID: [keyof ReturnType<typeof settings.peek>['avoid'], string, string?][
 function General() {
   const s = settings.value, sv = saved.value;
   const place = (k: 'home' | 'work', title: string, n: IconName) => <Row lead={<i class="dot"><Icon n={n} s={19} /></i>} title={title} sub={sv[k] ? [sv[k]!.name, sv[k]!.address].filter(Boolean).join(', ') : msg('ajustes.sin_guardar')}
-    end={sv[k] ? <Btn n="trash" label={msg('ajustes.quitar', { titulo: title.toLowerCase() })} hideLabel kind="plain" onClick={() => { save({ [k]: null }); say(`${title}: quitado`); }} /> : go} onClick={() => push({ id: 'search', for: k })} />;
+    end={sv[k] ? <Btn n="trash" label={msg('ajustes.quitar', { titulo: low(title) })} hideLabel kind="plain" onClick={() => { save({ [k]: null }); say(msg('ajustes.quitado', { titulo: title })); }} /> : go} onClick={() => push({ id: 'search', for: k })} />;
   return (
     <Cards title={msg('ajustes.general')}>
+      <h3 class="sec">{msg('ajustes.idioma_y_unidades')}</h3>
+      <Select label={msg('ajustes.idioma')} v={chosen()} options={[['', msg('ajustes.idioma_del_telefono')], ...LANGS.map((l): [string, string] => [l, ownName(l)]).sort((a, b) => compare(a[1], b[1]))]} onChange={change} />
+      <p class="fine">{reviewed(lang) ? msg('ajustes.idioma_para_buscar') : msg('ajustes.idioma_sin_revisar')}</p>
+      <Select label={msg('ajustes.unidades')} v={s.units} options={[['auto', land.value ? msg('ajustes.unidades_auto_en', { pais: landOf(land.value) }) : msg('ajustes.unidades_auto')], ['km', msg('ajustes.unidades_km')], ['mi', msg('ajustes.unidades_mi')]]} onChange={(v) => set({ units: v as 'auto' })} />
       <h3 class="sec">{msg('ajustes.tus_sitios_de_siempre')}</h3>
       {place('home', msg('ajustes.casa'), 'house')}
       {place('work', msg('ajustes.trabajo'), 'briefcase')}
@@ -245,6 +251,7 @@ function Voz() {
   return (
     <Cards title={msg('ajustes.voz_y_sonidos')}>
       <Choice label={msg('ajustes.voz')} value={s.voice} options={[{ v: 'all', label: msg('ajustes.todo'), n: 'speaker-high' }, { v: 'alerts', label: msg('ajustes.solo_avisos'), n: 'bell' }, { v: 'off', label: msg('ajustes.nada'), n: 'speaker-slash' }]} onChange={(v) => set({ voice: v as 'all' })} />
+      {!hasVoice.value && <Row lead={<i class="dot"><Icon n="warning" s={18} /></i>} title={msg('voz.sin_voz', { idioma: langName(lang) })} end={host?.settings ? go : undefined} onClick={() => host?.settings?.('tts')} />}
       {list.value.length > 1 && <Select label={msg('ajustes.quien_habla')} v={s.voiceName} options={[['', msg('ajustes.la_del_sistema')], ...list.value.map((v): [string, string] => [v.id, v.label])]} onChange={(v) => { set({ voiceName: v }); host?.setVoice(v, s.voiceRate); speak({ text: msg('ajustes.en_300_metros_gira_a_la_derecha'), prio: 2, chime: undefined }); }} />}
       <label class="field"><span>{msg('ajustes.velocidad_de_la_voz')}</span><input type="range" min="0.8" max="1.4" step="0.1" value={s.voiceRate} onChange={(e) => { const r = +e.currentTarget.value; set({ voiceRate: r }); host?.setVoice(s.voiceName, r); speak({ text: msg('ajustes.sigue_recto_durante_2_kilometros'), prio: 2 }); }} /></label>
       <Btn n="play" label={msg('ajustes.probar_la_voz')} class="more" onClick={() => speak({ text: msg('ajustes.en_la_rotonda_toma_la_segunda_salida'), prio: 2 })} />
@@ -261,7 +268,7 @@ function Trafico() {
       <h3 class="sec">{msg('ajustes.avisos_en_marcha')}</h3>
       <Toggle on={s.alertRadars} label={msg('ajustes.radares')} sub={msg('ajustes.en_alemania_francia_y_suiza_no_salen')} onChange={(v) => set({ alertRadars: v })} />
       <Toggle on={s.alertIncidents} label={msg('ajustes.incidencias')} sub={msg('ajustes.accidentes_obras_cortes_y_vehiculos')} onChange={(v) => set({ alertIncidents: v })} />
-      <Select label={msg('ajustes.avisar_al_pasar_del_limite_en')} v={s.tolerance} options={[0, 5, 10, 15].map((k) => [k, k ? `${k} km/h` : msg('ajustes.en_cuanto_lo_supere')])} onChange={(v) => set({ tolerance: +v })} />
+      <Select label={msg('ajustes.avisar_al_pasar_del_limite_en')} v={s.tolerance} options={[...new Set([...(miles.value ? [0, 5, 8, 16] : [0, 5, 10, 15]), s.tolerance])].sort((a, b) => a - b).map((k) => [k, k ? velocity(k) : msg('ajustes.en_cuanto_lo_supere')])} onChange={(v) => set({ tolerance: +v })} />
       <h3 class="sec">{msg('ajustes.en_el_mapa')}</h3>
       <Toggle on={s.showIncidents} label={msg('ajustes.incidencias')} sub={incidentsAt.value ? msg('comun.actualizadas_a_las', { hora: clock(incidentsAt.value) }) : msg('comun.accidentes_obras_y_cortes')} onChange={(v) => set({ showIncidents: v })} />
       <Toggle on={s.showRadars} label={msg('ajustes.radares')} sub={msg('comun.fijos_y_de_tramo')} onChange={(v) => set({ showRadars: v })} />

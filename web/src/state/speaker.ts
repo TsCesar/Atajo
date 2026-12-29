@@ -1,8 +1,12 @@
 import { landOf, lang, locale, msg } from '../i18n/index.ts';
-import { host } from '../native/bridge.ts';
+import { signal } from '@preact/signals';
+import { host, on } from '../native/bridge.ts';
 import { settings } from './settings.ts';
 
 export type Chime = 'alert' | 'speed' | 'arrive';
+/** ¿Tiene el teléfono una voz en el idioma de la aplicación? Hasta que el motor de voz contesta se supone que sí. */
+export const hasVoice = signal(true);
+on('voicelang', (ok: boolean) => (hasVoice.value = ok));
 
 /** Voz y pitidos. Con "Solo avisos" se callan las indicaciones pero no los radares ni el exceso de velocidad. */
 export function say(u: { text: string; prio: 0 | 1 | 2; chime?: Chime }) {

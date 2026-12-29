@@ -1,5 +1,6 @@
 import { fmtDur } from '../nav/phrases.ts';
 import { msg } from '../i18n/index.ts';
+import { velocity } from '../i18n/units.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { host } from '../native/bridge.ts';
@@ -50,7 +51,7 @@ export function GpsDiagnostics() {
     [msg('diagnostico.metodo'), method],
     [msg('diagnostico.satelites'), g ? msg('diagnostico.usados_de_a_la_vista', { usados: g.used, vistos: g.view, hace: age(now - g.t) }) : msg('diagnostico.el_telefono_no_da_el_dato')],
     [msg('diagnostico.primera_posicion'), firstFix.value !== null ? msg('diagnostico.a_los_s_de_encender_el_gps', { dur: firstFix.value }) : '—'],
-    [msg('diagnostico.velocidad'), f?.speed != null ? `${Math.round(f.speed * 3.6)} km/h` : '—'],
+    [msg('diagnostico.velocidad'), f?.speed != null ? velocity(f.speed * 3.6) : '—'],
     [msg('diagnostico.movimiento'), motion.value === 'moving' ? msg('diagnostico.en_marcha') : motion.value === 'still' ? msg('diagnostico.parado') : msg('diagnostico.sin_datos_del_sensor')],
     [msg('diagnostico.permiso'), info.value.granted === false ? msg('comun.sin_permiso_de_ubicacion') : info.value.fine === false || !precise.value ? msg('diagnostico.solo_ubicacion_aproximada') : info.value.granted ? msg('diagnostico.ubicacion_precisa') : '—'],
     [msg('comun.ahorro_de_bateria'), batteryFree.value ? msg('comun.sin_restricciones_para_atajo') : msg('diagnostico.restringido_puede_cortar_la_ubicacion')],

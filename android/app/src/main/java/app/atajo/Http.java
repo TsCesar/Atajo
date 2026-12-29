@@ -36,6 +36,8 @@ final class Http {
      * Nominatim, FOSSGIS y Wikimedia. La versión real la pone MainActivity al arrancar.
      */
     static volatile String AGENT = agent("2");
+    /** en qué idioma se prefieren los nombres, si el servidor los da en varios */
+    static volatile String languages = "es-ES,es;q=0.9";
 
     static String agent(String version) {
         return "Atajo/" + version + " (+https://github.com/TsCesar/Atajo; app.atajo)";
@@ -157,7 +159,7 @@ final class Http {
         c.setReadTimeout(timeout);
         c.setRequestMethod(method);
         c.setRequestProperty("User-Agent", AGENT);
-        c.setRequestProperty("Accept-Language", "es-ES,es;q=0.9");
+        c.setRequestProperty("Accept-Language", languages);
         // La página puede pedir la dirección final tras las redirecciones: sola («1») o delante de lo pedido («todo»)
         boolean wantUrl = false, urlOnly = false;
         JSONObject h = new JSONObject(headers);

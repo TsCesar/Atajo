@@ -22,6 +22,12 @@ export type JobState = 'queued' | 'downloading' | 'paused' | 'waiting' | 'verify
 export interface PkgJob { id: string; name: string; state: JobState; done: number; total: number; speed: number; eta: number; error: string; wifiOnly: boolean; /** lo que se bajaba ya no está publicado: hay una versión más nueva */ gone?: boolean; /** la empezó la aplicación para poner algo al día */ auto?: boolean }
 
 export const pkgJobs = signal<PkgJob[]>([]);
+/** Por qué se paró: la parte nativa da un código («cortada», «espacio:120») y aquí se dice en el idioma de cada uno. Una frase es de una versión anterior. */
+export function whyNot(e: string): string {
+  const [k, x] = e.split(':');
+  const WHY = { espacio: 'descarga.error_espacio', nueva: 'descarga.error_nueva', cortada: 'descarga.error_cortada', guardar: 'descarga.error_guardar', danada: 'descarga.error_danada', region: 'descarga.error_region', instalar: 'descarga.error_instalar' } as const;
+  return k in WHY ? msg(WHY[k as keyof typeof WHY], { mb: +x || 0 }) : e;
+}
 export const lastError = signal('');
 
 function readJobs() {
@@ -167,7 +173,7 @@ export function groupState(g: GroupJob, jobs = pkgJobs.value, have = installed.v
       done += Math.min(j.done, g.sizes[id] ?? j.done);
       speed += j.state === 'downloading' ? j.speed : 0;
       states.add(j.state);
-      if (j.error) error = j.error;
+      if (j.error) error = whyNot(j.error);
     } else if (have.some((r) => r.id === id)) {
       done += g.sizes[id] ?? 0;
       finished++;
@@ -355,7 +361,7 @@ export const downloads = computed<Download[]>(() => {
       out.push({ key: g.id, ...s, name: t.name, ids: g.members, parts: [map, ...partsOf(g)], pause: () => pauseCombo(g), resume: () => resumeCombo(g), cancel: () => cancelCombo(g), dismiss: () => { cancelTiles(); dismissGroup(g.id); } });
     } else out.push({ key: g.id, ...groupState(g), name: g.name, ids: g.members, parts: g.members.length > 1 ? partsOf(g) : [], pause: () => pauseGroup(g), resume: () => resumeGroup(g), cancel: () => cancelGroup(g), dismiss: () => dismissGroup(g.id) });
   }
-  for (const j of pkgJobs.value) if (!groupJobs.value.some((g) => g.members.includes(j.id))) out.push({ key: j.id, name: j.name, state: j.state, done: j.done, total: j.total, speed: j.speed, eta: j.eta, error: j.error, ids: [j.id], parts: [], pause: () => pausePackage(j.id), resume: () => resumePackage(j.id), cancel: () => cancelPackage(j.id), dismiss: () => {} });
+  for (const j of pkgJobs.value) if (!groupJobs.value.some((g) => g.members.includes(j.id))) out.push({ key: j.id, name: j.name, state: j.state, done: j.done, total: j.total, speed: j.speed, eta: j.eta, error: whyNot(j.error), ids: [j.id], parts: [], pause: () => pausePackage(j.id), resume: () => resumePackage(j.id), cancel: () => cancelPackage(j.id), dismiss: () => {} });
   if (t && !groupJobs.value.some((g) => g.id === t.with)) out.push({ key: t.key, name: t.parts > 1 ? msg('descarga.mapa_de_parte_de', { nombre: t.name, parte: t.part, partes: t.parts }) : msg('descarga.mapa_de', { nombre: t.name }), state: t.state, done: t.done, total: t.total, ...(t.from?.length ? {} : { bytes: t.bytes }), speed: t.speed, eta: t.eta, error: t.error ?? '', ids: [], parts: [], pause: pauseTiles, resume: resumeTiles, cancel: cancelTiles, dismiss: cancelTiles });
   return out;
 });

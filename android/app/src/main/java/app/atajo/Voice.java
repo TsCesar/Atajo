@@ -23,6 +23,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.MissingResourceException;
 import java.util.Set;
 
 /**
@@ -140,8 +141,14 @@ final class Voice implements TextToSpeech.OnInitListener {
                 if (all != null) for (android.speech.tts.Voice v : all)
                     if (wanted.equals(v.getName()) && tts.setVoice(v) == TextToSpeech.SUCCESS) return;
             }
-            int r = tts.setLanguage(new Locale("es", "ES"));
-            if (r < TextToSpeech.LANG_AVAILABLE) tts.setLanguage(new Locale("es"));
+            // El idioma de la aplicación; si el teléfono no tiene esa voz, la de una lengua que se lee casi igual, y si tampoco, la que haya
+            Locale l = Lang.spoken(ctx);
+            String base = l.getLanguage();
+            int r = tts.setLanguage(l);
+            if (r < TextToSpeech.LANG_AVAILABLE) r = tts.setLanguage(new Locale(base));
+            boolean own = r >= TextToSpeech.LANG_AVAILABLE;
+            if (!own && "ca gl eu ast an".contains(base)) tts.setLanguage(new Locale("es", "ES"));
+            MainActivity.emit("voicelang", own ? "true" : "false");
         } catch (RuntimeException e) { // hay motores de terceros que fallan aquí
             Log.w(MainActivity.TAG, e);
         }
@@ -153,7 +160,13 @@ final class Voice implements TextToSpeech.OnInitListener {
         if (ready) apply();
     }
 
-    /** Voces en español instaladas, para elegir en Ajustes. */
+    /** La página ya sabe en qué idioma habla. */
+    void language(String tag) {
+        Lang.voice = tag == null ? "" : tag;
+        if (ready) apply();
+    }
+
+    /** Voces instaladas en el idioma de la aplicación, para elegir en Ajustes; primero las de su región. */
     String list() {
         JSONArray out = new JSONArray();
         TextToSpeech t = tts;
@@ -161,17 +174,17 @@ final class Voice implements TextToSpeech.OnInitListener {
         try {
             Set<android.speech.tts.Voice> all = t.getVoices();
             if (all == null) return "[]";
+            final Locale want = Lang.spoken(ctx);
             List<android.speech.tts.Voice> es = new ArrayList<android.speech.tts.Voice>();
             for (android.speech.tts.Voice v : all) {
                 if (v == null || v.getLocale() == null) continue;
-                String l = v.getLocale().getLanguage();
                 Set<String> f = v.getFeatures();
-                if ((l.equals("es") || l.equals("spa")) && (f == null || !f.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED))) es.add(v);
+                if (iso3(v.getLocale()).equals(iso3(want)) && (f == null || !f.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED))) es.add(v);
             }
             Collections.sort(es, new Comparator<android.speech.tts.Voice>() {
                 @Override
                 public int compare(android.speech.tts.Voice x, android.speech.tts.Voice y) {
-                    boolean a = region(x).equals("ES"), b = region(y).equals("ES");
+                    boolean a = region(x).equals(want.getCountry()), b = region(y).equals(want.getCountry());
                     if (a != b) return a ? -1 : 1;
                     return x.getName().compareTo(y.getName());
                 }
@@ -186,9 +199,21 @@ final class Voice implements TextToSpeech.OnInitListener {
         return out.toString();
     }
 
+    /** Los motores de voz dan el idioma con dos letras o con tres, según cuál. */
+    private static String iso3(Locale l) {
+        try {
+            return l.getISO3Language();
+        } catch (MissingResourceException e) {
+            return l.getLanguage();
+        }
+    }
+
+    /** Y la región, igual: se deja en dos letras. */
     private static String region(android.speech.tts.Voice v) {
         String c = v.getLocale().getCountry();
-        return c.equals("ESP") ? "ES" : c.equals("USA") ? "US" : c.equals("MEX") ? "MX" : c;
+        if (c.length() != 3) return c;
+        for (String x : Locale.getISOCountries()) if (new Locale("", x).getISO3Country().equals(c)) return x;
+        return c;
     }
 
     // --- cola ---------------------------------------------------------------------------------------

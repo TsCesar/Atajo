@@ -27,7 +27,7 @@ function plain(): Pack {
 const pack: Pack = (globalThis as { __textos?: Pack }).__textos ?? plain();
 
 /** Los textos, para ponerlos por delante del código de otro hilo: allí no hay arranque.js que los cargue. */
-export const carry = (): string => `self.__textos=${JSON.stringify(pack)};\n`;
+export const carry = (): string => `self.__textos=${JSON.stringify(pack)};self.__idiomas=${JSON.stringify((globalThis as { __idiomas?: string[] }).__idiomas ?? null)}??undefined;\n`;
 
 /** Idioma de la interfaz (es, en, pt, zh-Hans…). */
 export const lang = pack.lang;
@@ -37,7 +37,7 @@ export const rtl = pack.dir === 'rtl';
  * y si no, las del propio idioma.
  */
 export const locale: string = (() => {
-  const nav = typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language], same = nav.find((l) => l && l.split('-')[0] === lang.split('-')[0]);
+  const own = (globalThis as { __idiomas?: string[] }).__idiomas, nav = own ?? (typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language]), same = nav.find((l) => l && l.split('-')[0] === lang.split('-')[0]);
   for (const l of [same && same.split('-').length > lang.split('-').length ? same : lang, lang, 'es-ES']) try { if (l && Intl.getCanonicalLocales(l).length) return l === 'es' ? 'es-ES' : l; } catch { /* la siguiente */ }
   return 'es-ES';
 })();
@@ -113,6 +113,9 @@ let lands: Intl.DisplayNames | null = null;
 /** Nombre de un país o región administrativa por su código, en el idioma de la interfaz. */
 export const landOf = (cc: string): string => { try { return (lands ??= new Intl.DisplayNames([lang], { type: 'region', fallback: 'code' })).of(cc) ?? cc; } catch { return cc; } };
 
+/** El nombre de un idioma para meterlo en una frase: «francés», «French», „Französisch“. */
+export const langName = (l: string): string => { try { return new Intl.DisplayNames([lang], { type: 'language', fallback: 'code' }).of(l) ?? l; } catch { return l; } };
+
 // ---- Listas ----
 let ands: Intl.ListFormat | null = null, ors: Intl.ListFormat | null = null;
 /** «pan, leche y huevos» */
@@ -120,7 +123,7 @@ export const listAnd = (l: string[]): string => { try { return (ands ??= new Int
 /** «lunes, martes o jueves» */
 export const listOr = (l: string[]): string => { try { return (ors ??= new Intl.ListFormat(lang, { type: 'disjunction' })).format(l); } catch { return l.join(', '); } };
 /** La primera en mayúscula; en las escrituras sin mayúsculas se queda igual. */
-export const cap = (s: string): string => { const c = s.codePointAt(0); if (c === undefined) return s; const f = String.fromCodePoint(c); return f.toLocaleUpperCase(lang) + s.slice(f.length); };
+export const cap = (s: string, l = lang): string => { const c = s.codePointAt(0); if (c === undefined) return s; const f = String.fromCodePoint(c); return f.toLocaleUpperCase(l) + s.slice(f.length); };
 /** La primera en minúscula, para meter un rótulo dentro de una frase. El alemán no: ahí los nombres van siempre en mayúscula. */
 export const low = (s: string): string => (lang.startsWith('de') || /^\p{Lu}{2}/u.test(s) ? s : s.charAt(0).toLocaleLowerCase(lang) + s.slice(1));
 /** Ordena como se ordena en este idioma. */

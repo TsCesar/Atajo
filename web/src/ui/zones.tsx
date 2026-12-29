@@ -1,5 +1,5 @@
 /** Zonas de bajas emisiones que cruza la ruta: si el vehículo puede entrar y qué hacer si no. */
-import { dec, msg } from '../i18n/index.ts';
+import { cap, dec, msg } from '../i18n/index.ts';
 import type { Route } from '../types.ts';
 import { avoidZones, push } from '../state/app.ts';
 import { CATEGORIES } from '../search/catalog.ts';
@@ -12,7 +12,6 @@ import { fmtDist } from '../nav/phrases.ts';
 import { Btn, Icon, Row } from './kit.tsx';
 import { openUrl } from './place.tsx';
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export function Zones({ r }: { r: Route }) {
   const l = zonesOf(r);
   if (!l.length) return null;

@@ -59,13 +59,14 @@ fs.cpSync('public', 'dist', { recursive: true });
 fs.copyFileSync('index.html', 'dist/index.html');
 
 /**
- * Un fichero por idioma, ya completo: lo que no esté traducido va en su respaldo (la variante general, el inglés y, si tampoco, el español de origen), y así
+ * Un fichero por idioma, ya completo: lo que no esté traducido va en su respaldo (la variante general, el inglés salvo en las lenguas de España, y el español
+ * de origen), y así
  * la aplicación solo lee uno. arranque.js se queda con la lista de los que hay.
  */
 const textos = (l) => JSON.parse(fs.readFileSync(`i18n/${l}.json`, 'utf8'));
 fs.mkdirSync('dist/i18n', { recursive: true });
 for (const l of idiomas) {
-  const base = l.split('-')[0], m = Object.assign({}, textos('es'), ...[l !== 'es' && idiomas.includes('en') ? 'en' : '', base !== l && idiomas.includes(base) ? base : '', l].filter(Boolean).map(textos));
+  const base = l.split('-')[0], cerca = /^(es|ca|gl|eu|ast|an)$/.test(base), m = Object.assign({}, textos('es'), ...[!cerca && idiomas.includes('en') ? 'en' : '', base !== l && idiomas.includes(base) ? base : '', l].filter(Boolean).map(textos));
   const pack = JSON.stringify({ lang: l, dir: /^(ar|he|fa|ur|ps|ckb|sd|ug|yi|dv)\b/.test(l) ? 'rtl' : 'ltr', m });
   // Como texto que se analiza: el navegador lo lee bastante antes que un objeto escrito en el código
   fs.writeFileSync(`dist/i18n/${l}.js`, `self.__textos=JSON.parse(${JSON.stringify(pack).replace(/\u2028|\u2029/g, ' ')});`);

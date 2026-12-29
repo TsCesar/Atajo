@@ -1,4 +1,4 @@
-import { msg } from '../i18n/index.ts';
+import { lang, langName, low, msg } from '../i18n/index.ts';
 import { batch, signal } from '@preact/signals';
 import { fetchRoutes as plainRoutes, type RouteRequest } from '../api/routing.ts';
 import { limitHere, truckOnRoute, truckRoutes } from './truck.ts';
@@ -22,7 +22,7 @@ import { angDiff, bearing, dist, Line, simplify, type LngLat } from '../util/geo
 import { fix, gnss, locationMode, motion, muted, onFix, pushFix, turned, useCompass } from './location.ts';
 import { gpsNow, toWall } from '../util/clock.ts';
 import { save, settings } from './settings.ts';
-import { hush, say } from './speaker.ts';
+import { hasVoice, hush, say } from './speaker.ts';
 import { audible, incidentList, loadTraffic, onRoute, radarList } from './traffic.ts';
 import { reports, syncReports, vote } from './reports.ts';
 
@@ -143,6 +143,8 @@ function swap(route: Route, ses: Session, stops = ses.stops) {
 }
 
 /** `again`: se retoma un viaje cortado, así que no se está al principio de la ruta. */
+/** Ya se ha dicho que falta la voz de este idioma: con una vez basta. */
+let toldVoice = false;
 export function start(route: Route, stops: Place[], simulate = false, again = false) {
   stop(false);
   arrived.value = null;
@@ -162,6 +164,7 @@ export function start(route: Route, stops: Place[], simulate = false, again = fa
   useCompass(route.mode === 'foot');
   host?.screenOn(true);
   host?.navStart(JSON.stringify({ title: msg('ruta.navegando'), text: stops[stops.length - 1]?.name ?? '' }));
+  if (host && !hasVoice.value && !toldVoice && settings.value.voice === 'all') { toldVoice = true; setTimeout(() => toastSay(msg('voz.sin_voz', { idioma: langName(lang) })), 1200); }
   say({ text: route.source === 'sendero' ? msg('ruta.unas_andando_sigue_la_linea', { nombre: stops[stops.length - 1]?.name ?? msg('ruta.ruta_a_pie'), dist: sayDist(route.distance), dur: sayDur(route.duration) }) : again ? msg('ruta.sigo_con_la_ruta_hacia', { nombre: stops[stops.length - 1]?.name ?? msg('ruta.tu_destino') }) : engine.intro(), prio: 1 });
 
   // Sin una posición de ahora mismo no se da ninguna por buena: el motor espera a que llegue, y la pantalla lo dice
@@ -374,7 +377,7 @@ export function placeHazards() {
   if (!cut) return;
   knownClosures.add(cut.h.id);
   const left = cut.d - d;
-  say({ text: msg('ruta.atencion_a_quieres_esquivarlo', { que: cut.h.label.toLowerCase(), dist: sayDist(left) }), prio: 1, chime: 'alert' });
+  say({ text: msg('ruta.atencion_a_quieres_esquivarlo', { que: low(cut.h.label), dist: sayDist(left) }), prio: 1, chime: 'alert' });
   const exclude = [cut.h.at, ...(cut.h.to ? [cut.h.to] : [])];
   const ask = (detail: string, onYes: () => void) => {
     prompt.value = { id: cut.h.id, title: msg('ruta.que_a_dist', { que: cut.h.label, dist: fmtDist(left) }), detail, hazard: cut.h, yes: msg('ruta.esquivarlo'), no: msg('ruta.seguir'), until: Date.now() + 25000, onYes };

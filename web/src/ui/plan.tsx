@@ -1,4 +1,5 @@
-import { listAnd, money, msg } from '../i18n/index.ts';
+import { listAnd, low, money, msg } from '../i18n/index.ts';
+import { degrees } from '../i18n/units.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { weather, type Weather } from '../api/extras.ts';
@@ -192,7 +193,7 @@ export function Planner() {
               {!p.from && <Btn n="play" label={msg('plan.simular')} onClick={(e) => begin(e, true)} />}
             </div>
             {r.mode === 'truck' && enabled('truck-plan') && <Row lead={<i class="dot"><Icon n="steering-wheel" s={18} /></i>} title={msg('plan.tiempos_de_conduccion_y_costes')} sub={msg('plan.pausas_descansos_donde_parar_y_gasto')} end={<Icon n="caret-right" s={18} />} onClick={() => push({ id: 'truckhours' })} />}
-            {wx.value && <p class={`wx ${wx.value.bad ? 'bad' : ''}`}><Icon n={wx.value.icon as IconName} s={20} />{msg('plan.a_tu_llegada', { temp: wx.value.temp, texto: wx.value.text.toLowerCase() })}</p>}
+            {wx.value && <p class={`wx ${wx.value.bad ? 'bad' : ''}`}><Icon n={wx.value.icon as IconName} s={20} />{msg('plan.a_tu_llegada', { temp: degrees(wx.value.temp), texto: low(wx.value.text) })}</p>}
             {r.restricted && <p class="note">{msg('plan.la_ruta_pasa_por_calles_de_acceso')}</p>}
             {r.ferry && <p class="note">{msg('plan.con_ferry_el_tiempo_cuenta_la_travesia')}</p>}
             {r.gaps && <p class="note warn">{msg('plan.sin_carreteras', { paises: listAnd(r.gaps.map(countryName)) })}</p>}

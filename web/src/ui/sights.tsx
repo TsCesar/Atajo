@@ -1,6 +1,6 @@
 import { kindName } from '../i18n/kinds.ts';
 import { Rich } from './rich.tsx';
-import { money, msg, when } from '../i18n/index.ts';
+import { lang, langName, money, msg, when } from '../i18n/index.ts';
 import { unit } from '../i18n/units.ts';
 import { useSignal } from '@preact/signals';
 import { Component, type ComponentChildren } from 'preact';
@@ -348,7 +348,6 @@ function Viewer({ photos, at, onClose }: { photos: Photo[]; at: number; onClose:
 }
 const minutes = (m: number) => fmtDur(m * 60);
 const NET: Record<string, string> = { iwn: msg('guias.red_internacional'), nwn: msg('guias.red_nacional_gran_recorrido'), rwn: msg('guias.red_regional'), lwn: msg('guias.red_local') };
-const LANG: Record<string, string> = { en: msg('guias.ingles'), fr: msg('guias.frances'), de: msg('guias.aleman'), it: 'italiano', pt: msg('guias.portugues'), ca: msg('guias.catalan'), gl: 'gallego', eu: 'euskera', nl: msg('guias.neerlandes'), pl: 'polaco', ast: 'asturiano' };
 
 export function SightPage({ s }: { s: Sight }) {
   const story = useSignal<Story | null>(null), deep = useSignal<{ historia?: string; curiosidades?: string } | null>(null), facts = useSignal<{ k: string; v: string }[]>([]), photos = useSignal<Photo[]>([]), show = useSignal(-1), busy = useSignal(true);
@@ -398,7 +397,7 @@ export function SightPage({ s }: { s: Sight }) {
       {!text && busy.value && <Spinner label={msg('guias.cargando_la_ficha')} />}
       {deep.value?.historia && <><h3 class="sec">{msg('guias.historia')}</h3><p class="place-text sight-text">{deep.value.historia}</p></>}
       {deep.value?.curiosidades && <><h3 class="sec">{msg('guias.curiosidades')}</h3><p class="place-text sight-text">{deep.value.curiosidades}</p></>}
-      {story.value && <p class="fine">{story.value.lang !== 'es' ? `${msg('guias.texto_en', { idioma: LANG[story.value.lang] ?? story.value.lang })} ` : ''}<a onClick={() => openUrl(story.value!.url)}>{msg('guias.wikipedia_cc_by_sa_4_0')}</a></p>}
+      {story.value && <p class="fine">{story.value.lang !== lang.split('-')[0] ? `${msg('guias.texto_en', { idioma: langName(story.value.lang) })} ` : ''}<a onClick={() => openUrl(story.value!.url)}>{msg('guias.wikipedia_cc_by_sa_4_0')}</a></p>}
       {speech.length > 60 && enabled('explore-voice') && (
         <div class="guide" role="group" aria-label={msg('guias.guia_por_voz')}>
           {!g && <Btn n="speaker-high" label={msg('guias.escuchar')} onClick={() => play(s.id, speech)} />}

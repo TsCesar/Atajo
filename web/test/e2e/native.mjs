@@ -30,7 +30,7 @@ async function phone(sdk, o = {}) {
   const seen = [];
   const proxy = http.createServer(async (q, r) => {
     if (q.url === '/') return r.writeHead(200, { 'content-type': 'text/html' }).end('<link rel=icon href=data:,>');
-    const [, host, ...rest] = q.url.split('/'), url = `https://${host}/${rest.join('/')}`; let body = ''; for await (const c of q) body += c; seen.push({ url, ua: q.headers['user-agent'], method: q.method, body, range: q.headers.range });
+    const [, host, ...rest] = q.url.split('/'), url = `https://${host}/${rest.join('/')}`; let body = ''; for await (const c of q) body += c; seen.push({ url, ua: q.headers['user-agent'], lang: q.headers['accept-language'], method: q.method, body, range: q.headers.range });
     // Paquetes de región: se sirven por rangos y despacio, para poder pausar a mitad
     if (host === 'github.com') {
       const name = rest[rest.length - 1], f = `${REGION_DIR}/${name}`, own = o.files?.[name];
@@ -48,7 +48,7 @@ async function phone(sdk, o = {}) {
   const env = { ...process.env }; delete env.JAVA_TOOL_OPTIONS; delete env._JAVA_OPTIONS;
   const err = [], files = path0.join(os.tmpdir(), `atajo-tel-${process.pid}-${P}`); let j;
   const boot = async (props = []) => {
-    j = spawn('java', [`-Dsdk=${sdk}`, `-Dfiles=${files}`, `-Dassets=${APP}/app/src/main/assets`, `-Dstrings=${APP}/app/src/main/res/values/strings.xml`, ...(o.props ?? []), ...props, '-cp', `${K}/fakesout:${K}/harnessout:${APP}/build/classes:${K}/mock${jar}.jar`, 'Harness', P, proxy.address().port], { env });
+    j = spawn('java', [`-Dsdk=${sdk}`, `-Dfiles=${files}`, `-Dassets=${APP}/app/src/main/assets`, `-Dstrings=${APP}/build/res-textos/values-es/strings.xml:${APP}/app/src/main/res/values/strings.xml`, ...(o.props ?? []), ...props, '-cp', `${K}/fakesout:${K}/harnessout:${APP}/build/classes:${K}/mock${jar}.jar`, 'Harness', P, proxy.address().port], { env });
     j.stderr.on('data', (d) => err.push(String(d))); await new Promise((ok, no) => { j.stdout.on('data', (d) => /listo/.test(d) && ok()); j.on('exit', () => no(new Error('java: ' + err.join('')))); });
   };
   await boot();
@@ -303,7 +303,7 @@ await test('regiones: descarga reanudable, solo con wifi, comprobación SHA-256,
   // Un fichero que no coincide con su SHA-256 no se instala
   await p.evaluate((j) => AtajoNative.download(j), JSON.stringify({ id: 'mala', name: 'Mala', manifest: { ...region, id: 'mala' }, files: [{ ...files[1], sha256: '0'.repeat(64) }] }));
   const bad = await waitState((l) => l.id === 'mala' && l.state === 'error', 30000);
-  assert.match(bad.error, /comprobación de integridad/);
+  assert.equal(bad.error, 'danada');
   assert.equal(JSON.parse(await p.evaluate(() => AtajoNative.regions())).length, 1, 'ha instalado una región dañada');
   await p.evaluate(() => AtajoNative.downloadCancel('mala'));
   assert.equal(await p.evaluate((id) => AtajoNative.regionDelete(id), region.id), true);
@@ -333,7 +333,7 @@ await test('una descarga a medias de un mapa que se ha vuelto a publicar sigue s
   await p.evaluate((j) => AtajoNative.download(j), JSON.stringify({ id: 'lu-zona', name: 'Mi zona', manifest: { ...region, id: 'lu-zona', version: '2026-11-22', files: z.files }, files, wifiOnly: false }));
   const evs = () => p.evaluate(() => (window.__ev ?? []).filter((e) => e[0] === 'download').map((e) => e[1])); let l = [];
   for (let i = 0; i < 150 && l.at(-1)?.state !== 'done'; i++) { await wait(100); l = await evs(); }
-  assert.equal(l.at(-1)?.state, 'done', JSON.stringify(l.at(-1))); const cut = l.find((e) => e.state === 'error'); assert.equal(cut.gone, true); assert.match(cut.error, /versión más nueva/); assert.doesNotMatch(cut.error, /HTTP|404|\.atz/); assert.equal(l.at(-1).name, 'Mi zona');
+  assert.equal(l.at(-1)?.state, 'done', JSON.stringify(l.at(-1))); const cut = l.find((e) => e.state === 'error'); assert.equal(cut.gone, true); assert.equal(cut.error, 'nueva'); assert.equal(l.at(-1).name, 'Mi zona');
   const have = JSON.parse(await p.evaluate(() => AtajoNative.regions())); assert.equal(have[0].version, '2026-12-22');
   const first = x.seen.filter((q) => q.url.endsWith('/zona.atz') && +(/bytes=(\d+)-/.exec(q.range ?? '')?.[1] ?? 0) < files[0].off + files[0].size); assert.equal(first.length, 1, 'ha vuelto a bajar lo que ya tenía');
   await x.sys('stop'); await x.sys('destroy');
@@ -343,7 +343,7 @@ await test('compilada con otro servidor de datos (ATAJO_DATOS): baja de él y de
   const ok = (url, id) => p.evaluate(([url, id]) => { AtajoNative.download(JSON.stringify({ id, name: 'X', manifest: { id }, files: [{ url, name: 'x.bin', size: 10, sha256: '0'.repeat(64) }] })); return JSON.parse(AtajoNative.downloads()).some((d) => d.id === id); }, [url, id]);
   const got = []; for (const [i, u] of ['https://datos.example/mapas/a.atz', 'https://github.com/TsCesar/Atajo/releases/download/mapas/a.atz', 'https://otro.example/a.atz', 'https://datos.example.otro.example/a.atz', 'http://datos.example/a.atz'].entries()) got.push(await ok(u, `zona-${i}`));
   assert.deepEqual(got, [true, true, false, false, false]); await x.sys('stop'); await x.sys('destroy');
-}, { props: [`-Dstrings=${(() => { const f = path0.join(fs.mkdtempSync(path0.join(os.tmpdir(), 'textos-')), 'strings.xml'); fs.writeFileSync(f, fs.readFileSync(`${APP}/app/src/main/res/values/strings.xml`, 'utf8').replace('name="data_hosts"></', 'name="data_hosts">datos.example</')); return f; })()}`] });
+}, { props: [`-Dstrings=${(() => { const f = path0.join(fs.mkdtempSync(path0.join(os.tmpdir(), 'textos-')), 'strings.xml'); fs.writeFileSync(f, fs.readFileSync(`${APP}/app/src/main/res/values/strings.xml`, 'utf8').replace('name="data_hosts"></', 'name="data_hosts">datos.example</')); return f; })()}:${APP}/build/res-textos/values-es/strings.xml`] });
 /** Dos versiones de un mapa y el índice de trozos de la segunda, hecho con la herramienta que publica los de verdad. */
 function versions() {
   const d = fs.mkdtempSync(path0.join(os.tmpdir(), 'trozos-')); execFileSync('g++', ['-std=c++17', '-O2', '-o', `${d}/trozos`, new URL('../../../tools/mundo/trozos.cpp', import.meta.url).pathname]);
@@ -412,5 +412,31 @@ await test('lo que se pone al día solo va sin servicio ni aviso; si la persona 
   await x.sys('net', { on: 1, wifi: 1 }); await p.evaluate(() => window.__al_dia(Date.now() + 2 * 864e5)); await wait(400); assert.equal((await jobs())[0].state, 'paused'); await p.evaluate(() => AtajoNative.downloadCancel('lugares-pt')); await wait(300);
   assert.equal(await fg(), before); await x.sys('stop'); await x.sys('destroy');
 }, M ? { slow: 1, files: M.datos } : {});
+// ---- Idiomas ----
+const DE = JSON.parse(fs.readFileSync(new URL('../../i18n/de.json', import.meta.url), 'utf8')), FR = JSON.parse(fs.readFileSync(new URL('../../i18n/fr.json', import.meta.url), 'utf8')), EU = JSON.parse(fs.readFileSync(new URL('../../i18n/eu.json', import.meta.url), 'utf8'));
+await test('con el teléfono en francés: la página, la voz, el dictado y los avisos', (s) => [24, 33, 36].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box'); assert.equal(await p.evaluate(() => document.documentElement.lang), 'fr'); await p.waitForSelector(`.find-box:has-text("${FR['inicio.adonde_vamos']}")`);
+  await until(x, (s) => s.log.includes('idioma fr_FR'), 'la voz en francés'); await x.sys('loc', { lat: A[1], lng: A[0], v: 0 }); await x.sys('intent', { data: `geo:${Z[1]},${Z[0]}` }); await p.click(`text=${FR['comun.como_llegar']}`); await p.waitForSelector('.route-card'); await p.click(`text=${FR['plan.iniciar']}`); await p.waitForSelector('.sign');
+  await drive(x, path(A, Z), 7); const s = await x.sys('state'); assert.ok(s.log.some((l) => /^DICE Dans \d+ mètres|^DICE .*(tournez|continuez|prenez)/i.test(l)), s.log.filter((l) => /DICE/.test(l)).join('|')); assert.match(s.notification, /\[Terminer\]/); assert.match(s.notification, /Arrivée/);
+  assert.ok(x.seen.some((q) => /^fr-FR,fr;q=0\.9/.test(q.lang ?? '')), 'los servidores no saben el idioma'); await x.sys('stop'); await x.sys('destroy');
+}, { props: ['-Didiomas=fr-FR,es-ES'] });
+await test('elegir otro idioma en Ajustes: cambia en el momento, sin salir de la pantalla, y se recuerda', (s) => [24, 28, 33, 36].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); let p = x.p; await x.sys('loc', { lat: A[1], lng: A[0] }); await p.click('[aria-label=Ajustes]'); await p.click('.row >> text=General'); const sel = p.locator('select').first(); await sel.waitFor();
+  assert.deepEqual(await sel.evaluate((e) => [...e.options].map((o) => o.value).sort()), ['', 'ca', 'de', 'en', 'es', 'eu', 'fr', 'gl', 'it', 'pt'].sort().filter((l) => !l || fs.existsSync(new URL(`../../i18n/${l}.json`, import.meta.url))));
+  await sel.selectOption('de'); await p.waitForFunction(() => document.documentElement.lang === 'de'); await p.waitForSelector(`.page-head:has-text("${DE['ajustes.general']}")`);
+  await until(x, (s) => s.log.some((l) => /^idioma de(_|$)/.test(l)), 'la voz en alemán'); if (x.sdk >= 33) assert.ok((await x.sys('state')).log.includes('idioma de la aplicación: de'));
+  // El sistema cierra la aplicación entera: al abrirla otra vez sigue en alemán, y sus avisos también
+  await wait(200); await x.die(); p = x.p; await x.open(); await p.waitForSelector(`.find-box:has-text("${DE['inicio.adonde_vamos']}")`); await x.sys('loc', { lat: A[1], lng: A[0], v: 0 }); await x.sys('intent', { data: `geo:${Z[1]},${Z[0]}` }); await p.click(`text=${DE['comun.como_llegar']}`); await p.waitForSelector('.route-card'); await p.click(`text=${DE['plan.iniciar']}`); await p.waitForSelector('.sign');
+  await drive(x, path(A, Z), 4); await until(x, (s) => /\[Beenden\]/.test(s.notification), 'el botón de la notificación en alemán'); await x.sys('stop'); await x.sys('destroy');
+});
+await test('cambiar el idioma del teléfono con la aplicación abierta; en ruta, al terminar', (s) => [28, 35].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box:has-text("¿Adónde vamos?")'); await x.sys('idiomas', { l: 'fr-FR' }); await p.waitForFunction(() => document.documentElement.lang === 'fr'); await p.waitForSelector('.find-box');
+  await x.sys('loc', { lat: A[1], lng: A[0], v: 0 }); await x.sys('intent', { data: `geo:${Z[1]},${Z[0]}` }); await p.click(`text=${FR['comun.como_llegar']}`); await p.waitForSelector('.route-card'); await p.click(`text=${FR['plan.iniciar']}`); await p.waitForSelector('.sign');
+  await x.sys('idiomas', { l: 'de-DE' }); await wait(1500); assert.equal(await p.evaluate(() => document.documentElement.lang), 'fr', 'se ha recargado en plena ruta'); await p.waitForSelector('.sign');
+  await x.sys('back'); await p.waitForSelector('.modal'); await p.click(`.modal >> text=${FR['ruta.terminar']}`); await p.waitForFunction(() => document.documentElement.lang === 'de', null, { timeout: 15000 }); await x.sys('stop'); await x.sys('destroy');
+});
+await test('sin voz en ese idioma: habla con la más parecida y lo dice en Ajustes', (s) => s === 35, async (x) => {
+  await x.open(); const p = x.p; await p.waitForSelector(`.find-box:has-text("${EU['inicio.adonde_vamos']}")`); const s = await until(x, (s) => s.log.includes('idioma es_ES'), 'la voz de al lado'); assert.ok(s.log.some((l) => /^idioma eu.*sin voz/.test(l))); await p.click(`[aria-label="${EU['comun.ajustes']}"]`); await p.click(`.row >> text=${EU['ajustes.voz_y_sonidos']}`); const name = await p.evaluate(() => new Intl.DisplayNames(['eu'], { type: 'language' }).of('eu')); await p.waitForSelector(`.row >> text=${EU['voz.sin_voz'].replace('{idioma}', name)}`); await x.sys('stop'); await x.sys('destroy');
+}, { props: ['-Didiomas=eu-ES', '-Dvoces=es,en'] });
 await test('sin motor de voz sigue funcionando', (s) => s === 35, async (x) => { await x.open(); await x.p.waitForSelector('.find-box'); await wait(300); await x.p.evaluate(() => AtajoNative.speak('hola', false, 'alert')); await wait(1300); const s = await x.sys('state'); assert.ok(s.log.includes('suena 1')); assert.equal(s.ducked, false); }, { props: ['-Dnotts=1'] });
 await b.close(); console.log(fails ? `${fails} fallos` : 'todo bien'); process.exit(fails ? 1 : 0);

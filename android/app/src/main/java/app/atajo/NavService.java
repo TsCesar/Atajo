@@ -140,7 +140,7 @@ public class NavService extends Service {
                 .setCategory(Notification.CATEGORY_NAVIGATION)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setContentIntent(PendingIntent.getActivity(c, 0, open, flags))
-                .addAction(new Notification.Action.Builder((Icon) null, c.getString(R.string.end), PendingIntent.getService(c, 1, end, flags)).build());
+                .addAction(new Notification.Action.Builder((Icon) null, Lang.text(c, R.string.end), PendingIntent.getService(c, 1, end, flags)).build());
         if (arrow != null) b.setLargeIcon(arrow);
         if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
         if (Build.VERSION.SDK_INT >= 36) {
@@ -155,8 +155,8 @@ public class NavService extends Service {
     public void onCreate() {
         super.onCreate();
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, getString(R.string.channel), NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription(getString(R.string.channel_desc));
+            NotificationChannel ch = new NotificationChannel(CHANNEL, Lang.text(this, R.string.channel), NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription(Lang.text(this, R.string.channel_desc));
             ch.setShowBadge(false);
             ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(ch);
@@ -212,15 +212,15 @@ public class NavService extends Service {
         if (where == null) return;
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL_CUT, getString(R.string.channel_cut), NotificationManager.IMPORTANCE_HIGH);
+            NotificationChannel ch = new NotificationChannel(CHANNEL_CUT, Lang.text(this, R.string.channel_cut), NotificationManager.IMPORTANCE_HIGH);
             ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             nm.createNotificationChannel(ch);
         }
         Intent open = new Intent(this, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).putExtra(MainActivity.AGAIN, true);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL_CUT) : new Notification.Builder(this).setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
-        String say = where.length() > 0 ? getString(R.string.cut_to, where) : getString(R.string.cut_tap);
+        String say = where.length() > 0 ? Lang.text(this, R.string.cut_to, where) : Lang.text(this, R.string.cut_tap);
         b.setSmallIcon(R.drawable.ic_nav)
-                .setContentTitle(getString(R.string.cut))
+                .setContentTitle(Lang.text(this, R.string.cut))
                 .setContentText(say)
                 .setStyle(new Notification.BigTextStyle().bigText(say))
                 .setColor(getColor(R.color.road))

@@ -60,7 +60,7 @@ public class DownloadService extends Service {
         Intent open = new Intent(c, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL) : new Notification.Builder(c);
         b.setSmallIcon(android.R.drawable.stat_sys_download)
-                .setContentTitle(c.getString(R.string.downloading, title))
+                .setContentTitle(Lang.text(c, R.string.downloading, title))
                 .setContentText(percent + " %")
                 .setProgress(100, percent, false)
                 .setOngoing(true)
@@ -75,7 +75,7 @@ public class DownloadService extends Service {
     public void onCreate() {
         super.onCreate();
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, getString(R.string.channel_dl), NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel ch = new NotificationChannel(CHANNEL, Lang.text(this, R.string.channel_dl), NotificationManager.IMPORTANCE_LOW);
             ch.setShowBadge(false);
             ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(ch);
         }

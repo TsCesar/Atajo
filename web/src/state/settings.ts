@@ -8,6 +8,8 @@ import { defaultPrefs, type Frequency, type StopCat } from '../nav/smartstops.ts
 
 export interface Settings {
   theme: 'auto' | 'light' | 'dark';
+  /** kilómetros o millas ('auto': lo que digan las señales de donde se está, ver state/units.ts) */
+  units: 'auto' | 'km' | 'mi';
   /** tamaño del texto de la interfaz (1 = normal) */
   textScale: number;
   /** contraste alto para ver mejor al sol o con poca vista */
@@ -76,7 +78,7 @@ export interface Settings {
 }
 
 const DEFAULTS: Settings = {
-  theme: 'auto', textScale: 1, contrast: false, motion: 'auto', voice: 'all', voiceName: '', voiceRate: 1, mode: 'car',
+  theme: 'auto', units: 'auto', textScale: 1, contrast: false, motion: 'auto', voice: 'all', voiceName: '', voiceRate: 1, mode: 'car',
   avoid: { tolls: false, motorways: false, ferries: false, unpaved: true },
   satellite: false, relief: false, buildings3d: true, graphics: 'auto', showIncidents: true, showRadars: true, showCameras: false,
   alertRadars: true, alertIncidents: true, tolerance: 5, fuel: 'g95', motor: '', euro: 0, ev: { kwh: 0, use: 17, kw: 100, now: 80, min: 10, end: 15 }, consumption: 6.5, cursor: 'arrow', rememberParking: true, trafficKey: '', server: '',
