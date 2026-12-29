@@ -1,0 +1,224 @@
+== JCyL comercios: filas 24240
+    n_reg_act=AV2615A47711 · titular=ALMEIDA FASHION, S.A. · nombre_comercial=TARA · direccion=CALLE DUQUE DE ALBA, 8 · c_p=05001 · poblacion=ÁVILA · municipio=ÁVILA · provincia=ÁVILA · cod_prov=5 · cod_mun=5019 · cod_poblacion=050190003 · c_n_a_e=4771 COMERCIO AL POR MENOR DE PRENDAS DE VESTIR · sector_comercial=PRENDAS DE VESTIR Y TEXTILES · localizacion={"lon": -4.693685, "lat": 40.654979} · habitantes=59107 · fecha_ultima_modificacion=2020-09-22 · categoria=CT-5 · abreviatura_provincia=AV · dato_revisado=Si
+    n_reg_act=AV2238A47121 · titular=MANUEL MARTÍN JIMÉNEZ · nombre_comercial=AVIBIKE · direccion=CALLE NTRA. SEÑORA DE SONSOLES, 89 · c_p=05002 · poblacion=ÁVILA · municipio=ÁVILA · provincia=ÁVILA · cod_prov=5 · cod_mun=5019 · cod_poblacion=050190003 · c_n_a_e=4712 OTRO COMERCIO AL POR MENOR NO ESPECIALIZADO · sector_comercial=BAZARES Y OTROS ESTABLECIMIENTOS · telefono=920048489 · email=info@avibike.com · web=https://www.avibike.com/ · localizacion={"lon": -4.697858, "lat": 40.646607} · habitantes=59107 · fecha_ultima_modificacion=2021-09-19 · categoria=CT-5 · abreviatura_provincia=AV · dato_revisado=Si
+    sector_comercial: SUPERMERCADOS Y ALIMENTACIÓN 3411, PRENDAS DE VESTIR Y TEXTILES 2572, FARMACIAS Y ÓPTICAS 2130, CARNICERÍAS 1756, PANADERÍAS Y CONFITERIAS 1517, BRICOLAJE 1276, FRUTERÍAS 1169, BAZARES Y OTROS ESTABLECIMIENTOS 1167, MUEBLES 1079, LIBRERÍAS Y JUGUETES 789, PLANTAS Y ANIMALES DE COMPAÑÍA 788, TABACO / ESTANCO 769, COMBUSTIBLES 702, VENTA Y REPUESTOS VEHÍCULOS 695, OTROS-ARTÍCULOS NUEVOS 673, ELECTRODOMÉSTICOS 641, PRODUCTOS COSMÉTICOS E HIGIÉNICOS 602, CALZADO Y CUERO 544, INFORMÁTICA Y TELECOMUNICACIONES 457, PESCADERÍAS 418, RELOJERÍA Y JOYERÍA 385, KIOSKOS Y PAPELERÍA 382, ARTÍCULOS DEPORTIVOS 266, SEGUNDA MANO 52
+
+== JCyL servicios de proximidad: filas 4238
+    nra=SA0727A96021 · titular=WILSON ANTONIO ENCARNACIÓN · nombre_comercial=PELUQUERÍA BARBERÍA · direccion=AVENIDA SALAMANCA Nº2 · c_p=37190 · poblacion=TERRADILLOS · municipio=TERRADILLOS · provincia=SALAMANCA · cod_prov=37 · cod_mun=37322 · cod_poblacion=373220005 · c_n_a_e=9602 PELUQUERÍAS Y OTROS TRATAMIENTOS DE BELLEZA · sector_comercial=PELUQUERÍAS Y CENTROS DE ESTÉTICAS · localizacion={"lon": -5.5872338, "lat": 40.8888268} · habitantes=3314 · fecha_modificacion=2026-12-16 · abreviatura_provincia=SA · nre_estado=SA0727 - 1 · alt_modif=0
+    nra=SA0728A96021 · titular=ROSA MARÍA MARTINEZ RAMOS · nombre_comercial=PELUQUERÍA ROS · direccion=CALLE TORMES Nº12 · c_p=37190 · poblacion=TERRADILLOS · municipio=TERRADILLOS · provincia=SALAMANCA · cod_prov=37 · cod_mun=37322 · cod_poblacion=373220005 · c_n_a_e=9602 PELUQUERÍAS Y OTROS TRATAMIENTOS DE BELLEZA · sector_comercial=PELUQUERÍAS Y CENTROS DE ESTÉTICAS · localizacion={"lon": -5.5847355, "lat": 40.8838853} · habitantes=3314 · fecha_modificacion=2026-12-16 · abreviatura_provincia=SA · nre_estado=SA0728 - 1 · alt_modif=0
+    sector_comercial: PELUQUERÍAS Y CENTROS DE ESTÉTICAS 3643, LAVANDERÍAS 338, SERVICIOS DE FOTOGRAFÍA 257
+
+== JCyL centros sanitarios: filas 10506
+    nombre_del_centro=SONIA MARTINEZ PSICOLOGA · no_de_registro=24-C22-0420 · direccion=CL. LOS LUCEROS 24 A · codigo_postal=24404 · localidad=PONFERRADA · provincia=LEON · telefono=609849278 · fax=0 · tipo_de_centro=CONSULTAS DE OTROS PROFESIONALES SANITARIOS · finalidad_asistencial=OTRAS UNIDADES ASISTENCIALES (PSICOLOGIA SANITARIA) · titularidad=MARTINEZ VEGA , SONIA · dependencia_funcional=PRIVADOS · posicion={"lon": -6.6210729, "lat": 42.5618868}
+    nombre_del_centro=SONRISALUD CLINICA DENTAL AVANZADA · no_de_registro=47-C251-0381 · direccion=CL. SEGOVIA 119 · codigo_postal=47013 · localidad=VALLADOLID · provincia=VALLADOLID · telefono=656966314 · fax=0 · tipo_de_centro=ESPECIALIZADOS: CLINICAS DENTALES · finalidad_asistencial=ODONTOLOGIA / ESTOMATOLOGIA · titularidad=KUDU ASSETS S.L. · dependencia_funcional=PRIVADOS · posicion={"lon": -4.701416425333832, "lat": 41.60191223381316}
+    tipo_de_centro: CONSULTORIOS DE ATENCION PRIMARIA 3496, CONSULTAS DE OTROS PROFESIONALES SANITARIOS 1873, SERVICIOS SANITARIOS INTEGRADOS EN ORGANIZACION NO SANITARIA 1587, ESPECIALIZADOS: CLINICAS DENTALES 1089, CONSULTAS MEDICAS 576, ESTABLECIMIENTOS SANITARIOS (OPTICAS, ORTOPEDIAS, AUDIOPROTESIS) 403, CENTROS POLIVALENTES 348, CENTROS DE ATENCION PRIMARIA: CENTROS DE SALUD 248, CENTROS MOVILES DE ASISTENCIA SANITARIA 176, ESTABLECIMIENTO DE OPTICA 117, OTROS PROVEEDORES DE ASIST. SANITARIA SIN INTERNAMIENTO 109, ESTABLECIMIENTO DE AUDIOPROTESIS 89, ESTABLECIMIENTO DE ORTOPEDIA 88, OTROS CENTROS ESPECIALIZADOS 80, ESPECIALIZADOS: CENTROS DE RECONOCIMIENTO 76, ESPECIALIZADOS: CENTROS DE DIAGNOSTICO 57, HOSPITALES GENERALES 34, ESPECIALIZADOS: CENTROS DE REPRODUCCION HUMANA ASISTIDA 11, ESPECIALIZADOS: CENTROS DE SALUD MENTAL 11, ESPECIALIZADOS: CENTROS DE TRANSFUSION 10, ESPECIALIZADOS: CENTROS DE DIALISIS 9, None 5, HOSPITALES DE SALUD MENTAL Y TRATAMIENTO DE TOXICOMANIAS 5, HOSPITAL DE MEDIA Y LARGA ESTANCIA 5, ESPECIALIZADOS: BANCOS DE TEJIDOS 1, ESPECIALIZADOS: CENTROS DE CIRUGIA MAYOR AMBULATORIA 1, HOSPITALES ESPECIALIZADOS 1, ESPECIALIZADOS: CENTROS DE INTERRUPCION VOLUNTARIA DEL EMBARAZO 1
+
+== JCyL farmacias: filas 1588
+    num_reg=05-E1-00001 · nombre_comercial=LOPEZ SANTIAGO, MARIA VIRTUDES · telefono=920211266 · calle=PLAZA SANTA TERESA · provincia=AVILA · localidad=AVILA · municipio=ÁVILA · codigo_postal=05001 · numero=6
+    num_reg=05-E1-00008 · nombre_comercial=HERNANDEZ TERCIADO, CARLOS · telefono=920221772 · calle=CALLE CAPITAN PEÑAS · provincia=AVILA · localidad=AVILA · municipio=ÁVILA · codigo_postal=05003 · numero=17
+
+== JCyL centros docentes: filas 1755
+    curso_academico=2026 · codigo=05010044 · c_situacion=A · situacion=ALTA · c_naturaleza=2 · naturaleza=PRIVADO · c_denominacion_generica=4 · denominacion_generica=CENTRO PRIVADO DE EDUCACION INFANTIL · denominacion_generica_breve=CPrEI · denominacion_especifica=Jardín Santísima Trinidad · c_via=CALLE · via=CALLE · nombre_de_la_via=Molino Nuevo · numero=23 · c_prov=5 · c_muni=241 · c_loca=5 · provincia=AVILA · municipio=TIEMBLO (EL) · localidad=TIEMBLO (EL) · c_postal=5270 · telefono=918627341 · correo_electronico=05010044@educa.jcyl.es · coord_longitud=-4.50191 · coord_latitud=40.41749 · c_r_a=N · internado=N · concierto=N · jornada_continua=N · comedor=N · transporte=N · localizacion={"lon": -4.50191, "lat": 40.41749}
+    curso_academico=2026 · codigo=05010007 · c_situacion=A · situacion=ALTA · c_naturaleza=2 · naturaleza=PRIVADO · c_denominacion_generica=4 · denominacion_generica=CENTRO PRIVADO DE EDUCACION INFANTIL · denominacion_generica_breve=CPrEI · denominacion_especifica=Minúscula · c_via=CALLE · via=CALLE · nombre_de_la_via=Hornos Caleros · numero=62 · c_prov=5 · c_muni=19 · c_loca=3 · provincia=AVILA · municipio=ÁVILA · localidad=ÁVILA · c_postal=5003 · telefono=643513858 · correo_electronico=05010007@educa.jcyl.es · coord_longitud=-4.67712 · coord_latitud=40.64948 · c_r_a=N · internado=N · concierto=N · jornada_continua=N · comedor=N · transporte=N · localizacion={"lon": -4.67712, "lat": 40.64948}
+    denominacion_generica_breve: CEIP 620, EEI 217, IES 190, Colegio 183, CPrEI 179, EM 71, CEPA 54, CPrFP 48, CIFP 28, IESO 19, CPrEE 17, CPr DEP 15, EOI 14, C Música 13, CEE 12, CEO 11, EA 9, CPrIFP 9, CPr Música 9, EMD 8, CPR DEP 6, ED 5, CPrEX 4, CPr Danza 3, A Militar 3, CPR ED H. 2, CEP 1, CPR DEP INV 1, ES Vidrio 1, CPr Arte 1, ESAD 1, CPR ED SS 1
+
+== JCyL estaciones de autobuses: filas 35
+    provincia=* Estaciones de autobuses en municipios de más de 5.000 habi
+    provincia=ÁVILA · municipios=ARENAS DE SAN PEDRO · direccion=Av. De Lourdes s/n, C/ Sol · geolocalizacion={"lon": -5.0833721335441595, "lat": 40.211274734466805}
+
+== JCyL zonas de baño: filas 32
+    codigo_zb=2259.0 · denominacion_zb=RIO TRUEBA ESPINOSA DE LOS MONTEROS · municipio=Espinosa de los Monteros · provincia=Burgos · coordenada_x=454630.0 · coordenada_y=4769441.0 · uso=30N · posicion={"lon": -3.557319773089514, "lat": 43.07632211704156}
+    codigo_zb=2227.0 · denominacion_zb=RIO NELA VILLARCAYO DE MERINDAD DE CASTILLA LA VIEJA · municipio=Villarcayo de Merindad de Castilla la Vieja · provincia=Burgos · coordenada_x=453104.0 · coordenada_y=4754624.0 · uso=30N · posicion={"lon": -3.5748185274595214, "lat": 42.942807830698435}
+
+== Galicia restaurantes: NO: URLError <urlopen error [Errno 110] Connection timed out>
+
+== Galicia, catálogo: NO: URLError <urlopen error [Errno 110] Connection timed out>
+
+== Murcia restaurantes: NO: URLError <urlopen error [Errno 110] Connection timed out>
+
+== Murcia restaurantes json: NO: URLError <urlopen error [Errno 110] Connection timed out>
+
+== Murcia cafeterías: NO: URLError <urlopen error [Errno 110] Connection timed out>
+
+== Mallorca restauración: filas 16
+    <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">=<html>
+    <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">= <head>
+
+== Baleares, catálogo: 18
+    empreses-turisme-actiu-mallorca | Empreses d'Aventura, Esport i Natura Registrades a Mallorca (Turisme Actiu) | cc-by | CSV,GeoJSON
+    indice-de-precios-en-alojamientos-de-turismo-rural-espana-comunidades-autonomas- | Índex de preus en allotjaments de turisme rural. Espanya, comunitats autònomes i |  | CSV,JSON,TSV,XLSX,XML
+    indice-de-precios-en-alojamientos-de-turismo-rural-segun-tarifa-illes-balears-y- | Índex de preus en allotjaments de turisme rural segons tarifa. Illes Balears i m |  | CSV,JSON,TSV,XLSX,XML
+    indice-de-precios-en-alojamientos-de-turismo-rural-segun-tipo-de-establecimiento | Índex de preus en allotjaments de turisme rural segons tipus d'establiment. Ille |  | CSV,JSON,TSV,XLSX,XML
+    esquema-de-conceptos-operacionales-de-la-encuesta-de-turismo-de-residentes-etr-i | Esquema de conceptes operacionals de l'Enquesta de Turisme de Residents (ETR) (I |  | CSV,JSON,TSV,XLSX,XML
+    indice-de-precios-en-alojamientos-de-turismo-rural-segun-modalidad-de-la-estanci | Índex de preus en allotjaments de turisme rural segons modalitat de l'estança. I |  | CSV,JSON,TSV,XLSX,XML
+    conceptos-de-medida-del-indice-de-precios-al-turismo-rural-iptr-ibestat-csm_0000 | Conceptes de mesura de l´Índex de Preus al Turisme Rural (IPTR) (IBESTAT: CSM_00 |  | CSV,JSON,TSV,XLSX,XML
+    grado-de-ocupacion-en-alojamientos-de-turismo-rural-segun-tipo-de-alojamiento-il | Grau d'ocupació en allotjaments de turisme rural segons tipus d'allotjament. Ill |  | CSV,JSON,TSV,XLSX,XML
+    establecimientos-abiertos-y-plazas-en-alojamientos-de-turismo-rural-segun-tipo-d | Establiments oberts i places en allotjaments de turisme rural segons tipus d'all |  | CSV,JSON,TSV,XLSX,XML
+    viajeros-entrados-pernoctaciones-y-estancia-media-en-alojamientos-de-turismo-rur | Viatgers entrats, pernoctacions i estada mitjana en allotjaments de turisme rura |  | CSV,JSON,TSV,XLSX,XML
+    viajeros-entrados-pernoctaciones-y-estancia-media-en-alojamientos-de-turismo-rur | Viatgers entrats, pernoctacions i estada mitjana en allotjaments de turisme rura |  | CSV,JSON,TSV,XLSX,XML
+    pernoctaciones-de-turistas-proporcion-del-gasto-en-viajes-culturales-y-proporcio | Pernoctacions de turistes, proporció de la despesa en viatges culturals i propor |  | CSV,JSON,TSV,XLSX,XML
+    presupuestos-y-superficie-de-los-proyectos-visados-de-obra-por-tipologia-de-las- | Pressupostos i superfície dels projectes visats d'obra per tipologia de les obre |  | CSV,JSON,TSV,XLSX,XML
+    tipos-de-alojamientos-turisticos-ibestat-cl_alojamientos_turisticos_es53 | Tipus d'allotjaments turístics (IBESTAT: CL_ALOJAMIENTOS_TURISTICOS_ES53) |  | CSV,JSON,TSV,XLSX,XML
+    zones-estadistiques-turistiques | Zones estadístiques turístiques | cc-by | CSV,GeoJSON
+    viajeros-de-cruceros-cruceristas-y-tripulantes-segun-tipologia-de-viajero-isla-d | Viatgers de creuers (creueristes i tripulants) segons tipologia de viatger, illa |  | CSV,JSON,TSV,XLSX,XML
+    vulnerabilitat-canvi-climatic | Vulnerabilitat al canvi climàtic per municipi | cc-by | CSV,GeoJSON
+    zones-turistiques-madures | Zones Turístiques Madures | cc-by | CSV,GeoJSON
+
+== Baleares, comercio: 0
+
+
+== Navarra guía comercial: ['IDEMUN_Sym_GuiaComercial.dbf', 'IDEMUN_Sym_GuiaComercial.prj', 'IDEMUN_Sym_GuiaComercial.shp', 'IDEMUN_Sym_GuiaComercial.shx', 'IDEMUN_Sym_GuiaComercial.txt', 'IDEMUN_Sym_GuiaComercial.zip'] filas 1465
+    FEATURE=80000013 · CMUNICIPIO=153 · MUNICIPIO=Lesaka · IDOBJECT=153.001 · UBICACION=Alkaiaga industrialdea · EMPRESA=Transportes del bidasoa · HELPBIDEA=93931 · ENTIDAD=Lesaka · DIRECCION=ALKAIAGA INDUSTRIALDEA ZIOBI KALEA, 4 · CODPOSTAL=31770 · TELEFONO=948637875 · FAX=948637927 · EMAIL=info@transbidasoa.com · URL=http://grupobidasoa.com/es/ · ACTIVIDAD=TRANSPORTES · SECTOR=TERCIARIO · GRUPO=PROFESIONALES · BEGINLIFE=03/08/2021
+    FEATURE=80000013 · CMUNICIPIO=153 · MUNICIPIO=Lesaka · IDOBJECT=153.002 · UBICACION=Alkaiaga industrialdea · EMPRESA=Transportes del Bidasoa · HELPBIDEA=93932 · ENTIDAD=Lesaka · DIRECCION=ALKAIAGA INDUSTRIALDEA ZIOBI KALEA, 2 · CODPOSTAL=31770 · TELEFONO=948937875 · FAX=948637927 · EMAIL=info@transbidasoa.com · URL=http://grupobidasoa.com/es/ · ACTIVIDAD=TRANSPORTES · SECTOR=TERCIARIO · GRUPO=PROFESIONALES · BEGINLIFE=03/08/2021
+
+== Navarra restaurantes: ['DOTACI_Sym_Restaurant.dbf', 'DOTACI_Sym_Restaurant.prj', 'DOTACI_Sym_Restaurant.shp', 'DOTACI_Sym_Restaurant.shx', 'DOTACI_Sym_Restaurant.txt', 'DOTACI_Sym_Restaurant.zip'] filas 634
+    FEATURE=7400035 · TIPO=Restaurantes · RECTUR=Molino de Caparroso · ZONATUR=Cuenca de Pamplona · DIRECCION=CM Caparroso, s/n · PORTAL=0 · CODPOSTAL=31000 · POBLACION=Pamplona · TELEFONO=633308033 · TELEFONO1=0 · EMAIL=clubpiraguismopamplona@gmail.com · URL=http://www.restaurantemolino.com · BEGINLIFE=21/02/2020
+    FEATURE=7400035 · TIPO=Restaurantes · RECTUR=Sidrer�a Ttakun · ZONATUR=Pirineos · DIRECCION=PG Urrobi · PORTAL=7 · CODPOSTAL=0 · POBLACION=Aurizberri/Espinal · TELEFONO=948790324 · TELEFONO1=0 · EMAIL=ttakun@ttakun.eu · BEGINLIFE=21/02/2020
+
+== Navarra registro: NO: URLError <urlopen error [Errno 110] Connection timed out>
+
+== Navarra centros sanitarios: NO: URLError <urlopen error [Errno 110] Connection timed out>
+
+== Tenerife, catálogo: NO: URLError <urlopen error [Errno 110] Connection timed out>
+
+== Tenerife locales: NO: URLError <urlopen error [Errno 110] Connection timed out>
+
+== Canarias registro turístico: NO: HTTPError HTTP Error 404: NOT FOUND
+
+== Canarias, turismo: 16
+    establecimientos-de-restauracion-inscritos-en-el-registro-general-turistico-de-c | Establecimientos de restauración inscritos en el Registro General Turístico de C | gobcan-aviso-legal | CSV,JSON,XLSX
+    establecimientos-hoteleros-inscritos-en-el-registro-general-turistico-de-canaria | Establecimientos hoteleros inscritos en el Registro General Turístico de Canaria | gobcan-aviso-legal | CSV,JSON,XLSX
+    establecimientos-extrahoteleros-sin-viviendas-vacacionales-inscritos-en-el-regis | Establecimientos extrahoteleros sin viviendas vacacionales inscritos en el Regis | gobcan-aviso-legal | CSV,JSON,XLSX
+    establecimientos-extrahoteleros-de-tipologia-vivienda-vacacional-inscritos-en-el | Establecimientos extrahoteleros de tipología vivienda vacacional inscritos en el | gobcan-aviso-legal | CSV,JSON,XLSX
+    intermediadores-turisticos-inscritos-en-el-registro-general-turistico-de-canaria | Intermediadores turísticos inscritos en el Registro General Turístico de Canaria | gobcan-aviso-legal | CSV,JSON,XLSX
+    intermediadores-turisticos-on-line-inscritos-en-el-registro-general-turistico-de | Intermediadores turísticos on line inscritos en el Registro General Turístico de | gobcan-aviso-legal | CSV,JSON,XLSX
+    actividades-complementarias-inscritas-en-el-registro-general-turistico-de-canari | Actividades complementarias inscritas en el Registro General Turístico de Canari | gobcan-aviso-legal | CSV,JSON,XLSX
+    agencias-de-viaje-inscritas-en-el-registro-general-turistico-de-canarias | Agencias de viaje inscritas en el Registro General Turístico de Canarias | gobcan-aviso-legal | CSV,JSON,XLSX
+    embarcaciones-de-observacion-de-cetaceos-inscritas-en-el-registro-general-turist | Embarcaciones de observación de cetáceos inscritas en el Registro General Turíst | gobcan-aviso-legal | CSV,JSON,XLSX
+    actividades-de-turismo-activo-inscritas-en-el-registro-general-turistico-de-cana | Actividades de turismo activo inscritas en el Registro General Turístico de Cana | gobcan-aviso-legal | CSV,JSON,XLSX
+    agencias-de-viaje-on-line-inscritas-en-el-registro-general-turistico-de-canarias | Agencias de viaje on line inscritas en el Registro General Turístico de Canarias | gobcan-aviso-legal | CSV,JSON,XLSX
+    registro-de-primera-venta-de-productos-pesqueros-en-canarias-2021 | Registro de primera venta de productos pesqueros de la flota pesquera en Canaria | gobcan-aviso-legal | CSV,ODS,XLSX
+    establecimientos-autorizados-para-realizar-primera-venta-productos-pesqueros-en- | Establecimientos autorizados para realizar la primera venta de productos pesquer | gobcan-aviso-legal | CSV,ODS,XLS
+    establecimientos-autorizados-primera-venta-de-productos-pesqueros-en-canarias-en | Establecimientos autorizados para realizar la primera venta de productos pesquer | gobcan-aviso-legal | CSV,ODS,XLS
+    empresas-segun-actividades-turisticas-cnae-09-canarias-y-periodos2 | Empresas según actividades turísticas (CNAE-09). Canarias y periodos | istac-aviso-legal | CSV,JSON,PC-Axis
+    empresas-segun-actividades-turisticas-cnae-09-islas-de-canarias-y-periodos2 | Empresas según actividades turísticas (CNAE-09). Islas de Canarias y periodos | istac-aviso-legal | CSV,JSON,PC-Axis
+
+== Cáceres restaurantes: NO: JSONDecodeError Expecting value: line 1 column 1 (char 0)
+
+== Gijón: [{"titulo": "Restaurante Puro Corazón", "correo_electronico": "contacto@fondaytequilagijon.es", "codigo_postal": "33202", "descripcion": "<p style=\"margin-bottom:11px\">Original, pero respetando sus tradiciones. Transpórtate a México y disfruta de su comida, su bebida, su música y colorido.</p>\n\n<p style=\"margin-bottom:11px\"> </p>\n", "direccion": "Aguado, 25", "distrito": "Este", "facebook": "https://www.facebook.com/purocorazongijon", "googleplus": "", "instagram": "https://www.instagram.com/fondatequila/", "linkedin": "", "pinterest": "", "twitter": "", "youtube": "", "fax": "", "horario": "De domingo a jueves de 13:00 a 24:00 h. <br />\r\nViernes y sábado de 13:00 a 01:00 h.", "imagen": "https://www.gijon.es/sites/default/files/2024-10/PC.jpg", "kml": "", "localizacion": "Lon: -5.6492057490929, Lat: 43.539260840491", "lineas_bus": "Línea 10 Pumarín - Somió/Hospital de Cabueñes, 
+
+== Castellón, diputación: presupuesto-de-gastos-por-economico | Presupuesto de Gastos por económico de la Diputación de Cast | 1035 | http://www.opendefinition.org/licenses/cc-by
+    restaurantes | Restaurantes | 1765 | http://www.opendefinition.org/licenses/cc-by
+    relacion-de-inmuebles | Relación de inmuebles de la Diputación | 62 | http://www.opendefinition.org/licenses/cc-by
+    sedes-electronicas-de-las-eell-de-la-provincia-de-castellon | Sedes Electrónicas de los Ayuntamientos de la provincia | 136 | http://www.opendefinition.org/licenses/cc-by
+    listado-de-informacion-basica-de-unidades-organicas-de-la-age | Listado de información básica de unidades orgánicas de la AG | 19919 | http://www.opendefinition.org/licenses/cc-by
+    nominas-diputados-y-diputadas-legislatura-2023-2027 | Nóminas diputados y diputadas legislatura 2023-2027 | 108 | http://www.opendefinition.org/licenses/cc-by
+    ubicacion-y-disponibilidad-de-las-farmacias-de-guardia-en-la-provincia-de-castel | Ubicación y disponibilidad de las farmacias de guardia en la | 39 | http://www.opendefinition.org/licenses/cc-by
+    tanatorios0 | Tanatorios | 24 | http://www.opendefinition.org/licenses/cc-by
+    mujeres-relevantes-en-la-provincia-de-castellon | Mujeres relevantes de la provincia de Castellón | 23 | http://www.opendefinition.org/licenses/cc-by
+    empresas-de-turismo-activo | Empresas de turismo activo | 81 | http://www.opendefinition.org/licenses/cc-by
+    cajeros-automaticos-contra-la-despoblacion-en-la-comunidad-valenciana | Cajeros automáticos contra la despoblación en la Comunidad V | 131 | http://www.opendefinition.org/licenses/cc-by
+    directorio-de-bibliotecas-valencianas0 | Bibliotecas | 119 | http://www.opendefinition.org/licenses/cc-by
+    relacion-de-centros-de-dialisis | Relación de centros de diálisis en la Comunidad Valenciana | 38 | http://www.opendefinition.org/licenses/cc-by
+    casas-consistoriales | Casas consistoriales y otros edificios de uso público | 892 | http://www.opendefinition.org/licenses/cc-by
+    centros-de-ensenanza | Centros de enseñanza | 234 | http://www.opendefinition.org/licenses/cc-by
+    centros-asistenciales | Centros asistenciales | 77 | http://www.opendefinition.org/licenses/cc-by
+    lonjas-mercados-y-recintos-feriales-2019 | Lonjas, mercados y recintos feriales | 25 | http://www.opendefinition.org/licenses/cc-by
+    alcaldes | Alcaldes de la provincia | 136 | http://www.opendefinition.org/licenses/cc-by
+    datos-ere-y-erte-solicitados-y-resueltos-en-la-comunidad-valenciana-a-31-de-dici | Datos ERE y ERTE solicitados y resueltos en la provincia de  | 16438 | http://www.opendefinition.org/licenses/cc-by
+    ejes_dipcas | Ejes de las carreteras de titularidad provincial | 320 | http://www.opendefinition.org/licenses/cc-by
+    mancomunitats | Mancomunidades | 15 | http://www.opendefinition.org/licenses/cc-by
+    edificios-publicos-sin-usos | Edificios públicos sin uso | 101 | http://www.opendefinition.org/licenses/cc-by
+    instalaciones-deportivas0 | Instalaciones deportivas | 510 | http://www.opendefinition.org/licenses/cc-by
+    ayuntamientos-por-el-gobierno-abierto | Ayuntamientos por el Gobierno Abierto | 87 | http://www.opendefinition.org/licenses/cc-by
+    ayuntamientos-adheridos-sir0 | Ayuntamientos adheridos - SIA | 52 | http://www.opendefinition.org/licenses/cc-by
+    helisuperficies-en-la-provincia-de-castellon | Helisuperficies en la provincia de Castellón | 19 | http://www.opendefinition.org/licenses/cc-by
+    casas-rurales | Casas rurales | 440 | http://www.opendefinition.org/licenses/cc-by
+    pks_dipcas | Hitos kilométricos de las carreteras de titularidad provinci | 832 | http://www.opendefinition.org/licenses/cc-by
+    ayuntamientos-usuarios-clve | Ayuntamientos usuarios - CL@VE | 52 | http://www.opendefinition.org/licenses/cc-by
+    pernoctaciones-en-la-provincia-de-castellon | Evolución pernoctaciones en la provincia de Castellón | 12 | http://www.opendefinition.org/licenses/cc-by
+    mataderos | Mataderos | 8 | http://www.opendefinition.org/licenses/cc-by
+    coste-del-kilometro-de-los-vehiculos-del-parque-movil | Coste del kilómetro de los vehículos del parque móvil | 1003 | http://www.opendefinition.org/licenses/cc-by
+    departamentos-de-salud-zonas-basicas-y-municipios | Departamentos de salud, zonas básicas y municipios | 143 | http://www.opendefinition.org/licenses/cc-by
+    incendios-forestales-desde-2016 | Incendios forestales 2016 - 2022 | 450 | http://www.opendefinition.org/licenses/cc-by
+    fugas-de-agua-potable-en-la-red-provincial | Fugas de agua potable en la red provincial | 1775 | http://www.opendefinition.org/licenses/cc-by
+    hoteles | Hoteles | 168 | http://www.opendefinition.org/licenses/cc-by
+    municipios_viviendas_2021 | Viviendas en municipios de la provincia | 133 | http://www.opendefinition.org/licenses/cc-by
+    empresas-de-turismo-acivo | Empresas gestoras de viviendas turísticas | 268 | http://www.opendefinition.org/licenses/cc-by
+    agencias-de-viaje-castellon-2020 | Agencias de viaje | 7 | http://www.opendefinition.org/licenses/cc-by
+    planeamiento-urbanistico | Planeamiento urbanístico | 23196 | http://www.opendefinition.org/licenses/cc-by
+    centros-sanitarios-a | Centros sanitarios | 132 | http://www.opendefinition.org/licenses/cc-by
+    viajeros-y-pernoctaciones-castellon-2022 | Viajeros y pernoctaciones | 24 | http://www.opendefinition.org/licenses/cc-by
+    puntos-wifi-instalados-en-la-provincia-de-castellon | Puntos Wifi instalados en la provincia de Castellón | 475 | http://www.opendefinition.org/licenses/cc-by
+    presupuesto-de-gastos-por-programas-de-la-diputacion-de-castellon-2019 | Presupuesto de Gastos por programas de la Diputación de Cast | 1146 | http://www.opendefinition.org/licenses/cc-by
+    vertederos | Vertederos | 50 | http://www.opendefinition.org/licenses/cc-by
+    resumen-de-escolarizacion | Resumen de escolarización | 2357 | http://www.opendefinition.org/licenses/cc-by
+    resultados-electorales-provincia-de-castellon | Archivo histórico electoral | 43 | http://www.opendefinition.org/licenses/cc-by
+    presupuesto-de-ingresos-2019 | Presupuesto de Ingresos de la Diputación de Castellón | 61 | http://www.opendefinition.org/licenses/cc-by
+    puntos-de-atencion-al-contribuyente-provincia-de-castellon | Puntos de atención al contribuyente | 135 | http://www.opendefinition.org/licenses/cc-by
+    parques-empresariales-en-la-comunidad-valenciana-2021 | Parques empresariales en la provincia de Castellón 2021 | 146 | http://www.opendefinition.org/licenses/cc-by
+    municipios | Municipios de la provincia de Castellón | 135 | http://www.opendefinition.org/licenses/cc-by
+    municipios-valencianos-en-riesgo-de-despoblacion | Municipios valencianos en riesgo de despoblación | 178 | http://www.opendefinition.org/licenses/cc-by
+    cementerios | Cementerios | 156 | http://www.opendefinition.org/licenses/cc-by
+    contratos-de-la-diputacion | Contratos de la diputación | 7457 | http://www.opendefinition.org/licenses/cc-by
+    18-rutas | 18 Rutas monumentales de la provincia de Castellón | 18 | http://www.opendefinition.org/licenses/cc-by
+    inspire_limites_castellon | Perímetros de los términos municipales de la provincia de Ca | 135 | http://www.opendefinition.org/licenses/cc-by
+    afiliados-a-la-ss-por-municipio-edad-y-sexo | Afiliados a la Seguridad Social | 35360 | http://www.opendefinition.org/licenses/cc-by
+    parque-viviendas | Parque de viviendas | 135 | http://www.opendefinition.org/licenses/cc-by
+    empleo-turistico | Empleo turístico | 12 | http://www.opendefinition.org/licenses/cc-by
+    evolucion-viajeros-2022 | Evolución viajeros 2022 | 24 | http://www.opendefinition.org/licenses/cc-by
+
+== Vigo restaurantes: filas 228
+    tipo=Cocina española · address=Gregorio Espino, 58 · image_uri=http://www.turismodevigo.org/sites/turismodevigo/files/res22 · postcode=36205 · description=Tiene capacidad para 54 comensales. · lon=-8.70914088908953 · title=Callao · type=57 · layer=restaurantes · phone=986279034 · subcategoria=Restaurante de 1 Tenedor · idpoi=8938 · lang=es-ES · lat=42.2258448890199 · geom=[-8.70914088908953, 42.2258448890199]
+    tipo=Cocina española · address=Sagunto, 57 · image_uri=http://www.turismodevigo.org/sites/turismodevigo/files/res23 · postcode=36205 · description=Tiene capacidad para 40 comensales. · lon=-8.70195825636094 · title=Ree · type=57 · layer=restaurantes · phone=986275265 · subcategoria=Restaurante de 1 Tenedor · idpoi=8939 · lang=es-ES · lat=42.2282376497474 · geom=[-8.70195825636094, 42.2282376497474]
+
+== Villanueva de la Serena: filas 8
+    <?xml version="1.0" ?>=<ServiceExceptionReport
+    <?xml version="1.0" ?>= version="1.2.0"
+
+== Alcobendas comercios: NO: HTTPError HTTP Error 403: Forbidden
+
+== Alicante, diputación: filas 855
+    None=["<!DOCTYPE html>"]
+    None=["<html lang=\"es\">"]
+
+== La Rioja: api aplicaciones-dato-abierto busqueda-dato-abierto ckan iconos soporte-ayuda sparql
+
+== Extremadura: NO: URLError <urlopen error [Errno 110] Connection timed out>
+
+== Asturias, turismo: NO: URLError <urlopen error [Errno 110] Connection timed out>
+
+== Cantabria: NO: URLError <urlopen error [Errno -2] Name or service not known>
+
+== Comunitat Valenciana: 18
+    dades-turisme-habitatges-comunitat-valenciana-2025 | Datos de turismo sobre viviendas de uso turístico en la Comunidad Valenciana 202 | cc-by | CSV
+    dades-turisme-actiu-comunitat-valenciana | Datos sobre turismo activo en la Comunidad Valenciana | cc-by | CSV
+    tur-gestur-agv | Datos de turismo sobre agencias de viajes en la Comunitat Valenciana | cc-by | CSV,JSON,XML
+    tur-gestur-cr | Datos de turismo sobre casas rurales en la Comunitat Valenciana | cc-by | CSV,JSON,XML
+    tur-gestur-ca | Datos de turismo sobre campings en la Comunitat Valenciana | cc-by | CSV,JSON,XML
+    dades-turisme-agencies-viatges-comunitat-valenciana | Datos de turismo sobre agencias de viajes en la Comunitat Valenciana hasta novie | cc-by | CSV
+    tur-gestur-vt | Datos de turismo sobre viviendas de uso turístico en la Comunitat Valenciana | cc-by | CSV,JSON,XML
+    tur-qualitur | Qualitur Club | cc-by | JSON
+    dades-turisme-hotels-comunitat-valenciana | Datos de turismo sobre hoteles en la Comunidad Valenciana | cc-by | CSV,JSON
+    dades-turisme-campings-comunitat-valenciana | Datos de turismo sobre campings en la Comunitat Valenciana hasta mayo de 2023 | cc-by | CSV,JSON
+    dades-turisme-allotjament-rural-comunitat-valenciana | Datos de turismo sobre alojamiento rural en la Comunitat Valenciana hasta diciem | cc-by | CSV,JSON
+    tur-gestur-alb | Datos de turismo sobre albergues en la Comunitat Valenciana | cc-by | CSV,JSON,XML
+    tur-gestur-ap | Datos de turismo sobre áreas de pernocta en la Comunitat Valenciana | cc-by | CSV,JSON,XML
+    tur-gestur-afp | Datos de turismo sobre acampadas en finca particular en la Comunitat Valenciana | cc-by | CSV,JSON,XML
+    area-de-prestacion-conjunta-de-la-comunitat-valenciana-para-los-servicios-de-tra | Área de Prestación Conjunta de la Comunitat Valenciana para los servicios de tra | cc-by | CSV,GPKG,HTML,WFS,WMS
+    pima-adapta-riesgos-perdida-de-valor-contable-turistico-por-el-riesgo-de-erosion | PIMA Adapta. Riesgos - Pérdida de valor contable turístico por el riesgo de eros | cc-by | GPKG,HTML,WMS
+    plan-especial-ante-el-riesgo-de-accidentes-en-el-transporte-de-mercancias-peligr | Plan Especial ante el Riesgo de Accidentes en el Transporte de Mercancías Peligr | cc-by | GPKG,HTML,WFS,WMS
+    med-edif-aer | Datos de autoconsumo de energías renovables | cc-by | CSV
+
+== Comunitat Valenciana, salud: 0
+
+
+== Madrid, comunidad: 0
+
+
+== Los Ángeles, por actividad: [{"primary_naics_description": "", "count_1": "60138"}, {"primary_naics_description": "Lessors of Real Estate", "count_1": "41381"}, {"primary_naics_description": "All Other Personal Services", "count_1": "39670"}, {"primary_naics_description": "Independent Artists, Writers, and Performers", "count_1": "34469"}, {"primary_naics_description": "New Single-Family Housing Construction (except For-Sale Builders)", "count_1": "16657"}, {"primary_naics_description": "All Other Professional, Scientific, and Technical Services", "count_1": "15221"}, {"primary_naics_description": "Management, Scientific, and Technical Consulting Services", "count_1": "14333"}, {"primary_naics_description": "Janitorial Services", "count_1": "14094"}, {"primary_naics_description": "Motion Picture and Video Industries", "count_1": "13543"}, {"primary_naics_description": "All Other Specialty Trade Contractors", "count_1": "8445"}, {"primary_naics_description": "Other Miscellaneous Retailers", "count_1": "7641"}, {"primary_naics_description": "Full-Service Restaurants", "count_1": "7581"}, {"primary_naics_description": "Legal Services", "count_1": "7501"}, {"primary_naics_description": "Clothing and Clothing Accessories Retailers", "count_1": "7452"}, {"primary_naics_description": "General Merchandise Retailers", "count_1": "6998"}, {"primary_naics_description": "Home Health Care Services", "count_1": "6911"}, {"primary_naics_description": "Specialized Design Services", "count_1": "6729"}, {"primary_naics_description": "Automotive Repair and Maintenance", "count_1": "6615"}, {"primary_naics_description": "Electrical Contractors and Other Wiring Installation Contractors", "count_1": "6581"}, {"primary_naics_description": "Activities Related to Real Estate", "count_1": "6435"}, {"primary_naics_description": "Plumbing, Heating, and Air-Conditioning Contractors", "count_1": "6217"}, {"primary_naics_description": "All Other Miscellaneous Retailers", "count_1": "5953"}, {"primary_naics_description": "Offices of Physicians (except Mental Health Specialists)", "count_1": "5738"}, {"primary_naics_description": "Taxi and Limousine Service", "count_1": "5421"}, {"primary_naics_description": "Other Miscellaneous Nondurable Goods Merchant Wholesalers", "count_1": "5044"}, {"primary_naics_description": "Apparel Manufacturing", "count_1": "4992"}, {"primary_naics_description": "All Other Consumer Goods Rental", "count_1": "4980"}, {"primary_naics_description": "Special Food Services", "count_1": "4858"}, {"primary_naics_description": "Advertising, Public Relations, and Related Services", "count_1": "4708"}, {"primary_naics_description": "Educational Services", "count_1": "4567"}, {"primary_naics_description": "Limited-Service Restaurants", "count_1": "4446"}, {"primary_naics_description": "Landscaping Services", "count_1": "4387"}, {"primary_naics_description": "Offices of Mental Health Practitioners (except Physicians)", "count_1": "3813"}, {"primary_naics_description": "Other Accounting Services", "count_1": "3779"}, {"primary_naics_description": "Other Professional, Scientific, and Technical Services", "count_1": "3760"}, {"primary_naics_description": "Beauty Salons", "count_1": "3603"}, {"primary_naics_description": "Travel Arrangement and Reservation Services", "count_1": "3566"}, {"primary_naics_description": "Computer Systems Design and Related Services", "count_1": "3565"}, {"primary_naics_description": "Barber Shops", "count_1": "3526"}, {"primary_naics_description": "Emplo
+
+== Los Ángeles, licencia: {"name": "Creative Commons 1.0 Universal (Public Domain Dedi
+
+== Chicago, licencia: {"name": "See Terms of Use"}
+
