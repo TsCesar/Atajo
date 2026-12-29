@@ -1,1 +1,1 @@
-direcciones.py
+nombres.sh
