@@ -8,6 +8,10 @@ export interface NativeHost {
   /** hora con la que van fechadas las posiciones; no salta con la del teléfono (RC5) */
   clock?(): number;
   ready(): void;
+  /** la interfaz ya se ve: la animación de entrada se recoge en ese punto de la pantalla (píxeles físicos) */
+  opened?(x: number, y: number): void;
+  /** cuánto movimiento quiere la persona, para la próxima vez que se abra */
+  motion?(level: string): void;
   requestLocation(): void;
   location(mode: string): void;
   compass(on: boolean): void;

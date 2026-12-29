@@ -95,6 +95,9 @@ public class MainActivity extends Activity {
     private boolean pendingVoice;
     private JSONObject insets = new JSONObject();
     private TextView note;
+    /** La animación de entrada, mientras se ve; y cómo ha pedido la página los iconos de las barras, para cuando acabe. */
+    private Intro intro;
+    private boolean darkBars;
     private long lastCrash;
     private final Runnable stuck = new Runnable() {
         @Override
@@ -171,6 +174,12 @@ public class MainActivity extends Activity {
         edgeToEdge();
         root = new FrameLayout(this);
         setContentView(root);
+        // Solo al abrir la aplicación; si Android rehace la ventana, no
+        if (state == null) {
+            bars(false);
+            intro = new Intro(this, root);
+            intro.show();
+        } else getWindow().setBackgroundDrawableResource(R.color.land);
         http = new Http();
         locator = new Locator(this);
         voice = new Voice(this);
@@ -184,10 +193,20 @@ public class MainActivity extends Activity {
         NavService.seen(this);
         // Al restaurar la app no se repite el enlace con el que se abrió
         again = recreated();
-        boolean fresh = !again && state == null && asks(getIntent()), tapped = getIntent() != null && getIntent().getBooleanExtra(AGAIN, false);
+        final boolean fresh = !again && state == null && asks(getIntent()), tapped = getIntent() != null && getIntent().getBooleanExtra(AGAIN, false);
         resume = !fresh && Trip.resume(this, tapped);
-        if (!createWeb()) return;
-        if (fresh) link(getIntent());
+        // Antes de Android 12 el dibujo de entrada empieza aquí: se deja pintar una vez, y abrir el WebView, que para este hilo un rato, ya no lo para a él
+        if (Build.VERSION.SDK_INT < 31 && intro != null && Intro.moves(this)) root.post(new Runnable() {
+            @Override
+            public void run() {
+                if (!isDestroyed()) begin(fresh);
+            }
+        });
+        else begin(fresh);
+    }
+
+    private void begin(boolean fresh) {
+        if (createWeb() && fresh) link(getIntent());
     }
 
     /**
@@ -259,6 +278,7 @@ public class MainActivity extends Activity {
     }
 
     private void message() {
+        if (intro != null) introDone();
         if (note != null) return;
         note = new TextView(this);
         note.setText(R.string.no_webview);
@@ -400,6 +420,8 @@ public class MainActivity extends Activity {
     /** Iconos oscuros o claros en la barra de estado, según el tema del mapa. */
     @SuppressWarnings("deprecation")
     void bars(boolean darkIcons) {
+        darkBars = darkIcons;
+        if (intro != null) return; // sobre el color de la entrada, claros
         Window w = getWindow();
         if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController c = w.getInsetsController();
@@ -467,8 +489,32 @@ public class MainActivity extends Activity {
         if (!started) locator.pause();
     }
 
+    private final Runnable introLate = new Runnable() {
+        @Override
+        public void run() {
+            introDone();
+        }
+    };
+
+    /** Ya se ve la interfaz y hay mapa: la animación de entrada se recoge en ese punto. */
+    void opened(float x, float y) {
+        if (intro == null) return;
+        root.removeCallbacks(introLate);
+        intro.open(x, y);
+        intro = null;
+        bars(darkBars);
+    }
+
+    private void introDone() {
+        if (intro == null) return;
+        intro.drop();
+        intro = null;
+        bars(darkBars);
+    }
+
     void onPageReady() {
         pageReady = true;
+        if (intro != null) root.postDelayed(introLate, 1500);
         if (resume) root.postDelayed(orphan, 30000);
         if (note != null) root.removeView(note);
         note = null;

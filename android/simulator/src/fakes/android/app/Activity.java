@@ -39,4 +39,5 @@ public class Activity extends android.view.ContextThemeWrapper {
     }
     // accesos para el arnés
     public void doCreate(Bundle b) { onCreate(b); } public void doStart() { onStart(); } public void doResume() { onResume(); } public void doStop() { onStop(); } public void doDestroy() { onDestroy(); } public void doNew(Intent i) { onNewIntent(i); } public void doLeave() { onUserLeaveHint(); } public void doResult(int c, int r, Intent i) { onActivityResult(c, r, i); }
+    public android.window.SplashScreen getSplashScreen() { if (android.os.Build.VERSION.SDK_INT < 31) throw new NoSuchMethodError(); return null; }
 }

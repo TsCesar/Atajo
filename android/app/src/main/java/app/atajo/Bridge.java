@@ -49,6 +49,18 @@ final class Bridge {
         ui(new Runnable() { @Override public void run() { a.onPageReady(); } });
     }
 
+    /** La interfaz ya está a la vista: se recoge la animación de entrada en ese punto (píxeles de la pantalla). */
+    @JavascriptInterface
+    public void opened(final int x, final int y) {
+        ui(new Runnable() { @Override public void run() { a.opened(x, y); } });
+    }
+
+    /** Cuánto movimiento se quiere («none»: nada), para la próxima vez que se abra la aplicación. */
+    @JavascriptInterface
+    public void motion(String level) {
+        a.getSharedPreferences("intro", android.content.Context.MODE_PRIVATE).edit().putString("motion", level).apply();
+    }
+
     @JavascriptInterface
     public void requestLocation() {
         ui(new Runnable() { @Override public void run() { a.requestLocation(); } });

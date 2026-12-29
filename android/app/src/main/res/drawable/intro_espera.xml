@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Si el teléfono tarda en cargar, la flecha del icono ya formado avanza un poco y vuelve, una y otra vez. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="288dp" android:height="288dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:name="largo" android:pathData="M36,72V36H47" android:strokeColor="#FFFFFF" android:strokeWidth="7" android:strokeAlpha="0.38" android:strokeLineCap="round" android:strokeLineJoin="round" />
+            <path android:pathData="M36,72L71,37" android:strokeColor="#FFFFFF" android:strokeWidth="9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+            <group android:name="flecha">
+                <path android:pathData="M58,50L71,37" android:strokeColor="#FFFFFF" android:strokeWidth="9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+                <path android:pathData="M52,36H72V56" android:strokeColor="#FFFFFF" android:strokeWidth="9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="flecha">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="translateX" android:valueFrom="0" android:valueTo="3.2" android:valueType="floatType" android:startOffset="200" android:duration="520" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                <objectAnimator android:propertyName="translateY" android:valueFrom="0" android:valueTo="-3.2" android:valueType="floatType" android:startOffset="200" android:duration="520" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:interpolator/fast_out_slow_in" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="largo">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="strokeAlpha" android:valueFrom="0.38" android:valueTo="0.2" android:valueType="floatType" android:startOffset="200" android:duration="520" android:repeatCount="infinite" android:repeatMode="reverse" />
+        </aapt:attr>
+    </target>
+</animated-vector>

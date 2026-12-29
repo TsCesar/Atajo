@@ -127,6 +127,7 @@ effect(() => {
   host?.bars(!dark.value && !settings.value.satellite);
 });
 effect(() => view.heading(compass.value));
+effect(() => host?.motion?.(settings.value.motion ?? 'auto'));
 
 /** Abre un sitio que llega de fuera. En plena ruta se pregunta qué hacer con él, sin tapar el mapa. */
 function offer(p: Place, go = false) {
@@ -344,6 +345,8 @@ if (gl !== 'ok') {
     if (host) {
       useCompass(true);
       host.ready();
+      const c = view.map?.project(view.map.getCenter()), k = devicePixelRatio || 1;
+      host.opened?.(Math.round((c?.x ?? innerWidth / 2) * k), Math.round((c?.y ?? innerHeight / 2) * k));
     } else if (__DEV__) requestLocation();
     void takeUpTrip(midway);
     if (before) void reopenScreens().catch(() => {}); else forgetScreens();

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Atajo" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Lo primero que se ve al tocar la aplicación, antes de que exista nada: el color de la animación de entrada (Intro.java lo cambia al acabar) -->
+        <item name="android:windowBackground">@color/road</item>
+        <item name="android:colorAccent">@color/road</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:isLightTheme">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:windowSplashScreenBackground">@color/road</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/intro</item>
+        <item name="android:windowSplashScreenAnimationDuration">700</item>
+        <item name="android:windowSplashScreenBehavior">icon_preferred</item>
+    </style>
+</resources>

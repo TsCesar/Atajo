@@ -49,6 +49,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { p: entrada, v: rc4, n: movil-android10, api: 29, w: 1080, h: 2160, dpi: 420, ram: 2048, nav: botones }
+          - { p: entrada, v: rc5, n: movil-android10, api: 29, w: 1080, h: 2160, dpi: 420, ram: 2048, nav: botones }
+          - { p: entrada, v: rc4, n: tablet8-android13, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
+          - { p: entrada, v: rc5, n: tablet8-android13, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
+          - { p: entrada, v: rc4, n: movil-android15, api: 35, w: 1080, h: 2400, dpi: 420, ram: 3072, nav: gestos }
+          - { p: entrada, v: rc5, n: movil-android15, api: 35, w: 1080, h: 2400, dpi: 420, ram: 3072, nav: gestos }
           - { p: ventanas, v: rc4, n: tablet8-android13, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
           - { p: ventanas, v: rc5, n: tablet8-android13, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
           - { p: ventanas, v: rc4, n: movil-android15, api: 35, w: 1080, h: 2400, dpi: 420, ram: 3072, nav: gestos }
