@@ -116,6 +116,8 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
   const submit = async (t: string) => {
     const text = t.trim();
     if (text.length < 2) return;
+    // Lo que iba a buscarse por haber dejado de escribir ya no hace falta: sería preguntar dos veces lo mismo
+    clearTimeout(timer.current); clearTimeout(deepTimer.current);
     const i = await readAsk(text);
     if (q.value.trim() !== text) return;
     if (kinds && isKind(i)) return leave(i);
