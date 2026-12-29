@@ -54,6 +54,7 @@
             android:configChanges="mcc|mnc|colorMode|fontWeightAdjustment|grammaticalGender|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection|touchscreen"
             android:exported="true"
             android:launchMode="singleTask"
+            android:stateNotNeeded="true"
             android:supportsPictureInPicture="true"
             android:windowSoftInputMode="adjustResize">
 

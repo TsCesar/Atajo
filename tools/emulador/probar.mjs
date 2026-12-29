@@ -26,21 +26,21 @@ const shot = (k) => { try { const f = `${out}/${name}-${String(++n).padStart(2, 
  * abierto un proveedor suyo (WebView usa el de las letras). No es un fallo de la aplicación: se vuelve a abrir y se apunta.
  */
 let closed = 0;
-const alive = async () => { if (!page || (await page.evaluate(() => 1).catch(() => 0))) return; closed++; launch(); await attach(); await page.waitForSelector('.find-box', { timeout: 60000 }); await wait(2500); };
+const alive = async () => { if (!page || (await Promise.race([page.evaluate(() => 1).catch(() => 0), wait(8000).then(() => 0)]))) return; closed++; launch(); await attach(); await page.waitForSelector('.find-box', { timeout: 60000 }); await wait(2500); };
 /** Por qué dice Android que se cerró la aplicación la última vez (desde Android 11). */
 const exits = () => (sdk < 30 ? '' : [...sh(`dumpsys activity exit-info ${PKG}`).matchAll(/timestamp=(\S+ \S+)[\s\S]*?reason=(\d+ \([^)]*\))[\s\S]*?description=([^\n]*)/g)].slice(0, 2).map((m) => `${m[1]} ${m[2]} ${m[3].trim()}`).join(' | ').slice(0, 400));
 /** Una prueba: si falla, se apunta y se sigue con la siguiente. */
 async function test(title, f, o = {}) {
   if (o.min && sdk < o.min) return;
-  const f0 = f;
+  // Un emulador que se queda colgado no se lleva por delante las demás pruebas
+  const max = o.max ?? 240, once = () => Promise.race([f(), wait(max * 1000).then(() => { throw new Error(`El emulador lleva ${max / 60} minutos sin contestar`); })]);
   // Al reiniciarse los servicios de Google, Android cierra las aplicaciones que los estaban usando (aquí, el WebView para sus letras). No es un fallo
   // de Atajo: se repite una vez y se dice en el resultado
-  f = async () => { try { return await f0(); } catch (e) { const why = /has been closed/.test(e.message) ? exits() : ''; if (!/DEPENDENCY DIED[^|]*com\.google\.android\.gms/.test(why)) throw e; await tidy(); await alive(); return `${(await f0()) ?? ''} (a la segunda: Android había cerrado la aplicación al reiniciarse los servicios de Google)`; } };
+  const run = async () => { try { return await once(); } catch (e) { const why = /has been closed|sin contestar/.test(e.message) ? exits() : ''; if (!/DEPENDENCY DIED[^|]*com\.google\.android\.gms/.test(why)) throw e; await tidy(); await alive(); return `${(await once()) ?? ''} (a la segunda: Android había cerrado la aplicación al reiniciarse los servicios de Google)`; } };
   if (o.open !== false) await alive().catch(() => {});
   const t = Date.now();
-  // Un emulador que se queda colgado no se lleva por delante las demás pruebas
-  try { const info = await Promise.race([f(), wait(10 * 60e3).then(() => { throw new Error('El emulador lleva diez minutos sin contestar'); })]); rows.push({ title, ok: true, s: (Date.now() - t) / 1000, info: info ?? '' }); console.log('ok  ', title, info ?? ''); }
-  catch (e) { const gone = /has been closed/.test(e.message) ? exits() : ''; await tidy(); rows.push({ title, ok: false, s: (Date.now() - t) / 1000, info: String(e.message).split('\n')[0].slice(0, 300) + (gone ? ` · Android dice: ${gone}` : '') }); console.log('MAL ', title, '·', String(e.message).split('\n').slice(0, 4).join(' ')); }
+  try { const info = await run(); rows.push({ title, ok: true, s: (Date.now() - t) / 1000, info: info ?? '' }); console.log('ok  ', title, info ?? ''); }
+  catch (e) { const gone = /has been closed|sin contestar/.test(e.message) ? exits() : ''; await tidy(); rows.push({ title, ok: false, s: (Date.now() - t) / 1000, info: String(e.message).split('\n')[0].slice(0, 300) + (gone ? ` · Android dice: ${gone}` : '') }); console.log('MAL ', title, '·', String(e.message).split('\n').slice(0, 4).join(' ')); }
   shot(title.normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').slice(0, 34).toLowerCase());
   save();
 }
@@ -148,6 +148,17 @@ if (sdk < 33) {
   });
   await test('pantalla apagada: la ruta sigue', async () => { sh('input keyevent 223'); for (const [x, y] of (track.length > 70 ? track.slice(55, 63) : Array.from({ length: 8 }, (_, i) => [-5.569, 42.603 + i * 2e-4]))) { geo(x, y, 18); await wait(1000); } const s = sh(`dumpsys activity services ${PKG}`); sh('input keyevent 224'); sh('wm dismiss-keyguard'); await wait(2500); if (!/NavService/.test(s)) throw new Error('el servicio no estaba en marcha'); await attach(); await page.waitForSelector('.sign'); return 'servicio de ubicación en marcha con la pantalla apagada'; });
   await test('sin conexión y de vuelta, sin perder la ruta', async () => { await net(false); await page.waitForSelector('.nav-status, .offline', { timeout: 20000 }); const t = (await page.locator('.nav-status, .offline').first().innerText()).replace(/\s+/g, ' '); shot('sin-conexion'); if (!(await page.locator('.sign').count())) throw new Error('sin ruta'); await net(true); await until(async () => !(await page.locator('.offline').count()), 40000, 'recuperar la conexión'); return `«${t.slice(0, 100)}»`; });
+  // Android cierra la aplicación entera cuando se actualizan el WebView o los servicios de Google. Aquí se hace matando el proceso, que a la aplicación le llega igual
+  const cut8 = () => sh('cmd notification list').includes(`|${PKG}|8|`), pid = () => sh(`pidof ${PKG}`).trim().split(/\s+/)[0], morir = () => { const p = pid(); sh(`run-as ${PKG} kill -9 ${p}`); return p; };
+  await test('Android cierra la aplicación entera en plena ruta: vuelve a abrirse y sigue sola', async () => {
+    const t = Date.now(), old = morir(); await until(() => { const n = pid(); return n && n !== old; }, 40000, 'que se vuelva a abrir'); await attach(); await page.waitForSelector('.sign', { timeout: 60000 }); const s = ((Date.now() - t) / 1000).toFixed(0);
+    if (await page.locator('text=Ibas hacia').count()) throw new Error('pregunta en vez de seguir'); if (!front().startsWith(PKG)) throw new Error(`delante está ${front()}`); await until(() => /NavService/.test(sh(`dumpsys activity services ${PKG}`)), 15000, 'el servicio de navegación'); return `otra vez guiando a los ${s} s`;
+  });
+  await test('la cierra otra vez con la pantalla apagada: lo avisa, y al encenderla ofrece seguir', async () => {
+    sh('input keyevent 223'); await wait(2500); const old = morir(); await until(cut8, 60000, 'el aviso de ruta cortada'); sh('input keyevent 224'); sh('wm dismiss-keyguard'); await until(() => { const n = pid(); return n && n !== old; }, 40000, 'la aplicación'); await attach();
+    // Dos cierres en menos de tres minutos: no insiste, pregunta
+    await page.waitForSelector('text=Ibas hacia', { timeout: 60000 }); await page.click('text=Seguir'); await page.waitForSelector('.sign', { timeout: 20000 }); if (cut8()) throw new Error('el aviso sigue puesto'); return 'avisa y ofrece seguir';
+  });
   await test('cerrar la aplicación en plena ruta y retomarla', async () => { sh(`am force-stop ${PKG}`); await wait(1500); launch(); await attach(); await page.waitForSelector('text=Ibas hacia', { timeout: 45000 }); await page.click('text=Seguir'); await page.waitForSelector('.sign', { timeout: 20000 }); await page.click('.bar-x'); await page.waitForSelector('.find-box'); return 'pregunta, y sigue por la misma ruta'; });
   await test('atrás: cierra lo que hay abierto y, sin nada, sale al escritorio', async () => {
     await page.click('[aria-label=Ajustes]'); await page.waitForSelector('.page-head'); sh('input keyevent 4'); await until(async () => !(await page.locator('.page-head').count()), 6000, 'cerrar ajustes con atrás'); if (!front().startsWith(PKG)) throw new Error('ha salido en vez de cerrar');
@@ -163,7 +174,7 @@ if (sdk < 33) {
     const t = Date.now(); await page.waitForSelector('.dl-card >> text=/Hecho|instalad/i', { timeout: 420000 }); const s = Math.round((Date.now() - t) / 1000); shot('andorra-descargada'); await home(); for (let i = 0; i < 6; i++) { geo(1.5218, 42.5063); await wait(500); }
     await net(false); await page.click('.find-box'); await page.fill('input[type=search]', 'farmàcia'); await page.keyboard.press('Enter'); await page.waitForSelector('.row[data-id], .search .row', { timeout: 30000 }); const k = await page.locator('.row[data-id]').count(); await home();
     link('geo:42.5667,1.5976?q=42.5667,1.5976(Canillo)'); await page.click('text=Cómo llegar'); await page.waitForSelector('.route-card', { timeout: 60000 }); const card = (await page.locator('.route-card').first().innerText()).replace(/\s+/g, ' '); shot('ruta-sin-conexion'); await net(true); if (!/Sin conexión/.test(card)) throw new Error(card); return `${s} s de descarga${paid}; sin red, ${k} farmacias y ruta: ${card.slice(0, 90)}`;
-  });
+  }, { max: 720 });
   if (/sitio-justo|7-pulgadas/.test(name)) await test('sin sitio en el teléfono: lo dice antes de bajar nada', async () => {
     await home(); const free = +sh('df /data').split('\n')[1].split(/\s+/)[3]; sh(`fallocate -l ${Math.max(0, free - 120000)}K /data/local/tmp/lleno || dd if=/dev/zero of=/data/local/tmp/lleno bs=1M count=${Math.floor((free - 120000) / 1024)}`); await page.click('[aria-label=Ajustes]'); await page.locator('.page-body .row:has-text("Mapas y descargas")').first().click(); await page.locator('.page-body .row:has-text("Mapas sin conexión")').first().click(); await page.fill('input[aria-label="Buscar qué descargar"]', 'Portugal'); await page.locator('.page-body .row:has-text("Portugal")').first().click();
     try { await page.locator('button:has-text("Descargar Portugal")').click(); await page.waitForSelector('text=/Hace falta .+ libres/', { timeout: 15000 }); return (await page.locator('text=/Hace falta .+ libres/').first().innerText()).slice(0, 160); } finally { sh('rm -f /data/local/tmp/lleno'); }

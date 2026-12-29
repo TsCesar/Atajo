@@ -71,6 +71,8 @@ Lo que Atajo no hace, o hace con condiciones, por orden de lo que puede afectar 
 - En un túnel con salidas dentro no se sabe por cuál se ha ido hasta que vuelve la señal.
 - El margen de la posición calculada, el uso del giroscopio y del acelerómetro se han ajustado con simulaciones.
 - Algunas marcas cortan las aplicaciones en segundo plano: hay que darle permiso a Atajo, y lo explica.
+- Si Android cierra la aplicación entera con la pantalla apagada u otra aplicación delante, no la deja abrirse sola: se avisa con una notificación y hay que
+  tocarla. Con Atajo a la vista vuelve sola, tras unos segundos sin indicaciones.
 - Los atascos en directo necesitan una clave propia de TomTom. Sin ella hay incidencias oficiales, pero la hora de llegada no cuenta los
   atascos.
 - Los radares son los que publican la DGT, el SCT y OpenStreetMap. **En Alemania, Suiza y Francia no salen**, porque allí no está permitido

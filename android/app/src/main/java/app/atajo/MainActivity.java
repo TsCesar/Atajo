@@ -62,6 +62,8 @@ public class MainActivity extends Activity {
     static final String TAG = "Atajo";
     /** Dominio reservado por Android para servir ficheros de la app: nunca sale a internet. */
     static final String HOST = "appassets.androidplatform.net";
+    /** En el aviso de ruta cortada: seguirla sin preguntar */
+    static final String AGAIN = "app.atajo.SEGUIR";
     private static final int RC_LOCATION = 1, RC_NOTIFY = 2, RC_SPEECH = 3, RC_SAVE = 4, RC_OPEN = 5;
 
     /** La actividad viva, para que el servicio y el GPS puedan hablar con la página. */
@@ -80,7 +82,7 @@ public class MainActivity extends Activity {
     /** BackNav, solo desde Android 13 (sin su tipo aquí: esas clases no existen en los anteriores) */
     private Object backNav;
     private boolean navigating;
-    /** El sistema ha cerrado la página en plena ruta: al recargar, sigue sin preguntar */
+    /** El sistema ha cerrado la página, o la aplicación entera, en plena ruta: al volver, sigue sin preguntar */
     private boolean resume;
     private boolean compassWanted;
     private boolean started;
@@ -159,8 +161,30 @@ public class MainActivity extends Activity {
         power = new PowerWatch(this, new Handler(Looper.getMainLooper()));
         listenDownloads();
         listenInsets();
+        NavService.seen(this);
+        // Al restaurar la app no se repite el enlace con el que se abrió
+        boolean fresh = !recreated() && state == null && asks(getIntent()), tapped = getIntent() != null && getIntent().getBooleanExtra(AGAIN, false);
+        resume = !fresh && Trip.resume(this, tapped);
         if (!createWeb()) return;
-        if (state == null) link(getIntent()); // al restaurar la app no se repite el enlace
+        if (fresh) link(getIntent());
+    }
+
+    /**
+     * ¿Es la ventana de antes, que Android ha vuelto a crear? Si cerró la aplicación con ella delante, la abre otra vez con el mismo enlace y sin
+     * decir que es la misma: se reconoce por el número de tarea de este encendido del teléfono.
+     */
+    private boolean recreated() {
+        SharedPreferences p = getPreferences(MODE_PRIVATE);
+        String me = Settings.Global.getInt(getContentResolver(), Settings.Global.BOOT_COUNT, 0) + "/" + getTaskId();
+        if (me.equals(p.getString("task", ""))) return true;
+        p.edit().putString("task", me).apply();
+        return false;
+    }
+
+    /** ¿Trae algo que hacer (un enlace, un texto compartido, el botón de voz)? */
+    private static boolean asks(Intent i) {
+        String a = i == null ? null : i.getAction();
+        return Intent.ACTION_VIEW.equals(a) || Intent.ACTION_SEND.equals(a) || Intent.ACTION_VOICE_COMMAND.equals(a);
     }
 
     private boolean createWeb() {
@@ -743,6 +767,11 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         setIntent(i);
+        if (i != null && i.getBooleanExtra(AGAIN, false)) {
+            // Se ha tocado el aviso de ruta cortada y la ventana se está volviendo a abrir
+            if (!pageReady) resume = Trip.resume(this, true) || resume;
+            return;
+        }
         link(i);
     }
 

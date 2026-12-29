@@ -28,8 +28,8 @@ import org.json.JSONObject;
  * tiene los temporizadores frenados.
  */
 public class NavService extends Service {
-    private static final int ID = 7;
-    private static final String CHANNEL = "nav";
+    private static final int ID = 7, CUT = 8;
+    private static final String CHANNEL = "nav", CHANNEL_CUT = "cortada";
     private static final String END = "app.atajo.END";
 
     private static boolean running;
@@ -43,19 +43,24 @@ public class NavService extends Service {
     private static String text = "";
     private static String brief = "";
     private static Bitmap arrow;
+    /** Adónde se va, por si hay que decirlo en el aviso de ruta cortada */
+    private static String to = "";
 
+    private int beats;
     private final Handler h = new Handler(Looper.getMainLooper());
     private PowerManager.WakeLock lock;
     private final Runnable beat = new Runnable() {
         @Override
         public void run() {
             MainActivity.emit("tick", "null");
+            if (++beats % 10 == 0) Trip.beat(NavService.this);
             h.postDelayed(this, 1000);
         }
     };
 
     static void start(Context c) {
         wanted = asked = true;
+        Trip.begin(c, to);
         try {
             Intent i = new Intent(c, NavService.class);
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
@@ -75,6 +80,7 @@ public class NavService extends Service {
     static void prepare(String json) {
         arrow = null;
         read(json);
+        to = text;
     }
 
     static void update(Context c, String json) {
@@ -94,6 +100,7 @@ public class NavService extends Service {
 
     static void stop(Context c) {
         wanted = false;
+        Trip.end(c);
         if (!asked) c.stopService(new Intent(c, NavService.class));
     }
 
@@ -159,7 +166,16 @@ public class NavService extends Service {
     public int onStartCommand(Intent i, int flags, int startId) {
         if (i != null && END.equals(i.getAction())) {
             MainActivity.emit("endtrip", "null");
-            if (!MainActivity.alive()) stopSelf();
+            if (!MainActivity.alive()) {
+                Trip.end(this);
+                stopSelf();
+            }
+            return START_NOT_STICKY;
+        }
+        if (i == null) {
+            // Android cerró la aplicación entera y ha vuelto a levantar el servicio. Si la ventana también ha vuelto, la página sigue la ruta
+            if (!MainActivity.alive()) interrupted();
+            stopSelf(startId);
             return START_NOT_STICKY;
         }
         asked = false;
@@ -182,12 +198,50 @@ public class NavService extends Service {
             lock.acquire(12 * 3600 * 1000L);
             h.postDelayed(beat, 1000);
         }
-        return START_NOT_STICKY;
+        return START_STICKY;
+    }
+
+    /**
+     * Quien guía es la página, y Android no deja abrirla desde un servicio: se avisa con sonido, para que quien conduce sepa que se ha quedado
+     * sin indicaciones. Al tocar el aviso sigue la ruta.
+     */
+    @SuppressWarnings("deprecation")
+    private void interrupted() {
+        String where = Trip.to(this);
+        if (where == null) return;
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL_CUT, getString(R.string.channel_cut), NotificationManager.IMPORTANCE_HIGH);
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            nm.createNotificationChannel(ch);
+        }
+        Intent open = new Intent(this, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).putExtra(MainActivity.AGAIN, true);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL_CUT) : new Notification.Builder(this).setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
+        String say = where.length() > 0 ? getString(R.string.cut_to, where) : getString(R.string.cut_tap);
+        b.setSmallIcon(R.drawable.ic_nav)
+                .setContentTitle(getString(R.string.cut))
+                .setContentText(say)
+                .setStyle(new Notification.BigTextStyle().bigText(say))
+                .setColor(getColor(R.color.road))
+                .setAutoCancel(true)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setContentIntent(PendingIntent.getActivity(this, 2, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        try {
+            nm.notify(CUT, b.build());
+        } catch (RuntimeException e) {
+            Log.w(MainActivity.TAG, e);
+        }
+    }
+
+    /** Con la ventana otra vez abierta, el aviso de ruta cortada sobra. */
+    static void seen(Context c) {
+        ((NotificationManager) c.getSystemService(NOTIFICATION_SERVICE)).cancel(CUT);
     }
 
     /** Si se cierra la app desde recientes, la ruta termina. */
     @Override
     public void onTaskRemoved(Intent root) {
+        Trip.end(this);
         stopSelf();
     }
 

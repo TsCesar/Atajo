@@ -46,16 +46,23 @@ async function phone(sdk, o = {}) {
   await new Promise((ok) => proxy.listen(0, '127.0.0.1', ok)); await pp.goto(`http://127.0.0.1:${proxy.address().port}/`);
   const P = ++port, jar = sdk <= 24 ? 24 : sdk >= 36 ? 36 : 35;
   const env = { ...process.env }; delete env.JAVA_TOOL_OPTIONS; delete env._JAVA_OPTIONS;
-  const j = spawn('java', [`-Dsdk=${sdk}`, `-Dassets=${APP}/app/src/main/assets`, `-Dstrings=${APP}/app/src/main/res/values/strings.xml`, ...(o.props ?? []), '-cp', `${K}/fakesout:${K}/harnessout:${APP}/build/classes:${K}/mock${jar}.jar`, 'Harness', P, proxy.address().port], { env });
-  const err = []; j.stderr.on('data', (d) => err.push(String(d))); await new Promise((ok, no) => { j.stdout.on('data', (d) => /listo/.test(d) && ok()); j.on('exit', () => no(new Error('java: ' + err.join('')))); });
+  const err = [], files = path0.join(os.tmpdir(), `atajo-tel-${process.pid}-${P}`); let j;
+  const boot = async (props = []) => {
+    j = spawn('java', [`-Dsdk=${sdk}`, `-Dfiles=${files}`, `-Dassets=${APP}/app/src/main/assets`, `-Dstrings=${APP}/app/src/main/res/values/strings.xml`, ...(o.props ?? []), ...props, '-cp', `${K}/fakesout:${K}/harnessout:${APP}/build/classes:${K}/mock${jar}.jar`, 'Harness', P, proxy.address().port], { env });
+    j.stderr.on('data', (d) => err.push(String(d))); await new Promise((ok, no) => { j.stdout.on('data', (d) => /listo/.test(d) && ok()); j.on('exit', () => no(new Error('java: ' + err.join('')))); });
+  };
+  await boot();
   const sys = async (cmd, p = {}) => { const r = await fetch(`http://127.0.0.1:${P}/__sys/${cmd}?${new URLSearchParams(p)}`); const t = await r.text(); if (!r.ok) throw new Error(`${cmd}: ${t}`); return JSON.parse(t); };
   const c = await b.newContext({ viewport: { width: 393, height: 830 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'es-ES', timezoneId: 'Europe/Madrid' }); await world(c, { localRegions: false });
   await c.addInitScript(() => {
     window.AtajoNative = new Proxy({}, { get: (_, n) => (typeof n !== 'string' ? undefined : (...a) => { const x = new XMLHttpRequest(); x.open('POST', '/__call/' + n, false); x.send(JSON.stringify(a.map((v) => (v === undefined ? '__undefined__' : v)))); if (x.status !== 200) throw new Error(`${n}: ${x.responseText}`); return JSON.parse(x.responseText) ?? undefined; }) });
     (async () => { for (;;) { try { const l = await (await fetch('/__js')).json(); for (const s of l) { const m = /^window\.__atajo&&__atajo\('(\w+)',([\s\S]*)\)$/.exec(s); if (!m) throw new Error('JS inesperado: ' + s); const d = JSON.parse(m[2]); (window.__ev ??= []).push([m[1], d]); window.__atajo?.(m[1], d); } } catch { await new Promise((r) => setTimeout(r, 200)); } } })();
   });
-  const p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.stack.slice(0, 500)));
-  return { sdk, sys, p, seen, errs, err, open: async (q) => { await sys('launch', q); await p.goto(`http://127.0.0.1:${P}/index.html`); }, async close() { j.removeAllListeners('exit'); j.kill(); proxy.close(); await c.close(); await pc.close(); } };
+  const errs = [], page = async () => { const q = await c.newPage(); q.on('pageerror', (e) => errs.push(e.stack.slice(0, 500))); return q; }; let p = await page();
+  return { sdk, sys, get p() { return p; }, seen, errs, err, files, open: async (q) => { await sys('launch', q); await p.goto(`http://127.0.0.1:${P}/index.html`); },
+    /** Android cierra el proceso entero, sin avisar a nadie. Los ficheros, los ajustes y lo que guarda la página siguen en el teléfono. `why`: el motivo que dará después. */
+    async die(why = 12) { j.removeAllListeners('exit'); const gone = new Promise((ok) => j.on('exit', ok)), old = p; old.removeAllListeners('pageerror'); j.kill('SIGKILL'); await gone; p = await page(); void old.close().catch(() => {}); await boot([`-Dcierre=${why}`]); await sys('grant', { p: FINE }); },
+    async close() { j.removeAllListeners('exit'); j.kill(); proxy.close(); await c.close(); await pc.close(); fs.rmSync(files, { recursive: true, force: true }); fs.rmSync(`${files}-prefs`, { force: true }); fs.rmSync(`${files}-cache`, { recursive: true, force: true }); } };
 }
 async function test(name, sdks, f, o) {
   if (!only.test(name)) return;
@@ -183,6 +190,30 @@ await test('el sistema cierra la página en plena ruta: sigue sola, con el servi
 await test('el sistema cierra la página y no queda viaje que seguir: se para el servicio', (s) => [28, 35].includes(s), async (x) => {
   await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box'); await p.evaluate(() => { AtajoNative.navStart('{"title":"En ruta","text":""}'); AtajoNative.location('nav'); }); await until(x, (s) => s.services === 1, 'servicio');
   await x.sys('kill'); await p.reload(); await p.waitForSelector('.find-box'); const s = await until(x, (s) => s.services === 0, 'servicio parado'); assert.equal(s.wake, false);
+});
+const enRuta = async (x, data) => { await x.sys('grant', { p: FINE }); await x.open(data); await x.p.waitForSelector('.find-box'); await x.sys('loc', { lat: A[1], lng: A[0], v: 0 }); await x.sys('intent', { data: `geo:0,0?q=${Z[1]},${Z[0]}(Casa de Ana)` }); await x.p.click('text=Cómo llegar'); await x.p.waitForSelector('.route-card'); await x.p.click('text=Iniciar'); await x.p.waitForSelector('.sign'); await wait(700); };
+await test('Android cierra la aplicación entera en plena ruta: la vuelve a abrir y sigue sola, sin repetir el enlace', (s) => [24, 30, 36].includes(s), async (x) => {
+  // Abierta desde un enlace de otra aplicación: al volver no se puede atender otra vez
+  await enRuta(x, { data: 'geo:40.4300,-3.7000?q=40.4300,-3.7000(Otro sitio)', task: 7 }); assert.ok(fs.existsSync(`${x.files}/ruta-en-marcha`));
+  await x.die(); await x.open({ data: 'geo:40.4300,-3.7000?q=40.4300,-3.7000(Otro sitio)', task: 7 }); await x.p.waitForSelector('.sign'); let s = await until(x, (s) => s.log.some((l) => /DICE Sigo con la ruta hacia Casa de Ana/.test(l)), 'sigue sola');
+  assert.equal(await x.p.locator('text=Ibas hacia').count(), 0); assert.equal(await x.p.locator('text=Otro sitio').count(), 0, 'ha repetido el enlace'); s = await until(x, (s) => s.services === 1, 'servicio'); assert.equal(s.wake, true);
+  // Si se vuelve a cerrar enseguida, algo va mal: se pregunta en vez de insistir
+  await x.die(); await x.open({ task: 7 }); await x.p.waitForSelector('text=Ibas hacia Casa de Ana'); await wait(600); s = await x.sys('state'); assert.equal(s.services, 0); assert.equal(await x.p.locator('.sign').count(), 0);
+});
+await test('Android cierra la aplicación en segundo plano y en ruta: lo avisa, y al tocar el aviso sigue', (s) => [24, 30, 36].includes(s), async (x) => {
+  await enRuta(x, { task: 3 }); await x.sys('stop'); await x.die(); await x.sys('servicio'); let s = await until(x, (s) => s.cut, 'aviso'); assert.equal(s.cut, 'Atajo ha dejado de guiarte | Android ha cerrado la aplicación. Toca para seguir hacia Casa de Ana.');
+  s = await until(x, (s) => s.services === 0, 'el servicio no se queda'); assert.equal(s.wake, false);
+  // Aunque hayan pasado diez minutos: lo ha pedido la persona
+  const old = Date.now() / 1000 - 600; fs.utimesSync(`${x.files}/ruta-en-marcha`, old, old);
+  await x.open({ task: 3, again: 1 }); await x.p.waitForSelector('.sign'); s = await until(x, (s) => s.services === 1, 'servicio'); assert.equal(s.cut, '', 'el aviso sobra'); assert.equal(await x.p.locator('text=Ibas hacia').count(), 0);
+  // Terminada de verdad, no queda nada que seguir
+  await x.sys('end'); await x.p.waitForSelector('.find-box'); for (let i = 0; i < 20 && fs.existsSync(`${x.files}/ruta-en-marcha`); i++) await wait(100); assert.ok(!fs.existsSync(`${x.files}/ruta-en-marcha`));
+  await x.die(); await x.sys('servicio'); await wait(500); assert.equal((await x.sys('state')).cut, '', 'avisa de una ruta ya terminada');
+});
+await test('si la cerró la persona, o hace rato, no sigue sola: pregunta', (s) => [30, 36].includes(s), async (x) => {
+  await enRuta(x, { task: 4 }); await x.die(10); await x.open({ task: 5 }); await x.p.waitForSelector('text=Ibas hacia Casa de Ana'); assert.equal((await x.sys('state')).services, 0);
+  await x.p.click('text=Seguir'); await x.p.waitForSelector('.sign'); await wait(500); const old = Date.now() / 1000 - 600; fs.utimesSync(`${x.files}/ruta-en-marcha`, old, old);
+  await x.die(); await x.open({ task: 5 }); await x.p.waitForSelector('text=Ibas hacia Casa de Ana'); assert.equal((await x.sys('state')).services, 0);
 });
 await test('la posición buena manda aunque el proveedor combinado dé una mala, y se pide ayuda si tarda', (s) => [24, 31, 35].includes(s), async (x) => {
   await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box'); const src = async () => (await events(x, 'loc')).map((l) => `${l.src} ${l.acc}`);

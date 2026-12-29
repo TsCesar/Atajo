@@ -54,8 +54,16 @@ flowchart LR
   una red de carreteras principales: la del país o una de las 30 internacionales. Se elige la más pequeña que tenga los países del viaje.
 - **Camión y autocaravana.** Las restricciones están en el grafo. Si no hay camino con esas medidas, se dice; nunca se da el de coche.
 - **Zonas a evitar.** Un corte o una zona de bajas emisiones se excluyen igual en línea que en el teléfono.
-- **La ruta en marcha se guarda entera.** Si Android cierra la página, sigue sola; si se cierra la aplicación, ofrece seguir por el mismo
-  camino sin volver a pedirlo.
+- **La ruta en marcha se guarda entera**, y siempre se sigue por el mismo camino, sin volver a pedirlo:
+
+| Qué ha pasado | Qué hace |
+| --- | --- |
+| Android cierra solo la página, por falta de memoria | Sigue sola. El servicio y el GPS no se han parado |
+| Android cierra la aplicación entera, con ella a la vista (se actualiza el WebView o los servicios de Google) | La vuelve a abrir (`stateNotNeeded`) y sigue sola |
+| Lo mismo, con la pantalla apagada u otra aplicación delante | Android no deja abrirla: avisa con sonido, y al tocar el aviso sigue |
+| Se cierra otra vez antes de tres minutos, hace más de dos minutos o la cerró la persona | Pregunta: «Ibas hacia…» |
+
+  Lo decide [`Trip.java`](../android/app/src/main/java/app/atajo/Trip.java) con una señal en el disco que el servicio renueva cada diez segundos.
 
 ## 5. Posición
 

@@ -61,6 +61,8 @@ incidencias del encargo, en [`incidencias-rc4.md`](docs/incidencias-rc4.md).
   Saint-Denis de la Reunión o Simferópol (también en la RC3).
 - Con un país descargado, el de al lado se veía vacío: junto a la frontera y, al alejar el mapa, entero, aunque hubiera conexión. Con Zamora descargada no salía
   Bragança. Ahora se completa, y si están los dos descargados se juntan (también en la RC3).
+- **Si Android cierra la aplicación entera en plena ruta, vuelve a abrirse y sigue guiando.** Lo hace al actualizarse el WebView o los servicios de Google, y
+  Atajo desaparecía sin decir nada. Con la pantalla apagada u otra aplicación delante lo avisa con sonido, y al tocar el aviso sigue (también en la RC3).
 - A veces, al quedarse sin red, la aplicación seguía creyendo que había: Android avisa una sola vez, y en ese momento aún puede dar la red de antes como activa
   (también en la RC3).
 - Al recuperar la cobertura, el mapa que no había llegado seguía en blanco hasta salir de esa zona. Ahora se vuelve a pedir solo (también en la RC3).

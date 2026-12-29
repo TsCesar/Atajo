@@ -10,7 +10,7 @@ las de su propio informe o, si pone «hoy», las de su código ejecutado a la ve
 - **Mapas sin conexión**: de 87 a 235 países y territorios, todos los del catálogo.
 - **Actualizar los lugares** de un país baja solo los cambios: 0,9 MB en vez de 71,7 en Portugal, una semana después.
 - **Mover el mapa** cuesta entre un 14 y un 21 % menos de procesador, y escribir una búsqueda ya no para la pantalla. Medido en un ordenador.
-- **Dieciocho defectos que también tenía la RC3**, corregidos: listas a medias, cierres de la aplicación, islas sin mapa, el país de al lado vacío, horarios leídos con la hora de otro sitio… Uno a uno, en
+- **Diecinueve defectos que también tenía la RC3**, corregidos: listas a medias, cierres de la aplicación, islas sin mapa, el país de al lado vacío, horarios leídos con la hora de otro sitio… Uno a uno, en
   [`pruebas.md`](pruebas.md#4-lo-que-han-encontrado).
 - **Lo que no ha cambiado**: nadie la ha usado en un teléfono, un coche ni un camión.
 

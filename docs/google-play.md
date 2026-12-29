@@ -42,7 +42,7 @@ Google que se enlazan; cambian a menudo y hay que volver a mirarlos antes de env
 | `ACCESS_LOCATION_EXTRA_COMMANDS` | Pedir al receptor hora y órbitas de satélites cuando tarda | No se pide: es normal |
 | `FOREGROUND_SERVICE_LOCATION` | Seguir guiando con la pantalla apagada u otra app delante | No se pide; hay aviso permanente |
 | `FOREGROUND_SERVICE_DATA_SYNC` | Acabar una descarga de mapas que ha empezado la persona | No se pide; hay aviso con el progreso |
-| `POST_NOTIFICATIONS`, `POST_PROMOTED_NOTIFICATIONS` | Próxima maniobra y progreso de la descarga | Al empezar la primera ruta |
+| `POST_NOTIFICATIONS`, `POST_PROMOTED_NOTIFICATIONS` | Próxima maniobra, progreso de la descarga y aviso si Android corta la ruta | Al empezar la primera ruta |
 | `WAKE_LOCK` | Que el procesador no se duerma en ruta | No se pide |
 | `VIBRATE`, `INTERNET`, `ACCESS_NETWORK_STATE` | Avisos, mapas y saber si hay wifi | No se piden |
 

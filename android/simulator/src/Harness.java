@@ -5,7 +5,7 @@ import android.app.*; import android.content.*; import android.os.*; import andr
 public class Harness {
     static Activity act; static LocationManager lm = new LocationManager(); static android.hardware.SensorManager sm = new android.hardware.SensorManager(); static android.net.ConnectivityManager net = new android.net.ConnectivityManager();
     static final ExecutorService BRIDGE = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "JavaBridge"); t.setDaemon(true); return t; });
-    static long giro = 1000000000L;
+    static long giro = 1000000000L; static int tasks = (int) (System.nanoTime() / 1000000 % 1000000);
     static Object arg(Class<?> t, Object v, String where) {
         if (t == String.class) { if (v == JSONObject.NULL || v instanceof String) return v == JSONObject.NULL ? null : v; throw new IllegalArgumentException(where + ": esperaba texto y llega " + v); }
         if (t == boolean.class) { if (v instanceof Boolean) return v; throw new IllegalArgumentException(where + ": esperaba booleano y llega " + v); }
@@ -21,13 +21,15 @@ public class Harness {
         public int getSystemWindowInsetTop() { return t; } public int getSystemWindowInsetBottom() { return Math.max(b, i); } public int getSystemWindowInsetLeft() { return 0; } public int getSystemWindowInsetRight() { return 0; } public WindowInsets consumeSystemWindowInsets() { return this; } }
     static Map<String, String> q(URI u) throws Exception { Map<String, String> m = new HashMap<>(); if (u.getRawQuery() != null) for (String p : u.getRawQuery().split("&")) { String[] k = p.split("=", 2); m.put(k[0], k.length > 1 ? URLDecoder.decode(k[1], "UTF-8") : ""); } return m; }
     static void reply(HttpExchange x, int c, String type, byte[] b) throws IOException { if (type != null) x.getResponseHeaders().set("Content-Type", type); x.sendResponseHeaders(c, b.length == 0 ? -1 : b.length); if (b.length > 0) x.getResponseBody().write(b); x.close(); }
-    static void launch(final String data, final String action, final String text) throws Exception {
-        Sys.onMain(() -> { act = (Activity) Class.forName("app.atajo.MainActivity").getDeclaredConstructor().newInstance(); Intent i = new Intent(action == null ? Intent.ACTION_MAIN : action); if (data != null) i.data = Uri.parse(data); if (text != null) i.putExtra(Intent.EXTRA_TEXT, text); act.setIntent(i); act.doCreate(null); act.doStart(); act.doResume(); return null; });
+    static void launch(final String data, final String action, final String text, final String task, final boolean again) throws Exception {
+        Activity.task = task == null ? ++tasks : Integer.parseInt(task);
+        Sys.onMain(() -> { act = (Activity) Class.forName("app.atajo.MainActivity").getDeclaredConstructor().newInstance(); Intent i = new Intent(action == null ? Intent.ACTION_MAIN : action); if (data != null) i.data = Uri.parse(data); if (text != null) i.putExtra(Intent.EXTRA_TEXT, text); if (again) i.putExtra("app.atajo.SEGUIR", true); act.setIntent(i); act.doCreate(null); act.doStart(); act.doResume(); return null; });
         insets(83, 50, 0);
     }
     static String sys(String cmd, final Map<String, String> p) throws Exception {
         switch (cmd) {
-            case "launch": launch(p.get("data"), p.get("action"), p.get("text")); break;
+            case "launch": launch(p.get("data"), p.get("action"), p.get("text"), p.get("task"), p.containsKey("again")); break;
+            case "servicio": Service.again(Class.forName("app.atajo.NavService")); break;
             case "grant": { Sys.granted.addAll(Arrays.asList(p.get("p").split(","))); break; }
             case "answer": { final String[] r = Sys.requested.split(":"); final String[] ps = r[1].split(","); final boolean ok = !"0".equals(p.get("ok")); if (ok) Sys.granted.addAll(Arrays.asList(ps)); final int[] res = new int[ps.length]; Arrays.fill(res, ok ? 0 : -1); Sys.requested = ""; Sys.onMain(() -> { act.onRequestPermissionsResult(Integer.parseInt(r[0]), ps, res); return null; }); break; }
             case "loc": { Location l = new Location(p.getOrDefault("p", Build.VERSION.SDK_INT >= 31 ? "fused" : "gps")); l.la = Double.parseDouble(p.get("lat")); l.ln = Double.parseDouble(p.get("lng")); l.sp = Float.parseFloat(p.getOrDefault("v", "-1")); l.br = Float.parseFloat(p.getOrDefault("b", "-1")); l.ac = Float.parseFloat(p.getOrDefault("acc", "6")); lm.push(l); break; }
@@ -63,6 +65,7 @@ public class Harness {
         }
         JSONObject o = new JSONObject(); JSONArray l = new JSONArray(), c = new JSONArray(); synchronized (Sys.log) { for (String s : Sys.log) l.put(s); if (p.containsKey("clear")) Sys.log.clear(); } synchronized (Sys.crashes) { for (String s : Sys.crashes) c.put(s); }
         o.put("accel", sm.on.containsKey(android.hardware.Sensor.TYPE_ACCELEROMETER)).put("gyro", sm.on.containsKey(android.hardware.Sensor.TYPE_GYROSCOPE)).put("gnssCb", lm.gnss != null);
+        o.put("task", Activity.task).put("files", act == null ? "" : act.getFilesDir().getPath()).put("cut", NotificationManager.cut == null ? "" : NotificationManager.cut.title + " | " + NotificationManager.cut.text);
         o.put("log", l).put("crashes", c).put("notification", Sys.notification).put("wake", Sys.wake).put("ducked", android.media.AudioManager.ducked).put("requested", Sys.requested).put("subs", lm.subs.toString()).put("services", Service.live.size()).put("onLock", act != null && act.onLock).put("compass", sm.l != null).put("paused", android.webkit.WebView.live != null && android.webkit.WebView.live.paused);
         return o.toString();
     }
@@ -70,7 +73,7 @@ public class Harness {
         final int proxy = Integer.parseInt(a[1]);
         URL.setURLStreamHandlerFactory(pr -> !pr.equals("https") ? null : new URLStreamHandler() { protected URLConnection openConnection(URL u) throws IOException { return new URL("http://127.0.0.1:" + proxy + "/" + u.getHost() + u.getFile()).openConnection(); } });
         for (String s : new String[]{"INTERNET", "ACCESS_NETWORK_STATE", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_LOCATION", "FOREGROUND_SERVICE_DATA_SYNC", "ACCESS_LOCATION_EXTRA_COMMANDS", "WAKE_LOCK", "VIBRATE"}) Sys.granted.add("android.permission." + s);
-        Sys.services.put("location", lm); Sys.services.put("sensor", sm); Sys.services.put("audio", new android.media.AudioManager()); Sys.services.put("notification", new NotificationManager()); Sys.services.put("power", new PowerManager()); Sys.services.put("vibrator", new Vibrator()); Sys.services.put("connectivity", net); Sys.services.put("batterymanager", new android.os.BatteryManager());
+        Sys.services.put("location", lm); Sys.services.put("sensor", sm); Sys.services.put("audio", new android.media.AudioManager()); Sys.services.put("notification", new NotificationManager()); Sys.services.put("power", new PowerManager()); Sys.services.put("vibrator", new Vibrator()); Sys.services.put("connectivity", net); Sys.services.put("batterymanager", new android.os.BatteryManager()); Sys.services.put("activity", new ActivityManager());
         Sys.ttsInstalled = System.getProperty("notts") == null;
         HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", Integer.parseInt(a[0])), 0); s.setExecutor(Executors.newCachedThreadPool(r -> { Thread t = new Thread(r, "red-webview"); t.setDaemon(true); return t; }));
         s.createContext("/__sys/", x -> { try { reply(x, 200, "application/json", sys(x.getRequestURI().getPath().substring(7), q(x.getRequestURI())).getBytes(StandardCharsets.UTF_8)); } catch (Throwable t) { t.printStackTrace(); reply(x, 500, "text/plain", String.valueOf(t).getBytes()); } });

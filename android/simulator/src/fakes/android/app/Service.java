@@ -1,7 +1,7 @@
 package android.app;
 import java.util.*; import java.util.concurrent.*; import android.content.*; import android.os.*;
 public abstract class Service extends ContextWrapper {
-    public static final int START_NOT_STICKY = 2; public static final Map<Class<?>, Service> live = new ConcurrentHashMap<>(); boolean fg;
+    public static final int START_STICKY = 1, START_NOT_STICKY = 2; public static final Map<Class<?>, Service> live = new ConcurrentHashMap<>(); boolean fg;
     /** Pedidos en primer plano que aún no lo están: pararlos desde fuera en ese hueco cierra la app, como en Android */
     static final Set<Class<?>> owed = ConcurrentHashMap.newKeySet();
     public Service() { super(null); }
@@ -14,7 +14,9 @@ public abstract class Service extends ContextWrapper {
         if (Build.VERSION.SDK_INT >= 34 && type == 1 && !Sys.granted.contains("android.permission.FOREGROUND_SERVICE_DATA_SYNC")) throw new SecurityException("FGS type dataSync requires FOREGROUND_SERVICE_DATA_SYNC");
         if (Build.VERSION.SDK_INT >= 34 && type != 8 && type != 1) throw new RuntimeException("MissingForegroundServiceTypeException");
         fg = true; owed.remove(getClass()); NotificationManager.show(n); Sys.log("servicio en primer plano tipo " + type); }
-    public final void stopSelf() { halt(getClass()); }
+    public final void stopSelf() { halt(getClass()); } public final void stopSelf(int id) { halt(getClass()); }
+    /** Lo que hace Android con un servicio que pidió seguir cuando se cierra el proceso entero: lo levanta sin decirle nada. */
+    public static void again(final Class<?> k) { Sys.MAIN.execute(Sys.safe(() -> { try { Service s = (Service) k.getDeclaredConstructor().newInstance(); live.put(k, s); s.onCreate(); s.onStartCommand(null, 0, 1); } catch (ReflectiveOperationException e) { throw new RuntimeException(e); } })); }
     public static ComponentName launch(Context c, final Intent i, final boolean mustFg) {
         Sys.needMain("startService"); final Class<?> k = i.cls; if (mustFg && !live.containsKey(k)) owed.add(k);
         Sys.MAIN.execute(Sys.safe(() -> { try { Service s = live.get(k); if (s == null) { s = (Service) k.getDeclaredConstructor().newInstance(); live.put(k, s); s.onCreate(); } s.onStartCommand(i, 0, 1); final Service x = s;

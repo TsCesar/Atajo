@@ -5,6 +5,10 @@
     <string name="channel_dl">Descargas de mapas</string>
     <string name="downloading">Descargando %1$s</string>
     <string name="channel_desc">Próxima maniobra y hora de llegada mientras navegas</string>
+    <string name="channel_cut">Ruta cortada</string>
+    <string name="cut">Atajo ha dejado de guiarte</string>
+    <string name="cut_to">Android ha cerrado la aplicación. Toca para seguir hacia %1$s.</string>
+    <string name="cut_tap">Android ha cerrado la aplicación. Toca para seguir la ruta.</string>
     <string name="end">Terminar</string>
     <string name="no_webview">Atajo necesita «Android System WebView». Instálalo o actualízalo en Play Store y vuelve a abrir la app.</string>
     <string name="no_dictation">Tu móvil no tiene dictado por voz.</string>

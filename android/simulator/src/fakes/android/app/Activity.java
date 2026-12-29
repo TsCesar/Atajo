@@ -8,6 +8,8 @@ public class Activity extends android.view.ContextThemeWrapper {
     protected void onCreate(Bundle b) {} protected void onStart() {} protected void onStop() {} protected void onResume() {} protected void onPause() {} protected void onDestroy() {} protected void onNewIntent(Intent i) {} protected void onUserLeaveHint() {} public void onBackPressed() {} protected void onActivityResult(int c, int r, Intent d) {}
     public void onRequestPermissionsResult(int c, String[] p, int[] r) {}
     public void onPictureInPictureModeChanged(boolean on, Configuration c) { if (Build.VERSION.SDK_INT < 26) throw new NoSuchMethodError(); }
+    /** Número de tarea: otro en cada apertura, salvo que sea Android quien vuelve a crear la ventana. */
+    public static int task = 0; public int getTaskId() { return task; }
     public Intent getIntent() { return intent; } public void setIntent(Intent i) { intent = i; }
     public Window getWindow() { return w; } public WindowManager getWindowManager() { return new FakeWindow.Wm(); }
     public final void runOnUiThread(Runnable r) { if (Sys.isMain()) r.run(); else Sys.MAIN.execute(Sys.safe(r)); }
