@@ -26,7 +26,7 @@ Detalle, por países, tipos y fuentes, en [`busqueda.md`](busqueda.md).
 | | RC3 | RC4 |
 | --- | ---: | ---: |
 | Países y territorios con mapa, rutas y búsqueda sin conexión | 87 | **235** (todos los del catálogo) |
-| Zonas de mapa | 1.502 | **2.215** |
+| Zonas de mapa | 1.502 | **2.224** |
 | Mapas y rutas publicados | 107 GB | **139 GB** |
 | Países con lugares | 87 | **235** |
 | Lugares | 102 millones | **⟦lugares⟧ millones** |
@@ -41,7 +41,7 @@ Qué hay en cada país y qué falta, en [`cobertura-mundial.md`](cobertura-mundi
 
 | | RC3 | RC4 |
 | --- | --- | --- |
-| Quién la hace | A mano: faltaba permiso para la tarea programada | Una tarea diaria en `main`, autorizada |
+| Quién la hace | A mano: faltaba permiso para la tarea programada | Una tarea diaria en `main`, autorizada. **Aún no ha saltado sola**: [qué falta](cambios-github.md#2-la-tarea-programada) |
 | Lo que baja un teléfono al actualizar Portugal, una semana después | 65,3 MB de 71,7 (91 %) | **0,9 MB** |
 | Lo mismo, cuatro semanas después | 71,1 MB de 71,7 (99 %) | **2,3 MB** |
 | Lo mismo en Luxemburgo, una semana después | 5,1 MB de 5,7 (90 %) | **0,24 MB** |

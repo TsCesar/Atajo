@@ -11,7 +11,7 @@ incidencias del encargo, en [`incidencias-rc4.md`](docs/incidencias-rc4.md).
 
 ### Datos publicados (Releases de datos, aparte de la app)
 
-- **Mapas y rutas sin conexión**: los 235 países y territorios del catálogo (en la RC3, 87), en 2.215 zonas, 139 GB, y 30 redes de carreteras que
+- **Mapas y rutas sin conexión**: los 235 países y territorios del catálogo (en la RC3, 87), en 2.224 zonas, 139 GB, y 30 redes de carreteras que
   unen países vecinos.
 - **Lugares**: ⟦lugares⟧ millones de sitios de 235 países y territorios (en la RC3, 102 millones de 87), y un índice de palabras de todo el mundo.
 - **Se actualizan solos**: España, Portugal y Andorra cada semana y los demás una vez al mes, con una tarea autorizada en `main`. De una semana a
@@ -57,6 +57,8 @@ incidencias del encargo, en [`incidencias-rc4.md`](docs/incidencias-rc4.md).
   (también en la RC3).
 - Ceuta, Melilla, Åland, San Andrés y las islas de una treintena de países no tenían mapa sin conexión aunque el país constara como completo (también
   en la RC3).
+- En Majuro no se encontraba nada: la aplicación no sabía en qué país estaba. Y 28 poblaciones constaban en otro país que sus datos, como Hong Kong,
+  Saint-Denis de la Reunión o Simferópol (también en la RC3).
 - En los aparatos sin WebGL 2 la ruta calculada se veía diminuta, y en las tablets el panel tapaba una parte (también en la RC3).
 - «Castellón», «Jerez», «Talavera» o «Santiago» se entienden como lo que son; «Granada» es la ciudad y no el país; una estación, una farmacia o un hotel
   de aquí van antes que los de una ciudad lejana que se llama igual; y las coordenadas valen también con letras (40.41N 3.70W).
