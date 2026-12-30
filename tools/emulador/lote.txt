@@ -14,3 +14,4 @@
 # Pasada 19 (30/12/2026): el código que se entrega: buscador corregido, la cámara se mueve una vez por búsqueda y los rótulos del mapa salen de golpe al destaparlo.
 # Pasada 20 (30/12/2026): en la 19, la primera búsqueda tardaba hasta diez segundos en empezar a leer, porque el buscador se estaba preparando en las lenguas de todo el mundo
 # para pedir «farmacias»; ahora eso se sabe en el acto. Y en el móvil pequeño el aviso de permiso de Android se cerró antes de tocarlo: se comprueba que el permiso queda dado.
+# Pasada 21 (30/12/2026): el código que se entrega. En la 20 se apagó un emulador (adb: device offline) y en el de Android 7 había delante un aviso de su aplicación de mensajes.

@@ -58,6 +58,7 @@ export const PLACES = [
   p('n80', 'La Gran Muralla de la Prueba', [-3.7065, 40.4149], 'amenity:restaurant', { tags: { cuisine: 'chinese' } }), p('n81', 'Bazar del Encargo', [-3.7028, 40.4139], 'shop:variety_store'),
   p('n82', 'Circuito del Sur', [-3.735, 40.29], 'sport:karting', { muni: 2, town: 'Getafe' }),
   p('n83', 'Molinillo de Arriba', [-3.78, 40.36], 'place:hamlet', { imp: 0.12 }), p('n84', 'La Cantina de la Plaza', [-3.7815, 40.3608], 'amenity:bar'),
+  p('n85', 'Umi de la Prueba', [-3.7102, 40.4088], 'amenity:restaurant', { tags: { cuisine: 'sushi' } }),
   p('gB', 'La Mezquita de Córdoba', [-3.6457, 40.3957], 'restaurant', { src: 2, q: 45, state: 'unico' }),
 ];
 const ver = day(1).toISOString().slice(0, 10), f = `lugares-es-${ver}.atl`;
@@ -72,7 +73,9 @@ export const FRANCIA = [q('n50', 'Borne Hendaye Gare', [-1.7812, 43.3531], 'amen
 writePack(`${dir}/${fr}`, { cc: 'FR', name: 'Francia', version: ver, data: { osm: ver }, places: FRANCIA, munis: munisFr, license: 'ODbL' });
 const packFr = fs.readFileSync(`${dir}/${fr}`);
 // Lo más conocido del mundo, que se publica en un paquete común («ZZ») sin municipios
-const zz = `lugares-zz-${ver}.atl`, MUNDO = [['w5013364', 'Torre Eiffel', [2.2945, 48.8584], 'París, Francia'], ['w9', 'Mezquita-Catedral de Córdoba', [-4.7794, 37.8789], 'Córdoba, España']].map(([id, name, at, town]) => ({ ...p(id, name, at, 'man_made:tower', { imp: 1, town }), muni: undefined }));
+const zz = `lugares-zz-${ver}.atl`, MUNDO = [['w5013364', 'Torre Eiffel', [2.2945, 48.8584], 'París, Francia'], ['w9', 'Mezquita-Catedral de Córdoba', [-4.7794, 37.8789], 'Córdoba, España'],
+  // «Shushi» es otro nombre de esta ciudad, y también «sushi» mal escrito
+  ['n90', 'Şuşa', [46.7469, 39.7603], 'Azerbaiyán', 'place:town', { imp: 0.6, alt: 'Shushi' }]].map(([id, name, at, town, cat = 'man_made:tower', o = {}]) => ({ ...p(id, name, at, cat, { imp: 1, town, ...o }), muni: undefined }));
 writePack(`${dir}/${zz}`, { cc: 'ZZ', name: 'Mundo', version: ver, data: { wikidata: ver }, places: MUNDO, munis: [], license: 'CC0' });
 const packZz = fs.readFileSync(`${dir}/${zz}`);
 // Índice mundial de palabras, con las herramientas de verdad

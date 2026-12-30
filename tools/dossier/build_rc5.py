@@ -38,7 +38,7 @@ G.page(f'''
   <h2>El mapa, pegado al dedo</h2>
   <p class="lead">Para ir más fluida, la RC4 cambiaba la resolución del mapa al tocarlo. Eso cancela el gesto: el dedo se movía y el mapa no.</p>
   {bars('De lo que recorre el dedo, cuánto lo sigue el mapa', T['dedo'], TRES, ' %', 160, 120, colors=C3)}
-  <p class="fine">Con un programa que toca la pantalla al ritmo de una mano. Pasa del 100 % porque el mapa se desliza al soltar. Las tablets se quedan cortas en las tres versiones porque este ordenador, sin tarjeta gráfica, las dibuja a tres o cuatro imágenes por segundo.</p>
+  <p class="fine">Con un programa que toca la pantalla al ritmo de una mano. Pasa del 100 % porque el mapa se desliza al soltar. En las tablets, la RC3 se quedaba corta: este ordenador, sin tarjeta gráfica, las dibuja a tres o cuatro imágenes por segundo. La RC5 llega porque cada imagen le cuesta menos.</p>
   <div class="cols even"><div><h3>Una regla</h3><p>Con un dedo en el mapa no cambian ni la resolución, ni el estilo, ni la cámara. La nitidez se decide con el mapa quieto y se queda.</p>
   <h3>Por qué no se vio</h3><p>La prueba de la RC4 movía el mapa con el ratón. Ahora hay seis pruebas con toques, y la RC4 las falla.</p></div>
   <div>{table(['Un emulador con Android de verdad', 'Dedo', 'Mapa'], T['emudedo'], 'tight first', (1, 2))}</div></div>

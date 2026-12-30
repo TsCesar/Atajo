@@ -98,8 +98,10 @@ const idioma = (l) => (sdk >= 33 ? sh(`cmd locale set-app-locales ${PKG} --local
 if (sdk < 33) {
   // El WebView de estas imágenes es el de fábrica, anterior al que la app necesita; en un teléfono lo pone al día la tienda
   await test('se instala y, con un WebView viejo, lo explica en pantalla en vez de quedarse en blanco', async () => {
-    const r = adb('install', '-r', nueva); if (!/Success/.test(r)) throw new Error(r); launch(); await wait(9000); sh('uiautomator dump /sdcard/ui.xml'); const x = sh('cat /sdcard/ui.xml');
-    if (!/WebView|navegador|actualiza/i.test(x)) throw new Error(`no lo explica: ${x.slice(0, 200)}`); if (!front().startsWith(PKG)) throw new Error('se ha cerrado'); return /text="([^"]*(?:WebView|actualiza)[^"]*)"/i.exec(x)?.[1]?.slice(0, 140);
+    const r = adb('install', '-r', nueva); if (!/Success/.test(r)) throw new Error(r); const ve = async () => { launch(); await wait(9000); sh('uiautomator dump /sdcard/ui.xml'); return sh('cat /sdcard/ui.xml'); }, dice = (x) => [...x.matchAll(/text="([^"]+)"/g)].map((m) => m[1]).join(' · ');
+    // Recién encendido, un Android viejo puede poner delante un aviso suyo («… no responde»). Si no habla de Atajo, se cierra, se vuelve a mirar y se dice
+    let x = await ve(), otra = ''; if (/<node[^>]*package="android"/.test(x) && !/atajo/i.test(dice(x))) { otra = ` (a la segunda: delante había un aviso del sistema, «${dice(x).slice(0, 90)}»)`; sh('input keyevent 4'); await wait(3000); x = await ve(); }
+    if (!/WebView|navegador|actualiza/i.test(x)) throw new Error(`no lo explica: ${dice(x).slice(0, 200) || x.slice(0, 200)}`); if (!front().startsWith(PKG)) throw new Error('se ha cerrado'); return `${/text="([^"]*(?:WebView|actualiza)[^"]*)"/i.exec(x)?.[1]?.slice(0, 140)}${otra}`;
   });
 } else {
   if (fs.existsSync(antes)) await test('se pone encima de la RC4 y conserva lo guardado', async () => {

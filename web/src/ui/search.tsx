@@ -136,7 +136,8 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
     // allí, diciéndolo. Con parecidos a la vista en el mismo sitio, se eligen a mano
     const a = r.intent.also ?? i.also;
     if (!kinds || !a) return;
-    const at = placeAt(a) ?? me(), fits = r.hits.filter((h) => h.quality === 'exact' || (h.quality === 'complete' && (!at || dist(h.at, at) < 60000)));
+    // «Shushi» es también una ciudad de Azerbaiyán: si parece una errata y lo que se llama así queda lejos, manda lo que hay aquí al lado
+    const at = placeAt(a) ?? me(), fits = r.hits.filter((h) => (h.quality === 'exact' && (!a.guess || !at || dist(h.at, at) < 60000)) || (h.quality === 'complete' && (!at || dist(h.at, at) < 60000)));
     if (!(a.loose ? fits.length || !a.where : fits.some((h) => h.quality === 'exact'))) leave(a, a.loose ? text : undefined);
   };
 
@@ -145,7 +146,7 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
   const ask = kinds && r && isKind(r.intent) && !r.intent.visit ? r.intent : null, also = kinds && !ask ? r?.intent.also ?? null : null;
   // Con algo que se llama justo así, lo de «por si querías decir otra cosa» no hace falta. Si no se ha entendido todo («museo del ferrocarril»),
   // se espera a lo que se llame así: poner «Museos» un momento y quitarlo despista
-  const named = !!r?.hits.some((h) => h.quality === 'exact' && (!m || dist(h.at, m) < 60000 || (h.imp ?? 0) >= 0.35)), spare = also && (also.loose || also.guess) && (named || (also.loose && !also.where && !r?.done && !r?.hits.length)) ? null : also;
+  const named = !!r?.hits.some((h) => h.quality === 'exact' && (!m || dist(h.at, m) < 60000 || ((h.imp ?? 0) >= 0.35 && (r.sure || !also?.guess)))), spare = also && (also.loose || also.guess) && (named || (also.loose && !also.where && !r?.done && !r?.hits.length)) ? null : also;
   const action = ask ?? spare;
   /** Cada cosa que puede querer decir: «chinos», los restaurantes y los bazares. */
   const senses: Intent[] = action ? [action, ...(action.others ?? []).map((o, k, l) => ({ ...action, category: o.category, cuisine: o.cuisine, others: [{ category: action.category!, ...(action.cuisine ? { cuisine: action.cuisine } : {}) }, ...l.filter((x) => x !== o)] }))] : [];
@@ -173,7 +174,9 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
   const home = countriesAround(m ?? view.center ?? [-3.7, 40.4], 3000, 1)[0] ?? 'ES';
   const groups = byCountry(good, home), split = groups.length > 1 || (groups.length === 1 && !groups[0].home);
   // Con la búsqueda acabada se sabe si hay duda; antes, el aviso iría y vendría
-  const doubt = r?.done && !busy.value && !r.pending.length && good.length > 0 && !r.sure && !local.length && !ask ? DOUBT[r.why ?? 'parecido'] : '';
+  // «Más lejos» solo se dice si lo primero que se ve está lejos: encima de lo de al lado sería mentira
+  const near = !!m && !!groups[0]?.home && groups[0].hits.some((h) => dist(h.at, m) < 60000);
+  const doubt = r?.done && !busy.value && !r.pending.length && good.length > 0 && !r.sure && !local.length && !ask ? DOUBT[!r.why || (r.why === 'fuera' && near) ? 'parecido' : r.why] : '';
   const nothing = typed && !busy.value && r?.done && !good.length && !local.length && !action && !visit && !err.value;
   const wait = action ? msg('comun.buscando_establecimientos_cercanos') : hits.length ? msg('comun.buscando_mas_lugares') : msg('buscar.buscando_lugares');
   /** «Restaurante Casa Pepe»: si no se entiende todo, los restaurantes de por aquí van detrás de lo que se llama parecido. */

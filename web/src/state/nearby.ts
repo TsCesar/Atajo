@@ -55,7 +55,7 @@ export type Scope =
   | { kind: 'road'; ref: string };
 
 /** Matices que vienen de lo escrito: «Mercadona», «italiano», «abierto», «barata», «de guardia». */
-export type Pre = Pick<Intent, 'brand' | 'cuisine' | 'open' | 'cheap' | 'allday' | 'guard' | 'best' | 'maxKm' | 'others'> & { needs?: Need[]; /** se ha buscado por este nombre y no consta: se enseñan los de su tipo, y se dice */ asked?: string };
+export type Pre = Pick<Intent, 'brand' | 'cuisine' | 'open' | 'cheap' | 'allday' | 'guard' | 'best' | 'maxKm' | 'others'> & { needs?: Need[]; /** se ha buscado por este nombre y no consta: se enseñan los de su tipo, y se dice */ asked?: string; /** lo escrito llevaba una errata: lo que se ha entendido */ guess?: string };
 /** Municipio donde se busca. Cada sitio del paquete lleva el identificador del suyo. */
 export interface Here { id: number; cc: string; name: string; region?: string }
 export interface Results {
@@ -150,6 +150,7 @@ export const ofCuisine = (p: Place, c: string): boolean => {
 function honest(cat: Category, pre?: Pre): string[] {
   const l: string[] = [];
   if (pre?.asked) l.push(msg('resultados.no_consta_ningun_sitio_que_se_llame', { nombre: pre.asked }));
+  if (pre?.guess) l.push(msg('buscar.por_si_querias_decir', { propuesta: pre.guess }));
   if (pre?.needs?.includes('urgent')) l.push(msg('resultados.salen_los_que_dicen_que_atienden'));
   if (pre?.needs?.includes('fast')) l.push(msg('resultados.solo_salen_los_que_consta_que_llegan_a'));
   if (pre?.needs?.includes('simple')) l.push(msg('resultados.no_hay_precios_abiertos_de'));

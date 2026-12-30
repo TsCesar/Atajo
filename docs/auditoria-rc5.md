@@ -107,6 +107,10 @@ ha visto en directo. Se han puesto tres vías independientes para enterarse: el 
 | Los nombres de continentes y zonas seguían en español en otros idiomas | «España» en una pantalla en alemán | Nombres propios por idioma |
 | La primera hoja se medía dos veces | 80 ms más en el arranque | Se mide una |
 | Buscar en países lejanos se colaba delante de lo de aquí | Cuatro búsquedas peor que en la RC4 | Lo de fuera que nadie conoce no va delante |
+| «Hotel Central» o «Estación Aranguren» se leían en otra lengua como un tipo de sitio en otro lugar | El 4 % de los nombres, y las estaciones y aeropuertos peor que en la RC4 | Un nombre se busca antes como nombre, y se mide con 19.000 reales |
+| La primera búsqueda esperaba a preparar 66 idiomas, también para pedir «farmacias» | Hasta diez segundos sin pedir nada en el emulador más lento | Un tipo de sitio se reconoce sin cargar nada, y lo demás se prepara a ratos libres |
+| Al abrir una lista, el mapa se movía dos veces | La lista tardaba más que en la RC4 | Un solo movimiento |
+| Con «shushi» decía «Más lejos» encima de restaurantes de al lado | Un rótulo falso: hay una ciudad de Azerbaiyán que se llama así | Manda lo de aquí, y se dice que se ha entendido «sushi» |
 
 ## 7. Qué queda por comprobar
 

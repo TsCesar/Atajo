@@ -581,3 +581,8 @@ hacía que «Hotel Central» se leyese en estonio como los hoteles de Centro, as
 ## D97 · «El centro» no es un sitio que se llame Centro
 
 «Parking en el centro de Burgos» busca en Burgos, empezando por el centro. Sin decir cuál, es el de la población en la que se está. Lo mismo con el casco antiguo o el *city centre*.
+
+## D98 · Un tipo de sitio se sabe en el acto
+
+Entender cualquier cosa en 66 idiomas necesita cargar poblaciones y vocabularios, y en un aparato lento eso son segundos. «Farmacias», «bares abiertos» o «Apotheken» en alemán no necesitan nada de eso, así que se reconocen antes de cargarlo. Lo demás se
+prepara por partes y cediendo el turno a lo que se haya pedido. Se comprobó que da lo mismo que entenderlo entero con todas las formas de pedir, en los diez idiomas de la interfaz y en doce países.

@@ -98,7 +98,7 @@ export const placeAt = (i: Intent) => (i.where?.kind === 'place' ? i.where.at ??
 export async function openAsk(i: Intent, asked?: string): Promise<boolean> {
   if (!isKind(i)) return false;
   if (i.visit || i.category === 'sights') { await openVisit(i); return true; }
-  const cat = CATEGORIES.find((c) => c.id === i.category)!, pre = { ...preOf(i), ...(asked ? { asked } : {}) }, scope = scopeOf(i);
+  const cat = CATEGORIES.find((c) => c.id === i.category)!, pre = { ...preOf(i), ...(asked ? { asked } : {}), ...(i.guess ? { guess: i.guess } : {}) }, scope = scopeOf(i);
   // En plena ruta, sin decir dónde, lo que interesa es lo que queda por delante
   if (scope) { void openCategory(cat, scope.kind === 'near' && !i.where && session.value ? { kind: 'route' } : scope, pre); return true; }
   const w = i.where!, name = w.kind === 'landmark' ? w.name : w.kind === 'along' ? w.to : '';

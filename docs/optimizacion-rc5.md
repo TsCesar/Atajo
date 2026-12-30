@@ -24,8 +24,8 @@ Ahora lo primero que se mide es si la aplicación hace caso, y después, a qué 
 | --- | ---: | ---: | ---: |
 {{DEDO}}
 
-Pasa del 100 % porque el mapa sigue deslizándose al soltar. En las tablets se queda corto en las tres versiones porque este ordenador dibuja esas pantallas a tres o cuatro imágenes por segundo.
-La nitidez durante el gesto es del 100 % en la RC3 y en la RC5, y del 50 al 75 % en la RC4.
+Pasa del 100 % porque el mapa sigue deslizándose al soltar. En las tablets, la RC3 se quedaba corta: este ordenador, sin tarjeta gráfica, dibuja esas pantallas a tres o cuatro imágenes por segundo.
+La RC5 llega porque cada imagen le cuesta menos. La nitidez durante el gesto es del 100 % en la RC5, del 75 al 100 % en la RC3 y del 50 al 80 % en la RC4.
 
 **Cómo.** Mientras hay un dedo en el mapa no cambian la resolución, el estilo ni la cámara. La resolución se decide con el mapa quieto, un escalón cada vez, y se recuerda.
 

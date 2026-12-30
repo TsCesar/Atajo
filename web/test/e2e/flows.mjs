@@ -934,6 +934,10 @@ await test('«chinos»: los dos sentidos, cada uno con lo que hay al lado; al pu
 await test('erratas, cosas de la calle, una aldea y un nombre que no consta: se llega a lo que se quería', async () => {
   const p = await open({ world: { datos: lugares } }), otra = async (q, fila) => { while (!(await p.locator(PORTADA).count())) { await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(150); } await buscar(p, q); await p.keyboard.press('Enter'); await p.waitForSelector(`.sheet .row:has-text("${fila}")`, { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.sheet .busy'), null, { timeout: 15000 }); return titulos(p); };
   let l = await otra('farmcia', 'Farmacia del Oso'); assert.match(await p.innerText('.sheet h1'), /Farmacias/);
+  // «Shushi» es también una ciudad de Azerbaiyán: manda lo de aquí al lado, y se dice qué se ha entendido
+  await p.evaluate(() => window.__atajo('back')); await buscar(p, 'shushi'); await p.waitForSelector('.s-kind .ask:has-text("Por si querías decir «sushi»")', { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.s-status'), null, { timeout: 15000 });
+  assert.match(await p.innerText('.search .page-body'), /Por si querías decir «sushi»\s+Umi de la Prueba[\s\S]*Más lejos:\s+Azerbaiyán\s+Şuşa/); await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(200);
+  l = await otra('shushi', 'Umi de la Prueba'); assert.match(await p.innerText('.sheet h1'), /sushi/i); assert.ok(await p.locator('.sheet >> text=Por si querías decir «sushi»').count(), 'no dice qué ha entendido');
   l = await otra('llevar al perro al veterinario', 'Clínica Veterinaria Sol'); assert.match(await p.innerText('.sheet h1'), /Veterinarios/);
   // La aldea sale de los paquetes: no está en el nomenclátor de la app
   l = await otra('bar de Molinillo de Arriba', 'La Cantina de la Plaza'); assert.equal(l[0], 'La Cantina de la Plaza', l.join(' | ')); assert.match(await p.innerText('.place-kind'), /Molinillo de Arriba/);

@@ -794,9 +794,11 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
   const t0 = Date.now();
   let over = false, weights: Map<string, number> | undefined;
   const state = (done: boolean): Progress => {
-    const r = ranked(q, intent.text, lists, near, tails(), addressLike, weights);
+    const r = ranked(q, intent.text, lists, near, tails(), addressLike, weights), first = r.hits[0];
+    // «Shushi» es una ciudad de Azerbaiyán, y también «sushi» mal escrito: si lo que se llama así queda lejos y no lo conoce todo el mundo, no es seguro
+    const slip = r.sure && !!shown.also?.guess && !!near && dist(first.at, near) > 60000 && (first.imp ?? 0) < 0.87, sure = r.sure && !slip, why = slip ? 'fuera' as const : r.why;
     return {
-      intent: shown, pending: done ? [] : [...pending], failed: [...new Set(done ? [...failed, ...pending] : failed)], place: tail, done, sure: r.sure, ...(r.why ? { why: r.why } : {}),
+      intent: shown, pending: done ? [] : [...pending], failed: [...new Set(done ? [...failed, ...pending] : failed)], place: tail, done, sure, ...(why ? { why } : {}),
       hits: r.hits.map((p) => { const f = filled.get(p.id); return f ? { ...p, address: betterAddress(f.address, p.address), tags: { ...(f.tags ?? {}), ...(p.tags ?? {}) }, osm: f.osm ?? p.osm, live: { ...f.live!, ...(p.live ?? {}), date: f.live!.date } } : p; }),
     };
   };
