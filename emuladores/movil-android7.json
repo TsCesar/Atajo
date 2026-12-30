@@ -6,13 +6,13 @@
  "density": "Physical density: 320",
  "webview": "53.0.2785.124",
  "ram": "MemTotal:        1533960 kB",
- "s": 17,
+ "s": 13,
  "rows": [
   {
    "title": "se instala y, con un WebView viejo, lo explica en pantalla en vez de quedarse en blanco",
-   "ok": true,
-   "s": 15.359,
-   "info": "Atajo needs “Android System WebView”. Install or update it from the Play Store and open the app again."
+   "ok": false,
+   "s": 12.25,
+   "info": "no lo explica: <?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation=\"0\"><node index=\"0\" text=\"\" resource-id=\"\" class=\"android.widget.FrameLayout\" package=\"android\" content-desc=\"\" checkable=\"f"
   }
  ],
  "red": {}
