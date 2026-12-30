@@ -21,3 +21,5 @@
 # también mirando el mapa, y valen los receptores que atrasan o no dicen su error.
 # Pasada 25 (30/12/2026): la 24, entera (171 de 171). Esta, con el callejero oficial preguntado también por tipo y municipio: «Karting GP León» tiene que salir el primero y abrirse, y
 # «karting de Valdesogo», enseñar los de allí.
+# Pasada 26 (30/12/2026): en la 25, 178 de 179, y en los dos de Android 13 el callejero oficial no contestó: su certificado raíz (HARICA) no viene en Android hasta el 14. Lo mismo le
+# pasaba a la RC4, y la tablet en la que falló «Karting GP León» lleva Android 13. La aplicación lleva ahora los que faltan (tools/raices).

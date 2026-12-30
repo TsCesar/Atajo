@@ -70,14 +70,19 @@ def vale(ch, raices):
 
 A = {v: almacen(t) for v, t in ANDROID}
 print({v: len(x) for v, x in A.items()})
+# Los que lleva la aplicación para los Android de antes del 14
+PROPIAS = x509.load_pem_x509_certificates(open('../../android/app/src/main/res/raw/raices.pem', 'rb').read())
+print(f'{len(PROPIAS)} en la aplicación'); con = {}
 moz = x509.load_pem_x509_certificates(open(certifi.where(), 'rb').read())
 falta = {}
 for h in SERVIDORES:
     ch, err = cadena(h); time.sleep(0.3)
     if not ch: print(f'{h:46} SIN CADENA {err}'); continue
     r, no = vale(ch, moz), [v for v, x in A.items() if x and not vale(ch, x)]
-    print(f"{h:46} {('raíz: ' + quien(r.subject)) if r else 'sin raíz conocida'} · manda {' < '.join(quien(c.subject) for c in ch)} · {'FALLA en Android ' + ', '.join(no) if no else 'bien en todos'}{' · ' + err if err else ''}")
+    aun = [v for v, x in A.items() if x and not vale(ch, x + (PROPIAS if v != '14' else []))]; con[h] = aun
+    print(f"{h:46} {('raíz: ' + quien(r.subject)) if r else 'sin raíz conocida'} · manda {' < '.join(quien(c.subject) for c in ch)} · {'sin los de la aplicación FALLA en Android ' + ', '.join(no) if no else 'bien en todos'}{' · AUN CON ELLOS FALLA en ' + ', '.join(aun) if aun else ' · con ellos, bien en todos' if no else ''}{' · ' + err if err else ''}")
     if no and r: falta.setdefault(huella(r), [quien(r.subject), set(), []]); falta[huella(r)][1].update(no); falta[huella(r)][2].append(h)
+print(f"\nCON LOS DE LA APLICACIÓN: {sum(not x for x in con.values())} de {len(con)} servidores, bien en todos los Android")
 print('\nRAÍCES QUE FALTAN')
 for f, (n, v, l) in falta.items():
     print(f, n, sorted(v), l); r = next(c for c in moz if huella(c) == f); print(r.public_bytes(serialization.Encoding.PEM).decode())

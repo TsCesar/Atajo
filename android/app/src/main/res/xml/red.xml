@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Los certificados raíz de un Android de antes del 14 son los del día en que salió, y varios servidores han cambiado de autoridad después: el callejero
+  oficial y la foto aérea del IGN no contestaban nunca en un Android 13. Además de los del sistema valen los que un Android de ahora trae de las autoridades
+  con las que firman los servidores de Atajo (tools/raices). Los que haya añadido el usuario siguen sin valer.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/raices" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

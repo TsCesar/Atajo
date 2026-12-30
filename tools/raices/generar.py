@@ -5,7 +5,9 @@ Hasta Android 13 los certificados raíz solo cambian con el sistema, y un teléf
 oficial y la foto aérea del IGN firman desde 2025 con una autoridad griega (HARICA) que llegó a Android con la versión 14: en un Android 13 no contestaban nunca. Y en un Android 7.0 no
 contesta nada que firme Let's Encrypt, que es casi todo.
 
-Atajo lleva dentro los que faltan, y solo en los Android que los necesitan (res/xml y res/xml-v34). No se fía de nada de lo que no se fíe ya un Android actual: la lista sale de AOSP.
+Atajo lleva dentro los que faltan de las autoridades con las que firman sus servidores (tools/sondas/certificados.py dice cuáles son), y solo en los Android que los necesitan
+(res/xml y res/xml-v34). No se fía de ninguno del que no se fíe ya un Android actual: la lista sale de AOSP. Con todos los de esas autoridades, y no solo con el que usan hoy, un cambio
+al certificado siguiente no los deja otra vez sin servicio.
 
   generar.py <salida.pem> [resumen.txt]     necesita llegar a android.googlesource.com: se ejecuta en GitHub (tools/sondas/raices.sh)
 """
@@ -16,6 +18,11 @@ from cryptography.hazmat.primitives import hashes, serialization
 
 B = 'https://android.googlesource.com/platform/'
 ANTES = [('7.0', 'android-7.0.0_r1'), ('7.1', 'android-7.1.1_r1'), ('8.0', 'android-8.0.0_r1'), ('8.1', 'android-8.1.0_r1'), ('9', 'android-9.0.0_r1'), ('10', 'android-10.0.0_r1'), ('11', 'android-11.0.0_r1'), ('12', 'android-12.0.0_r1'), ('12L', 'android-12.1.0_r1'), ('13', 'android-13.0.0_r1')]
+AUTORIDADES = {
+    'Hellenic Academic': 'CartoCiudad, foto aérea del IGN, datos.gob.es', 'Internet Security Research Group': "Let's Encrypt: GitHub, Wikipedia, OpenStreetMap, Photon, rutas, DGT, Junta de Castilla y León, Francia",
+    'FNMT-RCM': 'administración española', 'GlobalSign': 'Generalitat de Catalunya', 'Sectigo': 'Euskadi, Generalitat, Géoplateforme', 'DigiCert': 'Ministerio (gasolineras), Madrid, Países Bajos, Noruega, Estados Unidos',
+    'Google Trust Services': 'mapa (OpenFreeMap), Londres, códigos postales', 'Amazon': 'Suiza, Finlandia, IDEE', 'Deutsche Telekom': 'Autobahn',
+}
 AHORA = ['external/conscrypt/+archive/refs/heads/main/apex/ca-certificates/files.tar.gz', 'system/ca-certificates/+archive/refs/heads/main/files.tar.gz', 'system/ca-certificates/+archive/refs/tags/android-16.0.0_r1/files.tar.gz', 'system/ca-certificates/+archive/refs/tags/android-15.0.0_r1/files.tar.gz']
 huella = lambda c: c.fingerprint(hashes.SHA256()).hex()
 
@@ -53,11 +60,11 @@ if __name__ == '__main__':
     hoy = datetime.datetime.now(datetime.timezone.utc); l = []
     for h, c in ahora.items():
         no = [v for v, x in antes.items() if h not in x]
-        if no and c.not_valid_after_utc > hoy: l.append((nombre(c), h, c, no))
+        if no and c.not_valid_after_utc > hoy and any(a in nombre(c) for a in AUTORIDADES): l.append((nombre(c), h, c, no))
     l.sort(key=lambda x: (x[0].lower(), x[1]))
     # Solo las líneas del certificado: Android no lee comentarios en medio de un PEM con varios
     open(sys.argv[1], 'wb').write(b''.join(c.public_bytes(serialization.Encoding.PEM) for _, _, c, _ in l))
-    s = [f'{len(l)} certificados raíz de {len(ahora)} ({de.split("/+archive/")[0]}, {de.split("/+archive/")[1].split("/apex")[0].split("/files")[0]}, {hoy:%d/%m/%Y})', f'Los que ya traían: { {v: len(set(x) & set(ahora)) for v, x in antes.items()} }']
+    s = [f'{len(l)} certificados raíz, de los {len(ahora)} que trae un Android de ahora ({de.split("/+archive/")[0]}, {de.split("/+archive/")[1].split("/apex")[0].split("/files")[0]}, {hoy:%d/%m/%Y})', f'Los que ya traían: { {v: len(set(x) & set(ahora)) for v, x in antes.items()} }']
     s += [f"{n} · {h[:16]}… · hasta {c.not_valid_after_utc:%Y} · falta en Android {', '.join(no)}" for n, h, c, no in l]
     t = '\n'.join(s); print(t)
     if len(sys.argv) > 2: open(sys.argv[2], 'w', encoding='utf-8').write(t + '\n')
