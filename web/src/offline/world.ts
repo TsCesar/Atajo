@@ -3,6 +3,7 @@
  * que las unen. Solo salen países que de verdad se pueden descargar. Todo se maneja como una descarga por
  * país, región, zona, municipio o corredor, aunque por dentro sean varios ficheros.
  */
+import { detailHere, worldHere } from './naming.ts';
 import { compare, msg } from '../i18n/index.ts';
 import { countryAt } from '../api/world.ts';
 import { getJson } from '../api/http.ts';
@@ -19,7 +20,7 @@ import { signal } from '@preact/signals';
 
 export const WORLD_BASE = dataUrl('mapas/');
 type FileRow = [number, number, string];
-export interface WorldZone { id: string; n: string; r?: string; b: BBox; p?: string[]; v: string; f: string; files: Record<string, FileRow>; /** índices de trozos: dónde empiezan y cuánto miden */ x?: Record<string, [number, number]>; raw?: number; c: Record<string, number> }
+export interface WorldZone { id: string; n: string; r?: string; /** los mismos nombres, como vienen (en español) */ es?: string; rEs?: string; b: BBox; p?: string[]; v: string; f: string; files: Record<string, FileRow>; /** índices de trozos: dónde empiezan y cuánto miden */ x?: Record<string, [number, number]>; raw?: number; c: Record<string, number> }
 export interface WorldCountry { cc: string; n: string; k: string; v: string; t: number; z: number; b: BBox; f: string; red?: boolean; camion?: { f: string; v: string; size: number; sha256: string; n: number } }
 export interface WorldNet { id: string; n: string; b: BBox; v: string; f: string; base: string; files: Record<string, FileRow>; ccs: string[] }
 export interface World { v: 2; generado: string; paises: WorldCountry[]; redes: WorldNet[] }
@@ -48,21 +49,30 @@ async function askWorld(): Promise<Loaded> {
     if (!validWorld(w)) throw new Error('catálogo');
     mem = { t: Date.now(), w };
     void kvSet('mundo', w);
-    return { world: w, cached: false };
+    mem.w = worldHere(w);
+    return { world: mem.w, cached: false };
   } catch {
     const o = await kvGet<World>('mundo');
-    return { world: o && validWorld(o.v) ? o.v : null, cached: true };
+    return { world: o && validWorld(o.v) ? worldHere(o.v) : null, cached: true };
   }
 }
 /** Zonas de un país. La ficha lleva la fecha en el nombre: si no cambia, no se vuelve a pedir. */
 export async function loadCountry(p: WorldCountry): Promise<CountryDetail | null> {
+  const had = details.get(p.f); if (had) return had;
   const key = `mundo:${p.f}`, o = await kvGet<CountryDetail>(key);
-  if (o && validDetail(o.v)) return o.v;
-  const j = await fromOrigin(WORLD_BASE + p.f, (u) => getJson(u, { timeout: 20000 })).catch(() => null);
-  if (!validDetail(j)) return null;
-  void kvSet(key, j);
-  return j;
+  let d = o && validDetail(o.v) ? o.v : null;
+  if (!d) {
+    const j = await fromOrigin(WORLD_BASE + p.f, (u) => getJson(u, { timeout: 20000 })).catch(() => null);
+    if (!validDetail(j)) return null;
+    void kvSet(key, (d = j));
+  }
+  const here = await detailHere(d);
+  if (details.size > 11) details.delete(details.keys().next().value!);
+  details.set(p.f, here);
+  return here;
 }
+/** Los últimos países mirados: la zona de un punto se pregunta una y otra vez. */
+const details = new Map<string, CountryDetail>();
 
 export { zoneGap, zoneHas };
 
@@ -71,7 +81,7 @@ export { zoneGap, zoneHas };
 /** `only`: solo esos ficheros (rutas y búsqueda, cuando el mapa es el de un municipio). */
 function entry(z: WorldZone, d: Pick<CountryDetail, 'cc' | 'base' | 'n'>, kind: string, only?: RegExp): CatalogEntry {
   const files = Object.fromEntries(Object.entries(z.files).filter(([n]) => !only || only.test(n)).map(([n, [off, size, sha256]]) => [n, { size, sha256, off, url: hosted(d.base + z.f), ...(z.x?.[n] ? { idx: { url: hosted(d.base + z.f), off: z.x[n][0], size: z.x[n][1] } } : {}) }]));
-  const manifest: RegionManifest = { format: 1, id: z.id, name: z.n, kind, version: z.v, bbox: z.b, modes: ['car', 'moto', 'bike', 'foot', 'truck'], counts: z.c, files, attribution: msg('mapas.colaboradores_de_openstreetmap_odbl'), cc: d.cc, ...(z.r ? { region: z.r } : {}), ...(z.p ? { outline: z.p } : {}) };
+  const manifest: RegionManifest = { format: 1, id: z.id, name: z.n, kind, version: z.v, bbox: z.b, modes: ['car', 'moto', 'bike', 'foot', 'truck'], counts: z.c, files, attribution: msg('mapas.colaboradores_de_openstreetmap_odbl'), cc: d.cc, ...(z.es && z.es !== z.n ? { es: z.es } : {}), ...(z.r ? { region: z.r } : {}), ...(z.p ? { outline: z.p } : {}) };
   return { id: z.id, name: z.n, kind, version: z.v, bbox: z.b, base: d.base, files, manifest };
 }
 /** Lugares de un país para usar sin conexión; se actualizan aparte de los mapas. Si solo hay cambios desde el entero, al actualizar baja solo ese fichero. */
@@ -118,11 +128,11 @@ export function regionsOf(d: CountryDetail): { name: string; zones: WorldZone[];
  * lleva el de la región, o el de dos que van juntas. Si el país se ha repartido de otra forma, por dónde caen sus poblaciones.
  */
 export function zonesOfRegion(d: CountryDetail, r: Region, towns: LngLat[]): WorldZone[] {
-  const names = new Set([r.name, ...(r.parts?.length === 1 || r.box ? r.parts ?? [] : [])].flatMap((n) => [fold(n), plainRegion(n)]));
+  const names = new Set([r.name, ...(r.was ? [r.was] : []), ...(r.parts?.length === 1 || r.box ? r.parts ?? [] : [])].flatMap((n) => [fold(n), plainRegion(n)]));
   const same = (s?: string) => !!s && (names.has(fold(s)) || s.replace(/ y alrededores$/, '').split(' y ').some((x) => names.has(plainRegion(x.replace(/( (norte|sur|este|oeste))+$/, '')))));
-  const byRegion = d.zonas.filter((z) => same(z.r));
+  const byRegion = d.zonas.filter((z) => same(z.rEs ?? z.r));
   if (byRegion.length) return byRegion;
-  const byName = d.zonas.filter((z) => same(z.n));
+  const byName = d.zonas.filter((z) => same(z.es ?? z.n));
   if (byName.length) return byName;
   const n = new Map<WorldZone, number>();
   for (const t of towns) { const z = d.zonas.find((x) => zoneHas(x, t)); if (z) n.set(z, (n.get(z) ?? 0) + 1); }

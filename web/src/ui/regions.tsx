@@ -1,4 +1,4 @@
-import { listAnd, msg, when } from '../i18n/index.ts';
+import { lang, listAnd, msg, when } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { host } from '../native/bridge.ts';
@@ -11,6 +11,8 @@ import { WorldPicker } from './world.tsx';
 import { checkRegion, damaged, foreign, installed, refreshRegions, unload, type RegionManifest } from '../offline/regions.ts';
 import { countryName } from '../api/world.ts';
 import { deleteRegion, regions as tileZones, type Region } from '../offline/tiles.ts';
+import { packName } from '../offline/naming.ts';
+import { gazetteer, type Gazetteer } from '../search/gazetteer.ts';
 import { back, say } from '../state/app.ts';
 import { downloads, lastError, repair, startGroup, startPackage, tileJob } from '../state/downloads.ts';
 import { set, settings } from '../state/settings.ts';
@@ -24,6 +26,9 @@ const fmtDate = (s?: string | null) => (s ? fmtDay(s) : msg('mapas.fecha_descono
 
 export function Offline() {
   const maps = useSignal<Region[]>([]), space = useSignal<{ free: number; total: number; regions: number } | null>(null), world = useSignal<World | null>(null), old = useSignal<CatalogEntry[]>([]), fresh = useSignal<CatalogEntry[]>([]);
+  // Lo descargado con la aplicación en otro idioma se enseña en el de ahora
+  const book = useSignal<Gazetteer | null>(null), named = (r: RegionManifest) => packName(r, book.value);
+  useEffect(() => { if (lang !== 'es') void gazetteer().then((g) => (book.value = g)); }, []);
   const confirm = useSignal(''), open = useSignal(''), checking = useSignal(''), every = useSignal<CatalogEntry[]>([]);
   const loadSpace = () => {
     if (host?.storage) try { space.value = JSON.parse(host.storage()); } catch { /* nada */ }
@@ -49,7 +54,7 @@ export function Offline() {
     if (confirm.value !== r.id) { confirm.value = r.id; return; }
     confirm.value = '';
     unload(r.id);
-    if (host?.regionDelete?.(r.id)) say(msg('mapas.borrado_nombre', { nombre: r.name }));
+    if (host?.regionDelete?.(r.id)) say(msg('mapas.borrado_nombre', { nombre: named(r) }));
     void refreshRegions();
     loadSpace();
   };
@@ -58,13 +63,13 @@ export function Offline() {
   const one = (r: RegionManifest, sub = false) => {
     const bad = damaged.value.has(r.id), again = update(r) ?? every.value.find((e) => e.id === r.id);
     return (
-      <Row key={r.id} class={sub ? 'sub' : ''} lead={<i class="dot"><Icon n={bad ? 'warning-circle' : r.kind === 'lugares' ? 'storefront' : r.kind === 'red' ? 'road-horizon' : 'path'} s={18} /></i>} title={r.name}
+      <Row key={r.id} class={sub ? 'sub' : ''} lead={<i class="dot"><Icon n={bad ? 'warning-circle' : r.kind === 'lugares' ? 'storefront' : r.kind === 'red' ? 'road-horizon' : 'path'} s={18} /></i>} title={named(r)}
         sub={bad ? msg('mapas.danado_hay_que_volver_a_descargarlo') : `${KIND[r.kind] ?? msg('mapas.rutas_busqueda_y_mapa', { n: !!(r.files['map.pmtiles']) })} · ${r.disk ? mb(r.disk) : ''}${r.version ? ` · ${msg('mapas.datos_del', { fecha: fmtDate(r.version) })}` : ""}${update(r) ? ` · ${msg('mapas.hay_una_version_nueva', { nombre: asked([update(r)!]) })}` : ''}`}
         end={<>
           {bad ? (again && <Btn n="arrows-clockwise" label={msg('mapas.reparar')} kind="main" onClick={(e) => { const why = repair(again); if (why) say(why); else bornFrom(e.currentTarget as Element); }} />)
-            : update(r) ? <Btn n="arrows-clockwise" label={msg('mapas.actualizar', { nombre: r.name })} hideLabel kind="plain" onClick={(e) => { const why = startPackage(update(r)!); if (why) say(why); else bornFrom(e.currentTarget as Element); }} />
-              : sub && host?.regionCheck && <Btn n="shield-check" label={checking.value === r.id ? msg('mapas.comprobando') : msg('mapas.comprobar', { nombre: r.name })} hideLabel={checking.value !== r.id} kind="plain" disabled={!!checking.value} onClick={() => { checking.value = r.id; void checkRegion(r.id).then((ok) => { checking.value = ''; say(ok ? msg('mapas.todo_en_orden', { nombre: r.name }) : ok === false ? msg('mapas.hay_un_fichero_danado_pulsa_reparar', { nombre: r.name }) : msg('mapas.no_se_ha_podido_comprobar')); }); }} />}
-          <Btn n="trash" label={confirm.value === r.id ? msg('mapas.confirmar_borrar', { nombre: r.name }) : msg('mapas.borrar', { nombre: r.name })} hideLabel={confirm.value !== r.id} kind={confirm.value === r.id ? 'main' : 'plain'} onClick={() => void del(r)} />
+            : update(r) ? <Btn n="arrows-clockwise" label={msg('mapas.actualizar', { nombre: named(r) })} hideLabel kind="plain" onClick={(e) => { const why = startPackage(update(r)!); if (why) say(why); else bornFrom(e.currentTarget as Element); }} />
+              : sub && host?.regionCheck && <Btn n="shield-check" label={checking.value === r.id ? msg('mapas.comprobando') : msg('mapas.comprobar', { nombre: named(r) })} hideLabel={checking.value !== r.id} kind="plain" disabled={!!checking.value} onClick={() => { checking.value = r.id; void checkRegion(r.id).then((ok) => { checking.value = ''; say(ok ? msg('mapas.todo_en_orden', { nombre: named(r) }) : ok === false ? msg('mapas.hay_un_fichero_danado_pulsa_reparar', { nombre: named(r) }) : msg('mapas.no_se_ha_podido_comprobar')); }); }} />}
+          <Btn n="trash" label={confirm.value === r.id ? msg('mapas.confirmar_borrar', { nombre: named(r) }) : msg('mapas.borrar', { nombre: named(r) })} hideLabel={confirm.value !== r.id} kind={confirm.value === r.id ? 'main' : 'plain'} onClick={() => void del(r)} />
         </>}
         onClick={() => { back(); view.bounds(r.bbox); }} />
     );
@@ -89,7 +94,7 @@ export function Offline() {
         {[...groups].map(([cc, l]) => {
           if (l.length === 1) return one(l[0]);
           const parts = l.filter((r) => r.kind !== 'red' && r.kind !== 'lugares'), size = l.reduce((s, r) => s + (r.disk ?? 0), 0), ups = l.map(update).filter((e): e is CatalogEntry => !!e), key = `grupo:${cc}`, name = countryName(cc), on = open.value === cc, dates = parts.map((r) => r.version ?? '').sort();
-          const what = listAnd([parts.length === 1 ? parts[0].name : parts.length ? msg('mapas.zonas', { n: parts.length }) : '', l.some((r) => r.kind === 'lugares') ? msg('mapas.lugares') : ''].filter(Boolean));
+          const what = listAnd([parts.length === 1 ? named(parts[0]) : parts.length ? msg('mapas.zonas', { n: parts.length }) : '', l.some((r) => r.kind === 'lugares') ? msg('mapas.lugares') : ''].filter(Boolean));
           return (
             <div key={cc} class="own-group">
               <Row lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={name} sub={`${what} · ${mb(size)}${dates[0] ? ` · ${msg('mapas.datos_del', { fecha: fmtDate(dates[0]) })}` : ''}${l.some((r) => damaged.value.has(r.id)) ? ` · ${msg('mapas.hay_un_fichero_danado')}` : ups.length ? ` · ${msg('mapas.hay_una_version_nueva', { nombre: asked(ups) })}` : ''}`}

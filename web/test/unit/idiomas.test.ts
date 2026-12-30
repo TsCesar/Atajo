@@ -91,6 +91,21 @@ test('idiomas: las órdenes de voz, en cada uno', () => {
   say('eu', [['bilatu farmazia bat', { kind: 'category', cat: 'pharmacy' }], ['zenbat falta da', { kind: 'left' }], ['evita los peajes', { kind: 'avoid', what: 'tolls', on: true }]]);
   say('ca', [['Busca una benzinera', { kind: 'category', cat: 'fuel' }], ['hi ha un accident', { kind: 'report', what: 'accident' }]]); say('gl', [['busca unha gasolineira', { kind: 'category', cat: 'fuel' }], ['canto falta', { kind: 'left' }]]);
 });
+test('idiomas: las zonas, los continentes y las redes de los mapas, y las regiones de España, con su nombre en cada uno', () => {
+  const code = (l: string[][]) => `import fs from 'node:fs'; const j = (f) => JSON.parse(fs.readFileSync('public/' + f, 'utf8'));
+    const G = await import('./src/search/gazetteer.ts'), R = await import('./src/search/regions.ts'), N = await import('./src/offline/naming.ts');
+    const t = j('ciudades.json'), r = j('regiones.json'); if (G.LOCAL_NAMES) { const l = j(G.LOCAL_NAMES); G.callSpain(t, r, l); G.called(t, l.c); G.called(r, l.r); }
+    const g = new G.Gazetteer(t, new R.WorldRegions(r));
+    console.log(JSON.stringify([...${JSON.stringify(l)}.map(([n, cc, c]) => N.zoneName(n, cc, g, c)), N.continentName('Sudamérica'), N.netName({ n: 'Carreteras de España, Portugal, Andorra, Gibraltar y Francia', ccs: ['AD', 'ES', 'FR', 'GI', 'PT'] }, (cc) => ({ FR: 9, ES: 8, PT: 7 })[cc] ?? 1)]))`;
+  const L = [['Baviera sur oeste', 'DE', 'Alemania'], ['Cataluña', 'ES', 'España'], ['Gerona', 'ES', 'España'], ['Guipúzcoa', 'ES', 'España'], ['Islas Baleares', 'ES', 'España'], ['Cerdeña', 'IT', 'Italia'], ['Andorra', 'AD', 'Andorra'], ['Варна y Provincia de Burgas y alrededores', 'BG', 'Bulgaria']];
+  const want: Record<string, string[]> = {
+    es: ['Baviera sur oeste', 'Cataluña', 'Gerona', 'Guipúzcoa', 'Islas Baleares', 'Cerdeña', 'Andorra', 'Varna y Provincia de Burgas y alrededores', 'Sudamérica', 'Carreteras de España, Portugal, Andorra, Gibraltar y Francia'],
+    en: ['Bavaria south west', 'Catalonia', 'Gerona', 'Gipuzkoa', 'Balearic Islands', 'Sardinia', 'Andorra', 'Varna and Burgas and surroundings', 'South America', 'Main roads: France, Spain, Portugal and 2 more'],
+    de: ['Bayern Süd West', 'Katalonien', 'Gerona', 'Gipuzkoa', 'Balearische Inseln', 'Sardinien', 'Andorra', 'Oblast Warna und Oblast Burgas und Umgebung', 'Südamerika', 'Hauptstraßen: Frankreich, Spanien, Portugal und 2 weitere'],
+    ca: ['Baviera sud oest', 'Catalunya', 'Girona', 'Guipúscoa', 'Illes Balears', 'Sardenya', 'Andorra', 'Província de Varna i Província de Burgàs i rodalia', 'Amèrica del Sud', 'Carreteres principals: França, Espanya, Portugal i 2 més'],
+  };
+  for (const l in want) assert.deepEqual(JSON.parse(inLang(l, code(L))), want[l], l);
+});
 test('idiomas: con otro idioma puesto, plurales, países, tipos de sitio, horas y listas salen en él', () => {
   const code = `const i = await import('./src/i18n/index.ts'), k = await import('./src/i18n/kinds.ts'), w = await import('./src/api/world.ts'), m = await import('./src/map/names.ts'), a = await import('./src/api/article.ts');
     console.log(JSON.stringify([i.msg('resultados.n', { n: 1 }), i.msg('resultados.n', { n: 3 }), k.kindName('Farmacia'), w.countryName('DE'), i.listAnd(['a', 'b']), i.clockOf(510), m.NAME_KEYS.slice(0, 3), a.READS]))`;

@@ -16,7 +16,7 @@ import { provinceAt } from '../api/spain.ts';
 import { runSearch, type Env, type GetOpts, type Progress } from './engine.ts';
 import { learnTongues } from './tongues.ts';
 import { otherNames } from './names.ts';
-import { called, Gazetteer, type LocalNames } from './gazetteer.ts';
+import { called, callSpain, Gazetteer, type LocalNames } from './gazetteer.ts';
 import { WorldRegions } from './regions.ts';
 import type { Tokens } from './text.ts';
 
@@ -85,7 +85,7 @@ export function serve(port: Port) {
     return p;
   });
   let towns: Promise<Gazetteer | null> | null = null, words: { f: string; w: WorldWords } | null = null;
-  const load = () => (towns ??= call<TownFiles | null>('towns', []).then((r) => { if (!r) return null; if (r.words) learnTongues(r.words); const t = JSON.parse(r.towns), g = JSON.parse(r.regions), l: LocalNames | null = r.names ? JSON.parse(r.names) : null; if (l) { called(t, l.c); called(g, l.r); } return new Gazetteer(t, new WorldRegions(g)); }).then((g) => { if (!g) towns = null; return g; }, () => (towns = null)));
+  const load = () => (towns ??= call<TownFiles | null>('towns', []).then((r) => { if (!r) return null; if (r.words) learnTongues(r.words); const t = JSON.parse(r.towns), g = JSON.parse(r.regions), l: LocalNames | null = r.names ? JSON.parse(r.names) : null; if (l) { callSpain(t, g, l); called(t, l.c); called(g, l.r); } return new Gazetteer(t, new WorldRegions(g)); }).then((g) => { if (!g) towns = null; return g; }, () => (towns = null)));
   const base: Env = {
     get: (url, o = {}) => call('get', [url, { timeout: o.timeout, headers: o.headers }], o.signal),
     online: () => online, atlas, provinceAt, towns: load,

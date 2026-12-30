@@ -7,7 +7,7 @@ import { provinceAt } from '../api/spain.ts';
 import type { BBox, LngLat } from '../util/geo.ts';
 import { fold } from './text.ts';
 
-export interface Region { name: string; cc: string; /** nombres de las provincias en los paquetes de lugares */ parts?: string[]; /** una isla o una región de otro país: su recuadro */ box?: BBox }
+export interface Region { name: string; /** su nombre en español, si la interfaz va en otro idioma */ was?: string; cc: string; /** nombres de las provincias en los paquetes de lugares */ parts?: string[]; /** una isla o una región de otro país: su recuadro */ box?: BBox }
 
 /** Comunidades de varias provincias. Las de una sola van con las provincias. */
 const COMMUNITIES: [string, string][] = [
@@ -37,6 +37,12 @@ const all = () => {
   for (const [a, b] of Object.entries(ALIASES)) { const r = m.get(fold(b)); if (r) m.set(a, r); }
   return m;
 };
+/** Les pone el nombre que tienen en el idioma de la interfaz (gazetteer.ts); el español y los demás siguen valiendo para pedirlas. */
+export function callRegions(label: (name: string, keys: string[]) => string | null | undefined): void {
+  const m = all(), keys = new Map<Region, string[]>();
+  for (const [k, r] of m) keys.get(r)?.push(k) ?? keys.set(r, [k]);
+  for (const [r, l] of keys) { const n = label(r.name, l); if (!n || n === r.name) continue; r.was ??= r.name; r.name = n; if (!m.has(fold(n))) m.set(fold(n), r); }
+}
 /** La comunidad, la provincia o la isla con ese nombre. */
 export const regionNamed = (name: string): Region | null => all().get(fold(name).replace(/^(la |el |las |los )?(provincia|comunidad autonoma|comunidad|isla|principado) (de |del )?(la |el )?/, '')) ?? all().get(fold(name)) ?? null;
 

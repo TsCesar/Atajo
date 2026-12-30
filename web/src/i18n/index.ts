@@ -125,7 +125,7 @@ export const langName = (l: string): string => { try { return new Intl.DisplayNa
 // ---- Listas ----
 let ands: Intl.ListFormat | null = null, ors: Intl.ListFormat | null = null;
 /** «pan, leche y huevos» */
-export const listAnd = (l: string[]): string => { try { return (ands ??= new Intl.ListFormat(lang, { type: 'conjunction' })).format(l); } catch { return l.join(', '); } };
+export const listAnd = (l: string[]): string => { try { return (ands ??= new Intl.ListFormat(lang === 'en' ? 'en-GB' : lang, { type: 'conjunction' })).format(l); } catch { return l.join(', '); } };
 /** «lunes, martes o jueves» */
 export const listOr = (l: string[]): string => { try { return (ors ??= new Intl.ListFormat(lang, { type: 'disjunction' })).format(l); } catch { return l.join(', '); } };
 /** La primera en mayúscula; en las escrituras sin mayúsculas se queda igual. */

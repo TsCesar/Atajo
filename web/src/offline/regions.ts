@@ -26,6 +26,8 @@ export interface RegionManifest {
   format: number;
   id: string;
   name: string;
+  /** el nombre de origen, si se descargó con la aplicación en otro idioma */
+  es?: string;
   kind: string;
   version: string | null;
   built?: string;

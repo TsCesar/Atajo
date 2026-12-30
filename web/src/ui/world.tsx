@@ -12,6 +12,7 @@ import { loadCountry, loadWorld, netEntry, tooNew, zonesOfRegion, netFor, offer,
 import { gazetteer, type Town } from '../search/gazetteer.ts';
 import { sitesCalled } from '../search/names.ts';
 import { plainRegion, regionNamed, type Region } from '../search/regions.ts';
+import { continentName } from '../offline/naming.ts';
 import { fold } from '../search/text.ts';
 import { searchLive } from '../api/search.ts';
 import { landName, OTHERS, territoriesCalled } from '../api/territories.ts';
@@ -94,7 +95,7 @@ function RegionPick({ r, c, only, onClose }: { r: Partial<Region> & { name: stri
       det.value = d; zones.value = l; packs.value = (await getPointer())?.paises[c.cc]?.size ?? 0;
     })().catch(() => (zones.value = null));
   }, [r.name, c.f]);
-  useEffect(() => { if (det.value && zones.value?.length) void offer(det.value, zones.value, { places: places.value, name: r.name, id: `region-${c.cc.toLowerCase()}-${plainRegion(r.name).replace(/[^a-z0-9]+/g, '-').slice(0, 40)}` }).then((x) => (o.value = x)); }, [det.value, zones.value, places.value]);
+  useEffect(() => { if (det.value && zones.value?.length) void offer(det.value, zones.value, { places: places.value, name: r.name, id: `region-${c.cc.toLowerCase()}-${plainRegion(r.was ?? r.name).replace(/[^a-z0-9]+/g, '-').slice(0, 40)}` }).then((x) => (o.value = x)); }, [det.value, zones.value, places.value]);
   const z = zones.value, rest = o.value ? left(o.value) : 0, running = groupJobs.value.some((g) => g.id === o.value?.group.id && groupState(g).state !== 'done');
   return (
     <div class="zone-detail">
@@ -242,7 +243,7 @@ export function WorldPicker({ children }: { children?: ComponentChildren }) {
     return c ? land(c) : other(cc) ?? (b && <Row key={cc} class="off" lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={landName(cc)} end={<Tag t={msg('mapas.sin_generar')} />} onClick={() => (pick.value = { k: 'none', name: landName(cc), at: [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2] })} />);
   };
   const nowhere = (cc: string) => !byCc.has(cc) && !OTHERS.some((o) => o[0] === cc);
-  const conts = [...new Set(all.map((c) => c.k))].sort((a, b) => Number(b === home?.k) - Number(a === home?.k) || compare(a, b)), extra = [...new Set(OTHERS.map((o) => o[1]))].filter((k) => !conts.includes(k));
+  const conts = [...new Set(all.map((c) => c.k))].sort((a, b) => Number(b === home?.k) - Number(a === home?.k) || compare(continentName(a), continentName(b))), extra = [...new Set(OTHERS.map((o) => o[1]))].filter((k) => !conts.includes(k));
   const none = !!w && !!text && !hits.length && !towns.value.length && !regs.value.length && !found.value.length && !asking.value;
   return (
     <>
@@ -265,7 +266,7 @@ export function WorldPicker({ children }: { children?: ComponentChildren }) {
         {text && w && (sure.length + regs.value.length + towns.value.length + rest.length + found.value.length > 0 || asking.value) && (
           <div class="card">
             {sure.map(landRow)}
-            {regs.value.map((r) => { const c = byCc.get(r.cc); return c && <Row key={`r:${r.cc}:${r.name}`} lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={r.parts?.length === 1 && !r.box ? msg('mapas.provincia_de', { nombre: r.name }).replace(/^Provincia de (Comunidad|Región|Principado|Islas|La Rioja|Cantabria|Navarra|Asturias|Ceuta|Melilla)/, '$1') : r.name} sub={msg('mapas.region', { n: c.n })} end={<Icon n="caret-right" s={18} />} onClick={() => (pick.value = { k: 'region', r, c })} />; })}
+            {regs.value.map((r) => { const c = byCc.get(r.cc); return c && <Row key={`r:${r.cc}:${r.name}`} lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={r.parts?.length === 1 && !r.box && !/^(Comunidad|Región|Principado|Islas|La Rioja|Cantabria|Navarra|Asturias|Ceuta|Melilla)/.test(r.was ?? r.name) ? msg('mapas.provincia_de', { nombre: r.name }) : r.name} sub={msg('mapas.region', { n: c.n })} end={<Icon n="caret-right" s={18} />} onClick={() => (pick.value = { k: 'region', r, c })} />; })}
             {towns.value.map((t) => <Row key={`${t.name}${t.at}`} class={nowhere(t.cc) ? 'off' : ''} lead={<i class="dot"><Icon n="buildings" s={18} /></i>} title={t.name} sub={msg('mapas.municipio_2', { pais: landName(t.cc) })} end={nowhere(t.cc) ? <Tag t={msg('mapas.sin_generar')} /> : <Icon n="caret-right" s={18} />} onClick={() => (nowhere(t.cc) ? (pick.value = { k: 'none', name: t.name, at: t.at }) : void town(t))} />)}
             {found.value.map((t) => <Row key={`f:${t.name}${t.at}`} lead={<i class="dot"><Icon n="map-pin" s={18} /></i>} title={t.name} sub={t.sub} end={<Icon n="caret-right" s={18} />} onClick={() => void town(t)} />)}
             {rest.map(landRow)}
@@ -283,7 +284,7 @@ export function WorldPicker({ children }: { children?: ComponentChildren }) {
               const l = all.filter((c) => c.k === k).sort((a, b) => Number(b.cc === home?.cc) - Number(a.cc === home?.cc)), o = OTHERS.filter((x) => x[1] === k && !byCc.has(x[0])), on = open.value === k || !!many.value;
               return (
                 <div key={k} class="cont">
-                  <Row lead={<i class="dot"><Icon n="globe" s={18} /></i>} title={k} sub={msg('mapas.paises_y_territorios', { l: l.length + o.length })} end={<Icon n={on ? 'caret-up' : 'caret-down'} s={18} />} onClick={() => (open.value = on ? '' : k)} expanded={on} />
+                  <Row lead={<i class="dot"><Icon n="globe" s={18} /></i>} title={continentName(k)} sub={msg('mapas.paises_y_territorios', { l: l.length + o.length })} end={<Icon n={on ? 'caret-up' : 'caret-down'} s={18} />} onClick={() => (open.value = on ? '' : k)} expanded={on} />
                   {on && l.map(land)}
                   {on && !many.value && o.map(([cc]) => other(cc))}
                 </div>

@@ -4,9 +4,10 @@
  * Lisboa», y sirve para proponer otro municipio u otro país al escribir.
  */
 import { countryAbroad, countryAt, countryBox, countryName, countryNamed } from '../api/world.ts';
-import { lang } from '../i18n/index.ts';
+import { lang, maybe } from '../i18n/index.ts';
 import { dist, type LngLat } from '../util/geo.ts';
-import { inRegion, regionNamed, WorldRegions as Regions, type Region, type WorldRegions } from './regions.ts';
+import { callRegions, inRegion, regionNamed, WorldRegions as Regions, type RawRegions, type Region, type WorldRegions } from './regions.ts';
+import { slug } from '../i18n/kinds.ts';
 import { bare, edits, fold, STOP } from './text.ts';
 import { learnTongues, tonguesReady } from './tongues.ts';
 
@@ -14,6 +15,13 @@ import { learnTongues, tonguesReady } from './tongues.ts';
 export interface LocalNames { c: Record<string, string>; r: Record<string, string> }
 /** Ese nombre, delante de los de siempre: «London», y «Londres» sigue valiendo para buscarla. */
 export function called(raw: { n: string[] }, l: Record<string, string> | undefined): void { for (const i in l) if (raw.n[+i]) raw.n[+i] = [l[i], ...raw.n[+i].split('|').filter((x) => x !== l[i])].join('|'); }
+/** Las comunidades, provincias e islas de España, que van aparte (regions.ts): como la región de ese nombre o como su capital; cuatro no son ni lo uno ni lo otro. */
+export function callSpain(towns: Raw, regions: RawRegions | null, l: LocalNames): void {
+  const by = new Map<string, string>(), add = (raw: { n: string[] }, cc: string[], names: Record<string, string> | undefined, tidy = (s: string) => s) => { for (const i in names) if (cc[+i] === 'ES') for (const n of raw.n[+i].split('|')) if (!by.has(fold(n))) by.set(fold(n), tidy(names[i])); };
+  if (regions) add(regions, regions.c.split(' '), l.r);
+  add(towns, towns.c.split(' '), l.c, (s) => s.replace(/ de la Plana$/, ''));
+  callRegions((name, keys) => maybe(`region.${slug(name)}`) ?? by.get(fold(name)) ?? keys.map((k) => by.get(k)).find(Boolean));
+}
 /** El fichero con esos nombres, o nada si la interfaz va en español. */
 export const LOCAL_NAMES = lang === 'es' ? '' : `sitios/${lang.split('-')[0]}.json`;
 
@@ -231,6 +239,6 @@ let ready: Gazetteer | null = null;
 /** Se cargan la primera vez que se busca: las poblaciones y las regiones de todo el mundo, y cómo se piden las cosas en otros idiomas (1 MB dentro del APK). */
 export function gazetteer(): Promise<Gazetteer | null> {
   const get = (f: string) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
-  return (loading ??= Promise.all([get('ciudades.json'), get('regiones.json').catch(() => null), LOCAL_NAMES ? get(LOCAL_NAMES).catch(() => null) as Promise<LocalNames | null> : null, tonguesReady() ? '' : fetch('vocabulario.txt').then((x) => (x.ok ? x.text() : '')).catch(() => '')]).then(async ([j, r, l, words]) => { if (words) learnTongues(words); if (l) { called(j, l.c); if (r) called(r, l.r); } return (ready = await Gazetteer.build(j, r ? new Regions(r) : null)); }).catch(() => { loading = null; return null; }));
+  return (loading ??= Promise.all([get('ciudades.json'), get('regiones.json').catch(() => null), LOCAL_NAMES ? get(LOCAL_NAMES).catch(() => null) as Promise<LocalNames | null> : null, tonguesReady() ? '' : fetch('vocabulario.txt').then((x) => (x.ok ? x.text() : '')).catch(() => '')]).then(async ([j, r, l, words]) => { if (words) learnTongues(words); if (l) { callSpain(j, r, l); called(j, l.c); if (r) called(r, l.r); } return (ready = await Gazetteer.build(j, r ? new Regions(r) : null)); }).catch(() => { loading = null; return null; }));
 }
 export const gazetteerNow = () => ready;
