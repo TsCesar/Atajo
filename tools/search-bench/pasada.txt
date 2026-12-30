@@ -21,4 +21,5 @@
 # Pasada 17 (30/12, RC5): los 500 conocidos, tras abrir el tercer juego y corregir lo que enseñó (estaciones, aeropuertos, nombres en otras lenguas,
 # erratas con contexto). Desde aquí se cuentan también los datos que baja cada búsqueda.
 # Pasada 18 (30/12, RC5): otra vez el tercer juego, ya abierto, para ver si lo que falló está arreglado. No es una validación.
-casos-rc5-precintado.json 0 700
+# Pasada 19 (30/12, RC5): el cuarto juego, 588 búsquedas que nadie ha mirado, una sola vez y con el buscador ya cerrado. Lo que salga es lo que se cuenta.
+casos-rc5-precintado-2.json 0 700
