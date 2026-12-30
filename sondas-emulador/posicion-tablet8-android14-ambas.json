@@ -1,0 +1,177 @@
+{
+ "name": "posicion-tablet8-android14-ambas",
+ "sdk": 34,
+ "rows": [
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 4570
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 1979
+  },
+  {
+   "v": "rc5",
+   "sinRed": true,
+   "ms": 81
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 1768
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 79
+  },
+  {
+   "v": "rc5",
+   "sinRed": true,
+   "ms": 191
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 371
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 59
+  },
+  {
+   "v": "rc5",
+   "sinRed": true,
+   "ms": 48
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 499
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "error": "tarda más de 60 s: la página de la aplicación"
+  },
+  {
+   "v": "rc4",
+   "sinRed": true,
+   "ms": 135
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 69
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 141
+  },
+  {
+   "v": "rc4",
+   "sinRed": true,
+   "ms": 473
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 147
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "error": "tarda más de 60 s: la página de la aplicación"
+  },
+  {
+   "v": "rc4",
+   "sinRed": true,
+   "ms": 270
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 196
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 614
+  },
+  {
+   "v": "rc5",
+   "sinRed": true,
+   "ms": 155
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 190
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 148
+  },
+  {
+   "v": "rc5",
+   "sinRed": true,
+   "ms": 40
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "error": "tarda más de 60 s: la página de la aplicación"
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 155
+  },
+  {
+   "v": "rc5",
+   "sinRed": true,
+   "ms": 238
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 294
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 743
+  },
+  {
+   "v": "rc4",
+   "sinRed": true,
+   "ms": 42
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 156
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "error": "tarda más de 60 s: la página de la aplicación"
+  },
+  {
+   "v": "rc4",
+   "sinRed": true,
+   "ms": 148
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "error": "tarda más de 60 s: la página de la aplicación"
+  }
+ ],
+ "casos": []
+}

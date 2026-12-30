@@ -1,0 +1,277 @@
+{
+ "name": "posicion-movil-android15-ambas",
+ "sdk": 35,
+ "rows": [
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 5989
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 300
+  },
+  {
+   "v": "rc5",
+   "sinRed": true,
+   "ms": 192
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 1436
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 983
+  },
+  {
+   "v": "rc5",
+   "sinRed": true,
+   "ms": 480
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 572
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 988
+  },
+  {
+   "v": "rc5",
+   "sinRed": true,
+   "ms": 136
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 162
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 266
+  },
+  {
+   "v": "rc4",
+   "sinRed": true,
+   "ms": 144
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 486
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 163
+  },
+  {
+   "v": "rc4",
+   "sinRed": true,
+   "ms": 103
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 466
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 406
+  },
+  {
+   "v": "rc4",
+   "sinRed": true,
+   "ms": 162
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 302
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 86
+  },
+  {
+   "v": "rc5",
+   "sinRed": true,
+   "ms": 361
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 538
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 411
+  },
+  {
+   "v": "rc5",
+   "sinRed": true,
+   "ms": 163
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 361
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 130
+  },
+  {
+   "v": "rc5",
+   "sinRed": true,
+   "ms": 348
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 2109
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 194
+  },
+  {
+   "v": "rc4",
+   "sinRed": true,
+   "ms": 162
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 981
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 170
+  },
+  {
+   "v": "rc4",
+   "sinRed": true,
+   "ms": 390
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 768
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 211
+  },
+  {
+   "v": "rc4",
+   "sinRed": true,
+   "ms": 246
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 1059
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 888
+  },
+  {
+   "v": "rc5",
+   "sinRed": true,
+   "ms": 397
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 1039
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 1167
+  },
+  {
+   "v": "rc5",
+   "sinRed": true,
+   "ms": 117
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 390
+  },
+  {
+   "v": "rc5",
+   "sinRed": false,
+   "ms": 254
+  },
+  {
+   "v": "rc5",
+   "sinRed": true,
+   "ms": 246
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 214
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 182
+  },
+  {
+   "v": "rc4",
+   "sinRed": true,
+   "ms": 100
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 1232
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 575
+  },
+  {
+   "v": "rc4",
+   "sinRed": true,
+   "ms": 181
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 194
+  },
+  {
+   "v": "rc4",
+   "sinRed": false,
+   "ms": 156
+  },
+  {
+   "v": "rc4",
+   "sinRed": true,
+   "ms": 286
+  }
+ ],
+ "casos": []
+}
