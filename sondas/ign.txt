@@ -1,0 +1,43 @@
+
+== https://api-features.ign.es/collections?f=json · 645 ms · application/json · 75871
+   administrativeboundary | AU Límites administrativos | Línea de demarcación entre unidades administrativas.
+   administrativeunit | AU Unidades administrativas | Unidad de administración sobre la que un Estado miembro tiene y/o ejerce derechos jurisdiccionales para el gobierno loca
+   namedplace | GN Lugar nombrado | Representación de nombres geográficos como los nombres de zonas, regiones, localidades, ciudades, periferias, poblacione
+   nuc | Núcleos de población | Poblaciones identificadas como núcleo de población por el Instituto Nacional de Estadística.
+   opob | Otras poblaciones | Poblaciones no identificadas como núcleo de población por el Instituto Nacional de Estadística.
+   sin_toponimo | Lugar sin topónimo conocido | Lugares poblados sin topónimo conocido.
+   red_ergnss | Red de Estaciones de Referencia GNSS (ERGNSS) | Contiene la información relativa a la Red de Estaciones de Referencia GNSS (ERGNSS). Incluye estaciones en Azores.
+   red_nap | Red de Nivelación de Alta Precisión (REDNAP) | Contiene la información relativa a la Red Española de Nivelación de Alta Precisión.
+   red_regente | Red REGENTE | Contiene la información relativa a la Red Geodésica Nacional por Técnicas Espaciales.
+   red_roi | Red de Orden Inferior (ROI) | Contiene la información relativa a la Red de Orden Inferior.
+   red_mareografos | Red de Mareógrafos | Contiene la información relativa a la Red de Mareógrafos.
+
+candidatas ['namedplace', 'sin_toponimo']
+
+== https://api-features.ign.es/collections/namedplace/queryables?f=json · 358 ms · application/schema+json · 1028
+   ['geometry', 'identidad', 'etiqueta', 'tipo', 'codigo_ngbe', 'tiponombre', 'fuente', 'fecha']
+
+== https://api-features.ign.es/collections/namedplace/items?f=json&limit=3&bbox=-5.53,42.54,-5.50,42.56 · 413 ms · application/json · 3123
+   9 [{"type": "Feature", "properties": {"tiponombre": "identificador_geografico", "tipo": "Montaña", "etiqueta": "Cueto del Mixto", "fecha": "2023-07-21", "codigo_ngbe": "4.1.2", "fuente": "MITMA.IGN.BTN25"}, "id": "112564", "geometry": {"type": "Point", "coordinates": [-5.52941900199994, 42.554687658]}}, {"type": "Feature", "properties": {"tiponombre": "identificador_geografico", "tipo": "Paraje", "etiqueta": "Las Cadenas", "fecha": "2023-07-13", "codigo_ngbe": "4.2.2", "fuente": "MITMA.IGN.BTN25"}, "id": "112565", "geometry": {"type": "Point", "coordinates": [-5.52740485099991, 42.546508966]}}, {"type": "Feature", "properties": {"tiponombre": "identificador_geografico", "tipo": "Montaña", "etiqueta": "Cerro Foyo", "fecha": "2023-07-25", "codigo_ngbe": "4.1.2", "fuente": "MITMA.IGN.BTN25"}, "id": "112566", "geometry": {"type": "Point", "coordinates": [-5.52960211899995, 42.5430909980001]}}]
+
+== https://api-features.ign.es/collections/sin_toponimo/queryables?f=json · 371 ms · application/schema+json · 849
+   ['geometry', 'id_seig', 'idpob', 'nombre', 'cpro', 'fecha']
+
+== https://api-features.ign.es/collections/sin_toponimo/items?f=json&limit=3&bbox=-5.53,42.54,-5.50,42.56 · 386 ms · application/json · 8865
+   3 [{"type": "Feature", "properties": {"cpro": 24, "fecha": "2025-10-21T12:29:00.828752", "nombre": "Lugar sin topónimo conocido", "idpob": 739999999}, "id": 196489, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-5.510725043589059, 42.540490248623904], [-5.510746242066067, 42.540478347449344], [-5.510995844690423, 42.54072051864834], [-5.510806893131759, 42.54083407291106], [-5.510738510406026, 42.54077163619729], [-5.510542843782763, 42.540592848357406], [-5.510546536090647, 42.5405907863014], [-5.510725043589059, 42.540490248623904]]]]}}, {"type": "Feature", "properties": {"cpro": 24, "fecha": "2025-10-21T12:29:03.767104", "nombre": "Lugar sin topónimo conocido", "idpob": 739999999}, "id": 196642, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-5.5083040346255245, 42.543610468693345], [-5.509339398047716, 42.543342664742035], [-5.509396558006272, 42.54343497482039], [-5.509522331297811, 42.5436077318841], [-5.50961471355387, 42.54379796544317], [-5.50989781764706, 42.54436863411988], [-5.5101691797171455, 42.54494397187863], [-5.510172506999133, 42.54495105526612], [-5.509504911059135, 42.544965686319095], [-5.509482966220965, 42.54496742430257], [-5.509480428069405, 42.54496267842481], [-5.509456686490536, 42.544913597017604], [-5.5094189274958545, 42.54487429067683], [-5.509405822866916, 42.5448610486325], [-5.508280534727225, 42.543614355792606], [-5.5083040346255245, 42.543610468693345]]]]}}, {"type": "Feature", "properties": {"cpro": 24, "fecha": "2025-
+
+== https://www.ign.es/web/ign/portal/cbg-area-cartografia · 65 ms · text/html;charset=UTF-8 · 3000
+   b'<!DOCTYPE html> <html class="aui ltr" dir="ltr" lang="es-ES"> <head> <title>Cartograf\xc3\xada y datos geogr\xc3\xa1ficos - Instituto Geogr&aacute;fico Nacional</title> <meta http-equiv="Cache-Control" content="max-age=3600"/> <meta http-equiv="last-modified" content="Fri, 14 Dec 2016 12:58:00 GMT" /> <meta content="IE=edge" http-equiv="X-UA-Compatible"/> <meta name="google-site-verification" content="ISK5_Zc'
+   NoneType
+
+== https://centrodedescargas.cnig.es/CentroDescargas/base-topografica-nacional-btn · 538 ms · text/html;charset=UTF-8 · 3000
+   b'\r\n\r\n<!doctype html>\r\n<html lang="ES">\r\n<head>\r\n\t<meta name="viewport" content="width=device-width, initial-scale=1">\r\n    <meta charset="utf-8">\r\n    <meta http-equiv="X-UA-Compatible" content="chrome=1,IE=edge,IE=10">\r\n\t<title>Centro de Descargas del CNIG (IGN)</title>\r\n\t<meta name="Title" CONTENT="Centro de Descargas del CNIG (IGN)">\r\n\t<meta name="google-site-verification" content="MlneDQByeAS4u'
+   NoneType
+
+== https://centrodedescargas.cnig.es/CentroDescargas/atom · 963 ms · - · 345
+   b'FALLO HTTPError HTTP Error 404:  b\'<!doctype html><html lang="es"><head><title>Estado HTTP 404 \\xe2\\x80\\x93 No encontrado</title><style type="text/css">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:bl\''
+   NoneType
+
+== https://www.cartociudad.es/geocoder/api/geocoder/entitiesExternal · 485 ms · - · 36
+   b"FALLO HTTPError HTTP Error 404:  b''"
+   NoneType
