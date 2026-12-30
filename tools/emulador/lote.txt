@@ -19,3 +19,5 @@
 # Pasada 23 (30/12/2026): el mismo código. En la 22, en la tablet de 13 pulgadas, otra vez el aviso del escritorio de Android por delante: ahora se cierra y se apunta.
 # Pasada 24 (30/12/2026): en la 23, la tablet de 8 pulgadas con Android 14 vio seis satélites y no enseñó la posición hasta que se abrió otra vez. El receptor colgado se vuelve a pedir
 # también mirando el mapa, y valen los receptores que atrasan o no dicen su error.
+# Pasada 25 (30/12/2026): la 24, entera (171 de 171). Esta, con el callejero oficial preguntado también por tipo y municipio: «Karting GP León» tiene que salir el primero y abrirse, y
+# «karting de Valdesogo», enseñar los de allí.
