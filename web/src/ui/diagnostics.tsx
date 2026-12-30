@@ -1,12 +1,15 @@
 import { fmtDur } from '../nav/phrases.ts';
-import { msg } from '../i18n/index.ts';
-import { velocity } from '../i18n/units.ts';
+import { msg, when } from '../i18n/index.ts';
+import { unit, velocity } from '../i18n/units.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { host } from '../native/bridge.ts';
 import { batteryFree, clock, darkOff, firstFix, fix, gnss, locStatus, motion, precise, quality, requestLocation } from '../state/location.ts';
 import { conn, netInfo } from '../state/net.ts';
 import { nav, session } from '../state/nav.ts';
+import { clearSkyLog, readSkyLog, skyBook } from '../state/skylog.ts';
+import type { Hole, Leg } from '../nav/skylog.ts';
+import { causeOf } from './where.ts';
 import { say } from '../state/app.ts';
 import { Btn } from './kit.tsx';
 import { Cards } from './panels.tsx';
@@ -28,6 +31,38 @@ const MAKER: [RegExp, string][] = [
   [/vivo|iqoo/, msg('diagnostico.vivo_en_bateria_permite_el_consumo')],
 ];
 export const makerTip = (maker = '') => MAKER.find(([re]) => re.test(maker))?.[1] ?? '';
+
+const span = (s: number) => (s < 300 ? unit(Math.round(s), 'second') : fmtDur(s));
+const at = (t: number, day = false) => when(t, { ...(day ? { day: 'numeric', month: 'numeric' } : {}), hour: '2-digit', minute: '2-digit' });
+const legTitle = (l: Leg) => `${at(l.a, true)} – ${at(l.b)}`;
+const legText = (l: Leg) => [msg('diagnostico.tramo_red', { red: l.online, ruta: l.nav }), msg('diagnostico.tramo_cuenta', { n: l.n, m: Math.round(l.acc), dur: span(l.worst) }), l.out > 0 && msg('diagnostico.tramo_descartadas', { n: l.out })].filter(Boolean).join('. ');
+const holeText = (h: Hole) => [msg('diagnostico.hueco', { dur: span(h.s) }), h.why && causeOf(h.why), h.used >= 0 && msg('diagnostico.hueco_satelites', { usados: h.used, vistos: h.view })].filter(Boolean).join('. ');
+/** Los ratos con posiciones, del último al primero, cada uno con sus huecos. */
+const story = (legs: Leg[], holes: Hole[]) => [...legs].reverse().map((l) => ({ l, h: holes.filter((h) => h.t + h.s * 1000 >= l.a && h.t <= l.b && h.online === l.online && h.nav === l.nav) }));
+
+/** Cómo ha ido la señal los últimos días, para quien la pierde en un sitio y lo cuenta en otro. */
+function SkyStory() {
+  useEffect(() => { readSkyLog(); const id = setInterval(readSkyLog, 5000); return () => clearInterval(id); }, []);
+  const all = story(skyBook.value.legs, skyBook.value.holes);
+  return (
+    <>
+      <h3 class="sec">{msg('diagnostico.como_ha_ido')}</h3>
+      {all.length ? (
+        <ul class="sky">
+          {all.slice(0, 12).map(({ l, h }) => (
+            <li key={l.a}>
+              <b>{legTitle(l)}</b><span>{legText(l)}</span>
+              {h.length ? h.slice(-5).reverse().map((x) => <span key={x.t} class="hole">{at(x.t)} · {holeText(x)}</span>) : <span>{msg('diagnostico.sin_huecos')}</span>}
+            </li>
+          ))}
+        </ul>
+      ) : <p class="fine">{msg('diagnostico.como_ha_ido_vacio')}</p>}
+      <p class="fine">{msg('diagnostico.como_ha_ido_nota')}</p>
+      {all.length > 0 && <div class="dl-acts pad"><Btn n="trash" label={msg('comun.borrar')} onClick={clearSkyLog} /></div>}
+    </>
+  );
+}
+const storyText = () => story(skyBook.value.legs, skyBook.value.holes).map(({ l, h }) => [`${legTitle(l)} · ${legText(l)}`, ...h.map((x) => `   ${at(x.t)} · ${holeText(x)}`)].join('\n')).join('\n');
 
 /**
  * Por qué un teléfono o una tablet no localiza bien: qué proveedor da la posición, con qué precisión
@@ -80,9 +115,10 @@ export function GpsDiagnostics() {
       <div class="dl-acts pad">
         <Btn n="gps-fix" label={msg('diagnostico.pedir_la_posicion_ahora')} kind="main" onClick={requestLocation} />
         {host?.settings && <Btn n="gear-six" label={msg('diagnostico.ajustes_de_ubicacion')} onClick={() => host!.settings!('location')} />}
-        <Btn n="copy" label={msg('diagnostico.copiar_el_informe')} onClick={() => navigator.clipboard?.writeText(text).then(() => say(msg('diagnostico.informe_copiado')), () => say(msg('diagnostico.no_se_ha_podido_copiar')))} />
+        <Btn n="copy" label={msg('diagnostico.copiar_el_informe')} onClick={() => navigator.clipboard?.writeText([text, msg('diagnostico.como_ha_ido'), storyText()].filter(Boolean).join('\n\n')).then(() => say(msg('diagnostico.informe_copiado')), () => say(msg('diagnostico.no_se_ha_podido_copiar')))} />
       </div>
       <p class="fine">{msg('diagnostico.no_sale_del_telefono_solo_lo_ves_tu')}</p>
+      <SkyStory />
     </Cards>
   );
 }

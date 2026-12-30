@@ -37,6 +37,9 @@ export function navTrouble(s: NavState | undefined, k: Trouble | null, offline: 
   return { b: k === 'weak' ? msg('posicion.senal_gps_floja') : k === 'old' ? msg('posicion.el_gps_no_da_posiciones_nuevas') : k === 'rough' ? msg('posicion.posicion_gps_imprecisa') : msg('posicion.sin_senal_gps'), t: how };
 }
 
+/** La causa, en pocas palabras (diagnóstico). */
+export const causeOf = (k: Trouble): string => stopped(k, false)?.b ?? (k === 'weak' ? msg('posicion.senal_gps_floja') : k === 'old' ? msg('posicion.el_gps_no_da_posiciones_nuevas') : k === 'rough' || k === 'approx' ? msg('posicion.posicion_gps_imprecisa') : msg('posicion.sin_senal_gps'));
+
 /** Por qué no se sabe dónde estás ahora mismo, mirando el mapa. */
 export function exploreTrouble(k: Trouble | null, offline: boolean): WhereText | null {
   const x = stopped(k, offline);

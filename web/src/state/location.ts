@@ -20,6 +20,10 @@ export function onFix(fn: (f: Fix) => void): () => void {
   return () => subs.delete(fn);
 }
 
+const deaf = new Set<() => void>();
+/** Cada vez que llega una posición que no se puede usar (state/skylog.ts). */
+export function onRefused(fn: () => void): () => void { deaf.add(fn); return () => deaf.delete(fn); }
+
 /** Durante una simulación se ignora el GPS de verdad. */
 export const muted = { real: false };
 
@@ -49,7 +53,7 @@ const jumps = new JumpFilter();
 
 export function pushFix(f: Fix, simulated = false) {
   if (muted.real && !simulated) return;
-  if (!simulated && (!usable(f, gpsNow()) || !jumps.accept(fix.value, f))) return;
+  if (!simulated && (!usable(f, gpsNow()) || !jumps.accept(fix.value, f))) { for (const fn of deaf) fn(); return; }
   fix.value = f;
   if (locStatus.value !== 'ok') locStatus.value = 'ok';
   for (const fn of subs) fn(f);

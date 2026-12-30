@@ -1,5 +1,6 @@
 import { locale, msg, rtl } from './i18n/index.ts';
 import { review } from './state/found.ts';
+import { keepSkyLog } from './state/skylog.ts';
 import { keepWarm, warmStart } from './state/warm.ts';
 import './styles/app.css';
 import { effect } from '@preact/signals';
@@ -361,6 +362,7 @@ if (gl !== 'ok') {
     setTimeout(() => void refreshFlags((u) => getJson(u, { timeout: 8000 })), 15000);
     setTimeout(() => { if (!session.value) warmStart(); }, 2500);
     setTimeout(keepWarm, 1500);
+    setTimeout(keepSkyLog, 1200);
     // Lo descargado, al día: con la app ya en marcha, y al volver a una wifi
     setTimeout(() => { void keepFresh(); netInfo.subscribe((n) => { if (n.type === 'wifi') setTimeout(() => void keepFresh(), 8000); }); }, 20000);
     // Los sitios recuperados en búsquedas anteriores: unos pocos cada vez, con la app ya en marcha y sin estorbar a una ruta

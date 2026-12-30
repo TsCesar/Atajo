@@ -497,6 +497,21 @@ await test('diagnóstico de ubicación: proveedor, satélites y la red aparte de
   assert.match(await p.innerText('.page'), /«Sin conexión» se refiere a internet/);
   return p;
 });
+await test('cómo ha ido la señal: cada rato sin internet, lo que se ha esperado y con qué satélites; se copia, sin sitios, y se borra', async () => {
+  const p = await open(); await p.waitForTimeout(1800);
+  const send = () => p.evaluate(() => window.__atajo('loc', { lng: -3.7038, lat: 40.4168, acc: 6, speed: 0, brg: -1, t: window.AtajoNative?.clock?.() ?? Date.now(), src: 'gps' }));
+  await p.evaluate(() => { window.__atajo('net', { online: false, type: 'none' }); window.__atajo('gnss', { used: 0, view: 4, strong: 0 }); });
+  for (let i = 0; i < 4; i++) { await send(); await p.waitForTimeout(400); }
+  await p.waitForTimeout(9500); await send();
+  await ajustes(p, 'Navegación', 'Diagnóstico de ubicación'); await p.waitForSelector('.sky li');
+  const t = await p.innerText('.sky'); assert.match(t, /Sin internet: |Sin internet\. /); assert.match(t, /\d+ s sin posición/); assert.match(t, /0 satélites en uso de 4 a la vista/);
+  await p.evaluate(() => { navigator.clipboard.writeText = async (x) => void (window.__copiado = x); });
+  await p.click('text=Copiar el informe'); const c = await p.evaluate(() => window.__copiado);
+  assert.match(c, /Proveedor: /); assert.match(c, /Cómo ha ido la señal[\s\S]*sin posición/); assert.doesNotMatch(c, /40[.,]41|3[.,]70/, 'el informe no dice dónde has estado');
+  await p.locator('.page').getByRole('button', { name: 'Borrar' }).click(); await p.waitForFunction(() => !document.querySelector('.sky li'));
+  assert.equal(await p.evaluate(() => localStorage.getItem('senal')), null);
+  return p;
+});
 await test('filtros de búsqueda: precio máximo y abierto ahora; lo que no se sabe no pasa', async () => {
   const p = await open({ clock: new Date('2026-12-22T23:30:00+01:00') }); await p.click('.sheet .grab'); await p.waitForTimeout(300);
   await p.click('.cats >> text=Gasolineras'); await p.waitForSelector('.row .price', { timeout: 15000 });

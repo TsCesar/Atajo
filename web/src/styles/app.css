@@ -539,6 +539,11 @@ button.stop-pin { pointer-events: auto; }
 .diag div:last-child { border-bottom: 0; }
 .diag dt { color: var(--ink-2); flex: 0 0 42%; }
 .diag dd { margin: 0; text-align: right; font-weight: 600; }
+.sky { margin: 0; padding: 4px 16px 8px; list-style: none; }
+.sky li { display: grid; gap: 3px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.sky li:last-child { border-bottom: 0; }
+.sky span { color: var(--ink-2); font-size: .93em; }
+.sky .hole { color: var(--ink); }
 .tips { margin: 0 12px; padding-left: 22px; line-height: 1.45; }
 .tips li { margin: 4px 0; }
 .dl-acts.pad { padding: 4px 16px; margin-top: 4px; }
