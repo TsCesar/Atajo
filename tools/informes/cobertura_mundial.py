@@ -52,14 +52,14 @@ Escrito desde lo publicado con [`cobertura_mundial.py`](../tools/informes/cobert
 
 ## 1. En una página
 
-| | RC3 (25/12/2026) | RC4 |
-| --- | ---: | ---: |
-| Países y territorios con mapa, rutas y búsqueda sin conexión | 87 | **{len(paises)}** |
-| Países y territorios con lugares | 87 | **{len([c for c in lug if c != 'ZZ'])}** |
-| Lugares | 102 millones | **{es(sitios / 1e6, 1)} millones** |
-| Zonas de mapa | 1.502 | **{es(sum(p['z'] for p in paises))}** |
-| Redes de carreteras entre países | 18 | **{len(M.get('redes', []))}** |
-| Parejas de países entre los que se calcula una ruta sin conexión | — | **{es(len(tierra | barco))}**, {es(len(barco))} de ellas con transbordador |
+| | RC3 (25/12/2026) | RC4 (29/12/2026) | RC5 |
+| --- | ---: | ---: | ---: |
+| Países y territorios con mapa, rutas y búsqueda sin conexión | 87 | 235 | **{len(paises)}** |
+| Países y territorios con lugares | 87 | 235 | **{len([c for c in lug if c != 'ZZ'])}** |
+| Lugares | 102 millones | 117,8 millones | **{es(sitios / 1e6, 1)} millones** |
+| Zonas de mapa | 1.502 | 2.224 | **{es(sum(p['z'] for p in paises))}** |
+| Redes de carreteras entre países | 18 | 30 | **{len(M.get('redes', []))}** |
+| Parejas de países entre los que se calcula una ruta sin conexión | — | 1.251 | **{es(len(tierra | barco))}**, {es(len(barco))} de ellas con transbordador |
 
 El catálogo son los países y territorios que tienen datos propios en OpenStreetMap: {len(P)}. {'Están todos.' if not falta else 'Faltan ' + ', '.join(falta) + '.'}
 
@@ -69,8 +69,8 @@ ve comparando con otra fuente ([`informe-live-places.md`](informe-live-places.md
 
 ## 2. Qué funciona en todas partes
 
-En todos los de la tabla: mapa con calles y nombres, rutas en coche, moto, bici, a pie y en vehículo grande, navegación por voz en español, búsqueda de
-sitios y direcciones, tipos de sitio, guía de qué ver, y todo ello también sin conexión si se descarga.
+En todos los de la tabla: mapa con calles y nombres, rutas en coche, moto, bici, a pie y en vehículo grande, navegación por voz en los nueve idiomas de la aplicación, búsqueda de
+sitios y direcciones en 66 idiomas, tipos de sitio, guía de qué ver, y todo ello también sin conexión si se descarga.
 
 ## 3. Qué solo hay en algunos
 

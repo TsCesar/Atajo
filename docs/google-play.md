@@ -1,6 +1,6 @@
 # Preparación para Google Play
 
-Estado a 28/12/2026. **No se ha publicado nada, no se ha creado ninguna cuenta y no se han tocado las claves de firma.** Este documento
+Estado a 30/12/2026, con la RC5. **No se ha publicado nada, no se ha creado ninguna cuenta y no se han tocado las claves de firma.** Este documento
 dice qué está listo en la aplicación, qué falta y quién tiene que hacerlo. Los requisitos se han consultado ese día en las páginas de
 Google que se enlazan; cambian a menudo y hay que volver a mirarlos antes de enviar nada.
 
@@ -11,7 +11,8 @@ Google que se enlazan; cambian a menudo y hay que volver a mirarlos antes de env
 | [Nivel de API 36](https://developer.android.com/google/play/requirements/target-sdk), obligatorio para apps nuevas y actualizaciones desde el 31/08/2026 | **Hecho**: `targetSdk 36`, con la vuelta atrás de Android 16 y los márgenes de sistema | — |
 | Android App Bundle | **Hecho**: `AAB=1 bash android/build.sh`; pasa la validación de `bundletool` | — |
 | Código y datos separados | **Hecho** (apartado 2) | — |
-| Permisos justificados | **Hecho** (apartado 3) | — |
+| Permisos justificados | **Hecho** (apartado 3). La RC5 no pide ninguno nuevo | — |
+| Varios idiomas | **Hecho** en la aplicación: nueve, y se eligen también en los ajustes de Android 13. Sin revisar por personas que los hablen ([inventario](idiomas.md)). Falta la ficha de la tienda en cada uno | Alguien que hable cada idioma |
 | Declaración de servicios en primer plano, con un vídeo de cada uno | Textos preparados (apartado 4). Faltan los vídeos | Una persona con un teléfono |
 | [Declaración de ubicación precisa](https://support.google.com/googleplay/android-developer/answer/17033915?hl=en), exigible desde el 27/01/2027 | Texto preparado (apartado 5) | Quien tenga la cuenta |
 | Formulario de seguridad de los datos | Respuestas propuestas (apartado 6) | Quien tenga la cuenta, tras revisión legal |
@@ -23,7 +24,7 @@ Google que se enlazan; cambian a menudo y hay que volver a mirarlos antes de env
 
 ## 2. Código y datos
 
-- Todo lo que se ejecuta va dentro del paquete firmado: la página, el buscador en segundo plano (`buscador.js`) y el Java. La política de
+- Todo lo que se ejecuta va dentro del paquete firmado: la página, el buscador (`buscador.js`) y las cuentas sin conexión (`sin-red.js`) en segundo plano, los textos de cada idioma y el Java. La política de
   la página (`Content-Security-Policy`) solo deja ejecutar lo propio.
 - Lo que se descarga son datos: mapas (`.pmtiles`), grafos de carreteras (`routing.bin`), índices de búsqueda, lugares (`.atl`) y
   calendarios (`.json`). Se leen con programas que ya están en el paquete y se comprueban con su huella SHA-256. **Ningún código llega por

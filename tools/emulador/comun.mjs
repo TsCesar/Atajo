@@ -5,7 +5,9 @@ import { createRequire } from 'node:module';
 const require = createRequire(new URL('../../web/package.json', import.meta.url)), { _android } = require('playwright-core');
 export const PKG = 'app.atajo.eval', ACT = `${PKG}/app.atajo.MainActivity`;
 export const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
-export const adb = (...a) => { const r = spawnSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6, timeout: a[0] === 'install' ? 300000 : 60000 }); return (r.stdout ?? '') + (r.status ? r.stderr ?? '' : ''); };
+const run = (...a) => { const r = spawnSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6, timeout: a[0] === 'install' ? 300000 : 60000 }); return (r.stdout ?? '') + (r.status ? r.stderr ?? '' : ''); };
+/** Recién instalada, en español: el emulador está en inglés y desde la RC5 la aplicación le hace caso, y las sondas buscan los rótulos en español. */
+export const adb = (...a) => { const t = run(...a); if (a[0] === 'install' && /Success/.test(t) && +run('shell', 'getprop ro.build.version.sdk').trim() >= 33) run('shell', `cmd locale set-app-locales ${PKG} --locales es-ES`); return t; };
 export const sh = (c) => adb('shell', c);
 export const sdk = +sh('getprop ro.build.version.sdk').trim();
 export const until = async (f, ms, what) => { const t = Date.now(); for (;;) { try { const x = await f(); if (x) return x; } catch { /* todavía no */ } if (Date.now() - t > ms) throw new Error(`tarda más de ${ms / 1000} s: ${what}`); await wait(250); } };

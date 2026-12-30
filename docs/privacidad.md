@@ -1,6 +1,6 @@
 # Política de privacidad de Atajo
 
-> **Borrador** del 28/12/2026, sin revisar por un profesional. No está en vigor. Los datos entre corchetes los tiene que completar el
+> **Borrador** del 30/12/2026, sin revisar por un profesional. No está en vigor. Los datos entre corchetes los tiene que completar el
 > responsable antes de publicarla.
 
 **Responsable:** [nombre, dirección y correo de contacto].
@@ -12,8 +12,8 @@ usas una función en línea.
 
 ## Qué se guarda en tu teléfono
 
-Favoritos, casa y trabajo, búsquedas recientes, viajes, vehículos, guías descargadas, avisos, tus preferencias y, si lo activas, cuánto
-sueles tardar para afinar la hora de llegada. Puedes ver cuánto ocupa cada cosa y borrarla en **Ajustes › Privacidad**. Al desinstalar la
+Favoritos, casa y trabajo, búsquedas recientes, viajes, vehículos, guías descargadas, avisos, tus preferencias, cómo ha ido la señal GPS los últimos días (horas,
+esperas y satélites, sin los sitios por los que has pasado) y, si lo activas, cuánto sueles tardar para afinar la hora de llegada. Puedes ver cuánto ocupa cada cosa y borrarla en **Ajustes › Privacidad**. Al desinstalar la
 aplicación se borra todo. Android no hace copia de estos datos en la nube. La copia de seguridad la haces tú y la guardas donde quieras.
 
 ## Qué sale de tu teléfono y a quién llega

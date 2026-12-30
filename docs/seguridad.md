@@ -1,8 +1,8 @@
 # Seguridad y privacidad
 
-Revisión de la RC4 (28 de diciembre de 2026) sobre el código, el APK y los flujos de datos. Es una revisión hecha durante el
+Revisión de la RC5 (30 de diciembre de 2026) sobre el código, el APK y los flujos de datos. Es una revisión hecha durante el
 desarrollo: **no es una auditoría externa ni una prueba de intrusión**. Las de versiones anteriores están en
-[`historico/seguridad-rc3.md`](historico/seguridad-rc3.md) y [`historico/seguridad-rc2.md`](historico/seguridad-rc2.md). El borrador de la
+[`historico/seguridad-rc4.md`](historico/seguridad-rc4.md), [`historico/seguridad-rc3.md`](historico/seguridad-rc3.md) y [`historico/seguridad-rc2.md`](historico/seguridad-rc2.md). El borrador de la
 política de privacidad, en [`privacidad.md`](privacidad.md).
 
 ## Resumen
@@ -10,27 +10,27 @@ política de privacidad, en [`privacidad.md`](privacidad.md).
 | Área | Estado |
 | --- | --- |
 | Claves y secretos | Ninguno en el repositorio, su historia o el APK (buscados por nombre de fichero y por patrones) |
-| Permisos de Android | Los mismos que en la RC3: red, ubicación con la app en uso, servicio en primer plano, notificaciones, vibración. Ni micrófono, ni almacenamiento, ni contactos, ni ubicación en segundo plano |
+| Permisos de Android | Los mismos que en la RC3 y la RC4: red, ubicación con la app en uso, servicio en primer plano, notificaciones, vibración. Ni micrófono, ni almacenamiento, ni contactos, ni ubicación en segundo plano |
 | Comunicaciones | Solo `https`; el tráfico en claro está desactivado en el sistema y en el código |
 | Página y puente | Origen propio, sin acceso a ficheros, política de contenido sin scripts de terceros |
 | Descargas | Solo de los servidores donde publica Atajo, fijados al compilar, con SHA-256 y tamaño comprobados antes de instalar. **Nada de lo que se descarga se ejecuta** |
 | Datos del usuario | Solo en el teléfono, exportables y borrables por partes |
-| Dependencias | `npm audit`: 0 vulnerabilidades conocidas el 28/12/2026. Ninguna dependencia nueva |
+| Dependencias | `npm audit`: 0 vulnerabilidades conocidas el 30/12/2026. Una dependencia nueva, solo para compilar: `rtlcss`, que da la vuelta a la hoja de estilos. No va dentro del APK |
 | Cobros | No hay ni biblioteca, ni permiso, ni producto activo |
 
-## Lo nuevo de la RC4, revisado
+## Lo nuevo de la RC5, revisado
 
 | Superficie | Qué se ha comprobado | Riesgo que queda |
 | --- | --- | --- |
-| Fichero en `main` (`datos-al-dia.yml`) | Solo llama a los flujos de la rama `datos/estable`. Permisos mínimos: escribe en las Releases de datos y en nada más. No toca el código, no publica versiones y no usa claves | Quien pueda escribir en `datos/estable` decide qué datos se publican |
-| Servidores de datos (`ATAJO_DATOS`) | Se fijan al compilar. La parte nativa rechaza otra dirección, un usuario o un puerto en ella y nombres parecidos. Con prueba | El servidor elegido ve la dirección IP y qué zona se pide |
-| Actualizar por trozos (`Deltas.java`) | El índice solo sirve para ahorrar: el fichero montado se comprueba entero con su SHA-256. Un índice que miente se descubre, y se baja completo. Con prueba | — |
-| Índice mundial de palabras y buscador en otro hilo | Datos con su huella; se leen como texto. El hilo sale de un fichero del paquete firmado | — |
-| Sitios recuperados de otras fuentes | Tres fuentes fijas por `https`. Lo que contestan se valida y se guarda como texto, con su origen y licencia | La fuente ve lo que se busca, solo cuando no hay nada en los datos propios |
-| Zonas de bajas emisiones | Contornos y normas con formato cerrado; una norma que no se entiende sale como «consulta la norma» | — |
-| Vuelta atrás de Android 16 y servicios | Un servicio que se para antes de arrancar ya no cierra la aplicación. Con prueba | — |
-| Emuladores | La clave se crea en la máquina y se pierde con ella. El APK depurable no se publica ni se entrega | — |
-| Flujos de GitHub | Los países y fechas se validan con patrones cerrados. Los registros con fallos se enseñan sin claves | Las acciones de terceros se fijan por versión, no por huella: mejora pendiente |
+| Trozos de lo descargado por la dirección (`?trozo=`) | Solo números, con tope de tamaño. El identificador y el nombre del fichero se validan antes, como hasta ahora: no se puede salir de la carpeta de regiones | — |
+| Textos en un fichero por idioma | Van dentro del paquete firmado. Los mensajes se insertan como texto y no como HTML | — |
+| Hilo de las cuentas sin conexión | Sale de un fichero del paquete. La política de contenido no ha cambiado | — |
+| Registro de la señal (`senal`) | Horas, esperas, precisión y satélites; ninguna coordenada. No sale del teléfono si no se copia, caduca a las dos semanas y se borra con un botón. Con prueba | Dice a qué horas se ha usado la aplicación |
+| Ruta y pantalla a medias (`viaje`, `ruta-en-curso`) | Solo en el teléfono. Se borran al terminar la ruta | — |
+| Registros nuevos de España | Se guarda el rótulo del local. Se descartan los que se llaman como su titular y las consultas de una sola persona | Un nombre comercial puede ser un nombre propio |
+| `datos/estable` rehace también mapas y redes | Permisos: `contents: write` en los trabajos que suben ficheros y ninguno en los demás. El borrado de ficheros viejos solo lo hace la tarea oficial, con diez días de margen y nunca de algo que esté anunciado | Quien pueda escribir en esa rama decide qué datos se publican |
+| Ventana libre y de derecha a izquierda | Cambios de aspecto en el manifiesto. Ningún componente nuevo abierto a otras aplicaciones | — |
+| Capturas y sondas en GitHub | Emuladores sin cuenta y con una clave que se crea y se pierde allí | — |
 
 ## Qué sale del teléfono
 

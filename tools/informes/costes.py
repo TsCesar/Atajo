@@ -24,7 +24,7 @@ alm = lambda g: max(0, g - 10) * 0.015
 lee = lambda m: max(0, m - 10) * 0.36
 # Supuestos por usuario activo y mes
 TES, LUG, RUT, DIR = 2400, 500, 26, 240
-print(f'''# Costes de Atajo (RC4)
+print(f'''# Costes de Atajo (RC5)
 
 Cuánto cuesta hoy, cuánto costaría crecer y qué alternativas hay. Los tamaños son los publicados el {H['fecha']}; los precios, los
 de las páginas oficiales enlazadas, consultadas entre el 22 y el 28 de diciembre de 2026, sin impuestos. Cuando un proveedor no
@@ -33,7 +33,8 @@ publica un precio, se dice. **No se ha contratado nada ni se ha activado ningún
 
 ## 1. En una página
 
-- **Hoy: 0 €.** Atajo funciona entero sin ningún servicio de pago.
+- **Hoy: 0 €.** Atajo funciona entero sin ningún servicio de pago. La RC5 no añade ninguno: idiomas, buscador y mapas que se renuevan solos salen de datos abiertos y de las máquinas gratuitas
+  que GitHub da a los repositorios públicos.
 - **Lo barato es guardar y repartir datos.** Los mapas y lugares de todo el mundo ocupan {es(gm + gl)} GB. En un almacenamiento con
   salida gratuita serían unos **{eur(alm(gm + gl))} al mes**, y cambiar de sitio no obliga a rehacerlos ([`compilacion.md`](compilacion.md)).
 - **Lo caro es depender de Google.** Enseñar fotos y valoraciones suyas a 10.000 personas costaría miles de dólares al mes, y sus
@@ -46,7 +47,7 @@ publica un precio, se dice. **No se ha contratado nada ni se ha activado ningún
 
 | Pieza | Dónde está | Coste | Límite |
 | --- | --- | --- | --- |
-| Mapas del mundo ({len(paises)} países, {es(gm, 1)} GB) | GitHub Releases | 0 € | 2 GB por fichero, 1.000 por Release. No es una red de reparto con garantías |
+| Mapas del mundo ({len(paises)} países y territorios, {es(gm, 1)} GB) | GitHub Releases | 0 € | 2 GB por fichero, 1.000 por Release. No es una red de reparto con garantías |
 | Lugares ({len(lug)} países, {es(gl, 1)} GB) | GitHub Releases | 0 € | Igual |
 | Generar los datos | GitHub Actions, repositorio público | 0 € | 6 horas por trabajo. Una generación de lugares de {H['paises_lugares']} países: {es(H['horas_lugares'], 1)} horas de máquina; los mapas de {H['paises_mapas']} países: {es(H['horas_mapas'], 1)} horas |
 | Mapa en línea | OpenFreeMap | 0 € | Sin garantía |

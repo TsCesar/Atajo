@@ -8,4 +8,5 @@
 # quedó esperando sin límite.
 # Pasada 5 (30/12/2026): la animación la hace el sistema en su proceso y aquí no se mueve nada mientras se carga (en la 4 costaba de 0,8 a 2,5 s).
 # Pasada 6 (30/12/2026): con la resolución que baja antes en una gráfica lenta, el arranque recortado y las cuentas de la ruta aligeradas.
-solo ventanas mapa-descargado entrada sin-internet-30
+# Pasada 7 (30/12/2026): en la 6, la RC5 salió en inglés, que es el idioma del emulador, y las sondas buscan los rótulos en español.
+solo ventanas mapa-descargado sin-internet-30

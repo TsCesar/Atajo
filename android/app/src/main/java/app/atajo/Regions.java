@@ -32,7 +32,7 @@ final class Regions {
     static final Pattern FILE = Pattern.compile("^[a-z0-9][a-z0-9._-]{0,63}$");
     /** Lo más que se pide de una vez: así un número disparatado no agota la memoria. */
     private static final long MAX_SLICE = 32L * 1024 * 1024;
-    private static final Pattern SLICE = Pattern.compile("^(\\d+)-(\\d+)$");
+    private static final Pattern SLICE = Pattern.compile("^(\\d{1,15})-(\\d{1,15})$");
 
     private Regions() {}
 

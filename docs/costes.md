@@ -1,4 +1,4 @@
-# Costes de Atajo (RC4)
+# Costes de Atajo (RC5)
 
 Cuánto cuesta hoy, cuánto costaría crecer y qué alternativas hay. Los tamaños son los publicados el 29/12/2026; los precios, los
 de las páginas oficiales enlazadas, consultadas entre el 22 y el 28 de diciembre de 2026, sin impuestos. Cuando un proveedor no
@@ -7,7 +7,8 @@ publica un precio, se dice. **No se ha contratado nada ni se ha activado ningún
 
 ## 1. En una página
 
-- **Hoy: 0 €.** Atajo funciona entero sin ningún servicio de pago.
+- **Hoy: 0 €.** Atajo funciona entero sin ningún servicio de pago. La RC5 no añade ninguno: idiomas, buscador y mapas que se renuevan solos salen de datos abiertos y de las máquinas gratuitas
+  que GitHub da a los repositorios públicos.
 - **Lo barato es guardar y repartir datos.** Los mapas y lugares de todo el mundo ocupan 151 GB. En un almacenamiento con
   salida gratuita serían unos **2,11 $ al mes**, y cambiar de sitio no obliga a rehacerlos ([`compilacion.md`](compilacion.md)).
 - **Lo caro es depender de Google.** Enseñar fotos y valoraciones suyas a 10.000 personas costaría miles de dólares al mes, y sus
@@ -20,9 +21,9 @@ publica un precio, se dice. **No se ha contratado nada ni se ha activado ningún
 
 | Pieza | Dónde está | Coste | Límite |
 | --- | --- | --- | --- |
-| Mapas del mundo (235 países, 140,1 GB) | GitHub Releases | 0 € | 2 GB por fichero, 1.000 por Release. No es una red de reparto con garantías |
+| Mapas del mundo (239 países y territorios, 140,1 GB) | GitHub Releases | 0 € | 2 GB por fichero, 1.000 por Release. No es una red de reparto con garantías |
 | Lugares (235 países, 10,6 GB) | GitHub Releases | 0 € | Igual |
-| Generar los datos | GitHub Actions, repositorio público | 0 € | 6 horas por trabajo. Una generación de lugares de 91 países: 20,0 horas de máquina; los mapas de 235 países: 42,4 horas |
+| Generar los datos | GitHub Actions, repositorio público | 0 € | 6 horas por trabajo. Una generación de lugares de 91 países: 20,0 horas de máquina; los mapas de todos los países: unas 50 horas. Se reparten en mes y medio, hasta seis países al día |
 | Mapa en línea | OpenFreeMap | 0 € | Sin garantía |
 | Rutas, direcciones | FOSSGIS, Photon, Nominatim y servicios oficiales | 0 € | Uso moderado |
 | Fotos y textos | Wikimedia | 0 € | Identificarse y no abusar |

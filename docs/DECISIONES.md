@@ -510,3 +510,65 @@ exactos, que ocupan decenas de megas, acierta en 46.921 de las 46.972 poblacione
 
 Una tesela de hace un mes vale casi siempre para no perderse. Esperar a la red para no enseñarla dejaba la pantalla en blanco justo con mala cobertura, que es cuando hace falta.
 Se dibuja lo guardado y, si llega algo más nuevo, se cambia.
+
+## D82 · Con un dedo en el mapa no cambia nada
+
+La biblioteca del mapa cancela el gesto en marcha al cambiar de tamaño, de estilo o de cámara. La RC4 bajaba la resolución al empezar a mover y el mapa se quedaba quieto (RC4-002). La resolución, el estilo y la cámara esperan a
+que se levante el dedo. La resolución se decide una vez, con el mapa quieto, y se recuerda por perfil: que suba y baje en cada gesto se ve peor que quedarse en un punto medio.
+
+## D83 · Las pruebas imitan el aparato, no lo cómodo
+
+Mover el mapa con el ratón, dar una posición exacta por segundo o servir ficheros sin las rarezas de la WebView hizo que la RC4 pasara sus pruebas sin funcionar. Los gestos se prueban con toques al ritmo de una mano, el Android simulado
+corta los ficheros como el de verdad y cada arreglo lleva una prueba que falla con la versión anterior.
+
+## D84 · Los trozos de lo descargado se piden por la dirección
+
+La WebView aplica la cabecera `Range` sobre lo que le da la aplicación, aunque ya vaya cortado. En vez de adivinar qué hace cada versión, el trozo va en la dirección (`?trozo=a-b`) y la respuesta es un fichero entero y pequeño.
+
+## D85 · Un hueco corto no es perder la señal
+
+Se sigue calculando la posición desde el primer segundo sin datos, pero no se avisa hasta los seis: antes de eso es lo normal en un receptor sencillo. Las posiciones se fechan con un reloj que no salta aunque cambie la hora.
+
+## D86 · La aplicación apunta cómo ha ido la señal, sin apuntar dónde
+
+La pérdida larga de GPS sin internet no se reproduce en un emulador. Se guardan las horas, las esperas, la precisión y los satélites de los últimos días, en el teléfono y sin ninguna posición, para que quien la sufra pueda enseñarla.
+
+## D87 · Primero qué se pide y después cómo se llama
+
+El buscador lee tipo, lugar y condiciones antes de comparar nombres. Si hay dos lecturas posibles, enseña las dos. Un nombre que no consta se dice: no se cambia por el más parecido en silencio.
+
+## D88 · Una errata se corrige con lo que hay al lado
+
+De un nombre mal escrito valen antes los de cerca que los que se llaman así en otro país. Solo si cerca no hay nada parecido se mira más lejos.
+
+## D89 · Textos fuera del código, con ICU y sin biblioteca
+
+Los mensajes están en un JSON por idioma con la sintaxis ICU, que entienden las herramientas de traducción. La lee un módulo propio de unas doscientas líneas con las reglas de plural del teléfono: las bibliotecas que hay pesan más que todos los textos
+de un idioma. Se carga solo el idioma elegido, antes que la aplicación. Cambiar de idioma vuelve a cargar la página en la misma pantalla.
+
+## D90 · Las traducciones sin revisar se dicen
+
+No hay presupuesto para traductores. Se han hecho con inteligencia artificial y la aplicación lo dice junto al selector de idioma. Es mejor que no tenerlas y peor que tenerlas revisadas. No se han hecho más de nueve porque nadie las iba a leer
+antes de publicarlas.
+
+## D91 · Kilómetros o millas, según las señales
+
+Las unidades son las del país por el que se circula y no las del idioma: en el Reino Unido las señales van en millas aunque el teléfono esté en español. Se puede elegir otra cosa.
+
+## D92 · Las animaciones no hacen esperar
+
+Se mueven solo la posición y la transparencia, que las lleva la gráfica. Ninguna retrasa un dato: se cortan en cuanto está listo lo que tapan. La de entrada la dibuja el sistema, en su propio proceso, para no quitarle tiempo a la carga. En Ahorro o
+si el teléfono pide menos movimiento, no hay.
+
+## D93 · Las cuentas sin conexión, en su propio hilo
+
+Una ruta larga sin red ocupaba la página segundos enteros. Rutas, direcciones y búsqueda en lo descargado van en un hilo aparte, que además conserva lo leído. La ruta se busca desde los dos extremos a la vez.
+
+## D94 · Los mapas se rehacen por su edad y no por el calendario
+
+GitHub no garantiza que una tarea programada salga a su hora ni que salga. Cada día se mira qué es lo más viejo y se rehace lo que quepa en unas horas de máquina gratuita. Si un día falla, sale al siguiente. Lo que encoge, va hacia atrás o no
+está entero no se anuncia, y se guardan tres generaciones.
+
+## D95 · Lo que solo tiene dirección se publica diciendo que es aproximado
+
+Un bar del registro oficial sin coordenadas existe igual. Se sitúa en su portal, en su calle o en su pueblo con el callejero abierto, y la ficha dice cuál. Si no se sabe ni el pueblo, no se publica.

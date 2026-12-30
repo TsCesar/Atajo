@@ -22,15 +22,23 @@
 
 Android no usa bibliotecas: solo el framework de la plataforma (sin AndroidX ni Google Play Services). Los avisos de licencia completos van en `web/public/licencias.txt`, que la app muestra en **Ajustes → De dónde salen los datos → Licencias**.
 
-`npm audit`: 0 vulnerabilidades (28 de diciembre de 2026, RC4), también en las de desarrollo. **La RC4 añade una biblioteca a la
-aplicación, la de los husos horarios:** los horarios de otros países se leían con el reloj del teléfono. Hay versiones menores más nuevas de MapLibre, Playwright y TypeScript; se dejan para después de la entrega porque no
-corrigen nada que afecte a Atajo.
+`npm audit`: 0 vulnerabilidades (30 de diciembre de 2026, RC5), también en las de desarrollo. **La RC5 no añade ninguna biblioteca a la aplicación.** Los mensajes, los plurales y las
+fechas de cada idioma los resuelve un módulo propio con lo que ya trae el teléfono. Hay versiones menores más nuevas de MapLibre, Playwright y TypeScript; no corrigen nada que afecte a Atajo.
+
+### Datos de otros proyectos que van dentro
+
+| Dato | Licencia | Para qué |
+| --- | --- | --- |
+| [iD Tagging Schema](https://github.com/openstreetmap/id-tagging-schema) | ISC | Palabras de cada tipo de sitio en 66 idiomas (`vocabulario.txt`) |
+| [Organic Maps](https://github.com/organicmaps/organicmaps), lista de categorías | Apache-2.0 | Lo mismo |
+| Nombres de ciudades y regiones en otros idiomas ([Overture Maps](https://docs.overturemaps.org/attribution/), Wikidata y [GeoNames](https://www.geonames.org)) | ODbL, CC0 y CC BY 4.0 | Encontrar «Londen» o «Мадрид» (`nombres.json`) y rotular en cada idioma (`sitios/`) |
 
 ## Desarrollo y pruebas (no van en el APK)
 
 | Paquete o herramienta | Versión usada | Licencia | Para qué |
 | --- | --- | --- | --- |
 | [esbuild](https://esbuild.github.io) | 0.28.2 | MIT | Empaquetar la web |
+| [rtlcss](https://rtlcss.com) | 4.6.0 | MIT | Dar la vuelta a la hoja de estilos para los idiomas de derecha a izquierda |
 | [TypeScript](https://www.typescriptlang.org) | 7.0.2 | Apache-2.0 | Comprobar tipos |
 | [playwright-core](https://playwright.dev) | 1.66.0 | Apache-2.0 | Pruebas de navegador y banco de rendimiento |
 | `@types/node` | 26.6.12 | MIT | Tipos de Node |

@@ -1,14 +1,16 @@
-# Hoja de ruta tras la RC4
+# Hoja de ruta tras la RC5
 
-Por orden. Cada punto dice qué hace falta para empezarlo. Lo que ya está hecho se ve en [`incidencias-rc4.md`](historico/incidencias-rc4.md).
+Por orden. Cada punto dice qué hace falta para empezarlo. Lo que ya está hecho se ve en el [registro de incidencias](incidencias-rc5.md).
 
 ## 1. Antes de llamarla estable
 
 | Qué | Necesita |
 | --- | --- |
+| Pasar el [protocolo de la RC5](protocolo-rc5.md) en el aparato donde falló la RC4 y en otro distinto | Una mañana, y una hora aparte para el GPS sin internet |
 | Pasar el [protocolo de aparatos](protocolo-dispositivos.md): teléfonos de tres marcas, uno modesto y una tablet | Una persona con los aparatos. Un día |
 | Pasar el [protocolo de carretera](protocolo-carretera.md): túneles, zonas sin cobertura, viaje sin conexión, eléctrico y autocaravana | Un coche. Dos o tres jornadas |
 | Revisar con transportistas diez rutas que conozcan, con sus gálibos y sus prohibiciones | Uno o dos transportistas |
+| Que alguien que hable cada idioma lo revise, empezando por las indicaciones habladas ([inventario](idiomas.md)) | Una persona por idioma |
 | Revisar los [textos de privacidad](privacidad.md) y las condiciones de cada servicio | Asesoría legal |
 | Fusionar en `main` y publicar la Release 2.0.0 | **Autorización**, después de lo anterior |
 
@@ -27,18 +29,19 @@ El detalle, con las fechas de cada requisito, está en [`google-play.md`](google
 
 | Qué | Por qué | Necesita |
 | --- | --- | --- |
-| Rehacer los mapas cada pocos meses, por continentes | Los lugares ya se actualizan solos; los mapas y las rutas, no | Un servidor propio, o muchas horas de máquinas gratuitas |
-| Más registros oficiales: Comunitat Valenciana, Galicia, Canarias, el turismo de Portugal y más ciudades de Italia, Alemania, Estados Unidos y Japón | Es lo que más mejora el buscador: donde hay registro, los sitios están; donde no, falta más de la mitad de los negocios pequeños | Trabajo por registro y servidores que contesten |
+| Rehacer los mapas más deprisa | Ya se rehacen solos, pero la vuelta al mundo lleva mes y medio | Un servidor propio |
+| Más registros oficiales: Galicia, Murcia, Extremadura, Asturias, el turismo de Portugal y más ciudades de Italia, Alemania, Estados Unidos y Japón | Es lo que más mejora el buscador: donde hay registro, los sitios están; donde no, falta más de la mitad de los negocios pequeños | Trabajo por registro y servidores que contesten |
 | Registro oficial de recarga y zonas de bajas emisiones de la DGT | En España pocos cargadores dicen su potencia; en Francia y Alemania, con su registro, la mayoría | Leerlos desde una máquina en España: a GitHub no le contestan |
 | Actualizar con las diferencias diarias de OpenStreetMap | Cierres y horarios antes de un mes | Un servidor propio con el planeta |
 | Desplegar el servidor de avisos con moderación | Que un cierre avisado lo vean los demás | Servidor (desde unos euros al mes) y una persona que modere |
-| Calendario de camiones de 2027 | Lo publica la DGT entre enero y febrero | La tarea mensual lo mira sola |
+| Calendario de camiones de 2027 | Lo publica la DGT entre enero y febrero | La tarea diaria lo mira cada seis días en enero y febrero |
 
 ## 4. Buscador
 
 - Cadenas con varios locales en la misma ciudad: aprender cuál suele elegir cada uno, solo en su teléfono.
 - Erratas en japonés, chino, coreano, árabe, hebreo y tailandés.
 - Portales con fuente oficial en más países.
+- Jerga de otros idiomas, con personas de cada sitio.
 - Repetir el banco con casos nuevos en cada versión: los de esta ya se han mirado.
 
 ## 5. Atajo Truck como producto
@@ -58,7 +61,7 @@ Requisitos y trabajo de cada una, en [`plataformas.md`](plataformas.md).
    Play.
 2. **iPhone**: hace falta un Mac y la cuenta de Apple (99 $ al año).
 3. **CarPlay**: después, con el permiso de Apple.
-4. Otros idiomas y millas.
+4. **Más idiomas**: portugués de Brasil, uno que se escriba de derecha a izquierda y los más hablados que faltan ([lista](idiomas.md#lo-que-falta)). Cada uno es un fichero.
 
 ## 7. Explore
 

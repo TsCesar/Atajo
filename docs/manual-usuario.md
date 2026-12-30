@@ -1,4 +1,4 @@
-# Manual de uso de Atajo 2.0 (RC4)
+# Manual de uso de Atajo 2.0 (RC5)
 
 ## Buscar
 
@@ -7,9 +7,13 @@ Toca **¿Adónde vamos?**, escribe como hablas y pulsa **Buscar** o Intro. No ha
 | Escribes | Pasa |
 | --- | --- |
 | Un tipo de sitio: «veterinarios», «farmacias abiertas ahora», «restaurantes italianos en León», «parkings en Madrid», «cargadores eléctricos en Francia» | Se abren a la vez el mapa y una lista, del más cercano al más lejano |
-| Un sitio: «Karting GP de León», «Lion Crep», «sagrada famila» (las erratas no importan) | Si no hay duda, su ficha. Si hay varios que se llaman así, salen todos y eliges tú |
+| Algo que se puede entender de dos maneras: «chinos» | Restaurantes y bazares, cada uno con lo que tienes cerca. Se cambia con un toque |
+| Un sitio que no sabes cómo se llama: «bar de Barrillos de Curueño», «gasolinera de la A-6», «restaurante cerca de la catedral» | Los que hay allí, también en una aldea o a pie de una carretera |
+| Un sitio: «Karting León», «Lion Crep», «sagrada famila» (las erratas no importan: primero se mira lo que tienes al lado) | Si no hay duda, su ficha. Si hay varios que se llaman así, salen todos y eliges tú. Si nada se llama así, lo dice |
 | Una dirección, un código postal o unas coordenadas | Ese punto |
 | «Qué ver en Córdoba» | La guía de Córdoba |
+
+**En cualquier idioma.** «Pharmacy near me», «Apotheke in Berlin» o «薬局» funcionan aunque tengas Atajo en español.
 
 **Los de otros países salen aparte**, agrupados por país, detrás de los de aquí. Si escribes el país o la ciudad («León, México»), se busca allí.
 
@@ -27,7 +31,7 @@ En la lista de un tipo de sitio:
 
 ## La ficha de un sitio
 
-Dirección, teléfono, web, horario y si está abierto. Debajo, cómo de segura es la información:
+Dirección, teléfono, web, horario y si está abierto. Si solo se sabe en qué calle o en qué pueblo está, dice que la ubicación es aproximada. Debajo, cómo de segura es la información:
 
 | Dice | Significa |
 | --- | --- |
@@ -88,6 +92,8 @@ El botón grande del inicio y del menú. Puedes mirar **Alrededor**, en **Todo e
 **Otro lugar** de cualquier país. Hay secciones (imprescindibles, museos, naturaleza, en familia, rutas a pie, poco conocidos) y un filtro
 **Por tipo de sitio**: castillos, iglesias, bodegas, miradores, playas…
 
+Desde el buscador también se llega a la guía de cualquier sitio del mundo: «Torre Eiffel», «museos de Roma», «qué ver en Kioto».
+
 En cada ficha: fotos con su autor y licencia, historia, por qué ir, horario, precio si se conoce, cuánto suele durar la visita y la guía por voz
 (**Escuchar**). Donde no hay foto sale un dibujo, nunca la foto de otro sitio. Marca los sitios como **pendientes** o **visitados** y agrúpalos en
 colecciones en **Mis sitios**.
@@ -100,13 +106,21 @@ Elige una o varias ciudades, los días, cuánta gente vais, el presupuesto, el r
 tiempos calculados por la calle, los horarios de ese día de la semana, comidas, descansos y el gasto que se va acumulando. Con **Accesible en silla
 de ruedas** quita lo que se sabe que no lo es y avisa de lo que no se sabe.
 
-Puedes añadir cualquier sitio, quitarlo, cambiarlo de hora o de día y **Ordenar el día**. Se comparte como texto, se lleva a otra aplicación (GPX)
+Mientras lo prepara ves lo que va haciendo y puedes cancelar.
+
+Puedes añadir cualquier sitio y cambiarlo de día. **Arrastra una visita por el asa** para cambiar el orden, o quítala con la papelera: si te equivocas, **Deshacer**. Las horas se vuelven a
+calcular. **Ordenar el día** lo hace por ti.
+
+**El día del viaje**, al llegar a cada visita la ruta se para y te enseña el sitio: qué es, su historia y el horario. Sigues a la siguiente cuando quieras.
+
+El viaje se comparte como texto, se lleva a otra aplicación (GPX)
 o se guarda para usarlo sin conexión: lo encontrarás en **Qué ver cerca**.
 
 ## Mapas sin conexión
 
-**Ajustes › Mapas y descargas › Mapas sin conexión.** Busca un país, una región, una provincia o un municipio, o elige el corredor de tu ruta,
-lo que se ve en el mapa o varios países. Es una sola descarga: puedes pausarla, sigue con la pantalla apagada y, si quieres, solo con wifi.
+En el menú, en el menú completo o en **Ajustes › Mapas y descargas**. Busca un país, una región, una provincia o un municipio, o elige el corredor de tu ruta,
+lo que se ve en el mapa o varios países. Es una sola descarga y se ve por dónde va: puedes pausarla, sigue con la pantalla apagada y, si quieres, solo con wifi. Los sitios se encuentran por su nombre en
+cualquier idioma, y un pueblo que no está en la lista te lleva a su zona. Si de un territorio no hay mapa, lo dice.
 
 - Con dos países vecinos descargados puedes calcular rutas que los crucen, con paradas en cada uno. Si no se puede, lo dice.
 - **Comprobar** revisa que lo descargado esté bien y, si algo se ha estropeado, lo repara.
@@ -128,10 +142,20 @@ Apariencia, Privacidad y permisos, Almacenamiento y rendimiento, e Información 
 | --- | --- |
 | El mapa va a tirones | Almacenamiento y rendimiento › Gráficos del mapa › Máxima fluidez. En automático lo baja solo si lo nota |
 | La ruta se corta con la pantalla apagada | Navegación: avisa si el ahorro de batería puede pararla y te lleva a cambiarlo |
-| La posición falla | Navegación › Diagnóstico de ubicación |
+| La posición falla | Navegación › Diagnóstico de ubicación. Dice qué pasa y cómo ha ido la señal los últimos días; **Copiar el informe** sirve para pedir ayuda y no lleva por dónde has pasado |
 | Quieres llevarte tus datos o borrarlos | Privacidad y permisos. No hay cuentas ni publicidad |
 
 Todo está incluido y no hay nada que comprar.
+
+## Idioma
+
+Atajo sale en el idioma del teléfono, si lo tiene. Se cambia en **Ajustes › General**: español, inglés (también de Estados Unidos), francés, alemán, italiano, portugués, catalán, gallego
+y euskera. Cambian los textos, la voz y los nombres del mapa. Los kilómetros o las millas van con las señales del país por el que circulas, y también se pueden elegir. Salvo el
+español, **las traducciones no las ha revisado todavía ninguna persona que hable el idioma**.
+
+## Movimiento
+
+Las animaciones siguen lo que tengas puesto en el teléfono. En **Ajustes › Apariencia** se pueden reducir o quitar.
 
 ## Desde otras aplicaciones
 

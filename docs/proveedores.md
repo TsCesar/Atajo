@@ -1,6 +1,6 @@
 # Proveedores de datos y servicios
 
-Qué usa Atajo, con qué licencia, qué recibe y qué pasa si falla. Condiciones consultadas entre el 22 y el 28 de diciembre de 2026
+Qué usa Atajo, con qué licencia, qué recibe y qué pasa si falla. Condiciones consultadas entre el 22 y el 30 de diciembre de 2026
 en las páginas oficiales; hay que volver a mirarlas antes de una distribución comercial. En la aplicación no se enseñan estos
 nombres durante el uso: solo donde la licencia obliga (el mapa, las fotos y **Acerca de Atajo**) y en el diagnóstico.
 
@@ -11,6 +11,9 @@ Se generan en GitHub Actions y se publican en Releases de datos del repositorio.
 | Dato | Fuentes | Licencia del resultado |
 | --- | --- | --- |
 | Lugares por país | OpenStreetMap, Overture Maps (Meta, Microsoft, Foursquare, AllThePlaces y otros), registros oficiales de 14 países y centros públicos de salud de 49 de África, Wikidata, OurAirports | ODbL 1.0 |
+| Callejero para situar los registros que solo dan la dirección | Overture Maps, tema «addresses» (en España, los portales del Instituto Geográfico Nacional) | No se publica: solo el punto de cada sitio, y si es del portal, de la calle o del pueblo |
+| Palabras del buscador en otros idiomas | iD Tagging Schema (ISC) y Organic Maps (Apache 2.0), dentro de la aplicación | Las suyas |
+| Nombres de ciudades y regiones en otros idiomas | Overture Maps, Wikidata y GeoNames, dentro de la aplicación | ODbL, CC0 y CC BY 4.0 |
 | Índice mundial de palabras | Los nombres de los paquetes de lugares | ODbL 1.0 |
 | Mapas, rutas y búsqueda sin conexión | OpenStreetMap (extractos de Geofabrik y de OpenStreetMap Francia), esquema OpenMapTiles | ODbL 1.0; esquema, CC BY 4.0 |
 | Redes internacionales | OpenStreetMap | ODbL 1.0 |
@@ -52,7 +55,8 @@ ellos y no lleva ninguna clave dentro.
 | OpenTripMap | Sus datos salen de OpenStreetMap y Wikidata, que Atajo ya usa directamente, y su servicio exige clave |
 | Wikivoyage | Textos por ciudad, no por sitio: no encaja en una ficha sin copiar párrafos largos |
 | Registro oficial de puntos de recarga y zonas de bajas emisiones de la DGT | Los servidores que los publican no contestan a GitHub (403 y 502). Se respeta y se usa lo de OpenStreetMap ([`integraciones.md`](integraciones.md)) |
-| Registro de turismo de Portugal | Su servidor contesta 403 a la descarga automática: no se usa |
+| Registro de turismo de Portugal y datos abiertos de Alcobendas | Sus servidores contestan 403 a la descarga automática: no se usan |
+| Registros de Galicia, Murcia, Tenerife, Extremadura y Asturias, y el Catastro | Sus servidores no contestan a GitHub. Los de Navarra sí, por su infraestructura de datos espaciales |
 | Buscadores web (Google, Bing) | Sus condiciones no permiten leer los resultados con un programa, y sus servicios de pago quedan fuera del presupuesto. Para descubrir sitios se usan registros y Wikipedia |
 
 ## 4. Reglas que se cumplen

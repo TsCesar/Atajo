@@ -20,7 +20,7 @@ diagnóstico (Ajustes › Información de la aplicación) se copia entero con un
 | Tablet de 7 u 8 pulgadas y otra de 10 o más | Menús, tamaños y horizontal |
 | Una con tres botones abajo y otra con gestos | Que nada quede tapado |
 
-Instala `Atajo-2.0.0-RC4-eval.apk` (va aparte y no toca la tuya) o `Atajo-2.0.0-RC4.apk` encima de la que tengas.
+Instala `Atajo-2.0.0-RC5-eval.apk` (va aparte y no toca la tuya) o `Atajo-2.0.0-RC5.apk` encima de la que tengas.
 
 ## A. Imprescindibles
 

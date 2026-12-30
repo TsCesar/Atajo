@@ -2,12 +2,55 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones según [SemVer](https://semver.org/lang/es/).
 
+## [2.0.0-RC5] — 30/12/2026 (candidata, rama `develop/v2.0-rc5`, sin publicar)
+
+Sale de probar la RC4 en una tablet de verdad, donde fallaron 33 cosas, seis de ellas graves. Pasa sus pruebas automáticas, también en diez emuladores de Android 7 a 16.
+**Todavía no se ha usado en ningún aparato** ([qué comprobar](docs/protocolo-rc5.md)). `versionCode` 20005, firmada con la clave de la 1.0. El estado de cada incidencia, en el
+[registro](docs/incidencias-rc5.md).
+
+### Corregido
+
+- **El mapa no se movía con el dedo ni ampliaba con dos**, y los iconos se veían borrosos: la RC4 cambiaba la resolución al tocarlo, y eso cancelaba el gesto. Ahora nada cambia mientras hay un
+  dedo en el mapa.
+- **El mapa descargado se veía en blanco sin conexión**, y la búsqueda sin conexión leía datos cortados, en cualquier Android de verdad. También en la RC2, la RC3 y la RC4.
+- **«Sin señal GPS» sin haberla perdido.** Avisaba a los dos segundos sin posición, tiraba las buenas si cambiaba la hora del teléfono y reiniciaba el receptor al empezar una ruta.
+- La aplicación iba más lenta que la RC3: menos trabajo en cada imagen del mapa, y rutas, direcciones y búsquedas sin conexión fuera del hilo de la pantalla.
+- En ventana flotante o al minimizar, la pantalla no se ajustaba hasta tocarla.
+- Al volver de una opción de Ajustes, de una ficha o de otra aplicación, se empezaba desde arriba. Ahora se sigue donde se estaba.
+- Tabla desalineada en «Cómo aciertan tus viajes».
+- «Karting de Valdesogo» o «bar de Barrillos del Curueño» daban cualquier cosa que se pareciera en las letras.
+- Una errata en el nombre de un negocio de al lado llevaba a otro país.
+
+### Añadido
+
+- **Nueve idiomas**: español, inglés (también el de Estados Unidos), francés, alemán, italiano, portugués, catalán, gallego y euskera, en textos, voz, órdenes y avisos. Preparado para los que se
+  escriben de derecha a izquierda. Salvo el español, sin revisar por nadie que lo hable ([inventario](docs/idiomas.md)).
+- **Buscar como se habla, en 66 idiomas**: tipo, lugar y condiciones; palabras de la calle; aldeas y carreteras; y si puede ser dos cosas, las dos.
+- **Turismo de cualquier país** desde donde estés: monumentos, ciudades, regiones y tipos.
+- **Itinerarios que se arrastran**, con papelera y deshacer, y **modo de llegada**: al llegar a cada visita, la ruta espera y enseña el sitio.
+- **Mapas sin conexión también en el menú completo**, con la descarga a la vista. Los territorios se encuentran por su nombre en cualquier idioma. Cuatro más, 239 en total.
+- **Animación de entrada**: la línea del icono se dibuja y forma el icono. Y al cambiar de pantalla, al preparar un viaje, al empezar a navegar y al abrir la guía. No hacen esperar, y se pueden quitar.
+- **Cómo ha ido la señal**: horas, esperas y satélites de los últimos días, sin posiciones, para copiar y pedir ayuda.
+- Kilómetros o millas, según las señales de cada país.
+
+### Cambiado
+
+- **Ajustes** con las tarjetas de la RC3 y las doce categorías de la RC4.
+- Calcular una ruta sin conexión, entre tres y seis veces más rápido.
+- La guía ya vista se abre al momento.
+- Si se cierra una ruta a medias se conserva su camino, también tras cerrar la aplicación.
+
+### Datos publicados
+
+- **Los mapas, las carreteras, las redes entre países, las restricciones de camión y las palabras del buscador se rehacen solos**, sin servidores de pago ([cómo](docs/live-places.md#lo-demás-que-se-actualiza-solo)).
+- Diez registros más de España. Los establecimientos de los que solo se sabe la dirección se sitúan con el callejero abierto, y la ficha dice que es aproximado.
+
 ## [2.0.0-RC4] — 29/12/2026 (candidata, rama `develop/v2.0-rc4`, sin publicar)
 
 Candidata: compilada y probada con pruebas automáticas, en un Android simulado, en nueve emuladores de Android 7 a 16 y con datos reales.
 **Pendiente de pruebas en teléfonos, coches y camiones** ([aparatos](docs/protocolo-dispositivos.md), [carretera](docs/protocolo-carretera.md)).
 `versionCode` 20004, firmada con la clave de la 1.0. APK de evaluación aparte (`app.atajo.eval`). No se cobra nada. El estado de las 48
-incidencias del encargo, en [`incidencias-rc4.md`](docs/incidencias-rc4.md).
+incidencias del encargo, en [`incidencias-rc4.md`](docs/historico/incidencias-rc4.md).
 
 ### Datos publicados (Releases de datos, aparte de la app)
 
@@ -314,7 +357,7 @@ Candidata a versión: compilada y probada en navegador y Android simulado; **pen
 - En móviles de 360 px de ancho, «Añadir parada» se salía de la tarjeta de propuesta.
 - Una consulta de paradas empezada antes de desactivarlas podía acabar en una tarjeta.
 - Un plan de la Navigation API podía arrancar por culpa de una petición anterior.
-- La medida de memoria en tablet: la subida de 20,9 a 39,3 MB era basura sin recoger; la memoria viva no ha subido (ver `docs/rendimiento.md`).
+- La medida de memoria en tablet: la subida de 20,9 a 39,3 MB era basura sin recoger; la memoria viva no ha subido (ver `docs/historico/rendimiento-rc4.md`).
 
 ## [2.0.0] — en desarrollo (rama `develop/v2.0`, sin publicar)
 
