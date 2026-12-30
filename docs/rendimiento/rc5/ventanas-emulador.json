@@ -1,0 +1,1032 @@
+[
+ {
+  "aparato": "movil-android15",
+  "version": "rc4",
+  "codigo": "ef61473",
+  "filas": [
+   {
+    "title": "recién abierta",
+    "ms": 350,
+    "bien": true
+   },
+   {
+    "title": "cambia el tamaño de la pantalla (de plegada a desplegada, o al arrastrar el borde de una ventana)",
+    "ms": 504,
+    "bien": true,
+    "info": "más pequeña: 610 ms; como antes: 504 ms"
+   },
+   {
+    "title": "se gira, y se vuelve a girar",
+    "ms": 136,
+    "bien": true,
+    "info": "tumbada: 3015 ms; de pie: 136 ms"
+   },
+   {
+    "title": "minimizar sin ruta diez segundos, y volver",
+    "ms": 3290,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "minimizar sin ruta, con Android pidiendo memoria, y volver",
+    "ms": 2669,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "se empieza una ruta",
+    "ms": 288,
+    "bien": true
+   },
+   {
+    "title": "minimizar en ruta: la ventana flotante se ajusta sola",
+    "ms": 869,
+    "bien": true,
+    "info": "ventana flotante de 400×533 píxeles; sigue en ruta: true"
+   },
+   {
+    "title": "y tocándola",
+    "ms": 106,
+    "bien": true,
+    "info": "400×533 píxeles"
+   },
+   {
+    "title": "volver a la aplicación desde la ventana flotante",
+    "ms": 2212,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "en ruta, pantalla apagada quince segundos y encendida",
+    "ms": 1659,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "pantalla partida o ventana libre",
+    "ms": 83,
+    "bien": true,
+    "info": "antes 577×1080, ahora 577×1080 en 83 ms y 577×1080 en 30 ms "
+   }
+  ]
+ },
+ {
+  "aparato": "movil-android15",
+  "version": "rc4",
+  "codigo": "3c5f9c8",
+  "filas": [
+   {
+    "title": "recién abierta",
+    "ms": 327,
+    "bien": true
+   },
+   {
+    "title": "cambia el tamaño de la pantalla (de plegada a desplegada, o al arrastrar el borde de una ventana)",
+    "ms": 1641,
+    "bien": true,
+    "info": "más pequeña: 2285 ms; como antes: 1641 ms"
+   },
+   {
+    "title": "se gira, y se vuelve a girar",
+    "ms": 1284,
+    "bien": true,
+    "info": "tumbada: 1700 ms; de pie: 1284 ms"
+   },
+   {
+    "title": "minimizar sin ruta diez segundos, y volver",
+    "ms": 3988,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "minimizar sin ruta, con Android pidiendo memoria, y volver",
+    "ms": 4697,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "se empieza una ruta",
+    "ms": 195,
+    "bien": true
+   },
+   {
+    "title": "minimizar en ruta: la ventana flotante se ajusta sola",
+    "ms": 1005,
+    "bien": true,
+    "info": "ventana flotante de 400×533 píxeles; sigue en ruta: true"
+   },
+   {
+    "title": "y tocándola",
+    "ms": 122,
+    "bien": true,
+    "info": "400×533 píxeles"
+   },
+   {
+    "title": "volver a la aplicación desde la ventana flotante",
+    "ms": 2458,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "en ruta, pantalla apagada quince segundos y encendida",
+    "ms": 1999,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "pantalla partida o ventana libre",
+    "ms": 77,
+    "bien": true,
+    "info": "antes 577×1080, ahora 577×1080 en 77 ms y 577×1080 en 38 ms "
+   }
+  ]
+ },
+ {
+  "aparato": "movil-android15",
+  "version": "rc5",
+  "codigo": "ef61473",
+  "filas": [
+   {
+    "title": "recién abierta",
+    "ms": 809,
+    "bien": true
+   },
+   {
+    "title": "cambia el tamaño de la pantalla (de plegada a desplegada, o al arrastrar el borde de una ventana)",
+    "ms": 1278,
+    "bien": true,
+    "info": "más pequeña: 643 ms; como antes: 1278 ms"
+   },
+   {
+    "title": "se gira, y se vuelve a girar",
+    "ms": 1010,
+    "bien": true,
+    "info": "tumbada: 852 ms; de pie: 1010 ms"
+   },
+   {
+    "title": "minimizar sin ruta diez segundos, y volver",
+    "ms": 2268,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "minimizar sin ruta, con Android pidiendo memoria, y volver",
+    "ms": 3167,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "se empieza una ruta",
+    "bien": false,
+    "bad": [
+     "page.waitForSelector: Timeout 30000ms exceeded."
+    ]
+   },
+   {
+    "title": "minimizar en ruta: la ventana flotante se ajusta sola",
+    "ms": 25,
+    "bien": false,
+    "bad": [
+     "no hay ventana flotante"
+    ],
+    "info": "SIN ventana flotante de 1080×2400 píxeles; sigue en ruta: false"
+   },
+   {
+    "title": "y tocándola",
+    "ms": 25,
+    "bien": true,
+    "info": "1080×2400 píxeles"
+   },
+   {
+    "title": "volver a la aplicación desde la ventana flotante",
+    "ms": 1384,
+    "bien": false,
+    "bad": [
+     "ha perdido la ruta"
+    ],
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "en ruta, pantalla apagada quince segundos y encendida",
+    "ms": 850,
+    "bien": false,
+    "bad": [
+     "ha perdido la ruta"
+    ],
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "pantalla partida o ventana libre",
+    "ms": 26,
+    "bien": true,
+    "info": "antes 604×1080, ahora 604×1080 en 26 ms y 604×1080 en 32 ms "
+   }
+  ]
+ },
+ {
+  "aparato": "movil-android15",
+  "version": "rc5",
+  "codigo": "3c5f9c8",
+  "filas": [
+   {
+    "title": "recién abierta",
+    "ms": 300,
+    "bien": true
+   },
+   {
+    "title": "cambia el tamaño de la pantalla (de plegada a desplegada, o al arrastrar el borde de una ventana)",
+    "ms": 1298,
+    "bien": true,
+    "info": "más pequeña: 3717 ms; como antes: 1298 ms"
+   },
+   {
+    "title": "se gira, y se vuelve a girar",
+    "ms": 1697,
+    "bien": true,
+    "info": "tumbada: 1530 ms; de pie: 1697 ms"
+   },
+   {
+    "title": "minimizar sin ruta diez segundos, y volver",
+    "ms": 3271,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "minimizar sin ruta, con Android pidiendo memoria, y volver",
+    "ms": 4421,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "se empieza una ruta",
+    "ms": 110,
+    "bien": true
+   },
+   {
+    "title": "minimizar en ruta: la ventana flotante se ajusta sola",
+    "ms": 1084,
+    "bien": true,
+    "info": "ventana flotante de 604×805 píxeles; sigue en ruta: true"
+   },
+   {
+    "title": "y tocándola",
+    "ms": 202,
+    "bien": true,
+    "info": "604×805 píxeles"
+   },
+   {
+    "title": "volver a la aplicación desde la ventana flotante",
+    "ms": 2851,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "en ruta, pantalla apagada quince segundos y encendida",
+    "ms": 2716,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "pantalla partida o ventana libre",
+    "ms": 69,
+    "bien": true,
+    "info": "antes 604×1080, ahora 604×1080 en 69 ms y 604×1080 en 58 ms "
+   }
+  ]
+ },
+ {
+  "aparato": "movil-android15",
+  "version": "rc5",
+  "codigo": "e288d64",
+  "filas": [
+   {
+    "title": "recién abierta",
+    "ms": 588,
+    "bien": true
+   },
+   {
+    "title": "cambia el tamaño de la pantalla (de plegada a desplegada, o al arrastrar el borde de una ventana)",
+    "ms": 683,
+    "bien": true,
+    "info": "más pequeña: 5943 ms; como antes: 683 ms"
+   },
+   {
+    "title": "se gira, y se vuelve a girar",
+    "ms": 1721,
+    "bien": true,
+    "info": "tumbada: 2977 ms; de pie: 1721 ms"
+   },
+   {
+    "title": "minimizar sin ruta diez segundos, y volver",
+    "ms": 4500,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "minimizar sin ruta, con Android pidiendo memoria, y volver",
+    "ms": 5699,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "se empieza una ruta",
+    "ms": 1337,
+    "bien": true
+   },
+   {
+    "title": "minimizar en ruta: la ventana flotante se ajusta sola",
+    "ms": 2559,
+    "bien": true,
+    "info": "ventana flotante de 604×805 píxeles; sigue en ruta: true"
+   },
+   {
+    "title": "y tocándola",
+    "ms": 114,
+    "bien": true,
+    "info": "604×805 píxeles"
+   },
+   {
+    "title": "volver a la aplicación desde la ventana flotante",
+    "ms": 4448,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "en ruta, pantalla apagada quince segundos y encendida",
+    "ms": 2724,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "pantalla partida o ventana libre",
+    "ms": 260,
+    "bien": true,
+    "info": "antes 604×1080, ahora 604×1080 en 260 ms y 604×1080 en 63 ms "
+   }
+  ]
+ },
+ {
+  "aparato": "tablet13-android16",
+  "version": "rc5",
+  "codigo": "ef61473",
+  "filas": [
+   {
+    "title": "recién abierta",
+    "ms": 353,
+    "bien": true
+   },
+   {
+    "title": "cambia el tamaño de la pantalla (de plegada a desplegada, o al arrastrar el borde de una ventana)",
+    "ms": 913,
+    "bien": true,
+    "info": "más pequeña: 1602 ms; como antes: 913 ms"
+   },
+   {
+    "title": "se gira, y se vuelve a girar",
+    "ms": 2073,
+    "bien": true,
+    "info": "tumbada: 1492 ms; de pie: 2073 ms"
+   },
+   {
+    "title": "minimizar sin ruta diez segundos, y volver",
+    "ms": 4524,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "minimizar sin ruta, con Android pidiendo memoria, y volver",
+    "ms": 5375,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "se empieza una ruta",
+    "bien": false,
+    "bad": [
+     "page.waitForSelector: Timeout 30000ms exceeded."
+    ]
+   },
+   {
+    "title": "minimizar en ruta: la ventana flotante se ajusta sola",
+    "ms": 22,
+    "bien": false,
+    "bad": [
+     "no hay ventana flotante"
+    ],
+    "info": "SIN ventana flotante de 2560×1600 píxeles; sigue en ruta: false"
+   },
+   {
+    "title": "y tocándola",
+    "ms": 22,
+    "bien": true,
+    "info": "2560×1600 píxeles"
+   },
+   {
+    "title": "volver a la aplicación desde la ventana flotante",
+    "ms": 2011,
+    "bien": false,
+    "bad": [
+     "ha perdido la ruta"
+    ],
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "en ruta, pantalla apagada quince segundos y encendida",
+    "ms": 1090,
+    "bien": false,
+    "bad": [
+     "ha perdido la ruta"
+    ],
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "pantalla partida o ventana libre",
+    "ms": 23,
+    "bien": true,
+    "info": "antes 960×1440, ahora 960×1440 en 23 ms y 960×1440 en 41 ms "
+   }
+  ]
+ },
+ {
+  "aparato": "tablet13-android16",
+  "version": "rc5",
+  "codigo": "3c5f9c8",
+  "filas": [
+   {
+    "title": "recién abierta",
+    "ms": 363,
+    "bien": true
+   },
+   {
+    "title": "cambia el tamaño de la pantalla (de plegada a desplegada, o al arrastrar el borde de una ventana)",
+    "ms": 6796,
+    "bien": false,
+    "bad": [
+     "el mapa sale deformado (1.17 y 1.05)"
+    ],
+    "info": "más pequeña: 1152 ms; como antes: 6796 ms"
+   },
+   {
+    "title": "se gira, y se vuelve a girar",
+    "ms": 3250,
+    "bien": true,
+    "info": "tumbada: 2750 ms; de pie: 3250 ms"
+   },
+   {
+    "title": "minimizar sin ruta diez segundos, y volver",
+    "ms": 6728,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "minimizar sin ruta, con Android pidiendo memoria, y volver",
+    "ms": 7226,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "se empieza una ruta",
+    "ms": 310,
+    "bien": true
+   },
+   {
+    "title": "minimizar en ruta: la ventana flotante se ajusta sola",
+    "ms": 2302,
+    "bien": true,
+    "info": "ventana flotante de 693×520 píxeles; sigue en ruta: true"
+   },
+   {
+    "title": "y tocándola",
+    "ms": 301,
+    "bien": true,
+    "info": "693×520 píxeles"
+   },
+   {
+    "title": "volver a la aplicación desde la ventana flotante",
+    "ms": 4736,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "en ruta, pantalla apagada quince segundos y encendida",
+    "ms": 3953,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "pantalla partida o ventana libre",
+    "ms": 484,
+    "bien": true,
+    "info": "antes 960×1440, ahora 960×1440 en 484 ms y 960×1440 en 459 ms "
+   }
+  ]
+ },
+ {
+  "aparato": "tablet13-android16",
+  "version": "rc5",
+  "codigo": "e288d64",
+  "filas": [
+   {
+    "title": "recién abierta",
+    "ms": 461,
+    "bien": true
+   },
+   {
+    "title": "cambia el tamaño de la pantalla (de plegada a desplegada, o al arrastrar el borde de una ventana)",
+    "ms": 2836,
+    "bien": true,
+    "info": "más pequeña: 812 ms; como antes: 2836 ms"
+   },
+   {
+    "title": "se gira, y se vuelve a girar",
+    "ms": 1713,
+    "bien": true,
+    "info": "tumbada: 400 ms; de pie: 1713 ms"
+   },
+   {
+    "title": "minimizar sin ruta diez segundos, y volver",
+    "ms": 5632,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "minimizar sin ruta, con Android pidiendo memoria, y volver",
+    "ms": 4963,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "se empieza una ruta",
+    "ms": 399,
+    "bien": true
+   },
+   {
+    "title": "minimizar en ruta: la ventana flotante se ajusta sola",
+    "ms": 1924,
+    "bien": true,
+    "info": "ventana flotante de 693×520 píxeles; sigue en ruta: true"
+   },
+   {
+    "title": "y tocándola",
+    "ms": 135,
+    "bien": true,
+    "info": "693×520 píxeles"
+   },
+   {
+    "title": "volver a la aplicación desde la ventana flotante",
+    "ms": 4249,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "en ruta, pantalla apagada quince segundos y encendida",
+    "ms": 3219,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "pantalla partida o ventana libre",
+    "ms": 117,
+    "bien": true,
+    "info": "antes 960×1440, ahora 960×1440 en 117 ms y 960×1440 en 413 ms "
+   }
+  ]
+ },
+ {
+  "aparato": "tablet8-android13",
+  "version": "rc4",
+  "codigo": "ef61473",
+  "filas": [
+   {
+    "title": "recién abierta",
+    "ms": 447,
+    "bien": true
+   },
+   {
+    "title": "cambia el tamaño de la pantalla (de plegada a desplegada, o al arrastrar el borde de una ventana)",
+    "ms": 785,
+    "bien": true,
+    "info": "más pequeña: 3401 ms; como antes: 785 ms"
+   },
+   {
+    "title": "se gira, y se vuelve a girar",
+    "ms": 440,
+    "bien": true,
+    "info": "tumbada: 209 ms; de pie: 440 ms"
+   },
+   {
+    "title": "minimizar sin ruta diez segundos, y volver",
+    "ms": 2729,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "minimizar sin ruta, con Android pidiendo memoria, y volver",
+    "ms": 2785,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "se empieza una ruta",
+    "ms": 1221,
+    "bien": true
+   },
+   {
+    "title": "minimizar en ruta: la ventana flotante se ajusta sola",
+    "ms": 1294,
+    "bien": true,
+    "info": "ventana flotante de 462×616 píxeles; sigue en ruta: true"
+   },
+   {
+    "title": "y tocándola",
+    "ms": 638,
+    "bien": true,
+    "info": "462×616 píxeles"
+   },
+   {
+    "title": "volver a la aplicación desde la ventana flotante",
+    "ms": 2328,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "en ruta, pantalla apagada quince segundos y encendida",
+    "ms": 1892,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "pantalla partida o ventana libre",
+    "ms": 193,
+    "bien": true,
+    "info": "antes 618×1098, ahora 618×1098 en 193 ms y 618×1098 en 156 ms "
+   }
+  ]
+ },
+ {
+  "aparato": "tablet8-android13",
+  "version": "rc4",
+  "codigo": "3c5f9c8",
+  "filas": [
+   {
+    "title": "recién abierta",
+    "ms": 460,
+    "bien": true
+   },
+   {
+    "title": "cambia el tamaño de la pantalla (de plegada a desplegada, o al arrastrar el borde de una ventana)",
+    "ms": 687,
+    "bien": true,
+    "info": "más pequeña: 3718 ms; como antes: 687 ms"
+   },
+   {
+    "title": "se gira, y se vuelve a girar",
+    "ms": 208,
+    "bien": true,
+    "info": "tumbada: 506 ms; de pie: 208 ms"
+   },
+   {
+    "title": "minimizar sin ruta diez segundos, y volver",
+    "ms": 2388,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "minimizar sin ruta, con Android pidiendo memoria, y volver",
+    "ms": 2655,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "se empieza una ruta",
+    "ms": 469,
+    "bien": true
+   },
+   {
+    "title": "minimizar en ruta: la ventana flotante se ajusta sola",
+    "ms": 2510,
+    "bien": true,
+    "info": "ventana flotante de 462×616 píxeles; sigue en ruta: true"
+   },
+   {
+    "title": "y tocándola",
+    "ms": 139,
+    "bien": true,
+    "info": "462×616 píxeles"
+   },
+   {
+    "title": "volver a la aplicación desde la ventana flotante",
+    "ms": 5192,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "en ruta, pantalla apagada quince segundos y encendida",
+    "ms": 2033,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "pantalla partida o ventana libre",
+    "ms": 147,
+    "bien": true,
+    "info": "antes 618×1098, ahora 618×1098 en 147 ms y 618×1098 en 39 ms "
+   }
+  ]
+ },
+ {
+  "aparato": "tablet8-android13",
+  "version": "rc4",
+  "codigo": "e288d64",
+  "filas": [
+   {
+    "title": "recién abierta",
+    "ms": 1473,
+    "bien": true
+   },
+   {
+    "title": "cambia el tamaño de la pantalla (de plegada a desplegada, o al arrastrar el borde de una ventana)",
+    "ms": 2082,
+    "bien": true,
+    "info": "más pequeña: 5533 ms; como antes: 2082 ms"
+   },
+   {
+    "title": "se gira, y se vuelve a girar",
+    "ms": 3147,
+    "bien": true,
+    "info": "tumbada: 1404 ms; de pie: 3147 ms"
+   },
+   {
+    "title": "minimizar sin ruta diez segundos, y volver",
+    "ms": 3230,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "minimizar sin ruta, con Android pidiendo memoria, y volver",
+    "ms": 3820,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "se empieza una ruta",
+    "ms": 1140,
+    "bien": true
+   },
+   {
+    "title": "minimizar en ruta: la ventana flotante se ajusta sola",
+    "ms": 1879,
+    "bien": true,
+    "info": "ventana flotante de 462×616 píxeles; sigue en ruta: true"
+   },
+   {
+    "title": "y tocándola",
+    "ms": 107,
+    "bien": true,
+    "info": "462×616 píxeles"
+   },
+   {
+    "title": "volver a la aplicación desde la ventana flotante",
+    "ms": 3876,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "en ruta, pantalla apagada quince segundos y encendida",
+    "ms": 3428,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "pantalla partida o ventana libre",
+    "ms": 114,
+    "bien": true,
+    "info": "antes 618×1098, ahora 618×1098 en 114 ms y 618×1098 en 225 ms "
+   }
+  ]
+ },
+ {
+  "aparato": "tablet8-android13",
+  "version": "rc5",
+  "codigo": "ef61473",
+  "filas": [
+   {
+    "title": "recién abierta",
+    "ms": 243,
+    "bien": true
+   },
+   {
+    "title": "cambia el tamaño de la pantalla (de plegada a desplegada, o al arrastrar el borde de una ventana)",
+    "ms": 1633,
+    "bien": true,
+    "info": "más pequeña: 1658 ms; como antes: 1633 ms"
+   },
+   {
+    "title": "se gira, y se vuelve a girar",
+    "ms": 2625,
+    "bien": true,
+    "info": "tumbada: 441 ms; de pie: 2625 ms"
+   },
+   {
+    "title": "minimizar sin ruta diez segundos, y volver",
+    "ms": 3452,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "minimizar sin ruta, con Android pidiendo memoria, y volver",
+    "ms": 3369,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "se empieza una ruta",
+    "bien": false,
+    "bad": [
+     "page.waitForSelector: Timeout 30000ms exceeded."
+    ]
+   },
+   {
+    "title": "minimizar en ruta: la ventana flotante se ajusta sola",
+    "ms": 20,
+    "bien": false,
+    "bad": [
+     "no hay ventana flotante"
+    ],
+    "info": "SIN ventana flotante de 1200×1920 píxeles; sigue en ruta: false"
+   },
+   {
+    "title": "y tocándola",
+    "ms": 20,
+    "bien": true,
+    "info": "1200×1920 píxeles"
+   },
+   {
+    "title": "volver a la aplicación desde la ventana flotante",
+    "ms": 1063,
+    "bien": false,
+    "bad": [
+     "ha perdido la ruta"
+    ],
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "en ruta, pantalla apagada quince segundos y encendida",
+    "ms": 850,
+    "bien": false,
+    "bad": [
+     "ha perdido la ruta"
+    ],
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "pantalla partida o ventana libre",
+    "ms": 24,
+    "bien": true,
+    "info": "antes 618×1098, ahora 618×1098 en 24 ms y 618×1098 en 52 ms "
+   }
+  ]
+ },
+ {
+  "aparato": "tablet8-android13",
+  "version": "rc5",
+  "codigo": "3c5f9c8",
+  "filas": [
+   {
+    "title": "recién abierta",
+    "ms": 269,
+    "bien": true
+   },
+   {
+    "title": "cambia el tamaño de la pantalla (de plegada a desplegada, o al arrastrar el borde de una ventana)",
+    "ms": 1568,
+    "bien": true,
+    "info": "más pequeña: 2265 ms; como antes: 1568 ms"
+   },
+   {
+    "title": "se gira, y se vuelve a girar",
+    "ms": 2008,
+    "bien": true,
+    "info": "tumbada: 675 ms; de pie: 2008 ms"
+   },
+   {
+    "title": "minimizar sin ruta diez segundos, y volver",
+    "ms": 3049,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "minimizar sin ruta, con Android pidiendo memoria, y volver",
+    "ms": 2752,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "se empieza una ruta",
+    "ms": 182,
+    "bien": true
+   },
+   {
+    "title": "minimizar en ruta: la ventana flotante se ajusta sola",
+    "ms": 2201,
+    "bien": true,
+    "info": "ventana flotante de 345×460 píxeles; sigue en ruta: true"
+   },
+   {
+    "title": "y tocándola",
+    "ms": 90,
+    "bien": true,
+    "info": "345×460 píxeles"
+   },
+   {
+    "title": "volver a la aplicación desde la ventana flotante",
+    "ms": 2374,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "en ruta, pantalla apagada quince segundos y encendida",
+    "ms": 1857,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "pantalla partida o ventana libre",
+    "ms": 162,
+    "bien": true,
+    "info": "antes 618×1098, ahora 618×1098 en 162 ms y 618×1098 en 33 ms "
+   }
+  ]
+ },
+ {
+  "aparato": "tablet8-android13",
+  "version": "rc5",
+  "codigo": "e288d64",
+  "filas": [
+   {
+    "title": "recién abierta",
+    "ms": 485,
+    "bien": true
+   },
+   {
+    "title": "cambia el tamaño de la pantalla (de plegada a desplegada, o al arrastrar el borde de una ventana)",
+    "ms": 1274,
+    "bien": true,
+    "info": "más pequeña: 3837 ms; como antes: 1274 ms"
+   },
+   {
+    "title": "se gira, y se vuelve a girar",
+    "ms": 404,
+    "bien": true,
+    "info": "tumbada: 2651 ms; de pie: 404 ms"
+   },
+   {
+    "title": "minimizar sin ruta diez segundos, y volver",
+    "ms": 2895,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "minimizar sin ruta, con Android pidiendo memoria, y volver",
+    "ms": 3162,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "se empieza una ruta",
+    "ms": 261,
+    "bien": true
+   },
+   {
+    "title": "minimizar en ruta: la ventana flotante se ajusta sola",
+    "ms": 1352,
+    "bien": true,
+    "info": "ventana flotante de 345×460 píxeles; sigue en ruta: true"
+   },
+   {
+    "title": "y tocándola",
+    "ms": 141,
+    "bien": true,
+    "info": "345×460 píxeles"
+   },
+   {
+    "title": "volver a la aplicación desde la ventana flotante",
+    "ms": 2256,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "en ruta, pantalla apagada quince segundos y encendida",
+    "ms": 2065,
+    "bien": true,
+    "info": "la misma página; gráfica perdida 0 veces"
+   },
+   {
+    "title": "pantalla partida o ventana libre",
+    "ms": 218,
+    "bien": true,
+    "info": "antes 618×1098, ahora 618×1098 en 218 ms y 618×1098 en 222 ms "
+   }
+  ]
+ }
+]

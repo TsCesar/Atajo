@@ -1,0 +1,3 @@
+{"label":"RC3","cpu":4,"primera":1026,"vista":1026,"entera":2179,"parada":832,"peor":238,"tarjetas":104,"peticiones":13,"fotos":4,"KB":1687}
+{"label":"RC4","cpu":4,"primera":776,"vista":776,"entera":1742,"parada":899,"peor":269,"tarjetas":109,"peticiones":10,"fotos":4,"KB":1753}
+{"label":"RC5","cpu":4,"primera":795,"vista":924,"entera":2163,"parada":417,"peor":152,"tarjetas":109,"peticiones":10,"fotos":8,"KB":1753}

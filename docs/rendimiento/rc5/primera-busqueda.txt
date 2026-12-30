@@ -1,0 +1,18 @@
+RC3   farmacias · 0 ms después           mediana 701 ms · de 626 a 820 · 6 peticiones 
+RC3   casa rufo · 0 ms después           mediana 610 ms · de 604 a 719 · 9 peticiones 
+RC3   farmacias · 1000 ms después        mediana 644 ms · de 616 a 734 · 6 peticiones 
+RC3   casa rufo · 1000 ms después        mediana 602 ms · de 586 a 674 · 9 peticiones 
+RC3   farmacias · 6000 ms después        mediana 702 ms · de 683 a 724 · 6 peticiones 
+RC3   casa rufo · 6000 ms después        mediana 628 ms · de 594 a 634 · 9 peticiones 
+RC4   farmacias · 0 ms después           mediana 457 ms · de 314 a 571 · 5 peticiones 
+RC4   casa rufo · 0 ms después           mediana 357 ms · de 313 a 552 · 6 peticiones 
+RC4   farmacias · 1000 ms después        mediana 337 ms · de 262 a 565 · 5 peticiones 
+RC4   casa rufo · 1000 ms después        mediana 359 ms · de 323 a 368 · 6 peticiones 
+RC4   farmacias · 6000 ms después        mediana 196 ms · de 174 a 228 · 5 peticiones 
+RC4   casa rufo · 6000 ms después        mediana 376 ms · de 289 a 463 · 6 peticiones 
+RC5   farmacias · 0 ms después           mediana 278 ms · de 267 a 382 · 6 peticiones 
+RC5   casa rufo · 0 ms después           mediana 215 ms · de 209 a 264 · 6 peticiones 
+RC5   farmacias · 1000 ms después        mediana 333 ms · de 272 a 608 · 5 peticiones 
+RC5   casa rufo · 1000 ms después        mediana 226 ms · de 191 a 266 · 6 peticiones 
+RC5   farmacias · 6000 ms después        mediana 198 ms · de 183 a 224 · 5 peticiones 
+RC5   casa rufo · 6000 ms después        mediana 255 ms · de 216 a 331 · 6 peticiones 

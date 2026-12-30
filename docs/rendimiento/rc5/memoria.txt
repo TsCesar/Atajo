@@ -1,0 +1,3 @@
+{"label":"RC3","device":"tablet","profile":"por defecto","runs":[{"raw":30.9,"live":17.3,"tiles":11,"canvas":"1920×1200 (1.50x)"},{"raw":23.4,"live":17.7,"tiles":11,"canvas":"1920×1200 (1.50x)"}]}
+{"label":"RC4","device":"tablet","profile":"por defecto","runs":[{"raw":38.6,"live":16.7,"tiles":11,"canvas":"1920×1200 (1.50x)"},{"raw":26.1,"live":16.7,"tiles":11,"canvas":"1920×1200 (1.50x)"}]}
+{"label":"RC5","device":"tablet","profile":"por defecto","runs":[{"raw":34.8,"live":17.2,"tiles":11,"canvas":"1382×864 (1.08x)"},{"raw":23.9,"live":17.2,"tiles":11,"canvas":"1382×864 (1.08x)"}]}

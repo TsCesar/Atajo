@@ -61,7 +61,7 @@ Escrito desde lo publicado con [`cobertura_mundial.py`](../tools/informes/cobert
 | Redes de carreteras entre países | 18 | 30 | **{len(M.get('redes', []))}** |
 | Parejas de países entre los que se calcula una ruta sin conexión | — | 1.251 | **{es(len(tierra | barco))}**, {es(len(barco))} de ellas con transbordador |
 
-El catálogo son los países y territorios que tienen datos propios en OpenStreetMap: {len(P)}. {'Están todos.' if not falta else 'Faltan ' + ', '.join(falta) + '.'}
+El catálogo son los países y territorios que tienen datos propios en OpenStreetMap: {len(P)}. {'Están todos.' if not falta else ('Falta ' if len(falta) == 1 else 'Faltan ') + ', '.join(falta) + '.'}
 
 **Que un país esté no quiere decir que esté completo.** Los mapas, los sentidos, los límites y los negocios son los que alguien ha registrado allí
 en datos abiertos. La tabla dice de cada territorio lo que se sabe medir; lo que no, que es si falta una calle o un negocio, solo se

@@ -1,0 +1,411 @@
+{
+ "movil-android15": [
+  {
+   "v": "rc4",
+   "quieta": false,
+   "vez": 0,
+   "ventana": 6217,
+   "pagina": 5231,
+   "fcp": 12541
+  },
+  {
+   "v": "rc4",
+   "quieta": false,
+   "vez": 1,
+   "ventana": 4431,
+   "pagina": 3171,
+   "fcp": 11877
+  },
+  {
+   "v": "rc4",
+   "quieta": false,
+   "vez": 2,
+   "ventana": 4208,
+   "pagina": 3465,
+   "fcp": 9728
+  },
+  {
+   "v": "rc4",
+   "quieta": false,
+   "vez": 3,
+   "ventana": 3165,
+   "pagina": 2572,
+   "fcp": 8844
+  },
+  {
+   "v": "rc5",
+   "quieta": false,
+   "vez": 0,
+   "ventana": 3918,
+   "pagina": 2951,
+   "fcp": 10255,
+   "interfaz": 6568,
+   "mapa": 10729
+  },
+  {
+   "v": "rc5",
+   "quieta": false,
+   "vez": 1,
+   "ventana": 4415,
+   "pagina": 3614,
+   "fcp": 11126,
+   "interfaz": 7254,
+   "mapa": 11816
+  },
+  {
+   "v": "rc5",
+   "quieta": true,
+   "vez": 2,
+   "ventana": 2818,
+   "pagina": 2259,
+   "fcp": 8107,
+   "interfaz": 4820,
+   "mapa": 8574
+  },
+  {
+   "v": "rc5",
+   "quieta": false,
+   "vez": 3,
+   "ventana": 2983,
+   "pagina": 2179,
+   "fcp": 8331,
+   "interfaz": 4639,
+   "mapa": 8583
+  },
+  {
+   "v": "rc5",
+   "quieta": true,
+   "vez": 4,
+   "ventana": 2007,
+   "pagina": 1427,
+   "fcp": 5263,
+   "interfaz": 3198,
+   "mapa": 5623
+  },
+  {
+   "v": "rc5",
+   "quieta": false,
+   "vez": 5,
+   "ventana": 2309,
+   "pagina": 1569,
+   "fcp": 6685,
+   "interfaz": 3748,
+   "mapa": 6917
+  },
+  {
+   "v": "rc5",
+   "quieta": true,
+   "vez": 6,
+   "ventana": 1747,
+   "pagina": 1153,
+   "fcp": 6308,
+   "interfaz": 2916,
+   "mapa": 3364
+  },
+  {
+   "v": "rc4",
+   "quieta": false,
+   "vez": 0,
+   "ventana": 2226,
+   "pagina": 1678,
+   "fcp": 6502
+  },
+  {
+   "v": "rc4",
+   "quieta": false,
+   "vez": 4,
+   "ventana": 2305,
+   "pagina": 1694,
+   "fcp": 6816
+  },
+  {
+   "v": "rc4",
+   "quieta": false,
+   "vez": 5,
+   "ventana": 2067,
+   "pagina": 1396,
+   "fcp": 6834
+  },
+  {
+   "v": "rc4",
+   "quieta": false,
+   "vez": 6,
+   "ventana": 2175,
+   "pagina": 1587,
+   "fcp": 7002
+  },
+  {
+   "v": "rc5",
+   "quieta": false,
+   "vez": 0,
+   "ventana": 2342,
+   "pagina": 1636,
+   "fcp": 6229,
+   "interfaz": 3595,
+   "mapa": 6395
+  },
+  {
+   "v": "rc5",
+   "quieta": false,
+   "vez": 7,
+   "ventana": 2280,
+   "pagina": 1570,
+   "fcp": 6831,
+   "interfaz": 4108,
+   "mapa": 7043
+  },
+  {
+   "v": "rc5",
+   "quieta": true,
+   "vez": 8,
+   "ventana": 2491,
+   "pagina": 1885,
+   "fcp": 6798,
+   "interfaz": 3736,
+   "mapa": 7081
+  },
+  {
+   "v": "rc5",
+   "quieta": false,
+   "vez": 9,
+   "ventana": 2418,
+   "pagina": 1737,
+   "fcp": 6780,
+   "interfaz": 3725,
+   "mapa": 7036
+  },
+  {
+   "v": "rc5",
+   "quieta": true,
+   "vez": 10,
+   "ventana": 2087,
+   "pagina": 1537,
+   "fcp": 6125,
+   "interfaz": 3351,
+   "mapa": 6360
+  },
+  {
+   "v": "rc5",
+   "quieta": false,
+   "vez": 11,
+   "ventana": 2630,
+   "pagina": 1896,
+   "fcp": 6726,
+   "interfaz": 3941,
+   "mapa": 6875
+  },
+  {
+   "v": "rc5",
+   "quieta": true,
+   "vez": 12,
+   "ventana": 1908,
+   "pagina": 1365,
+   "fcp": 6020,
+   "interfaz": 3415,
+   "mapa": 6319
+  }
+ ],
+ "tablet8-android13": [
+  {
+   "v": "rc4",
+   "quieta": false,
+   "vez": 0,
+   "ventana": 2774,
+   "pagina": 1811,
+   "fcp": 4482
+  },
+  {
+   "v": "rc4",
+   "quieta": false,
+   "vez": 1,
+   "ventana": 1604,
+   "pagina": 1030,
+   "fcp": 5466
+  },
+  {
+   "v": "rc4",
+   "quieta": false,
+   "vez": 2,
+   "ventana": 1720,
+   "pagina": 1050,
+   "fcp": 4571
+  },
+  {
+   "v": "rc4",
+   "quieta": false,
+   "vez": 3,
+   "ventana": 1527,
+   "pagina": 981,
+   "fcp": 4942
+  },
+  {
+   "v": "rc5",
+   "quieta": false,
+   "vez": 0,
+   "ventana": 1730,
+   "error": "page.evaluate: Target page, context or browser has been closed"
+  },
+  {
+   "v": "rc5",
+   "quieta": false,
+   "vez": 1,
+   "ventana": 2024,
+   "pagina": 1181,
+   "fcp": 4495,
+   "interfaz": 2821,
+   "mapa": 4719
+  },
+  {
+   "v": "rc5",
+   "quieta": true,
+   "vez": 2,
+   "ventana": 1747,
+   "pagina": 1178,
+   "fcp": 4484,
+   "interfaz": 2796,
+   "mapa": 4624
+  },
+  {
+   "v": "rc5",
+   "quieta": false,
+   "vez": 3,
+   "ventana": 1521,
+   "pagina": 971,
+   "fcp": 4172,
+   "interfaz": 2465,
+   "mapa": 4812
+  },
+  {
+   "v": "rc5",
+   "quieta": true,
+   "vez": 4,
+   "ventana": 1074,
+   "pagina": 683,
+   "fcp": 3164,
+   "interfaz": 1639,
+   "mapa": 3409
+  },
+  {
+   "v": "rc5",
+   "quieta": false,
+   "vez": 5,
+   "ventana": 1470,
+   "pagina": 1028,
+   "fcp": 2022,
+   "interfaz": 2000,
+   "mapa": 2094
+  },
+  {
+   "v": "rc5",
+   "quieta": true,
+   "vez": 6,
+   "ventana": 1181,
+   "pagina": 766,
+   "fcp": 2940,
+   "interfaz": 1615,
+   "mapa": 3056
+  },
+  {
+   "v": "rc4",
+   "quieta": false,
+   "vez": 0,
+   "ventana": 1223,
+   "pagina": 794,
+   "fcp": 3830
+  },
+  {
+   "v": "rc4",
+   "quieta": false,
+   "vez": 4,
+   "ventana": 1199,
+   "pagina": 812,
+   "fcp": 3448
+  },
+  {
+   "v": "rc4",
+   "quieta": false,
+   "vez": 5,
+   "ventana": 1105,
+   "pagina": 729,
+   "fcp": 1986
+  },
+  {
+   "v": "rc4",
+   "quieta": false,
+   "vez": 6,
+   "ventana": 1244,
+   "pagina": 818,
+   "fcp": 3645
+  },
+  {
+   "v": "rc5",
+   "quieta": false,
+   "vez": 0,
+   "ventana": 1375,
+   "pagina": 974,
+   "fcp": 1978,
+   "interfaz": 1962,
+   "mapa": 2033
+  },
+  {
+   "v": "rc5",
+   "quieta": false,
+   "vez": 7,
+   "ventana": 1437,
+   "pagina": 978,
+   "fcp": 2032,
+   "interfaz": 2018,
+   "mapa": 2108
+  },
+  {
+   "v": "rc5",
+   "quieta": true,
+   "vez": 8,
+   "ventana": 1025,
+   "pagina": 645,
+   "fcp": 1285,
+   "interfaz": 1144,
+   "mapa": 1548
+  },
+  {
+   "v": "rc5",
+   "quieta": false,
+   "vez": 9,
+   "ventana": 1506,
+   "pagina": 1048,
+   "fcp": 3401,
+   "interfaz": 2036,
+   "mapa": 3490
+  },
+  {
+   "v": "rc5",
+   "quieta": true,
+   "vez": 10,
+   "ventana": 1111,
+   "pagina": 807,
+   "fcp": 1767,
+   "interfaz": 1747,
+   "mapa": 1816
+  },
+  {
+   "v": "rc5",
+   "quieta": false,
+   "vez": 11,
+   "ventana": 1249,
+   "pagina": 832,
+   "fcp": 1844,
+   "interfaz": 1821,
+   "mapa": 1897
+  },
+  {
+   "v": "rc5",
+   "quieta": true,
+   "vez": 12,
+   "ventana": 1145,
+   "pagina": 752,
+   "fcp": 2999,
+   "interfaz": 1686,
+   "mapa": 3151
+  }
+ ]
+}

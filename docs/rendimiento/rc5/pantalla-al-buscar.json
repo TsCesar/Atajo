@@ -1,0 +1,146 @@
+[
+ {
+  "label": "RC3",
+  "cpu": 4,
+  "runs": 3,
+  "bloqueo": 393,
+  "peor": 212,
+  "maximo": 421,
+  "hueco": 217,
+  "primero": 306,
+  "consultas": [
+   {
+    "q": "farmacia san juan",
+    "bloqueo": 1115,
+    "peor": 407,
+    "primero": 304
+   },
+   {
+    "q": "museo del jamon",
+    "bloqueo": 358,
+    "peor": 212,
+    "primero": 414
+   },
+   {
+    "q": "casa rufo",
+    "bloqueo": 42,
+    "peor": 74,
+    "primero": 302
+   },
+   {
+    "q": "restaurante el puente",
+    "bloqueo": 396,
+    "peor": 165,
+    "primero": 356
+   },
+   {
+    "q": "karting de leon",
+    "bloqueo": 0,
+    "peor": 0,
+    "primero": 303
+   },
+   {
+    "q": "hotel reina victoria",
+    "bloqueo": 558,
+    "peor": 386,
+    "primero": 446
+   }
+  ]
+ },
+ {
+  "label": "RC4",
+  "cpu": 4,
+  "runs": 3,
+  "bloqueo": 0,
+  "peor": 0,
+  "maximo": 0,
+  "hueco": 33,
+  "primero": 304,
+  "consultas": [
+   {
+    "q": "farmacia san juan",
+    "bloqueo": 0,
+    "peor": 0,
+    "primero": 459
+   },
+   {
+    "q": "museo del jamon",
+    "bloqueo": 0,
+    "peor": 0,
+    "primero": 457
+   },
+   {
+    "q": "casa rufo",
+    "bloqueo": 0,
+    "peor": 0,
+    "primero": 303
+   },
+   {
+    "q": "restaurante el puente",
+    "bloqueo": 0,
+    "peor": 0,
+    "primero": 303
+   },
+   {
+    "q": "karting de leon",
+    "bloqueo": 0,
+    "peor": 0,
+    "primero": 303
+   },
+   {
+    "q": "hotel reina victoria",
+    "bloqueo": 0,
+    "peor": 0,
+    "primero": null
+   }
+  ]
+ },
+ {
+  "label": "RC5",
+  "cpu": 4,
+  "runs": 3,
+  "bloqueo": 0,
+  "peor": 0,
+  "maximo": 66,
+  "hueco": 33,
+  "primero": 308,
+  "consultas": [
+   {
+    "q": "farmacia san juan",
+    "bloqueo": 0,
+    "peor": 0,
+    "primero": 315
+   },
+   {
+    "q": "museo del jamon",
+    "bloqueo": 0,
+    "peor": 0,
+    "primero": 455
+   },
+   {
+    "q": "casa rufo",
+    "bloqueo": 0,
+    "peor": 0,
+    "primero": 303
+   },
+   {
+    "q": "restaurante el puente",
+    "bloqueo": 0,
+    "peor": 0,
+    "primero": 308
+   },
+   {
+    "q": "karting de leon",
+    "bloqueo": 0,
+    "peor": 0,
+    "primero": 305
+   },
+   {
+    "q": "hotel reina victoria",
+    "bloqueo": 0,
+    "peor": 0,
+    "primero": 305
+   }
+  ]
+ }
+]

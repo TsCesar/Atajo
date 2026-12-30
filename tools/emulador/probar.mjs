@@ -31,6 +31,16 @@ const alive = async () => { if (!page || (await Promise.race([page.evaluate(() =
 const exits = () => (sdk < 30 ? '' : [...sh(`dumpsys activity exit-info ${PKG}`).matchAll(/timestamp=(\S+ \S+)[\s\S]*?reason=(\d+ \([^)]*\))[\s\S]*?description=([^\n]*)/g)].slice(0, 2).map((m) => `${m[1]} ${m[2]} ${m[3].trim()}`).join(' | ').slice(0, 400));
 /** El proceso de la aplicación que está en marcha. */
 const pidOf = () => sh(`pidof ${PKG}`).trim().split(/\s+/)[0] ?? '';
+/**
+ * Los avisos de Android sobre otras aplicaciones («Pixel Launcher isn't responding», «Messenger has stopped») salen en estos emuladores recién encendidos, se
+ * ponen delante de todo y se quedan con los toques. Se cierran, como haría una persona, y se apunta de quién eran. Los de Atajo no se tocan: son un fallo.
+ */
+const avisos = [];
+const limpia = () => {
+  const quien = [...sh('dumpsys window windows').matchAll(/Application (?:Not Responding|Error): ([\w.]+)/g)].map((m) => m[1]).find((x) => !x.startsWith('app.atajo')); if (!quien) return false;
+  sh('uiautomator dump /sdcard/ui.xml >/dev/null 2>&1'); const x = /resource-id="android:id\/aerr_close"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(sh('cat /sdcard/ui.xml')); if (!x) return false;
+  sh(`input tap ${(+x[1] + +x[3]) >> 1} ${(+x[2] + +x[4]) >> 1}`); avisos.push(quien); return true;
+};
 /** Una prueba: si falla, se apunta y se sigue con la siguiente. */
 async function test(title, f, o = {}) {
   if (o.min && sdk < o.min) return;
@@ -48,6 +58,7 @@ async function test(title, f, o = {}) {
       return `${(await once()) ?? ''} (a la segunda: ${same ? 'el programa de pruebas había perdido la conexión con la página, con la aplicación abierta' : 'Android había cerrado la aplicación al reiniciarse los servicios de Google'})`;
     }
   };
+  for (let i = 0; i < 3 && limpia(); i++) await wait(1200);
   if (o.open !== false) { await alive().catch(() => {}); pid = pidOf(); }
   const t = Date.now();
   try { const info = await run(); rows.push({ title, ok: true, s: (Date.now() - t) / 1000, info: info ?? '' }); console.log('ok  ', title, info ?? ''); }
@@ -55,7 +66,7 @@ async function test(title, f, o = {}) {
   shot(title.normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').slice(0, 34).toLowerCase());
   save();
 }
-const save = () => fs.writeFileSync(`${out}/${name}.json`, JSON.stringify({ name, sdk, android: sh('getprop ro.build.version.release').trim(), wm: sh('wm size').trim().split('\n').pop(), density: sh('wm density').trim().split('\n').pop(), webview: (/versionName=(\S+)/.exec(sh('dumpsys package com.google.android.webview')) ?? /versionName=(\S+)/.exec(sh('dumpsys package com.android.webview')) ?? /versionName=(\S+)/.exec(sh('dumpsys package com.android.chrome')))?.[1], ram: sh('cat /proc/meminfo').split('\n')[0], s: Math.round((Date.now() - t00) / 1000), rows, red: extra }, null, 1));
+const save = () => fs.writeFileSync(`${out}/${name}.json`, JSON.stringify({ name, sdk, android: sh('getprop ro.build.version.release').trim(), wm: sh('wm size').trim().split('\n').pop(), density: sh('wm density').trim().split('\n').pop(), webview: (/versionName=(\S+)/.exec(sh('dumpsys package com.google.android.webview')) ?? /versionName=(\S+)/.exec(sh('dumpsys package com.android.webview')) ?? /versionName=(\S+)/.exec(sh('dumpsys package com.android.chrome')))?.[1], ram: sh('cat /proc/meminfo').split('\n')[0], s: Math.round((Date.now() - t00) / 1000), rows, avisos, red: extra }, null, 1));
 const devices = async () => (await _android.devices())[0];
 let dev = null;
 /** Se engancha a la página del proceso que está en marcha ahora (al reinstalar o cerrar la aplicación, la de antes sigue un rato en la lista). */
@@ -72,7 +83,7 @@ const launch = (extra = '') => sh(`am start -W -n ${PKG}/app.atajo.MainActivity 
 const link = (u) => sh(`am start -W -a android.intent.action.VIEW -d '${u}' -n ${PKG}/app.atajo.MainActivity`);
 const geo = (lng, lat, kn = 0) => adb('emu', 'geo', 'fix', String(lng), String(lat), '900', '10', String(kn));
 /** Toca un botón del sistema por su identificador. */
-async function sysTap(id, ms = 15000) { return until(() => { sh('uiautomator dump /sdcard/ui.xml >/dev/null 2>&1'); const x = new RegExp(`resource-id="[^"]*${id}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`).exec(sh('cat /sdcard/ui.xml')); if (!x) return false; sh(`input tap ${(+x[1] + +x[3]) >> 1} ${(+x[2] + +x[4]) >> 1}`); return true; }, ms, `el botón ${id}`); }
+async function sysTap(id, ms = 15000) { return until(() => { if (limpia()) return false; sh('uiautomator dump /sdcard/ui.xml >/dev/null 2>&1'); const x = new RegExp(`resource-id="[^"]*${id}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`).exec(sh('cat /sdcard/ui.xml')); if (!x) return false; sh(`input tap ${(+x[1] + +x[3]) >> 1} ${(+x[2] + +x[4]) >> 1}`); return true; }, ms, `el botón ${id}`); }
 const front = () => /(?:mResumedActivity|topResumedActivity|ResumedActivity).*?u0 (\S+)/.exec(sh('dumpsys activity activities'))?.[1] ?? '';
 const net = async (on) => { cut = !on; if (sdk >= 30) sh(`cmd connectivity airplane-mode ${on ? 'disable' : 'enable'}`); else { sh(`svc wifi ${on ? 'enable' : 'disable'}`); sh(`svc data ${on ? 'enable' : 'disable'}`); } if (on) sh('svc wifi enable'); await wait(on ? 9000 : 3000); };
 const home = async () => { for (let i = 0; i < 8; i++) { if (await page.locator('.find-box').isVisible().catch(() => false) && !(await page.locator('.page, .modal').count())) return; await page.evaluate(() => window.__atajo('back')); await wait(400); } };

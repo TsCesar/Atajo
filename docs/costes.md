@@ -22,8 +22,8 @@ publica un precio, se dice. **No se ha contratado nada ni se ha activado ningún
 | Pieza | Dónde está | Coste | Límite |
 | --- | --- | --- | --- |
 | Mapas del mundo (239 países y territorios, 140,1 GB) | GitHub Releases | 0 € | 2 GB por fichero, 1.000 por Release. No es una red de reparto con garantías |
-| Lugares (235 países, 10,6 GB) | GitHub Releases | 0 € | Igual |
-| Generar los datos | GitHub Actions, repositorio público | 0 € | 6 horas por trabajo. Una generación de lugares de 91 países: 20,0 horas de máquina; los mapas de todos los países: unas 50 horas. Se reparten en mes y medio, hasta seis países al día |
+| Lugares (239 países, 10,6 GB) | GitHub Releases | 0 € | Igual |
+| Generar los datos | GitHub Actions, repositorio público | 0 € | 6 horas por trabajo. Una generación de lugares de 91 países: 20,0 horas de máquina; los mapas de 235 países: 42,4 horas. Se reparten en mes y medio, hasta seis países al día |
 | Mapa en línea | OpenFreeMap | 0 € | Sin garantía |
 | Rutas, direcciones | FOSSGIS, Photon, Nominatim y servicios oficiales | 0 € | Uso moderado |
 | Fotos y textos | Wikimedia | 0 € | Identificarse y no abusar |
@@ -109,7 +109,7 @@ Para cobrar por Atajo Truck hace falta el servidor propio como mínimo, y casi s
 
 ## 9. Mapas de todo el mundo
 
-| | Publicado hoy: 235 países y territorios |
+| | Publicado hoy: 239 países y territorios |
 | --- | ---: |
 | Mapas, rutas y redes | 140 GB |
 | Lugares | 10,6 GB |

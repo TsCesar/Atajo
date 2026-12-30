@@ -49,7 +49,7 @@ publica un precio, se dice. **No se ha contratado nada ni se ha activado ningún
 | --- | --- | --- | --- |
 | Mapas del mundo ({len(paises)} países y territorios, {es(gm, 1)} GB) | GitHub Releases | 0 € | 2 GB por fichero, 1.000 por Release. No es una red de reparto con garantías |
 | Lugares ({len(lug)} países, {es(gl, 1)} GB) | GitHub Releases | 0 € | Igual |
-| Generar los datos | GitHub Actions, repositorio público | 0 € | 6 horas por trabajo. Una generación de lugares de {H['paises_lugares']} países: {es(H['horas_lugares'], 1)} horas de máquina; los mapas de {H['paises_mapas']} países: {es(H['horas_mapas'], 1)} horas |
+| Generar los datos | GitHub Actions, repositorio público | 0 € | 6 horas por trabajo. Una generación de lugares de {H['paises_lugares']} países: {es(H['horas_lugares'], 1)} horas de máquina; los mapas de {H['paises_mapas']} países: {es(H['horas_mapas'], 1)} horas. Se reparten en mes y medio, hasta seis países al día |
 | Mapa en línea | OpenFreeMap | 0 € | Sin garantía |
 | Rutas, direcciones | FOSSGIS, Photon, Nominatim y servicios oficiales | 0 € | Uso moderado |
 | Fotos y textos | Wikimedia | 0 € | Identificarse y no abusar |

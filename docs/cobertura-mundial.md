@@ -1,20 +1,20 @@
 # Cobertura mundial: qué hay en cada país y qué falta
 
-Escrito desde lo publicado con [`cobertura_mundial.py`](../tools/informes/cobertura_mundial.py). Mapas del 29/12/2026 y lugares del
-29/12/2026. Los tamaños y las versiones de cada fichero están en [`catalogo-mapas.md`](catalogo-mapas.md).
+Escrito desde lo publicado con [`cobertura_mundial.py`](../tools/informes/cobertura_mundial.py). Mapas del 30/12/2026 y lugares del
+30/12/2026. Los tamaños y las versiones de cada fichero están en [`catalogo-mapas.md`](catalogo-mapas.md).
 
 ## 1. En una página
 
-| | RC3 (25/12/2026) | RC4 |
-| --- | ---: | ---: |
-| Países y territorios con mapa, rutas y búsqueda sin conexión | 87 | **235** |
-| Países y territorios con lugares | 87 | **235** |
-| Lugares | 102 millones | **117,8 millones** |
-| Zonas de mapa | 1.502 | **2.224** |
-| Redes de carreteras entre países | 18 | **30** |
-| Parejas de países entre los que se calcula una ruta sin conexión | — | **1.251**, 18 de ellas con transbordador |
+| | RC3 (25/12/2026) | RC4 (29/12/2026) | RC5 |
+| --- | ---: | ---: | ---: |
+| Países y territorios con mapa, rutas y búsqueda sin conexión | 87 | 235 | **239** |
+| Países y territorios con lugares | 87 | 235 | **239** |
+| Lugares | 102 millones | 117,8 millones | **117,8 millones** |
+| Zonas de mapa | 1.502 | 2.224 | **2.228** |
+| Redes de carreteras entre países | 18 | 30 | **30** |
+| Parejas de países entre los que se calcula una ruta sin conexión | — | 1.251 | **1.251**, 18 de ellas con transbordador |
 
-El catálogo son los países y territorios que tienen datos propios en OpenStreetMap: 235. Están todos.
+El catálogo son los países y territorios que tienen datos propios en OpenStreetMap: 240. Falta Isla Bouvet.
 
 **Que un país esté no quiere decir que esté completo.** Los mapas, los sentidos, los límites y los negocios son los que alguien ha registrado allí
 en datos abiertos. La tabla dice de cada territorio lo que se sabe medir; lo que no, que es si falta una calle o un negocio, solo se
@@ -22,8 +22,8 @@ ve comparando con otra fuente ([`informe-live-places.md`](informe-live-places.md
 
 ## 2. Qué funciona en todas partes
 
-En todos los de la tabla: mapa con calles y nombres, rutas en coche, moto, bici, a pie y en vehículo grande, navegación por voz en español, búsqueda de
-sitios y direcciones, tipos de sitio, guía de qué ver, y todo ello también sin conexión si se descarga.
+En todos los de la tabla: mapa con calles y nombres, rutas en coche, moto, bici, a pie y en vehículo grande, navegación por voz en los nueve idiomas de la aplicación, búsqueda de
+sitios y direcciones en 66 idiomas, tipos de sitio, guía de qué ver, y todo ello también sin conexión si se descarga.
 
 ## 3. Qué solo hay en algunos
 
@@ -45,11 +45,11 @@ sitios y direcciones, tipos de sitio, guía de qué ver, y todo ello también si
 
 | | Significa | Territorios |
 | --- | --- | ---: |
-| **H** | Casi ningún sitio dice su horario (menos del 2 %) | 99 |
-| **F** | Casi nada de lo que ver tiene foto (menos del 1 %) | 117 |
-| **C** | Menos de cincuenta restricciones para vehículos grandes registradas: no hay con qué comprobar una ruta de camión, y la aplicación lo dice | 109 |
-| **M** | Sin límites de municipios: se busca por cercanía, no por municipio | 10 |
-| **I** | Sin carreteras publicadas a otro país: islas, fronteras cerradas o pasos con permiso especial (a una isla se llega en transbordador si se descargan las dos orillas, apartado 6) | 81 |
+| **H** | Casi ningún sitio dice su horario (menos del 2 %) | 102 |
+| **F** | Casi nada de lo que ver tiene foto (menos del 1 %) | 118 |
+| **C** | Menos de cincuenta restricciones para vehículos grandes registradas: no hay con qué comprobar una ruta de camión, y la aplicación lo dice | 113 |
+| **M** | Sin límites de municipios: se busca por cercanía, no por municipio | 12 |
+| **I** | Sin carreteras publicadas a otro país: islas, fronteras cerradas o pasos con permiso especial (a una isla se llega en transbordador si se descargan las dos orillas, apartado 6) | 85 |
 
 «Otros países» es a cuántos se puede ir con una ruta calculada sin conexión (los de su lado, en el apartado 6). «Con horario» es sobre todos los
 lugares, también los que no lo tienen por naturaleza, como un parque o un aparcamiento. Fechas: del mapa y de los lugares.
@@ -62,7 +62,7 @@ lugares, también los que no lo tienen por naturaleza, como un parque o un aparc
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
 | Albania | 95 MB | 38 | 78.441 | 3,9 % | 12.585 | 778 | 1.960 | 22/12/2026 · 29/12/2026 |  |
 | Alemania | 6,21 GB | 38 | 8.641.457 | 7,7 % | 1.476.670 | 384.221 | 336.037 | 23/12/2026 · 29/12/2026 |  |
-| Andorra | 5 MB | 38 | 6.729 | 2,5 % | 1.606 | 333 | 22 | 22/12/2026 · 29/12/2026 | C |
+| Andorra | 5 MB | 38 | 6.718 | 2,5 % | 1.606 | 333 | 22 | 29/12/2026 · 29/12/2026 | C |
 | Austria | 1,12 GB | 38 | 1.013.051 | 7,5 % | 202.209 | 67.576 | 28.106 | 22/12/2026 · 28/12/2026 |  |
 | Bélgica | 751 MB | 38 | 1.014.009 | 4,6 % | 115.290 | 21.794 | 29.003 | 07/12/2026 · 28/12/2026 |  |
 | Bielorrusia | 707 MB | 42 | 278.853 | 18,6 % | 30.620 | 255 | 33.961 | 27/12/2026 · 28/12/2026 | F |
@@ -74,7 +74,7 @@ lugares, también los que no lo tienen por naturaleza, como un parque o un aparc
 | Dinamarca | 548 MB | 38 | 613.507 | 3,7 % | 109.378 | 12.127 | 5.761 | 23/12/2026 · 28/12/2026 |  |
 | Eslovaquia | 469 MB | 38 | 414.055 | 9,4 % | 82.172 | 13.560 | 16.924 | 22/12/2026 · 28/12/2026 |  |
 | Eslovenia | 354 MB | 38 | 148.248 | 5,5 % | 43.520 | 5.216 | 3.258 | 22/12/2026 · 28/12/2026 |  |
-| España | 2,72 GB | 38 | 4.293.734 | 2,2 % | 565.779 | 107.595 | 76.337 | 28/12/2026 · 29/12/2026 |  |
+| España | 2,72 GB | 38 | 4.326.530 | 2,2 % | 565.698 | 107.560 | 76.337 | 28/12/2026 · 30/12/2026 |  |
 | Estonia | 232 MB | 42 | 110.933 | 8,3 % | 25.727 | 3.554 | 1.528 | 22/12/2026 · 29/12/2026 |  |
 | Finlandia | 1,55 GB | 42 | 588.684 | 4,7 % | 136.947 | 8.921 | 7.638 | 28/12/2026 · 28/12/2026 |  |
 | Francia | 6,01 GB | 38 | 7.282.863 | 6,3 % | 786.234 | 199.377 | 122.561 | 22/12/2026 · 29/12/2026 |  |
@@ -103,11 +103,11 @@ lugares, también los que no lo tienen por naturaleza, como un parque o un aparc
 | Noruega | 2,23 GB | 42 | 711.076 | 3,6 % | 219.628 | 16.136 | 7.579 | 28/12/2026 · 28/12/2026 |  |
 | Países Bajos | 1,23 GB | 38 | 1.732.182 | 4,5 % | 180.334 | 3.247 | 30.076 | 22/12/2026 · 28/12/2026 |  |
 | Polonia | 2,98 GB | 38 | 2.267.132 | 7,4 % | 361.708 | 82.942 | 187.005 | 23/12/2026 · 28/12/2026 |  |
-| Portugal | 735 MB | 38 | 709.437 | 5,4 % | 104.137 | 14.273 | 4.891 | 22/12/2026 · 28/12/2026 |  |
+| Portugal | 735 MB | 38 | 708.480 | 5,5 % | 104.200 | 14.385 | 4.891 | 22/12/2026 · 29/12/2026 |  |
 | Reino Unido | 3,03 GB | 1 | 5.941.486 | 2,3 % | 986.271 | 211.360 | 70.002 | 22/12/2026 · 28/12/2026 |  |
 | Rumanía | 702 MB | 38 | 528.415 | 5,1 % | 85.784 | 5.616 | 21.665 | 22/12/2026 · 28/12/2026 |  |
 | Rusia | 9,41 GB | 10 | 2.826.067 | 17,1 % | 421.994 | 2.546 | 25.439 | 27/12/2026 · 28/12/2026 | F |
-| San Marino | 2 MB | 38 | 3.294 | 2,5 % | 412 | 7 | 6 | 27/12/2026 · 28/12/2026 | C |
+| San Marino | 2 MB | 38 | 3.294 | 2,5 % | 412 | 7 | 6 | 29/12/2026 · 28/12/2026 | C |
 | Serbia | 383 MB | 38 | 203.216 | 12,0 % | 36.338 | 4.223 | 5.532 | 22/12/2026 · 29/12/2026 |  |
 | Suecia | 2,25 GB | 38 | 1.032.497 | 3,2 % | 163.665 | 1.569 | 70.742 | 22/12/2026 · 28/12/2026 | F |
 | Suiza | 888 MB | 38 | 1.058.981 | 5,9 % | 130.177 | 30.282 | 18.040 | 22/12/2026 · 28/12/2026 |  |
@@ -145,7 +145,7 @@ lugares, también los que no lo tienen por naturaleza, como un parque o un aparc
 | Uruguay | 92 MB | 10 | 90.272 | 2,7 % | 12.698 | 1.841 | 296 | 22/12/2026 · 29/12/2026 |  |
 | Venezuela | 295 MB | 10 | 181.763 | 4,2 % | 35.062 | 1.161 | 15.274 | 22/12/2026 · 29/12/2026 |  | 
 
-### Asia (48)
+### Asia (49)
 
 | País o territorio | Mapa y rutas | Otros países | Lugares | Con horario | Qué ver | Con foto | Restricciones | Datos del | Avisos |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
@@ -191,6 +191,7 @@ lugares, también los que no lo tienen por naturaleza, como un parque o un aparc
 | Tailandia | 854 MB | 6 | 2.450.175 | 0,7 % | 224.975 | 3.747 | 2.131 | 22/12/2026 · 29/12/2026 | H |
 | Taiwán | 511 MB | 0 | 1.156.567 | 3,6 % | 106.334 | 216 | 2.200 | 28/12/2026 · 28/12/2026 | F I |
 | Tayikistán | 104 MB | 5 | 20.699 | 4,5 % | 3.579 | 34 | 51 | 27/12/2026 · 28/12/2026 | F |
+| Territorio Británico del Océano Índico | 384 kB | 0 | 322 | 1,2 % | 223 | 1 | 0 | 29/12/2026 · 29/12/2026 | H F C M I |
 | Territorios Palestinos | 176 MB | 5 | 45.519 | 3,6 % | 5.789 | 382 | 906 | 27/12/2026 · 28/12/2026 |  |
 | Timor-Leste | 22 MB | 1 | 8.326 | 1,8 % | 1.049 | 9 | 0 | 27/12/2026 · 28/12/2026 | H F C |
 | Turkmenistán | 58 MB | 5 | 12.698 | 7,2 % | 1.570 | 29 | 20 | 27/12/2026 · 28/12/2026 | C |
@@ -289,7 +290,7 @@ lugares, también los que no lo tienen por naturaleza, como un parque o un aparc
 | Vanuatu | 9 MB | 0 | 4.344 | 1,6 % | 897 | 8 | 0 | 28/12/2026 · 28/12/2026 | H F C I |
 | Wallis y Futuna | 795 kB | 0 | 456 | 1,8 % | 190 | 1 | 0 | 28/12/2026 · 28/12/2026 | H F C M I | 
 
-### América Central y Caribe (32)
+### América Central y Caribe (33)
 
 | País o territorio | Mapa y rutas | Otros países | Lugares | Con horario | Qué ver | Con foto | Restricciones | Datos del | Avisos |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
@@ -299,6 +300,7 @@ lugares, también los que no lo tienen por naturaleza, como un parque o un aparc
 | Bahamas | 18 MB | 0 | 15.467 | 2,1 % | 4.061 | 77 | 14 | 28/12/2026 · 29/12/2026 | C I |
 | Barbados | 7 MB | 0 | 9.571 | 2,4 % | 1.495 | 53 | 3 | 09/12/2026 · 29/12/2026 | C I |
 | Belice | 34 MB | 7 | 17.845 | 2,3 % | 2.656 | 92 | 40 | 28/12/2026 · 28/12/2026 | C |
+| Caribe neerlandés | 3 MB | 0 | 2.876 | 3,6 % | 477 | 9 | 6 | 09/12/2026 · 29/12/2026 | C M I |
 | Costa Rica | 79 MB | 7 | 186.249 | 2,0 % | 26.664 | 237 | 62 | 22/12/2026 · 29/12/2026 | H F |
 | Cuba | 119 MB | 0 | 89.216 | 11,2 % | 13.144 | 497 | 326 | 22/12/2026 · 29/12/2026 | I |
 | Curazao | 6 MB | 0 | 9.218 | 3,6 % | 1.343 | 6 | 21 | 27/12/2026 · 28/12/2026 | F C M I |
@@ -325,6 +327,13 @@ lugares, también los que no lo tienen por naturaleza, como un parque o un aparc
 | Santa Lucía | 4 MB | 0 | 6.219 | 9,0 % | 985 | 30 | 0 | 25/12/2026 · 29/12/2026 | C I |
 | Sint Maarten | 1 MB | 0 | 3.044 | 1,8 % | 351 | 0 | 2 | 27/12/2026 · 28/12/2026 | H F C I |
 | Trinidad y Tobago | 20 MB | 0 | 34.096 | 2,1 % | 3.683 | 4 | 12 | 05/12/2026 · 28/12/2026 | F C I | 
+
+### Antártida (2)
+
+| País o territorio | Mapa y rutas | Otros países | Lugares | Con horario | Qué ver | Con foto | Restricciones | Datos del | Avisos |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| Georgia del Sur y Sandwich del Sur | 4 MB | 0 | 864 | 0,0 % | 555 | 7 | 0 | 29/12/2026 · 29/12/2026 | H C I |
+| Territorios Australes Franceses | 2 MB | 0 | 81 | 0,0 % | 47 | 1 | 0 | 29/12/2026 · 29/12/2026 | H C I | 
 
 ## 6. Entre qué países se calcula una ruta sin conexión
 

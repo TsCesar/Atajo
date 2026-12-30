@@ -1,8 +1,8 @@
 # Catálogo de mapas sin conexión publicados
 
-Generado desde lo publicado con `tools/informes/catalogo.py`. Catálogo del 29/12/2026.
+Generado desde lo publicado con `tools/informes/catalogo.py`. Catálogo del 30/12/2026.
 
-**235 países y territorios, 2224 zonas, 139,22 GB** de mapas y rutas; 235 países con lugares (117,8 millones, 10,63 GB).
+**239 países y territorios, 2228 zonas, 139,23 GB** de mapas y rutas; 239 países con lugares (117,8 millones, 10,63 GB).
 
 «Zonas» es en cuántas partes se divide el país por dentro; se descarga entero o por regiones. «Restricciones» son las de vehículos grandes registradas en el mapa.
 
@@ -12,7 +12,7 @@ Generado desde lo publicado con `tools/informes/catalogo.py`. Catálogo del 29/1
 | --- | ---: | ---: | --- | ---: | ---: |
 | Albania | 95 MB | 1 | 22/12/2026 | 1.960 | 78.441 (7 MB) |
 | Alemania | 6,21 GB | 67 | 23/12/2026 | 336.037 | 8.641.457 (838 MB) |
-| Andorra | 5 MB | 1 | 22/12/2026 | 22 | 6.729 (1 MB) |
+| Andorra | 5 MB | 1 | 29/12/2026 | 22 | 6.718 (1 MB) |
 | Austria | 1,12 GB | 12 | 22/12/2026 | 28.106 | 1.013.051 (111 MB) |
 | Bielorrusia | 707 MB | 7 | 27/12/2026 | 33.961 | 278.853 (26 MB) |
 | Bosnia y Herzegovina | 257 MB | 1 | 22/12/2026 | 1.438 | 116.794 (11 MB) |
@@ -24,7 +24,7 @@ Generado desde lo publicado con `tools/informes/catalogo.py`. Catálogo del 29/1
 | Dinamarca | 548 MB | 7 | 23/12/2026 | 5.761 | 613.507 (54 MB) |
 | Eslovaquia | 469 MB | 8 | 22/12/2026 | 16.924 | 414.055 (35 MB) |
 | Eslovenia | 354 MB | 3 | 22/12/2026 | 3.258 | 148.248 (16 MB) |
-| España | 2,72 GB | 54 | 28/12/2026 | 76.337 | 4.293.734 (376 MB) |
+| España | 2,72 GB | 54 | 28/12/2026 | 76.337 | 4.326.530 (376 MB) |
 | Estonia | 232 MB | 15 | 22/12/2026 | 1.528 | 110.933 (10 MB) |
 | Finlandia | 1,55 GB | 20 | 28/12/2026 | 7.638 | 588.684 (49 MB) |
 | Francia | 6,01 GB | 51 | 22/12/2026 | 122.561 | 7.282.863 (611 MB) |
@@ -53,11 +53,11 @@ Generado desde lo publicado con `tools/informes/catalogo.py`. Catálogo del 29/1
 | Noruega | 2,23 GB | 16 | 28/12/2026 | 7.579 | 711.076 (57 MB) |
 | Países Bajos | 1,23 GB | 13 | 22/12/2026 | 30.076 | 1.732.182 (156 MB) |
 | Polonia | 2,98 GB | 29 | 23/12/2026 | 187.005 | 2.267.132 (221 MB) |
-| Portugal | 735 MB | 20 | 22/12/2026 | 4.891 | 709.437 (72 MB) |
+| Portugal | 735 MB | 20 | 22/12/2026 | 4.891 | 708.480 (72 MB) |
 | Reino Unido | 3,03 GB | 37 | 22/12/2026 | 70.002 | 5.941.486 (514 MB) |
 | Rumanía | 702 MB | 5 | 22/12/2026 | 21.665 | 528.415 (56 MB) |
 | Rusia | 9,41 GB | 110 | 27/12/2026 | 25.439 | 2.826.067 (214 MB) |
-| San Marino | 2 MB | 1 | 27/12/2026 | 6 | 3.294 (0 MB) |
+| San Marino | 2 MB | 1 | 29/12/2026 | 6 | 3.294 (0 MB) |
 | Serbia | 383 MB | 3 | 22/12/2026 | 5.532 | 203.216 (24 MB) |
 | Suecia | 2,25 GB | 22 | 22/12/2026 | 70.742 | 1.032.497 (78 MB) |
 | Suiza | 888 MB | 26 | 22/12/2026 | 18.040 | 1.058.981 (108 MB) |
@@ -147,6 +147,7 @@ Sudamérica: 13 países, 8,39 GB.
 | Tailandia | 854 MB | 16 | 22/12/2026 | 2.131 | 2.450.175 (252 MB) |
 | Taiwán | 511 MB | 22 | 28/12/2026 | 2.200 | 1.156.567 (110 MB) |
 | Tayikistán | 104 MB | 1 | 27/12/2026 | 51 | 20.699 (2 MB) |
+| Territorio Británico del Océano Índico | 0 MB | 1 | 29/12/2026 | 0 | 322 (0 MB) |
 | Territorios Palestinos | 176 MB | 2 | 27/12/2026 | 906 | 45.519 (7 MB) |
 | Timor-Leste | 22 MB | 1 | 27/12/2026 | 0 | 8.326 (1 MB) |
 | Turkmenistán | 58 MB | 1 | 27/12/2026 | 20 | 12.698 (1 MB) |
@@ -154,7 +155,7 @@ Sudamérica: 13 países, 8,39 GB.
 | Vietnam | 875 MB | 34 | 23/12/2026 | 7.285 | 1.721.737 (150 MB) |
 | Yemen | 185 MB | 1 | 27/12/2026 | 15 | 112.671 (13 MB) |
 
-Asia: 48 países, 26,88 GB.
+Asia: 49 países, 26,88 GB.
 
 ## África
 
@@ -261,6 +262,7 @@ Oceanía: 24 países, 2,79 GB.
 | Bahamas | 18 MB | 1 | 28/12/2026 | 14 | 15.467 (1 MB) |
 | Barbados | 7 MB | 1 | 09/12/2026 | 3 | 9.571 (1 MB) |
 | Belice | 34 MB | 1 | 28/12/2026 | 40 | 17.845 (2 MB) |
+| Caribe neerlandés | 3 MB | 1 | 09/12/2026 | 6 | 2.876 (0 MB) |
 | Costa Rica | 79 MB | 1 | 22/12/2026 | 62 | 186.249 (18 MB) |
 | Cuba | 119 MB | 1 | 22/12/2026 | 326 | 89.216 (8 MB) |
 | Curazao | 6 MB | 1 | 27/12/2026 | 21 | 9.218 (1 MB) |
@@ -288,7 +290,16 @@ Oceanía: 24 países, 2,79 GB.
 | Sint Maarten | 1 MB | 1 | 27/12/2026 | 2 | 3.044 (0 MB) |
 | Trinidad y Tobago | 20 MB | 1 | 05/12/2026 | 12 | 34.096 (4 MB) |
 
-América Central y Caribe: 32 países, 1,06 GB.
+América Central y Caribe: 33 países, 1,06 GB.
+
+## Antártida
+
+| País | Mapas y rutas | Zonas | Datos del mapa | Restricciones | Lugares |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Georgia del Sur y Sandwich del Sur | 4 MB | 1 | 29/12/2026 | 0 | 864 (0 MB) |
+| Territorios Australes Franceses | 2 MB | 1 | 29/12/2026 | 0 | 81 (0 MB) |
+
+Antártida: 2 países, 6 MB.
 
 ## Redes internacionales
 
@@ -329,8 +340,8 @@ Unen las zonas de países vecinos para rutas largas. La app elige la más peque�
 
 ## Sin publicar
 
-En la app salen como no disponibles. 0 países y territorios preparados en `tools/mundo/paises.json`:
+En la app salen como no disponibles. 1 países y territorios preparados en `tools/mundo/paises.json`:
 
-.
+Isla Bouvet.
 
 **Estimación del resto.** En los 176 países publicados con tamaño de extracto conocido, los mapas y rutas ocupan 1,66 veces el extracto de OpenStreetMap. Con esa proporción, lo que falta y tiene tamaño conocido (0,0 GB de extractos) ocuparía unos 0 GB.

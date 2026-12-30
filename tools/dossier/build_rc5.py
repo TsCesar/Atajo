@@ -97,7 +97,7 @@ G.page(f'''
   <div><h3>Dentro de la aplicación</h3><p>La pantalla anterior se queda debajo, quieta. Al volver está igual: por donde ibas y con lo que tenías abierto.</p>
   <h3>Al volver de otra</h3><p>La misma lista, la misma ficha o la misma ruta, aunque Android la haya cerrado por detrás.</p>
   <h3>En ventana</h3><p>Flotante, partida o libre, el mapa se ajusta sin tocarlo. En la flotante se ve la ruta, y no un ajuste que se quedó abierto.</p></div></div>
-  {table(['En un emulador de teléfono con Android 15 (ms)', 'RC4', 'RC5'], T['ventanas'], 'tight first', (1, 2))}
+  {table(['En emuladores, segundos hasta que el mapa ocupa bien su sitio', 'RC4', 'RC5'], T['ventanas'], 'tight first', (1, 2))}
   <p class="fine">{e(T['ventanas_nota'])}</p>''')
 
 G.page(f'''

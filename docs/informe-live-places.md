@@ -1,6 +1,6 @@
 # Cobertura y actualización de Live Places
 
-Informe del 29/12/2026, con `tools/informes/lugares.py` a partir de lo publicado (comparación con los registros, del 29/12/2026). Cómo funciona el sistema está
+Informe del 30/12/2026, con `tools/informes/lugares.py` a partir de lo publicado (comparación con los registros, del 29/12/2026). Cómo funciona el sistema está
 en [`live-places.md`](live-places.md); la cobertura turística, en [`informe-turismo.md`](informe-turismo.md).
 
 **No están todos los establecimientos, y no se afirma.** Este informe dice cuántos hay, cuántos faltan donde se ha podido
@@ -10,14 +10,14 @@ comprobar, cuántos sobran y qué parte está al día.
 
 | | |
 | --- | ---: |
-| Países | 235 y un paquete con lo más conocido del mundo |
-| Sitios | 117.790.183 |
+| Países | 239 y un paquete con lo más conocido del mundo |
+| Sitios | 117.826.154 |
 | Contrastados (registro oficial o varias fuentes recientes) | 21 % |
 | De una sola fuente | 71 % |
 | Información antigua | 8,0 % |
 | Constan cerrados, contradictorios o cerrados por un tiempo | 0,09 % |
 | Con dirección · teléfono · web · horario | 65 % · 54 % · 33 % · 4 % |
-| Tamaño | 10,61 GB |
+| Tamaño | 10,62 GB |
 
 ## 2. Cuánto falta: comparación con registros independientes
 
@@ -113,13 +113,13 @@ países puede ser distinto.
 ### Lo que se ha quitado de en medio
 
 Los datos abiertos traen el mismo negocio varias veces, cierres que solo dice el nombre («Burton - CLOSED») y textos rotos. Contado en
-los 235 países:
+los 239 países:
 
 | | Todos | España |
 | --- | ---: | ---: |
-| Cierres que decía el propio nombre | 3.616 | 192 |
-| Nombres y direcciones ilegibles o mal escritos, arreglados | 180.187 | 4.386 |
-| Fichas sin un nombre de verdad («-», «test», «Rótulo no informado») | 3.777 | 164 |
+| Cierres que decía el propio nombre | 3.607 | 183 |
+| Nombres y direcciones ilegibles o mal escritos, arreglados | 179.856 | 4.051 |
+| Fichas sin un nombre de verdad («-», «test», «Rótulo no informado») | 3.782 | 169 |
 
 Los repetidos se unen al construir cada país, pero en estas generaciones no se apuntó cuántos eran.
 
@@ -135,7 +135,7 @@ Los repetidos se unen al construir cada país, pero en estas generaciones no se 
 | India | 5.614.228 | 11 % | 61 % | 0,8 % | 1.374 | 502,8 MB | 28/12/2026 |
 | Japón | 5.359.863 | 17 % | 51 % | 2,0 % | 1.738 | 454,3 MB | 27/12/2026 |
 | Italia | 5.213.506 | 18 % | 63 % | 2,2 % | 8.393 | 478,6 MB | 27/12/2026 |
-| España | 4.293.734 | 34 % | 53 % | 2,2 % | 8.104 | 375,9 MB | 27/12/2026 |
+| España | 4.326.530 | 34 % | 53 % | 2,2 % | 8.104 | 375,9 MB | 27/12/2026 |
 | México | 3.566.783 | 8 % | 71 % | 0,6 % | 2.512 | 311,3 MB | 27/12/2026 |
 | Rusia | 2.826.067 | 29 % | 28 % | 17,1 % | 122.067 | 214,1 MB | 27/12/2026 |
 | Indonesia | 2.637.417 | 15 % | 56 % | 0,8 % | 641 | 239,1 MB | 28/12/2026 |
@@ -161,7 +161,7 @@ Los repetidos se unen al construir cada país, pero en estas generaciones no se 
 | Ucrania | 802.632 | 25 % | 32 % | 10,0 % | 19.393 | 82,6 MB | 28/12/2026 |
 | Sudáfrica | 777.126 | 10 % | 66 % | 1,4 % | 245 | 76,8 MB | 27/12/2026 |
 | Noruega | 711.076 | 40 % | 41 % | 3,6 % | 359 | 56,9 MB | 27/12/2026 |
-| Portugal | 709.437 | 23 % | 54 % | 5,4 % | 319 | 71,7 MB | 27/12/2026 |
+| Portugal | 708.480 | 23 % | 54 % | 5,5 % | 319 | 71,7 MB | 27/12/2026 |
 | Perú | 706.434 | 24 % | 52 % | 0,9 % | 1.970 | 64,7 MB | 28/12/2026 |
 | Grecia | 674.030 | 20 % | 57 % | 2,8 % | 311 | 76,4 MB | 27/12/2026 |
 | Dinamarca | 613.507 | 19 % | 58 % | 3,7 % | 98 | 54,1 MB | 27/12/2026 |
@@ -308,7 +308,7 @@ Los repetidos se unen al construir cada país, pero en estas generaciones no se 
 | Islas Feroe | 7.923 | 48 % | 23 % | 3,1 % | 85 | 0,4 MB | 27/12/2026 |
 | Isla de Man | 7.715 | 33 % | 37 % | 4,3 % | 33 | 0,7 MB | 27/12/2026 |
 | Maldivas | 7.566 | 32 % | 10 % | 5,1 % | — | 0,5 MB | 27/12/2026 |
-| Andorra | 6.729 | 22 % | 47 % | 2,5 % | 7 | 0,6 MB | 28/12/2026 |
+| Andorra | 6.718 | 22 % | 47 % | 2,5 % | 7 | 0,6 MB | 28/12/2026 |
 | Mayotte | 6.617 | 26 % | 35 % | 14,5 % | 17 | 0,5 MB | 27/12/2026 |
 | Santa Lucía | 6.219 | 26 % | 37 % | 9,0 % | 10 | 0,6 MB | 25/12/2026 |
 | Islas Vírgenes de EE. UU. | 5.950 | 22 % | 50 % | 1,1 % | 6 | 0,6 MB | 27/12/2026 |
@@ -332,6 +332,7 @@ Los repetidos se unen al construir cada país, pero en estas generaciones no se 
 | San Cristóbal y Nieves | 3.160 | 20 % | 39 % | 8,4 % | 14 | 0,3 MB | 09/12/2026 |
 | Sint Maarten | 3.044 | 14 % | 45 % | 1,8 % | 2 | 0,3 MB | 27/12/2026 |
 | Granada (Caribe) | 2.916 | 24 % | 45 % | 3,0 % | 7 | 0,3 MB | 27/12/2026 |
+| Caribe neerlandés | 2.876 | 21 % | 41 % | 3,6 % | — | 0,2 MB | 09/12/2026 |
 | Gibraltar | 2.767 | 18 % | 46 % | 2,0 % | 1 | 0,3 MB | 27/12/2026 |
 | Dominica | 2.704 | 47 % | 27 % | 1,9 % | 12 | 0,2 MB | 27/12/2026 |
 | Tonga | 2.693 | 50 % | 18 % | 1,6 % | 42 | 0,2 MB | 27/12/2026 |
@@ -353,116 +354,59 @@ Los repetidos se unen al construir cada país, pero en estas generaciones no se 
 | San Bartolomé | 1.030 | 28 % | 39 % | 2,2 % | 1 | 0,1 MB | 09/12/2026 |
 | Samoa Americana | 1.018 | 29 % | 29 % | 0,7 % | 68 | 0,1 MB | 27/12/2026 |
 | Anguila | 921 | 22 % | 50 % | 3,3 % | — | 0,1 MB | 27/12/2026 |
+| Georgia del Sur y Sandwich del Sur | 864 | 90 % | 0 % | 0,0 % | 2 | 0,1 MB | 29/12/2026 |
 | San Pedro y Miquelón | 752 | 35 % | 23 % | 5,7 % | 2 | 0,1 MB | 27/12/2026 |
 | Santa Elena | 629 | 60 % | 8 % | 6,8 % | 4 | 0,1 MB | 27/12/2026 |
 | Wallis y Futuna | 456 | 58 % | 5 % | 1,8 % | — | 0,0 MB | 27/12/2026 |
 | Montserrat | 380 | 40 % | 20 % | 4,5 % | 3 | 0,0 MB | 27/12/2026 |
 | Niue | 377 | 63 % | 14 % | 6,1 % | 13 | 0,0 MB | 27/12/2026 |
 | Nauru | 336 | 62 % | 5 % | 5,1 % | 14 | 0,0 MB | 27/12/2026 |
+| Territorio Británico del Océano Índico | 322 | 70 % | 0 % | 1,2 % | — | 0,0 MB | 29/12/2026 |
 | Tuvalu | 277 | 61 % | 9 % | 2,5 % | 2 | 0,0 MB | 27/12/2026 |
 | Tokelau | 155 | 94 % | 1 % | 0,0 % | 3 | 0,0 MB | 27/12/2026 |
+| Territorios Australes Franceses | 81 | 43 % | 0 % | 0,0 % | 4 | 0,0 MB | 29/12/2026 |
 | Islas Pitcairn | 75 | 76 % | 0 % | 0,0 % | — | 0,0 MB | 27/12/2026 |
 
 ## 5. Por tipo
 
 | Tipo | Todos los países | España |
 | --- | ---: | ---: |
-| Restaurantes | 6.510.439 | 196.163 |
-| Cafeterías | 2.095.103 | 57.278 |
-| Bares | 1.483.427 | 135.275 |
-| Comida rápida | 1.246.060 | 20.424 |
-| Alojamientos | 3.136.023 | 117.167 |
-| Campings | 283.216 | 5.191 |
-| Supermercados y alimentación | 2.567.975 | 77.109 |
-| Centros comerciales | 194.659 | 2.763 |
-| Panaderías | 722.722 | 26.693 |
-| Farmacias | 812.289 | 29.277 |
-| Hospitales | 346.407 | 1.849 |
-| Centros médicos | 1.789.746 | 42.266 |
-| Gasolineras | 791.296 | 17.587 |
+| Restaurantes | 6.515.881 | 201.494 |
+| Cafeterías | 2.095.645 | 57.820 |
+| Bares | 1.497.098 | 148.924 |
+| Comida rápida | 1.246.085 | 20.422 |
+| Alojamientos | 3.139.648 | 120.550 |
+| Campings | 283.234 | 5.211 |
+| Supermercados y alimentación | 2.569.388 | 78.501 |
+| Centros comerciales | 194.660 | 2.762 |
+| Panaderías | 723.359 | 27.331 |
+| Farmacias | 812.558 | 29.542 |
+| Hospitales | 346.415 | 1.849 |
+| Centros médicos | 1.789.754 | 42.262 |
+| Gasolineras | 791.457 | 17.740 |
 | Cargadores | 303.830 | 7.607 |
-| Aparcamientos | 7.240.082 | 127.671 |
-| Talleres | 1.768.728 | 61.036 |
-| Bancos | 864.628 | 29.943 |
-| Cajeros | 493.605 | 6.296 |
-| Centros educativos | 4.028.530 | 73.206 |
-| Deporte | 1.814.926 | 69.301 |
-| Museos | 201.205 | 7.557 |
-| Monumentos y lugares históricos | 3.372.128 | 127.578 |
-| Miradores | 272.864 | 13.590 |
-| Parques | 415.148 | 10.022 |
-| Playas | 175.102 | 11.327 |
-| Policía | 205.924 | 4.383 |
-| Bomberos | 166.487 | 1.077 |
-| Correos | 307.760 | 3.393 |
-| Estaciones de tren | 147.137 | 2.896 |
+| Aparcamientos | 7.240.571 | 127.664 |
+| Talleres | 1.768.801 | 61.123 |
+| Bancos | 864.516 | 29.941 |
+| Cajeros | 493.623 | 6.294 |
+| Centros educativos | 4.028.816 | 73.463 |
+| Deporte | 1.815.065 | 69.428 |
+| Museos | 201.247 | 7.554 |
+| Monumentos y lugares históricos | 3.372.339 | 127.505 |
+| Miradores | 272.926 | 13.590 |
+| Parques | 415.155 | 10.020 |
+| Playas | 175.148 | 11.326 |
+| Policía | 205.929 | 4.381 |
+| Bomberos | 166.495 | 1.077 |
+| Correos | 307.767 | 3.393 |
+| Estaciones de tren | 147.136 | 2.896 |
 | Estaciones de autobús | 81.229 | 867 |
-| Aeropuertos y aeródromos | 76.991 | 899 |
-| Con categoría reconocida o no, en total | 117.790.183 | 4.293.734 |
+| Aeropuertos y aeródromos | 77.000 | 899 |
+| Con categoría reconocida o no, en total | 117.826.154 | 4.326.530 |
 
 ### España, por provincias
 
 <!-- regiones -->
-Sitios que no constan cerrados, por provincia. «Por mil» es por cada mil habitantes.
-
-| Provincia | Sitios | Por mil | Contrastados | Con teléfono | Bares y restaurantes | Farmacias | Gasolineras | Supermercados | Alojamientos |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Álava | 32.900 | 97 | 46 % | 42 % | 2.498 | 147 | 128 | 388 | 401 |
-| Albacete | 39.442 | 102 | 42 % | 46 % | 2.824 | 345 | 273 | 644 | 838 |
-| Alicante | 168.404 | 84 | 16 % | 65 % | 22.452 | 1.090 | 701 | 2.959 | 6.990 |
-| Almería | 59.472 | 84 | 27 % | 54 % | 6.147 | 447 | 339 | 1.267 | 2.072 |
-| Asturias | 110.557 | 109 | 43 % | 44 % | 9.880 | 580 | 378 | 1.540 | 3.898 |
-| Ávila | 30.743 | 228 | 64 % | 30 % | 1.649 | 167 | 105 | 374 | 1.542 |
-| Badajoz | 60.009 | 91 | 34 % | 51 % | 4.369 | 495 | 460 | 1.267 | 906 |
-| Barcelona | 460.743 | 77 | 30 % | 61 % | 47.809 | 3.031 | 1.102 | 11.520 | 7.054 |
-| Burgos | 70.086 | 214 | 57 % | 27 % | 3.807 | 302 | 229 | 667 | 1.582 |
-| Cáceres | 46.475 | 124 | 46 % | 40 % | 2.995 | 353 | 239 | 812 | 1.533 |
-| Cádiz | 88.678 | 71 | 21 % | 61 % | 11.091 | 681 | 435 | 2.164 | 4.182 |
-| Cantabria | 60.944 | 103 | 37 % | 49 % | 5.457 | 363 | 227 | 1.033 | 2.603 |
-| Castellón | 59.262 | 95 | 32 % | 53 % | 5.591 | 412 | 289 | 881 | 1.703 |
-| Ceuta | 3.048 | 36 | 19 % | 63 % | 279 | 35 | 15 | 77 | 40 |
-| Ciudad Real | 40.321 | 80 | 38 % | 51 % | 2.724 | 380 | 350 | 709 | 777 |
-| Comunidad de Madrid | 462.942 | 65 | 29 % | 62 % | 51.395 | 3.746 | 1.287 | 8.485 | 4.808 |
-| Córdoba | 56.346 | 74 | 25 % | 63 % | 4.738 | 534 | 343 | 1.228 | 1.704 |
-| Cuenca | 40.321 | 229 | 67 % | 24 % | 1.483 | 206 | 232 | 382 | 928 |
-| Gerona | 94.772 | 116 | 33 % | 50 % | 9.247 | 464 | 373 | 1.676 | 4.833 |
-| Granada | 88.175 | 95 | 29 % | 54 % | 8.332 | 726 | 420 | 1.895 | 3.913 |
-| Guadalajara | 37.244 | 138 | 62 % | 27 % | 1.502 | 181 | 136 | 307 | 685 |
-| Guipúzcoa | 59.228 | 82 | 30 % | 49 % | 5.692 | 380 | 210 | 989 | 1.266 |
-| Huelva | 39.823 | 75 | 32 % | 53 % | 4.028 | 323 | 224 | 992 | 1.152 |
-| Huesca | 44.417 | 213 | 54 % | 30 % | 2.176 | 159 | 188 | 481 | 1.901 |
-| Islas Baleares | 121.886 | 99 | 22 % | 58 % | 17.617 | 597 | 340 | 2.391 | 7.660 |
-| Jaén | 52.692 | 86 | 33 % | 51 % | 4.112 | 394 | 340 | 1.319 | 1.529 |
-| La Coruña | 127.562 | 113 | 47 % | 40 % | 10.119 | 792 | 430 | 1.827 | 2.707 |
-| La Rioja | 31.763 | 103 | 34 % | 51 % | 2.455 | 177 | 130 | 475 | 771 |
-| Las Palmas | 84.717 | 72 | 15 % | 62 % | 12.182 | 539 | 370 | 1.976 | 6.574 |
-| León | 66.999 | 156 | 58 % | 35 % | 4.309 | 425 | 268 | 789 | 1.848 |
-| Lérida | 65.693 | 151 | 54 % | 35 % | 3.589 | 262 | 271 | 866 | 1.648 |
-| Lugo | 61.439 | 190 | 65 % | 25 % | 2.756 | 257 | 209 | 661 | 1.382 |
-| Málaga | 155.280 | 88 | 17 % | 65 % | 20.465 | 991 | 496 | 2.754 | 10.536 |
-| Melilla | 3.265 | 38 | 18 % | 66 % | 343 | 31 | 18 | 78 | 32 |
-| Navarra | 75.918 | 114 | 48 % | 38 % | 4.082 | 678 | 383 | 1.080 | 1.909 |
-| Ourense | 45.395 | 150 | 60 % | 29 % | 2.472 | 260 | 160 | 476 | 746 |
-| Palencia | 31.634 | 224 | 70 % | 24 % | 1.343 | 131 | 121 | 295 | 550 |
-| Pontevedra | 87.628 | 92 | 35 % | 52 % | 8.041 | 670 | 322 | 1.335 | 2.473 |
-| Región de Murcia | 98.835 | 62 | 18 % | 67 % | 10.385 | 834 | 690 | 1.985 | 1.993 |
-| Salamanca | 48.380 | 172 | 56 % | 37 % | 3.052 | 335 | 169 | 662 | 1.432 |
-| Santa Cruz de Tenerife | 88.683 | 82 | 19 % | 60 % | 12.604 | 602 | 389 | 2.041 | 4.806 |
-| Segovia | 32.117 | 228 | 62 % | 28 % | 1.541 | 132 | 102 | 320 | 1.064 |
-| Sevilla | 126.120 | 64 | 18 % | 68 % | 13.730 | 1.168 | 716 | 2.861 | 3.024 |
-| Soria | 30.264 | 378 | 78 % | 17 % | 795 | 81 | 69 | 199 | 768 |
-| Tarragona | 83.692 | 96 | 34 % | 49 % | 8.174 | 455 | 359 | 1.568 | 2.716 |
-| Teruel | 28.872 | 247 | 62 % | 27 % | 1.167 | 128 | 160 | 388 | 1.082 |
-| Toledo | 57.470 | 77 | 34 % | 53 % | 4.113 | 490 | 469 | 1.075 | 1.109 |
-| Valencia | 188.354 | 68 | 18 % | 67 % | 20.146 | 1.543 | 903 | 3.022 | 2.903 |
-| Valladolid | 47.950 | 95 | 45 % | 50 % | 3.957 | 342 | 227 | 678 | 680 |
-| Vizcaya | 82.771 | 71 | 26 % | 56 % | 8.770 | 588 | 180 | 1.448 | 1.227 |
-| Zamora | 34.086 | 273 | 68 % | 26 % | 1.472 | 205 | 158 | 397 | 706 |
-| Zaragoza | 77.456 | 87 | 34 % | 53 % | 6.401 | 585 | 418 | 1.351 | 1.028 |
-| **Total** | **4.291.273** | **89** | **34 %** | **53 %** | **408.357** | **29.239** | **17.550** | **77.054** | **122.214** |
-
-**Dónde falta más.** Con menos sitios por habitante: Ceuta, Melilla, Región de Murcia, Sevilla, Comunidad de Madrid. Con menos bares y restaurantes por habitante: Ceuta, Melilla, Ciudad Real, Toledo, Guadalajara. Con menos
-información contrastada: Las Palmas, Alicante, Málaga, Valencia, Región de Murcia. En 9 de 8.103 municipios hay menos de diez sitios: casi todos son pueblos muy pequeños.
 <!-- /regiones -->
 
 ## 6. Qué cambia de una generación a otra
@@ -471,40 +415,40 @@ Cambios detectados en la última generación de cada país frente a la anterior:
 
 | Cambio | Cuántos |
 | --- | ---: |
-| Sitios nuevos | 1.265.365 |
-| Sucursales nuevas de una marca | 3.893 |
-| Cierres definitivos | 1.146 |
+| Sitios nuevos | 1.264.404 |
+| Sucursales nuevas de una marca | 3.876 |
+| Cierres definitivos | 1.116 |
 | Cierres temporales | 24 |
-| Reaperturas | 162 |
-| Traslados | 1.971 |
-| Coordenadas corregidas | 1.478 |
-| Cambios de nombre | 81.240 |
-| Cambios de dirección | 83.470 |
-| Horarios nuevos | 1.435 |
-| Teléfonos nuevos | 30.278 |
-| Servicios (accesible, para llevar, combustibles…) | 40.198 |
-| Faltan en las fuentes: se conservan como antiguos | 39.301 |
-| Retirados tras faltar dos generaciones o haber cerrado | 11.865 |
+| Reaperturas | 161 |
+| Traslados | 2.379 |
+| Coordenadas corregidas | 2.266 |
+| Cambios de nombre | 82.139 |
+| Cambios de dirección | 83.376 |
+| Horarios nuevos | 1.417 |
+| Teléfonos nuevos | 31.069 |
+| Servicios (accesible, para llevar, combustibles…) | 40.140 |
+| Faltan en las fuentes: se conservan como antiguos | 39.376 |
+| Retirados tras faltar dos generaciones o haber cerrado | 11.224 |
 
 Ejemplos reales:
 
 | Cambio | Sitio | Dónde | Antes | Ahora |
 | --- | --- | --- | --- | --- |
-| Cierre | Pueblochico | La Orotava, España | abierto, según una fuente | cerrado |
-| Cierre | Bocanegra Coruña | La Coruña, España | abierto, según una fuente | cerrado |
 | Cierre | Burbia | Vega de Espinareda, España | abierto y contrastado | cerrado |
+| Cierre | Restoran Kale | Skopie, Macedonia del Norte | abierto, según una fuente | cerrado |
+| Cierre | Amica | Skopie, Macedonia del Norte | abierto, según una fuente | cerrado |
 | Horario | منارة | Amán, Jordania | Mo-Sa 09:00-23:00 | Mo-Sa 09:00-24:00 |
 | Horario | Д-р Румен Михов | Sofía, Bulgaria | Mo-Th 08:30-16:30; Jan 01-31/2,Feb 01-29/2,Mar 01-31/2,Apr 01-30/2,May | Mo-Th 08:30-16:30; Jan 01-31/2,Feb 01-29/2,Mar 01-31/2,Apr 01-30/2,May |
 | Horario | EasyPay | Sofía, Bulgaria | Mo-Sa 09:00-21:00; Su 09:00-20:00 | Mo-Sa 09:00-13:00,13:30-16:00,16:30-21:00; Su 09:00-13:00,13:30-16:00, |
-| Nombre | Bar Cafetería Mini Caibo | Santa Cruz de La Palma, España | Bar Cafeteria Carybom | Bar Cafetería Mini Caibo |
-| Nombre | EL TABLERO - PUEBLO | San Bartolomé de Tirajana, España | SuperDino El Tablero | EL TABLERO - PUEBLO |
+| Nombre | Matías Carbó Psicoterapeuta Terapia Santa Cruz Tenerife | Santa Cruz de Tenerife, España | Saisha Yoga & Terapias | Matías Carbó Psicoterapeuta Terapia Santa Cruz Tenerife |
+| Nombre | Marina Suite | Santa Cruz de Tenerife, España | Apartamentos De Alquiler En Santa Cruz De Tenerife Suite Wagner | Marina Suite |
 | Nombre | Codere Apuestas Corner en Cafe Pub Don Carlos | Orense, España | Codere Apuestas Corner en Bar Restaurante El Coto | Codere Apuestas Corner en Cafe Pub Don Carlos |
-| Sucursal nueva | Universitat de València | Valencia, España | — | Universitat de València |
-| Sucursal nueva | EMPACAR | Cochabamba, Bolivia | — | EMPACAR |
-| Sucursal nueva | EcoGrupo | Sacaba, Bolivia | — | EcoGrupo |
-| Traslado | Bar Cafetería Mini Caibo | Santa Cruz de La Palma, España | Plaza de la Constitución, 1 (-17.76678, 28.68105) | Calle Real 17 a 188 m |
-| Traslado | Natursens Massage & Natural Beauty | La Oliva, España | C. Anguila, 4 (-13.87012, 28.73403) | Plaza C 8 a 732 m |
-| Traslado | Natursens Massage & Natural Beauty | La Oliva, España | C. Anguila, 4 (-13.87012, 28.73403) | Calle Anguila 4 a 814 m |
+| Sucursal nueva | Cesta y Setas | Torrent, España | — | Cesta y Setas |
+| Sucursal nueva | Viajes Marvel | Torrent, España | — | Viajes Marvel |
+| Sucursal nueva | Viajes Tour Habana | Torrent, España | — | Viajes Tour Habana |
+| Traslado | Marina Suite | Santa Cruz de Tenerife, España | Calle Imeldo Seris 40 (-16.25041, 28.4661) | Calle Villalba Hervás 1 a 284 m |
+| Traslado | Jabali | Hermisende, España | Calle Souto (-6.89555, 41.96881) | Calle Souto, San Ciprián a 1334 m |
+| Traslado | Álvarez | Hermisende, España | Calle Touza (-6.89555, 41.96881) | Calle Touza, La Tejera a 4253 m |
 
 Entre dos generaciones del mismo día casi todo lo que cambia son correcciones de la fusión, no del mundo. Para ver cambios de
 verdad se comparó España con datos de enero y de diciembre de 2026: 315.536 sitios nuevos, 30.641 movidos, 27.583 con otro nombre,
@@ -533,7 +477,7 @@ no hace falta otro APK.
 2. **Cierres.** Sin censo se escapa uno de cada cinco. Aquí es donde más valen los avisos de la gente, y para eso hace falta
    poner en marcha el servidor de moderación.
 3. **Horarios.** Solo los tiene el 3,9 % de los sitios. La ficha lo dice en vez de suponerlo.
-4. **Lo conocido, a medias en 141 países y territorios.** La consulta completa a Wikidata tarda horas y el servicio público la limita. En ellos la
+4. **Lo conocido, a medias en 145 países y territorios.** La consulta completa a Wikidata tarda horas y el servicio público la limita. En ellos la
    fama, las fotos y los textos salen solo de los 41.600 sitios más conocidos del mundo; lo demás está, sin foto ni saber cuánto se visita. La tarea del
-   día 2 de cada mes la va completando. Son Arabia Saudí, Argelia, Belice, Bielorrusia, Birmania (Myanmar), Bolivia, Botsuana, Brasil, Cabo Verde, Camboya, Camerún, Canadá, Catar, Chad, China, Colombia, Congo, Costa de Marfil, Curazao, Dominica, Emiratos Árabes Unidos, Eritrea, Esuatini, Etiopía, Filipinas, Fiyi, Gabón, Gambia, Georgia, Ghana, Gibraltar, Granada (Caribe), Groenlandia, Guadalupe, Guam, Guayana Francesa, Guernsey, Guinea, Guinea Ecuatorial, Guinea-Bisáu, Guyana, Haití, Hong Kong, India, Indonesia, Irak, Irán, Isla de Man, Islas Cook, Islas Feroe, Islas Malvinas, Islas Marianas del Norte, Islas Marshall, Islas Pitcairn, Islas Salomón, Islas Turcas y Caicos, Islas Vírgenes Británicas, Islas Vírgenes de EE. UU., Israel, Jamaica, Jersey, Jordania, Kenia, Kirguistán, Libia, Macao, Madagascar, Malasia, Malaui, Maldivas, Mali, Martinica, Mauricio, Mauritania, Mayotte, Micronesia, Mongolia, Montserrat, Mozambique, Mónaco, Namibia, Nauru, Nepal, Nigeria, Niue, Nueva Caledonia, Níger, Omán, Pakistán, Palaos, Papúa Nueva Guinea, Paraguay, Países Bajos, Polinesia Francesa, Puerto Rico, República Centroafricana, República Democrática del Congo, Reunión, Ruanda, Rusia, Samoa, San Bartolomé, San Marino, San Martín (Francia), San Pedro y Miquelón, San Vicente y las Granadinas, Santa Elena, Santo Tomé y Príncipe, Senegal, Seychelles, Sierra Leona, Singapur, Sint Maarten, Siria, Somalia, Sudán, Sudán del Sur, Suecia, Surinam, Taiwán, Tanzania, Tayikistán, Territorios Palestinos, Timor-Leste, Togo, Tokelau, Tonga, Trinidad y Tobago, Turkmenistán, Turquía, Tuvalu, Ucrania, Uganda, Uzbekistán, Vanuatu, Vietnam, Wallis y Futuna, Yemen, Yibuti, Zambia, Zimbabue.
+   día 2 de cada mes la va completando. Son Arabia Saudí, Argelia, Belice, Bielorrusia, Birmania (Myanmar), Bolivia, Botsuana, Brasil, Cabo Verde, Camboya, Camerún, Canadá, Caribe neerlandés, Catar, Chad, China, Colombia, Congo, Costa de Marfil, Curazao, Dominica, Emiratos Árabes Unidos, Eritrea, Esuatini, Etiopía, Filipinas, Fiyi, Gabón, Gambia, Georgia, Georgia del Sur y Sandwich del Sur, Ghana, Gibraltar, Granada (Caribe), Groenlandia, Guadalupe, Guam, Guayana Francesa, Guernsey, Guinea, Guinea Ecuatorial, Guinea-Bisáu, Guyana, Haití, Hong Kong, India, Indonesia, Irak, Irán, Isla de Man, Islas Cook, Islas Feroe, Islas Malvinas, Islas Marianas del Norte, Islas Marshall, Islas Pitcairn, Islas Salomón, Islas Turcas y Caicos, Islas Vírgenes Británicas, Islas Vírgenes de EE. UU., Israel, Jamaica, Jersey, Jordania, Kenia, Kirguistán, Libia, Macao, Madagascar, Malasia, Malaui, Maldivas, Mali, Martinica, Mauricio, Mauritania, Mayotte, Micronesia, Mongolia, Montserrat, Mozambique, Mónaco, Namibia, Nauru, Nepal, Nigeria, Niue, Nueva Caledonia, Níger, Omán, Pakistán, Palaos, Papúa Nueva Guinea, Paraguay, Países Bajos, Polinesia Francesa, Puerto Rico, República Centroafricana, República Democrática del Congo, Reunión, Ruanda, Rusia, Samoa, San Bartolomé, San Marino, San Martín (Francia), San Pedro y Miquelón, San Vicente y las Granadinas, Santa Elena, Santo Tomé y Príncipe, Senegal, Seychelles, Sierra Leona, Singapur, Sint Maarten, Siria, Somalia, Sudán, Sudán del Sur, Suecia, Surinam, Taiwán, Tanzania, Tayikistán, Territorio Británico del Océano Índico, Territorios Australes Franceses, Territorios Palestinos, Timor-Leste, Togo, Tokelau, Tonga, Trinidad y Tobago, Turkmenistán, Turquía, Tuvalu, Ucrania, Uganda, Uzbekistán, Vanuatu, Vietnam, Wallis y Futuna, Yemen, Yibuti, Zambia, Zimbabue.
 5. **Valoraciones y fotos de negocios**: no hay fuente abierta ([`costes.md`](costes.md)).
