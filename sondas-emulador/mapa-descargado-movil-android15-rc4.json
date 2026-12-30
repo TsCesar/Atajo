@@ -5,8 +5,8 @@
   {
    "id": "ad-andorra",
    "ficheros": {
-    "map.pmtiles": 3175606,
-    "routing.bin.gz": 1530553,
+    "map.pmtiles": 3176759,
+    "routing.bin.gz": 1530546,
     "search.json.gz": 59425
    }
   },
@@ -34,7 +34,7 @@
    },
    "direccion": {
     "estado": 200,
-    "bytes": 3175606,
+    "bytes": 3176759,
     "primeros": [
      80,
      77,
@@ -51,7 +51,7 @@
    },
    "direccion": {
     "estado": 200,
-    "bytes": 3175606,
+    "bytes": 3176759,
     "primeros": [
      80,
      77,
@@ -67,17 +67,17 @@
     "estado": 206,
     "bytes": 600,
     "primeros": [
-     147,
+     76,
      170,
-     91,
-     131,
-     250,
-     204
+     110,
+     13,
+     234,
+     51
     ]
    },
    "direccion": {
     "estado": 200,
-    "bytes": 3175606,
+    "bytes": 3176759,
     "primeros": [
      80,
      77,
@@ -89,17 +89,16 @@
    }
   }
  },
- "abre": 10136,
+ "abre": 8974,
  "consola": [
-  "Failed to load resource: net::ERR_FAILED",
   "Failed to load resource: net::ERR_FAILED",
   "Failed to load resource: net::ERR_FAILED",
   "Failed to load resource: net::ERR_FAILED",
   "Failed to load resource: net::ERR_FAILED"
  ],
- "dibujo": 0.0556,
+ "dibujo": 0.0544,
  "farmacias": {
-  "ms": 4413,
+  "ms": 3262,
   "n": 26,
   "primera": "Guitart"
  }
