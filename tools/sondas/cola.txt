@@ -1,1 +1,1 @@
-precintado4.sh
+capturas.sh
