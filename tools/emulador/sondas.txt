@@ -7,4 +7,5 @@
 # Pasada 4 (30/12/2026): otra vez, las dos versiones por turnos en el mismo emulador, con y sin animación: en la 3 lo de ahora tardaba más y la sonda se
 # quedó esperando sin límite.
 # Pasada 5 (30/12/2026): la animación la hace el sistema en su proceso y aquí no se mueve nada mientras se carga (en la 4 costaba de 0,8 a 2,5 s).
-solo entrada
+# Pasada 6 (30/12/2026): con la resolución que baja antes en una gráfica lenta, el arranque recortado y las cuentas de la ruta aligeradas.
+solo ventanas mapa-descargado entrada sin-internet-30

@@ -49,7 +49,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { p: entrada, v: ambas, n: movil-android10, api: 29, w: 1080, h: 2160, dpi: 420, ram: 2048, nav: botones }
+          # El emulador de Android 10 trae un WebView 74 y Atajo pide el 94: ahí solo se vería el aviso
+          - { p: entrada, v: ambas, n: movil-android11, api: 30, w: 1080, h: 2160, dpi: 420, ram: 2048, nav: botones }
           - { p: entrada, v: ambas, n: tablet8-android13, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
           - { p: entrada, v: ambas, n: movil-android15, api: 35, w: 1080, h: 2400, dpi: 420, ram: 3072, nav: gestos }
           - { p: ventanas, v: rc4, n: tablet8-android13, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }

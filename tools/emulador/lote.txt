@@ -10,3 +10,4 @@
 # Pasada 15 (29/12/2026): con cada sitio en su país y las celdas de al lado siempre a la vista. El aparato con Android 7 no llegó a arrancar.
 # Pasada 16 (29/12/2026): la del código que se entrega. En la tablet de 10 pulgadas el programa de pruebas perdió la conexión con «Qué ver cerca» abierto.
 # Pasada 17 (29/12/2026): el mismo código; si se pierde la conexión y la aplicación sigue abierta, se repite una vez y se dice.
+# Pasada 18 (30/12/2026): la RC5 encima de la RC4, arrastrar y ampliar el mapa con uno y dos dedos, la aplicación en alemán y una tablet de 8 pulgadas con Android 13.
