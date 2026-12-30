@@ -59,6 +59,7 @@ En la RC3 y en la RC4 el mapa descargado solo se veía bien en el navegador y en
 ## 8. Lo que ha empeorado
 
 - La RC5 ocupa {{PESO}} MB; la RC4, 3,8, y la RC3, 3,1.
-- En el navegador tarda 80 ms más en estar lista, con el procesador frenado seis veces.
-- Cada búsqueda hace unas siete lecturas más.
+- En el navegador tarda {{MAS}} ms más en estar lista, con el procesador frenado seis veces.
+- La guía turística tarda {{GUIAMAS}} s más en estar entera la primera vez: trae el doble de fotos.
+- Cada búsqueda hace unas ocho lecturas más.
 {{PEOR}}

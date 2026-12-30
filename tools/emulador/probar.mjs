@@ -90,6 +90,9 @@ const layout = () => page.evaluate(() => {
   return [...new Set(bad)].slice(0, 8);
 });
 
+// Recién encendido, el escritorio de estas imágenes puede dejar de responder, y su aviso se pone delante de todo y se queda con los toques. Los cierres de Atajo no
+// se pierden: se buscan al final en el registro
+sh('settings put global hide_error_dialogs 1');
 sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 0'); sh('settings put global window_animation_scale 0'); sh('logcat -c'); geo(-5.5671, 42.5987);
 const nueva = `${apks}/nueva.apk`, antes = `${apks}/rc4.apk`;
 /** El emulador está en inglés, y la aplicación se abriría en inglés: se le pone el español como lo haría su dueño, en los ajustes de idioma de la aplicación. */

@@ -33,8 +33,7 @@ La RC5 llega porque cada imagen le cuesta menos. La nitidez durante el gesto es 
 
 | Milisegundos de procesador por imagen (mover / ampliar) | RC3 | RC4 | RC5 |
 | --- | ---: | ---: | ---: |
-| Perfil Equilibrado | 13,7 / 13,3 | 14,4 / 12,0 | **9,0 / 8,6** |
-| Perfil Ahorro | 19,9 / 18,3 | 16,2 / 15,5 | **8,4 / 10,0** |
+{{HILO}}
 
 Pantalla de 800 × 1.280 con el mapa descargado del norte de Madrid. Qué se ha quitado:
 
@@ -44,11 +43,11 @@ Pantalla de 800 × 1.280 con el mapa descargado del norte de Madrid. Qué se ha 
 
 ## 4. Conducir
 
-Veinte segundos de ruta sin conexión, CPU ×6, dos vueltas. Cuánto tiempo está la página sin poder contestar:
+Veinte segundos de ruta sin conexión, CPU ×6, tres vueltas. Cuánto tiempo está la página sin poder contestar:
 
 | | RC4 | RC5 |
 | --- | ---: | ---: |
-| Página parada | 11,9 y 12,3 s | **5,2 y 6,8 s** |
+{{CONDUCIR}}
 | Mensajes entre hilos | unos 8.000 | unos 1.450 |
 
 La línea de la ruta se partía en unas cincuenta teselas que se rehacían tres veces por segundo al avanzar. Con menos niveles de detalle propios bastan cuatro o cinco, y el dibujo es el mismo.
@@ -59,10 +58,7 @@ Todo lo que se calcula sin conexión (rutas, direcciones y búsqueda en lo desca
 
 | León–Astorga, sin conexión | RC4 | RC5 |
 | --- | ---: | ---: |
-| Hasta ver la ruta | 615 ms | **393 ms** |
-| Hasta ver la ruta, CPU ×6 | 1.523 ms | **505 ms** |
-| Página parada, CPU ×6 | 4.091 ms | **971 ms** |
-| La parada más larga, CPU ×6 | 1.840 ms | **683 ms** |
+{{RUTA}}
 
 El cálculo en sí también es más corto, porque busca a la vez desde el origen y desde el destino:
 
@@ -76,17 +72,23 @@ En menos del 3 % de los pares de puntos el camino sale distinto, y nunca más de
 
 ## 6. El buscador
 
-| 500 búsquedas reales, las dos versiones a la vez | RC4 | RC5 |
+| 571 búsquedas reales, las dos versiones a la vez | RC4 | RC5 |
 | --- | ---: | ---: |
-| Hasta el primer resultado (mediana) | 0,29 s | **0,22 s** |
-| Hasta el resultado buscado (nueve de cada diez) | 0,77 s | **0,66 s** |
-| Hasta acabar (mediana) | 0,82 s | **0,76 s** |
-| Peticiones por búsqueda | 33,6 | 40,2 |
+| Hasta el primer resultado (mediana) | 0,21 s | **0,17 s** |
+| Hasta el resultado buscado (nueve de cada diez) | 0,78 s | **0,58 s** |
+| Hasta acabar (mediana) | 0,74 s | 0,70 s |
+| Peticiones por búsqueda | **37,1** | 45,3 |
+
+La primera después de abrir la aplicación es la que más se nota, y donde la RC5 llegó a ir peor que la RC4:
+
+{{PRIMERA}}
 
 - Las celdas de alrededor se leen a la vez y no una detrás de otra.
 - Las fichas se preparan solo para los 40 primeros.
 - Comparar dos nombres cuesta un tercio menos. Con tres millones de comparaciones no ha cambiado ni un resultado.
 - **Entender 66 idiomas costaba 26 ms por letra; ahora, 3**, y se hace en el hilo del buscador.
+- **Un tipo de sitio («farmacias») se reconoce sin cargar nada.** Antes esperaba a que estuviesen listos esos 66 idiomas: en el emulador más lento, diez segundos.
+- Al abrir la lista el mapa se mueve una vez y no dos, y los rótulos salen de golpe.
 
 Hace más peticiones que la RC4 porque mira también lo que se parece a lo escrito. Son lecturas pequeñas del mismo fichero.
 
@@ -94,20 +96,19 @@ Hace más peticiones que la RC4 porque mira también lo que se parece a lo escri
 
 | CPU ×4 | RC3 | RC4 | RC5 |
 | --- | ---: | ---: | ---: |
-| Primera ficha | 1.372 ms | 1.257 ms | **1.123 ms** |
-| Página parada | 1.228 ms | 1.491 ms | **1.027 ms** |
+{{GUIA}}
 | Volver a abrirla | — | 241 ms | **68 ms**, sin pedir nada |
 
-La guía completa tarda algo más la primera vez (2,8 s; la RC4, 2,6): trae más.
+Entera tarda más que en la RC4 la primera vez, porque trae el doble de fotos.
 
 ## 8. Abrir la aplicación
 
 | Hasta poder tocarla | RC3 | RC4 | RC5 |
 | --- | ---: | ---: | ---: |
-| Navegador, CPU ×6 (mediana de nueve) | 384 ms | 388 ms | 466 ms |
+{{ARRANQUE}}
 {{ENTRADA}}
 
-**En el navegador la RC5 tarda 80 ms más que la RC4**, con el procesador frenado seis veces: lleva más programa dentro. En un Android de emulador, en cambio, se abre antes, porque la
+**En el navegador la RC5 tarda {{MAS}} ms más que la RC4**, con el procesador frenado seis veces: lleva más programa dentro. En los emuladores de Android no se nota, porque la
 animación la dibuja el sistema mientras la página se carga y nada le quita tiempo.
 
 La animación no espera a nadie. En cuanto el mapa está listo, se retira. Con «Quitar animaciones» o en el perfil Ahorro sale el icono quieto.
@@ -135,8 +136,9 @@ Si dibujar una imagen cuesta más de 160 ms, algo que solo pasa sin gráfica, la
 ## 12. Lo que ha empeorado
 
 - **Ocupa más**: {{PESO}} MB frente a 3,8. Los idiomas son 0,7, los nombres de ciudades en otros idiomas 0,9, las palabras del buscador 0,2 y el hilo de cálculo 0,2.
-- **El arranque en el navegador**, 80 ms con CPU ×6.
-- **Una búsqueda hace unas siete lecturas más.**
+- **El arranque en el navegador**, {{MAS}} ms con CPU ×6.
+- **La guía turística entera**, {{GUIAMAS}} s más la primera vez.
+- **Una búsqueda hace unas ocho lecturas más.**
 
 ## 13. Repetir las medidas
 
