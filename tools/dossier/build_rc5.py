@@ -58,7 +58,7 @@ G.page(f'''
   <p class="lead">Textos, voz, órdenes, avisos, fechas, unidades y nombres del mapa. La aplicación sale en el idioma del teléfono y se puede cambiar.</p>
   <div class="phones">{shot('60-de-lista', 'Farmacias en Berlín, en alemán', 'Alemán, en Berlín.')}{shot('62-en-lista', 'Pubs en Londres, en inglés', 'Inglés, en Londres, con millas.')}{shot('66-eu-lista', 'Farmacias en Bilbao, en euskera', 'Euskera, en Bilbao.')}{shot('55-farmacia-japones', 'Farmacias buscadas en japonés', '«薬局» desde León, con la aplicación en español.')}</div>
   <div class="cols even"><div><h3>La aplicación</h3>{li(['Español, inglés (y el de Estados Unidos), francés, alemán, italiano, portugués, catalán, gallego y euskera.', 'Kilómetros o millas según las señales de cada país.', 'Lista para los que se escriben de derecha a izquierda. Aún no hay ninguno traducido.', 'Añadir uno es añadir un fichero.'])}</div>
-  <div><h3>El buscador</h3>{li(['32.600 palabras en 66 idiomas, sea cual sea el de la aplicación.', 'De 192 búsquedas en 40 idiomas, la RC4 entendía 23 enteras y la RC5, 185.', '47.000 ciudades por su nombre en cualquier alfabeto.'])}</div></div>
+  <div><h3>El buscador</h3>{li(['32.600 palabras en 66 idiomas, sea cual sea el de la aplicación.', 'De 192 búsquedas en 40 idiomas, la RC4 entendía 23 enteras y la RC5, 187.', '47.000 ciudades por su nombre en cualquier alfabeto.'])}</div></div>
   <div class="note"><b>Solo el español está revisado.</b> Las demás traducciones se han hecho con inteligencia artificial, y la aplicación lo dice. Hace falta que las lea alguien que hable cada idioma, empezando por lo que se dice al volante.</div>''')
 
 G.page(f'''

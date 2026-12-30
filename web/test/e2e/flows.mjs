@@ -847,7 +847,9 @@ await test('pedir por voz en ruta: busca en la ruta y terminar la ruta pide un s
   return p;
 });
 // --- Lugares publicados, correcciones y camión ---------------------------------------------------------------------
-const buscar = async (p, q) => { await p.click('.find-box'); await p.fill('input[type=search]', q); };
+/** El buscador de la portada, y no el que se está yendo: lo que se cierra sigue dos décimas en la página mientras se despide. */
+const PORTADA = '.find-box:not(.leaving *)';
+const buscar = async (p, q) => { await p.click(PORTADA); await p.fill('input[type=search]', q); };
 const titulos = (p) => p.locator('.sheet .row .row-title').allInnerTexts();
 await test('lugares publicados: todo el municipio, sin cerrados, lo dudoso aparte y «Buscar aquí»', async () => {
   const p = await open({ world: { datos: lugares } }); calls.length = 0;
@@ -867,8 +869,8 @@ await test('lugares publicados: todo el municipio, sin cerrados, lo dudoso apart
   await p.click('.sheet .row:has-text("Farmacia de Chamartín")'); await p.waitForSelector('.place h1:text-is("Farmacia de Chamartín")'); await p.waitForTimeout(1500);
   await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(400); assert.equal(await p.locator('.here-btn').count(), 0, 'ofrece buscar aquí sin haber movido el mapa');
   assert.equal(await p.locator('.row.sel .row-title').innerText(), 'Farmacia de Chamartín', 'al volver no se ve cuál se había elegido');
-  await p.mouse.move(200, 260); await p.mouse.down(); await p.mouse.move(120, 200, { steps: 6 }); await p.waitForTimeout(120); await p.mouse.up(); await p.click('.here-btn', { timeout: 5000 });
-  await p.waitForFunction(() => /zona visible/.test(document.querySelector('.place-kind')?.textContent ?? ''), null, { timeout: 15000 }); await p.waitForTimeout(600);
+  await p.mouse.move(200, 260); await p.mouse.down(); await p.mouse.move(120, 200, { steps: 6 }); await p.waitForTimeout(350) /* sin impulso: con él, la farmacia podía quedar fuera */; await p.mouse.up(); await p.click('.here-btn', { timeout: 5000 });
+  await p.waitForFunction(() => /zona visible/.test(document.querySelector('.place-kind')?.textContent ?? '') && !document.querySelector('.sheet .busy') && document.querySelector('.sheet .row .row-title'), null, { timeout: 15000 });
   l = await titulos(p); assert.ok(l.includes('Farmacia de Chamartín') && !l.includes('Farmacia de Getafe'), 'zona visible: ' + l.join(' | '));
   assert.ok(!calls.some((c) => /interpreter/.test(c)), 'ha preguntado a un servidor ajeno teniendo los datos publicados');
   return p;
@@ -910,7 +912,7 @@ await test('categorías del buscador: el botón Buscar, el menú y la voz dan lo
   assert.deepEqual(b, a, 'menú'); assert.deepEqual(c, a, 'voz'); return null;
 });
 await test('categorías con matices: abiertas ahora, cocina y ciudad, baratas y otro país', async () => {
-  const p = await open({ world: { datos: lugares } }), otra = async (q, fila) => { while (!(await p.locator('.find-box').count())) { await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(150); } await buscar(p, q); await p.keyboard.press('Enter'); await p.waitForSelector(fila[0] === '.' ? fila : `.sheet .row:has-text("${fila}")`, { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.sheet .busy'), null, { timeout: 15000 }); return titulos(p); };
+  const p = await open({ world: { datos: lugares } }), otra = async (q, fila) => { while (!(await p.locator(PORTADA).count())) { await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(150); } await buscar(p, q); await p.keyboard.press('Enter'); await p.waitForSelector(fila[0] === '.' ? fila : `.sheet .row:has-text("${fila}")`, { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.sheet .busy'), null, { timeout: 15000 }); return titulos(p); };
   let l = await otra('Farmacias abiertas ahora', 'Farmacia del Oso');
   assert.ok(!l.includes('Farmacia de Vallecas'), 'da por abierta una de la que no se sabe'); assert.ok(await p.locator('text=/no se conoce el horario/').count(), 'no dice que hay otras sin horario');
   await p.click('text=/no se conoce el horario/'); await p.waitForTimeout(300); assert.ok((await titulos(p)).includes('Farmacia de Vallecas'));
@@ -930,7 +932,7 @@ await test('«chinos»: los dos sentidos, cada uno con lo que hay al lado; al pu
   await p.click('.senses >> text=Bazares'); await p.waitForSelector('.sheet .row:has-text("Bazar del Encargo")', { timeout: 15000 }); assert.ok(!(await titulos(p)).includes('La Gran Muralla de la Prueba')); assert.ok(await p.locator('.senses >> text=Restaurantes chinos').count(), 'no deja volver'); return p;
 });
 await test('erratas, cosas de la calle, una aldea y un nombre que no consta: se llega a lo que se quería', async () => {
-  const p = await open({ world: { datos: lugares } }), otra = async (q, fila) => { while (!(await p.locator('.find-box').count())) { await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(150); } await buscar(p, q); await p.keyboard.press('Enter'); await p.waitForSelector(`.sheet .row:has-text("${fila}")`, { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.sheet .busy'), null, { timeout: 15000 }); return titulos(p); };
+  const p = await open({ world: { datos: lugares } }), otra = async (q, fila) => { while (!(await p.locator(PORTADA).count())) { await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(150); } await buscar(p, q); await p.keyboard.press('Enter'); await p.waitForSelector(`.sheet .row:has-text("${fila}")`, { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.sheet .busy'), null, { timeout: 15000 }); return titulos(p); };
   let l = await otra('farmcia', 'Farmacia del Oso'); assert.match(await p.innerText('.sheet h1'), /Farmacias/);
   l = await otra('llevar al perro al veterinario', 'Clínica Veterinaria Sol'); assert.match(await p.innerText('.sheet h1'), /Veterinarios/);
   // La aldea sale de los paquetes: no está en el nomenclátor de la app
@@ -1001,7 +1003,7 @@ await test('lo que no está en ningún paquete se recupera, se comprueba y la pr
   const p = await open({ world: { datos: lugares, wiki } }); await buscar(p, 'Palacio de Litomyšl'); await p.keyboard.press('Enter');
   await p.waitForSelector('.place h1:text-is("Palacio de Litomyšl")', { timeout: 20000 }); await p.waitForSelector('text=Posición comprobada');
   await p.evaluate(() => window.__atajo('back')); await net(p, false); await p.waitForTimeout(400);
-  while (!(await p.locator('.find-box').count())) { await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(150); }
+  while (!(await p.locator(PORTADA).count())) { await p.evaluate(() => window.__atajo('back')); await p.waitForTimeout(150); }
   await buscar(p, 'palacio litomysl'); await p.waitForSelector('.search .row:has-text("Palacio de Litomyšl")', { timeout: 15000 }); return p;
 });
 const CORDOBA = [-4.7795, 37.8790];
