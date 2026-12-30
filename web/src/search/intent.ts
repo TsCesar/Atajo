@@ -4,7 +4,7 @@ import { CATEGORIES } from './catalog.ts';
 import { centreOf, isSide } from './centre.ts';
 import { fold } from './text.ts';
 import { NOT_A_SLIP, roadIn, saidAt, sensesOf, typeLike, type Sense } from './sense.ts';
-import { inSpanish, wholeIn, type Context } from './tongues.ts';
+import { inSpanish, localWord, wholeIn, type Context } from './tongues.ts';
 import { cuisineBefore, cuisineIn, typeAt, typeOf, type Found } from './words.ts';
 
 /**
@@ -258,6 +258,17 @@ export function parseIntent(raw: string, x?: Context): Intent {
   // «Lleida airport» se busca por su nombre tal como se ha escrito, y si no lo hay, el tipo de sitio en esa población
   if (told.name) return { ...out, kind: 'name', where: undefined, text: told.name, ...(out.typed ? { typed: { ...out.typed, plural: false, prep: '' } } : {}) };
   return out;
+}
+
+/**
+ * «Farmacias», «bares abiertos ahora», «Apotheken» con la aplicación en alemán: un tipo de sitio y sus matices, sin nombrar ningún lugar. Para eso no hacen
+ * falta las poblaciones ni las demás lenguas, que tardan en cargarse la primera vez: se sabe en el acto. Null si hay algo más, que hay que entender entero,
+ * o si en ese país la palabra es otra cosa («droguería», en Colombia).
+ */
+export function kindAlone(raw: string, home: string): Intent | null {
+  if (localWord(raw.trim().replace(LEAD, '').replace(ARTICLE, ''), home)) return null;
+  const i = parseIntent(raw), w = i.where?.kind;
+  return i.kind === 'category' && !i.visit && !i.strange && !i.brand && !i.typed && (!w || w === 'me' || w === 'view' || w === 'muni' || w === 'route' || w === 'dest') && wholeType(i.core ?? '') ? i : null;
 }
 
 /** ¿Es, entero, una forma de pedir un tipo de sitio? */

@@ -60,3 +60,9 @@ test('aparte: los fallos de un servicio llegan con su motivo, y si se cae no se 
 test('aparte: sin conexión busca en lo descargado', async () => {
   const r = pair(host()), a = await go(r, 'Farmacia Tello', { online: false }); assert.deepEqual([a.hits[0].name, a.failed], ['Farmacia Tello', []]);
 });
+test('aparte: si la pantalla necesita el procesador, lo que prepara para la primera búsqueda se deja para después; lo que se pide, no', async () => {
+  let loads = 0; const files = host().towns, r = pair(host({ towns: () => { loads++; return files(); } }));
+  r.hush(60000); await new Promise((ok) => setTimeout(ok, 150)); assert.equal(loads, 0);
+  assert.equal((await go(r, 'Karting Norte')).hits[0].name, 'Karting Norte'); assert.equal(loads, 1);
+  let after = 0; pair(host({ towns: () => { after++; return files(); } })); await new Promise((ok) => setTimeout(ok, 150)); assert.equal(after, 1);
+});

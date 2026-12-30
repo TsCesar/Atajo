@@ -118,9 +118,16 @@ if (sdk < 33) {
   }, { open: false });
   await test('permiso de ubicación y posición en el mapa', async () => {
     await page.locator('.card-loc .btn, [aria-label="Mi ubicación"]').first().click(); await sysTap('permission_allow_foreground_only_button', 12000).catch(async () => { await page.locator('.card-loc .btn').first().click(); await sysTap('permission_allow_foreground_only_button', 20000); });
+    // Entre ver el aviso de Android y tocarlo, el aviso puede cerrarse: recién encendido, el sistema reinicia piezas suyas. El toque cae entonces en la
+    // aplicación. Se mira si el permiso está dado de verdad; si no, se pide otra vez como lo haría una persona, se dice y se guarda lo que apuntó Android
+    const dado = async () => { for (let i = 0; i < 8; i++) { if (/ACCESS_FINE_LOCATION: granted=true/.test(sh(`dumpsys package ${PKG}`))) return true; await wait(400); } return false; }; let otra = '';
+    if (!(await dado())) {
+      extra.permiso = adb('logcat', '-d', '-v', 'time').split('\n').filter((l) => /permissioncontroller|GrantPermissions|am_kill|Killing|Start proc|ANR in/i.test(l)).slice(-60); otra = `; a la segunda, porque el aviso de Android se había cerrado al tocarlo ${exits()}`;
+      await attach(); await home(); await page.locator('.card-loc .btn').first().click(); await sysTap('permission_allow_foreground_only_button', 20000); if (!(await dado())) throw new Error('el permiso no queda dado');
+    }
     // Un receptor de verdad no deja de dar posiciones: se siguen mandando hasta que salga, porque recién encendido el emulador va lento
     for (let i = 0; i < 90; i++) { geo(-5.5671 + (i % 20) * 1e-6, 42.5987); await wait(500); if (await page.locator('.puck:visible').count()) break; }
-    await page.waitForSelector('.puck', { state: 'visible', timeout: 25000 }); await wait(6000); return (await layout()).join('; ') || 'nada fuera de sitio';
+    await page.waitForSelector('.puck', { state: 'visible', timeout: 25000 }); await wait(6000); return (await layout()).join('; ') || `nada fuera de sitio${otra}`;
   });
   await test('mover el mapa con el dedo, acercarlo con dos y que siga atendiendo', async () => {
     const cam = () => page.evaluate(() => JSON.parse(localStorage.getItem('camara') ?? 'null')), box = await page.evaluate(() => { const s = document.querySelector('.sheet')?.getBoundingClientRect(), W = innerWidth, H = innerHeight, top = s && s.width > W * 0.8 ? s.top : H; return { x: W * 0.62, y: top * 0.45, d: devicePixelRatio, W, top }; });

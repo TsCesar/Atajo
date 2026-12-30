@@ -331,6 +331,8 @@ const LOCAL: Record<string, Record<string, string>> = Object.fromEntries(([
   ['PE', { fuel: 'grifo|grifos', pharmacy: 'botica|boticas' }], ['CO', { pharmacy: 'drogueria|droguerias', bakery: 'panaderia|bizcocheria' }], ['CL', { fuel: 'servicentro|copec', liquor: 'botilleria' }], ['AR', { parking: 'playa de estacionamiento|cochera|cocheras', kiosk: 'kiosco|maxikiosco' }],
   ['UY', { market: 'almacen|almacenes', tyres: 'gomeria' }], ['CR', { fuel: 'bomba|bombas', market: 'pulperia|pulperias' }], ['DO', { fuel: 'bomba|bombas', market: 'colmado|colmados' }], ['VE', { fuel: 'bomba|bombas', market: 'abasto|abastos' }], ['HN', { market: 'pulperia|pulperias' }], ['NI', { market: 'pulperia|pulperias' }], ['CU', { fuel: 'servicentro|servicentros|cupet' }], ['EC', { pharmacy: 'botica' }], ['MX', { hardware: 'tlapaleria|tlapalerias', wc: 'sanitarios|sanitario' }], ['PR', { market: 'colmado|colmados' }],
 ] as [string, Record<string, string>][]).map(([cc, o]) => [cc, Object.fromEntries(Object.entries(o).flatMap(([to, l]) => l.split('|').map((w) => [w, to])))]));
+/** ¿Empieza por una palabra que en ese país quiere decir otra cosa? */
+export const localWord = (q: string, home?: string): boolean => { const here = LOCAL[home ?? '']; return !!here && fold(q).split(' ').some((_, k, w) => fold(w.slice(0, k + 1).join(' ')) in here); };
 /** ¿Es, entero, un tipo de sitio en alguna de las lenguas que tienen que ver? «Hôtel de ville» no es un hotel. */
 export function wholeIn(q: string, home?: string): string | null {
   const here = LOCAL[home ?? '']; if (here) { const w = q.trim().split(/\s+/); for (let n = Math.min(3, w.length); n; n--) { const to = here[fold(w.slice(0, n).join(' '))]; if (to) return [phrase(to, {}, ''), ...w.slice(n)].join(' '); } }

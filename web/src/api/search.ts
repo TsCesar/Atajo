@@ -6,7 +6,7 @@ import { describe } from './kinds.ts';
 import { overpass } from './overpass.ts';
 import { provinceAt } from './spain.ts';
 import { conn } from '../state/net.ts';
-import { NOMINATIM, PHOTON, placeNamed, rankAll, runSearch, understand, type Env, type Progress } from '../search/engine.ts';
+import { atOnce, NOMINATIM, PHOTON, placeNamed, rankAll, runSearch, understand, type Env, type Progress } from '../search/engine.ts';
 import type { Intent } from '../search/intent.ts';
 import { connect, type Port, type Remote } from '../search/remote.ts';
 import { tokens } from '../search/text.ts';
@@ -77,7 +77,7 @@ setOnline(() => conn.value !== 'offline');
 
 // --- aparte, sin parar la pantalla ----------------------------------------------------------------------------------------
 
-let remote: Remote | null = null, broken = false, starting = false, up: (v: void) => void = () => {};
+let remote: Remote | null = null, broken = false, starting = false, busyUntil = 0, up: (v: void) => void = () => {};
 /** Cuando contesta, o cuando se sabe que no va a contestar. */
 const started = new Promise<void>((ok) => (up = ok));
 /**
@@ -102,14 +102,21 @@ export function warmSearch(): void {
       offline: (q, near) => offline!.search(q, near),
       known, found: remember, turn: nominatimTurn, overpass: (q, signal) => overpass(q, signal),
     });
+    if (busyUntil > Date.now()) remote.hush(busyUntil - Date.now());
     if (remote.ready) up(); else remote.onready = up;
     conn.subscribe((c) => remote?.online(c !== 'offline'));
   }).catch(() => { broken = true; remote = null; up(); });
 }
-/** Recién abierto el buscador tarda un momento en ponerse en marcha: se le espera, que buscar aquí para la pantalla. */
-const atWork = () => (remote?.ready || broken || !starting ? undefined : Promise.race([started, new Promise<void>((ok) => setTimeout(ok, 2500))]));
+/**
+ * Recién abierto el buscador tarda un momento en ponerse en marcha: se le espera, que buscar aquí para la pantalla. El plazo es solo por si se queda
+ * colgado: si no puede arrancar avisa, y en un aparato lento lo peor es hacer el mismo trabajo dos veces.
+ */
+const atWork = () => (remote?.ready || broken || !starting ? undefined : Promise.race([started, new Promise<void>((ok) => setTimeout(ok, 8000))]));
 /** Qué se pide con lo escrito: un tipo de sitio, y dónde, o un nombre. */
 export async function interpret(text: string, near: LngLat | null): Promise<Intent> {
+  // «Farmacias» se sabe en el acto: en un aparato modesto, el buscador recién abierto tarda segundos en estar listo
+  const now = atOnce(text, near);
+  if (now) { busyUntil = Date.now() + 5000; remote?.hush(5000); return now; } // la lista necesita el procesador: lo que el buscador esté preparando puede esperar
   await atWork();
   if (remote?.ready) try { return await remote.read(text, near); } catch { /* se ha parado: aquí */ }
   return understand(text, near, gazetteer, atlas);

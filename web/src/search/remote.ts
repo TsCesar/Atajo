@@ -44,7 +44,7 @@ export interface Host {
   overpass: Overpass;
 }
 interface Run { t: 'run'; id: number; text: string; near: LngLat | null; deep: boolean; online: boolean; offline: boolean }
-type ToWorker = Run | { /** solo entender lo escrito */ t: 'read'; id: number; text: string; near: LngLat | null } | { t: 'abort'; id: number } | { t: 'online'; v: boolean } | { t: 'ok'; call: number; v: unknown; i?: number } | { t: 'no'; call: number; e: Bad };
+type ToWorker = Run | { /** solo entender lo escrito */ t: 'read'; id: number; text: string; near: LngLat | null } | { t: 'abort'; id: number } | { t: 'online'; v: boolean } | { /** que no se prepare nada durante este rato: hace falta el procesador para otra cosa */ t: 'hush'; ms: number } | { t: 'ok'; call: number; v: unknown; i?: number } | { t: 'no'; call: number; e: Bad };
 type ToHost = { t: 'ready' } | { t: 'call'; call: number; fn: string; args: unknown[] } | { t: 'stop'; call: number } | { t: 'p'; id: number; p: Progress } | { t: 'end'; id: number; p?: Progress; e?: Bad } | { t: 'said'; id: number; i?: Intent; e?: Bad };
 interface Bad { name: string; message: string; kind?: string; status?: number }
 const bad = (e: any): Bad => ({ name: String(e?.name ?? 'Error'), message: String(e?.message ?? e), ...(e?.kind ? { kind: e.kind } : {}), ...(e?.status ? { status: e.status } : {}) });
@@ -52,7 +52,7 @@ const good = (b: Bad) => Object.assign(new Error(b.message), b);
 
 // --- en el worker ------------------------------------------------------------------------------------------------------------
 export function serve(port: Port) {
-  let seq = 0, online = true;
+  let seq = 0, online = true, quiet = 0;
   const calls = new Map<number, { ok(v: any, i?: number): void; no(e: Error): void }>(), runs = new Map<number, AbortController>();
   const say = (m: ToHost) => port.postMessage(m);
   function call<T>(fn: string, args: unknown[], signal?: AbortSignal, part?: (v: any, i: number) => void): Promise<T> {
@@ -103,7 +103,9 @@ export function serve(port: Port) {
     if (data.t === 'ok') return calls.get(data.call)?.ok(data.v, data.i);
     if (data.t === 'no') return calls.get(data.call)?.no(good(data.e));
     if (data.t === 'online') return void (online = data.v);
+    if (data.t === 'hush') return void (quiet = Date.now() + data.ms);
     if (data.t === 'abort') { runs.get(data.id)?.abort(); return void runs.delete(data.id); }
+    quiet = 0;
     if (data.t === 'read') { const { id } = data; return void understand(data.text, data.near, load, atlas, undefined, base.names).then((i) => say({ t: 'said', id, i }), (e) => say({ t: 'said', id, e: bad(e) })); }
     const { id, text, near, deep } = data, ctl = new AbortController();
     online = data.online; runs.set(id, ctl);
@@ -113,8 +115,10 @@ export function serve(port: Port) {
       .finally(() => runs.delete(id));
   };
   say({ t: 'ready' });
-  // Mientras se escribe la primera búsqueda: las poblaciones, las palabras de cada lengua y las formas de pedir, que solo cuestan la primera vez
-  void load().then((g) => g && understand('karting gp de prueba', null, async () => g, null, undefined, async () => null)).catch(() => {});
+  // Mientras se escribe la primera búsqueda: las poblaciones, las palabras de cada lengua y las formas de pedir, que solo cuestan la primera vez. Por partes y
+  // cediendo el turno: lo que ya se haya pedido va antes, y si lo pedido no necesita nada de esto («farmacias»), se deja para después (`hush`)
+  const turn = async (ms = 0) => { do await new Promise((ok) => setTimeout(ok, Math.max(ms, Math.min(200, quiet - Date.now())))); while (Date.now() < quiet); };
+  void (async () => { await turn(20); const g = await load(); for (const x of g ? ['farmacia', 'gp norte', 'karting gp de prueba'] : []) { await turn(); await understand(x, null, async () => g, null, undefined, async () => null); } })().catch(() => {});
 }
 
 // --- en la interfaz ----------------------------------------------------------------------------------------------------------
@@ -126,6 +130,8 @@ export interface Remote {
   /** qué se pide con lo escrito, sin buscarlo */
   read(text: string, near: LngLat | null): Promise<Intent>;
   online(v: boolean): void;
+  /** deja para después lo que esté preparando: hace falta el procesador */
+  hush(ms: number): void;
   /** se ha caído: las búsquedas a medias acaban con error `aparte` y las repite la interfaz */
   close(): void;
 }
@@ -156,6 +162,7 @@ export function connect(port: Port, host: Host): Remote {
   const me: Remote = {
     ready: false,
     online: (v) => send({ t: 'online', v }),
+    hush: (ms) => send({ t: 'hush', ms }),
     close: () => { me.ready = false; for (const c of calls.values()) c.abort(); calls.clear(); for (const r of reads.values()) r.no(new Error('aparte')); reads.clear(); for (const r of [...runs.values()]) r.end(undefined, { name: 'Error', message: msg('buscar.el_buscador_se_ha_parado'), kind: 'aparte' }); runs.clear(); },
     read: (text, near) => new Promise((ok, no) => { const id = ++seq; reads.set(id, { ok, no }); send({ t: 'read', id, text, near }); }),
     run: (text, o, onProgress) => new Promise((ok, no) => {

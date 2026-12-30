@@ -8,6 +8,7 @@ import { OtherNames } from '../../src/search/names.ts';
 import { WorldRegions } from '../../src/search/regions.ts';
 import { fold } from '../../src/search/text.ts';
 import { bookOf, closeBy, inSpanish } from '../../src/search/tongues.ts';
+import { kindAlone } from '../../src/search/intent.ts';
 import { typeOf } from '../../src/search/words.ts';
 import { CATEGORIES } from '../../src/search/catalog.ts';
 
@@ -70,4 +71,18 @@ test('lenguas: a un nombre no se le quita una palabra que en otra lengua es un m
   // «Preto» es cerca en gallego, y «botica», farmacia en el Perú
   for (const [q, at] of [['Ciudad histórica de Ouro Preto', MADRID], ['hotel Ouro Preto', MADRID], ['Botica Farma Huacho', LIMA]] as [string, [number, number]][]) { const i = await understand(q, at, async () => G, null, undefined, async () => O); assert.equal(i.kind, 'name', q); assert.equal(i.text, q); assert.equal(i.where, undefined, q); }
   assert.equal(await ask('restaurantes em Ribeirão Preto'), 'food @place:Ribeirão Preto'); assert.equal(await ask('farmacias preto de min'), 'pharmacy @me'); assert.equal(await ask('boticas en Lima', LIMA), 'pharmacy @place:Lima');
+});
+test('lenguas: un tipo de sitio y nada más se sabe en el acto, y es lo mismo que entenderlo entero', async () => {
+  const flat = (i: Awaited<ReturnType<typeof understand>>) => JSON.stringify([i.kind, i.category, i.cuisine, i.where, i.open, i.allday, i.guard, i.cheap, i.needs, i.others, i.maxKm]); let n = 0;
+  for (const [k, c] of CATEGORIES.entries()) if (c.id !== 'sights') for (const name of [c.es, c.uno ?? c.es]) for (const more of ['', [' abiertos ahora', ' cerca de mí', ' baratas', ' de guardia', ' 24 horas', ' en mi ruta', ' accesibles'][k % 7]]) {
+    const q = name + more, now = kindAlone(q, 'ES'); if (!now) continue; n++;
+    assert.equal(flat(now), flat(await understand(q, MADRID, async () => G, null, undefined, async () => O)), q);
+  }
+  assert.ok(n > CATEGORIES.length * 3.5, `solo ${n}`);
+  for (const q of ['chinos', 'sushi', 'restaurantes italianos abiertos', 'la farmacia de guardia', 'busca gasolineras baratas']) assert.ok(kindAlone(q, 'ES'), q);
+  // Si nombra un lugar, una marca, un negocio o una carretera, o si puede ser otra cosa, hay que entenderlo entero
+  for (const q of ['farmacias en León', 'farmacias León', 'bar Pepe', 'Burger King', 'Mercadona', 'gasolineras en la A-6', 'karting gp león', 'casa rufo', 'León', 'qué ver en Roma', 'hotel Madrid', 'bares cerca de la catedral', 'shushi', 'Calle Mayor 3', '24001', 'Apotheke am Markt']) assert.equal(kindAlone(q, 'ES'), null, q);
+  assert.equal(kindAlone('la droguería', 'CO'), null); assert.equal(kindAlone('droguería', 'ES')?.category, 'perfumery');
+  // Dicho en español no se lee a trozos en otras lenguas
+  assert.equal(await ask('parada'), 'busstop'); assert.equal(await ask('correr en kart'), 'karting'); assert.equal(await ask('tienda china'), 'bazaar');
 });

@@ -6,7 +6,7 @@ import type { LngLat } from '../util/geo.ts';
 import { dist } from '../util/geo.ts';
 import { appCategoryOfPlace } from './categories.ts';
 import { typeOf } from './words.ts';
-import { parseIntent, settle, type Geo, type Intent, type Where } from './intent.ts';
+import { kindAlone, parseIntent, settle, type Geo, type Intent, type Where } from './intent.ts';
 import { withHamlet } from './hamlet.ts';
 import { inRegion, regionNamed } from './regions.ts';
 import { OpenIndex, toPlace as openToPlace } from './openindex.ts';
@@ -718,14 +718,19 @@ function calledSo(towns: Gazetteer, o: OtherNames, n: string): Where | null {
  * si lo escrito va en otro alfabeto o dice un sitio que no se conoce («farmacie a Siviglia»).
  */
 async function read(text: string, near: LngLat | null, home: string, towns: Gazetteer | null, names?: () => Promise<OtherNames | null>): Promise<Intent> {
+  // «Copas», «correr en kart», «tienda china»: dicho en español entero no se lee a trozos en otras lenguas
+  const now = kindAlone(text, home); if (now) return now;
   const go = (o: OtherNames | null) => { const g = geoOf(towns, o); return settle(parseIntent(text, placesIn(towns, home, g, o)), near, home, g); }, i = go(null);
   if (!towns || !names || !(FOREIGN.test(text) || (i.where?.kind === 'place' && !i.where.at) || i.strange)) return i;
   const o = await names().catch(() => null); return o ? go(o) : i;
 }
+/** El país en el que se busca. */
+const homeOf = (near: LngLat | null): string => (near && countriesAround(near, 3000, 1)[0]) || 'ES';
+/** Un tipo de sitio y nada más («farmacias»): se sabe sin cargar nada. Null si hay que entenderlo entero. */
+export const atOnce = (text: string, near: LngLat | null): Intent | null => kindAlone(text, homeOf(near));
 /** Lo escrito, ya entendido: un tipo de sitio (y dónde), una dirección o un nombre. Lo mismo para el buscador, la voz y los enlaces. */
 export async function understand(text: string, near: LngLat | null, load: () => Promise<Gazetteer | null>, atlas?: Pick<AtlasSet, 'byName'> | null, signal?: AbortSignal, names: () => Promise<OtherNames | null> = otherNames): Promise<Intent> {
-  const home = near ? countriesAround(near, 3000, 1)[0] ?? 'ES' : 'ES';
-  const towns = await load().catch(() => null);
+  const home = homeOf(near), towns = await load().catch(() => null);
   return withHamlet(await read(text, near, home, towns, names), near, home, atlas, signal);
 }
 

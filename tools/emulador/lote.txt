@@ -12,3 +12,5 @@
 # Pasada 17 (29/12/2026): el mismo código; si se pierde la conexión y la aplicación sigue abierta, se repite una vez y se dice.
 # Pasada 18 (30/12/2026): la RC5 encima de la RC4, arrastrar y ampliar el mapa con uno y dos dedos, la aplicación en alemán y una tablet de 8 pulgadas con Android 13.
 # Pasada 19 (30/12/2026): el código que se entrega: buscador corregido, la cámara se mueve una vez por búsqueda y los rótulos del mapa salen de golpe al destaparlo.
+# Pasada 20 (30/12/2026): en la 19, la primera búsqueda tardaba hasta diez segundos en empezar a leer, porque el buscador se estaba preparando en las lenguas de todo el mundo
+# para pedir «farmacias»; ahora eso se sabe en el acto. Y en el móvil pequeño el aviso de permiso de Android se cerró antes de tocarlo: se comprueba que el permiso queda dado.
