@@ -145,7 +145,7 @@ test('«Farmacias Ponferrada», sin «en», es la lista de Ponferrada; «Farmaci
   const i = async (q: string) => { const x = (await runSearch(env(), q, { near: LEON })).intent, w = x.where; return { ...x, where: w?.kind === 'place' ? { kind: w.kind, name: w.name } : w }; };
   const a = await i('Farmacias Ponferrada'); assert.deepEqual([a.kind, a.category, a.where], ['category', 'pharmacy', { kind: 'place', name: 'Ponferrada' }]);
   assert.deepEqual((await i('farmacias en leon')).where, { kind: 'place', name: 'León' }, 'con su tilde'); assert.deepEqual((await i('gas stations in Lisbon')).where, { kind: 'place', name: 'Lisboa' });
-  const b = await i('Tankstellen Berlin'); assert.equal(b.kind, 'name', 'en otro idioma hace falta la preposición');
+  const b = await i('Tankstellen Berlin'); assert.deepEqual([b.kind, b.category, b.where], ['category', 'fuel', { kind: 'place', name: 'Berlín' }], 'en otro idioma, lo mismo');
   const c = await i('Farmacia Ponferrada'); assert.deepEqual([c.kind, c.also?.kind, c.also?.category, (c.also?.where as any)?.name], ['name', 'category', 'pharmacy', 'Ponferrada'], 'si nada se llama así, las de allí'); assert.equal((await i('Hotel Astorga')).kind, 'name');
 });
 test('si lo de Córdoba no se encuentra, lo de Madrid sigue sin ser exacto', () => {

@@ -6,7 +6,7 @@
  */
 import { CATEGORIES } from './catalog.ts';
 import { edits, fold, sound } from './text.ts';
-import { CUISINES, phrases, plainN, type Entry, type Found } from './words.ts';
+import { CUISINES, phrases, plainN, type Entry, type Found, wordsVersion } from './words.ts';
 
 export interface Sense { category: string; cuisine?: string }
 
@@ -167,7 +167,11 @@ export function sensesOf(s: string): Sense[] | null {
 
 let street: Map<string, Entry> | null = null, most = 1;
 /** Las palabras de la calle, aparte de las del catálogo: «flores» pide floristerías, pero en «Casa Flores» es un nombre. */
+let seen = -1;
+/** Con palabras nuevas, las tablas que salían de las de antes no valen. */
+const fresh = () => { if (seen !== wordsVersion) { seen = wordsVersion; street = both = bySound = null; } };
 function spoken(): Map<string, Entry> {
+  fresh();
   if (street) return street;
   street = new Map();
   const sure = phrases();
@@ -248,7 +252,7 @@ function mild(a: string, b: string): boolean {
 }
 let both: Map<string, Entry> | null = null;
 /** Las del catálogo y las de la calle, juntas. */
-const every = (): Map<string, Entry> => (both ??= new Map([...spoken(), ...phrases()]));
+const every = (): Map<string, Entry> => { fresh(); return (both ??= new Map([...spoken(), ...phrases()])); };
 const heard = (p: string) => p.split(' ').map(sound).join(' ');
 
 /** Palabras que ya son otra cosa y no una errata: nombres de persona, de sitio o de uso corriente a una letra de un tipo de sitio. */

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { transformSync } from 'esbuild';
 const ROOT = new URL('../../src/', import.meta.url).pathname;
 /** Ficheros con datos y no con rótulos: vocabulario del buscador, nombres de sitios, reglas para leer textos ajenos. */
-const DATA = /^(search\/(catalog|words|regions|abroad|discover|parse|text|sense|intent|names|gazetteer|categories|critical|vocab\w*)|offline\/(espana|geocoder)|api\/(kinds|territories|world)|atlas\/(kinds|worldwords|names)|i18n\/)/;
+const DATA = /^(search\/(catalog|words|regions|abroad|discover|parse|text|sense|intent|names|gazetteer|categories|critical|frames|tongues)|offline\/(espana|geocoder)|api\/(kinds|territories|world)|atlas\/(kinds|worldwords|names)|i18n\/)/;
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : /\.tsx?$/.test(e.name) && !/\.gen\.ts$|\.d\.ts$/.test(e.name) ? [path.join(d, e.name)] : []));
 /** Las cadenas de un código ya pasado a JavaScript (sin comentarios ni JSX): de las plantillas, cada trozo fijo. */
 export function strings(js) {

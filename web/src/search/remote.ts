@@ -14,12 +14,14 @@ import { AtlasSet, type Pack } from '../atlas/set.ts';
 import { WorldWords } from '../atlas/worldwords.ts';
 import { provinceAt } from '../api/spain.ts';
 import { runSearch, type Env, type GetOpts, type Progress } from './engine.ts';
+import { learnTongues } from './tongues.ts';
+import { otherNames } from './names.ts';
 import { called, Gazetteer, type LocalNames } from './gazetteer.ts';
 import { WorldRegions } from './regions.ts';
 import type { Tokens } from './text.ts';
 
-/** Los ficheros del nomenclátor, sin interpretar. `names`: cómo se llaman en el idioma de la interfaz. */
-interface TownFiles { towns: string; regions: string; names?: string }
+/** Los ficheros del nomenclátor, sin interpretar. `names`: cómo se llaman en el idioma de la interfaz; `words`: el vocabulario de los demás idiomas. */
+interface TownFiles { towns: string; regions: string; names?: string; words?: string }
 export interface Port { postMessage(m: unknown, transfer?: Transferable[]): void; onmessage: ((e: any) => void) | null }
 type Overpass = NonNullable<Env['overpass']>;
 /** Lo que la interfaz hace por el buscador. */
@@ -32,6 +34,8 @@ export interface Host {
   words(): Promise<string | null>;
   /** los datos del nomenclátor y de las regiones, sin interpretar */
   towns(): Promise<TownFiles | null>;
+  /** cómo se llaman las ciudades en los demás idiomas (nombres.json), sin interpretar */
+  names?(): Promise<string | null>;
   offline(q: string, near: LngLat | null): Promise<Place[]>;
   known(q: Tokens): Promise<Place[]>;
   found(l: Place[]): unknown;
@@ -81,10 +85,11 @@ export function serve(port: Port) {
     return p;
   });
   let towns: Promise<Gazetteer | null> | null = null, words: { f: string; w: WorldWords } | null = null;
-  const load = () => (towns ??= call<TownFiles | null>('towns', []).then((r) => { if (!r) return null; const t = JSON.parse(r.towns), g = JSON.parse(r.regions), l: LocalNames | null = r.names ? JSON.parse(r.names) : null; if (l) { called(t, l.c); called(g, l.r); } return new Gazetteer(t, new WorldRegions(g)); }).then((g) => { if (!g) towns = null; return g; }, () => (towns = null)));
+  const load = () => (towns ??= call<TownFiles | null>('towns', []).then((r) => { if (!r) return null; if (r.words) learnTongues(r.words); const t = JSON.parse(r.towns), g = JSON.parse(r.regions), l: LocalNames | null = r.names ? JSON.parse(r.names) : null; if (l) { called(t, l.c); called(g, l.r); } return new Gazetteer(t, new WorldRegions(g)); }).then((g) => { if (!g) towns = null; return g; }, () => (towns = null)));
   const base: Env = {
     get: (url, o = {}) => call('get', [url, { timeout: o.timeout, headers: o.headers }], o.signal),
     online: () => online, atlas, provinceAt, towns: load,
+    names: () => otherNames(async () => { const t = await call<string | null>('names', []); if (!t) throw new Error('nombres'); return JSON.parse(t); }),
     words: async () => { const f = await call<string | null>('words', []); if (!f) return null; if (words?.f !== f) words = { f, w: new WorldWords(source(f)) }; return words!.w; },
     known: (q) => call('known', [q]),
     found: (l) => void call('found', [l]).catch(() => {}),
@@ -128,6 +133,7 @@ export function connect(port: Port, host: Host): Remote {
     locate: (_c, signal, cc: string) => host.locate(cc, signal),
     words: () => host.words(),
     towns: () => host.towns(),
+    names: async () => (await host.names?.()) ?? null,
     offline: (_c, _s, q: string, at: LngLat | null) => host.offline(q, at),
     known: (_c, _s, q: Tokens) => host.known(q),
     found: async (_c, _s, l: Place[]) => void host.found(l),

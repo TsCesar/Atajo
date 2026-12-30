@@ -8,6 +8,7 @@ import { lang } from '../i18n/index.ts';
 import { dist, type LngLat } from '../util/geo.ts';
 import { inRegion, regionNamed, WorldRegions as Regions, type Region, type WorldRegions } from './regions.ts';
 import { bare, edits, fold, STOP } from './text.ts';
+import { learnTongues, tonguesReady } from './tongues.ts';
 
 /** Cómo se llaman en el idioma de la interfaz las ciudades y las regiones que allí se dicen de otra forma: sitios/<idioma>.json (tools/mundo/empaqueta_nombres.ts). */
 export interface LocalNames { c: Record<string, string>; r: Record<string, string> }
@@ -96,6 +97,16 @@ export class Gazetteer {
     const a = top(this.named(name).filter((t) => !cc || t.cc === cc)), s = home ? top(this.short(name, home)) : null;
     // …salvo que haya otra que se llama justo así y no sea un pueblo a su lado: San Sebastián no es San Sebastián de los Reyes
     return s && (!a || (w(s) > w(a) && (a.cc !== home || s.pop > 6 * a.pop))) ? { ...s, short: true } : a;
+  }
+  /**
+   * «Krakowie», «Praze», «Helsingissä», «Vilniuje»: en muchas lenguas el nombre de una ciudad cambia de final dentro de la frase. La ciudad conocida que
+   * empieza igual y solo se distingue en las últimas `cut` letras. `home`: el país donde valen también las pequeñas; con `min` 0, solo las de allí.
+   */
+  bent(f: string, cut: number, home: string, min: number): Town | null {
+    const head = f.slice(0, f.length - cut), n = head.length; if (n < 3) return null;
+    // Con pocas letras seguras, solo una ciudad del propio país: «Turussa» es Turku en Finlandia
+    const ok = this.scan(`|${head}`, 300).map((i) => this.town(i)).filter((t) => (t.cc === home ? t.pop >= 20000 : !min ? false : n >= min ? t.pop >= 100000 || t.links >= 80 : min === 4 && t.pop >= 1e6 && t.links >= 150) && [t.name, ...(t.alt ?? [])].some((x) => { const g = fold(x); return g.startsWith(head) && g.length - n <= (n < 5 ? 2 : 3) && !g.slice(n).includes(' '); }));
+    return ok.sort((a, b) => +(b.cc === home) - +(a.cc === home) || weight(b, null) - weight(a, null))[0] ?? null;
   }
   /** «Granada» es antes la ciudad de aquí que el país del Caribe. */
   private known(name: string, home: string, country: string): boolean {
@@ -217,9 +228,9 @@ export const townLabel = (t: Town) => `${t.name}, ${countryName(t.cc)}`;
 
 let loading: Promise<Gazetteer | null> | null = null;
 let ready: Gazetteer | null = null;
-/** Se cargan la primera vez que se busca: las poblaciones y las regiones de todo el mundo (unos 800 KB dentro del APK). */
+/** Se cargan la primera vez que se busca: las poblaciones y las regiones de todo el mundo, y cómo se piden las cosas en otros idiomas (1 MB dentro del APK). */
 export function gazetteer(): Promise<Gazetteer | null> {
   const get = (f: string) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
-  return (loading ??= Promise.all([get('ciudades.json'), get('regiones.json').catch(() => null), LOCAL_NAMES ? get(LOCAL_NAMES).catch(() => null) as Promise<LocalNames | null> : null]).then(async ([j, r, l]) => { if (l) { called(j, l.c); if (r) called(r, l.r); } return (ready = await Gazetteer.build(j, r ? new Regions(r) : null)); }).catch(() => { loading = null; return null; }));
+  return (loading ??= Promise.all([get('ciudades.json'), get('regiones.json').catch(() => null), LOCAL_NAMES ? get(LOCAL_NAMES).catch(() => null) as Promise<LocalNames | null> : null, tonguesReady() ? '' : fetch('vocabulario.txt').then((x) => (x.ok ? x.text() : '')).catch(() => '')]).then(async ([j, r, l, words]) => { if (words) learnTongues(words); if (l) { called(j, l.c); if (r) called(r, l.r); } return (ready = await Gazetteer.build(j, r ? new Regions(r) : null)); }).catch(() => { loading = null; return null; }));
 }
 export const gazetteerNow = () => ready;

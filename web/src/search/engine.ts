@@ -1,10 +1,12 @@
 import type { Place } from '../types.ts';
 import { READS_IN } from '../i18n/index.ts';
+import { otherNames, type OtherNames } from './names.ts';
+import { FOREIGN, type Context } from './tongues.ts';
 import type { LngLat } from '../util/geo.ts';
 import { dist } from '../util/geo.ts';
 import { appCategoryOfPlace } from './categories.ts';
 import { typeOf } from './words.ts';
-import { parseIntent, settle, type Geo, type Intent } from './intent.ts';
+import { parseIntent, settle, type Geo, type Intent, type Where } from './intent.ts';
 import { withHamlet } from './hamlet.ts';
 import { inRegion, regionNamed } from './regions.ts';
 import { OpenIndex, toPlace as openToPlace } from './openindex.ts';
@@ -57,6 +59,8 @@ export interface Env {
   found?: (l: Place[]) => unknown;
   /** nomenclátor de la app: reconoce poblaciones sin red */
   towns?: () => Promise<Gazetteer | null>;
+  /** cómo se llaman las ciudades y las regiones en los demás idiomas */
+  names?: () => Promise<OtherNames | null>;
   /** provincia en un punto (para afinar CartoCiudad) */
   provinceAt?: (at: LngLat) => { name: string } | null;
   /** ¿se está dejando descansar ese servidor porque no contesta? Entonces ni se le pregunta ni se le espera */
@@ -670,11 +674,49 @@ export async function placeNamed(env: Env, name: string, near: LngLat | null, si
 // --- búsqueda ----------------------------------------------------------------------------------------------
 
 /** Lo que se sabe sin red de poblaciones, regiones y países. */
-export const geoOf = (towns: Gazetteer | null): Geo => ({ towns, country: countryNamed, countryAbroad, countryName, region: (n) => regionNamed(n) ?? towns?.regions?.named(n)[0] ?? null });
+export const geoOf = (towns: Gazetteer | null, other: OtherNames | null = null): Geo => ({ ...(other && towns && other.for[0] === towns.size ? { called: (n) => calledSo(towns, other, n) } : {}), towns, country: countryNamed, countryAbroad, countryName, region: (n) => regionNamed(n) ?? towns?.regions?.named(n)[0] ?? null });
+function bentAbroad(o: OtherNames | null, towns: Gazetteer, f: string, cut: number): Town | null {
+  if (!o || f.length - cut < 4) return null;
+  const head = f.slice(0, f.length - cut), l = o.cities(head, true).map((i) => towns.town(i)).filter((x) => x.pop >= 100000 || x.links >= 80); return l.sort((a, b) => b.links - a.links)[0] ?? null;
+}
+/** Para lo que se escribe en otros idiomas (tongues.ts): si algo es una población, una región o un país, y con qué nombre buscarlo. */
+export const placesIn = (towns: Gazetteer | null, home: string, g: Geo, other: OtherNames | null = null): Context => ({
+  home,
+  place: (n, { bends, sure, ends, land }) => {
+    if (!towns) return sure ? n : null;
+    if (g.country(n) || (sure && g.countryAbroad?.(n)) || (sure && g.region?.(n))) return n;
+    const known = (t: Town) => sure || ends !== undefined || t.pop >= 100000 || t.links >= 80 || (t.cc === home && t.pop >= 5000), big = (l: Town[]) => l.sort((a, b) => b.links - a.links)[0];
+    if (towns.named(n).some(known)) return n;
+    // Como se llama en las demás lenguas: «Siviglia», «서울»
+    const o = other && other.for[0] === towns.size ? other : null, there = o && big(cityIds(o, n).map((i) => towns.town(i)).filter(known));
+    if (there) return there.name;
+    if (o && sure && towns.regions) { const i = o.regions(n)[0]; if (i !== undefined) return towns.regions.at(i).name; }
+    // «Krakowie», «Барселоне»: la que cambia menos letras al final, en cualquiera de sus nombres
+    if (bends || ends !== undefined) { const f = fold(n), short = ends !== undefined; for (const own of [true, false]) for (let cut = short ? 0 : 1; cut <= (bends ? 5 : ends!); cut++) { const t = towns.bent(f, cut, land ?? home, own ? 0 : short ? 5 : 4) ?? (own || (short && f.length - cut < 5) ? null : bentAbroad(o, towns, f, cut)); if (t) return t.name; } }
+    return null;
+  },
+});
+/** En chino, japonés y coreano se escribe la ciudad sin su «ciudad»: 大阪 es 大阪市 y 부산, 부산광역시. */
+const cityIds = (o: OtherNames, n: string) => { const l = o.cities(n); return l.length || n.length < 2 || !/[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(n) ? l : o.cities(n, true, 12); };
+/** Una ciudad o una región por el nombre que tiene en otra lengua. */
+function calledSo(towns: Gazetteer, o: OtherNames, n: string): Where | null {
+  const c = cityIds(o, n).map((i) => towns.town(i)).sort((a, b) => b.links - a.links)[0]; if (c) return { kind: 'place', name: c.name, cc: c.cc, at: c.at };
+  const r = towns.regions && o.regions(n).map((i) => towns.regions!.at(i))[0]; return r ? { kind: 'region', name: r.name, cc: r.cc } : null;
+}
+/**
+ * Lo escrito, interpretado con lo que se sabe sin red. Los nombres de las ciudades en los demás idiomas son cien mil y solo se leen cuando hacen falta:
+ * si lo escrito va en otro alfabeto o dice un sitio que no se conoce («farmacie a Siviglia»).
+ */
+async function read(text: string, near: LngLat | null, home: string, towns: Gazetteer | null, names?: () => Promise<OtherNames | null>): Promise<Intent> {
+  const go = (o: OtherNames | null) => { const g = geoOf(towns, o); return settle(parseIntent(text, placesIn(towns, home, g, o)), near, home, g); }, i = go(null);
+  if (!towns || !names || !(FOREIGN.test(text) || (i.where?.kind === 'place' && !i.where.at) || i.strange)) return i;
+  const o = await names().catch(() => null); return o ? go(o) : i;
+}
 /** Lo escrito, ya entendido: un tipo de sitio (y dónde), una dirección o un nombre. Lo mismo para el buscador, la voz y los enlaces. */
-export async function understand(text: string, near: LngLat | null, load: () => Promise<Gazetteer | null>, atlas?: Pick<AtlasSet, 'byName'> | null, signal?: AbortSignal): Promise<Intent> {
+export async function understand(text: string, near: LngLat | null, load: () => Promise<Gazetteer | null>, atlas?: Pick<AtlasSet, 'byName'> | null, signal?: AbortSignal, names: () => Promise<OtherNames | null> = otherNames): Promise<Intent> {
   const home = near ? countriesAround(near, 3000, 1)[0] ?? 'ES' : 'ES';
-  return withHamlet(settle(parseIntent(text), near, home, geoOf(await load().catch(() => null))), near, home, atlas, signal);
+  const towns = await load().catch(() => null);
+  return withHamlet(await read(text, near, home, towns, names), near, home, atlas, signal);
 }
 
 /** «avenida», «avnida», «plaza»: una palabra de vía, aunque esté mal escrita. */
@@ -697,7 +739,7 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
   // El nomenclátor de la app sabe sin preguntar a nadie si se ha escrito una población
   const towns = env.towns ? await env.towns().catch(() => null) : null;
   // «Farmacias León» son las de León, «Farmacia Gran» es una farmacia y «cargadores en Francia», todo un país
-  const intent = settle(parseIntent(text), near, home, geoOf(towns));
+  const intent = await read(text, near, home, towns, env.names);
   const q = tokens(intent.kind === 'name' ? intent.text : text);
   /** Lo mismo, sabiendo además si lo que se ha escrito es una aldea: se averigua a la vez que se busca por nombre. */
   let shown = intent;

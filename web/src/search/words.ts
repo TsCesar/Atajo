@@ -73,7 +73,11 @@ export interface Found {
 /** «Baño» y «bano»: en las tablas de palabras, la eñe se guarda como ene, que es como se escribe en medio mundo. */
 export const plainN = (s: string) => s.replace(/ñ/g, 'n');
 export interface Entry { cat: Category; cuisine?: string }
-let table: Map<string, Entry> | null = null;
+let table: Map<string, Entry> | null = null, extra: [string, string][] = [];
+/** Cambia cuando se aprenden palabras: lo que se haya preparado con las de antes (sense.ts) se rehace. */
+export let wordsVersion = 0;
+/** Más formas de pedir un tipo de sitio en español, sobre todo de América (vocabulario.txt). Las de aquí mandan. */
+export function addWords(l: [word: string, to: string][]): void { extra = l; table = null; wordsVersion++; }
 let longest = 1;
 const byId = (id: string) => CATEGORIES.find((c) => c.id === id)!;
 function entries(): Map<string, Entry> {
@@ -84,6 +88,7 @@ function entries(): Map<string, Entry> {
   for (const c of CATEGORIES) if (c.words) put(c.words, { cat: c });
   // El nombre con el que sale en el menú también se puede escribir: «peluquerías y barberías», «embajada o consulado»
   for (const c of CATEGORIES) if (c.id !== 'sights') for (const n of [c.es, c.uno ?? '', catName(c), catOne(c)]) if (n) put(fold(n), { cat: c });
+  for (const [w, to] of extra) { const q = to.startsWith('c:') ? CUISINES.find((c) => c.id === to.slice(2)) : null, cat = q ? byId(q.cat ?? 'food') : byId(to); if (cat) put(w, { cat, ...(q ? { cuisine: q.id } : {}) }); }
   return t;
 }
 /** Todas las formas de pedir cada tipo de sitio. */
@@ -123,7 +128,7 @@ export function cuisineIn(s: string): { id: string; rest: string } | null {
       if (!other || !z) break;
       id += `+${other.id}`; rest = rest.slice(y[0].length - said.length + z[0].length);
     }
-    return { id, rest: `${/^restaurant/.test(m[1]) ? m[1] : 'restaurantes'} ${rest}`.trim() };
+    return { id, rest: `${/^restaurante?$/.test(m[1]) ? 'restaurante' : 'restaurantes'} ${rest}`.trim() };
   }
   // «Italian restaurants», «chinesisches Restaurant»: el adjetivo delante
   return null;

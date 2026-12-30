@@ -1,8 +1,9 @@
 import type { LngLat } from '../util/geo.ts';
-import { abroad } from './abroad.ts';
+import { lang } from '../i18n/index.ts';
 import { CATEGORIES } from './catalog.ts';
 import { fold } from './text.ts';
 import { NOT_A_SLIP, roadIn, saidAt, sensesOf, typeLike, type Sense } from './sense.ts';
+import { inSpanish, wholeIn, type Context } from './tongues.ts';
 import { cuisineBefore, cuisineIn, typeAt, typeOf, type Found } from './words.ts';
 
 /**
@@ -80,6 +81,8 @@ export interface Intent {
   guess?: string;
   /** lo escrito puede querer decir también esto otro («chinos»: restaurantes o bazares) */
   others?: Sense[];
+  /** está en otro idioma, y el sitio que dice no se ha reconocido */
+  strange?: boolean;
   /** lo escrito sin lo que ya se ha entendido (dónde, abierto, barato…), en minúsculas */
   core?: string;
 }
@@ -115,7 +118,7 @@ const WHERE: [RegExp, (m: RegExpExecArray) => Where][] = [
   [/\s*\b(de camino a|(?<!el )camino de|camino a|en (la )?ruta (a|hacia)|yendo a|hacia)\s+(.+)$/, (m) => ({ kind: 'along', to: m[4].trim() })],
   [/\s*\b(?:en mi ruta|en la ruta|por el camino|de camino|en el camino|en ruta|durante el viaje|en mi viaje)\s*$/, () => ({ kind: 'route' })],
   [/\s*\b(?:en el destino|cerca del destino|al llegar|en destino)\s*$/, () => ({ kind: 'dest' })],
-  [/\s*\b(?:(?:muy |mas |que este |que esten )?(?:cerca|cercan[oa]s?|proxim[oa]s?|al lado|junto|alrededor|en los alrededores|en las inmediaciones|en las cercanias|pegad[oa]s?|frente|enfrente|en frente|detras|delante|a la vera|a un paso|a dos pasos|a la altura|next|close)) ?(?:del|de|a|al|to)?\s+((?:la |el |los |las |the )?[a-zñ0-9][a-zñ0-9 ]{2,})$/, (m) => ({ kind: 'landmark', name: /^(?:el )?(?:mar|agua|oceano)$/.test(m[1].trim()) ? 'playa' : m[1].trim() })],
+  [/\s*\b(?:(?:muy |mas |que este |que esten )?(?:cerca|cercan[oa]s?|proxim[oa]s?|al lado|junto|alrededor|en los alrededores|en las inmediaciones|en las cercanias|pegad[oa]s?|frente|enfrente|en frente|detras|delante|a la vera|a un paso|a dos pasos|a la altura|next|close)) ?(?:del|de|a|al|to)?\s+((?:la |el |los |las |the )?[\p{L}\p{N}][\p{L}\p{N} ]{1,})$/u, (m) => ({ kind: 'landmark', name: /^(?:el )?(?:mar|agua|oceano)$/.test(m[1].trim()) ? 'playa' : m[1].trim() })],
 ];
 
 /** Matices de lo que se pide. El segundo dato dice qué se apunta. */
@@ -149,12 +152,26 @@ const LEAD = /^\s*(?:por favor,? )?(?:b[uú]sca(?:r|me|nos)?|busco|encuentra(?:m
 const cutTail = (clean: string, rest: string) => clean.replace(new RegExp(`[\\s,;]+(?:(?:en|de|del|in|a|à)\\s+)?${rest.split(' ').map(() => '\\S+').join('\\s+')}\\s*$`, 'i'), '').trim();
 const typedOf = (f: Found, named = f.cat.named ?? false): NonNullable<Intent['typed']> => ({ category: f.cat.id, ...(f.cuisine ? { cuisine: f.cuisine } : {}), plural: f.plural, prep: f.prep, ...(f.weak ? { weak: true } : {}), words: f.words, rest: f.rest, named });
 
-export function parseIntent(raw: string): Intent {
+/**
+ * Si lo escrito está en otro idioma, dicho en español. Con la interfaz en español, lo que ya empieza por un tipo de sitio en español se queda como está,
+ * salvo que lleve un matiz de otra lengua («farmacias near me»); con la interfaz en otro idioma, manda ese.
+ */
+function translated(said: string, x?: Context): { text: string; unsure?: boolean } {
+  if (lang === 'es') {
+    if (typeOf(said)) return { text: said };
+    if (VISIT.test(fold(said))) { const v = inSpanish(said, x); return v && /^qué ver/.test(v.text) && v.own ? v : { text: said }; }
+    const all = wholeIn(said, x?.home); if (all) return { text: all };
+    const f = typeAt(fold(said).replace(ARTICLE, ''));
+    if (f) { const s = f.rest ? inSpanish(said, x) : null; return s?.own && (s.mods >= 2 || (s.mods > 0 && !s.unsure && s.lang !== 'en')) && !/^los mejores/.test(s.text) ? s : { text: said }; }
+  }
+  return inSpanish(said, x) ?? { text: said };
+}
+export function parseIntent(raw: string, x?: Context): Intent {
   const bare0 = raw.trim().replace(/^[¿¡\s]+|[?!\s]+$/g, '');
   // «Ruta a casa» es una orden; «ruta a pie», un tipo de sitio
-  const said0 = (typeAt(fold(bare0)) ? bare0 : bare0.replace(LEAD, '')).trim() || raw.trim(), clean = typeOf(said0) ? said0 : abroad(said0);
+  const said0 = (typeAt(fold(bare0)) ? bare0 : bare0.replace(LEAD, '')).trim() || raw.trim(), told = translated(said0, x), clean = told.text;
   let s = fold(clean);
-  const out: Intent = { raw, kind: 'name', text: clean };
+  const out: Intent = { raw, kind: 'name', text: clean, ...(told.unsure ? { strange: true } : {}) };
   // Código postal español (01000-52999), solo o con «CP»
   const cp = /^(?:cp\s*)?((?:0[1-9]|[1-4]\d|5[0-2])\d{3})$/.exec(s);
   if (cp) return { ...out, kind: 'postcode', postcode: cp[1], text: cp[1] };
@@ -258,7 +275,7 @@ interface Towns {
   best(name: string, near: LngLat | null, cc?: string | null): { name: string; at: LngLat; cc: string; pop: number; links: number } | null;
   tail(text: string, near: LngLat | null, nearCc?: string | null): { town: { name: string; at: LngLat; cc: string; whole?: { name: string } }; head: string; country?: string } | null;
 }
-export interface Geo { towns: Towns | null; country(name: string): string | null; /** en cualquier idioma: solo si se sabe que es un sitio */ countryAbroad?(name: string): string | null; countryName(cc: string): string; /** provincia o comunidad de aquí con ese nombre */ region?(name: string): { name: string; cc: string } | null }
+export interface Geo { towns: Towns | null; country(name: string): string | null; /** en cualquier idioma: solo si se sabe que es un sitio */ countryAbroad?(name: string): string | null; /** una ciudad o una región, por su nombre en otra lengua */ called?(name: string): Where | null; countryName(cc: string): string; /** provincia o comunidad de aquí con ese nombre */ region?(name: string): { name: string; cc: string } | null }
 
 /** Un sitio donde buscar, por su nombre: una población («Roma», «León, México»), una región o un país. */
 export function placeWhere(name: string, near: LngLat | null, home: string, g: Geo, sure = true): Where | null {
@@ -277,6 +294,7 @@ export function placeWhere(name: string, near: LngLat | null, home: string, g: G
   // La de aquí manda, salvo que sea una aldea y fuera haya una ciudad de verdad («Roma» no es la pedanía de al lado)
   const best = town && any && any !== town && any.pop > 200000 && town.pop < 5000 && town.links < 60 ? any : town ?? any;
   if (best) return { kind: 'place', name: best.name, cc: best.cc, at: best.at };
+  const abroad = sure ? g.called?.(name) : null; if (abroad) return abroad;
   // «León, México», «Roma Italia»
   const t = g.towns?.tail(`sitio ${name}`, near, home);
   if (t?.head !== 'sitio') return null;

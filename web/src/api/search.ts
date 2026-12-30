@@ -13,6 +13,7 @@ import { OpenIndex } from '../search/openindex.ts';
 import { fromNominatim, fromPhoton } from '../search/parse.ts';
 import { atlas, getPointer, locate, pointer, setOnline, sourceOf, worldWords } from '../atlas/live.ts';
 import { gazetteer, LOCAL_NAMES } from '../search/gazetteer.ts';
+import { otherNames } from '../search/names.ts';
 import { known, remember } from '../state/found.ts';
 
 /** Búsqueda en las regiones descargadas (offline/regions.ts) */
@@ -64,6 +65,7 @@ const env: Env = {
   known,
   found: remember,
   towns: gazetteer,
+  names: otherNames,
   provinceAt,
   resting: (h) => health.resting(h),
   nominatimTurn,
@@ -92,7 +94,8 @@ export function warmSearch(): void {
       get: (u, o) => (health.resting(new URL(u).hostname) ? Promise.reject(Object.assign(new Error('descansando'), { kind: 'resting' })) : getJson(u, o)),
       locate, source: sourceOf,
       words: async () => (pointer.value ?? (await getPointer()))?.palabras?.f ?? null,
-      towns: async () => { const [towns, regions, names] = await Promise.all([text('ciudades.json'), text('regiones.json'), LOCAL_NAMES ? text(LOCAL_NAMES).catch(() => '') : '']); return { towns, regions, ...(names ? { names } : {}) }; },
+      towns: async () => { const [towns, regions, names, words] = await Promise.all([text('ciudades.json'), text('regiones.json'), LOCAL_NAMES ? text(LOCAL_NAMES).catch(() => '') : '', text('vocabulario.txt').catch(() => '')]); return { towns, regions, words, ...(names ? { names } : {}) }; },
+      names: () => text('nombres.json').catch(() => null),
       offline: (q, near) => offline!.search(q, near),
       known, found: remember, turn: nominatimTurn, overpass: (q, signal) => overpass(q, signal),
     });

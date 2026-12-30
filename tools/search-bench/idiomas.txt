@@ -1,0 +1,193 @@
+# Búsquedas en otros idiomas, escritas después de cerrar el vocabulario y sin probarlas antes. lengua|país desde el que se busca|lo que se escribe|tipo (varios con /)|dónde (me, ciudad en español, -)|matices (o abierto, b barato, d 24 horas, r en ruta)
+en|ES|petrol stations near me|fuel|me|
+en|ES|I need a dentist in Valencia|dentist|Valencia|
+en|GB|open supermarkets nearby|market|me|o
+en|US|24 hour pharmacy in Chicago|pharmacy|Chicago|d
+en|ES|vegan restaurants in Barcelona|food|Barcelona|
+en|IE|where can I park in Dublin|parking|Dublín|
+en|ES|what to see in Granada|visita|Granada|
+en|AU|nearest beach|beach|me|
+en|ES|laundromat|laundry|-|
+en|ES|cheap petrol on my route|fuel|-|br
+fr|FR|boulangerie ouverte|bakery|-|o
+fr|ES|supermarché le plus proche|market|me|
+fr|BE|pharmacie de garde à Bruxelles|pharmacy|Bruselas|
+fr|FR|où dormir à Bordeaux|hotel|Burdeos|
+fr|ES|que faire à Barcelone|visita|Barcelona|
+fr|FR|borne de recharge sur ma route|charge|-|r
+fr|CH|restaurant chinois à Genève|food|Ginebra|
+fr|ES|toilettes publiques|wc|-|
+fr|FR|garage automobile pas cher|repair|-|b
+fr|CA|épicerie à Montréal|market|Montreal|
+de|DE|Bäcker in der Nähe|bakery|me|
+de|AT|Supermarkt Wien geöffnet|market|Viena|o
+de|ES|Strände auf Mallorca|beach|Mallorca|
+de|DE|billig tanken|fuel|-|b
+de|ES|Zahnarzt in Palma|dentist|Palma|
+de|DE|Parkplatz am Bahnhof|parking|*|
+de|CH|Geldautomat Zürich|atm|Zúrich|
+de|ES|was kann man in Madrid machen|visita|Madrid|
+de|DE|Ladestation für Elektroautos|charge|-|
+de|DE|italienisches Restaurant in Hamburg|food|Hamburgo|
+it|IT|ristoranti aperti ora|food|-|o
+it|ES|farmacia di turno a Madrid|pharmacy|Madrid|
+it|IT|dove parcheggiare a Firenze|parking|Florencia|
+it|IT|supermercato più vicino|market|me|
+it|ES|spiagge a Valencia|beach|Valencia|
+it|IT|pizzeria economica a Roma|food|Roma|b
+it|IT|cosa fare a Torino|visita|Turín|
+it|IT|benzinaio aperto 24 ore|fuel|-|d
+it|ES|bancomat|atm|-|
+it|IT|gelateria|icecream|-|
+pt|PT|restaurantes em Lisboa|food|Lisboa|
+pt|BR|farmácia aberta agora em São Paulo|pharmacy|São Paulo|o
+pt|PT|bomba de gasolina mais perto|fuel|me|
+pt|ES|hotéis baratos em Vigo|hotel|Vigo|b
+pt|BR|banheiro público|wc|-|
+pt|PT|praias perto de mim|beach|me|
+pt|BR|o que fazer no Rio de Janeiro|visita|Río de Janeiro|
+pt|PT|oficina de carros no Porto|repair|Oporto|
+pt|PT|talho|butcher|-|
+pt|BR|borracharia|tyres/repair|-|
+nl|NL|supermarkt in Amsterdam|market|Ámsterdam|
+nl|BE|bakker in de buurt|bakery|me|
+nl|NL|goedkoop tanken|fuel|-|b
+nl|ES|strand bij Valencia|beach|Valencia|
+nl|NL|apotheek nu open Utrecht|pharmacy|Utrecht|o
+nl|NL|geldautomaat|atm|-|
+pl|PL|restauracje w Krakowie|food|Cracovia|
+pl|PL|najbliższa stacja benzynowa|fuel|me|
+pl|PL|tani hotel w Gdańsku|hotel|Gdansk|b
+pl|PL|bankomat|atm|-|
+pl|ES|sklep spożywczy|market|-|
+pl|PL|co robić we Wrocławiu|visita|Breslavia|
+cs|CZ|restaurace v Brně|food|Brno|
+cs|CZ|lékárna otevřená teď|pharmacy|-|o
+cs|CZ|nejbližší čerpací stanice|fuel|me|
+cs|CZ|levné ubytování v Praze|hotel|Praga|b
+cs|CZ|muzea v Ostravě|museum|Ostrava|
+sk|SK|reštaurácie v Košiciach|food|Košice|
+sk|SK|najbližší bankomat|atm|me|
+sk|SK|čerpacia stanica|fuel|-|
+hu|HU|benzinkút a közelben|fuel|me|
+hu|HU|étterem Debrecenben|food|Debrecen|
+hu|HU|olcsó szálloda Budapesten|hotel|Budapest|b
+hu|HU|nyitva lévő gyógyszertár|pharmacy|-|o
+hu|HU|látnivalók Egerben|visita|Eger|
+ro|RO|benzinărie în Cluj|fuel|Cluj-Napoca|
+ro|RO|farmacie non stop|pharmacy|-|d
+ro|RO|restaurante în apropiere|food|me|
+ro|RO|hotel ieftin în Brașov|hotel|Brașov|b
+ro|ES|supermarket deschis|market|-|o
+sv|SE|närmaste bensinstation|fuel|me|
+sv|SE|restauranger i Göteborg|food|Gotemburgo|
+sv|SE|apotek öppet nu|pharmacy|-|o
+sv|SE|billigt boende i Malmö|hotel|Malmö|b
+sv|ES|stränder i Malaga|beach|Málaga|
+da|DK|tankstation på min rute|fuel|-|r
+da|DK|bager i Aarhus|bakery|Aarhus|
+da|DK|nærmeste supermarked|market|me|
+nb|NO|restauranter i Bergen|food|Bergen|
+nb|NO|ladestasjon i nærheten|charge|me|
+nb|NO|billig hotell i Oslo|hotel|Oslo|b
+fi|FI|huoltoasema lähellä|fuel|me|
+fi|FI|ravintolat Tampereella|food|Tampere|
+fi|FI|apteekki auki nyt|pharmacy|-|o
+fi|FI|halpa hotelli Turussa|hotel|Turku|b
+et|EE|bensiinijaam lähedal|fuel|me|
+et|EE|restoranid Tartus|food|Tartu|
+et|EE|hotell Pärnus|hotel|Pärnu|
+lv|LV|degvielas uzpildes stacija tuvumā|fuel|me|
+lv|LV|restorāni Rīgā|food|Riga|
+lv|LV|viesnīca Liepājā|hotel|Liepāja|
+lt|LT|degalinė netoli|fuel|me|
+lt|LT|restoranai Kaune|food|Kaunas|
+lt|LT|viešbutis Klaipėdoje|hotel|Klaipėda|
+el|GR|φαρμακείο Θεσσαλονίκη|pharmacy|Salónica|
+el|GR|βενζινάδικο κοντά μου|fuel|me|
+el|GR|ξενοδοχεία στην Πάτρα|hotel|Patras|
+el|GR|φθηνό εστιατόριο στο Ηράκλειο|food|Heraclión|b
+el|ES|παραλίες στη Βαρκελώνη|beach|Barcelona|
+tr|TR|en yakın benzin istasyonu|fuel|me|
+tr|TR|Ankara'da restoran|food|Ankara|
+tr|TR|İzmir otelleri|hotel|Esmirna|
+tr|TR|açık market|market|-|o
+tr|TR|Antalya'da gezilecek yerler|visita|Antalya|
+ru|RU|заправка поблизости|fuel|me|
+ru|RU|гостиницы в Санкт-Петербурге|hotel|San Petersburgo|
+ru|RU|супермаркет круглосуточно|market|-|d
+ru|ES|аптека в Барселоне|pharmacy|Barcelona|
+ru|RU|недорогой ресторан в Казани|food|Kazán|b
+ru|ES|пляжи Валенсии|beach|Valencia|
+uk|UA|заправка поблизу|fuel|me|
+uk|UA|готелі у Львові|hotel|Leópolis|
+uk|UA|супермаркет відкрито зараз|market|-|o
+uk|UA|що подивитися в Одесі|visita|Odesa|
+bg|BG|бензиностанция наблизо|fuel|me|
+bg|BG|хотели във Варна|hotel|Varna|
+bg|BG|аптека работи сега|pharmacy|-|o
+sr|RS|benzinska pumpa u blizini|fuel|me|
+sr|RS|hotel u Novom Sadu|hotel|Novi Sad|
+hr|HR|restorani u Splitu|food|Split|
+hr|HR|ljekarna u Zagrebu|pharmacy|Zagreb|
+hr|HR|plaže blizu mene|beach|me|
+sl|SI|bencinska črpalka v bližini|fuel|me|
+sl|SI|restavracije v Mariboru|food|Maribor|
+ar|MA|محطة بنزين قريبة|fuel|me|
+ar|EG|فنادق في القاهرة|hotel|El Cairo|
+ar|AE|مطعم رخيص في دبي|food|Dubái|b
+ar|SA|صيدلية مفتوحة الآن|pharmacy|-|o
+ar|MA|مسجد في الرباط|mosque|Rabat|
+he|IL|תחנת דלק קרובה|fuel|me|
+he|IL|מלונות בירושלים|hotel|Jerusalén|
+he|IL|סופרמרקט פתוח עכשיו|market|-|o
+fa|IR|پمپ بنزین نزدیک من|fuel|me|
+fa|IR|هتل در تهران|hotel|Teherán|
+fa|IR|رستوران در اصفهان|food|Isfahán|
+hi|IN|मेरे पास पेट्रोल पंप|fuel|me|
+hi|IN|दिल्ली में होटल|hotel|Delhi|
+hi|IN|सस्ता रेस्टोरेंट|food|-|b
+id|ID|pom bensin terdekat|fuel|me|
+id|ID|hotel murah di Bandung|hotel|Bandung|b
+id|ID|rumah sakit di Surabaya|hospital|Surabaya|
+id|ID|pantai di Bali|beach|Bali|
+vi|VN|cây xăng gần đây|fuel|me|
+vi|VN|nhà hàng ở Đà Nẵng|food|Đà Nẵng|
+vi|VN|bệnh viện gần nhất|hospital|me|
+th|TH|ปั๊มน้ำมันใกล้ฉัน|fuel|me|
+th|TH|โรงแรมในเชียงใหม่|hotel|Chiang Mai|
+th|TH|ร้านอาหารเปิดอยู่|food|-|o
+ja|JP|近くのガソリンスタンド|fuel|me|
+ja|JP|大阪のホテル|hotel|Osaka|
+ja|JP|京都駅周辺の駐車場|parking|*|
+ja|ES|マドリードのレストラン|food|Madrid|
+ja|JP|24時間営業のスーパー|market|-|d
+ja|JP|コンビニ|market|-|
+ko|KR|가까운 주유소|fuel|me|
+ko|KR|부산 호텔|hotel|Busan|
+ko|KR|강남역 근처 카페|cafe|*|
+ko|ES|바르셀로나 식당|food|Barcelona|
+zh|CN|附近的加油站|fuel|me|
+zh|CN|上海的餐厅|food|Shanghái|
+zh|CN|最近的地铁站|metro|me|
+zh|ES|马德里的酒店|hotel|Madrid|
+zh|TW|台北便宜的飯店|hotel|Taipéi|b
+zh|HK|附近嘅便利店|market|me|
+ca|ES|benzineres a Girona|fuel|Gerona|
+ca|ES|forn de pa obert|bakery|-|o
+ca|ES|què fer a Tarragona|visita|Tarragona|
+ca|ES|caixer automàtic a prop|atm|me|
+gl|ES|praias en Sanxenxo|beach|Sanxenxo|
+gl|ES|gasolineira na miña ruta|fuel|-|r
+gl|ES|restaurantes baratos en Santiago|food|Santiago de Compostela|b
+eu|ES|gasolindegia hurbil|fuel|me|
+eu|ES|hotela Donostian|hotel|San Sebastián|
+eu|ES|hondartzak Zarautzen|beach|Zarauz|
+es|MX|gasolinera más cercana|fuel|me|
+es|AR|estación de servicio en Rosario|fuel|Rosario|
+es|CL|bencinera cerca|fuel|me|
+es|MX|vulcanizadora|tyres|-|
+es|CO|droguería abierta|pharmacy|-|o
+es|AR|gomería en Córdoba|tyres|Córdoba|
+es|PE|grifo cercano|fuel|me|
+es|MX|estacionamiento en Guadalajara|parking|Guadalajara|
