@@ -1,52 +1,55 @@
 /home/runner/work/Atajo/Atajo/tools/sondas/certificados.py:32: CryptographyDeprecationWarning: Parsed a serial number which wasn't positive (i.e., it was negative or zero), which is disallowed by RFC 5280. Loading this certificate will cause an exception in a future release of cryptography.
   if i >= 0: out.append(x509.load_pem_x509_certificate(b[i:]))
-/home/runner/work/Atajo/Atajo/tools/sondas/certificados.py:73: CryptographyDeprecationWarning: Parsed a serial number which wasn't positive (i.e., it was negative or zero), which is disallowed by RFC 5280. Loading this certificate will cause an exception in a future release of cryptography.
+/home/runner/work/Atajo/Atajo/tools/sondas/certificados.py:74: CryptographyDeprecationWarning: Parsed a serial number which wasn't positive (i.e., it was negative or zero), which is disallowed by RFC 5280. Loading this certificate will cause an exception in a future release of cryptography.
+  PROPIAS = x509.load_pem_x509_certificates(open('../../android/app/src/main/res/raw/raices.pem', 'rb').read())
+/home/runner/work/Atajo/Atajo/tools/sondas/certificados.py:76: CryptographyDeprecationWarning: Parsed a serial number which wasn't positive (i.e., it was negative or zero), which is disallowed by RFC 5280. Loading this certificate will cause an exception in a future release of cryptography.
   moz = x509.load_pem_x509_certificates(open(certifi.where(), 'rb').read())
 /home/runner/work/Atajo/Atajo/tools/sondas/certificados.py:59: UserWarning: Attribute's length must be >= 1 and <= 64, but it was 65
   for r in raices: por.setdefault(r.subject, []).append(r)
 {'7.0': 148, '7.1': 156, '8.0': 156, '9': 137, '10': 138, '11': 138, '12': 129, '13': 129, '14': 134}
-routing.openstreetmap.de                       raíz: ISRG Root X2 · manda goode.openstreetmap.de < YE2 < Root YE < ISRG Root X2 · FALLA en Android 7.0
-valhalla1.openstreetmap.de                     raíz: ISRG Root X2 · manda valhalla1.openstreetmap.de < YE1 < Root YE < ISRG Root X2 · FALLA en Android 7.0
-valhalla.openstreetmap.de                      raíz: ISRG Root X2 · manda valhalla.openstreetmap.de < YE1 < Root YE < ISRG Root X2 · FALLA en Android 7.0
-nominatim.openstreetmap.org                    raíz: ISRG Root X1 · manda nominatim.openstreetmap.org < YR1 < Root YR · FALLA en Android 7.0
-www.openstreetmap.org                          raíz: ISRG Root X1 · manda www.openstreetmap.org < YR1 < Root YR · FALLA en Android 7.0
-overpass-api.de                                raíz: ISRG Root X2 · manda gall.openstreetmap.de < YE2 < Root YE < ISRG Root X2 · FALLA en Android 7.0
-overpass.private.coffee                        raíz: ISRG Root X2 · manda overpass.private.coffee < YE2 < Root YE < ISRG Root X2 · FALLA en Android 7.0
-photon.komoot.io                               raíz: ISRG Root X1 · manda photon.lonvia.de < YR1 < Root YR · FALLA en Android 7.0
+26 en la aplicación
+routing.openstreetmap.de                       raíz: ISRG Root X2 · manda goode.openstreetmap.de < YE2 < Root YE < ISRG Root X2 · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+valhalla1.openstreetmap.de                     raíz: ISRG Root X2 · manda valhalla1.openstreetmap.de < YE1 < Root YE < ISRG Root X2 · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+valhalla.openstreetmap.de                      raíz: ISRG Root X2 · manda valhalla.openstreetmap.de < YE1 < Root YE < ISRG Root X2 · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+nominatim.openstreetmap.org                    raíz: ISRG Root X1 · manda nominatim.openstreetmap.org < YR1 < Root YR · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+www.openstreetmap.org                          raíz: ISRG Root X1 · manda www.openstreetmap.org < YR1 < Root YR · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+overpass-api.de                                raíz: ISRG Root X2 · manda lambert.openstreetmap.de < YE1 < Root YE < ISRG Root X2 · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+overpass.private.coffee                        raíz: ISRG Root X2 · manda overpass.private.coffee < YE2 < Root YE < ISRG Root X2 · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+photon.komoot.io                               raíz: ISRG Root X1 · manda photon.lonvia.de < YR1 < Root YR · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
 tiles.openfreemap.org                          raíz: GTS Root R4 · manda openfreemap.org < WE1 < GTS Root R4 · bien en todos
-github.com                                     raíz: ISRG Root X2 · manda github.com < YE2 < Root YE < ISRG Root X2 · FALLA en Android 7.0
-raw.githubusercontent.com                      raíz: ISRG Root X1 · manda *.github.io < YR2 < Root YR · FALLA en Android 7.0
-release-assets.githubusercontent.com           raíz: ISRG Root X1 · manda *.github.io < YR2 < Root YR · FALLA en Android 7.0
-objects.githubusercontent.com                  raíz: ISRG Root X1 · manda *.github.io < YR2 < Root YR · FALLA en Android 7.0
-es.wikipedia.org                               raíz: ISRG Root X2 · manda *.wikipedia.org < YE1 < Root YE < ISRG Root X2 · FALLA en Android 7.0
-www.wikidata.org                               raíz: ISRG Root X2 · manda *.wikipedia.org < YE1 < Root YE < ISRG Root X2 · FALLA en Android 7.0
-commons.wikimedia.org                          raíz: ISRG Root X2 · manda *.wikipedia.org < YE1 < Root YE < ISRG Root X2 · FALLA en Android 7.0
-upload.wikimedia.org                           raíz: ISRG Root X2 · manda upload.wikimedia.org < YE1 < Root YE < ISRG Root X2 · FALLA en Android 7.0
-api.open-meteo.com                             raíz: ISRG Root X2 · manda *.open-meteo.com < YE2 < Root YE < ISRG Root X2 · FALLA en Android 7.0
-www.cartociudad.es                             raíz: HARICA TLS RSA Root CA 2021 · manda www.cartociudad.es < GEANT TLS RSA 1 < HARICA TLS RSA Root CA 2021 · FALLA en Android 7.0, 7.1, 8.0, 9, 10, 11, 12, 13
-pnoa.ign.es                                    raíz: HARICA TLS RSA Root CA 2021 · manda *.ign.es < GEANT TLS RSA 1 < HARICA TLS RSA Root CA 2021 · FALLA en Android 7.0, 7.1, 8.0, 9, 10, 11, 12, 13
-www.ign.es                                     raíz: ISRG Root X2 · manda www.ign.es < YE1 < Root YE < ISRG Root X2 · FALLA en Android 7.0
+github.com                                     raíz: ISRG Root X2 · manda github.com < YE2 < Root YE < ISRG Root X2 · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+raw.githubusercontent.com                      raíz: ISRG Root X1 · manda *.github.io < YR2 < Root YR · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+release-assets.githubusercontent.com           raíz: ISRG Root X1 · manda *.github.io < YR2 < Root YR · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+objects.githubusercontent.com                  raíz: ISRG Root X1 · manda *.github.io < YR2 < Root YR · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+es.wikipedia.org                               raíz: ISRG Root X2 · manda *.wikipedia.org < YE1 < Root YE < ISRG Root X2 · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+www.wikidata.org                               raíz: ISRG Root X2 · manda *.wikipedia.org < YE1 < Root YE < ISRG Root X2 · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+commons.wikimedia.org                          raíz: ISRG Root X2 · manda *.wikipedia.org < YE1 < Root YE < ISRG Root X2 · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+upload.wikimedia.org                           raíz: ISRG Root X2 · manda upload.wikimedia.org < YE1 < Root YE < ISRG Root X2 · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+api.open-meteo.com                             raíz: ISRG Root X2 · manda *.open-meteo.com < YE2 < Root YE < ISRG Root X2 · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+www.cartociudad.es                             raíz: HARICA TLS RSA Root CA 2021 · manda www.cartociudad.es < GEANT TLS RSA 1 < HARICA TLS RSA Root CA 2021 · sin los de la aplicación FALLA en Android 7.0, 7.1, 8.0, 9, 10, 11, 12, 13 · con ellos, bien en todos
+pnoa.ign.es                                    raíz: HARICA TLS RSA Root CA 2021 · manda *.ign.es < GEANT TLS RSA 1 < HARICA TLS RSA Root CA 2021 · sin los de la aplicación FALLA en Android 7.0, 7.1, 8.0, 9, 10, 11, 12, 13 · con ellos, bien en todos
+www.ign.es                                     raíz: ISRG Root X2 · manda www.ign.es < YE1 < Root YE < ISRG Root X2 · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
 tms-pnoa-ma.idee.es                            raíz: Amazon Root CA 1 · manda *.idee.es < Amazon RSA 2048 M01 < Amazon Root CA 1 · bien en todos
 sedeaplicaciones.minetur.gob.es                raíz: DigiCert Global Root G2 · manda sedeaplicaciones.minetur.gob.es < DigiCert G2 TLS EU RSA4096 SHA384 2022 CA1 · bien en todos
 energia.serviciosmin.gob.es                    SIN CADENA TimeoutError timed out
-nap.dgt.es                                     raíz: ISRG Root X1 · manda www.dgt.es < YR2 < Root YR · FALLA en Android 7.0
-infocar.dgt.es                                 raíz: ISRG Root X1 · manda www.dgt.es < YR2 < Root YR · FALLA en Android 7.0
-www.boe.es                                     raíz: AC RAIZ FNMT-RCM · manda *.boe.es < AC Componentes Informáticos · FALLA en Android 7.0, 7.1
-datos.gob.es                                   raíz: HARICA TLS RSA Root CA 2021 · manda datos.gob.es < GEANT TLS RSA 1 < HARICA TLS RSA Root CA 2021 · FALLA en Android 7.0
+nap.dgt.es                                     raíz: ISRG Root X1 · manda www.dgt.es < YR2 < Root YR · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+infocar.dgt.es                                 raíz: ISRG Root X1 · manda www.dgt.es < YR2 < Root YR · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+www.boe.es                                     raíz: AC RAIZ FNMT-RCM · manda *.boe.es < AC Componentes Informáticos · sin los de la aplicación FALLA en Android 7.0, 7.1 · con ellos, bien en todos
+datos.gob.es                                   raíz: HARICA TLS RSA Root CA 2021 · manda datos.gob.es < GEANT TLS RSA 1 < HARICA TLS RSA Root CA 2021 · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
 informo.madrid.es                              raíz: DigiCert Global Root G3 · manda *.madrid.es < DigiCert Global G3 TLS ECC SHA384 2020 CA1 · bien en todos
 datos.madrid.es                                raíz: DigiCert Global Root G3 · manda *.madrid.es < DigiCert Global G3 TLS ECC SHA384 2020 CA1 · bien en todos
 api.euskadi.eus                                raíz: Sectigo Public Server Authentication Root R46 · manda api.euskadi.eus < Izenpe RSA DV SSL CA < Sectigo Public Server Authentication Root R46 < USERTrust RSA Certification Authority · bien en todos
 opendata.euskadi.eus                           raíz: Sectigo Public Server Authentication Root R46 · manda *.euskadi.eus < Izenpe RSA DV SSL CA < Sectigo Public Server Authentication Root R46 < USERTrust RSA Certification Authority · bien en todos
-analisis.datosabiertos.jcyl.es                 raíz: ISRG Root X1 · manda analisis.datosabiertos.jcyl.es < YR2 < Root YR · FALLA en Android 7.0
-analisi.transparenciacatalunya.cat             raíz: GlobalSign · manda analisi.transparenciacatalunya.cat < GlobalSign GCC R6 AlphaSSL CA 2025 · FALLA en Android 7.0, 7.1, 8.0, 9
-public.opendatasoft.com                        raíz: ISRG Root X1 · manda *.opendatasoft.com < YR1 < Root YR · FALLA en Android 7.0
+analisis.datosabiertos.jcyl.es                 raíz: ISRG Root X1 · manda analisis.datosabiertos.jcyl.es < YR2 < Root YR · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+analisi.transparenciacatalunya.cat             raíz: GlobalSign · manda analisi.transparenciacatalunya.cat < GlobalSign GCC R6 AlphaSSL CA 2025 · sin los de la aplicación FALLA en Android 7.0, 7.1, 8.0, 9 · con ellos, bien en todos
+public.opendatasoft.com                        raíz: ISRG Root X1 · manda *.opendatasoft.com < YR1 < Root YR · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
 www.gencat.cat                                 raíz: Sectigo Public Server Authentication Root R46 · manda www.gencat.cat < Sectigo Public Server Authentication CA OV R36 < Sectigo Public Server Authentication Root R46 < USERTrust RSA Certification Authority · bien en todos
-www.bison-fute.gouv.fr                         raíz: ISRG Root X1 · manda www.bison-fute.gouv.fr < YR2 < Root YR · FALLA en Android 7.0
-tipi.bison-fute.gouv.fr                        raíz: ISRG Root X1 · manda tipi.bison-fute.gouv.fr < YR1 < Root YR · FALLA en Android 7.0
-transport.data.gouv.fr                         raíz: ISRG Root X1 · manda transport.data.gouv.fr < YR2 < Root YR · FALLA en Android 7.0
-www.data.gouv.fr                               raíz: ISRG Root X2 · manda *.data.gouv.fr < YE2 < Root YE < ISRG Root X2 · FALLA en Android 7.0
-static.data.gouv.fr                            raíz: ISRG Root X2 · manda *.data.gouv.fr < YE2 < Root YE < ISRG Root X2 · FALLA en Android 7.0
-recherche-entreprises.api.gouv.fr              raíz: ISRG Root X2 · manda *.recherche-entreprises.api.gouv.fr < YE2 < Root YE < ISRG Root X2 · FALLA en Android 7.0
+www.bison-fute.gouv.fr                         raíz: ISRG Root X1 · manda www.bison-fute.gouv.fr < YR2 < Root YR · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+tipi.bison-fute.gouv.fr                        raíz: ISRG Root X1 · manda tipi.bison-fute.gouv.fr < YR1 < Root YR · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+transport.data.gouv.fr                         raíz: ISRG Root X1 · manda transport.data.gouv.fr < YR2 < Root YR · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+www.data.gouv.fr                               raíz: ISRG Root X2 · manda *.data.gouv.fr < YE2 < Root YE < ISRG Root X2 · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+static.data.gouv.fr                            raíz: ISRG Root X2 · manda *.data.gouv.fr < YE2 < Root YE < ISRG Root X2 · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
+recherche-entreprises.api.gouv.fr              raíz: ISRG Root X2 · manda *.recherche-entreprises.api.gouv.fr < YE2 < Root YE < ISRG Root X2 · sin los de la aplicación FALLA en Android 7.0 · con ellos, bien en todos
 data.geopf.fr                                  raíz: Sectigo Public Server Authentication Root R46 · manda data.geopf.fr < Sectigo Qualified Website Authentication CA R39 < USERTrust RSA Certification Authority < Sectigo Public Server Authentication Root R46 · bien en todos
 verkehr.autobahn.de                            raíz: Telekom Security TLS RSA Root 2023 · manda verkehr.autobahn.de < Telekom Security OV RSA CA 24 < Telekom Security TLS RSA Root 2023 · bien en todos
 tie.digitraffic.fi                             raíz: Amazon Root CA 1 · manda *.digitraffic.fi < Amazon RSA 2048 S22 < Amazon Root CA 1 · bien en todos
@@ -60,6 +63,8 @@ ws.geonorge.no                                 raíz: DigiCert Global Root G2 ·
 geocoding.geo.census.gov                       raíz: DigiCert Global Root G2 · manda geocoding.geo.census.gov < DigiCert Global G2 TLS RSA SHA256 2020 CA1 · bien en todos
 api.tomtom.com                                 raíz: IdenTrust Commercial Root CA 1 · manda api.tomtom.com < HydrantID Server CA O1 · bien en todos
 server.arcgisonline.com                        raíz: Amazon Root CA 1 · manda *.arcgisonline.com < Amazon RSA 2048 M01 < Amazon Root CA 1 · bien en todos
+
+CON LOS DE LA APLICACIÓN: 54 de 54 servidores, bien en todos los Android
 
 RAÍCES QUE FALTAN
 69729b8e15a86efc177a57afb7171dfc64add28c2fca8cf1507e34453ccb1470 ISRG Root X2 ['7.0'] ['routing.openstreetmap.de', 'valhalla1.openstreetmap.de', 'valhalla.openstreetmap.de', 'overpass-api.de', 'overpass.private.coffee', 'github.com', 'es.wikipedia.org', 'www.wikidata.org', 'commons.wikimedia.org', 'upload.wikimedia.org', 'api.open-meteo.com', 'www.ign.es', 'www.data.gouv.fr', 'static.data.gouv.fr', 'recherche-entreprises.api.gouv.fr']
