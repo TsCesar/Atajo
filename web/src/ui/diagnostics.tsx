@@ -1,4 +1,4 @@
-import { fmtDur } from '../nav/phrases.ts';
+import { fmtClock, fmtDur } from '../nav/phrases.ts';
 import { msg, when } from '../i18n/index.ts';
 import { unit, velocity } from '../i18n/units.ts';
 import { useSignal } from '@preact/signals';
@@ -33,7 +33,7 @@ const MAKER: [RegExp, string][] = [
 export const makerTip = (maker = '') => MAKER.find(([re]) => re.test(maker))?.[1] ?? '';
 
 const span = (s: number) => (s < 300 ? unit(Math.round(s), 'second') : fmtDur(s));
-const at = (t: number, day = false) => when(t, { ...(day ? { day: 'numeric', month: 'numeric' } : {}), hour: '2-digit', minute: '2-digit' });
+const at = (t: number, day = false) => (day ? `${when(t, { day: 'numeric', month: 'short' })}, ` : '') + fmtClock(t);
 const legTitle = (l: Leg) => `${at(l.a, true)} – ${at(l.b)}`;
 const legText = (l: Leg) => [msg('diagnostico.tramo_red', { red: l.online, ruta: l.nav }), msg('diagnostico.tramo_cuenta', { n: l.n, m: Math.round(l.acc), dur: span(l.worst) }), l.out > 0 && msg('diagnostico.tramo_descartadas', { n: l.out })].filter(Boolean).join('. ');
 const holeText = (h: Hole) => [msg('diagnostico.hueco', { dur: span(h.s) }), h.why && causeOf(h.why), h.used >= 0 && msg('diagnostico.hueco_satelites', { usados: h.used, vistos: h.view })].filter(Boolean).join('. ');
