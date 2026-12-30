@@ -1,0 +1,149 @@
+
+== candidates {'limit': 15, 'q': 'karting gp león'} · 1018 ms
+   toponimo | Karting GP León (Villaturiel) | None | Villaturiel | León | 24226 | 42.55101210192527 | -5.515782177253387 | BTN_4742624 | 0 |  | Circuito | None
+
+== candidates {'limit': 15, 'q': 'karting gp de león'} · 985 ms
+   toponimo | Karting GP León (Villaturiel) | None | Villaturiel | León | 24226 | 42.55101210192527 | -5.515782177253387 | BTN_4742624 | 0 |  | Circuito | None
+
+== candidates {'limit': 15, 'q': 'karting gp'} · 1041 ms
+   callejero | PASEO KANTINA, Berango | Berango | Berango | Bizkaia | 48640 | 0.0 | 0.0 | 480160000066 | 0 |  | PASEO | None
+   callejero | PASEO MARTÍN, Sant Vicenç de Castellet | Sant Vicenç de Castellet | Sant Vicenç de Castellet | Barcelona | 08295 | 0.0 | 0.0 | 82620000521 | 0 |  | PASEO | None
+   callejero | PASEO MARTINA, Arenys de Munt | Arenys de Munt | Arenys de Munt | Barcelona | 08358 | 0.0 | 0.0 | 80079000108 | 0 |  | PASEO | None
+   callejero | PASEO MARTINA, Sant Feliu de Codines | Sant Feliu de Codines | Sant Feliu de Codines | Barcelona | 08182 | 0.0 | 0.0 | 82100000078 | 0 |  | PASEO | None
+   callejero | PASEO SAN MARTIN, San Martín del Rey Aurelio | San Martín del Rey Aurelio | San Martín del Rey Aurelio | Asturias | 33950 33958 | 0.0 | 0.0 | 330600000145 | 0 |  | PASEO | None
+   callejero | PASEO MARTIN COBOS, Arrecife | Arrecife | Arrecife | Las Palmas | 35500 | 0.0 | 0.0 | 350040000270 | 0 |  | PASEO | None
+   callejero | PASEO MARTIN PEREZ (DE), El Recuenco | El Recuenco | El Recuenco | Guadalajara | 19492 | 0.0 | 0.0 | 192320000250 | 0 |  | PASEO | None
+   toponimo | Karting GP León (Villaturiel) | None | Villaturiel | León | 24226 | 42.55101210192527 | -5.515782177253387 | BTN_4742624 | 0 |  | Circuito | None
+
+== candidates {'limit': 15, 'q': 'karting león'} · 1012 ms
+   poblacion | Cortijo de Martín García, Cortijo de Martín García (Cañaveral de León) | Cortijo de Martín García | Cañaveral de León | Huelva | None | 0.0 | 0.0 | 100029159 | 0 |  | None | None
+   poblacion | Cortijo de Martín Gómez, Cortijo de Martín Gómez (Fuentes de León) | Cortijo de Martín Gómez | Fuentes de León | Badajoz | None | 0.0 | 0.0 | 1100001546 | 0 |  | None | None
+   callejero | CALLE LEON MARTIN GRANIZO, León | León | León | León | 24005 | 0.0 | 0.0 | 240890005953 | 0 |  | CALLE | None
+   callejero | CALLE D. MIGUEL LEON MARTIN, Los Cardones (La Aldea de San Nicolás) | Los Cardones | La Aldea de San Nicolás | Las Palmas | 35470 | 0.0 | 0.0 | 350200000367 | 0 |  | CALLE | None
+   callejero | CALLE LEON, San Martín de Valdeiglesias | San Martín de Valdeiglesias | San Martín de Valdeiglesias | Madrid | 28680 | 0.0 | 0.0 | 281330000098 | 0 |  | CALLE | None
+   callejero | PLAZA SANTO MARTINO, León | León | León | León | 24002 24003 | 0.0 | 0.0 | 240890006227 | 0 |  | PLAZA | None
+   callejero | CALLE MARTIN FERNANDEZ, León | León | León | León | 24005 | 0.0 | 0.0 | 240890005991 | 0 |  | CALLE | None
+   callejero | CALLE MARTIN SARMIENTO, León | León | León | León | 24004 | 0.0 | 0.0 | 240890005992 | 0 |  | CALLE | None
+   callejero | PLAZA SAN MARTIN, León | León | León | León | 24003 | 0.0 | 0.0 | 240890006174 | 0 |  | PLAZA | None
+   toponimo | Karting GP León (Villaturiel) | None | Villaturiel | León | 24226 | 42.55101210192527 | -5.515782177253387 | BTN_4742624 | 0 |  | Circuito | None
+   toponimo | MACARENA MARTIN  LEON, Madrid | Madrid | Madrid | Madrid | 28033 | 40.47995689999604 | -3.664309099999979 | SEIG_C_1328023297 | 0 |  | Servicio sanitario integrado en una organización no sanitaria | None
+   toponimo | KARINA CUIÑAS LEON, Pozuelo de Alarcón | Pozuelo de Alarcón | Pozuelo de Alarcón | Madrid | 28224 | 40.43193229999606 | -3.804390199999999 | SEIG_C_1328031206 | 0 |  | Centro Polivalente | None
+   toponimo | JOSE ANTONIO MARTIN LEON, Málaga | Málaga | Málaga | Málaga | 29009 | 36.724716899997674 | -4.43517360000092 | SEIG_C_129005396 | 0 |  | Consulta de otro profesional sanitario | None
+   ngbe | Martín Gómez (Paraje) (Fuentes de León) | None | Fuentes de León | Badajoz | 06280 | 38.0609131040001 | -6.46301272399995 | ngbe_522917 | 0 |  | None | None
+
+== candidates {'limit': 15, 'q': 'karting valdesogo'} · 1082 ms
+
+== candidates {'limit': 15, 'q': 'karting de valdesogo'} · 967 ms
+
+== candidates {'limit': 15, 'q': 'karting villaturiel'} · 1062 ms
+   toponimo | Karting GP León (Villaturiel) | None | Villaturiel | León | 24226 | 42.55101210192527 | -5.515782177253387 | BTN_4742624 | 0 |  | Circuito | None
+
+== candidates {'limit': 15, 'q': 'karting'} · 788 ms
+   poblacion | Karting Campillos, Karting Campillos (Campillos) | Karting Campillos | Campillos | Málaga | None | 0.0 | 0.0 | 100008131 | 0 |  | None | None
+   poblacion | Karting Garrucha, Karting Garrucha (Garrucha) | Karting Garrucha | Garrucha | Almería | None | 0.0 | 0.0 | 100010953 | 0 |  | None | None
+   toponimo | Karting, Albalat dels Sorells | Albalat dels Sorells | Albalat dels Sorells | València/Valencia | 46135 | 39.54958519968042 | -0.3433481121077736 | BTN_4345128 | 0 |  | Circuito | None
+   toponimo | Karting (Alhama de Granada) | None | Alhama de Granada | Granada | 18120 | 37.01748199842734 | -4.019587005318113 | BTN_511468 | 0 |  | Circuito | None
+   toponimo | Karting, Santa Quitèria (Almassora) | Santa Quitèria | Almassora | Castelló/Castellón | 12550 | 39.97051062668586 | -0.11741875566412681 | BTN_3262390 | 0 |  | Circuito | None
+   toponimo | Karting (Badajoz) | None | Badajoz | Badajoz | 06181 | 38.99379645304316 | -6.871141466157825 | BTN_4597205 | 0 |  | Circuito | None
+
+== candidates {'limit': 15, 'q': 'circuito de karting'} · 946 ms
+   toponimo | Circuito de Karting (Martinamor) | None | Martinamor | Salamanca | 37891 | 40.810073980048415 | -5.616882598318289 | BTN_4345131 | 0 |  | Circuito | None
+   toponimo | Circuito Benamariel Karting, Benamariel (Villamañán) | Benamariel | Villamañán | León | 24233 | 42.362367736753505 | -5.570526965069176 | BTN_511554 | 0 |  | Circuito | None
+   toponimo | Circuito Karting Benidorm, Benidorm | Benidorm | Benidorm | Alacant/Alicante | 03502 | 38.546736000258115 | -0.1176944346607162 | BTN_4576780 | 0 |  | Circuito | None
+   toponimo | Circuito Karting Ocaña (Ocaña) | None | Ocaña | Toledo | 45300 | 39.97143760222109 | -3.5978595076456577 | BTN_511751 | 0 |  | Circuito | None
+
+== candidates {'limit': 15, 'q': 'bar el gato negro'} · 868 ms
+
+== candidates {'limit': 15, 'q': 'el gato negro barrillos'} · 1027 ms
+
+== candidates {'limit': 15, 'q': 'gato negro santa colomba de curueño'} · 1114 ms
+
+== candidates {'limit': 15, 'q': 'bar barrillos'} · 866 ms
+   ngbe | Los Barrillos (Paraje) (Bargas) | None | Bargas | Toledo | 45593 | 39.9285277820001 | -4.01281738199992 | ngbe_420393 | 0 |  | None | None
+
+== candidates {'limit': 15, 'q': 'karting', 'provincia_filter': 'León'} · 773 ms
+   toponimo | Karting Cabañas, Cabañas Raras | Cabañas Raras | Cabañas Raras | León | 24412 | 42.624271762849766 | -6.603251643960406 | BTN_511432 | 0 |  | Circuito | None
+   toponimo | Karting Castroponce (Pozuelo del Páramo) | None | Pozuelo del Páramo | León | 24796 | 42.152904218024524 | -5.763874686216451 | BTN_511777 | 0 |  | Circuito | None
+   toponimo | Karting Villablino (Villablino) | None | Villablino | León | 24114 | 42.93135280310162 | -6.333196622977592 | BTN_511776 | 0 |  | Circuito | None
+   toponimo | Karting el Pinar, Vidanes (Cistierna) | Vidanes | Cistierna | León | 24950 | 42.761530093094315 | -5.132989531949157 | BTN_511782 | 0 |  | Circuito | None
+
+== candidates {'limit': 15, 'q': 'karting gp', 'provincia_filter': 'León'} · 1146 ms
+   callejero | PASEO ROMUALDO Y MARTINA (Ponferrada) | None | Ponferrada | León | 24403 | 0.0 | 0.0 | 241150000096 | 0 |  | PASEO | None
+   toponimo | Karting GP León (Villaturiel) | None | Villaturiel | León | 24226 | 42.55101210192527 | -5.515782177253387 | BTN_4742624 | 0 |  | Circuito | None
+
+== candidates {'limit': 15, 'q': 'kart', 'provincia_filter': 'León'} · 775 ms
+   toponimo | Circuito Benamariel Karting, Benamariel (Villamañán) | Benamariel | Villamañán | León | 24233 | 42.362367736753505 | -5.570526965069176 | BTN_511554 | 0 |  | Circuito | None
+   toponimo | Karting Cabañas, Cabañas Raras | Cabañas Raras | Cabañas Raras | León | 24412 | 42.624271762849766 | -6.603251643960406 | BTN_511432 | 0 |  | Circuito | None
+   toponimo | Karting Castroponce (Pozuelo del Páramo) | None | Pozuelo del Páramo | León | 24796 | 42.152904218024524 | -5.763874686216451 | BTN_511777 | 0 |  | Circuito | None
+   toponimo | Karting GP León (Villaturiel) | None | Villaturiel | León | 24226 | 42.55101210192527 | -5.515782177253387 | BTN_4742624 | 0 |  | Circuito | None
+
+== candidates {'limit': 15, 'q': 'bar', 'provincia_filter': 'León'} · 802 ms
+   poblacion | Barjas, Barjas | Barjas | Barjas | León | None | 0.0 | 0.0 | 700002814 | 0 |  | None | None
+   poblacion | Quintela de Barjas, Quintela de Barjas (Barjas) | Quintela de Barjas | Barjas | León | None | 0.0 | 0.0 | 700003043 | 0 |  | None | None
+   Municipio | Barjas, León | None | Barjas | León | None | 0.0 | 0.0 | 24011 | 0 |  | None | None
+   Municipio | Los Barrios de Luna, León | None | Los Barrios de Luna | León | None | 0.0 | 0.0 | 24012 | 0 |  | None | None
+   callejero | LUGAR BARJAS (BARJAS), Barjas | Barjas | Barjas | León | 24521 | 0.0 | 0.0 | 240110010787 | 0 |  | LUGAR | None
+   callejero | BARRIO BARREIRO-TR (TOMBRIO ARRIBA, Tombrío de Arriba (Toreno) | Tombrío de Arriba | Toreno | León | 24438 | 0.0 | 0.0 | 241690000153 | 0 |  | BARRIO | None
+   callejero | BARRIO BARRIADA-RB, Ribota de Sajambre (Oseja de Sajambre) | Ribota de Sajambre | Oseja de Sajambre | León | 24916 | 0.0 | 0.0 | 241060011832 | 0 |  | BARRIO | None
+   callejero | BARRIO BARRIO TRIA-BY, Los Bayos (Murias de Paredes) | Los Bayos | Murias de Paredes | León | 24137 | 0.0 | 0.0 | 241010006744 | 0 |  | BARRIO | None
+   callejero | CALLE BAR (EL), Bustillo del Páramo | Bustillo del Páramo | Bustillo del Páramo | León | 24357 | 0.0 | 0.0 | 240260000021 | 0 |  | CALLE | None
+   callejero | CALLE BARDA (LA), Igüeña | Igüeña | Igüeña | León | 24312 | 0.0 | 0.0 | 240830000151 | 0 |  | CALLE | None
+   callejero | CALLE BARCA (LA), Quintanilla de Sollamas (Llamas de la Ribera) | Quintanilla de Sollamas | Llamas de la Ribera | León | 24271 | 0.0 | 0.0 | 240920000026 | 0 |  | CALLE | None
+   toponimo | Ayuntamiento de Barjas, Barjas | Barjas | Barjas | León | 24521 | 42.61098877097038 | -6.978234443107957 | BTN_4737344 | 0 |  | Ayuntamiento | None
+   toponimo | CONSULTORIO DE ATENCION PRIMARIA DE BARJAS (Barjas) | None | Barjas | León | 24521 | 42.61900999952675 | -6.990172000142671 | SEIG_C_724002308 | 0 |  | Consultorio de atención primaria | None
+   toponimo | Las Barras (Riego de la Vega) | None | Riego de la Vega | León | 24794 | 42.369807262161466 | -5.964463278863074 | BTN_469044 | 0 |  | Explotación minera | None
+   toponimo | Cueva el Barro (Oseja de Sajambre) | None | Oseja de Sajambre | León | 24916 | 43.17323304999297 | -5.05772659000358 | BTN_459057 | 0 |  | Cueva natural | None
+
+== candidates {'limit': 15, 'q': 'el gato negro', 'provincia_filter': 'León'} · 810 ms
+
+== candidates {'limit': 15, 'q': 'bolera', 'provincia_filter': 'León'} · 804 ms
+   callejero | CALLE BOLERA, Vegacerneja (Burón) | Vegacerneja | Burón | León | 24917 | 0.0 | 0.0 | 240250010723 | 0 |  | CALLE | None
+   callejero | CALLE BOLERA, Las Muñecas (Valderrueda) | Las Muñecas | Valderrueda | León | 24886 | 0.0 | 0.0 | 241830000141 | 0 |  | CALLE | None
+   callejero | CALLE BOLERA (LA), Boca de Huérgano | Boca de Huérgano | Boca de Huérgano | León | 24911 | 0.0 | 0.0 | 240200005574 | 0 |  | CALLE | None
+   callejero | CALLE BOLERA (LA), Chozas de Abajo | Chozas de Abajo | Chozas de Abajo | León | 24392 | 0.0 | 0.0 | 240650000219 | 0 |  | CALLE | None
+   callejero | CALLE BOLERA (LA), Llamas de la Ribera | Llamas de la Ribera | Llamas de la Ribera | León | 24271 | 0.0 | 0.0 | 240920000024 | 0 |  | CALLE | None
+   callejero | PLAZA BOLERA (LA), Espinosa de la Ribera (Rioseco de Tapia) | Espinosa de la Ribera | Rioseco de Tapia | León | 24274 | 0.0 | 0.0 | 241330007786 | 0 |  | PLAZA | None
+   callejero | CALLE BOLERA (LA), La Utrera (Valdesamario) | La Utrera | Valdesamario | León | 24127 | 0.0 | 0.0 | 241840013606 | 0 |  | CALLE | None
+   toponimo | Bolera de Carrizo, Carrizo de la Ribera (Carrizo) | Carrizo de la Ribera | Carrizo | León | 24270 | 42.580755869396036 | -5.825656927579912 | BTN_4415076 | 0 |  | Pabellón polideportivo | None
+
+== candidates {'limit': 15, 'q': 'piscina', 'provincia_filter': 'León'} · 778 ms
+   callejero | CALLE PISCINA, Peredilla (La Pola de Gordón) | Peredilla | La Pola de Gordón | León | 24609 | 0.0 | 0.0 | 241140000118 | 0 |  | CALLE | None
+   callejero | CALLE PISCINA (LA) (San Justo de la Vega) | None | San Justo de la Vega | León | 24710 | 0.0 | 0.0 | 241480000170 | 0 |  | CALLE | None
+   callejero | CALLE PISCINAS, Carbajal de la Legua (Sariegos) | Carbajal de la Legua | Sariegos | León | 24196 | 0.0 | 0.0 | 241630000208 | 0 |  | CALLE | None
+   callejero | CAMINO PISCINAS (DE LAS), Villaquejida | Villaquejida | Villaquejida | León | 24235 | 0.0 | 0.0 | 242210000145 | 0 |  | CAMINO | None
+   callejero | CALLE PISCINAS (LAS), Cabañas Raras | Cabañas Raras | Cabañas Raras | León | 24412 | 0.0 | 0.0 | 240270000317 | 0 |  | CALLE | None
+   callejero | CALLE PISCINAS (LAS), Cubillos del Sil | Cubillos del Sil | Cubillos del Sil | León | 24492 | 0.0 | 0.0 | 240640000308 | 0 |  | CALLE | None
+   callejero | CALLE PISCINAS (LAS), Fresno de la Vega | Fresno de la Vega | Fresno de la Vega | León | 24223 | 0.0 | 0.0 | 240730000020 | 0 |  | CALLE | None
+   toponimo | Piscina El Plantío, Ponferrada | Ponferrada | Ponferrada | León | 24401 | 42.55201036001955 | -6.583994064031425 | BTN_392349 | 0 |  | Pabellón polideportivo | None
+   toponimo | Piscina de Benamariel, Benamariel (Villamañán) | Benamariel | Villamañán | León | 24233 | 42.35987949675217 | -5.566077789680829 | BTN_4738553 | 0 |  | Zona deportiva | None
+   toponimo | Piscina de La Placa, La Placa (Ponferrada) | La Placa | Ponferrada | León | 24403 | 42.55135106941025 | -6.623668288316168 | BTN_502014 | 0 |  | Zona deportiva | None
+   toponimo | Piscinas de Valderrueda, Valderrueda | Valderrueda | Valderrueda | León | 24882 | 42.81369166390164 | -4.952857883497364 | BTN_4743598 | 0 |  | Zona deportiva | None
+
+== candidates {'limit': 15, 'q': 'karting', 'municipio_filter': 'Villaturiel'} · 807 ms
+   toponimo | Karting GP León (Villaturiel) | None | Villaturiel | León | 24226 | 42.55101210192527 | -5.515782177253387 | BTN_4742624 | 0 |  | Circuito | None
+
+== candidates {'limit': 15, 'q': 'karting', 'cod_postal_filter': '24226'} · 789 ms
+   toponimo | Karting GP León (Villaturiel) | None | Villaturiel | León | 24226 | 42.55101210192527 | -5.515782177253387 | BTN_4742624 | 0 |  | Circuito | None
+
+== candidates {'limit': 15, 'q': 'karting', 'provincia_filter': 'Madrid'} · 801 ms
+   toponimo | Karting (Soto del Real) | None | Soto del Real | Madrid | 28791 | 40.73609487016005 | -3.7866707620685527 | BTN_511685 | 0 |  | Circuito | None
+   toponimo | Karting Asupark (Villaviciosa de Odón) | None | Villaviciosa de Odón | Madrid | 28670 | 40.391998619333464 | -3.9028341740505454 | BTN_511686 | 0 |  | Circuito | None
+   toponimo | Karting Rivas, La Partija-Santa Mónica (Rivas-Vaciamadrid) | La Partija-Santa Mónica | Rivas-Vaciamadrid | Madrid | 28522 | 40.3470060169282 | -3.535555003789073 | BTN_3226172 | 0 |  | Circuito | None
+   toponimo | Formula Cero Karting, Leganés | Leganés | Leganés | Madrid | 28914 | 40.300369717537855 | -3.773226825947151 | BTN_3226171 | 0 |  | Circuito | None
+
+== candidates {'limit': 15, 'q': 'karting', 'provincia_filter': 'Barcelona'} · 811 ms
+   toponimo | Karting Cardedeu, Cardedeu | Cardedeu | Cardedeu | Barcelona | 08440 | 41.6338768922061 | 2.3375333756749184 | BTN_3215633 | 0 |  | Circuito | None
+   toponimo | Karting Minilandia, El Prat de Llobregat (Viladecans) | El Prat de Llobregat | Viladecans | Barcelona | 08840 | 41.275946697496295 | 2.047021950404473 | BTN_3215632 | 0 |  | Circuito | None
+   toponimo | Circuit Karting Sallent (Sallent) | None | Sallent | Barcelona | 08650 | 41.785119082738774 | 1.8894443723152605 | BTN_3215621 | 0 |  | Circuito | None
+
+== candidates {'limit': 15, 'q': 'karting', 'no_process': 'municipio,poblacion,provincia,comunidad autonoma,codigo postal,callejero,portal,carretera'} · 796 ms
+   toponimo | Karting, Albalat dels Sorells | Albalat dels Sorells | Albalat dels Sorells | València/Valencia | 46135 | 39.54958519968042 | -0.3433481121077736 | BTN_4345128 | 0 |  | Circuito | None
+   toponimo | Karting (Alhama de Granada) | None | Alhama de Granada | Granada | 18120 | 37.01748199842734 | -4.019587005318113 | BTN_511468 | 0 |  | Circuito | None
+   toponimo | Karting, Santa Quitèria (Almassora) | Santa Quitèria | Almassora | Castelló/Castellón | 12550 | 39.97051062668586 | -0.11741875566412681 | BTN_3262390 | 0 |  | Circuito | None
+   toponimo | Karting (Badajoz) | None | Badajoz | Badajoz | 06181 | 38.99379645304316 | -6.871141466157825 | BTN_4597205 | 0 |  | Circuito | None
+
+== candidates {'q': 'karting gp león', 'limit': 1} · 988 ms
+{"id": "BTN_4742624", "province": "León", "provinceCode": "24", "comunidadAutonoma": "Castilla y León", "comunidadAutonomaCode": "07", "muni": "Villaturiel", "muniCode": "24227", "type": "toponimo", "address": "Karting GP León (Villaturiel)", "postalCode": "24226", "poblacion": null, "geom": null, "tip_via": "Circuito", "lat": 42.55101210192527, "lng": -5.515782177253387, "portalNumber": null, "noNumber": null, "stateMsg": "", "extension": null, "state": 0, "refCatastral": null, "countryCode": "011"}
+
+== find {'q': 'Karting GP León (Villaturiel)', 'type': 'toponimo', 'id': 'BTN_4742624'} · 756 ms
+{"id": "BTN_4742624", "province": "León", "provinceCode": "24", "comunidadAutonoma": "Castilla y León", "comunidadAutonomaCode": "07", "muni": "Villaturiel", "muniCode": "24227", "type": "toponimo", "address": "Karting GP León", "postalCode": "24226", "poblacion": null, "geom": "POINT(-5.51578217725339 42.5510121019253)", "tip_via": "Circuito", "lat": 42.55101210192527, "lng": -5.515782177253387, "portalNumber": null, "noNumber": null, "stateMsg": "", "extension": null, "state": 0, "refCatastral": null, "countryCode": "011"}
