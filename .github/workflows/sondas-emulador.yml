@@ -1,6 +1,7 @@
 # Dos sondas en emuladores de Android de verdad, con la RC4 y con lo que hay ahora, para comparar en igualdad:
 #  - ventanas.mjs: minimizar, ventana flotante, girar, cambiar de tamaño y volver, sin tocar la pantalla;
-#  - sin-internet.mjs: 5, 15, 30 y 60 minutos en modo avión, en ruta y con el receptor dando posiciones.
+#  - sin-internet.mjs: 5, 15, 30 y 60 minutos en modo avión, en ruta y con el receptor dando posiciones;
+#  - posicion.mjs: la primera posición después de dar el permiso, muchas veces, y qué la desatasca si no llega.
 # Los APK se compilan con una clave de usar y tirar que se crea y se pierde aquí: no usa las del proyecto ni publica nada.
 name: Sondas en emulador
 on:
@@ -52,6 +53,9 @@ jobs:
           # Los emuladores de Android 11 y anteriores traen un WebView más viejo que el 94 que pide Atajo: ahí solo se vería el aviso
           - { p: entrada, v: ambas, n: tablet8-android13, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
           - { p: entrada, v: ambas, n: movil-android15, api: 35, w: 1080, h: 2400, dpi: 420, ram: 3072, nav: gestos }
+          - { p: posicion, v: ambas, n: tablet8-android14, api: 34, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: gestos }
+          - { p: posicion, v: ambas, n: tablet8-android13, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
+          - { p: posicion, v: ambas, n: movil-android15, api: 35, w: 1080, h: 2400, dpi: 420, ram: 3072, nav: gestos }
           - { p: ventanas, v: rc4, n: tablet8-android13, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
           - { p: ventanas, v: rc5, n: tablet8-android13, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
           - { p: ventanas, v: rc4, n: movil-android15, api: 35, w: 1080, h: 2400, dpi: 420, ram: 3072, nav: gestos }

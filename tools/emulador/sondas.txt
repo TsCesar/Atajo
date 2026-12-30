@@ -11,4 +11,6 @@
 # Pasada 7 (30/12/2026): en la 6, la RC5 salió en inglés, que es el idioma del emulador, y las sondas buscan los rótulos en español.
 # Pasada 8 (30/12/2026): el código que se entrega. En la 7, una tablet de 13 pulgadas tardaba más de seis segundos en ajustar el mapa: esperaba en proporción a lo que
 # le costaba dibujarlo, y ahora tiene tope.
-solo ventanas entrada
+# Pasada 9 (30/12/2026): la primera posición después de dar el permiso, muchas veces. En la pasada 23 de los emuladores, una tablet veía seis satélites y no enseñó
+# la posición hasta que se abrió otra vez.
+solo posicion
