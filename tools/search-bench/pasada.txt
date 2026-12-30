@@ -16,4 +16,5 @@
 # Pasada 13 (29/12, RC5): los 500 conocidos con el buscador de la RC4 y con el de la RC5, para ver que entender mejor lo escrito y perdonar
 # erratas de lo de al lado no ha estropeado lo que ya se encontraba.
 # Pasada 14 (30/12, RC5): otra vez, con las búsquedas en otros idiomas puestas y con las cuatro regresiones de la 13 corregidas.
+# Pasada 15 (30/12, RC5): lo mismo, después de quitar tiempo: entender lo escrito, leer a la vez lo de alrededor y comparar nombres.
 casos-500.json 0 500
