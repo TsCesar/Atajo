@@ -1,6 +1,7 @@
 // Empaqueta la app web en dist/. `--dev` la sirve además en http://localhost:8080
 import { build, context } from 'esbuild';
 import fs from 'node:fs';
+import { propio, SABE, suyo } from './tools/idioma-propio.mjs';
 const dev = process.argv.includes('--dev');
 const target = ['chrome94'];
 const VERSION = JSON.parse(fs.readFileSync('package.json', 'utf8')).version.replace(/-rc\./, '-RC');
@@ -39,7 +40,7 @@ const opts = {
   jsxImportSource: 'preact',
   loader: { '.woff2': 'copy' },
   external: ['/fonts/*'],
-  define: { __DEV__: String(dev), __VERSION__: JSON.stringify(VERSION), __DATOS__: JSON.stringify(process.env.ATAJO_DATOS ?? ''), __IDIOMAS__: JSON.stringify(idiomas), __GL1__: 'false', __NODE__: 'false', 'import.meta.url': '""' },
+  define: { __DEV__: String(dev), __VERSION__: JSON.stringify(VERSION), __DATOS__: JSON.stringify(process.env.ATAJO_DATOS ?? ''), __IDIOMAS__: JSON.stringify(Object.fromEntries(idiomas.map((l) => [l, suyo(l)]))), __GL1__: 'false', __NODE__: 'false', 'import.meta.url': '""' },
   plugins: [inline()],
   metafile: true,
   logLevel: 'info',
@@ -72,7 +73,7 @@ if (process.env.ATAJO_PSEUDO) idiomas.push('en-XA', 'ar-XB');
 fs.mkdirSync('dist/i18n', { recursive: true });
 for (const l of idiomas) {
   const base = l.split('-')[0], cerca = /^(es|ca|gl|eu|ast|an)$/.test(base), m = Object.assign({}, textos('es'), ...[!cerca && idiomas.includes('en') ? 'en' : '', base !== l && idiomas.includes(base) ? base : '', l].filter(Boolean).map(textos));
-  const pack = JSON.stringify({ lang: l, dir: RTL.test(l) ? 'rtl' : 'ltr', m });
+  const pack = JSON.stringify({ lang: l, dir: RTL.test(l) ? 'rtl' : 'ltr', m, ...(SABE.test(l) ? {} : { x: propio(l) }) });
   // Como texto que se analiza: el navegador lo lee bastante antes que un objeto escrito en el código
   fs.writeFileSync(`dist/i18n/${l}.js`, `self.__textos=JSON.parse(${JSON.stringify(pack).replace(/\u2028|\u2029/g, ' ')});`);
 }

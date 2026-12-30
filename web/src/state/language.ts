@@ -3,22 +3,20 @@
  * cambiar de idioma es volver a cargar la página; con una ruta en marcha se espera a que acabe, para no quedarse sin indicaciones.
  */
 import { effect } from '@preact/signals';
-import { cap, lang, msg } from '../i18n/index.ts';
+import { lang, msg } from '../i18n/index.ts';
 import { host, on } from '../native/bridge.ts';
 import { say } from './app.ts';
 import { session } from './nav.ts';
 import { keepScreens } from './reopen.ts';
 
-declare const __IDIOMAS__: string[];
-/** Los que hay traducidos (web/i18n/*.json). */
-export const LANGS: string[] = typeof __IDIOMAS__ === 'undefined' ? ['es'] : __IDIOMAS__;
+declare const __IDIOMAS__: Record<string, string>;
+/** Los que hay traducidos (web/i18n/*.json), cada uno con su nombre escrito en él: Deutsch, Euskara, العربية. */
+const TONGUES: Record<string, string> = typeof __IDIOMAS__ === 'undefined' ? { es: 'es' } : __IDIOMAS__;
+export const LANGS: string[] = Object.keys(TONGUES);
 /** De estos, el español es el de origen; los demás no los ha revisado todavía nadie que los hable. */
 export const reviewed = (l: string) => l === 'es';
 
-/** El nombre de un idioma escrito en ese idioma: Deutsch, euskara, العربية. */
-export function ownName(l: string): string {
-  try { return cap(new Intl.DisplayNames([l], { type: 'language' }).of(l) ?? l, l); } catch { return l; }
-}
+export const ownName = (l: string): string => TONGUES[l] ?? l;
 /** Lo elegido en Ajustes; '' = el del teléfono. */
 export function chosen(): string {
   if (host?.locale) return host.locale().split('|')[0];

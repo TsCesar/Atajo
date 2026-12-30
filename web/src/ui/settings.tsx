@@ -1,5 +1,5 @@
 import { miles, unit, velocity } from '../i18n/units.ts';
-import { clock, clockOf, compare, landOf, lang, langName, low, msg } from '../i18n/index.ts';
+import { clock, clockOf, compare, landOf, lang, langName, listAnd, low, msg } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { FUELS } from '../api/fuel.ts';
@@ -53,7 +53,7 @@ const AREAS: { id: SettingsTab; title: string; n: IconName; now: () => string }[
   { id: 'navegacion', title: msg('ajustes.navegacion'), n: 'navigation-arrow', now: () => { const l = AVOID.filter(([k]) => settings.value.avoid[k]).map(([, x]) => low(x)); return l.length ? msg('ajustes.evitar', { l: l.join(', ') }) : msg('ajustes.rutas_hora_de_llegada_y_ubicacion'); } },
   { id: 'vehiculo', title: msg('ajustes.vehiculo'), n: 'car-profile', now: () => { const s = settings.value, t = activeTruck.value; return [s.mode === 'truck' ? modeName(t) : MODES.find((m) => m.v === s.mode)?.label, t?.name].filter(Boolean).join(' · '); } },
   { id: 'mapas', title: msg('ajustes.mapas_y_descargas'), n: 'download-simple', now: () => (updates.value.length ? msg('ajustes.hay_datos_mas_nuevos_de_lo_que_has') : installed.value.length ? msg('ajustes.descarga_en_el_telefono', { n: installed.value.length }) : msg('ajustes.paises_regiones_y_zonas_sin_conexion')) },
-  { id: 'trafico', title: msg('ajustes.trafico_y_alertas'), n: 'traffic-signal', now: () => { const s = settings.value, l = [s.alertRadars && low(msg('ajustes.radares')), s.alertIncidents && low(msg('ajustes.incidencias'))].filter(Boolean); return l.length ? msg('ajustes.avisa_de', { l: l.join(' e ') }) : msg('ajustes.sin_avisos_en_marcha'); } },
+  { id: 'trafico', title: msg('ajustes.trafico_y_alertas'), n: 'traffic-signal', now: () => { const s = settings.value, l = [s.alertRadars && low(msg('ajustes.radares')), s.alertIncidents && low(msg('ajustes.incidencias'))].filter(Boolean); return l.length ? msg('ajustes.avisa_de', { l: listAnd(l as string[]) }) : msg('ajustes.sin_avisos_en_marcha'); } },
   { id: 'voz', title: msg('ajustes.voz_y_sonidos'), n: 'speaker-high', now: () => ({ all: msg('ajustes.indicaciones_y_avisos'), alerts: msg('ajustes.solo_avisos'), off: msg('ajustes.en_silencio') })[settings.value.voice] },
   { id: 'paradas', title: msg('comun.paradas_inteligentes'), n: 'coffee', now: () => (settings.value.stopsFreq === 'off' ? msg('ajustes.desactivadas') : settings.value.stopsFreq === 'relevant' ? msg('ajustes.solo_si_hacen_falta') : msg('ajustes.cada_minutos_como_mucho', { dur: settings.value.stopsFreq })) },
   { id: 'explore', title: msg('ajustes.atajo_explore'), n: 'binoculars', now: () => msg('ajustes.que_ver_fotos_y_como_te_gusta_viajar') },

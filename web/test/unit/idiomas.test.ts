@@ -113,3 +113,20 @@ test('idiomas: con otro idioma puesto, plurales, países, tipos de sitio, horas 
   const eu = JSON.parse(inLang('eu', code)); assert.equal(eu[3], 'Alemania'); assert.deepEqual(eu[6], ['name:eu', 'name:es', 'name:latin']); assert.deepEqual(eu[7], ['eu', 'es', 'en']);
   assert.equal(msg('resultados.n', { n: 1 }), '1 sitio');
 });
+
+test('idiomas: donde el navegador no sabe el idioma, las fechas, las listas y los países salen igual con lo que lleva la aplicación', () => {
+  const code = `const { FORMAS, UNIDADES, propio } = await import('./tools/idioma-propio.mjs'), l = process.env.ATAJO_IDIOMA, sin = process.env.SIN === '1', fs = await import('node:fs');
+    if (sin) { globalThis.__textos = { lang: l, m: {}, x: propio(l) }; Intl.DateTimeFormat.supportedLocalesOf = () => []; }
+    const i = await import('./src/i18n/index.ts'), w = await import('./src/api/world.ts'), u = await import('./src/i18n/units.ts'), days = [new Date(2026, 0, 5, 9, 5), new Date(2026, 6, 31, 18, 40), new Date(2027, 9, 12, 0, 0)];
+    console.log(JSON.stringify([...FORMAS.flatMap((o) => days.map((d) => i.when(d, o))), i.listAnd(['a', 'b']), i.listAnd(['a', 'b', 'c', 'd']), i.listOr(['a', 'b', 'c']), i.landOf('DE'), w.countryName('FR'), w.countryNamed(w.countryName('JP')), i.langName('fr'), ...UNIDADES.flatMap(([n, d]) => [1, 5, 12.5, 1234].map((x) => u.unit(x, n, 1, d))), u.pct(45), i.num(1234567), i.dec(7.25, 1), i.money(12.5), i.locale]))`;
+  for (const l of ['eu', 'gl']) {
+    const run = (sin: string) => JSON.parse(execFileSync(process.execPath, ['--experimental-strip-types', '--no-warnings', '--input-type=module-typescript', '-e', code], { env: { ...process.env, ATAJO_IDIOMA: l, SIN: sin }, cwd: new URL('../../', import.meta.url), encoding: 'utf8' }));
+    assert.deepEqual(run('1'), run('0'), l);
+  }
+});
+test('idiomas: todas las formas de fecha que se usan están entre las que se dejan hechas', async () => {
+  // @ts-expect-error: es una herramienta de compilación, sin tipos
+  const { FORMAS } = await import('../../tools/idioma-propio.mjs'), have = new Set((FORMAS as object[]).map((o) => JSON.stringify(o))), SRC = new URL('../../src/', import.meta.url), odd: string[] = [];
+  for (const f of fs.readdirSync(SRC, { recursive: true, encoding: 'utf8' })) if (/\.tsx?$/.test(f)) for (const m of fs.readFileSync(new URL(f, SRC), 'utf8').matchAll(/\bwhen\([^\n]*?(\{(?: \w+: '[\w-]+',?)+ \})/g)) { const o = JSON.stringify(new Function(`return (${m[1]})`)()); if (!have.has(o)) odd.push(`${f}: ${m[1]}`); }
+  assert.deepEqual(odd, []);
+});

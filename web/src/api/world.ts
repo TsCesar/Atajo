@@ -2,7 +2,7 @@
  * En qué país está un punto, sin red (contornos simplificados de Natural Earth, unos 2 km de margen). Lo que esos contornos no
  * traen, islas pequeñas y territorios rodeados por otro país, sale de los límites municipales (islands.gen.ts).
  */
-import { lang } from '../i18n/index.ts';
+import { landsHere, lang } from '../i18n/index.ts';
 import { decodePolyline, pointInPolygon, type BBox, type LngLat } from '../util/geo.ts';
 import { ISLES, PLOTS } from './islands.gen.ts';
 import { ARCS, BOXES, COUNTRIES } from './world.gen.ts';
@@ -47,6 +47,7 @@ let mine: Intl.DisplayNames | null | undefined;
 /** El nombre de un país por su código, en el idioma de la interfaz. En español manda la lista de la aplicación («Birmania», no «Myanmar (Birmania)»). */
 export function countryName(cc: string): string {
   if (lang !== 'es' && /^[A-Z]{2}$/.test(cc) && cc !== 'ZZ') {
+    const own = landsHere(); if (own) return own[cc] ?? names.get(cc) ?? cc;
     if (mine === undefined) try { mine = new Intl.DisplayNames([lang], { type: 'region', fallback: 'none' }); } catch { mine = null; }
     try { const n = mine?.of(cc); if (n) return n; } catch { /* sin nombre */ }
   }
@@ -144,7 +145,8 @@ let own: Map<string, string> | null = null, abroad: Map<string, string> | null =
 const tongue = new Map<string, Map<string, string>>();
 /** Los nombres de todos los países en un idioma → su código. */
 function inLanguage(l: string): Map<string, string> {
-  const m = new Map<string, string>();
+  const m = new Map<string, string>(), own = l === lang ? landsHere() : null;
+  if (own) { for (const cc of names.keys()) if (own[cc] && !m.has(wide(own[cc]))) m.set(wide(own[cc]), cc); return m; }
   try { const d = new Intl.DisplayNames([l], { type: 'region', fallback: 'none' }); for (const cc of names.keys()) { const n = d.of(cc); if (n && !m.has(wide(n))) m.set(wide(n), cc); } } catch { /* ese idioma no lo tiene el teléfono */ }
   return m;
 }

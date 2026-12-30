@@ -110,7 +110,7 @@ em { font-style: normal; }
 .fabs { position: absolute; right: calc(12px + var(--sar)); bottom: calc(var(--sheet) + 14px); display: flex; flex-direction: column; gap: 10px; transition: bottom 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .land .fabs { bottom: calc(14px + var(--sab)); }
 /* Con la tarjeta de la ubicación puesta, los botones van encima de ella (tumbado, están al lado) */
-.app:not(.land) .fabs.up { bottom: calc(var(--sheet) + 26px + var(--card, 170px)); }
+.app:not(.land) .fabs.up { bottom: min(calc(var(--sheet) + 26px + var(--card, 170px)), calc(100% - 62px - var(--sat))); }
 .fab { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 15px; background: var(--panel); box-shadow: var(--shade); transition: transform 0.09s; }
 .fab.on { color: var(--road-ink); }
 .credit { position: absolute; left: calc(10px + var(--sal)); bottom: calc(var(--sheet) + 5px); padding: 4px 6px; font-size: calc(11px * var(--ts, 1)); font-weight: 600; color: var(--ink-2); text-shadow: 0 0 3px var(--panel), 0 0 3px var(--panel), 0 0 2px var(--panel); transition: bottom 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -139,6 +139,8 @@ em { font-style: normal; }
 .card-loc b { font-size: calc(18px * var(--ts, 1)); }
 .card-loc p { margin: 4px 0 12px; color: var(--ink-2); }
 .card-loc + * { z-index: 3; }
+/* En una pantalla baja no caben a la vez la explicación, el tiempo y los botones: se queda lo que hay que pulsar */
+@media (max-height: 700px) and (orientation: portrait) { .card-loc { padding: 12px 14px; } .card-loc p { height: 10px; margin: 0; visibility: hidden; overflow: hidden; } }
 .land .card-loc { left: auto; bottom: calc(14px + var(--sab)); right: calc(80px + var(--sar)); max-width: min(460px, calc(100vw - min(440px, 42vw) - 108px - var(--sal) - var(--sar))); }
 
 /* --- hoja --- */
@@ -412,10 +414,11 @@ button.row:active, .row.tap:active:not(:has(.row-end button:active)) { backgroun
 input::placeholder { color: var(--ink-2); opacity: 0.85; }
 input[type='search']::-webkit-search-cancel-button { display: none; }
 .field { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 58px; padding: 8px 16px; font-size: calc(17px * var(--ts, 1)); font-weight: 600; }
-.field > span { min-width: 0; }
+/* La palabra más larga cabe entera (o se parte por donde se puede) y el control se queda con lo que sobra */
+.field > span { min-width: min-content; max-width: calc(100% - 110px); overflow-wrap: break-word; hyphens: auto; }
 .field:not(.col) > select { flex: 0 1 auto; min-width: 96px; max-width: 58%; text-overflow: ellipsis; }
 .field.col { display: block; }
-.field.col > span { display: block; margin-bottom: 8px; line-height: 1.35; }
+.field.col > span { display: block; max-width: none; margin-bottom: 8px; line-height: 1.35; }
 .field select, .field input[type='text'], .field input[type='url'] { height: 48px; padding: 0 13px; border: 0; border-radius: 12px; background: var(--panel-2); font-weight: 600; max-width: 100%; }
 .field input[type='range'] { width: 46%; accent-color: var(--road); height: 40px; }
 .inline { display: flex; gap: 8px; }

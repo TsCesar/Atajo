@@ -99,6 +99,16 @@ const audit = (p, ins) => p.evaluate(([T, R, B, L]) => {
     const c = getComputedStyle(el), r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || c.visibility === 'hidden' || (c.backgroundColor === 'rgba(0, 0, 0, 0)' && c.boxShadow === 'none')) continue;
     const g = document.createRange(); for (const n of own) { g.selectNodeContents(n); const q = g.getBoundingClientRect(); if (q.height && (q.top < r.top - 4 || q.bottom > r.bottom + 4 || q.right > r.right + 3)) { bad.push(`el texto no cabe en su caja: ${name(el)} [${Math.round(q.width)}×${Math.round(q.height)} en ${Math.round(r.width)}×${Math.round(r.height)}]`); break; } }
   }
+  // El rótulo de una opción no se mete debajo de su control
+  for (const box of document.querySelectorAll('.app .field, .app .row, .app .toggle')) {
+    if (!seen(box)) continue;
+    const g = document.createRange(), ctl = [...box.querySelectorAll('select, input, .switch, .r-end > *')].map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width > 4);
+    for (const el of box.querySelectorAll('span, b, small')) for (const n of el.childNodes) {
+      if (n.nodeType !== 3 || !n.data.trim() || ctl.some(([e]) => e.contains(el))) continue;
+      g.selectNodeContents(n); const q = g.getBoundingClientRect(), hit = getComputedStyle(el).overflowX === 'visible' && ctl.find(([, r]) => Math.min(q.right, r.right) - Math.max(q.left, r.left) > 3 && Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) > 3);
+      if (hit) bad.push(`el rótulo se mete debajo de su control: ${n.data.trim().slice(0, 40)}`);
+    }
+  }
   // Lo que flota sobre el mapa no se pisa entre sí
   const FLOAT = '.offline, .here-btn, .chip-w, .toast, .plan-top, .recenter, .card-loc, .fabs .fab, .nav-status, .sign, .offline-route, .speed, .lanes, .bar, .voice-pill, .cam, .alert, .land > .sheet', f = document.querySelector('.page, .modal') ? [] : [...document.querySelectorAll(FLOAT)].filter((e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 4 && r.height > 4 && c.visibility !== 'hidden' && +c.opacity > 0.05 && r.bottom > 0 && r.top < H; });
   for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) {

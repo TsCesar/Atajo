@@ -13,7 +13,9 @@ import type es from '../../i18n/es.json';
 
 export type Key = keyof typeof es;
 export type Vars = Record<string, string | number | boolean | null | undefined>;
-export interface Pack { lang: string; dir?: 'rtl' | 'ltr'; m: Record<string, string> }
+export interface Pack { lang: string; dir?: 'rtl' | 'ltr'; m: Record<string, string>; x?: Known }
+/** Lo que un navegador puede no saber de un idioma, ya hecho al compilar (tools/idioma-propio.mjs). */
+interface Known { num: string; pct: string; units: Record<string, string | Record<string, string>>; land: Record<string, string>; tongue: Record<string, string>; and: [string, string, string]; or: [string, string, string]; words: string[][]; d: Record<string, (string | [string, number])[]> }
 
 declare const __NODE__: boolean | undefined;
 /** En las pruebas y en las herramientas no hay arranque: se leen los textos de origen. */
@@ -32,6 +34,8 @@ export const carry = (): string => `self.__textos=${JSON.stringify(pack)};self._
 /** Idioma de la interfaz (es, en, pt, zh-Hans…). */
 export const lang = pack.lang;
 export const rtl = pack.dir === 'rtl';
+/** El gallego, el euskera y muchos otros no están entre los datos de Chromium: ahí las fechas, las listas y los nombres de los países salen de aquí. */
+const known: Known | null = (() => { try { return pack.x && !Intl.DateTimeFormat.supportedLocalesOf([lang]).length ? pack.x : null; } catch { return pack.x ?? null; } })();
 /**
  * Con qué costumbres se escriben fechas, horas y números: las de la región del teléfono si habla el mismo idioma (en-US pone AM y PM, en-GB no),
  * y si no, las del propio idioma.
@@ -41,6 +45,9 @@ export const locale: string = (() => {
   for (const l of [same && same.split('-').length > lang.split('-').length ? same : lang, lang, 'es-ES']) try { if (l && Intl.getCanonicalLocales(l).length) return l === 'es' ? 'es-ES' : l; } catch { /* la siguiente */ }
   return 'es-ES';
 })();
+
+/** Con qué se escriben las cifras: lo mismo, o las de un idioma conocido que las ponga igual. */
+export const figures: string = known ? known.num : locale;
 
 // ---- Mensajes ----
 type Part = string | { v: string } | { v: string; t: 'plural' | 'selectordinal' | 'select'; o: Record<string, Part[]> };
@@ -77,7 +84,7 @@ const pluralOf = (n: number, ord: boolean): string => {
   try { return (ord ? (ordinals ??= new Intl.PluralRules(lang, { type: 'ordinal' })) : (plurals ??= new Intl.PluralRules(lang))).select(n); } catch { return n === 1 ? 'one' : 'other'; }
 };
 /** «12.620», «12,620» o «१२,६२०», según el idioma. */
-export const num = (n: number): string => (digits ??= new Intl.NumberFormat(locale)).format(n);
+export const num = (n: number): string => (digits ??= new Intl.NumberFormat(figures)).format(n);
 function run(p: Part[], v: Vars): string {
   let out = '';
   for (const x of p) {
@@ -116,31 +123,39 @@ export function rich<T>(k: Key, tags: Record<string, (text: string) => T>, v: Va
 /** Para pedir nombres a los servicios que los tienen en varios idiomas (Nominatim): el de la interfaz y, si falta, el que más se entiende. */
 export const READS_IN: string = lang === 'es' ? 'es' : [...new Set([lang, lang.split('-')[0], ...(/^(ca|gl|eu|ast|an)$/.test(lang) ? ['es'] : []), 'en'])].join(',');
 let lands: Intl.DisplayNames | null = null;
+/** Todos los países, si el navegador no sabe decirlos en este idioma. */
+export const landsHere = (): Record<string, string> | null => known?.land ?? null;
 /** Nombre de un país o región administrativa por su código, en el idioma de la interfaz. */
-export const landOf = (cc: string): string => { try { return (lands ??= new Intl.DisplayNames([lang], { type: 'region', fallback: 'code' })).of(cc) ?? cc; } catch { return cc; } };
+export const landOf = (cc: string): string => { if (known) return known.land[cc] ?? cc; try { return (lands ??= new Intl.DisplayNames([lang], { type: 'region', fallback: 'code' })).of(cc) ?? cc; } catch { return cc; } };
 
 /** El nombre de un idioma para meterlo en una frase: «francés», «French», „Französisch“. */
-export const langName = (l: string): string => { try { return new Intl.DisplayNames([lang], { type: 'language', fallback: 'code' }).of(l) ?? l; } catch { return l; } };
+export const langName = (l: string): string => { if (known) return known.tongue[l] ?? known.tongue[l.split('-')[0]] ?? l; try { return new Intl.DisplayNames([lang], { type: 'language', fallback: 'code' }).of(l) ?? l; } catch { return l; } };
 
 // ---- Listas ----
 let ands: Intl.ListFormat | null = null, ors: Intl.ListFormat | null = null;
+const strung = (l: string[], [two, mid, last]: [string, string, string]): string => (l.length < 3 ? l.join(two) : l.slice(0, -1).join(mid) + last + l[l.length - 1]);
 /** «pan, leche y huevos» */
-export const listAnd = (l: string[]): string => { try { return (ands ??= new Intl.ListFormat(lang === 'en' ? 'en-GB' : lang, { type: 'conjunction' })).format(l); } catch { return l.join(', '); } };
+export const listAnd = (l: string[]): string => { if (known) return strung(l, known.and); try { return (ands ??= new Intl.ListFormat(lang === 'en' ? 'en-GB' : lang, { type: 'conjunction' })).format(l); } catch { return l.join(', '); } };
 /** «lunes, martes o jueves» */
-export const listOr = (l: string[]): string => { try { return (ors ??= new Intl.ListFormat(lang, { type: 'disjunction' })).format(l); } catch { return l.join(', '); } };
+export const listOr = (l: string[]): string => { if (known) return strung(l, known.or); try { return (ors ??= new Intl.ListFormat(lang, { type: 'disjunction' })).format(l); } catch { return l.join(', '); } };
 /** La primera en mayúscula; en las escrituras sin mayúsculas se queda igual. */
 export const cap = (s: string, l = lang): string => { const c = s.codePointAt(0); if (c === undefined) return s; const f = String.fromCodePoint(c); return f.toLocaleUpperCase(l) + s.slice(f.length); };
 /** La primera en minúscula, para meter un rótulo dentro de una frase. El alemán no: ahí los nombres van siempre en mayúscula. */
 export const low = (s: string): string => (lang.startsWith('de') || /^\p{Lu}{2}/u.test(s) ? s : s.charAt(0).toLocaleLowerCase(lang) + s.slice(1));
 /** Ordena como se ordena en este idioma. */
 let order: Intl.Collator | null = null;
-export const compare = (a: string, b: string): number => (order ??= new Intl.Collator(lang)).compare(a, b);
+export const compare = (a: string, b: string): number => (order ??= new Intl.Collator(known ? known.num : lang)).compare(a, b);
 
 // ---- Fechas y horas ----
 const dates = new Map<string, Intl.DateTimeFormat>();
 /** Fecha u hora con las opciones de Intl, sin crear el formateador cada vez: es lo más lento de todo esto. */
 export function when(t: number | Date, o: Intl.DateTimeFormatOptions = {}): string {
-  const k = JSON.stringify(o); let f = dates.get(k); if (!f) dates.set(k, (f = new Intl.DateTimeFormat(locale, o)));
+  const k = JSON.stringify(o), own = known?.d[k];
+  if (own) {
+    const d = new Date(t), two = (n: number, w: number) => (w > 1 ? String(n).padStart(2, '0') : String(n));
+    return own.map((p) => (typeof p === 'string' ? p : p[0] === 'M' ? (p[1] < 0 ? two(d.getMonth() + 1, -p[1]) : known!.words[p[1]][d.getMonth()]) : p[0] === 'w' ? known!.words[p[1]][d.getDay()] : p[0] === 'y' ? String(d.getFullYear()).slice(p[1] > 1 ? -2 : 0) : two(p[0] === 'd' ? d.getDate() : p[0] === 'h' ? d.getHours() : d.getMinutes(), p[1]))).join('');
+  }
+  let f = dates.get(k); if (!f) dates.set(k, (f = new Intl.DateTimeFormat(locale, o)));
   return f.format(t);
 }
 /** «18:05» o «6:05 PM» */
@@ -152,9 +167,15 @@ const SHORT: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit' }
 export const weekdays = (width: 'long' | 'short' | 'narrow' = 'long'): string[] => Array.from({ length: 7 }, (_, i) => when(new Date(2024, 0, 1 + i, 12), { weekday: width }));
 export const months = (width: 'long' | 'short' = 'long'): string[] => Array.from({ length: 12 }, (_, i) => when(new Date(2024, i, 15, 12), { month: width }));
 /** 7,5 · 7.5 */
-export const dec = (n: number, max = 1, min = 0): string => n.toLocaleString(locale, { maximumFractionDigits: max, minimumFractionDigits: min });
+export const dec = (n: number, max = 1, min = 0): string => n.toLocaleString(figures, { maximumFractionDigits: max, minimumFractionDigits: min });
+/** «5 min», «% 50»: la forma de una unidad en un idioma que el navegador no conoce; nada si la conoce. */
+export function shaped(n: number, what: string, max: number): string | null {
+  if (!known) return null;
+  const x = what === 'pct' ? known.pct : known.units[what], s = typeof x === 'object' ? x[pluralOf(n, false)] ?? x.other : x;
+  return s ? s.replace('#', dec(n, max)) : null;
+}
 /** «12,50 €», «€12.50», «£3» */
 export function money(n: number, currency = 'EUR', o: { min?: number; max?: number } = {}): string {
   const max = o.max ?? 2, round = Math.round(n * 10 ** max) / 10 ** max, cents = round % 1 !== 0;
-  try { return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: o.min ?? (cents ? Math.min(2, max) : 0), maximumFractionDigits: max }).format(round).replace(/[\u00a0\u202f]/g, ' '); } catch { return `${dec(round, max)} ${currency}`; }
+  try { return new Intl.NumberFormat(figures, { style: 'currency', currency, minimumFractionDigits: o.min ?? (cents ? Math.min(2, max) : 0), maximumFractionDigits: max }).format(round).replace(/[\u00a0\u202f]/g, ' '); } catch { return `${dec(round, max)} ${currency}`; }
 }
