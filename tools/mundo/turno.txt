@@ -1,0 +1,7 @@
+# Probar a mano lo que hace cada día otros-datos.yml: al cambiar este fichero en la rama de desarrollo se ejecuta entero, con lo que ponga aquí.
+# Sin líneas clave=valor se rehace lo que toque por su edad.
+# Prueba 1 (30/12, RC5): dos países pequeños de punta a punta, con sus comprobaciones, el historial y la limpieza en seco.
+mapas=AD,SM
+redes=false
+camiones=false
+palabras=false

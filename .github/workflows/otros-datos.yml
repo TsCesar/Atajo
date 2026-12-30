@@ -1,0 +1,64 @@
+# Lo que se mantiene al día además de los lugares: mapas con sus carreteras, sus rutas y su búsqueda, redes entre países, restricciones de camiones y
+# el índice mundial de palabras. Lo llama la tarea diaria (Datos al día → atlas.yml); qué toca hoy lo decide tools/mundo/turno.py por la edad de lo
+# publicado. Si algo falla o no pasa las comprobaciones, se queda la última versión buena.
+name: Mapas y demás datos
+on:
+  push:
+    branches: [develop/v2.0-rc5]
+    paths: ['tools/mundo/turno.txt']
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      rama: { description: 'Rama con las herramientas', type: string, required: true }
+permissions: {}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    outputs:
+      rama: ${{ steps.p.outputs.rama }}
+      mapas: ${{ steps.p.outputs.mapas }}
+      redes: ${{ steps.p.outputs.redes }}
+      camiones: ${{ steps.p.outputs.camiones }}
+      palabras: ${{ steps.p.outputs.palabras }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.rama }}' }
+      - id: p
+        env: { GH_TOKEN: '${{ github.token }}', RAMA: '${{ inputs.rama || github.ref_name }}', DIARIA: '${{ inputs.rama }}' }
+        run: |
+          R=https://github.com/$GITHUB_REPOSITORY/releases/download
+          curl -fsSL --retry 5 --retry-all-errors -o mapas.json $R/mapas/mapas.json
+          curl -fsSL --retry 5 --retry-all-errors -o lugares.json $R/lugares/lugares.json
+          python3 tools/mundo/publicar.py ficheros ficheros.json
+          python3 tools/mundo/turno.py mapas.json lugares.json ficheros.json | tee turno.out
+          # A mano (turno.txt): lo que ponga manda sobre lo que tocaría hoy
+          [ -n "$DIARIA" ] || grep -E '^(mapas|redes|camiones|palabras)=[A-Za-z,]*$' tools/mundo/turno.txt >> turno.out || true
+          echo "rama=$RAMA" >> turno.out
+          cat turno.out >> "$GITHUB_OUTPUT"
+          { echo '### Qué toca hoy'; sed 's/^/- /' turno.out; } >> "$GITHUB_STEP_SUMMARY"
+  mapas:
+    needs: plan
+    if: needs.plan.outputs.mapas != ''
+    permissions: { contents: write }
+    uses: ./.github/workflows/mundo.yml
+    with: { rama: '${{ needs.plan.outputs.rama }}', paises: '${{ needs.plan.outputs.mapas }}' }
+  # Las redes, con los países ya puestos al día
+  redes:
+    needs: [plan, mapas]
+    if: always() && needs.plan.outputs.redes == 'true'
+    permissions: { contents: write }
+    uses: ./.github/workflows/redes.yml
+    with: { rama: '${{ needs.plan.outputs.rama }}' }
+  camiones:
+    needs: plan
+    if: needs.plan.outputs.camiones == 'true'
+    permissions: { contents: write }
+    uses: ./.github/workflows/camiones.yml
+    with: { rama: '${{ needs.plan.outputs.rama }}' }
+  palabras:
+    needs: plan
+    if: needs.plan.outputs.palabras == 'true'
+    permissions: { contents: write }
+    uses: ./.github/workflows/palabras.yml
+    with: { rama: '${{ needs.plan.outputs.rama }}' }

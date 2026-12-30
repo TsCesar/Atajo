@@ -111,3 +111,10 @@ jobs:
         run: |
           (cd web && npm ci --ignore-scripts --silent)
           python3 tools/atlas/palabras.py
+  # Con los lugares ya publicados, lo demás que toque hoy: mapas, redes, camiones y palabras
+  otros:
+    needs: [plan, puntero]
+    if: always() && inputs.rama != '' && inputs.paises == 'TURNO'
+    permissions: { contents: write }
+    uses: ./.github/workflows/otros-datos.yml
+    with: { rama: '${{ inputs.rama }}' }

@@ -6,6 +6,9 @@ on:
     branches: [develop/v2.0-rc5]
     paths: ['tools/mundo/redes.json', 'tools/mundo/redes.py']
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      rama: { description: 'Rama con las herramientas', type: string, required: true }
 permissions:
   contents: write
 concurrency: mundo-catalogo
@@ -15,6 +18,7 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.rama }}' }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - run: pip install -q shapely

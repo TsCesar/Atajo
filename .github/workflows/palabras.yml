@@ -5,8 +5,11 @@ name: Índice mundial de palabras
 on:
   push:
     branches: [develop/v2.0-rc5]
-    paths: ['tools/atlas/palabras.txt', '.github/workflows/palabras.yml']
+    paths: ['tools/atlas/palabras.txt']
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      rama: { description: 'Rama con las herramientas', type: string, required: true }
 permissions: {}
 concurrency: palabras
 jobs:
@@ -16,6 +19,7 @@ jobs:
     timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.rama }}' }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - name: Preparar

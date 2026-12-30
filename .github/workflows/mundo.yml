@@ -10,6 +10,11 @@ on:
   workflow_dispatch:
     inputs:
       paises: { description: 'Códigos separados por comas (PT,FR,MA)', required: true, default: 'AD' }
+  # Desde la tarea diaria (otros-datos.yml): los que tocan hoy
+  workflow_call:
+    inputs:
+      paises: { description: 'Códigos separados por comas', type: string, required: true }
+      rama: { description: 'Rama con las herramientas', type: string, required: true }
 permissions:
   contents: write
 jobs:
@@ -20,21 +25,24 @@ jobs:
       paralelo: ${{ steps.p.outputs.paralelo }}
     steps:
       - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.rama }}' }
       - id: p
         env:
           PAISES: ${{ inputs.paises }}
+          RAMA: ${{ inputs.rama }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os, re
           ok = {p['cc'] for p in json.load(open('tools/mundo/paises.json'))}
           src = os.environ['PAISES'].replace(',', '\n') if os.environ.get('PAISES') else open('tools/mundo/lote.txt').read()
-          l, n = [], 6
+          # En la tarea diaria los lugares van aparte (atlas.yml) y no hay prisa: de tres en tres
+          diaria = bool(os.environ.get('RAMA')); l, n = [], 3 if diaria else 6
           for x in src.splitlines():
               x = x.strip()
               m = re.match(r'paralelo=(\d+)$', x)
               if m: n = min(12, int(m[1]))
               w = x.split()
-              if w and w[0].upper() in ok: l.append({'cc': w[0].upper(), 'o': ' '.join(o for o in w[1:] if o in ('--sin-mapa', '--sin-lugares'))})
+              if w and w[0].upper() in ok: l.append({'cc': w[0].upper(), 'o': '--sin-lugares' if diaria else ' '.join(o for o in w[1:] if o in ('--sin-mapa', '--sin-lugares'))})
           print('lote=' + json.dumps(l[:250])); print(f'paralelo={n}')
           PY
       - name: Crear las Releases de datos si no existen
@@ -55,6 +63,7 @@ jobs:
     name: ${{ matrix.p.cc }}
     steps:
       - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.rama }}' }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - uses: actions/setup-python@v5
@@ -94,7 +103,7 @@ jobs:
           mv "$TRABAJO/out/ficha" ficha; cp registro.txt ficha/registro-${{ matrix.p.cc }}.txt; ls ficha
       - uses: actions/upload-artifact@v4
         with:
-          name: ficha-${{ matrix.p.cc }}
+          name: mapa-${{ matrix.p.cc }}
           path: ficha/
           retention-days: 10
   catalogo:
@@ -104,10 +113,17 @@ jobs:
     concurrency: mundo-catalogo
     steps:
       - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.rama }}' }
       - uses: actions/download-artifact@v4
-        with: { path: fichas, pattern: 'ficha-*' }
+        with: { path: fichas, pattern: 'mapa-*' }
       - name: Catálogo de mapas y puntero de lugares
-        env: { GH_TOKEN: '${{ github.token }}' }
+        env: { GH_TOKEN: '${{ github.token }}', LOTE: '${{ needs.plan.outputs.lote }}' }
         run: |
-          python3 tools/mundo/publicar.py catalogo fichas
-          python3 tools/atlas/publicar.py puntero fichas
+          python3 tools/mundo/publicar.py catalogo fichas "$LOTE"
+          ls fichas/*/ficha-*.json > /dev/null 2>&1 && python3 tools/atlas/publicar.py puntero fichas || true
+      - name: Quitar lo que ya no usa nadie
+        if: inputs.rama != ''
+        continue-on-error: true
+        env: { GH_TOKEN: '${{ github.token }}' }
+        # Solo quita de verdad la tarea diaria; desde la rama de desarrollo dice qué quitaría
+        run: python3 tools/mundo/publicar.py limpiar ${{ inputs.rama == 'datos/estable' && '--de-verdad' || '' }}
