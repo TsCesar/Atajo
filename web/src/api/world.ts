@@ -140,7 +140,8 @@ export function countryNamed(name: string): string | null {
   byName ??= new Map([...COUNTRIES.map(([cc, n]) => [fold(n), cc] as [string, string]), ...OVERSEAS.map(([cc, n]) => [fold(n), cc] as [string, string]), ['eeuu', 'US'], ['ee uu', 'US'], ['usa', 'US'], ['inglaterra', 'GB'], ['gran bretana', 'GB'], ['escocia', 'GB'], ['holanda', 'NL'], ['republica checa', 'CZ'], ['emiratos arabes', 'AE'], ['corea', 'KR'], ['turquia', 'TR'], ['costa de marfil', 'CI'], ['birmania', 'MM'], ['myanmar', 'MM'], ['hong kong', 'HK'], ['macao', 'MO'], ['macau', 'MO'], ['guernsey', 'GG'], ['guernesey', 'GG'], ['palestina', 'PS'], ['tokelau', 'TK']]);
   return byName.get(fold(name).replace(/ñ/g, 'n')) ?? byName.get(fold(name)) ?? (lang === 'es' ? null : (own ??= inLanguage(lang)).get(wide(name)) ?? null);
 }
-let own: Map<string, string> | null = null, abroad: Map<string, string> | null = null, learnt: Map<string, string> | null = null;
+let own: Map<string, string> | null = null, abroad: Map<string, string> | null = null;
+const tongue = new Map<string, Map<string, string>>();
 /** Los nombres de todos los países en un idioma → su código. */
 function inLanguage(l: string): Map<string, string> {
   const m = new Map<string, string>();
@@ -149,18 +150,22 @@ function inLanguage(l: string): Map<string, string> {
 }
 /**
  * Lo mismo dicho en otra lengua: «Germany», «Deutschland», «Ελλάδα». Solo cuando se sabe que es un sitio («restaurants in Germany»): sueltas, muchas son
- * otra cosa (Jordan, Turkey, Chad). Primero en inglés, en los idiomas del teléfono y con el nombre de allí; con learnCountries(), en medio centenar.
+ * otra cosa (Jordan, Turkey, Chad). En inglés, en los idiomas del teléfono, con el nombre de allí y en la lengua de lo escrito, si se sabe cuál es.
+ * «Niemczech», «Испании», «Německu»: donde los nombres se declinan, el que solo cambia al final.
  */
-export function countryAbroad(name: string): string | null {
+export function countryAbroad(name: string, l?: string, bends = false): string | null {
   if (!abroad) {
     const phone = (globalThis as { __idiomas?: string[] }).__idiomas ?? [];
     abroad = new Map(ALIASES.flatMap(([cc, l]) => l.split('|').map((n): [string, string] => [wide(n), cc])));
     for (const l of new Set(['en', ...phone])) for (const [n, cc] of inLanguage(l)) if (!abroad.has(n)) abroad.set(n, cc);
     for (const cc of names.keys()) try { const l = new Intl.Locale(`und-${cc}`).maximize().language, n = new Intl.DisplayNames([l], { type: 'region', fallback: 'none' }).of(cc); if (n && !abroad.has(wide(n))) abroad.set(wide(n), cc); } catch { /* sin él */ }
   }
-  return countryNamed(name) ?? abroad.get(wide(name)) ?? learnt?.get(wide(name)) ?? null;
+  const cc = countryNamed(name) ?? abroad.get(wide(name)); if (cc || !l) return cc ?? null;
+  let m = tongue.get(l); if (!m) tongue.set(l, (m = inLanguage(l)));
+  const n = wide(name), hit = m.get(n); if (hit || !bends) return hit ?? null;
+  let best = 0, at: string | null = null;
+  for (const [k, c] of m) { let i = 0; while (i < k.length && k[i] === n[i]) i++; if (i > best && i >= 4 && k.length - i <= 2 && n.length - i <= (i > 4 ? 4 : 2)) { best = i; at = c; } }
+  return at;
 }
-/** Los nombres en los demás idiomas, cuando ya se han reunido (territories.ts). */
-export const learnCountries = (m: Map<string, string>) => void (learnt = m);
 /** Como los llama la gente en otros idiomas y no la lista oficial. */
 const ALIASES: [string, string][] = [['GB', 'England|Scotland|Wales|Great Britain|UK|Northern Ireland|Angleterre|Écosse|Pays de Galles|Grande-Bretagne|Schottland|Großbritannien|Inghilterra|Scozia|Gran Bretagna|Inglaterra|Escócia'], ['US', 'USA|America|United States of America|the States|Amerika|États-Unis|Etats Unis'], ['NL', 'Holland|Hollande|Olanda|Holanda'], ['CZ', 'Czech Republic|République tchèque|Tschechische Republik|Repubblica Ceca|República Checa'], ['MM', 'Burma|Birmanie|Birma'], ['AE', 'Emirates|UAE|Dubai|Abu Dhabi'], ['KR', 'Korea|Corée|Corea'], ['CI', 'Ivory Coast|Elfenbeinküste'], ['TR', 'Turkey|Türkiye'], ['MK', 'Macedonia'], ['IE', 'Republic of Ireland'], ['VA', 'Vatican'], ['PS', 'Palestine|Palästina'], ['CV', 'Cape Verde']];

@@ -682,9 +682,10 @@ function bentAbroad(o: OtherNames | null, towns: Gazetteer, f: string, cut: numb
 /** Para lo que se escribe en otros idiomas (tongues.ts): si algo es una población, una región o un país, y con qué nombre buscarlo. */
 export const placesIn = (towns: Gazetteer | null, home: string, g: Geo, other: OtherNames | null = null): Context => ({
   home,
+  country: (n, l, bends) => { const cc = g.countryAbroad?.(n, l, bends); return cc ? g.countryName(cc) : null; },
   place: (n, { bends, sure, ends, land }) => {
     if (!towns) return sure ? n : null;
-    if (g.country(n) || (sure && g.countryAbroad?.(n)) || (sure && g.region?.(n))) return n;
+    if (g.country(n) || (sure && (g.countryAbroad?.(n) || g.region?.(n)))) return n;
     const known = (t: Town) => sure || ends !== undefined || t.pop >= 100000 || t.links >= 80 || (t.cc === home && t.pop >= 5000), big = (l: Town[]) => l.sort((a, b) => b.links - a.links)[0];
     if (towns.named(n).some(known)) return n;
     // Como se llama en las demás lenguas: «Siviglia», «서울»

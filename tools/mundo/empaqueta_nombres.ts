@@ -60,8 +60,10 @@ const pack = (k: 'c' | 'r') => {
 fs.writeFileSync(`${out}/nombres.json`, JSON.stringify({ v: 1, para: [C.n.length, R.n.length], c: pack('c'), r: pack('r') }));
 /** «District of Columbia», «Metropolitan City of Turin»: es la división y no la ciudad, que se queda con el nombre de siempre. */
 const DIVISION = /^(?:[\p{L}'-]+ )?(?:district|distrito|districte|distretto|distrikt|provin\S*|region\S*|state|estado|estat|état|staat|stato|county|condado|comtat|metropolitan|municipality|municipalit\S*|municipio|gemeinde|commune|governorate|prefecture|barrutia|eskualdea|udalerria)(?= )/iu;
+/** En una lengua que se escribe con nuestras letras, un nombre que lleva otras es un descuido de la fuente. */
+const LATIN = { has: (l: string) => new Intl.Locale(l).maximize().script === 'Latn' }, ODD = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
 for (const L of langs.split(',').filter(Boolean)) {
-  const show = (k: 'c' | 'r') => { const o: Record<string, string> = {}; for (const e of rows[k].values()) { const v = (e.n.get(L) ?? (L === 'nb' ? e.n.get('no') : undefined))?.replace(/\s*\([^)]*\)$/, '').replace(/^(.*\p{Script=Latin}.*?)\s+[-–/]\s+[^\p{Script=Latin}]+$/u, '$1').replace(L === 'gl' ? /^(.+?) - .+$/ : /$^/, '$1').replace(/^\p{Ll}/u, (x) => x.toUpperCase()); if (v && v !== bases[k][e.i].split('|')[0] && !(k === 'c' && DIVISION.test(v))) o[e.i] = v; } return o; };
+  const show = (k: 'c' | 'r') => { const o: Record<string, string> = {}; for (const e of rows[k].values()) { const v = (e.n.get(L) ?? (L === 'nb' ? e.n.get('no') : undefined))?.replace(/\s*\([^)]*\)$/, '').replace(/^(.*\p{Script=Latin}.*?)\s+[-–/]\s+[^\p{Script=Latin}]+$/u, '$1').replace(L === 'gl' ? /^(.+?)(?: - .+|, (?!.* e ).+)$/ : /$^/, '$1').replace(/^\p{Ll}/u, (x) => x.toUpperCase()); if (v && v !== bases[k][e.i].split('|')[0] && !(k === 'c' && DIVISION.test(v)) && !(LATIN.has(L) && ODD.test(v))) o[e.i] = v; } return o; };
   fs.mkdirSync(`${out}/sitios`, { recursive: true });
   const j = { c: show('c'), r: show('r') }; fs.writeFileSync(`${out}/sitios/${L}.json`, JSON.stringify(j));
   console.error(`${L}: ${Object.keys(j.c).length} ciudades y ${Object.keys(j.r).length} regiones`);

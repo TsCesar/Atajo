@@ -275,7 +275,7 @@ interface Towns {
   best(name: string, near: LngLat | null, cc?: string | null): { name: string; at: LngLat; cc: string; pop: number; links: number } | null;
   tail(text: string, near: LngLat | null, nearCc?: string | null): { town: { name: string; at: LngLat; cc: string; whole?: { name: string } }; head: string; country?: string } | null;
 }
-export interface Geo { towns: Towns | null; country(name: string): string | null; /** en cualquier idioma: solo si se sabe que es un sitio */ countryAbroad?(name: string): string | null; /** una ciudad o una región, por su nombre en otra lengua */ called?(name: string): Where | null; countryName(cc: string): string; /** provincia o comunidad de aquí con ese nombre */ region?(name: string): { name: string; cc: string } | null }
+export interface Geo { towns: Towns | null; country(name: string): string | null; /** en cualquier idioma: solo si se sabe que es un sitio */ countryAbroad?(name: string, lang?: string, bends?: boolean): string | null; /** una ciudad o una región, por su nombre en otra lengua */ called?(name: string): Where | null; countryName(cc: string): string; /** provincia o comunidad de aquí con ese nombre */ region?(name: string): { name: string; cc: string } | null }
 
 /** Un sitio donde buscar, por su nombre: una población («Roma», «León, México»), una región o un país. */
 export function placeWhere(name: string, near: LngLat | null, home: string, g: Geo, sure = true): Where | null {

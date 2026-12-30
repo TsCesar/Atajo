@@ -1,13 +1,14 @@
 import { alsoThere } from '../util/zone.ts';
 import { CATEGORIES } from '../search/catalog.ts';
 import { host, on } from '../native/bridge.ts';
-import { cap, low, msg } from '../i18n/index.ts';
+import { cap, lang, low, msg } from '../i18n/index.ts';
 import { catName } from '../i18n/kinds.ts';
 import { limitOf } from '../i18n/units.ts';
 import { action, fmtClock, sayDist, sayDur } from '../nav/phrases.ts';
 import { isYes, parseVoice, type VoiceCmd } from '../nav/voicecmd.ts';
 import { directions, openCategory, openSights, push, say as toast, sheet } from './app.ts';
 import { isKind, openAsk, readAsk, sayAsk } from './ask.ts';
+import { gazetteer } from '../search/gazetteer.ts';
 import { bannedHere } from '../nav/radars.ts';
 import { evNow } from './ev.ts';
 import { fix } from './location.ts';
@@ -39,7 +40,7 @@ on('voiceButton', () => { if (prompt.peek()?.voice) listenAnswer(); else listenC
 on('dictated', (t: string) => {
   const was = Date.now() < until ? waiting : false;
   waiting = false;
-  if (was === 'orden') void runCommand(parseVoice(String(t ?? '')));
+  if (was === 'orden') { const go = () => void runCommand(parseVoice(String(t ?? ''))); if (lang === 'es') go(); else void gazetteer().then(go, go); } // en otro idioma hace falta su vocabulario
   else if (was === 'confirmar') confirmCancel(String(t ?? ''));
 });
 

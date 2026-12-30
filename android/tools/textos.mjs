@@ -15,7 +15,11 @@ const text = (s) => s.replace(/\{(\w+)\}/g, '%1$s').replace(/&/g, '&amp;').repla
 const xml = (m) => `<?xml version="1.0" encoding="utf-8"?>\n<!-- Hecho por android/tools/textos.mjs con web/i18n: no se edita -->\n<resources>\n${Object.entries(m).filter(([k]) => k.startsWith('movil.')).map(([k, v]) => `    <string name="${k.slice(6)}">${text(v)}</string>`).join('\n')}\n</resources>\n`;
 const write = (f, s) => { fs.mkdirSync(path.dirname(path.join(out, f)), { recursive: true }); fs.writeFileSync(path.join(out, f), s); };
 const es = read('es');
-for (const l of langs) write(`${folder(l)}/strings.xml`, xml({ ...es, ...(/^(es|ca|gl|eu)$/.test(l) || !langs.includes('en') ? {} : read('en')), ...read(l) }));
+// Una variante («en-US», «pt-BR») solo trae lo que cambia: lo demás, de la lengua general
+for (const l of langs) {
+  const base = l.split('-')[0];
+  write(`${folder(l)}/strings.xml`, xml({ ...es, ...(/^(es|ca|gl|eu)$/.test(base) || !langs.includes('en') ? {} : read('en')), ...(base !== l && langs.includes(base) ? read(base) : {}), ...read(l) }));
+}
 // Para los demás, lo mismo que hace la página: inglés
 write('values/textos.xml', xml({ ...es, ...(langs.includes('en') ? read('en') : {}) }));
 write('xml/locales_config.xml', `<?xml version="1.0" encoding="utf-8"?>\n<locale-config xmlns:android="http://schemas.android.com/apk/res/android">\n${langs.map((l) => `    <locale android:name="${l}" />`).join('\n')}\n</locale-config>\n`);

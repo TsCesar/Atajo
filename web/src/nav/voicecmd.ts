@@ -1,5 +1,8 @@
+import { lang } from '../i18n/index.ts';
+import { parseIntent } from '../search/intent.ts';
 import { fold } from '../search/text.ts';
 import { typeOf } from '../search/words.ts';
+import { plain, saying, says, starts } from './orders.ts';
 import type { HazardKind } from '../types.ts';
 
 /**
@@ -47,7 +50,37 @@ const catOf = (s: string) => CATS.find(([re]) => re.test(s))?.[1];
 /** Cualquier otro tipo de sitio que conozca el buscador, si es justo lo que se ha dicho: «una ferretería», «el veterinario». */
 const anyKind = (s: string) => typeOf(s.replace(/^(un|una|unos|unas|el|la|los|las|algun|alguna|en un|en una|en el|en la)\s+/, ''))?.cat.id;
 
+// ---- En los demás idiomas: las formas de decir cada orden están en sus textos (orden.*), y los tipos de sitio los conoce el buscador ----
+/** El tipo de sitio que se pide, si es justo eso: «a petrol station», «eine Tankstelle». */
+const kindSaid = (t: string): string | undefined => { const i = parseIntent(t); return i.kind === 'category' && !i.visit && (!i.where || i.where.kind === 'me') && !i.cuisine && !i.open && !i.cheap ? i.category : undefined; };
+/** El texto sin la orden de delante, con sus mayúsculas y sus tildes. */
+function without(raw: string, p: string): string {
+  const w = raw.trim().split(/\s+/); let n = 0, f = '';
+  while (n < w.length && f.length < p.length) f = `${f} ${plain(w[n++])}`.trim();
+  return f === p ? w.slice(n).join(' ').replace(/[.?!]+$/, '') : raw;
+}
+function parseElsewhere(raw: string): VoiceCmd {
+  const s = plain(raw).replace(/^(?:hey |ok )?atajo /, '').trim();
+  if (!s) return { kind: 'unknown', text: raw };
+  for (const [k, kind] of [['falta', 'left'], ['repite', 'repeat'], ['cancela', 'cancel'], ['calla', 'mute'], ['habla', 'unmute'], ['limite', 'limit'], ['bateria', 'battery']] as const) if (says(s, k)) return { kind };
+  // «Avoid tolls», «ohne Autobahn», «allow ferries»
+  const off = starts(s, 'evitar') ?? saying('evitar').find((p) => s.endsWith(` ${p}`)), on = off ? undefined : starts(s, 'permitir') ?? saying('permitir').find((p) => s.endsWith(` ${p}`));
+  if (off || on) for (const [k, what] of [['peajes', 'tolls'], ['autopistas', 'motorways'], ['ferris', 'ferries']] as const) if (says(s, k)) return { kind: 'avoid', what, on: !!off };
+  if (starts(s, 'hay') || saying('hay').some((p) => s.endsWith(` ${p}`))) for (const [k, what] of [['radar', 'radar'], ['policia', 'police'], ['accidente', 'accident'], ['atasco', 'jam'], ['cortada', 'closed'], ['objeto', 'object']] as const) if (says(s, k)) return { kind: 'report', what };
+  for (const [k, kind] of [['casa', 'home'], ['trabajo', 'work']] as const) if (saying(k).includes(s)) return { kind };
+  if (says(s, 'ver')) return { kind: 'sights' };
+  const stop = starts(s, 'parada'), lead = stop ?? starts(s, 'busca');
+  if (lead) {
+    const what = without(raw.trim().replace(/['’ʼ`´]/g, ' '), lead).trim(), cat = what && kindSaid(what);
+    if (cat) return { kind: stop ? 'stop' : 'category', cat };
+    return what && !stop ? { kind: 'search', text: what } : { kind: 'unknown', text: raw };
+  }
+  const cat = s.split(' ').length <= 5 ? kindSaid(raw) : undefined;
+  return cat ? { kind: 'category', cat } : { kind: 'unknown', text: raw };
+}
+
 export function parseVoice(raw: string): VoiceCmd {
+  if (lang !== 'es') { const c = parseElsewhere(raw); if (c.kind !== 'unknown' || !/^(ca|gl|eu|ast|an)/.test(lang)) return c; } // quien usa Atajo en gallego puede dictar en castellano
   const s = fold(raw).replace(/^(oye |atajo |por favor )+/, '').replace(/ por favor$/, '').trim();
   if (!s) return { kind: 'unknown', text: raw };
   if (/\b(cuanto (falta|queda|me queda)|a que hora llego|hora de llegada|cuando llego|cuantos kilometros)\b/.test(s)) return { kind: 'left' };
@@ -84,6 +117,7 @@ export function parseVoice(raw: string): VoiceCmd {
 
 /** Respuesta a «¿Terminar la ruta?»: solo un sí claro cuenta; cualquier otra cosa deja la ruta como está. */
 export function isYes(raw: string): boolean {
+  if (lang !== 'es') { const t = plain(raw); if (starts(t, 'si') && !says(t, 'no')) return true; if (!/^(ca|gl|eu|ast|an)/.test(lang)) return false; }
   const s = fold(raw).replace(/[¡!¿?.,]/g, ' ').trim();
   return /^(si|vale|de acuerdo|confirmo|confirmar|si termina|si terminala|termina|terminala)\b/.test(s) && !/\bno\b/.test(s);
 }

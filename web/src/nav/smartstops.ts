@@ -1,5 +1,6 @@
 import { unit } from '../i18n/units.ts';
-import { money, msg } from '../i18n/index.ts';
+import { lang, money, msg } from '../i18n/index.ts';
+import { plain, says } from './orders.ts';
 import type { LngLat } from '../util/geo.ts';
 
 /**
@@ -262,6 +263,7 @@ export function insertIndex(stops: number[], d: number): number {
  * Si dice las dos cosas o nada claro, null (no se hace nada: mejor no añadir una parada que no quería).
  */
 export function interpret(t: string): 'yes' | 'no' | null {
+  if (lang !== 'es') { const s = plain(t), n = says(s, 'descarta'), y = says(s, 'anade'); if (n !== y) return y ? 'yes' : 'no'; if (n || !/^(ca|gl|eu|ast|an)/.test(lang)) return null; }
   const x = ' ' + t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]/g, ' ') + ' ';
   const no = /\s(descarta\w*|no|nada|paso|otra vez|luego)\s/.test(x), yes = /\s(anad\w*|si|vale|venga|para|paramos|de acuerdo|ok|okey|acepta\w*)\s/.test(x);
   return no === yes ? null : yes ? 'yes' : 'no';

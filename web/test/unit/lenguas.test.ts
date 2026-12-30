@@ -45,3 +45,9 @@ test('lenguas: en cada país de habla hispana, lo suyo', async () => {
   const at = (cc: string) => { for (let i = 0; i < G.size; i++) if (G.town(i).cc === cc) return G.town(i).at; throw new Error(cc); };
   assert.equal(await ask('grifo cercano', at('PE')), 'fuel @me'); assert.equal(await ask('droguería abierta', at('CO')), 'pharmacy abierto'); assert.match(await ask('droguería', MADRID), /^perfumery/);
 });
+test('lenguas: un país, con el nombre que tiene en la lengua de lo escrito y con la terminación que le toque', async () => {
+  for (const [q, want] of [['德国的加油站', 'Alemania'], ['ドイツのホテル', 'Alemania'], ['bensinstasjoner i Tyskland', 'Alemania'], ['stacje benzynowe w Niemczech', 'Alemania'], ['apteki w Hiszpanii', 'España'], ['otely v Německu', 'Alemania'], ['παραλίες στην Ισπανία', 'España'], ['аптеки в Испании', 'España'], ['szállodák Németországban', 'Alemania'], ['hotellit Saksassa', 'Alemania'], ["İspanya'da oteller", 'España']] as const) {
+    const i = await understand(q, null, async () => G, null, undefined, async () => OTHER);
+    assert.equal(`${i.kind} ${i.where?.kind === 'country' ? i.where.name : JSON.stringify(i.where)}`, `category ${want}`, q);
+  }
+});

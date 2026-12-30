@@ -36,8 +36,8 @@ test('idiomas: cada mensaje se entiende, con los mismos huecos que en español y
 
 test('idiomas: los que se ofrecen están enteros, o les falta solo lo que se deja en español o en inglés a propósito', () => {
   // Títulos de licencias y créditos de los datos, que van en su lengua
-  const missing = (l: string) => Object.keys(ES).filter((k) => !(k in read(l)));
-  for (const l of LANGS) if (!l.includes('-')) assert.ok(missing(l).length <= 25, `a ${l} le faltan ${missing(l).length}: ${missing(l).slice(0, 5).join(', ')}`);
+  const missing = (l: string) => { const m = read(l); return Object.keys(ES).filter((k) => !(k in m)); };
+  for (const l of LANGS) if (!l.includes('-')) { const x = missing(l); assert.ok(x.length <= 25, `a ${l} le faltan ${x.length}: ${x.slice(0, 5).join(', ')}`); }
   assert.equal(missing('en').length, 0, 'el inglés es el respaldo de los demás: no le puede faltar ninguno');
 });
 
@@ -77,6 +77,20 @@ test('idiomas: con el nombre de una ciudad en el idioma de la interfaz delante, 
 
 /** Con otro idioma puesto: en otro proceso, que el idioma se elige al cargar. */
 const inLang = (l: string, code: string) => execFileSync(process.execPath, ['--experimental-strip-types', '--no-warnings', '--input-type=module-typescript', '-e', code], { env: { ...process.env, ATAJO_IDIOMA: l }, cwd: new URL('../../', import.meta.url), encoding: 'utf8' }).trim();
+test('idiomas: las órdenes de voz, en cada uno', () => {
+  const say = (l: string, list: [string, object][]) => {
+    const got = JSON.parse(inLang(l, `const v = await import('./src/nav/voicecmd.ts'); console.log(JSON.stringify(${JSON.stringify(list.map(([q]) => q))}.map((q) => v.parseVoice(q))))`));
+    list.forEach(([q, want], i) => assert.deepEqual(got[i], want, `${l}: ${q}`));
+  };
+  say('en', [['Find a petrol station', { kind: 'category', cat: 'fuel' }], ['stop at a coffee shop', { kind: 'stop', cat: 'cafe' }], ['How long until we get there?', { kind: 'left' }], ['avoid tolls', { kind: 'avoid', what: 'tolls', on: true }], ['use motorways', { kind: 'avoid', what: 'motorways', on: false }],
+    ['there’s a speed camera', { kind: 'report', what: 'radar' }], ['take me home', { kind: 'home' }], ['navigate to Hotel Alfonso V', { kind: 'search', text: 'Hotel Alfonso V' }], ['end navigation', { kind: 'cancel' }], ['mute', { kind: 'mute' }], ['what a lovely day', { kind: 'unknown', text: 'what a lovely day' }]]);
+  say('de', [['Suche eine Tankstelle', { kind: 'category', cat: 'fuel' }], ['Wann komme ich an?', { kind: 'left' }], ['Vermeide Mautstraßen', { kind: 'avoid', what: 'tolls', on: true }], ['Hier ist ein Unfall', { kind: 'report', what: 'accident' }], ['Bring mich nach Hause', { kind: 'home' }], ['Finde Café Einstein', { kind: 'search', text: 'Café Einstein' }], ['Navigation beenden', { kind: 'cancel' }]]);
+  say('fr', [['Trouve une station-service', { kind: 'category', cat: 'fuel' }], ['Évite les péages', { kind: 'avoid', what: 'tolls', on: true }], ['Il y a un bouchon', { kind: 'report', what: 'jam' }], ['Combien de temps ?', { kind: 'left' }], ['Emmène-moi à la maison', { kind: 'home' }]]);
+  say('it', [['cerca una farmacia', { kind: 'category', cat: 'pharmacy' }], ['quanto manca?', { kind: 'left' }], ['evita le autostrade', { kind: 'avoid', what: 'motorways', on: true }], ["c'è un incidente", { kind: 'report', what: 'accident' }]]);
+  say('pt', [['Procura um supermercado', { kind: 'category', cat: 'market' }], ['Quanto falta?', { kind: 'left' }], ['há um radar', { kind: 'report', what: 'radar' }]]);
+  say('eu', [['bilatu farmazia bat', { kind: 'category', cat: 'pharmacy' }], ['zenbat falta da', { kind: 'left' }], ['evita los peajes', { kind: 'avoid', what: 'tolls', on: true }]]);
+  say('ca', [['Busca una benzinera', { kind: 'category', cat: 'fuel' }], ['hi ha un accident', { kind: 'report', what: 'accident' }]]); say('gl', [['busca unha gasolineira', { kind: 'category', cat: 'fuel' }], ['canto falta', { kind: 'left' }]]);
+});
 test('idiomas: con otro idioma puesto, plurales, países, tipos de sitio, horas y listas salen en él', () => {
   const code = `const i = await import('./src/i18n/index.ts'), k = await import('./src/i18n/kinds.ts'), w = await import('./src/api/world.ts'), m = await import('./src/map/names.ts'), a = await import('./src/api/article.ts');
     console.log(JSON.stringify([i.msg('resultados.n', { n: 1 }), i.msg('resultados.n', { n: 3 }), k.kindName('Farmacia'), w.countryName('DE'), i.listAnd(['a', 'b']), i.clockOf(510), m.NAME_KEYS.slice(0, 3), a.READS]))`;

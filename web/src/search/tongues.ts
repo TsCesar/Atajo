@@ -84,6 +84,8 @@ export interface Context {
    * `sure`: delante lleva un «en», y vale cualquiera; si no, solo si es conocida o de aquí.
    */
   place?: (name: string, o: { bends?: boolean; sure?: boolean; /** ya sin la terminación: cuántas letras más pueden haber cambiado */ ends?: number; /** el país donde se habla, si no es de aquí: «Helsingissä» es antes Helsinki que Helsingør */ land?: string }) => string | null;
+  /** Un país con el nombre que tiene en esa lengua. */
+  country?: (name: string, lang: string, bends?: boolean) => string | null;
 }
 
 const spanish = (to: string, one = false): string => { const c = to.startsWith('c:') ? null : CATEGORIES.find((x) => x.id === to); return c ? (one ? c.uno ?? c.es : c.es) : CUISINES.find((x) => x.id === to.slice(2))?.label ?? ''; };
@@ -212,7 +214,7 @@ function withMod(q: string, r: Ready, l: string): Said | null {
 }
 
 /** Las que se escriben seguidas: chino, japonés y tailandés, y el coreano sin espacios. */
-function run(q: string, l: string, r: Ready): Said | null {
+function run(q: string, l: string, r: Ready, x: Context): Said | null {
   let s = fold(q).replace(/ /g, ''), mods = 0; const m: Found = {}, all = s, b = bookOf(l), kind = (w: string) => b.get(w) ?? bookOf('xx').get(w);
   if (!/[^\x00-\u024f]/.test(s)) return null;
   // Si todo es ya un tipo de sitio, no se le quita nada
@@ -225,12 +227,14 @@ function run(q: string, l: string, r: Ready): Said | null {
     s = left.replace(' ', ''); mods++;
     if (k === 'me' || k === 'by') m.me = true; else if (k !== 'go' && k !== 'in' && k !== 'of') m[k as 'now'] = true;
   }
+  const named = (n: string) => (n && x.country?.(n, l)) || n;
   const strip = (n: string) => { for (const p of r.post) { const x = p.replace(/ /g, ''); if (n.endsWith(x) && n.length > x.length) return n.slice(0, -x.length); } return n; };
-  if (m.see) { const n = strip(s); return { text: n ? `qué ver en ${n}` : `qué ver${m.me ? ' cerca de mí' : ''}`, lang: l, mods }; }
+  if (m.see) { const n = named(strip(s)); return { text: n ? `qué ver en ${n}` : `qué ver${m.me ? ' cerca de mí' : ''}`, lang: l, mods }; }
   let best: { w: string; to: string; end: boolean } | null = null;
   for (const book of [b, bookOf('xx')]) for (const [w, to] of book) if ((s.endsWith(w) || s.startsWith(w)) && (!best || w.length > best.w.length)) best = { w, to, end: s.endsWith(w) };
   if (!best || (best.w.length < 2 && s !== best.w && all.length > 6)) return null;
   let n = strip(best.end ? s.slice(0, -best.w.length) : s.slice(best.w.length)); if (!best.end) for (const [k, p] of r.flat) if (k === 'in' && n.startsWith(p) && n.length > p.length) { n = n.slice(p.length); break; }
+  n = named(n);
   return { text: phrase(best.to, m, n ? ` ${m.me ? 'cerca de' : 'en'} ${n}` : ''), lang: l, mods };
 }
 
@@ -267,10 +271,12 @@ const isSpanish = (f: string) => lang === 'es' && (avoid ??= new Set(raw.slice(.
 export function inSpanish(q: string, x: Context = {}): Said | null {
   if (!raw || !q.trim() || q.length > 90) return null;
   const other = FOREIGN.test(q), near = closeBy(x.home), memo = new Map<string, string | null>();
-  const place = x.place && ((n: string, o: { bends?: boolean; sure?: boolean; ends?: number; land?: string }) => { const k = `${n}|${o.bends}|${o.sure}|${o.ends}|${o.land}`; let v = memo.get(k); if (v === undefined) memo.set(k, (v = x.place!(n, o))); return v; }), c: Context = { ...x, place };
+  const place = x.place && ((n: string, o: { bends?: boolean; sure?: boolean; ends?: number; land?: string }) => { const k = `${n}|${o.bends}|${o.sure}|${o.ends}|${o.land}`; let v = memo.get(k); if (v === undefined) memo.set(k, (v = x.place!(n, o))); return v; });
+  // Antes un país dicho en esa lengua que una ciudad que solo se le parece
+  const c = (l: string): Context => ({ ...x, place: place && ((n, o) => { const cc = (b: boolean) => (o.sure || (!b && o.ends !== undefined) ? x.country?.(n, l, b) ?? null : null); return cc(false) ?? (o.bends ? place(n, { ...o, bends: false }) ?? cc(true) : null) ?? place(n, o); }) });
   /** Con otras letras, solo las lenguas que las usan. */
   const fits = (l: string) => (other ? !!SCRIPT[l]?.test(q) : !SCRIPT[l]);
-  const one = (l: string, away: boolean): Said | null => { const r = readyFrame(l); if (!r) { const to = bookOf(l).get(fold(q)); return to ? { text: phrase(to, {}, ''), lang: l, mods: 0 } : null; } return r.solid ? (l === 'ko' && / /.test(q.trim()) ? spaced(q, l, r, false, c) : run(q, l, r)) : spaced(q, l, r, away, c); };
+  const one = (l: string, away: boolean): Said | null => { const r = readyFrame(l); if (!r) { const to = bookOf(l).get(fold(q)); return to ? { text: phrase(to, {}, ''), lang: l, mods: 0 } : null; } return r.solid ? (l === 'ko' && / /.test(q.trim()) ? spaced(q, l, r, false, c(l)) : run(q, l, r, x)) : spaced(q, l, r, away, c(l)); };
   /** Mejor cuanto más se le reconoce, y peor si el sitio que dice no consta. */
   const worth = (s: Said) => s.mods - (s.unsure ? 2.5 : 0); let best: Said | null = null, sure: Said | null = null;
   // «Sehenswürdigkeiten in Sevilla»: lo que se pregunta para visitar un sitio se reconoce antes que nada
