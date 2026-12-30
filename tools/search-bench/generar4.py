@@ -14,7 +14,8 @@ búsquedas que haga nadie (`LIMPIO`): direcciones de Milán con el texto interno
 delante de los monumentos de València, locales de Austin marcados «OOB» (cerrados) y nombres de personas físicas (autónomos de San Francisco y
 granjas de Cataluña), que además no pintan nada en un banco de pruebas.
 
-El tercero (SEMILLA=20261230) es para la RC5: igual que el segundo, sin los sitios que ya salían en los otros.
+El tercero (SEMILLA=20261230) es para la RC5: igual que el segundo, sin los sitios que ya salían en los otros. Se pasó una vez el 30/12/2026 y se abrió, porque la RC5
+iba peor que la RC4 en estaciones y aeropuertos. El cuarto (SEMILLA=20261231) es la medida final, con el buscador ya corregido.
 
 Precintado quiere decir que quien programa el buscador no mira los casos ni sus resultados uno a uno: solo los totales. El juego de
 500 de la RC3 (casos-500.json) ya se ha mirado y sirve para ajustar. La semilla es fija y no se quita ningún caso porque salga mal.
