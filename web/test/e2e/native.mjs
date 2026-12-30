@@ -243,14 +243,34 @@ await test('empezar una ruta no apaga el receptor, las posiciones van con un rel
   // Hoy ya se han pedido: al volver a abrir no se repite
   const n = s.log.length; await x.die(); await x.open(); await x.p.waitForSelector('.find-box'); await wait(1200); s = await x.sys('state'); assert.equal(s.log.slice(0).filter((l) => /^ayuda GPS force_(psds|xtra)/.test(l)).length <= 1, true, `${n}`);
 });
-await test('en ruta, si el receptor se cuelga con satélites a la vista se le vuelve a pedir; donde no los hay, no se le toca', (s) => [24, 33].includes(s), async (x) => {
-  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box'); await x.sys('loc', { p: 'gps', lat: A[1], lng: A[0], acc: 6 }); await p.evaluate(() => AtajoNative.location('nav')); await until(x, (s) => /=1000/.test(s.subs), 'en ruta');
-  const bajas = async () => (await x.sys('state')).log.filter((l) => l === 'GPS dado de baja').length;
-  // Un garaje: medio minuto sin un solo satélite
-  for (let i = 0; i < 32; i++) { await x.sys('gnss', { n: 6, used: 0, loud: 0 }); await wait(1000); } assert.equal(await bajas(), 0, 'sin señal, apagarlo y encenderlo solo retrasa la primera posición');
-  // Colgado: llegan nueve con fuerza y no da ninguna posición
-  for (let i = 0; i < 14 && !(await bajas()); i++) { await x.sys('gnss', { n: 14, used: 0, loud: 9 }); await wait(1000); } assert.equal(await bajas(), 1); const s = await x.sys('state'); assert.match(s.subs, /gps=1000/);
+await test('si el receptor se cuelga con satélites a la vista se le vuelve a pedir, mirando el mapa y en ruta; donde no los hay, no se le toca', (s) => [24, 33].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box');
+  const pos = () => x.sys('loc', { p: 'gps', lat: A[1], lng: A[0], acc: 6 }), bajas = async () => (await x.sys('state')).log.filter((l) => l === 'GPS dado de baja').length;
+  /** Tantos segundos con ese cielo, sin una sola posición. El reloj se adelanta a trozos y se deja pasar una vuelta del vigilante (10 s) */
+  const cielo = async (sec, sky, cuantas) => { for (let s = 0; s < sec; s += 10) { await x.sys('tiempo', { s: 10 }); await x.sys('gnss', sky); } for (let i = 0; i < 22 && (await bajas()) < cuantas; i++) { await x.sys('gnss', sky); await wait(500); } return bajas(); };
+  const fuertes = { n: 14, used: 0, loud: 9 }, techo = { n: 6, used: 0, loud: 0 };
+  // Aún no ha dado ninguna: sin internet está bajando las órbitas, y cortarle sería empezar otra vez. Al minuto y medio sí
+  assert.equal(await cielo(60, fuertes, 1), 0, 'a la primera posición se le da más tiempo'); assert.equal(await cielo(20, fuertes, 1), 1, 'mirando el mapa se quedaba buscando satélites para siempre'); assert.match((await x.sys('state')).subs, /gps=2000/);
+  // Ya las daba y se calla
+  await pos(); assert.equal(await cielo(20, fuertes, 2), 2, 'mirando el mapa');
+  await pos(); await p.evaluate(() => AtajoNative.location('nav')); await until(x, (s) => /=1000/.test(s.subs), 'en ruta');
+  // Un garaje: dos minutos sin un solo satélite
+  assert.equal(await cielo(120, techo, 3), 2, 'sin señal, apagarlo y encenderlo solo retrasa la primera posición');
+  assert.equal(await cielo(0, fuertes, 3), 3); const s = await x.sys('state'); assert.match(s.subs, /gps=1000/);
   const g = (await events(x, 'gnss')).at(-1); assert.deepEqual([g.used, g.view, g.strong], [0, 14, 9]);
+});
+await test('un receptor con el reloj tres horas atrasado, o que no dice cuánto se equivoca, también sirve; una posición guardada no se da por actual', (s) => [24, 33].includes(s), async (x) => {
+  await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box');
+  const H = 3 * 3600e3, manda = (q) => x.sys('loc', { p: 'gps', lat: A[1], lng: A[0], acc: 6, ...q }), ultima = async () => { await wait(250); const l = (await events(x, 'loc')).at(-1); return { ...l, hace: (await p.evaluate(() => AtajoNative.clock())) - l.t }; };
+  // Tres guardadas que llegan de golpe: son de cuando eran
+  for (let i = 3; i > 0; i--) await manda({ atraso: H + i * 1000 }); let l = await ultima(); assert.ok(l.hace > H - 5000, `${l.hace} ms`);
+  // Dos veces la misma, separadas: tampoco es de ahora
+  await manda({ atraso: H }); await wait(1500); await manda({ atraso: H + 1500 }); l = await ultima(); assert.ok(l.hace > H - 5000, `${l.hace} ms`);
+  // Llega una de antenas, que es de ahora. En directo, una por segundo, con un reloj que se para mientras el equipo duerme: se descartaban todas por viejas
+  await x.sys('loc', { p: 'network', lat: A[1] + 0.001, lng: A[0], acc: 30 }); l = await ultima(); assert.equal(l.src, 'network');
+  for (let i = 0; i < 4; i++) { await wait(1000); await manda({ atraso: H }); } l = await ultima(); assert.ok(l.hace < 2500 && l.src === 'gps', JSON.stringify(l)); await p.waitForSelector('.puck', { timeout: 5000 });
+  // Cero metros de error es que no lo sabe
+  await wait(1000); await manda({ acc: 0 }); l = await ultima(); assert.equal(l.acc, 50); assert.ok(l.hace < 2500);
 });
 await test('giro del coche en ruta, permiso que llega con la ruta empezada y ahorro de batería que apaga el GPS', (s) => [24, 28, 35].includes(s), async (x) => {
   await x.sys('power', { save: 1, level: 40, location: 1 }); await x.open(); const p = x.p; await p.waitForSelector('.card-loc');

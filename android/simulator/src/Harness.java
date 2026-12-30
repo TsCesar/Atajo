@@ -32,7 +32,7 @@ public class Harness {
             case "servicio": Service.again(Class.forName("app.atajo.NavService")); break;
             case "grant": { Sys.granted.addAll(Arrays.asList(p.get("p").split(","))); break; }
             case "answer": { final String[] r = Sys.requested.split(":"); final String[] ps = r[1].split(","); final boolean ok = !"0".equals(p.get("ok")); if (ok) Sys.granted.addAll(Arrays.asList(ps)); final int[] res = new int[ps.length]; Arrays.fill(res, ok ? 0 : -1); Sys.requested = ""; Sys.onMain(() -> { act.onRequestPermissionsResult(Integer.parseInt(r[0]), ps, res); return null; }); break; }
-            case "loc": { Location l = new Location(p.getOrDefault("p", Build.VERSION.SDK_INT >= 31 ? "fused" : "gps")); l.la = Double.parseDouble(p.get("lat")); l.ln = Double.parseDouble(p.get("lng")); l.sp = Float.parseFloat(p.getOrDefault("v", "-1")); l.br = Float.parseFloat(p.getOrDefault("b", "-1")); l.ac = Float.parseFloat(p.getOrDefault("acc", "6")); lm.push(l); break; }
+            case "loc": { Location l = new Location(p.getOrDefault("p", Build.VERSION.SDK_INT >= 31 ? "fused" : "gps")); l.la = Double.parseDouble(p.get("lat")); l.ln = Double.parseDouble(p.get("lng")); l.sp = Float.parseFloat(p.getOrDefault("v", "-1")); l.br = Float.parseFloat(p.getOrDefault("b", "-1")); l.ac = Float.parseFloat(p.getOrDefault("acc", "6")); l.t -= Long.parseLong(p.getOrDefault("atraso", "0")) * 1000000; lm.push(l); break; }
             case "idiomas": Sys.phone = p.get("l"); Sys.onMain(() -> { Sys.changed.run(); return null; }); break;
             case "gps": lm.toggle(p.get("on").equals("1")); break;
             case "sensor": { final android.hardware.SensorEvent e = new android.hardware.SensorEvent(); if (sm.l != null) Sys.onMain(() -> { sm.l.onSensorChanged(e); return null; }); break; }
@@ -40,6 +40,8 @@ public class Harness {
             case "back": Sys.onMain(() -> { if (Build.VERSION.SDK_INT < 33) act.onBackPressed(); else if (act.backCb != null) act.backCb.onBackInvoked(); else act.moveTaskToBack(true); return null; }); break;
             // El hilo principal ocupado un rato: lo que se pida mientras tanto se amontona y llega junto, como en un móvil lento
             case "busy": { final long ms = Long.parseLong(p.get("ms")); Sys.MAIN.execute(() -> { try { Thread.sleep(ms); } catch (InterruptedException e) { /* se acaba la prueba */ } }); break; }
+            // Pasa el tiempo sin tener que esperarlo
+            case "tiempo": android.os.SystemClock.ahead += Long.parseLong(p.get("s")) * 1000; break;
             case "stop": Sys.onMain(() -> { act.doLeave(); act.doStop(); return null; }); break;
             case "start": Sys.onMain(() -> { act.doStart(); act.doResume(); return null; }); break;
             case "destroy": Sys.onMain(() -> { act.doStop(); act.doDestroy(); return null; }); break;
@@ -50,7 +52,7 @@ public class Harness {
             case "end": Sys.onMain(() -> { PendingIntent pi = NotificationManager.last.actions.get("Terminar"); pi.c.startService(pi.i); return null; }); break;
             case "kill": Sys.onMain(() -> { android.webkit.WebView w = android.webkit.WebView.live; w.client.onRenderProcessGone(w, null); return null; }); break;
             case "mode": android.media.AudioManager.mode = Integer.parseInt(p.get("m")); break;
-            case "lastknown": { Location l = new Location(p.getOrDefault("p", "network")); l.la = Double.parseDouble(p.get("lat")); l.ln = Double.parseDouble(p.get("lng")); l.ac = 30; l.t = System.nanoTime() - Long.parseLong(p.get("age")) * 1000000000L; lm.last.put(l.p, l); break; }
+            case "lastknown": { Location l = new Location(p.getOrDefault("p", "network")); l.la = Double.parseDouble(p.get("lat")); l.ln = Double.parseDouble(p.get("lng")); l.ac = 30; l.t = android.os.SystemClock.elapsedRealtimeNanos() - Long.parseLong(p.get("age")) * 1000000000L; lm.last.put(l.p, l); break; }
             case "gnss": lm.satellites(Integer.parseInt(p.get("n")), Integer.parseInt(p.get("used")), Integer.parseInt(p.getOrDefault("loud", p.get("used")))); break;
             case "accel": { final double sd = Double.parseDouble(p.get("sd")); final int n = Integer.parseInt(p.getOrDefault("n", "96")); final Random rnd = new Random(7);
                 Sys.onMain(() -> { android.hardware.SensorEventListener l = sm.on.get(android.hardware.Sensor.TYPE_ACCELEROMETER); if (l == null) return null; for (int i = 0; i < n; i++) l.onSensorChanged(new android.hardware.SensorEvent(android.hardware.Sensor.TYPE_ACCELEROMETER, 0f, 0f, (float) (9.81 + rnd.nextGaussian() * sd))); return null; }); break; }

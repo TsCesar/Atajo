@@ -34,7 +34,7 @@ const more = async (p) => { if (await p.locator('.sheet .grab').isVisible()) awa
 const VIEWS = {
   inicio: async () => {}, 'inicio-desplegado': async (p) => { await more(p); }, capas: async (p) => { await p.click(`[aria-label="${T('Capas del mapa')}"]`); await pause(p); },
   categorias: async (p) => { await more(p); await p.locator('.cats button').last().first().click(); await pause(p); },
-  buscador: (p) => search(p), 'buscador-escribiendo': async (p) => { await search(p, 'farmacia'); await pause(p, 1500); },
+  buscador: async (p) => { await search(p); await pause(p); }, 'buscador-escribiendo': async (p) => { await search(p, 'farmacia'); await pause(p, 1500); },
   resultados: async (p) => { await search(p, 'farmacias', true); await p.waitForSelector('.row[data-id]', { timeout: 15000 }); await pause(p, 700); },
   ficha: async (p) => { await p.evaluate(() => window.__atajo('link', 'geo:40.4235,-3.6907?q=40.4235,-3.6907(Café de la Prueba)')); await p.waitForSelector(`text=${T('Cómo llegar')}`); await pause(p); },
   'que-ver': async (p) => { await p.locator('.hero-sights').first().click(); await p.waitForSelector('.xcard', { timeout: 20000 }); await pause(p, 600); },
@@ -122,7 +122,7 @@ const audit = (p, ins) => p.evaluate(([T, R, B, L]) => {
 }, ins);
 
 if (out) fs.mkdirSync(out, { recursive: true });
-let total = 0, looked = 0; const sueltos = new Map();
+let total = 0, looked = 0, passing = 0; const sueltos = new Map();
 for (const [dev, [w, h, ins, ts]] of Object.entries(DEVICES)) {
   if (!DEV.test(dev)) continue;
   const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
@@ -135,7 +135,10 @@ for (const [dev, [w, h, ins, ts]] of Object.entries(DEVICES)) {
     let l;
     // Arriba del todo y al final de la lista: lo que se queda bajo las barras solo se ve allí
     const twice = async () => { const a = await audit(p, ins); await p.evaluate(() => { for (const e of document.querySelectorAll('.page-body, .sheet-body, .modal-scroll')) e.scrollTop = e.scrollHeight; }); await pause(p, 250); return [...new Set([...a, ...(await audit(p, ins))])]; };
-    try { await go(p); looked++; if (out) await p.screenshot({ path: `${out}/${dev}-${view}.png` }); if (PSEUDO) for (const x of await loose(p)) if (!sueltos.has(x)) sueltos.set(x, view); l = await twice(); } catch (e) { l = [`NO SE HA PODIDO LLEGAR: ${e.message.split('\n')[0]}`]; }
+    try { await go(p); looked++; if (out) await p.screenshot({ path: `${out}/${dev}-${view}.png` }); if (PSEUDO) for (const x of await loose(p)) if (!sueltos.has(x)) sueltos.set(x, view); l = await twice();
+      // Un equipo cargado puede pillarla a medio moverse. Lo que sigue ahí segundo y medio después es un fallo; lo que no, se apunta aparte y no se esconde
+      if (l.length) { await p.evaluate(() => { for (const e of document.querySelectorAll('.page-body, .sheet-body, .modal-scroll')) e.scrollTop = 0; }); await pause(p, 1500); const z = await twice(), gone = l.filter((x) => !z.includes(x)); if (gone.length) { passing += gone.length; console.log(`(solo un momento) ${dev} · ${view}: ${gone.join(' | ')}`); } l = z; }
+    } catch (e) { l = [`NO SE HA PODIDO LLEGAR: ${e.message.split('\n')[0]}`]; }
     if (errs.length) l.push(...errs.splice(0).map((x) => `error de JavaScript: ${x}`));
     total += l.length;
     if (l.length) console.log(`${dev} · ${view}\n   ${l.slice(0, 12).join('\n   ')}${l.length > 12 ? `\n   … y ${l.length - 12} más` : ''}`);
@@ -143,5 +146,5 @@ for (const [dev, [w, h, ins, ts]] of Object.entries(DEVICES)) {
   await c.close();
 }
 if (PSEUDO) console.log(`Fuera de los mensajes:\n   ${[...sueltos].map(([x, v]) => `${v}: ${x}`).join('\n   ')}`);
-console.log(`${looked} pantallas miradas${IDIOMA === 'es' ? '' : ` en ${IDIOMA}`}, ${total} problemas`);
+console.log(`${looked} pantallas miradas${IDIOMA === 'es' ? '' : ` en ${IDIOMA}`}, ${total} problemas${passing ? ` (${passing} cosas más que solo se vieron un momento, mientras se movían)` : ''}`);
 await b.close(); s.close(); process.exit(total ? 1 : 0);

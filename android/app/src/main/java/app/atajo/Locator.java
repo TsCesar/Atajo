@@ -91,11 +91,20 @@ final class Locator implements LocationListener, SensorEventListener {
     private long skyAt;
     private long nudgedAt;
     private int nudges;
+    /** ¿Ha dado alguna posición el receptor desde que se le pidió? */
+    private boolean gpsSeen;
+    /** La última posición de cada receptor (combinado y satélites): qué hora traía y a qué hora llegó. */
+    private final long[] rawAt = new long[2];
+    private final long[] heardAt = new long[2];
+    /** Con más retraso que este, o es una posición guardada o el reloj del receptor va atrasado. */
+    private static final long LATE = 10000;
     private static final long[] NUDGE = {20000, 40000, 80000, 160000, 300000};
+    /** Lo que se le espera a la primera posición con satélites de sobra a la vista. */
+    private static final long FIRST_FIX = 90000;
     private final Runnable guard = new Runnable() {
         @Override
         public void run() {
-            if (!on || !nav) return;
+            if (!on) return;
             nudge();
             ui.postDelayed(this, 10000);
         }
@@ -202,7 +211,10 @@ final class Locator implements LocationListener, SensorEventListener {
         }
         // Pedir otra vez con el mismo destinatario cambia el ritmo de lo que ya se pedía. Antes se daba de baja primero: el receptor se apagaba y
         // al empezar una ruta había que volver a buscar los satélites, que sin internet tarda bastante más
-        if (!on) gpsAt = skyAt = SystemClock.elapsedRealtime();
+        if (!on) {
+            gpsAt = skyAt = SystemClock.elapsedRealtime();
+            gpsSeen = false;
+        }
         on = true;
         subscribe();
         satellites(true);
@@ -212,7 +224,7 @@ final class Locator implements LocationListener, SensorEventListener {
         ui.removeCallbacks(help);
         ui.postDelayed(help, HELP_AFTER);
         ui.removeCallbacks(guard);
-        if (nav) ui.postDelayed(guard, 10000);
+        ui.postDelayed(guard, 10000);
     }
 
     private void subscribe() {
@@ -230,18 +242,20 @@ final class Locator implements LocationListener, SensorEventListener {
     }
 
     /**
-     * En ruta, el receptor lleva un rato callado aunque lleguen satélites con fuerza de sobra, o no da señales de vida: se ha quedado colgado, y
-     * en equipos sencillos pasa tras horas en marcha. Se le vuelve a pedir la posición, cada vez más espaciado. Donde no hay señal (un túnel, un
-     * garaje) no se le toca: apagarlo y encenderlo solo retrasaría la primera posición al salir.
+     * El receptor lleva un rato callado aunque lleguen satélites con fuerza de sobra, o no da señales de vida: se ha quedado colgado, y en equipos
+     * sencillos pasa tras horas en marcha. También mirando el mapa: ahí se quedaba en «Buscando satélites» hasta que se cerraba la aplicación. Se le
+     * vuelve a pedir la posición, cada vez más espaciado. Donde no hay señal (un túnel, un garaje) no se le toca: apagarlo y encenderlo solo
+     * retrasaría la primera posición al salir. Y si todavía no ha dado ninguna se le espera bastante más: sin internet tiene que bajar las órbitas
+     * de cada satélite, que son treinta segundos seguidos, y cortarle a la mitad es hacerle empezar otra vez.
      */
     private void nudge() {
-        long now = SystemClock.elapsedRealtime(), wait = NUDGE[Math.min(nudges, NUDGE.length - 1)];
-        if (!fine() || !isOn(LocationManager.GPS_PROVIDER) || now - gpsAt < 20000 || now - nudgedAt < wait) return;
-        boolean hung = strong >= 5 && now - skyAt < 15000, mute = gnss != null && now - skyAt > 45000;
+        long now = SystemClock.elapsedRealtime(), quiet = now - gpsAt, rest = now - nudgedAt;
+        if (!fine() || !isOn(LocationManager.GPS_PROVIDER) || quiet < NUDGE[0] || rest < NUDGE[Math.min(nudges, NUDGE.length - 1)]) return;
+        boolean hung = strong >= 5 && now - skyAt < 15000 && Math.min(quiet, rest) >= (gpsSeen ? NUDGE[0] : FIRST_FIX), mute = gnss != null && now - skyAt > 45000;
         if (!hung && !mute) return;
         nudgedAt = now;
         nudges++;
-        Log.w(MainActivity.TAG, "el GPS lleva " + (now - gpsAt) / 1000 + " s callado con " + strong + " satélites a la vista: se le vuelve a pedir");
+        Log.w(MainActivity.TAG, "el GPS lleva " + quiet / 1000 + " s callado con " + strong + " satélites a la vista: se le vuelve a pedir");
         lm.removeUpdates(this);
         if (mute) satellites(false);
         subscribe();
@@ -307,7 +321,7 @@ final class Locator implements LocationListener, SensorEventListener {
                 Log.w(MainActivity.TAG, e);
             }
         }
-        if (best != null && age(best) < LAST_KNOWN_MAX && best.getElapsedRealtimeNanos() / 1000000 >= lastAt) send(best, age(best) > 60000);
+        if (best != null && age(best) < LAST_KNOWN_MAX && best.getElapsedRealtimeNanos() / 1000000 >= lastAt) send(best, SystemClock.elapsedRealtime() - Math.max(0, age(best)), age(best) > 60000);
     }
 
     /** Android 11+: una posición nueva cuanto antes, sin esperar al ritmo de las actualizaciones. */
@@ -337,18 +351,40 @@ final class Locator implements LocationListener, SensorEventListener {
 
     @Override
     public void onLocationChanged(Location l) {
-        // Algún receptor fecha sus posiciones en el futuro: tomarlo al pie de la letra dejaría fuera todas las siguientes
-        long now = SystemClock.elapsedRealtime(), at = Math.min(now, l.getElapsedRealtimeNanos() / 1000000);
         int rank = rank(l);
+        long now = SystemClock.elapsedRealtime(), at = dated(l, rank, now);
         if (rank == 1) {
             gpsAt = now;
+            gpsSeen = true;
             nudges = 0;
         }
-        if (at <= lastAt || !useful(rank, at - lastAt, l.hasAccuracy() ? l.getAccuracy() : 50f)) return;
+        if (at <= lastAt || !useful(rank, at - lastAt, accuracy(l))) return;
         lastRank = rank;
         lastAt = at;
-        lastAcc = l.hasAccuracy() ? l.getAccuracy() : 50f;
-        send(l, false);
+        lastAcc = accuracy(l);
+        send(l, at, false);
+    }
+
+    /** Metros de error. Hay receptores que no lo dicen y otros que ponen cero: las dos cosas son que no se sabe, no que sea perfecta. */
+    private static float accuracy(Location l) {
+        return l.hasAccuracy() && l.getAccuracy() > 0 ? l.getAccuracy() : 50f;
+    }
+
+    /**
+     * De cuándo es la posición. No siempre se puede tomar al pie de la letra la hora del receptor. Unos la ponen en el futuro, y eso dejaría fuera todas
+     * las siguientes. Otros usan un reloj que se para mientras el equipo duerme: las posiciones de ahora mismo vienen con hora de hace un buen rato y se
+     * descartaban por viejas, sobre todo sin internet, que es cuando no hay otras. Ese atraso solo se corrige si se ve que llegan en directo: dos
+     * seguidas, separadas lo mismo en su reloj que en el del teléfono. Una posición guardada que Android repite, o varias que llegan de golpe, siguen
+     * siendo de cuando eran.
+     */
+    private long dated(Location l, int rank, long now) {
+        long raw = l.getElapsedRealtimeNanos() / 1000000, late = now - raw;
+        if (rank > 1 || late < 0) return Math.min(now, raw);
+        long step = raw - rawAt[rank], real = now - heardAt[rank];
+        boolean live = rawAt[rank] > 0 && real >= 700 && real < 20000 && Math.abs(step - real) <= 600;
+        rawAt[rank] = raw;
+        heardAt[rank] = now;
+        return late > LATE && live ? now : raw;
     }
 
     /**
@@ -367,17 +403,17 @@ final class Locator implements LocationListener, SensorEventListener {
     }
 
     @SuppressWarnings("deprecation")
-    private void send(Location l, boolean old) {
+    private void send(Location l, long at, boolean old) {
         if (Math.abs(l.getLatitude()) < 1e-6 && Math.abs(l.getLongitude()) < 1e-6) return;
         // La hora de algunos GPS viene mal: se calcula con el reloj del teléfono
-        long t = clock() - Math.max(0, age(l));
+        long t = EPOCH + at;
         float speed = l.hasSpeed() ? l.getSpeed() : -1;
         float brg = l.hasBearing() && speed > 0.5f ? l.getBearing() : -1;
         boolean mock = Build.VERSION.SDK_INT >= 31 ? l.isMock() : l.isFromMockProvider();
         String src = l.getProvider() == null ? "?" : l.getProvider();
         declination = new GeomagneticField((float) l.getLatitude(), (float) l.getLongitude(), (float) l.getAltitude(), t).getDeclination();
         MainActivity.emit("loc", String.format(Locale.US, "{\"lat\":%.7f,\"lng\":%.7f,\"acc\":%.1f,\"speed\":%.2f,\"brg\":%.1f,\"t\":%d,\"src\":\"%s\",\"old\":%b,\"mock\":%b}",
-                l.getLatitude(), l.getLongitude(), l.hasAccuracy() ? l.getAccuracy() : 50f, speed, brg, t, src.replaceAll("[^a-z]", ""), old, mock));
+                l.getLatitude(), l.getLongitude(), accuracy(l), speed, brg, t, src.replaceAll("[^a-z]", ""), old, mock));
     }
 
     @Override
