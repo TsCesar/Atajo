@@ -2189,14 +2189,14 @@
  "paneles.esta_camara_no_envia_imagen_ahora": "Esta cámara no envía imagen ahora mismo.",
  "paneles.fotos": "Fotos",
  "paneles.francia_bison_fute_licence_ouverte_2_0": "Francia: Bison Futé (Licence Ouverte 2.0). Países Bajos: NDW. Alemania: Die Autobahn GmbH des Bundes. Finlandia: Fintraffic / digitraffic.fi (CC BY 4.0). Londres: Powered by TfL Open Data. Contains OS data © Crown copyright and database rights 2016 and Geomni UK Map data © and database rights 2019",
- "paneles.francia_insee_base_sirene_licence": "Francia: INSEE, base Sirene (Licence Ouverte 2.0) y Ville de Paris (ODbL). Italia: Ministero delle Imprese e del Made in Italy (IODL 2.0) y Comune di Milano (CC BY 4.0). Reino Unido: Food Standards Agency; contains public sector information licensed under the Open Government Licence v3.0. Irlanda: Fáilte Ireland (CC BY 4.0). México: INEGI, Directorio Estadístico Nacional de Unidades Económicas, noviembre de 2026. Estados Unidos: USDA, NYC Open Data, Estado de Nueva York, San Francisco (PDDL), Austin y Boston (PDDL). Canadá: Ville de Montréal (CC BY 4.0); contains information licensed under the Open Government Licence – Vancouver and the Open Government Licence – City of Calgary. Argentina: Gobierno de la Ciudad de Buenos Aires (CC BY 2.5 AR). Australia: City of Melbourne (CC BY 4.0). Japón: municipios y prefecturas que publican en BODIK (CC BY). Singapur: National Environment Agency, data.gov.sg (Singapore Open Data Licence). África: centros públicos de salud, KEMRI-Wellcome Trust (CC BY 4.0). Los datos se han unido y adaptado",
+ "paneles.francia_insee_base_sirene_licence": "Francia: INSEE, base Sirene (Licence Ouverte 2.0) y Ville de Paris (ODbL). Italia: Ministero delle Imprese e del Made in Italy (IODL 2.0) y Comune di Milano (CC BY 4.0). Reino Unido: Food Standards Agency; contains public sector information licensed under the Open Government Licence v3.0. Irlanda: Fáilte Ireland (CC BY 4.0). México: INEGI, Directorio Estadístico Nacional de Unidades Económicas, noviembre de 2026. Estados Unidos: USDA, NYC Open Data, Estado de Nueva York, San Francisco (PDDL), Los Ángeles (CC0), Austin y Boston (PDDL). Canadá: Ville de Montréal (CC BY 4.0); contains information licensed under the Open Government Licence – Vancouver and the Open Government Licence – City of Calgary. Argentina: Gobierno de la Ciudad de Buenos Aires (CC BY 2.5 AR). Australia: City of Melbourne (CC BY 4.0). Japón: municipios y prefecturas que publican en BODIK (CC BY). Singapur: National Environment Agency, data.gov.sg (Singapore Open Data Licence). África: centros públicos de salud, KEMRI-Wellcome Trust (CC BY 4.0). Los datos se han unido y adaptado",
  "paneles.fronteras_y_ciudades": "Fronteras y ciudades",
  "paneles.geoportal_de_gasolineras_gobierno_de": "Geoportal de Gasolineras, Gobierno de España",
  "paneles.husos_horarios": "Husos horarios",
  "paneles.iana_time_zone_database_dominio": "IANA Time Zone Database (dominio público) y timezone-boundary-builder (ODbL, © colaboradores de OpenStreetMap)",
  "paneles.incidencias_en_otros_paises": "Incidencias en otros países",
  "paneles.incidencias_radares_y_camaras": "Incidencias, radares y cámaras",
- "paneles.junta_de_castilla_y_leon_generalitat": "Junta de Castilla y León, Generalitat de Catalunya, Gobierno de Aragón, Gobierno Vasco, Junta de Andalucía, Ayuntamientos de Madrid, Barcelona y València (CC BY 4.0) y Câmara Municipal de Lisboa (CC0). Los datos se han unido y adaptado",
+ "paneles.junta_de_castilla_y_leon_generalitat": "Junta de Castilla y León, Generalitat de Catalunya, Gobierno de Aragón, Gobierno Vasco, Junta de Andalucía, Gobierno de Navarra (IDENA), Generalitat Valenciana, Diputació de Castelló y Ayuntamientos de Madrid, Barcelona, València y Zaragoza (CC BY 4.0), Gobierno de Canarias (reproducción citando la fuente) y Câmara Municipal de Lisboa (CC0). Los datos se han unido y adaptado",
  "paneles.junta_de_castilla_y_leon_open_data": "Junta de Castilla y León, Open Data Euskadi, Generalitat de Catalunya, Ayuntamiento de Madrid y OpenAgenda (Licence Ouverte)",
  "paneles.km": "km {km}",
  "paneles.km_a": "km {desde} a {hasta}",
@@ -3438,5 +3438,7 @@
  "zonas.una_zona_de_bajas_emisiones": "una zona de bajas emisiones",
  "zonas.ver_la_norma": "Ver la norma",
  "zonas.y_zonas_mas": "Y {l} zonas más.",
- "zonas.zona_de_bajas_emisiones_donde_tu": "Zona de bajas emisiones donde tu vehículo no puede entrar"
+ "zonas.zona_de_bajas_emisiones_donde_tu": "Zona de bajas emisiones donde tu vehículo no puede entrar",
+ "paneles.palabras_del_buscador": "Palabras del buscador en otros idiomas",
+ "paneles.fuentes_de_las_palabras": "iD Tagging Schema (ISC, Copyright iD Contributors) y Organic Maps (Apache 2.0, Copyright 2020 My.com B.V. y 2020-2026 Organic Maps Contributors). Se han seleccionado y adaptado. Nombres de ciudades y regiones: Wikidata (CC0)"
 }

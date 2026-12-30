@@ -28,16 +28,17 @@ jobs:
           yes 2>/dev/null | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-36' 'build-tools;36.0.0' > /dev/null || true
           pass=$(openssl rand -hex 16); echo "::add-mask::$pass"
           keytool -genkeypair -storetype PKCS12 -keystore /tmp/prueba.p12 -storepass "$pass" -keypass "$pass" -alias prueba -keyalg RSA -keysize 2048 -validity 30 -dname 'CN=Prueba' 2> /dev/null
-          git worktree add -q /tmp/rc3 "$(git rev-parse 93cb17a)"
+          # La versión anterior que se entregó, para comprobar que esta se pone encima y conserva lo guardado
+          git worktree add -q /tmp/rc4 "$(git rev-parse a8345ed)"
           mkdir -p apks
-          for d in "$PWD" /tmp/rc3; do
+          for d in "$PWD" /tmp/rc4; do
             cp /tmp/prueba.p12 "$d/android/prueba.p12"; printf 'storeFile=prueba.p12\nstorePassword=%s\nkeyAlias=prueba\n' "$pass" > "$d/android/eval.properties"
             # Depurable: solo así se puede mirar por dentro el WebView
             sed -i 's/"\$AAPT2" link -o/"$AAPT2" link --debug-mode -o/' "$d/android/build.sh"
             (cd "$d/web" && npm ci --no-audit --no-fund --silent)
             EVAL=1 bash "$d/android/build.sh"
           done
-          cp android/build/*-eval.apk apks/rc4.apk; cp /tmp/rc3/android/build/*-eval.apk apks/rc3.apk; ls -l apks
+          cp android/build/*-eval.apk apks/nueva.apk; cp /tmp/rc4/android/build/*-eval.apk apks/rc4.apk; ls -l apks
       - uses: actions/upload-artifact@v4
         with: { name: apks, path: apks, retention-days: 1 }
   probar:
@@ -51,6 +52,7 @@ jobs:
           - { n: movil-android7, api: 24, w: 720, h: 1280, dpi: 320, ram: 1536, nav: botones }
           - { n: movil-android11, api: 30, w: 1080, h: 1920, dpi: 420, ram: 2048, nav: gestos }
           - { n: movil-pequeno-basico-android13, api: 33, w: 720, h: 1280, dpi: 320, ram: 2048, nav: botones }
+          - { n: tablet-8-pulgadas-android13, api: 33, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: botones }
           - { n: tablet-7-pulgadas-android14, api: 34, w: 1200, h: 1920, dpi: 320, ram: 3072, nav: botones }
           - { n: tablet-8-pulgadas-android14, api: 34, w: 1200, h: 1920, dpi: 240, ram: 3072, nav: gestos }
           - { n: movil-android15, api: 35, w: 1080, h: 2400, dpi: 420, ram: 3072, nav: gestos }

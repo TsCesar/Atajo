@@ -126,6 +126,7 @@ const SOURCES: [string, string, string][] = [
   [msg('paneles.agenda'), msg('paneles.junta_de_castilla_y_leon_open_data'), 'https://datos.gob.es'],
   [msg('paneles.fronteras_y_ciudades'), msg('paneles.natural_earth_dominio_publico_y'), 'https://www.naturalearthdata.com'],
   [msg('paneles.husos_horarios'), msg('paneles.iana_time_zone_database_dominio'), 'https://www.iana.org/time-zones'],
+  [msg('paneles.palabras_del_buscador'), msg('paneles.fuentes_de_las_palabras'), 'https://github.com/openstreetmap/id-tagging-schema'],
   [msg('paneles.programa'), msg('paneles.maplibre_gl_js_pmtiles_preact_tz'), 'https://maplibre.org'],
 ];
 export const About = () => (

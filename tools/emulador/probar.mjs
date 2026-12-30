@@ -91,24 +91,27 @@ const layout = () => page.evaluate(() => {
 });
 
 sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 0'); sh('settings put global window_animation_scale 0'); sh('logcat -c'); geo(-5.5671, 42.5987);
-const rc4 = `${apks}/rc4.apk`, rc3 = `${apks}/rc3.apk`;
+const nueva = `${apks}/nueva.apk`, antes = `${apks}/rc4.apk`;
+/** El emulador está en inglés, y la aplicación se abriría en inglés: se le pone el español como lo haría su dueño, en los ajustes de idioma de la aplicación. */
+const idioma = (l) => (sdk >= 33 ? sh(`cmd locale set-app-locales ${PKG} --locales ${l}`) : '');
 
 if (sdk < 33) {
   // El WebView de estas imágenes es el de fábrica, anterior al que la app necesita; en un teléfono lo pone al día la tienda
   await test('se instala y, con un WebView viejo, lo explica en pantalla en vez de quedarse en blanco', async () => {
-    const r = adb('install', '-r', rc4); if (!/Success/.test(r)) throw new Error(r); launch(); await wait(9000); sh('uiautomator dump /sdcard/ui.xml'); const x = sh('cat /sdcard/ui.xml');
+    const r = adb('install', '-r', nueva); if (!/Success/.test(r)) throw new Error(r); launch(); await wait(9000); sh('uiautomator dump /sdcard/ui.xml'); const x = sh('cat /sdcard/ui.xml');
     if (!/WebView|navegador|actualiza/i.test(x)) throw new Error(`no lo explica: ${x.slice(0, 200)}`); if (!front().startsWith(PKG)) throw new Error('se ha cerrado'); return /text="([^"]*(?:WebView|actualiza)[^"]*)"/i.exec(x)?.[1]?.slice(0, 140);
   });
 } else {
-  if (fs.existsSync(rc3)) await test('se pone encima de la RC3 y conserva lo guardado', async () => {
-    let r = adb('install', '-r', rc3); if (!/Success/.test(r)) throw new Error(`RC3: ${r}`); launch(); await attach(); await page.waitForSelector('.find-box', { timeout: 60000 });
+  if (fs.existsSync(antes)) await test('se pone encima de la RC4 y conserva lo guardado', async () => {
+    let r = adb('install', '-r', antes); if (!/Success/.test(r)) throw new Error(`RC4: ${r}`); launch(); await attach(); await page.waitForSelector('.find-box', { timeout: 60000 });
     await page.evaluate(() => { localStorage.setItem('sitios', JSON.stringify({ home: { id: 'casa', name: 'Mi casa', at: [-5.57, 42.6] }, work: null, favs: [{ id: 'f1', name: 'Taller de prueba', at: [-5.58, 42.61] }], recents: [], parked: null })); localStorage.setItem('ajustes', JSON.stringify({ theme: 'dark', consumption: 5.5 })); }); await wait(1500);
-    sh(`am force-stop ${PKG}`); r = adb('install', '-r', rc4); if (!/Success/.test(r)) throw new Error(`RC4: ${r}`); launch(); await attach(); await page.waitForSelector('.find-box', { timeout: 60000 });
+    sh(`am force-stop ${PKG}`); r = adb('install', '-r', nueva); if (!/Success/.test(r)) throw new Error(`RC5: ${r}`); launch(); await attach(); await page.waitForSelector('.find-box', { timeout: 60000 });
     const s = await page.evaluate(() => ({ s: JSON.parse(localStorage.getItem('sitios')), a: JSON.parse(localStorage.getItem('ajustes')), t: document.documentElement.dataset.theme })); if (s.s.home?.name !== 'Mi casa' || s.s.favs[0]?.name !== 'Taller de prueba' || s.a.consumption !== 5.5 || s.t !== 'dark') throw new Error(JSON.stringify(s)); return 'casa, favoritos, tema y consumo';
   });
   sh(`pm clear ${PKG}`);
   await test('primer arranque', async () => {
-    if (!/package:/.test(sh(`pm path ${PKG}`))) { const r = adb('install', '-r', rc4); if (!/Success/.test(r)) throw new Error(r); }
+    if (!/package:/.test(sh(`pm path ${PKG}`))) { const r = adb('install', '-r', nueva); if (!/Success/.test(r)) throw new Error(r); }
+    idioma('es-ES');
     const w = launch(); await attach(); await page.waitForSelector('.find-box', { timeout: 60000 });
     const gl = await page.evaluate(() => { const c = document.querySelector('.maplibregl-canvas'); return { gl2: !!c?.getContext('webgl2'), w: c?.width, h: c?.height, dpr: devicePixelRatio, vw: innerWidth, vh: innerHeight }; });
     if (!gl.w) throw new Error('no hay mapa'); return `${/TotalTime: (\d+)/.exec(w)?.[1]} ms hasta la actividad; ventana ${gl.vw}×${gl.vh}, densidad ${gl.dpr}, WebGL ${gl.gl2 ? 2 : 1}`;
@@ -118,6 +121,20 @@ if (sdk < 33) {
     // Un receptor de verdad no deja de dar posiciones: se siguen mandando hasta que salga, porque recién encendido el emulador va lento
     for (let i = 0; i < 90; i++) { geo(-5.5671 + (i % 20) * 1e-6, 42.5987); await wait(500); if (await page.locator('.puck:visible').count()) break; }
     await page.waitForSelector('.puck', { state: 'visible', timeout: 25000 }); await wait(6000); return (await layout()).join('; ') || 'nada fuera de sitio';
+  });
+  await test('mover el mapa con el dedo, acercarlo con dos y que siga atendiendo', async () => {
+    const cam = () => page.evaluate(() => JSON.parse(localStorage.getItem('camara') ?? 'null')), box = await page.evaluate(() => { const s = document.querySelector('.sheet')?.getBoundingClientRect(), W = innerWidth, H = innerHeight, top = s && s.width > W * 0.8 ? s.top : H; return { x: W * 0.62, y: top * 0.45, d: devicePixelRatio, W, top }; });
+    const px = (v) => Math.round(v * box.d), wide = Math.min(140, box.W * 0.3); await wait(1500); const a = await cam();
+    sh(`input swipe ${px(box.x)} ${px(box.y)} ${px(box.x - wide)} ${px(box.y)} 700`); await wait(3500); const b = await cam();
+    const moved = a && b ? ((b.center[0] - a.center[0]) * 512 * 2 ** b.zoom) / 360 : 0; if (moved < wide * 0.6) throw new Error(`se arrastra ${Math.round(wide)} y el mapa se mueve ${Math.round(moved)}`);
+    let zoom = ''; const cdp = await page.context().newCDPSession(page).catch(() => null);
+    if (cdp) {
+      const at = (d) => [{ x: box.x - d, y: box.y, id: 0 }, { x: box.x + d, y: box.y, id: 1 }]; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(30) });
+      for (let d = 36; d <= 100; d += 6) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(d) }); await wait(30); } await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await wait(3500);
+      const c = await cam(); if (!(c.zoom > b.zoom + 0.8)) throw new Error(`con dos dedos pasa de ${b.zoom} a ${c.zoom}`); zoom = `; con dos dedos, del zoom ${b.zoom.toFixed(1)} al ${c.zoom.toFixed(1)}`;
+    }
+    sh(`input swipe ${px(box.x - wide)} ${px(box.y)} ${px(box.x)} ${px(box.y)} 700`); await wait(3000); const e = await cam(), last = await cam(); if (!e || e.center[0] === (zoom ? b : a).center[0]) throw new Error('después ya no se mueve');
+    return `arrastrando ${Math.round(wide)} puntos, el mapa va ${Math.round(moved)}${zoom}${last ? '' : ''}`;
   });
   await test('buscar «farmacias» y pulsar Intro: lista y mapa', async () => {
     // Arranque en frío, con las peticiones apuntadas desde el principio
@@ -187,13 +204,17 @@ if (sdk < 33) {
     geo(1.5218, 42.5063); await page.click('[aria-label=Ajustes]'); await page.locator('.page-body .row:has-text("Mapas y descargas")').first().click(); await page.locator('.page-body .row:has-text("Mapas sin conexión")').first().click(); await page.fill('input[aria-label="Buscar qué descargar"]', 'Andorra'); await page.waitForSelector('.page-body h4.sec, .page-body .row:has-text("Andorra")'); await wait(2500); { const l = page.locator('.page-body .row:has-text("Andorra")'), first = (await l.first().innerText()).split('\n')[0]; if (first !== 'Andorra') throw new Error(`lo primero no es el país, sino «${first}»`); await l.first().click(); } await page.locator('button:has-text("Descargar Andorra")').click();
     // Tras el modo avión, el emulador puede volver solo con datos móviles: entonces la descarga espera, lo dice y deja seguir con ellos
     await wait(3000); const wait4 = page.locator('.dl-card >> text=Usar datos móviles'); let paid = ''; if (await wait4.count()) { shot('espera-wifi'); await wait4.click(); paid = ' (sin wifi: con datos móviles, tras pedirlo)'; }
-    const t = Date.now(); await page.waitForSelector('.dl-card >> text=/Hecho|instalad/i', { timeout: 420000 }); const s = Math.round((Date.now() - t) / 1000); shot('andorra-descargada'); await home(); for (let i = 0; i < 6; i++) { geo(1.5218, 42.5063); await wait(500); }
+    const t = Date.now(); await page.waitForSelector('.dl-card >> text=/Hecho|instalad|Descargad/i', { timeout: 420000 }); const s = Math.round((Date.now() - t) / 1000); shot('andorra-descargada'); await home(); for (let i = 0; i < 6; i++) { geo(1.5218, 42.5063); await wait(500); }
     await net(false); await page.click('.find-box'); await page.fill('input[type=search]', 'farmàcia'); await page.keyboard.press('Enter'); await page.waitForSelector('.row[data-id], .search .row', { timeout: 30000 }); const k = await page.locator('.row[data-id]').count(); await home();
     link('geo:42.5667,1.5976?q=42.5667,1.5976(Canillo)'); await page.click('text=Cómo llegar'); await page.waitForSelector('.route-card', { timeout: 60000 }); const card = (await page.locator('.route-card').first().innerText()).replace(/\s+/g, ' '); shot('ruta-sin-conexion'); await net(true); if (!/Sin conexión/.test(card)) throw new Error(card); return `${s} s de descarga${paid}; sin red, ${k} farmacias y ruta: ${card.slice(0, 90)}`;
   }, { max: 720 });
   if (/sitio-justo|7-pulgadas/.test(name)) await test('sin sitio en el teléfono: lo dice antes de bajar nada', async () => {
     await home(); const free = +sh('df /data').split('\n')[1].split(/\s+/)[3]; sh(`fallocate -l ${Math.max(0, free - 120000)}K /data/local/tmp/lleno || dd if=/dev/zero of=/data/local/tmp/lleno bs=1M count=${Math.floor((free - 120000) / 1024)}`); await page.click('[aria-label=Ajustes]'); await page.locator('.page-body .row:has-text("Mapas y descargas")').first().click(); await page.locator('.page-body .row:has-text("Mapas sin conexión")').first().click(); await page.fill('input[aria-label="Buscar qué descargar"]', 'Portugal'); await page.locator('.page-body .row:has-text("Portugal")').first().click();
     try { await page.locator('button:has-text("Descargar Portugal")').click(); await page.waitForSelector('text=/Hace falta .+ libres/', { timeout: 15000 }); return (await page.locator('text=/Hace falta .+ libres/').first().innerText()).slice(0, 160); } finally { sh('rm -f /data/local/tmp/lleno'); }
+  });
+  await test('con la aplicación puesta en alemán en los ajustes de Android', async () => {
+    await home(); idioma('de-DE'); await wait(2500); sh(`am force-stop ${PKG}`); await wait(800); launch(); await attach(); await page.waitForSelector('.find-box', { timeout: 60000 }); const t = (await page.locator('.sheet').first().innerText()).replace(/\s+/g, ' ').slice(0, 90), l = await page.evaluate(() => document.documentElement.lang); shot('aleman');
+    idioma('es-ES'); await wait(2500); sh(`am force-stop ${PKG}`); await wait(800); launch(); await attach(); await page.waitForSelector('.find-box', { timeout: 60000 }); const back = await page.evaluate(() => document.documentElement.lang); if (!l.startsWith('de') || !back.startsWith('es')) throw new Error(`${l}, y al volver ${back}: ${t}`); return t;
   });
   await test('memoria y fallos', async () => { const m = +(/TOTAL PSS:\s+(\d+)/.exec(sh(`dumpsys meminfo ${PKG}`)) ?? /TOTAL\s+(\d+)/.exec(sh(`dumpsys meminfo ${PKG}`)))?.[1] / 1024, crash = adb('logcat', '-d', '-b', 'crash').split('\n').filter((l) => l.includes(PKG) || /FATAL EXCEPTION/.test(l)); if (crash.length) throw new Error(crash.slice(0, 3).join(' ')); return `${Math.round(m)} MB de memoria propia; sin fallos en el registro${closed ? `; entre pruebas estaba cerrada ${closed} ${closed === 1 ? 'vez' : 'veces'} y se ha vuelto a abrir` : ''}`; });
 }
