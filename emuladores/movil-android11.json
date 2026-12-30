@@ -11,8 +11,8 @@
   {
    "title": "se instala y, con un WebView viejo, lo explica en pantalla en vez de quedarse en blanco",
    "ok": true,
-   "s": 15.352,
-   "info": "Atajo necesita «Android System WebView». Instálalo o actualízalo en Play Store y vuelve a abrir la app."
+   "s": 14.197,
+   "info": "Atajo needs “Android System WebView”. Install or update it from the Play Store and open the app again."
   }
  ],
  "red": {}
