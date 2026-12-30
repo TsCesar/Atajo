@@ -1,0 +1,216 @@
+/home/runner/work/Atajo/Atajo/tools/sondas/certificados.py:32: CryptographyDeprecationWarning: Parsed a serial number which wasn't positive (i.e., it was negative or zero), which is disallowed by RFC 5280. Loading this certificate will cause an exception in a future release of cryptography.
+  if i >= 0: out.append(x509.load_pem_x509_certificate(b[i:]))
+/home/runner/work/Atajo/Atajo/tools/sondas/certificados.py:73: CryptographyDeprecationWarning: Parsed a serial number which wasn't positive (i.e., it was negative or zero), which is disallowed by RFC 5280. Loading this certificate will cause an exception in a future release of cryptography.
+  moz = x509.load_pem_x509_certificates(open(certifi.where(), 'rb').read())
+/home/runner/work/Atajo/Atajo/tools/sondas/certificados.py:59: UserWarning: Attribute's length must be >= 1 and <= 64, but it was 65
+  for r in raices: por.setdefault(r.subject, []).append(r)
+{'7.0': 148, '7.1': 156, '8.0': 156, '9': 137, '10': 138, '11': 138, '12': 129, '13': 129, '14': 134}
+routing.openstreetmap.de                       raíz: ISRG Root X2 · manda goode.openstreetmap.de < YE2 < Root YE < ISRG Root X2 · FALLA en Android 7.0
+valhalla1.openstreetmap.de                     raíz: ISRG Root X2 · manda valhalla1.openstreetmap.de < YE1 < Root YE < ISRG Root X2 · FALLA en Android 7.0
+valhalla.openstreetmap.de                      raíz: ISRG Root X2 · manda valhalla.openstreetmap.de < YE1 < Root YE < ISRG Root X2 · FALLA en Android 7.0
+nominatim.openstreetmap.org                    raíz: ISRG Root X1 · manda nominatim.openstreetmap.org < YR1 < Root YR · FALLA en Android 7.0
+www.openstreetmap.org                          raíz: ISRG Root X1 · manda www.openstreetmap.org < YR1 < Root YR · FALLA en Android 7.0
+overpass-api.de                                raíz: ISRG Root X2 · manda gall.openstreetmap.de < YE2 < Root YE < ISRG Root X2 · FALLA en Android 7.0
+overpass.private.coffee                        raíz: ISRG Root X2 · manda overpass.private.coffee < YE2 < Root YE < ISRG Root X2 · FALLA en Android 7.0
+photon.komoot.io                               raíz: ISRG Root X1 · manda photon.lonvia.de < YR1 < Root YR · FALLA en Android 7.0
+tiles.openfreemap.org                          raíz: GTS Root R4 · manda openfreemap.org < WE1 < GTS Root R4 · bien en todos
+github.com                                     raíz: ISRG Root X2 · manda github.com < YE2 < Root YE < ISRG Root X2 · FALLA en Android 7.0
+raw.githubusercontent.com                      raíz: ISRG Root X1 · manda *.github.io < YR2 < Root YR · FALLA en Android 7.0
+release-assets.githubusercontent.com           raíz: ISRG Root X1 · manda *.github.io < YR2 < Root YR · FALLA en Android 7.0
+objects.githubusercontent.com                  raíz: ISRG Root X1 · manda *.github.io < YR2 < Root YR · FALLA en Android 7.0
+es.wikipedia.org                               raíz: ISRG Root X2 · manda *.wikipedia.org < YE1 < Root YE < ISRG Root X2 · FALLA en Android 7.0
+www.wikidata.org                               raíz: ISRG Root X2 · manda *.wikipedia.org < YE1 < Root YE < ISRG Root X2 · FALLA en Android 7.0
+commons.wikimedia.org                          raíz: ISRG Root X2 · manda *.wikipedia.org < YE1 < Root YE < ISRG Root X2 · FALLA en Android 7.0
+upload.wikimedia.org                           raíz: ISRG Root X2 · manda upload.wikimedia.org < YE1 < Root YE < ISRG Root X2 · FALLA en Android 7.0
+api.open-meteo.com                             raíz: ISRG Root X2 · manda *.open-meteo.com < YE2 < Root YE < ISRG Root X2 · FALLA en Android 7.0
+www.cartociudad.es                             raíz: HARICA TLS RSA Root CA 2021 · manda www.cartociudad.es < GEANT TLS RSA 1 < HARICA TLS RSA Root CA 2021 · FALLA en Android 7.0, 7.1, 8.0, 9, 10, 11, 12, 13
+pnoa.ign.es                                    raíz: HARICA TLS RSA Root CA 2021 · manda *.ign.es < GEANT TLS RSA 1 < HARICA TLS RSA Root CA 2021 · FALLA en Android 7.0, 7.1, 8.0, 9, 10, 11, 12, 13
+www.ign.es                                     raíz: ISRG Root X2 · manda www.ign.es < YE1 < Root YE < ISRG Root X2 · FALLA en Android 7.0
+tms-pnoa-ma.idee.es                            raíz: Amazon Root CA 1 · manda *.idee.es < Amazon RSA 2048 M01 < Amazon Root CA 1 · bien en todos
+sedeaplicaciones.minetur.gob.es                raíz: DigiCert Global Root G2 · manda sedeaplicaciones.minetur.gob.es < DigiCert G2 TLS EU RSA4096 SHA384 2022 CA1 · bien en todos
+energia.serviciosmin.gob.es                    SIN CADENA TimeoutError timed out
+nap.dgt.es                                     raíz: ISRG Root X1 · manda www.dgt.es < YR2 < Root YR · FALLA en Android 7.0
+infocar.dgt.es                                 raíz: ISRG Root X1 · manda www.dgt.es < YR2 < Root YR · FALLA en Android 7.0
+www.boe.es                                     raíz: AC RAIZ FNMT-RCM · manda *.boe.es < AC Componentes Informáticos · FALLA en Android 7.0, 7.1
+datos.gob.es                                   raíz: HARICA TLS RSA Root CA 2021 · manda datos.gob.es < GEANT TLS RSA 1 < HARICA TLS RSA Root CA 2021 · FALLA en Android 7.0
+informo.madrid.es                              raíz: DigiCert Global Root G3 · manda *.madrid.es < DigiCert Global G3 TLS ECC SHA384 2020 CA1 · bien en todos
+datos.madrid.es                                raíz: DigiCert Global Root G3 · manda *.madrid.es < DigiCert Global G3 TLS ECC SHA384 2020 CA1 · bien en todos
+api.euskadi.eus                                raíz: Sectigo Public Server Authentication Root R46 · manda api.euskadi.eus < Izenpe RSA DV SSL CA < Sectigo Public Server Authentication Root R46 < USERTrust RSA Certification Authority · bien en todos
+opendata.euskadi.eus                           raíz: Sectigo Public Server Authentication Root R46 · manda *.euskadi.eus < Izenpe RSA DV SSL CA < Sectigo Public Server Authentication Root R46 < USERTrust RSA Certification Authority · bien en todos
+analisis.datosabiertos.jcyl.es                 raíz: ISRG Root X1 · manda analisis.datosabiertos.jcyl.es < YR2 < Root YR · FALLA en Android 7.0
+analisi.transparenciacatalunya.cat             raíz: GlobalSign · manda analisi.transparenciacatalunya.cat < GlobalSign GCC R6 AlphaSSL CA 2025 · FALLA en Android 7.0, 7.1, 8.0, 9
+public.opendatasoft.com                        raíz: ISRG Root X1 · manda *.opendatasoft.com < YR1 < Root YR · FALLA en Android 7.0
+www.gencat.cat                                 raíz: Sectigo Public Server Authentication Root R46 · manda www.gencat.cat < Sectigo Public Server Authentication CA OV R36 < Sectigo Public Server Authentication Root R46 < USERTrust RSA Certification Authority · bien en todos
+www.bison-fute.gouv.fr                         raíz: ISRG Root X1 · manda www.bison-fute.gouv.fr < YR2 < Root YR · FALLA en Android 7.0
+tipi.bison-fute.gouv.fr                        raíz: ISRG Root X1 · manda tipi.bison-fute.gouv.fr < YR1 < Root YR · FALLA en Android 7.0
+transport.data.gouv.fr                         raíz: ISRG Root X1 · manda transport.data.gouv.fr < YR2 < Root YR · FALLA en Android 7.0
+www.data.gouv.fr                               raíz: ISRG Root X2 · manda *.data.gouv.fr < YE2 < Root YE < ISRG Root X2 · FALLA en Android 7.0
+static.data.gouv.fr                            raíz: ISRG Root X2 · manda *.data.gouv.fr < YE2 < Root YE < ISRG Root X2 · FALLA en Android 7.0
+recherche-entreprises.api.gouv.fr              raíz: ISRG Root X2 · manda *.recherche-entreprises.api.gouv.fr < YE2 < Root YE < ISRG Root X2 · FALLA en Android 7.0
+data.geopf.fr                                  raíz: Sectigo Public Server Authentication Root R46 · manda data.geopf.fr < Sectigo Qualified Website Authentication CA R39 < USERTrust RSA Certification Authority < Sectigo Public Server Authentication Root R46 · bien en todos
+verkehr.autobahn.de                            raíz: Telekom Security TLS RSA Root 2023 · manda verkehr.autobahn.de < Telekom Security OV RSA CA 24 < Telekom Security TLS RSA Root 2023 · bien en todos
+tie.digitraffic.fi                             raíz: Amazon Root CA 1 · manda *.digitraffic.fi < Amazon RSA 2048 S22 < Amazon Root CA 1 · bien en todos
+opendata.ndw.nu                                raíz: DigiCert Global Root G2 · manda opendata.ndw.nu < DigiCert G2 TLS EU RSA4096 SHA384 2022 CA1 · bien en todos
+api.tfl.gov.uk                                 raíz: GTS Root R4 · manda tfl.gov.uk < WE1 < GTS Root R4 · bien en todos
+api.ratings.food.gov.uk                        raíz: DigiCert Global Root G2 · manda *.ratings.food.gov.uk < RapidSSL TLS RSA CA G1 < DigiCert Global Root G2 · bien en todos
+api.postcodes.io                               raíz: GTS Root R4 · manda postcodes.io < WE1 < GTS Root R4 · bien en todos
+api.pdok.nl                                    raíz: DigiCert Global Root G2 · manda *.pdok.nl < DigiCert G2 TLS EU RSA4096 SHA384 2022 CA1 < DigiCert Global Root G2 · bien en todos
+api3.geo.admin.ch                              raíz: Amazon Root CA 1 · manda api3.geo.admin.ch < Amazon RSA 2048 M01 < Amazon Root CA 1 · bien en todos
+ws.geonorge.no                                 raíz: DigiCert Global Root G2 · manda *.geonorge.no < DigiCert Global G2 TLS RSA SHA256 2020 CA1 · bien en todos
+geocoding.geo.census.gov                       raíz: DigiCert Global Root G2 · manda geocoding.geo.census.gov < DigiCert Global G2 TLS RSA SHA256 2020 CA1 · bien en todos
+api.tomtom.com                                 raíz: IdenTrust Commercial Root CA 1 · manda api.tomtom.com < HydrantID Server CA O1 · bien en todos
+server.arcgisonline.com                        raíz: Amazon Root CA 1 · manda *.arcgisonline.com < Amazon RSA 2048 M01 < Amazon Root CA 1 · bien en todos
+
+RAÍCES QUE FALTAN
+69729b8e15a86efc177a57afb7171dfc64add28c2fca8cf1507e34453ccb1470 ISRG Root X2 ['7.0'] ['routing.openstreetmap.de', 'valhalla1.openstreetmap.de', 'valhalla.openstreetmap.de', 'overpass-api.de', 'overpass.private.coffee', 'github.com', 'es.wikipedia.org', 'www.wikidata.org', 'commons.wikimedia.org', 'upload.wikimedia.org', 'api.open-meteo.com', 'www.ign.es', 'www.data.gouv.fr', 'static.data.gouv.fr', 'recherche-entreprises.api.gouv.fr']
+-----BEGIN CERTIFICATE-----
+MIICGzCCAaGgAwIBAgIQQdKd0XLq7qeAwSxs6S+HUjAKBggqhkjOPQQDAzBPMQsw
+CQYDVQQGEwJVUzEpMCcGA1UEChMgSW50ZXJuZXQgU2VjdXJpdHkgUmVzZWFyY2gg
+R3JvdXAxFTATBgNVBAMTDElTUkcgUm9vdCBYMjAeFw0yMDA5MDQwMDAwMDBaFw00
+MDA5MTcxNjAwMDBaME8xCzAJBgNVBAYTAlVTMSkwJwYDVQQKEyBJbnRlcm5ldCBT
+ZWN1cml0eSBSZXNlYXJjaCBHcm91cDEVMBMGA1UEAxMMSVNSRyBSb290IFgyMHYw
+EAYHKoZIzj0CAQYFK4EEACIDYgAEzZvVn4CDCuwJSvMWSj5cz3es3mcFDR0HttwW
++1qLFNvicWDEukWVEYmO6gbf9yoWHKS5xcUy4APgHoIYOIvXRdgKam7mAHf7AlF9
+ItgKbppbd9/w+kHsOdx1ymgHDB/qo0IwQDAOBgNVHQ8BAf8EBAMCAQYwDwYDVR0T
+AQH/BAUwAwEB/zAdBgNVHQ4EFgQUfEKWrt5LSDv6kviejM9ti6lyN5UwCgYIKoZI
+zj0EAwMDaAAwZQIwe3lORlCEwkSHRhtFcP9Ymd70/aTSVaYgLXTWNLxBo1BfASdW
+tL4ndQavEi51mI38AjEAi/V3bNTIZargCyzuFJ0nN6T5U6VR5CmD1/iQMVtCnwr1
+/q4AaOeMSQ+2b1tbFfLn
+-----END CERTIFICATE-----
+
+96bcec06264976f37460779acf28c5a7cfe8a3c0aae11a8ffcee05c0bddf08c6 ISRG Root X1 ['7.0'] ['nominatim.openstreetmap.org', 'www.openstreetmap.org', 'photon.komoot.io', 'raw.githubusercontent.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com', 'nap.dgt.es', 'infocar.dgt.es', 'analisis.datosabiertos.jcyl.es', 'public.opendatasoft.com', 'www.bison-fute.gouv.fr', 'tipi.bison-fute.gouv.fr', 'transport.data.gouv.fr']
+-----BEGIN CERTIFICATE-----
+MIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAw
+TzELMAkGA1UEBhMCVVMxKTAnBgNVBAoTIEludGVybmV0IFNlY3VyaXR5IFJlc2Vh
+cmNoIEdyb3VwMRUwEwYDVQQDEwxJU1JHIFJvb3QgWDEwHhcNMTUwNjA0MTEwNDM4
+WhcNMzUwNjA0MTEwNDM4WjBPMQswCQYDVQQGEwJVUzEpMCcGA1UEChMgSW50ZXJu
+ZXQgU2VjdXJpdHkgUmVzZWFyY2ggR3JvdXAxFTATBgNVBAMTDElTUkcgUm9vdCBY
+MTCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBAK3oJHP0FDfzm54rVygc
+h77ct984kIxuPOZXoHj3dcKi/vVqbvYATyjb3miGbESTtrFj/RQSa78f0uoxmyF+
+0TM8ukj13Xnfs7j/EvEhmkvBioZxaUpmZmyPfjxwv60pIgbz5MDmgK7iS4+3mX6U
+A5/TR5d8mUgjU+g4rk8Kb4Mu0UlXjIB0ttov0DiNewNwIRt18jA8+o+u3dpjq+sW
+T8KOEUt+zwvo/7V3LvSye0rgTBIlDHCNAymg4VMk7BPZ7hm/ELNKjD+Jo2FR3qyH
+B5T0Y3HsLuJvW5iB4YlcNHlsdu87kGJ55tukmi8mxdAQ4Q7e2RCOFvu396j3x+UC
+B5iPNgiV5+I3lg02dZ77DnKxHZu8A/lJBdiB3QW0KtZB6awBdpUKD9jf1b0SHzUv
+KBds0pjBqAlkd25HN7rOrFleaJ1/ctaJxQZBKT5ZPt0m9STJEadao0xAH0ahmbWn
+OlFuhjuefXKnEgV4We0+UXgVCwOPjdAvBbI+e0ocS3MFEvzG6uBQE3xDk3SzynTn
+jh8BCNAw1FtxNrQHusEwMFxIt4I7mKZ9YIqioymCzLq9gwQbooMDQaHWBfEbwrbw
+qHyGO0aoSCqI3Haadr8faqU9GY/rOPNk3sgrDQoo//fb4hVC1CLQJ13hef4Y53CI
+rU7m2Ys6xt0nUW7/vGT1M0NPAgMBAAGjQjBAMA4GA1UdDwEB/wQEAwIBBjAPBgNV
+HRMBAf8EBTADAQH/MB0GA1UdDgQWBBR5tFnme7bl5AFzgAiIyBpY9umbbjANBgkq
+hkiG9w0BAQsFAAOCAgEAVR9YqbyyqFDQDLHYGmkgJykIrGF1XIpu+ILlaS/V9lZL
+ubhzEFnTIZd+50xx+7LSYK05qAvqFyFWhfFQDlnrzuBZ6brJFe+GnY+EgPbk6ZGQ
+3BebYhtF8GaV0nxvwuo77x/Py9auJ/GpsMiu/X1+mvoiBOv/2X/qkSsisRcOj/KK
+NFtY2PwByVS5uCbMiogziUwthDyC3+6WVwW6LLv3xLfHTjuCvjHIInNzktHCgKQ5
+ORAzI4JMPJ+GslWYHb4phowim57iaztXOoJwTdwJx4nLCgdNbOhdjsnvzqvHu7Ur
+TkXWStAmzOVyyghqpZXjFaH3pO3JLF+l+/+sKAIuvtd7u+Nxe5AW0wdeRlN8NwdC
+jNPElpzVmbUq4JUagEiuTDkHzsxHpFKVK7q4+63SM1N95R1NbdWhscdCb+ZAJzVc
+oyi3B43njTOQ5yOf+1CceWxG1bQVs5ZufpsMljq4Ui0/1lvh+wjChP4kqKOJ2qxq
+4RgqsahDYVvTH9w7jXbyLeiNdd8XM2w9U/t7y0Ff/9yi0GE44Za4rF2LN9d11TPA
+mRGunUHBcnWEvgJBQl9nJEiU0Zsnvgc/ubhPgXRR4Xq37Z0j4r7g1SgEEzwxA57d
+emyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=
+-----END CERTIFICATE-----
+
+d95d0e8eda79525bf9beb11b14d2100d3294985f0c62d9fabd9cd999eccb7b1d HARICA TLS RSA Root CA 2021 ['10', '11', '12', '13', '7.0', '7.1', '8.0', '9'] ['www.cartociudad.es', 'pnoa.ign.es', 'datos.gob.es']
+-----BEGIN CERTIFICATE-----
+MIIFpDCCA4ygAwIBAgIQOcqTHO9D88aOk8f0ZIk4fjANBgkqhkiG9w0BAQsFADBs
+MQswCQYDVQQGEwJHUjE3MDUGA1UECgwuSGVsbGVuaWMgQWNhZGVtaWMgYW5kIFJl
+c2VhcmNoIEluc3RpdHV0aW9ucyBDQTEkMCIGA1UEAwwbSEFSSUNBIFRMUyBSU0Eg
+Um9vdCBDQSAyMDIxMB4XDTIxMDIxOTEwNTUzOFoXDTQ1MDIxMzEwNTUzN1owbDEL
+MAkGA1UEBhMCR1IxNzA1BgNVBAoMLkhlbGxlbmljIEFjYWRlbWljIGFuZCBSZXNl
+YXJjaCBJbnN0aXR1dGlvbnMgQ0ExJDAiBgNVBAMMG0hBUklDQSBUTFMgUlNBIFJv
+b3QgQ0EgMjAyMTCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBAIvC569l
+mwVnlskNJLnQDmT8zuIkGCyEf3dRywQRNrhe7Wlxp57kJQmXZ8FHws+RFjZiPTgE
+4VGC/6zStGndLuwRo0Xua2s7TL+MjaQenRG56Tj5eg4MmOIjHdFOY9TnuEFE+2uv
+a9of08WRiFukiZLRgeaMOVig1mlDqa2YUlhu2wr7a89o+uOkXjpFc5gH6l8Cct4M
+pbOfrqkdtx2z/IpZ525yZa31MJQjB/OCFks1mJxTuy/K5FrZx40d/JiZ+yykgmvw
+Kh+OC19xXFyuQnspiYHLA6OZyoieC0AJQTPb5lh6/a6ZcMBaD9YThnEvdmn8kN3b
+LW7R8pv1GmuebxWMevBLKKAiOIAkbDakO/IwkfN4E8/BPzWr8R0RI7VDIp4BkrcY
+AuUR0YLbFQDMYTfBKnya4dC6s1BG7oKsnTH4+yPiAwBIcKMJJnkVU2DzOFytOOqB
+AGMUuTNe3QvboEUHGjMJ+E20pwKmafTCWQWIZYVWrkvL4N48fS0ayOn7H6NhStYq
+E613TBoYm5EPWNgGVMWX+Ko/IIqmhaZ39qb8HOLubpQzKoNQhArlT4b4UEV4AIHr
+W2jjJo3Me1xR9BQsQL4aYB16cmEdH2MtiKrOokWQCPxrvrNQKlr9qEgYRtaQQJKQ
+CoReaDH46+0N0x3GfZkYVVYnZS6NRcUk7M7jAgMBAAGjQjBAMA8GA1UdEwEB/wQF
+MAMBAf8wHQYDVR0OBBYEFApII6ZgpJIKM+qTW8VX6iVNvRLuMA4GA1UdDwEB/wQE
+AwIBhjANBgkqhkiG9w0BAQsFAAOCAgEAPpBIqm5iFSVmewzVjIuJndftTgfvnNAU
+X15QvWiWkKQUEapobQk1OUAJ2vQJLDSle1mESSmXdMgHHkdt8s4cUCbjnj1AUz/3
+f5Z2EMVGpdAgS1D0NTsY9FVqQRtHBmg8uwkIYtlfVUKqrFOFrJVWNlar5AWMxaja
+H6NpvVMPxP/cyuN+8kyIhkdGGvMA9YCRotxDQpSbIPDRzbLrLFPCU3hKTwSUQZqP
+JzLB5UkZv/HywouoCjkxKLR9YjYsTewfM7Z+d21+UPCfDtcRj88YxeMn/ibvBZ3P
+zzfF0HvaO7AWhAw6k9a+F9sPPg4ZeAnHqQJyIkv3N3a6dcSFA1pj1bF1BcK5vZSt
+jBWZp5N99sXzqnTPBIWUmAD04vnKJGW/4GKvyMX6ssmeVkjaef2WdhW+o45WxLM0
+/L5H9MG0qPzVMIho7suuyWPEdr6sOBjhXlzPrjoiUevRi7PzKzMHVIf6tLITe7pT
+BGIBnfHAT+7hOtSLIBD6Alfm78ELt5BGnBkpjNxvoEppaZS3JGWg/6w/zgH7IS79
+aPib8qXPMThcFarmlwDB31qlpzmq6YR/PFGoOtmUW4y/Twhx5duoXNTSpv4Ao8YW
+xw/ogM4cKGR0GQjTQuPOAF1/sdwTsOEFy9EgqoZ0njnnkf3/W9b3raYvAwtt41dU
+63ZTGI0RmLo=
+-----END CERTIFICATE-----
+
+ebc5570c29018c4d67b1aa127baf12f703b4611ebc17b7dab5573894179b93fa AC RAIZ FNMT-RCM ['7.0', '7.1'] ['www.boe.es']
+-----BEGIN CERTIFICATE-----
+MIIFgzCCA2ugAwIBAgIPXZONMGc2yAYdGsdUhGkHMA0GCSqGSIb3DQEBCwUAMDsx
+CzAJBgNVBAYTAkVTMREwDwYDVQQKDAhGTk1ULVJDTTEZMBcGA1UECwwQQUMgUkFJ
+WiBGTk1ULVJDTTAeFw0wODEwMjkxNTU5NTZaFw0zMDAxMDEwMDAwMDBaMDsxCzAJ
+BgNVBAYTAkVTMREwDwYDVQQKDAhGTk1ULVJDTTEZMBcGA1UECwwQQUMgUkFJWiBG
+Tk1ULVJDTTCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBALpxgHpMhm5/
+yBNtwMZ9HACXjywMI7sQmkCpGreHiPibVmr75nuOi5KOpyVdWRHbNi63URcfqQgf
+BBckWKo3Shjf5TnUV/3XwSyRAZHiItQDwFj8d0fsjz50Q7qsNI1NOHZnjrDIbzAz
+WHFctPVrbtQBULgTfmxKo0nRIBnuvMApGGWn3v7v3QqQIecaZ5JCEJhfTzC8PhxF
+tBDXaEAUwED653cXeuYLj2VbPNmaUtu1vZ5Gzz3rkQUCwJaydkxNEJY7kvqcfw+Z
+374jNUUeAlz+taibmSXaXvMiwzn15Cou08YfxGyqxRxqAQVKL9LFwag0Jl1mpdIC
+IfkYtwb1TplvqKtMUejPUBjFd8g5CSxJkjKZqLsXF3mwWsXmo8RZZUc1g16p6DUL
+mbvkzSDGm0oGObVo/CK67lWMK07q87Hj/LaZmtVC+nFNCM+HHmpxffnTtOmlcYF7
+wk5HlqX2doWjKI/pgG6BU6VtX7hI+cL5NqYuSf+4lsKMB7ObiFj86xsc3i1w4peS
+MKGJ47xVqCfWS+2QrYv6YyVZLag13cqXM7zlzced0ezvXg5KkAYmY6252TUtB7p2
+ZSysV4999AeU14ECll2jB0nVetBX+RvnU0Z1qrB5QstocQjpYL05ac70r8NWQMet
+UqIJ5G+GR4of6ygnXYMgrwTJbFaai0b1AgMBAAGjgYMwgYAwDwYDVR0TAQH/BAUw
+AwEB/zAOBgNVHQ8BAf8EBAMCAQYwHQYDVR0OBBYEFPd9xf3E6Jobd2Sn9R2gzL+H
+YJptMD4GA1UdIAQ3MDUwMwYEVR0gADArMCkGCCsGAQUFBwIBFh1odHRwOi8vd3d3
+LmNlcnQuZm5tdC5lcy9kcGNzLzANBgkqhkiG9w0BAQsFAAOCAgEAB5BK3/MjTvDD
+nFFlm5wioooMhfNzKWtN/gHiqQxjAb8EZ6WdmF/9ARP67Jpi6Yb+tmLSbkyU+8B1
+RXxlDPiyN8+sD8+Nb/kZ94/sHvJwnvDKuO+3/3Y3dlv2bojzr2IyIpMNOmqOFGYM
+LVN0V2Ue1bLdI4E7pWYjJ2cJj+F3qkPNZVEI7VFY/uY5+ctHhKQV8Xa7pO6kO8Rf
+77IzlhEYt8llvhjho6Tc+hj507wTmzl6NLrTQfv6MooqtyuGC2mDOL7Nii4LcK2N
+JpLuHvUBKwrZ1pebbuCoGRw6IYsMHkCtA+fdZn71uSANA+iW+YJF1DngoABd15jm
+fZ5nc8OaKveri6E6FO80vFIOiZiaBECEHX5FaZNXzuvO+FB8TxxuBEOb+dY7Ixjp
+6o7RTUaN8Tvkasq6+yO3m/qZASlaWFot4/nUbQ4mrcFuNLwy+AwF+mWj2zs3gyLp
+1txyM/1d8iC9djwj2ij3+RvrWWTV3F9yfiD8zYm1kGdNYno/Tq0dwzn+evQoFt9B
+9kiABdcPUXmsEKvU7ANm5mqwujGSQkBqvjrTcuFqN1W8rB2Vt2lh8kORdOag0wok
+RqEIr9baRRmW1FMdW4R58MD3R++Lj8UGrp1MYp3/RgT408m2ECVAdf4WqslKYIYv
+uu8wd+RU4riEmViAqhOLUTpPSPaLtrM=
+-----END CERTIFICATE-----
+
+2cabeafe37d06ca22aba7391c0033d25982952c453647349763a3ab5ad6ccf69 GlobalSign ['7.0', '7.1', '8.0', '9'] ['analisi.transparenciacatalunya.cat']
+-----BEGIN CERTIFICATE-----
+MIIFgzCCA2ugAwIBAgIORea7A4Mzw4VlSOb/RVEwDQYJKoZIhvcNAQEMBQAwTDEg
+MB4GA1UECxMXR2xvYmFsU2lnbiBSb290IENBIC0gUjYxEzARBgNVBAoTCkdsb2Jh
+bFNpZ24xEzARBgNVBAMTCkdsb2JhbFNpZ24wHhcNMTQxMjEwMDAwMDAwWhcNMzQx
+MjEwMDAwMDAwWjBMMSAwHgYDVQQLExdHbG9iYWxTaWduIFJvb3QgQ0EgLSBSNjET
+MBEGA1UEChMKR2xvYmFsU2lnbjETMBEGA1UEAxMKR2xvYmFsU2lnbjCCAiIwDQYJ
+KoZIhvcNAQEBBQADggIPADCCAgoCggIBAJUH6HPKZvnsFMp7PPcNCPG0RQssgrRI
+xutbPK6DuEGSMxSkb3/pKszGsIhrxbaJ0cay/xTOURQh7ErdG1rG1ofuTToVBu1k
+ZguSgMpE3nOUTvOniX9PeGMIyBJQbUJmL025eShNUhqKGoC3GYEOfsSKvGRMIRxD
+aNc9PIrFsmbVkJq3MQbFvuJtMgamHvm566qjuL++gmNQ0PAYid/kD3n16qIfKtJw
+LnvnvJO7bVPiSHyMEAc4/2ayd2F+4OqMPKq0pPbzlUoSB239jLKJz9CgYXfIWHSw
+1CM69106yqLbnQneXUQtkPGBzVeS+n68UARjNN9rkxi+azayOeSsJDa38O+2HBNX
+k7besvjihbdzorg1qkXy4J02oW9UivFyVm4uiMVRQkQVlO6jxTiWm05OWgtH8wY2
+SXcwvHE35absIQh1/OZhFj931dmRl4QKbNQCTXTAFO39OfuD8l4UoQSwC+n+7o/h
+bguyCLNhZglqsQY6ZZZZwPA1/cnaKI0aEYdwgQqomnUdnjqGBQCe24DWJfncBZ4n
+WUx2OVvq+aWh2IMP0f/fMBH5hc8zSPXKbWQULHpYT9NLCEnFlWQaYw55PfWzjMpY
+rZxCRXluDocZXFSxZba/jJvcE+kNb7gu3GduyYsRtYQUigAZcIN5kZeR1Bonvzce
+MgfYFGM8KEyvAgMBAAGjYzBhMA4GA1UdDwEB/wQEAwIBBjAPBgNVHRMBAf8EBTAD
+AQH/MB0GA1UdDgQWBBSubAWjkxPioufi1xzWx/B/yGdToDAfBgNVHSMEGDAWgBSu
+bAWjkxPioufi1xzWx/B/yGdToDANBgkqhkiG9w0BAQwFAAOCAgEAgyXt6NH9lVLN
+nsAEoJFp5lzQhN7craJP6Ed41mWYqVuoPId8AorRbrcWc+ZfwFSY1XS+wc3iEZGt
+Ixg93eFyRJa0lV7Ae46ZeBZDE1ZXs6KzO7V33EByrKPrmzU+sQghoefEQzd5Mr61
+55wsTLxDKZmOMNOsIeDjHfrYBzN2VAAiKrlNIC5waNrlU/yDXNOd8v9EDERm8tLj
+vUYAGm0CuiVdjaExUd1URhxN25mW7xocBFymFe944Hn+Xds+qkxV/ZoVqW/hpvvf
+cDDpw+5CRu3CkwWJ+n1jez/QcYF8AOiYrg54NMMl+68KnyBr3TsTjxKM4kEaSHpz
+oHdpx7Zcf4LIHv5YGygrqGytXm3ABdJ7t+uA/iU3/gKbaKxCXcPu9czc8FB10jZp
+nOZ7BN9uBmm23goJSFmH63sUYHpkqmlD75HHTOwY3WzvUy2MmeFe8nI+z1TIvWfs
+pA9MRf/TuTAjB0yPEL+GltmZWrSZVxykzLsViVO6LAUP5MSeGbEYNNVMnbrt9x+v
+JJUEeKgDu+6B5dpffItKoZB0JaezPkvILFa9x8jvOOJckvB595yEunQtYQEgfn7R
+8k8HWV+LLUNS60YMlOH1Zkd5d9VUWx+tJDfLRVpOoERIyNiwmcUVhAn21klJwGW4
+5hpxbqCo8YLoRT5s1gLXCmeDBVrJpBA=
+-----END CERTIFICATE-----
+
