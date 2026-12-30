@@ -383,9 +383,14 @@ export function ranked(q: Tokens, raw: string, lists: Place[][], near: LngLat | 
    * Una errata con contexto: «perfumeria villalun» es la Perfumería Villalón de esta calle, y no un pueblo de Georgia que se parece. Vale para lo
    * que está al lado (o en la población dicha), si no sobra ni falta ninguna palabra y no hay aquí, ni es conocido, algo que se llame justo así.
    */
-  const slipped = (x: Fit) => (x.here || (!tail && x.dMe < 15000)) && !x.m.exact && (x.m.fuzzy || x.m.missing.length > 0) && !x.m.lost.length && !x.extra.length && !x.other && x.m.score >= 0.6, rightHere = fits.some((x) => x.m.exact && !x.m.fuzzy && (x.here || x.dMe < 30000 || (x.p.imp ?? 0) >= 0.35)) || numbered
+  const by = (x: Fit) => (x.here || (!tail && x.dMe < 15000)) && !x.m.lost.length && !x.extra.length && !x.other, slipped = (x: Fit) => by(x) && !x.m.exact && (x.m.fuzzy || x.m.missing.length > 0) && x.m.score >= 0.6;
+  /** Con pocas letras, una errata no dice nada de lo conocido que queda lejos: «coreo» no es el Titanic. Si lo conoce todo el mundo basta alguna menos: «Brailia» */
+  const letters = q.key.join('').length, longFor = (p: Place) => letters >= ((p.imp ?? 0) >= 0.85 ? 7 : 8);
+  const rightHere = fits.some((x) => x.m.exact && !x.m.fuzzy && (x.here || x.dMe < 30000 || (x.p.imp ?? 0) >= 0.35)) || numbered
+    // Aquí hay uno que suena igual («caffetin» y «Cafetín») o que empieza justo por lo escrito («el barbap», El Barbapedana): entonces no es una errata
+    || fits.some((x) => by(x) && x.m.complete && !x.m.fuzzy && !x.m.missing.length)
     // «Alhanbra» o «Sagrada Famila» son las conocidas, aunque aquí haya un bar que se llame igual
-    || (q.key.join('').length >= 8 && fits.some((x) => (x.p.imp ?? 0) >= 0.6 && x.m.complete && !x.m.guess && !x.m.lost.length && x.m.score >= 0.75 && (!x.extra.length || x.typed || x.almost))), anySlip = !rightHere && fits.some(slipped);
+    || fits.some((x) => (x.p.imp ?? 0) >= 0.6 && longFor(x.p) && x.m.complete && !x.m.guess && !x.m.lost.length && x.m.score >= 0.75 && (!x.extra.length || x.typed || x.almost)), anySlip = !rightHere && fits.some(slipped);
   const cleanHome = !home0 || fits.some((x) => x.m.exact && !x.m.fuzzy && (x.p.live?.cc && x.p.live.cc !== 'ZZ' ? x.p.live.cc : countryAt(x.p.at) ?? home0) === home0);
   /** Hay sitios que se llaman justo así: los que solo se parecen, por conocidos que sean, van detrás. «Porto Fino» no es Porto Alegre-Salgado Filho */
   const just = fits.filter((x) => (x.m.exact || x.typed) && !x.m.fuzzy && !x.m.guess), clean = just.some((x) => (x.here || !near || x.dMe < 1.5e6 || (x.p.imp ?? 0) >= 0.35));
@@ -415,7 +420,7 @@ export function ranked(q: Tokens, raw: string, lists: Place[][], near: LngLat | 
       // Se ha dicho qué es, y esto es otra cosa
       if (fit.other && !m.exact) s -= 0.8;
       // (salvo que sea de aquí al lado y el que se llama justo así, de otro país)
-      if ((m.fuzzy || m.guess) && !m.exact && !((slip || (m.fuzzy && (p.imp ?? 0) >= 0.6 && q.key.join('').length >= 8)) && !cleanHome) && (clean || (just.length && (m.guess || dMe > 100000)))) s -= 1.6;
+      if ((m.fuzzy || m.guess) && !m.exact && !((slip || (m.fuzzy && (p.imp ?? 0) >= 0.6 && longFor(p))) && !cleanHome) && (clean || (just.length && (m.guess || dMe > 100000)))) s -= 1.6;
       if (near) {
         // Por nombre, la cercanía ayuda a desempatar pero no gana a un nombre exacto lejano
         s += 0.9 / (1 + dMe / 15000) + 0.4 / (1 + dMe / 150000);
@@ -468,7 +473,7 @@ export function ranked(q: Tokens, raw: string, lists: Place[][], near: LngLat | 
       // Lo que se presenta como «es esto»: están todas las palabras (también las siglas) y, si ha habido que adivinar
       // una o corregir erratas, es de por aquí o conocido. Lo demás se enseña como parecido.
       // (de lo conocido que queda lejos, una palabra corta con una errata no dice nada: «coreo» no es el Titanic)
-      const vagueSlip = (m.fuzzy || (m.guess && anySlip)) && !here && dMe > 100000 && q.key.join('').length < 8;
+      const vagueSlip = (m.fuzzy || (m.guess && anySlip)) && !here && dMe > 100000 && !longFor(p);
       if (vagueSlip) s -= 1;
       const known = ((p.imp ?? 0) >= 0.35 && !vagueSlip) || here || dMe < 100000;
       const missed = m.missing.length > 0 && !slip && !(alone && known && m.missing.length < 2 && m.inName === most);
@@ -677,28 +682,32 @@ export async function placeNamed(env: Env, name: string, near: LngLat | null, si
 export const geoOf = (towns: Gazetteer | null, other: OtherNames | null = null): Geo => ({ ...(other && towns && other.for[0] === towns.size ? { called: (n) => calledSo(towns, other, n) } : {}), towns, country: countryNamed, countryAbroad, countryName, region: (n) => regionNamed(n) ?? towns?.regions?.named(n)[0] ?? null });
 function bentAbroad(o: OtherNames | null, towns: Gazetteer, f: string, cut: number): Town | null {
   if (!o || f.length - cut < 4) return null;
-  const head = f.slice(0, f.length - cut), l = o.cities(head, true).map((i) => towns.town(i)).filter((x) => x.pop >= 100000 || x.links >= 80); return l.sort((a, b) => b.links - a.links)[0] ?? null;
+  // Con pocas letras seguras, el nombre entero y una terminación («Rzymie», Rzym); con más, puede cambiar el final («Barceloně»)
+  const head = f.slice(0, f.length - cut), l = o.cities(head, true, 60, head.length < 5 ? 0 : head.length < 7 ? 2 : 3).map((i) => towns.town(i)).filter((x) => x.pop >= 100000 || x.links >= 80); return l.sort((a, b) => b.links - a.links)[0] ?? null;
 }
 /** Para lo que se escribe en otros idiomas (tongues.ts): si algo es una población, una región o un país, y con qué nombre buscarlo. */
 export const placesIn = (towns: Gazetteer | null, home: string, g: Geo, other: OtherNames | null = null): Context => ({
   home,
   country: (n, l, bends) => { const cc = g.countryAbroad?.(n, l, bends); return cc ? g.countryName(cc) : null; },
-  place: (n, { bends, sure, ends, land }) => {
+  place: (n, { bends, sure, ends, land, size, in: cc }) => {
     if (!towns) return sure ? n : null;
+    if (cc) { const c = g.country(n) ?? g.countryAbroad?.(n) ?? (g.region?.(n) as { cc?: string } | null)?.cc; return c === cc || towns.named(n).some((t) => t.cc === cc) || (other && other.for[0] === towns.size && cityIds(other, n).some((i) => towns.town(i).cc === cc)) ? n : null; }
     if (g.country(n) || (sure && (g.countryAbroad?.(n) || g.region?.(n)))) return n;
-    const known = (t: Town) => sure || ends !== undefined || t.pop >= 100000 || t.links >= 80 || (t.cc === home && t.pop >= 5000), big = (l: Town[]) => l.sort((a, b) => b.links - a.links)[0];
+    const known = (t: Town) => t.links >= 80 || (t.pop >= 100000 && (size !== 2 || t.cc === home)) || (size !== 2 && ((sure && !size) || (t.cc === home && t.pop >= 5000) || (ends !== undefined && (t.cc === (land ?? home) || t.pop >= 50000 || t.links > 40)))), big = (l: Town[]) => l.sort((a, b) => b.links - a.links)[0];
     if (towns.named(n).some(known)) return n;
     // Como se llama en las demás lenguas: «Siviglia», «서울»
     const o = other && other.for[0] === towns.size ? other : null, there = o && big(cityIds(o, n).map((i) => towns.town(i)).filter(known));
     if (there) return there.name;
-    if (o && sure && towns.regions) { const i = o.regions(n)[0]; if (i !== undefined) return towns.regions.at(i).name; }
+    // De una región de fuera no se sabe si es conocida: «Albergo al Lago» no está en la de Lac, en el Chad
+    if (o && sure && towns.regions) { const r = o.regions(n).map((i) => towns.regions!.at(i)).find((x) => !size || x.cc === home); if (r) return r.name; }
     // «Krakowie», «Барселоне»: la que cambia menos letras al final, en cualquiera de sus nombres
     if (bends || ends !== undefined) { const f = fold(n), short = ends !== undefined; for (const own of [true, false]) for (let cut = short ? 0 : 1; cut <= (bends ? 5 : ends!); cut++) { const t = towns.bent(f, cut, land ?? home, own ? 0 : short ? 5 : 4) ?? (own || (short && f.length - cut < 5) ? null : bentAbroad(o, towns, f, cut)); if (t) return t.name; } }
     return null;
   },
 });
-/** En chino, japonés y coreano se escribe la ciudad sin su «ciudad»: 大阪 es 大阪市 y 부산, 부산광역시. */
-const cityIds = (o: OtherNames, n: string) => { const l = o.cities(n); return l.length || n.length < 2 || !/[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(n) ? l : o.cities(n, true, 12); };
+/** En chino, japonés y coreano se escribe la ciudad sin su «ciudad»: 大阪 es 大阪市 y 부산, 부산광역시. Y en cualquiera, sin su segundo nombre: תל אביב, sin «Yafo». */
+const ADMIN = ['市', '府', '都', '县', '縣', '県', '区', '區', '町', '村', '시', '특별시', '광역시', '특별자치시', '군', '구'];
+const cityIds = (o: OtherNames, n: string) => { const l = o.cities(n); return l.length || n.length < 2 ? l : /[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(n) ? ADMIN.flatMap((x) => o.cities(n + x)) : FOREIGN.test(n) ? o.wider(n) : []; };
 /** Una ciudad o una región por el nombre que tiene en otra lengua. */
 function calledSo(towns: Gazetteer, o: OtherNames, n: string): Where | null {
   const c = cityIds(o, n).map((i) => towns.town(i)).sort((a, b) => b.links - a.links)[0]; if (c) return { kind: 'place', name: c.name, cc: c.cc, at: c.at };
@@ -927,7 +936,9 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
    * de un país con paquete se trae su ficha de allí, que es más completa.
    */
   const famous = async (after?: Promise<unknown>) => {
-    const enough = () => state(false).hits.some((p) => p.quality !== 'partial' && ((p.imp ?? 0) >= 0.5 || (p.quality === 'exact' && near && dist(p.at, near) < 30000)));
+    // (un pueblo está en cincuenta Wikipedias, y no por eso es más conocido que la Alhambra: el Alhambra de Ciudad Real no basta)
+    const fame = (p: Place) => (p.imp ?? 0) * (PLACE_KINDS.has(p.kind ?? '') && p.kind !== 'Ciudad' ? 0.45 : 1);
+    const enough = () => state(false).hits.some((p) => p.quality !== 'partial' && (fame(p) >= 0.5 || (p.quality === 'exact' && near && dist(p.at, near) < 30000)));
     if (!env.atlas || addressLike || intent.kind !== 'name' || signal?.aborted || enough()) return;
     await ask('lugares', async () => {
       const l = (await env.atlas!.byName(q, { ccs: ['ZZ'], at: null, signal, limit: 12, slip: true })).places.filter((p) => (p.imp ?? 0) >= 0.5 && namesOf(p).some((n) => match(q, n).complete)).slice(0, 3);

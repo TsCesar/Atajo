@@ -1,6 +1,7 @@
 import type { LngLat } from '../util/geo.ts';
 import { lang } from '../i18n/index.ts';
 import { CATEGORIES } from './catalog.ts';
+import { centreOf, isSide } from './centre.ts';
 import { fold } from './text.ts';
 import { NOT_A_SLIP, roadIn, saidAt, sensesOf, typeLike, type Sense } from './sense.ts';
 import { inSpanish, wholeIn, type Context } from './tongues.ts';
@@ -156,7 +157,7 @@ const typedOf = (f: Found, named = f.cat.named ?? false): NonNullable<Intent['ty
  * Si lo escrito está en otro idioma, dicho en español. Con la interfaz en español, lo que ya empieza por un tipo de sitio en español se queda como está,
  * salvo que lleve un matiz de otra lengua («farmacias near me»); con la interfaz en otro idioma, manda ese.
  */
-function translated(said: string, x?: Context): { text: string; unsure?: boolean } {
+function translated(said: string, x?: Context): { text: string; unsure?: boolean; name?: string } {
   if (lang === 'es') {
     if (typeOf(said)) return { text: said };
     if (VISIT.test(fold(said))) { const v = inSpanish(said, x); return v && /^qué ver/.test(v.text) && v.own ? v : { text: said }; }
@@ -253,6 +254,8 @@ export function parseIntent(raw: string, x?: Context): Intent {
     if (l.length && !/\d/.test(clean)) out.bare = l;
   }
   out.text = out.kind === 'name' ? clean.replace(/\s+(cerca de m[ií]|cerca de aqu[ií]|por aqu[ií]|abiert[oa]s?( ahora)?)$/i, '') : f?.words ?? words;
+  // «Lleida airport» se busca por su nombre tal como se ha escrito, y si no lo hay, el tipo de sitio en esa población
+  if (told.name) return { ...out, kind: 'name', where: undefined, text: told.name, ...(out.typed ? { typed: { ...out.typed, plural: false, prep: '' } } : {}) };
   return out;
 }
 
@@ -274,22 +277,32 @@ interface Towns {
   named(name: string): { cc: string; pop: number }[];
   best(name: string, near: LngLat | null, cc?: string | null): { name: string; at: LngLat; cc: string; pop: number; links: number } | null;
   tail(text: string, near: LngLat | null, nearCc?: string | null): { town: { name: string; at: LngLat; cc: string; whole?: { name: string } }; head: string; country?: string } | null;
+  /** la población en la que se está */ mine?(p: LngLat): { name: string; at: LngLat; cc: string } | null;
 }
 export interface Geo { towns: Towns | null; country(name: string): string | null; /** en cualquier idioma: solo si se sabe que es un sitio */ countryAbroad?(name: string, lang?: string, bends?: boolean): string | null; /** una ciudad o una región, por su nombre en otra lengua */ called?(name: string): Where | null; countryName(cc: string): string; /** provincia o comunidad de aquí con ese nombre */ region?(name: string): { name: string; cc: string } | null }
 
+/** Grados entre dos puntos, los de latitud: medio son unos 55 km. */
+const far = (a: LngLat, b: LngLat) => Math.hypot((b[0] - a[0]) * Math.cos((a[1] * Math.PI) / 180), b[1] - a[1]);
 /** Un sitio donde buscar, por su nombre: una población («Roma», «León, México»), una región o un país. */
 export function placeWhere(name: string, near: LngLat | null, home: string, g: Geo, sure = true): Where | null {
+  // «En el centro», «por el casco antiguo de León»: la población, que se busca desde su centro. Sin decir cuál, la de aquí
+  const core = centreOf(name);
+  if (core?.of) { const w = placeWhere(core.of, near, home, g, sure); if (w) return w; }
+  else if (core) { const t = near && g.towns?.mine?.(near); return t ? { kind: 'place', name: t.name, cc: t.cc, at: t.at } : null; }
   const cc = g.country(name) ?? (sure ? g.countryAbroad?.(name) ?? null : null), own = cc && cc !== home ? g.towns?.best(name, near, home) : null;
   // «Castillos de Escocia» no son los de todo el Reino Unido: lo que además de decirse por el país es una región suya, es la región
   const part = cc ? g.region?.(name) : null;
   if (part && part.cc === cc && fold(part.name) === fold(name) && fold(g.countryName(cc!)) !== fold(name)) return { kind: 'region', name: part.name, cc: part.cc };
   // «Restaurantes en México» es el país; «bares en Granada», desde España, la ciudad y no la isla del Caribe
   if (cc && !(own && own.pop >= 20000)) return { kind: 'country', cc, name: g.countryName(cc) };
+  // «Hotel Sur», «Aldi Süd», «Farmacia Central»: ninguno está en la Provincia del Sur de Zambia. Solo vale si es de por aquí
+  if (isSide(name)) { const r = g.region?.(name), t = g.towns?.best(name, near, home); return r?.cc === home ? { kind: 'region', name: r.name, cc: r.cc } : t && near && far(near, t.at) < 0.5 ? { kind: 'place', name: t.name, cc: t.cc, at: t.at } : null; }
   const town = g.towns?.best(name, near, home) ?? null, any = g.towns?.best(name, near) ?? null, found = g.region?.(name) ?? null;
   // «Toscana» o «Florida» son esas regiones; «Victoria», antes que un estado de Australia, una población de aquí o una ciudad grande
   const reg = found && found.cc !== home && ((town && fold(town.name) === fold(name)) || (any && any.pop >= 100000)) ? null : found;
   // «Asturias» o «Bizkaia» no son poblaciones; «León» o «Madrid» son, antes que nada, la ciudad
-  const city = reg && (reg.cc === home ? town : g.towns?.best(name, near, reg.cc));
+  // (y Jerusalén, la ciudad y no su distrito, sea del país que sea la ficha)
+  const twin = reg?.cc === home && !town && any && any.pop >= 100000 && near && far(near, any.at) < 2 ? any : null, city = reg && (reg.cc === home ? town ?? twin : g.towns?.best(name, near, reg.cc));
   if (reg && !(city && city.pop >= 20000)) return { kind: 'region', name: reg.name, cc: reg.cc };
   // La de aquí manda, salvo que sea una aldea y fuera haya una ciudad de verdad («Roma» no es la pedanía de al lado)
   const best = town && any && any !== town && any.pop > 200000 && town.pop < 5000 && town.links < 60 ? any : town ?? any;
@@ -318,7 +331,7 @@ export function settle(i: Intent, near: LngLat | null, home: string, g: Geo): In
  */
 function stray(w: Where | null, t: NonNullable<Intent['typed']>, near: LngLat | null, home: string, g: Geo): boolean {
   if (w?.kind !== 'place' || !w.cc || w.cc === home || t.prep !== 'de') return false;
-  if (near && w.at && Math.hypot((w.at[0] - near[0]) * Math.cos((near[1] * Math.PI) / 180), w.at[1] - near[1]) < 1.5) return false;
+  if (near && w.at && far(near, w.at) < 1.5) return false;
   return (g.towns!.best(w.name, near, w.cc)?.pop ?? 0) < (t.plural ? 20000 : 200000);
 }
 
@@ -367,6 +380,8 @@ function settled(i: Intent, near: LngLat | null, home: string, g: Geo): Intent {
     return at ? { ...i, where: at } : /^\s*turismo\b/i.test(i.raw) ? { ...i, visit: undefined, family: undefined, kind: 'name', where: undefined, text: i.raw.trim() } : i;
   }
   const t = i.typed;
+  // «Bares cerca del centro», «parking junto al centro de Burgos»
+  if (i.where?.kind === 'landmark' && centreOf(i.where.name) && !typeAt(fold(i.where.name).replace(ARTICLE, ''))) { const w = placeWhere(i.where.name, near, home, g); if (w) return settled({ ...i, where: w }, near, home, g); }
   // «El Barco de Ávila», «Baños de Montemayor»: todo lo escrito es el nombre de una población, y no un tipo de sitio en otra
   if (i.kind === 'category' && t?.rest && !i.brand && g.towns) {
     const said = i.raw.trim().replace(/^[¿¡\s]+|[?!\s]+$/g, '').replace(LEAD, '').trim();
@@ -380,18 +395,19 @@ function settled(i: Intent, near: LngLat | null, home: string, g: Geo): Intent {
     if (w && t?.prep === 'de' && LANDMARK(t.category)) return { ...i, kind: 'name', where: undefined, text: i.raw.trim(), ...(w.kind === 'place' && w.cc !== home ? {} : { also: { ...i, where: w } }) };
     if (w) return { ...i, where: w };
     // Con «de» y sin que nada se llame así es un nombre propio; con «en», un barrio o una aldea que habrá que buscar
-    return (t?.prep === 'de' || t?.weak) && g.towns ? { ...i, kind: 'name', where: undefined, text: i.raw.trim() } : i;
+    // (y «gasolineras en el norte» no dice de dónde: se enseñan las de aquí, diciendo que eso no se ha entendido)
+    return (t?.prep === 'de' || t?.weak || (t && isSide(i.where.name))) && g.towns ? { ...i, kind: 'name', where: undefined, text: i.raw.trim() } : i;
   }
   if (!t || i.where || !g.towns) return i;
   // Sin preposición solo cuenta una población conocida o de cerca: «Bodegas Torres» no son las de un pueblo llamado Torres
-  const known = g.towns.tail(`sitio ${t.rest}`, near, home), whole = known?.head === 'sitio' || !!g.country(t.rest) || !!g.region?.(t.rest);
+  const known = g.towns.tail(`sitio ${t.rest}`, near, home), core = centreOf(t.rest), whole = known?.head === 'sitio' || !!core || !!g.country(t.rest) || !!g.region?.(t.rest);
   const w = t.prep || whole ? placeWhere(t.rest, near, home, g, !!t.prep) : null;
   if (!w) return i;
   // «Hospital de León», «Teatro de la Ópera»: con «de», un edificio con nombre
   if (t.prep === 'de' && !t.plural && t.named) return i;
   const ask: Intent = { ...i, kind: 'category', category: t.category, ...(t.cuisine ? { cuisine: t.cuisine } : {}), where: w, text: t.words };
   // «Recambios Astorga» o «Viajes Toledo» suelen ser el nombre del negocio; «farmacias Astorga», no
-  if (t.prep || (t.plural && !FIRM_NAME(t.category))) return ask;
+  if (t.prep || (t.plural && (core || !FIRM_NAME(t.category))) || (core && /^(?:por|en) /.test(t.rest))) return ask;
   // En singular y sin preposición puede ser su nombre: «Hotel Madrid», «Bar León»
   return { ...i, also: ask };
 }

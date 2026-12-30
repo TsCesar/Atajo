@@ -52,6 +52,8 @@ class MapView {
   private puck!: Marker;
   private puckEl!: HTMLElement;
   private marks: Marker[] = [];
+  /** Las etiquetas de las rutas, la elegida primero, y dónde puede ir cada una: de más a menos separada de las demás rutas. */
+  private tags: { m: Marker; at: LngLat[] }[] = [];
   private stopMarks: Marker[] = [];
   follow: Follow = 'none';
   onFollow: (f: Follow) => void = () => {};
@@ -147,6 +149,7 @@ class MapView {
       this.moved = moving;
     });
     map.on('moveend', this.settle);
+    map.on('moveend', this.spread);
     map.once('idle', () => this.trial(map));
     const touch = (e: TouchEvent) => { this.fingers = e.touches.length; this.touched = performance.now(); if (!this.fingers) { this.wake(); this.settle(); } };
     for (const k of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const) map.getCanvasContainer().addEventListener(k, touch, { passive: true });
@@ -195,7 +198,8 @@ class MapView {
       this.wake();
     };
     // Arrastrando el borde de una ventana llegan decenas de medidas por segundo: se rehace el mapa a un ritmo que el equipo aguante, y siempre con la última
-    this.refit = () => { if (timer) return; const wait = Math.max(90, this.cpu * 2.5) - (performance.now() - last); if (wait <= 0) go(); else timer = window.setTimeout(go, wait); };
+    // (con tope: en uno que tardase dos segundos en dibujar, el mapa se quedaba cinco con la medida de antes)
+    this.refit = () => { if (timer) return; const wait = Math.min(500, Math.max(90, this.cpu * 2.5)) - (performance.now() - last); if (wait <= 0) go(); else timer = window.setTimeout(go, wait); };
     new ResizeObserver(() => this.refit()).observe(el);
     addEventListener('resize', () => this.refit());
   }
@@ -353,7 +357,7 @@ class MapView {
 
   showRoutes(routes: Route[], sel: number, stops: { at: LngLat; icon: string }[] = []) {
     for (const m of this.marks) m.remove();
-    this.marks = [];
+    this.marks = []; this.tags = [];
     const r = routes[sel];
     this.put('alts', routes.flatMap((x, i) => (i === sel ? [] : [line(x.line.coords, { i })])));
     this.drawRoute(r ?? null);
@@ -366,10 +370,33 @@ class MapView {
           e.stopPropagation();
           this.h.route(i);
         };
-        this.marks.push(new Marker({ element: el, anchor: 'bottom', offset: [0, -6] }).setLngLat(apart(x, routes.filter((_, k) => k !== i))).addTo(this.map));
+        const at = apart(x, routes.filter((_, k) => k !== i)), m = new Marker({ element: el, anchor: 'bottom', offset: [0, -6] }).setLngLat(at[0]).addTo(this.map);
+        this.marks.push(m); this.tags[i === sel ? 'unshift' : 'push']({ m, at });
       });
     this.showStops(stops);
+    this.spread();
   }
+
+  /**
+   * Que ninguna etiqueta tape a otra ni a los puntos de la ruta: en una pantalla pequeña, dos rutas que van juntas ponían las suyas una encima de la otra.
+   * Cada una va encima de su punto más separado; si ahí no cabe, encima de otro, y si no, al lado o debajo.
+   */
+  private spread = () => {
+    if (this.tags.length < 2 || this.covered) return;
+    const box = (m: Marker, p: LngLat, [x, y]: number[]) => { const el = m.getElement(), s = this.map.project(p), w = el.offsetWidth / 2 + 2; return [s.x + x - w, s.y + y - el.offsetHeight - 2, s.x + x + w, s.y + y + 2]; };
+    const pad = this.pad(), c = this.map.getContainer(), had = this.stopMarks.map((m) => box(m, m.getLngLat().toArray() as LngLat, [0, 0]));
+    // Tampoco debajo de los paneles, de los botones de la derecha ni de la línea de créditos
+    const out = (b: number[]) => (b[0] < pad.left + 4 || b[1] < pad.top + 2 || b[2] > c.clientWidth - pad.right - 66 || b[3] > c.clientHeight - pad.bottom - 26 ? 400 : 0);
+    for (const t of this.tags) {
+      const { offsetWidth: w, offsetHeight: h } = t.m.getElement(); let best = t.at[0], off = [0, -6], least = Infinity;
+      for (const o of [[0, -6], [-w / 2 - 8, h / 2], [w / 2 + 8, h / 2], [0, h + 8]]) for (const p of t.at) {
+        if (!least) break;
+        const b = box(t.m, p, o), over = out(b) + had.reduce((a, q) => a + Math.max(0, Math.min(b[2], q[2]) - Math.max(b[0], q[0])) * Math.max(0, Math.min(b[3], q[3]) - Math.max(b[1], q[1])), 0);
+        if (!over || over < least - 20) { least = over; best = p; off = o; }
+      }
+      t.m.setOffset(off as [number, number]).setLngLat(best); had.push(box(t.m, best, off));
+    }
+  };
 
   showStops(stops: { at: LngLat; icon: string }[]) {
     for (const m of this.stopMarks) m.remove();
@@ -758,18 +785,16 @@ function circle(at: LngLat, r: number) {
   return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } };
 }
 
-/** Punto de la ruta más separado de las demás: ahí su etiqueta no se confunde. */
-function apart(r: Route, others: Route[]): LngLat {
-  let best = r.line.at(r.line.length / 2).p, bd = -1;
+/** Los puntos de la ruta donde su etiqueta no se confunde con las demás, empezando por el más separado de ellas. */
+function apart(r: Route, others: Route[]): LngLat[] {
+  const l: { p: LngLat; d: number; far: number }[] = [];
   for (let i = 3; i <= 17; i++) {
-    const p = r.line.at((r.line.length * i) / 20).p;
-    const d = Math.min(...others.map((o) => o.line.project(p)?.off ?? 0), 4000) - Math.abs(i - 10) * 4;
-    if (d > bd) {
-      bd = d;
-      best = p;
-    }
+    const p = r.line.at((r.line.length * i) / 20).p, far = Math.min(...others.map((o) => o.line.project(p)?.off ?? 0), 4000);
+    l.push({ p, far, d: far - Math.abs(i - 10) * 4 });
   }
-  return best;
+  l.sort((a, b) => b.d - a.d);
+  const own = l.filter((x) => x.far >= l[0].far * 0.2 && x.far > 15);
+  return (own.length ? own : l.slice(0, 1)).map((x) => x.p);
 }
 
 export const view = new MapView();

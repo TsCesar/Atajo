@@ -51,3 +51,17 @@ test('lenguas: un país, con el nombre que tiene en la lengua de lo escrito y co
     assert.equal(`${i.kind} ${i.where?.kind === 'country' ? i.where.name : JSON.stringify(i.where)}`, `category ${want}`, q);
   }
 });
+test('lenguas: el nombre de un establecimiento no se toma por un tipo de sitio en otro lugar', async () => {
+  const at: Record<string, [number, number]> = { Tallin: [24.75, 59.44], Varsovia: [21.01, 52.23], Praga: [14.42, 50.09], Milán: [9.19, 45.46], París: [2.35, 48.86], Estambul: [28.98, 41.01], TelAviv: [34.78, 32.08], Copenhague: [12.57, 55.68], Tokio: [139.7, 35.68], Pekín: [116.4, 39.9], Lisboa: [-9.14, 38.72], Seúl: [126.98, 37.57], Belgrado: [20.46, 44.81] };
+  for (const [q, from] of [['Hotel Central'], ['Hotel Central', 'Tallin'], ['Hotel Central', 'Varsovia'], ['Central Park'], ['Central Park', 'Tallin'], ['Park Güell'], ['Park Royal', 'Tallin'], ['Pizzeria Napoli'], ['Pizzeria Napoli', 'Milán'], ['Café Paris', 'Milán'], ['China Bar'], ['gare Briançon'], ['gare Briançon', 'París'], ['Caffe Casablanca', 'Belgrado'],
+    ['Restaurace U komína', 'Praga'], ['Albergo al Lago', 'Milán'], ['Marché aux Poissons', 'París'], ['Hotel do Parque', 'Lisboa'], ['Defne Eczanesi', 'Estambul'], ['ליאונרדו בוטיק', 'TelAviv'], ['Flowers by Raunstrup', 'Copenhague'], ['北畑公園', 'Tokio'], ['武田歯科医院', 'Tokio'], ['中国银行', 'Pekín'], ['모두의헬스장', 'Seúl']] as [string, string?][])
+    assert.match(await ask(q, from ? at[from] : MADRID), /^nombre/, `${q} (${from ?? 'Madrid'})`);
+  // «Estación» ya quiere decir algo en español: no es un «estacionament»
+  for (const q of ['estación Aranguren', 'estacion ribadavia']) { const i = await understand(q, MADRID, async () => G, null, undefined, async () => O); assert.equal(i.kind, 'name', q); assert.notEqual(i.also?.category, 'parking', q); }
+  // Se busca por su nombre, tal como se ha escrito, y si no lo hay, el tipo de sitio en esa población
+  for (const [q, cat, town] of [['Lleida airport', 'airport', 'Lérida'], ['Leeds bus station', 'bus', 'Leeds'], ['Berlin pharmacy', 'pharmacy', 'Berlín'], ['roma pizzeria', 'food', 'Roma']]) { const i = await understand(q, MADRID, async () => G, null, undefined, async () => O); assert.equal(i.kind, 'name', q); assert.equal(i.text, q); assert.equal(i.also?.category, cat, q); assert.equal((i.also?.where as { name?: string })?.name, town, q); }
+});
+test('lenguas: y lo que sí pide un tipo de sitio se sigue entendiendo, también preguntando dónde', async () => {
+  for (const [q, want, from] of [['Berlin pharmacies', 'pharmacy @place:Berlín'], ['pharmacy Berlin', 'pharmacy @place:Berlín'], ['bars in China', 'bar @country:China'], ['gares à Lyon', 'train @place:Lyon'], ['restaurace v Praze', 'food @place:Praga'], ['restaurace Praha', 'food @place:Praga', [14.42, 50.09]], ['新宿のカフェ', 'cafe @place:Shinjuku', [139.7, 35.68]], ['大阪 ホテル', 'hotel @place:Osaka', [139.7, 35.68]],
+    ['where can I eat', 'food'], ['where to park in Dublin', 'parking @place:Dublín'], ['where can I charge my car', 'charge'], ['non aparkatu Donostian', 'parking @place:San Sebastián'], ['מלון בתל אביב', 'hotel @place:Tel Aviv', [34.78, 32.08]], ['מלונות בירושלים', 'hotel @place:Jerusalén', [34.78, 32.08]]] as [string, string, [number, number]?][]) assert.equal(await ask(q, from ?? MADRID), want, q);
+});

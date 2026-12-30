@@ -159,3 +159,12 @@ test('un barrio grande de otra ciudad: la dirección dice «Nueva York» y el si
   const queens: TailPlace = { name: 'Queens', at: [-73.87, 40.71], cc: 'US', town: true, strong: true, r: 13800, said: ['queens'] };
   const r = ask('The Skillman Queens', [place('The Skillman', [-73.9182, 40.7465], { kind: 'Restaurante', address: 'Skillman Avenue, 45-20, Nueva York' })], MADRID, queens); assert.equal(r.sure, true); assert.equal(r.first.away, undefined);
 });
+test('una errata con contexto no gana a lo que suena igual, a la palabra a medio escribir ni a lo que conoce todo el mundo', () => {
+  // Tercer juego precintado: «caffetin» daba Cofetín y no Cafetín, «el barbap» La Barba, y «Brailia» una tienda de ropa de Madrid
+  assert.equal(ask('Caffetin', [place('Cofetín', NEAR(MADRID, 1)), place('Cafetín', NEAR(MADRID, 3))]).first.name, 'Cafetín');
+  assert.equal(ask('el barbap', [place('La Barba', NEAR(MADRID, 0.4)), place('El Barbapedana', NEAR(MADRID, 1.5))]).first.name, 'El Barbapedana');
+  assert.equal(ask('Brailia', [place('Brasilia', NEAR(MADRID, 0.4), { kind: 'Ropa' }), place('Brasilia', [-47.88, -15.79], { kind: 'Patrimonio protegido', imp: 0.97 })]).first.kind, 'Patrimonio protegido');
+  // …pero si aquí no hay nada que encaje sin corregir, sigue siendo lo de aquí al lado; y una palabra corta no es el Titanic
+  assert.equal(ask('perfumeria villalun', [place('Perfumería Villalón', NEAR(MADRID, 0.3), { kind: 'Perfumería' }), place('Villalba', [-3.99, 40.63], { kind: 'Municipio', imp: 0.5 })]).first.name, 'Perfumería Villalón');
+  assert.equal(ask('coreo', [place('RMS Titanic', [-49.9, 41.7], { kind: 'Yacimiento', imp: 0.95, tags: { alt_name: 'correo' } }), place('Correos', NEAR(MADRID, 0.5), { kind: 'Correos' })]).first.name, 'Correos');
+});

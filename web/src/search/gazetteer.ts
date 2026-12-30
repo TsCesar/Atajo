@@ -132,7 +132,9 @@ export class Gazetteer {
   bent(f: string, cut: number, home: string, min: number): Town | null {
     const head = f.slice(0, f.length - cut), n = head.length; if (n < 3) return null;
     // Con pocas letras seguras, solo una ciudad del propio país: «Turussa» es Turku en Finlandia
-    const ok = this.scan(`|${head}`, 300).map((i) => this.town(i)).filter((t) => (t.cc === home ? t.pop >= 20000 : !min ? false : n >= min ? t.pop >= 100000 || t.links >= 80 : min === 4 && t.pop >= 1e6 && t.links >= 150) && [t.name, ...(t.alt ?? [])].some((x) => { const g = fold(x); return g.startsWith(head) && g.length - n <= (n < 5 ? 2 : 3) && !g.slice(n).includes(' '); }));
+    // (y de fuera, con menos de siete, el nombre entero y una terminación o una muy conocida: «Hotel Central» no está en Centro, un barrio de Madrid, ni «Park Royal» en Royan)
+    const great = (t: Town) => t.links >= 150 || t.pop >= 1e6, big = (t: Town, g: string) => (n >= min ? (t.links >= 80 || (t.pop >= 100000 && t.links >= 60)) && (n >= 7 || g === head || great(t)) : min === 4 && t.pop >= 1e6 && t.links >= 150);
+    const ok = this.scan(`|${head}`, 300).map((i) => this.town(i)).filter((t) => (t.cc === home ? t.pop >= 20000 : !!min) && [t.name, ...(t.alt ?? [])].some((x) => { const g = fold(x); return g.startsWith(head) && g.length - n <= (n < 5 ? 2 : 3) && !g.slice(n).includes(' ') && (t.cc === home || big(t, g)); }));
     return ok.sort((a, b) => +(b.cc === home) - +(a.cc === home) || weight(b, null) - weight(a, null))[0] ?? null;
   }
   /** «Granada» es antes la ciudad de aquí que el país del Caribe. */
@@ -236,6 +238,19 @@ export class Gazetteer {
     let b = -1;
     for (let i = 0; i < this.cc.length; i++) if (this.cc[i] === cc && (b < 0 || this.r.l[i] * 1e6 + this.r.p[i] > this.r.l[b] * 1e6 + this.r.p[b])) b = i;
     return b < 0 ? null : this.town(b);
+  }
+  /**
+   * La población en la que se está, para «en el centro»: la más cercana, pero en un distrito de Madrid, Madrid. Cuanto más grande, hasta más lejos llega
+   * (León, cuatro kilómetros; Madrid, trece). Si no se está en ninguna, la que haya a menos de veinte.
+   */
+  mine(p: LngLat): Town | null {
+    const k = Math.cos((p[1] * Math.PI) / 180); let b = -1, bd = Infinity, any = -1, ad = 20;
+    for (let i = 0; i < this.start.length; i++) {
+      const d = Math.hypot((this.r.x[i] / 1000 - p[0]) * k, this.r.y[i] / 1000 - p[1]) * 111.2; if (d > 30) continue;
+      if (d < ad) { ad = d; any = i; }
+      if (d < 2 + 0.19 * Math.sqrt(this.r.p[i]) && (this.r.l[i] >= 45 || d < 2) && (this.r.l[i] >= 45 ? d : d + 20) < bd) { bd = this.r.l[i] >= 45 ? d : d + 20; b = i; }
+    }
+    return b >= 0 ? this.town(b) : any >= 0 ? this.town(any) : null;
   }
   /** Población conocida más cercana a un punto. */
   nearest(p: LngLat, minPop = 0): Town | null {

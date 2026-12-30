@@ -21,7 +21,9 @@ const STORE = { sitios: { home: { id: 'h', name: 'Casa', at: [-3.7, 40.42] }, wo
 const Z = [-3.6828, 40.4378];
 
 const cap = (p, t) => p.locator('.page-body .row', { has: p.locator(`.row-title:text-is("${T(t)}")`) }).first().click();
-const back = (p) => p.evaluate(() => window.__atajo('back')), pause = (p, ms = 350) => p.waitForTimeout(ms);
+const back = (p) => p.evaluate(() => window.__atajo('back')), pause = async (p, ms = 350) => { await p.waitForTimeout(ms); await still(p); };
+/** Lo que entra o sale moviéndose, ya en su sitio: a media animación un botón mide un punto de más. */
+const still = (p) => p.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming?.().iterations !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((ok) => setTimeout(ok, 1200))]).then(() => {})).catch(() => {});
 const home = async (p) => { for (let i = 0; i < 8 && (await p.locator('.page, .modal, .plan-top, .place').count()); i++) { await back(p); await pause(p, 200); } await p.waitForSelector('.find-box'); };
 const settings = (t) => async (p) => { await p.click(`[aria-label="${T('Ajustes')}"]`); await p.waitForSelector('.page-head'); if (t) for (const x of t.split(' › ')) { await pause(p, 200); await cap(p, x); } await pause(p); };
 const search = async (p, q, enter) => { await p.click('.find-box'); if (q) await p.fill('input[type=search]', q); if (enter) await p.keyboard.press('Enter'); };

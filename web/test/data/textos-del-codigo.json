@@ -43,6 +43,8 @@
  "offline/router.ts: tramo ",
  "offline/router.ts: tramos ",
  "offline/world.ts: catálogo",
+ "search/centre.ts: centre (?:de la ciutat|de la vila|historic|historique|urba)",
+ "search/centre.ts: centro(?: (?:ciudad|urbano|historico|antiguo|de la ciudad|del pueblo|de la villa|de la localidad|citta|della citta|storico|da cidade|cidade|da vila))?",
  "search/engine.ts: Aeropuerto",
  "search/engine.ts: Aldea",
  "search/engine.ts: Barrio",

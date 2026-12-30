@@ -17,9 +17,11 @@ class Lines {
     this.text = `\n|${j.n.replace(/\n/g, '|\n|')}|`;
     for (let k = 0, id = 0, at = 0; k < n; k++) { this.ids[k] = id += +d[k]; this.start[k] = at; at = this.text.indexOf('\n', at + 1); }
   }
-  find(needle: string, max: number): number[] {
+  /** `rest`: cuántas letras más puede tener, y sin otra palabra detrás. */
+  find(needle: string, max: number, rest = Infinity): number[] {
     const out = new Set<number>();
     for (let k = this.text.indexOf(needle); k >= 0 && out.size < max; k = this.text.indexOf(needle, k + 1)) {
+      if (rest < Infinity) { const a = k + needle.length, e = this.text.indexOf('|', a); if (e - a > rest || this.text.slice(a, e).includes(' ')) continue; }
       let a = 0, b = this.start.length - 1;
       while (a < b) { const m = (a + b + 1) >> 1; if (this.start[m] <= k) a = m; else b = m - 1; }
       out.add(this.ids[a]);
@@ -34,8 +36,10 @@ export class OtherNames {
   private r: Lines;
   readonly for: [number, number];
   constructor(j: Raw) { this.for = j.para; this.c = new Lines(j.c); this.r = new Lines(j.r); }
-  /** Posiciones de lo que se llama así entero o, con `start`, empieza así. */
-  cities(text: string, start = false, max = 60) { const f = fold(text); return f.length < 2 ? [] : this.c.find(`|${f}${start ? '' : '|'}`, max); }
+  /** Posiciones de lo que se llama así entero o, con `start`, empieza así (y, con `rest`, tiene como mucho esas letras más). */
+  cities(text: string, start = false, max = 60, rest?: number) { const f = fold(text); return f.length < 2 ? [] : this.c.find(`|${f}${start ? '' : '|'}`, max, rest); }
+  /** Las que empiezan por esas palabras enteras: «תל אביב» por «תל אביב יפו». */
+  wider(text: string) { const f = fold(text); return f.length < 4 ? [] : this.c.find(`|${f} `, 40); }
   regions(text: string, start = false, max = 60) { const f = fold(text).replace(TYPE, ''); return f.length < 2 ? [] : this.r.find(`|${f}${start ? '' : '|'}`, max); }
 }
 let loading: Promise<OtherNames | null> | null = null;

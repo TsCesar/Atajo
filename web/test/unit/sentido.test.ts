@@ -73,3 +73,17 @@ test('el vocabulario está bien puesto: tipos que existen, sin repetir y sin qui
   for (const [, id, , w] of block.matchAll(/^\s+'?([a-z-]+)'?: (['"])(.*)\2,$/gm)) { assert.ok(ids.has(id), `no existe el tipo ${id}`); for (const x of w.split('|')) { n++; assert.ok(!/[áéíóúüA-Z]/.test(x), `con tilde: ${x}`); const had = seen.get(x); assert.ok(!had || had === id, `«${x}» en ${had} y en ${id}`); seen.set(x, id); const c = sure.get(x.replace(/ñ/g, 'n')); assert.ok(!c || c.cat.id === id || !!sensesOf(x), `«${x}» ya es ${c?.cat.id} en el catálogo y aquí ${id}`); } }
   assert.ok(n > 700, `solo ${n} expresiones`);
 });
+test('«el centro» es el de la población que se dice, o el de la de aquí, y no un sitio que se llame Centro', async () => {
+  const BURGOS: [number, number] = [-3.70, 42.34], CARABANCHEL: [number, number] = [-3.744, 40.383];
+  for (const [q, want, at] of [['hoteles en el centro', 'hotel place León'], ['restaurantes por el centro', 'food place León'], ['bares cerca del centro', 'bar place León'], ['restaurantes centro', 'food place León'], ['hoteles en el centro', 'hotel place Burgos', BURGOS], ['tapas en el centro', 'bar:tapas place Madrid', CARABANCHEL],
+    ['parking en el centro de Burgos', 'parking place Burgos'], ['aparcar en el casco antiguo de Cáceres', 'parking place Cáceres'], ['farmacias cerca del centro de Oviedo', 'pharmacy place Oviedo'], ['restaurantes Madrid centro', 'food place Madrid'], ['hoteles centro Salamanca', 'hotel place Salamanca'], ['hoteles en la zona norte de León', 'hotel place León'],
+    ['hotels in the city centre', 'hotel place León'], ['hotel in the centre of Burgos', 'hotel place Burgos'], ['Restaurants in der Innenstadt von Köln', 'food place Colonia'], ['restaurants centre ville', 'food place León'], ['市中心的酒店', 'hotel place León'], ['рестораны в центре', 'food place León'],
+    // …y lo que lleva «centro» y es otra cosa
+    ['farmacia cerca del centro de salud', 'pharmacy landmark centro de salud'], ['bares cerca del centro comercial', 'bar landmark centro comercial'], ['centros de salud en Astorga', 'clinic place Astorga']] as [string, string, [number, number]?][]) assert.equal(kind(await ask(q, at)), want, q);
+  // En singular y sin preposición puede ser su nombre
+  const h = await ask('hotel centro'); assert.equal(h.kind, 'name'); assert.equal(kind(h.also), 'hotel place León');
+});
+test('«Hotel Sur» o «Aldi Süd» no son de una región de Zambia que se llama así: se buscan por su nombre', async () => {
+  for (const q of ['Hotel Sur', 'Bar Norte', 'Farmacia Central', 'Farmacia del Norte', 'Aldi Süd', 'gasolineras en el norte']) { const i = await ask(q); assert.equal(i.kind, 'name', q); assert.equal(i.also?.where, undefined, q); assert.equal(i.also?.loose, true, q); }
+  assert.equal(kind(await ask('gasolineras en Asturias')), 'fuel region Asturias');
+});

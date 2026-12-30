@@ -7,6 +7,7 @@ import { dist, type LngLat } from '../util/geo.ts';
 import { PLAIN, type Intent, type Where } from './intent.ts';
 import { match, tokens, wordScore } from './text.ts';
 import { CATEGORIES } from './catalog.ts';
+import { centreOf, isSide } from './centre.ts';
 
 export interface Hamlet { name: string; at: LngLat; cc: string }
 const LIVED = /^(?:Ciudad|Municipio|Pueblo|Aldea|Barrio|Distrito)$/;
@@ -37,7 +38,9 @@ export async function hamletNamed(atlas: Pick<AtlasSet, 'byName'>, name: string,
 export async function withHamlet(i: Intent, near: LngLat | null, home: string, atlas: Pick<AtlasSet, 'byName'> | null | undefined, signal?: AbortSignal): Promise<Intent> {
   const w = i.where?.kind === 'place' && !i.where.at ? i.where : null, t = i.typed;
   if (!atlas || i.visit || !(w || (i.kind === 'name' && t?.rest && i.also?.loose && !i.also.where))) return i;
-  const name = w?.name ?? t!.rest, seek = (n: string) => hamletNamed(atlas, n, near, w?.cc ?? home, signal).catch((e) => { if (signal?.aborted) throw e; return null; });
+  // «Hotel Sur», «gasolineras en el norte»: no es la aldea de El Norte
+  const name = w?.name ?? t!.rest; if (isSide(name) || centreOf(name)) return i;
+  const seek = (n: string) => hamletNamed(atlas, n, near, w?.cc ?? home, signal).catch((e) => { if (signal?.aborted) throw e; return null; });
   const h = await seek(name);
   if (!h) {
     // «Bar El Gato Negro de Barrillos»: la aldea, al final. Solo sirve para saber dónde buscar los de ese tipo si nada se llama así

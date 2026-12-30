@@ -146,7 +146,7 @@ let gone: { h: number; t: number } | null = null, mounted = 0;
 /** La primera hoja sale con la aplicación, ya en su sitio: medirla ahí para moverla obligaba a colocar toda la pantalla dos veces al arrancar. */
 let cold = true;
 
-export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, above = 66 }: { head: ComponentChildren; children?: ComponentChildren; start?: 0 | 1 | 2; half?: number; full?: boolean; id: string; above?: number }) {
+export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, above }: { head: ComponentChildren; children?: ComponentChildren; start?: 0 | 1 | 2; half?: number; full?: boolean; id: string; above?: number }) {
   const box = useRef<HTMLDivElement>(null), headEl = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null);
   const [headH, setHeadH] = useState(140);
   const key = useRef(''), now = useRef<{ at: 0 | 1 | 2; y: number }>({ at: start, y: 0 });
@@ -192,7 +192,7 @@ export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, 
   }, []);
   useEffect(() => {
     // El mapa centra lo que queda a la vista, no lo que tapa la hoja
-    view.insets = side ? beside(SIDE_GAP + Math.min(440, size.value.w * 0.42) + 6 /* lo que ocupa .sheet.side */, 70, 20, 20) : { top: safe.value.top + above, right: 14, bottom: Math.min(h, H * 0.56), left: 14 };
+    view.insets = side ? beside(SIDE_GAP + Math.min(440, size.value.w * 0.42) + 6 /* lo que ocupa .sheet.side */, 70, above ?? 20, 20) : { top: safe.value.top + (above ?? 66), right: 14, bottom: Math.min(h, H * 0.56), left: 14 };
     document.documentElement.style.setProperty('--sheet', side ? '0px' : `${Math.min(h, H * 0.56)}px`);
   }, [h, side, H, above]);
 

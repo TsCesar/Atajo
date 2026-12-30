@@ -21,6 +21,12 @@ for (const l of zlib.gunzipSync(fs.readFileSync(src)).toString('utf8').split('\n
   if (!e) rows[k].set(+i, (e = { i: +i, own: '', n: new Map() }));
   if (lang) e.n.set(lang, v); else e.own = v;
 }
+// Lo que la fuente no trae: Jerusalén o Macao no constan en ella con el país que tienen aquí
+for (const l of fs.readFileSync(new URL('nombres_a_mano.tsv', import.meta.url), 'utf8').split('\n')) {
+  const [name, cc, lang, v] = l.split('\t'); if (!v || l[0] === '#') continue;
+  const i = (C.n as string[]).findIndex((n, k) => n.split('|')[0] === name && (C.c as string).split(' ')[k] === cc); if (i < 0) throw new Error(`nombres_a_mano.tsv: ${name} ${cc}`);
+  const e = rows.c.get(i) ?? rows.c.set(i, { i, own: '', n: new Map() }).get(i)!; if (!e.n.has(lang)) e.n.set(lang, v);
+}
 /** «Region of Tuscany», «Provincia di Lucca»: se busca por el nombre suelto (search/names.ts quita lo mismo de lo escrito). */
 const TYPE = /^(?:periferia|periferie|perifereia|municipalidad|municipalidad ciudad|gobernacion|voivodato|krai|krai de|condado|distrito|distretto|district|atolon|region|regione|regiao|région|provincia|provincie|provinz|province|província|state|estado|stato|état|staat|land|autonomous community|comunidad autonoma|comunitat autonoma|comunidade autónoma|department|departement|departamento|dipartimento|prefecture|county|canton|kanton|oblast|voivodeship|governorate|municipality|metropolitan city|citta metropolitana)(?: autonoma)?(?: (?:of|de|di|von|del|della|do|da|du|des|d|van|la))* (?=\S{3})/;
 const cc = (R.c as string).split(' '), plain = (s: string) => fold(s).replace(TYPE, '').trim();

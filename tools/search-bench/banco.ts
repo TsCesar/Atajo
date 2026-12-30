@@ -82,13 +82,16 @@ const source = (net: Net, f: string) => ({
     }
     const copy = E.GUARDADO ? `${E.GUARDADO}/${f}.${off}.${len}` : '';
     if (copy && fs.existsSync(copy)) return new Uint8Array(fs.readFileSync(copy));
-    let u = finals.get(f);
-    // Detrás de algunos proxys la dirección final no admite que se le pregunte antes: entonces, siempre por la publicada
-    if (!u) { const r = await fetch(BASE + f, { method: 'HEAD', redirect: 'follow' }); u = r.ok ? r.url : BASE + f; finals.set(f, u); }
-    const r = await net.once(u, { headers: { Range: `bytes=${off}-${off + len - 1}` }, signal, timeout: 20000 });
-    if (r.status !== 206 && r.status !== 200) { n[1]++; finals.delete(f); throw new Error(`http ${r.status}`); }
-    if (copy) fs.writeFileSync(copy, r.bytes!);
-    return r.bytes!;
+    // Como en la aplicación (`part`, atlas/live.ts): si un tramo falla se vuelve a pedir una vez, con otra dirección
+    for (let t = 0; ; t++) {
+      let u = finals.get(f);
+      // Detrás de algunos proxys la dirección final no admite que se le pregunte antes: entonces, siempre por la publicada
+      if (!u) { const r = await fetch(BASE + f, { method: 'HEAD', redirect: 'follow' }); u = r.ok ? r.url : BASE + f; finals.set(f, u); }
+      const r = await net.once(u, { headers: { Range: `bytes=${off}-${off + len - 1}` }, signal, timeout: 20000 });
+      if (r.status !== 206 && r.status !== 200) { finals.delete(f); if (t < 1 && !signal?.aborted) continue; n[1]++; throw new Error(`http ${r.status}`); }
+      if (copy) fs.writeFileSync(copy, r.bytes!);
+      return r.bytes!;
+    }
   },
 });
 
