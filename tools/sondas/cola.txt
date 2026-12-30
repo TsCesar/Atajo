@@ -1,1 +1,1 @@
-cartociudad.py
+capturas.sh
