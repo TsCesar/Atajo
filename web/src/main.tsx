@@ -1,4 +1,4 @@
-import { locale, msg } from './i18n/index.ts';
+import { locale, msg, rtl } from './i18n/index.ts';
 import { review } from './state/found.ts';
 import { keepWarm, warmStart } from './state/warm.ts';
 import './styles/app.css';
@@ -101,7 +101,7 @@ function App() {
 const root = document.documentElement;
 function insets(i: { top: number; right: number; bottom: number; left: number }) {
   safe.value = i;
-  for (const k of ['top', 'right', 'bottom', 'left'] as const) root.style.setProperty(`--sa${k[0]}`, `${i[k]}px`);
+  for (const k of ['top', 'right', 'bottom', 'left'] as const) root.style.setProperty(`--sa${k[0]}`, `${i[rtl && k === 'left' ? 'right' : rtl && k === 'right' ? 'left' : k]}px`); // en los idiomas que se leen al revés, --sal es el lado por el que se empieza
 }
 on('insets', insets);
 // La ventana ha cambiado: de forma (flotante, partida), de tamaño o de sitio. Android avisa varias veces mientras se coloca; se mira lo que mide y,

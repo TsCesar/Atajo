@@ -1,6 +1,6 @@
 import { kindName } from '../i18n/kinds.ts';
 import { Rich } from './rich.tsx';
-import { lang, langName, money, msg, when } from '../i18n/index.ts';
+import { lang, langName, money, msg, rtl, when } from '../i18n/index.ts';
 import { unit } from '../i18n/units.ts';
 import { useSignal } from '@preact/signals';
 import { Component, type ComponentChildren } from 'preact';
@@ -336,11 +336,11 @@ async function openGuide(id: string) {
 /** Galería a pantalla completa, con autor y licencia. */
 function Viewer({ photos, at, onClose }: { photos: Photo[]; at: number; onClose: () => void }) {
   const i = useSignal(at), el = useRef<HTMLDivElement>(null);
-  useEffect(() => { el.current!.scrollLeft = at * el.current!.clientWidth; }, []);
+  useEffect(() => { el.current!.scrollLeft = (rtl ? -at : at) * el.current!.clientWidth; }, []);
   const p = photos[i.value];
   return (
     <div class="viewer" role="dialog" aria-modal="true" aria-label={msg('guias.fotos')}>
-      <div class="viewer-s" ref={el} onScroll={() => { const n = Math.round(el.current!.scrollLeft / el.current!.clientWidth); if (n !== i.value && photos[n]) i.value = n; }}>{photos.map((x, k) => <img key={x.file} src={Math.abs(k - i.value) < 3 ? x.thumb : undefined} alt={x.title} referrerpolicy="no-referrer" />)}</div>
+      <div class="viewer-s" ref={el} onScroll={() => { const n = Math.round(Math.abs(el.current!.scrollLeft) / el.current!.clientWidth); if (n !== i.value && photos[n]) i.value = n; }}>{photos.map((x, k) => <img key={x.file} src={Math.abs(k - i.value) < 3 ? x.thumb : undefined} alt={x.title} referrerpolicy="no-referrer" />)}</div>
       <div class="viewer-b"><span>{p.title && <b>{p.title}</b>}<a onClick={() => openUrl(p.page)}>{p.author} · {p.license}</a></span><small>{msg('guias.de', { i: i.value + 1, fotos: photos.length })}</small></div>
       <Btn n="x" label={msg('comun.cerrar')} hideLabel class="viewer-x" onClick={onClose} />
     </div>

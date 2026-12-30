@@ -1,7 +1,7 @@
 // Elige el idioma y carga sus textos y, detrás, la app. En un equipo sin WebGL 2, la compilación con el motor de mapa anterior (lo apunta main.tsx
 // al comprobarlo). build.mjs pone aquí la lista de idiomas que hay.
 (function () {
-  var HAY = [/*idiomas*/'es'], RTL = /^(ar|he|fa|ur|ps|ckb|sd|ug|yi|dv)\b/;
+  var HAY = [/*idiomas*/'es'], RTL = /^(ar|he|fa|ur|ps|ckb|sd|ug|yi|dv)\b|-XB$/;
   // Los códigos antiguos que todavía da Android y las variantes que comparten textos
   var IGUAL = { iw: 'he', 'in': 'id', ji: 'yi', no: 'nb', nn: 'nb', tl: 'fil', mo: 'ro', sh: 'hr', 'zh-tw': 'zh-Hant', 'zh-hk': 'zh-Hant', 'zh-mo': 'zh-Hant', 'zh-hant-tw': 'zh-Hant', 'zh-hant-hk': 'zh-Hant', zh: 'zh-Hans' };
   // Sin sus textos, el idioma que casi seguro se entiende antes que el inglés
@@ -33,6 +33,8 @@
   self.__elige = function () { return elige(pide()); };
   document.documentElement.lang = l;
   document.documentElement.dir = RTL.test(l) ? 'rtl' : 'ltr';
+  // La misma hoja de estilos, del revés
+  if (RTL.test(l)) document.querySelector('link[rel=stylesheet]').href = 'app.rtl.css';
   function pon(src) { var s = document.createElement('script'); s.src = src; document.body.appendChild(s); return s; }
   function app() { pon(old ? 'app-gl1.js' : 'app.js'); }
   // app.js ya se está leyendo (preload en index.html). Si faltaran los textos (un fichero dañado), los de origen

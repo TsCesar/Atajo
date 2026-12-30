@@ -1,12 +1,12 @@
 /**
  * Las pruebas buscan los botones por su texto, en español. Con otro idioma puesto, `T('Cómo llegar')` da el texto que toca.
  *   IDIOMA=de node test/e2e/pantallas.mjs
- * «en-XA» es un idioma inventado para probar (ATAJO_PSEUDO=1 npm run build): cada mensaje va entre ⟦ ⟧ y es un tercio más largo, así que todo lo que se
+ * «ar-XB» es lo mismo de derecha a izquierda. «en-XA» es un idioma inventado para probar (ATAJO_PSEUDO=1 npm run build): cada mensaje va entre ⟦ ⟧ y es un tercio más largo, así que todo lo que se
  * lea fuera de esas marcas es un texto escrito en el código, y lo que no quepa tampoco cabrá en alemán.
  */
 import fs from 'node:fs';
 const DIR = new URL('../../i18n/', import.meta.url), read = (l) => JSON.parse(fs.readFileSync(new URL(`${l}.json`, DIR), 'utf8'));
-export const IDIOMA = process.env.IDIOMA || 'es', PSEUDO = IDIOMA === 'en-XA';
+export const IDIOMA = process.env.IDIOMA || 'es', PSEUDO = /-X[AB]$/.test(IDIOMA);
 const ES = read('es'), base = IDIOMA.split('-')[0];
 /** Igual que en build.mjs. */
 export const pseudo = (m) => `⟦${m}${'·'.repeat(Math.ceil(m.replace(/\{[^{}]*\}/g, '').length / 3))}⟧`;

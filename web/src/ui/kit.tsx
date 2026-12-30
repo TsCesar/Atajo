@@ -1,4 +1,4 @@
-import { msg } from '../i18n/index.ts';
+import { msg, rtl } from '../i18n/index.ts';
 import { signal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -13,8 +13,10 @@ import { EASE_IN, leave, move as anim } from './motion.ts';
 
 export type IconName = keyof typeof ICONS;
 
+/** Los que señalan hacia delante o hacia atrás en la lectura, y no a la derecha o a la izquierda de verdad: en árabe o en hebreo van al revés. */
+const AHEAD = /^(arrow-(left|right|square-out)|caret-(left|right)|paper-plane-(right|tilt)|list-(bullets|checks|numbers)|sign-out|list)$/;
 export const Icon = ({ n, s = 24, class: c }: { n: IconName; s?: number; class?: string }) => (
-  <svg class={`ic ${c ?? ''}`} width={s} height={s} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+  <svg class={`ic ${rtl && AHEAD.test(n) ? 'ahead ' : ''}${c ?? ''}`} width={s} height={s} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
     <path d={ICONS[n]} />
   </svg>
 );
@@ -129,6 +131,10 @@ export const landscape = () => size.value.w > size.value.h && (size.value.h < 62
  */
 /** Separación entre el panel lateral y la barra del sistema (o el borde) en horizontal. */
 const SIDE_GAP = 12;
+/** Por dónde entra lo que va a un lado: por donde se empieza a leer. */
+const ASIDE = `translateX(${rtl ? 28 : -28}px)`;
+/** Lo que tapan la hoja (`start`, al lado por el que se empieza a leer) y los botones (`end`), más los márgenes del sistema. */
+export const beside = (start: number, end: number, top: number, bottom: number) => { const x = safe.value; return { top: x.top + top, bottom: x.bottom + bottom, left: x.left + (rtl ? end : start), right: x.right + (rtl ? start : end) }; };
 
 /** Cómo estaba cada hoja de las que siguen abiertas más abajo: al volver a ella está igual de alta y por el mismo renglón. */
 const was = new Map<string, { at: 0 | 1 | 2; y: number }>();
@@ -165,13 +171,13 @@ export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, 
     // La hoja pasa de la altura de la anterior a la suya, y lo que lleva dentro aparece; si no había ninguna, sube desde abajo o entra de lado
     const p = gone && performance.now() - gone.t < 250 ? gone : null, real = snapsOf(el.offsetHeight)[now.current.at], b = box.current!;
     gone = null; mounted++;
-    if (side) void anim(b, p ? [{ opacity: 0.6 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateX(-28px)' }, { opacity: 1, transform: 'none' }], p ? 140 : 240);
+    if (side) void anim(b, p ? [{ opacity: 0.6 }, { opacity: 1 }] : [{ opacity: 0, transform: ASIDE }, { opacity: 1, transform: 'none' }], p ? 140 : 240);
     else if (Math.abs((p?.h ?? 0) - real) > 3) void anim(b, [{ transform: `translateY(${max - (p?.h ?? 0)}px)` }, { transform: `translateY(${max - real}px)` }], 280);
     if (p) for (const x of [el, body.current]) void anim(x, [{ opacity: 0.15 }, { opacity: 1 }], 170, { easing: 'linear' });
     return () => {
       ro.disconnect(); mounted--;
       const h = shown.current, y = new DOMMatrixReadOnly(getComputedStyle(b).transform).m42; gone = { h, t: performance.now() };
-      leave(b, (n) => [anim(n, side ? [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-28px)' }] : [{ transform: `translateY(${y}px)` }, { transform: `translateY(${y + h + 20}px)` }], 200, { easing: EASE_IN, fill: 'forwards' })], () => mounted > 0);
+      leave(b, (n) => [anim(n, side ? [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: ASIDE }] : [{ transform: `translateY(${y}px)` }, { transform: `translateY(${y + h + 20}px)` }], 200, { easing: EASE_IN, fill: 'forwards' })], () => mounted > 0);
     };
   }, []);
   // Otra cosa en la misma hoja (otra ficha, otra lista) empieza desde el principio; la que ya estaba, donde se dejó
@@ -184,7 +190,7 @@ export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, 
   }, []);
   useEffect(() => {
     // El mapa centra lo que queda a la vista, no lo que tapa la hoja
-    view.insets = side ? { top: safe.value.top + 20, right: safe.value.right + 70, bottom: safe.value.bottom + 20, left: safe.value.left + SIDE_GAP + Math.min(440, size.value.w * 0.42) + 6 /* lo que ocupa .sheet.side */ } : { top: safe.value.top + above, right: 14, bottom: Math.min(h, H * 0.56), left: 14 };
+    view.insets = side ? beside(SIDE_GAP + Math.min(440, size.value.w * 0.42) + 6 /* lo que ocupa .sheet.side */, 70, 20, 20) : { top: safe.value.top + above, right: 14, bottom: Math.min(h, H * 0.56), left: 14 };
     document.documentElement.style.setProperty('--sheet', side ? '0px' : `${Math.min(h, H * 0.56)}px`);
   }, [h, side, H, above]);
 

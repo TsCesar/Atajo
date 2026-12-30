@@ -63,14 +63,16 @@ fs.copyFileSync('index.html', 'dist/index.html');
  * de origen), y así
  * la aplicación solo lee uno. arranque.js se queda con la lista de los que hay.
  */
-const textos = (l) => (l === 'en-XA' ? Object.fromEntries(Object.entries(textos('es')).map(([k, v]) => [k, k.startsWith('cat.') ? v.split('|').map(pseudo).join('|') : pseudo(v)])) : JSON.parse(fs.readFileSync(`i18n/${l}.json`, 'utf8')));
+const RTL = /^(ar|he|fa|ur|ps|ckb|sd|ug|yi|dv)\b|-XB$/;
+const textos = (l) => (/-X[AB]$/.test(l) ? Object.fromEntries(Object.entries(textos('es')).map(([k, v]) => [k, k.startsWith('cat.') ? v.split('|').map(pseudo).join('|') : pseudo(v)])) : JSON.parse(fs.readFileSync(`i18n/${l}.json`, 'utf8')));
 // Idioma inventado para las pruebas (test/harness/idioma.mjs): los mensajes entre marcas y un tercio más largos. No va en la aplicación
 const pseudo = (m) => `⟦${m}${'·'.repeat(Math.ceil(m.replace(/\{[^{}]*\}/g, '').length / 3))}⟧`;
-if (process.env.ATAJO_PSEUDO) idiomas.push('en-XA');
+// («ar-XB»: lo mismo, de derecha a izquierda)
+if (process.env.ATAJO_PSEUDO) idiomas.push('en-XA', 'ar-XB');
 fs.mkdirSync('dist/i18n', { recursive: true });
 for (const l of idiomas) {
   const base = l.split('-')[0], cerca = /^(es|ca|gl|eu|ast|an)$/.test(base), m = Object.assign({}, textos('es'), ...[!cerca && idiomas.includes('en') ? 'en' : '', base !== l && idiomas.includes(base) ? base : '', l].filter(Boolean).map(textos));
-  const pack = JSON.stringify({ lang: l, dir: /^(ar|he|fa|ur|ps|ckb|sd|ug|yi|dv)\b/.test(l) ? 'rtl' : 'ltr', m });
+  const pack = JSON.stringify({ lang: l, dir: RTL.test(l) ? 'rtl' : 'ltr', m });
   // Como texto que se analiza: el navegador lo lee bastante antes que un objeto escrito en el código
   fs.writeFileSync(`dist/i18n/${l}.js`, `self.__textos=JSON.parse(${JSON.stringify(pack).replace(/\u2028|\u2029/g, ' ')});`);
 }
@@ -84,6 +86,13 @@ if (dev) {
 } else {
   const [r] = await Promise.all([build(opts), build(old), build(finder)]);
   fs.rmSync('dist/app-gl1.css', { force: true });
+  // Los idiomas que se leen de derecha a izquierda llevan la misma hoja de estilos dada la vuelta. No se tocan las marcas del mapa ni lo que se coloca
+  // desde el código, que van por coordenadas de la pantalla
+  if (idiomas.some((l) => RTL.test(l))) {
+    const { default: rtlcss } = await import('rtlcss'), { default: postcss } = await import('postcss');
+    const quieto = postcss([(root) => root.walkRules((x) => { if (/maplibregl|\.(shot|burst|scout|prep-|disc-|dl-ghost|lanes)/.test(x.selector)) x.before(postcss.comment({ text: 'rtl:ignore' })); })]).process(fs.readFileSync('dist/app.css', 'utf8'), { from: undefined }).css;
+    fs.writeFileSync('dist/app.rtl.css', rtlcss.process(quieto));
+  }
   const big = Object.entries(Object.values(r.metafile.outputs).sort((a, b) => b.bytes - a.bytes)[0].inputs).sort((a, b) => b[1].bytesInOutput - a[1].bytesInOutput).slice(0, 6);
   for (const [k, v] of big) console.log(`  ${(v.bytesInOutput / 1024).toFixed(0).padStart(5)} KB  ${k}`);
 }

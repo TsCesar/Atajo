@@ -82,7 +82,11 @@ function run(p: Part[], v: Vars): string {
   let out = '';
   for (const x of p) {
     if (typeof x === 'string') { out += x; continue; }
-    if (!('t' in x)) { const k = x.v[0] === '#' ? x.v.slice(1) : x.v, y = v[k]; out += x.v[0] === '#' && typeof y === 'number' ? num(y) : y ?? ''; continue; }
+    if (!('t' in x)) {
+      const k = x.v[0] === '#' ? x.v.slice(1) : x.v, y = v[k], z = x.v[0] === '#' && typeof y === 'number' ? num(y) : y ?? '';
+      // «Calle de Alcalá, 3» en medio de una frase en árabe: cada trozo con su sentido, sin arrastrar lo de alrededor
+      out += rtl && typeof z === 'string' && z ? `\u2068${z}\u2069` : z; continue;
+    }
     const y = v[x.v], n = Number(y), key = x.t === 'select' ? String(y === undefined || y === null || y === '' ? false : typeof y === 'number' && 'true' in x.o ? y !== 0 : typeof y === 'string' && 'true' in x.o && !(y in x.o) ? true : y) : x.o[`=${n}`] ? `=${n}` : pluralOf(n, x.t === 'selectordinal');
     out += run(x.o[key] ?? x.o.other ?? [], v);
   }

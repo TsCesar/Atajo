@@ -91,6 +91,8 @@ em { font-style: normal; }
 
 /* --- botones --- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 0 18px; border-radius: 13px; font-weight: 700; font-size: calc(17px * var(--ts, 1)); white-space: nowrap; transition: transform 0.09s, background 0.15s; }
+/* En los idiomas que se leen de derecha a izquierda, build.mjs hace app.rtl.css dándole la vuelta a este fichero; esto son los iconos */
+.ic.ahead { transform: scaleX(-1); }
 .btn:active, .fab:active, .pill:active, .cats button:active { transform: scale(0.96); }
 .btn.main { background: var(--road); color: #fff; }
 .btn.soft { background: var(--panel-2); }
@@ -297,7 +299,7 @@ button.row:active, .row.tap:active:not(:has(.row-end button:active)) { backgroun
 .sign-road.long { font-size: calc(20px * var(--ts, 1)); }
 .sign-road .shield { font-size: 0.84em; margin-right: 7px; vertical-align: 0.06em; }
 .sign .busy { color: inherit; font-size: calc(20px * var(--ts, 1)); padding: 18px; }
-.lanes { display: flex; justify-content: center; margin: 0 18px; padding: 8px 0 14px; border-top: 2.5px solid currentColor; }
+.lanes { direction: ltr; /* los carriles van como están en la carretera, se lea hacia donde se lea */ display: flex; justify-content: center; margin: 0 18px; padding: 8px 0 14px; border-top: 2.5px solid currentColor; }
 [data-theme='dark'] .sign.white .lanes { border-color: rgb(245 247 246 / 0.6); }
 .lanes span { align-self: center; margin-right: 12px; font-weight: 700; font-size: calc(17px * var(--ts, 1)); }
 .lanes i { width: 46px; padding: 0 6px; opacity: 0.36; }

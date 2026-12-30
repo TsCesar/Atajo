@@ -68,7 +68,7 @@ function make(key: string, at: number, s: Screen): Layer {
   const el = document.createElement('div'); el.className = 'layer';
   const l: Layer = { key, at, s, el, marks: new Map(), from: null, w: innerWidth };
   // El desplazamiento no sube por el árbol: se escucha al bajar
-  el.addEventListener('scroll', (e) => { const t = e.target as Element; if (l.el.isConnected && t.scrollTop + t.scrollLeft > 0) l.marks.set(t, [t.scrollTop, t.scrollLeft]); else if (l.el.isConnected) l.marks.delete(t); }, true);
+  el.addEventListener('scroll', (e) => { const t = e.target as Element; if (l.el.isConnected && t.scrollTop + Math.abs(t.scrollLeft) > 0) l.marks.set(t, [t.scrollTop, t.scrollLeft]); else if (l.el.isConnected) l.marks.delete(t); }, true);
   el.addEventListener('click', (e) => { l.from = (e.target as Element).closest<HTMLElement>('button, a, .row, [tabindex]'); }, true);
   return l;
 }

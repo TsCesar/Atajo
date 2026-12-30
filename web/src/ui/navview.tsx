@@ -30,7 +30,7 @@ import { facts } from '../util/facts.ts';
 import { motorized, type Maneuver } from '../types.ts';
 import { outing } from '../state/outing.ts';
 import { outingMenu } from './visit.tsx';
-import { Btn, Fab, HazardSign, Icon, landscape, Modal, Row, safe, Shield, size, Spinner, Toggle, type IconName } from './kit.tsx';
+import { beside, Btn, Fab, HazardSign, Icon, landscape, Modal, Row, safe, Shield, size, Spinner, Toggle, type IconName } from './kit.tsx';
 import { listenCommand } from '../state/voicecmd.ts';
 import { laneSvg, maneuverSvg } from './maneuver.ts';
 import { ResultRow } from './results.tsx';
@@ -103,7 +103,7 @@ export function NavView() {
     const upd = () => {
       const t = top.current?.offsetHeight ?? 120, b = bottom.current?.offsetHeight ?? 90;
       document.documentElement.style.setProperty('--barh', `${b}px`);
-      view.insets = side ? { top: safe.value.top + 10, right: safe.value.right + 76, bottom: safe.value.bottom + 16, left: Math.min(430, size.value.w * 0.44) + safe.value.left + (size.value.h < 480 ? 110 : 0) } : { top: safe.value.top + t + 8, right: 10, bottom: b + 12, left: 10 };
+      view.insets = side ? beside(Math.min(430, size.value.w * 0.44) + (size.value.h < 480 ? 110 : 0), 76, 10, 16) : { top: safe.value.top + t + 8, right: 10, bottom: b + 12, left: 10 };
     };
     upd();
     const ro = new ResizeObserver(upd);
@@ -355,7 +355,7 @@ export function FreeView() {
   const bottom = useRef<HTMLDivElement>(null), side = landscape();
   useEffect(() => {
     document.documentElement.style.setProperty('--barh', `${bottom.current?.offsetHeight ?? 90}px`);
-    view.insets = side ? { top: safe.value.top + 10, right: safe.value.right + 76, bottom: safe.value.bottom + 16, left: safe.value.left + 300 } : { top: safe.value.top + 60, right: 10, bottom: (bottom.current?.offsetHeight ?? 90) + 12, left: 10 };
+    view.insets = side ? beside(300, 76, 10, 16) : { top: safe.value.top + 60, right: 10, bottom: (bottom.current?.offsetHeight ?? 90) + 12, left: 10 };
   }, [side]);
   const here = useComputed(() => limitHere(free.value?.road ?? null, fix.value ? [fix.value.lng, fix.value.lat] : null, settings.value.mode === 'truck')), lim = useComputed(() => here.value.v);
   if (!f) return null;
