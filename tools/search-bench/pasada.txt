@@ -20,4 +20,5 @@
 # Pasada 16 (30/12, RC5): 610 búsquedas nuevas que nadie ha mirado, una sola vez, con el buscador que se entrega.
 # Pasada 17 (30/12, RC5): los 500 conocidos, tras abrir el tercer juego y corregir lo que enseñó (estaciones, aeropuertos, nombres en otras lenguas,
 # erratas con contexto). Desde aquí se cuentan también los datos que baja cada búsqueda.
-casos-500.json 0 500
+# Pasada 18 (30/12, RC5): otra vez el tercer juego, ya abierto, para ver si lo que falló está arreglado. No es una validación.
+casos-rc5-precintado.json 0 700

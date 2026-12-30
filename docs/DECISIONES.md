@@ -572,3 +572,12 @@ está entero no se anuncia, y se guardan tres generaciones.
 ## D95 · Lo que solo tiene dirección se publica diciendo que es aproximado
 
 Un bar del registro oficial sin coordenadas existe igual. Se sitúa en su portal, en su calle o en su pueblo con el callejero abierto, y la ficha dice cuál. Si no se sabe ni el pueblo, no se publica.
+
+## D96 · Un tipo de sitio y una ciudad pueden ser un nombre
+
+«Hotel Roma», «China Bar» o «Lleida airport» se buscan primero por su nombre; si nada se llama así, salen los hoteles de Roma. Con un «en», en plural o con un «abierto ahora» se da por hecho que es un tipo de sitio. Entender cuarenta lenguas a la vez
+hacía que «Hotel Central» se leyese en estonio como los hoteles de Centro, así que una lengua que no es la de aquí tiene que poner algo suyo para que cuente. Se comprueba con 19.000 nombres de establecimientos reales de 47 países.
+
+## D97 · «El centro» no es un sitio que se llame Centro
+
+«Parking en el centro de Burgos» busca en Burgos, empezando por el centro. Sin decir cuál, es el de la población en la que se está. Lo mismo con el casco antiguo o el *city centre*.
