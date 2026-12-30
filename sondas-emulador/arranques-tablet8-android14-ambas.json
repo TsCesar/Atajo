@@ -1,0 +1,1874 @@
+{
+ "name": "arranques-tablet8-android14-ambas",
+ "sdk": 34,
+ "rows": [
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 432
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 227
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 80
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 65
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 124
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 75
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 128
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 107
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 89
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 143
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 98
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 67
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 141
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": null,
+   "probado": [
+    [
+     "esperar otro minuto",
+     null
+    ],
+    [
+     "salir al escritorio y volver",
+     1760
+    ]
+   ],
+   "desatasca": "salir al escritorio y volver"
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 60
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 70
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 96
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 93
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 62
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 175
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 111
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 144
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 151
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 88
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 138
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 123
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 90
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 69
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 104
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 101
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 144
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 84
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 70
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 70
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 74
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 95
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 61
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": null,
+   "probado": [
+    [
+     "esperar otro minuto",
+     null
+    ],
+    [
+     "salir al escritorio y volver",
+     1681
+    ]
+   ],
+   "desatasca": "salir al escritorio y volver"
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 71
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": null,
+   "probado": [
+    [
+     "esperar otro minuto",
+     null
+    ],
+    [
+     "salir al escritorio y volver",
+     1624
+    ]
+   ],
+   "desatasca": "salir al escritorio y volver"
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": null,
+   "probado": [
+    [
+     "esperar otro minuto",
+     null
+    ],
+    [
+     "salir al escritorio y volver",
+     1588
+    ]
+   ],
+   "desatasca": "salir al escritorio y volver"
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 61
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": null,
+   "probado": [
+    [
+     "esperar otro minuto",
+     null
+    ],
+    [
+     "salir al escritorio y volver",
+     1536
+    ]
+   ],
+   "desatasca": "salir al escritorio y volver"
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 85
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 79
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 146
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 105
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 106
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 132
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 89
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 85
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 59
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 87
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 98
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 49
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 78
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 93
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 115
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 88
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 130
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 69
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": null,
+   "probado": [
+    [
+     "esperar otro minuto",
+     null
+    ],
+    [
+     "salir al escritorio y volver",
+     1593
+    ]
+   ],
+   "desatasca": "salir al escritorio y volver"
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 60
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 77
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 59
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 113
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": null,
+   "probado": [
+    [
+     "esperar otro minuto",
+     null
+    ],
+    [
+     "salir al escritorio y volver",
+     1702
+    ]
+   ],
+   "desatasca": "salir al escritorio y volver"
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": null,
+   "probado": [
+    [
+     "esperar otro minuto",
+     null
+    ],
+    [
+     "salir al escritorio y volver",
+     1679
+    ]
+   ],
+   "desatasca": "salir al escritorio y volver"
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 60
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 71
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 97
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 68
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 57
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": null,
+   "probado": [
+    [
+     "esperar otro minuto",
+     null
+    ],
+    [
+     "salir al escritorio y volver",
+     1697
+    ]
+   ],
+   "desatasca": "salir al escritorio y volver"
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 69
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 77
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": null,
+   "probado": [
+    [
+     "esperar otro minuto",
+     null
+    ],
+    [
+     "salir al escritorio y volver",
+     1666
+    ]
+   ],
+   "desatasca": "salir al escritorio y volver"
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 81
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 72
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 89
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 137
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 112
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 112
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 90
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": null,
+   "probado": [
+    [
+     "esperar otro minuto",
+     null
+    ],
+    [
+     "salir al escritorio y volver",
+     1670
+    ]
+   ],
+   "desatasca": "salir al escritorio y volver"
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 101
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 138
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 83
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 79
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 81
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 77
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 1526
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 61
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 75
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": null,
+   "probado": [
+    [
+     "esperar otro minuto",
+     null
+    ],
+    [
+     "salir al escritorio y volver",
+     1534
+    ]
+   ],
+   "desatasca": "salir al escritorio y volver"
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 76
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 93
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 52
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 60
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 117
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": 43
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 67
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": null,
+   "probado": [
+    [
+     "esperar otro minuto",
+     null
+    ],
+    [
+     "salir al escritorio y volver",
+     1643
+    ]
+   ],
+   "desatasca": "salir al escritorio y volver"
+  },
+  {
+   "v": "rc5",
+   "limpia": true,
+   "ms": null,
+   "probado": [
+    [
+     "esperar otro minuto",
+     null
+    ],
+    [
+     "salir al escritorio y volver",
+     1758
+    ]
+   ],
+   "desatasca": "salir al escritorio y volver"
+  },
+  {
+   "v": "rc5",
+   "limpia": false,
+   "ms": 51
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 148
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 99
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 158
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 113
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 232
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 121
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 80
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 71
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 94
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 119
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 233
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 128
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 128
+  },
+  {
+   "v": "rc4",
+   "limpia": true,
+   "ms": 91
+  },
+  {
+   "v": "rc4",
+   "limpia": false,
+   "ms": 95
+  }
+ ],
+ "casos": [
+  {
+   "fila": 13,
+   "pid": "",
+   "procesos": [
+    "  336     1 S       03:32 zygote64",
+    "  985   336 S       03:15 webview_zygote",
+    " 2722   336 S       03:05 com.android.chrome",
+    " 2774   336 S       03:05 com.google.android.webview:webview_service",
+    " 4446   336 S       02:48 com.google.android.webview:webview_apk",
+    " 5864   336 S       02:14 com.google.android.webview"
+   ],
+   "actividad": [
+    "      mActivityComponent=app.atajo.eval/app.atajo.MainActivity",
+    "      baseDir=/data/app/~~WGFGTr846_MFfc1mAhsuMQ==/app.atajo.eval-5Mex-sUp00XWotzQPapKAQ==/base.apk",
+    "      dataDir=/data/user/0/app.atajo.eval",
+    "      windows=[Window{609f571 u0 Splash Screen app.atajo.eval}]",
+    "      mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=false reportedVisible=false",
+    "      startingWindow=Window{609f571 u0 Splash Screen app.atajo.eval} startingSurface=com.android.server.wm.StartingSurfaceController$StartingSurface@6ad02a startingDisplayed=true startingMoved=false mVisibleSetFromTransferredStartingWindow=false",
+    "        mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false",
+    "    Resumed: ActivityRecord{416afcc u0 app.atajo.eval/app.atajo.MainActivity t21}",
+    "  ResumedActivity: ActivityRecord{416afcc u0 app.atajo.eval/app.atajo.MainActivity t21}",
+    "  topDisplayFocusedRootTask=Task{3e4fcb8 #21 type=standard A=10192:app.atajo.eval}",
+    "  deepestLastOrientationSource=ActivityRecord{416afcc u0 app.atajo.eval/app.atajo.MainActivity t21}",
+    "      mPreferredTopFocusableRootTask=Task{3e4fcb8 #21 type=standard A=10192:app.atajo.eval}",
+    "      mLastFocusedRootTask=Task{e26d052 #20 type=standard A=10192:app.atajo.eval}",
+    "      * Task{3e4fcb8 #21 type=standard A=10192:app.atajo.eval U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}",
+    "        * ActivityRecord{416afcc u0 app.atajo.eval/app.atajo.MainActivity t21}",
+    "    mTopFullscreenOpaqueWindowState=Window{609f571 u0 Splash Screen app.atajo.eval}",
+    "    mSystemBarColorApps={ActivityRecord{416afcc u0 app.atajo.eval/app.atajo.MainActivity t21}}",
+    "    mNavBarColorWindowCandidate=Window{609f571 u0 Splash Screen app.atajo.eval}",
+    "    mNavBarBackgroundWindow=Window{609f571 u0 Splash Screen app.atajo.eval}",
+    "      Window{609f571 u0 Splash Screen app.atajo.eval}",
+    "      Window{609f571 u0 Splash Screen app.atajo.eval}:",
+    "        mControlTarget=Window{609f571 u0 Splash Screen app.atajo.eval}",
+    "        mControlTarget=Window{609f571 u0 Splash Screen app.atajo.eval}",
+    "      mTargetComponent=ComponentInfo{app.atajo.eval/app.atajo.MainActivity}",
+    "        (fullscreen) Task{3e4fcb8 #21 type=standard A=10192:app.atajo.eval}"
+   ],
+   "pila": [],
+   "java": [],
+   "registro": [
+    "12-30 15:32:53.079 V/WindowManager(  522): Sent Transition #30 createdAt=12-30 15:32:52.669 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=20 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=0 lastActiveTime=118765 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{RemoteToken{d90e0d9 Task{e26d052 #20 type=standard A=10192:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:32:53.079 V/WindowManager(  522):     info={id=30 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{d90e0d9 Task{e26d052 #20 type=standard A=10192:app.atajo.eval}}} m=CLOSE f=NONE leash=Surface(name=Task=20)/@0xfd26087 sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0},{WCT{RemoteToken{203eb49 Task{c72f9f #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8bc184a sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{391c12b token=android.os.Binder@35e557a})/@0xe695c96 sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0}]}",
+    "12-30 15:32:53.137 V/WindowManagerShell(  832): Transition requested: android.os.BinderProxy@58f97ad TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=21 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=121603 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@b287ae2} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{2795e73 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:32:53.141 I/ActivityTaskManager(  522): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0",
+    "12-30 15:32:53.177 D/Zygote  (  336): Forked child process 7150",
+    "12-30 15:32:53.196 I/ActivityManager(  522): Start proc 7150:app.atajo.eval/u0a192 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}",
+    "12-30 15:32:53.318 W/system_server(  522): Long monitor contention with owner binder:522_E (1651) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int, boolean, int, java.lang.String, java.lang.String)(ActivityManagerService.java:13195) waiters=9 in android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int, boolean, int, java.lang.String, java.lang.String) for 193ms",
+    "12-30 15:32:53.381 W/WindowManager(  522): Exception thrown during dispatchAppVisibility Window{928088f u0 app.atajo.eval/app.atajo.MainActivity EXITING}",
+    "12-30 15:32:53.384 W/InputManager-JNI(  522): Input channel object 'eac3acd Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!",
+    "12-30 15:32:53.556 W/ActivityManager(  522): setHasOverlayUi called on unknown pid: 6970",
+    "12-30 15:32:53.595 W/system_server(  522): Long monitor contention with owner binder:522_C (1388) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int, boolean, int, java.lang.String, java.lang.String)(ActivityManagerService.java:13195) waiters=1 in android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int, boolean, int, java.lang.String, java.lang.String) for 220ms",
+    "12-30 15:32:53.614 W/system_server(  522): Long monitor contention with owner binder:522_C (1388) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int, boolean, int, java.lang.String, java.lang.String)(ActivityManagerService.java:13195) waiters=10 in boolean com.android.server.am.BroadcastQueueModernImpl.lambda$new$0(android.os.Message) for 491ms",
+    "12-30 15:32:53.639 W/ActivityTaskManager(  522): Activity top resumed state loss timeout for ActivityRecord{54f0b2f u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}",
+    "12-30 15:32:53.639 W/ActivityTaskManager(  522): Activity pause timeout for ActivityRecord{54f0b2f u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}",
+    "12-30 15:32:53.750 I/ActivityTaskManager(  522): Destroy timeout of remove-task, attempt to kill Task{e26d052 #20 type=standard A=10192:app.atajo.eval}",
+    "12-30 15:32:53.751 I/ActivityManager(  522): Killing 7150:app.atajo.eval/u0a192 (adj -10000): remove task",
+    "12-30 15:32:53.787 D/MediaProvider( 1573): Deleted 0 Android/media items belonging to app.atajo.eval on /data/user/0/com.google.android.providers.media.module/databases/external.db",
+    "12-30 15:32:53.788 D/MediaGrants( 1573): Removed 0 media_grants for 0 user for app.atajo.eval. Reason: Package orphaned",
+    "12-30 15:32:53.793 D/PersistedStoragePackageUninstalledReceiver(  834): Received android.intent.action.PACKAGE_DATA_CLEARED for app.atajo.eval for u0",
+    "12-30 15:32:54.077 I/Icing   ( 1447): doRemovePackageData app.atajo.eval",
+    "12-30 15:32:54.160 I/Zygote  (  336): Process 7150 exited due to signal 9 (Killed)",
+    "12-30 15:32:54.357 W/ActivityTaskManager(  522): Activity transferring splash screen timeout for ActivityRecord{1ee9dc6 u0 app.atajo.eval/app.atajo.MainActivity t-1 f}} state 0",
+    "12-30 15:32:54.794 W/ActivityTaskManager(  522): Launch timeout has expired, giving up wake lock!",
+    "12-30 15:32:56.898 I/ActivityManager(  522): Process com.google.android.gms (pid 1447) has died: fg  BTOP",
+    "12-30 15:32:56.900 I/Zygote  (  336): Process 1447 exited due to signal 9 (Killed)",
+    "12-30 15:32:56.909 W/ActivityManager(  522): Exception when unbinding service com.google.android.gms/com.google.android.location.reporting.service.ReportingAndroidService",
+    "12-30 15:32:56.909 W/ActivityManager(  522): android.os.DeadObjectException",
+    "12-30 15:32:56.909 W/ActivityManager(  522): \tat android.os.BinderProxy.transactNative(Native Method)",
+    "12-30 15:32:56.909 W/ActivityManager(  522): \tat android.os.BinderProxy.transact(BinderProxy.java:584)",
+    "12-30 15:32:56.909 W/ActivityManager(  522): \tat android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1419)",
+    "12-30 15:32:56.909 W/ActivityManager(  522): \tat com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5896)",
+    "12-30 15:32:56.909 W/ActivityManager(  522): \tat com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:6432)",
+    "12-30 15:32:56.909 W/ActivityManager(  522): \tat com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:12989)",
+    "12-30 15:32:56.909 W/ActivityManager(  522): \tat com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3338)",
+    "12-30 15:32:56.909 W/ActivityManager(  522): \tat com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3453)",
+    "12-30 15:32:56.909 W/ActivityManager(  522): \tat com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1583)",
+    "12-30 15:32:56.909 W/ActivityManager(  522): \tat android.os.IBinder$DeathRecipient.binderDied(IBinder.java:319)",
+    "12-30 15:32:56.909 W/ActivityManager(  522): \tat android.os.BinderProxy.sendDeathNotice(BinderProxy.java:704)",
+    "12-30 15:32:56.909 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 1000ms for connection",
+    "12-30 15:32:56.909 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 11000ms for start-requested",
+    "12-30 15:32:56.909 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 21000ms for start-requested",
+    "12-30 15:32:56.919 I/Zygote  (  336): Process 1398 exited due to signal 9 (Killed)",
+    "12-30 15:32:56.930 I/ActivityManager(  522): Process com.google.android.gms.persistent (pid 1398) has died: fg  BTOP",
+    "12-30 15:32:56.940 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.gcm.nts.SchedulerService in 30969ms for start-requested",
+    "12-30 15:32:56.940 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.gcm.GcmService in 40969ms for start-requested",
+    "12-30 15:32:56.940 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 50969ms for connection",
+    "12-30 15:32:56.940 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentBoundBrokerService in 60969ms for connection",
+    "12-30 15:32:56.941 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 70968ms for connection",
+    "12-30 15:32:56.941 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.clearcut.debug.ClearcutDebugDumpService in 80968ms for start-requested",
+    "12-30 15:32:56.941 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.nearby.messages.service.NearbyMessagesService in 90968ms for start-requested",
+    "12-30 15:32:56.941 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.fido.fido2.pollux.CableAuthenticatorService in 100968ms for start-requested",
+    "12-30 15:32:56.941 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 110968ms for start-requested",
+    "12-30 15:32:56.941 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureMatchingService in 120968ms for start-requested",
+    "12-30 15:32:56.941 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.thunderbird.EmergencyPersistentService in 130968ms for start-requested",
+    "12-30 15:32:56.941 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentDirectBootAwareApiService in 140968ms for connection",
+    "12-30 15:32:56.941 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService in 150968ms for start-requested",
+    "12-30 15:32:56.941 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 160968ms for start-requested",
+    "12-30 15:32:56.941 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.auth.account.authenticator.GoogleAccountAuthenticatorService in 170968ms for connection",
+    "12-30 15:32:56.941 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentApiService in 180968ms for connection",
+    "12-30 15:32:56.941 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.network.NetworkLocationService in 190968ms for connection",
+    "12-30 15:32:56.941 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 200968ms for connection",
+    "12-30 15:32:56.941 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 210968ms for connection",
+    "12-30 15:32:56.941 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.common.stats.GmsCoreStatsService in 220968ms for start-requested",
+    "12-30 15:32:56.941 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 230968ms for start-requested",
+    "12-30 15:32:56.941 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.nearby.sharing.ReceiveSurfaceService in 240968ms for start-requested",
+    "12-30 15:32:56.941 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.location.persistent.LocationPersistentService in 250968ms for start-requested",
+    "12-30 15:32:56.942 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.auth.setup.devicesignals.LockScreenService in 260968ms for start-requested",
+    "12-30 15:32:56.942 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.deviceconnection.service.DeviceConnectionWatcherService in 270968ms for start-requested",
+    "12-30 15:32:56.948 D/Zygote  (  336): Forked child process 7165",
+    "12-30 15:32:56.948 I/ActivityManager(  522): Start proc 7165:com.google.android.gms.persistent/u0a131 for service {com.google.android.gms/com.google.android.gms.chimera.PersistentBoundBrokerService}",
+    "12-30 15:32:56.983 W/ActivityManager(  522): Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 926ms for other",
+    "12-30 15:32:56.983 W/ActivityManager(  522): Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 10926ms for other",
+    "12-30 15:32:56.983 W/ActivityManager(  522): Rescheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 20926ms for other",
+    "12-30 15:32:57.012 D/ApplicationLoaders( 7165): Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar",
+    "12-30 15:32:57.012 D/ApplicationLoaders( 7165): Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar",
+    "12-30 15:32:57.083 I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 7165",
+    "12-30 15:32:57.281 D/Zygote  (  336): Forked child process 7236",
+    "12-30 15:32:57.283 I/ActivityManager(  522): Start proc 7236:com.google.android.gms/u0a131 for service {com.google.android.gms/com.google.android.gms.checkin.CheckinApiService}",
+    "12-30 15:32:57.341 D/ApplicationLoaders( 7236): Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar",
+    "12-30 15:32:57.341 D/ApplicationLoaders( 7236): Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar",
+    "12-30 15:32:57.488 I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 7236",
+    "12-30 15:32:57.682 W/ActivityManager(  522): Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found",
+    "12-30 15:32:57.682 W/ActivityManager(  522): Unbind failed: could not find connection for android.os.BinderProxy@97263d9",
+    "12-30 15:32:57.713 D/ActivityManager(  522): sync unfroze 4369 com.google.android.gms.ui for 6",
+    "12-30 15:32:57.755 I/ActivityManager(  522): Process com.google.android.gms.ui (pid 4369) has died: fg  SVC",
+    "12-30 15:32:57.755 W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.chimera.UiIntentOperationService in 1000ms for start-requested",
+    "12-30 15:32:57.756 I/Zygote  (  336): Process 4369 exited due to signal 9 (Killed)",
+    "12-30 15:32:58.125 V/WindowManager(  522): Sent Transition #31 createdAt=12-30 15:32:53.123 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=21 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=121603 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{RemoteToken{ae8a570 Task{3e4fcb8 #21 type=standard A=10192:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{c16c0e9 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:32:58.127 V/WindowManager(  522):     info={id=31 t=OPEN f=0x0 trk=1 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{ae8a570 Task{3e4fcb8 #21 type=standard A=10192:app.atajo.eval}}} m=OPEN f=NONE leash=Surface(name=Task=21)/@0xef00522 sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0},{WCT{RemoteToken{203eb49 Task{c72f9f #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8bc184a sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0}]}",
+    "12-30 15:32:58.188 D/ActivityManager(  522): freezing 1050 com.android.settings",
+    "12-30 15:32:58.604 D/ActivityManager(  522): sync unfroze 3106 com.google.android.gms.unstable for 6",
+    "12-30 15:32:58.760 D/Zygote  (  336): Forked child process 7377",
+    "12-30 15:32:58.761 I/ActivityManager(  522): Start proc 7377:com.google.android.gms.ui/u0a131 for service {com.google.android.gms/com.google.android.gms.chimera.UiIntentOperationService}",
+    "12-30 15:32:58.870 D/ActivityManager(  522): sync unfroze 3905 com.google.android.rkpdapp for 6",
+    "12-30 15:32:58.914 D/ApplicationLoaders( 7377): Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar",
+    "12-30 15:32:58.914 D/ApplicationLoaders( 7377): Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar",
+    "12-30 15:32:59.032 I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 7377",
+    "12-30 15:32:59.341 I/cr_CronetLibraryLoader( 7165): Cronet version: 113.0.5672.51, arch: x86_64",
+    "12-30 15:33:03.196 D/ActivityManager(  522): freezing 2774 com.google.android.webview:webview_service",
+    "12-30 15:33:03.197 W/ActivityManager(  522): Process ProcessRecord{a068ecd 7150:app.atajo.eval/u0a192} failed to attach",
+    "12-30 15:33:03.204 D/ActivityManager(  522): freezing 2722 com.android.chrome",
+    "12-30 15:33:03.205 D/ActivityManager(  522): freezing 2634 com.google.android.documentsui",
+    "12-30 15:33:03.205 D/ActivityManager(  522): freezing 6985 com.android.externalstorage",
+    "12-30 15:33:04.784 D/ActivityManager(  522): freezing 2640 com.google.android.tts",
+    "12-30 15:33:04.831 D/ActivityManager(  522): sync unfroze 1050 com.android.settings for 7",
+    "12-30 15:33:06.878 D/ActivityManager(  522): freezing 4362 com.google.android.apps.messaging",
+    "12-30 15:33:06.920 D/ActivityManager(  522): freezing 3710 com.google.android.configupdater",
+    "12-30 15:33:09.441 D/ActivityManager(  522): sync unfroze 2640 com.google.android.tts for 3",
+    "12-30 15:33:09.547 W/ActivityManager(  522): Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found",
+    "12-30 15:33:09.642 D/ActivityManager(  522): sync unfroze 4362 com.google.android.apps.messaging for 3",
+    "12-30 15:33:09.696 D/ActivityManager(  522): sync unfroze 5954 com.google.android.googlequicksearchbox for 3",
+    "12-30 15:33:09.963 D/ActivityManager(  522): sync unfroze 3653 com.google.android.gm for 3",
+    "12-30 15:33:10.141 D/ActivityManager(  522): sync unfroze 3856 com.google.android.projection.gearhead:shared for 3",
+    "12-30 15:33:10.186 D/ActivityManager(  522): sync unfroze 1736 com.google.android.youtube for 3",
+    "12-30 15:33:15.544 D/ActivityManager(  522): freezing 3905 com.google.android.rkpdapp",
+    "12-30 15:33:16.072 D/ActivityManager(  522): freezing 7377 com.google.android.gms.ui",
+    "12-30 15:33:19.467 D/ActivityManager(  522): freezing 2640 com.google.android.tts",
+    "12-30 15:33:19.860 D/ActivityManager(  522): freezing 3106 com.google.android.gms.unstable",
+    "12-30 15:33:19.962 D/ActivityManager(  522): freezing 5954 com.google.android.googlequicksearchbox",
+    "12-30 15:33:20.265 D/ActivityManager(  522): freezing 3856 com.google.android.projection.gearhead:shared",
+    "12-30 15:33:20.338 D/ActivityManager(  522): freezing 1736 com.google.android.youtube",
+    "12-30 15:33:20.382 D/ActivityManager(  522): freezing 3653 com.google.android.gm",
+    "12-30 15:33:20.868 D/ActivityManager(  522): freezing 1050 com.android.settings",
+    "12-30 15:33:27.788 D/ActivityManager(  522): freezing 6196 com.google.android.settings.intelligence",
+    "12-30 15:33:30.471 D/ActivityManager(  522): freezing 2106 com.google.android.as.oss",
+    "12-30 15:33:37.712 D/ActivityManager(  522): freezing 2626 com.google.android.contacts",
+    "12-30 15:33:38.042 D/ActivityManager(  522): freezing 834 com.google.android.permissioncontroller",
+    "12-30 15:33:40.074 E/A       ( 1709): \tat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)",
+    "12-30 15:33:40.237 E/A       ( 1709): \tat com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)",
+    "12-30 15:34:05.360 D/ActivityManager(  522): sync unfroze 3106 com.google.android.gms.unstable for 6",
+    "12-30 15:34:05.480 D/ActivityManager(  522): sync unfroze 3905 com.google.android.rkpdapp for 6",
+    "12-30 15:34:14.374 D/ActivityManager(  522): freezing 4362 com.google.android.apps.messaging",
+    "12-30 15:34:14.375 D/ActivityManager(  522): freezing 1956 android.process.acore",
+    "12-30 15:34:15.492 D/ActivityManager(  522): freezing 3905 com.google.android.rkpdapp",
+    "12-30 15:34:15.922 D/ActivityManager(  522): freezing 3106 com.google.android.gms.unstable"
+   ]
+  },
+  {
+   "fila": 37,
+   "pid": "",
+   "procesos": [
+    "  336     1 S       07:16 zygote64",
+    "  985   336 S       06:59 webview_zygote",
+    " 2722   336 S       06:49 com.android.chrome",
+    " 2774   336 S       06:49 com.google.android.webview:webview_service",
+    " 4446   336 S       06:32 com.google.android.webview:webview_apk",
+    " 5864   336 S       05:58 com.google.android.webview"
+   ],
+   "actividad": [
+    "      taskAffinity=10194:app.atajo.eval",
+    "      mActivityComponent=app.atajo.eval/app.atajo.MainActivity",
+    "      baseDir=/data/app/~~KVMG_b11l9tclrCK4N-MKA==/app.atajo.eval-ZGIoNnlQVBrnArjprzr9Lg==/base.apk",
+    "      dataDir=/data/user/0/app.atajo.eval",
+    "      windows=[Window{fb17c7c u0 Splash Screen app.atajo.eval}]",
+    "      mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=false reportedVisible=false",
+    "      startingWindow=Window{fb17c7c u0 Splash Screen app.atajo.eval} startingSurface=com.android.server.wm.StartingSurfaceController$StartingSurface@fd03155 startingDisplayed=true startingMoved=false mVisibleSetFromTransferredStartingWindow=false",
+    "        mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false",
+    "    Resumed: ActivityRecord{29ebd38 u0 app.atajo.eval/app.atajo.MainActivity t45}",
+    "  ResumedActivity: ActivityRecord{29ebd38 u0 app.atajo.eval/app.atajo.MainActivity t45}",
+    "  topDisplayFocusedRootTask=Task{c8dd111 #45 type=standard A=10194:app.atajo.eval}",
+    "  deepestLastOrientationSource=ActivityRecord{29ebd38 u0 app.atajo.eval/app.atajo.MainActivity t45}",
+    "      mPreferredTopFocusableRootTask=Task{c8dd111 #45 type=standard A=10194:app.atajo.eval}",
+    "      * Task{c8dd111 #45 type=standard A=10194:app.atajo.eval U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}",
+    "        * ActivityRecord{29ebd38 u0 app.atajo.eval/app.atajo.MainActivity t45}",
+    "    mTopFullscreenOpaqueWindowState=Window{fb17c7c u0 Splash Screen app.atajo.eval}",
+    "    mSystemBarColorApps={ActivityRecord{29ebd38 u0 app.atajo.eval/app.atajo.MainActivity t45}}",
+    "    mNavBarColorWindowCandidate=Window{fb17c7c u0 Splash Screen app.atajo.eval}",
+    "    mNavBarBackgroundWindow=Window{fb17c7c u0 Splash Screen app.atajo.eval}",
+    "      Window{fb17c7c u0 Splash Screen app.atajo.eval}",
+    "      Window{fb17c7c u0 Splash Screen app.atajo.eval}:",
+    "        mControlTarget=Window{fb17c7c u0 Splash Screen app.atajo.eval}",
+    "        mControlTarget=Window{fb17c7c u0 Splash Screen app.atajo.eval}",
+    "      mTargetComponent=ComponentInfo{app.atajo.eval/app.atajo.MainActivity}",
+    "        (fullscreen) Task{c8dd111 #45 type=standard A=10194:app.atajo.eval}"
+   ],
+   "pila": [],
+   "java": [],
+   "registro": [
+    "12-30 15:36:37.175 D/MediaProvider( 1573): Deleted 0 Android/media items belonging to app.atajo.eval on /data/user/0/com.google.android.providers.media.module/databases/external.db",
+    "12-30 15:36:37.218 D/MediaGrants( 1573): Removed 0 media_grants for 0 user for app.atajo.eval. Reason: Package orphaned",
+    "12-30 15:36:37.294 D/PersistedStoragePackageUninstalledReceiver(  834): Received android.intent.action.PACKAGE_DATA_CLEARED for app.atajo.eval for u0",
+    "12-30 15:36:37.297 I/Icing   ( 7236): doRemovePackageData app.atajo.eval",
+    "12-30 15:36:37.322 I/ActivityTaskManager(  522): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0",
+    "12-30 15:36:37.325 V/WindowManagerShell(  832): Transition requested: android.os.BinderProxy@f03575e TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=45 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=345788 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@9bf073f} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{445780c app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:36:37.331 D/Zygote  (  336): Forked child process 12933",
+    "12-30 15:36:37.333 I/ActivityManager(  522): Start proc 12933:app.atajo.eval/u0a194 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}",
+    "12-30 15:36:37.467 I/ActivityTaskManager(  522): Destroy timeout of remove-task, attempt to kill Task{9ab317a #44 type=standard A=10194:app.atajo.eval}",
+    "12-30 15:36:37.499 I/ActivityManager(  522): Killing 12933:app.atajo.eval/u0a194 (adj -10000): remove task",
+    "12-30 15:36:37.583 I/Zygote  (  336): Process 12933 exited due to signal 9 (Killed)",
+    "12-30 15:36:37.793 V/WindowManager(  522): Sent Transition #78 createdAt=12-30 15:36:37.297 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=45 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=345788 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{RemoteToken{da1e2fe Task{c8dd111 #45 type=standard A=10194:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{f8b3a5f app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:36:37.793 V/WindowManager(  522):     info={id=78 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{da1e2fe Task{c8dd111 #45 type=standard A=10194:app.atajo.eval}}} m=OPEN f=NONE leash=Surface(name=Task=45)/@0x97adf14 sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0},{WCT{RemoteToken{203eb49 Task{c72f9f #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8bc184a sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0}]}",
+    "12-30 15:36:37.916 W/system_server(  522): Long monitor contention with owner android.anim (545) at android.window.TaskSnapshot com.android.server.wm.SnapshotCache.getSnapshot(java.lang.Integer)(SnapshotCache.java:53) waiters=3 in android.app.ActivityTaskManager$RootTaskInfo com.android.server.wm.ActivityTaskManagerService.getFocusedRootTaskInfo() for 165ms",
+    "12-30 15:36:38.124 W/ActivityTaskManager(  522): Activity transferring splash screen timeout for ActivityRecord{9729a5 u0 app.atajo.eval/app.atajo.MainActivity t-1 f}} state 0",
+    "12-30 15:36:41.662 W/ActivityTaskManager(  522): Launch timeout has expired, giving up wake lock!",
+    "12-30 15:36:46.122 D/ActivityManager(  522): freezing 2774 com.google.android.webview:webview_service",
+    "12-30 15:36:47.110 D/ActivityManager(  522): freezing 2722 com.android.chrome",
+    "12-30 15:36:47.113 D/ActivityManager(  522): freezing 2634 com.google.android.documentsui",
+    "12-30 15:36:47.296 D/ActivityManager(  522): freezing 834 com.google.android.permissioncontroller",
+    "12-30 15:36:47.336 W/ActivityManager(  522): Process ProcessRecord{21e74e4 12933:app.atajo.eval/u0a194} failed to attach",
+    "12-30 15:36:47.878 D/ActivityManager(  522): freezing 2640 com.google.android.tts",
+    "12-30 15:36:54.318 D/ActivityManager(  522): freezing 7236 com.google.android.gms",
+    "12-30 15:36:57.535 D/ActivityManager(  522): freezing 1514 com.google.android.apps.wellbeing",
+    "12-30 15:36:57.535 D/ActivityManager(  522): freezing 1747 com.android.keychain",
+    "12-30 15:36:57.535 D/ActivityManager(  522): freezing 1050 com.android.settings",
+    "12-30 15:36:57.536 D/ActivityManager(  522): freezing 3544 com.android.dynsystem:dynsystem",
+    "12-30 15:36:57.536 D/ActivityManager(  522): freezing 3508 com.android.dynsystem",
+    "12-30 15:36:57.536 D/ActivityManager(  522): freezing 2316 com.android.localtransport",
+    "12-30 15:37:17.784 D/ActivityManager(  522): freezing 2961 com.google.android.dialer",
+    "12-30 15:37:34.399 D/ActivityManager(  522): sync unfroze 7236 com.google.android.gms for 3",
+    "12-30 15:37:34.445 D/ActivityManager(  522): sync unfroze 1956 android.process.acore for 7",
+    "12-30 15:37:34.474 D/ActivityManager(  522): sync unfroze 3106 com.google.android.gms.unstable for 6",
+    "12-30 15:37:34.917 D/ActivityManager(  522): sync unfroze 5954 com.google.android.googlequicksearchbox for 3",
+    "12-30 15:37:44.968 D/ActivityManager(  522): freezing 5954 com.google.android.googlequicksearchbox",
+    "12-30 15:37:49.559 D/ActivityManager(  522): freezing 3106 com.google.android.gms.unstable",
+    "12-30 15:38:00.063 D/ActivityManager(  522): freezing 7236 com.google.android.gms"
+   ]
+  },
+  {
+   "fila": 39,
+   "pid": "",
+   "procesos": [
+    "  336     1 S       10:03 zygote64",
+    "  985   336 S       09:46 webview_zygote",
+    " 2722   336 S       09:36 com.android.chrome",
+    " 2774   336 S       09:36 com.google.android.webview:webview_service",
+    " 4446   336 S       09:19 com.google.android.webview:webview_apk",
+    " 5864   336 S       08:45 com.google.android.webview"
+   ],
+   "actividad": [
+    "      mActivityComponent=app.atajo.eval/app.atajo.MainActivity",
+    "      baseDir=/data/app/~~KVMG_b11l9tclrCK4N-MKA==/app.atajo.eval-ZGIoNnlQVBrnArjprzr9Lg==/base.apk",
+    "      dataDir=/data/user/0/app.atajo.eval",
+    "      windows=[Window{333b22d u0 Splash Screen app.atajo.eval}]",
+    "      mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=false reportedVisible=false",
+    "      startingWindow=Window{333b22d u0 Splash Screen app.atajo.eval} startingSurface=com.android.server.wm.StartingSurfaceController$StartingSurface@fbb5b7f startingDisplayed=true startingMoved=false mVisibleSetFromTransferredStartingWindow=false",
+    "        mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false",
+    "    Resumed: ActivityRecord{d398efe u0 app.atajo.eval/app.atajo.MainActivity t47}",
+    "  ResumedActivity: ActivityRecord{d398efe u0 app.atajo.eval/app.atajo.MainActivity t47}",
+    "  topDisplayFocusedRootTask=Task{187765f #47 type=standard A=10194:app.atajo.eval}",
+    "  deepestLastOrientationSource=ActivityRecord{d398efe u0 app.atajo.eval/app.atajo.MainActivity t47}",
+    "      mPreferredTopFocusableRootTask=Task{187765f #47 type=standard A=10194:app.atajo.eval}",
+    "      mLastFocusedRootTask=Task{f07b99d #46 type=standard A=10194:app.atajo.eval}",
+    "      * Task{187765f #47 type=standard A=10194:app.atajo.eval U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}",
+    "        * ActivityRecord{d398efe u0 app.atajo.eval/app.atajo.MainActivity t47}",
+    "    mTopFullscreenOpaqueWindowState=Window{333b22d u0 Splash Screen app.atajo.eval}",
+    "    mSystemBarColorApps={ActivityRecord{d398efe u0 app.atajo.eval/app.atajo.MainActivity t47}}",
+    "    mNavBarColorWindowCandidate=Window{333b22d u0 Splash Screen app.atajo.eval}",
+    "    mNavBarBackgroundWindow=Window{333b22d u0 Splash Screen app.atajo.eval}",
+    "      Window{333b22d u0 Splash Screen app.atajo.eval}",
+    "      Window{333b22d u0 Splash Screen app.atajo.eval}:",
+    "        mControlTarget=Window{333b22d u0 Splash Screen app.atajo.eval}",
+    "        mControlTarget=Window{333b22d u0 Splash Screen app.atajo.eval}",
+    "      mTargetComponent=ComponentInfo{app.atajo.eval/app.atajo.MainActivity}",
+    "        (fullscreen) Task{187765f #47 type=standard A=10194:app.atajo.eval}"
+   ],
+   "pila": [],
+   "java": [],
+   "registro": [
+    "12-30 15:39:24.190 D/ActivityManager(  522): sync unfroze 2722 com.android.chrome for 3",
+    "12-30 15:39:24.192 D/ActivityManager(  522): sync unfroze 834 com.google.android.permissioncontroller for 3",
+    "12-30 15:39:24.389 D/MediaProvider( 1573): Deleted 0 Android/media items belonging to app.atajo.eval on /data/user/0/com.google.android.providers.media.module/databases/external.db",
+    "12-30 15:39:24.389 D/MediaGrants( 1573): Removed 0 media_grants for 0 user for app.atajo.eval. Reason: Package orphaned",
+    "12-30 15:39:24.447 I/ActivityTaskManager(  522): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0",
+    "12-30 15:39:24.448 W/WindowManager(  522): Exception thrown during dispatchAppVisibility Window{8582478 u0 app.atajo.eval/app.atajo.MainActivity EXITING}",
+    "12-30 15:39:24.487 W/InputManager-JNI(  522): Input channel object '972f95e Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!",
+    "12-30 15:39:24.499 I/Icing   ( 7236): doRemovePackageData app.atajo.eval",
+    "12-30 15:39:24.501 W/ActivityManager(  522): setHasOverlayUi called on unknown pid: 15014",
+    "12-30 15:39:24.503 V/WindowManagerShell(  832): Transition requested: android.os.BinderProxy@5331a48 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=47 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=512911 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@47450e1} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{5312e06 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:39:24.568 W/ActivityManager(  522): Slow operation: 67ms so far, now at startProcess: asking zygote to start proc",
+    "12-30 15:39:24.587 D/Zygote  (  336): Forked child process 15167",
+    "12-30 15:39:24.587 W/ActivityManager(  522): Slow operation: 87ms so far, now at startProcess: returned from zygote!",
+    "12-30 15:39:24.587 W/ActivityManager(  522): Slow operation: 87ms so far, now at startProcess: done updating battery stats",
+    "12-30 15:39:24.587 W/ActivityManager(  522): Slow operation: 87ms so far, now at startProcess: building log message",
+    "12-30 15:39:24.587 I/ActivityManager(  522): Start proc 15167:app.atajo.eval/u0a194 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}",
+    "12-30 15:39:24.587 W/ActivityManager(  522): Slow operation: 87ms so far, now at startProcess: starting to update pids map",
+    "12-30 15:39:24.587 W/ActivityManager(  522): Slow operation: 87ms so far, now at startProcess: done updating pids map",
+    "12-30 15:39:24.747 D/PersistedStoragePackageUninstalledReceiver(  834): Received android.intent.action.PACKAGE_DATA_CLEARED for app.atajo.eval for u0",
+    "12-30 15:39:24.765 I/ActivityTaskManager(  522): Destroy timeout of remove-task, attempt to kill Task{f07b99d #46 type=standard A=10194:app.atajo.eval}",
+    "12-30 15:39:24.765 I/ActivityManager(  522): Killing 15167:app.atajo.eval/u0a194 (adj -10000): remove task",
+    "12-30 15:39:24.796 I/Zygote  (  336): Process 15167 exited due to signal 9 (Killed)",
+    "12-30 15:39:25.183 W/ActivityTaskManager(  522): takeTaskSnapshot: taskId=47 not found or not visible",
+    "12-30 15:39:25.611 W/ActivityTaskManager(  522): Activity transferring splash screen timeout for ActivityRecord{a5c0074 u0 app.atajo.eval/app.atajo.MainActivity t-1 f}} state 0",
+    "12-30 15:39:27.550 D/ActivityManager(  522): freezing 1956 android.process.acore",
+    "12-30 15:39:27.550 D/ActivityManager(  522): freezing 1799 com.google.process.gservices",
+    "12-30 15:39:29.393 V/WindowManager(  522): Sent Transition #84 createdAt=12-30 15:39:24.389 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=47 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=512911 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{RemoteToken{73dcd0c Task{187765f #47 type=standard A=10194:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{d122655 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:39:29.393 V/WindowManager(  522):     info={id=84 t=OPEN f=0x0 trk=1 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{73dcd0c Task{187765f #47 type=standard A=10194:app.atajo.eval}}} m=OPEN f=NONE leash=Surface(name=Task=47)/@0x8fc645e sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0},{WCT{RemoteToken{203eb49 Task{c72f9f #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8bc184a sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0}]}",
+    "12-30 15:39:30.064 W/ActivityTaskManager(  522): Launch timeout has expired, giving up wake lock!",
+    "12-30 15:39:30.968 D/ActivityManager(  522): freezing 2961 com.google.android.dialer",
+    "12-30 15:39:33.821 D/ActivityManager(  522): freezing 2774 com.google.android.webview:webview_service",
+    "12-30 15:39:34.205 D/ActivityManager(  522): freezing 2722 com.android.chrome",
+    "12-30 15:39:34.325 D/ActivityManager(  522): freezing 2634 com.google.android.documentsui",
+    "12-30 15:39:34.590 W/ActivityManager(  522): Process ProcessRecord{b3d257 15167:app.atajo.eval/u0a194} failed to attach",
+    "12-30 15:39:34.755 D/ActivityManager(  522): freezing 834 com.google.android.permissioncontroller",
+    "12-30 15:39:35.542 D/ActivityManager(  522): freezing 2640 com.google.android.tts",
+    "12-30 15:39:41.407 D/ActivityManager(  522): freezing 7236 com.google.android.gms"
+   ]
+  },
+  {
+   "fila": 40,
+   "pid": "",
+   "procesos": [
+    "  336     1 S       12:49 zygote64",
+    "  985   336 S       12:32 webview_zygote",
+    " 2722   336 S       12:22 com.android.chrome",
+    " 2774   336 S       12:22 com.google.android.webview:webview_service"
+   ],
+   "actividad": [
+    "      mActivityComponent=app.atajo.eval/app.atajo.MainActivity",
+    "      baseDir=/data/app/~~KVMG_b11l9tclrCK4N-MKA==/app.atajo.eval-ZGIoNnlQVBrnArjprzr9Lg==/base.apk",
+    "      dataDir=/data/user/0/app.atajo.eval",
+    "      windows=[Window{28a774e u0 Splash Screen app.atajo.eval}]",
+    "      mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=false reportedVisible=false",
+    "      startingWindow=Window{28a774e u0 Splash Screen app.atajo.eval} startingSurface=com.android.server.wm.StartingSurfaceController$StartingSurface@60e9d8f startingDisplayed=true startingMoved=false mVisibleSetFromTransferredStartingWindow=false",
+    "        mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false",
+    "    Resumed: ActivityRecord{2de1e4d u0 app.atajo.eval/app.atajo.MainActivity t48}",
+    "  ResumedActivity: ActivityRecord{2de1e4d u0 app.atajo.eval/app.atajo.MainActivity t48}",
+    "  topDisplayFocusedRootTask=Task{25c8d02 #48 type=standard A=10194:app.atajo.eval}",
+    "  deepestLastOrientationSource=ActivityRecord{2de1e4d u0 app.atajo.eval/app.atajo.MainActivity t48}",
+    "      mPreferredTopFocusableRootTask=Task{25c8d02 #48 type=standard A=10194:app.atajo.eval}",
+    "      mLastFocusedRootTask=Task{187765f #47 type=standard A=10194:app.atajo.eval}",
+    "      * Task{25c8d02 #48 type=standard A=10194:app.atajo.eval U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}",
+    "        * ActivityRecord{2de1e4d u0 app.atajo.eval/app.atajo.MainActivity t48}",
+    "    mTopFullscreenOpaqueWindowState=Window{28a774e u0 Splash Screen app.atajo.eval}",
+    "    mSystemBarColorApps={ActivityRecord{2de1e4d u0 app.atajo.eval/app.atajo.MainActivity t48}}",
+    "    mNavBarColorWindowCandidate=Window{28a774e u0 Splash Screen app.atajo.eval}",
+    "    mNavBarBackgroundWindow=Window{28a774e u0 Splash Screen app.atajo.eval}",
+    "      Window{28a774e u0 Splash Screen app.atajo.eval}",
+    "      Window{28a774e u0 Splash Screen app.atajo.eval}:",
+    "        mControlTarget=Window{28a774e u0 Splash Screen app.atajo.eval}",
+    "        mControlTarget=Window{28a774e u0 Splash Screen app.atajo.eval}",
+    "      mTargetComponent=ComponentInfo{app.atajo.eval/app.atajo.MainActivity}",
+    "        (fullscreen) Task{25c8d02 #48 type=standard A=10194:app.atajo.eval}"
+   ],
+   "pila": [],
+   "java": [],
+   "registro": [
+    "12-30 15:42:09.728 I/Icing   ( 7236): doRemovePackageData app.atajo.eval",
+    "12-30 15:42:09.743 D/PersistedStoragePackageUninstalledReceiver(  834): Received android.intent.action.PACKAGE_DATA_CLEARED for app.atajo.eval for u0",
+    "12-30 15:42:09.745 I/ActivityTaskManager(  522): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0",
+    "12-30 15:42:09.747 V/WindowManagerShell(  832): Transition requested: android.os.BinderProxy@de90500 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=48 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=678210 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@9bd5139} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{f71237e app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:42:09.760 D/Zygote  (  336): Forked child process 17266",
+    "12-30 15:42:09.772 I/ActivityManager(  522): Start proc 17266:app.atajo.eval/u0a194 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}",
+    "12-30 15:42:09.893 I/app.atajo.eval(17266): Late-enabling -Xcheck:jni",
+    "12-30 15:42:09.897 I/ActivityTaskManager(  522): Destroy timeout of remove-task, attempt to kill Task{187765f #47 type=standard A=10194:app.atajo.eval}",
+    "12-30 15:42:09.897 I/ActivityManager(  522): Killing 17266:app.atajo.eval/u0a194 (adj -10000): remove task",
+    "12-30 15:42:09.935 V/WindowManager(  522): Sent Transition #88 createdAt=12-30 15:42:09.731 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=48 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=678210 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{RemoteToken{6aa35f Task{25c8d02 #48 type=standard A=10194:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{5a8b1ac app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:42:09.935 V/WindowManager(  522):     info={id=88 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{6aa35f Task{25c8d02 #48 type=standard A=10194:app.atajo.eval}}} m=OPEN f=NONE leash=Surface(name=Task=48)/@0x7c05fb9 sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0},{WCT{RemoteToken{203eb49 Task{c72f9f #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8bc184a sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0}]}",
+    "12-30 15:42:09.960 I/Zygote  (  336): Process 17266 exited due to signal 9 (Killed)",
+    "12-30 15:42:10.609 W/ActivityTaskManager(  522): Activity transferring splash screen timeout for ActivityRecord{d398efe u0 app.atajo.eval/app.atajo.MainActivity t-1 f}} state 0",
+    "12-30 15:42:14.552 D/ActivityManager(  522): sync unfroze 3106 com.google.android.gms.unstable for 6",
+    "12-30 15:42:17.163 W/ActivityTaskManager(  522): Launch timeout has expired, giving up wake lock!",
+    "12-30 15:42:18.898 D/ActivityManager(  522): freezing 2774 com.google.android.webview:webview_service",
+    "12-30 15:42:19.344 D/ActivityManager(  522): freezing 2722 com.android.chrome",
+    "12-30 15:42:19.453 D/ActivityManager(  522): freezing 2634 com.google.android.documentsui",
+    "12-30 15:42:19.745 D/ActivityManager(  522): freezing 834 com.google.android.permissioncontroller",
+    "12-30 15:42:19.772 W/ActivityManager(  522): Process ProcessRecord{7e92050 17266:app.atajo.eval/u0a194} failed to attach",
+    "12-30 15:42:20.741 D/ActivityManager(  522): freezing 2640 com.google.android.tts",
+    "12-30 15:42:29.599 D/ActivityManager(  522): freezing 3106 com.google.android.gms.unstable",
+    "12-30 15:42:31.575 D/ActivityManager(  522): freezing 7236 com.google.android.gms"
+   ]
+  },
+  {
+   "fila": 42,
+   "pid": "",
+   "procesos": [
+    "  336     1 S       15:36 zygote64",
+    "  985   336 S       15:19 webview_zygote",
+    " 2722   336 S       15:09 com.android.chrome",
+    " 2774   336 S       15:09 com.google.android.webview:webview_service"
+   ],
+   "actividad": [
+    "      mActivityComponent=app.atajo.eval/app.atajo.MainActivity",
+    "      baseDir=/data/app/~~KVMG_b11l9tclrCK4N-MKA==/app.atajo.eval-ZGIoNnlQVBrnArjprzr9Lg==/base.apk",
+    "      dataDir=/data/user/0/app.atajo.eval",
+    "      windows=[Window{246be43 u0 Splash Screen app.atajo.eval}]",
+    "      mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=false reportedVisible=false",
+    "      startingWindow=Window{246be43 u0 Splash Screen app.atajo.eval} startingSurface=com.android.server.wm.StartingSurfaceController$StartingSurface@8c2fb5c startingDisplayed=true startingMoved=false mVisibleSetFromTransferredStartingWindow=false",
+    "        mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false",
+    "    Resumed: ActivityRecord{4c24f9a u0 app.atajo.eval/app.atajo.MainActivity t50}",
+    "  ResumedActivity: ActivityRecord{4c24f9a u0 app.atajo.eval/app.atajo.MainActivity t50}",
+    "  topDisplayFocusedRootTask=Task{61900cb #50 type=standard A=10194:app.atajo.eval}",
+    "  deepestLastOrientationSource=ActivityRecord{4c24f9a u0 app.atajo.eval/app.atajo.MainActivity t50}",
+    "      mPreferredTopFocusableRootTask=Task{61900cb #50 type=standard A=10194:app.atajo.eval}",
+    "      mLastFocusedRootTask=Task{ce3d097 #49 type=standard A=10194:app.atajo.eval}",
+    "      * Task{61900cb #50 type=standard A=10194:app.atajo.eval U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}",
+    "        * ActivityRecord{4c24f9a u0 app.atajo.eval/app.atajo.MainActivity t50}",
+    "    mTopFullscreenOpaqueWindowState=Window{246be43 u0 Splash Screen app.atajo.eval}",
+    "    mSystemBarColorApps={ActivityRecord{4c24f9a u0 app.atajo.eval/app.atajo.MainActivity t50}}",
+    "    mNavBarColorWindowCandidate=Window{246be43 u0 Splash Screen app.atajo.eval}",
+    "    mNavBarBackgroundWindow=Window{246be43 u0 Splash Screen app.atajo.eval}",
+    "      Window{246be43 u0 Splash Screen app.atajo.eval}",
+    "      Window{246be43 u0 Splash Screen app.atajo.eval}:",
+    "        mControlTarget=Window{246be43 u0 Splash Screen app.atajo.eval}",
+    "        mControlTarget=Window{246be43 u0 Splash Screen app.atajo.eval}",
+    "      mTargetComponent=ComponentInfo{app.atajo.eval/app.atajo.MainActivity}",
+    "        (fullscreen) Task{61900cb #50 type=standard A=10194:app.atajo.eval}"
+   ],
+   "pila": [],
+   "java": [],
+   "registro": [
+    "12-30 15:44:57.129 D/PersistedStoragePackageUninstalledReceiver(  834): Received android.intent.action.PACKAGE_DATA_CLEARED for app.atajo.eval for u0",
+    "12-30 15:44:57.244 D/MediaProvider( 1573): Deleted 0 Android/media items belonging to app.atajo.eval on /data/user/0/com.google.android.providers.media.module/databases/external.db",
+    "12-30 15:44:57.252 D/MediaGrants( 1573): Removed 0 media_grants for 0 user for app.atajo.eval. Reason: Package orphaned",
+    "12-30 15:44:57.318 W/WindowManager(  522): Exception thrown during dispatchAppVisibility Window{eb3bc70 u0 app.atajo.eval/app.atajo.MainActivity EXITING}",
+    "12-30 15:44:57.319 W/InputManager-JNI(  522): Input channel object '6e08a25 Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!",
+    "12-30 15:44:57.320 W/ActivityManager(  522): setHasOverlayUi called on unknown pid: 19329",
+    "12-30 15:44:57.497 V/WindowManagerShell(  832): Transition requested: android.os.BinderProxy@72847c5 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=50 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=845963 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@962c51a} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{338084b app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:44:57.497 I/ActivityTaskManager(  522): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0",
+    "12-30 15:44:57.517 D/Zygote  (  336): Forked child process 19485",
+    "12-30 15:44:57.534 I/ActivityManager(  522): Start proc 19485:app.atajo.eval/u0a194 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}",
+    "12-30 15:44:57.629 I/Icing   ( 7236): doRemovePackageData app.atajo.eval",
+    "12-30 15:44:57.793 I/ActivityTaskManager(  522): Destroy timeout of remove-task, attempt to kill Task{ce3d097 #49 type=standard A=10194:app.atajo.eval}",
+    "12-30 15:44:57.793 I/ActivityManager(  522): Killing 19485:app.atajo.eval/u0a194 (adj -10000): remove task",
+    "12-30 15:44:57.804 V/WindowManager(  522): Sent Transition #94 createdAt=12-30 15:44:57.469 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=50 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=845963 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{RemoteToken{c3cbf97 Task{61900cb #50 type=standard A=10194:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{e07c584 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:44:57.804 V/WindowManager(  522):     info={id=94 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{c3cbf97 Task{61900cb #50 type=standard A=10194:app.atajo.eval}}} m=OPEN f=NONE leash=Surface(name=Task=50)/@0x4cfb2bb sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0},{WCT{RemoteToken{203eb49 Task{c72f9f #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8bc184a sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0}]}",
+    "12-30 15:44:57.838 I/Zygote  (  336): Process 19485 exited due to signal 9 (Killed)",
+    "12-30 15:44:58.613 W/ActivityTaskManager(  522): Activity transferring splash screen timeout for ActivityRecord{1f28f16 u0 app.atajo.eval/app.atajo.MainActivity t-1 f}} state 0",
+    "12-30 15:45:01.251 D/ActivityManager(  522): freezing 1956 android.process.acore",
+    "12-30 15:45:02.771 W/ActivityTaskManager(  522): Launch timeout has expired, giving up wake lock!",
+    "12-30 15:45:06.801 D/ActivityManager(  522): freezing 2774 com.google.android.webview:webview_service",
+    "12-30 15:45:07.042 D/ActivityManager(  522): freezing 2722 com.android.chrome",
+    "12-30 15:45:07.052 D/ActivityManager(  522): freezing 2634 com.google.android.documentsui",
+    "12-30 15:45:07.141 D/ActivityManager(  522): freezing 834 com.google.android.permissioncontroller",
+    "12-30 15:45:07.537 W/ActivityManager(  522): Process ProcessRecord{50d87c1 19485:app.atajo.eval/u0a194} failed to attach",
+    "12-30 15:45:08.680 D/ActivityManager(  522): freezing 2640 com.google.android.tts",
+    "12-30 15:45:15.716 D/ActivityManager(  522): freezing 7236 com.google.android.gms"
+   ]
+  },
+  {
+   "fila": 61,
+   "pid": "",
+   "procesos": [
+    "  336     1 S       19:21 zygote64",
+    "  985   336 S       19:04 webview_zygote",
+    " 2722   336 S       18:54 com.android.chrome",
+    " 2774   336 S       18:54 com.google.android.webview:webview_service"
+   ],
+   "actividad": [
+    "      mActivityComponent=app.atajo.eval/app.atajo.MainActivity",
+    "      baseDir=/data/app/~~EYd-pxtBJ8MyN3-xsOtgkA==/app.atajo.eval-jT6p1YeRknOv0TBOzvzQNw==/base.apk",
+    "      dataDir=/data/user/0/app.atajo.eval",
+    "      windows=[Window{bc95ecb u0 Splash Screen app.atajo.eval}]",
+    "      mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=false reportedVisible=false",
+    "      startingWindow=Window{bc95ecb u0 Splash Screen app.atajo.eval} startingSurface=com.android.server.wm.StartingSurfaceController$StartingSurface@4e00ea9 startingDisplayed=true startingMoved=false mVisibleSetFromTransferredStartingWindow=false",
+    "        mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false",
+    "    Resumed: ActivityRecord{18cbeb6 u0 app.atajo.eval/app.atajo.MainActivity t69}",
+    "  ResumedActivity: ActivityRecord{18cbeb6 u0 app.atajo.eval/app.atajo.MainActivity t69}",
+    "  topDisplayFocusedRootTask=Task{1ccd7b7 #69 type=standard A=10196:app.atajo.eval}",
+    "  deepestLastOrientationSource=ActivityRecord{18cbeb6 u0 app.atajo.eval/app.atajo.MainActivity t69}",
+    "      mPreferredTopFocusableRootTask=Task{1ccd7b7 #69 type=standard A=10196:app.atajo.eval}",
+    "      mLastFocusedRootTask=Task{1e750c3 #68 type=standard A=10196:app.atajo.eval}",
+    "      * Task{1ccd7b7 #69 type=standard A=10196:app.atajo.eval U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}",
+    "        * ActivityRecord{18cbeb6 u0 app.atajo.eval/app.atajo.MainActivity t69}",
+    "    mTopFullscreenOpaqueWindowState=Window{bc95ecb u0 Splash Screen app.atajo.eval}",
+    "    mSystemBarColorApps={ActivityRecord{18cbeb6 u0 app.atajo.eval/app.atajo.MainActivity t69}}",
+    "    mNavBarColorWindowCandidate=Window{bc95ecb u0 Splash Screen app.atajo.eval}",
+    "    mNavBarBackgroundWindow=Window{bc95ecb u0 Splash Screen app.atajo.eval}",
+    "      Window{bc95ecb u0 Splash Screen app.atajo.eval}",
+    "      Window{bc95ecb u0 Splash Screen app.atajo.eval}:",
+    "        mControlTarget=Window{bc95ecb u0 Splash Screen app.atajo.eval}",
+    "        mControlTarget=Window{bc95ecb u0 Splash Screen app.atajo.eval}",
+    "      mTargetComponent=ComponentInfo{app.atajo.eval/app.atajo.MainActivity}",
+    "        (fullscreen) Task{1ccd7b7 #69 type=standard A=10196:app.atajo.eval}"
+   ],
+   "pila": [],
+   "java": [],
+   "registro": [
+    "12-30 15:48:41.471 W/Looper  (  522): Slow dispatch took 291ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=com.android.server.am.UidObserverController$$ExternalSyntheticLambda0@dfcf617 m=0",
+    "12-30 15:48:41.481 W/system_server(  522): Long monitor contention with owner ActivityManager (551) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:551) waiters=1 in boolean com.android.server.am.ActivityManagerService$LocalService.isProfileOwner(int) for 239ms",
+    "12-30 15:48:41.662 W/WindowManager(  522): Exception thrown during dispatchAppVisibility Window{2d6aba5 u0 app.atajo.eval/app.atajo.MainActivity EXITING}",
+    "12-30 15:48:41.667 W/InputManager-JNI(  522): Input channel object '622671 Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!",
+    "12-30 15:48:41.793 W/system_server(  522): Long monitor contention with owner binder:522_17 (2371) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int, boolean, int, java.lang.String, java.lang.String)(ActivityManagerService.java:13195) waiters=2 in void com.android.server.am.ProcessRecord.setRunningRemoteAnimation(boolean) for 128ms",
+    "12-30 15:48:41.793 W/ActivityManager(  522): setHasOverlayUi called on unknown pid: 23953",
+    "12-30 15:48:41.854 I/Icing   ( 7236): doRemovePackageData app.atajo.eval",
+    "12-30 15:48:41.866 I/ActivityTaskManager(  522): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0",
+    "12-30 15:48:41.870 V/WindowManagerShell(  832): Transition requested: android.os.BinderProxy@5764673 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=69 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=1070312 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@cc53930} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{28629a9 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:48:41.886 D/PersistedStoragePackageUninstalledReceiver(  834): Received android.intent.action.PACKAGE_DATA_CLEARED for app.atajo.eval for u0",
+    "12-30 15:48:41.981 D/Zygote  (  336): Forked child process 24085",
+    "12-30 15:48:41.982 W/ActivityManager(  522): Slow operation: 112ms so far, now at startProcess: returned from zygote!",
+    "12-30 15:48:41.982 W/ActivityManager(  522): Slow operation: 113ms so far, now at startProcess: done updating battery stats",
+    "12-30 15:48:41.982 W/ActivityManager(  522): Slow operation: 113ms so far, now at startProcess: building log message",
+    "12-30 15:48:41.982 I/ActivityManager(  522): Start proc 24085:app.atajo.eval/u0a196 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}",
+    "12-30 15:48:41.982 W/ActivityManager(  522): Slow operation: 113ms so far, now at startProcess: starting to update pids map",
+    "12-30 15:48:41.982 W/ActivityManager(  522): Slow operation: 113ms so far, now at startProcess: done updating pids map",
+    "12-30 15:48:41.995 D/MediaProvider( 1573): Deleted 0 Android/media items belonging to app.atajo.eval on /data/user/0/com.google.android.providers.media.module/databases/external.db",
+    "12-30 15:48:41.996 D/MediaGrants( 1573): Removed 0 media_grants for 0 user for app.atajo.eval. Reason: Package orphaned",
+    "12-30 15:48:42.058 I/app.atajo.eval(24085): Late-enabling -Xcheck:jni",
+    "12-30 15:48:42.130 I/app.atajo.eval(24085): Using CollectorTypeCC GC.",
+    "12-30 15:48:42.131 W/app.atajo.eval(24085): Unexpected CPU variant for x86: x86_64.",
+    "12-30 15:48:42.131 W/app.atajo.eval(24085): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default",
+    "12-30 15:48:42.193 I/ActivityTaskManager(  522): Destroy timeout of remove-task, attempt to kill Task{1e750c3 #68 type=standard A=10196:app.atajo.eval}",
+    "12-30 15:48:42.193 I/ActivityManager(  522): Killing 24085:app.atajo.eval/u0a196 (adj -10000): remove task",
+    "12-30 15:48:42.266 I/Zygote  (  336): Process 24085 exited due to signal 9 (Killed)",
+    "12-30 15:48:42.428 V/WindowManager(  522): Sent Transition #133 createdAt=12-30 15:48:41.823 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=69 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=1070312 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{RemoteToken{b4fc9d8 Task{1ccd7b7 #69 type=standard A=10196:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{588f131 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:48:42.428 V/WindowManager(  522):     info={id=133 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{b4fc9d8 Task{1ccd7b7 #69 type=standard A=10196:app.atajo.eval}}} m=OPEN f=NONE leash=Surface(name=Task=69)/@0xa48eaec sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0},{WCT{RemoteToken{203eb49 Task{c72f9f #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8bc184a sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0}]}",
+    "12-30 15:48:43.033 W/ActivityTaskManager(  522): Activity transferring splash screen timeout for ActivityRecord{ac88472 u0 app.atajo.eval/app.atajo.MainActivity t-1 f}} state 0",
+    "12-30 15:48:48.398 D/ActivityManager(  522): freezing 1962 android.process.media",
+    "12-30 15:48:49.435 W/ActivityTaskManager(  522): Launch timeout has expired, giving up wake lock!",
+    "12-30 15:48:51.230 D/ActivityManager(  522): freezing 2774 com.google.android.webview:webview_service",
+    "12-30 15:48:51.551 D/ActivityManager(  522): freezing 2634 com.google.android.documentsui",
+    "12-30 15:48:51.644 D/ActivityManager(  522): freezing 2722 com.android.chrome",
+    "12-30 15:48:51.985 W/ActivityManager(  522): Process ProcessRecord{a72a68d 24085:app.atajo.eval/u0a196} failed to attach",
+    "12-30 15:48:53.188 D/ActivityManager(  522): freezing 2640 com.google.android.tts",
+    "12-30 15:49:01.041 I/ActivityManager(  522): Process com.google.android.apps.wellbeing (pid 1514) has died: prev LAST",
+    "12-30 15:49:01.042 I/Zygote  (  336): Process 1514 exited due to signal 9 (Killed)",
+    "12-30 15:49:04.868 D/ActivityManager(  522): freezing 834 com.google.android.permissioncontroller",
+    "12-30 15:49:05.618 D/ActivityManager(  522): freezing 7236 com.google.android.gms",
+    "12-30 15:49:17.951 D/ActivityManager(  522): freezing 1747 com.android.keychain"
+   ]
+  },
+  {
+   "fila": 66,
+   "pid": "",
+   "procesos": [
+    "  336     1 S       22:15 zygote64",
+    "  985   336 S       21:58 webview_zygote",
+    " 2722   336 S       21:48 com.android.chrome",
+    " 2774   336 S       21:48 com.google.android.webview:webview_service"
+   ],
+   "actividad": [
+    "      mActivityComponent=app.atajo.eval/app.atajo.MainActivity",
+    "      baseDir=/data/app/~~EYd-pxtBJ8MyN3-xsOtgkA==/app.atajo.eval-jT6p1YeRknOv0TBOzvzQNw==/base.apk",
+    "      dataDir=/data/user/0/app.atajo.eval",
+    "      windows=[Window{5bb9506 u0 Splash Screen app.atajo.eval}]",
+    "      mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=false reportedVisible=false",
+    "      startingWindow=Window{5bb9506 u0 Splash Screen app.atajo.eval} startingSurface=com.android.server.wm.StartingSurfaceController$StartingSurface@d77b732 startingDisplayed=true startingMoved=false mVisibleSetFromTransferredStartingWindow=false",
+    "        mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false",
+    "    Resumed: ActivityRecord{d82d8a9 u0 app.atajo.eval/app.atajo.MainActivity t74}",
+    "  ResumedActivity: ActivityRecord{d82d8a9 u0 app.atajo.eval/app.atajo.MainActivity t74}",
+    "  topDisplayFocusedRootTask=Task{a6fee2e #74 type=standard A=10196:app.atajo.eval}",
+    "  deepestLastOrientationSource=ActivityRecord{d82d8a9 u0 app.atajo.eval/app.atajo.MainActivity t74}",
+    "      mPreferredTopFocusableRootTask=Task{a6fee2e #74 type=standard A=10196:app.atajo.eval}",
+    "      mLastFocusedRootTask=Task{22971b7 #73 type=standard A=10196:app.atajo.eval}",
+    "      * Task{a6fee2e #74 type=standard A=10196:app.atajo.eval U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}",
+    "        * ActivityRecord{d82d8a9 u0 app.atajo.eval/app.atajo.MainActivity t74}",
+    "    mTopFullscreenOpaqueWindowState=Window{5bb9506 u0 Splash Screen app.atajo.eval}",
+    "    mSystemBarColorApps={ActivityRecord{d82d8a9 u0 app.atajo.eval/app.atajo.MainActivity t74}}",
+    "    mNavBarColorWindowCandidate=Window{5bb9506 u0 Splash Screen app.atajo.eval}",
+    "    mNavBarBackgroundWindow=Window{5bb9506 u0 Splash Screen app.atajo.eval}",
+    "      Window{5bb9506 u0 Splash Screen app.atajo.eval}",
+    "      Window{5bb9506 u0 Splash Screen app.atajo.eval}:",
+    "        mControlTarget=Window{5bb9506 u0 Splash Screen app.atajo.eval}",
+    "        mControlTarget=Window{5bb9506 u0 Splash Screen app.atajo.eval}",
+    "      mTargetComponent=ComponentInfo{app.atajo.eval/app.atajo.MainActivity}",
+    "        (fullscreen) Task{a6fee2e #74 type=standard A=10196:app.atajo.eval}"
+   ],
+   "pila": [],
+   "java": [],
+   "registro": [
+    "12-30 15:51:36.034 D/PersistedStoragePackageUninstalledReceiver(  834): Received android.intent.action.PACKAGE_DATA_CLEARED for app.atajo.eval for u0",
+    "12-30 15:51:36.275 W/WindowManager(  522): Exception thrown during dispatchAppVisibility Window{5c65d6a u0 app.atajo.eval/app.atajo.MainActivity EXITING}",
+    "12-30 15:51:36.288 W/InputManager-JNI(  522): Input channel object '9cd8445 Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!",
+    "12-30 15:51:36.301 W/ActivityManager(  522): setHasOverlayUi called on unknown pid: 26563",
+    "12-30 15:51:36.383 I/Icing   ( 7236): doRemovePackageData app.atajo.eval",
+    "12-30 15:51:36.414 D/MediaProvider( 1573): Deleted 0 Android/media items belonging to app.atajo.eval on /data/user/0/com.google.android.providers.media.module/databases/external.db",
+    "12-30 15:51:36.414 D/MediaGrants( 1573): Removed 0 media_grants for 0 user for app.atajo.eval. Reason: Package orphaned",
+    "12-30 15:51:36.504 V/WindowManagerShell(  832): Transition requested: android.os.BinderProxy@19d64df TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=74 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=1244971 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@83a152c} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{f369bf5 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:51:36.506 I/ActivityTaskManager(  522): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0",
+    "12-30 15:51:36.534 D/Zygote  (  336): Forked child process 26697",
+    "12-30 15:51:36.534 I/ActivityManager(  522): Start proc 26697:app.atajo.eval/u0a196 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}",
+    "12-30 15:51:36.616 I/app.atajo.eval(26697): Late-enabling -Xcheck:jni",
+    "12-30 15:51:36.669 I/app.atajo.eval(26697): Using CollectorTypeCC GC.",
+    "12-30 15:51:36.682 W/app.atajo.eval(26697): Unexpected CPU variant for x86: x86_64.",
+    "12-30 15:51:36.682 W/app.atajo.eval(26697): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default",
+    "12-30 15:51:36.718 I/ActivityTaskManager(  522): Destroy timeout of remove-task, attempt to kill Task{22971b7 #73 type=standard A=10196:app.atajo.eval}",
+    "12-30 15:51:36.718 I/ActivityManager(  522): Killing 26697:app.atajo.eval/u0a196 (adj -10000): remove task",
+    "12-30 15:51:36.754 V/WindowManager(  522): Sent Transition #145 createdAt=12-30 15:51:36.388 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=74 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=1244971 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{RemoteToken{97898bf Task{a6fee2e #74 type=standard A=10196:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{99d6b8c app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:51:36.755 V/WindowManager(  522):     info={id=145 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{97898bf Task{a6fee2e #74 type=standard A=10196:app.atajo.eval}}} m=OPEN f=NONE leash=Surface(name=Task=74)/@0x8e63e19 sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0},{WCT{RemoteToken{203eb49 Task{c72f9f #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8bc184a sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0}]}",
+    "12-30 15:51:37.025 I/Zygote  (  336): Process 26697 exited due to signal 9 (Killed)",
+    "12-30 15:51:37.410 W/ActivityTaskManager(  522): Activity transferring splash screen timeout for ActivityRecord{17380b6 u0 app.atajo.eval/app.atajo.MainActivity t-1 f}} state 0",
+    "12-30 15:51:40.744 D/ActivityManager(  522): sync unfroze 3106 com.google.android.gms.unstable for 6",
+    "12-30 15:51:43.551 D/ActivityManager(  522): freezing 2961 com.google.android.dialer",
+    "12-30 15:51:45.751 D/ActivityManager(  522): freezing 2774 com.google.android.webview:webview_service",
+    "12-30 15:51:45.919 D/ActivityManager(  522): freezing 2634 com.google.android.documentsui",
+    "12-30 15:51:45.969 D/ActivityManager(  522): freezing 2722 com.android.chrome",
+    "12-30 15:51:46.401 D/ActivityManager(  522): freezing 834 com.google.android.permissioncontroller",
+    "12-30 15:51:46.505 W/ActivityTaskManager(  522): Launch timeout has expired, giving up wake lock!",
+    "12-30 15:51:46.535 W/ActivityManager(  522): Process ProcessRecord{a4147eb 26697:app.atajo.eval/u0a196} failed to attach",
+    "12-30 15:51:47.461 D/ActivityManager(  522): freezing 2640 com.google.android.tts",
+    "12-30 15:51:53.430 D/ActivityManager(  522): freezing 7236 com.google.android.gms",
+    "12-30 15:51:55.799 D/ActivityManager(  522): freezing 3106 com.google.android.gms.unstable"
+   ]
+  },
+  {
+   "fila": 67,
+   "pid": "",
+   "procesos": [
+    "  336     1 S       25:00 zygote64",
+    "  985   336 S       24:43 webview_zygote",
+    " 2722   336 S       24:33 com.android.chrome",
+    " 2774   336 S       24:33 com.google.android.webview:webview_service"
+   ],
+   "actividad": [
+    "      mActivityComponent=app.atajo.eval/app.atajo.MainActivity",
+    "      baseDir=/data/app/~~EYd-pxtBJ8MyN3-xsOtgkA==/app.atajo.eval-jT6p1YeRknOv0TBOzvzQNw==/base.apk",
+    "      dataDir=/data/user/0/app.atajo.eval",
+    "      windows=[Window{dee3260 u0 Splash Screen app.atajo.eval}]",
+    "      mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=false reportedVisible=false",
+    "      startingWindow=Window{dee3260 u0 Splash Screen app.atajo.eval} startingSurface=com.android.server.wm.StartingSurfaceController$StartingSurface@5377a6 startingDisplayed=true startingMoved=false mVisibleSetFromTransferredStartingWindow=false",
+    "        mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false",
+    "    Resumed: ActivityRecord{61f6248 u0 app.atajo.eval/app.atajo.MainActivity t75}",
+    "  ResumedActivity: ActivityRecord{61f6248 u0 app.atajo.eval/app.atajo.MainActivity t75}",
+    "  topDisplayFocusedRootTask=Task{6fef8e1 #75 type=standard A=10196:app.atajo.eval}",
+    "  deepestLastOrientationSource=ActivityRecord{61f6248 u0 app.atajo.eval/app.atajo.MainActivity t75}",
+    "      mPreferredTopFocusableRootTask=Task{6fef8e1 #75 type=standard A=10196:app.atajo.eval}",
+    "      mLastFocusedRootTask=Task{a6fee2e #74 type=standard A=10196:app.atajo.eval}",
+    "      * Task{6fef8e1 #75 type=standard A=10196:app.atajo.eval U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}",
+    "        * ActivityRecord{61f6248 u0 app.atajo.eval/app.atajo.MainActivity t75}",
+    "    mTopFullscreenOpaqueWindowState=Window{dee3260 u0 Splash Screen app.atajo.eval}",
+    "    mSystemBarColorApps={ActivityRecord{61f6248 u0 app.atajo.eval/app.atajo.MainActivity t75}}",
+    "    mNavBarColorWindowCandidate=Window{dee3260 u0 Splash Screen app.atajo.eval}",
+    "    mNavBarBackgroundWindow=Window{dee3260 u0 Splash Screen app.atajo.eval}",
+    "      Window{dee3260 u0 Splash Screen app.atajo.eval}",
+    "      Window{dee3260 u0 Splash Screen app.atajo.eval}:",
+    "        mControlTarget=Window{dee3260 u0 Splash Screen app.atajo.eval}",
+    "        mControlTarget=Window{dee3260 u0 Splash Screen app.atajo.eval}",
+    "      mTargetComponent=ComponentInfo{app.atajo.eval/app.atajo.MainActivity}",
+    "        (fullscreen) Task{6fef8e1 #75 type=standard A=10196:app.atajo.eval}"
+   ],
+   "pila": [],
+   "java": [],
+   "registro": [
+    "12-30 15:54:21.396 W/WindowManager(  522): Exception thrown during dispatchAppVisibility Window{e7c7a4 u0 app.atajo.eval/app.atajo.MainActivity EXITING}",
+    "12-30 15:54:21.398 W/InputManager-JNI(  522): Input channel object 'fb96342 Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!",
+    "12-30 15:54:21.410 W/ActivityManager(  522): setHasOverlayUi called on unknown pid: 28611",
+    "12-30 15:54:21.464 W/system_server(  522): Long monitor contention with owner ActivityManager (551) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:551) waiters=0 in void com.android.server.am.ActivityManagerService.finishReceiver(android.os.IBinder, int, java.lang.String, android.os.Bundle, boolean, int) for 191ms",
+    "12-30 15:54:21.595 W/system_server(  522): Long monitor contention with owner binder:522_3 (593) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int, boolean, int, java.lang.String, java.lang.String)(ActivityManagerService.java:13195) waiters=1 in void com.android.server.am.ActivityManagerService.finishReceiver(android.os.IBinder, int, java.lang.String, android.os.Bundle, boolean, int) for 114ms",
+    "12-30 15:54:21.595 W/system_server(  522): Long monitor contention with owner binder:522_3 (593) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int, boolean, int, java.lang.String, java.lang.String)(ActivityManagerService.java:13195) waiters=2 in boolean com.android.server.am.BroadcastQueueModernImpl.lambda$new$0(android.os.Message) for 115ms",
+    "12-30 15:54:21.611 D/PersistedStoragePackageUninstalledReceiver(  834): Received android.intent.action.PACKAGE_DATA_CLEARED for app.atajo.eval for u0",
+    "12-30 15:54:21.614 D/MediaProvider( 1573): Deleted 0 Android/media items belonging to app.atajo.eval on /data/user/0/com.google.android.providers.media.module/databases/external.db",
+    "12-30 15:54:21.619 D/MediaGrants( 1573): Removed 0 media_grants for 0 user for app.atajo.eval. Reason: Package orphaned",
+    "12-30 15:54:21.662 I/ActivityTaskManager(  522): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0",
+    "12-30 15:54:21.665 V/WindowManagerShell(  832): Transition requested: android.os.BinderProxy@4950ceb TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=75 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=1410127 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@6284a48} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{179c0e1 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:54:21.694 D/Zygote  (  336): Forked child process 28780",
+    "12-30 15:54:21.698 I/ActivityManager(  522): Start proc 28780:app.atajo.eval/u0a196 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}",
+    "12-30 15:54:21.778 I/app.atajo.eval(28780): Late-enabling -Xcheck:jni",
+    "12-30 15:54:21.827 I/ActivityTaskManager(  522): Destroy timeout of remove-task, attempt to kill Task{a6fee2e #74 type=standard A=10196:app.atajo.eval}",
+    "12-30 15:54:21.828 I/ActivityManager(  522): Killing 28780:app.atajo.eval/u0a196 (adj -10000): remove task",
+    "12-30 15:54:21.844 I/Zygote  (  336): Process 28780 exited due to signal 9 (Killed)",
+    "12-30 15:54:22.002 I/Icing   ( 7236): doRemovePackageData app.atajo.eval",
+    "12-30 15:54:22.165 V/WindowManager(  522): Sent Transition #149 createdAt=12-30 15:54:21.606 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=75 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=1410127 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{RemoteToken{866ee53 Task{6fef8e1 #75 type=standard A=10196:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{7a2f390 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:54:22.166 V/WindowManager(  522):     info={id=149 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{866ee53 Task{6fef8e1 #75 type=standard A=10196:app.atajo.eval}}} m=OPEN f=NONE leash=Surface(name=Task=75)/@0xb26dc51 sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0},{WCT{RemoteToken{203eb49 Task{c72f9f #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8bc184a sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0}]}",
+    "12-30 15:54:22.484 W/ActivityTaskManager(  522): Activity transferring splash screen timeout for ActivityRecord{d82d8a9 u0 app.atajo.eval/app.atajo.MainActivity t-1 f}} state 0",
+    "12-30 15:54:28.985 W/ActivityTaskManager(  522): Launch timeout has expired, giving up wake lock!",
+    "12-30 15:54:30.825 D/ActivityManager(  522): freezing 2774 com.google.android.webview:webview_service",
+    "12-30 15:54:31.468 D/ActivityManager(  522): freezing 2634 com.google.android.documentsui",
+    "12-30 15:54:31.477 D/ActivityManager(  522): freezing 2722 com.android.chrome",
+    "12-30 15:54:31.617 D/ActivityManager(  522): freezing 834 com.google.android.permissioncontroller",
+    "12-30 15:54:31.701 W/ActivityManager(  522): Process ProcessRecord{dec5af4 28780:app.atajo.eval/u0a196} failed to attach",
+    "12-30 15:54:32.780 D/ActivityManager(  522): freezing 2640 com.google.android.tts",
+    "12-30 15:54:41.793 D/ActivityManager(  522): freezing 7236 com.google.android.gms"
+   ]
+  },
+  {
+   "fila": 73,
+   "pid": "",
+   "procesos": [
+    "  336     1 S       27:58 zygote64",
+    "  985   336 S       27:41 webview_zygote",
+    " 2722   336 S       27:31 com.android.chrome",
+    " 2774   336 S       27:31 com.google.android.webview:webview_service"
+   ],
+   "actividad": [
+    "      mActivityComponent=app.atajo.eval/app.atajo.MainActivity",
+    "      baseDir=/data/app/~~EYd-pxtBJ8MyN3-xsOtgkA==/app.atajo.eval-jT6p1YeRknOv0TBOzvzQNw==/base.apk",
+    "      dataDir=/data/user/0/app.atajo.eval",
+    "      windows=[Window{35ec3fa u0 Splash Screen app.atajo.eval}]",
+    "      mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=false reportedVisible=false",
+    "      startingWindow=Window{35ec3fa u0 Splash Screen app.atajo.eval} startingSurface=com.android.server.wm.StartingSurfaceController$StartingSurface@760b642 startingDisplayed=true startingMoved=false mVisibleSetFromTransferredStartingWindow=false",
+    "        mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false",
+    "    Resumed: ActivityRecord{da02b33 u0 app.atajo.eval/app.atajo.MainActivity t81}",
+    "  ResumedActivity: ActivityRecord{da02b33 u0 app.atajo.eval/app.atajo.MainActivity t81}",
+    "  topDisplayFocusedRootTask=Task{6ce1ef0 #81 type=standard A=10196:app.atajo.eval}",
+    "  deepestLastOrientationSource=ActivityRecord{da02b33 u0 app.atajo.eval/app.atajo.MainActivity t81}",
+    "      mPreferredTopFocusableRootTask=Task{6ce1ef0 #81 type=standard A=10196:app.atajo.eval}",
+    "      mLastFocusedRootTask=Task{3c64438 #80 type=standard A=10196:app.atajo.eval}",
+    "      * Task{6ce1ef0 #81 type=standard A=10196:app.atajo.eval U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}",
+    "        * ActivityRecord{da02b33 u0 app.atajo.eval/app.atajo.MainActivity t81}",
+    "    mTopFullscreenOpaqueWindowState=Window{35ec3fa u0 Splash Screen app.atajo.eval}",
+    "    mSystemBarColorApps={ActivityRecord{da02b33 u0 app.atajo.eval/app.atajo.MainActivity t81}}",
+    "    mNavBarColorWindowCandidate=Window{35ec3fa u0 Splash Screen app.atajo.eval}",
+    "    mNavBarBackgroundWindow=Window{35ec3fa u0 Splash Screen app.atajo.eval}",
+    "      Window{35ec3fa u0 Splash Screen app.atajo.eval}",
+    "      Window{35ec3fa u0 Splash Screen app.atajo.eval}:",
+    "        mControlTarget=Window{35ec3fa u0 Splash Screen app.atajo.eval}",
+    "        mControlTarget=Window{35ec3fa u0 Splash Screen app.atajo.eval}",
+    "      mTargetComponent=ComponentInfo{app.atajo.eval/app.atajo.MainActivity}",
+    "        (fullscreen) Task{6ce1ef0 #81 type=standard A=10196:app.atajo.eval}"
+   ],
+   "pila": [],
+   "java": [],
+   "registro": [
+    "12-30 15:57:18.978 V/WindowManager(  522): Sent Transition #161 createdAt=12-30 15:57:18.664 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=80 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=0 lastActiveTime=1585608 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{RemoteToken{8ad200a Task{3c64438 #80 type=standard A=10196:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:57:18.978 V/WindowManager(  522):     info={id=161 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{8ad200a Task{3c64438 #80 type=standard A=10196:app.atajo.eval}}} m=CLOSE f=NONE leash=Surface(name=Task=80)/@0x6cf93ac sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0},{WCT{RemoteToken{203eb49 Task{c72f9f #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8bc184a sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{391c12b token=android.os.Binder@35e557a})/@0xe695c96 sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0}]}",
+    "12-30 15:57:19.248 D/MediaProvider( 1573): Deleted 0 Android/media items belonging to app.atajo.eval on /data/user/0/com.google.android.providers.media.module/databases/external.db",
+    "12-30 15:57:19.249 D/MediaGrants( 1573): Removed 0 media_grants for 0 user for app.atajo.eval. Reason: Package orphaned",
+    "12-30 15:57:19.261 W/WindowManager(  522): Exception thrown during dispatchAppVisibility Window{c3894e8 u0 app.atajo.eval/app.atajo.MainActivity EXITING}",
+    "12-30 15:57:19.261 W/InputManager-JNI(  522): Input channel object '890ec5a Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!",
+    "12-30 15:57:19.287 W/ActivityManager(  522): setHasOverlayUi called on unknown pid: 31396",
+    "12-30 15:57:19.338 D/PersistedStoragePackageUninstalledReceiver(  834): Received android.intent.action.PACKAGE_DATA_CLEARED for app.atajo.eval for u0",
+    "12-30 15:57:19.369 I/Icing   ( 7236): doRemovePackageData app.atajo.eval",
+    "12-30 15:57:19.507 V/WindowManagerShell(  832): Transition requested: android.os.BinderProxy@42ee1c0 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=81 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=1587969 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@b3ecef9} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{a642e3e app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:57:19.513 I/ActivityTaskManager(  522): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0",
+    "12-30 15:57:19.580 D/Zygote  (  336): Forked child process 31527",
+    "12-30 15:57:19.581 W/ActivityManager(  522): Slow operation: 67ms so far, now at startProcess: returned from zygote!",
+    "12-30 15:57:19.581 W/ActivityManager(  522): Slow operation: 68ms so far, now at startProcess: done updating battery stats",
+    "12-30 15:57:19.581 W/ActivityManager(  522): Slow operation: 68ms so far, now at startProcess: building log message",
+    "12-30 15:57:19.581 I/ActivityManager(  522): Start proc 31527:app.atajo.eval/u0a196 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}",
+    "12-30 15:57:19.581 W/ActivityManager(  522): Slow operation: 68ms so far, now at startProcess: starting to update pids map",
+    "12-30 15:57:19.581 W/ActivityManager(  522): Slow operation: 68ms so far, now at startProcess: done updating pids map",
+    "12-30 15:57:19.622 I/app.atajo.eval(31527): Late-enabling -Xcheck:jni",
+    "12-30 15:57:19.713 I/app.atajo.eval(31527): Using CollectorTypeCC GC.",
+    "12-30 15:57:19.714 W/app.atajo.eval(31527): Unexpected CPU variant for x86: x86_64.",
+    "12-30 15:57:19.714 W/app.atajo.eval(31527): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default",
+    "12-30 15:57:19.718 I/ActivityTaskManager(  522): Destroy timeout of remove-task, attempt to kill Task{3c64438 #80 type=standard A=10196:app.atajo.eval}",
+    "12-30 15:57:19.718 I/ActivityManager(  522): Killing 31527:app.atajo.eval/u0a196 (adj -10000): remove task",
+    "12-30 15:57:19.727 I/Zygote  (  336): Process 31527 exited due to signal 9 (Killed)",
+    "12-30 15:57:19.886 V/WindowManager(  522): Sent Transition #162 createdAt=12-30 15:57:19.454 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=81 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=1587969 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{RemoteToken{2f01faa Task{6ce1ef0 #81 type=standard A=10196:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{15f779b app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 15:57:19.886 V/WindowManager(  522):     info={id=162 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{2f01faa Task{6ce1ef0 #81 type=standard A=10196:app.atajo.eval}}} m=OPEN f=NONE leash=Surface(name=Task=81)/@0xfe2624c sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0},{WCT{RemoteToken{203eb49 Task{c72f9f #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8bc184a sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0}]}",
+    "12-30 15:57:20.568 W/ActivityTaskManager(  522): Activity transferring splash screen timeout for ActivityRecord{6c7f89b u0 app.atajo.eval/app.atajo.MainActivity t-1 f}} state 0",
+    "12-30 15:57:26.838 W/ActivityTaskManager(  522): Launch timeout has expired, giving up wake lock!",
+    "12-30 15:57:28.744 D/ActivityManager(  522): freezing 2774 com.google.android.webview:webview_service",
+    "12-30 15:57:28.958 D/ActivityManager(  522): freezing 2722 com.android.chrome",
+    "12-30 15:57:28.959 D/ActivityManager(  522): freezing 2634 com.google.android.documentsui",
+    "12-30 15:57:29.352 D/ActivityManager(  522): freezing 834 com.google.android.permissioncontroller",
+    "12-30 15:57:29.585 W/ActivityManager(  522): Process ProcessRecord{a8478f 31527:app.atajo.eval/u0a196} failed to attach",
+    "12-30 15:57:30.712 D/ActivityManager(  522): freezing 2640 com.google.android.tts",
+    "12-30 15:57:36.051 D/ActivityManager(  522): freezing 7236 com.google.android.gms"
+   ]
+  },
+  {
+   "fila": 76,
+   "pid": "",
+   "procesos": [
+    "  336     1 S       30:50 zygote64",
+    "  985   336 S       30:33 webview_zygote",
+    " 2722   336 S       30:23 com.android.chrome",
+    " 2774   336 S       30:23 com.google.android.webview:webview_service"
+   ],
+   "actividad": [
+    "      mActivityComponent=app.atajo.eval/app.atajo.MainActivity",
+    "      baseDir=/data/app/~~0TuLIu9L0hkQqmNlSb0rRA==/app.atajo.eval-uxUQrIz_oVdV2ADNLfRApg==/base.apk",
+    "      dataDir=/data/user/0/app.atajo.eval",
+    "      windows=[Window{da23eba u0 Splash Screen app.atajo.eval}]",
+    "      mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=false reportedVisible=false",
+    "      startingWindow=Window{da23eba u0 Splash Screen app.atajo.eval} startingSurface=com.android.server.wm.StartingSurfaceController$StartingSurface@81fb19d startingDisplayed=true startingMoved=false mVisibleSetFromTransferredStartingWindow=false",
+    "        mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false",
+    "    Resumed: ActivityRecord{52ace29 u0 app.atajo.eval/app.atajo.MainActivity t84}",
+    "  ResumedActivity: ActivityRecord{52ace29 u0 app.atajo.eval/app.atajo.MainActivity t84}",
+    "  topDisplayFocusedRootTask=Task{ac075ae #84 type=standard A=10197:app.atajo.eval}",
+    "  deepestLastOrientationSource=ActivityRecord{52ace29 u0 app.atajo.eval/app.atajo.MainActivity t84}",
+    "      mPreferredTopFocusableRootTask=Task{ac075ae #84 type=standard A=10197:app.atajo.eval}",
+    "      mLastFocusedRootTask=Task{1ff846 #83 type=standard A=10197:app.atajo.eval}",
+    "      * Task{ac075ae #84 type=standard A=10197:app.atajo.eval U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}",
+    "        * ActivityRecord{52ace29 u0 app.atajo.eval/app.atajo.MainActivity t84}",
+    "    mTopFullscreenOpaqueWindowState=Window{da23eba u0 Splash Screen app.atajo.eval}",
+    "    mSystemBarColorApps={ActivityRecord{52ace29 u0 app.atajo.eval/app.atajo.MainActivity t84}}",
+    "    mNavBarColorWindowCandidate=Window{da23eba u0 Splash Screen app.atajo.eval}",
+    "    mNavBarBackgroundWindow=Window{da23eba u0 Splash Screen app.atajo.eval}",
+    "      Window{da23eba u0 Splash Screen app.atajo.eval}",
+    "      Window{da23eba u0 Splash Screen app.atajo.eval}:",
+    "        mControlTarget=Window{da23eba u0 Splash Screen app.atajo.eval}",
+    "        mControlTarget=Window{da23eba u0 Splash Screen app.atajo.eval}",
+    "      mTargetComponent=ComponentInfo{app.atajo.eval/app.atajo.MainActivity}",
+    "        (fullscreen) Task{ac075ae #84 type=standard A=10197:app.atajo.eval}"
+   ],
+   "pila": [],
+   "java": [],
+   "registro": [
+    "12-30 16:00:10.785 W/ActivityManager(  522): setHasOverlayUi called on unknown pid: 2240",
+    "12-30 16:00:10.785 I/Icing   ( 7236): doRemovePackageData app.atajo.eval",
+    "12-30 16:00:10.869 D/PersistedStoragePackageUninstalledReceiver(  834): Received android.intent.action.PACKAGE_DATA_CLEARED for app.atajo.eval for u0",
+    "12-30 16:00:10.987 V/WindowManagerShell(  832): Transition requested: android.os.BinderProxy@2371126 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=84 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=1759454 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@2101167} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{2cefb14 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 16:00:10.988 I/ActivityTaskManager(  522): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0",
+    "12-30 16:00:11.001 D/Zygote  (  336): Forked child process 2424",
+    "12-30 16:00:11.004 I/ActivityManager(  522): Start proc 2424:app.atajo.eval/u0a197 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}",
+    "12-30 16:00:11.051 I/app.atajo.eval( 2424): Late-enabling -Xcheck:jni",
+    "12-30 16:00:11.127 I/app.atajo.eval( 2424): Using CollectorTypeCC GC.",
+    "12-30 16:00:11.127 W/app.atajo.eval( 2424): Unexpected CPU variant for x86: x86_64.",
+    "12-30 16:00:11.127 W/app.atajo.eval( 2424): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default",
+    "12-30 16:00:11.152 V/WindowManager(  522): Sent Transition #170 createdAt=12-30 16:00:10.969 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=84 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=1759454 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{ff1d947 Task{ac075ae #84 type=standard A=10197:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{e175574 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 16:00:11.152 V/WindowManager(  522):     info={id=170 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{ff1d947 Task{ac075ae #84 type=standard A=10197:app.atajo.eval}}} m=OPEN f=NONE leash=Surface(name=Task=84)/@0x19d1961 sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0},{WCT{RemoteToken{203eb49 Task{c72f9f #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8bc184a sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0}]}",
+    "12-30 16:00:11.278 I/ActivityTaskManager(  522): Destroy timeout of remove-task, attempt to kill Task{1ff846 #83 type=standard A=10197:app.atajo.eval}",
+    "12-30 16:00:11.278 I/ActivityManager(  522): Killing 2424:app.atajo.eval/u0a197 (adj -10000): remove task",
+    "12-30 16:00:11.320 I/Zygote  (  336): Process 2424 exited due to signal 9 (Killed)",
+    "12-30 16:00:14.500 D/ActivityManager(  522): sync unfroze 1799 com.google.process.gservices for 7",
+    "12-30 16:00:17.468 D/ActivityManager(  522): freezing 1962 android.process.media",
+    "12-30 16:00:18.209 W/ActivityTaskManager(  522): Launch timeout has expired, giving up wake lock!",
+    "12-30 16:00:20.324 D/ActivityManager(  522): freezing 2774 com.google.android.webview:webview_service",
+    "12-30 16:00:20.514 D/ActivityManager(  522): freezing 2634 com.google.android.documentsui",
+    "12-30 16:00:20.514 D/ActivityManager(  522): freezing 2722 com.android.chrome",
+    "12-30 16:00:21.005 W/ActivityManager(  522): Process ProcessRecord{7b306dc 2424:app.atajo.eval/u0a197} failed to attach",
+    "12-30 16:00:21.569 D/ActivityManager(  522): freezing 2640 com.google.android.tts",
+    "12-30 16:00:24.168 I/ActivityManager(  522): Killing 5954:com.google.android.googlequicksearchbox/u0a132 (adj 975): empty #17",
+    "12-30 16:00:24.177 I/Zygote  (  336): Process 5954 exited due to signal 9 (Killed)",
+    "12-30 16:00:30.513 D/ActivityManager(  522): freezing 1799 com.google.process.gservices",
+    "12-30 16:00:34.118 D/ActivityManager(  522): freezing 834 com.google.android.permissioncontroller",
+    "12-30 16:00:34.314 D/ActivityManager(  522): freezing 7236 com.google.android.gms",
+    "12-30 16:00:37.035 I/ActivityManager(  522): Killing 1956:android.process.acore/u0a84 (adj 985): empty #17",
+    "12-30 16:00:37.049 I/Zygote  (  336): Process 1956 exited due to signal 9 (Killed)",
+    "12-30 16:00:47.035 D/ActivityManager(  522): freezing 2137 com.google.android.apps.wellbeing",
+    "12-30 16:00:47.035 D/ActivityManager(  522): freezing 1747 com.android.keychain",
+    "12-30 16:00:47.035 D/ActivityManager(  522): freezing 1687 com.android.settings"
+   ]
+  },
+  {
+   "fila": 84,
+   "pid": "",
+   "procesos": [
+    "  336     1 S       33:52 zygote64",
+    "  985   336 S       33:35 webview_zygote",
+    " 2722   336 S       33:25 com.android.chrome",
+    " 2774   336 S       33:25 com.google.android.webview:webview_service"
+   ],
+   "actividad": [
+    "      mActivityComponent=app.atajo.eval/app.atajo.MainActivity",
+    "      baseDir=/data/app/~~0TuLIu9L0hkQqmNlSb0rRA==/app.atajo.eval-uxUQrIz_oVdV2ADNLfRApg==/base.apk",
+    "      dataDir=/data/user/0/app.atajo.eval",
+    "      windows=[Window{fa057c7 u0 Splash Screen app.atajo.eval}]",
+    "      mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=false reportedVisible=false",
+    "      startingWindow=Window{fa057c7 u0 Splash Screen app.atajo.eval} startingSurface=com.android.server.wm.StartingSurfaceController$StartingSurface@1f2a11b startingDisplayed=true startingMoved=false mVisibleSetFromTransferredStartingWindow=false",
+    "        mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false",
+    "    Resumed: ActivityRecord{f5927eb u0 app.atajo.eval/app.atajo.MainActivity t92}",
+    "  ResumedActivity: ActivityRecord{f5927eb u0 app.atajo.eval/app.atajo.MainActivity t92}",
+    "  topDisplayFocusedRootTask=Task{de1c948 #92 type=standard A=10197:app.atajo.eval}",
+    "  deepestLastOrientationSource=ActivityRecord{f5927eb u0 app.atajo.eval/app.atajo.MainActivity t92}",
+    "      mPreferredTopFocusableRootTask=Task{de1c948 #92 type=standard A=10197:app.atajo.eval}",
+    "      mLastFocusedRootTask=Task{cb3cff2 #91 type=standard A=10197:app.atajo.eval}",
+    "      * Task{de1c948 #92 type=standard A=10197:app.atajo.eval U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}",
+    "        * ActivityRecord{f5927eb u0 app.atajo.eval/app.atajo.MainActivity t92}",
+    "    mTopFullscreenOpaqueWindowState=Window{fa057c7 u0 Splash Screen app.atajo.eval}",
+    "    mSystemBarColorApps={ActivityRecord{f5927eb u0 app.atajo.eval/app.atajo.MainActivity t92}}",
+    "    mNavBarColorWindowCandidate=Window{fa057c7 u0 Splash Screen app.atajo.eval}",
+    "    mNavBarBackgroundWindow=Window{fa057c7 u0 Splash Screen app.atajo.eval}",
+    "      Window{fa057c7 u0 Splash Screen app.atajo.eval}",
+    "      Window{fa057c7 u0 Splash Screen app.atajo.eval}:",
+    "        mControlTarget=Window{fa057c7 u0 Splash Screen app.atajo.eval}",
+    "        mControlTarget=Window{fa057c7 u0 Splash Screen app.atajo.eval}",
+    "      mTargetComponent=ComponentInfo{app.atajo.eval/app.atajo.MainActivity}",
+    "        (fullscreen) Task{de1c948 #92 type=standard A=10197:app.atajo.eval}"
+   ],
+   "pila": [],
+   "java": [],
+   "registro": [
+    "12-30 16:03:13.204 D/MediaProvider( 1573): Deleted 0 Android/media items belonging to app.atajo.eval on /data/user/0/com.google.android.providers.media.module/databases/external.db",
+    "12-30 16:03:13.205 D/MediaGrants( 1573): Removed 0 media_grants for 0 user for app.atajo.eval. Reason: Package orphaned",
+    "12-30 16:03:13.287 W/WindowManager(  522): Exception thrown during dispatchAppVisibility Window{7f9b8d4 u0 app.atajo.eval/app.atajo.MainActivity EXITING}",
+    "12-30 16:03:13.288 W/ActivityManager(  522): setHasOverlayUi called on unknown pid: 5674",
+    "12-30 16:03:13.497 D/PersistedStoragePackageUninstalledReceiver(  834): Received android.intent.action.PACKAGE_DATA_CLEARED for app.atajo.eval for u0",
+    "12-30 16:03:13.552 I/Icing   ( 7236): doRemovePackageData app.atajo.eval",
+    "12-30 16:03:13.628 V/WindowManagerShell(  832): Transition requested: android.os.BinderProxy@eca742b TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=92 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=1942094 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@fdac088} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{7fd9a21 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 16:03:13.629 I/ActivityTaskManager(  522): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0",
+    "12-30 16:03:13.760 I/ActivityTaskManager(  522): Destroy timeout of remove-task, attempt to kill Task{cb3cff2 #91 type=standard A=10197:app.atajo.eval}",
+    "12-30 16:03:13.797 I/ActivityManager(  522): Killing 0:app.atajo.eval/u0a197 (adj -10000): remove task",
+    "12-30 16:03:13.798 D/Zygote  (  336): Forked child process 5812",
+    "12-30 16:03:13.801 W/ActivityManager(  522): Slow operation: 168ms so far, now at startProcess: returned from zygote!",
+    "12-30 16:03:13.801 W/ActivityManager(  522): ProcessRecord{b5bcd1d 0:app.atajo.eval/u0a197} start not valid, killing pid=5812, killedByAm=true;pendingStart=false;",
+    "12-30 16:03:13.809 I/Zygote  (  336): Process 5812 exited due to signal 9 (Killed)",
+    "12-30 16:03:13.849 V/WindowManager(  522): Sent Transition #188 createdAt=12-30 16:03:13.591 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=92 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=1942094 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{17b7751 Task{de1c948 #92 type=standard A=10197:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{992abb6 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 16:03:13.853 V/WindowManager(  522):     info={id=188 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{17b7751 Task{de1c948 #92 type=standard A=10197:app.atajo.eval}}} m=OPEN f=NONE leash=Surface(name=Task=92)/@0x6ed1e19 sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0},{WCT{RemoteToken{203eb49 Task{c72f9f #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8bc184a sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0}]}",
+    "12-30 16:03:21.027 W/ActivityTaskManager(  522): Launch timeout has expired, giving up wake lock!",
+    "12-30 16:03:22.818 D/ActivityManager(  522): freezing 2774 com.google.android.webview:webview_service",
+    "12-30 16:03:23.147 D/ActivityManager(  522): freezing 2722 com.android.chrome",
+    "12-30 16:03:23.147 D/ActivityManager(  522): freezing 2634 com.google.android.documentsui",
+    "12-30 16:03:23.500 D/ActivityManager(  522): freezing 834 com.google.android.permissioncontroller",
+    "12-30 16:03:23.661 D/ActivityManager(  522): freezing 2640 com.google.android.tts",
+    "12-30 16:03:30.488 D/ActivityManager(  522): freezing 7236 com.google.android.gms"
+   ]
+  },
+  {
+   "fila": 94,
+   "pid": "",
+   "procesos": [
+    "  336     1 S       37:01 zygote64",
+    "  985   336 S       36:44 webview_zygote",
+    " 2722   336 S       36:34 com.android.chrome",
+    " 2774   336 S       36:34 com.google.android.webview:webview_service"
+   ],
+   "actividad": [
+    "      mActivityComponent=app.atajo.eval/app.atajo.MainActivity",
+    "      baseDir=/data/app/~~ZDj8vkDC7cHy2hBq7d9e2g==/app.atajo.eval-w0J4BVQ_TlNV2fx8wm4QFQ==/base.apk",
+    "      dataDir=/data/user/0/app.atajo.eval",
+    "      windows=[Window{716e7d5 u0 Splash Screen app.atajo.eval}]",
+    "      mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=false reportedVisible=false",
+    "      startingWindow=Window{716e7d5 u0 Splash Screen app.atajo.eval} startingSurface=com.android.server.wm.StartingSurfaceController$StartingSurface@a4ae973 startingDisplayed=true startingMoved=false mVisibleSetFromTransferredStartingWindow=false",
+    "        mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false",
+    "    Resumed: ActivityRecord{71d7663 u0 app.atajo.eval/app.atajo.MainActivity t102}",
+    "  ResumedActivity: ActivityRecord{71d7663 u0 app.atajo.eval/app.atajo.MainActivity t102}",
+    "  topDisplayFocusedRootTask=Task{52fc260 #102 type=standard A=10198:app.atajo.eval}",
+    "  deepestLastOrientationSource=ActivityRecord{71d7663 u0 app.atajo.eval/app.atajo.MainActivity t102}",
+    "      mPreferredTopFocusableRootTask=Task{52fc260 #102 type=standard A=10198:app.atajo.eval}",
+    "      mLastFocusedRootTask=Task{ab75cad #101 type=standard A=10198:app.atajo.eval}",
+    "      * Task{52fc260 #102 type=standard A=10198:app.atajo.eval U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}",
+    "        * ActivityRecord{71d7663 u0 app.atajo.eval/app.atajo.MainActivity t102}",
+    "    mTopFullscreenOpaqueWindowState=Window{716e7d5 u0 Splash Screen app.atajo.eval}",
+    "    mSystemBarColorApps={ActivityRecord{71d7663 u0 app.atajo.eval/app.atajo.MainActivity t102}}",
+    "    mNavBarColorWindowCandidate=Window{716e7d5 u0 Splash Screen app.atajo.eval}",
+    "    mNavBarBackgroundWindow=Window{716e7d5 u0 Splash Screen app.atajo.eval}",
+    "      Window{716e7d5 u0 Splash Screen app.atajo.eval}",
+    "      Window{716e7d5 u0 Splash Screen app.atajo.eval}:",
+    "        mControlTarget=Window{716e7d5 u0 Splash Screen app.atajo.eval}",
+    "        mControlTarget=Window{716e7d5 u0 Splash Screen app.atajo.eval}",
+    "      mTargetComponent=ComponentInfo{app.atajo.eval/app.atajo.MainActivity}",
+    "        (fullscreen) Task{52fc260 #102 type=standard A=10198:app.atajo.eval}"
+   ],
+   "pila": [],
+   "java": [],
+   "registro": [
+    "12-30 16:06:21.517 D/PersistedStoragePackageUninstalledReceiver(  834): Received android.intent.action.PACKAGE_DATA_CLEARED for app.atajo.eval for u0",
+    "12-30 16:06:21.805 I/ActivityTaskManager(  522): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0",
+    "12-30 16:06:21.806 V/WindowManagerShell(  832): Transition requested: android.os.BinderProxy@2c3a137 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=102 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=2130270 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@ff496a4} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{7e24c0d app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 16:06:21.822 D/Zygote  (  336): Forked child process 9312",
+    "12-30 16:06:21.832 I/ActivityManager(  522): Start proc 9312:app.atajo.eval/u0a198 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}",
+    "12-30 16:06:21.948 I/app.atajo.eval( 9312): Late-enabling -Xcheck:jni",
+    "12-30 16:06:22.011 I/app.atajo.eval( 9312): Using CollectorTypeCC GC.",
+    "12-30 16:06:22.012 W/app.atajo.eval( 9312): Unexpected CPU variant for x86: x86_64.",
+    "12-30 16:06:22.012 W/app.atajo.eval( 9312): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default",
+    "12-30 16:06:22.016 W/ActivityTaskManager(  522): Launch timeout has expired, giving up wake lock!",
+    "12-30 16:06:22.098 I/ActivityTaskManager(  522): Destroy timeout of remove-task, attempt to kill Task{ab75cad #101 type=standard A=10198:app.atajo.eval}",
+    "12-30 16:06:22.098 I/ActivityManager(  522): Killing 9312:app.atajo.eval/u0a198 (adj -10000): remove task",
+    "12-30 16:06:22.137 I/Zygote  (  336): Process 9312 exited due to signal 9 (Killed)",
+    "12-30 16:06:22.302 V/WindowManager(  522): Sent Transition #210 createdAt=12-30 16:06:21.733 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=102 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=2130270 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{RemoteToken{2eb62fd Task{52fc260 #102 type=standard A=10198:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{3106bf2 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 16:06:22.302 V/WindowManager(  522):     info={id=210 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{2eb62fd Task{52fc260 #102 type=standard A=10198:app.atajo.eval}}} m=OPEN f=NONE leash=Surface(name=Task=102)/@0x22fa4cb sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0},{WCT{RemoteToken{203eb49 Task{c72f9f #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8bc184a sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0}]}",
+    "12-30 16:06:22.923 W/ActivityTaskManager(  522): Activity transferring splash screen timeout for ActivityRecord{7e705c4 u0 app.atajo.eval/app.atajo.MainActivity t-1 f}} state 0",
+    "12-30 16:06:31.218 D/ActivityManager(  522): freezing 2774 com.google.android.webview:webview_service",
+    "12-30 16:06:31.323 D/ActivityManager(  522): freezing 2634 com.google.android.documentsui",
+    "12-30 16:06:31.323 D/ActivityManager(  522): freezing 2722 com.android.chrome",
+    "12-30 16:06:31.833 W/ActivityManager(  522): Process ProcessRecord{208fde 9312:app.atajo.eval/u0a198} failed to attach",
+    "12-30 16:06:33.007 D/ActivityManager(  522): freezing 2640 com.google.android.tts",
+    "12-30 16:06:37.411 D/ActivityManager(  522): sync unfroze 1799 com.google.process.gservices for 7",
+    "12-30 16:06:38.203 D/ActivityManager(  522): freezing 834 com.google.android.permissioncontroller",
+    "12-30 16:06:50.518 D/ActivityManager(  522): freezing 2137 com.google.android.apps.wellbeing",
+    "12-30 16:06:50.518 D/ActivityManager(  522): freezing 1747 com.android.keychain",
+    "12-30 16:06:50.519 D/ActivityManager(  522): freezing 1687 com.android.settings",
+    "12-30 16:06:54.941 D/ActivityManager(  522): freezing 7236 com.google.android.gms"
+   ]
+  },
+  {
+   "fila": 102,
+   "pid": "",
+   "procesos": [
+    "  336     1 S       40:03 zygote64",
+    "  985   336 S       39:46 webview_zygote",
+    " 2722   336 S       39:36 com.android.chrome",
+    " 2774   336 S       39:36 com.google.android.webview:webview_service"
+   ],
+   "actividad": [
+    "      mActivityComponent=app.atajo.eval/app.atajo.MainActivity",
+    "      baseDir=/data/app/~~ZDj8vkDC7cHy2hBq7d9e2g==/app.atajo.eval-w0J4BVQ_TlNV2fx8wm4QFQ==/base.apk",
+    "      dataDir=/data/user/0/app.atajo.eval",
+    "      windows=[Window{d0bc7ca u0 Splash Screen app.atajo.eval}]",
+    "      mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=false reportedVisible=false",
+    "      startingWindow=Window{d0bc7ca u0 Splash Screen app.atajo.eval} startingSurface=com.android.server.wm.StartingSurfaceController$StartingSurface@ed959c8 startingDisplayed=true startingMoved=false mVisibleSetFromTransferredStartingWindow=false",
+    "        mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false",
+    "    Resumed: ActivityRecord{eb88928 u0 app.atajo.eval/app.atajo.MainActivity t110}",
+    "  ResumedActivity: ActivityRecord{eb88928 u0 app.atajo.eval/app.atajo.MainActivity t110}",
+    "  topDisplayFocusedRootTask=Task{b5e67e6 #110 type=standard A=10198:app.atajo.eval}",
+    "  deepestLastOrientationSource=ActivityRecord{eb88928 u0 app.atajo.eval/app.atajo.MainActivity t110}",
+    "      mPreferredTopFocusableRootTask=Task{b5e67e6 #110 type=standard A=10198:app.atajo.eval}",
+    "      mLastFocusedRootTask=Task{eb6f007 #109 type=standard A=10198:app.atajo.eval}",
+    "      * Task{b5e67e6 #110 type=standard A=10198:app.atajo.eval U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}",
+    "        * ActivityRecord{eb88928 u0 app.atajo.eval/app.atajo.MainActivity t110}",
+    "    mTopFullscreenOpaqueWindowState=Window{d0bc7ca u0 Splash Screen app.atajo.eval}",
+    "    mSystemBarColorApps={ActivityRecord{eb88928 u0 app.atajo.eval/app.atajo.MainActivity t110}}",
+    "    mNavBarColorWindowCandidate=Window{d0bc7ca u0 Splash Screen app.atajo.eval}",
+    "    mNavBarBackgroundWindow=Window{d0bc7ca u0 Splash Screen app.atajo.eval}",
+    "      Window{d0bc7ca u0 Splash Screen app.atajo.eval}",
+    "      Window{d0bc7ca u0 Splash Screen app.atajo.eval}:",
+    "        mControlTarget=Window{d0bc7ca u0 Splash Screen app.atajo.eval}",
+    "        mControlTarget=Window{d0bc7ca u0 Splash Screen app.atajo.eval}",
+    "      mTargetComponent=ComponentInfo{app.atajo.eval/app.atajo.MainActivity}",
+    "        (fullscreen) Task{b5e67e6 #110 type=standard A=10198:app.atajo.eval}"
+   ],
+   "pila": [],
+   "java": [],
+   "registro": [
+    "12-30 16:09:23.704 I/Icing   ( 7236): doRemovePackageData app.atajo.eval",
+    "12-30 16:09:23.738 D/PersistedStoragePackageUninstalledReceiver(  834): Received android.intent.action.PACKAGE_DATA_CLEARED for app.atajo.eval for u0",
+    "12-30 16:09:23.751 V/WindowManagerShell(  832): Transition requested: android.os.BinderProxy@81db203 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=110 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=2312217 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@233e580} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{105e7b9 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 16:09:23.752 I/ActivityTaskManager(  522): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0",
+    "12-30 16:09:23.782 D/Zygote  (  336): Forked child process 12326",
+    "12-30 16:09:23.796 I/ActivityManager(  522): Start proc 12326:app.atajo.eval/u0a198 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}",
+    "12-30 16:09:23.873 I/app.atajo.eval(12326): Late-enabling -Xcheck:jni",
+    "12-30 16:09:23.981 I/ActivityTaskManager(  522): Destroy timeout of remove-task, attempt to kill Task{eb6f007 #109 type=standard A=10198:app.atajo.eval}",
+    "12-30 16:09:23.982 I/ActivityManager(  522): Killing 12326:app.atajo.eval/u0a198 (adj -10000): remove task",
+    "12-30 16:09:24.003 I/Zygote  (  336): Process 12326 exited due to signal 9 (Killed)",
+    "12-30 16:09:24.196 V/WindowManager(  522): Sent Transition #228 createdAt=12-30 16:09:23.725 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=110 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=2312217 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{RemoteToken{27807a5 Task{b5e67e6 #110 type=standard A=10198:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{e0db77a app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 16:09:24.197 V/WindowManager(  522):     info={id=228 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{27807a5 Task{b5e67e6 #110 type=standard A=10198:app.atajo.eval}}} m=OPEN f=NONE leash=Surface(name=Task=110)/@0xaeca8b3 sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0},{WCT{RemoteToken{203eb49 Task{c72f9f #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8bc184a sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0}]}",
+    "12-30 16:09:24.810 W/ActivityTaskManager(  522): Activity transferring splash screen timeout for ActivityRecord{9c646 u0 app.atajo.eval/app.atajo.MainActivity t-1 f}} state 0",
+    "12-30 16:09:31.152 W/ActivityTaskManager(  522): Launch timeout has expired, giving up wake lock!",
+    "12-30 16:09:32.828 D/ActivityManager(  522): freezing 2774 com.google.android.webview:webview_service",
+    "12-30 16:09:33.209 D/ActivityManager(  522): freezing 2722 com.android.chrome",
+    "12-30 16:09:33.267 D/ActivityManager(  522): freezing 2634 com.google.android.documentsui",
+    "12-30 16:09:33.742 D/ActivityManager(  522): freezing 834 com.google.android.permissioncontroller",
+    "12-30 16:09:33.798 W/ActivityManager(  522): Process ProcessRecord{3a10fd4 12326:app.atajo.eval/u0a198} failed to attach",
+    "12-30 16:09:34.947 D/ActivityManager(  522): freezing 2640 com.google.android.tts",
+    "12-30 16:09:40.651 D/ActivityManager(  522): freezing 7236 com.google.android.gms"
+   ]
+  },
+  {
+   "fila": 103,
+   "pid": "",
+   "procesos": [
+    "  336     1 S       42:48 zygote64",
+    "  985   336 S       42:31 webview_zygote",
+    " 2722   336 S       42:21 com.android.chrome",
+    " 2774   336 S       42:21 com.google.android.webview:webview_service"
+   ],
+   "actividad": [
+    "      mActivityComponent=app.atajo.eval/app.atajo.MainActivity",
+    "      baseDir=/data/app/~~ZDj8vkDC7cHy2hBq7d9e2g==/app.atajo.eval-w0J4BVQ_TlNV2fx8wm4QFQ==/base.apk",
+    "      dataDir=/data/user/0/app.atajo.eval",
+    "      windows=[Window{9ad45b3 u0 Splash Screen app.atajo.eval}]",
+    "      mVisibleRequested=true mVisible=true mClientVisible=true reportedDrawn=false reportedVisible=false",
+    "      startingWindow=Window{9ad45b3 u0 Splash Screen app.atajo.eval} startingSurface=com.android.server.wm.StartingSurfaceController$StartingSurface@1e95a86 startingDisplayed=true startingMoved=false mVisibleSetFromTransferredStartingWindow=false",
+    "        mVisibleRequested=false mVisible=false mClientVisible=false reportedDrawn=false reportedVisible=false",
+    "    Resumed: ActivityRecord{7aa5c35 u0 app.atajo.eval/app.atajo.MainActivity t111}",
+    "  ResumedActivity: ActivityRecord{7aa5c35 u0 app.atajo.eval/app.atajo.MainActivity t111}",
+    "  topDisplayFocusedRootTask=Task{7bdca3b #111 type=standard A=10198:app.atajo.eval}",
+    "  deepestLastOrientationSource=ActivityRecord{7aa5c35 u0 app.atajo.eval/app.atajo.MainActivity t111}",
+    "      mPreferredTopFocusableRootTask=Task{7bdca3b #111 type=standard A=10198:app.atajo.eval}",
+    "      mLastFocusedRootTask=Task{b5e67e6 #110 type=standard A=10198:app.atajo.eval}",
+    "      * Task{7bdca3b #111 type=standard A=10198:app.atajo.eval U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}",
+    "        * ActivityRecord{7aa5c35 u0 app.atajo.eval/app.atajo.MainActivity t111}",
+    "    mTopFullscreenOpaqueWindowState=Window{9ad45b3 u0 Splash Screen app.atajo.eval}",
+    "    mSystemBarColorApps={ActivityRecord{7aa5c35 u0 app.atajo.eval/app.atajo.MainActivity t111}}",
+    "    mNavBarColorWindowCandidate=Window{9ad45b3 u0 Splash Screen app.atajo.eval}",
+    "    mNavBarBackgroundWindow=Window{9ad45b3 u0 Splash Screen app.atajo.eval}",
+    "      Window{9ad45b3 u0 Splash Screen app.atajo.eval}",
+    "      Window{9ad45b3 u0 Splash Screen app.atajo.eval}:",
+    "        mControlTarget=Window{9ad45b3 u0 Splash Screen app.atajo.eval}",
+    "        mControlTarget=Window{9ad45b3 u0 Splash Screen app.atajo.eval}",
+    "      mTargetComponent=ComponentInfo{app.atajo.eval/app.atajo.MainActivity}",
+    "        (fullscreen) Task{7bdca3b #111 type=standard A=10198:app.atajo.eval}"
+   ],
+   "pila": [],
+   "java": [],
+   "registro": [
+    "12-30 16:12:09.079 D/MediaProvider( 1573): Deleted 0 Android/media items belonging to app.atajo.eval on /data/user/0/com.google.android.providers.media.module/databases/external.db",
+    "12-30 16:12:09.101 D/MediaGrants( 1573): Removed 0 media_grants for 0 user for app.atajo.eval. Reason: Package orphaned",
+    "12-30 16:12:09.128 D/PersistedStoragePackageUninstalledReceiver(  834): Received android.intent.action.PACKAGE_DATA_CLEARED for app.atajo.eval for u0",
+    "12-30 16:12:09.152 I/Icing   ( 7236): doRemovePackageData app.atajo.eval",
+    "12-30 16:12:09.211 V/WindowManagerShell(  832): Transition requested: android.os.BinderProxy@90fcacb TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=111 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=2477675 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@f8562a8} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{5ca61c1 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 16:12:09.224 I/ActivityTaskManager(  522): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0",
+    "12-30 16:12:09.254 D/Zygote  (  336): Forked child process 14404",
+    "12-30 16:12:09.287 W/ActivityManager(  522): Slow operation: 62ms so far, now at startProcess: returned from zygote!",
+    "12-30 16:12:09.287 W/ActivityManager(  522): Slow operation: 62ms so far, now at startProcess: done updating battery stats",
+    "12-30 16:12:09.287 W/ActivityManager(  522): Slow operation: 62ms so far, now at startProcess: building log message",
+    "12-30 16:12:09.287 I/ActivityManager(  522): Start proc 14404:app.atajo.eval/u0a198 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}",
+    "12-30 16:12:09.287 W/ActivityManager(  522): Slow operation: 62ms so far, now at startProcess: starting to update pids map",
+    "12-30 16:12:09.287 W/ActivityManager(  522): Slow operation: 62ms so far, now at startProcess: done updating pids map",
+    "12-30 16:12:09.342 I/app.atajo.eval(14404): Late-enabling -Xcheck:jni",
+    "12-30 16:12:09.382 I/app.atajo.eval(14404): Using CollectorTypeCC GC.",
+    "12-30 16:12:09.382 W/app.atajo.eval(14404): Unexpected CPU variant for x86: x86_64.",
+    "12-30 16:12:09.382 W/app.atajo.eval(14404): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default",
+    "12-30 16:12:09.457 I/ActivityTaskManager(  522): Destroy timeout of remove-task, attempt to kill Task{b5e67e6 #110 type=standard A=10198:app.atajo.eval}",
+    "12-30 16:12:09.458 I/ActivityManager(  522): Killing 14404:app.atajo.eval/u0a198 (adj -10000): remove task",
+    "12-30 16:12:09.523 I/Zygote  (  336): Process 14404 exited due to signal 9 (Killed)",
+    "12-30 16:12:09.564 V/WindowManager(  522): Sent Transition #232 createdAt=12-30 16:12:09.175 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=111 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=2477675 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{RemoteToken{5298ca0 Task{7bdca3b #111 type=standard A=10198:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{f49d059 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }",
+    "12-30 16:12:09.564 V/WindowManager(  522):     info={id=232 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{5298ca0 Task{7bdca3b #111 type=standard A=10198:app.atajo.eval}}} m=OPEN f=NONE leash=Surface(name=Task=111)/@0xec2ecd2 sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0},{WCT{RemoteToken{203eb49 Task{c72f9f #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x8bc184a sb=Rect(0, 0 - 1200, 1920) eb=Rect(0, 0 - 1200, 1920) d=0}]}",
+    "12-30 16:12:10.052 W/ActivityTaskManager(  522): Activity transferring splash screen timeout for ActivityRecord{eb88928 u0 app.atajo.eval/app.atajo.MainActivity t-1 f}} state 0",
+    "12-30 16:12:18.604 D/ActivityManager(  522): freezing 2774 com.google.android.webview:webview_service",
+    "12-30 16:12:19.054 D/ActivityManager(  522): freezing 2634 com.google.android.documentsui",
+    "12-30 16:12:19.054 D/ActivityManager(  522): freezing 2722 com.android.chrome",
+    "12-30 16:12:19.128 D/ActivityManager(  522): freezing 834 com.google.android.permissioncontroller",
+    "12-30 16:12:19.209 W/ActivityTaskManager(  522): Launch timeout has expired, giving up wake lock!",
+    "12-30 16:12:19.289 W/ActivityManager(  522): Process ProcessRecord{8b4cf17 14404:app.atajo.eval/u0a198} failed to attach",
+    "12-30 16:12:19.784 D/ActivityManager(  522): freezing 2640 com.google.android.tts",
+    "12-30 16:12:29.462 D/ActivityManager(  522): freezing 7236 com.google.android.gms"
+   ]
+  }
+ ]
+}
