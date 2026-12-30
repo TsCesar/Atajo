@@ -1,300 +1,300 @@
-12-30 08:15:23.512 I/cr_CronetLibraryLoader( 1486): Cronet version: 113.0.5672.51, arch: x86_64
-12-30 08:15:26.884 I/ActivityManager(  486): Start proc 2550:com.android.chrome/u0a127 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
-12-30 08:15:27.160 I/cr_SplitCompatApp( 2550): Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome isIsolated=false
-12-30 08:15:27.265 I/cr_LibraryLoader( 2550): Using ModernLinker
-12-30 08:15:27.265 I/cr_LibraryLoader( 2550): Loading monochrome_64 from within /data/app/~~f4tuUNun5v8Y2gPJkarsBQ==/com.android.chrome-wjJfM9vYRP0TOD-KF-rFeQ==/Chrome.apk
-12-30 08:15:27.266 I/cr_ModernLinker( 2550): loadLibraryImplLocked: monochrome_64, relroMode=1
-12-30 08:15:27.405 I/cr_LibraryLoader( 2550): Successfully loaded native library
-12-30 08:15:27.414 I/cr_CachingUmaRecorder( 2550): Flushed 24 samples from 23 histograms.
-12-30 08:15:28.116 I/cr_CronetLibraryLoader( 1705): Cronet version: 102.0.4973.2, arch: x86_64
-12-30 08:15:28.621 I/cr_WVCFactoryProvider( 1705): Loaded version=109.0.5414.123 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
-12-30 08:15:28.849 I/cr_VariationsUtils( 1705): Failed reading seed file "/data/user/0/com.google.android.googlequicksearchbox/app_webview/variations_seed_new"
-12-30 08:15:28.849 I/cr_VariationsUtils( 1705): Failed reading seed file "/data/user/0/com.google.android.googlequicksearchbox/app_webview/variations_seed"
-12-30 08:15:28.850 I/cr_VariationsUtils( 1705): Requesting new seed from IVariationsSeedServer
-12-30 08:15:28.878 I/ActivityManager(  486): Start proc 2802:com.google.android.webview:webview_service/u0a124 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
-12-30 08:15:28.970 I/cr_LibraryLoader( 1705): Successfully loaded native library
-12-30 08:15:28.970 I/cr_CachingUmaRecorder( 1705): Flushed 9 samples from 9 histograms.
-12-30 08:15:29.450 I/cr_WebViewApkApp( 2802): Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:webview_service
-12-30 08:15:29.513 I/cr_CronetLibraryLoader( 1705): Cronet version: 113.0.5672.51, arch: x86_64
-12-30 08:15:30.139 I/cr_VariationsUtils( 2802): Scheduling seed download job
-12-30 08:15:30.156 I/cr_VariationsUtils( 2802): Downloading new seed
-12-30 08:15:30.462 I/cr_VariationsSeedFetch( 2802): Fetched first run seed in 306 ms
-12-30 08:15:31.615 I/cr_CronetLibraryLoader( 2702): Cronet version: 113.0.5672.51, arch: x86_64
-12-30 08:15:33.047 I/cr_CronetLibraryLoader( 1028): Cronet version: 113.0.5672.51, arch: x86_64
-12-30 08:15:37.220 V/BackupManagerService(  486): [UserID:0] restoreAtInstall pkg=app.atajo.eval token=1 restoreSet=0
-12-30 08:15:37.255 D/MediaPlayerList(  936): Name of package changed: app.atajo.eval
-12-30 08:15:37.255 I/SdkSandboxManager(  486): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10174, mPackageName='app.atajo.eval'}
-12-30 08:15:37.269 D/MediaPlayerList(  936): Name of package changed: app.atajo.eval
-12-30 08:15:37.333 W/PackageConfigPersister(  486): App-specific configuration not found for packageName: app.atajo.eval and userId: 0
-12-30 08:15:37.628 W/BackupTransportManager(  486): Package app.atajo.eval enabled setting: 0
-12-30 08:15:37.653 I/ActivityTaskManager(  486): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
-12-30 08:15:37.693 I/app.atajo.eval( 3690): Late-enabling -Xcheck:jni
-12-30 08:15:37.773 D/CarrierSvcBindHelper(  963): onPackageAdded: app.atajo.eval
-12-30 08:15:37.800 I/app.atajo.eval( 3690): Using CollectorTypeCC GC.
-12-30 08:15:37.801 W/app.atajo.eval( 3690): Unexpected CPU variant for x86: x86_64.
-12-30 08:15:37.801 W/app.atajo.eval( 3690): Known variants: atom, sandybridge, silvermont, kabylake, default
-12-30 08:15:37.885 I/ActivityManager(  486): Start proc 3690:app.atajo.eval/u0a174 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}
-12-30 08:15:37.975 D/CarrierSvcBindHelper(  963): onPackageModified: app.atajo.eval
-12-30 08:15:38.050 W/ziparchive( 3690): Unable to open '/data/app/~~IQ_9krUA_P8O0O2LCQ-ajA==/app.atajo.eval-gnDOAnsEeHVFdfVw66Xgqw==/base.dm': No such file or directory
-12-30 08:15:38.050 W/ziparchive( 3690): Unable to open '/data/app/~~IQ_9krUA_P8O0O2LCQ-ajA==/app.atajo.eval-gnDOAnsEeHVFdfVw66Xgqw==/base.dm': No such file or directory
-12-30 08:15:38.055 D/nativeloader( 3690): Configuring classloader-namespace for other apk /data/app/~~IQ_9krUA_P8O0O2LCQ-ajA==/app.atajo.eval-gnDOAnsEeHVFdfVw66Xgqw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~IQ_9krUA_P8O0O2LCQ-ajA==/app.atajo.eval-gnDOAnsEeHVFdfVw66Xgqw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.atajo.eval
-12-30 08:15:38.069 V/GraphicsEnvironment( 3690): ANGLE Developer option for 'app.atajo.eval' set to: 'default'
-12-30 08:15:38.069 V/GraphicsEnvironment( 3690): ANGLE GameManagerService for app.atajo.eval: false
-12-30 08:15:38.209 D/ImsResolver(  963): maybeAddedImsService, packageName: app.atajo.eval
-12-30 08:15:38.211 D/ImsResolver(  963): maybeAddedImsService, packageName: app.atajo.eval
-12-30 08:15:38.422 D/ConnectivityService(  486): requestNetwork for uid/pid:10174/3690 activeRequest: null callbackRequest: 100 [NetworkRequest [ REQUEST id=101, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
-12-30 08:15:38.432 D/WifiNetworkFactory(  486): got request NetworkRequest [ REQUEST id=101, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 08:15:38.432 D/UntrustedWifiNetworkFactory(  486): got request NetworkRequest [ REQUEST id=101, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 08:15:38.432 D/OemPaidWifiNetworkFactory(  486): got request NetworkRequest [ REQUEST id=101, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 08:15:38.432 D/MultiInternetWifiNetworkFactory(  486): got request NetworkRequest [ REQUEST id=101, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 08:15:38.484 W/app.atajo.eval( 3690): Entry not found
-12-30 08:15:38.499 W/app.atajo.eval( 3690): Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
-12-30 08:15:38.502 W/app.atajo.eval( 3690): Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
-12-30 08:15:38.502 W/app.atajo.eval( 3690): Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
-12-30 08:15:38.502 W/app.atajo.eval( 3690): Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
-12-30 08:15:38.502 W/app.atajo.eval( 3690): Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
-12-30 08:15:38.506 I/cr_WVCFactoryProvider( 3690): Loaded version=109.0.5414.123 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
-12-30 08:15:38.523 I/cr_LibraryLoader( 3690): Successfully loaded native library
-12-30 08:15:38.523 I/cr_CachingUmaRecorder( 3690): Flushed 9 samples from 9 histograms.
-12-30 08:15:38.525 I/cr_VariationsUtils( 3690): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed_new"
-12-30 08:15:38.525 I/cr_VariationsUtils( 3690): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed"
-12-30 08:15:38.526 I/cr_VariationsUtils( 3690): Requesting new seed from IVariationsSeedServer
-12-30 08:15:38.589 I/ActivityManager(  486): Start proc 3765:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {app.atajo.eval/org.chromium.content.app.SandboxedProcessService0:0}
-12-30 08:15:39.037 I/FontLog ( 1028): Package app.atajo.eval has no metadata [CONTEXT service_id=132 ]
-12-30 08:15:39.071 I/BlockstoreStorage( 1214): Clearing Blockstore Data for package app.atajo.eval [CONTEXT service_id=258 ]
-12-30 08:15:39.225 I/cr_WebViewApkApp( 3765): Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
-12-30 08:15:39.225 I/cr_ChildProcessService( 3765): Creating new ChildProcessService pid=3765
-12-30 08:15:39.712 D/ConnectivityService(  486): requestNetwork for uid/pid:10174/3690 activeRequest: null callbackRequest: 102 [NetworkRequest [ REQUEST id=103, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
-12-30 08:15:39.713 D/WifiNetworkFactory(  486): got request NetworkRequest [ REQUEST id=103, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 08:15:39.713 D/UntrustedWifiNetworkFactory(  486): got request NetworkRequest [ REQUEST id=103, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 08:15:39.713 D/OemPaidWifiNetworkFactory(  486): got request NetworkRequest [ REQUEST id=103, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 08:15:39.713 D/MultiInternetWifiNetworkFactory(  486): got request NetworkRequest [ REQUEST id=103, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 08:15:39.955 I/AppsFilter(  486): interaction: PackageSetting{90d4acf app.atajo.eval/10174} -> PackageSetting{28e1c5c com.google.android.as/10117} BLOCKED
-12-30 08:15:40.000 I/ActivityManager(  486): Start proc 3899:com.google.android.webview:webview_apk/u0a124 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
-12-30 08:15:40.016 W/app.atajo.eval( 3690): Accessing hidden method Landroid/media/AudioManager;->getOutputLatency(I)I (unsupported, reflection, allowed)
-12-30 08:15:40.019 W/cr_media( 3690): BLUETOOTH_CONNECT permission is missing.
-12-30 08:15:40.028 I/cr_LibraryLoader( 3765): Successfully loaded native library
-12-30 08:15:40.028 I/cr_CachingUmaRecorder( 3765): Flushed 3 samples from 3 histograms.
-12-30 08:15:40.028 W/cr_media( 3690): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
-12-30 08:15:40.449 I/cr_VariationsUtils( 2802): Throttling seed download job
-12-30 08:15:40.449 I/cr_VariationsUtils( 2802): Writing new seed to app's data directory
-12-30 08:15:40.482 D/CoreBackPreview(  486): Window{319b121 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4f0ee55, mPriority=-1}
-12-30 08:15:41.251 W/ziparchive(  486): Unable to open '/data/app/~~IQ_9krUA_P8O0O2LCQ-ajA==/app.atajo.eval-gnDOAnsEeHVFdfVw66Xgqw==/base.dm': No such file or directory
-12-30 08:15:41.252 I/ActivityTaskManager(  486): Displayed app.atajo.eval/app.atajo.MainActivity: +3s597ms
-12-30 08:15:41.651 I/cr_WebViewApkApp( 3899): Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:webview_apk
-12-30 08:15:41.812 I/cr_LibraryLoader( 3899): Successfully loaded native library
-12-30 08:15:41.838 I/GoogleInputMethodService( 1486): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-30 08:15:42.045 W/InputManager-JNI(  486): Input channel object 'cb2a1c0 Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!
-12-30 08:15:42.071 W/cr_AWNetworkFetcherTask( 3899): IOException during downloadToFile.
-12-30 08:15:42.071 W/cr_AWNetworkFetcherTask( 3899): java.io.IOException: Cleartext HTTP traffic to edgedl.me.gvt1.com not permitted
-12-30 08:15:42.071 W/cr_AWNetworkFetcherTask( 3899): 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
-12-30 08:15:42.071 W/cr_AWNetworkFetcherTask( 3899): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
-12-30 08:15:42.071 W/cr_AWNetworkFetcherTask( 3899): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
-12-30 08:15:42.071 W/cr_AWNetworkFetcherTask( 3899): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
-12-30 08:15:42.071 W/cr_AWNetworkFetcherTask( 3899): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
-12-30 08:15:42.335 W/cr_AWNetworkFetcherTask( 3899): IOException during downloadToFile.
-12-30 08:15:42.335 W/cr_AWNetworkFetcherTask( 3899): java.io.IOException: Cleartext HTTP traffic to edgedl.me.gvt1.com not permitted
-12-30 08:15:42.335 W/cr_AWNetworkFetcherTask( 3899): 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
-12-30 08:15:42.335 W/cr_AWNetworkFetcherTask( 3899): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
-12-30 08:15:42.335 W/cr_AWNetworkFetcherTask( 3899): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
-12-30 08:15:42.335 W/cr_AWNetworkFetcherTask( 3899): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
-12-30 08:15:42.335 W/cr_AWNetworkFetcherTask( 3899): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
-12-30 08:15:42.336 W/cr_AWNetworkFetcherTask( 3899): IOException during downloadToFile.
-12-30 08:15:42.336 W/cr_AWNetworkFetcherTask( 3899): java.io.IOException: Cleartext HTTP traffic to redirector.gvt1.com not permitted
-12-30 08:15:42.336 W/cr_AWNetworkFetcherTask( 3899): 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
-12-30 08:15:42.336 W/cr_AWNetworkFetcherTask( 3899): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
-12-30 08:15:42.336 W/cr_AWNetworkFetcherTask( 3899): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
-12-30 08:15:42.336 W/cr_AWNetworkFetcherTask( 3899): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
-12-30 08:15:42.336 W/cr_AWNetworkFetcherTask( 3899): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
-12-30 08:15:42.611 W/cr_AWNetworkFetcherTask( 3899): IOException during downloadToFile.
-12-30 08:15:42.611 W/cr_AWNetworkFetcherTask( 3899): java.io.IOException: Cleartext HTTP traffic to edgedl.me.gvt1.com not permitted
-12-30 08:15:42.611 W/cr_AWNetworkFetcherTask( 3899): 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
-12-30 08:15:42.611 W/cr_AWNetworkFetcherTask( 3899): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
-12-30 08:15:42.611 W/cr_AWNetworkFetcherTask( 3899): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
-12-30 08:15:42.611 W/cr_AWNetworkFetcherTask( 3899): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
-12-30 08:15:42.611 W/cr_AWNetworkFetcherTask( 3899): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
-12-30 08:15:43.458 I/AiAiEcho( 1556): EchoSearch: AppFetcherImpl is initialized with [19] apps [time=35, reason=app.atajo.eval is added]
-12-30 08:15:46.369 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{641945f com.google.android.settings.intelligence/10107} BLOCKED
-12-30 08:15:46.369 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{59b4eac com.android.remoteprovisioner/10151} BLOCKED
-12-30 08:15:47.037 I/AtajoRed( 3690): direcciones de api.open-meteo.com en 63 ms: 167.114.211.86
-12-30 08:15:47.749 I/AtajoRed( 3690): 56918 cola 4 tarda 774 estado 200 https://api.open-meteo.com/v1/forecast
-12-30 08:15:47.950 W/app.atajo.eval( 3690): Cleared Reference was only reachable from finalizer (only reported once)
-12-30 08:15:48.060 I/AtajoRed( 3690): direcciones de nap.dgt.es en 119 ms: 23.195.81.80 23.195.81.112 2600:1418:a000:9::1728:630c 2600:1418:a000:9::1728:6317
-12-30 08:15:48.252 I/AtajoRed( 3690): direcciones de overpass-api.de en 310 ms: 65.109.112.52 162.55.144.139 2a01:4f9:3051:3e48::2 2a01:4f8:261:3c4f::2
-12-30 08:15:48.427 I/AtajoRed( 3690): 57879 cola 10 tarda 485 estado 200 https://nap.dgt.es/datex2/dgt/PredefinedLocationsPublication/radares/content.xml
-12-30 08:15:48.442 I/AtajoRed( 3690): 57881 cola 8 tarda 501 estado 200 https://nap.dgt.es/datex2/v3/dgt/SituationPublication/datex2_v37.xml
-12-30 08:15:48.455 I/AtajoRed( 3690): 57881 cola 8 tarda 513 estado 200 https://nap.dgt.es/datex2/v3/dgt/DevicePublication/camaras_datex2_v37.xml
-12-30 08:15:48.549 I/AtajoRed( 3690): 57881 cola 8 tarda 608 estado 200 https://nap.dgt.es/datex2/sct/SituationPublication/all/content.xml
-12-30 08:15:48.668 I/AtajoRed( 3690): direcciones de tiles.openfreemap.org en 219 ms: 104.26.6.23 104.26.7.23 172.67.74.56 2606:4700:20::681a:717 2606:4700:20::681a:617 2606:4700:20::ac43:4a38
-12-30 08:15:48.859 I/AtajoRed( 3690): 57882 cola 7 tarda 918 estado 200 https://overpass-api.de/api/interpreter
-12-30 08:15:48.906 I/AtajoRed( 3690): 58356 cola 40 tarda 457 estado 200 https://tiles.openfreemap.org/planet
-12-30 08:15:50.412 I/AtajoRed( 3690): direcciones de github.com en 57 ms: 140.82.113.4
-12-30 08:15:51.332 I/AtajoRed( 3690): 60147 cola 155 tarda 978 estado 200 https://github.com/TsCesar/Atajo/releases/download/lugares/lugares.json
-12-30 08:15:51.782 I/app.atajo.eval( 3690): Compiler allocated 4355KB to compile void android.view.ViewRootImpl.performTraversals()
-12-30 08:15:56.064 D/StrictMode( 2845): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
-12-30 08:15:56.064 D/StrictMode( 2845): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
-12-30 08:15:56.064 D/StrictMode( 2845): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
-12-30 08:15:56.064 D/StrictMode( 2845): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
-12-30 08:15:56.069 D/StrictMode( 2845): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
-12-30 08:15:56.069 D/StrictMode( 2845): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
-12-30 08:15:56.069 D/StrictMode( 2845): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
-12-30 08:15:56.069 D/StrictMode( 2845): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
-12-30 08:15:56.069 D/StrictMode( 2845): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
-12-30 08:15:56.069 D/StrictMode( 2845): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
-12-30 08:15:56.069 D/StrictMode( 2845): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
-12-30 08:15:56.069 D/StrictMode( 2845): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
-12-30 08:15:56.071 D/StrictMode( 2845): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
-12-30 08:15:56.071 D/StrictMode( 2845): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
-12-30 08:15:56.071 D/StrictMode( 2845): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
-12-30 08:15:56.071 D/StrictMode( 2845): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
-12-30 08:15:56.071 D/StrictMode( 2845): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
-12-30 08:15:56.071 D/StrictMode( 2845): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
-12-30 08:15:56.071 D/StrictMode( 2845): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
-12-30 08:15:56.071 D/StrictMode( 2845): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
-12-30 08:15:56.071 D/StrictMode( 2845): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
-12-30 08:15:56.071 D/StrictMode( 2845): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
-12-30 08:15:56.071 D/StrictMode( 2845): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
-12-30 08:15:56.071 D/StrictMode( 2845): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
-12-30 08:15:56.162 I/cr_CronetLibraryLoader( 2845): Cronet version: 113.0.5672.51, arch: x86_64
-12-30 08:15:56.224 I/AtajoRed( 3690): 65806 cola 94 tarda 272 estado 206 https://github.com/TsCesar/Atajo/releases/download/lugares/lugares-es-2026-12-28-e2a10e.atl bytes=0-439724
-12-30 08:15:56.368 I/cr_CronetUrlRequestContext( 2845): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@7a73f6e
-12-30 08:15:56.427 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{c16d14e com.google.android.youtube/10139} BLOCKED
-12-30 08:15:56.427 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{9d1126f com.google.android.apps.messaging/10112} BLOCKED
-12-30 08:15:56.427 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{27cdb7c com.android.camera2/10140} BLOCKED
-12-30 08:15:56.427 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{6291ca5 com.google.android.apps.maps/10142} BLOCKED
-12-30 08:15:56.427 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{81d7553 com.google.android.calendar/10122} BLOCKED
-12-30 08:15:56.427 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{7f16c05 com.android.remoteprovisioner/10151} BLOCKED
-12-30 08:15:56.505 I/AtajoRed( 3690): 65976 cola 38 tarda 439 estado 206 https://github.com/TsCesar/Atajo/releases/download/lugares/mas-es-2026-12-29-483483.atl bytes=0-94188
-12-30 08:15:58.745 I/GoogleInputMethodService( 1486): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-30 08:15:59.989 I/GoogleInputMethodService( 1486): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-30 08:16:00.761 I/GoogleInputMethodService( 1486): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-30 08:16:01.727 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{d215b0a com.google.android.gm/10145} BLOCKED
-12-30 08:16:02.553 I/AtajoRed( 3690): direcciones de raw.githubusercontent.com en 150 ms: 185.199.111.133 185.199.108.133 185.199.109.133 185.199.110.133 2606:50c0:8001::154 2606:50c0:8002::154 2606:50c0:8003::154 2606:50c0:8000::154
-12-30 08:16:02.789 I/GoogleInputMethodService( 1486): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-30 08:16:03.030 I/AtajoRed( 3690): 72230 cola 120 tarda 628 estado 200 https://raw.githubusercontent.com/TsCesar/Atajo/develop/v2.0/flags.json
-12-30 08:16:04.551 I/AtajoRed( 3690): direcciones de release-assets.githubusercontent.com en 8 ms: 185.199.111.133 185.199.108.133 185.199.109.133 185.199.110.133
-12-30 08:16:04.624 I/AtajoRed( 3690): 74490 cola 1 tarda 81 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=176613343-176812730
-12-30 08:16:06.486 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{10fbf3 com.google.android.gm/10145} BLOCKED
-12-30 08:16:06.486 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{4f180b0 com.google.android.apps.photos/10138} BLOCKED
-12-30 08:16:07.511 I/GoogleInputMethodService( 1486): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-30 08:16:07.541 I/WindowManager(  486): finishDrawing of orientation change: Window{319b121 u0 app.atajo.eval/app.atajo.MainActivity} 244ms
-12-30 08:16:07.545 I/WindowManager(  486): Screen frozen for +997ms due to Window{319b121 u0 app.atajo.eval/app.atajo.MainActivity}
-12-30 08:16:07.843 I/GoogleInputMethodService( 1486): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-30 08:16:08.573 I/GoogleInputMethodService( 1486): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-30 08:16:10.333 I/GoogleInputMethodService( 1486): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
-12-30 08:16:10.852 I/WindowManager(  486): finishDrawing of orientation change: Window{319b121 u0 app.atajo.eval/app.atajo.MainActivity} 642ms
-12-30 08:16:10.881 I/WindowManager(  486): Screen frozen for +879ms due to Window{319b121 u0 app.atajo.eval/app.atajo.MainActivity}
-12-30 08:16:11.502 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{5d6f570 com.google.android.settings.intelligence/10107} BLOCKED
-12-30 08:16:11.503 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{feed0e9 com.google.android.settings.intelligence/10107} BLOCKED
-12-30 08:16:17.940 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{186c96a com.google.android.as/10117} BLOCKED
-12-30 08:16:17.941 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{9be3e5b com.google.android.gm/10145} BLOCKED
-12-30 08:16:17.941 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{4cbab72 com.google.android.projection.gearhead/10108} BLOCKED
-12-30 08:16:24.182 I/ActivityTaskManager(  486): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
-12-30 08:16:24.518 W/ziparchive(  486): Unable to open '/data/app/~~IQ_9krUA_P8O0O2LCQ-ajA==/app.atajo.eval-gnDOAnsEeHVFdfVw66Xgqw==/base.dm': No such file or directory
-12-30 08:16:24.888 I/GoogleInputMethodService( 1486): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-30 08:16:27.832 I/AndroidRuntime( 4701): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:28.464 E/chromium( 3765): [ERROR:tile_manager.cc(826)] WARNING: tile memory limits exceeded, some content may not draw
-12-30 08:16:28.464 E/chromium( 3765): [ERROR:tile_manager.cc(826)] WARNING: tile memory limits exceeded, some content may not draw
-12-30 08:16:28.495 E/chromium( 3765): [ERROR:tile_manager.cc(826)] WARNING: tile memory limits exceeded, some content may not draw
-12-30 08:16:28.495 E/chromium( 3765): [ERROR:tile_manager.cc(826)] WARNING: tile memory limits exceeded, some content may not draw
-12-30 08:16:28.810 I/AndroidRuntime( 6016): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:29.047 I/AndroidRuntime( 6042): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:29.152 I/AndroidRuntime( 6064): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:29.284 I/AndroidRuntime( 6082): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:29.383 I/AndroidRuntime( 6099): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:29.446 I/AndroidRuntime( 6116): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:29.500 I/AndroidRuntime( 6133): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:29.556 I/AndroidRuntime( 6152): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:29.606 I/AndroidRuntime( 6172): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:29.665 I/AndroidRuntime( 6189): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:29.733 I/AndroidRuntime( 6206): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:29.833 I/AndroidRuntime( 6223): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:30.159 I/AndroidRuntime( 6240): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:30.234 I/AndroidRuntime( 6272): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:30.318 I/AndroidRuntime( 6289): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:30.374 I/AndroidRuntime( 6309): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:30.417 I/AndroidRuntime( 6326): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:31.544 I/cr_WebViewApkApp( 6382): Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview
-12-30 08:16:31.768 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{2663875 com.google.android.settings.intelligence/10107} BLOCKED
-12-30 08:16:31.973 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{940c8ff com.google.android.as/10117} BLOCKED
-12-30 08:16:31.973 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{20d76cc com.google.android.gm/10145} BLOCKED
-12-30 08:16:34.481 I/AndroidRuntime( 6554): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:34.539 I/AndroidRuntime( 6572): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:34.587 I/AndroidRuntime( 6589): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:35.663 I/AndroidRuntime( 6624): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:35.713 I/AndroidRuntime( 6642): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:35.767 I/AndroidRuntime( 6659): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:36.932 I/AndroidRuntime( 6693): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:37.033 I/AndroidRuntime( 6714): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:37.107 I/AndroidRuntime( 6731): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:37.407 I/AppsFilter(  486): interaction: PackageSetting{23164fe app.atajo.eval/10174} -> PackageSetting{5bd71eb com.google.android.apps.messaging/10112} BLOCKED
-12-30 08:16:38.236 I/AndroidRuntime( 6810): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:38.322 I/AndroidRuntime( 6827): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:39.862 I/ActivityTaskManager(  486): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
-12-30 08:16:40.301 W/ziparchive(  486): Unable to open '/data/app/~~IQ_9krUA_P8O0O2LCQ-ajA==/app.atajo.eval-gnDOAnsEeHVFdfVw66Xgqw==/base.dm': No such file or directory
-12-30 08:16:40.669 I/GoogleInputMethodService( 1486): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-30 08:16:43.168 I/ActivityTaskManager(  486): START u0 {act=android.intent.action.VIEW dat=geo: flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
-12-30 08:16:43.199 D/CoreBackPreview(  486): Window{319b121 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@caf58c1, mPriority=0}
-12-30 08:16:43.361 I/AtajoRed( 3690): direcciones de photon.komoot.io en 105 ms: 116.202.51.114
-12-30 08:16:44.166 I/AtajoRed( 3690): 113194 cola 10 tarda 909 estado 200 https://photon.komoot.io/reverse
-12-30 08:16:44.786 I/AtajoRed( 3690): direcciones de valhalla1.openstreetmap.de en 262 ms: 162.55.103.19
-12-30 08:16:45.431 I/AtajoRed( 3690): 114468 cola 3 tarda 907 estado 200 https://valhalla1.openstreetmap.de/sources_to_targets
-12-30 08:16:45.722 I/GoogleInputMethodService( 1486): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-30 08:16:46.323 I/AtajoRed( 3690): 115767 cola 2 tarda 501 estado 200 https://valhalla1.openstreetmap.de/route
-12-30 08:16:48.089 I/AndroidRuntime( 7296): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:48.272 I/AndroidRuntime( 7318): VM exiting with result code 0, cleanup skipped.
-12-30 08:16:48.734 I/AtajoRed( 3690): direcciones de sedeaplicaciones.minetur.gob.es en 58 ms: 192.187.17.88
-12-30 08:16:49.274 I/cr_CronetLibraryLoader( 7045): Cronet version: 113.0.5672.51, arch: x86_64
-12-30 08:16:49.515 I/AtajoRed( 3690): 118987 cola 21 tarda 455 estado 200 https://github.com/TsCesar/Atajo/releases/download/mapas/zonas-emisiones.json
-12-30 08:16:49.670 I/AtajoRed( 3690): 118608 cola 11 tarda 998 estado 503 https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/24
-12-30 08:16:49.990 I/AtajoRed( 3690): direcciones de energia.serviciosmin.gob.es en 105 ms: 192.187.17.113
-12-30 08:16:50.052 D/CoreBackPreview(  486): Window{319b121 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a1746ad, mPriority=-1}
-12-30 08:16:50.113 D/CoreBackPreview(  486): Window{319b121 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@164ac3e, mPriority=0}
-12-30 08:16:50.168 I/MediaFocusControl(  486): requestAudioFocus() from uid/pid 10174/3690 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@bea4124app.atajo.Voice$1@86ee48d callingPack=app.atajo.eval req=3 flags=0x0 sdk=36
-12-30 08:16:50.963 I/app.atajo.eval( 3690): Background concurrent copying GC freed 40327(1836KB) AllocSpace objects, 41(1780KB) LOS objects, 49% free, 3589KB/7178KB, paused 27us,11us total 200.443ms
-12-30 08:16:52.508 I/AtajoRed( 3690): 122358 cola 6 tarda 92 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=17925751-18003915
-12-30 08:16:52.648 I/AtajoRed( 3690): 122359 cola 43 tarda 194 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/927c6406-cf15-435d-9a23-2523d84e524d bytes=322182-338018
-12-30 08:16:53.305 I/AtajoRed( 3690): 122955 cola 41 tarda 257 estado 200 https://valhalla1.openstreetmap.de/route
-12-30 08:16:55.636 I/AtajoRed( 3690): 125536 cola 25 tarda 22 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=17916526-17925750
-12-30 08:16:55.638 I/AtajoRed( 3690): 125537 cola 28 tarda 20 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/927c6406-cf15-435d-9a23-2523d84e524d bytes=1500394-1511694
-12-30 08:16:56.126 I/MediaFocusControl(  486): abandonAudioFocus() from uid/pid 10174/3690 clientId=android.media.AudioManager@bea4124app.atajo.Voice$1@86ee48d
-12-30 08:16:56.154 I/AtajoRed( 3690): 125539 cola 35 tarda 528 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=38268938-38331376
-12-30 08:16:57.614 I/AtajoRed( 3690): 127520 cola 6 tarda 36 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/927c6406-cf15-435d-9a23-2523d84e524d bytes=1511993-1512582
-12-30 08:16:57.616 I/AtajoRed( 3690): 127517 cola 5 tarda 42 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=18003916-18014743
-12-30 08:16:57.628 I/AtajoRed( 3690): 127519 cola 8 tarda 48 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=38331377-38335527
-12-30 08:16:58.709 I/AtajoRed( 3690): 128378 cola 16 tarda 263 estado 200 https://valhalla1.openstreetmap.de/route
-12-30 08:17:02.101 I/AtajoRed( 3690): 131780 cola 13 tarda 255 estado 200 https://valhalla1.openstreetmap.de/route
-12-30 08:17:02.121 I/AtajoRed( 3690): 119828 cola 4 tarda 12224 estado 0 timeout https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/24
-12-30 08:17:07.902 I/AtajoRed( 3690): 136851 cola 12 tarda 987 estado 200 https://valhalla1.openstreetmap.de/route
-12-30 08:17:11.060 I/AtajoRed( 3690): 140718 cola 18 tarda 272 estado 200 https://valhalla1.openstreetmap.de/route
-12-30 08:17:11.711 I/ActivityTaskManager(  486): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
-12-30 08:17:11.728 W/WindowManager(  486): applyWithNextDraw with mSyncState=1, Window{319b121 u0 app.atajo.eval/app.atajo.MainActivity}, com.android.server.wm.Task.setMainWindowSizeChangeTransaction:4468 com.android.server.wm.Task.setMainWindowSizeChangeTransaction:4451 com.android.server.wm.WindowOrganizerController.applyTaskChanges:745 com.android.server.wm.WindowOrganizerController.applyWindowContainerChange:1580 com.android.server.wm.WindowOrganizerController.applyTransaction:550 com.android.server.wm.WindowOrganizerController.applyTransaction:481 com.android.server.wm.WindowOrganizerController.applySyncTransaction:236 android.window.IWindowOrganizerController$Stub.onTransact:224 
-12-30 08:17:11.915 I/AtajoRed( 3690): 134165 cola 11 tarda 7686 estado 503 https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/24
-12-30 08:17:12.133 I/GoogleInputMethodService( 1486): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-30 08:17:15.318 I/AtajoRed( 3690): 144986 cola 23 tarda 257 estado 200 https://valhalla1.openstreetmap.de/route
-12-30 08:17:16.189 W/ActivityTaskManager(  486): Activity top resumed state loss timeout for ActivityRecord{81c94d5 u0 app.atajo.eval/app.atajo.MainActivity} t9}
-12-30 08:17:16.189 W/ActivityTaskManager(  486): Activity pause timeout for ActivityRecord{81c94d5 u0 app.atajo.eval/app.atajo.MainActivity} t9}
-12-30 08:17:17.606 I/AndroidRuntime( 7924): VM exiting with result code 0, cleanup skipped.
-12-30 08:17:19.962 I/AtajoRed( 3690): 149653 cola 3 tarda 253 estado 200 https://valhalla1.openstreetmap.de/route
-12-30 08:17:21.348 I/AndroidRuntime( 8023): VM exiting with result code 0, cleanup skipped.
-12-30 08:17:22.966 I/AtajoRed( 3690): 152659 cola 3 tarda 252 estado 200 https://valhalla1.openstreetmap.de/route
-12-30 08:17:24.143 I/AndroidRuntime( 8075): VM exiting with result code 0, cleanup skipped.
-12-30 08:17:24.468 I/AtajoRed( 3690): 142330 cola 15 tarda 12071 estado 0 timeout https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/24
-12-30 08:17:25.604 I/AndroidRuntime( 8120): VM exiting with result code 0, cleanup skipped.
-12-30 08:17:25.665 I/AndroidRuntime( 8138): VM exiting with result code 0, cleanup skipped.
-12-30 08:17:25.737 I/AndroidRuntime( 8156): VM exiting with result code 0, cleanup skipped.
-12-30 08:17:25.800 I/AndroidRuntime( 8174): VM exiting with result code 0, cleanup skipped.
-12-30 08:17:25.847 I/AndroidRuntime( 8191): VM exiting with result code 0, cleanup skipped.
-12-30 08:17:26.000 I/AtajoRed( 3690): 155688 cola 5 tarda 254 estado 200 https://valhalla1.openstreetmap.de/route
-12-30 08:17:26.951 I/AtajoRed( 3690): 156029 cola 1 tarda 869 estado 503 https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/24
-12-30 08:17:28.985 I/AtajoRed( 3690): 158681 cola 0 tarda 252 estado 200 https://valhalla1.openstreetmap.de/route
-12-30 08:17:30.023 W/BroadcastQueue(  486): Background execution not allowed: receiving Intent { act=android.intent.action.USER_PRESENT flg=0x24200010 } to com.android.chrome/org.chromium.chrome.browser.sharing.click_to_call.ClickToCallMessageHandler$PhoneUnlockedReceiver
-12-30 08:17:30.228 I/ActivityTaskManager(  486): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
-12-30 08:17:30.302 I/GoogleInputMethodService( 1486): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-30 08:17:32.193 I/AtajoRed( 3690): 161872 cola 2 tarda 267 estado 200 https://valhalla1.openstreetmap.de/route
-12-30 08:17:34.276 D/CoreBackPreview(  486): Window{319b121 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6fd0979, mPriority=-1}
-12-30 08:17:37.352 I/ActivityTaskManager(  486): START u0 {flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
-12-30 08:17:37.807 W/ziparchive(  486): Unable to open '/data/app/~~IQ_9krUA_P8O0O2LCQ-ajA==/app.atajo.eval-gnDOAnsEeHVFdfVw66Xgqw==/base.dm': No such file or directory
-12-30 08:17:37.977 I/GoogleInputMethodService( 1486): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
-12-30 08:17:38.970 I/AtajoRed( 3690): 156902 cola 1 tarda 12015 estado 0 timeout https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/24
-12-30 08:17:45.035 I/ActivityTaskManager(  486): START u0 {flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
+12-30 11:22:46.850 W/ziparchive(  485): Unable to open '/data/app/~~w6LktXZJNaCsYsc-blBiHg==/app.atajo.eval-QdxA_774qlHcsyZPja4Iww==/base.dm': No such file or directory
+12-30 11:22:46.855 I/ActivityTaskManager(  485): Displayed app.atajo.eval/app.atajo.MainActivity: +2s300ms
+12-30 11:22:46.920 W/cr_AWNetworkFetcherTask( 3614): IOException during downloadToFile.
+12-30 11:22:46.920 W/cr_AWNetworkFetcherTask( 3614): java.io.IOException: Cleartext HTTP traffic to edgedl.me.gvt1.com not permitted
+12-30 11:22:46.920 W/cr_AWNetworkFetcherTask( 3614): 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
+12-30 11:22:46.920 W/cr_AWNetworkFetcherTask( 3614): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
+12-30 11:22:46.920 W/cr_AWNetworkFetcherTask( 3614): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-30 11:22:46.920 W/cr_AWNetworkFetcherTask( 3614): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-30 11:22:46.920 W/cr_AWNetworkFetcherTask( 3614): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-30 11:22:47.290 W/cr_AWNetworkFetcherTask( 3614): IOException during downloadToFile.
+12-30 11:22:47.290 W/cr_AWNetworkFetcherTask( 3614): java.io.IOException: Cleartext HTTP traffic to edgedl.me.gvt1.com not permitted
+12-30 11:22:47.290 W/cr_AWNetworkFetcherTask( 3614): 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
+12-30 11:22:47.290 W/cr_AWNetworkFetcherTask( 3614): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
+12-30 11:22:47.290 W/cr_AWNetworkFetcherTask( 3614): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-30 11:22:47.290 W/cr_AWNetworkFetcherTask( 3614): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-30 11:22:47.290 W/cr_AWNetworkFetcherTask( 3614): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-30 11:22:47.290 W/cr_AWNetworkFetcherTask( 3614): IOException during downloadToFile.
+12-30 11:22:47.290 W/cr_AWNetworkFetcherTask( 3614): java.io.IOException: Cleartext HTTP traffic to redirector.gvt1.com not permitted
+12-30 11:22:47.290 W/cr_AWNetworkFetcherTask( 3614): 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
+12-30 11:22:47.290 W/cr_AWNetworkFetcherTask( 3614): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
+12-30 11:22:47.290 W/cr_AWNetworkFetcherTask( 3614): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-30 11:22:47.290 W/cr_AWNetworkFetcherTask( 3614): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-30 11:22:47.290 W/cr_AWNetworkFetcherTask( 3614): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-30 11:22:47.360 W/cr_AWNetworkFetcherTask( 3614): IOException during downloadToFile.
+12-30 11:22:47.360 W/cr_AWNetworkFetcherTask( 3614): java.io.IOException: Cleartext HTTP traffic to edgedl.me.gvt1.com not permitted
+12-30 11:22:47.360 W/cr_AWNetworkFetcherTask( 3614): 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
+12-30 11:22:47.360 W/cr_AWNetworkFetcherTask( 3614): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
+12-30 11:22:47.360 W/cr_AWNetworkFetcherTask( 3614): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-30 11:22:47.360 W/cr_AWNetworkFetcherTask( 3614): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-30 11:22:47.360 W/cr_AWNetworkFetcherTask( 3614): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-30 11:22:47.457 I/GoogleInputMethodService( 1478): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-30 11:22:48.025 W/InputManager-JNI(  485): Input channel object 'ca81ca2 Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!
+12-30 11:22:49.160 I/cr_CronetLibraryLoader( 1041): Cronet version: 113.0.5672.51, arch: x86_64
+12-30 11:22:51.939 I/FontLog ( 1041): Package app.atajo.eval has no metadata [CONTEXT service_id=132 ]
+12-30 11:22:51.966 I/BlockstoreStorage( 1260): Clearing Blockstore Data for package app.atajo.eval [CONTEXT service_id=258 ]
+12-30 11:22:52.240 I/AtajoRed( 3473): direcciones de api.open-meteo.com en 37 ms: 51.81.167.44
+12-30 11:22:52.815 I/AtajoRed( 3473): 59111 cola 23 tarda 612 estado 200 https://api.open-meteo.com/v1/forecast
+12-30 11:22:53.099 I/AtajoRed( 3473): direcciones de nap.dgt.es en 69 ms: 184.28.81.226 184.28.81.215 2600:1405:8400:12::173e:e287 2600:1405:8400:12::173e:e28f
+12-30 11:22:53.157 I/AtajoRed( 3473): direcciones de overpass-api.de en 104 ms: 162.55.144.139 65.109.112.52 2a01:4f9:3051:3e48::2 2a01:4f8:261:3c4f::2
+12-30 11:22:53.347 I/AtajoRed( 3473): 59928 cola 36 tarda 314 estado 200 https://nap.dgt.es/datex2/v3/dgt/DevicePublication/camaras_datex2_v37.xml
+12-30 11:22:53.372 I/AtajoRed( 3473): direcciones de tiles.openfreemap.org en 47 ms: 104.26.6.23 172.67.74.56 104.26.7.23 2606:4700:20::681a:717 2606:4700:20::ac43:4a38 2606:4700:20::681a:617
+12-30 11:22:53.728 I/AtajoRed( 3473): 59942 cola 42 tarda 675 estado 200 https://overpass-api.de/api/interpreter
+12-30 11:22:53.801 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{b93a85c com.google.android.apps.messaging/10110} BLOCKED
+12-30 11:22:53.801 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{e52e765 com.android.remoteprovisioner/10150} BLOCKED
+12-30 11:22:53.914 I/AtajoRed( 3473): 59928 cola 32 tarda 885 estado 200 https://nap.dgt.es/datex2/sct/SituationPublication/all/content.xml
+12-30 11:22:54.039 I/app.atajo.eval( 3473): IncrementDisableThreadFlip blocked for 67.409ms
+12-30 11:22:54.039 I/AtajoRed( 3473): 60204 cola 52 tarda 714 estado 200 https://tiles.openfreemap.org/planet
+12-30 11:22:54.045 I/AtajoRed( 3473): 59927 cola 46 tarda 1003 estado 200 https://nap.dgt.es/datex2/dgt/PredefinedLocationsPublication/radares/content.xml
+12-30 11:22:54.053 I/AtajoRed( 3473): 59928 cola 33 tarda 1017 estado 200 https://nap.dgt.es/datex2/v3/dgt/SituationPublication/datex2_v37.xml
+12-30 11:22:54.289 W/app.atajo.eval( 3473): Cleared Reference was only reachable from finalizer (only reported once)
+12-30 11:22:54.327 I/app.atajo.eval( 3473): Background concurrent copying GC freed 288861(13MB) AllocSpace objects, 48(20MB) LOS objects, 49% free, 24MB/48MB, paused 60.058ms,14us total 525.271ms
+12-30 11:22:55.368 I/AtajoRed( 3473): direcciones de github.com en 117 ms: 140.82.112.4
+12-30 11:22:56.554 I/AtajoRed( 3473): 62047 cola 133 tarda 1305 estado 200 https://github.com/TsCesar/Atajo/releases/download/lugares/lugares.json
+12-30 11:23:02.204 I/app.atajo.eval( 3473): Compiler allocated 4355KB to compile void android.view.ViewRootImpl.performTraversals()
+12-30 11:23:04.102 D/StrictMode( 2240): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-30 11:23:04.102 D/StrictMode( 2240): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-30 11:23:04.102 D/StrictMode( 2240): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-30 11:23:04.102 D/StrictMode( 2240): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-30 11:23:04.105 D/StrictMode( 2240): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-30 11:23:04.105 D/StrictMode( 2240): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-30 11:23:04.105 D/StrictMode( 2240): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-30 11:23:04.105 D/StrictMode( 2240): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-30 11:23:04.105 D/StrictMode( 2240): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-30 11:23:04.105 D/StrictMode( 2240): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-30 11:23:04.105 D/StrictMode( 2240): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-30 11:23:04.105 D/StrictMode( 2240): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-30 11:23:04.106 D/StrictMode( 2240): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-30 11:23:04.106 D/StrictMode( 2240): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-30 11:23:04.106 D/StrictMode( 2240): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-30 11:23:04.106 D/StrictMode( 2240): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-30 11:23:04.106 D/StrictMode( 2240): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-30 11:23:04.106 D/StrictMode( 2240): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-30 11:23:04.106 D/StrictMode( 2240): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-30 11:23:04.106 D/StrictMode( 2240): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-30 11:23:04.107 D/StrictMode( 2240): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-30 11:23:04.107 D/StrictMode( 2240): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-30 11:23:04.107 D/StrictMode( 2240): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-30 11:23:04.107 D/StrictMode( 2240): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-30 11:23:04.150 I/cr_CronetLibraryLoader( 2240): Cronet version: 113.0.5672.51, arch: x86_64
+12-30 11:23:04.600 I/cr_CronetUrlRequestContext( 2240): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@e418eb4
+12-30 11:23:04.898 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{54021a0 com.google.android.apps.messaging/10110} BLOCKED
+12-30 11:23:04.898 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{84d4159 com.android.camera2/10141} BLOCKED
+12-30 11:23:04.898 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{5722c48 com.google.android.calendar/10121} BLOCKED
+12-30 11:23:04.898 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{6a4211e com.google.android.settings.intelligence/10107} BLOCKED
+12-30 11:23:04.898 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{12d6dff com.android.remoteprovisioner/10150} BLOCKED
+12-30 11:23:04.920 I/GoogleInputMethodService( 1478): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
+12-30 11:23:07.107 I/AiAiEcho( 1570): EchoSearch: AppFetcherImpl is initialized with [19] apps [time=719, reason=app.atajo.eval is added]
+12-30 11:23:08.531 I/AtajoRed( 3473): direcciones de raw.githubusercontent.com en 42 ms: 185.199.109.133 185.199.110.133 185.199.108.133 185.199.111.133 2606:50c0:8001::154 2606:50c0:8002::154 2606:50c0:8003::154 2606:50c0:8000::154
+12-30 11:23:08.903 I/AtajoRed( 3473): 75380 cola 40 tarda 414 estado 200 https://raw.githubusercontent.com/TsCesar/Atajo/develop/v2.0/flags.json
+12-30 11:23:10.428 I/GoogleInputMethodService( 1478): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
+12-30 11:23:10.571 I/GoogleInputMethodService( 1478): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
+12-30 11:23:11.115 I/GoogleInputMethodService( 1478): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
+12-30 11:23:11.161 I/WindowManager(  485): Screen frozen for +1s87ms due to Window{8490a48 u0 app.atajo.eval/app.atajo.MainActivity}
+12-30 11:23:11.350 I/AtajoRed( 3473): 77914 cola 1 tarda 366 estado 206 https://github.com/TsCesar/Atajo/releases/download/lugares/lugares-es-2026-12-28-e2a10e.atl bytes=0-439724
+12-30 11:23:11.903 I/AtajoRed( 3473): 77915 cola 49 tarda 870 estado 206 https://github.com/TsCesar/Atajo/releases/download/lugares/mas-es-2026-12-30-c9ff92.atl bytes=0-96023
+12-30 11:23:12.433 I/GoogleInputMethodService( 1478): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
+12-30 11:23:13.237 I/GoogleInputMethodService( 1478): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
+12-30 11:23:14.954 I/GoogleInputMethodService( 1478): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
+12-30 11:23:15.111 I/AtajoRed( 3473): direcciones de release-assets.githubusercontent.com en 49 ms: 185.199.109.133 185.199.110.133 185.199.111.133 185.199.108.133
+12-30 11:23:15.225 I/WindowManager(  485): finishDrawing of orientation change: Window{8490a48 u0 app.atajo.eval/app.atajo.MainActivity} 367ms
+12-30 11:23:15.231 I/WindowManager(  485): Screen frozen for +796ms due to Window{8490a48 u0 app.atajo.eval/app.atajo.MainActivity}
+12-30 11:23:16.144 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{1430c10 com.google.android.youtube/10138} BLOCKED
+12-30 11:23:16.144 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{32fc6b3 com.google.android.apps.maps/10142} BLOCKED
+12-30 11:23:16.144 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{b993309 com.google.android.apps.photos/10140} BLOCKED
+12-30 11:23:16.375 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{9eb9ddd com.google.android.gm/10144} BLOCKED
+12-30 11:23:17.307 I/AtajoRed( 3473): 81890 cola 94 tarda 2254 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=176613343-176812730
+12-30 11:23:19.931 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{9279fea com.google.android.gm/10144} BLOCKED
+12-30 11:23:20.195 I/GoogleInputMethodService( 1478): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, true)
+12-30 11:23:20.655 I/WindowManager(  485): finishDrawing of orientation change: Window{8490a48 u0 app.atajo.eval/app.atajo.MainActivity} 689ms
+12-30 11:23:20.692 I/WindowManager(  485): Screen frozen for +1s139ms due to Window{8490a48 u0 app.atajo.eval/app.atajo.MainActivity}
+12-30 11:23:21.138 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{5493110 com.google.android.gm/10144} BLOCKED
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): Exception in upload method
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): com.google.android.apps.gsa.shared.r.d: Error code: 262182
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.apps.gsa.shared.ab.bk.d(PG:5)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.libraries.gsa.c.a.ar.d(PG:1)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.libraries.gsa.c.a.bo.b(PG:5)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.libraries.gsa.c.a.e.a(PG:2)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.libraries.gsa.c.a.a.run(PG:2)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.i(PG:1)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.l(PG:12)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.c.a(PG:1)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.bu.cancel(PG:1)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.cancel(PG:17)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.apps.gsa.staticplugins.bk.b.h.run(PG:2)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.i(PG:1)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.l(PG:12)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.j.a(PG:1)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.apps.gsa.shared.util.c.aj.a(PG:2)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.m(PG:2)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.c.a(PG:1)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.l(PG:3)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.apps.gsa.s3.o.c(PG:2)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.apps.gsa.s3.r.a(PG:1)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.apps.gsa.staticplugins.dc.a.c.e(PG:2)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.apps.gsa.staticplugins.dc.a.c.c(PG:3)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:5)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.cd.g.a.f.e(PG:2)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:463)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at java.lang.Thread.run(Thread.java:1012)
+12-30 11:23:24.298 E/cr_CronetUrlRequestContext( 1673): 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-30 11:23:26.787 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{e7205d0 com.google.android.settings.intelligence/10107} BLOCKED
+12-30 11:23:26.941 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{5fce2e9 com.google.android.projection.gearhead/10108} BLOCKED
+12-30 11:23:28.159 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{8ed637a com.google.android.settings.intelligence/10107} BLOCKED
+12-30 11:23:33.022 I/ActivityTaskManager(  485): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
+12-30 11:23:33.400 W/ziparchive(  485): Unable to open '/data/app/~~w6LktXZJNaCsYsc-blBiHg==/app.atajo.eval-QdxA_774qlHcsyZPja4Iww==/base.dm': No such file or directory
+12-30 11:23:33.558 I/GoogleInputMethodService( 1478): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-30 11:23:33.825 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{32a0724 com.google.android.as/10117} BLOCKED
+12-30 11:23:44.686 I/AndroidRuntime( 4747): VM exiting with result code 0, cleanup skipped.
+12-30 11:23:44.887 I/AndroidRuntime( 6014): VM exiting with result code 0, cleanup skipped.
+12-30 11:23:44.992 I/AndroidRuntime( 6032): VM exiting with result code 0, cleanup skipped.
+12-30 11:23:45.088 I/AndroidRuntime( 6049): VM exiting with result code 0, cleanup skipped.
+12-30 11:23:45.222 I/AndroidRuntime( 6071): VM exiting with result code 0, cleanup skipped.
+12-30 11:23:45.337 I/AndroidRuntime( 6092): VM exiting with result code 0, cleanup skipped.
+12-30 11:23:45.442 I/AndroidRuntime( 6111): VM exiting with result code 0, cleanup skipped.
+12-30 11:23:45.595 I/AndroidRuntime( 6129): VM exiting with result code 0, cleanup skipped.
+12-30 11:23:45.763 I/AndroidRuntime( 6154): VM exiting with result code 0, cleanup skipped.
+12-30 11:23:45.837 I/AndroidRuntime( 6177): VM exiting with result code 0, cleanup skipped.
+12-30 11:23:45.873 I/AndroidRuntime( 6195): VM exiting with result code 0, cleanup skipped.
+12-30 11:23:45.917 I/AndroidRuntime( 6212): VM exiting with result code 0, cleanup skipped.
+12-30 11:23:46.010 I/AndroidRuntime( 6229): VM exiting with result code 0, cleanup skipped.
+12-30 11:23:46.103 I/AndroidRuntime( 6246): VM exiting with result code 0, cleanup skipped.
+12-30 11:23:46.196 I/AndroidRuntime( 6268): VM exiting with result code 0, cleanup skipped.
+12-30 11:23:46.260 I/AndroidRuntime( 6285): VM exiting with result code 0, cleanup skipped.
+12-30 11:23:46.335 I/AndroidRuntime( 6303): VM exiting with result code 0, cleanup skipped.
+12-30 11:23:46.506 I/AndroidRuntime( 6320): VM exiting with result code 0, cleanup skipped.
+12-30 11:23:47.173 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{ddd7fd9 com.google.android.gm/10144} BLOCKED
+12-30 11:23:48.545 I/ActivityTaskManager(  485): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
+12-30 11:23:49.014 W/ziparchive(  485): Unable to open '/data/app/~~w6LktXZJNaCsYsc-blBiHg==/app.atajo.eval-QdxA_774qlHcsyZPja4Iww==/base.dm': No such file or directory
+12-30 11:23:49.108 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{a0ef950 com.google.android.as/10117} BLOCKED
+12-30 11:23:49.138 I/GoogleInputMethodService( 1478): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-30 11:23:50.069 I/cr_WebViewApkApp( 6427): Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview
+12-30 11:23:52.503 I/ActivityTaskManager(  485): START u0 {act=android.intent.action.VIEW dat=geo: flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
+12-30 11:23:52.540 D/CoreBackPreview(  485): Window{8490a48 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@76f1bef, mPriority=0}
+12-30 11:23:52.641 I/AtajoRed( 3473): direcciones de photon.komoot.io en 33 ms: 116.202.51.114
+12-30 11:23:53.388 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{2fe9597 com.google.android.settings.intelligence/10107} BLOCKED
+12-30 11:23:53.428 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{599874c com.google.android.settings.intelligence/10107} BLOCKED
+12-30 11:23:53.487 I/AtajoRed( 3473): 119529 cola 10 tarda 879 estado 200 https://photon.komoot.io/reverse
+12-30 11:23:53.803 I/AtajoRed( 3473): direcciones de valhalla1.openstreetmap.de en 321 ms: 162.55.103.19
+12-30 11:23:54.409 I/AtajoRed( 3473): 120408 cola 5 tarda 927 estado 200 https://valhalla1.openstreetmap.de/sources_to_targets
+12-30 11:23:54.921 I/GoogleInputMethodService( 1478): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-30 11:23:55.656 I/AtajoRed( 3473): 121980 cola 25 tarda 582 estado 200 https://valhalla1.openstreetmap.de/route
+12-30 11:23:58.471 I/AtajoRed( 3473): direcciones de sedeaplicaciones.minetur.gob.es en 44 ms: 192.187.17.88
+12-30 11:23:58.991 I/AtajoRed( 3473): 125371 cola 1 tarda 550 estado 200 https://github.com/TsCesar/Atajo/releases/download/mapas/zonas-emisiones.json
+12-30 11:23:59.307 I/AtajoRed( 3473): 125355 cola 3 tarda 880 estado 503 https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/24
+12-30 11:23:59.564 I/AtajoRed( 3473): direcciones de energia.serviciosmin.gob.es en 64 ms: 192.187.17.113
+12-30 11:24:00.101 D/CoreBackPreview(  485): Window{8490a48 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9cee82d, mPriority=-1}
+12-30 11:24:00.135 D/CoreBackPreview(  485): Window{8490a48 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7de62f3, mPriority=0}
+12-30 11:24:00.204 I/MediaFocusControl(  485): requestAudioFocus() from uid/pid 10174/3473 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@34ff282app.atajo.Voice$1@77a0d93 callingPack=app.atajo.eval req=3 flags=0x0 sdk=36
+12-30 11:24:00.478 I/AndroidRuntime( 6709): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:00.733 I/AndroidRuntime( 6727): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:00.831 I/AndroidRuntime( 6746): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:00.923 I/AndroidRuntime( 6768): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:01.730 I/AtajoRed( 3473): 128563 cola 0 tarda 98 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/71fca263-68f7-486b-a030-9083eaf33a27 bytes=323468-339518
+12-30 11:24:01.769 I/AtajoRed( 3473): 128555 cola 0 tarda 145 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=17925751-18003915
+12-30 11:24:04.093 I/AtajoRed( 3473): 130721 cola 11 tarda 292 estado 200 https://valhalla1.openstreetmap.de/route
+12-30 11:24:06.348 I/AtajoRed( 3473): 133207 cola 28 tarda 44 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=17925751-18003915
+12-30 11:24:06.454 I/MediaFocusControl(  485): abandonAudioFocus() from uid/pid 10174/3473 clientId=android.media.AudioManager@34ff282app.atajo.Voice$1@77a0d93
+12-30 11:24:07.172 I/AndroidRuntime( 6881): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:07.412 I/AndroidRuntime( 6898): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:07.538 I/AndroidRuntime( 6920): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:08.017 I/AtajoRed( 3473): 134907 cola 14 tarda 27 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/71fca263-68f7-486b-a030-9083eaf33a27 bytes=1533595-1547216
+12-30 11:24:08.115 I/AtajoRed( 3473): 134907 cola 42 tarda 97 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=17916526-17925750
+12-30 11:24:08.295 I/AtajoRed( 3473): 134923 cola 30 tarda 273 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=38268938-38331376
+12-30 11:24:09.324 I/AtajoRed( 3473): 135926 cola 13 tarda 316 estado 200 https://valhalla1.openstreetmap.de/route
+12-30 11:24:09.743 I/AtajoRed( 3473): 136622 cola 30 tarda 22 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=18003916-18014743
+12-30 11:24:09.788 I/AppsFilter(  485): interaction: PackageSetting{bc186cf app.atajo.eval/10174} -> PackageSetting{17d2ced com.google.android.apps.messaging/10110} BLOCKED
+12-30 11:24:09.824 W/Atajo   ( 3473): HTTP java.net.SocketException: Socket is closed https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/71fca263-68f7-486b-a030-9083eaf33a27
+12-30 11:24:09.824 I/AtajoRed( 3473): 136622 cola 32 tarda 101 estado 0 offline https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/71fca263-68f7-486b-a030-9083eaf33a27 bytes=1530367-1547685
+12-30 11:24:09.848 W/Atajo   ( 3473): HTTP java.net.SocketException: Socket is closed https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25
+12-30 11:24:09.850 I/AtajoRed( 3473): 136623 cola 26 tarda 132 estado 0 offline https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=38333218-38335527
+12-30 11:24:11.137 I/AtajoRed( 3473): 138037 cola 5 tarda 26 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=18003916-18014743
+12-30 11:24:11.434 I/AtajoRed( 3473): 138038 cola 8 tarda 319 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=38333218-38335527
+12-30 11:24:11.578 I/AtajoRed( 3473): 126409 cola 18 tarda 12081 estado 0 timeout https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/24
+12-30 11:24:11.587 I/AtajoRed( 3473): 138034 cola 10 tarda 474 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/71fca263-68f7-486b-a030-9083eaf33a27 bytes=1530367-1547685
+12-30 11:24:11.771 I/AndroidRuntime( 7069): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:12.022 I/AndroidRuntime( 7087): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:12.579 I/AtajoRed( 3473): 139484 cola 7 tarda 19 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/71fca263-68f7-486b-a030-9083eaf33a27 bytes=1547686-1549181
+12-30 11:24:12.605 I/AtajoRed( 3473): 139493 cola 13 tarda 30 estado 206 https://release-assets.githubusercontent.com/github-production-release-asset/1499430236/c578d154-4cc1-4391-ac4a-fd5f9fa3cb25 bytes=38331377-38333217
+12-30 11:24:13.152 I/AtajoRed( 3473): 139766 cola 14 tarda 303 estado 200 https://valhalla1.openstreetmap.de/route
+12-30 11:24:16.551 I/AtajoRed( 3473): 142653 cola 8 tarda 821 estado 503 https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/24
+12-30 11:24:18.605 I/AtajoRed( 3473): 145233 cola 10 tarda 293 estado 200 https://valhalla1.openstreetmap.de/route
+12-30 11:24:22.261 I/AtajoRed( 3473): 148768 cola 68 tarda 356 estado 200 https://valhalla1.openstreetmap.de/route
+12-30 11:24:22.661 I/ActivityTaskManager(  485): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
+12-30 11:24:22.671 W/WindowManager(  485): applyWithNextDraw with mSyncState=1, Window{8490a48 u0 app.atajo.eval/app.atajo.MainActivity}, com.android.server.wm.Task.setMainWindowSizeChangeTransaction:4468 com.android.server.wm.Task.setMainWindowSizeChangeTransaction:4451 com.android.server.wm.WindowOrganizerController.applyTaskChanges:745 com.android.server.wm.WindowOrganizerController.applyWindowContainerChange:1580 com.android.server.wm.WindowOrganizerController.applyTransaction:550 com.android.server.wm.WindowOrganizerController.applyTransaction:481 com.android.server.wm.WindowOrganizerController.applySyncTransaction:236 android.window.IWindowOrganizerController$Stub.onTransact:224 
+12-30 11:24:23.286 I/GoogleInputMethodService( 1478): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-30 11:24:27.747 I/AtajoRed( 3473): 154357 cola 23 tarda 298 estado 200 https://valhalla1.openstreetmap.de/route
+12-30 11:24:28.730 I/AtajoRed( 3473): 143597 cola 33 tarda 12031 estado 0 timeout https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/24
+12-30 11:24:30.832 I/AtajoRed( 3473): 157461 cola 5 tarda 297 estado 200 https://valhalla1.openstreetmap.de/route
+12-30 11:24:31.779 I/AtajoRed( 3473): 157952 cola 1 tarda 757 estado 503 https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/24
+12-30 11:24:31.894 I/cr_CronetLibraryLoader( 7432): Cronet version: 113.0.5672.51, arch: x86_64
+12-30 11:24:33.829 I/AtajoRed( 3473): 160470 cola 1 tarda 289 estado 200 https://valhalla1.openstreetmap.de/route
+12-30 11:24:35.549 I/AndroidRuntime( 7922): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:35.698 I/AndroidRuntime( 7945): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:35.765 I/AndroidRuntime( 7967): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:36.860 I/AtajoRed( 3473): 163492 cola 1 tarda 298 estado 200 https://valhalla1.openstreetmap.de/route
+12-30 11:24:37.806 I/AndroidRuntime( 8030): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:37.873 I/AndroidRuntime( 8052): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:39.851 I/AndroidRuntime( 8087): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:39.865 I/AtajoRed( 3473): 166509 cola 0 tarda 287 estado 200 https://valhalla1.openstreetmap.de/route
+12-30 11:24:39.966 I/AndroidRuntime( 8104): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:40.785 I/GoogleInputMethodService( 1478): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-30 11:24:40.845 I/ActivityTaskManager(  485): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
+12-30 11:24:41.969 W/BroadcastQueue(  485): Background execution not allowed: receiving Intent { act=android.intent.action.USER_PRESENT flg=0x24200010 } to com.android.chrome/org.chromium.chrome.browser.sharing.click_to_call.ClickToCallMessageHandler$PhoneUnlockedReceiver
+12-30 11:24:43.164 I/AtajoRed( 3473): 169781 cola 13 tarda 301 estado 200 https://valhalla1.openstreetmap.de/route
+12-30 11:24:43.809 I/AtajoRed( 3473): 158714 cola 8 tarda 12018 estado 0 timeout https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/24
+12-30 11:24:44.980 I/AtajoRed( 3473): 171101 cola 0 tarda 810 estado 503 https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/24
+12-30 11:24:45.031 I/AndroidRuntime( 8198): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:45.208 I/AndroidRuntime( 8218): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:45.286 I/AndroidRuntime( 8240): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:45.420 I/AndroidRuntime( 8261): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:45.620 I/AndroidRuntime( 8278): VM exiting with result code 0, cleanup skipped.
+12-30 11:24:46.218 D/CoreBackPreview(  485): Window{8490a48 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@fd5083d, mPriority=-1}
+12-30 11:24:49.739 I/ActivityTaskManager(  485): START u0 {flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
+12-30 11:24:50.184 E/AppOps  (  485): Operation not started: uid=10174 pkg=app.atajo.eval(null) op=MONITOR_LOCATION
+12-30 11:24:50.431 D/WindowManager(  485): relayoutVisibleWindow: Window{8490a48 u0 app.atajo.eval/app.atajo.MainActivity EXITING} mAnimatingExit=true, mRemoveOnExit=false, mDestroying=false
+12-30 11:24:50.438 I/ActivityTaskManager(  485): Activity reported stop, but no longer stopping: ActivityRecord{390a8b7 u0 app.atajo.eval/app.atajo.MainActivity} t9} RESUMED
+12-30 11:24:50.737 W/ziparchive(  485): Unable to open '/data/app/~~w6LktXZJNaCsYsc-blBiHg==/app.atajo.eval-QdxA_774qlHcsyZPja4Iww==/base.dm': No such file or directory
+12-30 11:24:50.930 I/GoogleInputMethodService( 1478): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.atajo.eval fieldId=-1 fieldName=null extras=null}, false)
+12-30 11:24:57.265 I/AtajoRed( 3473): 172183 cola 0 tarda 12013 estado 0 timeout https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/24
+12-30 11:24:58.779 I/ActivityTaskManager(  485): START u0 {flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} from uid 2000
