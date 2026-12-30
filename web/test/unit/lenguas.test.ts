@@ -65,3 +65,9 @@ test('lenguas: y lo que sí pide un tipo de sitio se sigue entendiendo, también
   for (const [q, want, from] of [['Berlin pharmacies', 'pharmacy @place:Berlín'], ['pharmacy Berlin', 'pharmacy @place:Berlín'], ['bars in China', 'bar @country:China'], ['gares à Lyon', 'train @place:Lyon'], ['restaurace v Praze', 'food @place:Praga'], ['restaurace Praha', 'food @place:Praga', [14.42, 50.09]], ['新宿のカフェ', 'cafe @place:Shinjuku', [139.7, 35.68]], ['大阪 ホテル', 'hotel @place:Osaka', [139.7, 35.68]],
     ['where can I eat', 'food'], ['where to park in Dublin', 'parking @place:Dublín'], ['where can I charge my car', 'charge'], ['non aparkatu Donostian', 'parking @place:San Sebastián'], ['מלון בתל אביב', 'hotel @place:Tel Aviv', [34.78, 32.08]], ['מלונות בירושלים', 'hotel @place:Jerusalén', [34.78, 32.08]]] as [string, string, [number, number]?][]) assert.equal(await ask(q, from ?? MADRID), want, q);
 });
+test('lenguas: a un nombre no se le quita una palabra que en otra lengua es un matiz, ni se le cambia', async () => {
+  const LIMA: [number, number] = [-77.03, -12.05];
+  // «Preto» es cerca en gallego, y «botica», farmacia en el Perú
+  for (const [q, at] of [['Ciudad histórica de Ouro Preto', MADRID], ['hotel Ouro Preto', MADRID], ['Botica Farma Huacho', LIMA]] as [string, [number, number]][]) { const i = await understand(q, at, async () => G, null, undefined, async () => O); assert.equal(i.kind, 'name', q); assert.equal(i.text, q); assert.equal(i.where, undefined, q); }
+  assert.equal(await ask('restaurantes em Ribeirão Preto'), 'food @place:Ribeirão Preto'); assert.equal(await ask('farmacias preto de min'), 'pharmacy @me'); assert.equal(await ask('boticas en Lima', LIMA), 'pharmacy @place:Lima');
+});

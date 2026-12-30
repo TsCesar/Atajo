@@ -30,13 +30,15 @@ for (const [cc, f] of Object.entries(JSON.parse(fs.readFileSync(packs, 'utf8')) 
 }
 // --- cómo los entiende
 const { understand } = await its('search/engine.ts'), T = await towns(its, root), nm = await its('search/names.ts').catch(() => null), O = nm && fs.existsSync(new URL('web/public/nombres.json', root)) ? new nm.OtherNames(json(root, 'nombres.json')) : null;
+const same = (a: string, b: string) => a.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '') === b.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''), cut: string[] = [];
 const km = (a: number[], b: number[]) => Math.hypot((b[0] - a[0]) * Math.cos((a[1] * Math.PI) / 180), b[1] - a[1]) * 111.195, by = new Map<string, [number, number, number]>(), bad: string[] = [];
 for (const p of names) {
   const i = await understand(p.name, p.at, async () => T, null, undefined, async () => O), c = by.get(p.cc) ?? by.set(p.cc, [0, 0, 0]).get(p.cc)!, w = i.where; c[0]++;
-  if (i.kind !== 'category') continue;
+  // «Ouro Preto» sin su «preto», que en gallego es cerca: se buscaría otro nombre
+  if (i.kind !== 'category') { if (i.kind === 'name' && (!same(i.text, p.name) || i.where)) cut.push(`${p.cc} «${p.name}»: se busca «${i.text}»${i.where ? ` ${i.where.kind}` : ''}`); continue; }
   c[1]++; if (w && (w.at ? km(w.at, p.at) > 60 : w.kind !== 'me')) { c[2]++; bad.push(`${p.cc} «${p.name}»: ${i.category ?? 'qué ver'} en ${w.name ?? w.kind}`); }
 }
 const sum = [0, 1, 2].map((k) => [...by.values()].reduce((a, x) => a + x[k], 0)), pc = (n: number) => `${((100 * n) / sum[0]).toFixed(1).replace('.', ',')} %`;
-console.log(`${sum[0]} nombres de ${by.size} países: ${sum[1]} se toman por un tipo de sitio (${pc(sum[1])}), y ${sum[2]} además en otro lugar (${pc(sum[2])})`);
+console.log(`${sum[0]} nombres de ${by.size} países: ${sum[1]} se toman por un tipo de sitio (${pc(sum[1])}), y ${sum[2]} además en otro lugar (${pc(sum[2])}); a ${cut.length} se les quita algo (${pc(cut.length)})`);
 console.log([...by].map(([cc, x]) => `${cc} ${x[1]}/${x[2]}`).join(' · '));
-for (const x of bad.slice(0, arg('--ver', 0))) console.log(x);
+for (const x of [...bad.slice(0, arg('--ver', 0)), ...cut.slice(0, arg('--ver', 0))]) console.log(x);

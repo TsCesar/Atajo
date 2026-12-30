@@ -157,11 +157,11 @@ const typedOf = (f: Found, named = f.cat.named ?? false): NonNullable<Intent['ty
  * Si lo escrito está en otro idioma, dicho en español. Con la interfaz en español, lo que ya empieza por un tipo de sitio en español se queda como está,
  * salvo que lleve un matiz de otra lengua («farmacias near me»); con la interfaz en otro idioma, manda ese.
  */
-function translated(said: string, x?: Context): { text: string; unsure?: boolean; name?: string } {
+function translated(said: string, x?: Context): { text: string; unsure?: boolean; name?: string; /** lo escrito, si solo se ha cambiado cómo se llama aquí el tipo de sitio */ said?: string } {
   if (lang === 'es') {
     if (typeOf(said)) return { text: said };
     if (VISIT.test(fold(said))) { const v = inSpanish(said, x); return v && /^qué ver/.test(v.text) && v.own ? v : { text: said }; }
-    const all = wholeIn(said, x?.home); if (all) return { text: all };
+    const all = wholeIn(said, x?.home); if (all) return { text: all, said };
     const f = typeAt(fold(said).replace(ARTICLE, ''));
     if (f) { const s = f.rest ? inSpanish(said, x) : null; return s?.own && (s.mods >= 2 || (s.mods > 0 && !s.unsure && s.lang !== 'en')) && !/^los mejores/.test(s.text) ? s : { text: said }; }
   }
@@ -253,7 +253,8 @@ export function parseIntent(raw: string, x?: Context): Intent {
     for (const n of [2, 1]) if (w.length > n && w.slice(0, -n).join(' ').length >= 3) l.push({ name: fold(w.slice(-n).join(' ')), head: w.slice(0, -n).join(' ').replace(/[,;]+$/, '') });
     if (l.length && !/\d/.test(clean)) out.bare = l;
   }
-  out.text = out.kind === 'name' ? clean.replace(/\s+(cerca de m[ií]|cerca de aqu[ií]|por aqu[ií]|abiert[oa]s?( ahora)?)$/i, '') : f?.words ?? words;
+  // «Botica San Juan» es como se llama una farmacia del Perú: el nombre se busca con su «botica»
+  out.text = out.kind === 'name' ? (told.said ?? clean).replace(/\s+(cerca de m[ií]|cerca de aqu[ií]|por aqu[ií]|abiert[oa]s?( ahora)?)$/i, '') : f?.words ?? words;
   // «Lleida airport» se busca por su nombre tal como se ha escrito, y si no lo hay, el tipo de sitio en esa población
   if (told.name) return { ...out, kind: 'name', where: undefined, text: told.name, ...(out.typed ? { typed: { ...out.typed, plural: false, prep: '' } } : {}) };
   return out;

@@ -173,11 +173,13 @@ function spaced(q: string, l: string, r: Ready, far: boolean, x: Context): Said 
   let s = 0; for (;;) { const g = at(s, ['see']) ? null : at(s, ['go']); if (!g || s + g.w.length >= u.length) break; s += g.w.length; }
   const m: Found = {}; let mods = s, own = false, link = false;
   const mine = (w: string[]) => { if (far && !w.some((y) => !shared.has(y))) return; link = true; if (w.some((y) => !SPANISH.has(y))) own = true; };
+  /** «Ouro Preto» y «Ribeirão Preto» son ciudades, aunque «preto» sea cerca en gallego: una palabra suelta que es parte del nombre de una población no matiza nada. */
+  const inName = (i: number) => !!x.place && [[i - 1, i + 1], [i - 2, i + 1], [i, i + 2]].some(([f, t]) => f >= s && t <= u.length && x.place!(text(f, t), { sure: true }));
   // Los matices, estén donde estén
   const keep: number[] = [];
   for (let i = s; i < u.length;) {
     const p = at(i, ['me', 'by', 'see', 'all', 'duty', 'now', 'cheap', 'best', 'way']);
-    if (!p) { keep.push(i++); continue; }
+    if (!p || (p.w.length === 1 && inName(i))) { keep.push(i++); continue; }
     if (p.k === 'by' && i + p.w.length < u.length) for (let j = 0; j < p.w.length; j++) keep.push(i + j);
     else { if (p.k === 'me' || p.k === 'by') m.me = true; else m[p.k as 'now'] = true; mods += p.w.length; mine(p.w); }
     i += p.w.length;
@@ -206,7 +208,7 @@ function spaced(q: string, l: string, r: Ready, far: boolean, x: Context): Said 
     unsure = true; return n;
   };
   /** Se busca primero por su nombre, tal como se ha escrito, y si no lo hay, el tipo de sitio allí. */
-  const called = (kind: string, n: string): Said => ({ ...done(`${spanish(kind, true).toLowerCase()} ${n}`), name: name(a, z) });
+  const called = (kind: string, n: string): Said => ({ ...done(`${spanish(kind, true).toLowerCase()} ${n}`), name: text(s, u.length) });
   const lone = (l: string, words: string, kind: string) => !manyIn(l, words, kind) && !Object.values(m).some(Boolean);
   const done = (text: string): Said => ({ text, lang: l, mods, ...(unsure ? { unsure } : {}), ...(own ? { own } : {}), ...(link ? { link } : {}) });
   const inAt = (k: number) => { const p = r.phrases.get(u[keep[k]]?.w)?.find((y) => (y.k === 'in' || y.k === 'by' || y.k === 'at' || y.k === 'of' || y.k === 'for') && y.w.every((w, j) => u[keep[k + j]]?.w === w)); return p && k + p.w.length < keep.length ? p : null; };
@@ -249,7 +251,8 @@ function spaced(q: string, l: string, r: Ready, far: boolean, x: Context): Said 
     const many = manyIn(l, first ? W(k, z) : W(a, k), kind), mod = Object.values(m).some(Boolean), here = !x.place || !!x.place(n, { in: x.home }) || !!x.place(n, { in: landOf(l) }), ended = mods > Math.max(s, 0.5);
     // «Manhattan Studio» no está en danés: de una lengua de fuera hace falta que la palabra sea de las que conoce cualquiera, o que la ciudad sea de allí
     if (far && x.place && !link && !here && !ended && !bookOf('xx').has(first ? W(k, z) : W(a, k))) return null;
-    const yes = many === true || mod || (ended ? here && !weak : many === undefined ? here && !ONE_EACH.test(kind) : !first && !EATS.test(kind) && !CATEGORIES.find((c) => c.id === kind)?.named && (!x.place || !!x.place(n, { size: 2 })));
+    // (y si dice una ciudad y a la vez «cerca», una de las dos cosas es su nombre: «Hotel Porto Preto»)
+    const yes = m.me ? false : many === true || mod || (ended ? here && !weak : many === undefined ? here && !ONE_EACH.test(kind) : !first && !EATS.test(kind) && !CATEGORIES.find((c) => c.id === kind)?.named && (!x.place || !!x.place(n, { size: 2 })));
     return yes ? done(phrase(kind, m, ` en ${n}`)) : called(kind, n);
   };
   for (let k = a + 1; k < z; k++) { const kind = kindIn(l, W(k, z), 1); if (!kind) continue; let n = where(a, k, false); if (n) { long(W(k, z)); const j = joined(kind, n, k, true); if (j) return j; continue; }
@@ -263,10 +266,11 @@ function spaced(q: string, l: string, r: Ready, far: boolean, x: Context): Said 
   return null;
 }
 /** Un nombre con un matiz: «Sixt in der Nähe» → «Sixt cerca de mí». */
-function withMod(q: string, r: Ready, l: string): Said | null {
+function withMod(q: string, r: Ready, l: string, x: Context): Said | null {
   const w = [...q.matchAll(/\S+/g)].map((m) => ({ f: fold(split(m[0])), a: m.index }));
   for (let n = Math.min(4, w.length - 1); n >= 1; n--) {
     const tail = w.slice(-n).map((y) => y.f).join(' '), p = r.phrases.get(tail.split(' ')[0])?.find((y) => (y.k === 'me' || y.k === 'way') && y.w.join(' ') === tail);
+    if (p && n === 1 && [2, 3].some((k) => k <= w.length && x.place?.(q.slice(w[w.length - k].a), { sure: true }))) continue;
     if (p && tail.length > 4) return { text: `${q.slice(0, w[w.length - n].a).trim()}${p.k === 'me' ? ' cerca de mí' : ' en mi ruta'}`, lang: l, mods: 1 };
   }
   return null;
@@ -362,7 +366,7 @@ export function inSpanish(q: string, x: Context = {}): Said | null {
   const ours = !other && cut.length > 1 && (near.some(has) || cut.some((_, k) => k > 0 && (!!typeOf(cut.slice(0, k).join(' ')) || !!typeOf(cut.slice(k).join(' '))))), told = !other && cut.length > 1 && (ours || has('xx'));
   for (const l of rest) { const s = one(l, !other); if (s && (other || (ours || (told && !has(l)) ? s.own || s.link : s.mods > 0)) && (!best || worth(s) > worth(best))) best = s; }
   if (best) return best;
-  for (const l of near) { const r = l === 'en' ? null : readyFrame(l), s = r && !r.solid ? withMod(q, r, l) : null; if (s) return s; }
+  for (const l of near) { const r = l === 'en' ? null : readyFrame(l), s = r && !r.solid ? withMod(q, r, l, x) : null; if (s) return s; }
   return null;
 }
 
