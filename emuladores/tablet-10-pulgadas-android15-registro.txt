@@ -1,400 +1,400 @@
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{1def912 com.android.internal.display.cutout.emulation.double/10079} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{f4ef92 com.google.android.googlequicksearchbox/10143} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{b8912e0 com.google.android.onetimeinitializer/10128} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{65d7999 com.google.android.ext.shared/10117} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{62f945e com.android.virtualmachine.res/10190} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{2b003f com.android.managedprovisioning.auto_generated_rro_product__/10021} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{c1c7d0c com.android.carrierconfig.auto_generated_rro_vendor__/10087} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{9831655 com.google.android.server.deviceconfig.resources/10193} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{85c986a com.android.systemui.emulation.pixel_3_xl/10043} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{1d9615b com.android.systemui.emulation.pixel_4_xl/10066} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{c9a5df8 com.android.systemui.emulation.pixel_fold/10019} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{c2bc2d1 com.android.providers.telephony.auto_generated_characteristics_rro/10017} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{2a3d136 com.android.simappdialog.auto_generated_rro_product__/10015} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{f42b837 com.android.htmlviewer/10114} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{51361a4 com.google.android.health.connect.backuprestore/10199} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{9d8bb0d com.android.systemui.auto_generated_rro_product__/10046} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{ed42d60 com.google.android.apps.messaging/10139} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{680a0d3 com.google.android.soundpicker/10164} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{bf6f410 com.google.android.marvin.talkbackoverlay/10090} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{ae2fb09 com.google.android.configupdater/10135} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{d17d10e com.android.internal.emulation.pixel_3a_xl/10037} BLOCKED
-12-30 14:13:24.141 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{3aa772f com.android.internal.emulation.pixel_6_pro/10065} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{d3f413c com.android.internal.emulation.pixel_7_pro/10071} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{a373ec5 com.android.internal.emulation.pixel_8_pro/10048} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{3f01a com.android.internal.emulation.pixel_9_pro/10011} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{2f1574b com.android.internal.emulation.pixel_3a/10020} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{85d3528 com.android.internal.emulation.pixel_4a/10044} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{ad20241 com.android.internal.emulation.pixel_6a/10075} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{760f3e6 com.android.internal.emulation.pixel_7a/10073} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{87c1d27 com.android.internal.emulation.pixel_8a/10006} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{e47bd4 com.google.android.overlay.googlewebview/10050} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{66c94b0 com.google.android.apps.safetyhub/10129} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{8386872 com.google.android.hotspot2.osulogin/10202} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{a0364c3 com.android.simappdialog/10121} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{df78140 com.android.internal.display.cutout.emulation.hole/10052} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{343b879 com.android.internal.display.cutout.emulation.tall/10005} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{ca099be com.android.internal.systemui.navbar.threebutton/10062} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{a070592 com.android.camera2/10157} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{473716c com.android.internal.ranchu.commonoverlay/10051} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{73e6335 com.android.systemui.auto_generated_rro_vendor__/10088} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{7c893ca com.google.android.deskclock/10147} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{5aaa93b com.android.internal.systemui.navbar.twobutton/10001} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{c980c8c com.google.android.as/10133} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{dfefdb1 com.google.android.gm/10163} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{ec42296 com.android.compos.payload/10188} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{2109e17 com.android.systemui.emulation.pixel_3/10024} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{e088204 com.android.systemui.emulation.pixel_4/10031} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{454c3ed com.android.systemui.emulation.pixel_5/10070} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{217d222 com.android.systemui.emulation.pixel_6/10038} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{e7704b3 com.android.systemui.emulation.pixel_7/10032} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{18dba70 com.android.systemui.emulation.pixel_8/10058} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{ac6b1e9 com.android.systemui.emulation.pixel_9/10034} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{404ee6e com.android.printspooler/10127} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{dd3390f com.google.android.connectivity.resources.goldfish.overlay/10085} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{eec0d9c com.android.dreams.basic/10113} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{94f83a5 com.google.android.networkstack.tethering.emulator/10029} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{795837a com.android.providers.settings.auto_generated_rro_product__/10077} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{314572b com.google.android.as.oss/10130} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{87a6788 com.android.traceur.auto_generated_rro_product__/10045} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{2d9b521 com.android.internal.emulation.pixel_9_pro_fold/10053} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{c1652a0 com.google.android.devicelockcontroller/10205} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{6ff3b07 com.android.internal.emulation.pixel_3/10014} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{d127434 com.android.internal.emulation.pixel_4/10055} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{47b825d com.android.internal.emulation.pixel_5/10067} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{b3d07d2 com.android.internal.emulation.pixel_6/10023} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{fca80a3 com.android.internal.emulation.pixel_7/10028} BLOCKED
-12-30 14:13:24.142 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{d7c9fa0 com.android.internal.emulation.pixel_8/10030} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{c72e759 com.android.internal.emulation.pixel_9/10056} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{73fcf1e com.google.android.captiveportallogin/10119} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{67a83ff android.auto_generated_characteristics_rro/10057} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{c9c15cc com.google.android.appsearch.apk/10189} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{4e1a015 com.android.musicfx/10095} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{c0b57dd com.google.android.apps.maps/10152} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{815bf2a com.google.android.markup/10150} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{99c0b63 com.google.android.rkpdapp/10196} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{65ac2b8 com.google.android.contacts/10158} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{e492891 com.android.server.telecom.auto_generated_rro_product__/10039} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{a8a3f6 com.android.phone.auto_generated_characteristics_rro/10016} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{6f3f7 com.google.android.overlay.googleconfig/10076} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{9555264 com.android.bips.auto_generated_rro_product__/10047} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{5c6bccd com.google.android.apps.customization.pixel/10149} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{6b30982 com.google.android.tag/10103} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{3acd893 com.google.android.overlay.permissioncontroller/10061} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{f4730d0 com.google.android.partnersetup/10131} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{30f58c9 com.google.android.apps.wallpaper.nexus/10161} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{f0c3bce com.google.android.apps.nexuslauncher/10179} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{1c26aef com.android.theme.font.notoserifsource/10049} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{3689fc com.google.android.safetycenter.resources/10207} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{a2bb885 com.android.internal.display.cutout.emulation.waterfall/10025} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{2b446da com.android.internal.systemui.navbar.transparent/10072} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{af4c70b com.google.android.connectivity.resources/10192} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{c6049e8 com.android.providers.contacts.auto_generated_rro_product__/10009} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{cf45801 com.google.android.feedback/10175} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{89ff6a6 com.google.android.printservice.recommendation/10120} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{3a6c8e7 com.google.android.apps.photos/10168} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{e722ebb com.google.android.calendar/10160} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{8e41c94 com.android.systemui.emulation.pixel_3a_xl/10078} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{84d733d com.android.systemui.emulation.pixel_6_pro/10035} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{44d732 com.android.systemui.emulation.pixel_7_pro/10060} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{98d0c83 com.android.systemui.emulation.pixel_8_pro/10074} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{b306e00 com.android.systemui.emulation.pixel_9_pro/10033} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{9230639 com.android.carrierconfig.auto_generated_rro_product__/10012} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{8e5347e com.android.devicediagnostics.auto_generated_rro_product__/10069} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{709eddf com.android.providers.partnerbookmarks/10115} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{f2e6a2c com.android.wallpaper.livepicker/10098} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{524ccf5 com.android.providers.telephony.auto_generated_rro_product__/10040} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{19c1a8a com.android.phone.auto_generated_rro_vendor__/10089} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{4988fb com.android.imsserviceentitlement/10138} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{42dfd18 com.android.internal.emulation.pixel_9_pro_xl/10010} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{970220d com.google.android.healthconnect.controller/10198} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{e295556 com.android.internal.emulation.pixel_2_xl/10000} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{61db9d7 com.android.internal.emulation.pixel_3_xl/10080} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{c91d2c4 com.android.internal.emulation.pixel_4_xl/10036} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{fe6a5ad com.android.internal.emulation.pixel_fold/10013} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{c7d70e2 com.android.bookmarkprovider/10111} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{a9a1c73 com.google.android.overlay.pixelconfigcommon/10003} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{c3b5730 com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10041} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{8f4efa9 com.android.systemui.emulation.pixel_3a/10082} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{705b92e com.android.systemui.emulation.pixel_4a/10042} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{3700ccf com.android.systemui.emulation.pixel_6a/10084} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{1b6b65c com.android.systemui.emulation.pixel_7a/10081} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{d83dd65 com.android.systemui.emulation.pixel_8a/10083} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{5f3f949 com.google.android.settings.intelligence/10140} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{5f5a69b com.google.android.projection.gearhead/10134} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{60aa6eb com.google.android.uwb.resources/10206} BLOCKED
-12-30 14:13:24.143 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{93d5a38 com.android.cts.ctsshim/10187} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{626dc48 com.google.android.wifi.resources/10200} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{d59eae1 com.google.android.wifi.dialog/10201} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{fdfc006 com.android.wallpaper/10177} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{4cf5d15 com.android.microdroid.empty_payload/10191} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{96ac6c7 com.google.android.apps.wallpaper/10176} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{ff174f4 com.google.android.odad/10132} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{429541d com.android.settings.auto_generated_rro_product__/10059} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{8a7d692 com.android.systemui.emulation.pixel_9_pro_xl/10027} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{9c30863 com.android.companiondevicemanager.auto_generated_characteristics_rro/10054} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{42aec60 com.android.internal.systemui.navbar.gestural/10022} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{c8c1519 com.google.android.apps.youtube.music/10154} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{68c9de com.android.bluetoothmidiservice/10116} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{9d3c7bf com.android.storagemanager.auto_generated_rro_product__/10018} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{2c26e8c com.google.android.cellbroadcastreceiver/10184} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{6bfe9d5 com.android.phone.auto_generated_rro_product__/10008} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{8b3a5ea com.android.systemui.emulation.pixel_9_pro_fold/10026} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{e0720db android.auto_generated_rro_product__/10007} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{96de778 com.google.android.inputmethod.latin/10155} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{f224e51 android.auto_generated_rro_vendor__/10086} BLOCKED
-12-30 14:13:24.144 I/AppsFilter(  547): interaction: PackageSetting{4bd12a7 app.atajo.eval/10209} -> PackageSetting{91e36b6 com.google.android.apps.restore/10137} BLOCKED
-12-30 14:13:24.191 D/nativeloader( 9519): Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~mbtYtAzCAM-Z80iSVnMUOg==/com.google.android.webview-p2OZhynzh7s0vht5ZSh-RA==/WebViewGoogle.apk): ok
-12-30 14:13:24.205 I/chromium( 9519): [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
-12-30 14:13:24.205 I/cr_VariationsUtils( 9519): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed_new"
-12-30 14:13:24.266 I/ActivityManager(  547): Start proc 9582:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i10 for  {app.atajo.eval/org.chromium.content.app.SandboxedProcessService0:0}
-12-30 14:13:24.312 I/cr_WebViewApkApp( 9582): Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
-12-30 14:13:24.327 D/ConnectivityService(  547): requestNetwork for uid/pid:10209/9519 activeRequest: null callbackRequest: 296 [NetworkRequest [ REQUEST id=297, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false
-12-30 14:13:24.328 D/OemPaidWifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=297, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 14:13:24.328 D/MultiInternetWifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=297, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 14:13:24.328 D/WifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=297, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 14:13:24.328 D/UntrustedWifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=297, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 14:13:24.369 W/chromium( 9582): [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
-12-30 14:13:24.429 D/CoreBackPreview(  547): Window{24a09d0 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a1a0832, mPriority=-1, mIsAnimationCallback=false}
-12-30 14:13:24.496 I/chromium( 9582): [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
-12-30 14:13:25.020 W/ziparchive(  547): Unable to open '/data/app/~~49SANgEWr5m07I2EQQDS7w==/app.atajo.eval-O9ogGvFo8uZKxCI1wpYrHA==/base.dm': No such file or directory
-12-30 14:13:25.021 I/ActivityTaskManager(  547): Displayed app.atajo.eval/app.atajo.MainActivity for user 0: +2s500ms
-12-30 14:13:25.115 I/ImeTracker(  547): app.atajo.eval:a6f46b97: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
-12-30 14:13:25.128 I/ImeTracker(  547): app.atajo.eval:a6f46b97: onCancelled at PHASE_SERVER_SHOULD_HIDE
-12-30 14:13:25.141 I/chromium( 9582): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
-12-30 14:13:25.252 I/GoogleInputMethodService( 1380): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=app.atajo.eval, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
-12-30 14:13:25.270 W/InputManager-JNI(  547): Input channel object '4a1a6bb Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!
-12-30 14:13:25.701 I/chromium( 9582): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
-12-30 14:13:25.846 I/app.atajo.eval( 9519): Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
-12-30 14:13:25.850 I/chromium( 9582): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
-12-30 14:13:28.364 I/AtajoRed( 9519): direcciones de api.open-meteo.com en 19 ms: 51.81.167.44
-12-30 14:13:28.536 I/AtajoRed( 9519): 393115 cola 0 tarda 193 estado 200 https://api.open-meteo.com/v1/forecast
-12-30 14:13:31.497 I/chromium( 9582): [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
-12-30 14:13:31.519 I/chromium( 9582): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
-12-30 14:13:31.751 I/chromium( 9582): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
-12-30 14:13:32.005 I/AtajoRed( 9519): 396753 cola 0 tarda 23 estado 200 https://api.open-meteo.com/v1/forecast
-12-30 14:13:33.781 I/ActivityManager(  547): Force stopping app.atajo.eval appid=10209 user=0: from pid 9736
-12-30 14:13:33.783 I/ActivityManager(  547): Killing 9519:app.atajo.eval/u0a209 (adj 0): stop app.atajo.eval due to from pid 9736
-12-30 14:13:33.785 E/AppOps  (  547): Operation not started: uid=10209 pkg=app.atajo.eval(null) op=MONITOR_HIGH_POWER_LOCATION
-12-30 14:13:33.791 E/AppOps  (  547): Operation not started: uid=10209 pkg=app.atajo.eval(null) op=MONITOR_LOCATION
-12-30 14:13:33.798 W/ActivityTaskManager(  547): Force removing ActivityRecord{6c5f4cb u0 app.atajo.eval/app.atajo.MainActivity t15 f}}: app died, no saved state
-12-30 14:13:33.799 V/WindowManagerShell(  897): Transition requested (#55): android.os.BinderProxy@1ebb4f7 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=15 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=0 lastActiveTime=388722 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@897f64} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 55 }
-12-30 14:13:33.805 I/AndroidRuntime( 9582): VM exiting with result code 0, cleanup skipped.
-12-30 14:13:33.824 D/ConnectivityService(  547): releasing NetworkRequest [ REQUEST id=297, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ] (release request)
-12-30 14:13:33.827 I/ActivityManager(  547): Killing 9582:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a209i10 (adj 0): isolated not needed
-12-30 14:13:33.836 I/WindowManager(  547): WIN DEATH: Window{24a09d0 u0 app.atajo.eval/app.atajo.MainActivity}
-12-30 14:13:33.836 W/InputManager-JNI(  547): Input channel object '24a09d0 app.atajo.eval/app.atajo.MainActivity (client)' was disposed without first being removed with the input manager!
-12-30 14:13:33.843 W/ActivityTaskManager(  547): Unable to send transaction to client proc app.atajo.eval: no app thread
-12-30 14:13:33.845 I/ImeTracker(  547): app.atajo.eval:5eb77428: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
-12-30 14:13:33.845 I/ImeTracker(  547): app.atajo.eval:5eb77428: onCancelled at PHASE_SERVER_SHOULD_HIDE
-12-30 14:13:33.856 I/AppsFilter(  547): interaction: PackageSetting{4cf5d15 com.android.microdroid.empty_payload/10191} -> PackageSetting{39a7f35 app.atajo.eval/10209} BLOCKED
-12-30 14:13:33.859 D/ConnectivityService(  547): releasing NetworkRequest [ REQUEST id=295, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ] (release request)
-12-30 14:13:33.873 I/AppWidgetServiceImpl(  547): Updating package stopped masked state for uid 10209 package app.atajo.eval isStopped true
-12-30 14:13:33.885 V/ActivityManager(  547): Got obituary of 9519:app.atajo.eval
-12-30 14:13:33.888 D/CarrierSvcBindHelper( 1057): onHandleForceStop: [app.atajo.eval]
-12-30 14:13:33.986 V/WindowManager(  547): Sent Transition (#55) createdAt=12-30 14:13:33.798 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=15 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=0 lastActiveTime=388722 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{RemoteToken{898c195 Task{2e144a8 #15 type=standard A=10209:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 55 }
-12-30 14:13:33.986 V/WindowManager(  547):         {WCT{RemoteToken{898c195 Task{2e144a8 #15 type=standard A=10209:app.atajo.eval}}} m=CLOSE f=NONE leash=Surface(name=Task=15)/@0xd5a0e23 sb=Rect(0, 0 - 1920, 1200) eb=Rect(0, 0 - 1920, 1200) d=0 taskParent=-1},
-12-30 14:13:34.045 E/AppOps  (  547): Operation not started: uid=10209 pkg=app.atajo.eval(null) op=GPS
-12-30 14:13:34.208 W/ActivityTaskManager(  547): Unable to send transaction to client proc app.atajo.eval: no app thread
-12-30 14:13:34.609 W/WindowManager(  547): Exception thrown during dispatchAppVisibility Window{24a09d0 u0 app.atajo.eval/app.atajo.MainActivity EXITING}
-12-30 14:13:34.831 I/ActivityTaskManager(  547): START u0 {flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
-12-30 14:13:34.849 V/WindowManagerShell(  897): Transition requested (#56): android.os.BinderProxy@81647c7 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=16 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=399602 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@64561f4} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{61b3d1d app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1920 topActivityLetterboxHeight=1200 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 56 }
-12-30 14:13:34.849 I/TopTaskTracker( 1182): onTaskMovedToFront: (moved taskInfo to front) taskId=16, baseIntent=Intent { flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity }
-12-30 14:13:34.883 I/ActivityManager(  547): Start proc 9760:app.atajo.eval/u0a209 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}
-12-30 14:13:34.918 I/app.atajo.eval( 9760): Late-enabling -Xcheck:jni
-12-30 14:13:34.922 I/AppsFilter(  547): interaction: PackageSetting{4cf5d15 com.android.microdroid.empty_payload/10191} -> PackageSetting{115d5fe app.atajo.eval/10209} BLOCKED
-12-30 14:13:34.931 I/AppWidgetServiceImpl(  547): Updating package stopped masked state for uid 10209 package app.atajo.eval isStopped false
-12-30 14:13:34.976 I/app.atajo.eval( 9760): Using CollectorTypeCMC GC.
-12-30 14:13:34.980 W/app.atajo.eval( 9760): Unexpected CPU variant for x86: x86_64.
-12-30 14:13:34.980 W/app.atajo.eval( 9760): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
-12-30 14:13:35.072 V/WindowManager(  547): Sent Transition (#56) createdAt=12-30 14:13:34.821 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=16 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=399602 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{RemoteToken{11b04f Task{f977f68 #16 type=standard A=10209:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{75a53dc app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1920 topActivityLetterboxHeight=1200 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 56 }
-12-30 14:13:35.072 V/WindowManager(  547):         {WCT{RemoteToken{11b04f Task{f977f68 #16 type=standard A=10209:app.atajo.eval}}} m=OPEN f=NONE leash=Surface(name=Task=16)/@0xc220729 sb=Rect(0, 0 - 1920, 1200) eb=Rect(0, 0 - 1920, 1200) d=0 taskParent=-1},
-12-30 14:13:35.220 W/ziparchive( 9760): Unable to open '/data/app/~~49SANgEWr5m07I2EQQDS7w==/app.atajo.eval-O9ogGvFo8uZKxCI1wpYrHA==/base.dm': No such file or directory
-12-30 14:13:35.220 W/ziparchive( 9760): Unable to open '/data/app/~~49SANgEWr5m07I2EQQDS7w==/app.atajo.eval-O9ogGvFo8uZKxCI1wpYrHA==/base.dm': No such file or directory
-12-30 14:13:35.235 D/nativeloader( 9760): Configuring clns-7 for other apk /data/app/~~49SANgEWr5m07I2EQQDS7w==/app.atajo.eval-O9ogGvFo8uZKxCI1wpYrHA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~49SANgEWr5m07I2EQQDS7w==/app.atajo.eval-O9ogGvFo8uZKxCI1wpYrHA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.atajo.eval
-12-30 14:13:35.533 D/ConnectivityService(  547): requestNetwork for uid/pid:10209/9760 activeRequest: null callbackRequest: 305 [NetworkRequest [ REQUEST id=306, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false
-12-30 14:13:35.538 D/OemPaidWifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=306, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 14:13:35.538 D/MultiInternetWifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=306, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 14:13:35.538 D/WifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=306, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 14:13:35.539 D/UntrustedWifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=306, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 14:13:35.811 W/app.atajo.eval( 9760): Entry not found
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{9256f47 com.android.cts.priv.ctsshim/10186} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{4c23374 com.google.android.youtube/10166} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{215709d com.android.internal.display.cutout.emulation.corner/10002} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{1def912 com.android.internal.display.cutout.emulation.double/10079} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{f4ef92 com.google.android.googlequicksearchbox/10143} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{b8912e0 com.google.android.onetimeinitializer/10128} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{65d7999 com.google.android.ext.shared/10117} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{62f945e com.android.virtualmachine.res/10190} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{2b003f com.android.managedprovisioning.auto_generated_rro_product__/10021} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{c1c7d0c com.android.carrierconfig.auto_generated_rro_vendor__/10087} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{9831655 com.google.android.server.deviceconfig.resources/10193} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{85c986a com.android.systemui.emulation.pixel_3_xl/10043} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{1d9615b com.android.systemui.emulation.pixel_4_xl/10066} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{c9a5df8 com.android.systemui.emulation.pixel_fold/10019} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{c2bc2d1 com.android.providers.telephony.auto_generated_characteristics_rro/10017} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{2a3d136 com.android.simappdialog.auto_generated_rro_product__/10015} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{f42b837 com.android.htmlviewer/10114} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{51361a4 com.google.android.health.connect.backuprestore/10199} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{9d8bb0d com.android.systemui.auto_generated_rro_product__/10046} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{ed42d60 com.google.android.apps.messaging/10139} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{680a0d3 com.google.android.soundpicker/10164} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{bf6f410 com.google.android.marvin.talkbackoverlay/10090} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{ae2fb09 com.google.android.configupdater/10135} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{d17d10e com.android.internal.emulation.pixel_3a_xl/10037} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{3aa772f com.android.internal.emulation.pixel_6_pro/10065} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{d3f413c com.android.internal.emulation.pixel_7_pro/10071} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{a373ec5 com.android.internal.emulation.pixel_8_pro/10048} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{3f01a com.android.internal.emulation.pixel_9_pro/10011} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{2f1574b com.android.internal.emulation.pixel_3a/10020} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{85d3528 com.android.internal.emulation.pixel_4a/10044} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{ad20241 com.android.internal.emulation.pixel_6a/10075} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{760f3e6 com.android.internal.emulation.pixel_7a/10073} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{87c1d27 com.android.internal.emulation.pixel_8a/10006} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{e47bd4 com.google.android.overlay.googlewebview/10050} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{66c94b0 com.google.android.apps.safetyhub/10129} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{8386872 com.google.android.hotspot2.osulogin/10202} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{a0364c3 com.android.simappdialog/10121} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{df78140 com.android.internal.display.cutout.emulation.hole/10052} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{343b879 com.android.internal.display.cutout.emulation.tall/10005} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{ca099be com.android.internal.systemui.navbar.threebutton/10062} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{a070592 com.android.camera2/10157} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{473716c com.android.internal.ranchu.commonoverlay/10051} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{73e6335 com.android.systemui.auto_generated_rro_vendor__/10088} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{7c893ca com.google.android.deskclock/10147} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{5aaa93b com.android.internal.systemui.navbar.twobutton/10001} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{c980c8c com.google.android.as/10133} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{dfefdb1 com.google.android.gm/10163} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{ec42296 com.android.compos.payload/10188} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{2109e17 com.android.systemui.emulation.pixel_3/10024} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{e088204 com.android.systemui.emulation.pixel_4/10031} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{454c3ed com.android.systemui.emulation.pixel_5/10070} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{217d222 com.android.systemui.emulation.pixel_6/10038} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{e7704b3 com.android.systemui.emulation.pixel_7/10032} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{18dba70 com.android.systemui.emulation.pixel_8/10058} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{ac6b1e9 com.android.systemui.emulation.pixel_9/10034} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{404ee6e com.android.printspooler/10127} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{dd3390f com.google.android.connectivity.resources.goldfish.overlay/10085} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{eec0d9c com.android.dreams.basic/10113} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{94f83a5 com.google.android.networkstack.tethering.emulator/10029} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{795837a com.android.providers.settings.auto_generated_rro_product__/10077} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{314572b com.google.android.as.oss/10130} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{87a6788 com.android.traceur.auto_generated_rro_product__/10045} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{2d9b521 com.android.internal.emulation.pixel_9_pro_fold/10053} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{c1652a0 com.google.android.devicelockcontroller/10205} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{6ff3b07 com.android.internal.emulation.pixel_3/10014} BLOCKED
-12-30 14:13:35.840 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{d127434 com.android.internal.emulation.pixel_4/10055} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{47b825d com.android.internal.emulation.pixel_5/10067} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{b3d07d2 com.android.internal.emulation.pixel_6/10023} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{fca80a3 com.android.internal.emulation.pixel_7/10028} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{d7c9fa0 com.android.internal.emulation.pixel_8/10030} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{c72e759 com.android.internal.emulation.pixel_9/10056} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{73fcf1e com.google.android.captiveportallogin/10119} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{67a83ff android.auto_generated_characteristics_rro/10057} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{c9c15cc com.google.android.appsearch.apk/10189} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{4e1a015 com.android.musicfx/10095} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{c0b57dd com.google.android.apps.maps/10152} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{815bf2a com.google.android.markup/10150} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{99c0b63 com.google.android.rkpdapp/10196} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{65ac2b8 com.google.android.contacts/10158} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{e492891 com.android.server.telecom.auto_generated_rro_product__/10039} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{a8a3f6 com.android.phone.auto_generated_characteristics_rro/10016} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{6f3f7 com.google.android.overlay.googleconfig/10076} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{9555264 com.android.bips.auto_generated_rro_product__/10047} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{5c6bccd com.google.android.apps.customization.pixel/10149} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{6b30982 com.google.android.tag/10103} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{3acd893 com.google.android.overlay.permissioncontroller/10061} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{f4730d0 com.google.android.partnersetup/10131} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{30f58c9 com.google.android.apps.wallpaper.nexus/10161} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{f0c3bce com.google.android.apps.nexuslauncher/10179} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{1c26aef com.android.theme.font.notoserifsource/10049} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{3689fc com.google.android.safetycenter.resources/10207} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{a2bb885 com.android.internal.display.cutout.emulation.waterfall/10025} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{2b446da com.android.internal.systemui.navbar.transparent/10072} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{af4c70b com.google.android.connectivity.resources/10192} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{c6049e8 com.android.providers.contacts.auto_generated_rro_product__/10009} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{cf45801 com.google.android.feedback/10175} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{89ff6a6 com.google.android.printservice.recommendation/10120} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{3a6c8e7 com.google.android.apps.photos/10168} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{e722ebb com.google.android.calendar/10160} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{8e41c94 com.android.systemui.emulation.pixel_3a_xl/10078} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{84d733d com.android.systemui.emulation.pixel_6_pro/10035} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{44d732 com.android.systemui.emulation.pixel_7_pro/10060} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{98d0c83 com.android.systemui.emulation.pixel_8_pro/10074} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{b306e00 com.android.systemui.emulation.pixel_9_pro/10033} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{9230639 com.android.carrierconfig.auto_generated_rro_product__/10012} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{8e5347e com.android.devicediagnostics.auto_generated_rro_product__/10069} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{709eddf com.android.providers.partnerbookmarks/10115} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{f2e6a2c com.android.wallpaper.livepicker/10098} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{524ccf5 com.android.providers.telephony.auto_generated_rro_product__/10040} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{19c1a8a com.android.phone.auto_generated_rro_vendor__/10089} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{4988fb com.android.imsserviceentitlement/10138} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{42dfd18 com.android.internal.emulation.pixel_9_pro_xl/10010} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{970220d com.google.android.healthconnect.controller/10198} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{e295556 com.android.internal.emulation.pixel_2_xl/10000} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{61db9d7 com.android.internal.emulation.pixel_3_xl/10080} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{c91d2c4 com.android.internal.emulation.pixel_4_xl/10036} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{fe6a5ad com.android.internal.emulation.pixel_fold/10013} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{c7d70e2 com.android.bookmarkprovider/10111} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{a9a1c73 com.google.android.overlay.pixelconfigcommon/10003} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{c3b5730 com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10041} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{8f4efa9 com.android.systemui.emulation.pixel_3a/10082} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{705b92e com.android.systemui.emulation.pixel_4a/10042} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{3700ccf com.android.systemui.emulation.pixel_6a/10084} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{1b6b65c com.android.systemui.emulation.pixel_7a/10081} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{d83dd65 com.android.systemui.emulation.pixel_8a/10083} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{5f3f949 com.google.android.settings.intelligence/10140} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{5f5a69b com.google.android.projection.gearhead/10134} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{60aa6eb com.google.android.uwb.resources/10206} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{93d5a38 com.android.cts.ctsshim/10187} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{626dc48 com.google.android.wifi.resources/10200} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{d59eae1 com.google.android.wifi.dialog/10201} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{fdfc006 com.android.wallpaper/10177} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{4cf5d15 com.android.microdroid.empty_payload/10191} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{96ac6c7 com.google.android.apps.wallpaper/10176} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{ff174f4 com.google.android.odad/10132} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{429541d com.android.settings.auto_generated_rro_product__/10059} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{8a7d692 com.android.systemui.emulation.pixel_9_pro_xl/10027} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{9c30863 com.android.companiondevicemanager.auto_generated_characteristics_rro/10054} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{42aec60 com.android.internal.systemui.navbar.gestural/10022} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{c8c1519 com.google.android.apps.youtube.music/10154} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{68c9de com.android.bluetoothmidiservice/10116} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{9d3c7bf com.android.storagemanager.auto_generated_rro_product__/10018} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{2c26e8c com.google.android.cellbroadcastreceiver/10184} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{6bfe9d5 com.android.phone.auto_generated_rro_product__/10008} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{8b3a5ea com.android.systemui.emulation.pixel_9_pro_fold/10026} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{e0720db android.auto_generated_rro_product__/10007} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{96de778 com.google.android.inputmethod.latin/10155} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{f224e51 android.auto_generated_rro_vendor__/10086} BLOCKED
-12-30 14:13:35.841 I/AppsFilter(  547): interaction: PackageSetting{115d5fe app.atajo.eval/10209} -> PackageSetting{91e36b6 com.google.android.apps.restore/10137} BLOCKED
-12-30 14:13:35.969 D/nativeloader( 9760): Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~mbtYtAzCAM-Z80iSVnMUOg==/com.google.android.webview-p2OZhynzh7s0vht5ZSh-RA==/WebViewGoogle.apk): ok
-12-30 14:13:35.980 I/chromium( 9760): [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
-12-30 14:13:35.980 I/cr_VariationsUtils( 9760): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed_new"
-12-30 14:13:36.027 I/ActivityManager(  547): Start proc 9801:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i11 for  {app.atajo.eval/org.chromium.content.app.SandboxedProcessService0:0}
-12-30 14:13:36.089 I/cr_WebViewApkApp( 9801): Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
-12-30 14:13:36.189 D/ConnectivityService(  547): requestNetwork for uid/pid:10209/9760 activeRequest: null callbackRequest: 307 [NetworkRequest [ REQUEST id=308, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false
-12-30 14:13:36.192 D/OemPaidWifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=308, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 14:13:36.192 D/MultiInternetWifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=308, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 14:13:36.192 D/WifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=308, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 14:13:36.192 D/UntrustedWifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=308, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
-12-30 14:13:36.249 W/chromium( 9801): [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
-12-30 14:13:36.394 D/CoreBackPreview(  547): Window{5d5a18a u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c06e55c, mPriority=-1, mIsAnimationCallback=false}
-12-30 14:13:36.764 W/ziparchive(  547): Unable to open '/data/app/~~49SANgEWr5m07I2EQQDS7w==/app.atajo.eval-O9ogGvFo8uZKxCI1wpYrHA==/base.dm': No such file or directory
-12-30 14:13:36.779 I/ActivityTaskManager(  547): Displayed app.atajo.eval/app.atajo.MainActivity for user 0: +2s2ms
-12-30 14:13:36.803 W/ProcessStats(  547): Tracking association SourceState{ccaa4b3 app.atajo.eval/10209 BTop #8237} whose proc state 2 is better than process ProcessState{cf76489 com.google.android.webview:webview_service/10151 pkg=com.google.android.webview} proc state 14 (13 skipped)
-12-30 14:13:36.822 I/ImeTracker(  547): app.atajo.eval:feb05c4f: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
-12-30 14:13:36.822 I/ImeTracker(  547): app.atajo.eval:feb05c4f: onCancelled at PHASE_SERVER_SHOULD_HIDE
-12-30 14:13:36.843 I/GoogleInputMethodService( 1380): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=app.atajo.eval, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
-12-30 14:13:36.946 I/chromium( 9801): [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
-12-30 14:13:37.163 I/chromium( 9801): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
-12-30 14:13:37.179 W/InputManager-JNI(  547): Input channel object '10c6d57 Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!
-12-30 14:13:37.428 I/chromium( 9801): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
-12-30 14:13:38.315 I/app.atajo.eval( 9760): Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
-12-30 14:13:40.395 I/AtajoRed( 9760): direcciones de api.open-meteo.com en 10 ms: 51.81.167.44
-12-30 14:13:40.988 I/AtajoRed( 9760): 405156 cola 0 tarda 603 estado 200 https://api.open-meteo.com/v1/forecast
-12-30 14:13:42.147 D/ActivityThread( 1682): Package [app.atajo.eval] reported as REPLACED, but missing application info. Assuming REMOVED.
-12-30 14:13:42.164 D/ActivityThread( 1591): Package [app.atajo.eval] reported as REPLACED, but missing application info. Assuming REMOVED.
-12-30 14:13:42.181 D/ActivityThread( 1700): Package [app.atajo.eval] reported as REPLACED, but missing application info. Assuming REMOVED.
-12-30 14:13:42.301 I/app.atajo.eval( 9760): Explicit concurrent mark compact GC freed 9122KB AllocSpace bytes, 22(936KB) LOS objects, 49% free, 3182KB/6364KB, paused 87us,41.083ms total 120.319ms
-12-30 14:13:42.367 W/app.atajo.eval( 9760): ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/GoogleTTS/GoogleTTS.apk' with 2 weak references
-12-30 14:13:42.371 W/app.atajo.eval( 9760): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~mbtYtAzCAM-Z80iSVnMUOg==/com.google.android.webview-p2OZhynzh7s0vht5ZSh-RA==/WebViewGoogle.apk' with 2 weak references
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{2e25303 com.google.android.server.deviceconfig.resources/10198} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{f705e6e com.android.systemui.emulation.pixel_3_xl/10045} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{6b1e90f com.android.systemui.emulation.pixel_4_xl/10068} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{f5cfd9c com.android.systemui.emulation.pixel_fold/10019} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{285b3a5 com.android.providers.telephony.auto_generated_characteristics_rro/10017} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{647f37a com.android.simappdialog.auto_generated_rro_product__/10021} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{6fa7280 com.android.htmlviewer/10116} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{685f0b9 com.google.android.health.connect.backuprestore/10204} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{142e521 com.android.systemui.auto_generated_rro_product__/10044} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{1d71622 com.google.android.apps.messaging/10136} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{ad436ac com.google.android.soundpicker/10163} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{cb16434 com.google.android.marvin.talkbackoverlay/10089} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{a0bdf75 com.google.android.configupdater/10135} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{fcd77d2 com.android.internal.emulation.pixel_3a_xl/10020} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{36a30a3 com.android.internal.emulation.pixel_6_pro/10066} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{1a8fa0 com.android.internal.emulation.pixel_7_pro/10082} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{8d21759 com.android.internal.emulation.pixel_8_pro/10050} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{c673f1e com.android.internal.emulation.pixel_9_pro/10012} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{c6533ff com.android.internal.emulation.pixel_3a/10007} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{32905cc com.android.internal.emulation.pixel_4a/10039} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{3d015 com.android.internal.emulation.pixel_6a/10078} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{442f2a com.android.internal.emulation.pixel_7a/10070} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{7e3111b com.android.internal.emulation.pixel_8a/10006} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{c6b2b8 com.google.android.overlay.googlewebview/10049} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{3dad9aa com.google.android.apps.safetyhub/10129} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{9311f7b com.google.android.hotspot2.osulogin/10192} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{5a41198 com.android.simappdialog/10120} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{6904264 com.android.internal.display.cutout.emulation.hole/10052} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{cfeeccd com.android.internal.display.cutout.emulation.tall/10018} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{83f7982 com.android.internal.systemui.navbar.threebutton/10064} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{aeeee26 com.android.camera2/10157} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{d4120d0 com.android.internal.ranchu.commonoverlay/10054} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{d9a88c9 com.android.systemui.auto_generated_rro_vendor__/10087} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{7c7fdf1 com.google.android.deskclock/10148} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{fb91aef com.android.internal.systemui.navbar.twobutton/10001} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{124fd99 com.google.android.as/10137} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{8283857 com.google.android.gm/10159} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{494af44 com.android.compos.payload/10206} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{9a6770b com.android.systemui.emulation.pixel_3/10029} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{1a839e8 com.android.systemui.emulation.pixel_4/10043} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{7b58801 com.android.systemui.emulation.pixel_5/10075} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{98166a6 com.android.systemui.emulation.pixel_6/10040} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{3c378e7 com.android.systemui.emulation.pixel_7/10032} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{2bb0c94 com.android.systemui.emulation.pixel_8/10059} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{5f1a33d com.android.systemui.emulation.pixel_9/10034} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{34d882d com.android.printspooler/10127} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{6c4bc83 com.google.android.connectivity.resources.goldfish.overlay/10085} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{74ee162 com.android.dreams.basic/10114} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{4da3639 com.google.android.networkstack.tethering.emulator/10035} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{684a47e com.android.providers.settings.auto_generated_rro_product__/10077} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{90e02f3 com.google.android.as.oss/10132} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{ef35a2c com.android.traceur.auto_generated_rro_product__/10031} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{d1efcf5 com.android.internal.emulation.pixel_9_pro_fold/10053} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{561d3fd com.google.android.devicelockcontroller/10205} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{6c738fb com.android.internal.emulation.pixel_3/10028} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{351ed18 com.android.internal.emulation.pixel_4/10055} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{8af7371 com.android.internal.emulation.pixel_5/10061} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{246c556 com.android.internal.emulation.pixel_6/10023} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{ec669d7 com.android.internal.emulation.pixel_7/10015} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{204c2c4 com.android.internal.emulation.pixel_8/10038} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{6f6d5ad com.android.internal.emulation.pixel_9/10058} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{acf7bb0 com.google.android.captiveportallogin/10119} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{d1dcc73 android.auto_generated_characteristics_rro/10057} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{c277a29 com.google.android.appsearch.apk/10197} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{8bdb1ae com.android.musicfx/10093} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{8c27480 com.google.android.apps.maps/10156} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{f7bdb4f com.google.android.markup/10150} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{1fd6399 com.google.android.rkpdapp/10207} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{2a8a2dc com.google.android.contacts/10164} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{6a0d65 com.android.server.telecom.auto_generated_rro_product__/10037} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{e5aaa3a com.android.phone.auto_generated_characteristics_rro/10016} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{f5456eb com.google.android.overlay.googleconfig/10079} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{e26cc48 com.android.bips.auto_generated_rro_product__/10048} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{5948fe5 com.google.android.apps.customization.pixel/10149} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{4373aba com.google.android.tag/10099} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{59f76c7 com.google.android.overlay.permissioncontroller/10060} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{544dd6b com.google.android.partnersetup/10131} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{58b10c8 com.google.android.apps.wallpaper.nexus/10160} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{e034561 com.google.android.apps.nexuslauncher/10178} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{b284692 com.android.theme.font.notoserifsource/10047} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{8e4886 com.google.android.safetycenter.resources/10199} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{e38dc60 com.android.internal.display.cutout.emulation.waterfall/10025} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{39b4519 com.android.internal.systemui.navbar.transparent/10069} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{451e547 com.google.android.connectivity.resources/10186} BLOCKED
+12-30 14:52:20.560 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{1ee77bf com.android.providers.contacts.auto_generated_rro_product__/10008} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{6a47174 com.google.android.feedback/10171} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{24dd69d com.google.android.printservice.recommendation/10121} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{cf66712 com.google.android.apps.photos/10168} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{cc433c3 com.google.android.calendar/10162} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{51cd0db com.android.systemui.emulation.pixel_3a_xl/10080} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{949d778 com.android.systemui.emulation.pixel_6_pro/10046} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{2e77e51 com.android.systemui.emulation.pixel_7_pro/10067} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{8b3a6b6 com.android.systemui.emulation.pixel_8_pro/10073} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{80d9fb7 com.android.systemui.emulation.pixel_9_pro/10022} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{300f324 com.android.carrierconfig.auto_generated_rro_product__/10005} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{354ae8d com.android.devicediagnostics.auto_generated_rro_product__/10065} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{23d8ee3 com.android.providers.partnerbookmarks/10112} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{c5130e0 com.android.wallpaper.livepicker/10097} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{cec1d90 com.android.providers.telephony.auto_generated_rro_product__/10033} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{eeaa689 com.android.phone.auto_generated_rro_vendor__/10088} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{8b63f99 com.android.imsserviceentitlement/10138} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{efaceaf com.android.internal.emulation.pixel_9_pro_xl/10011} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{9973d99 com.google.android.healthconnect.controller/10203} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{1ce2245 com.android.internal.emulation.pixel_2_xl/10000} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{993cd9a com.android.internal.emulation.pixel_3_xl/10084} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{bafa6cb com.android.internal.emulation.pixel_4_xl/10036} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{a9e0ea8 com.android.internal.emulation.pixel_fold/10014} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{64fe25e com.android.bookmarkprovider/10111} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{9d12966 com.google.android.overlay.pixelconfigcommon/10003} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{38fe4a7 com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10041} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{c196d54 com.android.systemui.emulation.pixel_3a/10074} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{91b54fd com.android.systemui.emulation.pixel_4a/10042} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{d3675f2 com.android.systemui.emulation.pixel_6a/10076} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{34c2443 com.android.systemui.emulation.pixel_7a/10081} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{94a0ac0 com.android.systemui.emulation.pixel_8a/10072} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{31a70fe com.google.android.settings.intelligence/10140} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{51ecfa3 com.google.android.projection.gearhead/10134} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{9b0363f com.google.android.uwb.resources/10201} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{c7442a0 com.android.cts.ctsshim/10196} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{4487b0c com.google.android.wifi.resources/10191} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{fa23c55 com.google.android.wifi.dialog/10193} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{533c66a com.android.wallpaper/10176} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{9ac901b com.android.microdroid.empty_payload/10190} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{d7bf75b com.google.android.apps.wallpaper/10177} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{e883bf8 com.google.android.odad/10133} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{85bd8bb com.android.settings.auto_generated_rro_product__/10062} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{6c671d8 com.android.systemui.emulation.pixel_9_pro_xl/10030} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{e3e7931 com.android.companiondevicemanager.auto_generated_characteristics_rro/10056} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{66cb816 com.android.internal.systemui.navbar.gestural/10013} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{c1748d1 com.google.android.apps.youtube.music/10154} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{bfdf36 com.android.bluetoothmidiservice/10115} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{bd0776d com.android.storagemanager.auto_generated_rro_product__/10024} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{178ae37 com.google.android.cellbroadcastreceiver/10202} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{7743fa2 com.android.phone.auto_generated_rro_product__/10009} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{12ea433 com.android.systemui.emulation.pixel_9_pro_fold/10026} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{955a3f0 android.auto_generated_rro_product__/10002} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{b011fa4 com.google.android.inputmethod.latin/10152} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{a7ab3ee android.auto_generated_rro_vendor__/10086} BLOCKED
+12-30 14:52:20.561 I/AppsFilter(  556): interaction: PackageSetting{2e8491a app.atajo.eval/10209} -> PackageSetting{3f6a10d com.google.android.apps.restore/10139} BLOCKED
+12-30 14:52:20.582 W/chromium( 9465): [1230/145220.582083:WARNING:url_request_context_config.cc(716)] Unrecognized Cronet experimental option "enable_telemetry" with params "true
+12-30 14:52:20.582 W/chromium( 9465): 
+12-30 14:52:20.646 D/nativeloader( 9986): Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~7KvrXvIrYAyIz8ltyTb1Zw==/com.google.android.webview-fJ7_KZFPSGs0aAskh5FQqQ==/WebViewGoogle.apk): ok
+12-30 14:52:20.673 I/chromium( 9986): [1230/145220.659761:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-30 14:52:20.673 I/cr_VariationsUtils( 9986): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed_new"
+12-30 14:52:20.791 I/ActivityManager(  556): Start proc 10051:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i10 for  {app.atajo.eval/org.chromium.content.app.SandboxedProcessService0:0}
+12-30 14:52:20.831 W/ProcessStats(  556): Tracking association SourceState{e7d3724 app.atajo.eval/10209 BTop #7972} whose proc state 2 is better than process ProcessState{81e57ba com.google.android.webview:webview_service/10151 pkg=com.google.android.webview} proc state 14 (56 skipped)
+12-30 14:52:20.835 I/cr_WebViewApkApp(10051): Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-30 14:52:20.909 D/ConnectivityService(  556): requestNetwork for uid/pid:10209/9986 activeRequest: null callbackRequest: 271 [NetworkRequest [ REQUEST id=272, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false
+12-30 14:52:20.909 D/OemPaidWifiNetworkFactory(  556): got request NetworkRequest [ REQUEST id=272, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-30 14:52:20.910 D/MultiInternetWifiNetworkFactory(  556): got request NetworkRequest [ REQUEST id=272, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-30 14:52:20.910 D/WifiNetworkFactory(  556): got request NetworkRequest [ REQUEST id=272, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-30 14:52:20.910 D/UntrustedWifiNetworkFactory(  556): got request NetworkRequest [ REQUEST id=272, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-30 14:52:21.026 W/chromium(10051): [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-30 14:52:21.249 D/CoreBackPreview(  556): Window{1010002 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@6402103, mPriority=-1, mIsAnimationCallback=false}
+12-30 14:52:21.278 I/chromium(10051): [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-30 14:52:21.850 W/ziparchive(  556): Unable to open '/data/app/~~-ZfqlD6cE2S_B4qzQQVScQ==/app.atajo.eval-z9tPurLn0ZJD4ARKFJx5wg==/base.dm': No such file or directory
+12-30 14:52:21.852 I/ActivityTaskManager(  556): Displayed app.atajo.eval/app.atajo.MainActivity for user 0: +3s447ms
+12-30 14:52:21.978 I/ImeTracker(  556): app.atajo.eval:c4fb502f: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-30 14:52:21.979 I/ImeTracker(  556): app.atajo.eval:c4fb502f: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 14:52:21.980 I/chromium(10051): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 14:52:21.987 I/GoogleInputMethodService( 1335): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=app.atajo.eval, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-30 14:52:22.153 W/InputManager-JNI(  556): Input channel object 'cf52cca Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!
+12-30 14:52:22.761 I/chromium(10051): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 14:52:23.556 I/app.atajo.eval( 9986): Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-30 14:52:29.191 I/AtajoRed( 9986): direcciones de api.open-meteo.com en 10 ms: 51.81.167.44
+12-30 14:52:29.290 W/app.atajo.eval( 9986): Suspending all threads took: 18.456ms
+12-30 14:52:29.360 I/app.atajo.eval( 9986): Background concurrent mark compact GC freed 8490KB AllocSpace bytes, 12(304KB) LOS objects, 49% free, 2863KB/5726KB, paused 22.951ms,30.269ms total 176.767ms
+12-30 14:52:29.367 W/app.atajo.eval( 9986): ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/GoogleTTS/GoogleTTS.apk' with 2 weak references
+12-30 14:52:29.367 W/app.atajo.eval( 9986): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~7KvrXvIrYAyIz8ltyTb1Zw==/com.google.android.webview-fJ7_KZFPSGs0aAskh5FQqQ==/WebViewGoogle.apk' with 2 weak references
+12-30 14:52:29.793 I/AtajoRed( 9986): 473891 cola 1 tarda 613 estado 200 https://api.open-meteo.com/v1/forecast
+12-30 14:52:32.425 I/chromium(10051): [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-30 14:52:32.456 I/chromium(10051): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 14:52:32.654 I/chromium(10051): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 14:52:32.724 I/app.atajo.eval( 9986): Background concurrent mark compact GC freed 2878KB AllocSpace bytes, 14(960KB) LOS objects, 49% free, 3834KB/7669KB, paused 232us,9.182ms total 49.353ms
+12-30 14:52:32.917 I/AtajoRed( 9986): 477592 cola 1 tarda 36 estado 200 https://api.open-meteo.com/v1/forecast
+12-30 14:52:34.502 I/ActivityManager(  556): Force stopping app.atajo.eval appid=10209 user=0: from pid 10225
+12-30 14:52:34.503 I/ActivityManager(  556): Killing 9986:app.atajo.eval/u0a209 (adj 0): stop app.atajo.eval due to from pid 10225
+12-30 14:52:34.503 E/AppOps  (  556): Operation not started: uid=10209 pkg=app.atajo.eval(null) op=MONITOR_HIGH_POWER_LOCATION
+12-30 14:52:34.504 E/AppOps  (  556): Operation not started: uid=10209 pkg=app.atajo.eval(null) op=MONITOR_LOCATION
+12-30 14:52:34.504 W/ActivityTaskManager(  556): Force removing ActivityRecord{4389a0e u0 app.atajo.eval/app.atajo.MainActivity t15 f}}: app died, no saved state
+12-30 14:52:34.509 V/WindowManagerShell(  914): Transition requested (#61): android.os.BinderProxy@a80b91 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=15 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=0 lastActiveTime=464818 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@e394af6} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 61 }
+12-30 14:52:34.515 I/AndroidRuntime(10051): VM exiting with result code 0, cleanup skipped.
+12-30 14:52:34.523 I/ActivityManager(  556): Killing 10051:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a209i10 (adj 0): isolated not needed
+12-30 14:52:34.530 I/AppsFilter(  556): interaction: PackageSetting{9ac901b com.android.microdroid.empty_payload/10190} -> PackageSetting{9b53b9d app.atajo.eval/10209} BLOCKED
+12-30 14:52:34.579 W/ActivityTaskManager(  556): Unable to send transaction to client proc app.atajo.eval: no app thread
+12-30 14:52:34.582 D/CarrierSvcBindHelper( 1059): onHandleForceStop: [app.atajo.eval]
+12-30 14:52:34.584 I/AppWidgetServiceImpl(  556): Updating package stopped masked state for uid 10209 package app.atajo.eval isStopped true
+12-30 14:52:34.670 E/AppOps  (  556): Operation not started: uid=10209 pkg=app.atajo.eval(null) op=GPS
+12-30 14:52:34.693 V/WindowManager(  556): Sent Transition (#61) createdAt=12-30 14:52:34.505 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=15 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=0 lastActiveTime=464818 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{RemoteToken{742bc2b Task{fde0c2f #15 type=standard A=10209:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 61 }
+12-30 14:52:34.694 V/WindowManager(  556):         {WCT{RemoteToken{742bc2b Task{fde0c2f #15 type=standard A=10209:app.atajo.eval}}} m=CLOSE f=NONE leash=Surface(name=Task=15)/@0x8b1c9b3 sb=Rect(0, 0 - 1920, 1200) eb=Rect(0, 0 - 1920, 1200) d=0 taskParent=-1},
+12-30 14:52:34.811 W/ActivityTaskManager(  556): Unable to send transaction to client proc app.atajo.eval: no app thread
+12-30 14:52:34.991 V/ActivityManager(  556): Got obituary of 9986:app.atajo.eval
+12-30 14:52:35.018 D/ConnectivityService(  556): releasing NetworkRequest [ REQUEST id=267, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ] (release request)
+12-30 14:52:35.041 I/WindowManager(  556): WIN DEATH: Window{1010002 u0 app.atajo.eval/app.atajo.MainActivity}
+12-30 14:52:35.041 W/InputManager-JNI(  556): Input channel object '1010002 app.atajo.eval/app.atajo.MainActivity (client)' was disposed without first being removed with the input manager!
+12-30 14:52:35.075 D/ConnectivityService(  556): releasing NetworkRequest [ REQUEST id=272, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ] (release request)
+12-30 14:52:35.480 W/WindowManager(  556): Exception thrown during dispatchAppVisibility Window{1010002 u0 app.atajo.eval/app.atajo.MainActivity EXITING}
+12-30 14:52:35.668 V/WindowManagerShell(  914): Transition requested (#62): android.os.BinderProxy@a7a706 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=16 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=480380 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@ea21c7} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{e533f4 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1920 topActivityLetterboxHeight=1200 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 62 }
+12-30 14:52:35.670 I/ActivityTaskManager(  556): START u0 {flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-30 14:52:35.703 I/TopTaskTracker( 1224): onTaskMovedToFront: (moved taskInfo to front) taskId=16, baseIntent=Intent { flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity }
+12-30 14:52:35.728 I/ActivityManager(  556): Start proc 10248:app.atajo.eval/u0a209 for next-top-activity {app.atajo.eval/app.atajo.MainActivity}
+12-30 14:52:35.746 I/app.atajo.eval(10248): Late-enabling -Xcheck:jni
+12-30 14:52:35.755 I/AppsFilter(  556): interaction: PackageSetting{9ac901b com.android.microdroid.empty_payload/10190} -> PackageSetting{da140fc app.atajo.eval/10209} BLOCKED
+12-30 14:52:35.793 I/AppWidgetServiceImpl(  556): Updating package stopped masked state for uid 10209 package app.atajo.eval isStopped false
+12-30 14:52:35.815 I/app.atajo.eval(10248): Using CollectorTypeCMC GC.
+12-30 14:52:35.820 W/app.atajo.eval(10248): Unexpected CPU variant for x86: x86_64.
+12-30 14:52:35.820 W/app.atajo.eval(10248): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-30 14:52:35.959 W/ziparchive(10248): Unable to open '/data/app/~~-ZfqlD6cE2S_B4qzQQVScQ==/app.atajo.eval-z9tPurLn0ZJD4ARKFJx5wg==/base.dm': No such file or directory
+12-30 14:52:35.959 W/ziparchive(10248): Unable to open '/data/app/~~-ZfqlD6cE2S_B4qzQQVScQ==/app.atajo.eval-z9tPurLn0ZJD4ARKFJx5wg==/base.dm': No such file or directory
+12-30 14:52:35.981 D/nativeloader(10248): Configuring clns-7 for other apk /data/app/~~-ZfqlD6cE2S_B4qzQQVScQ==/app.atajo.eval-z9tPurLn0ZJD4ARKFJx5wg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~-ZfqlD6cE2S_B4qzQQVScQ==/app.atajo.eval-z9tPurLn0ZJD4ARKFJx5wg==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.atajo.eval
+12-30 14:52:36.088 V/WindowManager(  556): Sent Transition (#62) createdAt=12-30 14:52:35.615 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=16 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.atajo.eval/app.atajo.MainActivity } baseActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} topActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} origActivity=null realActivity=ComponentInfo{app.atajo.eval/app.atajo.MainActivity} numActivities=1 lastActiveTime=480380 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=345 minHeight=390 defaultMinSize=220 token=WCT{RemoteToken{7e41456 Task{d9c2964 #16 type=standard A=10209:app.atajo.eval}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{ad30cd7 app.atajo.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1920 topActivityLetterboxHeight=1200 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 62 }
+12-30 14:52:36.088 V/WindowManager(  556):         {WCT{RemoteToken{7e41456 Task{d9c2964 #16 type=standard A=10209:app.atajo.eval}}} m=OPEN f=NONE leash=Surface(name=Task=16)/@0x2d8e98a sb=Rect(0, 0 - 1920, 1200) eb=Rect(0, 0 - 1920, 1200) d=0 taskParent=-1},
+12-30 14:52:36.734 D/ConnectivityService(  556): requestNetwork for uid/pid:10209/10248 activeRequest: null callbackRequest: 280 [NetworkRequest [ REQUEST id=281, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false
+12-30 14:52:36.735 D/OemPaidWifiNetworkFactory(  556): got request NetworkRequest [ REQUEST id=281, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-30 14:52:36.736 D/MultiInternetWifiNetworkFactory(  556): got request NetworkRequest [ REQUEST id=281, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-30 14:52:36.736 D/WifiNetworkFactory(  556): got request NetworkRequest [ REQUEST id=281, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-30 14:52:36.736 D/UntrustedWifiNetworkFactory(  556): got request NetworkRequest [ REQUEST id=281, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-30 14:52:36.979 W/app.atajo.eval(10248): Entry not found
+12-30 14:52:36.992 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{33ca767 com.android.cts.priv.ctsshim/10195} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{77f12e3 com.google.android.youtube/10167} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{ff19296 com.android.internal.display.cutout.emulation.corner/10010} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{a894e17 com.android.internal.display.cutout.emulation.double/10083} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{55c54a5 com.google.android.googlequicksearchbox/10144} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{c7ed914 com.google.android.onetimeinitializer/10128} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{19eb5bd com.google.android.ext.shared/10118} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{92127b2 com.android.virtualmachine.res/10189} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{dcab4b3 com.android.managedprovisioning.auto_generated_rro_product__/10027} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{7cfaa70 com.android.carrierconfig.auto_generated_rro_vendor__/10090} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{2e25303 com.google.android.server.deviceconfig.resources/10198} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{f705e6e com.android.systemui.emulation.pixel_3_xl/10045} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{6b1e90f com.android.systemui.emulation.pixel_4_xl/10068} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{f5cfd9c com.android.systemui.emulation.pixel_fold/10019} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{285b3a5 com.android.providers.telephony.auto_generated_characteristics_rro/10017} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{647f37a com.android.simappdialog.auto_generated_rro_product__/10021} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{6fa7280 com.android.htmlviewer/10116} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{685f0b9 com.google.android.health.connect.backuprestore/10204} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{142e521 com.android.systemui.auto_generated_rro_product__/10044} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{1d71622 com.google.android.apps.messaging/10136} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{ad436ac com.google.android.soundpicker/10163} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{cb16434 com.google.android.marvin.talkbackoverlay/10089} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{a0bdf75 com.google.android.configupdater/10135} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{fcd77d2 com.android.internal.emulation.pixel_3a_xl/10020} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{36a30a3 com.android.internal.emulation.pixel_6_pro/10066} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{1a8fa0 com.android.internal.emulation.pixel_7_pro/10082} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{8d21759 com.android.internal.emulation.pixel_8_pro/10050} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{c673f1e com.android.internal.emulation.pixel_9_pro/10012} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{c6533ff com.android.internal.emulation.pixel_3a/10007} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{32905cc com.android.internal.emulation.pixel_4a/10039} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{3d015 com.android.internal.emulation.pixel_6a/10078} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{442f2a com.android.internal.emulation.pixel_7a/10070} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{7e3111b com.android.internal.emulation.pixel_8a/10006} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{c6b2b8 com.google.android.overlay.googlewebview/10049} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{3dad9aa com.google.android.apps.safetyhub/10129} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{9311f7b com.google.android.hotspot2.osulogin/10192} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{5a41198 com.android.simappdialog/10120} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{6904264 com.android.internal.display.cutout.emulation.hole/10052} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{cfeeccd com.android.internal.display.cutout.emulation.tall/10018} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{83f7982 com.android.internal.systemui.navbar.threebutton/10064} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{aeeee26 com.android.camera2/10157} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{d4120d0 com.android.internal.ranchu.commonoverlay/10054} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{d9a88c9 com.android.systemui.auto_generated_rro_vendor__/10087} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{7c7fdf1 com.google.android.deskclock/10148} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{fb91aef com.android.internal.systemui.navbar.twobutton/10001} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{124fd99 com.google.android.as/10137} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{8283857 com.google.android.gm/10159} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{494af44 com.android.compos.payload/10206} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{9a6770b com.android.systemui.emulation.pixel_3/10029} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{1a839e8 com.android.systemui.emulation.pixel_4/10043} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{7b58801 com.android.systemui.emulation.pixel_5/10075} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{98166a6 com.android.systemui.emulation.pixel_6/10040} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{3c378e7 com.android.systemui.emulation.pixel_7/10032} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{2bb0c94 com.android.systemui.emulation.pixel_8/10059} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{5f1a33d com.android.systemui.emulation.pixel_9/10034} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{34d882d com.android.printspooler/10127} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{6c4bc83 com.google.android.connectivity.resources.goldfish.overlay/10085} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{74ee162 com.android.dreams.basic/10114} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{4da3639 com.google.android.networkstack.tethering.emulator/10035} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{684a47e com.android.providers.settings.auto_generated_rro_product__/10077} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{90e02f3 com.google.android.as.oss/10132} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{ef35a2c com.android.traceur.auto_generated_rro_product__/10031} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{d1efcf5 com.android.internal.emulation.pixel_9_pro_fold/10053} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{561d3fd com.google.android.devicelockcontroller/10205} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{6c738fb com.android.internal.emulation.pixel_3/10028} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{351ed18 com.android.internal.emulation.pixel_4/10055} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{8af7371 com.android.internal.emulation.pixel_5/10061} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{246c556 com.android.internal.emulation.pixel_6/10023} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{ec669d7 com.android.internal.emulation.pixel_7/10015} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{204c2c4 com.android.internal.emulation.pixel_8/10038} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{6f6d5ad com.android.internal.emulation.pixel_9/10058} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{acf7bb0 com.google.android.captiveportallogin/10119} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{d1dcc73 android.auto_generated_characteristics_rro/10057} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{c277a29 com.google.android.appsearch.apk/10197} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{8bdb1ae com.android.musicfx/10093} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{8c27480 com.google.android.apps.maps/10156} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{f7bdb4f com.google.android.markup/10150} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{1fd6399 com.google.android.rkpdapp/10207} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{2a8a2dc com.google.android.contacts/10164} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{6a0d65 com.android.server.telecom.auto_generated_rro_product__/10037} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{e5aaa3a com.android.phone.auto_generated_characteristics_rro/10016} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{f5456eb com.google.android.overlay.googleconfig/10079} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{e26cc48 com.android.bips.auto_generated_rro_product__/10048} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{5948fe5 com.google.android.apps.customization.pixel/10149} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{4373aba com.google.android.tag/10099} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{59f76c7 com.google.android.overlay.permissioncontroller/10060} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{544dd6b com.google.android.partnersetup/10131} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{58b10c8 com.google.android.apps.wallpaper.nexus/10160} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{e034561 com.google.android.apps.nexuslauncher/10178} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{b284692 com.android.theme.font.notoserifsource/10047} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{8e4886 com.google.android.safetycenter.resources/10199} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{e38dc60 com.android.internal.display.cutout.emulation.waterfall/10025} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{39b4519 com.android.internal.systemui.navbar.transparent/10069} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{451e547 com.google.android.connectivity.resources/10186} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{1ee77bf com.android.providers.contacts.auto_generated_rro_product__/10008} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{6a47174 com.google.android.feedback/10171} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{24dd69d com.google.android.printservice.recommendation/10121} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{cf66712 com.google.android.apps.photos/10168} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{cc433c3 com.google.android.calendar/10162} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{51cd0db com.android.systemui.emulation.pixel_3a_xl/10080} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{949d778 com.android.systemui.emulation.pixel_6_pro/10046} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{2e77e51 com.android.systemui.emulation.pixel_7_pro/10067} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{8b3a6b6 com.android.systemui.emulation.pixel_8_pro/10073} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{80d9fb7 com.android.systemui.emulation.pixel_9_pro/10022} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{300f324 com.android.carrierconfig.auto_generated_rro_product__/10005} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{354ae8d com.android.devicediagnostics.auto_generated_rro_product__/10065} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{23d8ee3 com.android.providers.partnerbookmarks/10112} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{c5130e0 com.android.wallpaper.livepicker/10097} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{cec1d90 com.android.providers.telephony.auto_generated_rro_product__/10033} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{eeaa689 com.android.phone.auto_generated_rro_vendor__/10088} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{8b63f99 com.android.imsserviceentitlement/10138} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{efaceaf com.android.internal.emulation.pixel_9_pro_xl/10011} BLOCKED
+12-30 14:52:36.993 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{9973d99 com.google.android.healthconnect.controller/10203} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{1ce2245 com.android.internal.emulation.pixel_2_xl/10000} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{993cd9a com.android.internal.emulation.pixel_3_xl/10084} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{bafa6cb com.android.internal.emulation.pixel_4_xl/10036} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{a9e0ea8 com.android.internal.emulation.pixel_fold/10014} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{64fe25e com.android.bookmarkprovider/10111} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{9d12966 com.google.android.overlay.pixelconfigcommon/10003} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{38fe4a7 com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10041} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{c196d54 com.android.systemui.emulation.pixel_3a/10074} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{91b54fd com.android.systemui.emulation.pixel_4a/10042} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{d3675f2 com.android.systemui.emulation.pixel_6a/10076} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{34c2443 com.android.systemui.emulation.pixel_7a/10081} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{94a0ac0 com.android.systemui.emulation.pixel_8a/10072} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{31a70fe com.google.android.settings.intelligence/10140} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{51ecfa3 com.google.android.projection.gearhead/10134} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{9b0363f com.google.android.uwb.resources/10201} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{c7442a0 com.android.cts.ctsshim/10196} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{4487b0c com.google.android.wifi.resources/10191} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{fa23c55 com.google.android.wifi.dialog/10193} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{533c66a com.android.wallpaper/10176} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{9ac901b com.android.microdroid.empty_payload/10190} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{d7bf75b com.google.android.apps.wallpaper/10177} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{e883bf8 com.google.android.odad/10133} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{85bd8bb com.android.settings.auto_generated_rro_product__/10062} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{6c671d8 com.android.systemui.emulation.pixel_9_pro_xl/10030} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{e3e7931 com.android.companiondevicemanager.auto_generated_characteristics_rro/10056} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{66cb816 com.android.internal.systemui.navbar.gestural/10013} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{c1748d1 com.google.android.apps.youtube.music/10154} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{bfdf36 com.android.bluetoothmidiservice/10115} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{bd0776d com.android.storagemanager.auto_generated_rro_product__/10024} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{178ae37 com.google.android.cellbroadcastreceiver/10202} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{7743fa2 com.android.phone.auto_generated_rro_product__/10009} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{12ea433 com.android.systemui.emulation.pixel_9_pro_fold/10026} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{955a3f0 android.auto_generated_rro_product__/10002} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{b011fa4 com.google.android.inputmethod.latin/10152} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{a7ab3ee android.auto_generated_rro_vendor__/10086} BLOCKED
+12-30 14:52:36.994 I/AppsFilter(  556): interaction: PackageSetting{da140fc app.atajo.eval/10209} -> PackageSetting{3f6a10d com.google.android.apps.restore/10139} BLOCKED
+12-30 14:52:37.092 D/nativeloader(10248): Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~7KvrXvIrYAyIz8ltyTb1Zw==/com.google.android.webview-fJ7_KZFPSGs0aAskh5FQqQ==/WebViewGoogle.apk): ok
+12-30 14:52:37.098 I/chromium(10248): [1230/145237.098001:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-30 14:52:37.098 I/cr_VariationsUtils(10248): Failed reading seed file "/data/user/0/app.atajo.eval/app_webview/variations_seed_new"
+12-30 14:52:37.224 I/ActivityManager(  556): Start proc 10305:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i11 for  {app.atajo.eval/org.chromium.content.app.SandboxedProcessService0:0}
+12-30 14:52:37.288 I/cr_WebViewApkApp(10305): Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-30 14:52:37.291 D/ConnectivityService(  556): requestNetwork for uid/pid:10209/10248 activeRequest: null callbackRequest: 282 [NetworkRequest [ REQUEST id=283, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false
+12-30 14:52:37.296 D/OemPaidWifiNetworkFactory(  556): got request NetworkRequest [ REQUEST id=283, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-30 14:52:37.296 D/MultiInternetWifiNetworkFactory(  556): got request NetworkRequest [ REQUEST id=283, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-30 14:52:37.299 D/WifiNetworkFactory(  556): got request NetworkRequest [ REQUEST id=283, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-30 14:52:37.299 D/UntrustedWifiNetworkFactory(  556): got request NetworkRequest [ REQUEST id=283, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10209 RequestorUid: 10209 RequestorPkg: app.atajo.eval UnderlyingNetworks: Null] ]
+12-30 14:52:37.403 W/chromium(10305): [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-30 14:52:37.614 D/CoreBackPreview(  556): Window{39bd705 u0 app.atajo.eval/app.atajo.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@99d0b44, mPriority=-1, mIsAnimationCallback=false}
+12-30 14:52:37.775 I/chromium(10305): [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-30 14:52:38.133 W/ziparchive(  556): Unable to open '/data/app/~~-ZfqlD6cE2S_B4qzQQVScQ==/app.atajo.eval-z9tPurLn0ZJD4ARKFJx5wg==/base.dm': No such file or directory
+12-30 14:52:38.133 I/ActivityTaskManager(  556): Displayed app.atajo.eval/app.atajo.MainActivity for user 0: +2s530ms
+12-30 14:52:38.216 I/chromium(10305): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 14:52:38.251 I/ImeTracker(  556): app.atajo.eval:fe919bb3: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-30 14:52:38.251 I/ImeTracker(  556): app.atajo.eval:fe919bb3: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 14:52:38.255 I/GoogleInputMethodService( 1335): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=app.atajo.eval, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-30 14:52:38.354 W/InputManager-JNI(  556): Input channel object 'cc2a0b Splash Screen app.atajo.eval (client)' was disposed without first being removed with the input manager!
+12-30 14:52:39.000 I/chromium(10305): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 14:52:40.485 I/app.atajo.eval(10248): Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-30 14:52:43.961 I/AtajoRed(10248): direcciones de api.open-meteo.com en 9 ms: 51.81.167.44
+12-30 14:52:47.784 D/ActivityThread( 2080): Package [app.atajo.eval] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-30 14:52:47.795 D/ActivityThread( 1922): Package [app.atajo.eval] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-30 14:52:47.797 D/ActivityThread( 1718): Package [app.atajo.eval] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-30 14:52:47.805 D/ActivityThread( 1449): Package [app.atajo.eval] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-30 14:52:47.815 D/ActivityThread( 3337): Package [app.atajo.eval] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-30 14:52:47.818 D/ActivityThread( 1766): Package [app.atajo.eval] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-30 14:52:47.888 I/app.atajo.eval(10248): Explicit concurrent mark compact GC freed 8837KB AllocSpace bytes, 21(932KB) LOS objects, 49% free, 2906KB/5812KB, paused 303us,2.260ms total 72.122ms
+12-30 14:52:47.888 I/app.atajo.eval(10248): WaitForGcToComplete blocked Background on Explicit for 67.804ms
+12-30 14:52:47.917 W/app.atajo.eval(10248): ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/GoogleTTS/GoogleTTS.apk' with 2 weak references
+12-30 14:52:47.918 W/app.atajo.eval(10248): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~7KvrXvIrYAyIz8ltyTb1Zw==/com.google.android.webview-fJ7_KZFPSGs0aAskh5FQqQ==/WebViewGoogle.apk' with 2 weak references
