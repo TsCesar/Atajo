@@ -26,7 +26,8 @@ export function say(u: { text: string; prio: 0 | 1 | 2; chime?: Chime }) {
 export const hush = () => (host ? host.hush() : globalThis.speechSynthesis?.cancel());
 
 /** La región de siempre de este idioma: esa voz no hace falta decir de dónde es. */
-const HOME = (() => { try { return new Intl.Locale(locale.includes('-') ? locale : lang).maximize().region; } catch { return ''; } })();
+let region: string | undefined;
+const home = () => (region ??= (() => { try { return new Intl.Locale(locale.includes('-') ? locale : lang).maximize().region ?? ''; } catch { return ''; } })());
 export interface VoiceInfo {
   id: string;
   label: string;
@@ -36,7 +37,7 @@ export function voices(): VoiceInfo[] {
   try {
     return (JSON.parse(host.voices()) as { id: string; region: string; net: boolean }[])
       .filter((v) => !v.net)
-      .map((v, i) => ({ id: v.id, label: v.region && v.region !== HOME ? msg('voz.n_region', { n: i + 1, region: landOf(v.region) }) : msg('voz.n', { n: i + 1 }) }));
+      .map((v, i) => ({ id: v.id, label: v.region && v.region !== home() ? msg('voz.n_region', { n: i + 1, region: landOf(v.region) }) : msg('voz.n', { n: i + 1 }) }));
   } catch {
     return [];
   }

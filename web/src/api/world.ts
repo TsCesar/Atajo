@@ -42,23 +42,25 @@ function load(): Country[] {
   return (list = l);
 }
 // Tokelau son tres atolones que no están en los contornos: su recuadro sale de la lista de islas
-const names = new Map([...COUNTRIES.map(([cc, n]) => [cc, n] as [string, string]), ...OVERSEAS.map(([cc, n]) => [cc, n] as [string, string]), ['TK', 'Tokelau'], ['HK', 'Hong Kong'], ['MO', 'Macao']]);
+let nameOf: Map<string, string> | null = null;
+const names = () => (nameOf ??= new Map([...COUNTRIES.map(([cc, n]) => [cc, n] as [string, string]), ...OVERSEAS.map(([cc, n]) => [cc, n] as [string, string]), ['TK', 'Tokelau'], ['HK', 'Hong Kong'], ['MO', 'Macao']]));
 let mine: Intl.DisplayNames | null | undefined;
 /** El nombre de un país por su código, en el idioma de la interfaz. En español manda la lista de la aplicación («Birmania», no «Myanmar (Birmania)»). */
 export function countryName(cc: string): string {
   if (lang !== 'es' && /^[A-Z]{2}$/.test(cc) && cc !== 'ZZ') {
-    const own = landsHere(); if (own) return own[cc] ?? names.get(cc) ?? cc;
+    const own = landsHere(); if (own) return own[cc] ?? names().get(cc) ?? cc;
     if (mine === undefined) try { mine = new Intl.DisplayNames([lang], { type: 'region', fallback: 'none' }); } catch { mine = null; }
     try { const n = mine?.of(cc); if (n) return n; } catch { /* sin nombre */ }
   }
-  return names.get(cc) ?? cc;
+  return names().get(cc) ?? cc;
 }
 /** Códigos de todos los países y territorios que se conocen por su contorno. */
-export const countryCodes = () => [...names.keys()];
+export const countryCodes = () => [...names().keys()];
 const hit = (a: BBox, b: BBox) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
 
 /** Ceuta, Melilla, Llívia y Büsingen: pegados a otro país, van por su contorno y antes que nada. */
-const plots = PLOTS.map(([cc, , v]) => { const ring: LngLat[] = []; for (let i = 0; i < v.length; i += 2) ring.push([v[i] / 1000, v[i + 1] / 1000]); const x = ring.map((p) => p[0]), y = ring.map((p) => p[1]); return { cc, ring, box: [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)] as BBox }; });
+let cutOut: { cc: string; ring: LngLat[]; box: BBox }[] | null = null;
+const plots = () => (cutOut ??= PLOTS.map(([cc, , v]) => { const ring: LngLat[] = []; for (let i = 0; i < v.length; i += 2) ring.push([v[i] / 1000, v[i + 1] / 1000]); const x = ring.map((p) => p[0]), y = ring.map((p) => p[1]); return { cc, ring, box: [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)] as BBox }; }));
 let isles: { cc: string; box: BBox }[] | null = null;
 /** Islas con municipio propio (Capri, Sérifos, Cayo Hueso), por su recuadro; Saba y San Eustaquio no están en ninguna de las dos listas. */
 const islands = () => (isles ??= [...ISLES.flatMap(([cc, l]) => l.split(',').map((b) => { const [w, s, dx, dy] = b.split(' ').map((v) => parseInt(v, 36)); return { cc, box: [w / 100, s / 100, (w + dx) / 100, (s + dy) / 100] as BBox }; })), { cc: 'BQ', box: [-63.27, 17.6, -63.2, 17.66] as BBox }, { cc: 'BQ', box: [-63.01, 17.46, -62.93, 17.53] as BBox }]);
@@ -66,7 +68,7 @@ const holds = (b: BBox, p: LngLat) => p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[
 
 /** País que contiene el punto, o null (en el mar). */
 export function countryAt(p: LngLat): string | null {
-  const plot = plots.find((x) => holds(x.box, p) && pointInPolygon(p, [x.ring]));
+  const plot = plots().find((x) => holds(x.box, p) && pointInPolygon(p, [x.ring]));
   if (plot) return plot.cc;
   for (const c of load()) for (const x of c.parts) if (p[0] >= x.box[0] && p[0] <= x.box[2] && p[1] >= x.box[1] && p[1] <= x.box[3]) {
     // Un anillo dentro de otro (Lesoto en Sudáfrica) es un hueco: se cuentan todos los del país
@@ -77,7 +79,7 @@ export function countryAt(p: LngLat): string | null {
 }
 /** Países con tierra en un recuadro, mirando puntos repartidos por él (`n` partes por lado). */
 export function countriesIn(b: BBox, n: number): string[] {
-  const own = plots.filter((x) => hit(x.box, b)), out = new Set<string>(islands().filter((x) => hit(x.box, b)).map((x) => x.cc)), pts: LngLat[] = [];
+  const own = plots().filter((x) => hit(x.box, b)), out = new Set<string>(islands().filter((x) => hit(x.box, b)).map((x) => x.cc)), pts: LngLat[] = [];
   for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) {
     const p: LngLat = [b[0] + ((b[2] - b[0]) * i) / n, b[1] + ((b[3] - b[1]) * j) / n], plot = own.find((x) => holds(x.box, p) && pointInPolygon(p, [x.ring]));
     if (plot) out.add(plot.cc); else pts.push(p);
@@ -114,7 +116,7 @@ export function countriesNear(p: LngLat, radius: number, max = 3): string[] {
     }
     if (best <= r) out.push({ cc: c.cc, d: best });
   }
-  for (const x of [...plots, ...islands()]) {
+  for (const x of [...plots(), ...islands()]) {
     if (x.cc === own || !hit(x.box, box)) continue;
     const d = Math.hypot(Math.max(x.box[0] - p[0], 0, p[0] - x.box[2]) * k, Math.max(x.box[1] - p[1], 0, p[1] - x.box[3])) * 111320, had = out.find((o) => o.cc === x.cc);
     if (d > r) continue;
@@ -146,8 +148,8 @@ const tongue = new Map<string, Map<string, string>>();
 /** Los nombres de todos los países en un idioma → su código. */
 function inLanguage(l: string): Map<string, string> {
   const m = new Map<string, string>(), own = l === lang ? landsHere() : null;
-  if (own) { for (const cc of names.keys()) if (own[cc] && !m.has(wide(own[cc]))) m.set(wide(own[cc]), cc); return m; }
-  try { const d = new Intl.DisplayNames([l], { type: 'region', fallback: 'none' }); for (const cc of names.keys()) { const n = d.of(cc); if (n && !m.has(wide(n))) m.set(wide(n), cc); } } catch { /* ese idioma no lo tiene el teléfono */ }
+  if (own) { for (const cc of names().keys()) if (own[cc] && !m.has(wide(own[cc]))) m.set(wide(own[cc]), cc); return m; }
+  try { const d = new Intl.DisplayNames([l], { type: 'region', fallback: 'none' }); for (const cc of names().keys()) { const n = d.of(cc); if (n && !m.has(wide(n))) m.set(wide(n), cc); } } catch { /* ese idioma no lo tiene el teléfono */ }
   return m;
 }
 /**
@@ -160,7 +162,7 @@ export function countryAbroad(name: string, l?: string, bends = false): string |
     const phone = (globalThis as { __idiomas?: string[] }).__idiomas ?? [];
     abroad = new Map(ALIASES.flatMap(([cc, l]) => l.split('|').map((n): [string, string] => [wide(n), cc])));
     for (const l of new Set(['en', ...phone])) for (const [n, cc] of inLanguage(l)) if (!abroad.has(n)) abroad.set(n, cc);
-    for (const cc of names.keys()) try { const l = new Intl.Locale(`und-${cc}`).maximize().language, n = new Intl.DisplayNames([l], { type: 'region', fallback: 'none' }).of(cc); if (n && !abroad.has(wide(n))) abroad.set(wide(n), cc); } catch { /* sin él */ }
+    for (const cc of names().keys()) try { const l = new Intl.Locale(`und-${cc}`).maximize().language, n = new Intl.DisplayNames([l], { type: 'region', fallback: 'none' }).of(cc); if (n && !abroad.has(wide(n))) abroad.set(wide(n), cc); } catch { /* sin él */ }
   }
   const cc = countryNamed(name) ?? abroad.get(wide(name)); if (cc || !l) return cc ?? null;
   let m = tongue.get(l); if (!m) tongue.set(l, (m = inLanguage(l)));

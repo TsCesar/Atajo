@@ -130,3 +130,9 @@ test('idiomas: todas las formas de fecha que se usan están entre las que se dej
   for (const f of fs.readdirSync(SRC, { recursive: true, encoding: 'utf8' })) if (/\.tsx?$/.test(f)) for (const m of fs.readFileSync(new URL(f, SRC), 'utf8').matchAll(/\bwhen\([^\n]*?(\{(?: \w+: '[\w-]+',?)+ \})/g)) { const o = JSON.stringify(new Function(`return (${m[1]})`)()); if (!have.has(o)) odd.push(`${f}: ${m[1]}`); }
   assert.deepEqual(odd, []);
 });
+test('idiomas: una descripción oficial que solo existe en español se reconoce, y las de otras lenguas no se confunden', () => {
+  const T = ['Iglesia románica del siglo XII con una torre de tres cuerpos y restos de pinturas murales', 'Museo de la minería en el antiguo pozo de la villa', 'Église romane du XIIe siècle avec un clocher de trois étages', 'Igreja românica do século XII com uma torre e os restos das pinturas', 'Església romànica del segle XII amb un campanar', 'Romanesque church in the old town', 'Chiesa romanica del XII secolo con il campanile', 'Kirche aus dem 12. Jahrhundert', 'La Alhambra'];
+  const code = `const { inSpanishHere } = await import('./src/api/article.ts'); console.log(JSON.stringify(${JSON.stringify(T)}.map(inSpanishHere)))`;
+  assert.deepEqual(JSON.parse(inLang('de', code)), [true, true, false, false, false, false, false, false, false]);
+  assert.deepEqual(JSON.parse(inLang('es', code)), T.map(() => false));
+});

@@ -143,11 +143,35 @@ class MapView {
       if (this.covered || document.hidden) return;
       const moving = map.isMoving() || (this.loop && this.follow !== 'none');
       this.smooth.frame(t, this.cpu, moving);
-      if (moving) this.fit.frame(dt, this.cpu);
+      if (moving && this.moved) this.fit.frame(dt, this.cpu);
+      this.moved = moving;
     });
     map.on('moveend', this.settle);
+    map.once('idle', () => this.trial(map));
     const touch = (e: TouchEvent) => { this.fingers = e.touches.length; this.touched = performance.now(); if (!this.fingers) { this.wake(); this.settle(); } };
     for (const k of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const) map.getCanvasContainer().addEventListener(k, touch, { passive: true });
+  }
+
+  /** ¿Se movía ya en la imagen anterior? El hueco de la primera es lo que llevaba quieto, no lo que cuesta dibujar. */
+  private moved = false;
+  /**
+   * Con el mapa recién puesto y quieto, cinco imágenes seguidas: en casi todos los equipos son ochenta milisegundos que no se ven; en uno que tarda un
+   * cuarto de segundo en cada una se baja ya la resolución, y no después de dos arrastres a tirones. Se hace una vez y se recuerda.
+   */
+  private trial(map: GlMap) {
+    if (this.q.id === 'alta' || learnt()[this.q.id] !== undefined || this.busy || document.hidden || this.covered) return;
+    const dts: number[] = [], cpus: number[] = []; let last = 0;
+    const next = () => {
+      const t = performance.now();
+      if (last) { dts.push(t - last); cpus.push(this.cpu); }
+      last = t;
+      if (this.busy || document.hidden || this.covered) return;
+      if (dts.length < 5) { map.once('render', next); map.triggerRepaint(); return; }
+      // Las dos primeras se dibujan mientras la gráfica aún no ha notado el atasco
+      if (this.fit.probe(dts.slice(2), cpus.slice(2))) this.calm(() => this.resolution());
+      try { localStorage.setItem(FIT, JSON.stringify({ ...learnt(), [this.q.id]: this.fit.level })); } catch { /* sin espacio */ }
+    };
+    map.once('render', next); map.triggerRepaint();
   }
 
   /** Con el dedo puesto. Si lo que se tocaba desaparece de la pantalla, el aviso de que se levanta no llega nunca: a los cuatro segundos sin noticias, se da por levantado. */
@@ -436,7 +460,11 @@ class MapView {
   // --- cámara ----------------------------------------------------------------------------------------
 
   bounds(b: BBox, o: { animate?: boolean; maxZoom?: number } = {}) {
-    const pad = { top: this.insets.top + 34, right: this.insets.right + 30, bottom: this.insets.bottom + 26, left: this.insets.left + 30 };
+    // Alrededor, lo que ocupa una chincheta (hacia arriba) con su rótulo (hacia abajo y a los lados): si no, la de la orilla salía cortada. Donde
+    // queda poco mapa a la vista, menos: con más margen que hueco, MapLibre no se mueve
+    const el = this.map.getContainer(), i = this.insets, some = (free: number, a: number, b: number) => { const k = Math.min(1, Math.max(0, free * 0.55) / (a + b)); return [a * k, b * k]; };
+    const [t, d] = some(el.clientHeight - i.top - i.bottom, 50, 42), [l, r] = some(el.clientWidth - i.left - i.right, 46, 46);
+    const pad = { top: i.top + t, right: i.right + r, bottom: i.bottom + d, left: i.left + l };
     this.setFollow('none');
     // El motor antiguo suma al margen pedido el que ya tiene el mapa: con el panel alto no cabía nada y se quedaba donde estaba
     if (__GL1__) { const p = this.map.getPadding() as typeof pad; for (const k of ['top', 'right', 'bottom', 'left'] as const) pad[k] -= p[k] ?? 0; }

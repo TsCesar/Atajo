@@ -147,6 +147,8 @@ const nth = (a: number[], p: number) => [...a].sort((x, y) => x - y)[Math.floor(
 const STEPS = [1, 0.85, 0.72];
 /** Imágenes que hacen falta para juzgar un movimiento, y ms a partir de los que se ve ir a tirones (menos de 24 por segundo). */
 const ENOUGH = 6, HARD = 42;
+/** Una gráfica que tarda tanto en cada imagen no necesita más pruebas: se va directa al último escalón. */
+const HOPELESS = 160;
 /**
  * Resolución que aguanta la gráfica del equipo. Se cambia SIEMPRE con el mapa quieto y sin dedos encima, un escalón como mucho cada vez, y no
  * vuelve a subir sola: la nitidez no va y viene. La RC4 la bajaba con el dedo puesto, y cambiar el tamaño del lienzo cancela el gesto en
@@ -162,16 +164,27 @@ export class Fit {
   constructor(step = 0) { this.step = Math.max(0, Math.min(STEPS.length - 1, step | 0)); }
   get scale() { return STEPS[this.step]; }
   get level() { return this.step; }
-  /** Imagen dibujada con el mapa en movimiento: `dt`, lo que ha pasado desde la anterior; `cpu`, lo que ha ocupado el hilo principal (ms). */
+  /**
+   * Imagen dibujada con el mapa en movimiento, igual que la anterior: `dt`, lo que ha pasado desde ella; `cpu`, lo que ha ocupado el hilo principal (ms).
+   * Las hay de más de un segundo: descartarlas por largas dejaba a los equipos más lentos sin bajar nunca.
+   */
   frame(dt: number, cpu: number) {
-    // Un hueco largo es que estaba quieto o que se cargaba algo, no lo que cuesta dibujar
-    if (dt <= 0 || dt > 700) return;
+    if (dt <= 0 || dt > 4000) return;
     this.dts.push(dt); this.cpus.push(cpu);
+  }
+  /** Unas imágenes seguidas con el mapa quieto, nada más aparecer. Dice si hay que bajar ya, sin esperar a que alguien sufra dos arrastres. */
+  probe(dts: number[], cpus: number[]): boolean {
+    if (dts.length < 3 || this.step >= STEPS.length - 1) return false;
+    const dt = nth(dts, 0.5);
+    if (dt <= HOPELESS || nth(cpus, 0.5) >= dt * 0.45) return false;
+    this.step = STEPS.length - 1;
+    return true;
   }
   /** Se ha parado. Dice si hay que bajar un escalón: dos movimientos seguidos a tirones por culpa de la gráfica. */
   rest(): boolean {
     const n = this.dts.length, dt = n ? nth(this.dts, 0.5) : 0, cpu = n ? nth(this.cpus, 0.5) : 0;
     this.dts = []; this.cpus = [];
+    if (n >= 3 && dt > HOPELESS && cpu < dt * 0.45 && this.step < STEPS.length - 1) { this.hard = 0; this.step = STEPS.length - 1; return true; }
     if (n < ENOUGH) return false;
     this.hard = dt > HARD && cpu < dt * 0.45 ? this.hard + 1 : 0;
     if (this.hard < 2 || this.step >= STEPS.length - 1) return false;

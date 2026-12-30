@@ -87,11 +87,18 @@ test('resolución: solo se decide al parar, un escalón cada vez, y solo si lo q
   for (let i = 0; i < 10; i++) move(gpu, 16, 4); assert.equal(gpu.scale, 0.72, 'ni vuelve a subir: la nitidez no va y viene');
   // Si lo que falta es procesador, con menos puntos iría igual de lento y encima borroso
   const cpu = new Fit(); for (let i = 0; i < 6; i++) assert.equal(move(cpu, 90, 70), false); assert.equal(cpu.scale, 1);
-  // Un toque corto no da para juzgar, y los parones de carga no cuentan
-  const few = new Fit(); for (let i = 0; i < 6; i++) assert.equal(move(few, 200, 10, 3), false); assert.equal(few.scale, 1);
-  const load = new Fit(); for (let i = 0; i < 6; i++) assert.equal(move(load, 1500, 10), false); assert.equal(load.scale, 1);
+  // Un toque corto no da para juzgar, y un hueco de varios segundos no es una imagen
+  const few = new Fit(); for (let i = 0; i < 6; i++) assert.equal(move(few, 90, 10, 3), false); assert.equal(few.scale, 1);
+  const load = new Fit(); for (let i = 0; i < 6; i++) assert.equal(move(load, 5000, 10), false); assert.equal(load.scale, 1);
   // La próxima vez empieza por donde se quedó
   assert.equal(new Fit(1).scale, 0.85); assert.equal(new Fit(9).scale, 0.72); assert.equal(new Fit(NaN).scale, 1);
+});
+test('resolución: una gráfica que tarda más de 160 ms en cada imagen baja del todo a la primera, también si tarda más de un segundo', () => {
+  const move = (f: Fit, dt: number, cpu: number, n: number) => { for (let i = 0; i < n; i++) f.frame(dt, cpu); return f.rest(); };
+  for (const dt of [200, 900, 1800]) { const f = new Fit(); assert.equal(move(f, dt, 12, 3), true, `${dt} ms`); assert.equal(f.scale, 0.72); assert.equal(move(f, dt, 12, 9), false); }
+  // Recién puesto el mapa se prueba con unas imágenes seguidas, sin esperar a que alguien lo arrastre
+  const slow = new Fit(); assert.equal(slow.probe([240, 260, 250], [10, 9, 11]), true); assert.equal(slow.scale, 0.72); assert.equal(slow.probe([240, 260, 250], [10, 9, 11]), false, 'ya está abajo del todo');
+  const ok = new Fit(); assert.equal(ok.probe([16, 17, 33], [5, 5, 5]), false); assert.equal(ok.probe([400, 420, 410], [380, 400, 390]), false, 'lo que falta es procesador'); assert.equal(ok.probe([300, 300], [5, 5]), false, 'con dos no basta'); assert.equal(ok.scale, 1);
 });
 test('en recta bastan la mitad de imágenes, salvo en Alta calidad', () => {
   assert.deepEqual((['alta', 'equilibrado', 'rendimiento', 'ahorro'] as const).map((p) => qualityFor(p, 2).cruiseFps), [60, 30, 24, 15]);

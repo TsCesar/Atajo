@@ -36,3 +36,14 @@ export async function readIn(list: Article[], signal?: AbortSignal): Promise<Art
   return list.map((a) => seen.get(key(a)) ?? a);
 }
 export const inOwn = async (a: Article, signal?: AbortSignal): Promise<Article> => (own === 'es' || rank(a.lang) === 0 ? a : (await readIn([a], signal))[0]);
+
+const FEW = /(^|\s)(de|del|la|las|el|los|en|una?|con|por|que|y|su|al)(?=[\s,.;:)]|$)/gi, SURE = /(^|\s)(el|los|las|y|una|del|con)(?=[\s,.;:)]|$)/i, NOT = /(^|\s)(os|uma|com|não|do|da|dos|das|amb|dels|els|les|il|della|gli|unha|cun|ea|du|des|et)(?=[\s,.;:)]|$)/i;
+/**
+ * ¿Está en español un texto que se va a enseñar con la interfaz en otro idioma? Los registros oficiales de turismo solo describen sus sitios en la lengua
+ * de allí: se enseña, porque es lo que hay, y se dice en qué idioma está.
+ */
+export function inSpanishHere(s: string | undefined): boolean {
+  if (own === 'es' || !s) return false;
+  const words = s.split(/\s+/).length, n = s.match(FEW)?.length ?? 0;
+  return n >= 2 && n / words > 0.2 && SURE.test(s) && !NOT.test(s);
+}

@@ -1,5 +1,6 @@
 import { kindName } from '../i18n/kinds.ts';
 import { Rich } from './rich.tsx';
+import { inSpanishHere } from '../api/article.ts';
 import { lang, langName, money, msg, rtl, when } from '../i18n/index.ts';
 import { unit } from '../i18n/units.ts';
 import { useSignal } from '@preact/signals';
@@ -119,7 +120,7 @@ export const SightRow = ({ s }: { s: Sight }) => {
         <span class="sight-t">
           <b>{s.name}</b>
           <span>{[KIND_NAMES[s.kind], where(s)].filter(Boolean).join(' · ')}</span>
-          {s.trail ? <span class="dim">{trailText(s.trail)}</span> : why ? <span class="why">{why}</span> : s.description && <span class="dim">{s.description}</span>}
+          {s.trail ? <span class="dim">{trailText(s.trail)}</span> : why ? <span class="why">{why}</span> : s.description && !inSpanishHere(s.description) && <span class="dim">{s.description}</span>}
         </span>
       </button>
       <button type="button" class={`pick ${on ? 'on' : ''}`} aria-pressed={on} aria-label={on ? msg('guias.quitar_de_tu_itinerario', { nombre: s.name }) : msg('guias.anadir_a_tu_itinerario', { nombre: s.name })} onClick={() => togglePick(s)}><Icon n={on ? 'check' : 'plus'} s={20} /></button>
@@ -369,7 +370,7 @@ export function SightPage({ s }: { s: Sight }) {
   const text = story.value?.text ?? s.summary, near = (tour.value?.list ?? []).filter((x) => x.id !== s.id && dist(x.at, s.at) < 1200).sort((a, b) => dist(a.at, s.at) - dist(b.at, s.at)).slice(0, 10);
   // Lo de alrededor tiene su guía; si es la que se está viendo, está justo debajo
   const here_ = tour.value, around = s.town && !(here_ && (here_.scope.k === 'muni' || here_.scope.k === 'near') && fold(here_.area) === fold(s.town)) ? s.town : '';
-  const cred = (s as { credit?: { author: string; license: string; page: string } }).credit, speech = [s.name, text ?? s.description, deep.value?.historia].filter(Boolean).join('. ');
+  const cred = (s as { credit?: { author: string; license: string; page: string } }).credit, speech = [s.name, text ?? (inSpanishHere(s.description) ? '' : s.description), deep.value?.historia].filter(Boolean).join('. ');
   const share = () => { const t = `${s.name}${s.town ? `, ${s.town}` : ''}\n${story.value?.url ?? s.website ?? `https://www.openstreetmap.org/?mlat=${s.at[1].toFixed(5)}&mlon=${s.at[0].toFixed(5)}#map=17/${s.at[1].toFixed(5)}/${s.at[0].toFixed(5)}`}`; if (host) host.share(s.name, t); else navigator.share?.({ title: s.name, text: t }).catch(() => {}); };
   const mark = (k: 'visitado' | 'pendiente') => { setMark(s, m === k ? null : k); say(m === k ? msg('guias.quitado_de_tus_sitios') : k === 'visitado' ? msg('guias.marcado_como_visitado') : msg('guias.guardado_en_pendientes')); };
   return (
@@ -393,7 +394,7 @@ export function SightPage({ s }: { s: Sight }) {
         {([['bookmark-simple', m === 'pendiente' ? msg('guias.en_pendientes') : msg('guias.quiero_ir'), m === 'pendiente', () => mark('pendiente')], ['check-circle', m === 'visitado' ? msg('guias.visitado') : msg('guias.ya_he_estado'), m === 'visitado', () => mark('visitado')], ['star', isFav(p) ? msg('guias.en_favoritos') : msg('guias.favorito'), isFav(p), () => toggleFav(p)], ['images', msg('guias.coleccion'), false, () => (lists.value = true)], ['share-network', msg('guias.compartir'), false, share]] as [IconName, string, boolean, () => void][]).map(([n, label, on, fn]) => <button type="button" key={n} class={on ? 'on' : ''} aria-pressed={n === 'images' || n === 'share-network' ? undefined : on} onClick={fn}><Icon n={n} s={22} />{label}</button>)}
       </div>
       {why.length > 0 && <><h3 class="sec">{msg('guias.por_que_visitarlo')}</h3><ul class="why-list">{why.map((w) => <li key={w}><Icon n="check" s={16} />{w}</li>)}</ul></>}
-      {(text || s.description) && <><h3 class="sec">{msg('guias.que_es')}</h3><p class="place-text sight-text">{text ?? s.description}</p></>}
+      {(text || s.description) && <><h3 class="sec">{msg('guias.que_es')}</h3><p class="place-text sight-text" lang={!text && inSpanishHere(s.description) ? 'es' : undefined}>{text ?? s.description}</p>{!text && inSpanishHere(s.description) && <p class="hint">{msg('guias.texto_en', { idioma: langName('es') })}</p>}</>}
       {!text && busy.value && <Spinner label={msg('guias.cargando_la_ficha')} />}
       {deep.value?.historia && <><h3 class="sec">{msg('guias.historia')}</h3><p class="place-text sight-text">{deep.value.historia}</p></>}
       {deep.value?.curiosidades && <><h3 class="sec">{msg('guias.curiosidades')}</h3><p class="place-text sight-text">{deep.value.curiosidades}</p></>}

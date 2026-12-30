@@ -10,9 +10,15 @@ export type FC = { type: 'FeatureCollection'; features: any[] };
 export const fc = (features: any[] = []): FC => ({ type: 'FeatureCollection', features });
 
 export const ROUTE_COLOR = { day: '#C4006B', dayCase: '#7C0043', night: '#FF4DA3', nightCase: '#57002F' };
-const SOURCES: Record<string, object> = { area: {}, alts: {}, route: { tolerance: 0.2 }, now: { tolerance: 0 }, guess: {}, arrow: { tolerance: 0 }, 'hz-lines': {}, hz: {}, cams: {},
+/**
+ * Hasta qué zoom se trocea cada fuente. MapLibre lo hace hasta el 18, y conduciendo, con el mapa inclinado, eso son cincuenta trozos que se vuelven a hacer
+ * cada vez que avanza la línea: tres veces por segundo, doscientos mensajes entre hilos. Hasta el 15 bastan cuatro o cinco y la línea sigue exacta: diez
+ * centímetros (el 14, veinte).
+ */
+const NEAR = { maxzoom: 15 }, FAR = { maxzoom: 14 };
+const SOURCES: Record<string, object> = { area: FAR, alts: FAR, route: { ...FAR, tolerance: 0.2 }, now: { ...NEAR, tolerance: 0 }, guess: NEAR, arrow: { ...NEAR, tolerance: 0 }, 'hz-lines': FAR, hz: FAR, cams: FAR,
   // Muchos resultados juntos van en un círculo con cuántos son (y el precio más bajo, en las gasolineras); al acercar el mapa se separan
-  places: { cluster: true, clusterRadius: 46, clusterMaxZoom: 14, clusterMinPoints: 6, clusterProperties: { min: ['min', ['get', 'price']] } }, 'place-sel': {} };
+  places: { ...NEAR, cluster: true, clusterRadius: 46, clusterMaxZoom: 14, clusterMinPoints: 6, clusterProperties: { min: ['min', ['get', 'price']] } }, 'place-sel': NEAR };
 
 /** Qué capas dibujan cada fuente de datos. */
 export const LAYERS_OF: Record<string, string[]> = {};

@@ -143,6 +143,8 @@ const placeIn = (id: string) => { const l = stack.peek(); return `${l.length - 1
 
 /** La última hoja que se ha quitado y lo que enseñaba: la siguiente sale desde ahí, como si fuera la misma. */
 let gone: { h: number; t: number } | null = null, mounted = 0;
+/** La primera hoja sale con la aplicación, ya en su sitio: medirla ahí para moverla obligaba a colocar toda la pantalla dos veces al arrancar. */
+let cold = true;
 
 export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, above = 66 }: { head: ComponentChildren; children?: ComponentChildren; start?: 0 | 1 | 2; half?: number; full?: boolean; id: string; above?: number }) {
   const box = useRef<HTMLDivElement>(null), headEl = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null);
@@ -169,9 +171,9 @@ export function Sheet({ head, children, start = 0, half = 0.5, full = true, id, 
     const ro = new ResizeObserver(() => setHeadH(el.offsetHeight));
     ro.observe(el);
     // La hoja pasa de la altura de la anterior a la suya, y lo que lleva dentro aparece; si no había ninguna, sube desde abajo o entra de lado
-    const p = gone && performance.now() - gone.t < 250 ? gone : null, real = snapsOf(el.offsetHeight)[now.current.at], b = box.current!;
-    gone = null; mounted++;
-    if (side) void anim(b, p ? [{ opacity: 0.6 }, { opacity: 1 }] : [{ opacity: 0, transform: ASIDE }, { opacity: 1, transform: 'none' }], p ? 140 : 240);
+    const p = gone && performance.now() - gone.t < 250 ? gone : null, still = cold, b = box.current!, real = still ? 0 : snapsOf(el.offsetHeight)[now.current.at];
+    gone = null; cold = false; mounted++;
+    if (still) { /* ya está */ } else if (side) void anim(b, p ? [{ opacity: 0.6 }, { opacity: 1 }] : [{ opacity: 0, transform: ASIDE }, { opacity: 1, transform: 'none' }], p ? 140 : 240);
     else if (Math.abs((p?.h ?? 0) - real) > 3) void anim(b, [{ transform: `translateY(${max - (p?.h ?? 0)}px)` }, { transform: `translateY(${max - real}px)` }], 280);
     if (p) for (const x of [el, body.current]) void anim(x, [{ opacity: 0.15 }, { opacity: 1 }], 170, { easing: 'linear' });
     return () => {
