@@ -12,7 +12,7 @@ import { settings } from './settings.ts';
 /** Con señales en millas por hora. Para lo de cerca, yardas en el Reino Unido y sus islas y pies en América. */
 const YARDS = 'GB GG JE IM FK SH', FEET = 'US PR VI GU MP AS BS BZ KY AG DM GD KN LC VC VG AI MS TC LR FM MH PW WS';
 const of = (cc: string): 'ft' | 'yd' | '' => (cc && YARDS.includes(cc) ? 'yd' : cc && FEET.includes(cc) ? 'ft' : '');
-const region = () => { try { const l = typeof navigator === 'undefined' ? '' : navigator.languages?.[0] ?? navigator.language; return new Intl.Locale(l).maximize().region ?? ''; } catch { return ''; } };
+const region = () => { try { const l = typeof navigator === 'undefined' ? '' : navigator.languages?.[0] ?? navigator.language; return /-([A-Z]{2})\b/.exec(l)?.[1] ?? new Intl.Locale(l).maximize().region ?? ''; } catch { return ''; } };
 const kept = () => { try { return localStorage.getItem('pais') ?? ''; } catch { return ''; } };
 
 /** El país donde se está; hasta que hay posición, el de la última vez o, si nunca la hubo, el de la región del teléfono. */

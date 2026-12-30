@@ -244,12 +244,12 @@ export async function openCategory(cat: Category, how: boolean | Scope = false, 
   };
   const fail = () => { if (!sig.aborted && results.value) results.value = { ...results.value, loading: false, error: conn.value === 'offline' ? msg('resultados.sin_conexion_y_sin_datos_guardados_de') : FAIL }; };
   /** El mapa se mueve una sola vez por búsqueda, y nada si lo más cercano ya se ve. */
-  let fitted = false;
+  let fitted = false; if (view.map && scope.kind !== 'view' && !route) view.holdCamera(1500);
   const fit = () => {
     if (fitted || sig.aborted || scope.kind === 'view' || route || !view.map) return;
     const l = results.value?.list.length ? results.value.list : results.value?.all ?? [];
     if (!l.length) return;
-    fitted = true;
+    fitted = true; view.holdCamera(0);
     const near = around ? closestGroup(l, at) : l.filter((p) => !results.value!.here || isHere(p, results.value!.here) !== false).slice(0, 300), z = view.map.getZoom();
     const inside = near.filter((p) => inBbox(p.at, view.box)).length;
     if (around && z >= 11.5 && z <= 17 && inBbox(at, view.box) && inside >= Math.min(6, near.length)) return;

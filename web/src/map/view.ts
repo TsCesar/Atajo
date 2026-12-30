@@ -151,6 +151,7 @@ class MapView {
     map.on('moveend', this.settle);
     map.on('moveend', this.spread);
     map.once('idle', () => this.trial(map));
+    this.atOnce();
     const touch = (e: TouchEvent) => { this.fingers = e.touches.length; this.touched = performance.now(); if (!this.fingers) { this.wake(); this.settle(); } };
     for (const k of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const) map.getCanvasContainer().addEventListener(k, touch, { passive: true });
   }
@@ -226,6 +227,16 @@ class MapView {
       if (!this.loop && this.fit.rest() && this.q.id !== 'alta') { try { localStorage.setItem(FIT, JSON.stringify({ ...learnt(), [this.q.id]: this.fit.level })); } catch { /* sin espacio */ } this.resolution(); }
     }, 140);
   };
+  /**
+   * Hasta que el mapa acabe de cargar, los rótulos salen de golpe y no apareciendo poco a poco: al abrir la aplicación y al destaparse nadie los ve
+   * llegar, y eran un tercio de segundo de imágenes seguidas justo cuando se está buscando algo.
+   */
+  private atOnce() {
+    const m = this.map as unknown as { _fadeDuration?: number };
+    if (typeof m._fadeDuration !== 'number') return;
+    m._fadeDuration = 0;
+    this.map.once('idle', () => { m._fadeDuration = this.q.fade; });
+  }
   private labels() {
     const m = this.map as unknown as { _fadeDuration?: number };
     if (typeof m._fadeDuration !== 'number' || this.covered) return;
@@ -253,7 +264,7 @@ class MapView {
     this.covered = on;
     const el = this.map.getContainer();
     Object.assign(el.style, on ? { width: `${el.clientWidth}px`, height: `${el.clientHeight}px`, visibility: 'hidden' } : { width: '', height: '', visibility: '' });
-    if (!on) { this.refit(); this.map.triggerRepaint(); this.wake(); }
+    if (!on) { this.refit(); this.atOnce(); this.map.triggerRepaint(); this.wake(); }
   }
 
   /** Cambia la calidad gráfica sin recargar el mapa (el estilo lo cambia set()). */
@@ -595,6 +606,10 @@ class MapView {
    * sin parar). Cualquier novedad (posición, brújula, ruta, seguimiento) lo despierta.
    */
   private loop = false;
+  /** Hasta cuándo la cámara no sigue a nadie: se ha abierto una lista y va a encuadrar lo que salga. Moverla dos veces seguidas costaba el doble y mareaba. */
+  private quietUntil = 0;
+  private waker = 0;
+  holdCamera(ms: number) { this.quietUntil = ms ? performance.now() + ms : 0; clearTimeout(this.waker); this.waker = window.setTimeout(this.wake, ms ? ms + 20 : 0); }
   private still = 0;
   wake = () => {
     this.still = 0;
@@ -645,7 +660,7 @@ class MapView {
       moved = true;
     }
 
-    if (this.held) {
+    if (this.held || (now < this.quietUntil && this.follow !== 'nav')) {
       // Con un dedo en el mapa la cámara no se toca: moverla cancelaría el gesto
     } else if (this.follow === 'nav') {
       const v = (n?.s.speed ?? this.me.f.speed ?? 0) * 3.6, mode = n?.route.mode ?? 'car';
