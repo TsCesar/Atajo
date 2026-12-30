@@ -377,7 +377,7 @@ await test('privacidad: copia con todo lo tuyo, se restaura en otro teléfono y 
   assert.deepEqual(JSON.parse(await p.evaluate(() => localStorage.getItem('sitios'))).favs, []);
   // Otro teléfono: la copia, con un dato malo metido a mano, se restaura sin él
   const q = await open(); data.saved.favs.push({ id: 'x', name: 'Malo', at: ['a', 'b'] }); data.explore.marks.push({ s: { ...sight, id: 'z', website: 'javascript:alert(1)', name: 'Con enlace malo' }, k: 'pendiente' });
-  await q.evaluate((t) => window.__atajo('opened', t), JSON.stringify(data)); await q.waitForSelector('text=Importado: 1 favorito, 2 sitios, 1 vehículo');
+  await q.evaluate((t) => window.__atajo('opened', t), JSON.stringify(data)); await q.waitForSelector('text=Importado: 1 favorito, 2 sitios y 1 vehículo');
   const st = await q.evaluate(() => ({ s: JSON.parse(localStorage.getItem('sitios')), m: JSON.parse(localStorage.getItem('explore-marcas')), c: JSON.parse(localStorage.getItem('camiones')) }));
   assert.equal(st.s.favs.length, 1); assert.equal(st.m.length, 2); assert.ok(st.m.every((m) => !m.s.website), 'un enlace que no es web no entra'); assert.equal(st.c.list[0].height, 4); return q;
 });
@@ -574,7 +574,7 @@ await test('sin WebGL 2: arranca con el motor de mapa anterior, dibuja, busca y 
   await p.evaluate(() => window.__atajo('back')); return p;
 });
 await test('sin ningún WebGL: lo explica en vez de quedarse en blanco', async () => {
-  const c = await b.newContext({ viewport: { width: 393, height: 830 } }); await world(c); const p = await c.newPage(); p.errs = [];
+  const c = await b.newContext({ viewport: { width: 393, height: 830 }, locale: 'es-ES' }); await world(c); const p = await c.newPage(); p.errs = [];
   await p.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; });
   await fakeAndroid(p, { at: [-3.7038, 40.4168] }); await p.goto(s.url); await p.waitForSelector('.fatal', { timeout: 15000 }); assert.match(await p.textContent('.fatal'), /no puede dibujar el mapa/); return p;
 });

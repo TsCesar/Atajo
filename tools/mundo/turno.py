@@ -15,10 +15,12 @@ que le tocaba sigue pendiente y sale en la siguiente.
 ficheros.json: {release: {fichero: fecha de subida}}. GitHub no admite más de mil ficheros en una Release: donde no quepan los nuevos junto a los que
 hay, ese país espera a que se limpien los antiguos (publicar.py limpiar).
 """
-import datetime, json, os, sys
+import datetime, importlib.util, json, os, sys
 
-AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI)
-from publicar import REL
+AQUI = os.path.dirname(os.path.abspath(__file__))
+# Por su ruta: en tools/atlas hay otro publicar.py
+_m = importlib.util.spec_from_file_location('mapas_publicar', os.path.join(AQUI, 'publicar.py')); P = importlib.util.module_from_spec(_m); _m.loader.exec_module(P)
+REL = P.REL
 
 CADA, SEGUIDOS, PESO, CUANTOS, ATASCADO, HUECOS, TOPE = 45, 21, 5e9, 6, 2.0, 2, 985
 dia = lambda s: datetime.date.fromisoformat(s[:10])

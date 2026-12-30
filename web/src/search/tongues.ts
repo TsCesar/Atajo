@@ -17,9 +17,10 @@ import { addWords, CUISINES, typeOf } from './words.ts';
 let raw = '';
 /** idioma → dónde empieza y acaba su trozo */
 const parts = new Map<string, [number, number]>();
+const shelves = new Map<string, Map<string, [string, string][]>>();
 const books = new Map<string, Map<string, string>>();
 export function learnTongues(text: string): void {
-  raw = text; parts.clear(); books.clear(); far = null; avoid = null;
+  raw = text; parts.clear(); books.clear(); shelves.clear(); far = null; avoid = null;
   let last = '';
   for (const m of text.matchAll(/^=(\S+)$/gm)) { if (last) parts.get(last)![1] = m.index; parts.set((last = m[1]), [m.index + m[0].length + 1, text.length]); }
   addWords([...bookOf('es')]);
@@ -32,7 +33,8 @@ const SPOKEN: Record<string, string> = {
   HK: 'zh en', MO: 'zh pt', TW: 'zh', BY: 'be ru', KZ: 'kk ru', UA: 'uk ru', MD: 'ro ru', EE: 'et ru', LV: 'lv ru', IT: 'it de', ZA: 'en af', IE: 'en ga', GB: 'en cy', NZ: 'en mi', US: 'en es', PH: 'en', PK: 'ur en', KE: 'sw en', TZ: 'sw en', AE: 'ar en', QA: 'ar en', RW: 'en fr', CM: 'fr en', VA: 'it', SM: 'it', MC: 'fr it', LI: 'de', GI: 'en es', JE: 'en', GG: 'en', IM: 'en', FO: 'da', GL: 'da', AX: 'sv', SJ: 'nb', MK: 'mk', LK: 'ta en',
 };
 const localOf = (cc: string): string[] => { if (SPOKEN[cc]) return SPOKEN[cc].split(' '); try { return [new Intl.Locale(`und-${cc}`).maximize().language]; } catch { return []; } };
-const landOf = (l: string): string | undefined => { try { return new Intl.Locale(l).maximize().region; } catch { return undefined; } };
+const lands = new Map<string, string | undefined>();
+const landOf = (l: string): string | undefined => { if (!lands.has(l)) { let r: string | undefined; try { r = new Intl.Locale(l).maximize().region; } catch { /* sin él */ } lands.set(l, r); } return lands.get(l); };
 /** Las lenguas que tienen que ver con quien busca, por orden. El español no: es con el que ya se entiende todo. */
 export function closeBy(home?: string): string[] {
   const phone = (globalThis as { __idiomas?: string[] }).__idiomas ?? [];
@@ -100,6 +102,11 @@ function sameStem(a: string, b: string, ends: Set<string>): boolean {
     return false;
   });
 }
+/** Las palabras de una lengua que empiezan por esa letra: mirar si otra se le parece no es recorrer mil, sino unas decenas. */
+function startsWith(l: string, c: string): [string, string][] {
+  let m = shelves.get(l); if (!m) { shelves.set(l, (m = new Map())); for (const e of bookOf(l)) { const k = e[0][0], g = m.get(k); if (g) g.push(e); else m.set(k, [e]); } }
+  return m.get(c) ?? [];
+}
 /**
  * El tipo de sitio que se pide con esas palabras en esa lengua. `level` 0: tal cual; 1: con otra terminación; 2: también con una errata, que solo se
  * perdona en la lengua de la interfaz o si ya se le ha reconocido otra cosa («Mercadona» no es un mercado).
@@ -111,10 +118,10 @@ function kindIn(l: string, words: string, level: 0 | 1 | 2): string | null {
   const es = typeOf(words); if (es) return es.cuisine ? `c:${es.cuisine}` : es.cat.id;
   if (!level || s.length < 5) return null;
   const ends = readyFrame(l)?.ends;
-  if (ends?.size) for (const book of [b, bookOf('xx')]) for (const [w, to] of book) if (w[0] === s[0] && Math.abs(w.length - s.length) <= 4 && w.length > 3 && sameStem(s, w, ends)) return to;
+  if (ends?.size) for (const k of [l, 'xx']) for (const [w, to] of startsWith(k, s[0])) if (Math.abs(w.length - s.length) <= 4 && w.length > 3 && sameStem(s, w, ends)) return to;
   if (level < 2 || s.length < 6 || /[^a-z0-9 ñ]/.test(s)) return null;
   const max = s.length >= 9 ? 2 : 1; let best: string | null = null, d = max + 1;
-  for (const [w, to] of b) if (w.length >= 5 && w[0] === s[0] && Math.abs(w.length - s.length) <= max) { const e = edits(w, s, max); if (e < d) { d = e; best = to; } }
+  for (const [w, to] of startsWith(l, s[0])) if (w.length >= 5 && Math.abs(w.length - s.length) <= max) { const e = edits(w, s, max); if (e < d) { d = e; best = to; } }
   return best;
 }
 
@@ -123,10 +130,14 @@ const phrase = (to: string, m: Found, where: string, one = false) => `${m.best ?
 /** En las lenguas que hacen el plural como la nuestra se sabe si se pide una lista («musei di Roma») o un sitio con ese nombre («museo di Roma»). */
 const PLURAL: Record<string, RegExp> = { en: /s$/, fr: /[sx]$/, pt: /s$/, ca: /s$/, gl: /s$/, it: /[ie]$/ };
 
+/** Cada palabra, con su sitio en lo escrito: el nombre del lugar se devuelve como se ha puesto, con sus tildes. Lo piden todas las lenguas seguidas. */
+let cutOf = '', cutAs: { w: string; a: number; z: number }[] = [];
+function pieces(q: string) {
+  if (q !== cutOf) { cutOf = q; cutAs = []; for (const m of q.matchAll(/[^\s,;'’ʼ`´¿?¡!。、]+/g)) for (const w of fold(m[0]).split(' ')) if (w) cutAs.push({ w, a: m.index, z: m.index + m[0].length }); }
+  return cutAs;
+}
 function spaced(q: string, l: string, r: Ready, far: boolean, x: Context): Said | null {
-  // Cada palabra, con su sitio en lo escrito: el nombre del lugar se devuelve como se ha puesto, con sus tildes
-  const u: { w: string; a: number; z: number }[] = [];
-  for (const m of q.matchAll(/[^\s,;'’ʼ`´¿?¡!。、]+/g)) for (const w of fold(m[0]).split(' ')) if (w) u.push({ w, a: m.index, z: m.index + m[0].length });
+  const u = pieces(q);
   if (!u.length || u.length > 14) return null;
   const at = (i: number, k: Field[]) => r.phrases.get(u[i]?.w)?.find((p) => k.includes(p.k) && p.w.every((w, j) => u[i + j]?.w === w)) ?? null;
   const text = (a: number, z: number) => q.slice(u[a].a, u[z - 1].z);

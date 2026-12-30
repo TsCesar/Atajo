@@ -1,8 +1,7 @@
 /**
  * Texto para buscar: normalizar, partir en palabras, quitar las que no distinguen, desplegar
- * abreviaturas y comparar con tolerancia a erratas. Solo depende de una ayuda de util: se prueba aparte.
+ * abreviaturas y comparar con tolerancia a erratas. No depende de nada: se prueba aparte.
  */
-import { own } from '../util/own.ts';
 
 // --- letras -----------------------------------------------------------------------------------------------------------
 /** Letras latinas que no son otra con una tilde: quien busca «Lodz», «Tromso», «Da Nang» o «Sacre Coeur» no las tiene en el teclado. */
@@ -65,7 +64,7 @@ const AMP = '\ue000', PAIR = /(?<![\p{L}\p{N}&])([\p{L}\p{N}])(?:\s?[&+]\s?|\s[y
 /** Quien busca «HM» no pone el «&». */
 export const pairOf = (w: string) => (/^[a-z]{2}$/.test(w) ? w[0] + AMP + w[1] : undefined);
 /** ¿Hay letras que no son de las nuestras? Ahí no se perdonan erratas: 東大寺 y 西大寺 son dos templos. */
-const exotic = (w: string) => /[^a-z0-9ñ]/.test(w);
+const exotic = (w: string) => { for (let i = 0; i < w.length; i++) { const c = w.charCodeAt(i); if (!((c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 241)) return true; } return false; };
 
 /** Minúsculas, sin tildes ni diéresis (la ñ se conserva) y sin signos. */
 export function fold(s: string): string {
@@ -98,6 +97,7 @@ const CANON: Record<string, string> = {
   supermercados: 'supermercado', cafeterias: 'cafeteria', talleres: 'taller', museos: 'museo', iglesias: 'iglesia',
 };
 
+const ABBR_OF = new Map(Object.entries(ABBR)), CANON_OF = new Map(Object.entries(CANON));
 const CANON_WORDS = new Set(Object.values(CANON).filter((w) => !['calle', 'avenida', 'paseo', 'plaza', 'camino', 'travesia', 'pasaje'].includes(w)));
 
 /** Palabras de tipo de vía: ayudan si coinciden, pero no deben pesar como un nombre. */
@@ -117,13 +117,13 @@ export interface Tokens {
 export function tokens(s: string): Tokens {
   const all: string[] = [];
   // «P. I. de Benetússer» es un polígono industrial; «P.I.» en medio de un nombre también
-  const words = fold(s.replace(/(^|[\s,(])P\.?\s?I\.(?=\s|,|\)|$)/gi, '$1poligono industrial')).split(' ');
+  const words = fold(s.includes('.') ? s.replace(/(^|[\s,(])P\.?\s?I\.(?=\s|,|\)|$)/gi, '$1poligono industrial') : s).split(' ');
   words.forEach((w, i) => {
     if (!w) return;
     // «C/ Mayor» o «C. Mayor» es una calle; la C de «A.C. Vecchietti» o de «C. C. Forum», no
-    const x = w === 'c' && !(i === 0 && words.length > 1 && words[1].length > 2) && !/(?<!\p{L})c\s?\//iu.test(s) ? undefined : own(ABBR, w);
+    const x = w === 'c' && !(i === 0 && words.length > 1 && words[1].length > 2) && !/(?<!\p{L})c\s?\//iu.test(s) ? undefined : ABBR_OF.get(w);
     if (x) all.push(...x.split(' '));
-    else all.push(own(CANON, w) ?? w);
+    else all.push(CANON_OF.get(w) ?? w);
   });
   const key = all.filter((w) => !STOP.has(w));
   const open = /\S$/.test(s) ? all[all.length - 1] : undefined;
@@ -156,7 +156,14 @@ function hear(w: string): string {
 }
 
 /** Más manga ancha: ese, ce y zeta iguales, y ce y ka también. */
-const loose = (heard: string) => heard.replace(/z/g, 's').replace(/k|c(?!h)/g, 'k');
+const eased = new Map<string, string>();
+const loose = (heard: string) => { let s = eased.get(heard); if (s === undefined) { s = heard.replace(/z/g, 's').replace(/k|c(?!h)/g, 'k'); if (eased.size > 60000) eased.clear(); eased.set(heard, s); } return s; };
+/**
+ * Con qué empieza al oído, a grandes rasgos: la be y la uve, la ge y la jota, la ce, la ka, la cu, la ese, la zeta y la equis, la elle y la ye, sin contar la
+ * hache. Dos palabras que no empiezan igual ni así no se parecen, y se sabe sin comparar nada más: son casi todas.
+ */
+const FRONT = (() => { const t = new Uint8Array(128); for (let i = 0; i < 128; i++) t[i] = i; for (const g of ['bv', 'wu', 'ckqszx', 'gj', 'ly']) for (const c of g) t[c.charCodeAt(0)] = g.charCodeAt(0); return t; })();
+const front = (w: string) => { let c = w.charCodeAt(0); if (c === 104 && w.length > 1) c = w.charCodeAt(1); return c < 128 ? FRONT[c] : c; };
 
 /** Distancia de edición con transposiciones (Damerau-Levenshtein restringida), con tope. */
 export function edits(a: string, b: string, max = 3): number {
@@ -185,6 +192,8 @@ const ENDING = /^(s|es|n|ns|en|e|a|o|er|ers|ing|ings|l|al|als|teria|terias|erias
 /** Errores que se toleran en una palabra según su largo (las cortas tienen que ir bien). */
 export const tolerance = (len: number) => (len <= 3 ? 0 : len <= 5 ? 1 : len <= 9 ? 2 : 3);
 
+/** ¿Son todo cifras? */
+const digits = (w: string) => { for (let i = 0; i < w.length; i++) { const c = w.charCodeAt(i); if (c < 48 || c > 57) return false; } return w.length > 0; };
 /**
  * Cuánto se parece una palabra buscada a una del sitio: 1 exacta, 0,9 como prefijo (escribiendo), 0,85
  * igual al oído, 0,6-0,8 con erratas dentro de la tolerancia, 0 si no.
@@ -192,13 +201,14 @@ export const tolerance = (len: number) => (len <= 3 ? 0 : len <= 5 ? 1 : len <= 
 export function wordScore(q: string, t: string, prefix = true): number {
   if (q === t) return 1;
   // Un número es ese número: el portal 1 no es el 15
-  if (/^\d+$/.test(q) || /^\d+$/.test(t)) return 0;
+  if (digits(q) || digits(t)) return 0;
   if (t[1] === AMP && t.length === 3 && q === t[0] + t[2]) return 0.97;
   if (exotic(q) || exotic(t)) return q.length >= 2 && t.startsWith(q) ? (q.length >= 3 ? 0.92 : 0.8) : t.length >= 3 && q.startsWith(t) ? 0.8 : 0;
   // Principio de palabra: la que se está escribiendo, o una larga; nunca una forma normalizada («kart»)
   if (t.startsWith(q) && (t.length === q.length + 1 || (!CANON_WORDS.has(q) && ((prefix && q.length >= 2) || q.length >= 5)))) return q.length >= 4 ? 0.92 : 0.8;
   // La palabra del sitio es la raíz de la buscada («cafetería» → «Café Bar»)
   if (t.length >= 4 && q.startsWith(t) && ENDING.test(q.slice(t.length))) return 0.8;
+  if (q.charCodeAt(0) !== t.charCodeAt(0) && front(q) !== front(t)) return 0;
   const sq = sound(q), st = sound(t);
   if (sq === st) return 0.85;
   // Quien sesea o cecea escribe «sepsa» o «perez» de las dos maneras; y la ka de «karnicería» suena igual
@@ -237,6 +247,7 @@ const TYPES: Record<string, string> = Object.fromEntries(Object.entries({
   tren: 'train railway rail ferrocarril ferroviaria ferroviario ferroviaire bahn eisenbahn treno trem jernbane',
   mercado: 'market marche markt mercato mercat', plaza: 'square platz piazza praca placa', torre: 'tower tour turm', universidad: 'university universite universitat universita', estadio: 'stadium stade stadion stadio', peluqueria: 'hairdresser coiffeur friseur', palacio: 'palace palais palazzo palau',
 }).flatMap(([es, l]) => [[es, es], ...l.split(' ').map((w) => [w, es])]));
+const TYPE_OF = new Map(Object.entries(TYPES));
 
 /** Formas de sociedad y rellenos: nadie echa en falta «S. L.» ni «nº» en un nombre. */
 const NOISE = new Set(['sl', 'sa', 'slu', 'sll', 'cb', 'sc', 'sca', 'srl', 'sas', 'bv', 'nv', 'ag', 'kg', 'co', 'inc', 'ltd', 'llc', 'n', 'no', 'num', 's', 'd', 'l']);
@@ -268,6 +279,9 @@ export interface Match {
   spare: string[];
 }
 
+/** Las palabras de una dirección o de un pueblo: al comparar miles de sitios seguidos se repiten mucho. */
+const sides = new Map<string, string[]>();
+const wordsOf = (s: string): string[] => { let l = sides.get(s); if (!l) { l = tokens(s).all; if (sides.size > 4000) sides.clear(); sides.set(s, l); } return l; };
 /** Siglas y palabras de una o dos letras («GP», «SL»): ayudan si están, pero su falta no descarta. */
 export const minor = (w: string) => w.length <= 2 && !/^\d+$/.test(w) && !exotic(w);
 
@@ -280,7 +294,7 @@ export const minor = (w: string) => w.length <= 2 && !/^\d+$/.test(w) && !exotic
 export function match(q: Tokens, name: string | string[], extra: string | (() => string[]) = ''): Match {
   const nt = typeof name === 'string' ? tokens(name).all : name;
   let et: string[] | null = null;
-  const side = () => (et ??= typeof extra === 'string' ? tokens(extra).all : extra());
+  const side = () => (et ??= typeof extra === 'string' ? wordsOf(extra) : extra());
   if (!q.key.length) return { score: 0, complete: false, exact: false, fuzzy: false, guess: false, half: false, inName: 0, missing: [], lost: [], hit: [], soft: [], spare: [] };
   const hit: string[] = [], soft: string[] = [], lost: string[] = [];
   let got = 0, total = 0, inName = 0, fuzzy = false, guess = false, half = false;
@@ -297,13 +311,13 @@ export function match(q: Tokens, name: string | string[], extra: string | (() =>
     if (j >= 0 && !used.has(j)) { used.add(j); pick.set(`${i}`, j).set(`${i + 1}`, j); glued = true; }
   });
   q.key.forEach((w, i) => {
-    const weight = STREET_WORDS.has(w) ? 0.5 : minor(w) ? 0.4 : /^\d+$/.test(w) ? 0.8 : 1, type = own(TYPES, w);
+    const weight = STREET_WORDS.has(w) ? 0.5 : minor(w) ? 0.4 : /^\d+$/.test(w) ? 0.8 : 1, type = TYPE_OF.get(w);
     total += weight;
     let best = pick.has(`${i}`) ? 1 : 0, at = -1;
     const pre = w === q.open;
     if (!best) for (let j = 0; j < nt.length; j++) {
       if (used.has(j)) continue;
-      const x = Math.max(wordScore(w, nt[j], pre), type && own(TYPES, nt[j]) === type ? 0.9 : 0);
+      const x = Math.max(wordScore(w, nt[j], pre), type && TYPE_OF.get(nt[j]) === type ? 0.9 : 0);
       if (x > best) { best = x; at = j; }
     }
     if (best >= 0.6) {
@@ -317,7 +331,7 @@ export function match(q: Tokens, name: string | string[], extra: string | (() =>
       return;
     }
     let sd = 0, by = '';
-    for (const t of side()) { const x = Math.max(wordScore(w, t, pre), type && own(TYPES, t) === type ? 0.9 : 0); if (x > sd) { sd = x; by = t; } }
+    for (const t of side()) { const x = Math.max(wordScore(w, t, pre), type && TYPE_OF.get(t) === type ? 0.9 : 0); if (x > sd) { sd = x; by = t; } }
     if (sd >= 0.6) {
       if (pre && by !== w && by.startsWith(w)) half = true;
       got += weight * sd * 0.55;
@@ -335,11 +349,11 @@ export function match(q: Tokens, name: string | string[], extra: string | (() =>
 }
 
 /** «estación», «gare», «airport»: una palabra que dice qué es. */
-export const isTypeWord = (w: string) => !!own(TYPES, w);
+export const isTypeWord = (w: string) => TYPE_OF.has(w);
 /** «monte», «island», «lago»: también lo dice, pero solo en un monte, una isla o un lago. */
-export const isNature = (w: string) => !!own(TYPES, w) && own(TYPES, w)! in NATURE;
+export const isNature = (w: string) => TYPE_OF.has(w) && TYPE_OF.get(w)! in NATURE;
 /** ¿Dice esa palabra qué es el sitio? «station», de una estación de tren; «gare», también. */
-export const sameKind = (w: string, kind: string) => { const t = own(TYPES, w), l = tokens(kind).all; return (!!t || w.length > 3) && l.some((x) => x === w || (!!t && own(TYPES, x) === t)); };
+export const sameKind = (w: string, kind: string) => { const t = TYPE_OF.get(w), l = tokens(kind).all; return (!!t || w.length > 3) && l.some((x) => x === w || (!!t && TYPE_OF.get(x) === t)); };
 /** «Edgware station» es la estación que se llama Edgware: del nombre solo falta la palabra que dice qué es, y lo es. */
 export const typedAs = (q: Tokens, name: string, kind: string) => { const rest = [...new Set(q.key)].filter((w) => !sameKind(w, kind)), n = [...new Set(tokens(name).key)]; return rest.length > 0 && rest.length < new Set(q.key).size && rest.length === n.length && rest.every((w) => n.includes(w)); };
 

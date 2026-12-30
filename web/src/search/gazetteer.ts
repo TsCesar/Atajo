@@ -73,9 +73,28 @@ export class Gazetteer {
     for (let i = 0; i < this.cc.length; i++) if (this.cc[i] === cc && this.r.x[i] >= b[0] * 1000 && this.r.x[i] <= b[2] * 1000 && this.r.y[i] >= b[1] * 1000 && this.r.y[i] <= b[3] * 1000) out.push(this.town(i));
     return out;
   }
+  /**
+   * Dónde empieza cada nombre, repartidos por sus cuatro primeras letras: buscar uno mira unas decenas, y no los 1,7 MB. Interpretar lo escrito en
+   * cualquier idioma pregunta por cientos de trozos. Se hace una vez, la primera que hace falta (dos pasadas al texto).
+   */
+  private index: { from: Uint32Array; at: Uint32Array } | null = null;
+  private heads() {
+    if (this.index) return this.index;
+    const t = this.text, from = new Uint32Array(65538); let n = 0;
+    const key = (i: number) => ((((t.charCodeAt(i) * 31 + t.charCodeAt(i + 1)) * 31 + t.charCodeAt(i + 2)) * 31 + t.charCodeAt(i + 3)) & 0xffff);
+    for (let i = t.indexOf('|'); i >= 0 && i + 4 < t.length; i = t.indexOf('|', i + 1)) if (t.charCodeAt(i + 1) !== 10) { from[key(i + 1) + 2]++; n++; }
+    for (let i = 2; i < from.length; i++) from[i] += from[i - 1];
+    const at = new Uint32Array(n);
+    for (let i = t.indexOf('|'); i >= 0 && i + 4 < t.length; i = t.indexOf('|', i + 1)) if (t.charCodeAt(i + 1) !== 10) at[from[key(i + 1) + 1]++] = i + 1;
+    return (this.index = { from, at });
+  }
+  /** Las filas con un nombre que empieza así («|león|», entero; «|leó», a medias), en el orden del fichero. */
   private scan(needle: string, max: number): number[] {
-    const out = new Set<number>();
-    for (let k = this.text.indexOf(needle); k >= 0 && out.size < max; k = this.text.indexOf(needle, k + 1)) out.add(this.row(k));
+    const out = new Set<number>(), t = this.text;
+    if (needle.length > 4) {
+      const s = needle.slice(1), { from, at } = this.heads(), k = (((s.charCodeAt(0) * 31 + s.charCodeAt(1)) * 31 + s.charCodeAt(2)) * 31 + s.charCodeAt(3)) & 0xffff;
+      for (let i = from[k]; i < from[k + 1] && out.size < max; i++) if (t.startsWith(s, at[i])) out.add(this.row(at[i]));
+    } else for (let k = t.indexOf(needle); k >= 0 && out.size < max; k = t.indexOf(needle, k + 1)) out.add(this.row(k));
     return [...out];
   }
   /** Poblaciones que se llaman así (con o sin artículo). */

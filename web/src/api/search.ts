@@ -6,7 +6,8 @@ import { describe } from './kinds.ts';
 import { overpass } from './overpass.ts';
 import { provinceAt } from './spain.ts';
 import { conn } from '../state/net.ts';
-import { NOMINATIM, PHOTON, placeNamed, rankAll, runSearch, type Env, type Progress } from '../search/engine.ts';
+import { NOMINATIM, PHOTON, placeNamed, rankAll, runSearch, understand, type Env, type Progress } from '../search/engine.ts';
+import type { Intent } from '../search/intent.ts';
 import { connect, type Port, type Remote } from '../search/remote.ts';
 import { tokens } from '../search/text.ts';
 import { OpenIndex } from '../search/openindex.ts';
@@ -76,7 +77,9 @@ setOnline(() => conn.value !== 'offline');
 
 // --- aparte, sin parar la pantalla ----------------------------------------------------------------------------------------
 
-let remote: Remote | null = null, broken = false, starting = false;
+let remote: Remote | null = null, broken = false, starting = false, up: (v: void) => void = () => {};
+/** Cuando contesta, o cuando se sabe que no va a contestar. */
+const started = new Promise<void>((ok) => (up = ok));
 /**
  * Pone en marcha el buscador en su propio hilo. Se llama al abrir el buscador: hasta que contesta, o si el equipo no lo
  * admite, se busca aquí como siempre.
@@ -88,7 +91,7 @@ export function warmSearch(): void {
   // Va en su fichero (buscador.js) y se lee ahora: así no pesa en el arranque de la app
   void text('buscador.js').then((code) => {
     const w = new Worker(URL.createObjectURL(new Blob([carry(), code], { type: 'text/javascript' })));
-    w.onerror = () => { const r = remote; broken = true; remote = null; w.terminate(); r?.close(); };
+    w.onerror = () => { const r = remote; broken = true; remote = null; w.terminate(); r?.close(); up(); };
     remote = connect(w as unknown as Port, {
       // Un servicio que lleva un rato sin contestar no se vuelve a esperar
       get: (u, o) => (health.resting(new URL(u).hostname) ? Promise.reject(Object.assign(new Error('descansando'), { kind: 'resting' })) : getJson(u, o)),
@@ -99,12 +102,21 @@ export function warmSearch(): void {
       offline: (q, near) => offline!.search(q, near),
       known, found: remember, turn: nominatimTurn, overpass: (q, signal) => overpass(q, signal),
     });
+    if (remote.ready) up(); else remote.onready = up;
     conn.subscribe((c) => remote?.online(c !== 'offline'));
-  }).catch(() => { broken = true; remote = null; });
+  }).catch(() => { broken = true; remote = null; up(); });
 }
-const running = (text: string, o: { near: LngLat | null; deep: boolean; signal: AbortSignal }, onProgress: (p: Progress) => void) =>
-  remote?.ready
-    ? remote.run(text, { ...o, online: env.online(), offline: !!offline }, onProgress).catch((e) => (e?.kind === 'aparte' && !o.signal.aborted ? runSearch(env, text, o, onProgress) : Promise.reject(e)))
+/** Recién abierto el buscador tarda un momento en ponerse en marcha: se le espera, que buscar aquí para la pantalla. */
+const atWork = () => (remote?.ready || broken || !starting ? undefined : Promise.race([started, new Promise<void>((ok) => setTimeout(ok, 2500))]));
+/** Qué se pide con lo escrito: un tipo de sitio, y dónde, o un nombre. */
+export async function interpret(text: string, near: LngLat | null): Promise<Intent> {
+  await atWork();
+  if (remote?.ready) try { return await remote.read(text, near); } catch { /* se ha parado: aquí */ }
+  return understand(text, near, gazetteer, atlas);
+}
+const running = async (text: string, o: { near: LngLat | null; deep: boolean; signal: AbortSignal }, onProgress: (p: Progress) => void) =>
+  (await atWork(), remote?.ready)
+    ? remote!.run(text, { ...o, online: env.online(), offline: !!offline }, onProgress).catch((e) => (e?.kind === 'aparte' && !o.signal.aborted ? runSearch(env, text, o, onProgress) : Promise.reject(e)))
     : runSearch(env, text, o, onProgress);
 
 /** «León», «Ponferrada», «Lisboa»: la población con ese nombre más a mano (o null). Primero, sin red. */

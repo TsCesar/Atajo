@@ -842,11 +842,12 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
    * Un sitio de cualquier parte del mundo: se mira en qué países hay sitios con todas esas palabras en el nombre y se abren los
    * paquetes de los más probables. Así «Lion Crep» o «Kinderdijk» salen desde España sin depender de ningún buscador ajeno.
    */
-  let likely: string[] = [];
+  let likely: string[] = [], asked: Promise<{ cc: string; hits: number }[]> | null = null;
+  /** Se pregunta ya mientras se mira lo de aquí: leer el índice son dos viajes. */
+  const lands = () => (asked ??= env.words!().then((w) => (w && !signal?.aborted ? w.countries(q.key, new Set([...here, home, 'ZZ', ...(tail?.cc ? [tail.cc] : [])]), signal) : [])).catch(() => []));
   const abroad = async (loose = false) => {
-    const w = await env.words!().catch(() => null);
-    if (!w || signal?.aborted) return;
-    const l = await w.countries(q.key, new Set([...here, home, 'ZZ', ...(tail?.cc ? [tail.cc] : [])]), signal).catch(() => []);
+    const l = await lands();
+    if (!l.length || signal?.aborted) return;
     const best = l.filter((c) => c.hits === l[0].hits).slice(0, 5);
     likely = best.map((c) => c.cc);
     await Promise.all(best.map((c) => ask('mundo', async () => (await env.atlas!.byName(q, { ccs: [c.cc], at: null, signal, limit: 30, loose })).places.filter((p) => loose || fits(q, p)).slice(0, 10))));
@@ -925,11 +926,13 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
    * «Alhanbra»: alguna tienda lo escribe así, y casi seguro que se busca la Alhambra. Entre lo más conocido del mundo, lo que se llama casi igual;
    * de un país con paquete se trae su ficha de allí, que es más completa.
    */
-  const famous = async () => {
-    if (!env.atlas || addressLike || intent.kind !== 'name' || signal?.aborted) return;
-    if (state(false).hits.some((p) => p.quality !== 'partial' && ((p.imp ?? 0) >= 0.5 || (p.quality === 'exact' && near && dist(p.at, near) < 30000)))) return;
+  const famous = async (after?: Promise<unknown>) => {
+    const enough = () => state(false).hits.some((p) => p.quality !== 'partial' && ((p.imp ?? 0) >= 0.5 || (p.quality === 'exact' && near && dist(p.at, near) < 30000)));
+    if (!env.atlas || addressLike || intent.kind !== 'name' || signal?.aborted || enough()) return;
     await ask('lugares', async () => {
       const l = (await env.atlas!.byName(q, { ccs: ['ZZ'], at: null, signal, limit: 12, slip: true })).places.filter((p) => (p.imp ?? 0) >= 0.5 && namesOf(p).some((n) => match(q, n).complete)).slice(0, 3);
+      // Con lo de aquí al lado ya puede haber bastado
+      if (after) { await after; if (enough()) return []; }
       return Promise.all(l.map(async (p) => {
         const cc = countryAt(p.at), own = cc ? await env.atlas!.byName(tokens(p.name), { ccs: [cc], at: p.at, radius: 2000, signal, limit: 4 }).catch(() => null) : null;
         return own?.places.find((x) => dist(x.at, p.at) < 1500 && (x.imp ?? 0) >= 0.35) ?? p;
@@ -1001,7 +1004,12 @@ export async function runSearch(env: Env, text: string, opts: SearchOpts, onProg
   // Una errata en el nombre del pueblo («Borx, Toledo»)
   if (towns && intent.kind === 'name' && !addressLike && !state(false).hits.some((p) => p.quality === 'exact')) townHits(tail && written ? towns.like(written.head, tail.cc!, (at) => (tail!.inside ? tail!.inside(at) : dist(at, tail!.at) < 60000)) : near ? towns.like(intent.text, home, (at) => dist(at, near) < 250000) : []);
 
-  if (opts.deep) { await alike(); await famous(); if (signal?.aborted) return state(true); }
+  if (opts.deep) {
+    if (env.atlas && env.words && intent.kind === 'name' && !addressLike && !written?.country && !state(false).sure) void lands();
+    const close = alike();
+    await Promise.all([close, famous(close)]);
+    if (signal?.aborted) return state(true);
+  }
 
   // 2. Si nada encaja del todo, o Photon no ha contestado: variantes, más radio, el callejero oficial
   // y Nominatim (que tiene lo de OpenStreetMap aunque Photon esté caído)

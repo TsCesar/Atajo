@@ -217,22 +217,24 @@ export class AtlasSet {
    * muy común («farmacia») va recortada en el índice y lo cercano sale de las celdas.
    */
   async byName(q: Tokens, o: { ccs: string[]; at?: LngLat | null; radius?: number; signal?: AbortSignal; limit?: number; layers?: Layer[]; /** aunque alguien se llame justo así, mirar también lo que se escribe casi igual */ slip?: boolean; /** nada lleva todas las palabras: también vale lo que lleve alguna y nada que no se haya pedido */ loose?: boolean }): Promise<{ places: Place[]; missing: string[] }> {
-    const { packs, missing } = await this.packs(o.ccs, o.signal, o.at), out: { p: Place; s: number }[] = [], got = new Set<string>();
+    const { packs, missing } = await this.packs(o.ccs, o.signal, o.at), out: { mk: () => Place; s: number }[] = [], got = new Set<string>();
     await Promise.all(packs.map(async (k) => {
       const words = q.key.filter((w) => !/^\d+$/.test(w)), typed = q.key.some(isTypeWord), seen = new Set<string>();
       let whole = false;
       const add = (name: string, alt: string | undefined, extra: string, mk: () => Place, at: LngLat, imp: number, state: string) => {
-        let m = match(q, name, extra), p: Place | undefined;
+        let m = match(q, name, extra);
         if (alt) for (const a of alt.split('|')) { const x = match(q, a, extra); if (x.score > m.score + 0.01) m = x; }
         for (const w of m.hit) seen.add(w);
         // «Edgware station»: la estación se llama «Edgware» a secas, y cien negocios de Edgware Road la tapaban
-        if (typed && !m.exact && m.inName && typedAs(q, name, (p = mk()).kind ?? '')) m = { ...m, score: Math.max(m.score, 0.97), complete: true };
+        // (con alguna palabra de más ya no puede ser: ni se mira de qué tipo es, que «Farmacia Gran» son siete mil)
+        if (typed && !m.exact && m.inName && !m.spare.length && typedAs(q, name, mk().kind ?? '')) m = { ...m, score: Math.max(m.score, 0.97), complete: true };
         // De algo conocido vale con la mitad de su nombre: «Casa, talleres y museo Plantin» es el Museo Plantin-Moretus
         if (m.score < 0.5 && !(o.loose && m.hit.length && (m.spare.every(isTypeWord) || (imp >= 0.35 && m.spare.length < m.hit.length + 1 && m.hit.some((w) => !isTypeWord(w)))))) return;
         if (m.complete && state !== 'cerrado') whole = true;
         const d = o.at ? dist(o.at, at) : 0;
         const s = m.score * 4 + (m.exact ? 1.2 : 0) + (m.complete ? 1 : 0) + imp * 2 + (o.at ? 1.4 / (1 + d / 20000) + 0.5 / (1 + d / 150000) : 0) - (state === 'cerrado' ? 1.2 : 0);
-        out.push({ p: p ?? mk(), s });
+        // La ficha se monta al final, y solo la de los primeros
+        out.push({ mk, s });
       };
       const rows = (l: NameRow[]) => {
         for (const x of l) {
@@ -270,15 +272,15 @@ export class AtlasSet {
         await Promise.all(cells.map((c) => look(c.layer, c.i)));
       }
       if (!complete && o.at) {
+        // Todas las celdas a la vez: una detrás de otra eran veinticuatro viajes seguidos en «Farmacia Gran» o «Bar Manolo»
         const box = boxAround(o.at, o.radius ?? 12000);
-        for (const layer of o.layers ?? (['servicios', 'comida', 'tiendas', 'turismo', 'alojamiento', 'empresas'] as Layer[])) {
-          const cells = k.file.nearest(await k.file.cellsIn(layer, box, o.signal), 2, () => layer);
-          for (const c of cells) await look(layer, c.i);
-        }
+        await Promise.all((o.layers ?? (['servicios', 'comida', 'tiendas', 'turismo', 'alojamiento', 'empresas'] as Layer[])).map(async (layer) => {
+          await Promise.all(k.file.nearest(await k.file.cellsIn(layer, box, o.signal), 2, () => layer).map((c) => look(layer, c.i)));
+        }));
       }
     }));
     out.sort((a, b) => b.s - a.s);
-    return { places: out.slice(0, o.limit ?? 40).map((x) => x.p), missing };
+    return { places: out.slice(0, o.limit ?? 40).map((x) => x.mk()), missing };
   }
 
   /**

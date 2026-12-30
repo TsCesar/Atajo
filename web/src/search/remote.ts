@@ -13,7 +13,8 @@ import type { ByteSource } from '../atlas/reader.ts';
 import { AtlasSet, type Pack } from '../atlas/set.ts';
 import { WorldWords } from '../atlas/worldwords.ts';
 import { provinceAt } from '../api/spain.ts';
-import { runSearch, type Env, type GetOpts, type Progress } from './engine.ts';
+import { runSearch, understand, type Env, type GetOpts, type Progress } from './engine.ts';
+import type { Intent } from './intent.ts';
 import { learnTongues } from './tongues.ts';
 import { otherNames } from './names.ts';
 import { called, callSpain, Gazetteer, type LocalNames } from './gazetteer.ts';
@@ -43,8 +44,8 @@ export interface Host {
   overpass: Overpass;
 }
 interface Run { t: 'run'; id: number; text: string; near: LngLat | null; deep: boolean; online: boolean; offline: boolean }
-type ToWorker = Run | { t: 'abort'; id: number } | { t: 'online'; v: boolean } | { t: 'ok'; call: number; v: unknown; i?: number } | { t: 'no'; call: number; e: Bad };
-type ToHost = { t: 'ready' } | { t: 'call'; call: number; fn: string; args: unknown[] } | { t: 'stop'; call: number } | { t: 'p'; id: number; p: Progress } | { t: 'end'; id: number; p?: Progress; e?: Bad };
+type ToWorker = Run | { /** solo entender lo escrito */ t: 'read'; id: number; text: string; near: LngLat | null } | { t: 'abort'; id: number } | { t: 'online'; v: boolean } | { t: 'ok'; call: number; v: unknown; i?: number } | { t: 'no'; call: number; e: Bad };
+type ToHost = { t: 'ready' } | { t: 'call'; call: number; fn: string; args: unknown[] } | { t: 'stop'; call: number } | { t: 'p'; id: number; p: Progress } | { t: 'end'; id: number; p?: Progress; e?: Bad } | { t: 'said'; id: number; i?: Intent; e?: Bad };
 interface Bad { name: string; message: string; kind?: string; status?: number }
 const bad = (e: any): Bad => ({ name: String(e?.name ?? 'Error'), message: String(e?.message ?? e), ...(e?.kind ? { kind: e.kind } : {}), ...(e?.status ? { status: e.status } : {}) });
 const good = (b: Bad) => Object.assign(new Error(b.message), b);
@@ -103,6 +104,7 @@ export function serve(port: Port) {
     if (data.t === 'no') return calls.get(data.call)?.no(good(data.e));
     if (data.t === 'online') return void (online = data.v);
     if (data.t === 'abort') { runs.get(data.id)?.abort(); return void runs.delete(data.id); }
+    if (data.t === 'read') { const { id } = data; return void understand(data.text, data.near, load, atlas, undefined, base.names).then((i) => say({ t: 'said', id, i }), (e) => say({ t: 'said', id, e: bad(e) })); }
     const { id, text, near, deep } = data, ctl = new AbortController();
     online = data.online; runs.set(id, ctl);
     const env: Env = data.offline ? { ...base, offline: { search: (q, at) => call('offline', [q, at]) } } : base;
@@ -111,20 +113,25 @@ export function serve(port: Port) {
       .finally(() => runs.delete(id));
   };
   say({ t: 'ready' });
+  // Mientras se escribe la primera búsqueda: las poblaciones, las palabras de cada lengua y las formas de pedir, que solo cuestan la primera vez
+  void load().then((g) => g && understand('karting gp de prueba', null, async () => g, null, undefined, async () => null)).catch(() => {});
 }
 
 // --- en la interfaz ----------------------------------------------------------------------------------------------------------
 export interface Remote {
   /** ya ha contestado: hasta entonces, busca la interfaz */
   ready: boolean;
+  onready?: () => void;
   run(text: string, o: { near: LngLat | null; deep: boolean; signal: AbortSignal; online: boolean; offline: boolean }, onProgress: (p: Progress) => void): Promise<Progress>;
+  /** qué se pide con lo escrito, sin buscarlo */
+  read(text: string, near: LngLat | null): Promise<Intent>;
   online(v: boolean): void;
   /** se ha caído: las búsquedas a medias acaban con error `aparte` y las repite la interfaz */
   close(): void;
 }
 export function connect(port: Port, host: Host): Remote {
   let seq = 0;
-  const runs = new Map<number, { p(p: Progress): void; end(p?: Progress, e?: Bad): void }>(), calls = new Map<number, AbortController>();
+  const runs = new Map<number, { p(p: Progress): void; end(p?: Progress, e?: Bad): void }>(), reads = new Map<number, { ok(i: Intent): void; no(e: Error): void }>(), calls = new Map<number, AbortController>();
   const send = (m: ToWorker, transfer?: Transferable[]) => port.postMessage(m, transfer);
   /** Los bytes que no comparten memoria con nada se entregan; los demás se copian. */
   const bytes = (b: Uint8Array): [Uint8Array, Transferable[]] => (b.byteLength === b.buffer.byteLength ? [b, [b.buffer as ArrayBuffer]] : [b.slice(), []]);
@@ -149,7 +156,8 @@ export function connect(port: Port, host: Host): Remote {
   const me: Remote = {
     ready: false,
     online: (v) => send({ t: 'online', v }),
-    close: () => { me.ready = false; for (const c of calls.values()) c.abort(); calls.clear(); for (const r of [...runs.values()]) r.end(undefined, { name: 'Error', message: msg('buscar.el_buscador_se_ha_parado'), kind: 'aparte' }); runs.clear(); },
+    close: () => { me.ready = false; for (const c of calls.values()) c.abort(); calls.clear(); for (const r of reads.values()) r.no(new Error('aparte')); reads.clear(); for (const r of [...runs.values()]) r.end(undefined, { name: 'Error', message: msg('buscar.el_buscador_se_ha_parado'), kind: 'aparte' }); runs.clear(); },
+    read: (text, near) => new Promise((ok, no) => { const id = ++seq; reads.set(id, { ok, no }); send({ t: 'read', id, text, near }); }),
     run: (text, o, onProgress) => new Promise((ok, no) => {
       const id = ++seq;
       let last: Progress | null = null;
@@ -166,9 +174,10 @@ export function connect(port: Port, host: Host): Remote {
     }),
   };
   port.onmessage = ({ data }: { data: ToHost }) => {
-    if (data.t === 'ready') return void (me.ready = true);
+    if (data.t === 'ready') { me.ready = true; return me.onready?.(); }
     if (data.t === 'p') return runs.get(data.id)?.p(data.p);
     if (data.t === 'end') return runs.get(data.id)?.end(data.p, data.e);
+    if (data.t === 'said') { const r = reads.get(data.id); reads.delete(data.id); return data.i ? r?.ok(data.i) : r?.no(good(data.e!)); }
     if (data.t === 'stop') { calls.get(data.call)?.abort(); return void calls.delete(data.call); }
     const { call, fn, args } = data, ctl = new AbortController();
     calls.set(call, ctl);

@@ -4,12 +4,9 @@
  */
 import { effect } from '@preact/signals';
 import { lang, msg } from '../i18n/index.ts';
-import { findPlace, search } from '../api/search.ts';
-import { atlas } from '../atlas/live.ts';
+import { findPlace, interpret, search } from '../api/search.ts';
 import { view } from '../map/view.ts';
 import { CATEGORIES } from '../search/catalog.ts';
-import { understand } from '../search/engine.ts';
-import { gazetteer } from '../search/gazetteer.ts';
 import type { Intent } from '../search/intent.ts';
 import { title } from '../search/parse.ts';
 import { typeOf } from '../search/words.ts';
@@ -22,7 +19,7 @@ import { destination, directions, me, openCategory, openSights, plan, preOf, say
 import { nav, session } from './nav.ts';
 
 /** Lo escrito, ya entendido, con la posición y el nomenclátor de la app. */
-export const readAsk = (text: string): Promise<Intent> => understand(text, me() ?? (view.map?.getZoom() > 8 ? view.center : null), gazetteer, atlas);
+export const readAsk = (text: string): Promise<Intent> => interpret(text, me() ?? (view.map?.getZoom() > 8 ? view.center : null));
 
 /** ¿Pide un tipo de sitio (y no un nombre o una dirección)? */
 export const isKind = (i: Intent) => i.kind === 'category' && (i.visit || CATEGORIES.some((c) => c.id === i.category));

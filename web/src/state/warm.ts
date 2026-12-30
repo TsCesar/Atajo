@@ -12,7 +12,6 @@ import { view } from '../map/view.ts';
 import { fmtN } from '../nav/phrases.ts';
 import { regionsAt, warmOffline } from '../offline/regions.ts';
 import { warmRules } from '../search/categories.ts';
-import { gazetteer } from '../search/gazetteer.ts';
 import { dist } from '../util/geo.ts';
 import type { LngLat } from '../util/geo.ts';
 import { me } from './app.ts';
@@ -41,7 +40,6 @@ let ready = false;
 export function warmFind(): void {
   packs(true);
   calm(() => {
-    void gazetteer();
     // Las primeras veces cuestan: las reglas de los nombres y los números en español
     if (!ready) { ready = true; calm(() => { fmtN(12345); warmRules(); }); }
   });

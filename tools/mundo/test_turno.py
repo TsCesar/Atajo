@@ -2,7 +2,9 @@
 import datetime, os, sys, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import publicar as P, turno as T
+import turno as T
+
+P = T.P
 
 D = datetime.date.fromisoformat
 HOY = D('2027-03-15')
