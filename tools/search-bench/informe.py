@@ -47,6 +47,7 @@ def calidad(l):
     fila('Tiempo hasta el resultado buscado (mediana)', lambda x: sec([c['ms_util'] for c in x]))
     fila('Tiempo hasta el resultado buscado (percentil 90)', lambda x: sec([c['ms_util'] for c in x], .9))
     fila('Tiempo total (mediana)', lambda x: sec([c['ms'] for c in x])); fila('Tiempo total (percentil 90)', lambda x: sec([c['ms'] for c in x], .9))
+    if all('kb' in x[v] for x in C for v in V): fila('Datos bajados por búsqueda (mediana, sin nada guardado)', lambda x: f"{statistics.median(c['kb'] for c in x):.0f} KB")
     fila('Peticiones por búsqueda (media)', lambda x: f"{statistics.mean(sum(k[0] if isinstance(k, list) else k for k in c['peticiones'].values()) for c in x):.1f}".replace('.', ','))
     fila('Búsquedas con error o sin acabar en 25 s', lambda x: str(sum(bool(c.get('error')) for c in x)))
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tablas de docs/rendimiento.md a partir de docs/rendimiento/<carpeta>/*.json (compare.mjs, idle.mjs y gps.ts).
+"""Tablas de docs/historico/rendimiento-rc4.md a partir de docs/rendimiento/<carpeta>/*.json (compare.mjs, idle.mjs y gps.ts).
 
   rendimiento.py docs/rendimiento/rc4
 """

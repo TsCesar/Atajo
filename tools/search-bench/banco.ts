@@ -56,13 +56,15 @@ async function ask(url: string, o: any, key: string): Promise<Hit> {
 /** Lo que se ha pedido en un caso: la segunda versión encuentra las respuestas, con la demora que tuvieron. */
 class Net {
   counts: Record<string, [number, number]> = {};
+  /** lo que ha bajado, en bytes */
+  bytes = 0;
   memo = new Map<string, Promise<Hit>>();
   async once(url: string, o: any): Promise<Hit> {
     const key = `${url}|${o.body ?? ''}|${o.headers?.Range ?? ''}`, old = this.memo.get(key);
-    if (old) { const h = await old; await wait(h.ms, o.signal); return h; }
+    if (old) { const h = await old; await wait(h.ms, o.signal); this.bytes += h.bytes?.length ?? 0; return h; }
     const p = ask(url, o, key);
     this.memo.set(key, p);
-    return p;
+    const h = await p; this.bytes += h.bytes?.length ?? 0; return h;
   }
 }
 
@@ -124,7 +126,7 @@ const textual = (c: Case, p: Place) => (c.nombre ? new RegExp(c.nombre).test(sin
 
 async function measure(c: Case, v: string, net: Net) {
   const { M, towns, health } = vs[v], ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 25000), t0 = Date.now(), logs: string[] = [];
-  net.counts = {};
+  net.counts = {}; net.bytes = 0;
   const get = async (url: string, o: any = {}) => {
     const h = new URL(url).hostname, n = (net.counts[h] ??= [0, 0]);
     n[0]++;
@@ -176,7 +178,7 @@ async function measure(c: Case, v: string, net: Net) {
     // Un negocio que el registro da por cerrado: no sale, sale marcado como cerrado o (mal) sale como si siguiera abierto
     ...(c.cerrado ? { cerrado: (() => { const p = hits.find((x) => good(c, x)); return !p ? 'no sale' : p.live?.state === 'cerrado' ? 'avisado' : 'como abierto'; })() } : {}),
     ...(E.VER ? { lista: hits.slice(0, +E.VER).map((p) => `${good(c, p) ? '*' : ' '} ${p.name}${p.as ? ` (${p.as})` : ''} | ${p.kind ?? ''} | ${p.address ?? ''} | ${p.at.map((x) => x.toFixed(4)).join(',')} | ${p.quality}${p.away ? ` lejos ${p.away.km}` : ''} | ${p.src?.join('+') ?? ''}`) } : {}),
-    peticiones: Object.fromEntries(Object.entries(net.counts).map(([h, [k, f]]) => [h, f ? [k, f] : k])), fuentes: logs,
+    kb: Math.round(net.bytes / 1024), peticiones: Object.fromEntries(Object.entries(net.counts).map(([h, [k, f]]) => [h, f ? [k, f] : k])), fuentes: logs,
   };
 }
 /**

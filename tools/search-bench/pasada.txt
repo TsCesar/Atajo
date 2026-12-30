@@ -18,4 +18,6 @@
 # Pasada 14 (30/12, RC5): otra vez, con las búsquedas en otros idiomas puestas y con las cuatro regresiones de la 13 corregidas.
 # Pasada 15 (30/12, RC5): lo mismo, después de quitar tiempo: entender lo escrito, leer a la vez lo de alrededor y comparar nombres.
 # Pasada 16 (30/12, RC5): 610 búsquedas nuevas que nadie ha mirado, una sola vez, con el buscador que se entrega.
-casos-rc5-precintado.json 0 700
+# Pasada 17 (30/12, RC5): los 500 conocidos, tras abrir el tercer juego y corregir lo que enseñó (estaciones, aeropuertos, nombres en otras lenguas,
+# erratas con contexto). Desde aquí se cuentan también los datos que baja cada búsqueda.
+casos-500.json 0 500

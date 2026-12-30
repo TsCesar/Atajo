@@ -164,7 +164,7 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
       layout: {
         'icon-image': ['concat', 'poi-', ['get', 'class']] as unknown as Ex, 'icon-size': lin(13, 0.82, 17, 1), 'symbol-sort-key': ['get', 'rank'],
         // El nombre, siempre debajo. Dejar que el motor busque a qué lado cabe (text-variable-anchor) obligaba a recalcular la posición de cada
-        // uno en cada imagen: era el 40 % de lo que cuesta mover el mapa en una ciudad (docs/rendimiento.md)
+        // uno en cada imagen: era el 40 % de lo que cuesta mover el mapa en una ciudad (docs/optimizacion-rc5.md)
         'text-field': NAME, 'text-font': MED, 'text-size': lin(14, 11, 18, 13), 'text-anchor': 'top', 'text-offset': [0, 0.95], 'text-max-width': 8, 'text-line-height': 1.1, 'text-optional': true, 'text-padding': 4, 'icon-padding': 3,
       },
       paint: { ...label, 'text-color': sat ? '#FFFFFF' : (['match', ['get', 'class'], ...GROUP.flatMap(([g, l]) => [l, POI_COLOR[g][o.dark ? 1 : 0]]), POI_COLOR.civic[o.dark ? 1 : 0]] as unknown as Ex) },

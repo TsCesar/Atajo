@@ -127,7 +127,7 @@ if P:
   {bars('Segundos de procesador moviendo el mapa (menos es mejor)', serie('gesture_cpu_s'), leg, '', None, 110, dec=1)}
   {bars('Milisegundos hasta ver la interfaz (menos es mejor)', serie('ui_ms'), leg, '', None, 110)}</div>
   <div class="note">{e(T['lectura_rendimiento'])}</div>
-  <p class="fine">Mediana de {T['vueltas']} vueltas intercaladas. Tablas completas en docs/rendimiento.md. Batería, temperatura y fluidez real necesitan aparatos.</p>''')
+  <p class="fine">Mediana de {T['vueltas']} vueltas intercaladas. Tablas completas en docs/historico/rendimiento-rc4.md. Batería, temperatura y fluidez real necesitan aparatos.</p>''')
 
 G.page(f'''
   <h2>Camino de Google Play</h2>

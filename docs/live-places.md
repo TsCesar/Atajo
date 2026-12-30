@@ -313,16 +313,16 @@ país que no pasa las comprobaciones se queda como estaba. Un «no» de un servi
 ### Registros que solo dan la dirección
 
 Hasta la RC4, un registro sin coordenadas solo servía para confirmar lo que ya se conocía: 24.000 establecimientos de turismo de Castilla y León se quedaban fuera. Ahora se sitúan
-con el callejero abierto ([`direcciones.py`](../tools/atlas/direcciones.py)) y **se publica cómo de fino es el punto**. En España, con los datos del 29 de diciembre de 2026:
+con el callejero abierto ([`direcciones.py`](../tools/atlas/direcciones.py)) y **se publica cómo de fino es el punto**. En España, con los datos publicados el 30 de diciembre de 2026:
 
 | Qué ha pasado con cada establecimiento | Cuántos |
 | --- | ---: |
 | Ya se conocía, y ahora lo confirma un registro oficial | 20.824 |
-| Nuevo, situado en su portal | 3.405 |
-| Nuevo, situado en su calle | 1.665 |
-| Nuevo, situado en su pueblo | 2.046 |
-| Ya estaba con otro nombre | 5.258 |
-| La dirección no se ha podido situar: no se publica | 7.950 |
+| Nuevo, situado en su portal | 3.402 |
+| Nuevo, situado en su calle | 1.664 |
+| Nuevo, situado en su pueblo | 2.857 |
+| Ya estaba con otro nombre | 5.437 |
+| La dirección no se ha podido situar: no se publica | 6.966 |
 
 Los que no están en su portal lo dicen en la ficha, y no se da por exacta la ruta hasta la puerta. Nunca se guarda el nombre del titular ni un local que se llame como él.
 
