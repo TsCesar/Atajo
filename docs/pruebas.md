@@ -2,7 +2,7 @@
 
 Qué se ha ejecutado, con qué resultado y qué no demuestra. Las de la RC3 están en [`historico/pruebas-rc3.md`](historico/pruebas-rc3.md); los casos
 obligatorios, uno a uno, en [`casos-obligatorios.md`](casos-obligatorios.md), y el estado de cada incidencia en
-[`incidencias-rc4.md`](incidencias-rc4.md).
+[`incidencias-rc4.md`](historico/incidencias-rc4.md).
 
 **Ninguna de estas pruebas es física.** Nadie ha usado la RC4 en un teléfono, una tablet, un coche ni un camión. Los protocolos de
 [aparatos](protocolo-dispositivos.md) y de [carretera](protocolo-carretera.md) están **sin ejecutar**. Por eso es una candidata y no una versión estable.

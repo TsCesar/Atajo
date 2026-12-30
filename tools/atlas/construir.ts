@@ -16,7 +16,7 @@ import { SRC, type AtlasPlace, type MuniRow } from '../../web/src/atlas/format.t
 import { layersOf } from '../../web/src/atlas/kinds.ts';
 import { fold } from '../../web/src/search/text.ts';
 import { RULES_V } from '../../web/src/search/categories.ts';
-import { addWikidata, appOf, confirmOfficial, fuse, placeLoose, type Loose, type FusionStats, offEarth, overtureWeight, slim, townNames, uniteSights, uniteTwins, type WdRow, type Work } from './fusion.ts';
+import { addWikidata, appOf, confirmOfficial, fuse, placeLoose, type Loose, type FusionStats, offEarth, overtureWeight, slim, townNames, uniteSights, uniteTwins, villages, type WdRow, type Work } from './fusion.ts';
 import { clean, diff, readState, writeState, type Change, type Row } from './estado.ts';
 import { elsewhere, fromOsmFeature, fromOverture, lines, type Ghost } from './leer.ts';
 import { counts } from './informe.ts';
@@ -128,14 +128,7 @@ if (unplaced.length) log(`Registros sin posición: ${ofi.confirmados} confirman 
 // Los que no se parecen a nada conocido: donde dice su dirección, o en su pueblo, y dicho
 const { sueltos, ...registros } = ofi, puestos: Record<string, unknown> = {};
 if (sueltos.length) {
-  const pueblos = new Map<string, Work[]>(), clave = (n?: string) => fold(n ?? '').replace(/^(.*) (el|la|los|las)$/, '$2 $1');
-  for (const p of places) if (/^place:(village|hamlet|town|isolated_dwelling|suburb|neighbourhood|locality)$/.test(p.cat)) (pueblos.get(clave(p.name)) ?? pueblos.set(clave(p.name), []).get(clave(p.name))!).push(p);
-  const deMuni = (p: Work, town?: string) => clave(p.town) === clave(town?.replace(/\s*\((el|la|los|las)\)$/i, ' $1'));
-  const r = placeLoose(places, sueltos as Loose[], ymNow, (o) => {
-    const town = o.town?.replace(/\s*\((el|la|los|las)\)$/i, ' $1'), l = (pueblos.get(clave((o as Loose).nuc?.replace(/\s*\((el|la|los|las)\)$/i, ' $1') || town)) ?? []).filter((p) => deMuni(p, town) || clave(p.name) === clave(town));
-    // Dos aldeas con el mismo nombre en el mismo municipio: no se sabe cuál es
-    return l.length === 1 ? { at: l[0].at, people: Number(l[0].tags?.population) || undefined } : null;
-  });
+  const r = placeLoose(places, sueltos as Loose[], ymNow, villages(places));
   muni.put(r.puestos); for (const p of r.puestos) places.push(p);
   Object.assign(puestos, { nuevos: r.puestos.length, yaEstaban: r.repetidos, sinSitio: r.sinSitio, ...r.por });
   log(`Registros situados por su dirección: ${JSON.stringify(puestos)}`);

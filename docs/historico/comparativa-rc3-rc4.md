@@ -11,7 +11,7 @@ las de su propio informe o, si pone «hoy», las de su código ejecutado a la ve
 - **Actualizar los lugares** de un país baja solo los cambios: 0,9 MB en vez de 71,7 en Portugal, una semana después.
 - **Mover el mapa** cuesta entre un 14 y un 21 % menos de procesador, y escribir una búsqueda ya no para la pantalla. Medido en un ordenador.
 - **Veinte defectos que también tenía la RC3**, corregidos: listas a medias, cierres de la aplicación, islas sin mapa, el país de al lado vacío, horarios leídos con la hora de otro sitio… Uno a uno, en
-  [`pruebas.md`](pruebas.md#4-lo-que-han-encontrado).
+  [`pruebas.md`](pruebas-rc4.md#4-lo-que-han-encontrado).
 - **Lo que no ha cambiado**: nadie la ha usado en un teléfono, un coche ni un camión.
 
 ## 2. Buscador
@@ -35,7 +35,7 @@ las de su propio informe o, si pone «hoy», las de su código ejecutado a la ve
 | Hasta el resultado buscado, mediana | **0,21 s** | 0,25 s |
 | Peticiones por búsqueda | **17,3** | 35,6 |
 
-Detalle, por países, tipos y fuentes, en [`busqueda.md`](busqueda.md).
+Detalle, por países, tipos y fuentes, en [`busqueda.md`](busqueda-rc4.md).
 
 | Al usarlo | RC3 | RC4 |
 | --- | ---: | ---: |
@@ -60,19 +60,19 @@ Detalle, por países, tipos y fuentes, en [`busqueda.md`](busqueda.md).
 | Zonas de bajas emisiones | 0 | **199, en 19 países** |
 | Países con los límites de velocidad propios de camiones | 0 | **31** |
 
-Qué hay en cada país y qué falta, en [`cobertura-mundial.md`](cobertura-mundial.md).
+Qué hay en cada país y qué falta, en [`cobertura-mundial.md`](../cobertura-mundial.md).
 
 ## 4. Actualización de los datos
 
 | | RC3 | RC4 |
 | --- | --- | --- |
-| Quién la hace | A mano: faltaba permiso para la tarea programada | Una tarea diaria en `main`, autorizada. Ya salta sola; la primera vez que le toca rehacer países es el 4 de enero ([detalle](cambios-github.md#2-la-tarea-programada)) |
+| Quién la hace | A mano: faltaba permiso para la tarea programada | Una tarea diaria en `main`, autorizada. Ya salta sola; la primera vez que le toca rehacer países es el 4 de enero ([detalle](../cambios-github.md#2-la-tarea-programada)) |
 | Lo que baja un teléfono al actualizar Portugal, una semana después | 65,3 MB de 71,7 (91 %) | **0,9 MB** |
 | Lo mismo, cuatro semanas después | 71,1 MB de 71,7 (99 %) | **2,3 MB** |
 | Lo mismo en Luxemburgo, una semana después | 5,1 MB de 5,7 (90 %) | **0,24 MB** |
 | Lo descargado | Se actualiza a mano | Los lugares, solos y con wifi; de los mapas avisa |
 
-La columna de la RC3 es lo que baja su forma de actualizar, medida con los mismos dos ficheros ([`live-places.md`](live-places.md#actualizar-bajando-solo-lo-que-cambia)).
+La columna de la RC3 es lo que baja su forma de actualizar, medida con los mismos dos ficheros ([`live-places.md`](../live-places.md#actualizar-bajando-solo-lo-que-cambia)).
 
 ## 5. Rendimiento
 
@@ -86,7 +86,7 @@ La columna de la RC3 es lo que baja su forma de actualizar, medida con los mismo
 En negrita, la mejor de las dos cuando los intervalos no se cruzan.
 
 Medido en un ordenador sin tarjeta gráfica, las dos versiones alternadas: **compara versiones, no dice cómo irá en un teléfono**. Detalle, en
-[`rendimiento.md`](rendimiento.md).
+[`rendimiento.md`](rendimiento-rc4.md).
 
 ## 6. Funciones
 

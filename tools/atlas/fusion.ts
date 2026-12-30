@@ -484,6 +484,25 @@ export function confirmOfficial(places: W[], official: W[], now: number): { conf
 
 /** Lo que direcciones.py sabe de dónde está un registro sin posición, y el núcleo de población que el propio registro dice. */
 export interface Loose extends W { cerca?: { at: [number, number]; p: 'portal' | 'calle' }; nuc?: string }
+export interface Village { at: [number, number]; people?: number; name?: string }
+const VILLAGE = /^place:(village|hamlet|town|isolated_dwelling|suburb|neighbourhood|locality)$/, RANK = ['place:town', 'place:village', 'place:hamlet', 'place:suburb'];
+/**
+ * El pueblo que dice un registro, entre los de su municipio. Cada registro lo escribe a su manera: «BARRILLOS» es Barrillos de Curueño y «MATA DE CURUEÑO (LA)», La Mata
+ * de Curueño. Vale el que se llama igual y, si no lo hay, el único que lleva todas esas palabras (o al revés). Si puede ser más de uno, no se sabe cuál es.
+ */
+export function villages(places: W[]): (o: Loose) => Village | null {
+  const key = (n?: string) => fold(n ?? '').replace(/^(.*) (el|la|los|las)$/, '$2 $1'), words = (n: string) => n.split(' ').filter((w) => !/^(?:de|del|la|el|los|las|y|do|da|a|o|os|as|l|d|en|i)$/.test(w));
+  const by = new Map<string, { k: string; w: string[]; p: W }[]>();
+  for (const p of places) if (VILLAGE.test(p.cat) && p.town) { const t = key(p.town), k = key(p.name); (by.get(t) ?? by.set(t, []).get(t)!).push({ k, w: words(k), p }); }
+  const rank = (p: W) => { const i = RANK.indexOf(p.cat); return i < 0 ? RANK.length : i; };
+  // El mismo pueblo apuntado dos veces es uno; dos aldeas del mismo nombre a kilómetros, no
+  const only = (l: { p: W }[]) => { if (!l.length) return null; const b = l.slice().sort((x, y) => rank(x.p) - rank(y.p))[0].p; return l.every(({ p }) => meters(p.at, b.at) < 1500) ? b : null; };
+  return (o) => {
+    const l = by.get(key(o.town)) ?? [], k = key(o.nuc || o.town), w = words(k);
+    const same = l.filter((x) => x.k === k), v = same.length ? only(same) : w.length ? only(l.filter((x) => x.w.length && (w.every((y) => x.w.includes(y)) || x.w.every((y) => w.includes(y))))) : null;
+    return v ? { at: v.at, people: Number(v.tags?.population) || undefined, name: v.name } : null;
+  };
+}
 /** Hasta cuántos habitantes, decir «en el pueblo» sirve para llegar. */
 const SMALL_TOWN = 1500;
 /**
@@ -491,13 +510,13 @@ const SMALL_TOWN = 1500;
  * siempre diciendo que la ubicación es aproximada (`atajo:pos`). No se pone si en esa misma puerta ya hay otro del mismo oficio: lo más
  * probable es que sea el mismo con otro nombre, o el que había antes.
  */
-export function placeLoose(places: W[], loose: Loose[], now: number, towns: (o: Loose) => { at: [number, number]; people?: number } | null): { puestos: W[]; repetidos: number; sinSitio: number; por: Record<string, number> } {
+export function placeLoose(places: W[], loose: Loose[], now: number, towns: (o: Loose) => Village | null): { puestos: W[]; repetidos: number; sinSitio: number; por: Record<string, number> } {
   const g = new Grid<W>(), por: Record<string, number> = { portal: 0, calle: 0, pueblo: 0 }, puestos: W[] = [];
   for (const p of places) g.add(p);
   let repetidos = 0, sinSitio = 0;
   for (const o of loose) {
-    let at = o.cerca?.at, pos: string | undefined = o.cerca?.p;
-    if (!at) { const t = towns(o); if (t && (t.people ?? 0) <= SMALL_TOWN) { at = t.at; pos = 'pueblo'; } }
+    let at = o.cerca?.at, pos: string | undefined = o.cerca?.p, village = o.nuc;
+    if (!at) { const t = towns(o); if (t && (t.people ?? 0) <= SMALL_TOWN) { at = t.at; pos = 'pueblo'; village = t.name ?? o.nuc; } }
     if (!at || !pos) { sinSitio++; continue; }
     const kind = groupOf(appOf(o)), wide = pos === 'portal' ? 150 : 400;
     let twin: W | null = null, door = false;
@@ -510,7 +529,7 @@ export function placeLoose(places: W[], loose: Loose[], now: number, towns: (o: 
     if (door) { repetidos++; continue; }
     const { cerca: _c, nuc: _n, ...rest } = o; void _c; void _n;
     const p: W = { ...rest, at, src: SRC.otras, groups: new Set(['registro']), reg: Math.max(0.5, o.conf ?? 0), tags: { ...(o.tags ?? {}), 'atajo:pos': pos } };
-    if (pos === 'pueblo' && o.nuc && fold(o.nuc) !== fold(o.town ?? '')) p.addr = [o.addr, o.nuc].filter(Boolean).join(', ');
+    if (pos === 'pueblo' && village && fold(village) !== fold(o.town ?? '')) p.addr = [o.addr, village].filter(Boolean).join(', ');
     score(p, now); g.add(p); puestos.push(p); por[pos]++;
   }
   return { puestos, repetidos, sinSitio, por };

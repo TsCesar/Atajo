@@ -315,9 +315,14 @@ SOURCES = {'ES': [jcyl, jcyl_museos, catalunya, madrid, barcelona, euskadi, anda
 AQUI = os.path.dirname(os.path.abspath(__file__))
 
 
-def guardado(cmd, nombre, fichero, x):
+def guardado(cmd, nombre, fichero, x, reglas=0):
     """Registro ya leído en la Release «fuentes» (guardado.sh). Fuera de Actions no hay nada guardado."""
-    return bool(os.environ.get('GH_TOKEN')) and subprocess.run([f'{AQUI}/guardado.sh', cmd, nombre, fichero, str(x)]).returncode == 0
+    return bool(os.environ.get('GH_TOKEN')) and subprocess.run([f'{AQUI}/guardado.sh', cmd, nombre, fichero, str(x), str(reglas)]).returncode == 0
+
+
+# Sube cuando de un registro se lee algo que antes no: lo guardado con las reglas de antes no lo tiene. 2 en jcyl: el pueblo, además del municipio
+# (con lo guardado de la RC4, 2.000 bares y casas rurales salían en el centro de su ayuntamiento)
+REGLAS_DE = {'jcyl': 2}
 
 
 # Los que se publican una vez al mes o al semestre no se vuelven a bajar cada semana
@@ -327,7 +332,8 @@ DIAS_DE = {'sirene': 27, 'denue': 60, 'aragon': 25, 'los_angeles': 27, 'canarias
 def leer(s, cc, f, out):
     """Un registro: el guardado si es de esta semana; si no, el de origen; y si no contesta, el último que dio."""
     n = f'of-{cc.lower()}-{s.__name__}'
-    if guardado('baja', n, f, DIAS_DE.get(s.__name__, 6)):
+    reglas = REGLAS_DE.get(s.__name__, 0)
+    if guardado('baja', n, f, DIAS_DE.get(s.__name__, 6), reglas):
         return
     try:
         with open(f, 'w', encoding='utf-8') as g:
@@ -336,7 +342,7 @@ def leer(s, cc, f, out):
                 g.write(json.dumps(p, ensure_ascii=False) + '\n'); k += 1
         if not k:
             raise RuntimeError('ha venido vacío')
-        guardado('sube', n, f, datetime.date.today().isoformat())
+        guardado('sube', n, f, datetime.date.today().isoformat(), reglas)
     except Exception as e:  # noqa: BLE001
         print(s.__name__, 'no disponible:', str(e)[:200], file=sys.stderr)
         if not guardado('baja', n, f, 200):

@@ -2,7 +2,7 @@
 
 Fecha: 28/12/2026. Rama `develop/v2.0-rc4`, creada desde `develop/v2.0-rc3` (`93cb17a`). Lo primero fue medir y revisar la RC3 sin
 cambiar nada; lo que apareció después, al trabajar, está en el apartado 4. La auditoría de la RC3 está en
-[`historico/auditoria-rc3.md`](historico/auditoria-rc3.md).
+[`historico/auditoria-rc3.md`](auditoria-rc3.md).
 
 ## 1. Punto de partida
 
@@ -42,10 +42,10 @@ Son errores de la entrega anterior, encontrados al comprobar sus afirmaciones co
   precintado de 624, de fuentes que Atajo no usaba, y se pasó una sola vez. Como el resultado no llegaba a los objetivos se abrió para saber por
   qué, se corrigió lo que era del buscador y se hizo un segundo juego con la misma receta para medirlo. **Se cuentan los dos resultados.**
 - **Datos aparte del código.** El tamaño no viene de la aplicación (3,7 MB), sino de los mapas. Se pueden servir desde otro sitio cambiando
-  una dirección al compilar ([`google-play.md`](google-play.md)).
+  una dirección al compilar ([`google-play.md`](../google-play.md)).
 - **Probar en Android de verdad** sin aparatos: nueve emuladores en GitHub Actions, de Android 7 a 16.
 - **Nada de pago ni cuentas nuevas.** Lo que no se puede hacer gratis y cumpliendo las condiciones de cada servicio está en
-  [`limitaciones.md`](limitaciones.md).
+  [`limitaciones.md`](../limitaciones.md).
 
 ## 4. Errores de la propia RC4, corregidos antes de entregar
 
@@ -60,6 +60,6 @@ Son errores de la entrega anterior, encontrados al comprobar sus afirmaciones co
 
 ## 5. Qué queda por comprobar
 
-Nada de esto se ha hecho en un teléfono, una tablet, un coche ni un camión. El [protocolo](protocolo-dispositivos.md) dice qué mirar. El
+Nada de esto se ha hecho en un teléfono, una tablet, un coche ni un camión. El [protocolo](../protocolo-dispositivos.md) dice qué mirar. El
 estado de cada incidencia está en [`incidencias-rc4.md`](incidencias-rc4.md) y lo que no se ha podido hacer, en
-[`limitaciones.md`](limitaciones.md).
+[`limitaciones.md`](../limitaciones.md).

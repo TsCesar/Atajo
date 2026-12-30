@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { writePack } from '../../../tools/atlas/paquete.ts';
-import { addWikidata, confirmOfficial, fuse, placeLoose, score, type Loose, type Work } from '../../../tools/atlas/fusion.ts';
+import { addWikidata, confirmOfficial, fuse, placeLoose, villages, score, type Loose, type Work } from '../../../tools/atlas/fusion.ts';
 import { diff, type Row } from '../../../tools/atlas/estado.ts';
 import { SRC, type AtlasPlace } from '../../src/atlas/format.ts';
 import { categoryTest, compileFilter } from '../../src/atlas/kinds.ts';
@@ -469,6 +469,19 @@ test('un registro que tarda en dar de baja suma indicios, pero no confirma ni re
   assert.equal(both[1], 'unico'); assert.ok(both[2] > alone[2], `${both[2]} > ${alone[2]}`);
   // Lo que OpenStreetMap da por cerrado sigue cerrado
   const shut = fuse([], [W('g1', 'Bar Uno', at(0), 'bar', { src: SRC.meta, conf: 0.8, closed: 'cerrado' })], [], [], 202612, [W('s1', 'Bar Uno', at(5), 'amenity:bar', reg())]).places; assert.deepEqual(shut.map((p) => p.state), ['cerrado']);
+});
+
+test('el pueblo que dice un registro: igual, abreviado, con el artículo detrás o apuntado dos veces; si puede ser más de uno, ninguno', () => {
+  const v = (id: string, name: string, at: LngLat, cat = 'place:village', x = {}) => W(id, name, at, cat, { town: 'Santa Colomba de Curueño', ...x });
+  const find = villages([
+    v('v1', 'Santa Colomba de Curueño', [-5.4127, 42.7513], 'place:village', { tags: { population: '120' } }), v('v2', 'Barrillos de Curueño', [-5.3841, 42.7302], 'place:hamlet'), v('v3', 'Barrio de Nuestra Señora', [-5.3776, 42.7078]),
+    v('v4', 'La Mata de Curueño', [-5.40, 42.77]), v('v5', 'La Mata de Curueño', [-5.4001, 42.7702], 'place:locality'), v('v6', 'El Soto de Arriba', [-5.35, 42.70], 'place:locality'), v('v7', 'El Soto de Abajo', [-5.33, 42.68], 'place:locality'),
+    W('x1', 'Barrillos', [-4.9, 42.9], 'place:hamlet', { town: 'Boñar' }), W('x2', 'Barrillos', [-5.384, 42.73], 'amenity:bar', { town: 'Santa Colomba de Curueño' }),
+  ]);
+  const of = (nuc?: string, town = 'Santa Colomba de Curueño') => find({ ...W('r', 'Bar', [0, 0], 'amenity:bar', { town }), nuc } as Loose)?.name ?? null;
+  assert.equal(of('Barrillos'), 'Barrillos de Curueño'); assert.equal(of('Barrio De Nuestra Señora'), 'Barrio de Nuestra Señora');
+  assert.equal(of('Mata De Curueño (La)'), 'La Mata de Curueño', 'dos veces apuntado es uno'); assert.equal(of('Barrillos', 'Boñar'), 'Barrillos', 'el de su municipio');
+  assert.equal(of('Soto'), null, 'el de Arriba o el de Abajo: no se sabe'); assert.equal(of('Villarrasil'), null); assert.equal(of(), 'Santa Colomba de Curueño', 'sin pueblo, la capital del municipio');
 });
 
 test('lo que consta en un registro sin posición y no se conoce: en su portal, en su calle o en su pueblo, y dicho; nunca dos veces', () => {

@@ -28,6 +28,8 @@ una versión nueva, lo siguiente que se lea ya sale de ella.
 | Overture Maps, tema «places» (Meta, Microsoft, Foursquare, AllThePlaces y otros) | Negocios que no están en OpenStreetMap, marcas, teléfonos, webs, si operan o han cerrado | CDLA-Permissive-2.0; Foursquare, Apache-2.0 | Cada mes |
 | Registro de Turismo, monumentos y museos de Castilla y León | Alojamientos, restaurantes, BIC y 172 museos con su horario oficial | CC BY 4.0 | Semanal |
 | Equipamientos, censo de actividades y centros sanitarios de Cataluña | Servicios públicos, turismo y 44.000 locales con rótulo | CC BY 4.0 | A diario |
+| Comercio, servicios, sanidad, farmacias y centros de enseñanza de Castilla y León | Registros con unos 42.000 establecimientos; el de farmacias, sin posición | CC BY 4.0 | Periódica |
+| Navarra, Zaragoza, Comunitat Valenciana, Castellón y Canarias | Comercios, restaurantes, alojamientos y turismo activo, según el sitio | CC BY 4.0; Canarias, reutilizable citando la fuente | Periódica |
 | Hostelería de Aragón | Confirma los que ya se conocen (sin posición) | CC BY 4.0 | Periódica |
 | Farmacias de Lisboa | Farmacias | CC0 | Periódica |
 | Food Standards Agency (Reino Unido) | Restaurantes, pubs y tiendas inspeccionados | Open Government Licence 3.0 | A diario |
@@ -40,6 +42,7 @@ una versión nueva, lo siguiente que se lea ya sale de ella.
 | Puntos de recarga de Alemania (Bundesnetzagentur) | Los públicos, con conectores y potencia | CC BY 4.0 | Mensual |
 | Gasolineras de Italia (Ministero delle Imprese) | Las que están en activo, con su marca | IODL 2.0 | A diario |
 | París, Milán y València | Locales con terraza; bares, restaurantes y tiendas históricas; monumentos | ODbL, CC BY 4.0 y CC BY 4.0 | De diaria a mensual |
+| Los Ángeles (Estados Unidos) | Negocios con licencia en activo. Entrará cuando le toque a Estados Unidos | CC0 | Mensual |
 | San Francisco, Austin y Boston (Estados Unidos) | Comercios y hostelería registrados o inspeccionados | PDDL, dominio público y PDDL | A diario |
 | Melbourne, Buenos Aires y Singapur | Locales del censo de la ciudad; oferta gastronómica; centros de comida | CC BY 4.0, CC BY 2.5 AR y Singapore Open Data Licence | Anual, sin fecha y periódica |
 | Permisos de alimentación de Japón (BODIK) | Restaurantes, cafés y tiendas de los municipios que los publican con su posición | CC BY | Según el municipio |
@@ -305,7 +308,68 @@ entre una y otra. Ahora:
 Cada noche se escribe un informe en la Release `lugares-estado`: países hechos, sitios nuevos, cierres, traslados y lo que ha fallado. Un
 país que no pasa las comprobaciones se queda como estaba. Un «no» de un servidor no se discute: se espera a la siguiente vez.
 
-## 11. Límites
+## 11. Lo nuevo de la RC5
+
+### Registros que solo dan la dirección
+
+Hasta la RC4, un registro sin coordenadas solo servía para confirmar lo que ya se conocía: 24.000 establecimientos de turismo de Castilla y León se quedaban fuera. Ahora se sitúan
+con el callejero abierto ([`direcciones.py`](../tools/atlas/direcciones.py)) y **se publica cómo de fino es el punto**. En España, con los datos del 29 de diciembre de 2026:
+
+| Qué ha pasado con cada establecimiento | Cuántos |
+| --- | ---: |
+| Ya se conocía, y ahora lo confirma un registro oficial | 20.824 |
+| Nuevo, situado en su portal | 3.405 |
+| Nuevo, situado en su calle | 1.665 |
+| Nuevo, situado en su pueblo | 2.046 |
+| Ya estaba con otro nombre | 5.258 |
+| La dirección no se ha podido situar: no se publica | 7.950 |
+
+Los que no están en su portal lo dicen en la ficha, y no se da por exacta la ruta hasta la puerta. Nunca se guarda el nombre del titular ni un local que se llame como él.
+
+### Lo demás que se actualiza solo
+
+En la RC4 se rehacían solos los lugares. Los mapas, las carreteras, las redes entre países, las restricciones de camión y las palabras del buscador se hacían a mano. **Ahora los
+renueva la misma tarea diaria**, sin nada nuevo en `main` y sin coste:
+
+```text
+main: datos-al-dia.yml ─ una vez al día
+  └ atlas.yml ............ lugares: España, Portugal y Andorra cada semana; los demás, cada mes
+      └ otros-datos.yml .. decide qué toca por la edad de lo publicado
+          ├ mundo.yml .... mapas, calles, rutas y búsqueda sin conexión de cada país
+          ├ redes.yml .... carreteras entre países
+          ├ camiones.yml . calendario oficial de restricciones y zonas de bajas emisiones
+          └ palabras.yml . índice mundial de palabras
+```
+
+| Dato | Se rehace | La primera vez |
+| --- | --- | --- |
+| Mapas y rutas de España, Portugal y Andorra | A los 21 días | Hacia el 17 de enero de 2027 |
+| Mapas y rutas de los demás | A los 45 días, hasta seis países o 5 GB al día | Desde el 19 de enero |
+| Redes entre países | A las cuatro semanas | Hacia el 26 de enero |
+| Restricciones de camión | Cada cuatro semanas; en enero y febrero, cada seis días, que es cuando sale el calendario del año | El 4 de enero |
+| Palabras del buscador | A las cuatro semanas | Hacia el 26 de enero |
+
+Lo decide [`turno.py`](../tools/mundo/turno.py) por la edad de lo publicado y no por el día del mes, así que si GitHub se salta una ejecución no se pierde nada: lo que tocaba sale en la
+siguiente.
+
+**Antes de anunciar un mapa se comprueba** ([`publicar.py`](../tools/mundo/publicar.py)), y si algo no cuadra se queda el que había:
+
+- que cada fichero está subido entero, con su tamaño y su SHA-256;
+- que el país no ha encogido: ni ocupa menos del 70 % que antes ni ha perdido más del 40 % de sus zonas;
+- que no va hacia atrás en el tiempo;
+- que lo entiende la versión de la aplicación que lo va a leer.
+
+Se guardan las tres últimas generaciones de cada país. `publicar.py volver <país>` recupera la anterior. Los ficheros que ya no usa nadie se borran a los diez días, y ese borrado solo lo puede hacer la
+tarea oficial, no una prueba. El informe está en la Release [`lugares-estado`](https://github.com/TsCesar/Atajo/releases/tag/lugares-estado) (`informe-mapas.md`).
+
+Se ha ensayado entera con Andorra y San Marino: ocho minutos, los dos países publicados y comprobados
+([ejecución](https://github.com/TsCesar/Atajo/actions/runs/52658786371)). Rehacer el mundo son unas cincuenta horas de cálculo, repartidas en mes y medio.
+
+### Que un sitio de otro nombre no se junte
+
+Dos locales pegados podían acabar en una sola ficha si compartían parte del nombre. Ahora hace falta que coincida lo que los distingue ([`fusion.ts`](../tools/atlas/fusion.ts)).
+
+## 12. Límites
 
 1. **No están todos los negocios.** Los porcentajes medidos, por tipo y por país, están en el informe. Los locales pequeños sin web son lo
    más débil.

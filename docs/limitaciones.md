@@ -1,19 +1,25 @@
-# Limitaciones reales de Atajo 2.0.0-RC4
+# Limitaciones reales de Atajo 2.0.0-RC5
 
-Lo que Atajo no hace, o hace con condiciones, por orden de lo que puede afectar a quien conduce. El estado de cada incidencia está en
-[`incidencias-rc4.md`](incidencias-rc4.md).
+Lo que Atajo no hace, o hace con condiciones, por orden de lo que puede afectar a quien conduce. El estado de cada incidencia está en el
+[registro](incidencias-rc5.md).
 
 ## Lo primero
 
-- **Nadie ha usado esta versión en un teléfono, una tablet, un coche ni un camión.** Se ha probado con pruebas automáticas, en un Android
-  simulado, en emuladores de Android 7 a 16 y con los datos publicados. Hasta pasar los protocolos de [aparatos](protocolo-dispositivos.md) y
-  de [carretera](protocolo-carretera.md) no es una versión estable.
+- **Nadie ha usado esta versión en un aparato.** La RC4 se probó en una tablet y salieron 33 incidencias. La RC5 las aborda y pasa sus pruebas automáticas,
+  también en emuladores de Android 7 a 16, pero los emuladores ya dijeron antes que estaba bien algo que no lo estaba. Hasta pasar el
+  [protocolo de la RC5](protocolo-rc5.md) y el [de carretera](protocolo-carretera.md) no es una versión estable.
+- **La posible pérdida larga de GPS sin internet no se ha podido reproducir.** Se han corregido tres causas que podían provocarla y la aplicación apunta cómo va la
+  señal, para poder saberlo la próxima vez que pase.
 - **Las señales mandan.** Los límites, las prohibiciones y los sentidos salen de datos abiertos que pueden estar incompletos.
 
 ## Buscador
 
-- No encuentra lo que no está en ningún dato abierto. Lo más flojo son los negocios pequeños sin web y los países con pocos datos. Las
-  cifras, por país y tipo de búsqueda, en [`busqueda.md`](busqueda.md).
+- **No encuentra lo que no está en ningún dato abierto.** El bar «El Gato Negro» de Barrillos de Curueño, del encargo, no consta en ninguno: salen los bares del pueblo
+  que sí constan. Lo más flojo son los negocios pequeños sin web y los países con pocos datos. Las cifras, en [`busqueda.md`](busqueda.md).
+- «Karting GP León» no consta con ese nombre. Sale el karting que hay al lado, y se dice que no es el nombre que se ha escrito.
+- No usa Google ni ningún buscador comercial: los que lo permiten cobran, y los demás lo prohíben.
+- Un registro oficial que da la dirección y no el punto se sitúa por su portal, por su calle o por su pueblo, y la ficha dice cuál de las tres.
+- En otros idiomas entiende los tipos de sitio y las formas de pedir más corrientes. La jerga solo está trabajada en español.
 - Una cadena con varios locales en la misma ciudad sale entera, y el primero puede no ser el que se buscaba.
 - Cuando hay varios sitios con el mismo nombre, o el único está lejos y casi nadie lo conoce, enseña la lista en vez de abrir uno. Son unas
   pocas pulsaciones más, a cambio de no llevar a otro sitio.
@@ -28,9 +34,8 @@ Lo que Atajo no hace, o hace con condiciones, por orden de lo que puede afectar 
 
 - **No están todos**, ni en España ni fuera.
 - Un cierre reciente tarda en verse. En Madrid, donde hay un censo oficial al día, se corrige antes.
-- La tarea que los actualiza está en `main` y ya salta sola, pero aún no le ha tocado rehacer ningún país: España, Portugal y Andorra, el 4 de enero, y después cada
-  semana; los demás, una vez al mes ([cómo comprobarlo](cambios-github.md#2-la-tarea-programada)). **Los mapas y las rutas no**: se rehacen a mano, porque son más de cien
-  gigas.
+- La tarea diaria rehace España, Portugal y Andorra cada semana y los demás países una vez al mes. GitHub no garantiza la hora: la primera vez la lanzó con casi
+  ocho horas de retraso.
 - Los registros oficiales cubren 14 países, y en casi todos solo una ciudad o una actividad. De otros 49, en África, solo los centros públicos de salud, y son de
   2019.
 - Los avisos de los usuarios se quedan en su teléfono: el servidor para compartirlos existe y no está desplegado.
@@ -49,6 +54,8 @@ Lo que Atajo no hace, o hace con condiciones, por orden de lo que puede afectar 
 
 ## Mapas y rutas sin conexión
 
+- Hay mapas de 239 países y territorios. Falta la isla Bouvet, sin habitantes ni datos. De los Territorios Australes Franceses solo están las Islas Dispersas.
+- **Los mapas ya se rehacen solos, pero despacio**: hasta seis países al día. Dar la vuelta al mundo lleva mes y medio.
 - El mar se cruza en ferri solo si están descargadas las zonas de los dos puertos. No sabe horarios, esperas, precios ni si hay plaza.
 - Entre países sin conexión se va por 30 redes de carreteras principales. Un viaje que cruce tres o cuatro países que no están juntos en
   ninguna no se calcula. Las parejas que hay, en [`cobertura-mundial.md`](cobertura-mundial.md).
@@ -89,8 +96,12 @@ Lo que Atajo no hace, o hace con condiciones, por orden de lo que puede afectar 
 
 ## Rendimiento
 
-- Las medidas se hacen en un ordenador sin tarjeta gráfica: sirven para comparar versiones, no dicen los fotogramas por segundo de un
-  teléfono ([`rendimiento.md`](rendimiento.md)).
+- Las medidas se hacen en un ordenador sin tarjeta gráfica y en emuladores que dibujan con el procesador: sirven para comparar versiones, no dicen los fotogramas por
+  segundo de un teléfono ([`optimizacion-rc5.md`](optimizacion-rc5.md)).
+- La batería y la temperatura **no se han medido**: hace falta un aparato.
+- En una gráfica muy lenta la aplicación baja la resolución del mapa al abrirse por primera vez, y se queda así: se ve menos fino y se mueve mejor. Se puede cambiar en Ajustes ›
+  Almacenamiento y rendimiento.
+- La aplicación ocupa 6 MB, dos más que la RC4: son los idiomas y las palabras del buscador.
 - Sin WebGL 2 el mapa usa un motor anterior, más sencillo: en él los rótulos en árabe y en hebreo salen con las letras sueltas. Sin ningún WebGL no hay
   mapa.
 
@@ -99,7 +110,7 @@ Lo que Atajo no hace, o hace con condiciones, por orden de lo que puede afectar 
 - Android 7.0 o posterior, con un WebView de finales de 2021 o más nuevo (versión 94). Con uno viejo lo explica y no arranca.
 - No hay Android Auto, iPhone ni CarPlay ([`plataformas.md`](plataformas.md)).
 - El dictado depende del reconocimiento de voz del teléfono.
-- Interfaz en español y unidades métricas.
+- **La aplicación está en nueve idiomas, y solo el español lo ha revisado alguien que lo hable** ([inventario](idiomas.md)). Falta la mayoría de los idiomas del mundo.
 - La compilación con Gradle no está verificada; la verificada es `android/build.sh`.
 
 ## Servicios de terceros

@@ -4,4 +4,5 @@
 # Lote 32 (29/12/2026): lo más conocido del mundo, ya sin los montes de Marte y de la Luna ni el aeropuerto de Papá Noel.
 # Lote 33 (29/12/2026): ensayo de lo que hará sola la tarea del 4 de enero, con las herramientas definitivas y dos de sus tres países.
 # Lote 34 (29/12/2026): RC5, registros que faltaban en España (espana.py) y los que solo dan la dirección, situados con el callejero (direcciones.py).
+# Lote 35 (30/12/2026): RC5, cada bar y cada casa rural en su pueblo y no en la capital de su municipio (el registro guardado no lo decía).
 ES

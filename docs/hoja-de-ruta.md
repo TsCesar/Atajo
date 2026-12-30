@@ -1,6 +1,6 @@
 # Hoja de ruta tras la RC4
 
-Por orden. Cada punto dice qué hace falta para empezarlo. Lo que ya está hecho se ve en [`incidencias-rc4.md`](incidencias-rc4.md).
+Por orden. Cada punto dice qué hace falta para empezarlo. Lo que ya está hecho se ve en [`incidencias-rc4.md`](historico/incidencias-rc4.md).
 
 ## 1. Antes de llamarla estable
 
