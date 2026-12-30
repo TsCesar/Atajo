@@ -1,13 +1,13 @@
 {
  "name": "ventanas-movil-android15-rc5",
  "sdk": 35,
- "min": 2.6,
+ "min": 2.3,
  "webview": "124.0.6367.219",
  "rows": [
   {
    "title": "recién abierta",
-   "s": 4.488,
-   "ms": 809,
+   "s": 2.56,
+   "ms": 300,
    "bien": true,
    "bad": [],
    "m": {
@@ -30,7 +30,7 @@
     "pip": false,
     "sat": "24px",
     "sab": "24px",
-    "t": 16274,
+    "t": 15403,
     "lost": 0,
     "back": 0,
     "sign": false,
@@ -44,12 +44,12 @@
    },
    "seen": [],
    "foto": "resultados/ventanas-movil-android15-rc5-01-abierta.png",
-   "detalle": 0.0628
+   "detalle": 0.0957
   },
   {
    "title": "cambia el tamaño de la pantalla (de plegada a desplegada, o al arrastrar el borde de una ventana)",
-   "s": 6.767,
-   "ms": 1278,
+   "s": 9.457,
+   "ms": 1298,
    "bien": true,
    "bad": [],
    "m": {
@@ -65,14 +65,14 @@
      915
     ],
     "buf": [
-     445,
-     988
+     618,
+     1373
     ],
     "vis": "visible",
     "pip": false,
     "sat": "24px",
     "sab": "24px",
-    "t": 24120,
+    "t": 25397,
     "lost": 0,
     "back": 0,
     "sign": false,
@@ -86,15 +86,15 @@
    },
    "seen": [
     [
-     202,
+     338,
      "la página cree medir 321 de ancho y la ventana mide 411"
     ]
    ],
    "foto": "resultados/ventanas-movil-android15-rc5-03-como-antes.png",
-   "detalle": 0.0627,
-   "info": "más pequeña: 643 ms; como antes: 1278 ms",
+   "detalle": 0.0989,
+   "info": "más pequeña: 3717 ms; como antes: 1298 ms",
    "a": {
-    "ms": 643,
+    "ms": 3717,
     "bien": true,
     "bad": [],
     "m": {
@@ -110,14 +110,14 @@
       640
      ],
      "buf": [
-      347,
-      691
+      482,
+      960
      ],
      "vis": "visible",
      "pip": false,
      "sat": "24px",
      "sab": "24px",
-     "t": 21603,
+     "t": 22546,
      "lost": 0,
      "back": 0,
      "sign": false,
@@ -131,18 +131,18 @@
     },
     "seen": [
      [
-      303,
-      "la página cree medir 412 de ancho y la ventana mide 321"
+      2953,
+      "el mapa sale deformado (1.93 y 2.15)"
      ]
     ],
     "foto": "resultados/ventanas-movil-android15-rc5-02-mas-pequena.png",
-    "detalle": 0.0734
+    "detalle": 0.1202
    }
   },
   {
    "title": "se gira, y se vuelve a girar",
-   "s": 6.865,
-   "ms": 1010,
+   "s": 8.864,
+   "ms": 1697,
    "bien": true,
    "bad": [],
    "m": {
@@ -158,14 +158,14 @@
      915
     ],
     "buf": [
-     445,
-     988
+     618,
+     1373
     ],
     "vis": "visible",
     "pip": false,
     "sat": "24px",
     "sab": "24px",
-    "t": 32282,
+    "t": 33412,
     "lost": 0,
     "back": 0,
     "sign": false,
@@ -179,15 +179,15 @@
    },
    "seen": [
     [
-     251,
+     947,
      "la página cree medir 915 de ancho y la ventana mide 411"
     ]
    ],
    "foto": "resultados/ventanas-movil-android15-rc5-05-de-pie.png",
-   "detalle": 0.0389,
-   "info": "tumbada: 852 ms; de pie: 1010 ms",
+   "detalle": 0.0526,
+   "info": "tumbada: 1530 ms; de pie: 1697 ms",
    "a": {
-    "ms": 852,
+    "ms": 1530,
     "bien": true,
     "bad": [],
     "m": {
@@ -203,14 +203,14 @@
       412
      ],
      "buf": [
-      988,
-      445
+      1373,
+      618
      ],
      "vis": "visible",
      "pip": false,
      "sat": "24px",
      "sab": "24px",
-     "t": 28622,
+     "t": 29641,
      "lost": 0,
      "back": 0,
      "sign": false,
@@ -224,18 +224,22 @@
     },
     "seen": [
      [
-      452,
+      551,
       "la página cree medir 412 de ancho y la ventana mide 914"
+     ],
+     [
+      1021,
+      "el mapa sale deformado (0.68 y 3.33)"
      ]
     ],
     "foto": "resultados/ventanas-movil-android15-rc5-04-tumbada.png",
-    "detalle": 0.0402
+    "detalle": 0.0481
    }
   },
   {
    "title": "minimizar sin ruta diez segundos, y volver",
-   "s": 12.967,
-   "ms": 2268,
+   "s": 14.049,
+   "ms": 3271,
    "bien": true,
    "bad": [],
    "m": {
@@ -251,14 +255,14 @@
      915
     ],
     "buf": [
-     445,
-     988
+     618,
+     1373
     ],
     "vis": "visible",
     "pip": false,
     "sat": "24px",
     "sab": "24px",
-    "t": 45684,
+    "t": 48329,
     "lost": 0,
     "back": 0,
     "sign": false,
@@ -272,14 +276,14 @@
    },
    "seen": [],
    "foto": "resultados/ventanas-movil-android15-rc5-06-vuelve.png",
-   "detalle": 0.0627,
+   "detalle": 0.099,
    "recargada": false,
    "info": "la misma página; gráfica perdida 0 veces"
   },
   {
    "title": "minimizar sin ruta, con Android pidiendo memoria, y volver",
-   "s": 15.743,
-   "ms": 3167,
+   "s": 17.195,
+   "ms": 4421,
    "bien": true,
    "bad": [],
    "m": {
@@ -295,14 +299,14 @@
      915
     ],
     "buf": [
-     445,
-     988
+     618,
+     1373
     ],
     "vis": "visible",
     "pip": false,
     "sat": "24px",
     "sab": "24px",
-    "t": 61176,
+    "t": 65275,
     "lost": 0,
     "back": 0,
     "sign": false,
@@ -316,67 +320,14 @@
    },
    "seen": [],
    "foto": "resultados/ventanas-movil-android15-rc5-07-vuelve-memoria.png",
-   "detalle": 0.0645,
+   "detalle": 0.0991,
    "recargada": false,
    "info": "la misma página; gráfica perdida 0 veces"
   },
   {
    "title": "se empieza una ruta",
-   "s": 30.026,
-   "bien": false,
-   "bad": [
-    "page.waitForSelector: Timeout 30000ms exceeded."
-   ]
-  },
-  {
-   "title": "minimizar en ruta: la ventana flotante se ajusta sola",
-   "s": 9.665,
-   "ms": 25,
-   "bien": false,
-   "bad": [
-    "no hay ventana flotante"
-   ],
-   "m": {
-    "w": 412,
-    "h": 915,
-    "dpr": 2.625,
-    "app": [
-     412,
-     915
-    ],
-    "css": [
-     412,
-     915
-    ],
-    "buf": [
-     445,
-     988
-    ],
-    "vis": "visible",
-    "pip": false,
-    "sat": "24px",
-    "sab": "24px",
-    "t": 102213,
-    "lost": 0,
-    "back": 0,
-    "sign": false,
-    "eta": ""
-   },
-   "f": {
-    "x": 0,
-    "y": 0,
-    "w": 1080,
-    "h": 2400
-   },
-   "seen": [],
-   "foto": "resultados/ventanas-movil-android15-rc5-09-flotante.png",
-   "detalle": 0.1794,
-   "info": "SIN ventana flotante de 1080×2400 píxeles; sigue en ruta: false"
-  },
-  {
-   "title": "y tocándola",
-   "s": 2.771,
-   "ms": 25,
+   "s": 20.256,
+   "ms": 110,
    "bien": true,
    "bad": [],
    "m": {
@@ -392,18 +343,18 @@
      915
     ],
     "buf": [
-     445,
-     988
+     618,
+     1373
     ],
     "vis": "visible",
     "pip": false,
     "sat": "24px",
     "sab": "24px",
-    "t": 105003,
+    "t": 86901,
     "lost": 0,
     "back": 0,
-    "sign": false,
-    "eta": ""
+    "sign": true,
+    "eta": "08:33 17 min 4,8 km"
    },
    "f": {
     "x": 0,
@@ -412,18 +363,106 @@
     "h": 2400
    },
    "seen": [],
+   "foto": "resultados/ventanas-movil-android15-rc5-08-en-ruta.png",
+   "detalle": 0.1385
+  },
+  {
+   "title": "minimizar en ruta: la ventana flotante se ajusta sola",
+   "s": 6.225,
+   "ms": 1084,
+   "bien": true,
+   "bad": [],
+   "m": {
+    "w": 231,
+    "h": 307,
+    "dpr": 2.625,
+    "app": [
+     231,
+     307
+    ],
+    "css": [
+     231,
+     307
+    ],
+    "buf": [
+     347,
+     461
+    ],
+    "vis": "visible",
+    "pip": true,
+    "sat": "0px",
+    "sab": "0px",
+    "t": 93068,
+    "lost": 0,
+    "back": 0,
+    "sign": true,
+    "eta": "08:3417 min4,8 km"
+   },
+   "f": {
+    "x": 434,
+    "y": 1026,
+    "w": 604,
+    "h": 805
+   },
+   "seen": [
+    [
+     729,
+     "la página cree medir 412 de ancho y la ventana mide 230"
+    ]
+   ],
+   "foto": "resultados/ventanas-movil-android15-rc5-09-flotante.png",
+   "detalle": 0.077,
+   "info": "ventana flotante de 604×805 píxeles; sigue en ruta: true"
+  },
+  {
+   "title": "y tocándola",
+   "s": 4.156,
+   "ms": 202,
+   "bien": true,
+   "bad": [],
+   "m": {
+    "w": 231,
+    "h": 307,
+    "dpr": 2.625,
+    "app": [
+     231,
+     307
+    ],
+    "css": [
+     231,
+     307
+    ],
+    "buf": [
+     347,
+     461
+    ],
+    "vis": "visible",
+    "pip": true,
+    "sat": "0px",
+    "sab": "0px",
+    "t": 96693,
+    "lost": 0,
+    "back": 0,
+    "sign": true,
+    "eta": "08:3417 min4,8 km"
+   },
+   "f": {
+    "x": 434,
+    "y": 1026,
+    "w": 604,
+    "h": 805
+   },
+   "seen": [],
    "foto": "resultados/ventanas-movil-android15-rc5-10-flotante-tocada.png",
-   "detalle": 0.1794,
-   "info": "1080×2400 píxeles"
+   "detalle": 0.0581,
+   "info": "604×805 píxeles"
   },
   {
    "title": "volver a la aplicación desde la ventana flotante",
-   "s": 1.889,
-   "ms": 1384,
-   "bien": false,
-   "bad": [
-    "ha perdido la ruta"
-   ],
+   "s": 3.467,
+   "ms": 2851,
+   "bien": true,
+   "bad": [],
    "m": {
     "w": 412,
     "h": 915,
@@ -437,18 +476,18 @@
      915
     ],
     "buf": [
-     445,
-     988
+     618,
+     1373
     ],
     "vis": "visible",
     "pip": false,
     "sat": "24px",
     "sab": "24px",
-    "t": 106959,
+    "t": 101053,
     "lost": 0,
     "back": 0,
-    "sign": false,
-    "eta": ""
+    "sign": true,
+    "eta": "08:34 17 min 4,8 km"
    },
    "f": {
     "x": 0,
@@ -456,20 +495,27 @@
     "w": 1080,
     "h": 2400
    },
-   "seen": [],
+   "seen": [
+    [
+     86,
+     "la página cree medir 231 de ancho y la ventana mide 411"
+    ],
+    [
+     573,
+     "el mapa sale deformado (0.84 y 0.50)"
+    ]
+   ],
    "foto": "resultados/ventanas-movil-android15-rc5-11-vuelve-de-flotante.png",
-   "detalle": 0.0507,
+   "detalle": 0.062,
    "recargada": false,
    "info": "la misma página; gráfica perdida 0 veces"
   },
   {
    "title": "en ruta, pantalla apagada quince segundos y encendida",
-   "s": 16.442,
-   "ms": 850,
-   "bien": false,
-   "bad": [
-    "ha perdido la ruta"
-   ],
+   "s": 18.564,
+   "ms": 2716,
+   "bien": true,
+   "bad": [],
    "m": {
     "w": 412,
     "h": 915,
@@ -483,18 +529,18 @@
      915
     ],
     "buf": [
-     445,
-     988
+     618,
+     1373
     ],
     "vis": "visible",
     "pip": false,
     "sat": "24px",
     "sab": "24px",
-    "t": 123739,
+    "t": 119619,
     "lost": 0,
     "back": 0,
-    "sign": false,
-    "eta": ""
+    "sign": true,
+    "eta": "08:34 17 min 4,8 km"
    },
    "f": {
     "x": 0,
@@ -504,14 +550,14 @@
    },
    "seen": [],
    "foto": "resultados/ventanas-movil-android15-rc5-12-encendida.png",
-   "detalle": 0.0507,
+   "detalle": 0.0901,
    "recargada": false,
    "info": "la misma página; gráfica perdida 0 veces"
   },
   {
    "title": "pantalla partida o ventana libre",
-   "s": 27.366,
-   "ms": 26,
+   "s": 12.065,
+   "ms": 69,
    "bien": true,
    "bad": [],
    "m": {
@@ -527,14 +573,14 @@
      412
     ],
     "buf": [
-     249,
-     445
+     347,
+     618
     ],
     "vis": "visible",
     "pip": false,
     "sat": "0px",
     "sab": "0px",
-    "t": 149446,
+    "t": 129598,
     "lost": 0,
     "back": 0,
     "sign": false,
@@ -548,8 +594,8 @@
    },
    "seen": [],
    "foto": "resultados/ventanas-movil-android15-rc5-13-ventana-libre.png",
-   "detalle": 0.0831,
-   "info": "antes 604×1080, ahora 604×1080 en 26 ms y 604×1080 en 32 ms "
+   "detalle": 0.1799,
+   "info": "antes 604×1080, ahora 604×1080 en 69 ms y 604×1080 en 58 ms "
   }
  ]
 }

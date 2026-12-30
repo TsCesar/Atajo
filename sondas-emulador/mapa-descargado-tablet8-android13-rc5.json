@@ -1,5 +1,102 @@
 {
  "name": "mapa-descargado-tablet8-android13-rc5",
  "sdk": 33,
- "error": "page.click: Timeout 20000ms exceeded."
+ "zonas": [
+  {
+   "id": "ad-andorra",
+   "ficheros": {
+    "map.pmtiles": 3176759,
+    "routing.bin.gz": 1530546,
+    "search.json.gz": 59425
+   }
+  },
+  {
+   "id": "lugares-ad",
+   "ficheros": {
+    "lugares.atl": 640792,
+    "cambios.atl": 66631
+   }
+  }
+ ],
+ "trozo": {
+  "principio": {
+   "cabecera": {
+    "estado": 200,
+    "bytes": 3176759,
+    "primeros": [
+     80,
+     77,
+     84,
+     105,
+     108,
+     101
+    ]
+   },
+   "direccion": {
+    "estado": 200,
+    "bytes": 1000,
+    "primeros": [
+     80,
+     77,
+     84,
+     105,
+     108,
+     101
+    ]
+   }
+  },
+  "medio": {
+   "cabecera": {
+    "estado": 200,
+    "bytes": 2676759,
+    "primeros": [
+     143,
+     103,
+     26,
+     69,
+     139,
+     227
+    ]
+   },
+   "direccion": {
+    "estado": 200,
+    "bytes": 1000,
+    "primeros": [
+     143,
+     103,
+     26,
+     69,
+     139,
+     227
+    ]
+   }
+  },
+  "dentro": {
+   "cabecera": {
+    "estado": 200,
+    "bytes": 3176359,
+    "primeros": [
+     205,
+     105,
+     31,
+     162,
+     110,
+     250
+    ]
+   },
+   "direccion": {
+    "estado": 200,
+    "bytes": 1000,
+    "primeros": [
+     205,
+     105,
+     31,
+     162,
+     110,
+     250
+    ]
+   }
+  }
+ },
+ "error": "page.waitForSelector: Target page, context or browser has been closed"
 }

@@ -89,7 +89,7 @@
    }
   }
  },
- "abre": 8974,
+ "abre": 8575,
  "consola": [
   "Failed to load resource: net::ERR_FAILED",
   "Failed to load resource: net::ERR_FAILED",
@@ -98,7 +98,7 @@
  ],
  "dibujo": 0.0544,
  "farmacias": {
-  "ms": 3262,
+  "ms": 3913,
   "n": 26,
   "primera": "Guitart"
  }
