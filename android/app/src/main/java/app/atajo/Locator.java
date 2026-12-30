@@ -256,6 +256,7 @@ final class Locator implements LocationListener, SensorEventListener {
         nudgedAt = now;
         nudges++;
         Log.w(MainActivity.TAG, "el GPS lleva " + quiet / 1000 + " s callado con " + strong + " satélites a la vista: se le vuelve a pedir");
+        MainActivity.emit("nudge", String.valueOf(quiet / 1000));
         lm.removeUpdates(this);
         if (mute) satellites(false);
         subscribe();
@@ -412,8 +413,10 @@ final class Locator implements LocationListener, SensorEventListener {
         boolean mock = Build.VERSION.SDK_INT >= 31 ? l.isMock() : l.isFromMockProvider();
         String src = l.getProvider() == null ? "?" : l.getProvider();
         declination = new GeomagneticField((float) l.getLatitude(), (float) l.getLongitude(), (float) l.getAltitude(), t).getDeclination();
-        MainActivity.emit("loc", String.format(Locale.US, "{\"lat\":%.7f,\"lng\":%.7f,\"acc\":%.1f,\"speed\":%.2f,\"brg\":%.1f,\"t\":%d,\"src\":\"%s\",\"old\":%b,\"mock\":%b}",
-                l.getLatitude(), l.getLongitude(), accuracy(l), speed, brg, t, src.replaceAll("[^a-z]", ""), old, mock));
+        // Lo que se le ha corregido al reloj del receptor, para el diagnóstico
+        long late = Math.max(0, at - l.getElapsedRealtimeNanos() / 1000000) / 1000;
+        MainActivity.emit("loc", String.format(Locale.US, "{\"lat\":%.7f,\"lng\":%.7f,\"acc\":%.1f,\"speed\":%.2f,\"brg\":%.1f,\"t\":%d,\"src\":\"%s\",\"old\":%b,\"mock\":%b,\"late\":%d}",
+                l.getLatitude(), l.getLongitude(), accuracy(l), speed, brg, t, src.replaceAll("[^a-z]", ""), old, mock, late));
     }
 
     @Override

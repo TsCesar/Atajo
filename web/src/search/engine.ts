@@ -17,7 +17,7 @@ import type { AtlasMuni, AtlasSet } from '../atlas/set.ts';
 import type { WorldWords } from '../atlas/worldwords.ts';
 import type { Gazetteer, Tail, Town } from './gazetteer.ts';
 import { countriesAround, countryAbroad, countryAt, countryName, countryNamed } from '../api/world.ts';
-import { officialGeocoder } from './official.ts';
+import { CARTO, officialGeocoder } from './official.ts';
 import { discover } from './discover.ts';
 
 /**
@@ -125,7 +125,6 @@ export interface TailPlace {
 }
 
 export const PHOTON = 'https://photon.komoot.io';
-export const CARTO = 'https://www.cartociudad.es/geocoder/api/geocoder';
 export const NOMINATIM = 'https://nominatim.openstreetmap.org';
 
 const reachOf = (pop: number) => Math.min(30000, Math.max(5000, 9000 * Math.sqrt(pop / 1e6)));

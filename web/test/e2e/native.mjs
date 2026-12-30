@@ -92,8 +92,15 @@ await test('primer arranque, permiso y posición', all, async (x) => {
   await x.sys('back'); await until(x, (s) => s.log.includes('a segundo plano'), 'salir con atrás');
   for (const q of x.seen) if (!/tiles/.test(q.url)) assert.match(q.ua, /^Atajo\/1\.0/);
 });
-await test('denegar el permiso dos veces lleva a los ajustes de la app', (s) => s === 35, async (x) => {
-  await x.open(); await x.p.click('text=Permitir ubicación'); await wait(150); await x.sys('answer', { ok: 0 }); await x.p.waitForSelector('.card-loc'); await x.p.click('text=Permitir ubicación'); await wait(200); const s = await x.sys('state'); assert.equal(s.requested, ''); assert.ok(s.log.some((l) => /APPLICATION_DETAILS_SETTINGS package:app.atajo/.test(l)), s.log.join('|'));
+await test('permiso: denegarlo dos veces lleva a los ajustes de la app; cerrar el aviso sin contestar, no; y si Android ya no lo enseña, se va directamente', (s) => [24, 30, 35].includes(s), async (x) => {
+  await x.open(); const pide = async () => { await x.p.click('text=Permitir ubicación'); await wait(250); return x.sys('state'); }, contesta = async (q) => { await x.sys('tiempo', { s: 3 }); await x.sys('answer', q); await x.p.waitForSelector('.card-loc'); return x.sys('state'); }, ajustes = (s) => s.log.filter((l) => /APPLICATION_DETAILS_SETTINGS package:app.atajo/.test(l)).length;
+  // Lo quita el sistema, o se cierra tocando fuera: no es un «no», y la próxima vez se vuelve a enseñar
+  assert.match((await pide()).requested, /FINE_LOCATION/); await contesta({ cancel: 1 }); assert.match((await pide()).requested, /FINE_LOCATION/, 'cancelado'); assert.equal(ajustes(await contesta({ fuera: 1 })), 0); assert.match((await pide()).requested, /FINE_LOCATION/, 'cerrado sin contestar');
+  // Un «no» se puede cambiar; con dos, Android ya no enseña el aviso y solo queda ir a los ajustes
+  assert.equal(ajustes(await contesta({ ok: 0 })), 0); assert.match((await pide()).requested, /FINE_LOCATION/, 'tras el primer no'); assert.equal(ajustes(await contesta({ ok: 0 })), 0, 'acaba de decir que no: no se le lleva a ninguna parte');
+  const s = await pide(); assert.equal(s.requested, ''); assert.equal(ajustes(s), 1, s.log.join('|'));
+  // Denegado de antes (se ha borrado lo guardado): Android contesta en el acto y sin enseñar nada, así que se va a los ajustes a la primera
+  await x.sys('olvida', { k: 'asked' }); assert.match((await pide()).requested, /FINE_LOCATION/); await x.sys('answer', { ok: 0 }); await wait(200); assert.equal(ajustes(await x.sys('state')), 2);
 });
 await test('navegar: voz, notificación, pantalla apagada y terminar', all, async (x) => {
   await x.sys('grant', { p: FINE }); await x.open(); const p = x.p; await p.waitForSelector('.find-box'); await x.sys('loc', { lat: A[1], lng: A[0], v: 0 }); await x.sys('intent', { data: `geo:${Z[1]},${Z[0]}` }); await p.waitForSelector('text=Cómo llegar'); await p.click('text=Cómo llegar'); await p.waitForSelector('.route-card'); await wait(1200); await x.sys('state', { clear: 1 }); await p.click('text=Iniciar'); await p.waitForSelector('.sign'); await wait(500);
@@ -251,6 +258,7 @@ await test('si el receptor se cuelga con satélites a la vista se le vuelve a pe
   const fuertes = { n: 14, used: 0, loud: 9 }, techo = { n: 6, used: 0, loud: 0 };
   // Aún no ha dado ninguna: sin internet está bajando las órbitas, y cortarle sería empezar otra vez. Al minuto y medio sí
   assert.equal(await cielo(60, fuertes, 1), 0, 'a la primera posición se le da más tiempo'); assert.equal(await cielo(20, fuertes, 1), 1, 'mirando el mapa se quedaba buscando satélites para siempre'); assert.match((await x.sys('state')).subs, /gps=2000/);
+  assert.ok((await eventsN(x, 'nudge', 1))[0] >= 90, 'la página lo apunta para el diagnóstico');
   // Ya las daba y se calla
   await pos(); assert.equal(await cielo(20, fuertes, 2), 2, 'mirando el mapa');
   await pos(); await p.evaluate(() => AtajoNative.location('nav')); await until(x, (s) => /=1000/.test(s.subs), 'en ruta');
@@ -268,9 +276,9 @@ await test('un receptor con el reloj tres horas atrasado, o que no dice cuánto 
   await manda({ atraso: H }); await wait(1500); await manda({ atraso: H + 1500 }); l = await ultima(); assert.ok(l.hace > H - 5000, `${l.hace} ms`);
   // Llega una de antenas, que es de ahora. En directo, una por segundo, con un reloj que se para mientras el equipo duerme: se descartaban todas por viejas
   await x.sys('loc', { p: 'network', lat: A[1] + 0.001, lng: A[0], acc: 30 }); l = await ultima(); assert.equal(l.src, 'network');
-  for (let i = 0; i < 4; i++) { await wait(1000); await manda({ atraso: H }); } l = await ultima(); assert.ok(l.hace < 2500 && l.src === 'gps', JSON.stringify(l)); await p.waitForSelector('.puck', { timeout: 5000 });
+  for (let i = 0; i < 4; i++) { await wait(1000); await manda({ atraso: H }); } l = await ultima(); assert.ok(l.hace < 2500 && l.src === 'gps' && Math.abs(l.late - 10800) < 3, JSON.stringify(l)); await p.waitForSelector('.puck', { timeout: 5000 });
   // Cero metros de error es que no lo sabe
-  await wait(1000); await manda({ acc: 0 }); l = await ultima(); assert.equal(l.acc, 50); assert.ok(l.hace < 2500);
+  await wait(1000); await manda({ acc: 0 }); l = await ultima(); assert.equal(l.acc, 50); assert.ok(l.hace < 2500 && l.late === 0);
 });
 await test('giro del coche en ruta, permiso que llega con la ruta empezada y ahorro de batería que apaga el GPS', (s) => [24, 28, 35].includes(s), async (x) => {
   await x.sys('power', { save: 1, level: 40, location: 1 }); await x.open(); const p = x.p; await p.waitForSelector('.card-loc');

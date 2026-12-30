@@ -31,7 +31,7 @@ public class Harness {
             case "launch": launch(p.get("data"), p.get("action"), p.get("text"), p.get("task"), p.containsKey("again")); break;
             case "servicio": Service.again(Class.forName("app.atajo.NavService")); break;
             case "grant": { Sys.granted.addAll(Arrays.asList(p.get("p").split(","))); break; }
-            case "answer": { final String[] r = Sys.requested.split(":"); final String[] ps = r[1].split(","); final boolean ok = !"0".equals(p.get("ok")); if (ok) Sys.granted.addAll(Arrays.asList(ps)); final int[] res = new int[ps.length]; Arrays.fill(res, ok ? 0 : -1); Sys.requested = ""; Sys.onMain(() -> { act.onRequestPermissionsResult(Integer.parseInt(r[0]), ps, res); return null; }); break; }
+            case "answer": { final String[] r = Sys.requested.split(":"); final boolean gone = p.containsKey("cancel"), closed = p.containsKey("fuera"); final String[] ps = gone ? new String[0] : r[1].split(","); final boolean ok = !gone && !closed && !"0".equals(p.get("ok")); if (ok) Sys.granted.addAll(Arrays.asList(ps)); else if (!gone && !closed && r[1].contains("LOCATION")) Sys.refused++; final int[] res = new int[ps.length]; Arrays.fill(res, ok ? 0 : -1); Sys.requested = ""; Sys.onMain(() -> { act.onRequestPermissionsResult(Integer.parseInt(r[0]), ps, res); return null; }); break; }
             case "loc": { Location l = new Location(p.getOrDefault("p", Build.VERSION.SDK_INT >= 31 ? "fused" : "gps")); l.la = Double.parseDouble(p.get("lat")); l.ln = Double.parseDouble(p.get("lng")); l.sp = Float.parseFloat(p.getOrDefault("v", "-1")); l.br = Float.parseFloat(p.getOrDefault("b", "-1")); l.ac = Float.parseFloat(p.getOrDefault("acc", "6")); l.t -= Long.parseLong(p.getOrDefault("atraso", "0")) * 1000000; lm.push(l); break; }
             case "idiomas": Sys.phone = p.get("l"); Sys.onMain(() -> { Sys.changed.run(); return null; }); break;
             case "gps": lm.toggle(p.get("on").equals("1")); break;
@@ -40,6 +40,7 @@ public class Harness {
             case "back": Sys.onMain(() -> { if (Build.VERSION.SDK_INT < 33) act.onBackPressed(); else if (act.backCb != null) act.backCb.onBackInvoked(); else act.moveTaskToBack(true); return null; }); break;
             // El hilo principal ocupado un rato: lo que se pida mientras tanto se amontona y llega junto, como en un móvil lento
             case "busy": { final long ms = Long.parseLong(p.get("ms")); Sys.MAIN.execute(() -> { try { Thread.sleep(ms); } catch (InterruptedException e) { /* se acaba la prueba */ } }); break; }
+            case "olvida": Sys.prefs.remove(p.get("k")); break;
             // Pasa el tiempo sin tener que esperarlo
             case "tiempo": android.os.SystemClock.ahead += Long.parseLong(p.get("s")) * 1000; break;
             case "stop": Sys.onMain(() -> { act.doLeave(); act.doStop(); return null; }); break;

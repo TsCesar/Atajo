@@ -13,12 +13,15 @@ Sale de probar la RC4 en una tablet de verdad, donde fallaron 33 cosas, seis de 
 - **El mapa no se movía con el dedo ni ampliaba con dos**, y los iconos se veían borrosos: la RC4 cambiaba la resolución al tocarlo, y eso cancelaba el gesto. Ahora nada cambia mientras hay un
   dedo en el mapa.
 - **El mapa descargado se veía en blanco sin conexión**, y la búsqueda sin conexión leía datos cortados, en cualquier Android de verdad. También en la RC2, la RC3 y la RC4.
-- **«Sin señal GPS» sin haberla perdido.** Avisaba a los dos segundos sin posición, tiraba las buenas si cambiaba la hora del teléfono y reiniciaba el receptor al empezar una ruta.
+- **«Sin señal GPS» sin haberla perdido.** Avisaba a los dos segundos sin posición, tiraba las buenas si cambiaba la hora del teléfono y reiniciaba el receptor al empezar una ruta. Un receptor
+  colgado se quedaba en «Buscando satélites» si no había ruta, y los que atrasan su reloj o no dicen su error no servían.
+- Cerrar el aviso del permiso de ubicación sin contestar contaba como un «no», y la siguiente vez mandaba a los ajustes del teléfono.
 - La aplicación iba más lenta que la RC3: menos trabajo en cada imagen del mapa, y rutas, direcciones y búsquedas sin conexión fuera del hilo de la pantalla.
 - En ventana flotante o al minimizar, la pantalla no se ajustaba hasta tocarla.
 - Al volver de una opción de Ajustes, de una ficha o de otra aplicación, se empezaba desde arriba. Ahora se sigue donde se estaba.
 - Tabla desalineada en «Cómo aciertan tus viajes».
-- «Karting de Valdesogo» o «bar de Barrillos del Curueño» daban cualquier cosa que se pareciera en las letras.
+- «Karting de Valdesogo» o «bar de Barrillos del Curueño» daban cualquier cosa que se pareciera en las letras. «Karting GP León», que solo está en el mapa del IGN, sale el primero por su nombre y por
+  lo que es.
 - Una errata en el nombre de un negocio de al lado llevaba a otro país.
 
 ### Añadido

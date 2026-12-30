@@ -12,6 +12,8 @@ public class Sys {
     public static final Map<String, String> prefs = new ConcurrentHashMap<String, String>();
     public static volatile boolean locationOn = true, ttsInstalled = true, wake = false;
     public static volatile String notification = "", requested = "";
+    /** Veces que se ha dicho que no a la ubicación. */
+    public static volatile int refused = 0;
     /** Los idiomas del teléfono (-Didiomas=fr-FR,en-GB) y a quién avisar si cambian. */
     public static volatile String phone = System.getProperty("idiomas", "es-ES"); public static volatile Runnable changed;
     public static LocaleList languages() { return LocaleList.forLanguageTags(phone); }

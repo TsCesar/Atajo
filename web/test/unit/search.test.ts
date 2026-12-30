@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { runSearch, rankAll, type Env } from '../../src/search/engine.ts';
 import { parseIntent } from '../../src/search/intent.ts';
 import { OpenIndex } from '../../src/search/openindex.ts';
-import { fromPhoton } from '../../src/search/parse.ts';
+import { sitesOfKind } from '../../src/search/official.ts';
+import { fromCartoCiudad, fromPhoton } from '../../src/search/parse.ts';
 import { edits, fold, match, sound, tokens, typedAs, wordScore } from '../../src/search/text.ts';
 import { Gazetteer } from '../../src/search/gazetteer.ts';
 import type { Place } from '../../src/types.ts';
@@ -270,7 +271,8 @@ test('palabras que son nombres de propiedades de JavaScript no rompen nada («co
 
 test('banco real (5.ª pasada): «Karting GP de León» también en CartoCiudad (IGN), junto a Valdesogo de Arriba', async () => {
   const VALDESOGO: [number, number] = [-5.5133, 42.5473];
-  const cc = [{ id: 'k1', type: 'toponimo', address: 'Karting Gp León (villaturiel)', lat: 42.5510, lng: -5.5158, province: 'León', muni: 'Villaturiel' }];
+  // Tal como contesta (30/12/2026): el municipio va entre paréntesis y no es parte del nombre
+  const cc = [{ id: 'BTN_4742624', type: 'toponimo', address: 'Karting GP León (Villaturiel)', tip_via: 'Circuito', lat: 42.55101210192527, lng: -5.515782177253387, province: 'León', muni: 'Villaturiel', poblacion: null, postalCode: '24226' }];
   const env = fakeEnv([
     [/photon.*osm_tag=place/, { features: [photonFeature('León', LEON, 'place', 'city')] }],
     [/photon/, { features: [] }],
@@ -284,7 +286,33 @@ test('banco real (5.ª pasada): «Karting GP de León» también en CartoCiudad 
   const d = (a: [number, number], b: [number, number]) => Math.hypot((a[0] - b[0]) * 82, (a[1] - b[1]) * 111);
   assert.ok(d(r.hits[0].at, VALDESOGO) < 1, `primero ${r.hits[0].name} en ${r.hits[0].at}`);
   assert.equal(r.hits[0].src?.[0], 'cartociudad');
-  assert.deepEqual([r.hits[0].name, r.hits[0].kind, r.hits[0].icon], ['Karting Gp León (Villaturiel)', 'Karting', 'flag-checkered']);
+  assert.deepEqual([r.hits[0].name, r.hits[0].kind, r.hits[0].icon, r.hits[0].address], ['Karting GP León', 'Karting', 'flag-checkered', '24226, Villaturiel, León']);
+  assert.deepEqual([r.hits[0].quality, r.sure], ['exact', true], 'se llama justo así: no hay duda');
+  // Lo que no es el municipio se queda, y las calles y los registros siguen sin gritar
+  const n = (address: string, o: object = {}) => fromCartoCiudad([{ id: 'x', type: 'toponimo', address, lat: 1, lng: 1, muni: 'Ocaña', ...o }])[0].name;
+  assert.deepEqual([n('Circuito Karting Ocaña (Ocaña)'), n('Karting (Pista Vieja) (Ocaña)'), n('Piscina de La Placa, La Placa (Ponferrada)'), n('CONSULTORIO DE BARJAS (Barjas)', { muni: 'Barjas' }), n('CALLE BOLERA (LA), Ocaña', { type: 'callejero' })],
+    ['Circuito Karting Ocaña', 'Karting (Pista Vieja)', 'Piscina de La Placa', 'Consultorio de Barjas', 'Calle Bolera (La)']);
+});
+
+test('«karting de Valdesogo»: el callejero oficial, preguntado por el tipo, el municipio y la provincia, tiene el circuito que no está en ningún paquete', async () => {
+  // Respuestas de verdad (30/12/2026). Da cuatro lugares como mucho cada vez, y por eso con «karting» en la provincia no sale
+  const t = (id: string, address: string, muni: string, at: [number, number], tip_via = 'Circuito') => ({ id, type: 'toponimo', address, muni, province: 'León', postalCode: '24000', poblacion: null, tip_via, lng: at[0], lat: at[1] });
+  const GP = t('BTN_4742624', 'Karting GP León (Villaturiel)', 'Villaturiel', [-5.51578, 42.55101]), CAB = t('BTN_511432', 'Karting Cabañas, Cabañas Raras', 'Cabañas Raras', [-6.60325, 42.62427]), BEN = t('BTN_511554', 'Circuito Benamariel Karting, Benamariel (Villamañán)', 'Villamañán', [-5.57053, 42.36237]);
+  const asked: string[] = [], get = async (u: string) => {
+    const q = new URL(u).searchParams; asked.push([...q].map(([k, v]) => `${k}=${v}`).join('&'));
+    if (q.get('municipio_filter')) return [GP, { ...t('ngbe_1', 'El Karting (Paraje) (Villaturiel)', 'Villaturiel', [-5.51, 42.55]), type: 'ngbe', tip_via: null }, t('BTN_9', 'Ayuntamiento de Villaturiel', 'Villaturiel', [-5.45, 42.53], 'Ayuntamiento')];
+    return q.get('q') === 'karting' ? [CAB, { ...CAB, id: 'X', type: 'callejero', address: 'CALLE KARTING', lat: 0, lng: 0 }] : [BEN, CAB, GP];
+  };
+  const K = { id: 'karting', icon: 'flag-checkered' }, l = await sitesOfKind(get, K, 'Villaturiel', 'León');
+  assert.deepEqual(asked, ['q=karting&municipio_filter=Villaturiel&limit=15', 'q=karting&provincia_filter=León&limit=15', 'q=kart&provincia_filter=León&limit=15']);
+  assert.deepEqual(l.map((p) => [p.name, p.kind, p.town, p.src?.[0]]), [['Karting GP León', 'Karting', 'Villaturiel', 'cartociudad'], ['Karting Cabañas', 'Karting', 'Cabañas Raras', 'cartociudad'], ['Circuito Benamariel Karting', 'Karting', 'Villamañán', 'cartociudad']]);
+  // Lo que ese mapa no tiene (un bar) no se le pregunta, y que falle una petición no se lleva por delante a las demás
+  assert.deepEqual([await sitesOfKind(get, { id: 'bar', icon: 'bar' }, 'Villaturiel', 'León'), asked.length], [[], 3]);
+  assert.equal((await sitesOfKind(async (u) => { if (/provincia/.test(u)) throw new Error('caído'); return get(u); }, K, 'Villaturiel', 'León'))[0].name, 'Karting GP León');
+  await assert.rejects(sitesOfKind(async () => { throw new Error('caído'); }, K, 'Villaturiel', 'León'), /caído/, 'que no conteste nadie no es que no haya ninguno');
+  // Vale lo que es y no solo lo que dice el nombre: una casa que se llama como la cueva no es una cueva
+  const cuevas = [t('BTN_1', 'Cueva de Aguar (Sena de Luna)', 'Sena de Luna', [-5.9, 42.9], 'Cueva natural'), t('BTN_2', 'Cortijo de la Cueva (Martos)', 'Martos', [-4, 37.7], 'Edificio'), t('BTN_3', 'Camping Las Cuevas (Valdepiélago)', 'Valdepiélago', [-5.4, 42.9], 'Camping')];
+  assert.deepEqual((await sitesOfKind(async () => cuevas, { id: 'cave', icon: 'mountain' }, 'Martos', null)).map((p) => [p.name, p.kind, p.icon]), [['Cueva de Aguar', 'Cueva', 'mountain']]);
 });
 
 test('banco de 500 (2.ª pasada): el nombre repetido en la dirección y la forma jurídica no impiden que sea exacto', () => {

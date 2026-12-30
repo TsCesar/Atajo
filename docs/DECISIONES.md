@@ -586,3 +586,14 @@ hacía que «Hotel Central» se leyese en estonio como los hoteles de Centro, as
 
 Entender cualquier cosa en 66 idiomas necesita cargar poblaciones y vocabularios, y en un aparato lento eso son segundos. «Farmacias», «bares abiertos» o «Apotheken» en alemán no necesitan nada de eso, así que se reconocen antes de cargarlo. Lo demás se
 prepara por partes y cediendo el turno a lo que se haya pedido. Se comprobó que da lo mismo que entenderlo entero con todas las formas de pedir, en los diez idiomas de la interfaz y en doce países.
+
+## D99 · La hora que pone el receptor se comprueba
+
+Hay receptores que fechan sus posiciones en el futuro, y otros con un reloj que se para mientras el equipo duerme. Creerlos al pie de la letra dejaba fuera posiciones buenas. Pero ponerles siempre la hora de llegada sería dar por
+actual una posición guardada que Android repite. Un atraso solo se corrige si dos posiciones seguidas están separadas lo mismo en su reloj que en el del teléfono: así llegan las que son en directo, y no las guardadas.
+
+## D100 · Al callejero oficial se le pregunta también por tipo
+
+El mapa topográfico del IGN tiene circuitos, piscinas, campings, cementerios, cuevas y castillos que no están en ningún otro dato abierto. En una muestra de seis municipios y sus provincias añade 3 kartings de 16, 8 polideportivos
+de 26 y 18 campos de fútbol de 33. No deja preguntar por una zona y contesta con cuatro como mucho, así que se le pregunta por el municipio y por la provincia, solo si en los paquetes hay menos de tres a diez kilómetros y solo por los
+diecisiete tipos que ese mapa tiene. Cuenta la clase que le da él, no solo el nombre: «Cortijo de la Cueva» es una casa.

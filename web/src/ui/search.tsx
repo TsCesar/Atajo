@@ -157,7 +157,10 @@ export function SearchScreen({ why, text }: { why: SearchFor; text?: string }) {
   useEffect(() => {
     if (!key || !spot) return void (nearest.value = null);
     const c = new AbortController(), n = senses.length > 1 ? 3 : 6, got: Place[][] = senses.map(() => []);
-    senses.forEach((x, k) => void nearestOf(x.category!, spot, n, c.signal, preOf(x)).then((l) => { if (!c.signal.aborted) { got[k] = l; nearest.value = { id: key, l: [...got] }; } }).catch(() => {}));
+    senses.forEach((x, k) => {
+      const put = (l: Place[]) => { if (!c.signal.aborted) { got[k] = l; nearest.value = { id: key, l: [...got] }; } };
+      void nearestOf(x.category!, spot, n, c.signal, preOf(x), put).then(put).catch(() => {});
+    });
     return () => c.abort();
   }, [key]);
   const groupsOf = key && nearest.value?.id === key ? nearest.value.l : [], close = groupsOf.flat();

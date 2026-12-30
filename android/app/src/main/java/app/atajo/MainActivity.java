@@ -731,17 +731,23 @@ public class MainActivity extends Activity {
 
     // --- permisos -----------------------------------------------------------------------------------------
 
+    /** Cuándo se enseñó el aviso de la ubicación, y si ya se había dicho que no alguna vez. */
+    private long askedAt;
+    private boolean refusedBefore;
+    /** Menos de esto no le da tiempo a nadie a leer el aviso y contestar: es que Android no lo ha enseñado. */
+    private static final long NOBODY = 700;
+
     void requestLocation() {
         boolean fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
         if (!fine) {
             SharedPreferences p = getPreferences(MODE_PRIVATE);
             boolean asked = p.getBoolean("asked", false);
-            if (asked && !locator.granted() && !shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)) {
-                // Denegado para siempre: Android ya no enseña el diálogo, hay que ir a los ajustes de la app
-                launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)));
-                locator.report();
+            refusedBefore = shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION);
+            if (asked && !locator.granted() && !refusedBefore) {
+                appSettings();
                 return;
             }
+            askedAt = SystemClock.elapsedRealtime();
             p.edit().putBoolean("asked", true).apply();
             requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, RC_LOCATION);
             return;
@@ -749,6 +755,24 @@ public class MainActivity extends Activity {
         if (!locator.enabled()) launch(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
         locator.resume();
         locator.report();
+    }
+
+    /** Denegado para siempre: Android ya no enseña el aviso, hay que ir a los ajustes de la app. */
+    private void appSettings() {
+        launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)));
+        locator.report();
+    }
+
+    /**
+     * El aviso de la ubicación se ha ido sin un sí. Un «no» lo recuerda Android, y a la segunda ya no lo enseña más. Pero cerrarlo tocando fuera, o que el sistema lo
+     * quite, no es contestar: la próxima vez se vuelve a enseñar, en lugar de mandar a los ajustes a quien no ha dicho que no.
+     */
+    private void unanswered(boolean cancelled) {
+        SharedPreferences p = getPreferences(MODE_PRIVATE);
+        boolean no = refusedBefore || shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION);
+        if (cancelled) p.edit().putBoolean("asked", false).apply();
+        else if (!no && SystemClock.elapsedRealtime() - askedAt < NOBODY) appSettings();
+        else if (!no && !p.getBoolean("closed", false)) p.edit().putBoolean("asked", false).putBoolean("closed", true).apply();
     }
 
     private void askNotifications() {
@@ -762,6 +786,7 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
         if (code == RC_LOCATION) {
+            if (!locator.granted()) unanswered(perms.length == 0);
             if (locator.granted() && !locator.enabled()) launch(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
             locator.resume();
             locator.report();

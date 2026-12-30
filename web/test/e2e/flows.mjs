@@ -512,6 +512,19 @@ await test('cómo ha ido la señal: cada rato sin internet, lo que se ha esperad
   assert.equal(await p.evaluate(() => localStorage.getItem('senal')), null);
   return p;
 });
+await test('la primera posición que no llega también queda apuntada, con las veces que se ha vuelto a pedir, y se ve si el reloj del receptor atrasa', async () => {
+  const p = await open({ at: null, clock: new Date('2026-12-30T10:00:00+01:00') });
+  await p.evaluate(() => { window.__atajo('locstatus', { granted: true, fine: true, enabled: true, gps: true }); window.__atajo('net', { online: false, type: 'none' }); });
+  const cielo = () => p.evaluate(() => window.__atajo('gnss', { used: 0, view: 9, strong: 6 })), avanza = async (s) => { for (let i = 0; i < s; i += 5) { await cielo(); await p.clock.runFor(5000); } };
+  await avanza(95); await p.evaluate(() => window.__atajo('nudge', 90)); await avanza(10);
+  await ajustes(p, 'Navegación', 'Diagnóstico de ubicación'); await p.waitForSelector('.sky li'); let t = await p.innerText('.sky');
+  assert.match(t, /Sin internet\. Sin posición/); assert.match(t, /\d+ s esperando la primera posición/); assert.match(t, /0 satélites en uso de 9 a la vista\. Se volvió a pedir una vez/); assert.equal(await p.locator('.diag dt:text-is("Reloj del receptor")').count(), 0);
+  assert.ok(await p.evaluate(() => (JSON.parse(localStorage.getItem('senal')).holes[0].first)), 'aunque se cierre sin haber llegado ninguna, queda guardado');
+  // Llega, de un receptor cuyo reloj se para mientras el equipo duerme
+  await p.evaluate(() => window.__atajo('loc', { lng: -3.7038, lat: 40.4168, acc: 6, speed: 0, brg: -1, t: Date.now(), src: 'gps', late: 11520 })); await p.clock.runFor(6000);
+  assert.match(await p.locator('.diag div:has(dt:text-is("Reloj del receptor")) dd').innerText(), /^Atrasa 3 h 12 min\. Atajo lo corrige$/); t = await p.innerText('.sky'); assert.match(t, /1 posición/); assert.match(t, /esperando la primera posición/);
+  return p;
+});
 await test('filtros de búsqueda: precio máximo y abierto ahora; lo que no se sabe no pasa', async () => {
   const p = await open({ clock: new Date('2026-12-22T23:30:00+01:00') }); await p.click('.sheet .grab'); await p.waitForTimeout(300);
   await p.click('.cats >> text=Gasolineras'); await p.waitForSelector('.row .price', { timeout: 15000 });
@@ -944,6 +957,19 @@ await test('erratas, cosas de la calle, una aldea y un nombre que no consta: se 
   // No hay ningún «Karting GP»: los de por allí, y se dice
   l = await otra('Karting GP Madrid', 'Circuito del Sur'); assert.ok(await p.locator('text=No consta ningún sitio que se llame «Karting GP Madrid»').count(), 'no dice que el nombre no consta');
   l = await otra('veterinario de urgencias', 'Clínica Veterinaria Sol'); assert.deepEqual(l.includes('Centro Veterinario Lavapiés'), false, 'da por urgencias uno que no lo dice'); assert.ok(await p.locator('text=/Llama antes de ir/').count());
+  return p;
+});
+await test('el callejero oficial sabe de sitios que no están en ningún paquete: por su nombre, el primero; por tipo y pueblo, en la lista; y no se le pregunta de más', async () => {
+  const asked = [], GP = { id: 'BTN_1', type: 'toponimo', tip_via: 'Circuito', address: 'Karting GP Madrid (Getafe)', muni: 'Getafe', poblacion: null, province: 'Madrid', postalCode: '28905', lat: 40.306, lng: -3.722 };
+  const p = await open({ world: { datos: lugares, carto: (u) => { asked.push(u.searchParams.get('q')); return /kart/i.test(u.searchParams.get('q')) ? [GP] : []; } } });
+  await buscar(p, 'Karting GP Madrid'); await p.waitForFunction(() => document.querySelector('.search .page-body .row .row-title')?.textContent === 'Karting GP Madrid', null, { timeout: 15000 });
+  assert.match(await p.locator('.search .page-body .row').first().innerText(), /Karting GP Madrid[\s\S]*Getafe/); await p.waitForFunction(() => !document.querySelector('.s-status'), null, { timeout: 15000 }); assert.equal(await p.locator('.search .ask').count(), 0, 'si se llama justo así, sobra ofrecer otra cosa');
+  await p.keyboard.press('Enter'); await p.waitForSelector('.place h1:text-is("Karting GP Madrid")', { timeout: 15000 }); await p.evaluate(() => window.__atajo('back'));
+  // Al escribirlo ya sale con los demás, y en el mapa, el primero: es el que está más cerca del pueblo
+  asked.length = 0; await buscar(p, 'karting de Getafe'); await p.waitForSelector('.s-kind .row:has-text("Karting GP Madrid")', { timeout: 15000 }); await p.keyboard.press('Enter'); await p.waitForSelector('.sheet .row:has-text("Karting GP Madrid")', { timeout: 15000 });
+  await p.waitForFunction(() => !document.querySelector('.sheet .busy'), null, { timeout: 15000 }); const l = await titulos(p); assert.deepEqual(l, ['Karting GP Madrid', 'Circuito del Sur']); assert.equal(asked.filter((q) => /kart/.test(q)).length, 3, `la lista de al escribir y la del mapa preguntan una sola vez: ${asked.join(', ')}`);
+  // Donde ya hay de sobra no se le molesta
+  asked.length = 0; await p.evaluate(() => { window.__atajo('back'); window.__atajo('back'); }); await buscar(p, 'farmacias'); await p.keyboard.press('Enter'); await p.waitForSelector('.sheet .row:has-text("Farmacia del Oso")', { timeout: 15000 }); await p.waitForFunction(() => !document.querySelector('.sheet .busy'), null, { timeout: 15000 }); assert.deepEqual(asked.filter((q) => /farmacia/.test(q)), []);
   return p;
 });
 await test('una errata en el nombre de un sitio de aquí al lado: sale él, y no uno de otro país que se llama justo así', async () => {

@@ -3,6 +3,7 @@ import type { LngLat } from '../util/geo.ts';
 import { kindOf } from '../api/kinds.ts';
 import { own } from '../util/own.ts';
 import { iconForOverture, kindForPlace } from './categories.ts';
+import { fold } from './text.ts';
 
 /**
  * Lectores de las respuestas de cada servicio de búsqueda. Sin red ni dependencias del teléfono: los usan
@@ -45,10 +46,13 @@ const CC_KIND: Record<string, string> = { Municipio: 'Municipio', municipio: 'Mu
 export function fromCartoCiudad(j: any): Place[] {
   return (Array.isArray(j) ? j : []).flatMap((c: any) => {
     if (!c.lat || !c.lng) return [];
-    const portal = c.type === 'portal';
-    const [via] = String(c.address ?? '').split(', ');
-    const street = title(portal && c.portalNumber ? via.replace(new RegExp(`\\s${c.portalNumber}(\\s.*)?$`), '') : via);
-    const t = String(c.type ?? '');
+    const portal = c.type === 'portal', t = String(c.type ?? '');
+    let [via] = String(c.address ?? '').split(', ');
+    // «Karting GP León (Villaturiel)»: lo de entre paréntesis es el municipio, no el nombre, y sin quitarlo no era justo lo que se había escrito
+    const tail = /^(.+?) \(([^()]+)\)$/.exec(via), named = t === 'toponimo' || t === 'ngbe';
+    if (named && tail && [c.muni, c.poblacion].some((m) => m && fold(m) === fold(tail[2]))) via = tail[1];
+    // Los lugares con nombre vienen bien escritos («GP»); las calles y los registros, en mayúsculas
+    const street = named && /\p{Ll}/u.test(via) ? via.trim() : title(portal && c.portalNumber ? via.replace(new RegExp(`\\s${c.portalNumber}(\\s.*)?$`), '') : via);
     const name = t === 'codpost' ? `Código postal ${c.postalCode ?? c.address}` : portal && c.portalNumber ? `${street}, ${c.portalNumber}${c.extension ? ` ${c.extension}` : ''}` : street;
     const base = portal ? 'Dirección' : own(CC_KIND, t) ?? (t === 'callejero' || t === 'carretera' ? 'Calle' : 'Lugar');
     // El callejero oficial no dice qué es cada lugar con nombre, pero el nombre sí: «Karting Gp León»

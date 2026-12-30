@@ -4,7 +4,7 @@ import { unit, velocity } from '../i18n/units.ts';
 import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { host } from '../native/bridge.ts';
-import { batteryFree, clock, darkOff, firstFix, fix, gnss, locStatus, motion, precise, quality, requestLocation } from '../state/location.ts';
+import { batteryFree, clock, darkOff, firstFix, fix, gnss, lateClock, locStatus, motion, precise, quality, requestLocation } from '../state/location.ts';
 import { conn, netInfo } from '../state/net.ts';
 import { nav, session } from '../state/nav.ts';
 import { clearSkyLog, readSkyLog, skyBook } from '../state/skylog.ts';
@@ -35,8 +35,8 @@ export const makerTip = (maker = '') => MAKER.find(([re]) => re.test(maker))?.[1
 const span = (s: number) => (s < 300 ? unit(Math.round(s), 'second') : fmtDur(s));
 const at = (t: number, day = false) => (day ? `${when(t, { day: 'numeric', month: 'short' })}, ` : '') + fmtClock(t);
 const legTitle = (l: Leg) => `${at(l.a, true)} – ${at(l.b)}`;
-const legText = (l: Leg) => [msg('diagnostico.tramo_red', { red: l.online, ruta: l.nav }), msg('diagnostico.tramo_cuenta', { n: l.n, m: Math.round(l.acc), dur: span(l.worst) }), l.out > 0 && msg('diagnostico.tramo_descartadas', { n: l.out })].filter(Boolean).join('. ');
-const holeText = (h: Hole) => [msg('diagnostico.hueco', { dur: span(h.s) }), h.why && causeOf(h.why), h.used >= 0 && msg('diagnostico.hueco_satelites', { usados: h.used, vistos: h.view })].filter(Boolean).join('. ');
+const legText = (l: Leg) => [msg('diagnostico.tramo_red', { red: l.online, ruta: l.nav }), l.n ? msg('diagnostico.tramo_cuenta', { n: l.n, m: Math.round(l.acc), dur: span(l.worst) }) : msg('diagnostico.sin_posicion'), l.out > 0 && msg('diagnostico.tramo_descartadas', { n: l.out })].filter(Boolean).join('. ');
+const holeText = (h: Hole) => [h.first ? msg('diagnostico.hueco_primera', { dur: span(h.s) }) : msg('diagnostico.hueco', { dur: span(h.s) }), h.why && causeOf(h.why), h.used >= 0 && msg('diagnostico.hueco_satelites', { usados: h.used, vistos: h.view }), h.asked && msg('diagnostico.hueco_pedida', { n: h.asked })].filter(Boolean).join('. ');
 /** Los ratos con posiciones, del último al primero, cada uno con sus huecos. */
 const story = (legs: Leg[], holes: Hole[]) => [...legs].reverse().map((l) => ({ l, h: holes.filter((h) => h.t + h.s * 1000 >= l.a && h.t <= l.b && h.online === l.online && h.nav === l.nav) }));
 
@@ -86,6 +86,7 @@ export function GpsDiagnostics() {
     [msg('diagnostico.metodo'), method],
     [msg('diagnostico.satelites'), g ? msg('diagnostico.usados_de_a_la_vista', { usados: g.used, vistos: g.view, hace: age(now - g.t) }) : msg('diagnostico.el_telefono_no_da_el_dato')],
     [msg('diagnostico.primera_posicion'), firstFix.value !== null ? msg('diagnostico.a_los_s_de_encender_el_gps', { dur: firstFix.value }) : '—'],
+    ...(lateClock.value ? [[msg('diagnostico.reloj_del_receptor'), msg('diagnostico.reloj_atrasa', { dur: fmtDur(lateClock.value) })] as [string, string]] : []),
     [msg('diagnostico.velocidad'), f?.speed != null ? velocity(f.speed * 3.6) : '—'],
     [msg('diagnostico.movimiento'), motion.value === 'moving' ? msg('diagnostico.en_marcha') : motion.value === 'still' ? msg('diagnostico.parado') : msg('diagnostico.sin_datos_del_sensor')],
     [msg('diagnostico.permiso'), info.value.granted === false ? msg('comun.sin_permiso_de_ubicacion') : info.value.fine === false || !precise.value ? msg('diagnostico.solo_ubicacion_aproximada') : info.value.granted ? msg('diagnostico.ubicacion_precisa') : '—'],

@@ -70,8 +70,10 @@ flowchart LR
 ### Quién la da
 
 `Locator.java` escucha a la vez al receptor de satélites y al proveedor combinado de Android, y elige por precisión y edad. Una posición
-buena de satélites manda sobre una de antenas. Si el receptor tarda, se le pide que actualice la hora y las órbitas. `nav/fixes.ts` tira
-las imposibles y los saltos.
+buena de satélites manda sobre una de antenas. Si el receptor tarda, se le pide que actualice la hora y las órbitas. Si lleva veinte segundos
+callado con satélites de sobra, se le vuelve a pedir, cada vez más espaciado; a la primera posición se le da minuto y medio, porque sin internet
+está bajando las órbitas y cortarle es hacerle empezar. Si fecha las posiciones con un reloj atrasado, se corrige solo cuando dos seguidas llegan
+en directo. `nav/fixes.ts` tira las imposibles y los saltos.
 
 ### Qué se enseña
 

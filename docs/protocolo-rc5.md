@@ -48,10 +48,11 @@ Esta es la que no se ha podido reproducir en ningún emulador, así que es la qu
 
 | # | Haz esto | Tiene que pasar | Incidencia |
 | ---: | --- | --- | --- |
-| 18 | Con lo descargado, en modo avión y con la ubicación encendida, empieza una ruta y muévete 15 minutos | No dice «Sin señal GPS» si hay cielo a la vista | 026 |
-| 19 | Sigue hasta una hora, a ratos con la pantalla apagada | La posición no se queda clavada | 033 |
-| 20 | Métete en un garaje o un túnel y sal | Dentro dice que la posición es calculada; al salir se corrige sola | 026 |
-| 21 | Quita el modo avión sin parar la ruta | Sigue guiando, sin cortes | — |
+| 18 | Por la mañana, con el aparato parado desde el día anterior, pon el modo avión y abre Atajo al aire libre. **No lo cierres** | La posición sale sola. Sin internet puede tardar un par de minutos: apunta cuántos | 026 |
+| 19 | Con lo descargado, en modo avión y con la ubicación encendida, empieza una ruta y muévete 15 minutos | No dice «Sin señal GPS» si hay cielo a la vista | 026 |
+| 20 | Sigue hasta una hora, a ratos con la pantalla apagada | La posición no se queda clavada | 033 |
+| 21 | Métete en un garaje o un túnel y sal | Dentro dice que la posición es calculada; al salir se corrige sola | 026 |
+| 22 | Quita el modo avión sin parar la ruta | Sigue guiando, sin cortes | — |
 
 Falle o no, al acabar abre Ajustes › Navegación › Diagnóstico de ubicación y pulsa «Copiar el informe». El apartado «Cómo ha ido la señal» dice cuántas posiciones han llegado con y sin
 internet, cuál ha sido la espera más larga y, en cada hueco, cuántos satélites se veían y qué lo causaba. **Con ese texto se puede cerrar la incidencia 033 o encontrar la causa.**
@@ -60,33 +61,33 @@ internet, cuál ha sido la espera más larga y, en cada hueco, cuántos satélit
 
 | # | Escribe | Tiene que salir | Incidencia |
 | ---: | --- | --- | --- |
-| 22 | karting gp león · karting de valdesogo | El karting de Villaturiel el primero, y dice que no consta con ese nombre | 007 |
-| 23 | bar de barrillos del curueño | Los bares de Barrillos. **«El Gato Negro» no saldrá**: no está en ninguna fuente abierta | 008 |
-| 24 | chinos | Bazares y restaurantes, por separado | 013 |
-| 25 | shushi · italianos · farmasia de guardia | Sushi, restaurantes italianos y farmacias de guardia o abiertas | 009, 015 |
-| 26 | gasolinera de la a-6 · restaurante cerca de la catedral | Las de esa carretera; los de al lado de la catedral | 008 |
-| 27 | Cinco negocios de tu barrio, mal escritos a propósito | El tuyo, y no uno de otro país | 015 |
-| 28 | pharmacy near me · Apotheke in Berlin | Farmacias de aquí, y de Berlín | 012 |
+| 23 | karting gp león · karting de valdesogo | «Karting GP León», el primero las dos veces. Mira si el punto es el del circuito: es el del mapa del IGN | 007 |
+| 24 | bar de barrillos del curueño | Los bares de Barrillos. **«El Gato Negro» no saldrá**: no está en ninguna fuente abierta | 008 |
+| 25 | chinos | Bazares y restaurantes, por separado | 013 |
+| 26 | shushi · italianos · farmasia de guardia | Sushi, restaurantes italianos y farmacias de guardia o abiertas | 009, 015 |
+| 27 | gasolinera de la a-6 · restaurante cerca de la catedral | Las de esa carretera; los de al lado de la catedral | 008 |
+| 28 | Cinco negocios de tu barrio, mal escritos a propósito | El tuyo, y no uno de otro país | 015 |
+| 29 | pharmacy near me · Apotheke in Berlin | Farmacias de aquí, y de Berlín | 012 |
 
 ## 6. Ver y viajar
 
 | # | Haz esto | Tiene que pasar | Incidencia |
 | ---: | --- | --- | --- |
-| 29 | Abre «Qué ver cerca», ciérralo y ábrelo otra vez | La primera vez se ve cómo encuentra sitios; la segunda sale al momento | 021, 029 |
-| 30 | Busca «Torre Eiffel» y «museos de Roma» desde aquí | Los de París y Roma, con su guía | 020 |
-| 31 | Prepara un viaje de un día | Se ve lo que va haciendo y se puede cancelar | 017 |
-| 32 | Arrastra una visita por el asa, quita otra y deshaz | Cambian el orden y las horas | 018 |
-| 33 | Empieza el día y simula la llegada a la primera visita | Para, te enseña el sitio y sigue cuando lo pides | 019 |
+| 30 | Abre «Qué ver cerca», ciérralo y ábrelo otra vez | La primera vez se ve cómo encuentra sitios; la segunda sale al momento | 021, 029 |
+| 31 | Busca «Torre Eiffel» y «museos de Roma» desde aquí | Los de París y Roma, con su guía | 020 |
+| 32 | Prepara un viaje de un día | Se ve lo que va haciendo y se puede cancelar | 017 |
+| 33 | Arrastra una visita por el asa, quita otra y deshaz | Cambian el orden y las horas | 018 |
+| 34 | Empieza el día y simula la llegada a la primera visita | Para, te enseña el sitio y sigue cuando lo pides | 019 |
 
 ## 7. Ajustes, idiomas y entrada
 
 | # | Haz esto | Tiene que pasar | Incidencia |
 | ---: | --- | --- | --- |
-| 34 | Baja en Ajustes, entra en un apartado, abre una opción y vuelve | Estás donde estabas | 005 |
-| 35 | Mira «Cómo aciertan tus viajes» y los demás apartados | Todo alineado | 001, 006 |
-| 36 | Ajustes › General › Idioma: elige inglés, date una vuelta y vuelve al español | Todo cambia, también la voz | 011 |
-| 37 | Cierra Atajo del todo y ábrelo tres veces | La línea del icono se dibuja y no molesta. Cuenta los segundos hasta poder tocar | 027 |
-| 38 | Empieza una ruta | El trazo recorre la pantalla mientras baja la cámara, sin esperar | 028 |
+| 35 | Baja en Ajustes, entra en un apartado, abre una opción y vuelve | Estás donde estabas | 005 |
+| 36 | Mira «Cómo aciertan tus viajes» y los demás apartados | Todo alineado | 001, 006 |
+| 37 | Ajustes › General › Idioma: elige inglés, date una vuelta y vuelve al español | Todo cambia, también la voz | 011 |
+| 38 | Cierra Atajo del todo y ábrelo tres veces | La línea del icono se dibuja y no molesta. Cuenta los segundos hasta poder tocar | 027 |
+| 39 | Empieza una ruta | El trazo recorre la pantalla mientras baja la cámara, sin esperar | 028 |
 
 ## Lo que cerraría cada cosa
 

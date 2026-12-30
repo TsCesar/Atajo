@@ -3,6 +3,8 @@
  * dentro del suyo. España usa CartoCiudad (engine.ts). Condiciones y licencias, en docs/proveedores.md.
  */
 import { countryName } from '../api/world.ts';
+import { fromCartoCiudad } from './parse.ts';
+import { fold } from './text.ts';
 import type { Place } from '../types.ts';
 import type { LngLat } from '../util/geo.ts';
 import type { GetOpts } from './engine.ts';
@@ -51,3 +53,36 @@ export function officialGeocoder(cc: string): Geocoder | null {
   return async (get, text, near, signal) => { const u = g.url(text, near); return u ? g.read(await get(u, { signal, timeout: 8000 })).filter(ok) : []; };
 }
 export const OFFICIAL_COUNTRIES = Object.keys(PARSE);
+
+/** Callejero oficial de España (IGN, CC BY 4.0). */
+export const CARTO = 'https://www.cartociudad.es/geocoder/api/geocoder';
+/**
+ * Los tipos de sitio que salen en el mapa topográfico del IGN: cómo se llaman aquí, cómo los clasifica él y con qué palabras se le piden. La clase importa tanto como el
+ * nombre: «Cortijo de la Cueva» es una casa, y «Casa del Puerto», un refugio. Los que no están aquí (un bar, una tienda) no los tiene, y no se le preguntan.
+ */
+const MAPPED: Record<string, [kind: string, is: RegExp, ...words: string[]]> = {
+  karting: ['Karting', /^circuito/, 'karting', 'kart'], pool: ['Piscina', /deportiv/, 'piscina'], sport: ['Polideportivo', /deportiv/, 'polideportivo'], golf: ['Campo de golf', /golf/, 'golf'],
+  stadium: ['Estadio', /deportiv|futbol|estadio/, 'estadio'], football: ['Pista deportiva', /futbol/, 'futbol'], bowling: ['Bolera', /deportiv/, 'bolera'], riding: ['Hípica', /deportiv/, 'hipica'],
+  camping: ['Camping', /^camping/, 'camping'], cemetery: ['Cementerio', /^cementerio/, 'cementerio'], church: ['Iglesia', /^(iglesia|ermita)/, 'iglesia'], monastery: ['Monasterio', /^(convento|monasterio)/, 'monasterio'],
+  castle: ['Castillo', /castillo/, 'castillo'], viewpoint: ['Mirador', /^mirador/, 'mirador'], cave: ['Cueva', /^cueva/, 'cueva'], library: ['Biblioteca', /biblioteca/, 'biblioteca'], fire: ['Bomberos', /^emergencias/, 'bomberos'],
+};
+export const onTheMap = (cat: string) => cat in MAPPED;
+/**
+ * Los sitios de un tipo que tiene el callejero oficial de España en un municipio y en su provincia. Algunos no están en ningún otro dato abierto: «Karting GP León», en
+ * Valdesogo, solo consta ahí. No deja preguntar por una zona y contesta con cuatro como mucho, así que se le pregunta por el municipio y por la provincia.
+ */
+export async function sitesOfKind(get: Get, cat: { id: string; icon: string }, muni: string, prov: string | null, signal?: AbortSignal): Promise<Place[]> {
+  const m = MAPPED[cat.id];
+  if (!m) return [];
+  const [kind, is, ...w] = m, u = (q: string, by: string, v: string) => `${CARTO}/candidates?q=${e(q)}&${by}_filter=${e(v)}&limit=15`;
+  let heard = false, sorry: unknown;
+  const l = await Promise.all([u(w[0], 'municipio', muni), ...(prov ? w.map((x) => u(x, 'provincia', prov)) : [])].map((x) => get(x, { signal, timeout: 6000 }).then((j) => { heard = true; return j; }, (err) => { sorry = err; return []; })));
+  // Que no conteste no es que no haya: quien lo pide no tiene que recordarlo como si fuera la respuesta
+  if (!heard) throw sorry;
+  const says = new RegExp(`(^|[^\\p{L}])(${w.join('|')})`, 'u'), out = new Map<string, Place>();
+  for (const c of l.flatMap((j) => (Array.isArray(j) ? j : []))) {
+    if (c?.type !== 'toponimo' || !is.test(fold(String(c.tip_via ?? '')))) continue;
+    for (const p of fromCartoCiudad([c])) if (says.test(fold(p.name))) out.set(p.id, { ...p, kind, icon: cat.icon, ...(c.muni ? { town: c.muni } : {}) });
+  }
+  return [...out.values()];
+}

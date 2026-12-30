@@ -13,7 +13,8 @@ import { catName } from '../i18n/kinds.ts';
 import { signal } from '@preact/signals';
 import { alongRoute, around, inArea, overpassRaw, roadLines, within, type Category } from '../api/overpass.ts';
 import { stations } from '../api/fuel.ts';
-import { inSpain, provincesAlong } from '../api/spain.ts';
+import { getJson, health } from '../api/http.ts';
+import { inSpain, provinceAt, provincesAlong } from '../api/spain.ts';
 import { countryBox, countryName } from '../api/world.ts';
 import { timeAt } from '../api/routing.ts';
 import { atlas, getPointer, packInfo } from '../atlas/live.ts';
@@ -24,10 +25,12 @@ import { detourEstimate } from '../nav/smartstops.ts';
 import { muniAt, muniNamed, sameMuni } from '../search/area.ts';
 import { gazetteer } from '../search/gazetteer.ts';
 import type { Intent, Need } from '../search/intent.ts';
+import { CARTO, onTheMap, sitesOfKind } from '../search/official.ts';
 import { plainRegion, regionNamed } from '../search/regions.ts';
 import { cuisineLabel, cuisinesOf } from '../search/words.ts';
 import { closest } from '../explore/sights.ts';
 import { fold } from '../search/text.ts';
+import { CATEGORIES } from '../search/catalog.ts';
 import type { FuelStation, Place } from '../types.ts';
 import { filterCount, noFilters, passes, type Facets, type Filters, type Offer } from '../util/facts.ts';
 import { Line, bboxOf, dist, inBbox, padBbox, simplify, type BBox, type LngLat } from '../util/geo.ts';
@@ -185,6 +188,31 @@ export function mergeLists(base: Place[], extra: Place[]): Place[] {
   return out;
 }
 
+/** Con menos de estos a esta distancia (m), se le pregunta también al callejero oficial: con más, no hace falta molestarle. */
+const FEW = 3, CLOSE = 10000;
+const few = (l: Place[], at: LngLat) => l.filter((p) => dist(at, p.at) < CLOSE).length < FEW;
+const asking = new Map<string, Promise<Place[]>>();
+/**
+ * Los de un tipo que constan en el callejero oficial de España en el municipio de un punto y en su provincia. Se recuerda: la lista que sale al
+ * escribir y la del mapa piden lo mismo. Sin España, sin red o sin respuesta, ninguno.
+ */
+async function official(cat: Category, at: LngLat, muni: Promise<AtlasMuni | null> | null, sig: AbortSignal): Promise<Place[]> {
+  if (!onTheMap(cat.id) || !inSpain(at) || conn.value === 'offline' || health.resting(new URL(CARTO).hostname)) return [];
+  const m = await (muni ?? atlas.muniAt(at, sig).catch(() => null));
+  if (!m || m.cc !== 'ES' || sig.aborted) return [];
+  const key = `${cat.id}|${m.id}`;
+  let p = asking.get(key);
+  if (!p) {
+    // Sin la señal de quien lo pide: si cambia de pantalla, la respuesta le sirve a la siguiente
+    p = sitesOfKind((u, o) => getJson(u, o), cat, m.name, provinceAt(at)?.name ?? null);
+    asking.set(key, p); p.catch(() => asking.delete(key));
+    if (asking.size > 40) asking.delete(asking.keys().next().value!);
+  }
+  return p.catch(() => []);
+}
+/** Añade a una lista los del callejero oficial que no estén ya: un circuito ocupa cientos de metros y cada fuente pone su punto donde quiere. */
+const withOfficial = (l: Place[], more: Place[]) => [...l, ...more.filter((p) => !l.some((o) => { const d = dist(o.at, p.at); return d < 150 || (d < 3000 && (fold(o.name).includes(fold(p.name)) || fold(p.name).includes(fold(o.name)))); }))];
+
 /** «Datos de lugares del 23/12/2026», cuando se usan sin conexión y no son de ahora. */
 const dataNote = (l: Place[]) => { const v = l.find((p) => p.live)?.live?.ver; return v ? [msg('resultados.sin_conexion_datos_de_lugares_del', { dia: fmtDay(v, true) })] : []; };
 
@@ -332,7 +360,11 @@ export async function openCategory(cat: Category, how: boolean | Scope = false, 
           let others: Place[] = [];
           if (scope.kind === 'muni' && muni) others = await outside(cat, muni, at, keep, sig).catch(() => []);
           const l = live && cat.live ? await live : null;
-          const all = mergeLists(mergeLists(list(), l ?? liveList), others);
+          let all = mergeLists(mergeLists(list(), l ?? liveList), others);
+          if ((around || scope.kind === 'muni') && onTheMap(cat.id) && !pre?.brand && few(all, at)) {
+            show(all, extra());
+            all = withOfficial(all, (await official(cat, at, muni ? Promise.resolve(muni) : place, sig)).filter((p) => dist(at, p.at) < REACH));
+          }
           return void show(all, { ...extra(), notes: conn.value === 'offline' ? dataNote(f.all) : [] }, true), fit();
         }
       } catch (e) {
@@ -440,13 +472,19 @@ async function liveSearch(cat: Category, scope: Scope, at: LngLat, line: Line | 
 
 /** Gasolineras del Ministerio en cada ámbito. */
 /** Las más cercanas de un tipo, para enseñarlas al escribir. Las gasolineras de España, del registro oficial (con precio). */
-export async function nearestOf(id: string, at: LngLat, n: number, sig: AbortSignal, pre?: Pre): Promise<Place[]> {
+export async function nearestOf(id: string, at: LngLat, n: number, sig: AbortSignal, pre?: Pre, more?: (l: Place[]) => void): Promise<Place[]> {
   if (id === 'fuel' && inSpain(at) && !pre?.brand) {
     const l = await fuelNear(at, null, null).catch(() => [] as Place[]);
     if (l.length) return l.map((p) => ({ p, d: dist(at, p.at) })).sort((a, b) => a.d - b.d).slice(0, n).map((x) => x.p);
   }
   const need = asked(pre), picky = !!(pre?.brand || pre?.cuisine || filterCount(need)), con = settings.value.evConnector, ok = keeper(pre);
-  return closest(id, at, picky ? 40000 : 25000, n, sig, picky ? (p) => ok(p) && passes(facetsOf(p, at, false), need, con) : undefined);
+  const l = await closest(id, at, picky ? 40000 : 25000, n, sig, picky ? (p) => ok(p) && passes(facetsOf(p, at, false), need, con) : undefined), cat = CATEGORIES.find((c) => c.id === id);
+  // Si aquí hay poco, lo que tenga el callejero oficial llega detrás, sin hacer esperar a esto
+  if (more && cat && onTheMap(id) && !picky && few(l, at)) void official(cat, at, null, sig).then((x) => {
+    const all = withOfficial(l, x.filter((p) => dist(at, p.at) < 25000));
+    if (all.length > l.length && !sig.aborted) more(all.sort((a, b) => dist(at, a.at) - dist(at, b.at)).slice(0, n));
+  }).catch(() => {});
+  return l;
 }
 async function fuelIn(scope: Scope, at: LngLat, line: Line | null, from: number, sig: AbortSignal): Promise<{ list: Place[]; area?: string; box?: BBox; radius?: number; muni?: AtlasMuni } | null> {
   if (scope.kind === 'route') return { list: await fuelNear(at, null, line!.slice(from, from + 120000)) };

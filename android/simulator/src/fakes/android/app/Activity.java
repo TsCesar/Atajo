@@ -16,7 +16,7 @@ public class Activity extends android.view.ContextThemeWrapper {
     public void setContentView(View v) { Sys.needMain("setContentView"); w.getDecorView(); ((FakeWindow) w).content = v; }
     public SharedPreferences getPreferences(int m) { return getSharedPreferences("a", m); }
     public final void requestPermissions(String[] p, int code) { Sys.needMain("requestPermissions"); Sys.requested = code + ":" + String.join(",", p); Sys.log("pide permiso " + Sys.requested); }
-    public boolean shouldShowRequestPermissionRationale(String p) { return false; }
+    /** Como Android: tras el primer «no» se puede explicar; tras el segundo, ya no se enseña nada */ public boolean shouldShowRequestPermissionRationale(String p) { return Sys.refused == 1; }
     public boolean moveTaskToBack(boolean b) { Sys.needMain("moveTaskToBack"); Sys.log("a segundo plano"); return true; }
     public final void setVolumeControlStream(int s) {}
     public void setShowWhenLocked(boolean b) { if (Build.VERSION.SDK_INT < 27) throw new NoSuchMethodError(); onLock = b; }

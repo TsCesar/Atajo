@@ -45,6 +45,23 @@ test('señal: con la aplicación detrás y sin ruta el receptor se apaga a prop�
   assert.equal(l.book.holes.length, 0); assert.equal(l.book.legs.length, 2, 'media hora después es otro rato');
 });
 
+test('señal: si la primera posición no llega también consta: desde que se pidió, con los satélites que se han llegado a ver y las veces que se ha vuelto a pedir', () => {
+  const l = new SkyLog(null, T), idle: Where = { ...off, nav: false, used: 0, why: 'first' };
+  assert.equal(l.beat(5e6, T, idle), false, 'sin haberla pedido no se espera nada');
+  l.asked(5e6); l.asked(5e6 + 9e3);
+  for (let s = 3; s <= 15; s += 3) assert.equal(l.beat(5e6 + s * 1000, T + s * 1000, { ...idle, view: 2 }), false, 'quince segundos recién encendido son normales');
+  for (let s = 18; s < 120; s += 3) { assert.ok(l.beat(5e6 + s * 1000, T + s * 1000, { ...idle, view: Math.min(11, 2 + Math.floor(s / 10)) })); if (s === 90) l.poke(); }
+  assert.ok(l.book.holes[0].s > 100, 'aún no ha llegado y ya consta');
+  l.fix(5e6 + 121e3, T + 121e3, 8, idle); l.poke();
+  assert.deepEqual(l.book.holes, [{ t: T, s: 121, used: 0, view: 11, why: 'first', online: false, nav: false, first: true, asked: 1 }]);
+  assert.deepEqual(l.book.legs.map((x) => [x.n, x.worst]), [[1, 121]]);
+  drive(l, 122, 130, idle); assert.equal(l.book.holes.length, 1);
+  // Volver a la aplicación es esperar otra vez la primera
+  l.rest(); l.asked(5e6 + 200e3); assert.ok(l.beat(5e6 + 230e3, T + 230e3, idle)); assert.deepEqual(l.book.holes.map((h) => [h.first, h.s]), [[true, 121], [true, 30]]);
+  // Sin permiso, o con la ubicación apagada, no se está esperando
+  const m = new SkyLog(null, T); m.asked(5e6); m.asked(null); assert.equal(m.beat(5e6 + 600e3, T + 600e3, idle), false); assert.deepEqual(m.book, { legs: [], holes: [] });
+});
+
 test('señal: que cambie la hora del teléfono no inventa ni tapa un hueco', () => {
   const l = new SkyLog(null, T);
   drive(l, 0, 60, off);

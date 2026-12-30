@@ -19,8 +19,8 @@ Lo que contesta cada versión con los mismos datos publicados, buscando desde Le
 
 | Se escribe | La RC4 | La RC5 |
 | --- | --- | --- |
-| karting de valdesogo | «Restaurante Valdesogo», en León | Kartings cerca de Valdesogo: el de Villaturiel, a 4 km |
-| karting gp león | El karting de Villaturiel, como parecido | El mismo, el primero de los kartings de León, y dice que ese nombre no consta |
+| karting de valdesogo | «Restaurante Valdesogo», en León | Kartings cerca de Valdesogo: el de Villaturiel, a 4 km. Con internet, antes «Karting GP León», a medio kilómetro |
+| karting gp león | El karting de Villaturiel, como parecido | El mismo, y dice que ese nombre no consta. Con internet, «Karting GP León», que solo está en el mapa del IGN |
 | bar de barrillos del curueño | La aldea y su cementerio | Los bares de Barrillos: Acari, en la calle Santa Justa. «El Gato Negro» no está en ningún dato abierto |
 | chinos | Dos tiendas llamadas «Chinos», en Almorox (Toledo) y Madrigueras (Albacete), y tres parajes | Restaurantes chinos y bazares, por separado, los de al lado |
 | italianos | Un mausoleo de Burgos y un bulevar de París | Los restaurantes italianos de León |

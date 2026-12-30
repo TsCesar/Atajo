@@ -58,7 +58,15 @@ cortar. Medido en un emulador: al pedir 1.000 bytes llegaban 600, y equivocados.
 
 Tres causas demostradas: el aviso saltaba demasiado pronto; si la hora del teléfono se ajustaba a media ruta, las posiciones buenas se descartaban por «viejas»; y al
 empezar una ruta se reiniciaba el receptor, que sin internet tarda más en volver a situarse. Se probó y se descartó que la página ocupada perdiera posiciones.
-**No se ha podido reproducir una pérdida larga.** En una hora sin internet en un emulador, la RC4 tampoco falla; pero el receptor de un emulador es perfecto.
+
+Y dos más que dependen del receptor de cada aparato, reproducidas en el Android simulado y no en un aparato:
+
+- **Un receptor colgado mientras se mira el mapa.** Con satélites de sobra y sin dar posición, solo se le volvía a pedir en ruta. Fuera de ella, «Buscando satélites» se quedaba ahí hasta cerrar la aplicación.
+  Se miró porque en una pasada una tablet virtual estuvo así más de ochenta segundos. Repetido 136 veces, con la RC4 y la RC5, no ha vuelto a pasar.
+- **Un receptor que fecha mal sus posiciones**, porque su reloj se para mientras el equipo duerme, o que dice cero metros de error. Esas posiciones se tiraban todas, y sin internet no hay otras.
+
+**No se ha podido reproducir una pérdida larga.** En una hora sin internet en un emulador, la RC4 tampoco falla; pero el receptor de un emulador es perfecto. Lo que el diagnóstico no apuntaba, una primera
+posición que no llega, ahora consta.
 
 ### La lentitud (RC4-004, 021, 025, 031)
 
@@ -67,9 +75,10 @@ cuentas sin conexión en el mismo hilo que la pantalla y pantallas que se rehac�
 
 ### El buscador (RC4-007 a 009, 012 a 015)
 
-«Karting GP León» no existe con ese nombre en ningún dato abierto. El circuito está, a cuatro kilómetros de Valdesogo de Abajo, y se llama «Indoor Kart León». La RC4 comparaba letras: como
-«Karting GP» se parece más a un karting de otro país, enseñaba ese. Hacía falta entender que se busca **un sitio de un tipo en un lugar**, y decir la verdad: que no consta con
-ese nombre y que esto es lo que hay allí.
+«Karting GP León» **consta en un solo dato abierto**: el mapa topográfico del IGN, a medio kilómetro de Valdesogo de Arriba. El callejero oficial contesta «Karting GP León (Villaturiel)», con el
+municipio pegado al nombre, y por eso Atajo no lo daba por exacto. Pedido por lo que es, «karting de Valdesogo», no salía nunca: la RC4 comparaba letras y enseñaba el «Restaurante Valdesogo», en León.
+En los paquetes solo está otro karting del mismo municipio, «Indoor Kart León», a cuatro kilómetros. Hacían falta dos cosas: entender que se busca **un sitio de un tipo en un lugar**, y preguntarle al callejero
+también así.
 
 ### Las ventanas (RC4-030 a 032)
 

@@ -37,6 +37,8 @@ export const turned = signal<{ v: number; t: number } | null>(null);
 export const batteryFree = signal(true);
 /** true si el ahorro de batería que hay puesto apaga la ubicación al apagar la pantalla. */
 export const darkOff = signal(false);
+/** Segundos que atrasa el reloj con el que el receptor fecha sus posiciones, ya corregidos (Locator.java). 0 si va en hora. */
+export const lateClock = signal(0);
 /** Segundos que tardó el receptor en dar la primera posición esta vez. */
 export const firstFix = signal<number | null>(null);
 /** Reloj lento para envejecer la última posición sin redibujar a cada segundo. */
@@ -59,9 +61,10 @@ export function pushFix(f: Fix, simulated = false) {
   for (const fn of subs) fn(f);
 }
 
-on('loc', (p: { lat: number; lng: number; acc: number; speed: number; brg: number; t: number; src?: string; old?: boolean; mock?: boolean }) =>
-  pushFix({ lat: p.lat, lng: p.lng, acc: p.acc, speed: p.speed >= 0 ? p.speed : null, brg: p.brg >= 0 ? p.brg : null, t: p.t, src: p.src, old: !!p.old, mock: !!p.mock }),
-);
+on('loc', (p: { lat: number; lng: number; acc: number; speed: number; brg: number; t: number; src?: string; old?: boolean; mock?: boolean; late?: number }) => {
+  if (p.late) lateClock.value = p.late;
+  pushFix({ lat: p.lat, lng: p.lng, acc: p.acc, speed: p.speed >= 0 ? p.speed : null, brg: p.brg >= 0 ? p.brg : null, t: p.t, src: p.src, old: !!p.old, mock: !!p.mock });
+});
 on('gnss', (g: { used: number; view: number; strong?: number }) => (gnss.value = { ...g, t: gpsNow() }));
 on('motion', (m: { state: 'moving' | 'still' | 'unknown' }) => (motion.value = m.state));
 on('turn', (v: number) => (turned.value = { v, t: gpsNow() }));

@@ -8,7 +8,7 @@ Lo que Atajo no hace, o hace con condiciones, por orden de lo que puede afectar 
 - **Nadie ha usado esta versión en un aparato.** La RC4 se probó en una tablet y salieron 33 incidencias. La RC5 las aborda y pasa sus pruebas automáticas,
   también en emuladores de Android 7 a 16, pero los emuladores ya dijeron antes que estaba bien algo que no lo estaba. Hasta pasar el
   [protocolo de la RC5](protocolo-rc5.md) y el [de carretera](protocolo-carretera.md) no es una versión estable.
-- **La posible pérdida larga de GPS sin internet no se ha podido reproducir.** Se han corregido tres causas que podían provocarla y la aplicación apunta cómo va la
+- **La posible pérdida larga de GPS sin internet no se ha podido reproducir.** Se han corregido cinco causas que podían provocarla y la aplicación apunta cómo va la
   señal, para poder saberlo la próxima vez que pase.
 - **Las señales mandan.** Los límites, las prohibiciones y los sentidos salen de datos abiertos que pueden estar incompletos.
 
@@ -16,7 +16,8 @@ Lo que Atajo no hace, o hace con condiciones, por orden de lo que puede afectar 
 
 - **No encuentra lo que no está en ningún dato abierto.** El bar «El Gato Negro» de Barrillos de Curueño, del encargo, no consta en ninguno: salen los bares del pueblo
   que sí constan. Lo más flojo son los negocios pequeños sin web y los países con pocos datos. Las cifras, en [`busqueda.md`](busqueda.md).
-- «Karting GP León» no consta con ese nombre. Sale el karting que hay al lado, y se dice que no es el nombre que se ha escrito.
+- «Karting GP León» solo consta en el mapa topográfico del IGN, que se consulta en línea. **Sin conexión no sale**: está otro karting del mismo municipio. El mapa entero se descarga a mano, con sesión, y no se ha metido
+  en los paquetes.
 - No usa Google ni ningún buscador comercial: los que lo permiten cobran, y los demás lo prohíben.
 - Un registro oficial que da la dirección y no el punto se sitúa por su portal, por su calle o por su pueblo, y la ficha dice cuál de las tres.
 - En otros idiomas entiende los tipos de sitio y las formas de pedir más corrientes. La jerga solo está trabajada en español.

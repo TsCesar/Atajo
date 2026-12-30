@@ -16,16 +16,16 @@ Qué idiomas hay de verdad, cuáles ha revisado alguien que los hable y cuáles 
 
 | Idioma | Mensajes propios | Revisado por una persona nativa | Voz de las indicaciones | Nombres de países, ciudades y regiones |
 | --- | ---: | --- | --- | --- |
-| Español | 3.442, el original | **Sí** | La del teléfono | Sí |
-| Inglés (británico) | 3.442 | No | La del teléfono | Sí |
+| Español | 3.455, el original | **Sí** | La del teléfono | Sí |
+| Inglés (británico) | 3.455 | No | La del teléfono | Sí |
 | Inglés de Estados Unidos | 173, lo que cambia del británico | No | La del teléfono | Los del inglés |
-| Francés | 3.419 | No | La del teléfono | Sí |
-| Alemán | 3.419 | No | La del teléfono | Sí |
-| Italiano | 3.419 | No | La del teléfono | Sí |
-| Portugués (europeo) | 3.419 | No | La del teléfono | Sí |
-| Catalán | 3.419 | No | Si el teléfono la tiene | Sí |
-| Gallego | 3.419 | No | Si el teléfono la tiene; si no, en español y lo dice | Sí |
-| Euskera | 3.419 | No | Si el teléfono la tiene; si no, en español y lo dice | Sí |
+| Francés | 3.432 | No | La del teléfono | Sí |
+| Alemán | 3.432 | No | La del teléfono | Sí |
+| Italiano | 3.432 | No | La del teléfono | Sí |
+| Portugués (europeo) | 3.432 | No | La del teléfono | Sí |
+| Catalán | 3.432 | No | Si el teléfono la tiene | Sí |
+| Gallego | 3.432 | No | Si el teléfono la tiene; si no, en español y lo dice | Sí |
+| Euskera | 3.432 | No | Si el teléfono la tiene; si no, en español y lo dice | Sí |
 
 Los 23 que faltan en ocho de ellos son atribuciones legales con nombres de organismos y tres errores internos: salen en el idioma de respaldo a propósito.
 

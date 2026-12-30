@@ -94,7 +94,7 @@ export async function world(ctx, o = {}) {
     const b = [...streets].filter(([n]) => ok(n)).map(([n, c], i) => ({ geometry: { coordinates: c }, properties: { osm_type: 'W', osm_id: 9e6 + i, osm_key: 'highway', osm_value: 'residential', type: 'street', name: n, city: 'Madrid', state: 'Comunidad de Madrid', countrycode: 'ES' } }));
     return json(r, { features: [...a, ...b].sort((x, y) => dist(at, x.geometry.coordinates) - dist(at, y.geometry.coordinates)).slice(0, 10) });
   });
-  await on('https://www.cartociudad.es/**', (r) => json(r, []));
+  await on('https://www.cartociudad.es/**', (r, u) => json(r, o.carto?.(u) ?? []));
   await on('https://nominatim.openstreetmap.org/**', (r, u) => { if (!u.pathname.startsWith('/reverse')) return json(r, []); const p = [+u.searchParams.get('lon'), +u.searchParams.get('lat')], e = nearEdge(p); return json(r, { lat: p[1], lon: p[0], osm_type: 'way', osm_id: 1, category: 'building', type: 'yes', name: '', address: { road: e?.w.name ?? 'Calle', house_number: '14', city: 'Madrid', state: 'Comunidad de Madrid' } }); });
   await on(/\/interpreter/, (r) => {
     const q = decodeURIComponent((r.request().postData() ?? '').replace(/^data=/, ''));

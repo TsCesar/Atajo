@@ -79,6 +79,10 @@ falla.
 | **El mapa descargado salía en blanco en Android** | Mirar las capturas de los emuladores sin internet | La WebView cortaba otra vez unos trozos que ya iban cortados. Desde la RC2 | El trozo va en la dirección. El Android simulado imita ahora a la WebView |
 | **«Sin señal GPS» con señal** | César. Después, un receptor simulado que da una posición cada tres segundos | El aviso saltaba a los 2,2 s | Seis segundos, y siete causas distintas |
 | Un cambio de hora a media ruta dejaba sin posición | Repasar qué usa el reloj del teléfono | Las posiciones nuevas parecían viejas | Un reloj que no salta |
+| **«Buscando satélites» para siempre con el mapa a la vista** | Una tablet virtual que estuvo así ochenta segundos, una vez en veintitrés pasadas | Un receptor colgado solo se volvía a pedir en ruta. Y el diagnóstico no lo apuntaba | Se vuelve a pedir siempre, y consta |
+| Receptores que atrasan su reloj o dicen cero metros de error | Repasar cada motivo por el que se tira una posición | No servía ninguna | Se corrige el atraso si llegan en directo, y cero es «no se sabe» |
+| Cerrar el aviso del permiso sin contestar mandaba a los ajustes | Una sonda en la que Android no llegó a enseñarlo | Contaba como un «no» | Se vuelve a pedir |
+| **«Karting GP León» sí está en un dato abierto** | Mirar con calma las capturas de los emuladores: salía el segundo | El municipio pegado al nombre, y no se preguntaba por tipo | El primero, por su nombre y por lo que es |
 | Con los perfiles ligeros se trabajaba más que con los otros | Medir cada perfil por separado | Recolocaban todos los rótulos en cada imagen | Cada 0,4 segundos |
 | **2.000 bares y casas rurales, en el centro de su ayuntamiento** y no en su pueblo | Buscar «bar de Barrillos de Curueño» con los datos ya publicados | El registro guardado de la RC4 no decía el pueblo, y se aprovechaba | Lo guardado con reglas anteriores se vuelve a leer, y «Barrillos» se reconoce como Barrillos de Curueño |
 | Escribir volvía a parar la pantalla | Medir después de añadir 66 idiomas | Entender lo escrito pasó de 0,3 a 26 ms por letra | Índices y otro hilo: 3 ms |
