@@ -2,6 +2,7 @@
  * En qué país está un punto, sin red (contornos simplificados de Natural Earth, unos 2 km de margen). Lo que esos contornos no
  * traen, islas pequeñas y territorios rodeados por otro país, sale de los límites municipales (islands.gen.ts).
  */
+import { lang } from '../i18n/index.ts';
 import { decodePolyline, pointInPolygon, type BBox, type LngLat } from '../util/geo.ts';
 import { ISLES, PLOTS } from './islands.gen.ts';
 import { ARCS, BOXES, COUNTRIES } from './world.gen.ts';
@@ -42,7 +43,15 @@ function load(): Country[] {
 }
 // Tokelau son tres atolones que no están en los contornos: su recuadro sale de la lista de islas
 const names = new Map([...COUNTRIES.map(([cc, n]) => [cc, n] as [string, string]), ...OVERSEAS.map(([cc, n]) => [cc, n] as [string, string]), ['TK', 'Tokelau'], ['HK', 'Hong Kong'], ['MO', 'Macao']]);
-export const countryName = (cc: string) => names.get(cc) ?? cc;
+let mine: Intl.DisplayNames | null | undefined;
+/** El nombre de un país por su código, en el idioma de la interfaz. En español manda la lista de la aplicación («Birmania», no «Myanmar (Birmania)»). */
+export function countryName(cc: string): string {
+  if (lang !== 'es' && /^[A-Z]{2}$/.test(cc) && cc !== 'ZZ') {
+    if (mine === undefined) try { mine = new Intl.DisplayNames([lang], { type: 'region', fallback: 'none' }); } catch { mine = null; }
+    try { const n = mine?.of(cc); if (n) return n; } catch { /* sin nombre */ }
+  }
+  return names.get(cc) ?? cc;
+}
 /** Códigos de todos los países y territorios que se conocen por su contorno. */
 export const countryCodes = () => [...names.keys()];
 const hit = (a: BBox, b: BBox) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
@@ -122,10 +131,36 @@ export function countryBox(cc: string): BBox | null {
   const l = load().find((x) => x.cc === cc)?.parts ?? islands().filter((x) => x.cc === cc);
   return l.length ? l.reduce<BBox>((b, p) => [Math.min(b[0], p.box[0]), Math.min(b[1], p.box[1]), Math.max(b[2], p.box[2]), Math.max(b[3], p.box[3])], [180, 90, -180, -90]) : null;
 }
+/** Con cualquier alfabeto, no solo el nuestro. */
+const wide = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim();
 const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim();
 let byName: Map<string, string> | null = null;
 /** «Portugal», «Reino Unido», «EE. UU.» → código. */
 export function countryNamed(name: string): string | null {
   byName ??= new Map([...COUNTRIES.map(([cc, n]) => [fold(n), cc] as [string, string]), ...OVERSEAS.map(([cc, n]) => [fold(n), cc] as [string, string]), ['eeuu', 'US'], ['ee uu', 'US'], ['usa', 'US'], ['inglaterra', 'GB'], ['gran bretana', 'GB'], ['escocia', 'GB'], ['holanda', 'NL'], ['republica checa', 'CZ'], ['emiratos arabes', 'AE'], ['corea', 'KR'], ['turquia', 'TR'], ['costa de marfil', 'CI'], ['birmania', 'MM'], ['myanmar', 'MM'], ['hong kong', 'HK'], ['macao', 'MO'], ['macau', 'MO'], ['guernsey', 'GG'], ['guernesey', 'GG'], ['palestina', 'PS'], ['tokelau', 'TK']]);
-  return byName.get(fold(name).replace(/ñ/g, 'n')) ?? byName.get(fold(name)) ?? null;
+  return byName.get(fold(name).replace(/ñ/g, 'n')) ?? byName.get(fold(name)) ?? (lang === 'es' ? null : (own ??= inLanguage(lang)).get(wide(name)) ?? null);
 }
+let own: Map<string, string> | null = null, abroad: Map<string, string> | null = null, learnt: Map<string, string> | null = null;
+/** Los nombres de todos los países en un idioma → su código. */
+function inLanguage(l: string): Map<string, string> {
+  const m = new Map<string, string>();
+  try { const d = new Intl.DisplayNames([l], { type: 'region', fallback: 'none' }); for (const cc of names.keys()) { const n = d.of(cc); if (n && !m.has(wide(n))) m.set(wide(n), cc); } } catch { /* ese idioma no lo tiene el teléfono */ }
+  return m;
+}
+/**
+ * Lo mismo dicho en otra lengua: «Germany», «Deutschland», «Ελλάδα». Solo cuando se sabe que es un sitio («restaurants in Germany»): sueltas, muchas son
+ * otra cosa (Jordan, Turkey, Chad). Primero en inglés, en los idiomas del teléfono y con el nombre de allí; con learnCountries(), en medio centenar.
+ */
+export function countryAbroad(name: string): string | null {
+  if (!abroad) {
+    const phone = (globalThis as { __idiomas?: string[] }).__idiomas ?? [];
+    abroad = new Map(ALIASES.flatMap(([cc, l]) => l.split('|').map((n): [string, string] => [wide(n), cc])));
+    for (const l of new Set(['en', ...phone])) for (const [n, cc] of inLanguage(l)) if (!abroad.has(n)) abroad.set(n, cc);
+    for (const cc of names.keys()) try { const l = new Intl.Locale(`und-${cc}`).maximize().language, n = new Intl.DisplayNames([l], { type: 'region', fallback: 'none' }).of(cc); if (n && !abroad.has(wide(n))) abroad.set(wide(n), cc); } catch { /* sin él */ }
+  }
+  return countryNamed(name) ?? abroad.get(wide(name)) ?? learnt?.get(wide(name)) ?? null;
+}
+/** Los nombres en los demás idiomas, cuando ya se han reunido (territories.ts). */
+export const learnCountries = (m: Map<string, string>) => void (learnt = m);
+/** Como los llama la gente en otros idiomas y no la lista oficial. */
+const ALIASES: [string, string][] = [['GB', 'England|Scotland|Wales|Great Britain|UK|Northern Ireland|Angleterre|Écosse|Pays de Galles|Grande-Bretagne|Schottland|Großbritannien|Inghilterra|Scozia|Gran Bretagna|Inglaterra|Escócia'], ['US', 'USA|America|United States of America|the States|Amerika|États-Unis|Etats Unis'], ['NL', 'Holland|Hollande|Olanda|Holanda'], ['CZ', 'Czech Republic|République tchèque|Tschechische Republik|Repubblica Ceca|República Checa'], ['MM', 'Burma|Birmanie|Birma'], ['AE', 'Emirates|UAE|Dubai|Abu Dhabi'], ['KR', 'Korea|Corée|Corea'], ['CI', 'Ivory Coast|Elfenbeinküste'], ['TR', 'Turkey|Türkiye'], ['MK', 'Macedonia'], ['IE', 'Republic of Ireland'], ['VA', 'Vatican'], ['PS', 'Palestine|Palästina'], ['CV', 'Cape Verde']];

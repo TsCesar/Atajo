@@ -3,10 +3,18 @@
  * municipios de España; Wikidata, CC0, y las que allí faltaban, de los paquetes de lugares, ODbL). Reconoce sin red «… de Córdoba», «Burger King Astorga» u «hoteles en
  * Lisboa», y sirve para proponer otro municipio u otro país al escribir.
  */
-import { countryAt, countryBox, countryName, countryNamed } from '../api/world.ts';
+import { countryAbroad, countryAt, countryBox, countryName, countryNamed } from '../api/world.ts';
+import { lang } from '../i18n/index.ts';
 import { dist, type LngLat } from '../util/geo.ts';
 import { inRegion, regionNamed, WorldRegions as Regions, type Region, type WorldRegions } from './regions.ts';
 import { bare, edits, fold, STOP } from './text.ts';
+
+/** Cómo se llaman en el idioma de la interfaz las ciudades y las regiones que allí se dicen de otra forma: sitios/<idioma>.json (tools/mundo/empaqueta_nombres.ts). */
+export interface LocalNames { c: Record<string, string>; r: Record<string, string> }
+/** Ese nombre, delante de los de siempre: «London», y «Londres» sigue valiendo para buscarla. */
+export function called(raw: { n: string[] }, l: Record<string, string> | undefined): void { for (const i in l) if (raw.n[+i]) raw.n[+i] = [l[i], ...raw.n[+i].split('|').filter((x) => x !== l[i])].join('|'); }
+/** El fichero con esos nombres, o nada si la interfaz va en español. */
+export const LOCAL_NAMES = lang === 'es' ? '' : `sitios/${lang.split('-')[0]}.json`;
 
 interface Raw { n: string[]; x: number[]; y: number[]; c: string; p: number[]; l: number[] }
 export interface Town { name: string; at: LngLat; cc: string; /** habitantes */ pop: number; /** en cuántas Wikipedias está */ links: number; /** otros nombres: Donostia, Napoli */ alt?: string[]; /** no es una población, sino una región o un país entero: «Springfield, Illinois», «León, México» */ whole?: Region; /** se ha dicho solo la primera parte de su nombre: «Pozuelo» */ short?: boolean }
@@ -106,7 +114,7 @@ export class Gazetteer {
     let country: string | undefined, whole: Region | undefined;
     // «… (España)», «… Portugal»
     // (con una sola palabra delante, si hay una coma o es una población de allí: «León, México», pero no «Restaurante México»)
-    for (const n of [3, 2, 1]) if (words.length > n) { const c = countryNamed(words.slice(-n).join(' ')); if (c && !this.known(words.slice(-n).join(' '), nearCc ?? 'ES', c) && (words.length > n + 1 || (cut(n) && !this.named(words.slice(-n).join(' ')).some((t) => t.cc === (nearCc ?? 'ES'))) || this.named(words[0]).some((t) => t.cc === c))) { country = c; words.splice(-n, n); while (words.length > 1 && /^(de|en|del)$/i.test(words[words.length - 1])) words.pop(); break; } }
+    for (const n of [3, 2, 1]) if (words.length > n) { const last = words.slice(-n).join(' '), c = countryNamed(last) ?? (cut(n) || this.named(words.slice(0, -n).join(' ')).length ? countryAbroad(last) : null); if (c && !this.known(words.slice(-n).join(' '), nearCc ?? 'ES', c) && (words.length > n + 1 || (cut(n) && !this.named(words.slice(-n).join(' ')).some((t) => t.cc === (nearCc ?? 'ES'))) || this.named(words[0]).some((t) => t.cc === c))) { country = c; words.splice(-n, n); while (words.length > 1 && /^(de|en|del)$/i.test(words[words.length - 1])) words.pop(); break; } }
     const r = this.region(words, cut, country, nearCc ?? 'ES');
     if (r) { whole = r.region; country = whole.cc; words.splice(r.from); }
     else if (country) { const box = countryBox(country); if (box) whole = { name: countryName(country), cc: country, box }; }
@@ -212,6 +220,6 @@ let ready: Gazetteer | null = null;
 /** Se cargan la primera vez que se busca: las poblaciones y las regiones de todo el mundo (unos 800 KB dentro del APK). */
 export function gazetteer(): Promise<Gazetteer | null> {
   const get = (f: string) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
-  return (loading ??= Promise.all([get('ciudades.json'), get('regiones.json').catch(() => null)]).then(async ([j, r]) => (ready = await Gazetteer.build(j, r ? new Regions(r) : null))).catch(() => { loading = null; return null; }));
+  return (loading ??= Promise.all([get('ciudades.json'), get('regiones.json').catch(() => null), LOCAL_NAMES ? get(LOCAL_NAMES).catch(() => null) as Promise<LocalNames | null> : null]).then(async ([j, r, l]) => { if (l) { called(j, l.c); if (r) called(r, l.r); } return (ready = await Gazetteer.build(j, r ? new Regions(r) : null)); }).catch(() => { loading = null; return null; }));
 }
 export const gazetteerNow = () => ready;

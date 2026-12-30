@@ -6,6 +6,7 @@ import { angDiff, bboxOf, bearing, dist, offset, simplify, type BBox, type LngLa
 import { installProtocols } from '../offline/tiles.ts';
 import { installImages, pinSvg } from './images.ts';
 import { buildStyle, type StyleOptions } from './style.ts';
+import { nameOf } from './names.ts';
 import { fc, LAYERS_OF, withOverlay, type FC } from './overlay.ts';
 import { msg } from '../i18n/index.ts';
 import { fmtDur } from '../nav/phrases.ts';
@@ -700,7 +701,7 @@ class MapView {
         if (l === 'hz') return this.h.hazard(p.id);
         if (l === 'cams') return this.h.camera(p.id);
         if (l === 'alt') return this.h.route(this.altIndex(p.i));
-        if (l === 'poi') return this.h.poi({ name: p['name:es'] ?? p.name, cls: p.class, at: (f.geometry as any).coordinates.slice(0, 2) as LngLat });
+        if (l === 'poi') return this.h.poi({ name: nameOf(p), cls: p.class, at: (f.geometry as any).coordinates.slice(0, 2) as LngLat });
       }
       this.h.tap();
     });

@@ -2,6 +2,7 @@
  * Regiones por su nombre, para buscar «gasolineras en Asturias», «playas en Mallorca», «restaurantes en Toscana» o «Springfield,
  * Illinois». Las comunidades, provincias e islas de España van aquí; las del resto del mundo, en public/regiones.json.
  */
+import { compare } from '../i18n/index.ts';
 import { provinceAt } from '../api/spain.ts';
 import type { BBox, LngLat } from '../util/geo.ts';
 import { fold } from './text.ts';
@@ -63,7 +64,7 @@ export class WorldRegions {
     const f = fold(text), hit = new Map<number, number>();
     if (f.length < 3) return [];
     for (const [k, l] of this.index) { const w = k === f ? 0 : k.startsWith(f) ? 1 : k.includes(' ' + f) ? 2 : 9; if (w < 9) for (const i of l) hit.set(i, Math.min(w, hit.get(i) ?? 9)); }
-    return [...hit].map(([i, w]) => ({ r: this.at(i), w })).sort((a, b) => a.w - b.w || +(b.r.cc === home) - +(a.r.cc === home) || a.r.name.localeCompare(b.r.name, 'es')).slice(0, max).map((x) => x.r);
+    return [...hit].map(([i, w]) => ({ r: this.at(i), w })).sort((a, b) => a.w - b.w || +(b.r.cc === home) - +(a.r.cc === home) || compare(a.r.name, b.r.name)).slice(0, max).map((x) => x.r);
   }
   /** Las que se llaman así, primero las de un país y después las más grandes («Amazonas», la de Brasil). */
   named(name: string, home?: string | null, cc?: string | null): Region[] {

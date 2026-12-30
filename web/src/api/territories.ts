@@ -4,7 +4,8 @@
  */
 import { fold } from '../search/text.ts';
 import type { LngLat } from '../util/geo.ts';
-import { countryCodes, countryName, countryNamed } from './world.ts';
+import { lang } from '../i18n/index.ts';
+import { countryAbroad, countryCodes, countryName } from './world.ts';
 
 /**
  * Los que no tienen una lista de mapas a su nombre. Unos van dentro de la de otro país (Åland, el Vaticano, Svalbard) y de otros no se ha generado
@@ -26,7 +27,7 @@ const LOCALES = 'es en fr de it pt ca gl eu nl pl cs sk hu ro bg hr sr sl el tr 
 const namesIn = (l: string) => { try { const d = new Intl.DisplayNames([l], { type: 'region', fallback: 'none' }); return (cc: string) => { try { return d.of(cc) ?? ''; } catch { return ''; } }; } catch { return () => ''; } };
 let own: ((cc: string) => string) | null = null;
 /** El nombre de un territorio en el idioma de la aplicación. */
-export const landName = (cc: string): string => { const n = countryName(cc); return n !== cc ? n : (own ??= namesIn('es'))(cc) || cc; };
+export const landName = (cc: string): string => { const n = countryName(cc); return n !== cc ? n : (own ??= namesIn(lang))(cc) || cc; };
 /** El de allí: Deutschland, 日本, Ελλάδα. */
 export function localName(cc: string): string { try { return namesIn(new Intl.Locale(`und-${cc}`).maximize().language)(cc); } catch { return ''; } }
 
@@ -44,7 +45,7 @@ const index = () => (all ??= (async () => {
 })());
 /** Los que se llaman así, o empiezan así, en cualquier idioma; primero los que coinciden enteros. */
 export async function territoriesCalled(text: string): Promise<string[]> {
-  const f = fold(text), exact = countryNamed(text), out: { cc: string; w: number }[] = [];
+  const f = fold(text), exact = countryAbroad(text), out: { cc: string; w: number }[] = [];
   if (f.length < 2 && !/[^\x00-\u024f]/.test(text)) return [];
   for (const [cc, names] of await index()) {
     let w = cc === exact ? 0 : 9;

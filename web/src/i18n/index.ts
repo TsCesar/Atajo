@@ -109,6 +109,8 @@ export function rich<T>(k: Key, tags: Record<string, (text: string) => T>, v: Va
   return out;
 }
 
+/** Para pedir nombres a los servicios que los tienen en varios idiomas (Nominatim): el de la interfaz y, si falta, el que más se entiende. */
+export const READS_IN: string = lang === 'es' ? 'es' : [...new Set([lang, lang.split('-')[0], ...(/^(ca|gl|eu|ast|an)$/.test(lang) ? ['es'] : []), 'en'])].join(',');
 let lands: Intl.DisplayNames | null = null;
 /** Nombre de un país o región administrativa por su código, en el idioma de la interfaz. */
 export const landOf = (cc: string): string => { try { return (lands ??= new Intl.DisplayNames([lang], { type: 'region', fallback: 'code' })).of(cc) ?? cc; } catch { return cc; } };

@@ -5,7 +5,7 @@
  */
 import { msg } from '../i18n/index.ts';
 import { landName, territoriesCalled } from '../api/territories.ts';
-import { countryAt, countryName, countryNamed } from '../api/world.ts';
+import { countryAbroad, countryAt, countryName } from '../api/world.ts';
 import { searchLive } from '../api/search.ts';
 import type { Intent, Where } from '../search/intent.ts';
 import { gazetteer } from '../search/gazetteer.ts';
@@ -30,7 +30,7 @@ const SIGHT = /^(?:tourism:(?!hotel|hostel|guest_house|apartment|motel|informati
 const ICON = /^(?:castle|monument|museum|attraction|viewpoint|religious|place-of-worship|park|garden|natural|mountain|volcano|waterfall|beach|cave|theatre|art-gallery|amusement-park|zoo|aquarium|lighthouse|bridge|landmark|historic|ruins|globe)/;
 const TRADE = /restaurante|bar$|cafeter|comida|tienda|ropa|ferreter|papeler|hotel|hostal|alojamiento|aparcamiento|empresa|centro de formaci|academia|farmacia|parada|estaci[oó]n|calle|direcci[oó]n|municipio|ciudad|barrio|distrito|agencia|venta de entradas|taxi|peluquer|gimnasio|polideportivo|cl[ií]nica|dentista|banco$/i;
 /** País de un sitio. Lo más conocido del mundo viene en un paquete común («ZZ»): ese se mira por el punto. */
-export const landOf = (p: Pick<Place, 'at' | 'live' | 'address'>) => (p.live?.cc && p.live.cc !== 'ZZ' ? p.live.cc : countryAt(p.at) ?? countryNamed(p.address?.split(', ').pop() ?? '') ?? '');
+export const landOf = (p: Pick<Place, 'at' | 'live' | 'address'>) => (p.live?.cc && p.live.cc !== 'ZZ' ? p.live.cc : countryAt(p.at) ?? countryAbroad(p.address?.split(', ').pop() ?? '') ?? '');
 /** ¿Es algo que se visita? El bar «Alhambra» y la ferretería «Torre Eiffel» no. */
 export function visitable(p: Place): boolean {
   const c = p.tags?.['atajo:cat'] ?? '';
@@ -43,7 +43,7 @@ const TYPE: Record<string, string> = { castle: 't-castillos', cathedral: 't-igle
 
 /** Ciudades, regiones y países que se llaman así (o empiezan así). */
 async function destinations(text: string, near: LngLat | null, home: string): Promise<Dest[]> {
-  const g = await gazetteer(), f = fold(text), out: Dest[] = [], cc = countryNamed(text) ?? (await territoriesCalled(text).then((l) => l[0] && fold(landName(l[0])) === f ? l[0] : null).catch(() => null));
+  const g = await gazetteer(), f = fold(text), out: Dest[] = [], cc = countryAbroad(text) ?? (await territoriesCalled(text).then((l) => l[0] && fold(landName(l[0])) === f ? l[0] : null).catch(() => null));
   if (!g) return out;
   if (cc) out.push({ k: 'country', cc, name: countryName(cc), sub: msg('guias.pais') });
   const { towns, regions: regs } = await sitesCalled(g, text, home, near, 5);

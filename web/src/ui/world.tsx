@@ -1,4 +1,4 @@
-import { listAnd, msg } from '../i18n/index.ts';
+import { compare, listAnd, msg } from '../i18n/index.ts';
 import { useSignal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
@@ -242,7 +242,7 @@ export function WorldPicker({ children }: { children?: ComponentChildren }) {
     return c ? land(c) : other(cc) ?? (b && <Row key={cc} class="off" lead={<i class="dot"><Icon n="map-trifold" s={18} /></i>} title={landName(cc)} end={<Tag t={msg('mapas.sin_generar')} />} onClick={() => (pick.value = { k: 'none', name: landName(cc), at: [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2] })} />);
   };
   const nowhere = (cc: string) => !byCc.has(cc) && !OTHERS.some((o) => o[0] === cc);
-  const conts = [...new Set(all.map((c) => c.k))].sort((a, b) => Number(b === home?.k) - Number(a === home?.k) || a.localeCompare(b, 'es')), extra = [...new Set(OTHERS.map((o) => o[1]))].filter((k) => !conts.includes(k));
+  const conts = [...new Set(all.map((c) => c.k))].sort((a, b) => Number(b === home?.k) - Number(a === home?.k) || compare(a, b)), extra = [...new Set(OTHERS.map((o) => o[1]))].filter((k) => !conts.includes(k));
   const none = !!w && !!text && !hits.length && !towns.value.length && !regs.value.length && !found.value.length && !asking.value;
   return (
     <>

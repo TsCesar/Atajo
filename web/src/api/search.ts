@@ -1,4 +1,4 @@
-import { carry } from '../i18n/index.ts';
+import { carry, READS_IN } from '../i18n/index.ts';
 import type { Place } from '../types.ts';
 import type { LngLat } from '../util/geo.ts';
 import { getJson, health, HttpError, isAbort } from './http.ts';
@@ -12,7 +12,7 @@ import { tokens } from '../search/text.ts';
 import { OpenIndex } from '../search/openindex.ts';
 import { fromNominatim, fromPhoton } from '../search/parse.ts';
 import { atlas, getPointer, locate, pointer, setOnline, sourceOf, worldWords } from '../atlas/live.ts';
-import { gazetteer } from '../search/gazetteer.ts';
+import { gazetteer, LOCAL_NAMES } from '../search/gazetteer.ts';
 import { known, remember } from '../state/found.ts';
 
 /** Búsqueda en las regiones descargadas (offline/regions.ts) */
@@ -92,7 +92,7 @@ export function warmSearch(): void {
       get: (u, o) => (health.resting(new URL(u).hostname) ? Promise.reject(Object.assign(new Error('descansando'), { kind: 'resting' })) : getJson(u, o)),
       locate, source: sourceOf,
       words: async () => (pointer.value ?? (await getPointer()))?.palabras?.f ?? null,
-      towns: async () => { const [towns, regions] = await Promise.all([text('ciudades.json'), text('regiones.json')]); return { towns, regions }; },
+      towns: async () => { const [towns, regions, names] = await Promise.all([text('ciudades.json'), text('regiones.json'), LOCAL_NAMES ? text(LOCAL_NAMES).catch(() => '') : '']); return { towns, regions, ...(names ? { names } : {}) }; },
       offline: (q, near) => offline!.search(q, near),
       known, found: remember, turn: nominatimTurn, overpass: (q, signal) => overpass(q, signal),
     });
@@ -165,7 +165,7 @@ export async function reverse(at: LngLat, signal?: AbortSignal): Promise<Place |
   // Photon primero; Nominatim (1 petición por segundo para toda la app) solo si Photon no sabe
   for (const ask of [
     () => getJson(`${PHOTON}/reverse?${q}&limit=1`, { signal, timeout: 7000 }).then(fromPhoton),
-    () => nominatim(`${NOMINATIM}/reverse?${q}&format=jsonv2&zoom=18&addressdetails=1&accept-language=es`, signal).then(fromNominatim),
+    () => nominatim(`${NOMINATIM}/reverse?${q}&format=jsonv2&zoom=18&addressdetails=1&accept-language=${READS_IN}`, signal).then(fromNominatim),
   ])
     try {
       const [p] = await ask();

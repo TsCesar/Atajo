@@ -1,4 +1,5 @@
 import type { Place } from '../types.ts';
+import { READS_IN } from '../i18n/index.ts';
 import type { LngLat } from '../util/geo.ts';
 import { dist } from '../util/geo.ts';
 import { appCategoryOfPlace } from './categories.ts';
@@ -13,7 +14,7 @@ import { edits, fold, isNature, isTypeWord, match, minor, sameKind, sound, STOP,
 import type { AtlasMuni, AtlasSet } from '../atlas/set.ts';
 import type { WorldWords } from '../atlas/worldwords.ts';
 import type { Gazetteer, Tail, Town } from './gazetteer.ts';
-import { countriesAround, countryAt, countryName, countryNamed } from '../api/world.ts';
+import { countriesAround, countryAbroad, countryAt, countryName, countryNamed } from '../api/world.ts';
 import { officialGeocoder } from './official.ts';
 import { discover } from './discover.ts';
 
@@ -610,7 +611,7 @@ function carto(env: Env, text: string, near: LngLat | null, signal?: AbortSignal
 async function nominatim(env: Env, text: string, near: LngLat | null, signal?: AbortSignal, limit = 8, ccs: string[] = []): Promise<Place[]> {
   await env.nominatimTurn?.(signal);
   const box = near ? `&viewbox=${near[0] - 0.6},${near[1] + 0.5},${near[0] + 0.6},${near[1] - 0.5}` : '';
-  return fromNominatim(await from(env)(`${NOMINATIM}/search?q=${encodeURIComponent(text)}&format=jsonv2&limit=${limit}&addressdetails=1&extratags=1&accept-language=es${ccs.length ? `&countrycodes=${ccs.join(',').toLowerCase()}` : ''}${box}`, { signal, timeout: 10000 }));
+  return fromNominatim(await from(env)(`${NOMINATIM}/search?q=${encodeURIComponent(text)}&format=jsonv2&limit=${limit}&addressdetails=1&extratags=1&accept-language=${READS_IN}${ccs.length ? `&countrycodes=${ccs.join(',').toLowerCase()}` : ''}${box}`, { signal, timeout: 10000 }));
 }
 
 /** Expresión de Overpass que acepta la palabra con o sin tildes (ya en minúsculas y sin ellas). */
@@ -669,7 +670,7 @@ export async function placeNamed(env: Env, name: string, near: LngLat | null, si
 // --- búsqueda ----------------------------------------------------------------------------------------------
 
 /** Lo que se sabe sin red de poblaciones, regiones y países. */
-export const geoOf = (towns: Gazetteer | null): Geo => ({ towns, country: countryNamed, countryName, region: (n) => regionNamed(n) ?? towns?.regions?.named(n)[0] ?? null });
+export const geoOf = (towns: Gazetteer | null): Geo => ({ towns, country: countryNamed, countryAbroad, countryName, region: (n) => regionNamed(n) ?? towns?.regions?.named(n)[0] ?? null });
 /** Lo escrito, ya entendido: un tipo de sitio (y dónde), una dirección o un nombre. Lo mismo para el buscador, la voz y los enlaces. */
 export async function understand(text: string, near: LngLat | null, load: () => Promise<Gazetteer | null>, atlas?: Pick<AtlasSet, 'byName'> | null, signal?: AbortSignal): Promise<Intent> {
   const home = near ? countriesAround(near, 3000, 1)[0] ?? 'ES' : 'ES';

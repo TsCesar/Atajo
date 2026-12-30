@@ -5,6 +5,7 @@
 import { msg, num } from '../i18n/index.ts';
 import { unit } from '../i18n/units.ts';
 import type { Sight } from '../api/explore.ts';
+import { articleOf as article, inOwn, readIn, READS, type Article } from '../api/article.ts';
 import { getJson } from '../api/http.ts';
 
 const COMMONS = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*';
@@ -19,12 +20,12 @@ export const thumbFor = (css: number, dpr: number): ThumbW => { const need = css
 export const commonsThumb = (file: string, width: ThumbW) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(bare(file))}?width=${width}`;
 
 export interface Story { text: string; url: string; lang: string; title: string; image?: string }
-const articleOf = (s: Pick<Sight, 'article'>) => { const m = /^([a-z][a-z-]+):(.+)$/.exec(s.article ?? ''); return m ? { lang: m[1], title: m[2] } : null; };
+const articleOf = (s: Pick<Sight, 'article'>) => article(s.article);
 const pageUrl = (lang: string, title: string) => `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
 
 /** Resumen del artículo. */
 export async function storyOf(s: Sight, signal?: AbortSignal): Promise<Story | null> {
-  const a = articleOf(s);
+  const a0 = articleOf(s), a = a0 && (await inOwn(a0, signal));
   if (!a) return null;
   const j = await getJson(`https://${a.lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(a.title.replace(/ /g, '_'))}?redirect=true`, { signal, timeout: 9000 });
   return j?.extract ? { text: j.extract, url: j.content_urls?.mobile?.page ?? pageUrl(a.lang, a.title), lang: a.lang, title: j.title ?? a.title, image: j.thumbnail?.source } : null;
@@ -38,8 +39,8 @@ export function clip(t: string, max: number): string {
   return end > max * 0.4 ? cut.slice(0, end + 1) : `${cut.slice(0, cut.lastIndexOf(' '))}…`;
 }
 const SECTION: Record<'historia' | 'curiosidades', RegExp> = {
-  historia: /^(historia|historia y .*|or[ií]genes?|antecedentes|history|histoire|geschichte|storia|hist[oò]ria|historikk|geschiedenis)$/i,
-  curiosidades: /^(curiosidades|leyendas?|an[eé]cdotas?|en la cultura popular|trivia|legends?|in popular culture|l[eé]gendes?|curiosit[aà]|llegendes?)$/i,
+  historia: /^(historia|historia y .*|or[ií]genes?|antecedentes|history(?: and .*)?|histoire|geschichte|storia|hist[oòó]ri[ae]|historikk|geschiedenis|historia? .{1,12}|istori[ea]|dějiny|dejiny|történe[lt]e?m?|historie|tarihçe?|ιστορία|история|історія|تاريخ|التاريخ|歴史|历史|歷史|역사)$/iu,
+  curiosidades: /^(curiosidades|leyendas?|an[eé]cdotas?|en la cultura popular|trivia|legends?|in popular culture|l[eé]gendes?|curiosit[aà]|llegendes?|curiositats|lendas?|legendak|trivia|legenden|leggende|legendy|legende|ciekawostki)$/iu,
 };
 /** Apartados «Historia» y «Curiosidades o leyendas» del texto plano de un artículo. */
 export function sectionsOf(extract: string): { historia?: string; curiosidades?: string } {
@@ -55,7 +56,7 @@ export function sectionsOf(extract: string): { historia?: string; curiosidades?:
   return out;
 }
 export async function deepStory(s: Sight, signal?: AbortSignal): Promise<{ historia?: string; curiosidades?: string } | null> {
-  const a = articleOf(s);
+  const a0 = articleOf(s), a = a0 && (await inOwn(a0, signal));
   if (!a) return null;
   const j = await getJson(`https://${a.lang}.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=extracts&explaintext=1&exsectionformat=wiki&titles=${encodeURIComponent(a.title)}`, { signal, timeout: 12000 });
   const t = j?.query?.pages?.[0]?.extract;
@@ -64,7 +65,8 @@ export async function deepStory(s: Sight, signal?: AbortSignal): Promise<{ histo
 /** Resúmenes de muchos sitios con pocas peticiones (guías para descargar). */
 export async function manyStories(l: Sight[], signal?: AbortSignal, onPart?: (n: number) => void): Promise<Map<string, string>> {
   const out = new Map<string, string>(), by = new Map<string, Map<string, Sight[]>>();
-  for (const s of l) { const a = articleOf(s); if (!a) continue; const m = by.get(a.lang) ?? by.set(a.lang, new Map()).get(a.lang)!, k = a.title.replace(/_/g, ' '); (m.get(k) ?? m.set(k, []).get(k)!).push(s); }
+  const own = new Map<string, Article>(), told = l.filter((s) => articleOf(s)); (await readIn(told.map((s) => articleOf(s)!), signal)).forEach((a, i) => own.set(told[i].id, a));
+  for (const s of told) { const a = own.get(s.id)!; const m = by.get(a.lang) ?? by.set(a.lang, new Map()).get(a.lang)!, k = a.title.replace(/_/g, ' '); (m.get(k) ?? m.set(k, []).get(k)!).push(s); }
   let n = 0;
   for (const [lang, titles] of by) {
     const all = [...titles.keys()];
@@ -114,8 +116,8 @@ export async function factsOf(wd: string, signal?: AbortSignal): Promise<{ k: st
   const best = (p: string): any[] => { const l = (c[p] ?? []).filter((x: any) => x.rank !== 'deprecated' && x.mainsnak?.datavalue); const pref = l.filter((x: any) => x.rank === 'preferred'); return pref.length ? pref : l; };
   const items = (p: string, n = 3) => best(p).slice(0, n).map((x) => x.mainsnak.datavalue.value?.id as string).filter(Boolean);
   const need = [...new Set([...items('P84'), ...items('P149'), ...items('P1435', 2), ...items('P170', 2)])];
-  const lab = need.length ? (await getJson(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=labels&languages=es|en&ids=${need.join('|')}`, { signal, timeout: 10000 }).catch(() => null))?.entities ?? {} : {};
-  const names = (p: string, n = 3) => items(p, n).map((q) => lab[q]?.labels?.es?.value ?? lab[q]?.labels?.en?.value).filter(Boolean).join(', ');
+  const lab = need.length ? (await getJson(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=labels&languages=${READS.join('|')}&ids=${need.join('|')}`, { signal, timeout: 10000 }).catch(() => null))?.entities ?? {} : {};
+  const names = (p: string, n = 3) => items(p, n).map((q) => READS.map((l) => lab[q]?.labels?.[l]?.value).find(Boolean)).filter(Boolean).join(', ');
   const out: { k: string; v: string }[] = [], t = best('P571')[0]?.mainsnak.datavalue.value;
   if (t) { const y = parseInt(t.time.slice(0, t.time.indexOf('-', 1)), 10), a = Math.abs(y); out.push({ k: msg('guias.epoca'), v: t.precision >= 9 ? `${a}${y < 0 ? ' a. C.' : ''}` : t.precision === 7 ? msg('guias.siglo', { siglo: roman(Math.ceil(a / 100)), x: y < 0 ? ' a. C.' : '' }) : t.precision === 8 ? msg('guias.decada_de', { a }) : msg('guias.hacia', { a, x: y < 0 ? ' a. C.' : '' }) }); }
   if (names('P84')) out.push({ k: msg('guias.arquitecto', { n: items('P84').length }), v: names('P84') });

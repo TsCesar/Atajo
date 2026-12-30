@@ -14,10 +14,12 @@ import { AtlasSet, type Pack } from '../atlas/set.ts';
 import { WorldWords } from '../atlas/worldwords.ts';
 import { provinceAt } from '../api/spain.ts';
 import { runSearch, type Env, type GetOpts, type Progress } from './engine.ts';
-import { Gazetteer } from './gazetteer.ts';
+import { called, Gazetteer, type LocalNames } from './gazetteer.ts';
 import { WorldRegions } from './regions.ts';
 import type { Tokens } from './text.ts';
 
+/** Los ficheros del nomenclátor, sin interpretar. `names`: cómo se llaman en el idioma de la interfaz. */
+interface TownFiles { towns: string; regions: string; names?: string }
 export interface Port { postMessage(m: unknown, transfer?: Transferable[]): void; onmessage: ((e: any) => void) | null }
 type Overpass = NonNullable<Env['overpass']>;
 /** Lo que la interfaz hace por el buscador. */
@@ -29,7 +31,7 @@ export interface Host {
   /** el índice mundial de palabras, si lo hay */
   words(): Promise<string | null>;
   /** los datos del nomenclátor y de las regiones, sin interpretar */
-  towns(): Promise<{ towns: string; regions: string } | null>;
+  towns(): Promise<TownFiles | null>;
   offline(q: string, near: LngLat | null): Promise<Place[]>;
   known(q: Tokens): Promise<Place[]>;
   found(l: Place[]): unknown;
@@ -79,7 +81,7 @@ export function serve(port: Port) {
     return p;
   });
   let towns: Promise<Gazetteer | null> | null = null, words: { f: string; w: WorldWords } | null = null;
-  const load = () => (towns ??= call<{ towns: string; regions: string } | null>('towns', []).then((r) => (r ? new Gazetteer(JSON.parse(r.towns), new WorldRegions(JSON.parse(r.regions))) : null)).then((g) => { if (!g) towns = null; return g; }, () => (towns = null)));
+  const load = () => (towns ??= call<TownFiles | null>('towns', []).then((r) => { if (!r) return null; const t = JSON.parse(r.towns), g = JSON.parse(r.regions), l: LocalNames | null = r.names ? JSON.parse(r.names) : null; if (l) { called(t, l.c); called(g, l.r); } return new Gazetteer(t, new WorldRegions(g)); }).then((g) => { if (!g) towns = null; return g; }, () => (towns = null)));
   const base: Env = {
     get: (url, o = {}) => call('get', [url, { timeout: o.timeout, headers: o.headers }], o.signal),
     online: () => online, atlas, provinceAt, towns: load,

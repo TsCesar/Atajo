@@ -1,5 +1,6 @@
 import { msg } from '../i18n/index.ts';
 import type { LngLat } from '../util/geo.ts';
+import { articleOf, inOwn } from './article.ts';
 import { getJson } from './http.ts';
 
 // --- tiempo (Open-Meteo) --------------------------------------------------------------------------
@@ -49,9 +50,9 @@ export interface Wiki {
 }
 
 export async function wiki(tags: Record<string, string>): Promise<Wiki | null> {
-  const m = /^([a-z-]+):(.+)$/.exec(tags.wikipedia ?? '');
+  const a = articleOf(tags.wikipedia), m = a && (await inOwn(a));
   if (!m) return null;
-  const j = await getJson(`https://${m[1]}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(m[2].replace(/ /g, '_'))}`);
+  const j = await getJson(`https://${m.lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(m.title.replace(/ /g, '_'))}`);
   return j?.extract ? { text: j.extract, image: j.thumbnail?.source, url: j.content_urls?.mobile?.page } : null;
 }
 

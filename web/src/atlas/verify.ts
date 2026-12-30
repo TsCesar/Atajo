@@ -3,6 +3,7 @@
  * persona lo pide, lo que el propio negocio publica en su web para los buscadores (schema.org). Nunca
  * bloquea la ficha: primero se enseña lo que hay y, si algo ha cambiado, se actualiza.
  */
+import { READS_IN } from '../i18n/index.ts';
 import { NOMINATIM } from '../search/engine.ts';
 import { getJson, request } from '../api/http.ts';
 import { nominatimTurn } from '../api/search.ts';
@@ -19,7 +20,7 @@ export async function checkOsm(p: Place, signal?: AbortSignal): Promise<Check | 
   const hit = memo.get(p.osm!);
   if (hit && Date.now() - hit.t < 86400e3) return hit.c;
   await nominatimTurn(signal);
-  const j = await getJson(`${NOMINATIM}/lookup?osm_ids=${id[1].toUpperCase()}${id[2]}&format=jsonv2&extratags=1&namedetails=1&accept-language=es`, { signal, timeout: 9000 });
+  const j = await getJson(`${NOMINATIM}/lookup?osm_ids=${id[1].toUpperCase()}${id[2]}&format=jsonv2&extratags=1&namedetails=1&accept-language=${READS_IN}`, { signal, timeout: 9000 });
   const r = Array.isArray(j) ? j[0] : null;
   const c = r ? compare(p, { ...(r.extratags ?? {}), ...(r.name ? { name: r.name } : {}) }, 'mapa') : ({ tags: {}, gone: 'borrado', changed: [], source: 'mapa' } as Check);
   if (r && /^(disused|abandoned|was)$/.test(String(r.category ?? ''))) c.gone = 'cerrado';

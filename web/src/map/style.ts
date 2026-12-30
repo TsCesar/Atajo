@@ -1,4 +1,5 @@
 import type { ExpressionSpecification as Ex, FilterSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import { NAME } from './names.ts';
 
 export interface StyleOptions {
   dark: boolean;
@@ -68,7 +69,6 @@ const CASE_W = z(
   14, w(9.4, 8.8, 7.8, 7, 6, 4, 2, 4.8), 16, w(18, 17, 16.4, 15.2, 14, 10.8, 5.4, 10.6), 18, w(40, 38, 37, 35, 33, 27.5, 13.5, 26), 20, w(102, 98, 96, 90, 84, 71, 38, 66),
 );
 
-const NAME: Ex = ['coalesce', ['get', 'name:es'], ['get', 'name']];
 const MED = ['medium'], BOLD = ['bold'], ITAL = ['italic'];
 
 export function buildStyle(o: StyleOptions): StyleSpecification {

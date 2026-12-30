@@ -65,7 +65,7 @@ function Trips({ list }: { list: TripRecord[] }) {
           const y = i * row + 16, d = new Date(t.t);
           return (
             <g key={t.t}>
-              <title>{msg('llegada.previsto_min_tu_prevision_real_min', { cuando: when(d), servidor: min(t.base), tuya: t.personal ? min(t.learned) + ' min' : msg('llegada.sin_datos'), real: min(t.real) })}</title>
+              <title>{msg('llegada.previsto_min_tu_prevision_real_min', { cuando: when(d), servidor: min(t.base), tuya: t.personal ? unit(min(t.learned), 'minute') : msg('llegada.sin_datos'), real: min(t.real) })}</title>
               <line x1={x(Math.min(t.base, t.real, t.learned))} x2={x(Math.max(t.base, t.real, t.learned))} y1={y} y2={y} class="viz-grid" />
               <rect x={x(t.base) - 5} y={y - 5} width="10" height="10" class="viz-m base" />
               {t.personal && <path d={`M${x(t.learned)},${y - 6} L${x(t.learned) + 6},${y + 5} L${x(t.learned) - 6},${y + 5} Z`} class="viz-m mine" />}
@@ -119,7 +119,7 @@ export function EtaStats() {
         <Row
           key={t.t}
           title={`${when(t.t, { day: 'numeric', month: 'short' })}, ${clock(t.t)} · ${unit(t.km, 'kilometer', 1)}`}
-          sub={msg('llegada.servidor_min_tuya_real_min', { servidor: min(t.base), tuya: t.personal ? `${min(t.learned)} min` : msg('llegada.sin_datos'), real: min(t.real), n: t.longStops ? ` · ${msg('llegada.parada_larga_no_cuentan', { n: t.longStops, dur: fmtDur(t.longStopS) })}` : '' })}
+          sub={msg('llegada.servidor_min_tuya_real_min', { servidor: min(t.base), tuya: t.personal ? unit(min(t.learned), 'minute') : msg('llegada.sin_datos'), real: min(t.real), n: t.longStops ? ` · ${msg('llegada.parada_larga_no_cuentan', { n: t.longStops, dur: fmtDur(t.longStopS) })}` : '' })}
           end={<Btn n="trash" label={msg('llegada.borrar_este_viaje')} hideLabel kind="plain" onClick={() => { forgetTrip(t.t); say(msg('llegada.viaje_borrado')); }} />}
         />
       ))}

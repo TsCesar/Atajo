@@ -8,7 +8,7 @@
  * y «no se ha podido buscar» son cosas distintas y se dicen de forma distinta.
  */
 import { fmtDay } from '../nav/phrases.ts';
-import { dec, low, msg } from '../i18n/index.ts';
+import { compare, dec, low, msg } from '../i18n/index.ts';
 import { catName } from '../i18n/kinds.ts';
 import { signal } from '@preact/signals';
 import { alongRoute, around, inArea, overpassRaw, roadLines, within, type Category } from '../api/overpass.ts';
@@ -577,7 +577,7 @@ export function clearResults() {
   if (view.map) view.showPlaces([]);
 }
 /** ¿Hay paquete de lugares de ese país? Para ofrecer «Otro país» solo donde se puede buscar. */
-export const countriesWithPlaces = async () => Object.keys((await getPointer())?.paises ?? {}).filter((cc) => cc !== 'ZZ').map((cc) => ({ cc, name: countryName(cc), n: packInfo(cc)?.n ?? 0 })).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+export const countriesWithPlaces = async () => Object.keys((await getPointer())?.paises ?? {}).filter((cc) => cc !== 'ZZ').map((cc) => ({ cc, name: countryName(cc), n: packInfo(cc)?.n ?? 0 })).sort((a, b) => compare(a.name, b.name));
 
 /** Dónde hay que buscar según lo escrito. `null`: hace falta encontrar antes un sitio de referencia. */
 export function scopeOf(i: Intent): Scope | null {

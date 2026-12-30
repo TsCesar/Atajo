@@ -3,7 +3,7 @@
  * que las unen. Solo salen países que de verdad se pueden descargar. Todo se maneja como una descarga por
  * país, región, zona, municipio o corredor, aunque por dentro sean varios ficheros.
  */
-import { msg } from '../i18n/index.ts';
+import { compare, msg } from '../i18n/index.ts';
 import { countryAt } from '../api/world.ts';
 import { getJson } from '../api/http.ts';
 import { dataUrl, fromOrigin, hosted } from '../api/origin.ts';
@@ -111,7 +111,7 @@ export async function published(id: string): Promise<CatalogEntry | null> {
 export function regionsOf(d: CountryDetail): { name: string; zones: WorldZone[]; bytes: number }[] {
   const m = new Map<string, WorldZone[]>();
   for (const z of d.zonas) (m.get(z.r || z.n) ?? m.set(z.r || z.n, []).get(z.r || z.n)!).push(z);
-  return [...m].map(([name, zones]) => ({ name, zones, bytes: zones.reduce((s, z) => s + sizeOf(z), 0) })).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  return [...m].map(([name, zones]) => ({ name, zones, bytes: zones.reduce((s, z) => s + sizeOf(z), 0) })).sort((a, b) => compare(a.name, b.name));
 }
 /**
  * Zonas que hacen falta para tener una región entera («Castilla y León», «Toscana», «provincia de León»). Primero por su nombre: la zona

@@ -258,11 +258,11 @@ interface Towns {
   best(name: string, near: LngLat | null, cc?: string | null): { name: string; at: LngLat; cc: string; pop: number; links: number } | null;
   tail(text: string, near: LngLat | null, nearCc?: string | null): { town: { name: string; at: LngLat; cc: string; whole?: { name: string } }; head: string; country?: string } | null;
 }
-export interface Geo { towns: Towns | null; country(name: string): string | null; countryName(cc: string): string; /** provincia o comunidad de aquí con ese nombre */ region?(name: string): { name: string; cc: string } | null }
+export interface Geo { towns: Towns | null; country(name: string): string | null; /** en cualquier idioma: solo si se sabe que es un sitio */ countryAbroad?(name: string): string | null; countryName(cc: string): string; /** provincia o comunidad de aquí con ese nombre */ region?(name: string): { name: string; cc: string } | null }
 
 /** Un sitio donde buscar, por su nombre: una población («Roma», «León, México»), una región o un país. */
-export function placeWhere(name: string, near: LngLat | null, home: string, g: Geo): Where | null {
-  const cc = g.country(name), own = cc && cc !== home ? g.towns?.best(name, near, home) : null;
+export function placeWhere(name: string, near: LngLat | null, home: string, g: Geo, sure = true): Where | null {
+  const cc = g.country(name) ?? (sure ? g.countryAbroad?.(name) ?? null : null), own = cc && cc !== home ? g.towns?.best(name, near, home) : null;
   // «Castillos de Escocia» no son los de todo el Reino Unido: lo que además de decirse por el país es una región suya, es la región
   const part = cc ? g.region?.(name) : null;
   if (part && part.cc === cc && fold(part.name) === fold(name) && fold(g.countryName(cc!)) !== fold(name)) return { kind: 'region', name: part.name, cc: part.cc };
@@ -314,7 +314,7 @@ function guessed(i: Intent, near: LngLat | null, home: string, g: Geo): Intent |
   const placed = (rest: string): { where?: Where; loose: boolean } => {
     if (i.where) return { where: i.where, loose: !!rest };
     if (!rest) return { loose: false };
-    const w = placeWhere(rest, near, home, g);
+    const w = placeWhere(rest, near, home, g, false);
     if (w && !(t && stray(w, t, near, home, g))) return { where: w, loose: false };
     const k = g.towns!.tail(`sitio ${rest}`, near, home);
     return k && k.head !== 'sitio' && !k.town.whole ? { where: { kind: 'place', name: k.town.name, cc: k.town.cc, at: k.town.at }, loose: true } : { loose: true };
@@ -367,7 +367,7 @@ function settled(i: Intent, near: LngLat | null, home: string, g: Geo): Intent {
   if (!t || i.where || !g.towns) return i;
   // Sin preposición solo cuenta una población conocida o de cerca: «Bodegas Torres» no son las de un pueblo llamado Torres
   const known = g.towns.tail(`sitio ${t.rest}`, near, home), whole = known?.head === 'sitio' || !!g.country(t.rest) || !!g.region?.(t.rest);
-  const w = t.prep || whole ? placeWhere(t.rest, near, home, g) : null;
+  const w = t.prep || whole ? placeWhere(t.rest, near, home, g, !!t.prep) : null;
   if (!w) return i;
   // «Hospital de León», «Teatro de la Ópera»: con «de», un edificio con nombre
   if (t.prep === 'de' && !t.plural && t.named) return i;
