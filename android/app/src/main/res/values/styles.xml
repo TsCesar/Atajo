@@ -9,4 +9,6 @@
         <item name="android:isLightTheme">true</item>
         <item name="android:forceDarkAllowed">false</item>
     </style>
+    <!-- Solo lo usa Android 12 o más (values-v31) -->
+    <style name="AtajoQuieto" parent="Atajo" />
 </resources>

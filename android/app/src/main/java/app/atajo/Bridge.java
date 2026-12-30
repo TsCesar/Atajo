@@ -57,8 +57,8 @@ final class Bridge {
 
     /** Cuánto movimiento se quiere («none»: nada), para la próxima vez que se abra la aplicación. */
     @JavascriptInterface
-    public void motion(String level) {
-        a.getSharedPreferences("intro", android.content.Context.MODE_PRIVATE).edit().putString("motion", level).apply();
+    public void motion(final String level) {
+        ui(new Runnable() { @Override public void run() { Intro.choose(a, level); } });
     }
 
     /** «fr|es-ES,en-GB»: el idioma elegido y los del teléfono. */

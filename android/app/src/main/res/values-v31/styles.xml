@@ -12,4 +12,9 @@
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/intro</item>
         <item name="android:windowSplashScreenAnimationDuration">700</item>
     </style>
+    <!-- Con «Sin animaciones» en los ajustes de Atajo: el icono, ya formado -->
+    <style name="AtajoQuieto" parent="Atajo">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_fg</item>
+        <item name="android:windowSplashScreenAnimationDuration">0</item>
+    </style>
 </resources>
