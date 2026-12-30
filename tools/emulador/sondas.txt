@@ -13,4 +13,5 @@
 # le costaba dibujarlo, y ahora tiene tope.
 # Pasada 9 (30/12/2026): la primera posición después de dar el permiso, muchas veces. En la pasada 23 de los emuladores, una tablet veía seis satélites y no enseñó
 # la posición hasta que se abrió otra vez.
-solo posicion
+# Pasada 10 (30/12/2026): en la 9, 88 vueltas y la posición llegó siempre. Pero la tablet con Android 14 se quedó en la portada cinco veces de 34, con las dos versiones.
+solo arranques
