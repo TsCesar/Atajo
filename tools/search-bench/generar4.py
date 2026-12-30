@@ -14,6 +14,8 @@ búsquedas que haga nadie (`LIMPIO`): direcciones de Milán con el texto interno
 delante de los monumentos de València, locales de Austin marcados «OOB» (cerrados) y nombres de personas físicas (autónomos de San Francisco y
 granjas de Cataluña), que además no pintan nada en un banco de pruebas.
 
+El tercero (SEMILLA=20261230) es para la RC5: igual que el segundo, sin los sitios que ya salían en los otros.
+
 Precintado quiere decir que quien programa el buscador no mira los casos ni sus resultados uno a uno: solo los totales. El juego de
 500 de la RC3 (casos-500.json) ya se ha mirado y sirve para ajustar. La semilla es fija y no se quita ningún caso porque salga mal.
 A uno de cada tres se le cambia la escritura: errata, sin tildes, a medio escribir, frase hablada, abreviatura o en otro idioma."""
@@ -346,5 +348,5 @@ for c in casos:
             if q and q != c['q']: c['q'], c['variante'] = q, v; veces[v] += 1; break
 R.shuffle(casos)
 for i, c in enumerate(casos): c['conjunto'] = 'precintado'; c['id'] = f"{c['tipo'][:9].replace(' ', '')}-{i:03d}"
-json.dump({'semilla': SEMILLA, 'generado': '2026-12-29' if LIMPIO else '2026-12-28', 'casos': casos}, open(sys.argv[1], 'w', encoding='utf8'), ensure_ascii=False, indent=0)
+json.dump({'semilla': SEMILLA, 'generado': f'{str(SEMILLA)[:4]}-{str(SEMILLA)[4:6]}-{str(SEMILLA)[6:]}', 'casos': casos}, open(sys.argv[1], 'w', encoding='utf8'), ensure_ascii=False, indent=0)
 print(len(casos), dict(collections.Counter(c['tipo'] for c in casos))); print(dict(collections.Counter(c['pais'] for c in casos))); print(dict(collections.Counter(c['variante'] for c in casos)))
