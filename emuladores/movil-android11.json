@@ -6,12 +6,12 @@
  "density": "Physical density: 420",
  "webview": "83.0.4103.106",
  "ram": "MemTotal:        2028632 kB",
- "s": 19,
+ "s": 20,
  "rows": [
   {
    "title": "se instala y, con un WebView viejo, lo explica en pantalla en vez de quedarse en blanco",
    "ok": true,
-   "s": 15.202,
+   "s": 14.467,
    "info": "Atajo needs “Android System WebView”. Install or update it from the Play Store and open the app again."
   }
  ],
