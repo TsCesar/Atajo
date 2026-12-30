@@ -1,7 +1,7 @@
 # Protocolo de pruebas en carretera
 
-Coche, coche eléctrico, autocaravana y camión. **Ninguna de estas pruebas se ha hecho todavía.** Lo que se mira con el teléfono en la mano
-está en [`protocolo-dispositivos.md`](protocolo-dispositivos.md).
+Coche, coche eléctrico, autocaravana y camión. **Ninguna de estas pruebas se ha hecho todavía.** Antes hay que pasar el
+[protocolo de la RC5](protocolo-rc5.md); lo demás que se mira con el teléfono en la mano está en [`protocolo-dispositivos.md`](protocolo-dispositivos.md).
 
 ## Reglas
 
@@ -26,6 +26,9 @@ está en [`protocolo-dispositivos.md`](protocolo-dispositivos.md).
 | R10 | Cerrar la aplicación en ruta y volver a abrirla | Ofrece seguir por el mismo camino |
 | R11 | Añadir una parada en marcha y quitarla | Recalcula tiempos y distancia |
 | R12 | Cruzar una frontera sin conexión, con los dos países descargados | Calcula y guía; el mapa se ve entero a los dos lados. Hacia Portugal, la llegada sale en las dos horas |
+| R13 | **Una hora en modo avión**, con la zona descargada y la ubicación encendida | No dice «Sin señal GPS» con cielo a la vista. Al acabar, Ajustes › Navegación › Diagnóstico de ubicación › **Copiar el informe**: es lo que cierra la incidencia 033 |
+| R14 | Un viaje guardado con tres visitas | Al llegar a cada una la ruta espera, enseña el sitio y sigue cuando se pide |
+| R15 | Arrastrar y ampliar el mapa en marcha (el copiloto) y volver a centrar | El mapa obedece a la primera y la guía no se corta |
 
 ## B. Coche: resto
 

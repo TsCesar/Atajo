@@ -36,7 +36,7 @@ export interface Quality {
   lite: boolean;
   /**
    * Cada cuánto se recolocan los rótulos mientras el mapa se mueve, y lo que tardan en aparecer (ms). Nunca 0: con 0 MapLibre los recoloca
-   * todos en cada imagen, y los perfiles ligeros trabajaban más que los demás (15,5 ms por imagen frente a 12,9 en Madrid; docs/rendimiento.md).
+   * todos en cada imagen, y los perfiles ligeros trabajaban más que los demás (15,5 ms por imagen frente a 12,9 en Madrid; docs/historico/rendimiento-rc4.md).
    */
   fade: number;
 }

@@ -1,10 +1,10 @@
 # Protocolo de pruebas en teléfonos y tablets
 
 Lo que hay que mirar con el aparato en la mano y sin salir a la carretera. Lo que se prueba conduciendo está en
-[`protocolo-carretera.md`](protocolo-carretera.md). **Ninguna de estas pruebas se ha hecho todavía.** Atajo 2.0 no debe publicarse como
-estable hasta pasar las del bloque A en tres teléfonos y una tablet.
+[`protocolo-carretera.md`](protocolo-carretera.md). **Primero, el [protocolo de la RC5](protocolo-rc5.md)**, que comprueba lo que falló con
+la RC4. Estas otras no se han hecho todavía. Atajo 2.0 no debe publicarse como estable hasta pasar las del bloque A en tres teléfonos y una tablet.
 
-Los emuladores ya han comprobado parte de esto en nueve aparatos virtuales ([`pruebas.md`](pruebas.md)); aquí interesa lo que ellos no
+Los emuladores ya han comprobado parte de esto en diez aparatos virtuales ([`pruebas.md`](pruebas.md)); aquí interesa lo que ellos no
 pueden decir: fluidez de verdad, batería, calor, cada marca con sus manías y si se entiende.
 
 **Cómo apuntar.** ✓, ✗ o «no aplica», con el modelo y la versión de Android. En cada ✗: qué se hizo, qué pasó, hora y captura. El
@@ -28,7 +28,7 @@ Instala `Atajo-2.0.0-RC5-eval.apk` (va aparte y no toca la tuya) o `Atajo-2.0.0-
 
 | # | Prueba | Esperado |
 | --- | --- | --- |
-| A1 | Actualizar desde la 1.0 o desde la RC3 | Se conservan casa, favoritos, ajustes, vehículos, viajes y mapas |
+| A1 | Actualizar desde la 1.0 o desde la RC4 | Se conservan casa, favoritos, ajustes, vehículos, viajes y mapas |
 | A2 | Primer arranque sin conexión | Se puede usar; explica qué falta |
 | A3 | Negar la ubicación y activarla después | Lo explica y funciona al darla |
 
@@ -62,7 +62,7 @@ Instala `Atajo-2.0.0-RC5-eval.apk` (va aparte y no toca la tuya) o `Atajo-2.0.0-
 | --- | --- | --- |
 | A18 | De pie y tumbado: inicio, buscador, resultados, ficha, ruta, los doce apartados de ajustes | Nada bajo las barras ni fuera de la pantalla |
 | A19 | Menú de abajo a la izquierda, tumbado: arrastrar de lado y hacia arriba | Se desplaza sin engancharse |
-| A20 | Zoom y arrastre un minuto en el móvil modesto y en la tablet | Anotar el perfil gráfico y si va a tirones, comparando con la RC3 |
+| A20 | Zoom y arrastre un minuto en el móvil modesto y en la tablet | Anotar el perfil gráfico y si va a tirones, comparando con la RC3 o la RC4 |
 | A21 | Letra del sistema al máximo | Se lee y se puede pulsar todo |
 | A22 | Teclado abierto en el buscador, de pie y tumbado | Se ven el campo y los resultados |
 | A23 | Pantalla partida con otra aplicación y ventana flotante | Se recoloca |

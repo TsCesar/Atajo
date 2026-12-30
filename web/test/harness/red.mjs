@@ -10,7 +10,7 @@ const s = await serve(process.env.ATAJO_DIST ?? process.cwd() + '/dist'), b = aw
 const stat = new Map(), note = (h, ok, ms) => { const x = stat.get(h) ?? [0, 0, 0]; x[0]++; if (!ok) x[1]++; x[2] = Math.max(x[2], ms); stat.set(h, x); };
 /** Todo lo que pide la app sale por Node con el nombre de estas pruebas; un Android de verdad tampoco tiene CORS. */
 async function abre(o = {}) {
-  const c = await b.newContext({ viewport: { width: o.w ?? 393, height: o.h ?? 830 }, deviceScaleFactor: o.dpr ?? 2, hasTouch: true, isMobile: true, locale: 'es-ES', timezoneId: o.tz ?? 'Europe/Madrid', colorScheme: o.dark ? 'dark' : 'light' });
+  const c = await b.newContext({ viewport: { width: o.w ?? 393, height: o.h ?? 830 }, deviceScaleFactor: o.dpr ?? 2, hasTouch: true, isMobile: true, locale: o.locale ?? 'es-ES', timezoneId: o.tz ?? 'Europe/Madrid', colorScheme: o.dark ? 'dark' : 'light' });
   await c.route(/^https:/, async (r) => {
     const q = r.request(), u = new URL(q.url()), t = Date.now(), h = Object.fromEntries(Object.entries(q.headers()).filter(([k]) => /^(range|accept|content-type)$/.test(k)));
     try {
@@ -91,6 +91,27 @@ const pasos = {
   },
   autocaravana: async () => {
     const p = await abre({ at: LEON, store: { camiones: { list: [{ ...TRUCK, id: 'a1', name: 'Mi camper', kind: 'autocaravana', height: 3.1, width: 2.35, length: 7.2, weight: 3.4, mma: 3.5, axle: 2, axles: 2, trailer: false, consumption: 11 }], active: 'a1' } } }); await p.click('.find-box'); await p.fill('input[type=search]', 'áreas de autocaravanas'); await p.keyboard.press('Enter'); await p.waitForSelector('.row[data-id]', { timeout: 40000 }); await p.waitForTimeout(5000); await p.foto('46-autocaravanas'); console.log('  ', (await p.texto('.sheet')).slice(0, 300)); return p;
+  },
+  // RC5: lo que se quiere decir, y en otros idiomas
+  sentidos: async () => {
+    const p = await abre({ at: LEON }), pide = async (q, foto) => { await p.click('.find-box'); await p.fill('input[type=search]', q); await p.waitForTimeout(1800); const t = Date.now(); await p.keyboard.press('Enter'); await p.waitForSelector('.sheet .row .row-title', { timeout: 40000 }).catch(() => {}); console.log(`  «${q}» en`, Date.now() - t, 'ms'); await p.waitForTimeout(4500); await p.foto(foto); console.log('   ', (await p.texto('.sheet')).slice(0, 420)); await p.click('.sheet [aria-label=Cerrar], .page [aria-label=Volver]').catch(() => {}); await p.waitForTimeout(700); };
+    await pide('chinos', '50-chinos'); await pide('bar de barrillos del curueño', '51-barrillos'); await pide('karting de valdesogo', '52-valdesogo'); await pide('gasolinera de la a-6', '53-a6'); await pide('shushi', '54-shushi'); await pide('薬局', '55-farmacia-japones'); return p;
+  },
+  idiomas: async () => {
+    for (const [locale, at, tz, n, q] of [['de-DE', [13.4, 52.52], 'Europe/Berlin', '60-de', 'Apotheke'], ['en-GB', [-0.1276, 51.5072], 'Europe/London', '62-en', 'pub near me'], ['fr-FR', PARIS, 'Europe/Paris', '64-fr', 'boulangerie ouverte'], ['eu-ES', [-2.935, 43.263], 'Europe/Madrid', '66-eu', 'botika'], ['it-IT', [12.4922, 41.8902], 'Europe/Rome', '68-it', 'pizzeria vicino a me'], ['pt-PT', [-9.1393, 38.7223], 'Europe/Lisbon', '70-pt', 'farmácia aberta agora']]) {
+      const p = await abre({ at, tz, locale }); await p.foto(n); await p.click('.find-box'); await p.fill('input[type=search]', q); await p.waitForTimeout(1500); await p.keyboard.press('Enter'); await p.waitForSelector('.sheet .row .row-title', { timeout: 40000 }).catch(() => {}); await p.waitForTimeout(4500); await p.foto(`${n}-lista`); console.log(`  ${locale} «${q}»:`, (await p.texto('.sheet')).slice(0, 240)); if (p.errs.length) console.log('  MAL', p.errs[0]); await p.context().close();
+    }
+    const p = await abre({ at: [13.4, 52.52], tz: 'Europe/Berlin', locale: 'de-DE' }); await p.click('.hero-sights'); await p.waitForSelector('.xcard', { timeout: 60000 }); await p.waitForTimeout(8000); await p.foto('61-de-guia'); return p;
+  },
+  mundo: async () => {
+    const p = await abre({ at: LEON }); await p.click('.hero-sights'); await p.waitForTimeout(700); await p.screenshot({ path: `${out}/72-descubriendo.png` }); await p.waitForSelector('.xcard', { timeout: 40000 }); await p.waitForTimeout(3000);
+    await p.click('.page [aria-label=Volver]'); await busca(p, 'museos de Roma', 5000); await p.foto('73-museos-roma'); await p.click('[aria-label=Volver]'); await busca(p, 'qué ver en Kioto', 3000); await p.keyboard.press('Enter'); await p.waitForSelector('.xcard', { timeout: 60000 }); await p.waitForTimeout(9000); await p.foto('74-kioto'); return p;
+  },
+  menu: async () => { const p = await abre({ at: LEON, regions: true }); await p.click('.sheet .grab'); await p.waitForTimeout(900); await p.foto('75-menu'); await p.click('[aria-label=Ajustes]'); await p.waitForTimeout(700); await p.foto('76-ajustes'); return p; },
+  preparando: async () => {
+    const p = await abre({ at: LEON }); await p.click('.hero-sights'); await p.waitForSelector('.xcard', { timeout: 40000 }); await p.waitForTimeout(3000); await p.click('.xtools .btn >> nth=0'); await p.waitForSelector('text=Preparar el viaje'); await p.waitForTimeout(600);
+    await p.click('.btn.main >> text=Preparar el viaje'); for (let i = 0; i < 6; i++) { await p.waitForTimeout(450); await p.screenshot({ path: `${out}/77-preparando-${i}.png` }); if (await p.locator('.tl-visit').count()) break; }
+    await p.waitForSelector('.tl-visit', { timeout: 90000 }); await p.waitForTimeout(5000); await p.foto('78-viaje'); return p;
   },
   madrid: async () => { const p = await abre({ at: MADRID, dark: true }); await p.waitForTimeout(4000); await p.foto('18-madrid'); return p; },
   tablet: async () => { const p = await abre({ at: LEON, w: 1280, h: 800, dpr: 1.5 }); await p.foto('19-tablet'); await p.click('.hero-sights'); await p.waitForSelector('.xcard', { timeout: 40000 }); await p.waitForTimeout(7000); await p.foto('20-tablet-ver'); return p; },
